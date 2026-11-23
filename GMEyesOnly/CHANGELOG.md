@@ -1,0 +1,19 @@
+# Changelog
+
+## 1.0.0 (unreleased)
+
+First release.
+
+### Added
+
+- **Secret roll menus** (`!eyesonly`): who → kind of roll → roll → options (Normal, Advantage, Disadvantage, + modifier; Secret or Super-secret). Players roll for characters they control; a player with several characters gets a button for each.
+- **Roll20's own secret card** for every roll (a real `/sr` or `/ssr`), with one short GM line for what it cannot show (DC, pass or fail, death save count, group roll, Reveal). In games on Roll20's Legacy client, where secret rolls do not show, GMEyesOnly sends its own card.
+- **Secret roll check** (`!eyesonly check`): a macro button run in the GM's own browser tells whether the game's client has secret rolls; secret rolls typed by hand also prove it.
+- **System packs**: D&D 5e (2014 and 2024 sheets, one pack: the 2024 sheet answers the 2014 names through `getSheetItem`), Pathfinder 2e (with every Lore row, flat checks and recovery checks) and Generic dice. Outcome models for d20 against a DC, Pathfinder 2e degrees, flat checks, roll-over and roll-under targets, and D&D 5e death saves.
+- **Group rolls** from the GM-only Party handout, with a tick box per player character, one group card with pass or fail, and reveals per row, to each player or to all.
+- **Reveal** and **Re-roll** for any roll, and the GM-only **Secret Rolls Log** handout, including rolls typed by hand.
+- **Death saves**: counted and written to the sheet (setting), with DeathTracker prompts for the dying and `!eyesonly deathsaves`.
+- **Dice trays**: Super-Secret (GM) and Secret (players, when allowed) handouts laid out like Roll20's Dice Roller.
+- **Trap triggers**: tokens that roll super-secretly for a character who stops on them, once per character, once only, or every time; TokenMod moves are seen.
+- **API** for other Mods: `GMEyesOnly.roll`, `onRoll`, `reveal`, `secretRollSupport`, `rolls`.
+- Help and Command Deck handouts; menus, cards and handouts in 24 languages.
