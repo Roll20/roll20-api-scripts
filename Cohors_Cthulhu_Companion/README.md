@@ -1,6 +1,6 @@
 # Cohors Cthulhu Companion
 
-Version 1.0.0 (2026-10-11), by Han Vanholder.
+Version 1.0.0 (2026-11-30), by Han Vanholder.
 
 `CohorsCthulhuCompanion.js` is an optional companion Mod (API script) for
 the Cohors Cthulhu character sheet. The sheet works without it; the script
@@ -42,7 +42,6 @@ change:
 | `momentumMax` | `6` | Largest Momentum pool |
 | `momentumLabel`, `threatLabel` | `Momentum Pool`, `Threat Pool` | The pools' names in chat and the Turn Order, and the names of the tokens that show them |
 | `tokenImagesFolder` | `Token Images` | Journal folder the NPC import takes token images from |
-| `tokenLibraryPage` | `Token Library` | Page whose named tokens the NPC import can use |
 | `tokenMap` | `{}` | NPC name -> token image URL, looked up first (see "Tokens") |
 | `tokenMapHandout` | `Token Map` | Handout whose GM Notes hold more of the token map, as JSON |
 
@@ -139,6 +138,10 @@ values and fills in the keywords and requirements of talents, and the
 details of spells, given by name only. Add `description` in the JSON for
 any text you want on the sheet.
 
+Player characters made elsewhere import the same way with
+`"npc_type": "pc"`: they open as player sheets, and the sheet works out
+their Max Stress, Courage and injury limit.
+
 ### Tokens
 
 If the game has a token image with the NPC's name (or the name in the
@@ -156,7 +159,7 @@ avatar. It looks for the image, in order:
    }
    ```
 
-   A name matches ignoring case, accents and extra spaces, and an underscore
+   A name matches ignoring case, accents and punctuation, and an underscore
    matches a space, so `Deep_One_Shaman` is found for "Deep One Shaman". A
    name ending in a note in brackets is also tried without it ("Sacerdos
    (Priest)" finds `Sacerdos`). The URLs must be images uploaded to Roll20
@@ -167,10 +170,7 @@ avatar. It looks for the image, in order:
    folder per token holding handouts that use the image as their avatar.
    This is ModifyTokenImage's layout, so its folders work as they are; you
    can also make them by hand. `size: 2` in such a handout's GM Notes makes
-   the token 2 by 2 squares;
-3. among named tokens on a page called **Token Library** (see CONFIG);
-4. among custom token markers (uploading a folder of PNGs as a marker set
-   names each image after its file).
+   the token 2 by 2 squares.
 
 | Command (GM only) | Effect |
 | --- | --- |
@@ -184,6 +184,23 @@ name that is in it.
 
 See the Token section of [`npc-import/FORMAT.md`](https://github.com/Roll20/roll20-character-sheets/tree/master/Cohors_Cthulhu/npc-import/FORMAT.md) for
 the JSON side.
+
+## Giving characters spells and rituals
+
+Player sheets only offer the player traditions' spells; the Mythos tomes
+and the rituals are for NPCs. When a character learns a spell or a ritual,
+the GM adds it:
+
+| Command (GM only) | Effect |
+| --- | --- |
+| `!ccspell add <Name of spell or ritual>` | Adds it to the selected tokens' characters |
+| `!ccspell add <Name of spell or ritual>\|<Name>` | Adds it to the character with that name, or to the one character the player with that display name controls |
+
+Any spell in the sheet's spellbooks works, Mythos tomes included, and any
+of the sheet's rituals (they go in the Rituals box); names match ignoring
+case. A character that already has it is left alone. The details fill in
+the next time its sheet is opened; a spell is marked with its tradition
+when that isn't the character's own.
 
 ## Debug logging
 
@@ -213,9 +230,17 @@ on('ready', () => {
 });
 ```
 
+They can also import an NPC themselves, from an object in the import format
+(see Importing NPCs). Call it when a command runs, not at load time:
+
+```js
+const result = await CohorsCthulhuCompanion.importNpc({name: 'Wolf', attributes: {/* ... */}});
+// result: {id, name, warnings, notes}; id is null if nothing was created
+```
+
 ## Changelog
 
-- **1.0.0** (2026-10-11): first release.
+- **1.0.0** (2026-11-30): first release.
 
 ## License
 

@@ -3,7 +3,7 @@
 // character sheet (Roll20).
 //
 // Version:      1.0.0
-// Last updated: 2026-10-11
+// Last updated: 2026-11-30
 // Author:       Han Vanholder
 // Docs:         README.md in this script's folder; !cchelp in game
 //
@@ -24,6 +24,9 @@
 //   !cctokenactions [clear|off|on]        - GM only: see TOKEN ACTIONS
 //   !ccimport handout|<Handout Name>      - GM only: see NPC IMPORT
 //   !ccimport tokens, !ccimport token|<Character>[|<Token>]
+//   !ccspell add <Spell or Ritual>[|<Character or Player>] - GM only: give a
+//                                           character a spell or ritual (Mythos
+//                                           included); see NPC IMPORT
 //   !ccdebugon / !ccdebugoff              - GM only: debug logging to the API
 //                                           console (!ccdebug: status)
 //
@@ -31,13 +34,16 @@
 //
 // FOR OTHER SCRIPTS: CohorsCthulhuCompanion.importHooks is an array of
 // functions; the NPC import calls each with the new character's id.
+// CohorsCthulhuCompanion.importNpc(npc) imports one NPC object (the import
+// file format) and returns a Promise of {id, name, warnings, notes}; id is
+// null if nothing was created.
 // Everything else is private to this script, and everything it stores is in
 // state.CohorsCthulhuCompanion.
 
 // The script's one global.
 var CohorsCthulhuCompanion = CohorsCthulhuCompanion || {}; // eslint-disable-line no-var
 CohorsCthulhuCompanion.version = '1.0.0';
-CohorsCthulhuCompanion.lastUpdated = '2026-10-11';
+CohorsCthulhuCompanion.lastUpdated = '2026-11-30';
 CohorsCthulhuCompanion.importHooks = CohorsCthulhuCompanion.importHooks || [];
 
 on('ready', () => {
@@ -53,16 +59,14 @@ on('ready', () => {
     // on the players' page shows the pool on bar 1.
     momentumLabel: 'Momentum Pool',
     threatLabel: 'Threat Pool',
-    // Where the NPC import looks for token images: a Journal folder (as
-    // ModifyTokenImage makes them) and a page holding named tokens.
-    tokenImagesFolder: 'Token Images',
-    tokenLibraryPage: 'Token Library',
-    // NPC name -> token image URL (an image uploaded to Roll20), looked up
-    // before the folder, page and token markers. Underscores in a name match
-    // spaces. A handout with this name, holding the same JSON in its GM Notes
-    // (or Notes), adds to and overrides tokenMap.
+    // NPC name -> token image URL (an image uploaded to Roll20), where the
+    // NPC import looks first. A handout with this name, holding the same JSON
+    // in its GM Notes (or Notes), adds to and overrides tokenMap.
     tokenMap: {},
     tokenMapHandout: 'Token Map',
+    // Where the NPC import looks next: a Journal folder as ModifyTokenImage
+    // makes them.
+    tokenImagesFolder: 'Token Images',
   };
 
   // ===========================================================================
@@ -132,6 +136,8 @@ on('ready', () => {
         ['!ccimport handout|Name', 'Import the NPC JSON in that handout\'s GM Notes'],
         ['!ccimport tokens', 'List the token images the import can find'],
         ['!ccimport token|Character|Token', 'Give an existing character its token'],
+        ['!ccspell add Spell', 'Give the selected tokens\' characters a spell or ritual (Mythos included)'],
+        ['!ccspell add Spell|Name', 'Give a spell or ritual to a character, or to the one character a player controls'],
         ['!ccdebugon / !ccdebugoff / !ccdebug', 'Debug logging to the API console'],
       );
     }
@@ -210,59 +216,122 @@ on('ready', () => {
     if (campaign.get('initiativepage')) { poolRefreshers.forEach((refresh) => refresh()); }
   });
 
-  // ===========================================================================
-  // MOMENTUM POOL
-  //
-  // Keeps the party's shared Momentum pool (0-6) in the API's persistent
-  // state. The sheet sends a hidden signal roll on every roll that generates
-  // or spends Momentum (ccSendMomentumSignal in
-  // source/views/_global_sheetworker.pug):
-  //   ccmomentumsignal: a signed delta (+ generated, - spent). Momentum that
-  //   doesn't fit under the cap is announced as lost.
-  //   ccmomentumspendsignal: a cost (bought d20s, or a roll's net spend).
-  //   Whatever the pool can't cover becomes Threat, point for point.
-  // Every change is announced in chat and shown on a "Momentum Pool" graphic
-  // and in the Turn Order (showPool).
-  // ===========================================================================
-  {
-    const debug = debugLog('CCMomentum');
-    const LEGACY_TURN_ORDER_ID = '-ccmomentum-pool';
-    const LABEL = CONFIG.momentumLabel;
-    const MAX_POOL = CONFIG.momentumMax;
-
-    const getPool = () => Number(store.momentum.pool) || 0;
-
+  // The Momentum and Threat pools share their state, display and GM
+  // commands: !<name> announces the pool, !<name>-set N and !<name>-adjust N
+  // (GM) change it, and !cc<name>-adjust N (GM, for testing) acts like the
+  // sheet's signal. max caps the pool (0: no cap); it never drops below 0.
+  // Every change is announced in chat and shown on a graphic named after the
+  // pool and in the Turn Order (showPool). Returns what the pool's own section
+  // needs; its handler runs the commands through handleCommand.
+  const makePool = ({name, key, label, legacyId, max, debug}) => {
+    const getPool = () => Number(store[key].pool) || 0;
     const setPool = (value) => {
-      store.momentum.pool = Math.min(MAX_POOL, Math.max(0, Math.round(Number(value) || 0)));
+      const floored = Math.max(0, Math.round(Number(value) || 0));
+      store[key].pool = max ? Math.min(max, floored) : floored;
     };
-
-    const refreshDisplays = () => showPool(LABEL, LEGACY_TURN_ORDER_ID, getPool(), MAX_POOL, debug);
-
+    const refreshDisplays = () => showPool(label, legacyId, getPool(), max, debug);
     const announce = (note) => {
-      const value = getPool();
       const suffix = note ? ` (${note})` : '';
-      sendChat(LABEL, `&{template:default} {{name=${LABEL}}} {{Current=${value}/${MAX_POOL}${suffix}}}`);
+      sendChat(label, `&{template:default} {{name=${label}}} {{Current=${getPool()}${max ? `/${max}` : ''}${suffix}}}`);
       refreshDisplays();
     };
-
-    // Applies delta, clamped to 0-6, and returns the actual change.
+    // Applies delta within the pool's limits and returns the actual change.
     const applyDelta = (delta) => {
       const before = getPool();
       setPool(before + delta);
       return getPool() - before;
     };
+    const gmOnly = (msg, text) => {
+      if (playerIsGM(msg.playerid)) { return true; }
+      sendChat(label, `/w "${whisperTo(msg.who)}" ${text}`);
+      return false;
+    };
+    const usage = (msg, text) => sendChat(label, `/w "${whisperTo(msg.who)}" Usage: ${text}`);
+
+    // Returns true when msg was one of the shared commands.
+    const handleCommand = (msg, command, args) => {
+      if (command === `!cc${name}-adjust`) {
+        if (!gmOnly(msg, `Only the GM can use ${command}.`)) { return true; }
+        const adjustment = Number(args[0]);
+        if (!Number.isFinite(adjustment) || adjustment === 0) { return true; }
+        const actualDelta = applyDelta(adjustment);
+        if (actualDelta !== 0) { announce(formatDelta(actualDelta)); }
+        return true;
+      }
+      if (command === `!${name}`) {
+        announce();
+        return true;
+      }
+      if (command === `!${name}-set`) {
+        if (!gmOnly(msg, `Only the GM can set the ${label} directly.`)) { return true; }
+        const value = Number(args[0]);
+        if (!Number.isFinite(value)) {
+          usage(msg, `!${name}-set <number>`);
+          return true;
+        }
+        setPool(value);
+        announce('set by GM');
+        return true;
+      }
+      if (command === `!${name}-adjust`) {
+        if (!gmOnly(msg, `Only the GM can manually adjust the ${label}.`)) { return true; }
+        const adjustment = Number(args[0]);
+        if (!Number.isFinite(adjustment)) {
+          usage(msg, `!${name}-adjust <number, may be negative>`);
+          return true;
+        }
+        announce(`${formatDelta(applyDelta(adjustment))}, GM correction`);
+        return true;
+      }
+      return false;
+    };
+
+    // Re-show the Turn Order entry and token on script load, and whenever the
+    // GM opens the Turn Order.
+    poolRefreshers.push(refreshDisplays);
+    refreshDisplays();
+    return {getPool, applyDelta, announce, gmOnly, handleCommand};
+  };
+
+  // The words of a command message, logged when they start with prefix.
+  const commandWords = (msg, prefix, pool, debug) => {
+    const trimmed = String(msg.content || '').trim();
+    const [command, ...args] = trimmed.split(/\s+/);
+    if (command && prefix.test(command)) {
+      debug(`command ${trimmed} by ${msg.who} (GM: ${playerIsGM(msg.playerid)}), pool ${pool.getPool()}`);
+    }
+    return [command, args];
+  };
+
+  // ===========================================================================
+  // MOMENTUM POOL
+  //
+  // The party's shared Momentum pool (0-6). The sheet sends a hidden signal
+  // roll on every roll that generates or spends Momentum
+  // (ccSendMomentumSignal in source/views/_global_sheetworker.pug):
+  //   ccmomentumsignal: a signed delta (+ generated, - spent). Momentum that
+  //   doesn't fit under the cap is announced as lost.
+  //   ccmomentumspendsignal: a cost (bought d20s, or a roll's net spend).
+  //   Whatever the pool can't cover becomes Threat, point for point.
+  // ===========================================================================
+  {
+    const debug = debugLog('CCMomentum');
+    const pool = makePool({
+      name: 'momentum', key: 'momentum', label: CONFIG.momentumLabel,
+      legacyId: '-ccmomentum-pool', max: CONFIG.momentumMax, debug,
+    });
 
     // Spends what the pool has and sends the rest as a ccthreatsignal, the
     // same signal the sheet sends.
     const handleMomentumSpend = (cost) => {
-      const pool = getPool();
-      const spend = Math.min(cost, pool);
+      const before = pool.getPool();
+      const spend = Math.min(cost, before);
       const shortfall = cost - spend;
-      debug(`spend ${cost}: pool ${pool} -> ${pool - spend}, paid ${spend}, shortfall ${shortfall}${shortfall > 0 ? ' sent as Threat' : ''}`);
+      debug(`spend ${cost}: pool ${before} -> ${before - spend}, paid ${spend}, shortfall ${shortfall}${shortfall > 0 ? ' sent as Threat' : ''}`);
       if (spend > 0) {
-        const actualDelta = applyDelta(-spend);
+        const actualDelta = pool.applyDelta(-spend);
         if (actualDelta !== 0) {
-          announce(`${formatDelta(actualDelta)}, spent`);
+          pool.announce(`${formatDelta(actualDelta)}, spent`);
         }
       }
       if (shortfall > 0) {
@@ -274,14 +343,14 @@ on('ready', () => {
       // Signed delta from a roll; Momentum past the cap is announced as lost.
       const delta = signalValue(msg, 'ccmomentumsignal', 'CCMomentum');
       if (delta !== null) {
-        const before = getPool();
-        const actualDelta = delta ? applyDelta(delta) : 0;
+        const before = pool.getPool();
+        const actualDelta = delta ? pool.applyDelta(delta) : 0;
         const lost = delta > 0 ? delta - actualDelta : 0;
-        debug(`ccmomentumsignal ${formatDelta(delta)}: pool ${before} -> ${getPool()}${lost > 0 ? `, ${lost} lost (cap ${MAX_POOL})` : ''}`);
+        debug(`ccmomentumsignal ${formatDelta(delta)}: pool ${before} -> ${pool.getPool()}${lost > 0 ? `, ${lost} lost (cap ${CONFIG.momentumMax})` : ''}`);
         if (lost > 0) {
-          announce(`${actualDelta ? `${formatDelta(actualDelta)}, ` : ''}${lost} lost - pool full`);
+          pool.announce(`${actualDelta ? `${formatDelta(actualDelta)}, ` : ''}${lost} lost - pool full`);
         } else if (actualDelta !== 0) {
-          announce(formatDelta(actualDelta));
+          pool.announce(formatDelta(actualDelta));
         }
         return;
       }
@@ -296,181 +365,51 @@ on('ready', () => {
         return;
       }
 
-      const trimmed = String(msg.content || '').trim();
-      const [command, ...args] = trimmed.split(/\s+/);
-      if (!command) { return; }
-      if (/^!(cc)?momentum/.test(command)) {
-        debug(`command ${trimmed} by ${msg.who} (GM: ${playerIsGM(msg.playerid)}), pool ${getPool()}`);
-      }
+      const [command, args] = commandWords(msg, /^!(cc)?momentum/, pool, debug);
+      if (pool.handleCommand(msg, command, args)) { return; }
 
-      // Testing aliases; GM-only since they change the pool.
-      if ((command === '!ccmomentum-adjust' || command === '!ccmomentum-spend') && !playerIsGM(msg.playerid)) {
-        sendChat(LABEL, `/w "${whisperTo(msg.who)}" Only the GM can use ${command}.`);
-        return;
-      }
-
-      // e.g. `!ccmomentum-adjust 2`: same as the delta signal.
-      if (command === '!ccmomentum-adjust') {
-        const adjustment = Number(args[0]);
-        if (!Number.isFinite(adjustment) || adjustment === 0) { return; }
-        const actualDelta = applyDelta(adjustment);
-        if (actualDelta !== 0) {
-          announce(formatDelta(actualDelta));
-        }
-        return;
-      }
-
-      // e.g. `!ccmomentum-spend 4`: same as the spend signal.
+      // e.g. `!ccmomentum-spend 4`: same as the spend signal (GM, testing).
       if (command === '!ccmomentum-spend') {
+        if (!pool.gmOnly(msg, `Only the GM can use ${command}.`)) { return; }
         const spend = Number(args[0]);
         if (!Number.isFinite(spend) || spend <= 0) { return; }
         handleMomentumSpend(spend);
-        return;
-      }
-
-      if (command === '!momentum') {
-        announce();
-        return;
-      }
-
-      if (command === '!momentum-set') {
-        if (!playerIsGM(msg.playerid)) {
-          sendChat(LABEL, `/w "${whisperTo(msg.who)}" Only the GM can set the Momentum pool directly.`);
-          return;
-        }
-        const value = Number(args[0]);
-        if (!Number.isFinite(value)) {
-          sendChat(LABEL, `/w "${whisperTo(msg.who)}" Usage: !momentum-set <number>`);
-          return;
-        }
-        setPool(value);
-        announce('set by GM');
-        return;
-      }
-
-      if (command === '!momentum-adjust') {
-        if (!playerIsGM(msg.playerid)) {
-          sendChat(LABEL, `/w "${whisperTo(msg.who)}" Only the GM can manually adjust the Momentum pool.`);
-          return;
-        }
-        const adjustment = Number(args[0]);
-        if (!Number.isFinite(adjustment)) {
-          sendChat(LABEL, `/w "${whisperTo(msg.who)}" Usage: !momentum-adjust <number, may be negative>`);
-          return;
-        }
-        const actualDelta = applyDelta(adjustment);
-        announce(`${formatDelta(actualDelta)}, GM correction`);
       }
     });
-
-    // Re-show the Turn Order entry and token on script load.
-    poolRefreshers.push(refreshDisplays);
-    refreshDisplays();
   }
 
   // ===========================================================================
   // THREAT POOL
   //
-  // Keeps the GM's Threat pool in the API's persistent state. The sheet sends
-  // a hidden ccthreatsignal roll:
+  // The GM's Threat pool. The sheet sends a hidden ccthreatsignal roll:
   //   - +1 per Complication on a player's roll.
   //   - An adversary NPC's roll: one net delta, extra successes less the d20s
   //     it bought (may be negative).
-  // The Momentum pool sends one too when a spend comes up short. The pool
-  // never drops below 0. Other Threat spends are made with !threat-adjust.
-  // Every change is announced in chat and shown on a "Threat Pool" graphic and
-  // in the Turn Order (showPool).
+  // The Momentum pool sends one too when a spend comes up short. Other Threat
+  // spends are made with !threat-adjust.
   // ===========================================================================
   {
     const debug = debugLog('CCThreat');
-    const LEGACY_TURN_ORDER_ID = '-ccthreat-pool';
-    const LABEL = CONFIG.threatLabel;
-
-    const getPool = () => Number(store.threat.pool) || 0;
-
-    const setPool = (value) => {
-      store.threat.pool = Math.max(0, Math.round(Number(value) || 0));
-    };
-
-    const refreshDisplays = () => showPool(LABEL, LEGACY_TURN_ORDER_ID, getPool(), 0, debug);
-
-    const announce = (note) => {
-      const value = getPool();
-      const suffix = note ? ` (${note})` : '';
-      sendChat(LABEL, `&{template:default} {{name=${LABEL}}} {{Current=${value}${suffix}}}`);
-      refreshDisplays();
-    };
+    const pool = makePool({
+      name: 'threat', key: 'threat', label: CONFIG.threatLabel,
+      legacyId: '-ccthreat-pool', max: 0, debug,
+    });
 
     on('chat:message', (msg) => {
       const delta = signalValue(msg, 'ccthreatsignal', 'CCThreat');
       if (delta !== null) {
-        const before = getPool();
-        debug(`ccthreatsignal ${formatDelta(delta)}: pool ${before} -> ${Math.max(0, before + delta)}`);
-        if (delta !== 0) {
-          setPool(getPool() + delta);
-          announce(formatDelta(delta));
+        const before = pool.getPool();
+        const actualDelta = delta ? pool.applyDelta(delta) : 0;
+        debug(`ccthreatsignal ${formatDelta(delta)}: pool ${before} -> ${pool.getPool()}`);
+        if (actualDelta !== 0) {
+          pool.announce(formatDelta(actualDelta));
         }
         return;
       }
 
-      const trimmed = String(msg.content || '').trim();
-      const [command, ...args] = trimmed.split(/\s+/);
-      if (!command) { return; }
-      if (/^!(cc)?threat/.test(command)) {
-        debug(`command ${trimmed} by ${msg.who} (GM: ${playerIsGM(msg.playerid)}), pool ${getPool()}`);
-      }
-
-      // e.g. `!ccthreat-adjust 2`: same as the signal. GM-only.
-      if (command === '!ccthreat-adjust') {
-        if (!playerIsGM(msg.playerid)) {
-          sendChat(LABEL, `/w "${whisperTo(msg.who)}" Only the GM can use !ccthreat-adjust.`);
-          return;
-        }
-        const adjustment = Number(args[0]);
-        if (!Number.isFinite(adjustment) || adjustment === 0) { return; }
-        setPool(getPool() + adjustment);
-        announce(formatDelta(adjustment));
-        return;
-      }
-
-      if (command === '!threat') {
-        announce();
-        return;
-      }
-
-      if (command === '!threat-set') {
-        if (!playerIsGM(msg.playerid)) {
-          sendChat(LABEL, `/w "${whisperTo(msg.who)}" Only the GM can set the Threat pool directly.`);
-          return;
-        }
-        const value = Number(args[0]);
-        if (!Number.isFinite(value)) {
-          sendChat(LABEL, `/w "${whisperTo(msg.who)}" Usage: !threat-set <number>`);
-          return;
-        }
-        setPool(value);
-        announce('set by GM');
-        return;
-      }
-
-      if (command === '!threat-adjust') {
-        if (!playerIsGM(msg.playerid)) {
-          sendChat(LABEL, `/w "${whisperTo(msg.who)}" Only the GM can manually adjust the Threat pool.`);
-          return;
-        }
-        const adjustment = Number(args[0]);
-        if (!Number.isFinite(adjustment)) {
-          sendChat(LABEL, `/w "${whisperTo(msg.who)}" Usage: !threat-adjust <number, may be negative>`);
-          return;
-        }
-        setPool(getPool() + adjustment);
-        announce(`${formatDelta(adjustment)}, GM`);
-      }
+      const [command, args] = commandWords(msg, /^!(cc)?threat/, pool, debug);
+      pool.handleCommand(msg, command, args);
     });
-
-    // Re-show the Turn Order entry and token on script load.
-    poolRefreshers.push(refreshDisplays);
-    refreshDisplays();
   }
 
   // ===========================================================================
@@ -645,8 +584,7 @@ on('ready', () => {
   // name (or its JSON "token" name) is found: in the token map (CONFIG
   // tokenMap and the "Token Map" handout: name -> image URL), in
   // ModifyTokenImage's Journal folders ("Token Images" > <token name> >
-  // handouts with the image as avatar), as a named token on a page called
-  // "Token Library", or as a custom token marker (the names are in CONFIG).
+  // handouts with the image as avatar; the names are in CONFIG).
   // When none is found, the import card says which names it looked for.
   // !ccimport tokens lists the names found;
   // !ccimport token|<Character Name>[|<Token Name>] sets one for an existing
@@ -676,9 +614,10 @@ on('ready', () => {
       'observation', 'persuasion', 'resilience', 'stealth', 'survival', 'tactics',
     ];
 
-    // Copies of ccWeaponProfiles and ccArmorProfiles
-    // (source/views/panels/_weapons_panel.pug, _armor_panel.pug), so known
-    // names fill their rows. Keep them in sync.
+    // The sheet's weapon and armor profiles (source/data/weapons.json and
+    // armor.json), so known names fill their rows, and its spell names. Written by the sheet's
+    // build (npm run build); edit the JSON, not these lines.
+    // BEGIN GENERATED PROFILES
     const ccWeaponProfiles = {
       'Axe (Melee)': {focus: 'Melee Weapons', reach_range: '2', damage_effects: '3, Vicious', size: 'Minor', qualities: 'Special'},
       'Club': {focus: 'Melee Weapons', reach_range: '2', damage_effects: '2', size: 'Minor', qualities: ''},
@@ -712,8 +651,103 @@ on('ready', () => {
       'Lorica Segmentata': {resistance: '3', qualities: 'Uncomfortable'},
       'Lorica Squamata': {resistance: '3', qualities: 'Heavy, Uncomfortable'},
     };
+    // Spell name -> its spellbook (source/data/spells.json), for !ccspell.
+    const ccSpellTraditions = {
+      'Blessing of Fylgjur': 'runic',
+      'Bounty of Baldr': 'runic',
+      'Curse of Loki': 'runic',
+      'Hammer of Thunraz': 'runic',
+      'Ravens of Wodan': 'runic',
+      'Swiftness of Sleipnir': 'runic',
+      'Wisdom of Frigg': 'runic',
+      'Augury': 'oracular',
+      'Guiding Hand': 'oracular',
+      'Invoke the Parcae': 'oracular',
+      'Prescience': 'oracular',
+      'Scrying': 'oracular',
+      'Second Sight': 'oracular',
+      'Bounties of the Dagda': 'celtic',
+      'Cyclone of Cernunnos': 'celtic',
+      'Gaze of Balor': 'celtic',
+      'Gift of Arduinna': 'celtic',
+      'Horn of Néit': 'celtic',
+      'The Ogham Sign': 'celtic',
+      'Roots of the Earth': 'celtic',
+      'Spear of Lug': 'celtic',
+      'Call of the Deep': 'cthulhu',
+      'Curse of Cthulhu': 'cthulhu',
+      'Echo of the Ocean': 'cthulhu',
+      'Gift of Cthulhu': 'cthulhu',
+      'Pool of Limpid Bliss': 'cthulhu',
+      'Swimmer in the Elder Current': 'cthulhu',
+      'Wave Storm': 'cthulhu',
+      'Acidic Transformation': 'mormo',
+      'Black Goat\'s Blessing': 'mormo',
+      'Call the Corpse Eaters': 'mormo',
+      'Controlling Word': 'mormo',
+      'Foul Birthing': 'mormo',
+      'Grow the Fungus': 'mormo',
+      'Necrophagus': 'mormo',
+      'Sacrificial Rebirth': 'mormo',
+      'Scorn': 'mormo',
+      'Whisper of the Woods': 'mormo',
+      'Delirium of the Dark Pharaoh': 'nyarlathotep',
+      'Lesser Black Rain': 'nyarlathotep',
+      'Mask of the Faceless Sphinx': 'nyarlathotep',
+      'Rays of the Black Sun': 'nyarlathotep',
+      'The Nameless Mists': 'nyarlathotep',
+      'The Shape of Hate': 'nyarlathotep',
+      'Touch of the Black Sun': 'nyarlathotep',
+      'Binding of Yog-Sothoth': 'yog_sothoth',
+      'Foetid Touch of Aforgomon': 'yog_sothoth',
+      'Gaze of the Multiverse': 'yog_sothoth',
+      'Loathsome Bond of \'Umr at-Tawil': 'yog_sothoth',
+      'Way of the Gatekeeper': 'yog_sothoth',
+      'Spheres of Yog-Sothoth': 'yog_sothoth',
+    };
+    // Ritual names (source/data/rituals.json), for !ccspell and the import.
+    const ccRitualNames = [
+      'Baldur\'s Shield',
+      'Bless or Blight the Land',
+      'Craft Tarnkappenstein',
+      'Helios\'s Concealment',
+      'Visions of Distant Shores',
+      'Balm of Belenus',
+      'Commune with Dead',
+      'Alter Weather',
+      'Astral Walker',
+      'Banishment',
+      'Break/Mend Minds',
+      'Commune with Deity',
+      'Create Ward',
+      'Descry Enchantment',
+      'Dismiss Entity',
+      'Effigy of Protection',
+      'Enchant Item',
+      'Ethereal Communication',
+      'Evoke/Dismiss Deity',
+      'Forecast Future',
+      'Geas',
+      'Glamour',
+      'Glass of Leng',
+      'Healing',
+      'Identify',
+      'Inflict/Cure Curse',
+      'Inflict/Cure Disease',
+      'Mind Swap',
+      'Perceive Life',
+      'Plague Swarm',
+      'Planewalker',
+      'Protection',
+      'Steal Vitality',
+      'Summon Mythos Creature',
+      'Transmogrify',
+      'Visit Dreamlands',
+    ];
+    // END GENERATED PROFILES
 
-    // Copy of ccAttributeBonus (views/_global_sheetworker.pug).
+    // Copy of ccAttributeBonus (views/_global_sheetworker.pug); the build
+    // stops if they differ.
     const ccAttributeBonus = (rating) => {
       const r = Number(rating) || 0;
       return r <= 8 ? 0 : Math.min(5, Math.ceil((r - 7) / 2));
@@ -778,15 +812,14 @@ on('ready', () => {
     };
 
     // Token images, found by name. The API can't browse the Art Library, so
-    // they come from, in order (folder and page names from CONFIG):
-    //   1. ModifyTokenImage's Journal folders: "Token Images" > a folder named
-    //      after the token > handouts whose avatar is the image (size: N in a
-    //      handout's GM Notes sets its size, as in ModifyTokenImage);
-    //   2. named tokens on a page called "Token Library";
-    //   3. custom token markers, named after their uploaded files.
+    // they come from the token map (CONFIG.tokenMap and its handout), then
+    // ModifyTokenImage's Journal folders: "Token Images" > a folder named
+    // after the token > handouts whose avatar is the image (size: N in a
+    // handout's GM Notes sets its size, as in ModifyTokenImage).
     // Names match ignoring case, accents, punctuation, a file extension and a
     // trailing "standard"/"light" variant: "Deep_One_Shaman_light.png"
-    // matches "Deep One Shaman" with variant "light".
+    // matches "Deep One Shaman" with variant "light". The tools'
+    // npc-extraction/tokens.py matches names the same way.
     const parseTokenName = (name) => {
       const words = String(name || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
         .replace(/Æ/g, 'AE').replace(/æ/g, 'ae')
@@ -796,25 +829,24 @@ on('ready', () => {
       return {key: words.join(' '), variant};
     };
 
+    // A handout's Notes or GM Notes (field 'notes' or 'gmnotes').
+    const readNotes = (handout, field) => new Promise((resolve) => {
+      handout.get(field, (notes) => resolve(notes || ''));
+    });
+
     // "size: 2" or "width: 2; height: 3" in GM Notes, as ModifyTokenImage
-    // reads them (in grid squares).
+    // reads them (in grid squares). The notes may be URL-encoded.
     const parseSizeNotes = (raw) => {
+      let text = String(raw || '');
+      try { text = decodeURIComponent(text); } catch (err) { /* plain text */ }
       const pairs = {};
-      String(raw || '').replace(/<[^>]+>/g, ';').split(';').forEach((part) => {
+      text.replace(/<[^>]+>/g, ';').split(';').forEach((part) => {
         const [key, value] = part.split(':').map((t) => (t || '').trim().toLowerCase());
         if (key && value && Number(value) > 0) { pairs[key] = Number(value); }
       });
       return pairs.size ? {width: pairs.size, height: pairs.size} :
         (pairs.width || pairs.height ? {width: pairs.width || 1, height: pairs.height || 1} : {});
     };
-
-    const readGmNotes = (handout) => new Promise((resolve) => {
-      handout.get('gmnotes', (notes) => {
-        let text = notes || '';
-        try { text = decodeURIComponent(text); } catch (err) { /* plain text */ }
-        resolve(text);
-      });
-    });
 
     const journalTokenEntries = async () => {
       let tree = [];
@@ -832,7 +864,7 @@ on('ready', () => {
           .map((id) => getObj('handout', id))
           .filter((h) => h && h.get('avatar'));
         for (const handout of handouts) {
-          const size = parseSizeNotes(await readGmNotes(handout));
+          const size = parseSizeNotes(await readNotes(handout, 'gmnotes'));
           entries.push(Object.assign({}, parseTokenName(folder.n), {
             variant: parseTokenName(`x ${handout.get('name')}`).variant,
             name: folder.n,
@@ -844,14 +876,7 @@ on('ready', () => {
       return entries;
     };
 
-    // Lower case without spaces, for matching the Token Library page.
-    const squash = (text) => String(text || '').toLowerCase().replace(/\s+/g, '');
-
-    // A token map name or NPC name as a lookup key: case, accents and extra
-    // spaces ignored, and an underscore matches a space ("Deep_One_Shaman" is
-    // "Deep One Shaman").
-    const tokenMapKey = (name) => String(name || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
-      .replace(/_/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+    const tokenKey = (name) => parseTokenName(name).key;
 
     // The names to look up for a token: each name as given, then without a
     // trailing "(...)" note ("Sacerdos (Priest)" also tries "Sacerdos").
@@ -860,12 +885,8 @@ on('ready', () => {
       return [text, text.replace(/\s*\([^()]*\)\s*$/, '')];
     }).filter(Boolean))];
 
-    const readNotes = (handout, field) => new Promise((resolve) => {
-      handout.get(field, (notes) => resolve(notes || ''));
-    });
-
     // CONFIG.tokenMap plus the "Token Map" handout's JSON (GM Notes, or Notes
-    // if those are empty), as a Map from tokenMapKey to {name, url, source}.
+    // if those are empty), as a Map from tokenKey to {name, url, source}.
     // Problems are logged and the rest of the map still loads.
     const loadTokenMap = async () => {
       const map = new Map();
@@ -878,7 +899,7 @@ on('ready', () => {
           const value = object[name];
           const url = typeof value === 'string' ? value : (value && value.url);
           if (!url) { return; }
-          map.set(tokenMapKey(name), Object.assign({name, url: String(url).trim(), source},
+          map.set(tokenKey(name), Object.assign({name, url: String(url).trim(), source},
             value && Number(value.size) > 0 ? {width: Number(value.size), height: Number(value.size)} : {}));
         });
       };
@@ -896,38 +917,13 @@ on('ready', () => {
       return map;
     };
 
-    const loadTokenLibrary = async () => {
-      const entries = await journalTokenEntries();
-      findObjs({_type: 'page'})
-        .filter((page) => squash(page.get('name')).includes(squash(CONFIG.tokenLibraryPage)))
-        .forEach((page) => {
-          findObjs({_type: 'graphic', _pageid: page.id}).forEach((graphic) => {
-            if (!graphic.get('name') || !graphic.get('imgsrc')) { return; }
-            entries.push(Object.assign(parseTokenName(graphic.get('name')),
-              {name: graphic.get('name'), url: graphic.get('imgsrc'), source: `page "${page.get('name')}"`}));
-          });
-        });
-      let markers = [];
-      try {
-        markers = JSON.parse(Campaign().get('_token_markers') || '[]');
-      } catch (err) {
-        markers = [];
-      }
-      (Array.isArray(markers) ? markers : []).forEach((marker) => {
-        if (!marker || !marker.name || !marker.url) { return; }
-        entries.push(Object.assign(parseTokenName(marker.name), {name: marker.name, url: marker.url, source: 'token marker'}));
-      });
-      debug(`token library: ${entries.length} images`);
-      return entries;
-    };
-
-    // Everything setupToken looks in: {map, library}.
-    const loadTokens = async () => ({map: await loadTokenMap(), library: await loadTokenLibrary()});
+    // Everything setupToken looks in: {map, folders}.
+    const loadTokens = async () => ({map: await loadTokenMap(), folders: await journalTokenEntries()});
 
     // The requested variant, else an unsuffixed or "standard" one, else any.
-    const findTokenImage = (library, wanted, variant) => {
+    const findTokenImage = (entries, wanted, variant) => {
       const {key} = parseTokenName(wanted);
-      const matches = library.filter((entry) => entry.key === key);
+      const matches = entries.filter((entry) => entry.key === key);
       return matches.find((e) => e.variant === variant) || matches.find((e) => !e.variant) ||
         matches.find((e) => e.variant === 'standard') || matches[0] || null;
     };
@@ -944,10 +940,9 @@ on('ready', () => {
     // Gives a character its default token and avatar. spec is the JSON
     // "token": a name, or {name, variant, image, size}; false skips it.
     // tokens is loadTokens()'s result. Looks in the token map first (the JSON
-    // token name, then the NPC's name), then the other token images, and uses
-    // the first match whose image Roll20 accepts for a token, so one unusable
-    // image (e.g. a Marketplace one on the Token Library page) doesn't block
-    // the rest. Returns a short description for the import card, or null;
+    // token name, then the NPC's name), then the Token Images folders, and
+    // uses the first match whose image Roll20 accepts for a token, so one
+    // unusable image (e.g. a Marketplace one) doesn't block the rest. Returns a short description for the import card, or null;
     // problems go into warnings.
     const setupToken = (character, spec, details, warnings, tokens) => {
       if (spec === false) { return null; }
@@ -955,19 +950,19 @@ on('ready', () => {
       const wanted = opts.name || details.name;
       const lookFor = tokenMapCandidates([opts.name, details.name]);
       const fromMap = lookFor.map((name) => {
-        const entry = tokens.map.get(tokenMapKey(name));
+        const entry = tokens.map.get(tokenKey(name));
         debug(`token: token map ${entry ? `has "${entry.name}" for` : 'has nothing for'} "${name}"`);
         return entry;
       });
-      const fromLibrary = lookFor.map((name) => findTokenImage(tokens.library, name, opts.variant || 'standard'));
+      const fromFolders = lookFor.map((name) => findTokenImage(tokens.folders, name, opts.variant || 'standard'));
       const candidates = opts.image ?
         [{url: opts.image, name: wanted, source: 'JSON image'}] :
-        fromMap.concat(fromLibrary).filter(Boolean);
+        fromMap.concat(fromFolders).filter(Boolean);
       const mapNote = tokens.map.size ? '' : '; the token map is empty';
       if (!candidates.length) {
         const names = lookFor.map((name) => `"${name}"`).join(', ');
-        debug(`token: nothing found for ${names} (token map: ${tokens.map.size} names, other token images: ${tokens.library.length})`);
-        warnings.push(`no token found - looked for ${names} in the token map and token images${mapNote} (see !ccimport tokens)`);
+        debug(`token: nothing found for ${names} (token map: ${tokens.map.size} names, Token Images folders: ${tokens.folders.length} images)`);
+        warnings.push(`no token found - looked for ${names} in the token map and the ${CONFIG.tokenImagesFolder} folders${mapNote} (see !ccimport tokens)`);
         return null;
       }
       let found = null;
@@ -1012,7 +1007,7 @@ on('ready', () => {
       };
       // A Nemesis is unique, so its Stress bar is linked to the sheet;
       // Trooper and Toughened tokens keep their own, one per copy on the map.
-      if (details.npcType === 'nemesis') {
+      if (details.npcType === 'nemesis' || details.npcType === 'pc') {
         const stressAttr = findObjs({_type: 'attribute', _characterid: character.id, name: 'stress'})[0];
         if (stressAttr) {
           stressAttr.set('max', String(details.stressMax));
@@ -1031,7 +1026,7 @@ on('ready', () => {
       return `token: ${found.name}`;
     };
 
-    // Builds one character from one NPC object. Returns {name, warnings,
+    // Builds one character from one NPC object. Returns {id, name, warnings,
     // notes}; problems become warnings, not errors, since a partial import
     // beats none.
     const importNpc = (npc, tokens) => {
@@ -1053,38 +1048,49 @@ on('ready', () => {
       // character.
       setAttr(id, 'sheet_version', '0.1.0');
 
-      // NPC tier. Older files used character_type cannon_fodder/npc; mapped
-      // as the sheet migrates them.
+      // NPC tier, or "pc" for a player character (made elsewhere). Older files
+      // used character_type cannon_fodder/npc; mapped as the sheet migrates
+      // them.
       const legacyTypes = {cannon_fodder: 'trooper', npc: 'nemesis'};
       let npcType = npc.npc_type || legacyTypes[npc.character_type] || 'toughened';
-      if (!ccNpcTiers.includes(npcType)) {
+      if (npcType !== 'pc' && !ccNpcTiers.includes(npcType)) {
         warnings.push(`unknown npc_type "${npcType}" - defaulted to "toughened"`);
         npcType = 'toughened';
       }
+      const isPc = npcType === 'pc';
       setAttr(id, 'character_type', npcType);
       // The sheet's Player/NPC switch.
-      setAttr(id, 'npc_sheet', 1);
-      setAttr(id, 'spells_type_marker', 'npc');
-      setAttr(id, 'npc_allegiance', npc.allegiance === 'ally' ? 'ally' : 'adversary');
+      setAttr(id, 'npc_sheet', isPc ? 0 : 1);
+      setAttr(id, 'spells_type_marker', isPc ? 'pc' : 'npc');
+      if (!isPc) { setAttr(id, 'npc_allegiance', npc.allegiance === 'ally' ? 'ally' : 'adversary'); }
 
-      ['archetype', 'culture', 'caste', 'wealth', 'specialization', 'background', 'characteristic', 'injuries', 'traits'].forEach((field) => {
+      ['archetype', 'culture', 'caste', 'wealth', 'specialization', 'background', 'characteristic', 'injuries', 'traits',
+        'history', 'personal_agenda', 'belongings', 'languages', 'fortune'].forEach((field) => {
         setAttr(id, field, npc[field]);
       });
       (Array.isArray(npc.truths) ? npc.truths : []).slice(0, 5).forEach((truth, i) => {
         setAttr(id, `truth_${i + 1}`, truth);
       });
 
+      // Rituals the sheet knows get a row (details fill in on first open);
+      // any other is noted in Journal/Notes.
       const rituals = Array.isArray(npc.rituals) ? npc.rituals : [];
-      const notes = [npc.notes, rituals.length ? `Rituals: ${rituals.join(', ')}` : ''].filter(Boolean).join('\n\n');
+      const unknownRituals = rituals.filter((name) => !ccRitualNames.includes(name));
+      rituals.filter((name) => ccRitualNames.includes(name)).forEach((name) => createRepeatingRow(id, 'ritual', {name}));
+      unknownRituals.forEach((name) => warnings.push(`ritual "${name}" isn't one of the sheet's - noted in Journal/Notes`));
+      const notes = [npc.notes, unknownRituals.length ? `Rituals: ${unknownRituals.join(', ')}` : ''].filter(Boolean).join('\n\n');
       setAttr(id, 'journal_notes', notes);
       setAttr(id, 'npc_escalation', (Array.isArray(npc.escalation_options) ? npc.escalation_options : []).join('\n'));
 
       // Stat block totals (source/views/panels/_npc_profile_panel.pug).
-      const profile = (npc.profile && typeof npc.profile === 'object') ? npc.profile : {};
+      // A player character's are worked out by the sheet.
+      const profile = (!isPc && npc.profile && typeof npc.profile === 'object') ? npc.profile : {};
       const hasBook = (key) => profile[key] !== undefined && profile[key] !== null && profile[key] !== '';
       [['stress', 'npc_stress'], ['injuries', 'npc_injuries'], ['armor', 'npc_armor'], ['courage', 'npc_courage'], ['morale', 'npc_morale'], ['power', 'npc_power']].forEach(([key, attr]) => {
         if (hasBook(key)) { setAttr(id, attr, Number(profile[key])); }
       });
+      // The sheet's Morale track starts at the stat block's Morale.
+      if (hasBook('morale')) { setAttr(id, 'morale', Math.min(10, Math.max(0, Math.round(Number(profile.morale) || 0)))); }
 
       ccAttributeNames.forEach((attr) => {
         if (npc.attributes[attr] === undefined) {
@@ -1104,8 +1110,9 @@ on('ready', () => {
         }
         const data = skills[skill] || {};
         setAttr(id, `${skill}_ranks`, Number(data.ranks) || 0);
+        // The Focus checkboxes have no value, so Roll20 ticks them for "on".
         (data.focuses || []).forEach((focus) => {
-          setAttr(id, `${skill}_focus_${focusSlug(focus)}_known`, 1);
+          setAttr(id, `${skill}_focus_${focusSlug(focus)}_known`, 'on');
         });
       });
 
@@ -1166,7 +1173,14 @@ on('ready', () => {
       // Spells: name only; Skill, Difficulty, Cost, Duration and Category
       // fill in from the sheet's spellbooks on first open.
       const spellcasting = (npc.spellcasting && typeof npc.spellcasting === 'object') ? npc.spellcasting : {};
-      if (spellcasting.attribute) {
+      // A player character's type sets its attribute and Base Power as the
+      // sheet does (calcSpellcastingAttribute, calcBasePower).
+      const pcCasting = {traditional: ['Insight', 2], research: ['Reason', 2], dabbling: ['Will', 1]}[spellcasting.type];
+      if (pcCasting) {
+        setAttr(id, 'spellcasting_type', spellcasting.type);
+        setAttr(id, 'spellcasting_attribute', pcCasting[0]);
+        setAttr(id, 'base_power', pcCasting[1]);
+      } else if (spellcasting.attribute) {
         setAttr(id, 'spellcasting_type', `npc_${spellcasting.attribute}`);
         setAttr(id, 'spellcasting_attribute', ccCapitalize(spellcasting.attribute));
         setAttr(id, 'base_power', 2);
@@ -1189,7 +1203,10 @@ on('ready', () => {
       setAttr(id, 'base_armour', baseArmour);
       setAttr(id, 'total_armor', hasBook('armor') ? Number(profile.armor) : baseArmour + totalResistance);
       setAttr(id, 'courage', hasBook('courage') ? Number(profile.courage) : ccAttributeBonus(will));
-      setAttr(id, 'injury_limit', hasBook('injuries') ? Number(profile.injuries) : {trooper: 1, toughened: 2, nemesis: 3}[npcType]);
+      // A player character's limit, like a Nemesis's, is 3 (the sheet adds
+      // talent bonuses on first open).
+      const injuryLimit = hasBook('injuries') ? Number(profile.injuries) : {trooper: 1, toughened: 2}[npcType] || 3;
+      setAttr(id, 'injury_limit', injuryLimit);
       if (hasBook('power')) { setAttr(id, 'power_rating', Number(profile.power)); }
 
       const resilienceRanks = Number((skills.resilience || {}).ranks) || 0;
@@ -1206,11 +1223,10 @@ on('ready', () => {
       setAttr(id, 'stress_max_marker', Math.max(0, stressMaxBase - fatigue));
       setAttr(id, 'fatigue_max_marker', stressMaxBase);
 
-      const injuryLimit = hasBook('injuries') ? Number(profile.injuries) : {trooper: 1, toughened: 2, nemesis: 3}[npcType];
       const tokenNote = setupToken(character, npc.token, {
         name: npc.name,
         npcType,
-        adversary: npc.allegiance !== 'ally',
+        adversary: !isPc && npc.allegiance !== 'ally',
         stress: Number(npc.stress) || 0,
         stressMax: Math.max(0, stressMaxBase - fatigue),
         injuryLimit,
@@ -1227,13 +1243,19 @@ on('ready', () => {
       });
 
       const count = (list) => (Array.isArray(list) ? list.length : 0);
-      debug(`"${npc.name}" (${id}): ${npcType}, ${npc.allegiance || 'adversary'}; ` +
+      debug(`"${npc.name}" (${id}): ${npcType}${isPc ? '' : `, ${npc.allegiance || 'adversary'}`}; ` +
         `${Object.keys(skills).length} skills, ${count(npc.talents)} talents, ${count(npc.weapons)} weapons, ` +
         `${count(npc.armor)} armor, ${count(npc.special_rules)} special rules, ${spells.length} spells; ` +
         `stress_max_base ${stressMaxBase}${hasBook('stress') ? ' (stat block)' : ''}, ` +
         `total_armor ${hasBook('armor') ? Number(profile.armor) : baseArmour + totalResistance}, ` +
         `courage ${hasBook('courage') ? Number(profile.courage) : ccAttributeBonus(will)}; ${warnings.length} warnings`);
-      return {name: npc.name, warnings, notes: tokenNote ? [tokenNote] : []};
+      return {id, name: npc.name, warnings, notes: tokenNote ? [tokenNote] : []};
+    };
+
+    // For other scripts (see the top of the file).
+    CohorsCthulhuCompanion.importNpc = async (npc) => {
+      const result = importNpc(npc, await loadTokens());
+      return Object.assign({id: null, notes: []}, result);
     };
 
     // GM Notes are rich-text HTML: <p>, <br> and <div> wrappers, entity-
@@ -1325,13 +1347,12 @@ on('ready', () => {
 
       // Lists the token names the import can use.
       if (rest === 'tokens') {
-        loadTokens().then(({map, library}) => {
-          const where = (e) => (e.source === 'token marker' ? '' : e.source.startsWith('page') ? ' (page)' : ' (folder)');
+        loadTokens().then(({map, folders}) => {
           const mapped = [...map.values()].map((e) => e.name.replace(/_/g, ' ')).sort();
-          const names = [...new Set(library.map((e) => `${e.name}${where(e)}`))].sort();
+          const names = [...new Set(folders.map((e) => e.name))].sort();
           sendChat('CCImport', `/w "${whisperTo(msg.who)}" &{template:default} {{name=Token images (${mapped.length + names.length})}} ` +
             `{{Token map=${mapped.length ? mapped.join(', ') : `none - CONFIG.tokenMap, or a handout "${CONFIG.tokenMapHandout}" with "Name": "URL" JSON in its GM Notes`}}} ` +
-            `{{Found=${names.length ? names.join(', ') : `none - add a Journal folder "${CONFIG.tokenImagesFolder}" with a folder per token (as for ModifyTokenImage), a page named "${CONFIG.tokenLibraryPage}" with named tokens, or a custom token marker set`}}}`);
+            `{{${CONFIG.tokenImagesFolder} folders=${names.length ? names.join(', ') : `none - add a Journal folder "${CONFIG.tokenImagesFolder}" with a folder per token, as for ModifyTokenImage`}}}}`);
         });
         return;
       }
@@ -1376,8 +1397,90 @@ on('ready', () => {
         sendChat('CCImport', `/w "${whisperTo(msg.who)}" No handout named "${identifier}" found.`);
         return;
       }
-      // handout.get('gmnotes') is asynchronous and needs a callback.
-      handout.get('gmnotes', (gmnotes) => runImport(msg.who, gmnotes));
+      readNotes(handout, 'gmnotes').then((gmnotes) => runImport(msg.who, gmnotes));
+    });
+
+    // !ccspell add <Spell or Ritual>[|<Name>] (GM only): adds a spell or
+    // ritual row to a character, from any spellbook, Mythos tomes and rituals
+    // included, which player sheets can't pick themselves. Name is a character's name, or a
+    // player's display name when that player controls exactly one
+    // character; without it, the selected tokens' characters. Only the name
+    // is written: the sheet fills in the spell's details when it is next
+    // opened, and marks a spell from another tradition with a note.
+    const findSpell = (name) => {
+      const wanted = String(name || '').trim().toLowerCase();
+      const found = Object.keys(ccSpellTraditions).find((spell) => spell.toLowerCase() === wanted);
+      if (found) { return {name: found, tradition: ccSpellTraditions[found], section: 'spell'}; }
+      const ritual = ccRitualNames.find((r) => r.toLowerCase() === wanted);
+      return ritual ? {name: ritual, tradition: 'ritual', section: 'ritual'} : null;
+    };
+    const spellTargets = (msg, name, problems) => {
+      if (!name) {
+        const characters = (msg.selected || [])
+          .map((sel) => getObj('graphic', sel._id))
+          .map((token) => token && getObj('character', token.get('represents')))
+          .filter(Boolean);
+        if (!characters.length) { problems.push('select a token that represents a character, or add |<character or player name>'); }
+        return [...new Map(characters.map((c) => [c.id, c])).values()];
+      }
+      const key = name.toLowerCase();
+      const byName = findObjs({_type: 'character'}).filter((c) => String(c.get('name')).trim().toLowerCase() === key);
+      if (byName.length === 1) { return byName; }
+      if (byName.length > 1) {
+        problems.push(`${byName.length} characters are named "${name}"; select the token instead`);
+        return [];
+      }
+      const player = findObjs({_type: 'player'}).find((p) => String(p.get('_displayname')).trim().toLowerCase() === key);
+      if (!player) {
+        problems.push(`no character or player named "${name}"`);
+        return [];
+      }
+      const controlled = findObjs({_type: 'character'})
+        .filter((c) => String(c.get('controlledby') || '').split(',').map((id) => id.trim()).includes(player.id));
+      if (controlled.length === 1) { return controlled; }
+      problems.push(controlled.length ?
+        `${player.get('_displayname')} controls ${controlled.map((c) => c.get('name')).join(', ')}; use one of those names` :
+        `${player.get('_displayname')} controls no character`);
+      return [];
+    };
+
+    on('chat:message', (msg) => {
+      if (msg.type !== 'api') { return; }
+      const match = /^!ccspell(?:\s+(\S+))?\s*(.*)$/i.exec(String(msg.content || '').trim());
+      if (!match) { return; }
+      const reply = (text) => sendChat('CCSpell', `/w "${whisperTo(msg.who)}" ${text}`, null, {noarchive: true});
+      if (!playerIsGM(msg.playerid)) {
+        reply('Only the GM can give characters spells.');
+        return;
+      }
+      const [spellText, ...nameParts] = match[2].split('|');
+      if (String(match[1] || '').toLowerCase() !== 'add' || !spellText.trim()) {
+        reply('Usage: !ccspell add <Spell or Ritual> for the selected tokens\' characters, or !ccspell add <Spell or Ritual>|<Character or Player Name>.');
+        return;
+      }
+      const spell = findSpell(spellText);
+      if (!spell) {
+        reply(`No spell or ritual named "${spellText.trim()}" in the sheet's spellbooks.`);
+        return;
+      }
+      const problems = [];
+      const results = spellTargets(msg, nameParts.join('|').trim(), problems).map((character) => {
+        const known = findObjs({_type: 'attribute', _characterid: character.id})
+          .some((a) => new RegExp(`^repeating_${spell.section}_.+_name$`).test(a.get('name')) && a.get('current') === spell.name);
+        if (known) { return `${character.get('name')} already has it`; }
+        createRepeatingRow(character.id, spell.section, {name: spell.name});
+        // Token actions, and the rules text where installed.
+        CohorsCthulhuCompanion.importHooks.forEach((hook) => {
+          try {
+            hook(character.id);
+          } catch (err) {
+            log(`[CCSpell] hook failed for "${character.get('name')}": ${err.message}`);
+          }
+        });
+        debug(`spell "${spell.name}" (${spell.tradition}) added to "${character.get('name')}"`);
+        return `added to ${character.get('name')}`;
+      });
+      reply(`${spell.name}: ${results.concat(problems).join('; ')}${results.some((r) => r.startsWith('added')) ? '. Its details fill in when the sheet is next opened.' : ''}`);
     });
   }
 
