@@ -1,4 +1,4 @@
-/* globals on findObjs getObj playerIsGM log sendChat PathMath Plugger */
+/* globals on findObjs getObj playerIsGM log sendChat state PathMath Plugger */
 var API_Meta = API_Meta || {};
 API_Meta.checkLightLevel = { offset: Number.MAX_SAFE_INTEGER, lineCount: -1 };
 { try { throw new Error(''); } catch (e) { API_Meta.checkLightLevel.offset = (parseInt(e.stack.split(/\n/)[1].replace(/^.*:(\d+):.*$/, '$1'), 10) - (13)); } }
@@ -6,7 +6,9 @@ API_Meta.checkLightLevel = { offset: Number.MAX_SAFE_INTEGER, lineCount: -1 };
 const checkLightLevel = (() => { //eslint-disable-line no-unused-vars
 
   const scriptName = 'checkLightLevel',
-    scriptVersion = '0.5.0',
+    scriptVersion = '0.6.0',
+    minimumPathMathVersion = 1.7,  // first PathMath release that can read pathv2 objects
+    wallObjectTypes = ['path', 'pathv2'],
     debugLogging = false,
     consolePassthrough = true;  // set to false if you want debug logs sent to the Roll20 API console (yuck)
 
@@ -29,12 +31,21 @@ const checkLightLevel = (() => { //eslint-disable-line no-unused-vars
   })();
 
   /**
-   * @param {object[]} selected array of simple token objects
-   * @returns {object[] | null} array of actual token objects
+   * @returns {boolean} PathMath is installed, and recent enough to understand Jumpgate walls
+   */
+  const hasRequiredPathMath = () => typeof(PathMath) === 'object'
+    && parseFloat(API_Meta.PathMath && API_Meta.PathMath.version) >= minimumPathMathVersion;
+
+  /**
+   * @param {object[]} selected array of simple selected objects - may include walls, text & drawings
+   * @returns {object[] | null} array of actual token objects, null if no tokens were selected
    */
   const getSelectedTokens = (selected) => {
-    const selectedIds = selected && selected.length ? selected.map(sel => sel._id) : null
-    return selectedIds ? selectedIds.map(id => getObj('graphic', id)) : null;
+    const tokens = (selected || [])
+      .filter(sel => sel._type === 'graphic')
+      .map(sel => getObj('graphic', sel._id))
+      .filter(token => token);
+    return tokens.length ? tokens : null;
   }
 
   /**
@@ -105,7 +116,8 @@ const checkLightLevel = (() => { //eslint-disable-line no-unused-vars
     const transparencyAngle = oneWayReversed
       ? segmentAngle - 90
       : segmentAngle + 90;
-    const angleDifference = Math.abs(transparencyAngle - lightFlowAngle);
+    // Both angles wrap at 360, so compare them the short way round the circle
+    const angleDifference = Math.abs(((transparencyAngle - lightFlowAngle + 540) % 360) - 180);
     debug.warn(`Transparency diff ${angleDifference}`);
     return angleDifference < 90 ? true : false;
   }
@@ -125,6 +137,16 @@ const checkLightLevel = (() => { //eslint-disable-line no-unused-vars
   const getAngleFromX = (x, y) => toDegrees(Math.atan2(y, x));
 
   /**
+   * Walls are 'path' objects on the classic tabletop and 'pathv2' objects on Jumpgate.
+   * Asking for both avoids a release check: the type a game doesn't use just returns nothing.
+   * @param {object} page map page object
+   * @returns {object[]} light-blocking path & pathv2 objects on the dynamic lighting layer
+   */
+  const getBlockingPaths = (page) => wallObjectTypes
+    .flatMap(type => findObjs({ type, pageid: page.id, layer: 'walls' }))
+    .filter(path => path.get('barrierType') !== 'transparent');
+
+  /**
    * Check for LOS blocking walls between token and light source
    * @param {object} token1 token object
    * @param {object} token2 token object
@@ -135,41 +157,24 @@ const checkLightLevel = (() => { //eslint-disable-line no-unused-vars
   const checkLineOfSight = (token1, token2, range, page) => {
     const pos1 = { x: parseInt(token1.get('left')), y: parseInt(token1.get('top')) },
       pos2 = { x: parseInt(token2.get('left')), y: parseInt(token2.get('top')) },
-      blockingPaths = findObjs({ type: 'path', pageid: page.id, layer: 'walls' }).filter(path => path.get('barrierType') !== 'transparent');
-    const losPath = new PathMath.Path([[pos1.x, pos1.y, 0], [pos2.x, pos2.y, 0]]);
-    let losBlocked = null;
-    for (let i=0; i<blockingPaths.length; i++) {
-      let pathData;
-      const isOneWayWall = blockingPaths[i].get('barrierType') === 'oneWay',
-        oneWayReversed = isOneWayWall ? blockingPaths[i].get('oneWayReversed') : null,
-        lightFlowAngle = isOneWayWall ? getAngleFromX(pos1.x - pos2.x, pos2.y - pos1.y) : null;
-      try { pathData = JSON.parse(blockingPaths[i].get('path')); } catch(e) { debug.error(e) }
-      if (!pathData) continue;
-      const pathTop = blockingPaths[i].get('top') - (blockingPaths[i].get('height')/2),
-        pathLeft = blockingPaths[i].get('left') - (blockingPaths[i].get('width')/2);
-      const pathVertices = pathData.map(vertex => [ vertex[1] + pathLeft, vertex[2] + pathTop, 0 ]);
-      const wallPath = new PathMath.Path(pathVertices);
-      const wallSegments = wallPath.toSegments(),
-        losSegments = losPath.toSegments();
-      for (let w=0; w<wallSegments.length; w++) {
-        if (losBlocked) break;
-        const skipOneWaySegment = isOneWayWall ? isOneWayAndTransparent(wallSegments[w], lightFlowAngle, oneWayReversed) : false;
-        if (skipOneWaySegment) {
+      losSegment = [[pos1.x, pos1.y, 1], [pos2.x, pos2.y, 1]],
+      lightFlowAngle = getAngleFromX(pos1.x - pos2.x, pos2.y - pos1.y);
+    for (const wall of getBlockingPaths(page)) {
+      const isOneWayWall = wall.get('barrierType') === 'oneWay',
+        oneWayReversed = isOneWayWall ? wall.get('oneWayReversed') : null;
+      // PathMath resolves position, scale & rotation for both path types, and flattens curves & shapes into segments
+      for (const wallSegment of PathMath.toSegments(wall)) {
+        if (isOneWayWall && isOneWayAndTransparent(wallSegment, lightFlowAngle, oneWayReversed)) {
           debug.info('Skipping segment due to one-way transparency');
           continue;
         }
-        for (let l=0; l<losSegments.length; l++) {
-          const intersect = PathMath.segmentIntersection(wallSegments[w], losSegments[l]);//wallPath.intersects(losPath);
-          if (intersect) {
-            debug.info(`Found intersect, skipping light source`, blockingPaths[i]);
-            losBlocked = blockingPaths[i];
-            break;
-          }
+        if (PathMath.segmentIntersection(wallSegment, losSegment)) {
+          debug.info(`Found intersect, skipping light source`, wall);
+          return wall;
         }
       }
-      if (losBlocked) break;
     }
-    return losBlocked;
+    return null;
   }
 
   /**
@@ -199,12 +204,12 @@ const checkLightLevel = (() => { //eslint-disable-line no-unused-vars
    * @returns {LitBy}
    */
   const checkLightLevelOfToken = (token) => {
-    if (typeof(PathMath) !== 'object') return { err: `Aborted - This script requires PathMath.` };
-    const tokenPage = getPageOfToken(token),
-      litBy = { bright: false, dim: [], daylight: false, total: 0, partial: true };
+    if (!hasRequiredPathMath()) return { err: `Aborted - This script requires PathMath v${minimumPathMathVersion} or later.` };
+    const tokenPage = getPageOfToken(token);
+    if (!tokenPage || !tokenPage.id) return { err: `Couldn't find token or token page.` };
+    const litBy = { bright: false, dim: [], daylight: false, total: 0, partial: true };
     const gridPixelSize = tokenPage.get('snapping_increment') * 70;
     const tokenAverageRadius = getTokenAverageRadius(token);
-    if (!tokenPage || !tokenPage.id) return { err: `Couldn't find token or token page.` };
     litBy.daylight = checkGlobalIllumination(tokenPage);
     if (litBy.daylight) litBy.total += litBy.daylight;
     const allTokens = findObjs({ type: 'graphic', _pageid: tokenPage.id }),
@@ -243,16 +248,40 @@ const checkLightLevel = (() => { //eslint-disable-line no-unused-vars
     return { litBy };
   }
     
+  /**
+   * @returns {{ dmOnly: boolean }} persisted settings, created with defaults on first use
+   */
+  const settings = () => {
+    state[scriptName] = state[scriptName] || {};
+    if (typeof(state[scriptName].dmOnly) !== 'boolean') state[scriptName].dmOnly = true;
+    return state[scriptName];
+  }
+
+  /**
+   * @param {boolean} isGM whether the sender is a GM
+   * @param {string} sender whisper target for the sender
+   */
+  const toggleDmOnly = (isGM, sender) => {
+    if (!isGM) return postChat(`Only the GM can change who may use !checkLight.`, sender);
+    settings().dmOnly = !settings().dmOnly;
+    postChat(`!checkLight can now be used by ${settings().dmOnly ? 'the GM only' : 'all players'}.`);
+  }
+
   const handleInput = (msg) => {
-    if (msg.type === 'api' && /!checklight/i.test(msg.content) && playerIsGM(msg.playerid)) {
+    if (msg.type === 'api' && /!checklight/i.test(msg.content)) {
+      const isGM = playerIsGM(msg.playerid),
+        sender = getPlayerName(msg.playerid),
+        replyTo = isGM ? 'gm' : sender;
+      if (/--dmonly\b/i.test(msg.content)) return toggleDmOnly(isGM, sender);
+      if (!isGM && settings().dmOnly) return postChat(`!checkLight is currently GM only.`, sender);
       const tokens = getSelectedTokens(msg.selected || []);
-      if (!tokens || !tokens.length) return postChat(`Nothing selected.`);
+      if (!tokens || !tokens.length) return postChat(`Must have a token selected for !checkLight`, sender);
       if (!tokenPageHasDynamicLighting) return postChat(`Token's page does not have dynamic lighting.`);
       tokens.forEach(token => {
         const { litBy, err } = checkLightLevelOfToken(token),
           tokenName = token.get('name') || 'Nameless Token';
         if (err) {
-          postChat(err);
+          postChat(err, replyTo);
           return;
         }
         let messages = [];
@@ -261,7 +290,7 @@ const checkLightLevel = (() => { //eslint-disable-line no-unused-vars
           : 'partially ';
         if (litBy.daylight) messages.push(`${tokenName} is in ${(litBy.daylight*100).toFixed(0)}% global light.`);
         if (litBy.bright) messages.push(`${tokenName} is ${partialString}in direct bright light.`);
-        else if (litBy.dim.length) messages.push(`${tokenName} is ${partialString}in ${litBy.total >= 1 ? `at least ` : ''}${litBy.dim.length} sources of dim light.`);
+        else if (litBy.dim.length) messages.push(`${tokenName} is ${partialString}in ${litBy.total >= 1 ? `at least ` : ''}${litBy.dim.length} source${litBy.dim.length === 1 ? '' : 's'} of dim light.`);
         else if (!litBy.daylight) messages.push(`${tokenName} is in darkness.`);
         if (!litBy.bright && litBy.total > 0) messages.push(`${tokenName} is ${partialString}in ${parseInt(litBy.total*100)}% total light level.`)
         if (messages.length) {
@@ -270,7 +299,7 @@ const checkLightLevel = (() => { //eslint-disable-line no-unused-vars
             : 0.2;
           if (typeof(litBy.daylight) === 'number') opacity = Math.max(litBy.daylight.toFixed(2), opacity);
           const chatMessage = createChatTemplate(token, messages, opacity);
-          postChat(chatMessage);
+          postChat(chatMessage, replyTo);
         }
       });
     }
@@ -296,6 +325,15 @@ const checkLightLevel = (() => { //eslint-disable-line no-unused-vars
         </div>
       </div>
       `.replace(/\n/g, '');
+  }
+
+  /**
+   * @param {string} playerId
+   * @returns {string} whisper target for that player, falling back to all GMs
+   */
+  const getPlayerName = (playerId) => {
+    const player = getObj('player', playerId);
+    return player ? player.get('_displayname') : 'gm';
   }
 
   const postChat = (chatText, whisper = 'gm') => {
@@ -324,7 +362,7 @@ const checkLightLevel = (() => { //eslint-disable-line no-unused-vars
       ? checkLightLevelOfToken(token)
       : { err: `Could not find token from supplied ID.` };
     Object.assign(output,
-      litBy || err
+      litBy || { err }
     );
     return output;
   }
@@ -357,6 +395,7 @@ const checkLightLevel = (() => { //eslint-disable-line no-unused-vars
 
   on('ready', () => {
     if (typeof(Plugger) === 'object') registerWithMetaToolbox();
+    settings();
     on('chat:message', handleInput);
     log(`${scriptName} v${scriptVersion}`);
   });
