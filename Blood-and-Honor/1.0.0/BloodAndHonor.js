@@ -5,7 +5,7 @@
  * Name: Blood and Honor
  * Script: BloodAndHonor.js
  * Version: 1.0.0
- * Built: 2026-12-06T02:58:01.616Z
+ * Built: 2026-12-06T05:40:28.295Z
  */
 const BloodandHonorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const BloodandHonorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Blood and Honor';
   const SCRIPT_VERSION = '1.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-06T02:58:01.616Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-06T05:40:28.295Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -31,6 +31,11 @@ const BloodandHonorMod = (() => {
   // The deck's name is not translated, so it always matches the handout's name.
   const DECK_TITLE = 'Command Deck';
   const HANDOUT_DECK_NAME = `Blood and Honor - ${DECK_TITLE}`;
+  // Journal icon (the handouts' avatar): a 100 px copy of the Mod's icon in
+  // MidNiteShadow7's Roll20 library. Roll20 shows it at its own size above the
+  // handout's text, so it must stay small.
+  const HANDOUT_ICON_PATH = '/images/509561435/ivZydemMULtvEVGXk-9euQ/';
+  const HANDOUT_ICON = `https://files.d20.io${HANDOUT_ICON_PATH}thumb.webp`;
 
   const AUTHOR_LINKS = {
     original: {
@@ -138,7 +143,9 @@ const BloodandHonorMod = (() => {
   });
 
   // Sizes as a share of the token's width.
-  const POOL_SIZE = 1.5;
+  // The puddle fills about 80% of a pool image, so a pool must be well over a token wide to show
+  // around it.
+  const POOL_SIZE = 2.5;
   const TRAIL_SIZE = 0.5;
   // A hit's size runs from this share of the amount's size (a scratch) to this
   // share (the whole of the token's hit points in one blow).
@@ -15240,11 +15247,15 @@ const BloodandHonorMod = (() => {
    */
   function upsertHandout(name, html) {
     const [primary, ...duplicates] = findObjs({ _type: 'handout', name });
-    const handout = primary || createObj('handout', { name });
+    const handout =
+      primary || createObj('handout', HANDOUT_ICON ? { name, avatar: HANDOUT_ICON } : { name });
     if (!handout) {
       return;
     }
     handout.set({ inplayerjournals: '', controlledby: '' });
+    if (HANDOUT_ICON && !String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
+      handout.set('avatar', HANDOUT_ICON);
+    }
     handout.set('notes', html);
     for (const dup of duplicates) {
       dup.remove();
