@@ -19,9 +19,10 @@ export const HANDOUT_HELP_NAME = 'Blood and Honor - Help';
 // The deck's name is not translated, so it always matches the handout's name.
 export const DECK_TITLE = 'Command Deck';
 export const HANDOUT_DECK_NAME = `Blood and Honor - ${DECK_TITLE}`;
-// Journal icon (the handouts' avatar). Empty until the icon is uploaded; the
-// handouts are then made without one.
-export const HANDOUT_ICON_PATH = '';
+// Journal icon (the handouts' avatar): a 100 px copy of the Mod's icon in
+// MidNiteShadow7's Roll20 library. Roll20 shows it at its own size above the
+// handout's text, so it must stay small.
+export const HANDOUT_ICON_PATH = '/images/509561435/ivZydemMULtvEVGXk-9euQ/';
 export const HANDOUT_ICON = HANDOUT_ICON_PATH
   ? `https://files.d20.io${HANDOUT_ICON_PATH}thumb.webp`
   : '';

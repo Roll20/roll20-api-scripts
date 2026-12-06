@@ -1245,6 +1245,38 @@ test('a damaged state is cleaned, not trusted', () => {
 
 // --- Cards, handouts and languages -------------------------------------------
 
+test('the handouts carry the journal icon, and it is put back when missing', () => {
+  const ICON = 'https://files.d20.io/images/509561435/ivZydemMULtvEVGXk-9euQ/thumb.webp';
+  const fresh = start();
+  for (const handout of fresh.ofType('handout')) {
+    assert.equal(handout.get('avatar'), ICON, handout.get('name'));
+  }
+
+  const api = createSandbox();
+  api.sandbox.createObj('handout', { name: 'Blood and Honor - Help', avatar: '' });
+  api.sandbox.createObj('handout', {
+    name: 'Blood and Honor - Command Deck',
+    avatar: 'https://files.d20.io/images/1/old/thumb.png',
+  });
+  api.ready();
+  const handouts = api.ofType('handout');
+  assert.equal(handouts.length, 2);
+  for (const handout of handouts) {
+    assert.equal(handout.get('avatar'), ICON, handout.get('name'));
+  }
+
+  // A rebuild puts a removed icon back.
+  handouts[0].set('avatar', '');
+  api.command('!blood journal rebuild');
+  assert.equal(handouts[0].get('avatar'), ICON);
+
+  // Roll20 stores the icon as max.webp with a number; that counts as set.
+  const stored = 'https://files.d20.io/images/509561435/ivZydemMULtvEVGXk-9euQ/max.webp?123';
+  handouts[0].set('avatar', stored);
+  api.command('!blood journal rebuild');
+  assert.equal(handouts[0].get('avatar'), stored);
+});
+
 test('every card renders, and buttons from a card show the card again', () => {
   const api = start();
   const token = addToken(api, { bar1_value: 10 });

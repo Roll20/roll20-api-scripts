@@ -20,7 +20,7 @@ A full rewrite by MidNiteShadow7 of John C.'s Blood and Honor 0.8.2, which had n
 - `!blood front` brings blood back in front of a map image laid after it.
 - `!blood spatter`, `pool` and `trail` lay blood by hand.
 - **DeathTracker 1.0** integration: shared hit point bar, the first level can follow its Bloodied threshold, and the pool can wait until a token is marked dead.
-- **Blood and Honor - Help** and **Blood and Honor - Command Deck** handouts, in 24 languages.
+- **Blood and Honor - Help** and **Blood and Honor - Command Deck** handouts, in 24 languages, with the Mod's icon in the Journal.
 - A start-up card for the GM with the version and buttons for the menu, the settings and the Help handout; **Message at start-up** switches it off.
 - A map image that has no place in a page's draw order (a page nobody has opened yet) is given one behind the blood, so blood laid there can be seen when the page is opened.
 - One-Click options for every setting.
