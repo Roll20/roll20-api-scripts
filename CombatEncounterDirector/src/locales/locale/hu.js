@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: 'Konfig frissítve',
     currentConfig: 'Aktuális konfiguráció',
     help: '{name} — Súgó',
+    bloodCleared: 'Vér eltávolítva',
   },
   errors: {
     unknownCommand: 'Ismeretlen parancs: "{sub}".',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Ismeretlen fedélzeti nézet: „{view}”.',
     deckViewHint: 'Érvényes nézetek: minden, méretezés, pozicionálás, admin',
     unknownConfigKey: 'Ismeretlen konfigurációs kulcs: "{key}".',
-    configKeyHint: 'Érvényes kulcsok: hp-bar, ac-bar, nyelv',
+    configKeyHint: 'Érvényes kulcsok: hp-bar, ac-bar, clear-blood, nyelv',
     invalidHpBar: 'Érvénytelen HP-sáv: "{value}".',
     invalidHpBarHint: 'Érvényes lehetőségek: {options}',
     invalidAcBar: 'Érvénytelen váltakozó áramú sáv: "{value}".',
@@ -89,6 +90,11 @@ const TRANSLATION = {
       'A művelet {requested} tokent hozna létre, ami meghaladja a {limit} korlátot. Válasszon kevesebb tokent, vagy használjon kisebb számot.',
     unexpectedError: 'Váratlan hiba történt: {message}',
     unexpectedErrorHint: 'A részletekért tekintse meg az API-konzolt.',
+    unknownBloodAction: 'Ismeretlen vérművelet: "{action}".',
+    bloodActionHint: 'Érvényes műveletek: clear page, clear all',
+    bloodNotInstalled: 'A Blood and Honor mod nincs telepítve.',
+    invalidClearBlood: 'Érvénytelen vérbeállítás: "{value}".',
+    invalidClearBloodHint: 'Érvényes lehetőségek: {options}',
   },
   confirm: {
     scalingPresetPending:
@@ -134,6 +140,8 @@ const TRANSLATION = {
     duplicateFailed: 'Nem sokszorosított',
     duplicateFailedHint:
       'A kép nincs a Roll20 Library-ben – adja hozzá a könyvtárához, vagy állítsa be kézzel a token képet.',
+    bloodRemoved: 'Vér eltávolítva',
+    clearBlood: 'Vér eltávolítása',
   },
   ui: {
     applyScalingButton: 'Méretezés alkalmazása a kiválasztottra',
@@ -225,6 +233,12 @@ const TRANSLATION = {
     presetChanges: 'Változások',
     presetExample: 'Példa',
     presetHpSet: 'beállítva: {hp}',
+    clearBloodCount: 'Vér eltávolítása ({count})',
+    clearBlood_ask: 'Kérdezzen',
+    clearBlood_always: 'Mindig',
+    clearBlood_off: 'Soha',
+    clearBloodDesc:
+      'Oldal visszaállítása, teljes visszaállítás vagy találkozás betöltése után: felajánlja a Blood and Honor vérének eltávolítását, mindig eltávolítja, vagy meghagyja.',
   },
   report: {
     summary: 'Összegzés',

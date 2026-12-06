@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: 'Configuratie bijgewerkt',
     currentConfig: 'Huidige configuratie',
     help: '{name} — Hulp',
+    bloodCleared: 'Bloed verwijderd',
   },
   errors: {
     unknownCommand: 'Onbekend commando: "{sub}".',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Onbekende kaartweergave: "{view}".',
     deckViewHint: 'Geldige weergaven: alles, schaling, positionering, admin',
     unknownConfigKey: 'Onbekende configuratiesleutel: "{key}".',
-    configKeyHint: 'Geldige toetsen: hp-bar, ac-bar, taal',
+    configKeyHint: 'Geldige toetsen: hp-bar, ac-bar, clear-blood, taal',
     invalidHpBar: 'Ongeldige HP-balk: "{value}".',
     invalidHpBarHint: 'Geldige opties: {options}',
     invalidAcBar: 'Ongeldige AC-balk: "{value}".',
@@ -87,6 +88,11 @@ const TRANSLATION = {
       'De bewerking zou {requested} tokens creëren, waardoor de limiet van {limit} wordt overschreden. Selecteer minder tokens of gebruik een kleiner aantal.',
     unexpectedError: 'Er is een onverwachte fout opgetreden: {message}',
     unexpectedErrorHint: 'Controleer de API-console voor meer informatie.',
+    unknownBloodAction: 'Onbekende bloedactie: "{action}".',
+    bloodActionHint: 'Geldige acties: clear page, clear all',
+    bloodNotInstalled: 'De Mod Blood and Honor is niet geïnstalleerd.',
+    invalidClearBlood: 'Ongeldige bloedinstelling: "{value}".',
+    invalidClearBloodHint: 'Geldige opties: {options}',
   },
   confirm: {
     scalingPresetPending: 'Selecteer tokens en klik vervolgens op Schalen toepassen.',
@@ -131,6 +137,8 @@ const TRANSLATION = {
     duplicateFailed: 'Niet gedupliceerd',
     duplicateFailedHint:
       'Afbeelding niet in Roll20-bibliotheek: voeg toe aan uw bibliotheek of stel de tokenafbeelding handmatig in.',
+    bloodRemoved: 'Bloed verwijderd',
+    clearBlood: 'Bloed verwijderen',
   },
   ui: {
     applyScalingButton: 'Schaal toepassen op geselecteerd',
@@ -221,6 +229,12 @@ const TRANSLATION = {
     presetChanges: 'Veranderingen',
     presetExample: 'Voorbeeld',
     presetHpSet: 'ingesteld op {hp}',
+    clearBloodCount: 'Bloed verwijderen ({count})',
+    clearBlood_ask: 'Vragen',
+    clearBlood_always: 'Altijd',
+    clearBlood_off: 'Nooit',
+    clearBloodDesc:
+      'Na het resetten van een pagina, alles resetten of het laden van een encounter: bied aan het bloed van Blood and Honor te verwijderen, verwijder het altijd, of laat het staan.',
   },
   report: {
     summary: 'Samenvatting',

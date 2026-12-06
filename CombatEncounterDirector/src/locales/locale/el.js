@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: 'Διαμόρφωση Ενημερώθηκε',
     currentConfig: 'Τρέχουσα διαμόρφωση',
     help: '{name} — Βοήθεια',
+    bloodCleared: 'Το αίμα αφαιρέθηκε',
   },
   errors: {
     unknownCommand: 'Άγνωστη εντολή: "{sub}".',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Άγνωστη προβολή καταστρώματος: "{view}".',
     deckViewHint: 'Έγκυρες προβολές: όλα, κλιμάκωση, τοποθέτηση, διαχείριση',
     unknownConfigKey: 'Άγνωστο κλειδί διαμόρφωσης: "{key}".',
-    configKeyHint: 'Έγκυρα κλειδιά: hp-bar, ac-bar, γλώσσα',
+    configKeyHint: 'Έγκυρα κλειδιά: hp-bar, ac-bar, clear-blood, γλώσσα',
     invalidHpBar: 'Μη έγκυρη γραμμή HP: "{value}".',
     invalidHpBarHint: 'Έγκυρες επιλογές: {options}',
     invalidAcBar: 'Μη έγκυρη γραμμή AC: "{value}".',
@@ -89,6 +90,11 @@ const TRANSLATION = {
       'Η λειτουργία θα δημιουργούσε διακριτικά {requested}, που υπερβαίνουν το όριο των {limit}. Επιλέξτε λιγότερα διακριτικά ή χρησιμοποιήστε μικρότερο πλήθος.',
     unexpectedError: 'Παρουσιάστηκε ένα μη αναμενόμενο σφάλμα: {message}',
     unexpectedErrorHint: 'Ελέγξτε την κονσόλα API για λεπτομέρειες.',
+    unknownBloodAction: 'Άγνωστη ενέργεια αίματος: "{action}".',
+    bloodActionHint: 'Έγκυρες ενέργειες: clear page, clear all',
+    bloodNotInstalled: 'Το Mod Blood and Honor δεν είναι εγκατεστημένο.',
+    invalidClearBlood: 'Μη έγκυρη ρύθμιση αίματος: "{value}".',
+    invalidClearBloodHint: 'Έγκυρες επιλογές: {options}',
   },
   confirm: {
     scalingPresetPending: 'Επιλέξτε διακριτικά και, στη συνέχεια, κάντε κλικ στο Apply Scaling.',
@@ -133,6 +139,8 @@ const TRANSLATION = {
     duplicateFailed: 'Δεν είναι διπλό',
     duplicateFailedHint:
       'Η εικόνα δεν βρίσκεται στη βιβλιοθήκη Roll20 — προσθέστε τη στη βιβλιοθήκη σας ή ορίστε την εικόνα διακριτικού με μη αυτόματο τρόπο.',
+    bloodRemoved: 'Το αίμα αφαιρέθηκε',
+    clearBlood: 'Αφαίρεση αίματος',
   },
   ui: {
     applyScalingButton: 'Εφαρμογή κλιμάκωσης σε επιλεγμένα',
@@ -224,6 +232,12 @@ const TRANSLATION = {
     presetChanges: 'Αλλαγές',
     presetExample: 'Παράδειγμα',
     presetHpSet: 'ορίζεται σε {hp}',
+    clearBloodCount: 'Αφαίρεση αίματος ({count})',
+    clearBlood_ask: 'Ερώτηση',
+    clearBlood_always: 'Πάντα',
+    clearBlood_off: 'Ποτέ',
+    clearBloodDesc:
+      'Μετά από επαναφορά σελίδας, πλήρη επαναφορά ή φόρτωση συνάντησης: πρόταση αφαίρεσης του αίματος του Blood and Honor, αφαίρεση πάντα ή καμία ενέργεια.',
   },
   report: {
     summary: 'Περίληψη',

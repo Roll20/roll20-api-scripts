@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: 'Configuration mise à jour',
     currentConfig: 'Configuration actuelle',
     help: '{name} — Aide',
+    bloodCleared: 'Sang effacé',
   },
   errors: {
     unknownCommand: 'Commande inconnue : "{sub}".',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Vue de pont inconnue : "{view}".',
     deckViewHint: "Vues valides : toutes, mise à l'échelle, positionnement, admin",
     unknownConfigKey: 'Clé de configuration inconnue : "{key}".',
-    configKeyHint: 'Clés valides : hp-bar, ac-bar, langue',
+    configKeyHint: 'Clés valides : hp-bar, ac-bar, clear-blood, langue',
     invalidHpBar: 'Barre HP invalide : "{value}".',
     invalidHpBarHint: 'Options valides : {options}',
     invalidAcBar: 'Barre AC invalide : "{value}".',
@@ -89,6 +90,11 @@ const TRANSLATION = {
       "L'opération créerait {requested} jetons, dépassant la limite de {limit}. Sélectionnez moins de jetons ou utilisez un nombre plus petit.",
     unexpectedError: "Une erreur inattendue s'est produite : {message}",
     unexpectedErrorHint: 'Consultez la console API pour plus de détails.',
+    unknownBloodAction: 'Action de sang inconnue : "{action}".',
+    bloodActionHint: 'Actions valides : clear page, clear all',
+    bloodNotInstalled: "Le Mod Blood and Honor n'est pas installé.",
+    invalidClearBlood: 'Réglage du sang non valide : "{value}".',
+    invalidClearBloodHint: 'Options valides : {options}',
   },
   confirm: {
     scalingPresetPending:
@@ -134,6 +140,8 @@ const TRANSLATION = {
     duplicateFailed: 'Non dupliqué',
     duplicateFailedHint:
       "Image absente de la bibliothèque Roll20 : ajoutez-la à votre bibliothèque ou définissez l'image du jeton manuellement.",
+    bloodRemoved: 'Sang effacé',
+    clearBlood: 'Effacer le sang',
   },
   ui: {
     applyScalingButton: "Appliquer la mise à l'échelle à la sélection",
@@ -225,6 +233,12 @@ const TRANSLATION = {
     presetChanges: 'Changements',
     presetExample: 'Exemple',
     presetHpSet: 'fixés à {hp}',
+    clearBloodCount: 'Effacer le sang ({count})',
+    clearBlood_ask: 'Demander',
+    clearBlood_always: 'Toujours',
+    clearBlood_off: 'Jamais',
+    clearBloodDesc:
+      "Après la réinitialisation d'une page, une réinitialisation complète ou le chargement d'une rencontre : proposer d'effacer le sang de Blood and Honor, toujours l'effacer, ou le laisser.",
   },
   report: {
     summary: 'Résumé',

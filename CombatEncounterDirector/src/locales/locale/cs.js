@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: 'Konfigurace aktualizována',
     currentConfig: 'Aktuální konfigurace',
     help: '{name} — Nápověda',
+    bloodCleared: 'Krev odstraněna',
   },
   errors: {
     unknownCommand: 'Neznámý příkaz: "{sub}".',
@@ -64,7 +65,7 @@ const TRANSLATION = {
     unknownDeckView: 'Neznámý pohled na palubu: "{view}".',
     deckViewHint: 'Platná zobrazení: vše, škálování, umístění, admin',
     unknownConfigKey: 'Neznámý konfigurační klíč: "{key}".',
-    configKeyHint: 'Platné klávesy: hp-bar, ac-bar, jazyk',
+    configKeyHint: 'Platné klávesy: hp-bar, ac-bar, clear-blood, jazyk',
     invalidHpBar: 'Neplatná lišta HP: "{value}".',
     invalidHpBarHint: 'Platné možnosti: {options}',
     invalidAcBar: 'Neplatný pruh AC: "{value}".',
@@ -84,6 +85,11 @@ const TRANSLATION = {
       'Operace by vytvořila {requested} tokenů, což by překročilo limit {limit}. Vyberte méně žetonů nebo použijte menší počet.',
     unexpectedError: 'Došlo k neočekávané chybě: {message}',
     unexpectedErrorHint: 'Podrobnosti najdete v konzole API.',
+    unknownBloodAction: 'Neznámá akce pro krev: "{action}".',
+    bloodActionHint: 'Platné akce: clear page, clear all',
+    bloodNotInstalled: 'Mod Blood and Honor není nainstalován.',
+    invalidClearBlood: 'Neplatné nastavení krve: "{value}".',
+    invalidClearBloodHint: 'Platné možnosti: {options}',
   },
   confirm: {
     scalingPresetPending: 'Vyberte tokeny a poté klikněte na Použít měřítko.',
@@ -127,6 +133,8 @@ const TRANSLATION = {
     duplicateFailed: 'Není duplicitní',
     duplicateFailedHint:
       'Obrázek není v knihovně Roll20 – přidejte do své knihovny nebo nastavte obrázek tokenu ručně.',
+    bloodRemoved: 'Krev odstraněna',
+    clearBlood: 'Odstranit krev',
   },
   ui: {
     applyScalingButton: 'Použít měřítko na vybrané',
@@ -215,6 +223,12 @@ const TRANSLATION = {
     presetChanges: 'Změny',
     presetExample: 'Příklad',
     presetHpSet: 'nastaveno na {hp}',
+    clearBloodCount: 'Odstranit krev ({count})',
+    clearBlood_ask: 'Zeptat se',
+    clearBlood_always: 'Vždy',
+    clearBlood_off: 'Nikdy',
+    clearBloodDesc:
+      'Po resetu stránky, úplném resetu nebo načtení střetnutí: nabídnout odstranění krve z Blood and Honor, vždy ji odstranit, nebo ji ponechat.',
   },
   report: {
     summary: 'Shrnutí',

@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: 'Configuración actualizada',
     currentConfig: 'Configuración actual',
     help: '{name} — Ayuda',
+    bloodCleared: 'Sangre eliminada',
   },
   errors: {
     unknownCommand: 'Comando desconocido: "{sub}".',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Vista de plataforma desconocida: "{view}".',
     deckViewHint: 'Vistas válidas: todas, escalado, posicionamiento, administración',
     unknownConfigKey: 'Clave de configuración desconocida: "{key}".',
-    configKeyHint: 'Teclas válidas: hp-bar, ac-bar, idioma',
+    configKeyHint: 'Teclas válidas: hp-bar, ac-bar, clear-blood, idioma',
     invalidHpBar: 'Barra de HP no válida: "{value}".',
     invalidHpBarHint: 'Opciones válidas: {options}',
     invalidAcBar: 'Barra de CA no válida: "{value}".',
@@ -88,6 +89,11 @@ const TRANSLATION = {
       'La operación crearía {requested} tokens, excediendo el límite de {limit}. Seleccione menos tokens o utilice un recuento menor.',
     unexpectedError: 'Se produjo un error inesperado: {message}',
     unexpectedErrorHint: 'Consulte la consola API para obtener más detalles.',
+    unknownBloodAction: 'Acción de sangre desconocida: "{action}".',
+    bloodActionHint: 'Acciones válidas: clear page, clear all',
+    bloodNotInstalled: 'El Mod Blood and Honor no está instalado.',
+    invalidClearBlood: 'Ajuste de sangre no válido: "{value}".',
+    invalidClearBloodHint: 'Opciones válidas: {options}',
   },
   confirm: {
     scalingPresetPending: 'Seleccione tokens y luego haga clic en Aplicar escala.',
@@ -132,6 +138,8 @@ const TRANSLATION = {
     duplicateFailed: 'No duplicado',
     duplicateFailedHint:
       'Imagen que no está en la biblioteca Roll20: agréguela a su biblioteca o configure la imagen del token manualmente.',
+    bloodRemoved: 'Sangre eliminada',
+    clearBlood: 'Eliminar sangre',
   },
   ui: {
     applyScalingButton: 'Aplicar escala a lo seleccionado',
@@ -223,6 +231,12 @@ const TRANSLATION = {
     presetChanges: 'Cambios',
     presetExample: 'Ejemplo',
     presetHpSet: 'fijado en {hp}',
+    clearBloodCount: 'Eliminar sangre ({count})',
+    clearBlood_ask: 'Preguntar',
+    clearBlood_always: 'Siempre',
+    clearBlood_off: 'Nunca',
+    clearBloodDesc:
+      'Tras reiniciar una página, reiniciar todo o cargar un encuentro: ofrecer eliminar la sangre de Blood and Honor, eliminarla siempre o dejarla.',
   },
   report: {
     summary: 'Resumen',

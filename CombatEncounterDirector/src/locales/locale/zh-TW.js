@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: '配置已更新',
     currentConfig: '目前配置',
     help: '{name} — 幫助',
+    bloodCleared: '血跡已清除',
   },
   errors: {
     unknownCommand: '未知指令：「{sub}」。',
@@ -64,7 +65,7 @@ const TRANSLATION = {
     unknownDeckView: '未知的甲板視圖：“{view}”。',
     deckViewHint: '有效視圖：全部、縮放、定位、管理',
     unknownConfigKey: '未知的配置鍵：「{key}」。',
-    configKeyHint: '有效鍵：hp-bar、ac-bar、語言',
+    configKeyHint: '有效鍵：hp-bar、ac-bar, clear-blood、語言',
     invalidHpBar: '生命值欄無效：「{value}」。',
     invalidHpBarHint: '有效選項：{options}',
     invalidAcBar: '無效 AC 欄：「{value}」。',
@@ -84,6 +85,11 @@ const TRANSLATION = {
       '操作將建立 {requested} 令牌，超出 {limit} 的限制。選擇較少的標記或使用較小的計數。',
     unexpectedError: '發生意外錯誤：{message}',
     unexpectedErrorHint: '檢查 API 控制台以了解詳細資訊。',
+    unknownBloodAction: '未知的血跡動作："{action}"。',
+    bloodActionHint: '有效動作：clear page, clear all',
+    bloodNotInstalled: '尚未安裝 Blood and Honor Mod。',
+    invalidClearBlood: '無效的血跡設定："{value}"。',
+    invalidClearBloodHint: '有效選項：{options}',
   },
   confirm: {
     scalingPresetPending: '選擇令牌，然後按一下「套用縮放」。',
@@ -126,6 +132,8 @@ const TRANSLATION = {
     deleted: '已刪除',
     duplicateFailed: '不重複',
     duplicateFailedHint: '圖像不在 Roll20 庫中 — 新增到您的庫或手動設定令牌圖像。',
+    bloodRemoved: '血跡已清除',
+    clearBlood: '清除血跡',
   },
   ui: {
     applyScalingButton: '將縮放應用於所選內容',
@@ -206,6 +214,12 @@ const TRANSLATION = {
     presetChanges: '變化',
     presetExample: '範例',
     presetHpSet: '設為 {hp}',
+    clearBloodCount: '清除血跡 ({count})',
+    clearBlood_ask: '詢問',
+    clearBlood_always: '一律',
+    clearBlood_off: '永不',
+    clearBloodDesc:
+      '重設頁面、全部重設或載入遭遇之後：詢問是否清除 Blood and Honor 的血跡、一律清除，或保留不動。',
   },
   report: {
     summary: '概括',

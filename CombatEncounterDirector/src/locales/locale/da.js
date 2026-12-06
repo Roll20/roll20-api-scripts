@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: 'Konfig opdateret',
     currentConfig: 'Aktuel konfig',
     help: '{name} — Hjælp',
+    bloodCleared: 'Blod fjernet',
   },
   errors: {
     unknownCommand: 'Ukendt kommando: "{sub}".',
@@ -64,7 +65,7 @@ const TRANSLATION = {
     unknownDeckView: 'Ukendt dækvisning: "{view}".',
     deckViewHint: 'Gyldige visninger: alle, skalering, positionering, admin',
     unknownConfigKey: 'Ukendt konfigurationsnøgle: "{key}".',
-    configKeyHint: 'Gyldige nøgler: hp-bar, ac-bar, sprog',
+    configKeyHint: 'Gyldige nøgler: hp-bar, ac-bar, clear-blood, sprog',
     invalidHpBar: 'Ugyldig HP-bjælke: "{value}".',
     invalidHpBarHint: 'Gyldige muligheder: {options}',
     invalidAcBar: 'Ugyldig AC-bjælke: "{value}".',
@@ -84,6 +85,11 @@ const TRANSLATION = {
       'Operation ville skabe {requested} tokens, der overskrider grænsen på {limit}. Vælg færre tokens, eller brug et mindre antal.',
     unexpectedError: 'Der opstod en uventet fejl: {message}',
     unexpectedErrorHint: 'Tjek API-konsollen for detaljer.',
+    unknownBloodAction: 'Ukendt blodhandling: "{action}".',
+    bloodActionHint: 'Gyldige handlinger: clear page, clear all',
+    bloodNotInstalled: 'Blood and Honor-modden er ikke installeret.',
+    invalidClearBlood: 'Ugyldig blodindstilling: "{value}".',
+    invalidClearBloodHint: 'Gyldige muligheder: {options}',
   },
   confirm: {
     scalingPresetPending: 'Vælg tokens, og klik derefter på Anvend skalering.',
@@ -127,6 +133,8 @@ const TRANSLATION = {
     duplicateFailed: 'Ikke duplikeret',
     duplicateFailedHint:
       'Billede ikke i Roll20 Library — føj til dit bibliotek, eller indstil tokenbilledet manuelt.',
+    bloodRemoved: 'Blod fjernet',
+    clearBlood: 'Fjern blod',
   },
   ui: {
     applyScalingButton: 'Anvend skalering på udvalgte',
@@ -214,6 +222,12 @@ const TRANSLATION = {
     presetChanges: 'Ændringer',
     presetExample: 'Eksempel',
     presetHpSet: 'sat til {hp}',
+    clearBloodCount: 'Fjern blod ({count})',
+    clearBlood_ask: 'Spørg',
+    clearBlood_always: 'Altid',
+    clearBlood_off: 'Aldrig',
+    clearBloodDesc:
+      'Efter nulstilling af en side, fuld nulstilling eller indlæsning af et møde: tilbyd at fjerne blod fra Blood and Honor, fjern det altid, eller lad det være.',
   },
   report: {
     summary: 'Oversigt',

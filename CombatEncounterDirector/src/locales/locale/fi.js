@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: 'Konfiguraatio päivitetty',
     currentConfig: 'Nykyinen kokoonpano',
     help: '{name} — Ohje',
+    bloodCleared: 'Veri poistettu',
   },
   errors: {
     unknownCommand: 'Tuntematon komento: "{sub}".',
@@ -64,7 +65,7 @@ const TRANSLATION = {
     unknownDeckView: 'Tuntematon kansinäkymä: "{view}".',
     deckViewHint: 'Kelvolliset näkymät: kaikki, skaalaus, paikannus, järjestelmänvalvoja',
     unknownConfigKey: 'Tuntematon määritysavain: "{key}".',
-    configKeyHint: 'Kelvolliset avaimet: hp-bar, ac-bar, kieli',
+    configKeyHint: 'Kelvolliset avaimet: hp-bar, ac-bar, clear-blood, kieli',
     invalidHpBar: 'Virheellinen HP-palkki: "{value}".',
     invalidHpBarHint: 'Kelvolliset vaihtoehdot: {options}',
     invalidAcBar: 'Virheellinen vaihtovirtapalkki: "{value}".',
@@ -84,6 +85,11 @@ const TRANSLATION = {
       'Toiminto loisi {requested} tunnistetta ylittäen rajan {limit}. Valitse vähemmän tunnuksia tai käytä pienempää määrää.',
     unexpectedError: 'Tapahtui odottamaton virhe: {message}',
     unexpectedErrorHint: 'Katso lisätietoja API-konsolista.',
+    unknownBloodAction: 'Tuntematon veritoiminto: "{action}".',
+    bloodActionHint: 'Kelvolliset toiminnot: clear page, clear all',
+    bloodNotInstalled: 'Blood and Honor -modia ei ole asennettu.',
+    invalidClearBlood: 'Virheellinen veriasetus: "{value}".',
+    invalidClearBloodHint: 'Kelvolliset vaihtoehdot: {options}',
   },
   confirm: {
     scalingPresetPending: 'Valitse tunnukset ja napsauta sitten Käytä skaalausta.',
@@ -127,6 +133,8 @@ const TRANSLATION = {
     duplicateFailed: 'Ei kopioitu',
     duplicateFailedHint:
       'Kuva ei ole Roll20-kirjastossa — lisää kirjastoosi tai aseta tunnuskuva manuaalisesti.',
+    bloodRemoved: 'Veri poistettu',
+    clearBlood: 'Poista veri',
   },
   ui: {
     applyScalingButton: 'Käytä Skaalaus valittuihin',
@@ -218,6 +226,12 @@ const TRANSLATION = {
     presetChanges: 'Muutokset',
     presetExample: 'Esimerkki',
     presetHpSet: 'asetetaan arvoon {hp}',
+    clearBloodCount: 'Poista veri ({count})',
+    clearBlood_ask: 'Kysy',
+    clearBlood_always: 'Aina',
+    clearBlood_off: 'Ei koskaan',
+    clearBloodDesc:
+      'Sivun nollauksen, täyden nollauksen tai kohtaamisen latauksen jälkeen: tarjoa Blood and Honorin veren poistoa, poista se aina tai jätä se.',
   },
   report: {
     summary: 'Yhteenveto',

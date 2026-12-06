@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: 'Konfig uppdaterad',
     currentConfig: 'Aktuell konfig',
     help: '{name} — Hjälp',
+    bloodCleared: 'Blod borttaget',
   },
   errors: {
     unknownCommand: 'Okänt kommando: "{sub}".',
@@ -64,7 +65,7 @@ const TRANSLATION = {
     unknownDeckView: 'Okänd däckvy: "{view}".',
     deckViewHint: 'Giltiga vyer: alla, skalning, positionering, admin',
     unknownConfigKey: 'Okänd konfigurationsnyckel: "{key}".',
-    configKeyHint: 'Giltiga nycklar: hp-bar, ac-bar, språk',
+    configKeyHint: 'Giltiga nycklar: hp-bar, ac-bar, clear-blood, språk',
     invalidHpBar: 'Ogiltig HP-stapel: "{value}".',
     invalidHpBarHint: 'Giltiga alternativ: {options}',
     invalidAcBar: 'Ogiltig AC-stapel: "{value}".',
@@ -86,6 +87,11 @@ const TRANSLATION = {
       'Åtgärden skulle skapa {requested} tokens, vilket överskrider gränsen på {limit}. Välj färre tokens eller använd ett mindre antal.',
     unexpectedError: 'Ett oväntat fel inträffade: {message}',
     unexpectedErrorHint: 'Kontrollera API-konsolen för detaljer.',
+    unknownBloodAction: 'Okänd blodåtgärd: "{action}".',
+    bloodActionHint: 'Giltiga åtgärder: clear page, clear all',
+    bloodNotInstalled: 'Modden Blood and Honor är inte installerad.',
+    invalidClearBlood: 'Ogiltig blodinställning: "{value}".',
+    invalidClearBloodHint: 'Giltiga alternativ: {options}',
   },
   confirm: {
     scalingPresetPending: 'Välj tokens och klicka sedan på Använd skalning.',
@@ -129,6 +135,8 @@ const TRANSLATION = {
     duplicateFailed: 'Inte duplicerad',
     duplicateFailedHint:
       'Bild inte i Roll20 Library — lägg till i ditt bibliotek eller ställ in tokenbilden manuellt.',
+    bloodRemoved: 'Blod borttaget',
+    clearBlood: 'Ta bort blod',
   },
   ui: {
     applyScalingButton: 'Tillämpa skalning på valda',
@@ -218,6 +226,12 @@ const TRANSLATION = {
     presetChanges: 'Ändringar',
     presetExample: 'Exempel',
     presetHpSet: 'sätts till {hp}',
+    clearBloodCount: 'Ta bort blod ({count})',
+    clearBlood_ask: 'Fråga',
+    clearBlood_always: 'Alltid',
+    clearBlood_off: 'Aldrig',
+    clearBloodDesc:
+      'Efter att en sida återställts, allt återställts eller ett möte lästs in: erbjud att ta bort blodet från Blood and Honor, ta alltid bort det eller låt det vara.',
   },
   report: {
     summary: 'Sammanfattning',

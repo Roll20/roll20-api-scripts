@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: 'Конфигурация обновлена',
     currentConfig: 'Текущая конфигурация',
     help: '{name} — Помощь',
+    bloodCleared: 'Кровь убрана',
   },
   errors: {
     unknownCommand: 'Неизвестная команда: «{sub}».',
@@ -64,7 +65,7 @@ const TRANSLATION = {
     unknownDeckView: 'Неизвестный вид колоды: «{view}».',
     deckViewHint: 'Допустимые виды: все, масштабирование, позиционирование, администрирование.',
     unknownConfigKey: 'Неизвестный ключ конфигурации: «{key}».',
-    configKeyHint: 'Действительные ключи: hp-bar, ac-bar, язык.',
+    configKeyHint: 'Действительные ключи: hp-bar, ac-bar, clear-blood, язык.',
     invalidHpBar: 'Неверная полоска HP: «{value}».',
     invalidHpBarHint: 'Допустимые параметры: {options}.',
     invalidAcBar: 'Неверная полоса переменного тока: «{value}».',
@@ -86,6 +87,11 @@ const TRANSLATION = {
       'В результате операции будет создано {requested} токенов, что превысит ограничение в {limit}. Выберите меньше жетонов или используйте меньшее количество.',
     unexpectedError: 'Произошла непредвиденная ошибка: {message}.',
     unexpectedErrorHint: 'Подробности проверьте в консоли API.',
+    unknownBloodAction: 'Неизвестное действие с кровью: "{action}".',
+    bloodActionHint: 'Допустимые действия: clear page, clear all',
+    bloodNotInstalled: 'Мод Blood and Honor не установлен.',
+    invalidClearBlood: 'Недопустимая настройка крови: "{value}".',
+    invalidClearBloodHint: 'Допустимые параметры: {options}.',
   },
   confirm: {
     scalingPresetPending: 'Выберите токены и нажмите «Применить масштабирование».',
@@ -130,6 +136,8 @@ const TRANSLATION = {
     duplicateFailed: 'Не дублируется',
     duplicateFailedHint:
       'Изображение отсутствует в библиотеке Roll20 — добавьте в свою библиотеку или установите изображение токена вручную.',
+    bloodRemoved: 'Кровь убрана',
+    clearBlood: 'Убрать кровь',
   },
   ui: {
     applyScalingButton: 'Применить масштабирование к выбранному',
@@ -220,6 +228,12 @@ const TRANSLATION = {
     presetChanges: 'Изменения',
     presetExample: 'Пример',
     presetHpSet: 'устанавливается на {hp}',
+    clearBloodCount: 'Убрать кровь ({count})',
+    clearBlood_ask: 'Спрашивать',
+    clearBlood_always: 'Всегда',
+    clearBlood_off: 'Никогда',
+    clearBloodDesc:
+      'После сброса страницы, полного сброса или загрузки столкновения: предложить убрать кровь Blood and Honor, всегда убирать её или оставить.',
   },
   report: {
     summary: 'Краткое содержание',

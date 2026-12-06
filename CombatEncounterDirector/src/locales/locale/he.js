@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: 'התצורה עודכנה',
     currentConfig: 'התצורה הנוכחית',
     help: '{name} — עזרה',
+    bloodCleared: 'הדם נוקה',
   },
   errors: {
     unknownCommand: 'פקודה לא ידועה: "{sub}".',
@@ -64,7 +65,7 @@ const TRANSLATION = {
     unknownDeckView: 'תצוגת סיפון לא ידוע: "{view}".',
     deckViewHint: 'תצוגות תקפות: הכל, קנה מידה, מיקום, אדמין',
     unknownConfigKey: 'מפתח תצורה לא ידוע: "{key}".',
-    configKeyHint: 'מפתחות תקפים: hp-bar, ac-bar, language',
+    configKeyHint: 'מפתחות תקפים: hp-bar, ac-bar, clear-blood, language',
     invalidHpBar: 'סרגל HP לא חוקי: "{value}".',
     invalidHpBarHint: 'אפשרויות חוקיות: {options}',
     invalidAcBar: 'פס AC לא חוקי: "{value}".',
@@ -84,6 +85,11 @@ const TRANSLATION = {
       'הפעולה תיצור {requested} אסימונים, יחרוג מהמגבלה של {limit}. בחר פחות אסימונים או השתמש בספירה קטנה יותר.',
     unexpectedError: 'אירעה שגיאה בלתי צפויה: {message}',
     unexpectedErrorHint: 'בדוק את מסוף ה-API לפרטים.',
+    unknownBloodAction: 'פעולת דם לא מוכרת: "{action}".',
+    bloodActionHint: 'פעולות תקפות: clear page, clear all',
+    bloodNotInstalled: 'המוד Blood and Honor אינו מותקן.',
+    invalidClearBlood: 'הגדרת דם לא תקפה: "{value}".',
+    invalidClearBloodHint: 'אפשרויות חוקיות: {options}',
   },
   confirm: {
     scalingPresetPending: 'בחר אסימונים ולאחר מכן לחץ על החל קנה מידה.',
@@ -127,6 +133,8 @@ const TRANSLATION = {
     duplicateFailed: 'לא משוכפל',
     duplicateFailedHint:
       'תמונה לא בספריית Roll20 - הוסף לספרייה שלך או הגדר את תמונת האסימון באופן ידני.',
+    bloodRemoved: 'הדם נוקה',
+    clearBlood: 'ניקוי דם',
   },
   ui: {
     applyScalingButton: 'החל שינוי קנה מידה על נבחרים',
@@ -209,6 +217,12 @@ const TRANSLATION = {
     presetChanges: 'שינויים',
     presetExample: 'דוּגמָה',
     presetHpSet: 'נקבע ל-{hp}',
+    clearBloodCount: 'ניקוי דם ({count})',
+    clearBlood_ask: 'שאל',
+    clearBlood_always: 'תמיד',
+    clearBlood_off: 'אף פעם',
+    clearBloodDesc:
+      'לאחר איפוס עמוד, איפוס מלא או טעינת מפגש: להציע לנקות את הדם של Blood and Honor, לנקות תמיד, או להשאיר אותו.',
   },
   report: {
     summary: 'תַקצִיר',

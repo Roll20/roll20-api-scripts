@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: 'Config opgedateer',
     currentConfig: 'Huidige Config',
     help: '{name} — Hulp',
+    bloodCleared: 'Bloed verwyder',
   },
   errors: {
     unknownCommand: 'Onbekende opdrag: "{sub}".',
@@ -64,7 +65,7 @@ const TRANSLATION = {
     unknownDeckView: 'Onbekende dekaansig: "{view}".',
     deckViewHint: 'Geldige aansigte: almal, skaal, posisionering, admin',
     unknownConfigKey: 'Onbekende konfigurasiesleutel: "{key}".',
-    configKeyHint: 'Geldige sleutels: hp-bar, ac-bar, taal',
+    configKeyHint: 'Geldige sleutels: hp-bar, ac-bar, clear-blood, taal',
     invalidHpBar: 'Ongeldige HP-balk: "{value}".',
     invalidHpBarHint: 'Geldige opsies: {options}',
     invalidAcBar: 'Ongeldige AC-balk: "{value}".',
@@ -87,6 +88,11 @@ const TRANSLATION = {
       "Operasie sal {requested} tekens skep, wat die limiet van {limit} oorskry. Kies minder tekens of gebruik 'n kleiner telling.",
     unexpectedError: "'n Onverwagte fout het voorgekom: {message}",
     unexpectedErrorHint: 'Gaan die API-konsole na vir besonderhede.',
+    unknownBloodAction: 'Onbekende bloedaksie: "{action}".',
+    bloodActionHint: 'Geldige aksies: clear page, clear all',
+    bloodNotInstalled: 'Die Blood and Honor-Mod is nie geïnstalleer nie.',
+    invalidClearBlood: 'Ongeldige bloedinstelling: "{value}".',
+    invalidClearBloodHint: 'Geldige opsies: {options}',
   },
   confirm: {
     scalingPresetPending: 'Kies tekens en klik dan op Pas skaal toe.',
@@ -131,6 +137,8 @@ const TRANSLATION = {
     duplicateFailed: 'Nie gedupliseer nie',
     duplicateFailedHint:
       'Prent nie in Roll20-biblioteek nie - voeg by jou biblioteek of stel die tekenprent handmatig in.',
+    bloodRemoved: 'Bloed verwyder',
+    clearBlood: 'Verwyder bloed',
   },
   ui: {
     applyScalingButton: 'Pas skaal toe op geselekteerde',
@@ -219,6 +227,12 @@ const TRANSLATION = {
     presetChanges: 'Veranderinge',
     presetExample: 'Voorbeeld',
     presetHpSet: 'gestel op {hp}',
+    clearBloodCount: 'Verwyder bloed ({count})',
+    clearBlood_ask: 'Vra',
+    clearBlood_always: 'Altyd',
+    clearBlood_off: 'Nooit',
+    clearBloodDesc:
+      'Ná ’n bladsyterugstelling, ’n volle terugstelling of ’n gelaaide ontmoeting: bied aan om bloed van Blood and Honor te verwyder, verwyder dit altyd, of los dit.',
   },
   report: {
     summary: 'Opsomming',

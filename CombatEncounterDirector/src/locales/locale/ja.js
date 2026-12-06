@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: '構成が更新されました',
     currentConfig: '現在の構成',
     help: '{name} — ヘルプ',
+    bloodCleared: '血痕を消去しました',
   },
   errors: {
     unknownCommand: '不明なコマンド:「{sub}」。',
@@ -64,7 +65,7 @@ const TRANSLATION = {
     unknownDeckView: '不明なデッキ ビュー: "{view}"。',
     deckViewHint: '有効なビュー: all、scaling、positioning、admin',
     unknownConfigKey: '不明な構成キー:「{key}」。',
-    configKeyHint: '有効なキー: hp-bar、ac-bar、言語',
+    configKeyHint: '有効なキー: hp-bar、ac-bar, clear-blood、言語',
     invalidHpBar: '無効な HP バー:「{value}」。',
     invalidHpBarHint: '有効なオプション: {options}',
     invalidAcBar: '無効な AC バー:「{value}」。',
@@ -85,6 +86,11 @@ const TRANSLATION = {
       'この操作により、{limit} の制限を超える {requested} トークンが作成されます。選択するトークンの数を減らすか、より小さい数を使用します。',
     unexpectedError: '予期しないエラーが発生しました: {message}',
     unexpectedErrorHint: '詳細については API コンソールを確認してください。',
+    unknownBloodAction: '不明な血痕アクション: "{action}"。',
+    bloodActionHint: '有効なアクション: clear page, clear all',
+    bloodNotInstalled: 'Blood and Honor Mod がインストールされていません。',
+    invalidClearBlood: '無効な血痕設定: "{value}"。',
+    invalidClearBloodHint: '有効なオプション: {options}',
   },
   confirm: {
     scalingPresetPending: 'トークンを選択し、「スケーリングの適用」をクリックします。',
@@ -129,6 +135,8 @@ const TRANSLATION = {
     duplicateFailed: '重複しない',
     duplicateFailedHint:
       '画像が Roll20 ライブラリにありません — ライブラリに追加するか、トークン イメージを手動で設定してください。',
+    bloodRemoved: '血痕を消去しました',
+    clearBlood: '血痕を消去',
   },
   ui: {
     applyScalingButton: '選択したものにスケーリングを適用する',
@@ -217,6 +225,12 @@ const TRANSLATION = {
     presetChanges: '変更点',
     presetExample: '例',
     presetHpSet: '{hp} に固定',
+    clearBloodCount: '血痕を消去 ({count})',
+    clearBlood_ask: '確認する',
+    clearBlood_always: '常に',
+    clearBlood_off: 'しない',
+    clearBloodDesc:
+      'ページのリセット、全体のリセット、エンカウンターの読み込みの後: Blood and Honor の血痕を消去するか確認する、常に消去する、またはそのままにする。',
   },
   report: {
     summary: 'まとめ',

@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: 'Конфігурацію оновлено',
     currentConfig: 'Поточна конфігурація',
     help: '{name} — Довідка',
+    bloodCleared: 'Кров прибрано',
   },
   errors: {
     unknownCommand: 'Невідома команда: "{sub}".',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Невідомий вигляд колоди: "{view}".',
     deckViewHint: 'Дійсні перегляди: усі, масштабування, позиціонування, адмін',
     unknownConfigKey: 'Невідомий ключ конфігурації: "{key}".',
-    configKeyHint: 'Дійсні ключі: hp-bar, ac-bar, language',
+    configKeyHint: 'Дійсні ключі: hp-bar, ac-bar, clear-blood, language',
     invalidHpBar: 'Недійсна панель HP: "{value}".',
     invalidHpBarHint: 'Дійсні варіанти: {options}',
     invalidAcBar: 'Недійсна панель AC: "{value}".',
@@ -86,6 +87,11 @@ const TRANSLATION = {
       'Операція призведе до створення {requested} токенів, що перевищує ліміт у {limit}. Виберіть менше жетонів або використовуйте меншу кількість.',
     unexpectedError: 'Сталася неочікувана помилка: {message}',
     unexpectedErrorHint: 'Перевірте консоль API для отримання деталей.',
+    unknownBloodAction: 'Невідома дія з кров’ю: "{action}".',
+    bloodActionHint: 'Допустимі дії: clear page, clear all',
+    bloodNotInstalled: 'Мод Blood and Honor не встановлено.',
+    invalidClearBlood: 'Недопустиме налаштування крові: "{value}".',
+    invalidClearBloodHint: 'Дійсні варіанти: {options}',
   },
   confirm: {
     scalingPresetPending: 'Виберіть маркери, а потім натисніть «Застосувати масштабування».',
@@ -130,6 +136,8 @@ const TRANSLATION = {
     duplicateFailed: 'Не дублюється',
     duplicateFailedHint:
       'Зображення немає в бібліотеці Roll20 — додайте до своєї бібліотеки або встановіть зображення маркера вручну.',
+    bloodRemoved: 'Кров прибрано',
+    clearBlood: 'Прибрати кров',
   },
   ui: {
     applyScalingButton: 'Застосувати масштабування до вибраного',
@@ -218,6 +226,12 @@ const TRANSLATION = {
     presetChanges: 'Зміни',
     presetExample: 'Приклад',
     presetHpSet: 'встановлюється {hp}',
+    clearBloodCount: 'Прибрати кров ({count})',
+    clearBlood_ask: 'Питати',
+    clearBlood_always: 'Завжди',
+    clearBlood_off: 'Ніколи',
+    clearBloodDesc:
+      'Після скидання сторінки, повного скидання або завантаження сутички: запропонувати прибрати кров Blood and Honor, завжди прибирати її або залишити.',
   },
   report: {
     summary: 'Резюме',

@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: '구성이 업데이트되었습니다.',
     currentConfig: '현재 구성',
     help: '{name} — 도움말',
+    bloodCleared: '혈흔 제거됨',
   },
   errors: {
     unknownCommand: '알 수 없는 명령: "{sub}".',
@@ -64,7 +65,7 @@ const TRANSLATION = {
     unknownDeckView: '알 수 없는 데크 보기: "{view}".',
     deckViewHint: '유효한 보기: 모두, 크기 조정, 위치 지정, 관리',
     unknownConfigKey: '알 수 없는 구성 키: "{key}".',
-    configKeyHint: '유효한 키: hp-bar, ac-bar, 언어',
+    configKeyHint: '유효한 키: hp-bar, ac-bar, clear-blood, 언어',
     invalidHpBar: '잘못된 HP 바: "{value}".',
     invalidHpBarHint: '유효한 옵션: {options}',
     invalidAcBar: '잘못된 AC 바: "{value}".',
@@ -84,6 +85,11 @@ const TRANSLATION = {
       '작업으로 인해 {requested} 토큰이 생성되어 {limit} 한도를 초과합니다. 더 적은 수의 토큰을 선택하거나 더 적은 수를 사용하십시오.',
     unexpectedError: '예상치 못한 오류가 발생했습니다: {message}',
     unexpectedErrorHint: '자세한 내용은 API 콘솔을 확인하세요.',
+    unknownBloodAction: '알 수 없는 혈흔 동작: "{action}".',
+    bloodActionHint: '사용 가능한 동작: clear page, clear all',
+    bloodNotInstalled: 'Blood and Honor Mod가 설치되어 있지 않습니다.',
+    invalidClearBlood: '잘못된 혈흔 설정: "{value}".',
+    invalidClearBloodHint: '유효한 옵션: {options}',
   },
   confirm: {
     scalingPresetPending: '토큰을 선택한 후 Apply Scaling을 클릭합니다.',
@@ -127,6 +133,8 @@ const TRANSLATION = {
     duplicateFailed: '중복되지 않음',
     duplicateFailedHint:
       'Roll20 라이브러리에 없는 이미지 - 라이브러리에 추가하거나 토큰 이미지를 수동으로 설정하세요.',
+    bloodRemoved: '혈흔 제거됨',
+    clearBlood: '혈흔 제거',
   },
   ui: {
     applyScalingButton: '선택 항목에 크기 조정 적용',
@@ -212,6 +220,12 @@ const TRANSLATION = {
     presetChanges: '변경 사항',
     presetExample: '예시',
     presetHpSet: '{hp}(으)로 고정',
+    clearBloodCount: '혈흔 제거 ({count})',
+    clearBlood_ask: '묻기',
+    clearBlood_always: '항상',
+    clearBlood_off: '안 함',
+    clearBloodDesc:
+      '페이지 초기화, 전체 초기화 또는 인카운터 불러오기 후: Blood and Honor의 혈흔 제거를 묻거나, 항상 제거하거나, 그대로 둡니다.',
   },
   report: {
     summary: '요약',

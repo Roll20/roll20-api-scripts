@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: 'Configuració actualitzada',
     currentConfig: 'Configuració actual',
     help: '{name} — Ajuda',
+    bloodCleared: 'Sang eliminada',
   },
   errors: {
     unknownCommand: 'Ordre desconeguda: "{sub}".',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Vista de la coberta desconeguda: "{view}".',
     deckViewHint: 'Visualitzacions vàlides: totes, escala, posicionament, admin',
     unknownConfigKey: 'Clau de configuració desconeguda: "{key}".',
-    configKeyHint: 'Claus vàlides: hp-bar, ac-bar, idioma',
+    configKeyHint: 'Claus vàlides: hp-bar, ac-bar, clear-blood, idioma',
     invalidHpBar: 'Barra d\'HP no vàlida: "{value}".',
     invalidHpBarHint: 'Opcions vàlides: {options}',
     invalidAcBar: 'Barra de CA no vàlida: "{value}".',
@@ -88,6 +89,11 @@ const TRANSLATION = {
       "L'operació crearia fitxes {requested}, superant el límit de {limit}. Seleccioneu menys fitxes o utilitzeu un recompte més petit.",
     unexpectedError: "S'ha produït un error inesperat: {message}",
     unexpectedErrorHint: "Consulteu la consola de l'API per obtenir més informació.",
+    unknownBloodAction: 'Acció de sang desconeguda: "{action}".',
+    bloodActionHint: 'Accions vàlides: clear page, clear all',
+    bloodNotInstalled: 'El Mod Blood and Honor no està instal·lat.',
+    invalidClearBlood: 'Opció de sang no vàlida: "{value}".',
+    invalidClearBloodHint: 'Opcions vàlides: {options}',
   },
   confirm: {
     scalingPresetPending: "Seleccioneu fitxes i feu clic a Aplica l'escala.",
@@ -132,6 +138,8 @@ const TRANSLATION = {
     duplicateFailed: 'No duplicat',
     duplicateFailedHint:
       'La imatge no està a la biblioteca de Roll20: afegiu-la a la vostra biblioteca o configureu la imatge del testimoni manualment.',
+    bloodRemoved: 'Sang eliminada',
+    clearBlood: 'Elimina la sang',
   },
   ui: {
     applyScalingButton: "Aplica l'escala als seleccionats",
@@ -222,6 +230,12 @@ const TRANSLATION = {
     presetChanges: 'Canvis',
     presetExample: 'Exemple',
     presetHpSet: 'fixat a {hp}',
+    clearBloodCount: 'Elimina la sang ({count})',
+    clearBlood_ask: 'Pregunta',
+    clearBlood_always: 'Sempre',
+    clearBlood_off: 'Mai',
+    clearBloodDesc:
+      'Després de reiniciar una pàgina, reiniciar-ho tot o carregar un encontre: ofereix eliminar la sang de Blood and Honor, elimina-la sempre o deixa-la.',
   },
   report: {
     summary: 'Resum',

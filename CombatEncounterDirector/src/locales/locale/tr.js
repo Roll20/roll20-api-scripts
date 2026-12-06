@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: 'Yapılandırma Güncellendi',
     currentConfig: 'Geçerli Yapılandırma',
     help: '{name} — Yardım',
+    bloodCleared: 'Kan temizlendi',
   },
   errors: {
     unknownCommand: 'Bilinmeyen komut: "{sub}".',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Bilinmeyen güverte görünümü: "{view}".',
     deckViewHint: 'Geçerli görünümler: tümü, ölçeklendirme, konumlandırma, yönetici',
     unknownConfigKey: 'Bilinmeyen yapılandırma anahtarı: "{key}".',
-    configKeyHint: 'Geçerli tuşlar: hp-bar, ac-bar, dil',
+    configKeyHint: 'Geçerli tuşlar: hp-bar, ac-bar, clear-blood, dil',
     invalidHpBar: 'Geçersiz HP çubuğu: "{value}".',
     invalidHpBarHint: 'Geçerli seçenekler: {options}',
     invalidAcBar: 'Geçersiz AC çubuğu: "{value}".',
@@ -87,6 +88,11 @@ const TRANSLATION = {
       'İşlem, {limit} sınırını aşan {requested} jetonları oluşturacaktır. Daha az jeton seçin veya daha küçük bir sayı kullanın.',
     unexpectedError: 'Beklenmeyen bir hata oluştu: {message}',
     unexpectedErrorHint: 'Ayrıntılar için API konsolunu kontrol edin.',
+    unknownBloodAction: 'Bilinmeyen kan işlemi: "{action}".',
+    bloodActionHint: 'Geçerli işlemler: clear page, clear all',
+    bloodNotInstalled: 'Blood and Honor Modu yüklü değil.',
+    invalidClearBlood: 'Geçersiz kan ayarı: "{value}".',
+    invalidClearBloodHint: 'Geçerli seçenekler: {options}',
   },
   confirm: {
     scalingPresetPending: "Belirteçleri seçin ve ardından Ölçeklendirmeyi Uygula'ya tıklayın.",
@@ -130,6 +136,8 @@ const TRANSLATION = {
     duplicateFailed: 'Kopyalanmadı',
     duplicateFailedHint:
       'Resim Roll20 Kitaplığında değil — kitaplığınıza ekleyin veya simge resmini manuel olarak ayarlayın.',
+    bloodRemoved: 'Kan temizlendi',
+    clearBlood: 'Kanı temizle',
   },
   ui: {
     applyScalingButton: 'Seçilenlere Ölçeklendirme Uygula',
@@ -221,6 +229,12 @@ const TRANSLATION = {
     presetChanges: 'Değişiklikler',
     presetExample: 'Örnek',
     presetHpSet: '{hp} olarak ayarlanır',
+    clearBloodCount: 'Kanı temizle ({count})',
+    clearBlood_ask: 'Sor',
+    clearBlood_always: 'Her zaman',
+    clearBlood_off: 'Asla',
+    clearBloodDesc:
+      'Sayfa sıfırlama, tam sıfırlama veya karşılaşma yüklemeden sonra: Blood and Honor kanını temizlemeyi öner, her zaman temizle veya olduğu gibi bırak.',
   },
   report: {
     summary: 'Özet',

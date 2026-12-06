@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: 'Konfiguration aktualisiert',
     currentConfig: 'Aktuelle Konfiguration',
     help: '{name} – Hilfe',
+    bloodCleared: 'Blut entfernt',
   },
   errors: {
     unknownCommand: 'Unbekannter Befehl: „{sub}“.',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Unbekannte Deckansicht: „{view}“.',
     deckViewHint: 'Gültige Ansichten: alle, Skalierung, Positionierung, Admin',
     unknownConfigKey: 'Unbekannter Konfigurationsschlüssel: „{key}“.',
-    configKeyHint: 'Gültige Schlüssel: hp-bar, ac-bar, language',
+    configKeyHint: 'Gültige Schlüssel: hp-bar, ac-bar, clear-blood, language',
     invalidHpBar: 'Ungültiger HP-Balken: „{value}“.',
     invalidHpBarHint: 'Gültige Optionen: {options}',
     invalidAcBar: 'Ungültige AC-Leiste: „{value}“.',
@@ -88,6 +89,11 @@ const TRANSLATION = {
       'Der Vorgang würde {requested} Token erstellen und damit den Grenzwert von {limit} überschreiten. Wählen Sie weniger Token aus oder verwenden Sie eine kleinere Anzahl.',
     unexpectedError: 'Es ist ein unerwarteter Fehler aufgetreten: {message}',
     unexpectedErrorHint: 'Weitere Informationen finden Sie in der API-Konsole.',
+    unknownBloodAction: 'Unbekannte Blut-Aktion: "{action}".',
+    bloodActionHint: 'Gültige Aktionen: clear page, clear all',
+    bloodNotInstalled: 'Der Mod Blood and Honor ist nicht installiert.',
+    invalidClearBlood: 'Ungültige Blut-Einstellung: "{value}".',
+    invalidClearBloodHint: 'Gültige Optionen: {options}',
   },
   confirm: {
     scalingPresetPending: 'Wählen Sie Token aus und klicken Sie dann auf Skalierung anwenden.',
@@ -132,6 +138,8 @@ const TRANSLATION = {
     duplicateFailed: 'Nicht dupliziert',
     duplicateFailedHint:
       'Bild nicht in der Roll20-Bibliothek – fügen Sie es Ihrer Bibliothek hinzu oder legen Sie das Token-Bild manuell fest.',
+    bloodRemoved: 'Blut entfernt',
+    clearBlood: 'Blut entfernen',
   },
   ui: {
     applyScalingButton: 'Skalierung auf Auswahl anwenden',
@@ -223,6 +231,12 @@ const TRANSLATION = {
     presetChanges: 'Änderungen',
     presetExample: 'Beispiel',
     presetHpSet: 'auf {hp} gesetzt',
+    clearBloodCount: 'Blut entfernen ({count})',
+    clearBlood_ask: 'Fragen',
+    clearBlood_always: 'Immer',
+    clearBlood_off: 'Nie',
+    clearBloodDesc:
+      'Nach dem Zurücksetzen einer Seite, dem Zurücksetzen von allem oder dem Laden einer Begegnung: Entfernen des Bluts von Blood and Honor anbieten, es immer entfernen oder es belassen.',
   },
   report: {
     summary: 'Zusammenfassung',
