@@ -24,7 +24,7 @@ Condefinition reads incoming roll templates and looks for imposed conditions and
 
 - Works with the 2014 or 2024 D&D sheets.
   
--  **Condition Sync** compliant
+- Supports the 2024 sheet's condition markers (`sheet-blinded` and so on) or any other marker set
 
 
 ### What it can't do
@@ -115,9 +115,14 @@ Changes take effect immediately. Problems in the configuration (a missing marker
 
 Presets replace the configuration with the 2014 or 2024 definitions, using Roll20's default markers or the author's "Easy to Read" Marketplace markers (shown only if that set is installed). Before any preset, the current configuration is copied to an archived handout, **Condefinitions (backup)**. **Restore Backup** swaps it back.
 
-### Condition Sync (2024 sheet)
+### 2024 sheet condition markers
 
-The **Condition Sync marker names** preset changes the marker of each synced condition to the name the 2024 sheet uses (`sheet-blinded`, `sheet-exhausted` and so on) and leaves everything else alone.
+The D&D 2024 sheet supplies its own set of condition markers, named `sheet-blinded`, `sheet-charmed` and so on. They appear in a separate group in the token marker menu. Condefinition can use either these or any other markers, including Roll20's defaults or your own sets.
+
+- To switch to the sheet's markers, use the **Condition Sync marker names** preset in Configure mode. It changes the marker for each standard condition to the matching `sheet-` name and leaves everything else alone. A backup is kept, as with any preset.
+- To use different markers, pick them in Configure mode, or apply one of the default-marker presets.
+
+Roll20 briefly offered a feature that kept these markers in step with the conditions on the sheet. It has since been withdrawn, so the markers are now ordinary markers. Toggling one does not change the sheet, and changing a condition on the sheet does not change the token.
 
 ### The Condefinitions Handout
 
