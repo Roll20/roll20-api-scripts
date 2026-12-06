@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.3
+
+### Added
+
+- **Works with the Blood and Honor Mod** (1.0 or later), which leaves blood on the map as tokens are wounded. `!ced reset page`, `!ced reset all` and `!ced encounter load` can now clear that blood, so a fight starts again on a clean floor. `!ced reset selected` leaves blood alone. An encounter clears the page it was saved on.
+- A **Clear blood** setting (`!ced config clear-blood ask|always|off`, also a One-Click option): _ask_ (the default) adds a **Clear blood** button with the count to the reset and load cards, _always_ clears it and reports how much was removed, _off_ leaves it. The setting and its buttons are only shown when Blood and Honor is installed.
+- `!ced blood clear page` and `!ced blood clear all` clear the blood directly; a **Clear blood** button is added to Reset & Recovery in the Command Deck.
+- Automated tests (`npm test`) for the above.
+
+Nothing changes for games without Blood and Honor.
+
 ## 1.0.2
 
 ### Added

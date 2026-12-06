@@ -73,6 +73,15 @@ A quick reference for where to find each feature in the source.
 | Reset current page tokens | `src/reset.js`  | `resetCurrentPageTokens` |
 | Restore token from record | `src/tokens.js` | `restoreTokenFromRecord` |
 
+## Blood and Honor
+
+| Task                                | File                              | Key function                                 |
+| ----------------------------------- | --------------------------------- | -------------------------------------------- |
+| Find the Mod, count and clear blood | `src/blood.js`                    | `bloodInstalled`, `countBlood`, `clearBlood` |
+| Add to the reset and load cards     | `src/commands.js`                 | `bloodFollowUp`                              |
+| `!ced blood clear`                  | `src/commands.js`                 | `handleBlood`                                |
+| Clear blood setting                 | `src/commands.js`, `src/state.js` | `handleConfig`, `mergeConfig`                |
+
 ## Reporting
 
 | Task                   | File               | Key function            |

@@ -131,6 +131,26 @@ Every modified token retains its original values. Reset at any time:
 !ced reset all
 ```
 
+#### Clearing blood (with the Blood and Honor Mod)
+
+If the **Blood and Honor** Mod (1.0 or later) is installed, a page reset, a full reset and a loaded encounter can also clear the blood it has laid on the map, so the fight starts again on a clean floor. Resetting selected tokens leaves blood alone, and a loaded encounter clears the page it was saved on.
+
+The **Clear blood** setting chooses what happens:
+
+- **Ask** (the default): the reset or load card gets a **Clear blood** button showing how much blood there is.
+- **Always**: the blood is cleared and the card says how much was removed.
+- **Never**: blood is left alone.
+
+```
+!ced config clear-blood ask
+!ced config clear-blood always
+!ced config clear-blood off
+!ced blood clear page
+!ced blood clear all
+```
+
+Without Blood and Honor none of this is shown.
+
 ### Reporting
 
 Generate a status report in the **Combat Encounter Director - Status** journal:
@@ -149,6 +169,7 @@ Generate a status report in the **Combat Encounter Director - Status** journal:
 !ced config hp-bar bar1
 !ced config ac-bar bar2
 !ced config ac-bar none
+!ced config clear-blood ask
 !ced config language fr
 ```
 
@@ -164,11 +185,12 @@ Rebuild the control panel and status journals:
 
 ## Configuration
 
-| Setting  | Default | Options                | Description                           |
-| -------- | ------- | ---------------------- | ------------------------------------- |
-| HP Bar   | bar1    | bar1, bar2, bar3       | Which token bar tracks HP             |
-| AC Bar   | bar2    | bar1, bar2, bar3, none | Which token bar tracks AC             |
-| Language | en-US   | see below              | Language of chat replies and handouts |
+| Setting     | Default | Options                | Description                                                                                          |
+| ----------- | ------- | ---------------------- | ---------------------------------------------------------------------------------------------------- |
+| HP Bar      | bar1    | bar1, bar2, bar3       | Which token bar tracks HP                                                                            |
+| AC Bar      | bar2    | bar1, bar2, bar3, none | Which token bar tracks AC                                                                            |
+| Clear blood | ask     | ask, always, off       | With the Blood and Honor Mod: what a page reset, a full reset or a loaded encounter does about blood |
+| Language    | en-US   | see below              | Language of chat replies and handouts                                                                |
 
 Configure via Roll20 One-Click settings, the Config section of the Command Deck, or with `!ced config`.
 
