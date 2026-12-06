@@ -140,7 +140,9 @@ export const DEFAULT_AMOUNTS = Object.freeze({
 });
 
 // Sizes as a share of the token's width.
-export const POOL_SIZE = 1.5;
+// The puddle fills about 80% of a pool image, so a pool must be well over a token wide to show
+// around it.
+export const POOL_SIZE = 2.5;
 export const TRAIL_SIZE = 0.5;
 // A hit's size runs from this share of the amount's size (a scratch) to this
 // share (the whole of the token's hit points in one blow).

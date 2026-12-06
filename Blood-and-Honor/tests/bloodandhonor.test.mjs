@@ -168,7 +168,7 @@ test('a pool is laid once for each fall', () => {
   const token = addToken(api, { bar1_value: 5 });
   api.setHp(token, 0);
   assert.equal(api.bloodOf('pool').length, 1);
-  assert.equal(size(api.bloodOf('pool')[0]), 105, '1.5 token widths');
+  assert.equal(size(api.bloodOf('pool')[0]), 175, '2.5 token widths');
   api.setHp(token, -3);
   api.edit(token, { bar1_max: 25 });
   api.setHp(token, 0);
@@ -309,7 +309,7 @@ test('blood sizes follow the token, and trail spacing follows the grid', () => {
   api.setHp(large, 10);
   assert.equal(size(api.blood()[0]), 70, 'a Large token leaves blood twice the size');
   api.setHp(large, 0);
-  assert.equal(size(api.bloodOf('pool')[0]), 210);
+  assert.equal(size(api.bloodOf('pool')[0]), 350);
 
   // Half-size grid: two cells are 70 px, so a 140 px move gives two drops.
   const fine = start();
@@ -325,9 +325,9 @@ test('blood stays inside the page', () => {
   const corner = addToken(api, { left: 35, top: 35, width: 280, height: 280, bar1_value: 5 });
   api.setHp(corner, 0);
   const pool = api.bloodOf('pool')[0];
-  assert.equal(size(pool), 420);
-  assert.equal(pool.get('left'), 210);
-  assert.equal(pool.get('top'), 210);
+  assert.equal(size(pool), 700);
+  assert.equal(pool.get('left'), 350);
+  assert.equal(pool.get('top'), 350);
 });
 
 // --- 0.8 defects 10 and 11: clearing ------------------------------------------
