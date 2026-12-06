@@ -1,10 +1,11 @@
 {
   "name": "Combat Encounter Director",
   "script": "CombatEncounterDirector.js",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "previousversions": [
     "1.0.0",
-    "1.0.1"
+    "1.0.1",
+    "1.0.2"
   ],
   "description": "Gives Game Masters rapid control over combat encounters — scaling, boss tools, reinforcements, battlefield management, reporting, and encounter recovery.",
   "authors": "MidNiteShadow7",
@@ -34,6 +35,18 @@
       ],
       "default": "bar2",
       "description": "Which token bar tracks Armour Class. Set to None to disable AC scaling."
+    },
+    {
+      "name": "clearBlood",
+      "displayname": "Clear blood (with the Blood and Honor Mod)",
+      "type": "select",
+      "options": [
+        "ask",
+        "always",
+        "off"
+      ],
+      "default": "ask",
+      "description": "When the Blood and Honor Mod is installed: after a page reset, a full reset or a loaded encounter, ask whether to clear the blood, always clear it, or leave it."
     },
     {
       "name": "language",

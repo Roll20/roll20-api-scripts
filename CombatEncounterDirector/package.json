@@ -1,14 +1,15 @@
 {
   "name": "combat-encounter-director-roll20",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Roll20 API Mod for rapid GM control over combat encounters.",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
     "set-version": "node scripts/bump-version.mjs",
     "watch": "node scripts/build.mjs --watch",
-    "format": "prettier --write \"CombatEncounterDirector.js\" \"rollup.config.js\" \"src/**/*.js\" \"*.md\" \"scripts/**/*.mjs\"",
+    "format": "prettier --write \"CombatEncounterDirector.js\" \"rollup.config.js\" \"src/**/*.js\" \"*.md\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\"",
     "sync-locales": "node scripts/sync-locales.mjs",
     "regenerate-locales": "node scripts/sync-locales.mjs --regenerate"
   },

@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: Combat Encounter Director
  * Script: CombatEncounterDirector.js
- * Version: 1.0.2
- * Built: 2026-11-10T00:58:06.818Z
+ * Version: 1.0.3
+ * Built: 2026-12-06T01:40:35.184Z
  */
 const CombatEncounterDirectorMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Combat Encounter Director';
-  const SCRIPT_VERSION = '1.0.2';
-  const SCRIPT_LAST_UPDATED = '2026-11-10T00:58:06.818Z';
+  const SCRIPT_VERSION = '1.0.3';
+  const SCRIPT_LAST_UPDATED = '2026-12-06T01:40:35.184Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -50,6 +50,11 @@ const CombatEncounterDirectorMod = (() => {
   const VALID_AC_BARS = ['bar1', 'bar2', 'bar3', 'none'];
   const DEFAULT_HP_BAR = 'bar1';
   const DEFAULT_AC_BAR = 'bar2';
+
+  // What a page reset, a full reset or a loaded encounter does about blood laid
+  // by the Blood and Honor Mod: offer a button, clear it, or leave it.
+  const VALID_CLEAR_BLOOD = ['ask', 'always', 'off'];
+  const DEFAULT_CLEAR_BLOOD = 'ask';
 
   // Roll20 layer identifiers
   const LAYER_TOKEN = 'objects';
@@ -677,6 +682,71 @@ const CombatEncounterDirectorMod = (() => {
     return String(raw).replaceAll('"', '');
   }
 
+  // Works with the Blood and Honor Mod (1.0 or later) when it is installed, so a
+  // reset or a loaded encounter can start with a clean floor. Blood and Honor is
+  // not needed: without it every function here does nothing.
+
+  /**
+   * Finds Blood and Honor. Mods are top-level constants in the sandbox, not
+   * properties of globalThis, so it is looked up by name.
+   *
+   * @returns {object|null} The BloodAndHonor object, or null when not installed.
+   */
+  function bloodMod() {
+    try {
+      /* global BloodAndHonor */
+      if (
+        typeof BloodAndHonor !== 'undefined' &&
+        BloodAndHonor &&
+        typeof BloodAndHonor.clear === 'function' &&
+        typeof BloodAndHonor.count === 'function'
+      ) {
+        return BloodAndHonor;
+      }
+    } catch (e) {
+      // Not installed.
+    }
+    return null;
+  }
+
+  /**
+   * Says whether Blood and Honor is installed.
+   *
+   * @returns {boolean} True when it can be asked to clear blood.
+   */
+  function bloodInstalled() {
+    return bloodMod() !== null;
+  }
+
+  /**
+   * Counts the blood on a page, or on every page.
+   *
+   * @param {string} [pageId] Page ID; every page when left out.
+   * @returns {number} How many blood graphics there are.
+   */
+  function countBlood(pageId) {
+    const mod = bloodMod();
+    if (!mod) {
+      return 0;
+    }
+    const pages = pageId ? [pageId] : findObjs({ _type: 'page' }).map((p) => p.id);
+    return pages.reduce((sum, id) => sum + (Number(mod.count(id)) || 0), 0);
+  }
+
+  /**
+   * Removes the blood on a page, or on every page.
+   *
+   * @param {string} [pageId] Page ID; every page when left out.
+   * @returns {number} How many blood graphics were removed.
+   */
+  function clearBlood(pageId) {
+    const mod = bloodMod();
+    if (!mod) {
+      return 0;
+    }
+    return Number(mod.clear(pageId ? { pageId } : { all: true })) || 0;
+  }
+
   const TRANSLATION$n = {
     titles: {
       scriptReady: 'Skrip gereed',
@@ -707,6 +777,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Config opgedateer',
       currentConfig: 'Huidige Config',
       help: '{name} — Hulp',
+      bloodCleared: 'Bloed verwyder',
     },
     errors: {
       unknownCommand: 'Onbekende opdrag: "{sub}".',
@@ -743,7 +814,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Onbekende dekaansig: "{view}".',
       deckViewHint: 'Geldige aansigte: almal, skaal, posisionering, admin',
       unknownConfigKey: 'Onbekende konfigurasiesleutel: "{key}".',
-      configKeyHint: 'Geldige sleutels: hp-bar, ac-bar, taal',
+      configKeyHint: 'Geldige sleutels: hp-bar, ac-bar, clear-blood, taal',
       invalidHpBar: 'Ongeldige HP-balk: "{value}".',
       invalidHpBarHint: 'Geldige opsies: {options}',
       invalidAcBar: 'Ongeldige AC-balk: "{value}".',
@@ -767,6 +838,11 @@ const CombatEncounterDirectorMod = (() => {
         "Operasie sal {requested} tekens skep, wat die limiet van {limit} oorskry. Kies minder tekens of gebruik 'n kleiner telling.",
       unexpectedError: "'n Onverwagte fout het voorgekom: {message}",
       unexpectedErrorHint: 'Gaan die API-konsole na vir besonderhede.',
+      unknownBloodAction: 'Onbekende bloedaksie: "{action}".',
+      bloodActionHint: 'Geldige aksies: clear page, clear all',
+      bloodNotInstalled: 'Die Blood and Honor-Mod is nie geïnstalleer nie.',
+      invalidClearBlood: 'Ongeldige bloedinstelling: "{value}".',
+      invalidClearBloodHint: 'Geldige opsies: {options}',
     },
     confirm: {
       scalingPresetPending: 'Kies tekens en klik dan op Pas skaal toe.',
@@ -811,6 +887,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Nie gedupliseer nie',
       duplicateFailedHint:
         'Prent nie in Roll20-biblioteek nie - voeg by jou biblioteek of stel die tekenprent handmatig in.',
+      bloodRemoved: 'Bloed verwyder',
+      clearBlood: 'Verwyder bloed',
     },
     ui: {
       applyScalingButton: 'Pas skaal toe op geselekteerde',
@@ -899,6 +977,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Veranderinge',
       presetExample: 'Voorbeeld',
       presetHpSet: 'gestel op {hp}',
+      clearBloodCount: 'Verwyder bloed ({count})',
+      clearBlood_ask: 'Vra',
+      clearBlood_always: 'Altyd',
+      clearBlood_off: 'Nooit',
+      clearBloodDesc:
+        'Ná ’n bladsyterugstelling, ’n volle terugstelling of ’n gelaaide ontmoeting: bied aan om bloed van Blood and Honor te verwyder, verwyder dit altyd, of los dit.',
     },
     report: {
       summary: 'Opsomming',
@@ -948,6 +1032,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Configuració actualitzada',
       currentConfig: 'Configuració actual',
       help: '{name} — Ajuda',
+      bloodCleared: 'Sang eliminada',
     },
     errors: {
       unknownCommand: 'Ordre desconeguda: "{sub}".',
@@ -985,7 +1070,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Vista de la coberta desconeguda: "{view}".',
       deckViewHint: 'Visualitzacions vàlides: totes, escala, posicionament, admin',
       unknownConfigKey: 'Clau de configuració desconeguda: "{key}".',
-      configKeyHint: 'Claus vàlides: hp-bar, ac-bar, idioma',
+      configKeyHint: 'Claus vàlides: hp-bar, ac-bar, clear-blood, idioma',
       invalidHpBar: 'Barra d\'HP no vàlida: "{value}".',
       invalidHpBarHint: 'Opcions vàlides: {options}',
       invalidAcBar: 'Barra de CA no vàlida: "{value}".',
@@ -1008,6 +1093,11 @@ const CombatEncounterDirectorMod = (() => {
         "L'operació crearia fitxes {requested}, superant el límit de {limit}. Seleccioneu menys fitxes o utilitzeu un recompte més petit.",
       unexpectedError: "S'ha produït un error inesperat: {message}",
       unexpectedErrorHint: "Consulteu la consola de l'API per obtenir més informació.",
+      unknownBloodAction: 'Acció de sang desconeguda: "{action}".',
+      bloodActionHint: 'Accions vàlides: clear page, clear all',
+      bloodNotInstalled: 'El Mod Blood and Honor no està instal·lat.',
+      invalidClearBlood: 'Opció de sang no vàlida: "{value}".',
+      invalidClearBloodHint: 'Opcions vàlides: {options}',
     },
     confirm: {
       scalingPresetPending: "Seleccioneu fitxes i feu clic a Aplica l'escala.",
@@ -1052,6 +1142,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'No duplicat',
       duplicateFailedHint:
         'La imatge no està a la biblioteca de Roll20: afegiu-la a la vostra biblioteca o configureu la imatge del testimoni manualment.',
+      bloodRemoved: 'Sang eliminada',
+      clearBlood: 'Elimina la sang',
     },
     ui: {
       applyScalingButton: "Aplica l'escala als seleccionats",
@@ -1142,6 +1234,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Canvis',
       presetExample: 'Exemple',
       presetHpSet: 'fixat a {hp}',
+      clearBloodCount: 'Elimina la sang ({count})',
+      clearBlood_ask: 'Pregunta',
+      clearBlood_always: 'Sempre',
+      clearBlood_off: 'Mai',
+      clearBloodDesc:
+        'Després de reiniciar una pàgina, reiniciar-ho tot o carregar un encontre: ofereix eliminar la sang de Blood and Honor, elimina-la sempre o deixa-la.',
     },
     report: {
       summary: 'Resum',
@@ -1191,6 +1289,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: '配置已更新',
       currentConfig: '目前配置',
       help: '{name} — 幫助',
+      bloodCleared: '血跡已清除',
     },
     errors: {
       unknownCommand: '未知指令：「{sub}」。',
@@ -1227,7 +1326,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: '未知的甲板視圖：“{view}”。',
       deckViewHint: '有效視圖：全部、縮放、定位、管理',
       unknownConfigKey: '未知的配置鍵：「{key}」。',
-      configKeyHint: '有效鍵：hp-bar、ac-bar、語言',
+      configKeyHint: '有效鍵：hp-bar、ac-bar, clear-blood、語言',
       invalidHpBar: '生命值欄無效：「{value}」。',
       invalidHpBarHint: '有效選項：{options}',
       invalidAcBar: '無效 AC 欄：「{value}」。',
@@ -1247,6 +1346,11 @@ const CombatEncounterDirectorMod = (() => {
         '操作將建立 {requested} 令牌，超出 {limit} 的限制。選擇較少的標記或使用較小的計數。',
       unexpectedError: '發生意外錯誤：{message}',
       unexpectedErrorHint: '檢查 API 控制台以了解詳細資訊。',
+      unknownBloodAction: '未知的血跡動作："{action}"。',
+      bloodActionHint: '有效動作：clear page, clear all',
+      bloodNotInstalled: '尚未安裝 Blood and Honor Mod。',
+      invalidClearBlood: '無效的血跡設定："{value}"。',
+      invalidClearBloodHint: '有效選項：{options}',
     },
     confirm: {
       scalingPresetPending: '選擇令牌，然後按一下「套用縮放」。',
@@ -1289,6 +1393,8 @@ const CombatEncounterDirectorMod = (() => {
       deleted: '已刪除',
       duplicateFailed: '不重複',
       duplicateFailedHint: '圖像不在 Roll20 庫中 — 新增到您的庫或手動設定令牌圖像。',
+      bloodRemoved: '血跡已清除',
+      clearBlood: '清除血跡',
     },
     ui: {
       applyScalingButton: '將縮放應用於所選內容',
@@ -1371,6 +1477,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: '變化',
       presetExample: '範例',
       presetHpSet: '設為 {hp}',
+      clearBloodCount: '清除血跡 ({count})',
+      clearBlood_ask: '詢問',
+      clearBlood_always: '一律',
+      clearBlood_off: '永不',
+      clearBloodDesc:
+        '重設頁面、全部重設或載入遭遇之後：詢問是否清除 Blood and Honor 的血跡、一律清除，或保留不動。',
     },
     report: {
       summary: '概括',
@@ -1420,6 +1532,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Konfigurace aktualizována',
       currentConfig: 'Aktuální konfigurace',
       help: '{name} — Nápověda',
+      bloodCleared: 'Krev odstraněna',
     },
     errors: {
       unknownCommand: 'Neznámý příkaz: "{sub}".',
@@ -1456,7 +1569,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Neznámý pohled na palubu: "{view}".',
       deckViewHint: 'Platná zobrazení: vše, škálování, umístění, admin',
       unknownConfigKey: 'Neznámý konfigurační klíč: "{key}".',
-      configKeyHint: 'Platné klávesy: hp-bar, ac-bar, jazyk',
+      configKeyHint: 'Platné klávesy: hp-bar, ac-bar, clear-blood, jazyk',
       invalidHpBar: 'Neplatná lišta HP: "{value}".',
       invalidHpBarHint: 'Platné možnosti: {options}',
       invalidAcBar: 'Neplatný pruh AC: "{value}".',
@@ -1476,6 +1589,11 @@ const CombatEncounterDirectorMod = (() => {
         'Operace by vytvořila {requested} tokenů, což by překročilo limit {limit}. Vyberte méně žetonů nebo použijte menší počet.',
       unexpectedError: 'Došlo k neočekávané chybě: {message}',
       unexpectedErrorHint: 'Podrobnosti najdete v konzole API.',
+      unknownBloodAction: 'Neznámá akce pro krev: "{action}".',
+      bloodActionHint: 'Platné akce: clear page, clear all',
+      bloodNotInstalled: 'Mod Blood and Honor není nainstalován.',
+      invalidClearBlood: 'Neplatné nastavení krve: "{value}".',
+      invalidClearBloodHint: 'Platné možnosti: {options}',
     },
     confirm: {
       scalingPresetPending: 'Vyberte tokeny a poté klikněte na Použít měřítko.',
@@ -1520,6 +1638,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Není duplicitní',
       duplicateFailedHint:
         'Obrázek není v knihovně Roll20 – přidejte do své knihovny nebo nastavte obrázek tokenu ručně.',
+      bloodRemoved: 'Krev odstraněna',
+      clearBlood: 'Odstranit krev',
     },
     ui: {
       applyScalingButton: 'Použít měřítko na vybrané',
@@ -1608,6 +1728,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Změny',
       presetExample: 'Příklad',
       presetHpSet: 'nastaveno na {hp}',
+      clearBloodCount: 'Odstranit krev ({count})',
+      clearBlood_ask: 'Zeptat se',
+      clearBlood_always: 'Vždy',
+      clearBlood_off: 'Nikdy',
+      clearBloodDesc:
+        'Po resetu stránky, úplném resetu nebo načtení střetnutí: nabídnout odstranění krve z Blood and Honor, vždy ji odstranit, nebo ji ponechat.',
     },
     report: {
       summary: 'Shrnutí',
@@ -1657,6 +1783,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Konfig opdateret',
       currentConfig: 'Aktuel konfig',
       help: '{name} — Hjælp',
+      bloodCleared: 'Blod fjernet',
     },
     errors: {
       unknownCommand: 'Ukendt kommando: "{sub}".',
@@ -1693,7 +1820,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Ukendt dækvisning: "{view}".',
       deckViewHint: 'Gyldige visninger: alle, skalering, positionering, admin',
       unknownConfigKey: 'Ukendt konfigurationsnøgle: "{key}".',
-      configKeyHint: 'Gyldige nøgler: hp-bar, ac-bar, sprog',
+      configKeyHint: 'Gyldige nøgler: hp-bar, ac-bar, clear-blood, sprog',
       invalidHpBar: 'Ugyldig HP-bjælke: "{value}".',
       invalidHpBarHint: 'Gyldige muligheder: {options}',
       invalidAcBar: 'Ugyldig AC-bjælke: "{value}".',
@@ -1713,6 +1840,11 @@ const CombatEncounterDirectorMod = (() => {
         'Operation ville skabe {requested} tokens, der overskrider grænsen på {limit}. Vælg færre tokens, eller brug et mindre antal.',
       unexpectedError: 'Der opstod en uventet fejl: {message}',
       unexpectedErrorHint: 'Tjek API-konsollen for detaljer.',
+      unknownBloodAction: 'Ukendt blodhandling: "{action}".',
+      bloodActionHint: 'Gyldige handlinger: clear page, clear all',
+      bloodNotInstalled: 'Blood and Honor-modden er ikke installeret.',
+      invalidClearBlood: 'Ugyldig blodindstilling: "{value}".',
+      invalidClearBloodHint: 'Gyldige muligheder: {options}',
     },
     confirm: {
       scalingPresetPending: 'Vælg tokens, og klik derefter på Anvend skalering.',
@@ -1756,6 +1888,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Ikke duplikeret',
       duplicateFailedHint:
         'Billede ikke i Roll20 Library — føj til dit bibliotek, eller indstil tokenbilledet manuelt.',
+      bloodRemoved: 'Blod fjernet',
+      clearBlood: 'Fjern blod',
     },
     ui: {
       applyScalingButton: 'Anvend skalering på udvalgte',
@@ -1844,6 +1978,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Ændringer',
       presetExample: 'Eksempel',
       presetHpSet: 'sat til {hp}',
+      clearBloodCount: 'Fjern blod ({count})',
+      clearBlood_ask: 'Spørg',
+      clearBlood_always: 'Altid',
+      clearBlood_off: 'Aldrig',
+      clearBloodDesc:
+        'Efter nulstilling af en side, fuld nulstilling eller indlæsning af et møde: tilbyd at fjerne blod fra Blood and Honor, fjern det altid, eller lad det være.',
     },
     report: {
       summary: 'Oversigt',
@@ -1893,6 +2033,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Configuratie bijgewerkt',
       currentConfig: 'Huidige configuratie',
       help: '{name} — Hulp',
+      bloodCleared: 'Bloed verwijderd',
     },
     errors: {
       unknownCommand: 'Onbekend commando: "{sub}".',
@@ -1930,7 +2071,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Onbekende kaartweergave: "{view}".',
       deckViewHint: 'Geldige weergaven: alles, schaling, positionering, admin',
       unknownConfigKey: 'Onbekende configuratiesleutel: "{key}".',
-      configKeyHint: 'Geldige toetsen: hp-bar, ac-bar, taal',
+      configKeyHint: 'Geldige toetsen: hp-bar, ac-bar, clear-blood, taal',
       invalidHpBar: 'Ongeldige HP-balk: "{value}".',
       invalidHpBarHint: 'Geldige opties: {options}',
       invalidAcBar: 'Ongeldige AC-balk: "{value}".',
@@ -1953,6 +2094,11 @@ const CombatEncounterDirectorMod = (() => {
         'De bewerking zou {requested} tokens creëren, waardoor de limiet van {limit} wordt overschreden. Selecteer minder tokens of gebruik een kleiner aantal.',
       unexpectedError: 'Er is een onverwachte fout opgetreden: {message}',
       unexpectedErrorHint: 'Controleer de API-console voor meer informatie.',
+      unknownBloodAction: 'Onbekende bloedactie: "{action}".',
+      bloodActionHint: 'Geldige acties: clear page, clear all',
+      bloodNotInstalled: 'De Mod Blood and Honor is niet geïnstalleerd.',
+      invalidClearBlood: 'Ongeldige bloedinstelling: "{value}".',
+      invalidClearBloodHint: 'Geldige opties: {options}',
     },
     confirm: {
       scalingPresetPending: 'Selecteer tokens en klik vervolgens op Schalen toepassen.',
@@ -1997,6 +2143,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Niet gedupliceerd',
       duplicateFailedHint:
         'Afbeelding niet in Roll20-bibliotheek: voeg toe aan uw bibliotheek of stel de tokenafbeelding handmatig in.',
+      bloodRemoved: 'Bloed verwijderd',
+      clearBlood: 'Bloed verwijderen',
     },
     ui: {
       applyScalingButton: 'Schaal toepassen op geselecteerd',
@@ -2087,6 +2235,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Veranderingen',
       presetExample: 'Voorbeeld',
       presetHpSet: 'ingesteld op {hp}',
+      clearBloodCount: 'Bloed verwijderen ({count})',
+      clearBlood_ask: 'Vragen',
+      clearBlood_always: 'Altijd',
+      clearBlood_off: 'Nooit',
+      clearBloodDesc:
+        'Na het resetten van een pagina, alles resetten of het laden van een encounter: bied aan het bloed van Blood and Honor te verwijderen, verwijder het altijd, of laat het staan.',
     },
     report: {
       summary: 'Samenvatting',
@@ -2136,6 +2290,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Config Updated',
       currentConfig: 'Current Config',
       help: '{name} — Help',
+      bloodCleared: 'Blood Cleared',
     },
     errors: {
       unknownCommand: 'Unknown command: "{sub}".',
@@ -2172,7 +2327,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Unknown deck view: "{view}".',
       deckViewHint: 'Valid views: all, scaling, positioning, admin',
       unknownConfigKey: 'Unknown config key: "{key}".',
-      configKeyHint: 'Valid keys: hp-bar, ac-bar, language',
+      configKeyHint: 'Valid keys: hp-bar, ac-bar, clear-blood, language',
       invalidHpBar: 'Invalid HP bar: "{value}".',
       invalidHpBarHint: 'Valid options: {options}',
       invalidAcBar: 'Invalid AC bar: "{value}".',
@@ -2192,6 +2347,11 @@ const CombatEncounterDirectorMod = (() => {
         'Operation would create {requested} tokens, exceeding the limit of {limit}. Select fewer tokens or use a smaller count.',
       unexpectedError: 'An unexpected error occurred: {message}',
       unexpectedErrorHint: 'Check the API console for details.',
+      unknownBloodAction: 'Unknown blood action: "{action}".',
+      bloodActionHint: 'Valid actions: clear page, clear all',
+      bloodNotInstalled: 'The Blood and Honor Mod is not installed.',
+      invalidClearBlood: 'Invalid clear blood setting: "{value}".',
+      invalidClearBloodHint: 'Valid options: {options}',
     },
     confirm: {
       scalingPresetPending: 'Select tokens then click Apply Scaling.',
@@ -2236,6 +2396,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Not duplicated',
       duplicateFailedHint:
         'Image not in Roll20 Library — add to your library or set the token image manually.',
+      bloodRemoved: 'Blood removed',
+      clearBlood: 'Clear blood',
     },
     ui: {
       applyScalingButton: 'Apply Scaling to Selected',
@@ -2324,6 +2486,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Changes',
       presetExample: 'Example',
       presetHpSet: 'set to {hp}',
+      clearBloodCount: 'Clear blood ({count})',
+      clearBlood_ask: 'Ask',
+      clearBlood_always: 'Always',
+      clearBlood_off: 'Never',
+      clearBloodDesc:
+        'After a page reset, a full reset or a loaded encounter: offer to clear blood laid by Blood and Honor, always clear it, or leave it.',
     },
     report: {
       summary: 'Summary',
@@ -2373,6 +2541,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Konfiguraatio päivitetty',
       currentConfig: 'Nykyinen kokoonpano',
       help: '{name} — Ohje',
+      bloodCleared: 'Veri poistettu',
     },
     errors: {
       unknownCommand: 'Tuntematon komento: "{sub}".',
@@ -2409,7 +2578,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Tuntematon kansinäkymä: "{view}".',
       deckViewHint: 'Kelvolliset näkymät: kaikki, skaalaus, paikannus, järjestelmänvalvoja',
       unknownConfigKey: 'Tuntematon määritysavain: "{key}".',
-      configKeyHint: 'Kelvolliset avaimet: hp-bar, ac-bar, kieli',
+      configKeyHint: 'Kelvolliset avaimet: hp-bar, ac-bar, clear-blood, kieli',
       invalidHpBar: 'Virheellinen HP-palkki: "{value}".',
       invalidHpBarHint: 'Kelvolliset vaihtoehdot: {options}',
       invalidAcBar: 'Virheellinen vaihtovirtapalkki: "{value}".',
@@ -2430,6 +2599,11 @@ const CombatEncounterDirectorMod = (() => {
         'Toiminto loisi {requested} tunnistetta ylittäen rajan {limit}. Valitse vähemmän tunnuksia tai käytä pienempää määrää.',
       unexpectedError: 'Tapahtui odottamaton virhe: {message}',
       unexpectedErrorHint: 'Katso lisätietoja API-konsolista.',
+      unknownBloodAction: 'Tuntematon veritoiminto: "{action}".',
+      bloodActionHint: 'Kelvolliset toiminnot: clear page, clear all',
+      bloodNotInstalled: 'Blood and Honor -modia ei ole asennettu.',
+      invalidClearBlood: 'Virheellinen veriasetus: "{value}".',
+      invalidClearBloodHint: 'Kelvolliset vaihtoehdot: {options}',
     },
     confirm: {
       scalingPresetPending: 'Valitse tunnukset ja napsauta sitten Käytä skaalausta.',
@@ -2473,6 +2647,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Ei kopioitu',
       duplicateFailedHint:
         'Kuva ei ole Roll20-kirjastossa — lisää kirjastoosi tai aseta tunnuskuva manuaalisesti.',
+      bloodRemoved: 'Veri poistettu',
+      clearBlood: 'Poista veri',
     },
     ui: {
       applyScalingButton: 'Käytä Skaalaus valittuihin',
@@ -2564,6 +2740,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Muutokset',
       presetExample: 'Esimerkki',
       presetHpSet: 'asetetaan arvoon {hp}',
+      clearBloodCount: 'Poista veri ({count})',
+      clearBlood_ask: 'Kysy',
+      clearBlood_always: 'Aina',
+      clearBlood_off: 'Ei koskaan',
+      clearBloodDesc:
+        'Sivun nollauksen, täyden nollauksen tai kohtaamisen latauksen jälkeen: tarjoa Blood and Honorin veren poistoa, poista se aina tai jätä se.',
     },
     report: {
       summary: 'Yhteenveto',
@@ -2613,6 +2795,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Configuration mise à jour',
       currentConfig: 'Configuration actuelle',
       help: '{name} — Aide',
+      bloodCleared: 'Sang effacé',
     },
     errors: {
       unknownCommand: 'Commande inconnue : "{sub}".',
@@ -2650,7 +2833,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Vue de pont inconnue : "{view}".',
       deckViewHint: "Vues valides : toutes, mise à l'échelle, positionnement, admin",
       unknownConfigKey: 'Clé de configuration inconnue : "{key}".',
-      configKeyHint: 'Clés valides : hp-bar, ac-bar, langue',
+      configKeyHint: 'Clés valides : hp-bar, ac-bar, clear-blood, langue',
       invalidHpBar: 'Barre HP invalide : "{value}".',
       invalidHpBarHint: 'Options valides : {options}',
       invalidAcBar: 'Barre AC invalide : "{value}".',
@@ -2674,6 +2857,11 @@ const CombatEncounterDirectorMod = (() => {
         "L'opération créerait {requested} jetons, dépassant la limite de {limit}. Sélectionnez moins de jetons ou utilisez un nombre plus petit.",
       unexpectedError: "Une erreur inattendue s'est produite : {message}",
       unexpectedErrorHint: 'Consultez la console API pour plus de détails.',
+      unknownBloodAction: 'Action de sang inconnue : "{action}".',
+      bloodActionHint: 'Actions valides : clear page, clear all',
+      bloodNotInstalled: "Le Mod Blood and Honor n'est pas installé.",
+      invalidClearBlood: 'Réglage du sang non valide : "{value}".',
+      invalidClearBloodHint: 'Options valides : {options}',
     },
     confirm: {
       scalingPresetPending:
@@ -2719,6 +2907,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Non dupliqué',
       duplicateFailedHint:
         "Image absente de la bibliothèque Roll20 : ajoutez-la à votre bibliothèque ou définissez l'image du jeton manuellement.",
+      bloodRemoved: 'Sang effacé',
+      clearBlood: 'Effacer le sang',
     },
     ui: {
       applyScalingButton: "Appliquer la mise à l'échelle à la sélection",
@@ -2810,6 +3000,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Changements',
       presetExample: 'Exemple',
       presetHpSet: 'fixés à {hp}',
+      clearBloodCount: 'Effacer le sang ({count})',
+      clearBlood_ask: 'Demander',
+      clearBlood_always: 'Toujours',
+      clearBlood_off: 'Jamais',
+      clearBloodDesc:
+        "Après la réinitialisation d'une page, une réinitialisation complète ou le chargement d'une rencontre : proposer d'effacer le sang de Blood and Honor, toujours l'effacer, ou le laisser.",
     },
     report: {
       summary: 'Résumé',
@@ -2859,6 +3055,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Konfiguration aktualisiert',
       currentConfig: 'Aktuelle Konfiguration',
       help: '{name} – Hilfe',
+      bloodCleared: 'Blut entfernt',
     },
     errors: {
       unknownCommand: 'Unbekannter Befehl: „{sub}“.',
@@ -2896,7 +3093,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Unbekannte Deckansicht: „{view}“.',
       deckViewHint: 'Gültige Ansichten: alle, Skalierung, Positionierung, Admin',
       unknownConfigKey: 'Unbekannter Konfigurationsschlüssel: „{key}“.',
-      configKeyHint: 'Gültige Schlüssel: hp-bar, ac-bar, language',
+      configKeyHint: 'Gültige Schlüssel: hp-bar, ac-bar, clear-blood, language',
       invalidHpBar: 'Ungültiger HP-Balken: „{value}“.',
       invalidHpBarHint: 'Gültige Optionen: {options}',
       invalidAcBar: 'Ungültige AC-Leiste: „{value}“.',
@@ -2920,6 +3117,11 @@ const CombatEncounterDirectorMod = (() => {
         'Der Vorgang würde {requested} Token erstellen und damit den Grenzwert von {limit} überschreiten. Wählen Sie weniger Token aus oder verwenden Sie eine kleinere Anzahl.',
       unexpectedError: 'Es ist ein unerwarteter Fehler aufgetreten: {message}',
       unexpectedErrorHint: 'Weitere Informationen finden Sie in der API-Konsole.',
+      unknownBloodAction: 'Unbekannte Blut-Aktion: "{action}".',
+      bloodActionHint: 'Gültige Aktionen: clear page, clear all',
+      bloodNotInstalled: 'Der Mod Blood and Honor ist nicht installiert.',
+      invalidClearBlood: 'Ungültige Blut-Einstellung: "{value}".',
+      invalidClearBloodHint: 'Gültige Optionen: {options}',
     },
     confirm: {
       scalingPresetPending: 'Wählen Sie Token aus und klicken Sie dann auf Skalierung anwenden.',
@@ -2964,6 +3166,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Nicht dupliziert',
       duplicateFailedHint:
         'Bild nicht in der Roll20-Bibliothek – fügen Sie es Ihrer Bibliothek hinzu oder legen Sie das Token-Bild manuell fest.',
+      bloodRemoved: 'Blut entfernt',
+      clearBlood: 'Blut entfernen',
     },
     ui: {
       applyScalingButton: 'Skalierung auf Auswahl anwenden',
@@ -3055,6 +3259,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Änderungen',
       presetExample: 'Beispiel',
       presetHpSet: 'auf {hp} gesetzt',
+      clearBloodCount: 'Blut entfernen ({count})',
+      clearBlood_ask: 'Fragen',
+      clearBlood_always: 'Immer',
+      clearBlood_off: 'Nie',
+      clearBloodDesc:
+        'Nach dem Zurücksetzen einer Seite, dem Zurücksetzen von allem oder dem Laden einer Begegnung: Entfernen des Bluts von Blood and Honor anbieten, es immer entfernen oder es belassen.',
     },
     report: {
       summary: 'Zusammenfassung',
@@ -3104,6 +3314,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Διαμόρφωση Ενημερώθηκε',
       currentConfig: 'Τρέχουσα διαμόρφωση',
       help: '{name} — Βοήθεια',
+      bloodCleared: 'Το αίμα αφαιρέθηκε',
     },
     errors: {
       unknownCommand: 'Άγνωστη εντολή: "{sub}".',
@@ -3141,7 +3352,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Άγνωστη προβολή καταστρώματος: "{view}".',
       deckViewHint: 'Έγκυρες προβολές: όλα, κλιμάκωση, τοποθέτηση, διαχείριση',
       unknownConfigKey: 'Άγνωστο κλειδί διαμόρφωσης: "{key}".',
-      configKeyHint: 'Έγκυρα κλειδιά: hp-bar, ac-bar, γλώσσα',
+      configKeyHint: 'Έγκυρα κλειδιά: hp-bar, ac-bar, clear-blood, γλώσσα',
       invalidHpBar: 'Μη έγκυρη γραμμή HP: "{value}".',
       invalidHpBarHint: 'Έγκυρες επιλογές: {options}',
       invalidAcBar: 'Μη έγκυρη γραμμή AC: "{value}".',
@@ -3165,6 +3376,11 @@ const CombatEncounterDirectorMod = (() => {
         'Η λειτουργία θα δημιουργούσε διακριτικά {requested}, που υπερβαίνουν το όριο των {limit}. Επιλέξτε λιγότερα διακριτικά ή χρησιμοποιήστε μικρότερο πλήθος.',
       unexpectedError: 'Παρουσιάστηκε ένα μη αναμενόμενο σφάλμα: {message}',
       unexpectedErrorHint: 'Ελέγξτε την κονσόλα API για λεπτομέρειες.',
+      unknownBloodAction: 'Άγνωστη ενέργεια αίματος: "{action}".',
+      bloodActionHint: 'Έγκυρες ενέργειες: clear page, clear all',
+      bloodNotInstalled: 'Το Mod Blood and Honor δεν είναι εγκατεστημένο.',
+      invalidClearBlood: 'Μη έγκυρη ρύθμιση αίματος: "{value}".',
+      invalidClearBloodHint: 'Έγκυρες επιλογές: {options}',
     },
     confirm: {
       scalingPresetPending: 'Επιλέξτε διακριτικά και, στη συνέχεια, κάντε κλικ στο Apply Scaling.',
@@ -3209,6 +3425,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Δεν είναι διπλό',
       duplicateFailedHint:
         'Η εικόνα δεν βρίσκεται στη βιβλιοθήκη Roll20 — προσθέστε τη στη βιβλιοθήκη σας ή ορίστε την εικόνα διακριτικού με μη αυτόματο τρόπο.',
+      bloodRemoved: 'Το αίμα αφαιρέθηκε',
+      clearBlood: 'Αφαίρεση αίματος',
     },
     ui: {
       applyScalingButton: 'Εφαρμογή κλιμάκωσης σε επιλεγμένα',
@@ -3300,6 +3518,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Αλλαγές',
       presetExample: 'Παράδειγμα',
       presetHpSet: 'ορίζεται σε {hp}',
+      clearBloodCount: 'Αφαίρεση αίματος ({count})',
+      clearBlood_ask: 'Ερώτηση',
+      clearBlood_always: 'Πάντα',
+      clearBlood_off: 'Ποτέ',
+      clearBloodDesc:
+        'Μετά από επαναφορά σελίδας, πλήρη επαναφορά ή φόρτωση συνάντησης: πρόταση αφαίρεσης του αίματος του Blood and Honor, αφαίρεση πάντα ή καμία ενέργεια.',
     },
     report: {
       summary: 'Περίληψη',
@@ -3349,6 +3573,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'התצורה עודכנה',
       currentConfig: 'התצורה הנוכחית',
       help: '{name} — עזרה',
+      bloodCleared: 'הדם נוקה',
     },
     errors: {
       unknownCommand: 'פקודה לא ידועה: "{sub}".',
@@ -3385,7 +3610,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'תצוגת סיפון לא ידוע: "{view}".',
       deckViewHint: 'תצוגות תקפות: הכל, קנה מידה, מיקום, אדמין',
       unknownConfigKey: 'מפתח תצורה לא ידוע: "{key}".',
-      configKeyHint: 'מפתחות תקפים: hp-bar, ac-bar, language',
+      configKeyHint: 'מפתחות תקפים: hp-bar, ac-bar, clear-blood, language',
       invalidHpBar: 'סרגל HP לא חוקי: "{value}".',
       invalidHpBarHint: 'אפשרויות חוקיות: {options}',
       invalidAcBar: 'פס AC לא חוקי: "{value}".',
@@ -3405,6 +3630,11 @@ const CombatEncounterDirectorMod = (() => {
         'הפעולה תיצור {requested} אסימונים, יחרוג מהמגבלה של {limit}. בחר פחות אסימונים או השתמש בספירה קטנה יותר.',
       unexpectedError: 'אירעה שגיאה בלתי צפויה: {message}',
       unexpectedErrorHint: 'בדוק את מסוף ה-API לפרטים.',
+      unknownBloodAction: 'פעולת דם לא מוכרת: "{action}".',
+      bloodActionHint: 'פעולות תקפות: clear page, clear all',
+      bloodNotInstalled: 'המוד Blood and Honor אינו מותקן.',
+      invalidClearBlood: 'הגדרת דם לא תקפה: "{value}".',
+      invalidClearBloodHint: 'אפשרויות חוקיות: {options}',
     },
     confirm: {
       scalingPresetPending: 'בחר אסימונים ולאחר מכן לחץ על החל קנה מידה.',
@@ -3448,6 +3678,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'לא משוכפל',
       duplicateFailedHint:
         'תמונה לא בספריית Roll20 - הוסף לספרייה שלך או הגדר את תמונת האסימון באופן ידני.',
+      bloodRemoved: 'הדם נוקה',
+      clearBlood: 'ניקוי דם',
     },
     ui: {
       applyScalingButton: 'החל שינוי קנה מידה על נבחרים',
@@ -3530,6 +3762,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'שינויים',
       presetExample: 'דוּגמָה',
       presetHpSet: 'נקבע ל-{hp}',
+      clearBloodCount: 'ניקוי דם ({count})',
+      clearBlood_ask: 'שאל',
+      clearBlood_always: 'תמיד',
+      clearBlood_off: 'אף פעם',
+      clearBloodDesc:
+        'לאחר איפוס עמוד, איפוס מלא או טעינת מפגש: להציע לנקות את הדם של Blood and Honor, לנקות תמיד, או להשאיר אותו.',
     },
     report: {
       summary: 'תַקצִיר',
@@ -3579,6 +3817,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Konfig frissítve',
       currentConfig: 'Aktuális konfiguráció',
       help: '{name} — Súgó',
+      bloodCleared: 'Vér eltávolítva',
     },
     errors: {
       unknownCommand: 'Ismeretlen parancs: "{sub}".',
@@ -3616,7 +3855,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Ismeretlen fedélzeti nézet: „{view}”.',
       deckViewHint: 'Érvényes nézetek: minden, méretezés, pozicionálás, admin',
       unknownConfigKey: 'Ismeretlen konfigurációs kulcs: "{key}".',
-      configKeyHint: 'Érvényes kulcsok: hp-bar, ac-bar, nyelv',
+      configKeyHint: 'Érvényes kulcsok: hp-bar, ac-bar, clear-blood, nyelv',
       invalidHpBar: 'Érvénytelen HP-sáv: "{value}".',
       invalidHpBarHint: 'Érvényes lehetőségek: {options}',
       invalidAcBar: 'Érvénytelen váltakozó áramú sáv: "{value}".',
@@ -3640,6 +3879,11 @@ const CombatEncounterDirectorMod = (() => {
         'A művelet {requested} tokent hozna létre, ami meghaladja a {limit} korlátot. Válasszon kevesebb tokent, vagy használjon kisebb számot.',
       unexpectedError: 'Váratlan hiba történt: {message}',
       unexpectedErrorHint: 'A részletekért tekintse meg az API-konzolt.',
+      unknownBloodAction: 'Ismeretlen vérművelet: "{action}".',
+      bloodActionHint: 'Érvényes műveletek: clear page, clear all',
+      bloodNotInstalled: 'A Blood and Honor mod nincs telepítve.',
+      invalidClearBlood: 'Érvénytelen vérbeállítás: "{value}".',
+      invalidClearBloodHint: 'Érvényes lehetőségek: {options}',
     },
     confirm: {
       scalingPresetPending:
@@ -3685,6 +3929,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Nem sokszorosított',
       duplicateFailedHint:
         'A kép nincs a Roll20 Library-ben – adja hozzá a könyvtárához, vagy állítsa be kézzel a token képet.',
+      bloodRemoved: 'Vér eltávolítva',
+      clearBlood: 'Vér eltávolítása',
     },
     ui: {
       applyScalingButton: 'Méretezés alkalmazása a kiválasztottra',
@@ -3776,6 +4022,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Változások',
       presetExample: 'Példa',
       presetHpSet: 'beállítva: {hp}',
+      clearBloodCount: 'Vér eltávolítása ({count})',
+      clearBlood_ask: 'Kérdezzen',
+      clearBlood_always: 'Mindig',
+      clearBlood_off: 'Soha',
+      clearBloodDesc:
+        'Oldal visszaállítása, teljes visszaállítás vagy találkozás betöltése után: felajánlja a Blood and Honor vérének eltávolítását, mindig eltávolítja, vagy meghagyja.',
     },
     report: {
       summary: 'Összegzés',
@@ -3825,6 +4077,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Configurazione aggiornata',
       currentConfig: 'Configurazione corrente',
       help: '{name} — Aiuto',
+      bloodCleared: 'Sangue rimosso',
     },
     errors: {
       unknownCommand: 'Comando sconosciuto: "{sub}".',
@@ -3863,7 +4116,7 @@ const CombatEncounterDirectorMod = (() => {
       deckViewHint:
         'Visualizzazioni valide: tutto, ridimensionamento, posizionamento, amministrazione',
       unknownConfigKey: 'Chiave di configurazione sconosciuta: "{key}".',
-      configKeyHint: 'Chiavi valide: hp-bar, ac-bar, lingua',
+      configKeyHint: 'Chiavi valide: hp-bar, ac-bar, clear-blood, lingua',
       invalidHpBar: 'Barra HP non valida: "{value}".',
       invalidHpBarHint: 'Opzioni valide: {options}',
       invalidAcBar: 'Barra AC non valida: "{value}".',
@@ -3887,6 +4140,11 @@ const CombatEncounterDirectorMod = (() => {
         "L'operazione creerebbe {requested} token, superando il limite di {limit}. Seleziona meno token o utilizza un conteggio inferiore.",
       unexpectedError: 'Si è verificato un errore imprevisto: {message}',
       unexpectedErrorHint: 'Controlla la console API per i dettagli.',
+      unknownBloodAction: 'Azione sangue sconosciuta: "{action}".',
+      bloodActionHint: 'Azioni valide: clear page, clear all',
+      bloodNotInstalled: 'Il Mod Blood and Honor non è installato.',
+      invalidClearBlood: 'Impostazione sangue non valida: "{value}".',
+      invalidClearBloodHint: 'Opzioni valide: {options}',
     },
     confirm: {
       scalingPresetPending: 'Seleziona i token, quindi fai clic su Applica ridimensionamento.',
@@ -3931,6 +4189,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Non duplicato',
       duplicateFailedHint:
         "Immagine non nella libreria Roll20: aggiungi alla tua libreria o imposta manualmente l'immagine del token.",
+      bloodRemoved: 'Sangue rimosso',
+      clearBlood: 'Rimuovi sangue',
     },
     ui: {
       applyScalingButton: 'Applica ridimensionamento a selezionato',
@@ -4022,6 +4282,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Cambiamenti',
       presetExample: 'Esempio',
       presetHpSet: 'impostati a {hp}',
+      clearBloodCount: 'Rimuovi sangue ({count})',
+      clearBlood_ask: 'Chiedi',
+      clearBlood_always: 'Sempre',
+      clearBlood_off: 'Mai',
+      clearBloodDesc:
+        'Dopo il ripristino di una pagina, un ripristino completo o il caricamento di un incontro: proponi di rimuovere il sangue di Blood and Honor, rimuovilo sempre oppure lascialo.',
     },
     report: {
       summary: 'Riepilogo',
@@ -4071,6 +4337,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: '構成が更新されました',
       currentConfig: '現在の構成',
       help: '{name} — ヘルプ',
+      bloodCleared: '血痕を消去しました',
     },
     errors: {
       unknownCommand: '不明なコマンド:「{sub}」。',
@@ -4107,7 +4374,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: '不明なデッキ ビュー: "{view}"。',
       deckViewHint: '有効なビュー: all、scaling、positioning、admin',
       unknownConfigKey: '不明な構成キー:「{key}」。',
-      configKeyHint: '有効なキー: hp-bar、ac-bar、言語',
+      configKeyHint: '有効なキー: hp-bar、ac-bar, clear-blood、言語',
       invalidHpBar: '無効な HP バー:「{value}」。',
       invalidHpBarHint: '有効なオプション: {options}',
       invalidAcBar: '無効な AC バー:「{value}」。',
@@ -4129,6 +4396,11 @@ const CombatEncounterDirectorMod = (() => {
         'この操作により、{limit} の制限を超える {requested} トークンが作成されます。選択するトークンの数を減らすか、より小さい数を使用します。',
       unexpectedError: '予期しないエラーが発生しました: {message}',
       unexpectedErrorHint: '詳細については API コンソールを確認してください。',
+      unknownBloodAction: '不明な血痕アクション: "{action}"。',
+      bloodActionHint: '有効なアクション: clear page, clear all',
+      bloodNotInstalled: 'Blood and Honor Mod がインストールされていません。',
+      invalidClearBlood: '無効な血痕設定: "{value}"。',
+      invalidClearBloodHint: '有効なオプション: {options}',
     },
     confirm: {
       scalingPresetPending: 'トークンを選択し、「スケーリングの適用」をクリックします。',
@@ -4173,6 +4445,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: '重複しない',
       duplicateFailedHint:
         '画像が Roll20 ライブラリにありません — ライブラリに追加するか、トークン イメージを手動で設定してください。',
+      bloodRemoved: '血痕を消去しました',
+      clearBlood: '血痕を消去',
     },
     ui: {
       applyScalingButton: '選択したものにスケーリングを適用する',
@@ -4263,6 +4537,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: '変更点',
       presetExample: '例',
       presetHpSet: '{hp} に固定',
+      clearBloodCount: '血痕を消去 ({count})',
+      clearBlood_ask: '確認する',
+      clearBlood_always: '常に',
+      clearBlood_off: 'しない',
+      clearBloodDesc:
+        'ページのリセット、全体のリセット、エンカウンターの読み込みの後: Blood and Honor の血痕を消去するか確認する、常に消去する、またはそのままにする。',
     },
     report: {
       summary: 'まとめ',
@@ -4312,6 +4592,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: '구성이 업데이트되었습니다.',
       currentConfig: '현재 구성',
       help: '{name} — 도움말',
+      bloodCleared: '혈흔 제거됨',
     },
     errors: {
       unknownCommand: '알 수 없는 명령: "{sub}".',
@@ -4348,7 +4629,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: '알 수 없는 데크 보기: "{view}".',
       deckViewHint: '유효한 보기: 모두, 크기 조정, 위치 지정, 관리',
       unknownConfigKey: '알 수 없는 구성 키: "{key}".',
-      configKeyHint: '유효한 키: hp-bar, ac-bar, 언어',
+      configKeyHint: '유효한 키: hp-bar, ac-bar, clear-blood, 언어',
       invalidHpBar: '잘못된 HP 바: "{value}".',
       invalidHpBarHint: '유효한 옵션: {options}',
       invalidAcBar: '잘못된 AC 바: "{value}".',
@@ -4368,6 +4649,11 @@ const CombatEncounterDirectorMod = (() => {
         '작업으로 인해 {requested} 토큰이 생성되어 {limit} 한도를 초과합니다. 더 적은 수의 토큰을 선택하거나 더 적은 수를 사용하십시오.',
       unexpectedError: '예상치 못한 오류가 발생했습니다: {message}',
       unexpectedErrorHint: '자세한 내용은 API 콘솔을 확인하세요.',
+      unknownBloodAction: '알 수 없는 혈흔 동작: "{action}".',
+      bloodActionHint: '사용 가능한 동작: clear page, clear all',
+      bloodNotInstalled: 'Blood and Honor Mod가 설치되어 있지 않습니다.',
+      invalidClearBlood: '잘못된 혈흔 설정: "{value}".',
+      invalidClearBloodHint: '유효한 옵션: {options}',
     },
     confirm: {
       scalingPresetPending: '토큰을 선택한 후 Apply Scaling을 클릭합니다.',
@@ -4411,6 +4697,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: '중복되지 않음',
       duplicateFailedHint:
         'Roll20 라이브러리에 없는 이미지 - 라이브러리에 추가하거나 토큰 이미지를 수동으로 설정하세요.',
+      bloodRemoved: '혈흔 제거됨',
+      clearBlood: '혈흔 제거',
     },
     ui: {
       applyScalingButton: '선택 항목에 크기 조정 적용',
@@ -4496,6 +4784,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: '변경 사항',
       presetExample: '예시',
       presetHpSet: '{hp}(으)로 고정',
+      clearBloodCount: '혈흔 제거 ({count})',
+      clearBlood_ask: '묻기',
+      clearBlood_always: '항상',
+      clearBlood_off: '안 함',
+      clearBloodDesc:
+        '페이지 초기화, 전체 초기화 또는 인카운터 불러오기 후: Blood and Honor의 혈흔 제거를 묻거나, 항상 제거하거나, 그대로 둡니다.',
     },
     report: {
       summary: '요약',
@@ -4545,6 +4839,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Konfiguracja zaktualizowana',
       currentConfig: 'Bieżąca konfiguracja',
       help: '{name} — Pomoc',
+      bloodCleared: 'Krew usunięta',
     },
     errors: {
       unknownCommand: 'Nieznane polecenie: „{sub}”.',
@@ -4581,7 +4876,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Nieznany widok talii: „{view}”.',
       deckViewHint: 'Prawidłowe widoki: wszystkie, skalowanie, pozycjonowanie, admin',
       unknownConfigKey: 'Nieznany klucz konfiguracyjny: „{key}”.',
-      configKeyHint: 'Prawidłowe klawisze: hp-bar, ac-bar, język',
+      configKeyHint: 'Prawidłowe klawisze: hp-bar, ac-bar, clear-blood, język',
       invalidHpBar: 'Nieprawidłowy pasek HP: „{value}”.',
       invalidHpBarHint: 'Prawidłowe opcje: {options}',
       invalidAcBar: 'Nieprawidłowy pasek AC: „{value}”.',
@@ -4604,6 +4899,11 @@ const CombatEncounterDirectorMod = (() => {
         'Operacja spowodowałaby utworzenie {requested} tokenów, przekraczających limit {limit}. Wybierz mniej tokenów lub użyj mniejszej liczby.',
       unexpectedError: 'Wystąpił nieoczekiwany błąd: {message}',
       unexpectedErrorHint: 'Aby uzyskać szczegółowe informacje, sprawdź konsolę API.',
+      unknownBloodAction: 'Nieznana akcja krwi: "{action}".',
+      bloodActionHint: 'Prawidłowe akcje: clear page, clear all',
+      bloodNotInstalled: 'Mod Blood and Honor nie jest zainstalowany.',
+      invalidClearBlood: 'Nieprawidłowe ustawienie krwi: "{value}".',
+      invalidClearBloodHint: 'Prawidłowe opcje: {options}',
     },
     confirm: {
       scalingPresetPending: 'Wybierz tokeny, a następnie kliknij Zastosuj skalowanie.',
@@ -4648,6 +4948,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Nie zduplikowany',
       duplicateFailedHint:
         'Obrazu nie ma w Bibliotece Roll20 — dodaj do swojej biblioteki lub ustaw ręcznie obraz tokena.',
+      bloodRemoved: 'Krew usunięta',
+      clearBlood: 'Usuń krew',
     },
     ui: {
       applyScalingButton: 'Zastosuj skalowanie do wybranych',
@@ -4738,6 +5040,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Zmiany',
       presetExample: 'Przykład',
       presetHpSet: 'ustawione na {hp}',
+      clearBloodCount: 'Usuń krew ({count})',
+      clearBlood_ask: 'Pytaj',
+      clearBlood_always: 'Zawsze',
+      clearBlood_off: 'Nigdy',
+      clearBloodDesc:
+        'Po zresetowaniu strony, pełnym resecie lub wczytaniu starcia: zaproponuj usunięcie krwi z Blood and Honor, zawsze ją usuwaj albo zostaw.',
     },
     report: {
       summary: 'Streszczenie',
@@ -4787,6 +5095,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Configuração atualizada',
       currentConfig: 'Configuração atual',
       help: '{name} — Ajuda',
+      bloodCleared: 'Sangue removido',
     },
     errors: {
       unknownCommand: 'Comando desconhecido: "{sub}".',
@@ -4823,7 +5132,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Visualização de baralho desconhecida: "{view}".',
       deckViewHint: 'Visualizações válidas: todas, escala, posicionamento, administrador',
       unknownConfigKey: 'Chave de configuração desconhecida: "{key}".',
-      configKeyHint: 'Chaves válidas: hp-bar, ac-bar, idioma',
+      configKeyHint: 'Chaves válidas: hp-bar, ac-bar, clear-blood, idioma',
       invalidHpBar: 'Barra de HP inválida: "{value}".',
       invalidHpBarHint: 'Opções válidas: {options}',
       invalidAcBar: 'Barra AC inválida: "{value}".',
@@ -4846,6 +5155,11 @@ const CombatEncounterDirectorMod = (() => {
         'A operação criaria tokens {requested}, excedendo o limite de {limit}. Selecione menos tokens ou utilize uma contagem mais baixa.',
       unexpectedError: 'Ocorreu um erro inesperado: {message}',
       unexpectedErrorHint: 'Verifique a consola da API para obter detalhes.',
+      unknownBloodAction: 'Ação de sangue desconhecida: "{action}".',
+      bloodActionHint: 'Ações válidas: clear page, clear all',
+      bloodNotInstalled: 'O Mod Blood and Honor não está instalado.',
+      invalidClearBlood: 'Definição de sangue inválida: "{value}".',
+      invalidClearBloodHint: 'Opções válidas: {options}',
     },
     confirm: {
       scalingPresetPending: 'Selecione tokens e clique em Aplicar dimensionamento.',
@@ -4890,6 +5204,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Não duplicado',
       duplicateFailedHint:
         'Imagem que não está na biblioteca Roll20 – adicione à sua biblioteca ou defina a imagem do token manualmente.',
+      bloodRemoved: 'Sangue removido',
+      clearBlood: 'Remover sangue',
     },
     ui: {
       applyScalingButton: 'Aplicar escala ao selecionado',
@@ -4981,6 +5297,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Mudanças',
       presetExample: 'Exemplo',
       presetHpSet: 'definido como {hp}',
+      clearBloodCount: 'Remover sangue ({count})',
+      clearBlood_ask: 'Perguntar',
+      clearBlood_always: 'Sempre',
+      clearBlood_off: 'Nunca',
+      clearBloodDesc:
+        'Depois de repor uma página, repor tudo ou carregar um encontro: propor a remoção do sangue do Blood and Honor, removê-lo sempre ou deixá-lo.',
     },
     report: {
       summary: 'Resumo',
@@ -5030,6 +5352,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Configuração atualizada',
       currentConfig: 'Configuração atual',
       help: '{name} — Ajuda',
+      bloodCleared: 'Sangue removido',
     },
     errors: {
       unknownCommand: 'Comando desconhecido: "{sub}".',
@@ -5066,7 +5389,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Visualização de deck desconhecida: "{view}".',
       deckViewHint: 'Visualizações válidas: todas, escala, posicionamento, administrador',
       unknownConfigKey: 'Chave de configuração desconhecida: "{key}".',
-      configKeyHint: 'Chaves válidas: hp-bar, ac-bar, idioma',
+      configKeyHint: 'Chaves válidas: hp-bar, ac-bar, clear-blood, idioma',
       invalidHpBar: 'Barra de HP inválida: "{value}".',
       invalidHpBarHint: 'Opções válidas: {options}',
       invalidAcBar: 'Barra AC inválida: "{value}".',
@@ -5089,6 +5412,11 @@ const CombatEncounterDirectorMod = (() => {
         'A operação criaria tokens {requested}, excedendo o limite de {limit}. Selecione menos tokens ou use uma contagem menor.',
       unexpectedError: 'Ocorreu um erro inesperado: {message}',
       unexpectedErrorHint: 'Verifique o console da API para obter detalhes.',
+      unknownBloodAction: 'Ação de sangue desconhecida: "{action}".',
+      bloodActionHint: 'Ações válidas: clear page, clear all',
+      bloodNotInstalled: 'O Mod Blood and Honor não está instalado.',
+      invalidClearBlood: 'Configuração de sangue inválida: "{value}".',
+      invalidClearBloodHint: 'Opções válidas: {options}',
     },
     confirm: {
       scalingPresetPending: 'Selecione tokens e clique em Aplicar dimensionamento.',
@@ -5133,6 +5461,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Não duplicado',
       duplicateFailedHint:
         'Imagem que não está na biblioteca Roll20 – adicione à sua biblioteca ou defina a imagem do token manualmente.',
+      bloodRemoved: 'Sangue removido',
+      clearBlood: 'Remover sangue',
     },
     ui: {
       applyScalingButton: 'Aplicar escala ao selecionado',
@@ -5223,6 +5553,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Mudanças',
       presetExample: 'Exemplo',
       presetHpSet: 'definido como {hp}',
+      clearBloodCount: 'Remover sangue ({count})',
+      clearBlood_ask: 'Perguntar',
+      clearBlood_always: 'Sempre',
+      clearBlood_off: 'Nunca',
+      clearBloodDesc:
+        'Após redefinir uma página, redefinir tudo ou carregar um encontro: oferecer a remoção do sangue do Blood and Honor, removê-lo sempre ou deixá-lo.',
     },
     report: {
       summary: 'Resumo',
@@ -5272,6 +5608,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Конфигурация обновлена',
       currentConfig: 'Текущая конфигурация',
       help: '{name} — Помощь',
+      bloodCleared: 'Кровь убрана',
     },
     errors: {
       unknownCommand: 'Неизвестная команда: «{sub}».',
@@ -5309,7 +5646,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Неизвестный вид колоды: «{view}».',
       deckViewHint: 'Допустимые виды: все, масштабирование, позиционирование, администрирование.',
       unknownConfigKey: 'Неизвестный ключ конфигурации: «{key}».',
-      configKeyHint: 'Действительные ключи: hp-bar, ac-bar, язык.',
+      configKeyHint: 'Действительные ключи: hp-bar, ac-bar, clear-blood, язык.',
       invalidHpBar: 'Неверная полоска HP: «{value}».',
       invalidHpBarHint: 'Допустимые параметры: {options}.',
       invalidAcBar: 'Неверная полоса переменного тока: «{value}».',
@@ -5331,6 +5668,11 @@ const CombatEncounterDirectorMod = (() => {
         'В результате операции будет создано {requested} токенов, что превысит ограничение в {limit}. Выберите меньше жетонов или используйте меньшее количество.',
       unexpectedError: 'Произошла непредвиденная ошибка: {message}.',
       unexpectedErrorHint: 'Подробности проверьте в консоли API.',
+      unknownBloodAction: 'Неизвестное действие с кровью: "{action}".',
+      bloodActionHint: 'Допустимые действия: clear page, clear all',
+      bloodNotInstalled: 'Мод Blood and Honor не установлен.',
+      invalidClearBlood: 'Недопустимая настройка крови: "{value}".',
+      invalidClearBloodHint: 'Допустимые параметры: {options}.',
     },
     confirm: {
       scalingPresetPending: 'Выберите токены и нажмите «Применить масштабирование».',
@@ -5375,6 +5717,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Не дублируется',
       duplicateFailedHint:
         'Изображение отсутствует в библиотеке Roll20 — добавьте в свою библиотеку или установите изображение токена вручную.',
+      bloodRemoved: 'Кровь убрана',
+      clearBlood: 'Убрать кровь',
     },
     ui: {
       applyScalingButton: 'Применить масштабирование к выбранному',
@@ -5466,6 +5810,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Изменения',
       presetExample: 'Пример',
       presetHpSet: 'устанавливается на {hp}',
+      clearBloodCount: 'Убрать кровь ({count})',
+      clearBlood_ask: 'Спрашивать',
+      clearBlood_always: 'Всегда',
+      clearBlood_off: 'Никогда',
+      clearBloodDesc:
+        'После сброса страницы, полного сброса или загрузки столкновения: предложить убрать кровь Blood and Honor, всегда убирать её или оставить.',
     },
     report: {
       summary: 'Краткое содержание',
@@ -5515,6 +5865,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Configuración actualizada',
       currentConfig: 'Configuración actual',
       help: '{name} — Ayuda',
+      bloodCleared: 'Sangre eliminada',
     },
     errors: {
       unknownCommand: 'Comando desconocido: "{sub}".',
@@ -5552,7 +5903,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Vista de plataforma desconocida: "{view}".',
       deckViewHint: 'Vistas válidas: todas, escalado, posicionamiento, administración',
       unknownConfigKey: 'Clave de configuración desconocida: "{key}".',
-      configKeyHint: 'Teclas válidas: hp-bar, ac-bar, idioma',
+      configKeyHint: 'Teclas válidas: hp-bar, ac-bar, clear-blood, idioma',
       invalidHpBar: 'Barra de HP no válida: "{value}".',
       invalidHpBarHint: 'Opciones válidas: {options}',
       invalidAcBar: 'Barra de CA no válida: "{value}".',
@@ -5575,6 +5926,11 @@ const CombatEncounterDirectorMod = (() => {
         'La operación crearía {requested} tokens, excediendo el límite de {limit}. Seleccione menos tokens o utilice un recuento menor.',
       unexpectedError: 'Se produjo un error inesperado: {message}',
       unexpectedErrorHint: 'Consulte la consola API para obtener más detalles.',
+      unknownBloodAction: 'Acción de sangre desconocida: "{action}".',
+      bloodActionHint: 'Acciones válidas: clear page, clear all',
+      bloodNotInstalled: 'El Mod Blood and Honor no está instalado.',
+      invalidClearBlood: 'Ajuste de sangre no válido: "{value}".',
+      invalidClearBloodHint: 'Opciones válidas: {options}',
     },
     confirm: {
       scalingPresetPending: 'Seleccione tokens y luego haga clic en Aplicar escala.',
@@ -5619,6 +5975,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'No duplicado',
       duplicateFailedHint:
         'Imagen que no está en la biblioteca Roll20: agréguela a su biblioteca o configure la imagen del token manualmente.',
+      bloodRemoved: 'Sangre eliminada',
+      clearBlood: 'Eliminar sangre',
     },
     ui: {
       applyScalingButton: 'Aplicar escala a lo seleccionado',
@@ -5710,6 +6068,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Cambios',
       presetExample: 'Ejemplo',
       presetHpSet: 'fijado en {hp}',
+      clearBloodCount: 'Eliminar sangre ({count})',
+      clearBlood_ask: 'Preguntar',
+      clearBlood_always: 'Siempre',
+      clearBlood_off: 'Nunca',
+      clearBloodDesc:
+        'Tras reiniciar una página, reiniciar todo o cargar un encuentro: ofrecer eliminar la sangre de Blood and Honor, eliminarla siempre o dejarla.',
     },
     report: {
       summary: 'Resumen',
@@ -5759,6 +6123,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Konfig uppdaterad',
       currentConfig: 'Aktuell konfig',
       help: '{name} — Hjälp',
+      bloodCleared: 'Blod borttaget',
     },
     errors: {
       unknownCommand: 'Okänt kommando: "{sub}".',
@@ -5795,7 +6160,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Okänd däckvy: "{view}".',
       deckViewHint: 'Giltiga vyer: alla, skalning, positionering, admin',
       unknownConfigKey: 'Okänd konfigurationsnyckel: "{key}".',
-      configKeyHint: 'Giltiga nycklar: hp-bar, ac-bar, språk',
+      configKeyHint: 'Giltiga nycklar: hp-bar, ac-bar, clear-blood, språk',
       invalidHpBar: 'Ogiltig HP-stapel: "{value}".',
       invalidHpBarHint: 'Giltiga alternativ: {options}',
       invalidAcBar: 'Ogiltig AC-stapel: "{value}".',
@@ -5817,6 +6182,11 @@ const CombatEncounterDirectorMod = (() => {
         'Åtgärden skulle skapa {requested} tokens, vilket överskrider gränsen på {limit}. Välj färre tokens eller använd ett mindre antal.',
       unexpectedError: 'Ett oväntat fel inträffade: {message}',
       unexpectedErrorHint: 'Kontrollera API-konsolen för detaljer.',
+      unknownBloodAction: 'Okänd blodåtgärd: "{action}".',
+      bloodActionHint: 'Giltiga åtgärder: clear page, clear all',
+      bloodNotInstalled: 'Modden Blood and Honor är inte installerad.',
+      invalidClearBlood: 'Ogiltig blodinställning: "{value}".',
+      invalidClearBloodHint: 'Giltiga alternativ: {options}',
     },
     confirm: {
       scalingPresetPending: 'Välj tokens och klicka sedan på Använd skalning.',
@@ -5861,6 +6231,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Inte duplicerad',
       duplicateFailedHint:
         'Bild inte i Roll20 Library — lägg till i ditt bibliotek eller ställ in tokenbilden manuellt.',
+      bloodRemoved: 'Blod borttaget',
+      clearBlood: 'Ta bort blod',
     },
     ui: {
       applyScalingButton: 'Tillämpa skalning på valda',
@@ -5950,6 +6322,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Ändringar',
       presetExample: 'Exempel',
       presetHpSet: 'sätts till {hp}',
+      clearBloodCount: 'Ta bort blod ({count})',
+      clearBlood_ask: 'Fråga',
+      clearBlood_always: 'Alltid',
+      clearBlood_off: 'Aldrig',
+      clearBloodDesc:
+        'Efter att en sida återställts, allt återställts eller ett möte lästs in: erbjud att ta bort blodet från Blood and Honor, ta alltid bort det eller låt det vara.',
     },
     report: {
       summary: 'Sammanfattning',
@@ -5999,6 +6377,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Yapılandırma Güncellendi',
       currentConfig: 'Geçerli Yapılandırma',
       help: '{name} — Yardım',
+      bloodCleared: 'Kan temizlendi',
     },
     errors: {
       unknownCommand: 'Bilinmeyen komut: "{sub}".',
@@ -6036,7 +6415,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Bilinmeyen güverte görünümü: "{view}".',
       deckViewHint: 'Geçerli görünümler: tümü, ölçeklendirme, konumlandırma, yönetici',
       unknownConfigKey: 'Bilinmeyen yapılandırma anahtarı: "{key}".',
-      configKeyHint: 'Geçerli tuşlar: hp-bar, ac-bar, dil',
+      configKeyHint: 'Geçerli tuşlar: hp-bar, ac-bar, clear-blood, dil',
       invalidHpBar: 'Geçersiz HP çubuğu: "{value}".',
       invalidHpBarHint: 'Geçerli seçenekler: {options}',
       invalidAcBar: 'Geçersiz AC çubuğu: "{value}".',
@@ -6059,6 +6438,11 @@ const CombatEncounterDirectorMod = (() => {
         'İşlem, {limit} sınırını aşan {requested} jetonları oluşturacaktır. Daha az jeton seçin veya daha küçük bir sayı kullanın.',
       unexpectedError: 'Beklenmeyen bir hata oluştu: {message}',
       unexpectedErrorHint: 'Ayrıntılar için API konsolunu kontrol edin.',
+      unknownBloodAction: 'Bilinmeyen kan işlemi: "{action}".',
+      bloodActionHint: 'Geçerli işlemler: clear page, clear all',
+      bloodNotInstalled: 'Blood and Honor Modu yüklü değil.',
+      invalidClearBlood: 'Geçersiz kan ayarı: "{value}".',
+      invalidClearBloodHint: 'Geçerli seçenekler: {options}',
     },
     confirm: {
       scalingPresetPending: "Belirteçleri seçin ve ardından Ölçeklendirmeyi Uygula'ya tıklayın.",
@@ -6103,6 +6487,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Kopyalanmadı',
       duplicateFailedHint:
         'Resim Roll20 Kitaplığında değil — kitaplığınıza ekleyin veya simge resmini manuel olarak ayarlayın.',
+      bloodRemoved: 'Kan temizlendi',
+      clearBlood: 'Kanı temizle',
     },
     ui: {
       applyScalingButton: 'Seçilenlere Ölçeklendirme Uygula',
@@ -6194,6 +6580,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Değişiklikler',
       presetExample: 'Örnek',
       presetHpSet: '{hp} olarak ayarlanır',
+      clearBloodCount: 'Kanı temizle ({count})',
+      clearBlood_ask: 'Sor',
+      clearBlood_always: 'Her zaman',
+      clearBlood_off: 'Asla',
+      clearBloodDesc:
+        'Sayfa sıfırlama, tam sıfırlama veya karşılaşma yüklemeden sonra: Blood and Honor kanını temizlemeyi öner, her zaman temizle veya olduğu gibi bırak.',
     },
     report: {
       summary: 'Özet',
@@ -6243,6 +6635,7 @@ const CombatEncounterDirectorMod = (() => {
       configUpdated: 'Конфігурацію оновлено',
       currentConfig: 'Поточна конфігурація',
       help: '{name} — Довідка',
+      bloodCleared: 'Кров прибрано',
     },
     errors: {
       unknownCommand: 'Невідома команда: "{sub}".',
@@ -6280,7 +6673,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Невідомий вигляд колоди: "{view}".',
       deckViewHint: 'Дійсні перегляди: усі, масштабування, позиціонування, адмін',
       unknownConfigKey: 'Невідомий ключ конфігурації: "{key}".',
-      configKeyHint: 'Дійсні ключі: hp-bar, ac-bar, language',
+      configKeyHint: 'Дійсні ключі: hp-bar, ac-bar, clear-blood, language',
       invalidHpBar: 'Недійсна панель HP: "{value}".',
       invalidHpBarHint: 'Дійсні варіанти: {options}',
       invalidAcBar: 'Недійсна панель AC: "{value}".',
@@ -6301,6 +6694,11 @@ const CombatEncounterDirectorMod = (() => {
         'Операція призведе до створення {requested} токенів, що перевищує ліміт у {limit}. Виберіть менше жетонів або використовуйте меншу кількість.',
       unexpectedError: 'Сталася неочікувана помилка: {message}',
       unexpectedErrorHint: 'Перевірте консоль API для отримання деталей.',
+      unknownBloodAction: 'Невідома дія з кров’ю: "{action}".',
+      bloodActionHint: 'Допустимі дії: clear page, clear all',
+      bloodNotInstalled: 'Мод Blood and Honor не встановлено.',
+      invalidClearBlood: 'Недопустиме налаштування крові: "{value}".',
+      invalidClearBloodHint: 'Дійсні варіанти: {options}',
     },
     confirm: {
       scalingPresetPending: 'Виберіть маркери, а потім натисніть «Застосувати масштабування».',
@@ -6345,6 +6743,8 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailed: 'Не дублюється',
       duplicateFailedHint:
         'Зображення немає в бібліотеці Roll20 — додайте до своєї бібліотеки або встановіть зображення маркера вручну.',
+      bloodRemoved: 'Кров прибрано',
+      clearBlood: 'Прибрати кров',
     },
     ui: {
       applyScalingButton: 'Застосувати масштабування до вибраного',
@@ -6435,6 +6835,12 @@ const CombatEncounterDirectorMod = (() => {
       presetChanges: 'Зміни',
       presetExample: 'Приклад',
       presetHpSet: 'встановлюється {hp}',
+      clearBloodCount: 'Прибрати кров ({count})',
+      clearBlood_ask: 'Питати',
+      clearBlood_always: 'Завжди',
+      clearBlood_off: 'Ніколи',
+      clearBloodDesc:
+        'Після скидання сторінки, повного скидання або завантаження сутички: запропонувати прибрати кров Blood and Honor, завжди прибирати її або залишити.',
     },
     report: {
       summary: 'Резюме',
@@ -6834,6 +7240,7 @@ const CombatEncounterDirectorMod = (() => {
     return {
       hpBar: DEFAULT_HP_BAR,
       acBar: DEFAULT_AC_BAR,
+      clearBlood: DEFAULT_CLEAR_BLOOD,
       language: DEFAULT_LOCALE$1,
     };
   }
@@ -6913,6 +7320,7 @@ const CombatEncounterDirectorMod = (() => {
     return {
       hpBar: VALID_HP_BARS.includes(c.hpBar) ? c.hpBar : defaults.hpBar,
       acBar: VALID_AC_BARS.includes(c.acBar) ? c.acBar : defaults.acBar,
+      clearBlood: VALID_CLEAR_BLOOD.includes(c.clearBlood) ? c.clearBlood : defaults.clearBlood,
       language: normalizeLocale(c.language) || defaults.language,
     };
   }
@@ -6965,6 +7373,9 @@ const CombatEncounterDirectorMod = (() => {
     }
     if (VALID_AC_BARS.includes(options.acBar)) {
       updates.acBar = options.acBar;
+    }
+    if (VALID_CLEAR_BLOOD.includes(options.clearBlood)) {
+      updates.clearBlood = options.clearBlood;
     }
     const lang = normalizeLocale(options.language);
     if (lang) {
@@ -7834,7 +8245,7 @@ const CombatEncounterDirectorMod = (() => {
       restored++;
     }
 
-    return { loaded: true, restored, missing, notFound: false };
+    return { loaded: true, restored, missing, notFound: false, pageId: template.pageId || '' };
   }
 
   /**
@@ -8341,6 +8752,10 @@ const CombatEncounterDirectorMod = (() => {
       btn(t('ui.resetSelected', lang), `${COMMAND} reset selected`),
       btn(t('ui.resetPage', lang), `${COMMAND} reset page`),
       btn(t('ui.resetAll', lang), `${COMMAND} reset all`),
+      // Shown only when the Blood and Honor Mod is installed
+      bloodInstalled()
+        ? btn(t('labels.clearBlood', lang), `${COMMAND} blood clear page`, true)
+        : '',
       '</div></div>',
     ].join('');
   }
@@ -8417,6 +8832,16 @@ const CombatEncounterDirectorMod = (() => {
         true
       ),
       '</div>',
+      ...(bloodInstalled()
+        ? [
+            `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.clearBlood', lang))}: <b>${escapeHtml(t(`ui.clearBlood_${getConfig().clearBlood}`, lang))}</b></div><div>`,
+            ...VALID_CLEAR_BLOOD.map((mode) =>
+              btn(t(`ui.clearBlood_${mode}`, lang), `${COMMAND} config clear-blood ${mode}`, true)
+            ),
+            '</div>',
+            `<div style="font-size:0.8em">${escapeHtml(t('ui.clearBloodDesc', lang))}</div>`,
+          ]
+        : []),
       `<div style="margin-top:4px">${languageTable}</div>`,
       '</div>',
     ].join('');
@@ -9493,6 +9918,9 @@ const CombatEncounterDirectorMod = (() => {
       case 'reset':
         handleReset(msg, rest, playerId);
         break;
+      case 'blood':
+        handleBlood(rest, playerId);
+        break;
       case 'report':
         handleReport(msg, rest, playerId);
         break;
@@ -10196,6 +10624,8 @@ const CombatEncounterDirectorMod = (() => {
         if (result.missing > 0) {
           parts.push(buildRow(t('labels.missingTokens', lang), String(result.missing)));
         }
+        // The fight starts again on the page the encounter was saved on.
+        parts.push(...bloodFollowUp(result.pageId || getPlayerPageId(playerId), lang));
         whisper(playerId, t('titles.encounterLoaded', lang), parts.join(''));
         break;
       }
@@ -10250,6 +10680,77 @@ const CombatEncounterDirectorMod = (() => {
   }
 
   /**
+   * Deals with blood laid by the Blood and Honor Mod after a page reset, a full
+   * reset or a loaded encounter, as the Clear blood setting says: clears it and
+   * reports the count, offers a button, or leaves it alone.
+   *
+   * @param {string} pageId Page ID, or '' for every page.
+   * @param {string} lang Locale code.
+   * @returns {string[]} HTML parts to add to the card (none when there is nothing to say).
+   */
+  function bloodFollowUp(pageId, lang) {
+    if (!bloodInstalled()) {
+      return [];
+    }
+    const mode = getConfig().clearBlood;
+    if (mode === 'off') {
+      return [];
+    }
+    if (mode === 'always') {
+      const removed = clearBlood(pageId);
+      return removed > 0 ? [buildRow(t('labels.bloodRemoved', lang), String(removed))] : [];
+    }
+    const count = countBlood(pageId);
+    if (count === 0) {
+      return [];
+    }
+    return [
+      buildDivider(),
+      buildSecondaryButton(
+        t('ui.clearBloodCount', lang, { count }),
+        `${COMMAND} blood clear ${pageId ? `page ${pageId}` : 'all'}`
+      ),
+    ];
+  }
+
+  /**
+   * Handles !ced blood clear [page [pageId] | all]: removes blood laid by the
+   * Blood and Honor Mod.
+   *
+   * @param {string[]} args Remaining arguments after 'blood'.
+   * @param {string} playerId GM player ID.
+   * @returns {void}
+   */
+  function handleBlood(args, playerId) {
+    const [action, scope = 'page', wantedPage] = args;
+    const lang = locale();
+    if (action !== 'clear' || (scope !== 'page' && scope !== 'all')) {
+      whisperError(
+        playerId,
+        t('errors.unknownBloodAction', lang, {
+          action: [action, args[1]].filter(Boolean).join(' '),
+        }),
+        t('errors.bloodActionHint', lang)
+      );
+      return;
+    }
+    if (!bloodInstalled()) {
+      whisperWarning(playerId, t('errors.bloodNotInstalled', lang));
+      return;
+    }
+    let pageId = '';
+    if (scope === 'page') {
+      pageId = wantedPage && getObj('page', wantedPage) ? wantedPage : getPlayerPageId(playerId);
+    }
+    const removed = clearBlood(pageId);
+    whisper(
+      playerId,
+      t('titles.bloodCleared', lang),
+      buildRow(t('labels.bloodRemoved', lang), String(removed))
+    );
+  }
+
+  /**
    * Handles !ced reset ... commands.
    *
    * @param {object} msg Roll20 chat message.
@@ -10278,11 +10779,13 @@ const CombatEncounterDirectorMod = (() => {
       }
 
       case 'page': {
-        const result = resetCurrentPageTokens(getPlayerPageId(playerId));
+        const pageId = getPlayerPageId(playerId);
+        const result = resetCurrentPageTokens(pageId);
         const parts = [buildRow(t('labels.reset', lang), String(result.reset))];
         if (result.missing > 0) {
           parts.push(buildRow(t('labels.missingTokens', lang), String(result.missing)));
         }
+        parts.push(...bloodFollowUp(pageId, lang));
         whisper(playerId, t('titles.pageReset', lang), parts.join(''));
         break;
       }
@@ -10293,6 +10796,7 @@ const CombatEncounterDirectorMod = (() => {
         if (result.missing > 0) {
           parts.push(buildRow(t('labels.missingTokens', lang), String(result.missing)));
         }
+        parts.push(...bloodFollowUp('', lang));
         whisper(playerId, t('titles.allReset', lang), parts.join(''));
         break;
       }
@@ -10480,6 +10984,26 @@ const CombatEncounterDirectorMod = (() => {
         break;
       }
 
+      case 'clear-blood': {
+        if (!VALID_CLEAR_BLOOD.includes(value)) {
+          whisperError(
+            playerId,
+            t('errors.invalidClearBlood', lang, { value }),
+            t('errors.invalidClearBloodHint', lang, { options: VALID_CLEAR_BLOOD.join(', ') })
+          );
+          return;
+        }
+        setConfig({ clearBlood: value });
+        // The Command Deck shows the setting, so write it again
+        installControlPanelHandout(getDeckView());
+        whisper(
+          playerId,
+          t('titles.configUpdated', lang),
+          buildRow(t('labels.clearBlood', lang), t(`ui.clearBlood_${value}`, lang))
+        );
+        break;
+      }
+
       case 'language': {
         const normalized = normalizeLocale(value);
         if (!normalized) {
@@ -10505,6 +11029,8 @@ const CombatEncounterDirectorMod = (() => {
       case undefined:
       case '': {
         const config = getConfig();
+        // The blood setting only means something with Blood and Honor installed
+        const withBlood = bloodInstalled();
         whisper(
           playerId,
           t('titles.currentConfig', lang),
@@ -10512,12 +11038,29 @@ const CombatEncounterDirectorMod = (() => {
             buildRow(t('labels.hpBar', lang), config.hpBar),
             buildRow(t('labels.acBar', lang), config.acBar),
             buildRow(t('labels.language', lang), config.language),
+            withBlood
+              ? buildRow(
+                  t('labels.clearBlood', lang),
+                  t(`ui.clearBlood_${config.clearBlood}`, lang)
+                )
+              : '',
             buildDivider(),
             buildSecondaryButton(t('ui.setHpBar1', lang), `${COMMAND} config hp-bar bar1`),
             buildSecondaryButton(t('ui.setHpBar2', lang), `${COMMAND} config hp-bar bar2`),
             buildDivider(),
             buildSecondaryButton(t('ui.setAcBar2', lang), `${COMMAND} config ac-bar bar2`),
             buildSecondaryButton(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
+            ...(withBlood
+              ? [
+                  buildDivider(),
+                  ...VALID_CLEAR_BLOOD.map((mode) =>
+                    buildSecondaryButton(
+                      `${t('labels.clearBlood', lang)}: ${t(`ui.clearBlood_${mode}`, lang)}`,
+                      `${COMMAND} config clear-blood ${mode}`
+                    )
+                  ),
+                ]
+              : []),
           ].join('')
         );
         break;
@@ -10596,6 +11139,8 @@ const CombatEncounterDirectorMod = (() => {
       ['Reset selected', `${COMMAND} reset selected`],
       ['Reset page', `${COMMAND} reset page`],
       ['Reset all', `${COMMAND} reset all`],
+      ['Clear blood (Blood and Honor)', `${COMMAND} blood clear page`],
+      ['Clear blood setting', `${COMMAND} config clear-blood ask`],
       ['Report refresh', `${COMMAND} report refresh`],
       ['Report changed', `${COMMAND} report changed`],
       ['Config', `${COMMAND} config`],
