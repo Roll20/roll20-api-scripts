@@ -17,8 +17,10 @@ import {
   PARTY_PRESETS,
   SCRIPT_NAME,
   SCRIPT_VERSION,
+  VALID_CLEAR_BLOOD,
 } from './constants.js';
 import { buildButton, buildCard, buildSecondaryButton, buildTable } from './chat.js';
+import { bloodInstalled } from './blood.js';
 import { LOCALE_DEFINITIONS, t } from './i18n.js';
 import { getConfig } from './state.js';
 import { resolvePartyPresetBySize } from './scaling.js';
@@ -363,6 +365,8 @@ function buildResetRecoverySection(lang) {
     btn(t('ui.resetSelected', lang), `${COMMAND} reset selected`),
     btn(t('ui.resetPage', lang), `${COMMAND} reset page`),
     btn(t('ui.resetAll', lang), `${COMMAND} reset all`),
+    // Shown only when the Blood and Honor Mod is installed
+    bloodInstalled() ? btn(t('labels.clearBlood', lang), `${COMMAND} blood clear page`, true) : '',
     '</div></div>',
   ].join('');
 }
@@ -439,6 +443,16 @@ function buildConfigSection(lang) {
       true
     ),
     '</div>',
+    ...(bloodInstalled()
+      ? [
+          `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.clearBlood', lang))}: <b>${escapeHtml(t(`ui.clearBlood_${getConfig().clearBlood}`, lang))}</b></div><div>`,
+          ...VALID_CLEAR_BLOOD.map((mode) =>
+            btn(t(`ui.clearBlood_${mode}`, lang), `${COMMAND} config clear-blood ${mode}`, true)
+          ),
+          '</div>',
+          `<div style="font-size:0.8em">${escapeHtml(t('ui.clearBloodDesc', lang))}</div>`,
+        ]
+      : []),
     `<div style="margin-top:4px">${languageTable}</div>`,
     '</div>',
   ].join('');

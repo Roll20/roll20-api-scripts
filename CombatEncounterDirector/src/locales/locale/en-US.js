@@ -28,6 +28,7 @@ const TRANSLATION = {
     configUpdated: 'Config Updated',
     currentConfig: 'Current Config',
     help: '{name} — Help',
+    bloodCleared: 'Blood Cleared',
   },
   errors: {
     unknownCommand: 'Unknown command: "{sub}".',
@@ -64,7 +65,7 @@ const TRANSLATION = {
     unknownDeckView: 'Unknown deck view: "{view}".',
     deckViewHint: 'Valid views: all, scaling, positioning, admin',
     unknownConfigKey: 'Unknown config key: "{key}".',
-    configKeyHint: 'Valid keys: hp-bar, ac-bar, language',
+    configKeyHint: 'Valid keys: hp-bar, ac-bar, clear-blood, language',
     invalidHpBar: 'Invalid HP bar: "{value}".',
     invalidHpBarHint: 'Valid options: {options}',
     invalidAcBar: 'Invalid AC bar: "{value}".',
@@ -84,6 +85,11 @@ const TRANSLATION = {
       'Operation would create {requested} tokens, exceeding the limit of {limit}. Select fewer tokens or use a smaller count.',
     unexpectedError: 'An unexpected error occurred: {message}',
     unexpectedErrorHint: 'Check the API console for details.',
+    unknownBloodAction: 'Unknown blood action: "{action}".',
+    bloodActionHint: 'Valid actions: clear page, clear all',
+    bloodNotInstalled: 'The Blood and Honor Mod is not installed.',
+    invalidClearBlood: 'Invalid clear blood setting: "{value}".',
+    invalidClearBloodHint: 'Valid options: {options}',
   },
   confirm: {
     scalingPresetPending: 'Select tokens then click Apply Scaling.',
@@ -128,6 +134,8 @@ const TRANSLATION = {
     duplicateFailed: 'Not duplicated',
     duplicateFailedHint:
       'Image not in Roll20 Library — add to your library or set the token image manually.',
+    bloodRemoved: 'Blood removed',
+    clearBlood: 'Clear blood',
   },
   ui: {
     applyScalingButton: 'Apply Scaling to Selected',
@@ -216,6 +224,12 @@ const TRANSLATION = {
     presetChanges: 'Changes',
     presetExample: 'Example',
     presetHpSet: 'set to {hp}',
+    clearBloodCount: 'Clear blood ({count})',
+    clearBlood_ask: 'Ask',
+    clearBlood_always: 'Always',
+    clearBlood_off: 'Never',
+    clearBloodDesc:
+      'After a page reset, a full reset or a loaded encounter: offer to clear blood laid by Blood and Honor, always clear it, or leave it.',
   },
   report: {
     summary: 'Summary',

@@ -234,7 +234,7 @@ export function loadEncounter(name) {
     restored++;
   }
 
-  return { loaded: true, restored, missing, notFound: false };
+  return { loaded: true, restored, missing, notFound: false, pageId: template.pageId || '' };
 }
 
 /**

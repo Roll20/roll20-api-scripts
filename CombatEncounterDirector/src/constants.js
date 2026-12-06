@@ -39,6 +39,11 @@ export const VALID_AC_BARS = ['bar1', 'bar2', 'bar3', 'none'];
 export const DEFAULT_HP_BAR = 'bar1';
 export const DEFAULT_AC_BAR = 'bar2';
 
+// What a page reset, a full reset or a loaded encounter does about blood laid
+// by the Blood and Honor Mod: offer a button, clear it, or leave it.
+export const VALID_CLEAR_BLOOD = ['ask', 'always', 'off'];
+export const DEFAULT_CLEAR_BLOOD = 'ask';
+
 // Roll20 layer identifiers
 export const LAYER_TOKEN = 'objects';
 export const LAYER_GM = 'gmlayer';

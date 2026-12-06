@@ -1,12 +1,14 @@
 import {
   DECK_VIEW_KEYS,
   DEFAULT_AC_BAR,
+  DEFAULT_CLEAR_BLOOD,
   DEFAULT_DECK_VIEW,
   DEFAULT_HP_BAR,
   DEFAULT_LOCALE,
   SCRIPT_VERSION,
   STATE_KEY,
   VALID_AC_BARS,
+  VALID_CLEAR_BLOOD,
   VALID_HP_BARS,
 } from './constants.js';
 import { normalizeLocale } from './i18n.js';
@@ -43,6 +45,7 @@ export function createDefaultConfig() {
   return {
     hpBar: DEFAULT_HP_BAR,
     acBar: DEFAULT_AC_BAR,
+    clearBlood: DEFAULT_CLEAR_BLOOD,
     language: DEFAULT_LOCALE,
   };
 }
@@ -122,6 +125,7 @@ export function mergeConfig(config) {
   return {
     hpBar: VALID_HP_BARS.includes(c.hpBar) ? c.hpBar : defaults.hpBar,
     acBar: VALID_AC_BARS.includes(c.acBar) ? c.acBar : defaults.acBar,
+    clearBlood: VALID_CLEAR_BLOOD.includes(c.clearBlood) ? c.clearBlood : defaults.clearBlood,
     language: normalizeLocale(c.language) || defaults.language,
   };
 }
@@ -174,6 +178,9 @@ export function applyGlobalConfig() {
   }
   if (VALID_AC_BARS.includes(options.acBar)) {
     updates.acBar = options.acBar;
+  }
+  if (VALID_CLEAR_BLOOD.includes(options.clearBlood)) {
+    updates.clearBlood = options.clearBlood;
   }
   const lang = normalizeLocale(options.language);
   if (lang) {

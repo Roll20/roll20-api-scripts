@@ -12,8 +12,10 @@ import {
   SCRIPT_NAME,
   SCRIPT_VERSION,
   VALID_AC_BARS,
+  VALID_CLEAR_BLOOD,
   VALID_HP_BARS,
 } from './constants.js';
+import { bloodInstalled, clearBlood, countBlood } from './blood.js';
 import {
   hideSelectedTokens,
   moveSelectedToLayer,
@@ -258,6 +260,9 @@ function routeCommand(msg, args, playerId) {
       break;
     case 'reset':
       handleReset(msg, rest, playerId);
+      break;
+    case 'blood':
+      handleBlood(rest, playerId);
       break;
     case 'report':
       handleReport(msg, rest, playerId);
@@ -959,6 +964,8 @@ function handleEncounter(msg, args, playerId) {
       if (result.missing > 0) {
         parts.push(buildRow(t('labels.missingTokens', lang), String(result.missing)));
       }
+      // The fight starts again on the page the encounter was saved on.
+      parts.push(...bloodFollowUp(result.pageId || getPlayerPageId(playerId), lang));
       whisper(playerId, t('titles.encounterLoaded', lang), parts.join(''));
       break;
     }
@@ -1013,6 +1020,75 @@ function handleEncounter(msg, args, playerId) {
 }
 
 /**
+ * Deals with blood laid by the Blood and Honor Mod after a page reset, a full
+ * reset or a loaded encounter, as the Clear blood setting says: clears it and
+ * reports the count, offers a button, or leaves it alone.
+ *
+ * @param {string} pageId Page ID, or '' for every page.
+ * @param {string} lang Locale code.
+ * @returns {string[]} HTML parts to add to the card (none when there is nothing to say).
+ */
+function bloodFollowUp(pageId, lang) {
+  if (!bloodInstalled()) {
+    return [];
+  }
+  const mode = getConfig().clearBlood;
+  if (mode === 'off') {
+    return [];
+  }
+  if (mode === 'always') {
+    const removed = clearBlood(pageId);
+    return removed > 0 ? [buildRow(t('labels.bloodRemoved', lang), String(removed))] : [];
+  }
+  const count = countBlood(pageId);
+  if (count === 0) {
+    return [];
+  }
+  return [
+    buildDivider(),
+    buildSecondaryButton(
+      t('ui.clearBloodCount', lang, { count }),
+      `${COMMAND} blood clear ${pageId ? `page ${pageId}` : 'all'}`
+    ),
+  ];
+}
+
+/**
+ * Handles !ced blood clear [page [pageId] | all]: removes blood laid by the
+ * Blood and Honor Mod.
+ *
+ * @param {string[]} args Remaining arguments after 'blood'.
+ * @param {string} playerId GM player ID.
+ * @returns {void}
+ */
+function handleBlood(args, playerId) {
+  const [action, scope = 'page', wantedPage] = args;
+  const lang = locale();
+  if (action !== 'clear' || (scope !== 'page' && scope !== 'all')) {
+    whisperError(
+      playerId,
+      t('errors.unknownBloodAction', lang, { action: [action, args[1]].filter(Boolean).join(' ') }),
+      t('errors.bloodActionHint', lang)
+    );
+    return;
+  }
+  if (!bloodInstalled()) {
+    whisperWarning(playerId, t('errors.bloodNotInstalled', lang));
+    return;
+  }
+  let pageId = '';
+  if (scope === 'page') {
+    pageId = wantedPage && getObj('page', wantedPage) ? wantedPage : getPlayerPageId(playerId);
+  }
+  const removed = clearBlood(pageId);
+  whisper(
+    playerId,
+    t('titles.bloodCleared', lang),
+    buildRow(t('labels.bloodRemoved', lang), String(removed))
+  );
+}
+
+/**
  * Handles !ced reset ... commands.
  *
  * @param {object} msg Roll20 chat message.
@@ -1041,11 +1117,13 @@ function handleReset(msg, args, playerId) {
     }
 
     case 'page': {
-      const result = resetCurrentPageTokens(getPlayerPageId(playerId));
+      const pageId = getPlayerPageId(playerId);
+      const result = resetCurrentPageTokens(pageId);
       const parts = [buildRow(t('labels.reset', lang), String(result.reset))];
       if (result.missing > 0) {
         parts.push(buildRow(t('labels.missingTokens', lang), String(result.missing)));
       }
+      parts.push(...bloodFollowUp(pageId, lang));
       whisper(playerId, t('titles.pageReset', lang), parts.join(''));
       break;
     }
@@ -1056,6 +1134,7 @@ function handleReset(msg, args, playerId) {
       if (result.missing > 0) {
         parts.push(buildRow(t('labels.missingTokens', lang), String(result.missing)));
       }
+      parts.push(...bloodFollowUp('', lang));
       whisper(playerId, t('titles.allReset', lang), parts.join(''));
       break;
     }
@@ -1235,6 +1314,26 @@ function handleConfig(args, playerId) {
       break;
     }
 
+    case 'clear-blood': {
+      if (!VALID_CLEAR_BLOOD.includes(value)) {
+        whisperError(
+          playerId,
+          t('errors.invalidClearBlood', lang, { value }),
+          t('errors.invalidClearBloodHint', lang, { options: VALID_CLEAR_BLOOD.join(', ') })
+        );
+        return;
+      }
+      setConfig({ clearBlood: value });
+      // The Command Deck shows the setting, so write it again
+      installControlPanelHandout(getDeckView());
+      whisper(
+        playerId,
+        t('titles.configUpdated', lang),
+        buildRow(t('labels.clearBlood', lang), t(`ui.clearBlood_${value}`, lang))
+      );
+      break;
+    }
+
     case 'language': {
       const normalized = normalizeLocale(value);
       if (!normalized) {
@@ -1260,6 +1359,8 @@ function handleConfig(args, playerId) {
     case undefined:
     case '': {
       const config = getConfig();
+      // The blood setting only means something with Blood and Honor installed
+      const withBlood = bloodInstalled();
       whisper(
         playerId,
         t('titles.currentConfig', lang),
@@ -1267,12 +1368,26 @@ function handleConfig(args, playerId) {
           buildRow(t('labels.hpBar', lang), config.hpBar),
           buildRow(t('labels.acBar', lang), config.acBar),
           buildRow(t('labels.language', lang), config.language),
+          withBlood
+            ? buildRow(t('labels.clearBlood', lang), t(`ui.clearBlood_${config.clearBlood}`, lang))
+            : '',
           buildDivider(),
           buildSecondaryButton(t('ui.setHpBar1', lang), `${COMMAND} config hp-bar bar1`),
           buildSecondaryButton(t('ui.setHpBar2', lang), `${COMMAND} config hp-bar bar2`),
           buildDivider(),
           buildSecondaryButton(t('ui.setAcBar2', lang), `${COMMAND} config ac-bar bar2`),
           buildSecondaryButton(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
+          ...(withBlood
+            ? [
+                buildDivider(),
+                ...VALID_CLEAR_BLOOD.map((mode) =>
+                  buildSecondaryButton(
+                    `${t('labels.clearBlood', lang)}: ${t(`ui.clearBlood_${mode}`, lang)}`,
+                    `${COMMAND} config clear-blood ${mode}`
+                  )
+                ),
+              ]
+            : []),
         ].join('')
       );
       break;
@@ -1351,6 +1466,8 @@ export function showHelp(playerId) {
     ['Reset selected', `${COMMAND} reset selected`],
     ['Reset page', `${COMMAND} reset page`],
     ['Reset all', `${COMMAND} reset all`],
+    ['Clear blood (Blood and Honor)', `${COMMAND} blood clear page`],
+    ['Clear blood setting', `${COMMAND} config clear-blood ask`],
     ['Report refresh', `${COMMAND} report refresh`],
     ['Report changed', `${COMMAND} report changed`],
     ['Config', `${COMMAND} config`],
