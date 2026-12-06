@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.0.3
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.3] - 2026-12-06
+
+Nothing changes for games without Blood and Honor.
 
 ### Added
 
@@ -9,9 +15,7 @@
 - `!ced blood clear page` and `!ced blood clear all` clear the blood directly; a **Clear blood** button is added to Reset & Recovery in the Command Deck.
 - Automated tests (`npm test`) for the above.
 
-Nothing changes for games without Blood and Honor.
-
-## 1.0.2
+## [1.0.2] - 2026-11-02
 
 ### Added
 
@@ -32,7 +36,9 @@ Nothing changes for games without Blood and Honor.
 - Auto-number Selected (`!ced reinforce enumerate`) now understands names Roll20's own Advanced Transform > Enumerate Tokens has numbered, such as "Goblin 3 (1)". Before, it kept "(1)" as part of the name and gave "Goblin 3 (1) 1".
 - Changing the language with `!ced config language` now rewrites the Command Deck in that language straight away. Before, only chat replies changed until the deck was next rebuilt.
 
-## 1.0.1
+## [1.0.1] - 2026-06-15
+
+Technical details of this release are in `DEVELOPERS.md`.
 
 ### Added
 
@@ -49,11 +55,9 @@ Nothing changes for games without Blood and Honor.
 
 - If a conflicting Director mod is installed, using `!director` now warns the GM to use `!ced`.
 
-### Developer Notes
+## [1.0.0] - 2026-06-06
 
-- Technical implementation details for 1.0.1 are documented in `DEVELOPERS.md`.
-
-## 1.0.0 (initial release)
+Initial release.
 
 ### Added
 
@@ -69,3 +73,8 @@ Nothing changes for games without Blood and Honor.
 - **Configuration** — configurable HP bar (bar1/bar2/bar3) and AC bar (bar1/bar2/bar3/none) via `!ced config` or Roll20 One-Click useroptions.
 - **Internationalisation** — full i18n system with `t(key, locale, vars)` lookup; 24 supported locales (af, ca, zh-TW, cs, da, nl, en-US, fi, fr, de, el, he, hu, it, ja, ko, pl, pt-PT, pt-BR, ru, es, sv, tr, uk); active language configurable at runtime via `!ced config language <code>` or the One-Click `language` useroption; falls back to `en-US` for any missing key.
 - **Locale sync script** — `npm run sync-locales` / `npm run regenerate-locales` using Google Translate with placeholder masking to translate all locale files automatically.
+
+[1.0.3]: https://github.com/Roll20/roll20-api-scripts/tree/master/CombatEncounterDirector/1.0.3
+[1.0.2]: https://github.com/Roll20/roll20-api-scripts/tree/master/CombatEncounterDirector/1.0.2
+[1.0.1]: https://github.com/Roll20/roll20-api-scripts/tree/master/CombatEncounterDirector/1.0.1
+[1.0.0]: https://github.com/Roll20/roll20-api-scripts/tree/master/CombatEncounterDirector/1.0.0
