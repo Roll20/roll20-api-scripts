@@ -1,8 +1,8 @@
 {
   "name": "checkLightLevel",
   "script": "checkLightLevel.js",
-  "version": "0.6.0",
-  "description": "*checkLightLevel* gives an approximation of the percentage light level illuminating the selected token.\r\rBasic use: select a token and type `!checklight`\r\rGM only by default. `!checklight --dmOnly` toggles whether players may use it on their own tokens; only a GM can change this.\r\rWorks with dynamic lighting walls on both the classic tabletop and Jumpgate. Requires Path Math 1.7 or later.\r\rSee the main [checkLightLevel thread](https://app.roll20.net/forum/post/11312893/script-update-checklightlevel) for documentation.",
+  "version": "0.6.1",
+  "description": "*checkLightLevel* gives an approximation of the percentage light level illuminating the selected token.\r\rBasic use: select a token and type `!checklight`\r\rGM only by default. `!checklight --dmOnly` toggles whether players may use it on their own tokens; only a GM can change this.\r\rWorks with dynamic lighting walls on both the classic tabletop and Jumpgate. Closed doors and shuttered windows block light as well. Requires Path Math 1.7 or later.\r\rSee the main [checkLightLevel thread](https://app.roll20.net/forum/post/11312893/script-update-checklightlevel) for documentation.",
   "authors": "oosh",
   "roll20userid": "4775411",
   "useroptions": [],

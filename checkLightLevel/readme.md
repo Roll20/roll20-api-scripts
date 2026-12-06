@@ -41,13 +41,13 @@ GM only by default. `!checklight --dmOnly` switches player access on or off. Onl
 - Every token on the page that emits bright or dim light is a light source, apart from those on the GM layer. A token carrying its own light is lit by it.
 - A light is blocked if a wall on the dynamic lighting layer crosses the straight line between the centre of the light and the centre of the token.
 - Transparent barriers never block light. One-way walls block it from one side only.
+- A closed door blocks light in the same way as a wall, and so does a shuttered window. An open door lets light through. So does a window without shutters, whether it is open or closed: opening a window only affects movement.
 - Bright light counts as 100%. Dim light is 50% at the edge of the bright radius and fades with distance. Several dim lights add together, up to a maximum of 100%.
 - Light ranges use the page's grid size and scale settings.
 
 ## Limitations
 
 - Line of sight is centre to centre. A large token can be partly lit while its centre is in shadow, and the reverse. Light sources work best at one grid square in size.
-- Doors and windows are not considered. A closed door does not block light.
 - Directional lights are treated as full circles.
 - The script measures light on the token, not what the token can see. Night vision is not considered.
 
@@ -81,6 +81,10 @@ It returns the total light level of the first selected token as a number from 0 
 ```
 
 ## Changelog
+
+### 0.6.1
+
+- Closed doors and shuttered windows now block light. Open doors, and windows without shutters, let it through.
 
 ### 0.6.0
 

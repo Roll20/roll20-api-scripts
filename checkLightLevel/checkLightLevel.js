@@ -6,7 +6,7 @@ API_Meta.checkLightLevel = { offset: Number.MAX_SAFE_INTEGER, lineCount: -1 };
 const checkLightLevel = (() => { //eslint-disable-line no-unused-vars
 
   const scriptName = 'checkLightLevel',
-    scriptVersion = '0.6.0',
+    scriptVersion = '0.6.1',
     minimumPathMathVersion = 1.7,  // first PathMath release that can read pathv2 objects
     wallObjectTypes = ['path', 'pathv2'],
     debugLogging = false,
@@ -147,12 +147,35 @@ const checkLightLevel = (() => { //eslint-disable-line no-unused-vars
     .filter(path => path.get('barrierType') !== 'transparent');
 
   /**
-   * Check for LOS blocking walls between token and light source
+   * Doors and windows are their own object types, not paths. A closed door blocks light.
+   * A window blocks light only when it is shuttered: opening a window lets tokens through, and does nothing to the light.
+   * @param {object} page map page object
+   * @returns {object[]} the door & window objects on the page that block light
+   */
+  const getClosedDoorsAndShutteredWindows = (page) => [
+    ...findObjs({ type: 'door', pageid: page.id }).filter(door => !door.get('isOpen')),
+    ...findObjs({ type: 'window', pageid: page.id }).filter(pane => pane.get('isShuttered')),
+  ];
+
+  /**
+   * A door or window's y axis points up, the opposite way to every other object's. That holds for its own y
+   * and for the y offsets of its two handles, so both are negated to give page coordinates.
+   * Negating only its own y mirrors a diagonal door about its centre.
+   * @param {object} doorOrWindow door or window object
+   * @returns {Array[]} the door or window as one segment, in the form PathMath uses
+   */
+  const toPageSegment = (doorOrWindow) => {
+    const x = doorOrWindow.get('x'), y = doorOrWindow.get('y'), { handle0, handle1 } = doorOrWindow.get('path');
+    return [handle0, handle1].map(handle => [x + handle.x, -(y + handle.y), 1]);
+  }
+
+  /**
+   * Check for LOS blocking walls, closed doors and shuttered windows between token and light source
    * @param {object} token1 token object
    * @param {object} token2 token object
    * @param {number} range pixel range
    * @param {object} page map page object
-   * @returns {null|object} returns null if no LOS block, or first path object which blocks the light source
+   * @returns {null|object} returns null if no LOS block, or the first wall, door or window which blocks the light source
    */
   const checkLineOfSight = (token1, token2, range, page) => {
     const pos1 = { x: parseInt(token1.get('left')), y: parseInt(token1.get('top')) },
@@ -172,6 +195,12 @@ const checkLightLevel = (() => { //eslint-disable-line no-unused-vars
           debug.info(`Found intersect, skipping light source`, wall);
           return wall;
         }
+      }
+    }
+    for (const doorOrWindow of getClosedDoorsAndShutteredWindows(page)) {
+      if (PathMath.segmentIntersection(toPageSegment(doorOrWindow), losSegment)) {
+        debug.info(`Found closed door or shuttered window in the way, skipping light source`, doorOrWindow);
+        return doorOrWindow;
       }
     }
     return null;
