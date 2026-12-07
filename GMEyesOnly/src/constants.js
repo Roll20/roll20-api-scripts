@@ -41,10 +41,11 @@ export const HANDOUT_PARTY_NAME = 'GMEyesOnly - Party';
 export const HANDOUT_LOG_NAME = 'GMEyesOnly - Secret Rolls Log';
 export const HANDOUT_TRAY_NAME = 'GMEyesOnly - Secret Dice Tray';
 export const HANDOUT_SUPER_TRAY_NAME = 'GMEyesOnly - Super-Secret Dice Tray';
-// Journal icon (the handouts' avatar). Empty until GMEyesOnly's icon is in
-// Roll20's file store; see DEVELOPERS.md.
-export const HANDOUT_ICON_PATH = '';
-export const HANDOUT_ICON = '';
+// Journal icon (the handouts' avatar): the 100 px purple icon in Roll20's file store
+export const HANDOUT_ICON_PATH = '/images/509621163/h8t4r26_J6tNBW2QErNouw/';
+export const HANDOUT_ICON = HANDOUT_ICON_PATH
+  ? `https://files.d20.io${HANDOUT_ICON_PATH}thumb.webp`
+  : '';
 
 export const AUTHOR_LINKS = {
   maintainer: {

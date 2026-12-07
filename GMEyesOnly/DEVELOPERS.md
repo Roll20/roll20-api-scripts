@@ -75,7 +75,7 @@ All text is in `src/locales/locale/en-US.js`. Translations were made with Claude
 
 ## Journal Icon
 
-`HANDOUT_ICON` / `HANDOUT_ICON_PATH` in constants.js are empty until GMEyesOnly's icon is uploaded to Roll20's file store; set them then (plain `thumb.webp`, matched by path) and the handouts pick it up on the next start.
+`HANDOUT_ICON` / `HANDOUT_ICON_PATH` in constants.js point at the 100 px purple GMEyesOnly icon in Roll20's file store (`thumb.webp`; an existing handout is matched by path, as Roll20 stores the avatar as `max.webp?<number>`). Every handout the Mod makes gets it, and older handouts are given it when the Mod next starts.
 
 ## Coding Standards
 

@@ -12,8 +12,14 @@ import {
   COLOR_HEADER_TEXT,
   COLOR_MUTED,
   COLOR_TEXT,
+  HANDOUT_DECK_NAME,
+  HANDOUT_HELP_NAME,
   HANDOUT_ICON,
   HANDOUT_ICON_PATH,
+  HANDOUT_LOG_NAME,
+  HANDOUT_PARTY_NAME,
+  HANDOUT_SUPER_TRAY_NAME,
+  HANDOUT_TRAY_NAME,
 } from './constants.js';
 import { escapeHtml } from './utils.js';
 
@@ -79,6 +85,35 @@ export function list(items, ordered = false) {
     .map((item) => `<li style="${STYLE.li}">${escapeHtml(item)}</li>`)
     .join('');
   return `<${tag}>${lis}</${tag}>`;
+}
+
+/**
+ * Gives every GMEyesOnly handout that already exists the journal icon, so
+ * handouts made before the icon (or by an older version) get it at start-up.
+ *
+ * @returns {number} How many handouts were changed.
+ */
+export function ensureHandoutIcons() {
+  if (!HANDOUT_ICON) {
+    return 0;
+  }
+  let changed = 0;
+  for (const name of [
+    HANDOUT_HELP_NAME,
+    HANDOUT_DECK_NAME,
+    HANDOUT_PARTY_NAME,
+    HANDOUT_LOG_NAME,
+    HANDOUT_TRAY_NAME,
+    HANDOUT_SUPER_TRAY_NAME,
+  ]) {
+    for (const handout of findObjs({ _type: 'handout', name })) {
+      if (!String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
+        handout.set('avatar', HANDOUT_ICON);
+        changed += 1;
+      }
+    }
+  }
+  return changed;
 }
 
 /**

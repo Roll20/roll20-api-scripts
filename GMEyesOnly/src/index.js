@@ -17,6 +17,7 @@ import { handleCommand } from './commands.js';
 import { promptDeathSave } from './deathsaves.js';
 import { readResult } from './dice.js';
 import { deathStatus, deathTracker } from './integration.js';
+import { ensureHandoutIcons } from './handouts.js';
 import { installHandouts } from './journals.js';
 import { scheduleLog } from './logbook.js';
 import { findRoll } from './packs.js';
@@ -237,6 +238,7 @@ function start() {
     installHandouts();
     s.notices.handoutVersion = SCRIPT_VERSION;
   }
+  ensureHandoutIcons();
   on('chat:message', onChat);
   on('change:graphic', onMove);
   on('change:campaign:turnorder', onTurnOrder);
