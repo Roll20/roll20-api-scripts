@@ -580,7 +580,9 @@ export default function install({ on, ItsATrap, globalconfig }) {
               effectResults.roll,
               '1d20 + ' + effectResults.saveBonus
             );
-            let saveMsg = new HtmlBuilder('.paddedRow');
+            let saveMsg = new HtmlBuilder(
+              effectResults.hideSave ? '.paddedRow gmRow' : '.paddedRow'
+            );
             saveMsg.append('span.bold', effectResults.save.toUpperCase() + ' save:');
             saveMsg.append('span', rollResult);
             saveMsg.append('span', ' vs DC ' + effectResults.saveDC);

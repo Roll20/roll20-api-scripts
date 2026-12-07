@@ -30,7 +30,11 @@ function roll(expr) {
 }
 
 export class TrapTheme {
-  /** A sample CSS object for trap HTML messages made with HTML Builder. */
+  /**
+   * A sample CSS object for trap HTML messages made with HTML Builder. Every
+   * box sets its text colour as well as its background, so the message reads
+   * the same in Roll20's light and dark modes.
+   */
   static get css() {
     return {
       bold: { 'font-weight': 'bold' },
@@ -38,20 +42,28 @@ export class TrapTheme {
       critSuccess: { border: '2px solid #3FB315' },
       hit: { color: '#f00', 'font-weight': 'bold' },
       miss: { color: '#620', 'font-weight': 'bold' },
+      gmRow: {
+        'background-color': '#fff',
+        border: 'solid 1px #a22',
+        'border-radius': '6px',
+        color: '#222',
+      },
       paddedRow: { padding: '1px 1em' },
       rollResult: {
         'background-color': '#FEF68E',
+        color: '#000',
         cursor: 'help',
         'font-size': '1.1em',
         'font-weight': 'bold',
         padding: '0 3px',
       },
-      trapMessage: { 'background-color': '#ccc', 'font-style': 'italic' },
+      trapMessage: { 'background-color': '#ccc', color: '#222', 'font-style': 'italic' },
       trapTable: {
         'background-color': '#fff',
         border: 'solid 1px #000',
         'border-collapse': 'separate',
         'border-radius': '10px',
+        color: '#222',
         overflow: 'hidden',
         width: '100%',
       },
@@ -396,7 +408,7 @@ export class D20TrapTheme extends TrapTheme {
           throw new Error("You forgot to set the trap's save DC!");
         }
         const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.saveBonus}`);
-        const saveMsg = new HtmlBuilder('.paddedRow');
+        const saveMsg = new HtmlBuilder(r.hideSave ? '.paddedRow gmRow' : '.paddedRow');
         saveMsg.append('span.bold', `${r.save.toUpperCase()} save:`);
         saveMsg.append('span', rollResult);
         saveMsg.append('span', ` vs DC ${r.saveDC}`);
