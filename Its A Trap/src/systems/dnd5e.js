@@ -268,6 +268,11 @@ export default function install({ on, ItsATrap, globalconfig }) {
         return THEME_NAME;
       }
 
+      /** Damage can carry types ("2d4 piercing"), which this theme checks itself. */
+      get checksDamage() {
+        return true;
+      }
+
       /**
        * Reads an attribute (by this theme's key) for a character.
        *
