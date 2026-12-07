@@ -133,7 +133,8 @@ const TRANSLATION = {
     supportUnknown:
       'Questa scheda è qui perché la scheda segreta di Roll20 potrebbe non comparire in questa partita.',
     revealedTo: 'Mostrato a {count} giocatore/i.',
-    revealedNobody: 'Nessun giocatore controlla questo personaggio, quindi l’ha visto solo il Master.',
+    revealedNobody:
+      'Nessun giocatore controlla questo personaggio, quindi l’ha visto solo il Master.',
   },
   player: {
     sent: 'Hai inviato un tiro segreto al Master',
@@ -141,6 +142,8 @@ const TRANSLATION = {
   group: {
     passes: '{passes} su {total} superati.',
     skipped: 'Nessun tiro simile per: {names}',
+    revealedTo: 'Mostrato ai giocatori di: {names}',
+    revealedNobody: 'Nessun giocatore controlla: {names}',
   },
   death: {
     prompt: '**{name}** sta morendo.',
@@ -177,7 +180,7 @@ const TRANSLATION = {
     title: 'Gruppo',
     intro:
       'Spunta chi partecipa ai tiri di gruppo, poi scegli un tiro qui sotto. Ogni tiro chiede una CD (lascia vuoto per nessuna).',
-    none: 'Ancora nessun personaggio giocante: un personaggio conta appena un giocatore lo controlla.',
+    none: 'Ancora nessun personaggio giocante: un personaggio conta appena un giocatore lo controlla o la sua scheda è una scheda di personaggio giocante.',
     mode: 'I tiri di gruppo sono',
     packNote: 'Tiri da: {pack}',
     open: 'L’elenco del gruppo e i pulsanti dei tiri di gruppo sono nella dispensa:',
@@ -460,7 +463,7 @@ const TRANSLATION = {
     group: {
       heading: 'Tiri di gruppo',
       points: [
-        'La dispensa Gruppo elenca ogni personaggio giocante con una casella. Fai clic su un nome per spuntarlo o togliere la spunta; Tutti, Nessuno e Pagina dei giocatori li impostano tutti.',
+        'La dispensa Gruppo elenca ogni personaggio giocante (controllato da un giocatore, o personaggio giocante secondo la sua scheda) con una casella. Fai clic su un nome per spuntarlo o togliere la spunta; Tutti, Nessuno e Pagina dei giocatori li impostano tutti.',
         'Fai clic su un tiro nella dispensa Gruppo, o su Tiro di gruppo nel menu, per tirare per tutti gli spuntati. Una scheda di gruppo mostra ogni totale e successo o fallimento.',
         'Rivela a ogni giocatore, Rivela a tutti, o rivela una riga alla volta.',
         'Anche selezionare più pedine e tirare crea una scheda di gruppo.',

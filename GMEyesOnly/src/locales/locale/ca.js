@@ -26,7 +26,8 @@ const TRANSLATION = {
     rolls: 'Tirades secretes',
     tools: 'Eines',
     pickCharacter: 'Qui tira?',
-    noCharacters: 'No controles cap personatge. Selecciona un testimoni que controlis, o demana-ho al GM.',
+    noCharacters:
+      'No controles cap personatge. Selecciona un testimoni que controlis, o demana-ho al GM.',
     rollingFor: 'Tirant per **{who}**.',
     optionsFor: '**{roll}** per **{who}**.',
     theParty: 'el grup',
@@ -140,6 +141,8 @@ const TRANSLATION = {
   group: {
     passes: '{passes} de {total} han superat la prova.',
     skipped: 'No hi ha aquesta tirada per a: {names}',
+    revealedTo: 'Mostrada als jugadors de: {names}',
+    revealedNobody: 'Cap jugador controla: {names}',
   },
   death: {
     prompt: "**{name}** s'està morint.",
@@ -176,7 +179,7 @@ const TRANSLATION = {
     title: 'Grup',
     intro:
       'Marca qui participa en les tirades de grup i tria una tirada de sota. Cada tirada demana una CD (deixa-la buida per no posar-ne cap).',
-    none: 'Encara no hi ha personatges jugadors: un personatge compta quan un jugador el controla.',
+    none: 'Encara no hi ha personatges jugadors: un personatge compta quan un jugador el controla o la seva fitxa és una fitxa de personatge jugador.',
     mode: 'Les tirades de grup són',
     packNote: 'Tirades de: {pack}',
     open: 'La llista del grup i els botons de tirada de grup són al document:',
@@ -460,7 +463,7 @@ const TRANSLATION = {
     group: {
       heading: 'Tirades de grup',
       points: [
-        'El document Grup llista cada personatge jugador amb una casella. Fes clic a un nom per marcar-lo o desmarcar-lo; Tots, Cap i Pàgina dels jugadors els posen tots alhora.',
+        'El document Grup llista cada personatge jugador (controlat per un jugador, o personatge jugador segons la seva fitxa) amb una casella. Fes clic a un nom per marcar-lo o desmarcar-lo; Tots, Cap i Pàgina dels jugadors els posen tots alhora.',
         "Fes clic a una tirada al document Grup, o a Tirada de grup al menú, per tirar per tots els marcats. Una targeta de grup mostra cada total i l'èxit o el fracàs.",
         'Revela a cada jugador, Revela a tothom, o revela una fila cada vegada.',
         'Seleccionar diversos testimonis i tirar també crea una targeta de grup.',

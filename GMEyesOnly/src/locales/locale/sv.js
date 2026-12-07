@@ -140,6 +140,8 @@ const TRANSLATION = {
   group: {
     passes: '{passes} av {total} klarade det.',
     skipped: 'Inget sådant slag för: {names}',
+    revealedTo: 'Visat för spelarna till: {names}',
+    revealedNobody: 'Ingen spelare styr: {names}',
   },
   death: {
     prompt: '**{name}** är döende.',
@@ -176,7 +178,7 @@ const TRANSLATION = {
     title: 'Gruppen',
     intro:
       'Kryssa i vilka som deltar i gruppslag och välj sedan ett slag nedan. Varje slag frågar efter en DC (lämna tomt för ingen).',
-    none: 'Inga spelarrollpersoner än: en rollperson räknas när en spelare styr den.',
+    none: 'Inga spelarrollpersoner än: en rollperson räknas när en spelare styr den eller dess formulär är ett spelarrollpersonsformulär.',
     mode: 'Gruppslag är',
     packNote: 'Slag från: {pack}',
     open: 'Grupplistan och knapparna för gruppslag finns i handouten:',
@@ -458,7 +460,7 @@ const TRANSLATION = {
     group: {
       heading: 'Gruppslag',
       points: [
-        'Handouten Gruppen listar varje spelarrollperson med en kryssruta. Klicka på ett namn för att kryssa i eller ur det; Alla, Ingen och Spelarnas sida ställer in alla på en gång.',
+        'Handouten Gruppen listar varje spelarrollperson (styrd av en spelare, eller en spelarrollperson enligt sitt formulär) med en kryssruta. Klicka på ett namn för att kryssa i eller ur det; Alla, Ingen och Spelarnas sida ställer in alla på en gång.',
         'Klicka på ett slag i handouten Gruppen, eller på Gruppslag i menyn, för att slå för alla ikryssade. Ett gruppkort visar varje summa och klarat eller misslyckat.',
         'Avslöja för varje spelare, Avslöja för alla, eller avslöja en rad i taget.',
         'Att välja flera tokens och slå ger också ett gruppkort.',

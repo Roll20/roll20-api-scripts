@@ -127,7 +127,8 @@ const TRANSLATION = {
     dcValue: 'DC {dc}',
     passive: 'Passief',
     noDice: 'Geen dobbelstene nie: die waarde op die blad',
-    noResult: "Roll20 het nie 'n uitslag teruggestuur nie. Probeer weer, of kyk na die dobbelstene.",
+    noResult:
+      "Roll20 het nie 'n uitslag teruggestuur nie. Probeer weer, of kyk na die dobbelstene.",
     notOnSheet: 'Nie op die blad gevind nie: met +0 gegooi.',
     supportUnknown:
       'Hierdie kaart is hier omdat Roll20 se eie geheime kaart dalk nie in hierdie speletjie wys nie.',
@@ -140,6 +141,8 @@ const TRANSLATION = {
   group: {
     passes: '{passes} van {total} het geslaag.',
     skipped: 'Geen sodanige gooi vir: {names}',
+    revealedTo: 'Gewys aan die spelers van: {names}',
+    revealedNobody: 'Geen speler beheer: {names}',
   },
   death: {
     prompt: '**{name}** is besig om dood te gaan.',
@@ -176,7 +179,7 @@ const TRANSLATION = {
     title: 'Groep',
     intro:
       "Merk wie aan groepgooie deelneem en kies dan 'n gooi hieronder. Elke gooi vra vir 'n DC (laat dit leeg vir geen).",
-    none: "Nog geen spelerkarakters nie: 'n karakter tel sodra 'n speler dit beheer.",
+    none: "Nog geen spelerkarakters nie: 'n karakter tel sodra 'n speler dit beheer of sy blad 'n spelerkarakterblad is.",
     mode: 'Groepgooie is',
     packNote: 'Gooie van: {pack}',
     open: 'Die groeplys en die groepgooi-knoppies is in die uitdeelstuk:',
@@ -459,7 +462,7 @@ const TRANSLATION = {
     group: {
       heading: 'Groepgooie',
       points: [
-        "Die Groep-uitdeelstuk lys elke spelerkarakter met 'n merkblokkie. Klik op 'n naam om dit te merk of te ontmerk; Almal, Geen en Spelers se bladsy stel hulle almal gelyk.",
+        "Die Groep-uitdeelstuk lys elke spelerkarakter (deur 'n speler beheer, of 'n spelerkarakter op sy blad) met 'n merkblokkie. Klik op 'n naam om dit te merk of te ontmerk; Almal, Geen en Spelers se bladsy stel hulle almal gelyk.",
         "Klik op 'n gooi in die Groep-uitdeelstuk, of op Groepgooi in die kieslys, om vir almal wat gemerk is te gooi. Een groepkaart wys elke totaal en geslaag of gedruip.",
         "Onthul aan elke speler, Onthul aan almal, of onthul een ry op 'n slag.",
         "Om verskeie tokens te kies en te gooi, maak ook 'n groepkaart.",

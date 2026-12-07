@@ -141,6 +141,8 @@ const TRANSLATION = {
   group: {
     passes: '{passes} van {total} geslaagd.',
     skipped: 'Geen zulke worp voor: {names}',
+    revealedTo: 'Getoond aan de spelers van: {names}',
+    revealedNobody: 'Geen speler bestuurt: {names}',
   },
   death: {
     prompt: '**{name}** is stervende.',
@@ -177,7 +179,7 @@ const TRANSLATION = {
     title: 'Groep',
     intro:
       'Vink aan wie meedoet aan groepsworpen en kies dan hieronder een worp. Elke worp vraagt om een DC (leeg laten voor geen).',
-    none: 'Nog geen spelerspersonages: een personage telt zodra een speler het bestuurt.',
+    none: 'Nog geen spelerspersonages: een personage telt zodra een speler het bestuurt of het blad een spelerspersonageblad is.',
     mode: 'Groepsworpen zijn',
     packNote: 'Worpen uit: {pack}',
     open: 'De groepslijst en de knoppen voor groepsworpen staan in de handout:',
@@ -460,7 +462,7 @@ const TRANSLATION = {
     group: {
       heading: 'Groepsworpen',
       points: [
-        'De handout Groep toont elk spelerspersonage met een vinkvakje. Klik op een naam om die aan of uit te vinken; Alle, Geen en Pagina van spelers zetten ze allemaal.',
+        'De handout Groep toont elk spelerspersonage (bestuurd door een speler, of een spelerspersonage volgens het blad) met een vinkvakje. Klik op een naam om die aan of uit te vinken; Alle, Geen en Pagina van spelers zetten ze allemaal.',
         'Klik op een worp in de handout Groep, of op Groepsworp in het menu, om voor iedereen die aangevinkt is te gooien. Eén groepskaart toont elk totaal en geslaagd of mislukt.',
         'Aan elke speler onthullen, aan iedereen onthullen, of één rij tegelijk onthullen.',
         'Meerdere tokens selecteren en gooien geeft ook een groepskaart.',

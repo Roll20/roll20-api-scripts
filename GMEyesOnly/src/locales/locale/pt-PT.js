@@ -26,7 +26,8 @@ const TRANSLATION = {
     rolls: 'Lançamentos secretos',
     tools: 'Ferramentas',
     pickCharacter: 'Quem vai lançar?',
-    noCharacters: 'Não controla nenhuma personagem. Selecione um token que controle, ou peça ao GM.',
+    noCharacters:
+      'Não controla nenhuma personagem. Selecione um token que controle, ou peça ao GM.',
     rollingFor: 'A lançar por **{who}**.',
     optionsFor: '**{roll}** por **{who}**.',
     theParty: 'o grupo',
@@ -140,6 +141,8 @@ const TRANSLATION = {
   group: {
     passes: '{passes} de {total} passaram.',
     skipped: 'Não há esse lançamento para: {names}',
+    revealedTo: 'Mostrado aos jogadores de: {names}',
+    revealedNobody: 'Nenhum jogador controla: {names}',
   },
   death: {
     prompt: '**{name}** está a morrer.',
@@ -176,7 +179,7 @@ const TRANSLATION = {
     title: 'Grupo',
     intro:
       'Marque quem participa nos lançamentos de grupo e escolha um lançamento abaixo. Cada lançamento pede uma CD (deixe em branco para nenhuma).',
-    none: 'Ainda não há personagens de jogadores: uma personagem conta quando um jogador a controla.',
+    none: 'Ainda não há personagens de jogadores: uma personagem conta quando um jogador a controla ou a sua ficha é uma ficha de personagem de jogador.',
     mode: 'Os lançamentos de grupo são',
     packNote: 'Lançamentos de: {pack}',
     open: 'A lista do grupo e os botões de lançamento de grupo estão no folheto:',
@@ -236,7 +239,8 @@ const TRANSLATION = {
     noMods: 'nenhum',
   },
   journal: {
-    rebuilt: 'Folhetos de Ajuda, Painel de comandos, Grupo, Registo e Tabuleiro de dados reconstruídos.',
+    rebuilt:
+      'Folhetos de Ajuda, Painel de comandos, Grupo, Registo e Tabuleiro de dados reconstruídos.',
   },
   values: {
     on: 'Ligado',
@@ -393,8 +397,7 @@ const TRANSLATION = {
     roll: 'Lança pelo(s) token(s) selecionado(s) ou pela sua personagem, p. ex. «roll skill stealth --dc 15 --ssr».',
     ids: 'Lança por estes tokens ou personagens em vez dos selecionados.',
     dice: 'Lança dados simples em segredo, p. ex. «dice 2d6+1 --ssr».',
-    group:
-      'GM: lança por cada membro do grupo marcado; um cartão de grupo com sucesso ou falha.',
+    group: 'GM: lança por cada membro do grupo marcado; um cartão de grupo com sucesso ou falha.',
     party: 'GM: abre o folheto Grupo para marcar quem participa nos lançamentos de grupo.',
     deathsaves:
       'GM: testes contra a morte secretos para todos os que estão a morrer (DeathTracker), ou para os tokens selecionados.',
@@ -412,11 +415,13 @@ const TRANSLATION = {
   },
   deck: {
     subtitle: 'Painel de comandos',
-    rollsDesc: 'Lançamentos secretos pelos tokens selecionados, pelo grupo ou por quem está a morrer.',
+    rollsDesc:
+      'Lançamentos secretos pelos tokens selecionados, pelo grupo ou por quem está a morrer.',
     diceTitle: 'Dados',
     diceDesc: 'Dados simples, secretos ou supersecretos, e os tabuleiros de dados.',
     partyTitle: 'Grupo e registo',
-    partyDesc: 'Quem participa nos lançamentos de grupo, e todos os lançamentos secretos até agora.',
+    partyDesc:
+      'Quem participa nos lançamentos de grupo, e todos os lançamentos secretos até agora.',
     triggersTitle: 'Gatilhos',
     triggersDesc: 'Tokens de armadilha que lançam por quem os pisa.',
     toolsDesc: 'Definições, a verificação de lançamentos secretos, estado e ajuda.',
@@ -461,7 +466,7 @@ const TRANSLATION = {
     group: {
       heading: 'Lançamentos de grupo',
       points: [
-        'O folheto Grupo lista cada personagem de jogador com uma caixa. Clique num nome para o marcar ou desmarcar; Todos, Nenhum e Página dos jogadores definem todos de uma vez.',
+        'O folheto Grupo lista cada personagem de jogador (controlada por um jogador, ou personagem de jogador segundo a ficha) com uma caixa. Clique num nome para o marcar ou desmarcar; Todos, Nenhum e Página dos jogadores definem todos de uma vez.',
         'Clique num lançamento no folheto Grupo, ou em Lançamento de grupo no menu, para lançar por todos os marcados. Um cartão de grupo mostra cada total e sucesso ou falha.',
         'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez.',
         'Selecionar vários tokens e lançar também cria um cartão de grupo.',

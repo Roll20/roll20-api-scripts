@@ -141,6 +141,8 @@ const TRANSLATION = {
   group: {
     passes: '{passes}/{total} onnistui.',
     skipped: 'Tällaista heittoa ei ole: {names}',
+    revealedTo: 'Näytetty näiden pelaajille: {names}',
+    revealedNobody: 'Kukaan pelaaja ei hallitse: {names}',
   },
   death: {
     prompt: '**{name}** on kuolemaisillaan.',
@@ -177,7 +179,7 @@ const TRANSLATION = {
     title: 'Seurue',
     intro:
       'Rastita, ketkä osallistuvat ryhmäheittoihin, ja valitse sitten heitto alta. Jokainen heitto kysyy DC:tä (jätä tyhjäksi, jos ei ole).',
-    none: 'Ei vielä pelaajahahmoja: hahmo lasketaan mukaan, kun pelaaja hallitsee sitä.',
+    none: 'Ei vielä pelaajahahmoja: hahmo lasketaan mukaan, kun pelaaja hallitsee sitä tai sen lomake on pelaajahahmon lomake.',
     mode: 'Ryhmäheitot ovat',
     packNote: 'Heitot järjestelmästä: {pack}',
     open: 'Seurueen luettelo ja ryhmäheittojen painikkeet ovat monisteessa:',
@@ -462,7 +464,7 @@ const TRANSLATION = {
     group: {
       heading: 'Ryhmäheitot',
       points: [
-        'Seurue-moniste luettelee jokaisen pelaajahahmon valintaruudun kanssa. Napsauta nimeä rastittaaksesi tai poistaaksesi rastin; Kaikki, Ei ketään ja Pelaajien sivu asettavat ne kaikki.',
+        'Seurue-moniste luettelee jokaisen pelaajahahmon (pelaajan hallitseman tai lomakkeellaan pelaajahahmoksi merkityn) valintaruudun kanssa. Napsauta nimeä rastittaaksesi tai poistaaksesi rastin; Kaikki, Ei ketään ja Pelaajien sivu asettavat ne kaikki.',
         'Napsauta heittoa Seurue-monisteessa tai Ryhmäheitto-painiketta valikossa heittääksesi kaikille rastitetuille. Yksi ryhmäkortti näyttää jokaisen tuloksen ja onnistumisen tai epäonnistumisen.',
         'Paljasta jokaiselle pelaajalle, Paljasta kaikille tai paljasta rivi kerrallaan.',
         'Usean nappulan valitseminen ja heittäminen tekee myös ryhmäkortin.',

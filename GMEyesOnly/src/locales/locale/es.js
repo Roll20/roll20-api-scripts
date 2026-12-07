@@ -141,6 +141,8 @@ const TRANSLATION = {
   group: {
     passes: '{passes} de {total} superaron la prueba.',
     skipped: 'No existe esa tirada para: {names}',
+    revealedTo: 'Mostrada a los jugadores de: {names}',
+    revealedNobody: 'Ningún jugador controla: {names}',
   },
   death: {
     prompt: '**{name}** se está muriendo.',
@@ -178,7 +180,7 @@ const TRANSLATION = {
     title: 'Grupo',
     intro:
       'Marca quién participa en las tiradas de grupo y elige una tirada abajo. Cada tirada pide una CD (déjala vacía para ninguna).',
-    none: 'Aún no hay personajes jugadores: un personaje cuenta en cuanto un jugador lo controla.',
+    none: 'Aún no hay personajes jugadores: un personaje cuenta en cuanto un jugador lo controla o su hoja es una hoja de personaje jugador.',
     mode: 'Las tiradas de grupo son',
     packNote: 'Tiradas de: {pack}',
     open: 'La lista del grupo y los botones de tirada de grupo están en el documento:',
@@ -462,7 +464,7 @@ const TRANSLATION = {
     group: {
       heading: 'Tiradas de grupo',
       points: [
-        'El documento Grupo lista cada personaje jugador con una casilla. Haz clic en un nombre para marcarlo o desmarcarlo; Todos, Ninguno y Página de los jugadores los cambian todos.',
+        'El documento Grupo lista cada personaje jugador (controlado por un jugador, o personaje jugador según su hoja) con una casilla. Haz clic en un nombre para marcarlo o desmarcarlo; Todos, Ninguno y Página de los jugadores los cambian todos.',
         'Haz clic en una tirada del documento Grupo, o en Tirada de grupo en el menú, para tirar por todos los marcados. Una tarjeta de grupo muestra cada total y el éxito o el fallo.',
         'Revelar a cada jugador, Revelar a todos, o revelar fila por fila.',
         'Seleccionar varias fichas y tirar también crea una tarjeta de grupo.',

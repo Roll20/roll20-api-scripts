@@ -141,6 +141,8 @@ const TRANSLATION = {
   group: {
     passes: '{passes} de {total} passaram.',
     skipped: 'Essa rolagem não existe para: {names}',
+    revealedTo: 'Mostrada aos jogadores de: {names}',
+    revealedNobody: 'Nenhum jogador controla: {names}',
   },
   death: {
     prompt: '**{name}** está morrendo.',
@@ -177,7 +179,7 @@ const TRANSLATION = {
     title: 'Grupo',
     intro:
       'Marque quem participa das rolagens em grupo e escolha uma rolagem abaixo. Cada rolagem pede uma CD (deixe vazio para nenhuma).',
-    none: 'Ainda não há personagens de jogadores: um personagem conta quando um jogador o controla.',
+    none: 'Ainda não há personagens de jogadores: um personagem conta quando um jogador o controla ou a ficha dele é uma ficha de personagem de jogador.',
     mode: 'As rolagens em grupo são',
     packNote: 'Rolagens de: {pack}',
     open: 'A lista do grupo e os botões de rolagem em grupo estão no folheto:',
@@ -462,7 +464,7 @@ const TRANSLATION = {
     group: {
       heading: 'Rolagens em grupo',
       points: [
-        'O folheto Grupo lista cada personagem de jogador com uma caixa de marcação. Clique em um nome para marcar ou desmarcar; Todos, Nenhum e Página dos jogadores definem todos de uma vez.',
+        'O folheto Grupo lista cada personagem de jogador (controlado por um jogador, ou personagem de jogador segundo a ficha) com uma caixa de marcação. Clique em um nome para marcar ou desmarcar; Todos, Nenhum e Página dos jogadores definem todos de uma vez.',
         'Clique em uma rolagem no folheto Grupo, ou em Rolagem em grupo no menu, para rolar por todos os marcados. Um cartão de grupo mostra cada total e sucesso ou falha.',
         'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez.',
         'Selecionar vários tokens e rolar também cria um cartão de grupo.',

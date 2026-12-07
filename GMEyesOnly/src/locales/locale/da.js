@@ -129,7 +129,8 @@ const TRANSLATION = {
     noDice: 'Ingen terninger: værdien fra arket',
     noResult: 'Roll20 gav intet resultat. Prøv igen, eller tjek terningerne.',
     notOnSheet: 'Ikke fundet på arket: slået med +0.',
-    supportUnknown: 'Dette kort er her, fordi Roll20s eget hemmelige kort måske ikke vises i dette spil.',
+    supportUnknown:
+      'Dette kort er her, fordi Roll20s eget hemmelige kort måske ikke vises i dette spil.',
     revealedTo: 'Vist til {count} spiller(e).',
     revealedNobody: 'Ingen spiller styrer denne karakter, så kun GM så det.',
   },
@@ -139,6 +140,8 @@ const TRANSLATION = {
   group: {
     passes: '{passes} af {total} klarede den.',
     skipped: 'Intet sådant slag for: {names}',
+    revealedTo: 'Vist til spillerne for: {names}',
+    revealedNobody: 'Ingen spiller styrer: {names}',
   },
   death: {
     prompt: '**{name}** er døende.',
@@ -175,7 +178,7 @@ const TRANSLATION = {
     title: 'Gruppe',
     intro:
       'Sæt flueben ved dem, der deltager i gruppeslag, og vælg så et slag nedenfor. Hvert slag beder om en DC (lad den stå tom for ingen).',
-    none: 'Ingen spillerkarakterer endnu: en karakter tæller, når en spiller styrer den.',
+    none: 'Ingen spillerkarakterer endnu: en karakter tæller, når en spiller styrer den, eller dens ark er et spillerkarakterark.',
     mode: 'Gruppeslag er',
     packNote: 'Slag fra: {pack}',
     open: 'Gruppelisten og knapperne til gruppeslag er i handoutet:',
@@ -454,7 +457,7 @@ const TRANSLATION = {
     group: {
       heading: 'Gruppeslag',
       points: [
-        'Gruppe-handoutet viser hver spillerkarakter med et afkrydsningsfelt. Klik på et navn for at sætte eller fjerne flueben; Alle, Ingen og Spillernes side sætter dem alle på én gang.',
+        'Gruppe-handoutet viser hver spillerkarakter (styret af en spiller eller en spillerkarakter ifølge sit ark) med et afkrydsningsfelt. Klik på et navn for at sætte eller fjerne flueben; Alle, Ingen og Spillernes side sætter dem alle på én gang.',
         'Klik på et slag i Gruppe-handoutet, eller på Gruppeslag i menuen, for at slå for alle afkrydsede. Ét gruppekort viser hver total og klaret eller fejlet.',
         'Afslør for hver spiller, Afslør for alle, eller afslør én række ad gangen.',
         'At vælge flere tokens og slå laver også et gruppekort.',

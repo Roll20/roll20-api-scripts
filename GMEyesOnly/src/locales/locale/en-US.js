@@ -139,6 +139,8 @@ const TRANSLATION = {
   group: {
     passes: '{passes} of {total} passed.',
     skipped: 'No such roll for: {names}',
+    revealedTo: 'Shown to the players of: {names}',
+    revealedNobody: 'No player controls: {names}',
   },
   death: {
     prompt: '**{name}** is dying.',
@@ -175,7 +177,7 @@ const TRANSLATION = {
     title: 'Party',
     intro:
       'Tick who takes part in group rolls, then pick a roll below. Each roll asks for a DC (leave it empty for none).',
-    none: 'No player characters yet: a character counts once a player controls it.',
+    none: 'No player characters yet: a character counts once a player controls it or its sheet is a player character sheet.',
     mode: 'Group rolls are',
     packNote: 'Rolls from: {pack}',
     open: 'The party list and group roll buttons are in the handout:',
@@ -454,7 +456,7 @@ const TRANSLATION = {
     group: {
       heading: 'Group rolls',
       points: [
-        "The Party handout lists every player character with a tick box. Click a name to tick or untick it; All, None and Players' page set them all.",
+        "The Party handout lists every player character (controlled by a player, or a player character on its sheet) with a tick box. Click a name to tick or untick it; All, None and Players' page set them all.",
         'Click a roll in the Party handout, or Group roll in the menu, to roll for everyone ticked. One group card shows each total and pass or fail.',
         'Reveal to each player, Reveal to all, or reveal one row at a time.',
         'Selecting several tokens and rolling also makes a group card.',

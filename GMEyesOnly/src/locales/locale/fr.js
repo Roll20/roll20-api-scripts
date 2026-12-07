@@ -20,7 +20,7 @@ const TRANSLATION = {
     journal: 'Documents',
   },
   welcome: {
-    body: "**GMEyesOnly {version}** est prêt. Ouvrez le menu pour faire des jets secrets, ou lancez le test pour savoir si cette partie affiche les cartes de jet secret propres à Roll20.",
+    body: '**GMEyesOnly {version}** est prêt. Ouvrez le menu pour faire des jets secrets, ou lancez le test pour savoir si cette partie affiche les cartes de jet secret propres à Roll20.',
   },
   menu: {
     rolls: 'Jets secrets',
@@ -141,6 +141,8 @@ const TRANSLATION = {
   group: {
     passes: '{passes} sur {total} ont réussi.',
     skipped: 'Pas de tel jet pour : {names}',
+    revealedTo: 'Montré aux joueurs de : {names}',
+    revealedNobody: 'Aucun joueur ne contrôle : {names}',
   },
   death: {
     prompt: '**{name}** est mourant.',
@@ -178,7 +180,7 @@ const TRANSLATION = {
     title: 'Groupe',
     intro:
       'Cochez qui participe aux jets de groupe, puis choisissez un jet ci-dessous. Chaque jet demande un DD (laissez vide pour aucun).',
-    none: 'Pas encore de personnage joueur : un personnage compte dès qu’un joueur le contrôle.',
+    none: 'Pas encore de personnage joueur : un personnage compte dès qu’un joueur le contrôle ou que sa fiche est une fiche de personnage joueur.',
     mode: 'Les jets de groupe sont',
     packNote: 'Jets de : {pack}',
     open: 'La liste du groupe et les boutons de jet de groupe sont dans le document :',
@@ -462,7 +464,7 @@ const TRANSLATION = {
     group: {
       heading: 'Jets de groupe',
       points: [
-        'Le document Groupe liste chaque personnage joueur avec une case à cocher. Cliquez sur un nom pour le cocher ou le décocher ; Tous, Aucun et Page des joueurs les règlent tous.',
+        'Le document Groupe liste chaque personnage joueur (contrôlé par un joueur, ou personnage joueur selon sa fiche) avec une case à cocher. Cliquez sur un nom pour le cocher ou le décocher ; Tous, Aucun et Page des joueurs les règlent tous.',
         'Cliquez sur un jet dans le document Groupe, ou sur Jet de groupe dans le menu, pour lancer pour tous ceux cochés. Une carte de groupe montre chaque total et la réussite ou l’échec.',
         'Révéler à chaque joueur, Révéler à tous, ou révéler une ligne à la fois.',
         'Sélectionner plusieurs jetons et lancer donne aussi une carte de groupe.',
@@ -510,7 +512,8 @@ const TRANSLATION = {
       heading: 'Documents',
       colName: 'Document',
       colDesc: 'À quoi il sert',
-      party: 'MJ seulement : cases à cocher pour les jets de groupe, et les boutons de jet de groupe.',
+      party:
+        'MJ seulement : cases à cocher pour les jets de groupe, et les boutons de jet de groupe.',
       superTray: 'MJ seulement : grille de dés pour les jets super-secrets.',
       tray: 'Grille de dés pour les jets secrets ; dans le journal des joueurs quand le MJ l’autorise.',
       log: 'MJ seulement : les jets secrets les plus récents, avec des boutons Révéler.',

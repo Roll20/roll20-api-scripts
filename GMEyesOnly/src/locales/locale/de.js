@@ -141,6 +141,8 @@ const TRANSLATION = {
   group: {
     passes: '{passes} von {total} bestanden.',
     skipped: 'Diesen Wurf gibt es nicht für: {names}',
+    revealedTo: 'Gezeigt den Spielern von: {names}',
+    revealedNobody: 'Kein Spieler steuert: {names}',
   },
   death: {
     prompt: '**{name}** liegt im Sterben.',
@@ -178,7 +180,7 @@ const TRANSLATION = {
     title: 'Gruppe',
     intro:
       'Hake an, wer an Gruppenwürfen teilnimmt, und wähle dann unten einen Wurf. Jeder Wurf fragt nach einem SG (leer lassen für keinen).',
-    none: 'Noch keine Spielercharaktere: Ein Charakter zählt, sobald ein Spieler ihn steuert.',
+    none: 'Noch keine Spielercharaktere: Ein Charakter zählt, sobald ein Spieler ihn steuert oder sein Bogen ein Spielercharakterbogen ist.',
     mode: 'Gruppenwürfe sind',
     packNote: 'Würfe aus: {pack}',
     open: 'Die Gruppenliste und die Schaltflächen für Gruppenwürfe stehen im Handout:',
@@ -463,7 +465,7 @@ const TRANSLATION = {
     group: {
       heading: 'Gruppenwürfe',
       points: [
-        'Das Handout Gruppe listet jeden Spielercharakter mit einem Kästchen. Klicke auf einen Namen, um ihn an- oder abzuhaken; Alle, Keine und Seite der Spieler setzen alle auf einmal.',
+        'Das Handout Gruppe listet jeden Spielercharakter (von einem Spieler gesteuert oder laut Bogen ein Spielercharakter) mit einem Kästchen. Klicke auf einen Namen, um ihn an- oder abzuhaken; Alle, Keine und Seite der Spieler setzen alle auf einmal.',
         'Klicke auf einen Wurf im Handout Gruppe oder auf Gruppenwurf im Menü, um für alle Angehakten zu würfeln. Eine Gruppenkarte zeigt jede Summe und bestanden oder nicht.',
         'Jedem Spieler aufdecken, allen aufdecken oder Zeile für Zeile aufdecken.',
         'Mehrere Spielsteine auswählen und würfeln ergibt ebenfalls eine Gruppenkarte.',

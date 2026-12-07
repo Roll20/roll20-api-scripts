@@ -140,6 +140,8 @@ const TRANSLATION = {
   group: {
     passes: '{total} kişiden {passes} kişi geçti.',
     skipped: 'Bu atış şunlarda yok: {names}',
+    revealedTo: 'Şunların oyuncularına gösterildi: {names}',
+    revealedNobody: 'Hiçbir oyuncunun kontrol etmediği: {names}',
   },
   death: {
     prompt: '**{name}** ölmek üzere.',
@@ -176,7 +178,7 @@ const TRANSLATION = {
     title: 'Parti',
     intro:
       'Grup atışlarına kimlerin katılacağını işaretleyin, sonra aşağıdan bir atış seçin. Her atış bir DC sorar (yoksa boş bırakın).',
-    none: 'Henüz oyuncu karakteri yok: bir karakter, bir oyuncu onu kontrol ettiğinde sayılır.',
+    none: 'Henüz oyuncu karakteri yok: bir karakter, bir oyuncu onu kontrol ettiğinde ya da kağıdı bir oyuncu karakteri kağıdı olduğunda sayılır.',
     mode: 'Grup atışları:',
     packNote: 'Atışların kaynağı: {pack}',
     open: 'Parti listesi ve grup atışı düğmeleri notta:',
@@ -461,7 +463,7 @@ const TRANSLATION = {
     group: {
       heading: 'Grup atışları',
       points: [
-        'Parti notu her oyuncu karakterini bir onay kutusuyla listeler. İşaretlemek ya da işareti kaldırmak için bir ada tıklayın; Hepsi, Hiçbiri ve Oyuncu sayfası hepsini birden ayarlar.',
+        'Parti notu her oyuncu karakterini (bir oyuncunun kontrol ettiği ya da kağıdına göre oyuncu karakteri olan) bir onay kutusuyla listeler. İşaretlemek ya da işareti kaldırmak için bir ada tıklayın; Hepsi, Hiçbiri ve Oyuncu sayfası hepsini birden ayarlar.',
         'İşaretli herkes için atmak üzere Parti notunda bir atışa ya da menüde Grup atışı düğmesine tıklayın. Tek bir grup kartı her toplamı ve geçti ya da kaldı sonucunu gösterir.',
         'Her oyuncuya açıkla, Herkese açıkla ya da satırları tek tek açıklayın.',
         'Birkaç jeton seçip atmak da bir grup kartı oluşturur.',
