@@ -35,7 +35,7 @@ The support is found two ways:
 - **Passively:** a secret roll that anyone types by hand reaches GMEyesOnly only from a client that has secret rolls.
 - **The check:** `!eyesonly check` makes a small macro, `/sr 1d1[GMEyesOnly check]`, and gives the GM a button for it. A macro runs in the clicker's own browser, so a client with secret rolls sends it and GMEyesOnly records **yes**. On the Legacy client Roll20 says "Unrecognized command" and sends nothing; click **Legacy client** to record **no**. The macro is removed again afterwards. The check can be run again at any time.
 
-Players see what Roll20 itself gives them: "You have sent a secret roll to the GM" for a secret roll, nothing for a super-secret roll. Roll20 only shows that line to someone who typed the roll, so GMEyesOnly whispers it for its own rolls.
+Only the GM is ever asked for a DC; a player's roll has none unless the roll itself needs a target. Players see what Roll20 itself gives them: "You have sent a secret roll to the GM" for a secret roll, nothing for a super-secret roll. Roll20 only shows that line to someone who typed the roll, so GMEyesOnly whispers it for its own rolls.
 
 ## Rolls by Game System
 
@@ -56,7 +56,7 @@ Outcomes:
 
 ## Group Rolls
 
-The **GMEyesOnly - Party** handout (GM only) lists every player character (one a player controls, or one whose D&D sheet is a player character sheet rather than a stat block) with a tick box. Click a name to tick or untick it; **All**, **None** and **Players' page** set them all. Choose **Secret** or **Super-secret** and click any roll below to roll for everyone ticked. One group card shows each character's total and pass or fail, with **Reveal** per row, **Reveal to each player** and **Reveal to all**.
+The **GMEyesOnly - Party** handout (GM only) lists every player character (one a player controls, or one whose D&D sheet is a player character sheet rather than a stat block) with a tick box. Click a name to tick or untick it; **All**, **None** and **Players' page** set them all. Choose **Secret** or **Super-secret** and click any roll below to roll for everyone ticked. One group card shows each character's total and pass or fail, with **Reveal** per row, **Reveal to each player** and **Reveal to all**. **Reveal to each player** sends every player only their own character's roll, and gives the GM one summary of who was shown.
 
 Group rolls are made quietly by default, so the chat does not fill with one Roll20 card per character. Turn on **Group rolls show Roll20's cards** to see them. Selecting several tokens and rolling also makes a group card. Death saves are not offered as group rolls; use **Death saves**.
 
@@ -129,24 +129,24 @@ Groups and rolls are matched loosely: `save dex`, `saves dexterity`, `skill "sle
 
 ## Settings
 
-| Setting                           | Default            | What it does                                                |
-| --------------------------------- | ------------------ | ----------------------------------------------------------- |
-| Language                          | en-US              | Menus, cards and handouts (24 languages)                    |
-| Game system                       | Auto               | Auto (by sheet), Generic, D&D 5e, Pathfinder 2e             |
-| Default roll                      | Secret             | For rolls that do not say `--sr` or `--ssr`                 |
-| Players may roll super-secret     | Off                | Players can only make secret rolls when off                 |
-| Ask for a DC                      | Group rolls        | Every roll, group rolls only, or never                      |
-| Show the options step             | On                 | Off: rolls go at once from the roll buttons                 |
-| Reveal button on every roll       | Off                | A GM line with Reveal even when there is no DC              |
-| Reveal shows to                   | The roller         | The roller and the character's players, or everyone         |
-| Show the DC on reveal             | On                 | Include DC and outcome when revealing                       |
-| Group rolls show Roll20's cards   | Off                | One Roll20 card per character, as well as the group card    |
-| Players get the Secret Dice Tray  | Off                | Share the Secret Dice Tray handout with players             |
-| Log size                          | 50                 | Rolls shown in the log                                      |
-| Record death saves                | On the sheet       | Tick the sheet's boxes, or keep the result on the GM's card |
-| Prompt when a PC is dying         | On                 | With DeathTracker                                           |
-| Prompt at the start of their turn | Off                | With DeathTracker                                           |
-| Triggers roll                     | Once per character | Default for new triggers                                    |
+| Setting                           | Default            | What it does                                                  |
+| --------------------------------- | ------------------ | ------------------------------------------------------------- |
+| Language                          | en-US              | Menus, cards and handouts (24 languages)                      |
+| Game system                       | Auto               | Auto (by sheet), Generic, D&D 5e, Pathfinder 2e               |
+| Default roll                      | Secret             | For rolls that do not say `--sr` or `--ssr`                   |
+| Players may roll super-secret     | Off                | Players can only make secret rolls when off                   |
+| Ask for a DC                      | Group rolls        | Every roll, group rolls only, or never (only the GM is asked) |
+| Show the options step             | On                 | Off: rolls go at once from the roll buttons                   |
+| Reveal button on every roll       | Off                | A GM line with Reveal even when there is no DC                |
+| Reveal shows to                   | The roller         | The roller and the character's players, or everyone           |
+| Show the DC on reveal             | On                 | Include DC and outcome when revealing                         |
+| Group rolls show Roll20's cards   | Off                | One Roll20 card per character, as well as the group card      |
+| Players get the Secret Dice Tray  | Off                | Share the Secret Dice Tray handout with players               |
+| Log size                          | 50                 | Rolls shown in the log                                        |
+| Record death saves                | On the sheet       | Tick the sheet's boxes, or keep the result on the GM's card   |
+| Prompt when a PC is dying         | On                 | With DeathTracker                                             |
+| Prompt at the start of their turn | Off                | With DeathTracker                                             |
+| Triggers roll                     | Once per character | Default for new triggers                                      |
 
 Language, Game system, Players may roll super-secret and Players get the Secret Dice Tray can also be set on the Mod's page in the API Scripts screen.
 
