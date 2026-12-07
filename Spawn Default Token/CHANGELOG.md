@@ -7,8 +7,6 @@ Versions use David M.'s two-part `0.x` numbering, not Semantic Versioning: each 
 
 Dates for 0.0 to 0.26 are the dates of the commits that added each version to the Roll20 Mod repository. Several versions were released in one pull request, so some share a date. Entries for 0.0 to 0.26 come from David M.'s commit messages and the code in each version's folder.
 
-## [Unreleased]
-
 ## [0.27] - 2026-12-07
 
 Other Mods can run Spawn, and the bugs reported on the forum since 0.26 are fixed. Maintained by MidNiteShadow7 from this version on.
@@ -217,7 +215,6 @@ First release by David M.
 - `--targets` to spawn at target tokens, `--qty`, `--offset`, `--size`, `--side`, `--order`, `--light`, `--mook`, `--force`, `--sheet` and `--ability`.
 - `--placement` options `stack`, `row`, `column`, `surround`, `grid #` and `burst #`.
 
-[Unreleased]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token
 [0.27]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.27
 [0.26]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.26
 [0.25]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.25
