@@ -297,8 +297,9 @@ export function showSettings(playerId) {
     buildPropertyRow(
       escapeHtml(tr(`settings.${key}`)),
       escapeHtml(describeSetting(key, settings[key], lang)),
+      // The button carries the setting's name, as TrapMaker's buttons do
       buildSecondaryButton(
-        tr('buttons.change'),
+        tr(`settings.${key}`),
         `${COMMAND} set-setting ${key} ${settingQuery(key, lang)}`
       )
     )
