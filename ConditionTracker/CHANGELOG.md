@@ -2,6 +2,15 @@
 
 All notable changes to **Condition Tracker** will be documented in this file.
 
+## [1.3.0] - 2026-12-06
+
+### Added
+
+- **An API for other Mods.** `ConditionTracker.apply`, `remove` and `getConditions` let a trap, a task or a card add and remove conditions. Before, a Mod could not: the chat command only accepts GMs. A condition added this way is announced in chat and gets its Turn Tracker row and marker, as if the GM had applied it.
+- Each record keeps the caller's `reference` and `origin`, so a Mod can remove its own conditions (`remove({ reference })`).
+- `ConditionTracker.addCondition` is the same as `apply`, for It's a Trap! 4.0.
+- A **For Mod Authors** section in the Help handout, in every language.
+
 ## [1.2.0] - 2026-10-05
 
 ### Added
