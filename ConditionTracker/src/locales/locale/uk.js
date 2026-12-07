@@ -996,6 +996,24 @@ const TRANSLATION = {
       colMarker: 'Назва маркера',
       none: 'Для цієї ігрової системи не визначено стандартних маркерів.',
     },
+    modApi: {
+      heading: 'Для авторів модів',
+      intro:
+        "Інші моди (пастки, завдання, карти) можуть додавати й знімати стани через об'єкт ConditionTracker. Додані ними стани з'являються в чаті та в Turn Tracker так само, як ваші.",
+      colFunction: 'Функція',
+      colDesc: 'Що робить',
+      rows: [
+        [
+          'apply(spec)',
+          'Додає стан. spec: sourceId, targetId, condition і, за бажанням, duration (будь-яка тривалість із меню, наприклад "3 раунди"), other, reference та origin. Повертає {ok, id} або {ok: false, error}.',
+        ],
+        [
+          'remove(which)',
+          'Знімає стани без повідомлення в чаті. which: ID стану або будь-які з reference, targetId, condition та origin. Повертає {ok, removed}.',
+        ],
+        ['getConditions(tokenId)', 'Перелічує стани на токені або всі стани.'],
+      ],
+    },
     availableLocales: {
       heading: 'Доступні переклади',
       intro:

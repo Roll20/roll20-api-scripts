@@ -1046,6 +1046,24 @@ const TRANSLATION = {
       colMarker: 'Nome indicatore',
       none: 'Per questo sistema di gioco non sono definiti segnalini predefiniti.',
     },
+    modApi: {
+      heading: 'Per gli autori di Mod',
+      intro:
+        "Altre Mod (trappole, attività, carte) possono aggiungere e rimuovere condizioni tramite l'oggetto ConditionTracker. Le condizioni che aggiungono compaiono in chat e nel Turn Tracker proprio come le tue.",
+      colFunction: 'Funzione',
+      colDesc: 'Cosa fa',
+      rows: [
+        [
+          'apply(spec)',
+          'Aggiunge una condizione. spec: sourceId, targetId, condition e, facoltativamente, duration (qualsiasi durata offerta dal menu, come "3 round"), other, reference e origin. Restituisce {ok, id} o {ok: false, error}.',
+        ],
+        [
+          'remove(which)',
+          'Rimuove condizioni senza un messaggio in chat. which: un ID di condizione, oppure uno qualsiasi tra reference, targetId, condition e origin. Restituisce {ok, removed}.',
+        ],
+        ['getConditions(tokenId)', 'Elenca le condizioni su un token, oppure tutte le condizioni.'],
+      ],
+    },
     availableLocales: {
       heading: 'Traduzioni disponibili',
       intro:

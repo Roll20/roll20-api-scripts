@@ -1036,6 +1036,24 @@ const TRANSLATION = {
       colMarker: 'Имя маркера',
       none: 'Для этой игровой системы не определены маркеры по умолчанию.',
     },
+    modApi: {
+      heading: 'Для авторов модов',
+      intro:
+        'Другие моды (ловушки, задачи, карты) могут добавлять и снимать состояния через объект ConditionTracker. Добавленные ими состояния появляются в чате и в Turn Tracker так же, как ваши.',
+      colFunction: 'Функция',
+      colDesc: 'Что делает',
+      rows: [
+        [
+          'apply(spec)',
+          'Добавляет состояние. spec: sourceId, targetId, condition и, по желанию, duration (любая длительность из меню, например "3 раунда"), other, reference и origin. Возвращает {ok, id} или {ok: false, error}.',
+        ],
+        [
+          'remove(which)',
+          'Снимает состояния без сообщения в чате. which: ID состояния или любые из reference, targetId, condition и origin. Возвращает {ok, removed}.',
+        ],
+        ['getConditions(tokenId)', 'Перечисляет состояния на токене или все состояния.'],
+      ],
+    },
     availableLocales: {
       heading: 'Доступные переводы',
       intro:
