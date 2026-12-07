@@ -25,7 +25,7 @@ Where each part of the Mod lives in `src/`.
 | `outcomes.js`   | Pass/fail, PF2 degrees, flat checks, roll-under, D&D death saves                                      |
 | `packs.js`      | Generic, D&D 5e and Pathfinder 2e packs; sheet detection; PF2 Lore rows                               |
 | `sheet.js`      | Reading values (`getSheetItem`, `getAttrByName`), NPC test, death saves on both D&D sheets, PF2 Dying |
-| `characters.js` | Controllers, player characters, targets from tokens and IDs                                           |
+| `characters.js` | Controllers, player characters (by controller or sheet), targets from tokens and IDs                  |
 
 ## What People See
 

@@ -8,7 +8,7 @@ npm test
 node scripts/check-locale.mjs
 ```
 
-`tests/gmeyesonly.test.mjs` covers: player and GM rolls, which card the GM gets for each support status, NPC values, advantage, player limits on super-secret rolls and on other people's characters, the several-characters chooser, group rolls (quiet and with Roll20 cards, ticking, no death saves), D&D death saves on the 2014 and 2024 sheets (with DeathTracker), reveals, typed rolls, the check macro, plain dice, PF2 degrees, triggers, trays, the log, the API, and that no menu or handout shows a missing text key.
+`tests/gmeyesonly.test.mjs` covers: player and GM rolls, which card the GM gets for each support status, NPC values, advantage, player limits on super-secret rolls and on other people's characters, the several-characters chooser, group rolls (quiet and with Roll20 cards, ticking, no death saves), D&D death saves on the 2014 and 2024 sheets (with DeathTracker), reveals, typed rolls, the check macro, plain dice, PF2 degrees, triggers, trays, the log, the API, player characters found by their sheet, a sheetless helper not setting the party's system, DCs asked only of the GM, the group reveal summary, handout icons given at start-up, and that no menu or handout shows a missing text key.
 
 ## Live Tests (23 November 2026)
 
@@ -35,7 +35,20 @@ Run with Playwright on profile copies in `P:/Code/Dnd-Roll20/.eo-auth`, spec `pl
 | Check button                        | Roll20: "Unrecognized command: /sr 1d1[GMEyesOnly check]"; **Legacy client** button records **no**                       |
 | GM group roll, player dice          | GMEyesOnly's own cards                                                                                                   |
 
-Not yet tested live: trap triggers with a token dragged by hand, death saves with DeathTracker installed, the PF2 sheet, dice tray clicks, the 2014 sheet, Roll20's notification sound and 3D dice for Mod rolls.
+**Latest engine: Mod Demo – GMEyesOnly (22283443), 6 and 7 December 2026.** GMEyesOnly, DeathTracker and PlaywrightHarness only; also the how-to video's recording.
+
+| Step                                           | Result                                                                                  |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Trigger, PC token dragged by hand onto it      | Super-secret save and GM card, once per character; an NPC moved onto it is ignored      |
+| PC dropped to 0 with DeathTracker              | GM gets the dying prompt; the secret death save is ticked on the sheet and counted      |
+| Super-Secret tray (GM), Secret tray (player)   | One click rolls; the player's tray appears in their Journal when the setting is on      |
+| Group roll, Reveal to each player              | Each player sees only their own roll; the GM gets one summary                           |
+| Player's "sent to the GM" line, GM extras line | Readable in Roll20's light and dark themes                                              |
+| Handout icons                                  | Every GMEyesOnly handout shows the purple icon, including ones made before it was added |
+
+Roll20 redraws an open handout without its icon when a Mod rewrites it (the Party handout after a tick, for example); closing and reopening the handout brings the icon back.
+
+Not yet tested live: the PF2 sheet, the 2014 sheet, Roll20's notification sound and 3D dice for Mod rolls.
 
 ## Manual Checklist
 

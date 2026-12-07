@@ -32,7 +32,9 @@ Found live on 23 November 2026 (sandbox v1.5, Mod Test Lab games):
 | unknown | maybe              | The Mod's own card, with a Check button                                                                       |
 | no      | no                 | The Mod's own card                                                                                            |
 
-Group rolls roll quietly (`rollQuietly`) unless **Group rolls show Roll20's cards** is on.
+Group rolls roll quietly (`rollQuietly`) unless **Group rolls show Roll20's cards** is on. **Reveal to each player** calls `revealRoll(record, false, { gmCopy: false })` for each row and then whispers the GM one summary (`group.revealedTo`, `group.revealedNobody`).
+
+A player character is one a non-GM player controls, or one whose D&D sheet says so (`characters.sheetSaysPc`: the 2024 sheet's `store.settings.layoutState` is not `Stat Block`, or the 2014 sheet's `npc` is not 1), as DeathTracker decides. The party's pack is that of the first ticked character with a pack other than Generic, so a sheetless helper token does not decide it. A DC is only asked of the GM (`menu.asksDc`), unless the roll itself needs a target.
 
 ## State Structure
 
@@ -41,7 +43,7 @@ Group rolls roll quietly (`rollQuietly`) unless **Group rolls show Roll20's card
 | Key        | What it holds                                                                 |
 | ---------- | ----------------------------------------------------------------------------- |
 | `config`   | Settings (`DEFAULT_CONFIG` in constants.js)                                   |
-| `support`  | `{status: 'unknown'                                                           | 'yes' | 'no', at, by: 'passive' | 'check' | 'gm'}` |
+| `support`  | `{status: 'unknown' \| 'yes' \| 'no', at, by: 'passive' \| 'check' \| 'gm'}`  |
 | `party`    | `{ticked: {charId: bool}, mode}`; characters not seen yet count as ticked     |
 | `rolls`    | Roll records, newest last, capped at `max(200, logSize)`                      |
 | `groups`   | Group rolls by ID (`label`, `dc`, `secrecy`, `rollIds`), the newest 30        |
