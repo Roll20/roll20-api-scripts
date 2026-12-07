@@ -128,3 +128,38 @@ test('ScriptCards-style commands get IDs through keywords', async () => {
   const cmd = api.chat.map((c) => c.text).find((t) => t.startsWith('!script'));
   assert.equal(cmd, `!script {{ --#title|Trap --=Target|${hero.id} --=Trap|${trap.id} }}`);
 });
+
+test('Locksmith: a trap that is not armed is left alone', async () => {
+  const api = start({ globals: { Locksmith: {} } });
+  const events = listen(api);
+  const door = api.add('door', { _pageid: 'page1', x: 0, y: 0 });
+  const revealed = addTrap(api, {
+    name: 'Revealed',
+    config: { locks: [{ id: door.id, margin: 0 }] },
+    attrs: { layer: 'objects' },
+  });
+  const off = addTrap(api, {
+    name: 'Off',
+    config: { locks: [{ id: door.id, margin: 0 }] },
+    markers: ['interdiction'],
+  });
+  const r = api.sandbox.ItsATrap.lockPickFailed({ lockId: door.id, total: 3, dc: 15 });
+  assert.equal(r.fired.length, 0);
+  await api.settle();
+  assert.equal(events.activated.length, 0);
+  assert.ok(revealed && off);
+});
+
+test('Locksmith: an attempt with no roll sets off only margin 0 traps and passes the reason', async () => {
+  const api = start({ globals: { Locksmith: {} } });
+  const events = listen(api);
+  const door = api.add('door', { _pageid: 'page1', x: 0, y: 0 });
+  const any = addTrap(api, { name: 'Any', config: { locks: [{ id: door.id, margin: 0 }] } });
+  addTrap(api, { name: 'Big', config: { locks: [{ id: door.id, margin: 5 }] } });
+  const r = api.sandbox.ItsATrap.lockPickFailed({ lockId: door.id, reason: 'unpickable' });
+  assert.equal(r.fired.length, 1);
+  await api.settle();
+  assert.equal(events.activated.length, 1);
+  assert.equal(events.activated[0].trapId, any.id);
+  assert.equal(events.activated[0].origin.reason, 'unpickable');
+});
