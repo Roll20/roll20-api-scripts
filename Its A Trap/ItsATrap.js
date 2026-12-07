@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.0.0
- * Built: 2026-12-07T23:02:17.068Z
+ * Built: 2026-12-07T23:02:49.375Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-07T23:02:17.068Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-07T23:02:49.375Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -432,13 +432,17 @@ const ItsaTrapMod = (() => {
     'margin:1px 2px',
   ].join(';');
 
+  // Section labels use the Command Deck handout's band, so chat cards are split
+  // into sections the same way as the handouts.
   const SECTION_LABEL_STYLE = [
-    `color:${COLOR_MUTED}`,
-    'font-size:0.8em',
-    'text-transform:uppercase',
-    'letter-spacing:0.08em',
-    'margin-top:4px',
-    'margin-bottom:2px',
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_ACCENT}`,
+    'padding:2px 6px',
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'letter-spacing:0.05em',
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'margin:8px 0 3px 0',
   ].join(';');
 
   const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
