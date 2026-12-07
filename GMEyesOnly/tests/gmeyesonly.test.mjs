@@ -327,6 +327,16 @@ test('other Mods can roll through the API', async () => {
   assert.equal(record.secrecy, 'ssr');
 });
 
+test('handouts made before the icon get it at start-up', async () => {
+  const g = createSandbox();
+  const old = g.add('handout', { name: 'GMEyesOnly - Secret Dice Tray', avatar: '' });
+  const other = g.add('handout', { name: 'Someone else', avatar: '' });
+  await g.ready();
+  assert.match(old.get('avatar'), /files\.d20\.io\/images\/509621163\//);
+  assert.equal(other.get('avatar'), '');
+  assert.match(g.handout('GMEyesOnly - Help').get('avatar'), /509621163/);
+});
+
 test('help handouts exist after start', async () => {
   const g = await game();
   assert.ok(g.handout('GMEyesOnly - Help'));
@@ -469,4 +479,41 @@ test('every language renders the menus and handouts without missing text', async
       );
     }
   }
+});
+
+test('PCs nobody controls count by their sheet, and a sheetless helper does not set the party system', async () => {
+  const g = await game();
+  g.character('Atala', { sheet: { stealth_bonus: 2 }, attrs: { store: store2024() } });
+  g.character('AoE Helper', { controlledby: 'p1' });
+  await g.command('!eyesonly party');
+  const party = decode(g.handout('GMEyesOnly - Party').get('notes'));
+  assert.match(party, /☑ Atala/);
+  assert.doesNotMatch(party, /☑ Goblin/);
+  assert.match(party, /Rolls from: D&D 5e/);
+});
+
+test('only the GM is asked for a DC, even when every roll asks', async () => {
+  const g = await game();
+  await g.command('!eyesonly set askDc always');
+  let before = g.chat.length;
+  await g.command(`!eyesonly opts skill stealth --ids ${g.sera.token.id}`);
+  assert.match(g.chatSince(before), /--dc \?\{DC/);
+  before = g.chat.length;
+  await g.command(`!eyesonly opts skill stealth --ids ${g.sera.token.id}`, [], 'p1');
+  assert.doesNotMatch(g.chatSince(before), /--dc /);
+});
+
+test('a group reveal sends each player their roll and the GM one summary', async () => {
+  const g = await game();
+  g.character('Atala', { sheet: { perception_bonus: 3 }, attrs: { store: store2024() } });
+  await g.command('!eyesonly group skill perception --dc 12');
+  const groupId = Object.keys(g.eoState().groups)[0];
+  const before = g.chat.length;
+  await g.command(`!eyesonly reveal group ${groupId}`);
+  const out = g.chatSince(before);
+  assert.match(out, /\/w "Player One" .*Secret Roll Revealed.*Seraphina/s);
+  assert.match(out, /\/w "Player Two" .*Secret Roll Revealed.*Kildrak/s);
+  assert.equal((out.match(/\/w gm /g) || []).length, 1);
+  assert.match(out, /Shown to the players of: .*Seraphina/);
+  assert.match(out, /No player controls: Atala/);
 });
