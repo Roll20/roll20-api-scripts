@@ -1,0 +1,26 @@
+Ogre
+This lumbering giant’s beady eyes are devoid of wit or kindness, and its puffy face features a wide mouth with ill-fitting teeth.
+Ogre CR 3
+Source Pathfinder RPG Bestiary pg. 220
+XP 800
+CE Large humanoid (giant)
+Init –1; Senses darkvision 60 ft., low-light vision; Perception +5
+Defense
+AC 17, touch 8, flat-footed 17 (+4 armor, –1 Dex, +5 natural, –1 size)
+hp 30 (4d8+12)
+Fort +6, Ref +0, Will +3
+Offense
+Speed 30 ft. (40 ft. base)
+Melee greatclub +7 (2d8+7)
+Ranged javelin +1 (1d8+5)
+Space 10 ft., Reach 10 ft.
+Statistics
+Str 21, Dex 8, Con 15, Int 6, Wis 10, Cha 7
+Base Atk +3; CMB +9; CMD 18
+Feats Iron Will, Toughness
+Skills Climb +7, Perception +5
+Languages Giant
+Ecology
+Environment temperate or cold hills
+Organization solitary, pair, gang (3–4), or family (5–16)
+Treasure standard (hide armor, greatclub, 4 javelins, other treasure)

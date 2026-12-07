@@ -1,0 +1,203 @@
+{
+  "name": "Harpy",
+  "cr": "4",
+  "mr": null,
+  "xp": 1200,
+  "flavour": "Save for the tattered wings and taloned feet, this creature resembles a feral woman with a wild look about her.",
+  "source": "Pathfinder RPG Bestiary pg. 172",
+  "classes": "",
+  "alignment": "CE",
+  "size": "Medium",
+  "type": "monstrous humanoid",
+  "init": 2,
+  "senses": [
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    }
+  ],
+  "perception": 7,
+  "aura": [],
+  "ac": {
+    "ac": 16,
+    "touch": 13,
+    "flatFooted": 13,
+    "details": "+2 armor, +2 Dex, +1 dodge, +1 natural"
+  },
+  "hp": {
+    "hp": 38,
+    "dice": "7d10",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 4,
+      "riders": ""
+    },
+    "ref": {
+      "value": 7,
+      "riders": ""
+    },
+    "will": {
+      "value": 6,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [],
+    "dr": "",
+    "sr": "",
+    "immune": [],
+    "resist": [],
+    "weaknesses": [],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "20 ft.",
+      "riders": ""
+    },
+    {
+      "name": "fly 80 ft.",
+      "riders": "(average)"
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "morningstar",
+        "count": 1,
+        "bonuses": [8, 3],
+        "touch": false,
+        "damage": {
+          "dice": "1d8+1",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "morningstar +8/+3 (1d8+1)"
+      },
+      {
+        "name": "talons",
+        "count": 2,
+        "bonuses": [3],
+        "touch": false,
+        "damage": {
+          "dice": "1d6",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "2 talons +3 (1d6)"
+      }
+    ]
+  ],
+  "ranged": [],
+  "space": "",
+  "reach": "",
+  "specialAttacks": [
+    {
+      "name": "captivating song",
+      "riders": ""
+    }
+  ],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 12,
+    "dex": 15,
+    "con": 10,
+    "int": 7,
+    "wis": 12,
+    "cha": 17
+  },
+  "bab": 7,
+  "cmb": {
+    "value": 8,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 21,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "Dodge",
+      "riders": ""
+    },
+    {
+      "name": "Flyby Attack",
+      "riders": ""
+    },
+    {
+      "name": "Great Fortitude",
+      "riders": ""
+    },
+    {
+      "name": "Skill Focus",
+      "riders": "(Bluff)"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Bluff",
+      "bonus": 7,
+      "riders": ""
+    },
+    {
+      "name": "Fly",
+      "bonus": 12,
+      "riders": ""
+    },
+    {
+      "name": "Intimidate",
+      "bonus": 7,
+      "riders": ""
+    },
+    {
+      "name": "Perception",
+      "bonus": 7,
+      "riders": ""
+    },
+    {
+      "name": "Perform (song)",
+      "bonus": 5,
+      "riders": ""
+    }
+  ],
+  "racialModifiers": "",
+  "languages": "Common",
+  "sq": [],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [
+    {
+      "name": "Captivating Song",
+      "kind": "Su",
+      "text": "A harpy's song has the power to infect the minds of those that hear it, calling them to the harpy's side. When a harpy sings, all creatures aside from other harpies within a 300-foot spread must succeed on a DC 16 Will saving throw or become captivated. A creature that successfully saves is not subject to the same harpy's song for 24 hours. A victim under the effects of the captivating song moves toward the harpy using the most direct means available. If the path leads them into a dangerous area such as through fire or off a cliff, that creature receives a second saving throw to end the effect before moving into peril. Captivated creatures can take no actions other than to defend themselves. A victim within 5 feet of the harpy simply stands and offers no resistance to the harpy's attacks. This effect continues for as long as the harpy sings and for 1 round thereafter. This is a sonic mind-affecting charm effect. The save DC is Charisma-based."
+    }
+  ],
+  "ecology": {
+    "environment": "temperate marshes",
+    "organization": "solitary, pair, or flight (3-12)",
+    "treasure": "standard (leather armor, morningstar, and other treasure)"
+  },
+  "warnings": []
+}

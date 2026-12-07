@@ -1,0 +1,193 @@
+{
+  "name": "Wight",
+  "cr": "3",
+  "mr": null,
+  "xp": 800,
+  "flavour": "The flesh of this walking corpse is rotting and putrid, its body skeletal in places and its eye sockets glowing with red light.",
+  "source": "Pathfinder RPG Bestiary pg. 276",
+  "classes": "",
+  "alignment": "LE",
+  "size": "Medium",
+  "type": "undead",
+  "init": 1,
+  "senses": [
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    }
+  ],
+  "perception": 11,
+  "aura": [],
+  "ac": {
+    "ac": 15,
+    "touch": 11,
+    "flatFooted": 14,
+    "details": "+1 Dex, +4 natural"
+  },
+  "hp": {
+    "hp": 26,
+    "dice": "4d8+8",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 3,
+      "riders": ""
+    },
+    "ref": {
+      "value": 2,
+      "riders": ""
+    },
+    "will": {
+      "value": 5,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [
+      {
+        "name": "undead traits",
+        "riders": ""
+      }
+    ],
+    "dr": "",
+    "sr": "",
+    "immune": [],
+    "resist": [],
+    "weaknesses": [
+      {
+        "name": "resurrection vulnerability",
+        "riders": ""
+      }
+    ],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "30 ft.",
+      "riders": ""
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "slam",
+        "count": 1,
+        "bonuses": [4],
+        "touch": false,
+        "damage": {
+          "dice": "1d4+1",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": ["energy drain"]
+        },
+        "text": "slam +4 (1d4+1 plus energy drain)"
+      }
+    ]
+  ],
+  "ranged": [],
+  "space": "",
+  "reach": "",
+  "specialAttacks": [
+    {
+      "name": "create spawn",
+      "riders": ""
+    },
+    {
+      "name": "energy drain",
+      "riders": "(1 level, DC 14)"
+    }
+  ],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 12,
+    "dex": 12,
+    "con": null,
+    "int": 11,
+    "wis": 13,
+    "cha": 15
+  },
+  "bab": 3,
+  "cmb": {
+    "value": 4,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 15,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "Blind-Fight",
+      "riders": ""
+    },
+    {
+      "name": "Skill Focus",
+      "riders": "(Perception)"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Intimidate",
+      "bonus": 9,
+      "riders": ""
+    },
+    {
+      "name": "Knowledge (religion)",
+      "bonus": 7,
+      "riders": ""
+    },
+    {
+      "name": "Perception",
+      "bonus": 11,
+      "riders": ""
+    },
+    {
+      "name": "Stealth",
+      "bonus": 16,
+      "riders": ""
+    }
+  ],
+  "racialModifiers": "",
+  "languages": "Common",
+  "sq": [
+    {
+      "name": "create spawn",
+      "riders": ""
+    }
+  ],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [
+    {
+      "name": "Create Spawn",
+      "kind": "Su",
+      "text": "Any humanoid creature that is slain by a wight becomes a wight itself in only 1d4 rounds. Spawn so created are less powerful than typical wights, and suffer a -2 penalty on all d20 rolls and checks, as well as -2 hp per HD. Spawn are under the command of the wight that created them and remain enslaved until its death, at which point they lose their spawn penalties and become full-fledged and free-willed wights. They do not possess any of the abilities they had in life."
+    },
+    {
+      "name": "Resurrection Vulnerability",
+      "kind": "Su",
+      "text": "A raise dead or similar spell cast on a wight destroys it (Will negates). Using the spell in this way does not require a material component."
+    }
+  ],
+  "ecology": {
+    "environment": "any",
+    "organization": "solitary, pair, gang (3-6), or pack (7-12)",
+    "treasure": "standard"
+  },
+  "warnings": []
+}

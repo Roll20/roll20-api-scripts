@@ -1,0 +1,143 @@
+{
+  "name": "Human Zombie",
+  "cr": "1/2",
+  "mr": null,
+  "xp": 200,
+  "flavour": "This walking corpse wears only a few soiled rags, its flesh rotting off its bones as it stumbles forward, arms outstretched.",
+  "source": "Pathfinder RPG Bestiary pg. 288",
+  "classes": "",
+  "alignment": "NE",
+  "size": "Medium",
+  "type": "undead",
+  "init": 0,
+  "senses": [
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    }
+  ],
+  "perception": 0,
+  "aura": [],
+  "ac": {
+    "ac": 12,
+    "touch": 10,
+    "flatFooted": 12,
+    "details": "+2 natural"
+  },
+  "hp": {
+    "hp": 12,
+    "dice": "2d8+3",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 0,
+      "riders": ""
+    },
+    "ref": {
+      "value": 0,
+      "riders": ""
+    },
+    "will": {
+      "value": 3,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [],
+    "dr": "5/slashing",
+    "sr": "",
+    "immune": [
+      {
+        "name": "undead traits",
+        "riders": ""
+      }
+    ],
+    "resist": [],
+    "weaknesses": [],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "30 ft.",
+      "riders": ""
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "slam",
+        "count": 1,
+        "bonuses": [4],
+        "touch": false,
+        "damage": {
+          "dice": "1d6+4",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "slam +4 (1d6+4)"
+      }
+    ]
+  ],
+  "ranged": [],
+  "space": "",
+  "reach": "",
+  "specialAttacks": [],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 17,
+    "dex": 10,
+    "con": null,
+    "int": null,
+    "wis": 10,
+    "cha": 10
+  },
+  "bab": 1,
+  "cmb": {
+    "value": 4,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 14,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "ToughnessB",
+      "riders": ""
+    }
+  ],
+  "skills": [],
+  "racialModifiers": "",
+  "languages": "",
+  "sq": [
+    {
+      "name": "staggered",
+      "riders": ""
+    }
+  ],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [],
+  "ecology": {
+    "environment": "any",
+    "organization": "any",
+    "treasure": "none"
+  },
+  "warnings": []
+}

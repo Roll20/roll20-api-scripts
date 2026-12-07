@@ -1,0 +1,233 @@
+{
+  "name": "Medusa",
+  "cr": "7",
+  "mr": null,
+  "xp": 3200,
+  "flavour": "This slender, attractive woman has strangely glowing eyes and a full head of hissing snakes for hair.",
+  "source": "Pathfinder RPG Bestiary pg. 201",
+  "classes": "",
+  "alignment": "LE",
+  "size": "Medium",
+  "type": "monstrous humanoid",
+  "init": 6,
+  "senses": [
+    {
+      "name": "all-around vision",
+      "riders": ""
+    },
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    }
+  ],
+  "perception": 16,
+  "aura": [],
+  "ac": {
+    "ac": 15,
+    "touch": 12,
+    "flatFooted": 13,
+    "details": " +2 Dex, +3 natural"
+  },
+  "hp": {
+    "hp": 76,
+    "dice": "8d10+32",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 6,
+      "riders": ""
+    },
+    "ref": {
+      "value": 8,
+      "riders": ""
+    },
+    "will": {
+      "value": 7,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [],
+    "dr": "",
+    "sr": "",
+    "immune": [],
+    "resist": [],
+    "weaknesses": [],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "30 ft.",
+      "riders": ""
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "dagger",
+        "count": 1,
+        "bonuses": [10, 5],
+        "touch": false,
+        "damage": {
+          "dice": "1d4",
+          "type": "",
+          "crit": {
+            "range": 19,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "dagger +10/+5 (1d4/19-20)"
+      },
+      {
+        "name": "snake bite",
+        "count": 1,
+        "bonuses": [5],
+        "touch": false,
+        "damage": {
+          "dice": "1d4",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": ["poison"]
+        },
+        "text": "snake bite +5 (1d4 plus poison)"
+      }
+    ]
+  ],
+  "ranged": [
+    [
+      {
+        "name": "mwk longbow",
+        "count": 1,
+        "bonuses": [11, 6],
+        "touch": false,
+        "damage": {
+          "dice": "1d8",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 3
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "mwk longbow +11/+6 (1d8/×3)"
+      }
+    ]
+  ],
+  "space": "",
+  "reach": "",
+  "specialAttacks": [
+    {
+      "name": "petrifying gaze",
+      "riders": ""
+    }
+  ],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 10,
+    "dex": 15,
+    "con": 18,
+    "int": 12,
+    "wis": 13,
+    "cha": 15
+  },
+  "bab": 8,
+  "cmb": {
+    "value": 8,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 20,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "Improved Initiative",
+      "riders": ""
+    },
+    {
+      "name": "Point-Blank Shot",
+      "riders": ""
+    },
+    {
+      "name": "Precise Shot",
+      "riders": ""
+    },
+    {
+      "name": "Weapon Finesse",
+      "riders": ""
+    }
+  ],
+  "skills": [
+    {
+      "name": "Bluff",
+      "bonus": 10,
+      "riders": ""
+    },
+    {
+      "name": "Disguise",
+      "bonus": 10,
+      "riders": ""
+    },
+    {
+      "name": "Intimidate",
+      "bonus": 13,
+      "riders": ""
+    },
+    {
+      "name": "Perception",
+      "bonus": 16,
+      "riders": ""
+    },
+    {
+      "name": "Stealth",
+      "bonus": 13,
+      "riders": ""
+    }
+  ],
+  "racialModifiers": "+4 Perception",
+  "languages": "Common",
+  "sq": [],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [
+    {
+      "name": "All-Around Vision",
+      "kind": "Ex",
+      "text": "A medusa's snake-hair allows her to see in all directions. Medusas gain a +4 racial bonus to Perception checks and cannot be flanked."
+    },
+    {
+      "name": "Petrifying Gaze",
+      "kind": "Su",
+      "text": "Turn to stone permanently, 30 feet, Fortitude DC 16 negates. The save DC is Charisma-based."
+    },
+    {
+      "name": "Poison",
+      "kind": "Ex",
+      "text": "Bite—injury; save Fort DC 18; frequency 1/round for 6 rounds; effect 1d3 Str; cure 2 consecutive saves. The save DC is Constitution-based."
+    }
+  ],
+  "ecology": {
+    "environment": "temperate marshes and underground",
+    "organization": "solitary",
+    "treasure": "double (dagger, masterwork longbow with 20 arrows, other treasure)"
+  },
+  "warnings": []
+}

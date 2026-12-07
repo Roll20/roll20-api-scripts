@@ -1,0 +1,328 @@
+{
+  "name": "Succubus",
+  "cr": "7",
+  "mr": null,
+  "xp": 3200,
+  "flavour": "Tiny horns, bat-like wings, and a sinuous tail betray the demonic nature of this alluring woman.",
+  "source": "Pathfinder RPG Bestiary pg. 68",
+  "classes": "",
+  "alignment": "CE",
+  "size": "Medium",
+  "type": "outsider (chaotic, demon, evil, extraplanar)",
+  "init": 3,
+  "senses": [
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    },
+    {
+      "name": "detect good",
+      "riders": ""
+    }
+  ],
+  "perception": 21,
+  "aura": [],
+  "ac": {
+    "ac": 20,
+    "touch": 13,
+    "flatFooted": 17,
+    "details": "+3 Dex, +7 natural"
+  },
+  "hp": {
+    "hp": 84,
+    "dice": "8d10+40",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 7,
+      "riders": ""
+    },
+    "ref": {
+      "value": 9,
+      "riders": ""
+    },
+    "will": {
+      "value": 10,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [],
+    "dr": "10/cold iron or good",
+    "sr": "18",
+    "immune": [
+      {
+        "name": "electricity",
+        "riders": ""
+      },
+      {
+        "name": "fire",
+        "riders": ""
+      },
+      {
+        "name": "poison",
+        "riders": ""
+      }
+    ],
+    "resist": [
+      {
+        "name": "acid 10",
+        "riders": ""
+      },
+      {
+        "name": "cold 10",
+        "riders": ""
+      }
+    ],
+    "weaknesses": [],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "30 ft.",
+      "riders": ""
+    },
+    {
+      "name": "fly 50 ft.",
+      "riders": "(average)"
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "claws",
+        "count": 2,
+        "bonuses": [11],
+        "touch": false,
+        "damage": {
+          "dice": "1d6+1",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "2 claws +11 (1d6+1)"
+      }
+    ]
+  ],
+  "ranged": [],
+  "space": "",
+  "reach": "",
+  "specialAttacks": [
+    {
+      "name": "energy drain",
+      "riders": ""
+    },
+    {
+      "name": "profane gift",
+      "riders": ""
+    }
+  ],
+  "spellBlocks": [
+    {
+      "kind": "sla",
+      "caster": "",
+      "label": "Spell-Like Abilities",
+      "cl": 12,
+      "concentration": null,
+      "notes": "",
+      "levels": [
+        {
+          "level": "Constant",
+          "spells": [
+            {
+              "name": "detect good",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "tongues",
+              "riders": "",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "level": "At will",
+          "spells": [
+            {
+              "name": "charm monster",
+              "riders": "(DC 22)",
+              "count": 1
+            },
+            {
+              "name": "detect thoughts",
+              "riders": "(DC 20)",
+              "count": 1
+            },
+            {
+              "name": "ethereal jaunt",
+              "riders": "(self plus 50 lbs. of objects only)",
+              "count": 1
+            },
+            {
+              "name": "suggestion",
+              "riders": "(DC 21)",
+              "count": 1
+            },
+            {
+              "name": "greater teleport",
+              "riders": "(self plus 50 lbs. of objects only)",
+              "count": 1
+            },
+            {
+              "name": "vampiric touch",
+              "riders": "",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "level": "1/day",
+          "spells": [
+            {
+              "name": "dominate person",
+              "riders": "(DC 23)",
+              "count": 1
+            },
+            {
+              "name": "summon",
+              "riders": "(level 3, 1 babau 50%)",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "extra": []
+    }
+  ],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 13,
+    "dex": 17,
+    "con": 20,
+    "int": 18,
+    "wis": 14,
+    "cha": 27
+  },
+  "bab": 8,
+  "cmb": {
+    "value": 11,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 22,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "Agile Maneuvers",
+      "riders": ""
+    },
+    {
+      "name": "Combat Reflexes",
+      "riders": ""
+    },
+    {
+      "name": "Iron Will",
+      "riders": ""
+    },
+    {
+      "name": "Weapon Finesse",
+      "riders": ""
+    }
+  ],
+  "skills": [
+    {
+      "name": "Bluff",
+      "bonus": 27,
+      "riders": ""
+    },
+    {
+      "name": "Diplomacy",
+      "bonus": 19,
+      "riders": ""
+    },
+    {
+      "name": "Disguise",
+      "bonus": 19,
+      "riders": ""
+    },
+    {
+      "name": "Escape Artist",
+      "bonus": 11,
+      "riders": ""
+    },
+    {
+      "name": "Fly",
+      "bonus": 14,
+      "riders": ""
+    },
+    {
+      "name": "Intimidate",
+      "bonus": 16,
+      "riders": ""
+    },
+    {
+      "name": "Knowledge (local)",
+      "bonus": 15,
+      "riders": ""
+    },
+    {
+      "name": "Perception",
+      "bonus": 21,
+      "riders": ""
+    },
+    {
+      "name": "Sense Motive",
+      "bonus": 13,
+      "riders": ""
+    },
+    {
+      "name": "Stealth",
+      "bonus": 14,
+      "riders": ""
+    }
+  ],
+  "racialModifiers": "+8 Bluff, +8 Perception",
+  "languages": "Abyssal, Celestial, Common, Draconic; tongues, telepathy 100 ft.",
+  "sq": [
+    {
+      "name": "change shape",
+      "riders": "(alter self, Small or Medium humanoid)"
+    }
+  ],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [
+    {
+      "name": "Energy Drain",
+      "kind": "Su",
+      "text": "A succubus drains energy from a mortal she lures into an act of passion, such as a kiss. An unwilling victim must be grappled before the succubus can use this ability. The succubus's kiss bestows one negative level. The kiss also has the effect of a suggestion spell, asking the victim to accept another act of passion from the succubus. The victim must succeed on a DC 22 Will save to negate the suggestion. The DC is 22 for the Fortitude save to remove a negative level. These save DCs are Charisma-based."
+    },
+    {
+      "name": "Profane Gift",
+      "kind": "Su",
+      "text": "Once per day as a full-round action, a succubus may grant a profane gift to a willing humanoid creature by touching it for 1 full round. The target gains a +2 profane bonus to an ability score of his choice. A single creature may have no more than one profane gift from a succubus at a time. As long as the profane gift persists, the succubus can communicate telepathically with the target across any distance (and may use her suggestion spell-like ability through it). A profane gift is removed by dispel evil or dispel chaos. The succubus can remove it as well as a free action (causing 2d6 Charisma drain to the victim, no save)."
+    }
+  ],
+  "ecology": {
+    "environment": "any (Abyss)",
+    "organization": "solitary, pair, or harem (3-12)",
+    "treasure": "double"
+  },
+  "warnings": []
+}

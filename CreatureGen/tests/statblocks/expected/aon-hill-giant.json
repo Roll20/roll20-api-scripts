@@ -1,0 +1,214 @@
+{
+  "name": "Hill Giant",
+  "cr": "7",
+  "mr": null,
+  "xp": 3200,
+  "flavour": "This hunched giant exudes power and a crude, stupid anger, its filthy fur clothing bespeaking a brutish and backwoods lifestyle.",
+  "source": "Pathfinder RPG Bestiary pg. 150",
+  "classes": "",
+  "alignment": "CE",
+  "size": "Large",
+  "type": "humanoid (giant)",
+  "init": -1,
+  "senses": [
+    {
+      "name": "low-light vision",
+      "riders": ""
+    }
+  ],
+  "perception": 6,
+  "aura": [],
+  "ac": {
+    "ac": 21,
+    "touch": 8,
+    "flatFooted": 21,
+    "details": "+4 armor, -1 Dex, +9 natural, -1 size"
+  },
+  "hp": {
+    "hp": 85,
+    "dice": "10d8+40",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 11,
+      "riders": ""
+    },
+    "ref": {
+      "value": 2,
+      "riders": ""
+    },
+    "will": {
+      "value": 3,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [
+      {
+        "name": "rock catching",
+        "riders": ""
+      }
+    ],
+    "dr": "",
+    "sr": "",
+    "immune": [],
+    "resist": [],
+    "weaknesses": [],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "40 ft.",
+      "riders": "(30 ft. in armor)"
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "greatclub",
+        "count": 1,
+        "bonuses": [14, 9],
+        "touch": false,
+        "damage": {
+          "dice": "2d8+10",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "greatclub +14/+9 (2d8+10)"
+      }
+    ],
+    [
+      {
+        "name": "slams",
+        "count": 2,
+        "bonuses": [13],
+        "touch": false,
+        "damage": {
+          "dice": "1d8+7",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "2 slams +13 (1d8+7)"
+      }
+    ]
+  ],
+  "ranged": [
+    [
+      {
+        "name": "rock",
+        "count": 1,
+        "bonuses": [6],
+        "touch": false,
+        "damage": {
+          "dice": "1d8+10",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "rock +6 (1d8+10)"
+      }
+    ]
+  ],
+  "space": "10 ft.",
+  "reach": "10 ft.",
+  "specialAttacks": [
+    {
+      "name": "rock throwing",
+      "riders": "(120 ft.)"
+    }
+  ],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 25,
+    "dex": 8,
+    "con": 19,
+    "int": 6,
+    "wis": 10,
+    "cha": 7
+  },
+  "bab": 7,
+  "cmb": {
+    "value": 15,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 24,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "Cleave",
+      "riders": ""
+    },
+    {
+      "name": "Intimidating Prowess",
+      "riders": ""
+    },
+    {
+      "name": "Martial Weapon Proficiency",
+      "riders": "(greatclub)"
+    },
+    {
+      "name": "Power Attack",
+      "riders": ""
+    },
+    {
+      "name": "Weapon Focus",
+      "riders": "(greatclub)"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Climb",
+      "bonus": 10,
+      "riders": ""
+    },
+    {
+      "name": "Intimidate",
+      "bonus": 12,
+      "riders": ""
+    },
+    {
+      "name": "Perception",
+      "bonus": 6,
+      "riders": ""
+    }
+  ],
+  "racialModifiers": "",
+  "languages": "Giant",
+  "sq": [],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [],
+  "ecology": {
+    "environment": "temperate hills",
+    "organization": "solitary, gang (2-5), band (6-8), raiding party (9-12 plus 1d4 dire wolves), or tribe (13-30 plus 35% noncombatants plus 1 barbarian or fighter chief of 4th-6th level, 11-16 dire wolves, 1-4 ogres, and 13-20 orc slaves)",
+    "treasure": "standard (hide armor, greatclub, other treasure)"
+  },
+  "warnings": []
+}

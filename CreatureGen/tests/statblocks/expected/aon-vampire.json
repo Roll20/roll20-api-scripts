@@ -1,0 +1,452 @@
+{
+  "name": "Vampire",
+  "cr": "9",
+  "mr": null,
+  "xp": 6400,
+  "flavour": "This alluring, raven-haired beauty casually wipes a trickle of blood from a pale cheek, then smiles to reveal needle-sharp fangs.",
+  "source": "Pathfinder RPG Bestiary pg. 270",
+  "classes": "Female human vampire sorcerer 8",
+  "alignment": "CE",
+  "size": "Medium",
+  "type": "undead (augmented humanoid)",
+  "init": 8,
+  "senses": [
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    }
+  ],
+  "perception": 21,
+  "aura": [],
+  "ac": {
+    "ac": 23,
+    "touch": 17,
+    "flatFooted": 18,
+    "details": "+2 deflection, +4 Dex, +1 dodge, +6 natural"
+  },
+  "hp": {
+    "hp": 102,
+    "dice": "8d6+72",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 13,
+      "riders": ""
+    },
+    "ref": {
+      "value": 11,
+      "riders": ""
+    },
+    "will": {
+      "value": 12,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [
+      {
+        "name": "channel resistance +4",
+        "riders": ""
+      }
+    ],
+    "dr": "10/magic and silver",
+    "sr": "",
+    "immune": [
+      {
+        "name": "undead traits",
+        "riders": ""
+      }
+    ],
+    "resist": [
+      {
+        "name": "cold 10",
+        "riders": ""
+      },
+      {
+        "name": "electricity 10",
+        "riders": ""
+      }
+    ],
+    "weaknesses": [
+      {
+        "name": "vampire weaknesses",
+        "riders": ""
+      }
+    ],
+    "regeneration": "",
+    "fastHealing": "5"
+  },
+  "speed": [
+    {
+      "name": "30 ft.",
+      "riders": ""
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "slam",
+        "count": 1,
+        "bonuses": [8],
+        "touch": false,
+        "damage": {
+          "dice": "1d4+4",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": ["energy drain"]
+        },
+        "text": "slam +8 (1d4+4 plus energy drain)"
+      }
+    ]
+  ],
+  "ranged": [],
+  "space": "",
+  "reach": "",
+  "specialAttacks": [
+    {
+      "name": "blood drain",
+      "riders": ""
+    },
+    {
+      "name": "children of the night",
+      "riders": ""
+    },
+    {
+      "name": "create spawn",
+      "riders": ""
+    },
+    {
+      "name": "dominate",
+      "riders": "(DC 22)"
+    },
+    {
+      "name": "energy drain",
+      "riders": "(2 levels, DC 22)"
+    }
+  ],
+  "spellBlocks": [
+    {
+      "kind": "sla",
+      "caster": "",
+      "label": "Spell-Like Abilities",
+      "cl": 8,
+      "concentration": null,
+      "notes": "+7 touch",
+      "levels": [
+        {
+          "level": "11/day",
+          "spells": [
+            {
+              "name": "grave touch",
+              "riders": "",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "extra": []
+    },
+    {
+      "kind": "spells",
+      "caster": "Sorcerer",
+      "label": "Spells Known",
+      "cl": 8,
+      "concentration": null,
+      "notes": "+8 ranged touch",
+      "levels": [
+        {
+          "level": "4th (5/day)",
+          "spells": [
+            {
+              "name": "greater invisibility",
+              "riders": "",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "level": "3rd (5/day)",
+          "spells": [
+            {
+              "name": "dispel magic",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "fireball",
+              "riders": "(DC 21)",
+              "count": 1
+            },
+            {
+              "name": "vampiric touch",
+              "riders": "",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "level": "2nd (8/day)",
+          "spells": [
+            {
+              "name": "false life",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "invisibility",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "scorching ray",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "web",
+              "riders": "(DC 20)",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "level": "1st (8/day)",
+          "spells": [
+            {
+              "name": "burning hands",
+              "riders": "(DC 19)",
+              "count": 1
+            },
+            {
+              "name": "chill touch",
+              "riders": "(DC 19)",
+              "count": 1
+            },
+            {
+              "name": "disguise self",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "expeditious retreat",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "mage armor",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "magic missile",
+              "riders": "",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "level": "0",
+          "spells": [
+            {
+              "name": "acid splash",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "detect magic",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "light",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "mage hand",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "mending",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "message",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "open/close",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "read magic",
+              "riders": "",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "extra": ["Bloodline undead"]
+    }
+  ],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 16,
+    "dex": 18,
+    "con": null,
+    "int": 14,
+    "wis": 16,
+    "cha": 26
+  },
+  "bab": 4,
+  "cmb": {
+    "value": 7,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 24,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "AlertnessB",
+      "riders": ""
+    },
+    {
+      "name": "Blind-Fight",
+      "riders": ""
+    },
+    {
+      "name": "Combat Casting",
+      "riders": ""
+    },
+    {
+      "name": "Combat ReflexesB",
+      "riders": ""
+    },
+    {
+      "name": "DodgeB",
+      "riders": ""
+    },
+    {
+      "name": "Eschew Materials",
+      "riders": ""
+    },
+    {
+      "name": "Extend Spell",
+      "riders": ""
+    },
+    {
+      "name": "Improved InitiativeB",
+      "riders": ""
+    },
+    {
+      "name": "Lightning ReflexesB",
+      "riders": ""
+    },
+    {
+      "name": "Silent Spell",
+      "riders": ""
+    },
+    {
+      "name": "Still Spell",
+      "riders": ""
+    },
+    {
+      "name": "ToughnessB",
+      "riders": ""
+    },
+    {
+      "name": "Weapon Finesse",
+      "riders": ""
+    }
+  ],
+  "skills": [
+    {
+      "name": "Bluff",
+      "bonus": 27,
+      "riders": ""
+    },
+    {
+      "name": "Knowledge (arcana)",
+      "bonus": 13,
+      "riders": ""
+    },
+    {
+      "name": "Knowledge (religion)",
+      "bonus": 10,
+      "riders": ""
+    },
+    {
+      "name": "Perception",
+      "bonus": 21,
+      "riders": ""
+    },
+    {
+      "name": "Sense Motive",
+      "bonus": 13,
+      "riders": ""
+    },
+    {
+      "name": "Spellcraft",
+      "bonus": 13,
+      "riders": ""
+    },
+    {
+      "name": "Stealth",
+      "bonus": 12,
+      "riders": ""
+    },
+    {
+      "name": "Use Magic Device",
+      "bonus": 19,
+      "riders": ""
+    }
+  ],
+  "racialModifiers": "+8 Bluff, +8 Perception, +8 Sense Motive, +8 Stealth",
+  "languages": "Abyssal, Common, Draconic",
+  "sq": [
+    {
+      "name": "change shape",
+      "riders": "(dire bat or wolf, beast shape II)"
+    },
+    {
+      "name": "gaseous form",
+      "riders": ""
+    },
+    {
+      "name": "shadowless",
+      "riders": ""
+    },
+    {
+      "name": "spider climb",
+      "riders": ""
+    }
+  ],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [],
+  "ecology": {
+    "environment": "any",
+    "organization": "solitary or family (vampire plus 2-8 spawn)",
+    "treasure": "NPC gear (cloak of resistance +3, headband of alluring charisma +4, ring of protection +2)"
+  },
+  "warnings": []
+}

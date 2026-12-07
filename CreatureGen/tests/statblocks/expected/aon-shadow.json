@@ -1,0 +1,183 @@
+{
+  "name": "Shadow",
+  "cr": "3",
+  "mr": null,
+  "xp": 800,
+  "flavour": "Barely seen out of the corner of the eye, this wisp of shadow is vaguely humanoid in outline and writhes with unholy life.",
+  "source": "Pathfinder RPG Bestiary pg. 245",
+  "classes": "",
+  "alignment": "CE",
+  "size": "Medium",
+  "type": "undead (incorporeal)",
+  "init": 2,
+  "senses": [
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    }
+  ],
+  "perception": 8,
+  "aura": [],
+  "ac": {
+    "ac": 15,
+    "touch": 15,
+    "flatFooted": 12,
+    "details": "+2 deflection, +2 Dex, +1 dodge"
+  },
+  "hp": {
+    "hp": 19,
+    "dice": "3d8+6",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 3,
+      "riders": ""
+    },
+    "ref": {
+      "value": 3,
+      "riders": ""
+    },
+    "will": {
+      "value": 4,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [
+      {
+        "name": "incorporeal",
+        "riders": ""
+      },
+      {
+        "name": "channel resistance +2",
+        "riders": ""
+      }
+    ],
+    "dr": "",
+    "sr": "",
+    "immune": [
+      {
+        "name": "undead traits",
+        "riders": ""
+      }
+    ],
+    "resist": [],
+    "weaknesses": [],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "fly 40 ft.",
+      "riders": "(good)"
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "incorporeal touch",
+        "count": 1,
+        "bonuses": [4],
+        "touch": false,
+        "damage": {
+          "dice": "1d6",
+          "type": "Strength damage",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "incorporeal touch +4 (1d6 Strength damage)"
+      }
+    ]
+  ],
+  "ranged": [],
+  "space": "",
+  "reach": "",
+  "specialAttacks": [
+    {
+      "name": "create spawn",
+      "riders": ""
+    }
+  ],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": null,
+    "dex": 14,
+    "con": null,
+    "int": 6,
+    "wis": 12,
+    "cha": 15
+  },
+  "bab": 2,
+  "cmb": {
+    "value": 4,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 17,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "Dodge",
+      "riders": ""
+    },
+    {
+      "name": "Skill Focus",
+      "riders": "(Perception)"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Fly",
+      "bonus": 11,
+      "riders": ""
+    },
+    {
+      "name": "Perception",
+      "bonus": 8,
+      "riders": ""
+    },
+    {
+      "name": "Stealth",
+      "bonus": 8,
+      "riders": "(+12 in dim light, +4 in bright light)"
+    }
+  ],
+  "racialModifiers": "+4 Stealth in dim light (-4 in bright light)",
+  "languages": "",
+  "sq": [],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [
+    {
+      "name": "Create Spawn",
+      "kind": "Su",
+      "text": "A humanoid creature killed by a shadow's Strength damage becomes a shadow under the control of its killer in 1d4 rounds."
+    },
+    {
+      "name": "Strength Damage",
+      "kind": "Su",
+      "text": "A shadow's touch deals 1d6 points of Strength damage to a living creature. This is a negative energy effect. A creature dies if this Strength damage equals or exceeds its actual Strength score."
+    }
+  ],
+  "ecology": {
+    "environment": "any",
+    "organization": "solitary, pair, gang (3-6), or swarm (7-12)",
+    "treasure": "standard"
+  },
+  "warnings": []
+}

@@ -1,0 +1,182 @@
+{
+  "name": "Troll",
+  "cr": "5",
+  "mr": null,
+  "xp": 1600,
+  "flavour": "This tall creature has rough, green hide. Its hands end in claws, and its bestial face has a hideous, tusked underbite.",
+  "source": "Pathfinder RPG Bestiary pg. 268",
+  "classes": "",
+  "alignment": "CE",
+  "size": "Large",
+  "type": "humanoid (giant)",
+  "init": 2,
+  "senses": [
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    },
+    {
+      "name": "low-light vision",
+      "riders": ""
+    },
+    {
+      "name": "scent",
+      "riders": ""
+    }
+  ],
+  "perception": 8,
+  "aura": [],
+  "ac": {
+    "ac": 16,
+    "touch": 11,
+    "flatFooted": 14,
+    "details": "+2 Dex, +5 natural, -1 size"
+  },
+  "hp": {
+    "hp": 63,
+    "dice": "6d8+36",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 11,
+      "riders": ""
+    },
+    "ref": {
+      "value": 4,
+      "riders": ""
+    },
+    "will": {
+      "value": 3,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [],
+    "dr": "",
+    "sr": "",
+    "immune": [],
+    "resist": [],
+    "weaknesses": [],
+    "regeneration": "5 (acid or fire)",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "30 ft.",
+      "riders": ""
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "bite",
+        "count": 1,
+        "bonuses": [8],
+        "touch": false,
+        "damage": {
+          "dice": "1d8+5",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "bite +8 (1d8+5)"
+      },
+      {
+        "name": "claws",
+        "count": 2,
+        "bonuses": [8],
+        "touch": false,
+        "damage": {
+          "dice": "1d6+5",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "2 claws +8 (1d6+5)"
+      }
+    ]
+  ],
+  "ranged": [],
+  "space": "10 ft.",
+  "reach": "10 ft.",
+  "specialAttacks": [
+    {
+      "name": "rend",
+      "riders": "(2 claws, 1d6+7)"
+    }
+  ],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 21,
+    "dex": 14,
+    "con": 23,
+    "int": 6,
+    "wis": 9,
+    "cha": 6
+  },
+  "bab": 4,
+  "cmb": {
+    "value": 10,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 22,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "Intimidating Prowess",
+      "riders": ""
+    },
+    {
+      "name": "Iron Will",
+      "riders": ""
+    },
+    {
+      "name": "Skill Focus",
+      "riders": "(Perception)"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Intimidate",
+      "bonus": 9,
+      "riders": ""
+    },
+    {
+      "name": "Perception",
+      "bonus": 8,
+      "riders": ""
+    }
+  ],
+  "racialModifiers": "",
+  "languages": "Giant",
+  "sq": [],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [],
+  "ecology": {
+    "environment": "cold mountains",
+    "organization": "solitary or gang (2-4)",
+    "treasure": "standard"
+  },
+  "warnings": []
+}

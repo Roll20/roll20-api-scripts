@@ -1,0 +1,24 @@
+Skeleton, Human Skeleton
+The pile of bones suddenly stirs, rising up to take on a human shape. Its long, bony fingers reach out to claw at the living.
+Human Skeleton CR 1/3
+Source Pathfinder RPG Bestiary pg. 250
+XP 135
+NE Medium undead
+Init +6; Senses darkvision 60 ft.; Perception +0
+Defense
+AC 16, touch 12, flat-footed 14 (+2 armor, +2 Dex, +2 natural)
+hp 4 (1d8)
+Fort +0, Ref +2, Will +2
+DR 5/bludgeoning; Immune cold, undead traits
+Offense
+Speed 30 ft.
+Melee broken scimitar +0 (1d6), claw –3 (1d4+1) or 2 claws +2 (1d4+2)
+Statistics
+Str 15, Dex 14, Con —, Int —, Wis 10, Cha 10
+Base Atk +0; CMB +2; CMD 14
+Feats Improved InitiativeB
+Gear broken chain shirt, broken scimitar
+Ecology
+Environment any
+Organization any
+Treasure none

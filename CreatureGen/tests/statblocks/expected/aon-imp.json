@@ -1,0 +1,280 @@
+{
+  "name": "Imp",
+  "cr": "2",
+  "mr": null,
+  "xp": 600,
+  "flavour": "Fiendish wings and a whipping scorpion-like tail lash behind this diminutive, red-skinned nuisance.",
+  "source": "Pathfinder RPG Bestiary pg. 78",
+  "classes": "",
+  "alignment": "LE",
+  "size": "Tiny",
+  "type": "outsider (devil, evil, extraplanar, lawful)",
+  "init": 3,
+  "senses": [
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    },
+    {
+      "name": "detect good",
+      "riders": ""
+    },
+    {
+      "name": "detect magic",
+      "riders": ""
+    },
+    {
+      "name": "see in darkness",
+      "riders": ""
+    }
+  ],
+  "perception": 7,
+  "aura": [],
+  "ac": {
+    "ac": 17,
+    "touch": 16,
+    "flatFooted": 13,
+    "details": "+3 Dex, +1 dodge, +1 natural, +2 size"
+  },
+  "hp": {
+    "hp": 16,
+    "dice": "3d10",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 1,
+      "riders": ""
+    },
+    "ref": {
+      "value": 6,
+      "riders": ""
+    },
+    "will": {
+      "value": 4,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [],
+    "dr": "5/good or silver",
+    "sr": "",
+    "immune": [
+      {
+        "name": "fire",
+        "riders": ""
+      },
+      {
+        "name": "poison",
+        "riders": ""
+      }
+    ],
+    "resist": [
+      {
+        "name": "acid 10",
+        "riders": ""
+      },
+      {
+        "name": "cold 10",
+        "riders": ""
+      }
+    ],
+    "weaknesses": [],
+    "regeneration": "",
+    "fastHealing": "2"
+  },
+  "speed": [
+    {
+      "name": "20 ft.",
+      "riders": ""
+    },
+    {
+      "name": "fly 50 ft.",
+      "riders": "(perfect)"
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "sting",
+        "count": 1,
+        "bonuses": [8],
+        "touch": false,
+        "damage": {
+          "dice": "1d4",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": ["poison"]
+        },
+        "text": "sting +8 (1d4 plus poison)"
+      }
+    ]
+  ],
+  "ranged": [],
+  "space": "2-1/2 ft.",
+  "reach": "0 ft.",
+  "specialAttacks": [],
+  "spellBlocks": [
+    {
+      "kind": "sla",
+      "caster": "",
+      "label": "Spell-Like Abilities",
+      "cl": 6,
+      "concentration": null,
+      "notes": "",
+      "levels": [
+        {
+          "level": "Constant",
+          "spells": [
+            {
+              "name": "detect good",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "detect magic",
+              "riders": "",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "level": "At will",
+          "spells": [
+            {
+              "name": "invisibility",
+              "riders": "(self only)",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "level": "1/day",
+          "spells": [
+            {
+              "name": "augury",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "suggestion",
+              "riders": "(DC 15)",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "level": "1/week",
+          "spells": [
+            {
+              "name": "commune",
+              "riders": "(6 questions, CL 12th)",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "extra": []
+    }
+  ],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 10,
+    "dex": 17,
+    "con": 10,
+    "int": 13,
+    "wis": 12,
+    "cha": 14
+  },
+  "bab": 3,
+  "cmb": {
+    "value": 1,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 15,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "Dodge",
+      "riders": ""
+    },
+    {
+      "name": "Weapon Finesse",
+      "riders": ""
+    }
+  ],
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "bonus": 9,
+      "riders": ""
+    },
+    {
+      "name": "Bluff",
+      "bonus": 8,
+      "riders": ""
+    },
+    {
+      "name": "Fly",
+      "bonus": 21,
+      "riders": ""
+    },
+    {
+      "name": "Knowledge (arcana)",
+      "bonus": 7,
+      "riders": ""
+    },
+    {
+      "name": "Knowledge (planes)",
+      "bonus": 7,
+      "riders": ""
+    },
+    {
+      "name": "Perception",
+      "bonus": 7,
+      "riders": ""
+    },
+    {
+      "name": "Spellcraft",
+      "bonus": 7,
+      "riders": ""
+    }
+  ],
+  "racialModifiers": "",
+  "languages": "Common, Infernal",
+  "sq": [
+    {
+      "name": "change shape",
+      "riders": "(boar, giant spider, rat, or raven, beast shape I)"
+    }
+  ],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [
+    {
+      "name": "Poison",
+      "kind": "Ex",
+      "text": "Sting—injury; save Fort DC 13; frequency 1/round for 6 rounds; effect 1d2 Dex; cure 1 save. The save DC is Constitution-based, and includes a +2 racial bonus."
+    }
+  ],
+  "ecology": {
+    "environment": "any (Hell)",
+    "organization": "solitary, pair, or flock (3-10)",
+    "treasure": "standard"
+  },
+  "warnings": []
+}

@@ -1,0 +1,30 @@
+Kobold
+This short, reptilian humanoid has scaled skin, a snout filled with tiny teeth, and a long tail.
+Kobold CR 1/4
+Source Pathfinder RPG Bestiary pg. 183
+XP 100
+Kobold warrior 1
+LE Small humanoid (reptilian)
+Init +1; Senses darkvision 60 ft.; Perception +5
+Defense
+AC 15, touch 12, flat-footed 14 (+2 armor, +1 Dex, +1 natural, +1 size)
+hp 5 (1d10)
+Fort +2, Ref +1, Will –1
+Weaknesses light sensitivity
+Offense
+Speed 30 ft.
+Melee spear +1 (1d6–1)
+Ranged sling +3 (1d3-1)
+Statistics
+Str 9, Dex 13, Con 10, Int 10, Wis 9, Cha 8
+Base Atk +1; CMB –1; CMD 10
+Feats Skill Focus (Perception)
+Skills Craft (trapmaking) +6, Perception +5, Stealth +5; Racial Modifiers +2 Craft (trapmaking), +2 Perception, +2 Profession (miner)
+Languages Draconic
+SQ crafty
+Ecology
+Environment temperate underground or deep forest
+Organization solitary, gang (2–4), nest (5–30 plus equal number of noncombatants, 1 sergeant of 3rd level per 20 adults, and 1 leader of 4th–6th level), or tribe (31–300 plus 35% noncombatants, 1 sergeant of 3rd level per 20 adults, 2 lieutenants of 4th level, 1 leader of 6th–8th level, and 5–16 dire rats)
+Treasure NPC gear (leather armor, spear, sling, other treasure)
+Special Abilities
+Crafty (Ex) Craft (trapmaking) and Stealth are always class skills for a kobold.
