@@ -1,80 +1,93 @@
-# It's A Trap! - D&D 5E Generic
+# It's a Trap! - D&D 5E Generic
 
-_v3.2 Updates:_
+A trap theme for **It's a Trap!** that runs traps by D&D 5th edition rules. It rolls a trap's attacks and saving throws against each victim's character sheet, rolls the damage by type, and tells It's a Trap! what happened, so that actions on the trap can wait for a hit, a miss, a failed save or a passed save.
 
-* Implemented automatic character sheet detection.
-* User can also manually select which character sheet is being used in-game.
-* User can specify custom sheet and its attributes in-game.
+Version 4.0.0 needs It's a Trap! 4.0.0 or later.
 
-This is a trap theme to support any campaign using D&D 5th Edition rules.
-By default, it will automatically detect which character sheet you're using,
-but if needed, you can also specify which sheet the script is using from the
-theme-specific trap properties.
+## What's new in 4.0.0
 
-This currently supports the following D&D 5E character sheets:
+- **Both D&D sheets.** The D&D 2014 sheet and the D&D 2024 sheet are detected on their own. The Community and Shaped sheets still work, and you can name the attributes of any other sheet.
+- **Damage types.** Write damage as dice and a type, such as `2d6 acid + 1d6 necrotic`. Each type is rolled and reported on its own, so resistances are easy to apply.
+- **Ordered steps.** A trap can make an attack, then ask for a saving throw, and each step can depend on the one before. The blighted bulb below is the example.
+- **Checked dice.** A dice expression that Roll20 can't roll is refused when you enter it, not when the trap goes off.
+- **Clear outcomes.** It's a Trap! receives the outcome of every step and the damage by type, so other Mods and the trap's own actions can respond.
+- **Readable errors.** If a sheet can't be read (a blank AC, say), the GM is told which value was missing and the trap reports an error rather than a miss.
 
-* Roll20 Official
-* Community
-* Shaped
+Traps made with 3.x (one attack or one save, and one damage expression) work as before.
 
-## Theme-specific properties
-The following trap properties are specific to this trap theme script.
+## Sheets
+
+The theme looks at your game to decide which sheet it uses:
+
+| Sheet                       | Detected by                                       |
+| --------------------------- | ------------------------------------------------- |
+| D&D 2024                    | the sheet's `store` attribute                     |
+| D&D 2014 (D&D 5E by Roll20) | the sheet's `appliedUpdates` attribute            |
+| Community                   | its `strength_save_prof` (and similar) attributes |
+| Shaped                      | the `character_sheet` attribute                   |
+
+To choose the sheet yourself, open any trap in TrapMaker and set **Character Sheet**. The choice applies to the whole game. Choose **custom** to enter your own attribute names for AC, the six saving throws, Perception and passive Perception.
+
+The D&D 2024 sheet is read through Roll20's `getSheetItem`, which needs the Experimental API server.
+
+## Theme properties
+
+These appear in TrapMaker under the theme's section.
 
 ### Character Sheet
-Manually specify which character sheet your game is using. By default, this
-will try to auto-detect your character sheet.
 
-You can also specify that you are using a custom character sheet. If you do so,
-an additional property will appear under this one to specify the attribute
-names used for the custom sheet.
+The sheet your game uses. Leave it on Auto-detect unless the detection is wrong.
 
-### Attack Bonus
-The modifier for the trap's attack roll, if it makes an attack roll.
+### Attack Bonus, Damage, Miss - Half Damage, Saving Throw
 
-### Damage
-A dice expression for the damage dealt by the trap on a hit. This does not
-take any damage resistances or immunities into account. Neither does it
-actually subtract the hit points. You'll have to do that manually.
+The 3.x properties, for a trap with one attack or one save. Damage can now include types: `1d8 piercing + 1d4 poison`.
 
-### Miss - Half Damage
-This property specifies whether victims of the trap will still take half damage,
-even if they avoided the trap. This does not take into account any special
-abilities such as _Evasion_.
+### Add Step
 
-### Saving Throw
-This property allows you to configure a saving throw for the trap which is
-rolled automatically for each affected character.
+Adds a step to the trap. Steps run in order for each victim. The first time you add a step, the trap's 3.x attack or save becomes step 1.
 
-The first prompt asks for which saving throw to use.
+| Prompt                  | What it means                                                                                      |
+| ----------------------- | -------------------------------------------------------------------------------------------------- |
+| Step                    | `attack` (rolls against AC), `save` (the victim makes a saving throw) or `damage` (always applies) |
+| Runs                    | `always`, or only after the step before had a `hit`, `miss`, `saveFailed` or `savePassed`          |
+| Attack bonus or save DC | the trap's attack bonus, or the DC of the save                                                     |
+| Save ability            | `str`, `dex`, `con`, `int`, `wis` or `cha`, for a save                                             |
+| Damage                  | dice and type, such as `2d6 acid + 1d6 necrotic`                                                   |
+| On a miss or a save     | `none`, or `half` for half damage (rounded down)                                                   |
+| Hide the save result    | `yes` whispers the save to the GM only                                                             |
 
-The second prompt asks for the saving throw's DC.
+A natural 20 always hits and a natural 1 always misses.
 
-The third prompt asks whether the result of the saving throw should be visible
-only to the GM, hidden from the players.
+### Remove Step
+
+Removes a step by its number.
 
 ### Passive Detection DC
-This property specifies the passive Perception score needed for a character to
-passively detect the trap.
 
-## Help
+The passive Perception a character needs to spot the trap.
 
-My scripts are provided 'as-is', without warranty of any kind, expressed or implied.
+## Example: the blighted bulb
 
-That said, if you experience any issues while using this script,
-need help using it, or if you have a neat suggestion for a new feature,
-please shoot me a PM:
-https://app.roll20.net/users/46544/ada-l
+A blighted bulb bursts when touched. It makes an attack (+5) that deals `2d6 acid + 1d6 necrotic`. A creature it hits must then make a DC 13 Constitution save, taking `2d6 poison` on a failure or half on a success.
 
-When messaging me about an issue, please be sure to include any error messages that
-appear in your API Console Log, any configurations you've got set up for the
-script in the VTT, and any options you've got set up for the script on your
-game's API Scripts page. The more information you provide me, the better the
-chances I'll be able to help.
+1. Make the trap in TrapMaker.
+2. **Add Step**: `attack`, `always`, `5`, (any ability), `2d6 acid + 1d6 necrotic`, `none`, `no`.
+3. **Add Step**: `save`, `hit`, `13`, `con`, `2d6 poison`, `half`, `no`.
 
-## Show Support
+To mark the creature as poisoned on a failed save, give the trap an API command that applies the condition to `VICTIM_ID`, and answer **Run it when** with "Failed the save".
 
-If you would like to show your appreciation and support for the work I do in writing,
-updating, maintaining, and providing tech support my API scripts,
-please consider buying one of my art packs from the Roll20 marketplace:
+## What the theme reports
 
-https://marketplace.roll20.net/browse/publisher/165/ada-lindberg
+For each victim, It's a Trap! receives:
+
+- `outcome`: the last step's result (`hit`, `miss`, `savePassed`, `saveFailed`, `affected` or `error`)
+- `steps`: every step's result in order
+- `damage`: a list of `{ amount, type }`
+- `roll`, `ac`, `save`, `dc`: the last attack or save
+- `details`: the chat text of each step
+
+The theme does not change hit points or apply resistances. Pair it with a Mod that does, listening for It's a Trap!'s `outcome` event.
+
+## Credits
+
+Ada Lindberg wrote the original theme. MidNiteShadow7 wrote version 4.0.0.
