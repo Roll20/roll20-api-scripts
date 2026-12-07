@@ -5,7 +5,7 @@
  * Name: GMEyesOnly
  * Script: GMEyesOnly.js
  * Version: 1.0.0
- * Built: 2026-11-23T23:18:59.800Z
+ * Built: 2026-12-06T19:48:13.807Z
  */
 const GMEyesOnlyMod = (() => {
   'use strict';
@@ -52,6 +52,9 @@ const GMEyesOnlyMod = (() => {
   const HANDOUT_LOG_NAME = 'GMEyesOnly - Secret Rolls Log';
   const HANDOUT_TRAY_NAME = 'GMEyesOnly - Secret Dice Tray';
   const HANDOUT_SUPER_TRAY_NAME = 'GMEyesOnly - Super-Secret Dice Tray';
+  // Journal icon (the handouts' avatar): the 100 px purple icon in Roll20's file store
+  const HANDOUT_ICON_PATH = '/images/509621163/h8t4r26_J6tNBW2QErNouw/';
+  const HANDOUT_ICON = `https://files.d20.io${HANDOUT_ICON_PATH}thumb.webp`;
 
   const AUTHOR_LINKS = {
     maintainer: {
@@ -612,6 +615,253 @@ const GMEyesOnlyMod = (() => {
     ].join('');
   }
 
+  // Reading sheets: modifiers by name on any sheet, the D&D 2024 sheet's
+  // "store" attribute, and D&D 5e death saves.
+  //
+  // Mods cannot use @{...} inside /sr (Roll20 drops the roll silently), so every
+  // modifier is read here and sent as a plain number.
+
+  /**
+   * Finds a character's attribute by name, whatever its case.
+   *
+   * @param {string} charId Character ID.
+   * @param {string} name Attribute name.
+   * @returns {object|null} Roll20 attribute.
+   */
+  function findAttribute(charId, name) {
+    const exact = findObjs({ _type: 'attribute', _characterid: charId, name });
+    if (exact.length) {
+      return exact[0];
+    }
+    const wanted = name.toLowerCase();
+    return (
+      findObjs({ _type: 'attribute', _characterid: charId }).find(
+        (a) => toText(a.get('name')).toLowerCase() === wanted
+      ) || null
+    );
+  }
+
+  /**
+   * Returns the D&D 2024 sheet's store, or null for other sheets.
+   *
+   * @param {string} charId Character ID.
+   * @returns {object|null} Store contents.
+   */
+  function readStore(charId) {
+    const attr = findObjs({ _type: 'attribute', _characterid: charId, name: BEACON_STORE_ATTR })[0];
+    if (!attr) {
+      return null;
+    }
+    let value = attr.get('current');
+    if (typeof value === 'string') {
+      try {
+        value = JSON.parse(value);
+      } catch {
+        return null;
+      }
+    }
+    return isRecord(value) ? value : null;
+  }
+
+  /**
+   * Reads one value from a sheet: getSheetItem (D&D 2024 and other Beacon
+   * sheets, sandbox v1.5), then getAttrByName, then the attribute itself.
+   *
+   * @param {string} charId Character ID.
+   * @param {string} name Sheet name.
+   * @returns {Promise<*>} Value, or undefined.
+   */
+  async function readValue(charId, name) {
+    if (typeof getSheetItem === 'function') {
+      try {
+        const v = await getSheetItem(charId, name);
+        if (v !== undefined && v !== null && v !== '') {
+          return v;
+        }
+      } catch (err) {
+        log(`${SCRIPT_NAME}: getSheetItem(${name}) failed: ${err?.message || err}`);
+      }
+    }
+    if (typeof getAttrByName === 'function') {
+      try {
+        const v = getAttrByName(charId, name);
+        if (v !== undefined && v !== null && v !== '') {
+          return v;
+        }
+      } catch {
+        // A sheet without this name.
+      }
+    }
+    const attr = findAttribute(charId, name);
+    const v = attr ? attr.get('current') : undefined;
+    return v === '' ? undefined : v;
+  }
+
+  /**
+   * Reads the first of several names that holds a number.
+   *
+   * @param {string} charId Character ID.
+   * @param {string[]} names Sheet names in order.
+   * @returns {Promise<{value: number, name: string}|null>} Number and where it came from.
+   */
+  async function readFirstNumber(charId, names = []) {
+    for (const name of names) {
+      const n = toNumber(await readValue(charId, name));
+      if (n !== null) {
+        return { value: Math.trunc(n), name };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Says whether a character is an NPC on a D&D sheet.
+   *
+   * @param {string} charId Character ID.
+   * @returns {Promise<boolean>} True for NPCs.
+   */
+  async function isNpc(charId) {
+    const n = toNumber(await readValue(charId, 'npc'));
+    if (n !== null) {
+      return n > 0;
+    }
+    const store = readStore(charId);
+    return store?.settings?.layoutState === 'Stat Block';
+  }
+
+  /**
+   * Works out a roll's modifier for a character.
+   *
+   * @param {object} roll Pack roll.
+   * @param {string} [charId] Character ID.
+   * @returns {Promise<{mod: number, base: number, found: boolean, name: string}>} Modifier, the base added for passive values, whether the sheet had it, and its sheet name.
+   */
+  async function rollModifier(roll, charId) {
+    const base = roll.base ?? 0;
+    if (!charId || (!roll.mod && !roll.npc && !roll.fallback)) {
+      return { mod: 0, base, found: false, name: '' };
+    }
+    const npc = roll.npc ? await isNpc(charId) : false;
+    if (npc) {
+      const hit = await readFirstNumber(charId, roll.npc);
+      if (hit) {
+        return { mod: hit.value, base, found: true, name: hit.name };
+      }
+    }
+    const hit = await readFirstNumber(charId, roll.mod || []);
+    if (hit) {
+      return { mod: hit.value, base, found: true, name: hit.name };
+    }
+    const fb = await readFirstNumber(charId, roll.fallback || []);
+    if (fb) {
+      return { mod: fb.value, base: roll.fallbackBase ?? base, found: true, name: fb.name };
+    }
+    return { mod: 0, base, found: false, name: '' };
+  }
+
+  /**
+   * Returns true when a checkbox-style value is ticked.
+   *
+   * @param {*} raw Attribute value.
+   * @returns {boolean} True when ticked.
+   */
+  function isTicked$1(raw) {
+    if (raw === true) {
+      return true;
+    }
+    const text = toText(raw).toLowerCase();
+    if (['on', 'true', 'yes', 'checked'].includes(text)) {
+      return true;
+    }
+    const n = toNumber(text);
+    return n !== null && n > 0;
+  }
+
+  /**
+   * Reads a character's D&D 5e death saves from the sheet.
+   *
+   * @param {string} charId Character ID.
+   * @returns {{s: number, f: number, source: string}|null} Counts, or null when the sheet has none.
+   */
+  function readDeathSaves(charId) {
+    const store = readStore(charId);
+    if (store) {
+      const saves = isRecord(store.hitpoints?.deathSaves) ? store.hitpoints.deathSaves : {};
+      return {
+        s: Math.max(0, Math.round(toNumber(saves.successes) ?? 0)),
+        f: Math.max(0, Math.round(toNumber(saves.failures) ?? 0)),
+        source: 'store',
+      };
+    }
+    const count = (fields) => {
+      let found = false;
+      let n = 0;
+      for (const name of fields) {
+        const attr = findAttribute(charId, name);
+        if (attr) {
+          found = true;
+          n += isTicked$1(attr.get('current')) ? 1 : 0;
+        }
+      }
+      return found ? n : null;
+    };
+    const s = count(DND_SUCCESS_FIELDS);
+    const f = count(DND_FAILURE_FIELDS);
+    if (s === null && f === null && !findAttribute(charId, 'hit_dice')) {
+      return null;
+    }
+    return { s: s ?? 0, f: f ?? 0, source: 'attributes' };
+  }
+
+  /**
+   * Writes D&D 5e death saves to the sheet: the 2024 sheet's store (a changed
+   * copy, as the sheet itself does), or the 2014 sheet's six checkboxes
+   * (created when the sheet has not made them yet).
+   *
+   * @param {string} charId Character ID.
+   * @param {{s: number, f: number}} counts New counts.
+   * @returns {boolean} True when the sheet was written.
+   */
+  function writeDeathSaves(charId, counts) {
+    const s = Math.min(DEATH_SAVES_NEEDED, Math.max(0, counts.s));
+    const f = Math.min(DEATH_SAVES_NEEDED, Math.max(0, counts.f));
+    const attr = findObjs({ _type: 'attribute', _characterid: charId, name: BEACON_STORE_ATTR })[0];
+    const store = readStore(charId);
+    if (attr && store) {
+      const copy = JSON.parse(JSON.stringify(store));
+      copy.hitpoints = isRecord(copy.hitpoints) ? copy.hitpoints : {};
+      const old = isRecord(copy.hitpoints.deathSaves) ? copy.hitpoints.deathSaves : {};
+      copy.hitpoints.deathSaves = { ...old, successes: s, failures: f, open: true };
+      attr.set('current', copy);
+      return true;
+    }
+    const tick = (fields, n) => {
+      fields.forEach((name, i) => {
+        const value = i < n ? 'on' : '0';
+        const a = findAttribute(charId, name);
+        if (a) {
+          a.set('current', value);
+        } else if (i < n) {
+          createObj('attribute', { characterid: charId, name, current: value });
+        }
+      });
+    };
+    tick(DND_SUCCESS_FIELDS, s);
+    tick(DND_FAILURE_FIELDS, f);
+    return true;
+  }
+
+  /**
+   * Reads the PF2 sheet's Dying value.
+   *
+   * @param {string} charId Character ID.
+   * @returns {Promise<number|null>} Dying value, or null when the sheet has none.
+   */
+  async function readDying(charId) {
+    const hit = await readFirstNumber(charId, ['dying', 'condition_dying', 'dying_value']);
+    return hit ? hit.value : null;
+  }
+
   // Characters and tokens: who controls them, who counts as a player
   // character, and turning selected tokens or IDs into roll targets.
 
@@ -638,14 +888,34 @@ const GMEyesOnlyMod = (() => {
   }
 
   /**
-   * Says whether a character is a player character: some player who is not a
-   * GM controls it.
+   * Says whether a character's D&D sheet calls it a player character: the 2024
+   * sheet's layout is not a stat block, or the 2014 sheet's npc box is not
+   * ticked. Sheets that say nothing either way give false.
+   *
+   * @param {object} character Roll20 character.
+   * @returns {boolean} True when the sheet says PC.
+   */
+  function sheetSaysPc(character) {
+    if (!character) {
+      return false;
+    }
+    const store = readStore(character.id);
+    if (store) {
+      return store.settings?.layoutState !== 'Stat Block';
+    }
+    const npc = findAttribute(character.id, 'npc');
+    return Boolean(npc) && toText(npc.get('current')) !== '1';
+  }
+
+  /**
+   * Says whether a character is a player character: a player who is not a GM
+   * controls it, or its sheet says so (as DeathTracker's "players or sheet").
    *
    * @param {object} character Roll20 character.
    * @returns {boolean} True for PCs.
    */
   function isPlayerCharacter(character) {
-    return characterPlayers(character).length > 0;
+    return characterPlayers(character).length > 0 || sheetSaysPc(character);
   }
 
   /**
@@ -927,6 +1197,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{passes} van {total} het geslaag.',
       skipped: 'Geen sodanige gooi vir: {names}',
+      revealedTo: 'Gewys aan die spelers van: {names}',
+      revealedNobody: 'Geen speler beheer: {names}',
     },
     death: {
       prompt: '**{name}** is besig om dood te gaan.',
@@ -964,7 +1236,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Groep',
       intro:
         "Merk wie aan groepgooie deelneem en kies dan 'n gooi hieronder. Elke gooi vra vir 'n DC (laat dit leeg vir geen).",
-      none: "Nog geen spelerkarakters nie: 'n karakter tel sodra 'n speler dit beheer.",
+      none: "Nog geen spelerkarakters nie: 'n karakter tel sodra 'n speler dit beheer of sy blad 'n spelerkarakterblad is.",
       mode: 'Groepgooie is',
       packNote: 'Gooie van: {pack}',
       open: 'Die groeplys en die groepgooi-knoppies is in die uitdeelstuk:',
@@ -1247,7 +1519,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Groepgooie',
         points: [
-          "Die Groep-uitdeelstuk lys elke spelerkarakter met 'n merkblokkie. Klik op 'n naam om dit te merk of te ontmerk; Almal, Geen en Spelers se bladsy stel hulle almal gelyk.",
+          "Die Groep-uitdeelstuk lys elke spelerkarakter (deur 'n speler beheer, of 'n spelerkarakter op sy blad) met 'n merkblokkie. Klik op 'n naam om dit te merk of te ontmerk; Almal, Geen en Spelers se bladsy stel hulle almal gelyk.",
           "Klik op 'n gooi in die Groep-uitdeelstuk, of op Groepgooi in die kieslys, om vir almal wat gemerk is te gooi. Een groepkaart wys elke totaal en geslaag of gedruip.",
           "Onthul aan elke speler, Onthul aan almal, of onthul een ry op 'n slag.",
           "Om verskeie tokens te kies en te gooi, maak ook 'n groepkaart.",
@@ -1491,6 +1763,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{passes} de {total} han superat la prova.',
       skipped: 'No hi ha aquesta tirada per a: {names}',
+      revealedTo: 'Mostrada als jugadors de: {names}',
+      revealedNobody: 'Cap jugador controla: {names}',
     },
     death: {
       prompt: "**{name}** s'està morint.",
@@ -1527,7 +1801,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Grup',
       intro:
         'Marca qui participa en les tirades de grup i tria una tirada de sota. Cada tirada demana una CD (deixa-la buida per no posar-ne cap).',
-      none: 'Encara no hi ha personatges jugadors: un personatge compta quan un jugador el controla.',
+      none: 'Encara no hi ha personatges jugadors: un personatge compta quan un jugador el controla o la seva fitxa és una fitxa de personatge jugador.',
       mode: 'Les tirades de grup són',
       packNote: 'Tirades de: {pack}',
       open: 'La llista del grup i els botons de tirada de grup són al document:',
@@ -1811,7 +2085,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Tirades de grup',
         points: [
-          'El document Grup llista cada personatge jugador amb una casella. Fes clic a un nom per marcar-lo o desmarcar-lo; Tots, Cap i Pàgina dels jugadors els posen tots alhora.',
+          'El document Grup llista cada personatge jugador (controlat per un jugador, o personatge jugador segons la seva fitxa) amb una casella. Fes clic a un nom per marcar-lo o desmarcar-lo; Tots, Cap i Pàgina dels jugadors els posen tots alhora.',
           "Fes clic a una tirada al document Grup, o a Tirada de grup al menú, per tirar per tots els marcats. Una targeta de grup mostra cada total i l'èxit o el fracàs.",
           'Revela a cada jugador, Revela a tothom, o revela una fila cada vegada.',
           'Seleccionar diversos testimonis i tirar també crea una targeta de grup.',
@@ -2053,6 +2327,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{total} 人中 {passes} 人通過。',
       skipped: '沒有這項擲骰：{names}',
+      revealedTo: '已向這些角色的玩家公開：{names}',
+      revealedNobody: '沒有玩家控制：{names}',
     },
     death: {
       prompt: '**{name}** 瀕臨死亡。',
@@ -2088,7 +2364,7 @@ const GMEyesOnlyMod = (() => {
     party: {
       title: '隊伍',
       intro: '勾選參加團體擲骰的人，然後在下面選擇擲骰。每次擲骰都會詢問 DC（不需要就留空）。',
-      none: '還沒有玩家角色：角色要由玩家控制才算數。',
+      none: '還沒有玩家角色：角色要由玩家控制，或角色卡是玩家角色卡，才算數。',
       mode: '團體擲骰為',
       packNote: '擲骰來源：{pack}',
       open: '隊伍名單和團體擲骰按鈕在講義中：',
@@ -2363,7 +2639,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: '團體擲骰',
         points: [
-          '隊伍講義列出每個玩家角色和一個勾選框。點擊名字可勾選或取消；全部、全不選和玩家頁面可一次設定所有人。',
+          '隊伍講義列出每個玩家角色（由玩家控制，或在角色卡上是玩家角色）和一個勾選框。點擊名字可勾選或取消；全部、全不選和玩家頁面可一次設定所有人。',
           '點擊隊伍講義中的擲骰，或選單中的團體擲骰，為所有勾選的人擲骰。一張團體卡片顯示每個總計和通過或失敗。',
           '可以向每位玩家公開、向所有人公開，或一次公開一行。',
           '選取多個標記並擲骰，也會產生團體卡片。',
@@ -2606,6 +2882,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: 'Uspělo {passes} z {total}.',
       skipped: 'Takový hod nemají: {names}',
+      revealedTo: 'Ukázáno hráčům postav: {names}',
+      revealedNobody: 'Žádný hráč neovládá: {names}',
     },
     death: {
       prompt: '**{name}** umírá.',
@@ -2642,7 +2920,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Družina',
       intro:
         'Zaškrtni, kdo se účastní skupinových hodů, a pak vyber hod níže. Každý hod se zeptá na SO (nech prázdné, pokud žádné není).',
-      none: 'Zatím žádné hráčské postavy: postava se počítá, jakmile ji ovládá hráč.',
+      none: 'Zatím žádné hráčské postavy: postava se počítá, jakmile ji ovládá hráč nebo je ve svém deníku postavy vedena jako hráčská postava.',
       mode: 'Skupinové hody jsou',
       packNote: 'Hody z: {pack}',
       open: 'Seznam družiny a tlačítka skupinových hodů jsou v materiálu:',
@@ -2922,7 +3200,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Skupinové hody',
         points: [
-          'Materiál Družina uvádí každou hráčskou postavu se zaškrtávacím políčkem. Kliknutím na jméno ho zaškrtneš nebo odškrtneš; Všichni, Nikdo a Stránka hráčů nastaví všechny najednou.',
+          'Materiál Družina uvádí každou hráčskou postavu (ovládanou hráčem nebo vedenou v deníku postavy jako hráčská postava) se zaškrtávacím políčkem. Kliknutím na jméno ho zaškrtneš nebo odškrtneš; Všichni, Nikdo a Stránka hráčů nastaví všechny najednou.',
           'Klikni na hod v materiálu Družina, nebo na Skupinový hod v nabídce, a hodí se za všechny zaškrtnuté. Jedna skupinová karta ukáže každý součet a úspěch či neúspěch.',
           'Odhalit každému hráči, Odhalit všem, nebo odhalovat po jednom řádku.',
           'Výběr několika žetonů a hod také vytvoří skupinovou kartu.',
@@ -3165,6 +3443,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{passes} af {total} klarede den.',
       skipped: 'Intet sådant slag for: {names}',
+      revealedTo: 'Vist til spillerne for: {names}',
+      revealedNobody: 'Ingen spiller styrer: {names}',
     },
     death: {
       prompt: '**{name}** er døende.',
@@ -3201,7 +3481,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Gruppe',
       intro:
         'Sæt flueben ved dem, der deltager i gruppeslag, og vælg så et slag nedenfor. Hvert slag beder om en DC (lad den stå tom for ingen).',
-      none: 'Ingen spillerkarakterer endnu: en karakter tæller, når en spiller styrer den.',
+      none: 'Ingen spillerkarakterer endnu: en karakter tæller, når en spiller styrer den, eller dens ark er et spillerkarakterark.',
       mode: 'Gruppeslag er',
       packNote: 'Slag fra: {pack}',
       open: 'Gruppelisten og knapperne til gruppeslag er i handoutet:',
@@ -3484,7 +3764,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Gruppeslag',
         points: [
-          'Gruppe-handoutet viser hver spillerkarakter med et afkrydsningsfelt. Klik på et navn for at sætte eller fjerne flueben; Alle, Ingen og Spillernes side sætter dem alle på én gang.',
+          'Gruppe-handoutet viser hver spillerkarakter (styret af en spiller eller en spillerkarakter ifølge sit ark) med et afkrydsningsfelt. Klik på et navn for at sætte eller fjerne flueben; Alle, Ingen og Spillernes side sætter dem alle på én gang.',
           'Klik på et slag i Gruppe-handoutet, eller på Gruppeslag i menuen, for at slå for alle afkrydsede. Ét gruppekort viser hver total og klaret eller fejlet.',
           'Afslør for hver spiller, Afslør for alle, eller afslør én række ad gangen.',
           'At vælge flere tokens og slå laver også et gruppekort.',
@@ -3728,6 +4008,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{passes} van {total} geslaagd.',
       skipped: 'Geen zulke worp voor: {names}',
+      revealedTo: 'Getoond aan de spelers van: {names}',
+      revealedNobody: 'Geen speler bestuurt: {names}',
     },
     death: {
       prompt: '**{name}** is stervende.',
@@ -3764,7 +4046,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Groep',
       intro:
         'Vink aan wie meedoet aan groepsworpen en kies dan hieronder een worp. Elke worp vraagt om een DC (leeg laten voor geen).',
-      none: 'Nog geen spelerspersonages: een personage telt zodra een speler het bestuurt.',
+      none: 'Nog geen spelerspersonages: een personage telt zodra een speler het bestuurt of het blad een spelerspersonageblad is.',
       mode: 'Groepsworpen zijn',
       packNote: 'Worpen uit: {pack}',
       open: 'De groepslijst en de knoppen voor groepsworpen staan in de handout:',
@@ -4047,7 +4329,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Groepsworpen',
         points: [
-          'De handout Groep toont elk spelerspersonage met een vinkvakje. Klik op een naam om die aan of uit te vinken; Alle, Geen en Pagina van spelers zetten ze allemaal.',
+          'De handout Groep toont elk spelerspersonage (bestuurd door een speler, of een spelerspersonage volgens het blad) met een vinkvakje. Klik op een naam om die aan of uit te vinken; Alle, Geen en Pagina van spelers zetten ze allemaal.',
           'Klik op een worp in de handout Groep, of op Groepsworp in het menu, om voor iedereen die aangevinkt is te gooien. Eén groepskaart toont elk totaal en geslaagd of mislukt.',
           'Aan elke speler onthullen, aan iedereen onthullen, of één rij tegelijk onthullen.',
           'Meerdere tokens selecteren en gooien geeft ook een groepskaart.',
@@ -4290,6 +4572,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{passes} of {total} passed.',
       skipped: 'No such roll for: {names}',
+      revealedTo: 'Shown to the players of: {names}',
+      revealedNobody: 'No player controls: {names}',
     },
     death: {
       prompt: '**{name}** is dying.',
@@ -4326,7 +4610,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Party',
       intro:
         'Tick who takes part in group rolls, then pick a roll below. Each roll asks for a DC (leave it empty for none).',
-      none: 'No player characters yet: a character counts once a player controls it.',
+      none: 'No player characters yet: a character counts once a player controls it or its sheet is a player character sheet.',
       mode: 'Group rolls are',
       packNote: 'Rolls from: {pack}',
       open: 'The party list and group roll buttons are in the handout:',
@@ -4609,7 +4893,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Group rolls',
         points: [
-          "The Party handout lists every player character with a tick box. Click a name to tick or untick it; All, None and Players' page set them all.",
+          "The Party handout lists every player character (controlled by a player, or a player character on its sheet) with a tick box. Click a name to tick or untick it; All, None and Players' page set them all.",
           'Click a roll in the Party handout, or Group roll in the menu, to roll for everyone ticked. One group card shows each total and pass or fail.',
           'Reveal to each player, Reveal to all, or reveal one row at a time.',
           'Selecting several tokens and rolling also makes a group card.',
@@ -4853,6 +5137,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{passes}/{total} onnistui.',
       skipped: 'Tällaista heittoa ei ole: {names}',
+      revealedTo: 'Näytetty näiden pelaajille: {names}',
+      revealedNobody: 'Kukaan pelaaja ei hallitse: {names}',
     },
     death: {
       prompt: '**{name}** on kuolemaisillaan.',
@@ -4889,7 +5175,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Seurue',
       intro:
         'Rastita, ketkä osallistuvat ryhmäheittoihin, ja valitse sitten heitto alta. Jokainen heitto kysyy DC:tä (jätä tyhjäksi, jos ei ole).',
-      none: 'Ei vielä pelaajahahmoja: hahmo lasketaan mukaan, kun pelaaja hallitsee sitä.',
+      none: 'Ei vielä pelaajahahmoja: hahmo lasketaan mukaan, kun pelaaja hallitsee sitä tai sen lomake on pelaajahahmon lomake.',
       mode: 'Ryhmäheitot ovat',
       packNote: 'Heitot järjestelmästä: {pack}',
       open: 'Seurueen luettelo ja ryhmäheittojen painikkeet ovat monisteessa:',
@@ -5175,7 +5461,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Ryhmäheitot',
         points: [
-          'Seurue-moniste luettelee jokaisen pelaajahahmon valintaruudun kanssa. Napsauta nimeä rastittaaksesi tai poistaaksesi rastin; Kaikki, Ei ketään ja Pelaajien sivu asettavat ne kaikki.',
+          'Seurue-moniste luettelee jokaisen pelaajahahmon (pelaajan hallitseman tai lomakkeellaan pelaajahahmoksi merkityn) valintaruudun kanssa. Napsauta nimeä rastittaaksesi tai poistaaksesi rastin; Kaikki, Ei ketään ja Pelaajien sivu asettavat ne kaikki.',
           'Napsauta heittoa Seurue-monisteessa tai Ryhmäheitto-painiketta valikossa heittääksesi kaikille rastitetuille. Yksi ryhmäkortti näyttää jokaisen tuloksen ja onnistumisen tai epäonnistumisen.',
           'Paljasta jokaiselle pelaajalle, Paljasta kaikille tai paljasta rivi kerrallaan.',
           'Usean nappulan valitseminen ja heittäminen tekee myös ryhmäkortin.',
@@ -5419,6 +5705,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{passes} sur {total} ont réussi.',
       skipped: 'Pas de tel jet pour : {names}',
+      revealedTo: 'Montré aux joueurs de : {names}',
+      revealedNobody: 'Aucun joueur ne contrôle : {names}',
     },
     death: {
       prompt: '**{name}** est mourant.',
@@ -5456,7 +5744,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Groupe',
       intro:
         'Cochez qui participe aux jets de groupe, puis choisissez un jet ci-dessous. Chaque jet demande un DD (laissez vide pour aucun).',
-      none: 'Pas encore de personnage joueur : un personnage compte dès qu’un joueur le contrôle.',
+      none: 'Pas encore de personnage joueur : un personnage compte dès qu’un joueur le contrôle ou que sa fiche est une fiche de personnage joueur.',
       mode: 'Les jets de groupe sont',
       packNote: 'Jets de : {pack}',
       open: 'La liste du groupe et les boutons de jet de groupe sont dans le document :',
@@ -5740,7 +6028,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Jets de groupe',
         points: [
-          'Le document Groupe liste chaque personnage joueur avec une case à cocher. Cliquez sur un nom pour le cocher ou le décocher ; Tous, Aucun et Page des joueurs les règlent tous.',
+          'Le document Groupe liste chaque personnage joueur (contrôlé par un joueur, ou personnage joueur selon sa fiche) avec une case à cocher. Cliquez sur un nom pour le cocher ou le décocher ; Tous, Aucun et Page des joueurs les règlent tous.',
           'Cliquez sur un jet dans le document Groupe, ou sur Jet de groupe dans le menu, pour lancer pour tous ceux cochés. Une carte de groupe montre chaque total et la réussite ou l’échec.',
           'Révéler à chaque joueur, Révéler à tous, ou révéler une ligne à la fois.',
           'Sélectionner plusieurs jetons et lancer donne aussi une carte de groupe.',
@@ -5985,6 +6273,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{passes} von {total} bestanden.',
       skipped: 'Diesen Wurf gibt es nicht für: {names}',
+      revealedTo: 'Gezeigt den Spielern von: {names}',
+      revealedNobody: 'Kein Spieler steuert: {names}',
     },
     death: {
       prompt: '**{name}** liegt im Sterben.',
@@ -6022,7 +6312,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Gruppe',
       intro:
         'Hake an, wer an Gruppenwürfen teilnimmt, und wähle dann unten einen Wurf. Jeder Wurf fragt nach einem SG (leer lassen für keinen).',
-      none: 'Noch keine Spielercharaktere: Ein Charakter zählt, sobald ein Spieler ihn steuert.',
+      none: 'Noch keine Spielercharaktere: Ein Charakter zählt, sobald ein Spieler ihn steuert oder sein Bogen ein Spielercharakterbogen ist.',
       mode: 'Gruppenwürfe sind',
       packNote: 'Würfe aus: {pack}',
       open: 'Die Gruppenliste und die Schaltflächen für Gruppenwürfe stehen im Handout:',
@@ -6308,7 +6598,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Gruppenwürfe',
         points: [
-          'Das Handout Gruppe listet jeden Spielercharakter mit einem Kästchen. Klicke auf einen Namen, um ihn an- oder abzuhaken; Alle, Keine und Seite der Spieler setzen alle auf einmal.',
+          'Das Handout Gruppe listet jeden Spielercharakter (von einem Spieler gesteuert oder laut Bogen ein Spielercharakter) mit einem Kästchen. Klicke auf einen Namen, um ihn an- oder abzuhaken; Alle, Keine und Seite der Spieler setzen alle auf einmal.',
           'Klicke auf einen Wurf im Handout Gruppe oder auf Gruppenwurf im Menü, um für alle Angehakten zu würfeln. Eine Gruppenkarte zeigt jede Summe und bestanden oder nicht.',
           'Jedem Spieler aufdecken, allen aufdecken oder Zeile für Zeile aufdecken.',
           'Mehrere Spielsteine auswählen und würfeln ergibt ebenfalls eine Gruppenkarte.',
@@ -6552,6 +6842,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{passes} από {total} πέτυχαν.',
       skipped: 'Δεν υπάρχει τέτοια ρίψη για: {names}',
+      revealedTo: 'Εμφανίστηκε στους παίκτες των: {names}',
+      revealedNobody: 'Κανένας παίκτης δεν ελέγχει: {names}',
     },
     death: {
       prompt: '**{name}**: πεθαίνει.',
@@ -6588,7 +6880,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Ομάδα',
       intro:
         'Τσεκάρετε ποιοι συμμετέχουν στις ομαδικές ρίψεις και διαλέξτε μια ρίψη παρακάτω. Κάθε ρίψη ζητά ένα DC (αφήστε το κενό για κανένα).',
-      none: 'Δεν υπάρχουν ακόμα χαρακτήρες παικτών: ένας χαρακτήρας μετράει μόλις τον ελέγχει ένας παίκτης.',
+      none: 'Δεν υπάρχουν ακόμα χαρακτήρες παικτών: ένας χαρακτήρας μετράει μόλις τον ελέγχει ένας παίκτης ή το φύλλο του είναι φύλλο χαρακτήρα παίκτη.',
       mode: 'Οι ομαδικές ρίψεις είναι',
       packNote: 'Ρίψεις από: {pack}',
       open: 'Η λίστα της ομάδας και τα κουμπιά ομαδικών ρίψεων βρίσκονται στο φυλλάδιο:',
@@ -6875,7 +7167,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Ομαδικές ρίψεις',
         points: [
-          'Το φυλλάδιο Ομάδα δείχνει κάθε χαρακτήρα παίκτη με ένα κουτάκι. Πατήστε ένα όνομα για να το τσεκάρετε ή να το ξετσεκάρετε· τα Όλοι, Κανένας και Σελίδα παικτών τα ορίζουν όλα μαζί.',
+          'Το φυλλάδιο Ομάδα δείχνει κάθε χαρακτήρα παίκτη (που τον ελέγχει ένας παίκτης ή που είναι χαρακτήρας παίκτη στο φύλλο του) με ένα κουτάκι. Πατήστε ένα όνομα για να το τσεκάρετε ή να το ξετσεκάρετε· τα Όλοι, Κανένας και Σελίδα παικτών τα ορίζουν όλα μαζί.',
           'Πατήστε μια ρίψη στο φυλλάδιο Ομάδα ή το Ομαδική ρίψη στο μενού για να ρίξετε για όλους τους τσεκαρισμένους. Μία ομαδική κάρτα δείχνει κάθε σύνολο και επιτυχία ή αποτυχία.',
           'Αποκάλυψη σε κάθε παίκτη, Αποκάλυψη σε όλους ή αποκάλυψη μίας γραμμής κάθε φορά.',
           'Η επιλογή πολλών πιονιών και η ρίψη φτιάχνει επίσης ομαδική κάρτα.',
@@ -7117,6 +7409,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{passes} מתוך {total} הצליחו.',
       skipped: 'אין הטלה כזו עבור: {names}',
+      revealedTo: 'הוצג לשחקנים של: {names}',
+      revealedNobody: 'אף שחקן לא שולט בדמויות: {names}',
     },
     death: {
       prompt: '**{name}** גוסס.',
@@ -7153,7 +7447,7 @@ const GMEyesOnlyMod = (() => {
       title: 'חבורה',
       intro:
         'סמנו מי משתתף בהטלות קבוצתיות, ואז בחרו הטלה למטה. כל הטלה שואלת על DC (השאירו ריק אם אין).',
-      none: 'עדיין אין דמויות שחקן: דמות נספרת ברגע ששחקן שולט בה.',
+      none: 'עדיין אין דמויות שחקן: דמות נספרת ברגע ששחקן שולט בה או שהגיליון שלה הוא גיליון של דמות שחקן.',
       mode: 'הטלות קבוצתיות הן',
       packNote: 'הטלות מתוך: {pack}',
       open: 'רשימת החבורה וכפתורי ההטלה הקבוצתית נמצאים בדף המידע:',
@@ -7430,7 +7724,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'הטלות קבוצתיות',
         points: [
-          'דף המידע חבורה מציג כל דמות שחקן עם תיבת סימון. לחצו על שם כדי לסמן או לבטל סימון; כולם, אף אחד ועמוד השחקנים קובעים את כולם בבת אחת.',
+          'דף המידע חבורה מציג כל דמות שחקן (שבשליטת שחקן, או דמות שחקן לפי הגיליון שלה) עם תיבת סימון. לחצו על שם כדי לסמן או לבטל סימון; כולם, אף אחד ועמוד השחקנים קובעים את כולם בבת אחת.',
           'לחצו על הטלה בדף המידע חבורה, או על הטלה קבוצתית בתפריט, כדי להטיל עבור כל המסומנים. כרטיס קבוצתי אחד מציג כל סכום והצלחה או כישלון.',
           'חשיפה לכל שחקן, חשיפה לכולם, או חשיפת שורה אחת בכל פעם.',
           'גם בחירת כמה אסימונים והטלה יוצרת כרטיס קבוצתי.',
@@ -7674,6 +7968,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{total} közül {passes} sikerült.',
       skipped: 'Nincs ilyen dobás nekik: {names}',
+      revealedTo: 'Megmutatva ezek játékosainak: {names}',
+      revealedNobody: 'Egy játékos sem irányítja: {names}',
     },
     death: {
       prompt: '**{name}** haldoklik.',
@@ -7710,7 +8006,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Csapat',
       intro:
         'Pipáld ki, ki vesz részt a csoportos dobásokban, majd válassz lent egy dobást. Minden dobás rákérdez az NF-re (hagyd üresen, ha nincs).',
-      none: 'Még nincsenek játékoskarakterek: egy karakter akkor számít, ha egy játékos irányítja.',
+      none: 'Még nincsenek játékoskarakterek: egy karakter akkor számít, ha egy játékos irányítja, vagy a karakterlapja játékoskarakter-lap.',
       mode: 'A csoportos dobások:',
       packNote: 'Dobások innen: {pack}',
       open: 'A csapatlista és a csoportos dobás gombjai a jegyzetben vannak:',
@@ -7994,7 +8290,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Csoportos dobások',
         points: [
-          'A Csapat jegyzet minden játékoskaraktert felsorol egy jelölőnégyzettel. Kattints egy névre a ki- vagy bepipáláshoz; a Mind, Egyik sem és Játékosok oldala gomb egyszerre állítja be az összeset.',
+          'A Csapat jegyzet minden játékoskaraktert (amelyet egy játékos irányít, vagy a karakterlapja szerint játékoskarakter) felsorol egy jelölőnégyzettel. Kattints egy névre a ki- vagy bepipáláshoz; a Mind, Egyik sem és Játékosok oldala gomb egyszerre állítja be az összeset.',
           'Kattints egy dobásra a Csapat jegyzetben, vagy a menüben a Csoportos dobás gombra, hogy minden kipipáltnak dobj. Egy csoportkártya mutatja az összes eredményt és a sikert vagy kudarcot.',
           'Felfedés minden játékosnak, Felfedés mindenkinek, vagy soronkénti felfedés.',
           'Több token kijelölése és dobás szintén csoportkártyát ad.',
@@ -8240,6 +8536,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{passes} su {total} superati.',
       skipped: 'Nessun tiro simile per: {names}',
+      revealedTo: 'Mostrato ai giocatori di: {names}',
+      revealedNobody: 'Nessun giocatore controlla: {names}',
     },
     death: {
       prompt: '**{name}** sta morendo.',
@@ -8276,7 +8574,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Gruppo',
       intro:
         'Spunta chi partecipa ai tiri di gruppo, poi scegli un tiro qui sotto. Ogni tiro chiede una CD (lascia vuoto per nessuna).',
-      none: 'Ancora nessun personaggio giocante: un personaggio conta appena un giocatore lo controlla.',
+      none: 'Ancora nessun personaggio giocante: un personaggio conta appena un giocatore lo controlla o la sua scheda è una scheda di personaggio giocante.',
       mode: 'I tiri di gruppo sono',
       packNote: 'Tiri da: {pack}',
       open: 'L’elenco del gruppo e i pulsanti dei tiri di gruppo sono nella dispensa:',
@@ -8560,7 +8858,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Tiri di gruppo',
         points: [
-          'La dispensa Gruppo elenca ogni personaggio giocante con una casella. Fai clic su un nome per spuntarlo o togliere la spunta; Tutti, Nessuno e Pagina dei giocatori li impostano tutti.',
+          'La dispensa Gruppo elenca ogni personaggio giocante (controllato da un giocatore, o personaggio giocante secondo la sua scheda) con una casella. Fai clic su un nome per spuntarlo o togliere la spunta; Tutti, Nessuno e Pagina dei giocatori li impostano tutti.',
           'Fai clic su un tiro nella dispensa Gruppo, o su Tiro di gruppo nel menu, per tirare per tutti gli spuntati. Una scheda di gruppo mostra ogni totale e successo o fallimento.',
           'Rivela a ogni giocatore, Rivela a tutti, o rivela una riga alla volta.',
           'Anche selezionare più pedine e tirare crea una scheda di gruppo.',
@@ -8804,6 +9102,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{total} 人中 {passes} 人が成功。',
       skipped: 'このロールがないキャラクター：{names}',
+      revealedTo: '次のキャラクターのプレイヤーに公開しました：{names}',
+      revealedNobody: '操作するプレイヤーがいないキャラクター：{names}',
     },
     death: {
       prompt: '**{name}** は死にかけています。',
@@ -8840,7 +9140,7 @@ const GMEyesOnlyMod = (() => {
       title: 'パーティ',
       intro:
         'グループ・ロールに参加する人にチェックを入れ、下のロールを選んでください。各ロールで難易度を尋ねます（なしなら空欄）。',
-      none: 'プレイヤー・キャラクターはまだいません：プレイヤーが操作するとキャラクターに数えられます。',
+      none: 'プレイヤー・キャラクターはまだいません：プレイヤーが操作するか、シートがプレイヤー・キャラクターのシートであれば、キャラクターに数えられます。',
       mode: 'グループ・ロールの種類',
       packNote: 'ロールの出典：{pack}',
       open: 'パーティ一覧とグループ・ロールのボタンはハンドアウトにあります：',
@@ -9127,7 +9427,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'グループ・ロール',
         points: [
-          'パーティのハンドアウトには全プレイヤー・キャラクターがチェック欄付きで並びます。名前をクリックするとチェックの付け外しができ、全員、なし、プレイヤーのページで一度に設定できます。',
+          'パーティのハンドアウトには全プレイヤー・キャラクター（プレイヤーが操作するもの、またはシート上でプレイヤー・キャラクターのもの）がチェック欄付きで並びます。名前をクリックするとチェックの付け外しができ、全員、なし、プレイヤーのページで一度に設定できます。',
           'パーティのハンドアウトのロール、またはメニューのグループ・ロールをクリックすると、チェックの入った全員でロールします。グループ・カード 1 枚に各合計と成否が表示されます。',
           '各プレイヤーに公開、全員に公開、または 1 行ずつ公開できます。',
           '複数のトークンを選択してロールしても、グループ・カードになります。',
@@ -9371,6 +9671,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{total}명 중 {passes}명 성공.',
       skipped: '이 굴림이 없는 캐릭터: {names}',
+      revealedTo: '다음 캐릭터의 플레이어에게 공개했습니다: {names}',
+      revealedNobody: '조종하는 플레이어가 없는 캐릭터: {names}',
     },
     death: {
       prompt: '**{name}**이(가) 죽어가고 있습니다.',
@@ -9407,7 +9709,7 @@ const GMEyesOnlyMod = (() => {
       title: '파티',
       intro:
         '단체 굴림에 참여할 사람을 체크한 뒤 아래에서 굴림을 고르세요. 굴림마다 DC를 묻습니다 (없으면 비워 두세요).',
-      none: '아직 플레이어 캐릭터가 없습니다: 플레이어가 조종하는 캐릭터부터 포함됩니다.',
+      none: '아직 플레이어 캐릭터가 없습니다: 플레이어가 조종하거나 시트가 플레이어 캐릭터 시트인 캐릭터부터 포함됩니다.',
       mode: '단체 굴림 방식',
       packNote: '굴림 출처: {pack}',
       open: '파티 목록과 단체 굴림 버튼은 핸드아웃에 있습니다:',
@@ -9685,7 +9987,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: '단체 굴림',
         points: [
-          '파티 핸드아웃에는 모든 플레이어 캐릭터가 체크 칸과 함께 나옵니다. 이름을 클릭해 체크하거나 해제하고, 모두, 없음, 플레이어 페이지로 한꺼번에 설정합니다.',
+          '파티 핸드아웃에는 모든 플레이어 캐릭터(플레이어가 조종하거나 시트상 플레이어 캐릭터인 캐릭터)가 체크 칸과 함께 나옵니다. 이름을 클릭해 체크하거나 해제하고, 모두, 없음, 플레이어 페이지로 한꺼번에 설정합니다.',
           '파티 핸드아웃의 굴림이나 메뉴의 단체 굴림을 클릭하면 체크한 모두가 굴립니다. 단체 카드 한 장에 각자의 합계와 성공/실패가 나옵니다.',
           '각 플레이어에게 공개, 모두에게 공개, 또는 한 줄씩 공개할 수 있습니다.',
           '토큰 여러 개를 선택해 굴려도 단체 카드가 됩니다.',
@@ -9928,6 +10230,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: 'Zdało: {passes} z {total}.',
       skipped: 'Brak takiego rzutu dla: {names}',
+      revealedTo: 'Pokazano graczom postaci: {names}',
+      revealedNobody: 'Żaden gracz nie kontroluje: {names}',
     },
     death: {
       prompt: '**{name}** umiera.',
@@ -9964,7 +10268,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Drużyna',
       intro:
         'Zaznacz, kto bierze udział w rzutach grupowych, a potem wybierz rzut poniżej. Każdy rzut pyta o ST (zostaw puste, jeśli brak).',
-      none: 'Brak postaci graczy: postać się liczy, gdy kontroluje ją gracz.',
+      none: 'Brak postaci graczy: postać się liczy, gdy kontroluje ją gracz lub jej karta jest kartą postaci gracza.',
       mode: 'Rzuty grupowe są',
       packNote: 'Rzuty z: {pack}',
       open: 'Lista drużyny i przyciski rzutów grupowych są w notatce:',
@@ -10249,7 +10553,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Rzuty grupowe',
         points: [
-          'Notatka Drużyna wymienia każdą postać gracza z polem wyboru. Kliknij imię, aby je zaznaczyć lub odznaczyć; Wszyscy, Nikt i Strona graczy ustawiają wszystkie naraz.',
+          'Notatka Drużyna wymienia każdą postać gracza (kontrolowaną przez gracza lub oznaczoną na karcie jako postać gracza) z polem wyboru. Kliknij imię, aby je zaznaczyć lub odznaczyć; Wszyscy, Nikt i Strona graczy ustawiają wszystkie naraz.',
           'Kliknij rzut w notatce Drużyna albo Rzut grupowy w menu, aby rzucić dla wszystkich zaznaczonych. Jedna karta grupowa pokazuje każdy wynik i zdane lub niezdane.',
           'Odsłoń każdemu graczowi, Odsłoń wszystkim albo odsłaniaj po jednym wierszu.',
           'Zaznaczenie kilku żetonów i rzut też tworzy kartę grupową.',
@@ -10493,6 +10797,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{passes} de {total} passaram.',
       skipped: 'Não há esse lançamento para: {names}',
+      revealedTo: 'Mostrado aos jogadores de: {names}',
+      revealedNobody: 'Nenhum jogador controla: {names}',
     },
     death: {
       prompt: '**{name}** está a morrer.',
@@ -10529,7 +10835,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Grupo',
       intro:
         'Marque quem participa nos lançamentos de grupo e escolha um lançamento abaixo. Cada lançamento pede uma CD (deixe em branco para nenhuma).',
-      none: 'Ainda não há personagens de jogadores: uma personagem conta quando um jogador a controla.',
+      none: 'Ainda não há personagens de jogadores: uma personagem conta quando um jogador a controla ou a sua ficha é uma ficha de personagem de jogador.',
       mode: 'Os lançamentos de grupo são',
       packNote: 'Lançamentos de: {pack}',
       open: 'A lista do grupo e os botões de lançamento de grupo estão no folheto:',
@@ -10816,7 +11122,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Lançamentos de grupo',
         points: [
-          'O folheto Grupo lista cada personagem de jogador com uma caixa. Clique num nome para o marcar ou desmarcar; Todos, Nenhum e Página dos jogadores definem todos de uma vez.',
+          'O folheto Grupo lista cada personagem de jogador (controlada por um jogador, ou personagem de jogador segundo a ficha) com uma caixa. Clique num nome para o marcar ou desmarcar; Todos, Nenhum e Página dos jogadores definem todos de uma vez.',
           'Clique num lançamento no folheto Grupo, ou em Lançamento de grupo no menu, para lançar por todos os marcados. Um cartão de grupo mostra cada total e sucesso ou falha.',
           'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez.',
           'Selecionar vários tokens e lançar também cria um cartão de grupo.',
@@ -11060,6 +11366,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{passes} de {total} passaram.',
       skipped: 'Essa rolagem não existe para: {names}',
+      revealedTo: 'Mostrada aos jogadores de: {names}',
+      revealedNobody: 'Nenhum jogador controla: {names}',
     },
     death: {
       prompt: '**{name}** está morrendo.',
@@ -11096,7 +11404,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Grupo',
       intro:
         'Marque quem participa das rolagens em grupo e escolha uma rolagem abaixo. Cada rolagem pede uma CD (deixe vazio para nenhuma).',
-      none: 'Ainda não há personagens de jogadores: um personagem conta quando um jogador o controla.',
+      none: 'Ainda não há personagens de jogadores: um personagem conta quando um jogador o controla ou a ficha dele é uma ficha de personagem de jogador.',
       mode: 'As rolagens em grupo são',
       packNote: 'Rolagens de: {pack}',
       open: 'A lista do grupo e os botões de rolagem em grupo estão no folheto:',
@@ -11383,7 +11691,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Rolagens em grupo',
         points: [
-          'O folheto Grupo lista cada personagem de jogador com uma caixa de marcação. Clique em um nome para marcar ou desmarcar; Todos, Nenhum e Página dos jogadores definem todos de uma vez.',
+          'O folheto Grupo lista cada personagem de jogador (controlado por um jogador, ou personagem de jogador segundo a ficha) com uma caixa de marcação. Clique em um nome para marcar ou desmarcar; Todos, Nenhum e Página dos jogadores definem todos de uma vez.',
           'Clique em uma rolagem no folheto Grupo, ou em Rolagem em grupo no menu, para rolar por todos os marcados. Um cartão de grupo mostra cada total e sucesso ou falha.',
           'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez.',
           'Selecionar vários tokens e rolar também cria um cartão de grupo.',
@@ -11629,6 +11937,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: 'Прошли: {passes} из {total}.',
       skipped: 'Нет такого броска у: {names}',
+      revealedTo: 'Показано игрокам персонажей: {names}',
+      revealedNobody: 'Ни один игрок не управляет: {names}',
     },
     death: {
       prompt: '**{name}** при смерти.',
@@ -11665,7 +11975,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Группа',
       intro:
         'Отметьте, кто участвует в групповых бросках, затем выберите бросок ниже. Каждый бросок спрашивает Сл (оставьте пустым, если её нет).',
-      none: 'Пока нет персонажей игроков: персонаж учитывается, когда им управляет игрок.',
+      none: 'Пока нет персонажей игроков: персонаж учитывается, когда им управляет игрок или его лист — лист персонажа игрока.',
       mode: 'Групповые броски:',
       packNote: 'Броски из: {pack}',
       open: 'Список группы и кнопки групповых бросков находятся в материале:',
@@ -11950,7 +12260,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Групповые броски',
         points: [
-          'Материал «Группа» перечисляет каждого персонажа игрока с флажком. Нажмите на имя, чтобы отметить или снять отметку; «Все», «Никто» и «Страница игроков» задают всех сразу.',
+          'Материал «Группа» перечисляет каждого персонажа игрока (которым управляет игрок или который указан как персонаж игрока в своём листе) с флажком. Нажмите на имя, чтобы отметить или снять отметку; «Все», «Никто» и «Страница игроков» задают всех сразу.',
           'Нажмите на бросок в материале «Группа» или на «Групповой бросок» в меню, чтобы бросить за всех отмеченных. Одна групповая карточка показывает каждый итог и успех или провал.',
           '«Раскрыть каждому игроку», «Раскрыть всем» или раскрывайте по одной строке.',
           'Если выбрать несколько токенов и бросить, тоже получится групповая карточка.',
@@ -12194,6 +12504,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{passes} de {total} superaron la prueba.',
       skipped: 'No existe esa tirada para: {names}',
+      revealedTo: 'Mostrada a los jugadores de: {names}',
+      revealedNobody: 'Ningún jugador controla: {names}',
     },
     death: {
       prompt: '**{name}** se está muriendo.',
@@ -12231,7 +12543,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Grupo',
       intro:
         'Marca quién participa en las tiradas de grupo y elige una tirada abajo. Cada tirada pide una CD (déjala vacía para ninguna).',
-      none: 'Aún no hay personajes jugadores: un personaje cuenta en cuanto un jugador lo controla.',
+      none: 'Aún no hay personajes jugadores: un personaje cuenta en cuanto un jugador lo controla o su hoja es una hoja de personaje jugador.',
       mode: 'Las tiradas de grupo son',
       packNote: 'Tiradas de: {pack}',
       open: 'La lista del grupo y los botones de tirada de grupo están en el documento:',
@@ -12517,7 +12829,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Tiradas de grupo',
         points: [
-          'El documento Grupo lista cada personaje jugador con una casilla. Haz clic en un nombre para marcarlo o desmarcarlo; Todos, Ninguno y Página de los jugadores los cambian todos.',
+          'El documento Grupo lista cada personaje jugador (controlado por un jugador, o personaje jugador según su hoja) con una casilla. Haz clic en un nombre para marcarlo o desmarcarlo; Todos, Ninguno y Página de los jugadores los cambian todos.',
           'Haz clic en una tirada del documento Grupo, o en Tirada de grupo en el menú, para tirar por todos los marcados. Una tarjeta de grupo muestra cada total y el éxito o el fallo.',
           'Revelar a cada jugador, Revelar a todos, o revelar fila por fila.',
           'Seleccionar varias fichas y tirar también crea una tarjeta de grupo.',
@@ -12760,6 +13072,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{passes} av {total} klarade det.',
       skipped: 'Inget sådant slag för: {names}',
+      revealedTo: 'Visat för spelarna till: {names}',
+      revealedNobody: 'Ingen spelare styr: {names}',
     },
     death: {
       prompt: '**{name}** är döende.',
@@ -12796,7 +13110,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Gruppen',
       intro:
         'Kryssa i vilka som deltar i gruppslag och välj sedan ett slag nedan. Varje slag frågar efter en DC (lämna tomt för ingen).',
-      none: 'Inga spelarrollpersoner än: en rollperson räknas när en spelare styr den.',
+      none: 'Inga spelarrollpersoner än: en rollperson räknas när en spelare styr den eller dess formulär är ett spelarrollpersonsformulär.',
       mode: 'Gruppslag är',
       packNote: 'Slag från: {pack}',
       open: 'Grupplistan och knapparna för gruppslag finns i handouten:',
@@ -13078,7 +13392,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Gruppslag',
         points: [
-          'Handouten Gruppen listar varje spelarrollperson med en kryssruta. Klicka på ett namn för att kryssa i eller ur det; Alla, Ingen och Spelarnas sida ställer in alla på en gång.',
+          'Handouten Gruppen listar varje spelarrollperson (styrd av en spelare, eller en spelarrollperson enligt sitt formulär) med en kryssruta. Klicka på ett namn för att kryssa i eller ur det; Alla, Ingen och Spelarnas sida ställer in alla på en gång.',
           'Klicka på ett slag i handouten Gruppen, eller på Gruppslag i menyn, för att slå för alla ikryssade. Ett gruppkort visar varje summa och klarat eller misslyckat.',
           'Avslöja för varje spelare, Avslöja för alla, eller avslöja en rad i taget.',
           'Att välja flera tokens och slå ger också ett gruppkort.',
@@ -13322,6 +13636,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: '{total} kişiden {passes} kişi geçti.',
       skipped: 'Bu atış şunlarda yok: {names}',
+      revealedTo: 'Şunların oyuncularına gösterildi: {names}',
+      revealedNobody: 'Hiçbir oyuncunun kontrol etmediği: {names}',
     },
     death: {
       prompt: '**{name}** ölmek üzere.',
@@ -13358,7 +13674,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Parti',
       intro:
         'Grup atışlarına kimlerin katılacağını işaretleyin, sonra aşağıdan bir atış seçin. Her atış bir DC sorar (yoksa boş bırakın).',
-      none: 'Henüz oyuncu karakteri yok: bir karakter, bir oyuncu onu kontrol ettiğinde sayılır.',
+      none: 'Henüz oyuncu karakteri yok: bir karakter, bir oyuncu onu kontrol ettiğinde ya da kağıdı bir oyuncu karakteri kağıdı olduğunda sayılır.',
       mode: 'Grup atışları:',
       packNote: 'Atışların kaynağı: {pack}',
       open: 'Parti listesi ve grup atışı düğmeleri notta:',
@@ -13644,7 +13960,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Grup atışları',
         points: [
-          'Parti notu her oyuncu karakterini bir onay kutusuyla listeler. İşaretlemek ya da işareti kaldırmak için bir ada tıklayın; Hepsi, Hiçbiri ve Oyuncu sayfası hepsini birden ayarlar.',
+          'Parti notu her oyuncu karakterini (bir oyuncunun kontrol ettiği ya da kağıdına göre oyuncu karakteri olan) bir onay kutusuyla listeler. İşaretlemek ya da işareti kaldırmak için bir ada tıklayın; Hepsi, Hiçbiri ve Oyuncu sayfası hepsini birden ayarlar.',
           'İşaretli herkes için atmak üzere Parti notunda bir atışa ya da menüde Grup atışı düğmesine tıklayın. Tek bir grup kartı her toplamı ve geçti ya da kaldı sonucunu gösterir.',
           'Her oyuncuya açıkla, Herkese açıkla ya da satırları tek tek açıklayın.',
           'Birkaç jeton seçip atmak da bir grup kartı oluşturur.',
@@ -13887,6 +14203,8 @@ const GMEyesOnlyMod = (() => {
     group: {
       passes: 'Пройшли: {passes} з {total}.',
       skipped: 'Немає такого кидка в: {names}',
+      revealedTo: 'Показано гравцям персонажів: {names}',
+      revealedNobody: 'Жоден гравець не керує: {names}',
     },
     death: {
       prompt: '**{name}** помирає.',
@@ -13924,7 +14242,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Загін',
       intro:
         'Позначте, хто бере участь у групових кидках, потім виберіть кидок нижче. Кожен кидок запитує КС (залиште порожнім, якщо її немає).',
-      none: 'Поки немає персонажів гравців: персонаж враховується, коли ним керує гравець.',
+      none: 'Поки немає персонажів гравців: персонаж враховується, коли ним керує гравець або його аркуш — аркуш персонажа гравця.',
       mode: 'Групові кидки:',
       packNote: 'Кидки з: {pack}',
       open: 'Список загону та кнопки групових кидків — у матеріалі:',
@@ -14206,7 +14524,7 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Групові кидки',
         points: [
-          'Матеріал «Загін» перелічує кожного персонажа гравця з прапорцем. Натисніть на ім’я, щоб позначити чи зняти позначку; «Усі», «Ніхто» і «Сторінка гравців» задають усіх одразу.',
+          'Матеріал «Загін» перелічує кожного персонажа гравця (яким керує гравець або який указаний як персонаж гравця у своєму аркуші) з прапорцем. Натисніть на ім’я, щоб позначити чи зняти позначку; «Усі», «Ніхто» і «Сторінка гравців» задають усіх одразу.',
           'Натисніть кидок у матеріалі «Загін» або «Груповий кидок» у меню, щоб кинути за всіх позначених. Одна групова картка показує кожен підсумок і успіх чи провал.',
           '«Розкрити кожному гравцю», «Розкрити всім» або розкривайте по одному рядку.',
           'Якщо вибрати кілька токенів і кинути, теж вийде групова картка.',
@@ -14891,7 +15209,7 @@ const GMEyesOnlyMod = (() => {
    * @param {string} charId Character ID.
    * @returns {boolean} True when ticked.
    */
-  function isTicked$1(charId) {
+  function isTicked(charId) {
     return getState().party.ticked[charId] !== false;
   }
 
@@ -15077,6 +15395,19 @@ const GMEyesOnlyMod = (() => {
   //   (DC, outcome, Reveal), only when there is something to add.
   // - The player gets Roll20's own line for /sr, and nothing for /ssr.
 
+  // A one-line message (the GM's extras line, the player's confirmation): a small
+  // card with its own background and text colour, readable in light and dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
   /**
    * Says whether Roll20's own card showed for a roll.
    *
@@ -15168,7 +15499,7 @@ const GMEyesOnlyMod = (() => {
     const total = record.total === null ? '' : ` = <strong>${record.total}</strong>`;
     const outcome = outcomeHtml(record);
     return [
-      `<div style="border:1px solid ${COLOR_BORDER};border-left:3px solid ${COLOR_ACCENT};border-radius:3px;padding:3px 6px;margin:2px 0;background:#19212b;color:#e7edf3;font-size:0.92em">`,
+      `<div style="${LINE_STYLE}">`,
       `<div><strong>${escapeHtml(record.name)}</strong> · ${escapeHtml(record.label)}${escapeHtml(dc)}${total}${outcome ? ` · ${outcome}` : ''}</div>`,
       extraHtml,
       `<div style="margin-top:2px">${rollButtons(record)}</div>`,
@@ -15290,7 +15621,8 @@ const GMEyesOnlyMod = (() => {
     const name = String(player.get('displayname') || '').replaceAll('"', '');
     sendChat(
       SCRIPT_NAME,
-      `/w "${name}" <div style="font-style:italic;color:${COLOR_MUTED}">${escapeHtml(tr('player.sent'))}</div>`,
+      // Its own background and text colour, so it reads the same in Roll20's light and dark themes
+      `/w "${name}" <div style="${LINE_STYLE};font-style:italic">${escapeHtml(tr('player.sent'))}</div>`,
       null,
       { noarchive: true }
     );
@@ -15351,9 +15683,11 @@ const GMEyesOnlyMod = (() => {
    *
    * @param {object} record Roll record.
    * @param {boolean} toAll Reveal to everyone.
+   * @param {object} [options] Options.
+   * @param {boolean} [options.gmCopy] Whisper the GM a copy (a group reveal sends one summary instead).
    * @returns {string[]|'all'} Who it went to.
    */
-  function revealRoll(record, toAll) {
+  function revealRoll(record, toAll, { gmCopy = true } = {}) {
     const title = tr('titles.revealed');
     const body = buildRevealBody(record);
     record.revealed = true;
@@ -15364,6 +15698,9 @@ const GMEyesOnlyMod = (() => {
     const players = revealPlayers(record);
     for (const id of players) {
       whisper(id, title, body);
+    }
+    if (!gmCopy) {
+      return players;
     }
     whisper(
       null,
@@ -15569,253 +15906,6 @@ const GMEyesOnlyMod = (() => {
       return { s: before.s + 1, f: before.f, revive: false };
     }
     return { s: before.s, f: before.f + 1, revive: false };
-  }
-
-  // Reading sheets: modifiers by name on any sheet, the D&D 2024 sheet's
-  // "store" attribute, and D&D 5e death saves.
-  //
-  // Mods cannot use @{...} inside /sr (Roll20 drops the roll silently), so every
-  // modifier is read here and sent as a plain number.
-
-  /**
-   * Finds a character's attribute by name, whatever its case.
-   *
-   * @param {string} charId Character ID.
-   * @param {string} name Attribute name.
-   * @returns {object|null} Roll20 attribute.
-   */
-  function findAttribute(charId, name) {
-    const exact = findObjs({ _type: 'attribute', _characterid: charId, name });
-    if (exact.length) {
-      return exact[0];
-    }
-    const wanted = name.toLowerCase();
-    return (
-      findObjs({ _type: 'attribute', _characterid: charId }).find(
-        (a) => toText(a.get('name')).toLowerCase() === wanted
-      ) || null
-    );
-  }
-
-  /**
-   * Returns the D&D 2024 sheet's store, or null for other sheets.
-   *
-   * @param {string} charId Character ID.
-   * @returns {object|null} Store contents.
-   */
-  function readStore(charId) {
-    const attr = findObjs({ _type: 'attribute', _characterid: charId, name: BEACON_STORE_ATTR })[0];
-    if (!attr) {
-      return null;
-    }
-    let value = attr.get('current');
-    if (typeof value === 'string') {
-      try {
-        value = JSON.parse(value);
-      } catch {
-        return null;
-      }
-    }
-    return isRecord(value) ? value : null;
-  }
-
-  /**
-   * Reads one value from a sheet: getSheetItem (D&D 2024 and other Beacon
-   * sheets, sandbox v1.5), then getAttrByName, then the attribute itself.
-   *
-   * @param {string} charId Character ID.
-   * @param {string} name Sheet name.
-   * @returns {Promise<*>} Value, or undefined.
-   */
-  async function readValue(charId, name) {
-    if (typeof getSheetItem === 'function') {
-      try {
-        const v = await getSheetItem(charId, name);
-        if (v !== undefined && v !== null && v !== '') {
-          return v;
-        }
-      } catch (err) {
-        log(`${SCRIPT_NAME}: getSheetItem(${name}) failed: ${err?.message || err}`);
-      }
-    }
-    if (typeof getAttrByName === 'function') {
-      try {
-        const v = getAttrByName(charId, name);
-        if (v !== undefined && v !== null && v !== '') {
-          return v;
-        }
-      } catch {
-        // A sheet without this name.
-      }
-    }
-    const attr = findAttribute(charId, name);
-    const v = attr ? attr.get('current') : undefined;
-    return v === '' ? undefined : v;
-  }
-
-  /**
-   * Reads the first of several names that holds a number.
-   *
-   * @param {string} charId Character ID.
-   * @param {string[]} names Sheet names in order.
-   * @returns {Promise<{value: number, name: string}|null>} Number and where it came from.
-   */
-  async function readFirstNumber(charId, names = []) {
-    for (const name of names) {
-      const n = toNumber(await readValue(charId, name));
-      if (n !== null) {
-        return { value: Math.trunc(n), name };
-      }
-    }
-    return null;
-  }
-
-  /**
-   * Says whether a character is an NPC on a D&D sheet.
-   *
-   * @param {string} charId Character ID.
-   * @returns {Promise<boolean>} True for NPCs.
-   */
-  async function isNpc(charId) {
-    const n = toNumber(await readValue(charId, 'npc'));
-    if (n !== null) {
-      return n > 0;
-    }
-    const store = readStore(charId);
-    return store?.settings?.layoutState === 'Stat Block';
-  }
-
-  /**
-   * Works out a roll's modifier for a character.
-   *
-   * @param {object} roll Pack roll.
-   * @param {string} [charId] Character ID.
-   * @returns {Promise<{mod: number, base: number, found: boolean, name: string}>} Modifier, the base added for passive values, whether the sheet had it, and its sheet name.
-   */
-  async function rollModifier(roll, charId) {
-    const base = roll.base ?? 0;
-    if (!charId || (!roll.mod && !roll.npc && !roll.fallback)) {
-      return { mod: 0, base, found: false, name: '' };
-    }
-    const npc = roll.npc ? await isNpc(charId) : false;
-    if (npc) {
-      const hit = await readFirstNumber(charId, roll.npc);
-      if (hit) {
-        return { mod: hit.value, base, found: true, name: hit.name };
-      }
-    }
-    const hit = await readFirstNumber(charId, roll.mod || []);
-    if (hit) {
-      return { mod: hit.value, base, found: true, name: hit.name };
-    }
-    const fb = await readFirstNumber(charId, roll.fallback || []);
-    if (fb) {
-      return { mod: fb.value, base: roll.fallbackBase ?? base, found: true, name: fb.name };
-    }
-    return { mod: 0, base, found: false, name: '' };
-  }
-
-  /**
-   * Returns true when a checkbox-style value is ticked.
-   *
-   * @param {*} raw Attribute value.
-   * @returns {boolean} True when ticked.
-   */
-  function isTicked(raw) {
-    if (raw === true) {
-      return true;
-    }
-    const text = toText(raw).toLowerCase();
-    if (['on', 'true', 'yes', 'checked'].includes(text)) {
-      return true;
-    }
-    const n = toNumber(text);
-    return n !== null && n > 0;
-  }
-
-  /**
-   * Reads a character's D&D 5e death saves from the sheet.
-   *
-   * @param {string} charId Character ID.
-   * @returns {{s: number, f: number, source: string}|null} Counts, or null when the sheet has none.
-   */
-  function readDeathSaves(charId) {
-    const store = readStore(charId);
-    if (store) {
-      const saves = isRecord(store.hitpoints?.deathSaves) ? store.hitpoints.deathSaves : {};
-      return {
-        s: Math.max(0, Math.round(toNumber(saves.successes) ?? 0)),
-        f: Math.max(0, Math.round(toNumber(saves.failures) ?? 0)),
-        source: 'store',
-      };
-    }
-    const count = (fields) => {
-      let found = false;
-      let n = 0;
-      for (const name of fields) {
-        const attr = findAttribute(charId, name);
-        if (attr) {
-          found = true;
-          n += isTicked(attr.get('current')) ? 1 : 0;
-        }
-      }
-      return found ? n : null;
-    };
-    const s = count(DND_SUCCESS_FIELDS);
-    const f = count(DND_FAILURE_FIELDS);
-    if (s === null && f === null && !findAttribute(charId, 'hit_dice')) {
-      return null;
-    }
-    return { s: s ?? 0, f: f ?? 0, source: 'attributes' };
-  }
-
-  /**
-   * Writes D&D 5e death saves to the sheet: the 2024 sheet's store (a changed
-   * copy, as the sheet itself does), or the 2014 sheet's six checkboxes
-   * (created when the sheet has not made them yet).
-   *
-   * @param {string} charId Character ID.
-   * @param {{s: number, f: number}} counts New counts.
-   * @returns {boolean} True when the sheet was written.
-   */
-  function writeDeathSaves(charId, counts) {
-    const s = Math.min(DEATH_SAVES_NEEDED, Math.max(0, counts.s));
-    const f = Math.min(DEATH_SAVES_NEEDED, Math.max(0, counts.f));
-    const attr = findObjs({ _type: 'attribute', _characterid: charId, name: BEACON_STORE_ATTR })[0];
-    const store = readStore(charId);
-    if (attr && store) {
-      const copy = JSON.parse(JSON.stringify(store));
-      copy.hitpoints = isRecord(copy.hitpoints) ? copy.hitpoints : {};
-      const old = isRecord(copy.hitpoints.deathSaves) ? copy.hitpoints.deathSaves : {};
-      copy.hitpoints.deathSaves = { ...old, successes: s, failures: f, open: true };
-      attr.set('current', copy);
-      return true;
-    }
-    const tick = (fields, n) => {
-      fields.forEach((name, i) => {
-        const value = i < n ? 'on' : '0';
-        const a = findAttribute(charId, name);
-        if (a) {
-          a.set('current', value);
-        } else if (i < n) {
-          createObj('attribute', { characterid: charId, name, current: value });
-        }
-      });
-    };
-    tick(DND_SUCCESS_FIELDS, s);
-    tick(DND_FAILURE_FIELDS, f);
-    return true;
-  }
-
-  /**
-   * Reads the PF2 sheet's Dying value.
-   *
-   * @param {string} charId Character ID.
-   * @returns {Promise<number|null>} Dying value, or null when the sheet has none.
-   */
-  async function readDying(charId) {
-    const hit = await readFirstNumber(charId, ['dying', 'condition_dying', 'dying_value']);
-    return hit ? hit.value : null;
   }
 
   // Death saves: D&D 5e death saves and PF2 recovery checks, rolled secretly,
@@ -16121,6 +16211,35 @@ const GMEyesOnlyMod = (() => {
   }
 
   /**
+   * Gives every GMEyesOnly handout that already exists the journal icon, so
+   * handouts made before the icon (or by an older version) get it at start-up.
+   *
+   * @returns {number} How many handouts were changed.
+   */
+  function ensureHandoutIcons() {
+    if (!HANDOUT_ICON) {
+      return 0;
+    }
+    let changed = 0;
+    for (const name of [
+      HANDOUT_HELP_NAME,
+      HANDOUT_DECK_NAME,
+      HANDOUT_PARTY_NAME,
+      HANDOUT_LOG_NAME,
+      HANDOUT_TRAY_NAME,
+      HANDOUT_SUPER_TRAY_NAME,
+    ]) {
+      for (const handout of findObjs({ _type: 'handout', name })) {
+        if (!String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
+          handout.set('avatar', HANDOUT_ICON);
+          changed += 1;
+        }
+      }
+    }
+    return changed;
+  }
+
+  /**
    * Creates or updates a handout, removing duplicates with the same name.
    *
    * @param {string} name Handout name.
@@ -16131,7 +16250,8 @@ const GMEyesOnlyMod = (() => {
    */
   function upsertHandout(name, html, { players = false } = {}) {
     const [primary, ...duplicates] = findObjs({ _type: 'handout', name });
-    const handout = primary || createObj('handout', { name });
+    const handout =
+      primary || createObj('handout', HANDOUT_ICON ? { name, avatar: HANDOUT_ICON } : { name });
     if (!handout) {
       return null;
     }
@@ -16141,6 +16261,9 @@ const GMEyesOnlyMod = (() => {
     }
     if (handout.get('controlledby')) {
       handout.set('controlledby', '');
+    }
+    if (HANDOUT_ICON && !String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
+      handout.set('avatar', HANDOUT_ICON);
     }
     handout.set('notes', html);
     for (const dup of duplicates) {
@@ -17160,7 +17283,7 @@ const GMEyesOnlyMod = (() => {
    * @returns {object[]} Roll20 characters.
    */
   function tickedCharacters() {
-    return playerCharacters().filter((c) => isTicked$1(c.id));
+    return playerCharacters().filter((c) => isTicked(c.id));
   }
 
   /**
@@ -17173,7 +17296,7 @@ const GMEyesOnlyMod = (() => {
   function changeParty(how, charId) {
     const pcs = playerCharacters();
     if (how === 'toggle' && charId) {
-      setTicked(charId, !isTicked$1(charId));
+      setTicked(charId, !isTicked(charId));
     } else if (how === 'all' || how === 'none') {
       for (const c of pcs) {
         setTicked(c.id, how === 'all');
@@ -17209,7 +17332,7 @@ const GMEyesOnlyMod = (() => {
     const rows = pcs.length
       ? pcs
           .map((c) => {
-            const on = isTicked$1(c.id);
+            const on = isTicked(c.id);
             const box = on ? '☑' : '☐';
             return `<div style="margin:2px 0"><a href="${escapeHtml(`${COMMAND} party toggle ${c.id}`)}" style="text-decoration:none;color:inherit;font-size:1.05em">${box} ${escapeHtml(c.get('name'))}</a></div>`;
           })
@@ -17228,8 +17351,7 @@ const GMEyesOnlyMod = (() => {
         mode !== MODE_SUPER
       ),
     ].join('');
-    const first = tickedCharacters()[0] || pcs[0];
-    const pack = packFor(first ? first.id : '');
+    const pack = partyPack();
     const groups = pack.groups
       .map((g) => {
         const buttons = g.rolls
@@ -17408,9 +17530,18 @@ const GMEyesOnlyMod = (() => {
       });
       return records.length;
     }
+    // Each player gets their own character's roll; the GM gets one line, not a copy of every card.
+    const shown = [];
+    const nobody = [];
     for (const r of records) {
-      revealRoll(r, false);
+      (revealRoll(r, false, { gmCopy: false }).length ? shown : nobody).push(r.name);
     }
+    whisper(null, tr('titles.groupRevealed', { roll: group.label }), [
+      shown.length
+        ? `<div>${escapeHtml(tr('group.revealedTo', { names: shown.join(', ') }))}</div>`
+        : '',
+      nobody.length ? buildNote(tr('group.revealedNobody', { names: nobody.join(', ') })) : '',
+    ]);
     return records.length;
   }
 
@@ -17420,10 +17551,14 @@ const GMEyesOnlyMod = (() => {
    * @returns {object} Pack.
    */
   function partyPack() {
-    const first = tickedCharacters()[0];
-    return first
-      ? packFor(first.id)
-      : getPack(getConfig().pack === 'auto' ? 'generic' : getConfig().pack);
+    // A character with no sheet (a Mod's helper token, say) has the generic pack,
+    // so the first ticked character with a system of its own decides.
+    const packs = tickedCharacters().map((c) => packFor(c.id));
+    return (
+      packs.find((p) => p.id !== 'generic') ||
+      packs[0] ||
+      getPack(getConfig().pack === 'auto' ? 'generic' : getConfig().pack)
+    );
   }
 
   // Does this game's client show Roll20's own secret roll cards?
@@ -17617,14 +17752,20 @@ const GMEyesOnlyMod = (() => {
    *
    * @param {object} roll Pack roll.
    * @param {Spec} spec Spec.
+   * @param {boolean} gm Whether the menu is the GM's.
    * @returns {boolean} True when the button asks.
    */
-  function asksDc(roll, spec) {
+  function asksDc(roll, spec, gm) {
     if (roll.dc || roll.recovery) {
       return false;
     }
+    // A target the roll cannot do without (a generic "under target" roll) is
+    // asked of anyone; a DC is the GM's to set, never the player's.
     if ((roll.ask || []).includes('dc')) {
       return true;
+    }
+    if (!gm) {
+      return false;
     }
     const ask = getConfig().askDc;
     return ask === 'always' || (ask === 'group' && spec.kind === 'group');
@@ -17640,9 +17781,10 @@ const GMEyesOnlyMod = (() => {
    * @param {string} [options.mode] adv or dis.
    * @param {string} [options.secrecy] sr or ssr.
    * @param {boolean} [options.askMod] Ask for an extra modifier.
+   * @param {boolean} [options.gm] Whether the menu is the GM's (only the GM is asked for a DC).
    * @returns {string} Command.
    */
-  function rollCommand(groupId, roll, spec, { mode, secrecy, askMod } = {}) {
+  function rollCommand(groupId, roll, spec, { mode, secrecy, askMod, gm = true } = {}) {
     const verb = spec.kind === 'group' ? 'group' : 'roll';
     const parts = [COMMAND, verb, groupId, roll.id];
     if (spec.kind !== 'group') {
@@ -17654,7 +17796,7 @@ const GMEyesOnlyMod = (() => {
     if (secrecy) {
       parts.push(`--${secrecy}`);
     }
-    if (asksDc(roll, spec)) {
+    if (asksDc(roll, spec, gm)) {
       const def = roll.dcDefault ?? '';
       parts.push(`--dc ?{${queryText(tr('prompts.dc'))}|${def}}`);
     }
@@ -17780,7 +17922,10 @@ const GMEyesOnlyMod = (() => {
       buildButton(
         rollName(groupId, r),
         quick
-          ? rollCommand(groupId, r, spec, { secrecy: secrecyChoices(playerId)[0] })
+          ? rollCommand(groupId, r, spec, {
+              secrecy: secrecyChoices(playerId)[0],
+              gm: playerIsGM(playerId),
+            })
           : `${COMMAND} opts ${groupId} ${r.id} ${specFlags(spec)}`
       )
     );
@@ -17811,14 +17956,14 @@ const GMEyesOnlyMod = (() => {
       const buttons = modes.map((mode) =>
         (mode === 'normal' ? buildButton : buildSecondaryButton)(
           tr(`rollModes.${mode}`),
-          rollCommand(groupId, roll, spec, { mode, secrecy })
+          rollCommand(groupId, roll, spec, { mode, secrecy, gm: playerIsGM(playerId) })
         )
       );
       if (!roll.passive) {
         buttons.push(
           buildSecondaryButton(
             tr('buttons.extraMod'),
-            rollCommand(groupId, roll, spec, { secrecy, askMod: true })
+            rollCommand(groupId, roll, spec, { secrecy, askMod: true, gm: playerIsGM(playerId) })
           )
         );
       }
@@ -19026,6 +19171,7 @@ const GMEyesOnlyMod = (() => {
       installHandouts();
       s.notices.handoutVersion = SCRIPT_VERSION;
     }
+    ensureHandoutIcons();
     on('chat:message', onChat);
     on('change:graphic', onMove);
     on('change:campaign:turnorder', onTurnOrder);
