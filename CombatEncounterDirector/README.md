@@ -181,6 +181,18 @@ Rebuild the control panel and status journals:
 !ced journal rebuild
 ```
 
+### Commands from Other Mods
+
+Every command that works on selected tokens also takes `--ids` with token IDs, separated by commas or spaces. `--ids` replaces the selection:
+
+```
+!ced reveal --ids -Nabc123,-Ndef456
+```
+
+Other Mods (a trap, a TaskAutomation task, a ScriptCards card) can send the token commands: `scale`, `boss`, `reinforce`, `layer`, `hide`, `reveal`, `position`, `encounter`, `reset` and `blood`. A Mod has no selection, so it names the tokens with `--ids`. Replies are whispered to the GM. Settings, handouts and menus only answer a GM.
+
+For example, an It's a Trap! trap whose API command is `!ced reveal --ids TARGET_ID`, with the target set to chosen goblin tokens, brings the ambush onto the map when the trap goes off.
+
 ---
 
 ## Configuration

@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.4] - 2026-12-07
+
+### Added
+
+- **`--ids`**: every command that works on selected tokens also takes token IDs (`!ced reveal --ids id1,id2`), in place of the selection.
+- **Commands from other Mods**: It's a Trap!, TaskAutomation, ScriptCards and other Mods can send the token commands (`scale`, `boss`, `reinforce`, `layer`, `hide`, `reveal`, `position`, `encounter`, `reset`, `blood`) with `--ids`. Replies go to the GM. Settings, handouts and menus still only answer a GM, and players still can't use any command.
+- Automated tests for commands from other Mods.
+
 ## [1.0.3] - 2026-12-06
 
 Nothing changes for games without Blood and Honor.
