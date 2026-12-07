@@ -217,6 +217,18 @@ test('TrapMaker adds steps, checks them, and removes them', () => {
   assert.match(api.allChat(), /CON save DC 13: 2d6 poison, half on a save/);
 });
 
+test('TrapMaker takes typed damage without a dice warning, and refuses bad dice', () => {
+  const { api } = start5e();
+  const trap = addTrap(api, { config: { attack: 5 } });
+  api.clearChat();
+  api.command(`!itsatrap theme ${trap.id} damage&&2d4 piercing`);
+  assert.equal(JSON.parse(trap.get('gmnotes')).damage, '2d4 piercing');
+  assert.doesNotMatch(api.allChat(), /not a dice expression/);
+  api.command(`!itsatrap theme ${trap.id} damage&&2d4 + + piercing`);
+  assert.equal(JSON.parse(trap.get('gmnotes')).damage, '2d4 piercing');
+  assert.match(api.allChat(), /not a dice expression/);
+});
+
 test('the D&D 2024 sheet is read through getSheetItem', async () => {
   const items = { ac: 16, constitution_save_bonus: 5, passive_wisdom: 14 };
   const { api, token } = start5e({
