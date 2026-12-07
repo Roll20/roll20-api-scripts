@@ -162,7 +162,7 @@ The One-Click options set the language, announcer, indicator, delayed traps and 
 
 ## Worked examples
 
-[EXAMPLES.md](EXAMPLES.md) builds five traps step by step: a collapsing rope bridge, a gas trap with a delay, a pressure plate that runs a TaskAutomation task, a trapped lock, a ScriptCards trap, and an ambush that Combat Encounter Director brings onto the map.
+[EXAMPLES.md](EXAMPLES.md) builds seven traps step by step: a collapsing rope bridge, a gas trap with a delay, a pressure plate that runs a TaskAutomation task, a trapped lock, a ScriptCards trap, an ambush that Combat Encounter Director brings onto the map, and lingering poison gas that adds a Condition Tracker condition.
 
 ## For Mod authors
 
