@@ -1,0 +1,220 @@
+{
+  "name": "CreatureGen",
+  "script": "CreatureGen.js",
+  "version": "2.0.0",
+  "previousversions": [
+    "1.0",
+    "1.01",
+    "1.2",
+    "1.21",
+    "1.25",
+    "1.3",
+    "1.31",
+    "1.32"
+  ],
+  "description": "# CreatureGen\r\rTurns a **Pathfinder (first edition) statblock** into a combat-ready creature. Paste the statblock into a token's GM notes, select the token and type `!creaturegen`: the Mod makes a journal with the creature's attributes and abilities, and sets up the token's name, hit points, Armour Class, size and vision.\r\r**Version 2.0.0 is a full rewrite of Ken L.'s 1.32** for today's Roll20 and Jumpgate. It reads statblocks from the Archives of Nethys, PDFs and Hero Lab, in any case and with wrapped lines.\r\r* Token abilities for initiative (added to the turn order), saves, attacks, skills, spells and special abilities. The Mod rolls the dice and draws the cards.\r* Full attacks with iterative and multiple attacks, critical threats, confirmation rolls and critical damage.\r* Spell names, feats and skills link to the Archives of Nethys (or d20pfsrd).\r* Renaming a journal is safe. `--update` rebuilds a journal from its edited statblock and keeps your own abilities.\r* Average or rolled hit points, a bar of your choice, and vision with darkvision.\r* Sheet-agnostic `CGen_` attributes, plus sheet templates that fill a sheet's own fields: built in for Pathfinder by Roll20 and Pathfinder Community, or your own. `!creaturegen check` tests a template against the game's sheets without writing anything.\r* Chat menu, Help and Command Deck handouts in 24 languages.\r\rType `!creaturegen` for the menu. Full instructions are in the **CreatureGen - Help** handout.",
+  "authors": "Ken L., MidNiteShadow7",
+  "roll20userid": "438119, 16506286",
+  "useroptions": [
+    {
+      "name": "language",
+      "displayname": "Language",
+      "type": "select",
+      "options": [
+        "af",
+        "ca",
+        "zh-TW",
+        "cs",
+        "da",
+        "nl",
+        "en-US",
+        "fi",
+        "fr",
+        "de",
+        "el",
+        "he",
+        "hu",
+        "it",
+        "ja",
+        "ko",
+        "pl",
+        "pt-PT",
+        "pt-BR",
+        "ru",
+        "es",
+        "sv",
+        "tr",
+        "uk"
+      ],
+      "default": "en-US",
+      "description": "Language of cards, ability names, menus and handouts."
+    },
+    {
+      "name": "hpBar",
+      "displayname": "Hit Points Bar",
+      "type": "select",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "none"
+      ],
+      "default": "1",
+      "description": "The bar that shows hit points."
+    },
+    {
+      "name": "acBar",
+      "displayname": "Armour Class Bar",
+      "type": "select",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "none"
+      ],
+      "default": "3",
+      "description": "The bar that shows Armour Class."
+    },
+    {
+      "name": "hitPoints",
+      "displayname": "Hit Points",
+      "type": "select",
+      "options": [
+        "average",
+        "roll"
+      ],
+      "default": "average",
+      "description": "average: the statblock's hit points. roll: rolled for each token, including tokens dragged from the journal."
+    },
+    {
+      "name": "playersSeeHp",
+      "displayname": "Players See Hit Points",
+      "type": "checkbox",
+      "value": "on",
+      "description": "Lets players see the hit points bar."
+    },
+    {
+      "name": "showName",
+      "displayname": "Show Token Name",
+      "type": "checkbox",
+      "value": "on",
+      "description": "Shows the creature's name under its token.",
+      "checked": "checked"
+    },
+    {
+      "name": "resize",
+      "displayname": "Size Tokens",
+      "type": "checkbox",
+      "value": "on",
+      "description": "Sizes the token from the creature's space or size.",
+      "checked": "checked"
+    },
+    {
+      "name": "vision",
+      "displayname": "Token Vision",
+      "type": "checkbox",
+      "value": "on",
+      "description": "Gives the token vision, with darkvision from its senses.",
+      "checked": "checked"
+    },
+    {
+      "name": "defaultToken",
+      "displayname": "Set Default Token",
+      "type": "checkbox",
+      "value": "on",
+      "description": "Saves the token as the journal's default token.",
+      "checked": "checked"
+    },
+    {
+      "name": "rollsTo",
+      "displayname": "Rolls Go To",
+      "type": "select",
+      "options": [
+        "gm",
+        "public"
+      ],
+      "default": "gm",
+      "description": "gm: whispered to the GM. public: shown to everyone."
+    },
+    {
+      "name": "cardStyle",
+      "displayname": "Attack Cards",
+      "type": "select",
+      "options": [
+        "full",
+        "compact"
+      ],
+      "default": "full",
+      "description": "full: a block for each attack. compact: one line for each attack."
+    },
+    {
+      "name": "critConfirm",
+      "displayname": "Roll Critical Confirmations",
+      "type": "checkbox",
+      "value": "on",
+      "description": "Rolls a confirmation on a critical threat.",
+      "checked": "checked"
+    },
+    {
+      "name": "links",
+      "displayname": "Rule Links",
+      "type": "select",
+      "options": [
+        "aon",
+        "d20pfsrd",
+        "off"
+      ],
+      "default": "aon",
+      "description": "Where spell, feat and skill names link to."
+    },
+    {
+      "name": "profile",
+      "displayname": "Sheet Template",
+      "type": "text",
+      "default": "none",
+      "description": "none, pf1-roll20, pf1-community, or the name of a \"CreatureGen Template: <name>\" handout that maps creature fields onto your sheet."
+    },
+    {
+      "name": "startupMessage",
+      "displayname": "Message At Start-up",
+      "type": "checkbox",
+      "value": "on",
+      "description": "Whisper a card to the GM when the Mod starts. Untick for no message.",
+      "checked": "checked"
+    }
+  ],
+  "dependencies": [],
+  "modifies": {
+    "state.CreatureGen": "read,write",
+    "state.cgen_design": "read,write",
+    "state.cgen_attack": "read,write",
+    "graphic.gmnotes": "read",
+    "graphic.imgsrc": "read",
+    "graphic.name": "write",
+    "graphic.showname": "write",
+    "graphic.represents": "read,write",
+    "graphic.controlledby": "write",
+    "graphic.width": "write",
+    "graphic.height": "write",
+    "graphic.bar1_value": "read,write",
+    "graphic.bar1_max": "write",
+    "graphic.bar1_link": "write",
+    "graphic.bar2_value": "read,write",
+    "graphic.bar2_max": "write",
+    "graphic.bar2_link": "write",
+    "graphic.bar3_value": "read,write",
+    "graphic.bar3_max": "write",
+    "graphic.bar3_link": "write",
+    "graphic.has_bright_light_vision": "write",
+    "graphic.has_night_vision": "write",
+    "graphic.night_vision_distance": "write",
+    "graphic.light_hassight": "write",
+    "character": "read,write",
+    "attribute": "read,write",
+    "ability": "read,write",
+    "handout": "read,write",
+    "campaign.turnorder": "read,write",
+    "player.displayname": "read"
+  },
+  "conflicts": []
+}
