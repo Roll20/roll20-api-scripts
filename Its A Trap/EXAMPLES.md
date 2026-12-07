@@ -1,6 +1,6 @@
 # It's a Trap! — Worked Examples
 
-Each example starts from a token on the map. Select it and click the **TrapMaker** macro to make it a trap, then set the rows named below. The D&D examples use the **It's a Trap! - D&D 5E Generic** theme.
+Each example starts from a token on the map. Select it and click the **TrapMaker** macro to make it a trap, then set the rows named below. The D&D examples use the built-in **D&D 5E** trap theme (the **Trap theme** setting set to D&D 5E).
 
 ## 1. The collapsing rope bridge
 
@@ -57,7 +57,7 @@ A poison needle in a chest's lock jabs anyone who fails to pick it by 5 or more.
 4. **Linked locks**: select the door, choose _Selected doors and windows_, and enter `5` for "Goes off when the pick fails by at least".
 5. **Theme** (5E): **Add Step** `attack`, `always`, `8`, `con`, `1 piercing`, `none`, `no`, then **Add Step** `save`, `hit`, `15`, `con`, `2d10 poison`, `half`, `no`.
 
-Locksmith doesn't yet tell other Mods when a pick fails. Until it does, report the failure from a script or another Mod:
+Locksmith 1.0.2 or later tells It's a Trap! when a pick fails, with the roll and the lock's DC, so nothing more is needed. With an earlier Locksmith, or for a lock of your own, report the failure from a script or another Mod:
 
 ```js
 ItsATrap.lockPickFailed({ lockId: '<door id>', tokenId: '<picker token id>', total: 9, dc: 15 });

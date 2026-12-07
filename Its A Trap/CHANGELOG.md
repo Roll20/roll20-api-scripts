@@ -19,11 +19,12 @@ A rewrite of Ada Lindberg's It's a Trap! 3.13 for Jumpgate, built from ES module
 - Action targets (each victim, once, the token that set it off, the trap, chosen tokens) and "Run it when" (hit, missed, failed or made the save, affected).
 - Outcome events: `ItsATrap.on('activated' | 'outcome', fn)`, with the steps and typed damage from the theme.
 - Inbound activation for Mods: `ItsATrap.activate()`, `rearm()`, `resetDetection()`, and `!itsatrap activate | rearm | reset` from Mods, with loop and duplicate guards.
-- Companions: TaskAutomation tasks, Condition Tracker conditions (Condition Tracker 1.3.0), Combat Encounter Director token commands (1.0.4), Locksmith-linked locks (`ItsATrap.lockPickFailed`), ScriptCards through API commands.
+- Companions: TaskAutomation tasks, Condition Tracker conditions (Condition Tracker 1.3.0), Combat Encounter Director token commands (1.0.4), Locksmith-linked locks (`ItsATrap.lockPickFailed`, called by Locksmith 1.0.2), ScriptCards through API commands.
 - `ItsATrap.checkDice()` for themes, to refuse dice expressions Roll20 can't roll.
-- Settings card and One-Click options: language, announcer, indicator and its colour, chain depth, outcome timeout, diagnostics, delayed traps after a restart.
+- Settings card and One-Click options: language, trap theme, announcer, indicator and its colour, chain depth, outcome timeout, diagnostics, delayed traps after a restart.
 - Help and Command Deck handouts, and 24 languages.
-- **D&D 5E Generic theme 4.0.0**, a separate Mod:
+- **Built-in trap themes**, chosen with the **Trap theme** setting: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte and World of Darkness (classic). **Auto** (the default) still uses a theme Mod that is installed, as in 3.x, and otherwise the built-in theme whose saved settings the game has. Each built-in theme reports its results, so actions can wait for a hit, a miss or a save.
+- The built-in **D&D 5E** theme, from the D&D 5E Generic theme Mod:
   - The D&D 2024 sheet (through `getSheetItem`) alongside the 2014, Community, Shaped and custom sheets.
   - Damage types (`2d6 acid + 1d6 necrotic`), each rolled and reported on its own.
   - Ordered steps: an attack, then a save that runs only on a hit, and so on.
@@ -36,6 +37,7 @@ A rewrite of Ada Lindberg's It's a Trap! 3.13 for Jumpgate, built from ES module
 ### Removed
 
 - The old `ItsATrap_trapCreationWizard` macro.
+- The separate trap theme Mods for It's a Trap! 3 (D&D 5E Generic, 5E OGL, 5E Shaped, Pathfinder, Pathfinder Simple, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte, World of Darkness Classic), from this repository and One-Click. Their themes are built in.
 
 ### Fixed
 

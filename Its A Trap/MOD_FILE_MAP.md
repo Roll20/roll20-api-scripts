@@ -49,10 +49,12 @@ A quick reference for where to find each feature in the source.
 
 ## Themes
 
-| Task                                 | File                                              | Key function                                                          |
-| ------------------------------------ | ------------------------------------------------- | --------------------------------------------------------------------- |
-| Theme base classes and default theme | `src/themes.js`                                   | `TrapTheme`, `D20TrapTheme`, `D20TrapTheme4E`, `registerDefaultTheme` |
-| Theme registry                       | `src/registry.js`                                 | `registerTheme`, `getTheme`                                           |
-| What themes receive                  | `src/trapEffect.js`                               | `TrapEffect`, `reportOutcome`                                         |
-| Dice checks                          | `src/dice.js`                                     | `checkDice`, `rollExpression`                                         |
-| D&D 5E theme                         | `../ItsATrap_theme_5E_Generic/4.0.0/TrapTheme.js` | `TrapTheme5EGeneric`, `parseDamage`, `runSteps`                       |
+| Task                                  | File                   | Key function                                                          |
+| ------------------------------------- | ---------------------- | --------------------------------------------------------------------- |
+| Theme base classes and default theme  | `src/themes.js`        | `TrapTheme`, `D20TrapTheme`, `D20TrapTheme4E`, `registerDefaultTheme` |
+| Theme registry and Trap theme setting | `src/registry.js`      | `registerTheme`, `getTheme`, `loadBuiltinTheme`                       |
+| Built-in themes list                  | `src/builtins.js`      | `useChosenTheme`                                                      |
+| What themes receive                   | `src/trapEffect.js`    | `TrapEffect`, `reportOutcome`                                         |
+| Dice checks                           | `src/dice.js`          | `checkDice`, `rollExpression`                                         |
+| D&D 5E theme                          | `src/systems/dnd5e.js` | `TrapTheme5EGeneric`, `parseDamage`, `runSteps`                       |
+| Other built-in themes                 | `src/systems/*.js`     | each theme's `activateEffect`, `passiveSearch`                        |

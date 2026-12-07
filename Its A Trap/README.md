@@ -9,7 +9,7 @@ A Roll20 Mod that hides traps, secret doors and other surprises on the GM layer.
 ## Installation
 
 1. Install **It's a Trap!** from the Roll20 One-Click library. One-Click also installs what it needs: Token Collisions, Path Math, Vector Math, Matrix Math and HTML Builder.
-2. Install the trap theme for your game, such as **It's a Trap! - D&D 5E Generic**. Without a theme, traps only show their message.
+2. Choose your game's trap theme: **Trap theme** in the One-Click options, or later in the settings card (see [Trap themes](#trap-themes)). Without one, traps only show their message.
 3. Save. It's a Trap! creates:
    - the **TrapMaker** macro for every GM (tick **In Bar** to show it),
    - **It's a Trap! - Help**: the full guide, GM only,
@@ -109,12 +109,22 @@ Scenery changes other tokens when the trap goes off: hide them, show them on the
 | TaskAutomation            | Starts a task once per activation, passing the trap, the token that set it off and the affected tokens. The task must run as a GM service.                                      |
 | Condition Tracker         | Adds a condition to each affected token, with its Turn Tracker row and marker. Needs Condition Tracker 1.3.0 or later.                                                          |
 | Combat Encounter Director | Reveals, hides or reinforces tokens: an API command such as `!ced reveal --ids TARGET_ID` with the target set to chosen tokens. Needs Combat Encounter Director 1.0.4 or later. |
-| Locksmith                 | Links the trap to a locked door or window. A failed pick by at least the margin sets it off.                                                                                    |
+| Locksmith                 | Links the trap to a locked door or window. A failed pick by at least the margin sets it off. Needs Locksmith 1.0.2 or later, which reports failed picks.                        |
 | ScriptCards               | Call a script with an API command and pass IDs with the keywords.                                                                                                               |
 
 ### Theme
 
-The theme's own settings, such as attack bonus, saving throw and damage. See your theme's README.
+The theme's own settings, such as attack bonus, saving throw and damage. See [THEMES.md](THEMES.md).
+
+## Trap themes
+
+A trap theme adds your game system's rules. It rolls the trap's attacks and saving throws against each victim's character sheet, and lets characters spot traps with passive searches.
+
+It's a Trap! has eight themes built in: **D&D 5E** (the 2014 and 2024 sheets, Community, Shaped or your own attribute names), **Pathfinder**, **Starfinder**, **D&D 3.5**, **Gamma World 7E**, **Roleplaying is Magic 4E**, **Burn Bryte** and **World of Darkness (classic)**. Choose yours with the **Trap theme** setting. The default, **Auto**, uses a theme Mod you installed yourself, so themes written for It's a Trap! 3 keep working, or without one the theme your game used in 3.x; **None** only shows the message.
+
+Every built-in theme reports each victim's result, so actions can wait for a hit, a miss or a save (see [Actions](#actions)). Burn Bryte and World of Darkness don't roll against the victim, so their result is _affected_. Theme Mods written for It's a Trap! 3 don't report results: with them, set "Run it when" to _always_.
+
+[THEMES.md](THEMES.md) describes each theme, its sheets and properties, the D&D 5E steps, and moving from a theme Mod.
 
 ## Re-arm and reset
 
@@ -147,18 +157,19 @@ Mods can send `!itsatrap activate`, `rearm` and `reset`.
 
 ## Settings
 
-| Setting           | Default        | What it does                                                                              |
-| ----------------- | -------------- | ----------------------------------------------------------------------------------------- |
-| `language`        | `en-US`        | Language of chat cards and handouts.                                                      |
-| `announcer`       | Admiral Ackbar | Name shown on trap messages.                                                              |
-| `indicator`       | `circle`       | How a spotted trap is marked: `circle`, `ping` or `none`.                                 |
-| `indicatorColour` | `#ffff00`      | Colour of the spotted-trap circle.                                                        |
-| `maxChainDepth`   | 10             | Most traps a chain sets off in a row (1 to 50).                                           |
-| `outcomeTimeout`  | 10             | Seconds to wait for a theme's result before running actions that depend on it (1 to 120). |
-| `diagnostics`     | `gm`           | `gm` whispers problems to the GM; `off` only logs them.                                   |
-| `restartDelayed`  | `ask`          | Delayed traps that fell due while the sandbox was down: `ask`, `activate` or `drop`.      |
+| Setting           | Default        | What it does                                                                                                                                      |
+| ----------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `language`        | `en-US`        | Language of chat cards and handouts.                                                                                                              |
+| `theme`           | `auto`         | The [trap theme](#trap-themes): `auto`, `none`, `dnd5e`, `pathfinder`, `starfinder`, `dnd35`, `gammaworld7`, `rim4`, `burnbryte` or `wodclassic`. |
+| `announcer`       | Admiral Ackbar | Name shown on trap messages.                                                                                                                      |
+| `indicator`       | `circle`       | How a spotted trap is marked: `circle`, `ping` or `none`.                                                                                         |
+| `indicatorColour` | `#ffff00`      | Colour of the spotted-trap circle.                                                                                                                |
+| `maxChainDepth`   | 10             | Most traps a chain sets off in a row (1 to 50).                                                                                                   |
+| `outcomeTimeout`  | 10             | Seconds to wait for a theme's result before running actions that depend on it (1 to 120).                                                         |
+| `diagnostics`     | `gm`           | `gm` whispers problems to the GM; `off` only logs them.                                                                                           |
+| `restartDelayed`  | `ask`          | Delayed traps that fell due while the sandbox was down: `ask`, `activate` or `drop`.                                                              |
 
-The One-Click options set the language, announcer, indicator, delayed traps and diagnostics when the Mod is installed.
+The One-Click options set the language, trap theme, announcer, indicator, delayed traps and diagnostics when the Mod is installed.
 
 ## Worked examples
 
@@ -176,7 +187,7 @@ These are on the `ItsATrap` object:
 | `resetDetection(trap)`                                 | Lets characters spot the trap again.                                                                              |
 | `lockPickFailed({lockId, tokenId, total, dc, reason})` | Reports a failed pick and sets off the linked armed traps. Leave out `total` and `dc` when no roll was made.      |
 | `getTrapsOnPage(pageId)`                               | The armed traps on a page.                                                                                        |
-| `registerTheme(theme)`                                 | Registers a trap theme.                                                                                           |
+| `registerTheme(theme)`                                 | Registers a trap theme. It is used when the **Trap theme** setting is Auto.                                       |
 | `checkDice(text)`                                      | Checks that a dice expression can be rolled.                                                                      |
 
 The 3.x functions (`activateTrap`, `getSearchDistance`, `getTheme`, `getTrapCollisions`, `noticeTrap`, `revealTrap`, `Chat`) and globals (`TrapEffect`, `TrapTheme`, `D20TrapTheme`, `D20TrapTheme4E`, `ItsATrapCreationWizard`) are still there, so themes written for 3.x keep working.
@@ -196,7 +207,7 @@ A theme reports a result by calling `effect.reportOutcome(result)` on the TrapEf
 - A trap with a delay no longer stops tokens, and its wait survives a sandbox restart.
 - "ERROR: invalid TrapEffect JSON" no longer breaks the trap: it says which trap, and TrapMaker offers to restore the last good settings.
 - Selected lines and shapes are checked when you pick them, on both the old and the Jumpgate drawing tools.
-- Trap themes for 3.x keep working. Update the D&D 5E theme to 4.0.0 for damage types, steps and the 2024 sheet.
+- The trap themes are built in, and the separate theme Mods are retired from One-Click. Choose yours with the **Trap theme** setting and remove any theme Mod you installed by hand; your traps and sheet choice carry over. The D&D 5E theme adds damage types, steps and the 2024 sheet, and every built-in theme reports its results. Under **Auto**, a 3.x theme Mod still installed keeps working, and once it is gone the matching built-in theme takes over. See [THEMES.md](THEMES.md#moving-from-a-theme-mod).
 
 ## Troubleshooting
 

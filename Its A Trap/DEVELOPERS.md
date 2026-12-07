@@ -2,17 +2,17 @@
 
 ## Project Layout
 
-| Path                                              | Purpose                                                                  |
-| ------------------------------------------------- | ------------------------------------------------------------------------ |
-| `src/`                                            | ES module source. `src/index.js` is the Rollup entry point.              |
-| `src/locales/locale/*.js`                         | Translations. `en-US.js` is the source.                                  |
-| `tests/`                                          | Node test runner suites (`*.test.mjs`), the Roll20 API stub and helpers. |
-| `scripts/`                                        | Build, version bump, locale sync and locale check scripts.               |
-| `ItsATrap.js`                                     | Generated bundle for the One-Click library. Do not edit.                 |
-| `4.0.0/ItsATrap.js`                               | Generated snapshot of this version.                                      |
-| `2.0/` to `3.13.3/`                               | Earlier releases by Ada Lindberg and The Aaron. Never edit them.         |
-| `script.json`                                     | One-Click metadata and useroptions.                                      |
-| `../ItsATrap_theme_5E_Generic/4.0.0/TrapTheme.js` | The D&D 5E theme, a plain single file (no build).                        |
+| Path                      | Purpose                                                                  |
+| ------------------------- | ------------------------------------------------------------------------ |
+| `src/`                    | ES module source. `src/index.js` is the Rollup entry point.              |
+| `src/locales/locale/*.js` | Translations. `en-US.js` is the source.                                  |
+| `src/systems/*.js`        | The built-in trap themes, one per game system.                           |
+| `tests/`                  | Node test runner suites (`*.test.mjs`), the Roll20 API stub and helpers. |
+| `scripts/`                | Build, version bump, locale sync and locale check scripts.               |
+| `ItsATrap.js`             | Generated bundle for the One-Click library. Do not edit.                 |
+| `4.0.0/ItsATrap.js`       | Generated snapshot of this version.                                      |
+| `2.0/` to `3.13.3/`       | Earlier releases by Ada Lindberg and The Aaron. Never edit them.         |
+| `script.json`             | One-Click metadata and useroptions.                                      |
 
 ## Building and Testing
 
@@ -51,7 +51,9 @@ Translations: edit `en-US.js`, translate the changed keys, then run `node script
 | `rearm.js`                                 | Re-arm and recreate.                                                                                                         |
 | `companions.js`                            | TaskAutomation, Condition Tracker and Locksmith adapters.                                                                    |
 | `events.js`                                | `activated` and `outcome` listeners.                                                                                         |
-| `themes.js`, `registry.js`                 | `TrapTheme`, `D20TrapTheme`, `D20TrapTheme4E`, the default theme, theme registration.                                        |
+| `themes.js`                                | `TrapTheme`, `D20TrapTheme`, `D20TrapTheme4E`, the default theme, `reportD20` and `reportPlain`.                             |
+| `registry.js`                              | Theme registration and the Trap theme setting: Auto, None or a built-in theme, installed when first chosen.                  |
+| `builtins.js`, `systems/*.js`              | The eight built-in themes and the Mods they need; `useChosenTheme` at start-up and when the setting changes.                 |
 | `dice.js`                                  | Dice expression checks and rolls.                                                                                            |
 | `checks.js`                                | `!itsatrap check`: missing lines, shapes and tokens.                                                                         |
 | `state.js`                                 | Persistent state, settings, One-Click options, recent activations.                                                           |
@@ -85,6 +87,19 @@ Each trap keeps its settings as JSON in its GM notes, as 3.x did, so going back 
 }
 ```
 
+## Built-in Themes
+
+`src/systems/` holds Ada Lindberg's 3.x themes (Pathfinder 3.6.1, Starfinder 3.1, D&D 3.5 3.2, Gamma World 7E 3.1.1, Roleplaying is Magic 4E 3.1.1, Burn Bryte 3.0, World of Darkness classic 3.0.1) and the D&D 5E theme 4.0. Each file exports `install({ on, ItsATrap, globalconfig })` wrapping the theme's original code, so it stays close to the published theme Mod. `registry.js` runs it the first time the **Trap theme** setting names it: the theme's `on('ready')` handler runs at once, other events go to Roll20's `on`, and `ItsATrap.registerTheme` hands the instance back instead of making it current. The setting decides which theme `getTheme()` returns; `auto` keeps the 3.x rule (the last theme a Mod registered); with none registered it uses the built-in theme whose 3.x state key the game has (`legacyThemeId`), so a game whose theme Mod was removed keeps its rules. The separate theme Mods were removed from the repository and `approved.yaml` in 4.0.
+
+Changes from the published Mods:
+
+- Every theme reports its result: the d20 themes through `reportD20`, the others through `reportPlain` (`affected`, or `saveFailed`/`savePassed` for the Roleplaying is Magic skill check), and `error` when a roll fails.
+- The update notices whispered on first start are gone.
+- Burn Bryte only needs its `Failure-Prompts` table when **On Hit** is `prompt`.
+- World of Darkness takes its sheet and attribute names as TrapMaker properties (`wodcSheet`, `wodcPerception`, `wodcAlertness`), stored in `state.itsatrapthemewodc.useroptions`, and falls back to the theme Mod's One-Click options.
+
+Each theme keeps its 3.x state key (`TrapTheme5EGeneric`, `itsatrapthemepathfinder`, `itsatrapthemestarfinder`, `TrapThemeDnD3_5`, `itsatrapthemeburnbryte`, `itsatrapthemewodc`), so a game moving from the theme Mod keeps its sheet choice. To add a theme, add a module to `src/systems/`, register it in `builtins.js`, add its ID to `THEME_CHOICES` in `constants.js`, `settingValues.theme` in every locale, and `script.json`'s `theme` option.
+
 ## Theme Contract
 
 A theme is an object with `name`, `activateEffect(effect)`, `passiveSearch(trap, charToken)`, `getThemeProperties(trap)` and `modifyTrapProperty(trap, argv)`, registered with `ItsATrap.registerTheme`. 3.x themes satisfy it unchanged.
@@ -105,7 +120,7 @@ A theme is an object with `name`, `activateEffect(effect)`, `passiveSearch(trap,
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | TaskAutomation            | `TaskAutomation.start(definitionId, { params, bindings })`, once per activation ID                                                          | Works. The task must run as a GM service (TaskAutomation refuses to start other tasks from a Mod), and TaskAutomation ignores chat commands sent by Mods.                        |
 | Condition Tracker         | `ConditionTracker.apply({ sourceId, targetId, condition, duration, reference, origin })` (falls back to `addCondition`)                     | Works with Condition Tracker 1.3.0 or later; a refusal (`{ ok: false, error }`) is reported to the GM. Earlier versions have no API: saved settings are kept and the GM is told. |
-| Locksmith                 | Locksmith (or any Mod) calls `ItsATrap.lockPickFailed({ lockId, tokenId, total, dc, reason })`; armed traps only, `total` and `dc` optional | Waits on Locksmith to call it; scripts can call it now.                                                                                                                          |
+| Locksmith                 | Locksmith (or any Mod) calls `ItsATrap.lockPickFailed({ lockId, tokenId, total, dc, reason })`; armed traps only, `total` and `dc` optional | Works with Locksmith 1.0.2 or later, which calls it on every failed pick (`reason` for unpickable and magic-sealed locks). Scripts and other Mods can call it too.               |
 | ScriptCards, TokenMod     | API commands and TokenMod arguments with keywords                                                                                           | Works.                                                                                                                                                                           |
 | Combat Encounter Director | API command `!ced <command> --ids TARGET_ID`                                                                                                | Works with 1.0.4 or later, which accepts its token commands from Mods.                                                                                                           |
 | Spawn Default Token       | —                                                                                                                                           | Refuses commands from Mods, so only the GM can run it.                                                                                                                           |
