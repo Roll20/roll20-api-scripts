@@ -4,7 +4,7 @@ A trap theme adds your game system's rules. It rolls the trap's attacks and savi
 
 ## Choosing a theme
 
-It's a Trap! has eight themes built in. Choose one with the **Trap theme** setting: the **Change** button on the settings card (`!itsatrap settings`), or the One-Click option.
+It's a Trap! has eight themes built in. Choose one with the **Trap theme** setting: the **Trap theme** button on the settings card (`!itsatrap settings`), or the One-Click option.
 
 | Setting       | Theme                                                                                          |
 | ------------- | ---------------------------------------------------------------------------------------------- |
