@@ -1,0 +1,45 @@
+# Changelog
+
+## 4.0.0
+
+A rewrite of Ada Lindberg's It's a Trap! 3.13 for Jumpgate, built from ES modules into one file. 3.x traps, themes, macros and calling Mods keep working.
+
+### Fixed
+
+- "ERROR: invalid TrapEffect JSON" no longer breaks a trap or the sandbox. The error names the trap, the last settings that read correctly are kept, and TrapMaker offers to restore them.
+- Sound, special FX, TokenMod and API commands, KABOOM, areas of effect and chained traps ran once per victim; they now run once per activation. Commands that use `VICTIM_ID` still run per victim.
+- A trap with a delay stopped the token that set it off; it no longer does. The wait is saved and survives a sandbox restart.
+- Chained traps could loop forever; a trap already in the chain is skipped, and **maxChainDepth** caps long chains.
+- Selected lines and shapes on the Jumpgate drawing tools (`pathv2`) work as triggers and activation areas.
+- Shapes for the activation area must be filled and closed, and are checked when you pick them.
+- Revealing a trap with reveal artwork kept the trap hidden but disarmed it; the trap now stays armed.
+- Several TrapMaker prompts broke on commas and braces in their values.
+
+### Added
+
+- One command, `!itsatrap`, with a menu, a trap list, a page check, delayed traps, settings and help. The 3.x commands still work.
+- **Re-arm**: hides again what the trap revealed, switches it back on and undoes scenery. **Reset detection** lets characters spot a trap again.
+- **Recreate**: a trap deleted after it went off can be made again.
+- **Scenery**: hide, show or turn other tokens to another side when the trap goes off (the broken rope bridge), undone on re-arm.
+- Action targets (each victim, once, the token that set it off, the trap, chosen tokens) and "Run it when" (hit, missed, failed or made the save, affected).
+- Outcome events: `ItsATrap.on('activated' | 'outcome', fn)`, with the steps and typed damage from the theme.
+- Inbound activation for Mods: `ItsATrap.activate()`, `rearm()`, `resetDetection()`, and `!itsatrap activate | rearm | reset` from Mods, with loop and duplicate guards.
+- Companions: TaskAutomation tasks, Condition Tracker conditions (Condition Tracker 1.3.0), Combat Encounter Director token commands (1.0.4), Locksmith-linked locks (`ItsATrap.lockPickFailed`), ScriptCards through API commands.
+- `ItsATrap.checkDice()` for themes, to refuse dice expressions Roll20 can't roll.
+- Settings card and One-Click options: language, announcer, indicator and its colour, chain depth, outcome timeout, diagnostics, delayed traps after a restart.
+- Help and Command Deck handouts, and 24 languages.
+
+### Changed
+
+- The TrapMaker macro sends `!itsatrap trapmaker` and is created for every GM. The old `ItsATrap_trapCreationWizard` macro is removed.
+
+### D&D 5E Generic theme 4.0.0
+
+- The D&D 2024 sheet (through `getSheetItem`) alongside the 2014, Community, Shaped and custom sheets.
+- Damage types (`2d6 acid + 1d6 necrotic`), each rolled and reported on its own.
+- Ordered steps: an attack, then a save that runs only on a hit, and so on.
+- Natural 20s always hit and natural 1s always miss; a sheet that can't be read reports an error instead of a miss.
+
+## 3.13.3 and earlier
+
+See Ada Lindberg's notes in the version folders and the 3.x README in the repository history.

@@ -1,303 +1,214 @@
-# It's A Trap!
+# It's a Trap!
 
-_v3.13 Updates_
+A Roll20 Mod that hides traps, secret doors and other surprises on the GM layer. When a token moves through a trap's trigger, the trap goes off: it stops the token, shows a message, plays sounds and effects, changes scenery, and hands each victim to a **trap theme** that rolls attacks, saves and damage for your game system. As tokens move, the theme also lets characters spot traps with passive searches.
 
-* Can specify 'none' for trap trigger areas.
-* Can specify message for when a character notices a trap via passive detection using the 'Detection Message' property.
+**Version 4.0.0** is a rewrite of Ada Lindberg's It's a Trap! 3.13 for Jumpgate. Your 3.x traps, themes, macros and the Mods that call It's a Trap! keep working. See [Upgrading from 3.x](#upgrading-from-3x).
 
-This is a script that allows GMs to quickly and very easily set up traps,
-secret doors, and other hidden things on the GM layer, and detect when tokens
-on the objects layer move over them. This trap detection even works for tokens
-moving by waypoints.
+![It's a Trap! demo](ItsATrap.gif)
 
-Combined with modules called Trap Themes, this script also allows system-specific
-automation of trap effects and passive perception used to spot them.
+## Installation
 
-## Trap Maker menu
-When this script is installed, it installs a macro called **TrapMaker**. When you
-select a token that you want to set up as a trap and click this macro, it
-displays a **Trap Configuration** menu in the VTT's chat, from which you can
-modify the trap's various properties (discussed below).
+1. Install **It's a Trap!** from the Roll20 One-Click library. One-Click also installs what it needs: Token Collisions, Path Math, Vector Math, Matrix Math and HTML Builder.
+2. Install the trap theme for your game, such as **It's a Trap! - D&D 5E Generic**. Without a theme, traps only show their message.
+3. Save. It's a Trap! creates:
+   - the **TrapMaker** macro for every GM (tick **In Bar** to show it),
+   - **It's a Trap! - Help**: the full guide, GM only,
+   - **It's a Trap! - Command Deck**: buttons for the main actions, GM only.
 
-When you use this menu on a token for the first time, it will be moved
-to the **GM layer** and it will be given the **cobweb** status marker. The script
-uses these properties to identify which tokens are active as traps.
+## Quick Start
 
-The GM notes section of the trap's token will be used to hold the JSON data for
-the trap's properties. Please do not edit the GM notes for a trap token
-manually.
+1. Put a token on the map where the trap is.
+2. Select it and click the **TrapMaker** macro. The token moves to the GM layer and gets the cobweb marker.
+3. In TrapMaker set the message, the trigger area and what happens when it goes off.
+4. Move a token over it to test it, or click **Activate**.
+5. Click **Re-arm** to put everything back and try again.
 
-### Enabling the menu macro
-This macro is not added to your macro bar automatically, so you'll need to
-check the **In Bar** checkbox next to the **TrapMaker** macro to activate it.
+Type `!itsatrap` for the menu.
 
-## Trap properties
-The following subsections go into detail about each of the properties that can
-be set and modified for a trap.
+## TrapMaker
 
-### Core properties
-These are the basic properties of the trap.
+TrapMaker is the trap's settings card. Each row's button asks for the new value.
 
-#### Name
-This is the name of the trap.
+- Buttons carry the trap's ID, so two GMs can edit two traps at once.
+- Every change is checked before it is saved. A change that fails leaves the old settings in place and says why.
+- If a trap's GM notes are damaged, TrapMaker says so and offers to put back the last settings that worked.
+- Don't edit a trap's GM notes by hand: they hold its settings.
 
-e.g. _'pit trap'_ or _'explosive runes'_
+### Trap
 
-#### Type
-The It's A Trap! script, contrary to its name, can be used to automate more kinds of
-hidden objects than just traps. By default, the value of this property will just be
-_'trap'_, but you could define it to be something like _'hazard'_, _'hidden enemy'_,
-or _'concealed item'_ instead. This type will appear in the trap's header when
-it is activated.
+| Setting      | What it does                                                                |
+| ------------ | --------------------------------------------------------------------------- |
+| Name         | The trap's name in chat and menus.                                          |
+| Type         | trap, hazard or hidden enemy (used by themes and messages).                 |
+| Message      | Shown when it goes off.                                                     |
+| Disabled     | A disabled trap never goes off (the interdiction marker).                   |
+| GM only      | The message and results go only to the GM, and visible effects are skipped. |
+| Secret notes | Notes only the GM sees in TrapMaker.                                        |
 
-E.g., the header will read 'IT'S A TRAP!!!' if the type is 'trap', or
-'IT'S A HAZARD!!!' if the type is 'hazard'
+### Trigger
 
-This property otherwise has no mechanical effect.
+| Setting        | What it does                                                                                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trigger area   | This token (rectangle or circle), selected lines, or none. A token crossing any selected line sets it off. **None** suits secret doors that are only spotted. |
+| Stop tokens    | At the centre, at the edge of the trigger, or not at all. A trap with a delay never stops tokens.                                                             |
+| Ignored tokens | Tokens that never set it off.                                                                                                                                 |
+| Affects flying | Flying tokens (the fluffy-wing marker) are ignored unless this is on.                                                                                         |
+| Delay          | It goes off after this many seconds. It is switched off while it waits, and the wait survives a sandbox restart.                                              |
 
-#### Message
-This message will be displayed when the trap is activated.
+### When it goes off
+
+| Setting                | What it does                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Activation area        | This token, a burst of the given radius, or selected shapes. Shapes must be filled and closed. Every token inside is a victim. |
+| Special FX             | A Roll20 effect, with an optional offset and direction.                                                                        |
+| Sound                  | A jukebox track.                                                                                                               |
+| Chained traps          | Other traps that go off with this one. A trap already in the chain is skipped, so loops stop.                                  |
+| Delete after           | The trap token is deleted once it has gone off. Re-arm offers to make it again.                                                |
+| Area of effect, KABOOM | Shown when those Mods are installed.                                                                                           |
 
-e.g. _'You feel a floor sink under your feet as you step on a hidden pressure plate. Behind you, you hear the violent grinding of stone against stone, getting closer. A massive rolling boulder is heading this way!'_
+Sound, FX, area of effect, KABOOM, reveals, scenery, chained traps and once-only commands run **once per activation**, however many tokens are caught.
 
-#### Disabled?
-This sets whether the trap is currently disabled or not. A trap that is disabled
-cannot be triggered.
+### Detection and reveal
 
-#### Show GM Only
-This sets whether the trap's activation will only be shared with the GM. If this
-is set to **yes**, the trap's GM Notes and its theme-based results will be
-shared only with the GM. Visible effects of a trap, such as the its message,
-sound, Areas of Effect, etc. will be ignored, and the trap will not be revealed.
+| Setting         | What it does                                                                       |
+| --------------- | ---------------------------------------------------------------------------------- |
+| Search distance | How close a character must be to spot it with a passive search. Walls block sight. |
+| Spotted message | Shown when a character spots it.                                                   |
+| Reveal          | Move it to a visible layer when it goes off, when it is spotted, or both.          |
+| Reveal artwork  | Tokens shown in its place. The trap token stays hidden and armed.                  |
 
-This property is best used for traps, hazards, and alarms whose effects will
-not be readily apparent when they are activated.
+A spotted trap gets a circle and a ping, and its trigger lines and shapes are shown.
 
-e.g. This could be set to 'yes' for a tripwire that alerts monsters in
-another room to the party's presence.
+### Actions
 
-#### Secret Notes
-These notes are whispered to the GM when the trap is activated. These notes won't be shown to any of the other players.
+TokenMod and API commands each have a target: each victim, once, the token that set it off, the trap token, or chosen tokens. Commands on each victim can wait for the theme's result: always, affected, hit, missed, failed the save or made the save. Separate several API commands with `;;`.
 
-e.g. _'The tripwire sets off a silent alarm, alerting the mindflayers in the laboratory room to the party's presence.'_
+API commands can use these keywords:
 
-### Trigger properties
-These properties all have to do with how the trap is triggered.
+| Keyword            | Replaced by                                    |
+| ------------------ | ---------------------------------------------- |
+| `TRAP_ID`          | The trap token's ID                            |
+| `VICTIM_ID`        | The victim's token ID                          |
+| `VICTIM_CHAR_ID`   | The victim's character ID                      |
+| `VICTIM_CHAR_NAME` | The victim's character name                    |
+| `TARGET_ID`        | The target token's ID                          |
+| `TRIGGER_ID`       | The token that set it off                      |
+| `ACTIVATION_ID`    | This activation's ID                           |
+| `AFFECTED_IDS`     | Every affected token's ID, separated by commas |
+| `PAGE_ID`          | The trap's page                                |
 
-#### Trigger Area
-This defines the area that a character must move through in order to trigger the
-trap. Options include:
+### Scenery
 
-* **self - rectangle**: The trap's own token is used as the trigger area, which is treated as a rectangular shape.
-* **self - circle**: The trap's own token is used as the trigger area, which is treated as a circular shape.
-* **set selected lines**: You must have one or more lines selected on the VTT to use this option. Those lines will be used as the trigger area for the trap.
-* **none**: The trap has no trigger area, thus it cannot be triggered. Use this for things like secret doors, which shouldn't activate, but should be noticeable with passive detection.
+Scenery changes other tokens when the trap goes off: hide them, show them on the map or token layer, or turn them to another side (a rope bridge turns to its broken side). Select the scenery tokens, then click **Hide**, **Show** or **Side**. Mark an action "undone on re-arm" to put the token back when the trap is re-armed. Tokens with marketplace images can't change side; upload the images to your library first.
 
-#### Trigger Collision
-This property defines how character tokens collide with the trap's trigger area. Options include:
+### Other Mods
 
-* **center**: When a character crosses the trap's trigger area, they are moved to the trap token's center. This option only works for traps whose trigger area is *self*.
-* **edge**: When a character crosses the trap's trigger area, their movement is stopped at the trigger area's edge.
-* **none**: Character tokens are not stopped when they move through the trap's trigger area.
+| Mod                       | What It's a Trap! does with it                                                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TokenMod                  | Changes the targets: markers, bars, light.                                                                                                                                      |
+| TaskAutomation            | Starts a task once per activation, passing the trap, the token that set it off and the affected tokens. The task must run as a GM service.                                      |
+| Condition Tracker         | Adds a condition to each affected token, with its Turn Tracker row and marker. Needs Condition Tracker 1.3.0 or later.                                                          |
+| Combat Encounter Director | Reveals, hides or reinforces tokens: an API command such as `!ced reveal --ids TARGET_ID` with the target set to chosen tokens. Needs Combat Encounter Director 1.0.4 or later. |
+| Locksmith                 | Links the trap to a locked door or window. A failed pick by at least the margin sets it off.                                                                                    |
+| ScriptCards               | Call a script with an API command and pass IDs with the keywords.                                                                                                               |
 
-This property is ignored if the Delay Activation property is set.
+### Theme
 
-#### Ignore Token IDs
-This property is used to select one or more creature tokens that will not be affected by a trap. Neither can these tokens trigger the trap.
+The theme's own settings, such as attack bonus, saving throw and damage. See your theme's README.
 
-* **none**: No ignored tokens.
-* **set selected tokens**: To use this option, you must have one or more tokens selected. These tokens will be ignored by the trap.
+## Re-arm and reset
 
-#### Affects Flying Tokens
-By default, traps will only affect tokens that are not flying. Tokens are treated as 'flying' by this script if they have the **fluffy wing** status marker active.
+- **Re-arm** hides again what the trap revealed when it went off, moves it back to the GM layer and switches it back on if the Mod switched it off. A trap you disabled stays disabled. Scenery marked "undone on re-arm" is put back.
+- **Reset detection** removes the circle, hides what detection showed, and lets characters spot the trap again.
+- **Re-arm and reset detection** does both.
 
-If this property is set to **yes**, it will affect all tokens, regardless of whether
-or not they have the **fluffy wing** status marker active.
+## Commands
 
-Leave this set to **no** for floor-based traps. For traps that affect creatures on
-the ground and in the air alike, set this to **yes**.
+Only GMs can use these. A trap can be named by its token ID or its name; with no trap, the selected token is used.
 
-#### Delay Activation
-This property sets a delay, in **seconds**, between when the trap is triggered to
-when it actually activates.
+| Command                               | What it does                                                                                |
+| ------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `!itsatrap`                           | Show the menu.                                                                              |
+| `!itsatrap trapmaker`                 | Open TrapMaker on the selected token, making it a trap if it isn't one.                     |
+| `!itsatrap traps`                     | List the traps on this page.                                                                |
+| `!itsatrap check`                     | Check every trap on this page for missing lines, shapes and tokens.                         |
+| `!itsatrap activate <trap>`           | Set off a trap now. `--now` skips its delay, `--force` sets off a disabled trap.            |
+| `!itsatrap rearm <trap>`              | Re-arm a trap. `--detection` also resets detection, `--no-scenery` leaves scenery as it is. |
+| `!itsatrap reset <trap>`              | Reset detection.                                                                            |
+| `!itsatrap recreate <trap>`           | Make again a trap that was deleted after it went off.                                       |
+| `!itsatrap pending`                   | List delayed traps still waiting.                                                           |
+| `!itsatrap settings`                  | Show the settings.                                                                          |
+| `!itsatrap set-setting <key> <value>` | Change a setting.                                                                           |
+| `!itsatrap lang <code>`               | Change the language.                                                                        |
+| `!itsatrap journal rebuild`           | Rebuild the Help and Command Deck handouts.                                                 |
+| `!itsatrap help`                      | Show these commands.                                                                        |
 
-As a side-effect, the trap's trigger will be deactivated once this delay is
-activated. This is to prevent the delayed trap from triggering multiple times.
+Mods can send `!itsatrap activate`, `rearm` and `reset`.
 
-### Activation properties
-These properties all have to do with what happens when the trap activates.
+## Settings
 
-#### Activation Area
-This defines the area in which characters can be affected by the trap when it activates. Options include:
+| Setting           | Default        | What it does                                                                              |
+| ----------------- | -------------- | ----------------------------------------------------------------------------------------- |
+| `language`        | `en-US`        | Language of chat cards and handouts.                                                      |
+| `announcer`       | Admiral Ackbar | Name shown on trap messages.                                                              |
+| `indicator`       | `circle`       | How a spotted trap is marked: `circle`, `ping` or `none`.                                 |
+| `indicatorColour` | `#ffff00`      | Colour of the spotted-trap circle.                                                        |
+| `maxChainDepth`   | 10             | Most traps a chain sets off in a row (1 to 50).                                           |
+| `outcomeTimeout`  | 10             | Seconds to wait for a theme's result before running actions that depend on it (1 to 120). |
+| `diagnostics`     | `gm`           | `gm` whispers problems to the GM; `off` only logs them.                                   |
+| `restartDelayed`  | `ask`          | Delayed traps that fell due while the sandbox was down: `ask`, `activate` or `drop`.      |
 
-* **self**: The trap's token is used as the activation area.
-* **burst**: The trap affects all characters within a certain radius of it.
-* **set selected shapes**: To use this option, you must have one or more filled shapes selected. The trap affects all characters inside those shapes.
+The One-Click options set the language, announcer, indicator, delayed traps and diagnostics when the Mod is installed.
 
-#### Burst Radius
-This property is only visible if **Activation Area** is set to **burst**. This
-sets the radius of the burst area.
+## Worked examples
 
-#### Special FX
-This property is used to display a particle effect when the trap activates,
-using Roll20's special FX system.
+[EXAMPLES.md](EXAMPLES.md) builds five traps step by step: a collapsing rope bridge, a gas trap with a delay, a pressure plate that runs a TaskAutomation task, a trapped lock, a ScriptCards trap, and an ambush that Combat Encounter Director brings onto the map.
 
-The first prompt asks for the name of the effect that will be displayed. This can
-either be the name of a custom special effect you've created, or it can be the
-name of a built in effect. Built-in special effects follow the naming convention
-**effect-color**. e.g. _explode-fire_ or _beam-acid_
+## For Mod authors
 
-See https://wiki.roll20.net/Custom_FX#Built-in_Effects for more
-information on supported built-in effect and color names.
+These are on the `ItsATrap` object:
 
-The second prompt allows you to specify an offset of the effect's origin point,
-in the format **[X,Y]**. The X,Y offset, relative to the trap's token is measured
-in squares. If this is omitted, the trap's token will be used as the effect's
-origin point.
-e.g. _[3,4]_
+| Function                                       | What it does                                                                                                      |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `activate(trap, options)`                      | Sets off a trap. Options: `source`, `triggerToken`, `force`, `immediate`, `origin`. Returns `{ok, activationId}`. |
+| `on(name, fn)`                                 | Listens for `activated` or `outcome`. Returns a function that stops listening.                                    |
+| `rearm(trap, options)`                         | Re-arms a trap. Options: `scenery`, `detection`.                                                                  |
+| `resetDetection(trap)`                         | Lets characters spot the trap again.                                                                              |
+| `lockPickFailed({lockId, tokenId, total, dc})` | Reports a failed pick and sets off the linked traps.                                                              |
+| `getTrapsOnPage(pageId)`                       | The armed traps on a page.                                                                                        |
+| `registerTheme(theme)`                         | Registers a trap theme.                                                                                           |
+| `checkDice(text)`                              | Checks that a dice expression can be rolled.                                                                      |
 
-The third prompt allows you to specify a vector for the direction of the effect,
-in the format **[X,Y]**, with each vector component measured in squares. If this
-is omitted, the effect will be directed towards the victims' tokens.
-e.g. _[0,-1]_
+The 3.x functions (`activateTrap`, `getSearchDistance`, `getTheme`, `getTrapCollisions`, `noticeTrap`, `revealTrap`, `Chat`) and globals (`TrapEffect`, `TrapTheme`, `D20TrapTheme`, `D20TrapTheme4E`, `ItsATrapCreationWizard`) are still there, so themes written for 3.x keep working.
 
-#### Sound
-This property sets a sound from your jukebox to be played when the trap is activated.
+Events:
 
-#### Chained Trap IDs
-This property allows you to set other traps to activate when this one does. Options include:
+- **activated** is sent once per activation, with the activation ID, trap, page, source, the token that set it off and the affected tokens.
+- **outcome** is sent for each target when the theme reports a result: `hit`, `miss`, `saveFailed`, `savePassed`, `affected`, `unavailable` or `error`, with `steps` (every step's result), `damage` (a list of `{amount, type}`) and the rolls.
 
-* **none**: No other traps are activated by this trap.
-* **set selected traps**: You must have one or more other trap tokens selected to use this option. When this trap activates, the selected traps will activate too.
+A theme reports a result by calling `effect.reportOutcome(result)` on the TrapEffect it was given; a theme that never calls it leaves the outcome `unavailable` after the outcome timeout. See [DEVELOPERS.md](DEVELOPERS.md) for the theme contract.
 
-#### Delete after Activation?
-If this property is set to **yes**, then the trap's token will be deleted after it is activated.
+## Upgrading from 3.x
 
-### Detection properties
+- Traps keep their settings: they stay in the GM notes, and the cobweb, interdiction, fluffy-wing and bleeding-eye markers mean what they did.
+- Sound, FX, TokenMod and API commands and chained traps now run **once per activation**, not once per victim. API commands that use `VICTIM_ID` still run for each victim.
+- The TrapMaker macro now sends `!itsatrap trapmaker`. The old macro is replaced; old chat buttons and Mods that send the 3.x commands still work.
+- A trap with a delay no longer stops tokens, and its wait survives a sandbox restart.
+- "ERROR: invalid TrapEffect JSON" no longer breaks the trap: it says which trap, and TrapMaker offers to restore the last good settings.
+- Selected lines and shapes are checked when you pick them, on both the old and the Jumpgate drawing tools.
+- Trap themes for 3.x keep working. Update the D&D 5E theme to 4.0.0 for damage types, steps and the 2024 sheet.
 
-#### Max Search Distance
-This property defines the distance at which a character can attempt to notice a
-trap passively. If this is not set, the search distance is assumed to be infinite.
+## Troubleshooting
 
-Dynamic lighting walls will block line of sight to a trap, even if the character
-is close enough to otherwise try to passively spot it.
+- **ERROR: invalid TrapEffect JSON**: the GM notes were changed by hand or by another Mod. Open TrapMaker and click **Restore last good settings**, or set the trap up again.
+- **Nothing happens when a token moves**: check the trap is on the GM layer, has the cobweb marker and isn't disabled, and that Token Collisions, Path Math and Vector Math are installed.
+- **Selected lines or shapes are refused**: they must be drawings on the same page, and shapes must be filled and closed.
+- `!itsatrap check` lists problems on the page.
 
-e.g. If this is set to 10 ft, then a character must be within 10 ft of the trap in order to passively notice it.
+## Languages
 
-#### Detection Message
+Chat cards and handouts are in 24 languages. Change with `!itsatrap lang <code>` (for example `de`, `fr`, `ja`), then `!itsatrap journal rebuild`.
 
-By default, when a character notices a trap via passive detection (Perception/Spot/etc.),
-the script will just announce the name of the trap that was noticed. Use this property to specify
-a custom message to be displayed when a character notices a trap.
+## Credits
 
-e.g. 'The air feels warm and you notice holes greased with oil lining the walls.'
-
-#### Reveal the Trap?
-This property determines whether the trap's token will be revealed (moved to a visible layer) when it is activated and/or detected.
-
-The first prompt asks if the trap should be revealed when it is activated (yes or no).
-
-The second prompt asks if the trap should be revealed when it is detected (yes or no).
-
-The third prompt asks which layer the trap token is moved to when it is detected (Just click OK or press enter if you chose **no** for both of the earlier prompts).
-
-### External script properties
-These properties are available when you have certain other API scripts installed.
-
-#### API Command
-This property can be used to issue an API chat command when the trap activates.
-This property supports a couple keywords to support commands involving the trap
-and its victims.
-
-The keyword TRAP_ID will be substituted for the ID of the trap's token.
-
-The keyword VICTIM_ID will be substituted for the ID of token for some character
-being affected by the trap. If there are multiple victims affected by the trap,
-the command will be issued individually for each victim.
-
-The keyword VICTIM_CHAR_ID will be substituted for the ID of the character being
-affected by the trap.
-
-e.g. _'!someApiCommand TRAP_ID VICTIM_ID VICTIM_CHAR_NAME'_
-
-For some API commands using special characters, you'll need to escape those
-characters by prefixing them with a \\ (backslash). These special characters
-include: [, ], {, }, and @.
-
-#### Areas of Effect script
-This property is only available if you have the **Areas of Effect** script installed.
-It also requires you to have at least one effect saved in that script.
-This allows you to have the trap spawn an area of effect graphic when it is triggered.
-
-The first prompt will ask you to choose an area of effect chosen from
-those saved in the Areas of Effect script.
-
-The second prompt will ask for a vector in the form **[dx,dy]**, indicating the
-direction of the effect. Each component of this vector is measured in squares.
-If this vector is omitted, the effect will be directed towards the victims' tokens.
-
-#### KABOOM script
-This property is only available if you have the **KABOOM** script
-(by Bodin Punyaprateep (PaprikaCC)) installed. This allows you to create a
-KABOOM effect centered on the trap's token. This can be handy for pushing tokens
-back due to an explosive trap!
-
-The prompts for the property are used to define the properties for the KABOOM effect,
-as defined in the KABOOM script's documentation.
-
-#### TokenMod script
-This property is only available if you have the **TokenMod** script (by The Aaron)
-installed. This allows you to set properties on tokens affected by the trap, using
-the API command parameters described in the TokenMod script's documentation.
-
-e.g. _'--set statusmarkers|broken-shield'_
-
-## Trap Themes:
-Trap themes are special side-scripts used to provide support for formatting messages for traps and
-automating system-specific trap activation and passive search mechanics.
-
-By default the **default** theme will be used. This is a very basic,
-system-agnostic theme and has no special properties.
-
-If you install a system-specific trap theme, It's A Trap will automatically
-detect and use that theme instead. Additional system-specific themes are
-available as their own API scripts.
-
-### Theme-specific properties
-Trap themes come with new properties that are added to the Trap Maker menu.
-This includes things such as modifiers for the trap's attacks, the trap's
-damage, and the dice rolls needed to passively detect the trap.
-
-Documentation for these properties are provided in the script documentation for
-the respective trap theme.
-
-## Activating traps:
-If a character token moves across a trap's trigger area at ANY point during its
-movement, the trap will be activated! Traps are only active while they are
-on the GM layer. Moving it to another layer will disable it.
-
-A trap can also be manually activated by clicking the 'Activate Trap' button
-in the trap's configuration menu.
-
-## Help
-
-My scripts are provided 'as-is', without warranty of any kind, expressed or implied.
-
-That said, if you experience any issues while using this script,
-need help using it, or if you have a neat suggestion for a new feature,
-please shoot me a PM:
-https://app.roll20.net/users/46544/ada-l
-
-When messaging me about an issue, please be sure to include any error messages that
-appear in your API Console Log, any configurations you've got set up for the
-script in the VTT, and any options you've got set up for the script on your
-game's API Scripts page. The more information you provide me, the better the
-chances I'll be able to help.
-
-## Show Support
-
-If you would like to show your appreciation and support for the work I do in writing,
-updating, maintaining, and providing tech support my API scripts,
-please consider buying one of my art packs from the Roll20 marketplace:
-
-https://marketplace.roll20.net/browse/publisher/165/ada-lindberg
+Written by Ada Lindberg. Jumpgate support by The Aaron. Version 4 by MidNiteShadow7.
