@@ -17,6 +17,11 @@ const MOD_DIR = path.join(__dirname, '..');
 const REPO = path.join(MOD_DIR, '..');
 const BUNDLE = fs.readFileSync(path.join(MOD_DIR, 'ItsATrap.js'), 'utf8');
 const UNDERSCORE = fs.readFileSync(require.resolve('underscore/underscore-umd.js'), 'utf8');
+// Character Sheet Utils, which the 3.x themes use, is loaded on request.
+const SHEET_UTILS = {
+  name: 'CharSheetUtils/1.1/index.js',
+  code: fs.readFileSync(path.join(REPO, 'CharSheetUtils/1.1/index.js'), 'utf8'),
+};
 const LIBS = [
   'Vector Math/1.0/VecMath.js',
   'MatrixMath/1.0/matrixMath.js',
@@ -34,7 +39,19 @@ const LIBS = [
  */
 function evaluateDice(expr, die) {
   const rolls = [];
-  const js = String(expr).replace(/(\d*)d(\d+)/g, (_m, n, sides) => {
+  // Roll20's inline labels ("2d6 + 3 [STR]") and success pools ("5d10>6").
+  const plain = String(expr)
+    .replace(/\[[^\]]*\]/g, '')
+    .replace(/(\d*)d(\d+)>(\d+)/g, (_m, n, sides, target) => {
+      const count = Number(n || 1);
+      const results = [];
+      for (let i = 0; i < count; i++) {
+        results.push({ v: die(Number(sides)) });
+      }
+      rolls.push({ type: 'R', dice: count, sides: Number(sides), results });
+      return `(${results.filter((r) => r.v >= Number(target)).length})`;
+    });
+  const js = plain.replace(/(\d*)d(\d+)/g, (_m, n, sides) => {
     const count = Number(n || 1);
     const results = [];
     for (let i = 0; i < count; i++) {
@@ -62,6 +79,8 @@ function evaluateDice(expr, die) {
  * @param {object} [options.globals] Other Mods' globals (TokenMod, TaskAutomation...).
  * @param {boolean} [options.jumpgate=false] Report the Jumpgate release.
  * @param {boolean} [options.libs=true] Load the helper Mods.
+ * @param {boolean} [options.sheetUtils=false] Load Character Sheet Utils, with a
+ *   getSheetItem that reads attributes.
  * @param {string[]} [options.scripts] Other Mods to load after It's a Trap! (paths from the repository root).
  * @returns {object} Sandbox controls.
  */
@@ -71,6 +90,7 @@ export function createSandbox({
   globals = {},
   jumpgate = false,
   libs = true,
+  sheetUtils = false,
   scripts = [],
 } = {}) {
   let nextId = 1;
@@ -195,7 +215,8 @@ export function createSandbox({
     sendChat: (who, text, callback) => {
       if (typeof callback === 'function') {
         const inline = [];
-        const content = String(text).replace(/\[\[(.+?)\]\]/g, (_m, expr) => {
+        // An inline roll ends at the last ]] of a run, so "[[2d6 [STR]]]" keeps its label.
+        const content = String(text).replace(/\[\[(.+?)\]\](?!\])/g, (_m, expr) => {
           const results = evaluateDice(expr, die);
           inline.push({ expression: expr, results });
           return `$[[${inline.length - 1}]]`;
@@ -232,6 +253,17 @@ export function createSandbox({
     clearTimeout: (id) => timers.delete(id),
     Date: FakeDate,
     console,
+    ...(sheetUtils
+      ? {
+          // Number fields come back as numbers, as in Roll20.
+          getSheetItem: async (charId, name) => {
+            const value = sandbox.getAttrByName(charId, name);
+            return value !== undefined && value !== '' && !isNaN(Number(value))
+              ? Number(value)
+              : value;
+          },
+        }
+      : {}),
     ...globals,
   };
   sandbox.globalThis = sandbox;
@@ -249,6 +281,16 @@ export function createSandbox({
     for (const lib of LIBS) {
       vm.runInContext(lib.code, sandbox, { filename: lib.name });
     }
+  }
+  if (sheetUtils) {
+    vm.runInContext(
+      `${SHEET_UTILS.code}
+;globalThis.CharSheetUtils = CharSheetUtils;`,
+      sandbox,
+      {
+        filename: SHEET_UTILS.name,
+      }
+    );
   }
   vm.runInContext(BUNDLE, sandbox, { filename: 'ItsATrap.js' });
   for (const script of scripts) {
