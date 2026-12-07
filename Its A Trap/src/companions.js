@@ -15,7 +15,7 @@ import { readConfig } from './config.js';
 import { SOURCES } from './constants.js';
 import { diagnose } from './diagnostics.js';
 import { getState } from './state.js';
-import { isTrap, trapName } from './traps.js';
+import { isArmed, isTrap, trapName } from './traps.js';
 import { isRecord, toNumber, toText } from './utils.js';
 
 /**
@@ -146,7 +146,9 @@ export function applyCondition(trap, condition, target, activation) {
 }
 
 /**
- * Returns the traps linked to a lock (a door or window ID).
+ * Returns the armed traps linked to a lock (a door or window ID). A trap that
+ * has gone off and been revealed, or is switched off, is left out until the
+ * GM re-arms it, so later failed picks do nothing.
  *
  * @param {string} lockId Door or window ID.
  * @returns {{trap: object, margin: number}[]} Linked traps and their margins.
@@ -154,7 +156,7 @@ export function applyCondition(trap, condition, target, activation) {
 export function trapsForLock(lockId) {
   const out = [];
   for (const g of findObjs({ _type: 'graphic' })) {
-    if (!isTrap(g)) {
+    if (!isTrap(g) || !isArmed(g)) {
       continue;
     }
     const { config } = readConfig(g);
@@ -171,7 +173,8 @@ export function trapsForLock(lockId) {
  * Handles a failed lock-picking check: fires each trap linked to the lock
  * whose margin the check failed by. A trap with margin 0 fires on any failure.
  *
- * @param {object} report {lockId, tokenId, total, dc}.
+ * @param {object} report {lockId, tokenId, total, dc, reason}. Leave out
+ *   total and dc when no roll was made (an unpickable or magic-sealed lock).
  * @returns {{ok: boolean, fired: string[], reason?: string}} Result.
  */
 export function lockPickFailed(report) {
@@ -194,7 +197,7 @@ export function lockPickFailed(report) {
     const result = activate(trap, {
       source: SOURCES.LOCK,
       triggerToken: toText(r.tokenId) || null,
-      origin: { lockId, total, dc, failedBy },
+      origin: { lockId, total, dc, failedBy, reason: toText(r.reason).slice(0, 48) },
     });
     if (result.ok) {
       fired.push(result.activationId);
