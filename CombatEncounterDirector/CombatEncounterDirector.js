@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: Combat Encounter Director
  * Script: CombatEncounterDirector.js
- * Version: 1.0.3
- * Built: 2026-12-06T01:40:35.184Z
+ * Version: 1.0.4
+ * Built: 2026-12-07T00:59:08.627Z
  */
 const CombatEncounterDirectorMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Combat Encounter Director';
-  const SCRIPT_VERSION = '1.0.3';
-  const SCRIPT_LAST_UPDATED = '2026-12-06T01:40:35.184Z';
+  const SCRIPT_VERSION = '1.0.4';
+  const SCRIPT_LAST_UPDATED = '2026-12-07T00:59:08.627Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -9775,6 +9775,79 @@ const CombatEncounterDirectorMod = (() => {
   // Entry point
   // ---------------------------------------------------------------------------
 
+  // The player ID Roll20 gives chat messages sent by other Mods.
+  const API_PLAYER_ID = 'API';
+
+  // Commands other Mods (traps, tasks, cards) may send. They change tokens the
+  // Mod names with --ids; settings, handouts and menus stay with the GM.
+  const MOD_COMMANDS = new Set([
+    'scale',
+    'boss',
+    'reinforce',
+    'layer',
+    'hide',
+    'reveal',
+    'position',
+    'encounter',
+    'reset',
+    'blood',
+  ]);
+
+  /**
+   * Takes `--ids id1,id2` (or `--ids id1 id2`) out of the arguments.
+   *
+   * @param {string[]} args Command arguments.
+   * @returns {{args: string[], ids: string[]|null}} The other arguments, and the IDs when given.
+   */
+  function takeIds(args) {
+    const at = args.indexOf('--ids');
+    if (at === -1) {
+      return { args, ids: null };
+    }
+    let end = at + 1;
+    while (end < args.length && !args[end].startsWith('--')) {
+      end++;
+    }
+    const ids = args
+      .slice(at + 1, end)
+      .flatMap((a) => a.split(','))
+      .map((a) => a.trim())
+      .filter(Boolean);
+    return { args: [...args.slice(0, at), ...args.slice(end)], ids };
+  }
+
+  /**
+   * Checks who sent a command and works out what to run.
+   *
+   * A GM may send any command. Another Mod (Roll20 gives its messages the
+   * player ID "API") may send the token commands in MOD_COMMANDS; their replies
+   * are whispered to the first GM. `--ids` names the tokens in place of the
+   * selection, so a Mod (which has no selection) can say which tokens to change.
+   *
+   * @param {object} msg Roll20 chat message.
+   * @param {string} prefix The command word that was used.
+   * @returns {{msg: object, args: string[], playerId: string}|null} What to run, or null to ignore it.
+   */
+  function prepareCommand(msg, prefix) {
+    const fromMod = msg.playerid === API_PLAYER_ID;
+    if (!fromMod && !playerIsGM(msg.playerid)) {
+      return null;
+    }
+    const words = (msg.content || '').slice(prefix.length).trim().split(/\s+/).filter(Boolean);
+    const { args, ids } = takeIds(words);
+    if (fromMod && !MOD_COMMANDS.has(args[0])) {
+      log(
+        `[${SCRIPT_NAME}] Ignored "${prefix} ${args[0] || ''}" from a Mod: only token commands are accepted from Mods.`
+      );
+      return null;
+    }
+    const playerId = fromMod ? getGmPlayerIds()[0] || msg.playerid : msg.playerid;
+    const routed = ids
+      ? { ...msg, selected: ids.map((id) => ({ _id: id, _type: 'graphic' })) }
+      : msg;
+    return { msg: routed, args, playerId };
+  }
+
   /**
    * Handles incoming chat messages, routing !ced commands to sub-handlers.
    *
@@ -9791,15 +9864,14 @@ const CombatEncounterDirectorMod = (() => {
       return;
     }
 
-    if (!playerIsGM(msg.playerid)) {
+    const prepared = prepareCommand(msg, COMMAND);
+    if (!prepared) {
       return;
     }
-
-    const args = rawContent.slice(COMMAND.length).trim().split(/\s+/).filter(Boolean);
-    const playerId = msg.playerid;
+    const { args, playerId } = prepared;
 
     try {
-      routeCommand(msg, args, playerId);
+      routeCommand(prepared.msg, args, playerId);
     } catch (error) {
       log(`[${SCRIPT_NAME}] Command error: ${error.message}`);
       whisperError(
@@ -9838,11 +9910,11 @@ const CombatEncounterDirectorMod = (() => {
       return;
     }
 
-    if (!playerIsGM(msg.playerid)) {
+    const prepared = prepareCommand(msg, LEGACY_COMMAND);
+    if (!prepared) {
       return;
     }
-
-    const playerId = msg.playerid;
+    const { args, playerId } = prepared;
 
     // Detect whether the Director community mod is also loaded by checking its
     // known state namespace.  We intentionally access the global `state` object
@@ -9860,10 +9932,8 @@ const CombatEncounterDirectorMod = (() => {
     }
 
     // No conflict — forward to the normal router as a transparent alias.
-    const args = rawContent.slice(LEGACY_COMMAND.length).trim().split(/\s+/).filter(Boolean);
-
     try {
-      routeCommand(msg, args, playerId);
+      routeCommand(prepared.msg, args, playerId);
     } catch (error) {
       log(`[${SCRIPT_NAME}] Legacy command error: ${error.message}`);
       whisperError(
@@ -11131,6 +11201,7 @@ const CombatEncounterDirectorMod = (() => {
       ['Move to token layer', `${COMMAND} layer token`],
       ['Hide selected', `${COMMAND} hide`],
       ['Reveal selected', `${COMMAND} reveal`],
+      ['Reveal by ID (also from Mods)', `${COMMAND} reveal --ids id1,id2`],
       ['Save positions', `${COMMAND} position save`],
       ['Restore positions', `${COMMAND} position restore`],
       ['Save encounter', `${COMMAND} encounter save name`],
