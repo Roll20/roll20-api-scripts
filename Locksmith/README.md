@@ -13,6 +13,7 @@ Roll20 has no native trigger for "a player clicks a locked door," so lock-pickin
 - **Keys and keyrings** - hand a key to a token directly, or generate a self-service loot macro for treasure. Each character's `!keyring` report lets them Use (toggle), Give, or Drop a key, plus a "Try all Keys" button that finds the nearest match automatically.
 - **One-click token action** - `!keyring` can be added as a token action, so players never type a command.
 - **Pick. token action** - the Add Pick. Token Action button (or `!lock --pick-action`) adds a "Pick." token action to each selected token's character. It runs that character's own Thieves' Tools entry from their sheet, so the sheet handles proficiency and advantage. Works on both sheets; the character needs Thieves' Tools in their tool proficiencies.
+- **It's a Trap! compatibility** - if the It's a Trap! script is installed, Locksmith reports failed pick attempts to it, including attempts on Unpickable and Magic only locks, so a trap linked to the door or window can go off. Nothing changes if it isn't installed.
 - **In-game help** - `!lock --help` builds a full handout (GM and player sections, screenshots, jump links) right in your game.
 
 ## Installation
@@ -47,7 +48,7 @@ Everything else - setting a DC, marking a lock Unpickable/Magic, granting or loo
 
 ## Changelog
 
-**1.0.2** - Fixed the "Pick." token action reporting "No Token Found".
+**1.0.2** - Fixed the "Pick." token action reporting "No Token Found". Failed picks are reported to It's a Trap! when it is installed.
 
 **1.0.1** - Added the "Pick." token action.
 
