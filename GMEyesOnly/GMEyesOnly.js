@@ -5,7 +5,7 @@
  * Name: GMEyesOnly
  * Script: GMEyesOnly.js
  * Version: 1.0.0
- * Built: 2026-12-06T19:48:13.807Z
+ * Built: 2026-12-07T06:09:47.667Z
  */
 const GMEyesOnlyMod = (() => {
   'use strict';
@@ -1392,7 +1392,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: "Vra vir 'n DC",
-        desc: 'Elke gooi, net groepgooie, of nooit.',
+        desc: 'Elke gooi, net groepgooie, of nooit. Net die SL word gevra.',
         options: { always: 'Elke gooi', group: 'Groepgooie', never: 'Nooit' },
       },
       askOptions: {
@@ -1521,7 +1521,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           "Die Groep-uitdeelstuk lys elke spelerkarakter (deur 'n speler beheer, of 'n spelerkarakter op sy blad) met 'n merkblokkie. Klik op 'n naam om dit te merk of te ontmerk; Almal, Geen en Spelers se bladsy stel hulle almal gelyk.",
           "Klik op 'n gooi in die Groep-uitdeelstuk, of op Groepgooi in die kieslys, om vir almal wat gemerk is te gooi. Een groepkaart wys elke totaal en geslaag of gedruip.",
-          "Onthul aan elke speler, Onthul aan almal, of onthul een ry op 'n slag.",
+          "Onthul aan elke speler, Onthul aan almal, of onthul een ry op 'n slag. Met Onthul aan elke speler sien elke speler net sy eie gooi, en die SL kry een opsomming.",
           "Om verskeie tokens te kies en te gooi, maak ook 'n groepkaart.",
           'Passiewe Waarneming en die ander passiewe waardes het geen dobbelstene nodig nie.',
         ],
@@ -1958,7 +1958,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Demana una CD',
-        desc: 'A cada tirada, només a les tirades de grup, o mai.',
+        desc: 'A cada tirada, només a les tirades de grup, o mai. Només es pregunta al DJ.',
         options: { always: 'Cada tirada', group: 'Tirades de grup', never: 'Mai' },
       },
       askOptions: {
@@ -2087,7 +2087,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'El document Grup llista cada personatge jugador (controlat per un jugador, o personatge jugador segons la seva fitxa) amb una casella. Fes clic a un nom per marcar-lo o desmarcar-lo; Tots, Cap i Pàgina dels jugadors els posen tots alhora.',
           "Fes clic a una tirada al document Grup, o a Tirada de grup al menú, per tirar per tots els marcats. Una targeta de grup mostra cada total i l'èxit o el fracàs.",
-          'Revela a cada jugador, Revela a tothom, o revela una fila cada vegada.',
+          'Revela a cada jugador, Revela a tothom, o revela una fila cada vegada. Amb Revela a cada jugador, cada jugador només veu la seva tirada i el DJ rep un sol resum.',
           'Seleccionar diversos testimonis i tirar també crea una targeta de grup.',
           'La Percepció passiva i els altres valors passius no necessiten daus.',
         ],
@@ -2517,7 +2517,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: '詢問 DC',
-        desc: '每次擲骰、僅團體擲骰，或從不。',
+        desc: '每次擲骰、僅團體擲骰，或從不。只會詢問 GM。',
         options: { always: '每次擲骰', group: '團體擲骰', never: '從不' },
       },
       askOptions: {
@@ -2641,7 +2641,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           '隊伍講義列出每個玩家角色（由玩家控制，或在角色卡上是玩家角色）和一個勾選框。點擊名字可勾選或取消；全部、全不選和玩家頁面可一次設定所有人。',
           '點擊隊伍講義中的擲骰，或選單中的團體擲骰，為所有勾選的人擲骰。一張團體卡片顯示每個總計和通過或失敗。',
-          '可以向每位玩家公開、向所有人公開，或一次公開一行。',
+          '可以向每位玩家公開、向所有人公開，或一次公開一行。使用「向每位玩家公開」時，每位玩家只會看到自己的擲骰，GM 則收到一份摘要。',
           '選取多個標記並擲骰，也會產生團體卡片。',
           '被動察覺和其他被動數值不需要擲骰。',
         ],
@@ -3076,7 +3076,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Ptát se na SO',
-        desc: 'U každého hodu, jen u skupinových hodů, nebo nikdy.',
+        desc: 'U každého hodu, jen u skupinových hodů, nebo nikdy. Ptá se jen PJ.',
         options: { always: 'Každý hod', group: 'Skupinové hody', never: 'Nikdy' },
       },
       askOptions: {
@@ -3202,7 +3202,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'Materiál Družina uvádí každou hráčskou postavu (ovládanou hráčem nebo vedenou v deníku postavy jako hráčská postava) se zaškrtávacím políčkem. Kliknutím na jméno ho zaškrtneš nebo odškrtneš; Všichni, Nikdo a Stránka hráčů nastaví všechny najednou.',
           'Klikni na hod v materiálu Družina, nebo na Skupinový hod v nabídce, a hodí se za všechny zaškrtnuté. Jedna skupinová karta ukáže každý součet a úspěch či neúspěch.',
-          'Odhalit každému hráči, Odhalit všem, nebo odhalovat po jednom řádku.',
+          'Odhalit každému hráči, Odhalit všem, nebo odhalovat po jednom řádku. S volbou Odhalit každému hráči vidí každý hráč jen svůj hod a PJ dostane jedno shrnutí.',
           'Výběr několika žetonů a hod také vytvoří skupinovou kartu.',
           'Pasivní Vnímání a ostatní pasivní hodnoty nepotřebují kostky.',
         ],
@@ -3637,7 +3637,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Spørg om en DC',
-        desc: 'Hvert slag, kun gruppeslag, eller aldrig.',
+        desc: "Hvert slag, kun gruppeslag, eller aldrig. Kun GM'en bliver spurgt.",
         options: { always: 'Hvert slag', group: 'Gruppeslag', never: 'Aldrig' },
       },
       askOptions: {
@@ -3766,7 +3766,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'Gruppe-handoutet viser hver spillerkarakter (styret af en spiller eller en spillerkarakter ifølge sit ark) med et afkrydsningsfelt. Klik på et navn for at sætte eller fjerne flueben; Alle, Ingen og Spillernes side sætter dem alle på én gang.',
           'Klik på et slag i Gruppe-handoutet, eller på Gruppeslag i menuen, for at slå for alle afkrydsede. Ét gruppekort viser hver total og klaret eller fejlet.',
-          'Afslør for hver spiller, Afslør for alle, eller afslør én række ad gangen.',
+          "Afslør for hver spiller, Afslør for alle, eller afslør én række ad gangen. Med Afslør for hver spiller ser hver spiller kun sit eget slag, og GM'en får én opsummering.",
           'At vælge flere tokens og slå laver også et gruppekort.',
           'Passiv opmærksomhed og de andre passive værdier kræver ingen terninger.',
         ],
@@ -4202,7 +4202,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Om een DC vragen',
-        desc: 'Bij elke worp, alleen bij groepsworpen, of nooit.',
+        desc: 'Bij elke worp, alleen bij groepsworpen, of nooit. Alleen de GM wordt het gevraagd.',
         options: { always: 'Elke worp', group: 'Groepsworpen', never: 'Nooit' },
       },
       askOptions: {
@@ -4331,7 +4331,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'De handout Groep toont elk spelerspersonage (bestuurd door een speler, of een spelerspersonage volgens het blad) met een vinkvakje. Klik op een naam om die aan of uit te vinken; Alle, Geen en Pagina van spelers zetten ze allemaal.',
           'Klik op een worp in de handout Groep, of op Groepsworp in het menu, om voor iedereen die aangevinkt is te gooien. Eén groepskaart toont elk totaal en geslaagd of mislukt.',
-          'Aan elke speler onthullen, aan iedereen onthullen, of één rij tegelijk onthullen.',
+          'Aan elke speler onthullen, aan iedereen onthullen, of één rij tegelijk onthullen. Bij Aan elke speler onthullen ziet elke speler alleen zijn eigen worp en krijgt de GM één samenvatting.',
           'Meerdere tokens selecteren en gooien geeft ook een groepskaart.',
           'Passieve Waarneming en de andere passieve waarden hebben geen dobbelstenen nodig.',
         ],
@@ -4766,7 +4766,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Ask for a DC',
-        desc: 'Every roll, group rolls only, or never.',
+        desc: 'Every roll, group rolls only, or never. Only the GM is asked.',
         options: { always: 'Every roll', group: 'Group rolls', never: 'Never' },
       },
       askOptions: {
@@ -4895,7 +4895,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           "The Party handout lists every player character (controlled by a player, or a player character on its sheet) with a tick box. Click a name to tick or untick it; All, None and Players' page set them all.",
           'Click a roll in the Party handout, or Group roll in the menu, to roll for everyone ticked. One group card shows each total and pass or fail.',
-          'Reveal to each player, Reveal to all, or reveal one row at a time.',
+          'Reveal to each player, Reveal to all, or reveal one row at a time. With Reveal to each player, each player sees only their own roll, and the GM gets one summary.',
           'Selecting several tokens and rolling also makes a group card.',
           'Passive Perception and the other passive values need no dice.',
         ],
@@ -5333,7 +5333,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Kysy DC',
-        desc: 'Joka heitossa, vain ryhmäheitoissa tai ei koskaan.',
+        desc: 'Joka heitossa, vain ryhmäheitoissa tai ei koskaan. Vain pelinjohtajalta kysytään.',
         options: { always: 'Joka heitto', group: 'Ryhmäheitot', never: 'Ei koskaan' },
       },
       askOptions: {
@@ -5463,7 +5463,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'Seurue-moniste luettelee jokaisen pelaajahahmon (pelaajan hallitseman tai lomakkeellaan pelaajahahmoksi merkityn) valintaruudun kanssa. Napsauta nimeä rastittaaksesi tai poistaaksesi rastin; Kaikki, Ei ketään ja Pelaajien sivu asettavat ne kaikki.',
           'Napsauta heittoa Seurue-monisteessa tai Ryhmäheitto-painiketta valikossa heittääksesi kaikille rastitetuille. Yksi ryhmäkortti näyttää jokaisen tuloksen ja onnistumisen tai epäonnistumisen.',
-          'Paljasta jokaiselle pelaajalle, Paljasta kaikille tai paljasta rivi kerrallaan.',
+          'Paljasta jokaiselle pelaajalle, Paljasta kaikille tai paljasta rivi kerrallaan. Paljasta jokaiselle pelaajalle -toiminnolla kukin pelaaja näkee vain oman heittonsa ja pelinjohtaja saa yhden yhteenvedon.',
           'Usean nappulan valitseminen ja heittäminen tekee myös ryhmäkortin.',
           'Passiivinen havaitseminen ja muut passiiviset arvot eivät tarvitse noppia.',
         ],
@@ -5901,7 +5901,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Demander un DD',
-        desc: 'À chaque jet, pour les jets de groupe seulement, ou jamais.',
+        desc: 'À chaque jet, pour les jets de groupe seulement, ou jamais. Seul le MJ est interrogé.',
         options: { always: 'Chaque jet', group: 'Jets de groupe', never: 'Jamais' },
       },
       askOptions: {
@@ -6030,7 +6030,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'Le document Groupe liste chaque personnage joueur (contrôlé par un joueur, ou personnage joueur selon sa fiche) avec une case à cocher. Cliquez sur un nom pour le cocher ou le décocher ; Tous, Aucun et Page des joueurs les règlent tous.',
           'Cliquez sur un jet dans le document Groupe, ou sur Jet de groupe dans le menu, pour lancer pour tous ceux cochés. Une carte de groupe montre chaque total et la réussite ou l’échec.',
-          'Révéler à chaque joueur, Révéler à tous, ou révéler une ligne à la fois.',
+          'Révéler à chaque joueur, Révéler à tous, ou révéler une ligne à la fois. Avec Révéler à chaque joueur, chaque joueur ne voit que son propre jet et le MJ reçoit un seul résumé.',
           'Sélectionner plusieurs jetons et lancer donne aussi une carte de groupe.',
           'La Perception passive et les autres valeurs passives n’ont pas besoin de dés.',
         ],
@@ -6470,7 +6470,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Nach einem SG fragen',
-        desc: 'Bei jedem Wurf, nur bei Gruppenwürfen oder nie.',
+        desc: 'Bei jedem Wurf, nur bei Gruppenwürfen oder nie. Gefragt wird nur der SL.',
         options: { always: 'Jeder Wurf', group: 'Gruppenwürfe', never: 'Nie' },
       },
       askOptions: {
@@ -6600,7 +6600,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'Das Handout Gruppe listet jeden Spielercharakter (von einem Spieler gesteuert oder laut Bogen ein Spielercharakter) mit einem Kästchen. Klicke auf einen Namen, um ihn an- oder abzuhaken; Alle, Keine und Seite der Spieler setzen alle auf einmal.',
           'Klicke auf einen Wurf im Handout Gruppe oder auf Gruppenwurf im Menü, um für alle Angehakten zu würfeln. Eine Gruppenkarte zeigt jede Summe und bestanden oder nicht.',
-          'Jedem Spieler aufdecken, allen aufdecken oder Zeile für Zeile aufdecken.',
+          'Jedem Spieler aufdecken, allen aufdecken oder Zeile für Zeile aufdecken. Bei Jedem Spieler aufdecken sieht jeder Spieler nur seinen eigenen Wurf, und der SL erhält eine Zusammenfassung.',
           'Mehrere Spielsteine auswählen und würfeln ergibt ebenfalls eine Gruppenkarte.',
           'Passive Wahrnehmung und die anderen passiven Werte brauchen keine Würfel.',
         ],
@@ -7038,7 +7038,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Ερώτηση για DC',
-        desc: 'Σε κάθε ρίψη, μόνο σε ομαδικές ρίψεις ή ποτέ.',
+        desc: 'Σε κάθε ρίψη, μόνο σε ομαδικές ρίψεις ή ποτέ. Ερωτάται μόνο ο GM.',
         options: { always: 'Κάθε ρίψη', group: 'Ομαδικές ρίψεις', never: 'Ποτέ' },
       },
       askOptions: {
@@ -7169,7 +7169,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'Το φυλλάδιο Ομάδα δείχνει κάθε χαρακτήρα παίκτη (που τον ελέγχει ένας παίκτης ή που είναι χαρακτήρας παίκτη στο φύλλο του) με ένα κουτάκι. Πατήστε ένα όνομα για να το τσεκάρετε ή να το ξετσεκάρετε· τα Όλοι, Κανένας και Σελίδα παικτών τα ορίζουν όλα μαζί.',
           'Πατήστε μια ρίψη στο φυλλάδιο Ομάδα ή το Ομαδική ρίψη στο μενού για να ρίξετε για όλους τους τσεκαρισμένους. Μία ομαδική κάρτα δείχνει κάθε σύνολο και επιτυχία ή αποτυχία.',
-          'Αποκάλυψη σε κάθε παίκτη, Αποκάλυψη σε όλους ή αποκάλυψη μίας γραμμής κάθε φορά.',
+          'Αποκάλυψη σε κάθε παίκτη, Αποκάλυψη σε όλους ή αποκάλυψη μίας γραμμής κάθε φορά. Με την Αποκάλυψη σε κάθε παίκτη, κάθε παίκτης βλέπει μόνο τη δική του ρίψη και ο GM παίρνει μία σύνοψη.',
           'Η επιλογή πολλών πιονιών και η ρίψη φτιάχνει επίσης ομαδική κάρτα.',
           'Η Παθητική αντίληψη και οι άλλες παθητικές τιμές δεν χρειάζονται ζάρια.',
         ],
@@ -7602,7 +7602,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'לשאול על DC',
-        desc: 'בכל הטלה, רק בהטלות קבוצתיות, או אף פעם.',
+        desc: 'בכל הטלה, רק בהטלות קבוצתיות, או אף פעם. רק השה״מ נשאל.',
         options: { always: 'כל הטלה', group: 'הטלות קבוצתיות', never: 'אף פעם' },
       },
       askOptions: {
@@ -7726,7 +7726,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'דף המידע חבורה מציג כל דמות שחקן (שבשליטת שחקן, או דמות שחקן לפי הגיליון שלה) עם תיבת סימון. לחצו על שם כדי לסמן או לבטל סימון; כולם, אף אחד ועמוד השחקנים קובעים את כולם בבת אחת.',
           'לחצו על הטלה בדף המידע חבורה, או על הטלה קבוצתית בתפריט, כדי להטיל עבור כל המסומנים. כרטיס קבוצתי אחד מציג כל סכום והצלחה או כישלון.',
-          'חשיפה לכל שחקן, חשיפה לכולם, או חשיפת שורה אחת בכל פעם.',
+          'חשיפה לכל שחקן, חשיפה לכולם, או חשיפת שורה אחת בכל פעם. בחשיפה לכל שחקן, כל שחקן רואה רק את ההטלה שלו, והשה״מ מקבל סיכום אחד.',
           'גם בחירת כמה אסימונים והטלה יוצרת כרטיס קבוצתי.',
           'תפיסה סבילה ושאר הערכים הסבילים לא צריכים קוביות.',
         ],
@@ -8162,7 +8162,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'NF bekérése',
-        desc: 'Minden dobásnál, csak csoportos dobásnál, vagy soha.',
+        desc: 'Minden dobásnál, csak csoportos dobásnál, vagy soha. Csak a KM-et kérdezi.',
         options: { always: 'Minden dobás', group: 'Csoportos dobások', never: 'Soha' },
       },
       askOptions: {
@@ -8292,7 +8292,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'A Csapat jegyzet minden játékoskaraktert (amelyet egy játékos irányít, vagy a karakterlapja szerint játékoskarakter) felsorol egy jelölőnégyzettel. Kattints egy névre a ki- vagy bepipáláshoz; a Mind, Egyik sem és Játékosok oldala gomb egyszerre állítja be az összeset.',
           'Kattints egy dobásra a Csapat jegyzetben, vagy a menüben a Csoportos dobás gombra, hogy minden kipipáltnak dobj. Egy csoportkártya mutatja az összes eredményt és a sikert vagy kudarcot.',
-          'Felfedés minden játékosnak, Felfedés mindenkinek, vagy soronkénti felfedés.',
+          'Felfedés minden játékosnak, Felfedés mindenkinek, vagy soronkénti felfedés. A Felfedés minden játékosnak gombbal minden játékos csak a saját dobását látja, a KM pedig egy összefoglalót kap.',
           'Több token kijelölése és dobás szintén csoportkártyát ad.',
           'A Passzív Észleléshez és a többi passzív értékhez nem kell kocka.',
         ],
@@ -8730,7 +8730,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Chiedi una CD',
-        desc: 'A ogni tiro, solo nei tiri di gruppo, o mai.',
+        desc: 'A ogni tiro, solo nei tiri di gruppo, o mai. Viene chiesto solo al GM.',
         options: { always: 'Ogni tiro', group: 'Tiri di gruppo', never: 'Mai' },
       },
       askOptions: {
@@ -8860,7 +8860,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'La dispensa Gruppo elenca ogni personaggio giocante (controllato da un giocatore, o personaggio giocante secondo la sua scheda) con una casella. Fai clic su un nome per spuntarlo o togliere la spunta; Tutti, Nessuno e Pagina dei giocatori li impostano tutti.',
           'Fai clic su un tiro nella dispensa Gruppo, o su Tiro di gruppo nel menu, per tirare per tutti gli spuntati. Una scheda di gruppo mostra ogni totale e successo o fallimento.',
-          'Rivela a ogni giocatore, Rivela a tutti, o rivela una riga alla volta.',
+          'Rivela a ogni giocatore, Rivela a tutti, o rivela una riga alla volta. Con Rivela a ogni giocatore, ogni giocatore vede solo il proprio tiro e il GM riceve un unico riepilogo.',
           'Anche selezionare più pedine e tirare crea una scheda di gruppo.',
           'La Percezione passiva e gli altri valori passivi non richiedono dadi.',
         ],
@@ -9299,7 +9299,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: '難易度を尋ねる',
-        desc: '全てのロール、グループ・ロールのみ、または尋ねない。',
+        desc: '全てのロール、グループ・ロールのみ、または尋ねない。尋ねられるのは GM だけです。',
         options: { always: '全てのロール', group: 'グループ・ロール', never: '尋ねない' },
       },
       askOptions: {
@@ -9429,7 +9429,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'パーティのハンドアウトには全プレイヤー・キャラクター（プレイヤーが操作するもの、またはシート上でプレイヤー・キャラクターのもの）がチェック欄付きで並びます。名前をクリックするとチェックの付け外しができ、全員、なし、プレイヤーのページで一度に設定できます。',
           'パーティのハンドアウトのロール、またはメニューのグループ・ロールをクリックすると、チェックの入った全員でロールします。グループ・カード 1 枚に各合計と成否が表示されます。',
-          '各プレイヤーに公開、全員に公開、または 1 行ずつ公開できます。',
+          '各プレイヤーに公開、全員に公開、または 1 行ずつ公開できます。各プレイヤーに公開では、各プレイヤーは自分のロールだけを見て、GM はまとめを 1 つ受け取ります。',
           '複数のトークンを選択してロールしても、グループ・カードになります。',
           '受動知覚などの受動の値にはダイスは要りません。',
         ],
@@ -9865,7 +9865,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'DC 묻기',
-        desc: '모든 굴림, 단체 굴림만, 또는 묻지 않음.',
+        desc: '모든 굴림, 단체 굴림만, 또는 묻지 않음. GM에게만 묻습니다.',
         options: { always: '모든 굴림', group: '단체 굴림', never: '묻지 않음' },
       },
       askOptions: {
@@ -9989,7 +9989,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           '파티 핸드아웃에는 모든 플레이어 캐릭터(플레이어가 조종하거나 시트상 플레이어 캐릭터인 캐릭터)가 체크 칸과 함께 나옵니다. 이름을 클릭해 체크하거나 해제하고, 모두, 없음, 플레이어 페이지로 한꺼번에 설정합니다.',
           '파티 핸드아웃의 굴림이나 메뉴의 단체 굴림을 클릭하면 체크한 모두가 굴립니다. 단체 카드 한 장에 각자의 합계와 성공/실패가 나옵니다.',
-          '각 플레이어에게 공개, 모두에게 공개, 또는 한 줄씩 공개할 수 있습니다.',
+          '각 플레이어에게 공개, 모두에게 공개, 또는 한 줄씩 공개할 수 있습니다. 각 플레이어에게 공개를 쓰면 각 플레이어는 자기 굴림만 보고, GM은 요약 하나를 받습니다.',
           '토큰 여러 개를 선택해 굴려도 단체 카드가 됩니다.',
           '상시 감지 등 상시 값은 주사위가 필요 없습니다.',
         ],
@@ -10425,7 +10425,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Pytaj o ST',
-        desc: 'Przy każdym rzucie, tylko przy rzutach grupowych albo nigdy.',
+        desc: 'Przy każdym rzucie, tylko przy rzutach grupowych albo nigdy. Pytany jest tylko MG.',
         options: { always: 'Każdy rzut', group: 'Rzuty grupowe', never: 'Nigdy' },
       },
       askOptions: {
@@ -10555,7 +10555,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'Notatka Drużyna wymienia każdą postać gracza (kontrolowaną przez gracza lub oznaczoną na karcie jako postać gracza) z polem wyboru. Kliknij imię, aby je zaznaczyć lub odznaczyć; Wszyscy, Nikt i Strona graczy ustawiają wszystkie naraz.',
           'Kliknij rzut w notatce Drużyna albo Rzut grupowy w menu, aby rzucić dla wszystkich zaznaczonych. Jedna karta grupowa pokazuje każdy wynik i zdane lub niezdane.',
-          'Odsłoń każdemu graczowi, Odsłoń wszystkim albo odsłaniaj po jednym wierszu.',
+          'Odsłoń każdemu graczowi, Odsłoń wszystkim albo odsłaniaj po jednym wierszu. Przy Odsłoń każdemu graczowi każdy gracz widzi tylko swój rzut, a MG dostaje jedno podsumowanie.',
           'Zaznaczenie kilku żetonów i rzut też tworzy kartę grupową.',
           'Pasywna Percepcja i inne wartości pasywne nie wymagają kości.',
         ],
@@ -10993,7 +10993,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Pedir uma CD',
-        desc: 'Em cada lançamento, só em lançamentos de grupo, ou nunca.',
+        desc: 'Em cada lançamento, só em lançamentos de grupo, ou nunca. Só o mestre é questionado.',
         options: { always: 'Cada lançamento', group: 'Lançamentos de grupo', never: 'Nunca' },
       },
       askOptions: {
@@ -11124,7 +11124,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'O folheto Grupo lista cada personagem de jogador (controlada por um jogador, ou personagem de jogador segundo a ficha) com uma caixa. Clique num nome para o marcar ou desmarcar; Todos, Nenhum e Página dos jogadores definem todos de uma vez.',
           'Clique num lançamento no folheto Grupo, ou em Lançamento de grupo no menu, para lançar por todos os marcados. Um cartão de grupo mostra cada total e sucesso ou falha.',
-          'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez.',
+          'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez. Com Revelar a cada jogador, cada jogador vê só o seu próprio lançamento e o mestre recebe um único resumo.',
           'Selecionar vários tokens e lançar também cria um cartão de grupo.',
           'A Perceção passiva e os outros valores passivos não precisam de dados.',
         ],
@@ -11562,7 +11562,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Pedir uma CD',
-        desc: 'Em cada rolagem, só em rolagens em grupo, ou nunca.',
+        desc: 'Em cada rolagem, só em rolagens em grupo, ou nunca. Só o mestre é perguntado.',
         options: { always: 'Cada rolagem', group: 'Rolagens em grupo', never: 'Nunca' },
       },
       askOptions: {
@@ -11693,7 +11693,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'O folheto Grupo lista cada personagem de jogador (controlado por um jogador, ou personagem de jogador segundo a ficha) com uma caixa de marcação. Clique em um nome para marcar ou desmarcar; Todos, Nenhum e Página dos jogadores definem todos de uma vez.',
           'Clique em uma rolagem no folheto Grupo, ou em Rolagem em grupo no menu, para rolar por todos os marcados. Um cartão de grupo mostra cada total e sucesso ou falha.',
-          'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez.',
+          'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez. Com Revelar a cada jogador, cada jogador vê só a própria rolagem e o mestre recebe um único resumo.',
           'Selecionar vários tokens e rolar também cria um cartão de grupo.',
           'Percepção passiva e os outros valores passivos não precisam de dados.',
         ],
@@ -12132,7 +12132,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Спрашивать Сл',
-        desc: 'Для каждого броска, только для групповых или никогда.',
+        desc: 'Для каждого броска, только для групповых или никогда. Спрашивают только мастера.',
         options: { always: 'Каждый бросок', group: 'Групповые броски', never: 'Никогда' },
       },
       askOptions: {
@@ -12262,7 +12262,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'Материал «Группа» перечисляет каждого персонажа игрока (которым управляет игрок или который указан как персонаж игрока в своём листе) с флажком. Нажмите на имя, чтобы отметить или снять отметку; «Все», «Никто» и «Страница игроков» задают всех сразу.',
           'Нажмите на бросок в материале «Группа» или на «Групповой бросок» в меню, чтобы бросить за всех отмеченных. Одна групповая карточка показывает каждый итог и успех или провал.',
-          '«Раскрыть каждому игроку», «Раскрыть всем» или раскрывайте по одной строке.',
+          '«Раскрыть каждому игроку», «Раскрыть всем» или раскрывайте по одной строке. При «Раскрыть каждому игроку» каждый игрок видит только свой бросок, а мастер получает одну сводку.',
           'Если выбрать несколько токенов и бросить, тоже получится групповая карточка.',
           'Пассивной Внимательности и другим пассивным значениям кубики не нужны.',
         ],
@@ -12701,7 +12701,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Pedir una CD',
-        desc: 'En cada tirada, solo en tiradas de grupo, o nunca.',
+        desc: 'En cada tirada, solo en tiradas de grupo, o nunca. Solo se le pregunta al DM.',
         options: { always: 'Cada tirada', group: 'Tiradas de grupo', never: 'Nunca' },
       },
       askOptions: {
@@ -12831,7 +12831,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'El documento Grupo lista cada personaje jugador (controlado por un jugador, o personaje jugador según su hoja) con una casilla. Haz clic en un nombre para marcarlo o desmarcarlo; Todos, Ninguno y Página de los jugadores los cambian todos.',
           'Haz clic en una tirada del documento Grupo, o en Tirada de grupo en el menú, para tirar por todos los marcados. Una tarjeta de grupo muestra cada total y el éxito o el fallo.',
-          'Revelar a cada jugador, Revelar a todos, o revelar fila por fila.',
+          'Revelar a cada jugador, Revelar a todos, o revelar fila por fila. Con Revelar a cada jugador, cada jugador solo ve su propia tirada y el DM recibe un único resumen.',
           'Seleccionar varias fichas y tirar también crea una tarjeta de grupo.',
           'La Percepción pasiva y los demás valores pasivos no necesitan dados.',
         ],
@@ -13266,7 +13266,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Fråga efter DC',
-        desc: 'Varje slag, bara gruppslag, eller aldrig.',
+        desc: 'Varje slag, bara gruppslag, eller aldrig. Bara SL tillfrågas.',
         options: { always: 'Varje slag', group: 'Gruppslag', never: 'Aldrig' },
       },
       askOptions: {
@@ -13394,7 +13394,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'Handouten Gruppen listar varje spelarrollperson (styrd av en spelare, eller en spelarrollperson enligt sitt formulär) med en kryssruta. Klicka på ett namn för att kryssa i eller ur det; Alla, Ingen och Spelarnas sida ställer in alla på en gång.',
           'Klicka på ett slag i handouten Gruppen, eller på Gruppslag i menyn, för att slå för alla ikryssade. Ett gruppkort visar varje summa och klarat eller misslyckat.',
-          'Avslöja för varje spelare, Avslöja för alla, eller avslöja en rad i taget.',
+          'Avslöja för varje spelare, Avslöja för alla, eller avslöja en rad i taget. Med Avslöja för varje spelare ser varje spelare bara sitt eget slag, och SL får en sammanfattning.',
           'Att välja flera tokens och slå ger också ett gruppkort.',
           'Passiv Uppmärksamhet och de andra passiva värdena behöver inga tärningar.',
         ],
@@ -13831,7 +13831,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'DC sor',
-        desc: 'Her atışta, yalnızca grup atışlarında ya da hiçbir zaman.',
+        desc: "Her atışta, yalnızca grup atışlarında ya da hiçbir zaman. Yalnızca GM'e sorulur.",
         options: { always: 'Her atış', group: 'Grup atışları', never: 'Hiçbir zaman' },
       },
       askOptions: {
@@ -13962,7 +13962,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'Parti notu her oyuncu karakterini (bir oyuncunun kontrol ettiği ya da kağıdına göre oyuncu karakteri olan) bir onay kutusuyla listeler. İşaretlemek ya da işareti kaldırmak için bir ada tıklayın; Hepsi, Hiçbiri ve Oyuncu sayfası hepsini birden ayarlar.',
           'İşaretli herkes için atmak üzere Parti notunda bir atışa ya da menüde Grup atışı düğmesine tıklayın. Tek bir grup kartı her toplamı ve geçti ya da kaldı sonucunu gösterir.',
-          'Her oyuncuya açıkla, Herkese açıkla ya da satırları tek tek açıklayın.',
+          'Her oyuncuya açıkla, Herkese açıkla ya da satırları tek tek açıklayın. Her oyuncuya açıkla ile her oyuncu yalnızca kendi atışını görür, GM ise tek bir özet alır.',
           'Birkaç jeton seçip atmak da bir grup kartı oluşturur.',
           'Pasif Algı ve diğer pasif değerler zar gerektirmez.',
         ],
@@ -14400,7 +14400,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Запитувати КС',
-        desc: 'Для кожного кидка, лише для групових або ніколи.',
+        desc: 'Для кожного кидка, лише для групових або ніколи. Питають лише майстра.',
         options: { always: 'Кожен кидок', group: 'Групові кидки', never: 'Ніколи' },
       },
       askOptions: {
@@ -14526,7 +14526,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'Матеріал «Загін» перелічує кожного персонажа гравця (яким керує гравець або який указаний як персонаж гравця у своєму аркуші) з прапорцем. Натисніть на ім’я, щоб позначити чи зняти позначку; «Усі», «Ніхто» і «Сторінка гравців» задають усіх одразу.',
           'Натисніть кидок у матеріалі «Загін» або «Груповий кидок» у меню, щоб кинути за всіх позначених. Одна групова картка показує кожен підсумок і успіх чи провал.',
-          '«Розкрити кожному гравцю», «Розкрити всім» або розкривайте по одному рядку.',
+          '«Розкрити кожному гравцю», «Розкрити всім» або розкривайте по одному рядку. За «Розкрити кожному гравцю» кожен гравець бачить лише свій кидок, а майстер отримує одне зведення.',
           'Якщо вибрати кілька токенів і кинути, теж вийде групова картка.',
           'Пасивній Уважності та іншим пасивним значенням кубики не потрібні.',
         ],
