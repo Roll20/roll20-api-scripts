@@ -1,19 +1,14 @@
 # Changelog
 
-## 4.0.0
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+Changes up to 3.13.3 are in Ada Lindberg's notes in the version folders and the 3.x README in the repository history.
+
+## [4.0.0] - 2026-12-07
 
 A rewrite of Ada Lindberg's It's a Trap! 3.13 for Jumpgate, built from ES modules into one file. 3.x traps, themes, macros and calling Mods keep working.
-
-### Fixed
-
-- "ERROR: invalid TrapEffect JSON" no longer breaks a trap or the sandbox. The error names the trap, the last settings that read correctly are kept, and TrapMaker offers to restore them.
-- Sound, special FX, TokenMod and API commands, KABOOM, areas of effect and chained traps ran once per victim; they now run once per activation. Commands that use `VICTIM_ID` still run per victim.
-- A trap with a delay stopped the token that set it off; it no longer does. The wait is saved and survives a sandbox restart.
-- Chained traps could loop forever; a trap already in the chain is skipped, and **maxChainDepth** caps long chains.
-- Selected lines and shapes on the Jumpgate drawing tools (`pathv2`) work as triggers and activation areas.
-- Shapes for the activation area must be filled and closed, and are checked when you pick them.
-- Revealing a trap with reveal artwork kept the trap hidden but disarmed it; the trap now stays armed.
-- Several TrapMaker prompts broke on commas and braces in their values.
 
 ### Added
 
@@ -28,18 +23,29 @@ A rewrite of Ada Lindberg's It's a Trap! 3.13 for Jumpgate, built from ES module
 - `ItsATrap.checkDice()` for themes, to refuse dice expressions Roll20 can't roll.
 - Settings card and One-Click options: language, announcer, indicator and its colour, chain depth, outcome timeout, diagnostics, delayed traps after a restart.
 - Help and Command Deck handouts, and 24 languages.
+- **D&D 5E Generic theme 4.0.0**, a separate Mod:
+  - The D&D 2024 sheet (through `getSheetItem`) alongside the 2014, Community, Shaped and custom sheets.
+  - Damage types (`2d6 acid + 1d6 necrotic`), each rolled and reported on its own.
+  - Ordered steps: an attack, then a save that runs only on a hit, and so on.
+  - Natural 20s always hit and natural 1s always miss; a sheet that can't be read reports an error instead of a miss.
 
 ### Changed
 
-- The TrapMaker macro sends `!itsatrap trapmaker` and is created for every GM. The old `ItsATrap_trapCreationWizard` macro is removed.
+- The TrapMaker macro sends `!itsatrap trapmaker` and is created for every GM.
 
-### D&D 5E Generic theme 4.0.0
+### Removed
 
-- The D&D 2024 sheet (through `getSheetItem`) alongside the 2014, Community, Shaped and custom sheets.
-- Damage types (`2d6 acid + 1d6 necrotic`), each rolled and reported on its own.
-- Ordered steps: an attack, then a save that runs only on a hit, and so on.
-- Natural 20s always hit and natural 1s always miss; a sheet that can't be read reports an error instead of a miss.
+- The old `ItsATrap_trapCreationWizard` macro.
 
-## 3.13.3 and earlier
+### Fixed
 
-See Ada Lindberg's notes in the version folders and the 3.x README in the repository history.
+- "ERROR: invalid TrapEffect JSON" no longer breaks a trap or the sandbox. The error names the trap, the last settings that read correctly are kept, and TrapMaker offers to restore them.
+- Sound, special FX, TokenMod and API commands, KABOOM, areas of effect and chained traps ran once per victim; they now run once per activation. Commands that use `VICTIM_ID` still run per victim.
+- A trap with a delay stopped the token that set it off; it no longer does. The wait is saved and survives a sandbox restart.
+- Chained traps could loop forever; a trap already in the chain is skipped, and **maxChainDepth** caps long chains.
+- Selected lines and shapes on the Jumpgate drawing tools (`pathv2`) work as triggers and activation areas.
+- Shapes for the activation area must be filled and closed, and are checked when you pick them.
+- Revealing a trap with reveal artwork kept the trap hidden but disarmed it; the trap now stays armed.
+- Several TrapMaker prompts broke on commas and braces in their values.
+
+[4.0.0]: https://github.com/Roll20/roll20-api-scripts/tree/master/Its%20A%20Trap/4.0.0
