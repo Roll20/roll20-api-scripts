@@ -908,9 +908,10 @@ export function setThemeProperty(trap, argv, selected) {
     trap.set('gmnotes', before);
     return { ok: false, problems: [{ key: 'config.themeBroke', vars: { theme: theme.name } }] };
   }
-  // Dice the theme stores under "damage" are checked so typos show at once.
+  // Dice the theme stores under "damage" are checked so typos show at once, unless the theme
+  // checks its own damage (the D&D 5E theme's damage can carry types).
   const damage = after.config.damage;
-  if (damage && argv[0] === 'damage' && !checkDice(damage).ok) {
+  if (damage && argv[0] === 'damage' && !theme.checksDamage && !checkDice(damage).ok) {
     return { ok: true, problems: [{ key: 'problems.badDice', vars: { value: damage } }] };
   }
   writeConfig(trap, after.config);
