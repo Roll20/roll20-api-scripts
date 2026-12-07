@@ -335,7 +335,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: "Vra vir 'n DC",
-      desc: 'Elke gooi, net groepgooie, of nooit.',
+      desc: 'Elke gooi, net groepgooie, of nooit. Net die SL word gevra.',
       options: { always: 'Elke gooi', group: 'Groepgooie', never: 'Nooit' },
     },
     askOptions: {
@@ -464,7 +464,7 @@ const TRANSLATION = {
       points: [
         "Die Groep-uitdeelstuk lys elke spelerkarakter (deur 'n speler beheer, of 'n spelerkarakter op sy blad) met 'n merkblokkie. Klik op 'n naam om dit te merk of te ontmerk; Almal, Geen en Spelers se bladsy stel hulle almal gelyk.",
         "Klik op 'n gooi in die Groep-uitdeelstuk, of op Groepgooi in die kieslys, om vir almal wat gemerk is te gooi. Een groepkaart wys elke totaal en geslaag of gedruip.",
-        "Onthul aan elke speler, Onthul aan almal, of onthul een ry op 'n slag.",
+        "Onthul aan elke speler, Onthul aan almal, of onthul een ry op 'n slag. Met Onthul aan elke speler sien elke speler net sy eie gooi, en die SL kry een opsomming.",
         "Om verskeie tokens te kies en te gooi, maak ook 'n groepkaart.",
         'Passiewe Waarneming en die ander passiewe waardes het geen dobbelstene nodig nie.',
       ],

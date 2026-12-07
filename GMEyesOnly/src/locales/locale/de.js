@@ -337,7 +337,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Nach einem SG fragen',
-      desc: 'Bei jedem Wurf, nur bei Gruppenwürfen oder nie.',
+      desc: 'Bei jedem Wurf, nur bei Gruppenwürfen oder nie. Gefragt wird nur der SL.',
       options: { always: 'Jeder Wurf', group: 'Gruppenwürfe', never: 'Nie' },
     },
     askOptions: {
@@ -467,7 +467,7 @@ const TRANSLATION = {
       points: [
         'Das Handout Gruppe listet jeden Spielercharakter (von einem Spieler gesteuert oder laut Bogen ein Spielercharakter) mit einem Kästchen. Klicke auf einen Namen, um ihn an- oder abzuhaken; Alle, Keine und Seite der Spieler setzen alle auf einmal.',
         'Klicke auf einen Wurf im Handout Gruppe oder auf Gruppenwurf im Menü, um für alle Angehakten zu würfeln. Eine Gruppenkarte zeigt jede Summe und bestanden oder nicht.',
-        'Jedem Spieler aufdecken, allen aufdecken oder Zeile für Zeile aufdecken.',
+        'Jedem Spieler aufdecken, allen aufdecken oder Zeile für Zeile aufdecken. Bei Jedem Spieler aufdecken sieht jeder Spieler nur seinen eigenen Wurf, und der SL erhält eine Zusammenfassung.',
         'Mehrere Spielsteine auswählen und würfeln ergibt ebenfalls eine Gruppenkarte.',
         'Passive Wahrnehmung und die anderen passiven Werte brauchen keine Würfel.',
       ],

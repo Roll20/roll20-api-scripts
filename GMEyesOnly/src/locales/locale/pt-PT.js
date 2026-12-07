@@ -337,7 +337,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Pedir uma CD',
-      desc: 'Em cada lançamento, só em lançamentos de grupo, ou nunca.',
+      desc: 'Em cada lançamento, só em lançamentos de grupo, ou nunca. Só o mestre é questionado.',
       options: { always: 'Cada lançamento', group: 'Lançamentos de grupo', never: 'Nunca' },
     },
     askOptions: {
@@ -468,7 +468,7 @@ const TRANSLATION = {
       points: [
         'O folheto Grupo lista cada personagem de jogador (controlada por um jogador, ou personagem de jogador segundo a ficha) com uma caixa. Clique num nome para o marcar ou desmarcar; Todos, Nenhum e Página dos jogadores definem todos de uma vez.',
         'Clique num lançamento no folheto Grupo, ou em Lançamento de grupo no menu, para lançar por todos os marcados. Um cartão de grupo mostra cada total e sucesso ou falha.',
-        'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez.',
+        'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez. Com Revelar a cada jogador, cada jogador vê só o seu próprio lançamento e o mestre recebe um único resumo.',
         'Selecionar vários tokens e lançar também cria um cartão de grupo.',
         'A Perceção passiva e os outros valores passivos não precisam de dados.',
       ],

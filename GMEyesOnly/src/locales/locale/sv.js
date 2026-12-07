@@ -334,7 +334,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Fråga efter DC',
-      desc: 'Varje slag, bara gruppslag, eller aldrig.',
+      desc: 'Varje slag, bara gruppslag, eller aldrig. Bara SL tillfrågas.',
       options: { always: 'Varje slag', group: 'Gruppslag', never: 'Aldrig' },
     },
     askOptions: {
@@ -462,7 +462,7 @@ const TRANSLATION = {
       points: [
         'Handouten Gruppen listar varje spelarrollperson (styrd av en spelare, eller en spelarrollperson enligt sitt formulär) med en kryssruta. Klicka på ett namn för att kryssa i eller ur det; Alla, Ingen och Spelarnas sida ställer in alla på en gång.',
         'Klicka på ett slag i handouten Gruppen, eller på Gruppslag i menyn, för att slå för alla ikryssade. Ett gruppkort visar varje summa och klarat eller misslyckat.',
-        'Avslöja för varje spelare, Avslöja för alla, eller avslöja en rad i taget.',
+        'Avslöja för varje spelare, Avslöja för alla, eller avslöja en rad i taget. Med Avslöja för varje spelare ser varje spelare bara sitt eget slag, och SL får en sammanfattning.',
         'Att välja flera tokens och slå ger också ett gruppkort.',
         'Passiv Uppmärksamhet och de andra passiva värdena behöver inga tärningar.',
       ],

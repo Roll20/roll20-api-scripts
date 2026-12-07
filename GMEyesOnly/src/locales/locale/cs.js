@@ -334,7 +334,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Ptát se na SO',
-      desc: 'U každého hodu, jen u skupinových hodů, nebo nikdy.',
+      desc: 'U každého hodu, jen u skupinových hodů, nebo nikdy. Ptá se jen PJ.',
       options: { always: 'Každý hod', group: 'Skupinové hody', never: 'Nikdy' },
     },
     askOptions: {
@@ -460,7 +460,7 @@ const TRANSLATION = {
       points: [
         'Materiál Družina uvádí každou hráčskou postavu (ovládanou hráčem nebo vedenou v deníku postavy jako hráčská postava) se zaškrtávacím políčkem. Kliknutím na jméno ho zaškrtneš nebo odškrtneš; Všichni, Nikdo a Stránka hráčů nastaví všechny najednou.',
         'Klikni na hod v materiálu Družina, nebo na Skupinový hod v nabídce, a hodí se za všechny zaškrtnuté. Jedna skupinová karta ukáže každý součet a úspěch či neúspěch.',
-        'Odhalit každému hráči, Odhalit všem, nebo odhalovat po jednom řádku.',
+        'Odhalit každému hráči, Odhalit všem, nebo odhalovat po jednom řádku. S volbou Odhalit každému hráči vidí každý hráč jen svůj hod a PJ dostane jedno shrnutí.',
         'Výběr několika žetonů a hod také vytvoří skupinovou kartu.',
         'Pasivní Vnímání a ostatní pasivní hodnoty nepotřebují kostky.',
       ],

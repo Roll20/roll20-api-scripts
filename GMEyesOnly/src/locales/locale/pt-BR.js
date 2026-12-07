@@ -336,7 +336,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Pedir uma CD',
-      desc: 'Em cada rolagem, só em rolagens em grupo, ou nunca.',
+      desc: 'Em cada rolagem, só em rolagens em grupo, ou nunca. Só o mestre é perguntado.',
       options: { always: 'Cada rolagem', group: 'Rolagens em grupo', never: 'Nunca' },
     },
     askOptions: {
@@ -466,7 +466,7 @@ const TRANSLATION = {
       points: [
         'O folheto Grupo lista cada personagem de jogador (controlado por um jogador, ou personagem de jogador segundo a ficha) com uma caixa de marcação. Clique em um nome para marcar ou desmarcar; Todos, Nenhum e Página dos jogadores definem todos de uma vez.',
         'Clique em uma rolagem no folheto Grupo, ou em Rolagem em grupo no menu, para rolar por todos os marcados. Um cartão de grupo mostra cada total e sucesso ou falha.',
-        'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez.',
+        'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez. Com Revelar a cada jogador, cada jogador vê só a própria rolagem e o mestre recebe um único resumo.',
         'Selecionar vários tokens e rolar também cria um cartão de grupo.',
         'Percepção passiva e os outros valores passivos não precisam de dados.',
       ],

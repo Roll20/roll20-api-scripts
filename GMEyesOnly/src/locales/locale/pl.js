@@ -334,7 +334,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Pytaj o ST',
-      desc: 'Przy każdym rzucie, tylko przy rzutach grupowych albo nigdy.',
+      desc: 'Przy każdym rzucie, tylko przy rzutach grupowych albo nigdy. Pytany jest tylko MG.',
       options: { always: 'Każdy rzut', group: 'Rzuty grupowe', never: 'Nigdy' },
     },
     askOptions: {
@@ -460,7 +460,7 @@ const TRANSLATION = {
       points: [
         'Notatka Drużyna wymienia każdą postać gracza (kontrolowaną przez gracza lub oznaczoną na karcie jako postać gracza) z polem wyboru. Kliknij imię, aby je zaznaczyć lub odznaczyć; Wszyscy, Nikt i Strona graczy ustawiają wszystkie naraz.',
         'Kliknij rzut w notatce Drużyna albo Rzut grupowy w menu, aby rzucić dla wszystkich zaznaczonych. Jedna karta grupowa pokazuje każdy wynik i zdane lub niezdane.',
-        'Odsłoń każdemu graczowi, Odsłoń wszystkim albo odsłaniaj po jednym wierszu.',
+        'Odsłoń każdemu graczowi, Odsłoń wszystkim albo odsłaniaj po jednym wierszu. Przy Odsłoń każdemu graczowi każdy gracz widzi tylko swój rzut, a MG dostaje jedno podsumowanie.',
         'Zaznaczenie kilku żetonów i rzut też tworzy kartę grupową.',
         'Pasywna Percepcja i inne wartości pasywne nie wymagają kości.',
       ],

@@ -335,7 +335,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Om een DC vragen',
-      desc: 'Bij elke worp, alleen bij groepsworpen, of nooit.',
+      desc: 'Bij elke worp, alleen bij groepsworpen, of nooit. Alleen de GM wordt het gevraagd.',
       options: { always: 'Elke worp', group: 'Groepsworpen', never: 'Nooit' },
     },
     askOptions: {
@@ -464,7 +464,7 @@ const TRANSLATION = {
       points: [
         'De handout Groep toont elk spelerspersonage (bestuurd door een speler, of een spelerspersonage volgens het blad) met een vinkvakje. Klik op een naam om die aan of uit te vinken; Alle, Geen en Pagina van spelers zetten ze allemaal.',
         'Klik op een worp in de handout Groep, of op Groepsworp in het menu, om voor iedereen die aangevinkt is te gooien. Eén groepskaart toont elk totaal en geslaagd of mislukt.',
-        'Aan elke speler onthullen, aan iedereen onthullen, of één rij tegelijk onthullen.',
+        'Aan elke speler onthullen, aan iedereen onthullen, of één rij tegelijk onthullen. Bij Aan elke speler onthullen ziet elke speler alleen zijn eigen worp en krijgt de GM één samenvatting.',
         'Meerdere tokens selecteren en gooien geeft ook een groepskaart.',
         'Passieve Waarneming en de andere passieve waarden hebben geen dobbelstenen nodig.',
       ],

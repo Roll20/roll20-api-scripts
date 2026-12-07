@@ -334,7 +334,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Spørg om en DC',
-      desc: 'Hvert slag, kun gruppeslag, eller aldrig.',
+      desc: "Hvert slag, kun gruppeslag, eller aldrig. Kun GM'en bliver spurgt.",
       options: { always: 'Hvert slag', group: 'Gruppeslag', never: 'Aldrig' },
     },
     askOptions: {
@@ -459,7 +459,7 @@ const TRANSLATION = {
       points: [
         'Gruppe-handoutet viser hver spillerkarakter (styret af en spiller eller en spillerkarakter ifølge sit ark) med et afkrydsningsfelt. Klik på et navn for at sætte eller fjerne flueben; Alle, Ingen og Spillernes side sætter dem alle på én gang.',
         'Klik på et slag i Gruppe-handoutet, eller på Gruppeslag i menuen, for at slå for alle afkrydsede. Ét gruppekort viser hver total og klaret eller fejlet.',
-        'Afslør for hver spiller, Afslør for alle, eller afslør én række ad gangen.',
+        "Afslør for hver spiller, Afslør for alle, eller afslør én række ad gangen. Med Afslør for hver spiller ser hver spiller kun sit eget slag, og GM'en får én opsummering.",
         'At vælge flere tokens og slå laver også et gruppekort.',
         'Passiv opmærksomhed og de andre passive værdier kræver ingen terninger.',
       ],

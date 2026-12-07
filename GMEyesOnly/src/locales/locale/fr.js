@@ -337,7 +337,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Demander un DD',
-      desc: 'À chaque jet, pour les jets de groupe seulement, ou jamais.',
+      desc: 'À chaque jet, pour les jets de groupe seulement, ou jamais. Seul le MJ est interrogé.',
       options: { always: 'Chaque jet', group: 'Jets de groupe', never: 'Jamais' },
     },
     askOptions: {
@@ -466,7 +466,7 @@ const TRANSLATION = {
       points: [
         'Le document Groupe liste chaque personnage joueur (contrôlé par un joueur, ou personnage joueur selon sa fiche) avec une case à cocher. Cliquez sur un nom pour le cocher ou le décocher ; Tous, Aucun et Page des joueurs les règlent tous.',
         'Cliquez sur un jet dans le document Groupe, ou sur Jet de groupe dans le menu, pour lancer pour tous ceux cochés. Une carte de groupe montre chaque total et la réussite ou l’échec.',
-        'Révéler à chaque joueur, Révéler à tous, ou révéler une ligne à la fois.',
+        'Révéler à chaque joueur, Révéler à tous, ou révéler une ligne à la fois. Avec Révéler à chaque joueur, chaque joueur ne voit que son propre jet et le MJ reçoit un seul résumé.',
         'Sélectionner plusieurs jetons et lancer donne aussi une carte de groupe.',
         'La Perception passive et les autres valeurs passives n’ont pas besoin de dés.',
       ],

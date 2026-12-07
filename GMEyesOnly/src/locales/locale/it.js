@@ -336,7 +336,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Chiedi una CD',
-      desc: 'A ogni tiro, solo nei tiri di gruppo, o mai.',
+      desc: 'A ogni tiro, solo nei tiri di gruppo, o mai. Viene chiesto solo al GM.',
       options: { always: 'Ogni tiro', group: 'Tiri di gruppo', never: 'Mai' },
     },
     askOptions: {
@@ -465,7 +465,7 @@ const TRANSLATION = {
       points: [
         'La dispensa Gruppo elenca ogni personaggio giocante (controllato da un giocatore, o personaggio giocante secondo la sua scheda) con una casella. Fai clic su un nome per spuntarlo o togliere la spunta; Tutti, Nessuno e Pagina dei giocatori li impostano tutti.',
         'Fai clic su un tiro nella dispensa Gruppo, o su Tiro di gruppo nel menu, per tirare per tutti gli spuntati. Una scheda di gruppo mostra ogni totale e successo o fallimento.',
-        'Rivela a ogni giocatore, Rivela a tutti, o rivela una riga alla volta.',
+        'Rivela a ogni giocatore, Rivela a tutti, o rivela una riga alla volta. Con Rivela a ogni giocatore, ogni giocatore vede solo il proprio tiro e il GM riceve un unico riepilogo.',
         'Anche selezionare più pedine e tirare crea una scheda di gruppo.',
         'La Percezione passiva e gli altri valori passivi non richiedono dadi.',
       ],

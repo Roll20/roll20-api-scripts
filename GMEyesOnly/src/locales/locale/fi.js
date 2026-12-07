@@ -336,7 +336,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Kysy DC',
-      desc: 'Joka heitossa, vain ryhmäheitoissa tai ei koskaan.',
+      desc: 'Joka heitossa, vain ryhmäheitoissa tai ei koskaan. Vain pelinjohtajalta kysytään.',
       options: { always: 'Joka heitto', group: 'Ryhmäheitot', never: 'Ei koskaan' },
     },
     askOptions: {
@@ -466,7 +466,7 @@ const TRANSLATION = {
       points: [
         'Seurue-moniste luettelee jokaisen pelaajahahmon (pelaajan hallitseman tai lomakkeellaan pelaajahahmoksi merkityn) valintaruudun kanssa. Napsauta nimeä rastittaaksesi tai poistaaksesi rastin; Kaikki, Ei ketään ja Pelaajien sivu asettavat ne kaikki.',
         'Napsauta heittoa Seurue-monisteessa tai Ryhmäheitto-painiketta valikossa heittääksesi kaikille rastitetuille. Yksi ryhmäkortti näyttää jokaisen tuloksen ja onnistumisen tai epäonnistumisen.',
-        'Paljasta jokaiselle pelaajalle, Paljasta kaikille tai paljasta rivi kerrallaan.',
+        'Paljasta jokaiselle pelaajalle, Paljasta kaikille tai paljasta rivi kerrallaan. Paljasta jokaiselle pelaajalle -toiminnolla kukin pelaaja näkee vain oman heittonsa ja pelinjohtaja saa yhden yhteenvedon.',
         'Usean nappulan valitseminen ja heittäminen tekee myös ryhmäkortin.',
         'Passiivinen havaitseminen ja muut passiiviset arvot eivät tarvitse noppia.',
       ],

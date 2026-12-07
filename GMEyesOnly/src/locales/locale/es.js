@@ -337,7 +337,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Pedir una CD',
-      desc: 'En cada tirada, solo en tiradas de grupo, o nunca.',
+      desc: 'En cada tirada, solo en tiradas de grupo, o nunca. Solo se le pregunta al DM.',
       options: { always: 'Cada tirada', group: 'Tiradas de grupo', never: 'Nunca' },
     },
     askOptions: {
@@ -466,7 +466,7 @@ const TRANSLATION = {
       points: [
         'El documento Grupo lista cada personaje jugador (controlado por un jugador, o personaje jugador según su hoja) con una casilla. Haz clic en un nombre para marcarlo o desmarcarlo; Todos, Ninguno y Página de los jugadores los cambian todos.',
         'Haz clic en una tirada del documento Grupo, o en Tirada de grupo en el menú, para tirar por todos los marcados. Una tarjeta de grupo muestra cada total y el éxito o el fallo.',
-        'Revelar a cada jugador, Revelar a todos, o revelar fila por fila.',
+        'Revelar a cada jugador, Revelar a todos, o revelar fila por fila. Con Revelar a cada jugador, cada jugador solo ve su propia tirada y el DM recibe un único resumen.',
         'Seleccionar varias fichas y tirar también crea una tarjeta de grupo.',
         'La Percepción pasiva y los demás valores pasivos no necesitan dados.',
       ],

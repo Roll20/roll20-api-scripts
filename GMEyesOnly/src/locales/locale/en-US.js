@@ -333,7 +333,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Ask for a DC',
-      desc: 'Every roll, group rolls only, or never.',
+      desc: 'Every roll, group rolls only, or never. Only the GM is asked.',
       options: { always: 'Every roll', group: 'Group rolls', never: 'Never' },
     },
     askOptions: {
@@ -458,7 +458,7 @@ const TRANSLATION = {
       points: [
         "The Party handout lists every player character (controlled by a player, or a player character on its sheet) with a tick box. Click a name to tick or untick it; All, None and Players' page set them all.",
         'Click a roll in the Party handout, or Group roll in the menu, to roll for everyone ticked. One group card shows each total and pass or fail.',
-        'Reveal to each player, Reveal to all, or reveal one row at a time.',
+        'Reveal to each player, Reveal to all, or reveal one row at a time. With Reveal to each player, each player sees only their own roll, and the GM gets one summary.',
         'Selecting several tokens and rolling also makes a group card.',
         'Passive Perception and the other passive values need no dice.',
       ],

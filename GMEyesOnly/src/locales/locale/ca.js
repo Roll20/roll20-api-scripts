@@ -336,7 +336,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Demana una CD',
-      desc: 'A cada tirada, només a les tirades de grup, o mai.',
+      desc: 'A cada tirada, només a les tirades de grup, o mai. Només es pregunta al DJ.',
       options: { always: 'Cada tirada', group: 'Tirades de grup', never: 'Mai' },
     },
     askOptions: {
@@ -465,7 +465,7 @@ const TRANSLATION = {
       points: [
         'El document Grup llista cada personatge jugador (controlat per un jugador, o personatge jugador segons la seva fitxa) amb una casella. Fes clic a un nom per marcar-lo o desmarcar-lo; Tots, Cap i Pàgina dels jugadors els posen tots alhora.',
         "Fes clic a una tirada al document Grup, o a Tirada de grup al menú, per tirar per tots els marcats. Una targeta de grup mostra cada total i l'èxit o el fracàs.",
-        'Revela a cada jugador, Revela a tothom, o revela una fila cada vegada.',
+        'Revela a cada jugador, Revela a tothom, o revela una fila cada vegada. Amb Revela a cada jugador, cada jugador només veu la seva tirada i el DJ rep un sol resum.',
         'Seleccionar diversos testimonis i tirar també crea una targeta de grup.',
         'La Percepció passiva i els altres valors passius no necessiten daus.',
       ],

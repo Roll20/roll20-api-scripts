@@ -335,7 +335,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'NF bekérése',
-      desc: 'Minden dobásnál, csak csoportos dobásnál, vagy soha.',
+      desc: 'Minden dobásnál, csak csoportos dobásnál, vagy soha. Csak a KM-et kérdezi.',
       options: { always: 'Minden dobás', group: 'Csoportos dobások', never: 'Soha' },
     },
     askOptions: {
@@ -464,7 +464,7 @@ const TRANSLATION = {
       points: [
         'A Csapat jegyzet minden játékoskaraktert (amelyet egy játékos irányít, vagy a karakterlapja szerint játékoskarakter) felsorol egy jelölőnégyzettel. Kattints egy névre a ki- vagy bepipáláshoz; a Mind, Egyik sem és Játékosok oldala gomb egyszerre állítja be az összeset.',
         'Kattints egy dobásra a Csapat jegyzetben, vagy a menüben a Csoportos dobás gombra, hogy minden kipipáltnak dobj. Egy csoportkártya mutatja az összes eredményt és a sikert vagy kudarcot.',
-        'Felfedés minden játékosnak, Felfedés mindenkinek, vagy soronkénti felfedés.',
+        'Felfedés minden játékosnak, Felfedés mindenkinek, vagy soronkénti felfedés. A Felfedés minden játékosnak gombbal minden játékos csak a saját dobását látja, a KM pedig egy összefoglalót kap.',
         'Több token kijelölése és dobás szintén csoportkártyát ad.',
         'A Passzív Észleléshez és a többi passzív értékhez nem kell kocka.',
       ],

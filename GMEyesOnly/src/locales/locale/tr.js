@@ -335,7 +335,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'DC sor',
-      desc: 'Her atışta, yalnızca grup atışlarında ya da hiçbir zaman.',
+      desc: "Her atışta, yalnızca grup atışlarında ya da hiçbir zaman. Yalnızca GM'e sorulur.",
       options: { always: 'Her atış', group: 'Grup atışları', never: 'Hiçbir zaman' },
     },
     askOptions: {
@@ -465,7 +465,7 @@ const TRANSLATION = {
       points: [
         'Parti notu her oyuncu karakterini (bir oyuncunun kontrol ettiği ya da kağıdına göre oyuncu karakteri olan) bir onay kutusuyla listeler. İşaretlemek ya da işareti kaldırmak için bir ada tıklayın; Hepsi, Hiçbiri ve Oyuncu sayfası hepsini birden ayarlar.',
         'İşaretli herkes için atmak üzere Parti notunda bir atışa ya da menüde Grup atışı düğmesine tıklayın. Tek bir grup kartı her toplamı ve geçti ya da kaldı sonucunu gösterir.',
-        'Her oyuncuya açıkla, Herkese açıkla ya da satırları tek tek açıklayın.',
+        'Her oyuncuya açıkla, Herkese açıkla ya da satırları tek tek açıklayın. Her oyuncuya açıkla ile her oyuncu yalnızca kendi atışını görür, GM ise tek bir özet alır.',
         'Birkaç jeton seçip atmak da bir grup kartı oluşturur.',
         'Pasif Algı ve diğer pasif değerler zar gerektirmez.',
       ],
