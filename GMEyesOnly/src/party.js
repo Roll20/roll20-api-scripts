@@ -116,8 +116,7 @@ export function buildPartyHtml() {
       mode !== MODE_SUPER
     ),
   ].join('');
-  const first = tickedCharacters()[0] || pcs[0];
-  const pack = packFor(first ? first.id : '');
+  const pack = partyPack();
   const groups = pack.groups
     .map((g) => {
       const buttons = g.rolls
@@ -313,8 +312,12 @@ export function revealGroup(groupId, toAll) {
  * @returns {object} Pack.
  */
 export function partyPack() {
-  const first = tickedCharacters()[0];
-  return first
-    ? packFor(first.id)
-    : getPack(getConfig().pack === 'auto' ? 'generic' : getConfig().pack);
+  // A character with no sheet (a Mod's helper token, say) has the generic pack,
+  // so the first ticked character with a system of its own decides.
+  const packs = tickedCharacters().map((c) => packFor(c.id));
+  return (
+    packs.find((p) => p.id !== 'generic') ||
+    packs[0] ||
+    getPack(getConfig().pack === 'auto' ? 'generic' : getConfig().pack)
+  );
 }

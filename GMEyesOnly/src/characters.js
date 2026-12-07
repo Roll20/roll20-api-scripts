@@ -2,6 +2,7 @@
 // character, and turning selected tokens or IDs into roll targets.
 
 import { API_PLAYER_ID } from './constants.js';
+import { findAttribute, readStore } from './sheet.js';
 import { isToken, splitList, tokenName, toText } from './utils.js';
 
 /**
@@ -27,14 +28,34 @@ export function characterPlayers(character) {
 }
 
 /**
- * Says whether a character is a player character: some player who is not a
- * GM controls it.
+ * Says whether a character's D&D sheet calls it a player character: the 2024
+ * sheet's layout is not a stat block, or the 2014 sheet's npc box is not
+ * ticked. Sheets that say nothing either way give false.
+ *
+ * @param {object} character Roll20 character.
+ * @returns {boolean} True when the sheet says PC.
+ */
+export function sheetSaysPc(character) {
+  if (!character) {
+    return false;
+  }
+  const store = readStore(character.id);
+  if (store) {
+    return store.settings?.layoutState !== 'Stat Block';
+  }
+  const npc = findAttribute(character.id, 'npc');
+  return Boolean(npc) && toText(npc.get('current')) !== '1';
+}
+
+/**
+ * Says whether a character is a player character: a player who is not a GM
+ * controls it, or its sheet says so (as DeathTracker's "players or sheet").
  *
  * @param {object} character Roll20 character.
  * @returns {boolean} True for PCs.
  */
 export function isPlayerCharacter(character) {
-  return characterPlayers(character).length > 0;
+  return characterPlayers(character).length > 0 || sheetSaysPc(character);
 }
 
 /**

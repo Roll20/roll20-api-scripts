@@ -56,7 +56,7 @@ Outcomes:
 
 ## Group Rolls
 
-The **GMEyesOnly - Party** handout (GM only) lists every player character (a character counts once a player controls it) with a tick box. Click a name to tick or untick it; **All**, **None** and **Players' page** set them all. Choose **Secret** or **Super-secret** and click any roll below to roll for everyone ticked. One group card shows each character's total and pass or fail, with **Reveal** per row, **Reveal to each player** and **Reveal to all**.
+The **GMEyesOnly - Party** handout (GM only) lists every player character (one a player controls, or one whose D&D sheet is a player character sheet rather than a stat block) with a tick box. Click a name to tick or untick it; **All**, **None** and **Players' page** set them all. Choose **Secret** or **Super-secret** and click any roll below to roll for everyone ticked. One group card shows each character's total and pass or fail, with **Reveal** per row, **Reveal to each player** and **Reveal to all**.
 
 Group rolls are made quietly by default, so the chat does not fill with one Roll20 card per character. Turn on **Group rolls show Roll20's cards** to see them. Selecting several tokens and rolling also makes a group card. Death saves are not offered as group rolls; use **Death saves**.
 
