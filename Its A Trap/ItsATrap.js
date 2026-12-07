@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.0.0
- * Built: 2026-12-07T00:55:24.749Z
+ * Built: 2026-12-07T02:45:47.126Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-07T00:55:24.749Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-07T02:45:47.126Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -16576,6 +16576,16 @@ const ItsaTrapMod = (() => {
   }
 
   /**
+   * Returns true when a trap can be set off by movement: on the GM layer and on.
+   *
+   * @param {object} trap Trap token.
+   * @returns {boolean} True when armed.
+   */
+  function isArmed(trap) {
+    return isTrap(trap) && trap.get('layer') === 'gmlayer' && !isDisabled(trap);
+  }
+
+  /**
    * Returns the armed and disabled traps on a page's GM layer (3.x's list).
    *
    * @param {string} pageId Page ID.
@@ -16771,7 +16781,9 @@ const ItsaTrapMod = (() => {
   }
 
   /**
-   * Returns the traps linked to a lock (a door or window ID).
+   * Returns the armed traps linked to a lock (a door or window ID). A trap that
+   * has gone off and been revealed, or is switched off, is left out until the
+   * GM re-arms it, so later failed picks do nothing.
    *
    * @param {string} lockId Door or window ID.
    * @returns {{trap: object, margin: number}[]} Linked traps and their margins.
@@ -16779,7 +16791,7 @@ const ItsaTrapMod = (() => {
   function trapsForLock(lockId) {
     const out = [];
     for (const g of findObjs({ _type: 'graphic' })) {
-      if (!isTrap(g)) {
+      if (!isTrap(g) || !isArmed(g)) {
         continue;
       }
       const { config } = readConfig(g);
@@ -16796,7 +16808,8 @@ const ItsaTrapMod = (() => {
    * Handles a failed lock-picking check: fires each trap linked to the lock
    * whose margin the check failed by. A trap with margin 0 fires on any failure.
    *
-   * @param {object} report {lockId, tokenId, total, dc}.
+   * @param {object} report {lockId, tokenId, total, dc, reason}. Leave out
+   *   total and dc when no roll was made (an unpickable or magic-sealed lock).
    * @returns {{ok: boolean, fired: string[], reason?: string}} Result.
    */
   function lockPickFailed(report) {
@@ -16819,7 +16832,7 @@ const ItsaTrapMod = (() => {
       const result = activate(trap, {
         source: SOURCES.LOCK,
         triggerToken: toText(r.tokenId) || null,
-        origin: { lockId, total, dc, failedBy },
+        origin: { lockId, total, dc, failedBy, reason: toText(r.reason).slice(0, 48) },
       });
       if (result.ok) {
         fired.push(result.activationId);
