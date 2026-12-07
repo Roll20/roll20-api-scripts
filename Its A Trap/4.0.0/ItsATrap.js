@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.0.0
- * Built: 2026-12-07T10:23:08.620Z
+ * Built: 2026-12-07T11:28:52.451Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-07T10:23:08.620Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-07T11:28:52.451Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -21676,6 +21676,11 @@ const ItsaTrapMod = (() => {
           return THEME_NAME;
         }
 
+        /** Damage can carry types ("2d4 piercing"), which this theme checks itself. */
+        get checksDamage() {
+          return true;
+        }
+
         /**
          * Reads an attribute (by this theme's key) for a character.
          *
@@ -26092,9 +26097,10 @@ const ItsaTrapMod = (() => {
       trap.set('gmnotes', before);
       return { ok: false, problems: [{ key: 'config.themeBroke', vars: { theme: theme.name } }] };
     }
-    // Dice the theme stores under "damage" are checked so typos show at once.
+    // Dice the theme stores under "damage" are checked so typos show at once, unless the theme
+    // checks its own damage (the D&D 5E theme's damage can carry types).
     const damage = after.config.damage;
-    if (damage && argv[0] === 'damage' && !checkDice(damage).ok) {
+    if (damage && argv[0] === 'damage' && !theme.checksDamage && !checkDice(damage).ok) {
       return { ok: true, problems: [{ key: 'problems.badDice', vars: { value: damage } }] };
     }
     writeConfig(trap, after.config);
