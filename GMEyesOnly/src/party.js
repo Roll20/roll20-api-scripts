@@ -300,9 +300,18 @@ export function revealGroup(groupId, toAll) {
     });
     return records.length;
   }
+  // Each player gets their own character's roll; the GM gets one line, not a copy of every card.
+  const shown = [];
+  const nobody = [];
   for (const r of records) {
-    revealRoll(r, false);
+    (revealRoll(r, false, { gmCopy: false }).length ? shown : nobody).push(r.name);
   }
+  whisper(null, tr('titles.groupRevealed', { roll: group.label }), [
+    shown.length
+      ? `<div>${escapeHtml(tr('group.revealedTo', { names: shown.join(', ') }))}</div>`
+      : '',
+    nobody.length ? buildNote(tr('group.revealedNobody', { names: nobody.join(', ') })) : '',
+  ]);
   return records.length;
 }
 

@@ -306,7 +306,7 @@ export function buildRevealBody(record) {
  * @param {boolean} toAll Reveal to everyone.
  * @returns {string[]|'all'} Who it went to.
  */
-export function revealRoll(record, toAll) {
+export function revealRoll(record, toAll, { gmCopy = true } = {}) {
   const title = tr('titles.revealed');
   const body = buildRevealBody(record);
   record.revealed = true;
@@ -320,6 +320,8 @@ export function revealRoll(record, toAll) {
   }
   whisper(
     null,
+ * @param {object} [options] Options.
+ * @param {boolean} [options.gmCopy] Whisper the GM a copy (a group reveal sends one summary instead).
     title,
     `${body}${buildNote(players.length ? tr('card.revealedTo', { count: players.length }) : tr('card.revealedNobody'))}`
   );
@@ -334,3 +336,6 @@ export function revealRoll(record, toAll) {
 export function gmIds() {
   return getGmPlayerIds();
 }
+  if (!gmCopy) {
+    return players;
+  }
