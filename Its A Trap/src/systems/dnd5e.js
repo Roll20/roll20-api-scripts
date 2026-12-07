@@ -472,7 +472,8 @@ export default function install({ on, ItsATrap, globalconfig }) {
           if (r.skipped) {
             continue;
           }
-          const row = new HtmlBuilder('.paddedRow');
+          const hide = r.step.check === 'save' && r.step.hide;
+          const row = new HtmlBuilder(hide ? '.paddedRow gmRow' : '.paddedRow');
           if (r.step.check === 'attack') {
             row.append('span.bold', 'Attack roll:');
             row.append('span', D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.step.bonus}`));
@@ -512,7 +513,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
               );
             }
           }
-          if (r.step.check === 'save' && r.step.hide) {
+          if (hide) {
             hidden.push(row.toString(TrapTheme.css));
           } else {
             content.append(row);

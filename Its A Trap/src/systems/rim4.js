@@ -47,6 +47,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
     },
     rollResult: {
       'background-color': '#FEF68E',
+      color: '#000',
       cursor: 'help',
       'font-size': '1.1em',
       'font-weight': 'bold',
@@ -58,6 +59,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
     },
     trapMessage: {
       'background-color': '#ccc',
+      color: '#222',
       'font-style': 'italic',
     },
     trapTable: {
@@ -65,6 +67,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
       border: 'solid 1px #000',
       'border-collapse': 'separate',
       'border-radius': '10px',
+      color: '#222',
       overflow: 'hidden',
       width: '100%',
     },

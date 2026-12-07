@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.0.0
- * Built: 2026-12-07T12:28:17.121Z
+ * Built: 2026-12-07T23:02:17.068Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-07T12:28:17.121Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-07T23:02:17.068Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -19876,7 +19876,11 @@ const ItsaTrapMod = (() => {
   }
 
   class TrapTheme {
-    /** A sample CSS object for trap HTML messages made with HTML Builder. */
+    /**
+     * A sample CSS object for trap HTML messages made with HTML Builder. Every
+     * box sets its text colour as well as its background, so the message reads
+     * the same in Roll20's light and dark modes.
+     */
     static get css() {
       return {
         bold: { 'font-weight': 'bold' },
@@ -19884,20 +19888,28 @@ const ItsaTrapMod = (() => {
         critSuccess: { border: '2px solid #3FB315' },
         hit: { color: '#f00', 'font-weight': 'bold' },
         miss: { color: '#620', 'font-weight': 'bold' },
+        gmRow: {
+          'background-color': '#fff',
+          border: 'solid 1px #a22',
+          'border-radius': '6px',
+          color: '#222',
+        },
         paddedRow: { padding: '1px 1em' },
         rollResult: {
           'background-color': '#FEF68E',
+          color: '#000',
           cursor: 'help',
           'font-size': '1.1em',
           'font-weight': 'bold',
           padding: '0 3px',
         },
-        trapMessage: { 'background-color': '#ccc', 'font-style': 'italic' },
+        trapMessage: { 'background-color': '#ccc', color: '#222', 'font-style': 'italic' },
         trapTable: {
           'background-color': '#fff',
           border: 'solid 1px #000',
           'border-collapse': 'separate',
           'border-radius': '10px',
+          color: '#222',
           overflow: 'hidden',
           width: '100%',
         },
@@ -20242,7 +20254,7 @@ const ItsaTrapMod = (() => {
             throw new Error("You forgot to set the trap's save DC!");
           }
           const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.saveBonus}`);
-          const saveMsg = new HtmlBuilder('.paddedRow');
+          const saveMsg = new HtmlBuilder(r.hideSave ? '.paddedRow gmRow' : '.paddedRow');
           saveMsg.append('span.bold', `${r.save.toUpperCase()} save:`);
           saveMsg.append('span', rollResult);
           saveMsg.append('span', ` vs DC ${r.saveDC}`);
@@ -21324,7 +21336,9 @@ const ItsaTrapMod = (() => {
                 effectResults.roll,
                 '1d20 + ' + effectResults.saveBonus
               );
-              let saveMsg = new HtmlBuilder('.paddedRow');
+              let saveMsg = new HtmlBuilder(
+                effectResults.hideSave ? '.paddedRow gmRow' : '.paddedRow'
+              );
               saveMsg.append('span.bold', effectResults.save.toUpperCase() + ' save:');
               saveMsg.append('span', rollResult);
               saveMsg.append('span', ' vs DC ' + effectResults.saveDC);
@@ -21882,7 +21896,8 @@ const ItsaTrapMod = (() => {
             if (r.skipped) {
               continue;
             }
-            const row = new HtmlBuilder('.paddedRow');
+            const hide = r.step.check === 'save' && r.step.hide;
+            const row = new HtmlBuilder(hide ? '.paddedRow gmRow' : '.paddedRow');
             if (r.step.check === 'attack') {
               row.append('span.bold', 'Attack roll:');
               row.append('span', D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.step.bonus}`));
@@ -21922,7 +21937,7 @@ const ItsaTrapMod = (() => {
                 );
               }
             }
-            if (r.step.check === 'save' && r.step.hide) {
+            if (hide) {
               hidden.push(row.toString(TrapTheme.css));
             } else {
               content.append(row);
@@ -22781,7 +22796,9 @@ const ItsaTrapMod = (() => {
                 effectResults.roll,
                 '1d20 + ' + effectResults.saveBonus
               );
-              let saveMsg = new HtmlBuilder('.paddedRow');
+              let saveMsg = new HtmlBuilder(
+                effectResults.hideSave ? '.paddedRow gmRow' : '.paddedRow'
+              );
               saveMsg.append('span.bold', effectResults.save.toUpperCase() + ' save:');
               saveMsg.append('span', rollResult);
               saveMsg.append('span', ' vs DC ' + effectResults.saveDC);
@@ -23017,6 +23034,7 @@ const ItsaTrapMod = (() => {
       },
       rollResult: {
         'background-color': '#FEF68E',
+        color: '#000',
         cursor: 'help',
         'font-size': '1.1em',
         'font-weight': 'bold',
@@ -23028,6 +23046,7 @@ const ItsaTrapMod = (() => {
       },
       trapMessage: {
         'background-color': '#ccc',
+        color: '#222',
         'font-style': 'italic',
       },
       trapTable: {
@@ -23035,6 +23054,7 @@ const ItsaTrapMod = (() => {
         border: 'solid 1px #000',
         'border-collapse': 'separate',
         'border-radius': '10px',
+        color: '#222',
         overflow: 'hidden',
         width: '100%',
       },
@@ -23945,7 +23965,9 @@ const ItsaTrapMod = (() => {
                 effectResults.roll,
                 '1d20 + ' + effectResults.saveBonus
               );
-              let saveMsg = new HtmlBuilder('.paddedRow');
+              let saveMsg = new HtmlBuilder(
+                effectResults.hideSave ? '.paddedRow gmRow' : '.paddedRow'
+              );
               saveMsg.append('span.bold', effectResults.save.toUpperCase() + ' save:');
               saveMsg.append('span', rollResult);
               saveMsg.append('span', ' vs DC ' + effectResults.saveDC);
