@@ -1,0 +1,157 @@
+{
+  "character": {
+    "name": "dragon (red), young red dragon"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" +5", " +5"],
+    "CGen_Str": [" 25", " 25"],
+    "CGen_Dex": [" 12", " 12"],
+    "CGen_Con": [" 19", " 19"],
+    "CGen_Int": [" 12", " 12"],
+    "CGen_Wis": [" 13", " 13"],
+    "CGen_Cha": [" 12", " 12"],
+    "CGen_Base Atk": [" +11", " +11"],
+    "CGen_CMB": [" +19", " +19"],
+    "CGen_CMD": [" 30 (34 vs. trip)", " 30 (34 vs. trip)"],
+    "CGen_AC": ["22", "22"],
+    "CGen_touch": ["10", "10"],
+    "CGen_flat-footed": ["21", "21"],
+    "CGen_hp": ["115", "115"],
+    "CGen_Fort": [" +11", " +11"],
+    "CGen_Ref": [" +8", " +8"],
+    "CGen_Will": [" +10", " +10"],
+    "CGen_Size": ["Large", "Large"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM dragon (red), young red dragon: Init: [[ 1d20+5 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM dragon (red), young red dragon: Fort: [[ 1d20+11]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM dragon (red), young red dragon: Ref: [[ 1d20+8]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM dragon (red), young red dragon: Will: [[ 1d20+10]]"
+    },
+    {
+      "name": "SP-breath-weapon",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=breath weapon\"><span>breath weapon</span></a> (40-ft. cone, DC 19, [[6d10]] fire)</div>"
+    },
+    {
+      "name": "Specials",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >dragon (red), young red dragon</span></div><div><span >Special Attacks</span></div></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|SP-breath-weapon}\">breath weapon</a></span></div></div><div></div>"
+    },
+    {
+      "name": "ATK_bite",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with bite!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+17]]</td></tr><tr><td>Damage:</td><td>[[2d6+10]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK_2 claws",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with 2 claws!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+17]]</td></tr><tr><td>Damage:</td><td>[[1d8+7]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK_2 wings",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with 2 wings!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+12]]</td></tr><tr><td>Damage:</td><td>[[1d6+3]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK_tail slap",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with tail slap!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+12]]</td></tr><tr><td>Damage:</td><td>[[1d8+10]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >dragon (red), young red dragon</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|ATK_bite}\">ATK_bite</a></span></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|ATK_2 claws}\">ATK_2 claws</a></span></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|ATK_2 wings}\">ATK_2 wings</a></span></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|ATK_tail slap}\">ATK_tail slap</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM dragon (red), young red dragon: CMB: [[ 1d20+19]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >dragon (red), young red dragon</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|Specials}\">Specials</a></span></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "SK-Appraise",
+      "tokenAction": false,
+      "text": "!\n/w GM dragon (red), young red dragon SK-Appraise [[1d20+15]]"
+    },
+    {
+      "name": "SK-Bluff",
+      "tokenAction": false,
+      "text": "!\n/w GM dragon (red), young red dragon SK-Bluff [[1d20+15]]"
+    },
+    {
+      "name": "SK-Fly",
+      "tokenAction": false,
+      "text": "!\n/w GM dragon (red), young red dragon SK-Fly [[1d20+9]]"
+    },
+    {
+      "name": "SK-Intimidate",
+      "tokenAction": false,
+      "text": "!\n/w GM dragon (red), young red dragon SK-Intimidate [[1d20+15]]"
+    },
+    {
+      "name": "SK-Perception",
+      "tokenAction": false,
+      "text": "!\n/w GM dragon (red), young red dragon SK-Perception [[1d20+15]]"
+    },
+    {
+      "name": "SK-Sense-Motive",
+      "tokenAction": false,
+      "text": "!\n/w GM dragon (red), young red dragon SK-Sense-Motive [[1d20+15]]"
+    },
+    {
+      "name": "SK-Stealth",
+      "tokenAction": false,
+      "text": "!\n/w GM dragon (red), young red dragon SK-Stealth [[1d20+11]]"
+    },
+    {
+      "name": "Skills",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >dragon (red), young red dragon</span></div><div><span >Skills</span></div></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|SK-Appraise}\">Appraise</a></span></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|SK-Bluff}\">Bluff</a></span></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|SK-Fly}\">Fly</a></span></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|SK-Intimidate}\">Intimidate</a></span></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|SK-Perception}\">Perception</a></span></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|SK-Sense-Motive}\">Sense Motive</a></span></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|SK-Stealth}\">Stealth</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >dragon (red), young red dragon</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Cleave\"><span>Cleave</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Improved Initiative\"><span>Improved Initiative</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Improved Vital Strike\"><span>Improved Vital Strike</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Iron Will\"><span>Iron Will</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Power Attack\"><span>Power Attack</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Vital Strike\"><span>Vital Strike</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >dragon (red), young red dragon</span></div><div><span >Defenses</span></div></div><div><span title=\"(34 vs. trip)\">CMD:</span> <span>30</span></div><div><span>Speed:</span></div><div><table><tr><td><span >40 ft.</span></td><td><span title=\"(poor)\">fly 200 ft.</span></td></tr></table></div><div><span>Senses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=dragon senses\"><span>dragon senses</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=smoke vision\"><span>smoke vision</span></a></span></div><div><span>Immunities:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=fire\"><span>fire</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=paralysis\"><span>paralysis</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=sleep\"><span>sleep</span></a></span></div><div><span>Weaknesses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=vulnerability to cold\"><span>vulnerability to cold</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >dragon (red), young red dragon</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|Skills}\">Skills</a></span></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{dragon (red), young red dragon|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "dragon (red), young red dragon",
+    "bar1": ["115", "115"],
+    "bar3": "22",
+    "size": [140, 140]
+  },
+  "feedback": ["/w GM dragon (red), young red dragon has been generated successfully!"],
+  "errors": []
+}

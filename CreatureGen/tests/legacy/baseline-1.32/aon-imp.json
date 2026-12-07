@@ -1,0 +1,137 @@
+{
+  "character": {
+    "name": "devil, imp"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" +3", " +3"],
+    "CGen_Str": [" 10", " 10"],
+    "CGen_Dex": [" 17", " 17"],
+    "CGen_Con": [" 10", " 10"],
+    "CGen_Int": [" 13", " 13"],
+    "CGen_Wis": [" 12", " 12"],
+    "CGen_Cha": [" 14", " 14"],
+    "CGen_Base Atk": [" +3", " +3"],
+    "CGen_CMB": [" +1", " +1"],
+    "CGen_CMD": [" 15", " 15"],
+    "CGen_AC": ["17", "17"],
+    "CGen_touch": ["16", "16"],
+    "CGen_flat-footed": ["13", "13"],
+    "CGen_hp": ["16", "16"],
+    "CGen_Fort": [" +1", " +1"],
+    "CGen_Ref": [" +6", " +6"],
+    "CGen_Will": [" +4", " +4"],
+    "CGen_Size": ["Medium", "Medium"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM devil, imp: Init: [[ 1d20+3 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM devil, imp: Fort: [[ 1d20+1]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM devil, imp: Ref: [[ 1d20+6]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM devil, imp: Will: [[ 1d20+4]]"
+    },
+    {
+      "name": "ATK_sting",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with sting!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+8]]</td></tr><tr><td>Damage:</td><td>[[1d4]] </td></tr></table> </div></div></div><div></div>\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=poison\"><span>poison</span></a> </div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >devil, imp</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{devil, imp|ATK_sting}\">ATK_sting</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM devil, imp: CMB: [[ 1d20+1]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >devil, imp</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{devil, imp|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{devil, imp|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "SK-Acrobatics",
+      "tokenAction": false,
+      "text": "!\n/w GM devil, imp SK-Acrobatics [[1d20+9]]"
+    },
+    {
+      "name": "SK-Bluff",
+      "tokenAction": false,
+      "text": "!\n/w GM devil, imp SK-Bluff [[1d20+8]]"
+    },
+    {
+      "name": "SK-Fly",
+      "tokenAction": false,
+      "text": "!\n/w GM devil, imp SK-Fly [[1d20+21]]"
+    },
+    {
+      "name": "SK-Knowledge-(arcana)",
+      "tokenAction": false,
+      "text": "!\n/w GM devil, imp SK-Knowledge-(arcana) [[1d20+7]]"
+    },
+    {
+      "name": "SK-Knowledge-(planes)",
+      "tokenAction": false,
+      "text": "!\n/w GM devil, imp SK-Knowledge-(planes) [[1d20+7]]"
+    },
+    {
+      "name": "SK-Perception",
+      "tokenAction": false,
+      "text": "!\n/w GM devil, imp SK-Perception [[1d20+7]]"
+    },
+    {
+      "name": "SK-Spellcraft",
+      "tokenAction": false,
+      "text": "!\n/w GM devil, imp SK-Spellcraft [[1d20+7]]"
+    },
+    {
+      "name": "Skills",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >devil, imp</span></div><div><span >Skills</span></div></div><div><span ><a href=\"!&#37;{devil, imp|SK-Acrobatics}\">Acrobatics</a></span></div><div><span ><a href=\"!&#37;{devil, imp|SK-Bluff}\">Bluff</a></span></div><div><span ><a href=\"!&#37;{devil, imp|SK-Fly}\">Fly</a></span></div><div><span ><a href=\"!&#37;{devil, imp|SK-Knowledge-(arcana)}\">Knowledge (arcana)</a></span></div><div><span ><a href=\"!&#37;{devil, imp|SK-Knowledge-(planes)}\">Knowledge (planes)</a></span></div><div><span ><a href=\"!&#37;{devil, imp|SK-Perception}\">Perception</a></span></div><div><span ><a href=\"!&#37;{devil, imp|SK-Spellcraft}\">Spellcraft</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >devil, imp</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Dodge\"><span>Dodge</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Weapon Finesse\"><span>Weapon Finesse</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "SQ",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >devil, imp</span></div><div><span >SQ</span></div></div><div><span title=\"(boar, giant spider, rat, or raven, beast shape I)\"><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=change shape\"><span>change shape</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >devil, imp</span></div><div><span >Defenses</span></div></div><div><span >CMD:</span> <span>15</span></div><div><span >Fast Healing:</span> <span>2</span></div><div><span >DR:</span> <span>5/good or silver</span></div><div><span>Speed:</span></div><div><table><tr><td><span >20 ft.</span></td><td><span title=\"(perfect)\">fly 50 ft.</span></td></tr></table></div><div><span>Senses:</span></div><div><table><tr><td><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=darkvision 60 ft.\"><span>darkvision 60 ft.</span></a></span></td><td><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=detect good\"><span>detect good</span></a></span></td></tr><tr><td><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=detect magic\"><span>detect magic</span></a></span></td><td><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=see in darkness\"><span>see in darkness</span></a></span></td></tr></table></div><div><span>Immunities:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=fire\"><span>fire</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=poison\"><span>poison</span></a></span></div><div><span>Resistances:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=acid 10\"><span>acid 10</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=cold 10\"><span>cold 10</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >devil, imp</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{devil, imp|Skills}\">Skills</a></span></div><div><span ><a href=\"!&#37;{devil, imp|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{devil, imp|SQ}\">SQ</a></span></div><div><span ><a href=\"!&#37;{devil, imp|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "devil, imp",
+    "bar1": ["16", "16"],
+    "bar3": "17",
+    "size": [70, 70]
+  },
+  "feedback": ["/w GM devil, imp has been generated successfully!"],
+  "errors": []
+}

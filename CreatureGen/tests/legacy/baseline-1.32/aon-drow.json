@@ -1,0 +1,122 @@
+{
+  "character": {
+    "name": "drow"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" +2", " +2"],
+    "CGen_Str": [" 11", " 11"],
+    "CGen_Dex": [" 15", " 15"],
+    "CGen_Con": [" 10", " 10"],
+    "CGen_Int": [" 10", " 10"],
+    "CGen_Wis": [" 9", " 9"],
+    "CGen_Cha": [" 10", " 10"],
+    "CGen_Base Atk": [" +1", " +1"],
+    "CGen_CMB": [" +1", " +1"],
+    "CGen_CMD": [" 13", " 13"],
+    "CGen_AC": ["15", "15"],
+    "CGen_touch": ["12", "12"],
+    "CGen_flat-footed": ["13", "13"],
+    "CGen_hp": ["5", "5"],
+    "CGen_Fort": [" +2", " +2"],
+    "CGen_Ref": [" +2", " +2"],
+    "CGen_Will": [" -1", " -1"],
+    "CGen_Size": ["Fine", "Fine"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM drow: Init: [[ 1d20+2 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM drow: Fort: [[ 1d20+2 ( +2 vs. enchantment)]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM drow: Ref: [[ 1d20+2 ( +2 vs. enchantment)]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM drow: Will: [[ 1d20-1 ( +2 vs. enchantment)]]"
+    },
+    {
+      "name": "ATK_rapier",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with rapier!</span></div><div><table><tr><td>Attack:</td><td>[[1d20cs>18+2]] (18-20)</td></tr><tr><td>Damage:</td><td>[[1d6]] </td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >drow</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{drow|ATK_rapier}\">ATK_rapier</a></span></div></div><div></div>"
+    },
+    {
+      "name": "RNG_hand crossbow",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with hand crossbow!</span></div><div><table><tr><td>Attack:</td><td>[[1d20cs>19+3]] (19-20)</td></tr><tr><td>Damage:</td><td>[[1d4]] </td></tr></table> </div></div></div><div></div>\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=poison\"><span>poison</span></a> </div>"
+    },
+    {
+      "name": "RNG",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >drow</span></div><div><span >Ranged</span></div></div><div><span ><a href=\"!&#37;{drow|RNG_hand crossbow}\">RNG_hand crossbow</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM drow: CMB: [[ 1d20+1]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >drow</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{drow|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{drow|RNG}\">Ranged</a></span></div><div><span ><a href=\"!&#37;{drow|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "SK-Perception",
+      "tokenAction": false,
+      "text": "!\n/w GM drow SK-Perception [[1d20+2]]"
+    },
+    {
+      "name": "SK-Stealth",
+      "tokenAction": false,
+      "text": "!\n/w GM drow SK-Stealth [[1d20+2]]"
+    },
+    {
+      "name": "Skills",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >drow</span></div><div><span >Skills</span></div></div><div><span ><a href=\"!&#37;{drow|SK-Perception}\">Perception</a></span></div><div><span ><a href=\"!&#37;{drow|SK-Stealth}\">Stealth</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >drow</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Weapon Finesse\"><span>Weapon Finesse</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "SQ",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >drow</span></div><div><span >SQ</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=poison use\"><span>poison use</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >drow</span></div><div><span >Defenses</span></div></div><div><span >CMD:</span> <span>13</span></div><div><span >SR:</span> <span>7</span></div><div><span>Speed:</span></div><div><span >30 ft.</span></div><div><span>Senses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=darkvision 120 ft.\"><span>darkvision 120 ft.</span></a></span></div><div><span>Immunities:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=sleep\"><span>sleep</span></a></span></div><div><span>Weaknesses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=light blindness\"><span>light blindness</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >drow</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{drow|Skills}\">Skills</a></span></div><div><span ><a href=\"!&#37;{drow|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{drow|SQ}\">SQ</a></span></div><div><span ><a href=\"!&#37;{drow|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "drow",
+    "bar1": ["5", "5"],
+    "bar3": "15",
+    "size": [70, 70]
+  },
+  "feedback": ["/w GM drow has been generated successfully!"],
+  "errors": []
+}
