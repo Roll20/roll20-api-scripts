@@ -63,7 +63,7 @@ Locksmith doesn't yet tell other Mods when a pick fails. Until it does, report t
 ItsATrap.lockPickFailed({ lockId: '<door id>', tokenId: '<picker token id>', total: 9, dc: 15 });
 ```
 
-A pick that fails by 6 sets the trap off with the picker as the token that set it off. A pick that fails by 3 doesn't. A margin of `0` sets it off on any failure.
+A pick that fails by 6 sets the trap off with the picker as the token that set it off. A pick that fails by 3 doesn't. A margin of `0` sets it off on any failure. An attempt with no roll (an unpickable or magic-sealed lock) leaves out `total` and `dc`, and only sets off traps with a margin of `0`. Once the trap has gone off and been revealed, later failures do nothing until you re-arm it.
 
 ## 5. A ScriptCards trap
 

@@ -168,16 +168,16 @@ The One-Click options set the language, announcer, indicator, delayed traps and 
 
 These are on the `ItsATrap` object:
 
-| Function                                       | What it does                                                                                                      |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `activate(trap, options)`                      | Sets off a trap. Options: `source`, `triggerToken`, `force`, `immediate`, `origin`. Returns `{ok, activationId}`. |
-| `on(name, fn)`                                 | Listens for `activated` or `outcome`. Returns a function that stops listening.                                    |
-| `rearm(trap, options)`                         | Re-arms a trap. Options: `scenery`, `detection`.                                                                  |
-| `resetDetection(trap)`                         | Lets characters spot the trap again.                                                                              |
-| `lockPickFailed({lockId, tokenId, total, dc})` | Reports a failed pick and sets off the linked traps.                                                              |
-| `getTrapsOnPage(pageId)`                       | The armed traps on a page.                                                                                        |
-| `registerTheme(theme)`                         | Registers a trap theme.                                                                                           |
-| `checkDice(text)`                              | Checks that a dice expression can be rolled.                                                                      |
+| Function                                               | What it does                                                                                                      |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `activate(trap, options)`                              | Sets off a trap. Options: `source`, `triggerToken`, `force`, `immediate`, `origin`. Returns `{ok, activationId}`. |
+| `on(name, fn)`                                         | Listens for `activated` or `outcome`. Returns a function that stops listening.                                    |
+| `rearm(trap, options)`                                 | Re-arms a trap. Options: `scenery`, `detection`.                                                                  |
+| `resetDetection(trap)`                                 | Lets characters spot the trap again.                                                                              |
+| `lockPickFailed({lockId, tokenId, total, dc, reason})` | Reports a failed pick and sets off the linked armed traps. Leave out `total` and `dc` when no roll was made.      |
+| `getTrapsOnPage(pageId)`                               | The armed traps on a page.                                                                                        |
+| `registerTheme(theme)`                                 | Registers a trap theme.                                                                                           |
+| `checkDice(text)`                                      | Checks that a dice expression can be rolled.                                                                      |
 
 The 3.x functions (`activateTrap`, `getSearchDistance`, `getTheme`, `getTrapCollisions`, `noticeTrap`, `revealTrap`, `Chat`) and globals (`TrapEffect`, `TrapTheme`, `D20TrapTheme`, `D20TrapTheme4E`, `ItsATrapCreationWizard`) are still there, so themes written for 3.x keep working.
 
