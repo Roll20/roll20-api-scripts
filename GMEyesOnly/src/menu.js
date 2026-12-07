@@ -79,14 +79,20 @@ function specPack(spec) {
  *
  * @param {object} roll Pack roll.
  * @param {Spec} spec Spec.
+ * @param {boolean} gm Whether the menu is the GM's.
  * @returns {boolean} True when the button asks.
  */
-function asksDc(roll, spec) {
+function asksDc(roll, spec, gm) {
   if (roll.dc || roll.recovery) {
     return false;
   }
+  // A target the roll cannot do without (a generic "under target" roll) is
+  // asked of anyone; a DC is the GM's to set, never the player's.
   if ((roll.ask || []).includes('dc')) {
     return true;
+  }
+  if (!gm) {
+    return false;
   }
   const ask = getConfig().askDc;
   return ask === 'always' || (ask === 'group' && spec.kind === 'group');
@@ -102,9 +108,10 @@ function asksDc(roll, spec) {
  * @param {string} [options.mode] adv or dis.
  * @param {string} [options.secrecy] sr or ssr.
  * @param {boolean} [options.askMod] Ask for an extra modifier.
+ * @param {boolean} [options.gm] Whether the menu is the GM's (only the GM is asked for a DC).
  * @returns {string} Command.
  */
-export function rollCommand(groupId, roll, spec, { mode, secrecy, askMod } = {}) {
+export function rollCommand(groupId, roll, spec, { mode, secrecy, askMod, gm = true } = {}) {
   const verb = spec.kind === 'group' ? 'group' : 'roll';
   const parts = [COMMAND, verb, groupId, roll.id];
   if (spec.kind !== 'group') {
@@ -116,7 +123,7 @@ export function rollCommand(groupId, roll, spec, { mode, secrecy, askMod } = {})
   if (secrecy) {
     parts.push(`--${secrecy}`);
   }
-  if (asksDc(roll, spec)) {
+  if (asksDc(roll, spec, gm)) {
     const def = roll.dcDefault ?? '';
     parts.push(`--dc ?{${queryText(tr('prompts.dc'))}|${def}}`);
   }
@@ -242,7 +249,10 @@ export function sendPick(playerId, spec, groupId, who) {
     buildButton(
       rollName(groupId, r),
       quick
-        ? rollCommand(groupId, r, spec, { secrecy: secrecyChoices(playerId)[0] })
+        ? rollCommand(groupId, r, spec, {
+            secrecy: secrecyChoices(playerId)[0],
+            gm: playerIsGM(playerId),
+          })
         : `${COMMAND} opts ${groupId} ${r.id} ${specFlags(spec)}`
     )
   );
@@ -273,14 +283,14 @@ export function sendOptions(playerId, spec, groupId, roll, who) {
     const buttons = modes.map((mode) =>
       (mode === 'normal' ? buildButton : buildSecondaryButton)(
         tr(`rollModes.${mode}`),
-        rollCommand(groupId, roll, spec, { mode, secrecy })
+        rollCommand(groupId, roll, spec, { mode, secrecy, gm: playerIsGM(playerId) })
       )
     );
     if (!roll.passive) {
       buttons.push(
         buildSecondaryButton(
           tr('buttons.extraMod'),
-          rollCommand(groupId, roll, spec, { secrecy, askMod: true })
+          rollCommand(groupId, roll, spec, { secrecy, askMod: true, gm: playerIsGM(playerId) })
         )
       );
     }
