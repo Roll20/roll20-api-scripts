@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.0.0
- * Built: 2026-12-07T02:45:47.126Z
+ * Built: 2026-12-07T10:23:08.620Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-07T02:45:47.126Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-07T10:23:08.620Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -122,7 +122,22 @@ const ItsaTrapMod = (() => {
     LOCK: 'lock',
   });
 
+  // The Theme setting: auto, none, then the built-in themes (builtins.js).
+  const THEME_CHOICES = Object.freeze([
+    'auto',
+    'none',
+    'dnd5e',
+    'pathfinder',
+    'starfinder',
+    'dnd35',
+    'gammaworld7',
+    'rim4',
+    'burnbryte',
+    'wodclassic',
+  ]);
+
   const SETTING_CHOICES = Object.freeze({
+    theme: THEME_CHOICES,
     indicator: ['circle', 'ping', 'none'],
     diagnostics: ['gm', 'off'],
     restartDelayed: ['ask', 'activate', 'drop'],
@@ -130,6 +145,7 @@ const ItsaTrapMod = (() => {
 
   const DEFAULT_SETTINGS = {
     language: DEFAULT_LOCALE$1,
+    theme: 'auto',
     announcer: 'Admiral Ackbar',
     indicator: 'circle',
     indicatorColour: '#ffff00',
@@ -660,11 +676,14 @@ const ItsaTrapMod = (() => {
       readyHint:
         "Kies 'n token en klik die {macro}-makro (of tik !itsatrap trapmaker) om dit 'n lokval te maak. Tik !itsatrap vir die kieslys.",
       upgraded:
-        'Bygewerk na {version}. Jou lokvalle behou hul instellings. Nuut: weer stel, opsporing terugstel, toneelaksies, teikens vir TokenMod- en API-opdragte, en kontroles vir snellerlyne en vorms.',
+        'Bygewerk na {version}. Jou lokvalle behou hul instellings. Nuut: weer stel, opsporing terugstel, toneelaksies, teikens vir TokenMod- en API-opdragte, kontroles vir snellerlyne en vorms, en ingeboude lokvaltemas (kies joune in Instellings).',
       missingDependencies:
         "It's a Trap! het hierdie Mods nodig, wat nie geïnstalleer is nie: {mods}. Installeer hulle uit die Mod-biblioteek.",
       madeTrap:
         "Hierdie token is nou 'n lokval. Dit is na die GM-laag geskuif en het die spinnerakmerker.",
+      themeNeeds:
+        'Die {theme}-lokvaltema het hierdie Mods nodig, wat nie geïnstalleer is nie: {mods}. Installeer hulle uit die Mod-biblioteek.',
+      chooseTheme: 'Kies die lokvaltema vir jou spel in Instellings (!itsatrap settings).',
       notSaved: 'Nie gestoor nie.',
       savedWithWarnings: 'Gestoor, maar kyk hierna:',
       rearmed:
@@ -1001,6 +1020,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Taal',
+      theme: 'Lokvaltema',
       announcer: 'Aankondigernaam',
       indicator: 'Merker vir raakgesiende lokval',
       indicatorColour: 'Merkerkleur (#rrggbb)',
@@ -1010,6 +1030,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: "Vertraagde lokvalle na 'n herbegin",
     },
     settingValues: {
+      theme: {
+        auto: "Outo ('n tema-Mod wat jy geïnstalleer het)",
+        none: 'Geen (net die boodskap)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (klassiek)',
+      },
       indicator: {
         circle: 'Sirkel en ping',
         ping: 'Slegs ping',
@@ -1153,7 +1185,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: verander die tokens wat die lokval teiken (merkers, balke, lig).',
           "TaskAutomation: begin een keer per aktivering 'n taak. Die taak moet as 'n GM-diens loop. Die lokval-, sneller- en geraakte tokens word daaraan gegee.",
           "Condition Tracker 1.3.0 of later: voeg 'n toestand by elke geraakte token.",
-          "Locksmith: koppel 'n lokval aan 'n geslote deur of venster. 'n Oopsluitpoging wat met minstens die marge misluk, aktiveer dit.",
+          "Locksmith 1.0.2 of later: koppel 'n lokval aan 'n geslote deur of venster. 'n Oopsluitpoging wat met minstens die marge misluk, aktiveer dit.",
           "ScriptCards: roep 'n skrip met die API-opdragte-aksie en gee ID's met die sleutelwoorde deur.",
           "Combat Encounter Director 1.0.4 of later: wys, verberg of versterk gekose tokens met 'n API-opdrag soos !ced reveal --ids TARGET_ID.",
           'Areas of Effect en KABOOM: gewys wanneer geïnstalleer.',
@@ -1163,9 +1195,10 @@ const ItsaTrapMod = (() => {
         heading: 'Lokvaltemas',
         points: [
           "'n Lokvaltema voeg 'n speelstelsel by: aanvalle, reddings, skade en passiewe soektogte.",
-          'Installeer die tema vir jou stelsel. Sonder een wys die verstektema net die boodskap.',
+          'Kies die tema vir jou spel met die Lokvaltema-instelling. Ingebou: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte en World of Darkness (klassiek). Geen wys net die boodskap.',
           'Tema-instellings verskyn in TrapMaker onder Tema.',
-          "Temas wat vir It's a Trap! 3 geskryf is, werk steeds.",
+          "Outo gebruik 'n tema-Mod wat jy self geïnstalleer het, sodat temas wat vir It's a Trap! 3 geskryf is, steeds werk. Sonder een gebruik Outo die ingeboude tema wat jou speletjie met It's a Trap! 3 gebruik het.",
+          "Ingeboude temas meld elke slagoffer se uitslag, sodat aksies vir 'n tref, 'n mis of 'n redding kan wag. Burn Bryte en World of Darkness rol nie teen die slagoffer nie, dus is hul uitslag Geraak. Tema-Mods wat vir It's a Trap! 3 geskryf is, meld nie uitslae nie: stel by hulle Voer dit uit wanneer op Altyd.",
         ],
       },
       keywords: {
@@ -1201,6 +1234,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'Wat dit doen',
         rows: {
           language: 'Taal van kletskaarte en uitdeelstukke.',
+          theme:
+            "Jou speelstelsel se reëls vir aanvalle, reddings, skade en passiewe soektogte. Outo gebruik 'n tema-Mod wat jy apart geïnstalleer het.",
           announcer: 'Naam wat op lokvalboodskappe in die klets gewys word.',
           indicator:
             "Hoe 'n raakgesiende lokval gemerk word: 'n sirkel en ping, slegs 'n ping, of niks.",
@@ -1286,11 +1321,14 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Selecciona una fitxa i fes clic a la macro {macro} (o escriu !itsatrap trapmaker) per convertir-la en una trampa. Escriu !itsatrap per obrir el menú.',
       upgraded:
-        "Actualitzat a {version}. Les teves trampes conserven la configuració. Novetats: rearmar, restablir la detecció, accions d'escenari, objectius per a TokenMod i ordres API, i comprovacions de línies d'activació i formes.",
+        "Actualitzat a {version}. Les teves trampes conserven la configuració. Novetats: rearmar, restablir la detecció, accions d'escenari, objectius per a TokenMod i ordres API, comprovacions de línies d'activació i formes, i temes de trampes integrats (tria el teu a Configuració).",
       missingDependencies:
         "It's a Trap! necessita aquests Mods, que no estan instal·lats: {mods}. Instal·la'ls des de la biblioteca de Mods.",
       madeTrap:
         "Aquesta fitxa ara és una trampa. S'ha mogut a la capa del DJ i té el marcador de teranyina.",
+      themeNeeds:
+        "El tema de trampes {theme} necessita aquests Mods, que no estan instal·lats: {mods}. Instal·la'ls des de la biblioteca de Mods.",
+      chooseTheme: 'Tria el tema de trampes del teu joc a Configuració (!itsatrap settings).',
       notSaved: "No s'ha desat.",
       savedWithWarnings: 'Desat, però revisa això:',
       rearmed:
@@ -1632,6 +1670,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Idioma',
+      theme: 'Tema de trampes',
       announcer: "Nom de l'anunciador",
       indicator: 'Marcador de trampa detectada',
       indicatorColour: 'Color del marcador (#rrggbb)',
@@ -1641,6 +1680,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Trampes amb retard després d’un reinici',
     },
     settingValues: {
+      theme: {
+        auto: 'Automàtic (un Mod de tema que has instal·lat)',
+        none: 'Cap (només el missatge)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (clàssic)',
+      },
       indicator: {
         circle: 'Cercle i senyal',
         ping: 'Només senyal',
@@ -1785,7 +1836,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: canvia les fitxes a què apunta la trampa (marcadors, barres, llum).',
           "TaskAutomation: inicia una tasca una vegada per activació. La tasca s'ha d'executar com a servei del DJ. Rep la trampa, l'activador i les fitxes afectades.",
           'Condition Tracker 1.3.0 o posterior: afegeix una condició a cada fitxa afectada.',
-          'Locksmith: enllaça una trampa a una porta o finestra tancada amb pany. Un forçament que falla per almenys el marge la dispara.',
+          'Locksmith 1.0.2 o posterior: enllaça una trampa a una porta o finestra tancada amb pany. Un forçament que falla per almenys el marge la dispara.',
           "ScriptCards: crida un script amb l'acció d'ordres API i passa-li els ID amb les paraules clau.",
           'Combat Encounter Director 1.0.4 o posterior: revela, amaga o reforça les fitxes triades amb una ordre API com ara !ced reveal --ids TARGET_ID.',
           'Areas of Effect i KABOOM: es mostren quan estan instal·lats.',
@@ -1795,9 +1846,10 @@ const ItsaTrapMod = (() => {
         heading: 'Temes de trampes',
         points: [
           'Un tema de trampes afegeix un sistema de joc: atacs, salvacions, dany i cerques passives.',
-          'Instal·la el tema del teu sistema. Sense cap tema, el tema per defecte només mostra el missatge.',
+          "Tria el tema del teu joc amb l'opció Tema de trampes. Integrats: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte i World of Darkness (clàssic). Cap només mostra el missatge.",
           'La configuració del tema apareix a TrapMaker a Tema.',
-          "Els temes escrits per a It's a Trap! 3 continuen funcionant.",
+          "Automàtic fa servir un Mod de tema que has instal·lat tu mateix, de manera que els temes escrits per a It's a Trap! 3 continuen funcionant. Si no n'hi ha cap, Automàtic fa servir el tema integrat que la teva partida feia servir amb It's a Trap! 3.",
+          "Els temes integrats informen del resultat de cada víctima, de manera que les accions poden esperar un impacte, una fallada o una salvació. Burn Bryte i World of Darkness no tiren contra la víctima, així que el seu resultat és Afectada. Els Mods de tema escrits per a It's a Trap! 3 no informen de resultats: amb ells, posa Executar-ho quan a Sempre.",
         ],
       },
       keywords: {
@@ -1833,6 +1885,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'Què fa',
         rows: {
           language: 'Idioma de les targetes de xat i dels documents.',
+          theme:
+            'Les regles del teu sistema de joc per a atacs, salvacions, dany i cerques passives. Automàtic fa servir un Mod de tema que has instal·lat a part.',
           announcer: 'Nom que es mostra als missatges de trampa al xat.',
           indicator:
             'Com es marca una trampa detectada: un cercle i un senyal, només un senyal, o res.',
@@ -1918,9 +1972,11 @@ const ItsaTrapMod = (() => {
       readyHint:
         '選取一個代幣並點選 {macro} 巨集（或輸入 !itsatrap trapmaker），即可將它設為陷阱。輸入 !itsatrap 開啟選單。',
       upgraded:
-        '已更新至 {version}。你的陷阱會保留原有設定。新功能：重新布置、重設偵測、場景動作、TokenMod 與 API 指令的目標，以及觸發線與形狀的檢查。',
+        '已更新至 {version}。你的陷阱會保留原有設定。新功能：重新布置、重設偵測、場景動作、TokenMod 與 API 指令的目標、觸發線與形狀的檢查，以及內建陷阱主題（請在「設定」中選擇）。',
       missingDependencies: "It's a Trap! 需要以下尚未安裝的 Mod：{mods}。請從 Mod 資料庫安裝。",
       madeTrap: '此代幣現在是陷阱了。它已移至 GM 圖層，並加上蜘蛛網標記。',
+      themeNeeds: '{theme} 陷阱主題需要以下尚未安裝的 Mod：{mods}。請從 Mod 資料庫安裝。',
+      chooseTheme: '請在「設定」（!itsatrap settings）中選擇你遊戲的陷阱主題。',
       notSaved: '未儲存。',
       savedWithWarnings: '已儲存，但請檢查以下內容：',
       rearmed: '{trap} 已重新布置。已放回 {moved} 個揭露的物件與 {scenery} 個場景代幣。',
@@ -2236,6 +2292,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: '語言',
+      theme: '陷阱主題',
       announcer: '播報者名稱',
       indicator: '已發現陷阱的標示',
       indicatorColour: '標示顏色（#rrggbb）',
@@ -2245,6 +2302,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: '重新啟動後的延遲陷阱',
     },
     settingValues: {
+      theme: {
+        auto: '自動（你安裝的主題 Mod）',
+        none: '無（僅顯示訊息）',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness（經典）',
+      },
       indicator: {
         circle: '圓圈與標記',
         ping: '僅標記',
@@ -2386,7 +2455,7 @@ const ItsaTrapMod = (() => {
           'TokenMod：變更陷阱所指定的代幣（標記、狀態列、光源）。',
           'TaskAutomation：每次觸發啟動一次任務。任務必須以 GM 服務執行。陷阱、觸發代幣與受影響的代幣會傳給它。',
           'Condition Tracker 1.3.0 或更新版本：為每個受影響的代幣加上狀態。',
-          'Locksmith：將陷阱連結到上鎖的門或窗。開鎖失敗達到指定差距時就會觸發陷阱。',
+          'Locksmith 1.0.2 或更新版本：將陷阱連結到上鎖的門或窗。開鎖失敗達到指定差距時就會觸發陷阱。',
           'ScriptCards：透過 API 指令動作呼叫腳本，並以關鍵字傳遞 ID。',
           'Combat Encounter Director 1.0.4 或更新版本：以 API 指令（例如 !ced reveal --ids TARGET_ID）揭露、隱藏或增援所選代幣。',
           'Areas of Effect 與 KABOOM：安裝後才會顯示。',
@@ -2396,9 +2465,10 @@ const ItsaTrapMod = (() => {
         heading: '陷阱主題',
         points: [
           '陷阱主題會加入遊戲系統：攻擊、豁免、傷害與被動搜索。',
-          '請安裝適用於你的系統的主題。若沒有安裝，預設主題只會顯示訊息。',
+          '用「陷阱主題」設定選擇適合你遊戲的主題。內建：D&D 5E、Pathfinder、Starfinder、D&D 3.5、Gamma World 7E、Roleplaying is Magic 4E、Burn Bryte 與 World of Darkness（經典）。「無」只會顯示訊息。',
           '主題設定會出現在 TrapMaker 的「主題」區段。',
-          "為 It's a Trap! 3 撰寫的主題仍可繼續使用。",
+          "「自動」會使用你自行安裝的主題 Mod，因此為 It's a Trap! 3 撰寫的主題仍可繼續使用。若沒有，「自動」會使用你的遊戲在 It's a Trap! 3 中使用的內建主題。",
+          "內建主題會回報每個受害者的結果，因此動作可以等待命中、未命中或豁免。Burn Bryte 與 World of Darkness 不會對受害者擲骰，因此結果為「受影響」。為 It's a Trap! 3 撰寫的主題 Mod 不會回報結果：使用這些主題時，請將「執行時機」設為「總是」。",
         ],
       },
       keywords: {
@@ -2431,6 +2501,8 @@ const ItsaTrapMod = (() => {
         colDesc: '功能',
         rows: {
           language: '聊天卡片與講義的語言。',
+          theme:
+            '你的遊戲系統在攻擊、豁免、傷害與被動搜索上的規則。「自動」會使用你另外安裝的主題 Mod。',
           announcer: '聊天中陷阱訊息顯示的名稱。',
           indicator: '已發現陷阱的標示方式：圓圈與標記、僅標記，或不標示。',
           indicatorColour: '已發現陷阱圓圈的顏色。',
@@ -2511,10 +2583,13 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Vyber žeton a klikni na makro {macro} (nebo napiš !itsatrap trapmaker), aby se z něj stala past. Napiš !itsatrap pro nabídku.',
       upgraded:
-        'Aktualizováno na {version}. Tvé pasti si ponechávají nastavení. Nové: znovunastražení, reset objevení, akce kulis, cíle pro TokenMod a příkazy API a kontroly spouštěcích čar a tvarů.',
+        'Aktualizováno na {version}. Tvé pasti si ponechávají nastavení. Nové: znovunastražení, reset objevení, akce kulis, cíle pro TokenMod a příkazy API, kontroly spouštěcích čar a tvarů a vestavěné motivy pastí (svůj vyber v Nastavení).',
       missingDependencies:
         "It's a Trap! potřebuje tyto Mody, které nejsou nainstalované: {mods}. Nainstaluj je z knihovny Modů.",
       madeTrap: 'Tento žeton je teď past. Přesunul se do vrstvy GM a má značku pavučiny.',
+      themeNeeds:
+        'Motiv pastí {theme} potřebuje tyto Mody, které nejsou nainstalované: {mods}. Nainstaluj je z knihovny Modů.',
+      chooseTheme: 'Vyber motiv pastí pro svou hru v Nastavení (!itsatrap settings).',
       notSaved: 'Neuloženo.',
       savedWithWarnings: 'Uloženo, ale zkontroluj toto:',
       rearmed:
@@ -2842,6 +2917,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Jazyk',
+      theme: 'Motiv pastí',
       announcer: 'Jméno hlasatele',
       indicator: 'Značka objevené pasti',
       indicatorColour: 'Barva značky (#rrggbb)',
@@ -2851,6 +2927,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Odložené pasti po restartu',
     },
     settingValues: {
+      theme: {
+        auto: 'Automaticky (nainstalovaný Mod s motivem)',
+        none: 'Žádný (jen zpráva)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (klasický)',
+      },
       indicator: {
         circle: 'Kruh a ping',
         ping: 'Jen ping',
@@ -2992,7 +3080,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: mění žetony, na které past cílí (značky, ukazatele, světlo).',
           'TaskAutomation: spustí úlohu jednou za spuštění. Úloha musí běžet jako služba GM. Předá se jí past, spouštějící žeton a zasažené žetony.',
           'Condition Tracker 1.3.0 nebo novější: přidá stav každému zasaženému žetonu.',
-          'Locksmith: propojí past se zamčenými dveřmi nebo oknem. Páčení, které selže alespoň o daný rozdíl, ji spustí.',
+          'Locksmith 1.0.2 nebo novější: propojí past se zamčenými dveřmi nebo oknem. Páčení, které selže alespoň o daný rozdíl, ji spustí.',
           'ScriptCards: zavolej skript akcí příkazů API a předej ID pomocí klíčových slov.',
           'Combat Encounter Director 1.0.4 nebo novější: odhalí, skryje nebo posílí vybrané žetony příkazem API, například !ced reveal --ids TARGET_ID.',
           'Areas of Effect a KABOOM: zobrazí se, když jsou nainstalované.',
@@ -3002,9 +3090,10 @@ const ItsaTrapMod = (() => {
         heading: 'Motivy pastí',
         points: [
           'Motiv pastí přidává herní systém: útoky, záchranné hody, zranění a pasivní hledání.',
-          'Nainstaluj motiv pro svůj systém. Bez něj výchozí motiv jen zobrazí zprávu.',
+          'Motiv pro svou hru vyber nastavením Motiv pastí. Vestavěné: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte a World of Darkness (klasický). Žádný jen zobrazí zprávu.',
           'Nastavení motivu se objeví v TrapMakeru pod Motiv.',
-          "Motivy napsané pro It's a Trap! 3 dál fungují.",
+          "Automaticky použije Mod s motivem, který sis nainstaloval sám, takže motivy napsané pro It's a Trap! 3 dál fungují. Bez něj Automaticky použije vestavěný motiv, který tvoje hra používala s It's a Trap! 3.",
+          "Vestavěné motivy hlásí výsledek každé oběti, takže akce mohou čekat na zásah, minutí nebo záchranný hod. Burn Bryte a World of Darkness proti oběti neházejí, takže jejich výsledek je Zasažen. Mody s motivy napsané pro It's a Trap! 3 výsledky nehlásí: u nich nastav Spustit když na Vždy.",
         ],
       },
       keywords: {
@@ -3039,6 +3128,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'Co dělá',
         rows: {
           language: 'Jazyk karet v chatu a podkladů.',
+          theme:
+            'Pravidla tvého herního systému pro útoky, záchranné hody, zranění a pasivní hledání. Automaticky použije Mod s motivem, který jsi nainstaloval zvlášť.',
           announcer: 'Jméno zobrazené u zpráv pastí v chatu.',
           indicator: 'Jak se označí objevená past: kruh a ping, jen ping, nebo nic.',
           indicatorColour: 'Barva kruhu objevené pasti.',
@@ -3123,11 +3214,14 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Vælg en token, og klik på makroen {macro} (eller skriv !itsatrap trapmaker) for at gøre den til en fælde. Skriv !itsatrap for menuen.',
       upgraded:
-        'Opdateret til {version}. Dine fælder beholder deres indstillinger. Nyt: genaktivering, nulstilling af opdagelse, kulissehandlinger, mål for TokenMod og API-kommandoer samt tjek af udløserlinjer og figurer.',
+        'Opdateret til {version}. Dine fælder beholder deres indstillinger. Nyt: genaktivering, nulstilling af opdagelse, kulissehandlinger, mål for TokenMod og API-kommandoer, tjek af udløserlinjer og figurer samt indbyggede fældetemaer (vælg dit under Indstillinger).',
       missingDependencies:
         "It's a Trap! skal bruge disse Mods, som ikke er installeret: {mods}. Installér dem fra Mod-biblioteket.",
       madeTrap:
         'Denne token er nu en fælde. Den er flyttet til GM-laget og har spindelvævsmarkøren.',
+      themeNeeds:
+        'Fældetemaet {theme} skal bruge disse Mods, som ikke er installeret: {mods}. Installér dem fra Mod-biblioteket.',
+      chooseTheme: 'Vælg fældetemaet til dit spil under Indstillinger (!itsatrap settings).',
       notSaved: 'Ikke gemt.',
       savedWithWarnings: 'Gemt, men tjek dette:',
       rearmed:
@@ -3461,6 +3555,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Sprog',
+      theme: 'Fældetema',
       announcer: 'Navn på udråber',
       indicator: 'Markør for opdaget fælde',
       indicatorColour: 'Markørfarve (#rrggbb)',
@@ -3470,6 +3565,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Forsinkede fælder efter en genstart',
     },
     settingValues: {
+      theme: {
+        auto: 'Auto (et tema-Mod, du har installeret)',
+        none: 'Ingen (kun beskeden)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (klassisk)',
+      },
       indicator: {
         circle: 'Cirkel og ping',
         ping: 'Kun ping',
@@ -3613,7 +3720,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: ændr de tokens, fælden har som mål (markører, bjælker, lys).',
           'TaskAutomation: start en opgave én gang pr. Opgaven skal køre som en GM-tjeneste. udløsning. Fælden, udløseren og de ramte tokens gives videre til den.',
           'Condition Tracker 1.3.0 eller nyere: tilføj en tilstand til hver ramt token.',
-          'Locksmith: forbind en fælde med en låst dør eller et vindue. En mislykket dirkning med mindst marginen udløser den.',
+          'Locksmith 1.0.2 eller nyere: forbind en fælde med en låst dør eller et vindue. En mislykket dirkning med mindst marginen udløser den.',
           'ScriptCards: kald et script med handlingen API-kommandoer, og giv ID’er videre med nøgleordene.',
           'Combat Encounter Director 1.0.4 eller nyere: afslør, skjul eller forstærk udvalgte tokens med en API-kommando som !ced reveal --ids TARGET_ID.',
           'Areas of Effect og KABOOM: vises, når de er installeret.',
@@ -3623,9 +3730,10 @@ const ItsaTrapMod = (() => {
         heading: 'Fældetemaer',
         points: [
           'Et fældetema tilføjer et spilsystem: angreb, redningsslag, skade og passive søgninger.',
-          'Installér temaet til dit system. Uden et tema viser standardtemaet bare beskeden.',
+          'Vælg temaet til dit spil med indstillingen Fældetema. Indbygget: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte og World of Darkness (klassisk). Ingen viser bare beskeden.',
           'Temaindstillinger vises i TrapMaker under Tema.',
-          "Temaer skrevet til It's a Trap! 3 virker stadig.",
+          "Auto bruger et tema-Mod, du selv har installeret, så temaer skrevet til It's a Trap! 3 virker stadig. Uden et bruger Auto det indbyggede tema, dit spil brugte med It's a Trap! 3.",
+          "Indbyggede temaer melder hvert offers resultat, så handlinger kan vente på et træf, en forbier eller et redningskast. Burn Bryte og World of Darkness slår ikke mod offeret, så deres resultat er Ramt af effekten. Tema-Mods skrevet til It's a Trap! 3 melder ikke resultater: med dem skal Kør den når stå på Altid.",
         ],
       },
       keywords: {
@@ -3660,6 +3768,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'Hvad den gør',
         rows: {
           language: 'Sprog for chatkort og uddelinger.',
+          theme:
+            'Dit spilsystems regler for angreb, redningsslag, skade og passive søgninger. Auto bruger et tema-Mod, du har installeret separat.',
           announcer: 'Navn, der vises på fældebeskeder i chatten.',
           indicator:
             'Hvordan en opdaget fælde markeres: en cirkel og et ping, kun et ping eller intet.',
@@ -3745,11 +3855,14 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Selecteer een token en klik op de macro {macro} (of typ !itsatrap trapmaker) om er een val van te maken. Typ !itsatrap voor het menu.',
       upgraded:
-        "Bijgewerkt naar {version}. Je vallen houden hun instellingen. Nieuw: opnieuw spannen, detectie resetten, decoracties, doelen voor TokenMod- en API-commando's, en controles voor triggerlijnen en vormen.",
+        "Bijgewerkt naar {version}. Je vallen houden hun instellingen. Nieuw: opnieuw spannen, detectie resetten, decoracties, doelen voor TokenMod- en API-commando's, controles voor triggerlijnen en vormen, en ingebouwde valthema's (kies het jouwe bij Instellingen).",
       missingDependencies:
         "It's a Trap! heeft deze Mods nodig, maar ze zijn niet geïnstalleerd: {mods}. Installeer ze vanuit de Mod-bibliotheek.",
       madeTrap:
         'Dit token is nu een val. Het is naar de GM-laag verplaatst en heeft de spinnenwebmarkering.',
+      themeNeeds:
+        'Het valthema {theme} heeft deze Mods nodig, maar ze zijn niet geïnstalleerd: {mods}. Installeer ze vanuit de Mod-bibliotheek.',
+      chooseTheme: 'Kies het valthema voor je spel bij Instellingen (!itsatrap settings).',
       notSaved: 'Niet opgeslagen.',
       savedWithWarnings: 'Opgeslagen, maar controleer dit:',
       rearmed:
@@ -4091,6 +4204,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Taal',
+      theme: 'Valthema',
       announcer: 'Naam van de omroeper',
       indicator: 'Markering ontdekte val',
       indicatorColour: 'Kleur markering (#rrggbb)',
@@ -4100,6 +4214,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Vertraagde vallen na een herstart',
     },
     settingValues: {
+      theme: {
+        auto: 'Automatisch (een thema-Mod die je hebt geïnstalleerd)',
+        none: 'Geen (alleen het bericht)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (klassiek)',
+      },
       indicator: {
         circle: 'Cirkel en ping',
         ping: 'Alleen ping',
@@ -4243,7 +4369,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: verander de tokens waarop de val zich richt (markeringen, balken, licht).',
           'TaskAutomation: start eenmaal per activering een taak. De taak moet als GM-service draaien. De val, de trigger en de getroffen tokens worden eraan doorgegeven.',
           'Condition Tracker 1.3.0 of nieuwer: voeg een conditie toe aan elk getroffen token.',
-          'Locksmith: koppel een val aan een afgesloten deur of raam. Een mislukte openingspoging met minstens de marge laat hem afgaan.',
+          'Locksmith 1.0.2 of nieuwer: koppel een val aan een afgesloten deur of raam. Een mislukte openingspoging met minstens de marge laat hem afgaan.',
           "ScriptCards: roep een script aan met de actie API-commando's en geef ID's door met de sleutelwoorden.",
           'Combat Encounter Director 1.0.4 of nieuwer: onthul, verberg of versterk gekozen tokens met een API-commando zoals !ced reveal --ids TARGET_ID.',
           'Areas of Effect en KABOOM: getoond wanneer geïnstalleerd.',
@@ -4253,9 +4379,10 @@ const ItsaTrapMod = (() => {
         heading: "Valthema's",
         points: [
           'Een valthema voegt een spelsysteem toe: aanvallen, reddingsworpen, schade en passieve zoekworpen.',
-          'Installeer het thema voor je systeem. Zonder thema toont het standaardthema alleen het bericht.',
+          'Kies het thema voor je spel met de instelling Valthema. Ingebouwd: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte en World of Darkness (klassiek). Geen toont alleen het bericht.',
           'Thema-instellingen staan in TrapMaker onder Thema.',
-          "Thema's geschreven voor It's a Trap! 3 blijven werken.",
+          "Automatisch gebruikt een thema-Mod die je zelf hebt geïnstalleerd, dus thema's geschreven voor It's a Trap! 3 blijven werken. Zonder zo'n Mod gebruikt Automatisch het ingebouwde thema dat je spel met It's a Trap! 3 gebruikte.",
+          "Ingebouwde thema's melden het resultaat van elk slachtoffer, zodat acties kunnen wachten op een treffer, een misser of een reddingsworp. Burn Bryte en World of Darkness rollen niet tegen het slachtoffer, dus hun resultaat is Getroffen. Thema-Mods geschreven voor It's a Trap! 3 melden geen resultaten: zet daarbij Uitvoeren wanneer op Altijd.",
         ],
       },
       keywords: {
@@ -4291,6 +4418,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'Wat het doet',
         rows: {
           language: 'Taal van chatkaarten en handouts.',
+          theme:
+            'De regels van je spelsysteem voor aanvallen, reddingsworpen, schade en passieve zoekworpen. Automatisch gebruikt een thema-Mod die je los hebt geïnstalleerd.',
           announcer: 'Naam getoond bij valberichten in de chat.',
           indicator:
             'Hoe een ontdekte val wordt gemarkeerd: een cirkel en ping, alleen een ping, of niets.',
@@ -4376,10 +4505,13 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Select a token and click the {macro} macro (or type !itsatrap trapmaker) to make it a trap. Type !itsatrap for the menu.',
       upgraded:
-        'Updated to {version}. Your traps keep their settings. New: re-arm, reset detection, scenery actions, targets for TokenMod and API commands, and checks for trigger lines and shapes.',
+        'Updated to {version}. Your traps keep their settings. New: re-arm, reset detection, scenery actions, targets for TokenMod and API commands, checks for trigger lines and shapes, and built-in trap themes (choose yours in Settings).',
       missingDependencies:
         "It's a Trap! needs these Mods, which are not installed: {mods}. Install them from the Mod library.",
       madeTrap: 'This token is now a trap. It has moved to the GM layer and has the cobweb marker.',
+      themeNeeds:
+        'The {theme} trap theme needs these Mods, which are not installed: {mods}. Install them from the Mod library.',
+      chooseTheme: "Choose your game's trap theme in Settings (!itsatrap settings).",
       notSaved: 'Not saved.',
       savedWithWarnings: 'Saved, but check this:',
       rearmed:
@@ -4711,6 +4843,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Language',
+      theme: 'Trap theme',
       announcer: 'Announcer name',
       indicator: 'Spotted-trap marker',
       indicatorColour: 'Marker colour (#rrggbb)',
@@ -4720,6 +4853,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Delayed traps after a restart',
     },
     settingValues: {
+      theme: {
+        auto: 'Auto (a theme Mod you installed)',
+        none: 'None (message only)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (classic)',
+      },
       indicator: {
         circle: 'Circle and ping',
         ping: 'Ping only',
@@ -4861,7 +5006,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: change the tokens the trap targets (markers, bars, light).',
           'TaskAutomation: start a task once per activation. The task must run as a GM service. The trap, trigger and affected tokens are passed to it.',
           'Condition Tracker 1.3.0 or later: add a condition to each affected token.',
-          'Locksmith: link a trap to a locked door or window. A failed pick by at least the margin sets it off.',
+          'Locksmith 1.0.2 or later: link a trap to a locked door or window. A failed pick by at least the margin sets it off.',
           'ScriptCards: call a script with the API commands action and pass IDs with the keywords.',
           'Combat Encounter Director 1.0.4 or later: reveal, hide or reinforce chosen tokens with an API command such as !ced reveal --ids TARGET_ID.',
           'Areas of Effect and KABOOM: shown when installed.',
@@ -4871,9 +5016,10 @@ const ItsaTrapMod = (() => {
         heading: 'Trap themes',
         points: [
           'A trap theme adds a game system: attacks, saves, damage and passive searches.',
-          'Install the theme for your system. Without one, the default theme just shows the message.',
+          'Choose the theme for your game with the Trap theme setting. Built in: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte and World of Darkness (classic). None just shows the message.',
           'Theme settings appear in TrapMaker under Theme.',
-          "Themes written for It's a Trap! 3 keep working.",
+          "Auto uses a theme Mod you installed yourself, so themes written for It's a Trap! 3 keep working. Without one, Auto uses the built-in theme your game used with It's a Trap! 3.",
+          "Built-in themes report each victim's result, so actions can wait for a hit, a miss or a save. Burn Bryte and World of Darkness don't roll against the victim, so their result is Affected. Theme Mods written for It's a Trap! 3 don't report results: with them, set Run it when to Always.",
         ],
       },
       keywords: {
@@ -4908,6 +5054,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'What it does',
         rows: {
           language: 'Language of chat cards and handouts.',
+          theme:
+            "Your game system's rules for attacks, saves, damage and passive searches. Auto uses a theme Mod you installed separately.",
           announcer: 'Name shown on trap messages in chat.',
           indicator: 'How a spotted trap is marked: a circle and ping, a ping only, or nothing.',
           indicatorColour: 'Colour of the spotted-trap circle.',
@@ -4991,10 +5139,13 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Valitse merkki ja napsauta makroa {macro} (tai kirjoita !itsatrap trapmaker) tehdäksesi siitä ansan. Kirjoita !itsatrap avataksesi valikon.',
       upgraded:
-        'Päivitetty versioon {version}. Ansasi säilyttävät asetuksensa. Uutta: uudelleenviritys, havaitsemisen nollaus, lavastustoiminnot, kohteet TokenModille ja API-komennoille sekä laukaisuviivojen ja muotojen tarkistukset.',
+        'Päivitetty versioon {version}. Ansasi säilyttävät asetuksensa. Uutta: uudelleenviritys, havaitsemisen nollaus, lavastustoiminnot, kohteet TokenModille ja API-komennoille, laukaisuviivojen ja muotojen tarkistukset sekä sisäänrakennetut ansateemat (valitse omasi kohdassa Asetukset).',
       missingDependencies:
         "It's a Trap! tarvitsee nämä Modit, joita ei ole asennettu: {mods}. Asenna ne Mod-kirjastosta.",
       madeTrap: 'Tämä merkki on nyt ansa. Se siirtyi GM-tasolle ja sai hämähäkinseittimerkinnän.',
+      themeNeeds:
+        'Ansateema {theme} tarvitsee nämä Modit, joita ei ole asennettu: {mods}. Asenna ne Mod-kirjastosta.',
+      chooseTheme: 'Valitse pelisi ansateema kohdassa Asetukset (!itsatrap settings).',
       notSaved: 'Ei tallennettu.',
       savedWithWarnings: 'Tallennettu, mutta tarkista tämä:',
       rearmed:
@@ -5330,6 +5481,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Kieli',
+      theme: 'Ansateema',
       announcer: 'Kuuluttajan nimi',
       indicator: 'Havaitun ansan merkintä',
       indicatorColour: 'Merkinnän väri (#rrggbb)',
@@ -5339,6 +5491,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Viivästetyt ansat uudelleenkäynnistyksen jälkeen',
     },
     settingValues: {
+      theme: {
+        auto: 'Automaattinen (asentamasi teema-Mod)',
+        none: 'Ei mitään (vain viesti)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (klassinen)',
+      },
       indicator: {
         circle: 'Ympyrä ja ping',
         ping: 'Vain ping',
@@ -5482,7 +5646,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: muuttaa merkkejä, joihin ansa kohdistuu (merkinnät, palkit, valo).',
           'TaskAutomation: käynnistää tehtävän kerran laukeamista kohden. Tehtävän on toimittava GM-palveluna. Sille annetaan ansa, laukaisija ja vaikutuksen alaiset merkit.',
           'Condition Tracker 1.3.0 tai uudempi: lisää tilan jokaiselle vaikutuksen alaiselle merkille.',
-          'Locksmith: linkittää ansan lukittuun oveen tai ikkunaan. Tiirikointi, joka epäonnistuu vähintään marginaalin verran, laukaisee sen.',
+          'Locksmith 1.0.2 tai uudempi: linkittää ansan lukittuun oveen tai ikkunaan. Tiirikointi, joka epäonnistuu vähintään marginaalin verran, laukaisee sen.',
           'ScriptCards: kutsuu skriptiä API-komennot-toiminnolla ja välittää tunnukset avainsanoilla.',
           'Combat Encounter Director 1.0.4 tai uudempi: paljastaa, piilottaa tai vahvistaa valitut merkit API-komennolla, kuten !ced reveal --ids TARGET_ID.',
           'Areas of Effect ja KABOOM: näytetään, kun ne on asennettu.',
@@ -5492,9 +5656,10 @@ const ItsaTrapMod = (() => {
         heading: 'Ansateemat',
         points: [
           'Ansateema lisää pelijärjestelmän: hyökkäykset, pelastusheitot, vahingon ja passiiviset etsinnät.',
-          'Asenna järjestelmäsi teema. Ilman teemaa oletusteema vain näyttää viestin.',
+          'Valitse pelisi teema Ansateema-asetuksella. Sisäänrakennetut: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte ja World of Darkness (klassinen). Ei mitään vain näyttää viestin.',
           'Teeman asetukset näkyvät TrapMakerissa kohdassa Teema.',
-          "It's a Trap! 3:lle kirjoitetut teemat toimivat edelleen.",
+          "Automaattinen käyttää itse asentamaasi teema-Modia, joten It's a Trap! 3:lle kirjoitetut teemat toimivat edelleen. Ilman sitä Automaattinen käyttää sisäänrakennettua teemaa, jota pelisi käytti It's a Trap! 3:n kanssa.",
+          "Sisäänrakennetut teemat ilmoittavat jokaisen uhrin tuloksen, joten toiminnot voivat odottaa osumaa, ohilyöntiä tai pelastusheittoa. Burn Bryte ja World of Darkness eivät heitä uhria vastaan, joten niiden tulos on Vaikutuksen alainen. It's a Trap! 3:lle kirjoitetut teema-Modit eivät ilmoita tuloksia: aseta niiden kanssa Suorita kun -kohtaan Aina.",
         ],
       },
       keywords: {
@@ -5529,6 +5694,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'Mitä se tekee',
         rows: {
           language: 'Chat-korttien ja monisteiden kieli.',
+          theme:
+            'Pelijärjestelmäsi säännöt hyökkäyksille, pelastusheitoille, vahingolle ja passiivisille etsinnöille. Automaattinen käyttää erikseen asentamaasi teema-Modia.',
           announcer: 'Ansaviesteissä chatissa näytettävä nimi.',
           indicator: 'Miten havaittu ansa merkitään: ympyrä ja ping, vain ping tai ei mitenkään.',
           indicatorColour: 'Havaitun ansan ympyrän väri.',
@@ -5613,11 +5780,14 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Sélectionnez un jeton et cliquez sur la macro {macro} (ou tapez !itsatrap trapmaker) pour en faire un piège. Tapez !itsatrap pour le menu.',
       upgraded:
-        'Mis à jour en {version}. Vos pièges gardent leurs réglages. Nouveautés : réarmement, réinitialisation de la détection, actions de décor, cibles pour TokenMod et les commandes API, et vérification des lignes de déclenchement et des formes.',
+        'Mis à jour en {version}. Vos pièges gardent leurs réglages. Nouveautés : réarmement, réinitialisation de la détection, actions de décor, cibles pour TokenMod et les commandes API, vérification des lignes de déclenchement et des formes, et thèmes de piège intégrés (choisissez le vôtre dans Réglages).',
       missingDependencies:
         "It's a Trap! a besoin de ces Mods, qui ne sont pas installés : {mods}. Installez-les depuis la bibliothèque de Mods.",
       madeTrap:
         'Ce jeton est maintenant un piège. Il est passé sur le calque MJ et porte le marqueur toile d’araignée.',
+      themeNeeds:
+        'Le thème de piège {theme} a besoin de ces Mods, qui ne sont pas installés : {mods}. Installez-les depuis la bibliothèque de Mods.',
+      chooseTheme: 'Choisissez le thème de piège de votre jeu dans Réglages (!itsatrap settings).',
       notSaved: 'Non enregistré.',
       savedWithWarnings: 'Enregistré, mais vérifiez ceci :',
       rearmed:
@@ -5960,6 +6130,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Langue',
+      theme: 'Thème de piège',
       announcer: 'Nom de l’annonceur',
       indicator: 'Marqueur de piège repéré',
       indicatorColour: 'Couleur du marqueur (#rrggbb)',
@@ -5969,6 +6140,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Pièges différés après un redémarrage',
     },
     settingValues: {
+      theme: {
+        auto: 'Auto (un Mod de thème que vous avez installé)',
+        none: 'Aucun (message seul)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (classique)',
+      },
       indicator: {
         circle: 'Cercle et signal',
         ping: 'Signal seul',
@@ -6114,7 +6297,7 @@ const ItsaTrapMod = (() => {
           'TokenMod : modifie les jetons ciblés par le piège (marqueurs, barres, lumière).',
           'TaskAutomation : lance une tâche une fois par activation. La tâche doit s’exécuter comme service MJ. Le piège, le déclencheur et les jetons affectés lui sont transmis.',
           'Condition Tracker 1.3.0 ou ultérieur : ajoute un état à chaque jeton affecté.',
-          'Locksmith : lie un piège à une porte ou une fenêtre verrouillée. Un crochetage raté d’au moins la marge le déclenche.',
+          'Locksmith 1.0.2 ou ultérieur : lie un piège à une porte ou une fenêtre verrouillée. Un crochetage raté d’au moins la marge le déclenche.',
           'ScriptCards : appelez un script avec l’action Commandes API et transmettez les ID avec les mots-clés.',
           'Combat Encounter Director 1.0.4 ou ultérieur : révèle, cache ou renforce les jetons choisis avec une commande API comme !ced reveal --ids TARGET_ID.',
           'Areas of Effect et KABOOM : affichés quand ils sont installés.',
@@ -6124,9 +6307,10 @@ const ItsaTrapMod = (() => {
         heading: 'Thèmes de piège',
         points: [
           'Un thème de piège ajoute un système de jeu : attaques, sauvegardes, dégâts et fouilles passives.',
-          'Installez le thème de votre système. Sans thème, le thème par défaut affiche seulement le message.',
+          'Choisissez le thème de votre jeu avec le réglage Thème de piège. Intégrés : D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte et World of Darkness (classique). Aucun affiche seulement le message.',
           'Les réglages du thème apparaissent dans TrapMaker sous Thème.',
-          "Les thèmes écrits pour It's a Trap! 3 fonctionnent toujours.",
+          "Auto utilise un Mod de thème que vous avez installé vous-même, donc les thèmes écrits pour It's a Trap! 3 fonctionnent toujours. Sans un tel Mod, Auto utilise le thème intégré que votre partie utilisait avec It's a Trap! 3.",
+          "Les thèmes intégrés signalent le résultat de chaque victime, donc les actions peuvent attendre une touche, un raté ou une sauvegarde. Burn Bryte et World of Darkness ne lancent pas de dés contre la victime, donc leur résultat est Affecté. Les Mods de thème écrits pour It's a Trap! 3 ne signalent pas de résultats : avec eux, réglez L’exécuter quand sur Toujours.",
         ],
       },
       keywords: {
@@ -6162,6 +6346,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'Effet',
         rows: {
           language: 'Langue des cartes de discussion et des documents.',
+          theme:
+            'Les règles de votre système de jeu pour les attaques, sauvegardes, dégâts et fouilles passives. Auto utilise un Mod de thème installé à part.',
           announcer: 'Nom affiché sur les messages de piège dans la discussion.',
           indicator:
             'Comment un piège repéré est signalé : cercle et signal, signal seul, ou rien.',
@@ -6248,11 +6434,15 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Wähle einen Token aus und klicke auf das Makro {macro} (oder tippe !itsatrap trapmaker), um ihn zur Falle zu machen. Tippe !itsatrap für das Menü.',
       upgraded:
-        'Auf {version} aktualisiert. Deine Fallen behalten ihre Einstellungen. Neu: neu scharf machen, Entdeckung zurücksetzen, Kulissen-Aktionen, Ziele für TokenMod- und API-Befehle sowie Prüfungen für Auslöselinien und Formen.',
+        'Auf {version} aktualisiert. Deine Fallen behalten ihre Einstellungen. Neu: neu scharf machen, Entdeckung zurücksetzen, Kulissen-Aktionen, Ziele für TokenMod- und API-Befehle, Prüfungen für Auslöselinien und Formen sowie eingebaute Fallenthemen (wähle deins in den Einstellungen).',
       missingDependencies:
         "It's a Trap! braucht diese Mods, die nicht installiert sind: {mods}. Installiere sie aus der Mod-Bibliothek.",
       madeTrap:
         'Dieser Token ist jetzt eine Falle. Er liegt nun auf der GM-Ebene und hat die Spinnweben-Markierung.',
+      themeNeeds:
+        'Das Fallenthema {theme} braucht diese Mods, die nicht installiert sind: {mods}. Installiere sie aus der Mod-Bibliothek.',
+      chooseTheme:
+        'Wähle das Fallenthema für dein Spiel in den Einstellungen (!itsatrap settings).',
       notSaved: 'Nicht gespeichert.',
       savedWithWarnings: 'Gespeichert, aber prüfe Folgendes:',
       rearmed:
@@ -6600,6 +6790,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Sprache',
+      theme: 'Fallenthema',
       announcer: 'Name des Ansagers',
       indicator: 'Markierung entdeckter Fallen',
       indicatorColour: 'Markierungsfarbe (#rrggbb)',
@@ -6609,6 +6800,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Verzögerte Fallen nach einem Neustart',
     },
     settingValues: {
+      theme: {
+        auto: 'Auto (ein installierter Themen-Mod)',
+        none: 'Keins (nur die Nachricht)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (klassisch)',
+      },
       indicator: {
         circle: 'Kreis und Ping',
         ping: 'Nur Ping',
@@ -6752,7 +6955,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: ändert die Token, auf die die Falle zielt (Markierungen, Leisten, Licht).',
           'TaskAutomation: startet eine Aufgabe einmal pro Auslösung. Die Aufgabe muss als GM-Dienst laufen. Falle, Auslöser und betroffene Token werden übergeben.',
           'Condition Tracker 1.3.0 oder neuer: fügt jedem betroffenen Token einen Zustand hinzu.',
-          'Locksmith: verknüpft eine Falle mit einer verschlossenen Tür oder einem Fenster. Ein Knackversuch, der um mindestens den Spielraum misslingt, löst sie aus.',
+          'Locksmith 1.0.2 oder neuer: verknüpft eine Falle mit einer verschlossenen Tür oder einem Fenster. Ein Knackversuch, der um mindestens den Spielraum misslingt, löst sie aus.',
           'ScriptCards: ruft ein Skript über die Aktion API-Befehle auf und übergibt IDs mit den Schlüsselwörtern.',
           'Combat Encounter Director 1.0.4 oder neuer: deckt ausgewählte Token mit einem API-Befehl wie !ced reveal --ids TARGET_ID auf, verbirgt oder verstärkt sie.',
           'Areas of Effect und KABOOM: werden angezeigt, wenn sie installiert sind.',
@@ -6762,9 +6965,10 @@ const ItsaTrapMod = (() => {
         heading: 'Fallenthemen',
         points: [
           'Ein Fallenthema fügt ein Spielsystem hinzu: Angriffe, Rettungswürfe, Schaden und passive Suchen.',
-          'Installiere das Thema für dein System. Ohne Thema zeigt das Standardthema nur die Nachricht.',
+          'Wähle das Thema für dein Spiel mit der Einstellung Fallenthema. Eingebaut: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte und World of Darkness (klassisch). Keins zeigt nur die Nachricht.',
           'Themeneinstellungen erscheinen im TrapMaker unter Thema.',
-          "Für It's a Trap! 3 geschriebene Themen funktionieren weiter.",
+          "Auto nutzt einen Themen-Mod, den du selbst installiert hast, daher funktionieren für It's a Trap! 3 geschriebene Themen weiter. Ohne einen solchen nutzt Auto das eingebaute Thema, das dein Spiel mit It's a Trap! 3 verwendet hat.",
+          "Eingebaute Themen melden das Ergebnis jedes Opfers, sodass Aktionen auf einen Treffer, einen Fehlschlag oder einen Rettungswurf warten können. Burn Bryte und World of Darkness würfeln nicht gegen das Opfer, daher ist ihr Ergebnis Betroffen. Für It's a Trap! 3 geschriebene Themen-Mods melden keine Ergebnisse: Stelle bei ihnen Ausführen wenn auf Immer.",
         ],
       },
       keywords: {
@@ -6800,6 +7004,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'Funktion',
         rows: {
           language: 'Sprache der Chatkarten und Handouts.',
+          theme:
+            'Die Regeln deines Spielsystems für Angriffe, Rettungswürfe, Schaden und passive Suchen. Auto nutzt einen Themen-Mod, den du separat installiert hast.',
           announcer: 'Name, der bei Fallennachrichten im Chat angezeigt wird.',
           indicator:
             'Wie eine entdeckte Falle markiert wird: Kreis und Ping, nur Ping oder gar nicht.',
@@ -6885,11 +7091,15 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Επίλεξε ένα token και πάτησε τη μακροεντολή {macro} (ή γράψε !itsatrap trapmaker) για να το κάνεις παγίδα. Γράψε !itsatrap για το μενού.',
       upgraded:
-        'Ενημερώθηκε στην έκδοση {version}. Οι παγίδες σου κρατούν τις ρυθμίσεις τους. Νέα: επανόπλιση, επαναφορά εντοπισμού, ενέργειες σκηνικού, στόχοι για TokenMod και εντολές API, και έλεγχοι για γραμμές ενεργοποίησης και σχήματα.',
+        'Ενημερώθηκε στην έκδοση {version}. Οι παγίδες σου κρατούν τις ρυθμίσεις τους. Νέα: επανόπλιση, επαναφορά εντοπισμού, ενέργειες σκηνικού, στόχοι για TokenMod και εντολές API, έλεγχοι για γραμμές ενεργοποίησης και σχήματα, και ενσωματωμένα θέματα παγίδων (διάλεξε το δικό σου στις Ρυθμίσεις).',
       missingDependencies:
         "Το It's a Trap! χρειάζεται αυτά τα Mods, που δεν είναι εγκατεστημένα: {mods}. Εγκατάστησέ τα από τη βιβλιοθήκη Mod.",
       madeTrap:
         'Αυτό το token είναι πλέον παγίδα. Μετακινήθηκε στο επίπεδο GM και έχει τον δείκτη ιστού αράχνης.',
+      themeNeeds:
+        'Το θέμα παγίδων {theme} χρειάζεται αυτά τα Mods, που δεν είναι εγκατεστημένα: {mods}. Εγκατάστησέ τα από τη βιβλιοθήκη Mod.',
+      chooseTheme:
+        'Διάλεξε το θέμα παγίδων του παιχνιδιού σου στις Ρυθμίσεις (!itsatrap settings).',
       notSaved: 'Δεν αποθηκεύτηκε.',
       savedWithWarnings: 'Αποθηκεύτηκε, αλλά έλεγξε αυτό:',
       rearmed:
@@ -7230,6 +7440,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Γλώσσα',
+      theme: 'Θέμα παγίδων',
       announcer: 'Όνομα εκφωνητή',
       indicator: 'Σήμανση εντοπισμένης παγίδας',
       indicatorColour: 'Χρώμα σήμανσης (#rrggbb)',
@@ -7239,6 +7450,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Παγίδες με καθυστέρηση μετά από επανεκκίνηση',
     },
     settingValues: {
+      theme: {
+        auto: 'Αυτόματο (ένα Mod θέματος που εγκατέστησες)',
+        none: 'Κανένα (μόνο το μήνυμα)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (κλασικό)',
+      },
       indicator: {
         circle: 'Κύκλος και ping',
         ping: 'Μόνο ping',
@@ -7382,7 +7605,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: αλλάζει τα tokens που στοχεύει η παγίδα (δείκτες, μπάρες, φως).',
           'TaskAutomation: ξεκινά μια εργασία μία φορά ανά ενεργοποίηση. Η εργασία πρέπει να εκτελείται ως υπηρεσία GM. Της περνιούνται η παγίδα, το έναυσμα και τα επηρεασμένα tokens.',
           'Condition Tracker 1.3.0 ή νεότερο: προσθέτει μια κατάσταση σε κάθε επηρεασμένο token.',
-          'Locksmith: συνδέει μια παγίδα με κλειδωμένη πόρτα ή παράθυρο. Ένα ξεκλείδωμα που αποτυγχάνει κατά τουλάχιστον το περιθώριο την ενεργοποιεί.',
+          'Locksmith 1.0.2 ή νεότερο: συνδέει μια παγίδα με κλειδωμένη πόρτα ή παράθυρο. Ένα ξεκλείδωμα που αποτυγχάνει κατά τουλάχιστον το περιθώριο την ενεργοποιεί.',
           'ScriptCards: καλεί ένα script με την ενέργεια εντολών API και περνά αναγνωριστικά με τις λέξεις-κλειδιά.',
           'Combat Encounter Director 1.0.4 ή νεότερο: αποκαλύπτει, κρύβει ή ενισχύει επιλεγμένα tokens με μια εντολή API όπως !ced reveal --ids TARGET_ID.',
           'Areas of Effect και KABOOM: εμφανίζονται όταν είναι εγκατεστημένα.',
@@ -7392,9 +7615,10 @@ const ItsaTrapMod = (() => {
         heading: 'Θέματα παγίδων',
         points: [
           'Ένα θέμα παγίδων προσθέτει ένα σύστημα παιχνιδιού: επιθέσεις, σωτηρίες, ζημιά και παθητικές έρευνες.',
-          'Εγκατάστησε το θέμα του συστήματός σου. Χωρίς θέμα, το προεπιλεγμένο θέμα απλώς εμφανίζει το μήνυμα.',
+          'Διάλεξε το θέμα του παιχνιδιού σου με τη ρύθμιση Θέμα παγίδων. Ενσωματωμένα: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte και World of Darkness (κλασικό). Το Κανένα απλώς εμφανίζει το μήνυμα.',
           'Οι ρυθμίσεις θέματος εμφανίζονται στο TrapMaker κάτω από το Θέμα.',
-          "Τα θέματα που γράφτηκαν για το It's a Trap! 3 συνεχίζουν να λειτουργούν.",
+          "Το Αυτόματο χρησιμοποιεί ένα Mod θέματος που εγκατέστησες μόνος σου, οπότε τα θέματα που γράφτηκαν για το It's a Trap! 3 συνεχίζουν να λειτουργούν. Χωρίς κάποιο τέτοιο, το Αυτόματο χρησιμοποιεί το ενσωματωμένο θέμα που χρησιμοποιούσε το παιχνίδι σου με το It's a Trap! 3.",
+          "Τα ενσωματωμένα θέματα αναφέρουν το αποτέλεσμα κάθε θύματος, ώστε οι ενέργειες να μπορούν να περιμένουν επιτυχία, αστοχία ή ρίψη διάσωσης. Τα Burn Bryte και World of Darkness δεν ρίχνουν ζάρια κατά του θύματος, οπότε το αποτέλεσμά τους είναι Επηρεάστηκε. Τα Mods θεμάτων που γράφτηκαν για το It's a Trap! 3 δεν αναφέρουν αποτελέσματα: με αυτά, όρισε το Εκτέλεση όταν σε Πάντα.",
         ],
       },
       keywords: {
@@ -7430,6 +7654,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'Τι κάνει',
         rows: {
           language: 'Γλώσσα των καρτών συνομιλίας και των εγγράφων.',
+          theme:
+            'Οι κανόνες του συστήματος παιχνιδιού σου για επιθέσεις, σωτηρίες, ζημιά και παθητικές έρευνες. Το Αυτόματο χρησιμοποιεί ένα Mod θέματος που εγκατέστησες χωριστά.',
           announcer: 'Όνομα που εμφανίζεται στα μηνύματα παγίδων στη συνομιλία.',
           indicator: 'Πώς σημαίνεται μια εντοπισμένη παγίδα: κύκλος και ping, μόνο ping ή τίποτα.',
           indicatorColour: 'Χρώμα του κύκλου εντοπισμένης παγίδας.',
@@ -7516,10 +7742,13 @@ const ItsaTrapMod = (() => {
       readyHint:
         'בחרו אסימון ולחצו על המאקרו {macro} (או הקלידו !itsatrap trapmaker) כדי להפוך אותו למלכודת. הקלידו !itsatrap לתפריט.',
       upgraded:
-        'עודכן לגרסה {version}. המלכודות שלכם שומרות על ההגדרות שלהן. חדש: דריכה מחדש, איפוס גילוי, פעולות תפאורה, מטרות עבור TokenMod ופקודות API, ובדיקות לקווי הדק ולצורות.',
+        'עודכן לגרסה {version}. המלכודות שלכם שומרות על ההגדרות שלהן. חדש: דריכה מחדש, איפוס גילוי, פעולות תפאורה, מטרות עבור TokenMod ופקודות API, בדיקות לקווי הדק ולצורות, וערכות נושא מובנות למלכודות (בחרו את שלכם בהגדרות).',
       missingDependencies:
         "It's a Trap! צריך את ה-Mods האלה, שאינם מותקנים: {mods}. התקינו אותם מספריית ה-Mods.",
       madeTrap: 'האסימון הזה הוא עכשיו מלכודת. הוא הועבר לשכבת המנחה וקיבל את סמן קורי העכביש.',
+      themeNeeds:
+        'ערכת הנושא למלכודות {theme} צריכה את ה-Mods האלה, שאינם מותקנים: {mods}. התקינו אותם מספריית ה-Mods.',
+      chooseTheme: 'בחרו את ערכת הנושא למלכודות של המשחק שלכם בהגדרות (!itsatrap settings).',
       notSaved: 'לא נשמר.',
       savedWithWarnings: 'נשמר, אבל כדאי לבדוק את זה:',
       rearmed: '{trap} נדרכה מחדש. הוחזרו {moved} אובייקטים שנחשפו ו-{scenery} אסימוני תפאורה.',
@@ -7839,6 +8068,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'שפה',
+      theme: 'ערכת נושא למלכודות',
       announcer: 'שם המכריז',
       indicator: 'סימון מלכודת שהתגלתה',
       indicatorColour: 'צבע הסימון (#rrggbb)',
@@ -7848,6 +8078,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'מלכודות מושהות אחרי הפעלה מחדש',
     },
     settingValues: {
+      theme: {
+        auto: 'אוטומטי (Mod של ערכת נושא שהתקנתם)',
+        none: 'ללא (הודעה בלבד)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (קלאסי)',
+      },
       indicator: {
         circle: 'עיגול ופינג',
         ping: 'פינג בלבד',
@@ -7989,7 +8231,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: שינוי האסימונים שהמלכודת מכוונת אליהם (סמנים, פסים, אור).',
           'TaskAutomation: הפעלת משימה פעם אחת בכל הפעלה. המשימה חייבת לרוץ כשירות של המנחה. המלכודת, האסימון המפעיל והאסימונים שהושפעו מועברים אליה.',
           'Condition Tracker 1.3.0 ואילך: הוספת מצב לכל אסימון שהושפע.',
-          'Locksmith: קישור מלכודת לדלת או לחלון נעולים. פריצה שנכשלת לפחות בשולי הכישלון שנקבעו מפעילה אותה.',
+          'Locksmith 1.0.2 ואילך: קישור מלכודת לדלת או לחלון נעולים. פריצה שנכשלת לפחות בשולי הכישלון שנקבעו מפעילה אותה.',
           'ScriptCards: קריאה לסקריפט באמצעות פעולת פקודות API והעברת מזהים באמצעות מילות המפתח.',
           'Combat Encounter Director 1.0.4 ואילך: חשיפה, הסתרה או תגבור של אסימונים נבחרים באמצעות פקודת API כגון !ced reveal --ids TARGET_ID.',
           'Areas of Effect ו-KABOOM: מוצגים כשהם מותקנים.',
@@ -7999,9 +8241,10 @@ const ItsaTrapMod = (() => {
         heading: 'ערכות נושא למלכודות',
         points: [
           'ערכת נושא למלכודות מוסיפה שיטת משחק: התקפות, הצלות, נזק וחיפושים פסיביים.',
-          'התקינו את ערכת הנושא של השיטה שלכם. בלי ערכת נושא, ערכת ברירת המחדל רק מציגה את ההודעה.',
+          'בחרו את ערכת הנושא למשחק שלכם בהגדרה "ערכת נושא למלכודות". מובנות: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte ו-World of Darkness (קלאסי). "ללא" רק מציגה את ההודעה.',
           'הגדרות ערכת הנושא מופיעות ב-TrapMaker תחת "ערכת נושא".',
-          "ערכות נושא שנכתבו עבור It's a Trap! 3 ממשיכות לעבוד.",
+          "אוטומטי משתמש ב-Mod של ערכת נושא שהתקנתם בעצמכם, כך שערכות נושא שנכתבו עבור It's a Trap! 3 ממשיכות לעבוד. בלעדיו, אוטומטי משתמש בערכת הנושא המובנית שהמשחק שלכם השתמש בה עם It's a Trap! 3.",
+          "ערכות נושא מובנות מדווחות על התוצאה של כל קורבן, כך שפעולות יכולות לחכות לפגיעה, להחטאה או להצלה. Burn Bryte ו-World of Darkness לא מגלגלות נגד הקורבן, ולכן התוצאה שלהן היא הושפע. Mods של ערכות נושא שנכתבו עבור It's a Trap! 3 לא מדווחים על תוצאות: איתם, הגדירו את להריץ כאשר ל-תמיד.",
         ],
       },
       keywords: {
@@ -8035,6 +8278,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'מה היא עושה',
         rows: {
           language: 'שפת כרטיסי הצ׳אט ודפי המידע.',
+          theme:
+            'חוקי שיטת המשחק שלכם להתקפות, הצלות, נזק וחיפושים פסיביים. אוטומטי משתמש ב-Mod של ערכת נושא שהתקנתם בנפרד.',
           announcer: 'השם שמוצג על הודעות מלכודת בצ׳אט.',
           indicator: 'איך מסומנת מלכודת שהתגלתה: עיגול ופינג, פינג בלבד, או כלום.',
           indicatorColour: 'צבע העיגול של מלכודת שהתגלתה.',
@@ -8117,10 +8362,13 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Jelölj ki egy tokent, és kattints a(z) {macro} makróra (vagy írd be: !itsatrap trapmaker), hogy csapda legyen belőle. A menühöz írd be: !itsatrap.',
       upgraded:
-        'Frissítve: {version}. A csapdák megtartják a beállításaikat. Újdonságok: újraélesítés, észlelés visszaállítása, díszletműveletek, célpontok a TokenMod és az API-parancsok számára, valamint a kioldó vonalak és alakzatok ellenőrzése.',
+        'Frissítve: {version}. A csapdák megtartják a beállításaikat. Újdonságok: újraélesítés, észlelés visszaállítása, díszletműveletek, célpontok a TokenMod és az API-parancsok számára, a kioldó vonalak és alakzatok ellenőrzése, valamint beépített csapdatémák (a sajátodat a Beállításokban választhatod ki).',
       missingDependencies:
         "Az It's a Trap! működéséhez ezek a Modok kellenek, de nincsenek telepítve: {mods}. Telepítsd őket a Mod-könyvtárból.",
       madeTrap: 'Ez a token most már csapda. Átkerült a KM rétegre, és megkapta a pókháló jelölőt.',
+      themeNeeds:
+        'A(z) {theme} csapdatémához ezek a Modok kellenek, de nincsenek telepítve: {mods}. Telepítsd őket a Mod-könyvtárból.',
+      chooseTheme: 'Válaszd ki a játékod csapdatémáját a Beállításokban (!itsatrap settings).',
       notSaved: 'Nincs mentve.',
       savedWithWarnings: 'Mentve, de ezt nézd meg:',
       rearmed:
@@ -8459,6 +8707,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Nyelv',
+      theme: 'Csapdatéma',
       announcer: 'Bemondó neve',
       indicator: 'Észrevett csapda jelölője',
       indicatorColour: 'Jelölő színe (#rrggbb)',
@@ -8468,6 +8717,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Késleltetett csapdák újraindítás után',
     },
     settingValues: {
+      theme: {
+        auto: 'Automatikus (egy telepített téma-Mod)',
+        none: 'Nincs (csak az üzenet)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (klasszikus)',
+      },
       indicator: {
         circle: 'Kör és ping',
         ping: 'Csak ping',
@@ -8611,7 +8872,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: a csapda által célzott tokenek módosítása (jelölők, sávok, fény).',
           'TaskAutomation: aktiválásonként egyszer elindít egy feladatot. A feladatnak KM-szolgáltatásként kell futnia. Megkapja a csapdát, a kioldó tokent és az érintett tokeneket.',
           'Condition Tracker 1.3.0 vagy újabb: állapotot ad minden érintett tokenhez.',
-          'Locksmith: csapdát kapcsol egy zárt ajtóhoz vagy ablakhoz. Ha a zárnyitás legalább a megadott értékkel bukik el, a csapda elsül.',
+          'Locksmith 1.0.2 vagy újabb: csapdát kapcsol egy zárt ajtóhoz vagy ablakhoz. Ha a zárnyitás legalább a megadott értékkel bukik el, a csapda elsül.',
           'ScriptCards: hívj meg egy szkriptet az API-parancsok művelettel, és add át az azonosítókat a kulcsszavakkal.',
           'Combat Encounter Director 1.0.4 vagy újabb: a kiválasztott tokenek felfedése, elrejtése vagy megerősítése egy API-paranccsal, például !ced reveal --ids TARGET_ID.',
           'Areas of Effect és KABOOM: telepítés esetén jelennek meg.',
@@ -8621,9 +8882,10 @@ const ItsaTrapMod = (() => {
         heading: 'Csapdatémák',
         points: [
           'A csapdatéma egy játékrendszert ad hozzá: támadásokat, mentőket, sebzést és passzív keresést.',
-          'Telepítsd a rendszeredhez tartozó témát. Téma nélkül az alapértelmezett téma csak az üzenetet jeleníti meg.',
+          'A játékodhoz tartozó témát a Csapdatéma beállításban választhatod ki. Beépített: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte és World of Darkness (klasszikus). A Nincs csak az üzenetet jeleníti meg.',
           'A téma beállításai a TrapMakerben, a Téma részben jelennek meg.',
-          "Az It's a Trap! 3-hoz írt témák továbbra is működnek.",
+          "Az Automatikus egy saját magad által telepített téma-Modot használ, így az It's a Trap! 3-hoz írt témák továbbra is működnek. Ha nincs ilyen, az Automatikus azt a beépített témát használja, amelyet a játékod az It's a Trap! 3-mal használt.",
+          "A beépített témák minden áldozat eredményét jelentik, így a műveletek várhatnak találatra, hibázásra vagy mentődobásra. A Burn Bryte és a World of Darkness nem dob az áldozat ellen, ezért az eredményük Érintett. Az It's a Trap! 3-hoz írt téma-Modok nem jelentenek eredményt: ezeknél állítsd a Mikor fusson beállítást Mindig értékre.",
         ],
       },
       keywords: {
@@ -8659,6 +8921,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'Mit csinál',
         rows: {
           language: 'A csevegőkártyák és jegyzetek nyelve.',
+          theme:
+            'A játékrendszered szabályai a támadásokra, mentőkre, sebzésre és passzív keresésre. Az Automatikus egy külön telepített téma-Modot használ.',
           announcer: 'A csapdaüzeneteken a csevegőben megjelenő név.',
           indicator: 'Hogyan jelölődik az észrevett csapda: kör és ping, csak ping, vagy semmi.',
           indicatorColour: 'Az észrevett csapda körének színe.',
@@ -8743,11 +9007,14 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Seleziona un token e clicca la macro {macro} (o scrivi !itsatrap trapmaker) per trasformarlo in una trappola. Scrivi !itsatrap per il menu.',
       upgraded:
-        'Aggiornato alla {version}. Le tue trappole mantengono le loro impostazioni. Novità: riarmo, azzeramento del rilevamento, azioni di scenografia, bersagli per TokenMod e i comandi API, e controlli per linee di innesco e forme.',
+        'Aggiornato alla {version}. Le tue trappole mantengono le loro impostazioni. Novità: riarmo, azzeramento del rilevamento, azioni di scenografia, bersagli per TokenMod e i comandi API, controlli per linee di innesco e forme, e temi di trappole integrati (scegli il tuo in Impostazioni).',
       missingDependencies:
         "It's a Trap! ha bisogno di queste Mod, che non sono installate: {mods}. Installale dalla libreria delle Mod.",
       madeTrap:
         'Questo token ora è una trappola. È stato spostato sul livello GM e ha il segnalino ragnatela.',
+      themeNeeds:
+        'Il tema di trappole {theme} ha bisogno di queste Mod, che non sono installate: {mods}. Installale dalla libreria delle Mod.',
+      chooseTheme: 'Scegli il tema di trappole del tuo gioco in Impostazioni (!itsatrap settings).',
       notSaved: 'Non salvato.',
       savedWithWarnings: 'Salvato, ma controlla questo:',
       rearmed:
@@ -9089,6 +9356,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Lingua',
+      theme: 'Tema di trappole',
       announcer: 'Nome dell’annunciatore',
       indicator: 'Indicatore di trappola individuata',
       indicatorColour: 'Colore dell’indicatore (#rrggbb)',
@@ -9098,6 +9366,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Trappole ritardate dopo un riavvio',
     },
     settingValues: {
+      theme: {
+        auto: 'Automatico (una Mod di tema che hai installato)',
+        none: 'Nessuno (solo il messaggio)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (classico)',
+      },
       indicator: {
         circle: 'Cerchio e ping',
         ping: 'Solo ping',
@@ -9242,7 +9522,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: cambia i token presi di mira dalla trappola (segnalini, barre, luce).',
           'TaskAutomation: avvia un task una volta per attivazione. Il task deve essere eseguito come servizio GM. Gli vengono passati la trappola, il token che l’ha fatta scattare e i token coinvolti.',
           'Condition Tracker 1.3.0 o successivo: aggiunge una condizione a ogni token coinvolto.',
-          'Locksmith: collega una trappola a una porta o finestra chiusa a chiave. Uno scasso fallito di almeno il margine la fa scattare.',
+          'Locksmith 1.0.2 o successivo: collega una trappola a una porta o finestra chiusa a chiave. Uno scasso fallito di almeno il margine la fa scattare.',
           'ScriptCards: richiama uno script con l’azione Comandi API e passa gli ID con le parole chiave.',
           'Combat Encounter Director 1.0.4 o successivo: rivela, nasconde o rinforza i token scelti con un comando API come !ced reveal --ids TARGET_ID.',
           'Areas of Effect e KABOOM: mostrati quando sono installati.',
@@ -9252,9 +9532,10 @@ const ItsaTrapMod = (() => {
         heading: 'Temi di trappole',
         points: [
           'Un tema di trappole aggiunge un sistema di gioco: attacchi, tiri salvezza, danni e ricerche passive.',
-          'Installa il tema del tuo sistema. Senza tema, il tema predefinito mostra solo il messaggio.',
+          "Scegli il tema del tuo gioco con l'impostazione Tema di trappole. Integrati: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte e World of Darkness (classico). Nessuno mostra solo il messaggio.",
           'Le impostazioni del tema compaiono in TrapMaker sotto Tema.',
-          "I temi scritti per It's a Trap! 3 continuano a funzionare.",
+          "Automatico usa una Mod di tema che hai installato tu, così i temi scritti per It's a Trap! 3 continuano a funzionare. Se non c'è, Automatico usa il tema integrato che la tua partita usava con It's a Trap! 3.",
+          "I temi integrati comunicano il risultato di ogni vittima, così le azioni possono attendere un colpo, un mancato o un tiro salvezza. Burn Bryte e World of Darkness non tirano contro la vittima, quindi il loro risultato è Coinvolto. Le Mod di tema scritte per It's a Trap! 3 non comunicano risultati: con queste, imposta Eseguire quando su Sempre.",
         ],
       },
       keywords: {
@@ -9290,6 +9571,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'Cosa fa',
         rows: {
           language: 'Lingua delle schede in chat e degli handout.',
+          theme:
+            'Le regole del tuo sistema di gioco per attacchi, tiri salvezza, danni e ricerche passive. Automatico usa una Mod di tema installata a parte.',
           announcer: 'Nome mostrato sui messaggi delle trappole in chat.',
           indicator:
             'Come viene segnata una trappola individuata: cerchio e ping, solo ping, o niente.',
@@ -9375,11 +9658,14 @@ const ItsaTrapMod = (() => {
       readyHint:
         'トークンを選択して {macro} マクロをクリックする（または !itsatrap trapmaker と入力する）と罠になります。メニューは !itsatrap と入力してください。',
       upgraded:
-        '{version} に更新しました。罠の設定はそのまま残ります。新機能：再設置、発見状態のリセット、背景アクション、TokenMod と API コマンドの対象、トリガー線と図形のチェック。',
+        '{version} に更新しました。罠の設定はそのまま残ります。新機能：再設置、発見状態のリセット、背景アクション、TokenMod と API コマンドの対象、トリガー線と図形のチェック、組み込みの罠テーマ（「設定」で選べます）。',
       missingDependencies:
         "It's a Trap! には次の Mod が必要ですが、インストールされていません：{mods}。Mod ライブラリからインストールしてください。",
       madeTrap:
         'このトークンは罠になりました。GM レイヤーに移動し、蜘蛛の巣マーカーが付いています。',
+      themeNeeds:
+        '罠テーマ {theme} には次の Mod が必要ですが、インストールされていません：{mods}。Mod ライブラリからインストールしてください。',
+      chooseTheme: 'ゲームの罠テーマを「設定」（!itsatrap settings）で選んでください。',
       notSaved: '保存されませんでした。',
       savedWithWarnings: '保存しましたが、次を確認してください：',
       rearmed:
@@ -9709,6 +9995,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: '言語',
+      theme: '罠テーマ',
       announcer: '告知者の名前',
       indicator: '発見済みの罠の目印',
       indicatorColour: '目印の色（#rrggbb）',
@@ -9718,6 +10005,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: '再起動後の遅延罠',
     },
     settingValues: {
+      theme: {
+        auto: '自動（インストールしたテーマ Mod）',
+        none: 'なし（メッセージのみ）',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness（クラシック）',
+      },
       indicator: {
         circle: '円とピン',
         ping: 'ピンのみ',
@@ -9859,7 +10158,7 @@ const ItsaTrapMod = (() => {
           'TokenMod：罠が対象にするトークンを変えます（マーカー、バー、光源）。',
           'TaskAutomation：発動 1 回につき 1 回タスクを開始します。タスクは GM サービスとして実行する必要があります。罠、作動させたトークン、影響を受けたトークンが渡されます。',
           'Condition Tracker 1.3.0 以降：影響を受けた各トークンに状態を付与します。',
-          'Locksmith：罠を鍵のかかった扉や窓にリンクします。解錠が指定値以上失敗すると発動します。',
+          'Locksmith 1.0.2 以降：罠を鍵のかかった扉や窓にリンクします。解錠が指定値以上失敗すると発動します。',
           'ScriptCards：API コマンドのアクションでスクリプトを呼び出し、キーワードで ID を渡します。',
           'Combat Encounter Director 1.0.4 以降：!ced reveal --ids TARGET_ID などの API コマンドで、選んだトークンを公開、非表示、または増援します。',
           'Areas of Effect と KABOOM：インストールされていれば表示されます。',
@@ -9869,9 +10168,10 @@ const ItsaTrapMod = (() => {
         heading: '罠テーマ',
         points: [
           '罠テーマはゲームシステムを追加します：攻撃、セーヴ、ダメージ、受動探索。',
-          'お使いのシステム用のテーマをインストールしてください。テーマがなければ、既定のテーマはメッセージを表示するだけです。',
+          '「罠テーマ」設定でゲームのテーマを選びます。組み込み：D&D 5E、Pathfinder、Starfinder、D&D 3.5、Gamma World 7E、Roleplaying is Magic 4E、Burn Bryte、World of Darkness（クラシック）。「なし」はメッセージを表示するだけです。',
           'テーマの設定は TrapMaker の「テーマ」に表示されます。',
-          "It's a Trap! 3 用に書かれたテーマもそのまま動きます。",
+          "「自動」は自分でインストールしたテーマ Mod を使うので、It's a Trap! 3 用に書かれたテーマもそのまま動きます。テーマ Mod がない場合、「自動」はゲームが It's a Trap! 3 で使っていた組み込みテーマを使います。",
+          "組み込みテーマは犠牲者ごとの結果を報告するので、アクションは命中・失敗・セーヴを待てます。Burn Bryte と World of Darkness は犠牲者に対してロールしないので、結果は「影響を受けた」になります。It's a Trap! 3 用に書かれたテーマ Mod は結果を報告しません。その場合は「実行する条件」を「常に」にしてください。",
         ],
       },
       keywords: {
@@ -9904,6 +10204,8 @@ const ItsaTrapMod = (() => {
         colDesc: '内容',
         rows: {
           language: 'チャットカードとハンドアウトの言語。',
+          theme:
+            'ゲームシステムの攻撃、セーヴ、ダメージ、受動探索のルール。「自動」は別途インストールしたテーマ Mod を使います。',
           announcer: 'チャットの罠メッセージに表示される名前。',
           indicator: '発見された罠の目印：円とピン、ピンのみ、またはなし。',
           indicatorColour: '発見済みの罠の円の色。',
@@ -9986,10 +10288,13 @@ const ItsaTrapMod = (() => {
       readyHint:
         '토큰을 선택하고 {macro} 매크로를 클릭하면(또는 !itsatrap trapmaker 입력) 함정이 됩니다. 메뉴는 !itsatrap 을 입력하세요.',
       upgraded:
-        '{version}(으)로 업데이트되었습니다. 함정 설정은 그대로 유지됩니다. 새 기능: 재장전, 발견 초기화, 배경 동작, TokenMod 및 API 명령 대상, 트리거 선과 도형 점검.',
+        '{version}(으)로 업데이트되었습니다. 함정 설정은 그대로 유지됩니다. 새 기능: 재장전, 발견 초기화, 배경 동작, TokenMod 및 API 명령 대상, 트리거 선과 도형 점검, 내장 함정 테마(설정에서 선택).',
       missingDependencies:
         "It's a Trap! 에 필요한 Mod가 설치되어 있지 않습니다: {mods}. Mod 라이브러리에서 설치하세요.",
       madeTrap: '이 토큰은 이제 함정입니다. GM 레이어로 옮겨졌고 거미줄 마커가 붙었습니다.',
+      themeNeeds:
+        '{theme} 함정 테마에 필요한 Mod가 설치되어 있지 않습니다: {mods}. Mod 라이브러리에서 설치하세요.',
+      chooseTheme: '설정(!itsatrap settings)에서 게임의 함정 테마를 선택하세요.',
       notSaved: '저장되지 않았습니다.',
       savedWithWarnings: '저장했지만 다음을 확인하세요:',
       rearmed:
@@ -10314,6 +10619,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: '언어',
+      theme: '함정 테마',
       announcer: '알림 이름',
       indicator: '발견된 함정 표시',
       indicatorColour: '표시 색상 (#rrggbb)',
@@ -10323,6 +10629,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: '재시작 후 지연된 함정',
     },
     settingValues: {
+      theme: {
+        auto: '자동(설치한 테마 Mod)',
+        none: '없음(메시지만)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (클래식)',
+      },
       indicator: {
         circle: '원과 핑',
         ping: '핑만',
@@ -10465,7 +10783,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: 함정이 대상으로 하는 토큰을 바꿉니다 (마커, 바, 조명).',
           'TaskAutomation: 발동당 한 번 작업을 시작합니다. 작업은 GM 서비스로 실행되어야 합니다. 함정, 트리거, 영향받은 토큰이 작업에 전달됩니다.',
           'Condition Tracker 1.3.0 이상: 영향받은 각 토큰에 상태를 추가합니다.',
-          'Locksmith: 함정을 잠긴 문이나 창문에 연결합니다. 자물쇠 따기가 최소 지정한 차이로 실패하면 발동합니다.',
+          'Locksmith 1.0.2 이상: 함정을 잠긴 문이나 창문에 연결합니다. 자물쇠 따기가 최소 지정한 차이로 실패하면 발동합니다.',
           'ScriptCards: API 명령 동작으로 스크립트를 호출하고 키워드로 ID를 전달합니다.',
           'Combat Encounter Director 1.0.4 이상: !ced reveal --ids TARGET_ID 같은 API 명령으로 선택한 토큰을 공개하거나 숨기거나 증원합니다.',
           'Areas of Effect와 KABOOM: 설치되어 있으면 표시됩니다.',
@@ -10475,9 +10793,10 @@ const ItsaTrapMod = (() => {
         heading: '함정 테마',
         points: [
           '함정 테마는 게임 시스템을 추가합니다: 공격, 내성, 피해, 수동 탐색.',
-          '사용하는 시스템의 테마를 설치하세요. 테마가 없으면 기본 테마가 메시지만 표시합니다.',
+          '함정 테마 설정에서 게임에 맞는 테마를 선택하세요. 내장: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte, World of Darkness (클래식). 없음은 메시지만 표시합니다.',
           '테마 설정은 TrapMaker의 테마 아래에 나타납니다.',
-          "It's a Trap! 3용으로 만든 테마도 계속 작동합니다.",
+          "자동은 직접 설치한 테마 Mod를 사용하므로 It's a Trap! 3용으로 만든 테마도 계속 작동합니다. 테마 Mod가 없으면 자동은 게임이 It's a Trap! 3에서 사용하던 내장 테마를 사용합니다.",
+          "내장 테마는 각 피해자의 결과를 알려 주므로 동작이 명중, 빗나감, 내성을 기다릴 수 있습니다. Burn Bryte와 World of Darkness는 피해자를 상대로 굴리지 않으므로 결과가 영향받음입니다. It's a Trap! 3용으로 만든 테마 Mod는 결과를 알려 주지 않습니다. 이런 테마에서는 실행 조건을 항상으로 설정하세요.",
         ],
       },
       keywords: {
@@ -10510,6 +10829,8 @@ const ItsaTrapMod = (() => {
         colDesc: '기능',
         rows: {
           language: '채팅 카드와 핸드아웃의 언어.',
+          theme:
+            '공격, 내성, 피해, 수동 탐색에 대한 게임 시스템 규칙. 자동은 따로 설치한 테마 Mod를 사용합니다.',
           announcer: '채팅의 함정 메시지에 표시되는 이름.',
           indicator: '발견된 함정을 표시하는 방법: 원과 핑, 핑만, 또는 없음.',
           indicatorColour: '발견된 함정 원의 색상.',
@@ -10592,11 +10913,14 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Zaznacz token i kliknij makro {macro} (lub wpisz !itsatrap trapmaker), aby zrobić z niego pułapkę. Wpisz !itsatrap, aby otworzyć menu.',
       upgraded:
-        'Zaktualizowano do {version}. Pułapki zachowują swoje ustawienia. Nowości: ponowne uzbrajanie, reset wykrycia, akcje scenerii, cele dla TokenMod i poleceń API oraz sprawdzanie linii wyzwalających i kształtów.',
+        'Zaktualizowano do {version}. Pułapki zachowują swoje ustawienia. Nowości: ponowne uzbrajanie, reset wykrycia, akcje scenerii, cele dla TokenMod i poleceń API, sprawdzanie linii wyzwalających i kształtów oraz wbudowane motywy pułapek (wybierz swój w Ustawieniach).',
       missingDependencies:
         "It's a Trap! potrzebuje tych Modów, które nie są zainstalowane: {mods}. Zainstaluj je z biblioteki Modów.",
       madeTrap:
         'Ten token jest teraz pułapką. Przeniesiono go na warstwę GM i dostał znacznik pajęczyny.',
+      themeNeeds:
+        'Motyw pułapek {theme} potrzebuje tych Modów, które nie są zainstalowane: {mods}. Zainstaluj je z biblioteki Modów.',
+      chooseTheme: 'Wybierz motyw pułapek dla swojej gry w Ustawieniach (!itsatrap settings).',
       notSaved: 'Nie zapisano.',
       savedWithWarnings: 'Zapisano, ale sprawdź to:',
       rearmed:
@@ -10931,6 +11255,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Język',
+      theme: 'Motyw pułapek',
       announcer: 'Nazwa ogłaszającego',
       indicator: 'Znacznik wykrytej pułapki',
       indicatorColour: 'Kolor znacznika (#rrggbb)',
@@ -10940,6 +11265,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Opóźnione pułapki po restarcie',
     },
     settingValues: {
+      theme: {
+        auto: 'Automatyczny (zainstalowany Mod motywu)',
+        none: 'Brak (tylko komunikat)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (klasyczny)',
+      },
       indicator: {
         circle: 'Okrąg i ping',
         ping: 'Tylko ping',
@@ -11084,7 +11421,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: zmienia tokeny będące celem pułapki (znaczniki, paski, światło).',
           'TaskAutomation: uruchamia zadanie raz na aktywację. Zadanie musi działać jako usługa GM. Przekazywane są mu pułapka, wyzwalacz i dotknięte tokeny.',
           'Condition Tracker 1.3.0 lub nowszy: nakłada stan na każdy dotknięty token.',
-          'Locksmith: wiąże pułapkę z zamkniętymi drzwiami lub oknem. Nieudane otwieranie o co najmniej podany margines ją uruchamia.',
+          'Locksmith 1.0.2 lub nowszy: wiąże pułapkę z zamkniętymi drzwiami lub oknem. Nieudane otwieranie o co najmniej podany margines ją uruchamia.',
           'ScriptCards: wywołaj skrypt akcją poleceń API i przekaż ID za pomocą słów kluczowych.',
           'Combat Encounter Director 1.0.4 lub nowszy: odsłania, ukrywa lub wzmacnia wybrane tokeny poleceniem API, np. !ced reveal --ids TARGET_ID.',
           'Areas of Effect i KABOOM: pokazywane, gdy są zainstalowane.',
@@ -11094,9 +11431,10 @@ const ItsaTrapMod = (() => {
         heading: 'Motywy pułapek',
         points: [
           'Motyw pułapek dodaje system gry: ataki, rzuty obronne, obrażenia i pasywne wyszukiwanie.',
-          'Zainstaluj motyw dla swojego systemu. Bez niego domyślny motyw tylko pokazuje komunikat.',
+          'Wybierz motyw dla swojej gry ustawieniem Motyw pułapek. Wbudowane: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte i World of Darkness (klasyczny). Brak tylko pokazuje komunikat.',
           'Ustawienia motywu pojawiają się w TrapMaker w sekcji Motyw.',
-          "Motywy napisane dla It's a Trap! 3 nadal działają.",
+          "Automatyczny używa Moda motywu zainstalowanego samodzielnie, więc motywy napisane dla It's a Trap! 3 nadal działają. Bez niego Automatyczny używa wbudowanego motywu, którego twoja gra używała z It's a Trap! 3.",
+          "Wbudowane motywy zgłaszają wynik każdej ofiary, więc akcje mogą czekać na trafienie, pudło lub rzut obronny. Burn Bryte i World of Darkness nie rzucają przeciw ofierze, więc ich wynik to Dotknięty. Mody motywów napisane dla It's a Trap! 3 nie zgłaszają wyników: przy nich ustaw Wykonaj gdy na Zawsze.",
         ],
       },
       keywords: {
@@ -11132,6 +11470,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'Co robi',
         rows: {
           language: 'Język kart czatu i notatek.',
+          theme:
+            'Zasady twojego systemu gry dla ataków, rzutów obronnych, obrażeń i pasywnego wyszukiwania. Automatyczny używa Moda motywu zainstalowanego osobno.',
           announcer: 'Nazwa pokazywana przy komunikatach pułapek na czacie.',
           indicator: 'Jak oznaczana jest wykryta pułapka: okrąg i ping, tylko ping lub nic.',
           indicatorColour: 'Kolor okręgu wykrytej pułapki.',
@@ -11216,11 +11556,14 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Selecione um token e clique na macro {macro} (ou escreva !itsatrap trapmaker) para o transformar numa armadilha. Escreva !itsatrap para abrir o menu.',
       upgraded:
-        'Atualizado para {version}. As suas armadilhas mantêm as definições. Novidades: rearmar, repor a deteção, ações de cenário, alvos para o TokenMod e comandos de API, e verificação de linhas de ativação e formas.',
+        'Atualizado para {version}. As suas armadilhas mantêm as definições. Novidades: rearmar, repor a deteção, ações de cenário, alvos para o TokenMod e comandos de API, verificação de linhas de ativação e formas, e temas de armadilhas integrados (escolha o seu nas Definições).',
       missingDependencies:
         "O It's a Trap! precisa destes Mods, que não estão instalados: {mods}. Instale-os a partir da biblioteca de Mods.",
       madeTrap:
         'Este token passou a ser uma armadilha. Foi movido para a camada do GM e recebeu o marcador de teia.',
+      themeNeeds:
+        'O tema de armadilhas {theme} precisa destes Mods, que não estão instalados: {mods}. Instale-os a partir da biblioteca de Mods.',
+      chooseTheme: 'Escolha o tema de armadilhas do seu jogo nas Definições (!itsatrap settings).',
       notSaved: 'Não guardado.',
       savedWithWarnings: 'Guardado, mas verifique isto:',
       rearmed:
@@ -11562,6 +11905,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Idioma',
+      theme: 'Tema de armadilhas',
       announcer: 'Nome do anunciador',
       indicator: 'Marcador de armadilha detetada',
       indicatorColour: 'Cor do marcador (#rrggbb)',
@@ -11571,6 +11915,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Armadilhas com atraso após um reinício',
     },
     settingValues: {
+      theme: {
+        auto: 'Automático (um Mod de tema que instalou)',
+        none: 'Nenhum (só a mensagem)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (clássico)',
+      },
       indicator: {
         circle: 'Círculo e ping',
         ping: 'Só ping',
@@ -11716,7 +12072,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: altera os tokens que são alvo da armadilha (marcadores, barras, luz).',
           'TaskAutomation: inicia uma tarefa uma vez por disparo. A tarefa tem de correr como serviço do GM. A armadilha, o token que a ativou e os tokens afetados são-lhe passados.',
           'Condition Tracker 1.3.0 ou posterior: adiciona uma condição a cada token afetado.',
-          'Locksmith: liga uma armadilha a uma porta ou janela trancada. Uma abertura que falhe pelo menos pela margem faz disparar a armadilha.',
+          'Locksmith 1.0.2 ou posterior: liga uma armadilha a uma porta ou janela trancada. Uma abertura que falhe pelo menos pela margem faz disparar a armadilha.',
           'ScriptCards: chame um script com a ação de comandos de API e passe IDs com as palavras-chave.',
           'Combat Encounter Director 1.0.4 ou posterior: revela, oculta ou reforça tokens escolhidos com um comando de API como !ced reveal --ids TARGET_ID.',
           'Areas of Effect e KABOOM: aparecem quando estão instalados.',
@@ -11726,9 +12082,10 @@ const ItsaTrapMod = (() => {
         heading: 'Temas de armadilhas',
         points: [
           'Um tema de armadilhas acrescenta um sistema de jogo: ataques, salvaguardas, dano e procuras passivas.',
-          'Instale o tema do seu sistema. Sem tema, o tema predefinido limita-se a mostrar a mensagem.',
+          'Escolha o tema do seu jogo na definição Tema de armadilhas. Integrados: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte e World of Darkness (clássico). Nenhum limita-se a mostrar a mensagem.',
           'As definições do tema aparecem no TrapMaker, em Tema.',
-          "Os temas escritos para o It's a Trap! 3 continuam a funcionar.",
+          "Automático usa um Mod de tema que instalou por si, por isso os temas escritos para o It's a Trap! 3 continuam a funcionar. Se não houver nenhum, Automático usa o tema integrado que o seu jogo usava com o It's a Trap! 3.",
+          "Os temas integrados comunicam o resultado de cada vítima, por isso as ações podem esperar um acerto, uma falha ou uma salvaguarda. Burn Bryte e World of Darkness não lançam dados contra a vítima, por isso o resultado deles é Afetado. Os Mods de tema escritos para o It's a Trap! 3 não comunicam resultados: com eles, defina Executar quando como Sempre.",
         ],
       },
       keywords: {
@@ -11764,6 +12121,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'O que faz',
         rows: {
           language: 'Idioma dos cartões do chat e dos folhetos.',
+          theme:
+            'As regras do seu sistema de jogo para ataques, salvaguardas, dano e procuras passivas. Automático usa um Mod de tema que instalou à parte.',
           announcer: 'Nome mostrado nas mensagens das armadilhas no chat.',
           indicator:
             'Como é marcada uma armadilha detetada: um círculo e ping, só um ping ou nada.',
@@ -11849,11 +12208,15 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Selecione um token e clique na macro {macro} (ou digite !itsatrap trapmaker) para transformá-lo em armadilha. Digite !itsatrap para abrir o menu.',
       upgraded:
-        'Atualizado para {version}. Suas armadilhas mantêm as configurações. Novidades: rearmar, redefinir detecção, ações de cenário, alvos para TokenMod e comandos de API, e verificação de linhas de gatilho e formas.',
+        'Atualizado para {version}. Suas armadilhas mantêm as configurações. Novidades: rearmar, redefinir detecção, ações de cenário, alvos para TokenMod e comandos de API, verificação de linhas de gatilho e formas, e temas de armadilhas integrados (escolha o seu em Configurações).',
       missingDependencies:
         "O It's a Trap! precisa destes Mods, que não estão instalados: {mods}. Instale-os pela biblioteca de Mods.",
       madeTrap:
         'Este token agora é uma armadilha. Ele foi movido para a camada do Mestre e recebeu o marcador de teia.',
+      themeNeeds:
+        'O tema de armadilhas {theme} precisa destes Mods, que não estão instalados: {mods}. Instale-os pela biblioteca de Mods.',
+      chooseTheme:
+        'Escolha o tema de armadilhas do seu jogo em Configurações (!itsatrap settings).',
       notSaved: 'Não salvo.',
       savedWithWarnings: 'Salvo, mas confira isto:',
       rearmed:
@@ -12194,6 +12557,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Idioma',
+      theme: 'Tema de armadilhas',
       announcer: 'Nome do anunciante',
       indicator: 'Marcador de armadilha percebida',
       indicatorColour: 'Cor do marcador (#rrggbb)',
@@ -12203,6 +12567,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Armadilhas com atraso após reinício',
     },
     settingValues: {
+      theme: {
+        auto: 'Automático (um Mod de tema que você instalou)',
+        none: 'Nenhum (só a mensagem)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (clássico)',
+      },
       indicator: {
         circle: 'Círculo e ping',
         ping: 'Só ping',
@@ -12348,7 +12724,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: altera os tokens que a armadilha tem como alvo (marcadores, barras, luz).',
           'TaskAutomation: inicia uma tarefa uma vez por ativação. A tarefa deve rodar como serviço do Mestre. A armadilha, o token que a acionou e os tokens afetados são passados para ela.',
           'Condition Tracker 1.3.0 ou posterior: adiciona uma condição a cada token afetado.',
-          'Locksmith: vincula uma armadilha a uma porta ou janela trancada. Uma abertura que falha por pelo menos a margem a dispara.',
+          'Locksmith 1.0.2 ou posterior: vincula uma armadilha a uma porta ou janela trancada. Uma abertura que falha por pelo menos a margem a dispara.',
           'ScriptCards: chame um script com a ação de comandos de API e passe IDs com as palavras-chave.',
           'Combat Encounter Director 1.0.4 ou posterior: revela, oculta ou reforça tokens escolhidos com um comando de API como !ced reveal --ids TARGET_ID.',
           'Areas of Effect e KABOOM: aparecem quando estão instalados.',
@@ -12358,9 +12734,10 @@ const ItsaTrapMod = (() => {
         heading: 'Temas de armadilhas',
         points: [
           'Um tema de armadilhas acrescenta um sistema de jogo: ataques, testes de resistência, dano e buscas passivas.',
-          'Instale o tema do seu sistema. Sem um tema, o tema padrão só mostra a mensagem.',
+          'Escolha o tema do seu jogo na configuração Tema de armadilhas. Integrados: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte e World of Darkness (clássico). Nenhum só mostra a mensagem.',
           'As configurações do tema aparecem no TrapMaker em Tema.',
-          "Temas escritos para o It's a Trap! 3 continuam funcionando.",
+          "Automático usa um Mod de tema que você mesmo instalou, então temas escritos para o It's a Trap! 3 continuam funcionando. Se não houver nenhum, Automático usa o tema integrado que seu jogo usava com o It's a Trap! 3.",
+          "Os temas integrados informam o resultado de cada vítima, então as ações podem esperar um acerto, um erro ou uma salvaguarda. Burn Bryte e World of Darkness não rolam contra a vítima, então o resultado deles é Afetado. Mods de tema escritos para o It's a Trap! 3 não informam resultados: com eles, defina Executar quando como Sempre.",
         ],
       },
       keywords: {
@@ -12396,6 +12773,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'O que faz',
         rows: {
           language: 'Idioma dos cartões do chat e dos folhetos.',
+          theme:
+            'As regras do seu sistema de jogo para ataques, testes de resistência, dano e buscas passivas. Automático usa um Mod de tema que você instalou à parte.',
           announcer: 'Nome exibido nas mensagens de armadilha no chat.',
           indicator:
             'Como uma armadilha percebida é marcada: um círculo e ping, só um ping ou nada.',
@@ -12481,10 +12860,13 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Выберите жетон и нажмите макрос {macro} (или введите !itsatrap trapmaker), чтобы сделать его ловушкой. Введите !itsatrap, чтобы открыть меню.',
       upgraded:
-        'Обновлено до версии {version}. Ловушки сохраняют свои настройки. Новое: перезарядка, сброс обнаружения, действия с декорациями, цели для TokenMod и API-команд, а также проверка линий срабатывания и фигур.',
+        'Обновлено до версии {version}. Ловушки сохраняют свои настройки. Новое: перезарядка, сброс обнаружения, действия с декорациями, цели для TokenMod и API-команд, проверка линий срабатывания и фигур, а также встроенные темы ловушек (выберите свою в «Настройках»).',
       missingDependencies:
         "It's a Trap! нужны эти Mod, которые не установлены: {mods}. Установите их из библиотеки Mod.",
       madeTrap: 'Этот жетон теперь ловушка. Он перемещён на слой ГМ и получил метку паутины.',
+      themeNeeds:
+        'Теме ловушек {theme} нужны эти Mod, которые не установлены: {mods}. Установите их из библиотеки Mod.',
+      chooseTheme: 'Выберите тему ловушек для своей игры в «Настройках» (!itsatrap settings).',
       notSaved: 'Не сохранено.',
       savedWithWarnings: 'Сохранено, но проверьте следующее:',
       rearmed:
@@ -12819,6 +13201,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Язык',
+      theme: 'Тема ловушек',
       announcer: 'Имя объявляющего',
       indicator: 'Метка обнаруженной ловушки',
       indicatorColour: 'Цвет метки (#rrggbb)',
@@ -12828,6 +13211,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Отложенные ловушки после перезапуска',
     },
     settingValues: {
+      theme: {
+        auto: 'Авто (установленный Mod темы)',
+        none: 'Нет (только сообщение)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (классический)',
+      },
       indicator: {
         circle: 'Круг и пинг',
         ping: 'Только пинг',
@@ -12971,7 +13366,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: изменяет жетоны, на которые нацелена ловушка (метки, полосы, свет).',
           'TaskAutomation: запускает задачу один раз за срабатывание. Задача должна выполняться как служба ГМ. Ей передаются ловушка, задевший жетон и затронутые жетоны.',
           'Condition Tracker 1.3.0 или новее: добавляет состояние каждому затронутому жетону.',
-          'Locksmith: связывает ловушку с запертой дверью или окном. Проваленный взлом не меньше чем на заданный запас приводит её в действие.',
+          'Locksmith 1.0.2 или новее: связывает ловушку с запертой дверью или окном. Проваленный взлом не меньше чем на заданный запас приводит её в действие.',
           'ScriptCards: вызывайте скрипт действием API-команд и передавайте ID через ключевые слова.',
           'Combat Encounter Director 1.0.4 или новее: раскрывает, скрывает или усиливает выбранные жетоны API-командой, например !ced reveal --ids TARGET_ID.',
           'Areas of Effect и KABOOM: показываются, если установлены.',
@@ -12981,9 +13376,10 @@ const ItsaTrapMod = (() => {
         heading: 'Темы ловушек',
         points: [
           'Тема ловушек добавляет игровую систему: атаки, спасброски, урон и пассивный поиск.',
-          'Установите тему для своей системы. Без неё тема по умолчанию просто показывает сообщение.',
+          'Выберите тему для своей игры в настройке «Тема ловушек». Встроенные: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte и World of Darkness (классический). «Нет» просто показывает сообщение.',
           'Настройки темы находятся в TrapMaker в разделе «Тема».',
-          "Темы, написанные для It's a Trap! 3, продолжают работать.",
+          "«Авто» использует Mod темы, установленный вами самостоятельно, поэтому темы, написанные для It's a Trap! 3, продолжают работать. Без него «Авто» использует встроенную тему, которую ваша игра использовала с It's a Trap! 3.",
+          "Встроенные темы сообщают результат каждой жертвы, поэтому действия могут ждать попадания, промаха или спасброска. Burn Bryte и World of Darkness не бросают кости против жертвы, поэтому их результат — «Затронут». Mod тем, написанные для It's a Trap! 3, не сообщают результатов: с ними выберите для «Выполнять когда» значение «Всегда».",
         ],
       },
       keywords: {
@@ -13018,6 +13414,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'Что делает',
         rows: {
           language: 'Язык карточек в чате и раздаток.',
+          theme:
+            'Правила вашей игровой системы для атак, спасбросков, урона и пассивного поиска. «Авто» использует Mod темы, установленный отдельно.',
           announcer: 'Имя, под которым сообщения ловушек показываются в чате.',
           indicator: 'Как отмечается обнаруженная ловушка: круг и пинг, только пинг или никак.',
           indicatorColour: 'Цвет круга обнаруженной ловушки.',
@@ -13103,11 +13501,14 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Selecciona una ficha y haz clic en la macro {macro} (o escribe !itsatrap trapmaker) para convertirla en trampa. Escribe !itsatrap para ver el menú.',
       upgraded:
-        'Actualizado a {version}. Tus trampas conservan sus ajustes. Novedades: rearmar, restablecer la detección, acciones de escenario, objetivos para TokenMod y comandos de API, y revisiones de líneas de activación y formas.',
+        'Actualizado a {version}. Tus trampas conservan sus ajustes. Novedades: rearmar, restablecer la detección, acciones de escenario, objetivos para TokenMod y comandos de API, revisiones de líneas de activación y formas, y temas de trampas integrados (elige el tuyo en Ajustes).',
       missingDependencies:
         "It's a Trap! necesita estos Mods, que no están instalados: {mods}. Instálalos desde la biblioteca de Mods.",
       madeTrap:
         'Esta ficha ahora es una trampa. Se ha movido a la capa del GM y tiene el marcador de telaraña.',
+      themeNeeds:
+        'El tema de trampas {theme} necesita estos Mods, que no están instalados: {mods}. Instálalos desde la biblioteca de Mods.',
+      chooseTheme: 'Elige el tema de trampas de tu juego en Ajustes (!itsatrap settings).',
       notSaved: 'No se ha guardado.',
       savedWithWarnings: 'Guardado, pero revisa esto:',
       rearmed:
@@ -13445,6 +13846,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Idioma',
+      theme: 'Tema de trampas',
       announcer: 'Nombre del anunciador',
       indicator: 'Marcador de trampa descubierta',
       indicatorColour: 'Color del marcador (#rrggbb)',
@@ -13454,6 +13856,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Trampas retardadas tras un reinicio',
     },
     settingValues: {
+      theme: {
+        auto: 'Automático (un Mod de tema que instalaste)',
+        none: 'Ninguno (solo el mensaje)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (clásico)',
+      },
       indicator: {
         circle: 'Círculo y ping',
         ping: 'Solo ping',
@@ -13597,7 +14011,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: cambia las fichas a las que apunta la trampa (marcadores, barras, luz).',
           'TaskAutomation: inicia una tarea una vez por activación. La tarea debe ejecutarse como servicio del GM. Se le pasan la trampa, el activador y las fichas afectadas.',
           'Condition Tracker 1.3.0 o posterior: añade una condición a cada ficha afectada.',
-          'Locksmith: enlaza una trampa con una puerta o ventana cerrada con llave. Un intento de apertura que falla por al menos el margen la hace saltar.',
+          'Locksmith 1.0.2 o posterior: enlaza una trampa con una puerta o ventana cerrada con llave. Un intento de apertura que falla por al menos el margen la hace saltar.',
           'ScriptCards: llama a un script con la acción de comandos de API y pasa los ID con las palabras clave.',
           'Combat Encounter Director 1.0.4 o posterior: revela, oculta o refuerza las fichas elegidas con un comando de API como !ced reveal --ids TARGET_ID.',
           'Areas of Effect y KABOOM: se muestran si están instalados.',
@@ -13607,9 +14021,10 @@ const ItsaTrapMod = (() => {
         heading: 'Temas de trampas',
         points: [
           'Un tema de trampas añade un sistema de juego: ataques, salvaciones, daño y búsquedas pasivas.',
-          'Instala el tema de tu sistema. Sin ninguno, el tema predeterminado solo muestra el mensaje.',
+          'Elige el tema de tu juego con el ajuste Tema de trampas. Integrados: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte y World of Darkness (clásico). Ninguno solo muestra el mensaje.',
           'Los ajustes del tema aparecen en TrapMaker bajo Tema.',
-          "Los temas escritos para It's a Trap! 3 siguen funcionando.",
+          "Automático usa un Mod de tema que instalaste tú mismo, así que los temas escritos para It's a Trap! 3 siguen funcionando. Si no hay ninguno, Automático usa el tema integrado que tu partida usaba con It's a Trap! 3.",
+          "Los temas integrados informan del resultado de cada víctima, así que las acciones pueden esperar un impacto, un fallo o una salvación. Burn Bryte y World of Darkness no tiran contra la víctima, así que su resultado es Afectada. Los Mods de tema escritos para It's a Trap! 3 no informan de resultados: con ellos, pon Ejecutar cuando en Siempre.",
         ],
       },
       keywords: {
@@ -13645,6 +14060,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'Qué hace',
         rows: {
           language: 'Idioma de las tarjetas del chat y de los documentos.',
+          theme:
+            'Las reglas de tu sistema de juego para ataques, salvaciones, daño y búsquedas pasivas. Automático usa un Mod de tema que instalaste aparte.',
           announcer: 'Nombre que aparece en los mensajes de trampas del chat.',
           indicator:
             'Cómo se marca una trampa descubierta: con un círculo y ping, solo con ping o de ninguna forma.',
@@ -13730,11 +14147,14 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Markera en token och klicka på makrot {macro} (eller skriv !itsatrap trapmaker) för att göra den till en fälla. Skriv !itsatrap för menyn.',
       upgraded:
-        'Uppdaterad till {version}. Dina fällor behåller sina inställningar. Nytt: gillra om, återställ upptäckt, kulissåtgärder, mål för TokenMod och API-kommandon samt kontroller av utlösarlinjer och former.',
+        'Uppdaterad till {version}. Dina fällor behåller sina inställningar. Nytt: gillra om, återställ upptäckt, kulissåtgärder, mål för TokenMod och API-kommandon, kontroller av utlösarlinjer och former samt inbyggda fällteman (välj ditt under Inställningar).',
       missingDependencies:
         "It's a Trap! behöver dessa Mods, som inte är installerade: {mods}. Installera dem från Mod-biblioteket.",
       madeTrap:
         'Den här token är nu en fälla. Den har flyttats till SL-lagret och fått spindelnätsmarkören.',
+      themeNeeds:
+        'Fälltemat {theme} behöver dessa Mods, som inte är installerade: {mods}. Installera dem från Mod-biblioteket.',
+      chooseTheme: 'Välj fälltemat för ditt spel under Inställningar (!itsatrap settings).',
       notSaved: 'Inte sparad.',
       savedWithWarnings: 'Sparad, men kontrollera detta:',
       rearmed:
@@ -14065,6 +14485,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Språk',
+      theme: 'Fälltema',
       announcer: 'Utroparens namn',
       indicator: 'Markör för upptäckt fälla',
       indicatorColour: 'Markörfärg (#rrggbb)',
@@ -14074,6 +14495,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Fördröjda fällor efter omstart',
     },
     settingValues: {
+      theme: {
+        auto: 'Auto (en tema-Mod du har installerat)',
+        none: 'Inget (bara meddelandet)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (klassisk)',
+      },
       indicator: {
         circle: 'Cirkel och ping',
         ping: 'Bara ping',
@@ -14217,7 +14650,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: ändra de tokens som fällan riktar sig mot (markörer, staplar, ljus).',
           'TaskAutomation: starta en uppgift en gång per utlösning. Uppgiften måste köras som en SL-tjänst. Fällan, den utlösande token och de påverkade tokens skickas till den.',
           'Condition Tracker 1.3.0 eller senare: lägg ett tillstånd på varje påverkad token.',
-          'Locksmith: länka en fälla till en låst dörr eller ett låst fönster. En dyrkning som misslyckas med minst marginalen utlöser den.',
+          'Locksmith 1.0.2 eller senare: länka en fälla till en låst dörr eller ett låst fönster. En dyrkning som misslyckas med minst marginalen utlöser den.',
           'ScriptCards: anropa ett skript med åtgärden API-kommandon och skicka ID:n med nyckelorden.',
           'Combat Encounter Director 1.0.4 eller senare: avslöja, dölj eller förstärk valda tokens med ett API-kommando som !ced reveal --ids TARGET_ID.',
           'Areas of Effect och KABOOM: visas när de är installerade.',
@@ -14227,9 +14660,10 @@ const ItsaTrapMod = (() => {
         heading: 'Fällteman',
         points: [
           'Ett fälltema lägger till ett spelsystem: attacker, räddningsslag, skada och passiva sökningar.',
-          'Installera temat för ditt system. Utan ett tema visar standardtemat bara meddelandet.',
+          'Välj tema för ditt spel med inställningen Fälltema. Inbyggda: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte och World of Darkness (klassisk). Inget visar bara meddelandet.',
           'Temainställningarna finns i TrapMaker under Tema.',
-          "Teman skrivna för It's a Trap! 3 fortsätter att fungera.",
+          "Auto använder en tema-Mod som du har installerat själv, så teman skrivna för It's a Trap! 3 fortsätter att fungera. Utan en sådan använder Auto det inbyggda tema som ditt spel använde med It's a Trap! 3.",
+          "Inbyggda teman rapporterar varje offers resultat, så åtgärder kan vänta på en träff, en miss eller ett räddningsslag. Burn Bryte och World of Darkness slår inte mot offret, så deras resultat är Påverkad. Tema-Mods skrivna för It's a Trap! 3 rapporterar inga resultat: med dem ska Kör när stå på Alltid.",
         ],
       },
       keywords: {
@@ -14263,6 +14697,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'Vad den gör',
         rows: {
           language: 'Språk för chattkort och handouts.',
+          theme:
+            'Ditt spelsystems regler för attacker, räddningsslag, skada och passiva sökningar. Auto använder en tema-Mod som du har installerat separat.',
           announcer: 'Namn som visas på fällmeddelanden i chatten.',
           indicator: 'Hur en upptäckt fälla markeras: cirkel och ping, bara ping eller inget.',
           indicatorColour: 'Färg på cirkeln för upptäckt fälla.',
@@ -14347,10 +14783,13 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Bir token seçin ve tuzağa çevirmek için {macro} makrosuna tıklayın (ya da !itsatrap trapmaker yazın). Menü için !itsatrap yazın.',
       upgraded:
-        '{version} sürümüne güncellendi. Tuzaklarınız ayarlarını korur. Yeni: yeniden kurma, fark edilmeyi sıfırlama, dekor eylemleri, TokenMod ve API komutları için hedefler, tetik çizgileri ile şekiller için denetimler.',
+        "{version} sürümüne güncellendi. Tuzaklarınız ayarlarını korur. Yeni: yeniden kurma, fark edilmeyi sıfırlama, dekor eylemleri, TokenMod ve API komutları için hedefler, tetik çizgileri ile şekiller için denetimler ve yerleşik tuzak temaları (kendinizinkini Ayarlar'dan seçin).",
       missingDependencies:
         "It's a Trap! şu Mod'lara ihtiyaç duyuyor ama kurulu değiller: {mods}. Onları Mod kitaplığından kurun.",
       madeTrap: 'Bu token artık bir tuzak. GM katmanına taşındı ve örümcek ağı işaretini aldı.',
+      themeNeeds:
+        "{theme} tuzak teması şu Mod'lara ihtiyaç duyuyor ama kurulu değiller: {mods}. Onları Mod kitaplığından kurun.",
+      chooseTheme: "Oyununuzun tuzak temasını Ayarlar'dan seçin (!itsatrap settings).",
       notSaved: 'Kaydedilmedi.',
       savedWithWarnings: 'Kaydedildi, ancak şunu kontrol edin:',
       rearmed:
@@ -14683,6 +15122,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Dil',
+      theme: 'Tuzak teması',
       announcer: 'Duyurucu adı',
       indicator: 'Fark edilen tuzak işareti',
       indicatorColour: 'İşaret rengi (#rrggbb)',
@@ -14692,6 +15132,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Yeniden başlatma sonrası gecikmeli tuzaklar',
     },
     settingValues: {
+      theme: {
+        auto: "Otomatik (kurduğunuz bir tema Mod'u)",
+        none: 'Hiçbiri (yalnızca mesaj)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (klasik)',
+      },
       indicator: {
         circle: 'Çember ve ping',
         ping: 'Yalnızca ping',
@@ -14834,7 +15286,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: tuzağın hedeflediği tokenleri değiştirir (işaretler, çubuklar, ışık).',
           'TaskAutomation: her tetiklenmede bir kez bir görev başlatır. Görev bir GM hizmeti olarak çalışmalıdır. Tuzak, tetikleyen ve etkilenen tokenler ona iletilir.',
           'Condition Tracker 1.3.0 veya üstü: etkilenen her tokene bir durum ekler.',
-          'Locksmith: bir tuzağı kilitli bir kapıya ya da pencereye bağlar. En az belirlenen farkla başarısız bir maymuncuk denemesi onu tetikler.',
+          'Locksmith 1.0.2 veya üstü: bir tuzağı kilitli bir kapıya ya da pencereye bağlar. En az belirlenen farkla başarısız bir maymuncuk denemesi onu tetikler.',
           'ScriptCards: API komutları eylemiyle bir betik çağırın ve kimlikleri anahtar sözcüklerle iletin.',
           'Combat Encounter Director 1.0.4 veya üstü: !ced reveal --ids TARGET_ID gibi bir API komutuyla seçilen tokenleri açığa çıkarır, gizler veya takviye eder.',
           'Areas of Effect ve KABOOM: kurulu olduklarında gösterilir.',
@@ -14844,9 +15296,10 @@ const ItsaTrapMod = (() => {
         heading: 'Tuzak temaları',
         points: [
           'Bir tuzak teması bir oyun sistemi ekler: saldırılar, kurtulma zarları, hasar ve pasif aramalar.',
-          'Sisteminizin temasını kurun. Tema yoksa varsayılan tema yalnızca mesajı gösterir.',
+          'Oyununuzun temasını Tuzak teması ayarıyla seçin. Yerleşik: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte ve World of Darkness (klasik). Hiçbiri yalnızca mesajı gösterir.',
           'Tema ayarları TrapMaker içinde Tema bölümünde görünür.',
-          "It's a Trap! 3 için yazılmış temalar çalışmaya devam eder.",
+          "Otomatik, kendiniz kurduğunuz bir tema Mod'unu kullanır; böylece It's a Trap! 3 için yazılmış temalar çalışmaya devam eder. Böyle bir Mod yoksa Otomatik, oyununuzun It's a Trap! 3 ile kullandığı yerleşik temayı kullanır.",
+          "Yerleşik temalar her kurbanın sonucunu bildirir, böylece eylemler isabet, ıskalama veya kurtulma için bekleyebilir. Burn Bryte ve World of Darkness kurbana karşı zar atmaz, bu yüzden sonuçları Etkilendi olur. It's a Trap! 3 için yazılmış tema Mod'ları sonuç bildirmez: onlarla Şu durumda çalıştır seçeneğini Her zaman yapın.",
         ],
       },
       keywords: {
@@ -14882,6 +15335,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'Ne yapar',
         rows: {
           language: 'Sohbet kartlarının ve el notlarının dili.',
+          theme:
+            "Oyun sisteminizin saldırılar, kurtulma zarları, hasar ve pasif aramalar için kuralları. Otomatik, ayrıca kurduğunuz bir tema Mod'unu kullanır.",
           announcer: 'Sohbetteki tuzak mesajlarında gösterilen ad.',
           indicator:
             'Fark edilen bir tuzağın nasıl işaretlendiği: çember ve ping, yalnızca ping ya da hiçbiri.',
@@ -14966,10 +15421,13 @@ const ItsaTrapMod = (() => {
       readyHint:
         'Виберіть токен і натисніть макрос {macro} (або введіть !itsatrap trapmaker), щоб зробити його пасткою. Введіть !itsatrap, щоб відкрити меню.',
       upgraded:
-        'Оновлено до {version}. Ваші пастки зберігають свої налаштування. Нове: перезарядка, скидання виявлення, дії з декораціями, цілі для TokenMod і команд API, а також перевірки ліній спрацювання та фігур.',
+        'Оновлено до {version}. Ваші пастки зберігають свої налаштування. Нове: перезарядка, скидання виявлення, дії з декораціями, цілі для TokenMod і команд API, перевірки ліній спрацювання та фігур, а також вбудовані теми пасток (виберіть свою в «Налаштуваннях»).',
       missingDependencies:
         "It's a Trap! потребує цих Mod, які не встановлено: {mods}. Установіть їх із бібліотеки Mod.",
       madeTrap: 'Цей токен тепер пастка. Його перенесено на шар GM і позначено маркером павутини.',
+      themeNeeds:
+        'Тема пасток {theme} потребує цих Mod, які не встановлено: {mods}. Установіть їх із бібліотеки Mod.',
+      chooseTheme: 'Виберіть тему пасток для своєї гри в «Налаштуваннях» (!itsatrap settings).',
       notSaved: 'Не збережено.',
       savedWithWarnings: 'Збережено, але перевірте ось що:',
       rearmed:
@@ -15299,6 +15757,7 @@ const ItsaTrapMod = (() => {
     },
     settings: {
       language: 'Мова',
+      theme: 'Тема пасток',
       announcer: 'Ім’я оповідача',
       indicator: 'Позначка помітненої пастки',
       indicatorColour: 'Колір позначки (#rrggbb)',
@@ -15308,6 +15767,18 @@ const ItsaTrapMod = (() => {
       restartDelayed: 'Відкладені пастки після перезапуску',
     },
     settingValues: {
+      theme: {
+        auto: 'Авто (установлений Mod теми)',
+        none: 'Немає (лише повідомлення)',
+        dnd5e: 'D&D 5E',
+        pathfinder: 'Pathfinder',
+        starfinder: 'Starfinder',
+        dnd35: 'D&D 3.5',
+        gammaworld7: 'Gamma World 7E',
+        rim4: 'Roleplaying is Magic 4E',
+        burnbryte: 'Burn Bryte',
+        wodclassic: 'World of Darkness (класичний)',
+      },
       indicator: {
         circle: 'Коло і пінг',
         ping: 'Лише пінг',
@@ -15452,7 +15923,7 @@ const ItsaTrapMod = (() => {
           'TokenMod: змінює токени, на які націлена пастка (маркери, смуги, світло).',
           'TaskAutomation: запускає завдання раз за спрацювання. Завдання має працювати як служба GM. Йому передаються пастка, токен, що її активував, і уражені токени.',
           'Condition Tracker 1.3.0 або новіший: додає стан кожному ураженому токену.',
-          'Locksmith: пов’язує пастку із замкненими дверима чи вікном. Невдалий злам щонайменше на задану різницю активує її.',
+          'Locksmith 1.0.2 або новіший: пов’язує пастку із замкненими дверима чи вікном. Невдалий злам щонайменше на задану різницю активує її.',
           'ScriptCards: викликайте скрипт дією «Команди API» й передавайте ID ключовими словами.',
           'Combat Encounter Director 1.0.4 або новіший: відкриває, приховує або підсилює вибрані токени командою API, наприклад !ced reveal --ids TARGET_ID.',
           'Areas of Effect і KABOOM: показуються, коли встановлені.',
@@ -15462,9 +15933,10 @@ const ItsaTrapMod = (() => {
         heading: 'Теми пасток',
         points: [
           'Тема пасток додає ігрову систему: атаки, рятівні кидки, шкоду й пасивний пошук.',
-          'Установіть тему для своєї системи. Без неї типова тема лише показує повідомлення.',
+          'Виберіть тему для своєї гри в налаштуванні «Тема пасток». Вбудовані: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte і World of Darkness (класичний). «Немає» лише показує повідомлення.',
           'Налаштування теми з’являються в TrapMaker у розділі «Тема».',
-          "Теми, написані для It's a Trap! 3, і далі працюють.",
+          "«Авто» використовує Mod теми, установлений вами самостійно, тож теми, написані для It's a Trap! 3, і далі працюють. Без нього «Авто» використовує вбудовану тему, яку ваша гра використовувала з It's a Trap! 3.",
+          "Вбудовані теми повідомляють результат кожної жертви, тож дії можуть чекати на влучання, промах або рятівний кидок. Burn Bryte і World of Darkness не кидають кості проти жертви, тож їхній результат — «Зазнав дії». Mod тем, написані для It's a Trap! 3, не повідомляють результатів: із ними встановіть «Виконати коли» на «Завжди».",
         ],
       },
       keywords: {
@@ -15500,6 +15972,8 @@ const ItsaTrapMod = (() => {
         colDesc: 'Що робить',
         rows: {
           language: 'Мова карток у чаті та роздаткових матеріалів.',
+          theme:
+            'Правила вашої ігрової системи для атак, рятівних кидків, шкоди й пасивного пошуку. «Авто» використовує Mod теми, установлений окремо.',
           announcer: 'Ім’я, що показується в повідомленнях пасток у чаті.',
           indicator: 'Як позначається помічена пастка: коло й пінг, лише пінг або нічого.',
           indicatorColour: 'Колір кола помітненої пастки.',
@@ -16650,8 +17124,9 @@ const ItsaTrapMod = (() => {
   // - Condition Tracker: 1.3.0 and later publish ConditionTracker.apply (and
   //   addCondition, the same function). Its chat command only accepts GMs, so
   //   earlier versions cannot take conditions from a Mod.
-  // - Locksmith: has no callback yet. It (or any Mod) reports a failed pick with
-  //   ItsATrap.lockPickFailed(), which fires the traps linked to that lock.
+  // - Locksmith: 1.0.2 and later report a failed pick with
+  //   ItsATrap.lockPickFailed() (any Mod can), which fires the armed traps
+  //   linked to that lock.
 
   /**
    * Returns which companions are installed and usable.
@@ -17569,14 +18044,21 @@ const ItsaTrapMod = (() => {
     }
   }
 
-  // The registered trap themes. The last theme registered is used, as in 3.x,
-  // so installing a system theme replaces the default one.
+  // The trap themes. The Theme setting chooses one:
+  // - auto: the last theme a Mod registered, as in 3.x, so a separately
+  //   installed theme Mod is used; with none, the built-in theme whose 3.x
+  //   saved settings the game has (its theme Mod was removed), else the
+  //   default theme;
+  // - none: the default theme, which only shows the message;
+  // - a built-in theme's ID: that theme. Built-in themes are installed the
+  //   first time they are chosen, so an unused one adds no events or state.
 
   const themes = {};
   let current = 'default';
+  const builtins = new Map();
 
   /**
-   * Registers a trap theme and makes it the one in use.
+   * Registers a trap theme. Under Auto it becomes the one in use.
    *
    * @param {object} theme Trap theme with a name.
    * @returns {void}
@@ -17591,11 +18073,124 @@ const ItsaTrapMod = (() => {
   }
 
   /**
-   * Returns the theme in use, or the default theme.
+   * Adds a built-in theme.
+   *
+   * @param {string} id Setting value.
+   * @param {Function} install Installs it: install({ on, ItsATrap, globalconfig }).
+   * @param {object} [needs] Global names it needs, mapped to the Mod that provides them.
+   * @param {string} [stateKey] The state key its 3.x theme Mod saved settings under.
+   * @returns {void}
+   */
+  function addBuiltinTheme(id, install, needs = {}, stateKey = null) {
+    builtins.set(id, { install, needs, stateKey, theme: null });
+  }
+
+  /**
+   * Finds the built-in theme whose 3.x theme Mod left settings in this game.
+   *
+   * @returns {string|null} Built-in theme ID.
+   */
+  function legacyThemeId() {
+    for (const [id, entry] of builtins) {
+      if (entry.stateKey && typeof state !== 'undefined' && state[entry.stateKey]) {
+        return id;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * The built-in theme IDs, in the order they were added.
+   *
+   * @returns {string[]} IDs.
+   */
+  function builtinThemeIds() {
+    return [...builtins.keys()];
+  }
+
+  /**
+   * Lists the Mods a built-in theme needs that are not installed.
+   *
+   * @param {string} id Built-in theme ID.
+   * @returns {string[]} Mod names.
+   */
+  function missingThemeMods(id) {
+    const entry = builtins.get(id);
+    if (!entry) {
+      return [];
+    }
+    return Object.entries(entry.needs)
+      .filter(([name]) => typeof globalThis[name] === 'undefined')
+      .map(([, mod]) => mod);
+  }
+
+  /**
+   * Installs a built-in theme once and returns it. Its code runs with an `on`
+   * that runs its ready handler straight away (Roll20 is already ready) and an
+   * API whose registerTheme hands the theme back instead of making it current.
+   *
+   * @param {string} id Built-in theme ID.
+   * @returns {object|null} Theme, or null when it could not be installed.
+   */
+  function loadBuiltinTheme(id) {
+    const entry = builtins.get(id);
+    if (!entry) {
+      return null;
+    }
+    if (entry.theme) {
+      return entry.theme;
+    }
+    const readies = [];
+    let made = null;
+    const env = {
+      on: (event, fn) => (event === 'ready' ? readies.push(fn) : on(event, fn)),
+      ItsATrap: {
+        ...globalThis.ItsATrap,
+        registerTheme: (theme) => {
+          made = theme;
+        },
+      },
+      globalconfig: typeof globalconfig !== 'undefined' ? globalconfig : undefined,
+    };
+    try {
+      entry.install(env);
+      for (const fn of readies) {
+        fn();
+      }
+    } catch (e) {
+      log(`It's A Trap!: the built-in ${id} theme failed to start: ${e?.stack || e}`);
+      return null;
+    }
+    entry.theme = made;
+    if (made) {
+      log(`It's A Trap!: Using the built-in TrapTheme - ${made.name}.`);
+    }
+    return made;
+  }
+
+  /**
+   * Returns the theme in use (see the top of this file).
    *
    * @returns {object} Trap theme.
    */
   function getTheme() {
+    const choice = getSettings().theme;
+    if (choice === 'none') {
+      return themes.default;
+    }
+    if (choice && choice !== 'auto') {
+      const theme = loadBuiltinTheme(choice);
+      if (theme) {
+        return theme;
+      }
+    }
+    if (current === 'default' && choice !== 'none') {
+      const legacy = legacyThemeId();
+      const theme = legacy && loadBuiltinTheme(legacy);
+      if (theme) {
+        return theme;
+      }
+    }
     return themes[current] || themes.default;
   }
 
@@ -19023,6 +19618,95 @@ const ItsaTrapMod = (() => {
     activateChained(trap, config, { ...activation, chain: [trap.id] });
   }
 
+  // Rolling dice in the sandbox and checking dice expressions typed in TrapMaker.
+
+  /**
+   * Rolls a dice expression without posting it to chat.
+   *
+   * @param {string} expr Dice expression, such as "2d6+3".
+   * @returns {Promise<object>} Roll20's roll results ({total, rolls, ...}).
+   */
+  function rollExpression(expr) {
+    return new Promise((resolve, reject) => {
+      try {
+        sendChat('ItsATrap', `/w gm [[${expr}]]`, (msgs) => {
+          try {
+            resolve(msgs[0].inlinerolls[0].results);
+          } catch (err) {
+            reject(new Error(`Could not roll "${expr}": ${err?.message || err}`));
+          }
+        });
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  // Plain dice maths: numbers, NdM with Roll20's common modifiers, + - * / and
+  // brackets, floor/ceil/round/abs. No attribute calls, queries or macros.
+  const TOKEN =
+    /\s*(?:(\d*d(?:\d+|F)(?:(?:kh|kl|dh|dl|k|d|r|ro|cs|cf|!|!!|!p|>|<|=|s|sa|sd)\d*)*)|(\d+(?:\.\d+)?)|(floor|ceil|round|abs)\s*\(|([-+*/()]))/iy;
+
+  /**
+   * Checks a dice expression typed by the GM.
+   *
+   * @param {*} raw Expression.
+   * @returns {{ok: boolean, expr: string, at?: number}} Result; at is where it went wrong.
+   */
+  function checkDice(raw) {
+    const expr = toText(raw);
+    if (!expr) {
+      return { ok: false, expr, at: 0 };
+    }
+    let depth = 0;
+    let expectValue = true;
+    let i = 0;
+    TOKEN.lastIndex = 0;
+    while (i < expr.length) {
+      TOKEN.lastIndex = i;
+      const m = TOKEN.exec(expr);
+      if (!m) {
+        if (/\s/.test(expr[i])) {
+          i++;
+          continue;
+        }
+        return { ok: false, expr, at: i };
+      }
+      const [whole, dice, num, fn, op] = m;
+      if (dice || num) {
+        if (!expectValue) {
+          return { ok: false, expr, at: i };
+        }
+        expectValue = false;
+      } else if (fn) {
+        if (!expectValue) {
+          return { ok: false, expr, at: i };
+        }
+        depth++;
+      } else if (op === '(') {
+        if (!expectValue) {
+          return { ok: false, expr, at: i };
+        }
+        depth++;
+      } else if (op === ')') {
+        if (expectValue || depth === 0) {
+          return { ok: false, expr, at: i };
+        }
+        depth--;
+      } else if (op === '-' || op === '+') {
+        // A sign before a value is fine.
+        expectValue = true;
+      } else {
+        if (expectValue) {
+          return { ok: false, expr, at: i };
+        }
+        expectValue = true;
+      }
+      i += whole.length;
+    }
+    return depth === 0 && !expectValue ? { ok: true, expr } : { ok: false, expr, at: expr.length };
+  }
+
   // Passive detection: characters spotting traps as they move, the circle drawn
   // round a spotted trap, and Reset Detection, which lets the same character
   // spot the trap again.
@@ -19165,6 +19849,4578 @@ const ItsaTrapMod = (() => {
         }
       }
     }
+  }
+
+  // Trap themes: TrapTheme, D20TrapTheme, D20TrapTheme4E (base classes the
+  // system theme Mods extend) and the default theme. Their names, methods and
+  // HTML are kept from 3.x so every published theme keeps working.
+  //
+  // 4.0: the d20 bases roll damage in the sandbox and report each target's
+  // result with effect.reportOutcome(), so companion Mods get hit, miss, save
+  // and damage without reading chat.
+
+  /* global HtmlBuilder, CharSheetUtils */
+
+  /**
+   * Rolls with CharSheetUtils when it is installed (themes expect its result
+   * shape), otherwise in the sandbox directly.
+   *
+   * @param {string} expr Dice expression.
+   * @returns {Promise<object>} Roll results.
+   */
+  function roll(expr) {
+    if (typeof CharSheetUtils !== 'undefined' && CharSheetUtils.rollAsync) {
+      return CharSheetUtils.rollAsync(expr);
+    }
+    return rollExpression(expr);
+  }
+
+  class TrapTheme {
+    /** A sample CSS object for trap HTML messages made with HTML Builder. */
+    static get css() {
+      return {
+        bold: { 'font-weight': 'bold' },
+        critFail: { border: '2px solid #B31515' },
+        critSuccess: { border: '2px solid #3FB315' },
+        hit: { color: '#f00', 'font-weight': 'bold' },
+        miss: { color: '#620', 'font-weight': 'bold' },
+        paddedRow: { padding: '1px 1em' },
+        rollResult: {
+          'background-color': '#FEF68E',
+          cursor: 'help',
+          'font-size': '1.1em',
+          'font-weight': 'bold',
+          padding: '0 3px',
+        },
+        trapMessage: { 'background-color': '#ccc', 'font-style': 'italic' },
+        trapTable: {
+          'background-color': '#fff',
+          border: 'solid 1px #000',
+          'border-collapse': 'separate',
+          'border-radius': '10px',
+          overflow: 'hidden',
+          width: '100%',
+        },
+        trapTableHead: { 'background-color': '#000', color: '#fff', 'font-weight': 'bold' },
+      };
+    }
+
+    get name() {
+      throw new Error('Not implemented.');
+    }
+
+    /**
+     * Activates a TrapEffect: shows the message and automates the system's
+     * trap mechanics.
+     *
+     * @abstract
+     * @param {TrapEffect} effect Effect for one target.
+     */
+    activateEffect(effect) {
+      throw new Error('Not implemented.');
+    }
+
+    /**
+     * Lists the theme's trap properties for TrapMaker.
+     *
+     * @param {object} trap Trap token.
+     * @returns {object[]} Properties.
+     */
+    getThemeProperties(trap) {
+      return [];
+    }
+
+    /**
+     * Builds the message for a character noticing a trap.
+     *
+     * @param {object} character Character (or token).
+     * @param {object} trap Trap token.
+     * @returns {object} HtmlBuilder table.
+     */
+    static htmlNoticeTrap(character, trap) {
+      const content = new HtmlBuilder();
+      const effect = new TrapEffect(trap, character);
+      content.append(
+        '.paddedRow trapMessage',
+        `${character.get('name')} notices a ${effect.type || 'trap'}:`
+      );
+      content.append('.paddedRow', effect.detectMessage || trap.get('name'));
+      return TrapTheme.htmlTable(content, '#000', effect);
+    }
+
+    /**
+     * Wraps content in the trap message table.
+     *
+     * @param {(object|string)} content Content.
+     * @param {string} borderColor Border colour.
+     * @param {TrapEffect} [effect] Effect, for the trap type.
+     * @returns {object} HtmlBuilder table.
+     */
+    static htmlTable(content, borderColor, effect) {
+      const type = (effect && effect.type) || 'trap';
+      const table = new HtmlBuilder('table.trapTable', '', {
+        style: { 'border-color': borderColor },
+      });
+      table
+        .append('thead.trapTableHead', '', { style: { 'background-color': borderColor } })
+        .append('th', `IT'S A ${type.toUpperCase()}!!!`);
+      table
+        .append('tbody')
+        .append('tr')
+        .append('td', content, { style: { padding: '0' } });
+      return table;
+    }
+
+    /**
+     * Changes a theme property for a trap.
+     *
+     * @param {object} trapToken Trap token.
+     * @param {Array} argv Property ID then values.
+     */
+    modifyTrapProperty(trapToken, argv) {
+      // Default: nothing.
+    }
+
+    /**
+     * The system's passive search.
+     *
+     * @abstract
+     * @param {object} trap Trap token.
+     * @param {object} charToken Character's token.
+     */
+    passiveSearch(trap, charToken) {
+      throw new Error('Not implemented.');
+    }
+  }
+
+  /**
+   * Reports a result that has no roll against the target (the built-in themes
+   * for systems without one), or an error.
+   *
+   * @param {TrapEffect} effect Effect.
+   * @param {string} outcome One of OUTCOMES.
+   * @param {object} [extra] Other fields, such as error.
+   * @returns {void}
+   */
+  function reportPlain(effect, outcome, extra = {}) {
+    effect.reportOutcome?.({ outcome, damage: [], ...extra });
+  }
+
+  /**
+   * Reports a d20 result for one target.
+   *
+   * @param {TrapEffect} effect Effect.
+   * @param {object} r Effect results.
+   * @returns {void}
+   */
+  function reportD20(effect, r) {
+    if (!effect.reportOutcome) {
+      return;
+    }
+    let outcome = OUTCOMES.AFFECTED;
+    if (r.attack !== undefined && r.attack !== null && r.roll) {
+      outcome = r.trapHit ? OUTCOMES.HIT : OUTCOMES.MISS;
+    } else if (r.save && r.roll) {
+      outcome = r.trapHit ? OUTCOMES.SAVE_FAILED : OUTCOMES.SAVE_PASSED;
+    }
+    const damage = r.damageRoll ? [{ amount: r.damageRoll.total, type: r.damageType || null }] : [];
+    effect.reportOutcome({
+      outcome,
+      damage,
+      roll: r.roll ? r.roll.total : null,
+      ac: r.ac ?? r.defenseValue ?? null,
+      save: r.save || null,
+      dc: r.saveDC || null,
+    });
+  }
+
+  /**
+   * Rolls the damage a d20 trap deals: full on a hit, half on a miss when the
+   * trap says so.
+   *
+   * @param {object} r Effect results.
+   * @returns {Promise<object>} The same results with damageRoll.
+   */
+  async function rollD20Damage(r) {
+    if (!r.damage || !r.character || r.trapHit === 'AC unknown') {
+      return r;
+    }
+    const hasCheck = !!r.roll;
+    if (!hasCheck) {
+      return r;
+    }
+    try {
+      if (r.trapHit) {
+        r.damageRoll = await roll(r.damage);
+      } else if (r.missHalf) {
+        r.damageRoll = await roll(`floor((${r.damage})/2)`);
+      }
+    } catch {
+      // Fall back to an inline roll in chat.
+      r.damageRoll = undefined;
+    }
+    return r;
+  }
+
+  class D20TrapTheme extends TrapTheme {
+    /** @inheritdoc */
+    activateEffect(effect) {
+      const character = effect.victim ? getObj('character', effect.victim.get('represents')) : null;
+      const results = effect.json;
+      return Promise.resolve()
+        .then(() => {
+          results.character = character;
+          if (character) {
+            if (results.attack) {
+              return this._doTrapAttack(character, results);
+            }
+            if (results.save && results.saveDC) {
+              return this._doTrapSave(character, results);
+            }
+          }
+          return results;
+        })
+        .then((r) => rollD20Damage(r))
+        .then((r) => {
+          reportD20(effect, r);
+          const html = D20TrapTheme.htmlTrapActivation(r);
+          effect.announce(html.toString(TrapTheme.css));
+        })
+        .catch((err) => {
+          effect.reportOutcome?.({ outcome: OUTCOMES.ERROR, error: err?.message || String(err) });
+          reportError(err);
+        });
+    }
+
+    /** Rolls the trap's attack. */
+    _doTrapAttack(character, r) {
+      return Promise.all([this.getAC(character), roll(`1d20 + ${r.attack}`)]).then(([ac, atk]) => {
+        r.ac = ac || 10;
+        r.roll = atk;
+        r.trapHit = atk.total >= r.ac;
+        return r;
+      });
+    }
+
+    /** Rolls the target's saving throw. */
+    _doTrapSave(character, r) {
+      return this.getSaveBonus(character, r.save)
+        .then((bonus) => {
+          r.saveBonus = bonus || 0;
+          return roll(`1d20 + ${r.saveBonus}`);
+        })
+        .then((save) => {
+          r.roll = save;
+          r.trapHit = save.total < r.saveDC;
+          return r;
+        });
+    }
+
+    /** @abstract */
+    getAC(character) {
+      throw new Error('Not implemented.');
+    }
+
+    /** @abstract */
+    getPassivePerception(character) {
+      throw new Error('Not implemented.');
+    }
+
+    /** @abstract */
+    getSaveBonus(character, saveName) {
+      throw new Error('Not implemented.');
+    }
+
+    /** @inheritdoc */
+    getThemeProperties(trapToken) {
+      const e = new TrapEffect(trapToken).json;
+      return [
+        {
+          id: 'attack',
+          name: 'Attack Bonus',
+          desc: "The trap's attack roll bonus vs AC.",
+          value: e.attack || '-',
+        },
+        {
+          id: 'damage',
+          name: 'Damage',
+          desc: "The dice roll expression for the trap's damage.",
+          value: e.damage || '-',
+        },
+        {
+          id: 'missHalf',
+          name: 'Miss - Half Damage',
+          desc: 'Does the trap deal half damage on a miss?',
+          value: e.missHalf ? 'yes' : 'no',
+          options: ['yes', 'no'],
+        },
+        {
+          id: 'save',
+          name: 'Saving Throw',
+          desc: "The trap's saving throw.",
+          value: e.save
+            ? `${e.save} save DC ${e.saveDC}${e.hideSave ? ' (hide results)' : ''}`
+            : 'none',
+          properties: [
+            {
+              id: 'save',
+              name: 'Saving Throw',
+              desc: 'Which saving throw does the trap use?',
+              options: ['none', 'str', 'dex', 'con', 'int', 'wis', 'cha'],
+            },
+            { id: 'dc', name: 'Save DC', desc: 'What is the DC for the saving throw?' },
+            {
+              id: 'hideSave',
+              name: 'Hide Save Result',
+              desc: 'Show the Saving Throw result only to the GM?',
+              options: ['no', 'yes'],
+            },
+          ],
+        },
+        {
+          id: 'spotDC',
+          name: 'Passive Perception DC',
+          desc: 'The passive skill check DC to detect the trap.',
+          value: e.spotDC || '-',
+        },
+      ];
+    }
+
+    /**
+     * Builds a faked inline roll result.
+     *
+     * @param {object} result Roll results.
+     * @param {string} tooltip Tooltip.
+     * @returns {object} HtmlBuilder span.
+     */
+    static htmlRollResult(result, tooltip) {
+      const d20 = result?.rolls?.[0]?.results?.[0]?.v;
+      const classes = ['rollResult'];
+      if (d20 === 20) {
+        classes.push('critSuccess');
+      }
+      if (d20 === 1) {
+        classes.push('critFail');
+      }
+      return new HtmlBuilder(`span.${classes.join(' ')}`, result.total, { title: tooltip });
+    }
+
+    /**
+     * Builds a d20 trap's activation message.
+     *
+     * @param {object} r Effect results.
+     * @returns {object} HtmlBuilder table.
+     */
+    static htmlTrapActivation(r) {
+      const content = new HtmlBuilder('div');
+      content.append('.paddedRow trapMessage', r.message);
+      const damageHtml = (half) =>
+        r.damageRoll
+          ? D20TrapTheme.htmlRollResult(r.damageRoll, half ? `floor((${r.damage})/2)` : r.damage)
+          : half
+            ? `[[floor((${r.damage})/2)]]`
+            : `[[${r.damage}]]`;
+
+      if (r.character) {
+        const row = content.append('.paddedRow');
+        row.append('span.bold', 'Target:');
+        row.append('span', r.character.get('name'));
+        let hasHitResult = false;
+
+        if (r.attack) {
+          const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.attack}`);
+          content
+            .append('.paddedRow')
+            .append('span.bold', 'Attack roll:')
+            .append('span', rollResult)
+            .append('span', ` vs AC ${r.ac}`);
+          hasHitResult = true;
+        }
+
+        if (r.save) {
+          if (!r.saveDC) {
+            throw new Error("You forgot to set the trap's save DC!");
+          }
+          const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.saveBonus}`);
+          const saveMsg = new HtmlBuilder('.paddedRow');
+          saveMsg.append('span.bold', `${r.save.toUpperCase()} save:`);
+          saveMsg.append('span', rollResult);
+          saveMsg.append('span', ` vs DC ${r.saveDC}`);
+          if (r.hideSave) {
+            whisperGM(saveMsg.toString(TrapTheme.css));
+          } else {
+            content.append(saveMsg);
+          }
+          hasHitResult = true;
+        }
+
+        if (hasHitResult) {
+          if (r.trapHit === 'AC unknown') {
+            content.append(
+              '.paddedRow',
+              'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.'
+            );
+            if (r.damage) {
+              content.append('.paddedRow', `Damage: [[${r.damage}]]`);
+            }
+          } else if (r.trapHit) {
+            const hit = content.append('.paddedRow');
+            hit.append('span.hit', 'HIT! ');
+            if (r.damage) {
+              hit.append('span', 'Damage: ').append('span', damageHtml(false));
+            } else {
+              hit.append('span', `You fall prey to the ${r.type || 'trap'}'s effects!`);
+            }
+          } else {
+            const miss = content.append('.paddedRow');
+            miss.append('span.miss', 'MISS! ');
+            if (r.damage && r.missHalf) {
+              miss.append('span', 'Half damage: ').append('span', damageHtml(true));
+            }
+          }
+        }
+      }
+      return TrapTheme.htmlTable(content, '#a22', r);
+    }
+
+    /** @inheritdoc */
+    modifyTrapProperty(trapToken, argv) {
+      const e = new TrapEffect(trapToken).json;
+      const [prop, ...params] = argv;
+      if (prop === 'attack') {
+        e.attack = parseInt(params[0], 10);
+        e.save = undefined;
+        e.saveDC = undefined;
+      }
+      if (prop === 'damage') {
+        e.damage = params[0];
+      }
+      if (prop === 'missHalf') {
+        e.missHalf = params[0] === 'yes';
+      }
+      if (prop === 'save') {
+        e.save = params[0] === 'none' ? undefined : params[0];
+        e.saveDC = parseInt(params[1], 10) || 0;
+        e.hideSave = params[2] === 'yes';
+        e.attack = undefined;
+      }
+      if (prop === 'spotDC') {
+        e.spotDC = parseInt(params[0], 10);
+      }
+      trapToken.set('gmnotes', JSON.stringify(e));
+    }
+
+    /** @inheritdoc */
+    passiveSearch(trap, charToken) {
+      const effect = new TrapEffect(trap, charToken).json;
+      const character = getObj('character', charToken.get('represents'));
+      if (effect.spotDC && character) {
+        return this.getPassivePerception(character)
+          .then((passWis) => {
+            if (passWis >= effect.spotDC) {
+              const html = TrapTheme.htmlNoticeTrap(character, trap);
+              noticeTrap(trap, html.toString(TrapTheme.css));
+            }
+          })
+          .catch((err) => reportError(err));
+      }
+      return undefined;
+    }
+  }
+
+  class D20TrapTheme4E extends D20TrapTheme {
+    /** @inheritdoc */
+    activateEffect(effect) {
+      const character = effect.victim ? getObj('character', effect.victim.get('represents')) : null;
+      const results = effect.json;
+      return Promise.resolve()
+        .then(() => {
+          results.character = character;
+          if (character && results.defense && results.attack) {
+            return Promise.all([
+              this.getDefense(character, results.defense),
+              roll(`1d20 + ${results.attack}`),
+            ]).then(([defenseValue, attackRoll]) => {
+              results.defenseValue = defenseValue || 0;
+              results.roll = attackRoll;
+              results.trapHit = attackRoll.total >= results.defenseValue;
+              return results;
+            });
+          }
+          return results;
+        })
+        .then((r) => rollD20Damage(r))
+        .then((r) => {
+          reportD20(effect, r);
+          const html = D20TrapTheme4E.htmlTrapActivation(r);
+          effect.announce(html.toString(TrapTheme.css));
+        })
+        .catch((err) => {
+          effect.reportOutcome?.({ outcome: OUTCOMES.ERROR, error: err?.message || String(err) });
+          reportError(err);
+        });
+    }
+
+    /** @abstract */
+    getDefense(character, defenseName) {
+      throw new Error('Not implemented.');
+    }
+
+    /** @inheritdoc */
+    getThemeProperties(trapToken) {
+      const e = new TrapEffect(trapToken).json;
+      return [
+        {
+          id: 'attack',
+          name: 'Attack Roll',
+          desc: "The trap's attack roll bonus vs AC.",
+          value: e.defense ? `+${e.attack} vs ${e.defense}` : 'none',
+          properties: [
+            { id: 'bonus', name: 'Attack Bonus', desc: 'What is the attack roll modifier?' },
+            {
+              id: 'vs',
+              name: 'Defense',
+              desc: 'What defense does the attack target?',
+              options: ['ac', 'fort', 'ref', 'will'],
+            },
+          ],
+        },
+        {
+          id: 'damage',
+          name: 'Damage',
+          desc: "The dice roll expression for the trap's damage.",
+          value: e.damage,
+        },
+        {
+          id: 'missHalf',
+          name: 'Miss - Half Damage',
+          desc: 'Does the trap deal half damage on a miss?',
+          value: e.missHalf ? 'yes' : 'no',
+          options: ['yes', 'no'],
+        },
+        {
+          id: 'spotDC',
+          name: 'Perception DC',
+          desc: 'The skill check DC to spot the trap.',
+          value: e.spotDC,
+        },
+      ];
+    }
+
+    /**
+     * Builds a 4E-style activation message.
+     *
+     * @param {object} r Effect results.
+     * @returns {object} HtmlBuilder table.
+     */
+    static htmlTrapActivation(r) {
+      const content = new HtmlBuilder('div');
+      content.append('.paddedRow trapMessage', r.message);
+      const damageHtml = (half) =>
+        r.damageRoll
+          ? D20TrapTheme.htmlRollResult(r.damageRoll, half ? `floor((${r.damage})/2)` : r.damage)
+          : half
+            ? `[[floor((${r.damage})/2)]]`
+            : `[[${r.damage}]]`;
+      if (r.character) {
+        if (typeof r.attack === 'number' && r.roll) {
+          const rollHtml = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.attack}`);
+          const row = content.append('.paddedRow');
+          row.append('span.bold', 'Attack roll: ');
+          row.append('span', `${rollHtml} vs ${r.defense} ${r.defenseValue}`);
+        }
+        if (r.trapHit) {
+          const row = content.append('.paddedRow');
+          row.append('span.hit', 'HIT! ');
+          if (r.damage) {
+            row.append('span', 'Damage: ').append('span', damageHtml(false));
+          } else {
+            row.append('span', `${r.character.get('name')} falls prey to the trap's effects!`);
+          }
+        } else {
+          const row = content.append('.paddedRow');
+          row.append('span.miss', 'MISS! ');
+          if (r.damage && r.missHalf) {
+            row.append('span', 'Half damage: ').append('span', damageHtml(true));
+          }
+        }
+      }
+      return TrapTheme.htmlTable(content, '#a22', r);
+    }
+
+    /** @inheritdoc */
+    modifyTrapProperty(trapToken, argv) {
+      const e = new TrapEffect(trapToken).json;
+      const [prop, ...params] = argv;
+      if (prop === 'attack') {
+        const bonus = parseInt(params[0], 10);
+        if (!bonus && bonus !== 0) {
+          e.attack = undefined;
+          e.defense = undefined;
+        } else {
+          e.attack = bonus;
+          e.defense = params[1];
+        }
+      }
+      if (prop === 'damage') {
+        e.damage = params[0];
+      }
+      if (prop === 'missHalf') {
+        e.missHalf = params[0] === 'yes';
+      }
+      if (prop === 'spotDC') {
+        e.spotDC = parseInt(params[0], 10);
+      }
+      trapToken.set('gmnotes', JSON.stringify(e));
+    }
+  }
+
+  /**
+   * The default, system-agnostic Admiral Ackbar theme.
+   */
+  class DefaultTheme {
+    get name() {
+      return 'default';
+    }
+
+    /** @inheritdoc */
+    activateEffect(effect) {
+      const content = new HtmlBuilder('div');
+      const row = content.append('.paddedRow');
+      if (effect.victim) {
+        row.append('span.bold', 'Target:');
+        row.append('span', effect.victim.get('name'));
+      }
+      content.append('.paddedRow', effect.message);
+      if (effect.victim) {
+        effect.reportOutcome({ outcome: OUTCOMES.AFFECTED, damage: [] });
+      }
+      effect.announce(TrapTheme.htmlTable(content, '#a22', effect).toString(TrapTheme.css));
+    }
+
+    /** @inheritdoc */
+    passiveSearch() {
+      // The default theme cannot roll detection.
+    }
+  }
+
+  /**
+   * Registers the default theme. Called at load, before any system theme's
+   * ready handler registers itself.
+   *
+   * @returns {void}
+   */
+  function registerDefaultTheme() {
+    registerTheme(new DefaultTheme());
+  }
+
+  // Burn Bryte trap theme, built into It's a Trap! 4.0.
+  // From ItsATrap_theme_BurnBryte 3.0 by Ada Lindberg, MIT licence.
+  // The theme's own code is kept as it was; It's a Trap! runs it when the GM
+  // chooses this theme (see registry.js), with its own `on` and API.
+
+  /* global CharSheetUtils, HtmlBuilder */
+
+  /**
+   * Installs the theme.
+   *
+   * @param {object} env It's a Trap!'s `on`, API and One-Click options.
+   * @returns {void}
+   */
+  function install$7({ on, ItsATrap, globalconfig }) {
+    // A mapping of known attribute names for supported character sheets.
+    const SHEET_ATTRS = {
+      Roll20: {
+        perception: 'perception',
+      },
+      custom: {},
+    };
+
+    /**
+     * Get the state for this script, creating it for the first time if
+     * necessary.
+     * @return The state.
+     */
+    function getState() {
+      if (!state.itsatrapthemeburnbryte)
+        state.itsatrapthemeburnbryte = {
+          sheet: undefined,
+          trapSpotterAttempts: {},
+        };
+      return state.itsatrapthemeburnbryte;
+    }
+
+    // Register the theme with ItsATrap.
+    on('ready', () => {
+      /**
+       * The concrete TrapTheme class.
+       */
+      class TrapThemeBurnBryte extends TrapTheme {
+        /**
+         * @inheritdoc
+         */
+        get name() {
+          return 'BurnBryte';
+        }
+
+        /**
+         * @inheritdoc
+         */
+        activateEffect(effect) {
+          let character = getObj('character', effect.victim.get('represents'));
+          let effectResults = effect.json;
+
+          // Automate trap attack/damage mechanics.
+          Promise.resolve()
+            .then(() => {
+              effectResults.character = character;
+            })
+            .then(() => {
+              return TrapThemeBurnBryte.htmlTrapActivation(effectResults);
+            })
+            .then((html) => {
+              // No roll against the victim: the trap affects it.
+              reportPlain(effect, 'affected');
+              effect.announce(html.toString(TrapTheme.css));
+            })
+            .catch((err) => {
+              reportPlain(effect, 'error', { error: err.message });
+              sendChat('TrapTheme: ' + this.name, '/w gm ' + err.message);
+              log(err.stack);
+            });
+        }
+
+        /**
+         * Gets Perception for a character.
+         * @param {Character} character
+         * @return {Promise<number>}
+         */
+        getPerceptionDice(character) {
+          let sheet = this.getSheet();
+          sheet = SHEET_ATTRS[sheet];
+
+          let attrName = sheet.perception;
+          return CharSheetUtils.getSheetAttr(character, attrName);
+        }
+
+        /**
+         * Get the name of the character sheet being used, either by
+         * auto-detecting it, or having it set manually.
+         * @return The character sheet name.
+         */
+        getSheet() {
+          let name = getState().sheet;
+          if (name) {
+            // If we're using a custom sheet, update the cached attributes from
+            // the state.
+            if (name === 'custom') {
+              if (!getState().customAttrs) getState().customAttrs = {};
+              SHEET_ATTRS.custom = getState().customAttrs;
+            }
+            return name;
+          } else {
+            if (!this._cachedSheet) {
+              if (this._getSheetTryRoll20()) this._cachedSheet = 'Roll20';
+              else return undefined;
+
+              log('Burn Bryte trap theme - auto-detected character sheet: ' + this._cachedSheet);
+            }
+            return this._cachedSheet;
+          }
+        }
+
+        /**
+         * Try to auto-detect the Roll20 sheet.
+         */
+        _getSheetTryRoll20() {
+          let result =
+            findObjs({
+              _type: 'attribute',
+              name: 'sheet_type',
+            })[0] &&
+            findObjs({
+              _type: 'attribute',
+              name: 'skill_edit_mental',
+            })[0];
+          return !!result;
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getThemeProperties(trapToken) {
+          let trapEffect = new TrapEffect(trapToken).json;
+
+          return [
+            {
+              id: 'complexity',
+              name: 'Attack Complexity',
+              desc: `The complexity for skill rolls to avoid the trap's attack.`,
+              value: trapEffect.complexity,
+            },
+            {
+              id: 'onHit',
+              name: 'On Hit',
+              desc: 'What happens to the target if they fail their skill roll?',
+              value: trapEffect.onHit,
+            },
+            {
+              id: 'perception',
+              name: 'Perception Complexity',
+              desc: 'Set to 2 or higher to enable passive perception.',
+              value: trapEffect.perception,
+            },
+          ];
+        }
+
+        /**
+         * Produces the HTML for a trap activation message.
+         * @param {object} effectResults
+         * @return {Promise<HtmlBuilder>}
+         */
+        static htmlTrapActivation(effectResults) {
+          // Only an On Hit of "prompt" needs the Failure-Prompts table.
+          const usesPrompt = String(effectResults.onHit || '').toLowerCase() === 'prompt';
+          const prompt = usesPrompt ? TrapThemeBurnBryte.rollFailurePrompt() : Promise.resolve('');
+          return prompt.then((failPrompt) => {
+            let content = new HtmlBuilder('div');
+
+            // Add the flavor message.
+            content.append('.paddedRow trapMessage', effectResults.message);
+
+            if (effectResults.character) {
+              let row = content.append('.paddedRow');
+              row.append('span.bold', 'Target:', {
+                style: {
+                  'padding-right': '1em',
+                },
+              });
+              row.append('span', effectResults.character.get('name'));
+
+              // Add the complexity message.
+              if (effectResults.complexity) {
+                let row = content.append('.paddedRow');
+                row.append('span.bold', 'Complexity:', {
+                  style: {
+                    'padding-right': '1em',
+                  },
+                });
+                row.append('span', effectResults.complexity);
+
+                if (effectResults.onHit) {
+                  // If we're using the prompt, replace the onHit message with
+                  // whatever we rolled from the table.
+                  let onHit = effectResults.onHit;
+                  if (onHit.toLowerCase() === 'prompt') onHit = failPrompt;
+
+                  let row = content.append('.paddedRow');
+                  row.append('span.bold', 'Oh Hit:', {
+                    style: {
+                      'padding-right': '1em',
+                    },
+                  });
+                  row.append('span', onHit);
+                }
+              }
+            }
+
+            return TrapTheme.htmlTable(content, '#a22', effectResults);
+          });
+        }
+
+        /**
+         * @inheritdoc
+         */
+        modifyTrapProperty(trapToken, argv) {
+          let trapEffect = new TrapEffect(trapToken).json;
+
+          let prop = argv[0];
+          let params = argv.slice(1);
+
+          if (prop === 'complexity') trapEffect.complexity = params[0];
+          if (prop === 'onHit') trapEffect.onHit = params[0];
+          if (prop === 'perception') trapEffect.perception = params[0];
+
+          trapToken.set('gmnotes', JSON.stringify(trapEffect));
+        }
+
+        /**
+         * @inheritdoc
+         */
+        passiveSearch(trap, charToken) {
+          let effect = new TrapEffect(trap, charToken).json;
+          let character = getObj('character', charToken.get('represents'));
+          let charId = character.get('_id');
+          let trapId = trap.get('_id');
+
+          if (!effect.perception || effect.perception < 2) return;
+
+          // Check for a previous attempt.
+          let attempts = state.itsatrapthemeburnbryte.passPercAttempts;
+          if (!attempts[trapId]) attempts[trapId] = {};
+          if (attempts[trapId][charId]) return;
+          else attempts[trapId][charId] = true;
+
+          // Make the secret Perception + Alertness check.
+          return this.getPerceptionDice(character)
+            .then((perception) => {
+              if (!_.isNumber(perception))
+                throw new Error(
+                  'Passive Perception: Could not get Perception for Character ' +
+                    charToken.get('_id') +
+                    '.'
+                );
+
+              return TrapThemeBurnBryte.rollBurnBryteDice(perception, effect.perception);
+            })
+            .then((result) => {
+              // Inform the GM about the Perception attempt.
+              sendChat(
+                'Trap theme: ' + this.name,
+                `/w gm ${character.get('name')} attempted to notice trap "${trap.get('name')}" with passive perception. Perception ${result.dice} vs complexity ${effect.perception}`
+              );
+
+              // Resolve whether the trap was spotted or not.
+              if (result.pass) {
+                let html = TrapTheme.htmlNoticeTrap(character, trap);
+                ItsATrap.noticeTrap(trap, html.toString(TrapTheme.css));
+              }
+            })
+            .catch((err) => {
+              sendChat('Trap theme: ' + this.name, '/w gm ' + err.message);
+              log(err.stack);
+            });
+        }
+
+        /**
+         * Roll a skill check for the Burn Bryte system.
+         * @param {int} diceSize The size of the dice to roll.
+         * @param {int} complexity The complexity for the skill roll.
+         * @return {BurnBryteDiceResult} The result object containing the dice
+         * rolls and whether it's a pass or fail.
+         */
+        static rollBurnBryteDice(diceSize, complexity = 2) {
+          if (diceSize && complexity) {
+            return CharSheetUtils.rollAsync(`${complexity}d${diceSize}mt`).then((roll) => {
+              if (roll) {
+                let dice = _.map(roll.rolls[0].results, (result) => {
+                  return result.v;
+                });
+                let pass = _.size(roll.rolls[0].mods.match.matches) === 0;
+                return { dice, pass };
+              } else throw new Error('Could not resolve dice.');
+            });
+          } else return Promise.resolve(undefined);
+        }
+
+        /**
+         * Roll some result from the Burn Bryte Failure-Prompts table.
+         * @return {Promise<string>}
+         */
+        static rollFailurePrompt() {
+          // Make sure the Failure-Prompts table exists!
+          let table = findObjs({
+            _type: 'rollabletable',
+            name: 'Failure-Prompts',
+          })[0];
+          if (!table) throw new Error(`Failure-Prompts table doesn't exist.`);
+
+          return CharSheetUtils.rollAsync(`1t[Failure-Prompts]`).then((roll) => {
+            return roll.rolls[0].results[0].tableItem.name;
+          });
+        }
+      }
+
+      // Register the trap theme and try to auto-detect the sheet being used.
+      let themeInst = new TrapThemeBurnBryte();
+      ItsATrap.registerTheme(themeInst);
+      themeInst.getSheet();
+
+      // Notify user about updates.
+      if (!getState().version) {
+        getState().version = '3.0';
+      }
+    });
+
+    // When a trap is deleted, remove it from the Trap Theme's persisted state.
+    on('destroy:graphic', (token) => {
+      let id = token.get('_id');
+      if (state.itsatrapthemeburnbryte.passPercAttempts[id])
+        delete state.itsatrapthemeburnbryte.passPercAttempts[id];
+    });
+  }
+
+  // D&D 3.5 trap theme, built into It's a Trap! 4.0.
+  // From ItsATrap_theme_DnD3.5 3.2 by Ada Lindberg, MIT licence.
+  // The theme's own code is kept as it was; It's a Trap! runs it when the GM
+  // chooses this theme (see registry.js), with its own `on` and API.
+
+  /* global CharSheetUtils, HtmlBuilder */
+
+  /**
+   * Installs the theme.
+   *
+   * @param {object} env It's a Trap!'s `on`, API and One-Click options.
+   * @returns {void}
+   */
+  function install$6({ on, ItsATrap, globalconfig }) {
+    const SHEET_ATTRS = {
+      DianaP: {
+        ac: 'armorclass',
+        touch: 'touchac',
+        fort: 'fortitude',
+        ref: 'reflex',
+        will: 'will',
+        spot: 'spot',
+      },
+      AdventurePack: {
+        ac: 'AC',
+        touch: 'AC',
+        fort: 'FORT',
+        ref: 'REFL',
+        will: 'WILL',
+        spot: 'spot',
+      },
+      BlackCompany: {
+        ac: 'armorclass',
+        touch: 'touchac',
+        fort: 'fortitude',
+        ref: 'reflex',
+        will: 'will',
+        spot: 'spot',
+      },
+      custom: {},
+    };
+
+    /**
+     * Get the state for this script, creating it for the first time if
+     * necessary.
+     * @return The state.
+     */
+    function getState() {
+      if (!state.TrapThemeDnD3_5)
+        state.TrapThemeDnD3_5 = {
+          sheet: undefined,
+        };
+      return state.TrapThemeDnD3_5;
+    }
+
+    // Register the theme with ItsATrap.
+    on('ready', () => {
+      /**
+       * A theme for the DnD 3.5 character sheet by Diana P..
+       */
+      class TrapThemeDnD3_5 extends D20TrapTheme {
+        /**
+         * @inheritdoc
+         */
+        get name() {
+          return 'DnD-3.5';
+        }
+
+        /**
+         * @inheritdoc
+         */
+        activateEffect(effect) {
+          let character = getObj('character', effect.victim.get('represents'));
+          let effectResults = effect.json;
+
+          // Automate trap attack/save mechanics.
+          Promise.resolve()
+            .then(() => {
+              effectResults.character = character;
+              if (character) {
+                if (effectResults.attack)
+                  if (effectResults.attackVs === 'touch AC')
+                    return this._doTrapTouchAttack(character, effectResults);
+                  else return this._doTrapAttack(character, effectResults);
+                else if (effectResults.save && effectResults.saveDC)
+                  return this._doTrapSave(character, effectResults);
+              }
+              return effectResults;
+            })
+            .then((effectResults) => {
+              reportD20(effect, effectResults);
+              let html = TrapThemeDnD3_5.htmlTrapActivation(effectResults);
+              effect.announce(html.toString(TrapTheme.css));
+            })
+            .catch((err) => {
+              reportPlain(effect, 'error', { error: err.message });
+              sendChat('TrapTheme: ' + this.name, '/w gm ' + err.message);
+              log(err.stack);
+            });
+        }
+
+        /**
+         * Does a trap's attack roll.
+         * @private
+         */
+        _doTrapAttack(character, effectResults) {
+          return Promise.all([
+            this.getAC(character),
+            CharSheetUtils.rollAsync('1d20 + ' + effectResults.attack),
+          ]).then((tuple) => {
+            let ac = tuple[0];
+            let atkRoll = tuple[1];
+
+            ac = ac || 10;
+            effectResults.ac = ac;
+            effectResults.roll = atkRoll;
+            effectResults.trapHit = atkRoll.total >= ac;
+            return effectResults;
+          });
+        }
+
+        /**
+         * Does a trap's touch attack roll.
+         * @private
+         */
+        _doTrapTouchAttack(character, effectResults) {
+          return Promise.all([
+            this.getTouchAC(character),
+            CharSheetUtils.rollAsync('1d20 + ' + effectResults.attack),
+          ]).then((tuple) => {
+            let ac = tuple[0] || 10;
+            let roll = tuple[1];
+
+            effectResults.ac = ac;
+            effectResults.roll = roll;
+            effectResults.trapHit = roll.total >= ac;
+            return effectResults;
+          });
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getAC(character) {
+          let sheet = this.getSheet();
+          sheet = SHEET_ATTRS[sheet];
+
+          let attrName = sheet.ac;
+          return CharSheetUtils.getSheetAttr(character, attrName);
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getPassivePerception(character) {
+          let sheet = this.getSheet();
+          sheet = SHEET_ATTRS[sheet];
+
+          let attrName = sheet.spot;
+          return CharSheetUtils.getSheetAttr(character, attrName).then((spot) => {
+            return spot + 10;
+          });
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getSaveBonus(character, saveName) {
+          let sheet = this.getSheet();
+          sheet = SHEET_ATTRS[sheet];
+
+          let attrName = sheet[saveName];
+          return CharSheetUtils.getSheetAttr(character, attrName);
+        }
+
+        /**
+         * Get the name of the character sheet being used, either by
+         * auto-detecting it, or having it set manually.
+         * @return The character sheet name.
+         */
+        getSheet() {
+          let name = getState().sheet;
+          if (name) {
+            // If we're using a custom sheet, update the cached attributes from
+            // the state.
+            if (name === 'custom') {
+              if (!getState().customAttrs) getState().customAttrs = {};
+              SHEET_ATTRS.custom = getState().customAttrs;
+            }
+            return name;
+          } else {
+            if (!this._cachedSheet) {
+              if (this._getSheetTryDianaP()) this._cachedSheet = 'DianaP';
+              else if (this._getSheetTryAdventurePack()) this._cachedSheet = 'AdventurePack';
+              else if (this._getSheetTryBlackCompany()) this._cachedSheet = 'BlackCompany';
+              else return undefined;
+
+              log('D&D 3.5 trap theme - auto-detected character sheet: ' + this._cachedSheet);
+            }
+            return this._cachedSheet;
+          }
+        }
+
+        /**
+         * Try to auto-detect the Diana P sheet.
+         */
+        _getSheetTryDianaP() {
+          let result = _.find(
+            findObjs({
+              _type: 'attribute',
+              name: 'character_sheet',
+            }),
+            (attr) => {
+              return attr.get('current').startsWith('D&D3.5');
+            }
+          );
+          return !!result;
+        }
+
+        /**
+         * Try to auto-detect the Adventure Pack sheet.
+         */
+        _getSheetTryAdventurePack() {
+          let result =
+            findObjs({
+              _type: 'attribute',
+              name: 'STR',
+            })[0] ||
+            findObjs({
+              _type: 'attribute',
+              name: 'DEX',
+            })[0] ||
+            findObjs({
+              _type: 'attribute',
+              name: 'CON',
+            })[0] ||
+            findObjs({
+              _type: 'attribute',
+              name: 'INT',
+            })[0] ||
+            findObjs({
+              _type: 'attribute',
+              name: 'WIS',
+            })[0] ||
+            findObjs({
+              _type: 'attribute',
+              name: 'CHA',
+            })[0];
+          return !!result;
+        }
+
+        /**
+         * Try to auto-detect the Black Company sheet.
+         */
+        _getSheetTryBlackCompany() {
+          let result =
+            findObjs({
+              _type: 'attribute',
+              name: 'str-base',
+            })[0] ||
+            findObjs({
+              _type: 'attribute',
+              name: 'dex-base',
+            })[0] ||
+            findObjs({
+              _type: 'attribute',
+              name: 'con-base',
+            })[0] ||
+            findObjs({
+              _type: 'attribute',
+              name: 'int-base',
+            })[0] ||
+            findObjs({
+              _type: 'attribute',
+              name: 'wis-base',
+            })[0] ||
+            findObjs({
+              _type: 'attribute',
+              name: 'cha-base',
+            })[0];
+          return !!result;
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getThemeProperties(trapToken) {
+          let result = super.getThemeProperties(trapToken);
+          let trapEffect = new TrapEffect(trapToken).json;
+
+          // Prepend an option for specifying the character sheet.
+          result.unshift({
+            id: 'sheet',
+            name: 'Character Sheet',
+            desc: 'Specify the character sheet used in your game.',
+            value: (() => {
+              let sheet = getState().sheet;
+              if (sheet) return sheet;
+              else {
+                sheet = this.getSheet();
+                if (!sheet) {
+                  setTimeout(() => {
+                    ItsATrap.Chat.whisperGM(
+                      'Could not auto-detect D&D 3.5E character sheet ' +
+                        'for your game. Please set it manually from the trap properties ' +
+                        'menu under Theme-Specific Properties.'
+                    );
+                  }, 100);
+                  return 'auto-detect';
+                }
+                return `${sheet}<br/>(auto-detected)`;
+              }
+            })(),
+            options: ['Auto-detect', 'DianaP', 'AdventurePack', 'BlackCompany', 'custom'],
+          });
+
+          // If the user is using a custom sheet or just bare-bones attributes,
+          // display another property to specify the attribute names.
+          if (this.getSheet() === 'custom') {
+            result.splice(1, 0, {
+              id: 'customAttrs',
+              name: 'Custom Sheet Attrs',
+              desc: (() => {
+                let attrKeys = _.keys(SHEET_ATTRS.custom);
+                if (_.size(attrKeys) === 0) return 'Custom attributes not specified!';
+                else {
+                  attrKeys.sort();
+                  let result = '';
+                  _.each(attrKeys, (key) => {
+                    let value = SHEET_ATTRS.custom[key];
+                    result += `${key}: ${value}<br/>`;
+                  });
+                  return result;
+                }
+              })(),
+              value: 'Mouse-over to view current settings.',
+              properties: [
+                {
+                  id: 'ac',
+                  name: 'Armor Class',
+                  desc: 'Specify attribute name for Armor Class.',
+                },
+                {
+                  id: 'touch',
+                  name: 'Touch AC',
+                  desc: 'Specify attribute name for Touch AC.',
+                },
+                {
+                  id: 'fort',
+                  name: 'Fortitude',
+                  desc: 'Specify attribute name for Fortitude saving throw modifier.',
+                },
+                {
+                  id: 'reflex',
+                  name: 'Reflex',
+                  desc: 'Specify attribute name for Reflex saving throw modifier.',
+                },
+                {
+                  id: 'will',
+                  name: 'Will',
+                  desc: 'Specify attribute name for Will saving throw modifier.',
+                },
+                {
+                  id: 'spot',
+                  name: 'Spot',
+                  desc: 'Specify attribute name for Spot skill modifier.',
+                },
+              ],
+            });
+          }
+
+          // Modify the saving throw types.
+          _.find(result, (item) => {
+            if (item.id === 'save') {
+              item.properties[0].options = ['none', 'fort', 'ref', 'will'];
+              return true;
+            }
+            return false;
+          });
+
+          // Rename the default passive detection property to "Spot".
+          _.find(result, (item) => {
+            if (item.id === 'spotDC') {
+              item.name = 'Passive Spot DC';
+              return true;
+            } else return false;
+          });
+
+          // Modify "attack" to include both the attack bonus and the attack VS.
+          _.find(result, (item) => {
+            if (item.id === 'attack') {
+              _.extend(item, {
+                name: 'Attack Roll',
+                value: (() => {
+                  let atkBonus = trapEffect.attack;
+                  let atkVs = trapEffect.attackVs;
+
+                  if (atkBonus && atkVs) {
+                    return `+${atkBonus} vs ${atkVs}`;
+                  } else return 'none';
+                })(),
+                properties: [
+                  {
+                    id: 'bonus',
+                    name: 'Attack Bonus',
+                    desc: 'What is the trap attack bonus?',
+                  },
+                  {
+                    id: 'vs',
+                    name: 'AC type',
+                    desc: 'Which AC is the attack against?',
+                    options: ['AC', 'touch AC'],
+                  },
+                ],
+              });
+              return true;
+            } else return false;
+          });
+
+          return result;
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getTouchAC(character) {
+          let sheet = this.getSheet();
+          sheet = SHEET_ATTRS[sheet];
+
+          let attrName = sheet['touch'];
+          return CharSheetUtils.getSheetAttr(character, attrName);
+        }
+
+        /**
+         * Produces the HTML for a trap activation message for most d20 systems.
+         * @param {object} effectResults
+         * @return {HtmlBuilder}
+         */
+        static htmlTrapActivation(effectResults) {
+          let content = new HtmlBuilder('div');
+
+          // Add the flavor message.
+          content.append('.paddedRow trapMessage', effectResults.message);
+
+          if (effectResults.character) {
+            var row = content.append('.paddedRow');
+            row.append('span.bold', 'Target:');
+            row.append('span', effectResults.character.get('name'));
+
+            // Add the attack roll message.
+            if (effectResults.attack) {
+              let rollResult = D20TrapTheme.htmlRollResult(
+                effectResults.roll,
+                '1d20 + ' + effectResults.attack
+              );
+              let row = content.append('.paddedRow');
+
+              if (effectResults.attackVs === 'touch AC') {
+                row.append('span.bold', 'Attack roll:');
+                row.append('span', rollResult);
+                row.append('span', ' vs Touch AC ' + effectResults.ac);
+              } else {
+                row.append('span.bold', 'Attack roll:');
+                row.append('span', rollResult);
+                row.append('span', ' vs AC ' + effectResults.ac);
+              }
+            }
+
+            // Add the saving throw message.
+            if (effectResults.save) {
+              let rollResult = D20TrapTheme.htmlRollResult(
+                effectResults.roll,
+                '1d20 + ' + effectResults.saveBonus
+              );
+              let saveMsg = new HtmlBuilder('.paddedRow');
+              saveMsg.append('span.bold', effectResults.save.toUpperCase() + ' save:');
+              saveMsg.append('span', rollResult);
+              saveMsg.append('span', ' vs DC ' + effectResults.saveDC);
+
+              // If the save result is a secret, whisper it to the GM.
+              if (effectResults.hideSave)
+                sendChat('Admiral Ackbar', '/w gm ' + saveMsg.toString(TrapTheme.css));
+              else content.append(saveMsg);
+            }
+
+            // Add the hit/miss message.
+            if (effectResults.trapHit) {
+              let row = content.append('.paddedRow');
+              row.append('span.hit', 'HIT! ');
+              if (effectResults.damage)
+                row.append('span', 'Damage: [[' + effectResults.damage + ']]');
+              else
+                row.append(
+                  'span',
+                  'You fall prey to the ' + (effectResults.type || 'trap') + "'s effects!"
+                );
+            } else {
+              let row = content.append('.paddedRow');
+              row.append('span.miss', 'MISS! ');
+              if (effectResults.damage && effectResults.missHalf)
+                row.append('span', 'Half damage: [[floor((' + effectResults.damage + ')/2)]].');
+            }
+          }
+
+          return TrapTheme.htmlTable(content, '#a22', effectResults);
+        }
+
+        /**
+         * @inheritdoc
+         */
+        modifyTrapProperty(trapToken, argv) {
+          super.modifyTrapProperty(trapToken, argv);
+          let trapEffect = new TrapEffect(trapToken).json;
+
+          let prop = argv[0];
+          let params = argv.slice(1);
+
+          if (prop === 'sheet') {
+            if (params[0] === 'Auto-detect') getState().sheet = undefined;
+            else getState().sheet = params[0];
+          }
+
+          if (prop === 'customAttrs') {
+            SHEET_ATTRS.custom = getState().customAttrs = {
+              ac: params[0],
+              touch: params[1],
+              fort: params[2],
+              ref: params[3],
+              will: params[4],
+              spot: params[5],
+            };
+          }
+
+          // Parse both the attack bonus and the attack type from the 'attack' property.
+          if (prop === 'attack') {
+            let atkBonus = parseInt(params[0]);
+            let atkVs = params[1];
+
+            if (!atkBonus && atkBonus !== 0) {
+              trapEffect.attack = undefined;
+              trapEffect.attackVs = undefined;
+            } else {
+              trapEffect.attack = atkBonus;
+              trapEffect.attackVs = atkVs;
+            }
+          }
+
+          trapToken.set('gmnotes', JSON.stringify(trapEffect));
+        }
+      }
+
+      // Register the trap theme and try to auto-detect the sheet being used.
+      let themeInst = new TrapThemeDnD3_5();
+      ItsATrap.registerTheme(themeInst);
+      try {
+        themeInst.getSheet();
+      } catch (err) {
+        // This is fine. It could be a new game where APIs are set up but players
+        // haven't made their characters yet.
+        _.noop(err);
+      }
+
+      // Notify user about updates.
+      if (!getState().version) {
+        getState().version = '3.2';
+      }
+    });
+  }
+
+  // D&D 5E Generic trap theme, built into It's a Trap! 4.0.
+  // From ItsATrap_theme_5E_Generic 4.0.0 (MidNiteShadow7, from Ada Lindberg's 3.2), MIT licence.
+  // The theme's own code is kept as it was; It's a Trap! runs it when the GM
+  // chooses this theme (see registry.js), with its own `on` and API.
+  //
+  // It's a Trap! - D&D 5E Generic trap theme, version 4.0.0.
+  //
+  // Rolls a trap's attacks and saving throws against D&D 5E characters, rolls
+  // its damage by type, and reports each result to It's a Trap! 4 so actions
+  // can wait for a hit, a miss or a save.
+  //
+  // A trap can have ordered steps, each an attack, a saving throw or plain
+  // damage, and each step can depend on the one before (the blighted bulb: an
+  // acid and necrotic hit, then a Constitution save for half poison damage).
+  // Traps set up with 3.x (one attack or save and one damage expression) work
+  // as they did.
+  //
+  // Sheets: the D&D 2014 sheet, the D&D 2024 sheet, the Community and Shaped
+  // sheets, or attribute names of your own.
+
+  /* global CharSheetUtils, HtmlBuilder */
+
+  /**
+   * Installs the theme.
+   *
+   * @param {object} env It's a Trap!'s `on`, API and One-Click options.
+   * @returns {void}
+   */
+  function install$5({ on, ItsATrap, globalconfig }) {
+    const VERSION = '4.0.0';
+    const THEME_NAME = '5E-Generic';
+    const CHAT_NAME = "It's a Trap! 5E";
+
+    const OGL_ATTRS = {
+      ac: 'ac',
+      strSaveModifier: 'strength_save_bonus',
+      dexSaveModifier: 'dexterity_save_bonus',
+      conSaveModifier: 'constitution_save_bonus',
+      intSaveModifier: 'intelligence_save_bonus',
+      wisSaveModifier: 'wisdom_save_bonus',
+      chaSaveModifier: 'charisma_save_bonus',
+      perceptionModifier: 'perception_bonus',
+      passivePerception: 'passive_wisdom',
+    };
+
+    // Attribute names by sheet. The 2024 sheet answers the 2014 names through
+    // getSheetItem; "roll20" and "ogl" are the 2014 sheet's names from 3.x.
+    const SHEET_ATTRS = {
+      2014: OGL_ATTRS,
+      2024: OGL_ATTRS,
+      roll20: OGL_ATTRS,
+      ogl: OGL_ATTRS,
+      community: {
+        ac: 'AC_calc',
+        strSaveModifier: 'strength_save_mod',
+        dexSaveModifier: 'dexterity_save_mod',
+        conSaveModifier: 'constitution_save_mod',
+        intSaveModifier: 'intelligence_save_mod',
+        wisSaveModifier: 'wisdom_save_mod',
+        chaSaveModifier: 'charisma_save_mod',
+        perceptionModifier: 'perception',
+        passivePerception: 'passive_perception',
+      },
+      shaped: {
+        ac: 'AC',
+        strSaveModifier: 'strength_saving_throw_mod_with_sign',
+        dexSaveModifier: 'dexterity_saving_throw_mod_with_sign',
+        conSaveModifier: 'constitution_saving_throw_mod_with_sign',
+        intSaveModifier: 'intelligence_saving_throw_mod_with_sign',
+        wisSaveModifier: 'wisdom_saving_throw_mod_with_sign',
+        chaSaveModifier: 'charisma_saving_throw_mod_with_sign',
+        perceptionModifier: 'skill/name/perception/total_with_sign',
+        passivePerception: 'skill/name/perception/passive',
+      },
+      custom: {},
+    };
+
+    const SHEET_CHOICES = ['Auto-detect', '2014', '2024', 'community', 'shaped', 'custom'];
+    const SHEET_LABELS = {
+      2014: 'D&D 2014',
+      2024: 'D&D 2024',
+      roll20: 'D&D 2014',
+      ogl: 'D&D 2014',
+      community: 'Community',
+      shaped: 'Shaped',
+      custom: 'Custom',
+    };
+    const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+    const CHECKS = ['attack', 'save', 'damage'];
+    const WHEN = ['always', 'hit', 'miss', 'saveFailed', 'savePassed'];
+    const WHEN_LABELS = {
+      always: 'always',
+      hit: 'if the last step hit',
+      miss: 'if the last step missed',
+      saveFailed: 'if the last save failed',
+      savePassed: 'if the last save was made',
+    };
+    // Words in dice expressions that are not damage types.
+    const DICE_WORDS = ['floor', 'ceil', 'round', 'abs'];
+
+    /**
+     * Returns this theme's state.
+     *
+     * @returns {object} State.
+     */
+    function getState() {
+      if (!state.TrapTheme5EGeneric) {
+        state.TrapTheme5EGeneric = { sheet: undefined };
+      }
+      return state.TrapTheme5EGeneric;
+    }
+
+    /**
+     * Splits a damage text into dice and damage types: "2d6 acid + 1d6
+     * necrotic", "2d6 acid, 1d6 necrotic" or a plain 3.x expression "2d6+3".
+     * A "+" starts a new part only after a damage type.
+     *
+     * @param {*} text Damage text.
+     * @returns {{ok: boolean, parts: {dice: string, type: string|null}[], error?: string}} Parts.
+     */
+    function parseDamage(text) {
+      const raw = String(text ?? '').trim();
+      if (!raw) {
+        return { ok: true, parts: [] };
+      }
+      const parts = [];
+      for (const piece of raw.split(/,|(?<=[a-z])\s*\+\s*/i)) {
+        const p = piece.trim();
+        if (!p) {
+          continue;
+        }
+        const m = /^(.*?)(?:\s+([a-z][a-z-]*))?$/i.exec(p);
+        let dice = p;
+        let type = null;
+        if (m && m[2] && !DICE_WORDS.includes(m[2].toLowerCase())) {
+          dice = m[1].trim();
+          type = m[2].toLowerCase();
+        }
+        const check =
+          typeof ItsATrap !== 'undefined' && typeof ItsATrap.checkDice === 'function'
+            ? ItsATrap.checkDice(dice)
+            : { ok: /^[\dd+\-*/() ]+$/i.test(dice) };
+        if (!check.ok) {
+          return {
+            ok: false,
+            parts: [],
+            error: `"${dice}" is not a dice expression Roll20 can roll.`,
+          };
+        }
+        parts.push({ dice, type });
+      }
+      return { ok: true, parts };
+    }
+
+    /**
+     * Rolls a dice expression without showing it in chat.
+     *
+     * @param {string} expr Expression.
+     * @returns {Promise<object>} Roll results ({total, rolls}).
+     */
+    function roll(expr) {
+      if (typeof CharSheetUtils !== 'undefined' && CharSheetUtils.rollAsync) {
+        return CharSheetUtils.rollAsync(expr);
+      }
+      return new Promise((resolve, reject) => {
+        sendChat(CHAT_NAME, `/w gm [[${expr}]]`, (msgs) => {
+          try {
+            resolve(msgs[0].inlinerolls[0].results);
+          } catch (err) {
+            reject(new Error(`Could not roll "${expr}".`));
+          }
+        });
+      });
+    }
+
+    /**
+     * Turns a sheet value into a number ("+3" → 3).
+     *
+     * @param {*} value Value.
+     * @returns {number|null} Number, or null when it is not one.
+     */
+    function toNumber(value) {
+      const n = parseFloat(String(value ?? '').replace(/^\+/, ''));
+      return Number.isFinite(n) ? n : null;
+    }
+
+    /**
+     * Returns a trap's steps: its own, or ones made from 3.x settings.
+     *
+     * @param {object} json Trap settings.
+     * @returns {object[]} Steps.
+     */
+    function stepsOf(json) {
+      if (Array.isArray(json.steps) && json.steps.length) {
+        return json.steps;
+      }
+      const otherwise = json.missHalf ? 'half' : 'none';
+      if (json.attack !== undefined && json.attack !== null && json.attack !== '') {
+        return [
+          {
+            check: 'attack',
+            bonus: Number(json.attack) || 0,
+            damage: json.damage || '',
+            otherwise,
+          },
+        ];
+      }
+      if (json.save && json.saveDC) {
+        return [
+          {
+            check: 'save',
+            ability: json.save,
+            dc: Number(json.saveDC),
+            damage: json.damage || '',
+            otherwise,
+            hide: !!json.hideSave,
+          },
+        ];
+      }
+      return [];
+    }
+
+    /**
+     * Describes a step in words.
+     *
+     * @param {object} step Step.
+     * @param {number} i Index.
+     * @returns {string} Text.
+     */
+    function stepText(step, i) {
+      const when = step.when && step.when !== 'always' ? ` (${WHEN_LABELS[step.when]})` : '';
+      const dmg = step.damage ? `: ${step.damage}` : '';
+      const other =
+        step.otherwise === 'half'
+          ? step.check === 'save'
+            ? ', half on a save'
+            : ', half on a miss'
+          : '';
+      let what = 'Damage';
+      if (step.check === 'attack') {
+        what = `Attack ${step.bonus >= 0 ? '+' : ''}${step.bonus}`;
+      } else if (step.check === 'save') {
+        what = `${String(step.ability).toUpperCase()} save DC ${step.dc}${step.hide ? ' (hidden)' : ''}`;
+      }
+      return `${i + 1}. ${what}${dmg}${other}${when}`;
+    }
+
+    on('ready', () => {
+      /**
+       * The D&D 5E trap theme.
+       */
+      class TrapTheme5EGeneric extends D20TrapTheme {
+        /** @inheritdoc */
+        get name() {
+          return THEME_NAME;
+        }
+
+        /**
+         * Reads an attribute (by this theme's key) for a character.
+         *
+         * @param {object} character Character.
+         * @param {string} key Key in SHEET_ATTRS.
+         * @returns {Promise<number|null>} Value.
+         */
+        readAttr(character, key) {
+          const sheet = this.getSheet();
+          const attrs = SHEET_ATTRS[sheet] || {};
+          const name = attrs[key];
+          if (!name) {
+            return Promise.resolve(null);
+          }
+          // The 2024 sheet's values are only reachable through getSheetItem.
+          if (sheet === '2024' && typeof getSheetItem === 'function') {
+            return Promise.resolve(getSheetItem(character.id, name)).then(toNumber);
+          }
+          if (typeof CharSheetUtils !== 'undefined' && CharSheetUtils.getSheetAttr) {
+            return CharSheetUtils.getSheetAttr(character, name).then(toNumber);
+          }
+          return Promise.resolve(toNumber(getAttrByName(character.id, name)));
+        }
+
+        /** @inheritdoc */
+        getAC(character) {
+          return this.readAttr(character, 'ac').then((ac) => {
+            if (ac === null) {
+              throw new Error(`Could not read the AC of ${character.get('name')}.`);
+            }
+            return ac;
+          });
+        }
+
+        /** @inheritdoc */
+        getPassivePerception(character) {
+          return this.readAttr(character, 'passivePerception').then((passive) => {
+            if (passive !== null) {
+              return passive;
+            }
+            return this.readAttr(character, 'perceptionModifier').then((mod) => {
+              if (mod === null) {
+                throw new Error(
+                  `Could not read the passive Perception of ${character.get('name')}.`
+                );
+              }
+              return mod + 10;
+            });
+          });
+        }
+
+        /** @inheritdoc */
+        getSaveBonus(character, saveName) {
+          return this.readAttr(character, `${saveName}SaveModifier`).then((bonus) => {
+            if (bonus === null) {
+              throw new Error(
+                `Could not read the ${saveName} save of ${character.get('name')}. Check the sheet in the trap's theme settings.`
+              );
+            }
+            return bonus;
+          });
+        }
+
+        /**
+         * Returns the sheet in use: the one chosen, or the one detected.
+         *
+         * @returns {string|undefined} Sheet key.
+         */
+        getSheet() {
+          const chosen = getState().sheet;
+          if (chosen) {
+            if (chosen === 'custom') {
+              getState().customAttrs = getState().customAttrs || {};
+              SHEET_ATTRS.custom = getState().customAttrs;
+            }
+            return chosen;
+          }
+          if (!this._cachedSheet) {
+            if (
+              findObjs({ _type: 'attribute', name: 'store' }).length ||
+              findObjs({ _type: 'attribute', name: 'appState' }).length
+            ) {
+              this._cachedSheet = '2024';
+            } else if (findObjs({ _type: 'attribute', name: 'appliedUpdates' }).length) {
+              this._cachedSheet = '2014';
+            } else if (
+              ABILITIES.some(
+                (a) =>
+                  findObjs({
+                    _type: 'attribute',
+                    name: `${{ str: 'strength', dex: 'dexterity', con: 'constitution', int: 'intelligence', wis: 'wisdom', cha: 'charisma' }[a]}_save_prof`,
+                  }).length
+              )
+            ) {
+              this._cachedSheet = 'community';
+            } else if (
+              findObjs({ _type: 'attribute', name: 'character_sheet' }).some((attr) =>
+                String(attr.get('current')).startsWith('Shaped')
+              )
+            ) {
+              this._cachedSheet = 'shaped';
+            } else {
+              return undefined;
+            }
+            log(`D&D 5E trap theme - auto-detected character sheet: ${this._cachedSheet}`);
+          }
+          return this._cachedSheet;
+        }
+
+        /**
+         * Rolls damage parts, halving each when asked.
+         *
+         * @param {{dice: string, type: string|null}[]} parts Parts.
+         * @param {boolean} half Halve the damage.
+         * @returns {Promise<object[]>} [{dice, type, total, roll}].
+         */
+        rollDamage(parts, half) {
+          return Promise.all(
+            parts.map((p) =>
+              roll(p.dice).then((r) => ({
+                dice: p.dice,
+                type: p.type,
+                total: half ? Math.floor(r.total / 2) : r.total,
+                roll: r,
+              }))
+            )
+          );
+        }
+
+        /**
+         * Runs a trap's steps for one target.
+         *
+         * @param {object} character Target's character.
+         * @param {object[]} steps Steps.
+         * @returns {Promise<object[]>} What happened in each step.
+         */
+        async runSteps(character, steps) {
+          const done = [];
+          let last = null;
+          for (const step of steps) {
+            if (step.when && step.when !== 'always' && last !== step.when) {
+              done.push({ step, skipped: true });
+              continue;
+            }
+            const parsed = parseDamage(step.damage);
+            if (!parsed.ok) {
+              throw new Error(parsed.error);
+            }
+            const r = { step, parts: parsed.parts };
+            if (step.check === 'attack') {
+              const [ac, atk] = await Promise.all([
+                this.getAC(character),
+                roll(`1d20 + ${Number(step.bonus) || 0}`),
+              ]);
+              const d20 = atk.rolls?.[0]?.results?.[0]?.v;
+              r.ac = ac;
+              r.roll = atk;
+              r.outcome = d20 === 20 || (d20 !== 1 && atk.total >= ac) ? 'hit' : 'miss';
+              r.full = r.outcome === 'hit';
+            } else if (step.check === 'save') {
+              const bonus = await this.getSaveBonus(character, step.ability);
+              const save = await roll(`1d20 + ${bonus}`);
+              r.bonus = bonus;
+              r.roll = save;
+              r.outcome = save.total < Number(step.dc) ? 'saveFailed' : 'savePassed';
+              r.full = r.outcome === 'saveFailed';
+            } else {
+              r.outcome = 'affected';
+              r.full = true;
+            }
+            if (parsed.parts.length && (r.full || step.otherwise === 'half')) {
+              r.damage = await this.rollDamage(parsed.parts, !r.full);
+            } else {
+              r.damage = [];
+            }
+            last = r.outcome;
+            done.push(r);
+          }
+          return done;
+        }
+
+        /**
+         * Builds the message for a target's steps.
+         *
+         * @param {object} effect Trap effect.
+         * @param {object} character Character.
+         * @param {object[]} done Step results.
+         * @returns {{html: string, hidden: string[]}} Message HTML and rows for the GM only.
+         */
+        htmlSteps(effect, character, done) {
+          const json = effect.json;
+          const content = new HtmlBuilder('div');
+          const hidden = [];
+          content.append('.paddedRow trapMessage', json.message || '');
+          const target = content.append('.paddedRow');
+          target.append('span.bold', 'Target:');
+          target.append('span', character.get('name'));
+          for (const r of done) {
+            if (r.skipped) {
+              continue;
+            }
+            const row = new HtmlBuilder('.paddedRow');
+            if (r.step.check === 'attack') {
+              row.append('span.bold', 'Attack roll:');
+              row.append('span', D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.step.bonus}`));
+              row.append('span', ` vs AC ${r.ac} `);
+              row.append(
+                r.outcome === 'hit' ? 'span.hit' : 'span.miss',
+                r.outcome === 'hit' ? 'HIT!' : 'MISS!'
+              );
+            } else if (r.step.check === 'save') {
+              row.append('span.bold', `${String(r.step.ability).toUpperCase()} save:`);
+              row.append('span', D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.bonus}`));
+              row.append('span', ` vs DC ${r.step.dc} `);
+              row.append(
+                r.outcome === 'saveFailed' ? 'span.hit' : 'span.miss',
+                r.outcome === 'saveFailed' ? 'FAILED!' : 'SAVED!'
+              );
+            }
+            if (r.damage.length) {
+              const dmg = row.append('span', r.full ? ' Damage: ' : ' Half damage: ');
+              r.damage.forEach((d, i) => {
+                if (i) {
+                  dmg.append('span', ', ');
+                }
+                dmg.append(
+                  'span',
+                  D20TrapTheme.htmlRollResult(d.roll, r.full ? d.dice : `floor((${d.dice})/2)`)
+                );
+                if (d.type) {
+                  dmg.append('span', ` ${d.type}`);
+                }
+              });
+              // htmlRollResult shows the rolled total; show the halved total too.
+              if (!r.full) {
+                dmg.append(
+                  'span',
+                  ` (${r.damage.map((d) => `${d.total}${d.type ? ` ${d.type}` : ''}`).join(', ')})`
+                );
+              }
+            }
+            if (r.step.check === 'save' && r.step.hide) {
+              hidden.push(row.toString(TrapTheme.css));
+            } else {
+              content.append(row);
+            }
+          }
+          return {
+            html: TrapTheme.htmlTable(content, '#a22', json).toString(TrapTheme.css),
+            hidden,
+          };
+        }
+
+        /** @inheritdoc */
+        activateEffect(effect) {
+          const json = effect.json;
+          const usesSteps = Array.isArray(json.steps) && json.steps.length;
+          const typed = !usesSteps && parseDamage(json.damage).parts.some((p) => p.type);
+          // 3.x traps without typed damage keep 3.x's behaviour and message.
+          if (!usesSteps && !typed) {
+            return super.activateEffect(effect);
+          }
+          const character = effect.victim
+            ? getObj('character', effect.victim.get('represents'))
+            : null;
+          if (!character) {
+            // No sheet to roll against: show the message and report "affected".
+            effect.announce(
+              TrapTheme.htmlTable(
+                new HtmlBuilder('div').append('.paddedRow trapMessage', json.message || ''),
+                '#a22',
+                json
+              ).toString(TrapTheme.css)
+            );
+            effect.reportOutcome?.({ outcome: 'affected' });
+            return Promise.resolve();
+          }
+          return this.runSteps(character, stepsOf(json))
+            .then((done) => {
+              const ran = done.filter((r) => !r.skipped);
+              const damage = ran.flatMap((r) =>
+                r.damage.map((d) => ({ amount: d.total, type: d.type }))
+              );
+              const first = ran[0];
+              effect.reportOutcome?.({
+                outcome: ran.length ? ran[ran.length - 1].outcome : 'affected',
+                steps: ran.map((r) => r.outcome),
+                damage,
+                roll: first?.roll ? first.roll.total : null,
+                ac: first?.ac ?? null,
+                save: first?.step.check === 'save' ? first.step.ability : null,
+                dc: first?.step.check === 'save' ? Number(first.step.dc) : null,
+                details: {
+                  steps: ran.map((r) => ({
+                    check: r.step.check,
+                    outcome: r.outcome,
+                    roll: r.roll ? r.roll.total : null,
+                    damage: r.damage.map((d) => ({
+                      amount: d.total,
+                      type: d.type,
+                    })),
+                  })),
+                },
+              });
+              const { html, hidden } = this.htmlSteps(effect, character, done);
+              effect.announce(html);
+              hidden.forEach((row) => ItsATrap.Chat.whisperGM(row));
+            })
+            .catch((err) => {
+              effect.reportOutcome?.({
+                outcome: 'error',
+                error: err?.message || String(err),
+              });
+              ItsATrap.Chat.error(err);
+            });
+        }
+
+        /** @inheritdoc */
+        getThemeProperties(trapToken) {
+          const json = new TrapEffect(trapToken).json;
+          let result = super.getThemeProperties(trapToken);
+          const steps = Array.isArray(json.steps) ? json.steps : [];
+          if (steps.length) {
+            // Steps replace the single attack, save and damage.
+            result = result.filter((p) => p.id === 'spotDC');
+          }
+          result.unshift({
+            id: 'sheet',
+            name: 'Character Sheet',
+            desc: 'The character sheet used in your game.',
+            value: (() => {
+              const chosen = getState().sheet;
+              if (chosen) {
+                return SHEET_LABELS[chosen] || chosen;
+              }
+              const sheet = this.getSheet();
+              return sheet ? `${SHEET_LABELS[sheet] || sheet}<br/>(auto-detected)` : 'not detected';
+            })(),
+            options: SHEET_CHOICES,
+          });
+          if (this.getSheet() === 'custom') {
+            const keys = Object.keys(SHEET_ATTRS.custom).sort();
+            result.splice(1, 0, {
+              id: 'customAttrs',
+              name: 'Custom Sheet Attrs',
+              desc: keys.length
+                ? keys.map((k) => `${k}: ${SHEET_ATTRS.custom[k]}`).join('<br/>')
+                : 'Custom attributes not set.',
+              value: keys.length ? 'Mouse over to see them.' : 'not set',
+              properties: [
+                ['ac', 'Armor Class'],
+                ['strSaveModifier', 'Strength save'],
+                ['dexSaveModifier', 'Dexterity save'],
+                ['conSaveModifier', 'Constitution save'],
+                ['intSaveModifier', 'Intelligence save'],
+                ['wisSaveModifier', 'Wisdom save'],
+                ['chaSaveModifier', 'Charisma save'],
+                ['perceptionModifier', 'Perception'],
+                ['passivePerception', 'Passive Perception'],
+              ].map(([id, name]) => ({
+                id,
+                name,
+                desc: `Attribute name for ${name}.`,
+              })),
+            });
+          }
+          result.push({
+            id: 'addStep',
+            name: 'Add Step',
+            desc: 'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+            value: steps.length
+              ? steps.map(stepText).join('<br/>')
+              : 'No steps: uses the attack or save above.',
+            properties: [
+              {
+                id: 'check',
+                name: 'Step',
+                desc: 'attack, save or damage',
+                options: CHECKS,
+              },
+              {
+                id: 'when',
+                name: 'Runs',
+                desc: 'after the step before',
+                options: WHEN,
+              },
+              { id: 'number', name: 'Attack bonus or save DC', desc: '' },
+              {
+                id: 'ability',
+                name: 'Save ability',
+                desc: 'for a save',
+                options: ABILITIES,
+              },
+              { id: 'damage', name: 'Damage', desc: 'dice and type' },
+              {
+                id: 'otherwise',
+                name: 'On a miss or a save',
+                desc: '',
+                options: ['none', 'half'],
+              },
+              {
+                id: 'hide',
+                name: 'Hide the save result',
+                desc: 'from players',
+                options: ['no', 'yes'],
+              },
+            ],
+          });
+          if (steps.length) {
+            result.push({
+              id: 'removeStep',
+              name: 'Remove Step',
+              desc: 'Removes a step by its number.',
+              value: `${steps.length} step(s)`,
+              properties: [{ id: 'n', name: 'Step number', desc: '' }],
+            });
+          }
+          return result;
+        }
+
+        /** @inheritdoc */
+        modifyTrapProperty(trapToken, argv) {
+          const [prop, ...params] = argv;
+          if (prop === 'sheet') {
+            getState().sheet = params[0] === 'Auto-detect' ? undefined : params[0];
+            this._cachedSheet = undefined;
+            return;
+          }
+          if (prop === 'customAttrs') {
+            const keys = Object.keys(OGL_ATTRS);
+            SHEET_ATTRS.custom = getState().customAttrs = Object.fromEntries(
+              keys.map((k, i) => [k, params[i]])
+            );
+            return;
+          }
+          if (prop === 'addStep' || prop === 'removeStep') {
+            const json = new TrapEffect(trapToken).json;
+            const steps = stepsOf(json).map((s) => ({ ...s }));
+            if (prop === 'removeStep') {
+              const n = parseInt(params[0], 10);
+              if (!(n >= 1 && n <= steps.length)) {
+                throw new Error(`There is no step ${params[0]}.`);
+              }
+              steps.splice(n - 1, 1);
+            } else {
+              steps.push(this.makeStep(params, steps.length));
+            }
+            json.steps = steps.length ? steps : undefined;
+            // Steps replace 3.x's single attack, save and damage.
+            for (const key of ['attack', 'save', 'saveDC', 'hideSave', 'damage', 'missHalf']) {
+              delete json[key];
+            }
+            trapToken.set('gmnotes', JSON.stringify(json));
+            return;
+          }
+          if (prop === 'damage') {
+            const parsed = parseDamage(params[0]);
+            if (!parsed.ok) {
+              throw new Error(parsed.error);
+            }
+          }
+          super.modifyTrapProperty(trapToken, argv);
+        }
+
+        /**
+         * Makes a step from TrapMaker's answers, checking each one.
+         *
+         * @param {string[]} params [check, when, number, ability, damage, otherwise, hide].
+         * @param {number} index Steps before this one.
+         * @returns {object} Step.
+         */
+        makeStep(params, index) {
+          const [check, when, number, ability, damage, otherwise, hide] = params.map((p) =>
+            String(p ?? '').trim()
+          );
+          if (!CHECKS.includes(check)) {
+            throw new Error(`"${check}" is not a step: use attack, save or damage.`);
+          }
+          if (!WHEN.includes(when)) {
+            throw new Error(`"${when}" is not a choice.`);
+          }
+          if (index === 0 && when !== 'always') {
+            throw new Error('The first step has no step before it, so it must run always.');
+          }
+          const parsed = parseDamage(damage);
+          if (!parsed.ok) {
+            throw new Error(parsed.error);
+          }
+          const step = {
+            check,
+            when,
+            damage,
+            otherwise: otherwise === 'half' ? 'half' : 'none',
+          };
+          if (check === 'attack') {
+            const bonus = parseInt(number, 10);
+            if (!Number.isFinite(bonus)) {
+              throw new Error(`"${number}" is not an attack bonus.`);
+            }
+            step.bonus = bonus;
+          } else if (check === 'save') {
+            const dc = parseInt(number, 10);
+            if (!(dc > 0)) {
+              throw new Error(`"${number}" is not a save DC.`);
+            }
+            if (!ABILITIES.includes(ability)) {
+              throw new Error(`"${ability}" is not an ability.`);
+            }
+            step.dc = dc;
+            step.ability = ability;
+            step.hide = hide === 'yes';
+          } else if (!parsed.parts.length) {
+            throw new Error('A damage step needs damage.');
+          }
+          return step;
+        }
+      }
+
+      const theme = new TrapTheme5EGeneric();
+      ItsATrap.registerTheme(theme);
+      theme.getSheet();
+
+      getState().version = VERSION;
+    });
+
+    // For tests.
+    globalThis.TrapTheme5EGenericTools = { parseDamage, stepsOf };
+  }
+
+  // Gamma World 7E trap theme, built into It's a Trap! 4.0.
+  // From ItsATrap_theme_GammaWorld7 3.1.1 by Ada Lindberg, MIT licence.
+  // The theme's own code is kept as it was; It's a Trap! runs it when the GM
+  // chooses this theme (see registry.js), with its own `on` and API.
+
+  /* global CharSheetUtils, HtmlBuilder */
+
+  /**
+   * Installs the theme.
+   *
+   * @param {object} env It's a Trap!'s `on`, API and One-Click options.
+   * @returns {void}
+   */
+  function install$4({ on, ItsATrap, globalconfig }) {
+    // A mapping of saving throw short names to their attribute names.
+    const DEFENSE_NAMES = {
+      ac: 'AC',
+      fort: 'fortitude',
+      ref: 'reflex',
+      will: 'will',
+    };
+
+    // Register the theme with ItsATrap.
+    on('ready', () => {
+      /**
+       * A theme for the Gamma World 7E character sheet.
+       */
+      class TrapThemeGW extends D20TrapTheme4E {
+        /**
+         * @inheritdoc
+         */
+        get name() {
+          return 'GammaWorld7';
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getDefense(character, defenseName) {
+          return CharSheetUtils.getSheetAttr(character, DEFENSE_NAMES[defenseName]);
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getPassivePerception(character) {
+          return CharSheetUtils.getSheetAttr(character, 'perception').then((result) => {
+            if (_.isNumber(result)) return result + 10;
+            return result;
+          });
+        }
+      }
+      ItsATrap.registerTheme(new TrapThemeGW());
+    });
+  }
+
+  // Pathfinder trap theme, built into It's a Trap! 4.0.
+  // From ItsATrap_theme_Pathfinder 3.6.1 by Ada Lindberg, MIT licence.
+  // The theme's own code is kept as it was; It's a Trap! runs it when the GM
+  // chooses this theme (see registry.js), with its own `on` and API.
+
+  /* global CharSheetUtils, HtmlBuilder */
+
+  /**
+   * Installs the theme.
+   *
+   * @param {object} env It's a Trap!'s `on`, API and One-Click options.
+   * @returns {void}
+   */
+  function install$3({ on, ItsATrap, globalconfig }) {
+    // A mapping of known attribute names for supported character sheets.
+    const SHEET_ATTRS = {
+      Community: {
+        ac: 'AC',
+        touch: 'Touch',
+        fortSaveModifier: 'Fort',
+        refSaveModifier: 'Ref',
+        willSaveModifier: 'Will',
+        cmd: 'CMD',
+        perceptionModifier: 'Perception',
+        fnHasTrapSpotter: (character) => {
+          return CharSheetUtils.getSheetRepeatingRow(character, 'class-ability', (rowAttrs) => {
+            if (!rowAttrs.name) return false;
+
+            let abilityName = rowAttrs.name.get('current');
+            return abilityName.toLowerCase().includes('trap spotter');
+          }).then((trapSpotter) => {
+            // If it wasn't in the 'class-ability' repeating section, try
+            // getting it from the 'ability' repeating section.
+            if (!trapSpotter) {
+              return CharSheetUtils.getSheetRepeatingRow(character, 'ability', (rowAttrs) => {
+                if (!rowAttrs.name) return false;
+
+                let abilityName = rowAttrs.name.get('current');
+                return abilityName.toLowerCase().includes('trap spotter');
+              }).then((trapSpotter) => {
+                return !!trapSpotter;
+              });
+            } else return true;
+          });
+        },
+      },
+      Roll20: {
+        ac: 'ac',
+        touch: 'ac_touch',
+        fortSaveModifier: 'fortitude',
+        refSaveModifier: 'reflex',
+        willSaveModifier: 'will',
+        cmd: 'cmd_mod',
+        perceptionModifier: 'perception',
+        fnHasTrapSpotter: (character) => {
+          return CharSheetUtils.getSheetRepeatingRow(character, 'abilities', (rowAttrs) => {
+            if (!rowAttrs.name) return false;
+
+            let abilityName = rowAttrs.name.get('current');
+            return abilityName.toLowerCase().includes('trap spotter');
+          }).then((trapSpotter) => {
+            return !!trapSpotter;
+          });
+        },
+      },
+      Simple: {
+        ac: 'ac',
+        touch: 'ac_touch',
+        fortSaveModifier: 'fort',
+        refSaveModifier: 'ref',
+        willSaveModifier: 'will',
+        cmd: 'cmd',
+        perceptionModifier: 'perception',
+        fnHasTrapSpotter: (character) => {
+          return CharSheetUtils.getSheetRepeatingRow(character, 'classabilities', (rowAttrs) => {
+            if (!rowAttrs.name) return false;
+
+            let abilityName = rowAttrs.name.get('current');
+            return abilityName.toLowerCase().includes('trap spotter');
+          }).then((trapSpotter) => {
+            return !!trapSpotter;
+          });
+        },
+      },
+      custom: {},
+    };
+
+    /**
+     * Get the state for this script, creating it for the first time if
+     * necessary.
+     * @return The state.
+     */
+    function getState() {
+      if (!state.itsatrapthemepathfinder)
+        state.itsatrapthemepathfinder = {
+          sheet: undefined,
+          trapSpotterAttempts: {},
+        };
+      return state.itsatrapthemepathfinder;
+    }
+
+    // Register the theme with ItsATrap.
+    on('ready', () => {
+      /**
+       * The concrete TrapTheme class.
+       */
+      class TrapThemePFGeneric extends D20TrapTheme {
+        /**
+         * @inheritdoc
+         */
+        get name() {
+          return 'Pathfinder-Generic';
+        }
+
+        /**
+         * @inheritdoc
+         */
+        activateEffect(effect) {
+          let character = getObj('character', effect.victim.get('represents'));
+          let effectResults = effect.json;
+
+          // Automate trap attack/save mechanics.
+          Promise.resolve()
+            .then(() => {
+              effectResults.character = character;
+              if (character) {
+                if (effectResults.attack)
+                  if (effectResults.attackVs === 'CMD')
+                    return this._doTrapCombatManeuver(character, effectResults);
+                  else if (effectResults.attackVs === 'touch AC')
+                    return this._doTrapTouchAttack(character, effectResults);
+                  else return this._doTrapAttack(character, effectResults);
+                else if (effectResults.save && effectResults.saveDC)
+                  return this._doTrapSave(character, effectResults);
+              }
+              return effectResults;
+            })
+            .then((effectResults) => {
+              reportD20(effect, effectResults);
+              let html = TrapThemePFGeneric.htmlTrapActivation(effectResults);
+              effect.announce(html.toString(TrapTheme.css));
+            })
+            .catch((err) => {
+              reportPlain(effect, 'error', { error: err.message });
+              sendChat('TrapTheme: ' + this.name, '/w gm ' + err.message);
+              log(err.stack);
+            });
+        }
+
+        /**
+         * Does a trap's Combat Maneuver roll.
+         * @private
+         */
+        _doTrapCombatManeuver(character, effectResults) {
+          return Promise.all([
+            this.getCMD(character),
+            CharSheetUtils.rollAsync('1d20 + ' + effectResults.attack),
+          ]).then((tuple) => {
+            let cmd = tuple[0] || 10;
+            let roll = tuple[1];
+
+            effectResults.cmd = cmd;
+            effectResults.roll = roll;
+            effectResults.trapHit = roll.total >= cmd;
+            return effectResults;
+          });
+        }
+
+        /**
+         * Does a trap's Combat Maneuver roll.
+         * @private
+         */
+        _doTrapTouchAttack(character, effectResults) {
+          return Promise.all([
+            this.getTouchAC(character),
+            CharSheetUtils.rollAsync('1d20 + ' + effectResults.attack),
+          ]).then((tuple) => {
+            let ac = tuple[0] || 10;
+            let roll = tuple[1];
+
+            effectResults.ac = ac;
+            effectResults.roll = roll;
+            effectResults.trapHit = roll.total >= ac;
+            return effectResults;
+          });
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getAC(character) {
+          let sheet = this.getSheet();
+          sheet = SHEET_ATTRS[sheet];
+
+          let attrName = sheet.ac;
+          return CharSheetUtils.getSheetAttr(character, attrName);
+        }
+
+        /**
+         * Gets the Combat Maneuver Defense for a character.
+         * @param {Character} character
+         * @return {Promise<number>}
+         */
+        getCMD(character) {
+          let sheet = this.getSheet();
+          sheet = SHEET_ATTRS[sheet];
+
+          let attrName = sheet.cmd;
+          return CharSheetUtils.getSheetAttr(character, attrName);
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getPassivePerception(character) {
+          return this.getPerceptionModifier(character).then((value) => {
+            return value + 10;
+          });
+        }
+
+        /**
+         * Gets the Perception modifier for a character.
+         * @param {Character} character
+         * @return {Promise<number>}
+         */
+        getPerceptionModifier(character) {
+          let sheet = this.getSheet();
+          sheet = SHEET_ATTRS[sheet];
+
+          let attrName = sheet.perceptionModifier;
+          return CharSheetUtils.getSheetAttr(character, attrName);
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getSaveBonus(character, saveName) {
+          let sheet = this.getSheet();
+          sheet = SHEET_ATTRS[sheet];
+
+          let key = saveName + 'SaveModifier';
+          let attrName = sheet[key];
+          return CharSheetUtils.getSheetAttr(character, attrName);
+        }
+
+        /**
+         * Get the name of the character sheet being used, either by
+         * auto-detecting it, or having it set manually.
+         * @return The character sheet name.
+         */
+        getSheet() {
+          let name = getState().sheet;
+          if (name) {
+            // If we're using a custom sheet, update the cached attributes from
+            // the state.
+            if (name === 'custom') {
+              if (!getState().customAttrs) getState().customAttrs = {};
+              SHEET_ATTRS.custom = getState().customAttrs;
+            }
+            return name;
+          } else {
+            if (!this._cachedSheet) {
+              if (this._getSheetTryRoll20()) this._cachedSheet = 'Roll20';
+              else if (this._getSheetTryCommunity()) this._cachedSheet = 'Community';
+              else if (this._getSheetTrySimple()) this._cachedSheet = 'Simple';
+              else return undefined;
+
+              log('Pathfinder trap theme - auto-detected character sheet: ' + this._cachedSheet);
+            }
+            return this._cachedSheet;
+          }
+        }
+
+        /**
+         * Try to auto-detect the Roll20 sheet.
+         */
+        _getSheetTryRoll20() {
+          let result = findObjs({
+            _type: 'attribute',
+            name: 'initialize_character_flag',
+          })[0];
+          return !!result;
+        }
+
+        /**
+         * Try to auto-detect the Community sheet.
+         */
+        _getSheetTryCommunity() {
+          let result = findObjs({
+            _type: 'attribute',
+            name: 'PFSheet_Version',
+          })[0];
+          return !!result;
+        }
+
+        /**
+         * Try to auto-detect the "Simple" sheet.
+         */
+        _getSheetTrySimple() {
+          let result = _.find(
+            findObjs({
+              _type: 'attribute',
+              name: 'character_sheet',
+            }),
+            (attr) => {
+              return attr.get('current').startsWith('Pathfinder_Simple');
+            }
+          );
+          return !!result;
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getThemeProperties(trapToken) {
+          let result = super.getThemeProperties(trapToken);
+          let trapEffect = new TrapEffect(trapToken).json;
+
+          // Prepend an option for specifying the character sheet.
+          result.unshift({
+            id: 'sheet',
+            name: 'Character Sheet',
+            desc: 'Specify the character sheet used in your game.',
+            value: (() => {
+              let sheet = getState().sheet;
+              if (sheet) return sheet;
+              else {
+                sheet = this.getSheet();
+                if (!sheet) {
+                  setTimeout(() => {
+                    ItsATrap.Chat.whisperGM(
+                      'Could not auto-detect Pathfinder character sheet ' +
+                        'for your game. Please set it manually from the trap properties ' +
+                        'menu under Theme-Specific Properties.'
+                    );
+                  }, 100);
+                  return 'auto-detect';
+                }
+                return `${sheet}<br/>(auto-detected)`;
+              }
+            })(),
+            options: ['Auto-detect', 'Roll20', 'Community', 'Simple', 'custom'],
+          });
+
+          // If the user is using a custom sheet or just bare-bones attributes,
+          // display another property to specify the attribute names.
+          if (this.getSheet() === 'custom') {
+            result.splice(1, 0, {
+              id: 'customAttrs',
+              name: 'Custom Sheet Attrs',
+              desc: (() => {
+                let attrKeys = _.keys(SHEET_ATTRS.custom);
+                if (_.size(attrKeys) === 0) return 'Custom attributes not specified!';
+                else {
+                  attrKeys.sort();
+                  let result = '';
+                  _.each(attrKeys, (key) => {
+                    let value = SHEET_ATTRS.custom[key];
+                    result += `${key}: ${value}<br/>`;
+                  });
+                  return result;
+                }
+              })(),
+              value: 'Mouse-over to view current settings.',
+              properties: [
+                {
+                  id: 'ac',
+                  name: 'Armor Class',
+                  desc: 'Specify attribute name for Armor Class.',
+                },
+                {
+                  id: 'touch',
+                  name: 'Touch AC',
+                  desc: 'Specify attribute name for Touch AC.',
+                },
+                {
+                  id: 'fortSaveModifier',
+                  name: 'Fortitude',
+                  desc: 'Specify attribute name for Fortitude saving throw modifier.',
+                },
+                {
+                  id: 'refSaveModifier',
+                  name: 'Reflex',
+                  desc: 'Specify attribute name for Reflex saving throw modifier.',
+                },
+                {
+                  id: 'willSaveModifier',
+                  name: 'Will',
+                  desc: 'Specify attribute name for Will saving throw modifier.',
+                },
+                {
+                  id: 'cmd',
+                  name: 'Will',
+                  desc: 'Specify attribute name for CMD.',
+                },
+                {
+                  id: 'perceptionModifier',
+                  name: 'Spot',
+                  desc: 'Specify attribute name for Perception skill modifier.',
+                },
+              ],
+            });
+          }
+
+          // Insert a global property for enabling passive perception for
+          // Pathfinder (by default Pathfinder doesn't have passive perception).
+          result.splice(1, 0, {
+            id: 'enablePassivePerception',
+            name: 'Enable Passive Perception?',
+            desc: 'Specify whether to globally enable passive perception for your Pathfinder game.',
+            value: (() => {
+              if (getState().enablePassivePerception) return 'yes';
+              else return 'no';
+            })(),
+            options: ['yes', 'no'],
+          });
+
+          // Modify the saving throw types.
+          _.find(result, (item) => {
+            if (item.id === 'save') {
+              item.properties[0].options = ['none', 'fort', 'ref', 'will'];
+              return true;
+            } else return false;
+          });
+
+          // Modify "attack" to include both the attack bonus and the attack VS.
+          _.find(result, (item) => {
+            if (item.id === 'attack') {
+              _.extend(item, {
+                name: 'Attack Roll',
+                value: (() => {
+                  let atkBonus = trapEffect.attack;
+                  let atkVs = trapEffect.attackVs;
+
+                  if (atkBonus && atkVs) {
+                    return `+${atkBonus} vs ${atkVs}`;
+                  } else return 'none';
+                })(),
+                properties: [
+                  {
+                    id: 'bonus',
+                    name: 'Attack Bonus',
+                    desc: 'What is the trap attack bonus?',
+                  },
+                  {
+                    id: 'vs',
+                    name: 'AC type',
+                    desc: 'Which AC is the attack against?',
+                    options: ['AC', 'CMD', 'touch AC'],
+                  },
+                ],
+              });
+              return true;
+            } else return false;
+          });
+
+          return result;
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getTouchAC(character) {
+          let sheet = this.getSheet();
+          sheet = SHEET_ATTRS[sheet];
+
+          let attrName = sheet.touch;
+          return CharSheetUtils.getSheetAttr(character, attrName);
+        }
+
+        /**
+         * Produces the HTML for a trap activation message for most d20 systems.
+         * @param {object} effectResults
+         * @return {HtmlBuilder}
+         */
+        static htmlTrapActivation(effectResults) {
+          let content = new HtmlBuilder('div');
+
+          // Add the flavor message.
+          content.append('.paddedRow trapMessage', effectResults.message);
+
+          if (effectResults.character) {
+            var row = content.append('.paddedRow');
+            row.append('span.bold', 'Target:');
+            row.append('span', effectResults.character.get('name'));
+
+            // Add the attack roll message.
+            if (effectResults.attack) {
+              let rollResult = D20TrapTheme.htmlRollResult(
+                effectResults.roll,
+                '1d20 + ' + effectResults.attack
+              );
+              let row = content.append('.paddedRow');
+
+              if (effectResults.attackVs === 'CMD') {
+                row.append('span.bold', 'Maneuver roll:');
+                row.append('span', rollResult);
+                row.append('span', ' vs CMD ' + effectResults.cmd);
+              } else if (effectResults.attackVs === 'touch AC') {
+                row.append('span.bold', 'Attack roll:');
+                row.append('span', rollResult);
+                row.append('span', ' vs Touch AC ' + effectResults.ac);
+              } else {
+                row.append('span.bold', 'Attack roll:');
+                row.append('span', rollResult);
+                row.append('span', ' vs AC ' + effectResults.ac);
+              }
+            }
+
+            // Add the saving throw message.
+            if (effectResults.save) {
+              let rollResult = D20TrapTheme.htmlRollResult(
+                effectResults.roll,
+                '1d20 + ' + effectResults.saveBonus
+              );
+              let saveMsg = new HtmlBuilder('.paddedRow');
+              saveMsg.append('span.bold', effectResults.save.toUpperCase() + ' save:');
+              saveMsg.append('span', rollResult);
+              saveMsg.append('span', ' vs DC ' + effectResults.saveDC);
+
+              // If the save result is a secret, whisper it to the GM.
+              if (effectResults.hideSave)
+                sendChat('Admiral Ackbar', '/w gm ' + saveMsg.toString(TrapTheme.css));
+              else content.append(saveMsg);
+            }
+
+            // Add the hit/miss message.
+            if (effectResults.trapHit === 'AC unknown') {
+              content.append(
+                '.paddedRow',
+                'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.'
+              );
+              if (effectResults.damage)
+                content.append('.paddedRow', 'Damage: [[' + effectResults.damage + ']]');
+            } else if (effectResults.trapHit) {
+              let row = content.append('.paddedRow');
+              row.append('span.hit', 'HIT! ');
+              if (effectResults.damage)
+                row.append('span', 'Damage: [[' + effectResults.damage + ']]');
+              else
+                row.append(
+                  'span',
+                  'You fall prey to the ' + (effectResults.type || 'trap') + "'s effects!"
+                );
+            } else {
+              let row = content.append('.paddedRow');
+              row.append('span.miss', 'MISS! ');
+              if (effectResults.damage && effectResults.missHalf)
+                row.append('span', 'Half damage: [[floor((' + effectResults.damage + ')/2)]].');
+            }
+          }
+
+          return TrapTheme.htmlTable(content, '#a22', effectResults);
+        }
+
+        /**
+         * @inheritdoc
+         */
+        modifyTrapProperty(trapToken, argv) {
+          super.modifyTrapProperty(trapToken, argv);
+          let trapEffect = new TrapEffect(trapToken).json;
+
+          let prop = argv[0];
+          let params = argv.slice(1);
+
+          if (prop === 'sheet') {
+            if (params[0] === 'Auto-detect') getState().sheet = undefined;
+            else getState().sheet = params[0];
+          }
+
+          if (prop === 'customAttrs') {
+            SHEET_ATTRS.custom = getState().customAttrs = {
+              ac: params[0],
+              touch: params[1],
+              fortSaveModifier: params[2],
+              refSaveModifier: params[3],
+              willSaveModifier: params[4],
+              cmd: params[5],
+              perceptionModifier: params[6],
+            };
+          }
+
+          if (prop === 'enablePassivePerception') {
+            getState().enablePassivePerception = params[0] === 'yes';
+          }
+
+          // Parse both the attack bonus and the attack type from the 'attack' property.
+          if (prop === 'attack') {
+            let atkBonus = parseInt(params[0]);
+            let atkVs = params[1];
+
+            if (!atkBonus && atkBonus !== 0) {
+              trapEffect.attack = undefined;
+              trapEffect.attackVs = undefined;
+            } else {
+              trapEffect.attack = atkBonus;
+              trapEffect.attackVs = atkVs;
+            }
+          }
+
+          trapToken.set('gmnotes', JSON.stringify(trapEffect));
+        }
+
+        /**
+         * @inheritdoc
+         * Also supports the Trap Spotter ability.
+         */
+        passiveSearch(trap, charToken) {
+          let passiveEnabled = getState().enablePassivePerception;
+          if (passiveEnabled) super.passiveSearch(trap, charToken);
+
+          let character = getObj('character', charToken.get('represents'));
+          let effect = new TrapEffect(trap, charToken).json;
+
+          // Perform automated behavior for Trap Spotter.
+          let isTrap = effect.type === 'trap' || _.isUndefined(effect.type);
+          if (isTrap && effect.spotDC && character) {
+            if (ItsATrap.getSearchDistance(trap, charToken) <= 10)
+              this._trapSpotter(character, trap, effect);
+          }
+        }
+
+        /**
+         * Generic Trap Spotter behavior.
+         * @private
+         */
+        _trapSpotter(character, trap, effect) {
+          // Trap spotter only works with supported character sheets.
+          let sheet = this.getSheet();
+          if (sheet === 'custom') return;
+
+          // Use an implementation appropriate for the current character sheet.
+          let hasTrapSpotter = SHEET_ATTRS[sheet].fnHasTrapSpotter;
+
+          // Check if the character has the Trap Spotter ability.
+          if (hasTrapSpotter) {
+            hasTrapSpotter(character)
+              .then((hasIt) => {
+                // If they have it, make a secret Perception check.
+                // Quit early if this character has already attempted to trap-spot
+                // this trap.
+                if (hasIt) {
+                  let trapId = trap.get('_id');
+                  let charId = character.get('_id');
+
+                  // Check for a previous attempt.
+                  let attempts = getState().trapSpotterAttempts;
+                  if (!attempts[trapId]) attempts[trapId] = {};
+                  if (attempts[trapId][charId]) return;
+                  else attempts[trapId][charId] = true;
+
+                  // Make the secret Perception check.
+                  return this.getPerceptionModifier(character)
+                    .then((perception) => {
+                      if (_.isNumber(perception))
+                        return CharSheetUtils.rollAsync(`1d20 + ${perception}`);
+                      else
+                        throw new Error(
+                          'Trap Spotter: Could not get Perception value for Character ' +
+                            charToken.get('_id') +
+                            '.'
+                        );
+                    })
+                    .then((searchResult) => {
+                      return searchResult.total;
+                    })
+                    .then((total) => {
+                      // Inform the GM about the Trap Spotter attempt.
+                      sendChat(
+                        'Trap theme: ' + this.name,
+                        `/w gm ${character.get('name')} attempted to notice trap "${trap.get('name')}" with Trap Spotter ability. Perception ${total} vs DC ${effect.spotDC}`
+                      );
+
+                      // Resolve whether the trap was spotted or not.
+                      if (total >= effect.spotDC) {
+                        let html = TrapTheme.htmlNoticeTrap(character, trap);
+                        ItsATrap.noticeTrap(trap, html.toString(TrapTheme.css));
+                      }
+                    });
+                }
+              })
+              .catch((err) => {
+                sendChat('Trap theme: ' + this.name, '/w gm ' + err.message);
+                log(err.stack);
+              });
+          }
+        }
+      }
+
+      // Register the trap theme and try to auto-detect the sheet being used.
+      let themeInst = new TrapThemePFGeneric();
+      ItsATrap.registerTheme(themeInst);
+      themeInst.getSheet();
+
+      // Notify user about updates.
+      if (!getState().version) {
+        getState().version = '3.6';
+      }
+    });
+
+    // When a trap is deleted, remove it from the Trap Theme's persisted state.
+    on('destroy:graphic', (token) => {
+      try {
+        let id = token.get('_id');
+        if (getState().trapSpotterAttempts[id]) delete getState().trapSpotterAttempts[id];
+      } catch (err) {
+        log('ERROR - TrapTheme Pathfinder:');
+        log(err.stack);
+      }
+    });
+  }
+
+  // Roleplaying is Magic 4E trap theme, built into It's a Trap! 4.0.
+  // From ItsATrap_theme_RoleplayingIsMagic4 3.1.1 by Ada Lindberg, MIT licence.
+  // The theme's own code is kept as it was; It's a Trap! runs it when the GM
+  // chooses this theme (see registry.js), with its own `on` and API.
+
+  /* global CharSheetUtils, HtmlBuilder */
+
+  /**
+   * Installs the theme.
+   *
+   * @param {object} env It's a Trap!'s `on`, API and One-Click options.
+   * @returns {void}
+   */
+  function install$2({ on, ItsATrap, globalconfig }) {
+    const CHAT_NAME = 'ItsATrap-RiM4';
+
+    const THEME_CSS = {
+      bold: {
+        'font-weight': 'bold',
+      },
+      critFail: {
+        border: '2px solid #B31515',
+      },
+      critSuccess: {
+        border: '2px solid #3FB315',
+      },
+      hit: {
+        color: '#f00',
+        'font-weight': 'bold',
+      },
+      miss: {
+        color: '#620',
+        'font-weight': 'bold',
+      },
+      paddedRow: {
+        padding: '1px 1em',
+      },
+      rollResult: {
+        'background-color': '#FEF68E',
+        cursor: 'help',
+        'font-size': '1.1em',
+        'font-weight': 'bold',
+        padding: '0 3px',
+      },
+      skillNotes: {
+        'font-size': '0.8em',
+        'font-style': 'italic',
+      },
+      trapMessage: {
+        'background-color': '#ccc',
+        'font-style': 'italic',
+      },
+      trapTable: {
+        'background-color': '#fff',
+        border: 'solid 1px #000',
+        'border-collapse': 'separate',
+        'border-radius': '10px',
+        overflow: 'hidden',
+        width: '100%',
+      },
+      trapTableHead: {
+        'background-color': '#000',
+        color: '#fff',
+        'font-weight': 'bold',
+      },
+    };
+
+    /**
+     * Gets the passive perception for a character. It is assumed that
+     * Perception is the 12th skill in the character's skill list.
+     * @param  {Character}   character
+     */
+    function getPassivePerception(character) {
+      character.get('name');
+
+      let mind = parseInt(
+        findObjs({
+          _type: 'attribute',
+          _characterid: character.get('_id'),
+          name: 'mind',
+        })[0].get('current')
+      );
+
+      let skill = RiM4Dice.getSkill(character, 'perception');
+      let result = 4 + mind;
+      if (skill) {
+        if (skill.trained) result += 3;
+        if (skill.improved) result += 2;
+        if (skill.greater) result += 1;
+        result += (skill.misc || 0) + (skill.advDis || 0);
+      }
+      return result;
+    }
+
+    /**
+     * Produces HTML for a faked inline roll result.
+     * @param  {int} result
+     * @param  {string} tooltip
+     * @return {HtmlBuilder}
+     */
+    function htmlRollResult(result, tooltip) {
+      return new HtmlBuilder('span.rollResult', result.total, {
+        title: tooltip,
+      });
+    }
+
+    /**
+     * Sends an HTML-stylized message about a noticed trap.
+     * @param {(HtmlBuilder|string)} content
+     * @param {string} borderColor
+     */
+    function htmlTable(content, borderColor) {
+      let table = new HtmlBuilder('table.trapTable', '', {
+        style: { 'border-color': borderColor },
+      });
+      table
+        .append('thead.trapTableHead', '', {
+          style: { 'background-color': borderColor },
+        })
+        .append('th', "IT'S A TRAP!!!");
+      table
+        .append('tbody')
+        .append('tr')
+        .append('td', content, {
+          style: { padding: '0' },
+        });
+      return table;
+    }
+
+    /**
+     * Displays the message to notice a trap.
+     * @param {Character} character
+     * @param {Graphic} trap
+     */
+    function noticeTrap(character, trap) {
+      let content = new HtmlBuilder();
+      content.append('.paddedRow trapMessage', character.get('name') + ' notices a trap:');
+      content.append('.paddedRow', trap.get('name'));
+
+      ItsATrap.noticeTrap(trap, htmlTable(content, '#000').toString(THEME_CSS));
+    }
+
+    /**
+     * A Promise wrapper for RiM4Dice.rollSkillCheck.
+     * @param {Character} character
+     * @param {string} skillName
+     * @return {Promise<int, str>}
+     */
+    function rollSkillCheck(character, skillName) {
+      return new Promise((resolve, reject) => {
+        RiM4Dice.rollSkillCheck(character, skillName, (skillRoll, expr) => {
+          resolve([skillRoll, expr]);
+        });
+      });
+    }
+
+    /**
+     * Sends an HTML-stylized message about an activated trap.
+     * @param {TrapEffect} effect
+     * @param {object} effectResult
+     */
+    function sendHtmlTrapMessage(effect, effectResult) {
+      let content = new HtmlBuilder('div');
+
+      // Add the flavor message.
+      content.append('.paddedRow trapMessage', effect.message);
+
+      // Add message for who triggered it.
+      if (effectResult.character) {
+        let row = content.append('.paddedRow');
+        row.append('span.bold', 'Target: ');
+        row.append('span', effectResult.character.get('name'));
+      }
+
+      // Add the skill check message.
+      if (effectResult.character && effectResult.skill) {
+        let rollHtml = htmlRollResult(effectResult.skill.roll, effectResult.skill.rollExpr);
+        let row = content.append('.paddedRow');
+        row.append('span.bold', effectResult.skill.name.toUpperCase() + ' check: ');
+        row.append('span', rollHtml);
+        row.append('span', ' vs Dif ' + effectResult.skill.dif);
+
+        // Add skill notes.
+        let skill = RiM4Dice.getSkill(effectResult.character, effectResult.skill.name);
+        if (skill && skill.notes)
+          content.append('.paddedRow').append('span.skillNotes', skill.notes);
+
+        // Add the hit/miss message.
+        if (effectResult.trapHit) {
+          let row = content.append('.paddedRow');
+          row.append('span.hit', 'HIT! ');
+          if (effectResult.damage) row.append('span', 'Damage: [[' + effectResult.damage + ']]');
+          else
+            row.append(
+              'span',
+              effectResult.character.get('name') + " falls prey to the trap's effects!"
+            );
+        } else {
+          let row = content.append('.paddedRow');
+          row.append('span.miss', 'MISS! ');
+          if (effectResult.damage && effectResult.missHalf)
+            row.append('span', 'Half damage: [[floor((' + effectResult.damage + ')/2)]].');
+        }
+      }
+
+      // Send the HTML message to the chat.
+      effect.announce(htmlTable(content, '#a22').toString(THEME_CSS));
+    }
+
+    // Register the theme with ItsATrap.
+    on('ready', () => {
+      /**
+       * A theme for the Roleplaying is Magic 4 character sheet.
+       */
+      class TrapThemeMLPRIM4 extends TrapTheme {
+        get name() {
+          return 'MLP-RIM-4';
+        }
+
+        /**
+         * Display the raw message and play the effect's sound.
+         * @inheritdoc
+         */
+        activateEffect(effect) {
+          let character = getObj('character', effect.victim.get('represents'));
+          let effectResult = effect.json;
+
+          effectResult.character = character;
+
+          // Automate trap attack/save mechanics.
+          Promise.resolve()
+            .then(() => {
+              if (character && effectResult.skill) {
+                let attr = findObjs({
+                  _type: 'attribute',
+                  _characterid: character.get('_id'),
+                  name: effectResult.skill.attr,
+                })[0].get('current');
+
+                return rollSkillCheck(character, effectResult.skill.name).then((tuple) => {
+                  let skillRoll = tuple[0];
+                  let expr = tuple[1];
+
+                  if (skillRoll) {
+                    effectResult.skill.roll = skillRoll;
+                    effectResult.skill.rollExpr = expr;
+                    effectResult.trapHit = skillRoll.total < effectResult.skill.dif;
+                    return effectResult;
+                  } else {
+                    // default to primary attribute.
+                    let rollExpr = '2d6 + ' + attr + ' [' + effectResult.skill.attr + ']';
+                    return CharSheetUtils.rollAsync(
+                      '2d6 + ' + attr + ' [' + effectResult.skill.attr + ']'
+                    ).then((attrRoll) => {
+                      effectResult.skill.roll = attrRoll;
+                      effectResult.skill.rollExpr = rollExpr;
+                      effectResult.trapHit = attrRoll.total < effectResult.skill.dif;
+                      return effectResult;
+                    });
+                  }
+                });
+              } else return effectResult;
+            })
+            .then((effectResult) => {
+              // A skill check the victim fails is a failed save.
+              if (effectResult.skill && effectResult.skill.roll) {
+                reportPlain(effect, effectResult.trapHit ? 'saveFailed' : 'savePassed', {
+                  roll: effectResult.skill.roll.total,
+                  dc: effectResult.skill.dif,
+                });
+              } else {
+                reportPlain(effect, 'affected');
+              }
+              sendHtmlTrapMessage(effect, effectResult);
+            })
+            .catch((err) => {
+              reportPlain(effect, 'error', { error: err.message });
+              sendChat(CHAT_NAME, '/w gm ' + err.message);
+            });
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getThemeProperties(trapToken) {
+          let trapEffect = new TrapEffect(trapToken).json;
+          return [
+            {
+              id: 'damage',
+              name: 'Damage',
+              desc: `The dice roll expression for the trap's damage.`,
+              value: trapEffect.damage,
+            },
+            {
+              id: 'missHalf',
+              name: 'Miss - Half Damage',
+              desc: 'Does the trap deal half damage on a miss?',
+              value: trapEffect.missHalf ? 'yes' : 'no',
+              options: ['yes', 'no'],
+            },
+            {
+              id: 'skill',
+              name: 'Skill Check',
+              desc: `The skill check for avoiding the trap's effects.`,
+              value: (() => {
+                let skill = trapEffect.skill;
+                if (skill) {
+                  return `${skill.name}(${skill.attr}, Dif: ${skill.dif})`;
+                } else return '';
+              })(),
+              properties: [
+                {
+                  id: 'name',
+                  name: 'Skill Name',
+                  desc: 'The name of the skill for the skill check.',
+                },
+                {
+                  id: 'attr',
+                  name: 'Primary Attribute',
+                  desc: 'The primary attribute the skill is based on.',
+                },
+                {
+                  id: 'dif',
+                  name: 'Difficulty',
+                  desc: 'The difficulty of the skill check.',
+                },
+              ],
+            },
+            {
+              id: 'spotDif',
+              name: 'Spot Difficulty',
+              desc: 'The Perception check difficulty to spot the trap.',
+              value: trapEffect.spotDif,
+            },
+          ];
+        }
+
+        /**
+         * @inheritdoc
+         */
+        modifyTrapProperty(trapToken, argv) {
+          let trapEffect = new TrapEffect(trapToken).json;
+
+          let prop = argv[0];
+          let params = argv.slice(1);
+
+          if (prop === 'damage') trapEffect.damage = params[0];
+          if (prop === 'missHalf') trapEffect.missHalf = params[0] === 'yes';
+          if (prop === 'skill') {
+            trapEffect.skill = {};
+            trapEffect.skill.name = params[0];
+            trapEffect.skill.attr = params[1];
+            trapEffect.skill.dif = params[2];
+          }
+          if (prop === 'spotDif') trapEffect.spotDif = parseInt(params[0]);
+
+          trapToken.set('gmnotes', JSON.stringify(trapEffect));
+        }
+
+        /**
+         * @inheritdoc
+         */
+        passiveSearch(trap, charToken) {
+          let effect = new TrapEffect(trap, charToken);
+          let character = getObj('character', charToken.get('represents'));
+
+          // Only do passive search for traps that have a spotDC.
+          if (effect.json.spotDif && character) {
+            Promise.resolve()
+              .then(() => {
+                let passPerception = getPassivePerception(character);
+                return passPerception >= effect.json.spotDif;
+              })
+              .then((passed) => {
+                if (passed) noticeTrap(character, trap);
+              })
+              .catch((err) => {
+                sendChat(CHAT_NAME, '/w gm ' + err.message);
+                log(err.stack);
+              });
+          }
+        }
+      }
+
+      ItsATrap.registerTheme(new TrapThemeMLPRIM4());
+    });
+  }
+
+  // Starfinder trap theme, built into It's a Trap! 4.0.
+  // From ItsATrap_theme_Starfinder 3.1 by Ada Lindberg, MIT licence.
+  // The theme's own code is kept as it was; It's a Trap! runs it when the GM
+  // chooses this theme (see registry.js), with its own `on` and API.
+
+  /* global CharSheetUtils, HtmlBuilder */
+
+  /**
+   * Installs the theme.
+   *
+   * @param {object} env It's a Trap!'s `on`, API and One-Click options.
+   * @returns {void}
+   */
+  function install$1({ on, ItsATrap, globalconfig }) {
+    // A mapping of known attribute names for supported character sheets.
+    const SHEET_ATTRS = {
+      Roll20: {
+        kac: 'kac',
+        eac: 'eac',
+        fortSaveModifier: 'fort',
+        refSaveModifier: 'ref',
+        willSaveModifier: 'will',
+        acm: 'cmd',
+        starshipAC: 'ac',
+        starshipTL: 'tl',
+        perceptionModifier: 'perception',
+      },
+      Simple: {
+        kac: 'KAC',
+        eac: 'EAC',
+        fortSaveModifier: 'Fort',
+        refSaveModifier: 'Ref',
+        willSaveModifier: 'Will',
+        acm: 'ACM',
+        starshipAC: 'starship-ac-total',
+        starshipTL: 'starship-tl-total',
+        perceptionModifier: 'Perception',
+      },
+      custom: {},
+    };
+
+    /**
+     * Get the state for this script, creating it for the first time if
+     * necessary.
+     * @return The state.
+     */
+    function getState() {
+      if (!state.itsatrapthemestarfinder)
+        state.itsatrapthemestarfinder = {
+          sheet: undefined,
+          trapSpotterAttempts: {},
+        };
+      return state.itsatrapthemestarfinder;
+    }
+
+    // Register the theme with ItsATrap.
+    on('ready', () => {
+      /**
+       * The concrete TrapTheme class.
+       */
+      class TrapThemeStarfinder extends D20TrapTheme {
+        /**
+         * @inheritdoc
+         */
+        get name() {
+          return 'Starfinder Generic';
+        }
+
+        /**
+         * @inheritdoc
+         */
+        activateEffect(effect) {
+          let character = getObj('character', effect.victim.get('represents'));
+          let effectResults = effect.json;
+
+          // Automate trap attack/save mechanics.
+          Promise.resolve()
+            .then(() => {
+              effectResults.character = character;
+              if (character) {
+                if (effectResults.attack)
+                  if (effectResults.attackVs === 'ACM')
+                    return this._doTrapCombatManeuver(character, effectResults);
+                  else if (effectResults.attackVs === 'EAC')
+                    return this._doTrapEACAttack(character, effectResults);
+                  else if (effectResults.attackVs === 'starship AC')
+                    return this._doTrapStarshipACAttack(character, effectResults);
+                  else if (effectResults.attackVs === 'starship TL')
+                    return this._doTrapStarshipTLAttack(character, effectResults);
+                  else return this._doTrapKACAttack(character, effectResults);
+                else if (effectResults.save && effectResults.saveDC)
+                  return this._doTrapSave(character, effectResults);
+              }
+              return effectResults;
+            })
+            .then((effectResults) => {
+              reportD20(effect, effectResults);
+              let html = TrapThemeStarfinder.htmlTrapActivation(effectResults);
+              effect.announce(html.toString(TrapTheme.css));
+            })
+            .catch((err) => {
+              reportPlain(effect, 'error', { error: err.message });
+              sendChat('TrapTheme: ' + this.name, '/w gm ' + err.message);
+              log(err.stack);
+            });
+        }
+
+        /**
+         * Does a trap's Combat Maneuver roll.
+         * @private
+         */
+        _doTrapCombatManeuver(character, effectResults) {
+          return Promise.all([
+            this.getACM(character),
+            CharSheetUtils.rollAsync('1d20 + ' + effectResults.attack),
+          ]).then((tuple) => {
+            let ac = tuple[0] || 10;
+            let roll = tuple[1];
+
+            effectResults.ac = ac;
+            effectResults.roll = roll;
+            effectResults.trapHit = roll.total >= ac;
+            return effectResults;
+          });
+        }
+
+        /**
+         * Does a trap's attack vs Energy AC.
+         * @private
+         */
+        _doTrapEACAttack(character, effectResults) {
+          return Promise.all([
+            this.getEAC(character),
+            CharSheetUtils.rollAsync('1d20 + ' + effectResults.attack),
+          ]).then((tuple) => {
+            let ac = tuple[0] || 10;
+            let roll = tuple[1];
+
+            effectResults.ac = ac;
+            effectResults.roll = roll;
+            effectResults.trapHit = roll.total >= ac;
+            return effectResults;
+          });
+        }
+
+        /**
+         * Does a trap's attack vs Kinetic AC.
+         * @private
+         */
+        _doTrapKACAttack(character, effectResults) {
+          return Promise.all([
+            this.getKAC(character),
+            CharSheetUtils.rollAsync('1d20 + ' + effectResults.attack),
+          ]).then((tuple) => {
+            let ac = tuple[0] || 10;
+            let roll = tuple[1];
+
+            effectResults.ac = ac;
+            effectResults.roll = roll;
+            effectResults.trapHit = roll.total >= ac;
+            return effectResults;
+          });
+        }
+
+        /**
+         * Does a trap's attack vs starship AC.
+         * @private
+         */
+        _doTrapStarshipACAttack(character, effectResults) {
+          return Promise.all([
+            this.getStarshipAC(character),
+            CharSheetUtils.rollAsync('1d20 + ' + effectResults.attack),
+          ]).then((tuple) => {
+            let ac = tuple[0] || 10;
+            let roll = tuple[1];
+
+            effectResults.ac = ac;
+            effectResults.roll = roll;
+            effectResults.trapHit = roll.total >= ac;
+            return effectResults;
+          });
+        }
+
+        /**
+         * Does a trap's attack vs starship TL.
+         * @private
+         */
+        _doTrapStarshipTLAttack(character, effectResults) {
+          return Promise.all([
+            this.getStarshipTL(character),
+            CharSheetUtils.rollAsync('1d20 + ' + effectResults.attack),
+          ]).then((tuple) => {
+            let ac = tuple[0] || 10;
+            let roll = tuple[1];
+
+            effectResults.ac = ac;
+            effectResults.roll = roll;
+            effectResults.trapHit = roll.total >= ac;
+            return effectResults;
+          });
+        }
+
+        /**
+         * Gets the Combat Maneuver Defense for a character.
+         * @param {Character} character
+         * @return {Promise<number>}
+         */
+        getACM(character) {
+          let sheet = this.getSheet();
+          sheet = SHEET_ATTRS[sheet];
+
+          let attrName = sheet.acm;
+          return CharSheetUtils.getSheetAttr(character, attrName);
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getEAC(character) {
+          let sheet = this.getSheet();
+          sheet = SHEET_ATTRS[sheet];
+
+          let attrName = sheet.eac;
+          return CharSheetUtils.getSheetAttr(character, attrName);
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getKAC(character) {
+          let sheet = this.getSheet();
+          sheet = SHEET_ATTRS[sheet];
+
+          let attrName = sheet.kac;
+          return CharSheetUtils.getSheetAttr(character, attrName);
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getStarshipAC(character) {
+          let sheet = this.getSheet();
+          sheet = SHEET_ATTRS[sheet];
+
+          let attrName = sheet.starshipAC;
+          return CharSheetUtils.getSheetAttr(character, attrName);
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getStarshipTL(character) {
+          let sheet = this.getSheet();
+          sheet = SHEET_ATTRS[sheet];
+
+          let attrName = sheet.starshipTL;
+          return CharSheetUtils.getSheetAttr(character, attrName);
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getPassivePerception(character) {
+          return this.getPerceptionModifier(character).then((value) => {
+            return value + 10;
+          });
+        }
+
+        /**
+         * Gets the Perception modifier for a character.
+         * @param {Character} character
+         * @return {Promise<number>}
+         */
+        getPerceptionModifier(character) {
+          let sheet = this.getSheet();
+          sheet = SHEET_ATTRS[sheet];
+
+          let attrName = sheet.perceptionModifier;
+          return CharSheetUtils.getSheetAttr(character, attrName);
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getSaveBonus(character, saveName) {
+          let sheet = this.getSheet();
+          sheet = SHEET_ATTRS[sheet];
+
+          let key = saveName + 'SaveModifier';
+          let attrName = sheet[key];
+          return CharSheetUtils.getSheetAttr(character, attrName);
+        }
+
+        /**
+         * Get the name of the character sheet being used, either by
+         * auto-detecting it, or having it set manually.
+         * @return The character sheet name.
+         */
+        getSheet() {
+          let name = getState().sheet;
+          if (name) {
+            // If we're using a custom sheet, update the cached attributes from
+            // the state.
+            if (name === 'custom') {
+              if (!getState().customAttrs) getState().customAttrs = {};
+              SHEET_ATTRS.custom = getState().customAttrs;
+            }
+            return name;
+          } else {
+            if (!this._cachedSheet) {
+              if (this._getSheetTryRoll20()) this._cachedSheet = 'Roll20';
+              else if (this._getSheetTrySimple()) this._cachedSheet = 'Simple';
+              else return undefined;
+
+              log('Starfinder trap theme - auto-detected character sheet: ' + this._cachedSheet);
+            }
+            return this._cachedSheet;
+          }
+        }
+
+        /**
+         * Try to auto-detect the Roll20 sheet.
+         */
+        _getSheetTryRoll20() {
+          let result =
+            findObjs({
+              _type: 'attribute',
+              name: 'sheet_type',
+            })[0] &&
+            findObjs({
+              _type: 'attribute',
+              name: 'tab_select',
+            })[0];
+          return !!result;
+        }
+
+        /**
+         * Try to auto-detect the Roll20 sheet.
+         */
+        _getSheetTrySimple() {
+          let result =
+            findObjs({
+              _type: 'attribute',
+              name: 'STR_show_options',
+            })[0] ||
+            findObjs({
+              _type: 'attribute',
+              name: 'DEX_show_options',
+            })[0] ||
+            findObjs({
+              _type: 'attribute',
+              name: 'CON_show_options',
+            })[0] ||
+            findObjs({
+              _type: 'attribute',
+              name: 'INT_show_options',
+            })[0] ||
+            findObjs({
+              _type: 'attribute',
+              name: 'WIS_show_options',
+            })[0] ||
+            findObjs({
+              _type: 'attribute',
+              name: 'CHA_show_options',
+            })[0];
+          return !!result;
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getThemeProperties(trapToken) {
+          let result = super.getThemeProperties(trapToken);
+          let trapEffect = new TrapEffect(trapToken).json;
+
+          // Prepend an option for specifying the character sheet.
+          result.unshift({
+            id: 'sheet',
+            name: 'Character Sheet',
+            desc: 'Specify the character sheet used in your game.',
+            value: (() => {
+              let sheet = getState().sheet;
+              if (sheet) return sheet;
+              else {
+                sheet = this.getSheet();
+                if (!sheet) {
+                  setTimeout(() => {
+                    ItsATrap.Chat.whisperGM(
+                      'Could not auto-detect Starfinder character sheet ' +
+                        'for your game. Please set it manually from the trap properties ' +
+                        'menu under Theme-Specific Properties.'
+                    );
+                  }, 100);
+                  return 'auto-detect';
+                }
+                return `${sheet}<br/>(auto-detected)`;
+              }
+            })(),
+            options: ['Auto-detect', 'Roll20', 'Simple', 'custom'],
+          });
+
+          // If the user is using a custom sheet or just bare-bones attributes,
+          // display another property to specify the attribute names.
+          if (this.getSheet() === 'custom') {
+            result.splice(1, 0, {
+              id: 'customAttrs',
+              name: 'Custom Sheet Attrs',
+              desc: (() => {
+                let attrKeys = _.keys(SHEET_ATTRS.custom);
+                if (_.size(attrKeys) === 0) return 'Custom attributes not specified!';
+                else {
+                  attrKeys.sort();
+                  let result = '';
+                  _.each(attrKeys, (key) => {
+                    let value = SHEET_ATTRS.custom[key];
+                    result += `${key}: ${value}<br/>`;
+                  });
+                  return result;
+                }
+              })(),
+              value: 'Mouse-over to view current settings.',
+              properties: [
+                {
+                  id: 'kac',
+                  name: 'Kinetic Armor Class',
+                  desc: 'Specify attribute name for Kinetic Armor Class.',
+                },
+                {
+                  id: 'eac',
+                  name: 'Energy Armor Class',
+                  desc: 'Specify attribute name for Energy Armor Class.',
+                },
+                {
+                  id: 'fortSaveModifier',
+                  name: 'Fort Save',
+                  desc: 'Specify attribute name for Fortitude saving throw modifier.',
+                },
+                {
+                  id: 'refSaveModifier',
+                  name: 'Reflex Save',
+                  desc: 'Specify attribute name for Reflex saving throw modifier.',
+                },
+                {
+                  id: 'willSaveModifier',
+                  name: 'Will Save',
+                  desc: 'Specify attribute name for Will saving throw modifier.',
+                },
+                {
+                  id: 'acm',
+                  name: 'AC vs Combat Maneuvers',
+                  desc: 'Specify attribute name for AC vs Combat Maneuvers.',
+                },
+                {
+                  id: 'starshipAC',
+                  name: 'Starship AC',
+                  desc: 'Specify attribute name for Starship AC.',
+                },
+                {
+                  id: 'starshipTL',
+                  name: 'Starship TL',
+                  desc: 'Specify attribute name for Starship TL.',
+                },
+                {
+                  id: 'perceptionModifier',
+                  name: 'Perception',
+                  desc: 'Specify attribute name for Perception skill modifier.',
+                },
+              ],
+            });
+          }
+
+          // Insert a global property for enabling passive perception for
+          // Starfinder (by default Starfinder doesn't have passive perception).
+          result.splice(1, 0, {
+            id: 'enablePassivePerception',
+            name: 'Enable Passive Perception?',
+            desc: 'Specify whether to globally enable passive perception for your Starfinder game.',
+            value: (() => {
+              if (getState().enablePassivePerception) return 'yes';
+              else return 'no';
+            })(),
+            options: ['yes', 'no'],
+          });
+
+          // Modify the saving throw types.
+          _.find(result, (item) => {
+            if (item.id === 'save') {
+              item.properties[0].options = ['none', 'fort', 'ref', 'will'];
+              return true;
+            } else return false;
+          });
+
+          // Modify "attack" to include both the attack bonus and the attack VS.
+          _.find(result, (item) => {
+            if (item.id === 'attack') {
+              _.extend(item, {
+                name: 'Attack Roll',
+                value: (() => {
+                  let atkBonus = trapEffect.attack;
+                  let atkVs = trapEffect.attackVs;
+
+                  if (atkBonus && atkVs) {
+                    return `+${atkBonus} vs ${atkVs}`;
+                  } else return 'none';
+                })(),
+                properties: [
+                  {
+                    id: 'bonus',
+                    name: 'Attack Bonus',
+                    desc: 'What is the trap attack bonus?',
+                  },
+                  {
+                    id: 'vs',
+                    name: 'AC type',
+                    desc: 'Which AC is the attack against?',
+                    options: ['KAC', 'EAC', 'ACM', 'starship AC', 'starship TL'],
+                  },
+                ],
+              });
+              return true;
+            } else return false;
+          });
+
+          return result;
+        }
+
+        /**
+         * Produces the HTML for a trap activation message for most d20 systems.
+         * @param {object} effectResults
+         * @return {HtmlBuilder}
+         */
+        static htmlTrapActivation(effectResults) {
+          let content = new HtmlBuilder('div');
+
+          // Add the flavor message.
+          content.append('.paddedRow trapMessage', effectResults.message);
+
+          if (effectResults.character) {
+            var row = content.append('.paddedRow');
+            row.append('span.bold', 'Target:');
+            row.append('span', effectResults.character.get('name'));
+
+            // Add the attack roll message.
+            if (effectResults.attack) {
+              let rollResult = D20TrapTheme.htmlRollResult(
+                effectResults.roll,
+                '1d20 + ' + effectResults.attack
+              );
+              let row = content.append('.paddedRow');
+
+              if (effectResults.attackVs === 'ACM') {
+                row.append('span.bold', 'Maneuver roll:');
+                row.append('span', rollResult);
+                row.append('span', ' vs ACM ' + effectResults.ac);
+              } else if (effectResults.attackVs === 'EAC') {
+                row.append('span.bold', 'Attack roll:');
+                row.append('span', rollResult);
+                row.append('span', ' vs EAC ' + effectResults.ac);
+              } else if (effectResults.attackVs === 'starship AC') {
+                row.append('span.bold', 'Attack roll:');
+                row.append('span', rollResult);
+                row.append('span', ' vs starship AC ' + effectResults.ac);
+              } else if (effectResults.attackVs === 'starship TL') {
+                row.append('span.bold', 'Attack roll:');
+                row.append('span', rollResult);
+                row.append('span', ' vs starship TL ' + effectResults.ac);
+              } else {
+                row.append('span.bold', 'Attack roll:');
+                row.append('span', rollResult);
+                row.append('span', ' vs KAC ' + effectResults.ac);
+              }
+            }
+
+            // Add the saving throw message.
+            if (effectResults.save) {
+              let rollResult = D20TrapTheme.htmlRollResult(
+                effectResults.roll,
+                '1d20 + ' + effectResults.saveBonus
+              );
+              let saveMsg = new HtmlBuilder('.paddedRow');
+              saveMsg.append('span.bold', effectResults.save.toUpperCase() + ' save:');
+              saveMsg.append('span', rollResult);
+              saveMsg.append('span', ' vs DC ' + effectResults.saveDC);
+
+              // If the save result is a secret, whisper it to the GM.
+              if (effectResults.hideSave)
+                sendChat('Admiral Ackbar', '/w gm ' + saveMsg.toString(TrapTheme.css));
+              else content.append(saveMsg);
+            }
+
+            // Add the hit/miss message.
+            if (effectResults.trapHit) {
+              let row = content.append('.paddedRow');
+              row.append('span.hit', 'HIT! ');
+              if (effectResults.damage)
+                row.append('span', 'Damage: [[' + effectResults.damage + ']]');
+              else
+                row.append(
+                  'span',
+                  'You fall prey to the ' + (effectResults.type || 'trap') + "'s effects!"
+                );
+            } else {
+              let row = content.append('.paddedRow');
+              row.append('span.miss', 'MISS! ');
+              if (effectResults.damage && effectResults.missHalf)
+                row.append('span', 'Half damage: [[floor((' + effectResults.damage + ')/2)]].');
+            }
+          }
+
+          return TrapTheme.htmlTable(content, '#a22', effectResults);
+        }
+
+        /**
+         * @inheritdoc
+         */
+        modifyTrapProperty(trapToken, argv) {
+          super.modifyTrapProperty(trapToken, argv);
+          let trapEffect = new TrapEffect(trapToken).json;
+
+          let prop = argv[0];
+          let params = argv.slice(1);
+
+          if (prop === 'sheet') {
+            if (params[0] === 'Auto-detect') getState().sheet = undefined;
+            else getState().sheet = params[0];
+          }
+
+          if (prop === 'customAttrs') {
+            SHEET_ATTRS.custom = getState().customAttrs = {
+              kac: params[0],
+              eac: params[1],
+              fortSaveModifier: params[2],
+              refSaveModifier: params[3],
+              willSaveModifier: params[4],
+              acm: params[5],
+              starshipAC: params[6],
+              starshipTL: params[7],
+              perceptionModifier: params[8],
+            };
+          }
+
+          if (prop === 'enablePassivePerception') {
+            getState().enablePassivePerception = params[0] === 'yes';
+          }
+
+          // Parse both the attack bonus and the attack type from the 'attack' property.
+          if (prop === 'attack') {
+            let atkBonus = parseInt(params[0]);
+            let atkVs = params[1];
+
+            if (!atkBonus && atkBonus !== 0) {
+              trapEffect.attack = undefined;
+              trapEffect.attackVs = undefined;
+            } else {
+              trapEffect.attack = atkBonus;
+              trapEffect.attackVs = atkVs;
+            }
+          }
+
+          trapToken.set('gmnotes', JSON.stringify(trapEffect));
+        }
+
+        /**
+         * @inheritdoc
+         */
+        passiveSearch(trap, charToken) {
+          let passiveEnabled = getState().enablePassivePerception;
+          if (passiveEnabled) super.passiveSearch(trap, charToken);
+        }
+      }
+
+      // Register the trap theme and try to auto-detect the sheet being used.
+      let themeInst = new TrapThemeStarfinder();
+      ItsATrap.registerTheme(themeInst);
+      themeInst.getSheet();
+
+      // Notify user about updates.
+      if (!getState().version) {
+        getState().version = '3.1';
+      }
+    });
+  }
+
+  // World of Darkness (classic) trap theme, built into It's a Trap! 4.0.
+  // From ItsATrap_theme_WoDClassic 3.0.1 by Ada Lindberg, MIT licence.
+  // The theme's own code is kept as it was; It's a Trap! runs it when the GM
+  // chooses this theme (see registry.js), with its own `on` and API.
+
+  /* global CharSheetUtils, HtmlBuilder */
+
+  /**
+   * Installs the theme.
+   *
+   * @param {object} env It's a Trap!'s `on`, API and One-Click options.
+   * @returns {void}
+   */
+  function install({ on, ItsATrap, globalconfig }) {
+    // A mapping of known attribute names for supported character sheets.
+    const SHEET_ATTRS = {
+      'Changeling: The Dreaming': {
+        perception: 'Perception',
+        alertness: 'Alertness',
+      },
+      'Demon: The Fallen': {
+        perception: 'Perception',
+        alertness: 'Alertness',
+      },
+      'Mage: The Ascension': {
+        perception: 'Perception',
+        alertness: 'Alertness',
+      },
+      'Vampire: The Masquerade': {
+        perception: 'Perception',
+        alertness: 'Alertness',
+      },
+      'Werewolf: The Apocalypse': {
+        perception: 'Perception',
+        alertness: 'Alertness',
+      },
+    };
+
+    /**
+     * Gets the value of a One-Click user option for this script.
+     * @param {string} option
+     * @return {any}
+     */
+    function getOption(option) {
+      // Set in TrapMaker first; then the old theme Mod's One-Click options.
+      const own = (state.itsatrapthemewodc && state.itsatrapthemewodc.useroptions) || {};
+      if (option in own) return own[option];
+      const options = globalconfig && globalconfig.itsatrapthemewodc;
+      return options ? options[option] : undefined;
+    }
+
+    // Register the theme with ItsATrap.
+    on('ready', () => {
+      // Initialize state
+      if (!state.itsatrapthemewodc)
+        state.itsatrapthemewodc = {
+          passPercAttempts: {},
+        };
+
+      /**
+       * The concrete TrapTheme class.
+       */
+      class TrapThemeWoDC extends TrapTheme {
+        /**
+         * @inheritdoc
+         */
+        get name() {
+          return 'WorldOfDarkness-Classic';
+        }
+
+        /**
+         * @inheritdoc
+         */
+        activateEffect(effect) {
+          let character = getObj('character', effect.victim.get('represents'));
+          let effectResults = effect.json;
+
+          // Automate trap attack/damage mechanics.
+          Promise.resolve()
+            .then(() => {
+              effectResults.character = character;
+
+              return Promise.all([
+                this.rollWodcDice(effectResults.attack),
+                this.rollWodcDice(effectResults.damage),
+              ]).then((values) => {
+                let [attack, damage] = values;
+                _.extend(effectResults, { attack, damage });
+                return effectResults;
+              });
+            })
+            .then((effectResults) => {
+              let html = TrapThemeWoDC.htmlTrapActivation(effectResults);
+              // No roll against the victim: the trap affects it.
+              reportPlain(effect, 'affected');
+              effect.announce(html.toString(TrapTheme.css));
+            })
+            .catch((err) => {
+              reportPlain(effect, 'error', { error: err.message });
+              sendChat('TrapTheme: ' + this.name, '/w gm ' + err.message);
+              log(err.stack);
+            });
+        }
+
+        /**
+         * Gets Alertness for a character.
+         * @param {Character} character
+         * @return {Promise<number>}
+         */
+        getAlertnessDice(character) {
+          let sheet = getOption('sheet');
+
+          let attrName = getOption('alertness');
+          if (sheet && SHEET_ATTRS[sheet]) attrName = SHEET_ATTRS[sheet].alertness;
+
+          if (attrName) return CharSheetUtils.getSheetAttr(character, attrName);
+          else
+            return Promise.reject(
+              new Error(
+                "Please provide name of the attribute for Alertness in the trap's Theme properties."
+              )
+            );
+        }
+
+        /**
+         * Gets Perception for a character.
+         * @param {Character} character
+         * @return {Promise<number>}
+         */
+        getPerceptionDice(character) {
+          let sheet = getOption('sheet');
+
+          let attrName = getOption('perception');
+          if (sheet && SHEET_ATTRS[sheet]) attrName = SHEET_ATTRS[sheet].perception;
+
+          if (attrName) return CharSheetUtils.getSheetAttr(character, attrName);
+          else
+            return Promise.reject(
+              new Error(
+                "Please provide name of the attribute for Perception in the trap's Theme properties."
+              )
+            );
+        }
+
+        /**
+         * @inheritdoc
+         */
+        getThemeProperties(trapToken) {
+          let trapEffect = new TrapEffect(trapToken).json;
+
+          return [
+            {
+              id: 'attack',
+              name: 'Attack Dice',
+              desc: `The number of dice rolled for the trap's attack.`,
+              value: trapEffect.attack,
+            },
+            {
+              id: 'damage',
+              name: 'Damage Dice',
+              desc: `The number of dice rolled for the trap's pre-SOAK damage.`,
+              value: trapEffect.damage,
+            },
+            // Built in, the theme has no One-Click options of its own: the sheet
+            // and attribute names are set here, for the whole game.
+            {
+              id: 'wodcSheet',
+              name: 'Character Sheet',
+              desc: 'The character sheet used in your game, or Other to name the attributes below.',
+              value: getOption('sheet') || 'Other',
+              options: [...Object.keys(SHEET_ATTRS), 'Other'],
+            },
+            {
+              id: 'wodcPerception',
+              name: 'Perception Attribute',
+              desc: 'The name of the Perception attribute, for sheets that are not listed.',
+              value: getOption('perception') || '',
+            },
+            {
+              id: 'wodcAlertness',
+              name: 'Alertness Attribute',
+              desc: 'The name of the Alertness attribute, for sheets that are not listed.',
+              value: getOption('alertness') || '',
+            },
+            {
+              id: 'perception',
+              name: 'Passive Perception',
+              desc: 'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+              value: trapEffect.perception,
+            },
+          ];
+        }
+
+        /**
+         * Produces the HTML for a trap activation message for most d20 systems.
+         * @param {object} effectResults
+         * @return {HtmlBuilder}
+         */
+        static htmlTrapActivation(effectResults) {
+          let content = new HtmlBuilder('div');
+
+          // Add the flavor message.
+          content.append('.paddedRow trapMessage', effectResults.message);
+
+          if (effectResults.character) {
+            var row = content.append('.paddedRow');
+            row.append('span.bold', 'Target:');
+            row.append('span', effectResults.character.get('name'));
+
+            // Add the attack roll message.
+            if (effectResults.attack) {
+              let row = content.append('.paddedRow');
+              row.append('span.bold', 'Attack Sucesses:');
+              row.append('span', effectResults.attack);
+              row = content.append('.paddedRow');
+              row.append('span', 'Character must roll to dodge.');
+            }
+
+            // Add the pre-SOAK damage message.
+            if (effectResults.damage) {
+              let row = content.append('.paddedRow');
+              row.append('span.bold', 'Pre-SOAK Damage:');
+              row.append('span', effectResults.damage);
+            }
+          }
+
+          return TrapTheme.htmlTable(content, '#a22', effectResults);
+        }
+
+        /**
+         * @inheritdoc
+         */
+        modifyTrapProperty(trapToken, argv) {
+          let trapEffect = new TrapEffect(trapToken).json;
+
+          let prop = argv[0];
+          let params = argv.slice(1);
+
+          if (prop === 'attack') trapEffect.attack = params[0];
+          if (prop === 'damage') trapEffect.damage = params[0];
+          if (prop === 'perception') trapEffect.perception = params[0];
+
+          const options = (state.itsatrapthemewodc.useroptions =
+            state.itsatrapthemewodc.useroptions || {});
+          if (prop === 'wodcSheet') options.sheet = params[0] === 'Other' ? null : params[0];
+          if (prop === 'wodcPerception') options.perception = params[0];
+          if (prop === 'wodcAlertness') options.alertness = params[0];
+
+          trapToken.set('gmnotes', JSON.stringify(trapEffect));
+        }
+
+        /**
+         * @inheritdoc
+         */
+        passiveSearch(trap, charToken) {
+          let effect = new TrapEffect(trap, charToken).json;
+          let character = getObj('character', charToken.get('represents'));
+          let charId = character.get('_id');
+          let trapId = trap.get('_id');
+
+          if (!effect.perception) return;
+
+          // Check for a previous attempt.
+          let attempts = state.itsatrapthemewodc.passPercAttempts;
+          if (!attempts[trapId]) attempts[trapId] = {};
+          if (attempts[trapId][charId]) return;
+          else attempts[trapId][charId] = true;
+
+          // Make the secret Perception + Alertness check.
+          return Promise.all([this.getPerceptionDice(character), this.getAlertnessDice(character)])
+            .then((values) => {
+              let [perception, alertness] = values;
+              if (!_.isNumber(perception))
+                throw new Error(
+                  'Passive Perception: Could not get Perception for Character ' +
+                    charToken.get('_id') +
+                    '.'
+                );
+              if (!_.isNumber(alertness))
+                throw new Error(
+                  'Passive Perception: Could not get Alertness for Character ' +
+                    charToken.get('_id') +
+                    '.'
+                );
+
+              return this.rollWodcDice(perception + alertness);
+            })
+            .then((searchResult) => {
+              return searchResult;
+            })
+            .then((total) => {
+              // Inform the GM about the Trap Spotter attempt.
+              sendChat(
+                'Trap theme: ' + this.name,
+                `/w gm ${character.get('name')} attempted to notice trap "${trap.get('name')}" with passive perception. Perception + Alertness ${total} vs ${effect.perception} successes.`
+              );
+
+              // Resolve whether the trap was spotted or not.
+              if (total >= effect.perception) {
+                log('Noticed a trap!');
+                let html = TrapTheme.htmlNoticeTrap(character, trap);
+                log(html);
+
+                ItsATrap.noticeTrap(trap, html.toString(TrapTheme.css));
+              } else log('Not noticed');
+            })
+            .catch((err) => {
+              sendChat('Trap theme: ' + this.name, '/w gm ' + err.message);
+              log(err.stack);
+            });
+        }
+
+        /**
+         * Rolls a dice check for the World of Darkness (classic) system.
+         * @param {int} dice The number of dice to roll.
+         * @param {int} difficulty The minimum for each die to be a success.
+         * @return {Promise<int>} The number of successes.
+         */
+        rollWodcDice(dice, difficulty = 6) {
+          if (dice && difficulty)
+            return CharSheetUtils.rollAsync(`${dice}d10>${difficulty}`).then((roll) => {
+              if (roll) return roll.total;
+              else throw new Error('Could not resolve roll expression: ' + rollExpr);
+            });
+          else return Promise.resolve(undefined);
+        }
+      }
+      ItsATrap.registerTheme(new TrapThemeWoDC());
+    });
+
+    // When a trap is deleted, remove it from the Trap Theme's persisted state.
+    on('destroy:graphic', (token) => {
+      let id = token.get('_id');
+      if (state.itsatrapthemewodc.passPercAttempts[id])
+        delete state.itsatrapthemewodc.passPercAttempts[id];
+    });
+  }
+
+  // The trap themes built into It's a Trap!, in the order the Theme setting
+  // lists them. Each one's ID is its setting value.
+
+  // Character Sheet Utils is one of It's a Trap!'s own dependencies.
+  const SHEET_UTILS = { CharSheetUtils: 'Character Sheet Utils' };
+
+  addBuiltinTheme('dnd5e', install$5, {}, 'TrapTheme5EGeneric');
+  addBuiltinTheme('pathfinder', install$3, SHEET_UTILS, 'itsatrapthemepathfinder');
+  addBuiltinTheme('starfinder', install$1, SHEET_UTILS, 'itsatrapthemestarfinder');
+  addBuiltinTheme('dnd35', install$6, SHEET_UTILS, 'TrapThemeDnD3_5');
+  addBuiltinTheme('gammaworld7', install$4, SHEET_UTILS);
+  addBuiltinTheme('rim4', install$2, { ...SHEET_UTILS, RiM4Dice: 'Roleplaying is Magic 4E Dice' });
+  addBuiltinTheme('burnbryte', install$7, SHEET_UTILS, 'itsatrapthemeburnbryte');
+  addBuiltinTheme('wodclassic', install, SHEET_UTILS, 'itsatrapthemewodc');
+
+  /**
+   * Installs the built-in theme the Theme setting names, and warns the GM when
+   * a Mod it needs is missing.
+   *
+   * @param {string|null} playerId GM to tell, or null for every GM.
+   * @returns {void}
+   */
+  function useChosenTheme(playerId) {
+    const choice = getSettings().theme;
+    if (!builtinThemeIds().includes(choice)) {
+      return;
+    }
+    const lang = getLang();
+    const missing = missingThemeMods(choice);
+    if (missing.length) {
+      whisperWarning(
+        playerId,
+        t('messages.themeNeeds', lang, {
+          theme: t(`settingValues.theme.${choice}`, lang),
+          mods: missing.join(', '),
+        })
+      );
+    }
+    loadBuiltinTheme(choice);
   }
 
   // Checking a trap: settings that cannot be read, fields with bad values,
@@ -19948,95 +25204,6 @@ const ItsaTrapMod = (() => {
       }
     }
     return { ok: true, trap };
-  }
-
-  // Rolling dice in the sandbox and checking dice expressions typed in TrapMaker.
-
-  /**
-   * Rolls a dice expression without posting it to chat.
-   *
-   * @param {string} expr Dice expression, such as "2d6+3".
-   * @returns {Promise<object>} Roll20's roll results ({total, rolls, ...}).
-   */
-  function rollExpression(expr) {
-    return new Promise((resolve, reject) => {
-      try {
-        sendChat('ItsATrap', `/w gm [[${expr}]]`, (msgs) => {
-          try {
-            resolve(msgs[0].inlinerolls[0].results);
-          } catch (err) {
-            reject(new Error(`Could not roll "${expr}": ${err?.message || err}`));
-          }
-        });
-      } catch (err) {
-        reject(err);
-      }
-    });
-  }
-
-  // Plain dice maths: numbers, NdM with Roll20's common modifiers, + - * / and
-  // brackets, floor/ceil/round/abs. No attribute calls, queries or macros.
-  const TOKEN =
-    /\s*(?:(\d*d(?:\d+|F)(?:(?:kh|kl|dh|dl|k|d|r|ro|cs|cf|!|!!|!p|>|<|=|s|sa|sd)\d*)*)|(\d+(?:\.\d+)?)|(floor|ceil|round|abs)\s*\(|([-+*/()]))/iy;
-
-  /**
-   * Checks a dice expression typed by the GM.
-   *
-   * @param {*} raw Expression.
-   * @returns {{ok: boolean, expr: string, at?: number}} Result; at is where it went wrong.
-   */
-  function checkDice(raw) {
-    const expr = toText(raw);
-    if (!expr) {
-      return { ok: false, expr, at: 0 };
-    }
-    let depth = 0;
-    let expectValue = true;
-    let i = 0;
-    TOKEN.lastIndex = 0;
-    while (i < expr.length) {
-      TOKEN.lastIndex = i;
-      const m = TOKEN.exec(expr);
-      if (!m) {
-        if (/\s/.test(expr[i])) {
-          i++;
-          continue;
-        }
-        return { ok: false, expr, at: i };
-      }
-      const [whole, dice, num, fn, op] = m;
-      if (dice || num) {
-        if (!expectValue) {
-          return { ok: false, expr, at: i };
-        }
-        expectValue = false;
-      } else if (fn) {
-        if (!expectValue) {
-          return { ok: false, expr, at: i };
-        }
-        depth++;
-      } else if (op === '(') {
-        if (!expectValue) {
-          return { ok: false, expr, at: i };
-        }
-        depth++;
-      } else if (op === ')') {
-        if (expectValue || depth === 0) {
-          return { ok: false, expr, at: i };
-        }
-        depth--;
-      } else if (op === '-' || op === '+') {
-        // A sign before a value is fine.
-        expectValue = true;
-      } else {
-        if (expectValue) {
-          return { ok: false, expr, at: i };
-        }
-        expectValue = true;
-      }
-      i += whole.length;
-    }
-    return depth === 0 && !expectValue ? { ok: true, expr } : { ok: false, expr, at: expr.length };
   }
 
   // TrapMaker: the trap's settings card in chat. Each row is a button that asks
@@ -21181,6 +26348,9 @@ const ItsaTrapMod = (() => {
       installHandouts();
     }
     const now = getLang();
+    if (key === 'theme') {
+      useChosenTheme(msg.playerid);
+    }
     whisper(
       msg.playerid,
       t('titles.settings', now),
@@ -21543,656 +26713,6 @@ const ItsaTrapMod = (() => {
     }
   }
 
-  // Trap themes: TrapTheme, D20TrapTheme, D20TrapTheme4E (base classes the
-  // system theme Mods extend) and the default theme. Their names, methods and
-  // HTML are kept from 3.x so every published theme keeps working.
-  //
-  // 4.0: the d20 bases roll damage in the sandbox and report each target's
-  // result with effect.reportOutcome(), so companion Mods get hit, miss, save
-  // and damage without reading chat.
-
-  /* global HtmlBuilder, CharSheetUtils */
-
-  /**
-   * Rolls with CharSheetUtils when it is installed (themes expect its result
-   * shape), otherwise in the sandbox directly.
-   *
-   * @param {string} expr Dice expression.
-   * @returns {Promise<object>} Roll results.
-   */
-  function roll(expr) {
-    if (typeof CharSheetUtils !== 'undefined' && CharSheetUtils.rollAsync) {
-      return CharSheetUtils.rollAsync(expr);
-    }
-    return rollExpression(expr);
-  }
-
-  class TrapTheme {
-    /** A sample CSS object for trap HTML messages made with HTML Builder. */
-    static get css() {
-      return {
-        bold: { 'font-weight': 'bold' },
-        critFail: { border: '2px solid #B31515' },
-        critSuccess: { border: '2px solid #3FB315' },
-        hit: { color: '#f00', 'font-weight': 'bold' },
-        miss: { color: '#620', 'font-weight': 'bold' },
-        paddedRow: { padding: '1px 1em' },
-        rollResult: {
-          'background-color': '#FEF68E',
-          cursor: 'help',
-          'font-size': '1.1em',
-          'font-weight': 'bold',
-          padding: '0 3px',
-        },
-        trapMessage: { 'background-color': '#ccc', 'font-style': 'italic' },
-        trapTable: {
-          'background-color': '#fff',
-          border: 'solid 1px #000',
-          'border-collapse': 'separate',
-          'border-radius': '10px',
-          overflow: 'hidden',
-          width: '100%',
-        },
-        trapTableHead: { 'background-color': '#000', color: '#fff', 'font-weight': 'bold' },
-      };
-    }
-
-    get name() {
-      throw new Error('Not implemented.');
-    }
-
-    /**
-     * Activates a TrapEffect: shows the message and automates the system's
-     * trap mechanics.
-     *
-     * @abstract
-     * @param {TrapEffect} effect Effect for one target.
-     */
-    activateEffect(effect) {
-      throw new Error('Not implemented.');
-    }
-
-    /**
-     * Lists the theme's trap properties for TrapMaker.
-     *
-     * @param {object} trap Trap token.
-     * @returns {object[]} Properties.
-     */
-    getThemeProperties(trap) {
-      return [];
-    }
-
-    /**
-     * Builds the message for a character noticing a trap.
-     *
-     * @param {object} character Character (or token).
-     * @param {object} trap Trap token.
-     * @returns {object} HtmlBuilder table.
-     */
-    static htmlNoticeTrap(character, trap) {
-      const content = new HtmlBuilder();
-      const effect = new TrapEffect(trap, character);
-      content.append(
-        '.paddedRow trapMessage',
-        `${character.get('name')} notices a ${effect.type || 'trap'}:`
-      );
-      content.append('.paddedRow', effect.detectMessage || trap.get('name'));
-      return TrapTheme.htmlTable(content, '#000', effect);
-    }
-
-    /**
-     * Wraps content in the trap message table.
-     *
-     * @param {(object|string)} content Content.
-     * @param {string} borderColor Border colour.
-     * @param {TrapEffect} [effect] Effect, for the trap type.
-     * @returns {object} HtmlBuilder table.
-     */
-    static htmlTable(content, borderColor, effect) {
-      const type = (effect && effect.type) || 'trap';
-      const table = new HtmlBuilder('table.trapTable', '', {
-        style: { 'border-color': borderColor },
-      });
-      table
-        .append('thead.trapTableHead', '', { style: { 'background-color': borderColor } })
-        .append('th', `IT'S A ${type.toUpperCase()}!!!`);
-      table
-        .append('tbody')
-        .append('tr')
-        .append('td', content, { style: { padding: '0' } });
-      return table;
-    }
-
-    /**
-     * Changes a theme property for a trap.
-     *
-     * @param {object} trapToken Trap token.
-     * @param {Array} argv Property ID then values.
-     */
-    modifyTrapProperty(trapToken, argv) {
-      // Default: nothing.
-    }
-
-    /**
-     * The system's passive search.
-     *
-     * @abstract
-     * @param {object} trap Trap token.
-     * @param {object} charToken Character's token.
-     */
-    passiveSearch(trap, charToken) {
-      throw new Error('Not implemented.');
-    }
-  }
-
-  /**
-   * Reports a d20 result for one target.
-   *
-   * @param {TrapEffect} effect Effect.
-   * @param {object} r Effect results.
-   * @returns {void}
-   */
-  function reportD20(effect, r) {
-    if (!effect.reportOutcome) {
-      return;
-    }
-    let outcome = OUTCOMES.AFFECTED;
-    if (r.attack !== undefined && r.attack !== null && r.roll) {
-      outcome = r.trapHit ? OUTCOMES.HIT : OUTCOMES.MISS;
-    } else if (r.save && r.roll) {
-      outcome = r.trapHit ? OUTCOMES.SAVE_FAILED : OUTCOMES.SAVE_PASSED;
-    }
-    const damage = r.damageRoll ? [{ amount: r.damageRoll.total, type: r.damageType || null }] : [];
-    effect.reportOutcome({
-      outcome,
-      damage,
-      roll: r.roll ? r.roll.total : null,
-      ac: r.ac ?? r.defenseValue ?? null,
-      save: r.save || null,
-      dc: r.saveDC || null,
-    });
-  }
-
-  /**
-   * Rolls the damage a d20 trap deals: full on a hit, half on a miss when the
-   * trap says so.
-   *
-   * @param {object} r Effect results.
-   * @returns {Promise<object>} The same results with damageRoll.
-   */
-  async function rollD20Damage(r) {
-    if (!r.damage || !r.character || r.trapHit === 'AC unknown') {
-      return r;
-    }
-    const hasCheck = !!r.roll;
-    if (!hasCheck) {
-      return r;
-    }
-    try {
-      if (r.trapHit) {
-        r.damageRoll = await roll(r.damage);
-      } else if (r.missHalf) {
-        r.damageRoll = await roll(`floor((${r.damage})/2)`);
-      }
-    } catch {
-      // Fall back to an inline roll in chat.
-      r.damageRoll = undefined;
-    }
-    return r;
-  }
-
-  class D20TrapTheme extends TrapTheme {
-    /** @inheritdoc */
-    activateEffect(effect) {
-      const character = effect.victim ? getObj('character', effect.victim.get('represents')) : null;
-      const results = effect.json;
-      return Promise.resolve()
-        .then(() => {
-          results.character = character;
-          if (character) {
-            if (results.attack) {
-              return this._doTrapAttack(character, results);
-            }
-            if (results.save && results.saveDC) {
-              return this._doTrapSave(character, results);
-            }
-          }
-          return results;
-        })
-        .then((r) => rollD20Damage(r))
-        .then((r) => {
-          reportD20(effect, r);
-          const html = D20TrapTheme.htmlTrapActivation(r);
-          effect.announce(html.toString(TrapTheme.css));
-        })
-        .catch((err) => {
-          effect.reportOutcome?.({ outcome: OUTCOMES.ERROR, error: err?.message || String(err) });
-          reportError(err);
-        });
-    }
-
-    /** Rolls the trap's attack. */
-    _doTrapAttack(character, r) {
-      return Promise.all([this.getAC(character), roll(`1d20 + ${r.attack}`)]).then(([ac, atk]) => {
-        r.ac = ac || 10;
-        r.roll = atk;
-        r.trapHit = atk.total >= r.ac;
-        return r;
-      });
-    }
-
-    /** Rolls the target's saving throw. */
-    _doTrapSave(character, r) {
-      return this.getSaveBonus(character, r.save)
-        .then((bonus) => {
-          r.saveBonus = bonus || 0;
-          return roll(`1d20 + ${r.saveBonus}`);
-        })
-        .then((save) => {
-          r.roll = save;
-          r.trapHit = save.total < r.saveDC;
-          return r;
-        });
-    }
-
-    /** @abstract */
-    getAC(character) {
-      throw new Error('Not implemented.');
-    }
-
-    /** @abstract */
-    getPassivePerception(character) {
-      throw new Error('Not implemented.');
-    }
-
-    /** @abstract */
-    getSaveBonus(character, saveName) {
-      throw new Error('Not implemented.');
-    }
-
-    /** @inheritdoc */
-    getThemeProperties(trapToken) {
-      const e = new TrapEffect(trapToken).json;
-      return [
-        {
-          id: 'attack',
-          name: 'Attack Bonus',
-          desc: "The trap's attack roll bonus vs AC.",
-          value: e.attack || '-',
-        },
-        {
-          id: 'damage',
-          name: 'Damage',
-          desc: "The dice roll expression for the trap's damage.",
-          value: e.damage || '-',
-        },
-        {
-          id: 'missHalf',
-          name: 'Miss - Half Damage',
-          desc: 'Does the trap deal half damage on a miss?',
-          value: e.missHalf ? 'yes' : 'no',
-          options: ['yes', 'no'],
-        },
-        {
-          id: 'save',
-          name: 'Saving Throw',
-          desc: "The trap's saving throw.",
-          value: e.save
-            ? `${e.save} save DC ${e.saveDC}${e.hideSave ? ' (hide results)' : ''}`
-            : 'none',
-          properties: [
-            {
-              id: 'save',
-              name: 'Saving Throw',
-              desc: 'Which saving throw does the trap use?',
-              options: ['none', 'str', 'dex', 'con', 'int', 'wis', 'cha'],
-            },
-            { id: 'dc', name: 'Save DC', desc: 'What is the DC for the saving throw?' },
-            {
-              id: 'hideSave',
-              name: 'Hide Save Result',
-              desc: 'Show the Saving Throw result only to the GM?',
-              options: ['no', 'yes'],
-            },
-          ],
-        },
-        {
-          id: 'spotDC',
-          name: 'Passive Perception DC',
-          desc: 'The passive skill check DC to detect the trap.',
-          value: e.spotDC || '-',
-        },
-      ];
-    }
-
-    /**
-     * Builds a faked inline roll result.
-     *
-     * @param {object} result Roll results.
-     * @param {string} tooltip Tooltip.
-     * @returns {object} HtmlBuilder span.
-     */
-    static htmlRollResult(result, tooltip) {
-      const d20 = result?.rolls?.[0]?.results?.[0]?.v;
-      const classes = ['rollResult'];
-      if (d20 === 20) {
-        classes.push('critSuccess');
-      }
-      if (d20 === 1) {
-        classes.push('critFail');
-      }
-      return new HtmlBuilder(`span.${classes.join(' ')}`, result.total, { title: tooltip });
-    }
-
-    /**
-     * Builds a d20 trap's activation message.
-     *
-     * @param {object} r Effect results.
-     * @returns {object} HtmlBuilder table.
-     */
-    static htmlTrapActivation(r) {
-      const content = new HtmlBuilder('div');
-      content.append('.paddedRow trapMessage', r.message);
-      const damageHtml = (half) =>
-        r.damageRoll
-          ? D20TrapTheme.htmlRollResult(r.damageRoll, half ? `floor((${r.damage})/2)` : r.damage)
-          : half
-            ? `[[floor((${r.damage})/2)]]`
-            : `[[${r.damage}]]`;
-
-      if (r.character) {
-        const row = content.append('.paddedRow');
-        row.append('span.bold', 'Target:');
-        row.append('span', r.character.get('name'));
-        let hasHitResult = false;
-
-        if (r.attack) {
-          const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.attack}`);
-          content
-            .append('.paddedRow')
-            .append('span.bold', 'Attack roll:')
-            .append('span', rollResult)
-            .append('span', ` vs AC ${r.ac}`);
-          hasHitResult = true;
-        }
-
-        if (r.save) {
-          if (!r.saveDC) {
-            throw new Error("You forgot to set the trap's save DC!");
-          }
-          const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.saveBonus}`);
-          const saveMsg = new HtmlBuilder('.paddedRow');
-          saveMsg.append('span.bold', `${r.save.toUpperCase()} save:`);
-          saveMsg.append('span', rollResult);
-          saveMsg.append('span', ` vs DC ${r.saveDC}`);
-          if (r.hideSave) {
-            whisperGM(saveMsg.toString(TrapTheme.css));
-          } else {
-            content.append(saveMsg);
-          }
-          hasHitResult = true;
-        }
-
-        if (hasHitResult) {
-          if (r.trapHit === 'AC unknown') {
-            content.append(
-              '.paddedRow',
-              'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.'
-            );
-            if (r.damage) {
-              content.append('.paddedRow', `Damage: [[${r.damage}]]`);
-            }
-          } else if (r.trapHit) {
-            const hit = content.append('.paddedRow');
-            hit.append('span.hit', 'HIT! ');
-            if (r.damage) {
-              hit.append('span', 'Damage: ').append('span', damageHtml(false));
-            } else {
-              hit.append('span', `You fall prey to the ${r.type || 'trap'}'s effects!`);
-            }
-          } else {
-            const miss = content.append('.paddedRow');
-            miss.append('span.miss', 'MISS! ');
-            if (r.damage && r.missHalf) {
-              miss.append('span', 'Half damage: ').append('span', damageHtml(true));
-            }
-          }
-        }
-      }
-      return TrapTheme.htmlTable(content, '#a22', r);
-    }
-
-    /** @inheritdoc */
-    modifyTrapProperty(trapToken, argv) {
-      const e = new TrapEffect(trapToken).json;
-      const [prop, ...params] = argv;
-      if (prop === 'attack') {
-        e.attack = parseInt(params[0], 10);
-        e.save = undefined;
-        e.saveDC = undefined;
-      }
-      if (prop === 'damage') {
-        e.damage = params[0];
-      }
-      if (prop === 'missHalf') {
-        e.missHalf = params[0] === 'yes';
-      }
-      if (prop === 'save') {
-        e.save = params[0] === 'none' ? undefined : params[0];
-        e.saveDC = parseInt(params[1], 10) || 0;
-        e.hideSave = params[2] === 'yes';
-        e.attack = undefined;
-      }
-      if (prop === 'spotDC') {
-        e.spotDC = parseInt(params[0], 10);
-      }
-      trapToken.set('gmnotes', JSON.stringify(e));
-    }
-
-    /** @inheritdoc */
-    passiveSearch(trap, charToken) {
-      const effect = new TrapEffect(trap, charToken).json;
-      const character = getObj('character', charToken.get('represents'));
-      if (effect.spotDC && character) {
-        return this.getPassivePerception(character)
-          .then((passWis) => {
-            if (passWis >= effect.spotDC) {
-              const html = TrapTheme.htmlNoticeTrap(character, trap);
-              noticeTrap(trap, html.toString(TrapTheme.css));
-            }
-          })
-          .catch((err) => reportError(err));
-      }
-      return undefined;
-    }
-  }
-
-  class D20TrapTheme4E extends D20TrapTheme {
-    /** @inheritdoc */
-    activateEffect(effect) {
-      const character = effect.victim ? getObj('character', effect.victim.get('represents')) : null;
-      const results = effect.json;
-      return Promise.resolve()
-        .then(() => {
-          results.character = character;
-          if (character && results.defense && results.attack) {
-            return Promise.all([
-              this.getDefense(character, results.defense),
-              roll(`1d20 + ${results.attack}`),
-            ]).then(([defenseValue, attackRoll]) => {
-              results.defenseValue = defenseValue || 0;
-              results.roll = attackRoll;
-              results.trapHit = attackRoll.total >= results.defenseValue;
-              return results;
-            });
-          }
-          return results;
-        })
-        .then((r) => rollD20Damage(r))
-        .then((r) => {
-          reportD20(effect, r);
-          const html = D20TrapTheme4E.htmlTrapActivation(r);
-          effect.announce(html.toString(TrapTheme.css));
-        })
-        .catch((err) => {
-          effect.reportOutcome?.({ outcome: OUTCOMES.ERROR, error: err?.message || String(err) });
-          reportError(err);
-        });
-    }
-
-    /** @abstract */
-    getDefense(character, defenseName) {
-      throw new Error('Not implemented.');
-    }
-
-    /** @inheritdoc */
-    getThemeProperties(trapToken) {
-      const e = new TrapEffect(trapToken).json;
-      return [
-        {
-          id: 'attack',
-          name: 'Attack Roll',
-          desc: "The trap's attack roll bonus vs AC.",
-          value: e.defense ? `+${e.attack} vs ${e.defense}` : 'none',
-          properties: [
-            { id: 'bonus', name: 'Attack Bonus', desc: 'What is the attack roll modifier?' },
-            {
-              id: 'vs',
-              name: 'Defense',
-              desc: 'What defense does the attack target?',
-              options: ['ac', 'fort', 'ref', 'will'],
-            },
-          ],
-        },
-        {
-          id: 'damage',
-          name: 'Damage',
-          desc: "The dice roll expression for the trap's damage.",
-          value: e.damage,
-        },
-        {
-          id: 'missHalf',
-          name: 'Miss - Half Damage',
-          desc: 'Does the trap deal half damage on a miss?',
-          value: e.missHalf ? 'yes' : 'no',
-          options: ['yes', 'no'],
-        },
-        {
-          id: 'spotDC',
-          name: 'Perception DC',
-          desc: 'The skill check DC to spot the trap.',
-          value: e.spotDC,
-        },
-      ];
-    }
-
-    /**
-     * Builds a 4E-style activation message.
-     *
-     * @param {object} r Effect results.
-     * @returns {object} HtmlBuilder table.
-     */
-    static htmlTrapActivation(r) {
-      const content = new HtmlBuilder('div');
-      content.append('.paddedRow trapMessage', r.message);
-      const damageHtml = (half) =>
-        r.damageRoll
-          ? D20TrapTheme.htmlRollResult(r.damageRoll, half ? `floor((${r.damage})/2)` : r.damage)
-          : half
-            ? `[[floor((${r.damage})/2)]]`
-            : `[[${r.damage}]]`;
-      if (r.character) {
-        if (typeof r.attack === 'number' && r.roll) {
-          const rollHtml = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.attack}`);
-          const row = content.append('.paddedRow');
-          row.append('span.bold', 'Attack roll: ');
-          row.append('span', `${rollHtml} vs ${r.defense} ${r.defenseValue}`);
-        }
-        if (r.trapHit) {
-          const row = content.append('.paddedRow');
-          row.append('span.hit', 'HIT! ');
-          if (r.damage) {
-            row.append('span', 'Damage: ').append('span', damageHtml(false));
-          } else {
-            row.append('span', `${r.character.get('name')} falls prey to the trap's effects!`);
-          }
-        } else {
-          const row = content.append('.paddedRow');
-          row.append('span.miss', 'MISS! ');
-          if (r.damage && r.missHalf) {
-            row.append('span', 'Half damage: ').append('span', damageHtml(true));
-          }
-        }
-      }
-      return TrapTheme.htmlTable(content, '#a22', r);
-    }
-
-    /** @inheritdoc */
-    modifyTrapProperty(trapToken, argv) {
-      const e = new TrapEffect(trapToken).json;
-      const [prop, ...params] = argv;
-      if (prop === 'attack') {
-        const bonus = parseInt(params[0], 10);
-        if (!bonus && bonus !== 0) {
-          e.attack = undefined;
-          e.defense = undefined;
-        } else {
-          e.attack = bonus;
-          e.defense = params[1];
-        }
-      }
-      if (prop === 'damage') {
-        e.damage = params[0];
-      }
-      if (prop === 'missHalf') {
-        e.missHalf = params[0] === 'yes';
-      }
-      if (prop === 'spotDC') {
-        e.spotDC = parseInt(params[0], 10);
-      }
-      trapToken.set('gmnotes', JSON.stringify(e));
-    }
-  }
-
-  /**
-   * The default, system-agnostic Admiral Ackbar theme.
-   */
-  class DefaultTheme {
-    get name() {
-      return 'default';
-    }
-
-    /** @inheritdoc */
-    activateEffect(effect) {
-      const content = new HtmlBuilder('div');
-      const row = content.append('.paddedRow');
-      if (effect.victim) {
-        row.append('span.bold', 'Target:');
-        row.append('span', effect.victim.get('name'));
-      }
-      content.append('.paddedRow', effect.message);
-      if (effect.victim) {
-        effect.reportOutcome({ outcome: OUTCOMES.AFFECTED, damage: [] });
-      }
-      effect.announce(TrapTheme.htmlTable(content, '#a22', effect).toString(TrapTheme.css));
-    }
-
-    /** @inheritdoc */
-    passiveSearch() {
-      // The default theme cannot roll detection.
-    }
-  }
-
-  /**
-   * Registers the default theme. Called at load, before any system theme's
-   * ready handler registers itself.
-   *
-   * @returns {void}
-   */
-  function registerDefaultTheme() {
-    registerTheme(new DefaultTheme());
-  }
-
   // It's a Trap!: start-up, event wiring and the public objects. Trap themes
   // written for 3.x extend TrapTheme or D20TrapTheme and call ItsATrap, so every
   // name 3.x published is published again.
@@ -22302,12 +26822,16 @@ const ItsaTrapMod = (() => {
     const found = resumePending();
     log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
 
+    useChosenTheme(null);
     const missing = missingDependencies();
     if (missing.length) {
       whisperWarning(null, t('messages.missingDependencies', lang, { mods: missing.join(', ') }));
     }
     if (fresh || upgraded || hadOldMacro) {
       const lines = [t('messages.readyHint', lang, { macro: MACRO_NAME })];
+      if (getSettings().theme === 'auto') {
+        lines.push(t('messages.chooseTheme', lang));
+      }
       if (upgraded) {
         lines.push(t('messages.upgraded', lang, { version: SCRIPT_VERSION }));
       }
