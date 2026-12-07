@@ -2,6 +2,7 @@
 // remote-activate commands so old macros and buttons keep working.
 
 import { activate, dropPending, firePending } from './activation.js';
+import { useChosenTheme } from './builtins.js';
 import { buildButton, whisper, whisperError } from './chat.js';
 import {
   API_PLAYER_ID,
@@ -248,6 +249,9 @@ function changeSetting(msg, key, value) {
     installHandouts();
   }
   const now = getLang();
+  if (key === 'theme') {
+    useChosenTheme(msg.playerid);
+  }
   whisper(
     msg.playerid,
     t('titles.settings', now),

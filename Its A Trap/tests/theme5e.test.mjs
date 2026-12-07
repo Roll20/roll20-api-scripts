@@ -1,13 +1,11 @@
-// The D&D 5E Generic theme (ItsATrap_theme_5E_Generic/4.0.0) on top of It's a
-// Trap! 4: sheets, damage types, ordered steps and their outcomes.
+// The built-in D&D 5E theme (src/systems/dnd5e.js), chosen with the Trap
+// theme setting: sheets, damage types, ordered steps and their outcomes.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { addCreature, addTrap, listen } from './helpers.mjs';
 import { createSandbox } from './roll20-stub.mjs';
-
-const THEME = 'ItsATrap_theme_5E_Generic/4.0.0/TrapTheme.js';
 
 /**
  * Starts a game with the 5E theme and one character on the 2014 sheet.
@@ -16,7 +14,7 @@ const THEME = 'ItsATrap_theme_5E_Generic/4.0.0/TrapTheme.js';
  * @returns {object} Sandbox, character and token.
  */
 function start5e({ sheet = '2014', attrs = {}, globals = {} } = {}) {
-  const api = createSandbox({ scripts: [THEME], globals });
+  const api = createSandbox({ globalconfig: { itsatrap: { theme: 'dnd5e' } }, globals });
   const character = api.add('character', { name: 'Kildrak' });
   const values = {
     ac: 15,

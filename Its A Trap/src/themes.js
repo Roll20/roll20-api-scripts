@@ -148,13 +148,26 @@ export class TrapTheme {
 }
 
 /**
+ * Reports a result that has no roll against the target (the built-in themes
+ * for systems without one), or an error.
+ *
+ * @param {TrapEffect} effect Effect.
+ * @param {string} outcome One of OUTCOMES.
+ * @param {object} [extra] Other fields, such as error.
+ * @returns {void}
+ */
+export function reportPlain(effect, outcome, extra = {}) {
+  effect.reportOutcome?.({ outcome, damage: [], ...extra });
+}
+
+/**
  * Reports a d20 result for one target.
  *
  * @param {TrapEffect} effect Effect.
  * @param {object} r Effect results.
  * @returns {void}
  */
-function reportD20(effect, r) {
+export function reportD20(effect, r) {
   if (!effect.reportOutcome) {
     return;
   }

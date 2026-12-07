@@ -14,9 +14,11 @@ export default {
     readyHint:
       '選取一個代幣並點選 {macro} 巨集（或輸入 !itsatrap trapmaker），即可將它設為陷阱。輸入 !itsatrap 開啟選單。',
     upgraded:
-      '已更新至 {version}。你的陷阱會保留原有設定。新功能：重新布置、重設偵測、場景動作、TokenMod 與 API 指令的目標，以及觸發線與形狀的檢查。',
+      '已更新至 {version}。你的陷阱會保留原有設定。新功能：重新布置、重設偵測、場景動作、TokenMod 與 API 指令的目標、觸發線與形狀的檢查，以及內建陷阱主題（請在「設定」中選擇）。',
     missingDependencies: "It's a Trap! 需要以下尚未安裝的 Mod：{mods}。請從 Mod 資料庫安裝。",
     madeTrap: '此代幣現在是陷阱了。它已移至 GM 圖層，並加上蜘蛛網標記。',
+    themeNeeds: '{theme} 陷阱主題需要以下尚未安裝的 Mod：{mods}。請從 Mod 資料庫安裝。',
+    chooseTheme: '請在「設定」（!itsatrap settings）中選擇你遊戲的陷阱主題。',
     notSaved: '未儲存。',
     savedWithWarnings: '已儲存，但請檢查以下內容：',
     rearmed: '{trap} 已重新布置。已放回 {moved} 個揭露的物件與 {scenery} 個場景代幣。',
@@ -332,6 +334,7 @@ export default {
   },
   settings: {
     language: '語言',
+    theme: '陷阱主題',
     announcer: '播報者名稱',
     indicator: '已發現陷阱的標示',
     indicatorColour: '標示顏色（#rrggbb）',
@@ -341,6 +344,18 @@ export default {
     restartDelayed: '重新啟動後的延遲陷阱',
   },
   settingValues: {
+    theme: {
+      auto: '自動（你安裝的主題 Mod）',
+      none: '無（僅顯示訊息）',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness（經典）',
+    },
     indicator: {
       circle: '圓圈與標記',
       ping: '僅標記',
@@ -482,7 +497,7 @@ export default {
         'TokenMod：變更陷阱所指定的代幣（標記、狀態列、光源）。',
         'TaskAutomation：每次觸發啟動一次任務。任務必須以 GM 服務執行。陷阱、觸發代幣與受影響的代幣會傳給它。',
         'Condition Tracker 1.3.0 或更新版本：為每個受影響的代幣加上狀態。',
-        'Locksmith：將陷阱連結到上鎖的門或窗。開鎖失敗達到指定差距時就會觸發陷阱。',
+        'Locksmith 1.0.2 或更新版本：將陷阱連結到上鎖的門或窗。開鎖失敗達到指定差距時就會觸發陷阱。',
         'ScriptCards：透過 API 指令動作呼叫腳本，並以關鍵字傳遞 ID。',
         'Combat Encounter Director 1.0.4 或更新版本：以 API 指令（例如 !ced reveal --ids TARGET_ID）揭露、隱藏或增援所選代幣。',
         'Areas of Effect 與 KABOOM：安裝後才會顯示。',
@@ -492,9 +507,10 @@ export default {
       heading: '陷阱主題',
       points: [
         '陷阱主題會加入遊戲系統：攻擊、豁免、傷害與被動搜索。',
-        '請安裝適用於你的系統的主題。若沒有安裝，預設主題只會顯示訊息。',
+        '用「陷阱主題」設定選擇適合你遊戲的主題。內建：D&D 5E、Pathfinder、Starfinder、D&D 3.5、Gamma World 7E、Roleplaying is Magic 4E、Burn Bryte 與 World of Darkness（經典）。「無」只會顯示訊息。',
         '主題設定會出現在 TrapMaker 的「主題」區段。',
-        "為 It's a Trap! 3 撰寫的主題仍可繼續使用。",
+        "「自動」會使用你自行安裝的主題 Mod，因此為 It's a Trap! 3 撰寫的主題仍可繼續使用。若沒有，「自動」會使用你的遊戲在 It's a Trap! 3 中使用的內建主題。",
+        "內建主題會回報每個受害者的結果，因此動作可以等待命中、未命中或豁免。Burn Bryte 與 World of Darkness 不會對受害者擲骰，因此結果為「受影響」。為 It's a Trap! 3 撰寫的主題 Mod 不會回報結果：使用這些主題時，請將「執行時機」設為「總是」。",
       ],
     },
     keywords: {
@@ -527,6 +543,8 @@ export default {
       colDesc: '功能',
       rows: {
         language: '聊天卡片與講義的語言。',
+        theme:
+          '你的遊戲系統在攻擊、豁免、傷害與被動搜索上的規則。「自動」會使用你另外安裝的主題 Mod。',
         announcer: '聊天中陷阱訊息顯示的名稱。',
         indicator: '已發現陷阱的標示方式：圓圈與標記、僅標記，或不標示。',
         indicatorColour: '已發現陷阱圓圈的顏色。',

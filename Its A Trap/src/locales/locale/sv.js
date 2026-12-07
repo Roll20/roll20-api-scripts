@@ -14,11 +14,14 @@ export default {
     readyHint:
       'Markera en token och klicka på makrot {macro} (eller skriv !itsatrap trapmaker) för att göra den till en fälla. Skriv !itsatrap för menyn.',
     upgraded:
-      'Uppdaterad till {version}. Dina fällor behåller sina inställningar. Nytt: gillra om, återställ upptäckt, kulissåtgärder, mål för TokenMod och API-kommandon samt kontroller av utlösarlinjer och former.',
+      'Uppdaterad till {version}. Dina fällor behåller sina inställningar. Nytt: gillra om, återställ upptäckt, kulissåtgärder, mål för TokenMod och API-kommandon, kontroller av utlösarlinjer och former samt inbyggda fällteman (välj ditt under Inställningar).',
     missingDependencies:
       "It's a Trap! behöver dessa Mods, som inte är installerade: {mods}. Installera dem från Mod-biblioteket.",
     madeTrap:
       'Den här token är nu en fälla. Den har flyttats till SL-lagret och fått spindelnätsmarkören.',
+    themeNeeds:
+      'Fälltemat {theme} behöver dessa Mods, som inte är installerade: {mods}. Installera dem från Mod-biblioteket.',
+    chooseTheme: 'Välj fälltemat för ditt spel under Inställningar (!itsatrap settings).',
     notSaved: 'Inte sparad.',
     savedWithWarnings: 'Sparad, men kontrollera detta:',
     rearmed:
@@ -348,6 +351,7 @@ export default {
   },
   settings: {
     language: 'Språk',
+    theme: 'Fälltema',
     announcer: 'Utroparens namn',
     indicator: 'Markör för upptäckt fälla',
     indicatorColour: 'Markörfärg (#rrggbb)',
@@ -357,6 +361,18 @@ export default {
     restartDelayed: 'Fördröjda fällor efter omstart',
   },
   settingValues: {
+    theme: {
+      auto: 'Auto (en tema-Mod du har installerat)',
+      none: 'Inget (bara meddelandet)',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness (klassisk)',
+    },
     indicator: {
       circle: 'Cirkel och ping',
       ping: 'Bara ping',
@@ -500,7 +516,7 @@ export default {
         'TokenMod: ändra de tokens som fällan riktar sig mot (markörer, staplar, ljus).',
         'TaskAutomation: starta en uppgift en gång per utlösning. Uppgiften måste köras som en SL-tjänst. Fällan, den utlösande token och de påverkade tokens skickas till den.',
         'Condition Tracker 1.3.0 eller senare: lägg ett tillstånd på varje påverkad token.',
-        'Locksmith: länka en fälla till en låst dörr eller ett låst fönster. En dyrkning som misslyckas med minst marginalen utlöser den.',
+        'Locksmith 1.0.2 eller senare: länka en fälla till en låst dörr eller ett låst fönster. En dyrkning som misslyckas med minst marginalen utlöser den.',
         'ScriptCards: anropa ett skript med åtgärden API-kommandon och skicka ID:n med nyckelorden.',
         'Combat Encounter Director 1.0.4 eller senare: avslöja, dölj eller förstärk valda tokens med ett API-kommando som !ced reveal --ids TARGET_ID.',
         'Areas of Effect och KABOOM: visas när de är installerade.',
@@ -510,9 +526,10 @@ export default {
       heading: 'Fällteman',
       points: [
         'Ett fälltema lägger till ett spelsystem: attacker, räddningsslag, skada och passiva sökningar.',
-        'Installera temat för ditt system. Utan ett tema visar standardtemat bara meddelandet.',
+        'Välj tema för ditt spel med inställningen Fälltema. Inbyggda: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte och World of Darkness (klassisk). Inget visar bara meddelandet.',
         'Temainställningarna finns i TrapMaker under Tema.',
-        "Teman skrivna för It's a Trap! 3 fortsätter att fungera.",
+        "Auto använder en tema-Mod som du har installerat själv, så teman skrivna för It's a Trap! 3 fortsätter att fungera. Utan en sådan använder Auto det inbyggda tema som ditt spel använde med It's a Trap! 3.",
+        "Inbyggda teman rapporterar varje offers resultat, så åtgärder kan vänta på en träff, en miss eller ett räddningsslag. Burn Bryte och World of Darkness slår inte mot offret, så deras resultat är Påverkad. Tema-Mods skrivna för It's a Trap! 3 rapporterar inga resultat: med dem ska Kör när stå på Alltid.",
       ],
     },
     keywords: {
@@ -546,6 +563,8 @@ export default {
       colDesc: 'Vad den gör',
       rows: {
         language: 'Språk för chattkort och handouts.',
+        theme:
+          'Ditt spelsystems regler för attacker, räddningsslag, skada och passiva sökningar. Auto använder en tema-Mod som du har installerat separat.',
         announcer: 'Namn som visas på fällmeddelanden i chatten.',
         indicator: 'Hur en upptäckt fälla markeras: cirkel och ping, bara ping eller inget.',
         indicatorColour: 'Färg på cirkeln för upptäckt fälla.',

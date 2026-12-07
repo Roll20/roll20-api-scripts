@@ -14,10 +14,13 @@ export default {
     readyHint:
       'Select a token and click the {macro} macro (or type !itsatrap trapmaker) to make it a trap. Type !itsatrap for the menu.',
     upgraded:
-      'Updated to {version}. Your traps keep their settings. New: re-arm, reset detection, scenery actions, targets for TokenMod and API commands, and checks for trigger lines and shapes.',
+      'Updated to {version}. Your traps keep their settings. New: re-arm, reset detection, scenery actions, targets for TokenMod and API commands, checks for trigger lines and shapes, and built-in trap themes (choose yours in Settings).',
     missingDependencies:
       "It's a Trap! needs these Mods, which are not installed: {mods}. Install them from the Mod library.",
     madeTrap: 'This token is now a trap. It has moved to the GM layer and has the cobweb marker.',
+    themeNeeds:
+      'The {theme} trap theme needs these Mods, which are not installed: {mods}. Install them from the Mod library.',
+    chooseTheme: "Choose your game's trap theme in Settings (!itsatrap settings).",
     notSaved: 'Not saved.',
     savedWithWarnings: 'Saved, but check this:',
     rearmed:
@@ -346,6 +349,7 @@ export default {
   },
   settings: {
     language: 'Language',
+    theme: 'Trap theme',
     announcer: 'Announcer name',
     indicator: 'Spotted-trap marker',
     indicatorColour: 'Marker colour (#rrggbb)',
@@ -355,6 +359,18 @@ export default {
     restartDelayed: 'Delayed traps after a restart',
   },
   settingValues: {
+    theme: {
+      auto: 'Auto (a theme Mod you installed)',
+      none: 'None (message only)',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness (classic)',
+    },
     indicator: {
       circle: 'Circle and ping',
       ping: 'Ping only',
@@ -496,7 +512,7 @@ export default {
         'TokenMod: change the tokens the trap targets (markers, bars, light).',
         'TaskAutomation: start a task once per activation. The task must run as a GM service. The trap, trigger and affected tokens are passed to it.',
         'Condition Tracker 1.3.0 or later: add a condition to each affected token.',
-        'Locksmith: link a trap to a locked door or window. A failed pick by at least the margin sets it off.',
+        'Locksmith 1.0.2 or later: link a trap to a locked door or window. A failed pick by at least the margin sets it off.',
         'ScriptCards: call a script with the API commands action and pass IDs with the keywords.',
         'Combat Encounter Director 1.0.4 or later: reveal, hide or reinforce chosen tokens with an API command such as !ced reveal --ids TARGET_ID.',
         'Areas of Effect and KABOOM: shown when installed.',
@@ -506,9 +522,10 @@ export default {
       heading: 'Trap themes',
       points: [
         'A trap theme adds a game system: attacks, saves, damage and passive searches.',
-        'Install the theme for your system. Without one, the default theme just shows the message.',
+        'Choose the theme for your game with the Trap theme setting. Built in: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte and World of Darkness (classic). None just shows the message.',
         'Theme settings appear in TrapMaker under Theme.',
-        "Themes written for It's a Trap! 3 keep working.",
+        "Auto uses a theme Mod you installed yourself, so themes written for It's a Trap! 3 keep working. Without one, Auto uses the built-in theme your game used with It's a Trap! 3.",
+        "Built-in themes report each victim's result, so actions can wait for a hit, a miss or a save. Burn Bryte and World of Darkness don't roll against the victim, so their result is Affected. Theme Mods written for It's a Trap! 3 don't report results: with them, set Run it when to Always.",
       ],
     },
     keywords: {
@@ -542,6 +559,8 @@ export default {
       colDesc: 'What it does',
       rows: {
         language: 'Language of chat cards and handouts.',
+        theme:
+          "Your game system's rules for attacks, saves, damage and passive searches. Auto uses a theme Mod you installed separately.",
         announcer: 'Name shown on trap messages in chat.',
         indicator: 'How a spotted trap is marked: a circle and ping, a ping only, or nothing.',
         indicatorColour: 'Colour of the spotted-trap circle.',

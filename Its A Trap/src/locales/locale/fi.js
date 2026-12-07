@@ -14,10 +14,13 @@ export default {
     readyHint:
       'Valitse merkki ja napsauta makroa {macro} (tai kirjoita !itsatrap trapmaker) tehdäksesi siitä ansan. Kirjoita !itsatrap avataksesi valikon.',
     upgraded:
-      'Päivitetty versioon {version}. Ansasi säilyttävät asetuksensa. Uutta: uudelleenviritys, havaitsemisen nollaus, lavastustoiminnot, kohteet TokenModille ja API-komennoille sekä laukaisuviivojen ja muotojen tarkistukset.',
+      'Päivitetty versioon {version}. Ansasi säilyttävät asetuksensa. Uutta: uudelleenviritys, havaitsemisen nollaus, lavastustoiminnot, kohteet TokenModille ja API-komennoille, laukaisuviivojen ja muotojen tarkistukset sekä sisäänrakennetut ansateemat (valitse omasi kohdassa Asetukset).',
     missingDependencies:
       "It's a Trap! tarvitsee nämä Modit, joita ei ole asennettu: {mods}. Asenna ne Mod-kirjastosta.",
     madeTrap: 'Tämä merkki on nyt ansa. Se siirtyi GM-tasolle ja sai hämähäkinseittimerkinnän.',
+    themeNeeds:
+      'Ansateema {theme} tarvitsee nämä Modit, joita ei ole asennettu: {mods}. Asenna ne Mod-kirjastosta.',
+    chooseTheme: 'Valitse pelisi ansateema kohdassa Asetukset (!itsatrap settings).',
     notSaved: 'Ei tallennettu.',
     savedWithWarnings: 'Tallennettu, mutta tarkista tämä:',
     rearmed:
@@ -351,6 +354,7 @@ export default {
   },
   settings: {
     language: 'Kieli',
+    theme: 'Ansateema',
     announcer: 'Kuuluttajan nimi',
     indicator: 'Havaitun ansan merkintä',
     indicatorColour: 'Merkinnän väri (#rrggbb)',
@@ -360,6 +364,18 @@ export default {
     restartDelayed: 'Viivästetyt ansat uudelleenkäynnistyksen jälkeen',
   },
   settingValues: {
+    theme: {
+      auto: 'Automaattinen (asentamasi teema-Mod)',
+      none: 'Ei mitään (vain viesti)',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness (klassinen)',
+    },
     indicator: {
       circle: 'Ympyrä ja ping',
       ping: 'Vain ping',
@@ -502,7 +518,7 @@ export default {
         'TokenMod: muuttaa merkkejä, joihin ansa kohdistuu (merkinnät, palkit, valo).',
         'TaskAutomation: käynnistää tehtävän kerran laukeamista kohden. Tehtävän on toimittava GM-palveluna. Sille annetaan ansa, laukaisija ja vaikutuksen alaiset merkit.',
         'Condition Tracker 1.3.0 tai uudempi: lisää tilan jokaiselle vaikutuksen alaiselle merkille.',
-        'Locksmith: linkittää ansan lukittuun oveen tai ikkunaan. Tiirikointi, joka epäonnistuu vähintään marginaalin verran, laukaisee sen.',
+        'Locksmith 1.0.2 tai uudempi: linkittää ansan lukittuun oveen tai ikkunaan. Tiirikointi, joka epäonnistuu vähintään marginaalin verran, laukaisee sen.',
         'ScriptCards: kutsuu skriptiä API-komennot-toiminnolla ja välittää tunnukset avainsanoilla.',
         'Combat Encounter Director 1.0.4 tai uudempi: paljastaa, piilottaa tai vahvistaa valitut merkit API-komennolla, kuten !ced reveal --ids TARGET_ID.',
         'Areas of Effect ja KABOOM: näytetään, kun ne on asennettu.',
@@ -512,9 +528,10 @@ export default {
       heading: 'Ansateemat',
       points: [
         'Ansateema lisää pelijärjestelmän: hyökkäykset, pelastusheitot, vahingon ja passiiviset etsinnät.',
-        'Asenna järjestelmäsi teema. Ilman teemaa oletusteema vain näyttää viestin.',
+        'Valitse pelisi teema Ansateema-asetuksella. Sisäänrakennetut: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte ja World of Darkness (klassinen). Ei mitään vain näyttää viestin.',
         'Teeman asetukset näkyvät TrapMakerissa kohdassa Teema.',
-        "It's a Trap! 3:lle kirjoitetut teemat toimivat edelleen.",
+        "Automaattinen käyttää itse asentamaasi teema-Modia, joten It's a Trap! 3:lle kirjoitetut teemat toimivat edelleen. Ilman sitä Automaattinen käyttää sisäänrakennettua teemaa, jota pelisi käytti It's a Trap! 3:n kanssa.",
+        "Sisäänrakennetut teemat ilmoittavat jokaisen uhrin tuloksen, joten toiminnot voivat odottaa osumaa, ohilyöntiä tai pelastusheittoa. Burn Bryte ja World of Darkness eivät heitä uhria vastaan, joten niiden tulos on Vaikutuksen alainen. It's a Trap! 3:lle kirjoitetut teema-Modit eivät ilmoita tuloksia: aseta niiden kanssa Suorita kun -kohtaan Aina.",
       ],
     },
     keywords: {
@@ -549,6 +566,8 @@ export default {
       colDesc: 'Mitä se tekee',
       rows: {
         language: 'Chat-korttien ja monisteiden kieli.',
+        theme:
+          'Pelijärjestelmäsi säännöt hyökkäyksille, pelastusheitoille, vahingolle ja passiivisille etsinnöille. Automaattinen käyttää erikseen asentamaasi teema-Modia.',
         announcer: 'Ansaviesteissä chatissa näytettävä nimi.',
         indicator: 'Miten havaittu ansa merkitään: ympyrä ja ping, vain ping tai ei mitenkään.',
         indicatorColour: 'Havaitun ansan ympyrän väri.',

@@ -14,11 +14,14 @@ export default {
     readyHint:
       "Kies 'n token en klik die {macro}-makro (of tik !itsatrap trapmaker) om dit 'n lokval te maak. Tik !itsatrap vir die kieslys.",
     upgraded:
-      'Bygewerk na {version}. Jou lokvalle behou hul instellings. Nuut: weer stel, opsporing terugstel, toneelaksies, teikens vir TokenMod- en API-opdragte, en kontroles vir snellerlyne en vorms.',
+      'Bygewerk na {version}. Jou lokvalle behou hul instellings. Nuut: weer stel, opsporing terugstel, toneelaksies, teikens vir TokenMod- en API-opdragte, kontroles vir snellerlyne en vorms, en ingeboude lokvaltemas (kies joune in Instellings).',
     missingDependencies:
       "It's a Trap! het hierdie Mods nodig, wat nie geïnstalleer is nie: {mods}. Installeer hulle uit die Mod-biblioteek.",
     madeTrap:
       "Hierdie token is nou 'n lokval. Dit is na die GM-laag geskuif en het die spinnerakmerker.",
+    themeNeeds:
+      'Die {theme}-lokvaltema het hierdie Mods nodig, wat nie geïnstalleer is nie: {mods}. Installeer hulle uit die Mod-biblioteek.',
+    chooseTheme: 'Kies die lokvaltema vir jou spel in Instellings (!itsatrap settings).',
     notSaved: 'Nie gestoor nie.',
     savedWithWarnings: 'Gestoor, maar kyk hierna:',
     rearmed:
@@ -354,6 +357,7 @@ export default {
   },
   settings: {
     language: 'Taal',
+    theme: 'Lokvaltema',
     announcer: 'Aankondigernaam',
     indicator: 'Merker vir raakgesiende lokval',
     indicatorColour: 'Merkerkleur (#rrggbb)',
@@ -363,6 +367,18 @@ export default {
     restartDelayed: "Vertraagde lokvalle na 'n herbegin",
   },
   settingValues: {
+    theme: {
+      auto: "Outo ('n tema-Mod wat jy geïnstalleer het)",
+      none: 'Geen (net die boodskap)',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness (klassiek)',
+    },
     indicator: {
       circle: 'Sirkel en ping',
       ping: 'Slegs ping',
@@ -506,7 +522,7 @@ export default {
         'TokenMod: verander die tokens wat die lokval teiken (merkers, balke, lig).',
         "TaskAutomation: begin een keer per aktivering 'n taak. Die taak moet as 'n GM-diens loop. Die lokval-, sneller- en geraakte tokens word daaraan gegee.",
         "Condition Tracker 1.3.0 of later: voeg 'n toestand by elke geraakte token.",
-        "Locksmith: koppel 'n lokval aan 'n geslote deur of venster. 'n Oopsluitpoging wat met minstens die marge misluk, aktiveer dit.",
+        "Locksmith 1.0.2 of later: koppel 'n lokval aan 'n geslote deur of venster. 'n Oopsluitpoging wat met minstens die marge misluk, aktiveer dit.",
         "ScriptCards: roep 'n skrip met die API-opdragte-aksie en gee ID's met die sleutelwoorde deur.",
         "Combat Encounter Director 1.0.4 of later: wys, verberg of versterk gekose tokens met 'n API-opdrag soos !ced reveal --ids TARGET_ID.",
         'Areas of Effect en KABOOM: gewys wanneer geïnstalleer.',
@@ -516,9 +532,10 @@ export default {
       heading: 'Lokvaltemas',
       points: [
         "'n Lokvaltema voeg 'n speelstelsel by: aanvalle, reddings, skade en passiewe soektogte.",
-        'Installeer die tema vir jou stelsel. Sonder een wys die verstektema net die boodskap.',
+        'Kies die tema vir jou spel met die Lokvaltema-instelling. Ingebou: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte en World of Darkness (klassiek). Geen wys net die boodskap.',
         'Tema-instellings verskyn in TrapMaker onder Tema.',
-        "Temas wat vir It's a Trap! 3 geskryf is, werk steeds.",
+        "Outo gebruik 'n tema-Mod wat jy self geïnstalleer het, sodat temas wat vir It's a Trap! 3 geskryf is, steeds werk. Sonder een gebruik Outo die ingeboude tema wat jou speletjie met It's a Trap! 3 gebruik het.",
+        "Ingeboude temas meld elke slagoffer se uitslag, sodat aksies vir 'n tref, 'n mis of 'n redding kan wag. Burn Bryte en World of Darkness rol nie teen die slagoffer nie, dus is hul uitslag Geraak. Tema-Mods wat vir It's a Trap! 3 geskryf is, meld nie uitslae nie: stel by hulle Voer dit uit wanneer op Altyd.",
       ],
     },
     keywords: {
@@ -554,6 +571,8 @@ export default {
       colDesc: 'Wat dit doen',
       rows: {
         language: 'Taal van kletskaarte en uitdeelstukke.',
+        theme:
+          "Jou speelstelsel se reëls vir aanvalle, reddings, skade en passiewe soektogte. Outo gebruik 'n tema-Mod wat jy apart geïnstalleer het.",
         announcer: 'Naam wat op lokvalboodskappe in die klets gewys word.',
         indicator:
           "Hoe 'n raakgesiende lokval gemerk word: 'n sirkel en ping, slegs 'n ping, of niks.",

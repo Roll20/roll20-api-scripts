@@ -14,11 +14,14 @@ export default {
     readyHint:
       'Selecciona una fitxa i fes clic a la macro {macro} (o escriu !itsatrap trapmaker) per convertir-la en una trampa. Escriu !itsatrap per obrir el menú.',
     upgraded:
-      "Actualitzat a {version}. Les teves trampes conserven la configuració. Novetats: rearmar, restablir la detecció, accions d'escenari, objectius per a TokenMod i ordres API, i comprovacions de línies d'activació i formes.",
+      "Actualitzat a {version}. Les teves trampes conserven la configuració. Novetats: rearmar, restablir la detecció, accions d'escenari, objectius per a TokenMod i ordres API, comprovacions de línies d'activació i formes, i temes de trampes integrats (tria el teu a Configuració).",
     missingDependencies:
       "It's a Trap! necessita aquests Mods, que no estan instal·lats: {mods}. Instal·la'ls des de la biblioteca de Mods.",
     madeTrap:
       "Aquesta fitxa ara és una trampa. S'ha mogut a la capa del DJ i té el marcador de teranyina.",
+    themeNeeds:
+      "El tema de trampes {theme} necessita aquests Mods, que no estan instal·lats: {mods}. Instal·la'ls des de la biblioteca de Mods.",
+    chooseTheme: 'Tria el tema de trampes del teu joc a Configuració (!itsatrap settings).',
     notSaved: "No s'ha desat.",
     savedWithWarnings: 'Desat, però revisa això:',
     rearmed:
@@ -359,6 +362,7 @@ export default {
   },
   settings: {
     language: 'Idioma',
+    theme: 'Tema de trampes',
     announcer: "Nom de l'anunciador",
     indicator: 'Marcador de trampa detectada',
     indicatorColour: 'Color del marcador (#rrggbb)',
@@ -368,6 +372,18 @@ export default {
     restartDelayed: 'Trampes amb retard després d’un reinici',
   },
   settingValues: {
+    theme: {
+      auto: 'Automàtic (un Mod de tema que has instal·lat)',
+      none: 'Cap (només el missatge)',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness (clàssic)',
+    },
     indicator: {
       circle: 'Cercle i senyal',
       ping: 'Només senyal',
@@ -512,7 +528,7 @@ export default {
         'TokenMod: canvia les fitxes a què apunta la trampa (marcadors, barres, llum).',
         "TaskAutomation: inicia una tasca una vegada per activació. La tasca s'ha d'executar com a servei del DJ. Rep la trampa, l'activador i les fitxes afectades.",
         'Condition Tracker 1.3.0 o posterior: afegeix una condició a cada fitxa afectada.',
-        'Locksmith: enllaça una trampa a una porta o finestra tancada amb pany. Un forçament que falla per almenys el marge la dispara.',
+        'Locksmith 1.0.2 o posterior: enllaça una trampa a una porta o finestra tancada amb pany. Un forçament que falla per almenys el marge la dispara.',
         "ScriptCards: crida un script amb l'acció d'ordres API i passa-li els ID amb les paraules clau.",
         'Combat Encounter Director 1.0.4 o posterior: revela, amaga o reforça les fitxes triades amb una ordre API com ara !ced reveal --ids TARGET_ID.',
         'Areas of Effect i KABOOM: es mostren quan estan instal·lats.',
@@ -522,9 +538,10 @@ export default {
       heading: 'Temes de trampes',
       points: [
         'Un tema de trampes afegeix un sistema de joc: atacs, salvacions, dany i cerques passives.',
-        'Instal·la el tema del teu sistema. Sense cap tema, el tema per defecte només mostra el missatge.',
+        "Tria el tema del teu joc amb l'opció Tema de trampes. Integrats: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte i World of Darkness (clàssic). Cap només mostra el missatge.",
         'La configuració del tema apareix a TrapMaker a Tema.',
-        "Els temes escrits per a It's a Trap! 3 continuen funcionant.",
+        "Automàtic fa servir un Mod de tema que has instal·lat tu mateix, de manera que els temes escrits per a It's a Trap! 3 continuen funcionant. Si no n'hi ha cap, Automàtic fa servir el tema integrat que la teva partida feia servir amb It's a Trap! 3.",
+        "Els temes integrats informen del resultat de cada víctima, de manera que les accions poden esperar un impacte, una fallada o una salvació. Burn Bryte i World of Darkness no tiren contra la víctima, així que el seu resultat és Afectada. Els Mods de tema escrits per a It's a Trap! 3 no informen de resultats: amb ells, posa Executar-ho quan a Sempre.",
       ],
     },
     keywords: {
@@ -560,6 +577,8 @@ export default {
       colDesc: 'Què fa',
       rows: {
         language: 'Idioma de les targetes de xat i dels documents.',
+        theme:
+          'Les regles del teu sistema de joc per a atacs, salvacions, dany i cerques passives. Automàtic fa servir un Mod de tema que has instal·lat a part.',
         announcer: 'Nom que es mostra als missatges de trampa al xat.',
         indicator:
           'Com es marca una trampa detectada: un cercle i un senyal, només un senyal, o res.',

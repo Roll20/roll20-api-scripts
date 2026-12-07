@@ -14,10 +14,13 @@ export default {
     readyHint:
       'Bir token seçin ve tuzağa çevirmek için {macro} makrosuna tıklayın (ya da !itsatrap trapmaker yazın). Menü için !itsatrap yazın.',
     upgraded:
-      '{version} sürümüne güncellendi. Tuzaklarınız ayarlarını korur. Yeni: yeniden kurma, fark edilmeyi sıfırlama, dekor eylemleri, TokenMod ve API komutları için hedefler, tetik çizgileri ile şekiller için denetimler.',
+      "{version} sürümüne güncellendi. Tuzaklarınız ayarlarını korur. Yeni: yeniden kurma, fark edilmeyi sıfırlama, dekor eylemleri, TokenMod ve API komutları için hedefler, tetik çizgileri ile şekiller için denetimler ve yerleşik tuzak temaları (kendinizinkini Ayarlar'dan seçin).",
     missingDependencies:
       "It's a Trap! şu Mod'lara ihtiyaç duyuyor ama kurulu değiller: {mods}. Onları Mod kitaplığından kurun.",
     madeTrap: 'Bu token artık bir tuzak. GM katmanına taşındı ve örümcek ağı işaretini aldı.',
+    themeNeeds:
+      "{theme} tuzak teması şu Mod'lara ihtiyaç duyuyor ama kurulu değiller: {mods}. Onları Mod kitaplığından kurun.",
+    chooseTheme: "Oyununuzun tuzak temasını Ayarlar'dan seçin (!itsatrap settings).",
     notSaved: 'Kaydedilmedi.',
     savedWithWarnings: 'Kaydedildi, ancak şunu kontrol edin:',
     rearmed:
@@ -349,6 +352,7 @@ export default {
   },
   settings: {
     language: 'Dil',
+    theme: 'Tuzak teması',
     announcer: 'Duyurucu adı',
     indicator: 'Fark edilen tuzak işareti',
     indicatorColour: 'İşaret rengi (#rrggbb)',
@@ -358,6 +362,18 @@ export default {
     restartDelayed: 'Yeniden başlatma sonrası gecikmeli tuzaklar',
   },
   settingValues: {
+    theme: {
+      auto: "Otomatik (kurduğunuz bir tema Mod'u)",
+      none: 'Hiçbiri (yalnızca mesaj)',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness (klasik)',
+    },
     indicator: {
       circle: 'Çember ve ping',
       ping: 'Yalnızca ping',
@@ -500,7 +516,7 @@ export default {
         'TokenMod: tuzağın hedeflediği tokenleri değiştirir (işaretler, çubuklar, ışık).',
         'TaskAutomation: her tetiklenmede bir kez bir görev başlatır. Görev bir GM hizmeti olarak çalışmalıdır. Tuzak, tetikleyen ve etkilenen tokenler ona iletilir.',
         'Condition Tracker 1.3.0 veya üstü: etkilenen her tokene bir durum ekler.',
-        'Locksmith: bir tuzağı kilitli bir kapıya ya da pencereye bağlar. En az belirlenen farkla başarısız bir maymuncuk denemesi onu tetikler.',
+        'Locksmith 1.0.2 veya üstü: bir tuzağı kilitli bir kapıya ya da pencereye bağlar. En az belirlenen farkla başarısız bir maymuncuk denemesi onu tetikler.',
         'ScriptCards: API komutları eylemiyle bir betik çağırın ve kimlikleri anahtar sözcüklerle iletin.',
         'Combat Encounter Director 1.0.4 veya üstü: !ced reveal --ids TARGET_ID gibi bir API komutuyla seçilen tokenleri açığa çıkarır, gizler veya takviye eder.',
         'Areas of Effect ve KABOOM: kurulu olduklarında gösterilir.',
@@ -510,9 +526,10 @@ export default {
       heading: 'Tuzak temaları',
       points: [
         'Bir tuzak teması bir oyun sistemi ekler: saldırılar, kurtulma zarları, hasar ve pasif aramalar.',
-        'Sisteminizin temasını kurun. Tema yoksa varsayılan tema yalnızca mesajı gösterir.',
+        'Oyununuzun temasını Tuzak teması ayarıyla seçin. Yerleşik: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte ve World of Darkness (klasik). Hiçbiri yalnızca mesajı gösterir.',
         'Tema ayarları TrapMaker içinde Tema bölümünde görünür.',
-        "It's a Trap! 3 için yazılmış temalar çalışmaya devam eder.",
+        "Otomatik, kendiniz kurduğunuz bir tema Mod'unu kullanır; böylece It's a Trap! 3 için yazılmış temalar çalışmaya devam eder. Böyle bir Mod yoksa Otomatik, oyununuzun It's a Trap! 3 ile kullandığı yerleşik temayı kullanır.",
+        "Yerleşik temalar her kurbanın sonucunu bildirir, böylece eylemler isabet, ıskalama veya kurtulma için bekleyebilir. Burn Bryte ve World of Darkness kurbana karşı zar atmaz, bu yüzden sonuçları Etkilendi olur. It's a Trap! 3 için yazılmış tema Mod'ları sonuç bildirmez: onlarla Şu durumda çalıştır seçeneğini Her zaman yapın.",
       ],
     },
     keywords: {
@@ -548,6 +565,8 @@ export default {
       colDesc: 'Ne yapar',
       rows: {
         language: 'Sohbet kartlarının ve el notlarının dili.',
+        theme:
+          "Oyun sisteminizin saldırılar, kurtulma zarları, hasar ve pasif aramalar için kuralları. Otomatik, ayrıca kurduğunuz bir tema Mod'unu kullanır.",
         announcer: 'Sohbetteki tuzak mesajlarında gösterilen ad.',
         indicator:
           'Fark edilen bir tuzağın nasıl işaretlendiği: çember ve ping, yalnızca ping ya da hiçbiri.',

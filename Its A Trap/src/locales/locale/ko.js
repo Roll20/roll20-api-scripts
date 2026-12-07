@@ -14,10 +14,13 @@ export default {
     readyHint:
       '토큰을 선택하고 {macro} 매크로를 클릭하면(또는 !itsatrap trapmaker 입력) 함정이 됩니다. 메뉴는 !itsatrap 을 입력하세요.',
     upgraded:
-      '{version}(으)로 업데이트되었습니다. 함정 설정은 그대로 유지됩니다. 새 기능: 재장전, 발견 초기화, 배경 동작, TokenMod 및 API 명령 대상, 트리거 선과 도형 점검.',
+      '{version}(으)로 업데이트되었습니다. 함정 설정은 그대로 유지됩니다. 새 기능: 재장전, 발견 초기화, 배경 동작, TokenMod 및 API 명령 대상, 트리거 선과 도형 점검, 내장 함정 테마(설정에서 선택).',
     missingDependencies:
       "It's a Trap! 에 필요한 Mod가 설치되어 있지 않습니다: {mods}. Mod 라이브러리에서 설치하세요.",
     madeTrap: '이 토큰은 이제 함정입니다. GM 레이어로 옮겨졌고 거미줄 마커가 붙었습니다.',
+    themeNeeds:
+      '{theme} 함정 테마에 필요한 Mod가 설치되어 있지 않습니다: {mods}. Mod 라이브러리에서 설치하세요.',
+    chooseTheme: '설정(!itsatrap settings)에서 게임의 함정 테마를 선택하세요.',
     notSaved: '저장되지 않았습니다.',
     savedWithWarnings: '저장했지만 다음을 확인하세요:',
     rearmed:
@@ -340,6 +343,7 @@ export default {
   },
   settings: {
     language: '언어',
+    theme: '함정 테마',
     announcer: '알림 이름',
     indicator: '발견된 함정 표시',
     indicatorColour: '표시 색상 (#rrggbb)',
@@ -349,6 +353,18 @@ export default {
     restartDelayed: '재시작 후 지연된 함정',
   },
   settingValues: {
+    theme: {
+      auto: '자동(설치한 테마 Mod)',
+      none: '없음(메시지만)',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness (클래식)',
+    },
     indicator: {
       circle: '원과 핑',
       ping: '핑만',
@@ -491,7 +507,7 @@ export default {
         'TokenMod: 함정이 대상으로 하는 토큰을 바꿉니다 (마커, 바, 조명).',
         'TaskAutomation: 발동당 한 번 작업을 시작합니다. 작업은 GM 서비스로 실행되어야 합니다. 함정, 트리거, 영향받은 토큰이 작업에 전달됩니다.',
         'Condition Tracker 1.3.0 이상: 영향받은 각 토큰에 상태를 추가합니다.',
-        'Locksmith: 함정을 잠긴 문이나 창문에 연결합니다. 자물쇠 따기가 최소 지정한 차이로 실패하면 발동합니다.',
+        'Locksmith 1.0.2 이상: 함정을 잠긴 문이나 창문에 연결합니다. 자물쇠 따기가 최소 지정한 차이로 실패하면 발동합니다.',
         'ScriptCards: API 명령 동작으로 스크립트를 호출하고 키워드로 ID를 전달합니다.',
         'Combat Encounter Director 1.0.4 이상: !ced reveal --ids TARGET_ID 같은 API 명령으로 선택한 토큰을 공개하거나 숨기거나 증원합니다.',
         'Areas of Effect와 KABOOM: 설치되어 있으면 표시됩니다.',
@@ -501,9 +517,10 @@ export default {
       heading: '함정 테마',
       points: [
         '함정 테마는 게임 시스템을 추가합니다: 공격, 내성, 피해, 수동 탐색.',
-        '사용하는 시스템의 테마를 설치하세요. 테마가 없으면 기본 테마가 메시지만 표시합니다.',
+        '함정 테마 설정에서 게임에 맞는 테마를 선택하세요. 내장: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte, World of Darkness (클래식). 없음은 메시지만 표시합니다.',
         '테마 설정은 TrapMaker의 테마 아래에 나타납니다.',
-        "It's a Trap! 3용으로 만든 테마도 계속 작동합니다.",
+        "자동은 직접 설치한 테마 Mod를 사용하므로 It's a Trap! 3용으로 만든 테마도 계속 작동합니다. 테마 Mod가 없으면 자동은 게임이 It's a Trap! 3에서 사용하던 내장 테마를 사용합니다.",
+        "내장 테마는 각 피해자의 결과를 알려 주므로 동작이 명중, 빗나감, 내성을 기다릴 수 있습니다. Burn Bryte와 World of Darkness는 피해자를 상대로 굴리지 않으므로 결과가 영향받음입니다. It's a Trap! 3용으로 만든 테마 Mod는 결과를 알려 주지 않습니다. 이런 테마에서는 실행 조건을 항상으로 설정하세요.",
       ],
     },
     keywords: {
@@ -536,6 +553,8 @@ export default {
       colDesc: '기능',
       rows: {
         language: '채팅 카드와 핸드아웃의 언어.',
+        theme:
+          '공격, 내성, 피해, 수동 탐색에 대한 게임 시스템 규칙. 자동은 따로 설치한 테마 Mod를 사용합니다.',
         announcer: '채팅의 함정 메시지에 표시되는 이름.',
         indicator: '발견된 함정을 표시하는 방법: 원과 핑, 핑만, 또는 없음.',
         indicatorColour: '발견된 함정 원의 색상.',

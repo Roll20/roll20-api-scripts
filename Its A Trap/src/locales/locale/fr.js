@@ -14,11 +14,14 @@ export default {
     readyHint:
       'Sélectionnez un jeton et cliquez sur la macro {macro} (ou tapez !itsatrap trapmaker) pour en faire un piège. Tapez !itsatrap pour le menu.',
     upgraded:
-      'Mis à jour en {version}. Vos pièges gardent leurs réglages. Nouveautés : réarmement, réinitialisation de la détection, actions de décor, cibles pour TokenMod et les commandes API, et vérification des lignes de déclenchement et des formes.',
+      'Mis à jour en {version}. Vos pièges gardent leurs réglages. Nouveautés : réarmement, réinitialisation de la détection, actions de décor, cibles pour TokenMod et les commandes API, vérification des lignes de déclenchement et des formes, et thèmes de piège intégrés (choisissez le vôtre dans Réglages).',
     missingDependencies:
       "It's a Trap! a besoin de ces Mods, qui ne sont pas installés : {mods}. Installez-les depuis la bibliothèque de Mods.",
     madeTrap:
       'Ce jeton est maintenant un piège. Il est passé sur le calque MJ et porte le marqueur toile d’araignée.',
+    themeNeeds:
+      'Le thème de piège {theme} a besoin de ces Mods, qui ne sont pas installés : {mods}. Installez-les depuis la bibliothèque de Mods.',
+    chooseTheme: 'Choisissez le thème de piège de votre jeu dans Réglages (!itsatrap settings).',
     notSaved: 'Non enregistré.',
     savedWithWarnings: 'Enregistré, mais vérifiez ceci :',
     rearmed:
@@ -358,6 +361,7 @@ export default {
   },
   settings: {
     language: 'Langue',
+    theme: 'Thème de piège',
     announcer: 'Nom de l’annonceur',
     indicator: 'Marqueur de piège repéré',
     indicatorColour: 'Couleur du marqueur (#rrggbb)',
@@ -367,6 +371,18 @@ export default {
     restartDelayed: 'Pièges différés après un redémarrage',
   },
   settingValues: {
+    theme: {
+      auto: 'Auto (un Mod de thème que vous avez installé)',
+      none: 'Aucun (message seul)',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness (classique)',
+    },
     indicator: {
       circle: 'Cercle et signal',
       ping: 'Signal seul',
@@ -510,7 +526,7 @@ export default {
         'TokenMod : modifie les jetons ciblés par le piège (marqueurs, barres, lumière).',
         'TaskAutomation : lance une tâche une fois par activation. La tâche doit s’exécuter comme service MJ. Le piège, le déclencheur et les jetons affectés lui sont transmis.',
         'Condition Tracker 1.3.0 ou ultérieur : ajoute un état à chaque jeton affecté.',
-        'Locksmith : lie un piège à une porte ou une fenêtre verrouillée. Un crochetage raté d’au moins la marge le déclenche.',
+        'Locksmith 1.0.2 ou ultérieur : lie un piège à une porte ou une fenêtre verrouillée. Un crochetage raté d’au moins la marge le déclenche.',
         'ScriptCards : appelez un script avec l’action Commandes API et transmettez les ID avec les mots-clés.',
         'Combat Encounter Director 1.0.4 ou ultérieur : révèle, cache ou renforce les jetons choisis avec une commande API comme !ced reveal --ids TARGET_ID.',
         'Areas of Effect et KABOOM : affichés quand ils sont installés.',
@@ -520,9 +536,10 @@ export default {
       heading: 'Thèmes de piège',
       points: [
         'Un thème de piège ajoute un système de jeu : attaques, sauvegardes, dégâts et fouilles passives.',
-        'Installez le thème de votre système. Sans thème, le thème par défaut affiche seulement le message.',
+        'Choisissez le thème de votre jeu avec le réglage Thème de piège. Intégrés : D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte et World of Darkness (classique). Aucun affiche seulement le message.',
         'Les réglages du thème apparaissent dans TrapMaker sous Thème.',
-        "Les thèmes écrits pour It's a Trap! 3 fonctionnent toujours.",
+        "Auto utilise un Mod de thème que vous avez installé vous-même, donc les thèmes écrits pour It's a Trap! 3 fonctionnent toujours. Sans un tel Mod, Auto utilise le thème intégré que votre partie utilisait avec It's a Trap! 3.",
+        "Les thèmes intégrés signalent le résultat de chaque victime, donc les actions peuvent attendre une touche, un raté ou une sauvegarde. Burn Bryte et World of Darkness ne lancent pas de dés contre la victime, donc leur résultat est Affecté. Les Mods de thème écrits pour It's a Trap! 3 ne signalent pas de résultats : avec eux, réglez L’exécuter quand sur Toujours.",
       ],
     },
     keywords: {
@@ -558,6 +575,8 @@ export default {
       colDesc: 'Effet',
       rows: {
         language: 'Langue des cartes de discussion et des documents.',
+        theme:
+          'Les règles de votre système de jeu pour les attaques, sauvegardes, dégâts et fouilles passives. Auto utilise un Mod de thème installé à part.',
         announcer: 'Nom affiché sur les messages de piège dans la discussion.',
         indicator: 'Comment un piège repéré est signalé : cercle et signal, signal seul, ou rien.',
         indicatorColour: 'Couleur du cercle de piège repéré.',

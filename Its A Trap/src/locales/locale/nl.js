@@ -14,11 +14,14 @@ export default {
     readyHint:
       'Selecteer een token en klik op de macro {macro} (of typ !itsatrap trapmaker) om er een val van te maken. Typ !itsatrap voor het menu.',
     upgraded:
-      "Bijgewerkt naar {version}. Je vallen houden hun instellingen. Nieuw: opnieuw spannen, detectie resetten, decoracties, doelen voor TokenMod- en API-commando's, en controles voor triggerlijnen en vormen.",
+      "Bijgewerkt naar {version}. Je vallen houden hun instellingen. Nieuw: opnieuw spannen, detectie resetten, decoracties, doelen voor TokenMod- en API-commando's, controles voor triggerlijnen en vormen, en ingebouwde valthema's (kies het jouwe bij Instellingen).",
     missingDependencies:
       "It's a Trap! heeft deze Mods nodig, maar ze zijn niet geïnstalleerd: {mods}. Installeer ze vanuit de Mod-bibliotheek.",
     madeTrap:
       'Dit token is nu een val. Het is naar de GM-laag verplaatst en heeft de spinnenwebmarkering.',
+    themeNeeds:
+      'Het valthema {theme} heeft deze Mods nodig, maar ze zijn niet geïnstalleerd: {mods}. Installeer ze vanuit de Mod-bibliotheek.',
+    chooseTheme: 'Kies het valthema voor je spel bij Instellingen (!itsatrap settings).',
     notSaved: 'Niet opgeslagen.',
     savedWithWarnings: 'Opgeslagen, maar controleer dit:',
     rearmed:
@@ -358,6 +361,7 @@ export default {
   },
   settings: {
     language: 'Taal',
+    theme: 'Valthema',
     announcer: 'Naam van de omroeper',
     indicator: 'Markering ontdekte val',
     indicatorColour: 'Kleur markering (#rrggbb)',
@@ -367,6 +371,18 @@ export default {
     restartDelayed: 'Vertraagde vallen na een herstart',
   },
   settingValues: {
+    theme: {
+      auto: 'Automatisch (een thema-Mod die je hebt geïnstalleerd)',
+      none: 'Geen (alleen het bericht)',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness (klassiek)',
+    },
     indicator: {
       circle: 'Cirkel en ping',
       ping: 'Alleen ping',
@@ -510,7 +526,7 @@ export default {
         'TokenMod: verander de tokens waarop de val zich richt (markeringen, balken, licht).',
         'TaskAutomation: start eenmaal per activering een taak. De taak moet als GM-service draaien. De val, de trigger en de getroffen tokens worden eraan doorgegeven.',
         'Condition Tracker 1.3.0 of nieuwer: voeg een conditie toe aan elk getroffen token.',
-        'Locksmith: koppel een val aan een afgesloten deur of raam. Een mislukte openingspoging met minstens de marge laat hem afgaan.',
+        'Locksmith 1.0.2 of nieuwer: koppel een val aan een afgesloten deur of raam. Een mislukte openingspoging met minstens de marge laat hem afgaan.',
         "ScriptCards: roep een script aan met de actie API-commando's en geef ID's door met de sleutelwoorden.",
         'Combat Encounter Director 1.0.4 of nieuwer: onthul, verberg of versterk gekozen tokens met een API-commando zoals !ced reveal --ids TARGET_ID.',
         'Areas of Effect en KABOOM: getoond wanneer geïnstalleerd.',
@@ -520,9 +536,10 @@ export default {
       heading: "Valthema's",
       points: [
         'Een valthema voegt een spelsysteem toe: aanvallen, reddingsworpen, schade en passieve zoekworpen.',
-        'Installeer het thema voor je systeem. Zonder thema toont het standaardthema alleen het bericht.',
+        'Kies het thema voor je spel met de instelling Valthema. Ingebouwd: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte en World of Darkness (klassiek). Geen toont alleen het bericht.',
         'Thema-instellingen staan in TrapMaker onder Thema.',
-        "Thema's geschreven voor It's a Trap! 3 blijven werken.",
+        "Automatisch gebruikt een thema-Mod die je zelf hebt geïnstalleerd, dus thema's geschreven voor It's a Trap! 3 blijven werken. Zonder zo'n Mod gebruikt Automatisch het ingebouwde thema dat je spel met It's a Trap! 3 gebruikte.",
+        "Ingebouwde thema's melden het resultaat van elk slachtoffer, zodat acties kunnen wachten op een treffer, een misser of een reddingsworp. Burn Bryte en World of Darkness rollen niet tegen het slachtoffer, dus hun resultaat is Getroffen. Thema-Mods geschreven voor It's a Trap! 3 melden geen resultaten: zet daarbij Uitvoeren wanneer op Altijd.",
       ],
     },
     keywords: {
@@ -558,6 +575,8 @@ export default {
       colDesc: 'Wat het doet',
       rows: {
         language: 'Taal van chatkaarten en handouts.',
+        theme:
+          'De regels van je spelsysteem voor aanvallen, reddingsworpen, schade en passieve zoekworpen. Automatisch gebruikt een thema-Mod die je los hebt geïnstalleerd.',
         announcer: 'Naam getoond bij valberichten in de chat.',
         indicator:
           'Hoe een ontdekte val wordt gemarkeerd: een cirkel en ping, alleen een ping, of niets.',

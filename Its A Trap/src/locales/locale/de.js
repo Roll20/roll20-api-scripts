@@ -14,11 +14,14 @@ export default {
     readyHint:
       'Wähle einen Token aus und klicke auf das Makro {macro} (oder tippe !itsatrap trapmaker), um ihn zur Falle zu machen. Tippe !itsatrap für das Menü.',
     upgraded:
-      'Auf {version} aktualisiert. Deine Fallen behalten ihre Einstellungen. Neu: neu scharf machen, Entdeckung zurücksetzen, Kulissen-Aktionen, Ziele für TokenMod- und API-Befehle sowie Prüfungen für Auslöselinien und Formen.',
+      'Auf {version} aktualisiert. Deine Fallen behalten ihre Einstellungen. Neu: neu scharf machen, Entdeckung zurücksetzen, Kulissen-Aktionen, Ziele für TokenMod- und API-Befehle, Prüfungen für Auslöselinien und Formen sowie eingebaute Fallenthemen (wähle deins in den Einstellungen).',
     missingDependencies:
       "It's a Trap! braucht diese Mods, die nicht installiert sind: {mods}. Installiere sie aus der Mod-Bibliothek.",
     madeTrap:
       'Dieser Token ist jetzt eine Falle. Er liegt nun auf der GM-Ebene und hat die Spinnweben-Markierung.',
+    themeNeeds:
+      'Das Fallenthema {theme} braucht diese Mods, die nicht installiert sind: {mods}. Installiere sie aus der Mod-Bibliothek.',
+    chooseTheme: 'Wähle das Fallenthema für dein Spiel in den Einstellungen (!itsatrap settings).',
     notSaved: 'Nicht gespeichert.',
     savedWithWarnings: 'Gespeichert, aber prüfe Folgendes:',
     rearmed:
@@ -364,6 +367,7 @@ export default {
   },
   settings: {
     language: 'Sprache',
+    theme: 'Fallenthema',
     announcer: 'Name des Ansagers',
     indicator: 'Markierung entdeckter Fallen',
     indicatorColour: 'Markierungsfarbe (#rrggbb)',
@@ -373,6 +377,18 @@ export default {
     restartDelayed: 'Verzögerte Fallen nach einem Neustart',
   },
   settingValues: {
+    theme: {
+      auto: 'Auto (ein installierter Themen-Mod)',
+      none: 'Keins (nur die Nachricht)',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness (klassisch)',
+    },
     indicator: {
       circle: 'Kreis und Ping',
       ping: 'Nur Ping',
@@ -516,7 +532,7 @@ export default {
         'TokenMod: ändert die Token, auf die die Falle zielt (Markierungen, Leisten, Licht).',
         'TaskAutomation: startet eine Aufgabe einmal pro Auslösung. Die Aufgabe muss als GM-Dienst laufen. Falle, Auslöser und betroffene Token werden übergeben.',
         'Condition Tracker 1.3.0 oder neuer: fügt jedem betroffenen Token einen Zustand hinzu.',
-        'Locksmith: verknüpft eine Falle mit einer verschlossenen Tür oder einem Fenster. Ein Knackversuch, der um mindestens den Spielraum misslingt, löst sie aus.',
+        'Locksmith 1.0.2 oder neuer: verknüpft eine Falle mit einer verschlossenen Tür oder einem Fenster. Ein Knackversuch, der um mindestens den Spielraum misslingt, löst sie aus.',
         'ScriptCards: ruft ein Skript über die Aktion API-Befehle auf und übergibt IDs mit den Schlüsselwörtern.',
         'Combat Encounter Director 1.0.4 oder neuer: deckt ausgewählte Token mit einem API-Befehl wie !ced reveal --ids TARGET_ID auf, verbirgt oder verstärkt sie.',
         'Areas of Effect und KABOOM: werden angezeigt, wenn sie installiert sind.',
@@ -526,9 +542,10 @@ export default {
       heading: 'Fallenthemen',
       points: [
         'Ein Fallenthema fügt ein Spielsystem hinzu: Angriffe, Rettungswürfe, Schaden und passive Suchen.',
-        'Installiere das Thema für dein System. Ohne Thema zeigt das Standardthema nur die Nachricht.',
+        'Wähle das Thema für dein Spiel mit der Einstellung Fallenthema. Eingebaut: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte und World of Darkness (klassisch). Keins zeigt nur die Nachricht.',
         'Themeneinstellungen erscheinen im TrapMaker unter Thema.',
-        "Für It's a Trap! 3 geschriebene Themen funktionieren weiter.",
+        "Auto nutzt einen Themen-Mod, den du selbst installiert hast, daher funktionieren für It's a Trap! 3 geschriebene Themen weiter. Ohne einen solchen nutzt Auto das eingebaute Thema, das dein Spiel mit It's a Trap! 3 verwendet hat.",
+        "Eingebaute Themen melden das Ergebnis jedes Opfers, sodass Aktionen auf einen Treffer, einen Fehlschlag oder einen Rettungswurf warten können. Burn Bryte und World of Darkness würfeln nicht gegen das Opfer, daher ist ihr Ergebnis Betroffen. Für It's a Trap! 3 geschriebene Themen-Mods melden keine Ergebnisse: Stelle bei ihnen Ausführen wenn auf Immer.",
       ],
     },
     keywords: {
@@ -564,6 +581,8 @@ export default {
       colDesc: 'Funktion',
       rows: {
         language: 'Sprache der Chatkarten und Handouts.',
+        theme:
+          'Die Regeln deines Spielsystems für Angriffe, Rettungswürfe, Schaden und passive Suchen. Auto nutzt einen Themen-Mod, den du separat installiert hast.',
         announcer: 'Name, der bei Fallennachrichten im Chat angezeigt wird.',
         indicator:
           'Wie eine entdeckte Falle markiert wird: Kreis und Ping, nur Ping oder gar nicht.',

@@ -14,11 +14,14 @@ export default {
     readyHint:
       'Seleziona un token e clicca la macro {macro} (o scrivi !itsatrap trapmaker) per trasformarlo in una trappola. Scrivi !itsatrap per il menu.',
     upgraded:
-      'Aggiornato alla {version}. Le tue trappole mantengono le loro impostazioni. Novità: riarmo, azzeramento del rilevamento, azioni di scenografia, bersagli per TokenMod e i comandi API, e controlli per linee di innesco e forme.',
+      'Aggiornato alla {version}. Le tue trappole mantengono le loro impostazioni. Novità: riarmo, azzeramento del rilevamento, azioni di scenografia, bersagli per TokenMod e i comandi API, controlli per linee di innesco e forme, e temi di trappole integrati (scegli il tuo in Impostazioni).',
     missingDependencies:
       "It's a Trap! ha bisogno di queste Mod, che non sono installate: {mods}. Installale dalla libreria delle Mod.",
     madeTrap:
       'Questo token ora è una trappola. È stato spostato sul livello GM e ha il segnalino ragnatela.',
+    themeNeeds:
+      'Il tema di trappole {theme} ha bisogno di queste Mod, che non sono installate: {mods}. Installale dalla libreria delle Mod.',
+    chooseTheme: 'Scegli il tema di trappole del tuo gioco in Impostazioni (!itsatrap settings).',
     notSaved: 'Non salvato.',
     savedWithWarnings: 'Salvato, ma controlla questo:',
     rearmed:
@@ -357,6 +360,7 @@ export default {
   },
   settings: {
     language: 'Lingua',
+    theme: 'Tema di trappole',
     announcer: 'Nome dell’annunciatore',
     indicator: 'Indicatore di trappola individuata',
     indicatorColour: 'Colore dell’indicatore (#rrggbb)',
@@ -366,6 +370,18 @@ export default {
     restartDelayed: 'Trappole ritardate dopo un riavvio',
   },
   settingValues: {
+    theme: {
+      auto: 'Automatico (una Mod di tema che hai installato)',
+      none: 'Nessuno (solo il messaggio)',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness (classico)',
+    },
     indicator: {
       circle: 'Cerchio e ping',
       ping: 'Solo ping',
@@ -508,7 +524,7 @@ export default {
         'TokenMod: cambia i token presi di mira dalla trappola (segnalini, barre, luce).',
         'TaskAutomation: avvia un task una volta per attivazione. Il task deve essere eseguito come servizio GM. Gli vengono passati la trappola, il token che l’ha fatta scattare e i token coinvolti.',
         'Condition Tracker 1.3.0 o successivo: aggiunge una condizione a ogni token coinvolto.',
-        'Locksmith: collega una trappola a una porta o finestra chiusa a chiave. Uno scasso fallito di almeno il margine la fa scattare.',
+        'Locksmith 1.0.2 o successivo: collega una trappola a una porta o finestra chiusa a chiave. Uno scasso fallito di almeno il margine la fa scattare.',
         'ScriptCards: richiama uno script con l’azione Comandi API e passa gli ID con le parole chiave.',
         'Combat Encounter Director 1.0.4 o successivo: rivela, nasconde o rinforza i token scelti con un comando API come !ced reveal --ids TARGET_ID.',
         'Areas of Effect e KABOOM: mostrati quando sono installati.',
@@ -518,9 +534,10 @@ export default {
       heading: 'Temi di trappole',
       points: [
         'Un tema di trappole aggiunge un sistema di gioco: attacchi, tiri salvezza, danni e ricerche passive.',
-        'Installa il tema del tuo sistema. Senza tema, il tema predefinito mostra solo il messaggio.',
+        "Scegli il tema del tuo gioco con l'impostazione Tema di trappole. Integrati: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte e World of Darkness (classico). Nessuno mostra solo il messaggio.",
         'Le impostazioni del tema compaiono in TrapMaker sotto Tema.',
-        "I temi scritti per It's a Trap! 3 continuano a funzionare.",
+        "Automatico usa una Mod di tema che hai installato tu, così i temi scritti per It's a Trap! 3 continuano a funzionare. Se non c'è, Automatico usa il tema integrato che la tua partita usava con It's a Trap! 3.",
+        "I temi integrati comunicano il risultato di ogni vittima, così le azioni possono attendere un colpo, un mancato o un tiro salvezza. Burn Bryte e World of Darkness non tirano contro la vittima, quindi il loro risultato è Coinvolto. Le Mod di tema scritte per It's a Trap! 3 non comunicano risultati: con queste, imposta Eseguire quando su Sempre.",
       ],
     },
     keywords: {
@@ -556,6 +573,8 @@ export default {
       colDesc: 'Cosa fa',
       rows: {
         language: 'Lingua delle schede in chat e degli handout.',
+        theme:
+          'Le regole del tuo sistema di gioco per attacchi, tiri salvezza, danni e ricerche passive. Automatico usa una Mod di tema installata a parte.',
         announcer: 'Nome mostrato sui messaggi delle trappole in chat.',
         indicator:
           'Come viene segnata una trappola individuata: cerchio e ping, solo ping, o niente.',

@@ -14,11 +14,14 @@ export default {
     readyHint:
       'Zaznacz token i kliknij makro {macro} (lub wpisz !itsatrap trapmaker), aby zrobić z niego pułapkę. Wpisz !itsatrap, aby otworzyć menu.',
     upgraded:
-      'Zaktualizowano do {version}. Pułapki zachowują swoje ustawienia. Nowości: ponowne uzbrajanie, reset wykrycia, akcje scenerii, cele dla TokenMod i poleceń API oraz sprawdzanie linii wyzwalających i kształtów.',
+      'Zaktualizowano do {version}. Pułapki zachowują swoje ustawienia. Nowości: ponowne uzbrajanie, reset wykrycia, akcje scenerii, cele dla TokenMod i poleceń API, sprawdzanie linii wyzwalających i kształtów oraz wbudowane motywy pułapek (wybierz swój w Ustawieniach).',
     missingDependencies:
       "It's a Trap! potrzebuje tych Modów, które nie są zainstalowane: {mods}. Zainstaluj je z biblioteki Modów.",
     madeTrap:
       'Ten token jest teraz pułapką. Przeniesiono go na warstwę GM i dostał znacznik pajęczyny.',
+    themeNeeds:
+      'Motyw pułapek {theme} potrzebuje tych Modów, które nie są zainstalowane: {mods}. Zainstaluj je z biblioteki Modów.',
+    chooseTheme: 'Wybierz motyw pułapek dla swojej gry w Ustawieniach (!itsatrap settings).',
     notSaved: 'Nie zapisano.',
     savedWithWarnings: 'Zapisano, ale sprawdź to:',
     rearmed:
@@ -351,6 +354,7 @@ export default {
   },
   settings: {
     language: 'Język',
+    theme: 'Motyw pułapek',
     announcer: 'Nazwa ogłaszającego',
     indicator: 'Znacznik wykrytej pułapki',
     indicatorColour: 'Kolor znacznika (#rrggbb)',
@@ -360,6 +364,18 @@ export default {
     restartDelayed: 'Opóźnione pułapki po restarcie',
   },
   settingValues: {
+    theme: {
+      auto: 'Automatyczny (zainstalowany Mod motywu)',
+      none: 'Brak (tylko komunikat)',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness (klasyczny)',
+    },
     indicator: {
       circle: 'Okrąg i ping',
       ping: 'Tylko ping',
@@ -503,7 +519,7 @@ export default {
         'TokenMod: zmienia tokeny będące celem pułapki (znaczniki, paski, światło).',
         'TaskAutomation: uruchamia zadanie raz na aktywację. Zadanie musi działać jako usługa GM. Przekazywane są mu pułapka, wyzwalacz i dotknięte tokeny.',
         'Condition Tracker 1.3.0 lub nowszy: nakłada stan na każdy dotknięty token.',
-        'Locksmith: wiąże pułapkę z zamkniętymi drzwiami lub oknem. Nieudane otwieranie o co najmniej podany margines ją uruchamia.',
+        'Locksmith 1.0.2 lub nowszy: wiąże pułapkę z zamkniętymi drzwiami lub oknem. Nieudane otwieranie o co najmniej podany margines ją uruchamia.',
         'ScriptCards: wywołaj skrypt akcją poleceń API i przekaż ID za pomocą słów kluczowych.',
         'Combat Encounter Director 1.0.4 lub nowszy: odsłania, ukrywa lub wzmacnia wybrane tokeny poleceniem API, np. !ced reveal --ids TARGET_ID.',
         'Areas of Effect i KABOOM: pokazywane, gdy są zainstalowane.',
@@ -513,9 +529,10 @@ export default {
       heading: 'Motywy pułapek',
       points: [
         'Motyw pułapek dodaje system gry: ataki, rzuty obronne, obrażenia i pasywne wyszukiwanie.',
-        'Zainstaluj motyw dla swojego systemu. Bez niego domyślny motyw tylko pokazuje komunikat.',
+        'Wybierz motyw dla swojej gry ustawieniem Motyw pułapek. Wbudowane: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte i World of Darkness (klasyczny). Brak tylko pokazuje komunikat.',
         'Ustawienia motywu pojawiają się w TrapMaker w sekcji Motyw.',
-        "Motywy napisane dla It's a Trap! 3 nadal działają.",
+        "Automatyczny używa Moda motywu zainstalowanego samodzielnie, więc motywy napisane dla It's a Trap! 3 nadal działają. Bez niego Automatyczny używa wbudowanego motywu, którego twoja gra używała z It's a Trap! 3.",
+        "Wbudowane motywy zgłaszają wynik każdej ofiary, więc akcje mogą czekać na trafienie, pudło lub rzut obronny. Burn Bryte i World of Darkness nie rzucają przeciw ofierze, więc ich wynik to Dotknięty. Mody motywów napisane dla It's a Trap! 3 nie zgłaszają wyników: przy nich ustaw Wykonaj gdy na Zawsze.",
       ],
     },
     keywords: {
@@ -550,6 +567,8 @@ export default {
       colDesc: 'Co robi',
       rows: {
         language: 'Język kart czatu i notatek.',
+        theme:
+          'Zasady twojego systemu gry dla ataków, rzutów obronnych, obrażeń i pasywnego wyszukiwania. Automatyczny używa Moda motywu zainstalowanego osobno.',
         announcer: 'Nazwa pokazywana przy komunikatach pułapek na czacie.',
         indicator: 'Jak oznaczana jest wykryta pułapka: okrąg i ping, tylko ping lub nic.',
         indicatorColour: 'Kolor okręgu wykrytej pułapki.',

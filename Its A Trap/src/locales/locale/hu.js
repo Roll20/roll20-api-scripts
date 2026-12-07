@@ -14,10 +14,13 @@ export default {
     readyHint:
       'Jelölj ki egy tokent, és kattints a(z) {macro} makróra (vagy írd be: !itsatrap trapmaker), hogy csapda legyen belőle. A menühöz írd be: !itsatrap.',
     upgraded:
-      'Frissítve: {version}. A csapdák megtartják a beállításaikat. Újdonságok: újraélesítés, észlelés visszaállítása, díszletműveletek, célpontok a TokenMod és az API-parancsok számára, valamint a kioldó vonalak és alakzatok ellenőrzése.',
+      'Frissítve: {version}. A csapdák megtartják a beállításaikat. Újdonságok: újraélesítés, észlelés visszaállítása, díszletműveletek, célpontok a TokenMod és az API-parancsok számára, a kioldó vonalak és alakzatok ellenőrzése, valamint beépített csapdatémák (a sajátodat a Beállításokban választhatod ki).',
     missingDependencies:
       "Az It's a Trap! működéséhez ezek a Modok kellenek, de nincsenek telepítve: {mods}. Telepítsd őket a Mod-könyvtárból.",
     madeTrap: 'Ez a token most már csapda. Átkerült a KM rétegre, és megkapta a pókháló jelölőt.',
+    themeNeeds:
+      'A(z) {theme} csapdatémához ezek a Modok kellenek, de nincsenek telepítve: {mods}. Telepítsd őket a Mod-könyvtárból.',
+    chooseTheme: 'Válaszd ki a játékod csapdatémáját a Beállításokban (!itsatrap settings).',
     notSaved: 'Nincs mentve.',
     savedWithWarnings: 'Mentve, de ezt nézd meg:',
     rearmed:
@@ -355,6 +358,7 @@ export default {
   },
   settings: {
     language: 'Nyelv',
+    theme: 'Csapdatéma',
     announcer: 'Bemondó neve',
     indicator: 'Észrevett csapda jelölője',
     indicatorColour: 'Jelölő színe (#rrggbb)',
@@ -364,6 +368,18 @@ export default {
     restartDelayed: 'Késleltetett csapdák újraindítás után',
   },
   settingValues: {
+    theme: {
+      auto: 'Automatikus (egy telepített téma-Mod)',
+      none: 'Nincs (csak az üzenet)',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness (klasszikus)',
+    },
     indicator: {
       circle: 'Kör és ping',
       ping: 'Csak ping',
@@ -507,7 +523,7 @@ export default {
         'TokenMod: a csapda által célzott tokenek módosítása (jelölők, sávok, fény).',
         'TaskAutomation: aktiválásonként egyszer elindít egy feladatot. A feladatnak KM-szolgáltatásként kell futnia. Megkapja a csapdát, a kioldó tokent és az érintett tokeneket.',
         'Condition Tracker 1.3.0 vagy újabb: állapotot ad minden érintett tokenhez.',
-        'Locksmith: csapdát kapcsol egy zárt ajtóhoz vagy ablakhoz. Ha a zárnyitás legalább a megadott értékkel bukik el, a csapda elsül.',
+        'Locksmith 1.0.2 vagy újabb: csapdát kapcsol egy zárt ajtóhoz vagy ablakhoz. Ha a zárnyitás legalább a megadott értékkel bukik el, a csapda elsül.',
         'ScriptCards: hívj meg egy szkriptet az API-parancsok művelettel, és add át az azonosítókat a kulcsszavakkal.',
         'Combat Encounter Director 1.0.4 vagy újabb: a kiválasztott tokenek felfedése, elrejtése vagy megerősítése egy API-paranccsal, például !ced reveal --ids TARGET_ID.',
         'Areas of Effect és KABOOM: telepítés esetén jelennek meg.',
@@ -517,9 +533,10 @@ export default {
       heading: 'Csapdatémák',
       points: [
         'A csapdatéma egy játékrendszert ad hozzá: támadásokat, mentőket, sebzést és passzív keresést.',
-        'Telepítsd a rendszeredhez tartozó témát. Téma nélkül az alapértelmezett téma csak az üzenetet jeleníti meg.',
+        'A játékodhoz tartozó témát a Csapdatéma beállításban választhatod ki. Beépített: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte és World of Darkness (klasszikus). A Nincs csak az üzenetet jeleníti meg.',
         'A téma beállításai a TrapMakerben, a Téma részben jelennek meg.',
-        "Az It's a Trap! 3-hoz írt témák továbbra is működnek.",
+        "Az Automatikus egy saját magad által telepített téma-Modot használ, így az It's a Trap! 3-hoz írt témák továbbra is működnek. Ha nincs ilyen, az Automatikus azt a beépített témát használja, amelyet a játékod az It's a Trap! 3-mal használt.",
+        "A beépített témák minden áldozat eredményét jelentik, így a műveletek várhatnak találatra, hibázásra vagy mentődobásra. A Burn Bryte és a World of Darkness nem dob az áldozat ellen, ezért az eredményük Érintett. Az It's a Trap! 3-hoz írt téma-Modok nem jelentenek eredményt: ezeknél állítsd a Mikor fusson beállítást Mindig értékre.",
       ],
     },
     keywords: {
@@ -555,6 +572,8 @@ export default {
       colDesc: 'Mit csinál',
       rows: {
         language: 'A csevegőkártyák és jegyzetek nyelve.',
+        theme:
+          'A játékrendszered szabályai a támadásokra, mentőkre, sebzésre és passzív keresésre. Az Automatikus egy külön telepített téma-Modot használ.',
         announcer: 'A csapdaüzeneteken a csevegőben megjelenő név.',
         indicator: 'Hogyan jelölődik az észrevett csapda: kör és ping, csak ping, vagy semmi.',
         indicatorColour: 'Az észrevett csapda körének színe.',

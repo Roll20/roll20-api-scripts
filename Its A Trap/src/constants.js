@@ -114,7 +114,22 @@ export const SOURCES = Object.freeze({
   LOCK: 'lock',
 });
 
+// The Theme setting: auto, none, then the built-in themes (builtins.js).
+export const THEME_CHOICES = Object.freeze([
+  'auto',
+  'none',
+  'dnd5e',
+  'pathfinder',
+  'starfinder',
+  'dnd35',
+  'gammaworld7',
+  'rim4',
+  'burnbryte',
+  'wodclassic',
+]);
+
 export const SETTING_CHOICES = Object.freeze({
+  theme: THEME_CHOICES,
   indicator: ['circle', 'ping', 'none'],
   diagnostics: ['gm', 'off'],
   restartDelayed: ['ask', 'activate', 'drop'],
@@ -122,6 +137,7 @@ export const SETTING_CHOICES = Object.freeze({
 
 export const DEFAULT_SETTINGS = {
   language: DEFAULT_LOCALE,
+  theme: 'auto',
   announcer: 'Admiral Ackbar',
   indicator: 'circle',
   indicatorColour: '#ffff00',

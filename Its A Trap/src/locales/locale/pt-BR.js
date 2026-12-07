@@ -14,11 +14,14 @@ export default {
     readyHint:
       'Selecione um token e clique na macro {macro} (ou digite !itsatrap trapmaker) para transformá-lo em armadilha. Digite !itsatrap para abrir o menu.',
     upgraded:
-      'Atualizado para {version}. Suas armadilhas mantêm as configurações. Novidades: rearmar, redefinir detecção, ações de cenário, alvos para TokenMod e comandos de API, e verificação de linhas de gatilho e formas.',
+      'Atualizado para {version}. Suas armadilhas mantêm as configurações. Novidades: rearmar, redefinir detecção, ações de cenário, alvos para TokenMod e comandos de API, verificação de linhas de gatilho e formas, e temas de armadilhas integrados (escolha o seu em Configurações).',
     missingDependencies:
       "O It's a Trap! precisa destes Mods, que não estão instalados: {mods}. Instale-os pela biblioteca de Mods.",
     madeTrap:
       'Este token agora é uma armadilha. Ele foi movido para a camada do Mestre e recebeu o marcador de teia.',
+    themeNeeds:
+      'O tema de armadilhas {theme} precisa destes Mods, que não estão instalados: {mods}. Instale-os pela biblioteca de Mods.',
+    chooseTheme: 'Escolha o tema de armadilhas do seu jogo em Configurações (!itsatrap settings).',
     notSaved: 'Não salvo.',
     savedWithWarnings: 'Salvo, mas confira isto:',
     rearmed:
@@ -353,6 +356,7 @@ export default {
   },
   settings: {
     language: 'Idioma',
+    theme: 'Tema de armadilhas',
     announcer: 'Nome do anunciante',
     indicator: 'Marcador de armadilha percebida',
     indicatorColour: 'Cor do marcador (#rrggbb)',
@@ -362,6 +366,18 @@ export default {
     restartDelayed: 'Armadilhas com atraso após reinício',
   },
   settingValues: {
+    theme: {
+      auto: 'Automático (um Mod de tema que você instalou)',
+      none: 'Nenhum (só a mensagem)',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness (clássico)',
+    },
     indicator: {
       circle: 'Círculo e ping',
       ping: 'Só ping',
@@ -507,7 +523,7 @@ export default {
         'TokenMod: altera os tokens que a armadilha tem como alvo (marcadores, barras, luz).',
         'TaskAutomation: inicia uma tarefa uma vez por ativação. A tarefa deve rodar como serviço do Mestre. A armadilha, o token que a acionou e os tokens afetados são passados para ela.',
         'Condition Tracker 1.3.0 ou posterior: adiciona uma condição a cada token afetado.',
-        'Locksmith: vincula uma armadilha a uma porta ou janela trancada. Uma abertura que falha por pelo menos a margem a dispara.',
+        'Locksmith 1.0.2 ou posterior: vincula uma armadilha a uma porta ou janela trancada. Uma abertura que falha por pelo menos a margem a dispara.',
         'ScriptCards: chame um script com a ação de comandos de API e passe IDs com as palavras-chave.',
         'Combat Encounter Director 1.0.4 ou posterior: revela, oculta ou reforça tokens escolhidos com um comando de API como !ced reveal --ids TARGET_ID.',
         'Areas of Effect e KABOOM: aparecem quando estão instalados.',
@@ -517,9 +533,10 @@ export default {
       heading: 'Temas de armadilhas',
       points: [
         'Um tema de armadilhas acrescenta um sistema de jogo: ataques, testes de resistência, dano e buscas passivas.',
-        'Instale o tema do seu sistema. Sem um tema, o tema padrão só mostra a mensagem.',
+        'Escolha o tema do seu jogo na configuração Tema de armadilhas. Integrados: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte e World of Darkness (clássico). Nenhum só mostra a mensagem.',
         'As configurações do tema aparecem no TrapMaker em Tema.',
-        "Temas escritos para o It's a Trap! 3 continuam funcionando.",
+        "Automático usa um Mod de tema que você mesmo instalou, então temas escritos para o It's a Trap! 3 continuam funcionando. Se não houver nenhum, Automático usa o tema integrado que seu jogo usava com o It's a Trap! 3.",
+        "Os temas integrados informam o resultado de cada vítima, então as ações podem esperar um acerto, um erro ou uma salvaguarda. Burn Bryte e World of Darkness não rolam contra a vítima, então o resultado deles é Afetado. Mods de tema escritos para o It's a Trap! 3 não informam resultados: com eles, defina Executar quando como Sempre.",
       ],
     },
     keywords: {
@@ -555,6 +572,8 @@ export default {
       colDesc: 'O que faz',
       rows: {
         language: 'Idioma dos cartões do chat e dos folhetos.',
+        theme:
+          'As regras do seu sistema de jogo para ataques, testes de resistência, dano e buscas passivas. Automático usa um Mod de tema que você instalou à parte.',
         announcer: 'Nome exibido nas mensagens de armadilha no chat.',
         indicator: 'Como uma armadilha percebida é marcada: um círculo e ping, só um ping ou nada.',
         indicatorColour: 'Cor do círculo de armadilha percebida.',

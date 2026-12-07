@@ -14,11 +14,14 @@ export default {
     readyHint:
       'Selecciona una ficha y haz clic en la macro {macro} (o escribe !itsatrap trapmaker) para convertirla en trampa. Escribe !itsatrap para ver el menú.',
     upgraded:
-      'Actualizado a {version}. Tus trampas conservan sus ajustes. Novedades: rearmar, restablecer la detección, acciones de escenario, objetivos para TokenMod y comandos de API, y revisiones de líneas de activación y formas.',
+      'Actualizado a {version}. Tus trampas conservan sus ajustes. Novedades: rearmar, restablecer la detección, acciones de escenario, objetivos para TokenMod y comandos de API, revisiones de líneas de activación y formas, y temas de trampas integrados (elige el tuyo en Ajustes).',
     missingDependencies:
       "It's a Trap! necesita estos Mods, que no están instalados: {mods}. Instálalos desde la biblioteca de Mods.",
     madeTrap:
       'Esta ficha ahora es una trampa. Se ha movido a la capa del GM y tiene el marcador de telaraña.',
+    themeNeeds:
+      'El tema de trampas {theme} necesita estos Mods, que no están instalados: {mods}. Instálalos desde la biblioteca de Mods.',
+    chooseTheme: 'Elige el tema de trampas de tu juego en Ajustes (!itsatrap settings).',
     notSaved: 'No se ha guardado.',
     savedWithWarnings: 'Guardado, pero revisa esto:',
     rearmed:
@@ -354,6 +357,7 @@ export default {
   },
   settings: {
     language: 'Idioma',
+    theme: 'Tema de trampas',
     announcer: 'Nombre del anunciador',
     indicator: 'Marcador de trampa descubierta',
     indicatorColour: 'Color del marcador (#rrggbb)',
@@ -363,6 +367,18 @@ export default {
     restartDelayed: 'Trampas retardadas tras un reinicio',
   },
   settingValues: {
+    theme: {
+      auto: 'Automático (un Mod de tema que instalaste)',
+      none: 'Ninguno (solo el mensaje)',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness (clásico)',
+    },
     indicator: {
       circle: 'Círculo y ping',
       ping: 'Solo ping',
@@ -505,7 +521,7 @@ export default {
         'TokenMod: cambia las fichas a las que apunta la trampa (marcadores, barras, luz).',
         'TaskAutomation: inicia una tarea una vez por activación. La tarea debe ejecutarse como servicio del GM. Se le pasan la trampa, el activador y las fichas afectadas.',
         'Condition Tracker 1.3.0 o posterior: añade una condición a cada ficha afectada.',
-        'Locksmith: enlaza una trampa con una puerta o ventana cerrada con llave. Un intento de apertura que falla por al menos el margen la hace saltar.',
+        'Locksmith 1.0.2 o posterior: enlaza una trampa con una puerta o ventana cerrada con llave. Un intento de apertura que falla por al menos el margen la hace saltar.',
         'ScriptCards: llama a un script con la acción de comandos de API y pasa los ID con las palabras clave.',
         'Combat Encounter Director 1.0.4 o posterior: revela, oculta o refuerza las fichas elegidas con un comando de API como !ced reveal --ids TARGET_ID.',
         'Areas of Effect y KABOOM: se muestran si están instalados.',
@@ -515,9 +531,10 @@ export default {
       heading: 'Temas de trampas',
       points: [
         'Un tema de trampas añade un sistema de juego: ataques, salvaciones, daño y búsquedas pasivas.',
-        'Instala el tema de tu sistema. Sin ninguno, el tema predeterminado solo muestra el mensaje.',
+        'Elige el tema de tu juego con el ajuste Tema de trampas. Integrados: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte y World of Darkness (clásico). Ninguno solo muestra el mensaje.',
         'Los ajustes del tema aparecen en TrapMaker bajo Tema.',
-        "Los temas escritos para It's a Trap! 3 siguen funcionando.",
+        "Automático usa un Mod de tema que instalaste tú mismo, así que los temas escritos para It's a Trap! 3 siguen funcionando. Si no hay ninguno, Automático usa el tema integrado que tu partida usaba con It's a Trap! 3.",
+        "Los temas integrados informan del resultado de cada víctima, así que las acciones pueden esperar un impacto, un fallo o una salvación. Burn Bryte y World of Darkness no tiran contra la víctima, así que su resultado es Afectada. Los Mods de tema escritos para It's a Trap! 3 no informan de resultados: con ellos, pon Ejecutar cuando en Siempre.",
       ],
     },
     keywords: {
@@ -553,6 +570,8 @@ export default {
       colDesc: 'Qué hace',
       rows: {
         language: 'Idioma de las tarjetas del chat y de los documentos.',
+        theme:
+          'Las reglas de tu sistema de juego para ataques, salvaciones, daño y búsquedas pasivas. Automático usa un Mod de tema que instalaste aparte.',
         announcer: 'Nombre que aparece en los mensajes de trampas del chat.',
         indicator:
           'Cómo se marca una trampa descubierta: con un círculo y ping, solo con ping o de ninguna forma.',

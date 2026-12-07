@@ -7,8 +7,9 @@
 // - Condition Tracker: 1.3.0 and later publish ConditionTracker.apply (and
 //   addCondition, the same function). Its chat command only accepts GMs, so
 //   earlier versions cannot take conditions from a Mod.
-// - Locksmith: has no callback yet. It (or any Mod) reports a failed pick with
-//   ItsATrap.lockPickFailed(), which fires the traps linked to that lock.
+// - Locksmith: 1.0.2 and later report a failed pick with
+//   ItsATrap.lockPickFailed() (any Mod can), which fires the armed traps
+//   linked to that lock.
 
 import { activate } from './activation.js';
 import { readConfig } from './config.js';

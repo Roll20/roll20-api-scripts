@@ -71,6 +71,25 @@
       "description": "Language of menus, messages and handouts."
     },
     {
+      "name": "theme",
+      "displayname": "Trap Theme",
+      "type": "select",
+      "options": [
+        "auto",
+        "none",
+        "dnd5e",
+        "pathfinder",
+        "starfinder",
+        "dnd35",
+        "gammaworld7",
+        "rim4",
+        "burnbryte",
+        "wodclassic"
+      ],
+      "default": "auto",
+      "description": "Your game system's rules for attacks, saves, damage and passive searches: dnd5e (D&D 5E), pathfinder, starfinder, dnd35 (D&D 3.5), gammaworld7 (Gamma World 7E), rim4 (Roleplaying is Magic 4E), burnbryte (Burn Bryte) or wodclassic (World of Darkness classic). auto uses a theme Mod you installed separately; none only shows the message."
+    },
+    {
       "name": "announcer",
       "displayname": "Announcer",
       "type": "text",

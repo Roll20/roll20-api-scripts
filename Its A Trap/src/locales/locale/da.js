@@ -14,10 +14,13 @@ export default {
     readyHint:
       'Vælg en token, og klik på makroen {macro} (eller skriv !itsatrap trapmaker) for at gøre den til en fælde. Skriv !itsatrap for menuen.',
     upgraded:
-      'Opdateret til {version}. Dine fælder beholder deres indstillinger. Nyt: genaktivering, nulstilling af opdagelse, kulissehandlinger, mål for TokenMod og API-kommandoer samt tjek af udløserlinjer og figurer.',
+      'Opdateret til {version}. Dine fælder beholder deres indstillinger. Nyt: genaktivering, nulstilling af opdagelse, kulissehandlinger, mål for TokenMod og API-kommandoer, tjek af udløserlinjer og figurer samt indbyggede fældetemaer (vælg dit under Indstillinger).',
     missingDependencies:
       "It's a Trap! skal bruge disse Mods, som ikke er installeret: {mods}. Installér dem fra Mod-biblioteket.",
     madeTrap: 'Denne token er nu en fælde. Den er flyttet til GM-laget og har spindelvævsmarkøren.',
+    themeNeeds:
+      'Fældetemaet {theme} skal bruge disse Mods, som ikke er installeret: {mods}. Installér dem fra Mod-biblioteket.',
+    chooseTheme: 'Vælg fældetemaet til dit spil under Indstillinger (!itsatrap settings).',
     notSaved: 'Ikke gemt.',
     savedWithWarnings: 'Gemt, men tjek dette:',
     rearmed:
@@ -349,6 +352,7 @@ export default {
   },
   settings: {
     language: 'Sprog',
+    theme: 'Fældetema',
     announcer: 'Navn på udråber',
     indicator: 'Markør for opdaget fælde',
     indicatorColour: 'Markørfarve (#rrggbb)',
@@ -358,6 +362,18 @@ export default {
     restartDelayed: 'Forsinkede fælder efter en genstart',
   },
   settingValues: {
+    theme: {
+      auto: 'Auto (et tema-Mod, du har installeret)',
+      none: 'Ingen (kun beskeden)',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness (klassisk)',
+    },
     indicator: {
       circle: 'Cirkel og ping',
       ping: 'Kun ping',
@@ -501,7 +517,7 @@ export default {
         'TokenMod: ændr de tokens, fælden har som mål (markører, bjælker, lys).',
         'TaskAutomation: start en opgave én gang pr. Opgaven skal køre som en GM-tjeneste. udløsning. Fælden, udløseren og de ramte tokens gives videre til den.',
         'Condition Tracker 1.3.0 eller nyere: tilføj en tilstand til hver ramt token.',
-        'Locksmith: forbind en fælde med en låst dør eller et vindue. En mislykket dirkning med mindst marginen udløser den.',
+        'Locksmith 1.0.2 eller nyere: forbind en fælde med en låst dør eller et vindue. En mislykket dirkning med mindst marginen udløser den.',
         'ScriptCards: kald et script med handlingen API-kommandoer, og giv ID’er videre med nøgleordene.',
         'Combat Encounter Director 1.0.4 eller nyere: afslør, skjul eller forstærk udvalgte tokens med en API-kommando som !ced reveal --ids TARGET_ID.',
         'Areas of Effect og KABOOM: vises, når de er installeret.',
@@ -511,9 +527,10 @@ export default {
       heading: 'Fældetemaer',
       points: [
         'Et fældetema tilføjer et spilsystem: angreb, redningsslag, skade og passive søgninger.',
-        'Installér temaet til dit system. Uden et tema viser standardtemaet bare beskeden.',
+        'Vælg temaet til dit spil med indstillingen Fældetema. Indbygget: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte og World of Darkness (klassisk). Ingen viser bare beskeden.',
         'Temaindstillinger vises i TrapMaker under Tema.',
-        "Temaer skrevet til It's a Trap! 3 virker stadig.",
+        "Auto bruger et tema-Mod, du selv har installeret, så temaer skrevet til It's a Trap! 3 virker stadig. Uden et bruger Auto det indbyggede tema, dit spil brugte med It's a Trap! 3.",
+        "Indbyggede temaer melder hvert offers resultat, så handlinger kan vente på et træf, en forbier eller et redningskast. Burn Bryte og World of Darkness slår ikke mod offeret, så deres resultat er Ramt af effekten. Tema-Mods skrevet til It's a Trap! 3 melder ikke resultater: med dem skal Kør den når stå på Altid.",
       ],
     },
     keywords: {
@@ -548,6 +565,8 @@ export default {
       colDesc: 'Hvad den gør',
       rows: {
         language: 'Sprog for chatkort og uddelinger.',
+        theme:
+          'Dit spilsystems regler for angreb, redningsslag, skade og passive søgninger. Auto bruger et tema-Mod, du har installeret separat.',
         announcer: 'Navn, der vises på fældebeskeder i chatten.',
         indicator:
           'Hvordan en opdaget fælde markeres: en cirkel og et ping, kun et ping eller intet.',

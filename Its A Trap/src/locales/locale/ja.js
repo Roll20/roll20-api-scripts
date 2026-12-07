@@ -14,10 +14,13 @@ export default {
     readyHint:
       'トークンを選択して {macro} マクロをクリックする（または !itsatrap trapmaker と入力する）と罠になります。メニューは !itsatrap と入力してください。',
     upgraded:
-      '{version} に更新しました。罠の設定はそのまま残ります。新機能：再設置、発見状態のリセット、背景アクション、TokenMod と API コマンドの対象、トリガー線と図形のチェック。',
+      '{version} に更新しました。罠の設定はそのまま残ります。新機能：再設置、発見状態のリセット、背景アクション、TokenMod と API コマンドの対象、トリガー線と図形のチェック、組み込みの罠テーマ（「設定」で選べます）。',
     missingDependencies:
       "It's a Trap! には次の Mod が必要ですが、インストールされていません：{mods}。Mod ライブラリからインストールしてください。",
     madeTrap: 'このトークンは罠になりました。GM レイヤーに移動し、蜘蛛の巣マーカーが付いています。',
+    themeNeeds:
+      '罠テーマ {theme} には次の Mod が必要ですが、インストールされていません：{mods}。Mod ライブラリからインストールしてください。',
+    chooseTheme: 'ゲームの罠テーマを「設定」（!itsatrap settings）で選んでください。',
     notSaved: '保存されませんでした。',
     savedWithWarnings: '保存しましたが、次を確認してください：',
     rearmed:
@@ -346,6 +349,7 @@ export default {
   },
   settings: {
     language: '言語',
+    theme: '罠テーマ',
     announcer: '告知者の名前',
     indicator: '発見済みの罠の目印',
     indicatorColour: '目印の色（#rrggbb）',
@@ -355,6 +359,18 @@ export default {
     restartDelayed: '再起動後の遅延罠',
   },
   settingValues: {
+    theme: {
+      auto: '自動（インストールしたテーマ Mod）',
+      none: 'なし（メッセージのみ）',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness（クラシック）',
+    },
     indicator: {
       circle: '円とピン',
       ping: 'ピンのみ',
@@ -496,7 +512,7 @@ export default {
         'TokenMod：罠が対象にするトークンを変えます（マーカー、バー、光源）。',
         'TaskAutomation：発動 1 回につき 1 回タスクを開始します。タスクは GM サービスとして実行する必要があります。罠、作動させたトークン、影響を受けたトークンが渡されます。',
         'Condition Tracker 1.3.0 以降：影響を受けた各トークンに状態を付与します。',
-        'Locksmith：罠を鍵のかかった扉や窓にリンクします。解錠が指定値以上失敗すると発動します。',
+        'Locksmith 1.0.2 以降：罠を鍵のかかった扉や窓にリンクします。解錠が指定値以上失敗すると発動します。',
         'ScriptCards：API コマンドのアクションでスクリプトを呼び出し、キーワードで ID を渡します。',
         'Combat Encounter Director 1.0.4 以降：!ced reveal --ids TARGET_ID などの API コマンドで、選んだトークンを公開、非表示、または増援します。',
         'Areas of Effect と KABOOM：インストールされていれば表示されます。',
@@ -506,9 +522,10 @@ export default {
       heading: '罠テーマ',
       points: [
         '罠テーマはゲームシステムを追加します：攻撃、セーヴ、ダメージ、受動探索。',
-        'お使いのシステム用のテーマをインストールしてください。テーマがなければ、既定のテーマはメッセージを表示するだけです。',
+        '「罠テーマ」設定でゲームのテーマを選びます。組み込み：D&D 5E、Pathfinder、Starfinder、D&D 3.5、Gamma World 7E、Roleplaying is Magic 4E、Burn Bryte、World of Darkness（クラシック）。「なし」はメッセージを表示するだけです。',
         'テーマの設定は TrapMaker の「テーマ」に表示されます。',
-        "It's a Trap! 3 用に書かれたテーマもそのまま動きます。",
+        "「自動」は自分でインストールしたテーマ Mod を使うので、It's a Trap! 3 用に書かれたテーマもそのまま動きます。テーマ Mod がない場合、「自動」はゲームが It's a Trap! 3 で使っていた組み込みテーマを使います。",
+        "組み込みテーマは犠牲者ごとの結果を報告するので、アクションは命中・失敗・セーヴを待てます。Burn Bryte と World of Darkness は犠牲者に対してロールしないので、結果は「影響を受けた」になります。It's a Trap! 3 用に書かれたテーマ Mod は結果を報告しません。その場合は「実行する条件」を「常に」にしてください。",
       ],
     },
     keywords: {
@@ -541,6 +558,8 @@ export default {
       colDesc: '内容',
       rows: {
         language: 'チャットカードとハンドアウトの言語。',
+        theme:
+          'ゲームシステムの攻撃、セーヴ、ダメージ、受動探索のルール。「自動」は別途インストールしたテーマ Mod を使います。',
         announcer: 'チャットの罠メッセージに表示される名前。',
         indicator: '発見された罠の目印：円とピン、ピンのみ、またはなし。',
         indicatorColour: '発見済みの罠の円の色。',

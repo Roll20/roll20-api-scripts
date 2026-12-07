@@ -14,10 +14,13 @@ export default {
     readyHint:
       'Vyber žeton a klikni na makro {macro} (nebo napiš !itsatrap trapmaker), aby se z něj stala past. Napiš !itsatrap pro nabídku.',
     upgraded:
-      'Aktualizováno na {version}. Tvé pasti si ponechávají nastavení. Nové: znovunastražení, reset objevení, akce kulis, cíle pro TokenMod a příkazy API a kontroly spouštěcích čar a tvarů.',
+      'Aktualizováno na {version}. Tvé pasti si ponechávají nastavení. Nové: znovunastražení, reset objevení, akce kulis, cíle pro TokenMod a příkazy API, kontroly spouštěcích čar a tvarů a vestavěné motivy pastí (svůj vyber v Nastavení).',
     missingDependencies:
       "It's a Trap! potřebuje tyto Mody, které nejsou nainstalované: {mods}. Nainstaluj je z knihovny Modů.",
     madeTrap: 'Tento žeton je teď past. Přesunul se do vrstvy GM a má značku pavučiny.',
+    themeNeeds:
+      'Motiv pastí {theme} potřebuje tyto Mody, které nejsou nainstalované: {mods}. Nainstaluj je z knihovny Modů.',
+    chooseTheme: 'Vyber motiv pastí pro svou hru v Nastavení (!itsatrap settings).',
     notSaved: 'Neuloženo.',
     savedWithWarnings: 'Uloženo, ale zkontroluj toto:',
     rearmed:
@@ -340,6 +343,7 @@ export default {
   },
   settings: {
     language: 'Jazyk',
+    theme: 'Motiv pastí',
     announcer: 'Jméno hlasatele',
     indicator: 'Značka objevené pasti',
     indicatorColour: 'Barva značky (#rrggbb)',
@@ -349,6 +353,18 @@ export default {
     restartDelayed: 'Odložené pasti po restartu',
   },
   settingValues: {
+    theme: {
+      auto: 'Automaticky (nainstalovaný Mod s motivem)',
+      none: 'Žádný (jen zpráva)',
+      dnd5e: 'D&D 5E',
+      pathfinder: 'Pathfinder',
+      starfinder: 'Starfinder',
+      dnd35: 'D&D 3.5',
+      gammaworld7: 'Gamma World 7E',
+      rim4: 'Roleplaying is Magic 4E',
+      burnbryte: 'Burn Bryte',
+      wodclassic: 'World of Darkness (klasický)',
+    },
     indicator: {
       circle: 'Kruh a ping',
       ping: 'Jen ping',
@@ -490,7 +506,7 @@ export default {
         'TokenMod: mění žetony, na které past cílí (značky, ukazatele, světlo).',
         'TaskAutomation: spustí úlohu jednou za spuštění. Úloha musí běžet jako služba GM. Předá se jí past, spouštějící žeton a zasažené žetony.',
         'Condition Tracker 1.3.0 nebo novější: přidá stav každému zasaženému žetonu.',
-        'Locksmith: propojí past se zamčenými dveřmi nebo oknem. Páčení, které selže alespoň o daný rozdíl, ji spustí.',
+        'Locksmith 1.0.2 nebo novější: propojí past se zamčenými dveřmi nebo oknem. Páčení, které selže alespoň o daný rozdíl, ji spustí.',
         'ScriptCards: zavolej skript akcí příkazů API a předej ID pomocí klíčových slov.',
         'Combat Encounter Director 1.0.4 nebo novější: odhalí, skryje nebo posílí vybrané žetony příkazem API, například !ced reveal --ids TARGET_ID.',
         'Areas of Effect a KABOOM: zobrazí se, když jsou nainstalované.',
@@ -500,9 +516,10 @@ export default {
       heading: 'Motivy pastí',
       points: [
         'Motiv pastí přidává herní systém: útoky, záchranné hody, zranění a pasivní hledání.',
-        'Nainstaluj motiv pro svůj systém. Bez něj výchozí motiv jen zobrazí zprávu.',
+        'Motiv pro svou hru vyber nastavením Motiv pastí. Vestavěné: D&D 5E, Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte a World of Darkness (klasický). Žádný jen zobrazí zprávu.',
         'Nastavení motivu se objeví v TrapMakeru pod Motiv.',
-        "Motivy napsané pro It's a Trap! 3 dál fungují.",
+        "Automaticky použije Mod s motivem, který sis nainstaloval sám, takže motivy napsané pro It's a Trap! 3 dál fungují. Bez něj Automaticky použije vestavěný motiv, který tvoje hra používala s It's a Trap! 3.",
+        "Vestavěné motivy hlásí výsledek každé oběti, takže akce mohou čekat na zásah, minutí nebo záchranný hod. Burn Bryte a World of Darkness proti oběti neházejí, takže jejich výsledek je Zasažen. Mody s motivy napsané pro It's a Trap! 3 výsledky nehlásí: u nich nastav Spustit když na Vždy.",
       ],
     },
     keywords: {
@@ -536,6 +553,8 @@ export default {
       colDesc: 'Co dělá',
       rows: {
         language: 'Jazyk karet v chatu a podkladů.',
+        theme:
+          'Pravidla tvého herního systému pro útoky, záchranné hody, zranění a pasivní hledání. Automaticky použije Mod s motivem, který jsi nainstaloval zvlášť.',
         announcer: 'Jméno zobrazené u zpráv pastí v chatu.',
         indicator: 'Jak se označí objevená past: kruh a ping, jen ping, nebo nic.',
         indicatorColour: 'Barva kruhu objevené pasti.',
