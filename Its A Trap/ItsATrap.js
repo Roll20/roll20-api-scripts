@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.0.0
- * Built: 2026-12-07T11:28:52.451Z
+ * Built: 2026-12-07T12:28:17.121Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-07T11:28:52.451Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-07T12:28:17.121Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -24870,8 +24870,9 @@ const ItsaTrapMod = (() => {
       buildPropertyRow(
         escapeHtml(tr(`settings.${key}`)),
         escapeHtml(describeSetting(key, settings[key], lang)),
+        // The button carries the setting's name, as TrapMaker's buttons do
         buildSecondaryButton(
-          tr('buttons.change'),
+          tr(`settings.${key}`),
           `${COMMAND} set-setting ${key} ${settingQuery(key, lang)}`
         )
       )
