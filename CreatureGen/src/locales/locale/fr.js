@@ -68,7 +68,7 @@ export default {
     back: 'Retour',
     settings: 'Paramètres',
     help: 'Commandes',
-    helpHandout: 'Aide de jeu de l’aide',
+    helpHandout: 'Document d’aide',
     importSelected: 'Importer les jetons sélectionnés',
     copyTemplate: 'Personnaliser un modèle de fiche',
     check: 'Vérifier le modèle de fiche',
