@@ -982,6 +982,24 @@ const TRANSLATION = {
       colMarker: 'マーカー名',
       none: 'このゲーム システムにはデフォルトのマーカーは定義されていません。',
     },
+    modApi: {
+      heading: 'Mod 作者向け',
+      intro:
+        '他の Mod（罠、タスク、カード）は ConditionTracker オブジェクトを通じて状態を追加・削除できます。それらが追加した状態は、あなたが追加したものと同様にチャットと Turn Tracker に表示されます。',
+      colFunction: '関数',
+      colDesc: '機能',
+      rows: [
+        [
+          'apply(spec)',
+          '状態を追加します。spec: sourceId、targetId、condition、および任意で duration（"3ラウンド" などメニューが提供する任意の持続時間）、other、reference、origin。{ok, id} または {ok: false, error} を返します。',
+        ],
+        [
+          'remove(which)',
+          'チャットメッセージなしで状態を削除します。which: 状態 ID、または reference、targetId、condition、origin のいずれか。{ok, removed} を返します。',
+        ],
+        ['getConditions(tokenId)', 'トークン上の状態、またはすべての状態を一覧表示します。'],
+      ],
+    },
     availableLocales: {
       heading: '利用可能な翻訳',
       intro:

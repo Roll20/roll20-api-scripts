@@ -1030,6 +1030,24 @@ const TRANSLATION = {
       colMarker: 'Nom del marcador',
       none: "No s'ha definit cap marcador predeterminat per a aquest sistema de joc.",
     },
+    modApi: {
+      heading: 'Per a autors de Mods',
+      intro:
+        "Altres Mods (trampes, tasques, cartes) poden afegir i eliminar condicions mitjançant l'objecte ConditionTracker. Les condicions que afegeixen apareixen al xat i al Turn Tracker igual que les teves.",
+      colFunction: 'Funció',
+      colDesc: 'Què fa',
+      rows: [
+        [
+          'apply(spec)',
+          'Afegeix una condició. spec: sourceId, targetId, condition i, opcionalment, duration (qualsevol durada que ofereixi el menú, com ara "3 rondes"), other, reference i origin. Retorna {ok, id} o {ok: false, error}.',
+        ],
+        [
+          'remove(which)',
+          'Elimina condicions sense missatge al xat. which: un ID de condició, o qualsevol de reference, targetId, condition i origin. Retorna {ok, removed}.',
+        ],
+        ['getConditions(tokenId)', "Llista les condicions d'un token, o totes les condicions."],
+      ],
+    },
     availableLocales: {
       heading: 'Traduccions disponibles',
       intro:

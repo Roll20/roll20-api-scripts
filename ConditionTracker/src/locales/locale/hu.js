@@ -1033,6 +1033,24 @@ const TRANSLATION = {
       colMarker: 'Jelölő neve',
       none: 'Ehhez a játékrendszerhez nincsenek alapértelmezett jelzők definiálva.',
     },
+    modApi: {
+      heading: 'Mod-szerzőknek',
+      intro:
+        'Más Modok (csapdák, feladatok, kártyák) a ConditionTracker objektumon keresztül adhatnak hozzá és távolíthatnak el állapotokat. Az általuk hozzáadott állapotok ugyanúgy megjelennek a chatben és a Turn Trackerben, mint a sajátjaid.',
+      colFunction: 'Függvény',
+      colDesc: 'Mit csinál',
+      rows: [
+        [
+          'apply(spec)',
+          'Hozzáad egy állapotot. spec: sourceId, targetId, condition, és opcionálisan duration (bármely időtartam, amit a menü kínál, pl. "3 kör"), other, reference és origin. Visszatérési érték: {ok, id} vagy {ok: false, error}.',
+        ],
+        [
+          'remove(which)',
+          'Állapotokat távolít el chatüzenet nélkül. which: egy állapotazonosító, vagy a reference, targetId, condition és origin bármelyike. Visszatérési érték: {ok, removed}.',
+        ],
+        ['getConditions(tokenId)', 'Felsorolja egy token állapotait, vagy az összes állapotot.'],
+      ],
+    },
     availableLocales: {
       heading: 'Elérhető fordítások',
       intro:

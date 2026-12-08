@@ -465,6 +465,11 @@ function buildHandoutHtml(locale) {
     <p style="${STYLE.intro}">${hs('gameSystems.intro')}</p>
     ${buildGameSystemsTable(lang)}`;
 
+  const modApi = `
+    <h2 style="${STYLE.h2}">${hs('modApi.heading')}</h2>
+    <p style="${STYLE.intro}">${hs('modApi.intro')}</p>
+    ${buildQuickStartTable(hs('modApi.colFunction'), hs('modApi.colDesc'), hr('modApi.rows'))}`;
+
   const availableLocales = `
     <h2 style="${STYLE.h2}">${hs('availableLocales.heading')}</h2>
     <p style="${STYLE.intro}">${hs('availableLocales.intro')}</p>
@@ -485,7 +490,7 @@ function buildHandoutHtml(locale) {
       <h1 style="${STYLE.h1}">${SCRIPT_NAME}</h1>
       <p style="${STYLE.subtitle}">${hs('versionLabel')} ${version} &nbsp;•&nbsp; ${hs('subtitle')}</p>
     </div>
-    ${overview}${quickStart}${examples}${commandsRef}${standardConds}${customEffects}${durationOpts}${configSection}${gameSystems}${availableLocales}${markers}${footer}
+    ${overview}${quickStart}${examples}${commandsRef}${standardConds}${customEffects}${durationOpts}${configSection}${gameSystems}${modApi}${availableLocales}${markers}${footer}
   </div>`;
 }
 
