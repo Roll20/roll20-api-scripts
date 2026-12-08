@@ -5,7 +5,6 @@ const TRANSLATION = {
     scalingPresetReady: "Mise à l'échelle prédéfinie prête",
     hpUpdated: "Mise à l'échelle HP mise à jour",
     acUpdated: "Mise à l'échelle AC mise à jour",
-    damageUpdated: 'Échelle des dégâts mise à jour',
     bossPreset: 'Préréglage du patron : {preset}',
     partySize: 'Taille du groupe : {size}',
     reinforcementsCreated: 'Renforts créés',
@@ -29,13 +28,14 @@ const TRANSLATION = {
     configUpdated: 'Configuration mise à jour',
     currentConfig: 'Configuration actuelle',
     help: '{name} — Aide',
+    bloodCleared: 'Sang effacé',
   },
   errors: {
     unknownCommand: 'Commande inconnue : "{sub}".',
     unknownCommandHint: 'Tapez !ced help pour une liste de commandes.',
     noTokensSelected: 'Aucun jeton sélectionné. Sélectionnez d’abord les jetons sur la carte.',
     unknownScaleAction: 'Action d\'échelle inconnue : "{action}".',
-    scaleActionHint: 'Actions valides : préréglage, fête, hp, ac, dégâts, appliquer',
+    scaleActionHint: 'Actions valides : préréglage, fête, hp, ac, appliquer',
     unknownPartyPreset: 'Préréglage de fête inconnu : "{preset}".',
     partyPresetHint: 'Préréglages valides : {presets}',
     missingBossPreset: 'Nom prédéfini du boss manquant.',
@@ -66,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Vue de pont inconnue : "{view}".',
     deckViewHint: "Vues valides : toutes, mise à l'échelle, positionnement, admin",
     unknownConfigKey: 'Clé de configuration inconnue : "{key}".',
-    configKeyHint: 'Clés valides : hp-bar, ac-bar, langue',
+    configKeyHint: 'Clés valides : hp-bar, ac-bar, clear-blood, langue',
     invalidHpBar: 'Barre HP invalide : "{value}".',
     invalidHpBarHint: 'Options valides : {options}',
     invalidAcBar: 'Barre AC invalide : "{value}".',
@@ -79,8 +79,8 @@ const TRANSLATION = {
       'Le pourcentage de HP doit être compris entre 1 et 1000 (obtenu "{value}"). Exemple : 150',
     invalidAcModifier:
       'Le modificateur AC doit être compris entre -10 et +10 (obtenu "{value}"). Exemple : +2',
-    invalidDamagePercent:
-      'Le pourcentage de dégâts doit être compris entre 1 et 1 000 (obtenu "{value}"). Exemple : 125',
+    damageScalingRemoved:
+      "La mise à l'échelle des dégâts a été supprimée dans la version 1.0.2 car elle n'a jamais rien changé sur le jeton. Les préréglages mettent désormais à l'échelle HP et AC uniquement ; ajustez vous-même les jets de dégâts si vous voulez qu'une créature frappe plus fort.",
     invalidDuplicateCount:
       'Le nombre de doublons doit être compris entre 1 et 50 (obtenu "{value}"). Exemple : 3',
     invalidEncounterName:
@@ -90,6 +90,11 @@ const TRANSLATION = {
       "L'opération créerait {requested} jetons, dépassant la limite de {limit}. Sélectionnez moins de jetons ou utilisez un nombre plus petit.",
     unexpectedError: "Une erreur inattendue s'est produite : {message}",
     unexpectedErrorHint: 'Consultez la console API pour plus de détails.',
+    unknownBloodAction: 'Action de sang inconnue : "{action}".',
+    bloodActionHint: 'Actions valides : clear page, clear all',
+    bloodNotInstalled: "Le Mod Blood and Honor n'est pas installé.",
+    invalidClearBlood: 'Réglage du sang non valide : "{value}".',
+    invalidClearBloodHint: 'Options valides : {options}',
   },
   confirm: {
     scalingPresetPending:
@@ -107,7 +112,6 @@ const TRANSLATION = {
     hp: 'HP',
     ac: 'CA',
     acModifier: 'Modificateur AC',
-    damage: 'Dommage',
     appliedTo: 'Appliqué à',
     copiesPerToken: 'Copies par jeton',
     totalCreated: 'Total créé',
@@ -136,6 +140,8 @@ const TRANSLATION = {
     duplicateFailed: 'Non dupliqué',
     duplicateFailedHint:
       "Image absente de la bibliothèque Roll20 : ajoutez-la à votre bibliothèque ou définissez l'image du jeton manuellement.",
+    bloodRemoved: 'Sang effacé',
+    clearBlood: 'Effacer le sang',
   },
   ui: {
     applyScalingButton: "Appliquer la mise à l'échelle à la sélection",
@@ -180,10 +186,12 @@ const TRANSLATION = {
     deckViewPositioning: 'Positionnement',
     deckViewAdmin: 'Administrateur',
     deckViewLabel: 'Voir:',
+    languageCode: 'Code',
+    languageName: 'Langue',
+    languageNative: 'Nom natif',
     partySizeLabel: 'Taille du groupe :',
     hpPercentLabel: '% de PV :',
     acModLabel: 'Modificateur AC :',
-    damagePercentLabel: 'Dommage %:',
     load: 'Charger',
     delete: 'Supprimer',
     quickActions: 'Actions rapides',
@@ -216,6 +224,21 @@ const TRANSLATION = {
     setHpBar2: 'Définir la barre HP 2',
     setAcBar2: 'Définir la barre AC 2',
     disableAc: 'Désactiver la climatisation',
+    presetReference: 'Référence des préréglages',
+    presetReferenceDesc:
+      "Ce que chaque préréglage change. Les exemples concernent un monstre avec {hp} HP et AC {ac}. Les PV sont arrondis à l'entier le plus proche, et un monstre blessé conserve la même part de ses PV.",
+    partyPresets: 'Préréglages de groupe',
+    bossPresets: 'Préréglages de boss',
+    presetPlayers: 'Joueurs',
+    presetChanges: 'Changements',
+    presetExample: 'Exemple',
+    presetHpSet: 'fixés à {hp}',
+    clearBloodCount: 'Effacer le sang ({count})',
+    clearBlood_ask: 'Demander',
+    clearBlood_always: 'Toujours',
+    clearBlood_off: 'Jamais',
+    clearBloodDesc:
+      "Après la réinitialisation d'une page, une réinitialisation complète ou le chargement d'une rencontre : proposer d'effacer le sang de Blood and Honor, toujours l'effacer, ou le laisser.",
   },
   report: {
     summary: 'Résumé',
@@ -231,7 +254,6 @@ const TRANSLATION = {
     layerCol: 'Couche',
     hpCol: 'HP',
     acCol: 'CA',
-    dmgCol: 'Dmg',
     presetCol: 'Préréglage',
   },
 };

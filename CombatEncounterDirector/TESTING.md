@@ -1,6 +1,6 @@
 # Combat Encounter Director — Testing Guide
 
-All testing is manual in a Roll20 campaign with API enabled. Run each checklist section in order; earlier sections are prerequisites for later ones.
+Run `npm run build -- --no-bump` then `npm test` for the automated tests (blood clearing with the Blood and Honor Mod). Everything else is tested by hand in a Roll20 campaign with API enabled. Run each checklist section in order; earlier sections are prerequisites for later ones.
 
 ---
 
@@ -54,8 +54,8 @@ Place one or more NPC tokens on the token layer with bar1 and bar2 values set.
 
 - [ ] `!ced scale hp 200` → pending HP set to 200%.
 - [ ] `!ced scale ac +3` → pending AC set to +3.
-- [ ] `!ced scale damage 150` → pending damage set to 150%.
-- [ ] `!ced scale apply` with tokens selected → applies all three.
+- [ ] `!ced scale damage 150` → whispers a warning that damage scaling was removed; nothing changes.
+- [ ] `!ced scale apply` with tokens selected → applies both.
 - [ ] `!ced scale hp 0` → whispers a validation error.
 - [ ] `!ced scale ac +15` → whispers a validation error.
 - [ ] `!ced scale hp 150abc` → whispers a validation error (partial input rejected).
@@ -83,6 +83,21 @@ Place one or more NPC tokens on the token layer with bar1 and bar2 values set.
 - [ ] `!ced reset page` → all modified tokens on current page reset; unmodified tokens unaffected.
 - [ ] `!ced reset all` → all tracked tokens across all pages reset.
 - [ ] `!ced reset selected` with untracked token → whispers "Not tracked" count.
+
+---
+
+## Blood and Honor (1.0.3)
+
+Checked on 6 December 2026 in Mod Test Lab - Blood And Honor (22282257) with Blood and Honor 1.0.0. The first item is covered by the automated tests only.
+
+- [ ] Without Blood and Honor: reset and load cards, `!ced config` and the Command Deck show nothing about blood.
+- [x] Install Blood and Honor 1.0 and restart the sandbox: `!ced config` shows **Clear blood: Ask** and three buttons; the Command Deck's Config and Reset & Recovery sections show the blood controls.
+- [x] Wound tokens so blood is on the page. `!ced reset page` → the card has **Clear blood (n)**; pressing it removes the blood and reports the count.
+- [x] `!ced reset all` with blood on two pages → the button counts both; pressing it clears both.
+- [x] `!ced config clear-blood always` → `!ced reset page` clears the blood and the card shows **Blood removed**.
+- [x] `!ced config clear-blood off` → resets leave the blood.
+- [x] `!ced reset selected` never clears blood.
+- [x] Save an encounter on one page, go to another, lay blood on both, load the encounter → only the encounter's page is offered or cleared.
 
 ---
 
