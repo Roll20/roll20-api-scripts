@@ -5,7 +5,7 @@
  * Name: CreatureGen
  * Script: CreatureGen.js
  * Version: 2.0.0
- * Built: 2026-12-07T12:19:05.199Z
+ * Built: 2026-12-07T23:58:58.290Z
  * ------------------------------------------------
  * Copyright (C) 2015 Ken L. (CreatureGen 1.0 to 1.32), with contributions by
  * Andy W., Shu Zong C., Carlos R. L. Rodrigues and Dan Power.
@@ -26,7 +26,7 @@ const CreatureGenMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'CreatureGen';
   const SCRIPT_VERSION = '2.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-07T12:19:05.199Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-07T23:58:58.290Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -616,6 +616,7 @@ const CreatureGenMod = (() => {
       intro:
         'Plak ’n Pathfinder-statblok in ’n speelstuk se SL-notas, kies die speelstuk en voer dit dan in.',
       version: 'Weergawe {version}',
+      settingsTitle: 'Instellings en hulp',
     },
     sections: {
       general: 'Algemeen',
@@ -915,6 +916,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Kies speelstukke met ’n statblok in hulle SL-notas.',
       updateTitle: 'Bywerk',
       updateDesc: 'Kies speelstukke wie se joernale se statblokke jy geredigeer het.',
+      templatesTitle: 'Bladsjablone',
+      templatesDesc:
+        'Kopieer ’n ingeboude sjabloon om dit te verander, of kontroleer die gekose een sonder om iets te skryf.',
       menuTitle: 'Kieslys en instellings',
       menuDesc: 'Die kieslys, die instellings en die opdraglys.',
       footer: 'Alles word in die uitdeelstuk “{help}” verduidelik.',
@@ -1044,6 +1048,7 @@ const CreatureGenMod = (() => {
       intro:
         'Enganxa un bloc d’estadístiques de Pathfinder a les notes del DJ d’una fitxa, selecciona la fitxa i importa’l.',
       version: 'Versió {version}',
+      settingsTitle: 'Configuració i ajuda',
     },
     sections: {
       general: 'General',
@@ -1345,6 +1350,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Selecciona fitxes amb un bloc d’estadístiques a les notes del DJ.',
       updateTitle: 'Actualitza',
       updateDesc: 'Selecciona fitxes amb diaris el bloc dels quals has editat.',
+      templatesTitle: 'Plantilles de full',
+      templatesDesc:
+        'Copia una plantilla integrada per canviar-la, o comprova la triada sense escriure res.',
       menuTitle: 'Menú i configuració',
       menuDesc: 'El menú, la configuració i la llista d’ordres.',
       footer: 'Tot s’explica al document «{help}».',
@@ -1472,6 +1480,7 @@ const CreatureGenMod = (() => {
     menu: {
       intro: '把 Pathfinder 數據區塊貼到標記的 GM 筆記中，選取該標記，然後匯入。',
       version: '版本 {version}',
+      settingsTitle: '設定與說明',
     },
     sections: {
       general: '一般',
@@ -1759,6 +1768,8 @@ const CreatureGenMod = (() => {
       importDesc: '選取 GM 筆記中含有數據區塊的標記。',
       updateTitle: '更新',
       updateDesc: '選取其日誌數據區塊已被你編輯過的標記。',
+      templatesTitle: '角色卡範本',
+      templatesDesc: '複製內建範本以修改，或在不寫入任何內容的情況下檢查目前選用的範本。',
       menuTitle: '選單與設定',
       menuDesc: '選單、設定與指令清單。',
       footer: '所有說明都在「{help}」講義中。',
@@ -1885,6 +1896,7 @@ const CreatureGenMod = (() => {
       intro:
         'Vložte statblok z Pathfinderu do poznámek PJ u žetonu, vyberte žeton a importujte ho.',
       version: 'Verze {version}',
+      settingsTitle: 'Nastavení a nápověda',
     },
     sections: {
       general: 'Obecné',
@@ -2182,6 +2194,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Vyberte žetony se statblokem v poznámkách PJ.',
       updateTitle: 'Aktualizace',
       updateDesc: 'Vyberte žetony, jejichž deníkům jste upravili statblok.',
+      templatesTitle: 'Šablony listu postavy',
+      templatesDesc:
+        'Zkopírujte vestavěnou šablonu a upravte ji, nebo zkontrolujte vybranou šablonu, aniž by se cokoli zapsalo.',
       menuTitle: 'Nabídka a nastavení',
       menuDesc: 'Nabídka, nastavení a seznam příkazů.',
       footer: 'Vše je vysvětleno v podkladu „{help}“.',
@@ -2309,6 +2324,7 @@ const CreatureGenMod = (() => {
     menu: {
       intro: 'Indsæt en Pathfinder-statblok i et tokens GM-noter, vælg tokenet, og importér det.',
       version: 'Version {version}',
+      settingsTitle: 'Indstillinger og hjælp',
     },
     sections: {
       general: 'Generelt',
@@ -2607,6 +2623,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Vælg tokens med en statblok i deres GM-noter.',
       updateTitle: 'Opdatér',
       updateDesc: 'Vælg tokens, hvis karakterers statblokke du har redigeret.',
+      templatesTitle: 'Arkskabeloner',
+      templatesDesc:
+        'Kopiér en indbygget skabelon for at ændre den, eller tjek den valgte uden at skrive noget.',
       menuTitle: 'Menu og indstillinger',
       menuDesc: 'Menuen, indstillingerne og kommandolisten.',
       footer: 'Alt er forklaret i handoutet »{help}«.',
@@ -2735,6 +2754,7 @@ const CreatureGenMod = (() => {
       intro:
         'Plak een Pathfinder-statblok in de GM-notities van een token, selecteer de token en importeer hem.',
       version: 'Versie {version}',
+      settingsTitle: 'Instellingen en hulp',
     },
     sections: {
       general: 'Algemeen',
@@ -3035,6 +3055,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Selecteer tokens met een statblok in hun GM-notities.',
       updateTitle: 'Bijwerken',
       updateDesc: 'Selecteer tokens waarvan je het statblok van het personage hebt bewerkt.',
+      templatesTitle: 'Bladsjablonen',
+      templatesDesc:
+        'Kopieer een ingebouwd sjabloon om het aan te passen, of controleer het gekozen sjabloon zonder iets te schrijven.',
       menuTitle: 'Menu en instellingen',
       menuDesc: 'Het menu, de instellingen en de lijst met commando’s.',
       footer: 'Alles wordt uitgelegd in de handout ‘{help}’.',
@@ -3164,6 +3187,7 @@ const CreatureGenMod = (() => {
       intro:
         'Paste a Pathfinder statblock into a token’s GM notes, select the token, then import it.',
       version: 'Version {version}',
+      settingsTitle: 'Settings and help',
     },
     sections: {
       general: 'General',
@@ -3460,6 +3484,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Select tokens with a statblock in their GM notes.',
       updateTitle: 'Update',
       updateDesc: 'Select tokens whose journals’ statblocks you have edited.',
+      templatesTitle: 'Sheet templates',
+      templatesDesc:
+        'Copy a built-in template to change it, or check the chosen one without writing anything.',
       menuTitle: 'Menu and settings',
       menuDesc: 'The menu, the settings and the command list.',
       footer: 'Everything is explained in the "{help}" handout.',
@@ -3587,6 +3614,7 @@ const CreatureGenMod = (() => {
     menu: {
       intro: 'Liitä Pathfinder-statblokki tokenin GM-muistiinpanoihin, valitse token ja tuo se.',
       version: 'Versio {version}',
+      settingsTitle: 'Asetukset ja ohje',
     },
     sections: {
       general: 'Yleiset',
@@ -3885,6 +3913,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Valitse tokenit, joiden GM-muistiinpanoissa on statblokki.',
       updateTitle: 'Päivitys',
       updateDesc: 'Valitse tokenit, joiden hahmojen statblokkeja olet muokannut.',
+      templatesTitle: 'Lomakepohjat',
+      templatesDesc:
+        'Kopioi sisäänrakennettu pohja muokattavaksi tai tarkista valittu pohja kirjoittamatta mitään.',
       menuTitle: 'Valikko ja asetukset',
       menuDesc: 'Valikko, asetukset ja komentoluettelo.',
       footer: 'Kaikki selitetään monisteessa ”{help}”.',
@@ -4013,6 +4044,7 @@ const CreatureGenMod = (() => {
       intro:
         'Collez un profil Pathfinder dans les notes du MJ d’un jeton, sélectionnez le jeton, puis importez-le.',
       version: 'Version {version}',
+      settingsTitle: 'Paramètres et aide',
     },
     sections: {
       general: 'Général',
@@ -4070,7 +4102,7 @@ const CreatureGenMod = (() => {
       back: 'Retour',
       settings: 'Paramètres',
       help: 'Commandes',
-      helpHandout: 'Aide de jeu de l’aide',
+      helpHandout: 'Document d’aide',
       importSelected: 'Importer les jetons sélectionnés',
       copyTemplate: 'Personnaliser un modèle de fiche',
       check: 'Vérifier le modèle de fiche',
@@ -4313,6 +4345,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Sélectionnez des jetons avec un profil dans leurs notes du MJ.',
       updateTitle: 'Mettre à jour',
       updateDesc: 'Sélectionnez des jetons dont vous avez modifié le profil du personnage.',
+      templatesTitle: 'Modèles de fiche',
+      templatesDesc:
+        'Copiez un modèle intégré pour le modifier, ou vérifiez celui choisi sans rien écrire.',
       menuTitle: 'Menu et paramètres',
       menuDesc: 'Le menu, les paramètres et la liste des commandes.',
       footer: 'Tout est expliqué dans l’aide de jeu « {help} ».',
@@ -4441,6 +4476,7 @@ const CreatureGenMod = (() => {
       intro:
         'Füge einen Pathfinder-Spielwerteblock in die SL-Notizen eines Tokens ein, wähle das Token aus und importiere es.',
       version: 'Version {version}',
+      settingsTitle: 'Einstellungen und Hilfe',
     },
     sections: {
       general: 'Allgemein',
@@ -4742,6 +4778,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Wähle Tokens mit einem Spielwerteblock in ihren SL-Notizen aus.',
       updateTitle: 'Aktualisieren',
       updateDesc: 'Wähle Tokens aus, deren Journal-Spielwerteblöcke du bearbeitet hast.',
+      templatesTitle: 'Bogenvorlagen',
+      templatesDesc:
+        'Kopiere eine eingebaute Vorlage, um sie zu ändern, oder prüfe die gewählte, ohne etwas zu schreiben.',
       menuTitle: 'Menü und Einstellungen',
       menuDesc: 'Das Menü, die Einstellungen und die Befehlsliste.',
       footer: 'Alles wird im Handout „{help}“ erklärt.',
@@ -4870,6 +4909,7 @@ const CreatureGenMod = (() => {
       intro:
         'Επικολλήστε ένα statblock του Pathfinder στις σημειώσεις GM ενός token, επιλέξτε το token και μετά εισαγάγετέ το.',
       version: 'Έκδοση {version}',
+      settingsTitle: 'Ρυθμίσεις και βοήθεια',
     },
     sections: {
       general: 'Γενικά',
@@ -5172,6 +5212,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Επιλέξτε tokens με statblock στις σημειώσεις GM τους.',
       updateTitle: 'Ενημέρωση',
       updateDesc: 'Επιλέξτε tokens των οποίων τα statblock στα journal έχετε επεξεργαστεί.',
+      templatesTitle: 'Πρότυπα φύλλου',
+      templatesDesc:
+        'Αντιγράψτε ένα ενσωματωμένο πρότυπο για να το αλλάξετε ή ελέγξτε το επιλεγμένο χωρίς να γραφτεί τίποτα.',
       menuTitle: 'Μενού και ρυθμίσεις',
       menuDesc: 'Το μενού, οι ρυθμίσεις και η λίστα εντολών.',
       footer: 'Όλα εξηγούνται στο handout «{help}».',
@@ -5301,6 +5344,7 @@ const CreatureGenMod = (() => {
       intro:
         'הדביקו בלוק נתונים של Pathfinder בהערות השה״מ של אסימון, בחרו את האסימון ואז ייבאו אותו.',
       version: 'גרסה {version}',
+      settingsTitle: 'הגדרות ועזרה',
     },
     sections: {
       general: 'כללי',
@@ -5592,6 +5636,8 @@ const CreatureGenMod = (() => {
       importDesc: 'בחרו אסימונים עם בלוק נתונים בהערות השה״מ שלהם.',
       updateTitle: 'עדכון',
       updateDesc: 'בחרו אסימונים שערכתם את בלוקי הנתונים ביומנים שלהם.',
+      templatesTitle: 'תבניות גיליון',
+      templatesDesc: 'העתיקו תבנית מובנית כדי לשנות אותה, או בדקו את התבנית שנבחרה בלי לכתוב דבר.',
       menuTitle: 'תפריט והגדרות',
       menuDesc: 'התפריט, ההגדרות ורשימת הפקודות.',
       footer: 'הכול מוסבר בדף המידע "{help}".',
@@ -5719,6 +5765,7 @@ const CreatureGenMod = (() => {
       intro:
         'Illessz be egy Pathfinder statblokkot egy token KM-jegyzetébe, jelöld ki a tokent, majd importáld.',
       version: 'Verzió: {version}',
+      settingsTitle: 'Beállítások és súgó',
     },
     sections: {
       general: 'Általános',
@@ -6017,6 +6064,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Jelölj ki olyan tokeneket, amelyek KM-jegyzetében statblokk van.',
       updateTitle: 'Frissítés',
       updateDesc: 'Jelölj ki olyan tokeneket, amelyek naplójában szerkesztetted a statblokkot.',
+      templatesTitle: 'Lapsablonok',
+      templatesDesc:
+        'Másold le a beépített sablont a módosításhoz, vagy ellenőrizd a kiválasztottat úgy, hogy semmi sem íródik.',
       menuTitle: 'Menü és beállítások',
       menuDesc: 'A menü, a beállítások és a parancslista.',
       footer: 'Minden el van magyarázva a(z) „{help}” kéziratban.',
@@ -6145,6 +6195,7 @@ const CreatureGenMod = (() => {
       intro:
         'Incolla il blocco statistiche Pathfinder nelle note del GM di un token, seleziona il token e poi importalo.',
       version: 'Versione {version}',
+      settingsTitle: 'Impostazioni e aiuto',
     },
     sections: {
       general: 'Generale',
@@ -6445,6 +6496,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Seleziona dei token con un blocco statistiche nelle note del GM.',
       updateTitle: 'Aggiorna',
       updateDesc: 'Seleziona dei token di cui hai modificato il blocco statistiche nel diario.',
+      templatesTitle: 'Modelli di scheda',
+      templatesDesc:
+        'Copia un modello integrato per modificarlo, o verifica quello scelto senza scrivere nulla.',
       menuTitle: 'Menu e impostazioni',
       menuDesc: 'Il menu, le impostazioni e l’elenco dei comandi.',
       footer: 'Tutto è spiegato nella dispensa «{help}».',
@@ -6573,6 +6627,7 @@ const CreatureGenMod = (() => {
       intro:
         'Pathfinder のデータ・ブロックをトークンの GM メモに貼り付け、トークンを選択してからインポートしてください。',
       version: 'バージョン {version}',
+      settingsTitle: '設定とヘルプ',
     },
     sections: {
       general: '全般',
@@ -6873,6 +6928,9 @@ const CreatureGenMod = (() => {
       importDesc: 'GM メモにデータ・ブロックのあるトークンを選択してください。',
       updateTitle: '更新',
       updateDesc: 'ジャーナルのデータ・ブロックを編集したトークンを選択してください。',
+      templatesTitle: 'シートテンプレート',
+      templatesDesc:
+        '組み込みテンプレートをコピーして変更するか、何も書き込まずに選択中のテンプレートを確認します。',
       menuTitle: 'メニューと設定',
       menuDesc: 'メニュー、設定、コマンド一覧。',
       footer: 'すべての説明は「{help}」ハンドアウトにあります。',
@@ -7000,6 +7058,7 @@ const CreatureGenMod = (() => {
     menu: {
       intro: 'Pathfinder 능력치 블록을 토큰의 GM 메모에 붙여넣고, 토큰을 선택한 뒤 가져오세요.',
       version: '버전 {version}',
+      settingsTitle: '설정 및 도움말',
     },
     sections: {
       general: '일반',
@@ -7295,6 +7354,9 @@ const CreatureGenMod = (() => {
       importDesc: 'GM 메모에 능력치 블록이 있는 토큰을 선택하세요.',
       updateTitle: '업데이트',
       updateDesc: '저널의 능력치 블록을 편집한 토큰을 선택하세요.',
+      templatesTitle: '시트 템플릿',
+      templatesDesc:
+        '기본 제공 템플릿을 복사해 변경하거나, 아무것도 쓰지 않고 선택한 템플릿을 확인합니다.',
       menuTitle: '메뉴와 설정',
       menuDesc: '메뉴, 설정, 명령어 목록.',
       footer: '모든 설명은 “{help}” 핸드아웃에 있습니다.',
@@ -7422,6 +7484,7 @@ const CreatureGenMod = (() => {
       intro:
         'Wklej blok statystyk Pathfinder do notatek MG tokena, zaznacz token, a potem go zaimportuj.',
       version: 'Wersja {version}',
+      settingsTitle: 'Ustawienia i pomoc',
     },
     sections: {
       general: 'Ogólne',
@@ -7719,6 +7782,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Zaznacz tokeny z blokiem statystyk w notatkach MG.',
       updateTitle: 'Aktualizacja',
       updateDesc: 'Zaznacz tokeny, których bloki statystyk w dziennikach edytowałeś.',
+      templatesTitle: 'Szablony karty',
+      templatesDesc:
+        'Skopiuj wbudowany szablon, aby go zmienić, albo sprawdź wybrany bez zapisywania czegokolwiek.',
       menuTitle: 'Menu i ustawienia',
       menuDesc: 'Menu, ustawienia i lista poleceń.',
       footer: 'Wszystko jest wyjaśnione w handoucie „{help}”.',
@@ -7847,6 +7913,7 @@ const CreatureGenMod = (() => {
       intro:
         'Cole um bloco de estatísticas de Pathfinder nas notas do MJ de um token, selecione o token e importe-o.',
       version: 'Versão {version}',
+      settingsTitle: 'Definições e ajuda',
     },
     sections: {
       general: 'Geral',
@@ -8148,6 +8215,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Selecione tokens com um bloco de estatísticas nas notas do MJ.',
       updateTitle: 'Atualizar',
       updateDesc: 'Selecione tokens cujos blocos de estatísticas do diário tenha editado.',
+      templatesTitle: 'Modelos de ficha',
+      templatesDesc:
+        'Copie um modelo incorporado para o alterar, ou verifique o escolhido sem escrever nada.',
       menuTitle: 'Menu e definições',
       menuDesc: 'O menu, as definições e a lista de comandos.',
       footer: 'Está tudo explicado no folheto «{help}».',
@@ -8277,6 +8347,7 @@ const CreatureGenMod = (() => {
       intro:
         'Cole um bloco de estatísticas de Pathfinder nas notas do Mestre de um token, selecione o token e importe.',
       version: 'Versão {version}',
+      settingsTitle: 'Configurações e ajuda',
     },
     sections: {
       general: 'Geral',
@@ -8578,6 +8649,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Selecione tokens com um bloco de estatísticas nas notas do Mestre.',
       updateTitle: 'Atualizar',
       updateDesc: 'Selecione tokens cujos blocos de estatísticas do diário você editou.',
+      templatesTitle: 'Modelos de ficha',
+      templatesDesc:
+        'Copie um modelo embutido para alterá-lo, ou verifique o escolhido sem gravar nada.',
       menuTitle: 'Menu e configurações',
       menuDesc: 'O menu, as configurações e a lista de comandos.',
       footer: 'Tudo está explicado no folheto “{help}”.',
@@ -8707,6 +8781,7 @@ const CreatureGenMod = (() => {
       intro:
         'Вставьте блок характеристик Pathfinder в заметки мастера у токена, выделите токен и импортируйте его.',
       version: 'Версия {version}',
+      settingsTitle: 'Настройки и справка',
     },
     sections: {
       general: 'Общие',
@@ -9004,6 +9079,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Выделите токены с блоком характеристик в заметках мастера.',
       updateTitle: 'Обновление',
       updateDesc: 'Выделите токены, у журналов которых вы отредактировали блоки характеристик.',
+      templatesTitle: 'Шаблоны листа',
+      templatesDesc:
+        'Скопируйте встроенный шаблон, чтобы изменить его, или проверьте выбранный, ничего не записывая.',
       menuTitle: 'Меню и настройки',
       menuDesc: 'Меню, настройки и список команд.',
       footer: 'Всё объясняется в раздатке «{help}».',
@@ -9132,6 +9210,7 @@ const CreatureGenMod = (() => {
       intro:
         'Pega un bloque de estadísticas de Pathfinder en las notas del DJ de una ficha, selecciona la ficha e impórtala.',
       version: 'Versión {version}',
+      settingsTitle: 'Ajustes y ayuda',
     },
     sections: {
       general: 'General',
@@ -9433,6 +9512,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Selecciona fichas con un bloque de estadísticas en sus notas del DJ.',
       updateTitle: 'Actualizar',
       updateDesc: 'Selecciona fichas cuyo bloque de estadísticas del diario hayas editado.',
+      templatesTitle: 'Plantillas de hoja',
+      templatesDesc:
+        'Copia una plantilla integrada para cambiarla, o comprueba la elegida sin escribir nada.',
       menuTitle: 'Menú y ajustes',
       menuDesc: 'El menú, los ajustes y la lista de comandos.',
       footer: 'Todo se explica en el folleto «{help}».',
@@ -9562,6 +9644,7 @@ const CreatureGenMod = (() => {
       intro:
         'Klistra in ett statblock för Pathfinder i en tokens SL-anteckningar, markera token och importera det.',
       version: 'Version {version}',
+      settingsTitle: 'Inställningar och hjälp',
     },
     sections: {
       general: 'Allmänt',
@@ -9859,6 +9942,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Markera tokens med ett statblock i SL-anteckningarna.',
       updateTitle: 'Uppdatera',
       updateDesc: 'Markera tokens vars journalers statblock du har redigerat.',
+      templatesTitle: 'Arkmallar',
+      templatesDesc:
+        'Kopiera en inbyggd mall för att ändra den, eller kontrollera den valda utan att skriva något.',
       menuTitle: 'Meny och inställningar',
       menuDesc: 'Menyn, inställningarna och kommandolistan.',
       footer: 'Allt förklaras i utdelningen ”{help}”.',
@@ -9987,6 +10073,7 @@ const CreatureGenMod = (() => {
       intro:
         'Bir Pathfinder istatistik bloğunu bir token’ın GM notlarına yapıştırın, token’ı seçin ve içe aktarın.',
       version: 'Sürüm {version}',
+      settingsTitle: 'Ayarlar ve yardım',
     },
     sections: {
       general: 'Genel',
@@ -10286,6 +10373,9 @@ const CreatureGenMod = (() => {
       importDesc: 'GM notlarında istatistik bloğu olan token’ları seçin.',
       updateTitle: 'Güncelle',
       updateDesc: 'Günlük kayıtlarının istatistik bloklarını düzenlediğiniz token’ları seçin.',
+      templatesTitle: 'Sayfa şablonları',
+      templatesDesc:
+        'Değiştirmek için yerleşik bir şablonu kopyalayın ya da hiçbir şey yazmadan seçili şablonu denetleyin.',
       menuTitle: 'Menü ve ayarlar',
       menuDesc: 'Menü, ayarlar ve komut listesi.',
       footer: 'Her şey “{help}” belgesinde açıklanıyor.',
@@ -10413,6 +10503,7 @@ const CreatureGenMod = (() => {
     menu: {
       intro: 'Вставте статблок Pathfinder у нотатки ГМ токена, виберіть токен і імпортуйте його.',
       version: 'Версія {version}',
+      settingsTitle: 'Налаштування й довідка',
     },
     sections: {
       general: 'Загальне',
@@ -10709,6 +10800,9 @@ const CreatureGenMod = (() => {
       importDesc: 'Виберіть токени зі статблоком у нотатках ГМ.',
       updateTitle: 'Оновлення',
       updateDesc: 'Виберіть токени, статблоки журналів яких ви відредагували.',
+      templatesTitle: 'Шаблони аркуша',
+      templatesDesc:
+        'Скопіюйте вбудований шаблон, щоб змінити його, або перевірте вибраний, нічого не записуючи.',
       menuTitle: 'Меню й налаштування',
       menuDesc: 'Меню, налаштування та список команд.',
       footer: 'Усе пояснено в роздатці «{help}».',
@@ -11494,6 +11588,86 @@ const CreatureGenMod = (() => {
     return character;
   }
 
+  // Shared look of the Mod's handouts and chat sections. The Help handout, the
+  // Command Deck and the Check handout are built from the same page, header and
+  // section styles, and chat cards use the same section band, so every heading
+  // looks alike wherever it appears.
+
+  // The section band: a dark band in small capitals, in the accent colour, with
+  // a bar on the left. Each place adds its own size and margins. The font is
+  // set because Roll20 gives handout headings a font without small capitals.
+  const SECTION_BAND = `font-family:Arial,sans-serif;background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};line-height:1.4;`;
+
+  const HANDOUT_STYLE = {
+    outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
+    header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
+    h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
+    subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
+    h2: `${SECTION_BAND}margin:16px 0 6px 0;font-size:1.15em;`,
+    h3: `color:${COLOR_ACCENT};margin:12px 0 4px 0;font-size:1em;font-weight:bold;`,
+    p: `color:${COLOR_TEXT};margin:6px 0;`,
+    li: `color:${COLOR_TEXT};margin:3px 0;`,
+    table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
+    th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
+    td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
+    // Roll20 gives handout code a light background of its own, so set one here
+    code: `font-family:monospace;color:#d9c2ff;background:${COLOR_HEADER_BG};border:1px solid ${COLOR_BORDER};border-radius:3px;padding:1px 5px;white-space:pre-wrap;`,
+    link: `color:${COLOR_ACCENT};`,
+    footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
+    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
+    btnDark: `background:${COLOR_BUTTON2_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON2_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+    section: `${SECTION_BAND}margin:12px 0 4px 0;`,
+    desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
+  };
+
+  /**
+   * Builds a handout table.
+   *
+   * @param {string[]} headings Column headings (escaped here).
+   * @param {string[][]} rows Row cells (trusted HTML).
+   * @returns {string} HTML string.
+   */
+  function handoutTable(headings, rows) {
+    const s = HANDOUT_STYLE;
+    const head = headings.map((h) => `<th style="${s.th}">${escapeHtml(h)}</th>`).join('');
+    const body = rows
+      .map((cells) => `<tr>${cells.map((c) => `<td style="${s.td}">${c}</td>`).join('')}</tr>`)
+      .join('');
+    return `<table style="${s.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  /**
+   * Builds a section heading for a handout.
+   *
+   * @param {string} text Heading text (escaped here).
+   * @returns {string} HTML string.
+   */
+  function handoutSection(text) {
+    return `<h2 style="${HANDOUT_STYLE.h2}">${escapeHtml(text)}</h2>`;
+  }
+
+  /**
+   * Builds a whole handout: the header band with the Mod's name and a subtitle,
+   * the body, and a footer.
+   *
+   * @param {string} lang Locale code (for right-to-left languages).
+   * @param {string} subtitle Subtitle text (escaped here).
+   * @param {string} body Body HTML (trusted).
+   * @param {string} [footer] Footer text (escaped here).
+   * @returns {string} HTML string.
+   */
+  function handoutPage(lang, subtitle, body, footer = '') {
+    const s = HANDOUT_STYLE;
+    return `<div style="${s.outer}${getDirectionStyle(lang)}">
+    <div style="${s.header}">
+      <h1 style="${s.h1}">✦ ${SCRIPT_NAME} ✦</h1>
+      <p style="${s.subtitle}">${escapeHtml(subtitle)}</p>
+    </div>
+    ${body}
+    ${footer ? `<div style="${s.footer}">${escapeHtml(footer)}</div>` : ''}
+  </div>`;
+  }
+
   const CHAT_CARD_STYLE = [
     'width:100%',
     'border-radius:4px',
@@ -11545,17 +11719,8 @@ const CreatureGenMod = (() => {
   ].join(';');
 
   // Section headers look the same in chat cards, the Help handout and the
-  // Command Deck: a dark band with the accent colour and a bar on the left.
-  const SECTION_LABEL_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_ACCENT}`,
-    'padding:3px 8px',
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'letter-spacing:0.05em',
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'margin:6px 0 3px 0',
-  ].join(';');
+  // Command Deck: the shared section band, a little smaller in chat.
+  const SECTION_LABEL_STYLE = `${SECTION_BAND}margin:8px 0 4px 0;font-size:1.05em;`;
 
   const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
 
@@ -14634,10 +14799,14 @@ treasure = other_items_treasure`;
     const hp = creature.hp.hp;
     fillCharacter(character, creature, { hp, lang: options.lang, profile: options.profile });
     const bar = settings.hpBar === 'none' ? null : `bar${settings.hpBar}_value`;
+    // A wounded token keeps its hit points; one at full health stays at full.
     const before = bar ? Number(token.get(bar)) : NaN;
+    const beforeMax = bar ? Number(token.get(bar.replace('_value', '_max'))) : NaN;
+    const wasFull = Number.isFinite(beforeMax) && before >= beforeMax;
     setUpToken(token, creature, settings, { charId: character.id, hp });
     if (
       bar &&
+      !wasFull &&
       Number.isFinite(before) &&
       typeof hp === 'number' &&
       before <= hp &&
@@ -15035,52 +15204,86 @@ treasure = other_items_treasure`;
   }
 
   /**
-   * Writes the check handout: the findings and one table per token.
+   * Writes the check handout in the same layout as the Help handout: the
+   * problems, the template, the game's sheets, then a table for each token.
    *
-   * @param {object} report Findings.
+   * @param {object} report Findings: warn, templateLines, lines, tokenLines, runs, survey.
    * @param {string} lang Locale.
    * @returns {object|null} Roll20 handout.
    */
   function writeCheckHandout(report, lang) {
-    const td = `padding:4px 6px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`;
-    const th = `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:4px 6px;text-align:left;border:1px solid ${COLOR_BORDER};`;
-    const p = (text) => `<p style="color:${COLOR_TEXT};margin:6px 0;">${escapeHtml(text)}</p>`;
-    const parts = [`<h2 style="color:${COLOR_TEXT};">${escapeHtml(t('check.title', lang))}</h2>`];
-    parts.push(...report.lines.map(p));
-    for (const run of report.runs) {
-      parts.push(`<h3 style="color:${COLOR_TEXT};">${escapeHtml(run.label)}</h3>`);
+    const s = HANDOUT_STYLE;
+    const p = (text, style = s.p) => `<p style="${style}">${escapeHtml(text)}</p>`;
+    const muted = `color:${COLOR_MUTED};margin:2px 0 4px 0;font-size:0.9em;`;
+    const parts = [
+      `<p style="${s.p}color:${report.warn.length ? COLOR_WARN_LINE : COLOR_ON};font-weight:bold;">${escapeHtml(
+        t(report.warn.length ? 'check.problems' : 'check.clean', lang, {
+          count: report.warn.length,
+        })
+      )}</p>`,
+    ];
+    if (report.warn.length) {
+      parts.push(handoutSection(t('check.sections.problems', lang, { count: report.warn.length })));
+      parts.push(...report.warn.map(warningBox));
+    }
+    // A section with nothing in it (the template when its handout is missing)
+    // is left out.
+    if (report.templateLines.length) {
+      parts.push(handoutSection(t('check.sections.template', lang)));
+      parts.push(...report.templateLines.map((l) => p(l)));
+    }
+    if (report.lines.length) {
+      parts.push(handoutSection(t('check.sections.sheets', lang)));
+      parts.push(...report.lines.map((l) => p(l)));
+    }
+    parts.push(handoutSection(t('check.sections.tokens', lang)));
+    if (!report.runs.length) {
+      parts.push(p(t('check.selectHint', lang)));
+    }
+    report.runs.forEach((run, i) => {
+      parts.push(`<h3 style="${s.h3}">${escapeHtml(run.label)}</h3>`);
       if (!run.rows) {
         parts.push(p(run.error));
-        continue;
+        return;
       }
-      const head = ['attribute', 'field', 'value', 'status']
-        .map((k) => `<th style="${th}">${escapeHtml(t(`check.columns.${k}`, lang))}</th>`)
-        .join('');
-      const body = run.rows
-        .map((r) => {
-          const seen = report.survey.characters
-            ? report.survey.attrs.get(r.label.replace(/\|max$/, '').toLowerCase())
-            : null;
-          const notes = [t(`check.status.${r.status}`, lang)];
-          if (r.status === 'change') {
-            notes.push(t('check.was', lang, { value: r.old ?? '' }));
-          }
-          if (report.survey.characters && !seen) {
-            notes.push(t('check.status.unseen', lang));
-          }
-          if (seen?.formula) {
-            notes.push(t('check.status.formula', lang));
-          }
-          return `<tr>${[r.label, r.field, r.value.slice(0, 200), notes.join('; ')]
-            .map((c) => `<td style="${td}">${escapeHtml(c)}</td>`)
-            .join('')}</tr>`;
-        })
-        .join('');
+      const summary = report.tokenLines[i];
+      if (summary) {
+        parts.push(p(summary, muted));
+      }
+      const rows = run.rows.map((r) => {
+        const seen = report.survey.characters
+          ? report.survey.attrs.get(r.label.replace(/\|max$/, '').toLowerCase())
+          : null;
+        const notes = [t(`check.status.${r.status}`, lang)];
+        if (r.status === 'change') {
+          notes.push(t('check.was', lang, { value: r.old ?? '' }));
+        }
+        if (report.survey.characters && !seen) {
+          notes.push(t('check.status.unseen', lang));
+        }
+        if (seen?.formula) {
+          notes.push(t('check.status.formula', lang));
+        }
+        return [
+          `<code style="${s.code}">${escapeHtml(r.label)}</code>`,
+          escapeHtml(r.field),
+          escapeHtml(r.value.slice(0, 200)),
+          escapeHtml(notes.join('; ')),
+        ];
+      });
       parts.push(
-        `<table style="width:100%;border-collapse:collapse;font-size:0.9em;"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`
+        handoutTable(
+          ['attribute', 'field', 'value', 'status'].map((k) => t(`check.columns.${k}`, lang)),
+          rows
+        )
       );
-    }
-    const html = `<div style="background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:12px 16px;font-family:Arial,sans-serif;line-height:1.4;">${parts.join('')}<p style="color:${COLOR_MUTED};font-size:0.85em;">${escapeHtml(t('check.footer', lang))}</p></div>`;
+    });
+    const html = handoutPage(
+      lang,
+      `${t('check.title', lang)} • v${SCRIPT_VERSION}`,
+      parts.join(''),
+      t('check.footer', lang)
+    );
     const [found] = findObjs({ _type: 'handout', name: HANDOUT_CHECK_NAME });
     const handout =
       found ||
@@ -15204,6 +15407,7 @@ treasure = other_items_treasure`;
       if (!creature) {
         runs.push({ label, error: t('errors.noStatblock', lang) });
         warn.push(`${label}: ${t('errors.noStatblock', lang)}`);
+        tokenLines.push(null);
         continue;
       }
       const run = dryRun(creature, profile.map, charId);
@@ -15225,16 +15429,7 @@ treasure = other_items_treasure`;
       tokenLines.push({ label, text: bits.join(' · ') });
     }
     const handout = writeCheckHandout(
-      {
-        lines: [
-          ...warn,
-          ...templateLines,
-          ...lines,
-          ...tokenLines.map((l) => `${l.label}: ${l.text}`),
-        ],
-        runs,
-        survey,
-      },
+      { warn, templateLines, lines, tokenLines: tokenLines.map((l) => l?.text), runs, survey },
       lang
     );
     const body = [];
@@ -15242,17 +15437,22 @@ treasure = other_items_treasure`;
       body.push(buildSectionLabel(t('check.sections.problems', lang, { count: warn.length })));
       body.push(...warn.map(warningBox));
     }
-    body.push(buildSectionLabel(t('check.sections.template', lang)));
-    body.push(...templateLines.map(noteLine));
-    body.push(buildSectionLabel(t('check.sections.sheets', lang)));
-    body.push(...lines.map(noteLine));
+    if (templateLines.length) {
+      body.push(buildSectionLabel(t('check.sections.template', lang)));
+      body.push(...templateLines.map(noteLine));
+    }
+    if (lines.length) {
+      body.push(buildSectionLabel(t('check.sections.sheets', lang)));
+      body.push(...lines.map(noteLine));
+    }
     body.push(buildSectionLabel(t('check.sections.tokens', lang)));
     if (!tokens.length) {
       body.push(noteLine(t('check.selectHint', lang)));
     }
-    body.push(...tokenLines.slice(0, TOKEN_LIMIT).map((l) => tokenRow(l.label, l.text)));
-    if (tokenLines.length > TOKEN_LIMIT) {
-      body.push(noteLine(t('check.moreTokens', lang, { count: tokenLines.length - TOKEN_LIMIT })));
+    const shown = tokenLines.filter(Boolean);
+    body.push(...shown.slice(0, TOKEN_LIMIT).map((l) => tokenRow(l.label, l.text)));
+    if (shown.length > TOKEN_LIMIT) {
+      body.push(noteLine(t('check.moreTokens', lang, { count: shown.length - TOKEN_LIMIT })));
     }
     body.push(buildDivider());
     body.push(
@@ -15276,40 +15476,34 @@ treasure = other_items_treasure`;
   // every start and when the language changes, so they always match the
   // installed version.
 
-  const STYLE = {
-    outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
-    header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
-    h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
-    subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
-    // Section headers match the Command Deck's (STYLE.section).
-    h2: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:16px 0 6px 0;font-size:1.15em;line-height:1.4;`,
-    p: `color:${COLOR_TEXT};margin:6px 0;`,
-    li: `color:${COLOR_TEXT};margin:3px 0;`,
-    table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
-    th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
-    td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
-    code: 'font-family:monospace;color:#d9c2ff;',
-    link: `color:${COLOR_ACCENT};`,
-    footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:${COLOR_BUTTON2_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON2_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
-    section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
-    desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
-  };
+  const STYLE = HANDOUT_STYLE;
+  const table = handoutTable;
 
   /**
-   * Builds a table.
+   * Turns text into something safe inside a roll query option.
    *
-   * @param {string[]} headings Column headings (escaped here).
-   * @param {string[][]} rows Row cells (trusted HTML).
-   * @returns {string} HTML string.
+   * @param {string} text Text.
+   * @returns {string} Text without characters a query would split on.
    */
-  function table(headings, rows) {
-    const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
-    const body = rows
-      .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
-      .join('');
-    return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  function queryText(text) {
+    return toText(text)
+      .replaceAll(/[|,{}]/g, ' ')
+      .replaceAll(/\s+/g, ' ')
+      .trim();
+  }
+
+  /**
+   * Builds the command that copies a built-in sheet template into a handout,
+   * with queries for the template and the new handout's name.
+   *
+   * @param {string} lang Locale.
+   * @returns {string} Command.
+   */
+  function templateCommand(lang) {
+    const sheets = Object.entries(TEMPLATES)
+      .map(([key, def]) => `${queryText(def.name)},${key}`)
+      .join('|');
+    return `${COMMAND} template ?{${queryText(t('prompts.template', lang))}|${sheets}} ?{${queryText(t('prompts.templateName', lang))}|${queryText(t('prompts.templateDefault', lang))}}`;
   }
 
   /**
@@ -15428,6 +15622,8 @@ skip npc_dr</pre>
     const tr = (key, vars) => t(key, lang, vars);
     const btn = (key, cmd, dark = false) =>
       `<a href="${escapeHtml(`${COMMAND} ${cmd}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
+    const btnRaw = (key, command, dark = false) =>
+      `<a href="${escapeHtml(command)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
     const group = (titleKey, descKey, buttons) =>
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
     const q = (key) => `?{${tr(key).replaceAll(/[|,{}]/g, ' ')}}`;
@@ -15439,6 +15635,7 @@ skip npc_dr</pre>
     </div>
     ${group('deck.importTitle', 'deck.importDesc', [btn('importSelected', ''), btn('importNamed', `--name ${q('prompts.name')}`, true), btn('importHandout', `--from-handout ${q('prompts.handout')}`, true)])}
     ${group('deck.updateTitle', 'deck.updateDesc', [btn('update', '--update')])}
+    ${group('deck.templatesTitle', 'deck.templatesDesc', [btnRaw('copyTemplate', templateCommand(lang), true), btn('check', 'check', true)])}
     ${group('deck.menuTitle', 'deck.menuDesc', [btn('menu', 'menu'), btn('settings', 'config', true), btn('help', 'help', true)])}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
@@ -15511,19 +15708,6 @@ skip npc_dr</pre>
     ],
     ['cards', ['rollsTo', 'cardStyle', 'critConfirm', 'links']],
   ];
-
-  /**
-   * Turns text into something safe inside a roll query option.
-   *
-   * @param {string} text Text.
-   * @returns {string} Text without characters a query would split on.
-   */
-  function queryText(text) {
-    return toText(text)
-      .replaceAll(/[|,{}]/g, ' ')
-      .replaceAll(/\s+/g, ' ')
-      .trim();
-  }
 
   /**
    * Lists the profile handouts in the game.
@@ -15610,20 +15794,6 @@ skip npc_dr</pre>
   }
 
   /**
-   * Builds the command that copies a built-in sheet template into a handout,
-   * with queries for the template and the new handout's name.
-   *
-   * @param {string} lang Locale.
-   * @returns {string} Command.
-   */
-  function templateCommand(lang) {
-    const sheets = Object.entries(TEMPLATES)
-      .map(([key, def]) => `${queryText(def.name)},${key}`)
-      .join('|');
-    return `${COMMAND} template ?{${queryText(t('prompts.template', lang))}|${sheets}} ?{${queryText(t('prompts.templateName', lang))}|${queryText(t('prompts.templateDefault', lang))}}`;
-  }
-
-  /**
    * Sends the main menu.
    *
    * @param {string} playerId GM's player ID.
@@ -15635,6 +15805,7 @@ skip npc_dr</pre>
     const handoutQuery = `?{${queryText(t('prompts.handout', lang))}}`;
     whisper(playerId, t('titles.menu', lang), [
       noteLine(t('menu.intro', lang)),
+      buildSectionLabel(t('deck.importTitle', lang)),
       buildButton(t('buttons.importSelected', lang), COMMAND),
       buildSecondaryButton(
         t('buttons.importNamed', lang),
@@ -15644,13 +15815,16 @@ skip npc_dr</pre>
         t('buttons.importHandout', lang),
         `${COMMAND} --from-handout ${handoutQuery}`
       ),
+      buildSectionLabel(t('deck.updateTitle', lang)),
       buildSecondaryButton(t('buttons.update', lang), `${COMMAND} --update`),
-      buildDivider(),
-      buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} config`),
+      buildSectionLabel(t('deck.templatesTitle', lang)),
       buildSecondaryButton(t('buttons.copyTemplate', lang), templateCommand(lang)),
       buildSecondaryButton(t('buttons.check', lang), `${COMMAND} check`),
+      buildSectionLabel(t('menu.settingsTitle', lang)),
+      buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} config`),
       buildSecondaryButton(t('buttons.help', lang), `${COMMAND} help`),
       help ? buildSecondaryButton(t('buttons.helpHandout', lang), help) : '',
+      buildDivider(),
       noteLine(t('menu.version', lang, { version: SCRIPT_VERSION })),
     ]);
   }
@@ -15693,7 +15867,7 @@ skip npc_dr</pre>
   function showHelp(playerId) {
     const lang = getLang();
     const help = helpHandoutLink();
-    const parts = [];
+    const parts = [buildSectionLabel(t('handout.commands.title', lang))];
     for (const [args, key] of COMMAND_LIST) {
       parts.push(
         `<div style="margin:3px 0"><code>${`${COMMAND} ${args}`.trim().replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</code></div>`
