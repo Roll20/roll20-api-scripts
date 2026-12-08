@@ -1,0 +1,86 @@
+// Dice tray handouts (plan §3.6), laid out like Roll20's Dice Roller: a row
+// per die, a column per number of dice. Roll20's roller has no Super-Secret
+// tab, so the GM's Super-Secret tray is the main one; the players' Secret tray
+// is only shared when the GM allows it.
+//
+// Handout links run as whoever clicks them, so the Mod knows who rolled.
+
+import {
+  COMMAND,
+  HANDOUT_SUPER_TRAY_NAME,
+  HANDOUT_TRAY_NAME,
+  MODE_SECRET,
+  MODE_SUPER,
+  SCRIPT_NAME,
+  SCRIPT_VERSION,
+  TRAY_COUNTS,
+  TRAY_DICE,
+} from './constants.js';
+import { getDirectionStyle } from './i18n.js';
+import { STYLE, handoutButton, upsertHandout } from './handouts.js';
+import { getConfig } from './state.js';
+import { tr } from './text.js';
+import { escapeHtml, queryText } from './utils.js';
+
+/**
+ * Builds one tray.
+ *
+ * @param {string} mode sr or ssr.
+ * @returns {string} HTML.
+ */
+export function buildTrayHtml(mode) {
+  const lang = getConfig().language;
+  const flag = `--${mode}`;
+  const cell = (label, expr) =>
+    `<td style="${STYLE.tdCenter}"><a href="${escapeHtml(`${COMMAND} dice ${expr} ${flag}`)}" style="${STYLE.cell}">${escapeHtml(label)}</a></td>`;
+  const head = `<tr><th style="${STYLE.th}"></th>${TRAY_COUNTS.map((n) => `<th style="${STYLE.th};text-align:center">${n}</th>`).join('')}</tr>`;
+  const rows = TRAY_DICE.map(
+    (sides) =>
+      `<tr><th style="${STYLE.th}">D${sides}</th>${TRAY_COUNTS.map((n) => cell(`${n}d${sides}`, `${n}d${sides}`)).join('')}</tr>`
+  ).join('');
+  const mod = queryText(tr('prompts.modifier'));
+  const extra = `<tr><th style="${STYLE.th}">D20</th>${cell(tr('tray.advantage'), '2d20kh1')}${cell(tr('tray.disadvantage'), '2d20kl1')}${cell(tr('tray.modifier'), `1d20+?{${mod}|0}`)}<td style="${STYLE.tdCenter}" colspan="3"></td></tr>`;
+  const custom = handoutButton(
+    tr('tray.custom'),
+    `${COMMAND} dice ?{${queryText(tr('prompts.dice'))}|1d20} ${flag}`,
+    true
+  );
+  const selected = ['save', 'ability', 'skill', 'other']
+    .map((g) => handoutButton(tr(`groups.${g}`), `${COMMAND} pick ${g} --selected`, true))
+    .join('');
+  const title = tr(mode === MODE_SUPER ? 'tray.superTitle' : 'tray.title');
+  const intro = tr(mode === MODE_SUPER ? 'tray.superIntro' : 'tray.intro');
+  return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    <div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${SCRIPT_NAME} ${SCRIPT_VERSION}</p></div>
+    <p style="${STYLE.p}">${escapeHtml(intro)}</p>
+    <table style="${STYLE.table};table-layout:fixed">${head}${rows}${extra}</table>
+    <div>${custom}</div>
+    <div style="${STYLE.section}">${escapeHtml(tr('tray.forSelected'))}</div>
+    <div>${selected}</div>
+  </div>`;
+}
+
+/**
+ * Builds or rebuilds both trays. The Secret tray is in players' journals only
+ * when the GM allows it.
+ *
+ * @returns {{superTray: object|null, tray: object|null}} The handouts.
+ */
+export function buildTrays() {
+  const superTray = upsertHandout(HANDOUT_SUPER_TRAY_NAME, buildTrayHtml(MODE_SUPER));
+  const tray = upsertHandout(HANDOUT_TRAY_NAME, buildTrayHtml(MODE_SECRET), {
+    players: getConfig().playerTray,
+  });
+  return { superTray, tray };
+}
+
+/**
+ * Updates who sees the Secret tray after the setting changes.
+ *
+ * @returns {void}
+ */
+export function refreshTrayAccess() {
+  if (findObjs({ _type: 'handout', name: HANDOUT_TRAY_NAME }).length) {
+    buildTrays();
+  }
+}
