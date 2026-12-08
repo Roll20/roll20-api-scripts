@@ -33,7 +33,7 @@
     "3.13.2",
     "3.13.3"
   ],
-  "description": "# It's a Trap!\r\rHide traps, secret doors and other surprises on the GM layer. When a token moves through a trap's trigger, the trap goes off: it stops the token, shows a message, plays sounds and effects, changes scenery and hands each victim to a **trap theme** for attacks, saves and damage. As tokens move, the theme lets characters spot traps passively.\r\r**Version 4.0.0** is a rewrite of Ada Lindberg's 3.13 for Jumpgate. Existing traps keep their settings, and trap themes written for 3.x keep working.\r\r* **TrapMaker** card for every setting, checked before it is saved. Damaged GM notes are reported and the last good settings can be put back.\r* Trigger lines and activation shapes are checked: same page, filled and closed.\r* Sound, effects, scenery, chained traps and once-only commands run **once per activation**, not once per victim.\r* **Targets** for TokenMod and API commands: each victim, once, the token that set it off, the trap or chosen tokens; victim commands can wait for hit, miss or save results.\r* **Scenery actions**: hide, show or turn tokens to another side (a rope bridge breaks once).\r* **Re-arm** and **Reset Detection** put the map back so a trap can go off or be spotted again. Reveal artwork keeps the trap armed.\r* Delays survive sandbox restarts; chained traps cannot loop.\r* Companion Mods: TokenMod, TaskAutomation, Condition Tracker, Locksmith, ScriptCards, Areas of Effect and KABOOM.\r* Events and functions for other Mods: `ItsATrap.activate`, `ItsATrap.on('activated'|'outcome')`, `ItsATrap.rearm`.\r* Help and Command Deck handouts, in 24 languages.\r\r## Getting started\r\rSelect a token and click the **TrapMaker** macro (or type `!itsatrap trapmaker`). Type `!itsatrap` for the menu. The **It's a Trap! - Help** handout explains every setting.\r\rInstall a trap theme for your game system to roll attacks, saves and passive searches.",
+  "description": "# It's a Trap!\r\rHide traps, secret doors and other surprises on the GM layer. When a token moves through a trap's trigger, the trap goes off: it stops the token, shows a message, plays sounds and effects, changes scenery and hands each victim to a **trap theme** for attacks, saves and damage. As tokens move, the theme lets characters spot traps passively.\r\r**Version 4.0.0** is a rewrite of Ada Lindberg's 3.13 for Jumpgate. Existing traps keep their settings, and trap themes written for 3.x keep working.\r\r* **TrapMaker** card for every setting, checked before it is saved. Damaged GM notes are reported and the last good settings can be put back.\r* Trigger lines and activation shapes are checked: same page, filled and closed.\r* Sound, effects, scenery, chained traps and once-only commands run **once per activation**, not once per victim.\r* **Targets** for TokenMod and API commands: each victim, once, the token that set it off, the trap or chosen tokens; victim commands can wait for hit, miss or save results.\r* **Scenery actions**: hide, show or turn tokens to another side (a rope bridge breaks once).\r* **Re-arm** and **Reset Detection** put the map back so a trap can go off or be spotted again. Reveal artwork keeps the trap armed.\r* Delays survive sandbox restarts; chained traps cannot loop.\r* **Built-in trap themes** for D&D 5E (2014 and 2024 sheets), Pathfinder, Starfinder, D&D 3.5, Gamma World 7E, Roleplaying is Magic 4E, Burn Bryte and World of Darkness (classic).\r* Companion Mods: TokenMod, TaskAutomation, Condition Tracker, Locksmith, ScriptCards, Areas of Effect and KABOOM.\r* Events and functions for other Mods: `ItsATrap.activate`, `ItsATrap.on('activated'|'outcome')`, `ItsATrap.rearm`.\r* Help and Command Deck handouts, in 24 languages.\r\r## Getting started\r\rSelect a token and click the **TrapMaker** macro (or type `!itsatrap trapmaker`). Type `!itsatrap` for the menu. The **It's a Trap! - Help** handout explains every setting.\r\rChoose your game system in the **Trap Theme** option, here or later in the settings card, so traps roll attacks, saves and passive searches. Without one, traps only show their message.",
   "authors": "Ada Lindberg, The Aaron, MidNiteShadow7",
   "roll20userid": "46544,16506286",
   "useroptions": [
@@ -137,6 +137,7 @@
     "HTML Builder",
     "Token Collisions",
     "Path Math",
+    "Matrix Math",
     "Vector Math"
   ],
   "modifies": {
@@ -162,7 +163,5 @@
     "jukeboxtrack.playing": "write",
     "state.ItsATrap": "read,write"
   },
-  "conflicts": [
-    "Blood and Honor"
-  ]
+  "conflicts": []
 }

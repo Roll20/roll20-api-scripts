@@ -34,6 +34,8 @@ A rewrite of Ada Lindberg's It's a Trap! 3.13 for Jumpgate, built from ES module
 
 - The TrapMaker macro sends `!itsatrap trapmaker` and is created for every GM.
 - Trap messages set their text colours as well as their backgrounds, so they read in Roll20's light and dark modes. A save shown only to the GM is boxed like the trap message (`gmRow` in `TrapTheme.css`).
+- Matrix Math is listed as a dependency, as Token Collisions and Path Math need it.
+- No longer marked as conflicting with Blood and Honor. Blood and Honor 1.0 leaves its blood on the Map layer, which traps ignore.
 
 ### Removed
 
