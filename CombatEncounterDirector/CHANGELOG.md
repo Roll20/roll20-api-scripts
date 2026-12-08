@@ -23,7 +23,7 @@ Nothing changes for games without Blood and Honor.
 - `!ced blood clear page` and `!ced blood clear all` clear the blood directly; a **Clear blood** button is added to Reset & Recovery in the Command Deck.
 - Automated tests (`npm test`) for the above.
 
-## [1.0.2] - 2026-11-02
+## [1.0.2] - 2026-11-04
 
 ### Added
 
@@ -63,7 +63,7 @@ Technical details of this release are in `DEVELOPERS.md`.
 
 - If a conflicting Director mod is installed, using `!director` now warns the GM to use `!ced`.
 
-## [1.0.0] - 2026-06-06
+## [1.0.0] - 2026-06-09
 
 Initial release.
 
