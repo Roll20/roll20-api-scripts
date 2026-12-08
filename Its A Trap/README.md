@@ -8,7 +8,7 @@ A Roll20 Mod that hides traps, secret doors and other surprises on the GM layer.
 
 ## Installation
 
-1. Install **It's a Trap!** from the Roll20 One-Click library. One-Click also installs what it needs: Token Collisions, Path Math, Vector Math, Matrix Math and HTML Builder.
+1. Install **It's a Trap!** from the Roll20 One-Click library. One-Click also installs what it needs: Token Collisions, Path Math, Vector Math, Matrix Math, HTML Builder and Character Sheet Utils.
 2. Choose your game's trap theme: **Trap theme** in the One-Click options, or later in the settings card (see [Trap themes](#trap-themes)). Without one, traps only show their message.
 3. Save. It's a Trap! creates:
    - the **TrapMaker** macro for every GM (tick **In Bar** to show it),
