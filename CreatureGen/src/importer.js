@@ -181,10 +181,14 @@ async function updateToken(token, options) {
   const hp = creature.hp.hp;
   fillCharacter(character, creature, { hp, lang: options.lang, profile: options.profile });
   const bar = settings.hpBar === 'none' ? null : `bar${settings.hpBar}_value`;
+  // A wounded token keeps its hit points; one at full health stays at full.
   const before = bar ? Number(token.get(bar)) : NaN;
+  const beforeMax = bar ? Number(token.get(bar.replace('_value', '_max'))) : NaN;
+  const wasFull = Number.isFinite(beforeMax) && before >= beforeMax;
   setUpToken(token, creature, settings, { charId: character.id, hp });
   if (
     bar &&
+    !wasFull &&
     Number.isFinite(before) &&
     typeof hp === 'number' &&
     before <= hp &&

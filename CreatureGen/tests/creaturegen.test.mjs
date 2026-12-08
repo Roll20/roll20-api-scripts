@@ -446,6 +446,14 @@ describe('--update', () => {
     assert.equal(names.filter((n) => n === 'Init').length, 1);
     assert.ok(names.includes('Mine'));
   });
+  it('keeps a token at full health at full when the hit points change', async () => {
+    const { api, token, character } = await imported('orc');
+    assert.equal(token.attrs.bar1_value, 6);
+    character.set('gmnotes', asGmNotes(statblock('orc').replace('hp 6', 'hp 9')));
+    await run(api, '!creaturegen --update', [token]);
+    assert.equal(token.attrs.bar1_max, 9);
+    assert.equal(token.attrs.bar1_value, 9);
+  });
 });
 
 describe('settings and menus', () => {
