@@ -72,15 +72,16 @@ A quick reference for where to find each feature in the source.
 
 ## Commands, Menus and Handouts
 
-| Task                      | File                  | Key function                                        |
-| ------------------------- | --------------------- | --------------------------------------------------- |
-| Parse and route commands  | `src/commands.js`     | `parseCommand`, `handleChat`                        |
-| Menu and settings cards   | `src/menu.js`         | `showMenu`, `showSettings`, `showHelp`              |
-| Command list              | `src/constants.js`    | `COMMAND_LIST`                                      |
-| Settings and their limits | `src/state.js`        | `checkSetting`, `setSetting`                        |
-| Help and Command Deck     | `src/journals.js`     | `buildHelpHtml`, `buildDeckHtml`, `installHandouts` |
-| Chat cards and buttons    | `src/chat.js`         | `whisper`, `buildCard`, `buildButton`               |
-| Text in each language     | `src/locales/locale/` | `en-US.js` is the source                            |
+| Task                              | File                  | Key function                                        |
+| --------------------------------- | --------------------- | --------------------------------------------------- |
+| Parse and route commands          | `src/commands.js`     | `parseCommand`, `handleChat`                        |
+| Menu and settings cards           | `src/menu.js`         | `showMenu`, `showSettings`, `showHelp`              |
+| Command list                      | `src/constants.js`    | `COMMAND_LIST`                                      |
+| Settings and their limits         | `src/state.js`        | `checkSetting`, `setSetting`                        |
+| Help and Command Deck             | `src/journals.js`     | `buildHelpHtml`, `buildDeckHtml`, `installHandouts` |
+| Chat cards and buttons            | `src/chat.js`         | `whisper`, `buildCard`, `buildButton`               |
+| Shared handout and section styles | `src/styles.js`       | `HANDOUT_STYLE`, `SECTION_BAND`, `handoutPage`      |
+| Text in each language             | `src/locales/locale/` | `en-US.js` is the source                            |
 
 ## Tests
 

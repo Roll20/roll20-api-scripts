@@ -10,6 +10,7 @@ export default {
     intro:
       'Liitä Pathfinder-statblokki tokenin GM-muistiinpanoihin, valitse token ja tuo se.',
     version: 'Versio {version}',
+    settingsTitle: 'Asetukset ja ohje',
   },
   sections: {
     general: 'Yleiset',
@@ -306,6 +307,8 @@ export default {
     importDesc: 'Valitse tokenit, joiden GM-muistiinpanoissa on statblokki.',
     updateTitle: 'Päivitys',
     updateDesc: 'Valitse tokenit, joiden hahmojen statblokkeja olet muokannut.',
+    templatesTitle: 'Lomakepohjat',
+    templatesDesc: 'Kopioi sisäänrakennettu pohja muokattavaksi tai tarkista valittu pohja kirjoittamatta mitään.',
     menuTitle: 'Valikko ja asetukset',
     menuDesc: 'Valikko, asetukset ja komentoluettelo.',
     footer: 'Kaikki selitetään monisteessa ”{help}”.',

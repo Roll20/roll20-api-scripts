@@ -10,6 +10,7 @@ export default {
     intro:
       'Enganxa un bloc d’estadístiques de Pathfinder a les notes del DJ d’una fitxa, selecciona la fitxa i importa’l.',
     version: 'Versió {version}',
+    settingsTitle: 'Configuració i ajuda',
   },
   sections: {
     general: 'General',
@@ -305,6 +306,8 @@ export default {
     importDesc: 'Selecciona fitxes amb un bloc d’estadístiques a les notes del DJ.',
     updateTitle: 'Actualitza',
     updateDesc: 'Selecciona fitxes amb diaris el bloc dels quals has editat.',
+    templatesTitle: 'Plantilles de full',
+    templatesDesc: 'Copia una plantilla integrada per canviar-la, o comprova la triada sense escriure res.',
     menuTitle: 'Menú i configuració',
     menuDesc: 'El menú, la configuració i la llista d’ordres.',
     footer: 'Tot s’explica al document «{help}».',

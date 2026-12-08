@@ -10,6 +10,7 @@ export default {
     intro:
       'Pega un bloque de estadísticas de Pathfinder en las notas del DJ de una ficha, selecciona la ficha e impórtala.',
     version: 'Versión {version}',
+    settingsTitle: 'Ajustes y ayuda',
   },
   sections: {
     general: 'General',
@@ -307,6 +308,8 @@ export default {
     importDesc: 'Selecciona fichas con un bloque de estadísticas en sus notas del DJ.',
     updateTitle: 'Actualizar',
     updateDesc: 'Selecciona fichas cuyo bloque de estadísticas del diario hayas editado.',
+    templatesTitle: 'Plantillas de hoja',
+    templatesDesc: 'Copia una plantilla integrada para cambiarla, o comprueba la elegida sin escribir nada.',
     menuTitle: 'Menú y ajustes',
     menuDesc: 'El menú, los ajustes y la lista de comandos.',
     footer: 'Todo se explica en el folleto «{help}».',

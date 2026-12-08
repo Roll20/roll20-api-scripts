@@ -10,6 +10,7 @@ export default {
     intro:
       'Indsæt en Pathfinder-statblok i et tokens GM-noter, vælg tokenet, og importér det.',
     version: 'Version {version}',
+    settingsTitle: 'Indstillinger og hjælp',
   },
   sections: {
     general: 'Generelt',
@@ -306,6 +307,8 @@ export default {
     importDesc: 'Vælg tokens med en statblok i deres GM-noter.',
     updateTitle: 'Opdatér',
     updateDesc: 'Vælg tokens, hvis karakterers statblokke du har redigeret.',
+    templatesTitle: 'Arkskabeloner',
+    templatesDesc: 'Kopiér en indbygget skabelon for at ændre den, eller tjek den valgte uden at skrive noget.',
     menuTitle: 'Menu og indstillinger',
     menuDesc: 'Menuen, indstillingerne og kommandolisten.',
     footer: 'Alt er forklaret i handoutet »{help}«.',

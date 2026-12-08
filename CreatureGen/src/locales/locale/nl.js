@@ -10,6 +10,7 @@ export default {
     intro:
       'Plak een Pathfinder-statblok in de GM-notities van een token, selecteer de token en importeer hem.',
     version: 'Versie {version}',
+    settingsTitle: 'Instellingen en hulp',
   },
   sections: {
     general: 'Algemeen',
@@ -306,6 +307,8 @@ export default {
     importDesc: 'Selecteer tokens met een statblok in hun GM-notities.',
     updateTitle: 'Bijwerken',
     updateDesc: 'Selecteer tokens waarvan je het statblok van het personage hebt bewerkt.',
+    templatesTitle: 'Bladsjablonen',
+    templatesDesc: 'Kopieer een ingebouwd sjabloon om het aan te passen, of controleer het gekozen sjabloon zonder iets te schrijven.',
     menuTitle: 'Menu en instellingen',
     menuDesc: 'Het menu, de instellingen en de lijst met commando’s.',
     footer: 'Alles wordt uitgelegd in de handout ‘{help}’.',

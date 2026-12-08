@@ -10,6 +10,7 @@ export default {
     intro:
       'Paste a Pathfinder statblock into a token’s GM notes, select the token, then import it.',
     version: 'Version {version}',
+    settingsTitle: 'Settings and help',
   },
   sections: {
     general: 'General',
@@ -305,6 +306,9 @@ export default {
     importDesc: 'Select tokens with a statblock in their GM notes.',
     updateTitle: 'Update',
     updateDesc: 'Select tokens whose journals’ statblocks you have edited.',
+    templatesTitle: 'Sheet templates',
+    templatesDesc:
+      'Copy a built-in template to change it, or check the chosen one without writing anything.',
     menuTitle: 'Menu and settings',
     menuDesc: 'The menu, the settings and the command list.',
     footer: 'Everything is explained in the "{help}" handout.',

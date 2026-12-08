@@ -10,6 +10,7 @@ export default {
     intro:
       'Illessz be egy Pathfinder statblokkot egy token KM-jegyzetébe, jelöld ki a tokent, majd importáld.',
     version: 'Verzió: {version}',
+    settingsTitle: 'Beállítások és súgó',
   },
   sections: {
     general: 'Általános',
@@ -305,6 +306,8 @@ export default {
     importDesc: 'Jelölj ki olyan tokeneket, amelyek KM-jegyzetében statblokk van.',
     updateTitle: 'Frissítés',
     updateDesc: 'Jelölj ki olyan tokeneket, amelyek naplójában szerkesztetted a statblokkot.',
+    templatesTitle: 'Lapsablonok',
+    templatesDesc: 'Másold le a beépített sablont a módosításhoz, vagy ellenőrizd a kiválasztottat úgy, hogy semmi sem íródik.',
     menuTitle: 'Menü és beállítások',
     menuDesc: 'A menü, a beállítások és a parancslista.',
     footer: 'Minden el van magyarázva a(z) „{help}” kéziratban.',

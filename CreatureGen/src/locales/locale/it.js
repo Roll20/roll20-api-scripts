@@ -10,6 +10,7 @@ export default {
     intro:
       'Incolla il blocco statistiche Pathfinder nelle note del GM di un token, seleziona il token e poi importalo.',
     version: 'Versione {version}',
+    settingsTitle: 'Impostazioni e aiuto',
   },
   sections: {
     general: 'Generale',
@@ -305,6 +306,8 @@ export default {
     importDesc: 'Seleziona dei token con un blocco statistiche nelle note del GM.',
     updateTitle: 'Aggiorna',
     updateDesc: 'Seleziona dei token di cui hai modificato il blocco statistiche nel diario.',
+    templatesTitle: 'Modelli di scheda',
+    templatesDesc: 'Copia un modello integrato per modificarlo, o verifica quello scelto senza scrivere nulla.',
     menuTitle: 'Menu e impostazioni',
     menuDesc: 'Il menu, le impostazioni e l’elenco dei comandi.',
     footer: 'Tutto è spiegato nella dispensa «{help}».',

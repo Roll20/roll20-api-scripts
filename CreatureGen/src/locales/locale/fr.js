@@ -10,6 +10,7 @@ export default {
     intro:
       'Collez un profil Pathfinder dans les notes du MJ d’un jeton, sélectionnez le jeton, puis importez-le.',
     version: 'Version {version}',
+    settingsTitle: 'Paramètres et aide',
   },
   sections: {
     general: 'Général',
@@ -307,6 +308,8 @@ export default {
     importDesc: 'Sélectionnez des jetons avec un profil dans leurs notes du MJ.',
     updateTitle: 'Mettre à jour',
     updateDesc: 'Sélectionnez des jetons dont vous avez modifié le profil du personnage.',
+    templatesTitle: 'Modèles de fiche',
+    templatesDesc: 'Copiez un modèle intégré pour le modifier, ou vérifiez celui choisi sans rien écrire.',
     menuTitle: 'Menu et paramètres',
     menuDesc: 'Le menu, les paramètres et la liste des commandes.',
     footer: 'Tout est expliqué dans l’aide de jeu « {help} ».',

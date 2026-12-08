@@ -10,6 +10,7 @@ export default {
     intro:
       'Bir Pathfinder istatistik bloğunu bir token’ın GM notlarına yapıştırın, token’ı seçin ve içe aktarın.',
     version: 'Sürüm {version}',
+    settingsTitle: 'Ayarlar ve yardım',
   },
   sections: {
     general: 'Genel',
@@ -305,6 +306,8 @@ export default {
     importDesc: 'GM notlarında istatistik bloğu olan token’ları seçin.',
     updateTitle: 'Güncelle',
     updateDesc: 'Günlük kayıtlarının istatistik bloklarını düzenlediğiniz token’ları seçin.',
+    templatesTitle: 'Sayfa şablonları',
+    templatesDesc: 'Değiştirmek için yerleşik bir şablonu kopyalayın ya da hiçbir şey yazmadan seçili şablonu denetleyin.',
     menuTitle: 'Menü ve ayarlar',
     menuDesc: 'Menü, ayarlar ve komut listesi.',
     footer: 'Her şey “{help}” belgesinde açıklanıyor.',

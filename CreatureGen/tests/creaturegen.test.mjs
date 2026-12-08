@@ -300,7 +300,10 @@ describe('importing', () => {
     assert.match(second, /skills it lacks left alone/);
     const report = api.ofType('handout').find((h) => h.attrs.name === 'CreatureGen - Check');
     assert.ok(report);
-    assert.match(report.attrs.notes, /<td[^>]*>strength<\/td><td[^>]*>str<\/td><td[^>]*>17<\/td>/);
+    assert.match(
+      report.attrs.notes,
+      /<td[^>]*><code[^>]*>strength<\/code><\/td><td[^>]*>str<\/td><td[^>]*>17<\/td>/
+    );
     assert.match(report.attrs.notes, /replaces a sheet formula/);
   });
   it('dry-runs an update: what would change on an imported journal', async () => {

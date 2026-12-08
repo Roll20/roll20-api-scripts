@@ -10,6 +10,7 @@ export default {
     intro:
       'Wklej blok statystyk Pathfinder do notatek MG tokena, zaznacz token, a potem go zaimportuj.',
     version: 'Wersja {version}',
+    settingsTitle: 'Ustawienia i pomoc',
   },
   sections: {
     general: 'Ogólne',
@@ -305,6 +306,8 @@ export default {
     importDesc: 'Zaznacz tokeny z blokiem statystyk w notatkach MG.',
     updateTitle: 'Aktualizacja',
     updateDesc: 'Zaznacz tokeny, których bloki statystyk w dziennikach edytowałeś.',
+    templatesTitle: 'Szablony karty',
+    templatesDesc: 'Skopiuj wbudowany szablon, aby go zmienić, albo sprawdź wybrany bez zapisywania czegokolwiek.',
     menuTitle: 'Menu i ustawienia',
     menuDesc: 'Menu, ustawienia i lista poleceń.',
     footer: 'Wszystko jest wyjaśnione w handoucie „{help}”.',

@@ -10,6 +10,7 @@ export default {
     intro:
       'Pathfinder 능력치 블록을 토큰의 GM 메모에 붙여넣고, 토큰을 선택한 뒤 가져오세요.',
     version: '버전 {version}',
+    settingsTitle: '설정 및 도움말',
   },
   sections: {
     general: '일반',
@@ -305,6 +306,8 @@ export default {
     importDesc: 'GM 메모에 능력치 블록이 있는 토큰을 선택하세요.',
     updateTitle: '업데이트',
     updateDesc: '저널의 능력치 블록을 편집한 토큰을 선택하세요.',
+    templatesTitle: '시트 템플릿',
+    templatesDesc: '기본 제공 템플릿을 복사해 변경하거나, 아무것도 쓰지 않고 선택한 템플릿을 확인합니다.',
     menuTitle: '메뉴와 설정',
     menuDesc: '메뉴, 설정, 명령어 목록.',
     footer: '모든 설명은 “{help}” 핸드아웃에 있습니다.',

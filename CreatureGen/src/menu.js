@@ -19,7 +19,7 @@ import {
 } from './constants.js';
 import { TEMPLATES } from './build/templates.js';
 import { LOCALE_DEFINITIONS, t } from './i18n.js';
-import { helpHandoutLink } from './journals.js';
+import { helpHandoutLink, queryText, templateCommand } from './journals.js';
 import { getLang, getSettings } from './state.js';
 import { toText, truncate } from './utils.js';
 
@@ -32,19 +32,6 @@ export const SETTING_SECTIONS = [
   ],
   ['cards', ['rollsTo', 'cardStyle', 'critConfirm', 'links']],
 ];
-
-/**
- * Turns text into something safe inside a roll query option.
- *
- * @param {string} text Text.
- * @returns {string} Text without characters a query would split on.
- */
-function queryText(text) {
-  return toText(text)
-    .replaceAll(/[|,{}]/g, ' ')
-    .replaceAll(/\s+/g, ' ')
-    .trim();
-}
 
 /**
  * Lists the profile handouts in the game.
@@ -131,20 +118,6 @@ function settingCommand(key, value, lang) {
 }
 
 /**
- * Builds the command that copies a built-in sheet template into a handout,
- * with queries for the template and the new handout's name.
- *
- * @param {string} lang Locale.
- * @returns {string} Command.
- */
-export function templateCommand(lang) {
-  const sheets = Object.entries(TEMPLATES)
-    .map(([key, def]) => `${queryText(def.name)},${key}`)
-    .join('|');
-  return `${COMMAND} template ?{${queryText(t('prompts.template', lang))}|${sheets}} ?{${queryText(t('prompts.templateName', lang))}|${queryText(t('prompts.templateDefault', lang))}}`;
-}
-
-/**
  * Sends the main menu.
  *
  * @param {string} playerId GM's player ID.
@@ -156,6 +129,7 @@ export function showMenu(playerId) {
   const handoutQuery = `?{${queryText(t('prompts.handout', lang))}}`;
   whisper(playerId, t('titles.menu', lang), [
     noteLine(t('menu.intro', lang)),
+    buildSectionLabel(t('deck.importTitle', lang)),
     buildButton(t('buttons.importSelected', lang), COMMAND),
     buildSecondaryButton(
       t('buttons.importNamed', lang),
@@ -165,13 +139,16 @@ export function showMenu(playerId) {
       t('buttons.importHandout', lang),
       `${COMMAND} --from-handout ${handoutQuery}`
     ),
+    buildSectionLabel(t('deck.updateTitle', lang)),
     buildSecondaryButton(t('buttons.update', lang), `${COMMAND} --update`),
-    buildDivider(),
-    buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} config`),
+    buildSectionLabel(t('deck.templatesTitle', lang)),
     buildSecondaryButton(t('buttons.copyTemplate', lang), templateCommand(lang)),
     buildSecondaryButton(t('buttons.check', lang), `${COMMAND} check`),
+    buildSectionLabel(t('menu.settingsTitle', lang)),
+    buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} config`),
     buildSecondaryButton(t('buttons.help', lang), `${COMMAND} help`),
     help ? buildSecondaryButton(t('buttons.helpHandout', lang), help) : '',
+    buildDivider(),
     noteLine(t('menu.version', lang, { version: SCRIPT_VERSION })),
   ]);
 }
@@ -214,7 +191,7 @@ export function showSettings(playerId) {
 export function showHelp(playerId) {
   const lang = getLang();
   const help = helpHandoutLink();
-  const parts = [];
+  const parts = [buildSectionLabel(t('handout.commands.title', lang))];
   for (const [args, key] of COMMAND_LIST) {
     parts.push(
       `<div style="margin:3px 0"><code>${`${COMMAND} ${args}`.trim().replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</code></div>`

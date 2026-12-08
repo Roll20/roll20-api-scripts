@@ -10,6 +10,7 @@ export default {
     intro:
       'Pathfinder のデータ・ブロックをトークンの GM メモに貼り付け、トークンを選択してからインポートしてください。',
     version: 'バージョン {version}',
+    settingsTitle: '設定とヘルプ',
   },
   sections: {
     general: '全般',
@@ -305,6 +306,8 @@ export default {
     importDesc: 'GM メモにデータ・ブロックのあるトークンを選択してください。',
     updateTitle: '更新',
     updateDesc: 'ジャーナルのデータ・ブロックを編集したトークンを選択してください。',
+    templatesTitle: 'シートテンプレート',
+    templatesDesc: '組み込みテンプレートをコピーして変更するか、何も書き込まずに選択中のテンプレートを確認します。',
     menuTitle: 'メニューと設定',
     menuDesc: 'メニュー、設定、コマンド一覧。',
     footer: 'すべての説明は「{help}」ハンドアウトにあります。',

@@ -10,6 +10,7 @@ export default {
     intro:
       'Επικολλήστε ένα statblock του Pathfinder στις σημειώσεις GM ενός token, επιλέξτε το token και μετά εισαγάγετέ το.',
     version: 'Έκδοση {version}',
+    settingsTitle: 'Ρυθμίσεις και βοήθεια',
   },
   sections: {
     general: 'Γενικά',
@@ -305,6 +306,8 @@ export default {
     importDesc: 'Επιλέξτε tokens με statblock στις σημειώσεις GM τους.',
     updateTitle: 'Ενημέρωση',
     updateDesc: 'Επιλέξτε tokens των οποίων τα statblock στα journal έχετε επεξεργαστεί.',
+    templatesTitle: 'Πρότυπα φύλλου',
+    templatesDesc: 'Αντιγράψτε ένα ενσωματωμένο πρότυπο για να το αλλάξετε ή ελέγξτε το επιλεγμένο χωρίς να γραφτεί τίποτα.',
     menuTitle: 'Μενού και ρυθμίσεις',
     menuDesc: 'Το μενού, οι ρυθμίσεις και η λίστα εντολών.',
     footer: 'Όλα εξηγούνται στο handout «{help}».',

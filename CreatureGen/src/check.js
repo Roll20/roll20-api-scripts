@@ -21,17 +21,15 @@ import {
   HANDOUT_ICON,
   HANDOUT_ICON_PATH,
   PROFILE_HANDOUT_PREFIX,
-  COLOR_BORDER,
-  COLOR_HEADER_BG,
-  COLOR_HEADER_TEXT,
   COLOR_MUTED,
   COLOR_TEXT,
-  COLOR_CARD_BG_BOTTOM,
   COLOR_ON,
+  SCRIPT_VERSION,
 } from './constants.js';
 import { t } from './i18n.js';
 import { readStatblock } from './importer.js';
 import { getSettings } from './state.js';
+import { HANDOUT_STYLE, handoutPage, handoutSection, handoutTable } from './styles.js';
 import { escapeHtml, readField, toText } from './utils.js';
 
 // How many names a chat list shows before "and N more".
@@ -229,52 +227,86 @@ async function tokenCreature(token) {
 }
 
 /**
- * Writes the check handout: the findings and one table per token.
+ * Writes the check handout in the same layout as the Help handout: the
+ * problems, the template, the game's sheets, then a table for each token.
  *
- * @param {object} report Findings.
+ * @param {object} report Findings: warn, templateLines, lines, tokenLines, runs, survey.
  * @param {string} lang Locale.
  * @returns {object|null} Roll20 handout.
  */
 function writeCheckHandout(report, lang) {
-  const td = `padding:4px 6px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`;
-  const th = `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:4px 6px;text-align:left;border:1px solid ${COLOR_BORDER};`;
-  const p = (text) => `<p style="color:${COLOR_TEXT};margin:6px 0;">${escapeHtml(text)}</p>`;
-  const parts = [`<h2 style="color:${COLOR_TEXT};">${escapeHtml(t('check.title', lang))}</h2>`];
-  parts.push(...report.lines.map(p));
-  for (const run of report.runs) {
-    parts.push(`<h3 style="color:${COLOR_TEXT};">${escapeHtml(run.label)}</h3>`);
+  const s = HANDOUT_STYLE;
+  const p = (text, style = s.p) => `<p style="${style}">${escapeHtml(text)}</p>`;
+  const muted = `color:${COLOR_MUTED};margin:2px 0 4px 0;font-size:0.9em;`;
+  const parts = [
+    `<p style="${s.p}color:${report.warn.length ? COLOR_WARN_LINE : COLOR_ON};font-weight:bold;">${escapeHtml(
+      t(report.warn.length ? 'check.problems' : 'check.clean', lang, {
+        count: report.warn.length,
+      })
+    )}</p>`,
+  ];
+  if (report.warn.length) {
+    parts.push(handoutSection(t('check.sections.problems', lang, { count: report.warn.length })));
+    parts.push(...report.warn.map(warningBox));
+  }
+  // A section with nothing in it (the template when its handout is missing)
+  // is left out.
+  if (report.templateLines.length) {
+    parts.push(handoutSection(t('check.sections.template', lang)));
+    parts.push(...report.templateLines.map((l) => p(l)));
+  }
+  if (report.lines.length) {
+    parts.push(handoutSection(t('check.sections.sheets', lang)));
+    parts.push(...report.lines.map((l) => p(l)));
+  }
+  parts.push(handoutSection(t('check.sections.tokens', lang)));
+  if (!report.runs.length) {
+    parts.push(p(t('check.selectHint', lang)));
+  }
+  report.runs.forEach((run, i) => {
+    parts.push(`<h3 style="${s.h3}">${escapeHtml(run.label)}</h3>`);
     if (!run.rows) {
       parts.push(p(run.error));
-      continue;
+      return;
     }
-    const head = ['attribute', 'field', 'value', 'status']
-      .map((k) => `<th style="${th}">${escapeHtml(t(`check.columns.${k}`, lang))}</th>`)
-      .join('');
-    const body = run.rows
-      .map((r) => {
-        const seen = report.survey.characters
-          ? report.survey.attrs.get(r.label.replace(/\|max$/, '').toLowerCase())
-          : null;
-        const notes = [t(`check.status.${r.status}`, lang)];
-        if (r.status === 'change') {
-          notes.push(t('check.was', lang, { value: r.old ?? '' }));
-        }
-        if (report.survey.characters && !seen) {
-          notes.push(t('check.status.unseen', lang));
-        }
-        if (seen?.formula) {
-          notes.push(t('check.status.formula', lang));
-        }
-        return `<tr>${[r.label, r.field, r.value.slice(0, 200), notes.join('; ')]
-          .map((c) => `<td style="${td}">${escapeHtml(c)}</td>`)
-          .join('')}</tr>`;
-      })
-      .join('');
+    const summary = report.tokenLines[i];
+    if (summary) {
+      parts.push(p(summary, muted));
+    }
+    const rows = run.rows.map((r) => {
+      const seen = report.survey.characters
+        ? report.survey.attrs.get(r.label.replace(/\|max$/, '').toLowerCase())
+        : null;
+      const notes = [t(`check.status.${r.status}`, lang)];
+      if (r.status === 'change') {
+        notes.push(t('check.was', lang, { value: r.old ?? '' }));
+      }
+      if (report.survey.characters && !seen) {
+        notes.push(t('check.status.unseen', lang));
+      }
+      if (seen?.formula) {
+        notes.push(t('check.status.formula', lang));
+      }
+      return [
+        `<code style="${s.code}">${escapeHtml(r.label)}</code>`,
+        escapeHtml(r.field),
+        escapeHtml(r.value.slice(0, 200)),
+        escapeHtml(notes.join('; ')),
+      ];
+    });
     parts.push(
-      `<table style="width:100%;border-collapse:collapse;font-size:0.9em;"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`
+      handoutTable(
+        ['attribute', 'field', 'value', 'status'].map((k) => t(`check.columns.${k}`, lang)),
+        rows
+      )
     );
-  }
-  const html = `<div style="background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:12px 16px;font-family:Arial,sans-serif;line-height:1.4;">${parts.join('')}<p style="color:${COLOR_MUTED};font-size:0.85em;">${escapeHtml(t('check.footer', lang))}</p></div>`;
+  });
+  const html = handoutPage(
+    lang,
+    `${t('check.title', lang)} • v${SCRIPT_VERSION}`,
+    parts.join(''),
+    t('check.footer', lang)
+  );
   const [found] = findObjs({ _type: 'handout', name: HANDOUT_CHECK_NAME });
   const handout =
     found ||
@@ -396,6 +428,7 @@ export async function runCheck(playerId, tokens, lang) {
     if (!creature) {
       runs.push({ label, error: t('errors.noStatblock', lang) });
       warn.push(`${label}: ${t('errors.noStatblock', lang)}`);
+      tokenLines.push(null);
       continue;
     }
     const run = dryRun(creature, profile.map, charId);
@@ -417,16 +450,7 @@ export async function runCheck(playerId, tokens, lang) {
     tokenLines.push({ label, text: bits.join(' · ') });
   }
   const handout = writeCheckHandout(
-    {
-      lines: [
-        ...warn,
-        ...templateLines,
-        ...lines,
-        ...tokenLines.map((l) => `${l.label}: ${l.text}`),
-      ],
-      runs,
-      survey,
-    },
+    { warn, templateLines, lines, tokenLines: tokenLines.map((l) => l?.text), runs, survey },
     lang
   );
   const body = [];
@@ -434,17 +458,22 @@ export async function runCheck(playerId, tokens, lang) {
     body.push(buildSectionLabel(t('check.sections.problems', lang, { count: warn.length })));
     body.push(...warn.map(warningBox));
   }
-  body.push(buildSectionLabel(t('check.sections.template', lang)));
-  body.push(...templateLines.map(noteLine));
-  body.push(buildSectionLabel(t('check.sections.sheets', lang)));
-  body.push(...lines.map(noteLine));
+  if (templateLines.length) {
+    body.push(buildSectionLabel(t('check.sections.template', lang)));
+    body.push(...templateLines.map(noteLine));
+  }
+  if (lines.length) {
+    body.push(buildSectionLabel(t('check.sections.sheets', lang)));
+    body.push(...lines.map(noteLine));
+  }
   body.push(buildSectionLabel(t('check.sections.tokens', lang)));
   if (!tokens.length) {
     body.push(noteLine(t('check.selectHint', lang)));
   }
-  body.push(...tokenLines.slice(0, TOKEN_LIMIT).map((l) => tokenRow(l.label, l.text)));
-  if (tokenLines.length > TOKEN_LIMIT) {
-    body.push(noteLine(t('check.moreTokens', lang, { count: tokenLines.length - TOKEN_LIMIT })));
+  const shown = tokenLines.filter(Boolean);
+  body.push(...shown.slice(0, TOKEN_LIMIT).map((l) => tokenRow(l.label, l.text)));
+  if (shown.length > TOKEN_LIMIT) {
+    body.push(noteLine(t('check.moreTokens', lang, { count: shown.length - TOKEN_LIMIT })));
   }
   body.push(buildDivider());
   body.push(

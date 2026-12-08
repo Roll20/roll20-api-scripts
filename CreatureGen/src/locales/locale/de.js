@@ -10,6 +10,7 @@ export default {
     intro:
       'Füge einen Pathfinder-Spielwerteblock in die SL-Notizen eines Tokens ein, wähle das Token aus und importiere es.',
     version: 'Version {version}',
+    settingsTitle: 'Einstellungen und Hilfe',
   },
   sections: {
     general: 'Allgemein',
@@ -305,6 +306,8 @@ export default {
     importDesc: 'Wähle Tokens mit einem Spielwerteblock in ihren SL-Notizen aus.',
     updateTitle: 'Aktualisieren',
     updateDesc: 'Wähle Tokens aus, deren Journal-Spielwerteblöcke du bearbeitet hast.',
+    templatesTitle: 'Bogenvorlagen',
+    templatesDesc: 'Kopiere eine eingebaute Vorlage, um sie zu ändern, oder prüfe die gewählte, ohne etwas zu schreiben.',
     menuTitle: 'Menü und Einstellungen',
     menuDesc: 'Das Menü, die Einstellungen und die Befehlsliste.',
     footer: 'Alles wird im Handout „{help}“ erklärt.',

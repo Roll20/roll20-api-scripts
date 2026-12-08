@@ -19,6 +19,7 @@ import {
   COLOR_WARNING_TEXT,
   SCRIPT_NAME,
 } from './constants.js';
+import { SECTION_BAND } from './styles.js';
 import { escapeHtml } from './utils.js';
 
 const CHAT_CARD_STYLE = [
@@ -72,17 +73,8 @@ const BUTTON_SECONDARY_STYLE = [
 ].join(';');
 
 // Section headers look the same in chat cards, the Help handout and the
-// Command Deck: a dark band with the accent colour and a bar on the left.
-const SECTION_LABEL_STYLE = [
-  `background:${COLOR_HEADER_BG}`,
-  `color:${COLOR_ACCENT}`,
-  'padding:3px 8px',
-  'font-variant:small-caps',
-  'font-weight:bold',
-  'letter-spacing:0.05em',
-  `border-left:3px solid ${COLOR_ACCENT}`,
-  'margin:6px 0 3px 0',
-].join(';');
+// Command Deck: the shared section band, a little smaller in chat.
+const SECTION_LABEL_STYLE = `${SECTION_BAND}margin:8px 0 4px 0;font-size:1.05em;`;
 
 const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
 

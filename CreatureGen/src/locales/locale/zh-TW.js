@@ -10,6 +10,7 @@ export default {
     intro:
       '把 Pathfinder 數據區塊貼到標記的 GM 筆記中，選取該標記，然後匯入。',
     version: '版本 {version}',
+    settingsTitle: '設定與說明',
   },
   sections: {
     general: '一般',
@@ -305,6 +306,8 @@ export default {
     importDesc: '選取 GM 筆記中含有數據區塊的標記。',
     updateTitle: '更新',
     updateDesc: '選取其日誌數據區塊已被你編輯過的標記。',
+    templatesTitle: '角色卡範本',
+    templatesDesc: '複製內建範本以修改，或在不寫入任何內容的情況下檢查目前選用的範本。',
     menuTitle: '選單與設定',
     menuDesc: '選單、設定與指令清單。',
     footer: '所有說明都在「{help}」講義中。',

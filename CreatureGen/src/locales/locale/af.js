@@ -10,6 +10,7 @@ export default {
     intro:
       'Plak ’n Pathfinder-statblok in ’n speelstuk se SL-notas, kies die speelstuk en voer dit dan in.',
     version: 'Weergawe {version}',
+    settingsTitle: 'Instellings en hulp',
   },
   sections: {
     general: 'Algemeen',
@@ -305,6 +306,8 @@ export default {
     importDesc: 'Kies speelstukke met ’n statblok in hulle SL-notas.',
     updateTitle: 'Bywerk',
     updateDesc: 'Kies speelstukke wie se joernale se statblokke jy geredigeer het.',
+    templatesTitle: 'Bladsjablone',
+    templatesDesc: 'Kopieer ’n ingeboude sjabloon om dit te verander, of kontroleer die gekose een sonder om iets te skryf.',
     menuTitle: 'Kieslys en instellings',
     menuDesc: 'Die kieslys, die instellings en die opdraglys.',
     footer: 'Alles word in die uitdeelstuk “{help}” verduidelik.',

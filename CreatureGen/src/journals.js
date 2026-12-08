@@ -4,17 +4,6 @@
 
 import {
   AUTHOR_LINKS,
-  COLOR_ACCENT,
-  COLOR_BORDER,
-  COLOR_BUTTON2_BG,
-  COLOR_BUTTON2_BORDER,
-  COLOR_BUTTON_BG,
-  COLOR_BUTTON_TEXT,
-  COLOR_CARD_BG_BOTTOM,
-  COLOR_HEADER_BG,
-  COLOR_HEADER_TEXT,
-  COLOR_MUTED,
-  COLOR_TEXT,
   COMMAND,
   COMMAND_LIST,
   DECK_TITLE,
@@ -28,44 +17,40 @@ import {
   SCRIPT_VERSION,
 } from './constants.js';
 import { FIELDS } from './build/fields.js';
+import { TEMPLATES } from './build/templates.js';
 import { getDirectionStyle, getLocale, t, tRaw } from './i18n.js';
 import { getLang } from './state.js';
-import { escapeHtml } from './utils.js';
+import { HANDOUT_STYLE, handoutTable } from './styles.js';
+import { escapeHtml, toText } from './utils.js';
 
-const STYLE = {
-  outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
-  header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
-  h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
-  subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
-  // Section headers match the Command Deck's (STYLE.section).
-  h2: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:16px 0 6px 0;font-size:1.15em;line-height:1.4;`,
-  p: `color:${COLOR_TEXT};margin:6px 0;`,
-  li: `color:${COLOR_TEXT};margin:3px 0;`,
-  table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
-  th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
-  td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
-  code: 'font-family:monospace;color:#d9c2ff;',
-  link: `color:${COLOR_ACCENT};`,
-  footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-  btnDark: `background:${COLOR_BUTTON2_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON2_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
-  section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
-  desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
-};
+const STYLE = HANDOUT_STYLE;
+const table = handoutTable;
 
 /**
- * Builds a table.
+ * Turns text into something safe inside a roll query option.
  *
- * @param {string[]} headings Column headings (escaped here).
- * @param {string[][]} rows Row cells (trusted HTML).
- * @returns {string} HTML string.
+ * @param {string} text Text.
+ * @returns {string} Text without characters a query would split on.
  */
-function table(headings, rows) {
-  const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
-  const body = rows
-    .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
-    .join('');
-  return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+export function queryText(text) {
+  return toText(text)
+    .replaceAll(/[|,{}]/g, ' ')
+    .replaceAll(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Builds the command that copies a built-in sheet template into a handout,
+ * with queries for the template and the new handout's name.
+ *
+ * @param {string} lang Locale.
+ * @returns {string} Command.
+ */
+export function templateCommand(lang) {
+  const sheets = Object.entries(TEMPLATES)
+    .map(([key, def]) => `${queryText(def.name)},${key}`)
+    .join('|');
+  return `${COMMAND} template ?{${queryText(t('prompts.template', lang))}|${sheets}} ?{${queryText(t('prompts.templateName', lang))}|${queryText(t('prompts.templateDefault', lang))}}`;
 }
 
 /**
@@ -184,6 +169,8 @@ export function buildDeckHtml(locale) {
   const tr = (key, vars) => t(key, lang, vars);
   const btn = (key, cmd, dark = false) =>
     `<a href="${escapeHtml(`${COMMAND} ${cmd}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
+  const btnRaw = (key, command, dark = false) =>
+    `<a href="${escapeHtml(command)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
   const group = (titleKey, descKey, buttons) =>
     `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
   const q = (key) => `?{${tr(key).replaceAll(/[|,{}]/g, ' ')}}`;
@@ -195,6 +182,7 @@ export function buildDeckHtml(locale) {
     </div>
     ${group('deck.importTitle', 'deck.importDesc', [btn('importSelected', ''), btn('importNamed', `--name ${q('prompts.name')}`, true), btn('importHandout', `--from-handout ${q('prompts.handout')}`, true)])}
     ${group('deck.updateTitle', 'deck.updateDesc', [btn('update', '--update')])}
+    ${group('deck.templatesTitle', 'deck.templatesDesc', [btnRaw('copyTemplate', templateCommand(lang), true), btn('check', 'check', true)])}
     ${group('deck.menuTitle', 'deck.menuDesc', [btn('menu', 'menu'), btn('settings', 'config', true), btn('help', 'help', true)])}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;

@@ -10,6 +10,7 @@ export default {
     intro:
       'Klistra in ett statblock för Pathfinder i en tokens SL-anteckningar, markera token och importera det.',
     version: 'Version {version}',
+    settingsTitle: 'Inställningar och hjälp',
   },
   sections: {
     general: 'Allmänt',
@@ -305,6 +306,8 @@ export default {
     importDesc: 'Markera tokens med ett statblock i SL-anteckningarna.',
     updateTitle: 'Uppdatera',
     updateDesc: 'Markera tokens vars journalers statblock du har redigerat.',
+    templatesTitle: 'Arkmallar',
+    templatesDesc: 'Kopiera en inbyggd mall för att ändra den, eller kontrollera den valda utan att skriva något.',
     menuTitle: 'Meny och inställningar',
     menuDesc: 'Menyn, inställningarna och kommandolistan.',
     footer: 'Allt förklaras i utdelningen ”{help}”.',

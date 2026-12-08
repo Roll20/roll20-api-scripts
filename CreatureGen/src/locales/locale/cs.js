@@ -10,6 +10,7 @@ export default {
     intro:
       'Vložte statblok z Pathfinderu do poznámek PJ u žetonu, vyberte žeton a importujte ho.',
     version: 'Verze {version}',
+    settingsTitle: 'Nastavení a nápověda',
   },
   sections: {
     general: 'Obecné',
@@ -305,6 +306,8 @@ export default {
     importDesc: 'Vyberte žetony se statblokem v poznámkách PJ.',
     updateTitle: 'Aktualizace',
     updateDesc: 'Vyberte žetony, jejichž deníkům jste upravili statblok.',
+    templatesTitle: 'Šablony listu postavy',
+    templatesDesc: 'Zkopírujte vestavěnou šablonu a upravte ji, nebo zkontrolujte vybranou šablonu, aniž by se cokoli zapsalo.',
     menuTitle: 'Nabídka a nastavení',
     menuDesc: 'Nabídka, nastavení a seznam příkazů.',
     footer: 'Vše je vysvětleno v podkladu „{help}“.',

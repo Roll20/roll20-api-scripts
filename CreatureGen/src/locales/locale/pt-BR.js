@@ -10,6 +10,7 @@ export default {
     intro:
       'Cole um bloco de estatísticas de Pathfinder nas notas do Mestre de um token, selecione o token e importe.',
     version: 'Versão {version}',
+    settingsTitle: 'Configurações e ajuda',
   },
   sections: {
     general: 'Geral',
@@ -307,6 +308,8 @@ export default {
     importDesc: 'Selecione tokens com um bloco de estatísticas nas notas do Mestre.',
     updateTitle: 'Atualizar',
     updateDesc: 'Selecione tokens cujos blocos de estatísticas do diário você editou.',
+    templatesTitle: 'Modelos de ficha',
+    templatesDesc: 'Copie um modelo embutido para alterá-lo, ou verifique o escolhido sem gravar nada.',
     menuTitle: 'Menu e configurações',
     menuDesc: 'O menu, as configurações e a lista de comandos.',
     footer: 'Tudo está explicado no folheto “{help}”.',
