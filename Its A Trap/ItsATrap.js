@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: It's a Trap!
  * Script: ItsATrap.js
- * Version: 4.0.0
- * Built: 2026-12-07T23:02:49.375Z
+ * Version: 4.1.0
+ * Built: 2026-12-09T02:32:19.295Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
-  const SCRIPT_VERSION = '4.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-07T23:02:49.375Z';
+  const SCRIPT_VERSION = '4.1.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T02:32:19.295Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 

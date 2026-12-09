@@ -1,6 +1,6 @@
 {
   "name": "itsatrap-roll20",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Roll20 Mod that sets up hidden traps, triggers them when tokens move through them, spots them with passive detection, and hands results to trap themes and companion Mods.",
   "private": true,
   "type": "module",
