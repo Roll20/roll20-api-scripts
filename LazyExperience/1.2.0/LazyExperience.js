@@ -5,7 +5,7 @@
  * Name: LazyExperience
  * Script: LazyExperience.js
  * Version: 1.2.0
- * Built: 2026-12-09T05:35:56.389Z
+ * Built: 2026-12-09T05:50:09.377Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const LazyExperienceMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T05:35:56.389Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T05:50:09.377Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -292,7 +292,7 @@ const LazyExperienceMod = (() => {
     if (typeof raw === 'number') {
       return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : null;
     }
-    const match = toText(raw).match(/\d[\d,.\s]*/);
+    const match = /\d[\d,.\s]*/.exec(toText(raw));
     if (!match) {
       return null;
     }
@@ -315,12 +315,12 @@ const LazyExperienceMod = (() => {
       .replace('½', '1/2')
       .replace('¼', '1/4')
       .replace('⅛', '1/8');
-    const fraction = text.match(/^(\d+)\s*\/\s*(\d+)/);
+    const fraction = /^(\d+)\s*\/\s*(\d+)/.exec(text);
     if (fraction) {
       const denominator = Number(fraction[2]);
       return denominator > 0 ? Number(fraction[1]) / denominator : null;
     }
-    const number = text.match(/^\d+(\.\d+)?/);
+    const number = /^\d+(\.\d+)?/.exec(text);
     return number ? Number(number[0]) : null;
   }
 
@@ -332,8 +332,13 @@ const LazyExperienceMod = (() => {
    */
   function formatNumber(value) {
     const n = Math.round(Number(value) || 0);
-    const sign = n < 0 ? '-' : '';
-    return sign + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const digits = String(Math.abs(n));
+    let out = n < 0 ? '-' : '';
+    for (let i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 === 0) out += ',';
+      out += digits[i];
+    }
+    return out;
   }
 
   /**
@@ -392,6 +397,23 @@ const LazyExperienceMod = (() => {
    */
   function makeId() {
     return Math.random().toString(36).slice(2, 8);
+  }
+
+  /**
+   * Copies plain data (objects, arrays and values, as kept in state) so the copy
+   * can be changed without touching the original. Works in every Mod sandbox.
+   *
+   * @param {*} value Data to copy.
+   * @returns {*} Copy.
+   */
+  function cloneData(value) {
+    if (Array.isArray(value)) {
+      return value.map(cloneData);
+    }
+    if (isRecord(value)) {
+      return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, cloneData(v)]));
+    }
+    return value;
   }
 
   const CHAT_CARD_STYLE = [
@@ -12576,6 +12598,26 @@ const LazyExperienceMod = (() => {
   const TRACK_SHEET = 'sheet';
 
   /**
+   * Parses one part of a track plan, such as "fast", "medium 4-13", "slow 14+" or
+   * "medium from 4".
+   *
+   * @param {string} part Lower-case, trimmed text.
+   * @returns {{from: number, track: string}|null} Track and starting level, or null.
+   */
+  function parseTrackPart(part) {
+    const name = /^[a-z]+/.exec(part);
+    if (!name || !PF1_TRACKS.includes(name[0])) return null;
+    const rest = part
+      .slice(name[0].length)
+      .trim()
+      .replace(/^from\s+/, '');
+    if (rest === '') return { from: 1, track: name[0] };
+    const range = /^(\d+)\s*(?:[-–]\s*\d+|\+)?$/.exec(rest);
+    const from = range ? Number(range[1]) : 0;
+    return from >= 1 && from <= 20 ? { from, track: name[0] } : null;
+  }
+
+  /**
    * Parses the Pathfinder 1E track setting. A plan lists tracks with the level each
    * starts at, such as "fast 1-3, medium 4-13, slow 14+" or "fast 1, medium 4, slow 14";
    * only the first number of each part counts. A track without a level starts at 1.
@@ -12592,11 +12634,9 @@ const LazyExperienceMod = (() => {
     if (parts.length === 0) return null;
     const plan = [];
     for (const part of parts) {
-      const m = /^([a-z]+)\s*(?:(?:from\s+)?(\d+)\s*(?:[-–]\s*\d+|\+)?)?$/.exec(part);
-      if (!m || !PF1_TRACKS.includes(m[1])) return null;
-      const from = m[2] === undefined ? 1 : Number(m[2]);
-      if (from < 1 || from > 20) return null;
-      plan.push({ from, track: m[1] });
+      const entry = parseTrackPart(part);
+      if (!entry) return null;
+      plan.push(entry);
     }
     plan.sort((a, b) => a.from - b.from);
     if (plan[0].from !== 1 || plan.some((p, i) => i > 0 && p.from === plan[i - 1].from)) {
@@ -13725,7 +13765,7 @@ const LazyExperienceMod = (() => {
     const xpField = await readField(character, profile.pc?.xp, profile.access);
     const levelField = await readField(character, profile.pc?.level, profile.access);
     const nextField = await readField(character, profile.pc?.next, profile.access);
-    const level = levelField ? parseStrictInt(String(levelField.value).replace(/\D.*$/, '')) : null;
+    const level = levelField ? parseStrictInt(/^\d*/.exec(String(levelField.value))[0]) : null;
     let next = nextField ? parseXpText(nextField.value) : null;
     if (next === null && typeof profile.nextXp === 'function' && Number.isFinite(level)) {
       next = profile.nextXp(level);
@@ -14746,7 +14786,7 @@ const LazyExperienceMod = (() => {
     const kill = getSession().kills[tokenId];
     if (!kill || kill.status === 'added') return false;
     const amount = Number.isFinite(xp) ? xp : kill.xp;
-    if (!(amount > 0)) return false;
+    if (!Number.isFinite(amount) || amount <= 0) return false;
     kill.xp = amount;
     kill.status = 'added';
     void addToPool(amount, t('kills.reason', getConfig().language, { name: kill.name }), {
@@ -14764,7 +14804,7 @@ const LazyExperienceMod = (() => {
    */
   function ignoreKill(tokenId) {
     const kill = getSession().kills[tokenId];
-    if (!kill || kill.status !== 'pending') return false;
+    if (kill?.status !== 'pending') return false;
     kill.status = 'ignored';
     return true;
   }
@@ -14917,7 +14957,9 @@ const LazyExperienceMod = (() => {
     return plan
       .map((p, i) => {
         const to = plan[i + 1] ? plan[i + 1].from - 1 : null;
-        const range = to === null ? `${p.from}+` : to === p.from ? `${p.from}` : `${p.from}–${to}`;
+        let range = `${p.from}–${to}`;
+        if (to === null) range = `${p.from}+`;
+        else if (to === p.from) range = String(p.from);
         return `${tr(`options.pf1Track.${p.track}`)} ${range}`;
       })
       .join(' · ');
@@ -15108,7 +15150,7 @@ const LazyExperienceMod = (() => {
    * @returns {boolean} True when !xp is free.
    */
   function shortAliasAllowed() {
-    return CONFLICTING_GLOBALS.every((name) => typeof globalThis[name] === 'undefined');
+    return CONFLICTING_GLOBALS.every((name) => globalThis[name] === undefined);
   }
 
   /**
@@ -15608,23 +15650,15 @@ const LazyExperienceMod = (() => {
         return;
       case 'undo': {
         const award = undoLast();
-        whisper(
-          who,
-          t('titles.undo', lang),
-          escapeForChat(
-            award
-              ? t('messages.undone', lang, {
-                  xp: formatNumber(award.xp),
-                  reason: award.reason || t(`awardKinds.${award.kind}`, lang),
-                })
-              : t(
-                  config.payout === 'instant'
-                    ? 'messages.nothingToUndoInstant'
-                    : 'messages.nothingToUndo',
-                  lang
-                )
-          )
-        );
+        const nothingKey =
+          config.payout === 'instant' ? 'messages.nothingToUndoInstant' : 'messages.nothingToUndo';
+        const text = award
+          ? t('messages.undone', lang, {
+              xp: formatNumber(award.xp),
+              reason: award.reason || t(`awardKinds.${award.kind}`, lang),
+            })
+          : t(nothingKey, lang);
+        whisper(who, t('titles.undo', lang), escapeForChat(text));
         reshow(who, flags);
         return;
       }
@@ -15711,7 +15745,8 @@ const LazyExperienceMod = (() => {
     const action = toText(args[0]).toLowerCase();
     if (action === 'confirm') {
       const xp = args[2] === undefined ? undefined : parseStrictInt(args[2]);
-      if (args[2] !== undefined && !(xp > 0)) return whisperError(who, t('errors.badXp', lang));
+      if (args[2] !== undefined && (xp === null || xp <= 0))
+        return whisperError(who, t('errors.badXp', lang));
       if (confirmKill(toText(args[1]), xp ?? undefined)) {
         const kill = getSession().kills[toText(args[1])];
         whisper(
@@ -15733,7 +15768,8 @@ const LazyExperienceMod = (() => {
     const tokens = targetTokens(msg, flags);
     if (tokens.length === 0) return whisperError(who, t('errors.noTokens', lang));
     const xp = flags.xp === undefined ? null : parseStrictInt(flags.xp);
-    if (flags.xp !== undefined && !(xp > 0)) return whisperError(who, t('errors.badXp', lang));
+    if (flags.xp !== undefined && (xp === null || xp <= 0))
+      return whisperError(who, t('errors.badXp', lang));
     const outcomes = [];
     for (const token of tokens) {
       const result = await noticeDefeat(token, { xp, manual: true });
@@ -15830,7 +15866,7 @@ const LazyExperienceMod = (() => {
       /** Adds a recorded defeat to the pool (the prompt's Add button). */
       confirmKill: (tokenId, xp) => (ready ? confirmKill(tokenId, xp) : false),
       /** Returns a copy of the current session. */
-      getSession: () => JSON.parse(JSON.stringify(getSession())),
+      getSession: () => cloneData(getSession()),
       /** Returns the game-system profile used for a character. */
       getSystem: (characterOrId) => {
         const c = toCharacter(characterOrId);
@@ -15873,7 +15909,7 @@ const LazyExperienceMod = (() => {
       )
     );
     if (!shortAliasAllowed()) {
-      const other = CONFLICTING_GLOBALS.filter((n) => typeof globalThis[n] !== 'undefined')
+      const other = CONFLICTING_GLOBALS.filter((n) => globalThis[n] !== undefined)
         .map((n) => (n === 'EASYEXPERIENCE' ? 'EasyExperience' : 'ExperienceTracker'))
         .join(', ');
       lines.push(

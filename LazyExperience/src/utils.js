@@ -88,7 +88,7 @@ export function parseXpText(raw) {
   if (typeof raw === 'number') {
     return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : null;
   }
-  const match = toText(raw).match(/\d[\d,.\s]*/);
+  const match = /\d[\d,.\s]*/.exec(toText(raw));
   if (!match) {
     return null;
   }
@@ -111,12 +111,12 @@ export function parseChallenge(raw) {
     .replace('½', '1/2')
     .replace('¼', '1/4')
     .replace('⅛', '1/8');
-  const fraction = text.match(/^(\d+)\s*\/\s*(\d+)/);
+  const fraction = /^(\d+)\s*\/\s*(\d+)/.exec(text);
   if (fraction) {
     const denominator = Number(fraction[2]);
     return denominator > 0 ? Number(fraction[1]) / denominator : null;
   }
-  const number = text.match(/^\d+(\.\d+)?/);
+  const number = /^\d+(\.\d+)?/.exec(text);
   return number ? Number(number[0]) : null;
 }
 
@@ -128,8 +128,13 @@ export function parseChallenge(raw) {
  */
 export function formatNumber(value) {
   const n = Math.round(Number(value) || 0);
-  const sign = n < 0 ? '-' : '';
-  return sign + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const digits = String(Math.abs(n));
+  let out = n < 0 ? '-' : '';
+  for (let i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 === 0) out += ',';
+    out += digits[i];
+  }
+  return out;
 }
 
 /**
@@ -188,4 +193,21 @@ export function canUseBeacon() {
  */
 export function makeId() {
   return Math.random().toString(36).slice(2, 8);
+}
+
+/**
+ * Copies plain data (objects, arrays and values, as kept in state) so the copy
+ * can be changed without touching the original. Works in every Mod sandbox.
+ *
+ * @param {*} value Data to copy.
+ * @returns {*} Copy.
+ */
+export function cloneData(value) {
+  if (Array.isArray(value)) {
+    return value.map(cloneData);
+  }
+  if (isRecord(value)) {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, cloneData(v)]));
+  }
+  return value;
 }

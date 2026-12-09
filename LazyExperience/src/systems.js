@@ -74,6 +74,26 @@ export const PF1_TRACKS = ['fast', 'medium', 'slow'];
 export const TRACK_SHEET = 'sheet';
 
 /**
+ * Parses one part of a track plan, such as "fast", "medium 4-13", "slow 14+" or
+ * "medium from 4".
+ *
+ * @param {string} part Lower-case, trimmed text.
+ * @returns {{from: number, track: string}|null} Track and starting level, or null.
+ */
+function parseTrackPart(part) {
+  const name = /^[a-z]+/.exec(part);
+  if (!name || !PF1_TRACKS.includes(name[0])) return null;
+  const rest = part
+    .slice(name[0].length)
+    .trim()
+    .replace(/^from\s+/, '');
+  if (rest === '') return { from: 1, track: name[0] };
+  const range = /^(\d+)\s*(?:[-–]\s*\d+|\+)?$/.exec(rest);
+  const from = range ? Number(range[1]) : 0;
+  return from >= 1 && from <= 20 ? { from, track: name[0] } : null;
+}
+
+/**
  * Parses the Pathfinder 1E track setting. A plan lists tracks with the level each
  * starts at, such as "fast 1-3, medium 4-13, slow 14+" or "fast 1, medium 4, slow 14";
  * only the first number of each part counts. A track without a level starts at 1.
@@ -90,11 +110,9 @@ export function parseTrackPlan(text) {
   if (parts.length === 0) return null;
   const plan = [];
   for (const part of parts) {
-    const m = /^([a-z]+)\s*(?:(?:from\s+)?(\d+)\s*(?:[-–]\s*\d+|\+)?)?$/.exec(part);
-    if (!m || !PF1_TRACKS.includes(m[1])) return null;
-    const from = m[2] === undefined ? 1 : Number(m[2]);
-    if (from < 1 || from > 20) return null;
-    plan.push({ from, track: m[1] });
+    const entry = parseTrackPart(part);
+    if (!entry) return null;
+    plan.push(entry);
   }
   plan.sort((a, b) => a.from - b.from);
   if (plan[0].from !== 1 || plan.some((p, i) => i > 0 && p.from === plan[i - 1].from)) {

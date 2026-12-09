@@ -21,7 +21,7 @@ import { showMainMenu } from './menu.js';
 import { addBonus, addToPool, onAward, onSessionEnd, pay } from './session.js';
 import { getProfile } from './sheets.js';
 import { applyGlobalConfig, getConfig, getSession, getState, initialiseState } from './state.js';
-import { canUseBeacon, escapeForChat, getSandboxVersion, isJumpgate } from './utils.js';
+import { canUseBeacon, cloneData, escapeForChat, getSandboxVersion, isJumpgate } from './utils.js';
 
 let ready = false;
 
@@ -108,7 +108,7 @@ function publishApi() {
     /** Adds a recorded defeat to the pool (the prompt's Add button). */
     confirmKill: (tokenId, xp) => (ready ? confirmKill(tokenId, xp) : false),
     /** Returns a copy of the current session. */
-    getSession: () => JSON.parse(JSON.stringify(getSession())),
+    getSession: () => cloneData(getSession()),
     /** Returns the game-system profile used for a character. */
     getSystem: (characterOrId) => {
       const c = toCharacter(characterOrId);
@@ -149,7 +149,7 @@ function checkInstall() {
     buildNote(escapeForChat(t('messages.commands', lang, { commands: activeCommands().join(' ') })))
   );
   if (!shortAliasAllowed()) {
-    const other = CONFLICTING_GLOBALS.filter((n) => typeof globalThis[n] !== 'undefined')
+    const other = CONFLICTING_GLOBALS.filter((n) => globalThis[n] !== undefined)
       .map((n) => (n === 'EASYEXPERIENCE' ? 'EasyExperience' : 'ExperienceTracker'))
       .join(', ');
     lines.push(

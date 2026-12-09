@@ -69,7 +69,7 @@ export function activeCommands() {
  * @returns {boolean} True when !xp is free.
  */
 export function shortAliasAllowed() {
-  return CONFLICTING_GLOBALS.every((name) => typeof globalThis[name] === 'undefined');
+  return CONFLICTING_GLOBALS.every((name) => globalThis[name] === undefined);
 }
 
 /**
@@ -564,23 +564,15 @@ async function run(msg, who, words) {
       return;
     case 'undo': {
       const award = undoLast();
-      whisper(
-        who,
-        t('titles.undo', lang),
-        escapeForChat(
-          award
-            ? t('messages.undone', lang, {
-                xp: formatNumber(award.xp),
-                reason: award.reason || t(`awardKinds.${award.kind}`, lang),
-              })
-            : t(
-                config.payout === 'instant'
-                  ? 'messages.nothingToUndoInstant'
-                  : 'messages.nothingToUndo',
-                lang
-              )
-        )
-      );
+      const nothingKey =
+        config.payout === 'instant' ? 'messages.nothingToUndoInstant' : 'messages.nothingToUndo';
+      const text = award
+        ? t('messages.undone', lang, {
+            xp: formatNumber(award.xp),
+            reason: award.reason || t(`awardKinds.${award.kind}`, lang),
+          })
+        : t(nothingKey, lang);
+      whisper(who, t('titles.undo', lang), escapeForChat(text));
       reshow(who, flags);
       return;
     }
@@ -667,7 +659,8 @@ async function handleKill(msg, who, args, flags) {
   const action = toText(args[0]).toLowerCase();
   if (action === 'confirm') {
     const xp = args[2] === undefined ? undefined : parseStrictInt(args[2]);
-    if (args[2] !== undefined && !(xp > 0)) return whisperError(who, t('errors.badXp', lang));
+    if (args[2] !== undefined && (xp === null || xp <= 0))
+      return whisperError(who, t('errors.badXp', lang));
     if (confirmKill(toText(args[1]), xp ?? undefined)) {
       const kill = getSession().kills[toText(args[1])];
       whisper(
@@ -687,7 +680,8 @@ async function handleKill(msg, who, args, flags) {
   const tokens = targetTokens(msg, flags);
   if (tokens.length === 0) return whisperError(who, t('errors.noTokens', lang));
   const xp = flags.xp === undefined ? null : parseStrictInt(flags.xp);
-  if (flags.xp !== undefined && !(xp > 0)) return whisperError(who, t('errors.badXp', lang));
+  if (flags.xp !== undefined && (xp === null || xp <= 0))
+    return whisperError(who, t('errors.badXp', lang));
   const outcomes = [];
   for (const token of tokens) {
     const result = await noticeDefeat(token, { xp, manual: true });

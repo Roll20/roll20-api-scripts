@@ -173,7 +173,9 @@ export function trackLabel(value, tr) {
   return plan
     .map((p, i) => {
       const to = plan[i + 1] ? plan[i + 1].from - 1 : null;
-      const range = to === null ? `${p.from}+` : to === p.from ? `${p.from}` : `${p.from}–${to}`;
+      let range = `${p.from}–${to}`;
+      if (to === null) range = `${p.from}+`;
+      else if (to === p.from) range = String(p.from);
       return `${tr(`options.pf1Track.${p.track}`)} ${range}`;
     })
     .join(' · ');

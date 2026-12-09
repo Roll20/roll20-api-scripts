@@ -101,7 +101,7 @@ export async function readProgress(character) {
   const xpField = await readField(character, profile.pc?.xp, profile.access);
   const levelField = await readField(character, profile.pc?.level, profile.access);
   const nextField = await readField(character, profile.pc?.next, profile.access);
-  const level = levelField ? parseStrictInt(String(levelField.value).replace(/\D.*$/, '')) : null;
+  const level = levelField ? parseStrictInt(/^\d*/.exec(String(levelField.value))[0]) : null;
   let next = nextField ? parseXpText(nextField.value) : null;
   if (next === null && typeof profile.nextXp === 'function' && Number.isFinite(level)) {
     next = profile.nextXp(level);

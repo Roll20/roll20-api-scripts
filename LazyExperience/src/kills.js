@@ -250,7 +250,7 @@ export function confirmKill(tokenId, xp) {
   const kill = getSession().kills[tokenId];
   if (!kill || kill.status === 'added') return false;
   const amount = Number.isFinite(xp) ? xp : kill.xp;
-  if (!(amount > 0)) return false;
+  if (!Number.isFinite(amount) || amount <= 0) return false;
   kill.xp = amount;
   kill.status = 'added';
   void addToPool(amount, t('kills.reason', getConfig().language, { name: kill.name }), {
@@ -268,7 +268,7 @@ export function confirmKill(tokenId, xp) {
  */
 export function ignoreKill(tokenId) {
   const kill = getSession().kills[tokenId];
-  if (!kill || kill.status !== 'pending') return false;
+  if (kill?.status !== 'pending') return false;
   kill.status = 'ignored';
   return true;
 }
