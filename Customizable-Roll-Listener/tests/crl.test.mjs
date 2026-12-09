@@ -207,6 +207,50 @@ test('upgrades a version 1 game: state, abilities and their JSON rules', () => {
   same(game.actions(), []);
 });
 
+test('upgraded version 1 listeners still match API commands, as version 1 did', () => {
+  const game = createSandbox({
+    state: { CRL: { version: 1, help: 'store1', listen: 'on' } },
+    setup: (objects, add) => {
+      add('character', { _id: 'store1', name: 'Customizable Roll Listener', archived: true });
+      add('ability', {
+        _id: 'abFire',
+        characterid: 'store1',
+        name: 'fireballSound',
+        description: JSON.stringify({ txt: ['fireballsound'], templates: '', roll: '' }),
+        action: '!splay fireball',
+      });
+    },
+  });
+  game.ready();
+  assert.ok(game.crlState().listeners.abFire.types.includes('api'));
+  game.clearChat();
+  game.command('!splay fireballsound', 'p1', { who: 'Dnd Player' });
+  same(game.actions(), [{ who: 'CRL', text: '!splay fireball' }]);
+});
+
+test('a listener that skips API commands tells the GM once when one would match', () => {
+  const game = start();
+  game.command('!crl new fireballSound --text fireballsound --commands !splay fireball');
+  const id = idOf(game, 'fireballSound');
+  same(game.crlState().listeners[id].types, []);
+  game.clearChat();
+  game.command('!splay fireballsound', 'p1', { who: 'Dnd Player' });
+  same(game.actions(), []);
+  const hints = game.chat.filter((c) => /skips API commands/.test(c.text));
+  assert.equal(hints.length, 1);
+  assert.match(hints[0].text, new RegExp(`!crl edit ${id} --types [a-z,]*api`));
+
+  game.clearChat();
+  game.command('!splay fireballsound', 'p1', { who: 'Dnd Player' });
+  assert.ok(!game.chat.some((c) => /skips API commands/.test(c.text)));
+
+  game.command(`!crl edit ${id} --types general,api`);
+  game.clearChat();
+  game.command('!splay fireballsound', 'p1', { who: 'Dnd Player' });
+  same(game.actions(), [{ who: 'CRL', text: '!splay fireball' }]);
+  assertNoRawKeys(game);
+});
+
 test('listeners survive a game copy (state lost, ability kept)', () => {
   const first = start();
   first.command('!crl new Crit --results crit --commands /em Crit!');
@@ -489,6 +533,7 @@ test('version 1 commands still work, including inline rolls', () => {
   same(listener.templates, ['simple']);
   same(listener.text, ['treasure']);
   same(listener.results, ['crit']);
+  assert.ok(listener.types.includes('api'), 'version 1 listeners check API commands too');
 
   game.command('!crl \\\\edit,name=Loot,roll=fumble');
   same(game.crlState().listeners[id].results, ['fumble']);
