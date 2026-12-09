@@ -287,20 +287,32 @@ function cleanLinks(raw, pages) {
 function cleanHidden(raw, links, pages) {
   const hidden = {};
   for (const [linkId, byPage] of Object.entries(recordOf(raw))) {
-    if (!links[linkId] || !isRecord(byPage)) {
-      continue;
-    }
-    for (const [pageId, h] of Object.entries(byPage)) {
-      if (pages.includes(pageId) && isRecord(h)) {
-        hidden[linkId] = hidden[linkId] || {};
-        hidden[linkId][pageId] = {
-          layer: LAYERS.includes(h.layer) ? h.layer : 'objects',
-          ...(isRecord(h.snapshot) ? { snapshot: h.snapshot } : {}),
-        };
-      }
+    const clean = links[linkId] ? cleanHiddenPages(byPage, pages) : {};
+    if (Object.keys(clean).length) {
+      hidden[linkId] = clean;
     }
   }
   return hidden;
+}
+
+/**
+ * Cleans one link's stored hides, keeping only the group's pages.
+ *
+ * @param {*} byPage Stored hides by page ID.
+ * @param {string[]} pages Group pages.
+ * @returns {object} Clean hides by page ID.
+ */
+function cleanHiddenPages(byPage, pages) {
+  const out = {};
+  for (const [pageId, h] of Object.entries(recordOf(byPage))) {
+    if (pages.includes(pageId) && isRecord(h)) {
+      out[pageId] = {
+        layer: LAYERS.includes(h.layer) ? h.layer : 'objects',
+        ...(isRecord(h.snapshot) ? { snapshot: h.snapshot } : {}),
+      };
+    }
+  }
+  return out;
 }
 
 /**
