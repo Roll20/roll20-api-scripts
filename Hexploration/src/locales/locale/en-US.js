@@ -1,4 +1,11 @@
 export default {
+  welcome: {
+    body: '**Hexploration {version}** is ready. Draw shapes over the area to hide, select them and click Fill. The "{deck}" handout has a button for every command.',
+  },
+  ready: {
+    body: '**Hexploration {version}** is ready.',
+    hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
+  },
   titles: {
     ready: 'Hexploration is ready.',
     settings: 'Hexploration Settings',
@@ -46,6 +53,8 @@ export default {
     menu: 'Menu',
     clearOverrides: 'Clear Overrides',
     confirmReset: 'Yes, Remove All Hexes',
+    hideReady: 'Hide at load',
+    deck: 'Command Deck',
   },
   prompts: {
     name: 'Location name (leave empty to clear)',
@@ -144,6 +153,10 @@ export default {
     pingDiscoveries: {
       label: 'Ping Discoveries',
       desc: 'When on, players are pinged to a named location when it is discovered.',
+    },
+    showReadyMessage: {
+      label: 'Show the ready message at load',
+      desc: 'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
     },
     hideCoveredTokens: {
       label: 'Hide Covered Tokens',
@@ -336,7 +349,7 @@ export default {
       points: [
         'Mark Location also works on map pins. While its hex is covered, the pin is visible to the GM only; when the hex is revealed the pin is shown again and its title is announced.',
         'A location token that covers several hexes is an area location, such as a village or a forest. It is hidden under all of those hexes, and revealing any one of them uncovers the whole area.',
-        'Hidden Place names the selected hexes and draws a red reticle over each on the GM layer, so you can see where hidden places are. When a place is found it is announced, and its reticle turns grey and stays for the GM. Hidden Place with an empty name removes the places, found or not.',
+        'Hidden Place names the selected hexes and draws a red reticle over each on the GM layer, so you can see where hidden places are. When a place is found it is announced, and its reticle turns grey and stays for the GM. Hidden Place with an empty name removes the places, found or not. Like name labels, reticles only show over covered hexes in Jumpgate when Hex Layer is set to the token layer.',
         'Explorer lets the selected tokens reveal hexes whatever they represent and whoever controls them, so a house, wagon, ship or party marker can explore instead of a character token. Explorers can be on the token layer or the map layer.',
       ],
     },
@@ -382,6 +395,7 @@ export default {
     languages: {
       heading: 'Languages',
       body: 'Choose a language with !hexploration set language. Available languages:',
+      switch: 'Click a code to switch to that language.',
       colLanguage: 'Language',
       colNative: 'Native name',
       colCode: 'Code',

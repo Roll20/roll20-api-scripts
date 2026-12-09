@@ -95,9 +95,84 @@ describe('startup', () => {
     const game = readyGame();
     const names = game.ofType('handout').map((h) => h.attrs.name);
     assert.deepEqual(names.sort(), ['Hexploration - Command Deck', 'Hexploration - Help']);
-    assert.match(game.chat[0].text, /Hexploration is ready/);
+    assert.match(game.chat[0].text, /<strong>Hexploration [\d.]+<\/strong> is ready/);
+    assert.match(game.chat[0].text, /journal\.roll20\.net\/handout\//, 'opens the handouts');
+    assert.equal(game.hexState().notices.installed, true);
     assert.equal(game.hexState().schemaVersion, 2);
     assert.equal(typeof game.sandbox.Hexploration.revealAround, 'function');
+  });
+
+  it('stays quiet on later starts unless the ready message is switched on', () => {
+    const first = readyGame();
+    const again = readyGame({ state: first.sandbox.state });
+    assert.equal(again.chat.length, 0, 'no card by default');
+    again.command('!hexploration set showReadyMessage on');
+    const third = readyGame({ state: again.sandbox.state });
+    assert.equal(third.chat.length, 1);
+    assert.match(third.chat[0].text, /is ready/);
+    assert.match(third.chat[0].text, /set showReadyMessage off/, 'Hide at load button');
+  });
+
+  it('gives an upgraded game no welcome card', () => {
+    const game = readyGame({
+      state: { Hexploration: { schemaVersion: 2, config: {}, pages: {}, notices: {} } },
+    });
+    assert.equal(game.chat.length, 0);
+  });
+
+  it('turns the ready message on from One-Click, and off again when the box is unticked', () => {
+    const globalconfig = { hexploration: { showReadyMessage: 'true' } };
+    const first = readyGame({ globalconfig });
+    assert.equal(first.hexState().config.showReadyMessage, true);
+    const again = readyGame({
+      state: first.sandbox.state,
+      globalconfig: { hexploration: { showReadyMessage: '' } },
+    });
+    assert.equal(again.hexState().config.showReadyMessage, false);
+  });
+
+  it('every chat message and handout sets its own background and text colour (light and dark themes)', () => {
+    const game = readyGame();
+    game.command('!hexploration set showReadyMessage on');
+    game.command('!hexploration');
+    game.command('!hexploration help');
+    game.command('!hexploration status');
+    game.command('!hexploration set');
+    game.command('!hexploration set language');
+    game.command('!hexploration page');
+    game.command('!hexploration mark');
+    game.command('!hexploration fill', [drawRect(game, 0, 0, 700, 500)]);
+    game.command('!hexploration reset page');
+    game.command('!hexploration set revealDistance 0');
+    const hex = game.objects.get(game.hexState().pages.page1.hexes['2,3'].id);
+    game.command('!hexploration place Grove', [hex]);
+    const hero = addToken(game, JG_V, 2, 1);
+    game.move(hero, ...hexToPixel(JG_V, 2, 3));
+    game.command('!hexploration set fillColor nonsense!');
+    const html = game.chat.map((c) => c.text.replace(/^\/w (gm|"[^"]*") /, ''));
+    for (const handout of game.ofType('handout')) {
+      html.push(handout.attrs.notes);
+    }
+    assert.ok(html.length > 12);
+    for (const text of html) {
+      const first = /^\s*<(div|table)\b[^>]*style="([^"]*)"/.exec(text);
+      assert.ok(first, `starts with a styled box: ${text.slice(0, 80)}`);
+      assert.match(first[2], /background(-color)?:/, text.slice(0, 120));
+      assert.match(first[2], /(^|;)color:/, text.slice(0, 120));
+    }
+  });
+
+  it('shows the Mod icon on chat cards and makes the language codes buttons', () => {
+    const game = readyGame();
+    game.command('!hexploration');
+    assert.match(game.lastChat(), /<img src="https:\/\/files\.d20\.io\/images\/[^"]+thumb\.webp"/);
+    const help = game.ofType('handout').find((h) => h.attrs.name === 'Hexploration - Help');
+    assert.match(help.attrs.notes, /<a href="!hexploration set language fr"/);
+    assert.equal(
+      help.attrs.notes.includes('<img src="https://files.d20.io'),
+      false,
+      'no icon in the handout header'
+    );
   });
 
   it('ignores commands from players', () => {

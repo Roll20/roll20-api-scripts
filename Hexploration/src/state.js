@@ -95,6 +95,7 @@ const CONFIG_VALIDATORS = {
   revealPath: validateBoolean,
   pingDiscoveries: validateBoolean,
   hideCoveredTokens: validateBoolean,
+  showReadyMessage: validateBoolean,
 };
 
 /**
@@ -377,6 +378,9 @@ export function migrateState(raw) {
   if (!isRecord(raw)) {
     return { state: fresh, migratedFrom: null };
   }
+  // Any stored state means Hexploration was installed before, so the
+  // first-install welcome card is not shown.
+  fresh.notices.installed = true;
   if (isRecord(raw.pageHexes) && !isRecord(raw.pages)) {
     return { state: migrateV1(raw, fresh), migratedFrom: 1 };
   }
@@ -392,7 +396,7 @@ export function migrateState(raw) {
   fresh.coveredTokens = cleanCoveredTokens(raw.coveredTokens);
   fresh.explorers = cleanPendingLocations(raw.explorers);
   if (isRecord(raw.notices)) {
-    fresh.notices = { ...raw.notices };
+    fresh.notices = { ...raw.notices, installed: true };
   }
   return { state: fresh, migratedFrom: null };
 }
@@ -466,6 +470,21 @@ export function setConfigValue(key, raw) {
   return result;
 }
 
+// Settings on the One-Click settings page.
+const USEROPTION_KEYS = ['hexLayer', 'revealBy', 'language', 'showReadyMessage'];
+
+/**
+ * Converts a One-Click useroption value for setConfigValue. Roll20 sends an
+ * unticked checkbox as an empty string, which means off.
+ *
+ * @param {string} key Setting key.
+ * @param {*} raw Useroption value.
+ * @returns {*} Value for setConfigValue.
+ */
+function useroptionValue(key, raw) {
+  return typeof DEFAULT_CONFIG[key] === 'boolean' && toText(raw) === '' ? false : raw;
+}
+
 /**
  * Imports Roll20 One-Click useroptions into the persisted config.
  *
@@ -485,9 +504,9 @@ export function applyGlobalConfig() {
   // applied and only re-apply on change; otherwise chat changes would be
   // overwritten on every restart.
   const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
-  for (const key of ['hexLayer', 'revealBy', 'language']) {
+  for (const key of USEROPTION_KEYS) {
     if (key in options && options[key] !== applied[key]) {
-      setConfigValue(key, options[key]);
+      setConfigValue(key, useroptionValue(key, options[key]));
       applied[key] = options[key];
     }
   }

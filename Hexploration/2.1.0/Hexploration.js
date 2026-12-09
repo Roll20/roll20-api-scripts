@@ -5,7 +5,7 @@
  * Name: Hexploration
  * Script: Hexploration.js
  * Version: 2.1.0
- * Built: 2026-12-09T12:08:45.461Z
+ * Built: 2026-12-09T12:30:26.420Z
  */
 const HexplorationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HexplorationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Hexploration';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T12:08:45.461Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T12:30:26.420Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -127,6 +127,7 @@ const HexplorationMod = (() => {
     announce: 'all',
     pingDiscoveries: false,
     hideCoveredTokens: true,
+    showReadyMessage: false,
   };
 
   // Player-visible token properties switched off while a token is under a
@@ -169,17 +170,20 @@ const HexplorationMod = (() => {
   // How close (in pixels) a text label must be to a hex centre to be adopted as its name.
   const RESCAN_LABEL_TOLERANCE = 6;
 
-  // Colour palette for chat cards and handouts.
-  const COLOR_HEADER_BG = '#1b2a1f';
-  const COLOR_HEADER_TEXT = '#e8dcb5';
-  const COLOR_CARD_BG_TOP = '#22352a';
-  const COLOR_CARD_BG_BOTTOM = '#14211a';
-  const COLOR_BORDER = '#3c5a45';
-  const COLOR_TEXT = '#e4e0d0';
-  const COLOR_MUTED = '#9aa89c';
+  // Colour palette for chat cards and handouts: the house layout shared by
+  // MidNiteShadow7's Mods, with Hexploration's own gold accent.
+  const COLOR_HEADER_BG = '#1e2733';
+  const COLOR_HEADER_TEXT = '#eef3f8';
+  const COLOR_CARD_BG_TOP = '#33414f';
+  const COLOR_CARD_BG_BOTTOM = '#19212b';
+  const COLOR_BORDER = '#4f6276';
+  const COLOR_TEXT = '#e7edf3';
+  const COLOR_MUTED = '#a7b5c3';
   const COLOR_ACCENT = '#d9a441';
   const COLOR_BUTTON_BG = '#b5832a';
   const COLOR_BUTTON_TEXT = '#ffffff';
+  const COLOR_BUTTON_ALT_BG = '#26303c';
+  const COLOR_BUTTON_ALT_BORDER = '#5d7186';
   const COLOR_WARNING_BG = '#fef3c7';
   const COLOR_WARNING_BORDER = '#92400e';
   const COLOR_WARNING_TEXT = '#92400e';
@@ -520,39 +524,67 @@ const HexplorationMod = (() => {
 
   const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message (a GM extras line, a player's confirmation, the ready
+  // line): a small card with its own background and text colour, so it reads
+  // the same in Roll20's light and dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
+  // How a button sits in a line of text, and how it fills a cell of a button grid.
+  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
     `color:${COLOR_BUTTON_TEXT}`,
+    // Same width of border as the secondary button, so both are the same height.
+    `border:1px solid ${COLOR_BUTTON_BG}`,
     'padding:2px 7px',
     'border-radius:3px',
     'text-decoration:none',
     'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
+    BUTTON_INLINE_LAYOUT,
   ].join(';');
 
   const BUTTON_SECONDARY_STYLE = [
-    'background:#2c4034',
+    `background:${COLOR_BUTTON_ALT_BG}`,
     `color:${COLOR_TEXT}`,
-    'border:1px solid #4d6b56',
+    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
     'padding:2px 7px',
     'border-radius:3px',
     'text-decoration:none',
     'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
+    BUTTON_INLINE_LAYOUT,
   ].join(';');
 
+  // Matches the section headings of the Help and Command Deck handouts.
   const SECTION_LABEL_STYLE = [
-    `color:${COLOR_MUTED}`,
-    'font-size:0.8em',
-    'text-transform:uppercase',
-    'letter-spacing:0.08em',
-    'margin-top:4px',
-    'margin-bottom:2px',
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_ACCENT}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'padding:2px 8px',
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'letter-spacing:0.05em',
+    'margin:8px 0 3px 0',
   ].join(';');
 
-  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
+  // Small print under an item or at the foot of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
 
   /**
    * Returns the whisper target for a player, falling back to all GMs.
@@ -581,6 +613,19 @@ const HexplorationMod = (() => {
   function whisper(playerId, title, content) {
     const body = Array.isArray(content) ? content.join('') : content;
     sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends a one-line message whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} html Trusted HTML.
+   * @returns {void}
+   */
+  function whisperLine(playerId, html) {
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildLine(html)}`, null, {
       noarchive: true,
     });
   }
@@ -637,12 +682,28 @@ const HexplorationMod = (() => {
    * @returns {string} HTML string.
    */
   function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
     return [
       `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
       `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
       '</div>',
     ].join('');
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours, for a line
+   * that does not need a whole card.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html, extraStyle = '') {
+    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+    return `<div style="${style}">${html}</div>`;
   }
 
   /**
@@ -666,6 +727,100 @@ const HexplorationMod = (() => {
    */
   function buildSecondaryButton(label, command, prefixHtml = '') {
     return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
+  }
+
+  /**
+   * Lays buttons out in equal columns, each button filling its cell, so a set
+   * of buttons lines up instead of wrapping wherever the labels happen to end.
+   * A button left over on the last row takes the whole row.
+   *
+   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const width = Math.floor(100 / columns);
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
+      rows.push(
+        `<tr>${row
+          .map(
+            (button) =>
+              `<td${span} style="width:${span ? 100 : width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
+          )
+          .join('')}</tr>`
+      );
+    }
+    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds one entry of a command list: the command in the accent colour, with
+   * what it does underneath.
+   *
+   * @param {string} command Command text (escaped).
+   * @param {string} description What it does (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildCommandHelp(command, description) {
+    return [
+      `<div style="margin:7px 0 1px 0;font-family:monospace;font-size:0.85em;color:${COLOR_ACCENT};word-break:break-word">${escapeHtml(command)}</div>`,
+      `<div style="font-size:0.9em;line-height:1.35">${escapeHtml(description)}</div>`,
+    ].join('');
+  }
+
+  /**
+   * Builds a section label.
+   *
+   * @param {string} text Label text.
+   * @returns {string} HTML string.
+   */
+  function buildSectionLabel(text) {
+    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a horizontal divider.
+   *
+   * @returns {string} HTML string.
+   */
+  function buildDivider() {
+    return `<hr style="${DIVIDER_STYLE}">`;
+  }
+
+  /**
+   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
+   *
+   * @param {string} label Label text (escaped).
+   * @param {string} valueHtml Value HTML.
+   * @param {boolean} [keepTogether=false] Keeps the value on one line and lets the label take what is left, for a button whose words should not wrap.
+   * @returns {string} HTML string.
+   */
+  function buildRow(label, valueHtml, keepTogether = false) {
+    const labelWidth = keepTogether ? '' : 'width:50%;';
+    const valueWidth = keepTogether ? 'white-space:nowrap;' : 'width:50%;';
+    return [
+      '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};${labelWidth}font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+      `<td style="text-align:right;${valueWidth}vertical-align:middle">${valueHtml}</td>`,
+      '</tr></table>',
+    ].join('');
   }
 
   /**
@@ -697,41 +852,6 @@ const HexplorationMod = (() => {
       return '';
     }
     return `<img src="${escapeHtml(url)}" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;" />`;
-  }
-
-  /**
-   * Builds a section label.
-   *
-   * @param {string} text Label text.
-   * @returns {string} HTML string.
-   */
-  function buildSectionLabel(text) {
-    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds a horizontal divider.
-   *
-   * @returns {string} HTML string.
-   */
-  function buildDivider() {
-    return `<hr style="${DIVIDER_STYLE}">`;
-  }
-
-  /**
-   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
-   *
-   * @param {string} label Label text (escaped).
-   * @param {string} valueHtml Value HTML.
-   * @returns {string} HTML string.
-   */
-  function buildRow(label, valueHtml) {
-    return [
-      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em">${escapeHtml(label)}</td>`,
-      `<td style="text-align:right;width:50%">${valueHtml}</td>`,
-      '</tr></table>',
-    ].join('');
   }
 
   /**
@@ -3512,6 +3632,13 @@ const HexplorationMod = (() => {
   };
 
   var localeEnUS = {
+    welcome: {
+      body: '**Hexploration {version}** is ready. Draw shapes over the area to hide, select them and click Fill. The "{deck}" handout has a button for every command.',
+    },
+    ready: {
+      body: '**Hexploration {version}** is ready.',
+      hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
+    },
     titles: {
       ready: 'Hexploration is ready.',
       settings: 'Hexploration Settings',
@@ -3559,6 +3686,8 @@ const HexplorationMod = (() => {
       menu: 'Menu',
       clearOverrides: 'Clear Overrides',
       confirmReset: 'Yes, Remove All Hexes',
+      hideReady: 'Hide at load',
+      deck: 'Command Deck',
     },
     prompts: {
       name: 'Location name (leave empty to clear)',
@@ -3657,6 +3786,10 @@ const HexplorationMod = (() => {
       pingDiscoveries: {
         label: 'Ping Discoveries',
         desc: 'When on, players are pinged to a named location when it is discovered.',
+      },
+      showReadyMessage: {
+        label: 'Show the ready message at load',
+        desc: 'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
       },
       hideCoveredTokens: {
         label: 'Hide Covered Tokens',
@@ -3849,7 +3982,7 @@ const HexplorationMod = (() => {
         points: [
           'Mark Location also works on map pins. While its hex is covered, the pin is visible to the GM only; when the hex is revealed the pin is shown again and its title is announced.',
           'A location token that covers several hexes is an area location, such as a village or a forest. It is hidden under all of those hexes, and revealing any one of them uncovers the whole area.',
-          'Hidden Place names the selected hexes and draws a red reticle over each on the GM layer, so you can see where hidden places are. When a place is found it is announced, and its reticle turns grey and stays for the GM. Hidden Place with an empty name removes the places, found or not.',
+          'Hidden Place names the selected hexes and draws a red reticle over each on the GM layer, so you can see where hidden places are. When a place is found it is announced, and its reticle turns grey and stays for the GM. Hidden Place with an empty name removes the places, found or not. Like name labels, reticles only show over covered hexes in Jumpgate when Hex Layer is set to the token layer.',
           'Explorer lets the selected tokens reveal hexes whatever they represent and whoever controls them, so a house, wagon, ship or party marker can explore instead of a character token. Explorers can be on the token layer or the map layer.',
         ],
       },
@@ -3895,6 +4028,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Languages',
         body: 'Choose a language with !hexploration set language. Available languages:',
+        switch: 'Click a code to switch to that language.',
         colLanguage: 'Language',
         colNative: 'Native name',
         colCode: 'Code',
@@ -10771,6 +10905,7 @@ const HexplorationMod = (() => {
     revealPath: validateBoolean,
     pingDiscoveries: validateBoolean,
     hideCoveredTokens: validateBoolean,
+    showReadyMessage: validateBoolean,
   };
 
   /**
@@ -11053,6 +11188,9 @@ const HexplorationMod = (() => {
     if (!isRecord(raw)) {
       return { state: fresh, migratedFrom: null };
     }
+    // Any stored state means Hexploration was installed before, so the
+    // first-install welcome card is not shown.
+    fresh.notices.installed = true;
     if (isRecord(raw.pageHexes) && !isRecord(raw.pages)) {
       return { state: migrateV1(raw, fresh), migratedFrom: 1 };
     }
@@ -11068,7 +11206,7 @@ const HexplorationMod = (() => {
     fresh.coveredTokens = cleanCoveredTokens(raw.coveredTokens);
     fresh.explorers = cleanPendingLocations(raw.explorers);
     if (isRecord(raw.notices)) {
-      fresh.notices = { ...raw.notices };
+      fresh.notices = { ...raw.notices, installed: true };
     }
     return { state: fresh, migratedFrom: null };
   }
@@ -11131,6 +11269,21 @@ const HexplorationMod = (() => {
     return result;
   }
 
+  // Settings on the One-Click settings page.
+  const USEROPTION_KEYS = ['hexLayer', 'revealBy', 'language', 'showReadyMessage'];
+
+  /**
+   * Converts a One-Click useroption value for setConfigValue. Roll20 sends an
+   * unticked checkbox as an empty string, which means off.
+   *
+   * @param {string} key Setting key.
+   * @param {*} raw Useroption value.
+   * @returns {*} Value for setConfigValue.
+   */
+  function useroptionValue(key, raw) {
+    return typeof DEFAULT_CONFIG[key] === 'boolean' && toText(raw) === '' ? false : raw;
+  }
+
   /**
    * Imports Roll20 One-Click useroptions into the persisted config.
    *
@@ -11150,9 +11303,9 @@ const HexplorationMod = (() => {
     // applied and only re-apply on change; otherwise chat changes would be
     // overwritten on every restart.
     const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
-    for (const key of ['hexLayer', 'revealBy', 'language']) {
+    for (const key of USEROPTION_KEYS) {
       if (key in options && options[key] !== applied[key]) {
-        setConfigValue(key, options[key]);
+        setConfigValue(key, useroptionValue(key, options[key]));
         applied[key] = options[key];
       }
     }
@@ -13514,14 +13667,41 @@ const HexplorationMod = (() => {
     table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
     th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
     td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
-    code: 'font-family:monospace;color:#f3d48b;white-space:nowrap;',
+    code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
     link: `color:${COLOR_ACCENT};`,
     footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
     btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:#2c4034;color:${COLOR_TEXT};border:1px solid #4d6b56;padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
     section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
   };
+
+  /**
+   * Builds a handout's header: the title and a line of small print under it
+   * (both escaped). The Mod's icon is the handout's journal avatar, which Roll20
+   * shows above the notes and in the Journal list, so the header does not repeat it.
+   *
+   * @param {string} title Title text.
+   * @param {string} subtitle Small print.
+   * @returns {string} HTML string.
+   */
+  function handoutHeader(title, subtitle) {
+    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+  }
+
+  /**
+   * Builds a language's code cell in the Languages table: a button that
+   * switches to that language, highlighted for the language in use.
+   *
+   * @param {object} locale Locale metadata.
+   * @param {string} current Locale in use.
+   * @returns {string} HTML anchor.
+   */
+  function buildLocaleButton(locale, current) {
+    const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+    const command = `${COMMAND} set language ${locale.code}`;
+    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  }
 
   /**
    * Builds a table.
@@ -13624,17 +13804,14 @@ const HexplorationMod = (() => {
     ].map(([v1, v2]) => [code(v1), code(v2)]);
 
     const locales = LOCALE_DEFINITIONS.map((locale) => [
+      buildLocaleButton(locale, lang),
       escapeHtml(locale.name),
       escapeHtml(locale.nativeName || locale.name),
-      `${buildLocaleFlag(locale)}${code(locale.code)}`,
     ]);
     const { original, maintainer } = AUTHOR_LINKS;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">⬢ ${SCRIPT_NAME} ⬢</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
+    ${handoutHeader(`⬢ ${SCRIPT_NAME} ⬢`, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `<p style="${STYLE.p}">${h('overview.body')}</p><p style="${STYLE.p}">${link(DEMO_GIF_URL, t('handout.overview.demo', lang))}</p>`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
     ${section('commands', `<p style="${STYLE.p}">${h('commands.intro')}</p><p style="${STYLE.p}">${h('commands.mods')}</p>${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
@@ -13645,7 +13822,7 @@ const HexplorationMod = (() => {
     ${section('jumpgate', list(raw('jumpgate.points')))}
     ${section('upgrading', `${list(raw('upgrading.points'))}${table([t('handout.upgrading.colV1', lang), t('handout.upgrading.colV2', lang)], legacyCommands)}`)}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')}</p>${table([t('handout.languages.colLanguage', lang), t('handout.languages.colNative', lang), t('handout.languages.colCode', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')}</p><p style="${STYLE.p}">${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colLanguage', lang), t('handout.languages.colNative', lang)], locales)}`)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.marketplace, t('handout.credits.marketplace', lang))}</p>
@@ -13676,10 +13853,7 @@ const HexplorationMod = (() => {
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">⬢ ${SCRIPT_NAME} ⬢</h1>
-      <p style="${STYLE.subtitle}">${DECK_TITLE} • v${SCRIPT_VERSION}</p>
-    </div>
+    ${handoutHeader(`⬢ ${SCRIPT_NAME} ⬢`, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
     ${group('menu.draw', 'deck.drawDesc', [btn('fill', 'fill'), btn('fillInverse', 'fill inverse'), btn('undo', 'undo', true)])}
     ${group('menu.reveal', 'deck.revealDesc', [btn('reveal', 'reveal'), btn('conceal', 'conceal'), btn('explore', 'explore'), btn('revealPage', 'reveal page', true), btn('resetPage', 'reset page', true)])}
     ${group('menu.locations', 'deck.placesDesc', [btn('mark', 'mark'), btn('unmark', 'unmark', true), btn('name', namePrompt), btn('place', placePrompt), btn('explorer', 'explorer'), btn('explorerOff', 'explorer off', true)])}
@@ -14094,6 +14268,7 @@ const HexplorationMod = (() => {
     { key: 'pingDiscoveries', options: ['on', 'off'] },
     { key: 'hideCoveredTokens', options: ['on', 'off'] },
     { key: 'language' },
+    { key: 'showReadyMessage', options: ['on', 'off'] },
   ];
 
   /**
@@ -14112,7 +14287,7 @@ const HexplorationMod = (() => {
    * @param {object} [vars] Interpolation variables.
    * @returns {string} Translated text.
    */
-  function tr(key, vars) {
+  function tr$1(key, vars) {
     return t(key, lang(), vars);
   }
 
@@ -14126,7 +14301,7 @@ const HexplorationMod = (() => {
    */
   function fail(playerId, key, vars) {
     const hint = t(`hints.${key}`, lang(), vars);
-    whisperError(playerId, tr(`errors.${key}`, vars), hint === `hints.${key}` ? '' : hint);
+    whisperError(playerId, tr$1(`errors.${key}`, vars), hint === `hints.${key}` ? '' : hint);
   }
 
   /**
@@ -14138,8 +14313,7 @@ const HexplorationMod = (() => {
    * @returns {void}
    */
   function done(playerId, key, vars) {
-    const text = escapeHtml(tr(`messages.${key}`, vars));
-    whisper(playerId, SCRIPT_NAME, `<div>${text}</div>`);
+    whisperLine(playerId, escapeHtml(tr$1(`messages.${key}`, vars)));
   }
 
   /**
@@ -14151,16 +14325,16 @@ const HexplorationMod = (() => {
    */
   function formatValue(key, value) {
     if (typeof value === 'boolean') {
-      return tr(value ? 'values.on' : 'values.off');
+      return tr$1(value ? 'values.on' : 'values.off');
     }
     if (value === null || value === undefined) {
-      return tr('values.none');
+      return tr$1('values.none');
     }
     if (key === 'language') {
       return LOCALE_LABELS[value] || value;
     }
     if (['hexLayer', 'revealBy', 'revealMode', 'announce'].includes(key)) {
-      return tr(`values.${key}.${value}`);
+      return tr$1(`values.${key}.${value}`);
     }
     return String(value);
   }
@@ -14173,7 +14347,7 @@ const HexplorationMod = (() => {
    * @returns {string} Query text.
    */
   function settingQuery(row, current) {
-    const label = tr(`settings.${row.key}.label`).replaceAll(/[|}]/g, '');
+    const label = tr$1(`settings.${row.key}.label`).replaceAll(/[|}]/g, '');
     if (row.options) {
       return `?{${label}|${row.options.join('|')}}`;
     }
@@ -14264,10 +14438,10 @@ const HexplorationMod = (() => {
   function reportFill(playerId, summary) {
     done(playerId, 'filled', summary);
     if (summary.fellBack) {
-      whisperWarning(playerId, tr('warnings.foregroundUnavailable'));
+      whisperWarning(playerId, tr$1('warnings.foregroundUnavailable'));
     }
     if (summary.failed > 0) {
-      whisperWarning(playerId, tr('warnings.someFailed', { count: summary.failed }));
+      whisperWarning(playerId, tr$1('warnings.someFailed', { count: summary.failed }));
     }
   }
 
@@ -14444,9 +14618,9 @@ const HexplorationMod = (() => {
     const count = getPageHexes(ctx.pageId).length;
     if (args[1] !== 'confirm') {
       const confirmCommand = `${COMMAND} reset page confirm`;
-      whisper(msg.playerid, tr('titles.confirm'), [
-        `<div>${escapeHtml(tr('messages.confirmReset', { count, page: ctx.page.get('name') }))}</div>`,
-        `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.confirmReset'), confirmCommand)}</div>`,
+      whisper(msg.playerid, tr$1('titles.confirm'), [
+        `<div>${escapeHtml(tr$1('messages.confirmReset', { count, page: ctx.page.get('name') }))}</div>`,
+        `<div style="text-align:center;margin-top:4px">${buildButton(tr$1('buttons.confirmReset'), confirmCommand)}</div>`,
       ]);
       return;
     }
@@ -14650,7 +14824,7 @@ const HexplorationMod = (() => {
       }
     }
     done(msg.playerid, 'settingChanged', {
-      setting: tr(`settings.${key}.label`),
+      setting: tr$1(`settings.${key}.label`),
       value: formatValue(key, result.value),
     });
     showSettings(msg.playerid);
@@ -14765,22 +14939,48 @@ const HexplorationMod = (() => {
    * @returns {void}
    */
   function showMainMenu(playerId) {
-    const b = (key, cmd) => buildButton(tr(`buttons.${key}`), `${COMMAND} ${cmd}`);
-    const s = (key, cmd) => buildSecondaryButton(tr(`buttons.${key}`), `${COMMAND} ${cmd}`);
-    const namePrompt = `name ?{${tr('prompts.name')}}`;
-    const placePrompt = `place ?{${tr('prompts.place')}}`;
+    const b = (key, cmd) => buildButton(tr$1(`buttons.${key}`), `${COMMAND} ${cmd}`);
+    const s = (key, cmd) => buildSecondaryButton(tr$1(`buttons.${key}`), `${COMMAND} ${cmd}`);
+    const namePrompt = `name ?{${tr$1('prompts.name')}}`;
+    const placePrompt = `place ?{${tr$1('prompts.place')}}`;
     whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, [
-      buildSectionLabel(tr('menu.draw')),
-      `<div>${b('fill', 'fill')}${b('fillInverse', 'fill inverse')}${s('undo', 'undo')}</div>`,
-      buildSectionLabel(tr('menu.reveal')),
-      `<div>${b('reveal', 'reveal')}${b('conceal', 'conceal')}${b('explore', 'explore')}</div>`,
-      `<div>${s('revealPage', 'reveal page')}${s('resetPage', 'reset page')}</div>`,
-      buildSectionLabel(tr('menu.locations')),
-      `<div>${b('mark', 'mark')}${s('unmark', 'unmark')}${b('name', namePrompt)}</div>`,
-      `<div>${b('place', placePrompt)}${b('explorer', 'explorer')}${s('explorerOff', 'explorer off')}</div>`,
-      buildSectionLabel(tr('menu.tools')),
-      `<div>${s('settings', 'set')}${s('pageSettings', 'page')}${s('status', 'status')}</div>`,
-      `<div>${s('rescan', 'rescan')}${s('calibrate', 'calibrate')}${s('help', 'help')}</div>`,
+      buildSectionLabel(tr$1('menu.draw')),
+      buildButtonGrid([b('fill', 'fill'), b('fillInverse', 'fill inverse'), s('undo', 'undo')], 3),
+      buildSectionLabel(tr$1('menu.reveal')),
+      buildButtonGrid(
+        [
+          b('reveal', 'reveal'),
+          b('conceal', 'conceal'),
+          b('explore', 'explore'),
+          s('revealPage', 'reveal page'),
+          s('resetPage', 'reset page'),
+        ],
+        3
+      ),
+      buildSectionLabel(tr$1('menu.locations')),
+      buildButtonGrid(
+        [
+          b('mark', 'mark'),
+          s('unmark', 'unmark'),
+          b('name', namePrompt),
+          b('place', placePrompt),
+          b('explorer', 'explorer'),
+          s('explorerOff', 'explorer off'),
+        ],
+        3
+      ),
+      buildSectionLabel(tr$1('menu.tools')),
+      buildButtonGrid(
+        [
+          s('settings', 'set'),
+          s('pageSettings', 'page'),
+          s('status', 'status'),
+          s('rescan', 'rescan'),
+          s('calibrate', 'calibrate'),
+          s('help', 'help'),
+        ],
+        3
+      ),
     ]);
   }
 
@@ -14791,7 +14991,7 @@ const HexplorationMod = (() => {
    */
   function layerInUse() {
     const layer = getHexLayer() === LAYER_TOKEN ? 'objects' : 'foreground';
-    return tr(`values.hexLayer.${layer}`);
+    return tr$1(`values.hexLayer.${layer}`);
   }
 
   /**
@@ -14810,16 +15010,16 @@ const HexplorationMod = (() => {
           : '';
       const shown = row.color ? buildSwatch(value) : flag + escapeHtml(formatValue(row.key, value));
       const button = buildSecondaryButton(
-        tr('buttons.change'),
+        tr$1('buttons.change'),
         `${COMMAND} set ${row.key} ${settingQuery(row, value)}`
       );
-      return buildRow(tr(`settings.${row.key}.label`), `${shown} ${button}`);
+      return buildRow(tr$1(`settings.${row.key}.label`), `${shown} ${button}`);
     });
-    whisper(playerId, tr('titles.settings'), [
+    whisper(playerId, tr$1('titles.settings'), [
       ...rows,
       buildDivider(),
-      `<div style="font-size:0.85em">${escapeHtml(tr('menu.layerInUse', { layer: layerInUse() }))}</div>`,
-      `<div>${buildSecondaryButton(tr('buttons.menu'), COMMAND)}</div>`,
+      buildNote(tr$1('menu.layerInUse', { layer: layerInUse() })),
+      `<div>${buildSecondaryButton(tr$1('buttons.menu'), COMMAND)}</div>`,
     ]);
   }
 
@@ -14837,7 +15037,7 @@ const HexplorationMod = (() => {
         buildLocaleFlag(locale)
       )
     );
-    whisper(playerId, tr('titles.languages'), `<div>${buttons.join('')}</div>`);
+    whisper(playerId, tr$1('titles.languages'), `<div>${buttons.join('')}</div>`);
   }
 
   /**
@@ -14854,20 +15054,20 @@ const HexplorationMod = (() => {
       const row = SETTING_ROWS.find((r) => r.key === key);
       const marker = key in overrides ? ' ★' : '';
       const button = buildSecondaryButton(
-        tr('buttons.change'),
+        tr$1('buttons.change'),
         `${COMMAND} page set ${key} ${settingQuery(row, effective[key])}`
       );
-      const label = tr(`settings.${key}.label`);
+      const label = tr$1(`settings.${key}.label`);
       return buildRow(
         `${label}${marker}`,
         `${escapeHtml(formatValue(key, effective[key]))} ${button}`
       );
     });
     const clearCommand = `${COMMAND} page clear`;
-    whisper(playerId, tr('titles.pageSettings', { page: ctx.page.get('name') }), [
-      `<div style="font-size:0.85em">${escapeHtml(tr('menu.pageSettingsHelp'))}</div>`,
+    whisper(playerId, tr$1('titles.pageSettings', { page: ctx.page.get('name') }), [
+      buildNote(tr$1('menu.pageSettingsHelp')),
       ...rows,
-      `<div>${buildSecondaryButton(tr('buttons.clearOverrides'), clearCommand)}${buildSecondaryButton(tr('buttons.menu'), COMMAND)}</div>`,
+      `<div>${buildSecondaryButton(tr$1('buttons.clearOverrides'), clearCommand)}${buildSecondaryButton(tr$1('buttons.menu'), COMMAND)}</div>`,
     ]);
   }
 
@@ -14885,10 +15085,10 @@ const HexplorationMod = (() => {
     const hexes = getPageHexes(ctx.pageId);
     const data = getPageData(ctx.pageId);
     const last = getLastFill();
-    const row = (key, value) => buildRow(tr(`status.${key}`), escapeHtml(String(value)));
-    whisper(msg.playerid, tr('titles.status', { page: ctx.page.get('name') }), [
+    const row = (key, value) => buildRow(tr$1(`status.${key}`), escapeHtml(String(value)));
+    whisper(msg.playerid, tr$1('titles.status', { page: ctx.page.get('name') }), [
       row('engine', isJumpgate() ? 'Jumpgate' : 'Legacy'),
-      row('grid', tr(`values.orientation.${ctx.grid.orientation}`)),
+      row('grid', tr$1(`values.orientation.${ctx.grid.orientation}`)),
       row('layer', layerInUse()),
       row('hexes', hexes.length),
       row('named', hexes.filter((h) => h.name).length),
@@ -14899,9 +15099,9 @@ const HexplorationMod = (() => {
       row('explorers', Object.values(getExplorers()).filter((p) => p === ctx.pageId).length),
       row('glimpsed', hexes.filter((h) => h.glimpsed).length),
       row('pending', getPendingLocations(ctx.pageId).length),
-      row('calibrated', tr(data?.calibration ? 'values.on' : 'values.off')),
+      row('calibrated', tr$1(data?.calibration ? 'values.on' : 'values.off')),
       row('overrides', Object.keys(data?.settings || {}).length),
-      row('undo', last ? tr(`values.fillKind.${last.kind}`) : tr('values.none')),
+      row('undo', last ? tr$1(`values.fillKind.${last.kind}`) : tr$1('values.none')),
     ]);
   }
 
@@ -14939,16 +15139,12 @@ const HexplorationMod = (() => {
       ['help', 'help'],
     ];
     const html = lines
-      .map(([cmd, key]) => {
-        const command = `${COMMAND} ${cmd}`.trim();
-        const description = tr(`help.${key}`);
-        return `<div style="margin:2px 0"><code>${escapeHtml(command)}</code><br><span style="font-size:0.85em">${escapeHtml(description)}</span></div>`;
-      })
+      .map(([cmd, key]) => buildCommandHelp(`${COMMAND} ${cmd}`.trim(), tr$1(`help.${key}`)))
       .join('');
-    whisper(playerId, tr('titles.help'), [
+    whisper(playerId, tr$1('titles.help'), [
       html,
       buildDivider(),
-      `<div style="font-size:0.85em">${escapeHtml(tr('help.handout', { name: HANDOUT_HELP_NAME }))}</div>`,
+      buildNote(tr$1('help.handout', { name: HANDOUT_HELP_NAME })),
     ]);
   }
 
@@ -15126,6 +15322,111 @@ const HexplorationMod = (() => {
     }
   }
 
+  // The welcome card (first install) and the ready card (each sandbox start,
+  // when the GM turns on "Show the ready message at load"). House pattern shared
+  // by MidNiteShadow7's Mods: off by default; Menu, Help, Settings and
+  // Hide-at-load buttons.
+
+  /**
+   * Translates a key in the active language.
+   *
+   * @param {string} key Translation key.
+   * @param {object} [vars] Interpolation variables.
+   * @returns {string} Text.
+   */
+  function tr(key, vars) {
+    return t(key, getConfig().language, vars);
+  }
+
+  /**
+   * Translates a key and turns **bold** into <strong>, escaping everything else.
+   *
+   * @param {string} key Translation key.
+   * @param {object} [vars] Interpolation variables.
+   * @returns {string} HTML.
+   */
+  function rich(key, vars) {
+    return escapeHtml(tr(key, vars)).replaceAll(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  }
+
+  /**
+   * Returns a button that opens a handout, or runs a command when the handout
+   * is missing.
+   *
+   * @param {string} label Button label.
+   * @param {string} name Handout name.
+   * @param {string} fallback Command to run instead.
+   * @param {boolean} [primary=false] Use the primary button look.
+   * @returns {string} HTML anchor.
+   */
+  function handoutButton(label, name, fallback, primary = false) {
+    const handout = findObjs({ _type: 'handout', name })[0];
+    const target = handout ? `http://journal.roll20.net/handout/${handout.id}` : fallback;
+    return primary ? buildButton(label, target) : buildSecondaryButton(label, target);
+  }
+
+  /**
+   * Builds the ready card's body.
+   *
+   * @returns {string[]} HTML parts.
+   */
+  function buildReadyBody() {
+    return [
+      `<div>${rich('ready.body', { version: SCRIPT_VERSION })}</div>`,
+      buildButtonGrid(
+        [
+          buildButton(tr('buttons.menu'), COMMAND),
+          handoutButton(tr('buttons.help'), HANDOUT_HELP_NAME, `${COMMAND} help`),
+          buildSecondaryButton(tr('buttons.settings'), `${COMMAND} set`),
+          buildSecondaryButton(tr('buttons.hideReady'), `${COMMAND} set showReadyMessage off`),
+        ],
+        2
+      ),
+    ];
+  }
+
+  /**
+   * Builds the welcome card's body (first install only).
+   *
+   * @returns {string[]} HTML parts.
+   */
+  function buildWelcomeBody() {
+    return [
+      `<div>${rich('welcome.body', { version: SCRIPT_VERSION, deck: HANDOUT_DECK_NAME })}</div>`,
+      buildButtonGrid(
+        [
+          buildButton(tr('buttons.menu'), COMMAND),
+          handoutButton(tr('buttons.deck'), HANDOUT_DECK_NAME, COMMAND, true),
+          handoutButton(tr('buttons.help'), HANDOUT_HELP_NAME, `${COMMAND} help`),
+          buildSecondaryButton(tr('buttons.settings'), `${COMMAND} set`),
+        ],
+        2
+      ),
+      buildNote(tr('ready.hint', { setting: tr('settings.showReadyMessage.label') })),
+    ];
+  }
+
+  /**
+   * Whispers the GM the welcome card on first install, or the ready card when
+   * the setting is on. Call once from the ready handler, after the handouts
+   * are made (so the buttons can open them).
+   *
+   * @returns {'welcome'|'ready'|''} Which card was sent.
+   */
+  function sendStartMessage() {
+    const s = getState();
+    if (!s.notices.installed) {
+      s.notices.installed = true;
+      whisper(null, SCRIPT_NAME, buildWelcomeBody());
+      return 'welcome';
+    }
+    if (getConfig().showReadyMessage) {
+      whisper(null, SCRIPT_NAME, buildReadyBody());
+      return 'ready';
+    }
+    return '';
+  }
+
   let ready = false;
 
   /**
@@ -15274,23 +15575,24 @@ const HexplorationMod = (() => {
       `-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] (${isJumpgate() ? 'Jumpgate' : 'Legacy'}) <=-`
     );
 
+    // Upgrades and forgotten hexes are always reported; the ready card is optional.
     const lang = getConfig().language;
-    const lines = [`<div><strong>${escapeHtml(t('titles.ready', lang))}</strong></div>`];
+    const notes = [];
     if (migratedFrom === 1) {
-      lines.push(`<div style="margin-top:3px">${escapeHtml(t('messages.migrated', lang))}</div>`);
+      notes.push(t('messages.migrated', lang));
     }
     if (pruned.dropped > 0) {
-      lines.push(
-        `<div style="margin-top:3px">${escapeHtml(t('messages.pruned', lang, pruned))}</div>`
-      );
+      notes.push(t('messages.pruned', lang, pruned));
     }
-    lines.push(
-      `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('messages.readyHint', lang))}</div>`
-    );
-    whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
-    if (migratedFrom === 1 || pruned.dropped > 0) {
+    if (notes.length > 0) {
+      whisper(
+        null,
+        `${SCRIPT_NAME} v${SCRIPT_VERSION}`,
+        notes.map((note) => `<div style="margin:2px 0">${escapeHtml(note)}</div>`)
+      );
       showMainMenu(null);
     }
+    sendStartMessage();
   }
 
   /**

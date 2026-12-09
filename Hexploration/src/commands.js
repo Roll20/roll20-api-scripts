@@ -1,13 +1,17 @@
 import {
   buildButton,
+  buildButtonGrid,
   buildDivider,
+  buildNote,
   buildLocaleFlag,
   buildRow,
   buildSecondaryButton,
   buildSectionLabel,
   buildSwatch,
+  buildCommandHelp,
   whisper,
   whisperError,
+  whisperLine,
   whisperWarning,
 } from './chat.js';
 import {
@@ -90,6 +94,7 @@ const SETTING_ROWS = [
   { key: 'pingDiscoveries', options: ['on', 'off'] },
   { key: 'hideCoveredTokens', options: ['on', 'off'] },
   { key: 'language' },
+  { key: 'showReadyMessage', options: ['on', 'off'] },
 ];
 
 /**
@@ -134,8 +139,7 @@ function fail(playerId, key, vars) {
  * @returns {void}
  */
 function done(playerId, key, vars) {
-  const text = escapeHtml(tr(`messages.${key}`, vars));
-  whisper(playerId, SCRIPT_NAME, `<div>${text}</div>`);
+  whisperLine(playerId, escapeHtml(tr(`messages.${key}`, vars)));
 }
 
 /**
@@ -761,16 +765,42 @@ export function showMainMenu(playerId) {
   const placePrompt = `place ?{${tr('prompts.place')}}`;
   whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, [
     buildSectionLabel(tr('menu.draw')),
-    `<div>${b('fill', 'fill')}${b('fillInverse', 'fill inverse')}${s('undo', 'undo')}</div>`,
+    buildButtonGrid([b('fill', 'fill'), b('fillInverse', 'fill inverse'), s('undo', 'undo')], 3),
     buildSectionLabel(tr('menu.reveal')),
-    `<div>${b('reveal', 'reveal')}${b('conceal', 'conceal')}${b('explore', 'explore')}</div>`,
-    `<div>${s('revealPage', 'reveal page')}${s('resetPage', 'reset page')}</div>`,
+    buildButtonGrid(
+      [
+        b('reveal', 'reveal'),
+        b('conceal', 'conceal'),
+        b('explore', 'explore'),
+        s('revealPage', 'reveal page'),
+        s('resetPage', 'reset page'),
+      ],
+      3
+    ),
     buildSectionLabel(tr('menu.locations')),
-    `<div>${b('mark', 'mark')}${s('unmark', 'unmark')}${b('name', namePrompt)}</div>`,
-    `<div>${b('place', placePrompt)}${b('explorer', 'explorer')}${s('explorerOff', 'explorer off')}</div>`,
+    buildButtonGrid(
+      [
+        b('mark', 'mark'),
+        s('unmark', 'unmark'),
+        b('name', namePrompt),
+        b('place', placePrompt),
+        b('explorer', 'explorer'),
+        s('explorerOff', 'explorer off'),
+      ],
+      3
+    ),
     buildSectionLabel(tr('menu.tools')),
-    `<div>${s('settings', 'set')}${s('pageSettings', 'page')}${s('status', 'status')}</div>`,
-    `<div>${s('rescan', 'rescan')}${s('calibrate', 'calibrate')}${s('help', 'help')}</div>`,
+    buildButtonGrid(
+      [
+        s('settings', 'set'),
+        s('pageSettings', 'page'),
+        s('status', 'status'),
+        s('rescan', 'rescan'),
+        s('calibrate', 'calibrate'),
+        s('help', 'help'),
+      ],
+      3
+    ),
   ]);
 }
 
@@ -808,7 +838,7 @@ function showSettings(playerId) {
   whisper(playerId, tr('titles.settings'), [
     ...rows,
     buildDivider(),
-    `<div style="font-size:0.85em">${escapeHtml(tr('menu.layerInUse', { layer: layerInUse() }))}</div>`,
+    buildNote(tr('menu.layerInUse', { layer: layerInUse() })),
     `<div>${buildSecondaryButton(tr('buttons.menu'), COMMAND)}</div>`,
   ]);
 }
@@ -855,7 +885,7 @@ function showPageSettings(playerId, ctx) {
   });
   const clearCommand = `${COMMAND} page clear`;
   whisper(playerId, tr('titles.pageSettings', { page: ctx.page.get('name') }), [
-    `<div style="font-size:0.85em">${escapeHtml(tr('menu.pageSettingsHelp'))}</div>`,
+    buildNote(tr('menu.pageSettingsHelp')),
     ...rows,
     `<div>${buildSecondaryButton(tr('buttons.clearOverrides'), clearCommand)}${buildSecondaryButton(tr('buttons.menu'), COMMAND)}</div>`,
   ]);
@@ -929,16 +959,12 @@ function showHelp(playerId) {
     ['help', 'help'],
   ];
   const html = lines
-    .map(([cmd, key]) => {
-      const command = `${COMMAND} ${cmd}`.trim();
-      const description = tr(`help.${key}`);
-      return `<div style="margin:2px 0"><code>${escapeHtml(command)}</code><br><span style="font-size:0.85em">${escapeHtml(description)}</span></div>`;
-    })
+    .map(([cmd, key]) => buildCommandHelp(`${COMMAND} ${cmd}`.trim(), tr(`help.${key}`)))
     .join('');
   whisper(playerId, tr('titles.help'), [
     html,
     buildDivider(),
-    `<div style="font-size:0.85em">${escapeHtml(tr('help.handout', { name: HANDOUT_HELP_NAME }))}</div>`,
+    buildNote(tr('help.handout', { name: HANDOUT_HELP_NAME })),
   ]);
 }
 

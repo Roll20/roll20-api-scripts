@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [2.1.0] - 2026-12-09
 
-Hidden locations can be map pins, the house look shared by MidNiteShadow7's Mods, and SonarQube clean.
+Map pins and whole areas as hidden locations, GM reticles for hidden places, explorer tokens, and the house look shared by MidNiteShadow7's Mods.
 
 ### Added
 
@@ -15,6 +15,14 @@ Hidden locations can be map pins, the house look shared by MidNiteShadow7's Mods
 - **Hidden places** (`!hexploration place <name>`, Hidden Place button): names the selected hexes and draws a red reticle over each on the GM layer. When a place is found it is announced, and its reticle turns grey and stays for the GM. An empty name removes the places; Reset Page removes them too.
 - **Explorer tokens** (`!hexploration explorer`, `!hexploration explorer off`): a house, wagon, ship or party marker reveals hexes like a character token, whatever it represents and whoever controls it, from the token layer or the map layer.
 - The Status card counts area locations, hidden places, found places and explorers.
+- **Ready message.** The first start whispers the GM a welcome card with Menu, Command Deck, Help and Settings buttons. Later starts stay quiet unless the new **Show the ready message at load** setting (`showReadyMessage`, off by default, also a One-Click checkbox) is on; the ready card has Menu, Help, Settings and Hide at load buttons. Upgraded games get no welcome card. Upgrade and forgotten-hex notices are still always shown.
+- **Language buttons** in the Help handout: click a language's code in the Languages table to switch to it.
+- The README shows the how-to video and lists the languages.
+
+### Changed
+
+- Chat cards and handouts use the look shared by MidNiteShadow7's Mods: dark slate cards with Hexploration's gold accent, the Mod's icon in each card header, buttons laid out in even columns, and a small one-line box for confirmations instead of a whole card.
+- The Languages table starts with the language code (with its flag), then the English and native names.
 
 ### Fixed
 

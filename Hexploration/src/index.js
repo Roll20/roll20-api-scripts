@@ -12,6 +12,7 @@ import { refreshPage, refreshToken } from './cover.js';
 import { pruneMissingHexes } from './hexes.js';
 import { t } from './i18n.js';
 import { installHandouts } from './journals.js';
+import { sendStartMessage } from './ready.js';
 import { removeLabel, repairLabelFonts } from './locations.js';
 import { revealAroundToken, handleTokenChange } from './reveal.js';
 import {
@@ -176,23 +177,24 @@ function checkInstall() {
     `-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] (${isJumpgate() ? 'Jumpgate' : 'Legacy'}) <=-`
   );
 
+  // Upgrades and forgotten hexes are always reported; the ready card is optional.
   const lang = getConfig().language;
-  const lines = [`<div><strong>${escapeHtml(t('titles.ready', lang))}</strong></div>`];
+  const notes = [];
   if (migratedFrom === 1) {
-    lines.push(`<div style="margin-top:3px">${escapeHtml(t('messages.migrated', lang))}</div>`);
+    notes.push(t('messages.migrated', lang));
   }
   if (pruned.dropped > 0) {
-    lines.push(
-      `<div style="margin-top:3px">${escapeHtml(t('messages.pruned', lang, pruned))}</div>`
-    );
+    notes.push(t('messages.pruned', lang, pruned));
   }
-  lines.push(
-    `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('messages.readyHint', lang))}</div>`
-  );
-  whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
-  if (migratedFrom === 1 || pruned.dropped > 0) {
+  if (notes.length > 0) {
+    whisper(
+      null,
+      `${SCRIPT_NAME} v${SCRIPT_VERSION}`,
+      notes.map((note) => `<div style="margin:2px 0">${escapeHtml(note)}</div>`)
+    );
     showMainMenu(null);
   }
+  sendStartMessage();
 }
 
 /**
