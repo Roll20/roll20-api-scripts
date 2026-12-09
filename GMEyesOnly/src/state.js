@@ -155,6 +155,19 @@ export function resetConfig() {
 }
 
 /**
+ * Reads a One-Click useroption: an unticked checkbox comes through as an
+ * empty value, which means off.
+ *
+ * @param {string} key Setting.
+ * @param {*} raw Value from globalconfig.
+ * @returns {*} Value for setConfigValue.
+ */
+function useroptionValue(key, raw) {
+  const entry = SETTINGS.find(([k]) => k === key);
+  return entry?.[1] === 'boolean' && toText(raw) === '' ? false : raw;
+}
+
+/**
  * Applies One-Click useroptions that changed since they were last applied, so
  * a GM's later chat changes are not overwritten on every restart.
  *
@@ -173,7 +186,7 @@ export function applyGlobalConfig() {
   const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
   for (const key of USEROPTION_KEYS) {
     if (key in options && options[key] !== applied[key]) {
-      setConfigValue(key, options[key]);
+      setConfigValue(key, useroptionValue(key, options[key]));
       applied[key] = options[key];
     }
   }
