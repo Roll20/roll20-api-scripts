@@ -1,2 +1,4 @@
 node_modules
 package-lock.json
+# Locale files are kept as written; prettier would rewrap every long line.
+src/locales/locale/
