@@ -42,6 +42,7 @@ Where each part of the Mod lives in `src/`.
 | `ready.js`      | Welcome card (first install) and ready card (setting)                     |
 | `handouts.js`   | Shared handout styles, header with icon, and saving                       |
 | `chat.js`       | Chat card builders (icon header, one-line box) and whispers               |
+| `buttons.js`    | Lined-up buttons: `button()`, `buildButtonGrid`, `buildButtonRows`        |
 
 ## State, Settings and Text
 

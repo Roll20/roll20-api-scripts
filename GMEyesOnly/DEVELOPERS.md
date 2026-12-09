@@ -84,3 +84,14 @@ The start-up message is in ready.js: the welcome card on first install (`state.G
 ## Coding Standards
 
 Prettier (single quotes, 100 columns), JSDoc on every function, no `@{}` or templates inside `/sr`, every chat card whispered with `noarchive`, and every other Mod looked up at use time through `globalThis`.
+
+## Buttons
+
+Every button in a chat card or handout is the same size as its neighbours and lines up with them (house rule shared by MidNiteShadow7's Mods). `src/buttons.js` is a port of Blood and Honor's helpers:
+
+- `button(label, command, { primary, prefixHtml, href })` describes a button. `buildButton`, `buildSecondaryButton` (chat.js) and `handoutButton` (handouts.js) return one; they are not HTML.
+- `buildButtonGrid(buttons, columns = 2, widthPx = CHAT_BODY_PX)` lays buttons out in equal columns; a single leftover button takes the whole row. Handouts pass `HANDOUT_BODY_PX`.
+- `buildButtonRows(rows, { widths, valuePx, lines })` puts a label on the left and buttons in fixed-width columns (120 px) on the right, as in the settings menu.
+- The table cell draws the button, so a row's buttons share one height, and the height comes from the longest label, so a wrapped value never leaves its neighbours short. Labels wrap; they are never cut short.
+- A button inside another table (the Help handout's language codes, the log's Reveal column, the group card's Reveal column) is a one-button grid: `buildButtonGrid([b], 1, columnPx)`.
+- `href` is for a trusted link that must not be escaped: the check macro's `!&#13;#EyesOnlyCheck`.

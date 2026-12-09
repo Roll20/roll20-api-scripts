@@ -12,6 +12,7 @@ GMEyesOnly gets the house look shared by MidNiteShadow7's Mods: an optional read
 
 - **Ready message**: a new setting, **Show the ready message at load** (off by default, also on the Mod's page in the API Scripts screen), whispers the GM a short card with Menu, Help, Settings and Hide at load buttons each time the API sandbox starts. The first-install welcome card now has Help and Settings buttons too.
 - **Language buttons** in the Help handout: each code in the Languages table switches GMEyesOnly to that language; the language in use is highlighted.
+- Every button in chat cards and handouts is the same size as its neighbours and lines up with them: menus are grids of equal columns, the settings buttons form one fixed-width column, and long values wrap inside the button.
 - The GMEyesOnly icon at the left of every chat card's header (handouts already show it as their Journal icon).
 - The how-to video in the README.
 

@@ -8,7 +8,7 @@ npm test
 node scripts/check-locale.mjs
 ```
 
-`tests/gmeyesonly.test.mjs` covers: player and GM rolls, which card the GM gets for each support status, NPC values, advantage, player limits on super-secret rolls and on other people's characters, the several-characters chooser, group rolls (quiet and with Roll20 cards, ticking, no death saves), D&D death saves on the 2014 and 2024 sheets (with DeathTracker), reveals, typed rolls, the check macro, plain dice, PF2 degrees, triggers, trays, the log, the API, player characters found by their sheet, a sheetless helper not setting the party's system, DCs asked only of the GM, the group reveal summary, handout icons given at start-up, the welcome and ready cards (off by default), the Mod icon on chat cards (and only as the avatar on handouts), the Help handout's language buttons, unticked One-Click checkboxes, that every chat message and handout sets its own background and text colour (light and dark themes), and that no menu or handout shows a missing text key.
+`tests/gmeyesonly.test.mjs` covers: player and GM rolls, which card the GM gets for each support status, NPC values, advantage, player limits on super-secret rolls and on other people's characters, the several-characters chooser, group rolls (quiet and with Roll20 cards, ticking, no death saves), D&D death saves on the 2014 and 2024 sheets (with DeathTracker), reveals, typed rolls, the check macro, plain dice, PF2 degrees, triggers, trays, the log, the API, player characters found by their sheet, a sheetless helper not setting the party's system, DCs asked only of the GM, the group reveal summary, handout icons given at start-up, the welcome and ready cards (off by default), the Mod icon on chat cards (and only as the avatar on handouts), the Help handout's language buttons, lined-up buttons (cell-drawn, one height per grid or column, the fixed-width settings column), unticked One-Click checkboxes, that every chat message and handout sets its own background and text colour (light and dark themes), and that no menu or handout shows a missing text key.
 
 ## Live Tests (23 November 2026)
 
@@ -50,14 +50,15 @@ Roll20 redraws an open handout without its icon when a Mod rewrites it (the Part
 
 **1.1.0: Mod Test Lab - PageFX (22181951), 9 December 2026.** Spec `playwright-tests/tests/tools/zz-eyesonly-v110.spec.ts` (git-ignored), screenshots in `playwright-tests/reports/probe/eo110/`.
 
-| Step                                                          | Result                                                                                             |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `!eyesonly status`                                            | Card from 1.1.0 with the icon in its header                                                        |
-| `set showReadyMessage on`, sandbox restarted (light and dark) | "GMEyesOnly 1.1.0 is ready." card with Menu, Help, Settings, Hide at load; readable in both themes |
-| Ready card's **Help**                                         | Opens the GMEyesOnly - Help handout                                                                |
-| Help handout's **fr** button                                  | Settings menu and Help handout in French; **fr** highlighted; **en-US** switches back              |
-| **Hide at load**, sandbox restarted                           | Settings show it Off; no ready card at the next start                                              |
-| Journal list                                                  | Every GMEyesOnly handout shows the purple icon beside its name                                     |
+| Step                                                          | Result                                                                                                                                                                                                                         |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `!eyesonly status`                                            | Card from 1.1.0 with the icon in its header                                                                                                                                                                                    |
+| `set showReadyMessage on`, sandbox restarted (light and dark) | "GMEyesOnly 1.1.0 is ready." card with Menu, Help, Settings, Hide at load; readable in both themes                                                                                                                             |
+| Ready card's **Help**                                         | Opens the GMEyesOnly - Help handout                                                                                                                                                                                            |
+| Help handout's **fr** button                                  | Settings menu and Help handout in French; **fr** highlighted; **en-US** switches back                                                                                                                                          |
+| **Hide at load**, sandbox restarted                           | Settings show it Off; no ready card at the next start                                                                                                                                                                          |
+| Journal list                                                  | Every GMEyesOnly handout shows the purple icon beside its name                                                                                                                                                                 |
+| Buttons lined up                                              | Settings (English and French) form one 120 px column; menu, check, group card and handout grids have equal columns and heights; language codes and Reveal columns are one size; no frames round handout grids (light and dark) |
 
 Not yet tested live: the PF2 sheet, the 2014 sheet, Roll20's notification sound and 3D dice for Mod rolls.
 
