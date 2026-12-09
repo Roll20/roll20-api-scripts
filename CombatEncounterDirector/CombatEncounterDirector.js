@@ -5,7 +5,7 @@
  * Name: Combat Encounter Director
  * Script: CombatEncounterDirector.js
  * Version: 1.1.0
- * Built: 2026-12-09T13:25:12.776Z
+ * Built: 2026-12-09T14:28:49.181Z
  */
 const CombatEncounterDirectorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const CombatEncounterDirectorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Combat Encounter Director';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T13:25:12.776Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T14:28:49.181Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -7550,7 +7550,7 @@ const CombatEncounterDirectorMod = (() => {
   }
 
   // The One-Click options in script.json.
-  const USEROPTION_KEYS = ['hpBar', 'acBar', 'clearBlood', 'language', 'showReadyMessage'];
+  const USEROPTION_KEYS = new Set(['hpBar', 'acBar', 'clearBlood', 'language', 'showReadyMessage']);
 
   /**
    * Turns the One-Click useroptions into config updates, skipping values that
@@ -7609,7 +7609,7 @@ const CombatEncounterDirectorMod = (() => {
     const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
     const changed = {};
     for (const [key, value] of Object.entries(options)) {
-      if (USEROPTION_KEYS.includes(key) && value !== applied[key]) {
+      if (USEROPTION_KEYS.has(key) && value !== applied[key]) {
         changed[key] = value;
         applied[key] = value;
       }
@@ -11720,26 +11720,9 @@ const CombatEncounterDirectorMod = (() => {
       }
 
       case 'ready-message':
-      case 'showReadyMessage': {
-        const on = parseOnOff(value ?? '-');
-        if (on === null) {
-          whisperError(
-            playerId,
-            t('errors.invalidOnOff', lang, { value }),
-            t('errors.invalidOnOffHint', lang, { command: `${COMMAND} config ready-message on` })
-          );
-          return;
-        }
-        setConfig({ showReadyMessage: on });
-        // The Command Deck shows the setting, so write it again
-        installControlPanelHandout(getDeckView());
-        whisper(
-          playerId,
-          t('titles.configUpdated', lang),
-          buildRow(t('labels.showReadyMessage', lang), onOffLabel(on, lang))
-        );
+      case 'showReadyMessage':
+        setReadyMessage(value, playerId, lang);
         break;
-      }
 
       case 'language': {
         const normalized = normalizeLocale(value);
@@ -11764,50 +11747,9 @@ const CombatEncounterDirectorMod = (() => {
       }
 
       case undefined:
-      case '': {
-        const config = getConfig();
-        // The blood setting only means something with Blood and Honor installed
-        const withBlood = bloodInstalled();
-        whisper(
-          playerId,
-          t('titles.currentConfig', lang),
-          [
-            buildRow(t('labels.hpBar', lang), config.hpBar),
-            buildRow(t('labels.acBar', lang), config.acBar),
-            buildRow(t('labels.language', lang), config.language),
-            withBlood
-              ? buildRow(
-                  t('labels.clearBlood', lang),
-                  t(`ui.clearBlood_${config.clearBlood}`, lang)
-                )
-              : '',
-            buildRow(t('labels.showReadyMessage', lang), onOffLabel(config.showReadyMessage, lang)),
-            buildDivider(),
-            buildSecondaryButton(t('ui.setHpBar1', lang), `${COMMAND} config hp-bar bar1`),
-            buildSecondaryButton(t('ui.setHpBar2', lang), `${COMMAND} config hp-bar bar2`),
-            buildDivider(),
-            buildSecondaryButton(t('ui.setAcBar2', lang), `${COMMAND} config ac-bar bar2`),
-            buildSecondaryButton(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
-            ...(withBlood
-              ? [
-                  buildDivider(),
-                  ...VALID_CLEAR_BLOOD.map((mode) =>
-                    buildSecondaryButton(
-                      `${t('labels.clearBlood', lang)}: ${t('ui.clearBlood_' + mode, lang)}`,
-                      `${COMMAND} config clear-blood ${mode}`
-                    )
-                  ),
-                ]
-              : []),
-            buildDivider(),
-            buildSecondaryButton(
-              `${t('labels.showReadyMessage', lang)}: ${onOffLabel(!config.showReadyMessage, lang)}`,
-              `${COMMAND} config ready-message ${config.showReadyMessage ? 'off' : 'on'}`
-            ),
-          ].join('')
-        );
+      case '':
+        showConfig(playerId, lang);
         break;
-      }
 
       default:
         whisperError(
@@ -11819,14 +11761,82 @@ const CombatEncounterDirectorMod = (() => {
   }
 
   /**
-   * Returns the translated On or Off.
+   * Whispers the current configuration with buttons to change it.
    *
-   * @param {boolean} on Value.
+   * @param {string} playerId GM player ID.
    * @param {string} lang Locale code.
-   * @returns {string} Label.
+   * @returns {void}
    */
-  function onOffLabel(on, lang) {
-    return on ? t('ui.on', lang) : t('ui.off', lang);
+  function showConfig(playerId, lang) {
+    const config = getConfig();
+    // The blood setting only means something with Blood and Honor installed
+    const withBlood = bloodInstalled();
+    whisper(
+      playerId,
+      t('titles.currentConfig', lang),
+      [
+        buildRow(t('labels.hpBar', lang), config.hpBar),
+        buildRow(t('labels.acBar', lang), config.acBar),
+        buildRow(t('labels.language', lang), config.language),
+        withBlood
+          ? buildRow(t('labels.clearBlood', lang), t(`ui.clearBlood_${config.clearBlood}`, lang))
+          : '',
+        buildRow(
+          t('labels.showReadyMessage', lang),
+          t(config.showReadyMessage ? 'ui.on' : 'ui.off', lang)
+        ),
+        buildDivider(),
+        buildSecondaryButton(t('ui.setHpBar1', lang), `${COMMAND} config hp-bar bar1`),
+        buildSecondaryButton(t('ui.setHpBar2', lang), `${COMMAND} config hp-bar bar2`),
+        buildDivider(),
+        buildSecondaryButton(t('ui.setAcBar2', lang), `${COMMAND} config ac-bar bar2`),
+        buildSecondaryButton(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
+        ...(withBlood
+          ? [
+              buildDivider(),
+              ...VALID_CLEAR_BLOOD.map((mode) =>
+                buildSecondaryButton(
+                  `${t('labels.clearBlood', lang)}: ${t('ui.clearBlood_' + mode, lang)}`,
+                  `${COMMAND} config clear-blood ${mode}`
+                )
+              ),
+            ]
+          : []),
+        buildDivider(),
+        buildSecondaryButton(
+          `${t('labels.showReadyMessage', lang)}: ${t(config.showReadyMessage ? 'ui.off' : 'ui.on', lang)}`,
+          `${COMMAND} config ready-message ${config.showReadyMessage ? 'off' : 'on'}`
+        ),
+      ].join('')
+    );
+  }
+
+  /**
+   * Turns the ready message at sandbox load on or off.
+   *
+   * @param {string} value 'on' or 'off'.
+   * @param {string} playerId GM player ID.
+   * @param {string} lang Locale code.
+   * @returns {void}
+   */
+  function setReadyMessage(value, playerId, lang) {
+    const on = parseOnOff(value ?? '-');
+    if (on === null) {
+      whisperError(
+        playerId,
+        t('errors.invalidOnOff', lang, { value }),
+        t('errors.invalidOnOffHint', lang, { command: `${COMMAND} config ready-message on` })
+      );
+      return;
+    }
+    setConfig({ showReadyMessage: on });
+    // The Command Deck shows the setting, so write it again
+    installControlPanelHandout(getDeckView());
+    whisper(
+      playerId,
+      t('titles.configUpdated', lang),
+      buildRow(t('labels.showReadyMessage', lang), t(on ? 'ui.on' : 'ui.off', lang))
+    );
   }
 
   // ---------------------------------------------------------------------------

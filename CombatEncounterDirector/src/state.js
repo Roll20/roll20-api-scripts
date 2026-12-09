@@ -184,7 +184,7 @@ export function setConfig(config) {
 }
 
 // The One-Click options in script.json.
-const USEROPTION_KEYS = ['hpBar', 'acBar', 'clearBlood', 'language', 'showReadyMessage'];
+const USEROPTION_KEYS = new Set(['hpBar', 'acBar', 'clearBlood', 'language', 'showReadyMessage']);
 
 /**
  * Turns the One-Click useroptions into config updates, skipping values that
@@ -243,7 +243,7 @@ export function applyGlobalConfig() {
   const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
   const changed = {};
   for (const [key, value] of Object.entries(options)) {
-    if (USEROPTION_KEYS.includes(key) && value !== applied[key]) {
+    if (USEROPTION_KEYS.has(key) && value !== applied[key]) {
       changed[key] = value;
       applied[key] = value;
     }
