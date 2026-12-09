@@ -5,7 +5,7 @@
  * Name: GMEyesOnly
  * Script: GMEyesOnly.js
  * Version: 1.1.0
- * Built: 2026-12-09T04:14:44.320Z
+ * Built: 2026-12-09T05:37:39.634Z
  */
 const GMEyesOnlyMod = (() => {
   'use strict';
@@ -16511,7 +16511,6 @@ const GMEyesOnlyMod = (() => {
   const STYLE = {
     outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
     header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
-    icon: 'width:40px;height:40px;display:block;margin:0 auto 6px auto;border:none;border-radius:6px;',
     h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
     subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
     h2: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:18px 0 8px 0;font-size:1.25em;`,
@@ -16532,16 +16531,17 @@ const GMEyesOnlyMod = (() => {
   };
 
   /**
-   * Builds a handout's header: the Mod's icon, the title (escaped) and a line
-   * of small print under it (escaped). Every GMEyesOnly handout uses it.
+   * Builds a handout's header: the title (escaped) and a line of small print
+   * under it (escaped). Every GMEyesOnly handout uses it. The Mod's icon is the
+   * handout's journal avatar, which Roll20 shows above the notes and in the
+   * Journal list, so the header does not repeat it.
    *
    * @param {string} title Title text.
    * @param {string} subtitle Small print.
    * @returns {string} HTML.
    */
   function handoutHeader(title, subtitle) {
-    const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${STYLE.icon}">` : '';
-    return `<div style="${STYLE.header}">${icon}<h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
   }
 
   /**
