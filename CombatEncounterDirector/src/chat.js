@@ -217,10 +217,11 @@ export function buildSectionLabel(text) {
  */
 export function buildTable(headings, rows) {
   const head = headings.map((h) => `<th style="${TH_STYLE}">${escapeHtml(h)}</th>`).join('');
+  const cellOpen = `<td style="${TD_BASE_STYLE};color:${COLOR_TEXT}">`;
   const body = rows
     .map(
       (cells) =>
-        `<tr style="${TABLE_RESET}">${cells.map((c) => `<td style="${TD_BASE_STYLE};color:${COLOR_TEXT}">${c}</td>`).join('')}</tr>`
+        `<tr style="${TABLE_RESET}">${cells.map((c) => cellOpen + c + '</td>').join('')}</tr>`
     )
     .join('');
   return `<table style="${TABLE_STYLE}"><thead><tr style="${TABLE_RESET}">${head}</tr></thead><tbody>${body}</tbody></table>`;

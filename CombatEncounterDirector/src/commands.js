@@ -1118,11 +1118,12 @@ function bloodFollowUp(pageId, lang) {
   if (count === 0) {
     return [];
   }
+  const scope = pageId ? `page ${pageId}` : 'all';
   return [
     buildDivider(),
     buildSecondaryButton(
       t('ui.clearBloodCount', lang, { count }),
-      `${COMMAND} blood clear ${pageId ? `page ${pageId}` : 'all'}`
+      `${COMMAND} blood clear ${scope}`
     ),
   ];
 }
@@ -1456,7 +1457,7 @@ function handleConfig(args, playerId) {
                 buildDivider(),
                 ...VALID_CLEAR_BLOOD.map((mode) =>
                   buildSecondaryButton(
-                    `${t('labels.clearBlood', lang)}: ${t(`ui.clearBlood_${mode}`, lang)}`,
+                    `${t('labels.clearBlood', lang)}: ${t('ui.clearBlood_' + mode, lang)}`,
                     `${COMMAND} config clear-blood ${mode}`
                   )
                 ),
