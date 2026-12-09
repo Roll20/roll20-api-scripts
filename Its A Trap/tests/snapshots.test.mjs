@@ -206,6 +206,55 @@ for (const [theme, t] of Object.entries(THEMES)) {
   });
 }
 
+// Themes from other Mods built on the 3.x base classes.
+const BASE_TRAPS = [
+  { attack: 5, damage: '1d6' },
+  { attack: 5, damage: '1d6', missHalf: true },
+  { attack: 5 },
+  { save: 'dex', saveDC: 14, damage: '2d6', missHalf: true },
+  { save: 'dex', saveDC: 14, damage: '2d6', hideSave: true },
+  { attack: 5, defense: 'ref', damage: '1d6' },
+  { attack: 5, defense: 'ref', damage: '1d6', missHalf: true },
+];
+const BASE_ROLLS = [[18, 4], [2, 5], [19], [4, 6, 6], [19, 3, 3], [18, 3], [2, 4]];
+
+for (const base of ['D20TrapTheme', 'D20TrapTheme4E']) {
+  BASE_TRAPS.forEach((config, i) => {
+    test(`snapshot: a ${base} theme, trap ${i + 1}`, async () => {
+      const api = createSandbox();
+      api.sandbox.on('ready', () => {
+        class MyTheme extends api.sandbox[base] {
+          get name() {
+            return 'MyTheme';
+          }
+          getAC() {
+            return 15;
+          }
+          getDefense() {
+            return Promise.resolve(13);
+          }
+          getSaveBonus() {
+            return Promise.resolve(2);
+          }
+          getPassivePerception() {
+            return Promise.resolve(10);
+          }
+        }
+        api.sandbox.ItsATrap.registerTheme(new MyTheme());
+      });
+      const character = api.add('character', { name: 'Vex' });
+      api.ready();
+      api.clearChat();
+      const token = addCreature(api, { name: 'Vex', attrs: { represents: character.id } });
+      const trap = addTrap(api, { config: { message: 'Click!', ...config } });
+      api.queueRolls(...BASE_ROLLS[i], 3, 3, 3);
+      api.sandbox.ItsATrap.activate(trap, { source: 'manual', triggerToken: token });
+      await api.settle(60);
+      check(`${base}/activate/${i + 1}`, stable(api.allChat()));
+    });
+  });
+}
+
 test('snapshot: TrapMaker card with every core setting', async () => {
   const { api } = startWith('none', {});
   const other = addCreature(api, { name: 'Bridge' });
