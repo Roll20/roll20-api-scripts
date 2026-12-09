@@ -31,11 +31,66 @@ async function game(options = {}) {
   return { api, ...chars };
 }
 
-test('greets the GM and reads every sheet at start', async () => {
+test('welcomes the GM once on first install and reads every sheet at start', async () => {
   const { api } = await game();
-  assert.match(api.allChat(), /InspirationTracker is ready/);
-  assert.match(api.allChat(), /Sheets read: 4\. With inspiration: 0\./);
+  const welcome = api.allChat();
+  assert.match(welcome, /InspirationTracker 1\.\d+\.\d+<\/strong> is ready\. Open the menu/);
+  assert.match(welcome, /Sheets read: 4\. With inspiration: 0\./);
+  assert.match(welcome, /href="!inspiration party"/);
+  assert.match(welcome, /href="http:\/\/journal\.roll20\.net\/handout\//, 'Help opens the handout');
+  assert.match(welcome, /turn on "Show the ready message at load"/);
+  assert.match(
+    welcome,
+    /files\.d20\.io\/images\/506991612\/[^"]*thumb\.webp/,
+    'icon in the header'
+  );
   assert.ok(api.logs.some((l) => l.includes('InspirationTracker v1')));
+  assert.equal(api.itState().notices.installed, true);
+  const before = api.chat.length;
+  await api.fire('ready');
+  assert.equal(api.chat.length, before, 'nothing at later starts while the ready message is off');
+});
+
+test('the ready message shows at each start when turned on, and Hide at load turns it off', async () => {
+  const { api } = await game();
+  await api.command('!inspiration set showReadyMessage on');
+  assert.equal(api.itState().config.showReadyMessage, true);
+  let before = api.chat.length;
+  await api.fire('ready');
+  const ready = api.chatSince(before);
+  assert.match(ready, /InspirationTracker 1\.\d+\.\d+<\/strong> is ready\.</);
+  assert.match(ready, /Sheets read: 4/);
+  assert.match(ready, /href="!inspiration set showReadyMessage off"[^>]*>Hide at load/);
+  await api.command('!inspiration set showReadyMessage off');
+  before = api.chat.length;
+  await api.fire('ready');
+  assert.equal(api.chat.length, before);
+});
+
+test('every chat message and handout sets its own background and text colour (light and dark themes)', async () => {
+  const { api, kTok, oTok } = await game();
+  await api.command('!inspiration set showReadyMessage on');
+  await api.fire('ready');
+  await api.command('!inspiration give', [kTok]);
+  await api.command('!inspiration spend', [kTok], 'p1');
+  await api.command('!inspiration remove', [oTok]);
+  await api.command('!inspiration party');
+  await api.command('!inspiration pools');
+  await api.command('!inspiration status');
+  await api.command('!inspiration sync');
+  await api.command('!inspiration frobnicate');
+  await api.command('!inspiration', [], 'p1');
+  const html = api.chat.map((c) => c.text.replace(/^\/w (gm|"[^"]*") /, ''));
+  for (const handout of api.sandbox.findObjs({ _type: 'handout' })) {
+    html.push(handout.get('notes'));
+  }
+  assert.ok(html.length > 10);
+  for (const text of html) {
+    const first = /^\s*<(div|table)\b[^>]*style="([^"]*)"/.exec(text);
+    assert.ok(first, `starts with a styled box: ${text.slice(0, 80)}`);
+    assert.match(first[2], /background(-color)?:/, text.slice(0, 120));
+    assert.match(first[2], /(^|;)color:/, text.slice(0, 120));
+  }
 });
 
 test('GM gives Heroic Inspiration on a 2024 sheet: sheet, every token, chat and effect', async () => {
@@ -421,6 +476,16 @@ test('other Mods can send commands and call the API', async () => {
   mod.ObserveTokenChange((token) => seen.push(token.id));
   await mod.give(kildrak.id);
   assert.ok(seen.includes(kTok.id));
+});
+
+test('the ready message One-Click checkbox turns it on, and an unticked box off again', async () => {
+  const globalconfig = { inspirationtracker: { showReadyMessage: 'true' } };
+  const api = createSandbox({ globalconfig });
+  await api.ready();
+  assert.equal(api.itState().config.showReadyMessage, true);
+  globalconfig.inspirationtracker = { showReadyMessage: '' };
+  await api.fire('ready');
+  assert.equal(api.itState().config.showReadyMessage, false);
 });
 
 test('One-Click useroptions are applied once', async () => {

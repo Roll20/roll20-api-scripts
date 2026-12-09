@@ -99,3 +99,22 @@ test('the handouts get the InspirationTracker journal icon, also handouts made b
     assert.equal(handout.get('avatar'), icon, handout.get('name'));
   }
 });
+
+test('the Languages table codes are buttons that switch the language, the one in use highlighted', async () => {
+  const api = createSandbox();
+  await api.ready();
+  const helpNotes = () =>
+    api.sandbox.findObjs({ _type: 'handout', name: 'InspirationTracker - Help' })[0].get('notes');
+  let notes = helpNotes();
+  assert.match(notes, /Click a code to switch to that language\./);
+  assert.match(notes, /<a href="!inspiration set language fr" style="background:#26303c;[^"]*">/);
+  assert.match(
+    notes,
+    /<a href="!inspiration set language en-US" style="background:#6a4fb3;[^"]*">/
+  );
+  assert.match(notes, /<th[^>]*>Code<\/th><th[^>]*>Language<\/th><th[^>]*>Native name<\/th>/);
+  await api.command('!inspiration set language fr');
+  notes = helpNotes();
+  assert.match(notes, /<a href="!inspiration set language fr" style="background:#6a4fb3;[^"]*">/);
+  assert.doesNotMatch(notes, /✥/, 'plain header title');
+});
