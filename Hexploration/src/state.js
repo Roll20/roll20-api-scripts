@@ -5,6 +5,7 @@ import {
   ICON_RETURN_LAYERS,
   MAX_REVEAL_DISTANCE,
   MAX_STROKE_WIDTH,
+  OBJECT_PIN,
   PAGE_SETTING_KEYS,
   PATH_TYPES,
   REVEAL_BY_OPTIONS,
@@ -164,8 +165,76 @@ export function createDefaultState() {
     pendingLocations: {},
     lastFill: null,
     coveredTokens: {},
+    explorers: {},
     notices: {},
   };
+}
+
+/**
+ * Returns a stored hex's icon fields that are valid.
+ *
+ * @param {object} raw Stored hex record.
+ * @returns {object} iconId, and iconType, iconLayer or iconVisibleTo when set.
+ */
+function normaliseIcon(raw) {
+  if (!toText(raw.iconId)) {
+    return {};
+  }
+  const icon = { iconId: toText(raw.iconId) };
+  if (raw.iconType === OBJECT_PIN) {
+    icon.iconType = OBJECT_PIN;
+    if (toText(raw.iconVisibleTo)) {
+      icon.iconVisibleTo = toText(raw.iconVisibleTo);
+    }
+  } else if (ICON_RETURN_LAYERS.includes(raw.iconLayer)) {
+    icon.iconLayer = raw.iconLayer;
+  }
+  return icon;
+}
+
+/**
+ * Returns a stored hex's area-location links that are well formed.
+ *
+ * @param {object} raw Stored hex record.
+ * @returns {object} areaKey and/or area when set.
+ */
+function normaliseArea(raw) {
+  const links = {};
+  if (parseHexKey(raw.areaKey)) {
+    links.areaKey = raw.areaKey;
+  }
+  if (Array.isArray(raw.area)) {
+    const area = raw.area.filter((key) => parseHexKey(key));
+    if (area.length > 0) {
+      links.area = area;
+    }
+  }
+  return links;
+}
+
+/**
+ * Keeps the found places (greyed reticles) that have a reticle.
+ *
+ * @param {*} raw Stored found places.
+ * @returns {object} Map of "row,col" to { reticleId, labelId?, name? }.
+ */
+function normaliseFoundPlaces(raw) {
+  const clean = {};
+  if (!isRecord(raw)) {
+    return clean;
+  }
+  for (const [key, place] of Object.entries(raw)) {
+    if (!parseHexKey(key) || !isRecord(place) || !toText(place.reticleId)) {
+      continue;
+    }
+    clean[key] = { reticleId: toText(place.reticleId) };
+    for (const field of ['labelId', 'name']) {
+      if (toText(place[field])) {
+        clean[key][field] = toText(place[field]);
+      }
+    }
+  }
+  return clean;
 }
 
 /**
@@ -192,11 +261,9 @@ function normaliseHex(key, raw) {
   if (toText(raw.nameId)) {
     hex.nameId = toText(raw.nameId);
   }
-  if (toText(raw.iconId)) {
-    hex.iconId = toText(raw.iconId);
-    if (ICON_RETURN_LAYERS.includes(raw.iconLayer)) {
-      hex.iconLayer = raw.iconLayer;
-    }
+  Object.assign(hex, normaliseIcon(raw), normaliseArea(raw));
+  if (toText(raw.reticleId)) {
+    hex.reticleId = toText(raw.reticleId);
   }
   const maxDistance = validateConfigValue('maxDistance', raw.maxDistance);
   if (maxDistance.valid && maxDistance.value !== null) {
@@ -215,10 +282,11 @@ function normaliseHex(key, raw) {
  * @returns {object} Clean page data.
  */
 function normalisePage(raw) {
-  const page = { hexes: {}, settings: {}, calibration: null };
+  const page = { hexes: {}, settings: {}, calibration: null, foundPlaces: {} };
   if (!isRecord(raw)) {
     return page;
   }
+  page.foundPlaces = normaliseFoundPlaces(raw.foundPlaces);
   if (isRecord(raw.hexes)) {
     for (const [key, value] of Object.entries(raw.hexes)) {
       const hex = normaliseHex(key, value);
@@ -322,6 +390,7 @@ export function migrateState(raw) {
   fresh.pendingLocations = cleanPendingLocations(raw.pendingLocations);
   fresh.lastFill = isRecord(raw.lastFill) ? raw.lastFill : null;
   fresh.coveredTokens = cleanCoveredTokens(raw.coveredTokens);
+  fresh.explorers = cleanPendingLocations(raw.explorers);
   if (isRecord(raw.notices)) {
     fresh.notices = { ...raw.notices };
   }
@@ -435,7 +504,7 @@ export function applyGlobalConfig() {
 export function getPageData(pageId, create = false) {
   const s = getState();
   if (!s.pages[pageId] && create) {
-    s.pages[pageId] = { hexes: {}, settings: {}, calibration: null };
+    s.pages[pageId] = { hexes: {}, settings: {}, calibration: null, foundPlaces: {} };
   }
   return s.pages[pageId] || null;
 }
@@ -675,6 +744,50 @@ export function setLastFill(record) {
  */
 export function getCoveredTokens() {
   return getState().coveredTokens;
+}
+
+/**
+ * Returns a page's found places: reticles kept, greyed, after their hex was revealed.
+ *
+ * @param {string} pageId Page ID.
+ * @param {boolean} [create=false] Create the page record when missing.
+ * @returns {object} Map of "row,col" to { reticleId, labelId?, name? } (empty when none).
+ */
+export function getFoundPlaces(pageId, create = false) {
+  const page = getPageData(pageId, create);
+  if (!page) {
+    return {};
+  }
+  page.foundPlaces ||= {};
+  return page.foundPlaces;
+}
+
+/**
+ * Returns the explorer tokens: tokens that reveal hexes whatever they represent.
+ *
+ * @returns {object} Map of token ID to page ID.
+ */
+export function getExplorers() {
+  return getState().explorers;
+}
+
+/**
+ * Makes a token an explorer, or stops it being one.
+ *
+ * @param {string} tokenId Token ID.
+ * @param {string|null} pageId Page ID, or null to remove.
+ * @returns {boolean} True when something changed.
+ */
+export function setExplorer(tokenId, pageId) {
+  const explorers = getExplorers();
+  if (pageId) {
+    const changed = explorers[tokenId] !== pageId;
+    explorers[tokenId] = pageId;
+    return changed;
+  }
+  const had = tokenId in explorers;
+  delete explorers[tokenId];
+  return had;
 }
 
 /**

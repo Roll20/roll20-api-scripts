@@ -5,7 +5,7 @@
  * Name: Hexploration
  * Script: Hexploration.js
  * Version: 2.1.0
- * Built: 2026-12-09T08:36:36.890Z
+ * Built: 2026-12-09T12:08:45.461Z
  */
 const HexplorationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HexplorationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Hexploration';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T08:36:36.890Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T12:08:45.461Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -70,6 +70,26 @@ const HexplorationMod = (() => {
 
   // Layers a hidden location token can be taken from and is put back on when found.
   const ICON_RETURN_LAYERS = [LAYER_TOKEN, LAYER_MAP, LAYER_FOREGROUND];
+
+  // Layers an explorer token reveals from. A house or ship token may sit on the map layer.
+  const EXPLORER_LAYERS = [LAYER_TOKEN, LAYER_MAP];
+
+  // Roll20 object types for locations: tokens and map pins.
+  const OBJECT_GRAPHIC = 'graphic';
+  const OBJECT_PIN = 'pin';
+
+  // A pin's visibleTo value for "everyone". An empty value shows it to the GM only.
+  const PIN_VISIBLE_ALL = 'all';
+
+  // Place reticles: a ring with four ticks, drawn on the GM layer.
+  const RETICLE_COLOR = '#ff4d4d';
+  const RETICLE_FOUND_COLOR = '#9a9a9a';
+  const RETICLE_STROKE_WIDTH = 3;
+  // Diameter as a fraction of the hex spacing, the ticks' inner end as a
+  // fraction of the radius, and the number of points on the ring (a multiple of 4).
+  const RETICLE_SIZE = 0.8;
+  const RETICLE_INNER = 0.55;
+  const RETICLE_POINTS = 24;
 
   // Roll20 object types for drawn shapes. Jumpgate draws pathv2; Legacy draws path.
   const PATH_TYPE_LEGACY = 'path';
@@ -3525,6 +3545,9 @@ const HexplorationMod = (() => {
       mark: 'Mark Location',
       unmark: 'Unmark',
       name: 'Name Hex',
+      place: 'Hidden Place',
+      explorer: 'Explorer',
+      explorerOff: 'Not an Explorer',
       settings: 'Settings',
       pageSettings: 'Page Settings',
       status: 'Status',
@@ -3539,6 +3562,7 @@ const HexplorationMod = (() => {
     },
     prompts: {
       name: 'Location name (leave empty to clear)',
+      place: 'Place name (leave empty to remove the place)',
     },
     values: {
       on: 'On',
@@ -3646,6 +3670,10 @@ const HexplorationMod = (() => {
       hexes: 'Hexes',
       named: 'Named hexes',
       icons: 'Location tokens',
+      areas: 'Area locations',
+      places: 'Hidden places',
+      foundPlaces: 'Found places',
+      explorers: 'Explorer tokens',
       glimpsed: 'Glimpsed hexes',
       pending: 'Locations waiting for a fill',
       calibrated: 'Calibrated',
@@ -3666,6 +3694,10 @@ const HexplorationMod = (() => {
       marked:
         'Locations hidden in existing hexes: {attached}. Waiting for the next fill that covers them: {pending}.',
       unmarked: 'Tokens that are no longer locations: {count}.',
+      placed: 'Hidden places named "{name}": {count}. Their reticles are on the GM layer.',
+      placesRemoved: 'Hidden places removed: {count}.',
+      explorersSet: 'Explorer tokens: {count}. Hexes revealed: {revealed}.',
+      explorersCleared: 'Tokens that are no longer explorers: {count}.',
       settingChanged: '{setting} set to {value}.',
       rescanned:
         'Rescan complete. Kept: {kept}. Adopted: {adopted}. Re-filed: {moved}. Missing and forgotten: {dropped}. Labels re-linked: {labels}. Location tokens re-linked: {icons}.',
@@ -3695,6 +3727,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Select drawn shapes or tokens to conceal.',
       nothingToReveal: 'Select hexes, drawn shapes or tokens to reveal.',
       noTokens: 'Select one or more tokens first.',
+      noLocations: 'Select one or more tokens or map pins first.',
       noHexes: 'Select one or more hexes (or tokens standing on hexes) first.',
       nothingToUndo: 'There is no fill to undo.',
       unknownCommand: 'Unknown command: {command}',
@@ -3734,6 +3767,11 @@ const HexplorationMod = (() => {
       name: 'Name the selected hexes, or the hexes under the selected tokens. Leave the name empty to clear it.',
       mark: 'Turn the selected tokens into hidden locations.',
       unmark: 'Stop the selected tokens being hidden locations.',
+      place:
+        'Make the selected hexes (or the hexes under the selected tokens or pins) hidden places, marked by a reticle on the GM layer. Leave the name empty to remove them.',
+      explorer:
+        'Let the selected tokens reveal hexes whatever they represent, for a house, wagon, ship or party marker.',
+      explorerOff: 'Stop the selected tokens being explorers.',
       set: 'Change a setting, or show all settings.',
       pageSet: 'Override a reveal setting on the current page only.',
       pageClear: 'Remove the current page’s overrides.',
@@ -3751,6 +3789,8 @@ const HexplorationMod = (() => {
         'Select hexes, shapes or tokens to reveal or cover them again. Explore reveals around selected tokens as if they had moved.',
       locationsDesc:
         'Select tokens to hide them as locations under hexes. Select hexes or tokens to name a hex.',
+      placesDesc:
+        'Select tokens or pins to hide them as locations; select hexes for a hidden place with a GM reticle; select a house or ship token to make it an explorer.',
       toolsDesc:
         'Settings, page overrides, status, rescanning copied pages and calibrating the grid.',
       footer: 'See the "{help}" handout for full instructions.',
@@ -3802,6 +3842,15 @@ const HexplorationMod = (() => {
           'Hidden location tokens are moved to the GM layer. When their hex is revealed they return to the token layer with their name shown, and their discovery is announced.',
           'Name Hex gives a hex a name without a token. The name is shown to the GM as a label on the GM layer and announced when the hex is revealed. Jumpgate draws the GM layer below the foreground layer, so in Jumpgate the labels only show when Hex Layer is set to the token layer.',
           'Announce Discoveries chooses whether everyone, only the GM, or nobody sees the announcement. Ping Discoveries also moves the players’ view to the location.',
+        ],
+      },
+      places: {
+        heading: 'Pins, Areas, Hidden Places and Explorers',
+        points: [
+          'Mark Location also works on map pins. While its hex is covered, the pin is visible to the GM only; when the hex is revealed the pin is shown again and its title is announced.',
+          'A location token that covers several hexes is an area location, such as a village or a forest. It is hidden under all of those hexes, and revealing any one of them uncovers the whole area.',
+          'Hidden Place names the selected hexes and draws a red reticle over each on the GM layer, so you can see where hidden places are. When a place is found it is announced, and its reticle turns grey and stays for the GM. Hidden Place with an empty name removes the places, found or not.',
+          'Explorer lets the selected tokens reveal hexes whatever they represent and whoever controls them, so a house, wagon, ship or party marker can explore instead of a character token. Explorers can be on the token layer or the map layer.',
         ],
       },
       settings: {
@@ -10792,8 +10841,76 @@ const HexplorationMod = (() => {
       pendingLocations: {},
       lastFill: null,
       coveredTokens: {},
+      explorers: {},
       notices: {},
     };
+  }
+
+  /**
+   * Returns a stored hex's icon fields that are valid.
+   *
+   * @param {object} raw Stored hex record.
+   * @returns {object} iconId, and iconType, iconLayer or iconVisibleTo when set.
+   */
+  function normaliseIcon(raw) {
+    if (!toText(raw.iconId)) {
+      return {};
+    }
+    const icon = { iconId: toText(raw.iconId) };
+    if (raw.iconType === OBJECT_PIN) {
+      icon.iconType = OBJECT_PIN;
+      if (toText(raw.iconVisibleTo)) {
+        icon.iconVisibleTo = toText(raw.iconVisibleTo);
+      }
+    } else if (ICON_RETURN_LAYERS.includes(raw.iconLayer)) {
+      icon.iconLayer = raw.iconLayer;
+    }
+    return icon;
+  }
+
+  /**
+   * Returns a stored hex's area-location links that are well formed.
+   *
+   * @param {object} raw Stored hex record.
+   * @returns {object} areaKey and/or area when set.
+   */
+  function normaliseArea(raw) {
+    const links = {};
+    if (parseHexKey(raw.areaKey)) {
+      links.areaKey = raw.areaKey;
+    }
+    if (Array.isArray(raw.area)) {
+      const area = raw.area.filter((key) => parseHexKey(key));
+      if (area.length > 0) {
+        links.area = area;
+      }
+    }
+    return links;
+  }
+
+  /**
+   * Keeps the found places (greyed reticles) that have a reticle.
+   *
+   * @param {*} raw Stored found places.
+   * @returns {object} Map of "row,col" to { reticleId, labelId?, name? }.
+   */
+  function normaliseFoundPlaces(raw) {
+    const clean = {};
+    if (!isRecord(raw)) {
+      return clean;
+    }
+    for (const [key, place] of Object.entries(raw)) {
+      if (!parseHexKey(key) || !isRecord(place) || !toText(place.reticleId)) {
+        continue;
+      }
+      clean[key] = { reticleId: toText(place.reticleId) };
+      for (const field of ['labelId', 'name']) {
+        if (toText(place[field])) {
+          clean[key][field] = toText(place[field]);
+        }
+      }
+    }
+    return clean;
   }
 
   /**
@@ -10820,11 +10937,9 @@ const HexplorationMod = (() => {
     if (toText(raw.nameId)) {
       hex.nameId = toText(raw.nameId);
     }
-    if (toText(raw.iconId)) {
-      hex.iconId = toText(raw.iconId);
-      if (ICON_RETURN_LAYERS.includes(raw.iconLayer)) {
-        hex.iconLayer = raw.iconLayer;
-      }
+    Object.assign(hex, normaliseIcon(raw), normaliseArea(raw));
+    if (toText(raw.reticleId)) {
+      hex.reticleId = toText(raw.reticleId);
     }
     const maxDistance = validateConfigValue('maxDistance', raw.maxDistance);
     if (maxDistance.valid && maxDistance.value !== null) {
@@ -10843,10 +10958,11 @@ const HexplorationMod = (() => {
    * @returns {object} Clean page data.
    */
   function normalisePage(raw) {
-    const page = { hexes: {}, settings: {}, calibration: null };
+    const page = { hexes: {}, settings: {}, calibration: null, foundPlaces: {} };
     if (!isRecord(raw)) {
       return page;
     }
+    page.foundPlaces = normaliseFoundPlaces(raw.foundPlaces);
     if (isRecord(raw.hexes)) {
       for (const [key, value] of Object.entries(raw.hexes)) {
         const hex = normaliseHex(key, value);
@@ -10950,6 +11066,7 @@ const HexplorationMod = (() => {
     fresh.pendingLocations = cleanPendingLocations(raw.pendingLocations);
     fresh.lastFill = isRecord(raw.lastFill) ? raw.lastFill : null;
     fresh.coveredTokens = cleanCoveredTokens(raw.coveredTokens);
+    fresh.explorers = cleanPendingLocations(raw.explorers);
     if (isRecord(raw.notices)) {
       fresh.notices = { ...raw.notices };
     }
@@ -11052,7 +11169,7 @@ const HexplorationMod = (() => {
   function getPageData(pageId, create = false) {
     const s = getState();
     if (!s.pages[pageId] && create) {
-      s.pages[pageId] = { hexes: {}, settings: {}, calibration: null };
+      s.pages[pageId] = { hexes: {}, settings: {}, calibration: null, foundPlaces: {} };
     }
     return s.pages[pageId] || null;
   }
@@ -11295,6 +11412,50 @@ const HexplorationMod = (() => {
   }
 
   /**
+   * Returns a page's found places: reticles kept, greyed, after their hex was revealed.
+   *
+   * @param {string} pageId Page ID.
+   * @param {boolean} [create=false] Create the page record when missing.
+   * @returns {object} Map of "row,col" to { reticleId, labelId?, name? } (empty when none).
+   */
+  function getFoundPlaces(pageId, create = false) {
+    const page = getPageData(pageId, create);
+    if (!page) {
+      return {};
+    }
+    page.foundPlaces ||= {};
+    return page.foundPlaces;
+  }
+
+  /**
+   * Returns the explorer tokens: tokens that reveal hexes whatever they represent.
+   *
+   * @returns {object} Map of token ID to page ID.
+   */
+  function getExplorers() {
+    return getState().explorers;
+  }
+
+  /**
+   * Makes a token an explorer, or stops it being one.
+   *
+   * @param {string} tokenId Token ID.
+   * @param {string|null} pageId Page ID, or null to remove.
+   * @returns {boolean} True when something changed.
+   */
+  function setExplorer(tokenId, pageId) {
+    const explorers = getExplorers();
+    if (pageId) {
+      const changed = explorers[tokenId] !== pageId;
+      explorers[tokenId] = pageId;
+      return changed;
+    }
+    const had = tokenId in explorers;
+    delete explorers[tokenId];
+    return had;
+  }
+
+  /**
    * Builds the hex grid for a page, including any calibration.
    *
    * @param {object} page Roll20 page.
@@ -11472,270 +11633,6 @@ const HexplorationMod = (() => {
     for (const tokenId of Object.keys(getCoveredTokens())) {
       restoreDetails(tokenId);
     }
-  }
-
-  // Named hexes and hidden location tokens.
-  //
-  // A hex can carry a name (shown to the GM as a label on the GM layer) and an
-  // icon (a token hidden on the GM layer). Both are announced when the hex is
-  // revealed, and the icon is moved back to the token layer.
-
-  /**
-   * Returns the token attached to a hex as its icon, if it still exists.
-   *
-   * @param {object} hex Hex record.
-   * @returns {object|null} Roll20 graphic.
-   */
-  function getHexIcon(hex) {
-    return hex.iconId ? getObj('graphic', hex.iconId) || null : null;
-  }
-
-  /**
-   * Returns the name announced when a hex is discovered: the icon's name, or
-   * the hex's own name.
-   *
-   * @param {object} hex Hex record.
-   * @returns {string} Discovery name (empty when the hex is unnamed).
-   */
-  function getDiscoveryName(hex) {
-    const icon = getHexIcon(hex);
-    return toText(icon?.get('name')) || toText(hex.name);
-  }
-
-  /**
-   * Removes a hex's GM-layer name label.
-   *
-   * @param {object} hex Hex record.
-   * @returns {void}
-   */
-  function removeLabel(hex) {
-    if (hex.nameId) {
-      getObj('text', hex.nameId)?.remove();
-      delete hex.nameId;
-    }
-  }
-
-  /**
-   * Gives a name label a font Jumpgate can draw. A text created through the API
-   * without one gets the font "unset", and Jumpgate stops drawing the whole
-   * tabletop ("Something Went Wrong") when it meets it. Labels made by 2.0.0 and
-   * 2.0.1 have that font.
-   *
-   * @param {object} text Roll20 text object.
-   * @returns {boolean} Whether the font was changed.
-   */
-  function repairLabelFont(text) {
-    const font = toText(text.get('font_family'));
-    if (font && font !== 'unset') {
-      return false;
-    }
-    text.set('font_family', LABEL_FONT_FAMILY);
-    return true;
-  }
-
-  /**
-   * Repairs the font of every name label Hexploration knows about.
-   *
-   * @param {string[]} pageIds Pages with hexes.
-   * @returns {number} Number of labels repaired.
-   */
-  function repairLabelFonts(pageIds) {
-    let count = 0;
-    for (const pageId of pageIds) {
-      for (const hex of getPageHexes(pageId)) {
-        const text = hex.nameId ? getObj('text', hex.nameId) : null;
-        if (text && repairLabelFont(text)) {
-          count++;
-        }
-      }
-    }
-    return count;
-  }
-
-  /**
-   * Sets or clears a hex's name and redraws its GM-layer label.
-   *
-   * @param {object} ctx Page context.
-   * @param {object} hex Hex record.
-   * @param {string} name New name (empty to clear).
-   * @returns {void}
-   */
-  function setHexName(ctx, hex, name) {
-    removeLabel(hex);
-    const clean = toText(name).slice(0, MAX_NAME_LENGTH);
-    if (!clean) {
-      delete hex.name;
-      return;
-    }
-    hex.name = clean;
-    const [x, y] = hexToPixel(ctx.grid, hex.row, hex.col);
-    const label = createObj('text', {
-      _pageid: ctx.pageId,
-      layer: LAYER_GM,
-      left: x,
-      top: y,
-      text: clean,
-      color: getConfig().labelColor,
-      font_family: LABEL_FONT_FAMILY,
-      font_size: LABEL_FONT_SIZE,
-    });
-    if (label) {
-      hex.nameId = label.get('_id');
-    }
-  }
-
-  /**
-   * Attaches a token to a hex as its hidden icon.
-   *
-   * @param {object} hex Hex record.
-   * @param {object} token Roll20 graphic.
-   * @returns {string} The token's layer before it was hidden (for undo).
-   */
-  function attachIcon(hex, token) {
-    const previousLayer = token.get('layer');
-    hex.iconId = token.get('_id');
-    // Remember a layer other than the token layer (such as the map layer), so
-    // the token goes back there when it is found. A token already on the GM
-    // layer (a v1 white-tower location) comes out on the token layer.
-    if (ICON_RETURN_LAYERS.includes(previousLayer) && previousLayer !== LAYER_TOKEN) {
-      hex.iconLayer = previousLayer;
-    } else {
-      delete hex.iconLayer;
-    }
-    token.set('layer', LAYER_GM);
-    setPendingLocation(hex.iconId, null);
-    return previousLayer;
-  }
-
-  /**
-   * Returns the layer a hex's icon goes back to when it is shown.
-   *
-   * @param {object} hex Hex record.
-   * @returns {string} Roll20 layer.
-   */
-  function iconReturnLayer(hex) {
-    return hex.iconLayer || LAYER_TOKEN;
-  }
-
-  /**
-   * Detaches a hex's icon and returns it to the layer it came from.
-   *
-   * @param {object} hex Hex record.
-   * @param {boolean} [show=true] Move the icon back to its layer.
-   * @returns {void}
-   */
-  function detachIcon(hex, show = true) {
-    const icon = getHexIcon(hex);
-    if (icon && show) {
-      icon.set('layer', iconReturnLayer(hex));
-    }
-    delete hex.iconId;
-    delete hex.iconLayer;
-  }
-
-  /**
-   * Returns the hex records on a page keyed by the ID of their icon.
-   *
-   * @param {string} pageId Page ID.
-   * @returns {Map<string, object>} Map of icon ID to hex record.
-   */
-  function hexesByIcon(pageId) {
-    const map = new Map();
-    for (const hex of getPageHexes(pageId)) {
-      if (hex.iconId) {
-        map.set(hex.iconId, hex);
-      }
-    }
-    return map;
-  }
-
-  /**
-   * Returns location tokens waiting for a hex on a page, keyed by hex cell:
-   * tokens marked with `mark`, plus (as in v1) tokens with the white-tower
-   * status marker. Tokens already attached to a hex are ignored.
-   *
-   * @param {object} ctx Page context.
-   * @returns {Map<string, object>} Map of "row,col" to Roll20 graphic.
-   */
-  function findLocationTokens(ctx) {
-    const attached = hexesByIcon(ctx.pageId);
-    const tokens = new Map();
-    const consider = (token) => {
-      if (!token || attached.has(token.get('_id'))) {
-        return;
-      }
-      const [row, col] = pixelToHex(ctx.grid, token.get('left'), token.get('top'));
-      tokens.set(hexKey(row, col), token);
-    };
-
-    for (const tokenId of getPendingLocations(ctx.pageId)) {
-      const token = getObj('graphic', tokenId);
-      if (token) {
-        consider(token);
-      } else {
-        setPendingLocation(tokenId, null);
-      }
-    }
-    for (const token of findObjs({ _type: 'graphic', _pageid: ctx.pageId })) {
-      if (tokenHasMarker(token, LOCATION_MARKER)) {
-        consider(token);
-      }
-    }
-    return tokens;
-  }
-
-  /**
-   * Marks tokens as hidden locations. A token already under a hex is attached
-   * immediately; otherwise it waits for the next fill that covers it.
-   *
-   * @param {object} ctx Page context.
-   * @param {object[]} tokens Roll20 graphics.
-   * @returns {{attached: number, pending: number}} Counts.
-   */
-  function markLocations(ctx, tokens) {
-    const attached = hexesByIcon(ctx.pageId);
-    let attachedCount = 0;
-    let pendingCount = 0;
-    for (const token of tokens) {
-      if (attached.has(token.get('_id'))) {
-        continue;
-      }
-      const [row, col] = pixelToHex(ctx.grid, token.get('left'), token.get('top'));
-      const hex = getHex(ctx.pageId, hexKey(row, col));
-      if (hex && !hex.iconId) {
-        attachIcon(hex, token);
-        attachedCount++;
-      } else {
-        setPendingLocation(token.get('_id'), ctx.pageId);
-        pendingCount++;
-      }
-    }
-    return { attached: attachedCount, pending: pendingCount };
-  }
-
-  /**
-   * Stops tokens being hidden locations. Attached tokens return to the token layer.
-   *
-   * @param {object} ctx Page context.
-   * @param {object[]} tokens Roll20 graphics.
-   * @returns {number} Number of tokens unmarked.
-   */
-  function unmarkLocations(ctx, tokens) {
-    const attached = hexesByIcon(ctx.pageId);
-    const pending = new Set(getPendingLocations(ctx.pageId));
-    let count = 0;
-    for (const token of tokens) {
-      const id = token.get('_id');
-      const hex = attached.get(id);
-      if (hex) {
-        detachIcon(hex);
-        count++;
-      } else if (pending.has(id)) {
-        setPendingLocation(id, null);
-        count++;
-      }
-    }
-    return count;
   }
 
   // Polygon maths for Roll20 drawn shapes. Pure functions only: callers pass
@@ -12299,6 +12196,31 @@ const HexplorationMod = (() => {
   }
 
   /**
+   * Draws a place reticle outline on the GM layer, with no fill.
+   *
+   * @param {string} pageId Page ID.
+   * @param {number[][]} points Outline in page pixels.
+   * @param {string} color Stroke colour.
+   * @returns {object|null} New path, or null when it could not be created.
+   */
+  function createReticlePath(pageId, points, color) {
+    const jumpgate = isJumpgate();
+    const type = jumpgate ? PATH_TYPE_V2 : PATH_TYPE_LEGACY;
+    return (
+      createObj(type, {
+        ...polygonPathProps(points, jumpgate),
+        _pageid: pageId,
+        layer: LAYER_GM,
+        // Jumpgate ignores colour names on pathv2, so "no fill" is a clear #rrggbbaa.
+        fill: jumpgate ? '#00000000' : 'transparent',
+        stroke: pathColor(color, type),
+        stroke_width: RETICLE_STROKE_WIDTH,
+        controlledby: '',
+      }) || null
+    );
+  }
+
+  /**
    * Removes a Roll20 object if it still exists.
    *
    * @param {object|null} obj Roll20 object.
@@ -12332,6 +12254,612 @@ const HexplorationMod = (() => {
    */
   function activePathTypes() {
     return isJumpgate() ? PATH_TYPES : [PATH_TYPE_LEGACY];
+  }
+
+  // Named hexes, hidden places and hidden location tokens or pins.
+  //
+  // A hex can carry:
+  //  - a name, shown to the GM as a label on the GM layer;
+  //  - a place reticle: a target drawn on the GM layer over a hidden place. It
+  //    stays (greyed) after the place is found, so the GM can see where it was;
+  //  - an icon: a token hidden on the GM layer, or a map pin hidden from the
+  //    players. A token covering several hexes is an area location: the hexes
+  //    around its centre hex link to it, and revealing any of them reveals them all.
+  // Names and icons are announced when the hex is revealed, and the icon is
+  // shown again.
+
+  // ---------------------------------------------------------------------------
+  // Location objects: tokens and pins
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Returns true when a Roll20 object is a map pin.
+   *
+   * @param {object} obj Roll20 object.
+   * @returns {boolean} True for a pin.
+   */
+  function isPin(obj) {
+    return obj?.get('_type') === OBJECT_PIN;
+  }
+
+  /**
+   * Returns the page position of a token or pin.
+   *
+   * @param {object} obj Roll20 graphic or pin.
+   * @returns {number[]} [x, y] in page pixels.
+   */
+  function objectCentre(obj) {
+    return isPin(obj)
+      ? [Number(obj.get('x')), Number(obj.get('y'))]
+      : [Number(obj.get('left')), Number(obj.get('top'))];
+  }
+
+  /**
+   * Returns the cell under a token's or pin's centre.
+   *
+   * @param {object} ctx Page context.
+   * @param {object} obj Roll20 graphic or pin.
+   * @returns {number[]} [row, col].
+   */
+  function cellOf(ctx, obj) {
+    const [x, y] = objectCentre(obj);
+    return pixelToHex(ctx.grid, x, y);
+  }
+
+  /**
+   * Returns a location token or pin by ID.
+   *
+   * @param {string} id Object ID.
+   * @returns {object|null} Roll20 graphic or pin.
+   */
+  function getLocationObject(id) {
+    return getObj(OBJECT_GRAPHIC, id) || getObj(OBJECT_PIN, id) || null;
+  }
+
+  /**
+   * Returns the token or pin attached to a hex as its icon, if it still exists.
+   *
+   * @param {object} hex Hex record.
+   * @returns {object|null} Roll20 graphic or pin.
+   */
+  function getHexIcon(hex) {
+    if (!hex.iconId) {
+      return null;
+    }
+    return getObj(hex.iconType === OBJECT_PIN ? OBJECT_PIN : OBJECT_GRAPHIC, hex.iconId) || null;
+  }
+
+  /**
+   * Returns the name announced when a hex is discovered: the icon's name (a
+   * pin's title), or the hex's own name.
+   *
+   * @param {object} hex Hex record.
+   * @returns {string} Discovery name (empty when the hex is unnamed).
+   */
+  function getDiscoveryName(hex) {
+    const icon = getHexIcon(hex);
+    if (!icon) {
+      return toText(hex.name);
+    }
+    const iconName = toText(icon.get(isPin(icon) ? 'title' : 'name'));
+    return iconName || toText(hex.name);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Name labels
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Removes a hex's GM-layer name label.
+   *
+   * @param {object} hex Hex record.
+   * @returns {void}
+   */
+  function removeLabel(hex) {
+    if (hex.nameId) {
+      getObj('text', hex.nameId)?.remove();
+      delete hex.nameId;
+    }
+  }
+
+  /**
+   * Gives a name label a font Jumpgate can draw. A text created through the API
+   * without one gets the font "unset", and Jumpgate stops drawing the whole
+   * tabletop ("Something Went Wrong") when it meets it. Labels made by 2.0.0 and
+   * 2.0.1 have that font.
+   *
+   * @param {object} text Roll20 text object.
+   * @returns {boolean} Whether the font was changed.
+   */
+  function repairLabelFont(text) {
+    const font = toText(text.get('font_family'));
+    if (font && font !== 'unset') {
+      return false;
+    }
+    text.set('font_family', LABEL_FONT_FAMILY);
+    return true;
+  }
+
+  /**
+   * Repairs the font of every name label Hexploration knows about.
+   *
+   * @param {string[]} pageIds Pages with hexes.
+   * @returns {number} Number of labels repaired.
+   */
+  function repairLabelFonts(pageIds) {
+    let count = 0;
+    for (const pageId of pageIds) {
+      const labelIds = [
+        ...getPageHexes(pageId).map((hex) => hex.nameId),
+        ...Object.values(getFoundPlaces(pageId)).map((place) => place.labelId),
+      ];
+      for (const id of labelIds) {
+        const text = id ? getObj('text', id) : null;
+        if (text && repairLabelFont(text)) {
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  /**
+   * Sets or clears a hex's name and redraws its GM-layer label. Clearing the
+   * name also removes the hex's place reticle.
+   *
+   * @param {object} ctx Page context.
+   * @param {object} hex Hex record.
+   * @param {string} name New name (empty to clear).
+   * @returns {void}
+   */
+  function setHexName(ctx, hex, name) {
+    removeLabel(hex);
+    const clean = toText(name).slice(0, MAX_NAME_LENGTH);
+    if (!clean) {
+      delete hex.name;
+      removeReticle(hex);
+      return;
+    }
+    hex.name = clean;
+    const [x, y] = hexToPixel(ctx.grid, hex.row, hex.col);
+    const label = createObj('text', {
+      _pageid: ctx.pageId,
+      layer: LAYER_GM,
+      left: x,
+      top: y,
+      text: clean,
+      color: getConfig().labelColor,
+      font_family: LABEL_FONT_FAMILY,
+      font_size: LABEL_FONT_SIZE,
+    });
+    if (label) {
+      hex.nameId = label.get('_id');
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Place reticles
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Returns the outline of a place reticle: a ring with four ticks pointing in
+   * towards the centre, leaving the middle clear for the name label.
+   *
+   * @param {number} cx Centre x.
+   * @param {number} cy Centre y.
+   * @param {number} radius Ring radius.
+   * @returns {number[][]} Closed outline as [x, y] points.
+   */
+  function reticlePoints(cx, cy, radius) {
+    const points = [];
+    const quarter = RETICLE_POINTS / 4;
+    for (let i = 0; i < RETICLE_POINTS; i++) {
+      const angle = (2 * Math.PI * i) / RETICLE_POINTS;
+      const onRing = [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
+      points.push(onRing);
+      if (i % quarter === 0) {
+        const inner = radius * RETICLE_INNER;
+        points.push([cx + inner * Math.cos(angle), cy + inner * Math.sin(angle)], onRing);
+      }
+    }
+    return points;
+  }
+
+  /**
+   * Draws a hex's place reticle on the GM layer, unless it already has one.
+   *
+   * @param {object} ctx Page context.
+   * @param {object} hex Hex record.
+   * @returns {boolean} True when a reticle was drawn.
+   */
+  function drawReticle(ctx, hex) {
+    if (hex.reticleId && getPathObject(hex.reticleId)) {
+      return false;
+    }
+    const [x, y] = hexToPixel(ctx.grid, hex.row, hex.col);
+    const radius = (Math.min(ctx.grid.colStep, ctx.grid.rowStep) * RETICLE_SIZE) / 2;
+    const reticle = createReticlePath(ctx.pageId, reticlePoints(x, y, radius), RETICLE_COLOR);
+    if (!reticle) {
+      return false;
+    }
+    hex.reticleId = reticle.get('_id');
+    return true;
+  }
+
+  /**
+   * Removes a hex's place reticle, if it has one.
+   *
+   * @param {object} hex Hex record.
+   * @returns {void}
+   */
+  function removeReticle(hex) {
+    if (hex.reticleId) {
+      safeRemove(getPathObject(hex.reticleId));
+      delete hex.reticleId;
+    }
+  }
+
+  /**
+   * Makes a hex a hidden place: names it and draws a reticle on the GM layer.
+   * An empty name removes the place (and the name).
+   *
+   * @param {object} ctx Page context.
+   * @param {object} hex Hex record.
+   * @param {string} name Place name (empty to remove).
+   * @returns {void}
+   */
+  function setHexPlace(ctx, hex, name) {
+    setHexName(ctx, hex, name);
+    if (hex.name) {
+      drawReticle(ctx, hex);
+    }
+  }
+
+  /**
+   * Keeps a hex's place for the GM once the hex is revealed: the reticle turns
+   * grey and it and the name label stay on the GM layer. Call before the hex is
+   * removed (removing a hex removes its label).
+   *
+   * @param {string} pageId Page ID.
+   * @param {string} key "row,col" key.
+   * @param {object} hex Hex record.
+   * @returns {boolean} True when the hex was a place.
+   */
+  function keepFoundPlace(pageId, key, hex) {
+    const reticle = hex.reticleId ? getPathObject(hex.reticleId) : null;
+    if (!reticle) {
+      delete hex.reticleId;
+      return false;
+    }
+    setPathStyle(reticle, { stroke: RETICLE_FOUND_COLOR });
+    const place = { reticleId: hex.reticleId };
+    if (hex.nameId) {
+      place.labelId = hex.nameId;
+      getObj('text', hex.nameId)?.set('color', RETICLE_FOUND_COLOR);
+    }
+    if (hex.name) {
+      place.name = hex.name;
+    }
+    getFoundPlaces(pageId, true)[key] = place;
+    delete hex.reticleId;
+    delete hex.nameId;
+    return true;
+  }
+
+  /**
+   * Removes found places (reticle and label) from a page.
+   *
+   * @param {string} pageId Page ID.
+   * @param {string[]|null} [keys] Cells to clear; null for every found place.
+   * @returns {number} Number removed.
+   */
+  function removeFoundPlaces(pageId, keys = null) {
+    const places = getFoundPlaces(pageId);
+    let count = 0;
+    for (const key of keys || Object.keys(places)) {
+      const place = places[key];
+      if (!place) {
+        continue;
+      }
+      safeRemove(getPathObject(place.reticleId));
+      if (place.labelId) {
+        safeRemove(getObj('text', place.labelId));
+      }
+      delete places[key];
+      count++;
+    }
+    return count;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Icons and areas
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Attaches a token or pin to a hex as its hidden icon. A token goes to the GM
+   * layer; a pin is made visible to the GM only.
+   *
+   * @param {object} hex Hex record.
+   * @param {object} obj Roll20 graphic or pin.
+   * @returns {void}
+   */
+  function attachIcon(hex, obj) {
+    hex.iconId = obj.get('_id');
+    delete hex.iconType;
+    delete hex.iconLayer;
+    delete hex.iconVisibleTo;
+    if (isPin(obj)) {
+      hex.iconType = OBJECT_PIN;
+      // A pin the players could not see is shown to everyone when found.
+      const visibleTo = toText(obj.get('visibleTo'));
+      if (visibleTo) {
+        hex.iconVisibleTo = visibleTo;
+      }
+      obj.set('visibleTo', '');
+    } else {
+      // Remember a layer other than the token layer (such as the map layer), so
+      // the token goes back there when it is found. A token already on the GM
+      // layer (a v1 white-tower location) comes out on the token layer.
+      const previousLayer = obj.get('layer');
+      if (ICON_RETURN_LAYERS.includes(previousLayer) && previousLayer !== LAYER_TOKEN) {
+        hex.iconLayer = previousLayer;
+      }
+      obj.set('layer', LAYER_GM);
+    }
+    setPendingLocation(hex.iconId, null);
+  }
+
+  /**
+   * Returns the layer a hex's token icon goes back to when it is shown.
+   *
+   * @param {object} hex Hex record.
+   * @returns {string} Roll20 layer.
+   */
+  function iconReturnLayer(hex) {
+    return hex.iconLayer || LAYER_TOKEN;
+  }
+
+  /**
+   * Shows a hex's icon again: a token returns to its layer, a pin gets its
+   * visibility back.
+   *
+   * @param {object} hex Hex record.
+   * @param {object} icon Roll20 graphic or pin.
+   * @param {boolean} [found=false] The location was discovered: show the token's name too.
+   * @returns {void}
+   */
+  function showIcon(hex, icon, found = false) {
+    if (isPin(icon)) {
+      icon.set('visibleTo', hex.iconVisibleTo || PIN_VISIBLE_ALL);
+    } else if (found) {
+      icon.set({ layer: iconReturnLayer(hex), showname: true });
+    } else {
+      icon.set('layer', iconReturnLayer(hex));
+    }
+  }
+
+  /**
+   * Links the hexes an area location token covers to the hex at its centre, so
+   * revealing any of them reveals them all. Hexes that already belong to another
+   * location are left alone. Pins are points and have no area.
+   *
+   * @param {object} ctx Page context.
+   * @param {object} hex Centre hex record (holding the icon).
+   * @param {object} obj Roll20 graphic or pin.
+   * @returns {number} Number of hexes linked.
+   */
+  function linkArea(ctx, hex, obj) {
+    if (isPin(obj)) {
+      return 0;
+    }
+    const primaryKey = hexKey(hex.row, hex.col);
+    const members = hexesUnderToken(
+      ctx.grid,
+      Number(obj.get('left')),
+      Number(obj.get('top')),
+      Number(obj.get('width')) || 0,
+      Number(obj.get('height')) || 0
+    )
+      .map(([r, c]) => hexKey(r, c))
+      .filter((key) => {
+        const member = key === primaryKey ? null : getHex(ctx.pageId, key);
+        return member && !member.iconId && !member.areaKey;
+      });
+    for (const key of members) {
+      getHex(ctx.pageId, key).areaKey = primaryKey;
+    }
+    if (members.length > 0) {
+      hex.area = members;
+    } else {
+      delete hex.area;
+    }
+    return members.length;
+  }
+
+  /**
+   * Unlinks an area location's hexes from its centre hex.
+   *
+   * @param {string} pageId Page ID.
+   * @param {object} hex Centre hex record.
+   * @returns {void}
+   */
+  function unlinkArea(pageId, hex) {
+    const primaryKey = hexKey(hex.row, hex.col);
+    for (const key of hex.area || []) {
+      const member = getHex(pageId, key);
+      if (member?.areaKey === primaryKey) {
+        delete member.areaKey;
+      }
+    }
+    delete hex.area;
+  }
+
+  /**
+   * Returns the key of the centre hex an area hex belongs to, when that hex
+   * still holds a location. A stale link is removed.
+   *
+   * @param {string} pageId Page ID.
+   * @param {object} hex Hex record.
+   * @returns {string|null} Centre hex key.
+   */
+  function areaCentreKey(pageId, hex) {
+    if (!hex.areaKey) {
+      return null;
+    }
+    const primary = getHex(pageId, hex.areaKey);
+    if (primary?.iconId && primary.area?.includes(hexKey(hex.row, hex.col))) {
+      return hex.areaKey;
+    }
+    delete hex.areaKey;
+    return null;
+  }
+
+  /**
+   * Removes area links that no longer hold: hexes linked to a centre hex that
+   * has gone or lost its location, and centre hexes listing hexes that are gone.
+   *
+   * @param {string} pageId Page ID.
+   * @returns {void}
+   */
+  function checkAreaLinks(pageId) {
+    for (const hex of getPageHexes(pageId)) {
+      if (hex.area) {
+        const primaryKey = hexKey(hex.row, hex.col);
+        hex.area = hex.area.filter((key) => getHex(pageId, key)?.areaKey === primaryKey);
+        if (hex.area.length === 0 || !hex.iconId) {
+          unlinkArea(pageId, hex);
+        }
+      }
+    }
+    for (const hex of getPageHexes(pageId)) {
+      areaCentreKey(pageId, hex);
+    }
+  }
+
+  /**
+   * Detaches a hex's icon and shows it again where it came from.
+   *
+   * @param {string} pageId Page ID.
+   * @param {object} hex Hex record.
+   * @param {boolean} [show=true] Show the icon again.
+   * @returns {void}
+   */
+  function detachIcon(pageId, hex, show = true) {
+    const icon = getHexIcon(hex);
+    if (icon && show) {
+      showIcon(hex, icon);
+    }
+    unlinkArea(pageId, hex);
+    delete hex.iconId;
+    delete hex.iconType;
+    delete hex.iconLayer;
+    delete hex.iconVisibleTo;
+  }
+
+  /**
+   * Returns the hex records on a page keyed by the ID of their icon.
+   *
+   * @param {string} pageId Page ID.
+   * @returns {Map<string, object>} Map of icon ID to hex record.
+   */
+  function hexesByIcon(pageId) {
+    const map = new Map();
+    for (const hex of getPageHexes(pageId)) {
+      if (hex.iconId) {
+        map.set(hex.iconId, hex);
+      }
+    }
+    return map;
+  }
+
+  /**
+   * Returns location tokens and pins waiting for a hex on a page, keyed by hex
+   * cell: those marked with `mark`, plus (as in v1) tokens with the white-tower
+   * status marker. Objects already attached to a hex are ignored.
+   *
+   * @param {object} ctx Page context.
+   * @returns {Map<string, object>} Map of "row,col" to Roll20 graphic or pin.
+   */
+  function findLocationTokens(ctx) {
+    const attached = hexesByIcon(ctx.pageId);
+    const found = new Map();
+    const consider = (obj) => {
+      if (!obj || attached.has(obj.get('_id'))) {
+        return;
+      }
+      const [row, col] = cellOf(ctx, obj);
+      found.set(hexKey(row, col), obj);
+    };
+
+    for (const id of getPendingLocations(ctx.pageId)) {
+      const obj = getLocationObject(id);
+      if (obj) {
+        consider(obj);
+      } else {
+        setPendingLocation(id, null);
+      }
+    }
+    for (const token of findObjs({ _type: OBJECT_GRAPHIC, _pageid: ctx.pageId })) {
+      if (tokenHasMarker(token, LOCATION_MARKER)) {
+        consider(token);
+      }
+    }
+    return found;
+  }
+
+  /**
+   * Marks tokens and pins as hidden locations. One already under a hex is
+   * attached immediately; otherwise it waits for the next fill that covers it.
+   *
+   * @param {object} ctx Page context.
+   * @param {object[]} objects Roll20 graphics and pins.
+   * @returns {{attached: number, pending: number}} Counts.
+   */
+  function markLocations(ctx, objects) {
+    const attached = hexesByIcon(ctx.pageId);
+    let attachedCount = 0;
+    let pendingCount = 0;
+    for (const obj of objects) {
+      if (attached.has(obj.get('_id'))) {
+        continue;
+      }
+      const [row, col] = cellOf(ctx, obj);
+      const hex = getHex(ctx.pageId, hexKey(row, col));
+      if (hex && !hex.iconId) {
+        attachIcon(hex, obj);
+        linkArea(ctx, hex, obj);
+        attachedCount++;
+      } else {
+        setPendingLocation(obj.get('_id'), ctx.pageId);
+        pendingCount++;
+      }
+    }
+    return { attached: attachedCount, pending: pendingCount };
+  }
+
+  /**
+   * Stops tokens and pins being hidden locations. Attached ones are shown again.
+   *
+   * @param {object} ctx Page context.
+   * @param {object[]} objects Roll20 graphics and pins.
+   * @returns {number} Number unmarked.
+   */
+  function unmarkLocations(ctx, objects) {
+    const attached = hexesByIcon(ctx.pageId);
+    const pending = new Set(getPendingLocations(ctx.pageId));
+    let count = 0;
+    for (const obj of objects) {
+      const id = obj.get('_id');
+      const hex = attached.get(id);
+      if (hex) {
+        detachIcon(ctx.pageId, hex);
+        count++;
+      } else if (pending.has(id)) {
+        setPendingLocation(id, null);
+        count++;
+      }
+    }
+    return count;
   }
 
   // Creating, removing and maintaining hexes on a page: fill, inverse fill,
@@ -12376,22 +12904,23 @@ const HexplorationMod = (() => {
   }
 
   /**
-   * Removes a hex: its record, its path and its name label. Its icon is moved
-   * back to the token layer when `showIcon` is true, otherwise left hidden.
+   * Removes a hex: its record, its path, its name label and its place reticle.
+   * Its icon is shown again when `show` is true, otherwise left hidden.
    *
    * @param {string} pageId Page ID.
    * @param {string} key "row,col" key.
-   * @param {boolean} [showIcon=false] Return the icon to the token layer.
+   * @param {boolean} [show=false] Show the icon again where it came from.
    * @returns {object|null} The removed record.
    */
-  function removeHex(pageId, key, showIcon = false) {
+  function removeHex(pageId, key, show = false) {
     const hex = deleteHexRecord(pageId, key);
     if (!hex) {
       return null;
     }
     removeLabel(hex);
-    if (showIcon) {
-      detachIcon(hex);
+    removeReticle(hex);
+    if (show) {
+      detachIcon(pageId, hex);
     }
     safeRemove(getPathObject(hex.id, hex.type));
     return hex;
@@ -12439,6 +12968,21 @@ const HexplorationMod = (() => {
   }
 
   /**
+   * Records what undo needs to show a location token or pin again.
+   *
+   * @param {string} pageId Page ID.
+   * @param {object} obj Roll20 graphic or pin about to be hidden.
+   * @returns {object} Undo entry.
+   */
+  function iconUndoRecord(pageId, obj) {
+    const id = obj.get('_id');
+    const pending = getPendingLocations(pageId).includes(id);
+    return isPin(obj)
+      ? { id, type: 'pin', visibleTo: obj.get('visibleTo') ?? '', pending }
+      : { id, layer: obj.get('layer'), pending };
+  }
+
+  /**
    * Covers cells with hexes. Existing hexes are restyled rather than replaced,
    * so their names and icons are kept. Location tokens in a covered cell are
    * attached as icons. Work is batched; `onDone` receives a summary.
@@ -12468,6 +13012,8 @@ const HexplorationMod = (() => {
       sources,
     };
     const summary = { created: 0, restyled: 0, icons: 0, failed: 0, fellBack: false };
+    // Area locations are linked once every hex of the fill exists.
+    const attached = [];
 
     runInBatches(
       cells,
@@ -12514,17 +13060,19 @@ const HexplorationMod = (() => {
           summary.created++;
         }
 
-        const token = locations.get(key);
-        if (token && !hex.iconId) {
-          // Remember a Mark Location token so undo can mark it again
-          const id = token.get('_id');
-          const pending = getPendingLocations(ctx.pageId).includes(id);
-          record.icons.push({ id, layer: token.get('layer'), pending });
-          attachIcon(hex, token);
+        const obj = locations.get(key);
+        if (obj && !hex.iconId) {
+          // Remember a Mark Location token or pin so undo can mark it again
+          record.icons.push(iconUndoRecord(ctx.pageId, obj));
+          attachIcon(hex, obj);
+          attached.push([hex, obj]);
           summary.icons++;
         }
       },
       (errors) => {
+        for (const [hex, obj] of attached) {
+          linkArea(ctx, hex, obj);
+        }
         summary.failed += errors;
         setLastFill(record);
         onDone(summary);
@@ -12551,6 +13099,7 @@ const HexplorationMod = (() => {
     if (last?.pageId === ctx.pageId) {
       setLastFill(null);
     }
+    removeFoundPlaces(ctx.pageId);
     runInBatches(
       keys,
       BATCH_SIZE,
@@ -12613,18 +13162,21 @@ const HexplorationMod = (() => {
    * @returns {void}
    */
   function undoHiddenIcons(record) {
-    for (const { id, layer, pending } of record.icons || []) {
-      const token = getObj('graphic', id);
-      if (!token) {
+    for (const { id, type, layer, visibleTo, pending } of record.icons || []) {
+      const obj = getObj(type === 'pin' ? 'pin' : 'graphic', id);
+      if (!obj) {
         continue;
       }
       for (const hex of getPageHexes(record.pageId)) {
         if (hex.iconId === id) {
-          delete hex.iconId;
-          delete hex.iconLayer;
+          detachIcon(record.pageId, hex, false);
         }
       }
-      token.set('layer', layer || LAYER_TOKEN);
+      if (type === 'pin') {
+        obj.set('visibleTo', visibleTo ?? '');
+      } else {
+        obj.set('layer', layer || LAYER_TOKEN);
+      }
       // Hiding it used up its Mark Location; mark it again so the next fill hides it
       if (pending) {
         setPendingLocation(id, record.pageId);
@@ -12706,6 +13258,25 @@ const HexplorationMod = (() => {
   }
 
   /**
+   * Forgets a hex's label, icon and reticle when they were deleted by hand.
+   *
+   * @param {string} pageId Page ID.
+   * @param {object} hex Hex record.
+   * @returns {void}
+   */
+  function dropBrokenLinks(pageId, hex) {
+    if (hex.nameId && !getObj('text', hex.nameId)) {
+      delete hex.nameId;
+    }
+    if (hex.iconId && !getHexIcon(hex)) {
+      detachIcon(pageId, hex, false);
+    }
+    if (hex.reticleId && !getPathObject(hex.reticleId)) {
+      delete hex.reticleId;
+    }
+  }
+
+  /**
    * Rescan step 1: checks the stored records against the page. Drops records
    * whose path is gone and broken label/icon links, and re-files hexes whose
    * cell changed (after calibration).
@@ -12725,13 +13296,7 @@ const HexplorationMod = (() => {
         continue;
       }
       hex.type = path.get('_type');
-      if (hex.nameId && !getObj('text', hex.nameId)) {
-        delete hex.nameId;
-      }
-      if (hex.iconId && !getHexIcon(hex)) {
-        delete hex.iconId;
-        delete hex.iconLayer;
-      }
+      dropBrokenLinks(ctx.pageId, hex);
       const cell = matchHexShape(ctx, path);
       const cellKey = cell ? hexKey(cell[0], cell[1]) : key;
       if (cellKey !== key && !getHex(ctx.pageId, cellKey)) {
@@ -12791,6 +13356,9 @@ const HexplorationMod = (() => {
    */
   function rescanLabels(ctx) {
     const linked = linkedIds(ctx.pageId, 'nameId');
+    for (const place of Object.values(getFoundPlaces(ctx.pageId))) {
+      linked.add(place.labelId);
+    }
     let count = 0;
     for (const text of findObjs({ _type: 'text', _pageid: ctx.pageId, layer: LAYER_GM })) {
       if (linked.has(text.get('_id'))) {
@@ -12835,6 +13403,24 @@ const HexplorationMod = (() => {
   }
 
   /**
+   * Rescan step 5: forgets found places whose reticle was deleted by hand.
+   *
+   * @param {string} pageId Page ID.
+   * @returns {void}
+   */
+  function rescanFoundPlaces(pageId) {
+    const places = getFoundPlaces(pageId);
+    for (const [key, place] of Object.entries(places)) {
+      if (!getPathObject(place.reticleId)) {
+        if (place.labelId) {
+          safeRemove(getObj('text', place.labelId));
+        }
+        delete places[key];
+      }
+    }
+  }
+
+  /**
    * Rebuilds a page's hex list from what is actually on the page:
    *  - drops records whose path is gone, and label/icon links that are broken;
    *  - re-files hexes whose cell changed (after calibration);
@@ -12851,6 +13437,8 @@ const HexplorationMod = (() => {
     counts.adopted = rescanAdoptPaths(ctx);
     counts.labels = rescanLabels(ctx);
     counts.icons = rescanIcons(ctx);
+    checkAreaLinks(ctx.pageId);
+    rescanFoundPlaces(ctx.pageId);
     return counts;
   }
 
@@ -13006,6 +13594,9 @@ const HexplorationMod = (() => {
       ['name <text>', 'name'],
       ['mark', 'mark'],
       ['unmark', 'unmark'],
+      ['place <name>', 'place'],
+      ['explorer', 'explorer'],
+      ['explorer off', 'explorerOff'],
       ['set <setting> <value>', 'set'],
       ['page set <setting> <value>', 'pageSet'],
       ['page clear', 'pageClear'],
@@ -13049,6 +13640,7 @@ const HexplorationMod = (() => {
     ${section('commands', `<p style="${STYLE.p}">${h('commands.intro')}</p><p style="${STYLE.p}">${h('commands.mods')}</p>${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
     ${section('revealing', list(raw('revealing.points')))}
     ${section('locations', list(raw('locations.points')))}
+    ${section('places', list(raw('places.points')))}
     ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
     ${section('jumpgate', list(raw('jumpgate.points')))}
     ${section('upgrading', `${list(raw('upgrading.points'))}${table([t('handout.upgrading.colV1', lang), t('handout.upgrading.colV2', lang)], legacyCommands)}`)}
@@ -13078,6 +13670,8 @@ const HexplorationMod = (() => {
       const label = tr(`buttons.${key}`);
       return `<a href="${escapeHtml(command)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
     };
+    const namePrompt = `name ?{${tr('prompts.name')}}`;
+    const placePrompt = `place ?{${tr('prompts.place')}}`;
     const group = (titleKey, descKey, buttons) =>
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 
@@ -13088,7 +13682,7 @@ const HexplorationMod = (() => {
     </div>
     ${group('menu.draw', 'deck.drawDesc', [btn('fill', 'fill'), btn('fillInverse', 'fill inverse'), btn('undo', 'undo', true)])}
     ${group('menu.reveal', 'deck.revealDesc', [btn('reveal', 'reveal'), btn('conceal', 'conceal'), btn('explore', 'explore'), btn('revealPage', 'reveal page', true), btn('resetPage', 'reset page', true)])}
-    ${group('menu.locations', 'deck.locationsDesc', [btn('mark', 'mark'), btn('unmark', 'unmark', true), btn('name', `name ?{${tr('prompts.name')}}`)])}
+    ${group('menu.locations', 'deck.placesDesc', [btn('mark', 'mark'), btn('unmark', 'unmark', true), btn('name', namePrompt), btn('place', placePrompt), btn('explorer', 'explorer'), btn('explorerOff', 'explorer off', true)])}
     ${group('menu.tools', 'deck.toolsDesc', [btn('settings', 'set', true), btn('pageSettings', 'page', true), btn('status', 'status', true), btn('rescan', 'rescan', true), btn('calibrate', 'calibrate', true), btn('calibrateReset', 'calibrate reset', true), btn('help', 'help', true), btn('menu', '', true)])}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
@@ -13139,7 +13733,14 @@ const HexplorationMod = (() => {
    * @returns {boolean} True when the token reveals.
    */
   function tokenReveals(token, settings) {
-    if (!token || token.get('_subtype') !== 'token' || token.get('layer') !== LAYER_TOKEN) {
+    if (!token || token.get('_subtype') !== 'token') {
+      return false;
+    }
+    // An explorer (a house, wagon or ship token) reveals whatever it represents.
+    if (getExplorers()[token.get('_id')]) {
+      return EXPLORER_LAYERS.includes(token.get('layer'));
+    }
+    if (token.get('layer') !== LAYER_TOKEN) {
       return false;
     }
     switch (settings.revealBy) {
@@ -13194,20 +13795,31 @@ const HexplorationMod = (() => {
    * @returns {boolean} True when a hex was revealed.
    */
   function revealHex(ctx, key, settings, { distance = 0, announce = true } = {}) {
-    const hex = getHex(ctx.pageId, key);
-    if (!hex) {
+    const hit = getHex(ctx.pageId, key);
+    if (!hit) {
       return false;
     }
-    if (distance > 0 && Number.isInteger(hex.maxDistance) && distance > hex.maxDistance) {
+    if (distance > 0 && Number.isInteger(hit.maxDistance) && distance > hit.maxDistance) {
       return false;
     }
 
+    // A hex of an area location reveals the whole area, from its centre hex.
+    const centreKey = areaCentreKey(ctx.pageId, hit) || key;
+    const hex = getHex(ctx.pageId, centreKey);
     const name = getDiscoveryName(hex);
     const icon = getHexIcon(hex);
-    const imgsrc = icon ? toText(icon.get('imgsrc')) : '';
-    removeHex(ctx.pageId, key, false);
+    const imgsrc = icon && !isPin(icon) ? toText(icon.get('imgsrc')) : '';
+    for (const memberKey of hex.area || []) {
+      const member = getHex(ctx.pageId, memberKey);
+      if (member?.areaKey === centreKey) {
+        keepFoundPlace(ctx.pageId, memberKey, member);
+        removeHex(ctx.pageId, memberKey, false);
+      }
+    }
+    keepFoundPlace(ctx.pageId, centreKey, hex);
+    removeHex(ctx.pageId, centreKey, false);
     if (icon) {
-      icon.set({ layer: iconReturnLayer(hex), showname: true });
+      showIcon(hex, icon, true);
     }
     if (announce) {
       announceDiscovery(ctx, hex, name, imgsrc, settings);
@@ -13577,13 +14189,13 @@ const HexplorationMod = (() => {
   // ---------------------------------------------------------------------------
 
   /**
-   * Sorts the selection into drawn shapes, hexes and tokens.
+   * Sorts the selection into drawn shapes, hexes, tokens and map pins.
    *
    * @param {object} msg Chat message.
-   * @returns {{paths: object[], hexes: object[], tokens: object[], pageId: string|null}} Selection.
+   * @returns {{paths: object[], hexes: object[], tokens: object[], pins: object[], pageId: string|null}} Selection.
    */
   function readSelection(msg) {
-    const selection = { paths: [], hexes: [], tokens: [], pageId: null };
+    const selection = { paths: [], hexes: [], tokens: [], pins: [], pageId: null };
     for (const sel of msg.selected || []) {
       const obj = getObj(sel._type, sel._id);
       if (!obj) {
@@ -13599,6 +14211,8 @@ const HexplorationMod = (() => {
         }
       } else if (sel._type === 'graphic' && obj.get('_subtype') === 'token') {
         selection.tokens.push(obj);
+      } else if (sel._type === 'pin') {
+        selection.pins.push(obj);
       }
     }
     return selection;
@@ -13872,12 +14486,9 @@ const HexplorationMod = (() => {
     if (!ctx) {
       return;
     }
-    const keys = new Set(selection.hexes.map((h) => h.key));
-    for (const token of selection.tokens) {
-      const [r, c] = cellsUnderTokens(ctx, [token])[0];
-      keys.add(hexKey(r, c));
-    }
-    const hexes = [...keys].map((key) => getHex(ctx.pageId, key)).filter(Boolean);
+    const hexes = [...selectedCellKeys(ctx, selection)]
+      .map((key) => getHex(ctx.pageId, key))
+      .filter(Boolean);
     if (hexes.length === 0) {
       fail(msg.playerid, 'noHexes');
       return;
@@ -13892,6 +14503,91 @@ const HexplorationMod = (() => {
   }
 
   /**
+   * Returns the cells of the selected hexes, and the cells under the centres of
+   * the selected tokens and pins.
+   *
+   * @param {object} ctx Page context.
+   * @param {object} selection Selection from readSelection.
+   * @returns {Set<string>} "row,col" keys.
+   */
+  function selectedCellKeys(ctx, selection) {
+    const keys = new Set(selection.hexes.filter((h) => h.pageId === ctx.pageId).map((h) => h.key));
+    for (const obj of [...selection.tokens, ...selection.pins]) {
+      const [r, c] = cellOf(ctx, obj);
+      keys.add(hexKey(r, c));
+    }
+    return keys;
+  }
+
+  /**
+   * `place <name>`: make the selected hexes (or the hexes under the selected
+   * tokens and pins) hidden places, with a reticle on the GM layer. An empty
+   * name removes the places, and any found place in those cells.
+   *
+   * @param {object} msg Chat message.
+   * @param {string} rawName Place name.
+   * @returns {void}
+   */
+  function commandPlace(msg, rawName) {
+    const selection = readSelection(msg);
+    const ctx = pageContextFor(msg, selection);
+    if (!ctx) {
+      return;
+    }
+    const keys = [...selectedCellKeys(ctx, selection)];
+    const name = toText(rawName);
+    if (!name) {
+      const hexes = keys.map((key) => getHex(ctx.pageId, key)).filter((hex) => hex?.reticleId);
+      for (const hex of hexes) {
+        setHexName(ctx, hex, '');
+      }
+      const found = removeFoundPlaces(ctx.pageId, keys);
+      done(msg.playerid, 'placesRemoved', { count: hexes.length + found });
+      return;
+    }
+    const hexes = keys.map((key) => getHex(ctx.pageId, key)).filter(Boolean);
+    if (hexes.length === 0) {
+      fail(msg.playerid, 'noHexes');
+      return;
+    }
+    for (const hex of hexes) {
+      setHexPlace(ctx, hex, name);
+    }
+    done(msg.playerid, 'placed', { count: hexes.length, name });
+  }
+
+  /**
+   * `explorer [off]`: let the selected tokens reveal hexes whatever they
+   * represent (a house, wagon or ship token), or stop them.
+   *
+   * @param {object} msg Chat message.
+   * @param {string[]} args Arguments.
+   * @returns {void}
+   */
+  function commandExplorer(msg, args) {
+    const selection = readSelection(msg);
+    if (selection.tokens.length === 0) {
+      fail(msg.playerid, 'noTokens');
+      return;
+    }
+    const off = ['off', 'remove', 'clear'].includes(String(args[0] || '').toLowerCase());
+    for (const token of selection.tokens) {
+      setExplorer(token.get('_id'), off ? null : token.get('_pageid'));
+    }
+    const count = selection.tokens.length;
+    if (off) {
+      done(msg.playerid, 'explorersCleared', { count });
+      return;
+    }
+    const revealed = selection.tokens.reduce(
+      (sum, token) => sum + revealAroundToken(token, null),
+      0
+    );
+    refreshPage(selection.pageId);
+    done(msg.playerid, 'explorersSet', { count, revealed });
+  }
+
+  /**
    * `mark` / `unmark`: turn the selected tokens into hidden locations, or back.
    *
    * @param {object} msg Chat message.
@@ -13900,8 +14596,9 @@ const HexplorationMod = (() => {
    */
   function commandMark(msg, mark) {
     const selection = readSelection(msg);
-    if (selection.tokens.length === 0) {
-      fail(msg.playerid, 'noTokens');
+    const objects = [...selection.tokens, ...selection.pins];
+    if (objects.length === 0) {
+      fail(msg.playerid, 'noLocations');
       return;
     }
     const ctx = pageContextFor(msg, selection);
@@ -13909,9 +14606,9 @@ const HexplorationMod = (() => {
       return;
     }
     if (mark) {
-      done(msg.playerid, 'marked', markLocations(ctx, selection.tokens));
+      done(msg.playerid, 'marked', markLocations(ctx, objects));
     } else {
-      done(msg.playerid, 'unmarked', { count: unmarkLocations(ctx, selection.tokens) });
+      done(msg.playerid, 'unmarked', { count: unmarkLocations(ctx, objects) });
     }
   }
 
@@ -14071,6 +14768,7 @@ const HexplorationMod = (() => {
     const b = (key, cmd) => buildButton(tr(`buttons.${key}`), `${COMMAND} ${cmd}`);
     const s = (key, cmd) => buildSecondaryButton(tr(`buttons.${key}`), `${COMMAND} ${cmd}`);
     const namePrompt = `name ?{${tr('prompts.name')}}`;
+    const placePrompt = `place ?{${tr('prompts.place')}}`;
     whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, [
       buildSectionLabel(tr('menu.draw')),
       `<div>${b('fill', 'fill')}${b('fillInverse', 'fill inverse')}${s('undo', 'undo')}</div>`,
@@ -14079,6 +14777,7 @@ const HexplorationMod = (() => {
       `<div>${s('revealPage', 'reveal page')}${s('resetPage', 'reset page')}</div>`,
       buildSectionLabel(tr('menu.locations')),
       `<div>${b('mark', 'mark')}${s('unmark', 'unmark')}${b('name', namePrompt)}</div>`,
+      `<div>${b('place', placePrompt)}${b('explorer', 'explorer')}${s('explorerOff', 'explorer off')}</div>`,
       buildSectionLabel(tr('menu.tools')),
       `<div>${s('settings', 'set')}${s('pageSettings', 'page')}${s('status', 'status')}</div>`,
       `<div>${s('rescan', 'rescan')}${s('calibrate', 'calibrate')}${s('help', 'help')}</div>`,
@@ -14194,6 +14893,10 @@ const HexplorationMod = (() => {
       row('hexes', hexes.length),
       row('named', hexes.filter((h) => h.name).length),
       row('icons', hexes.filter((h) => h.iconId).length),
+      row('areas', hexes.filter((h) => h.area).length),
+      row('places', hexes.filter((h) => h.reticleId).length),
+      row('foundPlaces', Object.keys(getFoundPlaces(ctx.pageId)).length),
+      row('explorers', Object.values(getExplorers()).filter((p) => p === ctx.pageId).length),
       row('glimpsed', hexes.filter((h) => h.glimpsed).length),
       row('pending', getPendingLocations(ctx.pageId).length),
       row('calibrated', tr(data?.calibration ? 'values.on' : 'values.off')),
@@ -14222,6 +14925,9 @@ const HexplorationMod = (() => {
       ['name <text>', 'name'],
       ['mark', 'mark'],
       ['unmark', 'unmark'],
+      ['place <name>', 'place'],
+      ['explorer', 'explorer'],
+      ['explorer off', 'explorerOff'],
       ['set <setting> <value>', 'set'],
       ['page set <setting> <value>', 'pageSet'],
       ['page clear', 'pageClear'],
@@ -14295,6 +15001,12 @@ const HexplorationMod = (() => {
         return;
       case 'unmark':
         commandMark(msg, false);
+        return;
+      case 'place':
+        commandPlace(msg, rest);
+        return;
+      case 'explorer':
+        commandExplorer(msg, args);
         return;
       case 'set':
       case 'config':
@@ -14462,7 +15174,18 @@ const HexplorationMod = (() => {
    */
   function handleGraphicDestroyed(token) {
     setPendingLocation(token.get('_id'), null);
+    setExplorer(token.get('_id'), null);
     delete getCoveredTokens()[token.get('_id')];
+  }
+
+  /**
+   * Forgets a deleted map pin as a pending location.
+   *
+   * @param {object} pin Deleted Roll20 pin.
+   * @returns {void}
+   */
+  function handlePinDestroyed(pin) {
+    setPendingLocation(pin.get('_id'), null);
   }
 
   /**
@@ -14607,6 +15330,7 @@ const HexplorationMod = (() => {
   function registerEngineHandlers() {
     if (isJumpgate()) {
       on(`destroy:${PATH_TYPE_V2}`, guarded('destroy:pathv2', handlePathDestroyed));
+      on(`destroy:${OBJECT_PIN}`, guarded('destroy:pin', handlePinDestroyed));
     }
   }
 

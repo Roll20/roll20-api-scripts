@@ -476,6 +476,192 @@ describe('locations', () => {
   });
 });
 
+function addPin(game, grid, row, col, attrs = {}) {
+  const [x, y] = hexToPixel(grid, row, col);
+  return game.add('pin', { _pageid: 'page1', x, y, title: 'Shrine', visibleTo: 'all', ...attrs });
+}
+
+describe('map pins', () => {
+  it('hides a marked pin from players and shows it again when found', () => {
+    const game = readyGame();
+    game.command('!hexploration set revealDistance 0');
+    const pin = addPin(game, JG_V, 3, 3, { title: 'Old Shrine' });
+    game.command('!hexploration mark', [pin]);
+    assert.equal(pin.attrs.visibleTo, 'all', 'waits for a fill');
+    game.command('!hexploration fill', [drawRect(game, 0, 0, 700, 500)]);
+    assert.equal(pin.attrs.visibleTo, '');
+    const hex = game.hexState().pages.page1.hexes['3,3'];
+    assert.equal(hex.iconId, pin.id);
+    assert.equal(hex.iconType, 'pin');
+    const hero = addToken(game, JG_V, 3, 1);
+    game.move(hero, ...hexToPixel(JG_V, 3, 3));
+    assert.equal(pin.attrs.visibleTo, 'all');
+    assert.ok(
+      game.chat.some((c) => /Location Discovered/.test(c.text) && /Old Shrine/.test(c.text))
+    );
+  });
+
+  it('shows a GM-only pin to everyone when found, and undo restores it', () => {
+    const game = readyGame();
+    game.command('!hexploration set revealDistance 0');
+    const pin = addPin(game, JG_V, 2, 2, { visibleTo: '' });
+    game.command('!hexploration mark', [pin]);
+    game.command('!hexploration fill', [drawRect(game, 0, 0, 700, 500)]);
+    game.command('!hexploration undo');
+    assert.equal(pin.attrs.visibleTo, '', 'undo puts the old visibility back');
+    game.command('!hexploration fill', [drawRect(game, 0, 0, 700, 500)]);
+    assert.equal(game.hexState().pages.page1.hexes['2,2'].iconId, pin.id, 'marked again');
+    const hero = addToken(game, JG_V, 2, 0);
+    game.move(hero, ...hexToPixel(JG_V, 2, 2));
+    assert.equal(pin.attrs.visibleTo, 'all');
+  });
+
+  it('unmarks a pin and names the hex under a pin', () => {
+    const game = readyGame();
+    game.command('!hexploration fill', [drawRect(game, 0, 0, 700, 500)]);
+    const pin = addPin(game, JG_V, 3, 3);
+    game.command('!hexploration mark', [pin]);
+    assert.equal(pin.attrs.visibleTo, '');
+    game.command('!hexploration unmark', [pin]);
+    assert.equal(pin.attrs.visibleTo, 'all');
+    game.command('!hexploration name Well', [pin]);
+    assert.equal(game.hexState().pages.page1.hexes['3,3'].name, 'Well');
+  });
+
+  it('asks for tokens or pins when nothing is selected', () => {
+    const game = readyGame();
+    game.command('!hexploration mark');
+    assert.match(game.lastChat(), /tokens or map pins/);
+  });
+});
+
+describe('area locations', () => {
+  it('hides a large token under every hex it covers and uncovers them all at once', () => {
+    const game = readyGame();
+    game.command('!hexploration set revealDistance 0');
+    game.command('!hexploration fill', [drawRect(game, 0, 0, 980, 700)]);
+    const village = addToken(game, JG_V, 5, 6, {
+      name: 'Village',
+      controlledby: '',
+      layer: 'map',
+      width: 210,
+      height: 210,
+    });
+    game.command('!hexploration mark', [village]);
+    const hexes = game.hexState().pages.page1.hexes;
+    const area = hexes['5,6'].area;
+    assert.ok(area.length >= 4, `area has ${area.length} hexes`);
+    for (const key of area) {
+      assert.equal(hexes[key].areaKey, '5,6');
+    }
+    const before = hexCount(game);
+    // Walk into the edge of the area, not its centre.
+    const [edgeRow, edgeCol] = area[0].split(',').map(Number);
+    const hero = addToken(game, JG_V, edgeRow, 0);
+    game.move(
+      hero,
+      ...hexToPixel(JG_V, edgeRow, edgeCol),
+      `${hexToPixel(JG_V, edgeRow, edgeCol - 1).join(',')}`
+    );
+    for (const key of ['5,6', ...area]) {
+      assert.equal(game.hexState().pages.page1.hexes[key], undefined, `${key} revealed`);
+    }
+    assert.ok(before - hexCount(game) >= area.length + 1);
+    assert.equal(village.attrs.layer, 'map');
+    assert.equal(game.chat.filter((c) => /Location Discovered/.test(c.text)).length, 1);
+  });
+
+  it('links the area when the fill hides a large marked token, and unmark unlinks it', () => {
+    const game = readyGame();
+    const keep = addToken(game, JG_V, 5, 6, {
+      name: 'Lake',
+      controlledby: '',
+      width: 210,
+      height: 210,
+    });
+    game.command('!hexploration mark', [keep]);
+    game.command('!hexploration fill', [drawRect(game, 0, 0, 980, 700)]);
+    const hexes = game.hexState().pages.page1.hexes;
+    const area = [...hexes['5,6'].area];
+    assert.ok(area.length >= 4);
+    game.command('!hexploration unmark', [keep]);
+    assert.equal(hexes['5,6'].area, undefined);
+    assert.ok(area.every((key) => hexes[key].areaKey === undefined));
+  });
+});
+
+describe('hidden places', () => {
+  it('draws a GM reticle that turns grey and stays when the place is found', () => {
+    const game = readyGame();
+    game.command('!hexploration set revealDistance 0');
+    game.command('!hexploration fill', [drawRect(game, 0, 0, 700, 500)]);
+    const hex = game.objects.get(game.hexState().pages.page1.hexes['2,3'].id);
+    game.command('!hexploration place Hidden Grove', [hex]);
+    const record = game.hexState().pages.page1.hexes['2,3'];
+    const reticle = game.objects.get(record.reticleId);
+    assert.equal(reticle.attrs.layer, 'gmlayer');
+    assert.equal(reticle.attrs.stroke, '#ff4d4d');
+    assert.equal(record.name, 'Hidden Grove');
+    const hero = addToken(game, JG_V, 2, 1);
+    game.move(hero, ...hexToPixel(JG_V, 2, 3));
+    assert.ok(
+      game.chat.some((c) => /Location Discovered/.test(c.text) && /Hidden Grove/.test(c.text))
+    );
+    assert.ok(game.objects.has(reticle.id), 'reticle kept');
+    assert.equal(reticle.attrs.stroke, '#9a9a9a');
+    const found = game.hexState().pages.page1.foundPlaces['2,3'];
+    assert.equal(found.name, 'Hidden Grove');
+    assert.ok(game.objects.has(found.labelId), 'label kept');
+  });
+
+  it('removes places with an empty name, and reset page removes found places', () => {
+    const game = readyGame();
+    game.command('!hexploration set revealDistance 0');
+    game.command('!hexploration fill', [drawRect(game, 0, 0, 700, 500)]);
+    const hexA = game.objects.get(game.hexState().pages.page1.hexes['2,3'].id);
+    const hexB = game.objects.get(game.hexState().pages.page1.hexes['4,4'].id);
+    game.command('!hexploration place Camp', [hexA, hexB]);
+    const reticleB = game.hexState().pages.page1.hexes['4,4'].reticleId;
+    game.command('!hexploration place', [hexB]);
+    assert.equal(game.objects.has(reticleB), false);
+    assert.equal(game.hexState().pages.page1.hexes['4,4'].name, undefined);
+    const hero = addToken(game, JG_V, 2, 1);
+    game.move(hero, ...hexToPixel(JG_V, 2, 3));
+    const found = game.hexState().pages.page1.foundPlaces['2,3'];
+    game.command('!hexploration reset page confirm');
+    assert.equal(game.objects.has(found.reticleId), false);
+    assert.equal(Object.keys(game.hexState().pages.page1.foundPlaces).length, 0);
+  });
+});
+
+describe('explorer tokens', () => {
+  it('lets a house token on the map layer reveal hexes', () => {
+    const game = readyGame();
+    game.command('!hexploration set revealDistance 0');
+    game.command('!hexploration fill', [drawRect(game, 0, 0, 700, 500)]);
+    const house = addToken(game, JG_V, 3, 1, { name: 'House', controlledby: '', layer: 'map' });
+    game.move(house, ...hexToPixel(JG_V, 3, 2));
+    assert.ok(hasHex(game, 3, 2), 'not an explorer yet');
+    game.command('!hexploration explorer', [house]);
+    assert.equal(hasHex(game, 3, 2), false, 'reveals where it stands');
+    game.move(house, ...hexToPixel(JG_V, 3, 4));
+    assert.equal(hasHex(game, 3, 4), false);
+    game.command('!hexploration explorer off', [house]);
+    game.move(house, ...hexToPixel(JG_V, 1, 4));
+    assert.ok(hasHex(game, 1, 4));
+    assert.equal(Object.keys(game.hexState().explorers).length, 0);
+  });
+
+  it('forgets a deleted explorer', () => {
+    const game = readyGame();
+    const ship = addToken(game, JG_V, 3, 1, { controlledby: '' });
+    game.command('!hexploration explorer', [ship]);
+    assert.equal(game.hexState().explorers[ship.id], 'page1');
+    ship.remove();
+    assert.equal(Object.keys(game.hexState().explorers).length, 0);
+  });
+});
+
 describe('maintenance', () => {
   it('gives name labels from earlier versions a font on startup', () => {
     const first = readyGame();

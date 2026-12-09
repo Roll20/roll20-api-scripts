@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 Hidden locations can be map pins, the house look shared by MidNiteShadow7's Mods, and SonarQube clean.
 
+### Added
+
+- **Map pins as hidden locations.** Mark Location takes map pins as well as tokens. While its hex is covered a pin is visible to the GM only; when the hex is revealed the pin is shown again and its title is announced.
+- **Area locations.** A location token that covers several hexes, such as a village or a forest, is hidden under all of them, and revealing any one of them uncovers the whole area with one announcement.
+- **Hidden places** (`!hexploration place <name>`, Hidden Place button): names the selected hexes and draws a red reticle over each on the GM layer. When a place is found it is announced, and its reticle turns grey and stays for the GM. An empty name removes the places; Reset Page removes them too.
+- **Explorer tokens** (`!hexploration explorer`, `!hexploration explorer off`): a house, wagon, ship or party marker reveals hexes like a character token, whatever it represents and whoever controls it, from the token layer or the map layer.
+- The Status card counts area locations, hidden places, found places and explorers.
+
 ### Fixed
 
 - A hidden location token taken from the map layer goes back to the map layer when it is found or unmarked. It used to come back on the token layer.

@@ -75,6 +75,7 @@
   "modifies": {
     "path": "read,write",
     "pathv2": "read,write",
+    "pin": "read,write",
     "graphic": "read,write",
     "text": "read,write",
     "handouts": "read,write"

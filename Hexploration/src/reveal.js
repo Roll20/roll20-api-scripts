@@ -1,7 +1,7 @@
 // Revealing hexes: when tokens move, from GM commands, and through the public API.
 
 import { buildCard } from './chat.js';
-import { BATCH_SIZE, LAYER_TOKEN, SCRIPT_NAME } from './constants.js';
+import { BATCH_SIZE, EXPLORER_LAYERS, LAYER_TOKEN, SCRIPT_NAME } from './constants.js';
 import { getPageContext } from './context.js';
 import { handleCoveredChange, refreshPage, refreshToken } from './cover.js';
 import {
@@ -15,9 +15,16 @@ import {
 } from './grid.js';
 import { removeHex } from './hexes.js';
 import { t } from './i18n.js';
-import { getDiscoveryName, getHexIcon, iconReturnLayer } from './locations.js';
+import {
+  areaCentreKey,
+  getDiscoveryName,
+  getHexIcon,
+  isPin,
+  keepFoundPlace,
+  showIcon,
+} from './locations.js';
 import { getPathObject, pathColor } from './paths.js';
-import { getConfig, getHex, getPageHexes, getPageSettings } from './state.js';
+import { getConfig, getExplorers, getHex, getPageHexes, getPageSettings } from './state.js';
 import { escapeHtml, getTokenControllers, runInBatches, toText } from './utils.js';
 
 /**
@@ -28,7 +35,14 @@ import { escapeHtml, getTokenControllers, runInBatches, toText } from './utils.j
  * @returns {boolean} True when the token reveals.
  */
 export function tokenReveals(token, settings) {
-  if (!token || token.get('_subtype') !== 'token' || token.get('layer') !== LAYER_TOKEN) {
+  if (!token || token.get('_subtype') !== 'token') {
+    return false;
+  }
+  // An explorer (a house, wagon or ship token) reveals whatever it represents.
+  if (getExplorers()[token.get('_id')]) {
+    return EXPLORER_LAYERS.includes(token.get('layer'));
+  }
+  if (token.get('layer') !== LAYER_TOKEN) {
     return false;
   }
   switch (settings.revealBy) {
@@ -83,20 +97,31 @@ function announceDiscovery(ctx, hex, name, imgsrc, settings) {
  * @returns {boolean} True when a hex was revealed.
  */
 export function revealHex(ctx, key, settings, { distance = 0, announce = true } = {}) {
-  const hex = getHex(ctx.pageId, key);
-  if (!hex) {
+  const hit = getHex(ctx.pageId, key);
+  if (!hit) {
     return false;
   }
-  if (distance > 0 && Number.isInteger(hex.maxDistance) && distance > hex.maxDistance) {
+  if (distance > 0 && Number.isInteger(hit.maxDistance) && distance > hit.maxDistance) {
     return false;
   }
 
+  // A hex of an area location reveals the whole area, from its centre hex.
+  const centreKey = areaCentreKey(ctx.pageId, hit) || key;
+  const hex = getHex(ctx.pageId, centreKey);
   const name = getDiscoveryName(hex);
   const icon = getHexIcon(hex);
-  const imgsrc = icon ? toText(icon.get('imgsrc')) : '';
-  removeHex(ctx.pageId, key, false);
+  const imgsrc = icon && !isPin(icon) ? toText(icon.get('imgsrc')) : '';
+  for (const memberKey of hex.area || []) {
+    const member = getHex(ctx.pageId, memberKey);
+    if (member?.areaKey === centreKey) {
+      keepFoundPlace(ctx.pageId, memberKey, member);
+      removeHex(ctx.pageId, memberKey, false);
+    }
+  }
+  keepFoundPlace(ctx.pageId, centreKey, hex);
+  removeHex(ctx.pageId, centreKey, false);
   if (icon) {
-    icon.set({ layer: iconReturnLayer(hex), showname: true });
+    showIcon(hex, icon, true);
   }
   if (announce) {
     announceDiscovery(ctx, hex, name, imgsrc, settings);

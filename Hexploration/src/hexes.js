@@ -22,10 +22,15 @@ import {
 } from './grid.js';
 import {
   attachIcon,
+  checkAreaLinks,
   detachIcon,
   findLocationTokens,
   getHexIcon,
+  isPin,
+  linkArea,
+  removeFoundPlaces,
   removeLabel,
+  removeReticle,
   repairLabelFont,
 } from './locations.js';
 import {
@@ -43,6 +48,7 @@ import {
   deleteHexRecord,
   deletePageData,
   getConfig,
+  getFoundPlaces,
   getPageIds,
   getHex,
   getHexByPathId,
@@ -96,22 +102,23 @@ export function drawHex(ctx, row, col, style, extra = {}) {
 }
 
 /**
- * Removes a hex: its record, its path and its name label. Its icon is moved
- * back to the token layer when `showIcon` is true, otherwise left hidden.
+ * Removes a hex: its record, its path, its name label and its place reticle.
+ * Its icon is shown again when `show` is true, otherwise left hidden.
  *
  * @param {string} pageId Page ID.
  * @param {string} key "row,col" key.
- * @param {boolean} [showIcon=false] Return the icon to the token layer.
+ * @param {boolean} [show=false] Show the icon again where it came from.
  * @returns {object|null} The removed record.
  */
-export function removeHex(pageId, key, showIcon = false) {
+export function removeHex(pageId, key, show = false) {
   const hex = deleteHexRecord(pageId, key);
   if (!hex) {
     return null;
   }
   removeLabel(hex);
-  if (showIcon) {
-    detachIcon(hex);
+  removeReticle(hex);
+  if (show) {
+    detachIcon(pageId, hex);
   }
   safeRemove(getPathObject(hex.id, hex.type));
   return hex;
@@ -159,6 +166,21 @@ export function cellsOutsidePaths(ctx, paths) {
 }
 
 /**
+ * Records what undo needs to show a location token or pin again.
+ *
+ * @param {string} pageId Page ID.
+ * @param {object} obj Roll20 graphic or pin about to be hidden.
+ * @returns {object} Undo entry.
+ */
+function iconUndoRecord(pageId, obj) {
+  const id = obj.get('_id');
+  const pending = getPendingLocations(pageId).includes(id);
+  return isPin(obj)
+    ? { id, type: 'pin', visibleTo: obj.get('visibleTo') ?? '', pending }
+    : { id, layer: obj.get('layer'), pending };
+}
+
+/**
  * Covers cells with hexes. Existing hexes are restyled rather than replaced,
  * so their names and icons are kept. Location tokens in a covered cell are
  * attached as icons. Work is batched; `onDone` receives a summary.
@@ -188,6 +210,8 @@ export function fillCells(ctx, cells, { sources = [], kind, onDone }) {
     sources,
   };
   const summary = { created: 0, restyled: 0, icons: 0, failed: 0, fellBack: false };
+  // Area locations are linked once every hex of the fill exists.
+  const attached = [];
 
   runInBatches(
     cells,
@@ -234,17 +258,19 @@ export function fillCells(ctx, cells, { sources = [], kind, onDone }) {
         summary.created++;
       }
 
-      const token = locations.get(key);
-      if (token && !hex.iconId) {
-        // Remember a Mark Location token so undo can mark it again
-        const id = token.get('_id');
-        const pending = getPendingLocations(ctx.pageId).includes(id);
-        record.icons.push({ id, layer: token.get('layer'), pending });
-        attachIcon(hex, token);
+      const obj = locations.get(key);
+      if (obj && !hex.iconId) {
+        // Remember a Mark Location token or pin so undo can mark it again
+        record.icons.push(iconUndoRecord(ctx.pageId, obj));
+        attachIcon(hex, obj);
+        attached.push([hex, obj]);
         summary.icons++;
       }
     },
     (errors) => {
+      for (const [hex, obj] of attached) {
+        linkArea(ctx, hex, obj);
+      }
       summary.failed += errors;
       setLastFill(record);
       onDone(summary);
@@ -271,6 +297,7 @@ export function clearPage(ctx, onDone) {
   if (last?.pageId === ctx.pageId) {
     setLastFill(null);
   }
+  removeFoundPlaces(ctx.pageId);
   runInBatches(
     keys,
     BATCH_SIZE,
@@ -333,18 +360,21 @@ function undoRestyledHexes(record) {
  * @returns {void}
  */
 function undoHiddenIcons(record) {
-  for (const { id, layer, pending } of record.icons || []) {
-    const token = getObj('graphic', id);
-    if (!token) {
+  for (const { id, type, layer, visibleTo, pending } of record.icons || []) {
+    const obj = getObj(type === 'pin' ? 'pin' : 'graphic', id);
+    if (!obj) {
       continue;
     }
     for (const hex of getPageHexes(record.pageId)) {
       if (hex.iconId === id) {
-        delete hex.iconId;
-        delete hex.iconLayer;
+        detachIcon(record.pageId, hex, false);
       }
     }
-    token.set('layer', layer || LAYER_TOKEN);
+    if (type === 'pin') {
+      obj.set('visibleTo', visibleTo ?? '');
+    } else {
+      obj.set('layer', layer || LAYER_TOKEN);
+    }
     // Hiding it used up its Mark Location; mark it again so the next fill hides it
     if (pending) {
       setPendingLocation(id, record.pageId);
@@ -426,6 +456,25 @@ function matchHexShape(ctx, path) {
 }
 
 /**
+ * Forgets a hex's label, icon and reticle when they were deleted by hand.
+ *
+ * @param {string} pageId Page ID.
+ * @param {object} hex Hex record.
+ * @returns {void}
+ */
+function dropBrokenLinks(pageId, hex) {
+  if (hex.nameId && !getObj('text', hex.nameId)) {
+    delete hex.nameId;
+  }
+  if (hex.iconId && !getHexIcon(hex)) {
+    detachIcon(pageId, hex, false);
+  }
+  if (hex.reticleId && !getPathObject(hex.reticleId)) {
+    delete hex.reticleId;
+  }
+}
+
+/**
  * Rescan step 1: checks the stored records against the page. Drops records
  * whose path is gone and broken label/icon links, and re-files hexes whose
  * cell changed (after calibration).
@@ -445,13 +494,7 @@ function rescanRecords(ctx, counts) {
       continue;
     }
     hex.type = path.get('_type');
-    if (hex.nameId && !getObj('text', hex.nameId)) {
-      delete hex.nameId;
-    }
-    if (hex.iconId && !getHexIcon(hex)) {
-      delete hex.iconId;
-      delete hex.iconLayer;
-    }
+    dropBrokenLinks(ctx.pageId, hex);
     const cell = matchHexShape(ctx, path);
     const cellKey = cell ? hexKey(cell[0], cell[1]) : key;
     if (cellKey !== key && !getHex(ctx.pageId, cellKey)) {
@@ -511,6 +554,9 @@ function linkedIds(pageId, field) {
  */
 function rescanLabels(ctx) {
   const linked = linkedIds(ctx.pageId, 'nameId');
+  for (const place of Object.values(getFoundPlaces(ctx.pageId))) {
+    linked.add(place.labelId);
+  }
   let count = 0;
   for (const text of findObjs({ _type: 'text', _pageid: ctx.pageId, layer: LAYER_GM })) {
     if (linked.has(text.get('_id'))) {
@@ -555,6 +601,24 @@ function rescanIcons(ctx) {
 }
 
 /**
+ * Rescan step 5: forgets found places whose reticle was deleted by hand.
+ *
+ * @param {string} pageId Page ID.
+ * @returns {void}
+ */
+function rescanFoundPlaces(pageId) {
+  const places = getFoundPlaces(pageId);
+  for (const [key, place] of Object.entries(places)) {
+    if (!getPathObject(place.reticleId)) {
+      if (place.labelId) {
+        safeRemove(getObj('text', place.labelId));
+      }
+      delete places[key];
+    }
+  }
+}
+
+/**
  * Rebuilds a page's hex list from what is actually on the page:
  *  - drops records whose path is gone, and label/icon links that are broken;
  *  - re-files hexes whose cell changed (after calibration);
@@ -571,6 +635,8 @@ export function rescanPage(ctx) {
   counts.adopted = rescanAdoptPaths(ctx);
   counts.labels = rescanLabels(ctx);
   counts.icons = rescanIcons(ctx);
+  checkAreaLinks(ctx.pageId);
+  rescanFoundPlaces(ctx.pageId);
   return counts;
 }
 

@@ -59,6 +59,26 @@ export const LAYER_MAP = 'map';
 // Layers a hidden location token can be taken from and is put back on when found.
 export const ICON_RETURN_LAYERS = [LAYER_TOKEN, LAYER_MAP, LAYER_FOREGROUND];
 
+// Layers an explorer token reveals from. A house or ship token may sit on the map layer.
+export const EXPLORER_LAYERS = [LAYER_TOKEN, LAYER_MAP];
+
+// Roll20 object types for locations: tokens and map pins.
+export const OBJECT_GRAPHIC = 'graphic';
+export const OBJECT_PIN = 'pin';
+
+// A pin's visibleTo value for "everyone". An empty value shows it to the GM only.
+export const PIN_VISIBLE_ALL = 'all';
+
+// Place reticles: a ring with four ticks, drawn on the GM layer.
+export const RETICLE_COLOR = '#ff4d4d';
+export const RETICLE_FOUND_COLOR = '#9a9a9a';
+export const RETICLE_STROKE_WIDTH = 3;
+// Diameter as a fraction of the hex spacing, the ticks' inner end as a
+// fraction of the radius, and the number of points on the ring (a multiple of 4).
+export const RETICLE_SIZE = 0.8;
+export const RETICLE_INNER = 0.55;
+export const RETICLE_POINTS = 24;
+
 // Roll20 object types for drawn shapes. Jumpgate draws pathv2; Legacy draws path.
 export const PATH_TYPE_LEGACY = 'path';
 export const PATH_TYPE_V2 = 'pathv2';

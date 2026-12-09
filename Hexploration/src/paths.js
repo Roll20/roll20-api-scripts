@@ -4,7 +4,9 @@
 
 import {
   LAYER_FOREGROUND,
+  LAYER_GM,
   LAYER_TOKEN,
+  RETICLE_STROKE_WIDTH,
   PATH_TYPE_LEGACY,
   PATH_TYPE_V2,
   PATH_TYPES,
@@ -200,6 +202,31 @@ export function createHexPath(pageId, corners, style) {
     return obj ? { obj, fellBack: true } : null;
   }
   return obj ? { obj, fellBack: false } : null;
+}
+
+/**
+ * Draws a place reticle outline on the GM layer, with no fill.
+ *
+ * @param {string} pageId Page ID.
+ * @param {number[][]} points Outline in page pixels.
+ * @param {string} color Stroke colour.
+ * @returns {object|null} New path, or null when it could not be created.
+ */
+export function createReticlePath(pageId, points, color) {
+  const jumpgate = isJumpgate();
+  const type = jumpgate ? PATH_TYPE_V2 : PATH_TYPE_LEGACY;
+  return (
+    createObj(type, {
+      ...polygonPathProps(points, jumpgate),
+      _pageid: pageId,
+      layer: LAYER_GM,
+      // Jumpgate ignores colour names on pathv2, so "no fill" is a clear #rrggbbaa.
+      fill: jumpgate ? '#00000000' : 'transparent',
+      stroke: pathColor(color, type),
+      stroke_width: RETICLE_STROKE_WIDTH,
+      controlledby: '',
+    }) || null
+  );
 }
 
 /**

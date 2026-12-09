@@ -32,6 +32,9 @@ export default {
     mark: 'Mark Location',
     unmark: 'Unmark',
     name: 'Name Hex',
+    place: 'Hidden Place',
+    explorer: 'Explorer',
+    explorerOff: 'Not an Explorer',
     settings: 'Settings',
     pageSettings: 'Page Settings',
     status: 'Status',
@@ -46,6 +49,7 @@ export default {
   },
   prompts: {
     name: 'Location name (leave empty to clear)',
+    place: 'Place name (leave empty to remove the place)',
   },
   values: {
     on: 'On',
@@ -153,6 +157,10 @@ export default {
     hexes: 'Hexes',
     named: 'Named hexes',
     icons: 'Location tokens',
+    areas: 'Area locations',
+    places: 'Hidden places',
+    foundPlaces: 'Found places',
+    explorers: 'Explorer tokens',
     glimpsed: 'Glimpsed hexes',
     pending: 'Locations waiting for a fill',
     calibrated: 'Calibrated',
@@ -173,6 +181,10 @@ export default {
     marked:
       'Locations hidden in existing hexes: {attached}. Waiting for the next fill that covers them: {pending}.',
     unmarked: 'Tokens that are no longer locations: {count}.',
+    placed: 'Hidden places named "{name}": {count}. Their reticles are on the GM layer.',
+    placesRemoved: 'Hidden places removed: {count}.',
+    explorersSet: 'Explorer tokens: {count}. Hexes revealed: {revealed}.',
+    explorersCleared: 'Tokens that are no longer explorers: {count}.',
     settingChanged: '{setting} set to {value}.',
     rescanned:
       'Rescan complete. Kept: {kept}. Adopted: {adopted}. Re-filed: {moved}. Missing and forgotten: {dropped}. Labels re-linked: {labels}. Location tokens re-linked: {icons}.',
@@ -202,6 +214,7 @@ export default {
     nothingToConceal: 'Select drawn shapes or tokens to conceal.',
     nothingToReveal: 'Select hexes, drawn shapes or tokens to reveal.',
     noTokens: 'Select one or more tokens first.',
+    noLocations: 'Select one or more tokens or map pins first.',
     noHexes: 'Select one or more hexes (or tokens standing on hexes) first.',
     nothingToUndo: 'There is no fill to undo.',
     unknownCommand: 'Unknown command: {command}',
@@ -241,6 +254,11 @@ export default {
     name: 'Name the selected hexes, or the hexes under the selected tokens. Leave the name empty to clear it.',
     mark: 'Turn the selected tokens into hidden locations.',
     unmark: 'Stop the selected tokens being hidden locations.',
+    place:
+      'Make the selected hexes (or the hexes under the selected tokens or pins) hidden places, marked by a reticle on the GM layer. Leave the name empty to remove them.',
+    explorer:
+      'Let the selected tokens reveal hexes whatever they represent, for a house, wagon, ship or party marker.',
+    explorerOff: 'Stop the selected tokens being explorers.',
     set: 'Change a setting, or show all settings.',
     pageSet: 'Override a reveal setting on the current page only.',
     pageClear: 'Remove the current page’s overrides.',
@@ -258,6 +276,8 @@ export default {
       'Select hexes, shapes or tokens to reveal or cover them again. Explore reveals around selected tokens as if they had moved.',
     locationsDesc:
       'Select tokens to hide them as locations under hexes. Select hexes or tokens to name a hex.',
+    placesDesc:
+      'Select tokens or pins to hide them as locations; select hexes for a hidden place with a GM reticle; select a house or ship token to make it an explorer.',
     toolsDesc:
       'Settings, page overrides, status, rescanning copied pages and calibrating the grid.',
     footer: 'See the "{help}" handout for full instructions.',
@@ -309,6 +329,15 @@ export default {
         'Hidden location tokens are moved to the GM layer. When their hex is revealed they return to the token layer with their name shown, and their discovery is announced.',
         'Name Hex gives a hex a name without a token. The name is shown to the GM as a label on the GM layer and announced when the hex is revealed. Jumpgate draws the GM layer below the foreground layer, so in Jumpgate the labels only show when Hex Layer is set to the token layer.',
         'Announce Discoveries chooses whether everyone, only the GM, or nobody sees the announcement. Ping Discoveries also moves the players’ view to the location.',
+      ],
+    },
+    places: {
+      heading: 'Pins, Areas, Hidden Places and Explorers',
+      points: [
+        'Mark Location also works on map pins. While its hex is covered, the pin is visible to the GM only; when the hex is revealed the pin is shown again and its title is announced.',
+        'A location token that covers several hexes is an area location, such as a village or a forest. It is hidden under all of those hexes, and revealing any one of them uncovers the whole area.',
+        'Hidden Place names the selected hexes and draws a red reticle over each on the GM layer, so you can see where hidden places are. When a place is found it is announced, and its reticle turns grey and stays for the GM. Hidden Place with an empty name removes the places, found or not.',
+        'Explorer lets the selected tokens reveal hexes whatever they represent and whoever controls them, so a house, wagon, ship or party marker can explore instead of a character token. Explorers can be on the token layer or the map layer.',
       ],
     },
     settings: {

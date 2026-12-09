@@ -43,12 +43,21 @@ import {
 } from './hexes.js';
 import { LOCALE_DEFINITIONS, LOCALE_LABELS, SUPPORTED_LOCALES, t } from './i18n.js';
 import { installHandouts } from './journals.js';
-import { markLocations, setHexName, unmarkLocations } from './locations.js';
+import {
+  cellOf,
+  markLocations,
+  removeFoundPlaces,
+  setHexName,
+  setHexPlace,
+  unmarkLocations,
+} from './locations.js';
 import { getHexLayer, isPathObject } from './paths.js';
 import { revealAroundToken, revealHex, revealPage } from './reveal.js';
 import {
   clearPageSettings,
   getConfig,
+  getExplorers,
+  getFoundPlaces,
   getHex,
   getHexByPathId,
   getLastFill,
@@ -58,6 +67,7 @@ import {
   getPageSettings,
   getPendingLocations,
   setConfigValue,
+  setExplorer,
   setPageSetting,
 } from './state.js';
 import { escapeHtml, getPlayerPageId, isJumpgate, toText } from './utils.js';
@@ -175,13 +185,13 @@ function settingQuery(row, current) {
 // ---------------------------------------------------------------------------
 
 /**
- * Sorts the selection into drawn shapes, hexes and tokens.
+ * Sorts the selection into drawn shapes, hexes, tokens and map pins.
  *
  * @param {object} msg Chat message.
- * @returns {{paths: object[], hexes: object[], tokens: object[], pageId: string|null}} Selection.
+ * @returns {{paths: object[], hexes: object[], tokens: object[], pins: object[], pageId: string|null}} Selection.
  */
 function readSelection(msg) {
-  const selection = { paths: [], hexes: [], tokens: [], pageId: null };
+  const selection = { paths: [], hexes: [], tokens: [], pins: [], pageId: null };
   for (const sel of msg.selected || []) {
     const obj = getObj(sel._type, sel._id);
     if (!obj) {
@@ -197,6 +207,8 @@ function readSelection(msg) {
       }
     } else if (sel._type === 'graphic' && obj.get('_subtype') === 'token') {
       selection.tokens.push(obj);
+    } else if (sel._type === 'pin') {
+      selection.pins.push(obj);
     }
   }
   return selection;
@@ -467,12 +479,9 @@ function commandName(msg, rawName) {
   if (!ctx) {
     return;
   }
-  const keys = new Set(selection.hexes.map((h) => h.key));
-  for (const token of selection.tokens) {
-    const [r, c] = cellsUnderTokens(ctx, [token])[0];
-    keys.add(hexKey(r, c));
-  }
-  const hexes = [...keys].map((key) => getHex(ctx.pageId, key)).filter(Boolean);
+  const hexes = [...selectedCellKeys(ctx, selection)]
+    .map((key) => getHex(ctx.pageId, key))
+    .filter(Boolean);
   if (hexes.length === 0) {
     fail(msg.playerid, 'noHexes');
     return;
@@ -487,6 +496,88 @@ function commandName(msg, rawName) {
 }
 
 /**
+ * Returns the cells of the selected hexes, and the cells under the centres of
+ * the selected tokens and pins.
+ *
+ * @param {object} ctx Page context.
+ * @param {object} selection Selection from readSelection.
+ * @returns {Set<string>} "row,col" keys.
+ */
+function selectedCellKeys(ctx, selection) {
+  const keys = new Set(selection.hexes.filter((h) => h.pageId === ctx.pageId).map((h) => h.key));
+  for (const obj of [...selection.tokens, ...selection.pins]) {
+    const [r, c] = cellOf(ctx, obj);
+    keys.add(hexKey(r, c));
+  }
+  return keys;
+}
+
+/**
+ * `place <name>`: make the selected hexes (or the hexes under the selected
+ * tokens and pins) hidden places, with a reticle on the GM layer. An empty
+ * name removes the places, and any found place in those cells.
+ *
+ * @param {object} msg Chat message.
+ * @param {string} rawName Place name.
+ * @returns {void}
+ */
+function commandPlace(msg, rawName) {
+  const selection = readSelection(msg);
+  const ctx = pageContextFor(msg, selection);
+  if (!ctx) {
+    return;
+  }
+  const keys = [...selectedCellKeys(ctx, selection)];
+  const name = toText(rawName);
+  if (!name) {
+    const hexes = keys.map((key) => getHex(ctx.pageId, key)).filter((hex) => hex?.reticleId);
+    for (const hex of hexes) {
+      setHexName(ctx, hex, '');
+    }
+    const found = removeFoundPlaces(ctx.pageId, keys);
+    done(msg.playerid, 'placesRemoved', { count: hexes.length + found });
+    return;
+  }
+  const hexes = keys.map((key) => getHex(ctx.pageId, key)).filter(Boolean);
+  if (hexes.length === 0) {
+    fail(msg.playerid, 'noHexes');
+    return;
+  }
+  for (const hex of hexes) {
+    setHexPlace(ctx, hex, name);
+  }
+  done(msg.playerid, 'placed', { count: hexes.length, name });
+}
+
+/**
+ * `explorer [off]`: let the selected tokens reveal hexes whatever they
+ * represent (a house, wagon or ship token), or stop them.
+ *
+ * @param {object} msg Chat message.
+ * @param {string[]} args Arguments.
+ * @returns {void}
+ */
+function commandExplorer(msg, args) {
+  const selection = readSelection(msg);
+  if (selection.tokens.length === 0) {
+    fail(msg.playerid, 'noTokens');
+    return;
+  }
+  const off = ['off', 'remove', 'clear'].includes(String(args[0] || '').toLowerCase());
+  for (const token of selection.tokens) {
+    setExplorer(token.get('_id'), off ? null : token.get('_pageid'));
+  }
+  const count = selection.tokens.length;
+  if (off) {
+    done(msg.playerid, 'explorersCleared', { count });
+    return;
+  }
+  const revealed = selection.tokens.reduce((sum, token) => sum + revealAroundToken(token, null), 0);
+  refreshPage(selection.pageId);
+  done(msg.playerid, 'explorersSet', { count, revealed });
+}
+
+/**
  * `mark` / `unmark`: turn the selected tokens into hidden locations, or back.
  *
  * @param {object} msg Chat message.
@@ -495,8 +586,9 @@ function commandName(msg, rawName) {
  */
 function commandMark(msg, mark) {
   const selection = readSelection(msg);
-  if (selection.tokens.length === 0) {
-    fail(msg.playerid, 'noTokens');
+  const objects = [...selection.tokens, ...selection.pins];
+  if (objects.length === 0) {
+    fail(msg.playerid, 'noLocations');
     return;
   }
   const ctx = pageContextFor(msg, selection);
@@ -504,9 +596,9 @@ function commandMark(msg, mark) {
     return;
   }
   if (mark) {
-    done(msg.playerid, 'marked', markLocations(ctx, selection.tokens));
+    done(msg.playerid, 'marked', markLocations(ctx, objects));
   } else {
-    done(msg.playerid, 'unmarked', { count: unmarkLocations(ctx, selection.tokens) });
+    done(msg.playerid, 'unmarked', { count: unmarkLocations(ctx, objects) });
   }
 }
 
@@ -666,6 +758,7 @@ export function showMainMenu(playerId) {
   const b = (key, cmd) => buildButton(tr(`buttons.${key}`), `${COMMAND} ${cmd}`);
   const s = (key, cmd) => buildSecondaryButton(tr(`buttons.${key}`), `${COMMAND} ${cmd}`);
   const namePrompt = `name ?{${tr('prompts.name')}}`;
+  const placePrompt = `place ?{${tr('prompts.place')}}`;
   whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, [
     buildSectionLabel(tr('menu.draw')),
     `<div>${b('fill', 'fill')}${b('fillInverse', 'fill inverse')}${s('undo', 'undo')}</div>`,
@@ -674,6 +767,7 @@ export function showMainMenu(playerId) {
     `<div>${s('revealPage', 'reveal page')}${s('resetPage', 'reset page')}</div>`,
     buildSectionLabel(tr('menu.locations')),
     `<div>${b('mark', 'mark')}${s('unmark', 'unmark')}${b('name', namePrompt)}</div>`,
+    `<div>${b('place', placePrompt)}${b('explorer', 'explorer')}${s('explorerOff', 'explorer off')}</div>`,
     buildSectionLabel(tr('menu.tools')),
     `<div>${s('settings', 'set')}${s('pageSettings', 'page')}${s('status', 'status')}</div>`,
     `<div>${s('rescan', 'rescan')}${s('calibrate', 'calibrate')}${s('help', 'help')}</div>`,
@@ -789,6 +883,10 @@ function showStatus(msg) {
     row('hexes', hexes.length),
     row('named', hexes.filter((h) => h.name).length),
     row('icons', hexes.filter((h) => h.iconId).length),
+    row('areas', hexes.filter((h) => h.area).length),
+    row('places', hexes.filter((h) => h.reticleId).length),
+    row('foundPlaces', Object.keys(getFoundPlaces(ctx.pageId)).length),
+    row('explorers', Object.values(getExplorers()).filter((p) => p === ctx.pageId).length),
     row('glimpsed', hexes.filter((h) => h.glimpsed).length),
     row('pending', getPendingLocations(ctx.pageId).length),
     row('calibrated', tr(data?.calibration ? 'values.on' : 'values.off')),
@@ -817,6 +915,9 @@ function showHelp(playerId) {
     ['name <text>', 'name'],
     ['mark', 'mark'],
     ['unmark', 'unmark'],
+    ['place <name>', 'place'],
+    ['explorer', 'explorer'],
+    ['explorer off', 'explorerOff'],
     ['set <setting> <value>', 'set'],
     ['page set <setting> <value>', 'pageSet'],
     ['page clear', 'pageClear'],
@@ -890,6 +991,12 @@ function routeCommand(msg, sub, args, rest) {
       return;
     case 'unmark':
       commandMark(msg, false);
+      return;
+    case 'place':
+      commandPlace(msg, rest);
+      return;
+    case 'explorer':
+      commandExplorer(msg, args);
       return;
     case 'set':
     case 'config':

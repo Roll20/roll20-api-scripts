@@ -1,6 +1,7 @@
 import { whisper } from './chat.js';
 import { handleInput, showMainMenu } from './commands.js';
 import {
+  OBJECT_PIN,
   PATH_TYPE_LEGACY,
   PATH_TYPE_V2,
   SCRIPT_LAST_UPDATED,
@@ -22,6 +23,7 @@ import {
   getHexByPathId,
   getPageIds,
   initialiseState,
+  setExplorer,
   setPendingLocation,
 } from './state.js';
 import { escapeHtml, isJumpgate } from './utils.js';
@@ -74,7 +76,18 @@ function handlePathDestroyed(path) {
  */
 function handleGraphicDestroyed(token) {
   setPendingLocation(token.get('_id'), null);
+  setExplorer(token.get('_id'), null);
   delete getCoveredTokens()[token.get('_id')];
+}
+
+/**
+ * Forgets a deleted map pin as a pending location.
+ *
+ * @param {object} pin Deleted Roll20 pin.
+ * @returns {void}
+ */
+function handlePinDestroyed(pin) {
+  setPendingLocation(pin.get('_id'), null);
 }
 
 /**
@@ -219,6 +232,7 @@ function registerEventHandlers() {
 function registerEngineHandlers() {
   if (isJumpgate()) {
     on(`destroy:${PATH_TYPE_V2}`, guarded('destroy:pathv2', handlePathDestroyed));
+    on(`destroy:${OBJECT_PIN}`, guarded('destroy:pin', handlePinDestroyed));
   }
 }
 
