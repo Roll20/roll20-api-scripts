@@ -1033,6 +1033,24 @@ const TRANSLATION = {
       colMarker: 'Nombre del marcador',
       none: 'No hay marcadores predeterminados definidos para este sistema de juego.',
     },
+    modApi: {
+      heading: 'Para autores de Mods',
+      intro:
+        'Otros Mods (trampas, tareas, cartas) pueden añadir y quitar condiciones a través del objeto ConditionTracker. Las condiciones que añaden aparecen en el chat y en el Turn Tracker igual que las tuyas.',
+      colFunction: 'Función',
+      colDesc: 'Qué hace',
+      rows: [
+        [
+          'apply(spec)',
+          'Añade una condición. spec: sourceId, targetId, condition y, opcionalmente, duration (cualquier duración que ofrezca el menú, como "3 rondas"), other, reference y origin. Devuelve {ok, id} o {ok: false, error}.',
+        ],
+        [
+          'remove(which)',
+          'Quita condiciones sin mensaje en el chat. which: un ID de condición, o cualquiera de reference, targetId, condition y origin. Devuelve {ok, removed}.',
+        ],
+        ['getConditions(tokenId)', 'Enumera las condiciones de un token, o todas las condiciones.'],
+      ],
+    },
     availableLocales: {
       heading: 'Traducciones disponibles',
       intro:

@@ -994,6 +994,24 @@ const TRANSLATION = {
       colMarker: 'Markörnamn',
       none: 'Inga standardmarkörer är definierade för detta spelsystem.',
     },
+    modApi: {
+      heading: 'För Mod-författare',
+      intro:
+        'Andra Mods (fällor, uppgifter, kort) kan lägga till och ta bort tillstånd via ConditionTracker-objektet. Tillstånd som de lägger till visas i chatten och i Turn Tracker precis som dina.',
+      colFunction: 'Funktion',
+      colDesc: 'Vad den gör',
+      rows: [
+        [
+          'apply(spec)',
+          'Lägger till ett tillstånd. spec: sourceId, targetId, condition och valfritt duration (vilken varaktighet som helst som menyn erbjuder, t.ex. "3 rundor"), other, reference och origin. Returnerar {ok, id} eller {ok: false, error}.',
+        ],
+        [
+          'remove(which)',
+          'Tar bort tillstånd utan chattmeddelande. which: ett tillstånds-ID, eller något av reference, targetId, condition och origin. Returnerar {ok, removed}.',
+        ],
+        ['getConditions(tokenId)', 'Listar tillstånden på en token, eller alla tillstånd.'],
+      ],
+    },
     availableLocales: {
       heading: 'Tillgängliga översättningar',
       intro:

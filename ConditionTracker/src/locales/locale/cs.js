@@ -993,6 +993,24 @@ const TRANSLATION = {
       colMarker: 'Název značky',
       none: 'Pro tento herní systém nejsou definovány žádné výchozí značky.',
     },
+    modApi: {
+      heading: 'Pro autory Modů',
+      intro:
+        'Jiné Mody (pasti, úkoly, karty) mohou přidávat a odebírat stavy prostřednictvím objektu ConditionTracker. Stavy, které přidají, se zobrazí v chatu a v Turn Tracker stejně jako ty vaše.',
+      colFunction: 'Funkce',
+      colDesc: 'Co dělá',
+      rows: [
+        [
+          'apply(spec)',
+          'Přidá stav. spec: sourceId, targetId, condition a volitelně duration (jakékoli trvání, které nabízí nabídka, např. "3 kola"), other, reference a origin. Vrací {ok, id} nebo {ok: false, error}.',
+        ],
+        [
+          'remove(which)',
+          'Odebere stavy bez zprávy v chatu. which: ID stavu, nebo kterékoli z reference, targetId, condition a origin. Vrací {ok, removed}.',
+        ],
+        ['getConditions(tokenId)', 'Vypíše stavy na tokenu, nebo všechny stavy.'],
+      ],
+    },
     availableLocales: {
       heading: 'Dostupné překlady',
       intro:

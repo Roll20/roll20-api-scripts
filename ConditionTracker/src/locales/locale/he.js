@@ -890,6 +890,24 @@ const TRANSLATION = {
       colMarker: 'שם סמן',
       none: 'לא מוגדרים סמני ברירת מחדל עבור מערכת משחק זו.',
     },
+    modApi: {
+      heading: 'למחברי Mods',
+      intro:
+        "Mods אחרים (מלכודות, משימות, קלפים) יכולים להוסיף ולהסיר מצבים באמצעות האובייקט ConditionTracker. מצבים שהם מוסיפים מופיעים בצ'אט וב-Turn Tracker בדיוק כמו שלך.",
+      colFunction: 'פונקציה',
+      colDesc: 'מה היא עושה',
+      rows: [
+        [
+          'apply(spec)',
+          'מוסיפה מצב. spec: sourceId, targetId, condition, ובאופן אופציונלי duration (כל משך שהתפריט מציע, כגון "3 סיבובים"), other, reference ו-origin. מחזירה {ok, id} או {ok: false, error}.',
+        ],
+        [
+          'remove(which)',
+          "מסירה מצבים ללא הודעת צ'אט. which: מזהה מצב, או כל אחד מ-reference, targetId, condition ו-origin. מחזירה {ok, removed}.",
+        ],
+        ['getConditions(tokenId)', 'מציגה את המצבים על אסימון, או את כל המצבים.'],
+      ],
+    },
     availableLocales: {
       heading: 'תרגומים זמינים',
       intro:

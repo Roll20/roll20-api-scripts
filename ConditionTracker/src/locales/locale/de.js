@@ -1029,6 +1029,24 @@ const TRANSLATION = {
       colMarker: 'Markername',
       none: 'Für dieses Spielsystem sind keine Standardmarker definiert.',
     },
+    modApi: {
+      heading: 'Für Mod-Autoren',
+      intro:
+        'Andere Mods (Fallen, Aufgaben, Karten) können über das ConditionTracker-Objekt Zustände hinzufügen und entfernen. Von ihnen hinzugefügte Zustände erscheinen im Chat und im Turn Tracker genau wie deine.',
+      colFunction: 'Funktion',
+      colDesc: 'Was sie tut',
+      rows: [
+        [
+          'apply(spec)',
+          'Fügt einen Zustand hinzu. spec: sourceId, targetId, condition und optional duration (jede Dauer, die das Menü anbietet, z. B. "3 Runden"), other, reference und origin. Gibt {ok, id} oder {ok: false, error} zurück.',
+        ],
+        [
+          'remove(which)',
+          'Entfernt Zustände ohne Chatnachricht. which: eine Zustands-ID oder beliebige von reference, targetId, condition und origin. Gibt {ok, removed} zurück.',
+        ],
+        ['getConditions(tokenId)', 'Listet die Zustände auf einem Token oder alle Zustände auf.'],
+      ],
+    },
     availableLocales: {
       heading: 'Verfügbare Übersetzungen',
       intro:

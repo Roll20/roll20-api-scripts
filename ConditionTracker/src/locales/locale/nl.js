@@ -1030,6 +1030,24 @@ const TRANSLATION = {
       colMarker: 'Markeringsnaam',
       none: 'Er zijn geen standaardmarkeringen gedefinieerd voor dit spelsysteem.',
     },
+    modApi: {
+      heading: 'Voor Mod-auteurs',
+      intro:
+        'Andere Mods (vallen, taken, kaarten) kunnen condities toevoegen en verwijderen via het ConditionTracker-object. Condities die zij toevoegen verschijnen in de chat en in de Turn Tracker net als die van jou.',
+      colFunction: 'Functie',
+      colDesc: 'Wat het doet',
+      rows: [
+        [
+          'apply(spec)',
+          'Voegt een conditie toe. spec: sourceId, targetId, condition en optioneel duration (elke duur die het menu aanbiedt, zoals "3 rondes"), other, reference en origin. Geeft {ok, id} of {ok: false, error} terug.',
+        ],
+        [
+          'remove(which)',
+          'Verwijdert condities zonder chatbericht. which: een conditie-ID, of een van reference, targetId, condition en origin. Geeft {ok, removed} terug.',
+        ],
+        ['getConditions(tokenId)', 'Toont de condities op een token, of alle condities.'],
+      ],
+    },
     availableLocales: {
       heading: 'Beschikbare Vertalingen',
       intro:
