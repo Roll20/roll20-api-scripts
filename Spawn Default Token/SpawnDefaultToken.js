@@ -97,8 +97,8 @@ const SpawnDefaultToken = (() => {
     const NOT_SET = -999;       //marks an option the user did not give
     const SPEAKER = 'SpawnAPI';
 
-    const TRUE_WORDS = ['true', 'yes', '1'];
-    const FALSE_WORDS = ['false', 'no', '0'];
+    const TRUE_WORDS = new Set(['true', 'yes', '1']);
+    const FALSE_WORDS = new Set(['false', 'no', '0']);
     const FX_TYPES = ['bomb', 'bubbling', 'burn', 'burst', 'explode', 'glow', 'missile', 'nova', 'splatter'];
     const FX_COLOURS = ['acid', 'blood', 'charm', 'death', 'fire', 'frost', 'holy', 'magic', 'slime', 'smoke', 'water'];
     const VALID_ARGS = 'name, ids, targets, qty, offset, placement, force, size, side, order, light, mook, sheet, ability, fx, bar1, bar2, bar3, expand, deleteSource, deleteTarget, resizeSource, resizeTarget, rotation, layer, isDrawing, tokenName, tooltip, tokenProps, controlledby';
@@ -134,8 +134,8 @@ const SpawnDefaultToken = (() => {
     };
 
     const point = (x, y) => ({ x, y });
-    const isTrue = (text) => TRUE_WORDS.includes(String(text).trim().toLowerCase());
-    const isFalse = (text) => FALSE_WORDS.includes(String(text).trim().toLowerCase());
+    const isTrue = (text) => TRUE_WORDS.has(String(text).trim().toLowerCase());
+    const isFalse = (text) => FALSE_WORDS.has(String(text).trim().toLowerCase());
     const notNumeric = (value) => value === null || Number.isNaN(Number(value));
     const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
     const firstNumber = (text) => {
@@ -154,7 +154,7 @@ const SpawnDefaultToken = (() => {
         let val = pair.substring(i + 1);
         if (BOOLEAN_ATTRIBUTES.has(prop)) {
             const v = val.trim().toLowerCase();
-            val = !(v === '' || v === 'off' || FALSE_WORDS.includes(v));
+            val = !(v === '' || v === 'off' || FALSE_WORDS.has(v));
         }
         return { prop, val };
     };
@@ -369,7 +369,7 @@ const SpawnDefaultToken = (() => {
 
     //Support for TokenNameNumber by TheAaron: v0.5.12 or later renames tokens whose name contains %%NUMBERED%%
     const notifyTokenNameNumber = (spawnObj, name) => {
-        if (name && name.includes('%%NUMBERED%%') && 'undefined' !== typeof TokenNameNumber && TokenNameNumber.NotifyOfCreatedToken) {
+        if (name?.includes('%%NUMBERED%%') && 'undefined' !== typeof TokenNameNumber && TokenNameNumber.NotifyOfCreatedToken) {
             TokenNameNumber.NotifyOfCreatedToken(spawnObj);
         }
     };
@@ -776,7 +776,7 @@ const SpawnDefaultToken = (() => {
             const param = (arg.params || '').trim();
             const reader = Object.hasOwn(OPTION_READERS, option) ? OPTION_READERS[option] : undefined;
             const result = reader ? reader(data, param) : `Unexpected argument identifier (${option}). Choose from: (${VALID_ARGS})`;
-            errors.push(...[].concat(result || []));
+            errors.push(...[result || []].flat());
         });
         return errors;
     };
@@ -1017,7 +1017,7 @@ const SpawnDefaultToken = (() => {
 
     //The selected and origin tokens. Origins are the targets when there are any, else the selected tokens
     const collectTokens = (data) => {
-        const tokens = (ids) => ids.map((id) => getObj('graphic', id)).filter((tok) => tok);
+        const tokens = (ids) => ids.map((id) => getObj('graphic', id)).filter(Boolean);
         data.selectedToks = tokens(data.selectedIDs);
         data.originToks = data.originIDs.length === 0 ? data.selectedToks.slice() : tokens(data.originIDs);
     };
@@ -1196,7 +1196,7 @@ const SpawnDefaultToken = (() => {
             return args;    //already used: processCommands reports it
         }
         const tsarg = args.find((c) => 'targs' === c.cmd);
-        data.originIDs.push(...(tsarg?.params || '').split(',').filter((id) => id));
+        data.originIDs.push(...(tsarg?.params || '').split(',').filter(Boolean));
         (oldMsg.selected || []).forEach((sel) => data.selectedIDs.push(sel._id));
         (oldMsg.spawnIds || []).forEach((id) => data.selectedIDs.push(id));
         return parseArgs(oldMsg);
