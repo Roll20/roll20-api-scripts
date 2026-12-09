@@ -39,7 +39,8 @@ npm test
 | `menu.js`       | Main menu, history, page picker, settings and help cards; Roll20 query helpers.                    |
 | `state.js`      | Persistent state (`state.RESIZER`), 0.0.9 migration, settings, command names, useroptions.         |
 | `journals.js`   | Help and Command Deck handouts.                                                                    |
-| `chat.js`       | Chat cards, buttons, whispers and errors.                                                          |
+| `chat.js`       | Chat cards (with the Resizer icon), one-line messages, buttons, button grids, whispers and errors. |
+| `ready.js`      | Welcome card on first install and the optional ready card at each start (`showReadyMessage`).      |
 | `i18n.js`       | Translation lookup (`t`, `tRaw`, `_one` forms), locale normalisation and text direction.           |
 | `constants.js`  | Build placeholders, command names, limits, creature sizes, defaults, command list and colours.     |
 | `utils.js`      | HTML escaping, number parsing and rounding.                                                        |
@@ -78,11 +79,18 @@ Given the map's box (left, top, width, height) and a drawn box over N × M of it
 ```js
 state.RESIZER = {
   schemaVersion: 2,
-  version: '1.0.0',
-  settings: { language, command, keepTokenSize, scaleStrokes, deleteCalibrationBox },
+  version: '1.1.0',
+  settings: {
+    language,
+    command,
+    keepTokenSize,
+    scaleStrokes,
+    deleteCalibrationBox,
+    showReadyMessage,
+  },
   undo: [/* entries, newest last */],
   picked: [/* page IDs ticked in the picker */],
-  notices: { useroptions: {}, upgradedFrom: null },
+  notices: { useroptions: {}, upgradedFrom: null, installed: false },
 };
 ```
 

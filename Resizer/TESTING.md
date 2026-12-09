@@ -52,8 +52,11 @@ The first runs found that the GM's Jumpgate client saved the old cell size back 
 
 ### Setup
 
-- [ ] Install `Resizer.js` and save. The API console shows `-=> Resizer v1.0.0 … <=-`.
-- [ ] The GM receives the "Resizer is ready." whisper.
+- [ ] Install `Resizer.js` and save. The API console shows `-=> Resizer v1.1.0 … <=-`.
+- [ ] A new install whispers the GM the welcome card (Menu, Command Deck, Help, Settings); a restart says nothing.
+- [ ] With **Show the ready message at load** on (settings card or the One-Click checkbox), a restart whispers the ready card; **Hide at load** turns it off; unticking the One-Click box turns it off.
+- [ ] The Help handout's Languages table: clicking a code switches language and moves the highlight.
+- [ ] Cards and handouts read correctly in Roll20's light and dark modes (Settings > Accessibility).
 - [ ] The Journal has **Resizer - Help** and **Resizer - Command Deck**, neither visible to players.
 
 ### Zoom

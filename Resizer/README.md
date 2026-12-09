@@ -2,7 +2,13 @@
 
 A Roll20 Mod that resizes tokens, maps and pages, zooms a whole page with everything on it, and lines maps up with the grid.
 
-**Version 1.0.0 is a full rewrite for Jumpgate and Legacy games.** Zooming a page now takes Jumpgate drawings, dynamic lighting walls, doors and windows with it, keeps the distance per grid cell, and can be undone. Every 0.0.9 command still works.
+**Version 1 is a full rewrite for Jumpgate and Legacy games.** Zooming a page now takes Jumpgate drawings, dynamic lighting walls, doors and windows with it, keeps the distance per grid cell, and can be undone. Every 0.0.9 command still works.
+
+## How-To Video
+
+[![Resizer how-to video](https://img.youtube.com/vi/6tukytCIc0g/hqdefault.jpg)](https://youtu.be/6tukytCIc0g)
+
+[Watch the Resizer how-to video on YouTube](https://youtu.be/6tukytCIc0g) (4:18, recorded with version 1.0.0).
 
 ## Installation
 
@@ -10,6 +16,7 @@ A Roll20 Mod that resizes tokens, maps and pages, zooms a whole page with everyt
 2. Save. On startup the Mod creates two GM-only handouts in the Journal:
    - **Resizer - Help**: full instructions.
    - **Resizer - Command Deck**: buttons for every action.
+3. The first time it starts, Resizer whispers the GM a welcome card with **Menu**, **Command Deck**, **Help** and **Settings** buttons. After that it says nothing at start-up unless **Show the ready message at load** is on; the ready card's **Hide at load** button turns it off again.
 
 ## Quick Start
 
@@ -95,13 +102,14 @@ Every change (resize, fit, centre, calibrate, page size, zoom) can be undone wit
 
 ## Settings
 
-| Key                    | Setting                      | Default   | Description                                            |
-| ---------------------- | ---------------------------- | --------- | ------------------------------------------------------ |
-| `language`             | Language                     | `en-US`   | One of 24 languages. Also on the Mod's settings page.  |
-| `command`              | Command                      | `resizer` | An extra name for the command.                         |
-| `keepTokenSize`        | Keep token size when zooming | `off`     | Zoom moves tokens but keeps their size.                |
-| `scaleStrokes`         | Scale drawing line widths    | `on`      | Zoom scales drawings' line widths (walls keep theirs). |
-| `deleteCalibrationBox` | Delete the calibration box   | `on`      | Calibrate deletes the box it measured.                 |
+| Key                    | Setting                        | Default   | Description                                                                                  |
+| ---------------------- | ------------------------------ | --------- | -------------------------------------------------------------------------------------------- |
+| `language`             | Language                       | `en-US`   | One of 24 languages. Also on the Mod's settings page.                                        |
+| `command`              | Command                        | `resizer` | An extra name for the command.                                                               |
+| `keepTokenSize`        | Keep token size when zooming   | `off`     | Zoom moves tokens but keeps their size.                                                      |
+| `scaleStrokes`         | Scale drawing line widths      | `on`      | Zoom scales drawings' line widths (walls keep theirs).                                       |
+| `deleteCalibrationBox` | Delete the calibration box     | `on`      | Calibrate deletes the box it measured.                                                       |
+| `showReadyMessage`     | Show the ready message at load | `off`     | A short GM card with Menu, Help and Settings at each start. Also on the Mod's settings page. |
 
 ## Working with Other Mods
 
@@ -115,7 +123,7 @@ Resizer.onZoom((pageId, factor) => {
 Resizer.zoomPage(pageId, 2, { keepTokens: false }); // { ok, objects }
 Resizer.undo(); // { ok, what }
 Resizer.history(); // [{ what, at }]
-Resizer.version; // "1.0.0"
+Resizer.version; // "1.1.0"
 ```
 
 ## Upgrading from 0.0.9
@@ -134,6 +142,37 @@ Replace the old script with this one. Your renamed command (if any) is kept, and
 | `!resizer config command\|name`  | `!resizer set command name`  |
 
 `scale` no longer changes the distance per cell, and `scale 2 up` now zooms in: 0.0.9 read the direction word twice, so `up` and `down` both shrank the page and only `scale 2` with no direction grew it.
+
+## Languages
+
+Menus, cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!resizer set language <code>`, or by clicking its code in the Languages table of the **Resizer - Help** handout.
+
+| Code       | Language              | Native name          |
+| ---------- | --------------------- | -------------------- |
+| 🇿🇦 `af`    | Afrikaans             | Afrikaans            |
+| 🇪🇸 `ca`    | Catalan               | Català               |
+| 🇹🇼 `zh-TW` | Chinese (Traditional) | 正體中文             |
+| 🇨🇿 `cs`    | Czech                 | Čeština              |
+| 🇩🇰 `da`    | Danish                | Dansk                |
+| 🇳🇱 `nl`    | Dutch                 | Nederlands           |
+| 🇺🇸 `en-US` | English               | English              |
+| 🇫🇮 `fi`    | Finnish               | Suomeksi             |
+| 🇫🇷 `fr`    | French                | Français             |
+| 🇩🇪 `de`    | German                | Deutsch              |
+| 🇬🇷 `el`    | Greek                 | Ελληνικά             |
+| 🇮🇱 `he`    | Hebrew                | עברית                |
+| 🇭🇺 `hu`    | Hungarian             | Magyar               |
+| 🇮🇹 `it`    | Italian               | Italiano             |
+| 🇯🇵 `ja`    | Japanese              | 日本語               |
+| 🇰🇷 `ko`    | Korean                | 한국어               |
+| 🇵🇱 `pl`    | Polish                | Polski               |
+| 🇵🇹 `pt-PT` | Portuguese (Portugal) | Português - Portugal |
+| 🇧🇷 `pt-BR` | Portuguese (Brazil)   | Português - Brasil   |
+| 🇷🇺 `ru`    | Russian               | Русский              |
+| 🇪🇸 `es`    | Spanish               | Español              |
+| 🇸🇪 `sv`    | Swedish               | Svenska              |
+| 🇹🇷 `tr`    | Turkish               | Türkçe               |
+| 🇺🇦 `uk`    | Ukrainian             | Українська           |
 
 ## Credits
 
