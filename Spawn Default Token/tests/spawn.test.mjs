@@ -680,4 +680,32 @@ describe('messages, help, settings and the ready message', () => {
       /Spawn Default Token 0\.\d+ is ready\. Help Settings Hide at load$/
     );
   });
+
+  it('puts every button in an equal-width grid cell, at one size', async () => {
+    const welcome = createSandbox({ state: {} }).chat[0].text;
+    const ready = createSandbox({
+      state: { SpawnDefaultToken: { installed: true, showReadyMessage: true } },
+    }).chat[0].text;
+    const help = (await run('!Spawn --help', { noSelect: true })).lastChat();
+    const settings = (await run('!Spawn --settings', { noSelect: true })).lastChat();
+    for (const card of [welcome, ready, help, settings]) {
+      const buttons = [...card.matchAll(/<td([^>]*)><a href="[^"]*" style="([^"]*)">/g)];
+      const all = (card.match(/<a href="!/g) || []).length;
+      assert.ok(all > 0);
+      assert.equal(buttons.length, all, 'every button sits in a grid cell');
+      assert.match(card, /<table style="width:100%;[^"]*table-layout:fixed/);
+      for (const [, td, style] of buttons) {
+        assert.match(td, /colspan="2" style="width:100%|style="width:50%/);
+        for (const rule of [
+          'display:block',
+          'width:100%',
+          'white-space:nowrap',
+          'padding:2px 7px',
+          'font-size:0.9em',
+        ]) {
+          assert.ok(style.includes(rule), `button style has ${rule}`);
+        }
+      }
+    }
+  });
 });

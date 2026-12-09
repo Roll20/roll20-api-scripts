@@ -344,7 +344,10 @@ const SpawnDefaultToken = (() => {
     errorBg: '#fee2e2',
     errorText: '#991b1b',
   };
-  const BUTTON_LAYOUT = 'display:block;margin:0;text-align:center';
+  //Every button fills its grid cell and is one line high, so buttons in a card are all the same size and
+  //  line up (the labels are short fixed words, so none is cut off)
+  const BUTTON_LAYOUT =
+    'display:block;box-sizing:border-box;width:100%;margin:0;text-align:center;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
   const STYLES = {
     card: [
       'width:100%',
