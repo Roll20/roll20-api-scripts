@@ -359,7 +359,9 @@ function changeVisibility(found, hide, pages) {
   let done = 0;
   let fallback = 0;
   for (const p of pages) {
-    const r = hide ? hideCopy(found.group, found.linkId, p) : showCopy(found.group, found.linkId, p);
+    const r = hide
+      ? hideCopy(found.group, found.linkId, p)
+      : showCopy(found.group, found.linkId, p);
     if (r.ok) {
       done += 1;
       fallback += r.fallback ? 1 : 0;

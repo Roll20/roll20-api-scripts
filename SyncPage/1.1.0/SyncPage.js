@@ -5,7 +5,7 @@
  * Name: SyncPage
  * Script: SyncPage.js
  * Version: 1.1.0
- * Built: 2026-12-09T05:52:39.940Z
+ * Built: 2026-12-09T06:01:12.732Z
  */
 const SyncPageMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const SyncPageMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'SyncPage';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T05:52:39.940Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T06:01:12.732Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -13947,64 +13947,14 @@ const SyncPageMod = (() => {
     const lang = getLang();
     const page = ctx.pageId;
     const group = groupOfPage(page);
-    const parts = [];
-    parts.push(buildSectionLabel(`${t('menu.thisPage', lang)}: ${truncate(pageName(page), 28)}`));
-    if (group) {
-      const role = group.source === page ? t('menu.source', lang) : t('menu.copy', lang);
-      parts.push(
-        buildRow(
-          t('menu.group', lang),
-          `${escapeHtml(truncate(group.name, 24))} (${escapeHtml(role)})`
-        )
-      );
-      if (group.paused) {
-        parts.push(pill(t('menu.paused', lang), COLOR_HIDDEN));
-      }
-      parts.push(
-        buildButtonGrid([
-          buildButton(t('buttons.group', lang), cmd(`group show ${group.id}`)),
-          buildButton(t('buttons.players', lang), cmd(`players ${group.id}`)),
-          buildSecondaryButton(t('buttons.repair', lang), cmd(`repair ${group.id}`)),
-          buildSecondaryButton(t('buttons.dryRun', lang), cmd(`repair ${group.id} --dry-run`)),
-          buildSecondaryButton(
-            group.paused ? t('buttons.resume', lang) : t('buttons.pause', lang),
-            cmd(`${group.paused ? 'resume' : 'pause'} ${group.id}`)
-          ),
-        ])
-      );
-      parts.push(buildSectionLabel(t('deck.selectedTitle', lang)));
-      parts.push(
-        buildButtonGrid([
-          buildSecondaryButton(t('buttons.hideHere', lang), cmd('hide here')),
-          buildSecondaryButton(t('buttons.showHere', lang), cmd('show here')),
-          buildSecondaryButton(t('buttons.hideOthers', lang), cmd('hide others')),
-          buildSecondaryButton(t('buttons.showOthers', lang), cmd('show others')),
-          buildSecondaryButton(t('buttons.status', lang), cmd('status')),
-        ])
-      );
-      parts.push(note(t('menu.selectedHint', lang)));
-    } else {
-      parts.push(note(t('menu.notInGroup', lang)));
-      const buttons = [
-        buildButton(
-          t('buttons.createGroup', lang),
-          cmd(
-            `group create ?{${queryText(t('queries.groupName', lang))}|${queryText(pageName(page))}}`
-          )
-        ),
-      ];
-      if (listGroups().length) {
-        buttons.push(
-          buildButton(t('buttons.addToGroup', lang), cmd(`group add ${groupQuery(lang)}`))
-        );
-      }
-      parts.push(buildButtonGrid(buttons, 1));
-      parts.push(note(t('menu.duplicateHint', lang)));
-    }
+    const parts = [
+      buildSectionLabel(`${t('menu.thisPage', lang)}: ${truncate(pageName(page), 28)}`),
+      ...(group ? menuGroupParts(group, page, lang) : menuNoGroupParts(page, lang)),
+    ];
     const groups = listGroups();
     if (groups.length) {
-      parts.push(buildSectionLabel(t('menu.groups', lang)));
       parts.push(
+        buildSectionLabel(t('menu.groups', lang)),
         buildButtonGrid(
           groups.map((g) =>
             buildSecondaryButton(
@@ -14015,8 +13965,8 @@ const SyncPageMod = (() => {
         )
       );
     }
-    parts.push(buildSectionLabel(t('deck.toolsTitle', lang)));
     parts.push(
+      buildSectionLabel(t('deck.toolsTitle', lang)),
       buildButtonGrid([
         buildSecondaryButton(t('buttons.settings', lang), cmd('settings')),
         buildSecondaryButton(t('buttons.recycle', lang), cmd('recycle')),
@@ -14025,6 +13975,89 @@ const SyncPageMod = (() => {
       ])
     );
     whisper(ctx.playerId, `${SCRIPT_NAME} ${SCRIPT_VERSION}`, parts);
+  }
+
+  /**
+   * Builds the Pause or Resume button for a group.
+   *
+   * @param {object} group Group.
+   * @param {string} lang Locale.
+   * @returns {string} HTML.
+   */
+  function pauseButton(group, lang) {
+    return group.paused
+      ? buildSecondaryButton(t('buttons.resume', lang), cmd(`resume ${group.id}`))
+      : buildSecondaryButton(t('buttons.pause', lang), cmd(`pause ${group.id}`));
+  }
+
+  /**
+   * Builds the main menu's part for a page in a group.
+   *
+   * @param {object} group Group.
+   * @param {string} page Page ID.
+   * @param {string} lang Locale.
+   * @returns {string[]} HTML parts.
+   */
+  function menuGroupParts(group, page, lang) {
+    const role = group.source === page ? t('menu.source', lang) : t('menu.copy', lang);
+    return [
+      buildRow(
+        t('menu.group', lang),
+        `${escapeHtml(truncate(group.name, 24))} (${escapeHtml(role)})`
+      ),
+      group.paused ? pill(t('menu.paused', lang), COLOR_HIDDEN) : '',
+      buildButtonGrid([
+        buildButton(t('buttons.group', lang), cmd(`group show ${group.id}`)),
+        buildButton(t('buttons.players', lang), cmd(`players ${group.id}`)),
+        buildSecondaryButton(t('buttons.repair', lang), cmd(`repair ${group.id}`)),
+        buildSecondaryButton(t('buttons.dryRun', lang), cmd(`repair ${group.id} --dry-run`)),
+        pauseButton(group, lang),
+      ]),
+      buildSectionLabel(t('deck.selectedTitle', lang)),
+      buildButtonGrid([
+        buildSecondaryButton(t('buttons.hideHere', lang), cmd('hide here')),
+        buildSecondaryButton(t('buttons.showHere', lang), cmd('show here')),
+        buildSecondaryButton(t('buttons.hideOthers', lang), cmd('hide others')),
+        buildSecondaryButton(t('buttons.showOthers', lang), cmd('show others')),
+        buildSecondaryButton(t('buttons.status', lang), cmd('status')),
+      ]),
+      note(t('menu.selectedHint', lang)),
+    ].filter(Boolean);
+  }
+
+  /**
+   * Builds the main menu's part for a page in no group.
+   *
+   * @param {string} page Page ID.
+   * @param {string} lang Locale.
+   * @returns {string[]} HTML parts.
+   */
+  function menuNoGroupParts(page, lang) {
+    const nameQuery = `?{${queryText(t('queries.groupName', lang))}|${queryText(pageName(page))}}`;
+    const buttons = [buildButton(t('buttons.createGroup', lang), cmd(`group create ${nameQuery}`))];
+    if (listGroups().length) {
+      buttons.push(
+        buildButton(t('buttons.addToGroup', lang), cmd(`group add ${groupQuery(lang)}`))
+      );
+    }
+    return [
+      note(t('menu.notInGroup', lang)),
+      buildButtonGrid(buttons, 1),
+      note(t('menu.duplicateHint', lang)),
+    ];
+  }
+
+  /**
+   * Builds a Yes/No roll query.
+   *
+   * @param {string} question Question text.
+   * @param {string} lang Locale.
+   * @returns {string} Query text.
+   */
+  function yesNoQuery(question, lang) {
+    const no = `${t('queries.no', lang)},no`;
+    const yes = `${t('queries.yes', lang)},yes`;
+    return `?{${queryText(question)}|${no}|${yes}}`;
   }
 
   /**
@@ -14037,92 +14070,102 @@ const SyncPageMod = (() => {
   function showGroup(ctx, group) {
     const lang = getLang();
     const byPage = playersByPage(group);
-    const parts = [];
-    if (group.paused) {
-      parts.push(pill(t('menu.paused', lang), COLOR_HIDDEN));
-    }
-    parts.push(buildSectionLabel(t('group.pages', lang)));
+    const parts = [
+      group.paused ? pill(t('menu.paused', lang), COLOR_HIDDEN) : '',
+      buildSectionLabel(t('group.pages', lang)),
+    ];
     for (const p of group.pages) {
-      const isSource = p === group.source;
-      const label = `${truncate(pageName(p), 24)}${isSource ? ` ★` : ''}`;
-      const players = byPage[p]?.length || 0;
-      const buttons = [];
-      if (!isSource) {
-        buttons.push(
-          buildSecondaryButton(
-            t('buttons.makeSource', lang),
-            cmd(`group source ${group.id} --page ${p}`)
-          )
-        );
-      }
-      buttons.push(
-        buildSecondaryButton(t('buttons.removePage', lang), cmd(`group remove --page ${p}`))
-      );
-      // The page's name on its own line, its buttons under it
-      parts.push(
-        buildItemTitle(
-          label,
-          ` <span style="color:${COLOR_MUTED};font-weight:normal;font-size:0.9em">· ${escapeHtml(t('group.playersCount', lang, { count: players }))}</span>`
-        )
-      );
-      parts.push(buildButtonGrid(buttons, 2));
+      parts.push(...groupPageParts(group, p, byPage[p]?.length || 0, lang));
     }
-    parts.push(note(t('group.sourceHint', lang)));
-    parts.push(buildSectionLabel(t('group.summary', lang)));
     const hiddenCount = Object.values(group.hidden).reduce(
       (n, byPage2) => n + Object.keys(byPage2).length,
       0
     );
-    parts.push(buildRow(t('group.links', lang), String(Object.keys(group.links).length)));
-    parts.push(buildRow(t('group.hidden', lang), String(hiddenCount)));
-    parts.push(buildRow(t('group.recycle', lang), String(group.recycle.length)));
     const overrides = Object.keys(group.overrides);
+    const overrideText = overrides.length ? overrides.join(', ') : t('group.none', lang);
+    const log = group.repairLog;
     parts.push(
-      buildRow(
-        t('group.overrides', lang),
-        overrides.length ? escapeHtml(overrides.join(', ')) : escapeHtml(t('group.none', lang))
-      )
+      note(t('group.sourceHint', lang)),
+      buildSectionLabel(t('group.summary', lang)),
+      buildRow(t('group.links', lang), String(Object.keys(group.links).length)),
+      buildRow(t('group.hidden', lang), String(hiddenCount)),
+      buildRow(t('group.recycle', lang), String(group.recycle.length)),
+      buildRow(t('group.overrides', lang), escapeHtml(overrideText)),
+      log
+        ? note(
+            t('group.lastRepair', lang, {
+              when: formatAge(log.at, lang),
+              drifted: log.drifted,
+              recreated: log.recreated,
+            })
+          )
+        : '',
+      buildSectionLabel(t('deck.toolsTitle', lang)),
+      buildButtonGrid(groupToolButtons(group, lang))
     );
-    if (group.repairLog) {
-      const log = group.repairLog;
-      parts.push(
-        note(
-          t('group.lastRepair', lang, {
-            when: formatAge(log.at, lang),
-            drifted: log.drifted,
-            recreated: log.recreated,
-          })
+    whisper(ctx.playerId, t('titles.group', lang, { name: group.name }), parts.filter(Boolean));
+  }
+
+  /**
+   * Builds one page's line on a group card: its name and player count, then its
+   * buttons.
+   *
+   * @param {object} group Group.
+   * @param {string} p Page ID.
+   * @param {number} players Players on the page.
+   * @param {string} lang Locale.
+   * @returns {string[]} HTML parts.
+   */
+  function groupPageParts(group, p, players, lang) {
+    const isSource = p === group.source;
+    const label = isSource ? `${truncate(pageName(p), 24)} ★` : truncate(pageName(p), 24);
+    const buttons = [];
+    if (!isSource) {
+      buttons.push(
+        buildSecondaryButton(
+          t('buttons.makeSource', lang),
+          cmd(`group source ${group.id} --page ${p}`)
         )
       );
     }
-    parts.push(buildSectionLabel(t('deck.toolsTitle', lang)));
-    parts.push(
-      buildButtonGrid([
-        buildButton(t('buttons.players', lang), cmd(`players ${group.id}`)),
-        buildButton(t('buttons.repair', lang), cmd(`repair ${group.id}`)),
-        buildSecondaryButton(t('buttons.dryRun', lang), cmd(`repair ${group.id} --dry-run`)),
-        buildSecondaryButton(
-          group.paused ? t('buttons.resume', lang) : t('buttons.pause', lang),
-          cmd(`${group.paused ? 'resume' : 'pause'} ${group.id}`)
-        ),
-        buildSecondaryButton(t('buttons.groupSettings', lang), cmd(`settings group ${group.id}`)),
-        buildSecondaryButton(t('buttons.recycle', lang), cmd(`recycle ${group.id}`)),
-        buildSecondaryButton(
-          t('buttons.rename', lang),
-          cmd(
-            `group rename ${group.id} ?{${queryText(t('queries.groupName', lang))}|${queryText(group.name)}}`
-          )
-        ),
-        buildSecondaryButton(
-          t('buttons.deleteGroup', lang),
-          cmd(
-            `group delete ${group.id} ?{${queryText(t('queries.deleteGroup', lang, { name: group.name }))}|${t('queries.no', lang)},no|${t('queries.yes', lang)},yes}`
-          )
-        ),
-        buildSecondaryButton(t('buttons.menu', lang), cmd('menu')),
-      ])
+    buttons.push(
+      buildSecondaryButton(t('buttons.removePage', lang), cmd(`group remove --page ${p}`))
     );
-    whisper(ctx.playerId, t('titles.group', lang, { name: group.name }), parts);
+    const count = escapeHtml(t('group.playersCount', lang, { count: players }));
+    // The page's name on its own line, its buttons under it
+    return [
+      buildItemTitle(
+        label,
+        ` <span style="color:${COLOR_MUTED};font-weight:normal;font-size:0.9em">· ${count}</span>`
+      ),
+      buildButtonGrid(buttons, 2),
+    ];
+  }
+
+  /**
+   * Builds the Tools buttons of a group card.
+   *
+   * @param {object} group Group.
+   * @param {string} lang Locale.
+   * @returns {string[]} Buttons.
+   */
+  function groupToolButtons(group, lang) {
+    const nameQuery = `?{${queryText(t('queries.groupName', lang))}|${queryText(group.name)}}`;
+    const deleteQuery = yesNoQuery(t('queries.deleteGroup', lang, { name: group.name }), lang);
+    return [
+      buildButton(t('buttons.players', lang), cmd(`players ${group.id}`)),
+      buildButton(t('buttons.repair', lang), cmd(`repair ${group.id}`)),
+      buildSecondaryButton(t('buttons.dryRun', lang), cmd(`repair ${group.id} --dry-run`)),
+      pauseButton(group, lang),
+      buildSecondaryButton(t('buttons.groupSettings', lang), cmd(`settings group ${group.id}`)),
+      buildSecondaryButton(t('buttons.recycle', lang), cmd(`recycle ${group.id}`)),
+      buildSecondaryButton(t('buttons.rename', lang), cmd(`group rename ${group.id} ${nameQuery}`)),
+      buildSecondaryButton(
+        t('buttons.deleteGroup', lang),
+        cmd(`group delete ${group.id} ${deleteQuery}`)
+      ),
+      buildSecondaryButton(t('buttons.menu', lang), cmd('menu')),
+    ];
   }
 
   /**
@@ -14157,38 +14200,19 @@ const SyncPageMod = (() => {
    */
   function showPlayers(ctx, group) {
     const lang = getLang();
-    const parts = [];
     const players = listPlayers();
     // One column per page of the group, up to three, so a player's page buttons line up
     const columns = Math.min(3, Math.max(1, group.pages.length));
-    parts.push(buildSectionLabel(t('buttons.players', lang)));
-    if (!players.length) {
-      parts.push(note(t('players.none', lang)));
-    }
+    const parts = [
+      buildSectionLabel(t('buttons.players', lang)),
+      players.length ? '' : note(t('players.none', lang)),
+    ];
     for (const player of players) {
-      const here = pageOfPlayer(player.id);
-      const name = truncate(player.get('displayname') || player.id, 22);
-      const where = group.pages.includes(here)
-        ? truncate(pageName(here), 18)
-        : t('players.elsewhere', lang);
-      const buttons = group.pages.map((p) =>
-        p === here
-          ? `<div style="color:${COLOR_ACCENT};text-align:center;border:1px solid ${COLOR_ACCENT};border-radius:3px;padding:1px 4px;font-size:0.9em">● ${escapeHtml(truncate(pageName(p), 14))}</div>`
-          : buildSecondaryButton(
-              truncate(pageName(p), 14),
-              cmd(`move ${player.id} ${p} --group ${group.id}`)
-            )
-      );
-      parts.push(
-        buildItemTitle(
-          name,
-          ` <span style="color:${COLOR_MUTED};font-weight:normal">(${escapeHtml(where)})</span>`
-        )
-      );
-      parts.push(buildButtonGrid(buttons, columns));
+      parts.push(...playerParts(group, player, columns, lang));
     }
-    parts.push(buildDivider());
+    const saved = Object.keys(group.layout).length;
     parts.push(
+      buildDivider(),
       buildButtonGrid(
         [
           buildButton(
@@ -14199,41 +14223,97 @@ const SyncPageMod = (() => {
           buildSecondaryButton(t('buttons.restoreLayout', lang), cmd(`layout restore ${group.id}`)),
         ],
         1
-      )
-    );
-    if (Object.keys(group.layout).length) {
-      parts.push(note(t('players.layoutSaved', lang, { count: Object.keys(group.layout).length })));
-    }
-    const linked = (ctx.objects || [])
-      .map((o) => ({ obj: o, found: linkOf(o.id) }))
-      .filter((x) => x.found && x.found.group.id === group.id);
-    parts.push(buildSectionLabel(t('deck.selectedTitle', lang)));
-    if (linked.length) {
-      parts.push(note(t('deck.selectedDesc', lang)));
-      for (const { obj, found } of linked.slice(0, 12)) {
-        const label = truncate(
-          obj.get('name') || obj.get('text') || t(`types.${obj.get('_type')}`, lang),
-          20
-        );
-        const cells = group.pages.map((p) => {
-          const hidden = !!hiddenOn(group, found.linkId, p);
-          const text = `${truncate(pageName(p), 12)}: ${hidden ? t('players.hidden', lang) : t('players.shown', lang)}`;
-          return `<a href="${escapeHtml(cmd(`${hidden ? 'show' : 'hide'} page=${p} --ids ${obj.id} --back players`))}" style="background:${hidden ? COLOR_HIDDEN : COLOR_SHOWN};color:#151027;padding:2px 6px;border-radius:3px;text-decoration:none;font-size:0.85em;display:block;margin:0;text-align:center">${escapeHtml(text)}</a>`;
-        });
-        parts.push(buildItemTitle(label));
-        parts.push(buildButtonGrid(cells, columns));
-      }
-    } else {
-      parts.push(note(t('players.selectHint', lang)));
-    }
-    parts.push(buildDivider());
-    parts.push(
+      ),
+      saved ? note(t('players.layoutSaved', lang, { count: saved })) : '',
+      buildSectionLabel(t('deck.selectedTitle', lang)),
+      ...selectedGridParts(ctx, group, columns, lang),
+      buildDivider(),
       buildButtonGrid([
         buildSecondaryButton(t('buttons.group', lang), cmd(`group show ${group.id}`)),
         buildSecondaryButton(t('buttons.menu', lang), cmd('menu')),
       ])
     );
-    whisper(ctx.playerId, t('titles.players', lang, { name: group.name }), parts);
+    whisper(ctx.playerId, t('titles.players', lang, { name: group.name }), parts.filter(Boolean));
+  }
+
+  /**
+   * Builds one player's line on the players card: name, where they are, and a
+   * button per page.
+   *
+   * @param {object} group Group.
+   * @param {object} player Player.
+   * @param {number} columns Grid columns.
+   * @param {string} lang Locale.
+   * @returns {string[]} HTML parts.
+   */
+  function playerParts(group, player, columns, lang) {
+    const here = pageOfPlayer(player.id);
+    const name = truncate(player.get('displayname') || player.id, 22);
+    const where = group.pages.includes(here)
+      ? truncate(pageName(here), 18)
+      : t('players.elsewhere', lang);
+    const buttons = group.pages.map((p) => {
+      const short = truncate(pageName(p), 14);
+      if (p !== here) {
+        return buildSecondaryButton(short, cmd(`move ${player.id} ${p} --group ${group.id}`));
+      }
+      return `<div style="color:${COLOR_ACCENT};text-align:center;border:1px solid ${COLOR_ACCENT};border-radius:3px;padding:1px 4px;font-size:0.9em">● ${escapeHtml(short)}</div>`;
+    });
+    return [
+      buildItemTitle(
+        name,
+        ` <span style="color:${COLOR_MUTED};font-weight:normal">(${escapeHtml(where)})</span>`
+      ),
+      buildButtonGrid(buttons, columns),
+    ];
+  }
+
+  /**
+   * Builds the show/hide grid of the players card for the selected objects.
+   *
+   * @param {object} ctx Command context.
+   * @param {object} group Group.
+   * @param {number} columns Grid columns.
+   * @param {string} lang Locale.
+   * @returns {string[]} HTML parts.
+   */
+  function selectedGridParts(ctx, group, columns, lang) {
+    const linked = (ctx.objects || [])
+      .map((o) => ({ obj: o, found: linkOf(o.id) }))
+      .filter((x) => x.found && x.found.group.id === group.id);
+    if (!linked.length) {
+      return [note(t('players.selectHint', lang))];
+    }
+    const parts = [note(t('deck.selectedDesc', lang))];
+    for (const { obj, found } of linked.slice(0, 12)) {
+      const label = truncate(
+        obj.get('name') || obj.get('text') || t(`types.${obj.get('_type')}`, lang),
+        20
+      );
+      const cells = group.pages.map((p) => visibilityCell(group, found.linkId, obj.id, p, lang));
+      parts.push(buildItemTitle(label), buildButtonGrid(cells, columns));
+    }
+    return parts;
+  }
+
+  /**
+   * Builds a show/hide grid cell: the page and whether the copy there is shown,
+   * as a button that flips it.
+   *
+   * @param {object} group Group.
+   * @param {string} linkId Link ID.
+   * @param {string} objId Selected object's ID.
+   * @param {string} p Page ID.
+   * @param {string} lang Locale.
+   * @returns {string} HTML.
+   */
+  function visibilityCell(group, linkId, objId, p, lang) {
+    const hidden = !!hiddenOn(group, linkId, p);
+    const shownText = hidden ? t('players.hidden', lang) : t('players.shown', lang);
+    const text = `${truncate(pageName(p), 12)}: ${shownText}`;
+    const href = cmd(`${hidden ? 'show' : 'hide'} page=${p} --ids ${objId} --back players`);
+    const bg = hidden ? COLOR_HIDDEN : COLOR_SHOWN;
+    return `<a href="${escapeHtml(href)}" style="background:${bg};color:#151027;padding:2px 6px;border-radius:3px;text-decoration:none;font-size:0.85em;display:block;margin:0;text-align:center">${escapeHtml(text)}</a>`;
   }
 
   /**
@@ -14269,70 +14349,17 @@ const SyncPageMod = (() => {
   function showSettings(ctx, group) {
     const lang = getLang();
     const scope = group ? `group ${group.id} ` : '';
-    const parts = [];
-    if (group) {
-      parts.push(note(t('settings.groupHint', lang)));
-    }
+    const parts = [group ? note(t('settings.groupHint', lang)) : ''];
     for (const def of SETTINGS) {
-      if (group && def.scope !== 'group') {
-        continue;
+      if (!group || def.scope === 'group') {
+        parts.push(...settingParts(def, group, scope, lang));
       }
-      const value = getSetting(def.key, group);
-      const label = t(`settings.${def.key}`, lang);
-      let control;
-      if (def.type === 'boolean') {
-        control = buildButton(
-          valueText(def, value, lang),
-          cmd(`set ${scope}${def.key} ${value ? 'off' : 'on'}`)
-        );
-      } else if (def.type === 'choice') {
-        const opts = def.options
-          .map((o) => `${queryText(t(`options.${def.key}.${o}`, lang))},${o}`)
-          .join('|');
-        control = buildButton(
-          valueText(def, value, lang),
-          cmd(`set ${scope}${def.key} ?{${queryText(label)}|${opts}}`)
-        );
-      } else if (def.type === 'number') {
-        control = buildButton(
-          String(value),
-          cmd(`set ${scope}${def.key} ?{${queryText(label)}|${value}}`)
-        );
-      } else if (def.type === 'locale') {
-        const opts = LOCALE_DEFINITIONS.map(
-          (l) => `${queryText(l.nativeName || l.name)},${l.code}`
-        ).join('|');
-        control = buildButton(value, cmd(`set ${def.key} ?{${queryText(label)}|${opts}}`));
-      } else {
-        control = def.options.map((o) => {
-          const on = value.includes(o);
-          const text = `${on ? '✓ ' : ''}${t(`options.${def.key}.${o}`, lang)}`;
-          return on
-            ? buildButton(text, cmd(`set ${scope}${def.key} -${o}`))
-            : buildSecondaryButton(text, cmd(`set ${scope}${def.key} +${o}`));
-        });
-      }
-      const overridden = group && def.key in group.overrides;
-      const clear = overridden
-        ? buildSecondaryButton(t('buttons.useGlobal', lang), cmd(`set ${scope}${def.key} default`))
-        : '';
-      const tag = group
-        ? ` <span style="color:${COLOR_MUTED};font-size:0.8em;font-weight:normal">${escapeHtml(overridden ? t('settings.override', lang) : t('settings.global', lang))}</span>`
-        : '';
-      // Each setting is a name, its buttons in columns, then what it does
-      parts.push(buildItemTitle(label, tag));
-      parts.push(
-        def.type === 'multi'
-          ? buildButtonGrid([...control, clear], 2)
-          : buildButtonGrid([control, clear], 2)
-      );
-      parts.push(note(t(`settingsHelp.${def.key}`, lang)));
     }
-    parts.push(buildDivider());
     const reset = cmd(
-      `settings reset ${scope}?{${queryText(t('queries.resetSettings', lang))}|${t('queries.no', lang)},no|${t('queries.yes', lang)},yes}`
+      `settings reset ${scope}${yesNoQuery(t('queries.resetSettings', lang), lang)}`
     );
     parts.push(
+      buildDivider(),
       buildButtonGrid(
         [
           buildSecondaryButton(t('buttons.reset', lang), reset),
@@ -14347,8 +14374,101 @@ const SyncPageMod = (() => {
     whisper(
       ctx.playerId,
       group ? t('titles.groupSettings', lang, { name: group.name }) : t('titles.settings', lang),
-      parts
+      parts.filter(Boolean)
     );
+  }
+
+  /**
+   * Builds the control for one setting: a button for one value, or a button per
+   * option for a list.
+   *
+   * @param {object} def Setting definition.
+   * @param {*} value Current value.
+   * @param {string} scope `group <id> ` or ''.
+   * @param {string} label Setting name.
+   * @param {string} lang Locale.
+   * @returns {string[]} Buttons.
+   */
+  function settingControls(def, value, scope, label, lang) {
+    const set = (rest) => cmd(`set ${scope}${def.key} ${rest}`);
+    const ask = (opts) => `?{${queryText(label)}|${opts}}`;
+    switch (def.type) {
+      case 'boolean':
+        return [buildButton(valueText(def, value, lang), set(value ? 'off' : 'on'))];
+      case 'choice': {
+        const opts = def.options.map((o) => {
+          const text = queryText(t(`options.${def.key}.${o}`, lang));
+          return `${text},${o}`;
+        });
+        return [buildButton(valueText(def, value, lang), set(ask(opts.join('|'))))];
+      }
+      case 'number':
+        return [buildButton(String(value), set(ask(value)))];
+      case 'locale': {
+        const opts = LOCALE_DEFINITIONS.map(
+          (l) => `${queryText(l.nativeName || l.name)},${l.code}`
+        );
+        // Language is global only.
+        return [buildButton(value, cmd(`set ${def.key} ${ask(opts.join('|'))}`))];
+      }
+      default:
+        return def.options.map((o) => {
+          const name = t(`options.${def.key}.${o}`, lang);
+          return value.includes(o)
+            ? buildButton(`✓ ${name}`, set(`-${o}`))
+            : buildSecondaryButton(name, set(`+${o}`));
+        });
+    }
+  }
+
+  /**
+   * Builds one setting's block on the settings card: its name, its buttons in
+   * columns, then what it does.
+   *
+   * @param {object} def Setting definition.
+   * @param {object|null} group Group, for its overrides.
+   * @param {string} scope `group <id> ` or ''.
+   * @param {string} lang Locale.
+   * @returns {string[]} HTML parts.
+   */
+  function settingParts(def, group, scope, lang) {
+    const value = getSetting(def.key, group);
+    const label = t(`settings.${def.key}`, lang);
+    const overridden = group && def.key in group.overrides;
+    const clear = overridden
+      ? buildSecondaryButton(t('buttons.useGlobal', lang), cmd(`set ${scope}${def.key} default`))
+      : '';
+    let tag = '';
+    if (group) {
+      const where = overridden ? t('settings.override', lang) : t('settings.global', lang);
+      tag = ` <span style="color:${COLOR_MUTED};font-size:0.8em;font-weight:normal">${escapeHtml(where)}</span>`;
+    }
+    return [
+      buildItemTitle(label, tag),
+      buildButtonGrid([...settingControls(def, value, scope, label, lang), clear], 2),
+      note(t(`settingsHelp.${def.key}`, lang)),
+    ];
+  }
+
+  /**
+   * Builds the label for a page's copy on the status card: missing, hidden or
+   * shown.
+   *
+   * @param {object} group Group.
+   * @param {string} linkId Link ID.
+   * @param {object} link Link.
+   * @param {string} p Page ID.
+   * @param {string} lang Locale.
+   * @returns {string} HTML.
+   */
+  function copyStatePill(group, linkId, link, p, lang) {
+    const h = hiddenOn(group, linkId, p);
+    if (!link.objects[p] && !h?.snapshot) {
+      return pill(t('status.missing', lang), COLOR_MUTED);
+    }
+    return h
+      ? pill(t('players.hidden', lang), COLOR_HIDDEN)
+      : pill(t('players.shown', lang), COLOR_SHOWN);
   }
 
   /**
@@ -14371,24 +14491,14 @@ const SyncPageMod = (() => {
         const why = group?.pageOnly.includes(obj.id)
           ? t('status.pageOnly', lang)
           : t('status.notLinked', lang);
-        parts.push(buildSectionLabel(label));
-        parts.push(note(why));
+        parts.push(buildSectionLabel(label), note(why));
         continue;
       }
       const { group, linkId, link } = found;
-      const pages = group.pages.map((p) => {
-        const h = hiddenOn(group, linkId, p);
-        const has = !!link.objects[p] || !!h?.snapshot;
-        const state2 = !has
-          ? t('status.missing', lang)
-          : h
-            ? t('players.hidden', lang)
-            : t('players.shown', lang);
-        const colour = !has ? COLOR_MUTED : h ? COLOR_HIDDEN : COLOR_SHOWN;
-        return buildRow(truncate(pageName(p), 24), pill(state2, colour));
-      });
-      parts.push(buildSectionLabel(`${label} · ${group.name}`));
-      parts.push(...pages);
+      const pages = group.pages.map((p) =>
+        buildRow(truncate(pageName(p), 24), copyStatePill(group, linkId, link, p, lang))
+      );
+      parts.push(buildSectionLabel(`${label} · ${group.name}`), ...pages);
     }
     if (!parts.length) {
       parts.push(note(t('errors.nothingSelected', lang)));
@@ -14414,9 +14524,10 @@ const SyncPageMod = (() => {
         .map((i) => i.props?.name || i.props?.text || t(`types.${i.type}`, lang))
         .filter(Boolean);
       const what = truncate([...new Set(names)].join(', '), 40);
+      const reason = t(`recycle.reasons.${entry.reason}`, lang);
       parts.push(
         buildRow(
-          `${n + 1}. ${t(`recycle.reasons.${entry.reason}`, lang)} · ${formatAge(entry.at, lang)} · ${what}`,
+          `${n + 1}. ${reason} · ${formatAge(entry.at, lang)} · ${what}`,
           buildSecondaryButton(
             t('buttons.restore', lang),
             cmd(`recycle ${group.id} restore ${n + 1}`)
@@ -14426,15 +14537,14 @@ const SyncPageMod = (() => {
       );
     });
     if (group.recycle.length) {
-      parts.push(buildDivider());
+      const emptyQuery = yesNoQuery(t('queries.emptyRecycle', lang), lang);
       parts.push(
+        buildDivider(),
         buildButtonGrid([
           buildButton(t('buttons.undo', lang), cmd(`undo ${group.id}`)),
           buildSecondaryButton(
             t('buttons.emptyRecycle', lang),
-            cmd(
-              `recycle ${group.id} empty ?{${queryText(t('queries.emptyRecycle', lang))}|${t('queries.no', lang)},no|${t('queries.yes', lang)},yes}`
-            )
+            cmd(`recycle ${group.id} empty ${emptyQuery}`)
           ),
         ])
       );
@@ -14467,8 +14577,8 @@ const SyncPageMod = (() => {
       ...rows,
     ];
     if (dryRun) {
-      parts.push(buildDivider());
       parts.push(
+        buildDivider(),
         buildButtonGrid(
           [buildButton(t('buttons.repairNow', lang), cmd(`repair ${group.id} yes`))],
           1
@@ -14492,10 +14602,10 @@ const SyncPageMod = (() => {
    */
   function showHelp(ctx) {
     const lang = getLang();
-    const rows = COMMAND_LIST.map(
-      ([c, key]) =>
-        `<div style="margin:4px 0"><code>${escapeHtml(cmd(c))}</code><br><span style="color:${COLOR_MUTED};font-size:0.85em">${escapeHtml(t(`help.${key}`, lang))}</span></div>`
-    );
+    const rows = COMMAND_LIST.map(([c, key]) => {
+      const what = escapeHtml(t(`help.${key}`, lang));
+      return `<div style="margin:4px 0"><code>${escapeHtml(cmd(c))}</code><br><span style="color:${COLOR_MUTED};font-size:0.85em">${what}</span></div>`;
+    });
     rows.push(note(t('help.footer', lang, { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME })));
     whisper(ctx.playerId, t('titles.help', lang), rows);
   }

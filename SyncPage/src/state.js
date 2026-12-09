@@ -110,7 +110,9 @@ export function normaliseSetting(def, raw, current) {
  * @returns {{ok: boolean, value?: *}} Result.
  */
 function settingResult(value) {
-  return value === null || value === undefined || value === '' ? { ok: false } : { ok: true, value };
+  return value === null || value === undefined || value === ''
+    ? { ok: false }
+    : { ok: true, value };
 }
 
 /**
@@ -321,7 +323,9 @@ export function cleanState(raw) {
       isRecord(rec)
         ? {
             lastGroup: toText(rec.lastGroup) || null,
-            lastPages: Array.isArray(rec.lastPages) ? rec.lastPages.map(toText).filter(Boolean) : [],
+            lastPages: Array.isArray(rec.lastPages)
+              ? rec.lastPages.map(toText).filter(Boolean)
+              : [],
           }
         : null
     ),

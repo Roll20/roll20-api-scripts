@@ -239,7 +239,10 @@ export function handleLeftovers(group, pageId, leftovers, gm) {
       30
     );
     const copy = buildSecondaryButton(t('buttons.copy', lang), `${COMMAND} request ${one} copy`);
-    const keep = buildSecondaryButton(t('buttons.keepHere', lang), `${COMMAND} request ${one} keep`);
+    const keep = buildSecondaryButton(
+      t('buttons.keepHere', lang),
+      `${COMMAND} request ${one} keep`
+    );
     return buildRow(label, copy + keep, true);
   });
   if (leftovers.length > 10) {
