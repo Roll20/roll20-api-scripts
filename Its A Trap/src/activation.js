@@ -31,7 +31,7 @@ import { runScenery } from './scenery.js';
 import { getLang, getSettings, getState, rememberActivation } from './state.js';
 import { TrapEffect } from './trapEffect.js';
 import { findTrap, getTrapsOnPage, isDisabled, isTrap, trapName } from './traps.js';
-import { makeId, toNumber, toText, unique } from './utils.js';
+import { asList, makeId, toNumber, toText, unique } from './utils.js';
 
 // Traps activating right now, to stop a listener or callback re-entering.
 const firing = new Set();
@@ -383,6 +383,27 @@ function publicActivation(activation, trap) {
 }
 
 /**
+ * Runs one of a trap's actions, reporting an error instead of stopping the
+ * activation.
+ *
+ * @param {object} trap Trap token.
+ * @param {string} label Action name, for the report.
+ * @param {Function} fn Action.
+ * @returns {void}
+ */
+function runGuarded(trap, label, fn) {
+  try {
+    fn();
+  } catch (err) {
+    diagnose(
+      'diagnostics.actionFailed',
+      { trap: trapName(trap), action: label, error: err?.message || String(err) },
+      err
+    );
+  }
+}
+
+/**
  * Runs what happens once per activation, whatever the number of targets.
  *
  * @param {object} trap Trap token.
@@ -392,17 +413,7 @@ function publicActivation(activation, trap) {
  * @returns {void}
  */
 function runOnceEffects(trap, config, activation, aim) {
-  const guard = (label, fn) => {
-    try {
-      fn();
-    } catch (err) {
-      diagnose(
-        'diagnostics.actionFailed',
-        { trap: trapName(trap), action: label, error: err?.message || String(err) },
-        err
-      );
-    }
-  };
+  const guard = (label, fn) => runGuarded(trap, label, fn);
   if (!activation.gmOnly) {
     guard('sound', () => playSound(config.sound));
     guard('fx', () => playFx(trap, config.fx, aim));
@@ -522,11 +533,7 @@ function themeFailed(activation, targetId, theme, err) {
  * @returns {void}
  */
 function activateChained(trap, config, activation) {
-  const names = Array.isArray(config.triggers)
-    ? config.triggers
-    : config.triggers
-      ? [config.triggers]
-      : [];
+  const names = asList(config.triggers);
   if (!names.length) {
     return;
   }
@@ -706,17 +713,7 @@ function runTargetActions(effect, whenAlways, outcome) {
   const trap = effect.trap;
   const target = effect.victim;
   const check = (when) => (whenAlways ? whenMatches(when, null) : whenMatches(when, outcome));
-  const guard = (label, fn) => {
-    try {
-      fn();
-    } catch (err) {
-      diagnose(
-        'diagnostics.actionFailed',
-        { trap: trapName(trap), action: label, error: err?.message || String(err) },
-        err
-      );
-    }
-  };
+  const guard = (label, fn) => runGuarded(trap, label, fn);
   // 3.x skipped TokenMod and API Command on GM-only traps; a target chosen
   // in 4.0 always runs.
   const legacyQuiet = (field) => activation.gmOnly && !config[field];

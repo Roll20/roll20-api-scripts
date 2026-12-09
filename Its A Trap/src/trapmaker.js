@@ -36,7 +36,7 @@ import { t } from './i18n.js';
 import { getTheme } from './registry.js';
 import { getLang, getState } from './state.js';
 import { isTrap } from './traps.js';
-import { decodeEntities, escapeHtml, parseVector, toNumber, toText } from './utils.js';
+import { asList, decodeEntities, escapeHtml, parseVector, toNumber, toText } from './utils.js';
 
 /**
  * Makes a token into a trap the first time TrapMaker opens on it.
@@ -261,19 +261,6 @@ function fxText(e) {
 }
 
 /**
- * Returns the traps this trap sets off.
- *
- * @param {object} e Trap settings.
- * @returns {string[]} Trap IDs.
- */
-function chainedTraps(e) {
-  if (Array.isArray(e.triggers)) {
-    return e.triggers;
-  }
-  return e.triggers ? [e.triggers] : [];
-}
-
-/**
  * Adds the activation section.
  *
  * @param {object} ctx Card context.
@@ -315,7 +302,7 @@ function addActivationRows(ctx) {
       ...tracks.map((title) => pair(title, title)),
     ]),
   ]);
-  const chained = chainedTraps(e);
+  const chained = asList(e.triggers);
   row(
     'triggers',
     'props.triggers',

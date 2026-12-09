@@ -121,6 +121,19 @@ export function decodeEntities(text) {
 }
 
 /**
+ * Returns a setting that may be one value or a list as a list.
+ *
+ * @param {*} value A list, one value, or nothing.
+ * @returns {Array} List.
+ */
+export function asList(value) {
+  if (Array.isArray(value)) {
+    return value;
+  }
+  return value ? [value] : [];
+}
+
+/**
  * Parses a number. Empty text is not a number.
  *
  * @param {*} raw Raw value.
