@@ -320,7 +320,7 @@ const SpawnDefaultToken = (() => {
   //  Every message has its own background and text colours, so it reads the same in Roll20's light and dark themes.
   ///////////////////////////////////////////////////////////////////////////////////////////////////
   const TITLE = 'Spawn Default Token';
-  const ICON = ''; //the Mod's icon at the left of card headers, once it has one
+  const ICON = 'https://files.d20.io/images/509884257/W-Wia6ok5JtIhVkHzo4_vQ/thumb.webp'; //the Mod's icon (100 px journal copy) at the left of card headers
   const README_URL =
     'https://github.com/Roll20/roll20-api-scripts/blob/master/Spawn%20Default%20Token/README.md';
   const FORUM_URL =

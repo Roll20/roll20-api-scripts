@@ -16,6 +16,7 @@ Spawning works on pages without a grid, Updated Dynamic Lighting tokens show the
 - **`!Spawn --help`** whispers a short card with the common options and links to the README and the forum thread. It needs no selected token.
 - **`!Spawn --settings`** (GM only) shows and changes Spawn's one setting, **Show the ready message at load** (off by default, kept in the game's state). `--settings|showReadyMessage on` or `off` changes it directly.
 - **A welcome card** for the GM the first time the API sandbox starts after installing or upgrading, with Help and Settings buttons. With the setting on, a short ready card with Help, Settings and Hide at load buttons follows every start.
+- **The Mod's icon** at the left of every card's header.
 
 ### Changed
 

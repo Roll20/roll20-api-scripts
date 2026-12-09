@@ -681,6 +681,14 @@ describe('messages, help, settings and the ready message', () => {
     );
   });
 
+  it("shows the Mod's icon in every card header", async () => {
+    const help = (await run('!Spawn --help', { noSelect: true })).lastChat();
+    assert.match(
+      help,
+      /<img src="https:\/\/files\.d20\.io\/images\/509884257\/W-Wia6ok5JtIhVkHzo4_vQ\/thumb\.webp" alt=""[^>]*>Spawn Default Token/
+    );
+  });
+
   it('draws every button in an equal-width grid cell of one height; long labels wrap', async () => {
     const welcome = createSandbox({ state: {} }).chat[0].text;
     const ready = createSandbox({
