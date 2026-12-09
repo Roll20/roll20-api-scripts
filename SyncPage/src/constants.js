@@ -207,6 +207,7 @@ export const SETTINGS = Object.freeze([
   { key: 'playerMenu', type: 'choice', options: ['gm', 'players'], default: 'gm', scope: 'global' },
   { key: 'recycleSize', type: 'number', min: 1, max: 100, default: 25, scope: 'global' },
   { key: 'language', type: 'locale', default: DEFAULT_LOCALE, scope: 'global' },
+  { key: 'showReadyMessage', type: 'boolean', default: false, scope: 'global' },
 ]);
 export const SETTING_KEYS = SETTINGS.map((s) => s.key);
 
@@ -227,24 +228,29 @@ export const REQUEST_TTL_MS = 10 * 60 * 1000;
 // Housekeeping runs at most this often (on chat activity).
 export const SWEEP_EVERY_MS = 15000;
 
-// Colour palette for chat cards and handouts (shared with the other house Mods).
-export const COLOR_HEADER_BG = '#1d1638';
-export const COLOR_HEADER_TEXT = '#e6dfff';
-export const COLOR_CARD_BG_TOP = '#2a1f4f';
-export const COLOR_CARD_BG_BOTTOM = '#151027';
-export const COLOR_BORDER = '#4b3a85';
-export const COLOR_TEXT = '#ece8f7';
-export const COLOR_MUTED = '#a99fc9';
+// Colour palette for chat cards and handouts. The layout and the dark-slate
+// background, border and text colours are shared by every house Mod; only
+// the accent and the primary button are SyncPage's own (purple).
+export const COLOR_HEADER_BG = '#1e2733';
+export const COLOR_HEADER_TEXT = '#eef3f8';
+export const COLOR_CARD_BG_TOP = '#33414f';
+export const COLOR_CARD_BG_BOTTOM = '#19212b';
+export const COLOR_BORDER = '#4f6276';
+export const COLOR_TEXT = '#e7edf3';
+export const COLOR_MUTED = '#a7b5c3';
 export const COLOR_ACCENT = '#b388ff';
 export const COLOR_BUTTON_BG = '#6a0dad';
 export const COLOR_BUTTON_TEXT = '#ffffff';
-export const COLOR_BUTTON2_BG = '#2f2556';
-export const COLOR_BUTTON2_BORDER = '#5b4a99';
+export const COLOR_BUTTON_ALT_BG = '#26303c';
+export const COLOR_BUTTON_ALT_BORDER = '#5d7186';
+export const COLOR_SUCCESS = '#5fd38d';
+export const COLOR_FAILURE = '#ff7b7b';
 export const COLOR_WARNING_BG = '#fef3c7';
 export const COLOR_WARNING_BORDER = '#92400e';
 export const COLOR_WARNING_TEXT = '#92400e';
 export const COLOR_ERROR_BG = '#fee2e2';
 export const COLOR_ERROR_BORDER = '#991b1b';
 export const COLOR_ERROR_TEXT = '#991b1b';
-export const COLOR_SHOWN = '#6fcf97';
-export const COLOR_HIDDEN = '#eb5757';
+// A copy shown or hidden on a page (status card and the players card's grid).
+export const COLOR_SHOWN = COLOR_SUCCESS;
+export const COLOR_HIDDEN = COLOR_FAILURE;

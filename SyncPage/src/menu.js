@@ -6,13 +6,16 @@ import {
   buildButtonGrid,
   buildDivider,
   buildItemTitle,
+  buildNote,
   buildRow,
   buildSecondaryButton,
   buildSectionLabel,
   whisper,
+  whisperLine,
 } from './chat.js';
 import {
   COLOR_ACCENT,
+  COLOR_CARD_BG_BOTTOM,
   COLOR_HIDDEN,
   COLOR_MUTED,
   COLOR_SHOWN,
@@ -71,16 +74,6 @@ const cmd = (text) => `${COMMAND} ${text}`.trim();
  */
 function pill(text, colour) {
   return `<span style="color:${colour};font-weight:bold">${escapeHtml(text)}</span>`;
-}
-
-/**
- * Builds a muted note.
- *
- * @param {string} text Text.
- * @returns {string} HTML.
- */
-function note(text) {
-  return `<div style="color:${COLOR_MUTED};font-size:0.85em">${escapeHtml(text)}</div>`;
 }
 
 /**
@@ -178,7 +171,7 @@ function menuGroupParts(group, page, lang) {
       buildSecondaryButton(t('buttons.showOthers', lang), cmd('show others')),
       buildSecondaryButton(t('buttons.status', lang), cmd('status')),
     ]),
-    note(t('menu.selectedHint', lang)),
+    buildNote(t('menu.selectedHint', lang)),
   ].filter(Boolean);
 }
 
@@ -196,9 +189,9 @@ function menuNoGroupParts(page, lang) {
     buttons.push(buildButton(t('buttons.addToGroup', lang), cmd(`group add ${groupQuery(lang)}`)));
   }
   return [
-    note(t('menu.notInGroup', lang)),
+    buildNote(t('menu.notInGroup', lang)),
     buildButtonGrid(buttons, 1),
-    note(t('menu.duplicateHint', lang)),
+    buildNote(t('menu.duplicateHint', lang)),
   ];
 }
 
@@ -240,14 +233,14 @@ export function showGroup(ctx, group) {
   const overrideText = overrides.length ? overrides.join(', ') : t('group.none', lang);
   const log = group.repairLog;
   parts.push(
-    note(t('group.sourceHint', lang)),
+    buildNote(t('group.sourceHint', lang)),
     buildSectionLabel(t('group.summary', lang)),
     buildRow(t('group.links', lang), String(Object.keys(group.links).length)),
     buildRow(t('group.hidden', lang), String(hiddenCount)),
     buildRow(t('group.recycle', lang), String(group.recycle.length)),
     buildRow(t('group.overrides', lang), escapeHtml(overrideText)),
     log
-      ? note(
+      ? buildNote(
           t('group.lastRepair', lang, {
             when: formatAge(log.at, lang),
             drifted: log.drifted,
@@ -360,7 +353,7 @@ export function showPlayers(ctx, group) {
   const columns = Math.min(3, Math.max(1, group.pages.length));
   const parts = [
     buildSectionLabel(t('buttons.players', lang)),
-    players.length ? '' : note(t('players.none', lang)),
+    players.length ? '' : buildNote(t('players.none', lang)),
   ];
   for (const player of players) {
     parts.push(...playerParts(group, player, columns, lang));
@@ -379,7 +372,7 @@ export function showPlayers(ctx, group) {
       ],
       1
     ),
-    saved ? note(t('players.layoutSaved', lang, { count: saved })) : '',
+    saved ? buildNote(t('players.layoutSaved', lang, { count: saved })) : '',
     buildSectionLabel(t('deck.selectedTitle', lang)),
     ...selectedGridParts(ctx, group, columns, lang),
     buildDivider(),
@@ -437,9 +430,9 @@ function selectedGridParts(ctx, group, columns, lang) {
     .map((o) => ({ obj: o, found: linkOf(o.id) }))
     .filter((x) => x.found && x.found.group.id === group.id);
   if (!linked.length) {
-    return [note(t('players.selectHint', lang))];
+    return [buildNote(t('players.selectHint', lang))];
   }
-  const parts = [note(t('deck.selectedDesc', lang))];
+  const parts = [buildNote(t('deck.selectedDesc', lang))];
   for (const { obj, found } of linked.slice(0, 12)) {
     const label = truncate(
       obj.get('name') || obj.get('text') || t(`types.${obj.get('_type')}`, lang),
@@ -468,7 +461,7 @@ function visibilityCell(group, linkId, objId, p, lang) {
   const text = `${truncate(pageName(p), 12)}: ${shownText}`;
   const href = cmd(`${hidden ? 'show' : 'hide'} page=${p} --ids ${objId} --back players`);
   const bg = hidden ? COLOR_HIDDEN : COLOR_SHOWN;
-  return `<a href="${escapeHtml(href)}" style="background:${bg};color:#151027;padding:2px 6px;border-radius:3px;text-decoration:none;font-size:0.85em;display:block;margin:0;text-align:center">${escapeHtml(text)}</a>`;
+  return `<a href="${escapeHtml(href)}" style="background:${bg};color:${COLOR_CARD_BG_BOTTOM};padding:2px 6px;border-radius:3px;text-decoration:none;font-size:0.85em;display:block;margin:0;text-align:center">${escapeHtml(text)}</a>`;
 }
 
 /**
@@ -504,7 +497,7 @@ function valueText(def, value, lang) {
 export function showSettings(ctx, group) {
   const lang = getLang();
   const scope = group ? `group ${group.id} ` : '';
-  const parts = [group ? note(t('settings.groupHint', lang)) : ''];
+  const parts = [group ? buildNote(t('settings.groupHint', lang)) : ''];
   for (const def of SETTINGS) {
     if (!group || def.scope === 'group') {
       parts.push(...settingParts(def, group, scope, lang));
@@ -595,7 +588,7 @@ function settingParts(def, group, scope, lang) {
   return [
     buildItemTitle(label, tag),
     buildButtonGrid([...settingControls(def, value, scope, label, lang), clear], 2),
-    note(t(`settingsHelp.${def.key}`, lang)),
+    buildNote(t(`settingsHelp.${def.key}`, lang)),
   ];
 }
 
@@ -640,7 +633,7 @@ export function showStatus(ctx) {
       const why = group?.pageOnly.includes(obj.id)
         ? t('status.pageOnly', lang)
         : t('status.notLinked', lang);
-      parts.push(buildSectionLabel(label), note(why));
+      parts.push(buildSectionLabel(label), buildNote(why));
       continue;
     }
     const { group, linkId, link } = found;
@@ -650,7 +643,7 @@ export function showStatus(ctx) {
     parts.push(buildSectionLabel(`${label} · ${group.name}`), ...pages);
   }
   if (!parts.length) {
-    parts.push(note(t('errors.nothingSelected', lang)));
+    parts.push(buildNote(t('errors.nothingSelected', lang)));
   }
   whisper(ctx.playerId, t('titles.status', lang), parts);
 }
@@ -666,7 +659,7 @@ export function showRecycle(ctx, group) {
   const lang = getLang();
   const parts = [];
   if (!group.recycle.length) {
-    parts.push(note(t('recycle.empty', lang)));
+    parts.push(buildNote(t('recycle.empty', lang)));
   }
   group.recycle.slice(0, 15).forEach((entry, n) => {
     const names = entry.items
@@ -721,7 +714,10 @@ export function showRepair(ctx, group, counts, dryRun) {
     'leftovers',
     'pageSettings',
   ].map((k) => buildRow(t(`repair.${k}`, lang), String(counts[k])));
-  const parts = [note(dryRun ? t('repair.dryRunNote', lang) : t('repair.doneNote', lang)), ...rows];
+  const parts = [
+    buildNote(dryRun ? t('repair.dryRunNote', lang) : t('repair.doneNote', lang)),
+    ...rows,
+  ];
   if (dryRun) {
     parts.push(
       buildDivider(),
@@ -749,7 +745,9 @@ export function showHelp(ctx) {
     const what = escapeHtml(t(`help.${key}`, lang));
     return `<div style="margin:4px 0"><code>${escapeHtml(cmd(c))}</code><br><span style="color:${COLOR_MUTED};font-size:0.85em">${what}</span></div>`;
   });
-  rows.push(note(t('help.footer', lang, { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME })));
+  rows.push(
+    buildNote(t('help.footer', lang, { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME }))
+  );
   whisper(ctx.playerId, t('titles.help', lang), rows);
 }
 
@@ -762,9 +760,5 @@ export function showHelp(ctx) {
 export function showWhere(ctx) {
   const lang = getLang();
   const here = pageOfPlayer(ctx.playerId);
-  whisper(
-    ctx.playerId,
-    SCRIPT_NAME,
-    `<div>${escapeHtml(t('players.youAreOn', lang, { page: pageName(here) }))}</div>`
-  );
+  whisperLine(ctx.playerId, escapeHtml(t('players.youAreOn', lang, { page: pageName(here) })));
 }

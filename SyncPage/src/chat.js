@@ -1,8 +1,8 @@
 import {
   COLOR_ACCENT,
   COLOR_BORDER,
-  COLOR_BUTTON2_BG,
-  COLOR_BUTTON2_BORDER,
+  COLOR_BUTTON_ALT_BG,
+  COLOR_BUTTON_ALT_BORDER,
   COLOR_BUTTON_BG,
   COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
@@ -17,6 +17,7 @@ import {
   COLOR_WARNING_BG,
   COLOR_WARNING_BORDER,
   COLOR_WARNING_TEXT,
+  HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
 import { escapeHtml } from './utils.js';
@@ -48,6 +49,27 @@ const CHAT_HEADER_STYLE = [
 
 const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
+// The Mod's icon before a card's title.
+const CHAT_ICON_STYLE =
+  'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+// A one-line message (a confirmation, a player's page): a small box with its
+// own background and text colour, so it reads the same in Roll20's light and
+// dark themes.
+const LINE_STYLE = [
+  `border:1px solid ${COLOR_BORDER}`,
+  `border-left:3px solid ${COLOR_ACCENT}`,
+  'border-radius:3px',
+  'padding:3px 6px',
+  'margin:2px 0',
+  `background:${COLOR_CARD_BG_BOTTOM}`,
+  `color:${COLOR_TEXT}`,
+  'font-size:0.92em',
+].join(';');
+
+// A muted line of small print under a part of a card.
+const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
 // How a button sits in a line of text, and how it fills a cell of a button grid.
 const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
 const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
@@ -65,9 +87,9 @@ const BUTTON_STYLE = [
 ].join(';');
 
 const BUTTON_SECONDARY_STYLE = [
-  `background:${COLOR_BUTTON2_BG}`,
+  `background:${COLOR_BUTTON_ALT_BG}`,
   `color:${COLOR_TEXT}`,
-  `border:1px solid ${COLOR_BUTTON2_BORDER}`,
+  `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
   'padding:2px 7px',
   'border-radius:3px',
   'text-decoration:none',
@@ -119,6 +141,20 @@ function whisperTarget(playerId) {
 export function whisper(playerId, title, content) {
   const body = Array.isArray(content) ? content.join('') : content;
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
+    noarchive: true,
+  });
+}
+
+/**
+ * Sends a one-line message whispered to a player, or to every GM when no
+ * player is given.
+ *
+ * @param {string|null} playerId Roll20 player ID.
+ * @param {string} html Message HTML (trusted).
+ * @returns {void}
+ */
+export function whisperLine(playerId, html) {
+  sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildLine(html)}`, null, {
     noarchive: true,
   });
 }
@@ -186,12 +222,36 @@ export function whisperError(playerId, message, hint) {
  * @returns {string} HTML string.
  */
 export function buildCard(title, body) {
+  const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
   return [
     `<div style="${CHAT_CARD_STYLE}">`,
-    `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
+    `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
     `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
     '</div>',
   ].join('');
+}
+
+/**
+ * Builds a one-line message: a small box with its own colours and an accent
+ * edge, for anything that is not a whole card.
+ *
+ * @param {string} html Message HTML (trusted).
+ * @param {string} [extraStyle=''] Extra CSS declarations.
+ * @returns {string} HTML string.
+ */
+export function buildLine(html, extraStyle = '') {
+  const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+  return `<div style="${style}">${html}</div>`;
+}
+
+/**
+ * Builds a muted note.
+ *
+ * @param {string} text Note text (escaped).
+ * @returns {string} HTML string.
+ */
+export function buildNote(text) {
+  return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
 }
 
 /**

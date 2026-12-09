@@ -1,6 +1,6 @@
 // The chat command parser.
 
-import { whisper, whisperError } from './chat.js';
+import { whisperError, whisperLine } from './chat.js';
 import { COMMAND, COMMAND_ALIASES, SWEEP_EVERY_MS } from './constants.js';
 import {
   createGroup,
@@ -159,7 +159,7 @@ function resolveGroup(ctx, ref) {
  * @returns {void}
  */
 function say(ctx, key, vars) {
-  whisper(ctx.playerId, 'SyncPage', `<div>${escapeHtml(t(key, ctx.lang, vars))}</div>`);
+  whisperLine(ctx.playerId, escapeHtml(t(key, ctx.lang, vars)));
 }
 
 /**
