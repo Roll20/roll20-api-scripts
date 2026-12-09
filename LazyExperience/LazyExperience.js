@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: LazyExperience
  * Script: LazyExperience.js
- * Version: 1.1.0
- * Built: 2026-11-19T13:47:59.840Z
+ * Version: 1.2.0
+ * Built: 2026-12-09T05:24:31.480Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
-  const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-11-19T13:47:59.840Z';
+  const SCRIPT_VERSION = '1.2.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T05:24:31.480Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
