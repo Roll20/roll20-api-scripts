@@ -24,7 +24,7 @@ import {
 } from './constants.js';
 import { playerCharacters, playerPageId, targetFromCharacter, tokenFor } from './characters.js';
 import { getDirectionStyle } from './i18n.js';
-import { STYLE, handoutButton, upsertHandout } from './handouts.js';
+import { STYLE, handoutButton, handoutHeader, upsertHandout } from './handouts.js';
 import { outcomeText, revealRoll } from './cards.js';
 import { getPack } from './packs.js';
 import { keepGroup, getConfig, getGroup, getRoll, getState, isTicked, setTicked } from './state.js';
@@ -133,7 +133,7 @@ export function buildPartyHtml() {
     })
     .join('');
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(tr('party.title'))}</h1><p style="${STYLE.subtitle}">${SCRIPT_NAME} ${SCRIPT_VERSION}</p></div>
+    ${handoutHeader(tr('party.title'), `${SCRIPT_NAME} ${SCRIPT_VERSION}`)}
     <p style="${STYLE.p}">${escapeHtml(tr('party.intro'))}</p>
     ${rows}
     <div style="margin:6px 0">${handoutButton(tr('buttons.all'), `${COMMAND} party all`, true)}${handoutButton(tr('buttons.none'), `${COMMAND} party none`, true)}${handoutButton(tr('buttons.playersPage'), `${COMMAND} party page`, true)}</div>

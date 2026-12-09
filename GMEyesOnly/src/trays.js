@@ -17,7 +17,7 @@ import {
   TRAY_DICE,
 } from './constants.js';
 import { getDirectionStyle } from './i18n.js';
-import { STYLE, handoutButton, upsertHandout } from './handouts.js';
+import { STYLE, handoutButton, handoutHeader, upsertHandout } from './handouts.js';
 import { getConfig } from './state.js';
 import { tr } from './text.js';
 import { escapeHtml, queryText } from './utils.js';
@@ -51,7 +51,7 @@ export function buildTrayHtml(mode) {
   const title = tr(mode === MODE_SUPER ? 'tray.superTitle' : 'tray.title');
   const intro = tr(mode === MODE_SUPER ? 'tray.superIntro' : 'tray.intro');
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${SCRIPT_NAME} ${SCRIPT_VERSION}</p></div>
+    ${handoutHeader(title, `${SCRIPT_NAME} ${SCRIPT_VERSION}`)}
     <p style="${STYLE.p}">${escapeHtml(intro)}</p>
     <table style="${STYLE.table};table-layout:fixed">${head}${rows}${extra}</table>
     <div>${custom}</div>

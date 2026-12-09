@@ -4,7 +4,7 @@
 import { COMMAND, HANDOUT_LOG_NAME, MODE_SUPER, SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
 import { outcomeText } from './cards.js';
 import { getDirectionStyle } from './i18n.js';
-import { STYLE, handoutButton, table, upsertHandout } from './handouts.js';
+import { STYLE, handoutButton, handoutHeader, table, upsertHandout } from './handouts.js';
 import { getConfig, recentRolls } from './state.js';
 import { tr } from './text.js';
 import { escapeHtml } from './utils.js';
@@ -45,7 +45,7 @@ export function buildLogHtml() {
       )
     : `<p style="${STYLE.p}">${escapeHtml(tr('log.empty'))}</p>`;
   return `<div style="${STYLE.outer}${getDirectionStyle(config.language)}">
-    <div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(tr('log.title'))}</h1><p style="${STYLE.subtitle}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${escapeHtml(tr('log.subtitle', { count: config.logSize }))}</p></div>
+    ${handoutHeader(tr('log.title'), `${SCRIPT_NAME} ${SCRIPT_VERSION} • ${tr('log.subtitle', { count: config.logSize })}`)}
     ${body}
     <div style="margin-top:6px">${handoutButton(tr('buttons.clearLog'), `${COMMAND} log clear`, true)}</div>
   </div>`;
