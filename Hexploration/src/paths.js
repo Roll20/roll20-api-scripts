@@ -187,7 +187,7 @@ export function createHexPath(pageId, corners, style) {
 
   const layer = getHexLayer();
   let obj = createObj(type, { ...attrs, layer });
-  if (obj && obj.get('layer') === layer) {
+  if (obj?.get('layer') === layer) {
     return { obj, fellBack: false };
   }
 

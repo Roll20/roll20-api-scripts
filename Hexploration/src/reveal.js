@@ -229,6 +229,30 @@ function travelledCells(ctx, token, prev, followPath) {
 }
 
 /**
+ * Reveals (or glimpses) a covered cell seen from an origin cell, when line of
+ * sight allows.
+ *
+ * @param {object} ctx Page context.
+ * @param {number[]} origin [row, col] the token is in.
+ * @param {number[]} cell [row, col] to look at.
+ * @param {object} settings Effective page settings.
+ * @returns {boolean} True when the hex changed.
+ */
+function seeCell(ctx, origin, cell, settings) {
+  const key = hexKey(cell[0], cell[1]);
+  if (!getHex(ctx.pageId, key)) {
+    return false;
+  }
+  if (settings.lineOfSight && isBlocked(ctx, origin, cell)) {
+    return false;
+  }
+  const distance = hexDistance(ctx.grid, origin, cell);
+  return settings.revealMode === 'glimpse'
+    ? glimpseHex(ctx, key, distance)
+    : revealHex(ctx, key, settings, { distance });
+}
+
+/**
  * Reveals around a list of origin cells using the page's settings.
  *
  * @param {object} ctx Page context.
@@ -243,19 +267,7 @@ function revealFromCells(ctx, origins, settings) {
       changed++;
     }
     for (const cell of hexesWithin(ctx.grid, origin[0], origin[1], settings.revealDistance)) {
-      const key = hexKey(cell[0], cell[1]);
-      if (!getHex(ctx.pageId, key)) {
-        continue;
-      }
-      if (settings.lineOfSight && isBlocked(ctx, origin, cell)) {
-        continue;
-      }
-      const distance = hexDistance(ctx.grid, origin, cell);
-      const done =
-        settings.revealMode === 'glimpse'
-          ? glimpseHex(ctx, key, distance)
-          : revealHex(ctx, key, settings, { distance });
-      if (done) {
+      if (seeCell(ctx, origin, cell, settings)) {
         changed++;
       }
     }

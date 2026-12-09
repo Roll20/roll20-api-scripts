@@ -124,7 +124,8 @@ function fail(playerId, key, vars) {
  * @returns {void}
  */
 function done(playerId, key, vars) {
-  whisper(playerId, SCRIPT_NAME, `<div>${escapeHtml(tr(`messages.${key}`, vars))}</div>`);
+  const text = escapeHtml(tr(`messages.${key}`, vars));
+  whisper(playerId, SCRIPT_NAME, `<div>${text}</div>`);
 }
 
 /**
@@ -423,9 +424,10 @@ function commandReset(msg, args) {
   }
   const count = getPageHexes(ctx.pageId).length;
   if (args[1] !== 'confirm') {
+    const confirmCommand = `${COMMAND} reset page confirm`;
     whisper(msg.playerid, tr('titles.confirm'), [
       `<div>${escapeHtml(tr('messages.confirmReset', { count, page: ctx.page.get('name') }))}</div>`,
-      `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.confirmReset'), `${COMMAND} reset page confirm`)}</div>`,
+      `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.confirmReset'), confirmCommand)}</div>`,
     ]);
     return;
   }
@@ -663,6 +665,7 @@ function commandJournal(msg) {
 export function showMainMenu(playerId) {
   const b = (key, cmd) => buildButton(tr(`buttons.${key}`), `${COMMAND} ${cmd}`);
   const s = (key, cmd) => buildSecondaryButton(tr(`buttons.${key}`), `${COMMAND} ${cmd}`);
+  const namePrompt = `name ?{${tr('prompts.name')}}`;
   whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, [
     buildSectionLabel(tr('menu.draw')),
     `<div>${b('fill', 'fill')}${b('fillInverse', 'fill inverse')}${s('undo', 'undo')}</div>`,
@@ -670,11 +673,21 @@ export function showMainMenu(playerId) {
     `<div>${b('reveal', 'reveal')}${b('conceal', 'conceal')}${b('explore', 'explore')}</div>`,
     `<div>${s('revealPage', 'reveal page')}${s('resetPage', 'reset page')}</div>`,
     buildSectionLabel(tr('menu.locations')),
-    `<div>${b('mark', 'mark')}${s('unmark', 'unmark')}${b('name', `name ?{${tr('prompts.name')}}`)}</div>`,
+    `<div>${b('mark', 'mark')}${s('unmark', 'unmark')}${b('name', namePrompt)}</div>`,
     buildSectionLabel(tr('menu.tools')),
     `<div>${s('settings', 'set')}${s('pageSettings', 'page')}${s('status', 'status')}</div>`,
     `<div>${s('rescan', 'rescan')}${s('calibrate', 'calibrate')}${s('help', 'help')}</div>`,
   ]);
+}
+
+/**
+ * Returns the name of the layer new hexes are drawn on.
+ *
+ * @returns {string} Translated layer name.
+ */
+function layerInUse() {
+  const layer = getHexLayer() === LAYER_TOKEN ? 'objects' : 'foreground';
+  return tr(`values.hexLayer.${layer}`);
 }
 
 /**
@@ -701,7 +714,7 @@ function showSettings(playerId) {
   whisper(playerId, tr('titles.settings'), [
     ...rows,
     buildDivider(),
-    `<div style="font-size:0.85em">${escapeHtml(tr('menu.layerInUse', { layer: tr(`values.hexLayer.${getHexLayer() === LAYER_TOKEN ? 'objects' : 'foreground'}`) }))}</div>`,
+    `<div style="font-size:0.85em">${escapeHtml(tr('menu.layerInUse', { layer: layerInUse() }))}</div>`,
     `<div>${buildSecondaryButton(tr('buttons.menu'), COMMAND)}</div>`,
   ]);
 }
@@ -740,15 +753,17 @@ function showPageSettings(playerId, ctx) {
       tr('buttons.change'),
       `${COMMAND} page set ${key} ${settingQuery(row, effective[key])}`
     );
+    const label = tr(`settings.${key}.label`);
     return buildRow(
-      `${tr(`settings.${key}.label`)}${marker}`,
+      `${label}${marker}`,
       `${escapeHtml(formatValue(key, effective[key]))} ${button}`
     );
   });
+  const clearCommand = `${COMMAND} page clear`;
   whisper(playerId, tr('titles.pageSettings', { page: ctx.page.get('name') }), [
     `<div style="font-size:0.85em">${escapeHtml(tr('menu.pageSettingsHelp'))}</div>`,
     ...rows,
-    `<div>${buildSecondaryButton(tr('buttons.clearOverrides'), `${COMMAND} page clear`)}${buildSecondaryButton(tr('buttons.menu'), COMMAND)}</div>`,
+    `<div>${buildSecondaryButton(tr('buttons.clearOverrides'), clearCommand)}${buildSecondaryButton(tr('buttons.menu'), COMMAND)}</div>`,
   ]);
 }
 
@@ -770,7 +785,7 @@ function showStatus(msg) {
   whisper(msg.playerid, tr('titles.status', { page: ctx.page.get('name') }), [
     row('engine', isJumpgate() ? 'Jumpgate' : 'Legacy'),
     row('grid', tr(`values.orientation.${ctx.grid.orientation}`)),
-    row('layer', tr(`values.hexLayer.${getHexLayer() === LAYER_TOKEN ? 'objects' : 'foreground'}`)),
+    row('layer', layerInUse()),
     row('hexes', hexes.length),
     row('named', hexes.filter((h) => h.name).length),
     row('icons', hexes.filter((h) => h.iconId).length),
@@ -813,10 +828,11 @@ function showHelp(playerId) {
     ['help', 'help'],
   ];
   const html = lines
-    .map(
-      ([cmd, key]) =>
-        `<div style="margin:2px 0"><code>${escapeHtml(`${COMMAND} ${cmd}`.trim())}</code><br><span style="font-size:0.85em">${escapeHtml(tr(`help.${key}`))}</span></div>`
-    )
+    .map(([cmd, key]) => {
+      const command = `${COMMAND} ${cmd}`.trim();
+      const description = tr(`help.${key}`);
+      return `<div style="margin:2px 0"><code>${escapeHtml(command)}</code><br><span style="font-size:0.85em">${escapeHtml(description)}</span></div>`;
+    })
     .join('');
   whisper(playerId, tr('titles.help'), [
     html,

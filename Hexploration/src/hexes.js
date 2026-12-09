@@ -280,6 +280,79 @@ export function clearPage(ctx, onDone) {
 }
 
 /**
+ * Removes the hexes a fill created, if they are still the same hexes.
+ *
+ * @param {object} record Fill record.
+ * @returns {number} Number removed.
+ */
+function undoCreatedHexes(record) {
+  let removed = 0;
+  for (const { key, id } of record.created || []) {
+    const hex = getHex(record.pageId, key);
+    if (hex?.id === id) {
+      removeHex(record.pageId, key, false);
+      removed++;
+    }
+  }
+  return removed;
+}
+
+/**
+ * Puts back the style of the hexes a fill restyled.
+ *
+ * @param {object} record Fill record.
+ * @returns {number} Number restored.
+ */
+function undoRestyledHexes(record) {
+  let restored = 0;
+  for (const prev of record.restyled || []) {
+    const hex = getHex(record.pageId, prev.key);
+    const path = hex ? getPathObject(hex.id, hex.type) : null;
+    if (!path) {
+      continue;
+    }
+    setPathStyle(path, { fill: prev.fill, stroke: prev.stroke, stroke_width: prev.strokeWidth });
+    if (Number.isInteger(prev.maxDistance)) {
+      hex.maxDistance = prev.maxDistance;
+    } else {
+      delete hex.maxDistance;
+    }
+    if (prev.glimpsed) {
+      hex.glimpsed = true;
+    }
+    restored++;
+  }
+  return restored;
+}
+
+/**
+ * Shows the location icons a fill hid, and marks them again when they were
+ * waiting for a fill.
+ *
+ * @param {object} record Fill record.
+ * @returns {void}
+ */
+function undoHiddenIcons(record) {
+  for (const { id, layer, pending } of record.icons || []) {
+    const token = getObj('graphic', id);
+    if (!token) {
+      continue;
+    }
+    for (const hex of getPageHexes(record.pageId)) {
+      if (hex.iconId === id) {
+        delete hex.iconId;
+        delete hex.iconLayer;
+      }
+    }
+    token.set('layer', layer || LAYER_TOKEN);
+    // Hiding it used up its Mark Location; mark it again so the next fill hides it
+    if (pending) {
+      setPendingLocation(id, record.pageId);
+    }
+  }
+}
+
+/**
  * Reverses the last fill: removes the hexes it created, restores the style
  * of hexes it restyled, returns icons it hid, and redraws the polygons it used.
  *
@@ -291,58 +364,15 @@ export function undoLastFill() {
     return { ok: false, reason: 'nothingToUndo' };
   }
   setLastFill(null);
-  const page = getObj('page', record.pageId);
-  if (!page) {
+  if (!getObj('page', record.pageId)) {
     return { ok: false, reason: 'noPage' };
   }
-
-  let removed = 0;
-  for (const { key, id } of record.created || []) {
-    const hex = getHex(record.pageId, key);
-    if (hex && hex.id === id) {
-      removeHex(record.pageId, key, false);
-      removed++;
-    }
-  }
-
-  let restored = 0;
-  for (const prev of record.restyled || []) {
-    const hex = getHex(record.pageId, prev.key);
-    const path = hex ? getPathObject(hex.id, hex.type) : null;
-    if (path) {
-      setPathStyle(path, { fill: prev.fill, stroke: prev.stroke, stroke_width: prev.strokeWidth });
-      if (Number.isInteger(prev.maxDistance)) {
-        hex.maxDistance = prev.maxDistance;
-      } else {
-        delete hex.maxDistance;
-      }
-      if (prev.glimpsed) {
-        hex.glimpsed = true;
-      }
-      restored++;
-    }
-  }
-
-  for (const { id, layer, pending } of record.icons || []) {
-    const token = getObj('graphic', id);
-    if (token) {
-      for (const hex of getPageHexes(record.pageId)) {
-        if (hex.iconId === id) {
-          delete hex.iconId;
-        }
-      }
-      token.set('layer', layer || LAYER_TOKEN);
-      // Hiding it used up its Mark Location; mark it again so the next fill hides it
-      if (pending) {
-        setPendingLocation(id, record.pageId);
-      }
-    }
-  }
-
+  const removed = undoCreatedHexes(record);
+  const restored = undoRestyledHexes(record);
+  undoHiddenIcons(record);
   for (const props of record.sources || []) {
     recreatePath(props);
   }
-
   return { ok: true, removed, restored, pageId: record.pageId };
 }
 
@@ -396,22 +426,16 @@ function matchHexShape(ctx, path) {
 }
 
 /**
- * Rebuilds a page's hex list from what is actually on the page:
- *  - drops records whose path is gone, and label/icon links that are broken;
- *  - re-files hexes whose cell changed (after calibration);
- *  - adopts hex-shaped paths the mod does not know about (duplicated pages,
- *    Legacy games copied to Jumpgate);
- *  - re-links GM-layer labels and white-tower icons sitting on hexes.
+ * Rescan step 1: checks the stored records against the page. Drops records
+ * whose path is gone and broken label/icon links, and re-files hexes whose
+ * cell changed (after calibration).
  *
  * @param {object} ctx Page context.
- * @returns {{kept: number, dropped: number, moved: number, adopted: number, labels: number, icons: number}} Counts.
+ * @param {object} counts Counts to update (kept, dropped, moved).
+ * @returns {void}
  */
-export function rescanPage(ctx) {
-  const counts = { kept: 0, dropped: 0, moved: 0, adopted: 0, labels: 0, icons: 0 };
-  const pageData = getPageData(ctx.pageId, true);
-
-  // 1. Check existing records.
-  for (const hex of Object.values(pageData.hexes)) {
+function rescanRecords(ctx, counts) {
+  for (const hex of Object.values(getPageData(ctx.pageId, true).hexes)) {
     const key = hexKey(hex.row, hex.col);
     const path = getPathObject(hex.id, hex.type);
     if (!path) {
@@ -426,9 +450,11 @@ export function rescanPage(ctx) {
     }
     if (hex.iconId && !getHexIcon(hex)) {
       delete hex.iconId;
+      delete hex.iconLayer;
     }
     const cell = matchHexShape(ctx, path);
-    if (cell && hexKey(cell[0], cell[1]) !== key && !getHex(ctx.pageId, hexKey(cell[0], cell[1]))) {
+    const cellKey = cell ? hexKey(cell[0], cell[1]) : key;
+    if (cellKey !== key && !getHex(ctx.pageId, cellKey)) {
       deleteHexRecord(ctx.pageId, key);
       putHex(ctx.pageId, { ...hex, row: cell[0], col: cell[1] });
       counts.moved++;
@@ -436,8 +462,17 @@ export function rescanPage(ctx) {
       counts.kept++;
     }
   }
+}
 
-  // 2. Adopt unknown hex-shaped paths.
+/**
+ * Rescan step 2: adopts hex-shaped paths the Mod does not know about
+ * (duplicated pages, Legacy games copied to Jumpgate).
+ *
+ * @param {object} ctx Page context.
+ * @returns {number} Number adopted.
+ */
+function rescanAdoptPaths(ctx) {
+  let adopted = 0;
   for (const path of getPagePaths(ctx.pageId)) {
     const id = path.get('_id');
     if (getHexByPathId(id)) {
@@ -448,17 +483,37 @@ export function rescanPage(ctx) {
       continue;
     }
     putHex(ctx.pageId, { id, type: path.get('_type'), row: cell[0], col: cell[1] });
-    counts.adopted++;
+    adopted++;
   }
+  return adopted;
+}
 
-  // 3. Re-link GM-layer labels sitting on hex centres.
-  const linkedLabels = new Set(
-    getPageHexes(ctx.pageId)
-      .map((hex) => hex.nameId)
+/**
+ * Returns the IDs a page's hexes link to in one field.
+ *
+ * @param {string} pageId Page ID.
+ * @param {string} field 'nameId' or 'iconId'.
+ * @returns {Set<string>} Linked IDs.
+ */
+function linkedIds(pageId, field) {
+  return new Set(
+    getPageHexes(pageId)
+      .map((hex) => hex[field])
       .filter(Boolean)
   );
+}
+
+/**
+ * Rescan step 3: re-links GM-layer labels sitting on hex centres.
+ *
+ * @param {object} ctx Page context.
+ * @returns {number} Number re-linked.
+ */
+function rescanLabels(ctx) {
+  const linked = linkedIds(ctx.pageId, 'nameId');
+  let count = 0;
   for (const text of findObjs({ _type: 'text', _pageid: ctx.pageId, layer: LAYER_GM })) {
-    if (linkedLabels.has(text.get('_id'))) {
+    if (linked.has(text.get('_id'))) {
       continue;
     }
     const x = Number(text.get('left'));
@@ -470,28 +525,52 @@ export function rescanPage(ctx) {
       repairLabelFont(text);
       hex.nameId = text.get('_id');
       hex.name = String(text.get('text') || '').trim() || hex.name;
-      counts.labels++;
+      count++;
     }
   }
+  return count;
+}
 
-  // 4. Re-link hidden white-tower icons.
-  const linkedIcons = new Set(
-    getPageHexes(ctx.pageId)
-      .map((hex) => hex.iconId)
-      .filter(Boolean)
-  );
+/**
+ * Rescan step 4: re-links hidden white-tower icons.
+ *
+ * @param {object} ctx Page context.
+ * @returns {number} Number re-linked.
+ */
+function rescanIcons(ctx) {
+  const linked = linkedIds(ctx.pageId, 'iconId');
+  let count = 0;
   for (const token of findObjs({ _type: 'graphic', _pageid: ctx.pageId, layer: LAYER_GM })) {
-    if (linkedIcons.has(token.get('_id')) || !tokenHasMarker(token, LOCATION_MARKER)) {
+    if (linked.has(token.get('_id')) || !tokenHasMarker(token, LOCATION_MARKER)) {
       continue;
     }
     const [row, col] = pixelToHex(ctx.grid, token.get('left'), token.get('top'));
     const hex = getHex(ctx.pageId, hexKey(row, col));
     if (hex && !hex.iconId) {
       hex.iconId = token.get('_id');
-      counts.icons++;
+      count++;
     }
   }
+  return count;
+}
 
+/**
+ * Rebuilds a page's hex list from what is actually on the page:
+ *  - drops records whose path is gone, and label/icon links that are broken;
+ *  - re-files hexes whose cell changed (after calibration);
+ *  - adopts hex-shaped paths the mod does not know about (duplicated pages,
+ *    Legacy games copied to Jumpgate);
+ *  - re-links GM-layer labels and white-tower icons sitting on hexes.
+ *
+ * @param {object} ctx Page context.
+ * @returns {{kept: number, dropped: number, moved: number, adopted: number, labels: number, icons: number}} Counts.
+ */
+export function rescanPage(ctx) {
+  const counts = { kept: 0, dropped: 0, moved: 0, adopted: 0, labels: 0, icons: 0 };
+  rescanRecords(ctx, counts);
+  counts.adopted = rescanAdoptPaths(ctx);
+  counts.labels = rescanLabels(ctx);
+  counts.icons = rescanIcons(ctx);
   return counts;
 }
 

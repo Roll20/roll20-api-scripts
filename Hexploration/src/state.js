@@ -6,6 +6,7 @@ import {
   MAX_REVEAL_DISTANCE,
   MAX_STROKE_WIDTH,
   PAGE_SETTING_KEYS,
+  PATH_TYPES,
   REVEAL_BY_OPTIONS,
   REVEAL_MODE_OPTIONS,
   SCHEMA_VERSION,
@@ -20,6 +21,81 @@ import { clamp, isRecord, isValidColor, parseBoolean, parseStrictInt, toText } f
 // Config validation (pure)
 // ---------------------------------------------------------------------------
 
+const invalid = () => ({ valid: false });
+const valid = (value) => ({ valid: true, value });
+
+/**
+ * Returns a validator that accepts one of a list of options.
+ *
+ * @param {string[]} options Allowed values.
+ * @returns {(raw: *) => {valid: boolean, value?: *}} Validator.
+ */
+function optionValidator(options) {
+  return (raw) => (options.includes(raw) ? valid(raw) : invalid());
+}
+
+/**
+ * Returns a validator for a whole number from 0 to `max` (larger numbers are capped).
+ *
+ * @param {number} max Largest value.
+ * @returns {(raw: *) => {valid: boolean, value?: *}} Validator.
+ */
+function countValidator(max) {
+  return (raw) => {
+    const n = typeof raw === 'number' ? Math.trunc(raw) : parseStrictInt(raw);
+    return n === null || !Number.isFinite(n) || n < 0 ? invalid() : valid(clamp(n, 0, max));
+  };
+}
+
+/**
+ * Validates a colour.
+ *
+ * @param {*} raw Raw value.
+ * @returns {{valid: boolean, value?: string}} Result.
+ */
+function validateColor(raw) {
+  return isValidColor(raw) ? valid(toText(raw)) : invalid();
+}
+
+/**
+ * Validates an on/off value.
+ *
+ * @param {*} raw Raw value.
+ * @returns {{valid: boolean, value?: boolean}} Result.
+ */
+function validateBoolean(raw) {
+  const b = parseBoolean(raw);
+  return b === null ? invalid() : valid(b);
+}
+
+const validateRevealCount = countValidator(MAX_REVEAL_DISTANCE);
+
+// How each setting's value is checked and normalised.
+const CONFIG_VALIDATORS = {
+  language: (raw) => {
+    const lang = normalizeLocale(raw);
+    return lang ? valid(lang) : invalid();
+  },
+  hexLayer: optionValidator(HEX_LAYER_OPTIONS),
+  revealBy: optionValidator(REVEAL_BY_OPTIONS),
+  revealMode: optionValidator(REVEAL_MODE_OPTIONS),
+  announce: optionValidator(ANNOUNCE_OPTIONS),
+  fillColor: validateColor,
+  strokeColor: validateColor,
+  labelColor: validateColor,
+  glimpseColor: validateColor,
+  strokeWidth: countValidator(MAX_STROKE_WIDTH),
+  revealDistance: validateRevealCount,
+  maxDistance: (raw) =>
+    raw === null || raw === undefined || ['', '-', 'none', 'off'].includes(toText(raw))
+      ? valid(null)
+      : validateRevealCount(raw),
+  lineOfSight: validateBoolean,
+  revealPath: validateBoolean,
+  pingDiscoveries: validateBoolean,
+  hideCoveredTokens: validateBoolean,
+};
+
 /**
  * Validates one configuration value.
  *
@@ -28,56 +104,7 @@ import { clamp, isRecord, isValidColor, parseBoolean, parseStrictInt, toText } f
  * @returns {{valid: boolean, value?: *}} Result; `value` is the normalised value when valid.
  */
 export function validateConfigValue(key, raw) {
-  const ok = (value) => ({ valid: true, value });
-  const bad = { valid: false };
-
-  switch (key) {
-    case 'language': {
-      const lang = normalizeLocale(raw);
-      return lang ? ok(lang) : bad;
-    }
-    case 'hexLayer':
-      return HEX_LAYER_OPTIONS.includes(raw) ? ok(raw) : bad;
-    case 'revealBy':
-      return REVEAL_BY_OPTIONS.includes(raw) ? ok(raw) : bad;
-    case 'revealMode':
-      return REVEAL_MODE_OPTIONS.includes(raw) ? ok(raw) : bad;
-    case 'announce':
-      return ANNOUNCE_OPTIONS.includes(raw) ? ok(raw) : bad;
-    case 'fillColor':
-    case 'strokeColor':
-    case 'labelColor':
-    case 'glimpseColor':
-      return isValidColor(raw) ? ok(toText(raw)) : bad;
-    case 'strokeWidth': {
-      const n = typeof raw === 'number' ? Math.trunc(raw) : parseStrictInt(raw);
-      return n === null || !Number.isFinite(n) || n < 0 ? bad : ok(clamp(n, 0, MAX_STROKE_WIDTH));
-    }
-    case 'revealDistance': {
-      const n = typeof raw === 'number' ? Math.trunc(raw) : parseStrictInt(raw);
-      return n === null || !Number.isFinite(n) || n < 0
-        ? bad
-        : ok(clamp(n, 0, MAX_REVEAL_DISTANCE));
-    }
-    case 'maxDistance': {
-      if (raw === null || raw === undefined || ['', '-', 'none', 'off'].includes(toText(raw))) {
-        return ok(null);
-      }
-      const n = typeof raw === 'number' ? Math.trunc(raw) : parseStrictInt(raw);
-      return n === null || !Number.isFinite(n) || n < 0
-        ? bad
-        : ok(clamp(n, 0, MAX_REVEAL_DISTANCE));
-    }
-    case 'lineOfSight':
-    case 'revealPath':
-    case 'pingDiscoveries':
-    case 'hideCoveredTokens': {
-      const b = parseBoolean(raw);
-      return b === null ? bad : ok(b);
-    }
-    default:
-      return bad;
-  }
+  return Object.hasOwn(CONFIG_VALIDATORS, key) ? CONFIG_VALIDATORS[key](raw) : invalid();
 }
 
 /**
@@ -155,7 +182,7 @@ function normaliseHex(key, raw) {
   }
   const hex = {
     id: toText(raw.id),
-    type: raw.type === 'pathv2' ? 'pathv2' : raw.type === 'path' ? 'path' : null,
+    type: PATH_TYPES.includes(raw.type) ? raw.type : null,
     row: coords[0],
     col: coords[1],
   };
@@ -214,11 +241,64 @@ function normalisePage(raw) {
 }
 
 /**
- * Converts any stored state (v1, v2 or damaged) into a clean v2 state.
+ * Converts v1 state (hexes in `pageHexes[pageId]["row,col"]`, flat config).
+ * v1's defaults differed (no reveal distance), so missing v1 values fall back
+ * to v1 behaviour rather than the new defaults.
  *
- * v1 stored hexes in `pageHexes[pageId]["row,col"]` with a parallel `hexIdMap`,
- * and a flat config. Its defaults differed (no reveal distance), so missing
- * v1 values fall back to v1 behaviour rather than the new defaults.
+ * @param {object} raw Stored v1 state.
+ * @param {object} fresh Empty v2 state to fill.
+ * @returns {object} The filled state.
+ */
+function migrateV1(raw, fresh) {
+  const v1Defaults = { ...DEFAULT_CONFIG, revealDistance: 0, strokeWidth: 0 };
+  fresh.config = mergeConfig(raw.config, v1Defaults);
+  for (const [pageId, hexes] of Object.entries(raw.pageHexes)) {
+    const page = normalisePage({ hexes });
+    if (Object.keys(page.hexes).length > 0) {
+      fresh.pages[pageId] = page;
+    }
+  }
+  return fresh;
+}
+
+/**
+ * Keeps the pending locations that name a page.
+ *
+ * @param {*} raw Stored pending locations.
+ * @returns {object} Map of token ID to page ID.
+ */
+function cleanPendingLocations(raw) {
+  const clean = {};
+  if (isRecord(raw)) {
+    for (const [tokenId, pageId] of Object.entries(raw)) {
+      if (toText(pageId)) {
+        clean[tokenId] = toText(pageId);
+      }
+    }
+  }
+  return clean;
+}
+
+/**
+ * Keeps the covered-token entries that have a page and saved properties.
+ *
+ * @param {*} raw Stored covered tokens.
+ * @returns {object} Map of token ID to { pageId, saved }.
+ */
+function cleanCoveredTokens(raw) {
+  const clean = {};
+  if (isRecord(raw)) {
+    for (const [tokenId, entry] of Object.entries(raw)) {
+      if (isRecord(entry) && toText(entry.pageId) && isRecord(entry.saved)) {
+        clean[tokenId] = { pageId: toText(entry.pageId), saved: { ...entry.saved } };
+      }
+    }
+  }
+  return clean;
+}
+
+/**
+ * Converts any stored state (v1, v2 or damaged) into a clean v2 state.
  *
  * @param {*} raw Stored state.
  * @returns {{state: object, migratedFrom: number|null}} Clean state and the
@@ -229,17 +309,8 @@ export function migrateState(raw) {
   if (!isRecord(raw)) {
     return { state: fresh, migratedFrom: null };
   }
-
   if (isRecord(raw.pageHexes) && !isRecord(raw.pages)) {
-    const v1Defaults = { ...DEFAULT_CONFIG, revealDistance: 0, strokeWidth: 0 };
-    fresh.config = mergeConfig(raw.config, v1Defaults);
-    for (const [pageId, hexes] of Object.entries(raw.pageHexes)) {
-      const page = normalisePage({ hexes });
-      if (Object.keys(page.hexes).length > 0) {
-        fresh.pages[pageId] = page;
-      }
-    }
-    return { state: fresh, migratedFrom: 1 };
+    return { state: migrateV1(raw, fresh), migratedFrom: 1 };
   }
 
   fresh.config = mergeConfig(raw.config);
@@ -248,23 +319,9 @@ export function migrateState(raw) {
       fresh.pages[pageId] = normalisePage(page);
     }
   }
-  if (isRecord(raw.pendingLocations)) {
-    for (const [tokenId, pageId] of Object.entries(raw.pendingLocations)) {
-      if (toText(pageId)) {
-        fresh.pendingLocations[tokenId] = toText(pageId);
-      }
-    }
-  }
-  if (isRecord(raw.lastFill)) {
-    fresh.lastFill = raw.lastFill;
-  }
-  if (isRecord(raw.coveredTokens)) {
-    for (const [tokenId, entry] of Object.entries(raw.coveredTokens)) {
-      if (isRecord(entry) && toText(entry.pageId) && isRecord(entry.saved)) {
-        fresh.coveredTokens[tokenId] = { pageId: toText(entry.pageId), saved: { ...entry.saved } };
-      }
-    }
-  }
+  fresh.pendingLocations = cleanPendingLocations(raw.pendingLocations);
+  fresh.lastFill = isRecord(raw.lastFill) ? raw.lastFill : null;
+  fresh.coveredTokens = cleanCoveredTokens(raw.coveredTokens);
   if (isRecord(raw.notices)) {
     fresh.notices = { ...raw.notices };
   }

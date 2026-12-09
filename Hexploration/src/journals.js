@@ -58,7 +58,8 @@ const STYLE = {
 function table(headings, rows) {
   const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
   const body = rows
-    .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
+    .map((cells) => cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join(''))
+    .map((cellsHtml) => `<tr>${cellsHtml}</tr>`)
     .join('');
   return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
@@ -100,7 +101,10 @@ export function buildHelpHtml(locale) {
   const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
   const raw = (key) => tRaw(`handout.${key}`, lang);
   const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
-  const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+  const section = (key, body) => {
+    const heading = h(`${key}.heading`);
+    return `<h2 style="${STYLE.h2}">${heading}</h2>${body}`;
+  };
 
   const commands = [
     ['', 'menu'],
@@ -182,8 +186,11 @@ export function buildHelpHtml(locale) {
 export function buildDeckHtml(locale) {
   const lang = getLocale(locale);
   const tr = (key, vars) => t(key, lang, vars);
-  const btn = (key, cmd, dark = false) =>
-    `<a href="${escapeHtml(`${COMMAND} ${cmd}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
+  const btn = (key, cmd, dark = false) => {
+    const command = `${COMMAND} ${cmd}`.trim();
+    const label = tr(`buttons.${key}`);
+    return `<a href="${escapeHtml(command)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
+  };
   const group = (titleKey, descKey, buttons) =>
     `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 

@@ -5,7 +5,7 @@
  * Name: Hexploration
  * Script: Hexploration.js
  * Version: 2.1.0
- * Built: 2026-12-09T08:20:17.221Z
+ * Built: 2026-12-09T08:36:36.890Z
  */
 const HexplorationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HexplorationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Hexploration';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T08:20:17.221Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T08:36:36.890Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -235,6 +235,25 @@ const HexplorationMod = (() => {
   }
 
   /**
+   * Splits an rgb() or rgba() colour into its three or four channel texts.
+   * Each channel is a number, optionally followed by %.
+   *
+   * @param {string} text Colour text.
+   * @returns {string[]|null} Channel texts, or null when the text is not rgb()/rgba().
+   */
+  function splitRgbFunction(text) {
+    const fn = /^rgba?\(([^()]*)\)$/i.exec(text);
+    if (!fn) {
+      return null;
+    }
+    const channels = fn[1].split(',').map((part) => part.trim());
+    const valid =
+      (channels.length === 3 || channels.length === 4) &&
+      channels.every((part) => /^[\d.]+%?$/.test(part));
+    return valid ? channels : null;
+  }
+
+  /**
    * Returns true when a value is a colour Roll20 accepts for path fill and stroke:
    * #rgb, #rgba, #rrggbb, #rrggbbaa, rgb(), rgba(), transparent, or a CSS colour name.
    *
@@ -245,9 +264,20 @@ const HexplorationMod = (() => {
     const text = toText(raw);
     return (
       /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(text) ||
-      /^rgba?\(\s*[\d.]+%?\s*,\s*[\d.]+%?\s*,\s*[\d.]+%?\s*(?:,\s*[\d.]+%?\s*)?\)$/i.test(text) ||
+      splitRgbFunction(text) !== null ||
       /^[a-z]{3,20}$/i.test(text)
     );
+  }
+
+  /**
+   * Parses a colour channel: a number, or a percentage of `full`.
+   *
+   * @param {string} text Channel text, such as "128" or "50%".
+   * @param {number} full The value 100% stands for.
+   * @returns {number} Channel value.
+   */
+  function parsePercent(text, full) {
+    return text.endsWith('%') ? (Number.parseFloat(text) * full) / 100 : Number.parseFloat(text);
   }
 
   /**
@@ -262,22 +292,18 @@ const HexplorationMod = (() => {
     const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(text);
     if (hex) {
       const digits = hex[1].length <= 4 ? [...hex[1]].map((c) => c + c).join('') : hex[1];
-      const [r, g, b, a = 255] = digits.match(/../g).map((pair) => parseInt(pair, 16));
+      const [r, g, b, a = 255] = digits.match(/../g).map((pair) => Number.parseInt(pair, 16));
       return { r, g, b, a: a / 255 };
     }
 
-    const fn =
-      /^rgba?\(\s*([\d.]+%?)\s*,\s*([\d.]+%?)\s*,\s*([\d.]+%?)\s*(?:,\s*([\d.]+%?)\s*)?\)$/i.exec(
-        text
-      );
-    if (!fn) {
+    const channels = splitRgbFunction(text);
+    if (!channels) {
       return null;
     }
-    const channel = (v) =>
-      clamp(v.endsWith('%') ? (parseFloat(v) * 255) / 100 : parseFloat(v), 0, 255);
-    const alpha =
-      fn[4] === undefined ? 1 : fn[4].endsWith('%') ? parseFloat(fn[4]) / 100 : parseFloat(fn[4]);
-    return { r: channel(fn[1]), g: channel(fn[2]), b: channel(fn[3]), a: clamp(alpha, 0, 1) };
+    const [red, green, blue, opacity] = channels;
+    const channel = (v) => clamp(parsePercent(v, 255), 0, 255);
+    const alpha = opacity === undefined ? 1 : parsePercent(opacity, 1);
+    return { r: channel(red), g: channel(green), b: channel(blue), a: clamp(alpha, 0, 1) };
   }
 
   /**
@@ -10623,6 +10649,81 @@ const HexplorationMod = (() => {
   // Config validation (pure)
   // ---------------------------------------------------------------------------
 
+  const invalid = () => ({ valid: false });
+  const valid = (value) => ({ valid: true, value });
+
+  /**
+   * Returns a validator that accepts one of a list of options.
+   *
+   * @param {string[]} options Allowed values.
+   * @returns {(raw: *) => {valid: boolean, value?: *}} Validator.
+   */
+  function optionValidator(options) {
+    return (raw) => (options.includes(raw) ? valid(raw) : invalid());
+  }
+
+  /**
+   * Returns a validator for a whole number from 0 to `max` (larger numbers are capped).
+   *
+   * @param {number} max Largest value.
+   * @returns {(raw: *) => {valid: boolean, value?: *}} Validator.
+   */
+  function countValidator(max) {
+    return (raw) => {
+      const n = typeof raw === 'number' ? Math.trunc(raw) : parseStrictInt(raw);
+      return n === null || !Number.isFinite(n) || n < 0 ? invalid() : valid(clamp(n, 0, max));
+    };
+  }
+
+  /**
+   * Validates a colour.
+   *
+   * @param {*} raw Raw value.
+   * @returns {{valid: boolean, value?: string}} Result.
+   */
+  function validateColor(raw) {
+    return isValidColor(raw) ? valid(toText(raw)) : invalid();
+  }
+
+  /**
+   * Validates an on/off value.
+   *
+   * @param {*} raw Raw value.
+   * @returns {{valid: boolean, value?: boolean}} Result.
+   */
+  function validateBoolean(raw) {
+    const b = parseBoolean(raw);
+    return b === null ? invalid() : valid(b);
+  }
+
+  const validateRevealCount = countValidator(MAX_REVEAL_DISTANCE);
+
+  // How each setting's value is checked and normalised.
+  const CONFIG_VALIDATORS = {
+    language: (raw) => {
+      const lang = normalizeLocale(raw);
+      return lang ? valid(lang) : invalid();
+    },
+    hexLayer: optionValidator(HEX_LAYER_OPTIONS),
+    revealBy: optionValidator(REVEAL_BY_OPTIONS),
+    revealMode: optionValidator(REVEAL_MODE_OPTIONS),
+    announce: optionValidator(ANNOUNCE_OPTIONS),
+    fillColor: validateColor,
+    strokeColor: validateColor,
+    labelColor: validateColor,
+    glimpseColor: validateColor,
+    strokeWidth: countValidator(MAX_STROKE_WIDTH),
+    revealDistance: validateRevealCount,
+    maxDistance: (raw) =>
+      raw === null || raw === undefined || ['', '-', 'none', 'off'].includes(toText(raw))
+        ? valid(null)
+        : validateRevealCount(raw),
+    lineOfSight: validateBoolean,
+    revealPath: validateBoolean,
+    pingDiscoveries: validateBoolean,
+    hideCoveredTokens: validateBoolean,
+  };
+
   /**
    * Validates one configuration value.
    *
@@ -10631,56 +10732,7 @@ const HexplorationMod = (() => {
    * @returns {{valid: boolean, value?: *}} Result; `value` is the normalised value when valid.
    */
   function validateConfigValue(key, raw) {
-    const ok = (value) => ({ valid: true, value });
-    const bad = { valid: false };
-
-    switch (key) {
-      case 'language': {
-        const lang = normalizeLocale(raw);
-        return lang ? ok(lang) : bad;
-      }
-      case 'hexLayer':
-        return HEX_LAYER_OPTIONS.includes(raw) ? ok(raw) : bad;
-      case 'revealBy':
-        return REVEAL_BY_OPTIONS.includes(raw) ? ok(raw) : bad;
-      case 'revealMode':
-        return REVEAL_MODE_OPTIONS.includes(raw) ? ok(raw) : bad;
-      case 'announce':
-        return ANNOUNCE_OPTIONS.includes(raw) ? ok(raw) : bad;
-      case 'fillColor':
-      case 'strokeColor':
-      case 'labelColor':
-      case 'glimpseColor':
-        return isValidColor(raw) ? ok(toText(raw)) : bad;
-      case 'strokeWidth': {
-        const n = typeof raw === 'number' ? Math.trunc(raw) : parseStrictInt(raw);
-        return n === null || !Number.isFinite(n) || n < 0 ? bad : ok(clamp(n, 0, MAX_STROKE_WIDTH));
-      }
-      case 'revealDistance': {
-        const n = typeof raw === 'number' ? Math.trunc(raw) : parseStrictInt(raw);
-        return n === null || !Number.isFinite(n) || n < 0
-          ? bad
-          : ok(clamp(n, 0, MAX_REVEAL_DISTANCE));
-      }
-      case 'maxDistance': {
-        if (raw === null || raw === undefined || ['', '-', 'none', 'off'].includes(toText(raw))) {
-          return ok(null);
-        }
-        const n = typeof raw === 'number' ? Math.trunc(raw) : parseStrictInt(raw);
-        return n === null || !Number.isFinite(n) || n < 0
-          ? bad
-          : ok(clamp(n, 0, MAX_REVEAL_DISTANCE));
-      }
-      case 'lineOfSight':
-      case 'revealPath':
-      case 'pingDiscoveries':
-      case 'hideCoveredTokens': {
-        const b = parseBoolean(raw);
-        return b === null ? bad : ok(b);
-      }
-      default:
-        return bad;
-    }
+    return Object.hasOwn(CONFIG_VALIDATORS, key) ? CONFIG_VALIDATORS[key](raw) : invalid();
   }
 
   /**
@@ -10758,7 +10810,7 @@ const HexplorationMod = (() => {
     }
     const hex = {
       id: toText(raw.id),
-      type: raw.type === 'pathv2' ? 'pathv2' : raw.type === 'path' ? 'path' : null,
+      type: PATH_TYPES.includes(raw.type) ? raw.type : null,
       row: coords[0],
       col: coords[1],
     };
@@ -10817,11 +10869,64 @@ const HexplorationMod = (() => {
   }
 
   /**
-   * Converts any stored state (v1, v2 or damaged) into a clean v2 state.
+   * Converts v1 state (hexes in `pageHexes[pageId]["row,col"]`, flat config).
+   * v1's defaults differed (no reveal distance), so missing v1 values fall back
+   * to v1 behaviour rather than the new defaults.
    *
-   * v1 stored hexes in `pageHexes[pageId]["row,col"]` with a parallel `hexIdMap`,
-   * and a flat config. Its defaults differed (no reveal distance), so missing
-   * v1 values fall back to v1 behaviour rather than the new defaults.
+   * @param {object} raw Stored v1 state.
+   * @param {object} fresh Empty v2 state to fill.
+   * @returns {object} The filled state.
+   */
+  function migrateV1(raw, fresh) {
+    const v1Defaults = { ...DEFAULT_CONFIG, revealDistance: 0, strokeWidth: 0 };
+    fresh.config = mergeConfig(raw.config, v1Defaults);
+    for (const [pageId, hexes] of Object.entries(raw.pageHexes)) {
+      const page = normalisePage({ hexes });
+      if (Object.keys(page.hexes).length > 0) {
+        fresh.pages[pageId] = page;
+      }
+    }
+    return fresh;
+  }
+
+  /**
+   * Keeps the pending locations that name a page.
+   *
+   * @param {*} raw Stored pending locations.
+   * @returns {object} Map of token ID to page ID.
+   */
+  function cleanPendingLocations(raw) {
+    const clean = {};
+    if (isRecord(raw)) {
+      for (const [tokenId, pageId] of Object.entries(raw)) {
+        if (toText(pageId)) {
+          clean[tokenId] = toText(pageId);
+        }
+      }
+    }
+    return clean;
+  }
+
+  /**
+   * Keeps the covered-token entries that have a page and saved properties.
+   *
+   * @param {*} raw Stored covered tokens.
+   * @returns {object} Map of token ID to { pageId, saved }.
+   */
+  function cleanCoveredTokens(raw) {
+    const clean = {};
+    if (isRecord(raw)) {
+      for (const [tokenId, entry] of Object.entries(raw)) {
+        if (isRecord(entry) && toText(entry.pageId) && isRecord(entry.saved)) {
+          clean[tokenId] = { pageId: toText(entry.pageId), saved: { ...entry.saved } };
+        }
+      }
+    }
+    return clean;
+  }
+
+  /**
+   * Converts any stored state (v1, v2 or damaged) into a clean v2 state.
    *
    * @param {*} raw Stored state.
    * @returns {{state: object, migratedFrom: number|null}} Clean state and the
@@ -10832,17 +10937,8 @@ const HexplorationMod = (() => {
     if (!isRecord(raw)) {
       return { state: fresh, migratedFrom: null };
     }
-
     if (isRecord(raw.pageHexes) && !isRecord(raw.pages)) {
-      const v1Defaults = { ...DEFAULT_CONFIG, revealDistance: 0, strokeWidth: 0 };
-      fresh.config = mergeConfig(raw.config, v1Defaults);
-      for (const [pageId, hexes] of Object.entries(raw.pageHexes)) {
-        const page = normalisePage({ hexes });
-        if (Object.keys(page.hexes).length > 0) {
-          fresh.pages[pageId] = page;
-        }
-      }
-      return { state: fresh, migratedFrom: 1 };
+      return { state: migrateV1(raw, fresh), migratedFrom: 1 };
     }
 
     fresh.config = mergeConfig(raw.config);
@@ -10851,26 +10947,9 @@ const HexplorationMod = (() => {
         fresh.pages[pageId] = normalisePage(page);
       }
     }
-    if (isRecord(raw.pendingLocations)) {
-      for (const [tokenId, pageId] of Object.entries(raw.pendingLocations)) {
-        if (toText(pageId)) {
-          fresh.pendingLocations[tokenId] = toText(pageId);
-        }
-      }
-    }
-    if (isRecord(raw.lastFill)) {
-      fresh.lastFill = raw.lastFill;
-    }
-    if (isRecord(raw.coveredTokens)) {
-      for (const [tokenId, entry] of Object.entries(raw.coveredTokens)) {
-        if (isRecord(entry) && toText(entry.pageId) && isRecord(entry.saved)) {
-          fresh.coveredTokens[tokenId] = {
-            pageId: toText(entry.pageId),
-            saved: { ...entry.saved },
-          };
-        }
-      }
-    }
+    fresh.pendingLocations = cleanPendingLocations(raw.pendingLocations);
+    fresh.lastFill = isRecord(raw.lastFill) ? raw.lastFill : null;
+    fresh.coveredTokens = cleanCoveredTokens(raw.coveredTokens);
     if (isRecord(raw.notices)) {
       fresh.notices = { ...raw.notices };
     }
@@ -12204,7 +12283,7 @@ const HexplorationMod = (() => {
 
     const layer = getHexLayer();
     let obj = createObj(type, { ...attrs, layer });
-    if (obj && obj.get('layer') === layer) {
+    if (obj?.get('layer') === layer) {
       return { obj, fellBack: false };
     }
 
@@ -12481,6 +12560,79 @@ const HexplorationMod = (() => {
   }
 
   /**
+   * Removes the hexes a fill created, if they are still the same hexes.
+   *
+   * @param {object} record Fill record.
+   * @returns {number} Number removed.
+   */
+  function undoCreatedHexes(record) {
+    let removed = 0;
+    for (const { key, id } of record.created || []) {
+      const hex = getHex(record.pageId, key);
+      if (hex?.id === id) {
+        removeHex(record.pageId, key, false);
+        removed++;
+      }
+    }
+    return removed;
+  }
+
+  /**
+   * Puts back the style of the hexes a fill restyled.
+   *
+   * @param {object} record Fill record.
+   * @returns {number} Number restored.
+   */
+  function undoRestyledHexes(record) {
+    let restored = 0;
+    for (const prev of record.restyled || []) {
+      const hex = getHex(record.pageId, prev.key);
+      const path = hex ? getPathObject(hex.id, hex.type) : null;
+      if (!path) {
+        continue;
+      }
+      setPathStyle(path, { fill: prev.fill, stroke: prev.stroke, stroke_width: prev.strokeWidth });
+      if (Number.isInteger(prev.maxDistance)) {
+        hex.maxDistance = prev.maxDistance;
+      } else {
+        delete hex.maxDistance;
+      }
+      if (prev.glimpsed) {
+        hex.glimpsed = true;
+      }
+      restored++;
+    }
+    return restored;
+  }
+
+  /**
+   * Shows the location icons a fill hid, and marks them again when they were
+   * waiting for a fill.
+   *
+   * @param {object} record Fill record.
+   * @returns {void}
+   */
+  function undoHiddenIcons(record) {
+    for (const { id, layer, pending } of record.icons || []) {
+      const token = getObj('graphic', id);
+      if (!token) {
+        continue;
+      }
+      for (const hex of getPageHexes(record.pageId)) {
+        if (hex.iconId === id) {
+          delete hex.iconId;
+          delete hex.iconLayer;
+        }
+      }
+      token.set('layer', layer || LAYER_TOKEN);
+      // Hiding it used up its Mark Location; mark it again so the next fill hides it
+      if (pending) {
+        setPendingLocation(id, record.pageId);
+      }
+    }
+  }
+
+  /**
    * Reverses the last fill: removes the hexes it created, restores the style
    * of hexes it restyled, returns icons it hid, and redraws the polygons it used.
    *
@@ -12492,62 +12644,15 @@ const HexplorationMod = (() => {
       return { ok: false, reason: 'nothingToUndo' };
     }
     setLastFill(null);
-    const page = getObj('page', record.pageId);
-    if (!page) {
+    if (!getObj('page', record.pageId)) {
       return { ok: false, reason: 'noPage' };
     }
-
-    let removed = 0;
-    for (const { key, id } of record.created || []) {
-      const hex = getHex(record.pageId, key);
-      if (hex && hex.id === id) {
-        removeHex(record.pageId, key, false);
-        removed++;
-      }
-    }
-
-    let restored = 0;
-    for (const prev of record.restyled || []) {
-      const hex = getHex(record.pageId, prev.key);
-      const path = hex ? getPathObject(hex.id, hex.type) : null;
-      if (path) {
-        setPathStyle(path, {
-          fill: prev.fill,
-          stroke: prev.stroke,
-          stroke_width: prev.strokeWidth,
-        });
-        if (Number.isInteger(prev.maxDistance)) {
-          hex.maxDistance = prev.maxDistance;
-        } else {
-          delete hex.maxDistance;
-        }
-        if (prev.glimpsed) {
-          hex.glimpsed = true;
-        }
-        restored++;
-      }
-    }
-
-    for (const { id, layer, pending } of record.icons || []) {
-      const token = getObj('graphic', id);
-      if (token) {
-        for (const hex of getPageHexes(record.pageId)) {
-          if (hex.iconId === id) {
-            delete hex.iconId;
-          }
-        }
-        token.set('layer', layer || LAYER_TOKEN);
-        // Hiding it used up its Mark Location; mark it again so the next fill hides it
-        if (pending) {
-          setPendingLocation(id, record.pageId);
-        }
-      }
-    }
-
+    const removed = undoCreatedHexes(record);
+    const restored = undoRestyledHexes(record);
+    undoHiddenIcons(record);
     for (const props of record.sources || []) {
       recreatePath(props);
     }
-
     return { ok: true, removed, restored, pageId: record.pageId };
   }
 
@@ -12601,22 +12706,16 @@ const HexplorationMod = (() => {
   }
 
   /**
-   * Rebuilds a page's hex list from what is actually on the page:
-   *  - drops records whose path is gone, and label/icon links that are broken;
-   *  - re-files hexes whose cell changed (after calibration);
-   *  - adopts hex-shaped paths the mod does not know about (duplicated pages,
-   *    Legacy games copied to Jumpgate);
-   *  - re-links GM-layer labels and white-tower icons sitting on hexes.
+   * Rescan step 1: checks the stored records against the page. Drops records
+   * whose path is gone and broken label/icon links, and re-files hexes whose
+   * cell changed (after calibration).
    *
    * @param {object} ctx Page context.
-   * @returns {{kept: number, dropped: number, moved: number, adopted: number, labels: number, icons: number}} Counts.
+   * @param {object} counts Counts to update (kept, dropped, moved).
+   * @returns {void}
    */
-  function rescanPage(ctx) {
-    const counts = { kept: 0, dropped: 0, moved: 0, adopted: 0, labels: 0, icons: 0 };
-    const pageData = getPageData(ctx.pageId, true);
-
-    // 1. Check existing records.
-    for (const hex of Object.values(pageData.hexes)) {
+  function rescanRecords(ctx, counts) {
+    for (const hex of Object.values(getPageData(ctx.pageId, true).hexes)) {
       const key = hexKey(hex.row, hex.col);
       const path = getPathObject(hex.id, hex.type);
       if (!path) {
@@ -12631,13 +12730,11 @@ const HexplorationMod = (() => {
       }
       if (hex.iconId && !getHexIcon(hex)) {
         delete hex.iconId;
+        delete hex.iconLayer;
       }
       const cell = matchHexShape(ctx, path);
-      if (
-        cell &&
-        hexKey(cell[0], cell[1]) !== key &&
-        !getHex(ctx.pageId, hexKey(cell[0], cell[1]))
-      ) {
+      const cellKey = cell ? hexKey(cell[0], cell[1]) : key;
+      if (cellKey !== key && !getHex(ctx.pageId, cellKey)) {
         deleteHexRecord(ctx.pageId, key);
         putHex(ctx.pageId, { ...hex, row: cell[0], col: cell[1] });
         counts.moved++;
@@ -12645,8 +12742,17 @@ const HexplorationMod = (() => {
         counts.kept++;
       }
     }
+  }
 
-    // 2. Adopt unknown hex-shaped paths.
+  /**
+   * Rescan step 2: adopts hex-shaped paths the Mod does not know about
+   * (duplicated pages, Legacy games copied to Jumpgate).
+   *
+   * @param {object} ctx Page context.
+   * @returns {number} Number adopted.
+   */
+  function rescanAdoptPaths(ctx) {
+    let adopted = 0;
     for (const path of getPagePaths(ctx.pageId)) {
       const id = path.get('_id');
       if (getHexByPathId(id)) {
@@ -12657,17 +12763,37 @@ const HexplorationMod = (() => {
         continue;
       }
       putHex(ctx.pageId, { id, type: path.get('_type'), row: cell[0], col: cell[1] });
-      counts.adopted++;
+      adopted++;
     }
+    return adopted;
+  }
 
-    // 3. Re-link GM-layer labels sitting on hex centres.
-    const linkedLabels = new Set(
-      getPageHexes(ctx.pageId)
-        .map((hex) => hex.nameId)
+  /**
+   * Returns the IDs a page's hexes link to in one field.
+   *
+   * @param {string} pageId Page ID.
+   * @param {string} field 'nameId' or 'iconId'.
+   * @returns {Set<string>} Linked IDs.
+   */
+  function linkedIds(pageId, field) {
+    return new Set(
+      getPageHexes(pageId)
+        .map((hex) => hex[field])
         .filter(Boolean)
     );
+  }
+
+  /**
+   * Rescan step 3: re-links GM-layer labels sitting on hex centres.
+   *
+   * @param {object} ctx Page context.
+   * @returns {number} Number re-linked.
+   */
+  function rescanLabels(ctx) {
+    const linked = linkedIds(ctx.pageId, 'nameId');
+    let count = 0;
     for (const text of findObjs({ _type: 'text', _pageid: ctx.pageId, layer: LAYER_GM })) {
-      if (linkedLabels.has(text.get('_id'))) {
+      if (linked.has(text.get('_id'))) {
         continue;
       }
       const x = Number(text.get('left'));
@@ -12679,28 +12805,52 @@ const HexplorationMod = (() => {
         repairLabelFont(text);
         hex.nameId = text.get('_id');
         hex.name = String(text.get('text') || '').trim() || hex.name;
-        counts.labels++;
+        count++;
       }
     }
+    return count;
+  }
 
-    // 4. Re-link hidden white-tower icons.
-    const linkedIcons = new Set(
-      getPageHexes(ctx.pageId)
-        .map((hex) => hex.iconId)
-        .filter(Boolean)
-    );
+  /**
+   * Rescan step 4: re-links hidden white-tower icons.
+   *
+   * @param {object} ctx Page context.
+   * @returns {number} Number re-linked.
+   */
+  function rescanIcons(ctx) {
+    const linked = linkedIds(ctx.pageId, 'iconId');
+    let count = 0;
     for (const token of findObjs({ _type: 'graphic', _pageid: ctx.pageId, layer: LAYER_GM })) {
-      if (linkedIcons.has(token.get('_id')) || !tokenHasMarker(token, LOCATION_MARKER)) {
+      if (linked.has(token.get('_id')) || !tokenHasMarker(token, LOCATION_MARKER)) {
         continue;
       }
       const [row, col] = pixelToHex(ctx.grid, token.get('left'), token.get('top'));
       const hex = getHex(ctx.pageId, hexKey(row, col));
       if (hex && !hex.iconId) {
         hex.iconId = token.get('_id');
-        counts.icons++;
+        count++;
       }
     }
+    return count;
+  }
 
+  /**
+   * Rebuilds a page's hex list from what is actually on the page:
+   *  - drops records whose path is gone, and label/icon links that are broken;
+   *  - re-files hexes whose cell changed (after calibration);
+   *  - adopts hex-shaped paths the mod does not know about (duplicated pages,
+   *    Legacy games copied to Jumpgate);
+   *  - re-links GM-layer labels and white-tower icons sitting on hexes.
+   *
+   * @param {object} ctx Page context.
+   * @returns {{kept: number, dropped: number, moved: number, adopted: number, labels: number, icons: number}} Counts.
+   */
+  function rescanPage(ctx) {
+    const counts = { kept: 0, dropped: 0, moved: 0, adopted: 0, labels: 0, icons: 0 };
+    rescanRecords(ctx, counts);
+    counts.adopted = rescanAdoptPaths(ctx);
+    counts.labels = rescanLabels(ctx);
+    counts.icons = rescanIcons(ctx);
     return counts;
   }
 
@@ -12795,7 +12945,8 @@ const HexplorationMod = (() => {
   function table(headings, rows) {
     const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
     const body = rows
-      .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
+      .map((cells) => cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join(''))
+      .map((cellsHtml) => `<tr>${cellsHtml}</tr>`)
       .join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
@@ -12837,7 +12988,10 @@ const HexplorationMod = (() => {
     const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
     const raw = (key) => tRaw(`handout.${key}`, lang);
     const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
-    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+    const section = (key, body) => {
+      const heading = h(`${key}.heading`);
+      return `<h2 style="${STYLE.h2}">${heading}</h2>${body}`;
+    };
 
     const commands = [
       ['', 'menu'],
@@ -12919,8 +13073,11 @@ const HexplorationMod = (() => {
   function buildDeckHtml(locale) {
     const lang = getLocale(locale);
     const tr = (key, vars) => t(key, lang, vars);
-    const btn = (key, cmd, dark = false) =>
-      `<a href="${escapeHtml(`${COMMAND} ${cmd}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
+    const btn = (key, cmd, dark = false) => {
+      const command = `${COMMAND} ${cmd}`.trim();
+      const label = tr(`buttons.${key}`);
+      return `<a href="${escapeHtml(command)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
+    };
     const group = (titleKey, descKey, buttons) =>
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 
@@ -13183,6 +13340,30 @@ const HexplorationMod = (() => {
   }
 
   /**
+   * Reveals (or glimpses) a covered cell seen from an origin cell, when line of
+   * sight allows.
+   *
+   * @param {object} ctx Page context.
+   * @param {number[]} origin [row, col] the token is in.
+   * @param {number[]} cell [row, col] to look at.
+   * @param {object} settings Effective page settings.
+   * @returns {boolean} True when the hex changed.
+   */
+  function seeCell(ctx, origin, cell, settings) {
+    const key = hexKey(cell[0], cell[1]);
+    if (!getHex(ctx.pageId, key)) {
+      return false;
+    }
+    if (settings.lineOfSight && isBlocked(ctx, origin, cell)) {
+      return false;
+    }
+    const distance = hexDistance(ctx.grid, origin, cell);
+    return settings.revealMode === 'glimpse'
+      ? glimpseHex(ctx, key, distance)
+      : revealHex(ctx, key, settings, { distance });
+  }
+
+  /**
    * Reveals around a list of origin cells using the page's settings.
    *
    * @param {object} ctx Page context.
@@ -13197,19 +13378,7 @@ const HexplorationMod = (() => {
         changed++;
       }
       for (const cell of hexesWithin(ctx.grid, origin[0], origin[1], settings.revealDistance)) {
-        const key = hexKey(cell[0], cell[1]);
-        if (!getHex(ctx.pageId, key)) {
-          continue;
-        }
-        if (settings.lineOfSight && isBlocked(ctx, origin, cell)) {
-          continue;
-        }
-        const distance = hexDistance(ctx.grid, origin, cell);
-        const done =
-          settings.revealMode === 'glimpse'
-            ? glimpseHex(ctx, key, distance)
-            : revealHex(ctx, key, settings, { distance });
-        if (done) {
+        if (seeCell(ctx, origin, cell, settings)) {
           changed++;
         }
       }
@@ -13357,7 +13526,8 @@ const HexplorationMod = (() => {
    * @returns {void}
    */
   function done(playerId, key, vars) {
-    whisper(playerId, SCRIPT_NAME, `<div>${escapeHtml(tr(`messages.${key}`, vars))}</div>`);
+    const text = escapeHtml(tr(`messages.${key}`, vars));
+    whisper(playerId, SCRIPT_NAME, `<div>${text}</div>`);
   }
 
   /**
@@ -13659,9 +13829,10 @@ const HexplorationMod = (() => {
     }
     const count = getPageHexes(ctx.pageId).length;
     if (args[1] !== 'confirm') {
+      const confirmCommand = `${COMMAND} reset page confirm`;
       whisper(msg.playerid, tr('titles.confirm'), [
         `<div>${escapeHtml(tr('messages.confirmReset', { count, page: ctx.page.get('name') }))}</div>`,
-        `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.confirmReset'), `${COMMAND} reset page confirm`)}</div>`,
+        `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.confirmReset'), confirmCommand)}</div>`,
       ]);
       return;
     }
@@ -13899,6 +14070,7 @@ const HexplorationMod = (() => {
   function showMainMenu(playerId) {
     const b = (key, cmd) => buildButton(tr(`buttons.${key}`), `${COMMAND} ${cmd}`);
     const s = (key, cmd) => buildSecondaryButton(tr(`buttons.${key}`), `${COMMAND} ${cmd}`);
+    const namePrompt = `name ?{${tr('prompts.name')}}`;
     whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, [
       buildSectionLabel(tr('menu.draw')),
       `<div>${b('fill', 'fill')}${b('fillInverse', 'fill inverse')}${s('undo', 'undo')}</div>`,
@@ -13906,11 +14078,21 @@ const HexplorationMod = (() => {
       `<div>${b('reveal', 'reveal')}${b('conceal', 'conceal')}${b('explore', 'explore')}</div>`,
       `<div>${s('revealPage', 'reveal page')}${s('resetPage', 'reset page')}</div>`,
       buildSectionLabel(tr('menu.locations')),
-      `<div>${b('mark', 'mark')}${s('unmark', 'unmark')}${b('name', `name ?{${tr('prompts.name')}}`)}</div>`,
+      `<div>${b('mark', 'mark')}${s('unmark', 'unmark')}${b('name', namePrompt)}</div>`,
       buildSectionLabel(tr('menu.tools')),
       `<div>${s('settings', 'set')}${s('pageSettings', 'page')}${s('status', 'status')}</div>`,
       `<div>${s('rescan', 'rescan')}${s('calibrate', 'calibrate')}${s('help', 'help')}</div>`,
     ]);
+  }
+
+  /**
+   * Returns the name of the layer new hexes are drawn on.
+   *
+   * @returns {string} Translated layer name.
+   */
+  function layerInUse() {
+    const layer = getHexLayer() === LAYER_TOKEN ? 'objects' : 'foreground';
+    return tr(`values.hexLayer.${layer}`);
   }
 
   /**
@@ -13937,7 +14119,7 @@ const HexplorationMod = (() => {
     whisper(playerId, tr('titles.settings'), [
       ...rows,
       buildDivider(),
-      `<div style="font-size:0.85em">${escapeHtml(tr('menu.layerInUse', { layer: tr(`values.hexLayer.${getHexLayer() === LAYER_TOKEN ? 'objects' : 'foreground'}`) }))}</div>`,
+      `<div style="font-size:0.85em">${escapeHtml(tr('menu.layerInUse', { layer: layerInUse() }))}</div>`,
       `<div>${buildSecondaryButton(tr('buttons.menu'), COMMAND)}</div>`,
     ]);
   }
@@ -13976,15 +14158,17 @@ const HexplorationMod = (() => {
         tr('buttons.change'),
         `${COMMAND} page set ${key} ${settingQuery(row, effective[key])}`
       );
+      const label = tr(`settings.${key}.label`);
       return buildRow(
-        `${tr(`settings.${key}.label`)}${marker}`,
+        `${label}${marker}`,
         `${escapeHtml(formatValue(key, effective[key]))} ${button}`
       );
     });
+    const clearCommand = `${COMMAND} page clear`;
     whisper(playerId, tr('titles.pageSettings', { page: ctx.page.get('name') }), [
       `<div style="font-size:0.85em">${escapeHtml(tr('menu.pageSettingsHelp'))}</div>`,
       ...rows,
-      `<div>${buildSecondaryButton(tr('buttons.clearOverrides'), `${COMMAND} page clear`)}${buildSecondaryButton(tr('buttons.menu'), COMMAND)}</div>`,
+      `<div>${buildSecondaryButton(tr('buttons.clearOverrides'), clearCommand)}${buildSecondaryButton(tr('buttons.menu'), COMMAND)}</div>`,
     ]);
   }
 
@@ -14006,10 +14190,7 @@ const HexplorationMod = (() => {
     whisper(msg.playerid, tr('titles.status', { page: ctx.page.get('name') }), [
       row('engine', isJumpgate() ? 'Jumpgate' : 'Legacy'),
       row('grid', tr(`values.orientation.${ctx.grid.orientation}`)),
-      row(
-        'layer',
-        tr(`values.hexLayer.${getHexLayer() === LAYER_TOKEN ? 'objects' : 'foreground'}`)
-      ),
+      row('layer', layerInUse()),
       row('hexes', hexes.length),
       row('named', hexes.filter((h) => h.name).length),
       row('icons', hexes.filter((h) => h.iconId).length),
@@ -14052,10 +14233,11 @@ const HexplorationMod = (() => {
       ['help', 'help'],
     ];
     const html = lines
-      .map(
-        ([cmd, key]) =>
-          `<div style="margin:2px 0"><code>${escapeHtml(`${COMMAND} ${cmd}`.trim())}</code><br><span style="font-size:0.85em">${escapeHtml(tr(`help.${key}`))}</span></div>`
-      )
+      .map(([cmd, key]) => {
+        const command = `${COMMAND} ${cmd}`.trim();
+        const description = tr(`help.${key}`);
+        return `<div style="margin:2px 0"><code>${escapeHtml(command)}</code><br><span style="font-size:0.85em">${escapeHtml(description)}</span></div>`;
+      })
       .join('');
     whisper(playerId, tr('titles.help'), [
       html,
