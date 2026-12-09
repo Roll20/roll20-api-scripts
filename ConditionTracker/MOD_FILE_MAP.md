@@ -68,6 +68,7 @@ Scope notes:
 | `src/cleanup.js`              | Manual reconciliation for stale/orphaned state and Turn Tracker rows.                                               |
 | `src/markers.js`              | Marker application/removal helpers with safety checks for shared marker usage.                                      |
 | `src/macros.js`               | Macro install/update/reinstall logic for GM convenience macros.                                                     |
+| `src/api.js`                  | The `ConditionTracker` object for other Mods: `apply`, `remove`, `getConditions` (and `addCondition`).              |
 | `src/chat.js`                 | Chat rendering primitives for cards, tables, buttons, warnings/errors, and whispers.                                |
 | `src/i18n.js`                 | Locale normalization, translation lookup, fallback handling, locale direction, and localized language names.        |
 | `src/locales/`                | Locale metadata and one translation module per supported Roll20 account language.                                   |

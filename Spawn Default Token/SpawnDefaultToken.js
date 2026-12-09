@@ -4,6 +4,7 @@
     Description of of syntax:
     !Spawn {{
       --name|        < charName >    //(REQUIRED) name of the character whose target we want to spawn
+      --ids|         < tokenID,tokenID... >          //GM or Mods only. Use these token IDs in place of the selected token(s), e.g. when another Mod (It's a Trap!, a macro Mod) sends the command. Commas or spaces between IDs
       --targets|     < #, optional text >           //Destination override. Instead of using selected token(s) as origin, use target token(s). If commas are to be included in Text, use replacement value %comma%
       --qty|         < # >           //How many tokens to spawn at each origin point. DEFAULT =
       --offset|	 < #,# >         //X,Y pos or neg shift in position of the spawn origin point(s) relative to the origin token(s), in number of SQUARES 
@@ -17,7 +18,7 @@
                                             //'burst #'    : An expanding diagonal distribution of tokens starting "#" squares from the 4 origin token corners. Large qty will form an "X" pattern
                                             //'cross #'    : "evenly" distributed vert/horiz qty, starting directly above origin by # squares. Large qty will form a "+" pattern
                                             //'random,rand #' : randomly populates tokens within a (# by #) square grid
-      --size|        < #,# >                //DEFAULT = 1,1 (X,Y) - How many SQUARES wide and tall are the spawned tokens?
+      --size|        < #,# >                //DEFAULT = the default token's own size (1,1 if it has none) - How many SQUARES wide and tall are the spawned tokens? Use --size|1 for the old 1x1 behaviour
       --side|        < # or rand>           //DEFAULT = 1. Sets the side of a rollable table token. 
                                                     // #              : Sets the side of all spawned tokens to "#"
                                                     // 'rand,random'  : Each spawned token will be set to a random side
@@ -61,7 +62,8 @@
       --layer| < object/token/map/gm >                  //DEFAULT = token(s) spawn on the same layer as the selected token(s). May explicitly set to spawn on a different layer.
       --tokenName| < some name >                        //optional override for the token name - allows token name to be different than the character name
       --controlledby| <optional +> <comma-delimited list of playerIDs or displayNames>   //adds or replaces the  controlledby property of the CHARACTER SHEET defined by the --name command
-      --tokenProps|<prop1:val1,prop2:val2...>           //sets various token properties. Valid properties include:
+      --tokenProps|<prop1:val1,prop2:val2...>           //sets various token properties. Use %comma% for a comma inside a value; values may contain colons.
+                                                        //On/off properties (showname, showplayers_*, fliph...) take true/yes/1 or false/no/0. Valid properties include:
                                                             name,statusmarkers,bar1_value,bar1_max,bar2_value,bar2_max,bar3_value,bar3_max,top,left,
                                                             width,height,rotation,layer,aura1_radius,aura1_color,aura2_radius,aura2_color,aura1_square,
                                                             aura2_square,tint_color,light_radius,light_dimradius,light_angle,light_losangle,light_multiplier,
@@ -84,19 +86,34 @@
 var API_Meta = API_Meta || {};
 API_Meta.Spawn = { offset: Number.MAX_SAFE_INTEGER, lineCount: -1 };
 {
-    try { throw new Error(''); } catch (e) { API_Meta.Spawn.offset = (parseInt(e.stack.split(/\n/)[1].replace(/^.*:(\d+):.*$/, '$1'), 10) - (71)); }
+    try { throw new Error(''); } catch (e) { API_Meta.Spawn.offset = (parseInt(e.stack.split(/\n/)[1].replace(/^.*:(\d+):.*$/, '$1'), 10) - (73)); }
 }
 //        log(`Spawn Offset: ${API_Meta.Spawn.offset}`);
 
 const SpawnDefaultToken = (() => {
     
     const scriptName = "SpawnDefaultToken";
-    const version = '0.26';
+    const version = '0.27';
     var gridSize = 70;  //this may be updated based on page settings 
     
     //an array of token properties which may be set for Spawned tokens
-	var tokenAttributes = ['name','statusmarkers','bar1_value','bar1_max','bar2_value','bar2_max','bar3_value','bar3_max','top','left','width','height','rotation','layer','aura1_radius','aura1_color','aura2_radius','aura2_color','aura1_square','aura2_square','tint_color','light_radius','light_dimradius','light_angle','light_losangle','light_multiplier','light_otherplayers','light_hassight','flipv','fliph','bar1_link','bar2_link','bar3_link','layer','isdrawing','name','gmnotes','showname','showplayers_name','showplayers_bar1','showplayers_bar2','showplayers_bar3','showplayers_aura1','showplayers_aura2','playersedit_name','playersedit_bar1','playersedit_bar2','playersedit_bar3','playersedit_aura1','playersedit_aura2','lastmove','tooltip','show_tooltip','adv_fow_view_distance','has_bright_light_vision','has_night_vision','night_vision_distance','emits_bright_light','bright_light_distance','emits_low_light','low_light_distance','has_limit_field_of_vision',' limit_field_of_vision_center',' limit_field_of_vision_total',' has_limit_field_of_night_vision',' limit_field_of_night_vision_center',' limit_field_of_night_vision_total',' has_directional_bright_light','directional_bright_light_center','directional_bright_light_total','has_directional_dim_light','directional_dim_light_center','directional_dim_light_total','bar_location','compact_bar','light_sensitivity_multiplier','night_vision_effect','lightColor'];
-	
+	var tokenAttributes = ['name','statusmarkers','bar1_value','bar1_max','bar2_value','bar2_max','bar3_value','bar3_max','top','left','width','height','rotation','layer','aura1_radius','aura1_color','aura2_radius','aura2_color','aura1_square','aura2_square','tint_color','light_radius','light_dimradius','light_angle','light_losangle','light_multiplier','light_otherplayers','light_hassight','flipv','fliph','bar1_link','bar2_link','bar3_link','layer','isdrawing','name','gmnotes','showname','showplayers_name','showplayers_bar1','showplayers_bar2','showplayers_bar3','showplayers_aura1','showplayers_aura2','playersedit_name','playersedit_bar1','playersedit_bar2','playersedit_bar3','playersedit_aura1','playersedit_aura2','lastmove','tooltip','show_tooltip','adv_fow_view_distance','has_bright_light_vision','has_night_vision','night_vision_distance','emits_bright_light','bright_light_distance','emits_low_light','low_light_distance','has_limit_field_of_vision','limit_field_of_vision_center','limit_field_of_vision_total','has_limit_field_of_night_vision','limit_field_of_night_vision_center','limit_field_of_night_vision_total','has_directional_bright_light','directional_bright_light_center','directional_bright_light_total','has_directional_dim_light','directional_dim_light_center','directional_dim_light_total','bar_location','compact_bar','light_sensitivity_multiplier','night_vision_effect','lightColor'];
+		//token properties that are true/false. Values such as "0", "false" or "no" must turn these off
+	var booleanAttributes = ['aura1_square','aura2_square','light_otherplayers','light_hassight','flipv','fliph','isdrawing','showname','showplayers_name','showplayers_bar1','showplayers_bar2','showplayers_bar3','showplayers_aura1','showplayers_aura2','playersedit_name','playersedit_bar1','playersedit_bar2','playersedit_bar3','playersedit_aura1','playersedit_aura2','show_tooltip','has_bright_light_vision','has_night_vision','emits_bright_light','emits_low_light','has_limit_field_of_vision','has_limit_field_of_night_vision','has_directional_bright_light','has_directional_dim_light','compact_bar'];
+
+	//Splits "prop:value" at the FIRST colon only, so values may contain colons (URLs, custom status markers "name::id", times)
+	//  and converts true/false properties to booleans
+	const parseTokenProp = function (pair) {
+	    let i = pair.indexOf(':');
+	    let prop = pair.substring(0, i).trim();
+	    let val = pair.substring(i + 1);
+	    if (booleanAttributes.includes(prop)) {
+	        let v = val.trim().toLowerCase();
+	        val = !(v === '' || v === '0' || v === 'false' || v === 'no' || v === 'off');
+	    }
+	    return {prop: prop, val: val};
+	};
+
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
         //Due to a bug in the API, if a @{target|...} is supplied, the API does not acknowledge msg.selected anymore
         //This code block helps enable the user to pass both selected and target info into the script
@@ -359,10 +376,9 @@ const SpawnDefaultToken = (() => {
             if (tokenPropValPairs) {
                 tokenPropValPairs.forEach(pair => {
                     if (pair.indexOf(':') !== -1) {
-                        let pairArr = pair.split(":")
-                        let prop = pairArr[0].trim();
-                        if (tokenAttributes.includes(prop)) {
-                            baseObj[prop] = pairArr[1];
+                        let pv = parseTokenProp(pair);
+                        if (tokenAttributes.includes(pv.prop)) {
+                            baseObj[pv.prop] = pv.val;
                         }
                     }
                 });
@@ -443,13 +459,23 @@ const SpawnDefaultToken = (() => {
         return character;
     };
     
-    //returns character object for given name
-    const getCharacterFromName = function (charName) {
-        let character = findObjs({
+    //returns every character with the given name (case-insensitive). If none match exactly,
+    //  ignores spaces at either end of the journal names (e.g. "Goblin " in the journal)
+    const getCharactersByName = function (charName) {
+        let chars = findObjs({
             _type: 'character',
             name: charName
-        }, {caseInsensitive: true})[0];
-        return character;
+        }, {caseInsensitive: true});
+        if (chars.length === 0) {
+            let want = charName.trim().toLowerCase();
+            chars = findObjs({_type: 'character'}).filter(c => (c.get('name') || '').trim().toLowerCase() === want);
+        }
+        return chars;
+    };
+
+    //returns character object for given name
+    const getCharacterFromName = function (charName) {
+        return getCharactersByName(charName)[0];
     };
     
     //returns ability object for given characterID and ability name
@@ -804,6 +830,9 @@ const SpawnDefaultToken = (() => {
                         case "targets":
                             //ignore this cmd from the original message, we already obtained targets from processing the api-generated chat button call 
                             break;
+                        case "ids":
+                            //token IDs used in place of selected tokens. Already handled in handleInput
+                            break;
                         case "name":
                             data.spawnName = param;
                             break;
@@ -840,6 +869,7 @@ const SpawnDefaultToken = (() => {
                             data.currentSide = parseInt(param) || param;
                             break;
                         case "size":
+                            data.userSize = true;
                             let sizes = param.split(',');
                             data.sizeX = parseFloat(sizes[0]);              //wil convert to pixels later
                             if (sizes.length > 1) {
@@ -983,10 +1013,9 @@ const SpawnDefaultToken = (() => {
                         case "tokenprops":
                         case "tokenprop":
                             data.tokenPropValPairs = param.split(',');
-                            data.tokenPropValPairs = data.tokenPropValPairs.map(s => s.replace('%comma%',','));
+                            data.tokenPropValPairs = data.tokenPropValPairs.map(s => s.replace(/%comma%/g,','));    //every %comma%, not just the first
                             data.tokenPropValPairs.forEach(pair => {
-                                let pairArr = pair.split(':');
-                                let prop = pairArr[0].trim();
+                                let prop = pair.split(':')[0].trim();
                                 if (!tokenAttributes.includes(prop)) {
                                     retVal.push('Invalid token attribute requested (' + prop + ')');
                                 }
@@ -1487,6 +1516,10 @@ const SpawnDefaultToken = (() => {
                 retVal.push(validObj);
                 return retVal;
             }
+            let sameName = getCharactersByName(data.spawnName).length;
+            if (sameName > 1) {
+                sendChat('SpawnAPI',`/w "${data.who}" `+ 'Warning: ' + sameName + ' characters are named "' + data.spawnName + '". Spawning from one of them; rename the others to choose.');
+            }
             
             //potentially update the controlledby property of the character sheet to be spawned
             if (charControlledBy.length > 0) {
@@ -1520,6 +1553,20 @@ const SpawnDefaultToken = (() => {
             //get defaulttoken for SpawnObj, then start spawning with the assembled options 
             //  NOTE: this runs asynchronously, so calling the spawn function from within callback
                 spawnObj.get("_defaulttoken", function(defaultToken) {
+                    //Without --size, spawn at the size saved in the default token (as dragging it from the journal would)
+                    let spawnW = data.sizeX;
+                    let spawnH = data.sizeY;
+                    if (!data.userSize) {
+                        try {
+                            let dt = JSON.parse(defaultToken);
+                            if (parseFloat(dt.width) > 0 && parseFloat(dt.height) > 0) {
+                                spawnW = parseFloat(dt.width);
+                                spawnH = parseFloat(dt.height);
+                            }
+                        } catch (e) {
+                            //no usable default token: spawnTokenAtXY reports it
+                        }
+                    }
                     let iteration = 0
                     for (o = 0; o < data.originToks.length; o++) {
                         for (q = 0; q < data.qty; q++) {
@@ -1530,7 +1577,7 @@ const SpawnDefaultToken = (() => {
                                     spawnFx(data.spawnX[iteration], data.spawnY[iteration], data.fx, data.spawnPageID);
                                 }
                                 //Spawn the token!
-                                spawnTokenAtXY(data.who, defaultToken, data.spawnPageID, data.spawnLayer, data.spawnX[iteration], data.spawnY[iteration], data.currentSide, data.sizeX, data.sizeY, data.zOrder, data.lightRad, data.lightDim, data.mook, data.UDL, data.bar1Val, data.bar1Max, data.bar1Link, data.bar2Val, data.bar2Max, data.bar2Link, data.bar3Val, data.bar3Max, data.bar3Link, data.expandIterations, data.expandDelay, data.destroySpawnWhenDone, data.angle, data.isDrawing, data.tokenName, data.tooltip, data.tokenPropValPairs);
+                                spawnTokenAtXY(data.who, defaultToken, data.spawnPageID, data.spawnLayer, data.spawnX[iteration], data.spawnY[iteration], data.currentSide, spawnW, spawnH, data.zOrder, data.lightRad, data.lightDim, data.mook, data.UDL, data.bar1Val, data.bar1Max, data.bar1Link, data.bar2Val, data.bar2Max, data.bar2Link, data.bar3Val, data.bar3Max, data.bar3Link, data.expandIterations, data.expandDelay, data.destroySpawnWhenDone, data.angle, data.isDrawing, data.tokenName, data.tooltip, data.tokenPropValPairs);
                                 
                             } else {
                                 log("off the map!");
@@ -1603,7 +1650,8 @@ const SpawnDefaultToken = (() => {
                  
                 let action = abilityObj.get("action");
                 //log(action);
-                sendChat(data.who, action);
+                //a command sent by another Mod has no player to speak as
+                sendChat(data.fromAPI ? 'SpawnAPI' : data.who, action);
             }
         
             return retVal;
@@ -1635,11 +1683,32 @@ const SpawnDefaultToken = (() => {
     //          PRIMARY MESSAGE HANDLER
     ////////////////////////////////////////////////////////////////////////////////////////
     const handleInput = function(msg) {
+        var whoDat = 'gm';      //who to whisper replies to. The GM until we know the caller
+        var fromAPI = false;    //true when another Mod sent the command
+        var idList = [];        //token IDs from --ids, used in place of selected tokens
         try {
             if(msg.type=="api" && msg.content.indexOf("!Spawn") === 0 ) {
-                whoDat = getObj('player',msg.playerid).get('_displayname');
-                //only a valid call if token(s) have been selected, or if the api was called from the script-generated chat button using the "memento" registry
-                if (msg.selected === undefined && msg.content.indexOf("memento") === -1 ) {
+                //Commands sent by another Mod (e.g. It's a Trap!) have playerid 'API' and no player object. Reply to the GM instead
+                fromAPI = (msg.playerid === 'API');
+                let player = fromAPI ? undefined : getObj('player',msg.playerid);
+                whoDat = player ? player.get('_displayname') : 'gm';
+
+                //Optional --ids|id,id... uses those tokens in place of the selected token(s). GM or Mods only, since it reaches any token
+                let idsArg = parseArgs({content: msg.content}).find(c=>'ids' === c.cmd);
+                if (idsArg) {
+                    if (!fromAPI && !playerIsGM(msg.playerid)) {
+                        sendChat('SpawnAPI',`/w "${whoDat}" `+ 'Only the GM or another Mod may use --ids');
+                        return;
+                    }
+                    idList = (idsArg.params || '').split(/[\s,]+/).filter(id => id && getObj('graphic', id));
+                    if (idList.length === 0) {
+                        sendChat('SpawnAPI',`/w "${whoDat}" `+ 'No tokens found for --ids|' + (idsArg.params || '').trim());
+                        return;
+                    }
+                }
+
+                //only a valid call if token(s) have been selected or passed with --ids, or if the api was called from the script-generated chat button using the "memento" registry
+                if (msg.selected === undefined && idList.length === 0 && msg.content.indexOf("memento") === -1 ) {
                     sendChat('SpawnAPI',`/w "${whoDat}" `+ 'You must select a token to proceed');
                     return;
                 }
@@ -1650,8 +1719,9 @@ const SpawnDefaultToken = (() => {
                     // data object hoisted for use in functions above
                 var data = {
                     who: whoDat,        //Who called the script
+                    fromAPI: fromAPI,   //Was the command sent by another Mod?
                     spawnName: "",      //name of the target to spawn
-                    validArgs: "name, qty, targets, placement, force, offset, sheet, ability, side, size, order, light, mook, fx, bar1, bar2, bar3, expand, deleteSource, deleteTarget, resizeSource, resizeTarget, rotation, layer",    //list of valid user commands for error message
+                    validArgs: "name, ids, qty, targets, placement, force, offset, sheet, ability, side, size, order, light, mook, fx, bar1, bar2, bar3, expand, deleteSource, deleteTarget, resizeSource, resizeTarget, rotation, layer",    //list of valid user commands for error message
                     qty: 1,             //how many tokens to spawn at each origin
                     //tokenIDs and objects
                     originToks: [],     //array of token objects to be used as reference point(s) for spawn location(s). 
@@ -1688,6 +1758,7 @@ const SpawnDefaultToken = (() => {
                     currentSide: -999,  //sets the side of a rollable table token
                     sizeX: 1,          //sets the size of token (will be converted to pixels based on pege grid size)
                     sizeY: 1,              //--Defaults to 1x1 square. (NOTE: user inputs in squares and gets converted to pixels)
+                    userSize: false,       //true when --size was given. Otherwise the default token's own size is used (1x1 if it has none)
                     zOrder: "toFront",  //Default z-order
                     lightRad: -999,     //Optional change the emitted light characteristics --> light_radius
                     lightDim: -999,     //Optional change the emitted light characteristics --> light_dimradius
@@ -1741,6 +1812,7 @@ const SpawnDefaultToken = (() => {
                 let targ = args.find(c=>'targets' === c.cmd);
                 if (targ) { // USER REQUESTING TARGETS CASE
                     // if --targets was specified, find the number of targets to get and whisper a button to the caller
+                    msg.spawnIds = idList;  //keep any --ids for when the button is clicked
                     let mid = store(msg);
                     
                     let splits = targ.params.split(',');
@@ -1775,10 +1847,18 @@ const SpawnDefaultToken = (() => {
                             });
                             
                             //assign selectedIDs to params (extracted from old message)
-                            oldMsg.selected.forEach((sel) => {
+                            (oldMsg.selected || []).forEach((sel) => {
                                 data.selectedIDs.push(sel["_id"]);
                             });
+                            //or the token IDs it passed with --ids
+                            (oldMsg.spawnIds || []).forEach((id) => {
+                                data.selectedIDs.push(id);
+                            });
                         } 
+                    } else if (idList.length > 0) {  // NO OLD MESSAGE -- token IDs were passed with --ids (e.g. by another Mod)
+                        idList.forEach((id) => {
+                            data.selectedIDs.push(id);
+                        });
                     } else {  // NO OLD MESSAGE -- this is a singular api call, using only "selected" token (no targets)  
                         //assign selectedIDs to data object directly from the one (and only) call to the script
                         msg.selected.forEach((sel) => {
@@ -1802,7 +1882,8 @@ const SpawnDefaultToken = (() => {
             }
         }
         catch(err) {
-          sendChat('SpawnAPI',`/w "${data.who}" `+ 'Unhandled exception: ' + err.message);
+          //data may not exist yet if the error came before it was built
+          sendChat('SpawnAPI',`/w "${whoDat}" `+ 'Unhandled exception: ' + err.message);
         }
     };
     

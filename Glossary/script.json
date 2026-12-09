@@ -1,0 +1,15 @@
+{
+  "name": "Glossary",
+  "script": "Glossary.js",
+  "version": "1.0.0",
+  "description": "# Glossary\n\nRules lookups for D&D 2024 (5.5e) games, based on the terms that just came up in chat. Glossary watches chat for rules terms such as Prone, Grappled, Difficult Terrain, Opportunity Attack or Topple, and keeps a short list of the latest ones. Anyone at the table can open that list and have a definition whispered to them.\n\nThe definitions come from a GM-only handout the script builds on first run from the System Reference Document 5.2.1: the Rules Glossary plus weapon properties and weapon masteries. The GM can edit the handout, switch terms on or off, and add homebrew entries.\n\n---\n\n## Using it\n\n- `!gloss` (or `!glossary`) whispers a menu of the latest terms that appeared in messages you could see. Hover a term for its first sentence; click it for the full definition.\n- References to other entries inside a definition are links.\n- **A–Z** opens a dropdown of every term. **Find** searches term names.\n- Where a Sage Advice Compendium ruling clarifies a rule, the definition ends with a short note linking to it on D&D Beyond.\n\nWhispers stay private: a player's menu only lists terms from messages that player could see.\n\n## For the GM\n\nThe gear in the menu's title bar opens a configuration menu: recent hits with a button to stop detecting each, a list of changed terms with on/off/reset buttons, the capital-letter rule, player access, whether players can share definitions to chat, list sizes, and a button to rebuild the handout from the default text. The **?** opens the help handout.\n\nIf Condefinition is installed, the menu also has a **Conditions** button that runs its report on the selected tokens.\n\n## The Glossary handout\n\nEach entry is a Heading 3 with the term (and optional category in parentheses), an optional line of other forms to detect, an `on`/`off` line, and the definition. The script reloads the handout when it changes and tells the GM about anything it can't read. Each term's heading can be dragged onto the map as a pin.\n\n## Main commands\n\n- `!gloss` — the recent-terms menu\n- `!gloss --term Name` — whisper a definition\n- `!gloss --index` — the A–Z menu\n- `!gloss --find text` — find terms\n- `!gloss --config` — configuration menu (GM)\n- `!gloss --help` — help handout (GM)\n\n---\n\nThis work includes material from the System Reference Document 5.2.1 (\"SRD 5.2.1\") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+  "authors": "Keith Curtis",
+  "roll20userid": "162065",
+  "dependencies": [],
+  "patreon": "https://www.patreon.com/c/KeithCurtis",
+  "modifies": {
+    "handout": "read,write"
+  },
+  "conflicts": [],
+  "previousversions": []
+}

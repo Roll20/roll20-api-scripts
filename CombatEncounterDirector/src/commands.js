@@ -12,8 +12,10 @@ import {
   SCRIPT_NAME,
   SCRIPT_VERSION,
   VALID_AC_BARS,
+  VALID_CLEAR_BLOOD,
   VALID_HP_BARS,
 } from './constants.js';
+import { bloodInstalled, clearBlood, countBlood } from './blood.js';
 import {
   hideSelectedTokens,
   moveSelectedToLayer,
@@ -56,7 +58,6 @@ import {
   applyScalingToSelected,
   isValidPartyPreset,
   parseAcModifier,
-  parseDamagePercent,
   parseHpPercent,
   parsePartySize,
   resolvePartyPreset,
@@ -71,31 +72,37 @@ import {
   setLastReinforcementIds,
 } from './state.js';
 import { getSelectedTokens } from './tokens.js';
-import { escapeHtml, formatMod, getGraphicToken, getPlayerPageId } from './utils.js';
+import {
+  escapeHtml,
+  formatMod,
+  getGmPlayerIds,
+  getGraphicToken,
+  getPlayerPageId,
+} from './utils.js';
 
 // ---------------------------------------------------------------------------
 // Pending scaling state (per-player session state — not persisted)
 // ---------------------------------------------------------------------------
 
-/** @type {Map<string, { hp: number, ac: number, damage: number }>} */
+/** @type {Map<string, { hp: number, ac: number }>} */
 const pendingScaling = new Map();
 
 /**
- * Returns the pending scaling profile for a player, defaulting to 100/0/100.
+ * Returns the pending scaling profile for a player, defaulting to 100/0.
  *
  * @param {string} playerId Player ID.
- * @returns {{ hp: number, ac: number, damage: number }} Pending scaling.
+ * @returns {{ hp: number, ac: number }} Pending scaling.
  */
 function getPendingScaling(playerId) {
-  return pendingScaling.get(playerId) || { hp: 100, ac: 0, damage: 100 };
+  return pendingScaling.get(playerId) || { hp: 100, ac: 0 };
 }
 
 /**
  * Updates one or more fields in the pending scaling profile for a player.
  *
  * @param {string} playerId Player ID.
- * @param {object} updates Partial update ({ hp, ac, damage }).
- * @returns {{ hp: number, ac: number, damage: number }} Updated pending scaling.
+ * @param {object} updates Partial update ({ hp, ac }).
+ * @returns {{ hp: number, ac: number }} Updated pending scaling.
  */
 function updatePendingScaling(playerId, updates) {
   const current = getPendingScaling(playerId);
@@ -117,6 +124,77 @@ function locale() {
 // Entry point
 // ---------------------------------------------------------------------------
 
+// The player ID Roll20 gives chat messages sent by other Mods.
+const API_PLAYER_ID = 'API';
+
+// Commands other Mods (traps, tasks, cards) may send. They change tokens the
+// Mod names with --ids; settings, handouts and menus stay with the GM.
+const MOD_COMMANDS = new Set([
+  'scale',
+  'boss',
+  'reinforce',
+  'layer',
+  'hide',
+  'reveal',
+  'position',
+  'encounter',
+  'reset',
+  'blood',
+]);
+
+/**
+ * Takes `--ids id1,id2` (or `--ids id1 id2`) out of the arguments.
+ *
+ * @param {string[]} args Command arguments.
+ * @returns {{args: string[], ids: string[]|null}} The other arguments, and the IDs when given.
+ */
+export function takeIds(args) {
+  const at = args.indexOf('--ids');
+  if (at === -1) {
+    return { args, ids: null };
+  }
+  let end = at + 1;
+  while (end < args.length && !args[end].startsWith('--')) {
+    end++;
+  }
+  const ids = args
+    .slice(at + 1, end)
+    .flatMap((a) => a.split(','))
+    .map((a) => a.trim())
+    .filter(Boolean);
+  return { args: [...args.slice(0, at), ...args.slice(end)], ids };
+}
+
+/**
+ * Checks who sent a command and works out what to run.
+ *
+ * A GM may send any command. Another Mod (Roll20 gives its messages the
+ * player ID "API") may send the token commands in MOD_COMMANDS; their replies
+ * are whispered to the first GM. `--ids` names the tokens in place of the
+ * selection, so a Mod (which has no selection) can say which tokens to change.
+ *
+ * @param {object} msg Roll20 chat message.
+ * @param {string} prefix The command word that was used.
+ * @returns {{msg: object, args: string[], playerId: string}|null} What to run, or null to ignore it.
+ */
+export function prepareCommand(msg, prefix) {
+  const fromMod = msg.playerid === API_PLAYER_ID;
+  if (!fromMod && !playerIsGM(msg.playerid)) {
+    return null;
+  }
+  const words = (msg.content || '').slice(prefix.length).trim().split(/\s+/).filter(Boolean);
+  const { args, ids } = takeIds(words);
+  if (fromMod && !MOD_COMMANDS.has(args[0])) {
+    log(
+      `[${SCRIPT_NAME}] Ignored "${prefix} ${args[0] || ''}" from a Mod: only token commands are accepted from Mods.`
+    );
+    return null;
+  }
+  const playerId = fromMod ? getGmPlayerIds()[0] || msg.playerid : msg.playerid;
+  const routed = ids ? { ...msg, selected: ids.map((id) => ({ _id: id, _type: 'graphic' })) } : msg;
+  return { msg: routed, args, playerId };
+}
+
 /**
  * Handles incoming chat messages, routing !ced commands to sub-handlers.
  *
@@ -133,15 +211,14 @@ export function handleInput(msg) {
     return;
   }
 
-  if (!playerIsGM(msg.playerid)) {
+  const prepared = prepareCommand(msg, COMMAND);
+  if (!prepared) {
     return;
   }
-
-  const args = rawContent.slice(COMMAND.length).trim().split(/\s+/).filter(Boolean);
-  const playerId = msg.playerid;
+  const { args, playerId } = prepared;
 
   try {
-    routeCommand(msg, args, playerId);
+    routeCommand(prepared.msg, args, playerId);
   } catch (error) {
     log(`[${SCRIPT_NAME}] Command error: ${error.message}`);
     whisperError(
@@ -180,11 +257,11 @@ export function handleLegacyInput(msg) {
     return;
   }
 
-  if (!playerIsGM(msg.playerid)) {
+  const prepared = prepareCommand(msg, LEGACY_COMMAND);
+  if (!prepared) {
     return;
   }
-
-  const playerId = msg.playerid;
+  const { args, playerId } = prepared;
 
   // Detect whether the Director community mod is also loaded by checking its
   // known state namespace.  We intentionally access the global `state` object
@@ -202,10 +279,8 @@ export function handleLegacyInput(msg) {
   }
 
   // No conflict — forward to the normal router as a transparent alias.
-  const args = rawContent.slice(LEGACY_COMMAND.length).trim().split(/\s+/).filter(Boolean);
-
   try {
-    routeCommand(msg, args, playerId);
+    routeCommand(prepared.msg, args, playerId);
   } catch (error) {
     log(`[${SCRIPT_NAME}] Legacy command error: ${error.message}`);
     whisperError(
@@ -260,6 +335,9 @@ function routeCommand(msg, args, playerId) {
     case 'reset':
       handleReset(msg, rest, playerId);
       break;
+    case 'blood':
+      handleBlood(rest, playerId);
+      break;
     case 'report':
       handleReport(msg, rest, playerId);
       break;
@@ -304,7 +382,8 @@ function handleScale(msg, args, playerId) {
     party: () => handleScaleParty(msg, playerId, lang, value),
     hp: () => handleScaleHp(msg, playerId, lang, value),
     ac: () => handleScaleAc(msg, playerId, lang, value),
-    damage: () => handleScaleDamage(msg, playerId, lang, value),
+    // Damage scaling was removed in 1.0.2; explain rather than report an unknown action.
+    damage: () => whisperWarning(playerId, t('errors.damageScalingRemoved', lang)),
     apply: () => handleScaleApply(msg, playerId, lang),
   };
 
@@ -340,7 +419,7 @@ function handleScalePreset(msg, playerId, lang, presetKey) {
   }
 
   const preset = resolvePartyPreset(presetKey);
-  updatePendingScaling(playerId, { hp: preset.hp, ac: preset.ac, damage: preset.damage });
+  updatePendingScaling(playerId, { hp: preset.hp, ac: preset.ac });
   const tokens = getSelectedTokens(msg);
 
   if (tokens.length > 0) {
@@ -352,7 +431,6 @@ function handleScalePreset(msg, playerId, lang, presetKey) {
         buildRow(t('labels.preset', lang), preset.label),
         buildRow(t('labels.hp', lang), `${preset.hp}%`),
         buildRow(t('labels.ac', lang), formatMod(preset.ac)),
-        buildRow(t('labels.damage', lang), `${preset.damage}%`),
         buildDivider(),
         buildRow(t('labels.appliedTo', lang), `${result.applied.length}`),
       ].join('')
@@ -366,7 +444,6 @@ function handleScalePreset(msg, playerId, lang, presetKey) {
     [
       buildRow(t('labels.hp', lang), `${preset.hp}%`),
       buildRow(t('labels.ac', lang), formatMod(preset.ac)),
-      buildRow(t('labels.damage', lang), `${preset.damage}%`),
       buildDivider(),
       `<div style="font-size:0.85em">${escapeHtml(t('confirm.scalingPresetPending', lang))}</div>`,
       buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`),
@@ -395,7 +472,7 @@ function handleScaleParty(msg, playerId, lang, partySizeRaw) {
   }
 
   const preset = resolvePartyPresetBySize(parsed.value);
-  updatePendingScaling(playerId, { hp: preset.hp, ac: preset.ac, damage: preset.damage });
+  updatePendingScaling(playerId, { hp: preset.hp, ac: preset.ac });
   const tokens = getSelectedTokens(msg);
 
   if (tokens.length > 0) {
@@ -407,7 +484,6 @@ function handleScaleParty(msg, playerId, lang, partySizeRaw) {
         buildRow(t('labels.nearestPreset', lang), preset.label),
         buildRow(t('labels.hp', lang), `${preset.hp}%`),
         buildRow(t('labels.ac', lang), formatMod(preset.ac)),
-        buildRow(t('labels.damage', lang), `${preset.damage}%`),
         buildDivider(),
         buildRow(t('labels.appliedTo', lang), `${result.applied.length}`),
       ].join('')
@@ -422,7 +498,6 @@ function handleScaleParty(msg, playerId, lang, partySizeRaw) {
       buildRow(t('labels.nearestPreset', lang), preset.label),
       buildRow(t('labels.hp', lang), `${preset.hp}%`),
       buildRow(t('labels.ac', lang), formatMod(preset.ac)),
-      buildRow(t('labels.damage', lang), `${preset.damage}%`),
       buildDivider(),
       `<div style="font-size:0.85em">${escapeHtml(t('confirm.scalingPresetPending', lang))}</div>`,
       buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`),
@@ -479,37 +554,6 @@ function handleScaleAc(msg, playerId, lang, acRaw) {
 }
 
 /**
- * Updates pending damage percentage and applies/queues scaling.
- *
- * @param {object} msg Roll20 chat message.
- * @param {string} playerId GM player ID.
- * @param {string} lang Locale code.
- * @param {string} damageRaw Raw damage percentage argument.
- * @returns {void}
- */
-function handleScaleDamage(msg, playerId, lang, damageRaw) {
-  const parsed = parseDamagePercent(damageRaw);
-  if (!parsed.valid) {
-    whisperError(
-      playerId,
-      t('errors.invalidDamagePercent', lang, { value: damageRaw }),
-      `Example: ${COMMAND} scale damage 125`
-    );
-    return;
-  }
-
-  const next = updatePendingScaling(playerId, { damage: parsed.value });
-  reportScaleProfileUpdate(
-    msg,
-    playerId,
-    lang,
-    next,
-    t('titles.damageUpdated', lang),
-    'scale:damage'
-  );
-}
-
-/**
  * Applies the player's pending scaling profile to selected tokens.
  *
  * @param {object} msg Roll20 chat message.
@@ -532,7 +576,6 @@ function handleScaleApply(msg, playerId, lang) {
     [
       buildRow(t('labels.hp', lang), `${profile.hp}%`),
       buildRow(t('labels.ac', lang), formatMod(profile.ac)),
-      buildRow(t('labels.damage', lang), `${profile.damage}%`),
       buildDivider(),
       buildRow(t('labels.appliedTo', lang), `${result.applied.length}`),
     ].join('')
@@ -546,7 +589,7 @@ function handleScaleApply(msg, playerId, lang) {
  * @param {object} msg Roll20 chat message.
  * @param {string} playerId GM player ID.
  * @param {string} lang Locale code.
- * @param {{ hp: number, ac: number, damage: number }} profile Scaling profile.
+ * @param {{ hp: number, ac: number }} profile Scaling profile.
  * @param {string} pendingTitle Card title used when no tokens are selected.
  * @param {string} operation Operation label stored in token records.
  * @returns {void}
@@ -561,7 +604,6 @@ function reportScaleProfileUpdate(msg, playerId, lang, profile, pendingTitle, op
       [
         buildRow(t('labels.hp', lang), `${profile.hp}%`),
         buildRow(t('labels.ac', lang), formatMod(profile.ac)),
-        buildRow(t('labels.damage', lang), `${profile.damage}%`),
         buildDivider(),
         buildRow(t('labels.appliedTo', lang), `${result.applied.length}`),
       ].join('')
@@ -575,7 +617,6 @@ function reportScaleProfileUpdate(msg, playerId, lang, profile, pendingTitle, op
     [
       buildRow(t('labels.hp', lang), `${profile.hp}%`),
       buildRow(t('labels.ac', lang), formatMod(profile.ac)),
-      buildRow(t('labels.damage', lang), `${profile.damage}%`),
       buildDivider(),
       buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`),
     ].join('')
@@ -630,7 +671,6 @@ function handleBoss(msg, args, playerId) {
         preset.hpMode === 'set' ? `Set to ${preset.hp}` : `${preset.hp}%`
       ),
       buildRow(t('labels.acModifier', lang), preset.ac >= 0 ? `+${preset.ac}` : String(preset.ac)),
-      buildRow(t('labels.damage', lang), `${preset.damage}%`),
       buildDivider(),
       buildRow(t('labels.appliedTo', lang), `${result.applied.length}`),
     ].join('')
@@ -998,6 +1038,8 @@ function handleEncounter(msg, args, playerId) {
       if (result.missing > 0) {
         parts.push(buildRow(t('labels.missingTokens', lang), String(result.missing)));
       }
+      // The fight starts again on the page the encounter was saved on.
+      parts.push(...bloodFollowUp(result.pageId || getPlayerPageId(playerId), lang));
       whisper(playerId, t('titles.encounterLoaded', lang), parts.join(''));
       break;
     }
@@ -1052,6 +1094,75 @@ function handleEncounter(msg, args, playerId) {
 }
 
 /**
+ * Deals with blood laid by the Blood and Honor Mod after a page reset, a full
+ * reset or a loaded encounter, as the Clear blood setting says: clears it and
+ * reports the count, offers a button, or leaves it alone.
+ *
+ * @param {string} pageId Page ID, or '' for every page.
+ * @param {string} lang Locale code.
+ * @returns {string[]} HTML parts to add to the card (none when there is nothing to say).
+ */
+function bloodFollowUp(pageId, lang) {
+  if (!bloodInstalled()) {
+    return [];
+  }
+  const mode = getConfig().clearBlood;
+  if (mode === 'off') {
+    return [];
+  }
+  if (mode === 'always') {
+    const removed = clearBlood(pageId);
+    return removed > 0 ? [buildRow(t('labels.bloodRemoved', lang), String(removed))] : [];
+  }
+  const count = countBlood(pageId);
+  if (count === 0) {
+    return [];
+  }
+  return [
+    buildDivider(),
+    buildSecondaryButton(
+      t('ui.clearBloodCount', lang, { count }),
+      `${COMMAND} blood clear ${pageId ? `page ${pageId}` : 'all'}`
+    ),
+  ];
+}
+
+/**
+ * Handles !ced blood clear [page [pageId] | all]: removes blood laid by the
+ * Blood and Honor Mod.
+ *
+ * @param {string[]} args Remaining arguments after 'blood'.
+ * @param {string} playerId GM player ID.
+ * @returns {void}
+ */
+function handleBlood(args, playerId) {
+  const [action, scope = 'page', wantedPage] = args;
+  const lang = locale();
+  if (action !== 'clear' || (scope !== 'page' && scope !== 'all')) {
+    whisperError(
+      playerId,
+      t('errors.unknownBloodAction', lang, { action: [action, args[1]].filter(Boolean).join(' ') }),
+      t('errors.bloodActionHint', lang)
+    );
+    return;
+  }
+  if (!bloodInstalled()) {
+    whisperWarning(playerId, t('errors.bloodNotInstalled', lang));
+    return;
+  }
+  let pageId = '';
+  if (scope === 'page') {
+    pageId = wantedPage && getObj('page', wantedPage) ? wantedPage : getPlayerPageId(playerId);
+  }
+  const removed = clearBlood(pageId);
+  whisper(
+    playerId,
+    t('titles.bloodCleared', lang),
+    buildRow(t('labels.bloodRemoved', lang), String(removed))
+  );
+}
+
+/**
  * Handles !ced reset ... commands.
  *
  * @param {object} msg Roll20 chat message.
@@ -1080,11 +1191,13 @@ function handleReset(msg, args, playerId) {
     }
 
     case 'page': {
-      const result = resetCurrentPageTokens(getPlayerPageId(playerId));
+      const pageId = getPlayerPageId(playerId);
+      const result = resetCurrentPageTokens(pageId);
       const parts = [buildRow(t('labels.reset', lang), String(result.reset))];
       if (result.missing > 0) {
         parts.push(buildRow(t('labels.missingTokens', lang), String(result.missing)));
       }
+      parts.push(...bloodFollowUp(pageId, lang));
       whisper(playerId, t('titles.pageReset', lang), parts.join(''));
       break;
     }
@@ -1095,6 +1208,7 @@ function handleReset(msg, args, playerId) {
       if (result.missing > 0) {
         parts.push(buildRow(t('labels.missingTokens', lang), String(result.missing)));
       }
+      parts.push(...bloodFollowUp('', lang));
       whisper(playerId, t('titles.allReset', lang), parts.join(''));
       break;
     }
@@ -1274,6 +1388,26 @@ function handleConfig(args, playerId) {
       break;
     }
 
+    case 'clear-blood': {
+      if (!VALID_CLEAR_BLOOD.includes(value)) {
+        whisperError(
+          playerId,
+          t('errors.invalidClearBlood', lang, { value }),
+          t('errors.invalidClearBloodHint', lang, { options: VALID_CLEAR_BLOOD.join(', ') })
+        );
+        return;
+      }
+      setConfig({ clearBlood: value });
+      // The Command Deck shows the setting, so write it again
+      installControlPanelHandout(getDeckView());
+      whisper(
+        playerId,
+        t('titles.configUpdated', lang),
+        buildRow(t('labels.clearBlood', lang), t(`ui.clearBlood_${value}`, lang))
+      );
+      break;
+    }
+
     case 'language': {
       const normalized = normalizeLocale(value);
       if (!normalized) {
@@ -1285,6 +1419,8 @@ function handleConfig(args, playerId) {
         return;
       }
       setConfig({ language: normalized });
+      // Rewrite the Command Deck in the new language, on the view the GM was using
+      installControlPanelHandout(getDeckView());
       // Use the NEW language for the confirmation so the GM sees it's working.
       whisper(
         playerId,
@@ -1297,6 +1433,8 @@ function handleConfig(args, playerId) {
     case undefined:
     case '': {
       const config = getConfig();
+      // The blood setting only means something with Blood and Honor installed
+      const withBlood = bloodInstalled();
       whisper(
         playerId,
         t('titles.currentConfig', lang),
@@ -1304,12 +1442,26 @@ function handleConfig(args, playerId) {
           buildRow(t('labels.hpBar', lang), config.hpBar),
           buildRow(t('labels.acBar', lang), config.acBar),
           buildRow(t('labels.language', lang), config.language),
+          withBlood
+            ? buildRow(t('labels.clearBlood', lang), t(`ui.clearBlood_${config.clearBlood}`, lang))
+            : '',
           buildDivider(),
           buildSecondaryButton(t('ui.setHpBar1', lang), `${COMMAND} config hp-bar bar1`),
           buildSecondaryButton(t('ui.setHpBar2', lang), `${COMMAND} config hp-bar bar2`),
           buildDivider(),
           buildSecondaryButton(t('ui.setAcBar2', lang), `${COMMAND} config ac-bar bar2`),
           buildSecondaryButton(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
+          ...(withBlood
+            ? [
+                buildDivider(),
+                ...VALID_CLEAR_BLOOD.map((mode) =>
+                  buildSecondaryButton(
+                    `${t('labels.clearBlood', lang)}: ${t(`ui.clearBlood_${mode}`, lang)}`,
+                    `${COMMAND} config clear-blood ${mode}`
+                  )
+                ),
+              ]
+            : []),
         ].join('')
       );
       break;
@@ -1370,7 +1522,6 @@ export function showHelp(playerId) {
     ['Scale by party size', `${COMMAND} scale party 6`],
     ['Set HP %', `${COMMAND} scale hp 150`],
     ['Set AC modifier', `${COMMAND} scale ac +2`],
-    ['Set Damage %', `${COMMAND} scale damage 125`],
     ['Apply pending scaling', `${COMMAND} scale apply`],
     ['Boss preset', `${COMMAND} boss boss`],
     ['Elite / Minion', `${COMMAND} boss elite`],
@@ -1381,6 +1532,7 @@ export function showHelp(playerId) {
     ['Move to token layer', `${COMMAND} layer token`],
     ['Hide selected', `${COMMAND} hide`],
     ['Reveal selected', `${COMMAND} reveal`],
+    ['Reveal by ID (also from Mods)', `${COMMAND} reveal --ids id1,id2`],
     ['Save positions', `${COMMAND} position save`],
     ['Restore positions', `${COMMAND} position restore`],
     ['Save encounter', `${COMMAND} encounter save name`],
@@ -1389,6 +1541,8 @@ export function showHelp(playerId) {
     ['Reset selected', `${COMMAND} reset selected`],
     ['Reset page', `${COMMAND} reset page`],
     ['Reset all', `${COMMAND} reset all`],
+    ['Clear blood (Blood and Honor)', `${COMMAND} blood clear page`],
+    ['Clear blood setting', `${COMMAND} config clear-blood ask`],
     ['Report refresh', `${COMMAND} report refresh`],
     ['Report changed', `${COMMAND} report changed`],
     ['Config', `${COMMAND} config`],

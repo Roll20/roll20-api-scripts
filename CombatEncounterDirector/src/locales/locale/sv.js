@@ -5,7 +5,6 @@ const TRANSLATION = {
     scalingPresetReady: 'Skalningsförinställning redo',
     hpUpdated: 'HP Scaling uppdaterad',
     acUpdated: 'AC-skalning uppdaterad',
-    damageUpdated: 'Skadeskalning uppdaterad',
     bossPreset: 'Boss Preset: {preset}',
     partySize: 'Feststorlek: {size}',
     reinforcementsCreated: 'Förstärkningar skapade',
@@ -29,13 +28,14 @@ const TRANSLATION = {
     configUpdated: 'Konfig uppdaterad',
     currentConfig: 'Aktuell konfig',
     help: '{name} — Hjälp',
+    bloodCleared: 'Blod borttaget',
   },
   errors: {
     unknownCommand: 'Okänt kommando: "{sub}".',
     unknownCommandHint: 'Skriv !ced help för en lista med kommandon.',
     noTokensSelected: 'Inga tokens har valts. Välj tokens på kartan först.',
     unknownScaleAction: 'Okänd skalåtgärd: "{action}".',
-    scaleActionHint: 'Giltiga åtgärder: förinställd, fest, hp, ac, skada, tillämpa',
+    scaleActionHint: 'Giltiga åtgärder: förinställd, fest, hp, ac, tillämpa',
     unknownPartyPreset: 'Okänd part förinställning: "{preset}".',
     partyPresetHint: 'Giltiga förinställningar: {presets}',
     missingBossPreset: 'Förinställningsnamn för chef saknas.',
@@ -65,7 +65,7 @@ const TRANSLATION = {
     unknownDeckView: 'Okänd däckvy: "{view}".',
     deckViewHint: 'Giltiga vyer: alla, skalning, positionering, admin',
     unknownConfigKey: 'Okänd konfigurationsnyckel: "{key}".',
-    configKeyHint: 'Giltiga nycklar: hp-bar, ac-bar, språk',
+    configKeyHint: 'Giltiga nycklar: hp-bar, ac-bar, clear-blood, språk',
     invalidHpBar: 'Ogiltig HP-stapel: "{value}".',
     invalidHpBarHint: 'Giltiga alternativ: {options}',
     invalidAcBar: 'Ogiltig AC-stapel: "{value}".',
@@ -76,8 +76,8 @@ const TRANSLATION = {
     invalidHpPercent: 'HP-procenten måste vara mellan 1 och 1000 (fick "{value}"). Exempel: 150',
     invalidAcModifier:
       'AC-modifieraren måste vara mellan -10 och +10 (fick "{value}"). Exempel: +2',
-    invalidDamagePercent:
-      'Skadeprocenten måste vara mellan 1 och 1000 (fick "{value}"). Exempel: 125',
+    damageScalingRemoved:
+      'Skadeskalning togs bort i version 1.0.2 eftersom det aldrig ändrade något på token. Förinställningar skalar nu endast HP och AC; justera skadeslag själv om du vill att en varelse ska slå hårdare.',
     invalidDuplicateCount:
       'Dubblettantalet måste vara mellan 1 och 50 (fick "{value}"). Exempel: 3',
     invalidEncounterName:
@@ -87,6 +87,11 @@ const TRANSLATION = {
       'Åtgärden skulle skapa {requested} tokens, vilket överskrider gränsen på {limit}. Välj färre tokens eller använd ett mindre antal.',
     unexpectedError: 'Ett oväntat fel inträffade: {message}',
     unexpectedErrorHint: 'Kontrollera API-konsolen för detaljer.',
+    unknownBloodAction: 'Okänd blodåtgärd: "{action}".',
+    bloodActionHint: 'Giltiga åtgärder: clear page, clear all',
+    bloodNotInstalled: 'Modden Blood and Honor är inte installerad.',
+    invalidClearBlood: 'Ogiltig blodinställning: "{value}".',
+    invalidClearBloodHint: 'Giltiga alternativ: {options}',
   },
   confirm: {
     scalingPresetPending: 'Välj tokens och klicka sedan på Använd skalning.',
@@ -102,7 +107,6 @@ const TRANSLATION = {
     hp: 'HP',
     ac: 'AC',
     acModifier: 'AC modifierare',
-    damage: 'Skada',
     appliedTo: 'Tillämpas på',
     copiesPerToken: 'Kopior per token',
     totalCreated: 'Totalt skapat',
@@ -131,6 +135,8 @@ const TRANSLATION = {
     duplicateFailed: 'Inte duplicerad',
     duplicateFailedHint:
       'Bild inte i Roll20 Library — lägg till i ditt bibliotek eller ställ in tokenbilden manuellt.',
+    bloodRemoved: 'Blod borttaget',
+    clearBlood: 'Ta bort blod',
   },
   ui: {
     applyScalingButton: 'Tillämpa skalning på valda',
@@ -175,10 +181,12 @@ const TRANSLATION = {
     deckViewPositioning: 'Positionering',
     deckViewAdmin: 'Administration',
     deckViewLabel: 'Se:',
+    languageCode: 'Koda',
+    languageName: 'Språk',
+    languageNative: 'Eget namn',
     partySizeLabel: 'Feststorlek:',
     hpPercentLabel: 'HP %:',
     acModLabel: 'AC modifierare:',
-    damagePercentLabel: 'Skador %:',
     load: 'Ladda',
     delete: 'Radera',
     quickActions: 'Snabba åtgärder',
@@ -209,6 +217,21 @@ const TRANSLATION = {
     setHpBar2: 'Ställ in HP bar 2',
     setAcBar2: 'Ställ in AC bar 2',
     disableAc: 'Inaktivera AC',
+    presetReference: 'Översikt över förinställningar',
+    presetReferenceDesc:
+      'Vad varje förinställning ändrar. Exemplen är för ett monster med {hp} HP och AC {ac}. HP avrundas till närmaste heltal, och ett skadat monster behåller samma andel av sin HP.',
+    partyPresets: 'Gruppförinställningar',
+    bossPresets: 'Bossförinställningar',
+    presetPlayers: 'Spelare',
+    presetChanges: 'Ändringar',
+    presetExample: 'Exempel',
+    presetHpSet: 'sätts till {hp}',
+    clearBloodCount: 'Ta bort blod ({count})',
+    clearBlood_ask: 'Fråga',
+    clearBlood_always: 'Alltid',
+    clearBlood_off: 'Aldrig',
+    clearBloodDesc:
+      'Efter att en sida återställts, allt återställts eller ett möte lästs in: erbjud att ta bort blodet från Blood and Honor, ta alltid bort det eller låt det vara.',
   },
   report: {
     summary: 'Sammanfattning',
@@ -224,7 +247,6 @@ const TRANSLATION = {
     layerCol: 'Lager',
     hpCol: 'HP',
     acCol: 'AC',
-    dmgCol: 'Dmg',
     presetCol: 'Förinställa',
   },
 };

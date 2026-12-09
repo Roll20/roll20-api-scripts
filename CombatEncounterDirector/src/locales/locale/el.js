@@ -5,7 +5,6 @@ const TRANSLATION = {
     scalingPresetReady: 'Προκαθορισμένη κλιμάκωση έτοιμο',
     hpUpdated: 'Η κλιμάκωση HP ενημερώθηκε',
     acUpdated: 'Ενημερώθηκε η κλιμάκωση AC',
-    damageUpdated: 'Ενημερώθηκε η κλιμάκωση ζημιών',
     bossPreset: 'Προκαθορισμένο αφεντικό: {preset}',
     partySize: 'Μέγεθος πάρτι: {size}',
     reinforcementsCreated: 'Δημιουργήθηκαν ενισχύσεις',
@@ -29,13 +28,14 @@ const TRANSLATION = {
     configUpdated: 'Διαμόρφωση Ενημερώθηκε',
     currentConfig: 'Τρέχουσα διαμόρφωση',
     help: '{name} — Βοήθεια',
+    bloodCleared: 'Το αίμα αφαιρέθηκε',
   },
   errors: {
     unknownCommand: 'Άγνωστη εντολή: "{sub}".',
     unknownCommandHint: 'Πληκτρολογήστε !ced help για μια λίστα εντολών.',
     noTokensSelected: 'Δεν επιλέχθηκαν διακριτικά. Επιλέξτε πρώτα διακριτικά στο χάρτη.',
     unknownScaleAction: 'Άγνωστη ενέργεια κλίμακας: "{action}".',
-    scaleActionHint: 'Έγκυρες ενέργειες: προεπιλογή, πάρτι, hp, ac, ζημιά, εφαρμογή',
+    scaleActionHint: 'Έγκυρες ενέργειες: προεπιλογή, πάρτι, hp, ac, εφαρμογή',
     unknownPartyPreset: 'Άγνωστο προκαθορισμένο μέρος: "{preset}".',
     partyPresetHint: 'Έγκυρες προεπιλογές: {presets}',
     missingBossPreset: 'Λείπει το προκαθορισμένο όνομα του αφεντικού.',
@@ -66,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Άγνωστη προβολή καταστρώματος: "{view}".',
     deckViewHint: 'Έγκυρες προβολές: όλα, κλιμάκωση, τοποθέτηση, διαχείριση',
     unknownConfigKey: 'Άγνωστο κλειδί διαμόρφωσης: "{key}".',
-    configKeyHint: 'Έγκυρα κλειδιά: hp-bar, ac-bar, γλώσσα',
+    configKeyHint: 'Έγκυρα κλειδιά: hp-bar, ac-bar, clear-blood, γλώσσα',
     invalidHpBar: 'Μη έγκυρη γραμμή HP: "{value}".',
     invalidHpBarHint: 'Έγκυρες επιλογές: {options}',
     invalidAcBar: 'Μη έγκυρη γραμμή AC: "{value}".',
@@ -79,8 +79,8 @@ const TRANSLATION = {
       'Το ποσοστό HP πρέπει να είναι μεταξύ 1 και 1000 (έχει "{value}"). Παράδειγμα: 150',
     invalidAcModifier:
       'Ο τροποποιητής AC πρέπει να είναι μεταξύ -10 και +10 (έλαβε "{value}"). Παράδειγμα: +2',
-    invalidDamagePercent:
-      'Το ποσοστό ζημιάς πρέπει να είναι μεταξύ 1 και 1000 (έλαβε "{value}"). Παράδειγμα: 125',
+    damageScalingRemoved:
+      'Η κλιμάκωση ζημιών καταργήθηκε στην έκδοση 1.0.2 επειδή δεν άλλαξε ποτέ τίποτα στο διακριτικό. Οι προεπιλογές τώρα κλιμακώνουν μόνο HP και AC. Ρυθμίστε μόνοι σας τις ρίψεις ζημιάς εάν θέλετε ένα πλάσμα να χτυπήσει πιο δυνατά.',
     invalidDuplicateCount:
       'Ο αριθμός των διπλότυπων πρέπει να είναι μεταξύ 1 και 50 (λήφθηκε "{value}"). Παράδειγμα: 3',
     invalidEncounterName:
@@ -90,6 +90,11 @@ const TRANSLATION = {
       'Η λειτουργία θα δημιουργούσε διακριτικά {requested}, που υπερβαίνουν το όριο των {limit}. Επιλέξτε λιγότερα διακριτικά ή χρησιμοποιήστε μικρότερο πλήθος.',
     unexpectedError: 'Παρουσιάστηκε ένα μη αναμενόμενο σφάλμα: {message}',
     unexpectedErrorHint: 'Ελέγξτε την κονσόλα API για λεπτομέρειες.',
+    unknownBloodAction: 'Άγνωστη ενέργεια αίματος: "{action}".',
+    bloodActionHint: 'Έγκυρες ενέργειες: clear page, clear all',
+    bloodNotInstalled: 'Το Mod Blood and Honor δεν είναι εγκατεστημένο.',
+    invalidClearBlood: 'Μη έγκυρη ρύθμιση αίματος: "{value}".',
+    invalidClearBloodHint: 'Έγκυρες επιλογές: {options}',
   },
   confirm: {
     scalingPresetPending: 'Επιλέξτε διακριτικά και, στη συνέχεια, κάντε κλικ στο Apply Scaling.',
@@ -106,7 +111,6 @@ const TRANSLATION = {
     hp: 'ιπποδύναμη',
     ac: 'AC',
     acModifier: 'Τροποποιητής AC',
-    damage: 'Βλάβη',
     appliedTo: 'Εφαρμόστηκε σε',
     copiesPerToken: 'Αντίγραφα ανά διακριτικό',
     totalCreated: 'Σύνολο δημιουργήθηκε',
@@ -135,6 +139,8 @@ const TRANSLATION = {
     duplicateFailed: 'Δεν είναι διπλό',
     duplicateFailedHint:
       'Η εικόνα δεν βρίσκεται στη βιβλιοθήκη Roll20 — προσθέστε τη στη βιβλιοθήκη σας ή ορίστε την εικόνα διακριτικού με μη αυτόματο τρόπο.',
+    bloodRemoved: 'Το αίμα αφαιρέθηκε',
+    clearBlood: 'Αφαίρεση αίματος',
   },
   ui: {
     applyScalingButton: 'Εφαρμογή κλιμάκωσης σε επιλεγμένα',
@@ -179,10 +185,12 @@ const TRANSLATION = {
     deckViewPositioning: 'Τοποθέτηση',
     deckViewAdmin: 'Διαχειρ',
     deckViewLabel: 'Θέα:',
+    languageCode: 'Κώδικας',
+    languageName: 'Γλώσσα',
+    languageNative: 'Εγγενές όνομα',
     partySizeLabel: 'Μέγεθος πάρτι:',
     hpPercentLabel: '% HP:',
     acModLabel: 'Τροποποιητής AC:',
-    damagePercentLabel: '% ζημιάς:',
     load: 'Φορτίο',
     delete: 'Διαγράφω',
     quickActions: 'Γρήγορες Ενέργειες',
@@ -215,6 +223,21 @@ const TRANSLATION = {
     setHpBar2: 'Ρυθμίστε τη γραμμή HP 2',
     setAcBar2: 'Ρυθμίστε τη γραμμή AC 2',
     disableAc: 'Απενεργοποιήστε το AC',
+    presetReference: 'Αναφορά προεπιλογών',
+    presetReferenceDesc:
+      'Τι αλλάζει κάθε προεπιλογή. Τα παραδείγματα αφορούν ένα τέρας με {hp} HP και AC {ac}. Το HP στρογγυλοποιείται στον πλησιέστερο ακέραιο αριθμό και ένα πληγωμένο τέρας διατηρεί το ίδιο μερίδιο του HP του.',
+    partyPresets: 'Προεπιλογές ομάδας',
+    bossPresets: 'Προεπιλογές boss',
+    presetPlayers: 'Παίκτες',
+    presetChanges: 'Αλλαγές',
+    presetExample: 'Παράδειγμα',
+    presetHpSet: 'ορίζεται σε {hp}',
+    clearBloodCount: 'Αφαίρεση αίματος ({count})',
+    clearBlood_ask: 'Ερώτηση',
+    clearBlood_always: 'Πάντα',
+    clearBlood_off: 'Ποτέ',
+    clearBloodDesc:
+      'Μετά από επαναφορά σελίδας, πλήρη επαναφορά ή φόρτωση συνάντησης: πρόταση αφαίρεσης του αίματος του Blood and Honor, αφαίρεση πάντα ή καμία ενέργεια.',
   },
   report: {
     summary: 'Περίληψη',
@@ -230,7 +253,6 @@ const TRANSLATION = {
     layerCol: 'Στρώμα',
     hpCol: 'ιπποδύναμη',
     acCol: 'AC',
-    dmgCol: 'Dmg',
     presetCol: 'Προκαθορισμένη',
   },
 };

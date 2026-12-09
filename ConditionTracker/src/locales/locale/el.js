@@ -1037,6 +1037,27 @@ const TRANSLATION = {
       colMarker: 'Όνομα Δείκτη',
       none: 'Δεν έχουν οριστεί προεπιλεγμένοι δείκτες για αυτό το σύστημα παιχνιδιού.',
     },
+    modApi: {
+      heading: 'Για δημιουργούς Mod',
+      intro:
+        'Άλλα Mods (παγίδες, εργασίες, κάρτες) μπορούν να προσθέτουν και να αφαιρούν καταστάσεις μέσω του αντικειμένου ConditionTracker. Οι καταστάσεις που προσθέτουν εμφανίζονται στη συνομιλία και στο Turn Tracker όπως ακριβώς και οι δικές σας.',
+      colFunction: 'Συνάρτηση',
+      colDesc: 'Τι κάνει',
+      rows: [
+        [
+          'apply(spec)',
+          'Προσθέτει μια κατάσταση. spec: sourceId, targetId, condition και προαιρετικά duration (οποιαδήποτε διάρκεια προσφέρει το μενού, όπως "3 γύροι"), other, reference και origin. Επιστρέφει {ok, id} ή {ok: false, error}.',
+        ],
+        [
+          'remove(which)',
+          'Αφαιρεί καταστάσεις χωρίς μήνυμα στη συνομιλία. which: ένα ID κατάστασης, ή οποιοδήποτε από τα reference, targetId, condition και origin. Επιστρέφει {ok, removed}.',
+        ],
+        [
+          'getConditions(tokenId)',
+          'Παραθέτει τις καταστάσεις σε ένα token, ή όλες τις καταστάσεις.',
+        ],
+      ],
+    },
     availableLocales: {
       heading: 'Διαθέσιμες Μεταφράσεις',
       intro:

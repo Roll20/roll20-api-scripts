@@ -5,7 +5,6 @@ const TRANSLATION = {
     scalingPresetReady: 'Méretezési előbeállítás kész',
     hpUpdated: 'A HP méretezés frissítve',
     acUpdated: 'AC skálázás frissítve',
-    damageUpdated: 'A sérülések skálázása frissítve',
     bossPreset: 'Főnök előbeállítása: {preset}',
     partySize: 'Parti mérete: {size}',
     reinforcementsCreated: 'Erősítések létrehozva',
@@ -29,13 +28,14 @@ const TRANSLATION = {
     configUpdated: 'Konfig frissítve',
     currentConfig: 'Aktuális konfiguráció',
     help: '{name} — Súgó',
+    bloodCleared: 'Vér eltávolítva',
   },
   errors: {
     unknownCommand: 'Ismeretlen parancs: "{sub}".',
     unknownCommandHint: 'Írja be a !ced help parancsot a parancsok listájához.',
     noTokensSelected: 'Nincs kiválasztva token. Először válassza ki a tokeneket a térképen.',
     unknownScaleAction: 'Ismeretlen léptékművelet: „{action}”.',
-    scaleActionHint: 'Érvényes műveletek: előre beállított, party, hp, ac, kár, alkalmaz',
+    scaleActionHint: 'Érvényes műveletek: előre beállított, party, hp, ac, alkalmaz',
     unknownPartyPreset: 'Ismeretlen fél előbeállítása: "{preset}".',
     partyPresetHint: 'Érvényes előbeállítások: {presets}',
     missingBossPreset: 'Hiányzik a főnök előre beállított neve.',
@@ -66,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Ismeretlen fedélzeti nézet: „{view}”.',
     deckViewHint: 'Érvényes nézetek: minden, méretezés, pozicionálás, admin',
     unknownConfigKey: 'Ismeretlen konfigurációs kulcs: "{key}".',
-    configKeyHint: 'Érvényes kulcsok: hp-bar, ac-bar, nyelv',
+    configKeyHint: 'Érvényes kulcsok: hp-bar, ac-bar, clear-blood, nyelv',
     invalidHpBar: 'Érvénytelen HP-sáv: "{value}".',
     invalidHpBarHint: 'Érvényes lehetőségek: {options}',
     invalidAcBar: 'Érvénytelen váltakozó áramú sáv: "{value}".',
@@ -79,8 +79,8 @@ const TRANSLATION = {
       'A HP százalékának 1 és 1000 között kell lennie (a "{value}" értéket kapta). Példa: 150',
     invalidAcModifier:
       'Az AC módosítónak -10 és +10 között kell lennie (a "{value}" értéket kapta). Példa: +2',
-    invalidDamagePercent:
-      'A kár százalékának 1 és 1000 között kell lennie (a "{value}" érték). Példa: 125',
+    damageScalingRemoved:
+      'A sérülések méretezését eltávolították az 1.0.2-es verzióban, mert soha nem változtatott semmit a tokenen. Az előbeállítások most csak a HP-t és az AC-t skálázzák; állítsa be maga a sebzésdobásokat, ha azt szeretné, hogy egy lény erősebben üssön.',
     invalidDuplicateCount:
       'Az ismétlődések számának 1 és 50 között kell lennie (a következőt kapta: „{value}”). Példa: 3',
     invalidEncounterName:
@@ -90,6 +90,11 @@ const TRANSLATION = {
       'A művelet {requested} tokent hozna létre, ami meghaladja a {limit} korlátot. Válasszon kevesebb tokent, vagy használjon kisebb számot.',
     unexpectedError: 'Váratlan hiba történt: {message}',
     unexpectedErrorHint: 'A részletekért tekintse meg az API-konzolt.',
+    unknownBloodAction: 'Ismeretlen vérművelet: "{action}".',
+    bloodActionHint: 'Érvényes műveletek: clear page, clear all',
+    bloodNotInstalled: 'A Blood and Honor mod nincs telepítve.',
+    invalidClearBlood: 'Érvénytelen vérbeállítás: "{value}".',
+    invalidClearBloodHint: 'Érvényes lehetőségek: {options}',
   },
   confirm: {
     scalingPresetPending:
@@ -107,7 +112,6 @@ const TRANSLATION = {
     hp: 'HP',
     ac: 'AC',
     acModifier: 'AC módosító',
-    damage: 'Kár',
     appliedTo: 'Alkalmazva',
     copiesPerToken: 'Példányok tokenenként',
     totalCreated: 'Összesen létrehozva',
@@ -136,6 +140,8 @@ const TRANSLATION = {
     duplicateFailed: 'Nem sokszorosított',
     duplicateFailedHint:
       'A kép nincs a Roll20 Library-ben – adja hozzá a könyvtárához, vagy állítsa be kézzel a token képet.',
+    bloodRemoved: 'Vér eltávolítva',
+    clearBlood: 'Vér eltávolítása',
   },
   ui: {
     applyScalingButton: 'Méretezés alkalmazása a kiválasztottra',
@@ -180,10 +186,12 @@ const TRANSLATION = {
     deckViewPositioning: 'Elhelyezés',
     deckViewAdmin: 'Admin',
     deckViewLabel: 'Kilátás:',
+    languageCode: 'Kód',
+    languageName: 'Nyelv',
+    languageNative: 'Saját név',
     partySizeLabel: 'A társaság mérete:',
     hpPercentLabel: 'HP %:',
     acModLabel: 'AC módosító:',
-    damagePercentLabel: 'Sebzés %:',
     load: 'Terhelés',
     delete: 'Töröl',
     quickActions: 'Gyors műveletek',
@@ -216,6 +224,21 @@ const TRANSLATION = {
     setHpBar2: 'Állítsa be a HP bar 2-t',
     setAcBar2: 'Állítsa be az AC sávot 2',
     disableAc: 'Az AC letiltása',
+    presetReference: 'Előbeállítások áttekintése',
+    presetReferenceDesc:
+      'Mit változtatnak az egyes előbeállítások. A példák egy {hp} HP-s, AC {ac} értékű szörnyre vonatkoznak. A HP-t a legközelebbi egész számra kerekítjük, és a sebesült szörny HP-jának ugyanakkora hányadát tartja meg.',
+    partyPresets: 'Csapat-előbeállítások',
+    bossPresets: 'Boss-előbeállítások',
+    presetPlayers: 'Játékosok',
+    presetChanges: 'Változások',
+    presetExample: 'Példa',
+    presetHpSet: 'beállítva: {hp}',
+    clearBloodCount: 'Vér eltávolítása ({count})',
+    clearBlood_ask: 'Kérdezzen',
+    clearBlood_always: 'Mindig',
+    clearBlood_off: 'Soha',
+    clearBloodDesc:
+      'Oldal visszaállítása, teljes visszaállítás vagy találkozás betöltése után: felajánlja a Blood and Honor vérének eltávolítását, mindig eltávolítja, vagy meghagyja.',
   },
   report: {
     summary: 'Összegzés',
@@ -231,7 +254,6 @@ const TRANSLATION = {
     layerCol: 'Réteg',
     hpCol: 'HP',
     acCol: 'AC',
-    dmgCol: 'Dmg',
     presetCol: 'Előre beállított',
   },
 };
