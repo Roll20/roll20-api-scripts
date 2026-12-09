@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** is klaar. Open het menu om geheime worpen te doen, of voer de controle uit om te zien of dit spel de eigen geheime worpkaarten van Roll20 toont.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** is klaar.',
+    hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+  },
   menu: {
     rolls: 'Geheime worpen',
     tools: 'Hulpmiddelen',
@@ -285,6 +289,7 @@ const TRANSLATION = {
     clearLog: 'Logboek wissen',
     reset: 'Resetten',
     remove: 'Verwijderen',
+    hideReady: 'Verbergen bij laden',
   },
   errors: {
     internal: 'Er ging iets mis. De API-console heeft de details.',
@@ -388,6 +393,10 @@ const TRANSLATION = {
         first: 'Alleen het eerste personage',
         always: 'Elke keer',
       },
+    },
+    showReadyMessage: {
+      label: 'Klaar-bericht tonen bij laden',
+      desc: 'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
     },
   },
   help: {
@@ -554,6 +563,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Taal',
       colNative: 'Eigen naam',
+      switch: 'Klik op een code om naar die taal over te schakelen.',
     },
     credits: {
       heading: 'Met dank aan',

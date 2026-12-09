@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** ist bereit. Öffne das Menü für geheime Würfe, oder führe den Test aus, um zu sehen, ob dieses Spiel die eigenen geheimen Wurfkarten von Roll20 zeigt.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** ist bereit.',
+    hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
+  },
   menu: {
     rolls: 'Geheime Würfe',
     tools: 'Werkzeuge',
@@ -286,6 +290,7 @@ const TRANSLATION = {
     clearLog: 'Protokoll leeren',
     reset: 'Zurücksetzen',
     remove: 'Entfernen',
+    hideReady: 'Beim Laden ausblenden',
   },
   errors: {
     internal: 'Etwas ist schiefgelaufen. Die API-Konsole zeigt die Details.',
@@ -390,6 +395,10 @@ const TRANSLATION = {
         first: 'Nur der erste Charakter',
         always: 'Jedes Mal',
       },
+    },
+    showReadyMessage: {
+      label: 'Bereit-Meldung beim Laden zeigen',
+      desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
     },
   },
   help: {
@@ -557,6 +566,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Sprache',
       colNative: 'Eigener Name',
+      switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
     },
     credits: {
       heading: 'Mitwirkende',

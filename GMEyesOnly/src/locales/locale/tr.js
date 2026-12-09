@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: "**GMEyesOnly {version}** hazır. Gizli atış yapmak için menüyü açın ya da bu oyunun Roll20'nin kendi gizli atış kartlarını gösterip göstermediğini görmek için kontrolü çalıştırın.",
   },
+  ready: {
+    body: '**GMEyesOnly {version}** hazır.',
+    hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+  },
   menu: {
     rolls: 'Gizli atışlar',
     tools: 'Araçlar',
@@ -284,6 +288,7 @@ const TRANSLATION = {
     clearLog: 'Kaydı temizle',
     reset: 'Sıfırla',
     remove: 'Kaldır',
+    hideReady: 'Yüklemede gizle',
   },
   errors: {
     internal: 'Bir şeyler ters gitti. Ayrıntılar API konsolunda.',
@@ -388,6 +393,10 @@ const TRANSLATION = {
         first: 'Yalnızca ilk karakter',
         always: 'Her seferinde',
       },
+    },
+    showReadyMessage: {
+      label: 'Yüklemede hazır mesajını göster',
+      desc: "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
     },
   },
   help: {
@@ -555,6 +564,7 @@ const TRANSLATION = {
       colCode: 'Kod',
       colName: 'Dil',
       colNative: 'Yerel ad',
+      switch: 'O dile geçmek için bir koda tıklayın.',
     },
     credits: {
       heading: 'Emeği geçenler',

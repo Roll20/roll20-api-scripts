@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** is gereed. Maak die kieslys oop om geheime gooie te doen, of doen die toets om te sien of hierdie speletjie Roll20 se eie geheime kaarte wys.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** is gereed.',
+    hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+  },
   menu: {
     rolls: 'Geheime gooie',
     tools: 'Gereedskap',
@@ -285,6 +289,7 @@ const TRANSLATION = {
     clearLog: 'Maak logboek skoon',
     reset: 'Stel terug',
     remove: 'Verwyder',
+    hideReady: 'Versteek by laai',
   },
   errors: {
     internal: 'Iets het verkeerd geloop. Die API-konsole het die besonderhede.',
@@ -388,6 +393,10 @@ const TRANSLATION = {
         first: 'Net die eerste karakter',
         always: 'Elke keer',
       },
+    },
+    showReadyMessage: {
+      label: 'Wys die gereed-boodskap by laai',
+      desc: "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
     },
   },
   help: {
@@ -554,6 +563,7 @@ const TRANSLATION = {
       colCode: 'Kode',
       colName: 'Taal',
       colNative: 'Eie naam',
+      switch: "Klik op 'n kode om na daardie taal oor te skakel.",
     },
     credits: {
       heading: 'Erkennings',

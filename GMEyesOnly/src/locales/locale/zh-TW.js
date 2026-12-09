@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** 已就緒。打開選單來進行秘密擲骰，或執行檢查，看看這個遊戲是否會顯示 Roll20 自己的秘密擲骰卡。',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** 已就緒。',
+    hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
+  },
   menu: {
     rolls: '秘密擲骰',
     tools: '工具',
@@ -279,6 +283,7 @@ const TRANSLATION = {
     clearLog: '清除紀錄',
     reset: '重設',
     remove: '移除',
+    hideReady: '載入時隱藏',
   },
   errors: {
     internal: '發生錯誤。詳細資訊在 API 主控台中。',
@@ -378,6 +383,10 @@ const TRANSLATION = {
       label: '觸發點擲骰',
       desc: '新觸發點的預設值。',
       options: { each: '每個角色一次', first: '僅第一個角色', always: '每次' },
+    },
+    showReadyMessage: {
+      label: '載入時顯示就緒訊息',
+      desc: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
     },
   },
   help: {
@@ -543,6 +552,7 @@ const TRANSLATION = {
       colCode: '代碼',
       colName: '語言',
       colNative: '原文名稱',
+      switch: '點選代碼即可切換到該語言。',
     },
     credits: {
       heading: '致謝',

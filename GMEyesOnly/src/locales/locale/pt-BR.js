@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** está pronto. Abra o menu para fazer rolagens secretas, ou execute a verificação para saber se este jogo mostra os cartões de rolagem secreta do próprio Roll20.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** está pronto.',
+    hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
+  },
   menu: {
     rolls: 'Rolagens secretas',
     tools: 'Ferramentas',
@@ -285,6 +289,7 @@ const TRANSLATION = {
     clearLog: 'Limpar registro',
     reset: 'Reiniciar',
     remove: 'Remover',
+    hideReady: 'Ocultar ao carregar',
   },
   errors: {
     internal: 'Algo deu errado. O console da API tem os detalhes.',
@@ -389,6 +394,10 @@ const TRANSLATION = {
         first: 'Só o primeiro personagem',
         always: 'Sempre',
       },
+    },
+    showReadyMessage: {
+      label: 'Mostrar a mensagem de pronto ao carregar',
+      desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
     },
   },
   help: {
@@ -557,6 +566,7 @@ const TRANSLATION = {
       colCode: 'Código',
       colName: 'Idioma',
       colNative: 'Nome nativo',
+      switch: 'Clique em um código para mudar para esse idioma.',
     },
     credits: {
       heading: 'Créditos',

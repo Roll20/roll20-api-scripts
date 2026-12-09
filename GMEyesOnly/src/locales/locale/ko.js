@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** 준비 완료. 메뉴를 열어 비밀 굴림을 하거나, 확인을 실행해 이 게임에서 Roll20 자체 비밀 굴림 카드가 보이는지 알아보세요.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** 준비 완료.',
+    hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
+  },
   menu: {
     rolls: '비밀 굴림',
     tools: '도구',
@@ -284,6 +288,7 @@ const TRANSLATION = {
     clearLog: '기록 지우기',
     reset: '초기화',
     remove: '제거',
+    hideReady: '불러올 때 숨기기',
   },
   errors: {
     internal: '문제가 생겼습니다. 자세한 내용은 API 콘솔에 있습니다.',
@@ -383,6 +388,10 @@ const TRANSLATION = {
       label: '트리거 굴림',
       desc: '새 트리거의 기본값.',
       options: { each: '캐릭터마다 한 번', first: '첫 캐릭터만', always: '매번' },
+    },
+    showReadyMessage: {
+      label: '불러올 때 준비 메시지 표시',
+      desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
     },
   },
   help: {
@@ -548,6 +557,7 @@ const TRANSLATION = {
       colCode: '코드',
       colName: '언어',
       colNative: '고유 이름',
+      switch: '코드를 클릭하면 그 언어로 바뀝니다.',
     },
     credits: {
       heading: '만든 사람',

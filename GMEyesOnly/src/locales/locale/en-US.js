@@ -24,7 +24,7 @@ const TRANSLATION = {
   },
   ready: {
     body: '**GMEyesOnly {version}** is ready.',
-    hint: 'To see a short ready card each time the API sandbox starts, turn on "Show the ready message at load" in Settings.',
+    hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
   },
   menu: {
     rolls: 'Secret rolls',

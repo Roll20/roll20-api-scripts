@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** on valmis. Avaa valikko tehdäksesi salaisia heittoja, tai suorita tarkistus nähdäksesi, näyttääkö tämä peli Roll20:n omat salaisten heittojen kortit.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** on valmis.',
+    hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+  },
   menu: {
     rolls: 'Salaiset heitot',
     tools: 'Työkalut',
@@ -285,6 +289,7 @@ const TRANSLATION = {
     clearLog: 'Tyhjennä loki',
     reset: 'Nollaa',
     remove: 'Poista',
+    hideReady: 'Piilota latauksessa',
   },
   errors: {
     internal: 'Jokin meni vikaan. API-konsolissa on lisätiedot.',
@@ -389,6 +394,10 @@ const TRANSLATION = {
         first: 'Vain ensimmäinen hahmo',
         always: 'Joka kerta',
       },
+    },
+    showReadyMessage: {
+      label: 'Näytä valmis-viesti latauksessa',
+      desc: 'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
     },
   },
   help: {
@@ -556,6 +565,7 @@ const TRANSLATION = {
       colCode: 'Koodi',
       colName: 'Kieli',
       colNative: 'Nimi omalla kielellä',
+      switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
     },
     credits: {
       heading: 'Kiitokset',

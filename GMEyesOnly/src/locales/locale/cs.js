@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** je připraven. Otevři nabídku a házej tajně, nebo spusť kontrolu a zjisti, zda tato hra ukazuje vlastní karty tajných hodů Roll20.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** je připraven.',
+    hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+  },
   menu: {
     rolls: 'Tajné hody',
     tools: 'Nástroje',
@@ -284,6 +288,7 @@ const TRANSLATION = {
     clearLog: 'Vymazat deník',
     reset: 'Obnovit',
     remove: 'Odebrat',
+    hideReady: 'Skrýt při načtení',
   },
   errors: {
     internal: 'Něco se pokazilo. Podrobnosti jsou v konzoli API.',
@@ -383,6 +388,10 @@ const TRANSLATION = {
       label: 'Spouště házejí',
       desc: 'Výchozí hodnota pro nové spouště.',
       options: { each: 'Jednou za postavu', first: 'Jen první postava', always: 'Pokaždé' },
+    },
+    showReadyMessage: {
+      label: 'Zobrazit zprávu o připravenosti při načtení',
+      desc: 'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
     },
   },
   help: {
@@ -550,6 +559,7 @@ const TRANSLATION = {
       colCode: 'Kód',
       colName: 'Jazyk',
       colNative: 'Původní název',
+      switch: 'Kliknutím na kód přepnete na daný jazyk.',
     },
     credits: {
       heading: 'Poděkování',

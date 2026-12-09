@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** מוכן. פתחו את התפריט כדי להטיל בסוד, או הריצו את הבדיקה כדי לראות אם המשחק הזה מציג את כרטיסי ההטלה הסודית של Roll20 עצמו.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** מוכן.',
+    hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
+  },
   menu: {
     rolls: 'הטלות סודיות',
     tools: 'כלים',
@@ -282,6 +286,7 @@ const TRANSLATION = {
     clearLog: 'ניקוי היומן',
     reset: 'איפוס',
     remove: 'הסרה',
+    hideReady: 'הסתר בטעינה',
   },
   errors: {
     internal: 'משהו השתבש. הפרטים נמצאים במסוף ה-API.',
@@ -381,6 +386,10 @@ const TRANSLATION = {
       label: 'מפעילים מטילים',
       desc: 'ברירת המחדל למפעילים חדשים.',
       options: { each: 'פעם אחת לכל דמות', first: 'רק הדמות הראשונה', always: 'בכל פעם' },
+    },
+    showReadyMessage: {
+      label: 'הצג את הודעת המוכנות בטעינה',
+      desc: 'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
     },
   },
   help: {
@@ -546,6 +555,7 @@ const TRANSLATION = {
       colCode: 'קוד',
       colName: 'שפה',
       colNative: 'שם מקורי',
+      switch: 'לחצו על קוד כדי לעבור לשפה זו.',
     },
     credits: {
       heading: 'קרדיטים',

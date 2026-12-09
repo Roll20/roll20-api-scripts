@@ -56,7 +56,7 @@ export function buildWelcomeBody() {
       ],
       2
     ),
-    buildNote(tr('ready.hint')),
+    buildNote(tr('ready.hint', { setting: tr('settings.showReadyMessage.label') })),
   ];
 }
 

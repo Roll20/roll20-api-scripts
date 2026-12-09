@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: 'A **GMEyesOnly {version}** készen áll. Nyisd meg a menüt titkos dobásokhoz, vagy futtasd az ellenőrzést, hogy kiderüljön, mutatja-e ez a játék a Roll20 saját titkos dobás kártyáit.',
   },
+  ready: {
+    body: 'A **GMEyesOnly {version}** készen áll.',
+    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+  },
   menu: {
     rolls: 'Titkos dobások',
     tools: 'Eszközök',
@@ -285,6 +289,7 @@ const TRANSLATION = {
     clearLog: 'Napló törlése',
     reset: 'Visszaállítás',
     remove: 'Eltávolítás',
+    hideReady: 'Elrejtés betöltéskor',
   },
   errors: {
     internal: 'Valami hiba történt. A részletek az API konzolban vannak.',
@@ -388,6 +393,10 @@ const TRANSLATION = {
         first: 'Csak az első karakter',
         always: 'Minden alkalommal',
       },
+    },
+    showReadyMessage: {
+      label: 'Kész üzenet megjelenítése betöltéskor',
+      desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
     },
   },
   help: {
@@ -554,6 +563,7 @@ const TRANSLATION = {
       colCode: 'Kód',
       colName: 'Nyelv',
       colNative: 'Saját név',
+      switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
     },
     credits: {
       heading: 'Köszönet',

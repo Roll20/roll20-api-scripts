@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** jest gotowy. Otwórz menu, aby wykonywać tajne rzuty, albo uruchom sprawdzenie, aby zobaczyć, czy ta gra pokazuje własne karty tajnych rzutów Roll20.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** jest gotowy.',
+    hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
+  },
   menu: {
     rolls: 'Tajne rzuty',
     tools: 'Narzędzia',
@@ -284,6 +288,7 @@ const TRANSLATION = {
     clearLog: 'Wyczyść dziennik',
     reset: 'Resetuj',
     remove: 'Usuń',
+    hideReady: 'Ukryj przy wczytaniu',
   },
   errors: {
     internal: 'Coś poszło nie tak. Szczegóły są w konsoli API.',
@@ -383,6 +388,10 @@ const TRANSLATION = {
       label: 'Wyzwalacze rzucają',
       desc: 'Wartość domyślna dla nowych wyzwalaczy.',
       options: { each: 'Raz na postać', first: 'Tylko pierwsza postać', always: 'Za każdym razem' },
+    },
+    showReadyMessage: {
+      label: 'Pokazuj komunikat gotowości przy wczytaniu',
+      desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
     },
   },
   help: {
@@ -550,6 +559,7 @@ const TRANSLATION = {
       colCode: 'Kod',
       colName: 'Język',
       colNative: 'Nazwa rodzima',
+      switch: 'Kliknij kod, aby przełączyć na ten język.',
     },
     credits: {
       heading: 'Podziękowania',

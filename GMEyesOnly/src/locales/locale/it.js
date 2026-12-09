@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** è pronto. Apri il menu per fare tiri segreti, o esegui la verifica per vedere se questa partita mostra le schede dei tiri segreti di Roll20.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** è pronto.',
+    hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+  },
   menu: {
     rolls: 'Tiri segreti',
     tools: 'Strumenti',
@@ -286,6 +290,7 @@ const TRANSLATION = {
     clearLog: 'Svuota registro',
     reset: 'Ripristina',
     remove: 'Rimuovi',
+    hideReady: 'Nascondi al caricamento',
   },
   errors: {
     internal: 'Qualcosa è andato storto. La console dell’API ha i dettagli.',
@@ -389,6 +394,10 @@ const TRANSLATION = {
         first: 'Solo il primo personaggio',
         always: 'Ogni volta',
       },
+    },
+    showReadyMessage: {
+      label: 'Mostra il messaggio di pronto al caricamento',
+      desc: "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
     },
   },
   help: {
@@ -555,6 +564,7 @@ const TRANSLATION = {
       colCode: 'Codice',
       colName: 'Lingua',
       colNative: 'Nome nativo',
+      switch: 'Fai clic su un codice per passare a quella lingua.',
     },
     credits: {
       heading: 'Riconoscimenti',

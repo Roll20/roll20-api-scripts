@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** està a punt. Obre el menú per fer tirades secretes, o fes la comprovació per saber si aquesta partida mostra les targetes de tirada secreta del mateix Roll20.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** està a punt.',
+    hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
+  },
   menu: {
     rolls: 'Tirades secretes',
     tools: 'Eines',
@@ -285,6 +289,7 @@ const TRANSLATION = {
     clearLog: 'Buida el registre',
     reset: 'Reinicia',
     remove: 'Elimina',
+    hideReady: 'Amaga en carregar',
   },
   errors: {
     internal: "Alguna cosa ha anat malament. La consola de l'API té els detalls.",
@@ -389,6 +394,10 @@ const TRANSLATION = {
         first: 'Només el primer personatge',
         always: 'Cada vegada',
       },
+    },
+    showReadyMessage: {
+      label: 'Mostra el missatge de preparat en carregar',
+      desc: "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
     },
   },
   help: {
@@ -555,6 +564,7 @@ const TRANSLATION = {
       colCode: 'Codi',
       colName: 'Idioma',
       colNative: 'Nom original',
+      switch: 'Fes clic en un codi per canviar a aquella llengua.',
     },
     credits: {
       heading: 'Crèdits',

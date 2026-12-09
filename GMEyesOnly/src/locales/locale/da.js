@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** er klar. Åbn menuen for at slå hemmelige slag, eller kør testen for at se, om dette spil viser Roll20s egne hemmelige kort.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** er klar.',
+    hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+  },
   menu: {
     rolls: 'Hemmelige slag',
     tools: 'Værktøjer',
@@ -284,6 +288,7 @@ const TRANSLATION = {
     clearLog: 'Ryd log',
     reset: 'Nulstil',
     remove: 'Fjern',
+    hideReady: 'Skjul ved indlæsning',
   },
   errors: {
     internal: 'Noget gik galt. API-konsollen har detaljerne.',
@@ -383,6 +388,10 @@ const TRANSLATION = {
       label: 'Udløsere slår',
       desc: 'Standarden for nye udløsere.',
       options: { each: 'Én gang pr. karakter', first: 'Kun første karakter', always: 'Hver gang' },
+    },
+    showReadyMessage: {
+      label: 'Vis klar-beskeden ved indlæsning',
+      desc: 'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
     },
   },
   help: {
@@ -549,6 +558,7 @@ const TRANSLATION = {
       colCode: 'Kode',
       colName: 'Sprog',
       colNative: 'Eget navn',
+      switch: 'Klik på en kode for at skifte til det sprog.',
     },
     credits: {
       heading: 'Tak',

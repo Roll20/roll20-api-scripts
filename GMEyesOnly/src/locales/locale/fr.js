@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** est prêt. Ouvrez le menu pour faire des jets secrets, ou lancez le test pour savoir si cette partie affiche les cartes de jet secret propres à Roll20.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** est prêt.',
+    hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
+  },
   menu: {
     rolls: 'Jets secrets',
     tools: 'Outils',
@@ -286,6 +290,7 @@ const TRANSLATION = {
     clearLog: 'Vider le journal',
     reset: 'Réinitialiser',
     remove: 'Supprimer',
+    hideReady: 'Masquer au chargement',
   },
   errors: {
     internal: 'Un problème est survenu. La console de l’API donne les détails.',
@@ -390,6 +395,10 @@ const TRANSLATION = {
         first: 'Premier personnage seulement',
         always: 'À chaque fois',
       },
+    },
+    showReadyMessage: {
+      label: 'Afficher le message « prêt » au chargement',
+      desc: "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l'API.",
     },
   },
   help: {
@@ -557,6 +566,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Langue',
       colNative: 'Nom natif',
+      switch: 'Cliquez sur un code pour passer à cette langue.',
     },
     credits: {
       heading: 'Remerciements',

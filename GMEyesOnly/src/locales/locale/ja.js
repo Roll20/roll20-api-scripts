@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** の準備ができました。メニューを開いてシークレット・ロールを行うか、確認を実行して、このゲームで Roll20 自身のシークレット・ロール・カードが表示されるか調べてください。',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** の準備ができました。',
+    hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
+  },
   menu: {
     rolls: 'シークレット・ロール',
     tools: 'ツール',
@@ -286,6 +290,7 @@ const TRANSLATION = {
     clearLog: '記録を消去',
     reset: 'リセット',
     remove: '削除',
+    hideReady: '読み込み時に隠す',
   },
   errors: {
     internal: '問題が発生しました。詳細は API コンソールにあります。',
@@ -390,6 +395,10 @@ const TRANSLATION = {
         first: '最初のキャラクターのみ',
         always: '毎回',
       },
+    },
+    showReadyMessage: {
+      label: '読み込み時に準備完了メッセージを表示',
+      desc: 'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
     },
   },
   help: {
@@ -557,6 +566,7 @@ const TRANSLATION = {
       colCode: 'コード',
       colName: '言語',
       colNative: '現地語名',
+      switch: 'コードをクリックするとその言語に切り替わります。',
     },
     credits: {
       heading: 'クレジット',

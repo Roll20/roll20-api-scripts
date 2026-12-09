@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** está pronto. Abra o menu para fazer lançamentos secretos, ou execute a verificação para saber se este jogo mostra os cartões de lançamento secreto do próprio Roll20.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** está pronto.',
+    hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
+  },
   menu: {
     rolls: 'Lançamentos secretos',
     tools: 'Ferramentas',
@@ -286,6 +290,7 @@ const TRANSLATION = {
     clearLog: 'Limpar registo',
     reset: 'Repor',
     remove: 'Remover',
+    hideReady: 'Ocultar ao carregar',
   },
   errors: {
     internal: 'Algo correu mal. A consola da API tem os detalhes.',
@@ -390,6 +395,10 @@ const TRANSLATION = {
         first: 'Só a primeira personagem',
         always: 'Sempre',
       },
+    },
+    showReadyMessage: {
+      label: 'Mostrar a mensagem de pronto ao carregar',
+      desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
     },
   },
   help: {
@@ -558,6 +567,7 @@ const TRANSLATION = {
       colCode: 'Código',
       colName: 'Idioma',
       colNative: 'Nome nativo',
+      switch: 'Clique num código para mudar para esse idioma.',
     },
     credits: {
       heading: 'Créditos',

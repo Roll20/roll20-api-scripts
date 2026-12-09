@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** är redo. Öppna menyn för att slå hemliga slag, eller kör kontrollen för att se om det här spelet visar Roll20:s egna kort för hemliga slag.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** är redo.',
+    hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+  },
   menu: {
     rolls: 'Hemliga slag',
     tools: 'Verktyg',
@@ -284,6 +288,7 @@ const TRANSLATION = {
     clearLog: 'Töm loggen',
     reset: 'Återställ',
     remove: 'Ta bort',
+    hideReady: 'Dölj vid laddning',
   },
   errors: {
     internal: 'Något gick fel. API-konsolen har detaljerna.',
@@ -387,6 +392,10 @@ const TRANSLATION = {
         first: 'Bara första rollpersonen',
         always: 'Varje gång',
       },
+    },
+    showReadyMessage: {
+      label: 'Visa klar-meddelandet vid laddning',
+      desc: 'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
     },
   },
   help: {
@@ -552,6 +561,7 @@ const TRANSLATION = {
       colCode: 'Kod',
       colName: 'Språk',
       colNative: 'Eget namn',
+      switch: 'Klicka på en kod för att byta till det språket.',
     },
     credits: {
       heading: 'Tack',

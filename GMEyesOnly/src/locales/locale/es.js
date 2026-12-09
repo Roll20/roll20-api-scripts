@@ -22,6 +22,10 @@ const TRANSLATION = {
   welcome: {
     body: '**GMEyesOnly {version}** está listo. Abre el menú para hacer tiradas secretas, o haz la comprobación para ver si esta partida muestra las tarjetas de tirada secreta propias de Roll20.',
   },
+  ready: {
+    body: '**GMEyesOnly {version}** está listo.',
+    hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
+  },
   menu: {
     rolls: 'Tiradas secretas',
     tools: 'Herramientas',
@@ -286,6 +290,7 @@ const TRANSLATION = {
     clearLog: 'Vaciar registro',
     reset: 'Reiniciar',
     remove: 'Quitar',
+    hideReady: 'Ocultar al cargar',
   },
   errors: {
     internal: 'Algo salió mal. La consola de la API tiene los detalles.',
@@ -390,6 +395,10 @@ const TRANSLATION = {
         first: 'Solo el primer personaje',
         always: 'Cada vez',
       },
+    },
+    showReadyMessage: {
+      label: 'Mostrar el mensaje de listo al cargar',
+      desc: 'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
     },
   },
   help: {
@@ -556,6 +565,7 @@ const TRANSLATION = {
       colCode: 'Código',
       colName: 'Idioma',
       colNative: 'Nombre nativo',
+      switch: 'Haz clic en un código para cambiar a ese idioma.',
     },
     credits: {
       heading: 'Créditos',
