@@ -5,7 +5,7 @@
  * Name: InspirationTracker
  * Script: InspirationTracker.js
  * Version: 1.1.0
- * Built: 2026-12-09T08:34:18.012Z
+ * Built: 2026-12-09T09:16:34.342Z
  */
 const InspirationTrackerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const InspirationTrackerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'InspirationTracker';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T08:34:18.012Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T09:16:34.342Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -88,10 +88,11 @@ const InspirationTrackerMod = (() => {
     playerSpend: true,
     playerOverview: false,
     passOn: true,
+    showReadyMessage: false,
   };
 
   // Settings the GM can change on the Mod's page in the API Scripts screen.
-  const USEROPTION_KEYS = ['language', 'wording', 'playerOverview'];
+  const USEROPTION_KEYS = ['language', 'wording', 'playerOverview', 'showReadyMessage'];
 
   // Settings shown in the settings menu, in order.
   const SETTING_KEYS = [
@@ -105,6 +106,7 @@ const InspirationTrackerMod = (() => {
     'playerSpend',
     'playerOverview',
     'passOn',
+    'showReadyMessage',
   ];
 
   // Points pools: counters a GM can award and players can spend, such as a pool
@@ -183,19 +185,21 @@ const InspirationTrackerMod = (() => {
     ['help', 'help'],
   ];
 
-  // Colour palette for chat cards and handouts.
-  const COLOR_HEADER_BG = '#2a2140';
-  const COLOR_HEADER_TEXT = '#f3eefc';
-  const COLOR_CARD_BG_TOP = '#3a2d59';
-  const COLOR_CARD_BG_BOTTOM = '#1f1830';
-  const COLOR_BORDER = '#5b4a85';
-  const COLOR_TEXT = '#ece6f7';
-  const COLOR_MUTED = '#b3a8cc';
+  // Colour palette for chat cards and handouts: the dark slate shared by
+  // MidNiteShadow7's Mods, with InspirationTracker's own gold accent and
+  // purple buttons.
+  const COLOR_HEADER_BG = '#1e2733';
+  const COLOR_HEADER_TEXT = '#eef3f8';
+  const COLOR_CARD_BG_TOP = '#33414f';
+  const COLOR_CARD_BG_BOTTOM = '#19212b';
+  const COLOR_BORDER = '#4f6276';
+  const COLOR_TEXT = '#e7edf3';
+  const COLOR_MUTED = '#a7b5c3';
   const COLOR_ACCENT = '#f2c94c';
   const COLOR_BUTTON_BG = '#6a4fb3';
   const COLOR_BUTTON_TEXT = '#ffffff';
-  const COLOR_BUTTON_ALT_BG = '#2f2548';
-  const COLOR_BUTTON_ALT_BORDER = '#6d5c99';
+  const COLOR_BUTTON_ALT_BG = '#26303c';
+  const COLOR_BUTTON_ALT_BORDER = '#5d7186';
   const COLOR_WARNING_BG = '#fef3c7';
   const COLOR_WARNING_BORDER = '#92400e';
   const COLOR_WARNING_TEXT = '#92400e';
@@ -429,6 +433,24 @@ const InspirationTrackerMod = (() => {
 
   const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message (a GM extras line, a player's confirmation, the ready
+  // line): a small card with its own background and text colour, so it reads
+  // the same in Roll20's light and dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
   // How a button sits in a line of text, and how it fills a cell of a button grid.
   const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
   const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
@@ -503,6 +525,20 @@ const InspirationTrackerMod = (() => {
   function whisper(playerId, title, content) {
     const body = Array.isArray(content) ? content.join('') : content;
     sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends a one-line message whispered to a player, or to every GM when no
+   * player is given: a confirmation that does not need a whole card.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} html Trusted HTML.
+   * @returns {void}
+   */
+  function whisperLine(playerId, html) {
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildLine(html)}`, null, {
       noarchive: true,
     });
   }
@@ -584,12 +620,28 @@ const InspirationTrackerMod = (() => {
    * @returns {string} HTML string.
    */
   function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
     return [
       `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
       `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
       '</div>',
     ].join('');
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours, for a line
+   * that does not need a whole card.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html, extraStyle = '') {
+    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+    return `<div style="${style}">${html}</div>`;
   }
 
   /**
@@ -730,12 +782,18 @@ const InspirationTrackerMod = (() => {
   }
 
   const TRANSLATION$n = {
+    welcome: {
+      body: '**InspirationTracker {version}** is gereed. Maak die kieslys oop om inspirasie te gee of te spandeer, of die groepoorsig om te sien wie dit het.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** is gereed.',
+      hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+    },
     terms: {
       heroic: 'Heldhaftige Inspirasie',
       classic: 'Inspirasie',
     },
     titles: {
-      ready: 'InspirationTracker is gereed.',
       settings: 'InspirationTracker-instellings',
       help: 'InspirationTracker-opdragte',
       party: 'Groep se inspirasie',
@@ -771,7 +829,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'Die "{name}"-makro is gereed: spelers sien dit as ’n tekenaksie wanneer hulle ’n teken kies wat hulle beheer.',
       journal: 'Hulp- en Command Deck-uitdeelstukke is herbou.',
-      readyHint: 'Tik {command} vir die kieslys, of maak die Command Deck-uitdeelstuk oop.',
     },
     pool: {
       gained: '{name} kry {amount} {term} ({before} → {after}).',
@@ -842,6 +899,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Tik !inspiration help vir die lys opdragte.',
     },
     menu: {
+      startup: 'Begin',
       selected: 'Gekose tekens',
       party: 'Groep',
       tools: 'Gereedskap',
@@ -854,6 +912,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{count} van {total} het {term}.',
     },
     buttons: {
+      hideReady: 'Versteek by laai',
       menu: 'Kieslys',
       give: 'Gee',
       remove: 'Verwyder',
@@ -940,6 +999,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Gee aan (2024)',
         desc: 'Volgens die 2024-reëls mag ’n karakter wat Heldhaftige Inspirasie sou kry terwyl hy dit reeds het, dit aan ’n ander groeplid gee.',
+      },
+      showReadyMessage: {
+        label: 'Wys die gereed-boodskap by laai',
+        desc: "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
       },
     },
     status: {
@@ -1111,6 +1174,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Kode',
         colName: 'Taal',
         colNative: 'Eie naam',
+        switch: "Klik op 'n kode om na daardie taal oor te skakel.",
       },
       credits: {
         heading: 'Erkennings',
@@ -1132,12 +1196,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$m = {
+    welcome: {
+      body: '**InspirationTracker {version}** està a punt. Obre el menú per donar o gastar inspiració, o la visió del grup per veure qui en té.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** està a punt.',
+      hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
+    },
     terms: {
       heroic: 'Inspiració heroica',
       classic: 'Inspiració',
     },
     titles: {
-      ready: 'InspirationTracker està a punt.',
       settings: 'Configuració d’InspirationTracker',
       help: 'Ordres d’InspirationTracker',
       party: 'Inspiració del grup',
@@ -1173,7 +1243,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'La macro "{name}" està a punt: els jugadors la veuen com a acció de testimoni quan seleccionen un testimoni que controlen.',
       journal: 'S’han refet els documents d’Ajuda i de Command Deck.',
-      readyHint: 'Escriu {command} per al menú, o obre el document Command Deck.',
     },
     pool: {
       gained: '{name} guanya {amount} {term} ({before} → {after}).',
@@ -1245,6 +1314,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Escriu !inspiration help per a la llista d’ordres.',
     },
     menu: {
+      startup: 'Inici',
       selected: 'Testimonis seleccionats',
       party: 'Grup',
       tools: 'Eines',
@@ -1257,6 +1327,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{count} de {total} tenen {term}.',
     },
     buttons: {
+      hideReady: 'Amaga en carregar',
       menu: 'Menú',
       give: 'Dona',
       remove: 'Treu',
@@ -1343,6 +1414,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Passar-la (2024)',
         desc: 'Amb les regles de 2024, un personatge que obtindria Inspiració heroica mentre ja la té la pot donar a un altre membre del grup.',
+      },
+      showReadyMessage: {
+        label: 'Mostra el missatge de preparat en carregar',
+        desc: "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
       },
     },
     status: {
@@ -1514,6 +1589,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Codi',
         colName: 'Idioma',
         colNative: 'Nom original',
+        switch: 'Fes clic en un codi per canviar a aquella llengua.',
       },
       credits: {
         heading: 'Crèdits',
@@ -1536,12 +1612,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$l = {
+    welcome: {
+      body: '**InspirationTracker {version}** 已就緒。 開啟選單即可給予或使用激勵，或開啟隊伍總覽查看誰擁有激勵。',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** 已就緒。',
+      hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
+    },
     terms: {
       heroic: '英雄激勵',
       classic: '激勵',
     },
     titles: {
-      ready: 'InspirationTracker 已就緒。',
       settings: 'InspirationTracker 設定',
       help: 'InspirationTracker 指令',
       party: '隊伍激勵',
@@ -1573,7 +1655,6 @@ const InspirationTrackerMod = (() => {
       macroHint: '若要給玩家一個「花費」按鈕，請執行 {command}。它會為所有人新增一個棋子動作。',
       macro: '巨集「{name}」已就緒：玩家選取自己控制的棋子時，會看到它作為棋子動作。',
       journal: '已重建說明與指令面板講義。',
-      readyHint: '輸入 {command} 開啟選單，或打開指令面板講義。',
     },
     pool: {
       gained: '{name} 獲得了 {amount} 點{term}（{before} → {after}）。',
@@ -1640,6 +1721,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: '輸入 !inspiration help 以查看指令列表。',
     },
     menu: {
+      startup: '啟動',
       selected: '已選取的棋子',
       party: '隊伍',
       tools: '工具',
@@ -1651,6 +1733,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{total} 人中有 {count} 人擁有{term}。',
     },
     buttons: {
+      hideReady: '載入時隱藏',
       menu: '選單',
       give: '給予',
       remove: '移除',
@@ -1737,6 +1820,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: '轉交（2024）',
         desc: '依 2024 規則，已擁有英雄激勵的角色若再次獲得，可以將其交給另一位隊伍成員。',
+      },
+      showReadyMessage: {
+        label: '載入時顯示就緒訊息',
+        desc: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
       },
     },
     status: {
@@ -1902,6 +1989,7 @@ const InspirationTrackerMod = (() => {
         colCode: '代碼',
         colName: '語言',
         colNative: '原文名稱',
+        switch: '點選代碼即可切換到該語言。',
       },
       credits: {
         heading: '致謝',
@@ -1923,12 +2011,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$k = {
+    welcome: {
+      body: '**InspirationTracker {version}** je připraven. Otevřete nabídku pro udělení nebo utracení inspirace, nebo přehled družiny, kde uvidíte, kdo ji má.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** je připraven.',
+      hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+    },
     terms: {
       heroic: 'Hrdinská inspirace',
       classic: 'Inspirace',
     },
     titles: {
-      ready: 'InspirationTracker je připraven.',
       settings: 'Nastavení InspirationTracker',
       help: 'Příkazy InspirationTracker',
       party: 'Inspirace družiny',
@@ -1964,7 +2058,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'Makro „{name}“ je připraveno: hráči ho vidí jako akci tokenu, když vyberou token, který ovládají.',
       journal: 'Dokumenty Nápověda a Command Deck byly znovu vytvořeny.',
-      readyHint: 'Napiš {command} pro nabídku, nebo otevři dokument Command Deck.',
     },
     pool: {
       gained: '{term}: {name} získává {amount} ({before} → {after}).',
@@ -2034,6 +2127,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Napiš !inspiration help pro seznam příkazů.',
     },
     menu: {
+      startup: 'Spuštění',
       selected: 'Vybrané tokeny',
       party: 'Družina',
       tools: 'Nástroje',
@@ -2046,6 +2140,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{term}: {count} z {total}.',
     },
     buttons: {
+      hideReady: 'Skrýt při načtení',
       menu: 'Nabídka',
       give: 'Dát',
       remove: 'Odebrat',
@@ -2132,6 +2227,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Předání (2024)',
         desc: 'Podle pravidel 2024 může postava, která by získala Hrdinskou inspiraci, když ji už má, předat ji jinému členovi družiny.',
+      },
+      showReadyMessage: {
+        label: 'Zobrazit zprávu o připravenosti při načtení',
+        desc: 'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
       },
     },
     status: {
@@ -2300,6 +2399,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Kód',
         colName: 'Jazyk',
         colNative: 'Původní název',
+        switch: 'Kliknutím na kód přepnete na daný jazyk.',
       },
       credits: {
         heading: 'Poděkování',
@@ -2321,12 +2421,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$j = {
+    welcome: {
+      body: '**InspirationTracker {version}** er klar. Åbn menuen for at give eller bruge inspiration, eller gruppeoversigten for at se, hvem der har den.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** er klar.',
+      hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+    },
     terms: {
       heroic: 'Heroisk inspiration',
       classic: 'Inspiration',
     },
     titles: {
-      ready: 'InspirationTracker er klar.',
       settings: 'InspirationTracker-indstillinger',
       help: 'InspirationTracker-kommandoer',
       party: 'Gruppens inspiration',
@@ -2362,7 +2468,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'Makroen "{name}" er klar: spillerne ser den som en brikhandling, når de vælger en brik, de styrer.',
       journal: 'Hjælp- og Command Deck-dokumenterne er genopbygget.',
-      readyHint: 'Skriv {command} for menuen, eller åbn Command Deck-dokumentet.',
     },
     pool: {
       gained: '{name} får {amount} {term} ({before} → {after}).',
@@ -2433,6 +2538,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Skriv !inspiration help for listen over kommandoer.',
     },
     menu: {
+      startup: 'Opstart',
       selected: 'Valgte brikker',
       party: 'Gruppe',
       tools: 'Værktøjer',
@@ -2445,6 +2551,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{count} af {total} har {term}.',
     },
     buttons: {
+      hideReady: 'Skjul ved indlæsning',
       menu: 'Menu',
       give: 'Giv',
       remove: 'Fjern',
@@ -2531,6 +2638,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Giv videre (2024)',
         desc: 'Efter 2024-reglerne må en figur, der ville få Heroisk inspiration, mens den allerede har den, give den til et andet gruppemedlem.',
+      },
+      showReadyMessage: {
+        label: 'Vis klar-beskeden ved indlæsning',
+        desc: 'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
       },
     },
     status: {
@@ -2701,6 +2812,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Kode',
         colName: 'Sprog',
         colNative: 'Eget navn',
+        switch: 'Klik på en kode for at skifte til det sprog.',
       },
       credits: {
         heading: 'Tak til',
@@ -2722,12 +2834,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$i = {
+    welcome: {
+      body: '**InspirationTracker {version}** is klaar. Open het menu om inspiratie te geven of te gebruiken, of het groepsoverzicht om te zien wie het heeft.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** is klaar.',
+      hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+    },
     terms: {
       heroic: 'Heroïsche inspiratie',
       classic: 'Inspiratie',
     },
     titles: {
-      ready: 'InspirationTracker is klaar.',
       settings: 'InspirationTracker-instellingen',
       help: 'InspirationTracker-commando’s',
       party: 'Inspiratie van de groep',
@@ -2763,7 +2881,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'De macro "{name}" is klaar: spelers zien hem als tokenactie wanneer ze een token selecteren die ze besturen.',
       journal: 'De handouts Help en Command Deck zijn opnieuw opgebouwd.',
-      readyHint: 'Typ {command} voor het menu, of open de handout Command Deck.',
     },
     pool: {
       gained: '{name} krijgt {amount} {term} ({before} → {after}).',
@@ -2835,6 +2952,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Typ !inspiration help voor de lijst met commando’s.',
     },
     menu: {
+      startup: 'Opstarten',
       selected: 'Geselecteerde tokens',
       party: 'Groep',
       tools: 'Hulpmiddelen',
@@ -2847,6 +2965,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{count} van {total} hebben {term}.',
     },
     buttons: {
+      hideReady: 'Verbergen bij laden',
       menu: 'Menu',
       give: 'Geven',
       remove: 'Afnemen',
@@ -2933,6 +3052,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Doorgeven (2024)',
         desc: 'Volgens de 2024-regels mag een personage dat Heroïsche inspiratie zou krijgen terwijl het die al heeft, hem aan een ander groepslid geven.',
+      },
+      showReadyMessage: {
+        label: 'Klaar-bericht tonen bij laden',
+        desc: 'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
       },
     },
     status: {
@@ -3106,6 +3229,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Code',
         colName: 'Taal',
         colNative: 'Eigen naam',
+        switch: 'Klik op een code om naar die taal over te schakelen.',
       },
       credits: {
         heading: 'Met dank aan',
@@ -3127,12 +3251,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$h = {
+    welcome: {
+      body: '**InspirationTracker {version}** is ready. Open the menu to give or spend inspiration, or the party overview to see who has it.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** is ready.',
+      hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
+    },
     terms: {
       heroic: 'Heroic Inspiration',
       classic: 'Inspiration',
     },
     titles: {
-      ready: 'InspirationTracker is ready.',
       settings: 'InspirationTracker Settings',
       help: 'InspirationTracker Commands',
       party: 'Party Inspiration',
@@ -3168,7 +3298,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'The "{name}" macro is ready: players see it as a token action when they select a token they control.',
       journal: 'Help and Command Deck handouts rebuilt.',
-      readyHint: 'Type {command} for the menu, or open the Command Deck handout.',
     },
     pool: {
       gained: '{name} gains {amount} {term} ({before} → {after}).',
@@ -3237,6 +3366,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Type !inspiration help for the list of commands.',
     },
     menu: {
+      startup: 'Start-up',
       selected: 'Selected tokens',
       party: 'Party',
       tools: 'Tools',
@@ -3249,6 +3379,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{count} of {total} have {term}.',
     },
     buttons: {
+      hideReady: 'Hide at load',
       menu: 'Menu',
       give: 'Give',
       remove: 'Remove',
@@ -3335,6 +3466,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Pass On (2024)',
         desc: 'Under the 2024 rules, a character who would gain Heroic Inspiration while having it may give it to another party member.',
+      },
+      showReadyMessage: {
+        label: 'Show the ready message at load',
+        desc: 'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
       },
     },
     status: {
@@ -3504,6 +3639,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Code',
         colName: 'Language',
         colNative: 'Native name',
+        switch: 'Click a code to switch to that language.',
       },
       credits: {
         heading: 'Credits',
@@ -3525,12 +3661,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$g = {
+    welcome: {
+      body: '**InspirationTracker {version}** on valmis. Avaa valikko antaaksesi tai käyttääksesi inspiraatiota, tai seurueen yleiskatsaus nähdäksesi, kenellä sitä on.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** on valmis.',
+      hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+    },
     terms: {
       heroic: 'Sankarillinen inspiraatio',
       classic: 'Inspiraatio',
     },
     titles: {
-      ready: 'InspirationTracker on valmis.',
       settings: 'InspirationTrackerin asetukset',
       help: 'InspirationTrackerin komennot',
       party: 'Seurueen inspiraatio',
@@ -3566,7 +3708,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'Makro "{name}" on valmis: pelaajat näkevät sen pelimerkkitoimintona, kun he valitsevat hallitsemansa pelimerkin.',
       journal: 'Ohje- ja Command Deck -monisteet luotiin uudelleen.',
-      readyHint: 'Kirjoita {command} avataksesi valikon, tai avaa Command Deck -moniste.',
     },
     pool: {
       gained: '{name} sai: {amount} {term} ({before} → {after}).',
@@ -3637,6 +3778,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Kirjoita !inspiration help nähdäksesi komentoluettelon.',
     },
     menu: {
+      startup: 'Käynnistys',
       selected: 'Valitut pelimerkit',
       party: 'Seurue',
       tools: 'Työkalut',
@@ -3649,6 +3791,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{term}: {count}/{total}.',
     },
     buttons: {
+      hideReady: 'Piilota latauksessa',
       menu: 'Valikko',
       give: 'Anna',
       remove: 'Poista',
@@ -3735,6 +3878,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Luovuta eteenpäin (2024)',
         desc: 'Vuoden 2024 säännöissä hahmo, joka saisi Sankarillisen inspiraation, vaikka sillä on se jo, voi antaa sen toiselle seurueen jäsenelle.',
+      },
+      showReadyMessage: {
+        label: 'Näytä valmis-viesti latauksessa',
+        desc: 'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
       },
     },
     status: {
@@ -3907,6 +4054,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Koodi',
         colName: 'Kieli',
         colNative: 'Alkuperäinen nimi',
+        switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
       },
       credits: {
         heading: 'Tekijät',
@@ -3928,12 +4076,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$f = {
+    welcome: {
+      body: '**InspirationTracker {version}** est prêt. Ouvrez le menu pour donner ou dépenser l’inspiration, ou la vue du groupe pour voir qui l’a.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** est prêt.',
+      hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Paramètres.",
+    },
     terms: {
       heroic: 'Inspiration héroïque',
       classic: 'Inspiration',
     },
     titles: {
-      ready: 'InspirationTracker est prêt.',
       settings: "Paramètres d'InspirationTracker",
       help: "Commandes d'InspirationTracker",
       party: 'Inspiration du groupe',
@@ -3969,7 +4123,6 @@ const InspirationTrackerMod = (() => {
       macro:
         "La macro « {name} » est prête : les joueurs la voient comme action de jeton quand ils sélectionnent un jeton qu'ils contrôlent.",
       journal: "Documents d'aide et Command Deck reconstruits.",
-      readyHint: 'Tapez {command} pour le menu, ou ouvrez le document Command Deck.',
     },
     pool: {
       gained: '{name} gagne {amount} {term} ({before} → {after}).',
@@ -4041,6 +4194,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Tapez !inspiration help pour la liste des commandes.',
     },
     menu: {
+      startup: 'Démarrage',
       selected: 'Jetons sélectionnés',
       party: 'Groupe',
       tools: 'Outils',
@@ -4053,6 +4207,7 @@ const InspirationTrackerMod = (() => {
       partyCount: "{count} sur {total} ont l'{term}.",
     },
     buttons: {
+      hideReady: 'Masquer au chargement',
       menu: 'Menu',
       give: 'Donner',
       remove: 'Retirer',
@@ -4139,6 +4294,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Transmettre (2024)',
         desc: "Selon les règles 2024, un personnage qui gagnerait l'Inspiration héroïque alors qu'il l'a déjà peut la donner à un autre membre du groupe.",
+      },
+      showReadyMessage: {
+        label: 'Afficher le message « prêt » au chargement',
+        desc: "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
       },
     },
     status: {
@@ -4311,6 +4470,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Code',
         colName: 'Langue',
         colNative: 'Nom natif',
+        switch: 'Cliquez sur un code pour passer à cette langue.',
       },
       credits: {
         heading: 'Crédits',
@@ -4333,12 +4493,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$e = {
+    welcome: {
+      body: '**InspirationTracker {version}** ist bereit. Öffne das Menü, um Inspiration zu vergeben oder auszugeben, oder die Gruppenübersicht, um zu sehen, wer sie hat.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** ist bereit.',
+      hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
+    },
     terms: {
       heroic: 'Heldenhafte Inspiration',
       classic: 'Inspiration',
     },
     titles: {
-      ready: 'InspirationTracker ist bereit.',
       settings: 'InspirationTracker-Einstellungen',
       help: 'InspirationTracker-Befehle',
       party: 'Inspiration der Gruppe',
@@ -4374,7 +4540,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'Das Makro „{name}“ ist bereit: Spieler sehen es als Token-Aktion, wenn sie einen Token auswählen, den sie steuern.',
       journal: 'Hilfe- und Command-Deck-Handouts neu erstellt.',
-      readyHint: 'Gib {command} für das Menü ein oder öffne das Command-Deck-Handout.',
     },
     pool: {
       gained: '{name} erhält {amount} {term} ({before} → {after}).',
@@ -4446,6 +4611,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Gib !inspiration help ein, um die Befehlsliste zu sehen.',
     },
     menu: {
+      startup: 'Start',
       selected: 'Ausgewählte Token',
       party: 'Gruppe',
       tools: 'Werkzeuge',
@@ -4458,6 +4624,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{count} von {total} haben {term}.',
     },
     buttons: {
+      hideReady: 'Beim Laden ausblenden',
       menu: 'Menü',
       give: 'Geben',
       remove: 'Entfernen',
@@ -4544,6 +4711,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Weitergeben (2024)',
         desc: 'Nach den Regeln von 2024 darf ein Charakter, der Heldenhafte Inspiration erhalten würde, während er sie schon hat, sie einem anderen Gruppenmitglied geben.',
+      },
+      showReadyMessage: {
+        label: 'Bereit-Meldung beim Laden zeigen',
+        desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
       },
     },
     status: {
@@ -4717,6 +4888,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Code',
         colName: 'Sprache',
         colNative: 'Eigenname',
+        switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
       },
       credits: {
         heading: 'Danksagung',
@@ -4739,12 +4911,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$d = {
+    welcome: {
+      body: 'Το **InspirationTracker {version}** είναι έτοιμο. Άνοιξε το μενού για να δώσεις ή να ξοδέψεις έμπνευση, ή την επισκόπηση της ομάδας για να δεις ποιος την έχει.',
+    },
+    ready: {
+      body: 'Το **InspirationTracker {version}** είναι έτοιμο.',
+      hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
+    },
     terms: {
       heroic: 'Ηρωική Έμπνευση',
       classic: 'Έμπνευση',
     },
     titles: {
-      ready: 'Το InspirationTracker είναι έτοιμο.',
       settings: 'Ρυθμίσεις InspirationTracker',
       help: 'Εντολές InspirationTracker',
       party: 'Έμπνευση ομάδας',
@@ -4780,7 +4958,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'Η μακροεντολή «{name}» είναι έτοιμη: οι παίκτες τη βλέπουν ως ενέργεια πιονιού όταν επιλέγουν ένα πιόνι που ελέγχουν.',
       journal: 'Τα έγγραφα Βοήθειας και Command Deck δημιουργήθηκαν ξανά.',
-      readyHint: 'Γράψε {command} για το μενού, ή άνοιξε το έγγραφο Command Deck.',
     },
     pool: {
       gained: '{name}: κερδίζει {amount} {term} ({before} → {after}).',
@@ -4852,6 +5029,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Γράψε !inspiration help για τη λίστα εντολών.',
     },
     menu: {
+      startup: 'Εκκίνηση',
       selected: 'Επιλεγμένα πιόνια',
       party: 'Ομάδα',
       tools: 'Εργαλεία',
@@ -4864,6 +5042,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{count} από {total} έχουν {term}.',
     },
     buttons: {
+      hideReady: 'Απόκρυψη κατά τη φόρτωση',
       menu: 'Μενού',
       give: 'Δώσε',
       remove: 'Αφαίρεσε',
@@ -4950,6 +5129,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Μεταβίβαση (2024)',
         desc: 'Με τους κανόνες του 2024, ένας χαρακτήρας που θα αποκτούσε Ηρωική Έμπνευση ενώ την έχει ήδη μπορεί να τη δώσει σε άλλο μέλος της ομάδας.',
+      },
+      showReadyMessage: {
+        label: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
+        desc: 'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
       },
     },
     status: {
@@ -5121,6 +5304,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Κωδικός',
         colName: 'Γλώσσα',
         colNative: 'Εγγενές όνομα',
+        switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
       },
       credits: {
         heading: 'Συντελεστές',
@@ -5143,12 +5327,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$c = {
+    welcome: {
+      body: '**InspirationTracker {version}** מוכן. פתחו את התפריט כדי לתת או לנצל השראה, או את סקירת החבורה כדי לראות למי יש אותה.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** מוכן.',
+      hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
+    },
     terms: {
       heroic: 'השראה הרואית',
       classic: 'השראה',
     },
     titles: {
-      ready: 'InspirationTracker מוכן.',
       settings: 'הגדרות InspirationTracker',
       help: 'פקודות InspirationTracker',
       party: 'השראה בחבורה',
@@ -5182,7 +5372,6 @@ const InspirationTrackerMod = (() => {
       macroHint: 'כדי לתת לשחקנים כפתור השתמש, הרץ {command}. זה מוסיף פעולת אסימון לכולם.',
       macro: 'המאקרו "{name}" מוכן: השחקנים רואים אותו כפעולת אסימון כשהם בוחרים אסימון שבשליטתם.',
       journal: 'דפי המידע Help ו-Command Deck נבנו מחדש.',
-      readyHint: 'הקלד {command} לתפריט, או פתח את דף המידע Command Deck.',
     },
     pool: {
       gained: '{name} מקבל {amount} {term} ({before} → {after}).',
@@ -5250,6 +5439,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'הקלד !inspiration help לרשימת הפקודות.',
     },
     menu: {
+      startup: 'הפעלה',
       selected: 'אסימונים נבחרים',
       party: 'חבורה',
       tools: 'כלים',
@@ -5262,6 +5452,7 @@ const InspirationTrackerMod = (() => {
       partyCount: 'ל-{count} מתוך {total} יש {term}.',
     },
     buttons: {
+      hideReady: 'הסתר בטעינה',
       menu: 'תפריט',
       give: 'תן',
       remove: 'הסר',
@@ -5348,6 +5539,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'העברה (2024)',
         desc: 'לפי כללי 2024, דמות שאמורה לקבל השראה הרואית כשכבר יש לה אחת יכולה לתת אותה לחבר אחר בחבורה.',
+      },
+      showReadyMessage: {
+        label: 'הצג את הודעת המוכנות בטעינה',
+        desc: 'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
       },
     },
     status: {
@@ -5515,6 +5710,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'קוד',
         colName: 'שפה',
         colNative: 'שם מקורי',
+        switch: 'לחצו על קוד כדי לעבור לשפה זו.',
       },
       credits: {
         heading: 'קרדיטים',
@@ -5536,12 +5732,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$b = {
+    welcome: {
+      body: 'A **InspirationTracker {version}** készen áll. Nyisd meg a menüt az ihlet adásához vagy elköltéséhez, vagy a csapat áttekintését, hogy lásd, kinek van.',
+    },
+    ready: {
+      body: 'A **InspirationTracker {version}** készen áll.',
+      hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+    },
     terms: {
       heroic: 'Hősi ihlet',
       classic: 'Ihlet',
     },
     titles: {
-      ready: 'Az InspirationTracker készen áll.',
       settings: 'InspirationTracker beállítások',
       help: 'InspirationTracker parancsok',
       party: 'A csapat ihlete',
@@ -5577,7 +5779,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'A(z) „{name}” makró elkészült: a játékosok tokenműveletként látják, amikor kijelölnek egy általuk irányított tokent.',
       journal: 'A Súgó és a Command Deck segédletek újra elkészültek.',
-      readyHint: 'Írd be: {command} a menühöz, vagy nyisd meg a Command Deck segédletet.',
     },
     pool: {
       gained: '{name} kapott: {amount} {term} ({before} → {after}).',
@@ -5647,6 +5848,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Írd be: !inspiration help a parancsok listájához.',
     },
     menu: {
+      startup: 'Indítás',
       selected: 'Kijelölt tokenek',
       party: 'Csapat',
       tools: 'Eszközök',
@@ -5659,6 +5861,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{total} főből {count} rendelkezik ezzel: {term}.',
     },
     buttons: {
+      hideReady: 'Elrejtés betöltéskor',
       menu: 'Menü',
       give: 'Ad',
       remove: 'Elvesz',
@@ -5745,6 +5948,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Továbbadás (2024)',
         desc: 'A 2024-es szabályok szerint az a karakter, aki Hősi ihletet kapna, miközben már van neki, odaadhatja egy másik csapattagnak.',
+      },
+      showReadyMessage: {
+        label: 'Kész üzenet megjelenítése betöltéskor',
+        desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
       },
     },
     status: {
@@ -5918,6 +6125,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Kód',
         colName: 'Nyelv',
         colNative: 'Eredeti név',
+        switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
       },
       credits: {
         heading: 'Készítők',
@@ -5940,12 +6148,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$a = {
+    welcome: {
+      body: '**InspirationTracker {version}** è pronto. Apri il menu per dare o spendere ispirazione, o la panoramica del gruppo per vedere chi ce l’ha.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** è pronto.',
+      hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+    },
     terms: {
       heroic: 'Ispirazione eroica',
       classic: 'Ispirazione',
     },
     titles: {
-      ready: 'InspirationTracker è pronto.',
       settings: 'Impostazioni di InspirationTracker',
       help: 'Comandi di InspirationTracker',
       party: 'Ispirazione del gruppo',
@@ -5981,7 +6195,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'La macro «{name}» è pronta: i giocatori la vedono come azione del token quando selezionano un token che controllano.',
       journal: 'Dispense di aiuto e Command Deck ricreate.',
-      readyHint: 'Scrivi {command} per il menu, oppure apri la dispensa Command Deck.',
     },
     pool: {
       gained: '{name} ottiene {amount} {term} ({before} → {after}).',
@@ -6053,6 +6266,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: "Scrivi !inspiration help per l'elenco dei comandi.",
     },
     menu: {
+      startup: 'Avvio',
       selected: 'Token selezionati',
       party: 'Gruppo',
       tools: 'Strumenti',
@@ -6065,6 +6279,7 @@ const InspirationTrackerMod = (() => {
       partyCount: "{count} su {total} hanno l'{term}.",
     },
     buttons: {
+      hideReady: 'Nascondi al caricamento',
       menu: 'Menu',
       give: 'Dai',
       remove: 'Togli',
@@ -6151,6 +6366,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Passa ad altri (2024)',
         desc: "Con le regole 2024, un personaggio che otterrebbe l'Ispirazione eroica mentre ce l'ha già può darla a un altro membro del gruppo.",
+      },
+      showReadyMessage: {
+        label: 'Mostra il messaggio di pronto al caricamento',
+        desc: "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
       },
     },
     status: {
@@ -6324,6 +6543,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Codice',
         colName: 'Lingua',
         colNative: 'Nome originale',
+        switch: 'Fai clic su un codice per passare a quella lingua.',
       },
       credits: {
         heading: 'Riconoscimenti',
@@ -6346,12 +6566,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$9 = {
+    welcome: {
+      body: '**InspirationTracker {version}** の準備ができました。 メニューを開いてインスピレーションを与えたり使ったりするか、パーティーの一覧で誰が持っているかを確認してください。',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** の準備ができました。',
+      hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
+    },
     terms: {
       heroic: '英雄的インスピレーション',
       classic: 'インスピレーション',
     },
     titles: {
-      ready: 'InspirationTracker の準備ができました。',
       settings: 'InspirationTracker 設定',
       help: 'InspirationTracker コマンド',
       party: 'パーティーのインスピレーション',
@@ -6387,8 +6613,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'マクロ「{name}」の準備ができました。プレイヤーは自分が操作するトークンを選択すると、トークンアクションとして表示されます。',
       journal: 'ヘルプとコマンドデッキのハンドアウトを再作成しました。',
-      readyHint:
-        '{command} と入力してメニューを開くか、コマンドデッキのハンドアウトを開いてください。',
     },
     pool: {
       gained: '{name} は{term}を {amount} 得た（{before} → {after}）。',
@@ -6458,6 +6682,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: '!inspiration help と入力するとコマンド一覧が表示されます。',
     },
     menu: {
+      startup: '起動時',
       selected: '選択中のトークン',
       party: 'パーティー',
       tools: 'ツール',
@@ -6470,6 +6695,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{total} 人中 {count} 人が{term}を持っています。',
     },
     buttons: {
+      hideReady: '読み込み時に隠す',
       menu: 'メニュー',
       give: '与える',
       remove: '外す',
@@ -6556,6 +6782,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: '譲渡 (2024)',
         desc: '2024 ルールでは、英雄的インスピレーションを持っているキャラクターが再びそれを得る場合、他のパーティーメンバーに渡すことができます。',
+      },
+      showReadyMessage: {
+        label: '読み込み時に準備完了メッセージを表示',
+        desc: 'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
       },
     },
     status: {
@@ -6728,6 +6958,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'コード',
         colName: '言語',
         colNative: '現地語での名前',
+        switch: 'コードをクリックするとその言語に切り替わります。',
       },
       credits: {
         heading: 'クレジット',
@@ -6750,12 +6981,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$8 = {
+    welcome: {
+      body: '**InspirationTracker {version}** 준비 완료. 메뉴를 열어 영감을 주거나 사용하거나, 파티 개요에서 누가 가지고 있는지 확인하세요.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** 준비 완료.',
+      hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
+    },
     terms: {
       heroic: '영웅적 영감',
       classic: '영감',
     },
     titles: {
-      ready: 'InspirationTracker가 준비되었습니다.',
       settings: 'InspirationTracker 설정',
       help: 'InspirationTracker 명령어',
       party: '파티 영감',
@@ -6791,7 +7028,6 @@ const InspirationTrackerMod = (() => {
       macro:
         '"{name}" 매크로가 준비되었습니다. 플레이어가 자신이 조종하는 토큰을 선택하면 토큰 액션으로 보입니다.',
       journal: '도움말과 명령 데크 핸드아웃을 다시 만들었습니다.',
-      readyHint: '메뉴를 보려면 {command}을(를) 입력하거나 명령 데크 핸드아웃을 여세요.',
     },
     pool: {
       gained: '{name}: {term} {amount} 획득 ({before} → {after}).',
@@ -6860,6 +7096,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: '명령어 목록을 보려면 !inspiration help를 입력하세요.',
     },
     menu: {
+      startup: '시작',
       selected: '선택한 토큰',
       party: '파티',
       tools: '도구',
@@ -6872,6 +7109,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{total}명 중 {count}명이 {term}을(를) 가지고 있습니다.',
     },
     buttons: {
+      hideReady: '불러올 때 숨기기',
       menu: '메뉴',
       give: '주기',
       remove: '회수',
@@ -6958,6 +7196,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: '넘겨주기 (2024)',
         desc: '2024 규칙에서는 영웅적 영감을 이미 가진 캐릭터가 다시 얻게 되면 다른 파티원에게 넘겨줄 수 있습니다.',
+      },
+      showReadyMessage: {
+        label: '불러올 때 준비 메시지 표시',
+        desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
       },
     },
     status: {
@@ -7125,6 +7367,7 @@ const InspirationTrackerMod = (() => {
         colCode: '코드',
         colName: '언어',
         colNative: '현지어 이름',
+        switch: '코드를 클릭하면 그 언어로 바뀝니다.',
       },
       credits: {
         heading: '제작',
@@ -7146,12 +7389,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$7 = {
+    welcome: {
+      body: '**InspirationTracker {version}** jest gotowy. Otwórz menu, aby dać lub wydać inspirację, albo przegląd drużyny, aby zobaczyć, kto ją ma.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** jest gotowy.',
+      hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
+    },
     terms: {
       heroic: 'Bohaterska Inspiracja',
       classic: 'Inspiracja',
     },
     titles: {
-      ready: 'InspirationTracker jest gotowy.',
       settings: 'Ustawienia InspirationTracker',
       help: 'Polecenia InspirationTracker',
       party: 'Inspiracja drużyny',
@@ -7187,7 +7436,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'Makro „{name}” jest gotowe: gracze widzą je jako akcję żetonu po zaznaczeniu żetonu, którym sterują.',
       journal: 'Odtworzono notatki Pomocy i Panelu poleceń.',
-      readyHint: 'Wpisz {command}, aby otworzyć menu, albo otwórz notatkę Panelu poleceń.',
     },
     pool: {
       gained: '{name} zyskuje: {term} × {amount} ({before} → {after}).',
@@ -7258,6 +7506,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Wpisz !inspiration help, aby zobaczyć listę poleceń.',
     },
     menu: {
+      startup: 'Uruchamianie',
       selected: 'Zaznaczone żetony',
       party: 'Drużyna',
       tools: 'Narzędzia',
@@ -7270,6 +7519,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{term}: {count} z {total}.',
     },
     buttons: {
+      hideReady: 'Ukryj przy wczytaniu',
       menu: 'Menu',
       give: 'Daj',
       remove: 'Odbierz',
@@ -7356,6 +7606,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Przekazywanie (2024)',
         desc: 'Według zasad 2024 postać, która ma Bohaterską Inspirację i miałaby ją zyskać ponownie, może przekazać ją innemu członkowi drużyny.',
+      },
+      showReadyMessage: {
+        label: 'Pokazuj komunikat gotowości przy wczytaniu',
+        desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
       },
     },
     status: {
@@ -7526,6 +7780,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Kod',
         colName: 'Język',
         colNative: 'Nazwa rodzima',
+        switch: 'Kliknij kod, aby przełączyć na ten język.',
       },
       credits: {
         heading: 'Autorzy',
@@ -7548,12 +7803,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$6 = {
+    welcome: {
+      body: '**InspirationTracker {version}** está pronto. Abra o menu para dar ou gastar inspiração, ou a vista do grupo para ver quem a tem.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
+    },
     terms: {
       heroic: 'Inspiração Heroica',
       classic: 'Inspiração',
     },
     titles: {
-      ready: 'O InspirationTracker está pronto.',
       settings: 'Definições do InspirationTracker',
       help: 'Comandos do InspirationTracker',
       party: 'Inspiração do Grupo',
@@ -7589,7 +7850,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'A macro "{name}" está pronta: os jogadores veem-na como ação de token ao selecionarem um token que controlam.',
       journal: 'Folhetos de Ajuda e do Painel de Comandos recriados.',
-      readyHint: 'Escreva {command} para abrir o menu, ou abra o folheto do Painel de Comandos.',
     },
     pool: {
       gained: '{name} ganha {amount} de {term} ({before} → {after}).',
@@ -7661,6 +7921,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Escreva !inspiration help para ver a lista de comandos.',
     },
     menu: {
+      startup: 'Arranque',
       selected: 'Tokens selecionados',
       party: 'Grupo',
       tools: 'Ferramentas',
@@ -7673,6 +7934,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{count} de {total} têm {term}.',
     },
     buttons: {
+      hideReady: 'Ocultar ao carregar',
       menu: 'Menu',
       give: 'Dar',
       remove: 'Retirar',
@@ -7759,6 +8021,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Passar (2024)',
         desc: 'Segundo as regras de 2024, uma personagem que ganharia Inspiração Heroica quando já a tem pode dá-la a outro membro do grupo.',
+      },
+      showReadyMessage: {
+        label: 'Mostrar a mensagem de pronto ao carregar',
+        desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
       },
     },
     status: {
@@ -7927,6 +8193,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Código',
         colName: 'Idioma',
         colNative: 'Nome nativo',
+        switch: 'Clique num código para mudar para esse idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -7948,12 +8215,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$5 = {
+    welcome: {
+      body: '**InspirationTracker {version}** está pronto. Abra o menu para dar ou gastar inspiração, ou a visão do grupo para ver quem a tem.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
+    },
     terms: {
       heroic: 'Inspiração Heroica',
       classic: 'Inspiração',
     },
     titles: {
-      ready: 'InspirationTracker está pronto.',
       settings: 'Configurações do InspirationTracker',
       help: 'Comandos do InspirationTracker',
       party: 'Inspiração do Grupo',
@@ -7989,7 +8262,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'A macro "{name}" está pronta: os jogadores a veem como ação de token ao selecionar um token que controlam.',
       journal: 'Handouts de Ajuda e do Painel de Comandos recriados.',
-      readyHint: 'Digite {command} para o menu, ou abra o handout do Painel de Comandos.',
     },
     pool: {
       gained: '{name} ganha {amount} de {term} ({before} → {after}).',
@@ -8060,6 +8332,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Digite !inspiration help para ver a lista de comandos.',
     },
     menu: {
+      startup: 'Inicialização',
       selected: 'Tokens selecionados',
       party: 'Grupo',
       tools: 'Ferramentas',
@@ -8072,6 +8345,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{count} de {total} têm {term}.',
     },
     buttons: {
+      hideReady: 'Ocultar ao carregar',
       menu: 'Menu',
       give: 'Dar',
       remove: 'Remover',
@@ -8158,6 +8432,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Repassar (2024)',
         desc: 'Pelas regras de 2024, um personagem que ganharia Inspiração Heroica já tendo uma pode dá-la a outro membro do grupo.',
+      },
+      showReadyMessage: {
+        label: 'Mostrar a mensagem de pronto ao carregar',
+        desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
       },
     },
     status: {
@@ -8326,6 +8604,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Código',
         colName: 'Idioma',
         colNative: 'Nome nativo',
+        switch: 'Clique em um código para mudar para esse idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -8347,12 +8626,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$4 = {
+    welcome: {
+      body: '**InspirationTracker {version}** готов. Откройте меню, чтобы дать или потратить вдохновение, или обзор отряда, чтобы увидеть, у кого оно есть.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** готов.',
+      hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
+    },
     terms: {
       heroic: 'Героическое вдохновение',
       classic: 'Вдохновение',
     },
     titles: {
-      ready: 'InspirationTracker готов к работе.',
       settings: 'Настройки InspirationTracker',
       help: 'Команды InspirationTracker',
       party: 'Вдохновение отряда',
@@ -8388,8 +8673,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'Макрос «{name}» готов: игроки видят его как действие жетона, когда выбирают жетон, которым управляют.',
       journal: 'Раздаточные материалы справки и командной панели пересозданы.',
-      readyHint:
-        'Введите {command}, чтобы открыть меню, или откройте раздаточный материал командной панели.',
     },
     pool: {
       gained: '{name} получает {term}: {amount} ({before} → {after}).',
@@ -8460,6 +8743,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Введите !inspiration help, чтобы увидеть список команд.',
     },
     menu: {
+      startup: 'Запуск',
       selected: 'Выбранные жетоны',
       party: 'Отряд',
       tools: 'Инструменты',
@@ -8472,6 +8756,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{term}: {count} из {total}.',
     },
     buttons: {
+      hideReady: 'Скрыть при загрузке',
       menu: 'Меню',
       give: 'Дать',
       remove: 'Убрать',
@@ -8558,6 +8843,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Передача (2024)',
         desc: 'По правилам 2024 года персонаж, который получил бы Героическое вдохновение, уже имея его, может передать его другому члену отряда.',
+      },
+      showReadyMessage: {
+        label: 'Показывать сообщение о готовности при загрузке',
+        desc: 'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
       },
     },
     status: {
@@ -8728,6 +9017,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Код',
         colName: 'Язык',
         colNative: 'Самоназвание',
+        switch: 'Нажмите на код, чтобы переключиться на этот язык.',
       },
       credits: {
         heading: 'Авторы',
@@ -8750,12 +9040,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$3 = {
+    welcome: {
+      body: '**InspirationTracker {version}** está listo. Abre el menú para dar o gastar inspiración, o la vista del grupo para ver quién la tiene.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** está listo.',
+      hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
+    },
     terms: {
       heroic: 'Inspiración heroica',
       classic: 'Inspiración',
     },
     titles: {
-      ready: 'InspirationTracker está listo.',
       settings: 'Ajustes de InspirationTracker',
       help: 'Comandos de InspirationTracker',
       party: 'Inspiración del grupo',
@@ -8791,7 +9087,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'La macro "{name}" está lista: los jugadores la ven como acción de ficha al seleccionar una ficha que controlan.',
       journal: 'Se han reconstruido los folletos de Ayuda y Panel de comandos.',
-      readyHint: 'Escribe {command} para ver el menú, o abre el folleto del Panel de comandos.',
     },
     pool: {
       gained: '{name} gana {amount} {term} ({before} → {after}).',
@@ -8863,6 +9158,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Escribe !inspiration help para ver la lista de comandos.',
     },
     menu: {
+      startup: 'Inicio',
       selected: 'Fichas seleccionadas',
       party: 'Grupo',
       tools: 'Herramientas',
@@ -8875,6 +9171,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{count} de {total} tienen {term}.',
     },
     buttons: {
+      hideReady: 'Ocultar al cargar',
       menu: 'Menú',
       give: 'Dar',
       remove: 'Quitar',
@@ -8961,6 +9258,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Pasarla (2024)',
         desc: 'Con las reglas de 2024, un personaje que ganaría Inspiración heroica teniéndola ya puede dársela a otro miembro del grupo.',
+      },
+      showReadyMessage: {
+        label: 'Mostrar el mensaje de listo al cargar',
+        desc: 'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
       },
     },
     status: {
@@ -9132,6 +9433,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Código',
         colName: 'Idioma',
         colNative: 'Nombre nativo',
+        switch: 'Haz clic en un código para cambiar a ese idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -9154,12 +9456,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$2 = {
+    welcome: {
+      body: '**InspirationTracker {version}** är redo. Öppna menyn för att ge eller använda inspiration, eller gruppöversikten för att se vem som har den.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** är redo.',
+      hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+    },
     terms: {
       heroic: 'Heroisk inspiration',
       classic: 'Inspiration',
     },
     titles: {
-      ready: 'InspirationTracker är redo.',
       settings: 'Inställningar för InspirationTracker',
       help: 'Kommandon för InspirationTracker',
       party: 'Gruppens inspiration',
@@ -9195,7 +9503,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'Makrot "{name}" är klart: spelarna ser det som en token-åtgärd när de markerar en token de styr.',
       journal: 'Utdelningarna Hjälp och Kommandopanel har byggts om.',
-      readyHint: 'Skriv {command} för menyn, eller öppna utdelningen Kommandopanel.',
     },
     pool: {
       gained: '{name} får {amount} {term} ({before} → {after}).',
@@ -9266,6 +9573,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Skriv !inspiration help för listan över kommandon.',
     },
     menu: {
+      startup: 'Uppstart',
       selected: 'Markerade tokens',
       party: 'Grupp',
       tools: 'Verktyg',
@@ -9278,6 +9586,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{count} av {total} har {term}.',
     },
     buttons: {
+      hideReady: 'Dölj vid laddning',
       menu: 'Meny',
       give: 'Ge',
       remove: 'Ta bort',
@@ -9364,6 +9673,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Skicka vidare (2024)',
         desc: 'Enligt 2024 års regler får en rollperson som skulle få Heroisk inspiration medan den redan har den ge den till en annan gruppmedlem.',
+      },
+      showReadyMessage: {
+        label: 'Visa klar-meddelandet vid laddning',
+        desc: 'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
       },
     },
     status: {
@@ -9536,6 +9849,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Kod',
         colName: 'Språk',
         colNative: 'Eget namn',
+        switch: 'Klicka på en kod för att byta till det språket.',
       },
       credits: {
         heading: 'Tack till',
@@ -9557,12 +9871,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION$1 = {
+    welcome: {
+      body: '**InspirationTracker {version}** hazır. İlham vermek ya da harcamak için menüyü, kimde olduğunu görmek için grup özetini açın.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** hazır.',
+      hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+    },
     terms: {
       heroic: 'Kahramanlık İlhamı',
       classic: 'İlham',
     },
     titles: {
-      ready: 'InspirationTracker hazır.',
       settings: 'InspirationTracker Ayarları',
       help: 'InspirationTracker Komutları',
       party: 'Grup İlhamı',
@@ -9598,7 +9918,6 @@ const InspirationTrackerMod = (() => {
       macro:
         '"{name}" makrosu hazır: oyuncular kontrol ettikleri bir jetonu seçtiklerinde onu jeton eylemi olarak görür.',
       journal: 'Yardım ve Komut Paneli belgeleri yeniden oluşturuldu.',
-      readyHint: 'Menü için {command} yaz veya Komut Paneli belgesini aç.',
     },
     pool: {
       gained: '{name}, {amount} {term} kazandı ({before} → {after}).',
@@ -9669,6 +9988,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Komut listesi için !inspiration help yaz.',
     },
     menu: {
+      startup: 'Başlangıç',
       selected: 'Seçili jetonlar',
       party: 'Grup',
       tools: 'Araçlar',
@@ -9681,6 +10001,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{count}/{total} karakterde {term} var.',
     },
     buttons: {
+      hideReady: 'Yüklemede gizle',
       menu: 'Menü',
       give: 'Ver',
       remove: 'Kaldır',
@@ -9767,6 +10088,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Devret (2024)',
         desc: '2024 kurallarında, zaten Kahramanlık İlhamı olan bir karakter onu yeniden kazanacaksa başka bir grup üyesine verebilir.',
+      },
+      showReadyMessage: {
+        label: 'Yüklemede hazır mesajını göster',
+        desc: "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
       },
     },
     status: {
@@ -9935,6 +10260,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Kod',
         colName: 'Dil',
         colNative: 'Yerel adı',
+        switch: 'O dile geçmek için bir koda tıklayın.',
       },
       credits: {
         heading: 'Emeği Geçenler',
@@ -9956,12 +10282,18 @@ const InspirationTrackerMod = (() => {
   };
 
   const TRANSLATION = {
+    welcome: {
+      body: '**InspirationTracker {version}** готовий. Відкрийте меню, щоб дати або витратити натхнення, або огляд групи, щоб побачити, у кого воно є.',
+    },
+    ready: {
+      body: '**InspirationTracker {version}** готовий.',
+      hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
+    },
     terms: {
       heroic: 'Героїчне натхнення',
       classic: 'Натхнення',
     },
     titles: {
-      ready: 'InspirationTracker готовий.',
       settings: 'Налаштування InspirationTracker',
       help: 'Команди InspirationTracker',
       party: 'Натхнення групи',
@@ -9997,8 +10329,6 @@ const InspirationTrackerMod = (() => {
       macro:
         'Макрос "{name}" готовий: гравці бачать його як дію токена, коли вибирають токен під своїм керуванням.',
       journal: 'Роздаткові матеріали «Довідка» і «Панель команд» перебудовано.',
-      readyHint:
-        'Введіть {command}, щоб відкрити меню, або відкрийте роздатковий матеріал «Панель команд».',
     },
     pool: {
       gained: '{name} отримує {term}: {amount} ({before} → {after}).',
@@ -10069,6 +10399,7 @@ const InspirationTrackerMod = (() => {
       unknownCommandHint: 'Введіть !inspiration help, щоб побачити список команд.',
     },
     menu: {
+      startup: 'Запуск',
       selected: 'Вибрані токени',
       party: 'Група',
       tools: 'Інструменти',
@@ -10081,6 +10412,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{term}: {count} з {total}.',
     },
     buttons: {
+      hideReady: 'Сховати під час завантаження',
       menu: 'Меню',
       give: 'Дати',
       remove: 'Забрати',
@@ -10167,6 +10499,10 @@ const InspirationTrackerMod = (() => {
       passOn: {
         label: 'Передати (2024)',
         desc: 'За правилами 2024 року персонаж, який мав би отримати Героїчне натхнення, вже маючи його, може передати його іншому учаснику групи.',
+      },
+      showReadyMessage: {
+        label: 'Показувати повідомлення про готовність під час завантаження',
+        desc: 'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Налаштування.',
       },
     },
     status: {
@@ -10336,6 +10672,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Код',
         colName: 'Мова',
         colNative: 'Власна назва',
+        switch: 'Натисніть код, щоб перейти на цю мову.',
       },
       credits: {
         heading: 'Подяки',
@@ -10799,6 +11136,7 @@ const InspirationTrackerMod = (() => {
       case 'playerSpend':
       case 'playerOverview':
       case 'passOn':
+      case 'showReadyMessage':
         return flag();
       default:
         return bad;
@@ -12024,7 +12362,7 @@ const InspirationTrackerMod = (() => {
    */
   function whisperUndo(line, undoId, lang) {
     const undo = buildSecondaryButton(t('buttons.undo', lang), `${COMMAND} undo ${undoId}`);
-    whisper(null, SCRIPT_NAME, `<div>${escapeHtml(line)}</div>${buildButtonGrid([undo], 1)}`);
+    whisperLine(null, `${escapeHtml(line)} ${undo}`);
   }
 
   /**
@@ -12383,9 +12721,8 @@ const InspirationTrackerMod = (() => {
     const recipients = owners.length > 0 ? owners : getGmPlayerIds();
     whisperEach(recipients, term, body);
     if (owners.length > 0 && isGmOrMod(actorId, API_PLAYER_ID)) {
-      whisper(
+      whisperLine(
         null,
-        SCRIPT_NAME,
         escapeHtml(t('messages.passAsked', lang, { name: nameOf(character), term }))
       );
     }
@@ -12567,7 +12904,7 @@ const InspirationTrackerMod = (() => {
     syncTokens(charId, value.inspired);
   }
 
-  // Journal handouts: the Help handout and the Command Deck. Both are GM-only.
+  // Shared look and saving for InspirationTracker's handouts.
 
   const STYLE = {
     outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
@@ -12588,6 +12925,32 @@ const InspirationTrackerMod = (() => {
     section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
   };
+
+  /**
+   * Builds a handout's header: the title (escaped) and a line of small print
+   * under it (escaped). Every InspirationTracker handout uses it. The Mod's icon
+   * is the handout's journal avatar, which Roll20 shows above the notes and in
+   * the Journal list, so the header does not repeat it.
+   *
+   * @param {string} title Title text.
+   * @param {string} subtitle Small print.
+   * @returns {string} HTML.
+   */
+  function handoutHeader(title, subtitle) {
+    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+  }
+
+  /**
+   * Builds a handout link button.
+   *
+   * @param {string} label Text.
+   * @param {string} command Chat command.
+   * @param {boolean} [dark] Secondary look.
+   * @returns {string} HTML.
+   */
+  function handoutButton(label, command, dark = false) {
+    return `<a href="${escapeHtml(command)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
+  }
 
   /**
    * Builds a table.
@@ -12630,6 +12993,32 @@ const InspirationTrackerMod = (() => {
   }
 
   /**
+   * Creates or updates a GM-only handout, removing duplicates with the same name.
+   *
+   * @param {string} name Handout name.
+   * @param {string} html Handout notes HTML.
+   * @returns {void}
+   */
+  function upsertHandout(name, html) {
+    const existing = findObjs({ _type: 'handout', name });
+    const [primary, ...duplicates] = existing;
+    const handout = primary || createObj('handout', { name, avatar: HANDOUT_ICON });
+    if (!handout) {
+      return;
+    }
+    handout.set({ inplayerjournals: '', controlledby: '' });
+    if (!String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
+      handout.set('avatar', HANDOUT_ICON);
+    }
+    handout.set('notes', html);
+    for (const dup of duplicates) {
+      dup.remove();
+    }
+  }
+
+  // Journal handouts: the Help handout and the Command Deck. Both are GM-only.
+
+  /**
    * Builds a Twemoji asset URL for a locale flag.
    *
    * @param {string} flag Unicode regional-indicator flag.
@@ -12658,6 +13047,20 @@ const InspirationTrackerMod = (() => {
       return '';
     }
     return `<img src="${escapeHtml(url)}" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;" />`;
+  }
+
+  /**
+   * Builds a Languages-table code cell that is also a button: it switches the
+   * Mod to that language. The language in use has the primary look.
+   *
+   * @param {object} locale Locale metadata.
+   * @param {string} current Locale code in use.
+   * @returns {string} HTML anchor.
+   */
+  function buildLocaleButton(locale, current) {
+    const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+    const command = `${COMMAND} set language ${locale.code}`;
+    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
   }
 
   /**
@@ -12690,17 +13093,14 @@ const InspirationTrackerMod = (() => {
     ];
 
     const locales = LOCALE_DEFINITIONS.map((locale) => [
-      `${buildLocaleFlag(locale)}${code(locale.code)}`,
+      buildLocaleButton(locale, lang),
       escapeHtml(locale.name),
       escapeHtml(locale.nativeName || locale.name),
     ]);
     const { original, maintainer } = AUTHOR_LINKS;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✥ ${SCRIPT_NAME} ✥</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `<p style="${STYLE.p}">${h('overview.body')}</p>`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
     ${section('sheets', `${table([t('handout.sheets.colSheet', lang), t('handout.sheets.colWhere', lang)], sheets)}${list(raw('sheets.points'))}`)}
@@ -12713,7 +13113,7 @@ const InspirationTrackerMod = (() => {
     ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
     ${section('upgrading', list(raw('upgrading.points')))}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.patreon, 'Patreon')}</p>
@@ -12733,49 +13133,19 @@ const InspirationTrackerMod = (() => {
   function buildDeckHtml(locale) {
     const lang = getLocale(locale);
     const tr = (key, vars) => t(key, lang, vars);
-    const btn = (key, args, dark = false) => {
-      const href = escapeHtml(`${COMMAND} ${args}`.trim());
-      const label = escapeHtml(tr('buttons.' + key));
-      return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
-    };
+    const btn = (key, args, dark = false) =>
+      handoutButton(tr('buttons.' + key), `${COMMAND} ${args}`.trim(), dark);
     const group = (titleKey, descKey, buttons) =>
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✥ ${SCRIPT_NAME} ✥</h1>
-      <p style="${STYLE.subtitle}">${escapeHtml(tr('deck.subtitle'))} • v${SCRIPT_VERSION}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}
     ${group('menu.selected', 'deck.selectedDesc', [btn('give', 'give'), btn('remove', 'remove', true), btn('toggle', 'toggle', true), btn('spend', 'spend', true)])}
     ${group('deck.poolsTitle', 'deck.poolsDesc', [btn('give', `give ?{${queryText(tr('prompts.points'))}|1}`), btn('remove', `remove ?{${queryText(tr('prompts.points'))}|1}`, true), btn('spend', `spend ?{${queryText(tr('prompts.points'))}|1}`, true), btn('boost', `boost ?{${queryText(tr('prompts.bonus'))}|1}`, true), btn('pools', 'pools', true)])}
     ${group('menu.party', 'deck.partyDesc', [btn('party', 'party'), btn('partyAdd', 'party add', true), btn('partyRemove', 'party remove', true)])}
     ${group('menu.tools', 'deck.toolsDesc', [btn('menu', ''), btn('settings', 'set', true), btn('macro', 'macro', true), btn('sync', 'sync', true), btn('status', 'status', true), btn('help', 'help', true)])}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
-  }
-
-  /**
-   * Creates or updates a GM-only handout, removing duplicates with the same name.
-   *
-   * @param {string} name Handout name.
-   * @param {string} html Handout notes HTML.
-   * @returns {void}
-   */
-  function upsertHandout(name, html) {
-    const existing = findObjs({ _type: 'handout', name });
-    const [primary, ...duplicates] = existing;
-    const handout = primary || createObj('handout', { name, avatar: HANDOUT_ICON });
-    if (!handout) {
-      return;
-    }
-    handout.set({ inplayerjournals: '', controlledby: '' });
-    if (!String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
-      handout.set('avatar', HANDOUT_ICON);
-    }
-    handout.set('notes', html);
-    for (const dup of duplicates) {
-      dup.remove();
-    }
   }
 
   /**
@@ -12866,10 +13236,11 @@ const InspirationTrackerMod = (() => {
 
   // The settings card's sections: a Help handout heading, and the settings under it.
   const SETTING_GROUPS = [
-    ['languages', ['language']],
-    ['sheets', ['tracking', 'wording']],
-    ['markers', ['marker', 'fx', 'fxType']],
-    ['players', ['announce', 'playerSpend', 'playerOverview', 'passOn']],
+    ['handout.languages.heading', ['language']],
+    ['handout.sheets.heading', ['tracking', 'wording']],
+    ['handout.markers.heading', ['marker', 'fx', 'fxType']],
+    ['handout.players.heading', ['announce', 'playerSpend', 'playerOverview', 'passOn']],
+    ['menu.startup', ['showReadyMessage']],
   ];
 
   const YES = '✔';
@@ -13030,7 +13401,7 @@ const InspirationTrackerMod = (() => {
     const lang = getConfig().language;
     // Grouped under the headings the Help handout uses for the same subjects
     const rows = SETTING_GROUPS.flatMap(([heading, keys]) => [
-      buildSectionLabel(t(`handout.${heading}.heading`, lang)),
+      buildSectionLabel(t(heading, lang)),
       ...keys.map((key) =>
         buildRow(t(`settings.${key}.label`, lang), settingButton(key, lang), true)
       ),
@@ -13581,7 +13952,7 @@ const InspirationTrackerMod = (() => {
         whisperWarning(target, t('messages.none', lang, vars));
         break;
       case 'removed':
-        whisper(target, SCRIPT_NAME, escapeHtml(t('messages.removed', lang, vars)));
+        whisperLine(target, escapeHtml(t('messages.removed', lang, vars)));
         break;
       case 'denied':
         whisperError(target, t('errors.denied', lang, vars));
@@ -13596,7 +13967,7 @@ const InspirationTrackerMod = (() => {
         whisperWarning(target, t('pool.none', lang, { ...vars, ...result }));
         break;
       case 'poolRemoved':
-        whisper(target, SCRIPT_NAME, escapeHtml(t('pool.removed', lang, { ...vars, ...result })));
+        whisperLine(target, escapeHtml(t('pool.removed', lang, { ...vars, ...result })));
         break;
       case 'short':
         whisperWarning(target, t('pool.short', lang, { ...vars, ...result }));
@@ -14003,9 +14374,8 @@ const InspirationTrackerMod = (() => {
         playerid: creator,
       });
     }
-    whisper(
+    whisperLine(
       playerId === API_PLAYER_ID ? null : playerId,
-      SCRIPT_NAME,
       escapeHtml(t('messages.macro', lang, { name: MACRO_NAME }))
     );
   }
@@ -14088,7 +14458,7 @@ const InspirationTrackerMod = (() => {
         whisperWarning(target, t('messages.passAlready', lang, vars));
         break;
       case 'declined':
-        whisper(target, SCRIPT_NAME, escapeHtml(t('messages.declined', lang, vars)));
+        whisperLine(target, escapeHtml(t('messages.declined', lang, vars)));
         break;
       case 'failed':
         whisperError(target, t('errors.writeFailed', lang, { name: result.to }), result.error);
@@ -14205,7 +14575,7 @@ const InspirationTrackerMod = (() => {
    */
   async function handleSyncCommand(msg, cmd, who, lang) {
     const counts = await syncAll();
-    whisper(who, SCRIPT_NAME, escapeHtml(t('messages.synced', lang, counts)));
+    whisperLine(who, escapeHtml(t('messages.synced', lang, counts)));
   }
 
   /**
@@ -14251,7 +14621,7 @@ const InspirationTrackerMod = (() => {
       'journal',
       (msg, cmd, who, lang) => {
         installHandouts();
-        whisper(who, SCRIPT_NAME, escapeHtml(t('messages.journal', lang)));
+        whisperLine(who, escapeHtml(t('messages.journal', lang)));
       },
     ],
     ['help', (msg, cmd, who) => showHelp(who, true)],
@@ -14312,6 +14682,112 @@ const InspirationTrackerMod = (() => {
     } else {
       await handlePlayer(msg, cmd);
     }
+  }
+
+  // The welcome card (first install) and the ready card (each sandbox start,
+  // when the GM turns on "Show the ready message at load"). House pattern for
+  // every Mod: off by default; Menu, Help, Settings and Hide-at-load buttons.
+
+  /**
+   * Translates a text and turns its **bold** parts into <strong>.
+   *
+   * @param {string} key Text key.
+   * @param {string} lang Locale code.
+   * @param {object} [vars] Values for the placeholders.
+   * @returns {string} HTML.
+   */
+  function rich(key, lang, vars = {}) {
+    return escapeHtml(t(key, lang, vars)).replaceAll(
+      /\*\*([^*]{1,200})\*\*/g,
+      '<strong>$1</strong>'
+    );
+  }
+
+  /**
+   * Returns a button that opens the Help handout, or runs `help` when the
+   * handout is missing.
+   *
+   * @param {string} lang Locale code.
+   * @returns {string} HTML anchor.
+   */
+  function helpButton(lang) {
+    const handout = findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME })[0];
+    const target = handout ? `http://journal.roll20.net/handout/${handout.id}` : `${COMMAND} help`;
+    return buildSecondaryButton(t('buttons.help', lang), target);
+  }
+
+  /**
+   * Builds the ready card's body.
+   *
+   * @param {string} lang Locale code.
+   * @param {string[]} [notes] Lines of small print, such as how many sheets were read.
+   * @returns {string[]} HTML parts.
+   */
+  function buildReadyBody(lang, notes = []) {
+    return [
+      `<div>${rich('ready.body', lang, { version: SCRIPT_VERSION })}</div>`,
+      ...notes.map(buildNote),
+      buildButtonGrid(
+        [
+          buildButton(t('buttons.menu', lang), COMMAND),
+          helpButton(lang),
+          buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} set`),
+          buildSecondaryButton(t('buttons.hideReady', lang), `${COMMAND} set showReadyMessage off`),
+        ],
+        2
+      ),
+    ];
+  }
+
+  /**
+   * Builds the welcome card's body (first install only).
+   *
+   * @param {string} lang Locale code.
+   * @param {string[]} [lines] One-time lines, such as what was kept from 0.1.x.
+   * @param {string[]} [notes] Lines of small print, such as how many sheets were read.
+   * @returns {string[]} HTML parts.
+   */
+  function buildWelcomeBody(lang, lines = [], notes = []) {
+    return [
+      `<div>${rich('welcome.body', lang, { version: SCRIPT_VERSION })}</div>`,
+      ...lines.map((line) => `<div style="margin-top:3px">${escapeHtml(line)}</div>`),
+      ...notes.map(buildNote),
+      buildButtonGrid(
+        [
+          buildButton(t('buttons.menu', lang), COMMAND),
+          buildButton(t('buttons.party', lang), `${COMMAND} party`),
+          helpButton(lang),
+          buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} set`),
+        ],
+        2
+      ),
+      buildNote(t('ready.hint', lang, { setting: t('settings.showReadyMessage.label', lang) })),
+    ];
+  }
+
+  /**
+   * Whispers the GM the welcome card on first install, or the ready card when
+   * the setting is on. Call once at the end of start-up, after the handouts are
+   * made (so the Help button can open the Help handout).
+   *
+   * @param {object} [extra] What start-up found.
+   * @param {string[]} [extra.welcomeLines] One-time lines for the welcome card.
+   * @param {string[]} [extra.notes] Small print for either card.
+   * @returns {'welcome'|'ready'|''} Which card was sent.
+   */
+  function sendStartMessage({ welcomeLines = [], notes = [] } = {}) {
+    const s = getState();
+    const lang = getConfig().language;
+    if (!s.notices.installed) {
+      s.notices.installed = true;
+      whisper(null, SCRIPT_NAME, buildWelcomeBody(lang, welcomeLines, notes));
+      return 'welcome';
+    }
+    if (getConfig().showReadyMessage) {
+      whisper(null, SCRIPT_NAME, buildReadyBody(lang, notes));
+      return 'ready';
+    }
+    return '';
   }
 
   let ready = false;
@@ -14554,24 +15030,19 @@ const InspirationTrackerMod = (() => {
 
     const counts = await syncAll();
     const lang = getConfig().language;
-    const line = (text) => `<div style="margin-top:3px">${escapeHtml(text)}</div>`;
-    const lines = [`<div><strong>${escapeHtml(t('titles.ready', lang))}</strong></div>`];
-    lines.push(line(t('messages.synced', lang, counts)));
+    const welcomeLines = [];
     if (migrated) {
-      lines.push(line(t('messages.migrated', lang)));
+      welcomeLines.push(t('messages.migrated', lang));
       if (command) {
-        lines.push(
-          line(t('messages.legacyCommand', lang, { command: `!${command}`, main: COMMAND }))
+        welcomeLines.push(
+          t('messages.legacyCommand', lang, { command: `!${command}`, main: COMMAND })
         );
       }
     }
-    if (takeNoticeOnce('macroHint')) {
-      lines.push(line(t('messages.macroHint', lang, { command: `${COMMAND} macro` })));
+    if (!getState().notices.installed && takeNoticeOnce('macroHint')) {
+      welcomeLines.push(t('messages.macroHint', lang, { command: `${COMMAND} macro` }));
     }
-    lines.push(
-      `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('messages.readyHint', lang, { command: COMMAND }))}</div>`
-    );
-    whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
+    sendStartMessage({ welcomeLines, notes: [t('messages.synced', lang, counts)] });
     if (migrated) {
       showMainMenu(null);
     }
