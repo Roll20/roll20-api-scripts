@@ -33,6 +33,7 @@ A quick reference for where to find each feature in the source.
 | Task                                   | File                     | Key function                            |
 | -------------------------------------- | ------------------------ | --------------------------------------- |
 | Import selected tokens, one at a time  | `src/importer.js`        | `importTokens`, `runQueue`              |
+| Share a journal between tokens         | `src/importer.js`        | `findSharedJournal`, `joinJournal`      |
 | Import from a handout                  | `src/importer.js`        | `importHandout`                         |
 | `--update`                             | `src/importer.js`        | `updateTokens`                          |
 | Token dragged from a journal           | `src/importer.js`        | `onCreatureTokenAdded`                  |

@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from 2.0.0. Versions 1.0 to 1.32 keep Ken L.'s own numbering, and their dates are those of his commits.
 
+## [2.1.0] - 2026-12-09
+
+### Added
+
+- **Same-name tokens** setting (`shareJournals`): `match` (the default) shares one journal between tokens with the same name and statblock, `name` keeps one journal per name (the first journal is kept), and `never` makes a journal for each token as 2.0.0 did.
+- `!creaturegen check` says whether an import would make a journal or link a token to one.
+
+### Changed
+
+- Tokens for the same creature now share one journal instead of each getting its own, so a group of goblins no longer fills the Journal. Each token keeps its own hit points. 1.32 refused a second journal with the same name; 2.0.0 made one for every token.
+
+### Fixed
+
+- Importing a token that already had a journal made another journal and left the first without a token.
+
 ## [2.0.0] - 2026-12-07
 
 A full rewrite by MidNiteShadow7 of Ken L.'s CreatureGen 1.32, which had not changed since 2016 apart from Riley D.'s 2017 fix, and was never in the Roll20 library. The parser was ported module by module and tested against 29 statblocks from the Archives of Nethys before anything was changed.

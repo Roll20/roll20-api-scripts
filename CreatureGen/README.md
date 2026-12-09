@@ -21,7 +21,27 @@ If 1.32 is installed, remove `cgen.js`, `cgen_tmp.js` and `cgen_confirm.js` firs
 3. Select the token and type `!creaturegen`.
 4. Use the token's abilities: Init, Fort, Ref, Will, Attacks, Skills, Spells and Specials.
 
-Select several tokens to import them all at once. Each token gets its own journal, and one statblock that cannot be read does not stop the rest.
+Select several tokens to import them all at once. Tokens for the same creature share one journal, and each keeps its own hit points. One statblock that cannot be read does not stop the rest.
+
+### Shared Journals
+
+New in 2.1.0. A token joins an existing journal instead of making a new one when:
+
+- CreatureGen made that journal, for the same player (or for the GM), and it is not archived.
+- The journal has the same name as the creature (or the name given with `--name`), ignoring case.
+- With the default setting, the statblock is the same too.
+
+The **Same-name tokens** setting (`shareJournals`) decides how journals are shared:
+
+| Value   | What happens                                                                                                                          |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `match` | The default. Tokens share a journal when the name and the statblock match. A token whose statblock differs gets a journal of its own. |
+| `name`  | One journal per name. The first journal is kept, and a token with a different statblock is set up from it: the import says so.        |
+| `never` | A journal for each token, as in 2.0.0.                                                                                                |
+
+A token that joins a journal is set up from that journal, with its own hit points (rolled for each token when `hitPoints` is `roll`). The journal's default token is not changed. Importing a token that already has a journal takes it back to that journal instead of making another.
+
+Dragging a journal onto the map is still the quickest way to add more of a creature.
 
 ## Statblocks
 
@@ -45,7 +65,7 @@ Each ability is a short Mod command that names the journal by its ID, so renamin
 
 Every journal also gets `CGen_` attributes (`CGen_AC`, `CGen_hp`, `CGen_Fort`, `CGen_Str` and so on), which work with any character sheet or none. Macros written for 1.32's attributes keep working.
 
-Editing the statblock in the journal's GM notes and running `!creaturegen --update` with its token selected rebuilds the journal. Its name, its tokens' links and the abilities you added yourself are kept.
+Editing the statblock in the journal's GM notes and running `!creaturegen --update` with its token selected rebuilds the journal. Its name, its tokens' links and the abilities you added yourself are kept. A shared journal changes for all its tokens, but only the selected tokens' bars are refreshed.
 
 ## Sheet Templates
 
@@ -124,6 +144,7 @@ Change a setting in the menu, or with `!creaturegen config <setting> <value>`.
 | `resize`         | on      | Sizes the token from the creature's space or size.                                                                     |
 | `vision`         | on      | Gives the token vision, with darkvision from its senses.                                                               |
 | `defaultToken`   | on      | Saves the token as the journal's default token.                                                                        |
+| `shareJournals`  | match   | Whether tokens for the same creature share one journal: `match`, `name` or `never` (see Shared Journals).              |
 | `rollsTo`        | gm      | `gm`: rolls are whispered to the GM. `public`: shown to everyone.                                                      |
 | `cardStyle`      | full    | `full`: a block for each attack. `compact`: one line for each attack.                                                  |
 | `critConfirm`    | on      | Rolls a confirmation on a critical threat.                                                                             |

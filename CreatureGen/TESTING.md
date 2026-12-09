@@ -9,7 +9,7 @@ node scripts/check-locale.mjs
 ```
 
 - **`tests/parse.test.mjs`** runs the parser over the 29 Archives of Nethys statblocks in `tests/statblocks/` and compares each result with `expected/`. It also reads each statblock in six shapes: plain, escaped, rich text, code, capitals in the headings and PDF-wrapped lines.
-- **`tests/creaturegen.test.mjs`** runs the built bundle in a stub of the Roll20 sandbox. It covers start-up, importing (tokens, handouts, names, players, batches), every ability card, rolled hit points, `--update` and 1.32 journals, both built-in sheet templates and custom template handouts, `template`, `check`, the settings and menus, the handouts, One-Click options, and an import, attack card, check and handouts in each of the 24 languages. The stub returns inline rolls in reverse order, as Roll20 can, so the cards must match rolls to their markers.
+- **`tests/creaturegen.test.mjs`** runs the built bundle in a stub of the Roll20 sandbox. It covers start-up, importing (tokens, handouts, names, players, batches), shared journals in each `shareJournals` mode, every ability card, rolled hit points, `--update` and 1.32 journals, both built-in sheet templates and custom template handouts, `template`, `check`, the settings and menus, the handouts, One-Click options, and an import, attack card, check and handouts in each of the 24 languages. The stub returns inline rolls in reverse order, as Roll20 can, so the cards must match rolls to their markers.
 - **`tests/units.test.mjs`** covers the pure helpers: command reading, 1.32's option names, attack options, concentration, rolls, rule links, token sizes, the template language and state clean-up.
 
 `npm run baseline` runs 1.32 over the same corpus in a stub (`tests/legacy/baseline-1.32/`), to compare what it read with what 2.0.0 reads.
@@ -44,6 +44,18 @@ Checked on 6 and 7 December 2026 unless marked otherwise.
 - [ ] A player's view: abilities of a creature the player controls work, and one they don't control is refused.
 - [ ] One-Click options set on the Mod page are applied once at start-up. _Not possible until the Mod is in the One-Click library: a pasted script has no options. Covered by the automated suite._
 - [ ] Another language: menus, cards and handouts change, and both handouts are rebuilt. _Covered by the automated suite in all 24 languages; not yet checked live._
+
+### 2.1.0: shared journals
+
+Checked on 9 December 2026 in Mod Demo – CreatureGen (22286864, Pathfinder by Roll20 sheet) with a temporary Playwright script, using goblins renamed "Zz Goblin".
+
+- [x] Four goblins with the same statblock: one journal, four linked tokens, each with its own bars (6/6, unlinked); the report says "Made: 1. Linked to a journal already there: 3."
+- [x] A goblin with 11 hit points: a journal of its own with `match`; linked to the first journal with the "differs" note and 6 hit points with `name`; two goblins gave two journals with `never`.
+- [x] Rolled hit points: three tokens sharing a journal got 4, 8 and 6.
+- [x] Importing an imported token again: linked back to its journal, no new journal.
+- [x] `!creaturegen check`: "an import would link it to the journal Zz Goblin", and "…, whose statblock differs" for the 11-hit-point goblin.
+- [x] `--update` on one token of a shared journal runs and keeps the link. _A changed statblock reaching every token is covered by the automated suite only: the game had no probe Mod to edit the journal's GM notes._
+- [ ] Dragging the shared journal onto the map. _Unchanged from 2.0.0 and covered by the automated suite; not checked live._
 
 ### Notes from the live tests
 

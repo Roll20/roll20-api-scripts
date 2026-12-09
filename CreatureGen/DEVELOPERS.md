@@ -76,9 +76,10 @@ node scripts/check-locale.mjs
 ```js
 {
   schemaVersion: 1,
-  version: '2.0.0',
+  version: '2.1.0',
   settings: { language, hpBar, acBar, hitPoints, playersSeeHp, showName, resize, vision,
-              defaultToken, rollsTo, cardStyle, critConfirm, links, profile, startupMessage },
+              defaultToken, shareJournals, rollsTo, cardStyle, critConfirm, links, profile,
+              startupMessage },
   notices: { useroptions: {}, legacyMigrated: false },
 }
 ```
@@ -87,6 +88,7 @@ node scripts/check-locale.mjs
 
 ## Journals
 
+- An import first looks for a journal to share (`findSharedJournal` in `importer.js`): a CreatureGen 2 journal with the creature's name (ignoring case), for the same player, not archived, and, with `shareJournals` at `match`, the same statblock lines. The oldest match wins. A batch keeps the statblocks it has made or read in a map, so it never reads back GM notes it has just written. A token that joins is set up from the journal's stored creature with its own hit points, and the default token is left alone. `check` asks the same function, and remembers the journals the earlier tokens would make.
 - Every journal gets the `CGen_` attributes listed in `build/plan.js`, with the same names as 1.32's, so existing macros keep working. `CGen_CGEN` marks a journal CreatureGen made (1.32 set it to `true` too).
 - `CGen_data` holds the parsed creature as JSON, with `meta.abilities` naming the abilities CreatureGen made. The abilities read it, so they never depend on the sheet.
 - Each ability is `!creaturegen act <character ID> <action>`. A rename changes nothing.
@@ -113,7 +115,7 @@ To add a built-in template: add an entry to `TEMPLATES`, list it in the Help han
 ## Public API
 
 ```js
-CreatureGen.version; // '2.0.0'
+CreatureGen.version; // '2.1.0'
 CreatureGen.parse(text); // the creature model, or null; touches nothing in the game
 CreatureGen.creature(characterId); // the creature stored on a CreatureGen journal, or null
 ```
