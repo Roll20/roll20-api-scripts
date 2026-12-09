@@ -151,6 +151,10 @@ export function buildHelpHtml(locale) {
   const fields = Object.keys(FIELDS)
     .map((f) => code(f))
     .join(', ');
+  const languagesIntro = [
+    h('languages.body', { command: COMMAND + ' config language' }),
+    h('languages.switch'),
+  ].join(' ');
   const o = AUTHOR_LINKS.original;
   const m = AUTHOR_LINKS.maintainer;
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
@@ -181,7 +185,7 @@ skip npc_dr</pre>
     ${p(`${h('profiles.fields')} ${fields}`)}
     ${p(h('profiles.check'))}
     ${h2('languages.title')}
-    ${p(`${h('languages.body', { command: `${COMMAND} config language` })} ${h('languages.switch')}`)}
+    ${p(languagesIntro)}
     ${languagesTable(lang)}
     ${h2('upgrading.title')}
     ${list(raw('upgrading.items'))}
