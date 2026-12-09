@@ -681,7 +681,7 @@ describe('messages, help, settings and the ready message', () => {
     );
   });
 
-  it('puts every button in an equal-width grid cell, at one size', async () => {
+  it('draws every button in an equal-width grid cell of one height; long labels wrap', async () => {
     const welcome = createSandbox({ state: {} }).chat[0].text;
     const ready = createSandbox({
       state: { SpawnDefaultToken: { installed: true, showReadyMessage: true } },
@@ -689,22 +689,22 @@ describe('messages, help, settings and the ready message', () => {
     const help = (await run('!Spawn --help', { noSelect: true })).lastChat();
     const settings = (await run('!Spawn --settings', { noSelect: true })).lastChat();
     for (const card of [welcome, ready, help, settings]) {
-      const buttons = [...card.matchAll(/<td([^>]*)><a href="[^"]*" style="([^"]*)">/g)];
       const all = (card.match(/<a href="!/g) || []).length;
+      const cells = [
+        ...card.matchAll(/<td( colspan="2")? style="([^"]*)"><a href="![^"]*" style="([^"]*)">/g),
+      ];
       assert.ok(all > 0);
-      assert.equal(buttons.length, all, 'every button sits in a grid cell');
+      assert.equal(cells.length, all, 'every button is drawn by its table cell');
       assert.match(card, /<table style="width:100%;[^"]*table-layout:fixed/);
-      for (const [, td, style] of buttons) {
-        assert.match(td, /colspan="2" style="width:100%|style="width:50%/);
-        for (const rule of [
-          'display:block',
-          'width:100%',
-          'white-space:nowrap',
-          'padding:2px 7px',
-          'font-size:0.9em',
-        ]) {
-          assert.ok(style.includes(rule), `button style has ${rule}`);
-        }
+      const heights = new Set(cells.map(([, , td]) => /height:([\d.]+)em/.exec(td)[1]));
+      assert.equal(heights.size, 1, 'one height per card');
+      for (const [, span, td, anchor] of cells) {
+        assert.ok(
+          span || td.includes('width:50.00%'),
+          'equal columns, or a leftover spanning the row'
+        );
+        assert.match(anchor, /white-space:normal/);
+        assert.doesNotMatch(anchor, /ellipsis|nowrap/);
       }
     }
   });

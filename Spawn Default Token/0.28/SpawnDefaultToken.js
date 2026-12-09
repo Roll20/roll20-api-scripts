@@ -344,10 +344,16 @@ const SpawnDefaultToken = (() => {
     errorBg: '#fee2e2',
     errorText: '#991b1b',
   };
-  //Every button fills its grid cell and is one line high, so buttons in a card are all the same size and
-  //  line up (the labels are short fixed words, so none is cut off)
-  const BUTTON_LAYOUT =
-    'display:block;box-sizing:border-box;width:100%;margin:0;text-align:center;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+  //Aligned buttons (house rule, as Blood and Honor's buildButtonGrid): every button in a grid has the same width
+  //  and height and lines up with its neighbours. The table cell draws the button, so a row's buttons share one
+  //  height; widths are fixed, so a long label wraps instead of widening its button; and the height is worked
+  //  out once per grid from the longest label, so a wrapped label doesn't leave the other buttons shorter.
+  const CHAT_BODY_PX = 250;
+  const CHAR_PX = 6.5;
+  const BUTTON_LINE_EM = 1.35;
+  const BUTTON_CELL_PAD_EM = 0.45;
+  const BUTTON_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:2px 0 0 0';
   const STYLES = {
     card: [
       'width:100%',
@@ -387,26 +393,6 @@ const SpawnDefaultToken = (() => {
     code: `background:${COLOURS.headerBg};color:${COLOURS.text};padding:0 3px;border-radius:2px;font-family:monospace`,
     note: `color:${COLOURS.muted};font-size:0.85em;line-height:1.35;margin:4px 0 2px 0`,
     link: `color:${COLOURS.accent}`,
-    button: [
-      `background:${COLOURS.buttonBg}`,
-      `color:${COLOURS.buttonText}`,
-      `border:1px solid ${COLOURS.buttonBg}`,
-      'padding:2px 7px',
-      'border-radius:3px',
-      'text-decoration:none',
-      'font-size:0.9em',
-      BUTTON_LAYOUT,
-    ].join(';'),
-    buttonAlt: [
-      `background:${COLOURS.buttonAltBg}`,
-      `color:${COLOURS.text}`,
-      `border:1px solid ${COLOURS.buttonAltBorder}`,
-      'padding:2px 7px',
-      'border-radius:3px',
-      'text-decoration:none',
-      'font-size:0.9em',
-      BUTTON_LAYOUT,
-    ].join(';'),
     warning: `background:${COLOURS.warningBg};color:${COLOURS.warningText};border:1px solid ${COLOURS.warningText};padding:4px 8px;border-radius:4px;font-size:0.95em`,
     error: `background:${COLOURS.errorBg};color:${COLOURS.errorText};border:1px solid ${COLOURS.errorText};padding:4px 8px;border-radius:4px;font-size:0.95em`,
   };
@@ -429,21 +415,65 @@ const SpawnDefaultToken = (() => {
     `<a href="${escapeHtml(url)}" style="${STYLES.link}">${escapeHtml(label)}</a>`;
   const section = (label) => `<div style="${STYLES.section}">${escapeHtml(label)}</div>`;
   const note = (html) => `<div style="${STYLES.note}">${html}</div>`;
-  const button = (label, command, secondary = false) =>
-    `<a href="${escapeHtml(command)}" style="${secondary ? STYLES.buttonAlt : STYLES.button}">${escapeHtml(label)}</a>`;
-  //Buttons in two equal columns; one left over on the last row takes the whole row
-  const buttonGrid = (buttons) => {
+  //A button for buildButtonGrid: the main colour unless secondary
+  const button = (label, command, secondary = false) => ({
+    label: String(label),
+    command,
+    primary: !secondary,
+  });
+  //How many lines the longest label needs in a button of this width (at least 1)
+  const buttonLines = (buttons, widthPx) => {
+    const perLine = Math.max(3, Math.floor((widthPx - 10) / CHAR_PX));
+    return Math.max(1, ...buttons.map((b) => Math.ceil(b.label.length / perLine)));
+  };
+  //One button, drawn by its table cell
+  const buttonCell = (b, { lines, width = '', colspan = 1 }) => {
+    const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
+    const cell = [
+      `background:${b.primary ? COLOURS.buttonBg : COLOURS.buttonAltBg}`,
+      `border:1px solid ${b.primary ? COLOURS.buttonBg : COLOURS.buttonAltBorder}`,
+      'border-radius:3px',
+      'padding:0',
+      'text-align:center',
+      'vertical-align:middle',
+      `height:${height}em`,
+      width ? `width:${width}` : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    const anchor = [
+      `color:${b.primary ? COLOURS.buttonText : COLOURS.text}`,
+      'background:transparent',
+      'border:none',
+      'display:block',
+      'padding:1px 4px',
+      'text-decoration:none',
+      'font-size:0.9em',
+      `line-height:${BUTTON_LINE_EM}`,
+      'white-space:normal',
+      'overflow-wrap:anywhere',
+    ].join(';');
+    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
+    return `<td${span} style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${escapeHtml(b.label)}</a></td>`;
+  };
+  //Buttons in equal columns, every button the same size; one left over on the last row takes the whole row
+  const buildButtonGrid = (buttons, columns = 2) => {
+    const lines = buttonLines(buttons, CHAT_BODY_PX / columns);
+    const width = `${(100 / columns).toFixed(2)}%`;
     const rows = [];
-    for (let i = 0; i < buttons.length; i += 2) {
-      const row = buttons.slice(i, i + 2);
-      const cell =
-        row.length === 1
-          ? ' colspan="2" style="width:100%;padding:2px"'
-          : ' style="width:50%;padding:2px"';
-      const cells = row.map((b) => '<td' + cell + '>' + b + '</td>').join('');
-      rows.push(`<tr>${cells}</tr>`);
+    for (let i = 0; i < buttons.length; i += columns) {
+      const row = buttons.slice(i, i + columns);
+      if (row.length === 1 && columns > 1) {
+        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
+      } else {
+        const cells = row.map((b) => buttonCell(b, { lines, width }));
+        while (cells.length < columns) {
+          cells.push(`<td style="width:${width}"></td>`);
+        }
+        rows.push(`<tr>${cells.join('')}</tr>`);
+      }
     }
-    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:4px 0 2px 0">${rows.join('')}</table>`;
+    return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
   };
   const buildCard = (body) => {
     const icon = ICON ? `<img src="${ICON}" alt="" style="${STYLES.icon}">` : '';
@@ -490,7 +520,7 @@ const SpawnDefaultToken = (() => {
       note(
         `Every option, with examples: ${link('README', README_URL)} and the ${link('forum thread', FORUM_URL)}.`
       ),
-      isGm ? buttonGrid([button('Settings', '!Spawn --settings', true)]) : '',
+      isGm ? buildButtonGrid([button('Settings', '!Spawn --settings', true)]) : '',
     ]);
   };
 
@@ -502,7 +532,7 @@ const SpawnDefaultToken = (() => {
       note(
         'Whisper the GM a short card with Help and Settings buttons each time the API sandbox starts.'
       ),
-      buttonGrid([
+      buildButtonGrid([
         on
           ? button('Turn off', '!Spawn --settings|showReadyMessage off', true)
           : button('Turn on', '!Spawn --settings|showReadyMessage on'),
@@ -547,7 +577,7 @@ const SpawnDefaultToken = (() => {
       s.installed = true;
       whisperCard('gm', [
         `<div><strong>${escapeHtml(TITLE)} ${version}</strong> is ready. Select a token and type ${code('!Spawn --name|Character')} to spawn that character's default token.</div>`,
-        buttonGrid(readyButtons()),
+        buildButtonGrid(readyButtons()),
         note(
           `To see a short ready card each time the API sandbox starts, turn on "${escapeHtml(READY_SETTING_LABEL)}" in Settings.`
         ),
@@ -557,7 +587,7 @@ const SpawnDefaultToken = (() => {
     if (s.showReadyMessage) {
       whisperCard('gm', [
         `<div><strong>${escapeHtml(TITLE)} ${version}</strong> is ready.</div>`,
-        buttonGrid([
+        buildButtonGrid([
           ...readyButtons(),
           button('Hide at load', '!Spawn --settings|showReadyMessage off', true),
         ]),
