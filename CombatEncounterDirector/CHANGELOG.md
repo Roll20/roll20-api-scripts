@@ -4,7 +4,34 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-09
+
+Combat Encounter Director gets the house look shared by MidNiteShadow7's Mods: the Mod icon on its cards, a welcome card and an optional ready message, and language buttons in the Command Deck.
+
+### Added
+
+- **Welcome card**: on first install the GM is whispered one card with **Menu**, **Command Deck**, **Help** and **Settings** buttons.
+- **Show the ready message at load** (`!ced config ready-message on|off`, the Config section of the Command Deck, or a One-Click checkbox; off by default): a short ready card at each sandbox start, with the same buttons and **Hide at load**.
+- The Languages table in the Command Deck's Config section: click a code to switch to that language.
+- The how-to video and a Languages table in the README.
+- Tests for the cards, the settings, One-Click options, the icon and the colours, and for the rewritten name and image helpers.
+
+### Changed
+
+- Chat cards and handouts use the colours shared by MidNiteShadow7's Mods (dark slate card and header) and keep CED's red accent. Every chat card shows the Combat Encounter Director icon; the handouts show it as their Journal avatar.
+- The sandbox no longer whispers every GM a Script Ready card and the quick menu at each start (see the ready message above).
+- The quick menu names the Command Deck handout correctly, in the GM's language.
+- The configuration hint lists the real setting names in every language.
+
+### Fixed
+
+- One-Click options were applied again at every sandbox start, so a bar, language or blood setting changed in chat went back at the next restart. Now an option is applied only when it changes in One-Click.
+- Commands on the Help card set their own colour, so they read in Roll20's light and dark themes.
+- Name enumeration, image addresses and time-zone names are read without regular expressions that could be slow on long input.
+
 ## [1.0.4] - 2026-12-07
+
+Other Mods can now send CED's token commands, naming tokens by ID.
 
 ### Added
 
@@ -14,7 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [1.0.3] - 2026-12-06
 
-Nothing changes for games without Blood and Honor.
+Works with the Blood and Honor Mod. Nothing changes for games without it.
 
 ### Added
 
@@ -24,6 +51,8 @@ Nothing changes for games without Blood and Honor.
 - Automated tests (`npm test`) for the above.
 
 ## [1.0.2] - 2026-11-04
+
+A Language drop-down and a preset reference in the Command Deck, and damage scaling removed.
 
 ### Added
 
@@ -46,7 +75,7 @@ Nothing changes for games without Blood and Honor.
 
 ## [1.0.1] - 2026-06-15
 
-Technical details of this release are in `DEVELOPERS.md`.
+The command is now `!ced`. Technical details of this release are in `DEVELOPERS.md`.
 
 ### Added
 

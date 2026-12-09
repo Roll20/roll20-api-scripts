@@ -20,6 +20,7 @@ CombatEncounterDirector/
 │   ├── encounters.js       Encounter template save/load
 │   ├── reporting.js        Status journal generation
 │   ├── journals.js         Control panel journal HTML generation
+│   ├── ready.js            Welcome card (first install) and optional ready card
 │   ├── commands.js         Command routing and sub-handlers
 │   ├── i18n.js             Translation lookup (t, normalizeLocale, isRtlLocale)
 │   └── locales/
@@ -78,6 +79,11 @@ state.CombatEncounterDirector = {
     acBar: 'bar2',
     clearBlood: 'ask', // ask | always | off (used only with Blood and Honor)
     language: 'en-US',
+    showReadyMessage: false, // ready card at each sandbox start
+  },
+  notices: {
+    installed: true, // the welcome card has been shown (set on upgrade too)
+    useroptions: { language: 'fr' }, // One-Click values last applied
   },
   tokens: {
     '<tokenId>': {
@@ -107,7 +113,9 @@ state.CombatEncounterDirector = {
       name: 'goblin-ambush',
       pageId: '<pageId>',
       savedAt: 1700000000000,
-      tokens: [/* snapshots */],
+      tokens: [
+        /* snapshots */
+      ],
     },
   },
 };

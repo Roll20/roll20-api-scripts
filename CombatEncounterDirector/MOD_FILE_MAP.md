@@ -8,6 +8,7 @@ A quick reference for where to find each feature in the source.
 | -------------------------- | -------------- | ----------------------- |
 | Roll20 event registration  | `src/index.js` | `registerEventHandlers` |
 | Startup / install journals | `src/index.js` | `checkInstall`          |
+| Welcome and ready cards    | `src/ready.js` | `sendStartMessage`      |
 
 ## Command Routing
 
