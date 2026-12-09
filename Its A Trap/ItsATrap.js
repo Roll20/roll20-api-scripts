@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-09T05:53:23.167Z
+ * Built: 2026-12-09T05:56:54.998Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T05:53:23.167Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T05:56:54.998Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -25652,15 +25652,15 @@ const ItsaTrapMod = (() => {
   }
 
   /**
-   * Builds a handout's header: the Mod's icon (when there is one), its name and
-   * a subtitle.
+   * Builds a handout's header: the Mod's name and a subtitle. The Mod icon is
+   * the handout's journal avatar, which Roll20 shows above the notes, so it is
+   * not repeated here (house style).
    *
    * @param {string} subtitle Subtitle HTML (trusted).
    * @returns {string} HTML string.
    */
   function handoutHeader(subtitle) {
-    const icon = '';
-    return `<div style="${STYLE.header}">${icon}<h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1><p style="${STYLE.subtitle}">${subtitle}</p></div>`;
+    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1><p style="${STYLE.subtitle}">${subtitle}</p></div>`;
   }
 
   /**
