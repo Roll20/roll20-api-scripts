@@ -186,7 +186,7 @@ const TRANSLATION = {
     revealed: 'Esagoni rivelati: {count}.',
     revealedPage: 'Tutti gli esagoni della pagina sono stati rivelati ({count}).',
     confirmReset:
-      'Rimuovere ogni esagono da "{page}" ({count})? I segnalini di posizione tornano al livello dei segnalini. Annulla riempimento non può annullare questa operazione.',
+      'Rimuovere ogni esagono da "{page}" ({count})? Le posizioni nascoste tornano al proprio livello. Annulla riempimento non può annullare questa operazione.',
     resetPage: 'Esagoni rimossi dalla pagina: {count}.',
     undone:
       'Ultimo riempimento annullato. Esagoni rimossi: {removed}. Esagoni rinnovati ripristinati: {restored}.',
@@ -347,7 +347,7 @@ const TRANSLATION = {
       points: [
         'Segna posizione trasforma i segnalini selezionati in posizioni nascoste. Un segnalino già sotto un esagono viene nascosto subito; altrimenti viene nascosto dal riempimento successivo che lo copre.',
         "Anche i segnalini con l'indicatore di stato della torre bianca vengono trattati come posizioni quando riempi, come nella versione 1.",
-        'I segnalini di posizione nascosti vengono spostati nel livello GM. Quando il loro esagono viene rivelato, ritornano al livello dei segnalini con il loro nome mostrato e la loro scoperta viene annunciata.',
+        'I segnalini di posizione nascosti vengono spostati nel livello GM. Quando il loro esagono viene rivelato, ritornano al proprio livello (segnalini o mappa) con il loro nome mostrato e la loro scoperta viene annunciata.',
         "Nomina esagono dà un nome a un esagono senza usare un segnalino. Il nome viene mostrato al GM come etichetta sul livello GM e annunciato quando l'esagono viene rivelato. Jumpgate disegna il livello GM sotto il livello in primo piano, quindi in Jumpgate le etichette sono visibili solo quando Livello degli esagoni è impostato sul livello dei segnalini.",
         "Annuncia le scoperte sceglie se l'annuncio lo vedono tutti, solo il GM o nessuno. Ping sulle scoperte sposta anche la visuale dei giocatori sulla posizione.",
       ],

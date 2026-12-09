@@ -186,7 +186,7 @@ const TRANSLATION = {
     revealed: 'Hexágonos revelados: {count}.',
     revealedPage: 'Cada hexágono en la página revelado ({count}).',
     confirmReset:
-      '¿Eliminar todos los hexágonos de "{page}" ({count})? Las fichas de ubicación regresan a la capa de fichas. Deshacer no puede revertir esto.',
+      '¿Eliminar todos los hexágonos de "{page}" ({count})? Las ubicaciones ocultas regresan a su propia capa. Deshacer no puede revertir esto.',
     resetPage: 'Hexágonos eliminados de la página: {count}.',
     undone:
       'Último relleno deshecho. Hexágonos eliminados: {removed}. Hexágonos rediseñados restaurados: {restored}.',
@@ -348,7 +348,7 @@ const TRANSLATION = {
       points: [
         'Marcar ubicación convierte las fichas seleccionadas en ubicaciones ocultas. Una ficha que ya está bajo un hexágono se oculta de inmediato; si no, la oculta el siguiente relleno que la cubra.',
         'Las fichas con el marcador de estado de la torre blanca también se tratan como ubicaciones cuando rellenas, como en la versión 1.',
-        'Las fichas de ubicación oculta se mueven a la capa del DJ. Cuando se revela su hexágono, regresan a la capa de fichas con su nombre mostrado y se anuncia su descubrimiento.',
+        'Las fichas de ubicación oculta se mueven a la capa del DJ. Cuando se revela su hexágono, regresan a su propia capa (de fichas o del mapa) con su nombre mostrado y se anuncia su descubrimiento.',
         'Nombrar hexágono da un nombre a un hexágono sin usar ninguna ficha. El nombre se muestra al DJ como una etiqueta en la capa del DJ y se anuncia cuando se revela el hexágono. Jumpgate dibuja la capa del DJ por debajo de la capa de primer plano, así que en Jumpgate las etiquetas solo se ven cuando Capa de hexágonos está configurada en la capa de fichas.',
         'Anunciar descubrimientos elige si ven el anuncio todos, solo el DJ o nadie. Hacer ping a los descubrimientos también mueve la vista de los jugadores a la ubicación.',
       ],

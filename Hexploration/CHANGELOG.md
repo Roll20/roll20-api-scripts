@@ -27,6 +27,7 @@ Map pins and whole areas as hidden locations, GM reticles for hidden places, exp
 ### Fixed
 
 - A hidden location token taken from the map layer goes back to the map layer when it is found or unmarked. It used to come back on the token layer.
+- The Reset Page confirmation and the Help handout no longer say that hidden locations always go back to the token layer.
 
 ## [2.0.3] - 2026-11-01
 

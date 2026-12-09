@@ -186,7 +186,7 @@ const TRANSLATION = {
     revealed: 'Avslöjade hexar: {count}.',
     revealedPage: 'Alla hexar på sidan avslöjade ({count}).',
     confirmReset:
-      'Ta bort alla hexar från "{page}" ({count})? Platstokens återgår till tokenlagret. Ångra kan inte ångra detta.',
+      'Ta bort alla hexar från "{page}" ({count})? Dolda platser återgår till sitt eget lager. Ångra kan inte ångra detta.',
     resetPage: 'Hexar som tagits bort från sidan: {count}.',
     undone:
       'Senaste fyllningen ångrad. Borttagna hexar: {removed}. Omformaterade hexar som återställts: {restored}.',
@@ -343,7 +343,7 @@ const TRANSLATION = {
       points: [
         'Markera plats förvandlar de valda tokens till dolda platser. En token redan under en hex döljs direkt; annars döljs den av nästa fyllning som täcker den.',
         'Tokens med statusmarkören för det vita tornet behandlas också som platser när du fyller, som i version 1.',
-        'Dolda platstokens flyttas till GM-lagret. När deras hex avslöjas återvänder de till tokenlagret med sitt namn visat, och deras upptäckt tillkännages.',
+        'Dolda platstokens flyttas till GM-lagret. När deras hex avslöjas återvänder de till sitt eget lager (tokenlagret eller kartlagret) med sitt namn visat, och deras upptäckt tillkännages.',
         'Namnge hex ger en hex ett namn utan en token. Namnet visas för GM som en etikett på GM-lagret och tillkännages när hexen avslöjas. Jumpgate ritar GM-lagret under förgrundslagret, så i Jumpgate syns etiketterna bara när Lager för hexar är inställt på tokenlagret.',
         'Tillkännage upptäckter väljer om alla, bara GM eller ingen ser tillkännagivandet. Pinga upptäckter flyttar också spelarnas vy till platsen.',
       ],

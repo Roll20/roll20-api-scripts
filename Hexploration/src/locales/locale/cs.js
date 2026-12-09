@@ -186,7 +186,7 @@ const TRANSLATION = {
     revealed: 'Odhalené hexy: {count}.',
     revealedPage: 'Odhaleny všechny hexy na stránce ({count}).',
     confirmReset:
-      'Odebrat všechny hexy ze stránky „{page}“ ({count})? Žetony míst se vrátí do vrstvy žetonů. Funkce Vrátit to nevrátí.',
+      'Odebrat všechny hexy ze stránky „{page}“ ({count})? Skrytá místa se vrátí do své vlastní vrstvy. Funkce Vrátit to nevrátí.',
     resetPage: 'Ze stránky byly odstraněny hexy: {count}.',
     undone:
       'Poslední výplň vrácena. Odstraněné hexy: {removed}. Hexy s obnoveným stylem: {restored}.',
@@ -342,7 +342,7 @@ const TRANSLATION = {
       points: [
         'Označit místo změní vybrané žetony na skrytá místa. Žeton, který je již pod hexem, je okamžitě skryt; jinak jej skryje další výplň, která jej zakryje.',
         'Žetony se značkou stavu bílé věže jsou při vyplňování také považovány za místa, jako ve verzi 1.',
-        'Žetony skrytých umístění se přesunou do vrstvy GM. Když je jejich hex odhalen, vrátí se do vrstvy žetonů se zobrazeným jménem a jejich objev je oznámen.',
+        'Žetony skrytých umístění se přesunou do vrstvy GM. Když je jejich hex odhalen, vrátí se do své vlastní vrstvy (žetonů nebo mapy) se zobrazeným jménem a jejich objev je oznámen.',
         'Pojmenovat hex dá hexu jméno bez žetonu. Jméno se GM zobrazí jako popisek na vrstvě GM a oznámí se, když je hex odhalen. Jumpgate vykresluje vrstvu GM pod vrstvou popředí, takže v Jumpgate se popisky zobrazí jen tehdy, když je Vrstva hexů nastavena na vrstvu žetonů.',
         'Oznamovat objevy určuje, zda oznámení uvidí všichni, pouze GM, nebo nikdo. Pingnout objevy navíc přesune pohled hráčů na dané místo.',
       ],

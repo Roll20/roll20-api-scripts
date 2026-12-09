@@ -186,7 +186,7 @@ const TRANSLATION = {
     revealed: 'Hexàgons revelats: {count}.',
     revealedPage: "S'han revelat tots els hexàgons de la pàgina ({count}).",
     confirmReset:
-      'Voleu eliminar tots els hexàgons de "{page}" ({count})? Les fitxes d\'ubicació tornen a la capa de fitxes. Aquesta acció no es pot revertir amb Desfer.',
+      'Voleu eliminar tots els hexàgons de "{page}" ({count})? Les ubicacions ocultes tornen a la seva pròpia capa. Aquesta acció no es pot revertir amb Desfer.',
     resetPage: 'Hexàgons eliminats de la pàgina: {count}.',
     undone:
       "Últim emplenament desfet. Hexàgons eliminats: {removed}. Hexàgons amb l'estil restaurat: {restored}.",
@@ -349,7 +349,7 @@ const TRANSLATION = {
       points: [
         "Marca la ubicació converteix les fitxes seleccionades en ubicacions ocultes. Una fitxa que ja està sota un hexàgon s'amaga immediatament; en cas contrari, l'amaga el següent emplenament que la cobreixi.",
         "Les fitxes amb el marcador d'estat de la torre blanca també es tracten com a ubicacions quan ompliu, com a la versió 1.",
-        "Les fitxes d'ubicació ocultes es mouen a la capa del GM. Quan es revela el seu hexàgon, tornen a la capa de fitxes amb el nom visible i s'anuncia el seu descobriment.",
+        "Les fitxes d'ubicació ocultes es mouen a la capa del GM. Quan es revela el seu hexàgon, tornen a la seva pròpia capa (de fitxes o del mapa) amb el nom visible i s'anuncia el seu descobriment.",
         "Anomena l'hexàgon dona nom a un hexàgon sense cap fitxa. El nom es mostra al GM com una etiqueta a la capa del GM i s'anuncia quan es revela l'hexàgon. Jumpgate dibuixa la capa del GM per sota de la capa de primer pla, així que a Jumpgate les etiquetes només es veuen quan Capa dels hexàgons està establerta a la capa de fitxes.",
         "Anunciar descobriments tria si veuen l'anunci tothom, només el GM o ningú. Fer ping als descobriments també mou la vista dels jugadors a la ubicació.",
       ],

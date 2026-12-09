@@ -5,7 +5,7 @@
  * Name: Hexploration
  * Script: Hexploration.js
  * Version: 2.1.0
- * Built: 2026-12-09T12:58:20.835Z
+ * Built: 2026-12-09T15:17:23.683Z
  */
 const HexplorationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HexplorationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Hexploration';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T12:58:20.835Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T15:17:23.683Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -1574,7 +1574,7 @@ const HexplorationMod = (() => {
       revealed: 'Seshoeke onthul: {count}.',
       revealedPage: 'Elke seshoek op die bladsy is onthul ({count}).',
       confirmReset:
-        'Verwyder elke seshoek van "{page}" ({count})? Liggingtokens keer terug na die tokenlaag. Ontdoen kan dit nie omkeer nie.',
+        'Verwyder elke seshoek van "{page}" ({count})? Versteekte liggings keer terug na hul eie laag. Ontdoen kan dit nie omkeer nie.',
       resetPage: 'Seshoeke van die bladsy verwyder: {count}.',
       undone:
         'Laaste vulling ontdoen. Seshoeke verwyder: {removed}. Herstileerde seshoeke herstel: {restored}.',
@@ -1734,7 +1734,7 @@ const HexplorationMod = (() => {
         points: [
           "Merk ligging verander die geselekteerde tokens in versteekte liggings. 'n Token wat reeds onder 'n seshoek is, word dadelik versteek; anders word dit versteek deur die volgende vulling wat dit bedek.",
           'Tokens met die wittoring-statusmerker word ook as liggings hanteer wanneer jy vul, soos in weergawe 1.',
-          'Versteekte liggingtokens word na die GM-laag geskuif. Wanneer hul seshoek onthul word, keer hulle terug na die tokenlaag met hul naam sigbaar, en hul ontdekking word aangekondig.',
+          'Versteekte liggingtokens word na die GM-laag geskuif. Wanneer hul seshoek onthul word, keer hulle terug na hul eie laag (token- of kaartlaag) met hul naam sigbaar, en hul ontdekking word aangekondig.',
           "Benoem seshoek gee 'n seshoek 'n naam sonder 'n token. Die naam word aan die GM gewys as 'n etiket op die GM-laag en aangekondig wanneer die seshoek onthul word. Jumpgate teken die GM-laag onder die voorgrondlaag, dus is die etikette in Jumpgate slegs sigbaar wanneer Seshoeklaag op die tokenlaag gestel is.",
           'Kondig ontdekkings aan kies of almal, net die GM, of niemand die aankondiging sien nie. Ping ontdekkings skuif ook die spelers se uitsig na die ligging.',
         ],
@@ -1994,7 +1994,7 @@ const HexplorationMod = (() => {
       revealed: 'Hexàgons revelats: {count}.',
       revealedPage: "S'han revelat tots els hexàgons de la pàgina ({count}).",
       confirmReset:
-        'Voleu eliminar tots els hexàgons de "{page}" ({count})? Les fitxes d\'ubicació tornen a la capa de fitxes. Aquesta acció no es pot revertir amb Desfer.',
+        'Voleu eliminar tots els hexàgons de "{page}" ({count})? Les ubicacions ocultes tornen a la seva pròpia capa. Aquesta acció no es pot revertir amb Desfer.',
       resetPage: 'Hexàgons eliminats de la pàgina: {count}.',
       undone:
         "Últim emplenament desfet. Hexàgons eliminats: {removed}. Hexàgons amb l'estil restaurat: {restored}.",
@@ -2157,7 +2157,7 @@ const HexplorationMod = (() => {
         points: [
           "Marca la ubicació converteix les fitxes seleccionades en ubicacions ocultes. Una fitxa que ja està sota un hexàgon s'amaga immediatament; en cas contrari, l'amaga el següent emplenament que la cobreixi.",
           "Les fitxes amb el marcador d'estat de la torre blanca també es tracten com a ubicacions quan ompliu, com a la versió 1.",
-          "Les fitxes d'ubicació ocultes es mouen a la capa del GM. Quan es revela el seu hexàgon, tornen a la capa de fitxes amb el nom visible i s'anuncia el seu descobriment.",
+          "Les fitxes d'ubicació ocultes es mouen a la capa del GM. Quan es revela el seu hexàgon, tornen a la seva pròpia capa (de fitxes o del mapa) amb el nom visible i s'anuncia el seu descobriment.",
           "Anomena l'hexàgon dona nom a un hexàgon sense cap fitxa. El nom es mostra al GM com una etiqueta a la capa del GM i s'anuncia quan es revela l'hexàgon. Jumpgate dibuixa la capa del GM per sota de la capa de primer pla, així que a Jumpgate les etiquetes només es veuen quan Capa dels hexàgons està establerta a la capa de fitxes.",
           "Anunciar descobriments tria si veuen l'anunci tothom, només el GM o ningú. Fer ping als descobriments també mou la vista dels jugadors a la ubicació.",
         ],
@@ -2415,7 +2415,7 @@ const HexplorationMod = (() => {
       revealed: '已揭示的六角格：{count}。',
       revealedPage: '已揭示頁面上的所有六角格（{count}）。',
       confirmReset:
-        '要移除「{page}」上的所有六角格（{count}）嗎？地點令牌會回到令牌層。此操作無法以撤銷復原。',
+        '要移除「{page}」上的所有六角格（{count}）嗎？隱藏地點會回到原本的圖層。此操作無法以撤銷復原。',
       resetPage: '已從頁面移除的六角格：{count}。',
       undone: '上次填充已撤銷。已移除的六角格：{removed}。已恢復原樣式的六角格：{restored}。',
       named: '名為「{name}」的六角格：{count}。',
@@ -2559,7 +2559,7 @@ const HexplorationMod = (() => {
         points: [
           '「標記地點」會將選取的令牌變成隱藏地點。已在六角格下的令牌會立即隱藏；否則會在下一次覆蓋它的填充時隱藏。',
           '與版本 1 一樣，帶有白塔狀態標記的令牌在填充時也會被視為地點。',
-          '隱藏的地點令牌會移到 GM 層。當其所在的六角格被揭示時，它們會回到令牌層並顯示名稱，同時公告其發現。',
+          '隱藏的地點令牌會移到 GM 層。當其所在的六角格被揭示時，它們會回到原本的圖層（令牌層或地圖層）並顯示名稱，同時公告其發現。',
           '「命名六角格」可在沒有令牌的情況下為六角格命名。名稱會以標籤形式顯示在 GM 層上供 GM 查看，並在該六角格被揭示時公告。 Jumpgate 會把 GM 層繪製在前景層之下，因此在 Jumpgate 中，只有當「六角格圖層」設為令牌層時才會顯示標籤。',
           '「公告發現」決定所有人、僅 GM 或沒有人看到公告。「標示發現位置」還會把玩家的視野移到該地點。',
         ],
@@ -2819,7 +2819,7 @@ const HexplorationMod = (() => {
       revealed: 'Odhalené hexy: {count}.',
       revealedPage: 'Odhaleny všechny hexy na stránce ({count}).',
       confirmReset:
-        'Odebrat všechny hexy ze stránky „{page}“ ({count})? Žetony míst se vrátí do vrstvy žetonů. Funkce Vrátit to nevrátí.',
+        'Odebrat všechny hexy ze stránky „{page}“ ({count})? Skrytá místa se vrátí do své vlastní vrstvy. Funkce Vrátit to nevrátí.',
       resetPage: 'Ze stránky byly odstraněny hexy: {count}.',
       undone:
         'Poslední výplň vrácena. Odstraněné hexy: {removed}. Hexy s obnoveným stylem: {restored}.',
@@ -2976,7 +2976,7 @@ const HexplorationMod = (() => {
         points: [
           'Označit místo změní vybrané žetony na skrytá místa. Žeton, který je již pod hexem, je okamžitě skryt; jinak jej skryje další výplň, která jej zakryje.',
           'Žetony se značkou stavu bílé věže jsou při vyplňování také považovány za místa, jako ve verzi 1.',
-          'Žetony skrytých umístění se přesunou do vrstvy GM. Když je jejich hex odhalen, vrátí se do vrstvy žetonů se zobrazeným jménem a jejich objev je oznámen.',
+          'Žetony skrytých umístění se přesunou do vrstvy GM. Když je jejich hex odhalen, vrátí se do své vlastní vrstvy (žetonů nebo mapy) se zobrazeným jménem a jejich objev je oznámen.',
           'Pojmenovat hex dá hexu jméno bez žetonu. Jméno se GM zobrazí jako popisek na vrstvě GM a oznámí se, když je hex odhalen. Jumpgate vykresluje vrstvu GM pod vrstvou popředí, takže v Jumpgate se popisky zobrazí jen tehdy, když je Vrstva hexů nastavena na vrstvu žetonů.',
           'Oznamovat objevy určuje, zda oznámení uvidí všichni, pouze GM, nebo nikdo. Pingnout objevy navíc přesune pohled hráčů na dané místo.',
         ],
@@ -3236,7 +3236,7 @@ const HexplorationMod = (() => {
       revealed: 'Hexfelter afsløret: {count}.',
       revealedPage: 'Alle hexfelter på siden afsløret ({count}).',
       confirmReset:
-        'Vil du fjerne alle hexfelter fra "{page}" ({count})? Placeringstokens vender tilbage til tokenlaget. Fortryd kan ikke fortryde dette.',
+        'Vil du fjerne alle hexfelter fra "{page}" ({count})? Skjulte placeringer vender tilbage til deres eget lag. Fortryd kan ikke fortryde dette.',
       resetPage: 'Hexfelter fjernet fra siden: {count}.',
       undone:
         'Sidste udfyldning fortrydet. Hexfelter fjernet: {removed}. Hexfelter med ændret stil gendannet: {restored}.',
@@ -3394,7 +3394,7 @@ const HexplorationMod = (() => {
         points: [
           'Marker sted forvandler de valgte tokens til skjulte steder. Et token, der allerede ligger under et hexfelt, skjules med det samme; ellers skjules det af den næste fyldning, der dækker det.',
           'Tokens med det hvide tårns statusmarkør behandles også som placeringer, når du udfylder, som i version 1.',
-          'Skjulte placeringstokens flyttes til GM-laget. Når deres hexfelt afsløres, vender de tilbage til tokenlaget med deres navn vist, og deres opdagelse annonceres.',
+          'Skjulte placeringstokens flyttes til GM-laget. Når deres hexfelt afsløres, vender de tilbage til deres eget lag (tokenlaget eller kortlaget) med deres navn vist, og deres opdagelse annonceres.',
           'Navngiv hexfelt giver et hexfelt et navn uden et token. Navnet vises for GM som en etiket på GM-laget og annonceres, når hexfeltet afsløres. Jumpgate tegner GM-laget under forgrundslaget, så i Jumpgate vises etiketterne kun, når Lag for hexfelter er sat til tokenlaget.',
           'Annoncer opdagelser bestemmer, om alle, kun GM eller ingen ser meddelelsen. Ping opdagelser flytter desuden spillernes visning hen til stedet.',
         ],
@@ -3654,7 +3654,7 @@ const HexplorationMod = (() => {
       revealed: 'Zeshoeken onthuld: {count}.',
       revealedPage: 'Alle zeshoeken op de pagina onthuld ({count}).',
       confirmReset:
-        'Alle zeshoeken verwijderen uit "{page}" ({count})? Locatietokens keren terug naar de tokenlaag. Ongedaan maken kan dit niet ongedaan maken.',
+        'Alle zeshoeken verwijderen uit "{page}" ({count})? Verborgen locaties keren terug naar hun eigen laag. Ongedaan maken kan dit niet ongedaan maken.',
       resetPage: 'Zeshoeken verwijderd van de pagina: {count}.',
       undone:
         'Laatste vulling ongedaan gemaakt. Zeshoeken verwijderd: {removed}. Opnieuw opgemaakte zeshoeken hersteld: {restored}.',
@@ -3816,7 +3816,7 @@ const HexplorationMod = (() => {
         points: [
           'Locatie markeren verandert de geselecteerde tokens in verborgen locaties. Een token dat al onder een zeshoek ligt, wordt meteen verborgen; anders wordt het verborgen door de volgende vulling die het bedekt.',
           'Tokens met de statusmarkering van de witte toren worden bij het vullen ook behandeld als locaties, zoals in versie 1.',
-          'Verborgen locatietokens worden verplaatst naar de GM-laag. Wanneer hun zeshoek wordt onthuld, keren ze terug naar de tokenlaag met hun naam weergegeven, en wordt hun ontdekking aangekondigd.',
+          'Verborgen locatietokens worden verplaatst naar de GM-laag. Wanneer hun zeshoek wordt onthuld, keren ze terug naar hun eigen laag (tokenlaag of kaartlaag) met hun naam weergegeven, en wordt hun ontdekking aangekondigd.',
           'Zeshoek benoemen geeft een zeshoek een naam zonder token. De naam wordt aan de GM getoond als label op de GM-laag en aangekondigd wanneer de zeshoek wordt onthuld. Jumpgate tekent de GM-laag onder de voorgrondlaag, dus in Jumpgate zijn de labels alleen zichtbaar als Laag voor zeshoeken op de tokenlaag staat.',
           'Ontdekkingen aankondigen bepaalt of iedereen, alleen de GM of niemand de aankondiging ziet. Ontdekkingen pingen verplaatst bovendien het beeld van de spelers naar de locatie.',
         ],
@@ -4076,7 +4076,7 @@ const HexplorationMod = (() => {
       revealed: 'Hexes revealed: {count}.',
       revealedPage: 'Every hex on the page revealed ({count}).',
       confirmReset:
-        'Remove every hex from "{page}" ({count})? Location tokens return to the token layer. Undo cannot reverse this.',
+        'Remove every hex from "{page}" ({count})? Hidden locations go back to their own layer. Undo cannot reverse this.',
       resetPage: 'Hexes removed from the page: {count}.',
       undone: 'Last fill undone. Hexes removed: {removed}. Restyled hexes restored: {restored}.',
       named: 'Hexes named "{name}": {count}.',
@@ -4229,7 +4229,7 @@ const HexplorationMod = (() => {
         points: [
           'Mark Location turns the selected tokens into hidden locations. A token already under a hex is hidden straight away; otherwise it is hidden by the next fill that covers it.',
           'Tokens with the white-tower status marker are also treated as locations when you fill, as in version 1.',
-          'Hidden location tokens are moved to the GM layer. When their hex is revealed they return to the token layer with their name shown, and their discovery is announced.',
+          'Hidden location tokens are moved to the GM layer. When their hex is revealed they go back to their own layer (token or map) with their name shown, and their discovery is announced.',
           'Name Hex gives a hex a name without a token. The name is shown to the GM as a label on the GM layer and announced when the hex is revealed. Jumpgate draws the GM layer below the foreground layer, so in Jumpgate the labels only show when Hex Layer is set to the token layer.',
           'Announce Discoveries chooses whether everyone, only the GM, or nobody sees the announcement. Ping Discoveries also moves the players’ view to the location.',
         ],
@@ -4489,7 +4489,7 @@ const HexplorationMod = (() => {
       revealed: 'Heksat paljastettiin: {count}.',
       revealedPage: 'Jokainen sivun heksa paljastettiin ({count}).',
       confirmReset:
-        'Poistetaanko kaikki heksat sivulta "{page}" ({count})? Sijaintimerkit palaavat merkkitasolle. Kumoa ei voi peruuttaa tätä.',
+        'Poistetaanko kaikki heksat sivulta "{page}" ({count})? Piilotetut sijainnit palaavat omalle tasolleen. Kumoa ei voi peruuttaa tätä.',
       resetPage: 'Sivulta poistetut heksat: {count}.',
       undone:
         'Viimeinen täyttö kumottu. Poistetut heksat: {removed}. Uudelleen muotoillut heksat palautettu: {restored}.',
@@ -4650,7 +4650,7 @@ const HexplorationMod = (() => {
         points: [
           'Merkitse sijainti muuttaa valitut merkit piilotetuiksi sijainneiksi. Jo heksan alla oleva merkki piilotetaan heti; muuten sen piilottaa seuraava täyttö, joka peittää sen.',
           'Valkoisen tornin tilamerkillä varustetut merkit käsitellään myös sijainteina, kun täytät, kuten versiossa 1.',
-          'Piilotetut sijaintimerkit siirretään GM-tasolle. Kun niiden heksa paljastetaan, ne palaavat merkkitasolle nimi näkyvissä, ja niiden löytymisestä ilmoitetaan.',
+          'Piilotetut sijaintimerkit siirretään GM-tasolle. Kun niiden heksa paljastetaan, ne palaavat omalle tasolleen (merkki- tai karttatasolle) nimi näkyvissä, ja niiden löytymisestä ilmoitetaan.',
           'Nimeä heksa antaa heksalle nimen ilman merkkiä. Nimi näytetään GM:lle nimilappuna GM-tasolla, ja siitä ilmoitetaan, kun heksa paljastetaan. Jumpgate piirtää GM-tason etualan tason alle, joten Jumpgatessa nimilaput näkyvät vain, kun Heksataso-asetuksena on merkkitaso.',
           'Ilmoita löydöt valitsee, näkevätkö ilmoituksen kaikki, vain GM vai ei kukaan. Pingaa löydöt siirtää lisäksi pelaajien näkymän sijaintiin.',
         ],
@@ -4910,7 +4910,7 @@ const HexplorationMod = (() => {
       revealed: 'Hexagones révélés : {count}.',
       revealedPage: 'Chaque hexagone de la page révélé ({count}).',
       confirmReset:
-        'Supprimer chaque hexagone de "{page}" ({count}) ? Les jetons d\'emplacement reviennent sur le calque des jetons. Annuler le remplissage ne pourra pas revenir sur cette action.',
+        'Supprimer chaque hexagone de "{page}" ({count}) ? Les emplacements cachés reviennent sur leur propre calque. Annuler le remplissage ne pourra pas revenir sur cette action.',
       resetPage: 'Hexagones supprimés de la page : {count}.',
       undone:
         'Dernier remplissage annulé. Hexagones supprimés : {removed}. Hexagones restylés restaurés : {restored}.',
@@ -5074,7 +5074,7 @@ const HexplorationMod = (() => {
         points: [
           "Marquer l'emplacement transforme les jetons sélectionnés en emplacements cachés. Un jeton déjà sous un hexagone est caché immédiatement ; sinon, il est caché par le prochain remplissage qui le recouvre.",
           'Les jetons avec le marqueur de statut tour blanche sont également traités comme des emplacements lorsque vous remplissez, comme dans la version 1.',
-          "Les jetons d'emplacement cachés sont déplacés vers le calque MJ. Lorsque leur hexagone est révélé, ils retournent sur le calque des jetons avec leur nom affiché et leur découverte est annoncée.",
+          "Les jetons d'emplacement cachés sont déplacés vers le calque MJ. Lorsque leur hexagone est révélé, ils retournent sur leur propre calque (jetons ou carte) avec leur nom affiché et leur découverte est annoncée.",
           "Nommer l'hexagone donne un nom à un hexagone sans jeton. Le nom est montré au MJ sous forme d'étiquette sur le calque MJ et annoncé lorsque l'hexagone est révélé. Jumpgate dessine le calque MJ sous le calque de premier plan, donc dans Jumpgate les étiquettes ne sont visibles que si Calque des hexagones est réglé sur le calque des jetons.",
           "Annoncer les découvertes détermine si tout le monde, seulement le MJ ou personne ne voit l'annonce. Pinger les découvertes déplace aussi la vue des joueurs vers l'emplacement.",
         ],
@@ -5334,7 +5334,7 @@ const HexplorationMod = (() => {
       revealed: 'Aufgedeckte Hexfelder: {count}.',
       revealedPage: 'Alle Hexfelder auf der Seite aufgedeckt ({count}).',
       confirmReset:
-        'Alle Hexfelder aus „{page}“ ({count}) entfernen? Standort-Tokens kehren zur Token-Ebene zurück. Durch Rückgängigmachen kann dies nicht rückgängig gemacht werden.',
+        'Alle Hexfelder aus „{page}“ ({count}) entfernen? Verborgene Standorte kehren auf ihre eigene Ebene zurück. Durch Rückgängigmachen kann dies nicht rückgängig gemacht werden.',
       resetPage: 'Von der Seite entfernte Hexfelder: {count}.',
       undone:
         'Letzte Füllung rückgängig gemacht. Entfernte Hexfelder: {removed}. Neu gestaltete Hexfelder wiederhergestellt: {restored}.',
@@ -5505,7 +5505,7 @@ const HexplorationMod = (() => {
         points: [
           '„Standort markieren“ verwandelt die ausgewählten Token in versteckte Standorte. Ein Token, der bereits unter einem Hexfeld liegt, wird sofort versteckt; andernfalls wird er von der nächsten Füllung versteckt, die ihn bedeckt.',
           'Token mit der Statusmarkierung „Weißer Turm“ werden beim Ausfüllen ebenfalls als Orte behandelt, wie in Version 1.',
-          'Versteckte Standortmarker werden auf die GM-Ebene verschoben. Wenn ihr Hexfeld aufgedeckt wird, kehren sie mit angezeigtem Namen zur Spielsteinebene zurück und ihre Entdeckung wird bekannt gegeben.',
+          'Versteckte Standortmarker werden auf die GM-Ebene verschoben. Wenn ihr Hexfeld aufgedeckt wird, kehren sie mit angezeigtem Namen auf ihre eigene Ebene (Spielstein- oder Kartenebene) zurück und ihre Entdeckung wird bekannt gegeben.',
           '„Hexfeld benennen“ gibt einem Hexfeld einen Namen ohne Token. Der Name wird dem GM als Beschriftung auf der GM-Ebene angezeigt und angekündigt, wenn das Hexfeld aufgedeckt wird. Jumpgate zeichnet die GM-Ebene unterhalb der Vordergrundebene, daher sind die Beschriftungen in Jumpgate nur sichtbar, wenn „Hexfeld-Ebene“ auf die Token-Ebene gesetzt ist.',
           '„Entdeckungen ankündigen“ legt fest, ob alle, nur der GM oder niemand die Ankündigung sieht. „Entdeckungen anpingen“ verschiebt außerdem die Ansicht der Spieler zum Standort.',
         ],
@@ -5765,7 +5765,7 @@ const HexplorationMod = (() => {
       revealed: 'Αποκαλύφθηκαν εξάγωνα: {count}.',
       revealedPage: 'Αποκαλύφθηκαν όλα τα εξάγωνα της σελίδας ({count}).',
       confirmReset:
-        'Να καταργηθεί κάθε εξάγωνο από το "{page}" ({count}); Τα διακριτικά τοποθεσίας επιστρέφουν στο επίπεδο διακριτικών. Η αναίρεση δεν μπορεί να το αντιστρέψει.',
+        'Να καταργηθεί κάθε εξάγωνο από το "{page}" ({count}); Οι κρυφές τοποθεσίες επιστρέφουν στο δικό τους επίπεδο. Η αναίρεση δεν μπορεί να το αντιστρέψει.',
       resetPage: 'Τα εξάγωνα καταργήθηκαν από τη σελίδα: {count}.',
       undone:
         'Το τελευταίο γέμισμα αναιρέθηκε. Εξάγωνα που αφαιρέθηκαν: {removed}. Εξάγωνα που επανήλθαν στην αρχική μορφή: {restored}.',
@@ -5926,7 +5926,7 @@ const HexplorationMod = (() => {
         points: [
           'Η «Επισήμανση τοποθεσίας» μετατρέπει τα επιλεγμένα διακριτικά σε κρυφές τοποθεσίες. Ένα διακριτικό που βρίσκεται ήδη κάτω από εξάγωνο κρύβεται αμέσως· αλλιώς κρύβεται από το επόμενο γέμισμα που το καλύπτει.',
           'Τα διακριτικά με τον δείκτη κατάστασης του λευκού πύργου αντιμετωπίζονται επίσης ως τοποθεσίες όταν κάνετε γέμισμα, όπως στην έκδοση 1.',
-          'Τα κρυφά διακριτικά τοποθεσίας μετακινούνται στο επίπεδο GM. Όταν το εξάγωνό τους αποκαλυφθεί, επιστρέφουν στο επίπεδο διακριτικών με ορατό το όνομά τους και η ανακάλυψή τους ανακοινώνεται.',
+          'Τα κρυφά διακριτικά τοποθεσίας μετακινούνται στο επίπεδο GM. Όταν το εξάγωνό τους αποκαλυφθεί, επιστρέφουν στο δικό τους επίπεδο (διακριτικών ή χάρτη) με ορατό το όνομά τους και η ανακάλυψή τους ανακοινώνεται.',
           'Η «Ονομασία εξαγώνου» δίνει όνομα σε ένα εξάγωνο χωρίς διακριτικό. Το όνομα εμφανίζεται στον GM ως ετικέτα στο επίπεδο GM και ανακοινώνεται όταν αποκαλυφθεί το εξάγωνο. Το Jumpgate σχεδιάζει το επίπεδο GM κάτω από το επίπεδο πρώτου πλάνου, οπότε στο Jumpgate οι ετικέτες εμφανίζονται μόνο όταν το «Επίπεδο εξαγώνων» έχει οριστεί στο επίπεδο διακριτικών.',
           'Η «Ανακοίνωση ανακαλύψεων» ορίζει αν θα βλέπουν την ανακοίνωση όλοι, μόνο ο GM ή κανείς. Το «Ping στις ανακαλύψεις» μετακινεί επίσης την προβολή των παικτών στην τοποθεσία.',
         ],
@@ -6186,7 +6186,7 @@ const HexplorationMod = (() => {
       revealed: 'נחשפו משושים: {count}.',
       revealedPage: 'כל המשושים בדף נחשפו ({count}).',
       confirmReset:
-        'להסיר את כל המשושים מ-"{page}" ({count})? אסימוני מיקום חוזרים לשכבת האסימונים. לא ניתן לבטל את זה.',
+        'להסיר את כל המשושים מ-"{page}" ({count})? מיקומים מוסתרים חוזרים לשכבה שלהם. לא ניתן לבטל את זה.',
       resetPage: 'משושים שהוסרו מהדף: {count}.',
       undone:
         'המילוי האחרון בוטל. משושים שהוסרו: {removed}. משושים ששוחזר עיצובם המקורי: {restored}.',
@@ -6339,7 +6339,7 @@ const HexplorationMod = (() => {
         points: [
           'סימון מיקום הופך את האסימונים שנבחרו למיקומים מוסתרים. אסימון שכבר נמצא מתחת למשושה מוסתר מיד; אחרת הוא מוסתר במילוי הבא שמכסה אותו.',
           'אסימונים עם סמן המצב של המגדל הלבן מטופלים גם כמיקומים בעת מילוי, כמו בגרסה 1.',
-          'אסימוני מיקום מוסתרים מועברים לשכבת ה-GM. כאשר המשושה שלהם נחשף הם חוזרים לשכבת האסימונים כששמם מוצג, והגילוי שלהם מוכרז.',
+          'אסימוני מיקום מוסתרים מועברים לשכבת ה-GM. כאשר המשושה שלהם נחשף הם חוזרים לשכבה שלהם (שכבת האסימונים או שכבת המפה) כששמם מוצג, והגילוי שלהם מוכרז.',
           'מתן שם למשושה נותן למשושה שם ללא אסימון. השם מוצג ל-GM כתווית בשכבת ה-GM ומוכרז כשהמשושה נחשף. Jumpgate מצייר את שכבת ה-GM מתחת לשכבת החזית, ולכן ב-Jumpgate התוויות מוצגות רק כאשר "שכבת המשושים" מוגדרת לשכבת האסימונים.',
           'הכרזה על תגליות קובעת אם כולם, רק ה-GM או אף אחד לא יראו את ההכרזה. פינג לתגליות גם מעביר את תצוגת השחקנים למיקום.',
         ],
@@ -6599,7 +6599,7 @@ const HexplorationMod = (() => {
       revealed: 'Felfedezett hatszögek: {count}.',
       revealedPage: 'Az oldal minden hatszöge felfedve ({count}).',
       confirmReset:
-        'Eltávolítja az összes hatszöget innen: „{page}” ({count})? A helyszíntokenek visszakerülnek a tokenrétegre. A visszavonás ezt nem tudja visszafordítani.',
+        'Eltávolítja az összes hatszöget innen: „{page}” ({count})? A rejtett helyszínek visszakerülnek a saját rétegükre. A visszavonás ezt nem tudja visszafordítani.',
       resetPage: 'Az oldalról eltávolított hatszögek: {count}.',
       undone:
         'Az utolsó kitöltés visszavonva. Eltávolított hatszögek: {removed}. Újraformázott hatszögek visszaállítva: {restored}.',
@@ -6759,7 +6759,7 @@ const HexplorationMod = (() => {
         points: [
           'A Helyszín megjelölése a kijelölt tokeneket rejtett helyszínekké alakítja. A már hatszög alatt lévő token azonnal elrejtődik; különben a következő kitöltés rejti el, amely lefedi.',
           'A fehér torony állapotjelzővel ellátott tokeneket a rendszer az 1-es verzióhoz hasonlóan helyként kezeli kitöltésekor.',
-          'A rejtett helyjelzők a GM rétegre kerülnek. Amikor a hatszögük felfedődik, a nevükkel együtt visszatérnek a token réteghez, és a felfedezésüket bejelentik.',
+          'A rejtett helyjelzők a GM rétegre kerülnek. Amikor a hatszögük felfedődik, a nevükkel együtt visszatérnek a saját rétegükre (token- vagy térképréteg), és a felfedezésüket bejelentik.',
           'A Hatszög elnevezése token nélkül ad nevet egy hatszögnek. A nevet a GM címkeként látja a GM-rétegen, és a rendszer bejelenti, amikor a hatszög felfedődik. A Jumpgate a GM-réteget az előtérréteg alá rajzolja, ezért a Jumpgate-ben a címkék csak akkor látszanak, ha a Hatszögek rétege beállítás értéke tokenréteg.',
           'A Felfedezések bejelentése határozza meg, hogy mindenki, csak a GM vagy senki sem látja a bejelentést. A Felfedezések pingelése a játékosok nézetét is a helyszínre mozgatja.',
         ],
@@ -7019,7 +7019,7 @@ const HexplorationMod = (() => {
       revealed: 'Esagoni rivelati: {count}.',
       revealedPage: 'Tutti gli esagoni della pagina sono stati rivelati ({count}).',
       confirmReset:
-        'Rimuovere ogni esagono da "{page}" ({count})? I segnalini di posizione tornano al livello dei segnalini. Annulla riempimento non può annullare questa operazione.',
+        'Rimuovere ogni esagono da "{page}" ({count})? Le posizioni nascoste tornano al proprio livello. Annulla riempimento non può annullare questa operazione.',
       resetPage: 'Esagoni rimossi dalla pagina: {count}.',
       undone:
         'Ultimo riempimento annullato. Esagoni rimossi: {removed}. Esagoni rinnovati ripristinati: {restored}.',
@@ -7181,7 +7181,7 @@ const HexplorationMod = (() => {
         points: [
           'Segna posizione trasforma i segnalini selezionati in posizioni nascoste. Un segnalino già sotto un esagono viene nascosto subito; altrimenti viene nascosto dal riempimento successivo che lo copre.',
           "Anche i segnalini con l'indicatore di stato della torre bianca vengono trattati come posizioni quando riempi, come nella versione 1.",
-          'I segnalini di posizione nascosti vengono spostati nel livello GM. Quando il loro esagono viene rivelato, ritornano al livello dei segnalini con il loro nome mostrato e la loro scoperta viene annunciata.',
+          'I segnalini di posizione nascosti vengono spostati nel livello GM. Quando il loro esagono viene rivelato, ritornano al proprio livello (segnalini o mappa) con il loro nome mostrato e la loro scoperta viene annunciata.',
           "Nomina esagono dà un nome a un esagono senza usare un segnalino. Il nome viene mostrato al GM come etichetta sul livello GM e annunciato quando l'esagono viene rivelato. Jumpgate disegna il livello GM sotto il livello in primo piano, quindi in Jumpgate le etichette sono visibili solo quando Livello degli esagoni è impostato sul livello dei segnalini.",
           "Annuncia le scoperte sceglie se l'annuncio lo vedono tutti, solo il GM o nessuno. Ping sulle scoperte sposta anche la visuale dei giocatori sulla posizione.",
         ],
@@ -7441,7 +7441,7 @@ const HexplorationMod = (() => {
       revealed: '明らかになったヘクス: {count}。',
       revealedPage: 'ページ上のすべてのヘクスが表示されます ({count})。',
       confirmReset:
-        '「{page}」からすべてのヘクス ({count}) を削除しますか? 場所トークンはトークンレイヤーに戻ります。「元に戻す」ではこれを元に戻すことはできません。',
+        '「{page}」からすべてのヘクス ({count}) を削除しますか? 隠された場所は元のレイヤーに戻ります。「元に戻す」ではこれを元に戻すことはできません。',
       resetPage: 'ページから削除されたヘクス: {count}。',
       undone:
         '最後の塗りつぶしが取り消されました。削除されたヘクス: {removed}。スタイル変更されたヘクスが復元されました: {restored}。',
@@ -7598,7 +7598,7 @@ const HexplorationMod = (() => {
         points: [
           '「場所としてマーク」は、選択したトークンを隠し場所に変えます。すでにヘクスの下にあるトークンはすぐに隠されます。それ以外の場合は、そのトークンを覆う次の塗りつぶしで隠されます。',
           'バージョン 1 と同様に、白い塔のステータスマーカーが付いたトークンも、塗りつぶすときに場所として扱われます。',
-          '非表示の場所トークンは GM レイヤーに移動されます。そのヘクスが公開されると、名前が表示された状態でトークンレイヤーに戻り、発見がアナウンスされます。',
+          '非表示の場所トークンは GM レイヤーに移動されます。そのヘクスが公開されると、名前が表示された状態で元のレイヤー（トークンレイヤーまたはマップレイヤー）に戻り、発見がアナウンスされます。',
           '「ヘクスに名前を付ける」は、トークンなしでヘクスに名前を付けます。名前は GM レイヤー上のラベルとして GM に表示され、ヘクスが表示されたときにアナウンスされます。 Jumpgate では GM レイヤーが前景レイヤーの下に描画されるため、Jumpgate でラベルが表示されるのは「ヘクスのレイヤー」がトークンレイヤーに設定されている場合のみです。',
           '「発見を通知」では、アナウンスを全員が見るか、GM のみが見るか、誰も見ないかを選択します。「発見地点をピン」は、さらにプレイヤーの視点をその場所へ移動します。',
         ],
@@ -7858,7 +7858,7 @@ const HexplorationMod = (() => {
       revealed: '공개된 헥스: {count}.',
       revealedPage: '페이지의 모든 헥스를 공개했습니다({count}).',
       confirmReset:
-        '"{page}"의 모든 헥스({count})를 제거하시겠습니까? 위치 토큰은 토큰 레이어로 돌아갑니다. 이 작업은 실행 취소로 되돌릴 수 없습니다.',
+        '"{page}"의 모든 헥스({count})를 제거하시겠습니까? 숨겨진 위치는 원래 레이어로 돌아갑니다. 이 작업은 실행 취소로 되돌릴 수 없습니다.',
       resetPage: '페이지에서 제거한 헥스: {count}.',
       undone:
         '마지막 채우기를 취소했습니다. 제거한 헥스: {removed}. 원래 스타일로 복원한 헥스: {restored}.',
@@ -8013,7 +8013,7 @@ const HexplorationMod = (() => {
         points: [
           '위치 표시는 선택한 토큰을 숨겨진 위치로 바꿉니다. 이미 헥스 아래에 있는 토큰은 즉시 숨겨지고, 그렇지 않으면 그 토큰을 덮는 다음 채우기 때 숨겨집니다.',
           '흰색 타워 상태 표시가 있는 토큰도 버전 1에서와 같이 채우기 시 위치로 처리됩니다.',
-          '숨겨진 위치 토큰은 GM 레이어로 이동됩니다. 헥스가 공개되면 이름이 표시된 토큰 레이어로 돌아가고 발견이 발표됩니다.',
+          '숨겨진 위치 토큰은 GM 레이어로 이동됩니다. 헥스가 공개되면 이름이 표시된 채 원래 레이어(토큰 또는 지도 레이어)로 돌아가고 발견이 발표됩니다.',
           '헥스 이름 지정은 토큰 없이 헥스에 이름을 붙입니다. 이름은 GM 레이어에 라벨로 표시되어 GM에게 보이며, 헥스가 공개되면 발표됩니다. Jumpgate는 GM 레이어를 전경 레이어 아래에 그리므로, Jumpgate에서는 헥스 레이어 설정이 토큰 레이어로 되어 있을 때만 라벨이 표시됩니다.',
           '발견 알림은 모든 사람, GM만, 또는 아무도 알림을 보지 않을지 선택합니다. 발견 위치 핑은 플레이어의 시점도 해당 위치로 옮깁니다.',
         ],
@@ -8273,7 +8273,7 @@ const HexplorationMod = (() => {
       revealed: 'Ujawnione heksy: {count}.',
       revealedPage: 'Odkryto wszystkie heksy na stronie ({count}).',
       confirmReset:
-        'Usunąć wszystkie heksy z „{page}” ({count})? Żetony lokalizacji wracają na warstwę żetonów. Opcja Cofnij nie może tego odwrócić.',
+        'Usunąć wszystkie heksy z „{page}” ({count})? Ukryte lokalizacje wracają na swoją warstwę. Opcja Cofnij nie może tego odwrócić.',
       resetPage: 'Heksy usunięte ze strony: {count}.',
       undone:
         'Cofnięto ostatnie wypełnienie. Usunięte heksy: {removed}. Przywrócone heksy ze zmienionym stylem: {restored}.',
@@ -8431,7 +8431,7 @@ const HexplorationMod = (() => {
         points: [
           'Oznacz lokalizację zamienia wybrane żetony w ukryte lokalizacje. Żeton znajdujący się już pod heksem jest natychmiast ukrywany; w przeciwnym razie zostanie ukryty przez następne wypełnienie, które go zakryje.',
           'Żetony ze znacznikiem stanu białej wieży są również traktowane jako lokalizacje podczas zapełniania, tak jak w wersji 1.',
-          'Żetony ukrytych lokalizacji są przenoszone na warstwę MG. Kiedy ich heks zostanie odkryty, wracają na warstwę żetonów z widoczną nazwą, a ich odkrycie zostaje ogłoszone.',
+          'Żetony ukrytych lokalizacji są przenoszone na warstwę MG. Kiedy ich heks zostanie odkryty, wracają na swoją warstwę (żetonów lub mapy) z widoczną nazwą, a ich odkrycie zostaje ogłoszone.',
           '„Nazwij heks” nadaje heksowi nazwę bez żetonu. Nazwa jest pokazywana MG jako etykieta na warstwie MG i ogłaszana, gdy heks zostanie odkryty. Jumpgate rysuje warstwę MG pod warstwą pierwszego planu, więc w Jumpgate etykiety są widoczne tylko wtedy, gdy „Warstwa heksów” jest ustawiona na warstwę żetonów.',
           '„Ogłaszaj odkrycia” określa, czy ogłoszenie widzą wszyscy, tylko MG, czy nikt. „Pinguj odkrycia” dodatkowo przenosi widok graczy na lokalizację.',
         ],
@@ -8691,7 +8691,7 @@ const HexplorationMod = (() => {
       revealed: 'Hexágonos revelados: {count}.',
       revealedPage: 'Cada hexágono da página revelado ({count}).',
       confirmReset:
-        'Remover todos os hexágonos de "{page}" ({count})? As fichas de localização regressam à camada de fichas. Esta ação não pode ser revertida com Desfazer.',
+        'Remover todos os hexágonos de "{page}" ({count})? Os locais ocultos regressam à sua própria camada. Esta ação não pode ser revertida com Desfazer.',
       resetPage: 'Hexágonos removidos da página: {count}.',
       undone:
         'Último preenchimento desfeito. Hexágonos removidos: {removed}. Hexágonos reestilizados restaurados: {restored}.',
@@ -8853,7 +8853,7 @@ const HexplorationMod = (() => {
         points: [
           'Marcar local transforma as fichas selecionadas em locais escondidos. Uma ficha que já esteja sob um hexágono é ocultada imediatamente; caso contrário, ficará oculta pelo próximo preenchimento que a cobrir.',
           'As fichas com o marcador de estado da torre branca também são tratadas como locais quando preenche, como na versão 1.',
-          'As fichas de local ocultas são movidas para a camada do GM. Quando o seu hexágono é revelado, regressam à camada de fichas com o nome visível e a sua descoberta é anunciada.',
+          'As fichas de local ocultas são movidas para a camada do GM. Quando o seu hexágono é revelado, regressam à sua própria camada (de fichas ou do mapa) com o nome visível e a sua descoberta é anunciada.',
           'Nomear hexágono dá um nome a um hexágono sem precisar de uma ficha. O nome é mostrado ao GM como uma etiqueta na camada do GM e anunciado quando o hexágono é revelado. O Jumpgate desenha a camada do GM por baixo da camada de primeiro plano, pelo que no Jumpgate as etiquetas só aparecem quando a opção Camada dos hexágonos está definida como camada de fichas.',
           'Anunciar descobertas escolhe se todos, apenas o GM ou ninguém vê o anúncio. Pingar descobertas também move a vista dos jogadores para o local.',
         ],
@@ -9113,7 +9113,7 @@ const HexplorationMod = (() => {
       revealed: 'Hexágonos revelados: {count}.',
       revealedPage: 'Cada hexágono da página revelado ({count}).',
       confirmReset:
-        'Remover todos os hexágonos de "{page}" ({count})? Os tokens de localização voltam para a camada de tokens. Esta ação não pode ser revertida com Desfazer.',
+        'Remover todos os hexágonos de "{page}" ({count})? Os locais ocultos voltam para a própria camada. Esta ação não pode ser revertida com Desfazer.',
       resetPage: 'Hexágonos removidos da página: {count}.',
       undone:
         'Último preenchimento desfeito. Hexágonos removidos: {removed}. Hexágonos reestilizados restaurados: {restored}.',
@@ -9274,7 +9274,7 @@ const HexplorationMod = (() => {
         points: [
           'Marcar local transforma os tokens selecionados em locais ocultos. Um token que já esteja sob um hexágono é ocultado imediatamente; caso contrário, ele será ocultado pelo próximo preenchimento que o cobrir.',
           'Os tokens com o marcador de status da torre branca também são tratados como locais quando você preenche, como na versão 1.',
-          'Os tokens de local ocultos são movidos para a camada do GM. Quando seu hexágono é revelado, eles retornam à camada de tokens com seu nome à mostra e sua descoberta é anunciada.',
+          'Os tokens de local ocultos são movidos para a camada do GM. Quando seu hexágono é revelado, eles retornam à própria camada (de tokens ou do mapa) com seu nome à mostra e sua descoberta é anunciada.',
           'Nomear hexágono dá um nome a um hexágono sem precisar de um token. O nome é mostrado ao GM como um rótulo na camada do GM e anunciado quando o hexágono é revelado. O Jumpgate desenha a camada do GM abaixo da camada de primeiro plano, então no Jumpgate os rótulos só aparecem quando a opção Camada dos hexágonos está definida como camada de tokens.',
           'Anunciar descobertas escolhe se todos, apenas o GM ou ninguém verá o anúncio. Pingar descobertas também move a visão dos jogadores para o local.',
         ],
@@ -9534,7 +9534,7 @@ const HexplorationMod = (() => {
       revealed: 'Обнаружены гексы: {count}.',
       revealedPage: 'Все гексы на странице открыты ({count}).',
       confirmReset:
-        'Удалить все гексы со страницы "{page}" ({count})? Токены локаций вернутся на слой токенов. Отменить это действие будет нельзя.',
+        'Удалить все гексы со страницы "{page}" ({count})? Скрытые локации вернутся на свой слой. Отменить это действие будет нельзя.',
       resetPage: 'Со страницы удалены гексы: {count}.',
       undone:
         'Последнее заполнение отменено. Удалены гексы: {removed}. Восстановлены измененные гексы: {restored}.',
@@ -9693,7 +9693,7 @@ const HexplorationMod = (() => {
         points: [
           '«Отметить локацию» превращает выбранные токены в скрытые локации. Токен, уже находящийся под гексом, прячется сразу; иначе его спрячет следующая заливка, которая его накроет.',
           'Жетоны с маркером статуса белой башни также считаются локациями при заполнении, как и в версии 1.',
-          'Жетоны скрытых локаций перемещаются на слой ГМ. Когда их гекс раскрывается, они возвращаются на слой жетонов с показанным именем, и об их обнаружении объявляется.',
+          'Жетоны скрытых локаций перемещаются на слой ГМ. Когда их гекс раскрывается, они возвращаются на свой слой (токенов или карты) с показанным именем, и об их обнаружении объявляется.',
           '«Назвать гекс» даёт гексу имя без токена. Имя показывается ГМу в виде метки на слое ГМ и объявляется, когда гекс открывается. Jumpgate рисует слой ГМ под слоем переднего плана, поэтому в Jumpgate метки видны, только если для параметра «Слой гексов» выбран слой токенов.',
           '«Объявлять об открытиях» определяет, увидят ли объявление все, только ГМ или никто. «Пинговать находки» также переводит взгляд игроков на локацию.',
         ],
@@ -9953,7 +9953,7 @@ const HexplorationMod = (() => {
       revealed: 'Hexágonos revelados: {count}.',
       revealedPage: 'Cada hexágono en la página revelado ({count}).',
       confirmReset:
-        '¿Eliminar todos los hexágonos de "{page}" ({count})? Las fichas de ubicación regresan a la capa de fichas. Deshacer no puede revertir esto.',
+        '¿Eliminar todos los hexágonos de "{page}" ({count})? Las ubicaciones ocultas regresan a su propia capa. Deshacer no puede revertir esto.',
       resetPage: 'Hexágonos eliminados de la página: {count}.',
       undone:
         'Último relleno deshecho. Hexágonos eliminados: {removed}. Hexágonos rediseñados restaurados: {restored}.',
@@ -10116,7 +10116,7 @@ const HexplorationMod = (() => {
         points: [
           'Marcar ubicación convierte las fichas seleccionadas en ubicaciones ocultas. Una ficha que ya está bajo un hexágono se oculta de inmediato; si no, la oculta el siguiente relleno que la cubra.',
           'Las fichas con el marcador de estado de la torre blanca también se tratan como ubicaciones cuando rellenas, como en la versión 1.',
-          'Las fichas de ubicación oculta se mueven a la capa del DJ. Cuando se revela su hexágono, regresan a la capa de fichas con su nombre mostrado y se anuncia su descubrimiento.',
+          'Las fichas de ubicación oculta se mueven a la capa del DJ. Cuando se revela su hexágono, regresan a su propia capa (de fichas o del mapa) con su nombre mostrado y se anuncia su descubrimiento.',
           'Nombrar hexágono da un nombre a un hexágono sin usar ninguna ficha. El nombre se muestra al DJ como una etiqueta en la capa del DJ y se anuncia cuando se revela el hexágono. Jumpgate dibuja la capa del DJ por debajo de la capa de primer plano, así que en Jumpgate las etiquetas solo se ven cuando Capa de hexágonos está configurada en la capa de fichas.',
           'Anunciar descubrimientos elige si ven el anuncio todos, solo el DJ o nadie. Hacer ping a los descubrimientos también mueve la vista de los jugadores a la ubicación.',
         ],
@@ -10376,7 +10376,7 @@ const HexplorationMod = (() => {
       revealed: 'Avslöjade hexar: {count}.',
       revealedPage: 'Alla hexar på sidan avslöjade ({count}).',
       confirmReset:
-        'Ta bort alla hexar från "{page}" ({count})? Platstokens återgår till tokenlagret. Ångra kan inte ångra detta.',
+        'Ta bort alla hexar från "{page}" ({count})? Dolda platser återgår till sitt eget lager. Ångra kan inte ångra detta.',
       resetPage: 'Hexar som tagits bort från sidan: {count}.',
       undone:
         'Senaste fyllningen ångrad. Borttagna hexar: {removed}. Omformaterade hexar som återställts: {restored}.',
@@ -10534,7 +10534,7 @@ const HexplorationMod = (() => {
         points: [
           'Markera plats förvandlar de valda tokens till dolda platser. En token redan under en hex döljs direkt; annars döljs den av nästa fyllning som täcker den.',
           'Tokens med statusmarkören för det vita tornet behandlas också som platser när du fyller, som i version 1.',
-          'Dolda platstokens flyttas till GM-lagret. När deras hex avslöjas återvänder de till tokenlagret med sitt namn visat, och deras upptäckt tillkännages.',
+          'Dolda platstokens flyttas till GM-lagret. När deras hex avslöjas återvänder de till sitt eget lager (tokenlagret eller kartlagret) med sitt namn visat, och deras upptäckt tillkännages.',
           'Namnge hex ger en hex ett namn utan en token. Namnet visas för GM som en etikett på GM-lagret och tillkännages när hexen avslöjas. Jumpgate ritar GM-lagret under förgrundslagret, så i Jumpgate syns etiketterna bara när Lager för hexar är inställt på tokenlagret.',
           'Tillkännage upptäckter väljer om alla, bara GM eller ingen ser tillkännagivandet. Pinga upptäckter flyttar också spelarnas vy till platsen.',
         ],
@@ -10794,7 +10794,7 @@ const HexplorationMod = (() => {
       revealed: 'Açığa çıkan altıgenler: {count}.',
       revealedPage: 'Sayfadaki her altıgen ortaya çıktı ({count}).',
       confirmReset:
-        '"{page}" sayfasındaki tüm altıgenler ({count}) kaldırılsın mı? Konum jetonları jeton katmanına geri döner. Geri Al bunu tersine çeviremez.',
+        '"{page}" sayfasındaki tüm altıgenler ({count}) kaldırılsın mı? Gizli konumlar kendi katmanlarına geri döner. Geri Al bunu tersine çeviremez.',
       resetPage: 'Sayfadan kaldırılan altıgenler: {count}.',
       undone:
         'Son doldurma geri alındı. Kaldırılan altıgenler: {removed}. Yeniden biçimlendirilen altıgenler geri yüklendi: {restored}.',
@@ -10953,7 +10953,7 @@ const HexplorationMod = (() => {
         points: [
           'Konumu İşaretle, seçilen jetonları gizli konumlara dönüştürür. Zaten altıgen altında olan bir jeton hemen gizlenir; aksi takdirde onu kapsayan bir sonraki dolgu tarafından gizlenir.',
           "Beyaz kule durum işaretçisine sahip jetonlar da, sürüm 1'de olduğu gibi, doldurduğunuzda konum olarak kabul edilir.",
-          'Gizli konum jetonları GM katmanına taşınır. Altıgenleri açığa çıktığında adları görünür şekilde jeton katmanına geri dönerler ve keşifleri duyurulur.',
+          'Gizli konum jetonları GM katmanına taşınır. Altıgenleri açığa çıktığında adları görünür şekilde kendi katmanlarına (jeton ya da harita katmanı) geri dönerler ve keşifleri duyurulur.',
           "Altıgeni Adlandır, bir altıgene jeton olmadan ad verir. Ad, GM katmanında bir etiket olarak GM'ye gösterilir ve altıgen açığa çıktığında duyurulur. Jumpgate, GM katmanını ön plan katmanının altında çizer; bu nedenle Jumpgate'te etiketler yalnızca Altıgen Katmanı jeton katmanı olarak ayarlandığında görünür.",
           "Keşifleri Duyur, duyuruyu herkesin mi, yalnızca GM'nin mi yoksa hiç kimsenin mi göreceğini seçer. Keşifleri Pingle ayrıca oyuncuların görünümünü konuma taşır.",
         ],
@@ -11213,7 +11213,7 @@ const HexplorationMod = (() => {
       revealed: 'Розкрито гекси: {count}.',
       revealedPage: 'Розкрито кожен гекс на сторінці ({count}).',
       confirmReset:
-        'Видалити всі гекси зі сторінки "{page}" ({count})? Маркери локацій повернуться на маркерний шар. Скасувати цю дію не вдасться.',
+        'Видалити всі гекси зі сторінки "{page}" ({count})? Приховані локації повернуться на свій шар. Скасувати цю дію не вдасться.',
       resetPage: 'Зі сторінки видалено гекси: {count}.',
       undone:
         'Останнє заповнення скасовано. Видалені гекси: {removed}. Відновлено оновлені гекси: {restored}.',
@@ -11371,7 +11371,7 @@ const HexplorationMod = (() => {
         points: [
           '«Позначити локацію» перетворює вибрані маркери на приховані локації. Маркер, який уже стоїть під гексом, ховається відразу; інакше його сховає наступне заповнення, що його накриє.',
           'Жетони з маркером статусу білої вежі також розглядаються як локації, коли ви заповнюєте, як у версії 1.',
-          'Маркери прихованих локацій переміщуються на шар GM. Коли їхній гекс розкривається, вони повертаються на шар маркерів із показаним ім’ям, а про їхнє виявлення оголошується.',
+          'Маркери прихованих локацій переміщуються на шар GM. Коли їхній гекс розкривається, вони повертаються на свій шар (маркерів або мапи) із показаним ім’ям, а про їхнє виявлення оголошується.',
           '«Назвати гекс» дає гексу назву без маркера. Назва показується GM як мітка на шарі GM і оголошується, коли гекс відкривається. Jumpgate малює шар GM під шаром переднього плану, тому в Jumpgate мітки видно лише тоді, коли для параметра «Шар гексів» вибрано шар маркерів.',
           '«Оголошувати відкриття» визначає, чи бачитимуть оголошення всі, лише GM чи ніхто. «Пінгувати знахідки» також переміщує погляд гравців на локацію.',
         ],
@@ -14229,7 +14229,7 @@ const HexplorationMod = (() => {
   }
 
   /**
-   * Removes every hex on a page, returning icons to the token layer. Page
+   * Removes every hex on a page, returning icons to their own layer. Page
    * settings and calibration are kept.
    *
    * @param {object} ctx Page context.

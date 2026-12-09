@@ -281,7 +281,7 @@ export function fillCells(ctx, cells, { sources = [], kind, onDone }) {
 }
 
 /**
- * Removes every hex on a page, returning icons to the token layer. Page
+ * Removes every hex on a page, returning icons to their own layer. Page
  * settings and calibration are kept.
  *
  * @param {object} ctx Page context.

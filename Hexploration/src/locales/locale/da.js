@@ -186,7 +186,7 @@ const TRANSLATION = {
     revealed: 'Hexfelter afsløret: {count}.',
     revealedPage: 'Alle hexfelter på siden afsløret ({count}).',
     confirmReset:
-      'Vil du fjerne alle hexfelter fra "{page}" ({count})? Placeringstokens vender tilbage til tokenlaget. Fortryd kan ikke fortryde dette.',
+      'Vil du fjerne alle hexfelter fra "{page}" ({count})? Skjulte placeringer vender tilbage til deres eget lag. Fortryd kan ikke fortryde dette.',
     resetPage: 'Hexfelter fjernet fra siden: {count}.',
     undone:
       'Sidste udfyldning fortrydet. Hexfelter fjernet: {removed}. Hexfelter med ændret stil gendannet: {restored}.',
@@ -344,7 +344,7 @@ const TRANSLATION = {
       points: [
         'Marker sted forvandler de valgte tokens til skjulte steder. Et token, der allerede ligger under et hexfelt, skjules med det samme; ellers skjules det af den næste fyldning, der dækker det.',
         'Tokens med det hvide tårns statusmarkør behandles også som placeringer, når du udfylder, som i version 1.',
-        'Skjulte placeringstokens flyttes til GM-laget. Når deres hexfelt afsløres, vender de tilbage til tokenlaget med deres navn vist, og deres opdagelse annonceres.',
+        'Skjulte placeringstokens flyttes til GM-laget. Når deres hexfelt afsløres, vender de tilbage til deres eget lag (tokenlaget eller kortlaget) med deres navn vist, og deres opdagelse annonceres.',
         'Navngiv hexfelt giver et hexfelt et navn uden et token. Navnet vises for GM som en etiket på GM-laget og annonceres, når hexfeltet afsløres. Jumpgate tegner GM-laget under forgrundslaget, så i Jumpgate vises etiketterne kun, når Lag for hexfelter er sat til tokenlaget.',
         'Annoncer opdagelser bestemmer, om alle, kun GM eller ingen ser meddelelsen. Ping opdagelser flytter desuden spillernes visning hen til stedet.',
       ],

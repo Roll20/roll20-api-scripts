@@ -186,7 +186,7 @@ const TRANSLATION = {
     revealed: 'Ujawnione heksy: {count}.',
     revealedPage: 'Odkryto wszystkie heksy na stronie ({count}).',
     confirmReset:
-      'Usunąć wszystkie heksy z „{page}” ({count})? Żetony lokalizacji wracają na warstwę żetonów. Opcja Cofnij nie może tego odwrócić.',
+      'Usunąć wszystkie heksy z „{page}” ({count})? Ukryte lokalizacje wracają na swoją warstwę. Opcja Cofnij nie może tego odwrócić.',
     resetPage: 'Heksy usunięte ze strony: {count}.',
     undone:
       'Cofnięto ostatnie wypełnienie. Usunięte heksy: {removed}. Przywrócone heksy ze zmienionym stylem: {restored}.',
@@ -344,7 +344,7 @@ const TRANSLATION = {
       points: [
         'Oznacz lokalizację zamienia wybrane żetony w ukryte lokalizacje. Żeton znajdujący się już pod heksem jest natychmiast ukrywany; w przeciwnym razie zostanie ukryty przez następne wypełnienie, które go zakryje.',
         'Żetony ze znacznikiem stanu białej wieży są również traktowane jako lokalizacje podczas zapełniania, tak jak w wersji 1.',
-        'Żetony ukrytych lokalizacji są przenoszone na warstwę MG. Kiedy ich heks zostanie odkryty, wracają na warstwę żetonów z widoczną nazwą, a ich odkrycie zostaje ogłoszone.',
+        'Żetony ukrytych lokalizacji są przenoszone na warstwę MG. Kiedy ich heks zostanie odkryty, wracają na swoją warstwę (żetonów lub mapy) z widoczną nazwą, a ich odkrycie zostaje ogłoszone.',
         '„Nazwij heks” nadaje heksowi nazwę bez żetonu. Nazwa jest pokazywana MG jako etykieta na warstwie MG i ogłaszana, gdy heks zostanie odkryty. Jumpgate rysuje warstwę MG pod warstwą pierwszego planu, więc w Jumpgate etykiety są widoczne tylko wtedy, gdy „Warstwa heksów” jest ustawiona na warstwę żetonów.',
         '„Ogłaszaj odkrycia” określa, czy ogłoszenie widzą wszyscy, tylko MG, czy nikt. „Pinguj odkrycia” dodatkowo przenosi widok graczy na lokalizację.',
       ],

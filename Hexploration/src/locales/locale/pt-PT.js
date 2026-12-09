@@ -186,7 +186,7 @@ const TRANSLATION = {
     revealed: 'Hexágonos revelados: {count}.',
     revealedPage: 'Cada hexágono da página revelado ({count}).',
     confirmReset:
-      'Remover todos os hexágonos de "{page}" ({count})? As fichas de localização regressam à camada de fichas. Esta ação não pode ser revertida com Desfazer.',
+      'Remover todos os hexágonos de "{page}" ({count})? Os locais ocultos regressam à sua própria camada. Esta ação não pode ser revertida com Desfazer.',
     resetPage: 'Hexágonos removidos da página: {count}.',
     undone:
       'Último preenchimento desfeito. Hexágonos removidos: {removed}. Hexágonos reestilizados restaurados: {restored}.',
@@ -346,7 +346,7 @@ const TRANSLATION = {
       points: [
         'Marcar local transforma as fichas selecionadas em locais escondidos. Uma ficha que já esteja sob um hexágono é ocultada imediatamente; caso contrário, ficará oculta pelo próximo preenchimento que a cobrir.',
         'As fichas com o marcador de estado da torre branca também são tratadas como locais quando preenche, como na versão 1.',
-        'As fichas de local ocultas são movidas para a camada do GM. Quando o seu hexágono é revelado, regressam à camada de fichas com o nome visível e a sua descoberta é anunciada.',
+        'As fichas de local ocultas são movidas para a camada do GM. Quando o seu hexágono é revelado, regressam à sua própria camada (de fichas ou do mapa) com o nome visível e a sua descoberta é anunciada.',
         'Nomear hexágono dá um nome a um hexágono sem precisar de uma ficha. O nome é mostrado ao GM como uma etiqueta na camada do GM e anunciado quando o hexágono é revelado. O Jumpgate desenha a camada do GM por baixo da camada de primeiro plano, pelo que no Jumpgate as etiquetas só aparecem quando a opção Camada dos hexágonos está definida como camada de fichas.',
         'Anunciar descobertas escolhe se todos, apenas o GM ou ninguém vê o anúncio. Pingar descobertas também move a vista dos jogadores para o local.',
       ],

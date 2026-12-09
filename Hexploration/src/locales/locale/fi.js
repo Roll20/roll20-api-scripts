@@ -186,7 +186,7 @@ const TRANSLATION = {
     revealed: 'Heksat paljastettiin: {count}.',
     revealedPage: 'Jokainen sivun heksa paljastettiin ({count}).',
     confirmReset:
-      'Poistetaanko kaikki heksat sivulta "{page}" ({count})? Sijaintimerkit palaavat merkkitasolle. Kumoa ei voi peruuttaa tätä.',
+      'Poistetaanko kaikki heksat sivulta "{page}" ({count})? Piilotetut sijainnit palaavat omalle tasolleen. Kumoa ei voi peruuttaa tätä.',
     resetPage: 'Sivulta poistetut heksat: {count}.',
     undone:
       'Viimeinen täyttö kumottu. Poistetut heksat: {removed}. Uudelleen muotoillut heksat palautettu: {restored}.',
@@ -347,7 +347,7 @@ const TRANSLATION = {
       points: [
         'Merkitse sijainti muuttaa valitut merkit piilotetuiksi sijainneiksi. Jo heksan alla oleva merkki piilotetaan heti; muuten sen piilottaa seuraava täyttö, joka peittää sen.',
         'Valkoisen tornin tilamerkillä varustetut merkit käsitellään myös sijainteina, kun täytät, kuten versiossa 1.',
-        'Piilotetut sijaintimerkit siirretään GM-tasolle. Kun niiden heksa paljastetaan, ne palaavat merkkitasolle nimi näkyvissä, ja niiden löytymisestä ilmoitetaan.',
+        'Piilotetut sijaintimerkit siirretään GM-tasolle. Kun niiden heksa paljastetaan, ne palaavat omalle tasolleen (merkki- tai karttatasolle) nimi näkyvissä, ja niiden löytymisestä ilmoitetaan.',
         'Nimeä heksa antaa heksalle nimen ilman merkkiä. Nimi näytetään GM:lle nimilappuna GM-tasolla, ja siitä ilmoitetaan, kun heksa paljastetaan. Jumpgate piirtää GM-tason etualan tason alle, joten Jumpgatessa nimilaput näkyvät vain, kun Heksataso-asetuksena on merkkitaso.',
         'Ilmoita löydöt valitsee, näkevätkö ilmoituksen kaikki, vain GM vai ei kukaan. Pingaa löydöt siirtää lisäksi pelaajien näkymän sijaintiin.',
       ],

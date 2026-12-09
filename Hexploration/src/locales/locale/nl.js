@@ -186,7 +186,7 @@ const TRANSLATION = {
     revealed: 'Zeshoeken onthuld: {count}.',
     revealedPage: 'Alle zeshoeken op de pagina onthuld ({count}).',
     confirmReset:
-      'Alle zeshoeken verwijderen uit "{page}" ({count})? Locatietokens keren terug naar de tokenlaag. Ongedaan maken kan dit niet ongedaan maken.',
+      'Alle zeshoeken verwijderen uit "{page}" ({count})? Verborgen locaties keren terug naar hun eigen laag. Ongedaan maken kan dit niet ongedaan maken.',
     resetPage: 'Zeshoeken verwijderd van de pagina: {count}.',
     undone:
       'Laatste vulling ongedaan gemaakt. Zeshoeken verwijderd: {removed}. Opnieuw opgemaakte zeshoeken hersteld: {restored}.',
@@ -348,7 +348,7 @@ const TRANSLATION = {
       points: [
         'Locatie markeren verandert de geselecteerde tokens in verborgen locaties. Een token dat al onder een zeshoek ligt, wordt meteen verborgen; anders wordt het verborgen door de volgende vulling die het bedekt.',
         'Tokens met de statusmarkering van de witte toren worden bij het vullen ook behandeld als locaties, zoals in versie 1.',
-        'Verborgen locatietokens worden verplaatst naar de GM-laag. Wanneer hun zeshoek wordt onthuld, keren ze terug naar de tokenlaag met hun naam weergegeven, en wordt hun ontdekking aangekondigd.',
+        'Verborgen locatietokens worden verplaatst naar de GM-laag. Wanneer hun zeshoek wordt onthuld, keren ze terug naar hun eigen laag (tokenlaag of kaartlaag) met hun naam weergegeven, en wordt hun ontdekking aangekondigd.',
         'Zeshoek benoemen geeft een zeshoek een naam zonder token. De naam wordt aan de GM getoond als label op de GM-laag en aangekondigd wanneer de zeshoek wordt onthuld. Jumpgate tekent de GM-laag onder de voorgrondlaag, dus in Jumpgate zijn de labels alleen zichtbaar als Laag voor zeshoeken op de tokenlaag staat.',
         'Ontdekkingen aankondigen bepaalt of iedereen, alleen de GM of niemand de aankondiging ziet. Ontdekkingen pingen verplaatst bovendien het beeld van de spelers naar de locatie.',
       ],

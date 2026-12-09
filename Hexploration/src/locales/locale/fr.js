@@ -186,7 +186,7 @@ const TRANSLATION = {
     revealed: 'Hexagones révélés : {count}.',
     revealedPage: 'Chaque hexagone de la page révélé ({count}).',
     confirmReset:
-      'Supprimer chaque hexagone de "{page}" ({count}) ? Les jetons d\'emplacement reviennent sur le calque des jetons. Annuler le remplissage ne pourra pas revenir sur cette action.',
+      'Supprimer chaque hexagone de "{page}" ({count}) ? Les emplacements cachés reviennent sur leur propre calque. Annuler le remplissage ne pourra pas revenir sur cette action.',
     resetPage: 'Hexagones supprimés de la page : {count}.',
     undone:
       'Dernier remplissage annulé. Hexagones supprimés : {removed}. Hexagones restylés restaurés : {restored}.',
@@ -349,7 +349,7 @@ const TRANSLATION = {
       points: [
         "Marquer l'emplacement transforme les jetons sélectionnés en emplacements cachés. Un jeton déjà sous un hexagone est caché immédiatement ; sinon, il est caché par le prochain remplissage qui le recouvre.",
         'Les jetons avec le marqueur de statut tour blanche sont également traités comme des emplacements lorsque vous remplissez, comme dans la version 1.',
-        "Les jetons d'emplacement cachés sont déplacés vers le calque MJ. Lorsque leur hexagone est révélé, ils retournent sur le calque des jetons avec leur nom affiché et leur découverte est annoncée.",
+        "Les jetons d'emplacement cachés sont déplacés vers le calque MJ. Lorsque leur hexagone est révélé, ils retournent sur leur propre calque (jetons ou carte) avec leur nom affiché et leur découverte est annoncée.",
         "Nommer l'hexagone donne un nom à un hexagone sans jeton. Le nom est montré au MJ sous forme d'étiquette sur le calque MJ et annoncé lorsque l'hexagone est révélé. Jumpgate dessine le calque MJ sous le calque de premier plan, donc dans Jumpgate les étiquettes ne sont visibles que si Calque des hexagones est réglé sur le calque des jetons.",
         "Annoncer les découvertes détermine si tout le monde, seulement le MJ ou personne ne voit l'annonce. Pinger les découvertes déplace aussi la vue des joueurs vers l'emplacement.",
       ],
