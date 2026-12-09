@@ -1,5 +1,5 @@
 /**
- * Builds PageFX.js from src/ using Rollup.
+ * Builds Resizer.js from src/ using Rollup.
  *
  * Version bumping is handled here (not via a package.json prebuild hook) so
  * that an explicit version can be passed cleanly through npm run build.
@@ -75,8 +75,10 @@ if (isWatch) {
 
   console.log('Watching for changes...');
 } else {
-  build().catch((err) => {
+  try {
+    await build();
+  } catch (err) {
     console.error('Build failed:', err.message);
     process.exit(1);
-  });
+  }
 }
