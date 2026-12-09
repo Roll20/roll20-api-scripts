@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createSandbox, wait } from './roll20-stub.mjs';
+
+/** A started game with one NPC token (Goblin, 10/10 HP in bar 1). */
+async function game(options = {}) {
+  const g = createSandbox(options);
+  g.gob = g.token({ name: 'Goblin', hp: 10, max: 10 });
+  await g.ready();
+  return g;
+}
+
+test('ready sets up state, the default FX and the Help handout', async () => {
+  const g = await game();
+  assert.equal(g.hcState().auraColorOn, true);
+  const fxNames = [...g.objects.values()].filter((o) => o.attrs._type === 'custfx').map((o) => o.attrs.name);
+  assert.deepEqual(fxNames.sort(), ['-DefaultHeal', '-DefaultHurt']);
+  assert.ok(g.handouts().length >= 1);
+  g.stop();
+});
+
+test('losing HP colours Aura 1 by health and plays the hurt effect', async () => {
+  const g = await game();
+  await g.change(g.gob.token, { bar1_value: '5' });
+  const t = g.gob.token;
+  assert.equal(t.get('aura1_color'), '#ffff00');
+  assert.equal(t.get('aura1_radius'), 0.35);
+  assert.equal(t.get('tint_color'), 'transparent');
+  assert.equal(g.fx.length, 1);
+  g.stop();
+});
+
+test('0 HP adds the dead marker and colours the token black', async () => {
+  const g = await game();
+  await g.change(g.gob.token, { bar1_value: '0' });
+  assert.equal(g.gob.token.get('status_dead'), true);
+  assert.equal(g.gob.token.get('aura1_color'), '#000000');
+  g.stop();
+});
+
+test('tint mode colours the tint instead of Aura 1', async () => {
+  const g = await game();
+  await g.command('!aura tint');
+  await wait(20);
+  await g.change(g.gob.token, { bar1_value: '5' });
+  assert.equal(g.gob.token.get('tint_color'), '#ffff00');
+  g.stop();
+});
+
+test('above max HP (temporary HP) the colour is blue', async () => {
+  const g = await game();
+  await g.change(g.gob.token, { bar1_value: '15' });
+  assert.equal(g.gob.token.get('aura1_color'), '#0000ff');
+  g.stop();
+});
+
+test('an unticked One-Click checkbox (empty string) turns a setting off', async () => {
+  const globalconfig = { 'aura/tinthealthcolors': { lastsaved: 100, FX: 'true', OneOff: 'true' } };
+  const g = createSandbox({ globals: { globalconfig } });
+  await g.ready();
+  assert.equal(g.hcState().FX, true);
+  assert.equal(g.hcState().OneOff, true);
+  g.stop();
+  globalconfig['aura/tinthealthcolors'] = { lastsaved: 200, FX: '', OneOff: '' };
+  const again = createSandbox({ state: g.sandbox.state, globals: { globalconfig } });
+  await again.ready();
+  assert.equal(again.hcState().FX, false);
+  assert.equal(again.hcState().OneOff, false);
+  again.stop();
+});
+
+test('only the !aura command word itself is answered', async () => {
+  const g = await game();
+  const before = g.chat.length;
+  await g.command('!aurafoo');
+  await g.command('!auras on');
+  assert.equal(g.chat.length, before);
+  g.stop();
+});
+
+test('a player who is not a GM is told so in a whisper to their quoted name', async () => {
+  const g = await game();
+  const before = g.chat.length;
+  await g.command('!aura', [], 'p1');
+  const sent = g.chat.slice(before);
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].text, /^\/w "Player One" /);
+  g.stop();
+});
+
+test('the death sound picks from a list with spaces after the commas', async () => {
+  const g = await game();
+  const track = g.add('jukeboxtrack', { title: 'Thud', playing: false });
+  await g.command('!aura deadfx Thud, Thud');
+  assert.equal(g.hcState().auraDeadFX, 'Thud, Thud');
+  await g.change(g.gob.token, { bar1_value: '0' });
+  assert.equal(track.get('playing'), true);
+  assert.ok(!g.logs.some((l) => /No track found/.test(l)), g.logs.join('\n'));
+  g.stop();
+});
+
+test('HealthColors.update works without a previous snapshot', async () => {
+  const g = await game();
+  g.gob.token.set({ bar1_value: '5' });
+  assert.doesNotThrow(() => g.sandbox.HealthColors.update(g.gob.token));
+  assert.equal(g.gob.token.get('aura1_color'), '#ffff00');
+  g.stop();
+});
+
+test('chat input echoed back to the GM is escaped', async () => {
+  const g = await game();
+  const before = g.chat.length;
+  await g.command('!aura bar @{selected|hp}');
+  const out = g.chat
+    .slice(before)
+    .map((c) => c.text)
+    .join('\n');
+  assert.ok(!out.includes('@{selected|hp}'), out);
+  g.stop();
+});
+
+test('an unknown !aura option says so and changes nothing', async () => {
+  const g = await game();
+  const before = g.chat.length;
+  await g.command('!aura nosuchthing');
+  const out = g.chatSince(before);
+  assert.match(out, /nosuchthing/i);
+  assert.doesNotMatch(out, /UPDATING TOKENS/);
+  g.stop();
+});
+
+test('!aura owner stores who handles what in the shared state.ModOwners', async () => {
+  const g = await game();
+  await g.command('!aura owner colours off');
+  assert.equal(g.sandbox.state.ModOwners.colours, 'off');
+  await g.change(g.gob.token, { bar1_value: '5' });
+  assert.notEqual(g.gob.token.get('aura1_color'), '#ffff00');
+  g.stop();
+});
+
+test('DeathTracker handles death saves by default when it is installed', async () => {
+  const DeathTracker = { isManagingDeathSaves: () => true, ownersChanged: () => {} };
+  const g = createSandbox({ globals: { DeathTracker } });
+  g.pc = g.token({ name: 'Hero', controlledby: 'p1', hp: 5, max: 10 });
+  await g.ready();
+  await g.change(g.pc.token, { bar1_value: '0' });
+  // DeathTracker sets the 0 HP markers; HealthColors adds none of its own.
+  assert.notEqual(g.pc.token.get('status_dead'), true);
+  g.stop();
+});

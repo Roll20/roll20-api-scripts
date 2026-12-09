@@ -290,7 +290,7 @@ var HealthColors =
      */
     function percentToHex(pct) {
       const normalizedPct = Math.max(0, Number(pct) || 0);
-      if (normalizedPct > 100) return '#0000FF';
+      if (normalizedPct > 100) return '#0000ff';
       const paletteName = state?.HealthColors?.colorPalette || 'default';
       const { high, mid, low, dead } = COLOR_PALETTES[paletteName] || COLOR_PALETTES.default;
       const rgbToHex = (rgb) =>
@@ -945,7 +945,11 @@ var HealthColors =
       const changed = [];
       Object.keys(ONE_CLICK_NORMALIZERS).forEach((key) => {
         const raw = options[key];
-        if (raw === undefined || raw === null || (typeof raw === 'string' && raw.trim() === '')) return;
+        if (raw === undefined || raw === null) return;
+        // Roll20 sends an unticked checkbox as an empty string, so a blank boolean option means off;
+        // other blank options are left alone.
+        const isBoolean = ONE_CLICK_NORMALIZERS[key] === parseBooleanOption;
+        if (typeof raw === 'string' && raw.trim() === '' && !isBoolean) return;
         const next = ONE_CLICK_NORMALIZERS[key](typeof raw === 'boolean' ? raw : String(raw), s[key]);
         if (next !== s[key]) {
           changed.push({ key, from: s[key], to: next });
@@ -1150,7 +1154,11 @@ var HealthColors =
      * @param {string} trackname - Track name or comma-separated list of track names.
      */
     function playDeath(trackname) {
-      const list = trackname.indexOf(',') > 0 ? trackname.split(',') : [trackname];
+      const list = String(trackname)
+        .split(',')
+        .map((name) => name.trim())
+        .filter(Boolean);
+      if (!list.length) return;
       const resolvedName = list[Math.floor(Math.random() * list.length)]; // NOSONAR — random track selection, not security-sensitive
       const track = findObjs({ type: 'jukeboxtrack', title: resolvedName })[0];
       if (track) {
@@ -1763,8 +1771,11 @@ var HealthColors =
       const prevValue = Number.parseInt(prevRawValue, 10);
       const hasPrevValue = !Number.isNaN(prevValue);
       if (Number.isNaN(maxValue) || Number.isNaN(curValue)) return null;
-      const percReal = Math.max(0, Math.min(Math.round((curValue / maxValue) * 100), 100));
-      const markerColor = percentToHex(percReal);
+      // The colour uses the real percentage, so above max HP (temporary HP) it is blue; the
+      // show-at-or-below threshold compares the percentage capped at 100, as 1.7.1 did.
+      const percent = Math.max(0, Math.round((curValue / maxValue) * 100));
+      const percReal = Math.min(percent, 100);
+      const markerColor = percentToHex(percent);
       return { maxValue, curValue, prevValue, hasPrevValue, percReal, markerColor };
     }
 
@@ -2070,7 +2081,8 @@ var HealthColors =
      * @param {object} prev     - Snapshot of the token's previous attribute values.
      * @param {string} [update] - Pass 'YES' to indicate a forced refresh (suppresses FX).
      */
-    function handleToken(obj, prev, update) {
+    function handleToken(obj, prev = {}, update = undefined) {
+      prev = prev || {};
       if (state.HealthColors === undefined) {
         log(`${SCRIPT_NAME} ${VERSION}: state missing, reverting to defaults`);
         checkInstall();
@@ -2251,7 +2263,7 @@ var HealthColors =
         ].forEach(([label, tag]) => {
           if (tag && !markerTagExists(tag)) {
             gmWhisper(
-              `⚠ ${label} marker "${tag}" isn't a marker in this game, so it won't render. Run !aura deathsaves markers for valid tags, then !aura deathsaves ${label === 'Dying' ? 'dyingmarker' : 'stablemarker'} &lt;tag&gt;.`,
+              `⚠ ${label} marker "${escapeForChat(tag)}" isn't a marker in this game, so it won't render. Run !aura deathsaves markers for valid tags, then !aura deathsaves ${label === 'Dying' ? 'dyingmarker' : 'stablemarker'} &lt;tag&gt;.`,
             );
           }
         });
@@ -2498,9 +2510,9 @@ var HealthColors =
           .sort((a, b) => String(a.get('name') || '').localeCompare(String(b.get('name') || '')));
         if (!attrs.length) {
           gmWhisper(
-            `No legacy attributes on "${character.get('name')}" matching "${
-              needle || '(any)'
-            }". Beacon sheets (e.g. D&amp;D 2024) keep many fields outside the legacy attribute system, so they won't appear here.`,
+            `No legacy attributes on "${escapeForChat(character.get('name'))}" matching "${escapeForChat(
+              needle || '(any)',
+            )}". Beacon sheets (e.g. D&amp;D 2024) keep many fields outside the legacy attribute system, so they won't appear here.`,
           );
           return;
         }
@@ -3506,8 +3518,9 @@ var HealthColors =
      */
     function warnIfMarkerMissing(label, tag) {
       if (!tag) return `${label} marker disabled.`;
-      if (markerTagExists(tag)) return `${label} marker set to "${tag}".`;
-      return `${label} marker set to "${tag}" — ⚠ this isn't a marker in this game and won't render. Run !aura deathsaves markers to find the exact tag (custom markers look like Name::id).`;
+      const safeTag = escapeForChat(tag);
+      if (markerTagExists(tag)) return `${label} marker set to "${safeTag}".`;
+      return `${label} marker set to "${safeTag}" — ⚠ this isn't a marker in this game and won't render. Run !aura deathsaves markers to find the exact tag (custom markers look like Name::id).`;
     }
 
     /**
@@ -3593,12 +3606,12 @@ var HealthColors =
         case 'success':
           s.dsSuccessAttr = normalizeAttrName(arg, s.dsSuccessAttr);
           resetDeathSaveFieldStatus();
-          gmWhisper(`Death-save success attribute(s) set to "${s.dsSuccessAttr}".`);
+          gmWhisper(`Death-save success attribute(s) set to "${escapeForChat(s.dsSuccessAttr)}".`);
           break;
         case 'failure':
           s.dsFailureAttr = normalizeAttrName(arg, s.dsFailureAttr);
           resetDeathSaveFieldStatus();
-          gmWhisper(`Death-save failure attribute(s) set to "${s.dsFailureAttr}".`);
+          gmWhisper(`Death-save failure attribute(s) set to "${escapeForChat(s.dsFailureAttr)}".`);
           break;
         case 'dyingmarker':
           clearAllDeathSaveMarkers();
@@ -4484,6 +4497,66 @@ var HealthColors =
     }
 
     // ————— CHAT HANDLER —————
+    /** The chat command word. */
+    const COMMAND = '!aura';
+
+    // `!aura <option>` words that map straight onto a state key, by kind of value.
+    const TOGGLES = {
+      PC: 'PCAura',
+      NPC: 'NPCAura',
+      DEAD: 'auraDead',
+      DEADPC: 'auraDeadPC',
+      ONEOFF: 'OneOff',
+      FX: 'FX',
+      LOCK: 'auraLockPlayers',
+    };
+    const STRINGS = {
+      GMNPC: 'GM_NPCNames',
+      GMPC: 'GM_PCNames',
+      PCNPC: 'NPCNames',
+      PCPC: 'PCNames',
+      DEADFX: 'auraDeadFX',
+    };
+    const FLOATS = { SIZE: 'AuraSize', A2SIZE: 'Aura2Size' };
+    const SHAPES = { A1SHAPE: 'Aura1Shape', A2SHAPE: 'Aura2Shape' };
+    const HEXES = { A1TINT: 'Aura1Color', A2TINT: 'Aura2Color' };
+
+    /** `!aura <option>` words handled by runAuraSpecialOption. */
+    const SPECIAL_OPTIONS = [
+      'MENU',
+      'OWNER',
+      'SETTINGS',
+      'TINT',
+      'ON',
+      'OFF',
+      'BAR',
+      'PERC',
+      'PALETTE',
+      'HEAL',
+      'HURT',
+      'LISTFX',
+      'HANDOUT',
+      'RESET',
+      'RESET-FX',
+      'RESET-ALL',
+      'FORCEALL',
+      'UPDATE',
+    ];
+
+    /**
+     * Returns true when an uppercase `!aura` option word is one HealthColors knows.
+     *
+     * @param {string} option - Uppercase option token.
+     * @returns {boolean} Whether the option is known.
+     */
+    function isKnownAuraOption(option) {
+      return (
+        option === 'OPACITY' ||
+        SPECIAL_OPTIONS.includes(option) ||
+        [TOGGLES, STRINGS, FLOATS, SHAPES, HEXES].some((map) => Object.hasOwn(map, option))
+      );
+    }
+
     /**
      * Applies normalized option updates that share a common key-mapping pattern.
      *
@@ -4493,26 +4566,6 @@ var HealthColors =
      * @returns {boolean} True when the option was handled.
      */
     function applyMappedAuraOption(option, parts, s) {
-      const TOGGLES = {
-        PC: 'PCAura',
-        NPC: 'NPCAura',
-        DEAD: 'auraDead',
-        DEADPC: 'auraDeadPC',
-        ONEOFF: 'OneOff',
-        FX: 'FX',
-        LOCK: 'auraLockPlayers',
-      };
-      const STRINGS = {
-        GMNPC: 'GM_NPCNames',
-        GMPC: 'GM_PCNames',
-        PCNPC: 'NPCNames',
-        PCPC: 'PCNames',
-        DEADFX: 'auraDeadFX',
-      };
-      const FLOATS = { SIZE: 'AuraSize', A2SIZE: 'Aura2Size' };
-      const SHAPES = { A1SHAPE: 'Aura1Shape', A2SHAPE: 'Aura2Shape' };
-      const HEXES = { A1TINT: 'Aura1Color', A2TINT: 'Aura2Color' };
-
       if (TOGGLES[option]) {
         s[TOGGLES[option]] = !s[TOGGLES[option]];
         return true;
@@ -4584,7 +4637,7 @@ var HealthColors =
             menuForceUpdate();
           } else {
             gmWhisper(
-              `Invalid bar "${parts[2] || ''}". Use !aura bar 1, 2, 3 or 4 (bar 4 needs Maximum Token Bubbles/Bars set to 4).`,
+              `Invalid bar "${escapeForChat(parts[2] || '')}". Use !aura bar 1, 2, 3 or 4 (bar 4 needs Maximum Token Bubbles/Bars set to 4).`,
             );
           }
           return { handled: true, earlyReturn: false };
@@ -4670,14 +4723,25 @@ var HealthColors =
      * @param {object} msg - Roll20 chat message object.
      */
     function handleInput(msg) {
-      const parts = msg.content.split(/\s+/);
-      const command = parts[0].toUpperCase();
-      if (msg.type !== 'api' || !command.includes('!AURA')) return;
+      if (msg.type !== 'api') return;
+      const parts = String(msg.content || '')
+        .trim()
+        .split(/\s+/);
+      if (parts[0].toLowerCase() !== COMMAND) return;
 
       const option = (parts[1] || 'MENU').toUpperCase();
 
       if (!playerIsGM(msg.playerid)) {
-        sendChat(SCRIPT_NAME, `/w ${msg.who} you must be a GM to use this command!`);
+        const player = getObj('player', msg.playerid);
+        const name = String(player?.get('displayname') || msg.who || '')
+          .replace(/ \(GM\)$/, '')
+          .replaceAll('"', '');
+        sendChat(SCRIPT_NAME, `/w "${name}" you must be a GM to use this command!`, null, { noarchive: true });
+        return;
+      }
+
+      if (option !== 'DEATHSAVES' && !isKnownAuraOption(option)) {
+        gmWhisper(`Unknown option "${escapeForChat(parts[1])}". Type <strong>${COMMAND}</strong> for the menu.`);
         return;
       }
 
@@ -4713,9 +4777,9 @@ var HealthColors =
      * @param {object} obj  - Roll20 object to update.
      * @param {object} prev - Previous attribute snapshot (passed through to handleToken).
      */
-    function updateToken(obj, prev) {
-      if (obj.get('type') === 'graphic') {
-        handleToken(obj, prev);
+    function updateToken(obj, prev = {}) {
+      if (obj?.get('type') === 'graphic') {
+        handleToken(obj, prev || {});
       } else {
         gmWhisper('Script sent non-Token to be updated!');
       }
