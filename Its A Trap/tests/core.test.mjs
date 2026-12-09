@@ -469,3 +469,35 @@ test('listeners that throw do not stop the trap', async () => {
   await api.settle();
   assert.equal(seen.effects.length, 1);
 });
+
+test('checkDice accepts every Roll20 dice modifier and refuses broken expressions', () => {
+  const api = start();
+  const { checkDice } = api.sandbox.ItsATrap;
+  for (const expr of [
+    '2d6',
+    '2d6ro1',
+    '4d6sa',
+    '4d6sd',
+    '3d6!p',
+    '3d6!!',
+    '4d6kh3',
+    '4d6dl1',
+    '2d20r<2',
+    '1d6cs>5',
+    '2dF',
+    'floor(2d6/2)',
+    '2*-3',
+  ]) {
+    assert.equal(checkDice(expr).ok, true, expr);
+  }
+  for (const [expr, at] of [
+    ['2 3', 1],
+    ['1d6 fire', 4],
+    ['(2d6', 4],
+    ['2d6)', 3],
+    ['2**3', 2],
+    ['', 0],
+  ]) {
+    assert.deepEqual({ ...checkDice(expr) }, { ok: false, expr, at }, expr);
+  }
+});

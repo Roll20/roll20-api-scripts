@@ -26,8 +26,107 @@ export function rollExpression(expr) {
 
 // Plain dice maths: numbers, NdM with Roll20's common modifiers, + - * / and
 // brackets, floor/ceil/round/abs. No attribute calls, queries or macros.
-const TOKEN =
-  /\s*(?:(\d*d(?:\d+|F)(?:(?:kh|kl|dh|dl|k|d|r|ro|cs|cf|!|!!|!p|>|<|=|s|sa|sd)\d*)*)|(\d+(?:\.\d+)?)|(floor|ceil|round|abs)\s*\(|([-+*/()]))/iy;
+// Longer modifiers come first, so "ro", "sa" and "!p" are not read as "r",
+// "s" and "!" with a letter left over.
+const TOKEN_PATTERNS = [
+  ['dice', /\d*d(?:\d+|F)/iy],
+  ['number', /\d+(?:\.\d+)?/y],
+  ['fn', /(?:floor|ceil|round|abs)\s*\(/iy],
+  ['op', /[-+*/()]/y],
+];
+const DICE_MODIFIER = /(?:kh|kl|dh|dl|ro|cs|cf|sa|sd|!!|!p|[kdr!<>=s])\d*/iy;
+
+/**
+ * Reads one token of a dice expression.
+ *
+ * @param {string} expr Expression.
+ * @param {number} at Where the token starts.
+ * @returns {{kind: string, text: string, end: number}|null} Token, or null.
+ */
+function readToken(expr, at) {
+  for (const [kind, pattern] of TOKEN_PATTERNS) {
+    pattern.lastIndex = at;
+    const m = pattern.exec(expr);
+    if (m) {
+      let end = at + m[0].length;
+      if (kind === 'dice') {
+        end = skipDiceModifiers(expr, end);
+      }
+      return { kind, text: m[0], end };
+    }
+  }
+  return null;
+}
+
+/**
+ * Skips the modifiers after dice ("kh3", "r<2", "cs>5").
+ *
+ * @param {string} expr Expression.
+ * @param {number} at Where the modifiers start.
+ * @returns {number} Where they end.
+ */
+function skipDiceModifiers(expr, at) {
+  let end = at;
+  for (;;) {
+    DICE_MODIFIER.lastIndex = end;
+    const m = DICE_MODIFIER.exec(expr);
+    if (!m?.[0]) {
+      return end;
+    }
+    end += m[0].length;
+  }
+}
+
+/**
+ * Applies an operator to the parser state.
+ *
+ * @param {{depth: number, expectValue: boolean}} state Parser state.
+ * @param {string} op Operator.
+ * @returns {boolean} False when the operator cannot come here.
+ */
+function applyOperator(state, op) {
+  if (op === '(') {
+    state.depth++;
+    return state.expectValue;
+  }
+  if (op === ')') {
+    if (state.expectValue || state.depth === 0) {
+      return false;
+    }
+    state.depth--;
+    return true;
+  }
+  if (op === '-' || op === '+') {
+    // A sign before a value is fine.
+    state.expectValue = true;
+    return true;
+  }
+  const ok = !state.expectValue;
+  state.expectValue = true;
+  return ok;
+}
+
+/**
+ * Applies a token to the parser state.
+ *
+ * @param {{depth: number, expectValue: boolean}} state Parser state.
+ * @param {{kind: string, text: string}} token Token.
+ * @returns {boolean} False when the token cannot come here.
+ */
+function applyToken(state, token) {
+  if (token.kind === 'op') {
+    return applyOperator(state, token.text);
+  }
+  if (!state.expectValue) {
+    return false;
+  }
+  if (token.kind === 'fn') {
+    state.depth++;
+  } else {
+    state.expectValue = false;
+  }
+  return true;
+}
 
 /**
  * Checks a dice expression typed by the GM.
@@ -40,51 +139,26 @@ export function checkDice(raw) {
   if (!expr) {
     return { ok: false, expr, at: 0 };
   }
-  let depth = 0;
-  let expectValue = true;
+  const state = { depth: 0, expectValue: true };
   let i = 0;
-  TOKEN.lastIndex = 0;
   while (i < expr.length) {
-    TOKEN.lastIndex = i;
-    const m = TOKEN.exec(expr);
-    if (!m) {
-      if (/\s/.test(expr[i])) {
-        i++;
-        continue;
-      }
+    let start = i;
+    while (start < expr.length && /\s/.test(expr[start])) {
+      start++;
+    }
+    if (start === expr.length) {
+      break;
+    }
+    const token = readToken(expr, start);
+    if (!token) {
+      return { ok: false, expr, at: start };
+    }
+    if (!applyToken(state, token)) {
       return { ok: false, expr, at: i };
     }
-    const [whole, dice, num, fn, op] = m;
-    if (dice || num) {
-      if (!expectValue) {
-        return { ok: false, expr, at: i };
-      }
-      expectValue = false;
-    } else if (fn) {
-      if (!expectValue) {
-        return { ok: false, expr, at: i };
-      }
-      depth++;
-    } else if (op === '(') {
-      if (!expectValue) {
-        return { ok: false, expr, at: i };
-      }
-      depth++;
-    } else if (op === ')') {
-      if (expectValue || depth === 0) {
-        return { ok: false, expr, at: i };
-      }
-      depth--;
-    } else if (op === '-' || op === '+') {
-      // A sign before a value is fine.
-      expectValue = true;
-    } else {
-      if (expectValue) {
-        return { ok: false, expr, at: i };
-      }
-      expectValue = true;
-    }
-    i += whole.length;
+    i = token.end;
   }
-  return depth === 0 && !expectValue ? { ok: true, expr } : { ok: false, expr, at: expr.length };
+  return state.depth === 0 && !state.expectValue
+    ? { ok: true, expr }
+    : { ok: false, expr, at: expr.length };
 }
