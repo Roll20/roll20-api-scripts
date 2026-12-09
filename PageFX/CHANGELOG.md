@@ -26,6 +26,7 @@ Beam-like effects can be aimed at tokens, areas and players, a reticle token mar
 
 ### Fixed
 
+- The One-Click library and the Command Deck listed the Mod as "Page FX" (a name kept from version 1.0); it is PageFX everywhere now. The library's description is brought up to date with 2.1.0.
 - The in-game Help handout did not mention the recipes folder.
 
 ## [2.0.0] - 2026-11-07

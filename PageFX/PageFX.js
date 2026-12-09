@@ -2,18 +2,18 @@
  * NOTE: GENERATED FILE - DO NOT EDIT DIRECTLY.
  * NOTE: Source files live under src/ and are bundled with `npm run build`.
  * ------------------------------------------------
- * Name: Page FX
+ * Name: PageFX
  * Script: PageFX.js
  * Version: 2.1.0
- * Built: 2026-12-09T16:08:57.027Z
+ * Built: 2026-12-09T17:08:49.010Z
  */
 const PageFXMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
-  const SCRIPT_NAME = 'Page FX';
+  const SCRIPT_NAME = 'PageFX';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T16:08:57.027Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T17:08:49.010Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
