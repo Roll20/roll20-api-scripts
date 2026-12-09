@@ -47,6 +47,7 @@ node scripts/check-locale.mjs
 | `parse/sections.js`  | Finds the section headings in any case and splits the statblock; joins wrapped lines.                            |
 | `parse/attacks.js`   | Melee and ranged lines: options, "2 claws", iterative bonuses, damage, criticals and riders.                     |
 | `parse/spells.js`    | Spell and spell-like ability blocks: caster level, concentration, levels, DCs and uses.                          |
+| `parse/levels.js`    | Spell level lines ("3rd—", "0 (at will)—", "1/day—"), shared by the section splitter and the spell reader.       |
 | `parse/text.js`      | Shared parsing helpers: splitting at the top level, numbers, counts, names.                                      |
 | `build/character.js` | Making and rebuilding a journal: attributes, abilities, notes, and the sheet template's attributes.              |
 | `build/plan.js`      | Which `CGen_` attributes and abilities a creature gets; recognising 1.32's abilities.                            |

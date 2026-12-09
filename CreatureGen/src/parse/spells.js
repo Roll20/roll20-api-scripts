@@ -14,13 +14,76 @@
 // The block heading is matched without regard to case ("Spell-like
 // Abilities" is common), and a level line may use an em dash or a hyphen.
 
+import { readLevelLine } from './levels.js';
 import { cleanName, readNumber, splitTopLevel } from './text.js';
 
-const BLOCK_HEADING =
-  /^(.*?)\b(spell-like abilities|spells known|spells prepared|extracts prepared|psychic magic|formulae known|extracts known)\b\s*(?:\(([^)]*)\))?\s*:?\s*(.*)$/i;
+const BLOCK_WORDS =
+  /\b(spell-like abilities|spells known|spells prepared|extracts prepared|psychic magic|formulae known|extracts known)\b/i;
 
-const LEVEL_LINE =
-  /^((?:\d+(?:st|nd|rd|th)?|at will|constant|\d+\/(?:day|week|month|year|hour|round|minute)|\d+ (?:rounds?|minutes?|hours?)\/day)(?:\s*\([^)]*\))?)\s*(?:—|-(?!\d))\s*(.+)$/i;
+/**
+ * Reads a spell block heading: "Sorcerer Spells Known (CL 8th; concentration
+ * +12)", with anything after a colon.
+ *
+ * @param {string} line Line.
+ * @returns {{caster: string, label: string, bracket: string, tail: string}|null} Its parts, or null when it is not a heading.
+ */
+function readBlockHeading(line) {
+  const m = BLOCK_WORDS.exec(line);
+  if (!m) {
+    return null;
+  }
+  let rest = line.slice(m.index + m[0].length).trimStart();
+  let bracket = '';
+  const close = rest.startsWith('(') ? rest.indexOf(')') : -1;
+  if (close !== -1) {
+    bracket = rest.slice(1, close);
+    rest = rest.slice(close + 1).trimStart();
+  }
+  if (rest.startsWith(':')) {
+    rest = rest.slice(1).trimStart();
+  }
+  return { caster: line.slice(0, m.index), label: m[1], bracket, tail: rest };
+}
+
+/**
+ * Says what kind of block a heading starts.
+ *
+ * @param {string} label Heading words, such as "Spell-Like Abilities".
+ * @returns {'sla'|'psychic'|'spells'} Kind.
+ */
+function blockKind(label) {
+  if (/spell-like/i.test(label)) {
+    return 'sla';
+  }
+  return /psychic/i.test(label) ? 'psychic' : 'spells';
+}
+
+/**
+ * Starts a spell block from its heading.
+ *
+ * @param {{caster: string, label: string, bracket: string, tail: string}} heading Heading.
+ * @returns {object} Block.
+ */
+function newBlock(heading) {
+  const bracket = readBlockBracket(heading.bracket);
+  const { label } = heading;
+  const block = {
+    kind: blockKind(label),
+    caster: heading.caster.trim(),
+    label: label.replace(/^./, (c) => c.toUpperCase()).replace(/-like/i, '-Like'),
+    cl: bracket.cl,
+    concentration: bracket.concentration,
+    notes: bracket.notes,
+    levels: [],
+    extra: [],
+  };
+  // A level written on the same line as the heading (rare).
+  const level = heading.tail && readLevelLine(heading.tail.trim());
+  if (level) {
+    block.levels.push(readLevel(level));
+  }
+  return block;
+}
 
 // Lines that belong to a spell block but list no spells.
 const NOTE_LINE =
@@ -75,33 +138,16 @@ export function readSpellBlocks(lines) {
   const blocks = [];
   let block = null;
   for (const line of lines) {
-    const heading = BLOCK_HEADING.exec(line);
-    if (heading && !LEVEL_LINE.test(line)) {
-      const bracket = readBlockBracket(heading[3]);
-      const label = heading[2];
-      block = {
-        kind: /spell-like/i.test(label) ? 'sla' : /psychic/i.test(label) ? 'psychic' : 'spells',
-        caster: heading[1].trim(),
-        label: label.replace(/^./, (c) => c.toUpperCase()).replace(/-like/i, '-Like'),
-        cl: bracket.cl,
-        concentration: bracket.concentration,
-        notes: bracket.notes,
-        levels: [],
-        extra: [],
-      };
+    const heading = readBlockHeading(line);
+    const level = readLevelLine(line);
+    if (heading && !level) {
+      block = newBlock(heading);
       blocks.push(block);
-      // A level written on the same line as the heading (rare).
-      const tail = heading[4].trim();
-      const level = tail && LEVEL_LINE.exec(tail);
-      if (level) {
-        block.levels.push(readLevel(level));
-      }
       continue;
     }
     if (!block) {
       continue;
     }
-    const level = LEVEL_LINE.exec(line);
     if (level) {
       block.levels.push(readLevel(level));
     } else if (NOTE_LINE.test(line)) {
@@ -114,19 +160,19 @@ export function readSpellBlocks(lines) {
 }
 
 /**
- * Builds a level entry from a matched level line.
+ * Builds a level entry from a level line.
  *
- * @param {RegExpExecArray} m Match of LEVEL_LINE.
+ * @param {{label: string, spells: string}} m The line's level label and spells.
  * @returns {{level: string, spells: object[]}} Level.
  */
 function readLevel(m) {
-  const level = m[1]
+  const level = m.label
     .trim()
     .replace(/^at will/i, 'At will')
     .replace(/^constant/i, 'Constant');
   return {
     level,
-    spells: splitTopLevel(m[2], ',')
+    spells: splitTopLevel(m.spells, ',')
       .map(readSpell)
       .filter((s) => s.name),
   };

@@ -25,8 +25,29 @@ export const SIZES = [
 
 const ALIGNMENTS =
   '(?:LG|NG|CG|LN|N|CN|LE|NE|CE|Any alignment|any alignment|Any|Always [A-Za-z ]+?|Usually [A-Za-z ]+?)';
-const TYPE_LINE = new RegExp(`^${ALIGNMENTS}\\s+(${SIZES.join('|')})\\s+(.+)$`, 'i');
-const NAME_LINE = /^(.+?)\s+CR\s+(\d+\/\d+|\d+|—|-)(?:\s*\/\s*MR\s*(\d+))?\s*$/i;
+const TYPE_LINE = new RegExp(String.raw`^${ALIGNMENTS}\s+(${SIZES.join('|')})\s+(.+)$`, 'i');
+
+// What follows "CR" on the name line: "7", "1/2", "—", "20/MR 10".
+const CR_VALUE = /^(\d+\/\d+|\d+|—|-)(?:\s*\/\s*MR\s*(\d+))?$/i;
+
+/**
+ * Reads the name line: "Succubus CR 7", "Lich CR 12/MR 3".
+ *
+ * @param {string} line Line.
+ * @returns {{name: string, cr: string, mr: string|undefined}|null} Its parts, or null when it is not a name line.
+ */
+function readNameLine(line) {
+  const crWord = /\sCR\s/gi;
+  for (let m = crWord.exec(line); m; m = crWord.exec(line)) {
+    const name = line.slice(0, m.index).trimEnd();
+    const value = CR_VALUE.exec(line.slice(m.index + m[0].length).trim());
+    if (name && value) {
+      return { name, cr: value[1], mr: value[2] };
+    }
+    crWord.lastIndex = m.index + 1;
+  }
+  return null;
+}
 
 const ABILITIES = ['Str', 'Dex', 'Con', 'Int', 'Wis', 'Cha'];
 
@@ -79,12 +100,12 @@ function readHeader(header) {
     size: '',
     type: '',
   };
-  let nameIndex = header.findIndex((l) => NAME_LINE.test(l));
+  let nameIndex = header.findIndex((l) => readNameLine(l));
   if (nameIndex >= 0) {
-    const m = NAME_LINE.exec(header[nameIndex]);
-    out.name = m[1].trim();
-    out.cr = m[2] === '-' ? '—' : m[2];
-    out.mr = m[3] ? Number(m[3]) : null;
+    const m = readNameLine(header[nameIndex]);
+    out.name = m.name.trim();
+    out.cr = m.cr === '-' ? '—' : m.cr;
+    out.mr = m.mr ? Number(m.mr) : null;
   } else {
     nameIndex = 0;
     out.name = header[0] || '';
@@ -97,22 +118,44 @@ function readHeader(header) {
   const typeIndex = header.findIndex((l, i) => i > nameIndex && TYPE_LINE.test(l));
   const between = header.slice(nameIndex + 1, typeIndex >= 0 ? typeIndex : nameIndex + 1);
   for (const line of between) {
-    if (/^XP\b/.test(line)) {
-      out.xp = readCount(line);
-    } else if (/^Source\b/.test(line)) {
-      out.source = line.replace(/^Source\s*/, '');
-    } else if (!/^Init\b/.test(line)) {
-      out.classes = out.classes ? `${out.classes}; ${line}` : line;
-    }
+    readHeaderLine(line, out);
   }
   if (typeIndex >= 0) {
-    const line = header[typeIndex];
-    const m = TYPE_LINE.exec(line);
-    out.size = SIZES.find((s) => s.toLowerCase() === m[1].toLowerCase()) || '';
-    out.alignment = line.slice(0, line.toLowerCase().indexOf(m[1].toLowerCase())).trim();
-    out.type = m[2].trim();
+    Object.assign(out, readTypeLine(header[typeIndex]));
   }
   return out;
+}
+
+/**
+ * Reads a header line between the name and type lines: XP, source or class.
+ *
+ * @param {string} line Line.
+ * @param {object} out Header fields so far.
+ * @returns {void}
+ */
+function readHeaderLine(line, out) {
+  if (/^XP\b/.test(line)) {
+    out.xp = readCount(line);
+  } else if (/^Source\b/.test(line)) {
+    out.source = line.replace(/^Source\s*/, '');
+  } else if (!/^Init\b/.test(line)) {
+    out.classes = out.classes ? `${out.classes}; ${line}` : line;
+  }
+}
+
+/**
+ * Reads the type line: "CE Medium outsider (chaotic, demon, evil)".
+ *
+ * @param {string} line Line.
+ * @returns {{size: string, alignment: string, type: string}} Its parts.
+ */
+function readTypeLine(line) {
+  const m = TYPE_LINE.exec(line);
+  return {
+    size: SIZES.find((s) => s.toLowerCase() === m[1].toLowerCase()) || '',
+    alignment: line.slice(0, line.toLowerCase().indexOf(m[1].toLowerCase())).trim(),
+    type: m[2].trim(),
+  };
 }
 
 /**
@@ -124,14 +167,115 @@ function readHeader(header) {
 function readSpecialAbilities(lines) {
   const out = [];
   for (const line of lines) {
-    const m = /^([^()]{1,60}?)\s*\(((?:Ex|Su|Sp)(?:,\s*(?:Ex|Su|Sp))*)\)\s*(.*)$/.exec(line);
-    if (m) {
-      out.push({ name: m[1].trim(), kind: m[2].replaceAll(/\s+/g, ''), text: m[3].trim() });
+    const sa = readSpecialAbilityStart(line);
+    if (sa) {
+      out.push(sa);
     } else if (out.length) {
-      out[out.length - 1].text += ` ${line}`;
+      out.at(-1).text += ` ${line}`;
     }
   }
   return out;
+}
+
+/**
+ * Reads the start of a special ability: "Energy Drain (Su) A succubus...".
+ * The name is up to 60 characters, before the first bracket.
+ *
+ * @param {string} line Line.
+ * @returns {{name: string, kind: string, text: string}|null} Its parts, or null.
+ */
+function readSpecialAbilityStart(line) {
+  const open = line.indexOf('(');
+  const name = line.slice(0, Math.max(open, 0)).trimEnd();
+  if (open === -1 || !name || name.length > 60 || name.includes(')')) {
+    return null;
+  }
+  const m = /^((?:Ex|Su|Sp)(?:,\s*(?:Ex|Su|Sp))*)\)(.*)$/.exec(line.slice(open + 1));
+  if (!m) {
+    return null;
+  }
+  return { name: name.trim(), kind: m[1].replaceAll(/\s+/g, ''), text: m[2].trim() };
+}
+
+/**
+ * Returns the text inside a bracket that ends the text: "... (+3 Dex,
+ * +7 natural)" → "+3 Dex, +7 natural".
+ *
+ * @param {string} text Text.
+ * @returns {string} The bracket's text, or "" when the text does not end with one.
+ */
+function closingBracket(text) {
+  const t = text.trimEnd();
+  if (!t.endsWith(')')) {
+    return '';
+  }
+  // The first "(" after any earlier ")".
+  const open = t.indexOf('(', t.lastIndexOf(')', t.length - 2) + 1);
+  return open === -1 ? '' : t.slice(open + 1, -1);
+}
+
+/**
+ * Splits text on the word "plus" with spaces round it, as
+ * `split(/\s+plus\s+/)` does.
+ *
+ * @param {string} text Text.
+ * @returns {string[]} Parts.
+ */
+function splitOnPlus(text) {
+  const parts = [];
+  let rest = text;
+  for (let m = /\splus\s/.exec(rest); m; m = /\splus\s/.exec(rest)) {
+    parts.push(rest.slice(0, m.index).trimEnd());
+    rest = rest.slice(m.index + m[0].length).trimStart();
+  }
+  parts.push(rest);
+  return parts;
+}
+
+/**
+ * Reads the hp field: "111 (11d6+55 plus 15 false life); regeneration 5".
+ *
+ * @param {string|null} text Field text.
+ * @returns {{hp: number|null, dice: string, extra: string}} Hit points, dice and anything else.
+ */
+function readHitPoints(text) {
+  const lead = text ? /^\d+/.exec(text) : null;
+  if (!lead) {
+    return { hp: null, dice: '', extra: '' };
+  }
+  let rest = text.slice(lead[0].length).trimStart();
+  let dice = '';
+  const close = rest.startsWith('(') ? rest.indexOf(')') : -1;
+  if (close !== -1) {
+    dice = rest.slice(1, close);
+    rest = rest.slice(close + 1).trimStart();
+  }
+  // "111 (11d6+55 plus 15 false life)": the dice, then anything after "plus".
+  const [hpDice, ...hpPlus] = splitOnPlus(dice);
+  return {
+    hp: Number(lead[0]),
+    dice: hpDice.trim(),
+    extra: [hpPlus.length ? `plus ${hpPlus.join(' plus ')}` : '', rest.trim()]
+      .filter(Boolean)
+      .join(' '),
+  };
+}
+
+/**
+ * Reads a skill: "Stealth +10 (+14 in forests)", "Knowledge (arcana) +12".
+ *
+ * @param {string} full Skill text.
+ * @returns {{name: string, bonus: number|null, riders: string}} Skill.
+ */
+function readSkill(full) {
+  // The first bonus followed by nothing or by a bracket only.
+  for (const m of full.matchAll(/[+-]\d+/g)) {
+    const after = full.slice(m.index + m[0].length).trim();
+    if (after === '' || (after.startsWith('(') && after.endsWith(')'))) {
+      return { name: full.slice(0, m.index).trim(), bonus: Number(m[0]), riders: after };
+    }
+  }
+  return { name: full.trim(), bonus: null, riders: '' };
 }
 
 /**
@@ -148,7 +292,7 @@ function readArmourClass(text) {
   const ac = readNumber(parts[0]);
   const touchPart = parts.find((p) => /^touch\b/i.test(p));
   const ffPart = parts.find((p) => /^flat-?footed\b/i.test(p));
-  const details = (/\(([^)]*)\)\s*$/.exec(text) || ['', ''])[1];
+  const details = closingBracket(text);
   return {
     ac,
     touch: touchPart ? readNumber(touchPart) : null,
@@ -186,16 +330,7 @@ export function parseStatblock(raw) {
   // Defense.
   const ac = readArmourClass(findField(defense, 'AC', { until: ';' }));
   const hpText = findField(defense, 'hp') ?? findField(defense, 'HP');
-  const hpMatch = hpText ? /^(\d+)\s*(?:\(([^)]*)\))?\s*(.*)$/.exec(hpText) : null;
-  // "111 (11d6+55 plus 15 false life)": the dice, then anything after "plus".
-  const [hpDice, ...hpPlus] = (hpMatch?.[2] || '').split(/\s+plus\s+/);
-  const hp = {
-    hp: hpMatch ? Number(hpMatch[1]) : null,
-    dice: hpDice.trim(),
-    extra: [hpPlus.length ? `plus ${hpPlus.join(' plus ')}` : '', hpMatch?.[3]?.trim() || '']
-      .filter(Boolean)
-      .join(' '),
-  };
+  const hp = readHitPoints(hpText);
   const saveLine =
     defense.find((l) => /^Fort\b/.test(l)) || all.find((l) => /^Fort\b/.test(l)) || '';
   const [saveMain, ...saveRest] = splitTopLevel(saveLine, ';');
@@ -255,11 +390,7 @@ export function parseStatblock(raw) {
   const skillsText = findField(stats, 'Skills');
   const skills = readItems(skillsText).map(({ name, riders }) => {
     // "Knowledge (arcana) +12" keeps its bracket as part of the name.
-    const full = riders ? `${name} ${riders}` : name;
-    const m = /^(.*?)\s*([+-]\d+)\s*(\(.*\))?\s*$/.exec(full);
-    return m
-      ? { name: m[1].trim(), bonus: Number(m[2]), riders: (m[3] || '').trim() }
-      : { name: full.trim(), bonus: null, riders: '' };
+    return readSkill(riders ? `${name} ${riders}` : name);
   });
   const perception =
     readNumber(perceptionField) ?? skills.find((s) => /^Perception$/i.test(s.name))?.bonus ?? null;

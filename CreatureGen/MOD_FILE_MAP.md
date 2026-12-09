@@ -26,6 +26,7 @@ A quick reference for where to find each feature in the source.
 | Section headings, wrapped lines              | `src/parse/sections.js` | `splitSections`, `headingKey`                |
 | Melee and ranged attacks                     | `src/parse/attacks.js`  | `readAttackLine`, `readAttack`, `readDamage` |
 | Spells and spell-like abilities              | `src/parse/spells.js`   | `readSpellBlocks`                            |
+| Spell level lines ("3rd—", "1/day—")         | `src/parse/levels.js`   | `readLevelLine`, `readLevelStart`            |
 | Shared text helpers                          | `src/parse/text.js`     | `splitTopLevel`, `findField`, `readItems`    |
 
 ## Making Journals and Tokens

@@ -104,6 +104,26 @@ export function normaliseLine(line) {
 }
 
 /**
+ * Removes HTML tags: everything from a "<" to the next ">".
+ *
+ * @param {string} text Text.
+ * @returns {string} Text without tags.
+ */
+function stripTags(text) {
+  let out = '';
+  let at = 0;
+  for (;;) {
+    const open = text.indexOf('<', at);
+    const close = open === -1 ? -1 : text.indexOf('>', open);
+    if (close === -1) {
+      return out + text.slice(at);
+    }
+    out += text.slice(at, open);
+    at = close + 1;
+  }
+}
+
+/**
  * Turns pasted statblock text (any of the shapes above) into lines.
  *
  * @param {string} raw GM notes, handout notes or plain text.
@@ -115,8 +135,8 @@ export function toLines(raw) {
     .replaceAll(/\r\n?/g, '\n')
     .replaceAll(/<!--[\s\S]*?-->/g, '')
     .replaceAll(/<(script|style)\b[\s\S]*?<\/\1>/gi, '')
-    .replaceAll(BLOCK_TAG, '\n')
-    .replaceAll(/<[^>]*>/g, '');
+    .replaceAll(BLOCK_TAG, '\n');
+  text = stripTags(text);
   text = decodeEntities(text);
   return text
     .split('\n')

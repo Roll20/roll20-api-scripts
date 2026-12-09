@@ -77,8 +77,32 @@ export function labelled(label, html) {
 
 // Metamagic words a statblock puts before a spell's name. Elemental, persistent
 // and silent are left out: they begin real spells (silent image).
-const METAMAGIC =
-  /^(?:(?:bouncing|dazing|disruptive|ectoplasmic|empowered|enlarged|extended|focused|heightened|intensified|lingering|maximized|merciful|quickened|reach|rime|selective|sickening|still|thanatopic|thundering|toppling|widened)\s+)+/i;
+const METAMAGIC_WORDS = [
+  'bouncing',
+  'dazing',
+  'disruptive',
+  'ectoplasmic',
+  'empowered',
+  'enlarged',
+  'extended',
+  'focused',
+  'heightened',
+  'intensified',
+  'lingering',
+  'maximized',
+  'merciful',
+  'quickened',
+  'reach',
+  'rime',
+  'selective',
+  'sickening',
+  'still',
+  'thanatopic',
+  'thundering',
+  'toppling',
+  'widened',
+];
+const METAMAGIC = new RegExp(String.raw`^(?:(?:${METAMAGIC_WORDS.join('|')})\s+)+`, 'i');
 
 /**
  * Links a rule's name to the chosen reference site.
@@ -98,7 +122,8 @@ export function ruleLink(name, kind, site) {
   // metamagic word ("maximized fireball") is not part of the spell's name.
   let target = name;
   if (kind === 'skill') {
-    target = name.replace(/\s*\(.*$/, '');
+    const open = name.indexOf('(');
+    target = open === -1 ? name : name.slice(0, open).trimEnd();
   } else if (kind === 'spell') {
     target = name.replace(METAMAGIC, '');
   }

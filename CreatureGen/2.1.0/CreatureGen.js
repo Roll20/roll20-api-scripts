@@ -5,7 +5,7 @@
  * Name: CreatureGen
  * Script: CreatureGen.js
  * Version: 2.1.0
- * Built: 2026-12-09T03:20:07.430Z
+ * Built: 2026-12-09T03:50:05.168Z
  * ------------------------------------------------
  * Copyright (C) 2015 Ken L. (CreatureGen 1.0 to 1.32), with contributions by
  * Andy W., Shu Zong C., Carlos R. L. Rodrigues and Dan Power.
@@ -26,7 +26,7 @@ const CreatureGenMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'CreatureGen';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T03:20:07.430Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T03:50:05.168Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -201,7 +201,7 @@ const CreatureGenMod = (() => {
    */
   function diceTerms(expr) {
     const text = String(expr || '').replaceAll(/\s+/g, '');
-    if (!/^[+-]?(?:\d+d\d+|\d+)(?:[+-](?:\d+d\d+|\d+))*$/i.test(text)) {
+    if (!/^[+-]?\d+(?:d\d+)?(?:[+-]\d+(?:d\d+)?)*$/i.test(text)) {
       return null;
     }
     const terms = [];
@@ -12389,8 +12389,32 @@ const CreatureGenMod = (() => {
 
   // Metamagic words a statblock puts before a spell's name. Elemental, persistent
   // and silent are left out: they begin real spells (silent image).
-  const METAMAGIC =
-    /^(?:(?:bouncing|dazing|disruptive|ectoplasmic|empowered|enlarged|extended|focused|heightened|intensified|lingering|maximized|merciful|quickened|reach|rime|selective|sickening|still|thanatopic|thundering|toppling|widened)\s+)+/i;
+  const METAMAGIC_WORDS = [
+    'bouncing',
+    'dazing',
+    'disruptive',
+    'ectoplasmic',
+    'empowered',
+    'enlarged',
+    'extended',
+    'focused',
+    'heightened',
+    'intensified',
+    'lingering',
+    'maximized',
+    'merciful',
+    'quickened',
+    'reach',
+    'rime',
+    'selective',
+    'sickening',
+    'still',
+    'thanatopic',
+    'thundering',
+    'toppling',
+    'widened',
+  ];
+  const METAMAGIC = new RegExp(String.raw`^(?:(?:${METAMAGIC_WORDS.join('|')})\s+)+`, 'i');
 
   /**
    * Links a rule's name to the chosen reference site.
@@ -12410,7 +12434,8 @@ const CreatureGenMod = (() => {
     // metamagic word ("maximized fireball") is not part of the spell's name.
     let target = name;
     if (kind === 'skill') {
-      target = name.replace(/\s*\(.*$/, '');
+      const open = name.indexOf('(');
+      target = open === -1 ? name : name.slice(0, open).trimEnd();
     } else if (kind === 'spell') {
       target = name.replace(METAMAGIC, '');
     }
@@ -13622,6 +13647,26 @@ const CreatureGenMod = (() => {
   }
 
   /**
+   * Removes HTML tags: everything from a "<" to the next ">".
+   *
+   * @param {string} text Text.
+   * @returns {string} Text without tags.
+   */
+  function stripTags(text) {
+    let out = '';
+    let at = 0;
+    for (;;) {
+      const open = text.indexOf('<', at);
+      const close = open === -1 ? -1 : text.indexOf('>', open);
+      if (close === -1) {
+        return out + text.slice(at);
+      }
+      out += text.slice(at, open);
+      at = close + 1;
+    }
+  }
+
+  /**
    * Turns pasted statblock text (any of the shapes above) into lines.
    *
    * @param {string} raw GM notes, handout notes or plain text.
@@ -13633,8 +13678,8 @@ const CreatureGenMod = (() => {
       .replaceAll(/\r\n?/g, '\n')
       .replaceAll(/<!--[\s\S]*?-->/g, '')
       .replaceAll(/<(script|style)\b[\s\S]*?<\/\1>/gi, '')
-      .replaceAll(BLOCK_TAG, '\n')
-      .replaceAll(/<[^>]*>/g, '');
+      .replaceAll(BLOCK_TAG, '\n');
+    text = stripTags(text);
     text = decodeEntities(text);
     return text
       .split('\n')
@@ -14101,11 +14146,70 @@ treasure = other_items_treasure`;
    * @returns {number} Feet, 0 when there is none.
    */
   function spaceFeet(space) {
-    const m = /(\d+)?(?:\s*-?\s*(\d+)\/(\d+))?\s*(?:ft|feet|')/i.exec(String(space || ''));
-    if (!m || (!m[1] && !m[2])) {
+    const text = String(space || '');
+    const unit = /ft|feet|'/i.exec(text);
+    if (!unit) {
       return 0;
     }
-    return (m[1] ? Number(m[1]) : 0) + (m[2] ? Number(m[2]) / Number(m[3]) : 0);
+    // Read the number back from the unit: "10", "2-1/2", "2 1/2" or "1/2".
+    const last = trailingDigits(text.slice(0, unit.index).trimEnd());
+    if (!last.digits) {
+      return 0;
+    }
+    const top = last.before.endsWith('/') ? trailingDigits(last.before.slice(0, -1)) : null;
+    if (!top?.digits) {
+      return Number(last.digits);
+    }
+    const { whole, numerator } = splitWhole(top.before, top.digits);
+    return (whole ? Number(whole) : 0) + Number(numerator) / Number(last.digits);
+  }
+
+  /**
+   * Splits the digits at the end of text from the text before them.
+   *
+   * @param {string} text Text.
+   * @returns {{digits: string, before: string}} The digits ('' for none) and the rest.
+   */
+  function trailingDigits(text) {
+    let i = text.length;
+    while (i > 0 && text[i - 1] >= '0' && text[i - 1] <= '9') {
+      i--;
+    }
+    return { digits: text.slice(i), before: text.slice(0, i) };
+  }
+
+  /**
+   * Finds the whole number before a fraction's numerator: "2-1/2", "2 1/2".
+   * With nothing between them ("21/2", a lost hyphen) the last digit is the
+   * numerator, as 1.32 read it.
+   *
+   * @param {string} before Text before the numerator.
+   * @param {string} numerator The numerator's digits.
+   * @returns {{whole: string, numerator: string}} Whole number ('' for none) and numerator.
+   */
+  function splitWhole(before, numerator) {
+    // The numerator's digits run back to the first non-digit, so only a gap
+    // can stand between it and a whole number.
+    if (!/[\s-]$/.test(before)) {
+      return leadingSplit(numerator);
+    }
+    // Up to one hyphen between spaces: "2 - 1/2".
+    const trimmed = before.trimEnd();
+    const dashless = trimmed.endsWith('-') ? trimmed.slice(0, -1).trimEnd() : trimmed;
+    return { whole: trailingDigits(dashless).digits, numerator };
+  }
+
+  /**
+   * Splits a numerator with no gap before it: "21" → whole 2, numerator 1.
+   *
+   * @param {string} numerator The numerator's digits.
+   * @returns {{whole: string, numerator: string}} Whole number and numerator.
+   */
+  function leadingSplit(numerator) {
+    if (numerator.length < 2) {
+      return { whole: '', numerator };
+    }
+    return { whole: numerator.slice(0, -1), numerator: numerator.slice(-1) };
   }
 
   /**
@@ -14226,7 +14330,7 @@ treasure = other_items_treasure`;
     let depth = 0;
     let start = 0;
     const s = String(text ?? '');
-    const re = new RegExp(`^\\b${word}\\b`);
+    const re = new RegExp(String.raw`^\b${word}\b`);
     for (let i = 0; i < s.length; i++) {
       const c = s[i];
       if (c === '(' || c === '[') {
@@ -14249,7 +14353,7 @@ treasure = other_items_treasure`;
    * @returns {string} Escaped text.
    */
   function escapeRegExp(text) {
-    return String(text).replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return String(text).replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
   }
 
   /**
@@ -14265,8 +14369,8 @@ treasure = other_items_treasure`;
    * @returns {string|null} Field text (trimmed), or null when absent.
    */
   function findField(lines, label, { until = ';', anywhere = false } = {}) {
-    const lead = anywhere ? '(?:^|[;,]\\s*|\\s)' : '(?:^|[;,]\\s*)';
-    const re = new RegExp(`${lead}${escapeRegExp(label)}(?![\\w-])`);
+    const lead = anywhere ? String.raw`(?:^|[;,]\s*|\s)` : String.raw`(?:^|[;,]\s*)`;
+    const re = new RegExp(String.raw`${lead}${escapeRegExp(label)}(?![\w-])`);
     for (const line of lines) {
       const m = re.exec(line);
       if (!m) {
@@ -14306,11 +14410,18 @@ treasure = other_items_treasure`;
    * @returns {number|null} The number, or null.
    */
   function readNumber(text) {
-    const m = /([+-]?)\s*(\d+)/.exec(String(text ?? ''));
-    if (!m) {
+    const s = String(text ?? '');
+    const at = s.search(/\d/);
+    if (at === -1) {
       return null;
     }
-    return Number(`${m[1] === '-' ? '-' : ''}${m[2]}`);
+    const digits = /^\d+/.exec(s.slice(at))[0];
+    // A sign may stand before the number, with spaces between: "- 5".
+    let k = at;
+    while (k > 0 && /\s/.test(s[k - 1])) {
+      k--;
+    }
+    return Number((s[k - 1] === '-' ? '-' : '') + digits);
   }
 
   /**
@@ -14412,10 +14523,56 @@ treasure = other_items_treasure`;
 
   const NUMBER_WORDS = { two: 2, three: 3, four: 4, five: 5, six: 6, eight: 8 };
 
-  // The attack bonus group just before the damage bracket, or at the end.
-  // Some copies add the word "melee" or "ranged" after it ("sting +10 melee (1d6+4)").
-  const BONUS_GROUP =
-    /([+-]\d+(?:\s*\/\s*[+-]\d+)*)(\s+(?:melee\s+|ranged\s+)?touch)?(?:\s+(?:melee|ranged))?\s*(?=\(|$)/;
+  /**
+   * Strips a word from the end of text when a space comes before it.
+   *
+   * @param {string} text Text.
+   * @param {string[]} words Words.
+   * @returns {string|null} The text before the space, or null when it does not end with one of the words.
+   */
+  function stripLastWord(text, words) {
+    const word = words.find((w) => text.endsWith(w) && /\s/.test(text[text.length - w.length - 1]));
+    return word ? text.slice(0, -word.length).trimEnd() : null;
+  }
+
+  /**
+   * Finds the attack bonus group at the end of an attack's text (before its
+   * damage bracket): "+10/+5", "+5 touch", "+10 melee" ("sting +10 melee
+   * (1d6+4)", as some copies write it), "+5 ranged touch".
+   *
+   * @param {string} head Trimmed attack text before the bracket.
+   * @returns {{index: number, bonuses: string, touch: boolean}|null} Where the bonuses start, the bonuses, and whether it is a touch attack.
+   */
+  function findBonusGroup(head) {
+    let rest = stripLastWord(head, ['melee', 'ranged']) ?? head;
+    const touchless = stripLastWord(rest, ['touch']);
+    const touch = touchless !== null;
+    if (touch) {
+      rest = stripLastWord(touchless, ['melee', 'ranged']) ?? touchless;
+    }
+    // Read the bonuses back from the end: "+10", then " / +5" and so on.
+    let start = -1;
+    let at = rest.length;
+    for (;;) {
+      let i = at;
+      while (i > 0 && /\d/.test(rest[i - 1])) {
+        i--;
+      }
+      if (i === at || i === 0 || !'+-'.includes(rest[i - 1])) {
+        break;
+      }
+      start = i - 1;
+      const before = rest.slice(0, start).trimEnd();
+      if (!before.endsWith('/')) {
+        break;
+      }
+      at = before.slice(0, -1).trimEnd().length;
+    }
+    if (start === -1) {
+      return null;
+    }
+    return { index: start, bonuses: rest.slice(start), touch };
+  }
 
   /**
    * Reads a damage expression's dice and modifier: "2d6+4", "1d8-1", "5".
@@ -14424,7 +14581,7 @@ treasure = other_items_treasure`;
    * @returns {{dice: string, rest: string}|null} Expression and the text after it.
    */
   function readDiceExpression(text) {
-    const m = /^\s*((?:\d+d\d+|\d+)(?:\s*[+-]\s*(?:\d+d\d+|\d+))*)/.exec(text);
+    const m = /^\s*(\d+(?:d\d+)?(?:\s*[+-]\s*\d+(?:d\d+)?)*)/.exec(text);
     if (!m) {
       return null;
     }
@@ -14475,11 +14632,11 @@ treasure = other_items_treasure`;
       damage.crit = { range: crit.range, multi: crit.multi };
       damage.type = crit.rest.replace(/^[\s,]+/, '').trim();
       // A critical part can also follow the type: "1d6 fire/19-20".
-      const tail = /\s*(\/.*)$/.exec(damage.type);
-      if (tail) {
-        const late = readCritical(tail[1]);
+      const slash = damage.type.indexOf('/');
+      if (slash !== -1) {
+        const late = readCritical(damage.type.slice(slash));
         damage.crit = { range: late.range, multi: late.multi };
-        damage.type = damage.type.slice(0, tail.index).trim();
+        damage.type = damage.type.slice(0, slash).trim();
       }
     } else if (main.trim()) {
       // No dice: the bracket names an effect only ("grab", "swallow whole").
@@ -14488,7 +14645,7 @@ treasure = other_items_treasure`;
     for (const part of parts) {
       for (const piece of splitOnWord(part, 'and').flatMap((p) => splitTopLevel(p, ','))) {
         const more = readDiceExpression(piece);
-        if (more && /\d+d\d+/.test(more.dice)) {
+        if (more && /\dd\d/.test(more.dice)) {
           damage.extra.push({ dice: more.dice, type: more.rest.trim() });
         } else {
           damage.effects.push(piece.trim());
@@ -14496,6 +14653,28 @@ treasure = other_items_treasure`;
       }
     }
     return damage;
+  }
+
+  /**
+   * Reads a bracket to its matching close (or the end of the text).
+   *
+   * @param {string} raw Text.
+   * @param {number} open Index of the "(".
+   * @returns {string} Trimmed text inside the bracket.
+   */
+  function bracketText(raw, open) {
+    let depth = 0;
+    for (let i = open; i < raw.length; i++) {
+      if (raw[i] === '(') {
+        depth++;
+      } else if (raw[i] === ')') {
+        depth--;
+        if (depth === 0) {
+          return raw.slice(open + 1, i).trim();
+        }
+      }
+    }
+    return raw.slice(open + 1).trim();
   }
 
   /**
@@ -14512,34 +14691,17 @@ treasure = other_items_treasure`;
     }
     const open = raw.indexOf('(');
     const head = (open === -1 ? raw : raw.slice(0, open)).trim();
-    let bracket = '';
-    if (open !== -1) {
-      // The damage bracket runs to its matching close.
-      let depth = 0;
-      let end = raw.length;
-      for (let i = open; i < raw.length; i++) {
-        if (raw[i] === '(') {
-          depth++;
-        } else if (raw[i] === ')') {
-          depth--;
-          if (depth === 0) {
-            end = i;
-            break;
-          }
-        }
-      }
-      bracket = raw.slice(open + 1, end).trim();
-    }
+    const bracket = open === -1 ? '' : bracketText(raw, open);
 
     let name = head;
     let bonuses = [];
     let touch = false;
-    const m = BONUS_GROUP.exec(head);
+    const m = findBonusGroup(head);
     // The bonus must follow a name; a leading "+1" is part of the weapon name.
     if (m && m.index > 0) {
       name = head.slice(0, m.index).trim();
-      bonuses = m[1].split('/').map((b) => Number(b.replaceAll(/\s+/g, '')));
-      touch = Boolean(m[2]);
+      bonuses = m.bonuses.split('/').map((b) => Number(b.replaceAll(/\s+/g, '')));
+      touch = m.touch;
     }
 
     let count = 1;
@@ -14573,6 +14735,88 @@ treasure = other_items_treasure`;
       .filter((option) => option.length > 0);
   }
 
+  // Spell level lines: "3rd—", "0 (at will)—", "At will—", "1/day—",
+  // "Constant—", "3 rounds/day—". A hyphen counts as the dash only when no
+  // digit follows, so "1-2 brown bears" is not a level.
+
+  // The level labels, in the order they are tried.
+  const LEVEL_LABELS = [
+    /^\d+(?:st|nd|rd|th)?/i,
+    /^at will/i,
+    /^constant/i,
+    /^\d+\/(?:day|week|month|year|hour|round|minute)/i,
+    /^\d+ (?:rounds?|minutes?|hours?)\/day/i,
+  ];
+
+  // Line starts that also mark a level when lines are joined: "1/bloodrage".
+  const LOOSE_LEVEL_LABELS = [...LEVEL_LABELS, /^1\/[a-z]+/i];
+
+  /**
+   * Skips white space.
+   *
+   * @param {string} text Text.
+   * @param {number} from Where to start.
+   * @returns {number} The index of the first other character.
+   */
+  function skipSpace(text, from) {
+    let i = from;
+    while (i < text.length && /\s/.test(text[i])) {
+      i++;
+    }
+    return i;
+  }
+
+  /**
+   * Reads what follows a level label: an optional bracket, then the dash.
+   *
+   * @param {string} line Line.
+   * @param {number} from The index after the label.
+   * @returns {{labelEnd: number, rest: string}|null} Where the label (with its bracket) ends and the text after the dash, or null.
+   */
+  function afterLabel(line, from) {
+    let labelEnd = from;
+    let i = skipSpace(line, from);
+    if (line[i] === '(') {
+      const close = line.indexOf(')', i);
+      if (close >= 0) {
+        labelEnd = close + 1;
+        i = skipSpace(line, labelEnd);
+      }
+    }
+    const dash = line[i] === '—' || (line[i] === '-' && !/\d/.test(line[i + 1] ?? ''));
+    return dash ? { labelEnd, rest: line.slice(i + 1) } : null;
+  }
+
+  /**
+   * Reads the start of a spell level line.
+   *
+   * @param {string} line Line.
+   * @param {boolean} [loose] Also accept "1/<word>" labels.
+   * @returns {{label: string, rest: string}|null} The level label (with any bracket) and the text after the dash, or null.
+   */
+  function readLevelStart(line, loose = false) {
+    for (const re of loose ? LOOSE_LEVEL_LABELS : LEVEL_LABELS) {
+      const m = re.exec(line);
+      const after = m && afterLabel(line, m[0].length);
+      if (after) {
+        return { label: line.slice(0, after.labelEnd), rest: after.rest };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Reads a spell level line with spells after the dash.
+   *
+   * @param {string} line Line.
+   * @returns {{label: string, spells: string}|null} Level label and the spell list, or null.
+   */
+  function readLevelLine(line) {
+    const start = readLevelStart(line);
+    const spells = start ? start.rest.trimStart() : '';
+    return spells ? { label: start.label, spells } : null;
+  }
+
   // Finding a statblock's sections and putting wrapped lines back together.
   //
   // Statblocks are divided by headings: DEFENSE, OFFENSE, TACTICS, STATISTICS,
@@ -14603,11 +14847,12 @@ treasure = other_items_treasure`;
    * @returns {string|null} Section key, or null.
    */
   function headingKey(line) {
-    const text = line
-      .toLowerCase()
-      .replace(/[:.\s]+$/, '')
-      .trim();
-    return HEADINGS[text] || null;
+    const text = line.toLowerCase();
+    let end = text.length;
+    while (end > 0 && /[:.\s]/.test(text[end - 1])) {
+      end--;
+    }
+    return HEADINGS[text.slice(0, end).trim()] || null;
   }
 
   // Labels that start a line of their own in each section. A line starting with
@@ -14666,20 +14911,13 @@ treasure = other_items_treasure`;
     'Source',
   ];
 
-  const LABEL_START = new RegExp(
-    `^(?:${LINE_LABELS.map((l) => l.replaceAll(/[.*+?^${}()|[\]\\-]/g, '\\$&')).join('|')})\\b`
-  );
-
-  // A spell level line: "3rd—", "0 (at will)—", "At will—", "1/day—", "Constant—".
-  // A hyphen counts as the dash only when no digit follows, so "1-2 brown
-  // bears" is not a level.
-  const SPELL_LEVEL_START =
-    /^(?:\d+(?:st|nd|rd|th)?|0|at will|constant|\d+\/(?:day|week|month|year|hour|round|minute)|1\/[a-z]+|\d+ (?:rounds?|minutes?|hours?)\/day)(?:\s*\([^)]*\))?\s*(?:—|-(?!\d))/i;
+  const escapeLabel = (l) => l.replaceAll(/[.*+?^${}()|[\]\\-]/g, String.raw`\$&`);
+  const LABEL_START = new RegExp(String.raw`^(?:${LINE_LABELS.map(escapeLabel).join('|')})\b`);
 
   // A spell block heading, with or without a class before it:
   // "Sorcerer Spells Known (CL 8th)", "Domain Spell-Like Abilities (CL 6th)".
   const SPELL_BLOCK_START =
-    /^[A-Za-z' ()-]{0,40}?\b(?:Spell-Like Abilities|Spells Known|Spells Prepared|Extracts Prepared|Psychic Magic)\b/i;
+    /^[a-z' ()-]{0,40}?\b(?:Spell-Like Abilities|Spells Known|Spells Prepared|Extracts Prepared|Psychic Magic)\b/i;
 
   // The name line: "Succubus CR 7".
   const NAME_CR = /\bCR\s+(?:\d+\/\d+|\d+|—|-)\s*(?:\/\s*MR\s*\d+)?$/;
@@ -14698,7 +14936,7 @@ treasure = other_items_treasure`;
     if (
       headingKey(line) ||
       LABEL_START.test(line) ||
-      SPELL_LEVEL_START.test(line) ||
+      readLevelStart(line, true) !== null ||
       SPELL_BLOCK_START.test(line)
     ) {
       return true;
@@ -14751,43 +14989,67 @@ treasure = other_items_treasure`;
         continue;
       }
       const list = sections[current];
-      const previous = list.length ? list[list.length - 1] : null;
-      const label = (line.match(LABEL_START) || [''])[0];
-      if (label) {
-        lastLabel = label;
-      }
+      const previous = list.length ? list.at(-1) : null;
+      lastLabel = LABEL_START.exec(line)?.[0] || lastLabel;
       // The header holds free text (name, flavour, class lines) before Init.
       const freeText = current === 'header' && !headerDone && !/\bInit\b/.test(list.join('\n'));
-      // In the free text a line is only a wrapped tail when it plainly carries
-      // on: the line before ends with a comma or open bracket, or this one
-      // starts in lower case ("CE Medium outsider (chaotic, demon, evil," /
-      // "extraplanar)").
-      const continues =
-        previous !== null &&
-        (freeText
-          ? !startsEntry(line, current) &&
-            !NAME_CR.test(line) &&
-            (/[,(]$|\b(?:and|or)$/.test(previous) || /^[a-z)]/.test(line))
-          : !startsEntry(line, current));
-      if (continues) {
-        if (
-          current === 'offense' &&
-          (lastLabel === 'Melee' || lastLabel === 'Ranged') &&
-          isAttackLine(line) &&
-          !/[,(]$|\b(?:and|or|plus)$/.test(previous)
-        ) {
-          list[list.length - 1] = `${previous} or ${line}`;
-        } else if (/[a-z]-$/.test(previous) && /^[a-z]/.test(line)) {
-          // A word broken with a hyphen at the end of a PDF line: "fire-" "ball".
-          list[list.length - 1] = `${previous.slice(0, -1)}${line}`;
-        } else {
-          list[list.length - 1] = `${previous} ${line}`;
-        }
-        continue;
+      if (previous !== null && continues(line, previous, current, freeText)) {
+        list[list.length - 1] = joinLines(previous, line, current, lastLabel);
+      } else {
+        list.push(line);
       }
-      list.push(line);
     }
     return { sections, order };
+  }
+
+  /**
+   * Says whether a line carries on the line before it.
+   *
+   * @param {string} line Line.
+   * @param {string} previous The line before.
+   * @param {string} section Section key.
+   * @param {boolean} freeText The header's free text, before Init.
+   * @returns {boolean} True for a wrapped tail.
+   */
+  function continues(line, previous, section, freeText) {
+    if (startsEntry(line, section)) {
+      return false;
+    }
+    if (!freeText) {
+      return true;
+    }
+    // In the free text a line is only a wrapped tail when it plainly carries
+    // on: the line before ends with a comma or open bracket, or this one
+    // starts in lower case ("CE Medium outsider (chaotic, demon, evil," /
+    // "extraplanar)").
+    return !NAME_CR.test(line) && (/[,(]$|\b(?:and|or)$/.test(previous) || /^[a-z)]/.test(line));
+  }
+
+  /**
+   * Joins a wrapped line onto the line before it. In the offense section a
+   * separate attack line after Melee or Ranged is joined with " or ", as an
+   * alternative attack.
+   *
+   * @param {string} previous The line before.
+   * @param {string} line Wrapped line.
+   * @param {string} section Section key.
+   * @param {string} lastLabel The last line label seen.
+   * @returns {string} The joined line.
+   */
+  function joinLines(previous, line, section, lastLabel) {
+    if (
+      section === 'offense' &&
+      (lastLabel === 'Melee' || lastLabel === 'Ranged') &&
+      isAttackLine(line) &&
+      !/[,(]$|\b(?:and|or|plus)$/.test(previous)
+    ) {
+      return `${previous} or ${line}`;
+    }
+    if (/[a-z]-$/.test(previous) && /^[a-z]/.test(line)) {
+      // A word broken with a hyphen at the end of a PDF line: "fire-" "ball".
+      return previous.slice(0, -1) + line;
+    }
+    return `${previous} ${line}`;
   }
 
   // Reading spell blocks: spell-like abilities, spells known, spells prepared,
@@ -14806,11 +15068,73 @@ treasure = other_items_treasure`;
   // The block heading is matched without regard to case ("Spell-like
   // Abilities" is common), and a level line may use an em dash or a hyphen.
 
-  const BLOCK_HEADING =
-    /^(.*?)\b(spell-like abilities|spells known|spells prepared|extracts prepared|psychic magic|formulae known|extracts known)\b\s*(?:\(([^)]*)\))?\s*:?\s*(.*)$/i;
+  const BLOCK_WORDS =
+    /\b(spell-like abilities|spells known|spells prepared|extracts prepared|psychic magic|formulae known|extracts known)\b/i;
 
-  const LEVEL_LINE =
-    /^((?:\d+(?:st|nd|rd|th)?|at will|constant|\d+\/(?:day|week|month|year|hour|round|minute)|\d+ (?:rounds?|minutes?|hours?)\/day)(?:\s*\([^)]*\))?)\s*(?:—|-(?!\d))\s*(.+)$/i;
+  /**
+   * Reads a spell block heading: "Sorcerer Spells Known (CL 8th; concentration
+   * +12)", with anything after a colon.
+   *
+   * @param {string} line Line.
+   * @returns {{caster: string, label: string, bracket: string, tail: string}|null} Its parts, or null when it is not a heading.
+   */
+  function readBlockHeading(line) {
+    const m = BLOCK_WORDS.exec(line);
+    if (!m) {
+      return null;
+    }
+    let rest = line.slice(m.index + m[0].length).trimStart();
+    let bracket = '';
+    const close = rest.startsWith('(') ? rest.indexOf(')') : -1;
+    if (close !== -1) {
+      bracket = rest.slice(1, close);
+      rest = rest.slice(close + 1).trimStart();
+    }
+    if (rest.startsWith(':')) {
+      rest = rest.slice(1).trimStart();
+    }
+    return { caster: line.slice(0, m.index), label: m[1], bracket, tail: rest };
+  }
+
+  /**
+   * Says what kind of block a heading starts.
+   *
+   * @param {string} label Heading words, such as "Spell-Like Abilities".
+   * @returns {'sla'|'psychic'|'spells'} Kind.
+   */
+  function blockKind(label) {
+    if (/spell-like/i.test(label)) {
+      return 'sla';
+    }
+    return /psychic/i.test(label) ? 'psychic' : 'spells';
+  }
+
+  /**
+   * Starts a spell block from its heading.
+   *
+   * @param {{caster: string, label: string, bracket: string, tail: string}} heading Heading.
+   * @returns {object} Block.
+   */
+  function newBlock(heading) {
+    const bracket = readBlockBracket(heading.bracket);
+    const { label } = heading;
+    const block = {
+      kind: blockKind(label),
+      caster: heading.caster.trim(),
+      label: label.replace(/^./, (c) => c.toUpperCase()).replace(/-like/i, '-Like'),
+      cl: bracket.cl,
+      concentration: bracket.concentration,
+      notes: bracket.notes,
+      levels: [],
+      extra: [],
+    };
+    // A level written on the same line as the heading (rare).
+    const level = heading.tail && readLevelLine(heading.tail.trim());
+    if (level) {
+      block.levels.push(readLevel(level));
+    }
+    return block;
+  }
 
   // Lines that belong to a spell block but list no spells.
   const NOTE_LINE =
@@ -14865,33 +15189,16 @@ treasure = other_items_treasure`;
     const blocks = [];
     let block = null;
     for (const line of lines) {
-      const heading = BLOCK_HEADING.exec(line);
-      if (heading && !LEVEL_LINE.test(line)) {
-        const bracket = readBlockBracket(heading[3]);
-        const label = heading[2];
-        block = {
-          kind: /spell-like/i.test(label) ? 'sla' : /psychic/i.test(label) ? 'psychic' : 'spells',
-          caster: heading[1].trim(),
-          label: label.replace(/^./, (c) => c.toUpperCase()).replace(/-like/i, '-Like'),
-          cl: bracket.cl,
-          concentration: bracket.concentration,
-          notes: bracket.notes,
-          levels: [],
-          extra: [],
-        };
+      const heading = readBlockHeading(line);
+      const level = readLevelLine(line);
+      if (heading && !level) {
+        block = newBlock(heading);
         blocks.push(block);
-        // A level written on the same line as the heading (rare).
-        const tail = heading[4].trim();
-        const level = tail && LEVEL_LINE.exec(tail);
-        if (level) {
-          block.levels.push(readLevel(level));
-        }
         continue;
       }
       if (!block) {
         continue;
       }
-      const level = LEVEL_LINE.exec(line);
       if (level) {
         block.levels.push(readLevel(level));
       } else if (NOTE_LINE.test(line)) {
@@ -14904,19 +15211,19 @@ treasure = other_items_treasure`;
   }
 
   /**
-   * Builds a level entry from a matched level line.
+   * Builds a level entry from a level line.
    *
-   * @param {RegExpExecArray} m Match of LEVEL_LINE.
+   * @param {{label: string, spells: string}} m The line's level label and spells.
    * @returns {{level: string, spells: object[]}} Level.
    */
   function readLevel(m) {
-    const level = m[1]
+    const level = m.label
       .trim()
       .replace(/^at will/i, 'At will')
       .replace(/^constant/i, 'Constant');
     return {
       level,
-      spells: splitTopLevel(m[2], ',')
+      spells: splitTopLevel(m.spells, ',')
         .map(readSpell)
         .filter((s) => s.name),
     };
@@ -14943,8 +15250,29 @@ treasure = other_items_treasure`;
 
   const ALIGNMENTS =
     '(?:LG|NG|CG|LN|N|CN|LE|NE|CE|Any alignment|any alignment|Any|Always [A-Za-z ]+?|Usually [A-Za-z ]+?)';
-  const TYPE_LINE = new RegExp(`^${ALIGNMENTS}\\s+(${SIZES.join('|')})\\s+(.+)$`, 'i');
-  const NAME_LINE = /^(.+?)\s+CR\s+(\d+\/\d+|\d+|—|-)(?:\s*\/\s*MR\s*(\d+))?\s*$/i;
+  const TYPE_LINE = new RegExp(String.raw`^${ALIGNMENTS}\s+(${SIZES.join('|')})\s+(.+)$`, 'i');
+
+  // What follows "CR" on the name line: "7", "1/2", "—", "20/MR 10".
+  const CR_VALUE = /^(\d+\/\d+|\d+|—|-)(?:\s*\/\s*MR\s*(\d+))?$/i;
+
+  /**
+   * Reads the name line: "Succubus CR 7", "Lich CR 12/MR 3".
+   *
+   * @param {string} line Line.
+   * @returns {{name: string, cr: string, mr: string|undefined}|null} Its parts, or null when it is not a name line.
+   */
+  function readNameLine(line) {
+    const crWord = /\sCR\s/gi;
+    for (let m = crWord.exec(line); m; m = crWord.exec(line)) {
+      const name = line.slice(0, m.index).trimEnd();
+      const value = CR_VALUE.exec(line.slice(m.index + m[0].length).trim());
+      if (name && value) {
+        return { name, cr: value[1], mr: value[2] };
+      }
+      crWord.lastIndex = m.index + 1;
+    }
+    return null;
+  }
 
   const ABILITIES = ['Str', 'Dex', 'Con', 'Int', 'Wis', 'Cha'];
 
@@ -14997,12 +15325,12 @@ treasure = other_items_treasure`;
       size: '',
       type: '',
     };
-    let nameIndex = header.findIndex((l) => NAME_LINE.test(l));
+    let nameIndex = header.findIndex((l) => readNameLine(l));
     if (nameIndex >= 0) {
-      const m = NAME_LINE.exec(header[nameIndex]);
-      out.name = m[1].trim();
-      out.cr = m[2] === '-' ? '—' : m[2];
-      out.mr = m[3] ? Number(m[3]) : null;
+      const m = readNameLine(header[nameIndex]);
+      out.name = m.name.trim();
+      out.cr = m.cr === '-' ? '—' : m.cr;
+      out.mr = m.mr ? Number(m.mr) : null;
     } else {
       nameIndex = 0;
       out.name = header[0] || '';
@@ -15015,22 +15343,44 @@ treasure = other_items_treasure`;
     const typeIndex = header.findIndex((l, i) => i > nameIndex && TYPE_LINE.test(l));
     const between = header.slice(nameIndex + 1, typeIndex >= 0 ? typeIndex : nameIndex + 1);
     for (const line of between) {
-      if (/^XP\b/.test(line)) {
-        out.xp = readCount(line);
-      } else if (/^Source\b/.test(line)) {
-        out.source = line.replace(/^Source\s*/, '');
-      } else if (!/^Init\b/.test(line)) {
-        out.classes = out.classes ? `${out.classes}; ${line}` : line;
-      }
+      readHeaderLine(line, out);
     }
     if (typeIndex >= 0) {
-      const line = header[typeIndex];
-      const m = TYPE_LINE.exec(line);
-      out.size = SIZES.find((s) => s.toLowerCase() === m[1].toLowerCase()) || '';
-      out.alignment = line.slice(0, line.toLowerCase().indexOf(m[1].toLowerCase())).trim();
-      out.type = m[2].trim();
+      Object.assign(out, readTypeLine(header[typeIndex]));
     }
     return out;
+  }
+
+  /**
+   * Reads a header line between the name and type lines: XP, source or class.
+   *
+   * @param {string} line Line.
+   * @param {object} out Header fields so far.
+   * @returns {void}
+   */
+  function readHeaderLine(line, out) {
+    if (/^XP\b/.test(line)) {
+      out.xp = readCount(line);
+    } else if (/^Source\b/.test(line)) {
+      out.source = line.replace(/^Source\s*/, '');
+    } else if (!/^Init\b/.test(line)) {
+      out.classes = out.classes ? `${out.classes}; ${line}` : line;
+    }
+  }
+
+  /**
+   * Reads the type line: "CE Medium outsider (chaotic, demon, evil)".
+   *
+   * @param {string} line Line.
+   * @returns {{size: string, alignment: string, type: string}} Its parts.
+   */
+  function readTypeLine(line) {
+    const m = TYPE_LINE.exec(line);
+    return {
+      size: SIZES.find((s) => s.toLowerCase() === m[1].toLowerCase()) || '',
+      alignment: line.slice(0, line.toLowerCase().indexOf(m[1].toLowerCase())).trim(),
+      type: m[2].trim(),
+    };
   }
 
   /**
@@ -15042,14 +15392,115 @@ treasure = other_items_treasure`;
   function readSpecialAbilities(lines) {
     const out = [];
     for (const line of lines) {
-      const m = /^([^()]{1,60}?)\s*\(((?:Ex|Su|Sp)(?:,\s*(?:Ex|Su|Sp))*)\)\s*(.*)$/.exec(line);
-      if (m) {
-        out.push({ name: m[1].trim(), kind: m[2].replaceAll(/\s+/g, ''), text: m[3].trim() });
+      const sa = readSpecialAbilityStart(line);
+      if (sa) {
+        out.push(sa);
       } else if (out.length) {
-        out[out.length - 1].text += ` ${line}`;
+        out.at(-1).text += ` ${line}`;
       }
     }
     return out;
+  }
+
+  /**
+   * Reads the start of a special ability: "Energy Drain (Su) A succubus...".
+   * The name is up to 60 characters, before the first bracket.
+   *
+   * @param {string} line Line.
+   * @returns {{name: string, kind: string, text: string}|null} Its parts, or null.
+   */
+  function readSpecialAbilityStart(line) {
+    const open = line.indexOf('(');
+    const name = line.slice(0, Math.max(open, 0)).trimEnd();
+    if (open === -1 || !name || name.length > 60 || name.includes(')')) {
+      return null;
+    }
+    const m = /^((?:Ex|Su|Sp)(?:,\s*(?:Ex|Su|Sp))*)\)(.*)$/.exec(line.slice(open + 1));
+    if (!m) {
+      return null;
+    }
+    return { name: name.trim(), kind: m[1].replaceAll(/\s+/g, ''), text: m[2].trim() };
+  }
+
+  /**
+   * Returns the text inside a bracket that ends the text: "... (+3 Dex,
+   * +7 natural)" → "+3 Dex, +7 natural".
+   *
+   * @param {string} text Text.
+   * @returns {string} The bracket's text, or "" when the text does not end with one.
+   */
+  function closingBracket(text) {
+    const t = text.trimEnd();
+    if (!t.endsWith(')')) {
+      return '';
+    }
+    // The first "(" after any earlier ")".
+    const open = t.indexOf('(', t.lastIndexOf(')', t.length - 2) + 1);
+    return open === -1 ? '' : t.slice(open + 1, -1);
+  }
+
+  /**
+   * Splits text on the word "plus" with spaces round it, as
+   * `split(/\s+plus\s+/)` does.
+   *
+   * @param {string} text Text.
+   * @returns {string[]} Parts.
+   */
+  function splitOnPlus(text) {
+    const parts = [];
+    let rest = text;
+    for (let m = /\splus\s/.exec(rest); m; m = /\splus\s/.exec(rest)) {
+      parts.push(rest.slice(0, m.index).trimEnd());
+      rest = rest.slice(m.index + m[0].length).trimStart();
+    }
+    parts.push(rest);
+    return parts;
+  }
+
+  /**
+   * Reads the hp field: "111 (11d6+55 plus 15 false life); regeneration 5".
+   *
+   * @param {string|null} text Field text.
+   * @returns {{hp: number|null, dice: string, extra: string}} Hit points, dice and anything else.
+   */
+  function readHitPoints(text) {
+    const lead = text ? /^\d+/.exec(text) : null;
+    if (!lead) {
+      return { hp: null, dice: '', extra: '' };
+    }
+    let rest = text.slice(lead[0].length).trimStart();
+    let dice = '';
+    const close = rest.startsWith('(') ? rest.indexOf(')') : -1;
+    if (close !== -1) {
+      dice = rest.slice(1, close);
+      rest = rest.slice(close + 1).trimStart();
+    }
+    // "111 (11d6+55 plus 15 false life)": the dice, then anything after "plus".
+    const [hpDice, ...hpPlus] = splitOnPlus(dice);
+    return {
+      hp: Number(lead[0]),
+      dice: hpDice.trim(),
+      extra: [hpPlus.length ? `plus ${hpPlus.join(' plus ')}` : '', rest.trim()]
+        .filter(Boolean)
+        .join(' '),
+    };
+  }
+
+  /**
+   * Reads a skill: "Stealth +10 (+14 in forests)", "Knowledge (arcana) +12".
+   *
+   * @param {string} full Skill text.
+   * @returns {{name: string, bonus: number|null, riders: string}} Skill.
+   */
+  function readSkill(full) {
+    // The first bonus followed by nothing or by a bracket only.
+    for (const m of full.matchAll(/[+-]\d+/g)) {
+      const after = full.slice(m.index + m[0].length).trim();
+      if (after === '' || (after.startsWith('(') && after.endsWith(')'))) {
+        return { name: full.slice(0, m.index).trim(), bonus: Number(m[0]), riders: after };
+      }
+    }
+    return { name: full.trim(), bonus: null, riders: '' };
   }
 
   /**
@@ -15066,7 +15517,7 @@ treasure = other_items_treasure`;
     const ac = readNumber(parts[0]);
     const touchPart = parts.find((p) => /^touch\b/i.test(p));
     const ffPart = parts.find((p) => /^flat-?footed\b/i.test(p));
-    const details = (/\(([^)]*)\)\s*$/.exec(text) || ['', ''])[1];
+    const details = closingBracket(text);
     return {
       ac,
       touch: touchPart ? readNumber(touchPart) : null,
@@ -15104,16 +15555,7 @@ treasure = other_items_treasure`;
     // Defense.
     const ac = readArmourClass(findField(defense, 'AC', { until: ';' }));
     const hpText = findField(defense, 'hp') ?? findField(defense, 'HP');
-    const hpMatch = hpText ? /^(\d+)\s*(?:\(([^)]*)\))?\s*(.*)$/.exec(hpText) : null;
-    // "111 (11d6+55 plus 15 false life)": the dice, then anything after "plus".
-    const [hpDice, ...hpPlus] = (hpMatch?.[2] || '').split(/\s+plus\s+/);
-    const hp = {
-      hp: hpMatch ? Number(hpMatch[1]) : null,
-      dice: hpDice.trim(),
-      extra: [hpPlus.length ? `plus ${hpPlus.join(' plus ')}` : '', hpMatch?.[3]?.trim() || '']
-        .filter(Boolean)
-        .join(' '),
-    };
+    const hp = readHitPoints(hpText);
     const saveLine =
       defense.find((l) => /^Fort\b/.test(l)) || all.find((l) => /^Fort\b/.test(l)) || '';
     const [saveMain, ...saveRest] = splitTopLevel(saveLine, ';');
@@ -15174,11 +15616,7 @@ treasure = other_items_treasure`;
     const skillsText = findField(stats, 'Skills');
     const skills = readItems(skillsText).map(({ name, riders }) => {
       // "Knowledge (arcana) +12" keeps its bracket as part of the name.
-      const full = riders ? `${name} ${riders}` : name;
-      const m = /^(.*?)\s*([+-]\d+)\s*(\(.*\))?\s*$/.exec(full);
-      return m
-        ? { name: m[1].trim(), bonus: Number(m[2]), riders: (m[3] || '').trim() }
-        : { name: full.trim(), bonus: null, riders: '' };
+      return readSkill(riders ? `${name} ${riders}` : name);
     });
     const perception =
       readNumber(perceptionField) ??

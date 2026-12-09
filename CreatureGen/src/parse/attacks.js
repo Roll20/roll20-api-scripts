@@ -14,10 +14,56 @@ import { cleanName, splitOnWord, splitTopLevel } from './text.js';
 
 const NUMBER_WORDS = { two: 2, three: 3, four: 4, five: 5, six: 6, eight: 8 };
 
-// The attack bonus group just before the damage bracket, or at the end.
-// Some copies add the word "melee" or "ranged" after it ("sting +10 melee (1d6+4)").
-const BONUS_GROUP =
-  /([+-]\d+(?:\s*\/\s*[+-]\d+)*)(\s+(?:melee\s+|ranged\s+)?touch)?(?:\s+(?:melee|ranged))?\s*(?=\(|$)/;
+/**
+ * Strips a word from the end of text when a space comes before it.
+ *
+ * @param {string} text Text.
+ * @param {string[]} words Words.
+ * @returns {string|null} The text before the space, or null when it does not end with one of the words.
+ */
+function stripLastWord(text, words) {
+  const word = words.find((w) => text.endsWith(w) && /\s/.test(text[text.length - w.length - 1]));
+  return word ? text.slice(0, -word.length).trimEnd() : null;
+}
+
+/**
+ * Finds the attack bonus group at the end of an attack's text (before its
+ * damage bracket): "+10/+5", "+5 touch", "+10 melee" ("sting +10 melee
+ * (1d6+4)", as some copies write it), "+5 ranged touch".
+ *
+ * @param {string} head Trimmed attack text before the bracket.
+ * @returns {{index: number, bonuses: string, touch: boolean}|null} Where the bonuses start, the bonuses, and whether it is a touch attack.
+ */
+export function findBonusGroup(head) {
+  let rest = stripLastWord(head, ['melee', 'ranged']) ?? head;
+  const touchless = stripLastWord(rest, ['touch']);
+  const touch = touchless !== null;
+  if (touch) {
+    rest = stripLastWord(touchless, ['melee', 'ranged']) ?? touchless;
+  }
+  // Read the bonuses back from the end: "+10", then " / +5" and so on.
+  let start = -1;
+  let at = rest.length;
+  for (;;) {
+    let i = at;
+    while (i > 0 && /\d/.test(rest[i - 1])) {
+      i--;
+    }
+    if (i === at || i === 0 || !'+-'.includes(rest[i - 1])) {
+      break;
+    }
+    start = i - 1;
+    const before = rest.slice(0, start).trimEnd();
+    if (!before.endsWith('/')) {
+      break;
+    }
+    at = before.slice(0, -1).trimEnd().length;
+  }
+  if (start === -1) {
+    return null;
+  }
+  return { index: start, bonuses: rest.slice(start), touch };
+}
 
 /**
  * Reads a damage expression's dice and modifier: "2d6+4", "1d8-1", "5".
@@ -26,7 +72,7 @@ const BONUS_GROUP =
  * @returns {{dice: string, rest: string}|null} Expression and the text after it.
  */
 function readDiceExpression(text) {
-  const m = /^\s*((?:\d+d\d+|\d+)(?:\s*[+-]\s*(?:\d+d\d+|\d+))*)/.exec(text);
+  const m = /^\s*(\d+(?:d\d+)?(?:\s*[+-]\s*\d+(?:d\d+)?)*)/.exec(text);
   if (!m) {
     return null;
   }
@@ -77,11 +123,11 @@ export function readDamage(text) {
     damage.crit = { range: crit.range, multi: crit.multi };
     damage.type = crit.rest.replace(/^[\s,]+/, '').trim();
     // A critical part can also follow the type: "1d6 fire/19-20".
-    const tail = /\s*(\/.*)$/.exec(damage.type);
-    if (tail) {
-      const late = readCritical(tail[1]);
+    const slash = damage.type.indexOf('/');
+    if (slash !== -1) {
+      const late = readCritical(damage.type.slice(slash));
       damage.crit = { range: late.range, multi: late.multi };
-      damage.type = damage.type.slice(0, tail.index).trim();
+      damage.type = damage.type.slice(0, slash).trim();
     }
   } else if (main.trim()) {
     // No dice: the bracket names an effect only ("grab", "swallow whole").
@@ -90,7 +136,7 @@ export function readDamage(text) {
   for (const part of parts) {
     for (const piece of splitOnWord(part, 'and').flatMap((p) => splitTopLevel(p, ','))) {
       const more = readDiceExpression(piece);
-      if (more && /\d+d\d+/.test(more.dice)) {
+      if (more && /\dd\d/.test(more.dice)) {
         damage.extra.push({ dice: more.dice, type: more.rest.trim() });
       } else {
         damage.effects.push(piece.trim());
@@ -98,6 +144,28 @@ export function readDamage(text) {
     }
   }
   return damage;
+}
+
+/**
+ * Reads a bracket to its matching close (or the end of the text).
+ *
+ * @param {string} raw Text.
+ * @param {number} open Index of the "(".
+ * @returns {string} Trimmed text inside the bracket.
+ */
+function bracketText(raw, open) {
+  let depth = 0;
+  for (let i = open; i < raw.length; i++) {
+    if (raw[i] === '(') {
+      depth++;
+    } else if (raw[i] === ')') {
+      depth--;
+      if (depth === 0) {
+        return raw.slice(open + 1, i).trim();
+      }
+    }
+  }
+  return raw.slice(open + 1).trim();
 }
 
 /**
@@ -114,34 +182,17 @@ export function readAttack(text) {
   }
   const open = raw.indexOf('(');
   const head = (open === -1 ? raw : raw.slice(0, open)).trim();
-  let bracket = '';
-  if (open !== -1) {
-    // The damage bracket runs to its matching close.
-    let depth = 0;
-    let end = raw.length;
-    for (let i = open; i < raw.length; i++) {
-      if (raw[i] === '(') {
-        depth++;
-      } else if (raw[i] === ')') {
-        depth--;
-        if (depth === 0) {
-          end = i;
-          break;
-        }
-      }
-    }
-    bracket = raw.slice(open + 1, end).trim();
-  }
+  const bracket = open === -1 ? '' : bracketText(raw, open);
 
   let name = head;
   let bonuses = [];
   let touch = false;
-  const m = BONUS_GROUP.exec(head);
+  const m = findBonusGroup(head);
   // The bonus must follow a name; a leading "+1" is part of the weapon name.
   if (m && m.index > 0) {
     name = head.slice(0, m.index).trim();
-    bonuses = m[1].split('/').map((b) => Number(b.replaceAll(/\s+/g, '')));
-    touch = Boolean(m[2]);
+    bonuses = m.bonuses.split('/').map((b) => Number(b.replaceAll(/\s+/g, '')));
+    touch = m.touch;
   }
 
   let count = 1;

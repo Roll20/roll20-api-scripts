@@ -8,7 +8,7 @@
  */
 export function diceTerms(expr) {
   const text = String(expr || '').replaceAll(/\s+/g, '');
-  if (!/^[+-]?(?:\d+d\d+|\d+)(?:[+-](?:\d+d\d+|\d+))*$/i.test(text)) {
+  if (!/^[+-]?\d+(?:d\d+)?(?:[+-]\d+(?:d\d+)?)*$/i.test(text)) {
     return null;
   }
   const terms = [];

@@ -39,7 +39,7 @@ export function splitOnWord(text, word) {
   let depth = 0;
   let start = 0;
   const s = String(text ?? '');
-  const re = new RegExp(`^\\b${word}\\b`);
+  const re = new RegExp(String.raw`^\b${word}\b`);
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
     if (c === '(' || c === '[') {
@@ -62,7 +62,7 @@ export function splitOnWord(text, word) {
  * @returns {string} Escaped text.
  */
 export function escapeRegExp(text) {
-  return String(text).replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return String(text).replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 }
 
 /**
@@ -78,8 +78,8 @@ export function escapeRegExp(text) {
  * @returns {string|null} Field text (trimmed), or null when absent.
  */
 export function findField(lines, label, { until = ';', anywhere = false } = {}) {
-  const lead = anywhere ? '(?:^|[;,]\\s*|\\s)' : '(?:^|[;,]\\s*)';
-  const re = new RegExp(`${lead}${escapeRegExp(label)}(?![\\w-])`);
+  const lead = anywhere ? String.raw`(?:^|[;,]\s*|\s)` : String.raw`(?:^|[;,]\s*)`;
+  const re = new RegExp(String.raw`${lead}${escapeRegExp(label)}(?![\w-])`);
   for (const line of lines) {
     const m = re.exec(line);
     if (!m) {
@@ -119,11 +119,18 @@ function firstTopLevel(text, separators) {
  * @returns {number|null} The number, or null.
  */
 export function readNumber(text) {
-  const m = /([+-]?)\s*(\d+)/.exec(String(text ?? ''));
-  if (!m) {
+  const s = String(text ?? '');
+  const at = s.search(/\d/);
+  if (at === -1) {
     return null;
   }
-  return Number(`${m[1] === '-' ? '-' : ''}${m[2]}`);
+  const digits = /^\d+/.exec(s.slice(at))[0];
+  // A sign may stand before the number, with spaces between: "- 5".
+  let k = at;
+  while (k > 0 && /\s/.test(s[k - 1])) {
+    k--;
+  }
+  return Number((s[k - 1] === '-' ? '-' : '') + digits);
 }
 
 /**

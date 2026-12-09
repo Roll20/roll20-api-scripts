@@ -7,6 +7,8 @@
 // long lines; the parser wants one entry per line, so wrapped lines are
 // joined to the line they belong to.
 
+import { readLevelStart } from './levels.js';
+
 // Heading text (lower case, without trailing punctuation) to section key.
 const HEADINGS = {
   defense: 'defense',
@@ -40,11 +42,12 @@ export const SECTION_KEYS = [
  * @returns {string|null} Section key, or null.
  */
 export function headingKey(line) {
-  const text = line
-    .toLowerCase()
-    .replace(/[:.\s]+$/, '')
-    .trim();
-  return HEADINGS[text] || null;
+  const text = line.toLowerCase();
+  let end = text.length;
+  while (end > 0 && /[:.\s]/.test(text[end - 1])) {
+    end--;
+  }
+  return HEADINGS[text.slice(0, end).trim()] || null;
 }
 
 // Labels that start a line of their own in each section. A line starting with
@@ -103,20 +106,13 @@ const LINE_LABELS = [
   'Source',
 ];
 
-const LABEL_START = new RegExp(
-  `^(?:${LINE_LABELS.map((l) => l.replaceAll(/[.*+?^${}()|[\]\\-]/g, '\\$&')).join('|')})\\b`
-);
-
-// A spell level line: "3rd—", "0 (at will)—", "At will—", "1/day—", "Constant—".
-// A hyphen counts as the dash only when no digit follows, so "1-2 brown
-// bears" is not a level.
-const SPELL_LEVEL_START =
-  /^(?:\d+(?:st|nd|rd|th)?|0|at will|constant|\d+\/(?:day|week|month|year|hour|round|minute)|1\/[a-z]+|\d+ (?:rounds?|minutes?|hours?)\/day)(?:\s*\([^)]*\))?\s*(?:—|-(?!\d))/i;
+const escapeLabel = (l) => l.replaceAll(/[.*+?^${}()|[\]\\-]/g, String.raw`\$&`);
+const LABEL_START = new RegExp(String.raw`^(?:${LINE_LABELS.map(escapeLabel).join('|')})\b`);
 
 // A spell block heading, with or without a class before it:
 // "Sorcerer Spells Known (CL 8th)", "Domain Spell-Like Abilities (CL 6th)".
 const SPELL_BLOCK_START =
-  /^[A-Za-z' ()-]{0,40}?\b(?:Spell-Like Abilities|Spells Known|Spells Prepared|Extracts Prepared|Psychic Magic)\b/i;
+  /^[a-z' ()-]{0,40}?\b(?:Spell-Like Abilities|Spells Known|Spells Prepared|Extracts Prepared|Psychic Magic)\b/i;
 
 // The name line: "Succubus CR 7".
 const NAME_CR = /\bCR\s+(?:\d+\/\d+|\d+|—|-)\s*(?:\/\s*MR\s*\d+)?$/;
@@ -135,7 +131,7 @@ function startsEntry(line, section) {
   if (
     headingKey(line) ||
     LABEL_START.test(line) ||
-    SPELL_LEVEL_START.test(line) ||
+    readLevelStart(line, true) !== null ||
     SPELL_BLOCK_START.test(line)
   ) {
     return true;
@@ -188,41 +184,65 @@ export function splitSections(lines) {
       continue;
     }
     const list = sections[current];
-    const previous = list.length ? list[list.length - 1] : null;
-    const label = (line.match(LABEL_START) || [''])[0];
-    if (label) {
-      lastLabel = label;
-    }
+    const previous = list.length ? list.at(-1) : null;
+    lastLabel = LABEL_START.exec(line)?.[0] || lastLabel;
     // The header holds free text (name, flavour, class lines) before Init.
     const freeText = current === 'header' && !headerDone && !/\bInit\b/.test(list.join('\n'));
-    // In the free text a line is only a wrapped tail when it plainly carries
-    // on: the line before ends with a comma or open bracket, or this one
-    // starts in lower case ("CE Medium outsider (chaotic, demon, evil," /
-    // "extraplanar)").
-    const continues =
-      previous !== null &&
-      (freeText
-        ? !startsEntry(line, current) &&
-          !NAME_CR.test(line) &&
-          (/[,(]$|\b(?:and|or)$/.test(previous) || /^[a-z)]/.test(line))
-        : !startsEntry(line, current));
-    if (continues) {
-      if (
-        current === 'offense' &&
-        (lastLabel === 'Melee' || lastLabel === 'Ranged') &&
-        isAttackLine(line) &&
-        !/[,(]$|\b(?:and|or|plus)$/.test(previous)
-      ) {
-        list[list.length - 1] = `${previous} or ${line}`;
-      } else if (/[a-z]-$/.test(previous) && /^[a-z]/.test(line)) {
-        // A word broken with a hyphen at the end of a PDF line: "fire-" "ball".
-        list[list.length - 1] = `${previous.slice(0, -1)}${line}`;
-      } else {
-        list[list.length - 1] = `${previous} ${line}`;
-      }
-      continue;
+    if (previous !== null && continues(line, previous, current, freeText)) {
+      list[list.length - 1] = joinLines(previous, line, current, lastLabel);
+    } else {
+      list.push(line);
     }
-    list.push(line);
   }
   return { sections, order };
+}
+
+/**
+ * Says whether a line carries on the line before it.
+ *
+ * @param {string} line Line.
+ * @param {string} previous The line before.
+ * @param {string} section Section key.
+ * @param {boolean} freeText The header's free text, before Init.
+ * @returns {boolean} True for a wrapped tail.
+ */
+function continues(line, previous, section, freeText) {
+  if (startsEntry(line, section)) {
+    return false;
+  }
+  if (!freeText) {
+    return true;
+  }
+  // In the free text a line is only a wrapped tail when it plainly carries
+  // on: the line before ends with a comma or open bracket, or this one
+  // starts in lower case ("CE Medium outsider (chaotic, demon, evil," /
+  // "extraplanar)").
+  return !NAME_CR.test(line) && (/[,(]$|\b(?:and|or)$/.test(previous) || /^[a-z)]/.test(line));
+}
+
+/**
+ * Joins a wrapped line onto the line before it. In the offense section a
+ * separate attack line after Melee or Ranged is joined with " or ", as an
+ * alternative attack.
+ *
+ * @param {string} previous The line before.
+ * @param {string} line Wrapped line.
+ * @param {string} section Section key.
+ * @param {string} lastLabel The last line label seen.
+ * @returns {string} The joined line.
+ */
+function joinLines(previous, line, section, lastLabel) {
+  if (
+    section === 'offense' &&
+    (lastLabel === 'Melee' || lastLabel === 'Ranged') &&
+    isAttackLine(line) &&
+    !/[,(]$|\b(?:and|or|plus)$/.test(previous)
+  ) {
+    return `${previous} or ${line}`;
+  }
+  if (/[a-z]-$/.test(previous) && /^[a-z]/.test(line)) {
+    // A word broken with a hyphen at the end of a PDF line: "fire-" "ball".
+    return previous.slice(0, -1) + line;
+  }
+  return `${previous} ${line}`;
 }

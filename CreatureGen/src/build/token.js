@@ -10,11 +10,70 @@ import { darkvision } from './fields.js';
  * @returns {number} Feet, 0 when there is none.
  */
 export function spaceFeet(space) {
-  const m = /(\d+)?(?:\s*-?\s*(\d+)\/(\d+))?\s*(?:ft|feet|')/i.exec(String(space || ''));
-  if (!m || (!m[1] && !m[2])) {
+  const text = String(space || '');
+  const unit = /ft|feet|'/i.exec(text);
+  if (!unit) {
     return 0;
   }
-  return (m[1] ? Number(m[1]) : 0) + (m[2] ? Number(m[2]) / Number(m[3]) : 0);
+  // Read the number back from the unit: "10", "2-1/2", "2 1/2" or "1/2".
+  const last = trailingDigits(text.slice(0, unit.index).trimEnd());
+  if (!last.digits) {
+    return 0;
+  }
+  const top = last.before.endsWith('/') ? trailingDigits(last.before.slice(0, -1)) : null;
+  if (!top?.digits) {
+    return Number(last.digits);
+  }
+  const { whole, numerator } = splitWhole(top.before, top.digits);
+  return (whole ? Number(whole) : 0) + Number(numerator) / Number(last.digits);
+}
+
+/**
+ * Splits the digits at the end of text from the text before them.
+ *
+ * @param {string} text Text.
+ * @returns {{digits: string, before: string}} The digits ('' for none) and the rest.
+ */
+function trailingDigits(text) {
+  let i = text.length;
+  while (i > 0 && text[i - 1] >= '0' && text[i - 1] <= '9') {
+    i--;
+  }
+  return { digits: text.slice(i), before: text.slice(0, i) };
+}
+
+/**
+ * Finds the whole number before a fraction's numerator: "2-1/2", "2 1/2".
+ * With nothing between them ("21/2", a lost hyphen) the last digit is the
+ * numerator, as 1.32 read it.
+ *
+ * @param {string} before Text before the numerator.
+ * @param {string} numerator The numerator's digits.
+ * @returns {{whole: string, numerator: string}} Whole number ('' for none) and numerator.
+ */
+function splitWhole(before, numerator) {
+  // The numerator's digits run back to the first non-digit, so only a gap
+  // can stand between it and a whole number.
+  if (!/[\s-]$/.test(before)) {
+    return leadingSplit(numerator);
+  }
+  // Up to one hyphen between spaces: "2 - 1/2".
+  const trimmed = before.trimEnd();
+  const dashless = trimmed.endsWith('-') ? trimmed.slice(0, -1).trimEnd() : trimmed;
+  return { whole: trailingDigits(dashless).digits, numerator };
+}
+
+/**
+ * Splits a numerator with no gap before it: "21" → whole 2, numerator 1.
+ *
+ * @param {string} numerator The numerator's digits.
+ * @returns {{whole: string, numerator: string}} Whole number and numerator.
+ */
+function leadingSplit(numerator) {
+  if (numerator.length < 2) {
+    return { whole: '', numerator };
+  }
+  return { whole: numerator.slice(0, -1), numerator: numerator.slice(-1) };
 }
 
 /**

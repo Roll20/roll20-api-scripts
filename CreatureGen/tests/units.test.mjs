@@ -11,7 +11,8 @@ import { parseCommand } from '../src/commands.js';
 import { diceTerms } from '../src/dice.js';
 import { checkSetting, dropLegacyState, migrateState } from '../src/state.js';
 import { critExtra, inlineOrder, withBonus } from '../src/roll.js';
-import { readAttackLine } from '../src/parse/attacks.js';
+import { findBonusGroup, readAttackLine } from '../src/parse/attacks.js';
+import { readLevelLine, readLevelStart } from '../src/parse/levels.js';
 import { ruleLink } from '../src/cards.js';
 import { fieldValue } from '../src/build/fields.js';
 import { parseStatblock } from '../src/parse/index.js';
@@ -133,6 +134,42 @@ describe('input', () => {
   });
 });
 
+describe('parser pieces', () => {
+  it('finds the bonus group at the end of an attack', () => {
+    assert.deepEqual(findBonusGroup('longsword +10/+5'), {
+      index: 10,
+      bonuses: '+10/+5',
+      touch: false,
+    });
+    assert.deepEqual(findBonusGroup('touch +5 ranged touch'), {
+      index: 6,
+      bonuses: '+5',
+      touch: true,
+    });
+    assert.deepEqual(findBonusGroup('sting +10 melee'), { index: 6, bonuses: '+10', touch: false });
+    assert.deepEqual(findBonusGroup('+1 longsword +9 / +4'), {
+      index: 13,
+      bonuses: '+9 / +4',
+      touch: false,
+    });
+    assert.equal(findBonusGroup('swarm'), null);
+    assert.equal(findBonusGroup('claw +5 melee melee'), null);
+  });
+  it('reads spell level lines', () => {
+    assert.deepEqual(readLevelLine('0 (at will)—bleed (DC 13)'), {
+      label: '0 (at will)',
+      spells: 'bleed (DC 13)',
+    });
+    assert.deepEqual(readLevelLine('1/day-dominate person'), {
+      label: '1/day',
+      spells: 'dominate person',
+    });
+    assert.equal(readLevelLine('1-2 brown bears'), null);
+    assert.equal(readLevelStart('1/bloodrage—x'), null);
+    assert.deepEqual(readLevelStart('1/bloodrage—x', true), { label: '1/bloodrage', rest: 'x' });
+  });
+});
+
 describe('links', () => {
   it('links a metamagic spell to the spell itself, and keeps real names', () => {
     assert.match(ruleLink('maximized fireball', 'spell', 'aon'), /ItemName=fireball"/);
@@ -149,6 +186,10 @@ describe('tokens', () => {
     assert.equal(spaceFeet('2-1/2 ft.'), 2.5);
     assert.equal(spaceFeet('1/2 ft.'), 0.5);
     assert.equal(spaceFeet(''), 0);
+    assert.equal(spaceFeet('2 1/2 ft.'), 2.5);
+    assert.equal(spaceFeet('21/2 ft.'), 2.5);
+    assert.equal(spaceFeet('5 ft. (10 ft. with bite)'), 5);
+    assert.equal(spaceFeet('large'), 0);
   });
   it('sizes from space, else from size', () => {
     assert.equal(squaresFor({ space: '15 ft.', size: 'Large' }), 3);
