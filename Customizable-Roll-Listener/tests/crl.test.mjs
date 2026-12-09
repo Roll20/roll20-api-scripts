@@ -1,9 +1,14 @@
 // End-to-end tests: the built CRL.js running in a stubbed Roll20 sandbox.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { createSandbox, dice, inlineRoll } from './roll20-stub.mjs';
+
+const VERSION = JSON.parse(
+  readFileSync(new URL('../script.json', import.meta.url), 'utf8')
+).version;
 
 /**
  * Compares values made inside the sandbox (another realm) with plain ones.
@@ -71,7 +76,7 @@ test('startup creates the store character, handouts and greets the GM', () => {
     'Customizable Roll Listener - Help',
   ]);
   assert.match(game.chat[0].text, /Customizable Roll Listener is ready/);
-  assert.ok(game.logs.some((l) => l.includes('-=> Customizable Roll Listener v2.1.0')));
+  assert.ok(game.logs.some((l) => l.includes(`-=> Customizable Roll Listener v${VERSION}`)));
   assertNoRawKeys(game);
 });
 
