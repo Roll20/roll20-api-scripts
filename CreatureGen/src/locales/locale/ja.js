@@ -27,6 +27,7 @@ export default {
     resize: 'トークンをクリーチャーのサイズに合わせる',
     vision: 'トークンに視覚を与える',
     defaultToken: 'デフォルト・トークンに設定',
+    shareJournals: '同じ名前のトークン',
     rollsTo: 'ロールの送り先',
     cardStyle: '攻撃カード',
     critConfirm: 'クリティカル確定ロールを行う',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: '平均値（記載どおり）',
       roll: 'トークンごとにロール',
+    },
+    shareJournals: {
+      match: 'データ・ブロックが一致すれば共有',
+      name: '名前ごとに 1 つのジャーナル',
+      never: 'トークンごとにジャーナル',
     },
     rollsTo: {
       gm: 'GM',
@@ -104,6 +110,9 @@ export default {
     values: '値 {count} 個',
     noValues: 'データ・ブロックを読み取りました。CGen_ 属性だけが書き込まれます',
     empty: '空欄 {count} 個（データ・ブロックにない）',
+    wouldMake: 'インポートするとジャーナルを作成します',
+    wouldJoin: 'インポートするとジャーナル「{name}」にリンクします',
+    wouldJoinDiffers: 'インポートするとジャーナル「{name}」にリンクします（データ・ブロックが異なります）',
     moreTokens: 'ほかに {count} 個のトークン：レポート全文を見てください。',
     skipped: 'シートにない技能 {count} 個はそのまま',
     changes: '更新すると {count} 個が変わります',
@@ -234,6 +243,10 @@ export default {
     legacyState: 'CreatureGen 1.32 が残した設定を削除しました。カードのデザインは設定項目になりました。',
     addedToTurnOrder: 'ターン順に追加：{count}。',
     importSummary: '作成または更新：{made}。失敗：{failed}。',
+    importSummaryLinked: '作成：{made}。既存のジャーナルにリンク：{linked}。失敗：{failed}。',
+    linked: '（既存のジャーナルにリンク）',
+    linkedDiffers:
+      'このトークンのデータ・ブロックはジャーナルのものと異なるため、使われませんでした。ジャーナルを変更するには、その GM メモのデータ・ブロックを編集してから更新してください。',
     updated: '（更新）',
     unnamedToken: '名前のないトークン',
     legacyDesign:
@@ -324,6 +337,8 @@ export default {
         'トークンを選択して !creaturegen と入力します。',
         'トークンの能力を使います：イニシ、頑健、反応、意志、攻撃、技能、呪文、特殊。',
       ],
+      shared:
+        '複数のトークンを選択すると、まとめてインポートできます。同じクリーチャーのトークンは 1 つのジャーナルを共有し、ヒット・ポイントはトークンごとに持ちます。共有ジャーナルを更新すると、そのすべてのトークンに反映されます。ジャーナルの共有方法は設定の「同じ名前のトークン」で変えられます。',
     },
     statblocks: {
       title: 'データ・ブロック',
@@ -370,6 +385,8 @@ export default {
         resize: 'クリーチャーの接敵面またはサイズからトークンの大きさを決めます。',
         vision: 'トークンに視覚を与え、感覚に暗視があれば暗視も与えます。',
         defaultToken: 'トークンをジャーナルのデフォルト・トークンとして保存します。',
+        shareJournals:
+          '同じクリーチャーのトークンが 1 つのジャーナルを共有するかどうか。match：名前とデータ・ブロックが一致するとき。name：名前ごとに 1 つのジャーナル。最初のジャーナルが残り、別のデータ・ブロックを持つトークンはそれを元に設定されます。never：トークンごとにジャーナル。',
         rollsTo: 'ロールを GM に秘密で送るか、全員に表示するか。',
         cardStyle: '詳細な攻撃カードか、攻撃ごとに 1 行か。',
         critConfirm: 'クリティカル可能域で確定ロールを行います。',

@@ -27,6 +27,7 @@ export default {
     resize: 'Velikost žetonů podle tvora',
     vision: 'Dát žetonům vidění',
     defaultToken: 'Nastavit výchozí žeton',
+    shareJournals: 'Žetony se stejným jménem',
     rollsTo: 'Hody vidí',
     cardStyle: 'Karty útoků',
     critConfirm: 'Házet potvrzení kritických zásahů',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Průměr (jak je uvedeno)',
       roll: 'Hodit pro každý žeton',
+    },
+    shareJournals: {
+      match: 'Sdílet, když se statblok shoduje',
+      name: 'Jeden deník na jméno',
+      never: 'Deník pro každý žeton',
     },
     rollsTo: {
       gm: 'PJ',
@@ -104,6 +110,9 @@ export default {
     values: '{count} hodnot',
     noValues: 'statblok přečten; zapsaly by se jen atributy CGen_',
     empty: '{count} prázdných (nejsou ve statbloku)',
+    wouldMake: 'import by vytvořil deník',
+    wouldJoin: 'import by ho propojil s deníkem {name}',
+    wouldJoinDiffers: 'import by ho propojil s deníkem {name}, jehož statblok se liší',
     moreTokens: 'A ještě {count} žetonů: viz úplná zpráva.',
     skipped: '{count} dovedností, které nemá, ponecháno beze změny',
     changes: 'aktualizace by změnila {count}',
@@ -234,6 +243,10 @@ export default {
     legacyState: 'Nastavení, která zanechal CreatureGen 1.32, byla odstraněna. Vzhled karet je nyní nastavením.',
     addedToTurnOrder: 'Přidáno do pořadí tahů: {count}.',
     importSummary: 'Vytvořeno nebo aktualizováno: {made}. Selhalo: {failed}.',
+    importSummaryLinked: 'Vytvořeno: {made}. Propojeno s existujícím deníkem: {linked}. Selhalo: {failed}.',
+    linked: '(propojeno s existujícím deníkem)',
+    linkedDiffers:
+      'Statblok tohoto žetonu se liší od statbloku deníku, proto nebyl použit. Chcete-li deník změnit, upravte statblok v jeho poznámkách PJ a deník aktualizujte.',
     updated: '(aktualizováno)',
     unnamedToken: 'Nepojmenovaný žeton',
     legacyDesign:
@@ -324,6 +337,8 @@ export default {
         'Vyberte žeton a napište !creaturegen.',
         'Používejte schopnosti žetonu: Inic, Odol, Refl, Vůle, Útoky, Dovednosti, Kouzla a Zvláštní.',
       ],
+      shared:
+        'Vyberte více žetonů a importujte je všechny najednou. Žetony stejného tvora sdílejí jeden deník a každý si ponechá vlastní životy. Aktualizace sdíleného deníku ho změní pro všechny jeho žetony. Jak se deníky sdílejí, změníte v nastavení pod položkou Žetony se stejným jménem.',
     },
     statblocks: {
       title: 'Statbloky',
@@ -370,6 +385,8 @@ export default {
         resize: 'Určí velikost žetonu podle prostoru nebo velikosti tvora.',
         vision: 'Dá žetonu vidění, s viděním ve tmě podle jeho smyslů.',
         defaultToken: 'Uloží žeton jako výchozí žeton deníku.',
+        shareJournals:
+          'Zda žetony stejného tvora sdílejí jeden deník. match: když se shoduje jméno i statblok. name: jeden deník na jméno; ponechá se první deník a žeton s jiným statblokem se nastaví podle něj. never: deník pro každý žeton.',
         rollsTo: 'Zda se hody šeptají PJ, nebo se ukazují všem.',
         cardStyle: 'Úplné karty útoků, nebo jeden řádek na útok.',
         critConfirm: 'Při hrozbě kritického zásahu hodí potvrzení.',

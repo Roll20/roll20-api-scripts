@@ -27,6 +27,7 @@ export default {
     resize: 'Tokens op wezengrootte',
     vision: 'Tokens zicht geven',
     defaultToken: 'Standaardtoken instellen',
+    shareJournals: 'Tokens met dezelfde naam',
     rollsTo: 'Worpen gaan naar',
     cardStyle: 'Aanvalskaarten',
     critConfirm: 'Kritieke bevestigingen werpen',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Gemiddeld (zoals geschreven)',
       roll: 'Werpen per token',
+    },
+    shareJournals: {
+      match: 'Delen als het statblok overeenkomt',
+      name: 'Eén personage per naam',
+      never: 'Een personage voor elke token',
     },
     rollsTo: {
       gm: 'De GM',
@@ -104,6 +110,10 @@ export default {
     values: '{count} waarden',
     noValues: 'statblok gelezen; alleen de CGen_-attributen zouden worden geschreven',
     empty: '{count} leeg (niet in het statblok)',
+    wouldMake: 'een import zou een personage maken',
+    wouldJoin: 'een import zou hem koppelen aan het personage {name}',
+    wouldJoinDiffers:
+      'een import zou hem koppelen aan het personage {name}, waarvan het statblok afwijkt',
     moreTokens: 'En nog {count} tokens: zie het volledige rapport.',
     skipped: '{count} ontbrekende vaardigheden ongemoeid gelaten',
     changes: 'een update zou er {count} wijzigen',
@@ -235,6 +245,11 @@ export default {
       'Instellingen van CreatureGen 1.32 zijn verwijderd. Kaartontwerpen zijn nu een instelling.',
     addedToTurnOrder: 'Toegevoegd aan de beurtvolgorde: {count}.',
     importSummary: 'Gemaakt of bijgewerkt: {made}. Mislukt: {failed}.',
+    importSummaryLinked:
+      'Gemaakt: {made}. Gekoppeld aan een bestaand personage: {linked}. Mislukt: {failed}.',
+    linked: '(gekoppeld aan het bestaande personage)',
+    linkedDiffers:
+      'Het statblok van deze token wijkt af van dat van het personage en is daarom niet gebruikt. Om het personage te wijzigen, bewerk je het statblok in de GM-notities ervan en werk je het bij.',
     updated: '(bijgewerkt)',
     unnamedToken: 'Naamloze token',
     legacyDesign:
@@ -325,6 +340,8 @@ export default {
         'Selecteer de token en typ !creaturegen.',
         'Gebruik de vermogens van de token: Init, Taai, Refl, Wil, Aanvallen, Vaardigheden, Spreuken en Speciaal.',
       ],
+      shared:
+        'Selecteer meerdere tokens om ze allemaal tegelijk te importeren. Tokens voor hetzelfde wezen delen één personage, en elke token houdt zijn eigen levenspunten. Als je een gedeeld personage bijwerkt, verandert het voor al zijn tokens. De instelling Tokens met dezelfde naam bepaalt hoe personages worden gedeeld.',
     },
     statblocks: {
       title: 'Statblokken',
@@ -371,6 +388,8 @@ export default {
         resize: 'Bepaalt de grootte van de token op basis van de ruimte of grootte van het wezen.',
         vision: 'Geeft de token zicht, met duisterzicht uit de zintuigen.',
         defaultToken: 'Slaat de token op als standaardtoken van het personage.',
+        shareJournals:
+          'Of tokens voor hetzelfde wezen één personage delen. match: als de naam en het statblok overeenkomen. name: één personage per naam; het eerste personage blijft behouden, en een token met een ander statblok wordt op basis daarvan ingericht. never: een personage voor elke token.',
         rollsTo: 'Of worpen naar de GM worden gefluisterd of aan iedereen worden getoond.',
         cardStyle: 'Volledige aanvalskaarten, of één regel per aanval.',
         critConfirm: 'Werpt een bevestiging bij een kritieke dreiging.',

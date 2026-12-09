@@ -27,6 +27,7 @@ export default {
     resize: 'Ajustar las fichas al tamaño de la criatura',
     vision: 'Dar visión a las fichas',
     defaultToken: 'Fijar la ficha predeterminada',
+    shareJournals: 'Fichas con el mismo nombre',
     rollsTo: 'Las tiradas van a',
     cardStyle: 'Tarjetas de ataque',
     critConfirm: 'Tirar confirmaciones de crítico',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Media (como está escrito)',
       roll: 'Tirar para cada ficha',
+    },
+    shareJournals: {
+      match: 'Compartir si el bloque coincide',
+      name: 'Una entrada por nombre',
+      never: 'Una entrada para cada ficha',
     },
     rollsTo: {
       gm: 'El DJ',
@@ -104,6 +110,10 @@ export default {
     values: '{count} valores',
     noValues: 'bloque de estadísticas leído; solo se escribirían los atributos CGen_',
     empty: '{count} vacíos (no están en el bloque de estadísticas)',
+    wouldMake: 'una importación crearía una entrada del diario',
+    wouldJoin: 'una importación la vincularía a la entrada {name}',
+    wouldJoinDiffers:
+      'una importación la vincularía a la entrada {name}, cuyo bloque de estadísticas es distinto',
     moreTokens: 'Y {count} fichas más: consulta el informe completo.',
     skipped: '{count} habilidades que no tiene, sin tocar',
     changes: 'una actualización cambiaría {count}',
@@ -235,6 +245,11 @@ export default {
       'Se han eliminado los ajustes que dejó CreatureGen 1.32. Los diseños de tarjeta ahora son un ajuste.',
     addedToTurnOrder: 'Añadidas al orden de turno: {count}.',
     importSummary: 'Creadas o actualizadas: {made}. Fallidas: {failed}.',
+    importSummaryLinked:
+      'Creadas: {made}. Vinculadas a una entrada existente: {linked}. Fallidas: {failed}.',
+    linked: '(vinculada a la entrada existente)',
+    linkedDiffers:
+      'El bloque de estadísticas de esta ficha es distinto del de la entrada del diario, así que no se ha usado. Para cambiar la entrada, edita el bloque de estadísticas en sus notas del DJ y actualízala.',
     updated: '(actualizada)',
     unnamedToken: 'Ficha sin nombre',
     legacyDesign:
@@ -326,6 +341,8 @@ export default {
         'Selecciona la ficha y escribe !creaturegen.',
         'Usa las acciones de la ficha: Inic, Fort, Ref, Vol, Ataques, Habilidades, Conjuros y Especiales.',
       ],
+      shared:
+        'Selecciona varias fichas para importarlas todas a la vez. Las fichas de una misma criatura comparten una sola entrada del diario, y cada una conserva sus propios puntos de golpe. Actualizar una entrada compartida la cambia para todas sus fichas. El ajuste «Fichas con el mismo nombre» cambia cómo se comparten las entradas.',
     },
     statblocks: {
       title: 'Bloques de estadísticas',
@@ -372,6 +389,8 @@ export default {
         resize: 'Ajusta la ficha al espacio o al tamaño de la criatura.',
         vision: 'Da visión a la ficha, con visión en la oscuridad según sus sentidos.',
         defaultToken: 'Guarda la ficha como ficha predeterminada de la entrada del diario.',
+        shareJournals:
+          'Si las fichas de una misma criatura comparten una sola entrada del diario. match: cuando el nombre y el bloque de estadísticas coinciden. name: una entrada por nombre; se conserva la primera entrada y una ficha con otro bloque de estadísticas se prepara a partir de ella. never: una entrada para cada ficha.',
         rollsTo: 'Si las tiradas se susurran al DJ o se muestran a todos.',
         cardStyle: 'Tarjetas de ataque completas o una línea por ataque.',
         critConfirm: 'Tira una confirmación ante una amenaza de crítico.',

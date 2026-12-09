@@ -27,6 +27,7 @@ export default {
     resize: 'Ajustar tokens ao tamanho da criatura',
     vision: 'Dar visão aos tokens',
     defaultToken: 'Definir o token padrão',
+    shareJournals: 'Tokens com o mesmo nome',
     rollsTo: 'Rolagens vão para',
     cardStyle: 'Cartões de ataque',
     critConfirm: 'Rolar confirmações de crítico',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Média (como está escrito)',
       roll: 'Rolar para cada token',
+    },
+    shareJournals: {
+      match: 'Compartilhar se o bloco de estatísticas for igual',
+      name: 'Um diário por nome',
+      never: 'Um diário para cada token',
     },
     rollsTo: {
       gm: 'O Mestre',
@@ -104,6 +110,10 @@ export default {
     values: '{count} valores',
     noValues: 'bloco de estatísticas lido; só os atributos CGen_ seriam gravados',
     empty: '{count} vazios (não estão no bloco de estatísticas)',
+    wouldMake: 'uma importação criaria um diário',
+    wouldJoin: 'uma importação vincularia o token ao diário {name}',
+    wouldJoinDiffers:
+      'uma importação vincularia o token ao diário {name}, cujo bloco de estatísticas é diferente',
     moreTokens: 'E mais {count} tokens: veja o relatório completo.',
     skipped: '{count} perícias que ela não tem, mantidas como estão',
     changes: 'uma atualização mudaria {count}',
@@ -235,6 +245,11 @@ export default {
       'As configurações deixadas pelo CreatureGen 1.32 foram removidas. Os designs de cartão agora são uma configuração.',
     addedToTurnOrder: 'Adicionados à ordem de turno: {count}.',
     importSummary: 'Criados ou atualizados: {made}. Com falha: {failed}.',
+    importSummaryLinked:
+      'Criados: {made}. Vinculados a um diário existente: {linked}. Com falha: {failed}.',
+    linked: '(vinculado ao diário existente)',
+    linkedDiffers:
+      'O bloco de estatísticas deste token é diferente do bloco do diário, então ele não foi usado. Para mudar o diário, edite o bloco de estatísticas nas notas do Mestre e atualize-o.',
     updated: '(atualizado)',
     unnamedToken: 'Token sem nome',
     legacyDesign:
@@ -326,6 +341,8 @@ export default {
         'Selecione o token e digite !creaturegen.',
         'Use as ações do token: Inic, Fort, Ref, Von, Ataques, Perícias, Magias e Especiais.',
       ],
+      shared:
+        'Selecione vários tokens para importar todos de uma vez. Os tokens da mesma criatura compartilham um único diário, e cada um mantém seus próprios pontos de vida. Atualizar um diário compartilhado o altera para todos os seus tokens. A configuração “Tokens com o mesmo nome” muda como os diários são compartilhados.',
     },
     statblocks: {
       title: 'Blocos de estatísticas',
@@ -372,6 +389,8 @@ export default {
         resize: 'Ajusta o tamanho do token pelo espaço ou tamanho da criatura.',
         vision: 'Dá visão ao token, com visão no escuro a partir dos sentidos dele.',
         defaultToken: 'Salva o token como token padrão do diário.',
+        shareJournals:
+          'Se os tokens da mesma criatura compartilham um único diário. match: quando o nome e o bloco de estatísticas são iguais. name: um diário por nome; o primeiro diário é mantido, e um token com outro bloco de estatísticas é configurado a partir dele. never: um diário para cada token.',
         rollsTo: 'Se as rolagens são sussurradas para o Mestre ou mostradas a todos.',
         cardStyle: 'Cartões de ataque completos ou uma linha por ataque.',
         critConfirm: 'Rola uma confirmação numa ameaça de crítico.',

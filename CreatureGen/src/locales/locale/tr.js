@@ -27,6 +27,7 @@ export default {
     resize: 'Token’ları yaratığa göre boyutlandır',
     vision: 'Token’lara görüş ver',
     defaultToken: 'Varsayılan token’ı ayarla',
+    shareJournals: 'Aynı adlı token’lar',
     rollsTo: 'Zarlar kime gider',
     cardStyle: 'Saldırı kartları',
     critConfirm: 'Kritik doğrulama zarı at',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Ortalama (yazıldığı gibi)',
       roll: 'Her token için zar at',
+    },
+    shareJournals: {
+      match: 'İstatistik bloğu eşleşirse paylaş',
+      name: 'Her ad için bir günlük kaydı',
+      never: 'Her token için bir günlük kaydı',
     },
     rollsTo: {
       gm: 'GM',
@@ -104,6 +110,10 @@ export default {
     values: '{count} değer',
     noValues: 'istatistik bloğu okundu; yalnızca CGen_ öznitelikleri yazılırdı',
     empty: '{count} boş (istatistik bloğunda yok)',
+    wouldMake: 'bir içe aktarma bir günlük kaydı oluştururdu',
+    wouldJoin: 'bir içe aktarma onu {name} günlük kaydına bağlardı',
+    wouldJoinDiffers:
+      'bir içe aktarma onu istatistik bloğu farklı olan {name} günlük kaydına bağlardı',
     moreTokens: 'Ve {count} token daha: tam rapora bakın.',
     skipped: 'sayfada olmayan {count} beceri olduğu gibi bırakıldı',
     changes: 'bir güncelleme {count} değeri değiştirirdi',
@@ -234,6 +244,11 @@ export default {
     legacyState: 'CreatureGen 1.32’den kalan ayarlar kaldırıldı. Kart tasarımları artık bir ayardır.',
     addedToTurnOrder: 'Sıra düzenine eklendi: {count}.',
     importSummary: 'Oluşturulan veya güncellenen: {made}. Başarısız: {failed}.',
+    importSummaryLinked:
+      'Oluşturulan: {made}. Var olan bir günlük kaydına bağlanan: {linked}. Başarısız: {failed}.',
+    linked: '(var olan günlük kaydına bağlandı)',
+    linkedDiffers:
+      'Bu token’ın istatistik bloğu günlük kaydınınkinden farklı, bu yüzden kullanılmadı. Günlük kaydını değiştirmek için GM notlarındaki istatistik bloğunu düzenleyin ve kaydı güncelleyin.',
     updated: '(güncellendi)',
     unnamedToken: 'Adsız token',
     legacyDesign:
@@ -324,6 +339,8 @@ export default {
         'Token’ı seçin ve !creaturegen yazın.',
         'Token’ın yeteneklerini kullanın: İnis, Day, Ref, İrade, Saldırılar, Beceriler, Büyüler ve Özel.',
       ],
+      shared:
+        'Hepsini bir kerede içe aktarmak için birkaç token seçin. Aynı yaratığın token’ları tek bir günlük kaydını paylaşır ve her biri kendi can puanını korur. Paylaşılan bir günlük kaydını güncellemek onu tüm token’ları için değiştirir. Ayarlardaki “Aynı adlı token’lar” günlük kayıtlarının nasıl paylaşılacağını belirler.',
     },
     statblocks: {
       title: 'İstatistik blokları',
@@ -370,6 +387,8 @@ export default {
         resize: 'Token’ı yaratığın alanına veya boyutuna göre boyutlandırır.',
         vision: 'Token’a duyularından gelen karanlık görüşle birlikte görüş verir.',
         defaultToken: 'Token’ı günlük kaydının varsayılan token’ı olarak kaydeder.',
+        shareJournals:
+          'Aynı yaratığın token’larının tek bir günlük kaydını paylaşıp paylaşmayacağı. match: ad ve istatistik bloğu eşleştiğinde. name: her ad için bir günlük kaydı; ilk günlük kaydı korunur ve istatistik bloğu farklı olan bir token ondan ayarlanır. never: her token için bir günlük kaydı.',
         rollsTo: 'Zarların GM’e fısıldanması ya da herkese gösterilmesi.',
         cardStyle: 'Tam saldırı kartları ya da saldırı başına tek satır.',
         critConfirm: 'Kritik tehditte doğrulama zarı atar.',

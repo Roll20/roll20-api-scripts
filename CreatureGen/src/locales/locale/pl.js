@@ -27,6 +27,7 @@ export default {
     resize: 'Dopasuj rozmiar tokenów do stwora',
     vision: 'Nadaj tokenom widzenie',
     defaultToken: 'Ustaw domyślny token',
+    shareJournals: 'Tokeny o tej samej nazwie',
     rollsTo: 'Rzuty trafiają do',
     cardStyle: 'Karty ataków',
     critConfirm: 'Rzucaj na potwierdzenie krytyków',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Średnia (jak w opisie)',
       roll: 'Rzut dla każdego tokena',
+    },
+    shareJournals: {
+      match: 'Wspólny, gdy blok statystyk się zgadza',
+      name: 'Jeden dziennik na nazwę',
+      never: 'Dziennik dla każdego tokena',
     },
     rollsTo: {
       gm: 'Mistrz Gry',
@@ -104,6 +110,9 @@ export default {
     values: 'wartości: {count}',
     noValues: 'blok statystyk odczytany; zostałyby zapisane tylko atrybuty CGen_',
     empty: 'puste: {count} (brak w bloku statystyk)',
+    wouldMake: 'import utworzyłby dziennik',
+    wouldJoin: 'import połączyłby go z dziennikiem {name}',
+    wouldJoinDiffers: 'import połączyłby go z dziennikiem {name}, którego blok statystyk się różni',
     moreTokens: 'Oraz kolejne tokeny: {count}. Zobacz pełny raport.',
     skipped: 'pominięte umiejętności, których karta nie ma: {count}',
     changes: 'aktualizacja zmieniłaby: {count}',
@@ -234,6 +243,10 @@ export default {
     legacyState: 'Usunięto ustawienia pozostawione przez CreatureGen 1.32. Wygląd kart jest teraz ustawieniem.',
     addedToTurnOrder: 'Dodano do kolejności tur: {count}.',
     importSummary: 'Utworzono lub zaktualizowano: {made}. Nieudane: {failed}.',
+    importSummaryLinked: 'Utworzono: {made}. Połączono z istniejącym dziennikiem: {linked}. Nieudane: {failed}.',
+    linked: '(połączono z istniejącym dziennikiem)',
+    linkedDiffers:
+      'Blok statystyk tego tokena różni się od bloku statystyk dziennika, więc nie został użyty. Aby zmienić dziennik, edytuj blok statystyk w jego notatkach MG i zaktualizuj dziennik.',
     updated: '(zaktualizowano)',
     unnamedToken: 'Token bez nazwy',
     legacyDesign:
@@ -324,6 +337,8 @@ export default {
         'Zaznacz token i wpisz !creaturegen.',
         'Używaj zdolności tokena: Inic, Wytr, Ref, Wola, Ataki, Umiejętn., Czary i Specjalne.',
       ],
+      shared:
+        'Zaznacz kilka tokenów, aby zaimportować je wszystkie naraz. Tokeny tego samego stworzenia mają wspólny dziennik, a każdy zachowuje własne punkty wytrzymałości. Aktualizacja wspólnego dziennika zmienia go dla wszystkich jego tokenów. Sposób współdzielenia dzienników zmienisz w pozycji Tokeny o tej samej nazwie w ustawieniach.',
     },
     statblocks: {
       title: 'Bloki statystyk',
@@ -370,6 +385,8 @@ export default {
         resize: 'Ustala rozmiar tokena według przestrzeni lub rozmiaru stwora.',
         vision: 'Nadaje tokenowi widzenie, z widzeniem w ciemności według jego zmysłów.',
         defaultToken: 'Zapisuje token jako domyślny token dziennika.',
+        shareJournals:
+          'Czy tokeny tego samego stworzenia mają wspólny dziennik. match: gdy nazwa i blok statystyk się zgadzają. name: jeden dziennik na nazwę; pierwszy dziennik zostaje zachowany, a token z innym blokiem statystyk jest konfigurowany według niego. never: dziennik dla każdego tokena.',
         rollsTo: 'Czy rzuty są szeptane do MG, czy pokazywane wszystkim.',
         cardStyle: 'Pełne karty ataków albo jeden wiersz na atak.',
         critConfirm: 'Rzuca na potwierdzenie przy zagrożeniu krytycznym.',

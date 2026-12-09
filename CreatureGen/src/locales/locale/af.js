@@ -27,6 +27,7 @@ export default {
     resize: 'Pas speelstukke by die wese se grootte aan',
     vision: 'Gee speelstukke sig',
     defaultToken: 'Stel die verstekspeelstuk',
+    shareJournals: 'Speelstukke met dieselfde naam',
     rollsTo: 'Rolle gaan na',
     cardStyle: 'Aanvalkaarte',
     critConfirm: 'Rol kritieke bevestigings',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Gemiddeld (soos geskryf)',
       roll: 'Rol vir elke speelstuk',
+    },
+    shareJournals: {
+      match: 'Deel as die statblok ooreenstem',
+      name: 'Een joernaal per naam',
+      never: '’n Joernaal vir elke speelstuk',
     },
     rollsTo: {
       gm: 'Die SL',
@@ -104,6 +110,9 @@ export default {
     values: '{count} waardes',
     noValues: 'statblok gelees; slegs die CGen_-eienskappe sou geskryf word',
     empty: '{count} leeg (nie in die statblok nie)',
+    wouldMake: '’n invoer sou ’n joernaal maak',
+    wouldJoin: '’n invoer sou dit aan die joernaal {name} koppel',
+    wouldJoinDiffers: '’n invoer sou dit aan die joernaal {name} koppel, wie se statblok verskil',
     moreTokens: 'En nog {count} speelstukke: sien die volledige verslag.',
     skipped: '{count} vaardighede wat dit nie het nie, ongemoeid gelaat',
     changes: '’n bywerking sou {count} verander',
@@ -234,6 +243,11 @@ export default {
     legacyState: 'Instellings wat CreatureGen 1.32 gelaat het, is verwyder. Kaartontwerpe is nou ’n instelling.',
     addedToTurnOrder: 'By die beurtvolgorde gevoeg: {count}.',
     importSummary: 'Gemaak of bygewerk: {made}. Misluk: {failed}.',
+    importSummaryLinked:
+      'Gemaak: {made}. Aan ’n bestaande joernaal gekoppel: {linked}. Misluk: {failed}.',
+    linked: '(aan die bestaande joernaal gekoppel)',
+    linkedDiffers:
+      'Hierdie speelstuk se statblok verskil van die joernaal s’n, dus is dit nie gebruik nie. Om die joernaal te verander, redigeer die statblok in sy SL-notas en werk dit by.',
     updated: '(bygewerk)',
     unnamedToken: 'Naamlose speelstuk',
     legacyDesign:
@@ -324,6 +338,8 @@ export default {
         'Kies die speelstuk en tik !creaturegen.',
         'Gebruik die speelstuk se vermoëns: Inis, Taai, Refl, Wil, Aanvalle, Vaardighede, Spreuke en Spesiaal.',
       ],
+      shared:
+        'Kies verskeie speelstukke om hulle almal tegelyk in te voer. Speelstukke vir dieselfde wese deel een joernaal, en elkeen behou sy eie lewenspunte. Wanneer jy ’n gedeelde joernaal bywerk, verander dit vir al sy speelstukke. Die instelling Speelstukke met dieselfde naam bepaal hoe joernale gedeel word.',
     },
     statblocks: {
       title: 'Statblokke',
@@ -370,6 +386,8 @@ export default {
         resize: 'Bepaal die speelstuk se grootte uit die wese se ruimte of grootte.',
         vision: 'Gee die speelstuk sig, met donkersig uit sy sintuie.',
         defaultToken: 'Stoor die speelstuk as die joernaal se verstekspeelstuk.',
+        shareJournals:
+          'Of speelstukke vir dieselfde wese een joernaal deel. match: as die naam en die statblok ooreenstem. name: een joernaal per naam; die eerste joernaal word behou, en ’n speelstuk met ’n ander statblok word daarvolgens opgestel. never: ’n joernaal vir elke speelstuk.',
         rollsTo: 'Of rolle na die SL gefluister of aan almal gewys word.',
         cardStyle: 'Volledige aanvalkaarte, of een reël per aanval.',
         critConfirm: 'Rol ’n bevestiging op ’n kritieke dreigement.',

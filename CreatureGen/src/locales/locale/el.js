@@ -27,6 +27,7 @@ export default {
     resize: 'Μέγεθος token κατά το πλάσμα',
     vision: 'Όραση στα tokens',
     defaultToken: 'Ορισμός προεπιλεγμένου token',
+    shareJournals: 'Tokens με ίδιο όνομα',
     rollsTo: 'Οι ρίψεις πηγαίνουν σε',
     cardStyle: 'Κάρτες επίθεσης',
     critConfirm: 'Ρίψεις επιβεβαίωσης κρίσιμου',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Μέσος όρος (όπως γράφεται)',
       roll: 'Ρίψη για κάθε token',
+    },
+    shareJournals: {
+      match: 'Κοινό όταν ταιριάζει το statblock',
+      name: 'Ένα journal ανά όνομα',
+      never: 'Ένα journal για κάθε token',
     },
     rollsTo: {
       gm: 'Τον GM',
@@ -104,6 +110,9 @@ export default {
     values: '{count} τιμές',
     noValues: 'το statblock διαβάστηκε· θα γράφονταν μόνο τα χαρακτηριστικά CGen_',
     empty: '{count} κενά (δεν υπάρχουν στο statblock)',
+    wouldMake: 'μια εισαγωγή θα δημιουργούσε ένα journal',
+    wouldJoin: 'μια εισαγωγή θα το συνέδεε με το journal {name}',
+    wouldJoinDiffers: 'μια εισαγωγή θα το συνέδεε με το journal {name}, του οποίου το statblock διαφέρει',
     moreTokens: 'Και {count} ακόμη tokens: δείτε την πλήρη αναφορά.',
     skipped: '{count} δεξιότητες που λείπουν έμειναν ανέγγιχτες',
     changes: 'μια ενημέρωση θα άλλαζε {count}',
@@ -234,6 +243,10 @@ export default {
     legacyState: 'Οι ρυθμίσεις που άφησε το CreatureGen 1.32 αφαιρέθηκαν. Η εμφάνιση των καρτών είναι πλέον ρύθμιση.',
     addedToTurnOrder: 'Προστέθηκαν στη σειρά γύρου: {count}.',
     importSummary: 'Δημιουργήθηκαν ή ενημερώθηκαν: {made}. Απέτυχαν: {failed}.',
+    importSummaryLinked: 'Δημιουργήθηκαν: {made}. Συνδέθηκαν με υπάρχον journal: {linked}. Απέτυχαν: {failed}.',
+    linked: '(συνδέθηκε με το υπάρχον journal)',
+    linkedDiffers:
+      'Το statblock αυτού του token διαφέρει από εκείνο του journal, οπότε δεν χρησιμοποιήθηκε. Για να αλλάξετε το journal, επεξεργαστείτε το statblock στις σημειώσεις GM του και ενημερώστε το journal.',
     updated: '(ενημερώθηκε)',
     unnamedToken: 'Ανώνυμο token',
     legacyDesign:
@@ -324,6 +337,8 @@ export default {
         'Επιλέξτε το token και πληκτρολογήστε !creaturegen.',
         'Χρησιμοποιήστε τις ικανότητες του token: Πρωτ., Αντοχή, Ανταν., Θέληση, Επιθέσεις, Δεξιότ., Ξόρκια και Ειδικά.',
       ],
+      shared:
+        'Επιλέξτε πολλά tokens για να τα εισαγάγετε όλα μαζί. Τα tokens του ίδιου πλάσματος μοιράζονται ένα journal και το καθένα κρατά τους δικούς του πόντους ζωής. Η ενημέρωση ενός κοινού journal το αλλάζει για όλα τα tokens του. Ο τρόπος που μοιράζονται τα journal αλλάζει στο Tokens με ίδιο όνομα στις ρυθμίσεις.',
     },
     statblocks: {
       title: 'Statblock',
@@ -370,6 +385,8 @@ export default {
         resize: 'Ορίζει το μέγεθος του token από τον χώρο ή το μέγεθος του πλάσματος.',
         vision: 'Δίνει όραση στο token, με όραση στο σκοτάδι από τις αισθήσεις του.',
         defaultToken: 'Αποθηκεύει το token ως προεπιλεγμένο token του journal.',
+        shareJournals:
+          'Αν τα tokens του ίδιου πλάσματος μοιράζονται ένα journal. match: όταν ταιριάζουν το όνομα και το statblock. name: ένα journal ανά όνομα· κρατιέται το πρώτο journal και ένα token με άλλο statblock ρυθμίζεται από αυτό. never: ένα journal για κάθε token.',
         rollsTo: 'Αν οι ρίψεις ψιθυρίζονται στον GM ή εμφανίζονται σε όλους.',
         cardStyle: 'Πλήρεις κάρτες επίθεσης ή μία γραμμή ανά επίθεση.',
         critConfirm: 'Ρίχνει επιβεβαίωση σε απειλή κρίσιμου.',

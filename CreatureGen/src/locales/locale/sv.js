@@ -27,6 +27,7 @@ export default {
     resize: 'Anpassa tokens storlek efter varelsen',
     vision: 'Ge tokens syn',
     defaultToken: 'Ange standardtoken',
+    shareJournals: 'Tokens med samma namn',
     rollsTo: 'Slag går till',
     cardStyle: 'Attackkort',
     critConfirm: 'Slå bekräftelse av kritiska träffar',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Medel (som skrivet)',
       roll: 'Slå för varje token',
+    },
+    shareJournals: {
+      match: 'Dela när statblocket stämmer',
+      name: 'En journal per namn',
+      never: 'En journal för varje token',
     },
     rollsTo: {
       gm: 'SL',
@@ -104,6 +110,10 @@ export default {
     values: '{count} värden',
     noValues: 'statblock läst; bara CGen_-attributen skulle skrivas',
     empty: '{count} tomma (inte i statblocket)',
+    wouldMake: 'en import skulle skapa en journal',
+    wouldJoin: 'en import skulle länka den till journalen {name}',
+    wouldJoinDiffers:
+      'en import skulle länka den till journalen {name}, vars statblock skiljer sig',
     moreTokens: 'Och {count} tokens till: se den fullständiga rapporten.',
     skipped: '{count} färdigheter som arket saknar lämnas orörda',
     changes: 'en uppdatering skulle ändra {count}',
@@ -234,6 +244,11 @@ export default {
     legacyState: 'Inställningar som CreatureGen 1.32 lämnat kvar togs bort. Kortdesign är nu en inställning.',
     addedToTurnOrder: 'Tillagda i turordningen: {count}.',
     importSummary: 'Skapade eller uppdaterade: {made}. Misslyckade: {failed}.',
+    importSummaryLinked:
+      'Skapade: {made}. Länkade till en befintlig journal: {linked}. Misslyckade: {failed}.',
+    linked: '(länkad till den befintliga journalen)',
+    linkedDiffers:
+      'Den här tokens statblock skiljer sig från journalens, så det användes inte. Om du vill ändra journalen redigerar du statblocket i dess SL-anteckningar och uppdaterar den.',
     updated: '(uppdaterad)',
     unnamedToken: 'Namnlös token',
     legacyDesign:
@@ -324,6 +339,8 @@ export default {
         'Markera token och skriv !creaturegen.',
         'Använd tokens förmågor: Init, Tål, Ref, Vilja, Attacker, Färdigheter, Besvärjelser och Särskilt.',
       ],
+      shared:
+        'Markera flera tokens för att importera alla på en gång. Tokens för samma varelse delar en journal, och varje token behåller sina egna kroppspoäng. Att uppdatera en delad journal ändrar den för alla dess tokens. Inställningen Tokens med samma namn styr hur journaler delas.',
     },
     statblocks: {
       title: 'Statblock',
@@ -370,6 +387,8 @@ export default {
         resize: 'Anpassar tokens storlek efter varelsens utrymme eller storlek.',
         vision: 'Ger token syn, med mörkersyn från dess sinnen.',
         defaultToken: 'Sparar token som journalens standardtoken.',
+        shareJournals:
+          'Om tokens för samma varelse delar en journal. match: när namnet och statblocket stämmer. name: en journal per namn; den första journalen behålls, och en token med ett annat statblock ställs in utifrån den. never: en journal för varje token.',
         rollsTo: 'Om slag viskas till SL eller visas för alla.',
         cardStyle: 'Fullständiga attackkort eller en rad per attack.',
         critConfirm: 'Slår en bekräftelse vid hot om kritisk träff.',

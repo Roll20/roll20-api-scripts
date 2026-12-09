@@ -27,6 +27,7 @@ export default {
     resize: '토큰 크기를 크리처에 맞춤',
     vision: '토큰에 시야 부여',
     defaultToken: '기본 토큰으로 설정',
+    shareJournals: '같은 이름의 토큰',
     rollsTo: '굴림 대상',
     cardStyle: '공격 카드',
     critConfirm: '치명타 확정 굴림',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: '평균 (적힌 대로)',
       roll: '토큰마다 굴림',
+    },
+    shareJournals: {
+      match: '능력치 블록이 같으면 공유',
+      name: '이름마다 저널 하나',
+      never: '토큰마다 저널 하나',
     },
     rollsTo: {
       gm: 'GM',
@@ -104,6 +110,9 @@ export default {
     values: '값 {count}개',
     noValues: '능력치 블록을 읽음. CGen_ 속성만 기록됨',
     empty: '빈 값 {count}개 (능력치 블록에 없음)',
+    wouldMake: '가져오면 저널을 만듦',
+    wouldJoin: '가져오면 저널 {name}에 연결함',
+    wouldJoinDiffers: '가져오면 저널 {name}에 연결함 (능력치 블록이 다름)',
     moreTokens: '그 밖에 토큰 {count}개: 전체 보고서를 보세요.',
     skipped: '시트에 없는 기술 {count}개는 그대로 둠',
     changes: '업데이트하면 {count}개가 바뀜',
@@ -234,6 +243,10 @@ export default {
     legacyState: 'CreatureGen 1.32가 남긴 설정을 제거했습니다. 카드 디자인은 이제 설정 항목입니다.',
     addedToTurnOrder: '턴 순서에 추가: {count}.',
     importSummary: '만들거나 업데이트함: {made}. 실패: {failed}.',
+    importSummaryLinked: '만듦: {made}. 기존 저널에 연결함: {linked}. 실패: {failed}.',
+    linked: '(기존 저널에 연결됨)',
+    linkedDiffers:
+      '이 토큰의 능력치 블록이 저널의 것과 달라서 사용하지 않았습니다. 저널을 바꾸려면 저널의 GM 메모에 있는 능력치 블록을 편집한 뒤 업데이트하세요.',
     updated: '(업데이트됨)',
     unnamedToken: '이름 없는 토큰',
     legacyDesign:
@@ -324,6 +337,8 @@ export default {
         '토큰을 선택하고 !creaturegen을 입력합니다.',
         '토큰의 능력을 사용합니다: 우선권, 인내, 반사, 의지, 공격, 기술, 주문, 특수.',
       ],
+      shared:
+        '토큰을 여러 개 선택하면 한 번에 모두 가져옵니다. 같은 크리처의 토큰은 저널 하나를 공유하고, 히트 포인트는 토큰마다 따로 가집니다. 공유된 저널을 업데이트하면 그 모든 토큰에 적용됩니다. 저널을 공유하는 방식은 설정의 “같은 이름의 토큰”에서 바꿉니다.',
     },
     statblocks: {
       title: '능력치 블록',
@@ -370,6 +385,8 @@ export default {
         resize: '크리처의 공간이나 크기에 따라 토큰 크기를 정합니다.',
         vision: '토큰에 시야를 주고, 감각에 따라 암시야도 줍니다.',
         defaultToken: '토큰을 저널의 기본 토큰으로 저장합니다.',
+        shareJournals:
+          '같은 크리처의 토큰이 저널 하나를 공유할지 여부. match: 이름과 능력치 블록이 같을 때. name: 이름마다 저널 하나. 첫 저널을 유지하고, 다른 능력치 블록을 가진 토큰은 그 저널로 설정합니다. never: 토큰마다 저널 하나.',
         rollsTo: '굴림을 GM에게 귓속말로 보낼지, 모두에게 보일지.',
         cardStyle: '전체 공격 카드, 또는 공격당 한 줄.',
         critConfirm: '치명타 위협 시 확정 굴림을 합니다.',

@@ -27,6 +27,7 @@ export default {
     resize: 'Tokenin koko olennon mukaan',
     vision: 'Anna tokeneille näkö',
     defaultToken: 'Aseta oletustoken',
+    shareJournals: 'Samannimiset tokenit',
     rollsTo: 'Heitot näkyvät',
     cardStyle: 'Hyökkäyskortit',
     critConfirm: 'Heitä kriittisten vahvistukset',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Keskiarvo (kuten kirjoitettu)',
       roll: 'Heitä jokaiselle tokenille',
+    },
+    shareJournals: {
+      match: 'Jaa, kun statblokki täsmää',
+      name: 'Yksi hahmo nimeä kohden',
+      never: 'Oma hahmo jokaiselle tokenille',
     },
     rollsTo: {
       gm: 'Pelinjohtajalle',
@@ -104,6 +110,9 @@ export default {
     values: '{count} arvoa',
     noValues: 'statblokki luettu; vain CGen_-attribuutit kirjoitettaisiin',
     empty: '{count} tyhjää (ei statblokissa)',
+    wouldMake: 'tuonti tekisi hahmon',
+    wouldJoin: 'tuonti liittäisi sen hahmoon {name}',
+    wouldJoinDiffers: 'tuonti liittäisi sen hahmoon {name}, jonka statblokki on erilainen',
     moreTokens: 'Ja {count} tokenia lisää: katso täysi raportti.',
     skipped: '{count} puuttuvaa taitoa jätetty ennalleen',
     changes: 'päivitys muuttaisi {count}',
@@ -235,6 +244,11 @@ export default {
       'CreatureGen 1.32:n jättämät asetukset poistettiin. Korttien ulkoasu on nyt asetus.',
     addedToTurnOrder: 'Lisätty vuorojärjestykseen: {count}.',
     importSummary: 'Tehty tai päivitetty: {made}. Epäonnistui: {failed}.',
+    importSummaryLinked:
+      'Tehty: {made}. Liitetty olemassa olevaan hahmoon: {linked}. Epäonnistui: {failed}.',
+    linked: '(liitetty olemassa olevaan hahmoon)',
+    linkedDiffers:
+      'Tämän tokenin statblokki eroaa hahmon statblokista, joten sitä ei käytetty. Jos haluat muuttaa hahmoa, muokkaa statblokkia sen GM-muistiinpanoissa ja päivitä se.',
     updated: '(päivitetty)',
     unnamedToken: 'Nimetön token',
     legacyDesign:
@@ -325,6 +339,8 @@ export default {
         'Valitse token ja kirjoita !creaturegen.',
         'Käytä tokenin kykyjä: Aloite, Sit, Ref, Tahto, Hyökkäykset, Taidot, Loitsut ja Erikois.',
       ],
+      shared:
+        'Valitse useita tokeneita tuodaksesi ne kaikki kerralla. Saman olennon tokenit jakavat yhden hahmon, ja kukin pitää omat osumapisteensä. Jaetun hahmon päivittäminen muuttaa sitä kaikille sen tokeneille. Asetus Samannimiset tokenit määrää, miten hahmoja jaetaan.',
     },
     statblocks: {
       title: 'Statblokit',
@@ -371,6 +387,8 @@ export default {
         resize: 'Mitoittaa tokenin olennon tilan tai koon mukaan.',
         vision: 'Antaa tokenille näön ja aistien mukaisen pimeänäön.',
         defaultToken: 'Tallentaa tokenin hahmon oletustokeniksi.',
+        shareJournals:
+          'Jakavatko saman olennon tokenit yhden hahmon. match: kun nimi ja statblokki täsmäävät. name: yksi hahmo nimeä kohden; ensimmäinen hahmo säilyy, ja token, jolla on eri statblokki, asetetaan sen mukaan. never: oma hahmo jokaiselle tokenille.',
         rollsTo: 'Kuiskataanko heitot pelinjohtajalle vai näytetäänkö ne kaikille.',
         cardStyle: 'Täydet hyökkäyskortit tai yksi rivi hyökkäystä kohden.',
         critConfirm: 'Heittää vahvistuksen kriittisellä uhalla.',

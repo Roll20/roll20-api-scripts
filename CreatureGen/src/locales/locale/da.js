@@ -27,6 +27,7 @@ export default {
     resize: 'Tilpas tokens til væsenets størrelse',
     vision: 'Giv tokens syn',
     defaultToken: 'Sæt standardtoken',
+    shareJournals: 'Tokens med samme navn',
     rollsTo: 'Slag sendes til',
     cardStyle: 'Angrebskort',
     critConfirm: 'Slå bekræftelse af kritiske træffere',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Gennemsnit (som skrevet)',
       roll: 'Slå for hvert token',
+    },
+    shareJournals: {
+      match: 'Del, når statblokken passer',
+      name: 'Én karakter pr. navn',
+      never: 'En karakter til hvert token',
     },
     rollsTo: {
       gm: 'GM’en',
@@ -104,6 +110,10 @@ export default {
     values: '{count} værdier',
     noValues: 'statblok læst; kun CGen_-attributterne ville blive skrevet',
     empty: '{count} tomme (ikke i statblokken)',
+    wouldMake: 'en import ville lave en karakter',
+    wouldJoin: 'en import ville knytte det til karakteren {name}',
+    wouldJoinDiffers:
+      'en import ville knytte det til karakteren {name}, hvis statblok er anderledes',
     moreTokens: 'Og {count} tokens mere: se den fulde rapport.',
     skipped: '{count} færdigheder, den mangler, røres ikke',
     changes: 'en opdatering ville ændre {count}',
@@ -235,6 +245,11 @@ export default {
       'Indstillinger efterladt af CreatureGen 1.32 er fjernet. Kortdesign er nu en indstilling.',
     addedToTurnOrder: 'Tilføjet til turrækkefølgen: {count}.',
     importSummary: 'Lavet eller opdateret: {made}. Mislykkedes: {failed}.',
+    importSummaryLinked:
+      'Lavet: {made}. Knyttet til en eksisterende karakter: {linked}. Mislykkedes: {failed}.',
+    linked: '(knyttet til den eksisterende karakter)',
+    linkedDiffers:
+      'Dette tokens statblok er anderledes end karakterens, så den blev ikke brugt. For at ændre karakteren skal du redigere statblokken i dens GM-noter og opdatere den.',
     updated: '(opdateret)',
     unnamedToken: 'Unavngivet token',
     legacyDesign:
@@ -325,6 +340,8 @@ export default {
         'Vælg tokenet, og skriv !creaturegen.',
         'Brug tokenets evner: Init, Udh, Ref, Vil, Angreb, Færdigheder, Besværgelser og Særlige.',
       ],
+      shared:
+        'Vælg flere tokens for at importere dem alle på én gang. Tokens for det samme væsen deler én karakter, og hvert token beholder sine egne livspoint. Når en delt karakter opdateres, ændres den for alle dens tokens. Indstillingen Tokens med samme navn bestemmer, hvordan karakterer deles.',
     },
     statblocks: {
       title: 'Statblokke',
@@ -371,6 +388,8 @@ export default {
         resize: 'Tilpasser tokenets størrelse efter væsenets plads eller størrelse.',
         vision: 'Giver tokenet syn, med mørkesyn ud fra dets sanser.',
         defaultToken: 'Gemmer tokenet som karakterens standardtoken.',
+        shareJournals:
+          'Om tokens for det samme væsen deler én karakter. match: når navnet og statblokken passer. name: én karakter pr. navn; den første karakter beholdes, og et token med en anden statblok sættes op ud fra den. never: en karakter til hvert token.',
         rollsTo: 'Om slag hviskes til GM’en eller vises for alle.',
         cardStyle: 'Fulde angrebskort eller én linje pr. angreb.',
         critConfirm: 'Slår en bekræftelse ved en kritisk trussel.',

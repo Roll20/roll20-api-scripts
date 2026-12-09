@@ -27,6 +27,7 @@ export default {
     resize: 'Ajusta les fitxes a la mida de la criatura',
     vision: 'Dona visió a les fitxes',
     defaultToken: 'Defineix la fitxa per defecte',
+    shareJournals: 'Fitxes amb el mateix nom',
     rollsTo: 'Les tirades van a',
     cardStyle: 'Targetes d’atac',
     critConfirm: 'Tira les confirmacions de crític',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Mitjana (tal com s’indica)',
       roll: 'Tira per a cada fitxa',
+    },
+    shareJournals: {
+      match: 'Comparteix si el bloc coincideix',
+      name: 'Un diari per nom',
+      never: 'Un diari per a cada fitxa',
     },
     rollsTo: {
       gm: 'El DJ',
@@ -104,6 +110,10 @@ export default {
     values: '{count} valors',
     noValues: 'bloc llegit; només s’escriurien els atributs CGen_',
     empty: '{count} buits (no són al bloc d’estadístiques)',
+    wouldMake: 'una importació crearia un diari',
+    wouldJoin: 'una importació la vincularia al diari {name}',
+    wouldJoinDiffers:
+      'una importació la vincularia al diari {name}, que té un bloc diferent',
     moreTokens: 'I {count} fitxes més: consulta l’informe complet.',
     skipped: '{count} habilitats que li falten, sense tocar',
     changes: 'una actualització en canviaria {count}',
@@ -234,6 +244,11 @@ export default {
     legacyState: 'S’ha eliminat la configuració que va deixar CreatureGen 1.32. Els dissenys de targeta ara són una opció de configuració.',
     addedToTurnOrder: 'Afegides a l’ordre de torns: {count}.',
     importSummary: 'Creats o actualitzats: {made}. Fallits: {failed}.',
+    importSummaryLinked:
+      'Creats: {made}. Vinculades a un diari existent: {linked}. Fallits: {failed}.',
+    linked: '(vinculada al diari existent)',
+    linkedDiffers:
+      'El bloc d’estadístiques d’aquesta fitxa és diferent del del diari, així que no s’ha fet servir. Per canviar el diari, edita el bloc a les seves notes del DJ i actualitza’l.',
     updated: '(actualitzat)',
     unnamedToken: 'Fitxa sense nom',
     legacyDesign:
@@ -324,6 +339,8 @@ export default {
         'Selecciona la fitxa i escriu !creaturegen.',
         'Fes servir les aptituds de la fitxa: Inic, Fort, Refl, Vol, Atacs, Habilitats, Conjurs i Especials.',
       ],
+      shared:
+        'Selecciona diverses fitxes per importar-les totes alhora. Les fitxes d’una mateixa criatura comparteixen un sol diari, i cadascuna conserva els seus punts de cop. Actualitzar un diari compartit el canvia per a totes les seves fitxes. L’opció «Fitxes amb el mateix nom» de la configuració canvia com es comparteixen els diaris.',
     },
     statblocks: {
       title: 'Blocs d’estadístiques',
@@ -370,6 +387,8 @@ export default {
         resize: 'Dona mida a la fitxa segons l’espai o la mida de la criatura.',
         vision: 'Dona visió a la fitxa, amb visió a les fosques segons els seus sentits.',
         defaultToken: 'Desa la fitxa com a fitxa per defecte del diari.',
+        shareJournals:
+          'Si les fitxes d’una mateixa criatura comparteixen un sol diari. match: quan el nom i el bloc coincideixen. name: un diari per nom; es conserva el primer diari, i una fitxa amb un altre bloc es configura a partir d’aquest. never: un diari per a cada fitxa.',
         rollsTo: 'Si les tirades es xiuxiuegen al DJ o es mostren a tothom.',
         cardStyle: 'Targetes d’atac completes, o una línia per atac.',
         critConfirm: 'Tira una confirmació en una amenaça de crític.',

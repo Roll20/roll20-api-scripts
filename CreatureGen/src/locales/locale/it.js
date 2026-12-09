@@ -27,6 +27,7 @@ export default {
     resize: 'Dimensiona i token sulla creatura',
     vision: 'Dai la visione ai token',
     defaultToken: 'Imposta il token predefinito',
+    shareJournals: 'Token con lo stesso nome',
     rollsTo: 'I tiri vanno a',
     cardStyle: 'Schede di attacco',
     critConfirm: 'Tira le conferme dei critici',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Media (come indicato)',
       roll: 'Tira per ogni token',
+    },
+    shareJournals: {
+      match: 'Condividi se il blocco statistiche corrisponde',
+      name: 'Un diario per nome',
+      never: 'Un diario per ogni token',
     },
     rollsTo: {
       gm: 'Il GM',
@@ -104,6 +110,10 @@ export default {
     values: '{count} valori',
     noValues: 'blocco statistiche letto; verrebbero scritti solo gli attributi CGen_',
     empty: '{count} vuoti (non nel blocco statistiche)',
+    wouldMake: 'un’importazione creerebbe un diario',
+    wouldJoin: 'un’importazione lo collegherebbe al diario {name}',
+    wouldJoinDiffers:
+      'un’importazione lo collegherebbe al diario {name}, il cui blocco statistiche è diverso',
     moreTokens: 'E altri {count} token: vedi il rapporto completo.',
     skipped: '{count} abilità che non ha lasciate invariate',
     changes: 'un aggiornamento ne cambierebbe {count}',
@@ -234,6 +244,11 @@ export default {
     legacyState: 'Le impostazioni lasciate da CreatureGen 1.32 sono state rimosse. Gli stili delle schede ora sono un’impostazione.',
     addedToTurnOrder: 'Aggiunti all’ordine dei turni: {count}.',
     importSummary: 'Creati o aggiornati: {made}. Non riusciti: {failed}.',
+    importSummaryLinked:
+      'Creati: {made}. Collegati a un diario esistente: {linked}. Non riusciti: {failed}.',
+    linked: '(collegato al diario esistente)',
+    linkedDiffers:
+      'Il blocco statistiche di questo token è diverso da quello del diario, quindi non è stato usato. Per cambiare il diario, modifica il blocco statistiche nelle sue note del GM e aggiornalo.',
     updated: '(aggiornato)',
     unnamedToken: 'Token senza nome',
     legacyDesign:
@@ -324,6 +339,8 @@ export default {
         'Seleziona il token e digita !creaturegen.',
         'Usa le capacità del token: Iniz, Temp, Rifl, Vol, Attacchi, Abilità, Incantesimi e Speciali.',
       ],
+      shared:
+        'Seleziona più token per importarli tutti insieme. I token della stessa creatura condividono un solo diario, e ognuno mantiene i propri punti ferita. Aggiornare un diario condiviso lo cambia per tutti i suoi token. L’impostazione “Token con lo stesso nome” cambia il modo in cui i diari vengono condivisi.',
     },
     statblocks: {
       title: 'Blocchi statistiche',
@@ -370,6 +387,8 @@ export default {
         resize: 'Dimensiona il token in base allo spazio o alla taglia della creatura.',
         vision: 'Dà la visione al token, con la scurovisione dai suoi sensi.',
         defaultToken: 'Salva il token come token predefinito del diario.',
+        shareJournals:
+          'Se i token della stessa creatura condividono un solo diario. match: quando il nome e il blocco statistiche corrispondono. name: un diario per nome; si mantiene il primo diario, e un token con un altro blocco statistiche viene preparato a partire da quello. never: un diario per ogni token.',
         rollsTo: 'Se i tiri vengono sussurrati al GM o mostrati a tutti.',
         cardStyle: 'Schede di attacco complete o una riga per attacco.',
         critConfirm: 'Tira una conferma su una minaccia di critico.',

@@ -27,6 +27,7 @@ export default {
     resize: '依生物體型調整標記大小',
     vision: '給予標記視野',
     defaultToken: '設為預設標記',
+    shareJournals: '同名標記',
     rollsTo: '擲骰結果傳給',
     cardStyle: '攻擊卡片',
     critConfirm: '擲重擊確認',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: '平均值（依數據區塊）',
       roll: '每個標記各自擲骰',
+    },
+    shareJournals: {
+      match: '數據區塊相同時共用',
+      name: '每個名稱一個日誌',
+      never: '每個標記一個日誌',
     },
     rollsTo: {
       gm: 'GM',
@@ -104,6 +110,9 @@ export default {
     values: '{count} 個數值',
     noValues: '已讀取數據區塊；只會寫入 CGen_ 屬性',
     empty: '{count} 個空白（數據區塊中沒有）',
+    wouldMake: '匯入會建立日誌',
+    wouldJoin: '匯入會將它連結到日誌「{name}」',
+    wouldJoinDiffers: '匯入會將它連結到日誌「{name}」，但其數據區塊不同',
     moreTokens: '另有 {count} 個標記：請見完整報告。',
     skipped: '{count} 個它沒有的技能保持不變',
     changes: '更新會變更 {count} 項',
@@ -234,6 +243,10 @@ export default {
     legacyState: '已移除 CreatureGen 1.32 遺留的設定。卡片樣式現在是一項設定。',
     addedToTurnOrder: '已加入回合順序：{count}。',
     importSummary: '已建立或更新：{made}。失敗：{failed}。',
+    importSummaryLinked: '已建立：{made}。已連結到現有日誌：{linked}。失敗：{failed}。',
+    linked: '（已連結到現有日誌）',
+    linkedDiffers:
+      '此標記的數據區塊與日誌的不同，因此未被使用。若要變更日誌，請編輯日誌 GM 筆記中的數據區塊，然後更新它。',
     updated: '（已更新）',
     unnamedToken: '未命名標記',
     legacyDesign:
@@ -324,6 +337,8 @@ export default {
         '選取該標記並輸入 !creaturegen。',
         '使用標記的能力：先攻、強韌、反射、意志、攻擊、技能、法術與特殊。',
       ],
+      shared:
+        '選取多個標記即可一次全部匯入。同一生物的標記共用一個日誌，並各自保留自己的生命值。更新共用的日誌會套用到它的所有標記。設定中的「同名標記」決定日誌如何共用。',
     },
     statblocks: {
       title: '數據區塊',
@@ -370,6 +385,8 @@ export default {
         resize: '依生物的佔位或體型設定標記大小。',
         vision: '給予標記視野，並依其感官加上黑暗視覺。',
         defaultToken: '將標記儲存為日誌的預設標記。',
+        shareJournals:
+          '同一生物的標記是否共用一個日誌。match：名稱與數據區塊都相同時。name：每個名稱一個日誌；保留第一個日誌，數據區塊不同的標記會依它設定。never：每個標記一個日誌。',
         rollsTo: '擲骰結果是密語給 GM 還是展示給所有人。',
         cardStyle: '完整的攻擊卡片，或每次攻擊一行。',
         critConfirm: '出現重擊威脅時擲確認骰。',

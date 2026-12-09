@@ -27,6 +27,7 @@ export default {
     resize: 'Tokengröße an Kreatur anpassen',
     vision: 'Tokens erhalten Sicht',
     defaultToken: 'Standardtoken festlegen',
+    shareJournals: 'Gleichnamige Tokens',
     rollsTo: 'Würfe gehen an',
     cardStyle: 'Angriffskarten',
     critConfirm: 'Kritische Treffer bestätigen',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Durchschnitt (wie angegeben)',
       roll: 'Für jedes Token würfeln',
+    },
+    shareJournals: {
+      match: 'Teilen, wenn der Spielwerteblock passt',
+      name: 'Ein Journal pro Name',
+      never: 'Ein Journal für jedes Token',
     },
     rollsTo: {
       gm: 'Den SL',
@@ -104,6 +110,10 @@ export default {
     values: '{count} Werte',
     noValues: 'Spielwerteblock gelesen; nur die CGen_-Attribute würden geschrieben',
     empty: '{count} leer (nicht im Spielwerteblock)',
+    wouldMake: 'ein Import würde ein Journal erstellen',
+    wouldJoin: 'ein Import würde es mit dem Journal {name} verknüpfen',
+    wouldJoinDiffers:
+      'ein Import würde es mit dem Journal {name} verknüpfen, dessen Spielwerteblock abweicht',
     moreTokens: 'Und {count} weitere Tokens: siehe den vollständigen Bericht.',
     skipped: '{count} fehlende Fertigkeiten unverändert gelassen',
     changes: 'eine Aktualisierung würde {count} ändern',
@@ -234,6 +244,11 @@ export default {
     legacyState: 'Von CreatureGen 1.32 hinterlassene Einstellungen wurden entfernt. Kartendesigns sind jetzt eine Einstellung.',
     addedToTurnOrder: 'Zur Initiativeliste hinzugefügt: {count}.',
     importSummary: 'Erstellt oder aktualisiert: {made}. Fehlgeschlagen: {failed}.',
+    importSummaryLinked:
+      'Erstellt: {made}. Mit einem vorhandenen Journal verknüpft: {linked}. Fehlgeschlagen: {failed}.',
+    linked: '(mit dem vorhandenen Journal verknüpft)',
+    linkedDiffers:
+      'Der Spielwerteblock dieses Tokens weicht von dem des Journals ab und wurde daher nicht verwendet. Um das Journal zu ändern, bearbeite den Spielwerteblock in seinen SL-Notizen und aktualisiere es.',
     updated: '(aktualisiert)',
     unnamedToken: 'Unbenanntes Token',
     legacyDesign:
@@ -324,6 +339,8 @@ export default {
         'Wähle das Token aus und tippe !creaturegen.',
         'Nutze die Fähigkeiten des Tokens: Init, Zäh, Ref, Wil, Angriffe, Fertigk., Zauber und Spezial.',
       ],
+      shared:
+        'Wähle mehrere Tokens aus, um sie alle auf einmal zu importieren. Tokens für dieselbe Kreatur teilen sich ein Journal, und jedes behält seine eigenen Trefferpunkte. Wird ein geteiltes Journal aktualisiert, ändert es sich für alle seine Tokens. Die Einstellung Gleichnamige Tokens legt fest, wie Journale geteilt werden.',
     },
     statblocks: {
       title: 'Spielwerteblöcke',
@@ -370,6 +387,8 @@ export default {
         resize: 'Bemisst das Token nach Angriffsfläche oder Größe der Kreatur.',
         vision: 'Gibt dem Token Sicht, mit Dunkelsicht aus seinen Sinnen.',
         defaultToken: 'Speichert das Token als Standardtoken des Journals.',
+        shareJournals:
+          'Ob Tokens für dieselbe Kreatur ein Journal teilen. match: wenn Name und Spielwerteblock übereinstimmen. name: ein Journal pro Name; das erste Journal bleibt, und ein Token mit einem anderen Spielwerteblock wird danach eingerichtet. never: ein Journal für jedes Token.',
         rollsTo: 'Ob Würfe dem SL zugeflüstert oder allen gezeigt werden.',
         cardStyle: 'Vollständige Angriffskarten oder eine Zeile pro Angriff.',
         critConfirm: 'Würfelt bei einer kritischen Bedrohung einen Bestätigungswurf.',

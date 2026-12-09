@@ -27,6 +27,7 @@ export default {
     resize: 'Taille des jetons selon la créature',
     vision: 'Donner la vision aux jetons',
     defaultToken: 'Définir le jeton par défaut',
+    shareJournals: 'Jetons de même nom',
     rollsTo: 'Les jets vont à',
     cardStyle: 'Cartes d’attaque',
     critConfirm: 'Lancer les confirmations de critique',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Moyenne (comme écrit)',
       roll: 'Lancer pour chaque jeton',
+    },
+    shareJournals: {
+      match: 'Partager si le profil correspond',
+      name: 'Un personnage par nom',
+      never: 'Un personnage par jeton',
     },
     rollsTo: {
       gm: 'Le MJ',
@@ -104,6 +110,10 @@ export default {
     values: '{count} valeurs',
     noValues: 'profil lu ; seuls les attributs CGen_ seraient écrits',
     empty: '{count} vides (absents du profil)',
+    wouldMake: 'un import créerait un personnage',
+    wouldJoin: 'un import le lierait au personnage {name}',
+    wouldJoinDiffers:
+      'un import le lierait au personnage {name}, dont le profil diffère',
     moreTokens: 'Et {count} jetons de plus : voir le rapport complet.',
     skipped: '{count} compétences absentes de la créature laissées telles quelles',
     changes: 'une mise à jour en modifierait {count}',
@@ -235,6 +245,11 @@ export default {
       'Les paramètres laissés par CreatureGen 1.32 ont été supprimés. Les styles de carte sont désormais un paramètre.',
     addedToTurnOrder: 'Ajoutés à l’ordre de jeu : {count}.',
     importSummary: 'Créés ou mis à jour : {made}. Échecs : {failed}.',
+    importSummaryLinked:
+      'Créés : {made}. Liés à un personnage existant : {linked}. Échecs : {failed}.',
+    linked: '(lié au personnage existant)',
+    linkedDiffers:
+      'Le profil de ce jeton diffère de celui du personnage, il n’a donc pas été utilisé. Pour modifier le personnage, modifiez le profil dans ses notes du MJ et mettez-le à jour.',
     updated: '(mis à jour)',
     unnamedToken: 'Jeton sans nom',
     legacyDesign:
@@ -326,6 +341,8 @@ export default {
         'Sélectionnez le jeton et tapez !creaturegen.',
         'Utilisez les capacités du jeton : Init, Vig, Réf, Vol, Attaques, Compétences, Sorts et Spéciaux.',
       ],
+      shared:
+        'Sélectionnez plusieurs jetons pour les importer tous d’un coup. Les jetons d’une même créature partagent un seul personnage, et chacun garde ses propres points de vie. Mettre à jour un personnage partagé le modifie pour tous ses jetons. Le paramètre « Jetons de même nom » change la façon dont les personnages sont partagés.',
     },
     statblocks: {
       title: 'Profils',
@@ -372,6 +389,8 @@ export default {
         resize: 'Dimensionne le jeton selon l’espace ou la taille de la créature.',
         vision: 'Donne la vision au jeton, avec la vision dans le noir selon ses sens.',
         defaultToken: 'Enregistre le jeton comme jeton par défaut du personnage.',
+        shareJournals:
+          'Indique si les jetons d’une même créature partagent un seul personnage. match : quand le nom et le profil correspondent. name : un personnage par nom ; le premier personnage est conservé, et un jeton avec un autre profil est configuré à partir de lui. never : un personnage pour chaque jeton.',
         rollsTo: 'Les jets sont chuchotés au MJ ou montrés à tout le monde.',
         cardStyle: 'Cartes d’attaque complètes, ou une ligne par attaque.',
         critConfirm: 'Lance une confirmation en cas de critique possible.',

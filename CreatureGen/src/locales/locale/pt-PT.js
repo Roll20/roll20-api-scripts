@@ -27,6 +27,7 @@ export default {
     resize: 'Dimensionar os tokens à criatura',
     vision: 'Dar visão aos tokens',
     defaultToken: 'Definir o token predefinido',
+    shareJournals: 'Tokens com o mesmo nome',
     rollsTo: 'Os lançamentos vão para',
     cardStyle: 'Cartões de ataque',
     critConfirm: 'Lançar confirmações de crítico',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Média (tal como escrito)',
       roll: 'Lançar para cada token',
+    },
+    shareJournals: {
+      match: 'Partilhar se o bloco de estatísticas coincidir',
+      name: 'Um diário por nome',
+      never: 'Um diário para cada token',
     },
     rollsTo: {
       gm: 'O MJ',
@@ -104,6 +110,10 @@ export default {
     values: '{count} valores',
     noValues: 'bloco de estatísticas lido; só seriam escritos os atributos CGen_',
     empty: '{count} vazios (não constam do bloco de estatísticas)',
+    wouldMake: 'uma importação criaria um diário',
+    wouldJoin: 'uma importação ligaria o token ao diário {name}',
+    wouldJoinDiffers:
+      'uma importação ligaria o token ao diário {name}, cujo bloco de estatísticas é diferente',
     moreTokens: 'E mais {count} tokens: consulte o relatório completo.',
     skipped: '{count} perícias que lhe faltam, deixadas como estão',
     changes: 'uma atualização alteraria {count}',
@@ -235,6 +245,11 @@ export default {
       'As definições deixadas pelo CreatureGen 1.32 foram removidas. Os estilos de cartão passaram a ser uma definição.',
     addedToTurnOrder: 'Adicionados à ordem de turnos: {count}.',
     importSummary: 'Criados ou atualizados: {made}. Falhados: {failed}.',
+    importSummaryLinked:
+      'Criados: {made}. Ligados a um diário existente: {linked}. Falhados: {failed}.',
+    linked: '(ligado ao diário existente)',
+    linkedDiffers:
+      'O bloco de estatísticas deste token difere do bloco do diário, por isso não foi usado. Para alterar o diário, edite o bloco de estatísticas nas notas do MJ e atualize-o.',
     updated: '(atualizado)',
     unnamedToken: 'Token sem nome',
     legacyDesign:
@@ -326,6 +341,8 @@ export default {
         'Selecione o token e escreva !creaturegen.',
         'Utilize as ações do token: Inic, Fort, Ref, Von, Ataques, Perícias, Feitiços e Especiais.',
       ],
+      shared:
+        'Selecione vários tokens para os importar todos de uma vez. Os tokens da mesma criatura partilham um único diário, e cada um mantém os seus próprios pontos de vida. Atualizar um diário partilhado altera-o para todos os seus tokens. A definição «Tokens com o mesmo nome» altera a forma como os diários são partilhados.',
     },
     statblocks: {
       title: 'Blocos de estatísticas',
@@ -372,6 +389,8 @@ export default {
         resize: 'Dimensiona o token de acordo com o espaço ou o tamanho da criatura.',
         vision: 'Dá visão ao token, com visão no escuro de acordo com os seus sentidos.',
         defaultToken: 'Guarda o token como token predefinido do diário.',
+        shareJournals:
+          'Se os tokens da mesma criatura partilham um único diário. match: quando o nome e o bloco de estatísticas coincidem. name: um diário por nome; mantém-se o primeiro diário, e um token com outro bloco de estatísticas é configurado a partir dele. never: um diário para cada token.',
         rollsTo: 'Se os lançamentos são sussurrados ao MJ ou mostrados a todos.',
         cardStyle: 'Cartões de ataque completos, ou uma linha por ataque.',
         critConfirm: 'Lança uma confirmação numa ameaça de crítico.',

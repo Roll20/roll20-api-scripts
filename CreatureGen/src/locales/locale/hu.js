@@ -27,6 +27,7 @@ export default {
     resize: 'Token méretezése a lényhez',
     vision: 'Látás a tokeneknek',
     defaultToken: 'Alapértelmezett token beállítása',
+    shareJournals: 'Azonos nevű tokenek',
     rollsTo: 'A dobások címzettje',
     cardStyle: 'Támadáskártyák',
     critConfirm: 'Kritikus megerősítő dobások',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Átlag (ahogy írva)',
       roll: 'Dobás minden tokenre',
+    },
+    shareJournals: {
+      match: 'Közös, ha a statblokk egyezik',
+      name: 'Egy napló névenként',
+      never: 'Minden tokennek saját napló',
     },
     rollsTo: {
       gm: 'A KM',
@@ -104,6 +110,9 @@ export default {
     values: '{count} érték',
     noValues: 'statblokk beolvasva; csak a CGen_ attribútumok íródnának',
     empty: '{count} üres (nincs a statblokkban)',
+    wouldMake: 'az importálás naplót hozna létre',
+    wouldJoin: 'az importálás a(z) {name} naplóhoz kapcsolná',
+    wouldJoinDiffers: 'az importálás a(z) {name} naplóhoz kapcsolná, amelynek eltér a statblokkja',
     moreTokens: 'És még {count} token: lásd a teljes jelentést.',
     skipped: '{count} hiányzó képzettség érintetlenül hagyva',
     changes: 'egy frissítés {count} értéket változtatna',
@@ -234,6 +243,10 @@ export default {
     legacyState: 'A CreatureGen 1.32 által hagyott beállítások törölve. A kártyadizájn mostantól beállítás.',
     addedToTurnOrder: 'Hozzáadva a körsorrendhez: {count}.',
     importSummary: 'Létrehozva vagy frissítve: {made}. Sikertelen: {failed}.',
+    importSummaryLinked: 'Létrehozva: {made}. Meglévő naplóhoz kapcsolva: {linked}. Sikertelen: {failed}.',
+    linked: '(meglévő naplóhoz kapcsolva)',
+    linkedDiffers:
+      'Ennek a tokennek a statblokkja eltér a naplóétól, ezért nem lett felhasználva. A napló módosításához szerkeszd a statblokkot a napló KM-jegyzetében, majd frissítsd a naplót.',
     updated: '(frissítve)',
     unnamedToken: 'Névtelen token',
     legacyDesign:
@@ -324,6 +337,8 @@ export default {
         'Jelöld ki a tokent, és írd be: !creaturegen.',
         'Használd a token képességeit: Kezd., Szív., Refl., Akar., Támadás, Képzetts., Varázsl. és Különl.',
       ],
+      shared:
+        'Jelölj ki több tokent, hogy egyszerre importáld mindet. Az azonos lényhez tartozó tokenek egy közös naplón osztoznak, és mindegyik megtartja a saját életerőpontjait. Egy közös napló frissítése az összes tokenjénél megváltoztatja azt. Hogy hogyan legyenek közösek a naplók, a beállításokban, az Azonos nevű tokenek pontnál módosíthatod.',
     },
     statblocks: {
       title: 'Statblokkok',
@@ -370,6 +385,8 @@ export default {
         resize: 'A tokent a lény helyfoglalása vagy mérete szerint méretezi.',
         vision: 'Látást ad a tokennek, az érzékeiből vett sötétlátással.',
         defaultToken: 'Elmenti a tokent a napló alapértelmezett tokenjeként.',
+        shareJournals:
+          'Az azonos lényhez tartozó tokenek közös naplón osztoznak-e. match: ha a név és a statblokk is egyezik. name: egy napló névenként; az első napló marad, és a más statblokkú token ebből lesz beállítva. never: minden tokennek saját napló.',
         rollsTo: 'A dobások suttogva a KM-hez mennek, vagy mindenki látja őket.',
         cardStyle: 'Teljes támadáskártyák, vagy támadásonként egy sor.',
         critConfirm: 'Kritikus fenyegetésnél megerősítő dobást tesz.',
