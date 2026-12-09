@@ -1,10 +1,6 @@
 import {
   COLOR_ACCENT,
   COLOR_BORDER,
-  COLOR_BUTTON_ALT_BG,
-  COLOR_BUTTON_ALT_BORDER,
-  COLOR_BUTTON_BG,
-  COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
   COLOR_CARD_BG_TOP,
   COLOR_ERROR_BG,
@@ -20,10 +16,9 @@ import {
   HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
-import { BUTTON_INLINE_LAYOUT, BUTTON_LINE_HEIGHT } from './buttons.js';
 import { escapeHtml, toChatColor } from './utils.js';
 
-export { buildButtonGrid, buildButtonRows } from './buttons.js';
+export { button, buildButtonGrid, buildButtonRows } from './buttons.js';
 
 const CHAT_CARD_STYLE = [
   'width:100%',
@@ -68,33 +63,6 @@ const LINE_STYLE = [
   `background:${COLOR_CARD_BG_BOTTOM}`,
   `color:${COLOR_TEXT}`,
   'font-size:0.92em',
-].join(';');
-
-// Buttons end with BUTTON_INLINE_LAYOUT, which buttons.js swaps for a layout
-// that fills a grid or row cell, so every button in a group lines up.
-const BUTTON_STYLE = [
-  `background:${COLOR_BUTTON_BG}`,
-  `color:${COLOR_BUTTON_TEXT}`,
-  // Same width of border as the secondary button, so both are the same height.
-  `border:1px solid ${COLOR_BUTTON_BG}`,
-  'padding:2px 7px',
-  'border-radius:3px',
-  'text-decoration:none',
-  'font-size:0.9em',
-  `line-height:${BUTTON_LINE_HEIGHT}`,
-  BUTTON_INLINE_LAYOUT,
-].join(';');
-
-const BUTTON_SECONDARY_STYLE = [
-  `background:${COLOR_BUTTON_ALT_BG}`,
-  `color:${COLOR_TEXT}`,
-  `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
-  'padding:2px 7px',
-  'border-radius:3px',
-  'text-decoration:none',
-  'font-size:0.9em',
-  `line-height:${BUTTON_LINE_HEIGHT}`,
-  BUTTON_INLINE_LAYOUT,
 ].join(';');
 
 // Matches the section headings of the Help and Command Deck handouts.
@@ -247,29 +215,6 @@ export function buildLine(html, extraStyle = '') {
 }
 
 /**
- * Builds a primary action button.
- *
- * @param {string} label Button label.
- * @param {string} command Chat command the button runs.
- * @returns {string} HTML anchor.
- */
-export function buildButton(label, command) {
-  return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
-}
-
-/**
- * Builds a secondary action button.
- *
- * @param {string} label Button label.
- * @param {string} command Chat command the button runs.
- * @param {string} [prefixHtml=''] Trusted HTML shown before the label, such as a flag.
- * @returns {string} HTML anchor.
- */
-export function buildSecondaryButton(label, command, prefixHtml = '') {
-  return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
-}
-
-/**
  * Builds a line of small print.
  *
  * @param {string} text Text (escaped).
@@ -364,12 +309,11 @@ export function buildLocaleFlag(locale) {
 }
 
 /**
- * Builds a small colour swatch with its value.
+ * Builds a small colour swatch, shown before a colour's value.
  *
  * @param {string} color CSS colour.
  * @returns {string} HTML string.
  */
 export function buildSwatch(color) {
-  const safe = escapeHtml(color);
-  return `<span style="display:inline-block;width:12px;height:12px;vertical-align:middle;border:1px solid #888;background:${escapeHtml(toChatColor(color))}"></span> <code>${safe}</code>`;
+  return `<span style="display:inline-block;width:12px;height:12px;vertical-align:middle;margin-right:4px;border:1px solid #888;background:${escapeHtml(toChatColor(color))}"></span>`;
 }

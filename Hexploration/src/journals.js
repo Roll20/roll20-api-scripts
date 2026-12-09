@@ -4,10 +4,6 @@ import {
   AUTHOR_LINKS,
   COLOR_ACCENT,
   COLOR_BORDER,
-  COLOR_BUTTON_ALT_BG,
-  COLOR_BUTTON_ALT_BORDER,
-  COLOR_BUTTON_BG,
-  COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
   COLOR_HEADER_BG,
   COLOR_HEADER_TEXT,
@@ -25,14 +21,7 @@ import {
   SCRIPT_NAME,
   SCRIPT_VERSION,
 } from './constants.js';
-import {
-  BUTTON_INLINE_LAYOUT,
-  BUTTON_LINE_HEIGHT,
-  buildButtonGrid,
-  buttonHeight,
-  fillButton,
-  HANDOUT_CHARS,
-} from './buttons.js';
+import { button, buildButtonGrid, HANDOUT_BODY_PX } from './buttons.js';
 import { buildLocaleFlag } from './chat.js';
 import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
 import { getConfig } from './state.js';
@@ -52,10 +41,6 @@ const STYLE = {
   code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
   link: `color:${COLOR_ACCENT};`,
   footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-  // Both buttons have a border of the same width, so they are the same height,
-  // and end with BUTTON_INLINE_LAYOUT so buttons.js can line them up.
-  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;font-weight:bold;line-height:${BUTTON_LINE_HEIGHT};${BUTTON_INLINE_LAYOUT};`,
-  btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;line-height:${BUTTON_LINE_HEIGHT};${BUTTON_INLINE_LAYOUT};`,
   section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
   desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
 };
@@ -73,31 +58,25 @@ function handoutHeader(title, subtitle) {
   return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
 }
 
+// Width of the Languages table's code column, used to size its buttons.
+const LOCALE_CODE_PX = 90;
+
 /**
  * Builds a language's code cell in the Languages table: a button that
- * switches to that language, highlighted for the language in use.
+ * switches to that language, highlighted for the language in use. Every
+ * code button fills the column's width and has the same one-line height.
  *
  * @param {object} locale Locale metadata.
  * @param {string} current Locale in use.
- * @returns {string} HTML anchor.
+ * @returns {string} HTML table holding the button.
  */
 export function buildLocaleButton(locale, current) {
-  const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
   const command = `${COMMAND} set language ${locale.code}`;
-  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
-}
-
-/**
- * Builds the Languages table's code cells: one switch button per language,
- * each filling its cell so the column of buttons has one width and height.
- *
- * @param {string} current Locale in use.
- * @returns {string[]} Button HTML, in LOCALE_DEFINITIONS order.
- */
-function localeButtons(current) {
-  const buttons = LOCALE_DEFINITIONS.map((locale) => buildLocaleButton(locale, current));
-  const height = buttonHeight(buttons, HANDOUT_CHARS);
-  return buttons.map((button) => fillButton(button, height));
+  const code = button(locale.code, command, {
+    primary: locale.code === current,
+    prefixHtml: buildLocaleFlag(locale),
+  });
+  return buildButtonGrid([code], 1, LOCALE_CODE_PX);
 }
 
 /**
@@ -200,9 +179,8 @@ export function buildHelpHtml(locale) {
     ['!hexploration_configModifyProperty …', `${COMMAND} set …`],
   ].map(([v1, v2]) => [code(v1), code(v2)]);
 
-  const codeButtons = localeButtons(lang);
-  const locales = LOCALE_DEFINITIONS.map((locale, i) => [
-    codeButtons[i],
+  const locales = LOCALE_DEFINITIONS.map((locale) => [
+    buildLocaleButton(locale, lang),
     escapeHtml(locale.name),
     escapeHtml(locale.nativeName || locale.name),
   ]);
@@ -240,15 +218,12 @@ export function buildHelpHtml(locale) {
 export function buildDeckHtml(locale) {
   const lang = getLocale(locale);
   const tr = (key, vars) => t(key, lang, vars);
-  const btn = (key, cmd, dark = false) => {
-    const command = `${COMMAND} ${cmd}`.trim();
-    const label = tr(`buttons.${key}`);
-    return `<a href="${escapeHtml(command)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
-  };
+  const btn = (key, cmd, dark = false) =>
+    button(tr(`buttons.${key}`), `${COMMAND} ${cmd}`.trim(), { primary: !dark });
   const namePrompt = `name ?{${tr('prompts.name')}}`;
   const placePrompt = `place ?{${tr('prompts.place')}}`;
   const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, 3, HANDOUT_CHARS)}`;
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, 3, HANDOUT_BODY_PX)}`;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(`⬢ ${SCRIPT_NAME} ⬢`, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}

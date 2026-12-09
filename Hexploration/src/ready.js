@@ -3,7 +3,7 @@
 // by MidNiteShadow7's Mods: off by default; Menu, Help, Settings and
 // Hide-at-load buttons.
 
-import { buildButton, buildButtonGrid, buildNote, buildSecondaryButton, whisper } from './chat.js';
+import { button, buildButtonGrid, buildNote, whisper } from './chat.js';
 import {
   COMMAND,
   HANDOUT_DECK_NAME,
@@ -45,12 +45,12 @@ function rich(key, vars) {
  * @param {string} name Handout name.
  * @param {string} fallback Command to run instead.
  * @param {boolean} [primary=false] Use the primary button look.
- * @returns {string} HTML anchor.
+ * @returns {object} Button from button().
  */
 function handoutButton(label, name, fallback, primary = false) {
   const handout = findObjs({ _type: 'handout', name })[0];
   const target = handout ? `http://journal.roll20.net/handout/${handout.id}` : fallback;
-  return primary ? buildButton(label, target) : buildSecondaryButton(label, target);
+  return button(label, target, { primary });
 }
 
 /**
@@ -63,10 +63,10 @@ export function buildReadyBody() {
     `<div>${rich('ready.body', { version: SCRIPT_VERSION })}</div>`,
     buildButtonGrid(
       [
-        buildButton(tr('buttons.menu'), COMMAND),
+        button(tr('buttons.menu'), COMMAND, { primary: true }),
         handoutButton(tr('buttons.help'), HANDOUT_HELP_NAME, `${COMMAND} help`),
-        buildSecondaryButton(tr('buttons.settings'), `${COMMAND} set`),
-        buildSecondaryButton(tr('buttons.hideReady'), `${COMMAND} set showReadyMessage off`),
+        button(tr('buttons.settings'), `${COMMAND} set`),
+        button(tr('buttons.hideReady'), `${COMMAND} set showReadyMessage off`),
       ],
       2
     ),
@@ -83,10 +83,10 @@ export function buildWelcomeBody() {
     `<div>${rich('welcome.body', { version: SCRIPT_VERSION, deck: HANDOUT_DECK_NAME })}</div>`,
     buildButtonGrid(
       [
-        buildButton(tr('buttons.menu'), COMMAND),
+        button(tr('buttons.menu'), COMMAND, { primary: true }),
         handoutButton(tr('buttons.deck'), HANDOUT_DECK_NAME, COMMAND, true),
         handoutButton(tr('buttons.help'), HANDOUT_HELP_NAME, `${COMMAND} help`),
-        buildSecondaryButton(tr('buttons.settings'), `${COMMAND} set`),
+        button(tr('buttons.settings'), `${COMMAND} set`),
       ],
       2
     ),

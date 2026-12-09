@@ -196,12 +196,14 @@ describe('startup', () => {
       );
       for (const table of text.match(/<table[^>]*>[\s\S]*?<\/table>/g) || []) {
         const heights = new Set(
-          [...table.matchAll(/display:table;width:100%;height:([\d.]+em)/g)].map((m) => m[1])
+          [...table.matchAll(/vertical-align:middle;height:([\d.]+em)/g)].map((m) => m[1])
         );
         assert.ok(heights.size <= 1, `one button height per grid: ${[...heights]}`);
       }
     }
-    const columns = settings.match(/<td style="width:120px;[^"]*height:1px/g) || [];
+    const columns =
+      settings.match(/height:[\d.]+em;width:120px"><a href="!hexploration set /g) || [];
+    assert.equal(settings.includes('…'), false, 'long values wrap, never cut short');
     assert.ok(columns.length >= 5, 'settings buttons share one fixed-width column');
   });
 
