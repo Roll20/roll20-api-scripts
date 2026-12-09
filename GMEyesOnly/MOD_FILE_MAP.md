@@ -38,9 +38,10 @@ Where each part of the Mod lives in `src/`.
 | `triggers.js`   | Trap triggers: set, clear, reset, area test, firing                       |
 | `trays.js`      | Secret and Super-Secret Dice Tray handouts                                |
 | `logbook.js`    | Secret Rolls Log handout                                                  |
-| `journals.js`   | Help and Command Deck handouts                                            |
-| `handouts.js`   | Shared handout styles and saving                                          |
-| `chat.js`       | Chat card builders and whispers                                           |
+| `journals.js`   | Help and Command Deck handouts, language buttons                          |
+| `ready.js`      | Welcome card (first install) and ready card (setting)                     |
+| `handouts.js`   | Shared handout styles, header with icon, and saving                       |
+| `chat.js`       | Chat card builders (icon header, one-line box) and whispers               |
 
 ## State, Settings and Text
 

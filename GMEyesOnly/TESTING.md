@@ -8,7 +8,7 @@ npm test
 node scripts/check-locale.mjs
 ```
 
-`tests/gmeyesonly.test.mjs` covers: player and GM rolls, which card the GM gets for each support status, NPC values, advantage, player limits on super-secret rolls and on other people's characters, the several-characters chooser, group rolls (quiet and with Roll20 cards, ticking, no death saves), D&D death saves on the 2014 and 2024 sheets (with DeathTracker), reveals, typed rolls, the check macro, plain dice, PF2 degrees, triggers, trays, the log, the API, player characters found by their sheet, a sheetless helper not setting the party's system, DCs asked only of the GM, the group reveal summary, handout icons given at start-up, and that no menu or handout shows a missing text key.
+`tests/gmeyesonly.test.mjs` covers: player and GM rolls, which card the GM gets for each support status, NPC values, advantage, player limits on super-secret rolls and on other people's characters, the several-characters chooser, group rolls (quiet and with Roll20 cards, ticking, no death saves), D&D death saves on the 2014 and 2024 sheets (with DeathTracker), reveals, typed rolls, the check macro, plain dice, PF2 degrees, triggers, trays, the log, the API, player characters found by their sheet, a sheetless helper not setting the party's system, DCs asked only of the GM, the group reveal summary, handout icons given at start-up, the welcome and ready cards (off by default), the Mod icon on cards and handouts, the Help handout's language buttons, unticked One-Click checkboxes, that every chat message and handout sets its own background and text colour (light and dark themes), and that no menu or handout shows a missing text key.
 
 ## Live Tests (23 November 2026)
 

@@ -77,7 +77,9 @@ All text is in `src/locales/locale/en-US.js`. Translations were made with Claude
 
 ## Journal Icon
 
-`HANDOUT_ICON` / `HANDOUT_ICON_PATH` in constants.js point at the 100 px purple GMEyesOnly icon in Roll20's file store (`thumb.webp`; an existing handout is matched by path, as Roll20 stores the avatar as `max.webp?<number>`). Every handout the Mod makes gets it, and older handouts are given it when the Mod next starts.
+`HANDOUT_ICON` / `HANDOUT_ICON_PATH` in constants.js point at the 100 px purple GMEyesOnly icon in Roll20's file store (`thumb.webp`; an existing handout is matched by path, as Roll20 stores the avatar as `max.webp?<number>`). Every handout the Mod makes gets it, and older handouts are given it when the Mod next starts. The same icon sits at the left of every chat card header (`buildCard` in chat.js) and above the title of every handout (`handoutHeader` in handouts.js).
+
+The start-up message is in ready.js: the welcome card on first install (`state.GMEyesOnly.notices.installed`), then the ready card only when `showReadyMessage` is on (off by default). Every chat message and handout sets its own background and text colour so it reads in Roll20's light and dark themes; a unit test checks this. These are the house patterns other Mods copy (see `mod-standardisation/STANDARDS.md`).
 
 ## Coding Standards
 
