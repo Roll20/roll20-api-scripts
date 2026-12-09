@@ -5,11 +5,11 @@ import { isTruthyAttr } from './deathsave-fields.js';
 import { getConfiguredDeathSaveWatchAttrs } from './deathsave-probe.js';
 import { getDeathSaveAttrKind, syncDeathSaveMarkersForCharacter } from './deathsaves.js';
 import { handleToken } from './health.js';
-import { handleTokenChange, recentAttrFires } from './observers.js';
+import { handleTokenChange, markAttrFire } from './observers.js';
 import { deathSavesActive } from './owners.js';
 import { deepClone, escapeForChat } from './utils.js';
 
-export let deathSavePollTimer = null;
+let deathSavePollTimer = null;
 /**
  * Public entry point for external scripts to request a token color update.
  * Validates that the object is a graphic before delegating to handleToken.
@@ -27,7 +27,7 @@ export function updateToken(obj, prev = {}) {
 /**
  * Processes one token when its linked HP attribute changes via an external script.
  * Constructs a fakePrev with the old HP value so handleToken sees a real delta
- * (enabling FX), then marks the token in recentAttrFires so any subsequent
+ * (enabling FX), then marks the token with markAttrFire so any subsequent
  * change:graphic for the same token skips redundant particle spawning.
  *
  * Waits 50 ms before acting so Roll20 has time to propagate the attribute change
@@ -46,7 +46,7 @@ export function applyAttrHpChange(barUsed, oldVal, newVal, token) {
   const fakePrev = deepClone(token);
   fakePrev[`${barUsed}_value`] = oldVal;
 
-  recentAttrFires.add(token.id);
+  markAttrFire(token.id);
 
   setTimeout(() => {
     const liveToken = getObj('graphic', token.id);
@@ -59,8 +59,6 @@ export function applyAttrHpChange(barUsed, oldVal, newVal, token) {
     if (liveVal === expectedOld) liveToken.set(`${barUsed}_value`, expectedNew);
     handleToken(liveToken, fakePrev);
   }, 50);
-
-  setTimeout(() => recentAttrFires.delete(token.id), 250);
 }
 /**
  * Forces a silent (no FX) re-evaluation of a token once Roll20 has propagated a
@@ -72,13 +70,12 @@ export function applyAttrHpChange(barUsed, oldVal, newVal, token) {
  * @param {object} token - Roll20 token graphic object (snapshot at event time).
  */
 export function refreshAfterAttrMaxChange(token) {
-  recentAttrFires.add(token.id);
+  markAttrFire(token.id);
   setTimeout(() => {
     const liveToken = getObj('graphic', token.id);
     if (!liveToken) return;
     handleToken(liveToken, deepClone(liveToken), 'YES');
   }, 50);
-  setTimeout(() => recentAttrFires.delete(token.id), 250);
 }
 /**
  * Registers a change:attribute listener that catches HP changes made by scripts
@@ -86,7 +83,7 @@ export function refreshAfterAttrMaxChange(token) {
  * token bar. Those scripts fire change:attribute but may not fire change:graphic
  * with a correct prev value, so we construct a fakePrev from attr's own prev.current
  * and call handleToken ourselves with a real HP delta (enabling FX).
- * The token ID is added to recentAttrFires so that if change:graphic fires
+ * The token is marked with markAttrFire so that if change:graphic fires
  * afterwards it receives update='YES', skipping duplicate particle spawning.
  * A change to the attribute's max alone (sheet workers computing HP max) triggers a
  * silent refresh so newly placed tokens are coloured without a value change.

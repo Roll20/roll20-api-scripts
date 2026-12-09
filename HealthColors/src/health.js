@@ -151,6 +151,49 @@ export function applyDeathSaveStatus(obj, curValue, isPlayer) {
   return true;
 }
 /**
+ * Sets the 0 HP markers this event calls for: none when DeathTracker (or nobody) handles
+ * them (the death sound still plays), only the sound when a SmartAoE 0 HP marker is on the
+ * token, and otherwise the Death Save Integration markers for PCs or the dead marker.
+ *
+ * @param {object} obj        - Roll20 token graphic object.
+ * @param {object} typeConfig - Config returned by resolveTypeConfig.
+ * @param {object} health     - Health data returned by getBarHealth.
+ */
+function applyZeroHpMarkers(obj, typeConfig, health) {
+  const { curValue, prevValue, hasPrevValue } = health;
+  const { showDead, isPlayer } = typeConfig;
+  if (!ownsArea('deathSaves')) {
+    // DeathTracker (or nobody) sets the 0 HP markers: HealthColors only plays its death sound.
+    if (showDead && curValue <= 0) applyDeadStatus(obj, curValue, prevValue, hasPrevValue, true);
+    return;
+  }
+  // SmartAoE added its own 0 HP marker: let that stand and add no HealthColors marker.
+  const smartAoeMarker = curValue <= 0 ? getSmartAoeZeroHpMarkerOn(obj) : null;
+  if (smartAoeMarker) {
+    const deathSaveActive = deathSavesActive() && isPlayer;
+    if (!deathSaveActive && showDead) applyDeadStatus(obj, curValue, prevValue, hasPrevValue, true);
+    return;
+  }
+  // Death Save Integration (PC-only) owns the dying/stable/dead markers when enabled.
+  const deathSaveHandled = applyDeathSaveStatus(obj, curValue, isPlayer);
+  if (!deathSaveHandled && showDead) applyDeadStatus(obj, curValue, prevValue, hasPrevValue);
+}
+
+/**
+ * Returns true when the health colour should show at this percentage: always at 0 HP or
+ * below, never when the threshold is 0, otherwise at or below the threshold.
+ *
+ * @param {number} curValue  - Current bar value.
+ * @param {number} percReal  - Health percentage, capped at 100.
+ * @param {number} percentOn - Show-at-or-below threshold for this token type.
+ * @returns {boolean} Whether to colour the token.
+ */
+function shouldShowColour(curValue, percReal, percentOn) {
+  if (curValue <= 0) return true;
+  return percentOn > 0 && percReal <= percentOn;
+}
+
+/**
  * Applies or removes the health aura/tint and manages the dead-status marker.
  *
  * @param {object}           obj        - Roll20 token graphic object.
@@ -159,39 +202,23 @@ export function applyDeathSaveStatus(obj, curValue, isPlayer) {
  * @param {object}           health     - Health data returned by getBarHealth.
  */
 export function applyAuraAndDead(obj, oCharacter, typeConfig, health) {
-  const { curValue, prevValue, hasPrevValue, percReal, markerColor } = health;
-  const { isTypeOn, percentOn, showDead, isPlayer } = typeConfig;
+  const { curValue, percReal, markerColor } = health;
+  applyZeroHpMarkers(obj, typeConfig, health);
+
   const useAura = oCharacter ? lookupUseColor(oCharacter) : undefined;
+  if (typeConfig.isTypeOn && useAura !== 'NO' && ownsArea('colours')) {
+    if (shouldShowColour(curValue, percReal, typeConfig.percentOn)) {
+      tokenSet(obj, state.HealthColors.AuraSize, markerColor);
+    } else {
+      clearAuras(obj);
+    }
+    return;
+  }
+  // Not ours to colour: take off a colour HealthColors put on earlier, and nothing else.
   const useTint = state.HealthColors.auraTint;
   const colorType = useTint ? 'tint' : 'aura1';
   const appliedColor = useTint ? markerColor : withAuraOpacity(markerColor);
-
-  // SmartAoE added its own 0 HP marker: let that stand and add no HealthColors marker.
-  const smartAoeMarker = curValue <= 0 ? getSmartAoeZeroHpMarkerOn(obj) : null;
-  const deathSaveActive = deathSavesActive() && isPlayer;
-
-  if (!ownsArea('deathSaves')) {
-    // DeathTracker (or nobody) sets the 0 HP markers: HealthColors only plays its death sound.
-    if (showDead && curValue <= 0) applyDeadStatus(obj, curValue, prevValue, hasPrevValue, true);
-  } else if (smartAoeMarker) {
-    if (!deathSaveActive && showDead) applyDeadStatus(obj, curValue, prevValue, hasPrevValue, true);
-  } else {
-    // Death Save Integration (PC-only) owns the dying/stable/dead markers when enabled.
-    const deathSaveHandled = applyDeathSaveStatus(obj, curValue, isPlayer);
-    if (!deathSaveHandled && showDead) applyDeadStatus(obj, curValue, prevValue, hasPrevValue);
-  }
-
-  if (isTypeOn && useAura !== 'NO' && ownsArea('colours')) {
-    if (curValue <= 0) {
-      tokenSet(obj, state.HealthColors.AuraSize, markerColor);
-    } else if (percentOn <= 0) {
-      clearAuras(obj);
-    } else if (percReal > percentOn) {
-      clearAuras(obj);
-    } else {
-      tokenSet(obj, state.HealthColors.AuraSize, markerColor);
-    }
-  } else if (String(obj.get(`${colorType}_color`) || '').toLowerCase() === appliedColor.toLowerCase()) {
+  if (String(obj.get(`${colorType}_color`) || '').toLowerCase() === appliedColor.toLowerCase()) {
     clearAuras(obj);
   }
 }

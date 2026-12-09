@@ -3,7 +3,21 @@ import { handleToken } from './health.js';
 import { deathTrackerInstalled, getOwner } from './owners.js';
 
 // Tokens recently handled via change:attribute — suppresses duplicate FX in change:graphic and TokenMod observers.
-export const recentAttrFires = new Set();
+const recentAttrFires = new Set();
+
+/** How long after an attribute-driven HP change its token's change:graphic plays no FX. */
+const ATTR_FIRE_WINDOW_MS = 250;
+
+/**
+ * Marks a token as just handled through change:attribute, so a change:graphic or
+ * TokenMod/SmartAoE event for it in the next 250 ms is treated as a refresh (no FX).
+ *
+ * @param {string} tokenId - Roll20 token id.
+ */
+export function markAttrFire(tokenId) {
+  recentAttrFires.add(tokenId);
+  setTimeout(() => recentAttrFires.delete(tokenId), ATTR_FIRE_WINDOW_MS);
+}
 /**
  * Shared token-change wrapper used by both Roll20 change:graphic and TokenMod.
  * This keeps FX suppression consistent when a linked HP attribute update has
@@ -39,7 +53,7 @@ export function isObserverScriptAvailable(name) {
   const entry = getTokenObserverScripts().find((e) => e.name === name);
   return typeof entry?.api?.ObserveTokenChange === 'function';
 }
-export let tokenObserversRegistered = false;
+let tokenObserversRegistered = false;
 /**
  * Registers handleTokenChange with every installed observer script. Runs once per
  * sandbox start: checkInstall also runs after `!aura reset`, and registering again would

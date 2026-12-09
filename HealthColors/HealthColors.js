@@ -5,7 +5,7 @@
  * Name: HealthColors (One-Click: Aura/Tint HealthColors)
  * Script: HealthColors.js
  * Version: 2.6.0
- * Built: 2026-12-09T12:22:03.327Z
+ * Built: 2026-12-09T12:34:33.378Z
  */
 const HealthColorsMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HealthColorsMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'HealthColors';
   const VERSION = '2.6.0';
-  const UPDATED = '2026-12-09T12:22:03.327Z';
+  const UPDATED = '2026-12-09T12:34:33.378Z';
 
   /** State shape version: a different value wipes state.HealthColors on load. */
   const SCHEMA_VERSION = '1.1.0';
@@ -761,6 +761,8 @@ const HealthColorsMod = (() => {
       const campaign = typeof Campaign === 'function' ? Campaign() : null;
       return String(campaign?.sandboxVersion ?? '').trim();
     } catch (err) {
+      // An older sandbox without Campaign() or the property: the version is simply unknown.
+      log(`${SCRIPT_NAME}: could not read the Mod Script Sandbox version: ${err?.message || err}`);
       return '';
     }
   }
@@ -2259,6 +2261,20 @@ const HealthColorsMod = (() => {
 
   // Tokens recently handled via change:attribute — suppresses duplicate FX in change:graphic and TokenMod observers.
   const recentAttrFires = new Set();
+
+  /** How long after an attribute-driven HP change its token's change:graphic plays no FX. */
+  const ATTR_FIRE_WINDOW_MS = 250;
+
+  /**
+   * Marks a token as just handled through change:attribute, so a change:graphic or
+   * TokenMod/SmartAoE event for it in the next 250 ms is treated as a refresh (no FX).
+   *
+   * @param {string} tokenId - Roll20 token id.
+   */
+  function markAttrFire(tokenId) {
+    recentAttrFires.add(tokenId);
+    setTimeout(() => recentAttrFires.delete(tokenId), ATTR_FIRE_WINDOW_MS);
+  }
   /**
    * Shared token-change wrapper used by both Roll20 change:graphic and TokenMod.
    * This keeps FX suppression consistent when a linked HP attribute update has
@@ -2923,6 +2939,49 @@ const HealthColorsMod = (() => {
     return true;
   }
   /**
+   * Sets the 0 HP markers this event calls for: none when DeathTracker (or nobody) handles
+   * them (the death sound still plays), only the sound when a SmartAoE 0 HP marker is on the
+   * token, and otherwise the Death Save Integration markers for PCs or the dead marker.
+   *
+   * @param {object} obj        - Roll20 token graphic object.
+   * @param {object} typeConfig - Config returned by resolveTypeConfig.
+   * @param {object} health     - Health data returned by getBarHealth.
+   */
+  function applyZeroHpMarkers(obj, typeConfig, health) {
+    const { curValue, prevValue, hasPrevValue } = health;
+    const { showDead, isPlayer } = typeConfig;
+    if (!ownsArea('deathSaves')) {
+      // DeathTracker (or nobody) sets the 0 HP markers: HealthColors only plays its death sound.
+      if (showDead && curValue <= 0) applyDeadStatus(obj, curValue, prevValue, hasPrevValue, true);
+      return;
+    }
+    // SmartAoE added its own 0 HP marker: let that stand and add no HealthColors marker.
+    const smartAoeMarker = curValue <= 0 ? getSmartAoeZeroHpMarkerOn(obj) : null;
+    if (smartAoeMarker) {
+      const deathSaveActive = deathSavesActive() && isPlayer;
+      if (!deathSaveActive && showDead) applyDeadStatus(obj, curValue, prevValue, hasPrevValue, true);
+      return;
+    }
+    // Death Save Integration (PC-only) owns the dying/stable/dead markers when enabled.
+    const deathSaveHandled = applyDeathSaveStatus(obj, curValue, isPlayer);
+    if (!deathSaveHandled && showDead) applyDeadStatus(obj, curValue, prevValue, hasPrevValue);
+  }
+
+  /**
+   * Returns true when the health colour should show at this percentage: always at 0 HP or
+   * below, never when the threshold is 0, otherwise at or below the threshold.
+   *
+   * @param {number} curValue  - Current bar value.
+   * @param {number} percReal  - Health percentage, capped at 100.
+   * @param {number} percentOn - Show-at-or-below threshold for this token type.
+   * @returns {boolean} Whether to colour the token.
+   */
+  function shouldShowColour(curValue, percReal, percentOn) {
+    if (curValue <= 0) return true;
+    return percentOn > 0 && percReal <= percentOn;
+  }
+
+  /**
    * Applies or removes the health aura/tint and manages the dead-status marker.
    *
    * @param {object}           obj        - Roll20 token graphic object.
@@ -2931,39 +2990,23 @@ const HealthColorsMod = (() => {
    * @param {object}           health     - Health data returned by getBarHealth.
    */
   function applyAuraAndDead(obj, oCharacter, typeConfig, health) {
-    const { curValue, prevValue, hasPrevValue, percReal, markerColor } = health;
-    const { isTypeOn, percentOn, showDead, isPlayer } = typeConfig;
+    const { curValue, percReal, markerColor } = health;
+    applyZeroHpMarkers(obj, typeConfig, health);
+
     const useAura = oCharacter ? lookupUseColor(oCharacter) : undefined;
+    if (typeConfig.isTypeOn && useAura !== 'NO' && ownsArea('colours')) {
+      if (shouldShowColour(curValue, percReal, typeConfig.percentOn)) {
+        tokenSet(obj, state.HealthColors.AuraSize, markerColor);
+      } else {
+        clearAuras(obj);
+      }
+      return;
+    }
+    // Not ours to colour: take off a colour HealthColors put on earlier, and nothing else.
     const useTint = state.HealthColors.auraTint;
     const colorType = useTint ? 'tint' : 'aura1';
     const appliedColor = useTint ? markerColor : withAuraOpacity(markerColor);
-
-    // SmartAoE added its own 0 HP marker: let that stand and add no HealthColors marker.
-    const smartAoeMarker = curValue <= 0 ? getSmartAoeZeroHpMarkerOn(obj) : null;
-    const deathSaveActive = deathSavesActive() && isPlayer;
-
-    if (!ownsArea('deathSaves')) {
-      // DeathTracker (or nobody) sets the 0 HP markers: HealthColors only plays its death sound.
-      if (showDead && curValue <= 0) applyDeadStatus(obj, curValue, prevValue, hasPrevValue, true);
-    } else if (smartAoeMarker) {
-      if (!deathSaveActive && showDead) applyDeadStatus(obj, curValue, prevValue, hasPrevValue, true);
-    } else {
-      // Death Save Integration (PC-only) owns the dying/stable/dead markers when enabled.
-      const deathSaveHandled = applyDeathSaveStatus(obj, curValue, isPlayer);
-      if (!deathSaveHandled && showDead) applyDeadStatus(obj, curValue, prevValue, hasPrevValue);
-    }
-
-    if (isTypeOn && useAura !== 'NO' && ownsArea('colours')) {
-      if (curValue <= 0) {
-        tokenSet(obj, state.HealthColors.AuraSize, markerColor);
-      } else if (percentOn <= 0) {
-        clearAuras(obj);
-      } else if (percReal > percentOn) {
-        clearAuras(obj);
-      } else {
-        tokenSet(obj, state.HealthColors.AuraSize, markerColor);
-      }
-    } else if (String(obj.get(`${colorType}_color`) || '').toLowerCase() === appliedColor.toLowerCase()) {
+    if (String(obj.get(`${colorType}_color`) || '').toLowerCase() === appliedColor.toLowerCase()) {
       clearAuras(obj);
     }
   }
@@ -4601,7 +4644,7 @@ const HealthColorsMod = (() => {
   /**
    * Processes one token when its linked HP attribute changes via an external script.
    * Constructs a fakePrev with the old HP value so handleToken sees a real delta
-   * (enabling FX), then marks the token in recentAttrFires so any subsequent
+   * (enabling FX), then marks the token with markAttrFire so any subsequent
    * change:graphic for the same token skips redundant particle spawning.
    *
    * Waits 50 ms before acting so Roll20 has time to propagate the attribute change
@@ -4620,7 +4663,7 @@ const HealthColorsMod = (() => {
     const fakePrev = deepClone(token);
     fakePrev[`${barUsed}_value`] = oldVal;
 
-    recentAttrFires.add(token.id);
+    markAttrFire(token.id);
 
     setTimeout(() => {
       const liveToken = getObj('graphic', token.id);
@@ -4633,8 +4676,6 @@ const HealthColorsMod = (() => {
       if (liveVal === expectedOld) liveToken.set(`${barUsed}_value`, expectedNew);
       handleToken(liveToken, fakePrev);
     }, 50);
-
-    setTimeout(() => recentAttrFires.delete(token.id), 250);
   }
   /**
    * Forces a silent (no FX) re-evaluation of a token once Roll20 has propagated a
@@ -4646,13 +4687,12 @@ const HealthColorsMod = (() => {
    * @param {object} token - Roll20 token graphic object (snapshot at event time).
    */
   function refreshAfterAttrMaxChange(token) {
-    recentAttrFires.add(token.id);
+    markAttrFire(token.id);
     setTimeout(() => {
       const liveToken = getObj('graphic', token.id);
       if (!liveToken) return;
       handleToken(liveToken, deepClone(liveToken), 'YES');
     }, 50);
-    setTimeout(() => recentAttrFires.delete(token.id), 250);
   }
   /**
    * Registers a change:attribute listener that catches HP changes made by scripts
@@ -4660,7 +4700,7 @@ const HealthColorsMod = (() => {
    * token bar. Those scripts fire change:attribute but may not fire change:graphic
    * with a correct prev value, so we construct a fakePrev from attr's own prev.current
    * and call handleToken ourselves with a real HP delta (enabling FX).
-   * The token ID is added to recentAttrFires so that if change:graphic fires
+   * The token is marked with markAttrFire so that if change:graphic fires
    * afterwards it receives update='YES', skipping duplicate particle spawning.
    * A change to the attribute's max alone (sheet workers computing HP max) triggers a
    * silent refresh so newly placed tokens are coloured without a value change.

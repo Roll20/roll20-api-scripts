@@ -1,10 +1,10 @@
 import { gmWhisper } from './chat.js';
-import { BEACON_SANDBOX_MIN_VERSION } from './constants.js';
+import { BEACON_SANDBOX_MIN_VERSION, SCRIPT_NAME } from './constants.js';
 import { getDeathSaveAttrAliases } from './deathsave-fields.js';
 import { escapeForChat } from './utils.js';
 
 export const beaconReadRiskChecked = new Set();
-export let beaconReadRiskWarned = false;
+let beaconReadRiskWarned = false;
 /**
  * Returns the Mod Script Sandbox version this game runs on, as Roll20 reports it.
  * Since the September 2026 rename the sandboxes are v1.0 (formerly "Default") and
@@ -19,6 +19,8 @@ export function getSandboxVersion() {
     const campaign = typeof Campaign === 'function' ? Campaign() : null;
     return String(campaign?.sandboxVersion ?? '').trim();
   } catch (err) {
+    // An older sandbox without Campaign() or the property: the version is simply unknown.
+    log(`${SCRIPT_NAME}: could not read the Mod Script Sandbox version: ${err?.message || err}`);
     return '';
   }
 }
