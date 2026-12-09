@@ -5,7 +5,7 @@
  * Name: SyncPage
  * Script: SyncPage.js
  * Version: 1.1.0
- * Built: 2026-12-09T06:41:16.930Z
+ * Built: 2026-12-09T15:42:36.070Z
  */
 const SyncPageMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const SyncPageMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'SyncPage';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T06:41:16.930Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T15:42:36.070Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -505,9 +505,30 @@ const SyncPageMod = (() => {
   // A muted line of small print under a part of a card.
   const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
 
-  // How a button sits in a line of text, and how it fills a cell of a button grid.
+  // How a button sits in a line of text.
   const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+
+  // Button grids. Roll20 strips box-sizing and flex from chat and handouts, so a
+  // link can't be made to fill its cell exactly. Instead the table cell is the
+  // button (background, border, centred text) and the link inside fills its
+  // width. Cells in a row always share the tallest one's height and the
+  // column's width, and a long label wraps inside its cell.
+  const GRID_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:4px;border:none;table-layout:fixed;margin:0';
+  const GRID_CELL_LOOK =
+    'border-radius:3px;padding:2px 5px;text-align:center;vertical-align:middle;font-size:0.9em';
+  const GRID_CELL_PRIMARY = `background:${COLOR_BUTTON_BG};border:1px solid ${COLOR_BUTTON_BG};${GRID_CELL_LOOK}`;
+  const GRID_CELL_SECONDARY = `background:${COLOR_BUTTON_ALT_BG};border:1px solid ${COLOR_BUTTON_ALT_BORDER};${GRID_CELL_LOOK}`;
+  // Roll20 gives chat links its own button look (pink fill, border, padding):
+  // the link turns that off so only the cell's look shows.
+  const GRID_LINK_RESET =
+    'background:none;border:none;padding:0;margin:0;text-decoration:none;display:block';
+  const GRID_LINK_PRIMARY = `color:${COLOR_BUTTON_TEXT};${GRID_LINK_RESET}`;
+  const GRID_LINK_SECONDARY = `color:${COLOR_TEXT};${GRID_LINK_RESET}`;
+
+  // The button column of a label-and-button row: one fixed width for every row
+  // of a card, so the buttons form one straight column with the same right edge.
+  const BUTTON_COLUMN_WIDTH = '40%';
 
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
@@ -703,15 +724,28 @@ const SyncPageMod = (() => {
       const row = list.slice(i, i + columns);
       const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
       rows.push(
-        `<tr>${row
-          .map(
-            (button) =>
-              `<td${span} style="width:${span ? 100 : width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
-          )
-          .join('')}</tr>`
+        `<tr>${row.map((button) => gridCell(button, span, span ? 100 : width)).join('')}</tr>`
       );
     }
-    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+    return `<table style="${GRID_TABLE_STYLE}">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Turns a button from buildButton or buildSecondaryButton into a grid cell:
+   * the cell takes the button's look and the link keeps only its colour.
+   *
+   * @param {string} button Button HTML.
+   * @param {string} span colspan attribute, or ''.
+   * @param {number} width Cell width in per cent.
+   * @returns {string} HTML td.
+   */
+  function gridCell(button, span, width) {
+    const primary = button.includes(BUTTON_STYLE);
+    const link = primary
+      ? button.replace(BUTTON_STYLE, GRID_LINK_PRIMARY)
+      : button.replace(BUTTON_SECONDARY_STYLE, GRID_LINK_SECONDARY);
+    const look = primary ? GRID_CELL_PRIMARY : GRID_CELL_SECONDARY;
+    return `<td${span} style="width:${width}%;${look}">${link}</td>`;
   }
 
   /**
@@ -776,20 +810,36 @@ const SyncPageMod = (() => {
   }
 
   /**
-   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
+   * Builds a label/value row for text values, such as a count or a state.
    *
    * @param {string} label Label text (escaped).
    * @param {string} valueHtml Value HTML.
-   * @param {boolean} [keepTogether=false] Keeps the value on one line and lets the label take what is left, for a row of buttons.
    * @returns {string} HTML string.
    */
-  function buildRow(label, valueHtml, keepTogether = false) {
-    const labelWidth = keepTogether ? '' : 'width:50%;';
-    const valueWidth = keepTogether ? 'white-space:nowrap;' : 'width:50%;';
+  function buildRow(label, valueHtml) {
     return [
       '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};${labelWidth}font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
-      `<td style="text-align:right;${valueWidth}vertical-align:middle">${valueHtml}</td>`,
+      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+      `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
+      '</tr></table>',
+    ].join('');
+  }
+
+  /**
+   * Builds a row with a label and one or more buttons. The buttons sit in a
+   * column of fixed width (BUTTON_COLUMN_WIDTH) at the right, in equal parts,
+   * so every row of a card lines its buttons up; the label wraps in what is left.
+   *
+   * @param {string} label Label text (escaped).
+   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton.
+   * @returns {string} HTML string.
+   */
+  function buildButtonRow(label, buttons) {
+    const list = buttons.filter(Boolean);
+    return [
+      '<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:1px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;overflow-wrap:anywhere">${escapeHtml(label)}</td>`,
+      `<td style="width:${BUTTON_COLUMN_WIDTH};vertical-align:middle;padding:0">${buildButtonGrid(list, list.length)}</td>`,
       '</tr></table>',
     ].join('');
   }
@@ -14835,14 +14885,12 @@ const SyncPageMod = (() => {
       const what = truncate([...new Set(names)].join(', '), 40);
       const reason = t(`recycle.reasons.${entry.reason}`, lang);
       parts.push(
-        buildRow(
-          `${n + 1}. ${reason} · ${formatAge(entry.at, lang)} · ${what}`,
+        buildButtonRow(`${n + 1}. ${reason} · ${formatAge(entry.at, lang)} · ${what}`, [
           buildSecondaryButton(
             t('buttons.restore', lang),
             cmd(`recycle ${group.id} restore ${n + 1}`)
           ),
-          true
-        )
+        ])
       );
     });
     if (group.recycle.length) {
@@ -14951,11 +14999,49 @@ const SyncPageMod = (() => {
     code: 'font-family:monospace;color:#d9c2ff;',
     link: `color:${COLOR_ACCENT};`,
     footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+    // Language code buttons. Both have a 1px border so a primary and a secondary
+    // button are the same height; the caller adds the layout.
+    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;font-weight:bold;`,
+    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;`,
     section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
+    // Handout button grid. Roll20 strips box-sizing and flex from handout notes,
+    // so a link can't fill its cell exactly; instead the cell is the button (its
+    // background and border) and the link inside it fills the width. Cells in a
+    // row always share the tallest one's height, and the text is centred in it.
+    gridTable:
+      'width:100%;border-collapse:separate;border-spacing:4px;border:none;table-layout:fixed;margin:0;',
+    gridCell: `background:${COLOR_BUTTON_BG};border:1px solid ${COLOR_BUTTON_BG};border-radius:3px;padding:3px 6px;text-align:center;vertical-align:middle;font-size:0.9em;`,
+    gridCellDark: `background:${COLOR_BUTTON_ALT_BG};border:1px solid ${COLOR_BUTTON_ALT_BORDER};border-radius:3px;padding:3px 6px;text-align:center;vertical-align:middle;font-size:0.9em;`,
+    gridLink: `color:${COLOR_BUTTON_TEXT};font-weight:bold;text-decoration:none;display:block;`,
+    gridLinkDark: `color:${COLOR_TEXT};text-decoration:none;display:block;`,
   };
+
+  /**
+   * Lays handout buttons out in equal columns. A button left over on the last
+   * row takes the whole row.
+   *
+   * @param {{href: string, label: string, dark: boolean}[]} buttons Escaped href and label.
+   * @param {number} [columns=2] Buttons per row.
+   * @returns {string} HTML table.
+   */
+  function handoutGrid(buttons, columns = 2) {
+    const width = Math.floor(100 / columns);
+    const rows = [];
+    for (let i = 0; i < buttons.length; i += columns) {
+      const row = buttons.slice(i, i + columns);
+      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
+      const cells = row
+        .map((b) => {
+          const cell = b.dark ? STYLE.gridCellDark : STYLE.gridCell;
+          const link = b.dark ? STYLE.gridLinkDark : STYLE.gridLink;
+          return `<td${span} style="width:${span ? 100 : width}%;${cell}"><a href="${b.href}" style="${link}">${b.label}</a></td>`;
+        })
+        .join('');
+      rows.push(`<tr>${cells}</tr>`);
+    }
+    return `<table style="${STYLE.gridTable}">${rows.join('')}</table>`;
+  }
 
   /**
    * Builds a table.
@@ -15021,7 +15107,8 @@ const SyncPageMod = (() => {
   function buildLocaleButton(locale, current) {
     const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
     const command = `${COMMAND} set language ${locale.code}`;
-    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+    // Every code button fills its cell, so the column of buttons is one width.
+    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;display:block;margin:0;text-align:center;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
   }
 
   /**
@@ -15124,10 +15211,10 @@ const SyncPageMod = (() => {
     const btn = (key, cmd, dark = false) => {
       const href = escapeHtml(`${COMMAND} ${cmd}`.trim());
       const label = escapeHtml(tr(`buttons.${key}`));
-      return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
+      return { href, label, dark };
     };
     const group = (titleKey, descKey, buttons) =>
-      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${handoutGrid(buttons)}`;
     const groupName = '?{' + tr('queries.groupName').replaceAll(/[|,}{]/g, ' ') + '}';
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
@@ -16101,7 +16188,7 @@ const SyncPageMod = (() => {
         t('buttons.keepHere', lang),
         `${COMMAND} request ${one} keep`
       );
-      return buildRow(label, copy + keep, true);
+      return buildButtonRow(label, [copy, keep]);
     });
     if (leftovers.length > 10) {
       rows.push(
