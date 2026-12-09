@@ -208,6 +208,45 @@ export function expandMarkers(text, rolls) {
 }
 
 /**
+ * Returns the roll a template field holds when the field is just one inline
+ * roll, such as {{r1=$[[0]]}}.
+ *
+ * @param {string|undefined} value Field value.
+ * @param {object[]} rolls Roll descriptions.
+ * @returns {object|null} Roll description, or null.
+ */
+function soleRollIn(value, rolls) {
+  const match = /^\s{0,20}\$\[\[(\d{1,4})\]\]\s{0,20}$/.exec(toText(value));
+  return match ? rolls.find((r) => r.index === Number(match[1])) || null : null;
+}
+
+/**
+ * Marks the r2 roll the D&D 5E by Roll20 (2014) sheet did not keep. That
+ * sheet always rolls the d20 twice ({{r1}} and {{r2}}) and says which counts
+ * with {{normal=1}} (r1 only; r2 is hidden), {{advantage=1}} (the higher) or
+ * {{disadvantage=1}} (the lower). With {{always=1}} both are shown and the
+ * player chooses, so both count.
+ *
+ * @param {object} fields Template fields.
+ * @param {object[]} rolls Roll descriptions (changed in place).
+ * @returns {void}
+ */
+export function markUnkeptRolls(fields, rolls) {
+  const r1 = soleRollIn(fields.r1, rolls);
+  const r2 = soleRollIn(fields.r2, rolls);
+  if (!r1 || !r2 || r1 === r2 || r1.total === null || r2.total === null) {
+    return;
+  }
+  if ('normal' in fields) {
+    r2.unkept = 'normal';
+  } else if ('advantage' in fields) {
+    (r2.total > r1.total ? r1 : r2).unkept = 'advantage';
+  } else if ('disadvantage' in fields) {
+    (r2.total < r1.total ? r1 : r2).unkept = 'disadvantage';
+  }
+}
+
+/**
  * Converts message HTML to searchable plain text.
  *
  * @param {string} text Content.
@@ -272,6 +311,9 @@ export function analyseMessage(msg, extra = {}) {
 
   let template = toText(msg?.rolltemplate);
   let fields = template ? parseTemplateFields(content) : {};
+  if (template) {
+    markUnkeptRolls(fields, rolls);
+  }
   const who = stripGmSuffix(msg?.who);
   const characterField = CHARACTER_FIELDS.map((key) => fields[key]).find(Boolean);
   let character = characterField ? toPlainText(expandMarkers(characterField, rolls)) : who;

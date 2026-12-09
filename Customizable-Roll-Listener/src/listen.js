@@ -144,6 +144,9 @@ function describeRollLine(roll) {
   if (roll.hasTarget) {
     parts.push(tr('inspect.target'));
   }
+  if (roll.unkept) {
+    parts.push(tr('inspect.notKept'));
+  }
   return parts.join(' • ');
 }
 

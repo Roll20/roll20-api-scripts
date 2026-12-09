@@ -352,9 +352,11 @@ export function matchListener(listener, message) {
     dice: parseDice(listener.dice) ?? 'auto',
   };
   const needsRoll = checks.results.length > 0 || checks.total || checks.natural;
+  // A listener that names a roll with "##" checks that roll; otherwise rolls
+  // the sheet did not keep (the hidden or losing d20 of a 2014 sheet) are left out.
   const scope = text.usedPlaceholder
     ? message.rolls.filter((r) => text.rollIndexes.has(r.index))
-    : message.rolls;
+    : message.rolls.filter((r) => !r.unkept);
   if (!needsRoll) {
     return { ok: true, reason: '', roll: scope[0] || null, result: '' };
   }

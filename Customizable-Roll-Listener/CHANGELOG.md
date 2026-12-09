@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.2.0] - 2026-12-09
+
+### Fixed
+
+- Rolls from the D&D 5E by Roll20 (2014) sheet check only the d20 the sheet keeps. The sheet always rolls two (`r1` and `r2`), so a hidden `r2` on a normal roll, the lower die with advantage or the higher die with disadvantage could set off a crit or fumble listener. With the sheet's "always roll advantage" setting both still count, because the player chooses. The inspector marks the roll that was not kept.
+
 ## [2.1.0] – 2026-11-01
 
 ### Added

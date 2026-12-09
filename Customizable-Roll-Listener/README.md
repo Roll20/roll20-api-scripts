@@ -72,7 +72,7 @@ D&D sheet attacks, saves and checks, on both the 2014 and the 2024 sheets, are p
 
 `--text` searches both the readable text and the raw content. The raw content is the message as Roll20 sent it: a roll template's `{{field=value}}` source, or for a Beacon card its HTML, so text such as `data-rollSubcategory="Attack"` matches even though it is not shown in the readable text. In the inspector, embedded images (such as the weapon icon on a D&D 2024 attack card, `src="data:image/svg+xml,…"`) are shortened to their type, and long raw content is cut off after 3,000 characters; listeners still search all of it. To check one field, `--fields` is clearer.
 
-The D&D 5E by Roll20 (2014) sheet rolls advantage and disadvantage as two separate d20 rolls (`r1` and `r2`) instead of keeping one, so CRL cannot tell which one counts and checks both. With advantage, a 1 on the lower die still counts as a fumble; with disadvantage, a 20 on the higher die still counts as a crit.
+The D&D 5E by Roll20 (2014) sheet always rolls two d20s (`r1` and `r2`). CRL checks the one the sheet keeps: `r1` on a normal roll (the sheet hides `r2`), the higher with advantage and the lower with disadvantage. When the sheet is set to always roll advantage, it shows both and the player chooses, so CRL checks both. A listener with `r2=##` in its text still checks `r2`, and the inspector marks the roll the sheet did not keep.
 
 ## Template Fields
 

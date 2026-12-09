@@ -4,8 +4,8 @@
  * ------------------------------------------------
  * Name: Customizable Roll Listener
  * Script: CRL.js
- * Version: 2.1.0
- * Built: 2026-11-10T00:57:23.170Z
+ * Version: 2.2.0
+ * Built: 2026-12-09T05:32:17.109Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -496,6 +496,45 @@ const CustomizableRollListenerMod = (() => {
   }
 
   /**
+   * Returns the roll a template field holds when the field is just one inline
+   * roll, such as {{r1=$[[0]]}}.
+   *
+   * @param {string|undefined} value Field value.
+   * @param {object[]} rolls Roll descriptions.
+   * @returns {object|null} Roll description, or null.
+   */
+  function soleRollIn(value, rolls) {
+    const match = /^\s{0,20}\$\[\[(\d{1,4})\]\]\s{0,20}$/.exec(toText(value));
+    return match ? rolls.find((r) => r.index === Number(match[1])) || null : null;
+  }
+
+  /**
+   * Marks the r2 roll the D&D 5E by Roll20 (2014) sheet did not keep. That
+   * sheet always rolls the d20 twice ({{r1}} and {{r2}}) and says which counts
+   * with {{normal=1}} (r1 only; r2 is hidden), {{advantage=1}} (the higher) or
+   * {{disadvantage=1}} (the lower). With {{always=1}} both are shown and the
+   * player chooses, so both count.
+   *
+   * @param {object} fields Template fields.
+   * @param {object[]} rolls Roll descriptions (changed in place).
+   * @returns {void}
+   */
+  function markUnkeptRolls(fields, rolls) {
+    const r1 = soleRollIn(fields.r1, rolls);
+    const r2 = soleRollIn(fields.r2, rolls);
+    if (!r1 || !r2 || r1 === r2 || r1.total === null || r2.total === null) {
+      return;
+    }
+    if ('normal' in fields) {
+      r2.unkept = 'normal';
+    } else if ('advantage' in fields) {
+      (r2.total > r1.total ? r1 : r2).unkept = 'advantage';
+    } else if ('disadvantage' in fields) {
+      (r2.total < r1.total ? r1 : r2).unkept = 'disadvantage';
+    }
+  }
+
+  /**
    * Converts message HTML to searchable plain text.
    *
    * @param {string} text Content.
@@ -560,6 +599,9 @@ const CustomizableRollListenerMod = (() => {
 
     let template = toText(msg?.rolltemplate);
     let fields = template ? parseTemplateFields(content) : {};
+    if (template) {
+      markUnkeptRolls(fields, rolls);
+    }
     const who = stripGmSuffix(msg?.who);
     const characterField = CHARACTER_FIELDS.map((key) => fields[key]).find(Boolean);
     let character = characterField ? toPlainText(expandMarkers(characterField, rolls)) : who;
@@ -624,8 +666,8 @@ const CustomizableRollListenerMod = (() => {
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
-  const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-11-10T00:57:23.170Z';
+  const SCRIPT_VERSION = '2.2.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T05:32:17.109Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -1332,6 +1374,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'dobbelstene',
       table: 'tabel',
       target: "het 'n suksesteiken",
+      notKept: 'nie deur die blad behou nie, dus nie nagegaan nie',
       crit: 'kritiek',
       fumble: 'flater',
       text: 'Teks (soos luisteraars dit lees)',
@@ -1528,7 +1571,7 @@ const CustomizableRollListenerMod = (() => {
           "Natuurlike dobbelsteen: die kant waarop 'n dobbelsteen geland het, soos 20, of <=2.",
           "Dobbelstene nagegaan: auto kyk net na d20's wanneer een gegooi is, sodat skadedobbelstene wat hul hoogste kant gooi nie as kritiek tel nie. Kies any (enige dobbelsteen), of 'n grootte soos d100, om dit te verander.",
           'Weggelate dobbelstene (voordeel en nadeel) en hergooide dobbelstene word geïgnoreer.',
-          "Die D&D 5E by Roll20 (2014)-blad gooi voordeel en nadeel as twee aparte d20-rolle (r1 en r2), so CRL gaan albei na: met voordeel tel 'n 1 op die laer dobbelsteen steeds as 'n flater, en met nadeel tel 'n 20 op die hoër dobbelsteen steeds as 'n kritiek.",
+          "Die D&D 5E by Roll20 (2014)-blad gooi altyd twee d20's (r1 en r2). CRL gaan die een na wat die blad behou: r1 by 'n gewone gooi, die hoër een met voordeel en die laer een met nadeel. As die blad gestel is om altyd met voordeel te gooi, wys dit albei en die speler kies, so CRL gaan albei na. 'n Luisteraar met r2=## in sy teks gaan steeds r2 na.",
           "'n Luisteraar gaan af wanneer minstens een rol aan elke roltoets voldoen.",
         ],
       },
@@ -1796,6 +1839,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'daus',
       table: 'taula',
       target: 'té un objectiu d’èxit',
+      notKept: 'el full no la conserva, així que no es comprova',
       crit: 'crític',
       fumble: 'pifia',
       text: 'Text (tal com el llegeixen els oients)',
@@ -1991,7 +2035,7 @@ const CustomizableRollListenerMod = (() => {
           'Dau natural: la cara en què ha caigut un dau, com ara 20, o <=2.',
           'Daus comprovats: auto només mira els d20 quan se n’ha tirat un, de manera que els daus de dany que treuen la cara més alta no compten com a crítics. Tria any (qualsevol dau), o una mida com ara d100, per canviar-ho.',
           'Els daus descartats (avantatge i desavantatge) i els daus tornats a tirar s’ignoren.',
-          'El full D&D 5E by Roll20 (2014) tira l’avantatge i el desavantatge com dues tirades de d20 separades (r1 i r2), així que CRL comprova totes dues: amb avantatge, un 1 al dau més baix encara compta com a pifia, i amb desavantatge, un 20 al dau més alt encara compta com a crític.',
+          'El full D&D 5E by Roll20 (2014) sempre tira dos d20 (r1 i r2). CRL comprova el que el full conserva: r1 en una tirada normal, el més alt amb avantatge i el més baix amb desavantatge. Quan el full està configurat per tirar sempre amb avantatge, mostra tots dos i el jugador tria, així que CRL comprova tots dos. Un escoltador amb r2=## al text continua comprovant r2.',
           'Un oient s’activa quan almenys una tirada compleix totes les comprovacions de tirada.',
         ],
       },
@@ -2261,6 +2305,7 @@ const CustomizableRollListenerMod = (() => {
       dice: '骰子',
       table: '表格',
       target: '有成功目標值',
+      notKept: '角色卡未採用，因此不檢查',
       crit: '爆擊',
       fumble: '大失敗',
       text: '文字（監聽器讀取的樣子）',
@@ -2450,7 +2495,7 @@ const CustomizableRollListenerMod = (() => {
           '原始骰值：骰子擲出的面，例如 20 或 <=2。',
           '檢查的骰子：auto 在有擲 d20 時只看 d20，因此傷害骰擲出最大面不會算作爆擊。選擇「任何骰子」或某個面數（例如 d100）即可改變此行為。',
           '被捨棄的骰子（優勢與劣勢）和重擲的骰子會被忽略。',
-          'D&D 5E by Roll20（2014）角色卡會把優勢與劣勢擲成兩次獨立的 d20 擲骰（r1 和 r2），因此 CRL 會同時檢查兩者：有優勢時，較低那顆骰出 1 仍算大失敗；有劣勢時，較高那顆骰出 20 仍算爆擊。',
+          'D&D 5E by Roll20（2014）角色卡一律擲兩顆 d20（r1 與 r2）。CRL 只檢查角色卡採用的那一顆：一般擲骰為 r1，優勢取較高者，劣勢取較低者。若角色卡設定為一律以優勢擲骰，兩顆都會顯示並由玩家選擇，因此 CRL 兩顆都檢查。文字中含有 r2=## 的監聽器仍會檢查 r2。',
           '當至少一次擲骰符合所有擲骰檢查時，監聽器就會觸發。',
         ],
       },
@@ -2714,6 +2759,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'kostky',
       table: 'tabulka',
       target: 'má cíl úspěchu',
+      notKept: 'list ho neponechal, takže se nekontroluje',
       crit: 'krit',
       fumble: 'selhání',
       text: 'Text (jak ho čtou posluchači)',
@@ -2907,7 +2953,7 @@ const CustomizableRollListenerMod = (() => {
           'Přirozená kostka: stěna, na kterou kostka padla, např. 20 nebo <=2.',
           'Kontrolované kostky: auto sleduje jen d20, pokud se házela, takže kostky zranění s nejvyšší stěnou se nepočítají jako kritické zásahy. Chcete-li to změnit, zvolte Jakákoli kostka nebo velikost jako d100.',
           'Zahozené kostky (výhoda a nevýhoda) a přehozené kostky se ignorují.',
-          'List D&D 5E by Roll20 (2014) hází výhodu a nevýhodu jako dva samostatné hody d20 (r1 a r2), takže CRL kontroluje oba: při výhodě se 1 na nižší kostce stále počítá jako kritické selhání a při nevýhodě se 20 na vyšší kostce stále počítá jako kritický zásah.',
+          'List D&D 5E by Roll20 (2014) vždy hází dvěma d20 (r1 a r2). CRL kontroluje ten, který list ponechá: r1 při běžném hodu, vyšší při výhodě a nižší při nevýhodě. Když je list nastaven na hod vždy s výhodou, ukáže oba a hráč si vybere, takže CRL kontroluje oba. Posluchač s r2=## v textu stále kontroluje r2.',
           'Posluchač se spustí, když aspoň jeden hod splní všechny kontroly hodu.',
         ],
       },
@@ -3174,6 +3220,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'terninger',
       table: 'tabel',
       target: 'har et succesmål',
+      notKept: 'ikke beholdt af arket, så ikke tjekket',
       crit: 'krit',
       fumble: 'fumle',
       text: 'Tekst (som lyttere læser den)',
@@ -3365,7 +3412,7 @@ const CustomizableRollListenerMod = (() => {
           'Naturlig terning: den side, en terning landede på, f.eks. 20 eller <=2.',
           'Tjekkede terninger: auto ser kun på d20’ere, når der blev slået en, så skadesterninger, der slår deres højeste side, tæller ikke som kritiske slag. Vælg Enhver terning eller en størrelse som d100 for at ændre det.',
           'Fravalgte terninger (fordel og ulempe) og omslåede terninger ignoreres.',
-          'Arket D&D 5E by Roll20 (2014) slår fordel og ulempe som to separate d20-slag (r1 og r2), så CRL tjekker begge: med fordel tæller en 1’er på den laveste terning stadig som fumle, og med ulempe tæller en 20 på den højeste terning stadig som kritisk.',
+          "D&D 5E by Roll20 (2014)-arket slår altid to d20'ere (r1 og r2). CRL tjekker den, arket beholder: r1 ved et normalt slag, den højeste med fordel og den laveste med ulempe. Når arket er sat til altid at slå med fordel, viser det begge, og spilleren vælger, så CRL tjekker begge. En lytter med r2=## i sin tekst tjekker stadig r2.",
           'En lytter udløses, når mindst ét slag opfylder alle slagtjek.',
         ],
       },
@@ -3633,6 +3680,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'dobbelstenen',
       table: 'tabel',
       target: 'heeft een succesdoel',
+      notKept: 'niet behouden door het blad, dus niet gecontroleerd',
       crit: 'kritiek',
       fumble: 'blunder',
       text: 'Tekst (zoals luisteraars hem lezen)',
@@ -3829,7 +3877,7 @@ const CustomizableRollListenerMod = (() => {
           'Natuurlijke worp: de zijde waarop een dobbelsteen landde, zoals 20, of <=2.',
           'Gecontroleerde dobbelstenen: auto kijkt alleen naar d20’s als er een is gegooid, zodat schadedobbelstenen met hun hoogste zijde niet als kritiek tellen. Kies Elke dobbelsteen, of een grootte zoals d100, om dat te veranderen.',
           'Weggevallen dobbelstenen (voordeel en nadeel) en opnieuw gegooide dobbelstenen worden genegeerd.',
-          'Het sheet D&D 5E by Roll20 (2014) gooit voordeel en nadeel als twee aparte d20-worpen (r1 en r2), dus CRL controleert beide: met voordeel telt een 1 op de laagste dobbelsteen nog steeds als blunder, en met nadeel telt een 20 op de hoogste dobbelsteen nog steeds als kritiek.',
+          "Het D&D 5E by Roll20 (2014)-blad gooit altijd twee d20's (r1 en r2). CRL controleert de worp die het blad houdt: r1 bij een normale worp, de hoogste met voordeel en de laagste met nadeel. Als het blad is ingesteld om altijd met voordeel te gooien, toont het beide en kiest de speler, dus controleert CRL beide. Een luisteraar met r2=## in zijn tekst controleert r2 nog steeds.",
           'Een luisteraar activeert wanneer minstens één worp aan alle worpcontroles voldoet.',
         ],
       },
@@ -4098,6 +4146,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'dice',
       table: 'table',
       target: 'has a success target',
+      notKept: 'not kept by the sheet, so not checked',
       crit: 'crit',
       fumble: 'fumble',
       text: 'Text (as listeners read it)',
@@ -4289,7 +4338,7 @@ const CustomizableRollListenerMod = (() => {
           'Natural die: the face a die landed on, such as 20, or <=2.',
           'Dice checked: auto looks only at d20s when one was rolled, so damage dice rolling their highest face do not count as crits. Choose any die, or a size such as d100, to change that.',
           'Dropped dice (advantage and disadvantage) and rerolled dice are ignored.',
-          'The D&D 5E by Roll20 (2014) sheet rolls advantage and disadvantage as two separate d20 rolls (r1 and r2), so CRL checks both: with advantage a 1 on the lower die still counts as a fumble, and with disadvantage a 20 on the higher die still counts as a crit.',
+          'The D&D 5E by Roll20 (2014) sheet always rolls two d20s (r1 and r2). CRL checks the one the sheet keeps: r1 on a normal roll, the higher with advantage and the lower with disadvantage. When the sheet is set to always roll advantage it shows both and the player chooses, so CRL checks both. A listener with r2=## in its text still checks r2.',
           'A listener triggers when at least one roll meets every roll check.',
         ],
       },
@@ -4556,6 +4605,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'nopat',
       table: 'taulukko',
       target: 'on onnistumisraja',
+      notKept: 'lomake ei pitänyt tätä, joten sitä ei tarkisteta',
       crit: 'kriittinen',
       fumble: 'kömmähdys',
       text: 'Teksti (kuten kuuntelijat sen lukevat)',
@@ -4749,7 +4799,7 @@ const CustomizableRollListenerMod = (() => {
           'Luonnollinen noppa: silmäluku, jolle noppa pysähtyi, kuten 20 tai <=2.',
           'Tarkistetut nopat: auto katsoo vain d20-noppia, kun sellainen heitettiin, joten suurimman silmäluvun saaneita vahinkonoppia ei lasketa kriittisiksi. Valitse Mikä tahansa noppa tai koko kuten d100 muuttaaksesi tätä.',
           'Pudotetut nopat (etu ja haitta) ja uudelleen heitetyt nopat ohitetaan.',
-          'D&D 5E by Roll20 (2014) -lomake heittää edun ja haitan kahtena erillisenä d20-heittona (r1 ja r2), joten CRL tarkistaa molemmat: edulla 1 pienemmässä nopassa lasketaan silti kömmähdykseksi ja haitalla 20 suuremmassa nopassa lasketaan silti kriittiseksi.',
+          'D&D 5E by Roll20 (2014) -lomake heittää aina kaksi d20:tä (r1 ja r2). CRL tarkistaa sen, jonka lomake pitää: tavallisessa heitossa r1, edulla suuremman ja haitalla pienemmän. Kun lomake on asetettu heittämään aina edulla, se näyttää molemmat ja pelaaja valitsee, joten CRL tarkistaa molemmat. Kuuntelija, jonka tekstissä on r2=##, tarkistaa silti r2:n.',
           'Kuuntelija laukeaa, kun vähintään yksi heitto täyttää kaikki heittotarkistukset.',
         ],
       },
@@ -5017,6 +5067,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'dés',
       table: 'table',
       target: 'a un seuil de réussite',
+      notKept: 'non conservé par la feuille, donc non vérifié',
       crit: 'critique',
       fumble: 'échec critique',
       text: 'Texte (tel que lu par les écouteurs)',
@@ -5215,7 +5266,7 @@ const CustomizableRollListenerMod = (() => {
           'Dé naturel : la face sur laquelle un dé est tombé, comme 20, ou <=2.',
           'Dés vérifiés : auto n’examine que les d20 quand il y en a un, pour que les dés de dégâts sur leur face maximale ne comptent pas comme des critiques. Choisissez N’importe quel dé, ou une taille comme d100, pour changer cela.',
           'Les dés écartés (avantage et désavantage) et les dés relancés sont ignorés.',
-          'La fiche D&D 5E by Roll20 (2014) lance l’avantage et le désavantage comme deux jets de d20 séparés (r1 et r2), CRL vérifie donc les deux : avec l’avantage, un 1 sur le dé le plus bas compte quand même comme échec critique, et avec le désavantage, un 20 sur le dé le plus haut compte quand même comme critique.',
+          'La feuille D&D 5E by Roll20 (2014) lance toujours deux d20 (r1 et r2). CRL vérifie celui que la feuille conserve : r1 pour un jet normal, le plus haut avec avantage et le plus bas avec désavantage. Quand la feuille est réglée pour toujours lancer avec avantage, elle affiche les deux et le joueur choisit, donc CRL vérifie les deux. Un écouteur dont le texte contient r2=## vérifie toujours r2.',
           'Un écouteur se déclenche quand au moins un jet remplit toutes les vérifications de jet.',
         ],
       },
@@ -5483,6 +5534,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'Würfel',
       table: 'Tabelle',
       target: 'hat einen Erfolgswert',
+      notKept: 'vom Bogen nicht behalten, daher nicht geprüft',
       crit: 'Krit',
       fumble: 'Patzer',
       text: 'Text (wie Listener ihn lesen)',
@@ -5678,7 +5730,7 @@ const CustomizableRollListenerMod = (() => {
           'Natürlicher Wurf: die Seite, auf der ein Würfel landete, etwa 20 oder <=2.',
           'Geprüfte Würfel: auto betrachtet nur W20, wenn einer gewürfelt wurde, damit Schadenswürfel mit ihrer höchsten Seite nicht als Krit zählen. Wähle Jeder Würfel oder eine Größe wie d100, um das zu ändern.',
           'Verworfene Würfel (Vorteil und Nachteil) und neu gewürfelte Würfel werden ignoriert.',
-          'Der Bogen D&D 5E by Roll20 (2014) würfelt Vorteil und Nachteil als zwei getrennte W20-Würfe (r1 und r2), daher prüft CRL beide: Mit Vorteil zählt eine 1 auf dem niedrigeren Würfel trotzdem als Patzer, mit Nachteil eine 20 auf dem höheren Würfel trotzdem als Krit.',
+          'Der Bogen D&D 5E by Roll20 (2014) würfelt immer zwei W20 (r1 und r2). CRL prüft den, den der Bogen behält: r1 bei einem normalen Wurf, den höheren bei Vorteil und den niedrigeren bei Nachteil. Ist der Bogen so eingestellt, dass er immer mit Vorteil würfelt, zeigt er beide und der Spieler wählt, also prüft CRL beide. Ein Listener mit r2=## im Text prüft weiterhin r2.',
           'Ein Listener löst aus, wenn mindestens ein Wurf alle Wurfprüfungen erfüllt.',
         ],
       },
@@ -5946,6 +5998,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'ζάρια',
       table: 'πίνακας',
       target: 'έχει στόχο επιτυχίας',
+      notKept: 'δεν κρατήθηκε από το φύλλο, άρα δεν ελέγχεται',
       crit: 'κρίσιμη',
       fumble: 'αποτυχία',
       text: 'Κείμενο (όπως το διαβάζουν οι ακροατές)',
@@ -6142,7 +6195,7 @@ const CustomizableRollListenerMod = (() => {
           'Φυσικό ζάρι: η έδρα στην οποία έπεσε ένα ζάρι, π.χ. 20 ή <=2.',
           'Ελεγχόμενα ζάρια: το auto εξετάζει μόνο d20 όταν ρίχτηκε κάποιο, ώστε τα ζάρια ζημιάς στη μέγιστη έδρα τους να μη μετρούν ως κρίσιμες. Επιλέξτε Οποιοδήποτε ζάρι ή ένα μέγεθος όπως d100 για να το αλλάξετε.',
           'Τα ζάρια που απορρίπτονται (πλεονέκτημα και μειονέκτημα) και τα ξαναριγμένα ζάρια αγνοούνται.',
-          'Το φύλλο D&D 5E by Roll20 (2014) ρίχνει το πλεονέκτημα και το μειονέκτημα ως δύο ξεχωριστές ζαριές d20 (r1 και r2), οπότε το CRL ελέγχει και τις δύο: με πλεονέκτημα ένα 1 στο χαμηλότερο ζάρι μετρά ακόμα ως κρίσιμη αποτυχία, και με μειονέκτημα ένα 20 στο υψηλότερο ζάρι μετρά ακόμα ως κρίσιμη επιτυχία.',
+          'Το φύλλο D&D 5E by Roll20 (2014) ρίχνει πάντα δύο d20 (r1 και r2). Το CRL ελέγχει αυτό που κρατά το φύλλο: το r1 σε κανονική ρίψη, το μεγαλύτερο με πλεονέκτημα και το μικρότερο με μειονέκτημα. Όταν το φύλλο είναι ρυθμισμένο να ρίχνει πάντα με πλεονέκτημα, δείχνει και τα δύο και επιλέγει ο παίκτης, οπότε το CRL ελέγχει και τα δύο. Ένας ακροατής με r2=## στο κείμενό του εξακολουθεί να ελέγχει το r2.',
           'Ένας ακροατής ενεργοποιείται όταν τουλάχιστον μία ζαριά πληροί όλους τους ελέγχους ζαριάς.',
         ],
       },
@@ -6411,6 +6464,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'קוביות',
       table: 'טבלה',
       target: 'יש יעד הצלחה',
+      notKept: 'הגיליון לא שמר אותה, ולכן היא לא נבדקת',
       crit: 'קריטי',
       fumble: 'כישלון חרוץ',
       text: 'טקסט (כפי שהמאזינים קוראים אותו)',
@@ -6600,7 +6654,7 @@ const CustomizableRollListenerMod = (() => {
           'קובייה טבעית: הפאה שעליה נחתה הקובייה, כגון 20 או <=2.',
           'קוביות נבדקות: אוטומטי בודק רק קוביות d20 כשהוטלה אחת, כך שקוביות נזק שיצאה בהן הפאה הגבוהה ביותר לא נחשבות קריטי. כדי לשנות זאת, בחרו כל קובייה או גודל כגון d100.',
           'קוביות שהושמטו (יתרון וחיסרון) וקוביות שהוטלו מחדש אינן נלקחות בחשבון.',
-          'הגיליון D&D 5E by Roll20 (2014) מטיל יתרון וחיסרון כשתי הטלות d20 נפרדות (r1 ו-r2), ולכן CRL בודק את שתיהן: ביתרון, 1 בקובייה הנמוכה עדיין נחשב כישלון חרוץ, ובחיסרון, 20 בקובייה הגבוהה עדיין נחשב קריטי.',
+          'הגיליון D&D 5E by Roll20 (2014) תמיד מטיל שתי קוביות d20 ‏(r1 ו-r2). CRL בודק את זו שהגיליון שומר: r1 בהטלה רגילה, הגבוהה ביתרון והנמוכה בחיסרון. כשהגיליון מוגדר להטיל תמיד ביתרון, הוא מציג את שתיהן והשחקן בוחר, ולכן CRL בודק את שתיהן. מאזין שבטקסט שלו יש r2=## עדיין בודק את r2.',
           'מאזין מופעל כשלפחות הטלה אחת עומדת בכל בדיקות ההטלה.',
         ],
       },
@@ -6865,6 +6919,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'kockák',
       table: 'táblázat',
       target: 'van sikercélja',
+      notKept: 'a lap nem tartotta meg, ezért nincs ellenőrizve',
       crit: 'kritikus',
       fumble: 'kritikus hiba',
       text: 'Szöveg (ahogy a figyelők látják)',
@@ -7061,7 +7116,7 @@ const CustomizableRollListenerMod = (() => {
           'Natúr kocka: az érték, amelyre a kocka esett, pl. 20 vagy <=2.',
           'Ellenőrzött kockák: az Automatikus csak a d20-akat nézi, ha dobtak ilyet, így a maximumot dobó sebzéskockák nem számítanak kritikusnak. Ezen a Bármely kocka vagy egy méret (pl. d100) választásával változtathat.',
           'Az eldobott kockák (előny és hátrány) és az újradobott kockák nem számítanak.',
-          'A D&D 5E by Roll20 (2014) lap az előnyt és a hátrányt két külön d20-dobásként (r1 és r2) dobja, ezért a CRL mindkettőt ellenőrzi: előnnyel az alacsonyabb kockán dobott 1-es is kritikus hibának számít, hátránnyal pedig a magasabb kockán dobott 20-as is kritikusnak.',
+          'A D&D 5E by Roll20 (2014) lap mindig két d20-szal dob (r1 és r2). A CRL azt ellenőrzi, amelyiket a lap megtartja: normál dobásnál az r1-et, előnnyel a nagyobbat, hátránnyal a kisebbet. Ha a lap úgy van beállítva, hogy mindig előnnyel dobjon, mindkettőt mutatja, és a játékos választ, ezért a CRL mindkettőt ellenőrzi. Az a figyelő, amelynek szövegében r2=## szerepel, továbbra is az r2-t ellenőrzi.',
           'Egy figyelő akkor aktiválódik, ha legalább egy dobás minden dobásellenőrzésnek megfelel.',
         ],
       },
@@ -7330,6 +7385,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'dadi',
       table: 'tabella',
       target: 'ha una soglia di successo',
+      notKept: 'non tenuto dalla scheda, quindi non controllato',
       crit: 'critico',
       fumble: 'fallimento critico',
       text: 'Testo (come lo leggono i listener)',
@@ -7523,7 +7579,7 @@ const CustomizableRollListenerMod = (() => {
           'Dado naturale: la faccia su cui è caduto un dado, ad esempio 20, o <=2.',
           'Dadi controllati: auto esamina solo i d20 quando ne è stato tirato uno, così i dadi dei danni che fanno il massimo non contano come critici. Scegli qualsiasi dado, o una dimensione come d100, per cambiare questo comportamento.',
           'I dadi scartati (vantaggio e svantaggio) e i dadi ritirati vengono ignorati.',
-          'La scheda D&D 5E by Roll20 (2014) tira vantaggio e svantaggio come due tiri di d20 separati (r1 e r2), quindi CRL li controlla entrambi: con vantaggio un 1 sul dado più basso conta comunque come fallimento critico, e con svantaggio un 20 sul dado più alto conta comunque come critico.',
+          'La scheda D&D 5E by Roll20 (2014) tira sempre due d20 (r1 e r2). CRL controlla quello che la scheda tiene: r1 in un tiro normale, il più alto con vantaggio e il più basso con svantaggio. Quando la scheda è impostata per tirare sempre con vantaggio, li mostra entrambi e sceglie il giocatore, quindi CRL li controlla entrambi. Un listener con r2=## nel testo controlla comunque r2.',
           'Un listener si attiva quando almeno un tiro soddisfa tutti i controlli sui tiri.',
         ],
       },
@@ -7791,6 +7847,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'ダイス',
       table: 'テーブル',
       target: '成功目標値あり',
+      notKept: 'シートが採用しなかったため、判定しません',
       crit: 'クリティカル',
       fumble: 'ファンブル',
       text: 'テキスト（リスナーが読む形）',
@@ -7984,7 +8041,7 @@ const CustomizableRollListenerMod = (() => {
           'ダイスの出目: ダイスの出た目（20 や <=2 など）。',
           'チェック対象のダイス: auto は d20 を振ったときは d20 だけを見るため、ダメージダイスが最大の目を出してもクリティカルにはなりません。変えるには any か、d100 などのダイスの種類を選びます。',
           '捨てたダイス（有利・不利）と振り直したダイスは無視されます。',
-          'D&D 5E by Roll20 (2014) シートは有利と不利を 2 回の別々の d20 ロール（r1 と r2）として振るため、CRL は両方をチェックします。有利では低い方のダイスの 1 もファンブル、不利では高い方のダイスの 20 もクリティカルとして扱います。',
+          'D&D 5E by Roll20（2014）シートは常に d20 を2個（r1 と r2）振ります。CRL はシートが採用した方を判定します：通常のロールでは r1、有利では高い方、不利では低い方です。シートが「常に有利で振る」設定のときは両方が表示されてプレイヤーが選ぶため、CRL は両方を判定します。テキストに r2=## を含むリスナーは、引き続き r2 を判定します。',
           'リスナーは、少なくとも 1 つのロールがすべてのロール条件を満たすと発動します。',
         ],
       },
@@ -8251,6 +8308,7 @@ const CustomizableRollListenerMod = (() => {
       dice: '주사위',
       table: '테이블',
       target: '성공 목표값 있음',
+      notKept: '시트가 채택하지 않아 확인하지 않음',
       crit: '치명타',
       fumble: '펌블',
       text: '텍스트(리스너가 읽는 형태)',
@@ -8442,7 +8500,7 @@ const CustomizableRollListenerMod = (() => {
           '주사위 눈: 주사위에서 나온 눈(예: 20 또는 <=2).',
           '확인할 주사위: auto는 d20을 굴렸을 때 d20만 보므로, 피해 주사위가 최댓값을 내도 치명타로 치지 않습니다. 바꾸려면 any나 d100 같은 주사위 종류를 고르세요.',
           '버린 주사위(이점과 불리점)와 다시 굴린 주사위는 무시합니다.',
-          'D&D 5E by Roll20 (2014) 시트는 이점과 불리점을 별개의 d20 굴림 두 번(r1과 r2)으로 굴리므로 CRL은 둘 다 확인합니다. 이점일 때 낮은 주사위의 1도 펌블로, 불리점일 때 높은 주사위의 20도 치명타로 계산됩니다.',
+          'D&D 5E by Roll20(2014) 시트는 항상 d20을 두 개(r1과 r2) 굴립니다. CRL은 시트가 채택한 쪽을 확인합니다. 일반 굴림에서는 r1, 이점에서는 높은 쪽, 불리점에서는 낮은 쪽입니다. 시트가 항상 이점으로 굴리도록 설정되어 있으면 둘 다 표시되고 플레이어가 고르므로 CRL은 둘 다 확인합니다. 텍스트에 r2=##가 있는 리스너는 여전히 r2를 확인합니다.',
           '굴림 하나 이상이 모든 굴림 조건을 충족하면 리스너가 발동합니다.',
         ],
       },
@@ -8709,6 +8767,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'kości',
       table: 'tabela',
       target: 'ma próg sukcesu',
+      notKept: 'karta go nie zachowała, więc nie jest sprawdzany',
       crit: 'krytyczny sukces',
       fumble: 'krytyczna porażka',
       text: 'Tekst (tak, jak czytają go listenery)',
@@ -8903,7 +8962,7 @@ const CustomizableRollListenerMod = (() => {
           'Naturalna kość: ścianka, na którą upadła kość, np. 20 lub <=2.',
           'Sprawdzane kości: auto bierze pod uwagę tylko d20, jeśli rzucono taką kością, więc kości obrażeń z najwyższym wynikiem nie liczą się jako krytyki. Aby to zmienić, wybierz dowolną kość lub rozmiar, np. d100.',
           'Odrzucone kości (ułatwienie i utrudnienie) oraz przerzucone kości są ignorowane.',
-          'Karta D&D 5E by Roll20 (2014) rzuca z ułatwieniem i utrudnieniem jako dwa osobne rzuty d20 (r1 i r2), więc CRL sprawdza oba: przy ułatwieniu 1 na niższej kości nadal liczy się jako krytyczna porażka, a przy utrudnieniu 20 na wyższej kości nadal liczy się jako krytyczny sukces.',
+          'Karta D&D 5E by Roll20 (2014) zawsze rzuca dwiema k20 (r1 i r2). CRL sprawdza tę, którą karta zachowuje: r1 przy zwykłym rzucie, wyższą przy przewadze i niższą przy utrudnieniu. Gdy karta jest ustawiona na rzut zawsze z przewagą, pokazuje obie, a gracz wybiera, więc CRL sprawdza obie. Nasłuchiwacz z r2=## w tekście nadal sprawdza r2.',
           'Listener uruchamia się, gdy co najmniej jeden rzut spełnia wszystkie warunki rzutu.',
         ],
       },
@@ -9172,6 +9231,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'dados',
       table: 'tabela',
       target: 'tem um alvo de sucesso',
+      notKept: 'não mantido pela ficha, por isso não é verificado',
       crit: 'crítico',
       fumble: 'falha crítica',
       text: 'Texto (tal como os ouvintes o leem)',
@@ -9368,7 +9428,7 @@ const CustomizableRollListenerMod = (() => {
           'Dado natural: a face em que o dado caiu, como 20 ou <=2.',
           'Dados verificados: auto considera apenas os d20 quando foi lançado algum, por isso os dados de dano que tiram a face mais alta não contam como críticos. Escolha Qualquer dado, ou um tamanho como d100, para mudar isto.',
           'Os dados descartados (vantagem e desvantagem) e os dados relançados são ignorados.',
-          'A ficha D&D 5E by Roll20 (2014) lança vantagem e desvantagem como dois lançamentos de d20 separados (r1 e r2), por isso o CRL verifica ambos: com vantagem, um 1 no dado mais baixo continua a contar como falha crítica, e com desvantagem, um 20 no dado mais alto continua a contar como crítico.',
+          'A ficha D&D 5E by Roll20 (2014) lança sempre dois d20 (r1 e r2). O CRL verifica o que a ficha mantém: r1 numa jogada normal, o mais alto com vantagem e o mais baixo com desvantagem. Quando a ficha está configurada para lançar sempre com vantagem, mostra ambos e o jogador escolhe, por isso o CRL verifica ambos. Um ouvinte com r2=## no texto continua a verificar r2.',
           'Um ouvinte é acionado quando pelo menos um lançamento cumpre todas as verificações de lançamento.',
         ],
       },
@@ -9636,6 +9696,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'dados',
       table: 'tabela',
       target: 'tem um alvo de sucesso',
+      notKept: 'não mantido pela ficha, então não é verificado',
       crit: 'crítico',
       fumble: 'falha crítica',
       text: 'Texto (como os ouvintes o leem)',
@@ -9832,7 +9893,7 @@ const CustomizableRollListenerMod = (() => {
           'Dado natural: a face que o dado mostrou, como 20 ou <=2.',
           'Dados verificados: auto considera só os d20 quando algum foi rolado, então dados de dano que tiram a face mais alta não contam como críticos. Escolha Qualquer dado, ou um tamanho como d100, para mudar isso.',
           'Dados descartados (vantagem e desvantagem) e dados rerrolados são ignorados.',
-          'A ficha D&D 5E by Roll20 (2014) rola vantagem e desvantagem como duas rolagens de d20 separadas (r1 e r2), então o CRL verifica as duas: com vantagem, um 1 no dado menor ainda conta como falha crítica, e com desvantagem, um 20 no dado maior ainda conta como crítico.',
+          'A ficha D&D 5E by Roll20 (2014) sempre rola dois d20 (r1 e r2). O CRL verifica o que a ficha mantém: r1 em uma rolagem normal, o maior com vantagem e o menor com desvantagem. Quando a ficha está configurada para sempre rolar com vantagem, ela mostra os dois e o jogador escolhe, então o CRL verifica os dois. Um ouvinte com r2=## no texto continua verificando r2.',
           'Um ouvinte é acionado quando pelo menos uma rolagem atende a todas as verificações de rolagem.',
         ],
       },
@@ -10102,6 +10163,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'кубики',
       table: 'таблица',
       target: 'есть порог успеха',
+      notKept: 'лист не оставил этот бросок, поэтому он не проверяется',
       crit: 'крит. успех',
       fumble: 'крит. провал',
       text: 'Текст (как его видят слушатели)',
@@ -10299,7 +10361,7 @@ const CustomizableRollListenerMod = (() => {
           'Натуральный результат: грань, выпавшая на кубике, например 20 или <=2.',
           'Проверяемые кубики: auto смотрит только на d20, если они были брошены, поэтому максимальная грань на кубиках урона не считается критом. Чтобы это изменить, выберите любой кубик или размер, например d100.',
           'Отброшенные кубики (преимущество и помеха) и переброшенные кубики не учитываются.',
-          'Лист D&D 5E by Roll20 (2014) бросает преимущество и помеху как два отдельных броска d20 (r1 и r2), поэтому CRL проверяет оба: при преимуществе 1 на меньшем кубике всё равно считается критическим провалом, а при помехе 20 на большем кубике всё равно считается критическим успехом.',
+          'Лист D&D 5E by Roll20 (2014) всегда бросает две d20 (r1 и r2). CRL проверяет ту, которую оставляет лист: r1 при обычном броске, большую при преимуществе и меньшую при помехе. Если лист настроен всегда бросать с преимуществом, он показывает обе и выбирает игрок, поэтому CRL проверяет обе. Слушатель с r2=## в тексте по-прежнему проверяет r2.',
           'Слушатель срабатывает, когда хотя бы один бросок проходит все проверки броска.',
         ],
       },
@@ -10568,6 +10630,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'dados',
       table: 'tabla',
       target: 'tiene un objetivo de éxito',
+      notKept: 'la hoja no lo conserva, así que no se comprueba',
       crit: 'crítico',
       fumble: 'pifia',
       text: 'Texto (tal como lo leen los oyentes)',
@@ -10762,7 +10825,7 @@ const CustomizableRollListenerMod = (() => {
           'Dado natural: la cara en la que cayó un dado, como 20 o <=2.',
           'Dados comprobados: auto solo mira los d20 cuando se ha tirado alguno, así que los dados de daño que sacan su cara más alta no cuentan como críticos. Elige Cualquier dado, o un tamaño como d100, para cambiarlo.',
           'Se ignoran los dados descartados (ventaja y desventaja) y los dados que se vuelven a tirar.',
-          'La hoja D&D 5E by Roll20 (2014) tira la ventaja y la desventaja como dos tiradas de d20 separadas (r1 y r2), así que CRL comprueba ambas: con ventaja, un 1 en el dado más bajo sigue contando como pifia, y con desventaja, un 20 en el dado más alto sigue contando como crítico.',
+          'La hoja D&D 5E by Roll20 (2014) siempre tira dos d20 (r1 y r2). CRL comprueba el que conserva la hoja: r1 en una tirada normal, el más alto con ventaja y el más bajo con desventaja. Cuando la hoja está configurada para tirar siempre con ventaja, muestra los dos y el jugador elige, así que CRL comprueba los dos. Un oyente con r2=## en su texto sigue comprobando r2.',
           'Un oyente se activa cuando al menos una tirada cumple todas las comprobaciones de tirada.',
         ],
       },
@@ -11031,6 +11094,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'tärningar',
       table: 'tabell',
       target: 'har ett mål för lyckat',
+      notKept: 'behålls inte av bladet, så kontrolleras inte',
       crit: 'kritiskt',
       fumble: 'fummel',
       text: 'Text (som lyssnarna läser den)',
@@ -11223,7 +11287,7 @@ const CustomizableRollListenerMod = (() => {
           'Naturlig tärning: sidan en tärning landade på, till exempel 20, eller <=2.',
           'Kontrollerade tärningar: auto tittar bara på d20 när en sådan slogs, så skadetärningar som visar sin högsta sida räknas inte som kritiska. Välj valfri tärning, eller en storlek som d100, för att ändra det.',
           'Bortvalda tärningar (fördel och nackdel) och omslagna tärningar ignoreras.',
-          'Formuläret D&D 5E by Roll20 (2014) slår fördel och nackdel som två separata d20-slag (r1 och r2), så CRL kontrollerar båda: med fördel räknas en 1:a på den lägre tärningen ändå som fummel, och med nackdel räknas en 20 på den högre tärningen ändå som kritiskt.',
+          'Bladet D&D 5E by Roll20 (2014) slår alltid två T20 (r1 och r2). CRL kontrollerar den som bladet behåller: r1 vid ett vanligt slag, den högre med fördel och den lägre med nackdel. När bladet är inställt på att alltid slå med fördel visar det båda och spelaren väljer, så CRL kontrollerar båda. En lyssnare med r2=## i sin text kontrollerar fortfarande r2.',
           'En lyssnare utlöses när minst ett slag uppfyller alla slagkontroller.',
         ],
       },
@@ -11491,6 +11555,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'zarlar',
       table: 'tablo',
       target: 'başarı hedefi var',
+      notKept: 'karakter kâğıdı bunu tutmadı, bu yüzden denetlenmez',
       crit: 'kritik başarı',
       fumble: 'kritik başarısızlık',
       text: 'Metin (dinleyicilerin okuduğu hâliyle)',
@@ -11685,7 +11750,7 @@ const CustomizableRollListenerMod = (() => {
           'Doğal zar: zarın geldiği yüz, örneğin 20 veya <=2.',
           "Kontrol edilen zarlar: auto, d20 atıldıysa yalnızca d20'lere bakar; böylece en yüksek yüzü gelen hasar zarları kritik sayılmaz. Bunu değiştirmek için herhangi bir zarı ya da d100 gibi bir boyutu seçin.",
           'Düşürülen zarlar (avantaj ve dezavantaj) ve yeniden atılan zarlar dikkate alınmaz.',
-          'D&D 5E by Roll20 (2014) sayfası avantaj ve dezavantajı iki ayrı d20 atışı (r1 ve r2) olarak atar, bu yüzden CRL ikisini de kontrol eder: avantajda düşük zardaki 1 yine de kritik başarısızlık, dezavantajda yüksek zardaki 20 yine de kritik başarı sayılır.',
+          "D&D 5E by Roll20 (2014) karakter kâğıdı her zaman iki d20 atar (r1 ve r2). CRL, kâğıdın tuttuğunu denetler: normal atışta r1, avantajla yüksek olanı, dezavantajla düşük olanı. Kâğıt her zaman avantajla atacak şekilde ayarlıysa ikisini de gösterir ve oyuncu seçer, bu yüzden CRL ikisini de denetler. Metninde r2=## olan bir dinleyici yine r2'yi denetler.",
           'Bir dinleyici, en az bir atış tüm atış kontrollerini karşıladığında tetiklenir.',
         ],
       },
@@ -11954,6 +12019,7 @@ const CustomizableRollListenerMod = (() => {
       dice: 'кубики',
       table: 'таблиця',
       target: 'є поріг успіху',
+      notKept: 'аркуш не залишив цей кидок, тому він не перевіряється',
       crit: 'крит. успіх',
       fumble: 'крит. провал',
       text: 'Текст (як його бачать слухачі)',
@@ -12149,7 +12215,7 @@ const CustomizableRollListenerMod = (() => {
           'Натуральний результат: грань, що випала на кубику, наприклад 20 або <=2.',
           'Кубики, що перевіряються: auto дивиться лише на d20, якщо їх кидали, тож найвища грань на кубиках шкоди не вважається критом. Щоб це змінити, виберіть будь-який кубик або розмір, наприклад d100.',
           'Відкинуті кубики (перевага й перешкода) та перекинуті кубики не враховуються.',
-          'Аркуш D&D 5E by Roll20 (2014) кидає перевагу й перешкоду як два окремі кидки d20 (r1 і r2), тому CRL перевіряє обидва: з перевагою 1 на меншому кубику все одно вважається критичним провалом, а з перешкодою 20 на більшому кубику все одно вважається критичним успіхом.',
+          'Аркуш D&D 5E by Roll20 (2014) завжди кидає дві d20 (r1 і r2). CRL перевіряє ту, яку залишає аркуш: r1 при звичайному кидку, більшу з перевагою і меншу з перешкодою. Якщо аркуш налаштовано завжди кидати з перевагою, він показує обидві, а вибирає гравець, тому CRL перевіряє обидві. Слухач із r2=## у тексті все одно перевіряє r2.',
           'Слухач спрацьовує, коли хоча б один кидок проходить усі перевірки кидка.',
         ],
       },
@@ -13008,9 +13074,11 @@ const CustomizableRollListenerMod = (() => {
       dice: parseDice(listener.dice) ?? 'auto',
     };
     const needsRoll = checks.results.length > 0 || checks.total || checks.natural;
+    // A listener that names a roll with "##" checks that roll; otherwise rolls
+    // the sheet did not keep (the hidden or losing d20 of a 2014 sheet) are left out.
     const scope = text.usedPlaceholder
       ? message.rolls.filter((r) => text.rollIndexes.has(r.index))
-      : message.rolls;
+      : message.rolls.filter((r) => !r.unkept);
     if (!needsRoll) {
       return { ok: true, reason: '', roll: scope[0] || null, result: '' };
     }
@@ -14108,6 +14176,9 @@ const CustomizableRollListenerMod = (() => {
     }
     if (roll.hasTarget) {
       parts.push(tr$1('inspect.target'));
+    }
+    if (roll.unkept) {
+      parts.push(tr$1('inspect.notKept'));
     }
     return parts.join(' • ');
   }
