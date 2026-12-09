@@ -194,15 +194,18 @@ describe('startup', () => {
         false,
         `a button sits loose instead of in a grid or row: ${text.slice(0, 120)}`
       );
-      for (const table of text.match(/<table[^>]*>[\s\S]*?<\/table>/g) || []) {
+      // Each grid or column of rows starts with its own spaced table.
+      for (const grid of text.split('border-spacing:3px').slice(1)) {
         const heights = new Set(
-          [...table.matchAll(/vertical-align:middle;height:([\d.]+em)/g)].map((m) => m[1])
+          [...grid.matchAll(/vertical-align:middle;height:([\d.]+em)/g)].map((m) => m[1])
         );
         assert.ok(heights.size <= 1, `one button height per grid: ${[...heights]}`);
       }
     }
     const columns =
-      settings.match(/height:[\d.]+em;width:120px"><a href="!hexploration set /g) || [];
+      settings.match(
+        /vertical-align:middle;width:120px"><table[^>]*><tr><td[^>]*><a href="!hexploration set /g
+      ) || [];
     assert.equal(settings.includes('…'), false, 'long values wrap, never cut short');
     assert.ok(columns.length >= 5, 'settings buttons share one fixed-width column');
   });

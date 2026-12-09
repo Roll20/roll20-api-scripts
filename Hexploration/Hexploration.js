@@ -5,7 +5,7 @@
  * Name: Hexploration
  * Script: Hexploration.js
  * Version: 2.1.0
- * Built: 2026-12-09T16:57:37.233Z
+ * Built: 2026-12-09T17:34:24.059Z
  */
 const HexplorationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HexplorationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Hexploration';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T16:57:37.233Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T17:34:24.059Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -500,19 +500,24 @@ const HexplorationMod = (() => {
   // Aligned buttons (house rule, 2026-12-09), after Blood and Honor 1.1.0
   // (`Blood-and-Honor/src/chat.js`, commit 0fb6754b): every button in a grid or
   // a column of rows has the same width and height and lines up with its
-  // neighbours. The button is drawn by its table cell, so all cells of a row
-  // share one height; widths are fixed, so labels wrap instead of widening a
-  // button (never cut short); and the height is set once per table from the
-  // longest label, so a wrapped label does not leave the other buttons shorter.
+  // neighbours. Each button is a one-cell table with a set height, inside a
+  // cell of a fixed width: labels wrap instead of widening a button (never cut
+  // short), the height is set once per table from the longest label so a
+  // wrapped label does not leave the other buttons shorter, and a row made
+  // taller by its label does not stretch the button (live-check fixes 48d4fe63
+  // and 528f21ca).
 
-  // Usable width of a chat card's body, and a character's width at the
-  // buttons' font size, used to guess how many lines a label needs.
+  // Usable width of a chat card's body; the usual character width at the
+  // buttons' font size (lower-case letters and digits, measured in Roll20,
+  // rounded up); and the border and padding around a button's text. Used to
+  // guess how many lines a label needs.
   const CHAT_BODY_PX = 250;
 
   /** Usable width of a handout, for grids in the Command Deck. */
   const HANDOUT_BODY_PX = 560;
 
-  const CHAR_PX = 6.5;
+  const CHAR_PX = 7.2;
+  const BUTTON_TEXT_INSET_PX = 12;
   const BUTTON_LINE_EM = 1.35;
   const BUTTON_CELL_PAD_EM = 0.45;
 
@@ -524,6 +529,8 @@ const HexplorationMod = (() => {
   // that is not a button say border:none.
   const BUTTON_TABLE_STYLE =
     'width:100%;border:none;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0';
+  const INNER_TABLE_STYLE =
+    'width:100%;border:none;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0';
 
   /**
    * Describes a button for buildButtonGrid and buildButtonRows.
@@ -543,6 +550,61 @@ const HexplorationMod = (() => {
   }
 
   /**
+   * Guesses a character's width in pixels in a chat button (Roll20's Proxima
+   * Nova at 12.3 px, measured in the browser; rounded up a little).
+   *
+   * @param {string} c One character.
+   * @returns {number} Width in pixels.
+   */
+  function charWidth(c) {
+    if (/[⺀-鿿가-힯豈-﫿＀-￯]/.test(c)) {
+      return 12.5;
+    }
+    if (/[ijlI.,:;'!|]/.test(c)) {
+      return 3;
+    }
+    if (/[\sftr()[\]\-1]/.test(c)) {
+      return 4.2;
+    }
+    if (/[mwMWOQ%≤✕@]/.test(c)) {
+      return 10.5;
+    }
+    if (/[A-Z]/.test(c)) {
+      return 8.8;
+    }
+    return CHAR_PX;
+  }
+
+  /**
+   * Guesses how many lines a label takes in a button whose text area is
+   * `room` pixels wide, wrapping between words as the browser does (and inside
+   * a word that is longer than a line).
+   *
+   * @param {string} text Label.
+   * @param {number} room Text width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function textLines(text, room) {
+    const space = charWidth(' ');
+    let lines = 1;
+    let used = 0;
+    for (const word of text.split(/\s+/).filter(Boolean)) {
+      const width = Array.from(word).reduce((sum, c) => sum + charWidth(c), 0);
+      const needed = used ? used + space + width : width;
+      if (needed <= room) {
+        used = needed;
+      } else if (width <= room) {
+        lines += used ? 1 : 0;
+        used = width;
+      } else {
+        lines += (used ? 1 : 0) + Math.ceil(width / room) - 1;
+        used = width % room;
+      }
+    }
+    return lines;
+  }
+
+  /**
    * Guesses how many lines the longest label needs in a button of a given width.
    *
    * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
@@ -550,9 +612,11 @@ const HexplorationMod = (() => {
    * @returns {number} Lines, at least 1.
    */
   function buttonLines(buttons, widthPx) {
-    const perLine = Math.max(3, Math.floor((widthPx - 10) / CHAR_PX));
-    const lengths = buttons.filter(Boolean).map((b) => b.label.length + (b.prefixHtml ? 2 : 0));
-    return Math.max(1, ...lengths.map((n) => Math.ceil(n / perLine)));
+    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
+    const lines = buttons
+      .filter(Boolean)
+      .map((b) => textLines(b.label, b.prefixHtml ? room - 14 : room));
+    return Math.max(1, ...lines);
   }
 
   /**
@@ -572,10 +636,7 @@ const HexplorationMod = (() => {
       'text-align:center',
       'vertical-align:middle',
       `height:${height}em`,
-      width ? `width:${width}` : '',
-    ]
-      .filter(Boolean)
-      .join(';');
+    ].join(';');
     const anchor = [
       `color:${b.primary ? COLOR_BUTTON_TEXT : COLOR_TEXT}`,
       'background:transparent',
@@ -589,7 +650,22 @@ const HexplorationMod = (() => {
       'overflow-wrap:anywhere',
     ].join(';');
     const span = colspan > 1 ? ` colspan="${colspan}"` : '';
-    return `<td${span} style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${b.prefixHtml}${escapeHtml(b.label)}</a></td>`;
+    const outer = [
+      'padding:0',
+      'border:none',
+      'vertical-align:middle',
+      width ? `width:${width}` : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    // The button is a one-cell table of its own, so a row made taller by a
+    // wrapped label does not stretch it.
+    return [
+      `<td${span} style="${outer}">`,
+      `<table style="${INNER_TABLE_STYLE}"><tr>`,
+      `<td style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${b.prefixHtml}${escapeHtml(b.label)}</a></td>`,
+      '</tr></table></td>',
+    ].join('');
   }
 
   /**
