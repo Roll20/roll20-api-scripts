@@ -77,7 +77,8 @@ export function buildWelcomeBody(lang, { upgraded }) {
     2
   );
   const hint = t('ready.hint', lang, { setting: t('settings.showReadyMessage', lang) });
-  return `${lines.map((l) => `<div>${l}</div>`).join('')}${grid}${buildNote(hint)}`;
+  const text = lines.map((l) => '<div>' + l + '</div>').join('');
+  return `${text}${grid}${buildNote(hint)}`;
 }
 
 /**
