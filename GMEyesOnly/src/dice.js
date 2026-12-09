@@ -70,25 +70,39 @@ export function cleanDiceExpression(raw) {
   if (!text || text.length > 80) {
     return null;
   }
-  const terms = text.split(/(?=[+-])/);
-  let hasDice = false;
-  for (const term of terms) {
-    const body = term.replace(/^[+-]/, '');
-    const dice = /^(\d{0,3})d(\d{1,4}|f)(k[hl]\d{1,3}|d[hl]\d{1,3})?$/.exec(body);
-    if (dice) {
-      const count = dice[1] === '' ? 1 : Number(dice[1]);
-      const sides = dice[2] === 'f' ? 3 : Number(dice[2]);
-      if (count < 1 || count > MAX_DICE || sides < 2 || sides > MAX_SIDES) {
-        return null;
-      }
-      hasDice = true;
-      continue;
-    }
-    if (!/^\d{1,4}$/.test(body) || Number(body) > MAX_MODIFIER) {
-      return null;
-    }
+  const kinds = text.split(/(?=[+-])/).map(termKind);
+  if (kinds.includes(null) || !kinds.includes('dice')) {
+    return null;
   }
-  return hasDice ? text.replaceAll('df', 'dF') : null;
+  return text.replaceAll('df', 'dF');
+}
+
+/**
+ * Says what one term of a dice expression is.
+ *
+ * @param {string} term Term with its sign, such as "+2d6" or "-3".
+ * @returns {'dice'|'number'|null} Dice, a whole number, or null when it is not allowed.
+ */
+function termKind(term) {
+  const body = term.replace(/^[+-]/, '');
+  const dice = /^(\d{0,3})d(\d{1,4}|f)(k[hl]\d{1,3}|d[hl]\d{1,3})?$/.exec(body);
+  if (dice) {
+    const count = dice[1] === '' ? 1 : Number(dice[1]);
+    const sides = dice[2] === 'f' ? 3 : Number(dice[2]);
+    return count < 1 || count > MAX_DICE || sides < 2 || sides > MAX_SIDES ? null : 'dice';
+  }
+  return /^\d{1,4}$/.test(body) && Number(body) <= MAX_MODIFIER ? 'number' : null;
+}
+
+/**
+ * Describes one dice group, dropped dice between tildes: "2d20 (4, ~17~)".
+ *
+ * @param {{count: number, sides: number, values: object[]}} group Dice group.
+ * @returns {string} Text.
+ */
+function diceGroupText(group) {
+  const values = group.values.map((v) => (v.dropped ? '~' + v.v + '~' : String(v.v)));
+  return `${group.count}d${group.sides} (${values.join(', ')})`;
 }
 
 /**
@@ -135,11 +149,6 @@ export function readResult(content) {
       natural = kept ? kept.v : null;
     }
   }
-  const text = dice
-    .map(
-      (d) =>
-        `${d.count}d${d.sides} (${d.values.map((v) => (v.dropped ? `~${v.v}~` : String(v.v))).join(', ')})`
-    )
-    .join(' ');
+  const text = dice.map(diceGroupText).join(' ');
   return { total, dice, natural, text };
 }

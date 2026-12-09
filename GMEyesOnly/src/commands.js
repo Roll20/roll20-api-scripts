@@ -98,6 +98,20 @@ export function parseWords(words) {
 }
 
 /**
+ * Returns the secrecy a command's flags ask for: --ssr, --sr, or the fallback.
+ *
+ * @param {object} flags Flags.
+ * @param {string} fallback sr or ssr when neither flag is given.
+ * @returns {string} sr or ssr.
+ */
+function flagSecrecy(flags, fallback) {
+  if (flags.ssr) {
+    return MODE_SUPER;
+  }
+  return flags.sr ? MODE_SECRET : fallback;
+}
+
+/**
  * Works out the secrecy asked for: --sr, --ssr, or the default, limited to
  * what the player may use.
  *
@@ -107,7 +121,7 @@ export function parseWords(words) {
  */
 function secrecyFrom(flags, playerId) {
   const allowed = playerId === API_PLAYER_ID ? [MODE_SECRET, MODE_SUPER] : secrecyChoices(playerId);
-  const want = flags.ssr ? MODE_SUPER : flags.sr ? MODE_SECRET : getConfig().defaultMode;
+  const want = flagSecrecy(flags, getConfig().defaultMode);
   return allowed.includes(want) ? want : allowed[0];
 }
 
@@ -525,6 +539,236 @@ function doHelp() {
 }
 
 /**
+ * Says whether a command word asks for everyone ("all").
+ *
+ * @param {*} word Word.
+ * @returns {boolean} True for "all", or when Reveal shows to everyone.
+ */
+function revealToAll(word) {
+  return toText(word).toLowerCase() === 'all' || getConfig().revealTo === 'all';
+}
+
+/**
+ * Runs `menu`, `kinds`, `pick` or `opts`: the menu steps anyone may use.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function doOpts({ msg, args, flags, pid, reply }) {
+  const t = menuTarget(flags, msg);
+  if (!t) {
+    return;
+  }
+  const isGroup = t.spec.kind === 'group';
+  const charId = isGroup ? '' : targetsFromIds(t.spec.ids)[0]?.charId;
+  const pack = isGroup ? partyPack() : packFor(charId);
+  const roll = findRoll(pack, args[0], args[1], charId);
+  if (!roll) {
+    whisperError(reply, tr('errors.unknownRoll', { roll: args.join(' ') }));
+    return;
+  }
+  sendOptions(pid, t.spec, args[0], roll, t.who);
+}
+
+// Commands anyone may use; a handler gets {msg, args, flags, pid, reply}.
+const PUBLIC_COMMANDS = {
+  '': ({ pid }) => sendMainMenu(pid),
+  menu: ({ pid }) => sendMainMenu(pid),
+  kinds: ({ msg, flags, pid }) => {
+    const t = menuTarget(flags, msg);
+    if (t) {
+      sendKinds(pid, t.spec, t.who);
+    }
+  },
+  pick: ({ msg, args, flags, pid, reply }) => {
+    const t = menuTarget(flags, msg);
+    if (t && !sendPick(pid, t.spec, toText(args[0]).toLowerCase(), t.who)) {
+      whisperError(reply, tr('errors.unknownGroup', { group: args[0] || '' }));
+    }
+  },
+  opts: doOpts,
+  roll: ({ msg, args, flags }) => doRoll(msg, args, flags),
+  dice: ({ msg, args, flags }) => doDice(msg, args, flags),
+};
+
+/**
+ * Handles `group`.
+ *
+ * @param {object} ctx Command context.
+ * @returns {Promise<void>}
+ */
+async function doGroup({ args, flags, pid }) {
+  const [groupArg, rollArg] = args;
+  if (!groupArg || !rollArg) {
+    sendKinds(pid, { kind: 'group', ids: [] }, tr('menu.theParty'));
+    return;
+  }
+  const group = await groupRoll({
+    groupId: groupArg,
+    rollId: rollArg,
+    dc: cleanDc(flags.dc),
+    mode: modeFrom(flags),
+    extra: toNumber(flags.mod) ?? 0,
+    secrecy: flagSecrecy(flags, partyMode()),
+    targets: flags.ids ? targetsFromIds(splitList(flags.ids)) : undefined,
+    requestedBy: pid,
+  });
+  if (group === null) {
+    whisperError(null, tr('errors.nobodyRolled'), tr('errors.nobodyRolledHint'));
+  }
+  scheduleLog();
+}
+
+/**
+ * Handles `party`.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function doParty({ args }) {
+  const how = toText(args[0]).toLowerCase();
+  if (how) {
+    changeParty(how, args[1]);
+  }
+  const handout = refreshParty();
+  if (!how) {
+    whisper(
+      null,
+      tr('titles.party'),
+      `<div>${rich('party.open')}</div><div>${journalLink(handout, HANDOUT_PARTY_NAME)}</div>`
+    );
+  }
+}
+
+/**
+ * Handles `reveal <roll> [all]` and `reveal group <group> [all]`.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function doReveal({ args }) {
+  if (toText(args[0]).toLowerCase() === 'group') {
+    if (revealGroup(args[1], revealToAll(args[2])) < 0) {
+      whisperError(null, tr('errors.rollGone'));
+    }
+    scheduleLog();
+    return;
+  }
+  const record = getRoll(args[0]);
+  if (!record) {
+    whisperError(null, tr('errors.rollGone'));
+    return;
+  }
+  revealRoll(record, revealToAll(args[1]));
+  scheduleLog();
+}
+
+/**
+ * Handles `reroll <roll>`.
+ *
+ * @param {object} ctx Command context.
+ * @returns {Promise<void>}
+ */
+async function doRerollCommand({ args }) {
+  const record = getRoll(args[0]);
+  if (!record) {
+    whisperError(null, tr('errors.rollGone'));
+    return;
+  }
+  await doReroll(record);
+}
+
+/**
+ * Handles `log [clear]`.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function doLog({ args }) {
+  if (toText(args[0]).toLowerCase() === 'clear') {
+    clearRolls();
+  }
+  const handout = refreshLog();
+  whisper(null, tr('titles.log'), `<div>${journalLink(handout, HANDOUT_LOG_NAME)}</div>`);
+}
+
+/**
+ * Handles `tray`.
+ *
+ * @returns {void}
+ */
+function doTray() {
+  const { superTray, tray } = buildTrays();
+  whisper(null, tr('titles.trays'), [
+    `<div>${journalLink(superTray, HANDOUT_SUPER_TRAY_NAME)}</div>`,
+    `<div>${journalLink(tray, HANDOUT_TRAY_NAME)}</div>`,
+    buildNote(tr(getConfig().playerTray ? 'tray.shared' : 'tray.notShared')),
+  ]);
+}
+
+/**
+ * Handles `support yes|no|unknown`.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function doSupport({ args }) {
+  const status = toText(args[0]).toLowerCase() || SUPPORT_UNKNOWN;
+  if (!setSupportByGm(status)) {
+    whisperError(null, tr('errors.badSupport'));
+    return;
+  }
+  whisper(
+    null,
+    tr('titles.check'),
+    `<div>${rich('check.recorded', { status: statusText() })}</div>`
+  );
+}
+
+/**
+ * Handles `journal rebuild`.
+ *
+ * @returns {void}
+ */
+function doJournal() {
+  installHandouts();
+  refreshLog();
+  if (findObjs({ _type: 'handout', name: HANDOUT_PARTY_NAME }).length) {
+    refreshParty();
+  }
+  refreshTrayAccess();
+  whisper(null, tr('titles.journal'), `<div>${escapeHtml(tr('journal.rebuilt'))}</div>`);
+}
+
+// Commands only the GM (or another Mod) may use.
+const GM_COMMANDS = {
+  group: doGroup,
+  party: doParty,
+  deathsaves: ({ msg, flags }) => doDeathSaves(msg, flags),
+  deathsave: ({ msg, flags }) => doDeathSaves(msg, flags),
+  reveal: doReveal,
+  reroll: doRerollCommand,
+  log: doLog,
+  tray: doTray,
+  trays: doTray,
+  trigger: ({ msg, args, flags }) =>
+    doTrigger(
+      msg,
+      args.map((a) => a.toLowerCase()),
+      flags
+    ),
+  check: ({ pid }) => startCheck(pid === API_PLAYER_ID ? '' : pid),
+  support: doSupport,
+  set: ({ args }) => doSet(args),
+  status: doStatus,
+  journal: doJournal,
+  help: doHelp,
+};
+GM_COMMANDS.triggers = GM_COMMANDS.trigger;
+GM_COMMANDS.config = GM_COMMANDS.set;
+GM_COMMANDS.settings = GM_COMMANDS.set;
+
+/**
  * Handles one !eyesonly message.
  *
  * @param {object} msg Roll20 chat message.
@@ -536,193 +780,20 @@ export async function handleCommand(msg) {
   const sub = toText(args.shift()).toLowerCase();
   const pid = msg.playerid;
   const gm = isGmOrMod(pid, API_PLAYER_ID);
-  const reply = gm ? null : pid;
+  const ctx = { msg, args, flags, pid, reply: gm ? null : pid };
 
-  switch (sub) {
-    case '':
-    case 'menu':
-      sendMainMenu(pid);
-      return;
-    case 'kinds': {
-      const t = menuTarget(flags, msg);
-      if (t) {
-        sendKinds(pid, t.spec, t.who);
-      }
-      return;
-    }
-    case 'pick': {
-      const t = menuTarget(flags, msg);
-      if (t && !sendPick(pid, t.spec, toText(args[0]).toLowerCase(), t.who)) {
-        whisperError(reply, tr('errors.unknownGroup', { group: args[0] || '' }));
-      }
-      return;
-    }
-    case 'opts': {
-      const t = menuTarget(flags, msg);
-      if (!t) {
-        return;
-      }
-      const charId = t.spec.kind === 'group' ? '' : targetsFromIds(t.spec.ids)[0]?.charId;
-      const pack = t.spec.kind === 'group' ? partyPack() : packFor(charId);
-      const roll = findRoll(pack, args[0], args[1], charId);
-      if (!roll) {
-        whisperError(reply, tr('errors.unknownRoll', { roll: args.join(' ') }));
-        return;
-      }
-      sendOptions(pid, t.spec, args[0], roll, t.who);
-      return;
-    }
-    case 'roll':
-      await doRoll(msg, args, flags);
-      return;
-    case 'dice':
-      await doDice(msg, args, flags);
-      return;
-    default:
-      break;
+  if (Object.hasOwn(PUBLIC_COMMANDS, sub)) {
+    await PUBLIC_COMMANDS[sub](ctx);
+    return;
   }
-
   if (!gm) {
     whisperError(pid, tr('errors.gmOnly'));
     return;
   }
-
-  switch (sub) {
-    case 'group': {
-      const [groupArg, rollArg] = args;
-      if (!groupArg || !rollArg) {
-        sendKinds(pid, { kind: 'group', ids: [] }, tr('menu.theParty'));
-        return;
-      }
-      const group = await groupRoll({
-        groupId: groupArg,
-        rollId: rollArg,
-        dc: cleanDc(flags.dc),
-        mode: modeFrom(flags),
-        extra: toNumber(flags.mod) ?? 0,
-        secrecy: flags.ssr ? MODE_SUPER : flags.sr ? MODE_SECRET : partyMode(),
-        targets: flags.ids ? targetsFromIds(splitList(flags.ids)) : undefined,
-        requestedBy: pid,
-      });
-      if (group === null) {
-        whisperError(null, tr('errors.nobodyRolled'), tr('errors.nobodyRolledHint'));
-      }
-      scheduleLog();
-      return;
-    }
-    case 'party': {
-      const how = toText(args[0]).toLowerCase();
-      if (how) {
-        changeParty(how, args[1]);
-      }
-      const handout = refreshParty();
-      if (!how) {
-        whisper(
-          null,
-          tr('titles.party'),
-          `<div>${rich('party.open')}</div><div>${journalLink(handout, HANDOUT_PARTY_NAME)}</div>`
-        );
-      }
-      return;
-    }
-    case 'deathsaves':
-    case 'deathsave':
-      await doDeathSaves(msg, flags);
-      return;
-    case 'reveal': {
-      if (toText(args[0]).toLowerCase() === 'group') {
-        const n = revealGroup(
-          args[1],
-          toText(args[2]).toLowerCase() === 'all' || getConfig().revealTo === 'all'
-        );
-        if (n < 0) {
-          whisperError(null, tr('errors.rollGone'));
-        }
-        scheduleLog();
-        return;
-      }
-      const record = getRoll(args[0]);
-      if (!record) {
-        whisperError(null, tr('errors.rollGone'));
-        return;
-      }
-      revealRoll(record, toText(args[1]).toLowerCase() === 'all' || getConfig().revealTo === 'all');
-      scheduleLog();
-      return;
-    }
-    case 'reroll': {
-      const record = getRoll(args[0]);
-      if (!record) {
-        whisperError(null, tr('errors.rollGone'));
-        return;
-      }
-      await doReroll(record);
-      return;
-    }
-    case 'log': {
-      if (toText(args[0]).toLowerCase() === 'clear') {
-        clearRolls();
-      }
-      const handout = refreshLog();
-      whisper(null, tr('titles.log'), `<div>${journalLink(handout, HANDOUT_LOG_NAME)}</div>`);
-      return;
-    }
-    case 'tray':
-    case 'trays': {
-      const { superTray, tray } = buildTrays();
-      whisper(null, tr('titles.trays'), [
-        `<div>${journalLink(superTray, HANDOUT_SUPER_TRAY_NAME)}</div>`,
-        `<div>${journalLink(tray, HANDOUT_TRAY_NAME)}</div>`,
-        buildNote(tr(getConfig().playerTray ? 'tray.shared' : 'tray.notShared')),
-      ]);
-      return;
-    }
-    case 'trigger':
-    case 'triggers':
-      doTrigger(
-        msg,
-        args.map((a) => a.toLowerCase()),
-        flags
-      );
-      return;
-    case 'check':
-      startCheck(pid === API_PLAYER_ID ? '' : pid);
-      return;
-    case 'support': {
-      const status = toText(args[0]).toLowerCase() || SUPPORT_UNKNOWN;
-      if (!setSupportByGm(status)) {
-        whisperError(null, tr('errors.badSupport'));
-        return;
-      }
-      whisper(
-        null,
-        tr('titles.check'),
-        `<div>${rich('check.recorded', { status: statusText() })}</div>`
-      );
-      return;
-    }
-    case 'set':
-    case 'config':
-    case 'settings':
-      doSet(args);
-      return;
-    case 'status':
-      doStatus();
-      return;
-    case 'journal':
-      installHandouts();
-      refreshLog();
-      if (findObjs({ _type: 'handout', name: HANDOUT_PARTY_NAME }).length) {
-        refreshParty();
-      }
-      refreshTrayAccess();
-      whisper(null, tr('titles.journal'), `<div>${escapeHtml(tr('journal.rebuilt'))}</div>`);
-      return;
-    case 'help':
-      doHelp();
-      return;
-    default:
-      whisperError(null, tr('errors.unknownCommand', { command: sub }), `${COMMAND} help`);
-      whisper(null, tr('titles.menu'), buildButton(tr('buttons.menu'), COMMAND));
+  if (Object.hasOwn(GM_COMMANDS, sub)) {
+    await GM_COMMANDS[sub](ctx);
+    return;
   }
+  whisperError(null, tr('errors.unknownCommand', { command: sub }), `${COMMAND} help`);
+  whisper(null, tr('titles.menu'), buildButton(tr('buttons.menu'), COMMAND));
 }
