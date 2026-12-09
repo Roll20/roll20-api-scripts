@@ -528,10 +528,12 @@ test('ignores other commands that start the same way', async () => {
   assert.equal(api.chat.length, before);
 });
 
-test('buttons are the same size and line up: fixed-width settings column, equal grid cells', async () => {
+test('buttons are the same size and line up: the cell draws the button, one height per card', async () => {
   const { api } = await game();
-  const blockButton =
-    /<a href="[^"]*" style="[^"]*display:block;[^"]*height:100%;[^"]*overflow-wrap:anywhere/;
+  // A button is a table cell with the button's colours and a fixed height; the
+  // link inside fills it and wraps a long label instead of widening it.
+  const cell =
+    /<td(?: colspan="\d")? style="background:[^"]*border-radius:3px;[^"]*height:([\d.]+)em[^"]*"><a href="[^"]*" style="[^"]*display:block;[^"]*white-space:normal;overflow-wrap:anywhere">/g;
   for (const command of [
     '!inspiration set',
     '!inspiration pools',
@@ -540,18 +542,21 @@ test('buttons are the same size and line up: fixed-width settings column, equal 
   ]) {
     await api.command(command);
     const html = api.lastChat();
-    // No button is laid out inline, where its width would follow its text.
-    assert.doesNotMatch(html, /<a [^>]*display:inline-block/, command);
-    assert.match(html, blockButton, command);
+    assert.doesNotMatch(html, /<a [^>]*display:inline-block/, `${command}: no inline button`);
+    assert.doesNotMatch(html, /\u2026|&hellip;|text-overflow/, `${command}: never cut short`);
+    assert.match(html, cell, command);
   }
   await api.command('!inspiration set');
   const settings = api.lastChat();
-  const columns = settings.match(/<td style="width:46%;padding:2px;height:1px/g) ?? [];
+  const heights = new Set(
+    [...settings.matchAll(/<td style="[^"]*height:([\d.]+)em;width:120px/g)].map((m) => m[1])
+  );
   const buttons = settings.match(/<a href="!inspiration set /g) ?? [];
   assert.ok(buttons.length > 5);
   assert.equal(
-    columns.length,
+    (settings.match(/height:[\d.]+em;width:120px/g) ?? []).length,
     buttons.length,
-    'every setting button sits in the fixed-width column'
+    'every setting button sits in the 120 px column'
   );
+  assert.equal(heights.size, 1, 'one button height across the settings card');
 });

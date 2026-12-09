@@ -52,10 +52,17 @@ test('the handouts are created GM-only, once', async () => {
     name: 'InspirationTracker - Command Deck',
   })[0];
   assert.match(deck.get('notes'), /!inspiration party add/);
-  // Command Deck buttons sit in equal grid cells and fill them, never inline.
+  // Command Deck buttons are cells of a four-column grid, never inline.
   assert.doesNotMatch(deck.get('notes'), /display:inline-block/);
   assert.match(deck.get('notes'), /table-layout:fixed/);
-  assert.doesNotMatch(help.get('notes'), /<a [^>]*display:inline-block/);
+  assert.match(deck.get('notes'), /<td style="[^"]*height:[\d.]+em;width:25\.00%">/);
+  // Every language button in the Help handout has one width.
+  const locales =
+    help.get('notes').match(/<a href="!inspiration set language [^"]*" style="[^"]*"/g) ?? [];
+  assert.ok(locales.length >= 24);
+  for (const a of locales) {
+    assert.match(a, /display:block;width:6em;/);
+  }
 });
 
 test('every locale has the same keys as en-US, with the same placeholders', async () => {
