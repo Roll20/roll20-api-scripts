@@ -651,7 +651,14 @@ test('buttons line up: table cells draw every button at one height per card, cod
   await g.command('!lazyxp settings');
   const settings = buttonCells(g.lastChat()).slice(0, -2);
   assert.equal(heights(settings).size, 1);
-  assert.equal(new Set(settings.map((td) => /width:(\d+px)/.exec(td)?.[1])).size, 1);
+  // Each button sits in an outer cell of a fixed width; the settings column is one width.
+  const outer = (g.lastChat().match(/<td[^>]*>(?=<table)/g) || []).slice(0, -2);
+  const widths = new Set(outer.map((td) => /width:(\d+px)/.exec(td)?.[1]));
+  assert.deepEqual([...widths], ['120px']);
+  // Roll20's handout styles frame tables, so every button table and cell turns the frame off.
+  for (const tag of g.lastChat().match(/<(table|td)[^>]*>/g) || []) {
+    if (!tag.includes('background:')) assert.match(tag, /border:none/, tag);
+  }
   const deck = g.sandbox.findObjs({ _type: 'handout', name: 'LazyExperience - Command Deck' })[0];
   const deckCells = buttonCells(deck.get('notes'));
   assert.equal(deckCells.length, anchors(deck.get('notes')).length);
