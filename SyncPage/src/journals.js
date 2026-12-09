@@ -7,8 +7,8 @@ import {
   AUTHOR_LINKS,
   COLOR_ACCENT,
   COLOR_BORDER,
-  COLOR_BUTTON2_BG,
-  COLOR_BUTTON2_BORDER,
+  COLOR_BUTTON_ALT_BG,
+  COLOR_BUTTON_ALT_BORDER,
   COLOR_BUTTON_BG,
   COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
@@ -46,7 +46,7 @@ const STYLE = {
   link: `color:${COLOR_ACCENT};`,
   footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
   btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-  btnDark: `background:${COLOR_BUTTON2_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON2_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+  btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
   section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
   desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
 };
@@ -60,9 +60,8 @@ const STYLE = {
  */
 function table(headings, rows) {
   const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
-  const body = rows
-    .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
-    .join('');
+  const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
+  const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
   return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
@@ -93,6 +92,44 @@ function link(url, label) {
 }
 
 /**
+ * Builds a handout's header: the title and a line of small print under it.
+ * The Mod's icon is the handout's journal avatar, which Roll20 shows above
+ * the notes and in the Journal list, so the header does not repeat it.
+ *
+ * @param {string} title Title text (escaped).
+ * @param {string} subtitle Small print (escaped).
+ * @returns {string} HTML.
+ */
+function handoutHeader(title, subtitle) {
+  return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">✦ ${escapeHtml(title)} ✦</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+}
+
+/**
+ * Builds a Languages-table code cell: the flag and code as a button that
+ * switches SyncPage to that language. The language in use is highlighted.
+ *
+ * @param {object} locale Locale metadata.
+ * @param {string} current Locale in use.
+ * @returns {string} HTML anchor.
+ */
+export function buildLocaleButton(locale, current) {
+  const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+  const command = `${COMMAND} set language ${locale.code}`;
+  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+}
+
+/**
+ * Builds a section heading of the Help handout with its body.
+ *
+ * @param {string} heading Heading text (escaped).
+ * @param {string} body Body HTML (trusted).
+ * @returns {string} HTML.
+ */
+function helpSection(heading, body) {
+  return `<h2 style="${STYLE.h2}">${escapeHtml(heading)}</h2>${body}`;
+}
+
+/**
  * Builds the Help handout HTML.
  *
  * @param {string} locale Locale code.
@@ -104,14 +141,21 @@ export function buildHelpHtml(locale) {
   const raw = (key) => tRaw(`handout.${key}`, lang);
   const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
   const p = (key) => `<p style="${STYLE.p}">${h(key)}</p>`;
-  const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+  const section = (key, body) => helpSection(t(`handout.${key}.heading`, lang), body);
+  const tableOf = (prefix, cols, rows) =>
+    table(
+      cols.map((c) => t(`handout.${prefix}.${c}`, lang)),
+      rows
+    );
 
   const commands = COMMAND_LIST.map(([cmd, key]) => [
     code(`${COMMAND} ${cmd}`.trim()),
     escapeHtml(t(`help.${key}`, lang)),
   ]);
-  commands.push([code('--ids id1,id2'), escapeHtml(t('help.ids', lang))]);
-  commands.push([code('--page <page>'), escapeHtml(t('help.page', lang))]);
+  commands.push(
+    [code('--ids id1,id2'), escapeHtml(t('help.ids', lang))],
+    [code('--page <page>'), escapeHtml(t('help.page', lang))]
+  );
   const settings = SETTINGS.map((def) => [
     code(def.key),
     escapeHtml(t(`settings.${def.key}`, lang)),
@@ -131,17 +175,14 @@ export function buildHelpHtml(locale) {
     ['repair(groupId)', 'repair'],
   ].map(([fn, key]) => [code(`SyncPage.${fn}`), escapeHtml(t(`handout.api.rows.${key}`, lang))]);
   const locales = LOCALE_DEFINITIONS.map((locale) => [
+    buildLocaleButton(locale, lang),
     escapeHtml(locale.name),
     escapeHtml(locale.nativeName || locale.name),
-    `${buildLocaleFlag(locale)}${code(locale.code)}`,
   ]);
   const { original, maintainer } = AUTHOR_LINKS;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `${p('overview.body')}${p('overview.why')}`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
     ${section('mirroring', list(raw('mirroring.points')))}
@@ -149,12 +190,12 @@ export function buildHelpHtml(locale) {
     ${section('players', list(raw('players.points')))}
     ${section('repair', list(raw('repair.points')))}
     ${section('memory', list(raw('memory.points')))}
-    ${section('commands', `${p('commands.intro')}${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
-    ${section('settings', `${p('settings.intro')}${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang), t('handout.settings.colScope', lang)], settings)}`)}
-    ${section('api', `${p('api.intro')}${table([t('handout.api.colFunction', lang), t('handout.api.colDesc', lang)], api)}`)}
+    ${section('commands', p('commands.intro') + tableOf('commands', ['colCommand', 'colDesc'], commands))}
+    ${section('settings', p('settings.intro') + tableOf('settings', ['colKey', 'colName', 'colDesc', 'colScope'], settings))}
+    ${section('api', p('api.intro') + tableOf('api', ['colFunction', 'colDesc'], api))}
     ${section('upgrading', list(raw('upgrading.points')))}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `${p('languages.body')}${table([t('handout.languages.colLanguage', lang), t('handout.languages.colNative', lang), t('handout.languages.colCode', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>` + tableOf('languages', ['colCode', 'colLanguage', 'colNative'], locales))}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.github, 'GitHub')} • ${link(original.patreon, 'Patreon')}</p>
@@ -174,17 +215,17 @@ export function buildHelpHtml(locale) {
 export function buildDeckHtml(locale) {
   const lang = getLocale(locale);
   const tr = (key, vars) => t(key, lang, vars);
-  const btn = (key, cmd, dark = false) =>
-    `<a href="${escapeHtml(`${COMMAND} ${cmd}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
+  const btn = (key, cmd, dark = false) => {
+    const href = escapeHtml(`${COMMAND} ${cmd}`.trim());
+    const label = escapeHtml(tr(`buttons.${key}`));
+    return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
+  };
   const group = (titleKey, descKey, buttons) =>
     `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
-  const groupName = `?{${tr('queries.groupName').replaceAll(/[|,}{]/g, ' ')}}`;
+  const groupName = '?{' + tr('queries.groupName').replaceAll(/[|,}{]/g, ' ') + '}';
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${DECK_TITLE} • v${SCRIPT_VERSION}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
     ${group('deck.menuTitle', 'deck.menuDesc', [btn('menu', ''), btn('players', 'players'), btn('settings', 'settings', true), btn('help', 'help', true)])}
     ${group('deck.groupsTitle', 'deck.groupsDesc', [btn('createGroup', `group create ${groupName}`), btn('addToGroup', `group add ${groupName}`), btn('removePage', 'group remove', true)])}
     ${group('deck.selectedTitle', 'deck.selectedDesc', [btn('hideHere', 'hide here'), btn('showHere', 'show here'), btn('hideOthers', 'hide others', true), btn('showOthers', 'show others', true), btn('status', 'status', true), btn('unlink', 'unlink', true)])}
