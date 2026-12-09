@@ -69,7 +69,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
     /**
      * A theme for the DnD 3.5 character sheet by Diana P..
      */
-    class TrapThemeDnD3_5 extends D20TrapTheme {
+    class TrapThemeDnD35 extends D20TrapTheme {
       /**
        * @inheritdoc
        */
@@ -100,7 +100,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
           })
           .then((effectResults) => {
             reportD20(effect, effectResults);
-            let html = TrapThemeDnD3_5.htmlTrapActivation(effectResults);
+            let html = TrapThemeDnD35.htmlTrapActivation(effectResults);
             effect.announce(html.toString(TrapTheme.css));
           })
           .catch((err) => {
@@ -496,7 +496,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
     }
 
     // Register the trap theme and try to auto-detect the sheet being used.
-    let themeInst = new TrapThemeDnD3_5();
+    let themeInst = new TrapThemeDnD35();
     ItsATrap.registerTheme(themeInst);
     try {
       themeInst.getSheet();

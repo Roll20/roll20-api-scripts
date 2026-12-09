@@ -165,6 +165,60 @@ export default function install({ on, ItsATrap, globalconfig }) {
   }
 
   /**
+   * Adds the hit or miss row.
+   * @param {HtmlBuilder} content
+   * @param {object} effectResult
+   */
+  function appendHitOrMiss(content, effectResult) {
+    if (effectResult.trapHit) {
+      let row = content.append('.paddedRow');
+      row.append('span.hit', 'HIT! ');
+      if (effectResult.damage) row.append('span', 'Damage: [[' + effectResult.damage + ']]');
+      else
+        row.append(
+          'span',
+          effectResult.character.get('name') + " falls prey to the trap's effects!"
+        );
+    } else {
+      let row = content.append('.paddedRow');
+      row.append('span.miss', 'MISS! ');
+      if (effectResult.damage && effectResult.missHalf)
+        row.append('span', 'Half damage: [[floor((' + effectResult.damage + ')/2)]].');
+    }
+  }
+
+  /**
+   * Rolls the victim's skill check, or the skill's attribute when the
+   * character has no such skill, and records whether the trap hit.
+   * @param {Character} character
+   * @param {object} effectResult
+   * @return {Promise<object>} The effect results.
+   */
+  function rollTrapCheck(character, effectResult) {
+    let attr = findObjs({
+      _type: 'attribute',
+      _characterid: character.get('_id'),
+      name: effectResult.skill.attr,
+    })[0].get('current');
+
+    return rollSkillCheck(character, effectResult.skill.name)
+      .then(([skillRoll, expr]) => {
+        if (skillRoll) {
+          return [skillRoll, expr];
+        }
+        // default to primary attribute.
+        let rollExpr = '2d6 + ' + attr + ' [' + effectResult.skill.attr + ']';
+        return CharSheetUtils.rollAsync(rollExpr).then((attrRoll) => [attrRoll, rollExpr]);
+      })
+      .then(([checkRoll, rollExpr]) => {
+        effectResult.skill.roll = checkRoll;
+        effectResult.skill.rollExpr = rollExpr;
+        effectResult.trapHit = checkRoll.total < effectResult.skill.dif;
+        return effectResult;
+      });
+  }
+
+  /**
    * Sends an HTML-stylized message about an activated trap.
    * @param {TrapEffect} effect
    * @param {object} effectResult
@@ -192,24 +246,9 @@ export default function install({ on, ItsATrap, globalconfig }) {
 
       // Add skill notes.
       let skill = RiM4Dice.getSkill(effectResult.character, effectResult.skill.name);
-      if (skill && skill.notes) content.append('.paddedRow').append('span.skillNotes', skill.notes);
+      if (skill?.notes) content.append('.paddedRow').append('span.skillNotes', skill.notes);
 
-      // Add the hit/miss message.
-      if (effectResult.trapHit) {
-        let row = content.append('.paddedRow');
-        row.append('span.hit', 'HIT! ');
-        if (effectResult.damage) row.append('span', 'Damage: [[' + effectResult.damage + ']]');
-        else
-          row.append(
-            'span',
-            effectResult.character.get('name') + " falls prey to the trap's effects!"
-          );
-      } else {
-        let row = content.append('.paddedRow');
-        row.append('span.miss', 'MISS! ');
-        if (effectResult.damage && effectResult.missHalf)
-          row.append('span', 'Half damage: [[floor((' + effectResult.damage + ')/2)]].');
-      }
+      appendHitOrMiss(content, effectResult);
     }
 
     // Send the HTML message to the chat.
@@ -240,39 +279,13 @@ export default function install({ on, ItsATrap, globalconfig }) {
         Promise.resolve()
           .then(() => {
             if (character && effectResult.skill) {
-              let attr = findObjs({
-                _type: 'attribute',
-                _characterid: character.get('_id'),
-                name: effectResult.skill.attr,
-              })[0].get('current');
-
-              return rollSkillCheck(character, effectResult.skill.name).then((tuple) => {
-                let skillRoll = tuple[0];
-                let expr = tuple[1];
-
-                if (skillRoll) {
-                  effectResult.skill.roll = skillRoll;
-                  effectResult.skill.rollExpr = expr;
-                  effectResult.trapHit = skillRoll.total < effectResult.skill.dif;
-                  return effectResult;
-                } else {
-                  // default to primary attribute.
-                  let rollExpr = '2d6 + ' + attr + ' [' + effectResult.skill.attr + ']';
-                  return CharSheetUtils.rollAsync(
-                    '2d6 + ' + attr + ' [' + effectResult.skill.attr + ']'
-                  ).then((attrRoll) => {
-                    effectResult.skill.roll = attrRoll;
-                    effectResult.skill.rollExpr = rollExpr;
-                    effectResult.trapHit = attrRoll.total < effectResult.skill.dif;
-                    return effectResult;
-                  });
-                }
-              });
-            } else return effectResult;
+              return rollTrapCheck(character, effectResult);
+            }
+            return effectResult;
           })
           .then((effectResult) => {
             // A skill check the victim fails is a failed save.
-            if (effectResult.skill && effectResult.skill.roll) {
+            if (effectResult.skill?.roll) {
               reportPlain(effect, effectResult.trapHit ? 'saveFailed' : 'savePassed', {
                 roll: effectResult.skill.roll.total,
                 dc: effectResult.skill.dif,
