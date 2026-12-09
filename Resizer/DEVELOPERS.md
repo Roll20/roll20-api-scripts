@@ -25,25 +25,26 @@ npm test
 
 ## Module Responsibilities
 
-| Module          | Responsibility                                                                                     |
-| --------------- | -------------------------------------------------------------------------------------------------- |
-| `index.js`      | Event registration, startup (`checkInstall`), public `Resizer` API.                                |
-| `commands.js`   | `!resizer` parsing (`parseArgs`), 0.0.9 syntax (`translateLegacy`), routing and replies.           |
-| `operations.js` | Zoom, resize, creature size, page size, fit, centre and calibrate, each recorded for undo.         |
-| `geometry.js`   | Pure maths: cell size, every object kind's zoom, fit, centre, drawing boxes, calibration, factors. |
-| `objects.js`    | Which objects a page holds, the selection (`path`/`pathv2`), undo snapshots.                       |
-| `undo.js`       | The change recorder, the history in state, undo and Legacy-path re-linking.                        |
-| `pages.js`      | Current page, `--pages` lists, the page picker.                                                    |
-| `hooks.js`      | `Resizer.onZoom` listeners.                                                                        |
-| `pageguard.js`  | Puts a page's new size and grid back if the GM's client saves the old ones over them.              |
-| `menu.js`       | Main menu, history, page picker, settings and help cards; Roll20 query helpers.                    |
-| `state.js`      | Persistent state (`state.RESIZER`), 0.0.9 migration, settings, command names, useroptions.         |
-| `journals.js`   | Help and Command Deck handouts.                                                                    |
-| `chat.js`       | Chat cards (with the Resizer icon), one-line messages, buttons, button grids, whispers and errors. |
-| `ready.js`      | Welcome card on first install and the optional ready card at each start (`showReadyMessage`).      |
-| `i18n.js`       | Translation lookup (`t`, `tRaw`, `_one` forms), locale normalisation and text direction.           |
-| `constants.js`  | Build placeholders, command names, limits, creature sizes, defaults, command list and colours.     |
-| `utils.js`      | HTML escaping, number parsing and rounding.                                                        |
+| Module          | Responsibility                                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `index.js`      | Event registration, startup (`checkInstall`), public `Resizer` API.                                                                |
+| `commands.js`   | `!resizer` parsing (`parseArgs`), 0.0.9 syntax (`translateLegacy`), routing and replies.                                           |
+| `operations.js` | Zoom, resize, creature size, page size, fit, centre and calibrate, each recorded for undo.                                         |
+| `geometry.js`   | Pure maths: cell size, every object kind's zoom, fit, centre, drawing boxes, calibration, factors.                                 |
+| `objects.js`    | Which objects a page holds, the selection (`path`/`pathv2`), undo snapshots.                                                       |
+| `undo.js`       | The change recorder, the history in state, undo and Legacy-path re-linking.                                                        |
+| `pages.js`      | Current page, `--pages` lists, the page picker.                                                                                    |
+| `hooks.js`      | `Resizer.onZoom` listeners.                                                                                                        |
+| `pageguard.js`  | Puts a page's new size and grid back if the GM's client saves the old ones over them.                                              |
+| `menu.js`       | Main menu, history, page picker, settings and help cards; Roll20 query helpers.                                                    |
+| `state.js`      | Persistent state (`state.RESIZER`), 0.0.9 migration, settings, command names, useroptions.                                         |
+| `journals.js`   | Help and Command Deck handouts.                                                                                                    |
+| `chat.js`       | Chat cards (with the Resizer icon), one-line messages, buttons, button grids, whispers and errors.                                 |
+| `buttons.js`    | Aligned buttons: `alignedGrid` (equal columns, one height) and `alignedRows` (label and button rows, one button width); `unifyButtonHeights` gives every button in a card or handout one height (called by `buildCard` and `upsertHandout`). |
+| `ready.js`      | Welcome card on first install and the optional ready card at each start (`showReadyMessage`).                                      |
+| `i18n.js`       | Translation lookup (`t`, `tRaw`, `_one` forms), locale normalisation and text direction.                                           |
+| `constants.js`  | Build placeholders, command names, limits, creature sizes, defaults, command list and colours.                                     |
+| `utils.js`      | HTML escaping, number parsing and rounding.                                                                                        |
 
 `geometry.js` must stay free of Roll20 globals so it can be unit tested directly.
 

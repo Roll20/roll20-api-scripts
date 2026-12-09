@@ -19,6 +19,7 @@ Resizer gets the house look shared by MidNiteShadow7's Mods: an optional ready m
 
 - Resizer says nothing at start-up after its first install unless the ready message is turned on. The first start (or the first after replacing 0.0.9) still whispers a welcome card, now with Menu, Command Deck, Help and Settings buttons. 1.0.0 whispered "Resizer is ready." at every start.
 - Chat cards and handouts use the dark-slate colours shared by MidNiteShadow7's Mods, keeping Resizer's teal accent; short confirmations are a one-line box instead of a whole card.
+- Every button in the chat cards and the Command Deck lines up with its neighbours: menu buttons sit in grids of equal columns, settings and page-picker buttons form one column of a fixed width, and every button in a card or handout is the same height, set by its longest label; long labels wrap inside the button and are never cut short. The language buttons in the Help handout share one width.
 - The Help handout's Languages table lists Code (with its flag) first, then Language and Native name; handout titles lose their ✦ marks.
 
 ## [1.0.0] - 2026-11-04

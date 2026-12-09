@@ -70,6 +70,7 @@ A quick reference for where to find each feature in the source.
 | Roll20 queries in buttons        | `src/menu.js`     | `choiceQuery`, `textQuery`                                                 |
 | Help and Command Deck            | `src/journals.js` | `buildHelpHtml`, `buildDeckHtml`, `installHandouts`                        |
 | Chat cards and buttons           | `src/chat.js`     | `whisper`, `whisperLine`, `buildButton`, `buildButtonGrid`, `whisperError` |
+| Aligned button grids and rows    | `src/buttons.js`  | `alignedGrid`, `alignedRows`, `parseButton`                                |
 | Welcome and ready cards          | `src/ready.js`    | `sendStartMessage`, `buildWelcomeBody`, `buildReadyBody`                   |
 | Language buttons, handout header | `src/journals.js` | `buildLocaleButton`, `handoutHeader`                                       |
 | Translations                     | `src/i18n.js`     | `t`, `tRaw`                                                                |
