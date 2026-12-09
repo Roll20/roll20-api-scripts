@@ -275,13 +275,13 @@ test('a listener that skips API commands tells the GM once when one would match'
   game.clearChat();
   game.command('!splay fireballsound', 'p1', { who: 'Dnd Player' });
   same(game.actions(), []);
-  const hints = game.chat.filter((c) => /skips API commands/.test(c.text));
+  const hints = game.chat.filter((c) => /would match this API command/.test(c.text));
   assert.equal(hints.length, 1);
   assert.match(hints[0].text, new RegExp(`!crl edit ${id} --types [a-z,]*api`));
 
   game.clearChat();
   game.command('!splay fireballsound', 'p1', { who: 'Dnd Player' });
-  assert.ok(!game.chat.some((c) => /skips API commands/.test(c.text)));
+  assert.ok(!game.chat.some((c) => /would match this API command/.test(c.text)));
 
   game.command(`!crl edit ${id} --types general,api`);
   game.clearChat();
@@ -290,12 +290,63 @@ test('a listener that skips API commands tells the GM once when one would match'
   assertNoRawKeys(game);
 });
 
+test('"!crl allowapi" lets every listener that skips API commands check them, after asking', () => {
+  const game = start();
+  game.command('!crl new fireballSound --text fireballsound --commands !splay fireball');
+  game.command('!crl new daggerSound --text daggersound --commands !splay dagger');
+  game.command('!crl new Chatty --types general --text hello --commands /em hi');
+  const fireball = idOf(game, 'fireballSound');
+  const dagger = idOf(game, 'daggerSound');
+  const chatty = idOf(game, 'Chatty');
+
+  // The hint offers the bulk fix when more than one listener skips API commands.
+  game.clearChat();
+  game.command('!splay fireballsound', 'p1', { who: 'Dnd Player' });
+  const hint = game.chat.find((c) => /would match this API command/.test(c.text));
+  assert.match(hint.text, /!crl allowapi/);
+
+  // First it asks, naming only the listeners that skip API commands.
+  game.clearChat();
+  game.command('!crl allowapi');
+  const ask = game.chat.find((c) => /skip API commands:/.test(c.text));
+  assert.match(ask.text, /fireballSound/);
+  assert.match(ask.text, /daggerSound/);
+  assert.doesNotMatch(ask.text, /Chatty/);
+  assert.match(ask.text, /!crl allowapi confirm/);
+  same(game.crlState().listeners[fireball].types, []);
+
+  game.clearChat();
+  game.command('!crl allowapi confirm');
+  assert.ok(game.chat.some((c) => /2 listener\(s\) now check API commands/.test(c.text)));
+  assert.ok(game.crlState().listeners[fireball].types.includes('api'));
+  assert.ok(game.crlState().listeners[dagger].types.includes('api'));
+  same(game.crlState().listeners[chatty].types, ['general']);
+
+  game.clearChat();
+  game.command('!splay daggersound', 'p1', { who: 'Dnd Player' });
+  same(game.actions(), [{ who: 'CRL', text: '!splay dagger' }]);
+
+  game.clearChat();
+  game.command('!crl allowapi');
+  assert.ok(game.chat.some((c) => /Every listener already checks API commands/.test(c.text)));
+  assertNoRawKeys(game);
+});
+
+test('a lone listener that skips API commands gets no bulk fix button', () => {
+  const game = start();
+  game.command('!crl new fireballSound --text fireballsound --commands !splay fireball');
+  game.clearChat();
+  game.command('!splay fireballsound', 'p1', { who: 'Dnd Player' });
+  const hint = game.chat.find((c) => /would match this API command/.test(c.text));
+  assert.doesNotMatch(hint.text, /!crl allowapi/);
+});
+
 test('CRL commands never prompt the API command hint', () => {
   const game = start();
   game.command('!crl new Helper --text help --commands /em helped');
   game.clearChat();
   game.command('!crl help');
-  assert.ok(!game.chat.some((c) => /skips API commands/.test(c.text)));
+  assert.ok(!game.chat.some((c) => /would match this API command/.test(c.text)));
 });
 
 test('listeners survive a game copy (state lost, ability kept)', () => {
