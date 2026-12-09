@@ -2,13 +2,12 @@
 // settings, delayed activations and the command list.
 
 import {
-  buildButton,
+  button,
   buildButtonGrid,
   buildMuted,
   buildProblem,
   buildPropertyRow,
   buildRow,
-  buildSecondaryButton,
   buildSectionLabel,
   whisper,
 } from './chat.js';
@@ -122,12 +121,12 @@ export function showMenu(playerId) {
     buildRow(tr('menu.companions'), escapeHtml(companions.join(', ') || tr('values.none'))),
     `<div>${buildMuted(tr('menu.hint', { macro: MACRO_NAME }))}</div>`,
     buildButtonGrid([
-      buildButton(tr('buttons.trapMaker'), `${COMMAND} trapmaker`),
-      buildButton(tr('buttons.traps'), `${COMMAND} traps`),
-      buildSecondaryButton(tr('buttons.checkPage'), `${COMMAND} check`),
-      buildSecondaryButton(tr('buttons.pending'), `${COMMAND} pending`),
-      buildSecondaryButton(tr('buttons.settings'), `${COMMAND} settings`),
-      buildSecondaryButton(tr('buttons.help'), `${COMMAND} help`),
+      button(tr('buttons.trapMaker'), `${COMMAND} trapmaker`, { primary: true }),
+      button(tr('buttons.traps'), `${COMMAND} traps`, { primary: true }),
+      button(tr('buttons.checkPage'), `${COMMAND} check`),
+      button(tr('buttons.pending'), `${COMMAND} pending`),
+      button(tr('buttons.settings'), `${COMMAND} settings`),
+      button(tr('buttons.help'), `${COMMAND} help`),
     ]),
   ];
   whisper(playerId, tr('titles.menu'), rows.join(''));
@@ -157,15 +156,15 @@ export function showTraps(playerId) {
       ),
       buildButtonGrid(
         [
-          buildSecondaryButton(tr('buttons.edit'), `${COMMAND} trapmaker ${trap.id}`),
-          buildSecondaryButton(tr('buttons.activate'), `${COMMAND} activate ${trap.id}`),
-          buildSecondaryButton(tr('buttons.rearm'), `${COMMAND} rearm ${trap.id}`),
+          button(tr('buttons.edit'), `${COMMAND} trapmaker ${trap.id}`),
+          button(tr('buttons.activate'), `${COMMAND} activate ${trap.id}`),
+          button(tr('buttons.rearm'), `${COMMAND} rearm ${trap.id}`),
         ],
         3
       )
     );
   }
-  rows.push(buildButtonGrid([buildSecondaryButton(tr('buttons.menu'), COMMAND)], 1));
+  rows.push(buildButtonGrid([button(tr('buttons.menu'), COMMAND)], 1));
   whisper(playerId, tr('titles.traps'), rows.join(''));
 }
 
@@ -189,7 +188,7 @@ export function showCheck(playerId) {
     count += problems.length;
     rows.push(
       buildPropertyRow(
-        buildSecondaryButton(tr('buttons.edit'), `${COMMAND} trapmaker ${trap.id}`),
+        button(tr('buttons.edit'), `${COMMAND} trapmaker ${trap.id}`),
         `<strong>${escapeHtml(trapName(trap))}</strong>`
       )
     );
@@ -228,8 +227,8 @@ export function showPending(playerId) {
         escapeHtml(when)
       ),
       buildButtonGrid([
-        buildSecondaryButton(tr('buttons.fire'), `${COMMAND} pending fire ${id}`),
-        buildSecondaryButton(tr('buttons.drop'), `${COMMAND} pending drop ${id}`),
+        button(tr('buttons.fire'), `${COMMAND} pending fire ${id}`),
+        button(tr('buttons.drop'), `${COMMAND} pending drop ${id}`),
       ])
     );
   }
@@ -296,20 +295,17 @@ export function showSettings(playerId) {
   const rows = Object.keys(DEFAULT_SETTINGS).map((key) =>
     buildPropertyRow(
       // The button carries the setting's name, as TrapMaker's buttons do
-      buildSecondaryButton(
-        tr(`settings.${key}`),
-        `${COMMAND} set-setting ${key} ${settingQuery(key, lang)}`
-      ),
+      button(tr(`settings.${key}`), `${COMMAND} set-setting ${key} ${settingQuery(key, lang)}`),
       escapeHtml(describeSetting(key, settings[key], lang))
     )
   );
   rows.push(
     buildButtonGrid([
-      buildSecondaryButton(
+      button(
         tr('buttons.resetSettings'),
         `${COMMAND} set-setting reset ${query(tr('prompts.confirmReset'), [pair(tr('choices.no'), 'no'), pair(tr('choices.yes'), 'yes')])}`
       ),
-      buildSecondaryButton(tr('buttons.menu'), COMMAND),
+      button(tr('buttons.menu'), COMMAND),
     ])
   );
   whisper(playerId, tr('titles.settings'), rows.join(''));

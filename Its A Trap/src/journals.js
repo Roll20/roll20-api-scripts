@@ -2,7 +2,7 @@
 // every start and when the language changes, so they always match the
 // installed version.
 
-import { buildButtonGrid, buildLocaleFlag, HANDOUT_LINE_CHARS } from './chat.js';
+import { button, buildButtonGrid, buildLocaleFlag, HANDOUT_BODY_PX } from './chat.js';
 import {
   AUTHOR_LINKS,
   COLOR_ACCENT,
@@ -245,14 +245,11 @@ export function buildHelpHtml(locale) {
 export function buildDeckHtml(locale) {
   const lang = getLocale(locale);
   const tr = (key, vars) => t(key, lang, vars);
-  const btn = (key, cmd, dark = false) => {
-    const href = escapeHtml(`${COMMAND} ${cmd}`.trim());
-    const label = escapeHtml(tr(`buttons.${key}`));
-    return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
-  };
+  const btn = (key, cmd, dark = false) =>
+    button(tr(`buttons.${key}`), `${COMMAND} ${cmd}`.trim(), { primary: !dark });
   // Equal columns, as in chat cards (house rule: aligned buttons).
   const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_LINE_CHARS)}`;
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_BODY_PX)}`;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(`${DECK_TITLE} • v${SCRIPT_VERSION}`)}

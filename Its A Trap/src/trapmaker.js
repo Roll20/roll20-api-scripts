@@ -7,13 +7,12 @@
 // change that fails leaves the trap's previous settings in place.
 
 import {
-  buildButton,
+  button,
   buildButtonGrid,
   buildDivider,
   buildMuted,
   buildProblem,
   buildPropertyRow,
-  buildSecondaryButton,
   buildSectionLabel,
   whisper,
   whisperError,
@@ -155,7 +154,10 @@ function addStateRows(ctx, parsed) {
   }
   if (!parsed.ok && s.lastGood[id]) {
     rows.push(
-      buildButtonGrid([buildButton(tr('buttons.restoreSettings'), `${COMMAND} restore ${id}`)], 1)
+      buildButtonGrid(
+        [button(tr('buttons.restoreSettings'), `${COMMAND} restore ${id}`, { primary: true })],
+        1
+      )
     );
   }
 }
@@ -429,7 +431,7 @@ function addSceneryRows(ctx) {
     const reset = a.reset ? ` • ${tr('scenery.resets')}` : '';
     rows.push(
       buildPropertyRow(
-        buildSecondaryButton(tr('buttons.remove'), `${COMMAND} scenery ${id} remove${SEP}${i}`),
+        button(tr('buttons.remove'), `${COMMAND} scenery ${id} remove${SEP}${i}`),
         escapeHtml(`${what}${reset}`)
       )
     );
@@ -438,12 +440,9 @@ function addSceneryRows(ctx) {
   const reset = query(tr('prompts.sceneryReset'), yesNo);
   const side = query(tr('prompts.side'), null, '2');
   const buttons = [
-    buildSecondaryButton(tr('buttons.sceneryHide'), `${add}hide${SEP}${reset}`),
-    buildSecondaryButton(
-      tr('buttons.sceneryReveal'),
-      `${add}reveal${SEP}${reset}${SEP}${revealLayerQuery(ctx)}`
-    ),
-    buildSecondaryButton(tr('buttons.scenerySide'), `${add}side${SEP}${reset}${SEP}${side}`),
+    button(tr('buttons.sceneryHide'), `${add}hide${SEP}${reset}`),
+    button(tr('buttons.sceneryReveal'), `${add}reveal${SEP}${reset}${SEP}${revealLayerQuery(ctx)}`),
+    button(tr('buttons.scenerySide'), `${add}side${SEP}${reset}${SEP}${side}`),
   ];
   rows.push(buildButtonGrid(buttons, 3));
 }
@@ -606,10 +605,10 @@ function addThemeRows(ctx) {
   rows.push(buildSectionLabel(tr('sections.theme', { theme: theme.name })));
   for (const prop of props) {
     const params = (prop.properties || [prop]).map(themeQuery);
-    const button = buildSecondaryButton(prop.name, propCommand(id, prop.id, params, 'theme'));
+    const propButton = button(prop.name, propCommand(id, prop.id, params, 'theme'));
     rows.push(
       buildPropertyRow(
-        button,
+        propButton,
         `<span title="${escapeHtml(prop.desc || '')}">${toText(prop.value) || '-'}</span>`
       )
     );
@@ -640,8 +639,8 @@ export function buildTrapMaker(trap) {
     yesNo: [tr('choices.yes'), tr('choices.no')],
     yn: (v) => (v ? tr('choices.yes') : tr('choices.no')),
     row: (prop, labelKey, value, queries) => {
-      const button = buildSecondaryButton(tr(labelKey), propCommand(id, prop, queries));
-      rows.push(buildPropertyRow(button, escapeHtml(toText(value) || '-')));
+      const propButton = button(tr(labelKey), propCommand(id, prop, queries));
+      rows.push(buildPropertyRow(propButton, escapeHtml(toText(value) || '-')));
     },
   };
 
@@ -657,11 +656,11 @@ export function buildTrapMaker(trap) {
 
   // Tools.
   const tools = [
-    buildButton(tr('buttons.activate'), `${COMMAND} activate ${id}`),
-    buildButton(tr('buttons.rearm'), `${COMMAND} rearm ${id}`),
-    buildSecondaryButton(tr('buttons.resetDetection'), `${COMMAND} reset ${id}`),
-    buildSecondaryButton(tr('buttons.refresh'), `${COMMAND} trapmaker ${id}`),
-    buildSecondaryButton(tr('buttons.menu'), COMMAND),
+    button(tr('buttons.activate'), `${COMMAND} activate ${id}`, { primary: true }),
+    button(tr('buttons.rearm'), `${COMMAND} rearm ${id}`, { primary: true }),
+    button(tr('buttons.resetDetection'), `${COMMAND} reset ${id}`),
+    button(tr('buttons.refresh'), `${COMMAND} trapmaker ${id}`),
+    button(tr('buttons.menu'), COMMAND),
   ];
   rows.push(buildDivider(), buildButtonGrid(tools, 2));
   return rows.join('');

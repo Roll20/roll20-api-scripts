@@ -3,7 +3,7 @@
 // pattern shared by MidNiteShadow7's Mods: off by default; Menu, Help,
 // Settings and Hide-at-load buttons.
 
-import { buildButton, buildButtonGrid, buildNote, buildSecondaryButton, whisper } from './chat.js';
+import { button, buildButtonGrid, buildNote, whisper } from './chat.js';
 import {
   COMMAND,
   HANDOUT_HELP_NAME,
@@ -25,7 +25,7 @@ import { escapeHtml } from './utils.js';
 function helpButton(lang) {
   const handout = findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME })[0];
   const target = handout ? `http://journal.roll20.net/handout/${handout.id}` : `${COMMAND} help`;
-  return buildSecondaryButton(t('buttons.help', lang), target);
+  return button(t('buttons.help', lang), target);
 }
 
 /**
@@ -37,13 +37,10 @@ function helpButton(lang) {
 export function buildReadyBody(lang) {
   const grid = buildButtonGrid(
     [
-      buildButton(t('buttons.menu', lang), COMMAND),
+      button(t('buttons.menu', lang), COMMAND, { primary: true }),
       helpButton(lang),
-      buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} settings`),
-      buildSecondaryButton(
-        t('buttons.hideReady', lang),
-        `${COMMAND} set-setting showReadyMessage off`
-      ),
+      button(t('buttons.settings', lang), `${COMMAND} settings`),
+      button(t('buttons.hideReady', lang), `${COMMAND} set-setting showReadyMessage off`),
     ],
     2
   );
@@ -69,10 +66,10 @@ export function buildWelcomeBody(lang, { upgraded }) {
   }
   const grid = buildButtonGrid(
     [
-      buildButton(t('buttons.menu', lang), COMMAND),
-      buildButton(t('buttons.trapMaker', lang), `${COMMAND} trapmaker`),
+      button(t('buttons.menu', lang), COMMAND, { primary: true }),
+      button(t('buttons.trapMaker', lang), `${COMMAND} trapmaker`, { primary: true }),
       helpButton(lang),
-      buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} settings`),
+      button(t('buttons.settings', lang), `${COMMAND} settings`),
     ],
     2
   );

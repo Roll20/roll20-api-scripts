@@ -121,16 +121,19 @@ test('chat cards and the Help and Command Deck handouts carry the Mod icon; a ha
   assert.match(handout(HELP).get('avatar'), ICON);
 });
 
-/** Each button anchor's style, and whether it sits inline (not filling a cell). */
+/**
+ * Each button's cell: the td's style and the link it holds. The cell draws the
+ * button (Blood and Honor's method), so a button outside such a cell is inline.
+ */
 function buttons(html) {
-  return [...html.matchAll(/<a href="![^"]*" style="([^"]*)">/g)].map((m) => ({
-    style: m[1],
-    inline: !/display:block;display:flex/.test(m[1]),
-    height: /min-height:([\d.]+em)/.exec(m[1])?.[1],
-  }));
+  const cells = [...html.matchAll(/<td(?: colspan="\d")? style="([^"]*)"><a href="(![^"]*)"/g)]
+    .filter((m) => /border-radius:3px/.test(m[1]))
+    .map((m) => ({ cell: m[1], command: m[2], height: /height:([\d.]+em)/.exec(m[1])?.[1] }));
+  const links = [...html.matchAll(/<a href="!/g)].length;
+  return { cells, links };
 }
 
-test('aligned buttons: every chat card and the Command Deck have no inline buttons, and each grid shares one height', () => {
+test('aligned buttons: every button in chat cards and the Command Deck is drawn by its cell, and each grid shares one height', () => {
   const api = start();
   const trap = addTrap(api, { config: { message: 'A pit opens!' } });
   for (const cmd of ['!itsatrap', '!itsatrap traps', '!itsatrap check', '!itsatrap settings']) {
@@ -139,39 +142,33 @@ test('aligned buttons: every chat card and the Command Deck have no inline butto
   api.command('!itsatrap trapmaker', [trap]);
   const html = [...api.chat.map((c) => c.text), notes(api, DECK)];
   for (const text of html) {
-    const list = buttons(text);
-    assert.deepEqual(
-      list.filter((b) => b.inline).map((b) => b.style),
-      [],
-      text.slice(0, 120)
-    );
+    const { cells, links } = buttons(text);
+    assert.equal(cells.length, links, `every link is a cell-drawn button: ${text.slice(0, 120)}`);
     for (const table of text.split('<table').slice(1)) {
-      const heights = new Set(buttons(table.split('</table>')[0]).map((b) => b.height));
+      const heights = new Set(buttons(table.split('</table>')[0]).cells.map((b) => b.height));
       assert.ok(heights.size <= 1, `one height per grid: ${[...heights]}`);
     }
   }
 });
 
-test('aligned buttons: the row buttons of a card share one width column and one height, the tallest label', () => {
+test('aligned buttons: the row buttons of a card share one width column and one height, from the longest label', () => {
   const api = start();
   api.command('!itsatrap settings');
-  const card = api.allChat();
-  const rows = [
-    ...card.matchAll(
-      /<td style="width:46%;[^"]*"><a href="!itsatrap set-setting [^"]*" style="([^"]*)">/g
-    ),
-  ];
-  assert.ok(rows.length >= 10, `setting rows: ${rows.length}`);
-  const heights = new Set(rows.map((m) => /min-height:([\d.]+)em/.exec(m[1])[1]));
+  const rows = buttons(api.allChat()).cells.filter((b) => b.command.includes('set-setting '));
+  const settings = rows.filter((b) => !b.command.includes(' reset '));
+  assert.ok(settings.length >= 10, `setting rows: ${settings.length}`);
+  assert.ok(settings.every((b) => b.cell.includes('width:120px')));
+  const heights = new Set(settings.map((b) => b.height));
   assert.equal(heights.size, 1);
-  // "Show the ready message at load" wraps, so every row button is more than one line.
-  assert.ok(Number([...heights][0]) > 1.3, [...heights][0]);
+  // "Show the ready message at load" wraps, so every row button is taller than one line.
+  assert.ok(Number.parseFloat([...heights][0]) > 1.67, [...heights][0]);
 
-  // A short card keeps one-line buttons.
+  // TrapMaker's English labels are short, so its row buttons keep one line.
   api.clearChat();
-  api.command('!itsatrap lang ja');
-  api.command('!itsatrap settings');
-  assert.match(api.allChat(), /min-height:1\.3em/);
+  api.command('!itsatrap trapmaker', [addTrap(api)]);
+  const rowCells = buttons(api.allChat()).cells.filter((b) => b.cell.includes('width:120px'));
+  assert.ok(rowCells.length > 20, `TrapMaker rows: ${rowCells.length}`);
+  assert.deepEqual([...new Set(rowCells.map((b) => b.height))], ['1.67em']);
 });
 
 test('aligned buttons: a single last button spans the grid, and the trap list shows each trap name above its buttons', () => {
@@ -180,13 +177,12 @@ test('aligned buttons: a single last button spans the grid, and the trap list sh
   api.command('!itsatrap traps');
   const card = api.allChat();
   assert.match(card, /<strong>Spiked pit<\/strong>/);
-  assert.match(card, /<td style="width:33%;[^"]*"><a href="!itsatrap trapmaker /);
-  assert.match(card, /<td style="width:100%;[^"]*"><a href="!itsatrap" /);
+  assert.match(card, /<td style="[^"]*width:33\.33%"><a href="!itsatrap trapmaker /);
 
   // TrapMaker's five tools: two rows of two, then Menu across the whole row.
   api.clearChat();
   api.command('!itsatrap trapmaker', [trap]);
-  assert.match(api.allChat(), /<td colspan="2" style="width:100%;[^"]*"><a href="!itsatrap" /);
+  assert.match(api.allChat(), /<td colspan="2" style="[^"]*"><a href="!itsatrap" /);
 });
 
 test('every chat message and handout sets its own background and text colour (light and dark themes)', async () => {
