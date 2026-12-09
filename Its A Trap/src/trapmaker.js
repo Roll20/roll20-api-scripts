@@ -92,7 +92,11 @@ function targetText(target, tokens, lang) {
  * @returns {string} Text, or '' for "always".
  */
 function whenSuffix(ctx, when) {
-  return when && when !== 'always' ? ` (${ctx.tr(`when.${when}`)})` : '';
+  if (!when || when === 'always') {
+    return '';
+  }
+  const label = ctx.tr(`when.${when}`);
+  return ` (${label})`;
 }
 
 /**
@@ -453,7 +457,8 @@ function addConditionRow(ctx) {
   let value = '';
   if (c) {
     const rounds = c.rounds ? tr('values.rounds', { n: c.rounds }) : tr('values.untilRemoved');
-    value = `${c.name} • ${rounds} • ${tr(`when.${c.when || 'affected'}`)}`;
+    const whenKey = `when.${c.when || 'affected'}`;
+    value = `${c.name} • ${rounds} • ${tr(whenKey)}`;
   }
   row('condition', 'props.condition', value, [
     query(tr('prompts.conditionName'), null, c?.name || ''),
@@ -515,17 +520,17 @@ function addAreaOfEffectRow(ctx) {
 function addKaboomRow(ctx) {
   const { e, tr, row, yesNo } = ctx;
   const k = e.kaboom;
-  row(
-    'kaboom',
-    'props.kaboom',
-    k ? `${k.power} ${k.radius} ${k.type || ''}${k.scatter ? ' scatter' : ''}` : '',
-    [
-      query(tr('prompts.kaboomPower'), null, k?.power ?? ''),
-      query(tr('prompts.kaboomRadius'), null, k?.radius ?? ''),
-      query(tr('prompts.kaboomType'), null, k?.type ?? ''),
-      query(tr('prompts.kaboomScatter'), yesNo),
-    ]
-  );
+  let value = '';
+  if (k) {
+    const scatter = k.scatter ? ' scatter' : '';
+    value = `${k.power} ${k.radius} ${k.type || ''}${scatter}`;
+  }
+  row('kaboom', 'props.kaboom', value, [
+    query(tr('prompts.kaboomPower'), null, k?.power ?? ''),
+    query(tr('prompts.kaboomRadius'), null, k?.radius ?? ''),
+    query(tr('prompts.kaboomType'), null, k?.type ?? ''),
+    query(tr('prompts.kaboomScatter'), yesNo),
+  ]);
 }
 
 /**
@@ -877,7 +882,7 @@ function setRevealArt(c) {
       c.problems.push({ key: 'problems.selectTokens' });
     }
     e.reveal = {
-      ...(e.reveal || {}),
+      ...e.reveal,
       art,
       onActivate: !!(trap.get(`status_${MARKER.REVEAL_ON_ACTIVATE}`) || e.reveal?.onActivate),
       onDetect: !!(e.revealWhenSpotted || e.reveal?.onDetect),
@@ -1031,7 +1036,7 @@ const PROPERTY_SETTERS = new Map(
       setActionTarget(c, 'api', COMMAND_TARGETS);
     },
     task: (c) => {
-      c.e.task = c.p0 ? { ...(c.e.task || {}), name: c.p0 } : undefined;
+      c.e.task = c.p0 ? { ...c.e.task, name: c.p0 } : undefined;
     },
     condition: (c) => {
       const rounds = optionalNumber(c, c.params[1]);
@@ -1095,7 +1100,68 @@ export function setProperty(trap, prop, params, selected) {
 }
 
 /**
- * Changes a scenery action list.
+ * A "not one of the choices" problem.
+ *
+ * @param {string} value What the GM typed.
+ * @returns {object} Problem.
+ */
+function badChoice(value) {
+  return { key: 'problems.badChoice', vars: { value } };
+}
+
+/**
+ * Removes one scenery action by its index.
+ *
+ * @param {object[]} list Scenery actions, changed in place.
+ * @param {string} index Index typed by the GM.
+ * @returns {object|null} A problem, or null.
+ */
+function removeSceneryAction(list, index) {
+  const i = toNumber(index);
+  if (i === null || i < 0 || i >= list.length) {
+    return badChoice(index);
+  }
+  list.splice(i, 1);
+  return null;
+}
+
+/**
+ * Adds a scenery action for the selected tokens.
+ *
+ * @param {object[]} list Scenery actions, changed in place.
+ * @param {object} trap Trap token.
+ * @param {string[]} params ['add', op, reset, layer|side].
+ * @param {object[]} selected Selected objects.
+ * @param {string} lang Language code.
+ * @returns {object|null} A problem, or null.
+ */
+function addSceneryAction(list, trap, params, selected, lang) {
+  const op = choice(params[1]);
+  const tokens = selected
+    .filter((o) => o?.get('_type') === 'graphic' && o.id !== trap.id && !isTrap(o))
+    .map((o) => o.id);
+  if (!tokens.length) {
+    return { key: 'problems.selectTokens' };
+  }
+  const action = { op, tokens, reset: isYes(params[2], lang) };
+  if (op === 'reveal') {
+    const layer = choice(params[3]);
+    action.layer = REVEAL_LAYERS.includes(layer) ? layer : 'map';
+  } else if (op === 'side') {
+    const side = toNumber(params[3]);
+    if (side === null || side < 1) {
+      return { key: 'problems.notANumber', vars: { value: params[3] } };
+    }
+    action.side = Math.round(side);
+  } else if (op !== 'hide') {
+    return badChoice(params[1]);
+  }
+  list.push(action);
+  return null;
+}
+
+/**
+ * Changes the trap's scenery actions.
  *
  * @param {object} trap Trap token.
  * @param {string[]} params ['add', op, reset, layer|side] or ['remove', index].
@@ -1111,38 +1177,16 @@ export function changeScenery(trap, params, selected) {
   const e = { ...parsed.config };
   const list = Array.isArray(e.scenery) ? [...e.scenery] : [];
   const verb = choice(params[0]);
+  let problem = null;
   if (verb === 'remove') {
-    const i = toNumber(params[1]);
-    if (i === null || i < 0 || i >= list.length) {
-      return { ok: false, problems: [{ key: 'problems.badChoice', vars: { value: params[1] } }] };
-    }
-    list.splice(i, 1);
+    problem = removeSceneryAction(list, params[1]);
   } else if (verb === 'add') {
-    const op = choice(params[1]);
-    const tokens = selected
-      .filter((o) => o?.get('_type') === 'graphic' && o.id !== trap.id && !isTrap(o))
-      .map((o) => o.id);
-    if (!tokens.length) {
-      return { ok: false, problems: [{ key: 'problems.selectTokens' }] };
-    }
-    const action = { op, tokens, reset: isYes(params[2], lang) };
-    if (op === 'reveal') {
-      action.layer = REVEAL_LAYERS.includes(choice(params[3])) ? choice(params[3]) : 'map';
-    } else if (op === 'side') {
-      const side = toNumber(params[3]);
-      if (side === null || side < 1) {
-        return {
-          ok: false,
-          problems: [{ key: 'problems.notANumber', vars: { value: params[3] } }],
-        };
-      }
-      action.side = Math.round(side);
-    } else if (op !== 'hide') {
-      return { ok: false, problems: [{ key: 'problems.badChoice', vars: { value: params[1] } }] };
-    }
-    list.push(action);
+    problem = addSceneryAction(list, trap, params, selected, lang);
   } else {
-    return { ok: false, problems: [{ key: 'problems.badChoice', vars: { value: params[0] } }] };
+    problem = badChoice(params[0]);
+  }
+  if (problem) {
+    return { ok: false, problems: [problem] };
   }
   e.scenery = list.length ? list : undefined;
   const saved = writeConfig(trap, e);

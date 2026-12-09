@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-09T02:32:19.295Z
+ * Built: 2026-12-09T04:47:10.217Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T02:32:19.295Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T04:47:10.217Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -269,11 +269,26 @@ const ItsaTrapMod = (() => {
     return String(text ?? '').replaceAll(/&(#x[0-9a-f]+|#\d+|[a-z]+\d*);/gi, (match, code) => {
       if (code[0] === '#') {
         const n =
-          code[1] === 'x' || code[1] === 'X' ? parseInt(code.slice(2), 16) : Number(code.slice(1));
+          code[1] === 'x' || code[1] === 'X'
+            ? Number.parseInt(code.slice(2), 16)
+            : Number(code.slice(1));
         return Number.isFinite(n) ? String.fromCodePoint(n) : match;
       }
       return NAMED_ENTITIES[code.toLowerCase()] ?? match;
     });
+  }
+
+  /**
+   * Returns a setting that may be one value or a list as a list.
+   *
+   * @param {*} value A list, one value, or nothing.
+   * @returns {Array} List.
+   */
+  function asList(value) {
+    if (Array.isArray(value)) {
+      return value;
+    }
+    return value ? [value] : [];
   }
 
   /**
@@ -282,12 +297,12 @@ const ItsaTrapMod = (() => {
    * @param {*} raw Raw value.
    * @returns {number|null} Finite number, or null.
    */
-  function toNumber(raw) {
+  function toNumber$1(raw) {
     if (typeof raw === 'number') {
       return Number.isFinite(raw) ? raw : null;
     }
     const text = toText(raw);
-    if (text === '' || !/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(text)) {
+    if (text === '' || !/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(text)) {
       return null;
     }
     return Number(text);
@@ -334,7 +349,7 @@ const ItsaTrapMod = (() => {
     const parts = text
       .split(/[\s,]+/)
       .filter(Boolean)
-      .map((s) => toNumber(s));
+      .map((s) => toNumber$1(s));
     return parts.length === 2 && parts.every((n) => n !== null) ? parts : undefined;
   }
 
@@ -361,6 +376,42 @@ const ItsaTrapMod = (() => {
     return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
   }
 
+  const IMAGE_SIZES = ['thumb', 'med', 'original', 'max'];
+
+  /**
+   * Splits an image URL around its last size word after "/images/", as
+   * "…/images/…<size>…[?query]". The part after the size holds at most one
+   * "?", which starts a query of at least one character.
+   *
+   * @param {string} text URL.
+   * @returns {{before: string, after: string, query: string}|null} Parts, or null.
+   */
+  function splitImageUrl(text) {
+    const images = text.indexOf('/images/');
+    if (images === -1) {
+      return null;
+    }
+    const from = images + '/images/'.length;
+    const found = [];
+    for (const size of IMAGE_SIZES) {
+      for (let at = text.indexOf(size, from); at !== -1; at = text.indexOf(size, at + 1)) {
+        found.push({ at, size });
+      }
+    }
+    found.sort((a, b) => b.at - a.at);
+    for (const { at, size } of found) {
+      const rest = text.slice(at + size.length);
+      const q = rest.indexOf('?');
+      if (q === -1) {
+        return { before: text.slice(0, at), after: rest, query: '' };
+      }
+      if (q < rest.length - 1 && !rest.includes('?', q + 1)) {
+        return { before: text.slice(0, at), after: rest.slice(0, q), query: rest.slice(q) };
+      }
+    }
+    return null;
+  }
+
   /**
    * Turns an image URL into one the API may set on a token: Roll20's own file
    * store, at the "thumb" size. Marketplace images cannot be set by Mods.
@@ -375,11 +426,12 @@ const ItsaTrapMod = (() => {
     } catch {
       // Keep the text as it is.
     }
-    const parts = text.match(/(.*\/images\/.*)(thumb|med|original|max)([^?]*)(\?[^?]+)?$/);
+    const parts = splitImageUrl(text);
     if (!parts) {
       return null;
     }
-    return `${parts[1]}thumb${parts[3]}${parts[4] || `?${Math.round(Math.random() * 9999999)}`}`;
+    const query = parts.query || `?${Math.round(Math.random() * 9999999)}`;
+    return `${parts.before}thumb${parts.after}${query}`;
   }
 
   const CHAT_CARD_STYLE = [
@@ -16470,7 +16522,7 @@ const ItsaTrapMod = (() => {
    *
    * @returns {object} State.
    */
-  function getState() {
+  function getState$5() {
     if (!isRecord(state[STATE_KEY])) {
       state[STATE_KEY] = createDefaultState();
     }
@@ -16558,7 +16610,7 @@ const ItsaTrapMod = (() => {
       return SETTING_CHOICES[key].includes(text) ? text : undefined;
     }
     if (NUMBER_SETTINGS[key]) {
-      const n = toNumber(raw);
+      const n = toNumber$1(raw);
       return n === null ? undefined : clamp(Math.round(n), ...NUMBER_SETTINGS[key]);
     }
     if (key === 'indicatorColour') {
@@ -16566,7 +16618,7 @@ const ItsaTrapMod = (() => {
       return /^#[0-9a-f]{6}$/i.test(text) ? text.toLowerCase() : undefined;
     }
     const text = toText(raw);
-    return text ? text : undefined;
+    return text || undefined;
   }
 
   /**
@@ -16575,7 +16627,7 @@ const ItsaTrapMod = (() => {
    * @returns {object} Settings.
    */
   function getSettings() {
-    return getState().settings;
+    return getState$5().settings;
   }
 
   /**
@@ -16590,7 +16642,7 @@ const ItsaTrapMod = (() => {
     if (value === undefined) {
       return undefined;
     }
-    const s = getState();
+    const s = getState$5();
     s.settings[key] = value;
     if (key === 'announcer') {
       s.userOptions.announcer = value;
@@ -16604,7 +16656,7 @@ const ItsaTrapMod = (() => {
    * @returns {void}
    */
   function resetSettings() {
-    const s = getState();
+    const s = getState$5();
     s.settings = { ...DEFAULT_SETTINGS };
     s.userOptions.announcer = DEFAULT_SETTINGS.announcer;
   }
@@ -16629,7 +16681,7 @@ const ItsaTrapMod = (() => {
     if (!isRecord(config)) {
       return;
     }
-    const s = getState();
+    const s = getState$5();
     const seen = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
     for (const key of Object.keys(DEFAULT_SETTINGS)) {
       if (config[key] === undefined || seen[key] === config[key]) {
@@ -16648,7 +16700,7 @@ const ItsaTrapMod = (() => {
    * @returns {void}
    */
   function rememberActivation(record) {
-    const s = getState();
+    const s = getState$5();
     s.recent.push(record);
     if (s.recent.length > RECENT_ACTIVATIONS) {
       s.recent.splice(0, s.recent.length - RECENT_ACTIVATIONS);
@@ -16664,7 +16716,7 @@ const ItsaTrapMod = (() => {
    * @returns {void}
    */
   function forgetTrap(trapId, { keepDeleted = false } = {}) {
-    const s = getState();
+    const s = getState$5();
     for (const key of [
       'noticedTraps',
       'lastGood',
@@ -16695,7 +16747,8 @@ const ItsaTrapMod = (() => {
    * @param {Error} [err] The error, logged with its stack.
    * @returns {void}
    */
-  function diagnose(key, vars = {}, err) {
+  function diagnose(key, vars, err) {
+    const values = vars ?? {};
     let lang = 'en-US';
     let quiet = false;
     try {
@@ -16704,8 +16757,9 @@ const ItsaTrapMod = (() => {
     } catch {
       // State not ready yet.
     }
-    const text = t(key, lang, vars);
-    log(`${SCRIPT_NAME}: ${t(key, 'en-US', vars)}${err?.stack ? `\n${err.stack}` : ''}`);
+    const text = t(key, lang, values);
+    const stack = err?.stack ? `\n${err.stack}` : '';
+    log(`${SCRIPT_NAME}: ${t(key, 'en-US', values)}${stack}`);
     if (quiet) {
       return;
     }
@@ -16795,6 +16849,19 @@ const ItsaTrapMod = (() => {
   }
 
   /**
+   * Undoes JavaScript's old escape() (%XX and %uXXXX), which some 3.x notes
+   * were stored with, without the deprecated unescape().
+   *
+   * @param {string} text Text.
+   * @returns {string} Unescaped text.
+   */
+  function unescapeLegacy(text) {
+    return String(text).replaceAll(/%u([0-9a-f]{4})|%([0-9a-f]{2})/gi, (match, wide, narrow) =>
+      String.fromCodePoint(Number.parseInt(wide || narrow, 16))
+    );
+  }
+
+  /**
    * Returns the forms the notes may be stored in, most likely first.
    *
    * @param {string} notes Raw GM notes.
@@ -16815,12 +16882,12 @@ const ItsaTrapMod = (() => {
       // Not URI-encoded.
     }
     try {
-      add(unescape(notes));
+      add(unescapeLegacy(notes));
     } catch {
       // Not escaped.
     }
     // Some editors turn straight quotes into curly ones.
-    for (const text of [...out]) {
+    for (const text of out.slice()) {
       if (/[“”]/.test(text)) {
         add(text.replaceAll(/[“”]/g, '"'));
       }
@@ -16882,7 +16949,7 @@ const ItsaTrapMod = (() => {
    */
   function readConfig(trap) {
     const result = parseConfig(trap);
-    const s = getState();
+    const s = getState$5();
     if (result.ok) {
       const text = JSON.stringify(result.config);
       if (s.lastGood[trap.id] !== text) {
@@ -16908,7 +16975,7 @@ const ItsaTrapMod = (() => {
    * @returns {boolean} True when there were settings to put back.
    */
   function restoreLastGood(trap) {
-    const saved = getState().lastGood[trap.id];
+    const saved = getState$5().lastGood[trap.id];
     if (!saved) {
       return false;
     }
@@ -16920,9 +16987,10 @@ const ItsaTrapMod = (() => {
   const isBool = (v) => v === undefined || typeof v === 'boolean';
   const isIdList = (v) =>
     v === undefined || (Array.isArray(v) && v.every((id) => typeof id === 'string'));
-  const isNumberish = (v) => v === undefined || v === '' || toNumber(v) !== null;
+  const isNumberish = (v) => v === undefined || v === '' || toNumber$1(v) !== null;
   const isVector = (v) =>
-    v === undefined || (Array.isArray(v) && v.length >= 2 && v.every((n) => toNumber(n) !== null));
+    v === undefined ||
+    (Array.isArray(v) && v.length >= 2 && v.every((n) => toNumber$1(n) !== null));
   const oneOf = (list) => (v) => v === undefined || list.includes(v);
 
   // Checks for the fields the core reads. Theme fields are left to the theme.
@@ -16976,7 +17044,7 @@ const ItsaTrapMod = (() => {
             isIdList(a.tokens) &&
             SCENERY_OPS.includes(a.op) &&
             isBool(a.reset) &&
-            (a.op !== 'side' || toNumber(a.side) !== null)
+            (a.op !== 'side' || toNumber$1(a.side) !== null)
         )),
     task: (v) => v === undefined || (isRecord(v) && typeof v.name === 'string'),
     condition: (v) =>
@@ -17026,7 +17094,7 @@ const ItsaTrapMod = (() => {
     }
     const text = JSON.stringify(config);
     trap.set('gmnotes', text);
-    getState().lastGood[trap.id] = text;
+    getState$5().lastGood[trap.id] = text;
     return { ok: true, fields: [] };
   }
 
@@ -17103,10 +17171,10 @@ const ItsaTrapMod = (() => {
     if (byId) {
       return byId;
     }
-    const named = findObjs({ _type: 'graphic', name: idOrName }).filter(
+    const named = findObjs({ _type: 'graphic', name: idOrName }).find(
       (g) => isTrap(g) && (!pageId || g.get('_pageid') === pageId)
     );
-    return named[0] || null;
+    return named || null;
   }
 
   /**
@@ -17143,10 +17211,10 @@ const ItsaTrapMod = (() => {
       taskAutomation: typeof g.TaskAutomation?.start === 'function',
       conditionTracker: typeof conditionApply() === 'function',
       conditionTrackerNoApi:
-        typeof g.ConditionTracker !== 'undefined' && typeof conditionApply() !== 'function',
-      locksmith: typeof g.Locksmith !== 'undefined',
-      tokenMod: typeof g.TokenMod !== 'undefined',
-      scriptCards: typeof g.ScriptCards !== 'undefined',
+        g.ConditionTracker !== undefined && typeof conditionApply() !== 'function',
+      locksmith: g.Locksmith !== undefined,
+      tokenMod: g.TokenMod !== undefined,
+      scriptCards: g.ScriptCards !== undefined,
     };
   }
 
@@ -17231,7 +17299,7 @@ const ItsaTrapMod = (() => {
       );
       return false;
     }
-    const rounds = toNumber(condition.rounds);
+    const rounds = toNumber$1(condition.rounds);
     try {
       const result = apply({
         sourceId: trap.id,
@@ -17241,7 +17309,7 @@ const ItsaTrapMod = (() => {
         reference: `ItsATrap:${activation.id}`,
         origin: 'ItsATrap',
       });
-      if (result && result.ok === false) {
+      if (result?.ok === false) {
         diagnose('diagnostics.companionFailed', {
           mod: 'Condition Tracker',
           error: toText(result.error) || toText(condition.name),
@@ -17276,7 +17344,7 @@ const ItsaTrapMod = (() => {
       const { config } = readConfig(g);
       for (const link of Array.isArray(config.locks) ? config.locks : []) {
         if (link.id === lockId) {
-          out.push({ trap: g, margin: Math.max(0, toNumber(link.margin) ?? 0) });
+          out.push({ trap: g, margin: Math.max(0, toNumber$1(link.margin) ?? 0) });
         }
       }
     }
@@ -17294,8 +17362,8 @@ const ItsaTrapMod = (() => {
   function lockPickFailed(report) {
     const r = isRecord(report) ? report : {};
     const lockId = toText(r.lockId);
-    const total = toNumber(r.total);
-    const dc = toNumber(r.dc);
+    const total = toNumber$1(r.total);
+    const dc = toNumber$1(r.dc);
     if (!lockId) {
       return { ok: false, fired: [], reason: 'noLock' };
     }
@@ -17317,7 +17385,7 @@ const ItsaTrapMod = (() => {
         fired.push(result.activationId);
       }
     }
-    const s = getState();
+    const s = getState$5();
     s.notices.lastLockReport = { lockId, total, dc, at: Date.now(), fired: fired.length };
     return { ok: true, fired };
   }
@@ -17436,7 +17504,7 @@ const ItsaTrapMod = (() => {
         return { kind: shape, closed: true, points: points.length };
       }
       const first = points[0];
-      const last = points[points.length - 1];
+      const last = points.at(-1);
       const joined =
         points.length > 2 &&
         first &&
@@ -17459,7 +17527,7 @@ const ItsaTrapMod = (() => {
     }
     const hasZ = raw.some((tuple) => Array.isArray(tuple) && tuple[0] === 'Z');
     const first = segments[0]?.[0];
-    const last = segments[segments.length - 1]?.[1];
+    const last = segments.at(-1)?.[1];
     const joined = !!first && !!last && Math.hypot(first[0] - last[0], first[1] - last[1]) < 1;
     return {
       kind: 'path',
@@ -17597,7 +17665,7 @@ const ItsaTrapMod = (() => {
     }
     const ring = [...segments];
     const first = segments[0][0];
-    const last = segments[segments.length - 1][1];
+    const last = segments.at(-1)[1];
     if (isFilled(path) && Math.hypot(first[0] - last[0], first[1] - last[1]) >= 1) {
       ring.push([last, first]);
     }
@@ -17614,7 +17682,7 @@ const ItsaTrapMod = (() => {
   function searchDistance(token, other) {
     const p1 = centreOf(token);
     const page = getObj('page', token.get('_pageid'));
-    const scale = toNumber(page?.get('scale_number')) || 5;
+    const scale = toNumber$1(page?.get('scale_number')) || 5;
     let px;
     if (isPath(other)) {
       const segments = segmentsOf(other);
@@ -17642,7 +17710,7 @@ const ItsaTrapMod = (() => {
    */
   function unitsToPixels(pageId, units) {
     const page = getObj('page', pageId);
-    const scale = toNumber(page?.get('scale_number')) || 5;
+    const scale = toNumber$1(page?.get('scale_number')) || 5;
     return (units * UNIT_PX) / scale;
   }
 
@@ -17927,6 +17995,20 @@ const ItsaTrapMod = (() => {
   ];
 
   /**
+   * Removes the spaces (only spaces) at the end of a text.
+   *
+   * @param {string} text Text.
+   * @returns {string} Text without trailing spaces.
+   */
+  function trimTrailingSpaces(text) {
+    let end = text.length;
+    while (end > 0 && text[end - 1] === ' ') {
+      end--;
+    }
+    return text.slice(0, end);
+  }
+
+  /**
    * Fills in a command's keywords and undoes the escapes TrapMaker needs.
    *
    * @param {string} template Command text.
@@ -17938,15 +18020,19 @@ const ItsaTrapMod = (() => {
     for (const key of KEYWORDS) {
       cmd = cmd.replaceAll(key, vars[key] ?? '');
     }
-    return cmd
-      .replaceAll('\\[', '[')
-      .replaceAll('\\]', ']')
-      .replaceAll('\\{', '{')
-      .replaceAll('\\}', '}')
-      .replaceAll('\\@', '@')
+    const unescaped = cmd
+      .replaceAll(String.raw`\[`, '[')
+      .replaceAll(String.raw`\]`, ']')
+      .replaceAll(String.raw`\{`, '{')
+      .replaceAll(String.raw`\}`, '}')
+      .replaceAll(String.raw`\@`, '@')
       .replaceAll(/[\t\n\r]/g, ' ')
-      .replaceAll(/\[\[ +/g, '[[')
-      .replaceAll(/ +\]\]/g, ']]');
+      .replaceAll(/\[\[ +/g, '[[');
+    // Spaces before "]]" go too, without a backtracking / +\]\]/ pattern.
+    return unescaped
+      .split(']]')
+      .map((part, i, parts) => (i < parts.length - 1 ? trimTrailingSpaces(part) : part))
+      .join(']]');
   }
 
   /**
@@ -18035,7 +18121,7 @@ const ItsaTrapMod = (() => {
    */
   function emit(name, event) {
     const frozen = Object.freeze(JSON.parse(JSON.stringify(event)));
-    for (const fn of [...listeners[name]]) {
+    for (const fn of listeners[name].slice()) {
       try {
         fn(frozen);
       } catch (err) {
@@ -18124,7 +18210,7 @@ const ItsaTrapMod = (() => {
       return [];
     }
     return Object.entries(entry.needs)
-      .filter(([name]) => typeof globalThis[name] === 'undefined')
+      .filter(([name]) => globalThis[name] === undefined)
       .map(([, mod]) => mod);
   }
 
@@ -18247,7 +18333,7 @@ const ItsaTrapMod = (() => {
    * @returns {void}
    */
   function moveRecorded(trap, obj, layer, via) {
-    const s = getState();
+    const s = getState$5();
     const list = (s.reveals[trap.id] = s.reveals[trap.id] || []);
     if (!list.some((r) => r.id === obj.id)) {
       list.push({ id: obj.id, type: obj.get('_type'), layer: obj.get('layer'), via });
@@ -18327,7 +18413,7 @@ const ItsaTrapMod = (() => {
    * @returns {number} Objects moved back.
    */
   function undoReveals(trapId, via) {
-    const s = getState();
+    const s = getState$5();
     const list = s.reveals[trapId] || [];
     const keep = [];
     let moved = 0;
@@ -18382,7 +18468,7 @@ const ItsaTrapMod = (() => {
    * @returns {void}
    */
   function remember(trapId, token) {
-    const s = getState();
+    const s = getState$5();
     s.scenery[trapId] = s.scenery[trapId] || {};
     if (!s.scenery[trapId][token.id]) {
       s.scenery[trapId][token.id] = {
@@ -18421,6 +18507,32 @@ const ItsaTrapMod = (() => {
   }
 
   /**
+   * Hides, shows or turns one scenery token.
+   *
+   * @param {object} token Scenery token.
+   * @param {object} action {op, layer, side}.
+   * @returns {boolean} True when the token changed.
+   */
+  function applySceneryOp(token, action) {
+    if (action.op === 'hide') {
+      token.set('layer', 'gmlayer');
+      return true;
+    }
+    if (action.op === 'reveal') {
+      const layer = REVEAL_LAYERS.includes(action.layer) ? action.layer : 'map';
+      token.set('layer', layer);
+      if (layer === 'map') {
+        toBack(token);
+      }
+      return true;
+    }
+    if (action.op === 'side') {
+      return !!setSide(token, toNumber$1(action.side) ?? 1);
+    }
+    return false;
+  }
+
+  /**
    * Runs one scenery action.
    *
    * @param {object} trap Trap token.
@@ -18436,20 +18548,8 @@ const ItsaTrapMod = (() => {
         continue;
       }
       remember(trap.id, token);
-      if (action.op === 'hide') {
-        token.set('layer', 'gmlayer');
+      if (applySceneryOp(token, action)) {
         changed++;
-      } else if (action.op === 'reveal') {
-        const layer = REVEAL_LAYERS.includes(action.layer) ? action.layer : 'map';
-        token.set('layer', layer);
-        if (layer === 'map') {
-          toBack(token);
-        }
-        changed++;
-      } else if (action.op === 'side') {
-        if (setSide(token, toNumber(action.side) ?? 1)) {
-          changed++;
-        }
       }
     }
     return changed;
@@ -18463,7 +18563,7 @@ const ItsaTrapMod = (() => {
    * @returns {number} Tokens put back.
    */
   function resetScenery(trap, actions) {
-    const s = getState();
+    const s = getState$5();
     const saved = s.scenery[trap.id] || {};
     const resettable = new Set(
       (actions || []).filter((a) => a.reset).flatMap((a) => a.tokens || [])
@@ -18843,7 +18943,7 @@ const ItsaTrapMod = (() => {
       if (triggerToken) {
         victims.push(triggerToken);
       }
-      const radius = toNumber(trap.get('aura1_radius'));
+      const radius = toNumber$1(trap.get('aura1_radius'));
       const range = radius ? unitsToPixels(pageId, radius) : 0;
       victims.push(...filterInSight(trap, others, range, !!trap.get('aura1_square')));
     }
@@ -18910,7 +19010,7 @@ const ItsaTrapMod = (() => {
     }
     const id = options.activationId || makeId('act');
     const source = options.source || SOURCES.API;
-    const delay = toNumber(config.delay);
+    const delay = toNumber$1(config.delay);
     if (delay && delay > 0 && !options.immediate) {
       return delayActivation(trap, {
         id,
@@ -18958,7 +19058,7 @@ const ItsaTrapMod = (() => {
    * @returns {{ok: boolean, activationId: string, delayed: boolean}} Result.
    */
   function delayActivation(trap, a) {
-    const s = getState();
+    const s = getState$5();
     trap.set(`status_${MARKER.DISABLED}`, true);
     s.disarmed[trap.id] = { by: 'delay', at: Date.now() };
     s.pending[a.id] = {
@@ -19012,7 +19112,7 @@ const ItsaTrapMod = (() => {
    * @returns {boolean} True when it fired.
    */
   function firePending(id) {
-    const s = getState();
+    const s = getState$5();
     const p = s.pending[id];
     if (!p) {
       return false;
@@ -19043,7 +19143,7 @@ const ItsaTrapMod = (() => {
    * @returns {boolean} True when there was one.
    */
   function dropPending(id) {
-    const s = getState();
+    const s = getState$5();
     clearTimeout(timers.get(id));
     timers.delete(id);
     if (!s.pending[id]) {
@@ -19060,7 +19160,7 @@ const ItsaTrapMod = (() => {
    * @returns {object[]} The waits found ({id, trapId, overdue}).
    */
   function resumePending() {
-    const s = getState();
+    const s = getState$5();
     const found = [];
     for (const [id, p] of Object.entries(s.pending)) {
       const left = p.due - Date.now();
@@ -19160,6 +19260,27 @@ const ItsaTrapMod = (() => {
   }
 
   /**
+   * Runs one of a trap's actions, reporting an error instead of stopping the
+   * activation.
+   *
+   * @param {object} trap Trap token.
+   * @param {string} label Action name, for the report.
+   * @param {Function} fn Action.
+   * @returns {void}
+   */
+  function runGuarded(trap, label, fn) {
+    try {
+      fn();
+    } catch (err) {
+      diagnose(
+        'diagnostics.actionFailed',
+        { trap: trapName(trap), action: label, error: err?.message || String(err) },
+        err
+      );
+    }
+  }
+
+  /**
    * Runs what happens once per activation, whatever the number of targets.
    *
    * @param {object} trap Trap token.
@@ -19169,17 +19290,7 @@ const ItsaTrapMod = (() => {
    * @returns {void}
    */
   function runOnceEffects(trap, config, activation, aim) {
-    const guard = (label, fn) => {
-      try {
-        fn();
-      } catch (err) {
-        diagnose(
-          'diagnostics.actionFailed',
-          { trap: trapName(trap), action: label, error: err?.message || String(err) },
-          err
-        );
-      }
-    };
+    const guard = (label, fn) => runGuarded(trap, label, fn);
     if (!activation.gmOnly) {
       guard('sound', () => playSound(config.sound));
       guard('fx', () => playFx(trap, config.fx, aim));
@@ -19299,11 +19410,7 @@ const ItsaTrapMod = (() => {
    * @returns {void}
    */
   function activateChained(trap, config, activation) {
-    const names = Array.isArray(config.triggers)
-      ? config.triggers
-      : config.triggers
-        ? [config.triggers]
-        : [];
+    const names = asList(config.triggers);
     if (!names.length) {
       return;
     }
@@ -19383,7 +19490,7 @@ const ItsaTrapMod = (() => {
     const r = result && typeof result === 'object' ? result : {};
     const outcome = OUTCOME_LIST.includes(r.outcome) ? r.outcome : OUTCOMES.AFFECTED;
     const damage = (Array.isArray(r.damage) ? r.damage : [])
-      .map((d) => ({ amount: toNumber(d?.amount), type: toText(d?.type) || null }))
+      .map((d) => ({ amount: toNumber$1(d?.amount), type: toText(d?.type) || null }))
       .filter((d) => d.amount !== null);
     const extra = {};
     // A theme with several checks (an attack, then a save) lists each result.
@@ -19483,17 +19590,7 @@ const ItsaTrapMod = (() => {
     const trap = effect.trap;
     const target = effect.victim;
     const check = (when) => (whenAlways ? whenMatches(when, null) : whenMatches(when, outcome));
-    const guard = (label, fn) => {
-      try {
-        fn();
-      } catch (err) {
-        diagnose(
-          'diagnostics.actionFailed',
-          { trap: trapName(trap), action: label, error: err?.message || String(err) },
-          err
-        );
-      }
-    };
+    const guard = (label, fn) => runGuarded(trap, label, fn);
     // 3.x skipped TokenMod and API Command on GM-only traps; a target chosen
     // in 4.0 always runs.
     const legacyQuiet = (field) => activation.gmOnly && !config[field];
@@ -19570,7 +19667,7 @@ const ItsaTrapMod = (() => {
     for (const key of keys) {
       copy[key] = trap.get(key);
     }
-    getState().deleted[trap.id] = copy;
+    getState$5().deleted[trap.id] = copy;
   }
 
   /**
@@ -19648,8 +19745,107 @@ const ItsaTrapMod = (() => {
 
   // Plain dice maths: numbers, NdM with Roll20's common modifiers, + - * / and
   // brackets, floor/ceil/round/abs. No attribute calls, queries or macros.
-  const TOKEN =
-    /\s*(?:(\d*d(?:\d+|F)(?:(?:kh|kl|dh|dl|k|d|r|ro|cs|cf|!|!!|!p|>|<|=|s|sa|sd)\d*)*)|(\d+(?:\.\d+)?)|(floor|ceil|round|abs)\s*\(|([-+*/()]))/iy;
+  // Longer modifiers come first, so "ro", "sa" and "!p" are not read as "r",
+  // "s" and "!" with a letter left over.
+  const TOKEN_PATTERNS = [
+    ['dice', /\d*d(?:\d+|F)/iy],
+    ['number', /\d+(?:\.\d+)?/y],
+    ['fn', /(?:floor|ceil|round|abs)\s*\(/iy],
+    ['op', /[-+*/()]/y],
+  ];
+  const DICE_MODIFIER = /(?:kh|kl|dh|dl|ro|cs|cf|sa|sd|!!|!p|[kdr!<>=s])\d*/iy;
+
+  /**
+   * Reads one token of a dice expression.
+   *
+   * @param {string} expr Expression.
+   * @param {number} at Where the token starts.
+   * @returns {{kind: string, text: string, end: number}|null} Token, or null.
+   */
+  function readToken(expr, at) {
+    for (const [kind, pattern] of TOKEN_PATTERNS) {
+      pattern.lastIndex = at;
+      const m = pattern.exec(expr);
+      if (m) {
+        let end = at + m[0].length;
+        if (kind === 'dice') {
+          end = skipDiceModifiers(expr, end);
+        }
+        return { kind, text: m[0], end };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Skips the modifiers after dice ("kh3", "r<2", "cs>5").
+   *
+   * @param {string} expr Expression.
+   * @param {number} at Where the modifiers start.
+   * @returns {number} Where they end.
+   */
+  function skipDiceModifiers(expr, at) {
+    let end = at;
+    for (;;) {
+      DICE_MODIFIER.lastIndex = end;
+      const m = DICE_MODIFIER.exec(expr);
+      if (!m?.[0]) {
+        return end;
+      }
+      end += m[0].length;
+    }
+  }
+
+  /**
+   * Applies an operator to the parser state.
+   *
+   * @param {{depth: number, expectValue: boolean}} state Parser state.
+   * @param {string} op Operator.
+   * @returns {boolean} False when the operator cannot come here.
+   */
+  function applyOperator(state, op) {
+    if (op === '(') {
+      state.depth++;
+      return state.expectValue;
+    }
+    if (op === ')') {
+      if (state.expectValue || state.depth === 0) {
+        return false;
+      }
+      state.depth--;
+      return true;
+    }
+    if (op === '-' || op === '+') {
+      // A sign before a value is fine.
+      state.expectValue = true;
+      return true;
+    }
+    const ok = !state.expectValue;
+    state.expectValue = true;
+    return ok;
+  }
+
+  /**
+   * Applies a token to the parser state.
+   *
+   * @param {{depth: number, expectValue: boolean}} state Parser state.
+   * @param {{kind: string, text: string}} token Token.
+   * @returns {boolean} False when the token cannot come here.
+   */
+  function applyToken(state, token) {
+    if (token.kind === 'op') {
+      return applyOperator(state, token.text);
+    }
+    if (!state.expectValue) {
+      return false;
+    }
+    if (token.kind === 'fn') {
+      state.depth++;
+    } else {
+      state.expectValue = false;
+    }
+    return true;
+  }
 
   /**
    * Checks a dice expression typed by the GM.
@@ -19662,53 +19858,28 @@ const ItsaTrapMod = (() => {
     if (!expr) {
       return { ok: false, expr, at: 0 };
     }
-    let depth = 0;
-    let expectValue = true;
+    const state = { depth: 0, expectValue: true };
     let i = 0;
-    TOKEN.lastIndex = 0;
     while (i < expr.length) {
-      TOKEN.lastIndex = i;
-      const m = TOKEN.exec(expr);
-      if (!m) {
-        if (/\s/.test(expr[i])) {
-          i++;
-          continue;
-        }
+      let start = i;
+      while (start < expr.length && /\s/.test(expr[start])) {
+        start++;
+      }
+      if (start === expr.length) {
+        break;
+      }
+      const token = readToken(expr, start);
+      if (!token) {
+        return { ok: false, expr, at: start };
+      }
+      if (!applyToken(state, token)) {
         return { ok: false, expr, at: i };
       }
-      const [whole, dice, num, fn, op] = m;
-      if (dice || num) {
-        if (!expectValue) {
-          return { ok: false, expr, at: i };
-        }
-        expectValue = false;
-      } else if (fn) {
-        if (!expectValue) {
-          return { ok: false, expr, at: i };
-        }
-        depth++;
-      } else if (op === '(') {
-        if (!expectValue) {
-          return { ok: false, expr, at: i };
-        }
-        depth++;
-      } else if (op === ')') {
-        if (expectValue || depth === 0) {
-          return { ok: false, expr, at: i };
-        }
-        depth--;
-      } else if (op === '-' || op === '+') {
-        // A sign before a value is fine.
-        expectValue = true;
-      } else {
-        if (expectValue) {
-          return { ok: false, expr, at: i };
-        }
-        expectValue = true;
-      }
-      i += whole.length;
+      i = token.end;
     }
-    return depth === 0 && !expectValue ? { ok: true, expr } : { ok: false, expr, at: expr.length };
+    return state.depth === 0 && !state.expectValue
+      ? { ok: true, expr }
+      : { ok: false, expr, at: expr.length };
   }
 
   // Passive detection: characters spotting traps as they move, the circle drawn
@@ -19722,7 +19893,7 @@ const ItsaTrapMod = (() => {
    * @returns {boolean} True when spotted.
    */
   function isNoticed(trapId) {
-    return !!getState().noticedTraps[trapId];
+    return !!getState$5().noticedTraps[trapId];
   }
 
   /**
@@ -19745,7 +19916,7 @@ const ItsaTrapMod = (() => {
           stroke_width: 5,
         });
         if (drawn?.id) {
-          const s = getState();
+          const s = getState$5();
           s.indicators[trap.id] = [...(s.indicators[trap.id] || []), drawn.id];
         }
       } catch (err) {
@@ -19766,7 +19937,7 @@ const ItsaTrapMod = (() => {
    * @returns {boolean} True when the trap had not been spotted before.
    */
   function noticeTrap(trap, noticeMessage) {
-    const s = getState();
+    const s = getState$5();
     if (s.noticedTraps[trap.id]) {
       return false;
     }
@@ -19792,7 +19963,7 @@ const ItsaTrapMod = (() => {
    */
   function resetDetection(trap) {
     const id = typeof trap === 'string' ? trap : trap.id;
-    const s = getState();
+    const s = getState$5();
     const wasNoticed = !!s.noticedTraps[id];
     delete s.noticedTraps[id];
     let indicators = 0;
@@ -19809,6 +19980,49 @@ const ItsaTrapMod = (() => {
   }
 
   /**
+   * Returns how far a token is from a trap or the nearest of its trigger lines.
+   *
+   * @param {object} token Moving token.
+   * @param {object} trap Trap token.
+   * @param {object} config Trap settings.
+   * @returns {number} Distance.
+   */
+  function nearestDistance(token, trap, config) {
+    let dist = searchDistance(token, trap);
+    if (Array.isArray(config.triggerPaths)) {
+      for (const path of config.triggerPaths.map((id) => getPath(id)).filter(Boolean)) {
+        dist = Math.min(dist, searchDistance(token, path));
+      }
+    }
+    return dist;
+  }
+
+  /**
+   * Runs the theme's passive search, reporting its errors, thrown or rejected.
+   *
+   * @param {object} theme Trap theme.
+   * @param {object} trap Trap token.
+   * @param {object} token Searching token.
+   * @returns {void}
+   */
+  function themePassiveSearch(theme, trap, token) {
+    const report = (err) =>
+      diagnose(
+        'diagnostics.themeFailed',
+        { theme: theme.name, error: err?.message || String(err) },
+        err
+      );
+    try {
+      const result = theme.passiveSearch(trap, token);
+      if (typeof result?.catch === 'function') {
+        result.catch(report);
+      }
+    } catch (err) {
+      report(err);
+    }
+  }
+
+  /**
    * Lets the theme passively search for the traps a token can see and is near.
    *
    * @param {object} token Moving token.
@@ -19822,35 +20036,9 @@ const ItsaTrapMod = (() => {
     const traps = getTrapsOnPage(token.get('_pageid')).filter((trap) => !isNoticed(trap.id));
     for (const trap of filterInSight(token, traps)) {
       const { config } = readConfig(trap);
-      let dist = searchDistance(token, trap);
-      if (Array.isArray(config.triggerPaths)) {
-        for (const pathId of config.triggerPaths) {
-          const path = getPath(pathId);
-          if (path) {
-            dist = Math.min(dist, searchDistance(token, path));
-          }
-        }
-      }
-      const limit = toNumber(trap.get('aura2_radius')) || toNumber(config.searchDist);
-      if (!limit || dist < limit) {
-        try {
-          const result = theme.passiveSearch(trap, token);
-          if (result && typeof result.catch === 'function') {
-            result.catch((err) =>
-              diagnose(
-                'diagnostics.themeFailed',
-                { theme: theme.name, error: err?.message || String(err) },
-                err
-              )
-            );
-          }
-        } catch (err) {
-          diagnose(
-            'diagnostics.themeFailed',
-            { theme: theme.name, error: err?.message || String(err) },
-            err
-          );
-        }
+      const limit = toNumber$1(trap.get('aura2_radius')) || toNumber$1(config.searchDist);
+      if (!limit || nearestDistance(token, trap, config) < limit) {
+        themePassiveSearch(theme, trap, token);
       }
     }
   }
@@ -19973,7 +20161,7 @@ const ItsaTrapMod = (() => {
      * @returns {object} HtmlBuilder table.
      */
     static htmlTable(content, borderColor, effect) {
-      const type = (effect && effect.type) || 'trap';
+      const type = effect?.type || 'trap';
       const table = new HtmlBuilder('table.trapTable', '', {
         style: { 'border-color': borderColor },
       });
@@ -20051,6 +20239,191 @@ const ItsaTrapMod = (() => {
   }
 
   /**
+   * Adds the "Target:" row.
+   *
+   * @param {object} content HtmlBuilder.
+   * @param {object} r Effect results.
+   */
+  function appendTargetRow(content, r) {
+    const row = content.append('.paddedRow');
+    row.append('span.bold', 'Target:');
+    row.append('span', r.character.get('name'));
+  }
+
+  /**
+   * Adds a 3.x d20 theme's attack row.
+   *
+   * @param {object} content HtmlBuilder.
+   * @param {object} r Effect results.
+   * @param {Function} versus Gives the row's label and "vs" text for the results.
+   */
+  function appendClassicAttackRow(content, r, versus) {
+    const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.attack}`);
+    const { label, text } = versus(r);
+    const row = content.append('.paddedRow');
+    row.append('span.bold', label);
+    row.append('span', rollResult);
+    row.append('span', text);
+  }
+
+  /**
+   * Adds a 3.x d20 theme's save row, or whispers it to the GM when hidden.
+   *
+   * @param {object} content HtmlBuilder.
+   * @param {object} r Effect results.
+   */
+  function appendClassicSaveRow(content, r) {
+    const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.saveBonus}`);
+    const saveMsg = new HtmlBuilder(r.hideSave ? '.paddedRow gmRow' : '.paddedRow');
+    saveMsg.append('span.bold', `${r.save.toUpperCase()} save:`);
+    saveMsg.append('span', rollResult);
+    saveMsg.append('span', ` vs DC ${r.saveDC}`);
+    if (r.hideSave) {
+      sendChat('Admiral Ackbar', `/w gm ${saveMsg.toString(TrapTheme.css)}`);
+    } else {
+      content.append(saveMsg);
+    }
+  }
+
+  /**
+   * Adds a 3.x d20 theme's hit or miss row.
+   *
+   * @param {object} content HtmlBuilder.
+   * @param {object} r Effect results.
+   */
+  function appendClassicOutcomeRow(content, r) {
+    if (r.trapHit === 'AC unknown') {
+      content.append(
+        '.paddedRow',
+        'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.'
+      );
+      if (r.damage) {
+        content.append('.paddedRow', `Damage: [[${r.damage}]]`);
+      }
+    } else if (r.trapHit) {
+      const row = content.append('.paddedRow');
+      row.append('span.hit', 'HIT! ');
+      if (r.damage) {
+        row.append('span', `Damage: [[${r.damage}]]`);
+      } else {
+        row.append('span', `You fall prey to the ${r.type || 'trap'}'s effects!`);
+      }
+    } else {
+      const row = content.append('.paddedRow');
+      row.append('span.miss', 'MISS! ');
+      if (r.damage && r.missHalf) {
+        row.append('span', `Half damage: [[floor((${r.damage})/2)]].`);
+      }
+    }
+  }
+
+  /**
+   * Builds the activation message of the 3.x d20 themes (D&D 3.5, Pathfinder,
+   * Starfinder), which differ only in their attack row.
+   *
+   * @param {object} r Effect results.
+   * @param {Function} versus Gives the attack row's label and "vs" text.
+   * @returns {object} HtmlBuilder table.
+   */
+  function htmlClassicD20Activation(r, versus) {
+    const content = new HtmlBuilder('div');
+    content.append('.paddedRow trapMessage', r.message);
+    if (r.character) {
+      appendTargetRow(content, r);
+      if (r.attack) {
+        appendClassicAttackRow(content, r, versus);
+      }
+      if (r.save) {
+        appendClassicSaveRow(content, r);
+      }
+      appendClassicOutcomeRow(content, r);
+    }
+    return TrapTheme.htmlTable(content, '#a22', r);
+  }
+
+  /**
+   * Shows a d20 trap's damage: the roll made in the sandbox, or an inline roll.
+   *
+   * @param {object} r Effect results.
+   * @param {boolean} half Half damage.
+   * @returns {(object|string)} HtmlBuilder span or inline roll text.
+   */
+  function d20DamageHtml(r, half) {
+    const expr = half ? `floor((${r.damage})/2)` : r.damage;
+    if (r.damageRoll) {
+      return D20TrapTheme.htmlRollResult(r.damageRoll, expr);
+    }
+    return `[[${expr}]]`;
+  }
+
+  /**
+   * Adds the d20 theme's save row, or whispers it to the GM when hidden.
+   *
+   * @param {object} content HtmlBuilder.
+   * @param {object} r Effect results.
+   */
+  function appendD20SaveRow(content, r) {
+    if (!r.saveDC) {
+      throw new Error("You forgot to set the trap's save DC!");
+    }
+    const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.saveBonus}`);
+    const saveMsg = new HtmlBuilder(r.hideSave ? '.paddedRow gmRow' : '.paddedRow');
+    saveMsg.append('span.bold', `${r.save.toUpperCase()} save:`);
+    saveMsg.append('span', rollResult);
+    saveMsg.append('span', ` vs DC ${r.saveDC}`);
+    if (r.hideSave) {
+      whisperGM(saveMsg.toString(TrapTheme.css));
+    } else {
+      content.append(saveMsg);
+    }
+  }
+
+  /**
+   * Adds a d20 theme's hit or miss row.
+   *
+   * @param {object} content HtmlBuilder.
+   * @param {object} r Effect results.
+   * @param {string} fallsPrey Text for a hit without damage.
+   */
+  function appendD20HitOrMiss(content, r, fallsPrey) {
+    if (r.trapHit) {
+      const hit = content.append('.paddedRow');
+      hit.append('span.hit', 'HIT! ');
+      if (r.damage) {
+        hit.append('span', 'Damage: ').append('span', d20DamageHtml(r, false));
+      } else {
+        hit.append('span', fallsPrey);
+      }
+    } else {
+      const miss = content.append('.paddedRow');
+      miss.append('span.miss', 'MISS! ');
+      if (r.damage && r.missHalf) {
+        miss.append('span', 'Half damage: ').append('span', d20DamageHtml(r, true));
+      }
+    }
+  }
+
+  /**
+   * Adds the d20 theme's result row, when the trap attacked or asked for a save.
+   *
+   * @param {object} content HtmlBuilder.
+   * @param {object} r Effect results.
+   */
+  function appendD20Outcome(content, r) {
+    if (r.trapHit !== 'AC unknown') {
+      appendD20HitOrMiss(content, r, `You fall prey to the ${r.type || 'trap'}'s effects!`);
+      return;
+    }
+    content.append(
+      '.paddedRow',
+      'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.'
+    );
+    if (r.damage) {
+      content.append('.paddedRow', `Damage: [[${r.damage}]]`);
+    }
+  }
+
+  /**
    * Rolls the damage a d20 trap deals: full on a hit, half on a miss when the
    * trap says so.
    *
@@ -20110,12 +20483,14 @@ const ItsaTrapMod = (() => {
 
     /** Rolls the trap's attack. */
     _doTrapAttack(character, r) {
-      return Promise.all([this.getAC(character), roll(`1d20 + ${r.attack}`)]).then(([ac, atk]) => {
-        r.ac = ac || 10;
-        r.roll = atk;
-        r.trapHit = atk.total >= r.ac;
-        return r;
-      });
+      return Promise.all([Promise.resolve(this.getAC(character)), roll(`1d20 + ${r.attack}`)]).then(
+        ([ac, atk]) => {
+          r.ac = ac || 10;
+          r.roll = atk;
+          r.trapHit = atk.total >= r.ac;
+          return r;
+        }
+      );
     }
 
     /** Rolls the target's saving throw. */
@@ -20150,6 +20525,7 @@ const ItsaTrapMod = (() => {
     /** @inheritdoc */
     getThemeProperties(trapToken) {
       const e = new TrapEffect(trapToken).json;
+      const hiddenNote = e.hideSave ? ' (hide results)' : '';
       return [
         {
           id: 'attack',
@@ -20174,9 +20550,7 @@ const ItsaTrapMod = (() => {
           id: 'save',
           name: 'Saving Throw',
           desc: "The trap's saving throw.",
-          value: e.save
-            ? `${e.save} save DC ${e.saveDC}${e.hideSave ? ' (hide results)' : ''}`
-            : 'none',
+          value: e.save ? `${e.save} save DC ${e.saveDC}${hiddenNote}` : 'none',
           properties: [
             {
               id: 'save',
@@ -20230,19 +20604,8 @@ const ItsaTrapMod = (() => {
     static htmlTrapActivation(r) {
       const content = new HtmlBuilder('div');
       content.append('.paddedRow trapMessage', r.message);
-      const damageHtml = (half) =>
-        r.damageRoll
-          ? D20TrapTheme.htmlRollResult(r.damageRoll, half ? `floor((${r.damage})/2)` : r.damage)
-          : half
-            ? `[[floor((${r.damage})/2)]]`
-            : `[[${r.damage}]]`;
-
       if (r.character) {
-        const row = content.append('.paddedRow');
-        row.append('span.bold', 'Target:');
-        row.append('span', r.character.get('name'));
-        let hasHitResult = false;
-
+        appendTargetRow(content, r);
         if (r.attack) {
           const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.attack}`);
           content
@@ -20250,50 +20613,12 @@ const ItsaTrapMod = (() => {
             .append('span.bold', 'Attack roll:')
             .append('span', rollResult)
             .append('span', ` vs AC ${r.ac}`);
-          hasHitResult = true;
         }
-
         if (r.save) {
-          if (!r.saveDC) {
-            throw new Error("You forgot to set the trap's save DC!");
-          }
-          const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.saveBonus}`);
-          const saveMsg = new HtmlBuilder(r.hideSave ? '.paddedRow gmRow' : '.paddedRow');
-          saveMsg.append('span.bold', `${r.save.toUpperCase()} save:`);
-          saveMsg.append('span', rollResult);
-          saveMsg.append('span', ` vs DC ${r.saveDC}`);
-          if (r.hideSave) {
-            whisperGM(saveMsg.toString(TrapTheme.css));
-          } else {
-            content.append(saveMsg);
-          }
-          hasHitResult = true;
+          appendD20SaveRow(content, r);
         }
-
-        if (hasHitResult) {
-          if (r.trapHit === 'AC unknown') {
-            content.append(
-              '.paddedRow',
-              'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.'
-            );
-            if (r.damage) {
-              content.append('.paddedRow', `Damage: [[${r.damage}]]`);
-            }
-          } else if (r.trapHit) {
-            const hit = content.append('.paddedRow');
-            hit.append('span.hit', 'HIT! ');
-            if (r.damage) {
-              hit.append('span', 'Damage: ').append('span', damageHtml(false));
-            } else {
-              hit.append('span', `You fall prey to the ${r.type || 'trap'}'s effects!`);
-            }
-          } else {
-            const miss = content.append('.paddedRow');
-            miss.append('span.miss', 'MISS! ');
-            if (r.damage && r.missHalf) {
-              miss.append('span', 'Half damage: ').append('span', damageHtml(true));
-            }
-          }
+        if (r.attack || r.save) {
+          appendD20Outcome(content, r);
         }
       }
       return TrapTheme.htmlTable(content, '#a22', r);
@@ -20304,7 +20629,7 @@ const ItsaTrapMod = (() => {
       const e = new TrapEffect(trapToken).json;
       const [prop, ...params] = argv;
       if (prop === 'attack') {
-        e.attack = parseInt(params[0], 10);
+        e.attack = Number.parseInt(params[0], 10);
         e.save = undefined;
         e.saveDC = undefined;
       }
@@ -20316,12 +20641,12 @@ const ItsaTrapMod = (() => {
       }
       if (prop === 'save') {
         e.save = params[0] === 'none' ? undefined : params[0];
-        e.saveDC = parseInt(params[1], 10) || 0;
+        e.saveDC = Number.parseInt(params[1], 10) || 0;
         e.hideSave = params[2] === 'yes';
         e.attack = undefined;
       }
       if (prop === 'spotDC') {
-        e.spotDC = parseInt(params[0], 10);
+        e.spotDC = Number.parseInt(params[0], 10);
       }
       trapToken.set('gmnotes', JSON.stringify(e));
     }
@@ -20354,7 +20679,7 @@ const ItsaTrapMod = (() => {
           results.character = character;
           if (character && results.defense && results.attack) {
             return Promise.all([
-              this.getDefense(character, results.defense),
+              Promise.resolve(this.getDefense(character, results.defense)),
               roll(`1d20 + ${results.attack}`),
             ]).then(([defenseValue, attackRoll]) => {
               results.defenseValue = defenseValue || 0;
@@ -20432,12 +20757,6 @@ const ItsaTrapMod = (() => {
     static htmlTrapActivation(r) {
       const content = new HtmlBuilder('div');
       content.append('.paddedRow trapMessage', r.message);
-      const damageHtml = (half) =>
-        r.damageRoll
-          ? D20TrapTheme.htmlRollResult(r.damageRoll, half ? `floor((${r.damage})/2)` : r.damage)
-          : half
-            ? `[[floor((${r.damage})/2)]]`
-            : `[[${r.damage}]]`;
       if (r.character) {
         if (typeof r.attack === 'number' && r.roll) {
           const rollHtml = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.attack}`);
@@ -20445,21 +20764,11 @@ const ItsaTrapMod = (() => {
           row.append('span.bold', 'Attack roll: ');
           row.append('span', `${rollHtml} vs ${r.defense} ${r.defenseValue}`);
         }
-        if (r.trapHit) {
-          const row = content.append('.paddedRow');
-          row.append('span.hit', 'HIT! ');
-          if (r.damage) {
-            row.append('span', 'Damage: ').append('span', damageHtml(false));
-          } else {
-            row.append('span', `${r.character.get('name')} falls prey to the trap's effects!`);
-          }
-        } else {
-          const row = content.append('.paddedRow');
-          row.append('span.miss', 'MISS! ');
-          if (r.damage && r.missHalf) {
-            row.append('span', 'Half damage: ').append('span', damageHtml(true));
-          }
-        }
+        appendD20HitOrMiss(
+          content,
+          r,
+          `${r.character.get('name')} falls prey to the trap's effects!`
+        );
       }
       return TrapTheme.htmlTable(content, '#a22', r);
     }
@@ -20469,7 +20778,7 @@ const ItsaTrapMod = (() => {
       const e = new TrapEffect(trapToken).json;
       const [prop, ...params] = argv;
       if (prop === 'attack') {
-        const bonus = parseInt(params[0], 10);
+        const bonus = Number.parseInt(params[0], 10);
         if (!bonus && bonus !== 0) {
           e.attack = undefined;
           e.defense = undefined;
@@ -20485,7 +20794,7 @@ const ItsaTrapMod = (() => {
         e.missHalf = params[0] === 'yes';
       }
       if (prop === 'spotDC') {
-        e.spotDC = parseInt(params[0], 10);
+        e.spotDC = Number.parseInt(params[0], 10);
       }
       trapToken.set('gmnotes', JSON.stringify(e));
     }
@@ -20538,6 +20847,20 @@ const ItsaTrapMod = (() => {
   /* global CharSheetUtils, HtmlBuilder */
 
   /**
+   * Get the state for this script, creating it for the first time if
+   * necessary.
+   * @return The state.
+   */
+  function getState$4() {
+    if (!state.itsatrapthemeburnbryte)
+      state.itsatrapthemeburnbryte = {
+        sheet: undefined,
+        trapSpotterAttempts: {},
+      };
+    return state.itsatrapthemeburnbryte;
+  }
+
+  /**
    * Installs the theme.
    *
    * @param {object} env It's a Trap!'s `on`, API and One-Click options.
@@ -20551,20 +20874,6 @@ const ItsaTrapMod = (() => {
       },
       custom: {},
     };
-
-    /**
-     * Get the state for this script, creating it for the first time if
-     * necessary.
-     * @return The state.
-     */
-    function getState() {
-      if (!state.itsatrapthemeburnbryte)
-        state.itsatrapthemeburnbryte = {
-          sheet: undefined,
-          trapSpotterAttempts: {},
-        };
-      return state.itsatrapthemeburnbryte;
-    }
 
     // Register the theme with ItsATrap.
     on('ready', () => {
@@ -20625,13 +20934,13 @@ const ItsaTrapMod = (() => {
          * @return The character sheet name.
          */
         getSheet() {
-          let name = getState().sheet;
+          let name = getState$4().sheet;
           if (name) {
             // If we're using a custom sheet, update the cached attributes from
             // the state.
             if (name === 'custom') {
-              if (!getState().customAttrs) getState().customAttrs = {};
-              SHEET_ATTRS.custom = getState().customAttrs;
+              if (!getState$4().customAttrs) getState$4().customAttrs = {};
+              SHEET_ATTRS.custom = getState$4().customAttrs;
             }
             return name;
           } else {
@@ -20853,8 +21162,8 @@ const ItsaTrapMod = (() => {
       themeInst.getSheet();
 
       // Notify user about updates.
-      if (!getState().version) {
-        getState().version = '3.0';
+      if (!getState$4().version) {
+        getState$4().version = '3.0';
       }
     });
 
@@ -20874,12 +21183,27 @@ const ItsaTrapMod = (() => {
   /* global CharSheetUtils, HtmlBuilder */
 
   /**
+   * Get the state for this script, creating it for the first time if
+   * necessary.
+   * @return The state.
+   */
+  function getState$3() {
+    if (!state.TrapThemeDnD3_5)
+      state.TrapThemeDnD3_5 = {
+        sheet: undefined,
+      };
+    return state.TrapThemeDnD3_5;
+  }
+
+  /**
    * Installs the theme.
    *
    * @param {object} env It's a Trap!'s `on`, API and One-Click options.
    * @returns {void}
    */
   function install$6({ on, ItsATrap, globalconfig }) {
+    // The name used by this script to send alerts to the GM in the chat.
+
     const SHEET_ATTRS = {
       DianaP: {
         ac: 'armorclass',
@@ -20908,25 +21232,12 @@ const ItsaTrapMod = (() => {
       custom: {},
     };
 
-    /**
-     * Get the state for this script, creating it for the first time if
-     * necessary.
-     * @return The state.
-     */
-    function getState() {
-      if (!state.TrapThemeDnD3_5)
-        state.TrapThemeDnD3_5 = {
-          sheet: undefined,
-        };
-      return state.TrapThemeDnD3_5;
-    }
-
     // Register the theme with ItsATrap.
     on('ready', () => {
       /**
        * A theme for the DnD 3.5 character sheet by Diana P..
        */
-      class TrapThemeDnD3_5 extends D20TrapTheme {
+      class TrapThemeDnD35 extends D20TrapTheme {
         /**
          * @inheritdoc
          */
@@ -20957,7 +21268,7 @@ const ItsaTrapMod = (() => {
             })
             .then((effectResults) => {
               reportD20(effect, effectResults);
-              let html = TrapThemeDnD3_5.htmlTrapActivation(effectResults);
+              let html = TrapThemeDnD35.htmlTrapActivation(effectResults);
               effect.announce(html.toString(TrapTheme.css));
             })
             .catch((err) => {
@@ -21047,13 +21358,13 @@ const ItsaTrapMod = (() => {
          * @return The character sheet name.
          */
         getSheet() {
-          let name = getState().sheet;
+          let name = getState$3().sheet;
           if (name) {
             // If we're using a custom sheet, update the cached attributes from
             // the state.
             if (name === 'custom') {
-              if (!getState().customAttrs) getState().customAttrs = {};
-              SHEET_ATTRS.custom = getState().customAttrs;
+              if (!getState$3().customAttrs) getState$3().customAttrs = {};
+              SHEET_ATTRS.custom = getState$3().customAttrs;
             }
             return name;
           } else {
@@ -21162,7 +21473,7 @@ const ItsaTrapMod = (() => {
             name: 'Character Sheet',
             desc: 'Specify the character sheet used in your game.',
             value: (() => {
-              let sheet = getState().sheet;
+              let sheet = getState$3().sheet;
               if (sheet) return sheet;
               else {
                 sheet = this.getSheet();
@@ -21238,13 +21549,10 @@ const ItsaTrapMod = (() => {
           }
 
           // Modify the saving throw types.
-          _.find(result, (item) => {
-            if (item.id === 'save') {
-              item.properties[0].options = ['none', 'fort', 'ref', 'will'];
-              return true;
-            }
-            return false;
-          });
+          const saveItem = result.find((item) => item.id === 'save');
+          if (saveItem) {
+            saveItem.properties[0].options = ['none', 'fort', 'ref', 'will'];
+          }
 
           // Rename the default passive detection property to "Spot".
           _.find(result, (item) => {
@@ -21305,74 +21613,10 @@ const ItsaTrapMod = (() => {
          * @return {HtmlBuilder}
          */
         static htmlTrapActivation(effectResults) {
-          let content = new HtmlBuilder('div');
-
-          // Add the flavor message.
-          content.append('.paddedRow trapMessage', effectResults.message);
-
-          if (effectResults.character) {
-            var row = content.append('.paddedRow');
-            row.append('span.bold', 'Target:');
-            row.append('span', effectResults.character.get('name'));
-
-            // Add the attack roll message.
-            if (effectResults.attack) {
-              let rollResult = D20TrapTheme.htmlRollResult(
-                effectResults.roll,
-                '1d20 + ' + effectResults.attack
-              );
-              let row = content.append('.paddedRow');
-
-              if (effectResults.attackVs === 'touch AC') {
-                row.append('span.bold', 'Attack roll:');
-                row.append('span', rollResult);
-                row.append('span', ' vs Touch AC ' + effectResults.ac);
-              } else {
-                row.append('span.bold', 'Attack roll:');
-                row.append('span', rollResult);
-                row.append('span', ' vs AC ' + effectResults.ac);
-              }
-            }
-
-            // Add the saving throw message.
-            if (effectResults.save) {
-              let rollResult = D20TrapTheme.htmlRollResult(
-                effectResults.roll,
-                '1d20 + ' + effectResults.saveBonus
-              );
-              let saveMsg = new HtmlBuilder(
-                effectResults.hideSave ? '.paddedRow gmRow' : '.paddedRow'
-              );
-              saveMsg.append('span.bold', effectResults.save.toUpperCase() + ' save:');
-              saveMsg.append('span', rollResult);
-              saveMsg.append('span', ' vs DC ' + effectResults.saveDC);
-
-              // If the save result is a secret, whisper it to the GM.
-              if (effectResults.hideSave)
-                sendChat('Admiral Ackbar', '/w gm ' + saveMsg.toString(TrapTheme.css));
-              else content.append(saveMsg);
-            }
-
-            // Add the hit/miss message.
-            if (effectResults.trapHit) {
-              let row = content.append('.paddedRow');
-              row.append('span.hit', 'HIT! ');
-              if (effectResults.damage)
-                row.append('span', 'Damage: [[' + effectResults.damage + ']]');
-              else
-                row.append(
-                  'span',
-                  'You fall prey to the ' + (effectResults.type || 'trap') + "'s effects!"
-                );
-            } else {
-              let row = content.append('.paddedRow');
-              row.append('span.miss', 'MISS! ');
-              if (effectResults.damage && effectResults.missHalf)
-                row.append('span', 'Half damage: [[floor((' + effectResults.damage + ')/2)]].');
-            }
-          }
-
-          return TrapTheme.htmlTable(content, '#a22', effectResults);
+          return htmlClassicD20Activation(effectResults, (r) => ({
+            label: 'Attack roll:',
+            text: r.attackVs === 'touch AC' ? ` vs Touch AC ${r.ac}` : ` vs AC ${r.ac}`,
+          }));
         }
 
         /**
@@ -21386,12 +21630,12 @@ const ItsaTrapMod = (() => {
           let params = argv.slice(1);
 
           if (prop === 'sheet') {
-            if (params[0] === 'Auto-detect') getState().sheet = undefined;
-            else getState().sheet = params[0];
+            if (params[0] === 'Auto-detect') getState$3().sheet = undefined;
+            else getState$3().sheet = params[0];
           }
 
           if (prop === 'customAttrs') {
-            SHEET_ATTRS.custom = getState().customAttrs = {
+            SHEET_ATTRS.custom = getState$3().customAttrs = {
               ac: params[0],
               touch: params[1],
               fort: params[2],
@@ -21403,7 +21647,7 @@ const ItsaTrapMod = (() => {
 
           // Parse both the attack bonus and the attack type from the 'attack' property.
           if (prop === 'attack') {
-            let atkBonus = parseInt(params[0]);
+            let atkBonus = Number.parseInt(params[0]);
             let atkVs = params[1];
 
             if (!atkBonus && atkBonus !== 0) {
@@ -21420,7 +21664,7 @@ const ItsaTrapMod = (() => {
       }
 
       // Register the trap theme and try to auto-detect the sheet being used.
-      let themeInst = new TrapThemeDnD3_5();
+      let themeInst = new TrapThemeDnD35();
       ItsATrap.registerTheme(themeInst);
       try {
         themeInst.getSheet();
@@ -21431,8 +21675,8 @@ const ItsaTrapMod = (() => {
       }
 
       // Notify user about updates.
-      if (!getState().version) {
-        getState().version = '3.2';
+      if (!getState$3().version) {
+        getState$3().version = '3.2';
       }
     });
   }
@@ -21458,6 +21702,160 @@ const ItsaTrapMod = (() => {
   // sheets, or attribute names of your own.
 
   /* global CharSheetUtils, HtmlBuilder */
+
+  /**
+   * Returns this theme's state.
+   *
+   * @returns {object} State.
+   */
+  function getState$2() {
+    if (!state.TrapTheme5EGeneric) {
+      state.TrapTheme5EGeneric = { sheet: undefined };
+    }
+    return state.TrapTheme5EGeneric;
+  }
+
+  /**
+   * Turns a sheet value into a number ("+3" → 3).
+   *
+   * @param {*} value Value.
+   * @returns {number|null} Number, or null when it is not one.
+   */
+  function toNumber(value) {
+    const n = Number.parseFloat(String(value ?? '').replace(/^\+/, ''));
+    return Number.isFinite(n) ? n : null;
+  }
+
+  /**
+   * Returns a trap's steps: its own, or ones made from 3.x settings.
+   *
+   * @param {object} json Trap settings.
+   * @returns {object[]} Steps.
+   */
+  function stepsOf(json) {
+    if (Array.isArray(json.steps) && json.steps.length) {
+      return json.steps;
+    }
+    const otherwise = json.missHalf ? 'half' : 'none';
+    if (json.attack !== undefined && json.attack !== null && json.attack !== '') {
+      return [
+        {
+          check: 'attack',
+          bonus: Number(json.attack) || 0,
+          damage: json.damage || '',
+          otherwise,
+        },
+      ];
+    }
+    if (json.save && json.saveDC) {
+      return [
+        {
+          check: 'save',
+          ability: json.save,
+          dc: Number(json.saveDC),
+          damage: json.damage || '',
+          otherwise,
+          hide: !!json.hideSave,
+        },
+      ];
+    }
+    return [];
+  }
+
+  /**
+   * Adds a step's attack or save roll and its result to a row.
+   *
+   * @param {object} row HtmlBuilder row.
+   * @param {object} r Step result.
+   */
+  function appendStepCheck(row, r) {
+    if (r.step.check === 'attack') {
+      const hit = r.outcome === 'hit';
+      row.append('span.bold', 'Attack roll:');
+      row.append('span', D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.step.bonus}`));
+      row.append('span', ` vs AC ${r.ac} `);
+      row.append(hit ? 'span.hit' : 'span.miss', hit ? 'HIT!' : 'MISS!');
+    } else if (r.step.check === 'save') {
+      const failed = r.outcome === 'saveFailed';
+      row.append('span.bold', `${String(r.step.ability).toUpperCase()} save:`);
+      row.append('span', D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.bonus}`));
+      row.append('span', ` vs DC ${r.step.dc} `);
+      row.append(failed ? 'span.hit' : 'span.miss', failed ? 'FAILED!' : 'SAVED!');
+    }
+  }
+
+  /**
+   * Describes one rolled damage part ("7 fire").
+   *
+   * @param {object} d Damage part.
+   * @returns {string} Text.
+   */
+  function damageTotalText(d) {
+    return d.type ? `${d.total} ${d.type}` : String(d.total);
+  }
+
+  /**
+   * Gives a step's rolled damage as outcome damage.
+   *
+   * @param {object} r Step result.
+   * @returns {{amount: number, type: string|null}[]} Damage.
+   */
+  function stepDamage(r) {
+    return r.damage.map((d) => ({ amount: d.total, type: d.type }));
+  }
+
+  /**
+   * Builds the outcome reported for a target's steps.
+   *
+   * @param {object[]} done Step results.
+   * @returns {object} Outcome.
+   */
+  function stepsOutcome(done) {
+    const ran = done.filter((r) => !r.skipped);
+    const first = ran[0];
+    const firstSave = first?.step.check === 'save';
+    return {
+      outcome: ran.length ? ran.at(-1).outcome : 'affected',
+      steps: ran.map((r) => r.outcome),
+      damage: ran.flatMap(stepDamage),
+      roll: first?.roll ? first.roll.total : null,
+      ac: first?.ac ?? null,
+      save: firstSave ? first.step.ability : null,
+      dc: firstSave ? Number(first.step.dc) : null,
+      details: {
+        steps: ran.map((r) => ({
+          check: r.step.check,
+          outcome: r.outcome,
+          roll: r.roll ? r.roll.total : null,
+          damage: stepDamage(r),
+        })),
+      },
+    };
+  }
+
+  /**
+   * Adds a step's damage rolls to a row.
+   *
+   * @param {object} row HtmlBuilder row.
+   * @param {object} r Step result.
+   */
+  function appendStepDamage(row, r) {
+    const dmg = row.append('span', r.full ? ' Damage: ' : ' Half damage: ');
+    r.damage.forEach((d, i) => {
+      if (i) {
+        dmg.append('span', ', ');
+      }
+      const expr = r.full ? d.dice : `floor((${d.dice})/2)`;
+      dmg.append('span', D20TrapTheme.htmlRollResult(d.roll, expr));
+      if (d.type) {
+        dmg.append('span', ` ${d.type}`);
+      }
+    });
+    // htmlRollResult shows the rolled total; show the halved total too.
+    if (!r.full) {
+      dmg.append('span', ` (${r.damage.map(damageTotalText).join(', ')})`);
+    }
+  }
 
   /**
    * Installs the theme.
@@ -21535,19 +21933,7 @@ const ItsaTrapMod = (() => {
       savePassed: 'if the last save was made',
     };
     // Words in dice expressions that are not damage types.
-    const DICE_WORDS = ['floor', 'ceil', 'round', 'abs'];
-
-    /**
-     * Returns this theme's state.
-     *
-     * @returns {object} State.
-     */
-    function getState() {
-      if (!state.TrapTheme5EGeneric) {
-        state.TrapTheme5EGeneric = { sheet: undefined };
-      }
-      return state.TrapTheme5EGeneric;
-    }
+    const DICE_WORDS = new Set(['floor', 'ceil', 'round', 'abs']);
 
     /**
      * Splits a damage text into dice and damage types: "2d6 acid + 1d6
@@ -21568,15 +21954,21 @@ const ItsaTrapMod = (() => {
         if (!p) {
           continue;
         }
-        const m = /^(.*?)(?:\s+([a-z][a-z-]*))?$/i.exec(p);
+        // The last word, after a space, is the damage type ("2d6 acid").
+        const words = p.split(/\s+/);
+        const last = words.at(-1);
         let dice = p;
         let type = null;
-        if (m && m[2] && !DICE_WORDS.includes(m[2].toLowerCase())) {
-          dice = m[1].trim();
-          type = m[2].toLowerCase();
+        if (
+          words.length > 1 &&
+          /^[a-z][a-z-]*$/i.test(last) &&
+          !DICE_WORDS.has(last.toLowerCase())
+        ) {
+          dice = p.slice(0, p.length - last.length).trim();
+          type = last.toLowerCase();
         }
         const check =
-          typeof ItsATrap !== 'undefined' && typeof ItsATrap.checkDice === 'function'
+          typeof ItsATrap?.checkDice === 'function'
             ? ItsATrap.checkDice(dice)
             : { ok: /^[\dd+\-*/() ]+$/i.test(dice) };
         if (!check.ok) {
@@ -21613,53 +22005,6 @@ const ItsaTrapMod = (() => {
     }
 
     /**
-     * Turns a sheet value into a number ("+3" → 3).
-     *
-     * @param {*} value Value.
-     * @returns {number|null} Number, or null when it is not one.
-     */
-    function toNumber(value) {
-      const n = parseFloat(String(value ?? '').replace(/^\+/, ''));
-      return Number.isFinite(n) ? n : null;
-    }
-
-    /**
-     * Returns a trap's steps: its own, or ones made from 3.x settings.
-     *
-     * @param {object} json Trap settings.
-     * @returns {object[]} Steps.
-     */
-    function stepsOf(json) {
-      if (Array.isArray(json.steps) && json.steps.length) {
-        return json.steps;
-      }
-      const otherwise = json.missHalf ? 'half' : 'none';
-      if (json.attack !== undefined && json.attack !== null && json.attack !== '') {
-        return [
-          {
-            check: 'attack',
-            bonus: Number(json.attack) || 0,
-            damage: json.damage || '',
-            otherwise,
-          },
-        ];
-      }
-      if (json.save && json.saveDC) {
-        return [
-          {
-            check: 'save',
-            ability: json.save,
-            dc: Number(json.saveDC),
-            damage: json.damage || '',
-            otherwise,
-            hide: !!json.hideSave,
-          },
-        ];
-      }
-      return [];
-    }
-
-    /**
      * Describes a step in words.
      *
      * @param {object} step Step.
@@ -21669,12 +22014,10 @@ const ItsaTrapMod = (() => {
     function stepText(step, i) {
       const when = step.when && step.when !== 'always' ? ` (${WHEN_LABELS[step.when]})` : '';
       const dmg = step.damage ? `: ${step.damage}` : '';
-      const other =
-        step.otherwise === 'half'
-          ? step.check === 'save'
-            ? ', half on a save'
-            : ', half on a miss'
-          : '';
+      let other = '';
+      if (step.otherwise === 'half') {
+        other = step.check === 'save' ? ', half on a save' : ', half on a miss';
+      }
       let what = 'Damage';
       if (step.check === 'attack') {
         what = `Attack ${step.bonus >= 0 ? '+' : ''}${step.bonus}`;
@@ -21734,20 +22077,16 @@ const ItsaTrapMod = (() => {
         }
 
         /** @inheritdoc */
-        getPassivePerception(character) {
-          return this.readAttr(character, 'passivePerception').then((passive) => {
-            if (passive !== null) {
-              return passive;
-            }
-            return this.readAttr(character, 'perceptionModifier').then((mod) => {
-              if (mod === null) {
-                throw new Error(
-                  `Could not read the passive Perception of ${character.get('name')}.`
-                );
-              }
-              return mod + 10;
-            });
-          });
+        async getPassivePerception(character) {
+          const passive = await this.readAttr(character, 'passivePerception');
+          if (passive !== null) {
+            return passive;
+          }
+          const mod = await this.readAttr(character, 'perceptionModifier');
+          if (mod === null) {
+            throw new Error(`Could not read the passive Perception of ${character.get('name')}.`);
+          }
+          return mod + 10;
         }
 
         /** @inheritdoc */
@@ -21768,11 +22107,11 @@ const ItsaTrapMod = (() => {
          * @returns {string|undefined} Sheet key.
          */
         getSheet() {
-          const chosen = getState().sheet;
+          const chosen = getState$2().sheet;
           if (chosen) {
             if (chosen === 'custom') {
-              getState().customAttrs = getState().customAttrs || {};
-              SHEET_ATTRS.custom = getState().customAttrs;
+              getState$2().customAttrs = getState$2().customAttrs || {};
+              SHEET_ATTRS.custom = getState$2().customAttrs;
             }
             return chosen;
           }
@@ -21829,6 +22168,32 @@ const ItsaTrapMod = (() => {
         }
 
         /**
+         * Rolls a step's attack or save.
+         *
+         * @param {object} character Target's character.
+         * @param {object} step Step.
+         * @returns {Promise<object>} The roll, outcome and whether damage is full.
+         */
+        async rollStepCheck(character, step) {
+          if (step.check === 'attack') {
+            const [ac, atk] = await Promise.all([
+              Promise.resolve(this.getAC(character)),
+              roll(`1d20 + ${Number(step.bonus) || 0}`),
+            ]);
+            const d20 = atk.rolls?.[0]?.results?.[0]?.v;
+            const outcome = d20 === 20 || (d20 !== 1 && atk.total >= ac) ? 'hit' : 'miss';
+            return { ac, roll: atk, outcome, full: outcome === 'hit' };
+          }
+          if (step.check === 'save') {
+            const bonus = await this.getSaveBonus(character, step.ability);
+            const save = await roll(`1d20 + ${bonus}`);
+            const outcome = save.total < Number(step.dc) ? 'saveFailed' : 'savePassed';
+            return { bonus, roll: save, outcome, full: outcome === 'saveFailed' };
+          }
+          return { outcome: 'affected', full: true };
+        }
+
+        /**
          * Runs a trap's steps for one target.
          *
          * @param {object} character Target's character.
@@ -21847,28 +22212,8 @@ const ItsaTrapMod = (() => {
             if (!parsed.ok) {
               throw new Error(parsed.error);
             }
-            const r = { step, parts: parsed.parts };
-            if (step.check === 'attack') {
-              const [ac, atk] = await Promise.all([
-                this.getAC(character),
-                roll(`1d20 + ${Number(step.bonus) || 0}`),
-              ]);
-              const d20 = atk.rolls?.[0]?.results?.[0]?.v;
-              r.ac = ac;
-              r.roll = atk;
-              r.outcome = d20 === 20 || (d20 !== 1 && atk.total >= ac) ? 'hit' : 'miss';
-              r.full = r.outcome === 'hit';
-            } else if (step.check === 'save') {
-              const bonus = await this.getSaveBonus(character, step.ability);
-              const save = await roll(`1d20 + ${bonus}`);
-              r.bonus = bonus;
-              r.roll = save;
-              r.outcome = save.total < Number(step.dc) ? 'saveFailed' : 'savePassed';
-              r.full = r.outcome === 'saveFailed';
-            } else {
-              r.outcome = 'affected';
-              r.full = true;
-            }
+            const check = await this.rollStepCheck(character, step);
+            const r = { step, parts: parsed.parts, ...check };
             if (parsed.parts.length && (r.full || step.otherwise === 'half')) {
               r.damage = await this.rollDamage(parsed.parts, !r.full);
             } else {
@@ -21902,44 +22247,9 @@ const ItsaTrapMod = (() => {
             }
             const hide = r.step.check === 'save' && r.step.hide;
             const row = new HtmlBuilder(hide ? '.paddedRow gmRow' : '.paddedRow');
-            if (r.step.check === 'attack') {
-              row.append('span.bold', 'Attack roll:');
-              row.append('span', D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.step.bonus}`));
-              row.append('span', ` vs AC ${r.ac} `);
-              row.append(
-                r.outcome === 'hit' ? 'span.hit' : 'span.miss',
-                r.outcome === 'hit' ? 'HIT!' : 'MISS!'
-              );
-            } else if (r.step.check === 'save') {
-              row.append('span.bold', `${String(r.step.ability).toUpperCase()} save:`);
-              row.append('span', D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.bonus}`));
-              row.append('span', ` vs DC ${r.step.dc} `);
-              row.append(
-                r.outcome === 'saveFailed' ? 'span.hit' : 'span.miss',
-                r.outcome === 'saveFailed' ? 'FAILED!' : 'SAVED!'
-              );
-            }
+            appendStepCheck(row, r);
             if (r.damage.length) {
-              const dmg = row.append('span', r.full ? ' Damage: ' : ' Half damage: ');
-              r.damage.forEach((d, i) => {
-                if (i) {
-                  dmg.append('span', ', ');
-                }
-                dmg.append(
-                  'span',
-                  D20TrapTheme.htmlRollResult(d.roll, r.full ? d.dice : `floor((${d.dice})/2)`)
-                );
-                if (d.type) {
-                  dmg.append('span', ` ${d.type}`);
-                }
-              });
-              // htmlRollResult shows the rolled total; show the halved total too.
-              if (!r.full) {
-                dmg.append(
-                  'span',
-                  ` (${r.damage.map((d) => `${d.total}${d.type ? ` ${d.type}` : ''}`).join(', ')})`
-                );
-              }
+              appendStepDamage(row, r);
             }
             if (hide) {
               hidden.push(row.toString(TrapTheme.css));
@@ -21979,31 +22289,7 @@ const ItsaTrapMod = (() => {
           }
           return this.runSteps(character, stepsOf(json))
             .then((done) => {
-              const ran = done.filter((r) => !r.skipped);
-              const damage = ran.flatMap((r) =>
-                r.damage.map((d) => ({ amount: d.total, type: d.type }))
-              );
-              const first = ran[0];
-              effect.reportOutcome?.({
-                outcome: ran.length ? ran[ran.length - 1].outcome : 'affected',
-                steps: ran.map((r) => r.outcome),
-                damage,
-                roll: first?.roll ? first.roll.total : null,
-                ac: first?.ac ?? null,
-                save: first?.step.check === 'save' ? first.step.ability : null,
-                dc: first?.step.check === 'save' ? Number(first.step.dc) : null,
-                details: {
-                  steps: ran.map((r) => ({
-                    check: r.step.check,
-                    outcome: r.outcome,
-                    roll: r.roll ? r.roll.total : null,
-                    damage: r.damage.map((d) => ({
-                      amount: d.total,
-                      type: d.type,
-                    })),
-                  })),
-                },
-              });
+              effect.reportOutcome?.(stepsOutcome(done));
               const { html, hidden } = this.htmlSteps(effect, character, done);
               effect.announce(html);
               hidden.forEach((row) => ItsATrap.Chat.whisperGM(row));
@@ -22031,7 +22317,7 @@ const ItsaTrapMod = (() => {
             name: 'Character Sheet',
             desc: 'The character sheet used in your game.',
             value: (() => {
-              const chosen = getState().sheet;
+              const chosen = getState$2().sheet;
               if (chosen) {
                 return SHEET_LABELS[chosen] || chosen;
               }
@@ -22124,35 +22410,19 @@ const ItsaTrapMod = (() => {
         modifyTrapProperty(trapToken, argv) {
           const [prop, ...params] = argv;
           if (prop === 'sheet') {
-            getState().sheet = params[0] === 'Auto-detect' ? undefined : params[0];
+            getState$2().sheet = params[0] === 'Auto-detect' ? undefined : params[0];
             this._cachedSheet = undefined;
             return;
           }
           if (prop === 'customAttrs') {
             const keys = Object.keys(OGL_ATTRS);
-            SHEET_ATTRS.custom = getState().customAttrs = Object.fromEntries(
+            SHEET_ATTRS.custom = getState$2().customAttrs = Object.fromEntries(
               keys.map((k, i) => [k, params[i]])
             );
             return;
           }
           if (prop === 'addStep' || prop === 'removeStep') {
-            const json = new TrapEffect(trapToken).json;
-            const steps = stepsOf(json).map((s) => ({ ...s }));
-            if (prop === 'removeStep') {
-              const n = parseInt(params[0], 10);
-              if (!(n >= 1 && n <= steps.length)) {
-                throw new Error(`There is no step ${params[0]}.`);
-              }
-              steps.splice(n - 1, 1);
-            } else {
-              steps.push(this.makeStep(params, steps.length));
-            }
-            json.steps = steps.length ? steps : undefined;
-            // Steps replace 3.x's single attack, save and damage.
-            for (const key of ['attack', 'save', 'saveDC', 'hideSave', 'damage', 'missHalf']) {
-              delete json[key];
-            }
-            trapToken.set('gmnotes', JSON.stringify(json));
+            this.editSteps(trapToken, prop, params);
             return;
           }
           if (prop === 'damage') {
@@ -22162,6 +22432,33 @@ const ItsaTrapMod = (() => {
             }
           }
           super.modifyTrapProperty(trapToken, argv);
+        }
+
+        /**
+         * Adds or removes a step.
+         *
+         * @param {object} trapToken Trap.
+         * @param {string} prop addStep or removeStep.
+         * @param {string[]} params TrapMaker's answers.
+         */
+        editSteps(trapToken, prop, params) {
+          const json = new TrapEffect(trapToken).json;
+          const steps = stepsOf(json).map((s) => ({ ...s }));
+          if (prop === 'removeStep') {
+            const n = Number.parseInt(params[0], 10);
+            if (!(n >= 1 && n <= steps.length)) {
+              throw new Error(`There is no step ${params[0]}.`);
+            }
+            steps.splice(n - 1, 1);
+          } else {
+            steps.push(this.makeStep(params, steps.length));
+          }
+          json.steps = steps.length ? steps : undefined;
+          // Steps replace 3.x's single attack, save and damage.
+          for (const key of ['attack', 'save', 'saveDC', 'hideSave', 'damage', 'missHalf']) {
+            delete json[key];
+          }
+          trapToken.set('gmnotes', JSON.stringify(json));
         }
 
         /**
@@ -22195,14 +22492,14 @@ const ItsaTrapMod = (() => {
             otherwise: otherwise === 'half' ? 'half' : 'none',
           };
           if (check === 'attack') {
-            const bonus = parseInt(number, 10);
+            const bonus = Number.parseInt(number, 10);
             if (!Number.isFinite(bonus)) {
-              throw new Error(`"${number}" is not an attack bonus.`);
+              throw new TypeError(`"${number}" is not an attack bonus.`);
             }
             step.bonus = bonus;
           } else if (check === 'save') {
-            const dc = parseInt(number, 10);
-            if (!(dc > 0)) {
+            const dc = Number.parseInt(number, 10);
+            if (!Number.isFinite(dc) || dc <= 0) {
               throw new Error(`"${number}" is not a save DC.`);
             }
             if (!ABILITIES.includes(ability)) {
@@ -22222,7 +22519,7 @@ const ItsaTrapMod = (() => {
       ItsATrap.registerTheme(theme);
       theme.getSheet();
 
-      getState().version = VERSION;
+      getState$2().version = VERSION;
     });
 
     // For tests.
@@ -22291,6 +22588,20 @@ const ItsaTrapMod = (() => {
   // chooses this theme (see registry.js), with its own `on` and API.
 
   /* global CharSheetUtils, HtmlBuilder */
+
+  /**
+   * Get the state for this script, creating it for the first time if
+   * necessary.
+   * @return The state.
+   */
+  function getState$1() {
+    if (!state.itsatrapthemepathfinder)
+      state.itsatrapthemepathfinder = {
+        sheet: undefined,
+        trapSpotterAttempts: {},
+      };
+    return state.itsatrapthemepathfinder;
+  }
 
   /**
    * Installs the theme.
@@ -22371,20 +22682,6 @@ const ItsaTrapMod = (() => {
       },
       custom: {},
     };
-
-    /**
-     * Get the state for this script, creating it for the first time if
-     * necessary.
-     * @return The state.
-     */
-    function getState() {
-      if (!state.itsatrapthemepathfinder)
-        state.itsatrapthemepathfinder = {
-          sheet: undefined,
-          trapSpotterAttempts: {},
-        };
-      return state.itsatrapthemepathfinder;
-    }
 
     // Register the theme with ItsATrap.
     on('ready', () => {
@@ -22536,13 +22833,13 @@ const ItsaTrapMod = (() => {
          * @return The character sheet name.
          */
         getSheet() {
-          let name = getState().sheet;
+          let name = getState$1().sheet;
           if (name) {
             // If we're using a custom sheet, update the cached attributes from
             // the state.
             if (name === 'custom') {
-              if (!getState().customAttrs) getState().customAttrs = {};
-              SHEET_ATTRS.custom = getState().customAttrs;
+              if (!getState$1().customAttrs) getState$1().customAttrs = {};
+              SHEET_ATTRS.custom = getState$1().customAttrs;
             }
             return name;
           } else {
@@ -22609,7 +22906,7 @@ const ItsaTrapMod = (() => {
             name: 'Character Sheet',
             desc: 'Specify the character sheet used in your game.',
             value: (() => {
-              let sheet = getState().sheet;
+              let sheet = getState$1().sheet;
               if (sheet) return sheet;
               else {
                 sheet = this.getSheet();
@@ -22696,7 +22993,7 @@ const ItsaTrapMod = (() => {
             name: 'Enable Passive Perception?',
             desc: 'Specify whether to globally enable passive perception for your Pathfinder game.',
             value: (() => {
-              if (getState().enablePassivePerception) return 'yes';
+              if (getState$1().enablePassivePerception) return 'yes';
               else return 'no';
             })(),
             options: ['yes', 'no'],
@@ -22761,85 +23058,13 @@ const ItsaTrapMod = (() => {
          * @return {HtmlBuilder}
          */
         static htmlTrapActivation(effectResults) {
-          let content = new HtmlBuilder('div');
-
-          // Add the flavor message.
-          content.append('.paddedRow trapMessage', effectResults.message);
-
-          if (effectResults.character) {
-            var row = content.append('.paddedRow');
-            row.append('span.bold', 'Target:');
-            row.append('span', effectResults.character.get('name'));
-
-            // Add the attack roll message.
-            if (effectResults.attack) {
-              let rollResult = D20TrapTheme.htmlRollResult(
-                effectResults.roll,
-                '1d20 + ' + effectResults.attack
-              );
-              let row = content.append('.paddedRow');
-
-              if (effectResults.attackVs === 'CMD') {
-                row.append('span.bold', 'Maneuver roll:');
-                row.append('span', rollResult);
-                row.append('span', ' vs CMD ' + effectResults.cmd);
-              } else if (effectResults.attackVs === 'touch AC') {
-                row.append('span.bold', 'Attack roll:');
-                row.append('span', rollResult);
-                row.append('span', ' vs Touch AC ' + effectResults.ac);
-              } else {
-                row.append('span.bold', 'Attack roll:');
-                row.append('span', rollResult);
-                row.append('span', ' vs AC ' + effectResults.ac);
-              }
+          return htmlClassicD20Activation(effectResults, (r) => {
+            if (r.attackVs === 'CMD') {
+              return { label: 'Maneuver roll:', text: ` vs CMD ${r.cmd}` };
             }
-
-            // Add the saving throw message.
-            if (effectResults.save) {
-              let rollResult = D20TrapTheme.htmlRollResult(
-                effectResults.roll,
-                '1d20 + ' + effectResults.saveBonus
-              );
-              let saveMsg = new HtmlBuilder(
-                effectResults.hideSave ? '.paddedRow gmRow' : '.paddedRow'
-              );
-              saveMsg.append('span.bold', effectResults.save.toUpperCase() + ' save:');
-              saveMsg.append('span', rollResult);
-              saveMsg.append('span', ' vs DC ' + effectResults.saveDC);
-
-              // If the save result is a secret, whisper it to the GM.
-              if (effectResults.hideSave)
-                sendChat('Admiral Ackbar', '/w gm ' + saveMsg.toString(TrapTheme.css));
-              else content.append(saveMsg);
-            }
-
-            // Add the hit/miss message.
-            if (effectResults.trapHit === 'AC unknown') {
-              content.append(
-                '.paddedRow',
-                'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.'
-              );
-              if (effectResults.damage)
-                content.append('.paddedRow', 'Damage: [[' + effectResults.damage + ']]');
-            } else if (effectResults.trapHit) {
-              let row = content.append('.paddedRow');
-              row.append('span.hit', 'HIT! ');
-              if (effectResults.damage)
-                row.append('span', 'Damage: [[' + effectResults.damage + ']]');
-              else
-                row.append(
-                  'span',
-                  'You fall prey to the ' + (effectResults.type || 'trap') + "'s effects!"
-                );
-            } else {
-              let row = content.append('.paddedRow');
-              row.append('span.miss', 'MISS! ');
-              if (effectResults.damage && effectResults.missHalf)
-                row.append('span', 'Half damage: [[floor((' + effectResults.damage + ')/2)]].');
-            }
-          }
-
-          return TrapTheme.htmlTable(content, '#a22', effectResults);
+            const against = r.attackVs === 'touch AC' ? 'Touch AC' : 'AC';
+            return { label: 'Attack roll:', text: ` vs ${against} ${r.ac}` };
+          });
         }
 
         /**
@@ -22853,12 +23078,12 @@ const ItsaTrapMod = (() => {
           let params = argv.slice(1);
 
           if (prop === 'sheet') {
-            if (params[0] === 'Auto-detect') getState().sheet = undefined;
-            else getState().sheet = params[0];
+            if (params[0] === 'Auto-detect') getState$1().sheet = undefined;
+            else getState$1().sheet = params[0];
           }
 
           if (prop === 'customAttrs') {
-            SHEET_ATTRS.custom = getState().customAttrs = {
+            SHEET_ATTRS.custom = getState$1().customAttrs = {
               ac: params[0],
               touch: params[1],
               fortSaveModifier: params[2],
@@ -22870,12 +23095,12 @@ const ItsaTrapMod = (() => {
           }
 
           if (prop === 'enablePassivePerception') {
-            getState().enablePassivePerception = params[0] === 'yes';
+            getState$1().enablePassivePerception = params[0] === 'yes';
           }
 
           // Parse both the attack bonus and the attack type from the 'attack' property.
           if (prop === 'attack') {
-            let atkBonus = parseInt(params[0]);
+            let atkBonus = Number.parseInt(params[0]);
             let atkVs = params[1];
 
             if (!atkBonus && atkBonus !== 0) {
@@ -22895,7 +23120,7 @@ const ItsaTrapMod = (() => {
          * Also supports the Trap Spotter ability.
          */
         passiveSearch(trap, charToken) {
-          let passiveEnabled = getState().enablePassivePerception;
+          let passiveEnabled = getState$1().enablePassivePerception;
           if (passiveEnabled) super.passiveSearch(trap, charToken);
 
           let character = getObj('character', charToken.get('represents'));
@@ -22933,7 +23158,7 @@ const ItsaTrapMod = (() => {
                   let charId = character.get('_id');
 
                   // Check for a previous attempt.
-                  let attempts = getState().trapSpotterAttempts;
+                  let attempts = getState$1().trapSpotterAttempts;
                   if (!attempts[trapId]) attempts[trapId] = {};
                   if (attempts[trapId][charId]) return;
                   else attempts[trapId][charId] = true;
@@ -22982,8 +23207,8 @@ const ItsaTrapMod = (() => {
       themeInst.getSheet();
 
       // Notify user about updates.
-      if (!getState().version) {
-        getState().version = '3.6';
+      if (!getState$1().version) {
+        getState$1().version = '3.6';
       }
     });
 
@@ -22991,7 +23216,7 @@ const ItsaTrapMod = (() => {
     on('destroy:graphic', (token) => {
       try {
         let id = token.get('_id');
-        if (getState().trapSpotterAttempts[id]) delete getState().trapSpotterAttempts[id];
+        if (getState$1().trapSpotterAttempts[id]) delete getState$1().trapSpotterAttempts[id];
       } catch (err) {
         log('ERROR - TrapTheme Pathfinder:');
         log(err.stack);
@@ -23007,12 +23232,146 @@ const ItsaTrapMod = (() => {
   /* global CharSheetUtils, HtmlBuilder */
 
   /**
+   * Gets the passive perception for a character. It is assumed that
+   * Perception is the 12th skill in the character's skill list.
+   * @param  {Character}   character
+   */
+  function getPassivePerception(character) {
+    let mind = Number.parseInt(
+      findObjs({
+        _type: 'attribute',
+        _characterid: character.get('_id'),
+        name: 'mind',
+      })[0].get('current')
+    );
+
+    let skill = RiM4Dice.getSkill(character, 'perception');
+    let result = 4 + mind;
+    if (skill) {
+      if (skill.trained) result += 3;
+      if (skill.improved) result += 2;
+      if (skill.greater) result += 1;
+      result += (skill.misc || 0) + (skill.advDis || 0);
+    }
+    return result;
+  }
+
+  /**
+   * Produces HTML for a faked inline roll result.
+   * @param  {int} result
+   * @param  {string} tooltip
+   * @return {HtmlBuilder}
+   */
+  function htmlRollResult(result, tooltip) {
+    return new HtmlBuilder('span.rollResult', result.total, {
+      title: tooltip,
+    });
+  }
+
+  /**
+   * Sends an HTML-stylized message about a noticed trap.
+   * @param {(HtmlBuilder|string)} content
+   * @param {string} borderColor
+   */
+  function htmlTable(content, borderColor) {
+    let table = new HtmlBuilder('table.trapTable', '', {
+      style: { 'border-color': borderColor },
+    });
+    table
+      .append('thead.trapTableHead', '', {
+        style: { 'background-color': borderColor },
+      })
+      .append('th', "IT'S A TRAP!!!");
+    table
+      .append('tbody')
+      .append('tr')
+      .append('td', content, {
+        style: { padding: '0' },
+      });
+    return table;
+  }
+
+  /**
+   * A Promise wrapper for RiM4Dice.rollSkillCheck.
+   * @param {Character} character
+   * @param {string} skillName
+   * @return {Promise<int, str>}
+   */
+  function rollSkillCheck(character, skillName) {
+    return new Promise((resolve, reject) => {
+      RiM4Dice.rollSkillCheck(character, skillName, (skillRoll, expr) => {
+        resolve([skillRoll, expr]);
+      });
+    });
+  }
+
+  /**
+   * Adds the hit or miss row.
+   * @param {HtmlBuilder} content
+   * @param {object} effectResult
+   */
+  function appendHitOrMiss(content, effectResult) {
+    if (effectResult.trapHit) {
+      let row = content.append('.paddedRow');
+      row.append('span.hit', 'HIT! ');
+      if (effectResult.damage) row.append('span', 'Damage: [[' + effectResult.damage + ']]');
+      else
+        row.append(
+          'span',
+          effectResult.character.get('name') + " falls prey to the trap's effects!"
+        );
+    } else {
+      let row = content.append('.paddedRow');
+      row.append('span.miss', 'MISS! ');
+      if (effectResult.damage && effectResult.missHalf)
+        row.append('span', 'Half damage: [[floor((' + effectResult.damage + ')/2)]].');
+    }
+  }
+
+  /**
+   * Rolls the victim's skill check, or the skill's attribute when the
+   * character has no such skill, and records whether the trap hit.
+   * @param {Character} character
+   * @param {object} effectResult
+   * @return {Promise<object>} The effect results.
+   */
+  function rollTrapCheck(character, effectResult) {
+    let attr = findObjs({
+      _type: 'attribute',
+      _characterid: character.get('_id'),
+      name: effectResult.skill.attr,
+    })[0].get('current');
+
+    return rollSkillCheck(character, effectResult.skill.name)
+      .then(([skillRoll, expr]) => {
+        if (skillRoll) {
+          return [skillRoll, expr];
+        }
+        // default to primary attribute.
+        let rollExpr = '2d6 + ' + attr + ' [' + effectResult.skill.attr + ']';
+        return CharSheetUtils.rollAsync(rollExpr).then((attrRoll) => [attrRoll, rollExpr]);
+      })
+      .then(([checkRoll, rollExpr]) => {
+        effectResult.skill.roll = checkRoll;
+        effectResult.skill.rollExpr = rollExpr;
+        effectResult.trapHit = checkRoll.total < effectResult.skill.dif;
+        return effectResult;
+      });
+  }
+
+  /**
    * Installs the theme.
    *
    * @param {object} env It's a Trap!'s `on`, API and One-Click options.
    * @returns {void}
    */
   function install$2({ on, ItsATrap, globalconfig }) {
+    // A cache mapping character names to the row number of their Perception skill.
+    // Ideally, the row IDs would be cached instead, since that is impervious to
+    // changing the order of the rows.
+    // In order to use row IDs, the 5E Shaped character sheet would need hidden
+    // attributes in each row to store their IDs.
+
     const CHAT_NAME = 'ItsATrap-RiM4';
 
     const THEME_CSS = {
@@ -23070,68 +23429,6 @@ const ItsaTrapMod = (() => {
     };
 
     /**
-     * Gets the passive perception for a character. It is assumed that
-     * Perception is the 12th skill in the character's skill list.
-     * @param  {Character}   character
-     */
-    function getPassivePerception(character) {
-      character.get('name');
-
-      let mind = parseInt(
-        findObjs({
-          _type: 'attribute',
-          _characterid: character.get('_id'),
-          name: 'mind',
-        })[0].get('current')
-      );
-
-      let skill = RiM4Dice.getSkill(character, 'perception');
-      let result = 4 + mind;
-      if (skill) {
-        if (skill.trained) result += 3;
-        if (skill.improved) result += 2;
-        if (skill.greater) result += 1;
-        result += (skill.misc || 0) + (skill.advDis || 0);
-      }
-      return result;
-    }
-
-    /**
-     * Produces HTML for a faked inline roll result.
-     * @param  {int} result
-     * @param  {string} tooltip
-     * @return {HtmlBuilder}
-     */
-    function htmlRollResult(result, tooltip) {
-      return new HtmlBuilder('span.rollResult', result.total, {
-        title: tooltip,
-      });
-    }
-
-    /**
-     * Sends an HTML-stylized message about a noticed trap.
-     * @param {(HtmlBuilder|string)} content
-     * @param {string} borderColor
-     */
-    function htmlTable(content, borderColor) {
-      let table = new HtmlBuilder('table.trapTable', '', {
-        style: { 'border-color': borderColor },
-      });
-      table
-        .append('thead.trapTableHead', '', {
-          style: { 'background-color': borderColor },
-        })
-        .append('th', "IT'S A TRAP!!!");
-      table
-        .append('tbody')
-        .append('tr')
-        .append('td', content, {
-          style: { padding: '0' },
-        });
-      return table;
-    }
-
-    /**
      * Displays the message to notice a trap.
      * @param {Character} character
      * @param {Graphic} trap
@@ -23142,20 +23439,6 @@ const ItsaTrapMod = (() => {
       content.append('.paddedRow', trap.get('name'));
 
       ItsATrap.noticeTrap(trap, htmlTable(content, '#000').toString(THEME_CSS));
-    }
-
-    /**
-     * A Promise wrapper for RiM4Dice.rollSkillCheck.
-     * @param {Character} character
-     * @param {string} skillName
-     * @return {Promise<int, str>}
-     */
-    function rollSkillCheck(character, skillName) {
-      return new Promise((resolve, reject) => {
-        RiM4Dice.rollSkillCheck(character, skillName, (skillRoll, expr) => {
-          resolve([skillRoll, expr]);
-        });
-      });
     }
 
     /**
@@ -23186,25 +23469,9 @@ const ItsaTrapMod = (() => {
 
         // Add skill notes.
         let skill = RiM4Dice.getSkill(effectResult.character, effectResult.skill.name);
-        if (skill && skill.notes)
-          content.append('.paddedRow').append('span.skillNotes', skill.notes);
+        if (skill?.notes) content.append('.paddedRow').append('span.skillNotes', skill.notes);
 
-        // Add the hit/miss message.
-        if (effectResult.trapHit) {
-          let row = content.append('.paddedRow');
-          row.append('span.hit', 'HIT! ');
-          if (effectResult.damage) row.append('span', 'Damage: [[' + effectResult.damage + ']]');
-          else
-            row.append(
-              'span',
-              effectResult.character.get('name') + " falls prey to the trap's effects!"
-            );
-        } else {
-          let row = content.append('.paddedRow');
-          row.append('span.miss', 'MISS! ');
-          if (effectResult.damage && effectResult.missHalf)
-            row.append('span', 'Half damage: [[floor((' + effectResult.damage + ')/2)]].');
-        }
+        appendHitOrMiss(content, effectResult);
       }
 
       // Send the HTML message to the chat.
@@ -23235,39 +23502,13 @@ const ItsaTrapMod = (() => {
           Promise.resolve()
             .then(() => {
               if (character && effectResult.skill) {
-                let attr = findObjs({
-                  _type: 'attribute',
-                  _characterid: character.get('_id'),
-                  name: effectResult.skill.attr,
-                })[0].get('current');
-
-                return rollSkillCheck(character, effectResult.skill.name).then((tuple) => {
-                  let skillRoll = tuple[0];
-                  let expr = tuple[1];
-
-                  if (skillRoll) {
-                    effectResult.skill.roll = skillRoll;
-                    effectResult.skill.rollExpr = expr;
-                    effectResult.trapHit = skillRoll.total < effectResult.skill.dif;
-                    return effectResult;
-                  } else {
-                    // default to primary attribute.
-                    let rollExpr = '2d6 + ' + attr + ' [' + effectResult.skill.attr + ']';
-                    return CharSheetUtils.rollAsync(
-                      '2d6 + ' + attr + ' [' + effectResult.skill.attr + ']'
-                    ).then((attrRoll) => {
-                      effectResult.skill.roll = attrRoll;
-                      effectResult.skill.rollExpr = rollExpr;
-                      effectResult.trapHit = attrRoll.total < effectResult.skill.dif;
-                      return effectResult;
-                    });
-                  }
-                });
-              } else return effectResult;
+                return rollTrapCheck(character, effectResult);
+              }
+              return effectResult;
             })
             .then((effectResult) => {
               // A skill check the victim fails is a failed save.
-              if (effectResult.skill && effectResult.skill.roll) {
+              if (effectResult.skill?.roll) {
                 reportPlain(effect, effectResult.trapHit ? 'saveFailed' : 'savePassed', {
                   roll: effectResult.skill.roll.total,
                   dc: effectResult.skill.dif,
@@ -23356,7 +23597,7 @@ const ItsaTrapMod = (() => {
             trapEffect.skill.attr = params[1];
             trapEffect.skill.dif = params[2];
           }
-          if (prop === 'spotDif') trapEffect.spotDif = parseInt(params[0]);
+          if (prop === 'spotDif') trapEffect.spotDif = Number.parseInt(params[0]);
 
           trapToken.set('gmnotes', JSON.stringify(trapEffect));
         }
@@ -23398,6 +23639,23 @@ const ItsaTrapMod = (() => {
   /* global CharSheetUtils, HtmlBuilder */
 
   /**
+   * Get the state for this script, creating it for the first time if
+   * necessary.
+   * @return The state.
+   */
+  function getState() {
+    if (!state.itsatrapthemestarfinder)
+      state.itsatrapthemestarfinder = {
+        sheet: undefined,
+        trapSpotterAttempts: {},
+      };
+    return state.itsatrapthemestarfinder;
+  }
+
+  // Attack types named as they are in the message; any other is against KAC.
+  const STARFINDER_DEFENCES = new Set(['ACM', 'EAC', 'starship AC', 'starship TL']);
+
+  /**
    * Installs the theme.
    *
    * @param {object} env It's a Trap!'s `on`, API and One-Click options.
@@ -23430,20 +23688,6 @@ const ItsaTrapMod = (() => {
       },
       custom: {},
     };
-
-    /**
-     * Get the state for this script, creating it for the first time if
-     * necessary.
-     * @return The state.
-     */
-    function getState() {
-      if (!state.itsatrapthemestarfinder)
-        state.itsatrapthemestarfinder = {
-          sheet: undefined,
-          trapSpotterAttempts: {},
-        };
-      return state.itsatrapthemestarfinder;
-    }
 
     // Register the theme with ItsATrap.
     on('ready', () => {
@@ -23922,86 +24166,10 @@ const ItsaTrapMod = (() => {
          * @return {HtmlBuilder}
          */
         static htmlTrapActivation(effectResults) {
-          let content = new HtmlBuilder('div');
-
-          // Add the flavor message.
-          content.append('.paddedRow trapMessage', effectResults.message);
-
-          if (effectResults.character) {
-            var row = content.append('.paddedRow');
-            row.append('span.bold', 'Target:');
-            row.append('span', effectResults.character.get('name'));
-
-            // Add the attack roll message.
-            if (effectResults.attack) {
-              let rollResult = D20TrapTheme.htmlRollResult(
-                effectResults.roll,
-                '1d20 + ' + effectResults.attack
-              );
-              let row = content.append('.paddedRow');
-
-              if (effectResults.attackVs === 'ACM') {
-                row.append('span.bold', 'Maneuver roll:');
-                row.append('span', rollResult);
-                row.append('span', ' vs ACM ' + effectResults.ac);
-              } else if (effectResults.attackVs === 'EAC') {
-                row.append('span.bold', 'Attack roll:');
-                row.append('span', rollResult);
-                row.append('span', ' vs EAC ' + effectResults.ac);
-              } else if (effectResults.attackVs === 'starship AC') {
-                row.append('span.bold', 'Attack roll:');
-                row.append('span', rollResult);
-                row.append('span', ' vs starship AC ' + effectResults.ac);
-              } else if (effectResults.attackVs === 'starship TL') {
-                row.append('span.bold', 'Attack roll:');
-                row.append('span', rollResult);
-                row.append('span', ' vs starship TL ' + effectResults.ac);
-              } else {
-                row.append('span.bold', 'Attack roll:');
-                row.append('span', rollResult);
-                row.append('span', ' vs KAC ' + effectResults.ac);
-              }
-            }
-
-            // Add the saving throw message.
-            if (effectResults.save) {
-              let rollResult = D20TrapTheme.htmlRollResult(
-                effectResults.roll,
-                '1d20 + ' + effectResults.saveBonus
-              );
-              let saveMsg = new HtmlBuilder(
-                effectResults.hideSave ? '.paddedRow gmRow' : '.paddedRow'
-              );
-              saveMsg.append('span.bold', effectResults.save.toUpperCase() + ' save:');
-              saveMsg.append('span', rollResult);
-              saveMsg.append('span', ' vs DC ' + effectResults.saveDC);
-
-              // If the save result is a secret, whisper it to the GM.
-              if (effectResults.hideSave)
-                sendChat('Admiral Ackbar', '/w gm ' + saveMsg.toString(TrapTheme.css));
-              else content.append(saveMsg);
-            }
-
-            // Add the hit/miss message.
-            if (effectResults.trapHit) {
-              let row = content.append('.paddedRow');
-              row.append('span.hit', 'HIT! ');
-              if (effectResults.damage)
-                row.append('span', 'Damage: [[' + effectResults.damage + ']]');
-              else
-                row.append(
-                  'span',
-                  'You fall prey to the ' + (effectResults.type || 'trap') + "'s effects!"
-                );
-            } else {
-              let row = content.append('.paddedRow');
-              row.append('span.miss', 'MISS! ');
-              if (effectResults.damage && effectResults.missHalf)
-                row.append('span', 'Half damage: [[floor((' + effectResults.damage + ')/2)]].');
-            }
-          }
-
-          return TrapTheme.htmlTable(content, '#a22', effectResults);
+          return htmlClassicD20Activation(effectResults, (r) => ({
+            label: r.attackVs === 'ACM' ? 'Maneuver roll:' : 'Attack roll:',
+            text: ` vs ${STARFINDER_DEFENCES.has(r.attackVs) ? r.attackVs : 'KAC'} ${r.ac}`,
+          }));
         }
 
         /**
@@ -24039,7 +24207,7 @@ const ItsaTrapMod = (() => {
 
           // Parse both the attack bonus and the attack type from the 'attack' property.
           if (prop === 'attack') {
-            let atkBonus = parseInt(params[0]);
+            let atkBonus = Number.parseInt(params[0]);
             let atkVs = params[1];
 
             if (!atkBonus && atkBonus !== 0) {
@@ -24120,9 +24288,9 @@ const ItsaTrapMod = (() => {
      */
     function getOption(option) {
       // Set in TrapMaker first; then the old theme Mod's One-Click options.
-      const own = (state.itsatrapthemewodc && state.itsatrapthemewodc.useroptions) || {};
+      const own = state.itsatrapthemewodc?.useroptions || {};
       if (option in own) return own[option];
-      const options = globalconfig && globalconfig.itsatrapthemewodc;
+      const options = globalconfig?.itsatrapthemewodc;
       return options ? options[option] : undefined;
     }
 
@@ -24280,14 +24448,14 @@ const ItsaTrapMod = (() => {
           content.append('.paddedRow trapMessage', effectResults.message);
 
           if (effectResults.character) {
-            var row = content.append('.paddedRow');
+            const row = content.append('.paddedRow');
             row.append('span.bold', 'Target:');
             row.append('span', effectResults.character.get('name'));
 
             // Add the attack roll message.
             if (effectResults.attack) {
               let row = content.append('.paddedRow');
-              row.append('span.bold', 'Attack Sucesses:');
+              row.append('span.bold', 'Attack Successes:');
               row.append('span', effectResults.attack);
               row = content.append('.paddedRow');
               row.append('span', 'Character must roll to dodge.');
@@ -24470,7 +24638,7 @@ const ItsaTrapMod = (() => {
     const parsed = parseConfig(trap);
     if (!parsed.ok) {
       problems.push({
-        key: getState().lastGood[trap.id] ? 'checks.configFallback' : 'checks.configBroken',
+        key: getState$5().lastGood[trap.id] ? 'checks.configFallback' : 'checks.configBroken',
         vars: { detail: parsed.error?.vars?.near ?? '' },
       });
     }
@@ -24479,76 +24647,129 @@ const ItsaTrapMod = (() => {
       problems.push({ key: 'checks.badField', vars: { field } });
     }
     const pageId = trap.get('_pageid');
-    if (Array.isArray(config.triggerPaths)) {
-      if (!config.triggerPaths.length) {
-        problems.push({ key: 'checks.noTriggerLines' });
-      }
-      for (const id of config.triggerPaths) {
-        const path = getPath(id);
-        if (!path) {
-          problems.push({ key: 'checks.triggerMissing', vars: { id } });
-        } else if (path.get('_pageid') !== pageId) {
-          problems.push({ key: 'checks.triggerOtherPage', vars: { id } });
-        }
+    checkTriggerLines(config, pageId, problems);
+    checkAreaShapes(config, pageId, problems);
+    checkTokenLinks(config, problems);
+    checkChainedTraps(config, pageId, problems);
+    if (toNumberish(config.delay) && (config.stopAt || 'center') !== 'none') {
+      problems.push({ key: 'checks.delayStops' });
+    }
+    return problems;
+  }
+
+  /**
+   * Checks the trigger lines: each exists and is on the trap's page.
+   *
+   * @param {object} config Trap settings.
+   * @param {string} pageId Trap's page.
+   * @param {object[]} problems Problems found.
+   */
+  function checkTriggerLines(config, pageId, problems) {
+    if (!Array.isArray(config.triggerPaths)) {
+      return;
+    }
+    if (!config.triggerPaths.length) {
+      problems.push({ key: 'checks.noTriggerLines' });
+    }
+    for (const id of config.triggerPaths) {
+      const path = getPath(id);
+      if (!path) {
+        problems.push({ key: 'checks.triggerMissing', vars: { id } });
+      } else if (path.get('_pageid') !== pageId) {
+        problems.push({ key: 'checks.triggerOtherPage', vars: { id } });
       }
     }
-    if (Array.isArray(config.effectShape)) {
-      if (!config.effectShape.length) {
-        problems.push({ key: 'checks.noAreaShapes' });
-      }
-      for (const id of config.effectShape) {
-        const path = getPath(id);
-        if (!path) {
-          problems.push({ key: 'checks.areaMissing', vars: { id } });
-        } else if (path.get('_pageid') !== pageId) {
-          problems.push({ key: 'checks.areaOtherPage', vars: { id } });
-        } else if (!isFilled(path)) {
-          problems.push({ key: 'checks.areaNotFilled', vars: { id } });
-        } else if (!describeShape(path).closed) {
-          problems.push({ key: 'checks.areaNotClosed', vars: { id } });
-        }
+  }
+
+  /**
+   * Names the first problem with an activation shape, if any.
+   *
+   * @param {object} path Path, or null.
+   * @param {string} pageId Trap's page.
+   * @returns {string|null} Problem key.
+   */
+  function areaShapeProblem(path, pageId) {
+    if (!path) {
+      return 'checks.areaMissing';
+    }
+    if (path.get('_pageid') !== pageId) {
+      return 'checks.areaOtherPage';
+    }
+    if (!isFilled(path)) {
+      return 'checks.areaNotFilled';
+    }
+    return describeShape(path).closed ? null : 'checks.areaNotClosed';
+  }
+
+  /**
+   * Checks the activation shapes: each exists, is on the trap's page, and is
+   * filled and closed.
+   *
+   * @param {object} config Trap settings.
+   * @param {string} pageId Trap's page.
+   * @param {object[]} problems Problems found.
+   */
+  function checkAreaShapes(config, pageId, problems) {
+    if (!Array.isArray(config.effectShape)) {
+      return;
+    }
+    if (!config.effectShape.length) {
+      problems.push({ key: 'checks.noAreaShapes' });
+    }
+    for (const id of config.effectShape) {
+      const key = areaShapeProblem(getPath(id), pageId);
+      if (key) {
+        problems.push({ key, vars: { id } });
       }
     }
+  }
+
+  /**
+   * Checks that the tokens the trap names (ignored tokens, action targets,
+   * reveal artwork and scenery) still exist.
+   *
+   * @param {object} config Trap settings.
+   * @param {object[]} problems Problems found.
+   */
+  function checkTokenLinks(config, problems) {
+    const missing = (ids) => asList(ids).filter((id) => !getObj('graphic', id));
     const tokenLists = [
       ['ignores', 'checks.ignoreMissing'],
       ['tokenModTokens', 'checks.tokenMissing'],
       ['apiTokens', 'checks.tokenMissing'],
     ];
     for (const [field, key] of tokenLists) {
-      for (const id of Array.isArray(config[field]) ? config[field] : []) {
-        if (!getObj('graphic', id)) {
+      if (Array.isArray(config[field])) {
+        for (const id of missing(config[field])) {
           problems.push({ key, vars: { id, field } });
         }
       }
     }
-    for (const id of config.reveal?.art || []) {
-      if (!getObj('graphic', id)) {
-        problems.push({ key: 'checks.artMissing', vars: { id } });
-      }
+    for (const id of missing(config.reveal?.art)) {
+      problems.push({ key: 'checks.artMissing', vars: { id } });
     }
     for (const action of Array.isArray(config.scenery) ? config.scenery : []) {
-      for (const id of action.tokens || []) {
-        if (!getObj('graphic', id)) {
-          problems.push({ key: 'checks.sceneryMissing', vars: { id } });
-        }
+      for (const id of missing(action.tokens)) {
+        problems.push({ key: 'checks.sceneryMissing', vars: { id } });
       }
     }
-    const chained = Array.isArray(config.triggers)
-      ? config.triggers
-      : config.triggers
-        ? [config.triggers]
-        : [];
-    for (const ref of chained) {
+  }
+
+  /**
+   * Checks that each chained trap exists, by ID or by name on the trap's page.
+   *
+   * @param {object} config Trap settings.
+   * @param {string} pageId Trap's page.
+   * @param {object[]} problems Problems found.
+   */
+  function checkChainedTraps(config, pageId, problems) {
+    for (const ref of asList(config.triggers)) {
       const byId = getObj('graphic', ref);
       const byName = findObjs({ _type: 'graphic', _pageid: pageId, name: ref }).length > 0;
       if (!byId && !byName) {
         problems.push({ key: 'checks.chainMissing', vars: { id: ref } });
       }
     }
-    if (toNumberish(config.delay) && (config.stopAt || 'center') !== 'none') {
-      problems.push({ key: 'checks.delayStops' });
-    }
-    return problems;
   }
 
   /**
@@ -24559,7 +24780,7 @@ const ItsaTrapMod = (() => {
    */
   function safeLastGood(trapId) {
     try {
-      return JSON.parse(getState().lastGood[trapId] || '{}');
+      return JSON.parse(getState$5().lastGood[trapId] || '{}');
     } catch {
       return {};
     }
@@ -24620,7 +24841,7 @@ const ItsaTrapMod = (() => {
    * @returns {string} Query text.
    */
   function query(prompt, options, defaultText = '') {
-    if (options && options.length) {
+    if (options?.length) {
       return `?{${escapeForQuery(prompt)}|${options.map(option).join('|')}}`;
     }
     return `?{${escapeForQuery(prompt)}|${escapeForQuery(String(defaultText ?? ''))}}`;
@@ -24655,7 +24876,7 @@ const ItsaTrapMod = (() => {
    */
   function gmPageId(playerId) {
     const player = playerId ? getObj('player', playerId) : null;
-    return (player && player.get('_lastpage')) || Campaign().get('playerpageid');
+    return player?.get('_lastpage') || Campaign().get('playerpageid');
   }
 
   /**
@@ -24676,7 +24897,7 @@ const ItsaTrapMod = (() => {
     if (isNoticed(trap.id)) {
       states.push(t('state.noticed', lang));
     }
-    if (getState().disarmed[trap.id]?.by === 'delay') {
+    if (getState$5().disarmed[trap.id]?.by === 'delay') {
       states.push(t('state.waiting', lang));
     }
     return states.join(' • ');
@@ -24697,7 +24918,7 @@ const ItsaTrapMod = (() => {
       (tp) => !tp.get(`status_${MARKER.DISABLED}`) && tp.get('layer') === 'gmlayer'
     );
     const noticed = traps.filter((tp) => isNoticed(tp.id));
-    const pending = Object.keys(getState().pending).length;
+    const pending = Object.keys(getState$5().pending).length;
     const theme = getTheme();
     const status = companionStatus();
     const companions = [
@@ -24813,7 +25034,7 @@ const ItsaTrapMod = (() => {
     const lang = getLang();
     const tr = (key, vars) => t(key, lang, vars);
     const rows = [];
-    const pending = Object.entries(getState().pending);
+    const pending = Object.entries(getState$5().pending);
     if (!pending.length) {
       rows.push(buildMuted(tr('menu.noPending')));
     }
@@ -24991,9 +25212,8 @@ const ItsaTrapMod = (() => {
    */
   function table(headings, rows) {
     const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
-    const body = rows
-      .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
-      .join('');
+    const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
+    const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
 
@@ -25035,7 +25255,10 @@ const ItsaTrapMod = (() => {
     const raw = (key) => tRaw(`handout.${key}`, lang);
     const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
     const p = (key, vars) => `<p style="${STYLE.p}">${h(key, vars)}</p>`;
-    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+    const section = (key, body) => {
+      const heading = h(`${key}.heading`);
+      return `<h2 style="${STYLE.h2}">${heading}</h2>${body}`;
+    };
 
     const sections = SECTIONS.map(([key, kind]) =>
       section(
@@ -25108,8 +25331,11 @@ const ItsaTrapMod = (() => {
   function buildDeckHtml(locale) {
     const lang = getLocale(locale);
     const tr = (key, vars) => t(key, lang, vars);
-    const btn = (key, cmd, dark = false) =>
-      `<a href="${escapeHtml(`${COMMAND} ${cmd}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
+    const btn = (key, cmd, dark = false) => {
+      const href = escapeHtml(`${COMMAND} ${cmd}`.trim());
+      const label = escapeHtml(tr(`buttons.${key}`));
+      return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
+    };
     const group = (titleKey, descKey, buttons) =>
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 
@@ -25174,7 +25400,7 @@ const ItsaTrapMod = (() => {
   function rearm(trapOrId, { scenery = true, detection = false } = {}) {
     const id = typeof trapOrId === 'string' ? trapOrId : trapOrId?.id;
     const trap = typeof trapOrId === 'string' ? getObj('graphic', trapOrId) : trapOrId;
-    const s = getState();
+    const s = getState$5();
     if (!trap) {
       const copy = s.deleted[id];
       return { ok: false, reason: copy ? 'deleted' : 'notFound', deleted: copy || null };
@@ -25211,7 +25437,7 @@ const ItsaTrapMod = (() => {
    * @returns {{ok: boolean, trap?: object, reason?: string}} Result.
    */
   function recreate(oldId) {
-    const s = getState();
+    const s = getState$5();
     const copy = s.deleted[oldId];
     if (!copy) {
       return { ok: false, reason: 'noCopy' };
@@ -25293,31 +25519,60 @@ const ItsaTrapMod = (() => {
   }
 
   /**
-   * Builds the TrapMaker card body for a trap.
+   * Adds " (when …)" for an action that waits for a result.
    *
-   * @param {object} trap Trap token.
-   * @returns {string} HTML.
+   * @param {object} ctx Card context.
+   * @param {string} [when] When the action runs.
+   * @returns {string} Text, or '' for "always".
    */
-  function buildTrapMaker(trap) {
-    const lang = getLang();
-    const tr = (key, vars) => t(key, lang, vars);
-    const parsed = parseConfig(trap);
-    const { config: e } = readConfig(trap);
-    const id = trap.id;
-    const page = getObj('page', trap.get('_pageid'));
-    const units = page?.get('scale_units') || 'ft';
-    const s = getState();
-    const rows = [];
-    const row = (prop, labelKey, value, queries) => {
-      const button = buildSecondaryButton(tr(labelKey), propCommand(id, prop, queries));
-      rows.push(buildPropertyRow('', escapeHtml(toText(value) || '-'), button));
-    };
-    const yesNo = [tr('choices.yes'), tr('choices.no')];
-    const yn = (v) => (v ? tr('choices.yes') : tr('choices.no'));
+  function whenSuffix(ctx, when) {
+    if (!when || when === 'always') {
+      return '';
+    }
+    const label = ctx.tr(`when.${when}`);
+    return ` (${label})`;
+  }
 
-    // State line.
-    const states = [];
-    states.push(trap.get(`status_${MARKER.DISABLED}`) ? tr('state.disabled') : tr('state.armed'));
+  /**
+   * A query offering "selected …" or "none".
+   *
+   * @param {object} ctx Card context.
+   * @param {string} promptKey Prompt key.
+   * @param {string} selectedKey Choice key for the selected objects.
+   * @returns {string} Query.
+   */
+  function selectedOrNone(ctx, promptKey, selectedKey) {
+    return query(ctx.tr(promptKey), [
+      pair(ctx.tr(selectedKey), 'selected'),
+      pair(ctx.tr('values.none'), 'none'),
+    ]);
+  }
+
+  /**
+   * A query for the layer revealed things move to.
+   *
+   * @param {object} ctx Card context.
+   * @returns {string} Query.
+   */
+  function revealLayerQuery(ctx) {
+    return query(
+      ctx.tr('prompts.revealLayer'),
+      REVEAL_LAYERS.map((l) => pair(ctx.tr(`layers.${l}`), l))
+    );
+  }
+
+  /**
+   * Adds the state line, problems and the restore button.
+   *
+   * @param {object} ctx Card context.
+   * @param {object} parsed parseConfig result.
+   */
+  function addStateRows(ctx, parsed) {
+    const { trap, id, tr, rows } = ctx;
+    const s = getState$5();
+    const states = [
+      trap.get(`status_${MARKER.DISABLED}`) ? tr('state.disabled') : tr('state.armed'),
+    ];
     if (trap.get('layer') !== 'gmlayer') {
       states.push(tr('state.revealed'));
     }
@@ -25336,9 +25591,16 @@ const ItsaTrapMod = (() => {
     if (!parsed.ok && s.lastGood[id]) {
       rows.push(buildButton(tr('buttons.restoreSettings'), `${COMMAND} restore ${id}`));
     }
+  }
 
-    // Core.
-    rows.push(buildSectionLabel(tr('sections.core')));
+  /**
+   * Adds the core section.
+   *
+   * @param {object} ctx Card context.
+   */
+  function addCoreRows(ctx) {
+    const { trap, e, tr, row, yesNo, yn } = ctx;
+    ctx.rows.push(buildSectionLabel(tr('sections.core')));
     row('name', 'props.name', trap.get('name'), [
       query(tr('prompts.name'), null, trap.get('name')),
     ]);
@@ -25351,61 +25613,109 @@ const ItsaTrapMod = (() => {
     ]);
     row('gmOnly', 'props.gmOnly', yn(e.gmOnly), [query(tr('prompts.gmOnly'), yesNo)]);
     row('notes', 'props.notes', e.notes, [query(tr('prompts.notes'))]);
+  }
 
-    // Trigger.
-    rows.push(buildSectionLabel(tr('sections.trigger')));
-    rows.push(`<div>${buildMuted(tr('hints.trigger'))}</div>`);
-    const triggerValue = Array.isArray(e.triggerPaths)
-      ? tr('values.lines', { count: e.triggerPaths.length })
-      : e.triggerPaths === 'none'
-        ? tr('values.none')
-        : trap.get('aura1_square')
-          ? tr('values.selfRectangle')
-          : tr('values.selfCircle');
+  /**
+   * Describes the trap's trigger.
+   *
+   * @param {object} ctx Card context.
+   * @returns {string} Text.
+   */
+  function triggerText(ctx) {
+    const { trap, e, tr } = ctx;
+    if (Array.isArray(e.triggerPaths)) {
+      return tr('values.lines', { count: e.triggerPaths.length });
+    }
+    if (e.triggerPaths === 'none') {
+      return tr('values.none');
+    }
+    return trap.get('aura1_square') ? tr('values.selfRectangle') : tr('values.selfCircle');
+  }
+
+  /**
+   * Adds the trigger section.
+   *
+   * @param {object} ctx Card context.
+   */
+  function addTriggerRows(ctx) {
+    const { trap, e, tr, row, yesNo, yn } = ctx;
+    ctx.rows.push(
+      buildSectionLabel(tr('sections.trigger')),
+      `<div>${buildMuted(tr('hints.trigger'))}</div>`
+    );
     const triggerOptions = ['selfRectangle', 'selfCircle', 'selectedLines', 'none'];
-    row('triggerPaths', 'props.triggerPaths', triggerValue, [
+    row('triggerPaths', 'props.triggerPaths', triggerText(ctx), [
       query(
         tr('prompts.triggerPaths'),
         triggerOptions.map((o) => pair(tr(`choices.${o}`), o))
       ),
     ]);
-    if (e.triggerPaths !== 'none') {
-      const stops = ['center', 'edge', 'none'];
-      row('stopAt', 'props.stopAt', tr(`values.stop.${e.stopAt || 'center'}`), [
-        query(
-          tr('prompts.stopAt'),
-          stops.map((o) => pair(tr(`values.stop.${o}`), o))
-        ),
-      ]);
-      row(
-        'ignores',
-        'props.ignores',
-        Array.isArray(e.ignores) && e.ignores.length
-          ? tr('values.tokens', { count: e.ignores.length })
-          : tr('values.none'),
-        [
-          query(tr('prompts.ignores'), [
-            pair(tr('choices.selectedTokens'), 'selected'),
-            pair(tr('values.none'), 'none'),
-          ]),
-        ]
-      );
-      row('flying', 'props.flying', yn(trap.get(`status_${MARKER.FLYING}`)), [
-        query(tr('prompts.flying'), yesNo),
-      ]);
-      row('delay', 'props.delay', e.delay ? tr('values.seconds', { n: e.delay }) : '', [
-        query(tr('prompts.delay'), null, e.delay || ''),
-      ]);
+    if (e.triggerPaths === 'none') {
+      return;
     }
+    const stops = ['center', 'edge', 'none'];
+    row('stopAt', 'props.stopAt', tr(`values.stop.${e.stopAt || 'center'}`), [
+      query(
+        tr('prompts.stopAt'),
+        stops.map((o) => pair(tr(`values.stop.${o}`), o))
+      ),
+    ]);
+    row(
+      'ignores',
+      'props.ignores',
+      Array.isArray(e.ignores) && e.ignores.length
+        ? tr('values.tokens', { count: e.ignores.length })
+        : tr('values.none'),
+      [selectedOrNone(ctx, 'prompts.ignores', 'choices.selectedTokens')]
+    );
+    row('flying', 'props.flying', yn(trap.get(`status_${MARKER.FLYING}`)), [
+      query(tr('prompts.flying'), yesNo),
+    ]);
+    row('delay', 'props.delay', e.delay ? tr('values.seconds', { n: e.delay }) : '', [
+      query(tr('prompts.delay'), null, e.delay || ''),
+    ]);
+  }
 
-    // Activation.
-    rows.push(buildSectionLabel(tr('sections.activation')));
-    rows.push(`<div>${buildMuted(tr('hints.area'))}</div>`);
-    const shape = trap.get('aura1_radius')
-      ? 'burst'
-      : Array.isArray(e.effectShape)
-        ? 'shapes'
-        : 'self';
+  /**
+   * Returns the activation area: burst, shapes or self.
+   *
+   * @param {object} ctx Card context.
+   * @returns {string} Shape.
+   */
+  function areaShape(ctx) {
+    if (ctx.trap.get('aura1_radius')) {
+      return 'burst';
+    }
+    return Array.isArray(ctx.e.effectShape) ? 'shapes' : 'self';
+  }
+
+  /**
+   * Describes the trap's special FX.
+   *
+   * @param {object} e Trap settings.
+   * @returns {string} Text.
+   */
+  function fxText(e) {
+    if (!e.fx) {
+      return '';
+    }
+    return [e.fx.name, e.fx.offset && `@${e.fx.offset}`, e.fx.direction && `→${e.fx.direction}`]
+      .filter(Boolean)
+      .join(' ');
+  }
+
+  /**
+   * Adds the activation section.
+   *
+   * @param {object} ctx Card context.
+   */
+  function addActivationRows(ctx) {
+    const { trap, e, tr, row, yesNo, yn, units } = ctx;
+    ctx.rows.push(
+      buildSectionLabel(tr('sections.activation')),
+      `<div>${buildMuted(tr('hints.area'))}</div>`
+    );
+    const shape = areaShape(ctx);
     const areaValue =
       shape === 'shapes'
         ? tr('values.shapes', { count: e.effectShape.length })
@@ -25421,12 +25731,7 @@ const ItsaTrapMod = (() => {
         query(`${tr('prompts.effectDistance')} (${units})`, null, trap.get('aura1_radius')),
       ]);
     }
-    const fx = e.fx
-      ? [e.fx.name, e.fx.offset && `@${e.fx.offset}`, e.fx.direction && `→${e.fx.direction}`]
-          .filter(Boolean)
-          .join(' ')
-      : '';
-    row('fx', 'props.fx', fx, [
+    row('fx', 'props.fx', fxText(e), [
       query(tr('prompts.fxName'), null, e.fx?.name || ''),
       query(tr('prompts.fxOffset')),
       query(tr('prompts.fxDirection')),
@@ -25441,25 +25746,27 @@ const ItsaTrapMod = (() => {
         ...tracks.map((title) => pair(title, title)),
       ]),
     ]);
-    const chained = Array.isArray(e.triggers) ? e.triggers : e.triggers ? [e.triggers] : [];
+    const chained = asList(e.triggers);
     row(
       'triggers',
       'props.triggers',
       chained.length ? tr('values.traps', { count: chained.length }) : tr('values.none'),
-      [
-        query(tr('prompts.triggers'), [
-          pair(tr('choices.selectedTraps'), 'selected'),
-          pair(tr('values.none'), 'none'),
-        ]),
-      ]
+      [selectedOrNone(ctx, 'prompts.triggers', 'choices.selectedTraps')]
     );
     row('destroyable', 'props.destroyable', yn(e.destroyable), [
       query(tr('prompts.destroyable'), yesNo),
     ]);
+  }
 
-    // Detection and reveal.
-    rows.push(buildSectionLabel(tr('sections.detection')));
-    const dist = toNumber(trap.get('aura2_radius')) || toNumber(e.searchDist);
+  /**
+   * Adds the detection and reveal section.
+   *
+   * @param {object} ctx Card context.
+   */
+  function addDetectionRows(ctx) {
+    const { trap, e, tr, row, yesNo, yn, units } = ctx;
+    ctx.rows.push(buildSectionLabel(tr('sections.detection')));
+    const dist = toNumber$1(trap.get('aura2_radius')) || toNumber$1(e.searchDist);
     row('searchDist', 'props.searchDist', dist ? `${dist} ${units}` : '', [
       query(`${tr('prompts.searchDist')} (${units})`, null, dist || ''),
     ]);
@@ -25475,35 +25782,48 @@ const ItsaTrapMod = (() => {
     row('revealOpts', 'props.revealOpts', revealValue, [
       query(tr('prompts.revealActivate'), yesNo),
       query(tr('prompts.revealDetect'), yesNo),
-      query(
-        tr('prompts.revealLayer'),
-        REVEAL_LAYERS.map((l) => pair(tr(`layers.${l}`), l))
-      ),
+      revealLayerQuery(ctx),
     ]);
     const art = e.reveal?.art || [];
     row(
       'revealArt',
       'props.revealArt',
       art.length ? tr('values.artLinked', { count: art.length }) : tr('values.noArt'),
-      [
-        query(tr('prompts.revealArt'), [
-          pair(tr('choices.selectedTokens'), 'selected'),
-          pair(tr('values.none'), 'none'),
-        ]),
-      ]
+      [selectedOrNone(ctx, 'prompts.revealArt', 'choices.selectedTokens')]
     );
+  }
 
-    // Actions.
-    rows.push(buildSectionLabel(tr('sections.actions')));
+  /**
+   * Describes a TokenMod or API command action.
+   *
+   * @param {object} ctx Card context.
+   * @param {string} text Command text.
+   * @param {string} target Target.
+   * @param {string[]} tokens Chosen tokens.
+   * @param {string} when When it runs.
+   * @returns {string} Text, or '' without a command.
+   */
+  function actionText(ctx, text, target, tokens, when) {
+    if (!text) {
+      return '';
+    }
+    return `${text} → ${targetText(target, tokens, ctx.lang)}${whenSuffix(ctx, when)}`;
+  }
+
+  /**
+   * Adds the actions section.
+   *
+   * @param {object} ctx Card context.
+   */
+  function addActionRows(ctx) {
+    const { e, tr, row, status } = ctx;
+    ctx.rows.push(buildSectionLabel(tr('sections.actions')));
     const whenOptions = WHEN_LIST.map((w) => pair(tr(`when.${w}`), w));
-    const status = companionStatus();
     if (status.tokenMod || e.tokenMod) {
       row(
         'tokenMod',
         'props.tokenMod',
-        e.tokenMod
-          ? `${e.tokenMod} → ${targetText(e.tokenModTarget, e.tokenModTokens, lang)}${e.tokenModWhen && e.tokenModWhen !== 'always' ? ` (${tr(`when.${e.tokenModWhen}`)})` : ''}`
-          : '',
+        actionText(ctx, e.tokenMod, e.tokenModTarget, e.tokenModTokens, e.tokenModWhen),
         [
           query(tr('prompts.tokenMod'), null, e.tokenMod || ''),
           query(
@@ -25515,26 +25835,28 @@ const ItsaTrapMod = (() => {
       );
     }
     const apiText = Array.isArray(e.api) ? e.api.join(' ;; ') : e.api || '';
-    row(
-      'api',
-      'props.api',
-      apiText
-        ? `${apiText} → ${targetText(e.apiTarget, e.apiTokens, lang)}${e.apiWhen && e.apiWhen !== 'always' ? ` (${tr(`when.${e.apiWhen}`)})` : ''}`
-        : '',
-      [
-        query(tr('prompts.api')),
-        query(
-          tr('prompts.target'),
-          COMMAND_TARGETS.map((o) => pair(tr(`targets.${o}`), o))
-        ),
-        query(tr('prompts.when'), whenOptions),
-      ]
-    );
-    rows.push(`<div>${buildMuted(tr('hints.tokensTarget'))}</div>`);
+    row('api', 'props.api', actionText(ctx, apiText, e.apiTarget, e.apiTokens, e.apiWhen), [
+      query(tr('prompts.api')),
+      query(
+        tr('prompts.target'),
+        COMMAND_TARGETS.map((o) => pair(tr(`targets.${o}`), o))
+      ),
+      query(tr('prompts.when'), whenOptions),
+    ]);
+    ctx.rows.push(`<div>${buildMuted(tr('hints.tokensTarget'))}</div>`);
+  }
 
-    // Scenery.
-    rows.push(buildSectionLabel(tr('sections.scenery')));
-    rows.push(`<div>${buildMuted(tr('hints.scenery'))}</div>`);
+  /**
+   * Adds the scenery section.
+   *
+   * @param {object} ctx Card context.
+   */
+  function addSceneryRows(ctx) {
+    const { e, id, tr, rows, yesNo } = ctx;
+    rows.push(
+      buildSectionLabel(tr('sections.scenery')),
+      `<div>${buildMuted(tr('hints.scenery'))}</div>`
+    );
     (Array.isArray(e.scenery) ? e.scenery : []).forEach((a, i) => {
       const what = tr(`scenery.${a.op}`, {
         count: (a.tokens || []).length,
@@ -25550,146 +25872,237 @@ const ItsaTrapMod = (() => {
         )
       );
     });
-    rows.push(
-      `<div>${[
-        buildSecondaryButton(
-          tr('buttons.sceneryHide'),
-          `${COMMAND} scenery ${id} add${SEP}hide${SEP}${query(tr('prompts.sceneryReset'), yesNo)}`
-        ),
-        buildSecondaryButton(
-          tr('buttons.sceneryReveal'),
-          `${COMMAND} scenery ${id} add${SEP}reveal${SEP}${query(tr('prompts.sceneryReset'), yesNo)}${SEP}${query(
-            tr('prompts.revealLayer'),
-            REVEAL_LAYERS.map((l) => pair(tr(`layers.${l}`), l))
-          )}`
-        ),
-        buildSecondaryButton(
-          tr('buttons.scenerySide'),
-          `${COMMAND} scenery ${id} add${SEP}side${SEP}${query(tr('prompts.sceneryReset'), yesNo)}${SEP}${query(tr('prompts.side'), null, '2')}`
-        ),
-      ].join('')}</div>`
-    );
+    const add = `${COMMAND} scenery ${id} add${SEP}`;
+    const reset = query(tr('prompts.sceneryReset'), yesNo);
+    const side = query(tr('prompts.side'), null, '2');
+    const buttons = [
+      buildSecondaryButton(tr('buttons.sceneryHide'), `${add}hide${SEP}${reset}`),
+      buildSecondaryButton(
+        tr('buttons.sceneryReveal'),
+        `${add}reveal${SEP}${reset}${SEP}${revealLayerQuery(ctx)}`
+      ),
+      buildSecondaryButton(tr('buttons.scenerySide'), `${add}side${SEP}${reset}${SEP}${side}`),
+    ];
+    rows.push(`<div>${buttons.join('')}</div>`);
+  }
 
-    // Companions.
-    rows.push(buildSectionLabel(tr('sections.companions')));
+  /**
+   * Adds the Condition Tracker row.
+   *
+   * @param {object} ctx Card context.
+   */
+  function addConditionRow(ctx) {
+    const { e, tr, row, status } = ctx;
+    const c = e.condition;
+    let value = '';
+    if (c) {
+      const rounds = c.rounds ? tr('values.rounds', { n: c.rounds }) : tr('values.untilRemoved');
+      const whenKey = `when.${c.when || 'affected'}`;
+      value = `${c.name} • ${rounds} • ${tr(whenKey)}`;
+    }
+    row('condition', 'props.condition', value, [
+      query(tr('prompts.conditionName'), null, c?.name || ''),
+      query(tr('prompts.conditionRounds'), null, c?.rounds || ''),
+      query(
+        tr('prompts.when'),
+        WHEN_LIST.filter((w) => w !== 'always').map((w) => pair(tr(`when.${w}`), w))
+      ),
+    ]);
+    if (status.conditionTrackerNoApi) {
+      ctx.rows.push(buildProblem(tr('diagnostics.conditionNoApi', { mod: 'Condition Tracker' })));
+    }
+  }
+
+  /**
+   * Adds the Locksmith row.
+   *
+   * @param {object} ctx Card context.
+   */
+  function addLocksRow(ctx) {
+    const { e, tr, row } = ctx;
+    const locks = Array.isArray(e.locks) ? e.locks : [];
+    row(
+      'locks',
+      'props.locks',
+      locks.length
+        ? locks.map((l) => tr('values.lock', { margin: l.margin || 0 })).join(', ')
+        : tr('values.none'),
+      [
+        selectedOrNone(ctx, 'prompts.locks', 'choices.selectedLocks'),
+        query(tr('prompts.lockMargin'), null, '0'),
+      ]
+    );
+  }
+
+  /**
+   * Adds the Areas of Effect row.
+   *
+   * @param {object} ctx Card context.
+   */
+  function addAreaOfEffectRow(ctx) {
+    const { e, tr, row } = ctx;
+    const names =
+      typeof AreasOfEffect === 'undefined' ? [] : AreasOfEffect.getEffects().map((fxe) => fxe.name);
+    row('areaOfEffect', 'props.areaOfEffect', e.areaOfEffect?.name, [
+      query(tr('prompts.aoeName'), [
+        pair(tr('values.none'), 'none'),
+        ...names.map((n) => pair(n, n)),
+      ]),
+      query(tr('prompts.aoeDirection')),
+    ]);
+  }
+
+  /**
+   * Adds the KABOOM row.
+   *
+   * @param {object} ctx Card context.
+   */
+  function addKaboomRow(ctx) {
+    const { e, tr, row, yesNo } = ctx;
+    const k = e.kaboom;
+    let value = '';
+    if (k) {
+      const scatter = k.scatter ? ' scatter' : '';
+      value = `${k.power} ${k.radius} ${k.type || ''}${scatter}`;
+    }
+    row('kaboom', 'props.kaboom', value, [
+      query(tr('prompts.kaboomPower'), null, k?.power ?? ''),
+      query(tr('prompts.kaboomRadius'), null, k?.radius ?? ''),
+      query(tr('prompts.kaboomType'), null, k?.type ?? ''),
+      query(tr('prompts.kaboomScatter'), yesNo),
+    ]);
+  }
+
+  /**
+   * Adds the companions section: rows for the Mods installed or in use.
+   *
+   * @param {object} ctx Card context.
+   */
+  function addCompanionRows(ctx) {
+    const { e, tr, row, status } = ctx;
+    ctx.rows.push(buildSectionLabel(tr('sections.companions')));
     if (status.taskAutomation || e.task) {
       row('task', 'props.task', e.task?.name || '', [
         query(tr('prompts.task'), null, e.task?.name || ''),
       ]);
     }
     if (status.conditionTracker || status.conditionTrackerNoApi || e.condition) {
-      const c = e.condition;
-      row(
-        'condition',
-        'props.condition',
-        c
-          ? `${c.name} • ${c.rounds ? tr('values.rounds', { n: c.rounds }) : tr('values.untilRemoved')} • ${tr(`when.${c.when || 'affected'}`)}`
-          : '',
-        [
-          query(tr('prompts.conditionName'), null, c?.name || ''),
-          query(tr('prompts.conditionRounds'), null, c?.rounds || ''),
-          query(
-            tr('prompts.when'),
-            WHEN_LIST.filter((w) => w !== 'always').map((w) => pair(tr(`when.${w}`), w))
-          ),
-        ]
-      );
-      if (status.conditionTrackerNoApi) {
-        rows.push(buildProblem(tr('diagnostics.conditionNoApi', { mod: 'Condition Tracker' })));
-      }
+      addConditionRow(ctx);
     }
     if (status.locksmith || e.locks) {
-      const locks = Array.isArray(e.locks) ? e.locks : [];
-      row(
-        'locks',
-        'props.locks',
-        locks.length
-          ? locks.map((l) => tr('values.lock', { margin: l.margin || 0 })).join(', ')
-          : tr('values.none'),
-        [
-          query(tr('prompts.locks'), [
-            pair(tr('choices.selectedLocks'), 'selected'),
-            pair(tr('values.none'), 'none'),
-          ]),
-          query(tr('prompts.lockMargin'), null, '0'),
-        ]
-      );
+      addLocksRow(ctx);
     }
     if (typeof AreasOfEffect !== 'undefined' || e.areaOfEffect) {
-      const names =
-        typeof AreasOfEffect !== 'undefined'
-          ? AreasOfEffect.getEffects().map((fxe) => fxe.name)
-          : [];
-      row('areaOfEffect', 'props.areaOfEffect', e.areaOfEffect?.name, [
-        query(tr('prompts.aoeName'), [
-          pair(tr('values.none'), 'none'),
-          ...names.map((n) => pair(n, n)),
-        ]),
-        query(tr('prompts.aoeDirection')),
-      ]);
+      addAreaOfEffectRow(ctx);
     }
     if (typeof KABOOM !== 'undefined' || e.kaboom) {
-      const k = e.kaboom;
-      row(
-        'kaboom',
-        'props.kaboom',
-        k ? `${k.power} ${k.radius} ${k.type || ''}${k.scatter ? ' scatter' : ''}` : '',
-        [
-          query(tr('prompts.kaboomPower'), null, k?.power ?? ''),
-          query(tr('prompts.kaboomRadius'), null, k?.radius ?? ''),
-          query(tr('prompts.kaboomType'), null, k?.type ?? ''),
-          query(tr('prompts.kaboomScatter'), yesNo),
-        ]
+      addKaboomRow(ctx);
+    }
+  }
+
+  /**
+   * Builds the query for one theme property.
+   *
+   * @param {object} item Theme property.
+   * @returns {string} Query.
+   */
+  function themeQuery(item) {
+    const prompt = `${item.name} ${item.desc || ''}`;
+    if (!item.options) {
+      return query(prompt);
+    }
+    return query(
+      prompt,
+      item.options.map((o) => decodeEntities(String(o)))
+    );
+  }
+
+  /**
+   * Adds the theme's section.
+   *
+   * @param {object} ctx Card context.
+   */
+  function addThemeRows(ctx) {
+    const { trap, id, tr, rows } = ctx;
+    const theme = getTheme();
+    if (typeof theme?.getThemeProperties !== 'function') {
+      return;
+    }
+    let props = [];
+    try {
+      props = theme.getThemeProperties(trap) || [];
+    } catch (err) {
+      rows.push(
+        buildProblem(
+          tr('diagnostics.themeFailed', { theme: theme.name, error: err?.message || String(err) })
+        )
       );
     }
-
-    // Theme.
-    const theme = getTheme();
-    if (theme && typeof theme.getThemeProperties === 'function') {
-      let props = [];
-      try {
-        props = theme.getThemeProperties(trap) || [];
-      } catch (err) {
-        rows.push(
-          buildProblem(
-            tr('diagnostics.themeFailed', { theme: theme.name, error: err?.message || String(err) })
-          )
-        );
-      }
-      if (props.length) {
-        rows.push(buildSectionLabel(tr('sections.theme', { theme: theme.name })));
-        for (const prop of props) {
-          const params = (prop.properties || [prop]).map((item) =>
-            item.options
-              ? query(
-                  `${item.name} ${item.desc || ''}`,
-                  item.options.map((o) => decodeEntities(String(o)))
-                )
-              : query(`${item.name} ${item.desc || ''}`)
-          );
-          const button = buildSecondaryButton(prop.name, propCommand(id, prop.id, params, 'theme'));
-          rows.push(
-            buildPropertyRow(
-              '',
-              `<span title="${escapeHtml(prop.desc || '')}">${toText(prop.value) || '-'}</span>`,
-              button
-            )
-          );
-        }
-      }
+    if (!props.length) {
+      return;
     }
+    rows.push(buildSectionLabel(tr('sections.theme', { theme: theme.name })));
+    for (const prop of props) {
+      const params = (prop.properties || [prop]).map(themeQuery);
+      const button = buildSecondaryButton(prop.name, propCommand(id, prop.id, params, 'theme'));
+      rows.push(
+        buildPropertyRow(
+          '',
+          `<span title="${escapeHtml(prop.desc || '')}">${toText(prop.value) || '-'}</span>`,
+          button
+        )
+      );
+    }
+  }
+
+  /**
+   * Builds the TrapMaker card body for a trap.
+   *
+   * @param {object} trap Trap token.
+   * @returns {string} HTML.
+   */
+  function buildTrapMaker(trap) {
+    const lang = getLang();
+    const tr = (key, vars) => t(key, lang, vars);
+    const parsed = parseConfig(trap);
+    const id = trap.id;
+    const rows = [];
+    const ctx = {
+      trap,
+      id,
+      lang,
+      tr,
+      rows,
+      e: readConfig(trap).config,
+      units: getObj('page', trap.get('_pageid'))?.get('scale_units') || 'ft',
+      status: companionStatus(),
+      yesNo: [tr('choices.yes'), tr('choices.no')],
+      yn: (v) => (v ? tr('choices.yes') : tr('choices.no')),
+      row: (prop, labelKey, value, queries) => {
+        const button = buildSecondaryButton(tr(labelKey), propCommand(id, prop, queries));
+        rows.push(buildPropertyRow('', escapeHtml(toText(value) || '-'), button));
+      },
+    };
+
+    addStateRows(ctx, parsed);
+    addCoreRows(ctx);
+    addTriggerRows(ctx);
+    addActivationRows(ctx);
+    addDetectionRows(ctx);
+    addActionRows(ctx);
+    addSceneryRows(ctx);
+    addCompanionRows(ctx);
+    addThemeRows(ctx);
 
     // Tools.
-    rows.push(buildDivider());
-    rows.push(
-      `<div style="text-align:center">${[
-        buildButton(tr('buttons.activate'), `${COMMAND} activate ${id}`),
-        buildButton(tr('buttons.rearm'), `${COMMAND} rearm ${id}`),
-        buildSecondaryButton(tr('buttons.resetDetection'), `${COMMAND} reset ${id}`),
-        buildSecondaryButton(tr('buttons.refresh'), `${COMMAND} trapmaker ${id}`),
-        buildSecondaryButton(tr('buttons.menu'), COMMAND),
-      ].join('')}</div>`
-    );
+    const tools = [
+      buildButton(tr('buttons.activate'), `${COMMAND} activate ${id}`),
+      buildButton(tr('buttons.rearm'), `${COMMAND} rearm ${id}`),
+      buildSecondaryButton(tr('buttons.resetDetection'), `${COMMAND} reset ${id}`),
+      buildSecondaryButton(tr('buttons.refresh'), `${COMMAND} trapmaker ${id}`),
+      buildSecondaryButton(tr('buttons.menu'), COMMAND),
+    ];
+    rows.push(buildDivider(), `<div style="text-align:center">${tools.join('')}</div>`);
     return rows.join('');
   }
 
@@ -25731,6 +26144,359 @@ const ItsaTrapMod = (() => {
   }
 
   /**
+   * Returns the IDs of the selected tokens other than the trap.
+   *
+   * @param {object} c Change context.
+   * @returns {string[]} Token IDs.
+   */
+  function otherTokens(c) {
+    return c.selected
+      .filter((o) => o?.get('_type') === 'graphic')
+      .map((o) => o.id)
+      .filter((tid) => tid !== c.trap.id);
+  }
+
+  /**
+   * Reads a number that may be blank but not negative.
+   *
+   * @param {object} c Change context.
+   * @param {*} raw Raw value.
+   * @returns {number|null} Number, or null when blank or not a number.
+   */
+  function optionalNumber(c, raw) {
+    const n = toNumber$1(raw);
+    if (toText(raw) && (n === null || n < 0)) {
+      c.problems.push({ key: 'problems.notANumber', vars: { value: raw } });
+    }
+    return n;
+  }
+
+  /**
+   * Reads an optional "x,y" vector.
+   *
+   * @param {object} c Change context.
+   * @param {*} raw Raw value.
+   * @returns {number[]|null} Vector, or null.
+   */
+  function optionalVector(c, raw) {
+    const v = parseVector(raw);
+    if (toText(raw) && !v) {
+      c.problems.push({ key: 'problems.badVector', vars: { value: raw } });
+    }
+    return v;
+  }
+
+  /**
+   * Reads a "when" choice.
+   *
+   * @param {*} raw Raw value.
+   * @param {string} fallback Value when it is not a choice.
+   * @returns {string} When.
+   */
+  function whenChoice(raw, fallback) {
+    return WHEN_LIST.includes(toText(raw)) ? toText(raw) : fallback;
+  }
+
+  /**
+   * Sets the target, chosen tokens and "when" of a TokenMod or API action.
+   *
+   * @param {object} c Change context.
+   * @param {string} prefix tokenMod or api.
+   * @param {string[]} targets Allowed targets.
+   */
+  function setActionTarget(c, prefix, targets) {
+    const { e, params } = c;
+    const target = choice(params[1]) || 'victims';
+    e[`${prefix}Target`] = targets.includes(target) ? target : 'victims';
+    e[`${prefix}When`] = whenChoice(params[2], 'always');
+    if (e[`${prefix}Target`] === 'tokens') {
+      e[`${prefix}Tokens`] = otherTokens(c);
+      if (!e[`${prefix}Tokens`].length) {
+        c.problems.push({ key: 'problems.selectTokens' });
+      }
+    } else {
+      e[`${prefix}Tokens`] = undefined;
+    }
+    if (e[`${prefix}Target`] !== 'victims' && e[`${prefix}When`] !== 'always') {
+      c.problems.push({ key: 'problems.whenNeedsTargets' });
+    }
+  }
+
+  /**
+   * Sets a text property, removing it when blank.
+   *
+   * @param {object} c Change context.
+   */
+  function setText(c) {
+    c.e[c.prop] = c.p0 || undefined;
+  }
+
+  /**
+   * Sets a yes/no property.
+   *
+   * @param {object} c Change context.
+   */
+  function setYesNo(c) {
+    c.e[c.prop] = isYes(c.p0, c.lang);
+  }
+
+  /**
+   * Sets the trigger: the trap's own area (rectangle or circle), selected
+   * lines, or none.
+   *
+   * @param {object} c Change context.
+   */
+  function setTriggerPaths(c) {
+    const { e, tokenChanges } = c;
+    const value = choice(c.p0);
+    if (value === 'selectedlines') {
+      const check = checkTriggerSelection(c.trap, c.selected);
+      c.problems.push(...check.problems);
+      if (check.ids.length && !check.problems.length) {
+        e.triggerPaths = check.ids;
+        tokenChanges.aura1_square = false;
+      }
+    } else if (value === 'none') {
+      e.triggerPaths = 'none';
+      tokenChanges.aura1_square = false;
+    } else {
+      e.triggerPaths = undefined;
+      tokenChanges.aura1_square = value !== 'selfcircle';
+    }
+  }
+
+  /**
+   * Sets the activation area: the trap itself, a burst or selected shapes.
+   *
+   * @param {object} c Change context.
+   */
+  function setEffectShape(c) {
+    const { e, tokenChanges } = c;
+    const value = choice(c.p0);
+    if (value === 'self') {
+      e.effectShape = 'self';
+      tokenChanges.aura1_radius = '';
+    } else if (value === 'burst') {
+      e.effectShape = 'burst';
+      tokenChanges.aura1_radius = toNumber$1(c.trap.get('aura1_radius')) || 10;
+    } else if (value === 'selectedshapes') {
+      const check = checkAreaSelection(c.trap, c.selected);
+      c.problems.push(...check.problems);
+      if (check.ids.length && !check.problems.length) {
+        e.effectShape = check.ids;
+        tokenChanges.aura1_radius = '';
+      }
+    } else {
+      c.problems.push({ key: 'problems.badChoice', vars: { value: c.p0 } });
+    }
+  }
+
+  /**
+   * Sets the reveal options.
+   *
+   * @param {object} c Change context.
+   */
+  function setRevealOpts(c) {
+    const { e, params } = c;
+    const onActivate = isYes(params[0], c.lang);
+    const onDetect = isYes(params[1], c.lang);
+    const layer = REVEAL_LAYERS.includes(choice(params[2])) ? choice(params[2]) : 'map';
+    c.tokenChanges[`status_${MARKER.REVEAL_ON_ACTIVATE}`] = onActivate;
+    e.revealWhenSpotted = onDetect;
+    e.revealLayer = layer;
+    if (e.reveal) {
+      e.reveal = { ...e.reveal, onActivate, onDetect, layer };
+    }
+  }
+
+  /**
+   * Links the selected tokens as reveal artwork, or unlinks it.
+   *
+   * @param {object} c Change context.
+   */
+  function setRevealArt(c) {
+    const { e, trap, tokenChanges } = c;
+    if (choice(c.p0) === 'selected') {
+      const art = otherTokens(c);
+      if (!art.length) {
+        c.problems.push({ key: 'problems.selectTokens' });
+      }
+      e.reveal = {
+        ...e.reveal,
+        art,
+        onActivate: !!(trap.get(`status_${MARKER.REVEAL_ON_ACTIVATE}`) || e.reveal?.onActivate),
+        onDetect: !!(e.revealWhenSpotted || e.reveal?.onDetect),
+        layer: e.reveal?.layer || e.revealLayer || 'map',
+      };
+      // Artwork does the revealing, so the trap token itself stays armed.
+      tokenChanges[`status_${MARKER.REVEAL_ON_ACTIVATE}`] = false;
+      e.revealWhenSpotted = false;
+    } else if (e.reveal) {
+      const { onActivate, onDetect } = e.reveal;
+      if (onActivate) {
+        tokenChanges[`status_${MARKER.REVEAL_ON_ACTIVATE}`] = true;
+      }
+      e.revealWhenSpotted = !!onDetect;
+      e.reveal = undefined;
+    }
+  }
+
+  /**
+   * Links the selected doors and windows as locks, or unlinks them.
+   *
+   * @param {object} c Change context.
+   */
+  function setLocks(c) {
+    const { e, params } = c;
+    if (choice(c.p0) !== 'selected') {
+      e.locks = undefined;
+      return;
+    }
+    const locks = c.selected
+      .filter((o) => ['door', 'window'].includes(o?.get('_type')))
+      .map((o) => o.id);
+    if (!locks.length) {
+      c.problems.push({ key: 'problems.selectLocks' });
+    }
+    const margin = Math.max(0, toNumber$1(params[1]) ?? 0);
+    const kept = (e.locks || []).filter((l) => !locks.includes(l.id));
+    e.locks = [...kept, ...locks.map((lid) => ({ id: lid, margin }))];
+  }
+
+  /**
+   * Sets the KABOOM options, or removes them.
+   *
+   * @param {object} c Change context.
+   */
+  function setKaboom(c) {
+    const { params } = c;
+    if (!c.p0) {
+      c.e.kaboom = undefined;
+      return;
+    }
+    const power = toNumber$1(params[0]);
+    const radius = toNumber$1(params[1]);
+    if (power === null || radius === null) {
+      c.problems.push({ key: 'problems.notANumber', vars: { value: `${params[0]} ${params[1]}` } });
+    }
+    c.e.kaboom = {
+      power,
+      radius,
+      type: toText(params[2]) || undefined,
+      scatter: isYes(params[3], c.lang),
+    };
+  }
+
+  // One function per TrapMaker property. Each reads the change context
+  // ({trap, prop, params, p0, selected, lang, e, problems, tokenChanges}) and
+  // changes the settings (e) or the token (tokenChanges), or adds problems.
+  const PROPERTY_SETTERS = new Map(
+    Object.entries({
+      name: (c) => {
+        c.tokenChanges.name = c.p0;
+      },
+      type: setText,
+      message: setText,
+      notes: setText,
+      detectMessage: setText,
+      disabled: (c) => {
+        c.tokenChanges[`status_${MARKER.DISABLED}`] = isYes(c.p0, c.lang);
+        delete getState$5().disarmed[c.trap.id];
+      },
+      gmOnly: setYesNo,
+      destroyable: setYesNo,
+      flying: (c) => {
+        c.tokenChanges[`status_${MARKER.FLYING}`] = isYes(c.p0, c.lang);
+      },
+      delay: (c) => {
+        c.e.delay = optionalNumber(c, c.p0) || undefined;
+      },
+      stopAt: (c) => {
+        if (!['center', 'edge', 'none'].includes(choice(c.p0))) {
+          c.problems.push({ key: 'problems.badChoice', vars: { value: c.p0 } });
+        }
+        c.e.stopAt = choice(c.p0);
+      },
+      triggerPaths: setTriggerPaths,
+      ignores: (c) => {
+        const selectedOnes = choice(c.p0) === 'selected';
+        c.e.ignores = selectedOnes ? otherTokens(c) : undefined;
+        if (selectedOnes && !c.e.ignores.length) {
+          c.problems.push({ key: 'problems.selectTokens' });
+        }
+      },
+      effectShape: setEffectShape,
+      effectDistance: (c) => {
+        const n = toNumber$1(c.p0);
+        if (n === null || n <= 0) {
+          c.problems.push({ key: 'problems.notANumber', vars: { value: c.p0 } });
+        } else {
+          c.tokenChanges.aura1_radius = n;
+        }
+      },
+      fx: (c) => {
+        if (!c.p0) {
+          c.e.fx = undefined;
+          return;
+        }
+        const offset = optionalVector(c, c.params[1]);
+        const direction = optionalVector(c, c.params[2]);
+        c.e.fx = { name: c.p0, offset, direction };
+      },
+      sound: (c) => {
+        c.e.sound = !c.p0 || choice(c.p0) === 'none' ? undefined : decodeEntities(c.p0);
+      },
+      triggers: (c) => {
+        if (choice(c.p0) !== 'selected') {
+          c.e.triggers = undefined;
+          return;
+        }
+        const ids = otherTokens(c).filter((tid) => isTrap(getObj('graphic', tid)));
+        if (!ids.length) {
+          c.problems.push({ key: 'problems.selectTraps' });
+        }
+        c.e.triggers = ids;
+      },
+      searchDist: (c) => {
+        c.tokenChanges.aura2_radius = optionalNumber(c, c.p0) || '';
+      },
+      revealOpts: setRevealOpts,
+      revealArt: setRevealArt,
+      tokenMod: (c) => {
+        c.e.tokenMod = c.p0 || undefined;
+        setActionTarget(c, 'tokenMod', TOKENMOD_TARGETS);
+      },
+      api: (c) => {
+        c.e.api = c.p0
+          ? c.p0
+              .split(';;')
+              .map((cmd) => cmd.trim())
+              .filter(Boolean)
+          : undefined;
+        setActionTarget(c, 'api', COMMAND_TARGETS);
+      },
+      task: (c) => {
+        c.e.task = c.p0 ? { ...c.e.task, name: c.p0 } : undefined;
+      },
+      condition: (c) => {
+        const rounds = optionalNumber(c, c.params[1]);
+        const when = whenChoice(c.params[2], 'affected');
+        c.e.condition = c.p0 ? { name: c.p0, rounds: rounds || undefined, when } : undefined;
+      },
+      locks: setLocks,
+      areaOfEffect: (c) => {
+        if (!c.p0 || choice(c.p0) === 'none') {
+          c.e.areaOfEffect = undefined;
+          return;
+        }
+        const direction = optionalVector(c, c.params[1]);
+        c.e.areaOfEffect = { name: c.p0, direction };
+      },
+      kaboom: setKaboom,
+    })
+  );
+
+  /**
    * Changes one core property of a trap.
    *
    * @param {object} trap Trap token.
@@ -25740,303 +26506,102 @@ const ItsaTrapMod = (() => {
    * @returns {{ok: boolean, problems?: object[], fields?: string[]}} Result.
    */
   function setProperty(trap, prop, params, selected) {
-    const lang = getLang();
     const parsed = parseConfig(trap);
     if (!parsed.ok && !['name', 'disabled', 'flying'].includes(prop)) {
       return { ok: false, problems: [{ key: 'config.fixFirst' }] };
     }
-    const e = { ...parsed.config };
-    const p0 = toText(params[0]);
-    const tokenSet = (objs) => objs.filter((o) => o?.get('_type') === 'graphic').map((o) => o.id);
-    const problems = [];
-    const tokenChanges = {};
-
-    switch (prop) {
-      case 'name':
-        tokenChanges.name = p0;
-        break;
-      case 'type':
-      case 'message':
-      case 'notes':
-      case 'detectMessage':
-        e[prop] = p0 || undefined;
-        break;
-      case 'disabled':
-        tokenChanges[`status_${MARKER.DISABLED}`] = isYes(p0, lang);
-        delete getState().disarmed[trap.id];
-        break;
-      case 'gmOnly':
-      case 'destroyable':
-        e[prop] = isYes(p0, lang);
-        break;
-      case 'flying':
-        tokenChanges[`status_${MARKER.FLYING}`] = isYes(p0, lang);
-        break;
-      case 'delay': {
-        const n = toNumber(p0);
-        if (p0 && (n === null || n < 0)) {
-          problems.push({ key: 'problems.notANumber', vars: { value: p0 } });
-        }
-        e.delay = n || undefined;
-        break;
-      }
-      case 'stopAt':
-        if (!['center', 'edge', 'none'].includes(choice(p0))) {
-          problems.push({ key: 'problems.badChoice', vars: { value: p0 } });
-        }
-        e.stopAt = choice(p0);
-        break;
-      case 'triggerPaths': {
-        const c = choice(p0);
-        if (c === 'selectedlines') {
-          const check = checkTriggerSelection(trap, selected);
-          problems.push(...check.problems);
-          if (check.ids.length && !check.problems.length) {
-            e.triggerPaths = check.ids;
-            tokenChanges.aura1_square = false;
-          }
-        } else if (c === 'none') {
-          e.triggerPaths = 'none';
-          tokenChanges.aura1_square = false;
-        } else {
-          e.triggerPaths = undefined;
-          tokenChanges.aura1_square = c !== 'selfcircle';
-        }
-        break;
-      }
-      case 'ignores':
-        e.ignores =
-          choice(p0) === 'selected'
-            ? tokenSet(selected).filter((tid) => tid !== trap.id)
-            : undefined;
-        if (choice(p0) === 'selected' && !e.ignores.length) {
-          problems.push({ key: 'problems.selectTokens' });
-        }
-        break;
-      case 'effectShape': {
-        const c = choice(p0);
-        if (c === 'self') {
-          e.effectShape = 'self';
-          tokenChanges.aura1_radius = '';
-        } else if (c === 'burst') {
-          e.effectShape = 'burst';
-          tokenChanges.aura1_radius = toNumber(trap.get('aura1_radius')) || 10;
-        } else if (c === 'selectedshapes') {
-          const check = checkAreaSelection(trap, selected);
-          problems.push(...check.problems);
-          if (check.ids.length && !check.problems.length) {
-            e.effectShape = check.ids;
-            tokenChanges.aura1_radius = '';
-          }
-        } else {
-          problems.push({ key: 'problems.badChoice', vars: { value: p0 } });
-        }
-        break;
-      }
-      case 'effectDistance': {
-        const n = toNumber(p0);
-        if (n === null || n <= 0) {
-          problems.push({ key: 'problems.notANumber', vars: { value: p0 } });
-        } else {
-          tokenChanges.aura1_radius = n;
-        }
-        break;
-      }
-      case 'fx':
-        if (p0) {
-          const offset = parseVector(params[1]);
-          const direction = parseVector(params[2]);
-          if (toText(params[1]) && !offset) {
-            problems.push({ key: 'problems.badVector', vars: { value: params[1] } });
-          }
-          if (toText(params[2]) && !direction) {
-            problems.push({ key: 'problems.badVector', vars: { value: params[2] } });
-          }
-          e.fx = { name: p0, offset, direction };
-        } else {
-          e.fx = undefined;
-        }
-        break;
-      case 'sound':
-        e.sound = !p0 || choice(p0) === 'none' ? undefined : decodeEntities(p0);
-        break;
-      case 'triggers':
-        if (choice(p0) === 'selected') {
-          const ids = tokenSet(selected).filter(
-            (tid) => tid !== trap.id && isTrap(getObj('graphic', tid))
-          );
-          if (!ids.length) {
-            problems.push({ key: 'problems.selectTraps' });
-          }
-          e.triggers = ids;
-        } else {
-          e.triggers = undefined;
-        }
-        break;
-      case 'searchDist': {
-        const n = toNumber(p0);
-        if (p0 && (n === null || n < 0)) {
-          problems.push({ key: 'problems.notANumber', vars: { value: p0 } });
-        }
-        tokenChanges.aura2_radius = n || '';
-        break;
-      }
-      case 'revealOpts': {
-        const onActivate = isYes(params[0], lang);
-        const onDetect = isYes(params[1], lang);
-        const layer = REVEAL_LAYERS.includes(choice(params[2])) ? choice(params[2]) : 'map';
-        tokenChanges[`status_${MARKER.REVEAL_ON_ACTIVATE}`] = onActivate;
-        e.revealWhenSpotted = onDetect;
-        e.revealLayer = layer;
-        if (e.reveal) {
-          e.reveal = { ...e.reveal, onActivate, onDetect, layer };
-        }
-        break;
-      }
-      case 'revealArt':
-        if (choice(p0) === 'selected') {
-          const art = tokenSet(selected).filter((tid) => tid !== trap.id);
-          if (!art.length) {
-            problems.push({ key: 'problems.selectTokens' });
-          }
-          e.reveal = {
-            ...(e.reveal || {}),
-            art,
-            onActivate: !!(trap.get(`status_${MARKER.REVEAL_ON_ACTIVATE}`) || e.reveal?.onActivate),
-            onDetect: !!(e.revealWhenSpotted || e.reveal?.onDetect),
-            layer: e.reveal?.layer || e.revealLayer || 'map',
-          };
-          // Artwork does the revealing, so the trap token itself stays armed.
-          tokenChanges[`status_${MARKER.REVEAL_ON_ACTIVATE}`] = false;
-          e.revealWhenSpotted = false;
-        } else if (e.reveal) {
-          const { art, ...rest } = e.reveal;
-          if (rest.onActivate) {
-            tokenChanges[`status_${MARKER.REVEAL_ON_ACTIVATE}`] = true;
-          }
-          e.revealWhenSpotted = !!rest.onDetect;
-          e.reveal = undefined;
-        }
-        break;
-      case 'tokenMod': {
-        e.tokenMod = p0 || undefined;
-        const target = choice(params[1]) || 'victims';
-        e.tokenModTarget = TOKENMOD_TARGETS.includes(target) ? target : 'victims';
-        e.tokenModWhen = WHEN_LIST.includes(toText(params[2])) ? toText(params[2]) : 'always';
-        if (e.tokenModTarget === 'tokens') {
-          e.tokenModTokens = tokenSet(selected).filter((tid) => tid !== trap.id);
-          if (!e.tokenModTokens.length) {
-            problems.push({ key: 'problems.selectTokens' });
-          }
-        } else {
-          e.tokenModTokens = undefined;
-        }
-        if (e.tokenModTarget !== 'victims' && e.tokenModWhen !== 'always') {
-          problems.push({ key: 'problems.whenNeedsTargets' });
-        }
-        break;
-      }
-      case 'api': {
-        e.api = p0
-          ? p0
-              .split(';;')
-              .map((c) => c.trim())
-              .filter(Boolean)
-          : undefined;
-        const target = choice(params[1]) || 'victims';
-        e.apiTarget = COMMAND_TARGETS.includes(target) ? target : 'victims';
-        e.apiWhen = WHEN_LIST.includes(toText(params[2])) ? toText(params[2]) : 'always';
-        if (e.apiTarget === 'tokens') {
-          e.apiTokens = tokenSet(selected).filter((tid) => tid !== trap.id);
-          if (!e.apiTokens.length) {
-            problems.push({ key: 'problems.selectTokens' });
-          }
-        } else {
-          e.apiTokens = undefined;
-        }
-        if (e.apiTarget !== 'victims' && e.apiWhen !== 'always') {
-          problems.push({ key: 'problems.whenNeedsTargets' });
-        }
-        break;
-      }
-      case 'task':
-        e.task = p0 ? { ...(e.task || {}), name: p0 } : undefined;
-        break;
-      case 'condition': {
-        const rounds = toNumber(params[1]);
-        if (toText(params[1]) && (rounds === null || rounds < 0)) {
-          problems.push({ key: 'problems.notANumber', vars: { value: params[1] } });
-        }
-        const when = WHEN_LIST.includes(toText(params[2])) ? toText(params[2]) : 'affected';
-        e.condition = p0 ? { name: p0, rounds: rounds || undefined, when } : undefined;
-        break;
-      }
-      case 'locks': {
-        if (choice(p0) === 'selected') {
-          const locks = selected
-            .filter((o) => ['door', 'window'].includes(o?.get('_type')))
-            .map((o) => o.id);
-          if (!locks.length) {
-            problems.push({ key: 'problems.selectLocks' });
-          }
-          const margin = Math.max(0, toNumber(params[1]) ?? 0);
-          const kept = (e.locks || []).filter((l) => !locks.includes(l.id));
-          e.locks = [...kept, ...locks.map((lid) => ({ id: lid, margin }))];
-        } else {
-          e.locks = undefined;
-        }
-        break;
-      }
-      case 'areaOfEffect':
-        if (p0 && choice(p0) !== 'none') {
-          const direction = parseVector(params[1]);
-          if (toText(params[1]) && !direction) {
-            problems.push({ key: 'problems.badVector', vars: { value: params[1] } });
-          }
-          e.areaOfEffect = { name: p0, direction };
-        } else {
-          e.areaOfEffect = undefined;
-        }
-        break;
-      case 'kaboom':
-        if (p0) {
-          const power = toNumber(params[0]);
-          const radius = toNumber(params[1]);
-          if (power === null || radius === null) {
-            problems.push({
-              key: 'problems.notANumber',
-              vars: { value: `${params[0]} ${params[1]}` },
-            });
-          }
-          e.kaboom = {
-            power,
-            radius,
-            type: toText(params[2]) || undefined,
-            scatter: isYes(params[3], lang),
-          };
-        } else {
-          e.kaboom = undefined;
-        }
-        break;
-      default:
-        return { ok: false, problems: [{ key: 'problems.unknownProperty', vars: { prop } }] };
+    if (!PROPERTY_SETTERS.has(prop)) {
+      return { ok: false, problems: [{ key: 'problems.unknownProperty', vars: { prop } }] };
     }
+    const c = {
+      trap,
+      prop,
+      params,
+      p0: toText(params[0]),
+      selected,
+      lang: getLang(),
+      e: { ...parsed.config },
+      problems: [],
+      tokenChanges: {},
+    };
+    PROPERTY_SETTERS.get(prop)(c);
 
-    if (problems.length) {
-      return { ok: false, problems };
+    if (c.problems.length) {
+      return { ok: false, problems: c.problems };
     }
-    const saved = writeConfig(trap, e);
+    const saved = writeConfig(trap, c.e);
     if (!saved.ok) {
       return { ok: false, fields: saved.fields };
     }
-    if (Object.keys(tokenChanges).length) {
-      trap.set(tokenChanges);
+    if (Object.keys(c.tokenChanges).length) {
+      trap.set(c.tokenChanges);
     }
     return { ok: true };
   }
 
   /**
-   * Changes a scenery action list.
+   * A "not one of the choices" problem.
+   *
+   * @param {string} value What the GM typed.
+   * @returns {object} Problem.
+   */
+  function badChoice(value) {
+    return { key: 'problems.badChoice', vars: { value } };
+  }
+
+  /**
+   * Removes one scenery action by its index.
+   *
+   * @param {object[]} list Scenery actions, changed in place.
+   * @param {string} index Index typed by the GM.
+   * @returns {object|null} A problem, or null.
+   */
+  function removeSceneryAction(list, index) {
+    const i = toNumber$1(index);
+    if (i === null || i < 0 || i >= list.length) {
+      return badChoice(index);
+    }
+    list.splice(i, 1);
+    return null;
+  }
+
+  /**
+   * Adds a scenery action for the selected tokens.
+   *
+   * @param {object[]} list Scenery actions, changed in place.
+   * @param {object} trap Trap token.
+   * @param {string[]} params ['add', op, reset, layer|side].
+   * @param {object[]} selected Selected objects.
+   * @param {string} lang Language code.
+   * @returns {object|null} A problem, or null.
+   */
+  function addSceneryAction(list, trap, params, selected, lang) {
+    const op = choice(params[1]);
+    const tokens = selected
+      .filter((o) => o?.get('_type') === 'graphic' && o.id !== trap.id && !isTrap(o))
+      .map((o) => o.id);
+    if (!tokens.length) {
+      return { key: 'problems.selectTokens' };
+    }
+    const action = { op, tokens, reset: isYes(params[2], lang) };
+    if (op === 'reveal') {
+      const layer = choice(params[3]);
+      action.layer = REVEAL_LAYERS.includes(layer) ? layer : 'map';
+    } else if (op === 'side') {
+      const side = toNumber$1(params[3]);
+      if (side === null || side < 1) {
+        return { key: 'problems.notANumber', vars: { value: params[3] } };
+      }
+      action.side = Math.round(side);
+    } else if (op !== 'hide') {
+      return badChoice(params[1]);
+    }
+    list.push(action);
+    return null;
+  }
+
+  /**
+   * Changes the trap's scenery actions.
    *
    * @param {object} trap Trap token.
    * @param {string[]} params ['add', op, reset, layer|side] or ['remove', index].
@@ -26052,38 +26617,16 @@ const ItsaTrapMod = (() => {
     const e = { ...parsed.config };
     const list = Array.isArray(e.scenery) ? [...e.scenery] : [];
     const verb = choice(params[0]);
+    let problem = null;
     if (verb === 'remove') {
-      const i = toNumber(params[1]);
-      if (i === null || i < 0 || i >= list.length) {
-        return { ok: false, problems: [{ key: 'problems.badChoice', vars: { value: params[1] } }] };
-      }
-      list.splice(i, 1);
+      problem = removeSceneryAction(list, params[1]);
     } else if (verb === 'add') {
-      const op = choice(params[1]);
-      const tokens = selected
-        .filter((o) => o?.get('_type') === 'graphic' && o.id !== trap.id && !isTrap(o))
-        .map((o) => o.id);
-      if (!tokens.length) {
-        return { ok: false, problems: [{ key: 'problems.selectTokens' }] };
-      }
-      const action = { op, tokens, reset: isYes(params[2], lang) };
-      if (op === 'reveal') {
-        action.layer = REVEAL_LAYERS.includes(choice(params[3])) ? choice(params[3]) : 'map';
-      } else if (op === 'side') {
-        const side = toNumber(params[3]);
-        if (side === null || side < 1) {
-          return {
-            ok: false,
-            problems: [{ key: 'problems.notANumber', vars: { value: params[3] } }],
-          };
-        }
-        action.side = Math.round(side);
-      } else if (op !== 'hide') {
-        return { ok: false, problems: [{ key: 'problems.badChoice', vars: { value: params[1] } }] };
-      }
-      list.push(action);
+      problem = addSceneryAction(list, trap, params, selected, lang);
     } else {
-      return { ok: false, problems: [{ key: 'problems.badChoice', vars: { value: params[0] } }] };
+      problem = badChoice(params[0]);
+    }
+    if (problem) {
+      return { ok: false, problems: [problem] };
     }
     e.scenery = list.length ? list : undefined;
     const saved = writeConfig(trap, e);
@@ -26317,10 +26860,11 @@ const ItsaTrapMod = (() => {
     });
     if (!result.ok) {
       if (result.reason === 'deleted') {
+        const recreate = buildButton(t('buttons.recreate', lang), `${COMMAND} recreate ${ref}`);
         whisper(
           msg.playerid,
           t('titles.rearm', lang),
-          `<div>${t('messages.trapDeleted', lang)}</div>${buildButton(t('buttons.recreate', lang), `${COMMAND} recreate ${ref}`)}`
+          `<div>${t('messages.trapDeleted', lang)}</div>${recreate}`
         );
       } else {
         whisperError(msg.playerid, t('errors.trapNotFound', lang, { trap: ref || '' }));
@@ -26439,6 +26983,205 @@ const ItsaTrapMod = (() => {
   }
 
   /**
+   * Splits off the first word: "set -id rest" → ["set", "-id rest"]. Linear,
+   * unlike a regular expression with two adjacent whitespace groups.
+   *
+   * @param {string} text Text.
+   * @param {boolean} [allowEmpty=false] Allow an empty first word.
+   * @returns {string[]|null} [word, rest], or null when there is no word.
+   */
+  function splitFirstWord(text, allowEmpty = false) {
+    const word = /^\S*/.exec(text)[0];
+    if (!word && !allowEmpty) {
+      return null;
+    }
+    return [word, text.slice(word.length).trimStart()];
+  }
+
+  /**
+   * Says a trap was not found, unless the command came from another Mod.
+   *
+   * @param {object} ctx Command context.
+   * @param {string} [ref] What was asked for.
+   */
+  function trapNotFound(ctx, ref) {
+    whisperError(ctx.msg.playerid, t('errors.trapNotFound', ctx.lang, { trap: ref || '' }));
+  }
+
+  /**
+   * set, theme and scenery: change a trap named by its ID.
+   *
+   * @param {object} ctx Command context.
+   */
+  function commandChange(ctx) {
+    const parts = splitFirstWord(ctx.rest);
+    const trap = parts ? getObj('graphic', parts[0]) : null;
+    if (!trap || !isTrap(trap)) {
+      trapNotFound(ctx, parts?.[0]);
+      return;
+    }
+    changeTrap(ctx.msg, ctx.sub, trap, parts[1]);
+  }
+
+  /**
+   * restore: puts back a trap's last good settings.
+   *
+   * @param {object} ctx Command context.
+   */
+  function commandRestore(ctx) {
+    const { msg, words, lang } = ctx;
+    const trap = trapFor(words[0], msg);
+    if (!trap) {
+      trapNotFound(ctx, words[0]);
+      return;
+    }
+    if (!restoreSettings(trap)) {
+      whisperError(msg.playerid, t('errors.nothingToRestore', lang));
+    }
+    showTrapMaker(msg.playerid, trap);
+  }
+
+  /**
+   * activate: sets a trap off.
+   *
+   * @param {object} ctx Command context.
+   */
+  function commandActivate(ctx) {
+    const { msg, words, flags, fromApi } = ctx;
+    const ref = words[0];
+    const trap = trapFor(ref, msg);
+    if (!trap) {
+      reportActivationFailure(msg.playerid, ref || '', 'notFound');
+      return;
+    }
+    const result = activate(trap, {
+      source: fromApi ? SOURCES.API : SOURCES.MANUAL,
+      force: flags.has('force'),
+      immediate: flags.has('now'),
+    });
+    if (!result.ok && !fromApi) {
+      reportActivationFailure(msg.playerid, trapName(trap), result.reason);
+    }
+  }
+
+  /**
+   * reset: lets characters spot a trap again.
+   *
+   * @param {object} ctx Command context.
+   */
+  function commandReset(ctx) {
+    const { msg, words, lang, fromApi } = ctx;
+    const trap = trapFor(words[0], msg);
+    if (!trap) {
+      if (!fromApi) {
+        trapNotFound(ctx, words[0]);
+      }
+      return;
+    }
+    resetDetection(trap);
+    if (!fromApi) {
+      whisper(
+        msg.playerid,
+        t('titles.rearm', lang),
+        t('messages.detectionReset', lang, { trap: trapName(trap) })
+      );
+    }
+  }
+
+  /**
+   * recreate: makes a deleted trap again.
+   *
+   * @param {object} ctx Command context.
+   */
+  function commandRecreate(ctx) {
+    const { msg, words, lang } = ctx;
+    const result = recreate(words[0]);
+    if (!result.ok) {
+      whisperError(msg.playerid, t(`errors.recreate.${result.reason}`, lang));
+      return;
+    }
+    whisper(
+      msg.playerid,
+      t('titles.rearm', lang),
+      t('messages.recreated', lang, { trap: trapName(result.trap) })
+    );
+  }
+
+  /**
+   * pending: fires or drops a delayed activation, then lists them.
+   *
+   * @param {object} ctx Command context.
+   */
+  function commandPending(ctx) {
+    const { msg, words, lang } = ctx;
+    const [verb, id] = words;
+    const action = new Map([
+      ['fire', firePending],
+      ['drop', dropPending],
+    ]).get(verb);
+    if (id && action && !action(id)) {
+      whisperError(msg.playerid, t('errors.noPending', lang));
+    }
+    showPending(msg.playerid);
+  }
+
+  /**
+   * set-setting: changes one setting.
+   *
+   * @param {object} ctx Command context.
+   */
+  function commandSetSetting(ctx) {
+    const parts = splitFirstWord(ctx.rest);
+    if (!parts) {
+      showSettings(ctx.msg.playerid);
+      return;
+    }
+    changeSetting(ctx.msg, parts[0], parts[1].trim());
+  }
+
+  /**
+   * journal: rebuilds the handouts.
+   *
+   * @param {object} ctx Command context.
+   */
+  function commandJournal(ctx) {
+    installHandouts();
+    whisper(
+      ctx.msg.playerid,
+      t('titles.menu', getLang()),
+      t('messages.journalRebuilt', getLang(), {
+        help: HANDOUT_HELP_NAME,
+        deck: HANDOUT_DECK_NAME,
+      })
+    );
+  }
+
+  // Sub-commands of !itsatrap, each given the command context
+  // ({msg, sub, rest, words, flags, lang, fromApi}).
+  const SUBCOMMANDS = new Map([
+    ['', (ctx) => showMenu(ctx.msg.playerid)],
+    ['menu', (ctx) => showMenu(ctx.msg.playerid)],
+    ['trapmaker', (ctx) => openTrapMaker(ctx.msg, ctx.words[0])],
+    ['trap', (ctx) => openTrapMaker(ctx.msg, ctx.words[0])],
+    ['traps', (ctx) => showTraps(ctx.msg.playerid)],
+    ['check', (ctx) => showCheck(ctx.msg.playerid)],
+    ['set', commandChange],
+    ['theme', commandChange],
+    ['scenery', commandChange],
+    ['restore', commandRestore],
+    ['activate', commandActivate],
+    ['rearm', (ctx) => doRearm(ctx.msg, ctx.words[0], ctx.flags)],
+    ['reset', commandReset],
+    ['recreate', commandRecreate],
+    ['pending', commandPending],
+    ['settings', (ctx) => showSettings(ctx.msg.playerid)],
+    ['set-setting', commandSetSetting],
+    ['lang', (ctx) => changeSetting(ctx.msg, 'language', ctx.words[0] || '')],
+    ['journal', commandJournal],
+    ['help', (ctx) => showHelp(ctx.msg.playerid)],
+  ]);
+
+  /**
    * Handles a chat message.
    *
    * @param {object} msg Roll20 chat message.
@@ -26448,22 +27191,20 @@ const ItsaTrapMod = (() => {
     if (msg.type !== 'api') {
       return;
     }
-    const content = toText(msg.content);
-    const match = /^(\S+)\s*([\s\S]*)$/.exec(content);
+    const match = splitFirstWord(toText(msg.content));
     if (!match) {
       return;
     }
-    const first = match[1];
-    if (handleLegacy(msg, first, match[2])) {
+    const first = match[0];
+    if (handleLegacy(msg, first, match[1])) {
       return;
     }
     if (first.toLowerCase() !== COMMAND) {
       return;
     }
     const lang = getLang();
-    const subMatch = /^(\S*)\s*([\s\S]*)$/.exec(match[2]);
-    const sub = (subMatch[1] || '').toLowerCase();
-    const rest = subMatch[2];
+    const [subWord, rest] = splitFirstWord(match[1], true);
+    const sub = subWord.toLowerCase();
     const fromApi = msg.playerid === API_PLAYER_ID;
     if (fromApi ? !API_ALLOWED.has(sub) : !playerIsGM(msg.playerid)) {
       if (!fromApi) {
@@ -26471,148 +27212,17 @@ const ItsaTrapMod = (() => {
       }
       return;
     }
-    const { words, flags } = splitWords(rest);
-
-    switch (sub) {
-      case '':
-      case 'menu':
-        showMenu(msg.playerid);
-        return;
-      case 'trapmaker':
-      case 'trap':
-        openTrapMaker(msg, words[0]);
-        return;
-      case 'traps':
-        showTraps(msg.playerid);
-        return;
-      case 'check':
-        showCheck(msg.playerid);
-        return;
-      case 'set':
-      case 'theme':
-      case 'scenery': {
-        const idMatch = /^(\S+)\s*([\s\S]*)$/.exec(rest);
-        const trap = idMatch ? getObj('graphic', idMatch[1]) : null;
-        if (!trap || !isTrap(trap)) {
-          whisperError(msg.playerid, t('errors.trapNotFound', lang, { trap: idMatch?.[1] || '' }));
-          return;
-        }
-        changeTrap(msg, sub, trap, idMatch[2]);
-        return;
-      }
-      case 'restore': {
-        const trap = trapFor(words[0], msg);
-        if (!trap) {
-          whisperError(msg.playerid, t('errors.trapNotFound', lang, { trap: words[0] || '' }));
-          return;
-        }
-        if (!restoreSettings(trap)) {
-          whisperError(msg.playerid, t('errors.nothingToRestore', lang));
-        }
-        showTrapMaker(msg.playerid, trap);
-        return;
-      }
-      case 'activate': {
-        const ref = words[0];
-        const trap = trapFor(ref, msg);
-        if (!trap) {
-          reportActivationFailure(msg.playerid, ref || '', 'notFound');
-          return;
-        }
-        const result = activate(trap, {
-          source: fromApi ? SOURCES.API : SOURCES.MANUAL,
-          force: flags.has('force'),
-          immediate: flags.has('now'),
-        });
-        if (!result.ok && !fromApi) {
-          reportActivationFailure(msg.playerid, trapName(trap), result.reason);
-        }
-        return;
-      }
-      case 'rearm':
-        doRearm(msg, words[0], flags);
-        return;
-      case 'reset': {
-        const trap = trapFor(words[0], msg);
-        if (!trap) {
-          if (!fromApi) {
-            whisperError(msg.playerid, t('errors.trapNotFound', lang, { trap: words[0] || '' }));
-          }
-          return;
-        }
-        resetDetection(trap);
-        if (!fromApi) {
-          whisper(
-            msg.playerid,
-            t('titles.rearm', lang),
-            t('messages.detectionReset', lang, { trap: trapName(trap) })
-          );
-        }
-        return;
-      }
-      case 'recreate': {
-        const result = recreate(words[0]);
-        if (!result.ok) {
-          whisperError(msg.playerid, t(`errors.recreate.${result.reason}`, lang));
-          return;
-        }
-        whisper(
-          msg.playerid,
-          t('titles.rearm', lang),
-          t('messages.recreated', lang, { trap: trapName(result.trap) })
-        );
-        return;
-      }
-      case 'pending': {
-        const [verb, id] = words;
-        if (verb === 'fire' && id) {
-          if (!firePending(id)) {
-            whisperError(msg.playerid, t('errors.noPending', lang));
-          }
-        } else if (verb === 'drop' && id) {
-          if (!dropPending(id)) {
-            whisperError(msg.playerid, t('errors.noPending', lang));
-          }
-        }
-        showPending(msg.playerid);
-        return;
-      }
-      case 'settings':
-        showSettings(msg.playerid);
-        return;
-      case 'set-setting': {
-        const m = /^(\S+)\s*([\s\S]*)$/.exec(rest);
-        if (!m) {
-          showSettings(msg.playerid);
-          return;
-        }
-        changeSetting(msg, m[1], m[2].trim());
-        return;
-      }
-      case 'lang':
-        changeSetting(msg, 'language', words[0] || '');
-        return;
-      case 'journal':
-        installHandouts();
-        whisper(
-          msg.playerid,
-          t('titles.menu', getLang()),
-          t('messages.journalRebuilt', getLang(), {
-            help: HANDOUT_HELP_NAME,
-            deck: HANDOUT_DECK_NAME,
-          })
-        );
-        return;
-      case 'help':
-        showHelp(msg.playerid);
-        return;
-      default:
-        whisperError(
-          msg.playerid,
-          t('errors.unknownCommand', lang, { command: sub }),
-          t('errors.tryHelp', lang)
-        );
+    const handler = SUBCOMMANDS.get(sub);
+    if (!handler) {
+      whisperError(
+        msg.playerid,
+        t('errors.unknownCommand', lang, { command: sub }),
+        t('errors.tryHelp', lang)
+      );
+      return;
     }
+    const { words, flags } = splitWords(rest);
+    handler({ msg, sub, rest, words, flags, lang, fromApi });
   }
 
   // Movement: when a token on the token layer moves, find the traps it crossed
@@ -26636,13 +27246,15 @@ const ItsaTrapMod = (() => {
   }
 
   /**
-   * Returns the trap collisions for a token's last move, in the order met.
-   * Traps with trigger lines collide through their lines.
+   * Lists what a moving token can collide with: each trap, or its trigger
+   * lines, skipping traps with no trigger and, for a flying token, traps
+   * that only catch walkers.
    *
    * @param {object} token Moving token.
-   * @returns {object[]} Collisions {token, other: trap, pt, dist, triggeredByPath}.
+   * @returns {{pathOwners: object, targets: object[]}} Targets, and the traps
+   *   each trigger line belongs to.
    */
-  function getTrapCollisions(token) {
+  function collisionTargets(token) {
     const flying = !!token.get(`status_${MARKER.FLYING}`);
     const pathOwners = {};
     const targets = [];
@@ -26654,18 +27266,31 @@ const ItsaTrapMod = (() => {
       if (config.triggerPaths === 'none') {
         continue;
       }
-      if (Array.isArray(config.triggerPaths)) {
-        for (const id of config.triggerPaths) {
-          const path = getPath(id);
-          if (path) {
-            (pathOwners[id] = pathOwners[id] || []).push(trap);
-            targets.push(path);
-          }
-        }
-      } else {
+      if (!Array.isArray(config.triggerPaths)) {
         targets.push(trap);
+        continue;
+      }
+      for (const id of config.triggerPaths) {
+        const path = getPath(id);
+        if (path) {
+          pathOwners[id] = pathOwners[id] || [];
+          pathOwners[id].push(trap);
+          targets.push(path);
+        }
       }
     }
+    return { pathOwners, targets };
+  }
+
+  /**
+   * Returns the trap collisions for a token's last move, in the order met.
+   * Traps with trigger lines collide through their lines.
+   *
+   * @param {object} token Moving token.
+   * @returns {object[]} Collisions {token, other: trap, pt, dist, triggeredByPath}.
+   */
+  function getTrapCollisions(token) {
+    const { pathOwners, targets } = collisionTargets(token);
     if (!targets.length || typeof TokenCollisions === 'undefined') {
       return [];
     }
@@ -26685,6 +27310,29 @@ const ItsaTrapMod = (() => {
   }
 
   /**
+   * Stops a token that set a trap off, at the trap's edge or centre.
+   *
+   * @param {object} token Moving token.
+   * @param {object} trap Trap token.
+   * @param {object} config Trap settings.
+   * @param {object} collision The collision.
+   * @returns {string} Where the trap stops tokens: edge, center or none.
+   */
+  function stopToken(token, trap, config, collision) {
+    // 3.x: a trap with a delay never stops the token that set it off.
+    const stopAt = toNumber$1(config.delay) > 0 ? 'none' : config.stopAt || 'center';
+    if (config.gmOnly) {
+      return stopAt;
+    }
+    if (stopAt === 'edge' && collision.pt) {
+      token.set({ lastmove: '', left: collision.pt[0], top: collision.pt[1] });
+    } else if (stopAt === 'center' && !Array.isArray(config.effectShape)) {
+      token.set({ lastmove: '', left: trap.get('left'), top: trap.get('top') });
+    }
+    return stopAt;
+  }
+
+  /**
    * Sets off the traps a token crossed, stopping at the first trap that stops it.
    *
    * @param {object} token Moving token.
@@ -26701,14 +27349,7 @@ const ItsaTrapMod = (() => {
       if (Array.isArray(config.ignores) && config.ignores.includes(token.id)) {
         continue;
       }
-      // 3.x: a trap with a delay never stops the token that set it off.
-      const stopAt = toNumber(config.delay) > 0 ? 'none' : config.stopAt || 'center';
-      const selfArea = !Array.isArray(config.effectShape);
-      if (stopAt === 'edge' && !config.gmOnly && collision.pt) {
-        token.set({ lastmove: '', left: collision.pt[0], top: collision.pt[1] });
-      } else if (stopAt === 'center' && !config.gmOnly && selfArea) {
-        token.set({ lastmove: '', left: trap.get('left'), top: trap.get('top') });
-      }
+      const stopAt = stopToken(token, trap, config, collision);
       const result = activate(trap, {
         source: SOURCES.MOVEMENT,
         triggerToken: token,
@@ -26809,9 +27450,7 @@ const ItsaTrapMod = (() => {
       ['Vector Math', 'VecMath'],
       ['HTML Builder', 'HtmlBuilder'],
     ];
-    return needed
-      .filter(([, name]) => typeof globalThis[name] === 'undefined')
-      .map(([label]) => label);
+    return needed.filter(([, name]) => globalThis[name] === undefined).map(([label]) => label);
   }
 
   /**
@@ -26870,7 +27509,7 @@ const ItsaTrapMod = (() => {
       }
       whisper(null, t('titles.ready', lang), lines.map((l) => `<div>${l}</div>`).join(''));
     }
-    if (found.some((p) => p.overdue) && Object.keys(getState().pending).length) {
+    if (found.some((p) => p.overdue) && Object.keys(getState$5().pending).length) {
       showPending(null);
     }
   }

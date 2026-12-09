@@ -185,10 +185,11 @@ function doRearm(msg, ref, flags) {
   });
   if (!result.ok) {
     if (result.reason === 'deleted') {
+      const recreate = buildButton(t('buttons.recreate', lang), `${COMMAND} recreate ${ref}`);
       whisper(
         msg.playerid,
         t('titles.rearm', lang),
-        `<div>${t('messages.trapDeleted', lang)}</div>${buildButton(t('buttons.recreate', lang), `${COMMAND} recreate ${ref}`)}`
+        `<div>${t('messages.trapDeleted', lang)}</div>${recreate}`
       );
     } else {
       whisperError(msg.playerid, t('errors.trapNotFound', lang, { trap: ref || '' }));
