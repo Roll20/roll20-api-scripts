@@ -17,10 +17,13 @@ import {
   MAX_LAYERS,
   MAX_NAME_LENGTH,
   NEW_EFFECT_INTERVAL_MS,
+  TARGET_TYPES_WITHOUT_TOKEN,
+  TARGET_TYPES_WITH_TOKEN,
   NEW_EFFECT_NAME,
   SCRIPT_NAME,
 } from './constants.js';
 import {
+  createAnchorToken,
   createEffect,
   createNullArea,
   markEdited,
@@ -28,6 +31,7 @@ import {
   removeNullArea,
   rescanTokens,
   setArea,
+  useReticle,
 } from './effects.js';
 import { isBeamSpec, parseFxSpec } from './fx.js';
 import { t } from './i18n.js';
@@ -41,6 +45,7 @@ import {
   clampIntensity,
   cleanInterval,
   cleanLayer,
+  cleanTarget,
   cleanTrigger,
   getEffect,
   getLang,
@@ -385,6 +390,87 @@ function handleDirection(ctx) {
 }
 
 /**
+ * Reads a target from command words: `token <id>`, `area <id>`, `nearest`,
+ * `trigger` or `none`.
+ *
+ * @param {string[]} args Command words.
+ * @returns {{ok: true, target: object|null} | {ok: false}} Target (null for none).
+ */
+export function parseTarget(args) {
+  const type = toText(args[0]).toLowerCase();
+  if (type === 'none' || type === 'off') {
+    return { ok: true, target: null };
+  }
+  if (TARGET_TYPES_WITHOUT_TOKEN.includes(type)) {
+    return { ok: true, target: { type } };
+  }
+  if (TARGET_TYPES_WITH_TOKEN.includes(type)) {
+    const target = cleanTarget({ type, id: toText(args[1]) });
+    return target ? { ok: true, target } : { ok: false };
+  }
+  return { ok: false };
+}
+
+/**
+ * Handles `!pagefx target token|area <token id>`, `target nearest`,
+ * `target trigger` and `target none`: what a beam-like layer aims at.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function handleTarget(ctx) {
+  const parsed = parseTarget(ctx.args);
+  if (!parsed.ok) {
+    whisperError(ctx.playerId, t('errors.badTarget', ctx.lang));
+    return;
+  }
+  const { target } = parsed;
+  const aimed = target?.id ? getObj('graphic', target.id) : null;
+  if (target?.id && !aimed) {
+    whisperError(ctx.playerId, t('errors.targetMissing', ctx.lang));
+    return;
+  }
+  editEffects(
+    ctx,
+    (effect) => {
+      const picked = pickLayer(ctx, effect);
+      if (picked.error) {
+        return picked.error;
+      }
+      if (target && !isBeamSpec(picked.layer.fx)) {
+        return { key: 'errors.targetNotBeam', vars: { name: effect.name } };
+      }
+      const pageId = getObj('graphic', effect.id)?.get('_pageid');
+      if (aimed && aimed.get('_pageid') !== pageId) {
+        return { key: 'errors.targetOtherPage', vars: { name: effect.name } };
+      }
+      picked.layer.target = target;
+      return null;
+    },
+    'messages.targetSet'
+  );
+}
+
+/**
+ * Handles `!pagefx icon`: gives the selected effect tokens the reticle image.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function handleIcon(ctx) {
+  const effects = requireEffects(ctx);
+  if (effects.length === 0) {
+    return;
+  }
+  const tokens = effects.map((e) => getObj('graphic', e.id)).filter(Boolean);
+  if (!tokens.every((token) => useReticle(token))) {
+    whisperError(ctx.playerId, t('errors.noReticle', ctx.lang));
+    return;
+  }
+  reply(ctx, effects, 'messages.iconSet');
+}
+
+/**
  * Handles `!pagefx area <radius> [circle|square]`: sets the Aura 1 of effect
  * and no-effect area tokens.
  *
@@ -475,6 +561,30 @@ function handleLayer(ctx) {
 }
 
 /**
+ * Makes a new effect on a reticle anchor token in the middle of the GM's page,
+ * for `!pagefx create` with nothing selected.
+ *
+ * @param {object} ctx Command context.
+ * @param {string} name Effect name.
+ * @returns {void}
+ */
+function createAtAnchor(ctx, name) {
+  const player = ctx.playerId ? getObj('player', ctx.playerId) : null;
+  const pageId = toText(player?.get('_lastpage')) || toText(Campaign().get('playerpageid'));
+  const token = createAnchorToken(pageId, name);
+  if (!token) {
+    whisperError(ctx.playerId, t('errors.selectToken', ctx.lang));
+    return;
+  }
+  const { effect } = createEffect(token, name);
+  syncEffects();
+  if (ctx.back === null) {
+    notify(ctx.playerId, t('messages.anchorCreated', ctx.lang));
+  }
+  showCards(ctx, [effect]);
+}
+
+/**
  * Handles `!pagefx create [name]`: makes the selected tokens effects, and
  * shows their cards.
  *
@@ -482,11 +592,15 @@ function handleLayer(ctx) {
  * @returns {void}
  */
 function handleCreate(ctx) {
+  const name = ctx.args.join(' ');
+  if (targetIds(ctx).length === 0) {
+    createAtAnchor(ctx, name);
+    return;
+  }
   const tokens = requireTokens(ctx);
   if (tokens.length === 0) {
     return;
   }
-  const name = ctx.args.join(' ');
   const effects = tokens.map((token) => createEffect(token, name).effect);
   syncEffects();
   if (ctx.back === null) {
@@ -875,6 +989,8 @@ const handlers = {
   fx: handleFx,
   interval: handleInterval,
   direction: handleDirection,
+  target: handleTarget,
+  icon: handleIcon,
   area: handleArea,
   intensity: handleIntensity,
   layer: handleLayer,

@@ -13,7 +13,8 @@
 // can call PageFX.checkToken(token) after moving one.
 
 import { isInArea, pageMetrics, tokenArea } from './geometry.js';
-import { fireOnce, pageValues, refreshEffect, tokenValues } from './scheduler.js';
+import { fireOnce, refreshEffect } from './scheduler.js';
+import { isPlayerToken, pageValues, setTriggerToken, tokenValues } from './targets.js';
 import { getEffects, getNullAreas, getState } from './state.js';
 import { isRecord, toNumber, toText } from './utils.js';
 
@@ -121,14 +122,19 @@ let lastTurnOrder = null;
  *
  * @param {object} effect Effect.
  * @param {Trigger} trigger Trigger.
+ * @param {string|null} [tokenId=null] Token that set it off, for layers aimed
+ *   at the trigger token.
  * @returns {void}
  */
-function act(effect, trigger) {
+function act(effect, trigger, tokenId = null) {
   if (trigger.once) {
     if (trigger.used) {
       return;
     }
     trigger.used = true;
+  }
+  if (tokenId) {
+    setTriggerToken(effect.id, tokenId);
   }
   switch (trigger.action) {
     case 'start':
@@ -211,7 +217,7 @@ export function handleTurnOrder(raw) {
   if (change.turn) {
     eachTrigger(['turn'], (effect, trigger) => {
       if (trigger.token && trigger.token === change.turn) {
-        act(effect, trigger);
+        act(effect, trigger, change.turn);
       }
     });
   }
@@ -225,26 +231,6 @@ export function handleTurnOrder(raw) {
 export function resetTurnOrder() {
   lastTurnOrder = null;
   handleTurnOrder(Campaign().get('turnorder') || '');
-}
-
-/**
- * Returns true when a token is controlled by a player who is not a GM, or by
- * everyone, directly or through the character it represents.
- *
- * @param {object} token Roll20 graphic.
- * @returns {boolean} True for player tokens.
- */
-function isPlayerToken(token) {
-  const controllers = [toText(token.get('controlledby'))];
-  const character = token.get('represents') && getObj('character', token.get('represents'));
-  if (character) {
-    controllers.push(toText(character.get('controlledby')));
-  }
-  return controllers
-    .join(',')
-    .split(',')
-    .map((id) => id.trim())
-    .some((id) => id === 'all' || (id !== '' && !playerIsGM(id)));
 }
 
 /**
@@ -359,7 +345,7 @@ export function checkToken(token) {
       set.delete(token.id);
     }
     if ((now && trigger.event === 'enter') || (!now && trigger.event === 'leave')) {
-      act(effect, trigger);
+      act(effect, trigger, token.id);
       fired++;
     }
   });

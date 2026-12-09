@@ -14,6 +14,8 @@ import {
   SCHEMA_VERSION,
   SCRIPT_VERSION,
   STATE_KEY,
+  TARGET_TYPES_WITH_TOKEN,
+  TARGET_TYPES_WITHOUT_TOKEN,
   V1_DISABLE_MARKER,
 } from './constants.js';
 import { describeFx, parseFxSpec } from './fx.js';
@@ -25,7 +27,12 @@ import { clamp, decodeNotes, hasMarker, isRecord, toNumber, toText, truncate } f
  * @property {import('./fx.js').FxSpec|null} fx What to spawn.
  * @property {[number, number]} interval Shortest and longest time between spawns, in ms.
  * @property {null|'random'|{dx: number, dy: number}} direction End of beam-like effects, in cells.
+ * @property {Target|null} target What beam-like effects aim at instead (2.1).
  * @property {string|null} error Message key when the effect text could not be read.
+ */
+
+/**
+ * @typedef {{type: 'token'|'area', id: string}|{type: 'nearest'|'trigger'}} Target
  */
 
 /**
@@ -185,6 +192,7 @@ export function cleanLayer(raw) {
     fx: isRecord(l.fx) ? l.fx : null,
     interval: cleanInterval(l.interval),
     direction: cleanDirection(l.direction),
+    target: cleanTarget(l.target),
     error: typeof l.error === 'string' ? l.error : null,
   };
 }
@@ -214,6 +222,26 @@ export function cleanDirection(raw) {
   }
   if (isRecord(raw)) {
     return { dx: toNumber(raw.dx) || 0, dy: toNumber(raw.dy) || 0 };
+  }
+  return null;
+}
+
+/**
+ * Cleans a beam target.
+ *
+ * @param {*} raw Target, or nothing.
+ * @returns {Target|null} Target.
+ */
+export function cleanTarget(raw) {
+  if (!isRecord(raw)) {
+    return null;
+  }
+  if (TARGET_TYPES_WITH_TOKEN.includes(raw.type)) {
+    const id = toText(raw.id);
+    return id ? { type: raw.type, id } : null;
+  }
+  if (TARGET_TYPES_WITHOUT_TOKEN.includes(raw.type)) {
+    return { type: raw.type };
   }
   return null;
 }

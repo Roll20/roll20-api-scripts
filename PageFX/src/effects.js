@@ -1,6 +1,7 @@
 // Effect lifecycle: adopting v1 tokens and following token changes.
 
 import {
+  FX_TOKEN_ICON,
   MAX_NAME_LENGTH,
   NEW_EFFECT_AREA_CELLS,
   NEW_EFFECT_INTERVAL_MS,
@@ -10,7 +11,9 @@ import {
   V1_NULL_NAME,
 } from './constants.js';
 import { pruneOwnedFx, pruneSharedFx, removeOwnedFx } from './fx.js';
+import { pageMetrics } from './geometry.js';
 import { refreshEffect, stopEffect, syncEffects } from './scheduler.js';
+import { pageValues } from './targets.js';
 import {
   cleanEffect,
   deleteEffect,
@@ -159,6 +162,50 @@ export function createEffect(token, name) {
     )
   );
   return { effect, created: true };
+}
+
+/**
+ * Makes a reticle anchor token on the GM layer in the middle of a page, ready
+ * to become an effect.
+ *
+ * @param {string} pageId Page ID.
+ * @param {string} [name] Token name.
+ * @returns {object|null} Roll20 graphic, or null when there is no reticle
+ *   image or no such page.
+ */
+export function createAnchorToken(pageId, name) {
+  const page = pageId ? getObj('page', pageId) : null;
+  if (!FX_TOKEN_ICON || !page) {
+    return null;
+  }
+  const metrics = pageMetrics(pageValues(page));
+  // The cell nearest the middle, so the token sits on the grid.
+  const col = Math.floor(metrics.widthPx / metrics.cellPx / 2);
+  const row = Math.floor(metrics.heightPx / metrics.cellPx / 2);
+  return createObj('graphic', {
+    _pageid: page.id,
+    layer: 'gmlayer',
+    imgsrc: FX_TOKEN_ICON,
+    name: truncate(toText(name) || NEW_EFFECT_NAME, MAX_NAME_LENGTH),
+    left: (col + 0.5) * metrics.cellPx,
+    top: (row + 0.5) * metrics.cellPx,
+    width: metrics.cellPx,
+    height: metrics.cellPx,
+  });
+}
+
+/**
+ * Gives a token the reticle image.
+ *
+ * @param {object} token Roll20 graphic.
+ * @returns {boolean} False when there is no reticle image.
+ */
+export function useReticle(token) {
+  if (!FX_TOKEN_ICON) {
+    return false;
+  }
+  token.set('imgsrc', FX_TOKEN_ICON);
+  return true;
 }
 
 /**

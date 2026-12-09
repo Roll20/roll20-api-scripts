@@ -10,6 +10,7 @@ import {
   BUILTIN_TYPES,
   COLOR_MUTED,
   COMMAND,
+  FX_TOKEN_ICON,
   MAX_INTENSITY,
   MAX_LAYERS,
   MAX_SPAWNS_PER_SECOND_LIMIT,
@@ -310,6 +311,60 @@ function directionText(layer, lang) {
 }
 
 /**
+ * Describes what a layer is aimed at, or returns null when it has no target.
+ *
+ * @param {object} layer Layer.
+ * @param {string} lang Locale.
+ * @returns {string|null} Target text.
+ */
+function targetText(layer, lang) {
+  const target = layer.target;
+  if (!target) {
+    return null;
+  }
+  if (target.id) {
+    const name = toText(getObj('graphic', target.id)?.get('name')) || t('triggers.unnamed', lang);
+    return t(`menu.target.${target.type}`, lang, { name });
+  }
+  return t(`menu.target.${target.type}`, lang);
+}
+
+/**
+ * Builds the aiming buttons of a beam-like layer.
+ *
+ * @param {object} layer Layer.
+ * @param {string} flags Command flags naming the effect and layer.
+ * @param {string} lang Locale.
+ * @returns {string[]} Buttons.
+ */
+function aimButtons(layer, flags, lang) {
+  const dx = layer.direction && layer.direction !== 'random' ? layer.direction.dx : 1;
+  const dy = layer.direction && layer.direction !== 'random' ? layer.direction.dy : 0;
+  const which = query(t('prompts.aimAt', lang), [
+    [t('menu.aimToken', lang), 'token'],
+    [t('menu.aimArea', lang), 'area'],
+  ]);
+  const picked = `@{target|${queryText(t('prompts.aimToken', lang))}|token_id}`;
+  const other = query(t('prompts.aimAt', lang), [
+    [t('menu.aimNearest', lang), 'nearest'],
+    [t('menu.aimTrigger', lang), 'trigger'],
+    [t('menu.aimNone', lang), 'none'],
+  ]);
+  return [
+    buildSecondaryButton(t('buttons.random', lang), `${COMMAND} direction random ${flags}`),
+    buildSecondaryButton(
+      t('buttons.offset', lang),
+      `${COMMAND} direction ${query(t('prompts.dx', lang), dx)} ${query(t('prompts.dy', lang), dy)} ${flags}`
+    ),
+    buildSecondaryButton(
+      t('buttons.aimToken', lang),
+      `${COMMAND} target ${which} ${picked} ${flags}`
+    ),
+    buildSecondaryButton(t('buttons.aim', lang), `${COMMAND} target ${other} ${flags}`),
+  ];
+}
+
+/**
  * Builds the rows for one layer of an effect card.
  *
  * @param {object} effect Effect.
@@ -328,7 +383,12 @@ function layerLines(effect, index, savedNames, lang) {
   const timing = t('menu.timing', lang, { min: layer.interval[0], max: layer.interval[1] });
   const parts = [timing];
   if (beam) {
-    parts.push(directionText(layer, lang));
+    const aimed = targetText(layer, lang);
+    parts.push(
+      aimed
+        ? t('menu.targetOr', lang, { target: aimed, direction: directionText(layer, lang) })
+        : directionText(layer, lang)
+    );
   }
   lines.push(
     `<div style="margin-top:4px"><strong>${escapeHtml(t('menu.layer', lang, { n }))}</strong> <code>${escapeHtml(what)}</code></div>`,
@@ -365,18 +425,7 @@ function layerLines(effect, index, savedNames, lang) {
     ),
   ];
   if (beam) {
-    const dx = layer.direction && layer.direction !== 'random' ? layer.direction.dx : 1;
-    const dy = layer.direction && layer.direction !== 'random' ? layer.direction.dy : 0;
-    buttons.push(
-      buildSecondaryButton(t('buttons.random', lang), `${COMMAND} direction random ${flags}`),
-      buildSecondaryButton(
-        t('buttons.offset', lang),
-        `${COMMAND} direction ${query(t('prompts.dx', lang), dx)} ${query(
-          t('prompts.dy', lang),
-          dy
-        )} ${flags}`
-      )
-    );
+    buttons.push(...aimButtons(layer, flags, lang));
   }
   if (effect.layers.length > 1) {
     buttons.push(
@@ -609,6 +658,7 @@ export function showEffectCard(playerId, effect) {
       effect.layers.length < MAX_LAYERS
         ? buildSecondaryButton(t('buttons.addLayer', lang), `${COMMAND} layer add ${ids}`)
         : '',
+      FX_TOKEN_ICON ? buildSecondaryButton(t('buttons.icon', lang), `${COMMAND} icon ${ids}`) : '',
       buildSecondaryButton(
         t('buttons.delete', lang),
         `${COMMAND} delete ${query(t('prompts.confirmDelete', lang), [

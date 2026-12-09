@@ -45,6 +45,8 @@ export const COMMAND_LIST = [
   ['fx <effect>', 'fx'],
   ['interval <shortest> [longest]', 'interval'],
   ['direction random | <across> <down>', 'direction'],
+  ['target token|area <id> | nearest | trigger | none', 'target'],
+  ['icon', 'icon'],
   ['area <radius> [circle|square]', 'area'],
   ['intensity <n> | intensity global <n>', 'intensity'],
   ['name <text>', 'name'],

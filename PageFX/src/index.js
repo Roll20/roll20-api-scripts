@@ -16,7 +16,7 @@ import {
   releaseEffect,
   rescanTokens,
 } from './effects.js';
-import { parseFxSpec } from './fx.js';
+import { isBeamSpec, parseFxSpec } from './fx.js';
 import { allPresets, layerDirection, presetName, registerPreset } from './presets.js';
 import {
   checkToken,
@@ -43,6 +43,7 @@ import {
   clampIntensity,
   cleanInterval,
   cleanLayer,
+  cleanTarget,
   getEffect,
   getEffects,
   getLang,
@@ -153,6 +154,7 @@ function changeEffect(tokenOrId, change) {
  *   custom FX name, or JSON.
  * @param {[number, number]|number} [options.interval] Time between spawns, in ms.
  * @param {'random'|{dx: number, dy: number}} [options.direction] End of beam-like effects.
+ * @param {string|object} [options.target] What beam-like effects aim at (see setTarget).
  * @param {number} [options.intensity] Rate multiplier.
  * @returns {{ok: boolean, id?: string, error?: string}} Result; error is a message key.
  */
@@ -178,6 +180,7 @@ function createFromApi(tokenOrId, options = {}) {
         fx: p.fx,
         interval,
         direction: layerDirection(options.direction, p.fx),
+        target: isBeamSpec(p.fx) ? readTarget(options.target) : null,
       })
     );
   }
@@ -187,6 +190,24 @@ function createFromApi(tokenOrId, options = {}) {
   markEdited(effect);
   refreshEffect(effect.id);
   return { ok: true, id: effect.id };
+}
+
+/**
+ * Reads a target given to the API: 'nearest', 'trigger', {token: id},
+ * {area: id}, or {type, id} as kept in state.
+ *
+ * @param {*} raw Target.
+ * @returns {import('./state.js').Target|null} Target, or null for none.
+ */
+function readTarget(raw) {
+  if (typeof raw === 'string') {
+    return cleanTarget({ type: raw });
+  }
+  if (raw && typeof raw === 'object' && !('type' in raw)) {
+    const type = 'token' in raw ? 'token' : 'area';
+    return cleanTarget({ type, id: idOf(raw[type]) });
+  }
+  return cleanTarget(raw);
 }
 
 /**
@@ -244,6 +265,14 @@ function publishApi() {
     setIntensity: (token, value) =>
       changeEffect(token, (e) => {
         e.intensity = clampIntensity(value);
+      }),
+    /** Aims a beam-like layer (from 1): setTarget(token, 'nearest'|'trigger'|{token}|{area}|null, layer). */
+    setTarget: (token, target, layer = 1) =>
+      changeEffect(token, (e) => {
+        const l = e.layers[Number(layer) - 1];
+        if (l && isBeamSpec(l.fx)) {
+          l.target = readTarget(target);
+        }
       }),
     /** Makes a token an effect (see createFromApi). */
     create: (token, options) => createFromApi(token, options),

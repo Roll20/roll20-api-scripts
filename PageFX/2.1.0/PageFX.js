@@ -5,7 +5,7 @@
  * Name: Page FX
  * Script: PageFX.js
  * Version: 2.1.0
- * Built: 2026-12-09T12:09:53.162Z
+ * Built: 2026-12-09T12:57:59.650Z
  */
 const PageFXMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const PageFXMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Page FX';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T12:09:53.162Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T12:57:59.650Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -89,6 +89,10 @@ const PageFXMod = (() => {
   ];
   // Built-in types drawn from one point to another.
   const BEAM_TYPES = ['beam', 'breath', 'splatter'];
+  // What a beam-like layer can aim at (2.1): a chosen token or its area, or
+  // the nearest player token or the token that set off a trigger.
+  const TARGET_TYPES_WITH_TOKEN = ['token', 'area'];
+  const TARGET_TYPES_WITHOUT_TOKEN = ['nearest', 'trigger'];
   // Names v1 accepted for built-in types.
   const BUILTIN_TYPE_ALIASES = { explosion: 'explode' };
 
@@ -4029,6 +4033,10 @@ const PageFXMod = (() => {
       fxSet: 'Effect changed: {count}.',
       intervalSet: 'Timing changed: {count}.',
       directionSet: 'Direction changed: {count}.',
+      targetSet: 'Aim changed: {count}.',
+      iconSet: 'Reticle image given to {count} token(s).',
+      anchorCreated:
+        'New effect on a reticle token in the middle of your page, on the GM layer. Move it where the effect should be.',
       areaSet: 'Area changed: {count}.',
       intensitySet: 'Intensity changed: {count}.',
       layerAdded: 'Layer added: {count}.',
@@ -4071,6 +4079,18 @@ const PageFXMod = (() => {
       timing: 'every {min}–{max} ms',
       directionRandom: 'random direction',
       directionOffset: 'ends {dx}, {dy} cells away',
+      target: {
+        token: 'aimed at {name}',
+        area: 'aimed at the area of {name}',
+        nearest: 'aimed at the nearest player token',
+        trigger: 'aimed at the token that set off a trigger',
+      },
+      targetOr: '{target}, or {direction} when it is not on the page',
+      aimToken: 'The token itself',
+      aimArea: 'Anywhere in its Aura 1',
+      aimNearest: 'The nearest player token',
+      aimTrigger: 'The token that set off a trigger',
+      aimNone: 'Nothing (use the direction)',
       v1Note:
         'This effect still follows its token’s GM Notes and bars, as in PageFX 1.x. Changing it here stops that.',
       preset: 'Preset',
@@ -4108,6 +4128,9 @@ const PageFXMod = (() => {
       timing: 'Timing',
       random: 'Random direction',
       offset: 'Set direction',
+      aimToken: 'Aim at a token',
+      aim: 'Aim',
+      icon: 'Reticle image',
       addLayer: 'Add layer',
       removeLayer: 'Remove layer',
       delete: 'Delete effect',
@@ -4132,6 +4155,8 @@ const PageFXMod = (() => {
       intervalMax: 'Longest time between spawns, in ms',
       dx: 'Cells across to the end (negative is left)',
       dy: 'Cells down to the end (negative is up)',
+      aimAt: 'Aim at',
+      aimToken: 'Token to aim at',
       name: 'Effect name',
       radius: 'Area radius beyond the token, in page units',
       shape: 'Area shape',
@@ -4186,6 +4211,9 @@ const PageFXMod = (() => {
         'Set the time between spawns of a layer, in milliseconds. Each wait is picked between the two.',
       direction:
         'For beam-like effects, set where each spawn ends: random, or cells across and down from where it starts.',
+      target:
+        'Aim a beam-like layer at a token, anywhere in a token’s Aura 1, the nearest player token or the token that set off a trigger; none goes back to the direction.',
+      icon: 'Give the selected effect tokens the PageFX reticle image. With nothing selected, create puts a new reticle token in the middle of your page.',
       area: 'Set the area: the token’s Aura 1 radius in page units, and its shape.',
       intensity:
         'Multiply how often the selected effects spawn (0.1 to 5). With global, change it for every effect.',
@@ -4449,6 +4477,13 @@ const PageFXMod = (() => {
       isEffect: '"{name}" is an effect, so it cannot also be a no-effect area.',
       badInterval: 'Give the time between spawns in ms, for example: !pagefx interval 500 1500',
       badDirection: 'Give random, or cells across and down, for example: !pagefx direction 2 -1',
+      badTarget:
+        'Use !pagefx target token <token id>, target area <token id>, target nearest, target trigger or target none.',
+      targetMissing: 'That token is not in the game any more.',
+      targetOtherPage: 'The token to aim at must be on the same page as "{name}".',
+      targetNotBeam:
+        'Only beam-like effects (beam, breath, splatter, or custom FX with angle -1) can be aimed. Change what "{name}" spawns first.',
+      noReticle: 'This copy of PageFX has no reticle image.',
       badArea:
         'Give a radius in page units, and circle or square, for example: !pagefx area 15 circle',
       badIntensity: 'Give an intensity above 0, for example: !pagefx intensity 1.5',
@@ -12891,7 +12926,12 @@ const PageFXMod = (() => {
    * @property {import('./fx.js').FxSpec|null} fx What to spawn.
    * @property {[number, number]} interval Shortest and longest time between spawns, in ms.
    * @property {null|'random'|{dx: number, dy: number}} direction End of beam-like effects, in cells.
+   * @property {Target|null} target What beam-like effects aim at instead (2.1).
    * @property {string|null} error Message key when the effect text could not be read.
+   */
+
+  /**
+   * @typedef {{type: 'token'|'area', id: string}|{type: 'nearest'|'trigger'}} Target
    */
 
   /**
@@ -13051,6 +13091,7 @@ const PageFXMod = (() => {
       fx: isRecord(l.fx) ? l.fx : null,
       interval: cleanInterval(l.interval),
       direction: cleanDirection(l.direction),
+      target: cleanTarget(l.target),
       error: typeof l.error === 'string' ? l.error : null,
     };
   }
@@ -13080,6 +13121,26 @@ const PageFXMod = (() => {
     }
     if (isRecord(raw)) {
       return { dx: toNumber(raw.dx) || 0, dy: toNumber(raw.dy) || 0 };
+    }
+    return null;
+  }
+
+  /**
+   * Cleans a beam target.
+   *
+   * @param {*} raw Target, or nothing.
+   * @returns {Target|null} Target.
+   */
+  function cleanTarget(raw) {
+    if (!isRecord(raw)) {
+      return null;
+    }
+    if (TARGET_TYPES_WITH_TOKEN.includes(raw.type)) {
+      const id = toText(raw.id);
+      return id ? { type: raw.type, id } : null;
+    }
+    if (TARGET_TYPES_WITHOUT_TOKEN.includes(raw.type)) {
+      return { type: raw.type };
     }
     return null;
   }
@@ -13314,30 +13375,13 @@ const PageFXMod = (() => {
     return getState().nullAreas;
   }
 
-  // Runs effects: one timer chain per layer of each running effect.
+  // Aiming: where a beam-like layer ends when it has a target instead of a
+  // fixed or random direction (2.1). A target is a chosen token's centre, a
+  // random point in a chosen token's area, the nearest player token, or the
+  // token that last set off one of the effect's triggers.
 
-  /** @type {Map<string, {pageId: string, timers: Array<*>, resolved: Array<*>}>} */
-  const running = new Map();
-  /** @type {Map<string, Array<{error: string, vars?: object}|null>>} */
-  const problems = new Map();
-  /** @type {Map<string, number[]>} */
-  const recentSpawns = new Map();
-
-  let onThrottle = () => {};
-  let onProblem = () => {};
-
-  /**
-   * Sets callbacks for things the GM should hear about.
-   *
-   * @param {object} hooks Callbacks.
-   * @param {(pageId: string) => void} [hooks.throttle] A page hit the spawn rate cap.
-   * @param {(effectId: string, problem: object) => void} [hooks.problem] An effect layer cannot run.
-   * @returns {void}
-   */
-  function setSchedulerHooks({ throttle, problem } = {}) {
-    onThrottle = throttle || (() => {});
-    onProblem = problem || (() => {});
-  }
+  /** @type {Map<string, string>} Token that last set off a trigger, by effect ID. */
+  const triggerTokens = new Map();
 
   /**
    * Reads the values the area maths needs from a token.
@@ -13369,6 +13413,151 @@ const PageFXMod = (() => {
       snapping_increment: page.get('snapping_increment'),
       scale_number: page.get('scale_number'),
     };
+  }
+
+  /**
+   * Returns true when a token is controlled by a player who is not a GM, or by
+   * everyone, directly or through the character it represents.
+   *
+   * @param {object} token Roll20 graphic.
+   * @returns {boolean} True for player tokens.
+   */
+  function isPlayerToken(token) {
+    const controllers = [toText(token.get('controlledby'))];
+    const character = token.get('represents') && getObj('character', token.get('represents'));
+    if (character) {
+      controllers.push(toText(character.get('controlledby')));
+    }
+    return controllers
+      .join(',')
+      .split(',')
+      .map((id) => id.trim())
+      .some((id) => id === 'all' || (id !== '' && !playerIsGM(id)));
+  }
+
+  /**
+   * Remembers the token that set off one of an effect's triggers, for layers
+   * aimed at the trigger token.
+   *
+   * @param {string} effectId Effect ID.
+   * @param {string|null} tokenId Token ID, or null to forget.
+   * @returns {void}
+   */
+  function setTriggerToken(effectId, tokenId) {
+    if (tokenId) {
+      triggerTokens.set(effectId, tokenId);
+    } else {
+      triggerTokens.delete(effectId);
+    }
+  }
+
+  /**
+   * Returns a token's centre.
+   *
+   * @param {object} token Roll20 graphic.
+   * @returns {{x: number, y: number}} Point in pixels.
+   */
+  function centreOf(token) {
+    return { x: toNumber(token.get('left')) || 0, y: toNumber(token.get('top')) || 0 };
+  }
+
+  /**
+   * Finds the player token on a page nearest to a point. Effect and no-effect
+   * area tokens, and tokens off the token layer, never count.
+   *
+   * @param {string} pageId Page ID.
+   * @param {{x: number, y: number}} from Point.
+   * @returns {object|null} Roll20 graphic, or null when there is none.
+   */
+  function nearestPlayerToken(pageId, from) {
+    const effects = getEffects();
+    const nulls = getNullAreas();
+    let best = null;
+    let bestDistance = Infinity;
+    for (const token of findObjs({ _type: 'graphic', _pageid: pageId, layer: 'objects' })) {
+      if (effects[token.id] || nulls[token.id] || !isPlayerToken(token)) {
+        continue;
+      }
+      const c = centreOf(token);
+      const distance = Math.hypot(c.x - from.x, c.y - from.y);
+      if (distance < bestDistance) {
+        best = token;
+        bestDistance = distance;
+      }
+    }
+    return best;
+  }
+
+  /**
+   * Returns the token a target names, when it is on the given page.
+   *
+   * @param {string} id Token ID.
+   * @param {string} pageId Page the effect is on.
+   * @returns {object|null} Roll20 graphic.
+   */
+  function tokenOnPage(id, pageId) {
+    const token = id ? getObj('graphic', id) : null;
+    return token && token.get('_pageid') === pageId ? token : null;
+  }
+
+  /**
+   * Works out where a beam aimed at a target ends.
+   *
+   * @param {object|null} target Layer target.
+   * @param {string} effectId Effect ID.
+   * @param {string} pageId Page the effect is on.
+   * @param {{x: number, y: number}} start Where the beam starts.
+   * @param {import('./geometry.js').PageMetrics} metrics Page metrics.
+   * @param {() => number} [random=Math.random] Random source.
+   * @returns {{x: number, y: number}|null} End point, or null when the target
+   *   cannot be found on the page (the layer's direction is used instead).
+   */
+  function targetPoint(target, effectId, pageId, start, metrics, random = Math.random) {
+    if (!target) {
+      return null;
+    }
+    let token;
+    switch (target.type) {
+      case 'token':
+        token = tokenOnPage(target.id, pageId);
+        return token ? centreOf(token) : null;
+      case 'area':
+        token = tokenOnPage(target.id, pageId);
+        return token ? randomPointIn(tokenArea(tokenValues(token), metrics), random) : null;
+      case 'nearest':
+        token = nearestPlayerToken(pageId, start);
+        return token ? centreOf(token) : null;
+      case 'trigger':
+        token = tokenOnPage(triggerTokens.get(effectId), pageId);
+        return token ? centreOf(token) : null;
+      default:
+        return null;
+    }
+  }
+
+  // Runs effects: one timer chain per layer of each running effect.
+
+  /** @type {Map<string, {pageId: string, timers: Array<*>, resolved: Array<*>}>} */
+  const running = new Map();
+  /** @type {Map<string, Array<{error: string, vars?: object}|null>>} */
+  const problems = new Map();
+  /** @type {Map<string, number[]>} */
+  const recentSpawns = new Map();
+
+  let onThrottle = () => {};
+  let onProblem = () => {};
+
+  /**
+   * Sets callbacks for things the GM should hear about.
+   *
+   * @param {object} hooks Callbacks.
+   * @param {(pageId: string) => void} [hooks.throttle] A page hit the spawn rate cap.
+   * @param {(effectId: string, problem: object) => void} [hooks.problem] An effect layer cannot run.
+   * @returns {void}
+   */
+  function setSchedulerHooks({ throttle, problem } = {}) {
+    onThrottle = throttle || (() => {});
+    onProblem = problem || (() => {});
   }
 
   /**
@@ -13439,6 +13628,22 @@ const PageFXMod = (() => {
   }
 
   /**
+   * Works out where a beam-like spawn ends: at the layer's target when it has
+   * one on the page, otherwise by its direction.
+   *
+   * @param {string} effectId Effect ID.
+   * @param {import('./state.js').Layer} layer Layer.
+   * @param {{x: number, y: number}} start Where the spawn starts.
+   * @param {string} pageId Page ID.
+   * @param {import('./geometry.js').PageMetrics} metrics Page metrics.
+   * @returns {{x: number, y: number}} End point, kept on the page.
+   */
+  function beamEndFor(effectId, layer, start, pageId, metrics) {
+    const aimed = targetPoint(layer.target, effectId, pageId, start, metrics);
+    return clampToPage(aimed ?? beamEnd(start, layer.direction, metrics), metrics);
+  }
+
+  /**
    * Spawns one effect for a layer, then queues the next.
    *
    * @param {string} effectId Effect ID.
@@ -13461,7 +13666,7 @@ const PageFXMod = (() => {
       const blocked = nullAreasOn(page.id, metrics).some((area) => isInArea(pt, area));
       if (!blocked && takeSpawnBudget(page.id)) {
         const fx = run.resolved[index];
-        const end = fx.beam ? clampToPage(beamEnd(pt, layer.direction, metrics), metrics) : null;
+        const end = fx.beam ? beamEndFor(effectId, layer, pt, page.id, metrics) : null;
         spawn(fx, pt, end, page.id);
       }
     }
@@ -13710,9 +13915,7 @@ const PageFXMod = (() => {
       }
       for (let i = 0; i < count; i++) {
         const pt = clampToPage(randomPointIn(tokenArea(tokenValues(token), metrics)), metrics);
-        const end = result.fx.beam
-          ? clampToPage(beamEnd(pt, layer.direction, metrics), metrics)
-          : null;
+        const end = result.fx.beam ? beamEndFor(effectId, layer, pt, page.id, metrics) : null;
         spawn(result.fx, pt, end, page.id);
         made++;
       }
@@ -13856,6 +14059,34 @@ const PageFXMod = (() => {
       )
     );
     return { effect, created: true };
+  }
+
+  /**
+   * Makes a reticle anchor token on the GM layer in the middle of a page, ready
+   * to become an effect.
+   *
+   * @param {string} pageId Page ID.
+   * @param {string} [name] Token name.
+   * @returns {object|null} Roll20 graphic, or null when there is no reticle
+   *   image or no such page.
+   */
+  function createAnchorToken(pageId, name) {
+    pageId ? getObj('page', pageId) : null;
+    {
+      return null;
+    }
+  }
+
+  /**
+   * Gives a token the reticle image.
+   *
+   * @param {object} token Roll20 graphic.
+   * @returns {boolean} False when there is no reticle image.
+   */
+  function useReticle(token) {
+    {
+      return false;
+    }
   }
 
   /**
@@ -14767,6 +14998,8 @@ const PageFXMod = (() => {
     ['fx <effect>', 'fx'],
     ['interval <shortest> [longest]', 'interval'],
     ['direction random | <across> <down>', 'direction'],
+    ['target token|area <id> | nearest | trigger | none', 'target'],
+    ['icon', 'icon'],
     ['area <radius> [circle|square]', 'area'],
     ['intensity <n> | intensity global <n>', 'intensity'],
     ['name <text>', 'name'],
@@ -15282,6 +15515,60 @@ const PageFXMod = (() => {
   }
 
   /**
+   * Describes what a layer is aimed at, or returns null when it has no target.
+   *
+   * @param {object} layer Layer.
+   * @param {string} lang Locale.
+   * @returns {string|null} Target text.
+   */
+  function targetText(layer, lang) {
+    const target = layer.target;
+    if (!target) {
+      return null;
+    }
+    if (target.id) {
+      const name = toText(getObj('graphic', target.id)?.get('name')) || t('triggers.unnamed', lang);
+      return t(`menu.target.${target.type}`, lang, { name });
+    }
+    return t(`menu.target.${target.type}`, lang);
+  }
+
+  /**
+   * Builds the aiming buttons of a beam-like layer.
+   *
+   * @param {object} layer Layer.
+   * @param {string} flags Command flags naming the effect and layer.
+   * @param {string} lang Locale.
+   * @returns {string[]} Buttons.
+   */
+  function aimButtons(layer, flags, lang) {
+    const dx = layer.direction && layer.direction !== 'random' ? layer.direction.dx : 1;
+    const dy = layer.direction && layer.direction !== 'random' ? layer.direction.dy : 0;
+    const which = query(t('prompts.aimAt', lang), [
+      [t('menu.aimToken', lang), 'token'],
+      [t('menu.aimArea', lang), 'area'],
+    ]);
+    const picked = `@{target|${queryText(t('prompts.aimToken', lang))}|token_id}`;
+    const other = query(t('prompts.aimAt', lang), [
+      [t('menu.aimNearest', lang), 'nearest'],
+      [t('menu.aimTrigger', lang), 'trigger'],
+      [t('menu.aimNone', lang), 'none'],
+    ]);
+    return [
+      buildSecondaryButton(t('buttons.random', lang), `${COMMAND} direction random ${flags}`),
+      buildSecondaryButton(
+        t('buttons.offset', lang),
+        `${COMMAND} direction ${query(t('prompts.dx', lang), dx)} ${query(t('prompts.dy', lang), dy)} ${flags}`
+      ),
+      buildSecondaryButton(
+        t('buttons.aimToken', lang),
+        `${COMMAND} target ${which} ${picked} ${flags}`
+      ),
+      buildSecondaryButton(t('buttons.aim', lang), `${COMMAND} target ${other} ${flags}`),
+    ];
+  }
+
+  /**
    * Builds the rows for one layer of an effect card.
    *
    * @param {object} effect Effect.
@@ -15300,7 +15587,12 @@ const PageFXMod = (() => {
     const timing = t('menu.timing', lang, { min: layer.interval[0], max: layer.interval[1] });
     const parts = [timing];
     if (beam) {
-      parts.push(directionText(layer, lang));
+      const aimed = targetText(layer, lang);
+      parts.push(
+        aimed
+          ? t('menu.targetOr', lang, { target: aimed, direction: directionText(layer, lang) })
+          : directionText(layer, lang)
+      );
     }
     lines.push(
       `<div style="margin-top:4px"><strong>${escapeHtml(t('menu.layer', lang, { n }))}</strong> <code>${escapeHtml(what)}</code></div>`,
@@ -15337,18 +15629,7 @@ const PageFXMod = (() => {
       ),
     ];
     if (beam) {
-      const dx = layer.direction && layer.direction !== 'random' ? layer.direction.dx : 1;
-      const dy = layer.direction && layer.direction !== 'random' ? layer.direction.dy : 0;
-      buttons.push(
-        buildSecondaryButton(t('buttons.random', lang), `${COMMAND} direction random ${flags}`),
-        buildSecondaryButton(
-          t('buttons.offset', lang),
-          `${COMMAND} direction ${query(t('prompts.dx', lang), dx)} ${query(
-            t('prompts.dy', lang),
-            dy
-          )} ${flags}`
-        )
-      );
+      buttons.push(...aimButtons(layer, flags, lang));
     }
     if (effect.layers.length > 1) {
       buttons.push(
@@ -15584,6 +15865,7 @@ const PageFXMod = (() => {
         effect.layers.length < MAX_LAYERS
           ? buildSecondaryButton(t('buttons.addLayer', lang), `${COMMAND} layer add ${ids}`)
           : '',
+        '',
         buildSecondaryButton(
           t('buttons.delete', lang),
           `${COMMAND} delete ${query(t('prompts.confirmDelete', lang), [
@@ -15816,14 +16098,19 @@ const PageFXMod = (() => {
    *
    * @param {object} effect Effect.
    * @param {Trigger} trigger Trigger.
+   * @param {string|null} [tokenId=null] Token that set it off, for layers aimed
+   *   at the trigger token.
    * @returns {void}
    */
-  function act(effect, trigger) {
+  function act(effect, trigger, tokenId = null) {
     if (trigger.once) {
       if (trigger.used) {
         return;
       }
       trigger.used = true;
+    }
+    if (tokenId) {
+      setTriggerToken(effect.id, tokenId);
     }
     switch (trigger.action) {
       case 'start':
@@ -15905,7 +16192,7 @@ const PageFXMod = (() => {
     if (change.turn) {
       eachTrigger(['turn'], (effect, trigger) => {
         if (trigger.token && trigger.token === change.turn) {
-          act(effect, trigger);
+          act(effect, trigger, change.turn);
         }
       });
     }
@@ -15919,26 +16206,6 @@ const PageFXMod = (() => {
   function resetTurnOrder() {
     lastTurnOrder = null;
     handleTurnOrder(Campaign().get('turnorder') || '');
-  }
-
-  /**
-   * Returns true when a token is controlled by a player who is not a GM, or by
-   * everyone, directly or through the character it represents.
-   *
-   * @param {object} token Roll20 graphic.
-   * @returns {boolean} True for player tokens.
-   */
-  function isPlayerToken(token) {
-    const controllers = [toText(token.get('controlledby'))];
-    const character = token.get('represents') && getObj('character', token.get('represents'));
-    if (character) {
-      controllers.push(toText(character.get('controlledby')));
-    }
-    return controllers
-      .join(',')
-      .split(',')
-      .map((id) => id.trim())
-      .some((id) => id === 'all' || (id !== '' && !playerIsGM(id)));
   }
 
   /**
@@ -16053,7 +16320,7 @@ const PageFXMod = (() => {
         set.delete(token.id);
       }
       if ((now && trigger.event === 'enter') || (!now && trigger.event === 'leave')) {
-        act(effect, trigger);
+        act(effect, trigger, token.id);
         fired++;
       }
     });
@@ -16469,6 +16736,87 @@ const PageFXMod = (() => {
   }
 
   /**
+   * Reads a target from command words: `token <id>`, `area <id>`, `nearest`,
+   * `trigger` or `none`.
+   *
+   * @param {string[]} args Command words.
+   * @returns {{ok: true, target: object|null} | {ok: false}} Target (null for none).
+   */
+  function parseTarget(args) {
+    const type = toText(args[0]).toLowerCase();
+    if (type === 'none' || type === 'off') {
+      return { ok: true, target: null };
+    }
+    if (TARGET_TYPES_WITHOUT_TOKEN.includes(type)) {
+      return { ok: true, target: { type } };
+    }
+    if (TARGET_TYPES_WITH_TOKEN.includes(type)) {
+      const target = cleanTarget({ type, id: toText(args[1]) });
+      return target ? { ok: true, target } : { ok: false };
+    }
+    return { ok: false };
+  }
+
+  /**
+   * Handles `!pagefx target token|area <token id>`, `target nearest`,
+   * `target trigger` and `target none`: what a beam-like layer aims at.
+   *
+   * @param {object} ctx Command context.
+   * @returns {void}
+   */
+  function handleTarget(ctx) {
+    const parsed = parseTarget(ctx.args);
+    if (!parsed.ok) {
+      whisperError(ctx.playerId, t('errors.badTarget', ctx.lang));
+      return;
+    }
+    const { target } = parsed;
+    const aimed = target?.id ? getObj('graphic', target.id) : null;
+    if (target?.id && !aimed) {
+      whisperError(ctx.playerId, t('errors.targetMissing', ctx.lang));
+      return;
+    }
+    editEffects(
+      ctx,
+      (effect) => {
+        const picked = pickLayer(ctx, effect);
+        if (picked.error) {
+          return picked.error;
+        }
+        if (target && !isBeamSpec(picked.layer.fx)) {
+          return { key: 'errors.targetNotBeam', vars: { name: effect.name } };
+        }
+        const pageId = getObj('graphic', effect.id)?.get('_pageid');
+        if (aimed && aimed.get('_pageid') !== pageId) {
+          return { key: 'errors.targetOtherPage', vars: { name: effect.name } };
+        }
+        picked.layer.target = target;
+        return null;
+      },
+      'messages.targetSet'
+    );
+  }
+
+  /**
+   * Handles `!pagefx icon`: gives the selected effect tokens the reticle image.
+   *
+   * @param {object} ctx Command context.
+   * @returns {void}
+   */
+  function handleIcon(ctx) {
+    const effects = requireEffects(ctx);
+    if (effects.length === 0) {
+      return;
+    }
+    const tokens = effects.map((e) => getObj('graphic', e.id)).filter(Boolean);
+    if (!tokens.every((token) => useReticle())) {
+      whisperError(ctx.playerId, t('errors.noReticle', ctx.lang));
+      return;
+    }
+    reply(ctx, effects, 'messages.iconSet');
+  }
+
+  /**
    * Handles `!pagefx area <radius> [circle|square]`: sets the Aura 1 of effect
    * and no-effect area tokens.
    *
@@ -16559,6 +16907,30 @@ const PageFXMod = (() => {
   }
 
   /**
+   * Makes a new effect on a reticle anchor token in the middle of the GM's page,
+   * for `!pagefx create` with nothing selected.
+   *
+   * @param {object} ctx Command context.
+   * @param {string} name Effect name.
+   * @returns {void}
+   */
+  function createAtAnchor(ctx, name) {
+    const player = ctx.playerId ? getObj('player', ctx.playerId) : null;
+    const pageId = toText(player?.get('_lastpage')) || toText(Campaign().get('playerpageid'));
+    const token = createAnchorToken(pageId);
+    if (!token) {
+      whisperError(ctx.playerId, t('errors.selectToken', ctx.lang));
+      return;
+    }
+    const { effect } = createEffect(token, name);
+    syncEffects();
+    if (ctx.back === null) {
+      notify(ctx.playerId, t('messages.anchorCreated', ctx.lang));
+    }
+    showCards(ctx, [effect]);
+  }
+
+  /**
    * Handles `!pagefx create [name]`: makes the selected tokens effects, and
    * shows their cards.
    *
@@ -16566,11 +16938,15 @@ const PageFXMod = (() => {
    * @returns {void}
    */
   function handleCreate(ctx) {
+    const name = ctx.args.join(' ');
+    if (targetIds(ctx).length === 0) {
+      createAtAnchor(ctx, name);
+      return;
+    }
     const tokens = requireTokens(ctx);
     if (tokens.length === 0) {
       return;
     }
-    const name = ctx.args.join(' ');
     const effects = tokens.map((token) => createEffect(token, name).effect);
     syncEffects();
     if (ctx.back === null) {
@@ -16959,6 +17335,8 @@ const PageFXMod = (() => {
     fx: handleFx,
     interval: handleInterval,
     direction: handleDirection,
+    target: handleTarget,
+    icon: handleIcon,
     area: handleArea,
     intensity: handleIntensity,
     layer: handleLayer,
@@ -17154,6 +17532,7 @@ const PageFXMod = (() => {
    *   custom FX name, or JSON.
    * @param {[number, number]|number} [options.interval] Time between spawns, in ms.
    * @param {'random'|{dx: number, dy: number}} [options.direction] End of beam-like effects.
+   * @param {string|object} [options.target] What beam-like effects aim at (see setTarget).
    * @param {number} [options.intensity] Rate multiplier.
    * @returns {{ok: boolean, id?: string, error?: string}} Result; error is a message key.
    */
@@ -17179,6 +17558,7 @@ const PageFXMod = (() => {
           fx: p.fx,
           interval,
           direction: layerDirection(options.direction, p.fx),
+          target: isBeamSpec(p.fx) ? readTarget(options.target) : null,
         })
       );
     }
@@ -17188,6 +17568,24 @@ const PageFXMod = (() => {
     markEdited(effect);
     refreshEffect(effect.id);
     return { ok: true, id: effect.id };
+  }
+
+  /**
+   * Reads a target given to the API: 'nearest', 'trigger', {token: id},
+   * {area: id}, or {type, id} as kept in state.
+   *
+   * @param {*} raw Target.
+   * @returns {import('./state.js').Target|null} Target, or null for none.
+   */
+  function readTarget(raw) {
+    if (typeof raw === 'string') {
+      return cleanTarget({ type: raw });
+    }
+    if (raw && typeof raw === 'object' && !('type' in raw)) {
+      const type = 'token' in raw ? 'token' : 'area';
+      return cleanTarget({ type, id: idOf(raw[type]) });
+    }
+    return cleanTarget(raw);
   }
 
   /**
@@ -17245,6 +17643,14 @@ const PageFXMod = (() => {
       setIntensity: (token, value) =>
         changeEffect(token, (e) => {
           e.intensity = clampIntensity(value);
+        }),
+      /** Aims a beam-like layer (from 1): setTarget(token, 'nearest'|'trigger'|{token}|{area}|null, layer). */
+      setTarget: (token, target, layer = 1) =>
+        changeEffect(token, (e) => {
+          const l = e.layers[Number(layer) - 1];
+          if (l && isBeamSpec(l.fx)) {
+            l.target = readTarget(target);
+          }
         }),
       /** Makes a token an effect (see createFromApi). */
       create: (token, options) => createFromApi(token, options),

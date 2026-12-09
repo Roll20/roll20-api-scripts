@@ -28,6 +28,10 @@ export default {
     fxSet: 'Effect changed: {count}.',
     intervalSet: 'Timing changed: {count}.',
     directionSet: 'Direction changed: {count}.',
+    targetSet: 'Aim changed: {count}.',
+    iconSet: 'Reticle image given to {count} token(s).',
+    anchorCreated:
+      'New effect on a reticle token in the middle of your page, on the GM layer. Move it where the effect should be.',
     areaSet: 'Area changed: {count}.',
     intensitySet: 'Intensity changed: {count}.',
     layerAdded: 'Layer added: {count}.',
@@ -70,6 +74,18 @@ export default {
     timing: 'every {min}–{max} ms',
     directionRandom: 'random direction',
     directionOffset: 'ends {dx}, {dy} cells away',
+    target: {
+      token: 'aimed at {name}',
+      area: 'aimed at the area of {name}',
+      nearest: 'aimed at the nearest player token',
+      trigger: 'aimed at the token that set off a trigger',
+    },
+    targetOr: '{target}, or {direction} when it is not on the page',
+    aimToken: 'The token itself',
+    aimArea: 'Anywhere in its Aura 1',
+    aimNearest: 'The nearest player token',
+    aimTrigger: 'The token that set off a trigger',
+    aimNone: 'Nothing (use the direction)',
     v1Note:
       'This effect still follows its token’s GM Notes and bars, as in PageFX 1.x. Changing it here stops that.',
     preset: 'Preset',
@@ -107,6 +123,9 @@ export default {
     timing: 'Timing',
     random: 'Random direction',
     offset: 'Set direction',
+    aimToken: 'Aim at a token',
+    aim: 'Aim',
+    icon: 'Reticle image',
     addLayer: 'Add layer',
     removeLayer: 'Remove layer',
     delete: 'Delete effect',
@@ -131,6 +150,8 @@ export default {
     intervalMax: 'Longest time between spawns, in ms',
     dx: 'Cells across to the end (negative is left)',
     dy: 'Cells down to the end (negative is up)',
+    aimAt: 'Aim at',
+    aimToken: 'Token to aim at',
     name: 'Effect name',
     radius: 'Area radius beyond the token, in page units',
     shape: 'Area shape',
@@ -185,6 +206,9 @@ export default {
       'Set the time between spawns of a layer, in milliseconds. Each wait is picked between the two.',
     direction:
       'For beam-like effects, set where each spawn ends: random, or cells across and down from where it starts.',
+    target:
+      'Aim a beam-like layer at a token, anywhere in a token’s Aura 1, the nearest player token or the token that set off a trigger; none goes back to the direction.',
+    icon: 'Give the selected effect tokens the PageFX reticle image. With nothing selected, create puts a new reticle token in the middle of your page.',
     area: 'Set the area: the token’s Aura 1 radius in page units, and its shape.',
     intensity:
       'Multiply how often the selected effects spawn (0.1 to 5). With global, change it for every effect.',
@@ -447,6 +471,13 @@ export default {
     isEffect: '"{name}" is an effect, so it cannot also be a no-effect area.',
     badInterval: 'Give the time between spawns in ms, for example: !pagefx interval 500 1500',
     badDirection: 'Give random, or cells across and down, for example: !pagefx direction 2 -1',
+    badTarget:
+      'Use !pagefx target token <token id>, target area <token id>, target nearest, target trigger or target none.',
+    targetMissing: 'That token is not in the game any more.',
+    targetOtherPage: 'The token to aim at must be on the same page as "{name}".',
+    targetNotBeam:
+      'Only beam-like effects (beam, breath, splatter, or custom FX with angle -1) can be aimed. Change what "{name}" spawns first.',
+    noReticle: 'This copy of PageFX has no reticle image.',
     badArea:
       'Give a radius in page units, and circle or square, for example: !pagefx area 15 circle',
     badIntensity: 'Give an intensity above 0, for example: !pagefx intensity 1.5',

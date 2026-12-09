@@ -31,6 +31,9 @@ export const HANDOUT_DECK_NAME = `PageFX - ${DECK_TITLE}`;
 // on its image path. Only the webp files exist (thumb.png is a 404).
 export const HANDOUT_ICON_PATH = '/images/506991616/o-2KBIgum0flCxdYDGD2GQ/';
 export const HANDOUT_ICON = `https://files.d20.io${HANDOUT_ICON_PATH}thumb.webp`;
+// Reticle image for effect anchor tokens (2.1): a library image, given as its
+// thumb address. While empty, `create` with nothing selected and `icon` say so.
+export const FX_TOKEN_ICON = '';
 
 export const AUTHOR_LINKS = {
   original: {
@@ -77,6 +80,10 @@ export const BUILTIN_COLOURS = [
 ];
 // Built-in types drawn from one point to another.
 export const BEAM_TYPES = ['beam', 'breath', 'splatter'];
+// What a beam-like layer can aim at (2.1): a chosen token or its area, or
+// the nearest player token or the token that set off a trigger.
+export const TARGET_TYPES_WITH_TOKEN = ['token', 'area'];
+export const TARGET_TYPES_WITHOUT_TOKEN = ['nearest', 'trigger'];
 // Names v1 accepted for built-in types.
 export const BUILTIN_TYPE_ALIASES = { explosion: 'explode' };
 
