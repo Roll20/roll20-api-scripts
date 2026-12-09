@@ -196,9 +196,12 @@ test('buttons line up: each fills an equal grid cell or the fixed-width column o
   assert.ok(buttons > 40, `found ${buttons} buttons`);
 
   const settings = game.chat.find((c) => c.text.includes('!pagefx set language ?{')).text;
-  const rowButtons = settings.match(/width:120px"><a /g) || [];
+  const rowButtons = settings.match(/width:120px"><table /g) || [];
   assert.equal(rowButtons.length, 5, 'every setting has its button in the right-hand column');
-  assert.match(settings, /<td colspan="2" style="[^"]*"><a href="!pagefx menu"/);
+  assert.match(
+    settings,
+    /<td colspan="2" style="[^"]*"><table [^>]*><tr><td [^>]*><a href="!pagefx menu"/
+  );
 });
 
 test('every chat message and handout sets its own background and text colour (light and dark themes)', () => {
