@@ -1,7 +1,7 @@
 // GMEyesOnly: secret and super-secret rolls for any game system, with menus,
 // group rolls, reveals, a log, dice trays and trap triggers.
 
-import { buildButton, whisper } from './chat.js';
+import { whisper } from './chat.js';
 import {
   API_PLAYER_ID,
   COMMAND,
@@ -11,7 +11,7 @@ import {
   SCRIPT_VERSION,
   SECRET_TYPES,
 } from './constants.js';
-import { isPlayerCharacter } from './characters.js';
+import { isPlayerCharacter, targetsFromIds } from './characters.js';
 import { revealRoll, sendGmCard } from './cards.js';
 import { handleCommand } from './commands.js';
 import { promptDeathSave } from './deathsaves.js';
@@ -21,6 +21,7 @@ import { ensureHandoutIcons } from './handouts.js';
 import { installHandouts } from './journals.js';
 import { scheduleLog } from './logbook.js';
 import { findRoll } from './packs.js';
+import { sendStartMessage } from './ready.js';
 import { takeOwnRoll } from './roller.js';
 import { cleanDc, makeRoll, onRoll, packFor, recordTypedRoll, resolveRoll } from './rolls.js';
 import {
@@ -32,9 +33,8 @@ import {
   getTriggers,
 } from './state.js';
 import { isCheckRoll, noteSecretMessage } from './support.js';
-import { rich, tr } from './text.js';
+import { tr } from './text.js';
 import { handleMove } from './triggers.js';
-import { targetsFromIds } from './characters.js';
 import { tokenName, toText } from './utils.js';
 
 let started = false;
@@ -233,7 +233,6 @@ function start() {
   started = true;
   const s = getState();
   applyGlobalConfig();
-  const firstRun = !s.notices.installed;
   if (s.notices.handoutVersion !== SCRIPT_VERSION) {
     installHandouts();
     s.notices.handoutVersion = SCRIPT_VERSION;
@@ -262,13 +261,7 @@ function start() {
     });
   }
   publishApi();
-  if (firstRun) {
-    s.notices.installed = true;
-    whisper(null, SCRIPT_NAME, [
-      `<div>${rich('welcome.body', { version: SCRIPT_VERSION })}</div>`,
-      `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.menu'), COMMAND)}${buildButton(tr('buttons.check'), `${COMMAND} check`)}</div>`,
-    ]);
-  }
+  sendStartMessage();
   log(`${SCRIPT_NAME} ${SCRIPT_VERSION} ready (secret roll support: ${getSupport().status}).`);
 }
 
