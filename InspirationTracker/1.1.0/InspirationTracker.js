@@ -5,7 +5,7 @@
  * Name: InspirationTracker
  * Script: InspirationTracker.js
  * Version: 1.1.0
- * Built: 2026-12-09T08:28:56.239Z
+ * Built: 2026-12-09T08:34:18.012Z
  */
 const InspirationTrackerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const InspirationTrackerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'InspirationTracker';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T08:28:56.239Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T08:34:18.012Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -14277,7 +14277,7 @@ const InspirationTrackerMod = (() => {
     }
     const handler = GM_COMMANDS.get(cmd.sub);
     if (handler) {
-      await handler(msg, cmd, who, lang);
+      await Promise.resolve(handler(msg, cmd, who, lang));
       return;
     }
     whisperError(

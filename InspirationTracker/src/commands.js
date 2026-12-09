@@ -814,7 +814,7 @@ async function handleGm(msg, cmd) {
   }
   const handler = GM_COMMANDS.get(cmd.sub);
   if (handler) {
-    await handler(msg, cmd, who, lang);
+    await Promise.resolve(handler(msg, cmd, who, lang));
     return;
   }
   whisperError(
