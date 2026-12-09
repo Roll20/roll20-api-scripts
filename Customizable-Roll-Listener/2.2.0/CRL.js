@@ -5,7 +5,7 @@
  * Name: Customizable Roll Listener
  * Script: CRL.js
  * Version: 2.2.0
- * Built: 2026-12-09T06:06:36.763Z
+ * Built: 2026-12-09T06:08:57.886Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -834,7 +834,7 @@ const CustomizableRollListenerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
   const SCRIPT_VERSION = '2.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T06:06:36.763Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T06:08:57.886Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -13709,9 +13709,8 @@ const CustomizableRollListenerMod = (() => {
    */
   function table(headings, rows) {
     const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
-    const body = rows
-      .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
-      .join('');
+    const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
+    const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
 
@@ -13784,14 +13783,14 @@ const CustomizableRollListenerMod = (() => {
     const raw = (key) => tRaw(`handout.${key}`, lang);
     const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
     const pre = (text) => `<div style="${STYLE.pre}">${escapeHtml(text)}</div>`;
-    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
 
     const commands = [
       ['', 'menu'],
       ['new <name> [--option value …] [--commands …]', 'new'],
       ['show <name>', 'show'],
       ['edit <name> --option value …', 'edit'],
-      ['edit <name> --commands line 1 \\\\ line 2', 'commands'],
+      [String.raw`edit <name> --commands line 1 \\ line 2`, 'commands'],
       ['enable <name> / disable <name>', 'enable'],
       ['up <name> / down <name>', 'move'],
       ['test <name>', 'test'],
@@ -13851,13 +13850,13 @@ const CustomizableRollListenerMod = (() => {
 
     const legacy = [
       [
-        '!crl \\\\create,name=N,text=T,template=a b,roll=critical \\\\cmd',
+        String.raw`!crl \\create,name=N,text=T,template=a b,roll=critical \\cmd`,
         `${COMMAND} new N --text T --templates a b --results crit --commands cmd`,
       ],
-      ['!crl \\\\edit,name=N,…', `${COMMAND} edit N --…`],
-      ['!crl \\\\delete,name=N', `${COMMAND} delete N`],
-      ['!crl \\\\config[,menu=N]', `${COMMAND} / ${COMMAND} show N`],
-      ['!crl \\\\set,listen=on|off', `${COMMAND} on / ${COMMAND} off`],
+      [String.raw`!crl \\edit,name=N,…`, `${COMMAND} edit N --…`],
+      [String.raw`!crl \\delete,name=N`, `${COMMAND} delete N`],
+      [String.raw`!crl \\config[,menu=N]`, `${COMMAND} / ${COMMAND} show N`],
+      [String.raw`!crl \\set,listen=on|off`, `${COMMAND} on / ${COMMAND} off`],
     ].map(([v1, v2]) => [code(v1), code(v2)]);
 
     const templates = COMMON_TEMPLATES.map(({ sheet, names }) => [
@@ -13924,9 +13923,15 @@ const CustomizableRollListenerMod = (() => {
   function buildDeckHtml(locale) {
     const lang = getLocale(locale);
     const tr = (key, vars) => t(key, lang, vars);
-    const q = (key) => `?{${tr(`prompts.${key}`).replaceAll(/[|{},]/g, ' ')}|}`;
-    const btn = (key, cmd, dark = false) =>
-      `<a href="${escapeAttr(`${COMMAND} ${cmd}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
+    const q = (key) => {
+      const prompt = tr('prompts.' + key).replaceAll(/[|{},]/g, ' ');
+      return `?{${prompt}|}`;
+    };
+    const btn = (key, cmd, dark = false) => {
+      const href = escapeAttr((COMMAND + ' ' + cmd).trim());
+      const label = escapeHtml(tr('buttons.' + key));
+      return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
+    };
     const group = (titleKey, descKey, buttons) =>
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 
