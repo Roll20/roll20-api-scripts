@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-09T16:02:47.222Z
+ * Built: 2026-12-09T18:26:27.573Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T16:02:47.222Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T18:26:27.573Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -480,11 +480,14 @@ const ItsaTrapMod = (() => {
   // label wraps instead of widening the button, and the height comes from the
   // longest label, so a wrapped label does not leave its neighbours shorter.
 
-  // Usable width of a chat card's body and of a handout, and a character's width
-  // at the buttons' font size, used to guess how many lines a label needs.
+  // Usable width of a chat card's body and of a handout; the usual character
+  // width at the buttons' font size (lower-case letters and digits, measured in
+  // Roll20, rounded up); and the border and padding around a button's text.
+  // Used to guess how many lines a label needs.
   const CHAT_BODY_PX = 250;
-  const HANDOUT_BODY_PX = 460;
-  const CHAR_PX = 6.5;
+  const HANDOUT_BODY_PX = 440;
+  const CHAR_PX = 7.2;
+  const BUTTON_TEXT_INSET_PX = 12;
   const BUTTON_LINE_EM = 1.35;
   const BUTTON_CELL_PAD_EM = 0.45;
   // The fixed button column of TrapMaker's and the settings card's rows.
@@ -492,8 +495,12 @@ const ItsaTrapMod = (() => {
   // A row button's height in lines, until buildCard knows the card's tallest.
   const ROW_LINES_MARK = '%%ROW_LINES:';
 
+  // Roll20's handout styles draw a frame round every table and cell, so the
+  // button tables and their cells set border:none.
   const BUTTON_TABLE_STYLE =
-    'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0';
+    'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0;border:none';
+  const INNER_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0;border:none';
 
   // Small print at the foot of a card.
   const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
@@ -608,44 +615,57 @@ const ItsaTrapMod = (() => {
   }
 
   /**
-   * Width of a text in narrow characters: CJK and other wide characters count
-   * twice.
+   * Guesses a character's width in pixels in a chat button (Roll20's Proxima
+   * Nova at 12.3 px, measured in the browser; rounded up a little). CJK and
+   * other wide characters are a full em.
    *
-   * @param {string} text Plain text.
-   * @returns {number} Width.
+   * @param {string} c One character.
+   * @returns {number} Width in pixels.
    */
-  function textWidth(text) {
-    let width = 0;
-    for (const ch of text) {
-      width += ch.codePointAt(0) >= 0x1100 ? 2 : 1;
+  function charWidth(c) {
+    if (c.codePointAt(0) >= 0x1100) {
+      return 12.5;
     }
-    return width;
+    if (/[ijlI.,:;'!|]/.test(c)) {
+      return 3;
+    }
+    if (/[\sftr()[\]\-1]/.test(c)) {
+      return 4.2;
+    }
+    if (/[mwMWOQ%@]/.test(c)) {
+      return 10.5;
+    }
+    if (/[A-Z]/.test(c)) {
+      return 8.8;
+    }
+    return CHAR_PX;
   }
 
   /**
-   * Estimates how many lines a label wraps to, word by word; a word longer than a
-   * line breaks inside it.
+   * Guesses how many lines a label takes in a button whose text area is `room`
+   * pixels wide, wrapping between words as the browser does (and inside a word
+   * that is longer than a line).
    *
    * @param {string} text Plain label text.
-   * @param {number} perLine Characters that fit on a line.
+   * @param {number} room Text width in pixels.
    * @returns {number} Lines, at least 1.
    */
-  function estimateLines(text, perLine) {
-    const limit = Math.max(1, perLine);
+  function textLines(text, room) {
+    const space = charWidth(' ');
     let lines = 1;
     let used = 0;
     for (const word of String(text).split(/\s+/).filter(Boolean)) {
-      const width = textWidth(word);
-      const needed = used ? used + 1 + width : width;
-      if (needed <= limit) {
+      const width = Array.from(word).reduce((sum, c) => sum + charWidth(c), 0);
+      const needed = used ? used + space + width : width;
+      if (needed <= room) {
         used = needed;
-        continue;
+      } else if (width <= room) {
+        lines += used ? 1 : 0;
+        used = width;
+      } else {
+        lines += (used ? 1 : 0) + Math.ceil(width / room) - 1;
+        used = width % room;
       }
-      if (used) {
-        lines += 1;
-      }
-      lines += Math.ceil(width / limit) - 1;
-      used = width % limit || limit;
     }
     return lines;
   }
@@ -676,10 +696,10 @@ const ItsaTrapMod = (() => {
    * @returns {number} Lines, at least 1.
    */
   function buttonLines(buttons, widthPx) {
-    const perLine = Math.max(3, Math.floor((widthPx - 10) / CHAR_PX));
+    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
     const lines = buttons
       .filter(Boolean)
-      .map((b) => estimateLines(`${b.prefixHtml ? 'xx' : ''}${b.label}`, perLine));
+      .map((b) => textLines(b.label, b.prefixHtml ? room - 14 : room));
     return Math.max(1, ...lines);
   }
 
@@ -709,10 +729,7 @@ const ItsaTrapMod = (() => {
       'text-align:center',
       'vertical-align:middle',
       `height:${height}`,
-      width ? `width:${width}` : '',
-    ]
-      .filter(Boolean)
-      .join(';');
+    ].join(';');
     const anchor = [
       `color:${b.primary ? COLOR_BUTTON_TEXT : COLOR_TEXT}`,
       'background:transparent',
@@ -726,7 +743,22 @@ const ItsaTrapMod = (() => {
       'overflow-wrap:anywhere',
     ].join(';');
     const span = colspan > 1 ? ` colspan="${colspan}"` : '';
-    return `<td${span} style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${b.prefixHtml}${escapeHtml(b.label)}</a></td>`;
+    const outer = [
+      'padding:0',
+      'border:none',
+      'vertical-align:middle',
+      width ? `width:${width}` : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    // The button is a one-cell table of its own, so a row made taller by a
+    // wrapped value does not stretch it.
+    return [
+      `<td${span} style="${outer}">`,
+      `<table style="${INNER_TABLE_STYLE}"><tr>`,
+      `<td style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${b.prefixHtml}${escapeHtml(b.label)}</a></td>`,
+      '</tr></table></td>',
+    ].join('');
   }
 
   /**
@@ -773,7 +805,7 @@ const ItsaTrapMod = (() => {
       }
       const cells = row.map((b) => buttonCell(b, { height, width }));
       while (cells.length < columns) {
-        cells.push(`<td style="width:${width}"></td>`);
+        cells.push(`<td style="width:${width};border:none"></td>`);
       }
       rows.push(`<tr>${cells.join('')}</tr>`);
     }
@@ -869,7 +901,7 @@ const ItsaTrapMod = (() => {
   function buildPropertyRow(buttonOrLabel, valueHtml) {
     const left =
       typeof buttonOrLabel === 'string'
-        ? `<td style="width:${ROW_BUTTON_PX}px;vertical-align:top;padding:1px 0">${buttonOrLabel}</td>`
+        ? `<td style="width:${ROW_BUTTON_PX}px;vertical-align:top;padding:1px 0;border:none">${buttonOrLabel}</td>`
         : buttonCell(buttonOrLabel, {
             height: `${ROW_LINES_MARK}${buttonLines([buttonOrLabel], ROW_BUTTON_PX)}%%`,
             width: `${ROW_BUTTON_PX}px`,
@@ -877,7 +909,7 @@ const ItsaTrapMod = (() => {
     return [
       `<table style="width:100%;border-collapse:separate;border-spacing:0 2px;table-layout:fixed;margin:0;border-bottom:1px solid ${COLOR_BORDER}"><tr>`,
       left,
-      `<td style="vertical-align:middle;font-size:0.85em;padding:1px 0 1px 6px;word-break:break-word">${valueHtml}</td>`,
+      `<td style="vertical-align:middle;font-size:0.85em;padding:1px 0 1px 6px;word-break:break-word;border:none">${valueHtml}</td>`,
       '</tr></table>',
     ].join('');
   }
@@ -25697,6 +25729,9 @@ const ItsaTrapMod = (() => {
   // buttons leave no gaps: a single last button spans the row.
   const DECK_COLUMNS = 2;
 
+  // Width of the language code buttons in the Help handout's Languages table.
+  const LOCALE_BUTTON_PX = 80;
+
   const STYLE = {
     outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
     header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
@@ -25711,8 +25746,6 @@ const ItsaTrapMod = (() => {
     code: 'font-family:monospace;color:#d9c2ff;',
     link: `color:${COLOR_ACCENT};`,
     footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
     section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
   };
@@ -25804,14 +25837,16 @@ const ItsaTrapMod = (() => {
    *
    * @param {object} locale Locale metadata.
    * @param {string} current Locale code in use.
-   * @returns {string} HTML anchor.
+   * @returns {string} HTML: a one-button grid in a fixed-width box.
    */
   function buildLocaleButton(locale, current) {
-    const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
-    const command = `${COMMAND} lang ${locale.code}`;
-    const label = escapeHtml(locale.code);
-    // Fills the Code column, so every code button has the same width.
-    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;display:block;margin:0;text-align:center;">${buildLocaleFlag(locale)}${label}</a>`;
+    const b = button(locale.code, `${COMMAND} lang ${locale.code}`, {
+      primary: locale.code === current,
+      prefixHtml: buildLocaleFlag(locale),
+    });
+    // A fixed width, so the table cannot stretch the code buttons and every one
+    // has the same size.
+    return `<div style="width:${LOCALE_BUTTON_PX}px">${buildButtonGrid([b], 1, LOCALE_BUTTON_PX)}</div>`;
   }
 
   /**

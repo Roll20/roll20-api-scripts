@@ -80,18 +80,19 @@ test('Help handout: each language code is a button that switches to it, with the
   assert.match(help, /Click a code to switch to that language\./);
   const head = /<th[^>]*>Code<\/th><th[^>]*>Language<\/th><th[^>]*>Native name<\/th>/;
   assert.match(help, head);
-  const en = /<a href="!itsatrap lang en-US" style="([^"]*)">/.exec(help);
-  const fr = /<a href="!itsatrap lang fr" style="([^"]*)">/.exec(help);
+  // The cell draws each code button; every one is the same 80 px wide.
+  const code = (html, c) => buttons(html).cells.find((b) => b.command === `!itsatrap lang ${c}`);
+  const en = code(help, 'en-US');
+  const fr = code(help, 'fr');
   assert.ok(en && fr);
-  assert.match(en[1], /background:#6a0dad/);
-  assert.doesNotMatch(fr[1], /background:#6a0dad/);
+  assert.match(en.cell, /background:#6a0dad/);
+  assert.doesNotMatch(fr.cell, /background:#6a0dad/);
+  assert.equal(en.height, fr.height);
+  assert.match(help, /<div style="width:80px"><table/);
 
   api.command('!itsatrap lang fr');
   const french = notes(api, HELP);
-  assert.match(
-    /<a href="!itsatrap lang fr" style="([^"]*)">/.exec(french)[1],
-    /background:#6a0dad/
-  );
+  assert.match(code(french, 'fr').cell, /background:#6a0dad/);
 });
 
 test('chat cards and the Help and Command Deck handouts carry the Mod icon; a handout keeps it when Roll20 renames the size and gets it back when it is wrong', () => {
@@ -122,15 +123,33 @@ test('chat cards and the Help and Command Deck handouts carry the Mod icon; a ha
 });
 
 /**
- * Each button's cell: the td's style and the link it holds. The cell draws the
- * button (Blood and Honor's method), so a button outside such a cell is inline.
+ * Each button: its column cell's style (width, span), the style of the
+ * one-cell table's cell that draws it, and the link it holds (Blood and
+ * Honor's method). A button outside such a cell is inline.
  */
 function buttons(html) {
-  const cells = [...html.matchAll(/<td(?: colspan="\d")? style="([^"]*)"><a href="(![^"]*)"/g)]
-    .filter((m) => /border-radius:3px/.test(m[1]))
-    .map((m) => ({ cell: m[1], command: m[2], height: /height:([\d.]+em)/.exec(m[1])?.[1] }));
+  const cells = [
+    ...html.matchAll(
+      /<td( colspan="\d")? style="([^"]*)"><table style="[^"]*"><tr><td style="([^"]*)"><a href="(![^"]*)"/g
+    ),
+  ]
+    .filter((m) => /border-radius:3px/.test(m[3]))
+    .map((m) => ({
+      outer: `${m[1] || ''} ${m[2]}`,
+      cell: m[3],
+      command: m[4],
+      height: /height:([\d.]+em)/.exec(m[3])?.[1],
+    }));
   const links = [...html.matchAll(/<a href="!/g)].length;
   return { cells, links };
+}
+
+/** The button grids of a card or handout, each as its own HTML. */
+function grids(html) {
+  return html
+    .split('border-spacing:3px')
+    .slice(1)
+    .map((part) => part.split('</tr></table></td></tr></table>')[0]);
 }
 
 test('aligned buttons: every button in chat cards and the Command Deck is drawn by its cell, and each grid shares one height', () => {
@@ -140,13 +159,20 @@ test('aligned buttons: every button in chat cards and the Command Deck is drawn 
     api.command(cmd);
   }
   api.command('!itsatrap trapmaker', [trap]);
-  const html = [...api.chat.map((c) => c.text), notes(api, DECK)];
+  const html = [...api.chat.map((c) => c.text), notes(api, DECK), notes(api, HELP)];
   for (const text of html) {
     const { cells, links } = buttons(text);
     assert.equal(cells.length, links, `every link is a cell-drawn button: ${text.slice(0, 120)}`);
-    for (const table of text.split('<table').slice(1)) {
-      const heights = new Set(buttons(table.split('</table>')[0]).cells.map((b) => b.height));
+    for (const grid of grids(text)) {
+      const heights = new Set(buttons(grid).cells.map((b) => b.height));
       assert.ok(heights.size <= 1, `one height per grid: ${[...heights]}`);
+    }
+    // Roll20's handout styles frame every table and cell unless told not to.
+    for (const grid of grids(text)) {
+      assert.ok(
+        !/<t[dr][^>]*style="(?![^"]*border)[^"]*"/.test(grid),
+        'every grid cell sets a border'
+      );
     }
   }
 });
@@ -157,7 +183,7 @@ test('aligned buttons: the row buttons of a card share one width column and one 
   const rows = buttons(api.allChat()).cells.filter((b) => b.command.includes('set-setting '));
   const settings = rows.filter((b) => !b.command.includes(' reset '));
   assert.ok(settings.length >= 10, `setting rows: ${settings.length}`);
-  assert.ok(settings.every((b) => b.cell.includes('width:120px')));
+  assert.ok(settings.every((b) => b.outer.includes('width:120px')));
   const heights = new Set(settings.map((b) => b.height));
   assert.equal(heights.size, 1);
   // "Show the ready message at load" wraps, so every row button is taller than one line.
@@ -166,7 +192,7 @@ test('aligned buttons: the row buttons of a card share one width column and one 
   // TrapMaker's English labels are short, so its row buttons keep one line.
   api.clearChat();
   api.command('!itsatrap trapmaker', [addTrap(api)]);
-  const rowCells = buttons(api.allChat()).cells.filter((b) => b.cell.includes('width:120px'));
+  const rowCells = buttons(api.allChat()).cells.filter((b) => b.outer.includes('width:120px'));
   assert.ok(rowCells.length > 20, `TrapMaker rows: ${rowCells.length}`);
   assert.deepEqual([...new Set(rowCells.map((b) => b.height))], ['1.67em']);
 });
@@ -177,12 +203,14 @@ test('aligned buttons: a single last button spans the grid, and the trap list sh
   api.command('!itsatrap traps');
   const card = api.allChat();
   assert.match(card, /<strong>Spiked pit<\/strong>/);
-  assert.match(card, /<td style="[^"]*width:33\.33%"><a href="!itsatrap trapmaker /);
+  const edit = buttons(card).cells.find((b) => b.command.startsWith('!itsatrap trapmaker '));
+  assert.match(edit.outer, /width:33\.33%/);
 
   // TrapMaker's five tools: two rows of two, then Menu across the whole row.
   api.clearChat();
   api.command('!itsatrap trapmaker', [trap]);
-  assert.match(api.allChat(), /<td colspan="2" style="[^"]*"><a href="!itsatrap" /);
+  const menu = buttons(api.allChat()).cells.find((b) => b.command === '!itsatrap');
+  assert.match(menu.outer, /colspan="2"/);
 });
 
 test('every chat message and handout sets its own background and text colour (light and dark themes)', async () => {

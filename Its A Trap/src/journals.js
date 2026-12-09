@@ -7,10 +7,6 @@ import {
   AUTHOR_LINKS,
   COLOR_ACCENT,
   COLOR_BORDER,
-  COLOR_BUTTON_ALT_BG,
-  COLOR_BUTTON_ALT_BORDER,
-  COLOR_BUTTON_BG,
-  COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
   COLOR_HEADER_BG,
   COLOR_HEADER_TEXT,
@@ -36,6 +32,9 @@ import { escapeHtml } from './utils.js';
 // buttons leave no gaps: a single last button spans the row.
 const DECK_COLUMNS = 2;
 
+// Width of the language code buttons in the Help handout's Languages table.
+const LOCALE_BUTTON_PX = 80;
+
 const STYLE = {
   outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
   header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
@@ -51,8 +50,6 @@ const STYLE = {
   code: 'font-family:monospace;color:#d9c2ff;',
   link: `color:${COLOR_ACCENT};`,
   footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-  btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
   section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
   desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
 };
@@ -144,14 +141,16 @@ function handoutHeader(subtitle) {
  *
  * @param {object} locale Locale metadata.
  * @param {string} current Locale code in use.
- * @returns {string} HTML anchor.
+ * @returns {string} HTML: a one-button grid in a fixed-width box.
  */
 export function buildLocaleButton(locale, current) {
-  const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
-  const command = `${COMMAND} lang ${locale.code}`;
-  const label = escapeHtml(locale.code);
-  // Fills the Code column, so every code button has the same width.
-  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;display:block;margin:0;text-align:center;">${buildLocaleFlag(locale)}${label}</a>`;
+  const b = button(locale.code, `${COMMAND} lang ${locale.code}`, {
+    primary: locale.code === current,
+    prefixHtml: buildLocaleFlag(locale),
+  });
+  // A fixed width, so the table cannot stretch the code buttons and every one
+  // has the same size.
+  return `<div style="width:${LOCALE_BUTTON_PX}px">${buildButtonGrid([b], 1, LOCALE_BUTTON_PX)}</div>`;
 }
 
 /**
