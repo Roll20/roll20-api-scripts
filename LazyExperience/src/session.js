@@ -248,15 +248,36 @@ export async function addBonus(characterIds, xp, reason = '') {
  */
 export function undoLast() {
   const session = getSession();
-  let index = -1;
-  for (let i = session.awards.length - 1; i >= 0 && index < 0; i--) {
-    if (!session.awards[i].paid && !session.awards[i].undone) index = i;
-  }
-  if (index < 0) {
+  const award = lastOpenAward(session.awards);
+  if (!award) {
     return null;
   }
-  const award = session.awards[index];
   award.undone = true;
+  takeBack(session, award);
+  return award;
+}
+
+/**
+ * Finds the newest award that has been neither paid nor undone.
+ *
+ * @param {object[]} awards Awards, oldest first.
+ * @returns {object|null} Award, or null.
+ */
+function lastOpenAward(awards) {
+  for (let i = awards.length - 1; i >= 0; i--) {
+    if (!awards[i].paid && !awards[i].undone) return awards[i];
+  }
+  return null;
+}
+
+/**
+ * Takes an award's XP back out of the pool or the bonuses.
+ *
+ * @param {object} session Session.
+ * @param {object} award Award.
+ * @returns {void}
+ */
+function takeBack(session, award) {
   if (award.kind === 'pool') {
     session.pool = Math.max(0, session.pool - award.xp);
     if (award.tokenId && session.kills[award.tokenId]) {
@@ -268,7 +289,6 @@ export function undoLast() {
       if (session.bonuses[id] === 0) delete session.bonuses[id];
     }
   }
-  return award;
 }
 
 /**

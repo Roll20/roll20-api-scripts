@@ -69,16 +69,25 @@ export function getSession() {
 export function getCharacterRecord(characterId) {
   const chars = getState().characters;
   if (!isRecord(chars[characterId])) {
-    chars[characterId] = {
-      member: false,
-      excluded: false,
-      absent: false,
-      share: 1,
-      level: null,
-      notified: null,
-    };
+    chars[characterId] = newCharacterRecord();
   }
   return chars[characterId];
+}
+
+/**
+ * Makes the stored record for a character the Mod has not seen before.
+ *
+ * @returns {object} Record.
+ */
+function newCharacterRecord() {
+  return {
+    member: false,
+    excluded: false,
+    absent: false,
+    share: 1,
+    level: null,
+    notified: null,
+  };
 }
 
 /**
@@ -108,7 +117,27 @@ function freshState() {
  */
 export function migrateLegacy(old) {
   const next = freshState();
-  const cfg = isRecord(old.config) ? old.config : {};
+  migrateLegacyConfig(next, isRecord(old.config) ? old.config : {});
+  next.config.extraShares = clampShares(parseStrictInt(old.extra_players) ?? 0);
+  next.session.pool = Math.max(0, Math.floor(Number(old.session_experience) || 0));
+  const players = isRecord(old.players) ? old.players : {};
+  for (const player of Object.values(players)) {
+    if (isRecord(player) && Array.isArray(player.characters)) {
+      migrateLegacyPlayer(next, player);
+    }
+  }
+  next.migratedFrom = '0.1';
+  return next;
+}
+
+/**
+ * Brings 0.1.x settings across.
+ *
+ * @param {object} next New state.
+ * @param {object} cfg The 0.1.x config.
+ * @returns {void}
+ */
+function migrateLegacyConfig(next, cfg) {
   const command = toText(cfg.command).replace(/^!/, '');
   if (command && !['xp', 'lazyxp', 'lazyexperience'].includes(command.toLowerCase())) {
     next.aliases.push(`!${command}`);
@@ -126,39 +155,32 @@ export function migrateLegacy(old) {
   next.config.payout = cfg.directxp === true ? 'instant' : 'end';
   // 0.1.x only wrote sheets when asked to.
   next.config.updateSheets = cfg.updatesheet === true;
-  next.config.extraShares = clampShares(parseStrictInt(old.extra_players) ?? 0);
-  next.session.pool = Math.max(0, Math.floor(Number(old.session_experience) || 0));
+}
 
-  const players = isRecord(old.players) ? old.players : {};
-  for (const player of Object.values(players)) {
-    if (!isRecord(player) || !Array.isArray(player.characters)) {
+/**
+ * Brings one 0.1.x player's characters across: who was left out, and each
+ * character's extra XP as a bonus.
+ *
+ * @param {object} next New state.
+ * @param {object} player The 0.1.x player record.
+ * @returns {void}
+ */
+function migrateLegacyPlayer(next, player) {
+  for (const character of player.characters) {
+    if (!isRecord(character) || !toText(character.id)) {
       continue;
     }
-    for (const character of player.characters) {
-      if (!isRecord(character) || !toText(character.id)) {
-        continue;
-      }
-      const rec = next.characters[character.id] || {
-        member: false,
-        excluded: false,
-        absent: false,
-        share: 1,
-        level: null,
-        notified: null,
-      };
-      // 0.1.x "not active" left the player or character out of every share.
-      if (player.active === false || character.active === false) {
-        rec.excluded = true;
-      }
-      next.characters[character.id] = rec;
-      const extra = Math.floor(Number(character.experience) || 0);
-      if (extra > 0) {
-        next.session.bonuses[character.id] = (next.session.bonuses[character.id] || 0) + extra;
-      }
+    const rec = next.characters[character.id] || newCharacterRecord();
+    // 0.1.x "not active" left the player or character out of every share.
+    if (player.active === false || character.active === false) {
+      rec.excluded = true;
+    }
+    next.characters[character.id] = rec;
+    const extra = Math.floor(Number(character.experience) || 0);
+    if (extra > 0) {
+      next.session.bonuses[character.id] = (next.session.bonuses[character.id] || 0) + extra;
     }
   }
-  next.migratedFrom = '0.1';
-  return next;
 }
 
 /**
@@ -186,7 +208,17 @@ export function initialiseState() {
       state[STATE_KEY] = freshState();
     }
   }
-  const s = state[STATE_KEY];
+  repairState(state[STATE_KEY]);
+  return migrated;
+}
+
+/**
+ * Fills in anything missing from the state and drops settings that no longer exist.
+ *
+ * @param {object} s State.
+ * @returns {void}
+ */
+function repairState(s) {
   s.config = { ...DEFAULT_CONFIG, ...(isRecord(s.config) ? s.config : {}) };
   for (const key of Object.keys(s.config)) {
     if (!(key in DEFAULT_CONFIG)) {
@@ -205,7 +237,6 @@ export function initialiseState() {
   if (!isRecord(s.warned)) s.warned = {};
   s.schemaVersion = SCHEMA_VERSION;
   s.version = SCRIPT_VERSION;
-  return migrated;
 }
 
 /**

@@ -4,6 +4,7 @@ import { announce, buildNote, buildRow, whisper, whisperError, whisperWarning } 
 import {
   API_PLAYER_ID,
   BUILTIN_MARKERS,
+  COLOR_ACCENT,
   COMMAND,
   CONFLICTING_GLOBALS,
   DEFAULT_CONFIG,
@@ -178,40 +179,44 @@ function reshow(who, flags) {
  * @returns {*} Value to store, or undefined.
  */
 export function validateSetting(key, value) {
-  const type = SETTING_TYPES[key];
   if (value === undefined || value === null) return undefined;
-  if (type === 'locale') return normalizeLocale(value) || undefined;
-  if (type === 'boolean') return typeof value === 'boolean' ? value : undefined;
+  const type = SETTING_TYPES[key];
   if (Array.isArray(type)) {
-    const match = type.find((v) => String(v).toLowerCase() === String(value).toLowerCase());
-    return match === undefined ? undefined : match;
+    return type.find((v) => String(v).toLowerCase() === String(value).toLowerCase());
   }
-  if (type === 'system') return systemIds().includes(String(value)) ? String(value) : undefined;
-  if (type === 'share') {
+  const check = SETTING_VALIDATORS[type];
+  return check ? check(value) : value;
+}
+
+// How each kind of setting is checked: each returns the value to store, or undefined.
+const SETTING_VALIDATORS = {
+  locale: (value) => normalizeLocale(value) || undefined,
+  boolean: (value) => (typeof value === 'boolean' ? value : undefined),
+  system: (value) => (systemIds().includes(String(value)) ? String(value) : undefined),
+  share: (value) => {
     const n = Number(value);
     return Number.isFinite(n) && n >= 0 && n <= 1 ? n : undefined;
-  }
-  if (type === 'count') {
+  },
+  count: (value) => {
     const n = Number(value);
     return Number.isInteger(n) && n >= 0 && n <= MAX_EXTRA_SHARES ? n : undefined;
-  }
-  if (type === 'marker') return resolveMarker(value);
-  if (type === 'track') {
+  },
+  marker: (value) => resolveMarker(value),
+  track: (value) => {
     const text = toText(value).toLowerCase();
     if (text === TRACK_SHEET) return TRACK_SHEET;
     const plan = parseTrackPlan(text);
     return plan ? formatTrackPlan(plan) : undefined;
-  }
-  if (type === 'levels') {
+  },
+  levels: (value) => {
     const text = toText(value);
     return text === '' || parseLevelTable(text) ? text : undefined;
-  }
-  if (type === 'field') {
+  },
+  field: (value) => {
     const text = toText(value);
     return /^[\w\-.,\s]{0,120}$/.test(text) ? splitList(text).join(',') : undefined;
-  }
-  return value;
-}
+  },
+};
 
 /**
  * Turns a marker name or tag into the tag Roll20 stores (custom markers are "Name::id").
@@ -367,6 +372,373 @@ export function handleInput(msg) {
 }
 
 /**
+ * Re-shows the Party card after a change, or the card the button came from.
+ *
+ * @param {string|null} who GM.
+ * @param {object} flags Flags.
+ * @returns {void}
+ */
+function reshowRoster(who, flags) {
+  reshow(who, flags.roster || flags.menu ? flags : { roster: true });
+}
+
+/**
+ * Reads the XP amount at the front of the arguments, telling the GM when it is not
+ * a whole number.
+ *
+ * @param {object} ctx Command context.
+ * @returns {number|null} XP, or null when invalid.
+ */
+function takeXp(ctx) {
+  const xp = validXp(parseStrictInt(ctx.args.shift()), true);
+  if (xp === null) whisperError(ctx.who, t('errors.badXp', ctx.lang));
+  return xp;
+}
+
+/**
+ * Returns the characters a command is for, telling the GM when there are none.
+ *
+ * @param {object} ctx Command context.
+ * @returns {object[]} Roll20 characters (empty when none).
+ */
+function takeCharacters(ctx) {
+  const chars = targetCharacters(ctx.msg, ctx.flags);
+  if (chars.length === 0) whisperError(ctx.who, t('errors.noCharacters', ctx.lang));
+  return chars;
+}
+
+/**
+ * Joins character names for a message.
+ *
+ * @param {object[]} chars Roll20 characters.
+ * @returns {string} Names.
+ */
+function namesOf(chars) {
+  return chars.map((c) => c.get('name')).join(', ');
+}
+
+/**
+ * `lang [code]`: the language picker, or a new language.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function cmdLanguage({ who, args }) {
+  if (!args[0]) {
+    showLanguages(who);
+    return;
+  }
+  if (handleSet(who, ['language', args[0]])) showSettings(who);
+}
+
+/**
+ * `set <setting> <value>`.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function cmdSet({ who, args, flags }) {
+  if (!handleSet(who, args)) return;
+  if (!flags.settings) {
+    const lang = getConfig().language;
+    whisper(who, t('titles.settings', lang), escapeForChat(t('messages.saved', lang)));
+  }
+  reshow(who, flags);
+}
+
+/**
+ * `journal`: rebuilds the handouts.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function cmdJournal({ who, lang }) {
+  installHandouts();
+  whisper(who, t('titles.help', lang), escapeForChat(t('messages.handouts', lang)));
+}
+
+/**
+ * `log`: links to the Session Log handout.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function cmdLog({ who, lang }) {
+  const handout = findObjs({ _type: 'handout', name: HANDOUT_LOG_NAME })[0];
+  const body = handout
+    ? `<a href="http://journal.roll20.net/handout/${handout.id}" style="color:${COLOR_ACCENT}">${escapeForChat(HANDOUT_LOG_NAME)}</a>`
+    : escapeForChat(t('messages.noLog', lang));
+  whisper(who, t('titles.log', lang), body);
+}
+
+/**
+ * `add <xp> [reason]`, and 0.1's `add session <xp>` and `add <characterid> <xp>`.
+ *
+ * @param {object} ctx Command context.
+ * @returns {Promise<void>}
+ */
+async function cmdAdd(ctx) {
+  const { who, args, flags, lang, config } = ctx;
+  if (toText(args[0]).toLowerCase() === 'session') args.shift();
+  const character = getObj('character', toText(args[0]));
+  if (character) {
+    args.shift();
+    await addLegacyBonus(ctx, character);
+    return;
+  }
+  const xp = takeXp(ctx);
+  if (xp === null) return;
+  await addToPool(xp, args.join(' ').trim());
+  if (config.payout === 'end' && !flags.menu) {
+    whisper(
+      who,
+      t('titles.pool', lang),
+      escapeForChat(t('messages.poolAdded', lang, { xp: formatNumber(xp) }))
+    );
+  }
+  reshow(who, flags);
+}
+
+/**
+ * 0.1's `add <characterid> <xp>`: bonus XP for one character.
+ *
+ * @param {object} ctx Command context.
+ * @param {object} character Roll20 character.
+ * @returns {Promise<void>}
+ */
+async function addLegacyBonus(ctx, character) {
+  const { who, args, flags, lang, config } = ctx;
+  const xp = takeXp(ctx);
+  if (xp === null) return;
+  await addBonus([character.id], xp, args.join(' '));
+  if (config.payout === 'end') {
+    whisper(
+      who,
+      t('titles.bonus', lang),
+      escapeForChat(
+        t('messages.bonusAdded', lang, { xp: formatNumber(xp), names: character.get('name') })
+      )
+    );
+  }
+  reshow(who, flags);
+}
+
+/**
+ * `bonus <xp> [reason]`: bonus XP for the selected characters.
+ *
+ * @param {object} ctx Command context.
+ * @returns {Promise<void>}
+ */
+async function cmdBonus(ctx) {
+  const { who, args, flags, lang, config } = ctx;
+  const xp = takeXp(ctx);
+  if (xp === null) return;
+  const chars = takeCharacters(ctx);
+  if (chars.length === 0) return;
+  await addBonus(
+    chars.map((c) => c.id),
+    xp,
+    args.join(' ').trim()
+  );
+  if (config.payout === 'end' && !flags.menu) {
+    whisper(
+      who,
+      t('titles.bonus', lang),
+      escapeForChat(t('messages.bonusAdded', lang, { xp: formatNumber(xp), names: namesOf(chars) }))
+    );
+  }
+  reshow(who, flags);
+}
+
+/**
+ * `give <xp> [reason]`: pays the selected characters now.
+ *
+ * @param {object} ctx Command context.
+ * @returns {Promise<void>}
+ */
+async function cmdGive(ctx) {
+  const { who, args, flags, lang, config } = ctx;
+  const xp = takeXp(ctx);
+  if (xp === null) return;
+  const chars = takeCharacters(ctx);
+  if (chars.length === 0) return;
+  const reason = args.join(' ').trim();
+  const results = await pay(chars.map((c) => ({ id: c.id, xp })));
+  const names = `<strong>${results.map((r) => escapeForChat(r.name)).join(', ')}</strong>`;
+  const lines = [`<div>${t('instant.bonus', lang, { names, xp: formatNumber(xp) })}</div>`];
+  if (reason) lines.push(buildNote(escapeForChat(reason)));
+  announce(
+    config.announce,
+    chars.flatMap((c) => controllingPlayers(c)),
+    t('titles.xpAwarded', lang),
+    lines
+  );
+  reshow(who, flags);
+}
+
+/**
+ * `absent` and `present`.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function cmdAbsent(ctx) {
+  const { who, flags, lang, sub } = ctx;
+  const chars = takeCharacters(ctx);
+  if (chars.length === 0) return;
+  setAbsent(
+    chars.map((c) => c.id),
+    sub === 'absent'
+  );
+  if (!flags.menu && !flags.roster) {
+    whisper(
+      who,
+      t('titles.roster', lang),
+      escapeForChat(t(`messages.${sub}`, lang, { names: namesOf(chars) }))
+    );
+  }
+  reshow(who, flags);
+}
+
+/**
+ * `share <n>`: a character's own share.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function cmdShare(ctx) {
+  const { who, args, flags, lang } = ctx;
+  const text = toText(args[0]);
+  const share = Number(text.replace('%', '')) / (text.endsWith('%') ? 100 : 1);
+  if (!Number.isFinite(share) || share < 0 || share > 10) {
+    whisperError(who, t('errors.badShare', lang));
+    return;
+  }
+  const chars = takeCharacters(ctx);
+  for (const c of chars) getCharacterRecord(c.id).share = share;
+  if (chars.length > 0) reshowRoster(who, flags);
+}
+
+/**
+ * `exclude` and `include`.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function cmdExclude(ctx) {
+  const { who, flags, sub, config } = ctx;
+  const chars = takeCharacters(ctx);
+  for (const c of chars) {
+    const rec = getCharacterRecord(c.id);
+    rec.excluded = sub === 'exclude';
+    if (sub === 'include' && config.roster === 'manual') rec.member = true;
+  }
+  if (chars.length > 0) reshowRoster(who, flags);
+}
+
+/**
+ * `undo`: takes back the last unpaid award.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function cmdUndo({ who, flags, lang, config }) {
+  const award = undoLast();
+  const nothingKey =
+    config.payout === 'instant' ? 'messages.nothingToUndoInstant' : 'messages.nothingToUndo';
+  const text = award
+    ? t('messages.undone', lang, {
+        xp: formatNumber(award.xp),
+        reason: award.reason || t(`awardKinds.${award.kind}`, lang),
+      })
+    : t(nothingKey, lang);
+  whisper(who, t('titles.undo', lang), escapeForChat(text));
+  reshow(who, flags);
+}
+
+/**
+ * `end [yes|no]`: ends the session (the End Session query answers yes or no).
+ *
+ * @param {object} ctx Command context.
+ * @returns {Promise<void>}
+ */
+async function cmdEnd({ args }) {
+  if (toText(args[0]).toLowerCase() === 'no') return;
+  await endSession();
+}
+
+/**
+ * Clears the session XP without paying it, and says so.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function clearSession({ who, lang }) {
+  resetSession();
+  whisper(who, t('titles.pool', lang), escapeForChat(t('messages.sessionReset', lang)));
+}
+
+/**
+ * 0.1's `resetxp`.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function cmdResetXp(ctx) {
+  clearSession(ctx);
+  reshow(ctx.who, ctx.flags.menu ? ctx.flags : { menu: true });
+}
+
+/**
+ * `reset session`, and 0.1's `reset` (the settings).
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function cmdReset(ctx) {
+  if (toText(ctx.args[0]).toLowerCase() === 'session') {
+    clearSession(ctx);
+    return;
+  }
+  getState().config = { ...DEFAULT_CONFIG, language: ctx.config.language };
+  installHandouts();
+  showSettings(ctx.who);
+}
+
+// Subcommands and their handlers. Each handler gets the command context.
+const SUBCOMMANDS = {
+  '': ({ who }) => showMainMenu(who),
+  menu: ({ who }) => showMainMenu(who),
+  help: ({ who }) => showHelp(who),
+  config: ({ who }) => showSettings(who),
+  settings: ({ who }) => showSettings(who),
+  status: ({ who }) => showStatus(who, activeCommands().slice(1)),
+  lang: cmdLanguage,
+  language: cmdLanguage,
+  set: cmdSet,
+  roster: ({ who }) => showRoster(who),
+  refresh: ({ who }) => showRoster(who),
+  refreshcharacters: ({ who }) => showRoster(who),
+  show: ({ who }) => showXp(who),
+  journal: cmdJournal,
+  log: cmdLog,
+  add: cmdAdd,
+  bonus: cmdBonus,
+  give: cmdGive,
+  absent: cmdAbsent,
+  present: cmdAbsent,
+  share: cmdShare,
+  exclude: cmdExclude,
+  include: cmdExclude,
+  party: ({ msg, who, args, flags }) => handleParty(msg, who, args, flags),
+  kill: ({ msg, who, args, flags }) => handleKill(msg, who, args, flags),
+  undo: cmdUndo,
+  end: cmdEnd,
+  resetxp: cmdResetXp,
+  reset: cmdReset,
+};
+
+/**
  * Runs a subcommand.
  *
  * @param {object} msg Chat message.
@@ -379,233 +751,16 @@ async function run(msg, who, words) {
   const lang = config.language;
   const { args, flags } = parseFlags(words);
   const sub = toText(args.shift()).toLowerCase();
-
-  switch (sub) {
-    case '':
-    case 'menu':
-      showMainMenu(who);
-      return;
-    case 'help':
-      showHelp(who);
-      return;
-    case 'config':
-    case 'settings':
-      showSettings(who);
-      return;
-    case 'status':
-      showStatus(who, activeCommands().slice(1));
-      return;
-    case 'lang':
-    case 'language':
-      if (args[0]) {
-        if (handleSet(who, ['language', args[0]])) showSettings(who);
-      } else {
-        showLanguages(who);
-      }
-      return;
-    case 'set':
-      if (handleSet(who, args)) {
-        if (!flags.settings)
-          whisper(
-            who,
-            t('titles.settings', getConfig().language),
-            escapeForChat(t('messages.saved', getConfig().language))
-          );
-        reshow(who, flags);
-      }
-      return;
-    case 'roster':
-    case 'refresh':
-    case 'refreshcharacters':
-      showRoster(who);
-      return;
-    case 'show':
-      await showXp(who);
-      return;
-    case 'journal':
-      installHandouts();
-      whisper(who, t('titles.help', lang), escapeForChat(t('messages.handouts', lang)));
-      return;
-    case 'log': {
-      const handout = findObjs({ _type: 'handout', name: HANDOUT_LOG_NAME })[0];
-      whisper(
-        who,
-        t('titles.log', lang),
-        handout
-          ? `<a href="http://journal.roll20.net/handout/${handout.id}">${escapeForChat(HANDOUT_LOG_NAME)}</a>`
-          : escapeForChat(t('messages.noLog', lang))
-      );
-      return;
-    }
-    case 'add': {
-      // 0.1.x: "add session <xp>" and "add <characterid> <xp>".
-      if (toText(args[0]).toLowerCase() === 'session') args.shift();
-      const maybeChar = getObj('character', toText(args[0]));
-      if (maybeChar) {
-        args.shift();
-        const xp = validXp(parseStrictInt(args.shift()), true);
-        if (xp === null) return whisperError(who, t('errors.badXp', lang));
-        await addBonus([maybeChar.id], xp, args.join(' '));
-        if (config.payout === 'end')
-          whisper(
-            who,
-            t('titles.bonus', lang),
-            escapeForChat(
-              t('messages.bonusAdded', lang, { xp: formatNumber(xp), names: maybeChar.get('name') })
-            )
-          );
-        reshow(who, flags);
-        return;
-      }
-      const xp = validXp(parseStrictInt(args.shift()), true);
-      if (xp === null) return whisperError(who, t('errors.badXp', lang));
-      await addToPool(xp, args.join(' ').trim());
-      if (config.payout === 'end' && !flags.menu)
-        whisper(
-          who,
-          t('titles.pool', lang),
-          escapeForChat(t('messages.poolAdded', lang, { xp: formatNumber(xp) }))
-        );
-      reshow(who, flags);
-      return;
-    }
-    case 'bonus': {
-      const xp = validXp(parseStrictInt(args.shift()), true);
-      if (xp === null) return whisperError(who, t('errors.badXp', lang));
-      const chars = targetCharacters(msg, flags);
-      if (chars.length === 0) return whisperError(who, t('errors.noCharacters', lang));
-      await addBonus(
-        chars.map((c) => c.id),
-        xp,
-        args.join(' ').trim()
-      );
-      if (config.payout === 'end' && !flags.menu)
-        whisper(
-          who,
-          t('titles.bonus', lang),
-          escapeForChat(
-            t('messages.bonusAdded', lang, {
-              xp: formatNumber(xp),
-              names: chars.map((c) => c.get('name')).join(', '),
-            })
-          )
-        );
-      reshow(who, flags);
-      return;
-    }
-    case 'give': {
-      const xp = validXp(parseStrictInt(args.shift()), true);
-      if (xp === null) return whisperError(who, t('errors.badXp', lang));
-      const chars = targetCharacters(msg, flags);
-      if (chars.length === 0) return whisperError(who, t('errors.noCharacters', lang));
-      const reason = args.join(' ').trim();
-      const results = await pay(chars.map((c) => ({ id: c.id, xp })));
-      const names = results.map((r) => escapeForChat(r.name)).join(', ');
-      const lines = [
-        `<div>${t('instant.bonus', lang, { names: `<strong>${names}</strong>`, xp: formatNumber(xp) })}</div>`,
-      ];
-      if (reason) lines.push(buildNote(escapeForChat(reason)));
-      announce(
-        config.announce,
-        chars.flatMap((c) => controllingPlayers(c)),
-        t('titles.xpAwarded', lang),
-        lines
-      );
-      reshow(who, flags);
-      return;
-    }
-    case 'absent':
-    case 'present': {
-      const chars = targetCharacters(msg, flags);
-      if (chars.length === 0) return whisperError(who, t('errors.noCharacters', lang));
-      setAbsent(
-        chars.map((c) => c.id),
-        sub === 'absent'
-      );
-      if (!flags.menu && !flags.roster)
-        whisper(
-          who,
-          t('titles.roster', lang),
-          escapeForChat(
-            t(`messages.${sub}`, lang, { names: chars.map((c) => c.get('name')).join(', ') })
-          )
-        );
-      reshow(who, flags);
-      return;
-    }
-    case 'share': {
-      const share =
-        Number(toText(args[0]).replace('%', '')) / (toText(args[0]).endsWith('%') ? 100 : 1);
-      if (!Number.isFinite(share) || share < 0 || share > 10)
-        return whisperError(who, t('errors.badShare', lang));
-      const chars = targetCharacters(msg, flags);
-      if (chars.length === 0) return whisperError(who, t('errors.noCharacters', lang));
-      for (const c of chars) getCharacterRecord(c.id).share = share;
-      reshow(who, flags.roster || flags.menu ? flags : { roster: true });
-      return;
-    }
-    case 'exclude':
-    case 'include': {
-      const chars = targetCharacters(msg, flags);
-      if (chars.length === 0) return whisperError(who, t('errors.noCharacters', lang));
-      for (const c of chars) {
-        const rec = getCharacterRecord(c.id);
-        rec.excluded = sub === 'exclude';
-        if (sub === 'include' && config.roster === 'manual') rec.member = true;
-      }
-      reshow(who, flags.roster || flags.menu ? flags : { roster: true });
-      return;
-    }
-    case 'party':
-      await handleParty(msg, who, args, flags);
-      return;
-    case 'kill':
-      await handleKill(msg, who, args, flags);
-      return;
-    case 'undo': {
-      const award = undoLast();
-      const nothingKey =
-        config.payout === 'instant' ? 'messages.nothingToUndoInstant' : 'messages.nothingToUndo';
-      const text = award
-        ? t('messages.undone', lang, {
-            xp: formatNumber(award.xp),
-            reason: award.reason || t(`awardKinds.${award.kind}`, lang),
-          })
-        : t(nothingKey, lang);
-      whisper(who, t('titles.undo', lang), escapeForChat(text));
-      reshow(who, flags);
-      return;
-    }
-    case 'end': {
-      if (toText(args[0]).toLowerCase() === 'no') return;
-      await endSession();
-      return;
-    }
-    case 'resetxp':
-      resetSession();
-      whisper(who, t('titles.pool', lang), escapeForChat(t('messages.sessionReset', lang)));
-      reshow(who, flags.menu ? flags : { menu: true });
-      return;
-    case 'reset': {
-      const what = toText(args[0]).toLowerCase();
-      if (what === 'session') {
-        resetSession();
-        whisper(who, t('titles.pool', lang), escapeForChat(t('messages.sessionReset', lang)));
-        return;
-      }
-      // 0.1.x "reset" reset the configuration.
-      getState().config = { ...DEFAULT_CONFIG, language: config.language };
-      installHandouts();
-      showSettings(who);
-      return;
-    }
-    default:
-      whisperError(
-        who,
-        t('errors.unknownCommand', lang, { name: sub }),
-        t('errors.helpHint', lang, { command: COMMAND })
-      );
+  const handler = Object.hasOwn(SUBCOMMANDS, sub) ? SUBCOMMANDS[sub] : null;
+  if (!handler) {
+    whisperError(
+      who,
+      t('errors.unknownCommand', lang, { name: sub }),
+      t('errors.helpHint', lang, { command: COMMAND })
+    );
+    return;
   }
+  await handler({ msg, who, args, flags, sub, config, lang });
 }
 
 /**
