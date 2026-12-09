@@ -69,7 +69,9 @@ export function button(label, command, options = {}) {
  * @returns {number} Width in pixels.
  */
 function charWidth(c) {
-  if (/[⺀-鿿가-힯豈-﫿＀-￯]/.test(c)) {
+  // CJK, Hangul, CJK compatibility and full-width forms, written as escapes:
+  // U+F900 typed as itself is turned into U+8C48 by Unicode normalisation.
+  if (/[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/.test(c)) {
     return 12.5;
   }
   if (/[ijlI.,:;'!|]/.test(c)) {
