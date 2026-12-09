@@ -1,13 +1,14 @@
 {
   "name": "Concentration",
   "script": "Concentration.js",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "previousversions": [
     "0.1.12",
     "0.1.13",
     "0.1.14",
     "0.2.0",
-    "1.0.0"
+    "1.0.0",
+    "1.1.0"
   ],
   "description": "# Concentration\n\nKeeps track of who is concentrating on which spell in D&D 5e games.\n\n## Getting started\n\n1. Select the caster's token and type `!concentration Bless` (any spell name). The token gets the concentration marker and everyone is told.\n2. Change the token's hit points in its bar bubble. A Constitution save is rolled at DC 10, or half the damage if higher.\n3. Run the command again, or take the marker off, to end concentration.\n\nType `!concentration` with nothing selected for the settings. The **Concentration - Help** and **Concentration - Command Deck** handouts (GM only) are created in the Journal on startup.\n\n## Features\n\n* Says when concentration starts, switches to a new spell, or ends, and on which spell.\n* Automatic saves (DC 10 or half the damage, up to DC 30), or Roll and Advantage buttons for the player.\n* A failed save, or dropping to 0 hit points, ends concentration.\n* Advantage on saves per character, as with War Caster.\n* Adds the marker when a concentration spell is cast from a D&D 5e 2014 (OGL) or 2024 sheet.\n* Messages for everyone, the GM, or the character's players.\n* Custom token markers, linked and unlinked tokens, and commands from other Mods.\n* Translated into 24 languages.\n\nD&D 2024 sheet detection may need the Experimental API server; Debug Mode explains what was detected.\n\nOriginal Mod by Robin Kuiper. Maintained by MidNiteShadow7.",
   "authors": "Robin Kuiper, MidNiteShadow7",

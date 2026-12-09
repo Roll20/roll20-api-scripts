@@ -1,6 +1,6 @@
 {
   "name": "concentration-roll20",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Roll20 API Mod that tracks D&D 5e concentration: markers, reminders and saves.",
   "private": true,
   "type": "module",
