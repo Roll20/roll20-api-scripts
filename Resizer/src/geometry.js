@@ -6,7 +6,7 @@
 // moves to (x·f, y·f) whatever its kind.
 
 import { PIXELS_PER_UNIT } from './constants.js';
-import { roundCoord, toNumber } from './utils.js';
+import { isAtLeast, isPositive, roundCoord, toNumber } from './utils.js';
 
 /**
  * Returns a page's grid cell size in pixels.
@@ -335,7 +335,7 @@ export function nearestLine(v, cell, offset) {
 export function calibrateFromBox(map, box, across, down, page, { fitPage = false } = {}) {
   const bw = box.x1 - box.x0;
   const bh = box.y1 - box.y0;
-  if (!(across > 0) || !(down > 0)) {
+  if (!isPositive(across) || !isPositive(down)) {
     return { ok: false, error: 'errors.badCount' };
   }
   if (bw < 4 || bh < 4) {
@@ -367,7 +367,7 @@ export function calibrateFromBox(map, box, across, down, page, { fitPage = false
  * @returns {object} As calibrateFromBox.
  */
 export function calibrateFromSquare(map, squarePx, page, { fitPage = false } = {}) {
-  if (!(squarePx >= 2)) {
+  if (!isAtLeast(squarePx, 2)) {
     return { ok: false, error: 'errors.badSquarePx' };
   }
   const k = cellPixels(page) / squarePx;

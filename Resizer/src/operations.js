@@ -26,7 +26,7 @@ import { notifyZoom } from './hooks.js';
 import { attrsOf, isToken, pageObjects } from './objects.js';
 import { getSettings } from './state.js';
 import { startChange } from './undo.js';
-import { roundCoord, toNumber } from './utils.js';
+import { isAtLeast, isPositive, roundCoord, toNumber } from './utils.js';
 
 /**
  * Returns a page's attributes as plain values.
@@ -181,7 +181,7 @@ export function toPixels(value, unit, page) {
  * @returns {{ok: boolean, error?: string, count?: number, skipped?: number, stored?: boolean}} Result.
  */
 export function resizeGraphics(items, width, height, unit) {
-  if (!(width > 0) || !(height > 0)) {
+  if (!isPositive(width) || !isPositive(height)) {
     return { ok: false, error: 'errors.badSize' };
   }
   const graphics = items.filter((i) => i.type === 'graphic');
@@ -231,7 +231,7 @@ export function resizePage(page, width, height, unit) {
   const toUnits = (v) => toPixels(v, unit, pa) / PIXELS_PER_UNIT;
   const w = roundCoord(toUnits(width));
   const h = roundCoord(toUnits(height));
-  if (!(w >= 1) || !(h >= 1) || w > MAX_PAGE_UNITS || h > MAX_PAGE_UNITS) {
+  if (!isAtLeast(w, 1) || !isAtLeast(h, 1) || w > MAX_PAGE_UNITS || h > MAX_PAGE_UNITS) {
     return { ok: false, error: 'errors.badPageSize', vars: { max: MAX_PAGE_UNITS } };
   }
   const rec = startChange('history.page', { page: page.get('name'), width: w, height: h });
@@ -306,6 +306,31 @@ export function pickMapAndBox(items) {
 }
 
 /**
+ * Works out a calibration from a typed square size or from the drawn box.
+ *
+ * @param {object} ma Map attributes.
+ * @param {{type: string, obj: object}|null} box Box drawn over the map's squares.
+ * @param {object} pa Page attributes.
+ * @param {object} options As calibrateMap.
+ * @returns {object} Plan from calibrateFromSquare or calibrateFromBox, or an error.
+ */
+function planCalibration(ma, box, pa, options) {
+  if (options.squarePx) {
+    return calibrateFromSquare(ma, options.squarePx, pa, { fitPage: options.fitPage });
+  }
+  if (!box) {
+    return { ok: false, error: 'errors.noBox' };
+  }
+  const b = drawingBox(box.type, attrsOf(box.obj));
+  if (!b) {
+    return { ok: false, error: 'errors.boxUnreadable' };
+  }
+  const across = options.across ?? 1;
+  const down = options.down ?? across;
+  return calibrateFromBox(ma, b, across, down, pa, { fitPage: options.fitPage });
+}
+
+/**
  * Scales and moves a map so the squares drawn on it match the page grid.
  *
  * @param {Array<{type: string, obj: object}>} items Selected objects (a map, and a box
@@ -332,22 +357,7 @@ export function calibrateMap(items, options) {
     return { ok: false, error: 'errors.noPage' };
   }
   const pa = pageAttrs(page);
-  const ma = attrsOf(map);
-  let plan;
-  if (options.squarePx) {
-    plan = calibrateFromSquare(ma, options.squarePx, pa, { fitPage: options.fitPage });
-  } else {
-    if (!box) {
-      return { ok: false, error: 'errors.noBox' };
-    }
-    const b = drawingBox(box.type, attrsOf(box.obj));
-    if (!b) {
-      return { ok: false, error: 'errors.boxUnreadable' };
-    }
-    const across = options.across ?? 1;
-    const down = options.down ?? across;
-    plan = calibrateFromBox(ma, b, across, down, pa, { fitPage: options.fitPage });
-  }
+  const plan = planCalibration(attrsOf(map), box, pa, options);
   if (!plan.ok) {
     return plan;
   }

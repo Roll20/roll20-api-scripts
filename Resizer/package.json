@@ -1,6 +1,6 @@
 {
   "name": "resizer-roll20",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Roll20 API Mod that resizes tokens, maps and pages, zooms whole pages with walls and drawings, calibrates maps to the grid, and can undo.",
   "private": true,
   "type": "module",

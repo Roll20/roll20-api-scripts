@@ -31,7 +31,8 @@ export function onZoom(fn) {
  * @returns {void}
  */
 export function notifyZoom(pageId, factor) {
-  for (const fn of [...listeners]) {
+  // A copy, so a listener may unsubscribe while the others are told.
+  for (const fn of listeners.slice()) {
     try {
       fn(pageId, factor);
     } catch (err) {

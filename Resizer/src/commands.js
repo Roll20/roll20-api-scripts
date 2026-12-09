@@ -49,9 +49,16 @@ import { clearHistory, undoLast } from './undo.js';
 import { escapeHtml, formatNumber, toNumber, toText } from './utils.js';
 
 // Flags that name the card to show after a change.
-const BACK_FLAGS = ['menu', 'settings', 'history', 'picker'];
+const BACK_FLAGS = new Set(['menu', 'settings', 'history', 'picker']);
 // Flags that take no value.
-const SWITCHES = ['keep-tokens', 'scale-tokens', 'keep-ratio', 'stretch', 'fit-page', 'keep-box'];
+const SWITCHES = new Set([
+  'keep-tokens',
+  'scale-tokens',
+  'keep-ratio',
+  'stretch',
+  'fit-page',
+  'keep-box',
+]);
 
 /**
  * Splits command words into plain arguments and flags.
@@ -84,15 +91,31 @@ export function parseArgs(words) {
       pages = takeRest().join(' ');
     } else if (word === '--cell') {
       cell = toNumber(takeRest()[0]);
-    } else if (word.startsWith('--') && BACK_FLAGS.includes(word.slice(2))) {
+    } else if (word.startsWith('--') && BACK_FLAGS.has(word.slice(2))) {
       back = word.slice(2);
-    } else if (word.startsWith('--') && SWITCHES.includes(word.slice(2))) {
+    } else if (word.startsWith('--') && SWITCHES.has(word.slice(2))) {
       flags.add(word.slice(2));
     } else {
       args.push(words[i]);
     }
   }
   return { args, ids, pages, cell, flags, back };
+}
+
+/**
+ * Rewrites 0.0.9's `config command|<name>` as `set command <name>`, and a
+ * bare `config` as `settings`.
+ *
+ * @param {string[]} words Words after `config`.
+ * @returns {{sub: string, words: string[]}} 1.0 command.
+ */
+function translateLegacyConfig(words) {
+  const [setting] = words;
+  if (setting?.includes('|')) {
+    const [key, ...value] = setting.split('|');
+    return { sub: 'set', words: [key, value.join('|'), ...words.slice(1)] };
+  }
+  return { sub: 'settings', words };
 }
 
 /**
@@ -128,12 +151,7 @@ export function translateLegacy(sub, words) {
     return { sub, words: [words[0], words[1], 'px', ...words.slice(3)] };
   }
   if (sub === 'config') {
-    const [setting] = words;
-    if (setting && setting.includes('|')) {
-      const [key, ...value] = setting.split('|');
-      return { sub: 'set', words: [key, value.join('|'), ...words.slice(1)] };
-    }
-    return { sub: 'settings', words };
+    return translateLegacyConfig(words);
   }
   if (sub === 'centre') {
     return { sub: 'center', words };

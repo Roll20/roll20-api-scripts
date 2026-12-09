@@ -1,9 +1,10 @@
 {
     "name": "Resizer",
     "script": "Resizer.js",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "previousversions": [
-        "0.0.9"
+        "0.0.9",
+        "1.0.0"
     ],
     "description": "# Resizer\n\nResize tokens, maps and pages, zoom a whole page with everything on it, and line maps up with the grid.\n\n**Version 1 is a full rewrite for Jumpgate and Legacy games.** Zooming a page takes Jumpgate drawings, dynamic lighting walls, doors and windows with the map, keeps the distance per grid cell (5 ft stays 5 ft) and can be undone. Every 0.0.9 command still works.\n\n## Getting started\n\n1. Open the **Resizer - Command Deck** handout, or type `!resizer` for the menu.\n2. Select tokens and click **Resize** or **Creature size** (Tiny to Gargantuan).\n3. Go to a page and click **Zoom page**: `2` doubles everything, `0.5` halves it. **Pick pages** zooms several pages at once.\n4. To fit a map to the grid, draw a rectangle over a few of the map's own squares, select it and the map, and click **Calibrate map**.\n5. Click **Undo** to take back any of the last 10 changes.\n\n## Commands\n\n* `!resizer` - menu (shows the selection's sizes)\n* `!resizer size <w> <h> [px|cells|units]` or `size tiny|small|medium|large|huge|gargantuan`\n* `!resizer zoom <factor> [--pages all|picked|<names>] [--keep-tokens]`\n* `!resizer calibrate [across] [down] [--fit-page]` or `calibrate --cell <px>`\n* `!resizer fit [--keep-ratio]`, `!resizer center [both|h|v]`, `!resizer page [<w> <h>]`\n* `!resizer undo`, `!resizer history`, `!resizer settings`, `!resizer help`\n\nFull instructions are in the **Resizer - Help** handout. Other Mods can use `Resizer.zoomPage`, `Resizer.undo` and `Resizer.onZoom`.\n\nAvailable in 24 languages.\n\nOriginal Mod by Robin Kuiper. Version 1 by MidNiteShadow7.",
     "authors": "Robin Kuiper, MidNiteShadow7",

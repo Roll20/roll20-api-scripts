@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: Resizer
  * Script: Resizer.js
- * Version: 1.0.0
- * Built: 2026-11-10T00:57:45.879Z
+ * Version: 1.1.0
+ * Built: 2026-12-09T12:08:37.904Z
  */
 const ResizerMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Resizer';
-  const SCRIPT_VERSION = '1.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-11-10T00:57:45.879Z';
+  const SCRIPT_VERSION = '1.1.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T12:08:37.904Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -182,10 +182,32 @@ const ResizerMod = (() => {
       return Number.isFinite(raw) ? raw : null;
     }
     const text = toText(raw);
-    if (text === '' || !/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(text)) {
+    if (text === '' || !/^[-+]?(\d+(\.\d*)?|\.\d+)(e[-+]?\d+)?$/i.test(text)) {
       return null;
     }
     return Number(text);
+  }
+
+  /**
+   * Returns true when a value is a number at least as big as a minimum. NaN,
+   * null and undefined are never big enough.
+   *
+   * @param {*} value Value to test.
+   * @param {number} min Smallest allowed value.
+   * @returns {boolean} True when value >= min.
+   */
+  function isAtLeast(value, min) {
+    return Number(value) >= min;
+  }
+
+  /**
+   * Returns true when a value is a number above zero (not NaN, null or undefined).
+   *
+   * @param {*} value Value to test.
+   * @returns {boolean} True when value > 0.
+   */
+  function isPositive(value) {
+    return Number(value) > 0;
   }
 
   /**
@@ -805,7 +827,7 @@ const ResizerMod = (() => {
   function calibrateFromBox(map, box, across, down, page, { fitPage = false } = {}) {
     const bw = box.x1 - box.x0;
     const bh = box.y1 - box.y0;
-    if (!(across > 0) || !(down > 0)) {
+    if (!isPositive(across) || !isPositive(down)) {
       return { ok: false, error: 'errors.badCount' };
     }
     if (bw < 4 || bh < 4) {
@@ -837,7 +859,7 @@ const ResizerMod = (() => {
    * @returns {object} As calibrateFromBox.
    */
   function calibrateFromSquare(map, squarePx, page, { fitPage = false } = {}) {
-    if (!(squarePx >= 2)) {
+    if (!isAtLeast(squarePx, 2)) {
       return { ok: false, error: 'errors.badSquarePx' };
     }
     const k = cellPixels(page) / squarePx;
@@ -10708,7 +10730,8 @@ const ResizerMod = (() => {
    * @returns {void}
    */
   function notifyZoom(pageId, factor) {
-    for (const fn of [...listeners]) {
+    // A copy, so a listener may unsubscribe while the others are told.
+    for (const fn of listeners.slice()) {
       try {
         fn(pageId, factor);
       } catch (err) {
@@ -10937,46 +10960,79 @@ const ResizerMod = (() => {
     if (!entry) {
       return { ok: false };
     }
-    let restored = 0;
-    let missing = 0;
     for (const { type, id } of entry.created || []) {
       getObj(type, id)?.remove();
     }
-    for (const { type, id, props } of entry.removed || []) {
-      const made = createObj(type, props);
-      if (made) {
-        restored++;
-        // Older entries know the drawing by its old ID.
-        if (id) {
-          relink(s.undo, id, made.id);
-        }
-      } else {
-        missing++;
-      }
-    }
-    for (const { type, id, before } of entry.changed || []) {
-      const obj = getObj(type, id);
-      if (obj) {
-        obj.set(before);
-        restored++;
-      } else {
-        missing++;
-      }
-    }
-    for (const { id, before } of entry.pages || []) {
-      const page = getObj('page', id);
-      if (page) {
-        setPageGuarded(page, pickKeys(before, GEOMETRY_KEYS.page));
-      } else {
-        missing++;
-      }
-    }
+    const counts = { restored: 0, missing: 0 };
+    restoreRemoved(entry.removed || [], s.undo, counts);
+    restoreChanged(entry.changed || [], counts);
+    restorePages(entry.pages || [], counts);
     for (const { pageId, factor } of [...(entry.zooms || [])].reverse()) {
       if (factor) {
         notifyZoom(pageId, 1 / factor);
       }
     }
-    return { ok: true, entry, restored, missing };
+    return { ok: true, entry, ...counts };
+  }
+
+  /**
+   * Draws removed objects again, pointing older entries at their new IDs.
+   *
+   * @param {object[]} removed The entry's removed objects.
+   * @param {object[]} history Entries still in the history.
+   * @param {{restored: number, missing: number}} counts Counts to update.
+   * @returns {void}
+   */
+  function restoreRemoved(removed, history, counts) {
+    for (const { type, id, props } of removed) {
+      const made = createObj(type, props);
+      if (!made) {
+        counts.missing++;
+        continue;
+      }
+      counts.restored++;
+      // Older entries know the drawing by its old ID.
+      if (id) {
+        relink(history, id, made.id);
+      }
+    }
+  }
+
+  /**
+   * Puts changed objects back as they were.
+   *
+   * @param {object[]} changed The entry's changed objects.
+   * @param {{restored: number, missing: number}} counts Counts to update.
+   * @returns {void}
+   */
+  function restoreChanged(changed, counts) {
+    for (const { type, id, before } of changed) {
+      const obj = getObj(type, id);
+      if (obj) {
+        obj.set(before);
+        counts.restored++;
+      } else {
+        counts.missing++;
+      }
+    }
+  }
+
+  /**
+   * Puts changed pages back as they were.
+   *
+   * @param {object[]} pages The entry's changed pages.
+   * @param {{restored: number, missing: number}} counts Counts to update.
+   * @returns {void}
+   */
+  function restorePages(pages, counts) {
+    for (const { id, before } of pages) {
+      const page = getObj('page', id);
+      if (page) {
+        setPageGuarded(page, pickKeys(before, GEOMETRY_KEYS.page));
+      } else {
+        counts.missing++;
+      }
+    }
   }
 
   /**
@@ -11126,14 +11182,14 @@ const ResizerMod = (() => {
     const tr = (key, vars) => t(key, lang, vars);
     const q = (key) => tr(`queries.${key}`);
     const page = currentPage(playerId);
-    const parts = [];
-
-    parts.push(buildSectionLabel(tr('menu.selected')));
-    if (selected.length > 0) {
-      parts.push(`<div style="font-size:0.9em">${describeSelection(selected, lang)}</div>`);
-    } else {
-      parts.push(`<div style="font-size:0.9em">${escapeHtml(tr('menu.nothingSelected'))}</div>`);
-    }
+    const selectedHtml =
+      selected.length > 0
+        ? describeSelection(selected, lang)
+        : escapeHtml(tr('menu.nothingSelected'));
+    const parts = [
+      buildSectionLabel(tr('menu.selected')),
+      `<div style="font-size:0.9em">${selectedHtml}</div>`,
+    ];
     const units = choiceQuery(q('unit'), [
       [q('unitPx'), 'px'],
       [q('unitCells'), 'cells'],
@@ -11166,12 +11222,9 @@ const ResizerMod = (() => {
           ])} --menu`
         ),
         buildSecondaryButton(tr('buttons.sizes'), `${cmd} --menu`),
-      ].join('')}</div>`
-    );
-
-    parts.push(buildSectionLabel(tr('menu.map')));
-    parts.push(`<div style="font-size:0.85em">${escapeHtml(tr('menu.mapHint'))}</div>`);
-    parts.push(
+      ].join('')}</div>`,
+      buildSectionLabel(tr('menu.map')),
+      `<div style="font-size:0.85em">${escapeHtml(tr('menu.mapHint'))}</div>`,
       `<div>${[
         buildButton(
           tr('buttons.calibrate'),
@@ -11185,10 +11238,9 @@ const ResizerMod = (() => {
           tr('buttons.calibratePx'),
           `${cmd} calibrate --cell ${textQuery(q('squarePx'), 100)}`
         ),
-      ].join('')}</div>`
+      ].join('')}</div>`,
+      buildSectionLabel(tr('menu.page'))
     );
-
-    parts.push(buildSectionLabel(tr('menu.page')));
     if (page) {
       parts.push(
         `<div style="font-size:0.9em"><strong>${escapeHtml(page.get('name') || '')}</strong>: ${escapeHtml(describePage(page, lang))}</div>`
@@ -11213,10 +11265,9 @@ const ResizerMod = (() => {
           `${cmd} page ${textQuery(q('width'), 30)} ${textQuery(q('height'), 20)} ${pageUnits} --menu`
         ),
         buildSecondaryButton(tr('buttons.pages'), `${cmd} pages`),
-      ].join('')}</div>`
+      ].join('')}</div>`,
+      buildDivider()
     );
-
-    parts.push(buildDivider());
     const last = listHistory()[0];
     parts.push(
       `<div>${[
@@ -11242,7 +11293,7 @@ const ResizerMod = (() => {
    * @returns {string} Text.
    */
   function describeEntry(entry, lang) {
-    const vars = { ...(entry.vars || {}) };
+    const vars = { ...entry.vars };
     if (typeof vars.factor === 'number') {
       vars.factor = formatNumber(vars.factor);
     }
@@ -11273,8 +11324,8 @@ const ResizerMod = (() => {
         `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('menu.historyHint', lang))}</div>`
       );
     }
-    parts.push(buildDivider());
     parts.push(
+      buildDivider(),
       `<div>${[
         entries.length > 0 ? buildButton(t('buttons.undo', lang), `${cmd} undo --history`) : '',
         entries.length > 0
@@ -11313,8 +11364,8 @@ const ResizerMod = (() => {
         `<div>${escapeHtml(t('menu.andMore', lang, { count: pages.length - MAX_PICKER_PAGES }))}</div>`
       );
     }
-    parts.push(buildDivider());
     parts.push(
+      buildDivider(),
       `<div>${[
         buildButton(
           t('buttons.zoomPicked', lang, { count: picked.size }),
@@ -11393,10 +11444,11 @@ const ResizerMod = (() => {
         : escapeHtml(name);
     };
     const rows = commands
-      .map(
-        ([c, key]) =>
-          `<div><code>${escapeHtml(`${cmd} ${c}`.trim())}</code> – ${escapeHtml(t(`help.${key}`, lang))}</div>`
-      )
+      .map(([c, key]) => {
+        const command = escapeHtml(`${cmd} ${c}`.trim());
+        const desc = escapeHtml(t(`help.${key}`, lang));
+        return `<div><code>${command}</code> – ${desc}</div>`;
+      })
       .join('');
     whisper(playerId, t('titles.help', lang), [
       `<div style="font-size:0.9em">${rows}</div>`,
@@ -11561,7 +11613,7 @@ const ResizerMod = (() => {
    * @returns {{ok: boolean, error?: string, count?: number, skipped?: number, stored?: boolean}} Result.
    */
   function resizeGraphics(items, width, height, unit) {
-    if (!(width > 0) || !(height > 0)) {
+    if (!isPositive(width) || !isPositive(height)) {
       return { ok: false, error: 'errors.badSize' };
     }
     const graphics = items.filter((i) => i.type === 'graphic');
@@ -11611,7 +11663,7 @@ const ResizerMod = (() => {
     const toUnits = (v) => toPixels(v, unit, pa) / PIXELS_PER_UNIT;
     const w = roundCoord(toUnits(width));
     const h = roundCoord(toUnits(height));
-    if (!(w >= 1) || !(h >= 1) || w > MAX_PAGE_UNITS || h > MAX_PAGE_UNITS) {
+    if (!isAtLeast(w, 1) || !isAtLeast(h, 1) || w > MAX_PAGE_UNITS || h > MAX_PAGE_UNITS) {
       return { ok: false, error: 'errors.badPageSize', vars: { max: MAX_PAGE_UNITS } };
     }
     const rec = startChange('history.page', { page: page.get('name'), width: w, height: h });
@@ -11686,6 +11738,31 @@ const ResizerMod = (() => {
   }
 
   /**
+   * Works out a calibration from a typed square size or from the drawn box.
+   *
+   * @param {object} ma Map attributes.
+   * @param {{type: string, obj: object}|null} box Box drawn over the map's squares.
+   * @param {object} pa Page attributes.
+   * @param {object} options As calibrateMap.
+   * @returns {object} Plan from calibrateFromSquare or calibrateFromBox, or an error.
+   */
+  function planCalibration(ma, box, pa, options) {
+    if (options.squarePx) {
+      return calibrateFromSquare(ma, options.squarePx, pa, { fitPage: options.fitPage });
+    }
+    if (!box) {
+      return { ok: false, error: 'errors.noBox' };
+    }
+    const b = drawingBox(box.type, attrsOf(box.obj));
+    if (!b) {
+      return { ok: false, error: 'errors.boxUnreadable' };
+    }
+    const across = options.across ?? 1;
+    const down = options.down ?? across;
+    return calibrateFromBox(ma, b, across, down, pa, { fitPage: options.fitPage });
+  }
+
+  /**
    * Scales and moves a map so the squares drawn on it match the page grid.
    *
    * @param {Array<{type: string, obj: object}>} items Selected objects (a map, and a box
@@ -11712,22 +11789,7 @@ const ResizerMod = (() => {
       return { ok: false, error: 'errors.noPage' };
     }
     const pa = pageAttrs(page);
-    const ma = attrsOf(map);
-    let plan;
-    if (options.squarePx) {
-      plan = calibrateFromSquare(ma, options.squarePx, pa, { fitPage: options.fitPage });
-    } else {
-      if (!box) {
-        return { ok: false, error: 'errors.noBox' };
-      }
-      const b = drawingBox(box.type, attrsOf(box.obj));
-      if (!b) {
-        return { ok: false, error: 'errors.boxUnreadable' };
-      }
-      const across = options.across ?? 1;
-      const down = options.down ?? across;
-      plan = calibrateFromBox(ma, b, across, down, pa, { fitPage: options.fitPage });
-    }
+    const plan = planCalibration(attrsOf(map), box, pa, options);
     if (!plan.ok) {
       return plan;
     }
@@ -11788,9 +11850,16 @@ const ResizerMod = (() => {
   // --menu, --settings, --history or --picker to show their card again.
 
   // Flags that name the card to show after a change.
-  const BACK_FLAGS = ['menu', 'settings', 'history', 'picker'];
+  const BACK_FLAGS = new Set(['menu', 'settings', 'history', 'picker']);
   // Flags that take no value.
-  const SWITCHES = ['keep-tokens', 'scale-tokens', 'keep-ratio', 'stretch', 'fit-page', 'keep-box'];
+  const SWITCHES = new Set([
+    'keep-tokens',
+    'scale-tokens',
+    'keep-ratio',
+    'stretch',
+    'fit-page',
+    'keep-box',
+  ]);
 
   /**
    * Splits command words into plain arguments and flags.
@@ -11823,15 +11892,31 @@ const ResizerMod = (() => {
         pages = takeRest().join(' ');
       } else if (word === '--cell') {
         cell = toNumber(takeRest()[0]);
-      } else if (word.startsWith('--') && BACK_FLAGS.includes(word.slice(2))) {
+      } else if (word.startsWith('--') && BACK_FLAGS.has(word.slice(2))) {
         back = word.slice(2);
-      } else if (word.startsWith('--') && SWITCHES.includes(word.slice(2))) {
+      } else if (word.startsWith('--') && SWITCHES.has(word.slice(2))) {
         flags.add(word.slice(2));
       } else {
         args.push(words[i]);
       }
     }
     return { args, ids, pages, cell, flags, back };
+  }
+
+  /**
+   * Rewrites 0.0.9's `config command|<name>` as `set command <name>`, and a
+   * bare `config` as `settings`.
+   *
+   * @param {string[]} words Words after `config`.
+   * @returns {{sub: string, words: string[]}} 1.0 command.
+   */
+  function translateLegacyConfig(words) {
+    const [setting] = words;
+    if (setting?.includes('|')) {
+      const [key, ...value] = setting.split('|');
+      return { sub: 'set', words: [key, value.join('|'), ...words.slice(1)] };
+    }
+    return { sub: 'settings', words };
   }
 
   /**
@@ -11867,12 +11952,7 @@ const ResizerMod = (() => {
       return { sub, words: [words[0], words[1], 'px', ...words.slice(3)] };
     }
     if (sub === 'config') {
-      const [setting] = words;
-      if (setting && setting.includes('|')) {
-        const [key, ...value] = setting.split('|');
-        return { sub: 'set', words: [key, value.join('|'), ...words.slice(1)] };
-      }
-      return { sub: 'settings', words };
+      return translateLegacyConfig(words);
     }
     if (sub === 'centre') {
       return { sub: 'center', words };

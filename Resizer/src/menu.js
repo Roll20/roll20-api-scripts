@@ -135,14 +135,14 @@ export function showMainMenu(playerId, selected = []) {
   const tr = (key, vars) => t(key, lang, vars);
   const q = (key) => tr(`queries.${key}`);
   const page = currentPage(playerId);
-  const parts = [];
-
-  parts.push(buildSectionLabel(tr('menu.selected')));
-  if (selected.length > 0) {
-    parts.push(`<div style="font-size:0.9em">${describeSelection(selected, lang)}</div>`);
-  } else {
-    parts.push(`<div style="font-size:0.9em">${escapeHtml(tr('menu.nothingSelected'))}</div>`);
-  }
+  const selectedHtml =
+    selected.length > 0
+      ? describeSelection(selected, lang)
+      : escapeHtml(tr('menu.nothingSelected'));
+  const parts = [
+    buildSectionLabel(tr('menu.selected')),
+    `<div style="font-size:0.9em">${selectedHtml}</div>`,
+  ];
   const units = choiceQuery(q('unit'), [
     [q('unitPx'), 'px'],
     [q('unitCells'), 'cells'],
@@ -175,12 +175,9 @@ export function showMainMenu(playerId, selected = []) {
         ])} --menu`
       ),
       buildSecondaryButton(tr('buttons.sizes'), `${cmd} --menu`),
-    ].join('')}</div>`
-  );
-
-  parts.push(buildSectionLabel(tr('menu.map')));
-  parts.push(`<div style="font-size:0.85em">${escapeHtml(tr('menu.mapHint'))}</div>`);
-  parts.push(
+    ].join('')}</div>`,
+    buildSectionLabel(tr('menu.map')),
+    `<div style="font-size:0.85em">${escapeHtml(tr('menu.mapHint'))}</div>`,
     `<div>${[
       buildButton(
         tr('buttons.calibrate'),
@@ -194,10 +191,9 @@ export function showMainMenu(playerId, selected = []) {
         tr('buttons.calibratePx'),
         `${cmd} calibrate --cell ${textQuery(q('squarePx'), 100)}`
       ),
-    ].join('')}</div>`
+    ].join('')}</div>`,
+    buildSectionLabel(tr('menu.page'))
   );
-
-  parts.push(buildSectionLabel(tr('menu.page')));
   if (page) {
     parts.push(
       `<div style="font-size:0.9em"><strong>${escapeHtml(page.get('name') || '')}</strong>: ${escapeHtml(describePage(page, lang))}</div>`
@@ -222,10 +218,9 @@ export function showMainMenu(playerId, selected = []) {
         `${cmd} page ${textQuery(q('width'), 30)} ${textQuery(q('height'), 20)} ${pageUnits} --menu`
       ),
       buildSecondaryButton(tr('buttons.pages'), `${cmd} pages`),
-    ].join('')}</div>`
+    ].join('')}</div>`,
+    buildDivider()
   );
-
-  parts.push(buildDivider());
   const last = listHistory()[0];
   parts.push(
     `<div>${[
@@ -251,7 +246,7 @@ export function showMainMenu(playerId, selected = []) {
  * @returns {string} Text.
  */
 export function describeEntry(entry, lang) {
-  const vars = { ...(entry.vars || {}) };
+  const vars = { ...entry.vars };
   if (typeof vars.factor === 'number') {
     vars.factor = formatNumber(vars.factor);
   }
@@ -282,8 +277,8 @@ export function showHistory(playerId) {
       `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('menu.historyHint', lang))}</div>`
     );
   }
-  parts.push(buildDivider());
   parts.push(
+    buildDivider(),
     `<div>${[
       entries.length > 0 ? buildButton(t('buttons.undo', lang), `${cmd} undo --history`) : '',
       entries.length > 0
@@ -322,8 +317,8 @@ export function showPagePicker(playerId) {
       `<div>${escapeHtml(t('menu.andMore', lang, { count: pages.length - MAX_PICKER_PAGES }))}</div>`
     );
   }
-  parts.push(buildDivider());
   parts.push(
+    buildDivider(),
     `<div>${[
       buildButton(
         t('buttons.zoomPicked', lang, { count: picked.size }),
@@ -402,10 +397,11 @@ export function showHelp(playerId, commands) {
       : escapeHtml(name);
   };
   const rows = commands
-    .map(
-      ([c, key]) =>
-        `<div><code>${escapeHtml(`${cmd} ${c}`.trim())}</code> – ${escapeHtml(t(`help.${key}`, lang))}</div>`
-    )
+    .map(([c, key]) => {
+      const command = escapeHtml(`${cmd} ${c}`.trim());
+      const desc = escapeHtml(t(`help.${key}`, lang));
+      return `<div><code>${command}</code> – ${desc}</div>`;
+    })
     .join('');
   whisper(playerId, t('titles.help', lang), [
     `<div style="font-size:0.9em">${rows}</div>`,
