@@ -67,54 +67,6 @@ const LINE_STYLE = [
   'font-size:0.92em',
 ].join(';');
 
-// How a button sits in a line of text.
-const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-
-// How a button fills its cell in a grid or a settings row: the cell's whole
-// width and height, so neighbours are the same size whatever their words. A
-// long label wraps inside the button instead of widening it.
-const BUTTON_FILL_LAYOUT = [
-  'display:block',
-  'margin:0',
-  'text-align:center',
-  'height:100%',
-  'box-sizing:border-box',
-  'white-space:normal',
-  'overflow-wrap:anywhere',
-].join(';');
-
-// The one width of every button at the right-hand edge of a settings row, so
-// the buttons of a card form one straight column.
-export const ROW_BUTTON_WIDTH = '7.5em';
-
-// height:1px lets the cells' height:100% (and the buttons') take the row's
-// height, so every button in a row is as tall as the tallest.
-const GRID_TABLE_STYLE =
-  'width:100%;height:1px;border-collapse:collapse;table-layout:fixed;margin:2px 0';
-
-const BUTTON_STYLE = [
-  `background:${COLOR_BUTTON_BG}`,
-  `color:${COLOR_BUTTON_TEXT}`,
-  // Same width of border as the secondary button, so both are the same height.
-  `border:1px solid ${COLOR_BUTTON_BG}`,
-  'padding:2px 7px',
-  'border-radius:3px',
-  'text-decoration:none',
-  'font-size:0.9em',
-  BUTTON_INLINE_LAYOUT,
-].join(';');
-
-const BUTTON_SECONDARY_STYLE = [
-  `background:${COLOR_BUTTON_ALT_BG}`,
-  `color:${COLOR_TEXT}`,
-  `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
-  'padding:2px 7px',
-  'border-radius:3px',
-  'text-decoration:none',
-  'font-size:0.9em',
-  BUTTON_INLINE_LAYOUT,
-].join(';');
-
 // Matches the section headings of the Help and Command Deck handouts.
 const SECTION_LABEL_STYLE = [
   `background:${COLOR_HEADER_BG}`,
@@ -257,12 +209,13 @@ export function whisperLine(playerId, html) {
  */
 export function buildCard(title, body) {
   const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
-  return [
+  const html = [
     `<div style="${CHAT_CARD_STYLE}">`,
     `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
     `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
     '</div>',
   ].join('');
+  return finishButtons(html);
 }
 
 /**
@@ -278,99 +231,190 @@ export function buildLine(html, extraStyle = '') {
   return `<div style="${style}">${html}</div>`;
 }
 
-/**
- * Builds a primary action button.
- *
- * @param {string} label Button label.
- * @param {string} command Chat command the button runs.
- * @returns {string} HTML anchor.
- */
-export function buildButton(label, command) {
-  return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
-}
+// Aligned buttons (house rule, 2026-12-09; Blood and Honor's method): every
+// button in a grid or a column of rows has the same width and height and
+// lines up with its neighbours. The table cell draws the button, so all cells
+// of a row share one height; widths are fixed, so labels wrap instead of
+// widening a button (never cut short); and the height is set from the longest
+// label in the whole card, so a wrapped label does not leave the other
+// buttons shorter.
+
+// Usable width of a chat card's body, and a character's width at the
+// buttons' font size, used to guess how many lines a label needs.
+export const CHAT_BODY_PX = 250;
+const CHAR_PX = 6.5;
+const BUTTON_LINE_EM = 1.35;
+const BUTTON_CELL_PAD_EM = 0.45;
+
+// The width of the button column in rows of a label and a button.
+export const VALUE_BUTTON_PX = 120;
+
+// Rows and grids use the same spacing, so their buttons share a right-hand edge.
+const BUTTON_TABLE_STYLE =
+  'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0';
+
+// A button's height is written as this mark with its line count until the
+// card is finished; finishButtons then gives every button the card's tallest.
+const HEIGHT_MARK = /%%button-lines:(\d+)%%/g;
 
 /**
- * Builds a secondary action button.
+ * Describes a button for buildButtonGrid and buildButtonRows.
  *
- * @param {string} label Button label.
- * @param {string} command Chat command the button runs.
- * @returns {string} HTML anchor.
+ * @param {string} label Button label (escaped when drawn).
+ * @param {string} command Chat command or link the button runs.
+ * @param {{primary?: boolean, prefixHtml?: string}} [options] Main colour, and trusted HTML before the label (a flag).
+ * @returns {{label: string, command: string, primary: boolean, prefixHtml: string}} Button.
  */
-export function buildSecondaryButton(label, command) {
-  return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${escapeHtml(label)}</a>`;
-}
-
-/**
- * Makes a button fill its cell: its own display and margin give way to the
- * fill layout. Works for chat and handout buttons alike.
- *
- * @param {string} button Button HTML (an anchor with a style attribute).
- * @returns {string} Button HTML.
- */
-export function fillCell(button) {
-  const fill = (_, style) => {
-    const own = style
-      .split(';')
-      .filter((rule) => rule.trim() && !/^\s*(display|margin)\s*:/.test(rule));
-    return `style="${[...own, BUTTON_FILL_LAYOUT].join(';')}"`;
+export function button(label, command, options = {}) {
+  return {
+    label: String(label),
+    command,
+    primary: Boolean(options.primary),
+    prefixHtml: options.prefixHtml || '',
   };
-  return button.replace(/style="([^"]*)"/, fill);
 }
 
 /**
- * Lays buttons out in equal columns, each button filling its cell, so a set
- * of buttons lines up instead of wrapping wherever the labels happen to end.
- * Every button in a row is as tall as the tallest. A button left over on the
- * last row takes the whole row.
+ * Guesses how many lines the longest label needs in a button of a given width.
  *
- * @param {string[]} buttons Button HTML; empty items are skipped.
+ * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
+ * @param {number} widthPx Button width in pixels.
+ * @returns {number} Lines, at least 1.
+ */
+export function buttonLines(buttons, widthPx) {
+  const perLine = Math.max(3, Math.floor((widthPx - 10) / CHAR_PX));
+  const lengths = buttons.filter(Boolean).map((b) => b.label.length + (b.prefixHtml ? 2 : 0));
+  return Math.max(1, ...lengths.map((n) => Math.ceil(n / perLine)));
+}
+
+/**
+ * Returns a button cell's height for a number of lines.
+ *
+ * @param {number} lines Lines of text.
+ * @returns {string} CSS height.
+ */
+function cellHeight(lines) {
+  return `${(lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2)}em`;
+}
+
+/**
+ * Gives every button in a card or handout the height of the tallest, worked
+ * out once from the longest label. buildCard calls it; handouts call it on
+ * their whole HTML.
+ *
+ * @param {string} html HTML with button height marks.
+ * @returns {string} HTML.
+ */
+export function finishButtons(html) {
+  const lines = [...html.matchAll(HEIGHT_MARK)].map((m) => Number(m[1]));
+  if (lines.length === 0) {
+    return html;
+  }
+  const height = cellHeight(Math.max(...lines));
+  return html.replaceAll(HEIGHT_MARK, height);
+}
+
+/**
+ * Draws one button as a table cell.
+ *
+ * @param {object} b Button from button().
+ * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
+ * @returns {string} HTML table cell.
+ */
+function buttonCell(b, { lines, width = '', colspan = 1 }) {
+  const cell = [
+    `background:${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BG}`,
+    `border:1px solid ${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BORDER}`,
+    'border-radius:3px',
+    'padding:0',
+    'text-align:center',
+    'vertical-align:middle',
+    `height:%%button-lines:${lines}%%`,
+    width ? `width:${width}` : '',
+  ]
+    .filter(Boolean)
+    .join(';');
+  const anchor = [
+    `color:${b.primary ? COLOR_BUTTON_TEXT : COLOR_TEXT}`,
+    'background:transparent',
+    'border:none',
+    'display:block',
+    'padding:1px 4px',
+    'text-decoration:none',
+    'font-size:0.9em',
+    `line-height:${BUTTON_LINE_EM}`,
+    'white-space:normal',
+    'overflow-wrap:anywhere',
+  ].join(';');
+  const span = colspan > 1 ? ` colspan="${colspan}"` : '';
+  return `<td${span} style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${b.prefixHtml}${escapeHtml(b.label)}</a></td>`;
+}
+
+/**
+ * Lays buttons out in equal columns, every button the same size. A single
+ * button left over on the last row takes the whole row; other short rows
+ * keep the column widths.
+ *
+ * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
  * @param {number} [columns=2] Buttons per row.
+ * @param {number} [widthPx=CHAT_BODY_PX] Width the grid has, to work out the height.
  * @returns {string} HTML table, or an empty string when there are no buttons.
  */
-export function buildButtonGrid(buttons, columns = 2) {
+export function buildButtonGrid(buttons, columns = 2, widthPx = CHAT_BODY_PX) {
   const list = buttons.filter(Boolean);
   if (list.length === 0) {
     return '';
   }
-  const width = Math.floor(100 / columns);
+  const lines = buttonLines(list, widthPx / columns);
+  const width = `${(100 / columns).toFixed(2)}%`;
   const rows = [];
   for (let i = 0; i < list.length; i += columns) {
     const row = list.slice(i, i + columns);
-    const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
-    const cellWidth = span ? 100 : width;
-    const cells = row.map(
-      (button) =>
-        `<td${span} style="width:${cellWidth}%;height:100%;padding:2px;vertical-align:top">${fillCell(button)}</td>`
-    );
+    if (row.length === 1 && columns > 1) {
+      rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
+      continue;
+    }
+    const cells = row.map((b) => buttonCell(b, { lines, width }));
+    while (cells.length < columns) {
+      cells.push(`<td style="width:${width}"></td>`);
+    }
     rows.push(`<tr>${cells.join('')}</tr>`);
   }
-  return `<table style="${GRID_TABLE_STYLE}">${rows.join('')}</table>`;
+  return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
 }
 
 /**
- * Builds a row with a label, a value and one button at the right-hand edge.
- * The button always has the same width (ROW_BUTTON_WIDTH), so the buttons of
- * a card line up in one column; long words wrap inside it.
+ * Builds rows of a label (and an optional value) with a button in a
+ * fixed-width column at the right-hand edge, so the buttons of every row form
+ * one straight column of one width and height.
  *
- * @param {string} label Label text (escaped here).
- * @param {string} valueHtml Trusted HTML for the value (may be empty).
- * @param {string} buttonHtml Button HTML.
- * @param {boolean} [plainLabel=false] Shows the label in the normal text colour, as a list item rather than a setting name.
- * @returns {string} HTML string.
+ * @param {Array<{label: string, labelHtml?: string, value?: string, button?: object}>} rows
+ *   Rows: label text (escaped), or trusted labelHtml; trusted value HTML; a button from button().
+ * @returns {string} HTML table.
  */
-export function buildSettingRow(label, valueHtml, buttonHtml, plainLabel = false) {
-  const labelStyle = plainLabel ? 'font-size:0.9em' : `color:${COLOR_MUTED};font-size:0.9em`;
-  // The label takes what the value and the button leave, so it wraps only
-  // when it has to; the button keeps its own height.
-  return [
-    '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
-    `<td style="${labelStyle};vertical-align:middle;padding:0 4px 0 0;overflow-wrap:anywhere">${escapeHtml(label)}</td>`,
-    valueHtml
-      ? `<td style="text-align:right;vertical-align:middle;padding:0 6px;white-space:nowrap">${valueHtml}</td>`
-      : '',
-    `<td style="width:${ROW_BUTTON_WIDTH};min-width:${ROW_BUTTON_WIDTH};max-width:${ROW_BUTTON_WIDTH};padding:1px 0;vertical-align:middle">${fillCell(buttonHtml)}</td>`,
-    '</tr></table>',
-  ].join('');
+export function buildButtonRows(rows) {
+  const lines = buttonLines(
+    rows.map((r) => r.button),
+    VALUE_BUTTON_PX
+  );
+  const body = rows.map((row) => {
+    const label = row.labelHtml ?? escapeHtml(row.label);
+    // The value follows the label in its cell, so the label keeps all the
+    // width the button leaves.
+    const value = row.value
+      ? ` <span style="color:${COLOR_TEXT};font-weight:bold">${row.value}</span>`
+      : '';
+    const cells = [
+      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;overflow-wrap:break-word">${label}${value}</td>`,
+    ];
+    cells.push(
+      row.button
+        ? buttonCell(row.button, { lines, width: `${VALUE_BUTTON_PX}px` })
+        : `<td style="width:${VALUE_BUTTON_PX}px;padding:0"></td>`
+    );
+    return `<tr>${cells.join('')}</tr>`;
+  });
+  return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
 }
 
 /**

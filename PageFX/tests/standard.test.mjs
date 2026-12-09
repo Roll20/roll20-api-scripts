@@ -175,26 +175,30 @@ test('buttons line up: each fills an equal grid cell or the fixed-width column o
   }
   let buttons = 0;
   for (const text of html) {
+    assert.doesNotMatch(text, /%%button-lines/, 'every button height is filled in');
     for (const [, style] of text.matchAll(/<a href="![^"]*" style="([^"]*)"/g)) {
       buttons += 1;
       assert.match(style, /display:block/, `button sized by its cell: ${style}`);
       assert.doesNotMatch(style, /display:inline-block/);
+      assert.doesNotMatch(style, /text-overflow|ellipsis/, 'labels wrap; never cut short');
     }
-    // Grid rows: equal cells; a lone button spans the row.
-    for (const [, row] of text.matchAll(/<tr>((?:<td[^>]*width:\d+%[^>]*>.*?<\/td>)+)<\/tr>/g)) {
-      const widths = [...row.matchAll(/<td[^>]*width:(\d+)%/g)].map((m) => m[1]);
+    // The cell draws the button; one height for every button in the card.
+    const heights = [...text.matchAll(/<td[^>]*border-radius:3px[^"]*height:([\d.]+em)/g)].map(
+      (m) => m[1]
+    );
+    assert.ok(new Set(heights).size <= 1, `one button height per card: ${[...new Set(heights)]}`);
+    // Grid rows: equal columns.
+    for (const [, row] of text.matchAll(/<tr>((?:<td[^>]*width:[\d.]+%[^>]*>.*?<\/td>)+)<\/tr>/g)) {
+      const widths = [...row.matchAll(/<td[^>]*width:([\d.]+)%/g)].map((m) => m[1]);
       assert.equal(new Set(widths).size, 1, `equal columns: ${widths}`);
     }
   }
   assert.ok(buttons > 40, `found ${buttons} buttons`);
 
   const settings = game.chat.find((c) => c.text.includes('!pagefx set language ?{')).text;
-  const rowButtons = [
-    ...settings.matchAll(/<td style="width:([^;]+);min-width:\1;max-width:\1;[^"]*"><a /g),
-  ];
+  const rowButtons = settings.match(/width:120px"><a /g) || [];
   assert.equal(rowButtons.length, 5, 'every setting has its button in the right-hand column');
-  assert.ok(rowButtons.every((m) => m[1] === '7.5em'));
-  assert.match(settings, /<td colspan="2" style="width:100%[^"]*"><a href="!pagefx menu"/);
+  assert.match(settings, /<td colspan="2" style="[^"]*"><a href="!pagefx menu"/);
 });
 
 test('every chat message and handout sets its own background and text colour (light and dark themes)', () => {

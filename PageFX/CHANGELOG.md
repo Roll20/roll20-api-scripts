@@ -19,7 +19,7 @@ Beam-like effects can be aimed at tokens, areas and players, a reticle token mar
 ### Changed
 
 - Chat cards and handouts use the shared dark-slate layout with PageFX's violet accent, and every card header shows the PageFX icon.
-- Buttons line up: menu buttons sit in equal columns of the same height (a lone button takes the whole row), each setting's button is the same width at the right-hand edge, and long words wrap inside a button instead of widening it. The Command Deck and the language codes in the Help handout follow suit.
+- Buttons line up: menu buttons sit in equal columns of the same height (a lone button takes the whole row), each setting's button is the same width at the right-hand edge, and long words wrap inside a button instead of widening it or being cut short. The buttons of a card share one height, set by its longest label. The Command Deck and the language codes in the Help handout follow suit.
 - Confirmations are short one-line messages, and the spawn-limit and "cannot run" notices use the warning box.
 - The start-up card no longer appears at every sandbox start (see Show the ready message at load). Version 1 tokens taken over are still reported.
 - The Languages tables list Code, Language and Native name, in that order.

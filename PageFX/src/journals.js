@@ -2,7 +2,7 @@
 // every start and when the language changes, so they always match the
 // installed version.
 
-import { buildButtonGrid, buildLocaleFlag } from './chat.js';
+import { button, buildButtonGrid, buildLocaleFlag, finishButtons } from './chat.js';
 import {
   AUTHOR_LINKS,
   COLOR_ACCENT,
@@ -81,14 +81,19 @@ const STYLE = {
   code: 'font-family:monospace;color:#d9c2ff;direction:ltr;unicode-bidi:embed;display:inline-block;',
   link: `color:${COLOR_ACCENT};`,
   footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
+  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
   btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
   section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
   desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
-  // Every language button the same width, the longest code (pt-BR) with its flag.
+  // Every language button the same width (as Blood and Honor), the longest code (zh-TW) with its flag.
   langBtn:
-    'display:block;width:5.5em;box-sizing:border-box;margin:0;text-align:center;white-space:nowrap;',
+    'display:block;width:6em;box-sizing:border-box;text-align:center;margin:0;white-space:nowrap;',
 };
+
+// Aligned buttons: the Command Deck's groups are grids of four equal columns
+// (the handout body is about 460 px wide), as in Blood and Honor.
+const DECK_COLUMNS = 4;
+const HANDOUT_BODY_PX = 460;
 
 /**
  * Builds a table.
@@ -256,15 +261,12 @@ export function buildHelpHtml(locale) {
 export function buildDeckHtml(locale) {
   const lang = getLocale(locale);
   const tr = (key, vars) => t(key, lang, vars);
-  const btn = (key, cmd, dark = false) => {
-    const href = `${COMMAND} ${cmd}`.trim();
-    const label = tr(`buttons.${key}`);
-    return `<a href="${escapeHtml(href)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
-  };
+  const btn = (key, cmd, dark = false) =>
+    button(tr(`buttons.${key}`), `${COMMAND} ${cmd}`.trim(), { primary: !dark });
   const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, 2)}`;
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_BODY_PX)}`;
 
-  return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+  return finishButtons(`<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(`✦ ${SCRIPT_NAME} ✦`, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
     ${group('deck.menuTitle', 'deck.menuDesc', [btn('menu', ''), btn('status', 'status', true), btn('settings', 'settings', true), btn('help', 'help', true)])}
     ${group('deck.newTitle', 'deck.newDesc', [btn('create', 'create --edit'), btn('presets', 'presets'), btn('createNull', 'null create'), btn('removeNull', 'null remove', true)])}
@@ -272,7 +274,7 @@ export function buildDeckHtml(locale) {
     ${group('deck.allTitle', 'deck.allDesc', [btn('pauseAll', 'pause --ids'), btn('resumeAll', 'resume --ids')])}
     ${group('deck.toolsTitle', 'deck.toolsDesc', [btn('rescan', 'rescan', true), btn('rebuild', 'journal rebuild', true)])}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
-  </div>`;
+  </div>`);
 }
 
 /**
