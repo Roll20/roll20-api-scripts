@@ -72,6 +72,134 @@ function put(map, entry) {
   map.push(entry);
 }
 
+// The separators between the two sides of a mapping line.
+const SEPARATORS = ['->', '=', ':', '→'];
+
+/**
+ * Reads an "extends <template>" line.
+ *
+ * @param {string} line Line.
+ * @returns {string|null} The template named, or null when it is not such a line.
+ */
+function extendsTarget(line) {
+  if (!/^extends\b/i.test(line)) {
+    return null;
+  }
+  // "extends pf1-roll20" or "extends: pf1-roll20", with a space before the name.
+  const after = line.slice('extends'.length);
+  const trimmed = after.trimStart();
+  const rest = trimmed.startsWith(':') ? trimmed.slice(1) : after;
+  const target = rest.trim();
+  return /^\s/.test(rest) && target ? target : null;
+}
+
+/**
+ * Reads a "skip <attribute>[|max]" line.
+ *
+ * @param {string} line Line.
+ * @returns {{attribute: string, max: boolean}|null} What to leave out, or null.
+ */
+function skipTarget(line) {
+  const m = /^skip\s([^|]+)(\|\s*max)?$/i.exec(line);
+  if (!m) {
+    return null;
+  }
+  return { attribute: m[1].trim().toLowerCase(), max: !!m[2] };
+}
+
+/**
+ * Finds where the left side of a mapping line ends: a quoted value, a
+ * "skill:<name>" field or a field name.
+ *
+ * @param {string} line Line.
+ * @returns {number} The index after the left side, or -1.
+ */
+function leftSideEnd(line) {
+  const quote = line[0];
+  if (quote === '"' || quote === "'") {
+    return line.indexOf(quote, 1) + 1 || -1;
+  }
+  if (/^skill:/i.test(line)) {
+    // The skill's name runs up to the first separator.
+    const at = Math.min(
+      ...SEPARATORS.map((sep) => line.indexOf(sep, 'skill:'.length + 1)).filter((n) => n >= 0)
+    );
+    const name = line.slice('skill:'.length, at);
+    return Number.isFinite(at) && !/[=:→]/.test(name) ? at : -1;
+  }
+  return /^[A-Za-z]+/.exec(line)?.[0].length ?? -1;
+}
+
+/**
+ * Reads a mapping line: "<field> = <attribute>[|max]", with =, :, -> or →.
+ *
+ * @param {string} line Line.
+ * @returns {{left: string, attribute: string, max: boolean}|null} Its parts, or null.
+ */
+function mappingParts(line) {
+  const end = leftSideEnd(line);
+  if (end <= 0) {
+    return null;
+  }
+  const rest = line.slice(end).trimStart();
+  const sep = SEPARATORS.find((x) => rest.startsWith(x));
+  if (!sep) {
+    return null;
+  }
+  let right = rest.slice(sep.length);
+  const max = /\|\s*max$/i.exec(right);
+  if (max) {
+    right = right.slice(0, max.index);
+  }
+  const attribute = right.trim();
+  if (!attribute || right.includes('|')) {
+    return null;
+  }
+  return { left: line.slice(0, end).trim(), attribute, max: !!max };
+}
+
+/**
+ * Reads one line of a template into the mappings so far.
+ *
+ * @param {string} line Line.
+ * @param {{map: Mapping[], unknown: string[], extends: string|null}} out Mappings so far.
+ * @returns {void}
+ */
+function readProfileLine(line, out) {
+  const { map } = out;
+  const ext = extendsTarget(line);
+  if (ext !== null) {
+    const key = templateKey(ext);
+    if (key && !out.extends && !map.length) {
+      out.extends = key;
+      map.push(...readProfile(TEMPLATES[key].text).map);
+    } else {
+      out.unknown.push(line);
+    }
+    return;
+  }
+  const skip = skipTarget(line);
+  if (skip) {
+    for (let i = map.length - 1; i >= 0; i--) {
+      if (map[i].attribute.toLowerCase() === skip.attribute && map[i].max === skip.max) {
+        map.splice(i, 1);
+      }
+    }
+    return;
+  }
+  const m = mappingParts(line);
+  const entry = m && { field: '', attribute: m.attribute, max: m.max };
+  if (m && /^["']/.test(m.left)) {
+    entry.value = m.left.slice(1, -1);
+  } else if (m && isField(m.left)) {
+    entry.field = m.left;
+  } else {
+    out.unknown.push(line);
+    return;
+  }
+  put(map, entry);
+}
+
 /**
  * Reads a template's text.
  *
@@ -79,56 +207,13 @@ function put(map, entry) {
  * @returns {{map: Mapping[], unknown: string[], extends: string|null}} The mappings, lines that were not understood, and the built-in template it extends.
  */
 export function readProfile(text) {
-  const map = [];
-  const unknown = [];
-  let extended = null;
+  const out = { map: [], unknown: [], extends: null };
   for (const line of toLines(text)) {
-    if (!line || /^(?:#|\/\/)/.test(line)) {
-      continue;
+    if (line && !/^(?:#|\/\/)/.test(line)) {
+      readProfileLine(line, out);
     }
-    const ext = /^extends\s*:?\s+(.+)$/i.exec(line);
-    if (ext) {
-      const key = templateKey(ext[1]);
-      if (key && !extended && !map.length) {
-        extended = key;
-        map.push(...readProfile(TEMPLATES[key].text).map);
-      } else {
-        unknown.push(line);
-      }
-      continue;
-    }
-    const skip = /^skip\s+([^|]+?)\s*(\|\s*max)?$/i.exec(line);
-    if (skip) {
-      const attribute = skip[1].trim().toLowerCase();
-      const max = !!skip[2];
-      for (let i = map.length - 1; i >= 0; i--) {
-        if (map[i].attribute.toLowerCase() === attribute && map[i].max === max) {
-          map.splice(i, 1);
-        }
-      }
-      continue;
-    }
-    const m =
-      /^("[^"]*"|'[^']*'|skill:[^=:→]+?|[A-Za-z]+)\s*(?:=|:|->|→)\s*([^|]+?)\s*(\|\s*max)?$/i.exec(
-        line
-      );
-    if (!m) {
-      unknown.push(line);
-      continue;
-    }
-    const left = m[1].trim();
-    const entry = { field: '', attribute: m[2].trim(), max: !!m[3] };
-    if (/^["']/.test(left)) {
-      entry.value = left.slice(1, -1);
-    } else if (isField(left)) {
-      entry.field = left;
-    } else {
-      unknown.push(line);
-      continue;
-    }
-    put(map, entry);
   }
-  return { map, unknown, extends: extended };
+  return out;
 }
 
 /**

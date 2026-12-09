@@ -143,6 +143,127 @@ function changeSetting(playerId, words, lang) {
 }
 
 /**
+ * Answers the help option and 1.32's retired options.
+ *
+ * @param {string} playerId GM's player ID.
+ * @param {string} sub First word.
+ * @param {object} options Options.
+ * @param {string} lang Locale.
+ * @returns {boolean} True when the command was answered.
+ */
+function answerOption(playerId, sub, options, lang) {
+  if ('help' in options || sub === 'help') {
+    showHelp(playerId);
+  } else if ('set-design' in options || 'set-attack' in options) {
+    whisper(
+      playerId,
+      t('titles.menu', lang),
+      noteLine(t('messages.legacyDesign', lang, { command: `${COMMAND} config` }))
+    );
+  } else if ('debug' in options || sub === 'debug') {
+    whisper(playerId, t('titles.menu', lang), noteLine(t('messages.debugGone', lang)));
+  } else {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Runs a command word other than an import.
+ *
+ * @param {object} msg Roll20 chat message.
+ * @param {string[]} words Words after the command.
+ * @param {string} lang Locale.
+ * @returns {Promise<boolean>} True when the command was run; false for an import.
+ */
+async function runSubcommand(msg, words, lang) {
+  const playerId = msg.playerid;
+  switch (toText(words[0]).toLowerCase()) {
+    case 'menu':
+      showMenu(playerId);
+      return true;
+    case 'settings':
+    case 'config':
+      if (words.length > 1) {
+        changeSetting(playerId, words.slice(1), lang);
+      } else {
+        showSettings(playerId);
+      }
+      return true;
+    case 'template':
+      copyTemplate(playerId, words.slice(1), lang);
+      return true;
+    case 'check':
+      await runCheck(playerId, selectedTokens(msg), lang);
+      return true;
+    case 'deck':
+    case 'handouts':
+      installHandouts();
+      whisper(playerId, t('titles.menu', lang), noteLine(t('messages.handoutsRebuilt', lang)));
+      return true;
+    case '':
+      return false;
+    default:
+      whisperError(
+        playerId,
+        t('errors.unknownCommand', lang, { command: `${COMMAND} ${words.join(' ')}` }),
+        t('errors.unknownCommandHint', lang, { command: `${COMMAND} help` })
+      );
+      return true;
+  }
+}
+
+/**
+ * Imports the selected tokens, a handout's statblock, or updates tokens, as
+ * the options say.
+ *
+ * @param {object} msg Roll20 chat message.
+ * @param {object} options Options.
+ * @param {string} lang Locale.
+ * @returns {Promise<void>}
+ */
+async function runImport(msg, options, lang) {
+  const playerId = msg.playerid;
+  let forPlayer = '';
+  if (options.player) {
+    const player = findPlayer(options.player);
+    if (!player) {
+      whisperError(playerId, t('errors.noPlayer', lang, { name: options.player }));
+      return;
+    }
+    forPlayer = player.id;
+  }
+  const importOptions = { name: options.name || '', playerId: forPlayer };
+  const tokens = selectedTokens(msg);
+  if ('update' in options) {
+    if (tokens.length) {
+      await updateTokens(playerId, tokens);
+    } else {
+      whisperError(playerId, t('errors.selectTokens', lang));
+    }
+    return;
+  }
+  if ('from-handout' in options || 'handout' in options) {
+    const name = options['from-handout'] ?? options.handout;
+    if (name) {
+      await importHandout(playerId, name, tokens, importOptions);
+    } else {
+      whisperError(playerId, t('errors.handoutName', lang));
+    }
+    return;
+  }
+  if (!tokens.length) {
+    showMenu(playerId);
+    return;
+  }
+  // A name given for several tokens would give them all one name.
+  if (importOptions.name && tokens.length > 1) {
+    importOptions.name = '';
+  }
+  await importTokens(playerId, tokens, importOptions);
+}
+
+/**
  * Handles a chat message.
  *
  * @param {object} msg Roll20 chat message.
@@ -165,96 +286,15 @@ export async function handleChat(msg) {
   const { words, options } = parseCommand(msg.content);
   const lang = getLang();
   const playerId = msg.playerid;
-  const sub = toText(words[0]).toLowerCase();
   if (!isGm(playerId)) {
     whisperError(playerId, t('errors.gmOnly', lang));
     return;
   }
-  if ('help' in options || sub === 'help') {
-    showHelp(playerId);
+  if (answerOption(playerId, toText(words[0]).toLowerCase(), options, lang)) {
     return;
   }
-  if ('set-design' in options || 'set-attack' in options) {
-    whisper(
-      playerId,
-      t('titles.menu', lang),
-      noteLine(t('messages.legacyDesign', lang, { command: `${COMMAND} config` }))
-    );
+  if (await runSubcommand(msg, words, lang)) {
     return;
   }
-  if ('debug' in options || sub === 'debug') {
-    whisper(playerId, t('titles.menu', lang), noteLine(t('messages.debugGone', lang)));
-    return;
-  }
-  switch (sub) {
-    case 'menu':
-      showMenu(playerId);
-      return;
-    case 'settings':
-    case 'config':
-      if (words.length > 1) {
-        changeSetting(playerId, words.slice(1), lang);
-      } else {
-        showSettings(playerId);
-      }
-      return;
-    case 'template':
-      copyTemplate(playerId, words.slice(1), lang);
-      return;
-    case 'check':
-      await runCheck(playerId, selectedTokens(msg), lang);
-      return;
-    case 'deck':
-    case 'handouts':
-      installHandouts();
-      whisper(playerId, t('titles.menu', lang), noteLine(t('messages.handoutsRebuilt', lang)));
-      return;
-    case '':
-      break;
-    default:
-      whisperError(
-        playerId,
-        t('errors.unknownCommand', lang, { command: `${COMMAND} ${words.join(' ')}` }),
-        t('errors.unknownCommandHint', lang, { command: `${COMMAND} help` })
-      );
-      return;
-  }
-  // Importing.
-  let forPlayer = '';
-  if (options.player) {
-    const player = findPlayer(options.player);
-    if (!player) {
-      whisperError(playerId, t('errors.noPlayer', lang, { name: options.player }));
-      return;
-    }
-    forPlayer = player.id;
-  }
-  const importOptions = { name: options.name || '', playerId: forPlayer };
-  const tokens = selectedTokens(msg);
-  if ('update' in options) {
-    if (!tokens.length) {
-      whisperError(playerId, t('errors.selectTokens', lang));
-      return;
-    }
-    await updateTokens(playerId, tokens);
-    return;
-  }
-  if ('from-handout' in options || 'handout' in options) {
-    const name = options['from-handout'] ?? options.handout;
-    if (!name) {
-      whisperError(playerId, t('errors.handoutName', lang));
-      return;
-    }
-    await importHandout(playerId, name, tokens, importOptions);
-    return;
-  }
-  if (!tokens.length) {
-    showMenu(playerId);
-    return;
-  }
-  // A name given for several tokens would give them all one name.
-  if (importOptions.name && tokens.length > 1) {
-    importOptions.name = '';
-  }
-  await importTokens(playerId, tokens, importOptions);
+  await runImport(msg, options, lang);
 }

@@ -170,11 +170,10 @@ export function dryRun(creature, map, charId) {
       empty.push(label);
     }
     const old = charId ? currentValue(charId, m) : undefined;
-    if (charId && status !== 'skipped' && old !== toText(value)) {
+    const changed = !!charId && status !== 'skipped' && old !== toText(value);
+    if (changed) {
       changes++;
-      if (status === 'ok') {
-        status = 'change';
-      }
+      status = status === 'ok' ? 'change' : status;
     }
     rows.push({ label, field: m.field || `"${m.value}"`, value: toText(value ?? ''), old, status });
   }

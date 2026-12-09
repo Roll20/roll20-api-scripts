@@ -138,29 +138,42 @@ export function fillCharacter(character, creature, { hp, lang, profile = [] }) {
   for (const ability of abilities) {
     createObj('ability', { characterid: charId, ...ability });
   }
-  for (const { field, attribute, max, value: fixed } of profile) {
-    let value = fixed;
-    if (value === undefined) {
-      value = field === 'hp' && hp !== null ? hp : fieldValue(creature, field);
-    }
-    if (value === undefined) {
-      // A skill the creature does not have: clear it if an earlier import
-      // wrote it, otherwise leave the sheet's attribute alone.
-      if (!findObjs({ _type: 'attribute', _characterid: charId, name: attribute }).length) {
-        continue;
-      }
-      value = '';
-    }
-    // Sheets keep text: the Pathfinder Community sheet's Parse stops at a
-    // number where it expects text (fort_compendium 11, not "11").
-    value = String(value ?? '');
-    if (max) {
-      setAttribute(charId, attribute, undefined, value);
-    } else {
-      setAttribute(charId, attribute, value);
-    }
+  for (const mapping of profile) {
+    writeMapping(charId, creature, mapping, hp);
   }
   return { abilities: abilities.map((a) => a.name) };
+}
+
+/**
+ * Writes one sheet template mapping onto a character.
+ *
+ * @param {string} charId Character ID.
+ * @param {object} creature Parsed creature.
+ * @param {{field: string, attribute: string, max: boolean, value?: string}} mapping Mapping.
+ * @param {number|null} hp Hit points chosen for the import.
+ * @returns {void}
+ */
+function writeMapping(charId, creature, { field, attribute, max, value: fixed }, hp) {
+  let value = fixed;
+  if (value === undefined) {
+    value = field === 'hp' && hp !== null ? hp : fieldValue(creature, field);
+  }
+  if (value === undefined) {
+    // A skill the creature does not have: clear it if an earlier import
+    // wrote it, otherwise leave the sheet's attribute alone.
+    if (!findObjs({ _type: 'attribute', _characterid: charId, name: attribute }).length) {
+      return;
+    }
+    value = '';
+  }
+  // Sheets keep text: the Pathfinder Community sheet's Parse stops at a
+  // number where it expects text (fort_compendium 11, not "11").
+  value = String(value ?? '');
+  if (max) {
+    setAttribute(charId, attribute, undefined, value);
+  } else {
+    setAttribute(charId, attribute, value);
+  }
 }
 
 /**

@@ -5,7 +5,7 @@
  * Name: CreatureGen
  * Script: CreatureGen.js
  * Version: 2.1.0
- * Built: 2026-12-09T03:07:12.998Z
+ * Built: 2026-12-09T03:20:07.430Z
  * ------------------------------------------------
  * Copyright (C) 2015 Ken L. (CreatureGen 1.0 to 1.32), with contributions by
  * Andy W., Shu Zong C., Carlos R. L. Rodrigues and Dan Power.
@@ -26,7 +26,7 @@ const CreatureGenMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'CreatureGen';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T03:07:12.998Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T03:20:07.430Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -11997,29 +11997,42 @@ const CreatureGenMod = (() => {
     for (const ability of abilities) {
       createObj('ability', { characterid: charId, ...ability });
     }
-    for (const { field, attribute, max, value: fixed } of profile) {
-      let value = fixed;
-      if (value === undefined) {
-        value = field === 'hp' && hp !== null ? hp : fieldValue(creature, field);
-      }
-      if (value === undefined) {
-        // A skill the creature does not have: clear it if an earlier import
-        // wrote it, otherwise leave the sheet's attribute alone.
-        if (!findObjs({ _type: 'attribute', _characterid: charId, name: attribute }).length) {
-          continue;
-        }
-        value = '';
-      }
-      // Sheets keep text: the Pathfinder Community sheet's Parse stops at a
-      // number where it expects text (fort_compendium 11, not "11").
-      value = String(value ?? '');
-      if (max) {
-        setAttribute(charId, attribute, undefined, value);
-      } else {
-        setAttribute(charId, attribute, value);
-      }
+    for (const mapping of profile) {
+      writeMapping(charId, creature, mapping, hp);
     }
     return { abilities: abilities.map((a) => a.name) };
+  }
+
+  /**
+   * Writes one sheet template mapping onto a character.
+   *
+   * @param {string} charId Character ID.
+   * @param {object} creature Parsed creature.
+   * @param {{field: string, attribute: string, max: boolean, value?: string}} mapping Mapping.
+   * @param {number|null} hp Hit points chosen for the import.
+   * @returns {void}
+   */
+  function writeMapping(charId, creature, { field, attribute, max, value: fixed }, hp) {
+    let value = fixed;
+    if (value === undefined) {
+      value = field === 'hp' && hp !== null ? hp : fieldValue(creature, field);
+    }
+    if (value === undefined) {
+      // A skill the creature does not have: clear it if an earlier import
+      // wrote it, otherwise leave the sheet's attribute alone.
+      if (!findObjs({ _type: 'attribute', _characterid: charId, name: attribute }).length) {
+        return;
+      }
+      value = '';
+    }
+    // Sheets keep text: the Pathfinder Community sheet's Parse stops at a
+    // number where it expects text (fort_compendium 11, not "11").
+    value = String(value ?? '');
+    if (max) {
+      setAttribute(charId, attribute, undefined, value);
+    } else {
+      setAttribute(charId, attribute, value);
+    }
   }
 
   /**
@@ -13877,6 +13890,134 @@ treasure = other_items_treasure`;
     map.push(entry);
   }
 
+  // The separators between the two sides of a mapping line.
+  const SEPARATORS = ['->', '=', ':', '→'];
+
+  /**
+   * Reads an "extends <template>" line.
+   *
+   * @param {string} line Line.
+   * @returns {string|null} The template named, or null when it is not such a line.
+   */
+  function extendsTarget(line) {
+    if (!/^extends\b/i.test(line)) {
+      return null;
+    }
+    // "extends pf1-roll20" or "extends: pf1-roll20", with a space before the name.
+    const after = line.slice('extends'.length);
+    const trimmed = after.trimStart();
+    const rest = trimmed.startsWith(':') ? trimmed.slice(1) : after;
+    const target = rest.trim();
+    return /^\s/.test(rest) && target ? target : null;
+  }
+
+  /**
+   * Reads a "skip <attribute>[|max]" line.
+   *
+   * @param {string} line Line.
+   * @returns {{attribute: string, max: boolean}|null} What to leave out, or null.
+   */
+  function skipTarget(line) {
+    const m = /^skip\s([^|]+)(\|\s*max)?$/i.exec(line);
+    if (!m) {
+      return null;
+    }
+    return { attribute: m[1].trim().toLowerCase(), max: !!m[2] };
+  }
+
+  /**
+   * Finds where the left side of a mapping line ends: a quoted value, a
+   * "skill:<name>" field or a field name.
+   *
+   * @param {string} line Line.
+   * @returns {number} The index after the left side, or -1.
+   */
+  function leftSideEnd(line) {
+    const quote = line[0];
+    if (quote === '"' || quote === "'") {
+      return line.indexOf(quote, 1) + 1 || -1;
+    }
+    if (/^skill:/i.test(line)) {
+      // The skill's name runs up to the first separator.
+      const at = Math.min(
+        ...SEPARATORS.map((sep) => line.indexOf(sep, 'skill:'.length + 1)).filter((n) => n >= 0)
+      );
+      const name = line.slice('skill:'.length, at);
+      return Number.isFinite(at) && !/[=:→]/.test(name) ? at : -1;
+    }
+    return /^[A-Za-z]+/.exec(line)?.[0].length ?? -1;
+  }
+
+  /**
+   * Reads a mapping line: "<field> = <attribute>[|max]", with =, :, -> or →.
+   *
+   * @param {string} line Line.
+   * @returns {{left: string, attribute: string, max: boolean}|null} Its parts, or null.
+   */
+  function mappingParts(line) {
+    const end = leftSideEnd(line);
+    if (end <= 0) {
+      return null;
+    }
+    const rest = line.slice(end).trimStart();
+    const sep = SEPARATORS.find((x) => rest.startsWith(x));
+    if (!sep) {
+      return null;
+    }
+    let right = rest.slice(sep.length);
+    const max = /\|\s*max$/i.exec(right);
+    if (max) {
+      right = right.slice(0, max.index);
+    }
+    const attribute = right.trim();
+    if (!attribute || right.includes('|')) {
+      return null;
+    }
+    return { left: line.slice(0, end).trim(), attribute, max: !!max };
+  }
+
+  /**
+   * Reads one line of a template into the mappings so far.
+   *
+   * @param {string} line Line.
+   * @param {{map: Mapping[], unknown: string[], extends: string|null}} out Mappings so far.
+   * @returns {void}
+   */
+  function readProfileLine(line, out) {
+    const { map } = out;
+    const ext = extendsTarget(line);
+    if (ext !== null) {
+      const key = templateKey(ext);
+      if (key && !out.extends && !map.length) {
+        out.extends = key;
+        map.push(...readProfile(TEMPLATES[key].text).map);
+      } else {
+        out.unknown.push(line);
+      }
+      return;
+    }
+    const skip = skipTarget(line);
+    if (skip) {
+      for (let i = map.length - 1; i >= 0; i--) {
+        if (map[i].attribute.toLowerCase() === skip.attribute && map[i].max === skip.max) {
+          map.splice(i, 1);
+        }
+      }
+      return;
+    }
+    const m = mappingParts(line);
+    const entry = m && { field: '', attribute: m.attribute, max: m.max };
+    if (m && /^["']/.test(m.left)) {
+      entry.value = m.left.slice(1, -1);
+    } else if (m && isField(m.left)) {
+      entry.field = m.left;
+    } else {
+      out.unknown.push(line);
+      return;
+    }
+    put(map, entry);
+  }
+
   /**
    * Reads a template's text.
    *
@@ -13884,56 +14025,13 @@ treasure = other_items_treasure`;
    * @returns {{map: Mapping[], unknown: string[], extends: string|null}} The mappings, lines that were not understood, and the built-in template it extends.
    */
   function readProfile(text) {
-    const map = [];
-    const unknown = [];
-    let extended = null;
+    const out = { map: [], unknown: [], extends: null };
     for (const line of toLines(text)) {
-      if (!line || /^(?:#|\/\/)/.test(line)) {
-        continue;
+      if (line && !/^(?:#|\/\/)/.test(line)) {
+        readProfileLine(line, out);
       }
-      const ext = /^extends\s*:?\s+(.+)$/i.exec(line);
-      if (ext) {
-        const key = templateKey(ext[1]);
-        if (key && !extended && !map.length) {
-          extended = key;
-          map.push(...readProfile(TEMPLATES[key].text).map);
-        } else {
-          unknown.push(line);
-        }
-        continue;
-      }
-      const skip = /^skip\s+([^|]+?)\s*(\|\s*max)?$/i.exec(line);
-      if (skip) {
-        const attribute = skip[1].trim().toLowerCase();
-        const max = !!skip[2];
-        for (let i = map.length - 1; i >= 0; i--) {
-          if (map[i].attribute.toLowerCase() === attribute && map[i].max === max) {
-            map.splice(i, 1);
-          }
-        }
-        continue;
-      }
-      const m =
-        /^("[^"]*"|'[^']*'|skill:[^=:→]+?|[A-Za-z]+)\s*(?:=|:|->|→)\s*([^|]+?)\s*(\|\s*max)?$/i.exec(
-          line
-        );
-      if (!m) {
-        unknown.push(line);
-        continue;
-      }
-      const left = m[1].trim();
-      const entry = { field: '', attribute: m[2].trim(), max: !!m[3] };
-      if (/^["']/.test(left)) {
-        entry.value = left.slice(1, -1);
-      } else if (isField(left)) {
-        entry.field = left;
-      } else {
-        unknown.push(line);
-        continue;
-      }
-      put(map, entry);
     }
-    return { map, unknown, extends: extended };
+    return out;
   }
 
   /**
@@ -15784,11 +15882,10 @@ treasure = other_items_treasure`;
         empty.push(label);
       }
       const old = charId ? currentValue(charId, m) : undefined;
-      if (charId && status !== 'skipped' && old !== toText(value)) {
+      const changed = !!charId && status !== 'skipped' && old !== toText(value);
+      if (changed) {
         changes++;
-        if (status === 'ok') {
-          status = 'change';
-        }
+        status = status === 'ok' ? 'change' : status;
       }
       rows.push({
         label,
@@ -16798,6 +16895,127 @@ skip npc_dr</pre>
   }
 
   /**
+   * Answers the help option and 1.32's retired options.
+   *
+   * @param {string} playerId GM's player ID.
+   * @param {string} sub First word.
+   * @param {object} options Options.
+   * @param {string} lang Locale.
+   * @returns {boolean} True when the command was answered.
+   */
+  function answerOption(playerId, sub, options, lang) {
+    if ('help' in options || sub === 'help') {
+      showHelp(playerId);
+    } else if ('set-design' in options || 'set-attack' in options) {
+      whisper(
+        playerId,
+        t('titles.menu', lang),
+        noteLine(t('messages.legacyDesign', lang, { command: `${COMMAND} config` }))
+      );
+    } else if ('debug' in options || sub === 'debug') {
+      whisper(playerId, t('titles.menu', lang), noteLine(t('messages.debugGone', lang)));
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * Runs a command word other than an import.
+   *
+   * @param {object} msg Roll20 chat message.
+   * @param {string[]} words Words after the command.
+   * @param {string} lang Locale.
+   * @returns {Promise<boolean>} True when the command was run; false for an import.
+   */
+  async function runSubcommand(msg, words, lang) {
+    const playerId = msg.playerid;
+    switch (toText(words[0]).toLowerCase()) {
+      case 'menu':
+        showMenu(playerId);
+        return true;
+      case 'settings':
+      case 'config':
+        if (words.length > 1) {
+          changeSetting(playerId, words.slice(1), lang);
+        } else {
+          showSettings(playerId);
+        }
+        return true;
+      case 'template':
+        copyTemplate(playerId, words.slice(1), lang);
+        return true;
+      case 'check':
+        await runCheck(playerId, selectedTokens(msg), lang);
+        return true;
+      case 'deck':
+      case 'handouts':
+        installHandouts();
+        whisper(playerId, t('titles.menu', lang), noteLine(t('messages.handoutsRebuilt', lang)));
+        return true;
+      case '':
+        return false;
+      default:
+        whisperError(
+          playerId,
+          t('errors.unknownCommand', lang, { command: `${COMMAND} ${words.join(' ')}` }),
+          t('errors.unknownCommandHint', lang, { command: `${COMMAND} help` })
+        );
+        return true;
+    }
+  }
+
+  /**
+   * Imports the selected tokens, a handout's statblock, or updates tokens, as
+   * the options say.
+   *
+   * @param {object} msg Roll20 chat message.
+   * @param {object} options Options.
+   * @param {string} lang Locale.
+   * @returns {Promise<void>}
+   */
+  async function runImport(msg, options, lang) {
+    const playerId = msg.playerid;
+    let forPlayer = '';
+    if (options.player) {
+      const player = findPlayer(options.player);
+      if (!player) {
+        whisperError(playerId, t('errors.noPlayer', lang, { name: options.player }));
+        return;
+      }
+      forPlayer = player.id;
+    }
+    const importOptions = { name: options.name || '', playerId: forPlayer };
+    const tokens = selectedTokens(msg);
+    if ('update' in options) {
+      if (tokens.length) {
+        await updateTokens(playerId, tokens);
+      } else {
+        whisperError(playerId, t('errors.selectTokens', lang));
+      }
+      return;
+    }
+    if ('from-handout' in options || 'handout' in options) {
+      const name = options['from-handout'] ?? options.handout;
+      if (name) {
+        await importHandout(playerId, name, tokens, importOptions);
+      } else {
+        whisperError(playerId, t('errors.handoutName', lang));
+      }
+      return;
+    }
+    if (!tokens.length) {
+      showMenu(playerId);
+      return;
+    }
+    // A name given for several tokens would give them all one name.
+    if (importOptions.name && tokens.length > 1) {
+      importOptions.name = '';
+    }
+    await importTokens(playerId, tokens, importOptions);
+  }
+
+  /**
    * Handles a chat message.
    *
    * @param {object} msg Roll20 chat message.
@@ -16820,98 +17038,17 @@ skip npc_dr</pre>
     const { words, options } = parseCommand(msg.content);
     const lang = getLang();
     const playerId = msg.playerid;
-    const sub = toText(words[0]).toLowerCase();
     if (!isGm(playerId)) {
       whisperError(playerId, t('errors.gmOnly', lang));
       return;
     }
-    if ('help' in options || sub === 'help') {
-      showHelp(playerId);
+    if (answerOption(playerId, toText(words[0]).toLowerCase(), options, lang)) {
       return;
     }
-    if ('set-design' in options || 'set-attack' in options) {
-      whisper(
-        playerId,
-        t('titles.menu', lang),
-        noteLine(t('messages.legacyDesign', lang, { command: `${COMMAND} config` }))
-      );
+    if (await runSubcommand(msg, words, lang)) {
       return;
     }
-    if ('debug' in options || sub === 'debug') {
-      whisper(playerId, t('titles.menu', lang), noteLine(t('messages.debugGone', lang)));
-      return;
-    }
-    switch (sub) {
-      case 'menu':
-        showMenu(playerId);
-        return;
-      case 'settings':
-      case 'config':
-        if (words.length > 1) {
-          changeSetting(playerId, words.slice(1), lang);
-        } else {
-          showSettings(playerId);
-        }
-        return;
-      case 'template':
-        copyTemplate(playerId, words.slice(1), lang);
-        return;
-      case 'check':
-        await runCheck(playerId, selectedTokens(msg), lang);
-        return;
-      case 'deck':
-      case 'handouts':
-        installHandouts();
-        whisper(playerId, t('titles.menu', lang), noteLine(t('messages.handoutsRebuilt', lang)));
-        return;
-      case '':
-        break;
-      default:
-        whisperError(
-          playerId,
-          t('errors.unknownCommand', lang, { command: `${COMMAND} ${words.join(' ')}` }),
-          t('errors.unknownCommandHint', lang, { command: `${COMMAND} help` })
-        );
-        return;
-    }
-    // Importing.
-    let forPlayer = '';
-    if (options.player) {
-      const player = findPlayer(options.player);
-      if (!player) {
-        whisperError(playerId, t('errors.noPlayer', lang, { name: options.player }));
-        return;
-      }
-      forPlayer = player.id;
-    }
-    const importOptions = { name: options.name || '', playerId: forPlayer };
-    const tokens = selectedTokens(msg);
-    if ('update' in options) {
-      if (!tokens.length) {
-        whisperError(playerId, t('errors.selectTokens', lang));
-        return;
-      }
-      await updateTokens(playerId, tokens);
-      return;
-    }
-    if ('from-handout' in options || 'handout' in options) {
-      const name = options['from-handout'] ?? options.handout;
-      if (!name) {
-        whisperError(playerId, t('errors.handoutName', lang));
-        return;
-      }
-      await importHandout(playerId, name, tokens, importOptions);
-      return;
-    }
-    if (!tokens.length) {
-      showMenu(playerId);
-      return;
-    }
-    // A name given for several tokens would give them all one name.
-    if (importOptions.name && tokens.length > 1) {
-      importOptions.name = '';
-    }
-    await importTokens(playerId, tokens, importOptions);
+    await runImport(msg, options, lang);
   }
 
   // CreatureGen: start-up, event wiring and the public CreatureGen object.

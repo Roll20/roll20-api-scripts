@@ -634,6 +634,17 @@ describe('settings and menus', () => {
     await run(api, '!CreatureGen -set-design Fancy');
     assert.match(api.lastChat(), /Card designs from 1\.32 are gone/);
   });
+  it('answers 1.32’s -dmesg, an unknown word and an update with nothing selected', async () => {
+    const api = start();
+    await run(api, '!CreatureGen -dmesg');
+    assert.match(api.lastChat(), /debug log from 1\.32 is gone/);
+    await run(api, '!creaturegen frobnicate now');
+    assert.match(api.lastChat(), /Unknown command: !creaturegen frobnicate now/);
+    api.chat.length = 0;
+    await run(api, '!creaturegen --update');
+    assert.equal(api.chat.length, 1);
+    assert.doesNotMatch(api.lastChat(), /Unknown command/);
+  });
   it('shows the menu, settings and help without translation keys', async () => {
     const api = start();
     await run(api, '!creaturegen');
