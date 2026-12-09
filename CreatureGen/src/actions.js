@@ -3,9 +3,10 @@
 
 import { cardRow, labelled, noteLine, rollBox, ruleLink } from './cards.js';
 import {
+  button,
+  buildButtonGrid,
   buildCard,
   buildDivider,
-  buildSecondaryButton,
   buildSectionLabel,
   whisperError,
   whisperTarget,
@@ -119,10 +120,10 @@ function whisperTo(playerId, as, card) {
  * @param {object} ctx Action context.
  * @param {string} label Label.
  * @param {string} what Action and its arguments.
- * @returns {string} HTML.
+ * @returns {object} Button from button().
  */
 function actButton(ctx, label, what) {
-  return buildSecondaryButton(label, `${COMMAND} act ${ctx.character.id} ${what}`);
+  return button(label, `${COMMAND} act ${ctx.character.id} ${what}`);
 }
 
 /**
@@ -470,14 +471,23 @@ const ACTIONS = {
       if (!creature[kind].length) {
         continue;
       }
-      body.push(buildSectionLabel(t(`cards.${kind}`, lang)));
-      creature[kind].forEach((option, i) =>
-        body.push(actButton(ctx, optionLabel(option), `atk ${kind} ${i}`))
+      body.push(
+        buildSectionLabel(t(`cards.${kind}`, lang)),
+        // One column: an attack's label is long
+        buildButtonGrid(
+          creature[kind].map((option, i) =>
+            actButton(ctx, optionLabel(option), `atk ${kind} ${i}`)
+          ),
+          1
+        )
       );
     }
     body.push(
       buildSectionLabel(t('cards.maneuvers', lang)),
-      actButton(ctx, `${t('cards.cmb', lang)} ${signed(creature.cmb.value ?? 0)}`, 'cmb'),
+      buildButtonGrid(
+        [actButton(ctx, `${t('cards.cmb', lang)} ${signed(creature.cmb.value ?? 0)}`, 'cmb')],
+        1
+      ),
       noteLine(`${t('cards.cmd', lang)} ${creature.cmd.value ?? '—'}${wrapIf(creature.cmd.riders)}`)
     );
     if (creature.specialAttacks.length) {
@@ -510,28 +520,32 @@ const ACTIONS = {
   async skills(ctx) {
     const { creature, lang } = ctx;
     const site = getSettings().links;
-    const body = [];
-    creature.skills.forEach((skill, i) =>
-      body.push(actButton(ctx, `${skill.name} ${signed(skill.bonus)}`, `skill ${i}`))
-    );
+    const body = [
+      buildButtonGrid(
+        creature.skills.map((skill, i) =>
+          actButton(ctx, `${skill.name} ${signed(skill.bonus)}`, `skill ${i}`)
+        )
+      ),
+    ];
     if (!creature.skills.length) {
       body.push(noteLine(t('cards.noSkills', lang)));
     }
     if (creature.racialModifiers) {
       body.push(noteLine(`${t('cards.racialModifiers', lang)}: ${creature.racialModifiers}`));
     }
-    body.push(buildSectionLabel(t('cards.abilityChecks', lang)));
-    for (const a of ABILITIES) {
-      if (typeof creature.abilities[a] === 'number') {
-        body.push(
+    body.push(
+      buildSectionLabel(t('cards.abilityChecks', lang)),
+      buildButtonGrid(
+        ABILITIES.filter((a) => typeof creature.abilities[a] === 'number').map((a) =>
           actButton(
             ctx,
             `${t('cards.' + a, lang)} ${signed(abilityMod(creature.abilities[a]))}`,
             `check ${a}`
           )
-        );
-      }
-    }
+        ),
+        3
+      )
+    );
     if (creature.feats.length) {
       body.push(
         buildSectionLabel(t('cards.feats', lang)),
@@ -603,12 +617,12 @@ const ACTIONS = {
       for (const line of block.extra) {
         body.push(noteLine(line));
       }
-      if (conc !== null) {
-        body.push(actButton(ctx, t('cards.concentration', lang), `conc ${b}`));
-      }
-      if (typeof block.cl === 'number') {
-        body.push(actButton(ctx, t('cards.clCheck', lang), `cl ${b}`));
-      }
+      body.push(
+        buildButtonGrid([
+          conc === null ? '' : actButton(ctx, t('cards.concentration', lang), `conc ${b}`),
+          typeof block.cl === 'number' ? actButton(ctx, t('cards.clCheck', lang), `cl ${b}`) : '',
+        ])
+      );
     });
     send(ctx, t('cards.spellsTitle', lang, { name: creature.name }), body);
   },
@@ -670,9 +684,13 @@ const ACTIONS = {
       }
     }
     if (creature.specialAbilities.length) {
-      body.push(buildSectionLabel(t('cards.specialAbilities', lang)));
-      creature.specialAbilities.forEach((sa, i) =>
-        body.push(actButton(ctx, sa.name + wrapIf(sa.kind, ' (', ')'), `sa ${i}`))
+      body.push(
+        buildSectionLabel(t('cards.specialAbilities', lang)),
+        buildButtonGrid(
+          creature.specialAbilities.map((sa, i) =>
+            actButton(ctx, sa.name + wrapIf(sa.kind, ' (', ')'), `sa ${i}`)
+          )
+        )
       );
     }
     send(ctx, t('cards.specialsTitle', lang, { name: creature.name }), body);
@@ -690,7 +708,9 @@ const ACTIONS = {
     const everyone = toText(show).toLowerCase() === 'show';
     const body = [`<div>${escapeHtml(sa.text)}</div>`];
     if (!everyone && isGm(ctx.playerId)) {
-      body.push(actButton(ctx, t('buttons.showPlayers', lang), `sa ${index} show`));
+      body.push(
+        buildButtonGrid([actButton(ctx, t('buttons.showPlayers', lang), `sa ${index} show`)])
+      );
     }
     send(ctx, sa.name + wrapIf(sa.kind, ' (', ')'), body, { everyone });
   },

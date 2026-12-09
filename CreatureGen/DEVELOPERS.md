@@ -66,7 +66,7 @@ node scripts/check-locale.mjs
 | `journals.js`        | Help and Command Deck handouts, with the Help handout's language buttons.                                        |
 | `state.js`           | Persistent state, setting validation, One-Click options, removal of 1.32's state keys.                           |
 | `dice.js`            | Dice expressions and rolled hit points.                                                                          |
-| `chat.js`            | Chat cards with the Mod icon, one-line messages, buttons and button grids, whispers and errors.                  |
+| `chat.js`            | Chat cards with the Mod icon, one-line messages, aligned buttons (`button`, `buildButtonGrid`, `buildButtonRows`), whispers and errors. |
 | `i18n.js`            | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                                       |
 | `constants.js`       | Build placeholders, the command, defaults, choices, colours, link sites and timings.                             |
 | `utils.js`           | Small helpers: escaping, number parsing, players, GM checks.                                                     |

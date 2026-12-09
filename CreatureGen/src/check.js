@@ -13,7 +13,7 @@ import { isCreatureGenCharacter } from './build/character.js';
 import { fieldValue } from './build/fields.js';
 import { loadProfile, readProfile } from './build/profiles.js';
 import { TEMPLATES } from './build/templates.js';
-import { buildDivider, buildSecondaryButton, buildSectionLabel, whisper } from './chat.js';
+import { button, buildButtonGrid, buildDivider, buildSectionLabel, whisper } from './chat.js';
 import { noteLine } from './cards.js';
 import {
   COMMAND,
@@ -610,17 +610,14 @@ function checkCard(report, tokenLines, tokens, handout, lang) {
   );
   body.push(
     buildDivider(),
-    `<div style="color:${colour};font-weight:bold;font-size:0.9em">${verdict}</div>`
+    `<div style="color:${colour};font-weight:bold;font-size:0.9em">${verdict}</div>`,
+    buildButtonGrid([
+      handout
+        ? button(t('buttons.checkReport', lang), `http://journal.roll20.net/handout/${handout.id}`)
+        : '',
+      button(t('buttons.back', lang), `${COMMAND} menu`),
+    ])
   );
-  if (handout) {
-    body.push(
-      buildSecondaryButton(
-        t('buttons.checkReport', lang),
-        `http://journal.roll20.net/handout/${handout.id}`
-      )
-    );
-  }
-  body.push(buildSecondaryButton(t('buttons.back', lang), `${COMMAND} menu`));
   return body;
 }
 

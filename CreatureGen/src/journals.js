@@ -18,7 +18,7 @@ import {
 } from './constants.js';
 import { FIELDS } from './build/fields.js';
 import { TEMPLATES } from './build/templates.js';
-import { buildLocaleFlag } from './chat.js';
+import { button, buildButtonGrid, buildLocaleFlag } from './chat.js';
 import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
 import { getLang } from './state.js';
 import { HANDOUT_STYLE, handoutHeader, handoutTable } from './styles.js';
@@ -80,6 +80,14 @@ function link(url, label) {
   return `<a href="${escapeHtml(url)}" style="${STYLE.link}">${escapeHtml(label)}</a>`;
 }
 
+// Aligned buttons: the Command Deck's groups are grids of three equal
+// columns (the handout body is about 460 px wide), and every language button
+// in the Help handout has one width.
+const HANDOUT_BODY_PX = 460;
+const DECK_COLUMNS = 3;
+const LOCALE_BUTTON_LAYOUT =
+  'display:block;width:6em;box-sizing:border-box;text-align:center;margin:0;white-space:nowrap;';
+
 /**
  * Builds a language's switch button for the Help handout's Languages table:
  * its flag and code, highlighted for the language in use.
@@ -91,7 +99,8 @@ function link(url, label) {
 export function buildLocaleButton(locale, current) {
   const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
   const command = `${COMMAND} config language ${locale.code}`;
-  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  // One width for every code, so the buttons form a straight column.
+  return `<a href="${escapeHtml(command)}" style="${style}${LOCALE_BUTTON_LAYOUT}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
 }
 
 /**
@@ -210,10 +219,10 @@ export function buildDeckHtml(locale) {
   const lang = getLocale(locale);
   const tr = (key, vars) => t(key, lang, vars);
   const btnRaw = (key, command, dark = false) =>
-    `<a href="${escapeHtml(command)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr('buttons.' + key))}</a>`;
+    button(tr('buttons.' + key), command, { primary: !dark });
   const btn = (key, cmd, dark = false) => btnRaw(key, (COMMAND + ' ' + cmd).trim(), dark);
   const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_BODY_PX)}`;
   const q = (key) => `?{${tr(key).replaceAll(/[|,{}]/g, ' ')}}`;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">

@@ -3,7 +3,7 @@
 // MidNiteShadow7's Mods: off by default; Menu, Help, Settings and
 // Hide-at-load buttons.
 
-import { buildButton, buildButtonGrid, buildNote, buildSecondaryButton, whisper } from './chat.js';
+import { button, buildButtonGrid, buildNote, whisper } from './chat.js';
 import { COMMAND, SCRIPT_VERSION } from './constants.js';
 import { t } from './i18n.js';
 import { helpHandoutLink } from './journals.js';
@@ -15,13 +15,13 @@ import { escapeHtml } from './utils.js';
  * handout is missing.
  *
  * @param {string} lang Locale.
- * @returns {string} HTML anchor.
+ * @returns {object} Button from button().
  */
 function helpButton(lang) {
   const link = helpHandoutLink();
   return link
-    ? buildSecondaryButton(t('buttons.helpHandout', lang), link)
-    : buildSecondaryButton(t('buttons.help', lang), `${COMMAND} help`);
+    ? button(t('buttons.helpHandout', lang), link)
+    : button(t('buttons.help', lang), `${COMMAND} help`);
 }
 
 /**
@@ -34,10 +34,10 @@ export function buildReadyBody(lang) {
   return [
     `<div style="font-weight:bold">${escapeHtml(t('ready.body', lang, { version: SCRIPT_VERSION }))}</div>`,
     buildButtonGrid([
-      buildButton(t('buttons.menu', lang), `${COMMAND} menu`),
+      button(t('buttons.menu', lang), `${COMMAND} menu`, { primary: true }),
       helpButton(lang),
-      buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} config`),
-      buildSecondaryButton(t('buttons.hideReady', lang), `${COMMAND} config showReadyMessage off`),
+      button(t('buttons.settings', lang), `${COMMAND} config`),
+      button(t('buttons.hideReady', lang), `${COMMAND} config showReadyMessage off`),
     ]),
   ];
 }
@@ -56,10 +56,10 @@ export function buildWelcomeBody(lang, legacy) {
     `<div>${escapeHtml(t('messages.readyHint', lang, { command: COMMAND }))}</div>`,
     legacy ? `<div>${escapeHtml(t('messages.legacyState', lang))}</div>` : '',
     buildButtonGrid([
-      buildButton(t('buttons.menu', lang), `${COMMAND} menu`),
-      buildButton(t('buttons.importSelected', lang), COMMAND),
+      button(t('buttons.menu', lang), `${COMMAND} menu`, { primary: true }),
+      button(t('buttons.importSelected', lang), COMMAND, { primary: true }),
       helpButton(lang),
-      buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} config`),
+      button(t('buttons.settings', lang), `${COMMAND} config`),
     ]),
     buildNote(t('ready.hint', lang, { setting: t('settings.showReadyMessage', lang) })),
   ];

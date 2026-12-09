@@ -129,18 +129,6 @@ export function clamp(value, min, max) {
 }
 
 /**
- * Shortens text to a maximum length.
- *
- * @param {*} text Text.
- * @param {number} max Maximum length.
- * @returns {string} Text, cut with an ellipsis when too long.
- */
-export function truncate(text, max) {
-  const s = toText(text);
-  return s.length > max ? `${s.slice(0, max - 1)}…` : s;
-}
-
-/**
  * Says whether a graphic is a token (not a card or a drawing).
  *
  * @param {*} obj Anything.

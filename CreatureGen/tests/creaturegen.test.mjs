@@ -151,6 +151,55 @@ describe('start-up', () => {
       assert.match(first[2], /(^|;)color:/, text.slice(0, 120));
     }
   });
+  it('lines every button up: one size per grid, one fixed column for setting values, nothing cut short', async () => {
+    const api = boot({
+      state: { CreatureGen: { schemaVersion: 1, settings: { showReadyMessage: true } } },
+    });
+    await run(api, '!creaturegen menu');
+    await run(api, '!creaturegen config');
+    await run(api, '!creaturegen help');
+    const token = creatureToken(api, 'troll');
+    await run(api, '!creaturegen', [token]);
+    const character = api.ofType('character')[0];
+    for (const what of ['attacks', 'skills', 'spells', 'specials']) {
+      await run(api, `!creaturegen act ${character.id} ${what}`);
+    }
+    await run(api, '!creaturegen check', [token]);
+    const deck = api.ofType('handout').find((h) => h.attrs.name === 'CreatureGen - Command Deck');
+    const html = [...api.chat.map((c) => c.text), deck.attrs.notes];
+    const CELL = /<td(?: colspan="\d+")? style="([^"]*)"><a href="[^"]*" style="([^"]*)">([^<]*)/g;
+    let buttons = 0;
+    for (const text of html) {
+      // Every button is drawn by its table cell, and every cell of one table has one height
+      for (const table of text.split('<table').slice(1)) {
+        const cells = [...table.split('</table>')[0].matchAll(CELL)];
+        const heights = new Set(cells.map((m) => /height:([\d.]+em)/.exec(m[1])?.[1]));
+        for (const m of cells) {
+          buttons++;
+          assert.match(m[1], /height:[\d.]+em/, m[1]);
+          assert.match(m[2], /display:block/, m[2]);
+          assert.doesNotMatch(m[3], /…$/, 'never cut short');
+        }
+        assert.ok(heights.size <= 1, `one height per table: ${[...heights]}`);
+      }
+      // ...and no button sits loose in a line, sized by its label
+      assert.doesNotMatch(
+        text,
+        /<a href="![^"]*" style="[^"]*display:inline-block/,
+        text.slice(0, 200)
+      );
+    }
+    assert.ok(buttons > 30, `buttons found: ${buttons}`);
+    // Settings: every value button in the card has one width and one height
+    const settings = api.chat.map((c) => c.text).find((t) => t.includes('Settings</div>'));
+    const cells = [...settings.matchAll(CELL)].filter((m) => /width:120px/.test(m[1]));
+    assert.ok(cells.length >= 15, `setting buttons: ${cells.length}`);
+    assert.equal(new Set(cells.map((m) => /height:([\d.]+em)/.exec(m[1])[1])).size, 1);
+    assert.ok(
+      cells.some((m) => m[3] === 'Share when the statblock matches'),
+      'long value in full'
+    );
+  });
   it('shows no translation keys in the handouts', () => {
     const api = start();
     for (const h of api.ofType('handout')) {

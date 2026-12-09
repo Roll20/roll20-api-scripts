@@ -21,7 +21,7 @@ Tokens for the same creature share one journal, and CreatureGen gets the house l
 ### Changed
 
 - Tokens for the same creature now share one journal instead of each getting its own, so a group of goblins no longer fills the Journal. Each token keeps its own hit points. 1.32 refused a second journal with the same name; 2.0.0 made one for every token.
-- Chat cards and handouts use the dark slate colours shared by MidNiteShadow7's Mods, keeping CreatureGen's purple accent and buttons. Primary and secondary buttons are the same height, and the start-up buttons line up in a grid.
+- Chat cards and handouts use the dark slate colours shared by MidNiteShadow7's Mods, keeping CreatureGen's purple accent and buttons. Every button in a chat card or handout now lines up with its neighbours: menu, action and Command Deck buttons sit in grids of equal columns, the settings card's buttons share one width, height and right edge, and long values wrap inside the button instead of widening it or being cut short.
 - The **Start-up message** setting (`startupMessage`, on by default) is replaced by **Show the ready message at load**, off by default.
 - The statblock reader no longer uses regular expressions that could backtrack on long lines; it reads statblocks exactly as before.
 

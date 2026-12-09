@@ -1,10 +1,12 @@
 // Chat cards: the main menu, settings and help.
 
 import {
-  buildButton,
+  button,
+  buildButtonGrid,
+  buildButtonRows,
   buildDivider,
-  buildRow,
-  buildSecondaryButton,
+  buttonLines,
+  VALUE_BUTTON_PX,
   buildSectionLabel,
   whisper,
 } from './chat.js';
@@ -21,7 +23,7 @@ import { TEMPLATES } from './build/templates.js';
 import { LOCALE_DEFINITIONS, t } from './i18n.js';
 import { helpHandoutLink, queryText, templateCommand } from './journals.js';
 import { getLang, getSettings } from './state.js';
-import { toText, truncate } from './utils.js';
+import { toText } from './utils.js';
 
 // The settings card's sections and what is in each.
 export const SETTING_SECTIONS = [
@@ -140,24 +142,27 @@ export function showMenu(playerId) {
   whisper(playerId, t('titles.menu', lang), [
     noteLine(t('menu.intro', lang)),
     buildSectionLabel(t('deck.importTitle', lang)),
-    buildButton(t('buttons.importSelected', lang), COMMAND),
-    buildSecondaryButton(
-      t('buttons.importNamed', lang),
-      `${COMMAND} --name ?{${queryText(t('prompts.name', lang))}}`
-    ),
-    buildSecondaryButton(
-      t('buttons.importHandout', lang),
-      `${COMMAND} --from-handout ${handoutQuery}`
-    ),
+    buildButtonGrid([
+      button(t('buttons.importSelected', lang), COMMAND, { primary: true }),
+      button(
+        t('buttons.importNamed', lang),
+        `${COMMAND} --name ?{${queryText(t('prompts.name', lang))}}`
+      ),
+      button(t('buttons.importHandout', lang), `${COMMAND} --from-handout ${handoutQuery}`),
+    ]),
     buildSectionLabel(t('deck.updateTitle', lang)),
-    buildSecondaryButton(t('buttons.update', lang), `${COMMAND} --update`),
+    buildButtonGrid([button(t('buttons.update', lang), `${COMMAND} --update`)]),
     buildSectionLabel(t('deck.templatesTitle', lang)),
-    buildSecondaryButton(t('buttons.copyTemplate', lang), templateCommand(lang)),
-    buildSecondaryButton(t('buttons.check', lang), `${COMMAND} check`),
+    buildButtonGrid([
+      button(t('buttons.copyTemplate', lang), templateCommand(lang)),
+      button(t('buttons.check', lang), `${COMMAND} check`),
+    ]),
     buildSectionLabel(t('menu.settingsTitle', lang)),
-    buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} config`),
-    buildSecondaryButton(t('buttons.help', lang), `${COMMAND} help`),
-    help ? buildSecondaryButton(t('buttons.helpHandout', lang), help) : '',
+    buildButtonGrid([
+      button(t('buttons.settings', lang), `${COMMAND} config`),
+      button(t('buttons.help', lang), `${COMMAND} help`),
+      help ? button(t('buttons.helpHandout', lang), help) : '',
+    ]),
     buildDivider(),
     noteLine(t('menu.version', lang, { version: SCRIPT_VERSION })),
   ]);
@@ -172,22 +177,24 @@ export function showMenu(playerId) {
 export function showSettings(playerId) {
   const lang = getLang();
   const s = getSettings();
-  const parts = [];
-  for (const [section, keys] of SETTING_SECTIONS) {
-    parts.push(buildSectionLabel(t(`sections.${section}`, lang)));
-    for (const key of keys) {
-      parts.push(
-        buildRow(
-          t(`settings.${key}`, lang),
-          buildSecondaryButton(
-            truncate(describeValue(key, s[key], lang), 26),
-            settingCommand(key, s[key], lang)
-          )
-        )
-      );
-    }
-  }
-  parts.push(buildDivider(), buildButton(t('buttons.back', lang), `${COMMAND} menu`));
+  const valueButton = (key) =>
+    button(describeValue(key, s[key], lang), settingCommand(key, s[key], lang));
+  // One height for every value button in the card, so they form one column
+  const lines = buttonLines(
+    SETTING_SECTIONS.flatMap(([, keys]) => keys.map(valueButton)),
+    VALUE_BUTTON_PX
+  );
+  const parts = SETTING_SECTIONS.flatMap(([section, keys]) => [
+    buildSectionLabel(t(`sections.${section}`, lang)),
+    buildButtonRows(
+      keys.map((key) => ({ label: t(`settings.${key}`, lang), button: valueButton(key) })),
+      { lines }
+    ),
+  ]);
+  parts.push(
+    buildDivider(),
+    buildButtonGrid([button(t('buttons.back', lang), `${COMMAND} menu`, { primary: true })])
+  );
   whisper(playerId, t('titles.settings', lang), parts);
 }
 
@@ -208,10 +215,12 @@ export function showHelp(playerId) {
       noteLine(t(`help.${key}`, lang))
     );
   }
-  parts.push(buildDivider());
-  if (help) {
-    parts.push(buildSecondaryButton(t('buttons.helpHandout', lang), help));
-  }
-  parts.push(buildButton(t('buttons.back', lang), `${COMMAND} menu`));
+  parts.push(
+    buildDivider(),
+    buildButtonGrid([
+      help ? button(t('buttons.helpHandout', lang), help) : '',
+      button(t('buttons.back', lang), `${COMMAND} menu`, { primary: true }),
+    ])
+  );
   whisper(playerId, t('titles.help', lang), parts);
 }
