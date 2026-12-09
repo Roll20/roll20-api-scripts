@@ -5,7 +5,7 @@
  * Name: LazyExperience
  * Script: LazyExperience.js
  * Version: 1.2.0
- * Built: 2026-12-09T05:57:22.379Z
+ * Built: 2026-12-09T06:00:55.377Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const LazyExperienceMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T05:57:22.379Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T06:00:55.377Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -184,17 +184,20 @@ const LazyExperienceMod = (() => {
     'archery-target',
   ];
 
-  // Colour palette for chat cards and handouts: parchment gold on deep violet.
-  const COLOR_HEADER_BG = '#2a1d3d';
-  const COLOR_HEADER_TEXT = '#f2deb0';
-  const COLOR_CARD_BG_TOP = '#33264a';
-  const COLOR_CARD_BG_BOTTOM = '#1e1530';
-  const COLOR_BORDER = '#5a4680';
-  const COLOR_TEXT = '#ebe4f5';
-  const COLOR_MUTED = '#b3a7c9';
+  // Colour palette for chat cards and handouts: the dark slate shared by
+  // MidNiteShadow7's Mods, with LazyExperience's own gold accent.
+  const COLOR_HEADER_BG = '#1e2733';
+  const COLOR_HEADER_TEXT = '#eef3f8';
+  const COLOR_CARD_BG_TOP = '#33414f';
+  const COLOR_CARD_BG_BOTTOM = '#19212b';
+  const COLOR_BORDER = '#4f6276';
+  const COLOR_TEXT = '#e7edf3';
+  const COLOR_MUTED = '#a7b5c3';
   const COLOR_ACCENT = '#e3b04b';
   const COLOR_BUTTON_BG = '#b8862b';
   const COLOR_BUTTON_TEXT = '#ffffff';
+  const COLOR_BUTTON_ALT_BG = '#26303c';
+  const COLOR_BUTTON_ALT_BORDER = '#5d7186';
   const COLOR_WARNING_BG = '#fef3c7';
   const COLOR_WARNING_BORDER = '#92400e';
   const COLOR_WARNING_TEXT = '#92400e';
@@ -416,6 +419,10 @@ const LazyExperienceMod = (() => {
     return value;
   }
 
+  // Chat cards and one-line messages in the house style shared by
+  // MidNiteShadow7's Mods (see GMEyesOnly src/chat.js), with LazyExperience's
+  // gold accent.
+
   const CHAT_CARD_STYLE = [
     'width:100%',
     'border-radius:4px',
@@ -443,42 +450,54 @@ const LazyExperienceMod = (() => {
 
   const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // How a button sits in a line of text, and how it fills a cell of a button grid.
+  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
     `color:${COLOR_BUTTON_TEXT}`,
+    // Same width of border as the secondary button, so both are the same height.
+    `border:1px solid ${COLOR_BUTTON_BG}`,
     'padding:2px 7px',
     'border-radius:3px',
     'text-decoration:none',
     'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
+    BUTTON_INLINE_LAYOUT,
   ].join(';');
 
   const BUTTON_SECONDARY_STYLE = [
-    'background:#3b2d57',
+    `background:${COLOR_BUTTON_ALT_BG}`,
     `color:${COLOR_TEXT}`,
-    'border:1px solid #6a5590',
+    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
     'padding:2px 7px',
     'border-radius:3px',
     'text-decoration:none',
     'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
+    BUTTON_INLINE_LAYOUT,
   ].join(';');
 
-  // The same section bar as the handouts, so a card's sections stand out.
+  // Matches the section headings of the Help and Command Deck handouts.
   const SECTION_LABEL_STYLE = [
     `background:${COLOR_HEADER_BG}`,
     `color:${COLOR_ACCENT}`,
     `border-left:3px solid ${COLOR_ACCENT}`,
-    'padding:2px 6px',
+    'padding:2px 8px',
     'font-variant:small-caps',
     'font-weight:bold',
     'letter-spacing:0.05em',
-    'margin:6px 0 3px 0',
+    'margin:8px 0 3px 0',
   ].join(';');
 
-  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
+  // Small print under an item or at the foot of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
+
+  const BOX_STYLE = 'padding:4px 8px;border-radius:4px;font-size:0.95em';
 
   /**
    * Returns the whisper target for a player, falling back to all GMs.
@@ -497,6 +516,17 @@ const LazyExperienceMod = (() => {
   }
 
   /**
+   * Sends HTML whispered to a player, or to every GM when no player is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} html HTML.
+   * @returns {void}
+   */
+  function sendWhisper(playerId, html) {
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  }
+
+  /**
    * Sends a styled card whispered to a player, or to every GM when no player is given.
    *
    * @param {string|null} playerId Roll20 player ID.
@@ -506,19 +536,32 @@ const LazyExperienceMod = (() => {
    */
   function whisper(playerId, title, content) {
     const body = Array.isArray(content) ? content.join('') : content;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
-      noarchive: true,
-    });
+    sendWhisper(playerId, buildCard(title, body));
+  }
+
+  /**
+   * Sends the same card to several players, once each.
+   *
+   * @param {string[]} playerIds Roll20 player IDs.
+   * @param {string} title Card header text.
+   * @param {string|string[]} content HTML body content.
+   * @returns {void}
+   */
+  function whisperEach(playerIds, title, content) {
+    for (const id of new Set(playerIds)) {
+      whisper(id, title, content);
+    }
   }
 
   /**
    * Sends a styled card to everyone.
    *
    * @param {string} title Card header text.
-   * @param {string} body HTML body content.
+   * @param {string|string[]} content HTML body content.
    * @returns {void}
    */
-  function broadcast(title, body) {
+  function broadcast(title, content) {
+    const body = Array.isArray(content) ? content.join('') : content;
     sendChat(SCRIPT_NAME, buildCard(title, body));
   }
 
@@ -534,12 +577,9 @@ const LazyExperienceMod = (() => {
       `background:${COLOR_WARNING_BG}`,
       `color:${COLOR_WARNING_TEXT}`,
       `border:1px solid ${COLOR_WARNING_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
+      BOX_STYLE,
     ].join(';');
-    const html = `<div style="${style}">${escapeHtml(message)}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+    sendWhisper(playerId, `<div style="${style}">${escapeHtml(message)}</div>`);
   }
 
   /**
@@ -555,15 +595,15 @@ const LazyExperienceMod = (() => {
       `background:${COLOR_ERROR_BG}`,
       `color:${COLOR_ERROR_TEXT}`,
       `border:1px solid ${COLOR_ERROR_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
+      BOX_STYLE,
     ].join(';');
     const hintHtml = hint
       ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
       : '';
-    const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+    sendWhisper(
+      playerId,
+      `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`
+    );
   }
 
   /**
@@ -574,9 +614,12 @@ const LazyExperienceMod = (() => {
    * @returns {string} HTML string.
    */
   function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
     return [
       `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
       `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
       '</div>',
     ].join('');
@@ -658,15 +701,15 @@ const LazyExperienceMod = (() => {
   /**
    * Builds a label/value row. The value may be trusted HTML (e.g. a button).
    *
-   * @param {string} label Label text (escaped).
+   * @param {string} label Label text (escaped for chat, as names come from sheets).
    * @param {string} valueHtml Value HTML.
    * @returns {string} HTML string.
    */
   function buildRow(label, valueHtml) {
     return [
-      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em">${escapeForChat(label)}</td>`,
-      `<td style="text-align:right;width:50%">${valueHtml}</td>`,
+      '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeForChat(label)}</td>`,
+      `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
       '</tr></table>',
     ].join('');
   }
@@ -682,20 +725,17 @@ const LazyExperienceMod = (() => {
    * @returns {void}
    */
   function announce(mode, playerIds, title, content) {
-    const body = Array.isArray(content) ? content.join('') : content;
     if (mode === 'off') {
       return;
     }
     if (mode === 'public') {
-      broadcast(title, body);
+      broadcast(title, content);
       return;
     }
     if (mode === 'whisper') {
-      for (const id of new Set(playerIds)) {
-        whisper(id, title, body);
-      }
+      whisperEach(playerIds, title, content);
     }
-    whisper(null, title, body);
+    whisper(null, title, content);
   }
 
   /**
@@ -705,7 +745,7 @@ const LazyExperienceMod = (() => {
    * @returns {string} HTML string.
    */
   function buildNote(html) {
-    return `<div style="color:${COLOR_MUTED};font-size:0.85em;margin-top:3px">${html}</div>`;
+    return `<div style="${NOTE_STYLE}">${html}</div>`;
   }
 
   var localeAf = {

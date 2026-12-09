@@ -1,6 +1,12 @@
+// Chat cards and one-line messages in the house style shared by
+// MidNiteShadow7's Mods (see GMEyesOnly src/chat.js), with LazyExperience's
+// gold accent.
+
 import {
   COLOR_ACCENT,
   COLOR_BORDER,
+  COLOR_BUTTON_ALT_BG,
+  COLOR_BUTTON_ALT_BORDER,
   COLOR_BUTTON_BG,
   COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
@@ -15,6 +21,7 @@ import {
   COLOR_WARNING_BG,
   COLOR_WARNING_BORDER,
   COLOR_WARNING_TEXT,
+  HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
 import { escapeForChat, escapeHtml } from './utils.js';
@@ -46,42 +53,71 @@ const CHAT_HEADER_STYLE = [
 
 const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
+// The Mod's icon at the left of every card header (house style).
+const CHAT_ICON_STYLE =
+  'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+// A one-line message: a small box with its own background and text colour, so it
+// reads the same in Roll20's light and dark themes.
+const LINE_STYLE = [
+  `border:1px solid ${COLOR_BORDER}`,
+  `border-left:3px solid ${COLOR_ACCENT}`,
+  'border-radius:3px',
+  'padding:3px 6px',
+  'margin:2px 0',
+  `background:${COLOR_CARD_BG_BOTTOM}`,
+  `color:${COLOR_TEXT}`,
+  'font-size:0.92em',
+].join(';');
+
+// How a button sits in a line of text, and how it fills a cell of a button grid.
+const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+
 const BUTTON_STYLE = [
   `background:${COLOR_BUTTON_BG}`,
   `color:${COLOR_BUTTON_TEXT}`,
+  // Same width of border as the secondary button, so both are the same height.
+  `border:1px solid ${COLOR_BUTTON_BG}`,
   'padding:2px 7px',
   'border-radius:3px',
   'text-decoration:none',
   'font-size:0.9em',
-  'display:inline-block',
-  'margin:1px 2px',
+  BUTTON_INLINE_LAYOUT,
 ].join(';');
 
 const BUTTON_SECONDARY_STYLE = [
-  'background:#3b2d57',
+  `background:${COLOR_BUTTON_ALT_BG}`,
   `color:${COLOR_TEXT}`,
-  'border:1px solid #6a5590',
+  `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
   'padding:2px 7px',
   'border-radius:3px',
   'text-decoration:none',
   'font-size:0.9em',
-  'display:inline-block',
-  'margin:1px 2px',
+  BUTTON_INLINE_LAYOUT,
 ].join(';');
 
-// The same section bar as the handouts, so a card's sections stand out.
+// Matches the section headings of the Help and Command Deck handouts.
 const SECTION_LABEL_STYLE = [
   `background:${COLOR_HEADER_BG}`,
   `color:${COLOR_ACCENT}`,
   `border-left:3px solid ${COLOR_ACCENT}`,
-  'padding:2px 6px',
+  'padding:2px 8px',
   'font-variant:small-caps',
   'font-weight:bold',
   'letter-spacing:0.05em',
-  'margin:6px 0 3px 0',
+  'margin:8px 0 3px 0',
 ].join(';');
 
-const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
+// A name inside a section, such as a character.
+const ITEM_TITLE_STYLE = 'font-weight:bold;margin:6px 0 1px 0';
+
+// Small print under an item or at the foot of a card.
+const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
+
+const BOX_STYLE = 'padding:4px 8px;border-radius:4px;font-size:0.95em';
 
 /**
  * Returns the whisper target for a player, falling back to all GMs.
@@ -100,6 +136,17 @@ function whisperTarget(playerId) {
 }
 
 /**
+ * Sends HTML whispered to a player, or to every GM when no player is given.
+ *
+ * @param {string|null} playerId Roll20 player ID.
+ * @param {string} html HTML.
+ * @returns {void}
+ */
+function sendWhisper(playerId, html) {
+  sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+}
+
+/**
  * Sends a styled card whispered to a player, or to every GM when no player is given.
  *
  * @param {string|null} playerId Roll20 player ID.
@@ -109,19 +156,32 @@ function whisperTarget(playerId) {
  */
 export function whisper(playerId, title, content) {
   const body = Array.isArray(content) ? content.join('') : content;
-  sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
-    noarchive: true,
-  });
+  sendWhisper(playerId, buildCard(title, body));
+}
+
+/**
+ * Sends the same card to several players, once each.
+ *
+ * @param {string[]} playerIds Roll20 player IDs.
+ * @param {string} title Card header text.
+ * @param {string|string[]} content HTML body content.
+ * @returns {void}
+ */
+export function whisperEach(playerIds, title, content) {
+  for (const id of new Set(playerIds)) {
+    whisper(id, title, content);
+  }
 }
 
 /**
  * Sends a styled card to everyone.
  *
  * @param {string} title Card header text.
- * @param {string} body HTML body content.
+ * @param {string|string[]} content HTML body content.
  * @returns {void}
  */
-export function broadcast(title, body) {
+export function broadcast(title, content) {
+  const body = Array.isArray(content) ? content.join('') : content;
   sendChat(SCRIPT_NAME, buildCard(title, body));
 }
 
@@ -137,12 +197,9 @@ export function whisperWarning(playerId, message) {
     `background:${COLOR_WARNING_BG}`,
     `color:${COLOR_WARNING_TEXT}`,
     `border:1px solid ${COLOR_WARNING_BORDER}`,
-    'padding:4px 8px',
-    'border-radius:4px',
-    'font-size:0.95em',
+    BOX_STYLE,
   ].join(';');
-  const html = `<div style="${style}">${escapeHtml(message)}</div>`;
-  sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  sendWhisper(playerId, `<div style="${style}">${escapeHtml(message)}</div>`);
 }
 
 /**
@@ -158,15 +215,15 @@ export function whisperError(playerId, message, hint) {
     `background:${COLOR_ERROR_BG}`,
     `color:${COLOR_ERROR_TEXT}`,
     `border:1px solid ${COLOR_ERROR_BORDER}`,
-    'padding:4px 8px',
-    'border-radius:4px',
-    'font-size:0.95em',
+    BOX_STYLE,
   ].join(';');
   const hintHtml = hint
     ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
     : '';
-  const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
-  sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  sendWhisper(
+    playerId,
+    `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`
+  );
 }
 
 /**
@@ -177,12 +234,26 @@ export function whisperError(playerId, message, hint) {
  * @returns {string} HTML string.
  */
 export function buildCard(title, body) {
+  const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
   return [
     `<div style="${CHAT_CARD_STYLE}">`,
-    `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
+    `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
     `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
     '</div>',
   ].join('');
+}
+
+/**
+ * Builds a one-line message: a small box with its own colours, for a line that
+ * does not need a whole card.
+ *
+ * @param {string} html Trusted HTML.
+ * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
+ * @returns {string} HTML string.
+ */
+export function buildLine(html, extraStyle = '') {
+  const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+  return `<div style="${style}">${html}</div>`;
 }
 
 /**
@@ -206,6 +277,60 @@ export function buildButton(label, command) {
  */
 export function buildSecondaryButton(label, command, prefixHtml = '') {
   return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
+}
+
+/**
+ * Builds one row of a button grid.
+ *
+ * @param {string[]} row Buttons in the row.
+ * @param {number} columns Buttons per row.
+ * @returns {string} HTML table row.
+ */
+function buildGridRow(row, columns) {
+  const single = row.length === 1 && columns > 1;
+  const span = single ? ` colspan="${columns}"` : '';
+  const width = single ? 100 : Math.floor(100 / columns);
+  const cells = row.map(
+    (button) =>
+      `<td${span} style="width:${width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
+  );
+  return `<tr>${cells.join('')}</tr>`;
+}
+
+/**
+ * Lays buttons out in equal columns, each button filling its cell, so a set of
+ * buttons lines up instead of wrapping wherever the labels happen to end. A
+ * button left over on the last row takes the whole row.
+ *
+ * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
+ * @param {number} [columns=2] Buttons per row.
+ * @returns {string} HTML table, or an empty string when there are no buttons.
+ */
+export function buildButtonGrid(buttons, columns = 2) {
+  const list = buttons.filter(Boolean);
+  if (list.length === 0) {
+    return '';
+  }
+  const rows = [];
+  for (let i = 0; i < list.length; i += columns) {
+    rows.push(buildGridRow(list.slice(i, i + columns), columns));
+  }
+  return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+}
+
+/**
+ * Builds the name of one item in a section, such as a character, with small
+ * print after it.
+ *
+ * @param {string} text Name (escaped for chat).
+ * @param {string} [afterText=''] Small print after the name (escaped for chat).
+ * @returns {string} HTML string.
+ */
+export function buildItemTitle(text, afterText = '') {
+  const after = afterText
+    ? ` <span style="font-weight:normal;font-size:0.85em;color:${COLOR_MUTED}">${escapeForChat(afterText)}</span>`
+    : '';
+  return `<div style="${ITEM_TITLE_STYLE}">${escapeForChat(text)}${after}</div>`;
 }
 
 /**
@@ -261,16 +386,31 @@ export function buildDivider() {
 /**
  * Builds a label/value row. The value may be trusted HTML (e.g. a button).
  *
- * @param {string} label Label text (escaped).
+ * @param {string} label Label text (escaped for chat, as names come from sheets).
  * @param {string} valueHtml Value HTML.
  * @returns {string} HTML string.
  */
 export function buildRow(label, valueHtml) {
   return [
-    '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-    `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em">${escapeForChat(label)}</td>`,
-    `<td style="text-align:right;width:50%">${valueHtml}</td>`,
+    '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
+    `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeForChat(label)}</td>`,
+    `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
     '</tr></table>',
+  ].join('');
+}
+
+/**
+ * Builds one entry of a command list: the command in the accent colour, with
+ * what it does underneath.
+ *
+ * @param {string} command Command text (escaped).
+ * @param {string} description What it does (escaped).
+ * @returns {string} HTML string.
+ */
+export function buildCommandHelp(command, description) {
+  return [
+    `<div style="margin:7px 0 1px 0;font-family:monospace;font-size:0.85em;color:${COLOR_ACCENT};word-break:break-word">${escapeHtml(command)}</div>`,
+    `<div style="font-size:0.9em;line-height:1.35">${escapeHtml(description)}</div>`,
   ].join('');
 }
 
@@ -285,20 +425,17 @@ export function buildRow(label, valueHtml) {
  * @returns {void}
  */
 export function announce(mode, playerIds, title, content) {
-  const body = Array.isArray(content) ? content.join('') : content;
   if (mode === 'off') {
     return;
   }
   if (mode === 'public') {
-    broadcast(title, body);
+    broadcast(title, content);
     return;
   }
   if (mode === 'whisper') {
-    for (const id of new Set(playerIds)) {
-      whisper(id, title, body);
-    }
+    whisperEach(playerIds, title, content);
   }
-  whisper(null, title, body);
+  whisper(null, title, content);
 }
 
 /**
@@ -308,5 +445,5 @@ export function announce(mode, playerIds, title, content) {
  * @returns {string} HTML string.
  */
 export function buildNote(html) {
-  return `<div style="color:${COLOR_MUTED};font-size:0.85em;margin-top:3px">${html}</div>`;
+  return `<div style="${NOTE_STYLE}">${html}</div>`;
 }

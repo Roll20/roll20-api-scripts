@@ -172,17 +172,22 @@ export const BUILTIN_MARKERS = [
   'archery-target',
 ];
 
-// Colour palette for chat cards and handouts: parchment gold on deep violet.
-export const COLOR_HEADER_BG = '#2a1d3d';
-export const COLOR_HEADER_TEXT = '#f2deb0';
-export const COLOR_CARD_BG_TOP = '#33264a';
-export const COLOR_CARD_BG_BOTTOM = '#1e1530';
-export const COLOR_BORDER = '#5a4680';
-export const COLOR_TEXT = '#ebe4f5';
-export const COLOR_MUTED = '#b3a7c9';
+// Colour palette for chat cards and handouts: the dark slate shared by
+// MidNiteShadow7's Mods, with LazyExperience's own gold accent.
+export const COLOR_HEADER_BG = '#1e2733';
+export const COLOR_HEADER_TEXT = '#eef3f8';
+export const COLOR_CARD_BG_TOP = '#33414f';
+export const COLOR_CARD_BG_BOTTOM = '#19212b';
+export const COLOR_BORDER = '#4f6276';
+export const COLOR_TEXT = '#e7edf3';
+export const COLOR_MUTED = '#a7b5c3';
 export const COLOR_ACCENT = '#e3b04b';
 export const COLOR_BUTTON_BG = '#b8862b';
 export const COLOR_BUTTON_TEXT = '#ffffff';
+export const COLOR_BUTTON_ALT_BG = '#26303c';
+export const COLOR_BUTTON_ALT_BORDER = '#5d7186';
+export const COLOR_SUCCESS = '#5fd38d';
+export const COLOR_FAILURE = '#ff7b7b';
 export const COLOR_WARNING_BG = '#fef3c7';
 export const COLOR_WARNING_BORDER = '#92400e';
 export const COLOR_WARNING_TEXT = '#92400e';
