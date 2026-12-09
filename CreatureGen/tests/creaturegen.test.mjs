@@ -167,20 +167,20 @@ describe('start-up', () => {
     await run(api, '!creaturegen check', [token]);
     const deck = api.ofType('handout').find((h) => h.attrs.name === 'CreatureGen - Command Deck');
     const html = [...api.chat.map((c) => c.text), deck.attrs.notes];
-    const CELL = /<td(?: colspan="\d+")? style="([^"]*)"><a href="[^"]*" style="([^"]*)">([^<]*)/g;
+    const CELL = /<td style="([^"]*height:[\d.]+em[^"]*)"><a href="[^"]*" style="([^"]*)">([^<]*)/g;
+    const GRID = '<table style="width:100%;border-collapse:separate;border-spacing:3px';
     let buttons = 0;
     for (const text of html) {
-      // Every button is drawn by its table cell, and every cell of one table has one height
-      for (const table of text.split('<table').slice(1)) {
-        const cells = [...table.split('</table>')[0].matchAll(CELL)];
-        const heights = new Set(cells.map((m) => /height:([\d.]+em)/.exec(m[1])?.[1]));
+      // Every button is a one-cell table of a set height; every button of one grid has one height
+      for (const grid of text.split(GRID).slice(1)) {
+        const cells = [...grid.matchAll(CELL)];
+        const heights = new Set(cells.map((m) => /height:([\d.]+em)/.exec(m[1])[1]));
         for (const m of cells) {
           buttons++;
-          assert.match(m[1], /height:[\d.]+em/, m[1]);
           assert.match(m[2], /display:block/, m[2]);
           assert.doesNotMatch(m[3], /…$/, 'never cut short');
         }
-        assert.ok(heights.size <= 1, `one height per table: ${[...heights]}`);
+        assert.ok(heights.size <= 1, `one height per grid: ${[...heights]}`);
       }
       // ...and no button sits loose in a line, sized by its label
       assert.doesNotMatch(
@@ -188,12 +188,17 @@ describe('start-up', () => {
         /<a href="![^"]*" style="[^"]*display:inline-block/,
         text.slice(0, 200)
       );
+      // Roll20's handout frame is never drawn round a button table or cell
+      for (const m of text.matchAll(/<(?:table|td) style="([^"]*)"><(?:table|tr)/g)) {
+        assert.match(m[1], /border:none/, m[1]);
+      }
     }
     assert.ok(buttons > 30, `buttons found: ${buttons}`);
     // Settings: every value button in the card has one width and one height
     const settings = api.chat.map((c) => c.text).find((t) => t.includes('Settings</div>'));
-    const cells = [...settings.matchAll(CELL)].filter((m) => /width:120px/.test(m[1]));
-    assert.ok(cells.length >= 15, `setting buttons: ${cells.length}`);
+    const columns = settings.match(/width:120px"><table/g) || [];
+    assert.ok(columns.length >= 15, `setting buttons: ${columns.length}`);
+    const cells = [...settings.matchAll(CELL)].slice(0, columns.length);
     assert.equal(new Set(cells.map((m) => /height:([\d.]+em)/.exec(m[1])[1])).size, 1);
     assert.ok(
       cells.some((m) => m[3] === 'Share when the statblock matches'),
