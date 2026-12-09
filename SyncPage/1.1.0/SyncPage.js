@@ -5,7 +5,7 @@
  * Name: SyncPage
  * Script: SyncPage.js
  * Version: 1.1.0
- * Built: 2026-12-09T06:01:12.732Z
+ * Built: 2026-12-09T06:36:49.243Z
  */
 const SyncPageMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const SyncPageMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'SyncPage';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T06:01:12.732Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T06:36:49.243Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -225,6 +225,7 @@ const SyncPageMod = (() => {
     },
     { key: 'recycleSize', type: 'number', min: 1, max: 100, default: 25, scope: 'global' },
     { key: 'language', type: 'locale', default: DEFAULT_LOCALE$1, scope: 'global' },
+    { key: 'showReadyMessage', type: 'boolean', default: false, scope: 'global' },
   ]);
   SETTINGS.map((s) => s.key);
 
@@ -245,24 +246,29 @@ const SyncPageMod = (() => {
   // Housekeeping runs at most this often (on chat activity).
   const SWEEP_EVERY_MS = 15000;
 
-  // Colour palette for chat cards and handouts (shared with the other house Mods).
-  const COLOR_HEADER_BG = '#1d1638';
-  const COLOR_HEADER_TEXT = '#e6dfff';
-  const COLOR_CARD_BG_TOP = '#2a1f4f';
-  const COLOR_CARD_BG_BOTTOM = '#151027';
-  const COLOR_BORDER = '#4b3a85';
-  const COLOR_TEXT = '#ece8f7';
-  const COLOR_MUTED = '#a99fc9';
+  // Colour palette for chat cards and handouts. The layout and the dark-slate
+  // background, border and text colours are shared by every house Mod; only
+  // the accent and the primary button are SyncPage's own (purple).
+  const COLOR_HEADER_BG = '#1e2733';
+  const COLOR_HEADER_TEXT = '#eef3f8';
+  const COLOR_CARD_BG_TOP = '#33414f';
+  const COLOR_CARD_BG_BOTTOM = '#19212b';
+  const COLOR_BORDER = '#4f6276';
+  const COLOR_TEXT = '#e7edf3';
+  const COLOR_MUTED = '#a7b5c3';
   const COLOR_ACCENT = '#b388ff';
   const COLOR_BUTTON_BG = '#6a0dad';
   const COLOR_BUTTON_TEXT = '#ffffff';
-  const COLOR_BUTTON2_BG = '#2f2556';
-  const COLOR_BUTTON2_BORDER = '#5b4a99';
+  const COLOR_BUTTON_ALT_BG = '#26303c';
+  const COLOR_BUTTON_ALT_BORDER = '#5d7186';
+  const COLOR_SUCCESS = '#5fd38d';
+  const COLOR_FAILURE = '#ff7b7b';
   const COLOR_ERROR_BG = '#fee2e2';
   const COLOR_ERROR_BORDER = '#991b1b';
   const COLOR_ERROR_TEXT = '#991b1b';
-  const COLOR_SHOWN = '#6fcf97';
-  const COLOR_HIDDEN = '#eb5757';
+  // A copy shown or hidden on a page (status card and the players card's grid).
+  const COLOR_SHOWN = COLOR_SUCCESS;
+  const COLOR_HIDDEN = COLOR_FAILURE;
 
   /**
    * Returns true when a value is a plain non-null, non-array object.
@@ -478,6 +484,27 @@ const SyncPageMod = (() => {
 
   const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
+  // The Mod's icon before a card's title.
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message (a confirmation, a player's page): a small box with its
+  // own background and text colour, so it reads the same in Roll20's light and
+  // dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
+  // A muted line of small print under a part of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
   // How a button sits in a line of text, and how it fills a cell of a button grid.
   const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
   const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
@@ -495,9 +522,9 @@ const SyncPageMod = (() => {
   ].join(';');
 
   const BUTTON_SECONDARY_STYLE = [
-    `background:${COLOR_BUTTON2_BG}`,
+    `background:${COLOR_BUTTON_ALT_BG}`,
     `color:${COLOR_TEXT}`,
-    `border:1px solid ${COLOR_BUTTON2_BORDER}`,
+    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
     'padding:2px 7px',
     'border-radius:3px',
     'text-decoration:none',
@@ -554,6 +581,20 @@ const SyncPageMod = (() => {
   }
 
   /**
+   * Sends a one-line message whispered to a player, or to every GM when no
+   * player is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} html Message HTML (trusted).
+   * @returns {void}
+   */
+  function whisperLine(playerId, html) {
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildLine(html)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
    * Sends an error whispered to a player (or every GM).
    *
    * @param {string|null} playerId Roll20 player ID.
@@ -585,12 +626,38 @@ const SyncPageMod = (() => {
    * @returns {string} HTML string.
    */
   function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
     return [
       `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
       `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
       '</div>',
     ].join('');
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours and an accent
+   * edge, for anything that is not a whole card.
+   *
+   * @param {string} html Message HTML (trusted).
+   * @param {string} [extraStyle=''] Extra CSS declarations.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html, extraStyle = '') {
+    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+    return `<div style="${style}">${html}</div>`;
+  }
+
+  /**
+   * Builds a muted note.
+   *
+   * @param {string} text Note text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
   }
 
   /**
@@ -729,7 +796,6 @@ const SyncPageMod = (() => {
 
   var localeAf = {
     titles: {
-      ready: 'SyncPage is gereed.',
       group: 'Sinchroniseergroep: {name}',
       players: 'Spelers: {name}',
       settings: 'SyncPage-instellings',
@@ -744,8 +810,14 @@ const SyncPageMod = (() => {
       leftovers: 'Objekte sonder eweknie',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} is geïnstalleer. Maak ’n sinkroniseergroep van ’n bladsy en voeg dan kopieë van daardie bladsy daarby.',
+    },
+    ready: {
+      body: 'SyncPage {version} is gereed.',
+      hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+    },
     messages: {
-      readyHint: 'Tik !syncpage om die kieslys oop te maak.',
       migrated:
         'U SyncPage 0.1-opstelling is oorgedra: {groups} groep(e), {links} skakel(s) behou, {hidden} versteekte kopie(ë). Bladsye waarvan die naam op “_synced” eindig, kan nou hernoem word.',
       trueCopyGone:
@@ -898,6 +970,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Kieslys',
+      hideReady: 'Versteek by laai',
       group: 'Groep',
       players: 'Spelers',
       repair: 'Herstel',
@@ -950,6 +1023,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Wie die spelerskaart mag oopmaak',
       recycleSize: 'Grootte van herwinningsblik',
       language: 'Taal',
+      showReadyMessage: 'Wys die gereed-boodskap by laai',
       groupHint:
         'Hierdie instellings geld net vir hierdie groep. “Gebruik globaal” gaan terug na die hoofinstelling.',
       override: 'hierdie groep',
@@ -975,6 +1049,8 @@ const SyncPageMod = (() => {
       playerMenu: 'Net SL, of spelers mag vra op watter bladsy hulle is.',
       recycleSize: 'Hoeveel verwyderings elke groep vir “Ontdoen” hou.',
       language: 'Taal van kieslyste, boodskappe en uitdeelstukke.',
+      showReadyMessage:
+        "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
     },
     options: {
       deleteMode: { all: 'Oral', source: 'Net bronbladsy', unlink: 'Ontkoppel', ask: 'Vra' },
@@ -1175,6 +1251,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Taal',
         colNative: 'Eie naam',
         colCode: 'Kode',
+        switch: "Klik op 'n kode om na daardie taal oor te skakel.",
       },
       credits: {
         heading: 'Erkennings',
@@ -1187,7 +1264,6 @@ const SyncPageMod = (() => {
 
   var localeCa = {
     titles: {
-      ready: 'SyncPage està a punt.',
       group: 'Grup de sincronització: {name}',
       players: 'Jugadors: {name}',
       settings: 'Paràmetres de SyncPage',
@@ -1202,8 +1278,14 @@ const SyncPageMod = (() => {
       leftovers: 'Objectes sense parella',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} està instal·lat. Crea un grup de sincronització a partir d’una pàgina i després afegeix-hi còpies d’aquella pàgina.',
+    },
+    ready: {
+      body: 'SyncPage {version} està a punt.',
+      hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Paràmetres.",
+    },
     messages: {
-      readyHint: 'Escriu !syncpage per obrir el menú.',
       migrated:
         "S'ha conservat la teva configuració de SyncPage 0.1: {groups} grup(s), {links} enllaç(os) mantingut(s), {hidden} còpia(es) amagada(es). Ara ja pots canviar el nom de les pàgines que acaben en «_synced».",
       trueCopyGone:
@@ -1358,6 +1440,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Menú',
+      hideReady: 'Amaga en carregar',
       group: 'Grup',
       players: 'Jugadors',
       repair: 'Repara',
@@ -1410,6 +1493,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Qui pot obrir la targeta de jugadors',
       recycleSize: 'Mida de la paperera',
       language: 'Idioma',
+      showReadyMessage: 'Mostra el missatge de preparat en carregar',
       groupHint:
         "Aquests paràmetres només s'apliquen a aquest grup. «Usa el global» torna al paràmetre general.",
       override: 'aquest grup',
@@ -1436,6 +1520,8 @@ const SyncPageMod = (() => {
       playerMenu: 'Només el DJ, o també els jugadors poden preguntar en quina pàgina són.',
       recycleSize: 'Quantes supressions guarda cada grup per a Desfés.',
       language: 'Idioma dels menús, els missatges i els fullets.',
+      showReadyMessage:
+        "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Paràmetres cada vegada que s'inicia el sandbox de l'API.",
     },
     options: {
       deleteMode: {
@@ -1641,6 +1727,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Idioma',
         colNative: 'Nom natiu',
         colCode: 'Codi',
+        switch: 'Fes clic en un codi per canviar a aquella llengua.',
       },
       credits: {
         heading: 'Crèdits',
@@ -1653,7 +1740,6 @@ const SyncPageMod = (() => {
 
   var localeZhTW = {
     titles: {
-      ready: 'SyncPage 已準備就緒。',
       group: '同步群組：{name}',
       players: '玩家：{name}',
       settings: 'SyncPage 設定',
@@ -1668,8 +1754,14 @@ const SyncPageMod = (() => {
       leftovers: '沒有對應的物件',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} 已安裝。請從一個頁面建立同步群組，再把該頁面的副本加入群組。',
+    },
+    ready: {
+      body: 'SyncPage {version} 已就緒。',
+      hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
+    },
     messages: {
-      readyHint: '輸入 !syncpage 開啟選單。',
       migrated:
         '已沿用你的 SyncPage 0.1 設定：{groups} 個群組，保留 {links} 個連結，{hidden} 個隱藏的副本。名稱以「_synced」結尾的頁面現在可以重新命名。',
       trueCopyGone:
@@ -1820,6 +1912,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: '選單',
+      hideReady: '載入時隱藏',
       group: '群組',
       players: '玩家',
       repair: '修復',
@@ -1872,6 +1965,7 @@ const SyncPageMod = (() => {
       playerMenu: '誰可以開啟玩家卡片',
       recycleSize: '資源回收筒大小',
       language: '語言',
+      showReadyMessage: '載入時顯示就緒訊息',
       groupHint: '這裡的設定只套用於此群組。「使用全域設定」會改回主要設定。',
       override: '此群組',
       global: '全域',
@@ -1892,6 +1986,7 @@ const SyncPageMod = (() => {
       playerMenu: '僅限 GM，或玩家也可以查詢自己在哪個頁面。',
       recycleSize: '每個群組為「復原」保留多少筆移除紀錄。',
       language: '選單、訊息和講義使用的語言。',
+      showReadyMessage: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
     },
     options: {
       deleteMode: { all: '所有頁面', source: '僅來源頁面', unlink: '取消連結', ask: '詢問' },
@@ -2089,6 +2184,7 @@ const SyncPageMod = (() => {
         colLanguage: '語言',
         colNative: '原文名稱',
         colCode: '代碼',
+        switch: '點選代碼即可切換到該語言。',
       },
       credits: {
         heading: '致謝',
@@ -2101,7 +2197,6 @@ const SyncPageMod = (() => {
 
   var localeCs = {
     titles: {
-      ready: 'SyncPage je připraven.',
       group: 'Skupina synchronizace: {name}',
       players: 'Hráči: {name}',
       settings: 'Nastavení SyncPage',
@@ -2116,8 +2211,14 @@ const SyncPageMod = (() => {
       leftovers: 'Objekty bez protějšku',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} je nainstalován. Vytvořte ze stránky synchronizační skupinu a pak do ní přidejte kopie této stránky.',
+    },
+    ready: {
+      body: 'SyncPage {version} je připraven.',
+      hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+    },
     messages: {
-      readyHint: 'Nabídku otevřete příkazem !syncpage.',
       migrated:
         'Vaše nastavení SyncPage 0.1 bylo převzato: skupiny: {groups}, zachované vazby: {links}, skryté kopie: {hidden}. Stránky, jejichž názvy končí na „_synced“, teď můžete přejmenovat.',
       trueCopyGone:
@@ -2270,6 +2371,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Nabídka',
+      hideReady: 'Skrýt při načtení',
       group: 'Skupina',
       players: 'Hráči',
       repair: 'Opravit',
@@ -2322,6 +2424,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Kdo smí otevřít kartu hráčů',
       recycleSize: 'Velikost koše',
       language: 'Jazyk',
+      showReadyMessage: 'Zobrazit zprávu o připravenosti při načtení',
       groupHint:
         'Tato nastavení platí jen pro tuto skupinu. „Použít globální“ se vrátí k hlavnímu nastavení.',
       override: 'tato skupina',
@@ -2347,6 +2450,8 @@ const SyncPageMod = (() => {
       playerMenu: 'Jen PJ, nebo se i hráči mohou zeptat, na které stránce jsou.',
       recycleSize: 'Kolik odstranění si každá skupina uchová pro Zpět.',
       language: 'Jazyk nabídek, zpráv a dokumentů.',
+      showReadyMessage:
+        'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
     },
     options: {
       deleteMode: {
@@ -2552,6 +2657,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Jazyk',
         colNative: 'Původní název',
         colCode: 'Kód',
+        switch: 'Kliknutím na kód přepnete na daný jazyk.',
       },
       credits: {
         heading: 'Poděkování',
@@ -2564,7 +2670,6 @@ const SyncPageMod = (() => {
 
   var localeDa = {
     titles: {
-      ready: 'SyncPage er klar.',
       group: 'Synkgruppe: {name}',
       players: 'Spillere: {name}',
       settings: 'SyncPage-indstillinger',
@@ -2579,8 +2684,14 @@ const SyncPageMod = (() => {
       leftovers: 'Objekter uden modstykke',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} er installeret. Lav en synkroniseringsgruppe af en side, og tilføj derefter kopier af siden til den.',
+    },
+    ready: {
+      body: 'SyncPage {version} er klar.',
+      hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+    },
     messages: {
-      readyHint: 'Skriv !syncpage for at åbne menuen.',
       migrated:
         'Din SyncPage 0.1-opsætning blev overført: {groups} gruppe(r), {links} link(s) bevaret, {hidden} skjult(e) kopi(er). Sider, hvis navn ender på "_synced", kan nu omdøbes.',
       trueCopyGone:
@@ -2733,6 +2844,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Menu',
+      hideReady: 'Skjul ved indlæsning',
       group: 'Gruppe',
       players: 'Spillere',
       repair: 'Reparer',
@@ -2785,6 +2897,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Hvem må åbne spillerkortet',
       recycleSize: 'Papirkurvens størrelse',
       language: 'Sprog',
+      showReadyMessage: 'Vis klar-beskeden ved indlæsning',
       groupHint:
         'Indstillingerne her gælder kun for denne gruppe. "Brug global" går tilbage til hovedindstillingen.',
       override: 'denne gruppe',
@@ -2810,6 +2923,8 @@ const SyncPageMod = (() => {
       playerMenu: 'Kun SL, eller spillere må spørge, hvilken side de er på.',
       recycleSize: 'Hvor mange fjernelser hver gruppe gemmer til Fortryd.',
       language: 'Sprog for menuer, beskeder og handouts.',
+      showReadyMessage:
+        'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
     },
     options: {
       deleteMode: { all: 'Overalt', source: 'Kun kildesiden', unlink: 'Frakobl', ask: 'Spørg' },
@@ -3009,6 +3124,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Sprog',
         colNative: 'Eget navn',
         colCode: 'Kode',
+        switch: 'Klik på en kode for at skifte til det sprog.',
       },
       credits: {
         heading: 'Tak til',
@@ -3021,7 +3137,6 @@ const SyncPageMod = (() => {
 
   var localeNl = {
     titles: {
-      ready: 'SyncPage is klaar.',
       group: 'Sync-groep: {name}',
       players: 'Spelers: {name}',
       settings: 'SyncPage-instellingen',
@@ -3036,8 +3151,14 @@ const SyncPageMod = (() => {
       leftovers: 'Objecten zonder tegenhanger',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} is geïnstalleerd. Maak van een pagina een synchronisatiegroep en voeg daar kopieën van die pagina aan toe.',
+    },
+    ready: {
+      body: 'SyncPage {version} is klaar.',
+      hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+    },
     messages: {
-      readyHint: 'Typ !syncpage om het menu te openen.',
       migrated:
         'Uw instellingen van SyncPage 0.1 zijn overgenomen: {groups} groep(en), {links} koppeling(en) behouden, {hidden} verborgen kopie(ën). Pagina\'s waarvan de naam eindigt op "_synced" kunnen nu worden hernoemd.',
       trueCopyGone:
@@ -3190,6 +3311,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Menu',
+      hideReady: 'Verbergen bij laden',
       group: 'Groep',
       players: 'Spelers',
       repair: 'Herstellen',
@@ -3242,6 +3364,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Wie de spelerskaart mag openen',
       recycleSize: 'Grootte van de prullenbak',
       language: 'Taal',
+      showReadyMessage: 'Klaar-bericht tonen bij laden',
       groupHint:
         'Deze instellingen gelden alleen voor deze groep. "Globaal gebruiken" gaat terug naar de hoofdinstelling.',
       override: 'deze groep',
@@ -3267,6 +3390,8 @@ const SyncPageMod = (() => {
       playerMenu: 'Alleen SL, of spelers mogen vragen op welke pagina ze zijn.',
       recycleSize: 'Hoeveel verwijderingen elke groep bewaart voor "Ongedaan maken".',
       language: "Taal van menu's, berichten en handouts.",
+      showReadyMessage:
+        'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
     },
     options: {
       deleteMode: {
@@ -3473,6 +3598,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Taal',
         colNative: 'Eigen naam',
         colCode: 'Code',
+        switch: 'Klik op een code om naar die taal over te schakelen.',
       },
       credits: {
         heading: 'Met dank aan',
@@ -3485,7 +3611,6 @@ const SyncPageMod = (() => {
 
   var localeEnUS = {
     titles: {
-      ready: 'SyncPage is ready.',
       group: 'Sync group: {name}',
       players: 'Players: {name}',
       settings: 'SyncPage Settings',
@@ -3500,8 +3625,14 @@ const SyncPageMod = (() => {
       leftovers: 'Objects with no match',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} is installed. Make a sync group from a page, then add copies of that page to it.',
+    },
+    ready: {
+      body: 'SyncPage {version} is ready.',
+      hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
+    },
     messages: {
-      readyHint: 'Type !syncpage to open the menu.',
       migrated:
         'Your SyncPage 0.1 set-up was carried over: {groups} group(s), {links} link(s) kept, {hidden} hidden copy(ies). Pages whose names end in "_synced" can now be renamed.',
       trueCopyGone:
@@ -3653,6 +3784,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Menu',
+      hideReady: 'Hide at load',
       group: 'Group',
       players: 'Players',
       repair: 'Repair',
@@ -3705,6 +3837,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Who may open the player card',
       recycleSize: 'Recycle bin size',
       language: 'Language',
+      showReadyMessage: 'Show the ready message at load',
       groupHint:
         'Settings here apply to this group only. "Use global" goes back to the main setting.',
       override: 'this group',
@@ -3728,6 +3861,8 @@ const SyncPageMod = (() => {
       playerMenu: 'GM only, or players may ask which page they are on.',
       recycleSize: 'How many removals each group keeps for Undo.',
       language: 'Language of menus, messages and handouts.',
+      showReadyMessage:
+        'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
     },
     options: {
       deleteMode: { all: 'Everywhere', source: 'Source page only', unlink: 'Unlink', ask: 'Ask' },
@@ -3926,6 +4061,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Language',
         colNative: 'Native name',
         colCode: 'Code',
+        switch: 'Click a code to switch to that language.',
       },
       credits: {
         heading: 'Credits',
@@ -3938,7 +4074,6 @@ const SyncPageMod = (() => {
 
   var localeFi = {
     titles: {
-      ready: 'SyncPage on valmis.',
       group: 'Synkronointiryhmä: {name}',
       players: 'Pelaajat: {name}',
       settings: 'SyncPage-asetukset',
@@ -3953,8 +4088,14 @@ const SyncPageMod = (() => {
       leftovers: 'Objektit ilman vastinetta',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} on asennettu. Luo sivusta synkronointiryhmä ja lisää siihen sitten sivun kopioita.',
+    },
+    ready: {
+      body: 'SyncPage {version} on valmis.',
+      hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+    },
     messages: {
-      readyHint: 'Avaa valikko kirjoittamalla !syncpage.',
       migrated:
         'SyncPage 0.1 -asetuksesi siirrettiin: ryhmiä {groups}, linkkejä säilytetty {links}, piilotettuja kopioita {hidden}. Sivut, joiden nimi päättyy "_synced", voi nyt nimetä uudelleen.',
       trueCopyGone:
@@ -4109,6 +4250,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Valikko',
+      hideReady: 'Piilota latauksessa',
       group: 'Ryhmä',
       players: 'Pelaajat',
       repair: 'Korjaa',
@@ -4161,6 +4303,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Kuka saa avata pelaajakortin',
       recycleSize: 'Roskakorin koko',
       language: 'Kieli',
+      showReadyMessage: 'Näytä valmis-viesti latauksessa',
       groupHint: 'Nämä asetukset koskevat vain tätä ryhmää. "Käytä yleistä" palaa pääasetukseen.',
       override: 'tämä ryhmä',
       global: 'yleinen',
@@ -4186,6 +4329,8 @@ const SyncPageMod = (() => {
       playerMenu: 'Vain PJ, tai pelaajat saavat kysyä, millä sivulla he ovat.',
       recycleSize: 'Kuinka monta poistoa kukin ryhmä säilyttää Kumoa-toimintoa varten.',
       language: 'Valikkojen, viestien ja monisteiden kieli.',
+      showReadyMessage:
+        'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
     },
     options: {
       deleteMode: {
@@ -4389,6 +4534,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Kieli',
         colNative: 'Oma nimi',
         colCode: 'Koodi',
+        switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
       },
       credits: {
         heading: 'Tekijät',
@@ -4401,7 +4547,6 @@ const SyncPageMod = (() => {
 
   var localeFr = {
     titles: {
-      ready: 'SyncPage est prêt.',
       group: 'Groupe de synchronisation : {name}',
       players: 'Joueurs : {name}',
       settings: 'Paramètres de SyncPage',
@@ -4416,8 +4561,14 @@ const SyncPageMod = (() => {
       leftovers: 'Objets sans correspondance',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} est installé. Créez un groupe de synchronisation à partir d’une page, puis ajoutez-y des copies de cette page.',
+    },
+    ready: {
+      body: 'SyncPage {version} est prêt.',
+      hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Paramètres.",
+    },
     messages: {
-      readyHint: 'Tapez !syncpage pour ouvrir le menu.',
       migrated:
         'Votre configuration SyncPage 0.1 a été reprise : {groups} groupe(s), {links} lien(s) conservé(s), {hidden} copie(s) masquée(s). Les pages dont le nom se termine par « _synced » peuvent maintenant être renommées.',
       trueCopyGone:
@@ -4572,6 +4723,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Menu',
+      hideReady: 'Masquer au chargement',
       group: 'Groupe',
       players: 'Joueurs',
       repair: 'Réparer',
@@ -4624,6 +4776,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Qui peut ouvrir la carte des joueurs',
       recycleSize: 'Taille de la corbeille',
       language: 'Langue',
+      showReadyMessage: 'Afficher le message « prêt » au chargement',
       groupHint:
         "Les paramètres ici s'appliquent à ce groupe seulement. « Valeur globale » revient au paramètre principal.",
       override: 'ce groupe',
@@ -4650,6 +4803,8 @@ const SyncPageMod = (() => {
       playerMenu: 'MJ seulement, ou les joueurs peuvent demander sur quelle page ils sont.',
       recycleSize: 'Nombre de suppressions que chaque groupe garde pour « Annuler ».',
       language: 'Langue des menus, des messages et des aides de jeu.',
+      showReadyMessage:
+        "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
     },
     options: {
       deleteMode: {
@@ -4857,6 +5012,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Langue',
         colNative: 'Nom natif',
         colCode: 'Code',
+        switch: 'Cliquez sur un code pour passer à cette langue.',
       },
       credits: {
         heading: 'Crédits',
@@ -4869,7 +5025,6 @@ const SyncPageMod = (() => {
 
   var localeDe = {
     titles: {
-      ready: 'SyncPage ist bereit.',
       group: 'Sync-Gruppe: {name}',
       players: 'Spieler: {name}',
       settings: 'SyncPage-Einstellungen',
@@ -4884,8 +5039,14 @@ const SyncPageMod = (() => {
       leftovers: 'Objekte ohne Gegenstück',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} ist installiert. Erstelle aus einer Seite eine Sync-Gruppe und füge ihr dann Kopien dieser Seite hinzu.',
+    },
+    ready: {
+      body: 'SyncPage {version} ist bereit.',
+      hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
+    },
     messages: {
-      readyHint: 'Geben Sie !syncpage ein, um das Menü zu öffnen.',
       migrated:
         'Ihre Einrichtung von SyncPage 0.1 wurde übernommen: {groups} Gruppe(n), {links} Verknüpfung(en) behalten, {hidden} ausgeblendete Kopie(n). Seiten, deren Name auf „_synced“ endet, können jetzt umbenannt werden.',
       trueCopyGone:
@@ -5041,6 +5202,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Menü',
+      hideReady: 'Beim Laden ausblenden',
       group: 'Gruppe',
       players: 'Spieler',
       repair: 'Reparieren',
@@ -5093,6 +5255,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Wer die Spielerkarte öffnen darf',
       recycleSize: 'Größe des Papierkorbs',
       language: 'Sprache',
+      showReadyMessage: 'Bereit-Meldung beim Laden zeigen',
       groupHint:
         'Diese Einstellungen gelten nur für diese Gruppe. „Global verwenden“ kehrt zur Haupteinstellung zurück.',
       override: 'diese Gruppe',
@@ -5119,6 +5282,8 @@ const SyncPageMod = (() => {
       playerMenu: 'Nur SL, oder Spieler dürfen fragen, auf welcher Seite sie sind.',
       recycleSize: 'Wie viele Entfernungen jede Gruppe für „Rückgängig“ aufbewahrt.',
       language: 'Sprache der Menüs, Meldungen und Handouts.',
+      showReadyMessage:
+        'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
     },
     options: {
       deleteMode: { all: 'Überall', source: 'Nur Quellseite', unlink: 'Entkoppeln', ask: 'Fragen' },
@@ -5319,6 +5484,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Sprache',
         colNative: 'Eigenname',
         colCode: 'Code',
+        switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
       },
       credits: {
         heading: 'Danksagung',
@@ -5331,7 +5497,6 @@ const SyncPageMod = (() => {
 
   var localeEl = {
     titles: {
-      ready: 'Το SyncPage είναι έτοιμο.',
       group: 'Ομάδα συγχρονισμού: {name}',
       players: 'Παίκτες: {name}',
       settings: 'Ρυθμίσεις SyncPage',
@@ -5346,8 +5511,14 @@ const SyncPageMod = (() => {
       leftovers: 'Αντικείμενα χωρίς ταίρι',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'Το SyncPage {version} εγκαταστάθηκε. Φτιάξτε μια ομάδα συγχρονισμού από μια σελίδα και μετά προσθέστε σε αυτήν αντίγραφα της σελίδας.',
+    },
+    ready: {
+      body: 'Το SyncPage {version} είναι έτοιμο.',
+      hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
+    },
     messages: {
-      readyHint: 'Γράψτε !syncpage για να ανοίξει το μενού.',
       migrated:
         'Η διαμόρφωση του SyncPage 0.1 μεταφέρθηκε. Ομάδες: {groups}, συνδέσεις που κρατήθηκαν: {links}, κρυμμένα αντίγραφα: {hidden}. Οι σελίδες με όνομα που τελειώνει σε "_synced" μπορούν πλέον να μετονομαστούν.',
       trueCopyGone:
@@ -5504,6 +5675,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Μενού',
+      hideReady: 'Απόκρυψη κατά τη φόρτωση',
       group: 'Ομάδα',
       players: 'Παίκτες',
       repair: 'Επιδιόρθωση',
@@ -5556,6 +5728,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Ποιος ανοίγει την κάρτα παικτών',
       recycleSize: 'Μέγεθος κάδου',
       language: 'Γλώσσα',
+      showReadyMessage: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
       groupHint:
         'Οι ρυθμίσεις εδώ ισχύουν μόνο για αυτή την ομάδα. Το «Γενική ρύθμιση» επιστρέφει στην κύρια ρύθμιση.',
       override: 'αυτή η ομάδα',
@@ -5582,6 +5755,8 @@ const SyncPageMod = (() => {
       playerMenu: 'Μόνο ο Αφηγητής ή και οι παίκτες, για να ρωτήσουν σε ποια σελίδα είναι.',
       recycleSize: 'Πόσες αφαιρέσεις κρατά κάθε ομάδα για την Αναίρεση.',
       language: 'Γλώσσα των μενού, των μηνυμάτων και των φυλλαδίων.',
+      showReadyMessage:
+        'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
     },
     options: {
       deleteMode: {
@@ -5791,6 +5966,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Γλώσσα',
         colNative: 'Τοπικό όνομα',
         colCode: 'Κωδικός',
+        switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
       },
       credits: {
         heading: 'Συντελεστές',
@@ -5803,7 +5979,6 @@ const SyncPageMod = (() => {
 
   var localeHe = {
     titles: {
-      ready: 'SyncPage מוכן.',
       group: 'קבוצת סנכרון: {name}',
       players: 'שחקנים: {name}',
       settings: 'הגדרות SyncPage',
@@ -5818,8 +5993,14 @@ const SyncPageMod = (() => {
       leftovers: 'אובייקטים ללא התאמה',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} הותקן. צרו קבוצת סנכרון מדף, ואז הוסיפו אליה עותקים של הדף.',
+    },
+    ready: {
+      body: 'SyncPage {version} מוכן.',
+      hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
+    },
     messages: {
-      readyHint: 'הקלידו !syncpage כדי לפתוח את התפריט.',
       migrated:
         'ההגדרות שלך מ-SyncPage 0.1 הועברו: {groups} קבוצות, {links} קישורים נשמרו, {hidden} עותקים מוסתרים. מעכשיו אפשר לשנות את שמם של דפים ששמם מסתיים ב-"_synced".',
       trueCopyGone:
@@ -5970,6 +6151,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'תפריט',
+      hideReady: 'הסתר בטעינה',
       group: 'קבוצה',
       players: 'שחקנים',
       repair: 'תיקון',
@@ -6022,6 +6204,7 @@ const SyncPageMod = (() => {
       playerMenu: 'מי רשאי לפתוח את כרטיס השחקנים',
       recycleSize: 'גודל סל המחזור',
       language: 'שפה',
+      showReadyMessage: 'הצג את הודעת המוכנות בטעינה',
       groupHint: 'ההגדרות כאן חלות רק על הקבוצה הזו. "שימוש בכללי" חוזר להגדרה הראשית.',
       override: 'הקבוצה הזו',
       global: 'כללי',
@@ -6043,6 +6226,8 @@ const SyncPageMod = (() => {
       playerMenu: 'מנחה המשחק בלבד, או שגם שחקנים יכולים לשאול באיזה דף הם נמצאים.',
       recycleSize: 'כמה הסרות כל קבוצה שומרת עבור "ביטול".',
       language: 'שפת התפריטים, ההודעות ודפי המידע.',
+      showReadyMessage:
+        'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
     },
     options: {
       deleteMode: { all: 'בכל מקום', source: 'דף המקור בלבד', unlink: 'ביטול קישור', ask: 'שאלה' },
@@ -6241,6 +6426,7 @@ const SyncPageMod = (() => {
         colLanguage: 'שפה',
         colNative: 'שם בשפת המקור',
         colCode: 'קוד',
+        switch: 'לחצו על קוד כדי לעבור לשפה זו.',
       },
       credits: {
         heading: 'קרדיטים',
@@ -6253,7 +6439,6 @@ const SyncPageMod = (() => {
 
   var localeHu = {
     titles: {
-      ready: 'A SyncPage készen áll.',
       group: 'Szinkroncsoport: {name}',
       players: 'Játékosok: {name}',
       settings: 'SyncPage beállítások',
@@ -6268,8 +6453,14 @@ const SyncPageMod = (() => {
       leftovers: 'Párosítatlan objektumok',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'A SyncPage {version} telepítve. Hozz létre egy oldalból szinkroncsoportot, majd add hozzá az oldal másolatait.',
+    },
+    ready: {
+      body: 'A SyncPage {version} készen áll.',
+      hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+    },
     messages: {
-      readyHint: 'A menü megnyitásához írd be: !syncpage',
       migrated:
         'A SyncPage 0.1 beállításaid átkerültek: {groups} csoport, {links} megtartott kapcsolat, {hidden} rejtett másolat. A „_synced” végű nevű oldalak most már átnevezhetők.',
       trueCopyGone:
@@ -6425,6 +6616,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Menü',
+      hideReady: 'Elrejtés betöltéskor',
       group: 'Csoport',
       players: 'Játékosok',
       repair: 'Javítás',
@@ -6477,6 +6669,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Ki nyithatja meg a játékoskártyát',
       recycleSize: 'Lomtár mérete',
       language: 'Nyelv',
+      showReadyMessage: 'Kész üzenet megjelenítése betöltéskor',
       groupHint:
         'Ezek a beállítások csak erre a csoportra vonatkoznak. A „Globális használata” visszatér a fő beállításhoz.',
       override: 'ez a csoport',
@@ -6502,6 +6695,8 @@ const SyncPageMod = (() => {
       playerMenu: 'Csak a KM, vagy a játékosok is megkérdezhetik, melyik oldalon vannak.',
       recycleSize: 'Hány eltávolítást őriz meg csoportonként a Visszavonás számára.',
       language: 'A menük, üzenetek és segédletek nyelve.',
+      showReadyMessage:
+        'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
     },
     options: {
       deleteMode: {
@@ -6709,6 +6904,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Nyelv',
         colNative: 'Saját név',
         colCode: 'Kód',
+        switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
       },
       credits: {
         heading: 'Köszönet',
@@ -6721,7 +6917,6 @@ const SyncPageMod = (() => {
 
   var localeIt = {
     titles: {
-      ready: 'SyncPage è pronto.',
       group: 'Gruppo sincronizzato: {name}',
       players: 'Giocatori: {name}',
       settings: 'Impostazioni di SyncPage',
@@ -6736,8 +6931,14 @@ const SyncPageMod = (() => {
       leftovers: 'Oggetti senza corrispondenza',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} è installato. Crea un gruppo di sincronizzazione da una pagina, poi aggiungi al gruppo le copie di quella pagina.',
+    },
+    ready: {
+      body: 'SyncPage {version} è pronto.',
+      hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+    },
     messages: {
-      readyHint: 'Scrivi !syncpage per aprire il menu.',
       migrated:
         'La configurazione di SyncPage 0.1 è stata trasferita: gruppi: {groups}, collegamenti mantenuti: {links}, copie nascoste: {hidden}. Ora puoi rinominare le pagine il cui nome finisce con «_synced».',
       trueCopyGone:
@@ -6892,6 +7093,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Menu',
+      hideReady: 'Nascondi al caricamento',
       group: 'Gruppo',
       players: 'Giocatori',
       repair: 'Ripara',
@@ -6944,6 +7146,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Chi può aprire la scheda giocatori',
       recycleSize: 'Dimensione del cestino',
       language: 'Lingua',
+      showReadyMessage: 'Mostra il messaggio di pronto al caricamento',
       groupHint:
         "Queste impostazioni valgono solo per questo gruppo. «Usa globale» torna all'impostazione principale.",
       override: 'questo gruppo',
@@ -6971,6 +7174,8 @@ const SyncPageMod = (() => {
         'Solo il Master, oppure anche i giocatori possono chiedere su quale pagina si trovano.',
       recycleSize: 'Quante rimozioni ogni gruppo conserva per Annulla.',
       language: 'Lingua di menu, messaggi e dispense.',
+      showReadyMessage:
+        "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
     },
     options: {
       deleteMode: {
@@ -7177,6 +7382,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Lingua',
         colNative: 'Nome nativo',
         colCode: 'Codice',
+        switch: 'Fai clic su un codice per passare a quella lingua.',
       },
       credits: {
         heading: 'Riconoscimenti',
@@ -7189,7 +7395,6 @@ const SyncPageMod = (() => {
 
   var localeJa = {
     titles: {
-      ready: 'SyncPage の準備ができました。',
       group: '同期グループ：{name}',
       players: 'プレイヤー：{name}',
       settings: 'SyncPage の設定',
@@ -7204,8 +7409,14 @@ const SyncPageMod = (() => {
       leftovers: '対応するもののないオブジェクト',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} をインストールしました。ページから同期グループを作成し、そのページのコピーをグループに追加してください。',
+    },
+    ready: {
+      body: 'SyncPage {version} の準備ができました。',
+      hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
+    },
     messages: {
-      readyHint: '!syncpage と入力するとメニューが開きます。',
       migrated:
         'SyncPage 0.1 の設定を引き継ぎました：グループ {groups} 件、リンク {links} 件を保持、非表示のコピー {hidden} 件。名前が「_synced」で終わるページは、名前を変更できるようになりました。',
       trueCopyGone:
@@ -7359,6 +7570,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'メニュー',
+      hideReady: '読み込み時に隠す',
       group: 'グループ',
       players: 'プレイヤー',
       repair: '修復',
@@ -7411,6 +7623,7 @@ const SyncPageMod = (() => {
       playerMenu: 'プレイヤーカードを開ける人',
       recycleSize: 'ごみ箱のサイズ',
       language: '言語',
+      showReadyMessage: '読み込み時に準備完了メッセージを表示',
       groupHint:
         'ここでの設定はこのグループだけに適用されます。「全体設定を使う」でメインの設定に戻ります。',
       override: 'このグループ',
@@ -7434,6 +7647,8 @@ const SyncPageMod = (() => {
       playerMenu: 'GM のみ、またはプレイヤーも自分のいるページを確認できます。',
       recycleSize: '「元に戻す」用に各グループが保持する削除の数です。',
       language: 'メニュー、メッセージ、ハンドアウトの言語です。',
+      showReadyMessage:
+        'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
     },
     options: {
       deleteMode: { all: 'すべて', source: '元ページのみ', unlink: 'リンク解除', ask: '確認' },
@@ -7634,6 +7849,7 @@ const SyncPageMod = (() => {
         colLanguage: '言語',
         colNative: '現地語での名前',
         colCode: 'コード',
+        switch: 'コードをクリックするとその言語に切り替わります。',
       },
       credits: {
         heading: 'クレジット',
@@ -7646,7 +7862,6 @@ const SyncPageMod = (() => {
 
   var localeKo = {
     titles: {
-      ready: 'SyncPage가 준비되었습니다.',
       group: '동기화 그룹: {name}',
       players: '플레이어: {name}',
       settings: 'SyncPage 설정',
@@ -7661,8 +7876,14 @@ const SyncPageMod = (() => {
       leftovers: '짝이 없는 오브젝트',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version}이(가) 설치되었습니다. 페이지로 동기화 그룹을 만든 다음, 그 페이지의 사본을 그룹에 추가하세요.',
+    },
+    ready: {
+      body: 'SyncPage {version} 준비 완료.',
+      hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
+    },
     messages: {
-      readyHint: '메뉴를 열려면 !syncpage를 입력하세요.',
       migrated:
         'SyncPage 0.1 설정을 가져왔습니다: 그룹 {groups}개, 링크 {links}개 유지, 숨긴 사본 {hidden}개. 이름이 "_synced"로 끝나는 페이지는 이제 이름을 바꿀 수 있습니다.',
       trueCopyGone:
@@ -7815,6 +8036,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: '메뉴',
+      hideReady: '불러올 때 숨기기',
       group: '그룹',
       players: '플레이어',
       repair: '복구',
@@ -7867,6 +8089,7 @@ const SyncPageMod = (() => {
       playerMenu: '플레이어 카드를 열 수 있는 사람',
       recycleSize: '휴지통 크기',
       language: '언어',
+      showReadyMessage: '불러올 때 준비 메시지 표시',
       groupHint:
         '여기의 설정은 이 그룹에만 적용됩니다. "전체 설정 사용"을 누르면 기본 설정으로 돌아갑니다.',
       override: '이 그룹',
@@ -7890,6 +8113,8 @@ const SyncPageMod = (() => {
       playerMenu: 'GM만, 또는 플레이어도 자신이 어느 페이지에 있는지 물어볼 수 있습니다.',
       recycleSize: '실행 취소를 위해 각 그룹이 보관하는 제거 기록 수입니다.',
       language: '메뉴, 메시지, 핸드아웃의 언어입니다.',
+      showReadyMessage:
+        'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
     },
     options: {
       deleteMode: { all: '모든 곳', source: '원본 페이지만', unlink: '링크 해제', ask: '묻기' },
@@ -8088,6 +8313,7 @@ const SyncPageMod = (() => {
         colLanguage: '언어',
         colNative: '고유 이름',
         colCode: '코드',
+        switch: '코드를 클릭하면 그 언어로 바뀝니다.',
       },
       credits: {
         heading: '만든 사람',
@@ -8100,7 +8326,6 @@ const SyncPageMod = (() => {
 
   var localePl = {
     titles: {
-      ready: 'SyncPage jest gotowy.',
       group: 'Grupa synchronizacji: {name}',
       players: 'Gracze: {name}',
       settings: 'Ustawienia SyncPage',
@@ -8115,8 +8340,14 @@ const SyncPageMod = (() => {
       leftovers: 'Obiekty bez dopasowania',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} jest zainstalowany. Utwórz grupę synchronizacji ze strony, a potem dodaj do niej kopie tej strony.',
+    },
+    ready: {
+      body: 'SyncPage {version} jest gotowy.',
+      hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
+    },
     messages: {
-      readyHint: 'Wpisz !syncpage, aby otworzyć menu.',
       migrated:
         'Przeniesiono konfigurację SyncPage 0.1: grupy: {groups}, zachowane powiązania: {links}, ukryte kopie: {hidden}. Nazwy stron kończące się na „_synced” można teraz zmienić.',
       trueCopyGone:
@@ -8271,6 +8502,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Menu',
+      hideReady: 'Ukryj przy wczytaniu',
       group: 'Grupa',
       players: 'Gracze',
       repair: 'Napraw',
@@ -8323,6 +8555,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Kto może otworzyć kartę graczy',
       recycleSize: 'Rozmiar kosza',
       language: 'Język',
+      showReadyMessage: 'Pokazuj komunikat gotowości przy wczytaniu',
       groupHint:
         'Te ustawienia dotyczą tylko tej grupy. „Użyj globalnych” wraca do głównego ustawienia.',
       override: 'ta grupa',
@@ -8348,6 +8581,8 @@ const SyncPageMod = (() => {
       playerMenu: 'Tylko MG albo gracze też mogą sprawdzić, na której stronie są.',
       recycleSize: 'Ile usunięć każda grupa przechowuje dla funkcji Cofnij.',
       language: 'Język menu, komunikatów i notatek.',
+      showReadyMessage:
+        'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
     },
     options: {
       deleteMode: {
@@ -8552,6 +8787,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Język',
         colNative: 'Nazwa rodzima',
         colCode: 'Kod',
+        switch: 'Kliknij kod, aby przełączyć na ten język.',
       },
       credits: {
         heading: 'Podziękowania',
@@ -8564,7 +8800,6 @@ const SyncPageMod = (() => {
 
   var localePtPT = {
     titles: {
-      ready: 'O SyncPage está pronto.',
       group: 'Grupo de sincronização: {name}',
       players: 'Jogadores: {name}',
       settings: 'Definições do SyncPage',
@@ -8579,8 +8814,14 @@ const SyncPageMod = (() => {
       leftovers: 'Objetos sem correspondência',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} está instalado. Crie um grupo de sincronização a partir de uma página e depois adicione-lhe cópias dessa página.',
+    },
+    ready: {
+      body: 'SyncPage {version} está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
+    },
     messages: {
-      readyHint: 'Escreve !syncpage para abrir o menu.',
       migrated:
         'A tua configuração do SyncPage 0.1 foi mantida: {groups} grupo(s), {links} vínculo(s) mantido(s), {hidden} cópia(s) oculta(s). Já podes mudar o nome das páginas que terminam em «_synced».',
       trueCopyGone:
@@ -8734,6 +8975,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Menu',
+      hideReady: 'Ocultar ao carregar',
       group: 'Grupo',
       players: 'Jogadores',
       repair: 'Reparar',
@@ -8786,6 +9028,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Quem pode abrir o cartão de jogadores',
       recycleSize: 'Tamanho da reciclagem',
       language: 'Idioma',
+      showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
       groupHint:
         'Estas definições aplicam-se só a este grupo. «Usar global» volta à definição principal.',
       override: 'este grupo',
@@ -8812,6 +9055,8 @@ const SyncPageMod = (() => {
       playerMenu: 'Só o Mestre, ou os jogadores também podem perguntar em que página estão.',
       recycleSize: 'Quantas remoções cada grupo guarda para Anular.',
       language: 'Idioma dos menus, mensagens e folhetos.',
+      showReadyMessage:
+        'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
     },
     options: {
       deleteMode: {
@@ -9018,6 +9263,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Idioma',
         colNative: 'Nome nativo',
         colCode: 'Código',
+        switch: 'Clique num código para mudar para esse idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -9030,7 +9276,6 @@ const SyncPageMod = (() => {
 
   var localePtBR = {
     titles: {
-      ready: 'O SyncPage está pronto.',
       group: 'Grupo de sincronização: {name}',
       players: 'Jogadores: {name}',
       settings: 'Configurações do SyncPage',
@@ -9045,8 +9290,14 @@ const SyncPageMod = (() => {
       leftovers: 'Objetos sem correspondência',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} está instalado. Crie um grupo de sincronização a partir de uma página e depois adicione cópias dessa página a ele.',
+    },
+    ready: {
+      body: 'SyncPage {version} está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
+    },
     messages: {
-      readyHint: 'Digite !syncpage para abrir o menu.',
       migrated:
         'Sua configuração do SyncPage 0.1 foi mantida: {groups} grupo(s), {links} vínculo(s) mantido(s), {hidden} cópia(s) oculta(s). Agora você pode renomear as páginas cujo nome termina em “_synced”.',
       trueCopyGone:
@@ -9200,6 +9451,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Menu',
+      hideReady: 'Ocultar ao carregar',
       group: 'Grupo',
       players: 'Jogadores',
       repair: 'Reparar',
@@ -9252,6 +9504,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Quem pode abrir o cartão de jogadores',
       recycleSize: 'Tamanho da lixeira',
       language: 'Idioma',
+      showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
       groupHint:
         'Estas configurações valem só para este grupo. “Usar global” volta à configuração principal.',
       override: 'este grupo',
@@ -9278,6 +9531,8 @@ const SyncPageMod = (() => {
       playerMenu: 'Só o Mestre, ou os jogadores também podem perguntar em que página estão.',
       recycleSize: 'Quantas remoções cada grupo guarda para o Desfazer.',
       language: 'Idioma dos menus, mensagens e folhetos.',
+      showReadyMessage:
+        'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
     },
     options: {
       deleteMode: {
@@ -9484,6 +9739,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Idioma',
         colNative: 'Nome nativo',
         colCode: 'Código',
+        switch: 'Clique em um código para mudar para esse idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -9496,7 +9752,6 @@ const SyncPageMod = (() => {
 
   var localeRu = {
     titles: {
-      ready: 'SyncPage готов.',
       group: 'Группа синхронизации: {name}',
       players: 'Игроки: {name}',
       settings: 'Настройки SyncPage',
@@ -9511,8 +9766,14 @@ const SyncPageMod = (() => {
       leftovers: 'Объекты без пары',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} установлен. Создайте группу синхронизации из страницы, а затем добавьте в неё копии этой страницы.',
+    },
+    ready: {
+      body: 'SyncPage {version} готов.',
+      hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
+    },
     messages: {
-      readyHint: 'Введите !syncpage, чтобы открыть меню.',
       migrated:
         'Ваша настройка SyncPage 0.1 перенесена. Групп: {groups}, сохранено связей: {links}, скрытых копий: {hidden}. Страницы, чьи имена оканчиваются на "_synced", теперь можно переименовать.',
       trueCopyGone:
@@ -9666,6 +9927,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Меню',
+      hideReady: 'Скрыть при загрузке',
       group: 'Группа',
       players: 'Игроки',
       repair: 'Исправить',
@@ -9718,6 +9980,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Кто может открыть карточку игроков',
       recycleSize: 'Размер корзины',
       language: 'Язык',
+      showReadyMessage: 'Показывать сообщение о готовности при загрузке',
       groupHint:
         'Эти настройки действуют только на эту группу. «Общая настройка» возвращает основное значение.',
       override: 'эта группа',
@@ -9744,6 +10007,8 @@ const SyncPageMod = (() => {
       playerMenu: 'Только Мастер или ещё и игроки, чтобы узнать, на какой они странице.',
       recycleSize: 'Сколько удалений каждая группа хранит для отмены.',
       language: 'Язык меню, сообщений и раздаточных материалов.',
+      showReadyMessage:
+        'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
     },
     options: {
       deleteMode: { all: 'Везде', source: 'Только источник', unlink: 'Отвязать', ask: 'Спросить' },
@@ -9944,6 +10209,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Язык',
         colNative: 'Родное название',
         colCode: 'Код',
+        switch: 'Нажмите на код, чтобы переключиться на этот язык.',
       },
       credits: {
         heading: 'Авторы',
@@ -9956,7 +10222,6 @@ const SyncPageMod = (() => {
 
   var localeEs = {
     titles: {
-      ready: 'SyncPage está listo.',
       group: 'Grupo de sincronización: {name}',
       players: 'Jugadores: {name}',
       settings: 'Ajustes de SyncPage',
@@ -9971,8 +10236,14 @@ const SyncPageMod = (() => {
       leftovers: 'Objetos sin pareja',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} está instalado. Crea un grupo de sincronización a partir de una página y luego añádele copias de esa página.',
+    },
+    ready: {
+      body: 'SyncPage {version} está listo.',
+      hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
+    },
     messages: {
-      readyHint: 'Escribe !syncpage para abrir el menú.',
       migrated:
         'Se ha conservado tu configuración de SyncPage 0.1: {groups} grupo(s), {links} vínculo(s) mantenido(s), {hidden} copia(s) oculta(s). Ya puedes cambiar el nombre de las páginas que terminan en «_synced».',
       trueCopyGone:
@@ -10126,6 +10397,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Menú',
+      hideReady: 'Ocultar al cargar',
       group: 'Grupo',
       players: 'Jugadores',
       repair: 'Reparar',
@@ -10178,6 +10450,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Quién puede abrir la tarjeta de jugadores',
       recycleSize: 'Tamaño de la papelera',
       language: 'Idioma',
+      showReadyMessage: 'Mostrar el mensaje de listo al cargar',
       groupHint:
         'Estos ajustes solo se aplican a este grupo. «Usar global» vuelve al ajuste general.',
       override: 'este grupo',
@@ -10204,6 +10477,8 @@ const SyncPageMod = (() => {
       playerMenu: 'Solo el DJ, o también los jugadores pueden preguntar en qué página están.',
       recycleSize: 'Cuántas eliminaciones guarda cada grupo para Deshacer.',
       language: 'Idioma de los menús, mensajes y folletos.',
+      showReadyMessage:
+        'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
     },
     options: {
       deleteMode: {
@@ -10409,6 +10684,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Idioma',
         colNative: 'Nombre nativo',
         colCode: 'Código',
+        switch: 'Haz clic en un código para cambiar a ese idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -10421,7 +10697,6 @@ const SyncPageMod = (() => {
 
   var localeSv = {
     titles: {
-      ready: 'SyncPage är redo.',
       group: 'Synkgrupp: {name}',
       players: 'Spelare: {name}',
       settings: 'SyncPage-inställningar',
@@ -10436,8 +10711,14 @@ const SyncPageMod = (() => {
       leftovers: 'Objekt utan motsvarighet',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} är installerat. Skapa en synkgrupp av en sida och lägg sedan till kopior av sidan i den.',
+    },
+    ready: {
+      body: 'SyncPage {version} är redo.',
+      hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+    },
     messages: {
-      readyHint: 'Skriv !syncpage för att öppna menyn.',
       migrated:
         'Din SyncPage 0.1-uppsättning fördes över: {groups} grupp(er), {links} länk(ar) behölls, {hidden} dold(a) kopia(or). Sidor vars namn slutar på "_synced" kan nu döpas om.',
       trueCopyGone:
@@ -10591,6 +10872,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Meny',
+      hideReady: 'Dölj vid laddning',
       group: 'Grupp',
       players: 'Spelare',
       repair: 'Reparera',
@@ -10643,6 +10925,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Vem får öppna spelarkortet',
       recycleSize: 'Papperskorgens storlek',
       language: 'Språk',
+      showReadyMessage: 'Visa klar-meddelandet vid laddning',
       groupHint:
         'Inställningarna här gäller bara den här gruppen. "Använd global" går tillbaka till huvudinställningen.',
       override: 'den här gruppen',
@@ -10669,6 +10952,8 @@ const SyncPageMod = (() => {
       playerMenu: 'Bara SL, eller så får spelare fråga vilken sida de är på.',
       recycleSize: 'Hur många borttagningar varje grupp sparar för Ångra.',
       language: 'Språk för menyer, meddelanden och handouts.',
+      showReadyMessage:
+        'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
     },
     options: {
       deleteMode: { all: 'Överallt', source: 'Bara källsidan', unlink: 'Avlänka', ask: 'Fråga' },
@@ -10868,6 +11153,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Språk',
         colNative: 'Eget namn',
         colCode: 'Kod',
+        switch: 'Klicka på en kod för att byta till det språket.',
       },
       credits: {
         heading: 'Tack till',
@@ -10880,7 +11166,6 @@ const SyncPageMod = (() => {
 
   var localeTr = {
     titles: {
-      ready: 'SyncPage hazır.',
       group: 'Eşitleme grubu: {name}',
       players: 'Oyuncular: {name}',
       settings: 'SyncPage Ayarları',
@@ -10895,8 +11180,14 @@ const SyncPageMod = (() => {
       leftovers: 'Eşi olmayan nesneler',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} yüklendi. Bir sayfadan eşitleme grubu oluşturun, ardından o sayfanın kopyalarını gruba ekleyin.',
+    },
+    ready: {
+      body: 'SyncPage {version} hazır.',
+      hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+    },
     messages: {
-      readyHint: 'Menüyü açmak için !syncpage yazın.',
       migrated:
         'SyncPage 0.1 kurulumunuz aktarıldı: {groups} grup, {links} bağlantı korundu, {hidden} gizli kopya. Adı "_synced" ile biten sayfalar artık yeniden adlandırılabilir.',
       trueCopyGone:
@@ -11049,6 +11340,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Menü',
+      hideReady: 'Yüklemede gizle',
       group: 'Grup',
       players: 'Oyuncular',
       repair: 'Onar',
@@ -11101,6 +11393,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Oyuncu kartını kim açabilir',
       recycleSize: 'Çöp kutusu boyutu',
       language: 'Dil',
+      showReadyMessage: 'Yüklemede hazır mesajını göster',
       groupHint:
         'Buradaki ayarlar yalnızca bu grup için geçerlidir. "Geneli kullan" ana ayara geri döner.',
       override: 'bu grup',
@@ -11127,6 +11420,8 @@ const SyncPageMod = (() => {
         'Yalnızca Oyun Yöneticisi ya da oyuncular da hangi sayfada olduklarını sorabilir.',
       recycleSize: 'Her grubun Geri Al için sakladığı kaldırma sayısı.',
       language: 'Menülerin, mesajların ve notların dili.',
+      showReadyMessage:
+        "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
     },
     options: {
       deleteMode: {
@@ -11332,6 +11627,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Dil',
         colNative: 'Yerel adı',
         colCode: 'Kod',
+        switch: 'O dile geçmek için bir koda tıklayın.',
       },
       credits: {
         heading: 'Emeği geçenler',
@@ -11344,7 +11640,6 @@ const SyncPageMod = (() => {
 
   var localeUk = {
     titles: {
-      ready: 'SyncPage готовий.',
       group: 'Група синхронізації: {name}',
       players: 'Гравці: {name}',
       settings: 'Налаштування SyncPage',
@@ -11359,8 +11654,14 @@ const SyncPageMod = (() => {
       leftovers: 'Обʼєкти без пари',
       warning: 'SyncPage',
     },
+    welcome: {
+      body: 'SyncPage {version} встановлено. Створіть групу синхронізації зі сторінки, а потім додайте до неї копії цієї сторінки.',
+    },
+    ready: {
+      body: 'SyncPage {version} готовий.',
+      hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
+    },
     messages: {
-      readyHint: 'Введіть !syncpage, щоб відкрити меню.',
       migrated:
         'Ваше налаштування SyncPage 0.1 перенесено. Груп: {groups}, збережено звʼязків: {links}, прихованих копій: {hidden}. Сторінки, чиї назви закінчуються на "_synced", тепер можна перейменувати.',
       trueCopyGone:
@@ -11515,6 +11816,7 @@ const SyncPageMod = (() => {
     },
     buttons: {
       menu: 'Меню',
+      hideReady: 'Сховати під час завантаження',
       group: 'Група',
       players: 'Гравці',
       repair: 'Виправити',
@@ -11567,6 +11869,7 @@ const SyncPageMod = (() => {
       playerMenu: 'Хто може відкрити картку гравців',
       recycleSize: 'Розмір кошика',
       language: 'Мова',
+      showReadyMessage: 'Показувати повідомлення про готовність під час завантаження',
       groupHint: 'Ці налаштування діють лише на цю групу. «Загальне» повертає основне значення.',
       override: 'ця група',
       global: 'загальне',
@@ -11592,6 +11895,8 @@ const SyncPageMod = (() => {
       playerMenu: 'Лише Майстер або також гравці, щоб дізнатися, на якій вони сторінці.',
       recycleSize: 'Скільки видалень кожна група зберігає для скасування.',
       language: 'Мова меню, повідомлень і роздаткових матеріалів.',
+      showReadyMessage:
+        'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Налаштування.',
     },
     options: {
       deleteMode: { all: 'Всюди', source: 'Лише джерело', unlink: 'Відвʼязати', ask: 'Запитати' },
@@ -11790,6 +12095,7 @@ const SyncPageMod = (() => {
         colLanguage: 'Мова',
         colNative: 'Власна назва',
         colCode: 'Код',
+        switch: 'Натисніть код, щоб перейти на цю мову.',
       },
       credits: {
         heading: 'Автори',
@@ -12233,7 +12539,7 @@ const SyncPageMod = (() => {
       gm: {},
       requests: {},
       aliases: [],
-      notices: { useroptions: {}, migrated: false, trueCopy: false },
+      notices: { useroptions: {}, migrated: false, trueCopy: false, installed: false },
     };
   }
 
@@ -12512,6 +12818,7 @@ const SyncPageMod = (() => {
         useroptions: isRecord(notices.useroptions) ? notices.useroptions : {},
         migrated: notices.migrated === true,
         trueCopy: notices.trueCopy === true,
+        installed: notices.installed === true,
       },
     };
   }
@@ -13917,16 +14224,6 @@ const SyncPageMod = (() => {
   }
 
   /**
-   * Builds a muted note.
-   *
-   * @param {string} text Text.
-   * @returns {string} HTML.
-   */
-  function note(text) {
-    return `<div style="color:${COLOR_MUTED};font-size:0.85em">${escapeHtml(text)}</div>`;
-  }
-
-  /**
    * Builds a roll query listing the groups.
    *
    * @param {string} lang Locale.
@@ -14021,7 +14318,7 @@ const SyncPageMod = (() => {
         buildSecondaryButton(t('buttons.showOthers', lang), cmd('show others')),
         buildSecondaryButton(t('buttons.status', lang), cmd('status')),
       ]),
-      note(t('menu.selectedHint', lang)),
+      buildNote(t('menu.selectedHint', lang)),
     ].filter(Boolean);
   }
 
@@ -14041,9 +14338,9 @@ const SyncPageMod = (() => {
       );
     }
     return [
-      note(t('menu.notInGroup', lang)),
+      buildNote(t('menu.notInGroup', lang)),
       buildButtonGrid(buttons, 1),
-      note(t('menu.duplicateHint', lang)),
+      buildNote(t('menu.duplicateHint', lang)),
     ];
   }
 
@@ -14085,14 +14382,14 @@ const SyncPageMod = (() => {
     const overrideText = overrides.length ? overrides.join(', ') : t('group.none', lang);
     const log = group.repairLog;
     parts.push(
-      note(t('group.sourceHint', lang)),
+      buildNote(t('group.sourceHint', lang)),
       buildSectionLabel(t('group.summary', lang)),
       buildRow(t('group.links', lang), String(Object.keys(group.links).length)),
       buildRow(t('group.hidden', lang), String(hiddenCount)),
       buildRow(t('group.recycle', lang), String(group.recycle.length)),
       buildRow(t('group.overrides', lang), escapeHtml(overrideText)),
       log
-        ? note(
+        ? buildNote(
             t('group.lastRepair', lang, {
               when: formatAge(log.at, lang),
               drifted: log.drifted,
@@ -14205,7 +14502,7 @@ const SyncPageMod = (() => {
     const columns = Math.min(3, Math.max(1, group.pages.length));
     const parts = [
       buildSectionLabel(t('buttons.players', lang)),
-      players.length ? '' : note(t('players.none', lang)),
+      players.length ? '' : buildNote(t('players.none', lang)),
     ];
     for (const player of players) {
       parts.push(...playerParts(group, player, columns, lang));
@@ -14224,7 +14521,7 @@ const SyncPageMod = (() => {
         ],
         1
       ),
-      saved ? note(t('players.layoutSaved', lang, { count: saved })) : '',
+      saved ? buildNote(t('players.layoutSaved', lang, { count: saved })) : '',
       buildSectionLabel(t('deck.selectedTitle', lang)),
       ...selectedGridParts(ctx, group, columns, lang),
       buildDivider(),
@@ -14282,9 +14579,9 @@ const SyncPageMod = (() => {
       .map((o) => ({ obj: o, found: linkOf(o.id) }))
       .filter((x) => x.found && x.found.group.id === group.id);
     if (!linked.length) {
-      return [note(t('players.selectHint', lang))];
+      return [buildNote(t('players.selectHint', lang))];
     }
-    const parts = [note(t('deck.selectedDesc', lang))];
+    const parts = [buildNote(t('deck.selectedDesc', lang))];
     for (const { obj, found } of linked.slice(0, 12)) {
       const label = truncate(
         obj.get('name') || obj.get('text') || t(`types.${obj.get('_type')}`, lang),
@@ -14313,7 +14610,7 @@ const SyncPageMod = (() => {
     const text = `${truncate(pageName(p), 12)}: ${shownText}`;
     const href = cmd(`${hidden ? 'show' : 'hide'} page=${p} --ids ${objId} --back players`);
     const bg = hidden ? COLOR_HIDDEN : COLOR_SHOWN;
-    return `<a href="${escapeHtml(href)}" style="background:${bg};color:#151027;padding:2px 6px;border-radius:3px;text-decoration:none;font-size:0.85em;display:block;margin:0;text-align:center">${escapeHtml(text)}</a>`;
+    return `<a href="${escapeHtml(href)}" style="background:${bg};color:${COLOR_CARD_BG_BOTTOM};padding:2px 6px;border-radius:3px;text-decoration:none;font-size:0.85em;display:block;margin:0;text-align:center">${escapeHtml(text)}</a>`;
   }
 
   /**
@@ -14349,7 +14646,7 @@ const SyncPageMod = (() => {
   function showSettings(ctx, group) {
     const lang = getLang();
     const scope = group ? `group ${group.id} ` : '';
-    const parts = [group ? note(t('settings.groupHint', lang)) : ''];
+    const parts = [group ? buildNote(t('settings.groupHint', lang)) : ''];
     for (const def of SETTINGS) {
       if (!group || def.scope === 'group') {
         parts.push(...settingParts(def, group, scope, lang));
@@ -14446,7 +14743,7 @@ const SyncPageMod = (() => {
     return [
       buildItemTitle(label, tag),
       buildButtonGrid([...settingControls(def, value, scope, label, lang), clear], 2),
-      note(t(`settingsHelp.${def.key}`, lang)),
+      buildNote(t(`settingsHelp.${def.key}`, lang)),
     ];
   }
 
@@ -14491,7 +14788,7 @@ const SyncPageMod = (() => {
         const why = group?.pageOnly.includes(obj.id)
           ? t('status.pageOnly', lang)
           : t('status.notLinked', lang);
-        parts.push(buildSectionLabel(label), note(why));
+        parts.push(buildSectionLabel(label), buildNote(why));
         continue;
       }
       const { group, linkId, link } = found;
@@ -14501,7 +14798,7 @@ const SyncPageMod = (() => {
       parts.push(buildSectionLabel(`${label} · ${group.name}`), ...pages);
     }
     if (!parts.length) {
-      parts.push(note(t('errors.nothingSelected', lang)));
+      parts.push(buildNote(t('errors.nothingSelected', lang)));
     }
     whisper(ctx.playerId, t('titles.status', lang), parts);
   }
@@ -14517,7 +14814,7 @@ const SyncPageMod = (() => {
     const lang = getLang();
     const parts = [];
     if (!group.recycle.length) {
-      parts.push(note(t('recycle.empty', lang)));
+      parts.push(buildNote(t('recycle.empty', lang)));
     }
     group.recycle.slice(0, 15).forEach((entry, n) => {
       const names = entry.items
@@ -14573,7 +14870,7 @@ const SyncPageMod = (() => {
       'pageSettings',
     ].map((k) => buildRow(t(`repair.${k}`, lang), String(counts[k])));
     const parts = [
-      note(dryRun ? t('repair.dryRunNote', lang) : t('repair.doneNote', lang)),
+      buildNote(dryRun ? t('repair.dryRunNote', lang) : t('repair.doneNote', lang)),
       ...rows,
     ];
     if (dryRun) {
@@ -14606,7 +14903,9 @@ const SyncPageMod = (() => {
       const what = escapeHtml(t(`help.${key}`, lang));
       return `<div style="margin:4px 0"><code>${escapeHtml(cmd(c))}</code><br><span style="color:${COLOR_MUTED};font-size:0.85em">${what}</span></div>`;
     });
-    rows.push(note(t('help.footer', lang, { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME })));
+    rows.push(
+      buildNote(t('help.footer', lang, { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME }))
+    );
     whisper(ctx.playerId, t('titles.help', lang), rows);
   }
 
@@ -14619,11 +14918,7 @@ const SyncPageMod = (() => {
   function showWhere(ctx) {
     const lang = getLang();
     const here = pageOfPlayer(ctx.playerId);
-    whisper(
-      ctx.playerId,
-      SCRIPT_NAME,
-      `<div>${escapeHtml(t('players.youAreOn', lang, { page: pageName(here) }))}</div>`
-    );
+    whisperLine(ctx.playerId, escapeHtml(t('players.youAreOn', lang, { page: pageName(here) })));
   }
 
   // Journal handouts: the Help handout and the Command Deck. Both are rebuilt on
@@ -14645,7 +14940,7 @@ const SyncPageMod = (() => {
     link: `color:${COLOR_ACCENT};`,
     footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
     btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:${COLOR_BUTTON2_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON2_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
     section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
   };
@@ -14659,9 +14954,8 @@ const SyncPageMod = (() => {
    */
   function table(headings, rows) {
     const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
-    const body = rows
-      .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
-      .join('');
+    const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
+    const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
 
@@ -14692,6 +14986,44 @@ const SyncPageMod = (() => {
   }
 
   /**
+   * Builds a handout's header: the title and a line of small print under it.
+   * The Mod's icon is the handout's journal avatar, which Roll20 shows above
+   * the notes and in the Journal list, so the header does not repeat it.
+   *
+   * @param {string} title Title text (escaped).
+   * @param {string} subtitle Small print (escaped).
+   * @returns {string} HTML.
+   */
+  function handoutHeader(title, subtitle) {
+    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">✦ ${escapeHtml(title)} ✦</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+  }
+
+  /**
+   * Builds a Languages-table code cell: the flag and code as a button that
+   * switches SyncPage to that language. The language in use is highlighted.
+   *
+   * @param {object} locale Locale metadata.
+   * @param {string} current Locale in use.
+   * @returns {string} HTML anchor.
+   */
+  function buildLocaleButton(locale, current) {
+    const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+    const command = `${COMMAND} set language ${locale.code}`;
+    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  }
+
+  /**
+   * Builds a section heading of the Help handout with its body.
+   *
+   * @param {string} heading Heading text (escaped).
+   * @param {string} body Body HTML (trusted).
+   * @returns {string} HTML.
+   */
+  function helpSection(heading, body) {
+    return `<h2 style="${STYLE.h2}">${escapeHtml(heading)}</h2>${body}`;
+  }
+
+  /**
    * Builds the Help handout HTML.
    *
    * @param {string} locale Locale code.
@@ -14703,14 +15035,21 @@ const SyncPageMod = (() => {
     const raw = (key) => tRaw(`handout.${key}`, lang);
     const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
     const p = (key) => `<p style="${STYLE.p}">${h(key)}</p>`;
-    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+    const section = (key, body) => helpSection(t(`handout.${key}.heading`, lang), body);
+    const tableOf = (prefix, cols, rows) =>
+      table(
+        cols.map((c) => t(`handout.${prefix}.${c}`, lang)),
+        rows
+      );
 
     const commands = COMMAND_LIST.map(([cmd, key]) => [
       code(`${COMMAND} ${cmd}`.trim()),
       escapeHtml(t(`help.${key}`, lang)),
     ]);
-    commands.push([code('--ids id1,id2'), escapeHtml(t('help.ids', lang))]);
-    commands.push([code('--page <page>'), escapeHtml(t('help.page', lang))]);
+    commands.push(
+      [code('--ids id1,id2'), escapeHtml(t('help.ids', lang))],
+      [code('--page <page>'), escapeHtml(t('help.page', lang))]
+    );
     const settings = SETTINGS.map((def) => [
       code(def.key),
       escapeHtml(t(`settings.${def.key}`, lang)),
@@ -14730,17 +15069,14 @@ const SyncPageMod = (() => {
       ['repair(groupId)', 'repair'],
     ].map(([fn, key]) => [code(`SyncPage.${fn}`), escapeHtml(t(`handout.api.rows.${key}`, lang))]);
     const locales = LOCALE_DEFINITIONS.map((locale) => [
+      buildLocaleButton(locale, lang),
       escapeHtml(locale.name),
       escapeHtml(locale.nativeName || locale.name),
-      `${buildLocaleFlag(locale)}${code(locale.code)}`,
     ]);
     const { original, maintainer } = AUTHOR_LINKS;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `${p('overview.body')}${p('overview.why')}`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
     ${section('mirroring', list(raw('mirroring.points')))}
@@ -14748,12 +15084,12 @@ const SyncPageMod = (() => {
     ${section('players', list(raw('players.points')))}
     ${section('repair', list(raw('repair.points')))}
     ${section('memory', list(raw('memory.points')))}
-    ${section('commands', `${p('commands.intro')}${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
-    ${section('settings', `${p('settings.intro')}${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang), t('handout.settings.colScope', lang)], settings)}`)}
-    ${section('api', `${p('api.intro')}${table([t('handout.api.colFunction', lang), t('handout.api.colDesc', lang)], api)}`)}
+    ${section('commands', p('commands.intro') + tableOf('commands', ['colCommand', 'colDesc'], commands))}
+    ${section('settings', p('settings.intro') + tableOf('settings', ['colKey', 'colName', 'colDesc', 'colScope'], settings))}
+    ${section('api', p('api.intro') + tableOf('api', ['colFunction', 'colDesc'], api))}
     ${section('upgrading', list(raw('upgrading.points')))}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `${p('languages.body')}${table([t('handout.languages.colLanguage', lang), t('handout.languages.colNative', lang), t('handout.languages.colCode', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>` + tableOf('languages', ['colCode', 'colLanguage', 'colNative'], locales))}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.github, 'GitHub')} • ${link(original.patreon, 'Patreon')}</p>
@@ -14773,17 +15109,17 @@ const SyncPageMod = (() => {
   function buildDeckHtml(locale) {
     const lang = getLocale(locale);
     const tr = (key, vars) => t(key, lang, vars);
-    const btn = (key, cmd, dark = false) =>
-      `<a href="${escapeHtml(`${COMMAND} ${cmd}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
+    const btn = (key, cmd, dark = false) => {
+      const href = escapeHtml(`${COMMAND} ${cmd}`.trim());
+      const label = escapeHtml(tr(`buttons.${key}`));
+      return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
+    };
     const group = (titleKey, descKey, buttons) =>
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
-    const groupName = `?{${tr('queries.groupName').replaceAll(/[|,}{]/g, ' ')}}`;
+    const groupName = '?{' + tr('queries.groupName').replaceAll(/[|,}{]/g, ' ') + '}';
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${DECK_TITLE} • v${SCRIPT_VERSION}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
     ${group('deck.menuTitle', 'deck.menuDesc', [btn('menu', ''), btn('players', 'players'), btn('settings', 'settings', true), btn('help', 'help', true)])}
     ${group('deck.groupsTitle', 'deck.groupsDesc', [btn('createGroup', `group create ${groupName}`), btn('addToGroup', `group add ${groupName}`), btn('removePage', 'group remove', true)])}
     ${group('deck.selectedTitle', 'deck.selectedDesc', [btn('hideHere', 'hide here'), btn('showHere', 'show here'), btn('hideOthers', 'hide others', true), btn('showOthers', 'show others', true), btn('status', 'status', true), btn('unlink', 'unlink', true)])}
@@ -16121,7 +16457,7 @@ const SyncPageMod = (() => {
    * @returns {void}
    */
   function say(ctx, key, vars) {
-    whisper(ctx.playerId, 'SyncPage', `<div>${escapeHtml(t(key, ctx.lang, vars))}</div>`);
+    whisperLine(ctx.playerId, escapeHtml(t(key, ctx.lang, vars)));
   }
 
   /**
@@ -17040,6 +17376,119 @@ const SyncPageMod = (() => {
     return hidden;
   }
 
+  // The welcome card (first install) and the ready card (each sandbox start,
+  // when the GM turns on "Show the ready message at load"). House pattern for
+  // every Mod: off by default; Menu, Help, Settings and Hide-at-load buttons.
+
+  /**
+   * Returns a button that opens the Help handout, or runs `help` when the
+   * handout is missing.
+   *
+   * @param {string} lang Locale.
+   * @returns {string} HTML anchor.
+   */
+  function helpButton(lang) {
+    const handout = findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME })[0];
+    const target = handout ? `http://journal.roll20.net/handout/${handout.id}` : `${COMMAND} help`;
+    return buildSecondaryButton(t('buttons.help', lang), target);
+  }
+
+  /**
+   * Builds the lines that report a carried-over 0.1 set-up.
+   *
+   * @param {object|null} migrated What migrateLegacy carried over.
+   * @param {string} lang Locale.
+   * @returns {string[]} HTML parts.
+   */
+  function migratedLines(migrated, lang) {
+    if (!migrated) {
+      return [];
+    }
+    const lines = [
+      t('messages.migrated', lang, {
+        groups: migrated.groups,
+        links: migrated.links,
+        hidden: migrated.hidden,
+      }),
+    ];
+    if (migrated.trueCopy) {
+      lines.push(t('messages.trueCopyGone', lang));
+    }
+    return lines.map((l) => `<div style="margin-top:4px">${escapeHtml(l)}</div>`);
+  }
+
+  /**
+   * Builds the ready card's body.
+   *
+   * @param {string} lang Locale.
+   * @returns {string[]} HTML parts.
+   */
+  function buildReadyBody(lang) {
+    return [
+      `<div>${escapeHtml(t('ready.body', lang, { version: SCRIPT_VERSION }))}</div>`,
+      buildButtonGrid(
+        [
+          buildButton(t('buttons.menu', lang), COMMAND),
+          helpButton(lang),
+          buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} settings`),
+          buildSecondaryButton(t('buttons.hideReady', lang), `${COMMAND} set showReadyMessage off`),
+        ],
+        2
+      ),
+    ];
+  }
+
+  /**
+   * Builds the welcome card's body (first install only).
+   *
+   * @param {string} lang Locale.
+   * @returns {string[]} HTML parts.
+   */
+  function buildWelcomeBody(lang) {
+    const nameQuery = `?{${queryText(t('queries.groupName', lang))}}`;
+    return [
+      `<div>${escapeHtml(t('welcome.body', lang, { version: SCRIPT_VERSION }))}</div>`,
+      buildButtonGrid(
+        [
+          buildButton(t('buttons.menu', lang), COMMAND),
+          buildButton(t('buttons.createGroup', lang), `${COMMAND} group create ${nameQuery}`),
+          helpButton(lang),
+          buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} settings`),
+        ],
+        2
+      ),
+      buildNote(t('ready.hint', lang, { setting: t('settings.showReadyMessage', lang) })),
+    ];
+  }
+
+  /**
+   * Whispers the GM the welcome card on first install, or the ready card when
+   * the setting is on. A carried-over 0.1 set-up is always reported. Call once
+   * from the ready handler, after the handouts are made (so the Help button
+   * can open the Help handout).
+   *
+   * @param {object|null} [migrated] What migrateLegacy carried over.
+   * @returns {'welcome'|'ready'|'migrated'|''} Which card was sent.
+   */
+  function sendStartMessage(migrated = null) {
+    const s = getState();
+    const lang = getLang();
+    if (!s.notices.installed) {
+      s.notices.installed = true;
+      whisper(null, SCRIPT_NAME, [...buildWelcomeBody(lang), ...migratedLines(migrated, lang)]);
+      return 'welcome';
+    }
+    if (getSetting('showReadyMessage')) {
+      whisper(null, SCRIPT_NAME, [...buildReadyBody(lang), ...migratedLines(migrated, lang)]);
+      return 'ready';
+    }
+    if (migrated) {
+      whisper(null, SCRIPT_NAME, migratedLines(migrated, lang));
+      return 'migrated';
+    }
+    return '';
+  }
+
   // SyncPage: start-up, event wiring and the public SyncPage object.
 
   let started = false;
@@ -17101,12 +17550,11 @@ const SyncPageMod = (() => {
       return;
     }
     started = true;
-    const { fresh } = initialiseState();
+    initialiseState();
     applyGlobalConfig();
     rebuildIndex();
     const migrated = migrateLegacy();
     prune();
-    const lang = getLang();
 
     on('chat:message', guarded('chat:message', handleChat));
     for (const type of SYNC_TYPES) {
@@ -17123,26 +17571,7 @@ const SyncPageMod = (() => {
     setTimeout(guarded('repair on start', repairOnStart), START_REPAIR_DELAY_MS);
 
     log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
-    if (fresh || migrated) {
-      const lines = [t('messages.readyHint', lang)];
-      if (migrated) {
-        lines.push(
-          t('messages.migrated', lang, {
-            groups: migrated.groups,
-            links: migrated.links,
-            hidden: migrated.hidden,
-          })
-        );
-        if (migrated.trueCopy) {
-          lines.push(t('messages.trueCopyGone', lang));
-        }
-      }
-      whisper(
-        null,
-        t('titles.ready', lang),
-        lines.map((l) => `<div>${escapeHtml(l)}</div>`).join('')
-      );
-    }
+    sendStartMessage(migrated);
   }
 
   on('ready', start);
