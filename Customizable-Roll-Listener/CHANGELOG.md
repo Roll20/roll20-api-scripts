@@ -13,6 +13,7 @@ Customizable Roll Listener gets the house look shared by MidNiteShadow7's Mods (
 - A welcome card on first install, with Menu, New Listener, Help and Settings buttons.
 - A "Show the ready message at load" setting (`!crl config showReadyMessage on`, or the One-Click checkbox). When it is on, the GM gets a short ready card each time the API sandbox starts, with Menu, Help, Settings and Hide at load buttons. It is off by default; start-up notices, such as listeners restored from the store character, still reach the GM.
 - In the Help handout's Languages table, each language code is a button that switches CRL to that language.
+- `!crl allowapi` lets every listener that skips API commands check them in one go, for games with many listeners upgraded by 2.0.0 to 2.1.0. It names the listeners first and asks before changing them; the API command hint offers it as a **Fix All Listeners** button when more than one listener skips API commands.
 
 ### Changed
 
