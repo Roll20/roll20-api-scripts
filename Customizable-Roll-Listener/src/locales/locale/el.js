@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Το Customizable Roll Listener είναι έτοιμο.',
     settings: 'Ρυθμίσεις CRL',
     languages: 'Επιλογή γλώσσας',
     help: 'Εντολές CRL',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: 'Ακροατές',
     turnOn: 'Ακρόαση ανοιχτή',
     turnOff: 'Ακρόαση κλειστή',
+    hideReady: 'Απόκρυψη κατά τη φόρτωση',
   },
   prompts: {
     newName: 'Όνομα του νέου ακροατή',
@@ -121,6 +121,10 @@ const TRANSLATION = {
     language: {
       label: 'Γλώσσα',
       desc: 'Γλώσσα για μενού, μηνύματα και φυλλάδια.',
+    },
+    showReadyMessage: {
+      label: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
+      desc: 'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
     },
   },
   inspect: {
@@ -453,6 +457,7 @@ const TRANSLATION = {
       colCode: 'Κωδικός',
       colName: 'Γλώσσα',
       colNative: 'Εγγενές όνομα',
+      switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
     },
     credits: {
       heading: 'Συντελεστές',
@@ -461,6 +466,13 @@ const TRANSLATION = {
       support: 'Αναφέρετε προβλήματα στα φόρουμ του Roll20 ή στο αποθετήριο GitHub.',
       wiki: 'Σελίδα wiki της έκδοσης 1',
     },
+  },
+  welcome: {
+    body: 'Το **Customizable Roll Listener {version}** εγκαταστάθηκε. Εκτελεί εντολές συνομιλίας όταν εμφανίζεται στη συνομιλία μια ρίψη ή ένα μήνυμα που ταιριάζει. Φτιάξτε τον πρώτο σας ακροατή με το «{button}» ή ανοίξτε το έγγραφο Βοήθειας.',
+  },
+  ready: {
+    body: 'Το **Customizable Roll Listener {version}** είναι έτοιμο.',
+    hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
   },
 };
 

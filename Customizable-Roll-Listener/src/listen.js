@@ -14,8 +14,8 @@ import { buildButton, buildCode, buildSectionLabel, whisper, whisperWarning } fr
 import {
   COMMAND,
   COLOR_MUTED,
-  COLOR_OFF,
-  COLOR_OK,
+  COLOR_FAILURE,
+  COLOR_SUCCESS,
   CRL_SPEAKER,
   INSPECT_CONTENT_LIMIT,
   SCRIPT_NAME,
@@ -232,8 +232,8 @@ function sendInspection(playerId, message) {
   for (const { listener } of listeners) {
     const verdict = matchListener(listener, message);
     const mark = verdict.ok
-      ? `<span style="color:${COLOR_OK}">✔</span>`
-      : `<span style="color:${COLOR_OFF}">✘</span>`;
+      ? `<span style="color:${COLOR_SUCCESS}">✔</span>`
+      : `<span style="color:${COLOR_FAILURE}">✘</span>`;
     const why = verdict.ok
       ? tr('inspect.matched', { result: verdict.result ? tr(`results.${verdict.result}`) : '' })
       : tr(`inspect.reasons.${verdict.reason}`);

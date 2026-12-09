@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'A Customizable Roll Listener készen áll.',
     settings: 'CRL-beállítások',
     languages: 'Nyelv kiválasztása',
     help: 'CRL-parancsok',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: 'Figyelők',
     turnOn: 'Figyelés be',
     turnOff: 'Figyelés ki',
+    hideReady: 'Elrejtés betöltéskor',
   },
   prompts: {
     newName: 'Az új figyelő neve',
@@ -121,6 +121,10 @@ const TRANSLATION = {
     language: {
       label: 'Nyelv',
       desc: 'A menük, üzenetek és segédanyagok nyelve.',
+    },
+    showReadyMessage: {
+      label: 'Kész üzenet megjelenítése betöltéskor',
+      desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
     },
   },
   inspect: {
@@ -450,6 +454,7 @@ const TRANSLATION = {
       colCode: 'Kód',
       colName: 'Nyelv',
       colNative: 'Eredeti név',
+      switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
     },
     credits: {
       heading: 'Köszönetnyilvánítás',
@@ -458,6 +463,13 @@ const TRANSLATION = {
       support: 'Problémákat a Roll20 fórumain vagy a GitHub-tárolóban jelezhet.',
       wiki: 'Az 1-es verzió wikioldala',
     },
+  },
+  welcome: {
+    body: 'A **Customizable Roll Listener {version}** telepítve van. Csevegőparancsokat futtat, amikor egy illeszkedő dobás vagy üzenet jelenik meg a csevegőben. Az első figyelőt az {button} gombbal hozhatod létre, vagy nyisd meg a Súgó segédletet.',
+  },
+  ready: {
+    body: 'A **Customizable Roll Listener {version}** készen áll.',
+    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
   },
 };
 

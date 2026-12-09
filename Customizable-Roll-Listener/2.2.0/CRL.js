@@ -5,7 +5,7 @@
  * Name: Customizable Roll Listener
  * Script: CRL.js
  * Version: 2.2.0
- * Built: 2026-12-09T06:12:19.302Z
+ * Built: 2026-12-09T06:49:38.040Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -833,7 +833,7 @@ const CustomizableRollListenerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
   const SCRIPT_VERSION = '2.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T06:12:19.302Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T06:49:38.040Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -932,7 +932,15 @@ const CustomizableRollListenerMod = (() => {
     enabled: true,
     speaker: 'crl',
     listenToMods: true,
+    showReadyMessage: false,
   };
+
+  // Global settings, in the order the settings card and Help handout list them.
+  const SETTING_KEYS = ['enabled', 'speaker', 'listenToMods', 'language', 'showReadyMessage'];
+
+  // Settings the One-Click install page can set, and which of them are checkboxes.
+  const USEROPTION_KEYS = ['speaker', 'listenToMods', 'language', 'showReadyMessage'];
+  const CHECKBOX_USEROPTIONS = new Set(['showReadyMessage']);
 
   // A new listener matches everything until filters are added.
   const DEFAULT_LISTENER = {
@@ -969,269 +977,28 @@ const CustomizableRollListenerMod = (() => {
   // The inspector shows at most this many characters of a message's content.
   const INSPECT_CONTENT_LIMIT = 3000;
 
-  // Colour palette for chat cards and handouts.
-  const COLOR_HEADER_BG = '#1a1f36';
-  const COLOR_HEADER_TEXT = '#e6e9f5';
-  const COLOR_CARD_BG_TOP = '#252c4c';
-  const COLOR_CARD_BG_BOTTOM = '#161b30';
-  const COLOR_BORDER = '#3b4675';
-  const COLOR_TEXT = '#e3e6f2';
-  const COLOR_MUTED = '#9aa3c2';
+  // Colour palette for chat cards and handouts: the dark-slate house style
+  // shared by MidNiteShadow7's Mods, with CRL's own gold accent and blue buttons.
+  const COLOR_HEADER_BG = '#1e2733';
+  const COLOR_HEADER_TEXT = '#eef3f8';
+  const COLOR_CARD_BG_TOP = '#33414f';
+  const COLOR_CARD_BG_BOTTOM = '#19212b';
+  const COLOR_BORDER = '#4f6276';
+  const COLOR_TEXT = '#e7edf3';
+  const COLOR_MUTED = '#a7b5c3';
   const COLOR_ACCENT = '#f2b134';
   const COLOR_BUTTON_BG = '#2f6fd6';
   const COLOR_BUTTON_TEXT = '#ffffff';
-  const COLOR_BUTTON_DARK_BG = '#2a3255';
-  const COLOR_BUTTON_DARK_BORDER = '#4a5688';
-  const COLOR_OK = '#7bd389';
-  const COLOR_OFF = '#e07a7a';
+  const COLOR_BUTTON_ALT_BG = '#26303c';
+  const COLOR_BUTTON_ALT_BORDER = '#5d7186';
+  const COLOR_SUCCESS = '#5fd38d';
+  const COLOR_FAILURE = '#ff7b7b';
   const COLOR_WARNING_BG = '#fef3c7';
   const COLOR_WARNING_BORDER = '#92400e';
   const COLOR_WARNING_TEXT = '#92400e';
   const COLOR_ERROR_BG = '#fee2e2';
   const COLOR_ERROR_BORDER = '#991b1b';
   const COLOR_ERROR_TEXT = '#991b1b';
-
-  const CHAT_CARD_STYLE = [
-    'width:100%',
-    'border-radius:4px',
-    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
-    'text-align:left',
-    'margin:2px auto',
-    `border:1px solid ${COLOR_BORDER}`,
-    `color:${COLOR_TEXT}`,
-    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
-    `background-color:${COLOR_CARD_BG_BOTTOM}`,
-    'overflow:hidden',
-  ].join(';');
-
-  const CHAT_HEADER_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_HEADER_TEXT}`,
-    'padding:4px 8px',
-    `border-bottom:2px solid ${COLOR_ACCENT}`,
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'font-size:1.05em',
-    'text-align:center',
-    'letter-spacing:0.05em',
-  ].join(';');
-
-  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
-
-  const BUTTON_STYLE = [
-    `background:${COLOR_BUTTON_BG}`,
-    `color:${COLOR_BUTTON_TEXT}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
-  ].join(';');
-
-  const BUTTON_SECONDARY_STYLE = [
-    `background:${COLOR_BUTTON_DARK_BG}`,
-    `color:${COLOR_TEXT}`,
-    `border:1px solid ${COLOR_BUTTON_DARK_BORDER}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
-  ].join(';');
-
-  const SECTION_LABEL_STYLE = [
-    `color:${COLOR_MUTED}`,
-    'font-size:0.8em',
-    'text-transform:uppercase',
-    'letter-spacing:0.08em',
-    'margin-top:4px',
-    'margin-bottom:2px',
-  ].join(';');
-
-  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
-
-  /**
-   * Returns the whisper target for a player, falling back to all GMs.
-   *
-   * Double quotes are stripped so the name is safe inside /w "name".
-   *
-   * @param {string} [playerId] Roll20 player ID.
-   * @returns {string} Whisper target text.
-   */
-  function whisperTarget(playerId) {
-    const player = playerId ? getObj('player', playerId) : null;
-    if (!player) {
-      return 'gm';
-    }
-    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
-  }
-
-  /**
-   * Keeps chat HTML on one line. Roll20 only whispers the first line of a
-   * message and posts the rest publicly, so a stray line break would leak
-   * the end of a GM card to the players.
-   *
-   * @param {string} html Chat HTML.
-   * @returns {string} The same HTML without line breaks.
-   */
-  function oneLine(html) {
-    return String(html).replaceAll(/\r?\n/g, ' ');
-  }
-
-  /**
-   * Sends a styled card whispered to a player, or to every GM when no player is given.
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} title Card header text.
-   * @param {string|string[]} content HTML body content.
-   * @returns {void}
-   */
-  function whisper(playerId, title, content) {
-    const body = Array.isArray(content) ? content.join('') : content;
-    sendChat(
-      SCRIPT_NAME,
-      `/w ${whisperTarget(playerId)} ${oneLine(buildCard(title, body))}`,
-      null,
-      {
-        noarchive: true,
-      }
-    );
-  }
-
-  /**
-   * Sends a warning whispered to a player (or every GM).
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message Warning text.
-   * @returns {void}
-   */
-  function whisperWarning(playerId, message) {
-    const style = [
-      `background:${COLOR_WARNING_BG}`,
-      `color:${COLOR_WARNING_TEXT}`,
-      `border:1px solid ${COLOR_WARNING_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const html = `<div style="${style}">${escapeHtml(message)}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${oneLine(html)}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Sends an error whispered to a player (or every GM).
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message What went wrong.
-   * @param {string} [hint] How to fix it.
-   * @returns {void}
-   */
-  function whisperError(playerId, message, hint) {
-    const style = [
-      `background:${COLOR_ERROR_BG}`,
-      `color:${COLOR_ERROR_TEXT}`,
-      `border:1px solid ${COLOR_ERROR_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const hintHtml = hint
-      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
-      : '';
-    const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${oneLine(html)}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Builds a styled chat card.
-   *
-   * @param {string} title Header text (escaped).
-   * @param {string} body Body HTML (trusted).
-   * @returns {string} HTML string.
-   */
-  function buildCard(title, body) {
-    return [
-      `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
-      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-      '</div>',
-    ].join('');
-  }
-
-  /**
-   * Builds a primary action button.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {string} HTML anchor.
-   */
-  function buildButton(label, command) {
-    return `<a href="${escapeAttr(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
-  }
-
-  /**
-   * Builds a secondary action button.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {string} HTML anchor.
-   */
-  function buildSecondaryButton(label, command) {
-    return `<a href="${escapeAttr(command)}" style="${BUTTON_SECONDARY_STYLE}">${escapeHtml(label)}</a>`;
-  }
-
-  /**
-   * Builds a section label.
-   *
-   * @param {string} text Label text.
-   * @returns {string} HTML string.
-   */
-  function buildSectionLabel(text) {
-    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds a horizontal divider.
-   *
-   * @returns {string} HTML string.
-   */
-  function buildDivider() {
-    return `<hr style="${DIVIDER_STYLE}">`;
-  }
-
-  /**
-   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
-   *
-   * @param {string} label Label text (escaped).
-   * @param {string} valueHtml Value HTML.
-   * @returns {string} HTML string.
-   */
-  function buildRow(label, valueHtml) {
-    return [
-      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em">${escapeHtml(label)}</td>`,
-      `<td style="text-align:right;width:50%">${valueHtml}</td>`,
-      '</tr></table>',
-    ].join('');
-  }
-
-  /**
-   * Builds a block of monospace text, keeping line breaks.
-   *
-   * @param {string} text Text (escaped here).
-   * @returns {string} HTML string.
-   */
-  function buildCode(text) {
-    const style =
-      'font-family:monospace;font-size:0.85em;white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,0.25);padding:3px 5px;border-radius:3px;margin:2px 0';
-    return `<div style="${style}">${escapeHtml(text).replaceAll(/\r?\n/g, '<br>')}</div>`;
-  }
 
   // Runs a matched listener's commands: fills in placeholders, works out who
   // to send them as, applies cooldowns and stops runaway loops.
@@ -1402,9 +1169,337 @@ const CustomizableRollListenerMod = (() => {
     return messages.length;
   }
 
+  // Chat output in the house style shared by MidNiteShadow7's Mods: cards
+  // with the Mod's icon in the header, one-line messages, buttons and the
+  // warning and error boxes. Every message sets its own background and text
+  // colour, so it reads the same in Roll20's light and dark themes.
+
+  const CHAT_CARD_STYLE = [
+    'width:100%',
+    'border-radius:4px',
+    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
+    'text-align:left',
+    'margin:2px auto',
+    `border:1px solid ${COLOR_BORDER}`,
+    `color:${COLOR_TEXT}`,
+    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
+    `background-color:${COLOR_CARD_BG_BOTTOM}`,
+    'overflow:hidden',
+  ].join(';');
+
+  const CHAT_HEADER_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_HEADER_TEXT}`,
+    'padding:4px 8px',
+    `border-bottom:2px solid ${COLOR_ACCENT}`,
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'font-size:1.05em',
+    'text-align:center',
+    'letter-spacing:0.05em',
+  ].join(';');
+
+  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
+
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message (a confirmation, a short notice): a small box with its
+  // own background and text colour.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
+  // How a button sits in a line of text, and how it fills a cell of a button grid.
+  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+
+  const BUTTON_STYLE = [
+    `background:${COLOR_BUTTON_BG}`,
+    `color:${COLOR_BUTTON_TEXT}`,
+    // Same width of border as the secondary button, so both are the same height.
+    `border:1px solid ${COLOR_BUTTON_BG}`,
+    'padding:2px 7px',
+    'border-radius:3px',
+    'text-decoration:none',
+    'font-size:0.9em',
+    BUTTON_INLINE_LAYOUT,
+  ].join(';');
+
+  const BUTTON_SECONDARY_STYLE = [
+    `background:${COLOR_BUTTON_ALT_BG}`,
+    `color:${COLOR_TEXT}`,
+    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
+    'padding:2px 7px',
+    'border-radius:3px',
+    'text-decoration:none',
+    'font-size:0.9em',
+    BUTTON_INLINE_LAYOUT,
+  ].join(';');
+
+  // Matches the section headings of the Command Deck handout.
+  const SECTION_LABEL_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_ACCENT}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'padding:2px 8px',
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'letter-spacing:0.05em',
+    'margin:8px 0 3px 0',
+  ].join(';');
+
+  // Small print under an item or at the foot of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
+
+  const BOX_STYLE = 'padding:4px 8px;border-radius:4px;font-size:0.95em';
+
+  /**
+   * Returns the whisper target for a player, falling back to all GMs.
+   *
+   * Double quotes are stripped so the name is safe inside /w "name".
+   *
+   * @param {string} [playerId] Roll20 player ID.
+   * @returns {string} Whisper target text.
+   */
+  function whisperTarget(playerId) {
+    const player = playerId ? getObj('player', playerId) : null;
+    if (!player) {
+      return 'gm';
+    }
+    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
+  }
+
+  /**
+   * Keeps chat HTML on one line. Roll20 only whispers the first line of a
+   * message and posts the rest publicly, so a stray line break would leak
+   * the end of a GM card to the players.
+   *
+   * @param {string} html Chat HTML.
+   * @returns {string} The same HTML without line breaks.
+   */
+  function oneLine(html) {
+    return String(html).replaceAll(/\r?\n/g, ' ');
+  }
+
+  /**
+   * Whispers HTML to a player, or to every GM when no player is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} html Chat HTML.
+   * @returns {void}
+   */
+  function whisperHtml(playerId, html) {
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${oneLine(html)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends a styled card whispered to a player, or to every GM when no player is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} title Card header text.
+   * @param {string|string[]} content HTML body content.
+   * @returns {void}
+   */
+  function whisper(playerId, title, content) {
+    const body = Array.isArray(content) ? content.join('') : content;
+    whisperHtml(playerId, buildCard(title, body));
+  }
+
+  /**
+   * Sends a one-line message whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} html Trusted HTML.
+   * @returns {void}
+   */
+  function whisperLine(playerId, html) {
+    whisperHtml(playerId, buildLine(html));
+  }
+
+  /**
+   * Sends a warning whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message Warning text.
+   * @returns {void}
+   */
+  function whisperWarning(playerId, message) {
+    const style = `background:${COLOR_WARNING_BG};color:${COLOR_WARNING_TEXT};border:1px solid ${COLOR_WARNING_BORDER};${BOX_STYLE}`;
+    whisperHtml(playerId, `<div style="${style}">${escapeHtml(message)}</div>`);
+  }
+
+  /**
+   * Sends an error whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message What went wrong.
+   * @param {string} [hint] How to fix it.
+   * @returns {void}
+   */
+  function whisperError(playerId, message, hint) {
+    const style = `background:${COLOR_ERROR_BG};color:${COLOR_ERROR_TEXT};border:1px solid ${COLOR_ERROR_BORDER};${BOX_STYLE}`;
+    const hintHtml = hint
+      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
+      : '';
+    whisperHtml(
+      playerId,
+      `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`
+    );
+  }
+
+  /**
+   * Builds a styled chat card, with the Mod's icon before the title.
+   *
+   * @param {string} title Header text (escaped).
+   * @param {string} body Body HTML (trusted).
+   * @returns {string} HTML string.
+   */
+  function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
+    return [
+      `<div style="${CHAT_CARD_STYLE}">`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
+      '</div>',
+    ].join('');
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours, for a line
+   * that does not need a whole card.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html, extraStyle = '') {
+    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+    return `<div style="${style}">${html}</div>`;
+  }
+
+  /**
+   * Builds a primary action button.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @returns {string} HTML anchor.
+   */
+  function buildButton(label, command) {
+    return `<a href="${escapeAttr(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
+  }
+
+  /**
+   * Builds a secondary action button.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @returns {string} HTML anchor.
+   */
+  function buildSecondaryButton(label, command) {
+    return `<a href="${escapeAttr(command)}" style="${BUTTON_SECONDARY_STYLE}">${escapeHtml(label)}</a>`;
+  }
+
+  /**
+   * Lays buttons out in equal columns, each button filling its cell. A button
+   * left over on the last row takes the whole row.
+   *
+   * @param {string[]} buttons Button HTML; empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const width = Math.floor(100 / columns);
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
+      const cellWidth = span ? 100 : width;
+      const cells = row.map((button) => {
+        const filled = button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT);
+        return `<td${span} style="width:${cellWidth}%;padding:2px">${filled}</td>`;
+      });
+      rows.push(`<tr>${cells.join('')}</tr>`);
+    }
+    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a section label.
+   *
+   * @param {string} text Label text.
+   * @returns {string} HTML string.
+   */
+  function buildSectionLabel(text) {
+    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a horizontal divider.
+   *
+   * @returns {string} HTML string.
+   */
+  function buildDivider() {
+    return `<hr style="${DIVIDER_STYLE}">`;
+  }
+
+  /**
+   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
+   *
+   * @param {string} label Label text (escaped).
+   * @param {string} valueHtml Value HTML.
+   * @returns {string} HTML string.
+   */
+  function buildRow(label, valueHtml) {
+    return [
+      '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+      `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
+      '</tr></table>',
+    ].join('');
+  }
+
+  /**
+   * Builds a block of monospace text, keeping line breaks.
+   *
+   * @param {string} text Text (escaped here).
+   * @returns {string} HTML string.
+   */
+  function buildCode(text) {
+    const style = `font-family:monospace;font-size:0.85em;white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,0.25);color:${COLOR_TEXT};padding:3px 5px;border-radius:3px;margin:2px 0`;
+    return `<div style="${style}">${escapeHtml(text).replaceAll(/\r?\n/g, '<br>')}</div>`;
+  }
+
   const TRANSLATION$m = {
     titles: {
-      ready: 'Customizable Roll Listener is gereed.',
       settings: 'CRL-instellings',
       languages: "Kies 'n taal",
       help: 'CRL-bevele',
@@ -1442,6 +1537,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Luisteraars',
       turnOn: 'Luister aan',
       turnOff: 'Luister af',
+      hideReady: 'Versteek by laai',
     },
     prompts: {
       newName: 'Naam vir die nuwe luisteraar',
@@ -1525,6 +1621,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Taal',
         desc: 'Taal vir kieslyste, boodskappe en uitdeelstukke.',
+      },
+      showReadyMessage: {
+        label: 'Wys die gereed-boodskap by laai',
+        desc: "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
       },
     },
     inspect: {
@@ -1854,6 +1954,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Kode',
         colName: 'Taal',
         colNative: 'Inheemse naam',
+        switch: "Klik op 'n kode om na daardie taal oor te skakel.",
       },
       credits: {
         heading: 'Erkennings',
@@ -1863,11 +1964,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Weergawe 1-wikibladsy',
       },
     },
+    welcome: {
+      body: "**Customizable Roll Listener {version}** is geïnstalleer. Dit voer kletsopdragte uit wanneer 'n passende gooi of boodskap in die klets verskyn. Maak jou eerste luisteraar met {button}, of maak die Hulp-uitdeelstuk oop.",
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** is gereed.',
+      hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+    },
   };
 
   const TRANSLATION$l = {
     titles: {
-      ready: 'Customizable Roll Listener està a punt.',
       settings: 'Configuració de CRL',
       languages: 'Tria un idioma',
       help: 'Ordres de CRL',
@@ -1905,6 +2012,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Oients',
       turnOn: 'Escolta activada',
       turnOff: 'Escolta desactivada',
+      hideReady: 'Amaga en carregar',
     },
     prompts: {
       newName: 'Nom del nou oient',
@@ -1990,6 +2098,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Idioma',
         desc: 'Idioma dels menús, missatges i documents.',
+      },
+      showReadyMessage: {
+        label: 'Mostra el missatge de preparat en carregar',
+        desc: "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
       },
     },
     inspect: {
@@ -2321,6 +2433,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Codi',
         colName: 'Idioma',
         colNative: 'Nom natiu',
+        switch: 'Fes clic en un codi per canviar a aquella llengua.',
       },
       credits: {
         heading: 'Crèdits',
@@ -2330,11 +2443,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Pàgina wiki de la versió 1',
       },
     },
+    welcome: {
+      body: "**Customizable Roll Listener {version}** està instal·lat. Executa ordres de xat quan apareix al xat una tirada o un missatge que hi coincideix. Crea el primer oient amb {button}, o obre el document d'ajuda.",
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** està a punt.',
+      hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
+    },
   };
 
   const TRANSLATION$k = {
     titles: {
-      ready: 'Customizable Roll Listener 已就緒。',
       settings: 'CRL 設定',
       languages: '選擇語言',
       help: 'CRL 指令',
@@ -2372,6 +2491,7 @@ const CustomizableRollListenerMod = (() => {
       menu: '監聽器',
       turnOn: '開啟監聽',
       turnOff: '關閉監聽',
+      hideReady: '載入時隱藏',
     },
     prompts: {
       newName: '新監聽器的名稱',
@@ -2456,6 +2576,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: '語言',
         desc: '選單、訊息和講義使用的語言。',
+      },
+      showReadyMessage: {
+        label: '載入時顯示就緒訊息',
+        desc: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
       },
     },
     inspect: {
@@ -2776,6 +2900,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: '代碼',
         colName: '語言',
         colNative: '原文名稱',
+        switch: '點選代碼即可切換到該語言。',
       },
       credits: {
         heading: '致謝',
@@ -2785,11 +2910,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: '第 1 版 Wiki 頁面',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** 已安裝。當聊天中出現符合的擲骰或訊息時，它會執行聊天指令。用「{button}」建立你的第一個監聽器，或開啟說明講義。',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** 已就緒。',
+      hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
+    },
   };
 
   const TRANSLATION$j = {
     titles: {
-      ready: 'Customizable Roll Listener je připraven.',
       settings: 'Nastavení CRL',
       languages: 'Vyberte jazyk',
       help: 'Příkazy CRL',
@@ -2827,6 +2958,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Posluchači',
       turnOn: 'Naslouchání zapnuto',
       turnOff: 'Naslouchání vypnuto',
+      hideReady: 'Skrýt při načtení',
     },
     prompts: {
       newName: 'Název nového posluchače',
@@ -2910,6 +3042,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Jazyk',
         desc: 'Jazyk nabídek, zpráv a podkladů.',
+      },
+      showReadyMessage: {
+        label: 'Zobrazit zprávu o připravenosti při načtení',
+        desc: 'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
       },
     },
     inspect: {
@@ -3237,6 +3373,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Kód',
         colName: 'Jazyk',
         colNative: 'Původní název',
+        switch: 'Kliknutím na kód přepnete na daný jazyk.',
       },
       credits: {
         heading: 'Poděkování',
@@ -3246,11 +3383,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Wiki stránka verze 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** je nainstalován. Spouští příkazy chatu, když se v chatu objeví odpovídající hod nebo zpráva. Prvního posluchače vytvoříte tlačítkem {button}, nebo otevřete podklad Nápověda.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** je připraven.',
+      hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+    },
   };
 
   const TRANSLATION$i = {
     titles: {
-      ready: 'Customizable Roll Listener er klar.',
       settings: 'CRL-indstillinger',
       languages: 'Vælg et sprog',
       help: 'CRL-kommandoer',
@@ -3288,6 +3431,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Lyttere',
       turnOn: 'Lytning til',
       turnOff: 'Lytning fra',
+      hideReady: 'Skjul ved indlæsning',
     },
     prompts: {
       newName: 'Navn på den nye lytter',
@@ -3371,6 +3515,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Sprog',
         desc: 'Sprog for menuer, beskeder og handouts.',
+      },
+      showReadyMessage: {
+        label: 'Vis klar-beskeden ved indlæsning',
+        desc: 'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
       },
     },
     inspect: {
@@ -3696,6 +3844,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Kode',
         colName: 'Sprog',
         colNative: 'Oprindeligt navn',
+        switch: 'Klik på en kode for at skifte til det sprog.',
       },
       credits: {
         heading: 'Tak til',
@@ -3705,11 +3854,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Wikiside for version 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** er installeret. Den kører chatkommandoer, når et matchende slag eller en matchende besked dukker op i chatten. Lav din første lytter med {button}, eller åbn Hjælp-uddelingsarket.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** er klar.',
+      hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+    },
   };
 
   const TRANSLATION$h = {
     titles: {
-      ready: 'Customizable Roll Listener is klaar.',
       settings: 'CRL-instellingen',
       languages: 'Kies een taal',
       help: 'CRL-commando’s',
@@ -3747,6 +3902,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Luisteraars',
       turnOn: 'Luisteren aan',
       turnOff: 'Luisteren uit',
+      hideReady: 'Verbergen bij laden',
     },
     prompts: {
       newName: 'Naam voor de nieuwe luisteraar',
@@ -3831,6 +3987,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Taal',
         desc: 'Taal voor menu’s, berichten en handouts.',
+      },
+      showReadyMessage: {
+        label: 'Klaar-bericht tonen bij laden',
+        desc: 'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
       },
     },
     inspect: {
@@ -4162,6 +4322,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Taalcode',
         colName: 'Taal',
         colNative: 'Naam in eigen taal',
+        switch: 'Klik op een code om naar die taal over te schakelen.',
       },
       credits: {
         heading: 'Met dank aan',
@@ -4171,11 +4332,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Wikipagina van versie 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** is geïnstalleerd. Het voert chatopdrachten uit wanneer er een passende worp of passend bericht in de chat verschijnt. Maak je eerste luisteraar met {button}, of open het Help-handout.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** is klaar.',
+      hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+    },
   };
 
   var localeEnUS = {
     titles: {
-      ready: 'Customizable Roll Listener is ready.',
       settings: 'CRL Settings',
       languages: 'Choose a Language',
       help: 'CRL Commands',
@@ -4213,6 +4380,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Listeners',
       turnOn: 'Listening On',
       turnOff: 'Listening Off',
+      hideReady: 'Hide at load',
     },
     prompts: {
       newName: 'Name for the new listener',
@@ -4297,6 +4465,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Language',
         desc: 'Language for menus, messages and handouts.',
+      },
+      showReadyMessage: {
+        label: 'Show the ready message at load',
+        desc: 'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
       },
     },
     inspect: {
@@ -4622,6 +4794,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Code',
         colName: 'Language',
         colNative: 'Native name',
+        switch: 'Click a code to switch to that language.',
       },
       credits: {
         heading: 'Credits',
@@ -4631,11 +4804,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Version 1 wiki page',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** is installed. It runs chat commands when a matching roll or message appears in chat. Make your first listener with {button}, or open the Help handout.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** is ready.',
+      hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
+    },
   };
 
   const TRANSLATION$g = {
     titles: {
-      ready: 'Customizable Roll Listener on valmis.',
       settings: 'CRL-asetukset',
       languages: 'Valitse kieli',
       help: 'CRL-komennot',
@@ -4673,6 +4852,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Kuuntelijat',
       turnOn: 'Kuuntelu päälle',
       turnOff: 'Kuuntelu pois',
+      hideReady: 'Piilota latauksessa',
     },
     prompts: {
       newName: 'Uuden kuuntelijan nimi',
@@ -4756,6 +4936,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Kieli',
         desc: 'Valikkojen, viestien ja monisteiden kieli.',
+      },
+      showReadyMessage: {
+        label: 'Näytä valmis-viesti latauksessa',
+        desc: 'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
       },
     },
     inspect: {
@@ -5084,6 +5268,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Koodi',
         colName: 'Kieli',
         colNative: 'Alkuperäinen nimi',
+        switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
       },
       credits: {
         heading: 'Tekijät',
@@ -5093,11 +5278,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Version 1 wikisivu',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** on asennettu. Se suorittaa chat-komentoja, kun chattiin tulee sopiva heitto tai viesti. Tee ensimmäinen kuuntelijasi painikkeella {button} tai avaa Ohje-moniste.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** on valmis.',
+      hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+    },
   };
 
   const TRANSLATION$f = {
     titles: {
-      ready: 'Customizable Roll Listener est prêt.',
       settings: 'Paramètres de CRL',
       languages: 'Choisir une langue',
       help: 'Commandes de CRL',
@@ -5135,6 +5326,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Écouteurs',
       turnOn: 'Activer l’écoute',
       turnOff: 'Couper l’écoute',
+      hideReady: 'Masquer au chargement',
     },
     prompts: {
       newName: 'Nom du nouvel écouteur',
@@ -5218,6 +5410,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Langue',
         desc: 'Langue des menus, messages et documents.',
+      },
+      showReadyMessage: {
+        label: 'Afficher le message « prêt » au chargement',
+        desc: "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l'API.",
       },
     },
     inspect: {
@@ -5551,6 +5747,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Code',
         colName: 'Langue',
         colNative: 'Nom natif',
+        switch: 'Cliquez sur un code pour passer à cette langue.',
       },
       credits: {
         heading: 'Crédits',
@@ -5560,11 +5757,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Page wiki de la version 1',
       },
     },
+    welcome: {
+      body: "**Customizable Roll Listener {version}** est installé. Il exécute des commandes de chat quand un jet ou un message correspondant apparaît dans le chat. Créez votre premier écouteur avec {button}, ou ouvrez la note d'aide.",
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** est prêt.',
+      hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
+    },
   };
 
   const TRANSLATION$e = {
     titles: {
-      ready: 'Customizable Roll Listener ist bereit.',
       settings: 'CRL-Einstellungen',
       languages: 'Sprache wählen',
       help: 'CRL-Befehle',
@@ -5602,6 +5805,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Listener',
       turnOn: 'Lauschen an',
       turnOff: 'Lauschen aus',
+      hideReady: 'Beim Laden ausblenden',
     },
     prompts: {
       newName: 'Name des neuen Listeners',
@@ -5685,6 +5889,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Sprache',
         desc: 'Sprache für Menüs, Meldungen und Handouts.',
+      },
+      showReadyMessage: {
+        label: 'Bereit-Meldung beim Laden zeigen',
+        desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
       },
     },
     inspect: {
@@ -6015,6 +6223,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Code',
         colName: 'Sprache',
         colNative: 'Eigenname',
+        switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
       },
       credits: {
         heading: 'Mitwirkende',
@@ -6024,11 +6233,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Wiki-Seite zu Version 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** ist installiert. Er führt Chatbefehle aus, wenn ein passender Wurf oder eine passende Nachricht im Chat erscheint. Lege deinen ersten Listener mit „{button}“ an oder öffne das Hilfe-Handout.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** ist bereit.',
+      hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
+    },
   };
 
   const TRANSLATION$d = {
     titles: {
-      ready: 'Το Customizable Roll Listener είναι έτοιμο.',
       settings: 'Ρυθμίσεις CRL',
       languages: 'Επιλογή γλώσσας',
       help: 'Εντολές CRL',
@@ -6066,6 +6281,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Ακροατές',
       turnOn: 'Ακρόαση ανοιχτή',
       turnOff: 'Ακρόαση κλειστή',
+      hideReady: 'Απόκρυψη κατά τη φόρτωση',
     },
     prompts: {
       newName: 'Όνομα του νέου ακροατή',
@@ -6149,6 +6365,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Γλώσσα',
         desc: 'Γλώσσα για μενού, μηνύματα και φυλλάδια.',
+      },
+      showReadyMessage: {
+        label: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
+        desc: 'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
       },
     },
     inspect: {
@@ -6481,6 +6701,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Κωδικός',
         colName: 'Γλώσσα',
         colNative: 'Εγγενές όνομα',
+        switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
       },
       credits: {
         heading: 'Συντελεστές',
@@ -6490,11 +6711,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Σελίδα wiki της έκδοσης 1',
       },
     },
+    welcome: {
+      body: 'Το **Customizable Roll Listener {version}** εγκαταστάθηκε. Εκτελεί εντολές συνομιλίας όταν εμφανίζεται στη συνομιλία μια ρίψη ή ένα μήνυμα που ταιριάζει. Φτιάξτε τον πρώτο σας ακροατή με το «{button}» ή ανοίξτε το έγγραφο Βοήθειας.',
+    },
+    ready: {
+      body: 'Το **Customizable Roll Listener {version}** είναι έτοιμο.',
+      hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
+    },
   };
 
   const TRANSLATION$c = {
     titles: {
-      ready: 'Customizable Roll Listener מוכן.',
       settings: 'הגדרות CRL',
       languages: 'בחירת שפה',
       help: 'פקודות CRL',
@@ -6532,6 +6759,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'מאזינים',
       turnOn: 'האזנה פעילה',
       turnOff: 'האזנה כבויה',
+      hideReady: 'הסתר בטעינה',
     },
     prompts: {
       newName: 'שם המאזין החדש',
@@ -6615,6 +6843,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'שפה',
         desc: 'השפה של התפריטים, ההודעות ודפי המידע.',
+      },
+      showReadyMessage: {
+        label: 'הצג את הודעת המוכנות בטעינה',
+        desc: 'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
       },
     },
     inspect: {
@@ -6936,6 +7168,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'קוד',
         colName: 'שפה',
         colNative: 'שם מקורי',
+        switch: 'לחצו על קוד כדי לעבור לשפה זו.',
       },
       credits: {
         heading: 'קרדיטים',
@@ -6945,11 +7178,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'דף הוויקי של גרסה 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** הותקן. הוא מריץ פקודות צ\'אט כשמופיעים בצ\'אט הטלה או הודעה מתאימים. צרו את המאזין הראשון שלכם עם "{button}", או פתחו את דף העזרה.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** מוכן.',
+      hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
+    },
   };
 
   const TRANSLATION$b = {
     titles: {
-      ready: 'A Customizable Roll Listener készen áll.',
       settings: 'CRL-beállítások',
       languages: 'Nyelv kiválasztása',
       help: 'CRL-parancsok',
@@ -6987,6 +7226,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Figyelők',
       turnOn: 'Figyelés be',
       turnOff: 'Figyelés ki',
+      hideReady: 'Elrejtés betöltéskor',
     },
     prompts: {
       newName: 'Az új figyelő neve',
@@ -7070,6 +7310,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Nyelv',
         desc: 'A menük, üzenetek és segédanyagok nyelve.',
+      },
+      showReadyMessage: {
+        label: 'Kész üzenet megjelenítése betöltéskor',
+        desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
       },
     },
     inspect: {
@@ -7401,6 +7645,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Kód',
         colName: 'Nyelv',
         colNative: 'Eredeti név',
+        switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
       },
       credits: {
         heading: 'Köszönetnyilvánítás',
@@ -7410,11 +7655,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Az 1-es verzió wikioldala',
       },
     },
+    welcome: {
+      body: 'A **Customizable Roll Listener {version}** telepítve van. Csevegőparancsokat futtat, amikor egy illeszkedő dobás vagy üzenet jelenik meg a csevegőben. Az első figyelőt az {button} gombbal hozhatod létre, vagy nyisd meg a Súgó segédletet.',
+    },
+    ready: {
+      body: 'A **Customizable Roll Listener {version}** készen áll.',
+      hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+    },
   };
 
   const TRANSLATION$a = {
     titles: {
-      ready: 'Customizable Roll Listener è pronto.',
       settings: 'Impostazioni CRL',
       languages: 'Scegli una lingua',
       help: 'Comandi CRL',
@@ -7452,6 +7703,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Listener',
       turnOn: 'Ascolto attivo',
       turnOff: 'Ascolto disattivato',
+      hideReady: 'Nascondi al caricamento',
     },
     prompts: {
       newName: 'Nome del nuovo listener',
@@ -7536,6 +7788,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Lingua',
         desc: 'Lingua di menu, messaggi e dispense.',
+      },
+      showReadyMessage: {
+        label: 'Mostra il messaggio di pronto al caricamento',
+        desc: "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
       },
     },
     inspect: {
@@ -7864,6 +8120,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Codice',
         colName: 'Lingua',
         colNative: 'Nome originale',
+        switch: 'Fai clic su un codice per passare a quella lingua.',
       },
       credits: {
         heading: 'Riconoscimenti',
@@ -7873,11 +8130,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Pagina wiki della versione 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** è installato. Esegue comandi di chat quando in chat compare un tiro o un messaggio corrispondente. Crea il tuo primo listener con {button}, oppure apri la dispensa di aiuto.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** è pronto.',
+      hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+    },
   };
 
   const TRANSLATION$9 = {
     titles: {
-      ready: 'Customizable Roll Listener の準備ができました。',
       settings: 'CRL 設定',
       languages: '言語の選択',
       help: 'CRL コマンド',
@@ -7915,6 +8178,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'リスナー',
       turnOn: 'リスニングをオン',
       turnOff: 'リスニングをオフ',
+      hideReady: '読み込み時に隠す',
     },
     prompts: {
       newName: '新しいリスナーの名前',
@@ -7998,6 +8262,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: '言語',
         desc: 'メニュー、メッセージ、ハンドアウトの言語。',
+      },
+      showReadyMessage: {
+        label: '読み込み時に準備完了メッセージを表示',
+        desc: 'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
       },
     },
     inspect: {
@@ -8325,6 +8593,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'コード',
         colName: '言語',
         colNative: '現地語名',
+        switch: 'コードをクリックするとその言語に切り替わります。',
       },
       credits: {
         heading: 'クレジット',
@@ -8334,11 +8603,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'バージョン 1 の wiki ページ',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** をインストールしました。条件に合うロールやメッセージがチャットに現れると、チャットコマンドを実行します。「{button}」で最初のリスナーを作るか、ヘルプのハンドアウトを開いてください。',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** の準備ができました。',
+      hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
+    },
   };
 
   const TRANSLATION$8 = {
     titles: {
-      ready: 'Customizable Roll Listener가 준비되었습니다.',
       settings: 'CRL 설정',
       languages: '언어 선택',
       help: 'CRL 명령어',
@@ -8376,6 +8651,7 @@ const CustomizableRollListenerMod = (() => {
       menu: '리스너',
       turnOn: '감지 켜기',
       turnOff: '감지 끄기',
+      hideReady: '불러올 때 숨기기',
     },
     prompts: {
       newName: '새 리스너의 이름',
@@ -8459,6 +8735,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: '언어',
         desc: '메뉴, 메시지, 핸드아웃에 쓸 언어입니다.',
+      },
+      showReadyMessage: {
+        label: '불러올 때 준비 메시지 표시',
+        desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
       },
     },
     inspect: {
@@ -8783,6 +9063,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: '코드',
         colName: '언어',
         colNative: '원어 이름',
+        switch: '코드를 클릭하면 그 언어로 바뀝니다.',
       },
       credits: {
         heading: '크레딧',
@@ -8792,11 +9073,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: '버전 1 위키 페이지',
       },
     },
+    welcome: {
+      body: "**Customizable Roll Listener {version}** 설치 완료. 조건에 맞는 굴림이나 메시지가 채팅에 나타나면 채팅 명령을 실행합니다. '{button}'로 첫 리스너를 만들거나 도움말 핸드아웃을 여세요.",
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** 준비 완료.',
+      hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
+    },
   };
 
   const TRANSLATION$7 = {
     titles: {
-      ready: 'Customizable Roll Listener jest gotowy.',
       settings: 'Ustawienia CRL',
       languages: 'Wybierz język',
       help: 'Polecenia CRL',
@@ -8834,6 +9121,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Listenery',
       turnOn: 'Nasłuchiwanie wł.',
       turnOff: 'Nasłuchiwanie wył.',
+      hideReady: 'Ukryj przy wczytaniu',
     },
     prompts: {
       newName: 'Nazwa nowego listenera',
@@ -8918,6 +9206,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Język',
         desc: 'Język menu, komunikatów i notatek.',
+      },
+      showReadyMessage: {
+        label: 'Pokazuj komunikat gotowości przy wczytaniu',
+        desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
       },
     },
     inspect: {
@@ -9247,6 +9539,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Kod',
         colName: 'Język',
         colNative: 'Nazwa oryginalna',
+        switch: 'Kliknij kod, aby przełączyć na ten język.',
       },
       credits: {
         heading: 'Autorzy',
@@ -9256,11 +9549,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Strona wiki wersji 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** jest zainstalowany. Uruchamia polecenia czatu, gdy na czacie pojawi się pasujący rzut lub wiadomość. Utwórz pierwszego listenera przyciskiem {button} albo otwórz materiał Pomoc.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** jest gotowy.',
+      hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
+    },
   };
 
   const TRANSLATION$6 = {
     titles: {
-      ready: 'O Customizable Roll Listener está pronto.',
       settings: 'Definições do CRL',
       languages: 'Escolha um idioma',
       help: 'Comandos do CRL',
@@ -9298,6 +9597,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Ouvintes',
       turnOn: 'Ligar escuta',
       turnOff: 'Desligar escuta',
+      hideReady: 'Ocultar ao carregar',
     },
     prompts: {
       newName: 'Nome do novo ouvinte',
@@ -9382,6 +9682,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Idioma',
         desc: 'Idioma dos menus, mensagens e folhetos.',
+      },
+      showReadyMessage: {
+        label: 'Mostrar a mensagem de pronto ao carregar',
+        desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
       },
     },
     inspect: {
@@ -9713,6 +10017,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Código',
         colName: 'Idioma',
         colNative: 'Nome nativo',
+        switch: 'Clique num código para mudar para esse idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -9722,11 +10027,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Página da wiki da versão 1',
       },
     },
+    welcome: {
+      body: 'O **Customizable Roll Listener {version}** está instalado. Executa comandos de chat quando aparece no chat uma jogada ou mensagem correspondente. Crie o primeiro ouvinte com {button}, ou abra o folheto de Ajuda.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
+    },
   };
 
   const TRANSLATION$5 = {
     titles: {
-      ready: 'O Customizable Roll Listener está pronto.',
       settings: 'Configurações do CRL',
       languages: 'Escolha um idioma',
       help: 'Comandos do CRL',
@@ -9764,6 +10075,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Ouvintes',
       turnOn: 'Ligar escuta',
       turnOff: 'Desligar escuta',
+      hideReady: 'Ocultar ao carregar',
     },
     prompts: {
       newName: 'Nome do novo ouvinte',
@@ -9847,6 +10159,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Idioma',
         desc: 'Idioma dos menus, mensagens e folhetos.',
+      },
+      showReadyMessage: {
+        label: 'Mostrar a mensagem de pronto ao carregar',
+        desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
       },
     },
     inspect: {
@@ -10178,6 +10494,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Código',
         colName: 'Idioma',
         colNative: 'Nome nativo',
+        switch: 'Clique em um código para mudar para esse idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -10187,11 +10504,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Página da wiki da versão 1',
       },
     },
+    welcome: {
+      body: 'O **Customizable Roll Listener {version}** está instalado. Ele executa comandos de chat quando uma rolagem ou mensagem correspondente aparece no chat. Crie seu primeiro ouvinte com {button}, ou abra o handout de Ajuda.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
+    },
   };
 
   const TRANSLATION$4 = {
     titles: {
-      ready: 'Customizable Roll Listener готов к работе.',
       settings: 'Настройки CRL',
       languages: 'Выбор языка',
       help: 'Команды CRL',
@@ -10229,6 +10552,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Слушатели',
       turnOn: 'Прослушивание вкл.',
       turnOff: 'Прослушивание выкл.',
+      hideReady: 'Скрыть при загрузке',
     },
     prompts: {
       newName: 'Имя нового слушателя',
@@ -10314,6 +10638,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Язык',
         desc: 'Язык меню, сообщений и раздаточных материалов.',
+      },
+      showReadyMessage: {
+        label: 'Показывать сообщение о готовности при загрузке',
+        desc: 'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
       },
     },
     inspect: {
@@ -10645,6 +10973,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Код',
         colName: 'Язык',
         colNative: 'Самоназвание',
+        switch: 'Нажмите на код, чтобы переключиться на этот язык.',
       },
       credits: {
         heading: 'Авторы',
@@ -10654,11 +10983,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Вики-страница версии 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** установлен. Он выполняет команды чата, когда в чате появляется подходящий бросок или сообщение. Создайте первого слушателя кнопкой «{button}» или откройте раздаточный материал «Справка».',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** готов.',
+      hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
+    },
   };
 
   const TRANSLATION$3 = {
     titles: {
-      ready: 'Customizable Roll Listener está listo.',
       settings: 'Ajustes de CRL',
       languages: 'Elige un idioma',
       help: 'Comandos de CRL',
@@ -10696,6 +11031,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Oyentes',
       turnOn: 'Activar escucha',
       turnOff: 'Desactivar escucha',
+      hideReady: 'Ocultar al cargar',
     },
     prompts: {
       newName: 'Nombre del nuevo oyente',
@@ -10781,6 +11117,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Idioma',
         desc: 'Idioma de los menús, mensajes y folletos.',
+      },
+      showReadyMessage: {
+        label: 'Mostrar el mensaje de listo al cargar',
+        desc: 'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
       },
     },
     inspect: {
@@ -11111,6 +11451,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Código',
         colName: 'Idioma',
         colNative: 'Nombre nativo',
+        switch: 'Haz clic en un código para cambiar a ese idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -11120,11 +11461,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Página de la wiki de la versión 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** está instalado. Ejecuta comandos de chat cuando aparece en el chat una tirada o un mensaje que coincide. Crea tu primer oyente con {button}, o abre el folleto de ayuda.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** está listo.',
+      hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
+    },
   };
 
   const TRANSLATION$2 = {
     titles: {
-      ready: 'Customizable Roll Listener är redo.',
       settings: 'CRL-inställningar',
       languages: 'Välj språk',
       help: 'CRL-kommandon',
@@ -11162,6 +11509,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Lyssnare',
       turnOn: 'Lyssning på',
       turnOff: 'Lyssning av',
+      hideReady: 'Dölj vid laddning',
     },
     prompts: {
       newName: 'Namn på den nya lyssnaren',
@@ -11245,6 +11593,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Språk',
         desc: 'Språk för menyer, meddelanden och handouts.',
+      },
+      showReadyMessage: {
+        label: 'Visa klar-meddelandet vid laddning',
+        desc: 'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
       },
     },
     inspect: {
@@ -11572,6 +11924,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Kod',
         colName: 'Språk',
         colNative: 'Eget namn',
+        switch: 'Klicka på en kod för att byta till det språket.',
       },
       credits: {
         heading: 'Tack till',
@@ -11581,11 +11934,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Wikisida för version 1',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** är installerat. Det kör chattkommandon när ett matchande slag eller meddelande dyker upp i chatten. Skapa din första lyssnare med {button}, eller öppna Hjälp-utdelningen.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** är redo.',
+      hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+    },
   };
 
   const TRANSLATION$1 = {
     titles: {
-      ready: 'Customizable Roll Listener hazır.',
       settings: 'CRL Ayarları',
       languages: 'Dil Seçin',
       help: 'CRL Komutları',
@@ -11623,6 +11982,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Dinleyiciler',
       turnOn: 'Dinleme Açık',
       turnOff: 'Dinleme Kapalı',
+      hideReady: 'Yüklemede gizle',
     },
     prompts: {
       newName: 'Yeni dinleyicinin adı',
@@ -11706,6 +12066,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Dil',
         desc: 'Menüler, mesajlar ve belgeler için dil.',
+      },
+      showReadyMessage: {
+        label: 'Yüklemede hazır mesajını göster',
+        desc: "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
       },
     },
     inspect: {
@@ -12035,6 +12399,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Kod',
         colName: 'Dil',
         colNative: 'Yerel adı',
+        switch: 'O dile geçmek için bir koda tıklayın.',
       },
       credits: {
         heading: 'Emeği Geçenler',
@@ -12044,11 +12409,17 @@ const CustomizableRollListenerMod = (() => {
         wiki: 'Sürüm 1 wiki sayfası',
       },
     },
+    welcome: {
+      body: '**Customizable Roll Listener {version}** kuruldu. Sohbette eşleşen bir zar atışı ya da mesaj göründüğünde sohbet komutlarını çalıştırır. İlk dinleyicinizi {button} ile oluşturun ya da Yardım belgesini açın.',
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** hazır.',
+      hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+    },
   };
 
   const TRANSLATION = {
     titles: {
-      ready: 'Customizable Roll Listener готовий до роботи.',
       settings: 'Налаштування CRL',
       languages: 'Вибір мови',
       help: 'Команди CRL',
@@ -12086,6 +12457,7 @@ const CustomizableRollListenerMod = (() => {
       menu: 'Слухачі',
       turnOn: 'Прослуховування увімк.',
       turnOff: 'Прослуховування вимк.',
+      hideReady: 'Сховати під час завантаження',
     },
     prompts: {
       newName: 'Ім’я нового слухача',
@@ -12170,6 +12542,10 @@ const CustomizableRollListenerMod = (() => {
       language: {
         label: 'Мова',
         desc: 'Мова меню, повідомлень і роздаткових матеріалів.',
+      },
+      showReadyMessage: {
+        label: 'Показувати повідомлення про готовність під час завантаження',
+        desc: 'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Налаштування.',
       },
     },
     inspect: {
@@ -12499,6 +12875,7 @@ const CustomizableRollListenerMod = (() => {
         colCode: 'Код',
         colName: 'Мова',
         colNative: 'Власна назва',
+        switch: 'Натисніть код, щоб перейти на цю мову.',
       },
       credits: {
         heading: 'Автори',
@@ -12507,6 +12884,13 @@ const CustomizableRollListenerMod = (() => {
         support: 'Повідомляйте про проблеми на форумах Roll20 або в репозиторії GitHub.',
         wiki: 'Вікі-сторінка версії 1',
       },
+    },
+    welcome: {
+      body: "**Customizable Roll Listener {version}** встановлено. Він виконує команди чату, коли в чаті з'являється відповідний кидок або повідомлення. Створіть першого слухача кнопкою «{button}» або відкрийте роздатковий матеріал «Довідка».",
+    },
+    ready: {
+      body: '**Customizable Roll Listener {version}** готовий.',
+      hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
     },
   };
 
@@ -13422,7 +13806,8 @@ const CustomizableRollListenerMod = (() => {
         return true;
       }
       case 'enabled':
-      case 'listenToMods': {
+      case 'listenToMods':
+      case 'showReadyMessage': {
         const value = parseBoolean(raw);
         if (value === null) {
           return false;
@@ -13441,6 +13826,18 @@ const CustomizableRollListenerMod = (() => {
       default:
         return false;
     }
+  }
+
+  /**
+   * Returns a One-Click useroption's value for setConfigValue. Roll20 sends an
+   * unticked checkbox as an empty string, which means off.
+   *
+   * @param {string} key Setting key.
+   * @param {*} raw Value from globalconfig.
+   * @returns {*} Value to store.
+   */
+  function useroptionValue(key, raw) {
+    return CHECKBOX_USEROPTIONS.has(key) && toText(raw) === '' ? false : raw;
   }
 
   /**
@@ -13466,9 +13863,9 @@ const CustomizableRollListenerMod = (() => {
     // applied and only re-apply on change; otherwise chat changes would be
     // overwritten on every restart.
     const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
-    for (const key of ['speaker', 'listenToMods', 'language']) {
+    for (const key of USEROPTION_KEYS) {
       if (key in options && options[key] !== applied[key]) {
-        setConfigValue(key, options[key]);
+        setConfigValue(key, useroptionValue(key, options[key]));
         applied[key] = options[key];
       }
     }
@@ -13681,7 +14078,7 @@ const CustomizableRollListenerMod = (() => {
   const STYLE = {
     outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
     header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
-    h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.7em;letter-spacing:0.04em;`,
+    h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
     subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
     h2: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:18px 0 8px 0;font-size:1.25em;`,
     p: `color:${COLOR_TEXT};margin:6px 0;`,
@@ -13694,7 +14091,7 @@ const CustomizableRollListenerMod = (() => {
     link: `color:${COLOR_ACCENT};`,
     footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
     btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:${COLOR_BUTTON_DARK_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_DARK_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
     section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
   };
@@ -13711,6 +14108,19 @@ const CustomizableRollListenerMod = (() => {
     const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
     const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  /**
+   * Builds a handout's header: the title and a line of small print under it
+   * (both escaped). The Mod's icon is the handout's journal avatar, which
+   * Roll20 shows above the notes, so the header does not repeat it.
+   *
+   * @param {string} title Title text.
+   * @param {string} subtitle Small print.
+   * @returns {string} HTML string.
+   */
+  function handoutHeader(title, subtitle) {
+    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
   }
 
   /**
@@ -13768,6 +14178,21 @@ const CustomizableRollListenerMod = (() => {
     }
     const label = escapeAttr(locale.flagLabel || locale.name);
     return `<img src="${escapeAttr(url)}" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;" />`;
+  }
+
+  /**
+   * Builds the first cell of a Languages table row: the flag and code as a
+   * button that switches CRL to that language. The language in use is a
+   * primary button; the others are secondary ones.
+   *
+   * @param {object} locale Locale metadata.
+   * @param {string} current Locale code in use.
+   * @returns {string} HTML anchor.
+   */
+  function buildLocaleButton(locale, current) {
+    const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+    const command = `${COMMAND} config language ${locale.code}`;
+    return `<a href="${escapeAttr(command)}" style="${style}white-space:nowrap;">${localeFlag(locale)}${escapeHtml(locale.code)}</a>`;
   }
 
   /**
@@ -13841,7 +14266,7 @@ const CustomizableRollListenerMod = (() => {
       .map((name) => [code(`\${${name}}`), escapeHtml(t(`handout.placeholders.${name}`, lang))])
       .concat([[code('${field:key}'), escapeHtml(t('handout.placeholders.field', lang))]]);
 
-    const settings = ['enabled', 'speaker', 'listenToMods', 'language'].map((key) => [
+    const settings = SETTING_KEYS.map((key) => [
       code(key),
       escapeHtml(t(`settings.${key}.label`, lang)),
       escapeHtml(t(`settings.${key}.desc`, lang)),
@@ -13871,7 +14296,7 @@ const CustomizableRollListenerMod = (() => {
 
     const locales = SUPPORTED_LOCALES.map((c) => LOCALE_DEFINITIONS.find((d) => d.code === c)).map(
       (locale) => [
-        `${localeFlag(locale)}${code(locale.code)}`,
+        buildLocaleButton(locale, lang),
         escapeHtml(locale.name),
         escapeHtml(locale.nativeName || locale.name),
       ]
@@ -13879,10 +14304,7 @@ const CustomizableRollListenerMod = (() => {
     const { original, maintainer } = AUTHOR_LINKS;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">🎲 ${SCRIPT_NAME} 🎲</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `<p style="${STYLE.p}">${h('overview.body')}</p>`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
     ${section('examples', `${list(raw('examples.points'))}${pre(raw('examples.code')?.join?.('\n') || '')}`)}
@@ -13902,7 +14324,7 @@ const CustomizableRollListenerMod = (() => {
     ${section('storage', `<p style="${STYLE.p}">${h('storage.body', { character: STORE_CHARACTER_NAME })}</p>`)}
     ${section('upgrading', `${list(raw('upgrading.points'))}${table([t('handout.upgrading.colV1', lang), t('handout.upgrading.colV2', lang)], legacy)}`)}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')}</p><p style="${STYLE.p}">${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.wiki, t('handout.credits.wiki', lang))}</p>
@@ -13935,10 +14357,7 @@ const CustomizableRollListenerMod = (() => {
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">🎲 ${SCRIPT_NAME} 🎲</h1>
-      <p style="${STYLE.subtitle}">${escapeHtml(tr('deck.subtitle'))} • v${SCRIPT_VERSION}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}
     ${group('deck.listeners', 'deck.listenersDesc', [btn('menu', ''), btn('new', `new ${q('newName')}`), btn('edit', `show ${q('target')}`, true), btn('test', `test ${q('target')}`, true)])}
     ${group('deck.listening', 'deck.listeningDesc', [btn('turnOn', 'on'), btn('turnOff', 'off', true)])}
     ${group('deck.tools', 'deck.toolsDesc', [btn('inspect', 'inspect'), btn('inspectOff', 'inspect off', true), btn('settings', 'config', true), btn('rebuildJournal', 'journal', true), btn('help', 'help', true)])}
@@ -14327,7 +14746,7 @@ const CustomizableRollListenerMod = (() => {
    * @param {object} [vars] Interpolation variables.
    * @returns {string} Translated text.
    */
-  function tr$1(key, vars) {
+  function tr$2(key, vars) {
     return t(key, getConfig().language, vars);
   }
 
@@ -14441,7 +14860,7 @@ const CustomizableRollListenerMod = (() => {
   function describeRollLine(roll) {
     const dice = roll.dice
       .map((d) => {
-        const flags = [d.crit && tr$1('inspect.crit'), d.fumble && tr$1('inspect.fumble')]
+        const flags = [d.crit && tr$2('inspect.crit'), d.fumble && tr$2('inspect.fumble')]
           .filter(Boolean)
           .join(', ');
         const die = d.sides ? `d${d.sides}` : '?';
@@ -14452,16 +14871,16 @@ const CustomizableRollListenerMod = (() => {
     const label = roll.name ? `${roll.name}: ` : `$[[${roll.index}]] `;
     const parts = [`${label}${roll.expression || '?'} = ${roll.total ?? '?'}`];
     if (dice) {
-      parts.push(`${tr$1('inspect.dice')}: ${dice}`);
+      parts.push(`${tr$2('inspect.dice')}: ${dice}`);
     }
     if (roll.tableItems.length > 0) {
-      parts.push(`${tr$1('inspect.table')}: ${roll.tableItems.join(', ')}`);
+      parts.push(`${tr$2('inspect.table')}: ${roll.tableItems.join(', ')}`);
     }
     if (roll.hasTarget) {
-      parts.push(tr$1('inspect.target'));
+      parts.push(tr$2('inspect.target'));
     }
     if (roll.unkept) {
-      parts.push(tr$1('inspect.notKept'));
+      parts.push(tr$2('inspect.notKept'));
     }
     return parts.join(' • ');
   }
@@ -14475,61 +14894,61 @@ const CustomizableRollListenerMod = (() => {
    */
   function sendInspection(playerId, message) {
     const row = (label, value) =>
-      `<div><span style="color:${COLOR_MUTED}">${escapeHtml(label)}:</span> ${escapeHtml(value || tr$1('values.none'))}</div>`;
+      `<div><span style="color:${COLOR_MUTED}">${escapeHtml(label)}:</span> ${escapeHtml(value || tr$2('values.none'))}</div>`;
     const lines = [
-      row(tr$1('inspect.type'), message.type),
-      row(tr$1('inspect.who'), message.who),
-      row(tr$1('inspect.character'), message.character),
-      row(tr$1('inspect.player'), message.playerName || (message.playerId === 'API' ? 'API' : '')),
-      row(tr$1('inspect.template'), message.template),
+      row(tr$2('inspect.type'), message.type),
+      row(tr$2('inspect.who'), message.who),
+      row(tr$2('inspect.character'), message.character),
+      row(tr$2('inspect.player'), message.playerName || (message.playerId === 'API' ? 'API' : '')),
+      row(tr$2('inspect.template'), message.template),
     ];
-    lines.push(row(tr$1('inspect.keys'), (message.keys || []).join(', ')));
+    lines.push(row(tr$2('inspect.keys'), (message.keys || []).join(', ')));
     const fieldNames = Object.keys(message.fields);
     if (fieldNames.length > 0) {
       lines.push(
         row(
-          tr$1('inspect.fields'),
+          tr$2('inspect.fields'),
           fieldNames.map((k) => `${k}=${message.fields[k].slice(0, 40)}`).join(', ')
         )
       );
     }
     lines.push(
-      buildSectionLabel(tr$1('inspect.rolls')),
+      buildSectionLabel(tr$2('inspect.rolls')),
       message.rolls.length > 0
         ? buildCode(message.rolls.map(describeRollLine).join('\n'))
-        : `<div>${escapeHtml(tr$1('values.none'))}</div>`,
-      buildSectionLabel(tr$1('inspect.text')),
+        : `<div>${escapeHtml(tr$2('values.none'))}</div>`,
+      buildSectionLabel(tr$2('inspect.text')),
       buildCode(truncate(message.text)),
-      buildSectionLabel(tr$1('inspect.raw')),
+      buildSectionLabel(tr$2('inspect.raw')),
       buildCode(truncate(shortenDataUris(message.raw))),
-      buildSectionLabel(tr$1('inspect.listeners'))
+      buildSectionLabel(tr$2('inspect.listeners'))
     );
     const listeners = getListeners();
     if (listeners.length === 0) {
-      lines.push(`<div>${escapeHtml(tr$1('menu.noListeners'))}</div>`);
+      lines.push(`<div>${escapeHtml(tr$2('menu.noListeners'))}</div>`);
     }
     for (const { listener } of listeners) {
       const verdict = matchListener(listener, message);
       const mark = verdict.ok
-        ? `<span style="color:${COLOR_OK}">✔</span>`
-        : `<span style="color:${COLOR_OFF}">✘</span>`;
+        ? `<span style="color:${COLOR_SUCCESS}">✔</span>`
+        : `<span style="color:${COLOR_FAILURE}">✘</span>`;
       const why = verdict.ok
-        ? tr$1('inspect.matched', {
-            result: verdict.result ? tr$1(`results.${verdict.result}`) : '',
+        ? tr$2('inspect.matched', {
+            result: verdict.result ? tr$2(`results.${verdict.result}`) : '',
           })
-        : tr$1(`inspect.reasons.${verdict.reason}`);
+        : tr$2(`inspect.reasons.${verdict.reason}`);
       lines.push(
         `<div>${mark} <strong>${escapeHtml(listener.name)}</strong> — ${escapeHtml(why)}</div>`
       );
     }
-    const again = buildButton(tr$1('buttons.inspect'), `${COMMAND} inspect`);
+    const again = buildButton(tr$2('buttons.inspect'), `${COMMAND} inspect`);
     lines.push(`<div style="margin-top:4px">${again}</div>`);
-    whisper(playerId, tr$1('titles.inspect'), lines);
+    whisper(playerId, tr$2('titles.inspect'), lines);
     // Extra data (Beacon's roll objects and so on) goes in its own whisper to
     // keep each message a reasonable size.
     const extras = JSON.stringify(message.extras || {}, null, 1);
     if (extras !== '{}') {
-      whisper(playerId, tr$1('inspect.extras'), buildCode(truncate(extras)));
+      whisper(playerId, tr$2('inspect.extras'), buildCode(truncate(extras)));
     }
   }
 
@@ -14544,7 +14963,7 @@ const CustomizableRollListenerMod = (() => {
     listener.enabled = false;
     mirrorRules(id);
     resetFires(id);
-    const text = tr$1('messages.loopStopped', { name: listener.name });
+    const text = tr$2('messages.loopStopped', { name: listener.name });
     const gms = getGmPlayerIds();
     for (const gm of gms.length > 0 ? gms : [null]) {
       whisperWarning(gm, text);
@@ -14731,7 +15150,7 @@ const CustomizableRollListenerMod = (() => {
    * @param {object} [vars] Interpolation variables.
    * @returns {string} Translated text.
    */
-  function tr(key, vars) {
+  function tr$1(key, vars) {
     return t(key, getConfig().language, vars);
   }
 
@@ -14745,7 +15164,7 @@ const CustomizableRollListenerMod = (() => {
    */
   function fail(playerId, key, vars) {
     const hint = t(`hints.${key}`, getConfig().language, vars);
-    whisperError(playerId, tr(`errors.${key}`, vars), hint === `hints.${key}` ? '' : hint);
+    whisperError(playerId, tr$1(`errors.${key}`, vars), hint === `hints.${key}` ? '' : hint);
   }
 
   /**
@@ -14757,8 +15176,7 @@ const CustomizableRollListenerMod = (() => {
    * @returns {void}
    */
   function done(playerId, key, vars) {
-    const text = escapeHtml(tr(`messages.${key}`, vars));
-    whisper(playerId, SCRIPT_NAME, `<div>${text}</div>`);
+    whisperLine(playerId, escapeHtml(tr$1(`messages.${key}`, vars)));
   }
 
   /**
@@ -14778,7 +15196,7 @@ const CustomizableRollListenerMod = (() => {
    * @returns {string} Query.
    */
   function textQuery(promptKey) {
-    const prompt = queryText(tr(`prompts.${promptKey}`));
+    const prompt = queryText(tr$1(`prompts.${promptKey}`));
     return `?{${prompt}|}`;
   }
 
@@ -14791,7 +15209,7 @@ const CustomizableRollListenerMod = (() => {
    */
   function choiceQuery(promptKey, options) {
     const list = options.map(([label, value]) => `${queryText(label)},${value}`).join('|');
-    const prompt = queryText(tr(`prompts.${promptKey}`));
+    const prompt = queryText(tr$1(`prompts.${promptKey}`));
     return `?{${prompt}|${list}}`;
   }
 
@@ -15279,7 +15697,7 @@ const CustomizableRollListenerMod = (() => {
     if (Array.isArray(value)) {
       return listOr(value, ', ', 'values.any');
     }
-    return toText(value) || tr('values.any');
+    return toText(value) || tr$1('values.any');
   }
 
   /**
@@ -15291,7 +15709,7 @@ const CustomizableRollListenerMod = (() => {
    * @returns {string} Display text.
    */
   function listOr(items, separator, emptyKey) {
-    return items.length > 0 ? items.join(separator) : tr(emptyKey);
+    return items.length > 0 ? items.join(separator) : tr$1(emptyKey);
   }
 
   /**
@@ -15302,29 +15720,30 @@ const CustomizableRollListenerMod = (() => {
    */
   function formatDice(value) {
     if (value === 'auto') {
-      return tr('values.diceAuto');
+      return tr$1('values.diceAuto');
     }
-    return value === 'any' ? tr('values.diceAny') : `d${value}`;
+    return value === 'any' ? tr$1('values.diceAny') : `d${value}`;
   }
 
   // Display formats of the listener fields that need one.
   const FIELD_FORMATS = {
-    enabled: (value) => tr(value ? 'values.on' : 'values.off'),
-    stop: (value) => tr(value ? 'values.on' : 'values.off'),
-    regex: (value) => tr(value ? 'values.regex' : 'values.plain'),
+    enabled: (value) => tr$1(value ? 'values.on' : 'values.off'),
+    stop: (value) => tr$1(value ? 'values.on' : 'values.off'),
+    regex: (value) => tr$1(value ? 'values.regex' : 'values.plain'),
     text: (value) => listOr(value, ' && ', 'values.any'),
     fields: (value) => listOr(value, ' && ', 'values.any'),
     exclude: (value) => listOr(value, ' && ', 'values.none'),
     results: (value) =>
       listOr(
-        value.map((r) => tr(`results.${r}`)),
+        value.map((r) => tr$1(`results.${r}`)),
         ', ',
         'values.any'
       ),
     types: (value) => listOr(value, ', ', 'values.allButApi'),
     dice: formatDice,
-    cooldown: (value) => (value > 0 ? tr('values.seconds', { seconds: value }) : tr('values.off')),
-    speaker: (value) => tr(`values.speaker.${value}`),
+    cooldown: (value) =>
+      value > 0 ? tr$1('values.seconds', { seconds: value }) : tr$1('values.off'),
+    speaker: (value) => tr$1(`values.speaker.${value}`),
   };
 
   /**
@@ -15346,28 +15765,28 @@ const CustomizableRollListenerMod = (() => {
         return edit(
           'regex',
           choiceQuery('regex', [
-            [tr('values.plain'), 'off'],
-            [tr('values.regex'), 'on'],
+            [tr$1('values.plain'), 'off'],
+            [tr$1('values.regex'), 'on'],
           ])
         );
       case 'results':
         return edit(
           'results',
           choiceQuery('results', [
-            [tr('values.any'), '-'],
-            [tr('results.crit'), 'crit'],
-            [tr('results.fumble'), 'fumble'],
-            [tr('choices.critOrFumble'), 'crit fumble'],
-            [tr('results.success'), 'success'],
-            [tr('results.fail'), 'fail'],
+            [tr$1('values.any'), '-'],
+            [tr$1('results.crit'), 'crit'],
+            [tr$1('results.fumble'), 'fumble'],
+            [tr$1('choices.critOrFumble'), 'crit fumble'],
+            [tr$1('results.success'), 'success'],
+            [tr$1('results.fail'), 'fail'],
           ])
         );
       case 'dice':
         return edit(
           'dice',
           choiceQuery('dice', [
-            [tr('values.diceAuto'), 'auto'],
-            [tr('values.diceAny'), 'any'],
+            [tr$1('values.diceAuto'), 'auto'],
+            [tr$1('values.diceAny'), 'any'],
             ...[20, 100, 12, 10, 8, 6, 4].map((n) => [`d${n}`, String(n)]),
           ])
         );
@@ -15376,7 +15795,7 @@ const CustomizableRollListenerMod = (() => {
           'speaker',
           choiceQuery(
             'speaker',
-            LISTENER_SPEAKER_OPTIONS.map((value) => [tr(`values.speaker.${value}`), value])
+            LISTENER_SPEAKER_OPTIONS.map((value) => [tr$1(`values.speaker.${value}`), value])
           )
         );
       default:
@@ -15394,29 +15813,29 @@ const CustomizableRollListenerMod = (() => {
     const config = getConfig();
     const lines = [
       buildRow(
-        tr('menu.listening'),
+        tr$1('menu.listening'),
         buildSecondaryButton(
-          tr(config.enabled ? 'values.on' : 'values.off'),
+          tr$1(config.enabled ? 'values.on' : 'values.off'),
           `${COMMAND} ${config.enabled ? 'off' : 'on'}`
         )
       ),
-      buildSectionLabel(tr('menu.listeners')),
+      buildSectionLabel(tr$1('menu.listeners')),
     ];
     const listeners = getListeners();
     if (listeners.length === 0) {
-      lines.push(`<div style="color:${COLOR_MUTED}">${escapeHtml(tr('menu.noListeners'))}</div>`);
+      lines.push(`<div style="color:${COLOR_MUTED}">${escapeHtml(tr$1('menu.noListeners'))}</div>`);
     }
     for (const { id, listener } of listeners) {
-      const colour = listener.enabled ? COLOR_OK : COLOR_OFF;
+      const colour = listener.enabled ? COLOR_SUCCESS : COLOR_FAILURE;
       const label = `<span style="color:${colour}">●</span> ${escapeHtml(listener.name)}`;
       lines.push(
         [
           '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
           `<td>${label}</td>`,
           '<td style="text-align:right;white-space:nowrap">',
-          buildSecondaryButton(tr('buttons.edit'), `${COMMAND} show ${id}`),
+          buildSecondaryButton(tr$1('buttons.edit'), `${COMMAND} show ${id}`),
           buildSecondaryButton(
-            tr(listener.enabled ? 'buttons.disable' : 'buttons.enable'),
+            tr$1(listener.enabled ? 'buttons.disable' : 'buttons.enable'),
             `${COMMAND} ${listener.enabled ? 'disable' : 'enable'} ${id}`
           ),
           buildSecondaryButton('▲', `${COMMAND} up ${id}`),
@@ -15428,10 +15847,10 @@ const CustomizableRollListenerMod = (() => {
     lines.push(
       buildDivider(),
       [
-        buildButton(tr('buttons.new'), `${COMMAND} new ${textQuery('newName')}`),
-        buildButton(tr('buttons.inspect'), `${COMMAND} inspect`),
-        buildSecondaryButton(tr('buttons.settings'), `${COMMAND} config`),
-        buildSecondaryButton(tr('buttons.help'), `${COMMAND} help`),
+        buildButton(tr$1('buttons.new'), `${COMMAND} new ${textQuery('newName')}`),
+        buildButton(tr$1('buttons.inspect'), `${COMMAND} inspect`),
+        buildSecondaryButton(tr$1('buttons.settings'), `${COMMAND} config`),
+        buildSecondaryButton(tr$1('buttons.help'), `${COMMAND} help`),
       ].join('')
     );
     whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
@@ -15453,39 +15872,39 @@ const CustomizableRollListenerMod = (() => {
     const lines = [];
     for (const key of LISTENER_ROWS) {
       const value = escapeHtml(formatField(listener, key));
-      const button = buildSecondaryButton(tr('buttons.change'), changeCommand(id, listener, key));
-      lines.push(buildRow(tr(`fields.${key}`), `${value} ${button}`));
+      const button = buildSecondaryButton(tr$1('buttons.change'), changeCommand(id, listener, key));
+      lines.push(buildRow(tr$1(`fields.${key}`), `${value} ${button}`));
     }
     // Roll20 silently drops very long chat messages, so the card is sent in
     // two parts: the rules, then the commands and actions.
-    whisper(playerId, tr('titles.listener', { name: listener.name }), lines);
+    whisper(playerId, tr$1('titles.listener', { name: listener.name }), lines);
     lines.length = 0;
     const commands = getCommands(id);
     const link = getStoreLink();
     lines.push(
       commands
         ? buildCode(commands)
-        : `<div style="color:${COLOR_MUTED}">${escapeHtml(tr('menu.noCommands'))}</div>`,
+        : `<div style="color:${COLOR_MUTED}">${escapeHtml(tr$1('menu.noCommands'))}</div>`,
       [
         buildSecondaryButton(
-          tr('buttons.setCommands'),
+          tr$1('buttons.setCommands'),
           `${COMMAND} edit ${id} --commands ${textQuery('commands')}`
         ),
-        link ? buildSecondaryButton(tr('buttons.openJournal'), link) : '',
+        link ? buildSecondaryButton(tr$1('buttons.openJournal'), link) : '',
       ].join(''),
-      `<div style="font-size:0.85em;color:${COLOR_MUTED}">${escapeHtml(tr('menu.commandsHint'))}</div>`,
+      `<div style="font-size:0.85em;color:${COLOR_MUTED}">${escapeHtml(tr$1('menu.commandsHint'))}</div>`,
       buildDivider(),
       [
-        buildButton(tr('buttons.test'), `${COMMAND} test ${id}`),
+        buildButton(tr$1('buttons.test'), `${COMMAND} test ${id}`),
         buildSecondaryButton(
-          tr('buttons.rename'),
+          tr$1('buttons.rename'),
           `${COMMAND} edit ${id} --name ${textQuery('name')}`
         ),
-        buildSecondaryButton(tr('buttons.delete'), `${COMMAND} delete ${id}`),
-        buildSecondaryButton(tr('buttons.back'), COMMAND),
+        buildSecondaryButton(tr$1('buttons.delete'), `${COMMAND} delete ${id}`),
+        buildSecondaryButton(tr$1('buttons.back'), COMMAND),
       ].join('')
     );
-    whisper(playerId, tr('titles.listenerCommands', { name: listener.name }), lines);
+    whisper(playerId, tr$1('titles.listenerCommands', { name: listener.name }), lines);
   }
 
   /**
@@ -15498,47 +15917,52 @@ const CustomizableRollListenerMod = (() => {
     const config = getConfig();
     const row = (key, value, command) =>
       buildRow(
-        tr(`settings.${key}.label`),
-        `${escapeHtml(value)} ${buildSecondaryButton(tr('buttons.change'), command)}`
+        tr$1(`settings.${key}.label`),
+        `${escapeHtml(value)} ${buildSecondaryButton(tr$1('buttons.change'), command)}`
       );
     const lines = [
       row(
         'enabled',
-        tr(config.enabled ? 'values.on' : 'values.off'),
+        tr$1(config.enabled ? 'values.on' : 'values.off'),
         `${COMMAND} config enabled ${config.enabled ? 'off' : 'on'}`
       ),
       row(
         'speaker',
-        tr(`values.speaker.${config.speaker}`),
+        tr$1(`values.speaker.${config.speaker}`),
         `${COMMAND} config speaker ${choiceQuery(
           'speaker',
-          SPEAKER_OPTIONS.map((value) => [tr(`values.speaker.${value}`), value])
+          SPEAKER_OPTIONS.map((value) => [tr$1(`values.speaker.${value}`), value])
         )}`
       ),
       row(
         'listenToMods',
-        tr(config.listenToMods ? 'values.on' : 'values.off'),
+        tr$1(config.listenToMods ? 'values.on' : 'values.off'),
         `${COMMAND} config listenToMods ${config.listenToMods ? 'off' : 'on'}`
       ),
       row(
         'language',
         LOCALE_LABELS[config.language] || config.language,
-        `${COMMAND} config language ?{${queryText(tr('settings.language.label'))}|${SUPPORTED_LOCALES.join('|')}}`
+        `${COMMAND} config language ?{${queryText(tr$1('settings.language.label'))}|${SUPPORTED_LOCALES.join('|')}}`
+      ),
+      row(
+        'showReadyMessage',
+        tr$1(config.showReadyMessage ? 'values.on' : 'values.off'),
+        `${COMMAND} config showReadyMessage ${config.showReadyMessage ? 'off' : 'on'}`
       ),
     ];
-    for (const key of ['enabled', 'speaker', 'listenToMods', 'language']) {
-      const label = escapeHtml(tr(`settings.${key}.label`));
-      const desc = escapeHtml(tr(`settings.${key}.desc`));
+    for (const key of SETTING_KEYS) {
+      const label = escapeHtml(tr$1(`settings.${key}.label`));
+      const desc = escapeHtml(tr$1(`settings.${key}.desc`));
       lines.push(`<div style="font-size:0.8em;color:${COLOR_MUTED}">${label}: ${desc}</div>`);
     }
     lines.push(
       buildDivider(),
       [
-        buildSecondaryButton(tr('buttons.rebuildJournal'), `${COMMAND} journal`),
-        buildSecondaryButton(tr('buttons.back'), COMMAND),
+        buildSecondaryButton(tr$1('buttons.rebuildJournal'), `${COMMAND} journal`),
+        buildSecondaryButton(tr$1('buttons.back'), COMMAND),
       ].join('')
     );
-    whisper(playerId, tr('titles.settings'), lines);
+    whisper(playerId, tr$1('titles.settings'), lines);
   }
 
   /**
@@ -15566,16 +15990,16 @@ const CustomizableRollListenerMod = (() => {
     ];
     const lines = rows.map(([cmd, key]) => {
       const command = escapeHtml(`${COMMAND} ${cmd}`.trim());
-      const text = escapeHtml(tr(`help.${key}`));
+      const text = escapeHtml(tr$1(`help.${key}`));
       return `<div><code>${command}</code><br><span style="font-size:0.9em;color:${COLOR_MUTED}">${text}</span></div>`;
     });
     lines.push(
-      buildSectionLabel(tr('help.optionsTitle')),
-      `<div style="font-size:0.9em">${escapeHtml(tr('help.options'))}</div>`,
-      `<div style="font-size:0.9em;margin-top:3px">${escapeHtml(tr('help.placeholders'))}</div>`,
-      `<div style="font-size:0.9em;margin-top:3px">${escapeHtml(tr('help.handouts', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME }))}</div>`
+      buildSectionLabel(tr$1('help.optionsTitle')),
+      `<div style="font-size:0.9em">${escapeHtml(tr$1('help.options'))}</div>`,
+      `<div style="font-size:0.9em;margin-top:3px">${escapeHtml(tr$1('help.placeholders'))}</div>`,
+      `<div style="font-size:0.9em;margin-top:3px">${escapeHtml(tr$1('help.handouts', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME }))}</div>`
     );
-    whisper(playerId, tr('titles.help'), lines);
+    whisper(playerId, tr$1('titles.help'), lines);
   }
 
   // ---------------------------------------------------------------------------
@@ -15663,12 +16087,7 @@ const CustomizableRollListenerMod = (() => {
    * @returns {void}
    */
   function changeConfig(playerId, key, value) {
-    const keys = {
-      enabled: 'enabled',
-      speaker: 'speaker',
-      listentomods: 'listenToMods',
-      language: 'language',
-    };
+    const keys = Object.fromEntries(SETTING_KEYS.map((name) => [name.toLowerCase(), name]));
     const setting = keys[key.toLowerCase()];
     if (!setting) {
       fail(playerId, 'badSetting', { key, keys: Object.values(keys).join(', ') });
@@ -15677,7 +16096,7 @@ const CustomizableRollListenerMod = (() => {
     if (!value && setting === 'language') {
       whisper(
         playerId,
-        tr('titles.languages'),
+        tr$1('titles.languages'),
         SUPPORTED_LOCALES.map((code) =>
           buildSecondaryButton(LOCALE_LABELS[code], `${COMMAND} config language ${code}`)
         )
@@ -15851,7 +16270,7 @@ const CustomizableRollListenerMod = (() => {
   function commandTest(playerId, args, found) {
     const sent = testListener(found.id, found.listener, playerId);
     if (sent === 0) {
-      whisperWarning(playerId, tr('messages.noCommands', { name: found.listener.name }));
+      whisperWarning(playerId, tr$1('messages.noCommands', { name: found.listener.name }));
     } else {
       done(playerId, 'tested', { name: found.listener.name, count: sent });
     }
@@ -15867,10 +16286,13 @@ const CustomizableRollListenerMod = (() => {
    */
   function commandDelete(playerId, args, found) {
     if (!args.confirmed) {
-      const question = escapeHtml(tr('messages.confirmDelete', { name: found.listener.name }));
-      const yes = buildButton(tr('buttons.confirmDelete'), `${COMMAND} delete ${found.id} confirm`);
-      const back = buildSecondaryButton(tr('buttons.back'), `${COMMAND} show ${found.id}`);
-      whisper(playerId, tr('titles.confirm'), [
+      const question = escapeHtml(tr$1('messages.confirmDelete', { name: found.listener.name }));
+      const yes = buildButton(
+        tr$1('buttons.confirmDelete'),
+        `${COMMAND} delete ${found.id} confirm`
+      );
+      const back = buildSecondaryButton(tr$1('buttons.back'), `${COMMAND} show ${found.id}`);
+      whisper(playerId, tr$1('titles.confirm'), [
         `<div>${question}</div>`,
         `<div style="margin-top:4px">${yes}${back}</div>`,
       ]);
@@ -16018,6 +16440,136 @@ const CustomizableRollListenerMod = (() => {
     return true;
   }
 
+  // The welcome card (first install), the ready card (each sandbox start, when
+  // the GM turns on "Show the ready message at load") and the start-up notices.
+  // House pattern shared by MidNiteShadow7's Mods: the ready card is off by
+  // default and has Menu, Help, Settings and Hide-at-load buttons.
+
+  /**
+   * Translates a key in the active locale.
+   *
+   * @param {string} key Translation key.
+   * @param {object} [vars] Interpolation variables.
+   * @returns {string} Translated text.
+   */
+  function tr(key, vars) {
+    return t(key, getConfig().language, vars);
+  }
+
+  /**
+   * Translates a key and turns its **bold** parts into <strong>.
+   *
+   * @param {string} key Translation key.
+   * @param {object} [vars] Interpolation variables.
+   * @returns {string} HTML.
+   */
+  function rich(key, vars) {
+    return escapeHtml(tr(key, vars)).replaceAll(/\*\*([^*]{1,200})\*\*/g, '<strong>$1</strong>');
+  }
+
+  /**
+   * Returns a button that opens the Help handout, or runs `help` when the
+   * handout is missing.
+   *
+   * @returns {string} HTML anchor.
+   */
+  function helpButton() {
+    const handout = findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME })[0];
+    const target = handout ? `https://journal.roll20.net/handout/${handout.id}` : `${COMMAND} help`;
+    return buildSecondaryButton(tr('buttons.help'), target);
+  }
+
+  /**
+   * Builds the ready card's body.
+   *
+   * @returns {string[]} HTML parts.
+   */
+  function buildReadyBody() {
+    const parts = [`<div>${rich('ready.body', { version: SCRIPT_VERSION })}</div>`];
+    if (!getConfig().enabled) {
+      parts.push(buildNote(tr('messages.listeningOff')));
+    }
+    parts.push(
+      buildNote(tr('messages.readyHint', { count: getListeners().length })),
+      buildButtonGrid([
+        buildButton(tr('buttons.menu'), COMMAND),
+        helpButton(),
+        buildSecondaryButton(tr('buttons.settings'), `${COMMAND} config`),
+        buildSecondaryButton(tr('buttons.hideReady'), `${COMMAND} config showReadyMessage off`),
+      ])
+    );
+    return parts;
+  }
+
+  /**
+   * Builds the welcome card's body (first install only).
+   *
+   * @returns {string[]} HTML parts.
+   */
+  function buildWelcomeBody() {
+    return [
+      `<div>${rich('welcome.body', { version: SCRIPT_VERSION, button: tr('buttons.new') })}</div>`,
+      buildButtonGrid([
+        buildButton(tr('buttons.menu'), COMMAND),
+        buildButton(tr('buttons.new'), `${COMMAND} new ${textQuery('newName')}`),
+        helpButton(),
+        buildSecondaryButton(tr('buttons.settings'), `${COMMAND} config`),
+      ]),
+      buildNote(tr('ready.hint', { setting: tr('settings.showReadyMessage.label') })),
+    ];
+  }
+
+  /**
+   * Lists what start-up changed that the GM should know about: listeners
+   * upgraded from version 1, restored from their abilities, adopted or removed.
+   *
+   * @param {{upgraded: number, restored: number, adopted: number, removed: number}} counts
+   *        What syncListeners did.
+   * @param {number|null} migratedFrom 1 when a version 1 install was upgraded.
+   * @returns {string[]} One-line messages (HTML).
+   */
+  function buildStartNotices(counts, migratedFrom) {
+    const notices = [];
+    if (migratedFrom === 1 || counts.upgraded > 0) {
+      notices.push(['messages.upgraded', counts.upgraded]);
+    }
+    for (const key of ['restored', 'adopted', 'removed']) {
+      if (counts[key] > 0) {
+        notices.push([`messages.${key}`, counts[key]]);
+      }
+    }
+    return notices.map(([key, count]) => buildLine(escapeHtml(tr(key, { count }))));
+  }
+
+  /**
+   * Whispers the GM the welcome card on first install, or the ready card when
+   * the setting is on. Start-up notices go on that card, or on a card of their
+   * own when neither is shown. Call once from the ready handler, after the
+   * handouts are made (so the Help button can open the Help handout).
+   *
+   * @param {object} counts What syncListeners did.
+   * @param {number|null} migratedFrom 1 when a version 1 install was upgraded.
+   * @returns {'welcome'|'ready'|'notices'|''} Which card was sent.
+   */
+  function sendStartMessage(counts, migratedFrom) {
+    const s = getState();
+    const notices = buildStartNotices(counts, migratedFrom);
+    if (!s.notices.installed) {
+      s.notices.installed = true;
+      whisper(null, SCRIPT_NAME, [...buildWelcomeBody(), ...notices]);
+      return 'welcome';
+    }
+    if (getConfig().showReadyMessage) {
+      whisper(null, SCRIPT_NAME, [...buildReadyBody(), ...notices]);
+      return 'ready';
+    }
+    if (notices.length > 0) {
+      whisper(null, SCRIPT_NAME, notices);
+      return 'notices';
+    }
+    return '';
+  }
+
   let ready = false;
 
   /**
@@ -16098,7 +16650,8 @@ const CustomizableRollListenerMod = (() => {
 
   /**
    * Startup: migrate state, take on the store character, install handouts and
-   * greet the GM.
+   * greet the GM (welcome card on first install, ready card when the GM has
+   * turned it on, and any start-up notices).
    *
    * @returns {void}
    */
@@ -16113,30 +16666,7 @@ const CustomizableRollListenerMod = (() => {
 
     log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
 
-    const config = getConfig();
-    const lang = config.language;
-    const lines = [`<div><strong>${escapeHtml(t('titles.ready', lang))}</strong></div>`];
-    const note = (key, vars) =>
-      lines.push(`<div style="margin-top:3px">${escapeHtml(t(key, lang, vars))}</div>`);
-    if (migratedFrom === 1 || counts.upgraded > 0) {
-      note('messages.upgraded', { count: counts.upgraded });
-    }
-    if (counts.restored > 0) {
-      note('messages.restored', { count: counts.restored });
-    }
-    if (counts.adopted > 0) {
-      note('messages.adopted', { count: counts.adopted });
-    }
-    if (counts.removed > 0) {
-      note('messages.removed', { count: counts.removed });
-    }
-    if (!config.enabled) {
-      note('messages.listeningOff');
-    }
-    lines.push(
-      `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('messages.readyHint', lang, { count: getListeners().length }))}</div>`
-    );
-    whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
+    sendStartMessage(counts, migratedFrom);
     if (migratedFrom === 1 || counts.upgraded > 0) {
       showMainMenu(null);
     }

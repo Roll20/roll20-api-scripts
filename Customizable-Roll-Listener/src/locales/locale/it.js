@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener è pronto.',
     settings: 'Impostazioni CRL',
     languages: 'Scegli una lingua',
     help: 'Comandi CRL',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: 'Listener',
     turnOn: 'Ascolto attivo',
     turnOff: 'Ascolto disattivato',
+    hideReady: 'Nascondi al caricamento',
   },
   prompts: {
     newName: 'Nome del nuovo listener',
@@ -122,6 +122,10 @@ const TRANSLATION = {
     language: {
       label: 'Lingua',
       desc: 'Lingua di menu, messaggi e dispense.',
+    },
+    showReadyMessage: {
+      label: 'Mostra il messaggio di pronto al caricamento',
+      desc: "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
     },
   },
   inspect: {
@@ -450,6 +454,7 @@ const TRANSLATION = {
       colCode: 'Codice',
       colName: 'Lingua',
       colNative: 'Nome originale',
+      switch: 'Fai clic su un codice per passare a quella lingua.',
     },
     credits: {
       heading: 'Riconoscimenti',
@@ -458,6 +463,13 @@ const TRANSLATION = {
       support: 'Segnala i problemi sui forum di Roll20 o nel repository GitHub.',
       wiki: 'Pagina wiki della versione 1',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** è installato. Esegue comandi di chat quando in chat compare un tiro o un messaggio corrispondente. Crea il tuo primo listener con {button}, oppure apri la dispensa di aiuto.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** è pronto.',
+    hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
   },
 };
 

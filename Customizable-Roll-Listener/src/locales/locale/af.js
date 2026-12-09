@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener is gereed.',
     settings: 'CRL-instellings',
     languages: "Kies 'n taal",
     help: 'CRL-bevele',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: 'Luisteraars',
     turnOn: 'Luister aan',
     turnOff: 'Luister af',
+    hideReady: 'Versteek by laai',
   },
   prompts: {
     newName: 'Naam vir die nuwe luisteraar',
@@ -121,6 +121,10 @@ const TRANSLATION = {
     language: {
       label: 'Taal',
       desc: 'Taal vir kieslyste, boodskappe en uitdeelstukke.',
+    },
+    showReadyMessage: {
+      label: 'Wys die gereed-boodskap by laai',
+      desc: "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
     },
   },
   inspect: {
@@ -449,6 +453,7 @@ const TRANSLATION = {
       colCode: 'Kode',
       colName: 'Taal',
       colNative: 'Inheemse naam',
+      switch: "Klik op 'n kode om na daardie taal oor te skakel.",
     },
     credits: {
       heading: 'Erkennings',
@@ -457,6 +462,13 @@ const TRANSLATION = {
       support: 'Rapporteer probleme op die Roll20-forums of die GitHub-bewaarplek.',
       wiki: 'Weergawe 1-wikibladsy',
     },
+  },
+  welcome: {
+    body: "**Customizable Roll Listener {version}** is geïnstalleer. Dit voer kletsopdragte uit wanneer 'n passende gooi of boodskap in die klets verskyn. Maak jou eerste luisteraar met {button}, of maak die Hulp-uitdeelstuk oop.",
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** is gereed.',
+    hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
   },
 };
 

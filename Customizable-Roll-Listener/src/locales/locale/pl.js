@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener jest gotowy.',
     settings: 'Ustawienia CRL',
     languages: 'Wybierz język',
     help: 'Polecenia CRL',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: 'Listenery',
     turnOn: 'Nasłuchiwanie wł.',
     turnOff: 'Nasłuchiwanie wył.',
+    hideReady: 'Ukryj przy wczytaniu',
   },
   prompts: {
     newName: 'Nazwa nowego listenera',
@@ -122,6 +122,10 @@ const TRANSLATION = {
     language: {
       label: 'Język',
       desc: 'Język menu, komunikatów i notatek.',
+    },
+    showReadyMessage: {
+      label: 'Pokazuj komunikat gotowości przy wczytaniu',
+      desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
     },
   },
   inspect: {
@@ -450,6 +454,7 @@ const TRANSLATION = {
       colCode: 'Kod',
       colName: 'Język',
       colNative: 'Nazwa oryginalna',
+      switch: 'Kliknij kod, aby przełączyć na ten język.',
     },
     credits: {
       heading: 'Autorzy',
@@ -458,6 +463,13 @@ const TRANSLATION = {
       support: 'Zgłaszaj problemy na forach Roll20 lub w repozytorium GitHub.',
       wiki: 'Strona wiki wersji 1',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** jest zainstalowany. Uruchamia polecenia czatu, gdy na czacie pojawi się pasujący rzut lub wiadomość. Utwórz pierwszego listenera przyciskiem {button} albo otwórz materiał Pomoc.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** jest gotowy.',
+    hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
   },
 };
 

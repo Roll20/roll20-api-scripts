@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener is klaar.',
     settings: 'CRL-instellingen',
     languages: 'Kies een taal',
     help: 'CRL-commando’s',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: 'Luisteraars',
     turnOn: 'Luisteren aan',
     turnOff: 'Luisteren uit',
+    hideReady: 'Verbergen bij laden',
   },
   prompts: {
     newName: 'Naam voor de nieuwe luisteraar',
@@ -122,6 +122,10 @@ const TRANSLATION = {
     language: {
       label: 'Taal',
       desc: 'Taal voor menu’s, berichten en handouts.',
+    },
+    showReadyMessage: {
+      label: 'Klaar-bericht tonen bij laden',
+      desc: 'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
     },
   },
   inspect: {
@@ -453,6 +457,7 @@ const TRANSLATION = {
       colCode: 'Taalcode',
       colName: 'Taal',
       colNative: 'Naam in eigen taal',
+      switch: 'Klik op een code om naar die taal over te schakelen.',
     },
     credits: {
       heading: 'Met dank aan',
@@ -461,6 +466,13 @@ const TRANSLATION = {
       support: 'Meld problemen op de Roll20-forums of in de GitHub-repository.',
       wiki: 'Wikipagina van versie 1',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** is geïnstalleerd. Het voert chatopdrachten uit wanneer er een passende worp of passend bericht in de chat verschijnt. Maak je eerste luisteraar met {button}, of open het Help-handout.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** is klaar.',
+    hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
   },
 };
 

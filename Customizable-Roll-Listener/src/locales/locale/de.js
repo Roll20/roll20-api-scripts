@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener ist bereit.',
     settings: 'CRL-Einstellungen',
     languages: 'Sprache wählen',
     help: 'CRL-Befehle',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: 'Listener',
     turnOn: 'Lauschen an',
     turnOff: 'Lauschen aus',
+    hideReady: 'Beim Laden ausblenden',
   },
   prompts: {
     newName: 'Name des neuen Listeners',
@@ -121,6 +121,10 @@ const TRANSLATION = {
     language: {
       label: 'Sprache',
       desc: 'Sprache für Menüs, Meldungen und Handouts.',
+    },
+    showReadyMessage: {
+      label: 'Bereit-Meldung beim Laden zeigen',
+      desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
     },
   },
   inspect: {
@@ -451,6 +455,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Sprache',
       colNative: 'Eigenname',
+      switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
     },
     credits: {
       heading: 'Mitwirkende',
@@ -459,6 +464,13 @@ const TRANSLATION = {
       support: 'Melde Probleme in den Roll20-Foren oder im GitHub-Repository.',
       wiki: 'Wiki-Seite zu Version 1',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** ist installiert. Er führt Chatbefehle aus, wenn ein passender Wurf oder eine passende Nachricht im Chat erscheint. Lege deinen ersten Listener mit „{button}“ an oder öffne das Hilfe-Handout.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** ist bereit.',
+    hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
   },
 };
 

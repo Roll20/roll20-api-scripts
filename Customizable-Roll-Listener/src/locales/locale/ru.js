@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener готов к работе.',
     settings: 'Настройки CRL',
     languages: 'Выбор языка',
     help: 'Команды CRL',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: 'Слушатели',
     turnOn: 'Прослушивание вкл.',
     turnOff: 'Прослушивание выкл.',
+    hideReady: 'Скрыть при загрузке',
   },
   prompts: {
     newName: 'Имя нового слушателя',
@@ -122,6 +122,10 @@ const TRANSLATION = {
     language: {
       label: 'Язык',
       desc: 'Язык меню, сообщений и раздаточных материалов.',
+    },
+    showReadyMessage: {
+      label: 'Показывать сообщение о готовности при загрузке',
+      desc: 'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
     },
   },
   inspect: {
@@ -451,6 +455,7 @@ const TRANSLATION = {
       colCode: 'Код',
       colName: 'Язык',
       colNative: 'Самоназвание',
+      switch: 'Нажмите на код, чтобы переключиться на этот язык.',
     },
     credits: {
       heading: 'Авторы',
@@ -459,6 +464,13 @@ const TRANSLATION = {
       support: 'Сообщайте о проблемах на форумах Roll20 или в репозитории GitHub.',
       wiki: 'Вики-страница версии 1',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** установлен. Он выполняет команды чата, когда в чате появляется подходящий бросок или сообщение. Создайте первого слушателя кнопкой «{button}» или откройте раздаточный материал «Справка».',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** готов.',
+    hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
   },
 };
 

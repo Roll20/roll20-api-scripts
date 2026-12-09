@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener està a punt.',
     settings: 'Configuració de CRL',
     languages: 'Tria un idioma',
     help: 'Ordres de CRL',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: 'Oients',
     turnOn: 'Escolta activada',
     turnOff: 'Escolta desactivada',
+    hideReady: 'Amaga en carregar',
   },
   prompts: {
     newName: 'Nom del nou oient',
@@ -123,6 +123,10 @@ const TRANSLATION = {
     language: {
       label: 'Idioma',
       desc: 'Idioma dels menús, missatges i documents.',
+    },
+    showReadyMessage: {
+      label: 'Mostra el missatge de preparat en carregar',
+      desc: "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
     },
   },
   inspect: {
@@ -452,6 +456,7 @@ const TRANSLATION = {
       colCode: 'Codi',
       colName: 'Idioma',
       colNative: 'Nom natiu',
+      switch: 'Fes clic en un codi per canviar a aquella llengua.',
     },
     credits: {
       heading: 'Crèdits',
@@ -460,6 +465,13 @@ const TRANSLATION = {
       support: 'Informa dels problemes als fòrums de Roll20 o al repositori de GitHub.',
       wiki: 'Pàgina wiki de la versió 1',
     },
+  },
+  welcome: {
+    body: "**Customizable Roll Listener {version}** està instal·lat. Executa ordres de xat quan apareix al xat una tirada o un missatge que hi coincideix. Crea el primer oient amb {button}, o obre el document d'ajuda.",
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** està a punt.',
+    hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
   },
 };
 

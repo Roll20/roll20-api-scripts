@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener hazır.',
     settings: 'CRL Ayarları',
     languages: 'Dil Seçin',
     help: 'CRL Komutları',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: 'Dinleyiciler',
     turnOn: 'Dinleme Açık',
     turnOff: 'Dinleme Kapalı',
+    hideReady: 'Yüklemede gizle',
   },
   prompts: {
     newName: 'Yeni dinleyicinin adı',
@@ -121,6 +121,10 @@ const TRANSLATION = {
     language: {
       label: 'Dil',
       desc: 'Menüler, mesajlar ve belgeler için dil.',
+    },
+    showReadyMessage: {
+      label: 'Yüklemede hazır mesajını göster',
+      desc: "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
     },
   },
   inspect: {
@@ -450,6 +454,7 @@ const TRANSLATION = {
       colCode: 'Kod',
       colName: 'Dil',
       colNative: 'Yerel adı',
+      switch: 'O dile geçmek için bir koda tıklayın.',
     },
     credits: {
       heading: 'Emeği Geçenler',
@@ -458,6 +463,13 @@ const TRANSLATION = {
       support: 'Sorunları Roll20 forumlarında veya GitHub deposunda bildirin.',
       wiki: 'Sürüm 1 wiki sayfası',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** kuruldu. Sohbette eşleşen bir zar atışı ya da mesaj göründüğünde sohbet komutlarını çalıştırır. İlk dinleyicinizi {button} ile oluşturun ya da Yardım belgesini açın.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** hazır.',
+    hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
   },
 };
 

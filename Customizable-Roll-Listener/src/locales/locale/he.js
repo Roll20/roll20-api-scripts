@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener מוכן.',
     settings: 'הגדרות CRL',
     languages: 'בחירת שפה',
     help: 'פקודות CRL',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: 'מאזינים',
     turnOn: 'האזנה פעילה',
     turnOff: 'האזנה כבויה',
+    hideReady: 'הסתר בטעינה',
   },
   prompts: {
     newName: 'שם המאזין החדש',
@@ -121,6 +121,10 @@ const TRANSLATION = {
     language: {
       label: 'שפה',
       desc: 'השפה של התפריטים, ההודעות ודפי המידע.',
+    },
+    showReadyMessage: {
+      label: 'הצג את הודעת המוכנות בטעינה',
+      desc: 'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
     },
   },
   inspect: {
@@ -442,6 +446,7 @@ const TRANSLATION = {
       colCode: 'קוד',
       colName: 'שפה',
       colNative: 'שם מקורי',
+      switch: 'לחצו על קוד כדי לעבור לשפה זו.',
     },
     credits: {
       heading: 'קרדיטים',
@@ -450,6 +455,13 @@ const TRANSLATION = {
       support: 'דווחו על בעיות בפורומים של Roll20 או במאגר ב-GitHub.',
       wiki: 'דף הוויקי של גרסה 1',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** הותקן. הוא מריץ פקודות צ\'אט כשמופיעים בצ\'אט הטלה או הודעה מתאימים. צרו את המאזין הראשון שלכם עם "{button}", או פתחו את דף העזרה.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** מוכן.',
+    hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
   },
 };
 

@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener är redo.',
     settings: 'CRL-inställningar',
     languages: 'Välj språk',
     help: 'CRL-kommandon',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: 'Lyssnare',
     turnOn: 'Lyssning på',
     turnOff: 'Lyssning av',
+    hideReady: 'Dölj vid laddning',
   },
   prompts: {
     newName: 'Namn på den nya lyssnaren',
@@ -121,6 +121,10 @@ const TRANSLATION = {
     language: {
       label: 'Språk',
       desc: 'Språk för menyer, meddelanden och handouts.',
+    },
+    showReadyMessage: {
+      label: 'Visa klar-meddelandet vid laddning',
+      desc: 'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
     },
   },
   inspect: {
@@ -446,6 +450,7 @@ const TRANSLATION = {
       colCode: 'Kod',
       colName: 'Språk',
       colNative: 'Eget namn',
+      switch: 'Klicka på en kod för att byta till det språket.',
     },
     credits: {
       heading: 'Tack till',
@@ -454,6 +459,13 @@ const TRANSLATION = {
       support: 'Rapportera problem på Roll20-forumen eller i GitHub-repot.',
       wiki: 'Wikisida för version 1',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** är installerat. Det kör chattkommandon när ett matchande slag eller meddelande dyker upp i chatten. Skapa din första lyssnare med {button}, eller öppna Hjälp-utdelningen.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** är redo.',
+    hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
   },
 };
 

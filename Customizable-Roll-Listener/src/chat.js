@@ -1,9 +1,14 @@
+// Chat output in the house style shared by MidNiteShadow7's Mods: cards
+// with the Mod's icon in the header, one-line messages, buttons and the
+// warning and error boxes. Every message sets its own background and text
+// colour, so it reads the same in Roll20's light and dark themes.
+
 import {
   COLOR_ACCENT,
   COLOR_BORDER,
+  COLOR_BUTTON_ALT_BG,
+  COLOR_BUTTON_ALT_BORDER,
   COLOR_BUTTON_BG,
-  COLOR_BUTTON_DARK_BG,
-  COLOR_BUTTON_DARK_BORDER,
   COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
   COLOR_CARD_BG_TOP,
@@ -17,6 +22,7 @@ import {
   COLOR_WARNING_BG,
   COLOR_WARNING_BORDER,
   COLOR_WARNING_TEXT,
+  HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
 import { escapeAttr, escapeHtml } from './utils.js';
@@ -48,39 +54,68 @@ const CHAT_HEADER_STYLE = [
 
 const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
+// The Mod's icon at the left of every card header (house style).
+const CHAT_ICON_STYLE =
+  'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+// A one-line message (a confirmation, a short notice): a small box with its
+// own background and text colour.
+const LINE_STYLE = [
+  `border:1px solid ${COLOR_BORDER}`,
+  `border-left:3px solid ${COLOR_ACCENT}`,
+  'border-radius:3px',
+  'padding:3px 6px',
+  'margin:2px 0',
+  `background:${COLOR_CARD_BG_BOTTOM}`,
+  `color:${COLOR_TEXT}`,
+  'font-size:0.92em',
+].join(';');
+
+// How a button sits in a line of text, and how it fills a cell of a button grid.
+const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+
 const BUTTON_STYLE = [
   `background:${COLOR_BUTTON_BG}`,
   `color:${COLOR_BUTTON_TEXT}`,
+  // Same width of border as the secondary button, so both are the same height.
+  `border:1px solid ${COLOR_BUTTON_BG}`,
   'padding:2px 7px',
   'border-radius:3px',
   'text-decoration:none',
   'font-size:0.9em',
-  'display:inline-block',
-  'margin:1px 2px',
+  BUTTON_INLINE_LAYOUT,
 ].join(';');
 
 const BUTTON_SECONDARY_STYLE = [
-  `background:${COLOR_BUTTON_DARK_BG}`,
+  `background:${COLOR_BUTTON_ALT_BG}`,
   `color:${COLOR_TEXT}`,
-  `border:1px solid ${COLOR_BUTTON_DARK_BORDER}`,
+  `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
   'padding:2px 7px',
   'border-radius:3px',
   'text-decoration:none',
   'font-size:0.9em',
-  'display:inline-block',
-  'margin:1px 2px',
+  BUTTON_INLINE_LAYOUT,
 ].join(';');
 
+// Matches the section headings of the Command Deck handout.
 const SECTION_LABEL_STYLE = [
-  `color:${COLOR_MUTED}`,
-  'font-size:0.8em',
-  'text-transform:uppercase',
-  'letter-spacing:0.08em',
-  'margin-top:4px',
-  'margin-bottom:2px',
+  `background:${COLOR_HEADER_BG}`,
+  `color:${COLOR_ACCENT}`,
+  `border-left:3px solid ${COLOR_ACCENT}`,
+  'padding:2px 8px',
+  'font-variant:small-caps',
+  'font-weight:bold',
+  'letter-spacing:0.05em',
+  'margin:8px 0 3px 0',
 ].join(';');
 
-const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
+// Small print under an item or at the foot of a card.
+const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
+
+const BOX_STYLE = 'padding:4px 8px;border-radius:4px;font-size:0.95em';
 
 /**
  * Returns the whisper target for a player, falling back to all GMs.
@@ -111,6 +146,19 @@ export function oneLine(html) {
 }
 
 /**
+ * Whispers HTML to a player, or to every GM when no player is given.
+ *
+ * @param {string|null} playerId Roll20 player ID.
+ * @param {string} html Chat HTML.
+ * @returns {void}
+ */
+function whisperHtml(playerId, html) {
+  sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${oneLine(html)}`, null, {
+    noarchive: true,
+  });
+}
+
+/**
  * Sends a styled card whispered to a player, or to every GM when no player is given.
  *
  * @param {string|null} playerId Roll20 player ID.
@@ -120,9 +168,18 @@ export function oneLine(html) {
  */
 export function whisper(playerId, title, content) {
   const body = Array.isArray(content) ? content.join('') : content;
-  sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${oneLine(buildCard(title, body))}`, null, {
-    noarchive: true,
-  });
+  whisperHtml(playerId, buildCard(title, body));
+}
+
+/**
+ * Sends a one-line message whispered to a player (or every GM).
+ *
+ * @param {string|null} playerId Roll20 player ID.
+ * @param {string} html Trusted HTML.
+ * @returns {void}
+ */
+export function whisperLine(playerId, html) {
+  whisperHtml(playerId, buildLine(html));
 }
 
 /**
@@ -144,18 +201,8 @@ export function broadcast(title, body) {
  * @returns {void}
  */
 export function whisperWarning(playerId, message) {
-  const style = [
-    `background:${COLOR_WARNING_BG}`,
-    `color:${COLOR_WARNING_TEXT}`,
-    `border:1px solid ${COLOR_WARNING_BORDER}`,
-    'padding:4px 8px',
-    'border-radius:4px',
-    'font-size:0.95em',
-  ].join(';');
-  const html = `<div style="${style}">${escapeHtml(message)}</div>`;
-  sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${oneLine(html)}`, null, {
-    noarchive: true,
-  });
+  const style = `background:${COLOR_WARNING_BG};color:${COLOR_WARNING_TEXT};border:1px solid ${COLOR_WARNING_BORDER};${BOX_STYLE}`;
+  whisperHtml(playerId, `<div style="${style}">${escapeHtml(message)}</div>`);
 }
 
 /**
@@ -167,37 +214,44 @@ export function whisperWarning(playerId, message) {
  * @returns {void}
  */
 export function whisperError(playerId, message, hint) {
-  const style = [
-    `background:${COLOR_ERROR_BG}`,
-    `color:${COLOR_ERROR_TEXT}`,
-    `border:1px solid ${COLOR_ERROR_BORDER}`,
-    'padding:4px 8px',
-    'border-radius:4px',
-    'font-size:0.95em',
-  ].join(';');
+  const style = `background:${COLOR_ERROR_BG};color:${COLOR_ERROR_TEXT};border:1px solid ${COLOR_ERROR_BORDER};${BOX_STYLE}`;
   const hintHtml = hint
     ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
     : '';
-  const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
-  sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${oneLine(html)}`, null, {
-    noarchive: true,
-  });
+  whisperHtml(
+    playerId,
+    `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`
+  );
 }
 
 /**
- * Builds a styled chat card.
+ * Builds a styled chat card, with the Mod's icon before the title.
  *
  * @param {string} title Header text (escaped).
  * @param {string} body Body HTML (trusted).
  * @returns {string} HTML string.
  */
 export function buildCard(title, body) {
+  const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
   return [
     `<div style="${CHAT_CARD_STYLE}">`,
-    `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
+    `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
     `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
     '</div>',
   ].join('');
+}
+
+/**
+ * Builds a one-line message: a small box with its own colours, for a line
+ * that does not need a whole card.
+ *
+ * @param {string} html Trusted HTML.
+ * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
+ * @returns {string} HTML string.
+ */
+export function buildLine(html, extraStyle = '') {
+  const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+  return `<div style="${style}">${html}</div>`;
 }
 
 /**
@@ -220,6 +274,44 @@ export function buildButton(label, command) {
  */
 export function buildSecondaryButton(label, command) {
   return `<a href="${escapeAttr(command)}" style="${BUTTON_SECONDARY_STYLE}">${escapeHtml(label)}</a>`;
+}
+
+/**
+ * Lays buttons out in equal columns, each button filling its cell. A button
+ * left over on the last row takes the whole row.
+ *
+ * @param {string[]} buttons Button HTML; empty items are skipped.
+ * @param {number} [columns=2] Buttons per row.
+ * @returns {string} HTML table, or an empty string when there are no buttons.
+ */
+export function buildButtonGrid(buttons, columns = 2) {
+  const list = buttons.filter(Boolean);
+  if (list.length === 0) {
+    return '';
+  }
+  const width = Math.floor(100 / columns);
+  const rows = [];
+  for (let i = 0; i < list.length; i += columns) {
+    const row = list.slice(i, i + columns);
+    const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
+    const cellWidth = span ? 100 : width;
+    const cells = row.map((button) => {
+      const filled = button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT);
+      return `<td${span} style="width:${cellWidth}%;padding:2px">${filled}</td>`;
+    });
+    rows.push(`<tr>${cells.join('')}</tr>`);
+  }
+  return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+}
+
+/**
+ * Builds a line of small print.
+ *
+ * @param {string} text Text (escaped).
+ * @returns {string} HTML string.
+ */
+export function buildNote(text) {
+  return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
 }
 
 /**
@@ -250,9 +342,9 @@ export function buildDivider() {
  */
 export function buildRow(label, valueHtml) {
   return [
-    '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-    `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em">${escapeHtml(label)}</td>`,
-    `<td style="text-align:right;width:50%">${valueHtml}</td>`,
+    '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
+    `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+    `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
     '</tr></table>',
   ].join('');
 }
@@ -264,7 +356,6 @@ export function buildRow(label, valueHtml) {
  * @returns {string} HTML string.
  */
 export function buildCode(text) {
-  const style =
-    'font-family:monospace;font-size:0.85em;white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,0.25);padding:3px 5px;border-radius:3px;margin:2px 0';
+  const style = `font-family:monospace;font-size:0.85em;white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,0.25);color:${COLOR_TEXT};padding:3px 5px;border-radius:3px;margin:2px 0`;
   return `<div style="${style}">${escapeHtml(text).replaceAll(/\r?\n/g, '<br>')}</div>`;
 }

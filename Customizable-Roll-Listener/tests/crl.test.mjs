@@ -75,9 +75,97 @@ test('startup creates the store character, handouts and greets the GM', () => {
     'Customizable Roll Listener - Command Deck',
     'Customizable Roll Listener - Help',
   ]);
-  assert.match(game.chat[0].text, /Customizable Roll Listener is ready/);
+  assert.match(game.chat[0].text, /Customizable Roll Listener 2\.\d+\.\d+<\/strong> is installed/);
+  assert.match(game.chat[0].text, /href="!crl new /);
+  assert.match(game.chat[0].text, /Show the ready message at load/);
+  assert.equal(game.crlState().notices.installed, true);
   assert.ok(game.logs.some((l) => l.includes(`-=> Customizable Roll Listener v${VERSION}`)));
   assertNoRawKeys(game);
+});
+
+/** State of a game that has started once before. */
+function installedState(config = {}) {
+  return { CRL: { schemaVersion: 2, config, notices: { installed: true } } };
+}
+
+test('a later start is quiet unless the ready message is turned on', () => {
+  const quiet = createSandbox({ state: installedState() });
+  quiet.ready();
+  same(quiet.chat.length, 0);
+
+  const loud = createSandbox({ state: installedState({ showReadyMessage: true }) });
+  loud.ready();
+  assert.equal(loud.chat.length, 1);
+  assert.match(loud.chat[0].text, /Customizable Roll Listener 2\.\d+\.\d+<\/strong> is ready/);
+  assert.match(loud.chat[0].text, /href="!crl config showReadyMessage off"/);
+  assert.match(loud.chat[0].text, /Hide at load/);
+  assertNoRawKeys(loud);
+});
+
+test('the ready message setting: command, One-Click checkbox and Hide at load', () => {
+  const game = start();
+  game.command('!crl config showReadyMessage on');
+  assert.equal(game.crlState().config.showReadyMessage, true);
+  game.command('!crl config showReadyMessage off');
+  assert.equal(game.crlState().config.showReadyMessage, false);
+
+  const ticked = createSandbox({
+    state: installedState(),
+    globalconfig: { crl: { showReadyMessage: 'true' } },
+  });
+  ticked.ready();
+  assert.equal(ticked.crlState().config.showReadyMessage, true);
+  assert.match(ticked.chat[0].text, /is ready/);
+
+  const unticked = createSandbox({
+    state: installedState({ showReadyMessage: true }),
+    globalconfig: { crl: { showReadyMessage: '' } },
+  });
+  unticked.ready();
+  assert.equal(unticked.crlState().config.showReadyMessage, false);
+  same(unticked.chat.length, 0);
+});
+
+test('every chat message and handout sets its own background and text colour (light and dark themes)', () => {
+  const game = createSandbox();
+  game.ready();
+  game.command('!crl');
+  game.command('!crl config');
+  game.command('!crl config showReadyMessage on');
+  game.command('!crl new Crit --results crit --commands /em Crit!');
+  game.command('!crl nosuchcommand');
+  game.command('!crl help');
+  rollAttack(game, 20);
+  const html = game.chat
+    .filter((c) => /^\/w /.test(String(c.text)))
+    .map((c) => String(c.text).replace(/^\/w (gm|"[^"]*") /, ''));
+  for (const h of game.ofType('handout')) {
+    html.push(h.attrs.notes);
+  }
+  assert.ok(html.length > 6, `${html.length} messages`);
+  for (const text of html) {
+    const first = /^\s*<(div|table)\b[^>]*style="([^"]*)"/.exec(text);
+    assert.ok(first, `starts with a styled box: ${text.slice(0, 80)}`);
+    assert.match(first[2], /background(-color)?:/, text.slice(0, 120));
+    assert.match(first[2], /(^|;)color:/, text.slice(0, 120));
+  }
+});
+
+test('the Help handout lists every language with a button that switches to it', () => {
+  const game = start();
+  const help = () =>
+    game.ofType('handout').find((h) => h.attrs.name === 'Customizable Roll Listener - Help').attrs
+      .notes;
+  const codes = JSON.parse(
+    readFileSync(new URL('../script.json', import.meta.url), 'utf8')
+  ).useroptions.find((o) => o.name === 'language').options;
+  for (const code of codes) {
+    assert.ok(help().includes(`href="!crl config language ${code}"`), code);
+  }
+  assert.match(help(), /Click a code to switch to that language\./);
+  game.command('!crl config language fr');
+  assert.equal(game.crlState().config.language, 'fr');
+  assert.ok(help().includes('href="!crl config language en-US"'));
 });
 
 test('upgrades a version 1 game: state, abilities and their JSON rules', () => {

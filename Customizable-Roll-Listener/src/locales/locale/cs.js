@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener je připraven.',
     settings: 'Nastavení CRL',
     languages: 'Vyberte jazyk',
     help: 'Příkazy CRL',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: 'Posluchači',
     turnOn: 'Naslouchání zapnuto',
     turnOff: 'Naslouchání vypnuto',
+    hideReady: 'Skrýt při načtení',
   },
   prompts: {
     newName: 'Název nového posluchače',
@@ -121,6 +121,10 @@ const TRANSLATION = {
     language: {
       label: 'Jazyk',
       desc: 'Jazyk nabídek, zpráv a podkladů.',
+    },
+    showReadyMessage: {
+      label: 'Zobrazit zprávu o připravenosti při načtení',
+      desc: 'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
     },
   },
   inspect: {
@@ -446,6 +450,7 @@ const TRANSLATION = {
       colCode: 'Kód',
       colName: 'Jazyk',
       colNative: 'Původní název',
+      switch: 'Kliknutím na kód přepnete na daný jazyk.',
     },
     credits: {
       heading: 'Poděkování',
@@ -454,6 +459,13 @@ const TRANSLATION = {
       support: 'Problémy hlaste na fórech Roll20 nebo v repozitáři na GitHubu.',
       wiki: 'Wiki stránka verze 1',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** je nainstalován. Spouští příkazy chatu, když se v chatu objeví odpovídající hod nebo zpráva. Prvního posluchače vytvoříte tlačítkem {button}, nebo otevřete podklad Nápověda.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** je připraven.',
+    hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
   },
 };
 

@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener の準備ができました。',
     settings: 'CRL 設定',
     languages: '言語の選択',
     help: 'CRL コマンド',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: 'リスナー',
     turnOn: 'リスニングをオン',
     turnOff: 'リスニングをオフ',
+    hideReady: '読み込み時に隠す',
   },
   prompts: {
     newName: '新しいリスナーの名前',
@@ -121,6 +121,10 @@ const TRANSLATION = {
     language: {
       label: '言語',
       desc: 'メニュー、メッセージ、ハンドアウトの言語。',
+    },
+    showReadyMessage: {
+      label: '読み込み時に準備完了メッセージを表示',
+      desc: 'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
     },
   },
   inspect: {
@@ -448,6 +452,7 @@ const TRANSLATION = {
       colCode: 'コード',
       colName: '言語',
       colNative: '現地語名',
+      switch: 'コードをクリックするとその言語に切り替わります。',
     },
     credits: {
       heading: 'クレジット',
@@ -456,6 +461,13 @@ const TRANSLATION = {
       support: '問題は Roll20 フォーラムまたは GitHub リポジトリで報告してください。',
       wiki: 'バージョン 1 の wiki ページ',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** をインストールしました。条件に合うロールやメッセージがチャットに現れると、チャットコマンドを実行します。「{button}」で最初のリスナーを作るか、ヘルプのハンドアウトを開いてください。',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** の準備ができました。',
+    hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
   },
 };
 

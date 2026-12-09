@@ -103,7 +103,15 @@ export const DEFAULT_CONFIG = {
   enabled: true,
   speaker: 'crl',
   listenToMods: true,
+  showReadyMessage: false,
 };
+
+// Global settings, in the order the settings card and Help handout list them.
+export const SETTING_KEYS = ['enabled', 'speaker', 'listenToMods', 'language', 'showReadyMessage'];
+
+// Settings the One-Click install page can set, and which of them are checkboxes.
+export const USEROPTION_KEYS = ['speaker', 'listenToMods', 'language', 'showReadyMessage'];
+export const CHECKBOX_USEROPTIONS = new Set(['showReadyMessage']);
 
 // A new listener matches everything until filters are added.
 export const DEFAULT_LISTENER = {
@@ -140,21 +148,22 @@ export const LOOP_WINDOW_MS = 10000;
 // The inspector shows at most this many characters of a message's content.
 export const INSPECT_CONTENT_LIMIT = 3000;
 
-// Colour palette for chat cards and handouts.
-export const COLOR_HEADER_BG = '#1a1f36';
-export const COLOR_HEADER_TEXT = '#e6e9f5';
-export const COLOR_CARD_BG_TOP = '#252c4c';
-export const COLOR_CARD_BG_BOTTOM = '#161b30';
-export const COLOR_BORDER = '#3b4675';
-export const COLOR_TEXT = '#e3e6f2';
-export const COLOR_MUTED = '#9aa3c2';
+// Colour palette for chat cards and handouts: the dark-slate house style
+// shared by MidNiteShadow7's Mods, with CRL's own gold accent and blue buttons.
+export const COLOR_HEADER_BG = '#1e2733';
+export const COLOR_HEADER_TEXT = '#eef3f8';
+export const COLOR_CARD_BG_TOP = '#33414f';
+export const COLOR_CARD_BG_BOTTOM = '#19212b';
+export const COLOR_BORDER = '#4f6276';
+export const COLOR_TEXT = '#e7edf3';
+export const COLOR_MUTED = '#a7b5c3';
 export const COLOR_ACCENT = '#f2b134';
 export const COLOR_BUTTON_BG = '#2f6fd6';
 export const COLOR_BUTTON_TEXT = '#ffffff';
-export const COLOR_BUTTON_DARK_BG = '#2a3255';
-export const COLOR_BUTTON_DARK_BORDER = '#4a5688';
-export const COLOR_OK = '#7bd389';
-export const COLOR_OFF = '#e07a7a';
+export const COLOR_BUTTON_ALT_BG = '#26303c';
+export const COLOR_BUTTON_ALT_BORDER = '#5d7186';
+export const COLOR_SUCCESS = '#5fd38d';
+export const COLOR_FAILURE = '#ff7b7b';
 export const COLOR_WARNING_BG = '#fef3c7';
 export const COLOR_WARNING_BORDER = '#92400e';
 export const COLOR_WARNING_TEXT = '#92400e';

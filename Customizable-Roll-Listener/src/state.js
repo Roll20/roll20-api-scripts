@@ -4,6 +4,7 @@
 // being copied (Roll20 does not copy the state object).
 
 import {
+  CHECKBOX_USEROPTIONS,
   DEFAULT_CONFIG,
   DEFAULT_LISTENER,
   LISTENER_SPEAKER_OPTIONS,
@@ -15,6 +16,7 @@ import {
   SCHEMA_VERSION,
   SPEAKER_OPTIONS,
   STATE_KEY,
+  USEROPTION_KEYS,
 } from './constants.js';
 import { getLocale, normalizeLocale } from './i18n.js';
 import { ROLL_PLACEHOLDER } from './match.js';
@@ -110,7 +112,8 @@ export function setConfigValue(key, raw) {
       return true;
     }
     case 'enabled':
-    case 'listenToMods': {
+    case 'listenToMods':
+    case 'showReadyMessage': {
       const value = parseBoolean(raw);
       if (value === null) {
         return false;
@@ -129,6 +132,18 @@ export function setConfigValue(key, raw) {
     default:
       return false;
   }
+}
+
+/**
+ * Returns a One-Click useroption's value for setConfigValue. Roll20 sends an
+ * unticked checkbox as an empty string, which means off.
+ *
+ * @param {string} key Setting key.
+ * @param {*} raw Value from globalconfig.
+ * @returns {*} Value to store.
+ */
+function useroptionValue(key, raw) {
+  return CHECKBOX_USEROPTIONS.has(key) && toText(raw) === '' ? false : raw;
 }
 
 /**
@@ -154,9 +169,9 @@ export function applyGlobalConfig() {
   // applied and only re-apply on change; otherwise chat changes would be
   // overwritten on every restart.
   const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
-  for (const key of ['speaker', 'listenToMods', 'language']) {
+  for (const key of USEROPTION_KEYS) {
     if (key in options && options[key] !== applied[key]) {
-      setConfigValue(key, options[key]);
+      setConfigValue(key, useroptionValue(key, options[key]));
       applied[key] = options[key];
     }
   }

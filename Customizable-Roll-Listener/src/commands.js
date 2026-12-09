@@ -10,13 +10,14 @@ import {
   buildSectionLabel,
   whisper,
   whisperError,
+  whisperLine,
   whisperWarning,
 } from './chat.js';
 import {
   API_PLAYER_ID,
   COLOR_MUTED,
-  COLOR_OFF,
-  COLOR_OK,
+  COLOR_FAILURE,
+  COLOR_SUCCESS,
   COMMAND,
   DEFAULT_LISTENER,
   HANDOUT_DECK_NAME,
@@ -28,6 +29,7 @@ import {
   RESULT_ALIASES,
   SCRIPT_NAME,
   SCRIPT_VERSION,
+  SETTING_KEYS,
   SPEAKER_OPTIONS,
 } from './constants.js';
 import { LOCALE_LABELS, SUPPORTED_LOCALES, t } from './i18n.js';
@@ -150,8 +152,7 @@ function fail(playerId, key, vars) {
  * @returns {void}
  */
 function done(playerId, key, vars) {
-  const text = escapeHtml(tr(`messages.${key}`, vars));
-  whisper(playerId, SCRIPT_NAME, `<div>${text}</div>`);
+  whisperLine(playerId, escapeHtml(tr(`messages.${key}`, vars)));
 }
 
 /**
@@ -170,7 +171,7 @@ function queryText(text) {
  * @param {string} promptKey Key under `prompts.`.
  * @returns {string} Query.
  */
-function textQuery(promptKey) {
+export function textQuery(promptKey) {
   const prompt = queryText(tr(`prompts.${promptKey}`));
   return `?{${prompt}|}`;
 }
@@ -800,7 +801,7 @@ export function showMainMenu(playerId) {
     lines.push(`<div style="color:${COLOR_MUTED}">${escapeHtml(tr('menu.noListeners'))}</div>`);
   }
   for (const { id, listener } of listeners) {
-    const colour = listener.enabled ? COLOR_OK : COLOR_OFF;
+    const colour = listener.enabled ? COLOR_SUCCESS : COLOR_FAILURE;
     const label = `<span style="color:${colour}">●</span> ${escapeHtml(listener.name)}`;
     lines.push(
       [
@@ -918,8 +919,13 @@ function showConfig(playerId) {
       LOCALE_LABELS[config.language] || config.language,
       `${COMMAND} config language ?{${queryText(tr('settings.language.label'))}|${SUPPORTED_LOCALES.join('|')}}`
     ),
+    row(
+      'showReadyMessage',
+      tr(config.showReadyMessage ? 'values.on' : 'values.off'),
+      `${COMMAND} config showReadyMessage ${config.showReadyMessage ? 'off' : 'on'}`
+    ),
   ];
-  for (const key of ['enabled', 'speaker', 'listenToMods', 'language']) {
+  for (const key of SETTING_KEYS) {
     const label = escapeHtml(tr(`settings.${key}.label`));
     const desc = escapeHtml(tr(`settings.${key}.desc`));
     lines.push(`<div style="font-size:0.8em;color:${COLOR_MUTED}">${label}: ${desc}</div>`);
@@ -1056,12 +1062,7 @@ function removeListener(id) {
  * @returns {void}
  */
 function changeConfig(playerId, key, value) {
-  const keys = {
-    enabled: 'enabled',
-    speaker: 'speaker',
-    listentomods: 'listenToMods',
-    language: 'language',
-  };
+  const keys = Object.fromEntries(SETTING_KEYS.map((name) => [name.toLowerCase(), name]));
   const setting = keys[key.toLowerCase()];
   if (!setting) {
     fail(playerId, 'badSetting', { key, keys: Object.values(keys).join(', ') });

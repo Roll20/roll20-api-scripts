@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener 已就緒。',
     settings: 'CRL 設定',
     languages: '選擇語言',
     help: 'CRL 指令',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: '監聽器',
     turnOn: '開啟監聽',
     turnOff: '關閉監聽',
+    hideReady: '載入時隱藏',
   },
   prompts: {
     newName: '新監聽器的名稱',
@@ -122,6 +122,10 @@ const TRANSLATION = {
     language: {
       label: '語言',
       desc: '選單、訊息和講義使用的語言。',
+    },
+    showReadyMessage: {
+      label: '載入時顯示就緒訊息',
+      desc: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
     },
   },
   inspect: {
@@ -442,6 +446,7 @@ const TRANSLATION = {
       colCode: '代碼',
       colName: '語言',
       colNative: '原文名稱',
+      switch: '點選代碼即可切換到該語言。',
     },
     credits: {
       heading: '致謝',
@@ -450,6 +455,13 @@ const TRANSLATION = {
       support: '請在 Roll20 論壇或 GitHub 儲存庫回報問題。',
       wiki: '第 1 版 Wiki 頁面',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** 已安裝。當聊天中出現符合的擲骰或訊息時，它會執行聊天指令。用「{button}」建立你的第一個監聽器，或開啟說明講義。',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** 已就緒。',
+    hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
   },
 };
 

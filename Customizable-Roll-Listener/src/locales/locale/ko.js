@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener가 준비되었습니다.',
     settings: 'CRL 설정',
     languages: '언어 선택',
     help: 'CRL 명령어',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: '리스너',
     turnOn: '감지 켜기',
     turnOff: '감지 끄기',
+    hideReady: '불러올 때 숨기기',
   },
   prompts: {
     newName: '새 리스너의 이름',
@@ -121,6 +121,10 @@ const TRANSLATION = {
     language: {
       label: '언어',
       desc: '메뉴, 메시지, 핸드아웃에 쓸 언어입니다.',
+    },
+    showReadyMessage: {
+      label: '불러올 때 준비 메시지 표시',
+      desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
     },
   },
   inspect: {
@@ -445,6 +449,7 @@ const TRANSLATION = {
       colCode: '코드',
       colName: '언어',
       colNative: '원어 이름',
+      switch: '코드를 클릭하면 그 언어로 바뀝니다.',
     },
     credits: {
       heading: '크레딧',
@@ -453,6 +458,13 @@ const TRANSLATION = {
       support: '문제는 Roll20 포럼이나 GitHub 저장소에 보고하세요.',
       wiki: '버전 1 위키 페이지',
     },
+  },
+  welcome: {
+    body: "**Customizable Roll Listener {version}** 설치 완료. 조건에 맞는 굴림이나 메시지가 채팅에 나타나면 채팅 명령을 실행합니다. '{button}'로 첫 리스너를 만들거나 도움말 핸드아웃을 여세요.",
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** 준비 완료.',
+    hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
   },
 };
 

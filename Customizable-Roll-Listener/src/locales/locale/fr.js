@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener est prêt.',
     settings: 'Paramètres de CRL',
     languages: 'Choisir une langue',
     help: 'Commandes de CRL',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: 'Écouteurs',
     turnOn: 'Activer l’écoute',
     turnOff: 'Couper l’écoute',
+    hideReady: 'Masquer au chargement',
   },
   prompts: {
     newName: 'Nom du nouvel écouteur',
@@ -121,6 +121,10 @@ const TRANSLATION = {
     language: {
       label: 'Langue',
       desc: 'Langue des menus, messages et documents.',
+    },
+    showReadyMessage: {
+      label: 'Afficher le message « prêt » au chargement',
+      desc: "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l'API.",
     },
   },
   inspect: {
@@ -453,6 +457,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Langue',
       colNative: 'Nom natif',
+      switch: 'Cliquez sur un code pour passer à cette langue.',
     },
     credits: {
       heading: 'Crédits',
@@ -461,6 +466,13 @@ const TRANSLATION = {
       support: 'Signalez les problèmes sur les forums Roll20 ou sur le dépôt GitHub.',
       wiki: 'Page wiki de la version 1',
     },
+  },
+  welcome: {
+    body: "**Customizable Roll Listener {version}** est installé. Il exécute des commandes de chat quand un jet ou un message correspondant apparaît dans le chat. Créez votre premier écouteur avec {button}, ou ouvrez la note d'aide.",
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** est prêt.',
+    hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
   },
 };
 

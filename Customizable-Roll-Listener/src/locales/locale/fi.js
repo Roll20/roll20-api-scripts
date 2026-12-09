@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener on valmis.',
     settings: 'CRL-asetukset',
     languages: 'Valitse kieli',
     help: 'CRL-komennot',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: 'Kuuntelijat',
     turnOn: 'Kuuntelu päälle',
     turnOff: 'Kuuntelu pois',
+    hideReady: 'Piilota latauksessa',
   },
   prompts: {
     newName: 'Uuden kuuntelijan nimi',
@@ -121,6 +121,10 @@ const TRANSLATION = {
     language: {
       label: 'Kieli',
       desc: 'Valikkojen, viestien ja monisteiden kieli.',
+    },
+    showReadyMessage: {
+      label: 'Näytä valmis-viesti latauksessa',
+      desc: 'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
     },
   },
   inspect: {
@@ -449,6 +453,7 @@ const TRANSLATION = {
       colCode: 'Koodi',
       colName: 'Kieli',
       colNative: 'Alkuperäinen nimi',
+      switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
     },
     credits: {
       heading: 'Tekijät',
@@ -457,6 +462,13 @@ const TRANSLATION = {
       support: 'Ilmoita ongelmista Roll20-foorumeilla tai GitHub-repositoriossa.',
       wiki: 'Version 1 wikisivu',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** on asennettu. Se suorittaa chat-komentoja, kun chattiin tulee sopiva heitto tai viesti. Tee ensimmäinen kuuntelijasi painikkeella {button} tai avaa Ohje-moniste.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** on valmis.',
+    hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
   },
 };
 

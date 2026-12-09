@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'Customizable Roll Listener is ready.',
     settings: 'CRL Settings',
     languages: 'Choose a Language',
     help: 'CRL Commands',
@@ -38,6 +37,7 @@ export default {
     menu: 'Listeners',
     turnOn: 'Listening On',
     turnOff: 'Listening Off',
+    hideReady: 'Hide at load',
   },
   prompts: {
     newName: 'Name for the new listener',
@@ -122,6 +122,10 @@ export default {
     language: {
       label: 'Language',
       desc: 'Language for menus, messages and handouts.',
+    },
+    showReadyMessage: {
+      label: 'Show the ready message at load',
+      desc: 'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
     },
   },
   inspect: {
@@ -446,6 +450,7 @@ export default {
       colCode: 'Code',
       colName: 'Language',
       colNative: 'Native name',
+      switch: 'Click a code to switch to that language.',
     },
     credits: {
       heading: 'Credits',
@@ -454,5 +459,12 @@ export default {
       support: 'Report problems on the Roll20 forums or the GitHub repository.',
       wiki: 'Version 1 wiki page',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** is installed. It runs chat commands when a matching roll or message appears in chat. Make your first listener with {button}, or open the Help handout.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** is ready.',
+    hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
   },
 };

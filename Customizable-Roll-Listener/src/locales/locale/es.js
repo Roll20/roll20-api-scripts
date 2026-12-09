@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Customizable Roll Listener está listo.',
     settings: 'Ajustes de CRL',
     languages: 'Elige un idioma',
     help: 'Comandos de CRL',
@@ -38,6 +37,7 @@ const TRANSLATION = {
     menu: 'Oyentes',
     turnOn: 'Activar escucha',
     turnOff: 'Desactivar escucha',
+    hideReady: 'Ocultar al cargar',
   },
   prompts: {
     newName: 'Nombre del nuevo oyente',
@@ -122,6 +122,10 @@ const TRANSLATION = {
     language: {
       label: 'Idioma',
       desc: 'Idioma de los menús, mensajes y folletos.',
+    },
+    showReadyMessage: {
+      label: 'Mostrar el mensaje de listo al cargar',
+      desc: 'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
     },
   },
   inspect: {
@@ -452,6 +456,7 @@ const TRANSLATION = {
       colCode: 'Código',
       colName: 'Idioma',
       colNative: 'Nombre nativo',
+      switch: 'Haz clic en un código para cambiar a ese idioma.',
     },
     credits: {
       heading: 'Créditos',
@@ -460,6 +465,13 @@ const TRANSLATION = {
       support: 'Informa de problemas en los foros de Roll20 o en el repositorio de GitHub.',
       wiki: 'Página de la wiki de la versión 1',
     },
+  },
+  welcome: {
+    body: '**Customizable Roll Listener {version}** está instalado. Ejecuta comandos de chat cuando aparece en el chat una tirada o un mensaje que coincide. Crea tu primer oyente con {button}, o abre el folleto de ayuda.',
+  },
+  ready: {
+    body: '**Customizable Roll Listener {version}** está listo.',
+    hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
   },
 };
 
