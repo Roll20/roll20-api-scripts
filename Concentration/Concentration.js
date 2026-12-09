@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: Concentration
  * Script: Concentration.js
- * Version: 1.1.0
- * Built: 2026-11-21T12:35:48.034Z
+ * Version: 1.2.0
+ * Built: 2026-12-09T08:32:27.944Z
  */
 const ConcentrationMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Concentration';
-  const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-11-21T12:35:48.034Z';
+  const SCRIPT_VERSION = '1.2.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T08:32:27.944Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -377,7 +377,7 @@ const ConcentrationMod = (() => {
   function hasMarkerIn(statusmarkers, marker) {
     return toText(statusmarkers)
       .split(',')
-      .some((tag) => tag && tag.split('@')[0] === marker);
+      .some((tag) => tag?.split('@')[0] === marker);
   }
 
   /**
@@ -8248,6 +8248,43 @@ const ConcentrationMod = (() => {
   }
 
   /**
+   * Keeps the characters stored with advantage on.
+   *
+   * @param {*} raw Stored advantage list.
+   * @returns {Object<string, true>} Clean list.
+   */
+  function migrateAdvantages(raw) {
+    const clean = {};
+    if (isRecord(raw)) {
+      for (const [id, on] of Object.entries(raw)) {
+        if (on === true) {
+          clean[id] = true;
+        }
+      }
+    }
+    return clean;
+  }
+
+  /**
+   * Keeps the valid concentration records.
+   *
+   * @param {*} raw Stored records.
+   * @returns {object} Clean records by key.
+   */
+  function migrateRecords(raw) {
+    const clean = {};
+    if (isRecord(raw)) {
+      for (const [key, record] of Object.entries(raw)) {
+        const value = normaliseRecord(record);
+        if (value) {
+          clean[key] = value;
+        }
+      }
+    }
+    return clean;
+  }
+
+  /**
    * Brings stored state up to the current schema. Version 1.0 had no schema
    * number; its settings and advantage list are kept.
    *
@@ -8262,21 +8299,8 @@ const ConcentrationMod = (() => {
     const migratedFrom = raw.schemaVersion === SCHEMA_VERSION ? null : raw.schemaVersion || 1;
 
     clean.config = mergeConfig(raw.config);
-    if (isRecord(raw.advantages)) {
-      for (const [id, on] of Object.entries(raw.advantages)) {
-        if (on === true) {
-          clean.advantages[id] = true;
-        }
-      }
-    }
-    if (isRecord(raw.concentrating)) {
-      for (const [key, record] of Object.entries(raw.concentrating)) {
-        const value = normaliseRecord(record);
-        if (value) {
-          clean.concentrating[key] = value;
-        }
-      }
-    }
+    clean.advantages = migrateAdvantages(raw.advantages);
+    clean.concentrating = migrateRecords(raw.concentrating);
     if (isRecord(raw.pendingRolls)) {
       clean.pendingRolls = raw.pendingRolls;
     }
@@ -8600,6 +8624,31 @@ const ConcentrationMod = (() => {
   ];
 
   /**
+   * Replaces every HTML tag with a space. A loop rather than a regular
+   * expression, so a message full of unclosed `<` stays linear.
+   *
+   * @param {string} html Text or HTML.
+   * @returns {string} Text without tags.
+   */
+  function stripTags(html) {
+    let out = '';
+    let from = 0;
+    while (from < html.length) {
+      const open = html.indexOf('<', from);
+      if (open === -1) {
+        return out + html.slice(from);
+      }
+      const close = html.indexOf('>', open + 1);
+      if (close === -1) {
+        return out + html.slice(from);
+      }
+      out += html.slice(from, open) + ' ';
+      from = close + 1;
+    }
+    return out;
+  }
+
+  /**
    * Turns markup into short readable text.
    *
    * @param {*} value Text or HTML.
@@ -8607,7 +8656,7 @@ const ConcentrationMod = (() => {
    * @returns {string} Plain text.
    */
   function plainText(value, maxLength = 240) {
-    const text = decodeEntities(String(value ?? '').replaceAll(/<[^>]*>/g, ' '))
+    const text = decodeEntities(stripTags(String(value ?? '')))
       .replaceAll(/\s+/g, ' ')
       .trim();
     return truncate(text || '(empty)', maxLength);
@@ -8666,6 +8715,44 @@ const ConcentrationMod = (() => {
   }
 
   /**
+   * Formats a spell detection note in Basic support mode.
+   *
+   * @param {object} data Detection details.
+   * @returns {string} Text.
+   */
+  function formatDetection(data) {
+    if (data.status !== 'detected') {
+      return `Skipped: ${describe('reason', data.status)}`;
+    }
+    const field = (key, label) => (data[key] ? `${label}: ${describe(key, data[key])}` : '');
+    return [
+      'Concentration spell detected',
+      field('spellName', 'Spell'),
+      field('caster', 'Caster'),
+      field('source', 'Path'),
+    ]
+      .filter(Boolean)
+      .join(' | ');
+  }
+
+  /**
+   * Returns the fields of a details object to write: every field in Detailed
+   * mode, otherwise the preferred ones (or the first two).
+   *
+   * @param {object} data Details.
+   * @param {boolean} detailed Detailed support mode.
+   * @returns {string[]} Keys.
+   */
+  function fieldsToShow(data, detailed) {
+    const keys = Object.keys(data);
+    if (detailed) {
+      return keys;
+    }
+    const preferred = BASIC_KEYS.filter((key) => Object.hasOwn(data, key));
+    return preferred.length > 0 ? preferred : keys.slice(0, 2);
+  }
+
+  /**
    * Formats a details object for the log.
    *
    * @param {string} label Event label.
@@ -8681,24 +8768,9 @@ const ConcentrationMod = (() => {
       return plainText(data, detailed ? 240 : 140);
     }
     if (!detailed && label === 'Spell detection') {
-      if (data.status === 'detected') {
-        return [
-          'Concentration spell detected',
-          data.spellName ? `Spell: ${describe('spellName', data.spellName)}` : '',
-          data.caster ? `Caster: ${describe('caster', data.caster)}` : '',
-          data.source ? `Path: ${describe('source', data.source)}` : '',
-        ]
-          .filter(Boolean)
-          .join(' | ');
-      }
-      return `Skipped: ${describe('reason', data.status)}`;
+      return formatDetection(data);
     }
-    let keys = Object.keys(data);
-    if (!detailed) {
-      const preferred = BASIC_KEYS.filter((key) => Object.hasOwn(data, key));
-      keys = preferred.length > 0 ? preferred : keys.slice(0, 2);
-    }
-    return keys
+    return fieldsToShow(data, detailed)
       .map((key) => `${FIELD_LABELS[key] || humanise(key)}: ${describe(key, data[key])}`)
       .join(' | ');
   }
@@ -8721,7 +8793,8 @@ const ConcentrationMod = (() => {
     } catch (err) {
       details = `(could not format details: ${err?.message || err})`;
     }
-    log(`[${SCRIPT_NAME} v${SCRIPT_VERSION}] ${label}${details ? `: ${details}` : ''}`);
+    const suffix = details ? `: ${details}` : '';
+    log(`[${SCRIPT_NAME} v${SCRIPT_VERSION}] ${label}${suffix}`);
   }
 
   // Finds concentration spells in sheet chat output: the 5e OGL (2014) `spell`
@@ -8745,7 +8818,7 @@ const ConcentrationMod = (() => {
    */
   function firstMatch(content, patterns) {
     for (const pattern of patterns) {
-      const match = content.match(pattern);
+      const match = pattern.exec(content);
       if (match?.[1]) {
         return decodeEntities(match[1]) || null;
       }
@@ -8813,12 +8886,12 @@ const ConcentrationMod = (() => {
       return { spellCast: null, reason: 'beacon-spell-not-concentration' };
     }
     const spellName = firstMatch(content, [
-      /header__title[^>]*>\s*([^<]+?)\s*</i,
+      /header__title[^>]*>([^<]*)</i,
       /data-title\s*=\s*["']([^"']+)["']/i,
       /aria-label\s*=\s*["']([^"']+)["']/i,
     ]);
     const characterName = firstMatch(content, [
-      /meta__character[^>]*>\s*([^<]+?)\s*</i,
+      /meta__character[^>]*>([^<]*)</i,
       /data-character-name\s*=\s*["']([^"']+)["']/i,
     ]);
     // Beacon messages carry the character's ID; older cards only had it in the markup.
@@ -8940,7 +9013,9 @@ const ConcentrationMod = (() => {
   function table(headings, rows) {
     const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
     const body = rows
-      .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
+      .map(
+        (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
+      )
       .join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
@@ -9015,7 +9090,7 @@ const ConcentrationMod = (() => {
     const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
     const raw = (key) => tRaw(`handout.${key}`, lang);
     const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
-    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
 
     const commands = HELP_COMMANDS.map(([text, key]) => [
       code(`${prefix} ${text}`.trim()),
@@ -9070,8 +9145,11 @@ const ConcentrationMod = (() => {
     const lang = getLocale(locale);
     const tr = (key, vars) => t(key, lang, vars);
     const q = (key) => `?{${tr(key).replaceAll(/[|}]/g, '')}}`;
-    const btn = (key, args, dark = false) =>
-      `<a href="${escapeAttr(`!${command} ${args}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
+    const btn = (key, args, dark = false) => {
+      const href = escapeAttr(('!' + command + ' ' + args).trim());
+      const label = escapeHtml(tr('buttons.' + key));
+      return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
+    };
     const group = (titleKey, descKey, buttons) =>
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 
@@ -9158,7 +9236,7 @@ const ConcentrationMod = (() => {
     return template
       .split(/(\{\w+\})/)
       .map((part) => {
-        const name = part.match(/^\{(\w+)\}$/)?.[1];
+        const name = /^\{(\w+)\}$/.exec(part)?.[1];
         if (name && name in vars) {
           return `<strong>${escapeHtml(vars[name])}</strong>`;
         }
@@ -9297,7 +9375,7 @@ const ConcentrationMod = (() => {
       key,
       token,
       tr('titles.concentration'),
-      `<div>${rich(`notices.${variant}`, vars)}</div>`
+      `<div>${rich('notices.' + variant, vars)}</div>`
     );
   }
 
@@ -9350,7 +9428,7 @@ const ConcentrationMod = (() => {
     const name = nameFor(key, token);
     // The same spell again (a repeated sheet card, such as Moonbeam's damage each
     // round) changes nothing.
-    if (previous && toText(spell) && previous.spell.toLowerCase() === toText(spell).toLowerCase()) {
+    if (toText(spell) && previous?.spell.toLowerCase() === toText(spell).toLowerCase()) {
       markAll(key, true);
       return;
     }
@@ -9433,11 +9511,11 @@ const ConcentrationMod = (() => {
     if (playerId === 'API' || playerIsGM(playerId)) {
       return true;
     }
-    const controllers = [
+    const controllers = new Set([
       ...splitControllers(token.get('controlledby')),
       ...splitControllers(characterOf(token)?.get('controlledby')),
-    ];
-    return controllers.includes(playerId) || controllers.includes('all');
+    ]);
+    return controllers.has(playerId) || controllers.has('all');
   }
 
   /**
@@ -9586,6 +9664,22 @@ const ConcentrationMod = (() => {
   }
 
   /**
+   * Returns the key a token's concentration is stored under now, whichever of
+   * its token or character keys that is.
+   *
+   * @param {object} token Roll20 graphic.
+   * @returns {string} Token ID, character ID, or '' when there is no record.
+   */
+  function storedKeyOf(token) {
+    const records = getRecords();
+    if (records[token.id]) {
+      return token.id;
+    }
+    const characterId = toText(token.get('represents'));
+    return characterId && records[characterId] ? characterId : '';
+  }
+
+  /**
    * Brings the records in line with the map after a restart: tokens that carry
    * the marker are concentrating, and records with no marked token are dropped.
    *
@@ -9606,31 +9700,26 @@ const ConcentrationMod = (() => {
     for (const token of marked) {
       const key = keyOf(token);
       seen.add(key);
-      if (!records[key]) {
-        // A changed HP Bar can move a token between character and token keys;
-        // keep the spell it was stored with.
-        const characterId = toText(token.get('represents'));
-        const oldKey = records[token.id]
-          ? token.id
-          : characterId && records[characterId]
-            ? characterId
-            : '';
-        setRecord(key, oldKey ? records[oldKey].spell : '', nameFor(key, token));
-        if (oldKey) {
-          moved.add(oldKey);
-        } else {
-          added += 1;
-        }
+      if (records[key]) {
+        continue;
+      }
+      // A changed HP Bar can move a token between character and token keys;
+      // keep the spell it was stored with.
+      const oldKey = storedKeyOf(token);
+      setRecord(key, oldKey ? records[oldKey].spell : '', nameFor(key, token));
+      if (oldKey) {
+        moved.add(oldKey);
+      } else {
+        added += 1;
       }
     }
-    let dropped = 0;
-    for (const key of Object.keys(records)) {
-      if (!seen.has(key) && (!keepUnmatched || moved.has(key))) {
-        delete records[key];
-        dropped += 1;
-      }
+    const unmatched = Object.keys(records).filter(
+      (key) => !seen.has(key) && (!keepUnmatched || moved.has(key))
+    );
+    for (const key of unmatched) {
+      delete records[key];
     }
-    return { added, dropped };
+    return { added, dropped: unmatched.length };
   }
 
   /**
@@ -9751,13 +9840,14 @@ const ConcentrationMod = (() => {
       : String(dice[0]);
     const vars = { name, spell };
     const outcome = success ? 'kept' : 'lost';
+    const noticeKey = 'notices.' + (spell ? outcome : outcome + 'NoSpell');
     return [
       buildRow(tr('save.dc'), `<strong>${dc}</strong>`),
       buildRow(tr('save.modifier'), escapeHtml(signed(mod))),
       buildRow(tr('save.roll'), escapeHtml(rollText)),
       `<div style="text-align:center;margin:6px 0 2px 0"><span style="display:inline-block;min-width:2.2em;padding:2px 8px;border:2px solid ${colour};border-radius:4px;font-size:1.6em;font-weight:bold">${total}</span></div>`,
       `<div style="text-align:center;font-weight:bold;color:${colour};font-size:1.1em">${escapeHtml(tr(success ? 'save.success' : 'save.failure'))}</div>`,
-      `<div style="border-top:1px solid ${COLOR_BORDER};margin-top:4px;padding-top:3px">${rich(`notices.${spell ? outcome : `${outcome}NoSpell`}`, vars)}</div>`,
+      `<div style="border-top:1px solid ${COLOR_BORDER};margin-top:4px;padding-top:3px">${rich(noticeKey, vars)}</div>`,
     ].join('');
   }
 
@@ -9808,9 +9898,9 @@ const ConcentrationMod = (() => {
     if (getConfig().show_roll_button) {
       const id = addPendingRoll({ ...details, advantage: false });
       const command = `!${getConfig().command}`;
-      lines.push(
-        `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.roll'), `${command} roll ${id}`)}${buildSecondaryButton(tr('buttons.advantage'), `${command} advantage ${id}`)}</div>`
-      );
+      const roll = buildButton(tr('buttons.roll'), command + ' roll ' + id);
+      const advantage = buildSecondaryButton(tr('buttons.advantage'), command + ' advantage ' + id);
+      lines.push(`<div style="text-align:center;margin-top:4px">${roll}${advantage}</div>`);
     }
     sendAbout(key, token, tr('titles.check'), lines.join(''), name);
   }
@@ -9845,7 +9935,7 @@ const ConcentrationMod = (() => {
     const now = Date.now();
     const hit = `${before}>${after}`;
     const last = lastHit.get(key);
-    if (last && last.hit === hit && now - last.at < DAMAGE_DEBOUNCE_MS) {
+    if (last?.hit === hit && now - last.at < DAMAGE_DEBOUNCE_MS) {
       return;
     }
     lastHit.set(key, { hit, at: now });
@@ -9990,7 +10080,8 @@ const ConcentrationMod = (() => {
   function query(label, options, current) {
     const safe = (text) => String(text).replaceAll(/[|},]/g, '');
     if (options) {
-      return `?{${safe(label)}|${options.map(([l, v]) => `${safe(l)},${safe(v)}`).join('|')}}`;
+      const choices = options.map(([l, v]) => safe(l) + ',' + safe(v)).join('|');
+      return `?{${safe(label)}|${choices}}`;
     }
     const shown = current === null || current === undefined ? '' : safe(current);
     return `?{${safe(label)}|${shown}}`;
@@ -10050,9 +10141,9 @@ const ConcentrationMod = (() => {
     }
     const count = Object.keys(getRecords()).length;
     lines.push(
-      `<div style="font-size:0.9em">${escapeHtml(tr('menu.concentratingCount', { count }))}</div>`
+      `<div style="font-size:0.9em">${escapeHtml(tr('menu.concentratingCount', { count }))}</div>`,
+      buildSectionLabel(tr('menu.settings'))
     );
-    lines.push(buildSectionLabel(tr('menu.settings')));
     for (const key of SETTING_ROWS) {
       if (key === 'show_roll_button' && config.auto_roll_save) {
         continue;

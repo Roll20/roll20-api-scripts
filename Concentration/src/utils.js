@@ -167,7 +167,7 @@ export function isToken(obj) {
 export function hasMarkerIn(statusmarkers, marker) {
   return toText(statusmarkers)
     .split(',')
-    .some((tag) => tag && tag.split('@')[0] === marker);
+    .some((tag) => tag?.split('@')[0] === marker);
 }
 
 /**

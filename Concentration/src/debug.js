@@ -53,6 +53,31 @@ const BASIC_KEYS = [
 ];
 
 /**
+ * Replaces every HTML tag with a space. A loop rather than a regular
+ * expression, so a message full of unclosed `<` stays linear.
+ *
+ * @param {string} html Text or HTML.
+ * @returns {string} Text without tags.
+ */
+function stripTags(html) {
+  let out = '';
+  let from = 0;
+  while (from < html.length) {
+    const open = html.indexOf('<', from);
+    if (open === -1) {
+      return out + html.slice(from);
+    }
+    const close = html.indexOf('>', open + 1);
+    if (close === -1) {
+      return out + html.slice(from);
+    }
+    out += html.slice(from, open) + ' ';
+    from = close + 1;
+  }
+  return out;
+}
+
+/**
  * Turns markup into short readable text.
  *
  * @param {*} value Text or HTML.
@@ -60,7 +85,7 @@ const BASIC_KEYS = [
  * @returns {string} Plain text.
  */
 export function plainText(value, maxLength = 240) {
-  const text = decodeEntities(String(value ?? '').replaceAll(/<[^>]*>/g, ' '))
+  const text = decodeEntities(stripTags(String(value ?? '')))
     .replaceAll(/\s+/g, ' ')
     .trim();
   return truncate(text || '(empty)', maxLength);
@@ -119,6 +144,44 @@ function describe(key, value) {
 }
 
 /**
+ * Formats a spell detection note in Basic support mode.
+ *
+ * @param {object} data Detection details.
+ * @returns {string} Text.
+ */
+function formatDetection(data) {
+  if (data.status !== 'detected') {
+    return `Skipped: ${describe('reason', data.status)}`;
+  }
+  const field = (key, label) => (data[key] ? `${label}: ${describe(key, data[key])}` : '');
+  return [
+    'Concentration spell detected',
+    field('spellName', 'Spell'),
+    field('caster', 'Caster'),
+    field('source', 'Path'),
+  ]
+    .filter(Boolean)
+    .join(' | ');
+}
+
+/**
+ * Returns the fields of a details object to write: every field in Detailed
+ * mode, otherwise the preferred ones (or the first two).
+ *
+ * @param {object} data Details.
+ * @param {boolean} detailed Detailed support mode.
+ * @returns {string[]} Keys.
+ */
+function fieldsToShow(data, detailed) {
+  const keys = Object.keys(data);
+  if (detailed) {
+    return keys;
+  }
+  const preferred = BASIC_KEYS.filter((key) => Object.hasOwn(data, key));
+  return preferred.length > 0 ? preferred : keys.slice(0, 2);
+}
+
+/**
  * Formats a details object for the log.
  *
  * @param {string} label Event label.
@@ -134,24 +197,9 @@ export function formatDetails(label, data, detailed) {
     return plainText(data, detailed ? 240 : 140);
   }
   if (!detailed && label === 'Spell detection') {
-    if (data.status === 'detected') {
-      return [
-        'Concentration spell detected',
-        data.spellName ? `Spell: ${describe('spellName', data.spellName)}` : '',
-        data.caster ? `Caster: ${describe('caster', data.caster)}` : '',
-        data.source ? `Path: ${describe('source', data.source)}` : '',
-      ]
-        .filter(Boolean)
-        .join(' | ');
-    }
-    return `Skipped: ${describe('reason', data.status)}`;
+    return formatDetection(data);
   }
-  let keys = Object.keys(data);
-  if (!detailed) {
-    const preferred = BASIC_KEYS.filter((key) => Object.hasOwn(data, key));
-    keys = preferred.length > 0 ? preferred : keys.slice(0, 2);
-  }
-  return keys
+  return fieldsToShow(data, detailed)
     .map((key) => `${FIELD_LABELS[key] || humanise(key)}: ${describe(key, data[key])}`)
     .join(' | ');
 }
@@ -174,5 +222,6 @@ export function debugLog(label, data) {
   } catch (err) {
     details = `(could not format details: ${err?.message || err})`;
   }
-  log(`[${SCRIPT_NAME} v${SCRIPT_VERSION}] ${label}${details ? `: ${details}` : ''}`);
+  const suffix = details ? `: ${details}` : '';
+  log(`[${SCRIPT_NAME} v${SCRIPT_VERSION}] ${label}${suffix}`);
 }

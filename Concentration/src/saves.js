@@ -134,13 +134,14 @@ function buildSaveBody(save) {
     : String(dice[0]);
   const vars = { name, spell };
   const outcome = success ? 'kept' : 'lost';
+  const noticeKey = 'notices.' + (spell ? outcome : outcome + 'NoSpell');
   return [
     buildRow(tr('save.dc'), `<strong>${dc}</strong>`),
     buildRow(tr('save.modifier'), escapeHtml(signed(mod))),
     buildRow(tr('save.roll'), escapeHtml(rollText)),
     `<div style="text-align:center;margin:6px 0 2px 0"><span style="display:inline-block;min-width:2.2em;padding:2px 8px;border:2px solid ${colour};border-radius:4px;font-size:1.6em;font-weight:bold">${total}</span></div>`,
     `<div style="text-align:center;font-weight:bold;color:${colour};font-size:1.1em">${escapeHtml(tr(success ? 'save.success' : 'save.failure'))}</div>`,
-    `<div style="border-top:1px solid ${COLOR_BORDER};margin-top:4px;padding-top:3px">${rich(`notices.${spell ? outcome : `${outcome}NoSpell`}`, vars)}</div>`,
+    `<div style="border-top:1px solid ${COLOR_BORDER};margin-top:4px;padding-top:3px">${rich(noticeKey, vars)}</div>`,
   ].join('');
 }
 
@@ -191,9 +192,9 @@ function sendReminder(details, token) {
   if (getConfig().show_roll_button) {
     const id = addPendingRoll({ ...details, advantage: false });
     const command = `!${getConfig().command}`;
-    lines.push(
-      `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.roll'), `${command} roll ${id}`)}${buildSecondaryButton(tr('buttons.advantage'), `${command} advantage ${id}`)}</div>`
-    );
+    const roll = buildButton(tr('buttons.roll'), command + ' roll ' + id);
+    const advantage = buildSecondaryButton(tr('buttons.advantage'), command + ' advantage ' + id);
+    lines.push(`<div style="text-align:center;margin-top:4px">${roll}${advantage}</div>`);
   }
   sendAbout(key, token, tr('titles.check'), lines.join(''), name);
 }
@@ -228,7 +229,7 @@ export async function handleDamage(token, prev, current) {
   const now = Date.now();
   const hit = `${before}>${after}`;
   const last = lastHit.get(key);
-  if (last && last.hit === hit && now - last.at < DAMAGE_DEBOUNCE_MS) {
+  if (last?.hit === hit && now - last.at < DAMAGE_DEBOUNCE_MS) {
     return;
   }
   lastHit.set(key, { hit, at: now });

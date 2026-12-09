@@ -126,7 +126,7 @@ function announce(key, token, notice, vars) {
     key,
     token,
     tr('titles.concentration'),
-    `<div>${rich(`notices.${variant}`, vars)}</div>`
+    `<div>${rich('notices.' + variant, vars)}</div>`
   );
 }
 
@@ -179,7 +179,7 @@ export function startConcentration(token, spell, { announce: tell = true } = {})
   const name = nameFor(key, token);
   // The same spell again (a repeated sheet card, such as Moonbeam's damage each
   // round) changes nothing.
-  if (previous && toText(spell) && previous.spell.toLowerCase() === toText(spell).toLowerCase()) {
+  if (toText(spell) && previous?.spell.toLowerCase() === toText(spell).toLowerCase()) {
     markAll(key, true);
     return;
   }
@@ -258,11 +258,11 @@ export function canControl(token, playerId) {
   if (playerId === 'API' || playerIsGM(playerId)) {
     return true;
   }
-  const controllers = [
+  const controllers = new Set([
     ...splitControllers(token.get('controlledby')),
     ...splitControllers(characterOf(token)?.get('controlledby')),
-  ];
-  return controllers.includes(playerId) || controllers.includes('all');
+  ]);
+  return controllers.has(playerId) || controllers.has('all');
 }
 
 /**
@@ -411,6 +411,22 @@ export function handleSpellCast(msg, spellCast) {
 }
 
 /**
+ * Returns the key a token's concentration is stored under now, whichever of
+ * its token or character keys that is.
+ *
+ * @param {object} token Roll20 graphic.
+ * @returns {string} Token ID, character ID, or '' when there is no record.
+ */
+function storedKeyOf(token) {
+  const records = getRecords();
+  if (records[token.id]) {
+    return token.id;
+  }
+  const characterId = toText(token.get('represents'));
+  return characterId && records[characterId] ? characterId : '';
+}
+
+/**
  * Brings the records in line with the map after a restart: tokens that carry
  * the marker are concentrating, and records with no marked token are dropped.
  *
@@ -431,31 +447,26 @@ export function reconcile({ keepUnmatched = false } = {}) {
   for (const token of marked) {
     const key = keyOf(token);
     seen.add(key);
-    if (!records[key]) {
-      // A changed HP Bar can move a token between character and token keys;
-      // keep the spell it was stored with.
-      const characterId = toText(token.get('represents'));
-      const oldKey = records[token.id]
-        ? token.id
-        : characterId && records[characterId]
-          ? characterId
-          : '';
-      setRecord(key, oldKey ? records[oldKey].spell : '', nameFor(key, token));
-      if (oldKey) {
-        moved.add(oldKey);
-      } else {
-        added += 1;
-      }
+    if (records[key]) {
+      continue;
+    }
+    // A changed HP Bar can move a token between character and token keys;
+    // keep the spell it was stored with.
+    const oldKey = storedKeyOf(token);
+    setRecord(key, oldKey ? records[oldKey].spell : '', nameFor(key, token));
+    if (oldKey) {
+      moved.add(oldKey);
+    } else {
+      added += 1;
     }
   }
-  let dropped = 0;
-  for (const key of Object.keys(records)) {
-    if (!seen.has(key) && (!keepUnmatched || moved.has(key))) {
-      delete records[key];
-      dropped += 1;
-    }
+  const unmatched = Object.keys(records).filter(
+    (key) => !seen.has(key) && (!keepUnmatched || moved.has(key))
+  );
+  for (const key of unmatched) {
+    delete records[key];
   }
-  return { added, dropped };
+  return { added, dropped: unmatched.length };
 }
 
 /**

@@ -22,7 +22,7 @@ import { decodeEntities, toText, truncate } from './utils.js';
  */
 function firstMatch(content, patterns) {
   for (const pattern of patterns) {
-    const match = content.match(pattern);
+    const match = pattern.exec(content);
     if (match?.[1]) {
       return decodeEntities(match[1]) || null;
     }
@@ -90,12 +90,12 @@ export function detectBeaconSpellCast(msg) {
     return { spellCast: null, reason: 'beacon-spell-not-concentration' };
   }
   const spellName = firstMatch(content, [
-    /header__title[^>]*>\s*([^<]+?)\s*</i,
+    /header__title[^>]*>([^<]*)</i,
     /data-title\s*=\s*["']([^"']+)["']/i,
     /aria-label\s*=\s*["']([^"']+)["']/i,
   ]);
   const characterName = firstMatch(content, [
-    /meta__character[^>]*>\s*([^<]+?)\s*</i,
+    /meta__character[^>]*>([^<]*)</i,
     /data-character-name\s*=\s*["']([^"']+)["']/i,
   ]);
   // Beacon messages carry the character's ID; older cards only had it in the markup.

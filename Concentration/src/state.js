@@ -122,6 +122,43 @@ function normaliseRecord(raw) {
 }
 
 /**
+ * Keeps the characters stored with advantage on.
+ *
+ * @param {*} raw Stored advantage list.
+ * @returns {Object<string, true>} Clean list.
+ */
+function migrateAdvantages(raw) {
+  const clean = {};
+  if (isRecord(raw)) {
+    for (const [id, on] of Object.entries(raw)) {
+      if (on === true) {
+        clean[id] = true;
+      }
+    }
+  }
+  return clean;
+}
+
+/**
+ * Keeps the valid concentration records.
+ *
+ * @param {*} raw Stored records.
+ * @returns {object} Clean records by key.
+ */
+function migrateRecords(raw) {
+  const clean = {};
+  if (isRecord(raw)) {
+    for (const [key, record] of Object.entries(raw)) {
+      const value = normaliseRecord(record);
+      if (value) {
+        clean[key] = value;
+      }
+    }
+  }
+  return clean;
+}
+
+/**
  * Brings stored state up to the current schema. Version 1.0 had no schema
  * number; its settings and advantage list are kept.
  *
@@ -136,21 +173,8 @@ export function migrateState(raw) {
   const migratedFrom = raw.schemaVersion === SCHEMA_VERSION ? null : raw.schemaVersion || 1;
 
   clean.config = mergeConfig(raw.config);
-  if (isRecord(raw.advantages)) {
-    for (const [id, on] of Object.entries(raw.advantages)) {
-      if (on === true) {
-        clean.advantages[id] = true;
-      }
-    }
-  }
-  if (isRecord(raw.concentrating)) {
-    for (const [key, record] of Object.entries(raw.concentrating)) {
-      const value = normaliseRecord(record);
-      if (value) {
-        clean.concentrating[key] = value;
-      }
-    }
-  }
+  clean.advantages = migrateAdvantages(raw.advantages);
+  clean.concentrating = migrateRecords(raw.concentrating);
   if (isRecord(raw.pendingRolls)) {
     clean.pendingRolls = raw.pendingRolls;
   }

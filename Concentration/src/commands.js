@@ -143,7 +143,8 @@ function formatValue(key, value) {
 function query(label, options, current) {
   const safe = (text) => String(text).replaceAll(/[|},]/g, '');
   if (options) {
-    return `?{${safe(label)}|${options.map(([l, v]) => `${safe(l)},${safe(v)}`).join('|')}}`;
+    const choices = options.map(([l, v]) => safe(l) + ',' + safe(v)).join('|');
+    return `?{${safe(label)}|${choices}}`;
   }
   const shown = current === null || current === undefined ? '' : safe(current);
   return `?{${safe(label)}|${shown}}`;
@@ -203,9 +204,9 @@ export function showMenu(playerId, noteHtml = '') {
   }
   const count = Object.keys(getRecords()).length;
   lines.push(
-    `<div style="font-size:0.9em">${escapeHtml(tr('menu.concentratingCount', { count }))}</div>`
+    `<div style="font-size:0.9em">${escapeHtml(tr('menu.concentratingCount', { count }))}</div>`,
+    buildSectionLabel(tr('menu.settings'))
   );
-  lines.push(buildSectionLabel(tr('menu.settings')));
   for (const key of SETTING_ROWS) {
     if (key === 'show_roll_button' && config.auto_roll_save) {
       continue;

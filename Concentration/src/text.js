@@ -37,7 +37,7 @@ export function rich(key, vars = {}) {
   return template
     .split(/(\{\w+\})/)
     .map((part) => {
-      const name = part.match(/^\{(\w+)\}$/)?.[1];
+      const name = /^\{(\w+)\}$/.exec(part)?.[1];
       if (name && name in vars) {
         return `<strong>${escapeHtml(vars[name])}</strong>`;
       }
