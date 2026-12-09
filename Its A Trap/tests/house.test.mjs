@@ -100,6 +100,8 @@ test('chat cards and the Help and Command Deck handouts carry the Mod icon; a ha
   const handout = (name) => api.ofType('handout').find((h) => h.get('name') === name);
   for (const name of [HELP, DECK]) {
     assert.match(handout(name).get('avatar'), ICON, name);
+    // Roll20 draws the avatar above the notes, so the notes carry no icon.
+    assert.doesNotMatch(handout(name).get('notes'), /<img|509861474/, name);
   }
   api.command('!itsatrap');
   assert.match(
