@@ -20,7 +20,7 @@ import { FIELDS } from './build/fields.js';
 import { TEMPLATES } from './build/templates.js';
 import { getDirectionStyle, getLocale, t, tRaw } from './i18n.js';
 import { getLang } from './state.js';
-import { HANDOUT_STYLE, handoutTable } from './styles.js';
+import { HANDOUT_STYLE, handoutHeader, handoutTable } from './styles.js';
 import { escapeHtml, toText } from './utils.js';
 
 const STYLE = HANDOUT_STYLE;
@@ -117,10 +117,7 @@ export function buildHelpHtml(locale) {
   const o = AUTHOR_LINKS.original;
   const m = AUTHOR_LINKS.maintainer;
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${h('subtitle', { version: SCRIPT_VERSION })}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, t('handout.subtitle', lang, { version: SCRIPT_VERSION }))}
     ${p(h('intro'))}
     ${h2('quickStart.title')}
     ${list(raw('quickStart.steps'), true)}
@@ -176,10 +173,7 @@ export function buildDeckHtml(locale) {
   const q = (key) => `?{${tr(key).replaceAll(/[|,{}]/g, ' ')}}`;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${DECK_TITLE} • v${SCRIPT_VERSION}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
     ${group('deck.importTitle', 'deck.importDesc', [btn('importSelected', ''), btn('importNamed', `--name ${q('prompts.name')}`, true), btn('importHandout', `--from-handout ${q('prompts.handout')}`, true)])}
     ${group('deck.updateTitle', 'deck.updateDesc', [btn('update', '--update')])}
     ${group('deck.templatesTitle', 'deck.templatesDesc', [btnRaw('copyTemplate', templateCommand(lang), true), btn('check', 'check', true)])}

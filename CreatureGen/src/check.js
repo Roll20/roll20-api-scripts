@@ -23,7 +23,7 @@ import {
   PROFILE_HANDOUT_PREFIX,
   COLOR_MUTED,
   COLOR_TEXT,
-  COLOR_ON,
+  COLOR_SUCCESS,
   SCRIPT_VERSION,
 } from './constants.js';
 import { t } from './i18n.js';
@@ -340,7 +340,7 @@ function writeCheckHandout(report, lang) {
   const p = (text, style = s.p) => `<p style="${style}">${escapeHtml(text)}</p>`;
   const muted = `color:${COLOR_MUTED};margin:2px 0 4px 0;font-size:0.9em;`;
   const parts = [
-    `<p style="${s.p}color:${report.warn.length ? COLOR_WARN_LINE : COLOR_ON};font-weight:bold;">${escapeHtml(
+    `<p style="${s.p}color:${report.warn.length ? COLOR_WARN_LINE : COLOR_SUCCESS};font-weight:bold;">${escapeHtml(
       t(report.warn.length ? 'check.problems' : 'check.clean', lang, {
         count: report.warn.length,
       })
@@ -604,7 +604,7 @@ function checkCard(report, tokenLines, tokens, handout, lang) {
   if (shown.length > TOKEN_LIMIT) {
     body.push(noteLine(t('check.moreTokens', lang, { count: shown.length - TOKEN_LIMIT })));
   }
-  const colour = warn.length ? COLOR_WARN_LINE : COLOR_ON;
+  const colour = warn.length ? COLOR_WARN_LINE : COLOR_SUCCESS;
   const verdict = escapeHtml(
     t(warn.length ? 'check.problems' : 'check.clean', lang, { count: warn.length })
   );

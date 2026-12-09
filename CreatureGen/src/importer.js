@@ -16,7 +16,7 @@ import { TEMPLATES } from './build/templates.js';
 import { setUpToken } from './build/token.js';
 import { buildCard, buildDivider, whisperError, whisperTarget } from './chat.js';
 import { noteLine } from './cards.js';
-import { COLOR_OFF, COLOR_ON, QUEUE_GAP_MS, SCRIPT_NAME } from './constants.js';
+import { COLOR_FAILURE, COLOR_SUCCESS, QUEUE_GAP_MS, SCRIPT_NAME } from './constants.js';
 import { toLines } from './input.js';
 import { t } from './i18n.js';
 import { parseStatblock } from './parse/index.js';
@@ -314,7 +314,7 @@ function report(playerId, results, lang, notes = []) {
   const body = notes.map(noteLine);
   for (const r of results) {
     if (r.ok) {
-      const link = `<a href="http://journal.roll20.net/character/${escapeHtml(r.charId)}" style="color:${COLOR_ON}">${escapeHtml(r.label)}</a>`;
+      const link = `<a href="http://journal.roll20.net/character/${escapeHtml(r.charId)}" style="color:${COLOR_SUCCESS}">${escapeHtml(r.label)}</a>`;
       let note = '';
       if (r.updated) {
         note = ` ${escapeHtml(t('messages.updated', lang))}`;
@@ -330,7 +330,7 @@ function report(playerId, results, lang, notes = []) {
       }
     } else {
       body.push(
-        `<div style="color:${COLOR_OFF}">✘ ${escapeHtml(r.label)}: ${escapeHtml(r.error)}</div>`
+        `<div style="color:${COLOR_FAILURE}">✘ ${escapeHtml(r.label)}: ${escapeHtml(r.error)}</div>`
       );
     }
   }

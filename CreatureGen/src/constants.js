@@ -150,27 +150,28 @@ export const BOOLEAN_SETTINGS = [
   'startupMessage',
 ];
 
-// Colour palette for chat cards and handouts.
-export const COLOR_HEADER_BG = '#1d1638';
-export const COLOR_HEADER_TEXT = '#e6dfff';
-export const COLOR_CARD_BG_TOP = '#2a1f4f';
-export const COLOR_CARD_BG_BOTTOM = '#151027';
-export const COLOR_BORDER = '#4b3a85';
-export const COLOR_TEXT = '#ece8f7';
-export const COLOR_MUTED = '#a99fc9';
+// Colour palette for chat cards and handouts: the slate layout shared by
+// MidNiteShadow7's Mods, with CreatureGen's own purple accent and buttons.
+export const COLOR_HEADER_BG = '#1e2733';
+export const COLOR_HEADER_TEXT = '#eef3f8';
+export const COLOR_CARD_BG_TOP = '#33414f';
+export const COLOR_CARD_BG_BOTTOM = '#19212b';
+export const COLOR_BORDER = '#4f6276';
+export const COLOR_TEXT = '#e7edf3';
+export const COLOR_MUTED = '#a7b5c3';
 export const COLOR_ACCENT = '#b388ff';
 export const COLOR_BUTTON_BG = '#6a0dad';
 export const COLOR_BUTTON_TEXT = '#ffffff';
-export const COLOR_BUTTON2_BG = '#2f2556';
-export const COLOR_BUTTON2_BORDER = '#5b4a99';
+export const COLOR_BUTTON_ALT_BG = '#26303c';
+export const COLOR_BUTTON_ALT_BORDER = '#5d7186';
 export const COLOR_WARNING_BG = '#fef3c7';
 export const COLOR_WARNING_BORDER = '#92400e';
 export const COLOR_WARNING_TEXT = '#92400e';
 export const COLOR_ERROR_BG = '#fee2e2';
 export const COLOR_ERROR_BORDER = '#991b1b';
 export const COLOR_ERROR_TEXT = '#991b1b';
-export const COLOR_ON = '#6fcf97';
-export const COLOR_OFF = '#eb5757';
+export const COLOR_SUCCESS = '#5fd38d';
+export const COLOR_FAILURE = '#ff7b7b';
 // Roll results: a plain roll, a critical threat and a confirmed critical.
 export const COLOR_ROLL_BG = '#3b2f6b';
 export const COLOR_THREAT = '#f2c94c';

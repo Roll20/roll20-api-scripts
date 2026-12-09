@@ -6,8 +6,8 @@
 import {
   COLOR_ACCENT,
   COLOR_BORDER,
-  COLOR_BUTTON2_BG,
-  COLOR_BUTTON2_BORDER,
+  COLOR_BUTTON_ALT_BG,
+  COLOR_BUTTON_ALT_BORDER,
   COLOR_BUTTON_BG,
   COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
@@ -15,6 +15,7 @@ import {
   COLOR_HEADER_TEXT,
   COLOR_MUTED,
   COLOR_TEXT,
+  HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
 import { getDirectionStyle } from './i18n.js';
@@ -28,6 +29,7 @@ export const SECTION_BAND = `font-family:Arial,sans-serif;background:${COLOR_HEA
 export const HANDOUT_STYLE = {
   outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
   header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
+  icon: 'width:40px;height:40px;display:block;margin:0 auto 6px auto;border:none;border-radius:6px;',
   h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
   subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
   h2: `${SECTION_BAND}margin:16px 0 6px 0;font-size:1.15em;`,
@@ -41,8 +43,8 @@ export const HANDOUT_STYLE = {
   code: `font-family:monospace;color:#d9c2ff;background:${COLOR_HEADER_BG};border:1px solid ${COLOR_BORDER};border-radius:3px;padding:1px 5px;white-space:pre-wrap;`,
   link: `color:${COLOR_ACCENT};`,
   footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-  btnDark: `background:${COLOR_BUTTON2_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON2_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
+  btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
   section: `${SECTION_BAND}margin:12px 0 4px 0;`,
   desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
 };
@@ -74,7 +76,21 @@ export function handoutSection(text) {
 }
 
 /**
- * Builds a whole handout: the header band with the Mod's name and a subtitle,
+ * Builds a handout's header band: the Mod's icon centred above the title,
+ * then the subtitle.
+ *
+ * @param {string} title Title text (escaped here).
+ * @param {string} subtitle Subtitle text (escaped here).
+ * @returns {string} HTML string.
+ */
+export function handoutHeader(title, subtitle) {
+  const s = HANDOUT_STYLE;
+  const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${s.icon}">` : '';
+  return `<div style="${s.header}">${icon}<h1 style="${s.h1}">${escapeHtml(title)}</h1><p style="${s.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+}
+
+/**
+ * Builds a whole handout: the header band with the Mod's icon, name and a subtitle,
  * the body, and a footer.
  *
  * @param {string} lang Locale code (for right-to-left languages).
@@ -86,10 +102,7 @@ export function handoutSection(text) {
 export function handoutPage(lang, subtitle, body, footer = '') {
   const s = HANDOUT_STYLE;
   return `<div style="${s.outer}${getDirectionStyle(lang)}">
-    <div style="${s.header}">
-      <h1 style="${s.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${s.subtitle}">${escapeHtml(subtitle)}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, subtitle)}
     ${body}
     ${footer ? `<div style="${s.footer}">${escapeHtml(footer)}</div>` : ''}
   </div>`;
