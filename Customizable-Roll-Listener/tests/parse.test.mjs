@@ -7,10 +7,11 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { fillPlaceholders, splitCommands } from '../src/actions.js';
-import { commandLines, parseArguments, restoreCommandText } from '../src/commands.js';
+import { applyOptions, commandLines, parseArguments, restoreCommandText } from '../src/commands.js';
+import { DEFAULT_LISTENER } from '../src/constants.js';
 import { parseLegacyCommand } from '../src/legacy.js';
 import enUS from '../src/locales/locale/en-US.js';
-import { convertV1Rules, parseStoredRules, serialiseRules } from '../src/state.js';
+import { convertV1Rules, initialiseState, parseStoredRules, serialiseRules } from '../src/state.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -138,4 +139,95 @@ test('every translation key used in the source exists in en-US', () => {
   });
   assert.deepEqual(missing, []);
   assert.ok(keys.size > 40);
+});
+
+test('applies typed options and reports every problem in order', () => {
+  globalThis.state = {};
+  initialiseState();
+  const base = { ...DEFAULT_LISTENER, name: 'Base', regex: false };
+  const good = applyOptions(
+    base,
+    {
+      name: 'Crit Sound',
+      regex: 'on',
+      templates: 'atkdmg, npcatk',
+      types: 'general',
+      text: 'r1=## && sword|axe',
+      exclude: 'dagger',
+      fields: 'subcategory=Attack && title~long',
+      who: 'Alice , Bob',
+      results: 'crit fumble',
+      total: '>=15',
+      natural: '19-20',
+      dice: 'd20',
+      cooldown: '5',
+      stop: 'on',
+      enabled: 'off',
+      speaker: 'roller',
+    },
+    null
+  );
+  assert.deepEqual(good.errors, []);
+  assert.equal(good.listener.name, 'Crit Sound');
+  assert.equal(good.listener.regex, true);
+  assert.deepEqual(good.listener.templates, ['atkdmg', 'npcatk']);
+  assert.deepEqual(good.listener.text, ['r1=##', 'sword|axe']);
+  assert.deepEqual(good.listener.exclude, ['dagger']);
+  assert.deepEqual(good.listener.fields, ['subcategory=Attack', 'title~long']);
+  assert.deepEqual(good.listener.who, ['Alice', 'Bob']);
+  assert.equal(good.listener.total, '>=15');
+  assert.equal(good.listener.natural, '19-20');
+  assert.equal(good.listener.dice, '20');
+  assert.equal(good.listener.stop, true);
+  assert.equal(good.listener.enabled, false);
+  assert.equal(good.listener.speaker, 'roller');
+
+  // "any" is text for --text but clears --exclude.
+  const any = applyOptions(good.listener, { text: 'any', exclude: 'any', total: '-' }, null);
+  assert.deepEqual(any.listener.text, ['any']);
+  assert.deepEqual(any.listener.exclude, []);
+  assert.equal(any.listener.total, '');
+
+  const bad = applyOptions(
+    base,
+    {
+      regex: 'maybe',
+      types: 'nonsense',
+      fields: 'title',
+      results: 'huge',
+      total: 'lots',
+      dice: 'd1',
+      cooldown: 'soon',
+      speaker: 'nobody',
+    },
+    null
+  );
+  assert.deepEqual(
+    bad.errors.map((e) => e.key),
+    [
+      'badOnOff',
+      'badType',
+      'badField',
+      'badResult',
+      'badComparison',
+      'badDice',
+      'badCooldown',
+      'badSpeaker',
+    ]
+  );
+
+  // Switching regex on checks the listener's current text, exclusions and fields.
+  const current = { ...base, text: ['('], exclude: ['['], fields: ['title~('] };
+  const switched = applyOptions(current, { regex: 'on' }, null);
+  assert.deepEqual(
+    switched.errors.map((e) => e.key),
+    ['badRegex', 'badRegex', 'badRegex']
+  );
+});
+
+test('splits typed command lines on \\ and line breaks', () => {
+  assert.equal(
+    commandLines('/em one \\\\ /em two\r\n/em three\n\n'),
+    '/em one\n/em two\n/em three'
+  );
 });

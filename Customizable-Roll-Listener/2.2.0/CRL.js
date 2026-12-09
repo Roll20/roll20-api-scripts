@@ -5,7 +5,7 @@
  * Name: Customizable Roll Listener
  * Script: CRL.js
  * Version: 2.2.0
- * Built: 2026-12-09T05:42:04.727Z
+ * Built: 2026-12-09T05:57:18.014Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -667,7 +667,7 @@ const CustomizableRollListenerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
   const SCRIPT_VERSION = '2.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T05:42:04.727Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T05:57:18.014Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -14520,7 +14520,8 @@ const CustomizableRollListenerMod = (() => {
    * @returns {void}
    */
   function done(playerId, key, vars) {
-    whisper(playerId, SCRIPT_NAME, `<div>${escapeHtml(tr(`messages.${key}`, vars))}</div>`);
+    const text = escapeHtml(tr(`messages.${key}`, vars));
+    whisper(playerId, SCRIPT_NAME, `<div>${text}</div>`);
   }
 
   /**
@@ -14540,7 +14541,8 @@ const CustomizableRollListenerMod = (() => {
    * @returns {string} Query.
    */
   function textQuery(promptKey) {
-    return `?{${queryText(tr(`prompts.${promptKey}`))}|}`;
+    const prompt = queryText(tr(`prompts.${promptKey}`));
+    return `?{${prompt}|}`;
   }
 
   /**
@@ -14552,7 +14554,8 @@ const CustomizableRollListenerMod = (() => {
    */
   function choiceQuery(promptKey, options) {
     const list = options.map(([label, value]) => `${queryText(label)},${value}`).join('|');
-    return `?{${queryText(tr(`prompts.${promptKey}`))}|${list}}`;
+    const prompt = queryText(tr(`prompts.${promptKey}`));
+    return `?{${prompt}|${list}}`;
   }
 
   // ---------------------------------------------------------------------------
@@ -14601,12 +14604,16 @@ const CustomizableRollListenerMod = (() => {
     const options = {};
     const unknown = [];
     for (const piece of pieces) {
-      const match = /^([a-z]+)\s*([\s\S]*)$/i.exec(piece.trim());
-      const key = match ? OPTION_KEYS[match[1].toLowerCase()] : null;
+      const text = piece.trim();
+      const word = /^[a-z]+/i.exec(text)?.[0];
+      if (!word) {
+        continue;
+      }
+      const key = OPTION_KEYS[word.toLowerCase()];
       if (key) {
-        options[key] = match[2].trim();
-      } else if (match) {
-        unknown.push(match[1]);
+        options[key] = text.slice(word.length).trim();
+      } else {
+        unknown.push(word);
       }
     }
     const trimmed = head.trim();
@@ -14629,7 +14636,7 @@ const CustomizableRollListenerMod = (() => {
    */
   function commandLines(text) {
     return String(text)
-      .split(/\s*\\\\\s*|\r?\n/)
+      .split(/\\\\|\n/)
       .map((line) => line.trim())
       .filter(Boolean)
       .join('\n');
@@ -14693,165 +14700,314 @@ const CustomizableRollListenerMod = (() => {
     const next = { ...base };
     const errors = [];
     const problem = (key, vars = {}) => errors.push({ key, vars });
-    const cleared = (value) => CLEAR_VALUES.has(toText(value).toLowerCase());
-
-    if ('name' in options) {
-      const name = toText(options.name);
-      const err = nameProblem(name, ownId);
-      if (err) {
-        problem(err, { name, max: MAX_NAME_LENGTH });
-      } else {
-        next.name = name;
-      }
-    }
-    if ('regex' in options) {
-      const value = parseBoolean(options.regex);
-      if (value === null) {
-        problem('badOnOff', { option: 'regex', value: options.regex });
-      } else {
-        next.regex = value;
-      }
-    }
-    if ('templates' in options) {
-      next.templates = cleared(options.templates) ? [] : splitList(options.templates);
-    }
-    if ('types' in options) {
-      const types = cleared(options.types) ? [] : splitList(options.types.toLowerCase());
-      const bad = types.filter((type) => !MESSAGE_TYPES.includes(type));
-      if (bad.length > 0) {
-        problem('badType', { value: bad.join(', '), types: MESSAGE_TYPES.join(', ') });
-      } else {
-        next.types = types;
-      }
-    }
-    if ('text' in options) {
-      const terms =
-        cleared(options.text) && toText(options.text) !== 'any'
-          ? []
-          : toText(options.text)
-              .split(/\s*&&\s*/)
-              .map((term) => term.trim())
-              .filter(Boolean);
-      const invalid = next.regex ? findInvalidTerm(terms) : null;
-      if (terms.length > MAX_TEXT_TERMS) {
-        problem('tooManyTerms', { max: MAX_TEXT_TERMS });
-      } else if (invalid) {
-        problem('badRegex', invalid);
-      } else {
-        next.text = terms;
-      }
-    } else if ('regex' in options && next.regex) {
-      const invalid = findInvalidTerm(next.text);
-      if (invalid) {
-        problem('badRegex', invalid);
-      }
-    }
-    if ('exclude' in options) {
-      const terms = cleared(options.exclude)
-        ? []
-        : toText(options.exclude)
-            .split(/\s*&&\s*/)
-            .map((term) => term.trim())
-            .filter(Boolean);
-      const invalid = next.regex ? findInvalidTerm(terms) : null;
-      if (terms.length > MAX_TEXT_TERMS) {
-        problem('tooManyTerms', { max: MAX_TEXT_TERMS });
-      } else if (invalid) {
-        problem('badRegex', invalid);
-      } else {
-        next.exclude = terms;
-      }
-    } else if ('regex' in options && next.regex) {
-      const invalid = findInvalidTerm(next.exclude);
-      if (invalid) {
-        problem('badRegex', invalid);
-      }
-    }
-    if ('fields' in options) {
-      const terms = cleared(options.fields)
-        ? []
-        : toText(options.fields)
-            .split(/\s*&&\s*/)
-            .map((term) => term.trim())
-            .filter(Boolean);
-      const invalid = findInvalidField(terms, next.regex);
-      if (terms.length > MAX_TEXT_TERMS) {
-        problem('tooManyFields', { max: MAX_TEXT_TERMS });
-      } else if (invalid) {
-        problem(invalid.error ? 'badRegex' : 'badField', invalid);
-      } else {
-        next.fields = terms;
-      }
-    } else if ('regex' in options && next.regex) {
-      const invalid = findInvalidField(next.fields, true);
-      if (invalid) {
-        problem(invalid.error ? 'badRegex' : 'badField', invalid);
-      }
-    }
-    for (const key of ['who', 'players']) {
-      if (key in options) {
-        next[key] = cleared(options[key]) ? [] : splitList(options[key], /\s*,\s*/);
-      }
-    }
-    if ('results' in options) {
-      const words = cleared(options.results) ? [] : splitList(options.results.toLowerCase());
-      const bad = words.filter((word) => !RESULT_ALIASES[word]);
-      if (bad.length > 0) {
-        problem('badResult', { value: bad.join(', ') });
-      } else {
-        next.results = [...new Set(words.map((word) => RESULT_ALIASES[word]))];
-      }
-    }
-    for (const key of ['total', 'natural']) {
-      if (key in options) {
-        if (cleared(options[key])) {
-          next[key] = '';
-        } else {
-          const parsed = parseComparison(options[key]);
-          if (parsed) {
-            next[key] = parsed.text;
-          } else {
-            problem('badComparison', { option: key, value: options[key] });
-          }
-        }
-      }
-    }
-    if ('dice' in options) {
-      const dice = parseDice(options.dice);
-      if (dice === null) {
-        problem('badDice', { value: options.dice });
-      } else {
-        next.dice = String(dice);
-      }
-    }
-    if ('cooldown' in options) {
-      const cooldown = parseCooldown(options.cooldown);
-      if (cooldown === null) {
-        problem('badCooldown', { value: options.cooldown });
-      } else {
-        next.cooldown = cooldown;
-      }
-    }
-    for (const key of ['stop', 'enabled']) {
-      if (key in options) {
-        const value = parseBoolean(options[key]);
-        if (value === null) {
-          problem('badOnOff', { option: key, value: options[key] });
-        } else {
-          next[key] = value;
-        }
-      }
-    }
-    if ('speaker' in options) {
-      const value = toText(options.speaker).toLowerCase();
-      if (LISTENER_SPEAKER_OPTIONS.includes(value)) {
-        next.speaker = value;
-      } else {
-        problem('badSpeaker', { value: options.speaker });
-      }
+    // In this order: text, exclude and fields are checked with the new regex mode.
+    for (const apply of OPTION_STEPS) {
+      apply(next, options, problem, ownId);
     }
     return { listener: normaliseListener(next), errors };
   }
+
+  /**
+   * Returns true when a typed value clears a list or comparison.
+   *
+   * @param {*} value Typed value.
+   * @returns {boolean} True for '', '-', 'clear' and 'any'.
+   */
+  function isCleared(value) {
+    return CLEAR_VALUES.has(toText(value).toLowerCase());
+  }
+
+  /**
+   * Splits typed text into terms separated by "&&".
+   *
+   * @param {*} raw Typed text.
+   * @returns {string[]} Terms.
+   */
+  function splitTerms(raw) {
+    return toText(raw)
+      .split('&&')
+      .map((term) => term.trim())
+      .filter(Boolean);
+  }
+
+  /**
+   * Applies --name.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @param {string|null} ownId Listener ID when editing.
+   * @returns {void}
+   */
+  function applyName(next, options, problem, ownId) {
+    if (!('name' in options)) {
+      return;
+    }
+    const name = toText(options.name);
+    const err = nameProblem(name, ownId);
+    if (err) {
+      problem(err, { name, max: MAX_NAME_LENGTH });
+    } else {
+      next.name = name;
+    }
+  }
+
+  /**
+   * Applies an on/off option such as --regex, --stop or --enabled.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @param {string} key Option.
+   * @returns {void}
+   */
+  function applySwitch(next, options, problem, key) {
+    if (!(key in options)) {
+      return;
+    }
+    const value = parseBoolean(options[key]);
+    if (value === null) {
+      problem('badOnOff', { option: key, value: options[key] });
+    } else {
+      next[key] = value;
+    }
+  }
+
+  /**
+   * Applies --templates.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @returns {void}
+   */
+  function applyTemplates(next, options) {
+    if ('templates' in options) {
+      next.templates = isCleared(options.templates) ? [] : splitList(options.templates);
+    }
+  }
+
+  /**
+   * Applies --types.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @returns {void}
+   */
+  function applyTypes(next, options, problem) {
+    if (!('types' in options)) {
+      return;
+    }
+    const types = isCleared(options.types) ? [] : splitList(options.types.toLowerCase());
+    const bad = types.filter((type) => !MESSAGE_TYPES.includes(type));
+    if (bad.length > 0) {
+      problem('badType', { value: bad.join(', '), types: MESSAGE_TYPES.join(', ') });
+    } else {
+      next.types = types;
+    }
+  }
+
+  /**
+   * Applies --text or --exclude. When only --regex changed, the listener's
+   * current terms are checked against the new mode.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @param {string} key 'text' or 'exclude'.
+   * @returns {void}
+   */
+  function applyTerms(next, options, problem, key) {
+    if (!(key in options)) {
+      const invalid = 'regex' in options && next.regex ? findInvalidTerm(next[key]) : null;
+      if (invalid) {
+        problem('badRegex', invalid);
+      }
+      return;
+    }
+    const raw = toText(options[key]);
+    // "any" clears --exclude, but is ordinary text for --text.
+    const clear = isCleared(raw) && !(key === 'text' && raw === 'any');
+    const terms = clear ? [] : splitTerms(raw);
+    const invalid = next.regex ? findInvalidTerm(terms) : null;
+    if (terms.length > MAX_TEXT_TERMS) {
+      problem('tooManyTerms', { max: MAX_TEXT_TERMS });
+    } else if (invalid) {
+      problem('badRegex', invalid);
+    } else {
+      next[key] = terms;
+    }
+  }
+
+  /**
+   * Applies --fields. When only --regex changed, the listener's current
+   * conditions are checked against the new mode.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @returns {void}
+   */
+  function applyFields(next, options, problem) {
+    const report = (invalid) => problem(invalid.error ? 'badRegex' : 'badField', invalid);
+    if (!('fields' in options)) {
+      const invalid = 'regex' in options && next.regex ? findInvalidField(next.fields, true) : null;
+      if (invalid) {
+        report(invalid);
+      }
+      return;
+    }
+    const terms = isCleared(options.fields) ? [] : splitTerms(options.fields);
+    const invalid = findInvalidField(terms, next.regex);
+    if (terms.length > MAX_TEXT_TERMS) {
+      problem('tooManyFields', { max: MAX_TEXT_TERMS });
+    } else if (invalid) {
+      report(invalid);
+    } else {
+      next.fields = terms;
+    }
+  }
+
+  /**
+   * Applies --who or --players (comma-separated names).
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {string} key 'who' or 'players'.
+   * @returns {void}
+   */
+  function applyNames(next, options, key) {
+    if (key in options) {
+      next[key] = isCleared(options[key]) ? [] : splitList(options[key], ',');
+    }
+  }
+
+  /**
+   * Applies --results.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @returns {void}
+   */
+  function applyResults(next, options, problem) {
+    if (!('results' in options)) {
+      return;
+    }
+    const words = isCleared(options.results) ? [] : splitList(options.results.toLowerCase());
+    const bad = words.filter((word) => !RESULT_ALIASES[word]);
+    if (bad.length > 0) {
+      problem('badResult', { value: bad.join(', ') });
+    } else {
+      next.results = [...new Set(words.map((word) => RESULT_ALIASES[word]))];
+    }
+  }
+
+  /**
+   * Applies --total or --natural.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @param {string} key 'total' or 'natural'.
+   * @returns {void}
+   */
+  function applyComparison(next, options, problem, key) {
+    if (!(key in options)) {
+      return;
+    }
+    if (isCleared(options[key])) {
+      next[key] = '';
+      return;
+    }
+    const parsed = parseComparison(options[key]);
+    if (parsed) {
+      next[key] = parsed.text;
+    } else {
+      problem('badComparison', { option: key, value: options[key] });
+    }
+  }
+
+  /**
+   * Applies --dice.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @returns {void}
+   */
+  function applyDice(next, options, problem) {
+    if (!('dice' in options)) {
+      return;
+    }
+    const dice = parseDice(options.dice);
+    if (dice === null) {
+      problem('badDice', { value: options.dice });
+    } else {
+      next.dice = String(dice);
+    }
+  }
+
+  /**
+   * Applies --cooldown.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @returns {void}
+   */
+  function applyCooldown(next, options, problem) {
+    if (!('cooldown' in options)) {
+      return;
+    }
+    const cooldown = parseCooldown(options.cooldown);
+    if (cooldown === null) {
+      problem('badCooldown', { value: options.cooldown });
+    } else {
+      next.cooldown = cooldown;
+    }
+  }
+
+  /**
+   * Applies --speaker.
+   *
+   * @param {object} next Listener copy (changed).
+   * @param {object} options Typed options.
+   * @param {Function} problem Records a problem (key, vars).
+   * @returns {void}
+   */
+  function applySpeaker(next, options, problem) {
+    if (!('speaker' in options)) {
+      return;
+    }
+    const value = toText(options.speaker).toLowerCase();
+    if (LISTENER_SPEAKER_OPTIONS.includes(value)) {
+      next.speaker = value;
+    } else {
+      problem('badSpeaker', { value: options.speaker });
+    }
+  }
+
+  // Every option, in the order applyOptions applies and reports them.
+  const OPTION_STEPS = [
+    applyName,
+    (next, options, problem) => applySwitch(next, options, problem, 'regex'),
+    applyTemplates,
+    applyTypes,
+    (next, options, problem) => applyTerms(next, options, problem, 'text'),
+    (next, options, problem) => applyTerms(next, options, problem, 'exclude'),
+    applyFields,
+    (next, options) => applyNames(next, options, 'who'),
+    (next, options) => applyNames(next, options, 'players'),
+    applyResults,
+    (next, options, problem) => applyComparison(next, options, problem, 'total'),
+    (next, options, problem) => applyComparison(next, options, problem, 'natural'),
+    applyDice,
+    applyCooldown,
+    (next, options, problem) => applySwitch(next, options, problem, 'stop'),
+    (next, options, problem) => applySwitch(next, options, problem, 'enabled'),
+    applySpeaker,
+  ];
 
   /**
    * Whispers every problem found in a command.
@@ -14879,40 +15035,60 @@ const CustomizableRollListenerMod = (() => {
    */
   function formatField(listener, key) {
     const value = listener[key];
-    switch (key) {
-      case 'enabled':
-      case 'stop':
-        return tr(value ? 'values.on' : 'values.off');
-      case 'regex':
-        return tr(value ? 'values.regex' : 'values.plain');
-      case 'text':
-      case 'fields':
-        return value.length > 0 ? value.join(' && ') : tr('values.any');
-      case 'exclude':
-        return value.length > 0 ? value.join(' && ') : tr('values.none');
-      case 'results':
-        return value.length > 0
-          ? value.map((r) => tr(`results.${r}`)).join(', ')
-          : tr('values.any');
-      case 'types':
-        return value.length > 0 ? value.join(', ') : tr('values.allButApi');
-      case 'dice':
-        return value === 'auto'
-          ? tr('values.diceAuto')
-          : value === 'any'
-            ? tr('values.diceAny')
-            : `d${value}`;
-      case 'cooldown':
-        return value > 0 ? tr('values.seconds', { seconds: value }) : tr('values.off');
-      case 'speaker':
-        return tr(`values.speaker.${value}`);
-      default:
-        if (Array.isArray(value)) {
-          return value.length > 0 ? value.join(', ') : tr('values.any');
-        }
-        return toText(value) || tr('values.any');
+    const format = FIELD_FORMATS[key];
+    if (format) {
+      return format(value);
     }
+    if (Array.isArray(value)) {
+      return listOr(value, ', ', 'values.any');
+    }
+    return toText(value) || tr('values.any');
   }
+
+  /**
+   * Joins a list for display, or names what an empty list means.
+   *
+   * @param {string[]} items Items.
+   * @param {string} separator Separator.
+   * @param {string} emptyKey Translation key shown for an empty list.
+   * @returns {string} Display text.
+   */
+  function listOr(items, separator, emptyKey) {
+    return items.length > 0 ? items.join(separator) : tr(emptyKey);
+  }
+
+  /**
+   * Formats a listener's die-size filter.
+   *
+   * @param {string} value 'auto', 'any' or a die size.
+   * @returns {string} Display text.
+   */
+  function formatDice(value) {
+    if (value === 'auto') {
+      return tr('values.diceAuto');
+    }
+    return value === 'any' ? tr('values.diceAny') : `d${value}`;
+  }
+
+  // Display formats of the listener fields that need one.
+  const FIELD_FORMATS = {
+    enabled: (value) => tr(value ? 'values.on' : 'values.off'),
+    stop: (value) => tr(value ? 'values.on' : 'values.off'),
+    regex: (value) => tr(value ? 'values.regex' : 'values.plain'),
+    text: (value) => listOr(value, ' && ', 'values.any'),
+    fields: (value) => listOr(value, ' && ', 'values.any'),
+    exclude: (value) => listOr(value, ' && ', 'values.none'),
+    results: (value) =>
+      listOr(
+        value.map((r) => tr(`results.${r}`)),
+        ', ',
+        'values.any'
+      ),
+    types: (value) => listOr(value, ', ', 'values.allButApi'),
+    dice: formatDice,
+    cooldown: (value) => (value > 0 ? tr('values.seconds', { seconds: value }) : tr('values.off')),
+    speaker: (value) => tr(`values.speaker.${value}`),
+  };
 
   /**
    * Returns the command a listener card's Change button runs for a field.
@@ -15012,8 +15188,8 @@ const CustomizableRollListenerMod = (() => {
         ].join('')
       );
     }
-    lines.push(buildDivider());
     lines.push(
+      buildDivider(),
       [
         buildButton(tr('buttons.new'), `${COMMAND} new ${textQuery('newName')}`),
         buildButton(tr('buttons.inspect'), `${COMMAND} inspect`),
@@ -15039,12 +15215,9 @@ const CustomizableRollListenerMod = (() => {
     }
     const lines = [];
     for (const key of LISTENER_ROWS) {
-      lines.push(
-        buildRow(
-          tr(`fields.${key}`),
-          `${escapeHtml(formatField(listener, key))} ${buildSecondaryButton(tr('buttons.change'), changeCommand(id, listener, key))}`
-        )
-      );
+      const value = escapeHtml(formatField(listener, key));
+      const button = buildSecondaryButton(tr('buttons.change'), changeCommand(id, listener, key));
+      lines.push(buildRow(tr(`fields.${key}`), `${value} ${button}`));
     }
     // Roll20 silently drops very long chat messages, so the card is sent in
     // two parts: the rules, then the commands and actions.
@@ -15067,10 +15240,8 @@ const CustomizableRollListenerMod = (() => {
       ].join('')
     );
     lines.push(
-      `<div style="font-size:0.85em;color:${COLOR_MUTED}">${escapeHtml(tr('menu.commandsHint'))}</div>`
-    );
-    lines.push(buildDivider());
-    lines.push(
+      `<div style="font-size:0.85em;color:${COLOR_MUTED}">${escapeHtml(tr('menu.commandsHint'))}</div>`,
+      buildDivider(),
       [
         buildButton(tr('buttons.test'), `${COMMAND} test ${id}`),
         buildSecondaryButton(
@@ -15123,12 +15294,12 @@ const CustomizableRollListenerMod = (() => {
       ),
     ];
     for (const key of ['enabled', 'speaker', 'listenToMods', 'language']) {
-      lines.push(
-        `<div style="font-size:0.8em;color:${COLOR_MUTED}">${escapeHtml(tr(`settings.${key}.label`))}: ${escapeHtml(tr(`settings.${key}.desc`))}</div>`
-      );
+      const label = escapeHtml(tr(`settings.${key}.label`));
+      const desc = escapeHtml(tr(`settings.${key}.desc`));
+      lines.push(`<div style="font-size:0.8em;color:${COLOR_MUTED}">${label}: ${desc}</div>`);
     }
-    lines.push(buildDivider());
     lines.push(
+      buildDivider(),
       [
         buildSecondaryButton(tr('buttons.rebuildJournal'), `${COMMAND} journal`),
         buildSecondaryButton(tr('buttons.back'), COMMAND),
@@ -15160,12 +15331,13 @@ const CustomizableRollListenerMod = (() => {
       ['journal', 'journal'],
       ['help', 'help'],
     ];
-    const lines = rows.map(
-      ([cmd, key]) =>
-        `<div><code>${escapeHtml(`${COMMAND} ${cmd}`.trim())}</code><br><span style="font-size:0.9em;color:${COLOR_MUTED}">${escapeHtml(tr(`help.${key}`))}</span></div>`
-    );
-    lines.push(buildSectionLabel(tr('help.optionsTitle')));
+    const lines = rows.map(([cmd, key]) => {
+      const command = escapeHtml(`${COMMAND} ${cmd}`.trim());
+      const text = escapeHtml(tr(`help.${key}`));
+      return `<div><code>${command}</code><br><span style="font-size:0.9em;color:${COLOR_MUTED}">${text}</span></div>`;
+    });
     lines.push(
+      buildSectionLabel(tr('help.optionsTitle')),
       `<div style="font-size:0.9em">${escapeHtml(tr('help.options'))}</div>`,
       `<div style="font-size:0.9em;margin-top:3px">${escapeHtml(tr('help.placeholders'))}</div>`,
       `<div style="font-size:0.9em;margin-top:3px">${escapeHtml(tr('help.handouts', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME }))}</div>`
@@ -15299,13 +15471,19 @@ const CustomizableRollListenerMod = (() => {
    */
   function routeLegacy(playerId, content) {
     const parsed = parseLegacyCommand(content);
-    if (!parsed) {
+    const handler = parsed ? LEGACY_HANDLERS.get(parsed.action) : null;
+    if (handler) {
+      handler(playerId, parsed, findListener(parsed.name));
+    } else {
       showHelp(playerId);
-      return;
     }
-    const found = findListener(parsed.name);
-    switch (parsed.action) {
-      case 'create':
+  }
+
+  // Version 1 actions: (playerId, parsed command, listener it names or null).
+  const LEGACY_HANDLERS = new Map([
+    [
+      'create',
+      (playerId, parsed, found) => {
         if (!parsed.name) {
           fail(playerId, 'nameRequired');
         } else if (found) {
@@ -15313,43 +15491,51 @@ const CustomizableRollListenerMod = (() => {
         } else {
           createListener(playerId, parsed.name, parsed.options, parsed.commands);
         }
-        return;
-      case 'edit':
-        if (!found) {
-          fail(playerId, 'notFound', { name: parsed.name });
-        } else {
+      },
+    ],
+    [
+      'edit',
+      (playerId, parsed, found) => {
+        if (found) {
           editListener(playerId, found.id, parsed.options, parsed.commands);
-        }
-        return;
-      case 'delete':
-        if (!found) {
-          fail(playerId, 'notFound', { name: parsed.name });
         } else {
+          fail(playerId, 'notFound', { name: parsed.name });
+        }
+      },
+    ],
+    [
+      'delete',
+      (playerId, parsed, found) => {
+        if (found) {
           removeListener(found.id);
           showMainMenu(playerId);
+        } else {
+          fail(playerId, 'notFound', { name: parsed.name });
         }
-        return;
-      case 'config': {
+      },
+    ],
+    [
+      'config',
+      (playerId, parsed) => {
         const menu = findListener(parsed.menu);
         if (menu) {
           showListener(playerId, menu.id);
         } else {
           showMainMenu(playerId);
         }
-        return;
-      }
-      case 'set': {
+      },
+    ],
+    [
+      'set',
+      (playerId, parsed) => {
         const value = parseBoolean(parsed.listen);
         if (value !== null) {
           setConfigValue('enabled', value);
         }
         showMainMenu(playerId);
-        return;
-      }
-      default:
-        showHelp(playerId);
-    }
-  }
+      },
+    ],
+  ]);
 
   /**
    * Runs a "!crl" command.
@@ -15365,133 +15551,202 @@ const CustomizableRollListenerMod = (() => {
       return;
     }
     // "delete <name> confirm" is the second step of deleting.
-    const confirmed = ['delete', 'remove'].includes(args.sub) && /\s+confirm$/i.test(args.target);
-    if (confirmed) {
-      args.target = args.target.replace(/\s+confirm$/i, '');
+    const confirm = DELETE_COMMANDS.has(args.sub) ? /\sconfirm$/i.exec(args.target) : null;
+    args.confirmed = Boolean(confirm);
+    if (confirm) {
+      args.target = args.target.slice(0, confirm.index).trimEnd();
     }
-    const needsTarget = [
-      'show',
-      'view',
-      'edit',
-      'set',
-      'delete',
-      'remove',
-      'enable',
-      'disable',
-      'toggle',
-      'up',
-      'down',
-      'test',
-    ];
-    const found = needsTarget.includes(args.sub) ? findListener(args.target) : null;
-    if (needsTarget.includes(args.sub) && !found) {
-      fail(playerId, args.target ? 'notFound' : 'nameRequired', { name: args.target });
+    const handler = COMMAND_HANDLERS.get(args.sub);
+    if (!handler) {
+      fail(playerId, 'unknownCommand', { command: args.sub });
       return;
     }
-    const hasOptions = Object.keys(args.options).length > 0 || args.commands !== null;
+    let found = null;
+    if (NEEDS_LISTENER.has(args.sub)) {
+      found = findListener(args.target);
+      if (!found) {
+        fail(playerId, args.target ? 'notFound' : 'nameRequired', { name: args.target });
+        return;
+      }
+    }
+    handler(playerId, args, found);
+  }
 
-    switch (args.sub) {
-      case '':
-      case 'menu':
-      case 'list':
-        showMainMenu(playerId);
-        return;
-      case 'help':
-        showHelp(playerId);
-        return;
-      case 'new':
-      case 'create':
-      case 'add':
-        createListener(playerId, args.target, args.options, args.commands);
-        return;
-      case 'show':
-      case 'view':
-        showListener(playerId, found.id);
-        return;
-      case 'edit':
-      case 'set':
-        if (hasOptions) {
-          editListener(playerId, found.id, args.options, args.commands);
-        } else {
-          showListener(playerId, found.id);
-        }
-        return;
-      case 'enable':
-      case 'disable':
-        editListener(
-          playerId,
-          found.id,
-          { enabled: args.sub === 'enable' ? 'on' : 'off' },
-          null,
-          false
-        );
-        showMainMenu(playerId);
-        return;
-      case 'toggle':
-        editListener(playerId, found.id, { enabled: found.listener.enabled ? 'off' : 'on' }, null);
-        return;
-      case 'up':
-      case 'down':
-        moveListener(found.id, args.sub === 'up' ? -1 : 1);
-        showMainMenu(playerId);
-        return;
-      case 'test': {
-        const sent = testListener(found.id, found.listener, playerId);
-        if (sent === 0) {
-          whisperWarning(playerId, tr('messages.noCommands', { name: found.listener.name }));
-        } else {
-          done(playerId, 'tested', { name: found.listener.name, count: sent });
-        }
-        return;
-      }
-      case 'delete':
-      case 'remove': {
-        if (!confirmed) {
-          whisper(playerId, tr('titles.confirm'), [
-            `<div>${escapeHtml(tr('messages.confirmDelete', { name: found.listener.name }))}</div>`,
-            `<div style="margin-top:4px">${buildButton(tr('buttons.confirmDelete'), `${COMMAND} delete ${found.id} confirm`)}${buildSecondaryButton(tr('buttons.back'), `${COMMAND} show ${found.id}`)}</div>`,
-          ]);
-          return;
-        }
-        removeListener(found.id);
-        done(playerId, 'deleted', { name: found.listener.name });
-        showMainMenu(playerId);
-        return;
-      }
-      case 'inspect':
-        if (/^(off|stop|cancel)$/i.test(args.target)) {
-          setInspector(null);
-          done(playerId, 'inspectOff');
-        } else {
-          setInspector(playerId);
-          done(playerId, 'inspectOn');
-        }
-        return;
-      case 'on':
-      case 'off':
-        setConfigValue('enabled', args.sub);
-        showMainMenu(playerId);
-        return;
-      case 'config':
-      case 'settings': {
-        const [key = '', ...value] = args.target.split(/\s+/).filter(Boolean);
-        if (!key) {
-          showConfig(playerId);
-        } else {
-          changeConfig(playerId, key, value.join(' '));
-        }
-        return;
-      }
-      case 'journal':
-      case 'handouts':
-        installHandouts();
-        prepareStoreCharacter();
-        done(playerId, 'journalRebuilt', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME });
-        return;
-      default:
-        fail(playerId, 'unknownCommand', { command: args.sub });
+  // Commands that delete a listener, and every command that names one.
+  const DELETE_COMMANDS = new Set(['delete', 'remove']);
+  const NEEDS_LISTENER = new Set([
+    'show',
+    'view',
+    'edit',
+    'set',
+    'delete',
+    'remove',
+    'enable',
+    'disable',
+    'toggle',
+    'up',
+    'down',
+    'test',
+  ]);
+
+  /**
+   * "!crl edit <name>": changes a listener, or shows its card when nothing
+   * was given to change.
+   *
+   * @param {string} playerId Player ID.
+   * @param {object} args Parsed arguments.
+   * @param {{id: string, listener: object}} found Listener.
+   * @returns {void}
+   */
+  function commandEdit(playerId, args, found) {
+    const hasOptions = Object.keys(args.options).length > 0 || args.commands !== null;
+    if (hasOptions) {
+      editListener(playerId, found.id, args.options, args.commands);
+    } else {
+      showListener(playerId, found.id);
     }
   }
+
+  /**
+   * "!crl test <name>": runs a listener's commands with sample values.
+   *
+   * @param {string} playerId Player ID.
+   * @param {object} args Parsed arguments.
+   * @param {{id: string, listener: object}} found Listener.
+   * @returns {void}
+   */
+  function commandTest(playerId, args, found) {
+    const sent = testListener(found.id, found.listener, playerId);
+    if (sent === 0) {
+      whisperWarning(playerId, tr('messages.noCommands', { name: found.listener.name }));
+    } else {
+      done(playerId, 'tested', { name: found.listener.name, count: sent });
+    }
+  }
+
+  /**
+   * "!crl delete <name>": asks first, then deletes on "confirm".
+   *
+   * @param {string} playerId Player ID.
+   * @param {object} args Parsed arguments.
+   * @param {{id: string, listener: object}} found Listener.
+   * @returns {void}
+   */
+  function commandDelete(playerId, args, found) {
+    if (!args.confirmed) {
+      const question = escapeHtml(tr('messages.confirmDelete', { name: found.listener.name }));
+      const yes = buildButton(tr('buttons.confirmDelete'), `${COMMAND} delete ${found.id} confirm`);
+      const back = buildSecondaryButton(tr('buttons.back'), `${COMMAND} show ${found.id}`);
+      whisper(playerId, tr('titles.confirm'), [
+        `<div>${question}</div>`,
+        `<div style="margin-top:4px">${yes}${back}</div>`,
+      ]);
+      return;
+    }
+    removeListener(found.id);
+    done(playerId, 'deleted', { name: found.listener.name });
+    showMainMenu(playerId);
+  }
+
+  /**
+   * "!crl inspect [off]": inspects the next chat message, or stops waiting.
+   *
+   * @param {string} playerId Player ID.
+   * @param {object} args Parsed arguments.
+   * @returns {void}
+   */
+  function commandInspect(playerId, args) {
+    if (/^(off|stop|cancel)$/i.test(args.target)) {
+      setInspector(null);
+      done(playerId, 'inspectOff');
+    } else {
+      setInspector(playerId);
+      done(playerId, 'inspectOn');
+    }
+  }
+
+  /**
+   * "!crl config [setting value]": shows or changes the settings.
+   *
+   * @param {string} playerId Player ID.
+   * @param {object} args Parsed arguments.
+   * @returns {void}
+   */
+  function commandConfig(playerId, args) {
+    const [key = '', ...value] = args.target.split(/\s+/).filter(Boolean);
+    if (key) {
+      changeConfig(playerId, key, value.join(' '));
+    } else {
+      showConfig(playerId);
+    }
+  }
+
+  /**
+   * "!crl journal": rebuilds the handouts and the store character.
+   *
+   * @param {string} playerId Player ID.
+   * @returns {void}
+   */
+  function commandJournal(playerId) {
+    installHandouts();
+    prepareStoreCharacter();
+    done(playerId, 'journalRebuilt', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME });
+  }
+
+  const showMenuCommand = (playerId) => showMainMenu(playerId);
+  const newCommand = (playerId, args) =>
+    createListener(playerId, args.target, args.options, args.commands);
+  const showCommand = (playerId, args, found) => showListener(playerId, found.id);
+  const enableCommand = (playerId, args, found) => {
+    editListener(
+      playerId,
+      found.id,
+      { enabled: args.sub === 'enable' ? 'on' : 'off' },
+      null,
+      false
+    );
+    showMainMenu(playerId);
+  };
+  const toggleCommand = (playerId, args, found) =>
+    editListener(playerId, found.id, { enabled: found.listener.enabled ? 'off' : 'on' }, null);
+  const moveCommand = (playerId, args, found) => {
+    moveListener(found.id, args.sub === 'up' ? -1 : 1);
+    showMainMenu(playerId);
+  };
+  const onOffCommand = (playerId, args) => {
+    setConfigValue('enabled', args.sub);
+    showMainMenu(playerId);
+  };
+
+  // "!crl <sub>" handlers: (playerId, parsed arguments, listener or null).
+  const COMMAND_HANDLERS = new Map([
+    ['', showMenuCommand],
+    ['menu', showMenuCommand],
+    ['list', showMenuCommand],
+    ['help', (playerId) => showHelp(playerId)],
+    ['new', newCommand],
+    ['create', newCommand],
+    ['add', newCommand],
+    ['show', showCommand],
+    ['view', showCommand],
+    ['edit', commandEdit],
+    ['set', commandEdit],
+    ['enable', enableCommand],
+    ['disable', enableCommand],
+    ['toggle', toggleCommand],
+    ['up', moveCommand],
+    ['down', moveCommand],
+    ['test', commandTest],
+    ['delete', commandDelete],
+    ['remove', commandDelete],
+    ['inspect', commandInspect],
+    ['on', onOffCommand],
+    ['off', onOffCommand],
+    ['config', commandConfig],
+    ['settings', commandConfig],
+    ['journal', commandJournal],
+    ['handouts', commandJournal],
+  ]);
 
   /**
    * Handles "!crl" chat commands.
