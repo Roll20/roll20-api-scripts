@@ -208,6 +208,7 @@ Mods only see Beacon rolls in the newer (v1.5 / Experimental) Mod sandbox. Use `
 - Text that only holds plain characters becomes plain text and now ignores case. Text using regular expression symbols stays a regular expression.
 - Listeners with a roll result but no `##` used to fail with "not parseable"; they now check every roll in the message.
 - `fail` now means a target roll with no successes; a roll exactly on the target counts as a success only.
+- Version 1 checked every message, API commands such as `!splay fireballsound` included, so converted listeners check every message type. Listeners upgraded by versions 2.0.0 to 2.1.0 skip API commands; the first time one would have matched an API command, CRL whispers the GM a button that fixes it (the same as `!crl edit <name> --types general,rollresult,gmrollresult,emote,whisper,desc,advancedroll,api`).
 - The version 1 commands (`!crl \\create`, `\\edit`, `\\delete`, `\\config`, `\\set`) still work.
 
 ## For Other Mods
