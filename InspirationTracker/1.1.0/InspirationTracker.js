@@ -5,7 +5,7 @@
  * Name: InspirationTracker
  * Script: InspirationTracker.js
  * Version: 1.1.0
- * Built: 2026-12-09T12:52:34.956Z
+ * Built: 2026-12-09T15:43:27.866Z
  */
 const InspirationTrackerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const InspirationTrackerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'InspirationTracker';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T12:52:34.956Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T15:43:27.866Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -449,7 +449,16 @@ const InspirationTrackerMod = (() => {
 
   // How a button sits in a line of text, and how it fills a cell of a button grid.
   const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+  // In a grid, a button fills its cell (the cell is 1px high, so height:100% takes
+  // the row's height): every button in a row is as tall as the tallest, and a
+  // long label wraps inside the button instead of widening it.
+  const BUTTON_GRID_LAYOUT =
+    'display:block;margin:0;text-align:center;height:100%;box-sizing:border-box;overflow-wrap:anywhere';
+  const GRID_CELL_STYLE = 'padding:2px;height:1px;vertical-align:top';
+
+  // Width of the button column in a label-and-button row: one fixed width for every
+  // such row, so the buttons share one right edge and one width whatever their text.
+  const ROW_BUTTON_WIDTH = '46%';
 
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
@@ -685,7 +694,7 @@ const InspirationTrackerMod = (() => {
         `<tr>${row
           .map(
             (button) =>
-              `<td${span} style="width:${span ? 100 : width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
+              `<td${span} style="width:${span ? 100 : width}%;${GRID_CELL_STYLE}">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
           )
           .join('')}</tr>`
       );
@@ -756,6 +765,24 @@ const InspirationTrackerMod = (() => {
    */
   function buildDivider() {
     return `<hr style="${DIVIDER_STYLE}">`;
+  }
+
+  /**
+   * Builds a row with a label and one button. Every such row gives its button the
+   * same fixed width at the right-hand edge, so the buttons form one straight
+   * column; a long value wraps inside the button and never widens it.
+   *
+   * @param {string} label Label text (escaped).
+   * @param {string} buttonHtml Button HTML from buildButton or buildSecondaryButton.
+   * @returns {string} HTML string.
+   */
+  function buildButtonRow(label, buttonHtml) {
+    return [
+      '<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;overflow-wrap:anywhere">${escapeHtml(label)}</td>`,
+      `<td style="width:${ROW_BUTTON_WIDTH};${GRID_CELL_STYLE};padding:1px 0">${buttonHtml.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`,
+      '</tr></table>',
+    ].join('');
   }
 
   /**
@@ -12769,7 +12796,10 @@ const InspirationTrackerMod = (() => {
       const term = termFor(target.id, lang);
       const text = t('messages.passed', lang, { from: nameOf(from), to: nameOf(target), term });
       const button = getConfig().playerSpend
-        ? buildButton(t('buttons.spend', lang), `${COMMAND} spend --ids ${target.id}`)
+        ? buildButtonGrid(
+            [buildButton(t('buttons.spend', lang), `${COMMAND} spend --ids ${target.id}`)],
+            1
+          )
         : '';
       announce(target, term, announcementBody(escapeHtml(text), button));
     }
@@ -12945,6 +12975,45 @@ const InspirationTrackerMod = (() => {
     return `<a href="${escapeHtml(command)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
   }
 
+  // How a handout button fills a cell of a button grid or table: the whole width
+  // and, as the cell is 1px high, the whole height of its row.
+  const BUTTON_INLINE = 'display:inline-block;margin:2px 3px;';
+  const BUTTON_FILL =
+    'display:block;margin:0;text-align:center;height:100%;box-sizing:border-box;overflow-wrap:anywhere;';
+
+  /**
+   * Makes a handout button fill its table cell.
+   *
+   * @param {string} buttonHtml Button HTML from handoutButton.
+   * @returns {string} HTML anchor.
+   */
+  function fillCell(buttonHtml) {
+    return buttonHtml.replace(BUTTON_INLINE, BUTTON_FILL);
+  }
+
+  /**
+   * Lays handout buttons out in equal columns, every button the size of its
+   * cell; a button left over on its own takes the whole row.
+   *
+   * @param {string[]} buttons Button HTML from handoutButton.
+   * @param {number} [columns=3] Buttons per row.
+   * @returns {string} HTML table.
+   */
+  function handoutButtonGrid(buttons, columns = 3) {
+    const width = Math.floor(100 / columns);
+    const rows = [];
+    for (let i = 0; i < buttons.length; i += columns) {
+      const row = buttons.slice(i, i + columns);
+      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
+      const cells = row.map(
+        (button) =>
+          `<td${span} style="width:${span ? 100 : width}%;padding:2px;height:1px;vertical-align:top">${fillCell(button)}</td>`
+      );
+      rows.push(`<tr>${cells.join('')}</tr>`);
+    }
+    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  }
+
   /**
    * Builds a table.
    *
@@ -13053,7 +13122,9 @@ const InspirationTrackerMod = (() => {
   function buildLocaleButton(locale, current) {
     const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
     const command = `${COMMAND} set language ${locale.code}`;
-    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+    return fillCell(
+      `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`
+    );
   }
 
   /**
@@ -13129,7 +13200,7 @@ const InspirationTrackerMod = (() => {
     const btn = (key, args, dark = false) =>
       handoutButton(tr('buttons.' + key), `${COMMAND} ${args}`.trim(), dark);
     const group = (titleKey, descKey, buttons) =>
-      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${handoutButtonGrid(buttons)}`;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}
@@ -13396,7 +13467,7 @@ const InspirationTrackerMod = (() => {
     const rows = SETTING_GROUPS.flatMap(([heading, keys]) => [
       buildSectionLabel(t(heading, lang)),
       ...keys.map((key) =>
-        buildRow(t(`settings.${key}.label`, lang), settingButton(key, lang), true)
+        buildButtonRow(t(`settings.${key}.label`, lang), settingButton(key, lang))
       ),
     ]);
     whisper(playerId, t('titles.settings', lang), [
@@ -13429,10 +13500,9 @@ const InspirationTrackerMod = (() => {
     for (const pool of getPools()) {
       const isDefault = pool === defaultPool();
       const set = (field, label, value) =>
-        buildRow(
+        buildButtonRow(
           t(`pools.${field}`, lang),
-          buildButton(label, `${COMMAND} pool set ${pool.id} ${field} ${value}`),
-          true
+          buildButton(label, `${COMMAND} pool set ${pool.id} ${field} ${value}`)
         );
       body.push(
         buildSectionLabel(

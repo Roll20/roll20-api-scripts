@@ -69,7 +69,16 @@ const LINE_STYLE = [
 
 // How a button sits in a line of text, and how it fills a cell of a button grid.
 const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+// In a grid, a button fills its cell (the cell is 1px high, so height:100% takes
+// the row's height): every button in a row is as tall as the tallest, and a
+// long label wraps inside the button instead of widening it.
+const BUTTON_GRID_LAYOUT =
+  'display:block;margin:0;text-align:center;height:100%;box-sizing:border-box;overflow-wrap:anywhere';
+const GRID_CELL_STYLE = 'padding:2px;height:1px;vertical-align:top';
+
+// Width of the button column in a label-and-button row: one fixed width for every
+// such row, so the buttons share one right edge and one width whatever their text.
+const ROW_BUTTON_WIDTH = '46%';
 
 const BUTTON_STYLE = [
   `background:${COLOR_BUTTON_BG}`,
@@ -303,7 +312,7 @@ export function buildButtonGrid(buttons, columns = 2) {
       `<tr>${row
         .map(
           (button) =>
-            `<td${span} style="width:${span ? 100 : width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
+            `<td${span} style="width:${span ? 100 : width}%;${GRID_CELL_STYLE}">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
         )
         .join('')}</tr>`
     );
@@ -374,6 +383,24 @@ export function buildSectionLabel(text) {
  */
 export function buildDivider() {
   return `<hr style="${DIVIDER_STYLE}">`;
+}
+
+/**
+ * Builds a row with a label and one button. Every such row gives its button the
+ * same fixed width at the right-hand edge, so the buttons form one straight
+ * column; a long value wraps inside the button and never widens it.
+ *
+ * @param {string} label Label text (escaped).
+ * @param {string} buttonHtml Button HTML from buildButton or buildSecondaryButton.
+ * @returns {string} HTML string.
+ */
+export function buildButtonRow(label, buttonHtml) {
+  return [
+    '<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0"><tr>',
+    `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;overflow-wrap:anywhere">${escapeHtml(label)}</td>`,
+    `<td style="width:${ROW_BUTTON_WIDTH};${GRID_CELL_STYLE};padding:1px 0">${buttonHtml.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`,
+    '</tr></table>',
+  ].join('');
 }
 
 /**

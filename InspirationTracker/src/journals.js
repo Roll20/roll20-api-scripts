@@ -11,7 +11,9 @@ import {
   SETTING_KEYS,
 } from './constants.js';
 import {
+  fillCell,
   handoutButton,
+  handoutButtonGrid,
   handoutHeader,
   link,
   list,
@@ -65,7 +67,9 @@ function buildLocaleFlag(locale) {
 export function buildLocaleButton(locale, current) {
   const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
   const command = `${COMMAND} set language ${locale.code}`;
-  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  return fillCell(
+    `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`
+  );
 }
 
 /**
@@ -141,7 +145,7 @@ export function buildDeckHtml(locale) {
   const btn = (key, args, dark = false) =>
     handoutButton(tr('buttons.' + key), `${COMMAND} ${args}`.trim(), dark);
   const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${handoutButtonGrid(buttons)}`;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}

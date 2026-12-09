@@ -22,6 +22,7 @@ InspirationTracker gets the house look shared by MidNiteShadow7's Mods: an optio
 - Short confirmations, such as inspiration taken away, sheets synced or a spend with its Undo button, are one-line messages instead of whole cards.
 - The Mod no longer whispers the GM a card at every start; turn on **Show the ready message at load** to keep one.
 - The settings card has a Start-up group for the new setting.
+- Buttons are the same size and line up: setting and pool buttons form one fixed-width column at the right, with long values wrapping inside the button; button grids have equal columns and every button in a row is as tall as the tallest; the Command Deck's buttons sit in a grid of three, and the Help handout's language buttons fill their column.
 - Announcement cards no longer show the inspiration picture from 0.1.x beside the text; the icon in the card's header takes its place.
 
 ### Fixed

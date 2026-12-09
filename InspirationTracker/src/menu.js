@@ -5,6 +5,7 @@ import { activePool, termFor } from './actions.js';
 import {
   buildButton,
   buildButtonGrid,
+  buildButtonRow,
   buildCommandHelp,
   buildDivider,
   buildItemTitle,
@@ -203,7 +204,7 @@ export function showSettings(playerId) {
   const rows = SETTING_GROUPS.flatMap(([heading, keys]) => [
     buildSectionLabel(t(heading, lang)),
     ...keys.map((key) =>
-      buildRow(t(`settings.${key}.label`, lang), settingButton(key, lang), true)
+      buildButtonRow(t(`settings.${key}.label`, lang), settingButton(key, lang))
     ),
   ]);
   whisper(playerId, t('titles.settings', lang), [
@@ -236,10 +237,9 @@ export function showPools(playerId) {
   for (const pool of getPools()) {
     const isDefault = pool === defaultPool();
     const set = (field, label, value) =>
-      buildRow(
+      buildButtonRow(
         t(`pools.${field}`, lang),
-        buildButton(label, `${COMMAND} pool set ${pool.id} ${field} ${value}`),
-        true
+        buildButton(label, `${COMMAND} pool set ${pool.id} ${field} ${value}`)
       );
     body.push(
       buildSectionLabel(isDefault ? t('pools.defaultLabel', lang, { name: pool.name }) : pool.name),

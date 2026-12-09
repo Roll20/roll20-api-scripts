@@ -193,10 +193,9 @@ function playFx(charId) {
  * @returns {string} HTML.
  */
 function announcementBody(text, buttons = '') {
-  return [
-    `<div>${text}</div>`,
-    buttons ? `<div style="margin-top:4px">${buttons}</div>` : '',
-  ].join('');
+  return [`<div>${text}</div>`, buttons ? `<div style="margin-top:4px">${buttons}</div>` : ''].join(
+    ''
+  );
 }
 
 /**
@@ -717,7 +716,10 @@ export async function passOn(offerId, targetId, actorId) {
     const term = termFor(target.id, lang);
     const text = t('messages.passed', lang, { from: nameOf(from), to: nameOf(target), term });
     const button = getConfig().playerSpend
-      ? buildButton(t('buttons.spend', lang), `${COMMAND} spend --ids ${target.id}`)
+      ? buildButtonGrid(
+          [buildButton(t('buttons.spend', lang), `${COMMAND} spend --ids ${target.id}`)],
+          1
+        )
       : '';
     announce(target, term, announcementBody(escapeHtml(text), button));
   }
