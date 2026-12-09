@@ -41,7 +41,7 @@ node scripts/check-locale.mjs
 
 | Module               | Responsibility                                                                                                   |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `index.js`           | Start-up, event registration, guarded handlers, the start-up card and the global `CreatureGen` object.           |
+| `index.js`           | Start-up, event registration, guarded handlers and the global `CreatureGen` object.                              |
 | `input.js`           | GM notes and handout text to clean lines: entities, escapes, `<p>`/`<br>`/`<pre>`, dashes and signs.             |
 | `parse/index.js`     | `parseStatblock`: lines to the creature model (name, CR, size, defence, offence, statistics, ecology, specials). |
 | `parse/sections.js`  | Finds the section headings in any case and splits the statblock; joins wrapped lines.                            |
@@ -62,10 +62,11 @@ node scripts/check-locale.mjs
 | `check.js`           | `!creaturegen check`: the sheet survey, the dry run and the **CreatureGen - Check** handout.                     |
 | `commands.js`        | `!creaturegen` parsing (1.32's single-dash options included) and routing.                                        |
 | `menu.js`            | Chat cards: menu, settings, command list.                                                                        |
-| `journals.js`        | Help and Command Deck handouts.                                                                                  |
+| `ready.js`           | The welcome card (first start) and the ready card (`showReadyMessage`).                                          |
+| `journals.js`        | Help and Command Deck handouts, with the Help handout's language buttons.                                        |
 | `state.js`           | Persistent state, setting validation, One-Click options, removal of 1.32's state keys.                           |
 | `dice.js`            | Dice expressions and rolled hit points.                                                                          |
-| `chat.js`            | Chat cards, buttons, whispers and errors.                                                                        |
+| `chat.js`            | Chat cards with the Mod icon, one-line messages, buttons and button grids, whispers and errors.                  |
 | `i18n.js`            | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                                       |
 | `constants.js`       | Build placeholders, the command, defaults, choices, colours, link sites and timings.                             |
 | `utils.js`           | Small helpers: escaping, number parsing, players, GM checks.                                                     |
@@ -80,7 +81,7 @@ node scripts/check-locale.mjs
   version: '2.1.0',
   settings: { language, hpBar, acBar, hitPoints, playersSeeHp, showName, resize, vision,
               defaultToken, shareJournals, rollsTo, cardStyle, critConfirm, links, profile,
-              startupMessage },
+              showReadyMessage },
   notices: { useroptions: {}, legacyMigrated: false },
 }
 ```

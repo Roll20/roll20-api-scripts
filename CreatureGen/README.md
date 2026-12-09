@@ -4,13 +4,19 @@ A Roll20 Mod that turns a **Pathfinder (first edition) statblock** into a combat
 
 **Version 2.0.0 is a full rewrite of Ken L.'s CreatureGen 1.32** (2015, with Dan Power's and Riley D.'s later fixes) for today's Roll20 and Jumpgate. 1.32 crashed on every import in new games and could not read statblocks pasted into the rich-text GM notes. 2.0.0 reads them in any shape, and needs no extra scripts.
 
+## How-To Video
+
+[![CreatureGen how-to video](https://img.youtube.com/vi/QcqG7wHAWL8/hqdefault.jpg)](https://youtu.be/QcqG7wHAWL8)
+
+[Watch the CreatureGen how-to video on YouTube](https://youtu.be/QcqG7wHAWL8) (6:54).
+
 ## Installation
 
 1. Install **CreatureGen** from the Roll20 One-Click library, or upload `CreatureGen.js` to the game's Mod Scripts.
 2. Save. CreatureGen creates two GM-only handouts in the Journal:
    - **CreatureGen - Help**: full instructions.
    - **CreatureGen - Command Deck**: buttons for every command.
-3. Each time the Mod starts, the GM is whispered a card with the version and buttons for the menu, the settings and the Help handout. Switch it off with **Start-up message** in Settings (`!creaturegen config startupMessage off`).
+3. The first time the Mod starts, the GM is whispered a welcome card with buttons for the menu, importing, the Help handout and the settings. To see a short ready card each time the API sandbox starts, turn on **Show the ready message at load** in Settings (`!creaturegen config showReadyMessage on`); its **Hide at load** button turns it off again.
 
 If 1.32 is installed, remove `cgen.js`, `cgen_tmp.js` and `cgen_confirm.js` first. 2.0.0 replaces all three.
 
@@ -133,24 +139,24 @@ The command word is not case-sensitive, so 1.32's `!CreatureGen` still works. On
 
 Change a setting in the menu, or with `!creaturegen config <setting> <value>`.
 
-| Setting          | Default | What it does                                                                                                           |
-| ---------------- | ------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `language`       | en-US   | Language for cards, ability names and handouts.                                                                        |
-| `hpBar`          | 1       | The bar that shows hit points (`1`, `2`, `3` or `none`).                                                               |
-| `acBar`          | 3       | The bar that shows Armour Class (`1`, `2`, `3` or `none`).                                                             |
-| `hitPoints`      | average | `average`: the statblock's hit points. `roll`: rolled for each token, including tokens dragged from the journal later. |
-| `playersSeeHp`   | off     | Lets players see the hit points bar.                                                                                   |
-| `showName`       | on      | Shows the creature's name under its token.                                                                             |
-| `resize`         | on      | Sizes the token from the creature's space or size.                                                                     |
-| `vision`         | on      | Gives the token vision, with darkvision from its senses.                                                               |
-| `defaultToken`   | on      | Saves the token as the journal's default token.                                                                        |
-| `shareJournals`  | match   | Whether tokens for the same creature share one journal: `match`, `name` or `never` (see Shared Journals).              |
-| `rollsTo`        | gm      | `gm`: rolls are whispered to the GM. `public`: shown to everyone.                                                      |
-| `cardStyle`      | full    | `full`: a block for each attack. `compact`: one line for each attack.                                                  |
-| `critConfirm`    | on      | Rolls a confirmation on a critical threat.                                                                             |
-| `links`          | aon     | Where spell, feat and skill names link to: `aon` (Archives of Nethys), `d20pfsrd` or `off`.                            |
-| `profile`        | none    | The sheet template: `none`, `pf1-roll20`, `pf1-community`, or the name of your own template handout.                   |
-| `startupMessage` | on      | Shows the start-up card to the GM.                                                                                     |
+| Setting            | Default | What it does                                                                                                           |
+| ------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `language`         | en-US   | Language for cards, ability names and handouts.                                                                        |
+| `hpBar`            | 1       | The bar that shows hit points (`1`, `2`, `3` or `none`).                                                               |
+| `acBar`            | 3       | The bar that shows Armour Class (`1`, `2`, `3` or `none`).                                                             |
+| `hitPoints`        | average | `average`: the statblock's hit points. `roll`: rolled for each token, including tokens dragged from the journal later. |
+| `playersSeeHp`     | off     | Lets players see the hit points bar.                                                                                   |
+| `showName`         | on      | Shows the creature's name under its token.                                                                             |
+| `resize`           | on      | Sizes the token from the creature's space or size.                                                                     |
+| `vision`           | on      | Gives the token vision, with darkvision from its senses.                                                               |
+| `defaultToken`     | on      | Saves the token as the journal's default token.                                                                        |
+| `shareJournals`    | match   | Whether tokens for the same creature share one journal: `match`, `name` or `never` (see Shared Journals).              |
+| `rollsTo`          | gm      | `gm`: rolls are whispered to the GM. `public`: shown to everyone.                                                      |
+| `cardStyle`        | full    | `full`: a block for each attack. `compact`: one line for each attack.                                                  |
+| `critConfirm`      | on      | Rolls a confirmation on a critical threat.                                                                             |
+| `links`            | aon     | Where spell, feat and skill names link to: `aon` (Archives of Nethys), `d20pfsrd` or `off`.                            |
+| `profile`          | none    | The sheet template: `none`, `pf1-roll20`, `pf1-community`, or the name of your own template handout.                   |
+| `showReadyMessage` | off     | Whispers the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.                    |
 
 ## Upgrading from 1.32
 
@@ -166,9 +172,36 @@ Change a setting in the menu, or with `!creaturegen config <setting> <value>`.
 - **The sheet's own fields stay empty:** choose a sheet template in Settings, then `--update` the journal. Run `!creaturegen check` to compare the template with your game's sheets.
 - **Pathfinder Community sheet totals are wrong:** press **Parse** on the NPC tab with **Manual Recalc after Parse** ticked.
 
-## Translations
+## Languages
 
-Menus, cards, ability names and handouts are available in 24 languages. Choose one in Settings or with `!creaturegen config language <code>` (for example `fr`, `de`, `es`, `ja`). Statblocks are read in English.
+Menus, cards, ability names and handouts come in 24 languages. Choose one with **Language** in the settings, `!creaturegen config language <code>`, or by clicking its code in the Languages table of the **CreatureGen - Help** handout. Statblocks are read in English.
+
+| Code       | Language              | Native name          |
+| ---------- | --------------------- | -------------------- |
+| 🇿🇦 `af`    | Afrikaans             | Afrikaans            |
+| 🇪🇸 `ca`    | Catalan               | Català               |
+| 🇹🇼 `zh-TW` | Chinese (Traditional) | 正體中文             |
+| 🇨🇿 `cs`    | Czech                 | Čeština              |
+| 🇩🇰 `da`    | Danish                | Dansk                |
+| 🇳🇱 `nl`    | Dutch                 | Nederlands           |
+| 🇺🇸 `en-US` | English               | English              |
+| 🇫🇮 `fi`    | Finnish               | Suomeksi             |
+| 🇫🇷 `fr`    | French                | Français             |
+| 🇩🇪 `de`    | German                | Deutsch              |
+| 🇬🇷 `el`    | Greek                 | Ελληνικά             |
+| 🇮🇱 `he`    | Hebrew                | עברית                |
+| 🇭🇺 `hu`    | Hungarian             | Magyar               |
+| 🇮🇹 `it`    | Italian               | Italiano             |
+| 🇯🇵 `ja`    | Japanese              | 日本語               |
+| 🇰🇷 `ko`    | Korean                | 한국어               |
+| 🇵🇱 `pl`    | Polish                | Polski               |
+| 🇵🇹 `pt-PT` | Portuguese (Portugal) | Português - Portugal |
+| 🇧🇷 `pt-BR` | Portuguese (Brazil)   | Português - Brasil   |
+| 🇷🇺 `ru`    | Russian               | Русский              |
+| 🇪🇸 `es`    | Spanish               | Español              |
+| 🇸🇪 `sv`    | Swedish               | Svenska              |
+| 🇹🇷 `tr`    | Turkish               | Türkçe               |
+| 🇺🇦 `uk`    | Ukrainian             | Українська           |
 
 ## Credits
 

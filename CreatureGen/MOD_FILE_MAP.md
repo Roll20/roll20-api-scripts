@@ -4,15 +4,15 @@ A quick reference for where to find each feature in the source.
 
 ## Entry Point & Startup
 
-| Task                               | File           | Key function                      |
-| ---------------------------------- | -------------- | --------------------------------- |
-| Roll20 event registration, startup | `src/index.js` | `start`                           |
-| Start-up card                      | `src/index.js` | `showStartup`                     |
-| Journal dragged onto the map       | `src/index.js` | `handleAddGraphic`                |
-| Public API (`CreatureGen.*`)       | `src/index.js` | `api`                             |
-| State set-up and clean-up          | `src/state.js` | `initialiseState`, `migrateState` |
-| 1.32's state keys                  | `src/state.js` | `dropLegacyState`                 |
-| One-Click options                  | `src/state.js` | `applyGlobalConfig`               |
+| Task                               | File           | Key function                                             |
+| ---------------------------------- | -------------- | -------------------------------------------------------- |
+| Roll20 event registration, startup | `src/index.js` | `start`                                                  |
+| Welcome and ready cards            | `src/ready.js` | `sendStartMessage`, `buildWelcomeBody`, `buildReadyBody` |
+| Journal dragged onto the map       | `src/index.js` | `handleAddGraphic`                                       |
+| Public API (`CreatureGen.*`)       | `src/index.js` | `api`                                                    |
+| State set-up and clean-up          | `src/state.js` | `initialiseState`, `migrateState`                        |
+| 1.32's state keys                  | `src/state.js` | `dropLegacyState`                                        |
+| One-Click options                  | `src/state.js` | `applyGlobalConfig`                                      |
 
 ## Reading a Statblock
 
@@ -74,16 +74,16 @@ A quick reference for where to find each feature in the source.
 
 ## Commands, Menus and Handouts
 
-| Task                              | File                  | Key function                                        |
-| --------------------------------- | --------------------- | --------------------------------------------------- |
-| Parse and route commands          | `src/commands.js`     | `parseCommand`, `handleChat`                        |
-| Menu and settings cards           | `src/menu.js`         | `showMenu`, `showSettings`, `showHelp`              |
-| Command list                      | `src/constants.js`    | `COMMAND_LIST`                                      |
-| Settings and their limits         | `src/state.js`        | `checkSetting`, `setSetting`                        |
-| Help and Command Deck             | `src/journals.js`     | `buildHelpHtml`, `buildDeckHtml`, `installHandouts` |
-| Chat cards and buttons            | `src/chat.js`         | `whisper`, `buildCard`, `buildButton`               |
-| Shared handout and section styles | `src/styles.js`       | `HANDOUT_STYLE`, `SECTION_BAND`, `handoutPage`      |
-| Text in each language             | `src/locales/locale/` | `en-US.js` is the source                            |
+| Task                              | File                  | Key function                                                             |
+| --------------------------------- | --------------------- | ------------------------------------------------------------------------ |
+| Parse and route commands          | `src/commands.js`     | `parseCommand`, `handleChat`                                             |
+| Menu and settings cards           | `src/menu.js`         | `showMenu`, `showSettings`, `showHelp`                                   |
+| Command list                      | `src/constants.js`    | `COMMAND_LIST`                                                           |
+| Settings and their limits         | `src/state.js`        | `checkSetting`, `setSetting`                                             |
+| Help and Command Deck             | `src/journals.js`     | `buildHelpHtml`, `buildDeckHtml`, `buildLocaleButton`, `installHandouts` |
+| Chat cards and buttons            | `src/chat.js`         | `whisper`, `buildCard`, `buildLine`, `buildButton`, `buildButtonGrid`    |
+| Shared handout and section styles | `src/styles.js`       | `HANDOUT_STYLE`, `SECTION_BAND`, `handoutHeader`, `handoutPage`          |
+| Text in each language             | `src/locales/locale/` | `en-US.js` is the source                                                 |
 
 ## Tests
 

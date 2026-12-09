@@ -6,18 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [2.1.0] - 2026-12-09
 
+Tokens for the same creature share one journal, and CreatureGen gets the house look shared by MidNiteShadow7's Mods: an optional ready message, language buttons in the Help handout and the Mod icon on every card and handout.
+
 ### Added
 
 - **Same-name tokens** setting (`shareJournals`): `match` (the default) shares one journal between tokens with the same name and statblock, `name` keeps one journal per name (the first journal is kept), and `never` makes a journal for each token as 2.0.0 did.
 - `!creaturegen check` says whether an import would make a journal or link a token to one.
+- A welcome card on the first start, with buttons for the menu, importing, the Help handout and the settings.
+- **Show the ready message at load** setting (`showReadyMessage`, off by default, also a One-Click option): a short card with Menu, Help, Settings and **Hide at load** buttons each time the API sandbox starts.
+- A Languages section in the Help handout: click a language's code to switch to it.
+- The Mod's icon in the header of every chat card and handout.
+- The how-to video and a Languages table in the README.
 
 ### Changed
 
 - Tokens for the same creature now share one journal instead of each getting its own, so a group of goblins no longer fills the Journal. Each token keeps its own hit points. 1.32 refused a second journal with the same name; 2.0.0 made one for every token.
+- Chat cards and handouts use the dark slate colours shared by MidNiteShadow7's Mods, keeping CreatureGen's purple accent and buttons. Primary and secondary buttons are the same height, and the start-up buttons line up in a grid.
+- The **Start-up message** setting (`startupMessage`, on by default) is replaced by **Show the ready message at load**, off by default.
+- The statblock reader no longer uses regular expressions that could backtrack on long lines; it reads statblocks exactly as before.
 
 ### Fixed
 
 - Importing a token that already had a journal made another journal and left the first without a token.
+- An unticked One-Click checkbox that Roll20 sends as an empty string left the setting on.
 
 ## [2.0.0] - 2026-12-07
 
@@ -70,35 +81,77 @@ A full rewrite by MidNiteShadow7 of Ken L.'s CreatureGen 1.32, which had not cha
 
 ## [1.32] - 2015-09-26
 
-- Refactoring, and summoning: `-player <name>` makes the creature for a player.
+Ken L.'s last version, with Dan Power's and Riley D.'s later fixes.
+
+### Added
+
+- Summoning: `-player <name>` makes the creature for a player.
 - 2016-07-08, Dan Power: the `CGen_` prefix on every attribute, so that they no longer clash with character sheets.
+
+### Changed
+
+- Refactoring.
+
+### Fixed
+
 - 2017-01-19, Riley D.: a guard in `fixNewObject` (the version linked from Ken's forum thread).
 
 ## [1.31] - 2015-09-19
 
-- Fixed: a single token left the Mod "BUSY".
+A fix for single tokens.
+
+### Fixed
+
+- A single token left the Mod "BUSY".
 
 ## [1.3] - 2015-09-19
 
-- Added: tokens are sized when the journal is dragged onto the map, and several tokens can be imported at once.
+Sizing and batches.
+
+### Added
+
+- Tokens are sized when the journal is dragged onto the map, and several tokens can be imported at once.
 
 ## [1.25] - 2015-06-08
 
-- Added: fast healing and auras.
-- Changed: "and" and "or" in weapon attacks must be whole words, so an "orc double axe" is read correctly.
+Fast healing, auras and better weapon names.
+
+### Added
+
+- Fast healing and auras.
+
+### Changed
+
+- "and" and "or" in weapon attacks must be whole words, so an "orc double axe" is read correctly.
 
 ## [1.21] - 2015-03-24
 
-- Fixed: the Perception check broke all skill parsing.
+A skills fix.
+
+### Fixed
+
+- The Perception check broke all skill parsing.
 
 ## [1.2] - 2015-03-23
+
+Small fixes.
+
+### Fixed
 
 - Quality-of-life fixes.
 
 ## [1.01] - 2015-03-03
 
-- Added: regeneration.
+Regeneration.
+
+### Added
+
+- Regeneration.
 
 ## [1.0] - 2015-03-02
 
-- First release by Ken L.: a Pathfinder statblock in a token's GM notes becomes a journal with attributes and ability macros, and the token gets its name, hit points and Armour Class.
+First release by Ken L.
+
+### Added
+
+- A Pathfinder statblock in a token's GM notes becomes a journal with attributes and ability macros, and the token gets its name, hit points and Armour Class.
