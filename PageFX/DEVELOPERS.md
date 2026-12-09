@@ -39,11 +39,13 @@ Translations: edit `en-US.js`, then `npm run sync-locales -- --dry-run` to see w
 | `fx.js`        | Effect specs: parsing built-in, saved and JSON effects; completing definitions; PageFX's own and shared custom FX; spawning. |
 | `presets.js`   | The preset library and packs, `registerPreset`, preset names.                                                                |
 | `triggers.js`  | Round, turn, enter and leave triggers: reading the turn order, round counting, area membership, acting.                      |
+| `targets.js`   | Aiming (2.1): where an aimed beam ends; token and page readers; player tokens; the token that last set off a trigger.        |
+| `ready.js`     | The welcome card on the first install and the optional ready card at each start.                                             |
 | `commands.js`  | `!pagefx` parsing and routing, `--ids`, `--layer` and the menu back flags.                                                   |
 | `menu.js`      | Chat cards: main menu, effect card, presets, settings, status; roll query helpers.                                           |
 | `journals.js`  | Help and Command Deck handouts; the command list.                                                                            |
 | `state.js`     | Persistent state, cleaning on start, version 1 migration of GM Notes and bars, settings, One-Click options.                  |
-| `chat.js`      | Chat cards, buttons, whispers and errors.                                                                                    |
+| `chat.js`      | Chat cards (house style shared with GMEyesOnly), one-line messages, buttons and grids, whispers, warnings and errors.        |
 | `i18n.js`      | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                                                   |
 | `constants.js` | Build placeholders, commands, built-in FX types and colours, custom FX defaults, limits, timings and colours.                |
 | `utils.js`     | Small helpers: escaping, parsing, markers, GM Notes decoding.                                                                |

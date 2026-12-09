@@ -7,7 +7,7 @@ npm run build -- --no-bump
 npm test
 ```
 
-114 tests cover every version 1 defect fixed in 2.0.0, the split party (the reported bug, including splits made by other Mods), page geometry on snap-1, snap-2 and hex pages, even spreading of spawns, the per-page spawn cap, taking over version 1 tokens (GM Notes, bars as text, interdiction), every command and menu, presets (shared custom FX), triggers (rounds, a "Round" entry, turns, enter and leave, once-only, `checkToken`), the public API and the handouts, against a stubbed Roll20 API. The stub behaves as Jumpgate was seen to behave (see `DEVELOPERS.md`). It cannot check what is drawn, so run the live checks below before release.
+139 tests cover every version 1 defect fixed in 2.0.0, the split party (the reported bug, including splits made by other Mods), page geometry on snap-1, snap-2 and hex pages, even spreading of spawns, the per-page spawn cap, taking over version 1 tokens (GM Notes, bars as text, interdiction), every command and menu, presets (shared custom FX), triggers (rounds, a "Round" entry, turns, enter and leave, once-only, `checkToken`), the public API and the handouts, aiming at tokens, areas, the nearest player and trigger tokens (2.1), the welcome and ready cards and their One-Click checkbox, the language buttons, and that every chat message and handout sets its own background and text colour, against a stubbed Roll20 API. The stub behaves as Jumpgate was seen to behave (see `DEVELOPERS.md`). It cannot check what is drawn, so run the live checks below before release.
 
 ## Live Tests
 
@@ -35,6 +35,13 @@ ROLL20_GAME_ID=22181951 PW_PROFILE_DIR=P:/Code/Dnd-Roll20/.pfx-auth/gm PW_PLAYER
 - [x] Version 1 upgrade: install 1.3, set up tokens named PageFX and NullFX the version 1 way, then install 2.0.0. They keep working.
 - [x] Each preset by eye on a 70 px page and on a scaled page.
 - [x] The core checks in a Legacy game.
+
+#### 2.1.0 (not yet run live)
+
+- [ ] Aim a beam at a token with **Aim at a token** (the @{target} click), at an area, at the nearest player token and at a trigger token; move the target and see the beams follow.
+- [ ] New effect with nothing selected makes a reticle token on the GM layer; **Reticle image** swaps an effect token's art (needs the uploaded reticle address in `FX_TOKEN_ICON`).
+- [ ] Welcome card on a fresh install; no card at later starts; the One-Click checkbox and Settings switch turn the ready card on and off.
+- [ ] Click a language code in the Help handout; cards and handouts in Roll20's light and dark modes.
 
 ### Results
 
