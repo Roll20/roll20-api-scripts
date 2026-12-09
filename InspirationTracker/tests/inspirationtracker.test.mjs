@@ -530,10 +530,11 @@ test('ignores other commands that start the same way', async () => {
 
 test('buttons are the same size and line up: the cell draws the button, one height per card', async () => {
   const { api } = await game();
-  // A button is a table cell with the button's colours and a fixed height; the
-  // link inside fills it and wraps a long label instead of widening it.
+  // A button is a one-cell table whose cell has the button's colours and a set
+  // height, inside a fixed-width cell; the link fills it and wraps a long label
+  // instead of widening it.
   const cell =
-    /<td(?: colspan="\d")? style="background:[^"]*border-radius:3px;[^"]*height:([\d.]+)em[^"]*"><a href="[^"]*" style="[^"]*display:block;[^"]*white-space:normal;overflow-wrap:anywhere">/g;
+    /<td(?: colspan="\d")? style="padding:0;border:none;vertical-align:middle[^"]*"><table style="[^"]*border:none"><tr><td style="background:[^"]*border-radius:3px;[^"]*height:([\d.]+)em"><a href="[^"]*" style="[^"]*display:block;[^"]*white-space:normal;overflow-wrap:anywhere">/g;
   for (const command of [
     '!inspiration set',
     '!inspiration pools',
@@ -549,12 +550,12 @@ test('buttons are the same size and line up: the cell draws the button, one heig
   await api.command('!inspiration set');
   const settings = api.lastChat();
   const heights = new Set(
-    [...settings.matchAll(/<td style="[^"]*height:([\d.]+)em;width:120px/g)].map((m) => m[1])
+    [...settings.matchAll(/height:([\d.]+)em"><a href="!inspiration set /g)].map((m) => m[1])
   );
   const buttons = settings.match(/<a href="!inspiration set /g) ?? [];
   assert.ok(buttons.length > 5);
   assert.equal(
-    (settings.match(/height:[\d.]+em;width:120px/g) ?? []).length,
+    (settings.match(/vertical-align:middle;width:120px"><table/g) ?? []).length,
     buttons.length,
     'every setting button sits in the 120 px column'
   );

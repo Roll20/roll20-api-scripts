@@ -55,7 +55,10 @@ test('the handouts are created GM-only, once', async () => {
   // Command Deck buttons are cells of a four-column grid, never inline.
   assert.doesNotMatch(deck.get('notes'), /display:inline-block/);
   assert.match(deck.get('notes'), /table-layout:fixed/);
-  assert.match(deck.get('notes'), /<td style="[^"]*height:[\d.]+em;width:25\.00%">/);
+  assert.match(
+    deck.get('notes'),
+    /<td style="padding:0;border:none;vertical-align:middle;width:25\.00%"><table/
+  );
   // Every language button in the Help handout has one width.
   const locales =
     help.get('notes').match(/<a href="!inspiration set language [^"]*" style="[^"]*"/g) ?? [];
