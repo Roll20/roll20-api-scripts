@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: Combat Encounter Director
  * Script: CombatEncounterDirector.js
- * Version: 1.0.4
- * Built: 2026-12-07T00:59:08.627Z
+ * Version: 1.1.0
+ * Built: 2026-12-09T12:11:03.115Z
  */
 const CombatEncounterDirectorMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Combat Encounter Director';
-  const SCRIPT_VERSION = '1.0.4';
-  const SCRIPT_LAST_UPDATED = '2026-12-07T00:59:08.627Z';
+  const SCRIPT_VERSION = '1.1.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T12:11:03.115Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -299,6 +299,10 @@ const CombatEncounterDirectorMod = (() => {
     return findObjs({ type: 'graphic', _pageid: pageId, subtype: 'token' });
   }
 
+  // Where Roll20 keeps uploaded images, and the size word in an image's file name.
+  const IMAGES_PATH = '/images/';
+  const IMAGE_SIZE_RE = /(thumb|med|original|max)\./;
+
   /**
    * Converts a Roll20 image URL to the thumb-sized format required by createObj.
    *
@@ -316,12 +320,44 @@ const CombatEncounterDirectorMod = (() => {
     if (!imgsrc) {
       return '';
     }
-    const imgsrcRe = /(.*\/images\/.*?)(thumb|med|original|max)(\..*?)(\?.*)?$/;
-    const parts = imgsrcRe.exec(imgsrc);
-    if (parts) {
-      return parts[1] + 'thumb' + parts[3] + (parts[4] || '');
+    // Found with indexOf rather than one large regular expression, so a long
+    // address cannot make the match slow.
+    const queryAt = imgsrc.indexOf('?');
+    const base = queryAt === -1 ? imgsrc : imgsrc.slice(0, queryAt);
+    const query = queryAt === -1 ? '' : imgsrc.slice(queryAt);
+    const imagesAt = base.lastIndexOf(IMAGES_PATH);
+    if (imagesAt === -1) {
+      return imgsrc;
     }
-    return imgsrc;
+    const from = imagesAt + IMAGES_PATH.length;
+    const size = IMAGE_SIZE_RE.exec(base.slice(from));
+    if (!size) {
+      return imgsrc;
+    }
+    const at = from + size.index;
+    return base.slice(0, at) + 'thumb' + base.slice(at + size[1].length) + query;
+  }
+
+  /**
+   * Returns the text inside the first pair of brackets that holds something,
+   * as in "12:00:00 GMT+0000 (Coordinated Universal Time)".
+   *
+   * @param {string} text Text to search.
+   * @returns {string} The bracketed text, or an empty string.
+   */
+  function parenthesised(text) {
+    let open = text.indexOf('(');
+    while (open !== -1) {
+      const close = text.indexOf(')', open + 1);
+      if (close === -1) {
+        return '';
+      }
+      if (close > open + 1) {
+        return text.slice(open + 1, close);
+      }
+      open = text.indexOf('(', close + 1);
+    }
+    return '';
   }
 
   /**
@@ -377,11 +413,11 @@ const CombatEncounterDirectorMod = (() => {
     }
 
     if (tz === 'UTC') {
-      const tzNameRe = /\(([^)]+)\)/;
-      const match = tzNameRe.exec(d.toTimeString());
-      if (match) {
-        tz = match[1]
-          .split(/\s+/)
+      const name = parenthesised(d.toTimeString());
+      if (name) {
+        tz = name
+          .split(' ')
+          .filter(Boolean)
           .map((w) => w[0])
           .join('')
           .toUpperCase();
@@ -629,10 +665,11 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildTable(headings, rows) {
     const head = headings.map((h) => `<th style="${TH_STYLE}">${escapeHtml(h)}</th>`).join('');
+    const cellOpen = `<td style="${TD_BASE_STYLE};color:${COLOR_TEXT}">`;
     const body = rows
       .map(
         (cells) =>
-          `<tr style="${TABLE_RESET}">${cells.map((c) => `<td style="${TD_BASE_STYLE};color:${COLOR_TEXT}">${c}</td>`).join('')}</tr>`
+          `<tr style="${TABLE_RESET}">${cells.map((c) => cellOpen + c + '</td>').join('')}</tr>`
       )
       .join('');
     return `<table style="${TABLE_STYLE}"><thead><tr style="${TABLE_RESET}">${head}</tr></thead><tbody>${body}</tbody></table>`;
@@ -8454,18 +8491,6 @@ const CombatEncounterDirectorMod = (() => {
   const DIVIDER = `<hr style="border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0">`;
 
   /**
-   * Builds a primary action button anchor.
-   *
-   * @param {string} label Button text.
-   * @param {string} command !ced command.
-   * @param {boolean} [dark=false] Use dark/secondary button style.
-   * @returns {string} HTML anchor string.
-   */
-  function btn(label, command, dark) {
-    return dark ? buildSecondaryButton(label, command) : buildButton(label, command);
-  }
-
-  /**
    * Builds a section header div.
    *
    * @param {string} title Section title.
@@ -8521,7 +8546,7 @@ const CombatEncounterDirectorMod = (() => {
       if (key === activeView) {
         return `<span style="${BTN_TAB_ACTIVE}">${escapeHtml(label)}</span>`;
       }
-      return btn(label, `${COMMAND} deck ${key}`, true);
+      return buildSecondaryButton(label, `${COMMAND} deck ${key}`);
     });
     return `<div style="padding:4px 4px 2px 4px">${tabs.join('')}</div>`;
   }
@@ -8538,10 +8563,10 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildQuickActionsSection(lang) {
     const partyPresetButtons = Object.entries(PARTY_PRESETS).map(([key, preset]) =>
-      btn(preset.label, `${COMMAND} scale preset ${key}`)
+      buildButton(preset.label, `${COMMAND} scale preset ${key}`)
     );
     const bossPresetButtons = Object.entries(BOSS_PRESETS).map(([key, preset]) =>
-      btn(preset.label, `${COMMAND} boss ${key}`)
+      buildButton(preset.label, `${COMMAND} boss ${key}`)
     );
 
     return [
@@ -8563,10 +8588,10 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildPartyScalingSection(lang) {
     const presetButtons = Object.entries(PARTY_PRESETS).map(([key, preset]) =>
-      btn(preset.label, `${COMMAND} scale preset ${key}`)
+      buildButton(preset.label, `${COMMAND} scale preset ${key}`)
     );
     const sizeButtons = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20].map((size) =>
-      btn(String(size), `${COMMAND} scale party ${size}`, true)
+      buildSecondaryButton(String(size), `${COMMAND} scale party ${size}`)
     );
 
     return [
@@ -8591,11 +8616,11 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildCustomScalingSection(lang) {
     const hpButtons = [25, 50, 75, 100, 125, 150, 175, 200, 300].map((pct) =>
-      btn(`${pct}%`, `${COMMAND} scale hp ${pct}`, pct === 100)
+      (pct === 100 ? buildSecondaryButton : buildButton)(`${pct}%`, `${COMMAND} scale hp ${pct}`)
     );
     const acButtons = [-3, -2, -1, 0, 1, 2, 3, 4, 5].map((mod) => {
       const label = mod >= 0 ? `+${mod}` : String(mod);
-      return btn(label, `${COMMAND} scale ac ${mod}`, mod === 0);
+      return (mod === 0 ? buildSecondaryButton : buildButton)(label, `${COMMAND} scale ac ${mod}`);
     });
 
     return [
@@ -8620,7 +8645,7 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildBossToolsSection(lang) {
     const bossButtons = Object.entries(BOSS_PRESETS).map(([key, preset]) =>
-      btn(preset.label, `${COMMAND} boss ${key}`)
+      buildButton(preset.label, `${COMMAND} boss ${key}`)
     );
 
     return [
@@ -8642,13 +8667,16 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildReinforcementsSection(lang) {
     const duplicateButtons = DUPLICATE_OPTIONS.map((count) =>
-      btn(`×${count}`, `${COMMAND} reinforce duplicate ${count}`)
+      buildButton(`×${count}`, `${COMMAND} reinforce duplicate ${count}`)
     );
-    const customDuplicateButton = btn(
+    const customDuplicateButton = buildButton(
       t('ui.customDuplicate', lang),
       `${COMMAND} reinforce duplicate ?{Copies|3}`
     );
-    const autoNumberButton = btn(t('ui.autoNumber', lang), `${COMMAND} reinforce enumerate`, true);
+    const autoNumberButton = buildSecondaryButton(
+      t('ui.autoNumber', lang),
+      `${COMMAND} reinforce enumerate`
+    );
 
     return [
       section(t('ui.reinforcements', lang)),
@@ -8671,13 +8699,13 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildLayerVisibilitySection(lang) {
     const layerButtons = [
-      btn(t('ui.tokenLayer', lang), `${COMMAND} layer token`),
-      btn(t('ui.gmLayer', lang), `${COMMAND} layer gm`),
-      btn(t('ui.mapLayer', lang), `${COMMAND} layer map`),
+      buildButton(t('ui.tokenLayer', lang), `${COMMAND} layer token`),
+      buildButton(t('ui.gmLayer', lang), `${COMMAND} layer gm`),
+      buildButton(t('ui.mapLayer', lang), `${COMMAND} layer map`),
     ];
     const visibilityButtons = [
-      btn(t('ui.hideSelected', lang), `${COMMAND} hide`),
-      btn(t('ui.revealSelected', lang), `${COMMAND} reveal`),
+      buildButton(t('ui.hideSelected', lang), `${COMMAND} hide`),
+      buildButton(t('ui.revealSelected', lang), `${COMMAND} reveal`),
     ];
 
     return [
@@ -8703,8 +8731,8 @@ const CombatEncounterDirectorMod = (() => {
       section(t('ui.positionSaving', lang)),
       desc(t('ui.positionSavingDesc', lang)),
       `<div style="${SECTION_BODY}"><div>`,
-      btn(t('ui.savePositions', lang), `${COMMAND} position save`, true),
-      btn(t('ui.restorePositions', lang), `${COMMAND} position restore`, true),
+      buildSecondaryButton(t('ui.savePositions', lang), `${COMMAND} position save`),
+      buildSecondaryButton(t('ui.restorePositions', lang), `${COMMAND} position restore`),
       '</div></div>',
     ].join('');
   }
@@ -8720,20 +8748,19 @@ const CombatEncounterDirectorMod = (() => {
       section(t('ui.encounterTemplates', lang)),
       desc(t('ui.encounterTemplatesDesc', lang)),
       `<div style="${SECTION_BODY}"><div>`,
-      btn(
+      buildButton(
         t('ui.saveEncounter', lang),
         `${COMMAND} encounter save ?{${t('ui.encounterTemplates', lang)}|my-encounter}`
       ),
-      btn(
+      buildButton(
         t('ui.loadEncounter', lang),
         `${COMMAND} encounter load ?{${t('ui.encounterTemplates', lang)}}`
       ),
-      btn(
+      buildSecondaryButton(
         t('ui.deleteEncounter', lang),
-        `${COMMAND} encounter delete ?{${t('ui.encounterTemplates', lang)}}`,
-        true
+        `${COMMAND} encounter delete ?{${t('ui.encounterTemplates', lang)}}`
       ),
-      btn(t('ui.listEncounters', lang), `${COMMAND} encounter list`, true),
+      buildSecondaryButton(t('ui.listEncounters', lang), `${COMMAND} encounter list`),
       '</div></div>',
     ].join('');
   }
@@ -8749,12 +8776,12 @@ const CombatEncounterDirectorMod = (() => {
       section(t('ui.resetRecovery', lang)),
       desc(t('ui.resetRecoveryDesc', lang)),
       `<div style="${SECTION_BODY}"><div>`,
-      btn(t('ui.resetSelected', lang), `${COMMAND} reset selected`),
-      btn(t('ui.resetPage', lang), `${COMMAND} reset page`),
-      btn(t('ui.resetAll', lang), `${COMMAND} reset all`),
+      buildButton(t('ui.resetSelected', lang), `${COMMAND} reset selected`),
+      buildButton(t('ui.resetPage', lang), `${COMMAND} reset page`),
+      buildButton(t('ui.resetAll', lang), `${COMMAND} reset all`),
       // Shown only when the Blood and Honor Mod is installed
       bloodInstalled()
-        ? btn(t('labels.clearBlood', lang), `${COMMAND} blood clear page`, true)
+        ? buildSecondaryButton(t('labels.clearBlood', lang), `${COMMAND} blood clear page`)
         : '',
       '</div></div>',
     ].join('');
@@ -8771,10 +8798,10 @@ const CombatEncounterDirectorMod = (() => {
       section(t('ui.reporting', lang)),
       desc(t('ui.reportingDesc', lang)),
       `<div style="${SECTION_BODY}"><div>`,
-      btn(t('ui.refreshReport', lang), `${COMMAND} report refresh`),
-      btn(t('ui.selectedReport', lang), `${COMMAND} report selected`, true),
-      btn(t('ui.changedReport', lang), `${COMMAND} report changed`, true),
-      btn(t('ui.clearReport', lang), `${COMMAND} report clear`, true),
+      buildButton(t('ui.refreshReport', lang), `${COMMAND} report refresh`),
+      buildSecondaryButton(t('ui.selectedReport', lang), `${COMMAND} report selected`),
+      buildSecondaryButton(t('ui.changedReport', lang), `${COMMAND} report changed`),
+      buildSecondaryButton(t('ui.clearReport', lang), `${COMMAND} report clear`),
       '</div></div>',
     ].join('');
   }
@@ -8787,15 +8814,15 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildConfigSection(lang) {
     const hpBarButtons = [
-      btn('Bar 1', `${COMMAND} config hp-bar bar1`, true),
-      btn('Bar 2', `${COMMAND} config hp-bar bar2`, true),
-      btn('Bar 3', `${COMMAND} config hp-bar bar3`, true),
+      buildSecondaryButton('Bar 1', `${COMMAND} config hp-bar bar1`),
+      buildSecondaryButton('Bar 2', `${COMMAND} config hp-bar bar2`),
+      buildSecondaryButton('Bar 3', `${COMMAND} config hp-bar bar3`),
     ];
     const acBarButtons = [
-      btn('Bar 1', `${COMMAND} config ac-bar bar1`, true),
-      btn('Bar 2', `${COMMAND} config ac-bar bar2`, true),
-      btn('Bar 3', `${COMMAND} config ac-bar bar3`, true),
-      btn(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`, true),
+      buildSecondaryButton('Bar 1', `${COMMAND} config ac-bar bar1`),
+      buildSecondaryButton('Bar 2', `${COMMAND} config ac-bar bar2`),
+      buildSecondaryButton('Bar 3', `${COMMAND} config ac-bar bar3`),
+      buildSecondaryButton(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
     ];
     // One button opens a drop-down of every language; the list below it shows what is available
     const languageQuery = LOCALE_DEFINITIONS.map((l) => `${l.nativeName || l.name},${l.code}`).join(
@@ -8826,17 +8853,19 @@ const CombatEncounterDirectorMod = (() => {
       ...acBarButtons,
       '</div>',
       `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.language', lang))}</div><div>`,
-      btn(
+      buildSecondaryButton(
         `${t('labels.language', lang)} (${LOCALE_DEFINITIONS.length})`,
-        `${COMMAND} config language ?{${t('labels.language', lang)}|${languageQuery}}`,
-        true
+        `${COMMAND} config language ?{${t('labels.language', lang)}|${languageQuery}}`
       ),
       '</div>',
       ...(bloodInstalled()
         ? [
-            `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.clearBlood', lang))}: <b>${escapeHtml(t(`ui.clearBlood_${getConfig().clearBlood}`, lang))}</b></div><div>`,
+            `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.clearBlood', lang))}: <b>${escapeHtml(t('ui.clearBlood_' + getConfig().clearBlood, lang))}</b></div><div>`,
             ...VALID_CLEAR_BLOOD.map((mode) =>
-              btn(t(`ui.clearBlood_${mode}`, lang), `${COMMAND} config clear-blood ${mode}`, true)
+              buildSecondaryButton(
+                t('ui.clearBlood_' + mode, lang),
+                `${COMMAND} config clear-blood ${mode}`
+              )
             ),
             '</div>',
             `<div style="font-size:0.8em">${escapeHtml(t('ui.clearBloodDesc', lang))}</div>`,
@@ -8889,8 +8918,8 @@ const CombatEncounterDirectorMod = (() => {
       section(t('ui.help', lang)),
       desc(t('ui.helpDesc', lang)),
       `<div style="${SECTION_BODY}"><div>`,
-      btn(t('ui.help', lang), `${COMMAND} help`, true),
-      btn(t('ui.rebuildJournals', lang), `${COMMAND} journal rebuild`, true),
+      buildSecondaryButton(t('ui.help', lang), `${COMMAND} help`),
+      buildSecondaryButton(t('ui.rebuildJournals', lang), `${COMMAND} journal rebuild`),
       '</div></div>',
     ].join('');
   }
@@ -9630,10 +9659,65 @@ const CombatEncounterDirectorMod = (() => {
    * @returns {string} Base name without trailing number.
    */
   function stripEnumeration(name) {
-    return name
-      .replace(/\s*\(\d+\)$/, '')
-      .replace(/\s+\d+$/, '')
-      .trim();
+    return stripTrailingNumber(stripTrailingCopyNumber(name)).trim();
+  }
+
+  /**
+   * Tells whether a one-character string is an ASCII digit.
+   *
+   * @param {string} ch One character.
+   * @returns {boolean} True for 0–9.
+   */
+  function isDigit(ch) {
+    return ch >= '0' && ch <= '9';
+  }
+
+  /**
+   * Returns the index where a run of digits ending at `end` starts.
+   *
+   * @param {string} text Text to scan.
+   * @param {number} end Index just after the last character to look at.
+   * @returns {number} Start of the digit run (equal to `end` when there is none).
+   */
+  function digitRunStart(text, end) {
+    let i = end;
+    while (i > 0 && isDigit(text[i - 1])) {
+      i--;
+    }
+    return i;
+  }
+
+  /**
+   * Removes a "(1)" that Roll20's Enumerate Tokens adds at the end of a name,
+   * with any white space before it. Scans by hand, so a long name costs one pass.
+   *
+   * @param {string} name Token name.
+   * @returns {string} Name without the trailing "(n)".
+   */
+  function stripTrailingCopyNumber(name) {
+    if (!name.endsWith(')')) {
+      return name;
+    }
+    const close = name.length - 1;
+    const start = digitRunStart(name, close);
+    if (start === close || start === 0 || name[start - 1] !== '(') {
+      return name;
+    }
+    return name.slice(0, start - 1).trimEnd();
+  }
+
+  /**
+   * Removes a trailing " 3" (white space, then digits) from a name.
+   *
+   * @param {string} name Token name.
+   * @returns {string} Name without the trailing number.
+   */
+  function stripTrailingNumber(name) {
+    const start = digitRunStart(name, name.length);
+    if (start === name.length || start === 0 || !/\s/.test(name[start - 1])) {
+      return name;
+    }
+    return name.slice(0, start).trimEnd();
   }
 
   /**
@@ -10774,11 +10858,12 @@ const CombatEncounterDirectorMod = (() => {
     if (count === 0) {
       return [];
     }
+    const scope = pageId ? `page ${pageId}` : 'all';
     return [
       buildDivider(),
       buildSecondaryButton(
         t('ui.clearBloodCount', lang, { count }),
-        `${COMMAND} blood clear ${pageId ? `page ${pageId}` : 'all'}`
+        `${COMMAND} blood clear ${scope}`
       ),
     ];
   }
@@ -11125,7 +11210,7 @@ const CombatEncounterDirectorMod = (() => {
                   buildDivider(),
                   ...VALID_CLEAR_BLOOD.map((mode) =>
                     buildSecondaryButton(
-                      `${t('labels.clearBlood', lang)}: ${t(`ui.clearBlood_${mode}`, lang)}`,
+                      `${t('labels.clearBlood', lang)}: ${t('ui.clearBlood_' + mode, lang)}`,
                       `${COMMAND} config clear-blood ${mode}`
                     )
                   ),
