@@ -13,8 +13,8 @@ import {
   termFor,
   undoSpend,
 } from './actions.js';
-import { whisper, whisperError, whisperWarning } from './chat.js';
-import { API_PLAYER_ID, COMMAND, MACRO_NAME, MAX_POINTS, SCRIPT_NAME } from './constants.js';
+import { whisperError, whisperLine, whisperWarning } from './chat.js';
+import { API_PLAYER_ID, COMMAND, MACRO_NAME, MAX_POINTS } from './constants.js';
 import { t } from './i18n.js';
 import { installHandouts } from './journals.js';
 import { resolveMarker } from './markers.js';
@@ -114,7 +114,7 @@ function report(playerId, character, result) {
       whisperWarning(target, t('messages.none', lang, vars));
       break;
     case 'removed':
-      whisper(target, SCRIPT_NAME, escapeHtml(t('messages.removed', lang, vars)));
+      whisperLine(target, escapeHtml(t('messages.removed', lang, vars)));
       break;
     case 'denied':
       whisperError(target, t('errors.denied', lang, vars));
@@ -129,7 +129,7 @@ function report(playerId, character, result) {
       whisperWarning(target, t('pool.none', lang, { ...vars, ...result }));
       break;
     case 'poolRemoved':
-      whisper(target, SCRIPT_NAME, escapeHtml(t('pool.removed', lang, { ...vars, ...result })));
+      whisperLine(target, escapeHtml(t('pool.removed', lang, { ...vars, ...result })));
       break;
     case 'short':
       whisperWarning(target, t('pool.short', lang, { ...vars, ...result }));
@@ -538,9 +538,8 @@ function installMacro(playerId) {
       playerid: creator,
     });
   }
-  whisper(
+  whisperLine(
     playerId === API_PLAYER_ID ? null : playerId,
-    SCRIPT_NAME,
     escapeHtml(t('messages.macro', lang, { name: MACRO_NAME }))
   );
 }
@@ -623,7 +622,7 @@ async function handlePass(msg, cmd) {
       whisperWarning(target, t('messages.passAlready', lang, vars));
       break;
     case 'declined':
-      whisper(target, SCRIPT_NAME, escapeHtml(t('messages.declined', lang, vars)));
+      whisperLine(target, escapeHtml(t('messages.declined', lang, vars)));
       break;
     case 'failed':
       whisperError(target, t('errors.writeFailed', lang, { name: result.to }), result.error);
@@ -742,7 +741,7 @@ async function handleResetCommand(msg, cmd, who) {
  */
 async function handleSyncCommand(msg, cmd, who, lang) {
   const counts = await syncAll();
-  whisper(who, SCRIPT_NAME, escapeHtml(t('messages.synced', lang, counts)));
+  whisperLine(who, escapeHtml(t('messages.synced', lang, counts)));
 }
 
 /**
@@ -788,7 +787,7 @@ const GM_COMMANDS = new Map([
     'journal',
     (msg, cmd, who, lang) => {
       installHandouts();
-      whisper(who, SCRIPT_NAME, escapeHtml(t('messages.journal', lang)));
+      whisperLine(who, escapeHtml(t('messages.journal', lang)));
     },
   ],
   ['help', (msg, cmd, who) => showHelp(who, true)],

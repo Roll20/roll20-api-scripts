@@ -6,8 +6,8 @@ import {
   buildButton,
   buildButtonGrid,
   buildSecondaryButton,
-  whisper,
   whisperEach,
+  whisperLine,
 } from './chat.js';
 import { API_PLAYER_ID, COMMAND, ICON_URL, RULES_2024, SCRIPT_NAME } from './constants.js';
 import { t } from './i18n.js';
@@ -313,7 +313,7 @@ function announceSpend(character, playerId) {
  */
 function whisperUndo(line, undoId, lang) {
   const undo = buildSecondaryButton(t('buttons.undo', lang), `${COMMAND} undo ${undoId}`);
-  whisper(null, SCRIPT_NAME, `<div>${escapeHtml(line)}</div>${buildButtonGrid([undo], 1)}`);
+  whisperLine(null, `${escapeHtml(line)} ${undo}`);
 }
 
 /**
@@ -668,11 +668,7 @@ function offerPassOn(character, actorId) {
   const recipients = owners.length > 0 ? owners : getGmPlayerIds();
   whisperEach(recipients, term, body);
   if (owners.length > 0 && isGmOrMod(actorId, API_PLAYER_ID)) {
-    whisper(
-      null,
-      SCRIPT_NAME,
-      escapeHtml(t('messages.passAsked', lang, { name: nameOf(character), term }))
-    );
+    whisperLine(null, escapeHtml(t('messages.passAsked', lang, { name: nameOf(character), term })));
   }
 }
 

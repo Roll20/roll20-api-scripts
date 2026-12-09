@@ -2,90 +2,26 @@
 
 import {
   AUTHOR_LINKS,
-  COLOR_ACCENT,
-  COLOR_BORDER,
-  COLOR_BUTTON_ALT_BG,
-  COLOR_BUTTON_ALT_BORDER,
-  COLOR_BUTTON_BG,
-  COLOR_BUTTON_TEXT,
-  COLOR_CARD_BG_BOTTOM,
-  COLOR_HEADER_BG,
-  COLOR_HEADER_TEXT,
-  COLOR_MUTED,
-  COLOR_TEXT,
   COMMAND,
   HANDOUT_DECK_NAME,
   HANDOUT_HELP_NAME,
-  HANDOUT_ICON,
-  HANDOUT_ICON_PATH,
   HELP_COMMANDS,
   SCRIPT_NAME,
   SCRIPT_VERSION,
   SETTING_KEYS,
 } from './constants.js';
+import {
+  handoutButton,
+  handoutHeader,
+  link,
+  list,
+  STYLE,
+  table,
+  upsertHandout,
+} from './handouts.js';
 import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
 import { getConfig } from './state.js';
 import { escapeHtml, queryText } from './utils.js';
-
-const STYLE = {
-  outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
-  header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
-  h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
-  subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
-  h2: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:18px 0 8px 0;font-size:1.25em;`,
-  p: `color:${COLOR_TEXT};margin:6px 0;`,
-  li: `color:${COLOR_TEXT};margin:3px 0;`,
-  table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
-  th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
-  td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
-  code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
-  link: `color:${COLOR_ACCENT};`,
-  footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-  btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
-  section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
-  desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
-};
-
-/**
- * Builds a table.
- *
- * @param {string[]} headings Column headings (escaped).
- * @param {string[][]} rows Row cells (trusted HTML).
- * @returns {string} HTML string.
- */
-function table(headings, rows) {
-  const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
-  const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
-  const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
-  return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
-}
-
-/**
- * Builds a list from a translated array.
- *
- * @param {*} items Translated value (array of strings expected).
- * @param {boolean} [ordered=false] Use a numbered list.
- * @returns {string} HTML string.
- */
-function list(items, ordered = false) {
-  const tag = ordered ? 'ol' : 'ul';
-  const lis = (Array.isArray(items) ? items : [])
-    .map((item) => `<li style="${STYLE.li}">${escapeHtml(item)}</li>`)
-    .join('');
-  return `<${tag}>${lis}</${tag}>`;
-}
-
-/**
- * Builds a link.
- *
- * @param {string} url URL.
- * @param {string} label Link text.
- * @returns {string} HTML anchor.
- */
-function link(url, label) {
-  return `<a href="${escapeHtml(url)}" style="${STYLE.link}">${escapeHtml(label)}</a>`;
-}
 
 /**
  * Builds a Twemoji asset URL for a locale flag.
@@ -119,6 +55,20 @@ function buildLocaleFlag(locale) {
 }
 
 /**
+ * Builds a Languages-table code cell that is also a button: it switches the
+ * Mod to that language. The language in use has the primary look.
+ *
+ * @param {object} locale Locale metadata.
+ * @param {string} current Locale code in use.
+ * @returns {string} HTML anchor.
+ */
+export function buildLocaleButton(locale, current) {
+  const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+  const command = `${COMMAND} set language ${locale.code}`;
+  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+}
+
+/**
  * Builds the Help handout HTML.
  *
  * @param {string} locale Locale code.
@@ -148,17 +98,14 @@ export function buildHelpHtml(locale) {
   ];
 
   const locales = LOCALE_DEFINITIONS.map((locale) => [
-    `${buildLocaleFlag(locale)}${code(locale.code)}`,
+    buildLocaleButton(locale, lang),
     escapeHtml(locale.name),
     escapeHtml(locale.nativeName || locale.name),
   ]);
   const { original, maintainer } = AUTHOR_LINKS;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✥ ${SCRIPT_NAME} ✥</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `<p style="${STYLE.p}">${h('overview.body')}</p>`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
     ${section('sheets', `${table([t('handout.sheets.colSheet', lang), t('handout.sheets.colWhere', lang)], sheets)}${list(raw('sheets.points'))}`)}
@@ -171,7 +118,7 @@ export function buildHelpHtml(locale) {
     ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
     ${section('upgrading', list(raw('upgrading.points')))}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.patreon, 'Patreon')}</p>
@@ -191,49 +138,19 @@ export function buildHelpHtml(locale) {
 export function buildDeckHtml(locale) {
   const lang = getLocale(locale);
   const tr = (key, vars) => t(key, lang, vars);
-  const btn = (key, args, dark = false) => {
-    const href = escapeHtml(`${COMMAND} ${args}`.trim());
-    const label = escapeHtml(tr('buttons.' + key));
-    return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
-  };
+  const btn = (key, args, dark = false) =>
+    handoutButton(tr('buttons.' + key), `${COMMAND} ${args}`.trim(), dark);
   const group = (titleKey, descKey, buttons) =>
     `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✥ ${SCRIPT_NAME} ✥</h1>
-      <p style="${STYLE.subtitle}">${escapeHtml(tr('deck.subtitle'))} • v${SCRIPT_VERSION}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}
     ${group('menu.selected', 'deck.selectedDesc', [btn('give', 'give'), btn('remove', 'remove', true), btn('toggle', 'toggle', true), btn('spend', 'spend', true)])}
     ${group('deck.poolsTitle', 'deck.poolsDesc', [btn('give', `give ?{${queryText(tr('prompts.points'))}|1}`), btn('remove', `remove ?{${queryText(tr('prompts.points'))}|1}`, true), btn('spend', `spend ?{${queryText(tr('prompts.points'))}|1}`, true), btn('boost', `boost ?{${queryText(tr('prompts.bonus'))}|1}`, true), btn('pools', 'pools', true)])}
     ${group('menu.party', 'deck.partyDesc', [btn('party', 'party'), btn('partyAdd', 'party add', true), btn('partyRemove', 'party remove', true)])}
     ${group('menu.tools', 'deck.toolsDesc', [btn('menu', ''), btn('settings', 'set', true), btn('macro', 'macro', true), btn('sync', 'sync', true), btn('status', 'status', true), btn('help', 'help', true)])}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
-}
-
-/**
- * Creates or updates a GM-only handout, removing duplicates with the same name.
- *
- * @param {string} name Handout name.
- * @param {string} html Handout notes HTML.
- * @returns {void}
- */
-function upsertHandout(name, html) {
-  const existing = findObjs({ _type: 'handout', name });
-  const [primary, ...duplicates] = existing;
-  const handout = primary || createObj('handout', { name, avatar: HANDOUT_ICON });
-  if (!handout) {
-    return;
-  }
-  handout.set({ inplayerjournals: '', controlledby: '' });
-  if (!String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
-    handout.set('avatar', HANDOUT_ICON);
-  }
-  handout.set('notes', html);
-  for (const dup of duplicates) {
-    dup.remove();
-  }
 }
 
 /**

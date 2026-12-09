@@ -76,10 +76,11 @@ export const DEFAULT_CONFIG = {
   playerSpend: true,
   playerOverview: false,
   passOn: true,
+  showReadyMessage: false,
 };
 
 // Settings the GM can change on the Mod's page in the API Scripts screen.
-export const USEROPTION_KEYS = ['language', 'wording', 'playerOverview'];
+export const USEROPTION_KEYS = ['language', 'wording', 'playerOverview', 'showReadyMessage'];
 
 // Settings shown in the settings menu, in order.
 export const SETTING_KEYS = [
@@ -93,6 +94,7 @@ export const SETTING_KEYS = [
   'playerSpend',
   'playerOverview',
   'passOn',
+  'showReadyMessage',
 ];
 
 // Points pools: counters a GM can award and players can spend, such as a pool
@@ -172,19 +174,21 @@ export const HELP_COMMANDS = [
   ['help', 'help'],
 ];
 
-// Colour palette for chat cards and handouts.
-export const COLOR_HEADER_BG = '#2a2140';
-export const COLOR_HEADER_TEXT = '#f3eefc';
-export const COLOR_CARD_BG_TOP = '#3a2d59';
-export const COLOR_CARD_BG_BOTTOM = '#1f1830';
-export const COLOR_BORDER = '#5b4a85';
-export const COLOR_TEXT = '#ece6f7';
-export const COLOR_MUTED = '#b3a8cc';
+// Colour palette for chat cards and handouts: the dark slate shared by
+// MidNiteShadow7's Mods, with InspirationTracker's own gold accent and
+// purple buttons.
+export const COLOR_HEADER_BG = '#1e2733';
+export const COLOR_HEADER_TEXT = '#eef3f8';
+export const COLOR_CARD_BG_TOP = '#33414f';
+export const COLOR_CARD_BG_BOTTOM = '#19212b';
+export const COLOR_BORDER = '#4f6276';
+export const COLOR_TEXT = '#e7edf3';
+export const COLOR_MUTED = '#a7b5c3';
 export const COLOR_ACCENT = '#f2c94c';
 export const COLOR_BUTTON_BG = '#6a4fb3';
 export const COLOR_BUTTON_TEXT = '#ffffff';
-export const COLOR_BUTTON_ALT_BG = '#2f2548';
-export const COLOR_BUTTON_ALT_BORDER = '#6d5c99';
+export const COLOR_BUTTON_ALT_BG = '#26303c';
+export const COLOR_BUTTON_ALT_BORDER = '#5d7186';
 export const COLOR_WARNING_BG = '#fef3c7';
 export const COLOR_WARNING_BORDER = '#92400e';
 export const COLOR_WARNING_TEXT = '#92400e';

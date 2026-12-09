@@ -84,6 +84,7 @@ export function validateConfigValue(key, raw) {
     case 'playerSpend':
     case 'playerOverview':
     case 'passOn':
+    case 'showReadyMessage':
       return flag();
     default:
       return bad;

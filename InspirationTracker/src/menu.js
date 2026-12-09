@@ -36,10 +36,11 @@ import { escapeHtml, queryText, toText } from './utils.js';
 
 // The settings card's sections: a Help handout heading, and the settings under it.
 const SETTING_GROUPS = [
-  ['languages', ['language']],
-  ['sheets', ['tracking', 'wording']],
-  ['markers', ['marker', 'fx', 'fxType']],
-  ['players', ['announce', 'playerSpend', 'playerOverview', 'passOn']],
+  ['handout.languages.heading', ['language']],
+  ['handout.sheets.heading', ['tracking', 'wording']],
+  ['handout.markers.heading', ['marker', 'fx', 'fxType']],
+  ['handout.players.heading', ['announce', 'playerSpend', 'playerOverview', 'passOn']],
+  ['menu.startup', ['showReadyMessage']],
 ];
 
 const YES = '✔';
@@ -200,7 +201,7 @@ export function showSettings(playerId) {
   const lang = getConfig().language;
   // Grouped under the headings the Help handout uses for the same subjects
   const rows = SETTING_GROUPS.flatMap(([heading, keys]) => [
-    buildSectionLabel(t(`handout.${heading}.heading`, lang)),
+    buildSectionLabel(t(heading, lang)),
     ...keys.map((key) =>
       buildRow(t(`settings.${key}.label`, lang), settingButton(key, lang), true)
     ),
