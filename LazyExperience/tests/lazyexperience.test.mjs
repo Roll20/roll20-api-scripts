@@ -135,6 +135,18 @@ test('instant payout writes straight away', async () => {
   assert.match(g.lastChat(), /already been paid/);
 });
 
+test('instant payout refuses a negative session amount and keeps the carried XP', async () => {
+  const g = await game();
+  await g.command('!lazyxp set payout instant');
+  await g.command('!lazyxp add 101');
+  assert.equal(g.lx().session.carried, 1);
+  await g.command('!lazyxp add -40');
+  assert.equal(g.lx().session.carried, 1);
+  assert.equal(g.beacon.get(g.kildrak.id).experience, 50);
+  assert.match(g.lastChat(), /give with a negative amount/);
+  assert.doesNotMatch(g.chatText(), /Nobody is in the party/);
+});
+
 test('undo takes back the last unpaid award', async () => {
   const g = await game();
   await g.command('!lazyxp add 100');

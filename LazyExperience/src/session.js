@@ -170,6 +170,11 @@ export async function addToPool(xp, reason = '', meta = {}) {
   }
   const config = getConfig();
   const session = getSession();
+  if (config.payout === 'instant' && amount < 0) {
+    // Instant XP is already on the sheets, so there is no pool to take it from.
+    whisperWarning(null, t('warnings.negativeInstant', config.language));
+    return null;
+  }
   const award = record({
     id: makeId(),
     kind: 'pool',

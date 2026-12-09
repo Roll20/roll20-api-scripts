@@ -240,6 +240,8 @@ export default {
     partyLegacy:
       'The Roll20 party is a Jumpgate feature; in this game the mod keeps its own party list.',
     nobodyToPay: 'Nobody is in the party, so {xp} XP is kept for later.',
+    negativeInstant:
+      'XP is paid straight away, so there is no session XP to take it from. Use give with a negative amount to correct a character.',
     write: {
       zero: '{name}: the sheet cannot be set to 0 XP from a Mod. Change it on the sheet.',
       sandbox: '{name}: this sheet needs Mod sandbox v1.5 to update XP.',

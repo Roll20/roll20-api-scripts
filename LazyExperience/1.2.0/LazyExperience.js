@@ -5,7 +5,7 @@
  * Name: LazyExperience
  * Script: LazyExperience.js
  * Version: 1.2.0
- * Built: 2026-12-09T05:31:05.538Z
+ * Built: 2026-12-09T05:35:56.389Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const LazyExperienceMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T05:31:05.538Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T05:35:56.389Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -3697,6 +3697,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'The Roll20 party is a Jumpgate feature; in this game the mod keeps its own party list.',
       nobodyToPay: 'Nobody is in the party, so {xp} XP is kept for later.',
+      negativeInstant:
+        'XP is paid straight away, so there is no session XP to take it from. Use give with a negative amount to correct a character.',
       write: {
         zero: '{name}: the sheet cannot be set to 0 XP from a Mod. Change it on the sheet.',
         sandbox: '{name}: this sheet needs Mod sandbox v1.5 to update XP.',
@@ -14200,6 +14202,11 @@ const LazyExperienceMod = (() => {
     }
     const config = getConfig();
     const session = getSession();
+    if (config.payout === 'instant' && amount < 0) {
+      // Instant XP is already on the sheets, so there is no pool to take it from.
+      whisperWarning(null, t('warnings.negativeInstant', config.language));
+      return null;
+    }
     const award = record({
       id: makeId(),
       kind: 'pool',
