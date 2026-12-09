@@ -179,6 +179,115 @@ function fail(ctx, key, vars) {
 }
 
 /**
+ * Handles `group create [name]`.
+ *
+ * @param {object} ctx Context.
+ * @param {string[]} rest Words after `create`.
+ * @returns {void}
+ */
+function groupCreate(ctx, rest) {
+  const current = groupOfPage(ctx.pageId);
+  if (current) {
+    fail(ctx, 'pageInGroup', { page: pageName(ctx.pageId), group: current.name });
+    return;
+  }
+  const name = rest.join(' ').trim() || pageName(ctx.pageId);
+  if (findGroup(name)) {
+    fail(ctx, 'groupExists', { name });
+    return;
+  }
+  const group = createGroup(name, ctx.pageId);
+  const n = adoptPage(group, ctx.pageId);
+  gmMemory(ctx.playerId).lastGroup = group.id;
+  say(ctx, 'messages.groupCreated', { name: group.name, count: n, page: pageName(ctx.pageId) });
+  showGroup(ctx, group);
+}
+
+/**
+ * Handles `group add <group>`.
+ *
+ * @param {object} ctx Context.
+ * @param {string[]} rest Words after `add`.
+ * @returns {void}
+ */
+function groupAdd(ctx, rest) {
+  const group = findGroup(rest.join(' '));
+  if (!group) {
+    fail(ctx, 'noGroup', { name: rest.join(' ') });
+    return;
+  }
+  const current = groupOfPage(ctx.pageId);
+  if (current) {
+    fail(ctx, 'pageInGroup', { page: pageName(ctx.pageId), group: current.name });
+    return;
+  }
+  const r = joinPage(group, ctx.pageId, ctx.playerId);
+  gmMemory(ctx.playerId).lastGroup = group.id;
+  say(ctx, 'messages.pageAdded', {
+    page: pageName(ctx.pageId),
+    name: group.name,
+    paired: r.paired,
+    copied: r.copied,
+    failed: r.failed,
+    leftovers: r.leftovers,
+  });
+  showGroup(ctx, group);
+}
+
+/**
+ * `group` sub-commands that act on an existing group, found by
+ * resolveGroup (or this page's group for `remove`).
+ */
+const GROUP_ACTIONS = {
+  show(ctx, group) {
+    gmMemory(ctx.playerId).lastGroup = group.id;
+    showGroup(ctx, group);
+  },
+  remove(ctx, group) {
+    const name = group.name;
+    const still = removePage(group, ctx.pageId);
+    say(ctx, still ? 'messages.pageRemoved' : 'messages.groupDeleted', {
+      page: pageName(ctx.pageId),
+      name,
+    });
+    if (still) {
+      showGroup(ctx, group);
+    }
+  },
+  rename(ctx, group, rest) {
+    const name = rest.slice(1).join(' ').trim();
+    if (!name) {
+      fail(ctx, 'noName');
+      return;
+    }
+    const clash = findGroup(name);
+    if (clash && clash.id !== group.id) {
+      fail(ctx, 'groupExists', { name });
+      return;
+    }
+    group.name = name;
+    showGroup(ctx, group);
+  },
+  source(ctx, group) {
+    if (!group.pages.includes(ctx.pageId)) {
+      fail(ctx, 'pageNotInGroup', { page: pageName(ctx.pageId), name: group.name });
+      return;
+    }
+    setSource(group, ctx.pageId);
+    showGroup(ctx, group);
+  },
+  delete(ctx, group, rest) {
+    if ((rest[1] || '').toLowerCase() !== 'yes') {
+      say(ctx, 'messages.notConfirmed');
+      return;
+    }
+    const name = group.name;
+    deleteGroup(group);
+    say(ctx, 'messages.groupDeleted', { name });
+  },
+};
+
+/**
  * Handles `group …`.
  *
  * @param {object} ctx Context.
@@ -193,44 +302,11 @@ function groupCommand(ctx, args) {
     return;
   }
   if (sub === 'create') {
-    if (groupOfPage(ctx.pageId)) {
-      fail(ctx, 'pageInGroup', { page: pageName(ctx.pageId), group: groupOfPage(ctx.pageId).name });
-      return;
-    }
-    const name = rest.join(' ').trim() || pageName(ctx.pageId);
-    if (findGroup(name)) {
-      fail(ctx, 'groupExists', { name });
-      return;
-    }
-    const group = createGroup(name, ctx.pageId);
-    const n = adoptPage(group, ctx.pageId);
-    gmMemory(ctx.playerId).lastGroup = group.id;
-    say(ctx, 'messages.groupCreated', { name: group.name, count: n, page: pageName(ctx.pageId) });
-    showGroup(ctx, group);
+    groupCreate(ctx, rest);
     return;
   }
   if (sub === 'add') {
-    const group = findGroup(rest.join(' '));
-    if (!group) {
-      fail(ctx, 'noGroup', { name: rest.join(' ') });
-      return;
-    }
-    const current = groupOfPage(ctx.pageId);
-    if (current) {
-      fail(ctx, 'pageInGroup', { page: pageName(ctx.pageId), group: current.name });
-      return;
-    }
-    const r = joinPage(group, ctx.pageId, ctx.playerId);
-    gmMemory(ctx.playerId).lastGroup = group.id;
-    say(ctx, 'messages.pageAdded', {
-      page: pageName(ctx.pageId),
-      name: group.name,
-      paired: r.paired,
-      copied: r.copied,
-      failed: r.failed,
-      leftovers: r.leftovers,
-    });
-    showGroup(ctx, group);
+    groupAdd(ctx, rest);
     return;
   }
   const group = sub === 'remove' ? groupOfPage(ctx.pageId) : resolveGroup(ctx, rest[0]);
@@ -238,47 +314,9 @@ function groupCommand(ctx, args) {
     fail(ctx, 'noGroup', { name: rest[0] || pageName(ctx.pageId) });
     return;
   }
-  if (sub === 'show') {
-    gmMemory(ctx.playerId).lastGroup = group.id;
-    showGroup(ctx, group);
-  } else if (sub === 'remove') {
-    const name = group.name;
-    const still = removePage(group, ctx.pageId);
-    say(ctx, still ? 'messages.pageRemoved' : 'messages.groupDeleted', {
-      page: pageName(ctx.pageId),
-      name,
-    });
-    if (still) {
-      showGroup(ctx, group);
-    }
-  } else if (sub === 'rename') {
-    const name = rest.slice(1).join(' ').trim();
-    if (!name) {
-      fail(ctx, 'noName');
-      return;
-    }
-    const clash = findGroup(name);
-    if (clash && clash.id !== group.id) {
-      fail(ctx, 'groupExists', { name });
-      return;
-    }
-    group.name = name;
-    showGroup(ctx, group);
-  } else if (sub === 'source') {
-    if (!group.pages.includes(ctx.pageId)) {
-      fail(ctx, 'pageNotInGroup', { page: pageName(ctx.pageId), name: group.name });
-      return;
-    }
-    setSource(group, ctx.pageId);
-    showGroup(ctx, group);
-  } else if (sub === 'delete') {
-    if ((rest[1] || '').toLowerCase() !== 'yes') {
-      say(ctx, 'messages.notConfirmed');
-      return;
-    }
-    const name = group.name;
-    deleteGroup(group);
-    say(ctx, 'messages.groupDeleted', { name });
+  const action = Object.hasOwn(GROUP_ACTIONS, sub) ? GROUP_ACTIONS[sub] : null;
+  if (action) {
+    action(ctx, group, rest);
   } else {
     fail(ctx, 'unknownCommand', { command: `group ${sub}` });
   }
@@ -309,6 +347,28 @@ function targetPages(group, where, pageId) {
 }
 
 /**
+ * Hides or shows one object's copies on the target pages.
+ *
+ * @param {object} found The object's link, from linkOf.
+ * @param {boolean} hide True to hide.
+ * @param {string[]} pages Pages to act on.
+ * @returns {{done: number, fallback: number}} Copies changed, and how many of
+ *   them fell back to the GM layer.
+ */
+function changeVisibility(found, hide, pages) {
+  let done = 0;
+  let fallback = 0;
+  for (const p of pages) {
+    const r = hide ? hideCopy(found.group, found.linkId, p) : showCopy(found.group, found.linkId, p);
+    if (r.ok) {
+      done += 1;
+      fallback += r.fallback ? 1 : 0;
+    }
+  }
+  return { done, fallback };
+}
+
+/**
  * Handles `hide` and `show`.
  *
  * @param {object} ctx Context.
@@ -332,17 +392,9 @@ function visibilityCommand(ctx, hide, where) {
       continue;
     }
     lastGroup = found.group;
-    for (const p of targetPages(found.group, where, obj.get('_pageid'))) {
-      const r = hide
-        ? hideCopy(found.group, found.linkId, p)
-        : showCopy(found.group, found.linkId, p);
-      if (r.ok) {
-        done += 1;
-        if (r.fallback) {
-          fallback += 1;
-        }
-      }
-    }
+    const r = changeVisibility(found, hide, targetPages(found.group, where, obj.get('_pageid')));
+    done += r.done;
+    fallback += r.fallback;
   }
   if (ctx.flags.back === 'players' && lastGroup) {
     showPlayers(ctx, lastGroup);
@@ -354,27 +406,9 @@ function visibilityCommand(ctx, hide, where) {
   }
 }
 
-/**
- * Handles `request <id> [answer]`: a button on an earlier card.
- *
- * @param {object} ctx Context.
- * @param {string[]} args Words.
- * @returns {void}
- */
-function requestCommand(ctx, args) {
-  const r = takeRequest(args[0]);
-  if (!r.ok) {
-    fail(ctx, r.reason === 'expired' ? 'requestExpired' : 'requestUnknown');
-    return;
-  }
-  const answer = (args[1] || '').toLowerCase();
-  const p = r.payload || {};
-  const group = getState().groups[p.groupId];
-  if (!group) {
-    fail(ctx, 'noGroup', { name: p.groupId || '' });
-    return;
-  }
-  if (r.kind === 'deleteAll') {
+/** Handlers for `request <id> [answer]`, by request kind. */
+const REQUEST_HANDLERS = {
+  deleteAll(ctx, group, p, answer) {
     if (answer === 'keep') {
       say(ctx, 'messages.keptOthers');
       return;
@@ -388,9 +422,8 @@ function requestCommand(ctx, args) {
       group.recycle.shift();
     }
     say(ctx, 'messages.deletedEverywhere', { count: n });
-    return;
-  }
-  if (r.kind === 'restore') {
+  },
+  restore(ctx, group, p) {
     const n = group.recycle.findIndex((e) => e.id === p.entry);
     if (n < 0) {
       fail(ctx, 'requestUnknown');
@@ -398,9 +431,11 @@ function requestCommand(ctx, args) {
     }
     const res = restoreEntry(group, n);
     say(ctx, 'messages.restored', { count: res.restored, failed: res.failed });
-    return;
-  }
-  if (r.kind === 'leftover' && Array.isArray(p.ids)) {
+  },
+  leftover(ctx, group, p, answer) {
+    if (!Array.isArray(p.ids)) {
+      return;
+    }
     let n = 0;
     for (const id of p.ids) {
       const obj = findAny(id);
@@ -417,6 +452,31 @@ function requestCommand(ctx, args) {
     say(ctx, answer === 'copy' ? 'messages.leftoversCopied' : 'messages.leftoversKept', {
       count: n,
     });
+  },
+};
+
+/**
+ * Handles `request <id> [answer]`: a button on an earlier card.
+ *
+ * @param {object} ctx Context.
+ * @param {string[]} args Words.
+ * @returns {void}
+ */
+function requestCommand(ctx, args) {
+  const r = takeRequest(args[0]);
+  if (!r.ok) {
+    fail(ctx, r.reason === 'expired' ? 'requestExpired' : 'requestUnknown');
+    return;
+  }
+  const p = r.payload || {};
+  const group = getState().groups[p.groupId];
+  if (!group) {
+    fail(ctx, 'noGroup', { name: p.groupId || '' });
+    return;
+  }
+  const handler = Object.hasOwn(REQUEST_HANDLERS, r.kind) ? REQUEST_HANDLERS[r.kind] : null;
+  if (handler) {
+    handler(ctx, group, p, (args[1] || '').toLowerCase());
   }
 }
 
@@ -492,6 +552,263 @@ function setCommand(ctx, args) {
 }
 
 /**
+ * Handles `players [group]`.
+ *
+ * @param {object} ctx Context.
+ * @param {string[]} rest Words.
+ * @returns {void}
+ */
+function playersCommand(ctx, rest) {
+  const group = resolveGroup(ctx, rest.join(' ') || undefined);
+  if (!group) {
+    fail(ctx, 'noGroup', { name: rest.join(' ') || pageName(ctx.pageId) });
+    return;
+  }
+  gmMemory(ctx.playerId).lastGroup = group.id;
+  showPlayers(ctx, group);
+}
+
+/**
+ * Finds a player by ID or display name.
+ *
+ * @param {string} ref Player ID or name.
+ * @returns {object|undefined} Player.
+ */
+function findPlayer(ref) {
+  return (
+    getObj('player', ref) ||
+    findObjs({ _type: 'player' }).find(
+      (p) => toText(p.get('displayname')).toLowerCase() === toText(ref).toLowerCase()
+    )
+  );
+}
+
+/**
+ * Handles `move <player> <page>` and `move all <page>`.
+ *
+ * @param {object} ctx Context.
+ * @param {string[]} rest Words.
+ * @returns {void}
+ */
+function moveCommand(ctx, rest) {
+  const group = resolveGroup(ctx);
+  const pageRef = rest.slice(1).join(' ');
+  const pageId = findPage(pageRef, group || undefined);
+  if ((rest[0] || '').toLowerCase() === 'all') {
+    if (!group || !pageId) {
+      fail(ctx, 'noPage', { page: pageRef });
+      return;
+    }
+    const n = gatherPlayers(group, pageId);
+    say(ctx, 'messages.movedAll', { count: n, page: pageName(pageId) });
+    showPlayers(ctx, group);
+    return;
+  }
+  const player = findPlayer(rest[0]);
+  if (!player || !pageId) {
+    fail(ctx, player ? 'noPage' : 'noPlayer', { page: pageRef, player: rest[0] || '' });
+    return;
+  }
+  movePlayer(player.id, pageId);
+  if (group) {
+    showPlayers(ctx, group);
+  } else {
+    say(ctx, 'messages.moved', { player: player.get('displayname'), page: pageName(pageId) });
+  }
+}
+
+/**
+ * Handles `layout save|restore|reset [group]`.
+ *
+ * @param {object} ctx Context.
+ * @param {string[]} rest Words.
+ * @returns {void}
+ */
+function layoutCommand(ctx, rest) {
+  const action = (rest[0] || 'save').toLowerCase();
+  const group = resolveGroup(ctx, rest.slice(1).join(' ') || undefined);
+  if (!group) {
+    fail(ctx, 'noGroup', { name: rest.slice(1).join(' ') });
+    return;
+  }
+  if (action === 'restore') {
+    say(ctx, 'messages.layoutRestored', { count: restoreLayout(group) });
+  } else if (action === 'reset') {
+    group.layout = {};
+    say(ctx, 'messages.layoutReset');
+  } else {
+    say(ctx, 'messages.layoutSaved', { count: saveLayout(group) });
+  }
+}
+
+/**
+ * Handles `unlink`: keeps the selected objects on this page only.
+ *
+ * @param {object} ctx Context.
+ * @returns {void}
+ */
+function unlinkCommand(ctx) {
+  let n = 0;
+  for (const obj of ctx.objects) {
+    const found = linkOf(obj.id);
+    if (found) {
+      unlinkPage(found.group, found.linkId, obj.get('_pageid'));
+      markPageOnly(found.group, obj.id);
+      n += 1;
+    }
+  }
+  say(ctx, 'messages.unlinked', { count: n });
+}
+
+/**
+ * Handles `pause` and `resume`.
+ *
+ * @param {object} ctx Context.
+ * @param {string[]} rest Words.
+ * @param {string} sub `pause` or `resume`.
+ * @returns {void}
+ */
+function pauseCommand(ctx, rest, sub) {
+  const group = resolveGroup(
+    ctx,
+    rest.filter((w) => !['sync', 'keep'].includes(w.toLowerCase())).join(' ') || undefined
+  );
+  if (!group) {
+    fail(ctx, 'noGroup', { name: rest.join(' ') });
+    return;
+  }
+  group.paused = sub === 'pause';
+  if (group.paused) {
+    say(ctx, 'messages.paused', { name: group.name });
+    return;
+  }
+  const preview = repairGroup(group, { dryRun: true });
+  say(ctx, 'messages.resumed', { name: group.name, count: repairTotal(preview) });
+  if (repairTotal(preview) > 0) {
+    showRepair(ctx, group, preview, true);
+  }
+}
+
+/**
+ * Handles `undo [group]`.
+ *
+ * @param {object} ctx Context.
+ * @param {string[]} rest Words.
+ * @returns {void}
+ */
+function undoCommand(ctx, rest) {
+  const group = resolveGroup(ctx, rest.join(' ') || undefined);
+  if (!group?.recycle.length) {
+    say(ctx, 'messages.nothingToUndo');
+    return;
+  }
+  const res = restoreEntry(group, 0);
+  say(ctx, 'messages.restored', { count: res.restored, failed: res.failed });
+}
+
+/**
+ * Handles `recycle [group] [restore <n>|empty yes]`.
+ *
+ * @param {object} ctx Context.
+ * @param {string[]} rest Words.
+ * @returns {void}
+ */
+function recycleCommand(ctx, rest) {
+  const i = rest.findIndex((w) => ['restore', 'empty'].includes(w.toLowerCase()));
+  const ref = (i >= 0 ? rest.slice(0, i) : rest).join(' ');
+  const group = resolveGroup(ctx, ref || undefined);
+  if (!group) {
+    fail(ctx, 'noGroup', { name: ref });
+    return;
+  }
+  const action = i >= 0 ? rest[i].toLowerCase() : '';
+  if (action === 'restore') {
+    const n = Math.max(1, Number(rest[i + 1]) || 1) - 1;
+    const res = restoreEntry(group, n);
+    say(ctx, res.ok ? 'messages.restored' : 'messages.nothingToUndo', {
+      count: res.restored,
+      failed: res.failed,
+    });
+  } else if (action === 'empty') {
+    const confirmed = (rest[i + 1] || '').toLowerCase() === 'yes';
+    if (confirmed) {
+      group.recycle = [];
+    }
+    say(ctx, confirmed ? 'messages.recycleEmptied' : 'messages.notConfirmed');
+  }
+  showRecycle(ctx, group);
+}
+
+/**
+ * Handles `settings [group <group>]`, `settings reset [group <group>] yes`
+ * and 0.1.x's `config command|<word>`.
+ *
+ * @param {object} ctx Context.
+ * @param {string[]} rest Words.
+ * @param {string} sub `settings` or `config`.
+ * @returns {void}
+ */
+function settingsCommand(ctx, rest, sub) {
+  const words = rest.map((w) => w.toLowerCase());
+  if (sub === 'config' && rest[0]?.includes('|')) {
+    // 0.1.x: config key|value
+    const [k, v] = rest[0].split('|');
+    if (k === 'command' && /^[a-z0-9_-]+$/i.test(v || '')) {
+      getState().aliases.push(`!${v.toLowerCase()}`);
+    }
+  }
+  if (words[0] === 'reset') {
+    const group = words[1] === 'group' ? findGroup(rest[2]) : null;
+    const confirmed = words.includes('yes');
+    if (confirmed) {
+      resetSettings(group);
+    }
+    say(ctx, confirmed ? 'messages.settingsReset' : 'messages.notConfirmed');
+    showSettings(ctx, group);
+    return;
+  }
+  const group = words[0] === 'group' ? findGroup(rest[1]) : null;
+  if (words[0] === 'group' && !group) {
+    fail(ctx, 'noGroup', { name: rest[1] || '' });
+    return;
+  }
+  showSettings(ctx, group);
+}
+
+/** GM commands: the first word, then a handler taking (ctx, rest, sub). */
+const COMMANDS = {
+  menu: (ctx) => showMenu(ctx),
+  help: (ctx) => showHelp(ctx),
+  handouts: (ctx) => {
+    installHandouts();
+    say(ctx, 'messages.handouts');
+  },
+  group: groupCommand,
+  players: playersCommand,
+  move: moveCommand,
+  layout: layoutCommand,
+  hide: (ctx, rest) => visibilityCommand(ctx, true, rest[0]),
+  show: (ctx, rest) => visibilityCommand(ctx, false, rest[0]),
+  status: (ctx) => showStatus(ctx),
+  unlink: unlinkCommand,
+  repair: repairCommand,
+  pause: pauseCommand,
+  resume: pauseCommand,
+  undo: undoCommand,
+  recycle: recycleCommand,
+  settings: settingsCommand,
+  config: settingsCommand,
+  set: setCommand,
+  reset: (ctx) => say(ctx, 'messages.resetMoved', { command: `${COMMAND} settings reset` }),
+  request: requestCommand,
+  prune: (ctx) => {
+    const r = prune();
+    say(ctx, 'messages.pruned', { links: r.links, pages: r.pages });
+  },
+};
+COMMANDS.journal = COMMANDS.handouts;
+
+/**
  * Handles a chat message.
  *
  * @param {object} msg Roll20 chat message.
@@ -522,210 +839,10 @@ export function handleChat(msg) {
     }
     return;
   }
-
-  switch (sub) {
-    case 'menu':
-      showMenu(ctx);
-      break;
-    case 'help':
-      showHelp(ctx);
-      break;
-    case 'handouts':
-    case 'journal':
-      installHandouts();
-      say(ctx, 'messages.handouts');
-      break;
-    case 'group':
-      groupCommand(ctx, rest);
-      break;
-    case 'players': {
-      const group = resolveGroup(ctx, rest.join(' ') || undefined);
-      if (!group) {
-        fail(ctx, 'noGroup', { name: rest.join(' ') || pageName(ctx.pageId) });
-        break;
-      }
-      gmMemory(ctx.playerId).lastGroup = group.id;
-      showPlayers(ctx, group);
-      break;
-    }
-    case 'move': {
-      const group = resolveGroup(ctx);
-      if ((rest[0] || '').toLowerCase() === 'all') {
-        const pageId = findPage(rest.slice(1).join(' '), group || undefined);
-        if (!group || !pageId) {
-          fail(ctx, 'noPage', { page: rest.slice(1).join(' ') });
-          break;
-        }
-        const n = gatherPlayers(group, pageId);
-        say(ctx, 'messages.movedAll', { count: n, page: pageName(pageId) });
-        showPlayers(ctx, group);
-        break;
-      }
-      const player =
-        getObj('player', rest[0]) ||
-        findObjs({ _type: 'player' }).find(
-          (p) => toText(p.get('displayname')).toLowerCase() === toText(rest[0]).toLowerCase()
-        );
-      const pageId = findPage(rest.slice(1).join(' '), group || undefined);
-      if (!player || !pageId) {
-        fail(ctx, player ? 'noPage' : 'noPlayer', {
-          page: rest.slice(1).join(' '),
-          player: rest[0] || '',
-        });
-        break;
-      }
-      movePlayer(player.id, pageId);
-      if (group) {
-        showPlayers(ctx, group);
-      } else {
-        say(ctx, 'messages.moved', { player: player.get('displayname'), page: pageName(pageId) });
-      }
-      break;
-    }
-    case 'layout': {
-      const action = (rest[0] || 'save').toLowerCase();
-      const group = resolveGroup(ctx, rest.slice(1).join(' ') || undefined);
-      if (!group) {
-        fail(ctx, 'noGroup', { name: rest.slice(1).join(' ') });
-        break;
-      }
-      if (action === 'restore') {
-        say(ctx, 'messages.layoutRestored', { count: restoreLayout(group) });
-      } else if (action === 'reset') {
-        group.layout = {};
-        say(ctx, 'messages.layoutReset');
-      } else {
-        say(ctx, 'messages.layoutSaved', { count: saveLayout(group) });
-      }
-      break;
-    }
-    case 'hide':
-    case 'show':
-      visibilityCommand(ctx, sub === 'hide', rest[0]);
-      break;
-    case 'status':
-      showStatus(ctx);
-      break;
-    case 'unlink': {
-      let n = 0;
-      for (const obj of ctx.objects) {
-        const found = linkOf(obj.id);
-        if (found) {
-          unlinkPage(found.group, found.linkId, obj.get('_pageid'));
-          markPageOnly(found.group, obj.id);
-          n += 1;
-        }
-      }
-      say(ctx, 'messages.unlinked', { count: n });
-      break;
-    }
-    case 'repair':
-      repairCommand(ctx, rest);
-      break;
-    case 'pause':
-    case 'resume': {
-      const group = resolveGroup(
-        ctx,
-        rest.filter((w) => !['sync', 'keep'].includes(w.toLowerCase())).join(' ') || undefined
-      );
-      if (!group) {
-        fail(ctx, 'noGroup', { name: rest.join(' ') });
-        break;
-      }
-      group.paused = sub === 'pause';
-      if (sub === 'resume') {
-        const preview = repairGroup(group, { dryRun: true });
-        say(ctx, 'messages.resumed', { name: group.name, count: repairTotal(preview) });
-        if (repairTotal(preview) > 0) {
-          showRepair(ctx, group, preview, true);
-        }
-      } else {
-        say(ctx, 'messages.paused', { name: group.name });
-      }
-      break;
-    }
-    case 'undo': {
-      const group = resolveGroup(ctx, rest.join(' ') || undefined);
-      if (!group || !group.recycle.length) {
-        say(ctx, 'messages.nothingToUndo');
-        break;
-      }
-      const res = restoreEntry(group, 0);
-      say(ctx, 'messages.restored', { count: res.restored, failed: res.failed });
-      break;
-    }
-    case 'recycle': {
-      const i = rest.findIndex((w) => ['restore', 'empty'].includes(w.toLowerCase()));
-      const ref = (i >= 0 ? rest.slice(0, i) : rest).join(' ');
-      const group = resolveGroup(ctx, ref || undefined);
-      if (!group) {
-        fail(ctx, 'noGroup', { name: ref });
-        break;
-      }
-      const action = i >= 0 ? rest[i].toLowerCase() : '';
-      if (action === 'restore') {
-        const n = Math.max(1, Number(rest[i + 1]) || 1) - 1;
-        const res = restoreEntry(group, n);
-        say(ctx, res.ok ? 'messages.restored' : 'messages.nothingToUndo', {
-          count: res.restored,
-          failed: res.failed,
-        });
-      } else if (action === 'empty') {
-        if ((rest[i + 1] || '').toLowerCase() === 'yes') {
-          group.recycle = [];
-          say(ctx, 'messages.recycleEmptied');
-        } else {
-          say(ctx, 'messages.notConfirmed');
-        }
-      }
-      showRecycle(ctx, group);
-      break;
-    }
-    case 'settings':
-    case 'config': {
-      const words2 = rest.map((w) => w.toLowerCase());
-      if (sub === 'config' && rest[0]?.includes('|')) {
-        // 0.1.x: config key|value
-        const [k, v] = rest[0].split('|');
-        if (k === 'command' && /^[a-z0-9_-]+$/i.test(v || '')) {
-          getState().aliases.push(`!${v.toLowerCase()}`);
-        }
-      }
-      if (words2[0] === 'reset') {
-        const group = words2[1] === 'group' ? findGroup(rest[2]) : null;
-        const confirmed = words2.includes('yes');
-        if (confirmed) {
-          resetSettings(group);
-          say(ctx, 'messages.settingsReset');
-        } else {
-          say(ctx, 'messages.notConfirmed');
-        }
-        showSettings(ctx, group);
-        break;
-      }
-      const group = words2[0] === 'group' ? findGroup(rest[1]) : null;
-      if (words2[0] === 'group' && !group) {
-        fail(ctx, 'noGroup', { name: rest[1] || '' });
-        break;
-      }
-      showSettings(ctx, group);
-      break;
-    }
-    case 'set':
-      setCommand(ctx, rest);
-      break;
-    case 'reset':
-      say(ctx, 'messages.resetMoved', { command: `${COMMAND} settings reset` });
-      break;
-    case 'request':
-      requestCommand(ctx, rest);
-      break;
-    case 'prune': {
-      const r = prune();
-      say(ctx, 'messages.pruned', { links: r.links, pages: r.pages });
-      break;
-    }
-    default:
-      fail(ctx, 'unknownCommand', { command: sub });
+  const handler = Object.hasOwn(COMMANDS, sub) ? COMMANDS[sub] : null;
+  if (handler) {
+    handler(ctx, rest, sub);
+  } else {
+    fail(ctx, 'unknownCommand', { command: sub });
   }
 }

@@ -537,6 +537,47 @@ describe('settings', () => {
   });
 });
 
+describe('commands', () => {
+  it('group rename, source, delete and unknown words', () => {
+    const api = grouped();
+    api.command('!syncpage group rename Town Harbour');
+    assert.equal(group(api).name, 'Harbour');
+    api.command('!syncpage group rename Harbour');
+    assert.match(api.lastChat(), /name/i);
+    api.command('!syncpage group create Harbour --page pageC');
+    api.command('!syncpage group rename Harbour Harbour');
+    api.command('!syncpage group source Harbour --page pageB');
+    assert.equal(group(api).source, 'pageB');
+    api.command('!syncpage group source Harbour --page pageC');
+    assert.match(api.lastChat(), /is not in the group/);
+    api.command('!syncpage group fly Harbour');
+    assert.match(api.lastChat(), /Unknown command: group fly/);
+    api.command('!syncpage group delete Harbour');
+    assert.match(api.lastChat(), /not confirmed/);
+    api.command('!syncpage group delete Harbour yes');
+    assert.match(api.lastChat(), /Group &quot;Harbour&quot; deleted/);
+    api.command('!syncpage dance');
+    assert.match(api.lastChat(), /Unknown command: dance/);
+  });
+
+  it('group remove, layout reset, recycle empty, undo and unlink', () => {
+    let t;
+    const api = grouped({ setup: (a) => (t = token(a, 'pageA')) });
+    api.command('!syncpage layout reset Town');
+    assert.match(api.lastChat(), /layout was cleared/);
+    api.command('!syncpage recycle Town empty');
+    assert.match(api.chatText(), /not confirmed/);
+    api.command('!syncpage recycle Town empty yes');
+    assert.match(api.chatText(), /recycle bin is empty/);
+    api.command('!syncpage undo Town');
+    assert.match(api.lastChat(), /nothing to undo/);
+    api.command('!syncpage unlink', [t]);
+    assert.match(api.lastChat(), /1 object\(s\) unlinked/);
+    api.command('!syncpage group remove --page pageB');
+    assert.match(api.chatText(), /left &quot;Town&quot;/);
+  });
+});
+
 describe('upgrading from 0.1.9', () => {
   it('turns _synced pages into a group, keeps links, and moves GM Notes flags into state', () => {
     let orig;
