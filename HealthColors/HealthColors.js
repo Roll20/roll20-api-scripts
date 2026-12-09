@@ -5,7 +5,7 @@
  * Name: HealthColors (One-Click: Aura/Tint HealthColors)
  * Script: HealthColors.js
  * Version: 2.6.0
- * Built: 2026-12-09T15:10:56.950Z
+ * Built: 2026-12-09T16:13:16.469Z
  */
 const HealthColorsMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HealthColorsMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'HealthColors';
   const VERSION = '2.6.0';
-  const UPDATED = '2026-12-09T15:10:56.950Z';
+  const UPDATED = '2026-12-09T16:13:16.469Z';
 
   /** State shape version: a different value wipes state.HealthColors on load. */
   const SCHEMA_VERSION = '1.1.0';
@@ -515,36 +515,14 @@ const HealthColorsMod = (() => {
     'font-size:0.92em',
   ].join(';');
 
-  // How a button sits in a line of text, and how it fills a cell of a grid, a row or a
-  // table: the whole width and height of the cell, so neighbours are the same size and a
-  // long label wraps inside the button instead of widening it.
+  // How a lone button sits in a line of text.
   const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-  const BUTTON_FILL_LAYOUT =
-    'display:block;margin:0;padding:2px 3px;text-align:center;white-space:normal;overflow-wrap:break-word;box-sizing:border-box;height:100%';
-
-  // The share of a card a row's controls take, the same in every row, so every button in
-  // a card has the same width and right edge.
-  const ROW_CONTROLS_WIDTH = '46%';
-
-  // A cell a button fills; height:1px lets the button's height:100% reach the row's height.
-  const FILL_TABLE_STYLE = 'width:100%;border-collapse:collapse;table-layout:fixed;margin:0';
 
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
     `color:${COLOR_BUTTON_TEXT}`,
     // Same width of border as the secondary button, so both are the same height.
     `border:1px solid ${COLOR_BUTTON_BG}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    BUTTON_INLINE_LAYOUT,
-  ].join(';');
-
-  const BUTTON_SECONDARY_STYLE = [
-    `background:${COLOR_BUTTON_ALT_BG}`,
-    `color:${COLOR_TEXT}`,
-    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
     'padding:2px 7px',
     'border-radius:3px',
     'text-decoration:none',
@@ -691,91 +669,202 @@ const HealthColorsMod = (() => {
     return `<a href="${escapeHtml(command)}" style="${style}"${tip}>${labelHtml}</a>`;
   }
 
+  // Aligned buttons (house rule, 2026-12-09, Blood and Honor's method): every button in a
+  // grid or a column of rows has the same width and height and lines up with its
+  // neighbours. The table cell draws the button, so all cells of a row share one height;
+  // widths are fixed, so a label wraps instead of widening its button (never cut short);
+  // and the height is set from the longest label, once per card, so a wrapped label does
+  // not leave the other buttons shorter.
+
+  // Usable width of a chat card's body, and a character's width at the buttons' font
+  // size, used to guess how many lines a label needs.
+  const CHAT_BODY_PX = 250;
+  const CHAR_PX = 6.5;
+  const BUTTON_LINE_EM = 1.35;
+  const BUTTON_CELL_PAD_EM = 0.45;
+
+  // The width of the button column in rows of a label and buttons; two buttons share it.
+  const VALUE_BUTTON_PX = 120;
+  const BUTTON_SPACING_PX = 3;
+
+  // Rows and grids use the same spacing, so their buttons share a right-hand edge.
+  const BUTTON_TABLE_STYLE = `width:100%;border-collapse:separate;border-spacing:${BUTTON_SPACING_PX}px;table-layout:fixed;margin:0`;
+
+  // Cell colours by tone: the Mod's colour, the dark secondary colour, off (red) and not in
+  // use (grey). A colour swatch uses the colour itself.
+  const TONES = {
+    primary: { bg: COLOR_BUTTON_BG, border: COLOR_BUTTON_BG, text: COLOR_BUTTON_TEXT },
+    secondary: { bg: COLOR_BUTTON_ALT_BG, border: COLOR_BUTTON_ALT_BORDER, text: COLOR_TEXT },
+    off: { bg: COLOR_OFF_BG, border: COLOR_OFF_BORDER, text: COLOR_BUTTON_TEXT },
+    neutral: { bg: '#4a5562', border: '#6b7682', text: COLOR_TEXT },
+  };
+
   /**
-   * Builds a secondary action button: dark, with a border, the same height.
+   * Describes a button for buildButtonGrid and buildButtonRows.
    *
-   * @param {string} labelHtml Button label (trusted HTML).
-   * @param {string} command Chat command or URL the button runs.
-   * @param {string} [extraStyle=''] More CSS.
-   * @param {string} [title=''] Hover text.
-   * @returns {string} HTML anchor.
+   * @param {string} labelHtml Button label (trusted HTML, already escaped).
+   * @param {string} [command] Chat command or link; empty for a read-only value.
+   * @param {{tone?: string, swatch?: string, title?: string}} [options] Tone (primary, secondary,
+   *   off or neutral; primary by default), a 6-digit hex colour to fill the button with, and hover text.
+   * @returns {{labelHtml: string, command: string, tone: string, swatch: string, title: string}} Button.
    */
-  function buildSecondaryButton(labelHtml, command, extraStyle = '', title = '') {
-    const { style, tip } = buttonParts(BUTTON_SECONDARY_STYLE, extraStyle, title);
-    return `<a href="${escapeHtml(command)}" style="${style}"${tip}>${labelHtml}</a>`;
+  function button(labelHtml, command = '', options = {}) {
+    return {
+      labelHtml: String(labelHtml),
+      command: command || '',
+      tone: TONES[options.tone] ? options.tone : 'primary',
+      swatch: options.swatch || '',
+      title: options.title || '',
+    };
   }
 
   /**
-   * Builds a read-only value in the shape of a secondary button (for the posted settings).
+   * Counts the characters a label shows (tags left out, an entity counted as one).
    *
-   * @param {string} labelHtml Text (trusted HTML).
-   * @param {string} [extraStyle=''] More CSS.
-   * @param {string} [title=''] Hover text.
-   * @returns {string} HTML span.
+   * @param {string} html Label HTML.
+   * @returns {number} Visible length.
    */
-  function buildPill(labelHtml, extraStyle = '', title = '') {
-    const { style, tip } = buttonParts(BUTTON_SECONDARY_STYLE, extraStyle, title);
-    return `<span style="${style}"${tip}>${labelHtml}</span>`;
+  function visibleLength(html) {
+    return String(html)
+      .replaceAll(/<[^>]*>/g, '')
+      .replaceAll(/&#?\w+;/g, 'x').length;
   }
 
   /**
-   * Makes a button or pill fill the cell it is in.
+   * Guesses how many lines the longest label needs in a button of a given width.
    *
-   * @param {string} html Button or pill HTML from this file.
-   * @returns {string} HTML.
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} widthPx Button width in pixels.
+   * @returns {number} Lines, at least 1.
    */
-  function fillCell(html) {
-    return html.replace(BUTTON_INLINE_LAYOUT, BUTTON_FILL_LAYOUT);
+  function buttonLines(buttons, widthPx) {
+    const perLine = Math.max(3, Math.floor((widthPx - 10) / CHAR_PX));
+    const lengths = buttons.filter(Boolean).map((b) => visibleLength(b.labelHtml));
+    return Math.max(1, ...lengths.map((n) => Math.ceil(n / perLine)));
   }
 
   /**
-   * Builds one table cell that a button fills.
+   * The widths of the button columns of a row with a given number of buttons: one column
+   * of VALUE_BUTTON_PX, or that width shared out, so every row has the same right-hand part.
    *
-   * @param {string} html Button HTML.
-   * @param {number} widthPercent Cell width.
-   * @param {string} span Colspan attribute ('' for none).
-   * @returns {string} HTML cell.
+   * @param {number} count Buttons in the row.
+   * @returns {number[]} Widths in pixels.
    */
-  function fillTd(html, widthPercent, span = '') {
-    return `<td${span} style="width:${widthPercent}%;height:1px;padding:2px">${fillCell(html)}</td>`;
+  function rowButtonWidths(count) {
+    const n = Math.max(1, count);
+    const each = (VALUE_BUTTON_PX - BUTTON_SPACING_PX * (n - 1)) / n;
+    return new Array(n).fill(Number(each.toFixed(2)));
   }
 
   /**
-   * Lays buttons out in equal columns, each button filling its cell, and every button in a
-   * row as tall as the tallest. A button left over on the last row takes the whole row.
+   * Draws one button as a table cell.
    *
-   * @param {string[]} buttons Button HTML; empty items are skipped.
+   * @param {object} b Button from button().
+   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
+   * @returns {string} HTML table cell.
+   */
+  function buttonCell(b, { lines, width = '', colspan = 1 }) {
+    const tone = TONES[b.tone];
+    const colours = b.swatch ? { bg: `#${b.swatch}`, border: '#555', text: '#111' } : tone;
+    const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
+    const cell = [
+      `background:${colours.bg}`,
+      `border:1px solid ${colours.border}`,
+      'border-radius:3px',
+      'padding:0',
+      'text-align:center',
+      'vertical-align:middle',
+      `height:${height}em`,
+      width ? `width:${width}` : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    const inner = [
+      `color:${colours.text}`,
+      'background:transparent',
+      'border:none',
+      'display:block',
+      'padding:1px 4px',
+      'text-decoration:none',
+      'font-size:0.9em',
+      `line-height:${BUTTON_LINE_EM}`,
+      'white-space:normal',
+      'overflow-wrap:anywhere',
+    ].join(';');
+    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
+    const tip = b.title ? ` title="${escapeHtml(b.title)}"` : '';
+    const content = b.command
+      ? `<a href="${escapeHtml(b.command)}" style="${inner}"${tip}>${b.labelHtml}</a>`
+      : `<span style="${inner}"${tip}>${b.labelHtml}</span>`;
+    return `<td${span} style="${cell}">${content}</td>`;
+  }
+
+  /**
+   * Lays buttons out in equal columns, every button the same size. A single button left
+   * over on the last row takes the whole row; other short rows keep the column widths.
+   *
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
    * @param {number} [columns=2] Buttons per row.
+   * @param {{widthPx?: number, lines?: number}} [layout] Width the grid has (to work out the
+   *   height), or a height in lines shared with the rest of the card.
    * @returns {string} HTML table, or an empty string when there are no buttons.
    */
-  function buildButtonGrid(buttons, columns = 2) {
+  function buildButtonGrid(buttons, columns = 2, layout = {}) {
     const list = buttons.filter(Boolean);
     if (list.length === 0) return '';
-    const width = Math.floor(100 / columns);
+    const lines = layout.lines || buttonLines(list, (layout.widthPx || CHAT_BODY_PX) / columns);
+    const width = `${(100 / columns).toFixed(2)}%`;
     const rows = [];
     for (let i = 0; i < list.length; i += columns) {
       const row = list.slice(i, i + columns);
-      const single = row.length === 1 && columns > 1;
-      const cells = row.map((button) =>
-        single ? fillTd(button, 100, ` colspan="${columns}"`) : fillTd(button, width),
-      );
+      if (row.length === 1 && columns > 1) {
+        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
+        continue;
+      }
+      const cells = row.map((b) => buttonCell(b, { lines, width }));
+      while (cells.length < columns) cells.push(`<td style="width:${width}"></td>`);
       rows.push(`<tr>${cells.join('')}</tr>`);
     }
-    return `<table style="${FILL_TABLE_STYLE};margin:2px 0">${rows.join('')}</table>`;
+    return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
   }
 
   /**
-   * Lays one or more controls side by side in equal parts of the space they are given, each
-   * filling its part and all as tall as the tallest.
+   * Works out one height for every row of a card: the lines the longest label needs in
+   * its column.
    *
-   * @param {string|string[]} controls Button or pill HTML; empty items are skipped.
+   * @param {Array<{buttons: Array<object>}>} rows Rows for buildButtonRows.
+   * @returns {number} Lines, at least 1.
+   */
+  function rowLines(rows) {
+    const counts = rows.map((row) => {
+      const widths = rowButtonWidths(row.buttons.length);
+      return buttonLines(row.buttons, widths[0]);
+    });
+    return Math.max(1, ...counts);
+  }
+
+  /**
+   * Builds rows of a label with buttons at the right-hand edge, so the buttons of every row
+   * form straight columns of one width and height. A row has one button in a column of
+   * VALUE_BUTTON_PX, or two sharing it.
+   *
+   * @param {Array<{label?: string, labelHtml?: string, buttons: Array<object>}>} rows Rows: label
+   *   text (escaped), or trusted labelHtml, and buttons from button().
+   * @param {{lines?: number}} [layout] Height in lines (worked out from the labels when left out).
    * @returns {string} HTML table.
    */
-  function buildControls(controls) {
-    const list = [controls].flat().filter(Boolean);
-    if (list.length === 0) return '';
-    const width = Math.floor(100 / list.length);
-    return `<table style="${FILL_TABLE_STYLE}"><tr>${list.map((c) => fillTd(c, width)).join('')}</tr></table>`;
+  function buildButtonRows(rows, layout = {}) {
+    const lines = layout.lines || rowLines(rows);
+    const body = rows.map((row) => {
+      const label = row.labelHtml ?? escapeHtml(row.label);
+      const widths = rowButtonWidths(row.buttons.length);
+      const cells = [
+        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;overflow-wrap:anywhere;padding-right:4px">${label}</td>`,
+        ...row.buttons.map((b, i) => buttonCell(b, { lines, width: `${widths[i]}px` })),
+      ];
+      return `<tr>${cells.join('')}</tr>`;
+    });
+    return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
   }
 
   /**
@@ -821,12 +910,13 @@ const HealthColorsMod = (() => {
    * @returns {string} HTML row.
    */
   function tableRow(cells) {
-    return `<tr>${cells.map((c) => `<td style="${TD_STYLE}">${c}</td>`).join('')}</tr>`;
+    const tds = cells.map((c) => '<td style="' + TD_STYLE + '">' + c + '</td>');
+    return `<tr>${tds.join('')}</tr>`;
   }
 
   /**
    * Builds a small table for a chat card. Give a column of buttons a fixed width (and its
-   * cells from buildControls) so the buttons line up from row to row.
+   * cells from buildButtonGrid with one height for the table) so the buttons line up.
    *
    * @param {string[]} headers Column headings (escaped here).
    * @param {string[][]} rows Cell HTML (trusted).
@@ -837,24 +927,6 @@ const HealthColorsMod = (() => {
     const head = headers.map((h, i) => tableHeading(h, widths[i])).join('');
     const body = rows.map(tableRow).join('');
     return `<table style="${TABLE_STYLE};table-layout:fixed"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
-  }
-
-  /**
-   * Builds a label and controls row for a menu. The controls take the same share of the card
-   * in every row, so every button in the card has one width and one right edge; a long value
-   * wraps inside its button.
-   *
-   * @param {string} label Label text (escaped here).
-   * @param {string|string[]} controls One or more buttons or pills (trusted HTML).
-   * @returns {string} HTML string.
-   */
-  function buildRow(label, controls) {
-    return [
-      '<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;overflow-wrap:anywhere;padding-right:4px">${escapeHtml(label)}</td>`,
-      `<td style="width:${ROW_CONTROLS_WIDTH};vertical-align:middle">${buildControls(controls)}</td>`,
-      '</tr></table>',
-    ].join('');
   }
 
   /**
@@ -14588,7 +14660,7 @@ const HealthColorsMod = (() => {
       sandbox,
       beaconCapable,
     } = ctx;
-    const row = (key, valueHtml) => `<strong>${rich(`debug.${key}`)}:</strong> ${valueHtml}`;
+    const row = (key, valueHtml) => `<strong>${rich('debug.' + key)}:</strong> ${valueHtml}`;
     const emitDebug = (attrValues) => {
       const controlledby = character ? character.get('controlledby') : '';
       const markers = [dyingMarker, stableMarker, 'status_dead']
@@ -14783,7 +14855,8 @@ const HealthColorsMod = (() => {
    */
   function formatWatchEntry(name, snapshot, asHtml = true) {
     const entry = resolveDeathSaveSnapshotEntry(snapshot, name);
-    const text = `${name}=${entry.exists ? `"${entry.value}"` : tr('common.missing')}`;
+    const shown = entry.exists ? '"' + entry.value + '"' : tr('common.missing');
+    const text = `${name}=${shown}`;
     return asHtml ? escapeForChat(text) : text;
   }
   /**
@@ -15114,8 +15187,6 @@ const HealthColorsMod = (() => {
     code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
     link: `color:${COLOR_ACCENT};`,
     footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
   };
 
   /**
@@ -15207,13 +15278,12 @@ const HealthColorsMod = (() => {
    * to that language (the language in use is a primary button, the others secondary).
    *
    * @param {object} locale - Locale metadata.
-   * @returns {string} HTML anchor.
+   * @returns {string} HTML table drawing the button.
    */
   function localeButton(locale) {
-    const style = locale.code === currentLocale() ? STYLE.btn : STYLE.btnDark;
-    const command = `!aura set language ${locale.code}`;
-    const fill = 'display:block;margin:0;text-align:center;white-space:nowrap;';
-    return `<a href="${escapeHtml(command)}" style="${style}${fill}">${localeFlag(locale)}${escapeHtml(locale.code)}</a>`;
+    const tone = locale.code === currentLocale() ? 'primary' : 'secondary';
+    const label = `${localeFlag(locale)}${escapeHtml(locale.code)}`;
+    return buildButtonGrid([button(label, `!aura set language ${locale.code}`, { tone })], 1, { lines: 1 });
   }
 
   /**
@@ -15234,7 +15304,8 @@ const HealthColorsMod = (() => {
   function commandsSection() {
     const sections = HANDOUT_COMMANDS.map(([section, rows]) => {
       const body = rows.map(([cmd, key]) => [handoutCode(cmd), rich(`handout.commands.${key}`)]);
-      return `<h3 style="${STYLE.h3}">${rich(`handout.commands.sections.${section}`)}</h3>${handoutTable(
+      const title = rich('handout.commands.sections.' + section);
+      return `<h3 style="${STYLE.h3}">${title}</h3>${handoutTable(
         [tr('handout.commands.colCommand'), tr('handout.commands.colDesc')],
         body,
       )}`;
@@ -15316,7 +15387,7 @@ const HealthColorsMod = (() => {
    * @returns {string} The Optional integrations section.
    */
   function integrationsSection(s) {
-    const h3 = (title, note = '') => `<h3 style="${STYLE.h3}">${title}${note ? ` ${note}` : ''}</h3>`;
+    const h3 = (title, note = '') => `<h3 style="${STYLE.h3}">${title}${note ? ' ' + note : ''}</h3>`;
     const observerNote = (name) =>
       getTokenObserverScripts().some((e) => e.name === name) ? detectedNote(isObserverScriptAvailable(name)) : '';
     const version = getSandboxVersion();
@@ -16955,16 +17026,23 @@ const HealthColorsMod = (() => {
     const custom = (findObjs({ _type: 'custfx' }) || [])
       .slice()
       .sort((a, b) => String(a.get('name') || '').localeCompare(String(b.get('name') || '')));
+    const heal = button(rich('buttons.heal'), '!aura heal');
+    const hurt = button(rich('buttons.hurt'), '!aura hurt');
+    // One height for every row: the longer of the two labels in half the button column.
+    const lines = buttonLines([heal, hurt], rowButtonWidths(2)[0]);
     const rows = custom.map((fx) => {
       const name = escapeForChat(String(fx.get('name') || '').trim() || tr('common.unnamed'));
-      const buttons = buildControls([
-        buildButton(rich('buttons.heal'), `!aura heal ${fx.id}`),
-        buildButton(rich('buttons.hurt'), `!aura hurt ${fx.id}`),
-      ]);
+      const buttons = buildButtonGrid(
+        [button(heal.labelHtml, `!aura heal ${fx.id}`), button(hurt.labelHtml, `!aura hurt ${fx.id}`)],
+        2,
+        { lines },
+      );
       return [buttons, `<strong>${name}</strong>`, `<span style="font-size:0.8em">${fx.id}</span>`];
     });
     const table = rows.length
-      ? buildTable([tr('fx.list.colSet'), tr('fx.list.colName'), tr('fx.list.colId')], rows, ['40%'])
+      ? buildTable([tr('fx.list.colSet'), tr('fx.list.colName'), tr('fx.list.colId')], rows, [
+          `${VALUE_BUTTON_PX + 14}px`,
+        ])
       : buildNote(rich('fx.list.empty'));
     const builtin = [
       rich('fx.list.builtin'),
@@ -17026,6 +17104,8 @@ const HealthColorsMod = (() => {
       log(`${SCRIPT_NAME}: failed to parse token markers in whisperMarkerList: ${String(err)}`);
       custom = [];
     }
+    // One height for every row: the longer of the two labels in half the button column.
+    const lines = buttonLines([button(rich('buttons.dying')), button(rich('buttons.stable'))], rowButtonWidths(2)[0]);
     const rows = custom
       .slice()
       .sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')))
@@ -17036,17 +17116,21 @@ const HealthColorsMod = (() => {
         const picture = safeUrl
           ? `<img src="${safeUrl}" alt="${name}" title="${name}" style="width:18px;height:18px;vertical-align:middle;border-radius:2px;background:#fff">`
           : rich('deathSaves.markers.noImage');
-        const buttons = buildControls([
-          buildButton(rich('buttons.dying'), `!aura deathsaves dyingmarker ${tag}`),
-          buildButton(rich('buttons.stable'), `!aura deathsaves stablemarker ${tag}`),
-        ]);
+        const buttons = buildButtonGrid(
+          [
+            button(rich('buttons.dying'), `!aura deathsaves dyingmarker ${tag}`),
+            button(rich('buttons.stable'), `!aura deathsaves stablemarker ${tag}`),
+          ],
+          2,
+          { lines },
+        );
         return [picture, buttons, `<strong>${escapeForChat(tag || '-')}</strong>`];
       });
     const body = rows.length
       ? buildTable(
           [tr('deathSaves.markers.colMarker'), tr('deathSaves.markers.colButtons'), tr('deathSaves.markers.colTag')],
           rows,
-          ['15%', '45%'],
+          ['15%', `${VALUE_BUTTON_PX + 14}px`],
         )
       : buildNote(rich('deathSaves.markers.empty'));
     gmWhisper(`${buildLine(rich('deathSaves.markers.intro'))}${body}`, tr('deathSaves.markers.title'));
@@ -17413,9 +17497,27 @@ const HealthColorsMod = (() => {
   // The GM settings menu (`!aura`) and the read-only settings snapshot (`!aura settings`),
   // built from one panel so the two always show the same settings in the same layout.
 
-  /** Extra CSS for a control that is off (red) and for one that is not in use (grey). */
-  const OFF_STYLE = `background:${COLOR_OFF_BG};border-color:${COLOR_OFF_BORDER}`;
-  const NEUTRAL_STYLE = 'background:#4a5562;border-color:#6b7682';
+  /**
+   * A row of the panel: a label with one or two buttons at the right-hand edge.
+   *
+   * @param {string} label - Label text.
+   * @param {...object} buttons - Buttons from button().
+   * @returns {{label: string, buttons: object[]}} Row.
+   */
+  function row(label, ...buttons) {
+    return { label, buttons };
+  }
+
+  /**
+   * A grid of buttons in the panel.
+   *
+   * @param {object[]} buttons - Buttons from button().
+   * @param {number} [columns=2] - Buttons per row.
+   * @returns {{grid: object[], columns: number}} Grid.
+   */
+  function grid(buttons, columns = 2) {
+    return { grid: buttons, columns };
+  }
 
   /**
    * Builds a Roll20 query for a button: `?{Prompt|default}` or `?{Prompt|a|b|…}`.
@@ -17430,30 +17532,33 @@ const HealthColorsMod = (() => {
   }
 
   /**
-   * Makes the controls for one panel: chat buttons for the menu, read-only pills for the
-   * public snapshot.
+   * Makes the controls for one panel: buttons for the menu, read-only values of the same
+   * shape for the public snapshot.
    *
    * @param {boolean} interactive - True for buttons.
    * @returns {object} Control builders.
    */
   function controlsFor(interactive) {
-    const control = (labelHtml, command, style = '', title = '') =>
-      interactive && command ? buildButton(labelHtml, command, style, title) : buildPill(labelHtml, style, title);
+    const control = (labelHtml, command, options = {}) => button(labelHtml, interactive ? command : '', options);
     const yesNo = (value) => rich(value ? 'common.yes' : 'common.no');
+    const nameplateQuery = [
+      queryText(tr('prompts.setting')),
+      `${queryText(tr('common.yes'))},Yes`,
+      `${queryText(tr('common.no'))},No`,
+      `${queryText(tr('common.off'))},Off`,
+    ].join('|');
     return {
       control,
-      toggle: (value, command) => control(yesNo(value), command, value ? '' : OFF_STYLE),
+      toggle: (value, command) => control(yesNo(value), command, { tone: value ? 'primary' : 'off' }),
       nameplate: (value, command) => {
-        const styles = { No: OFF_STYLE, Off: NEUTRAL_STYLE };
+        const tones = { No: 'off', Off: 'neutral' };
         const labels = { Yes: 'common.yes', No: 'common.no', Off: 'common.off' };
-        return control(
-          rich(labels[value] || 'common.off'),
-          `${command} ?{${queryText(tr('prompts.setting'))}|${queryText(tr('common.yes'))},Yes|${queryText(tr('common.no'))},No|${queryText(tr('common.off'))},Off}`,
-          styles[value] || '',
-          tr('tips.names'),
-        );
+        return control(rich(labels[value] || 'common.off'), `${command} ?{${nameplateQuery}}`, {
+          tone: tones[value] || 'primary',
+          title: tr('tips.names'),
+        });
       },
-      swatch: (hex) => `background:#${hex};color:#111;border-color:#555`,
+      colour: (labelHtml, command, hex) => control(labelHtml, command, { swatch: isHex6(hex) ? hex : '' }),
     };
   }
 
@@ -17476,26 +17581,24 @@ const HealthColorsMod = (() => {
    * The "Who handles what" section.
    *
    * @param {object} ui - Control builders.
-   * @returns {string} HTML.
+   * @returns {Array<string|object>} Panel items: HTML, rows and grids.
    */
   function ownersSection(ui) {
     const choices = `HealthColors|DeathTracker|${queryText(tr('common.off'))},off`;
-    const row = (area, word, promptKey) =>
-      buildRow(
+    const ownerRow = (area, word, promptKey) =>
+      row(
         tr(`owners.areas.${area}`),
-        ui.control(
-          escapeForChat(describeOwner(area)),
-          `!aura owner ${word} ${query(promptKey, choices)}`,
-          ownsArea(area) ? '' : NEUTRAL_STYLE,
-        ),
+        ui.control(escapeForChat(describeOwner(area)), `!aura owner ${word} ${query(promptKey, choices)}`, {
+          tone: ownsArea(area) ? 'primary' : 'neutral',
+        }),
       );
     return [
       buildSectionLabel(tr('menu.sections.owners')),
-      row('deathSaves', 'deathsaves', 'ownerDeathSaves'),
-      row('colours', 'colours', 'ownerColours'),
-      row('effects', 'effects', 'ownerEffects'),
+      ownerRow('deathSaves', 'deathsaves', 'ownerDeathSaves'),
+      ownerRow('colours', 'colours', 'ownerColours'),
+      ownerRow('effects', 'effects', 'ownerEffects'),
       buildNote(rich(deathTrackerInstalled() ? 'menu.notes.ownersShared' : 'menu.notes.ownersAlone')),
-    ].join('');
+    ];
   }
 
   /**
@@ -17503,48 +17606,47 @@ const HealthColorsMod = (() => {
    *
    * @param {object} s - HealthColors state.
    * @param {object} ui - Control builders.
-   * @returns {string} HTML.
+   * @returns {Array<string|object>} Panel items: HTML, rows and grids.
    */
   function generalSection(s, ui) {
     const languages = LOCALE_DEFINITIONS.map((def) => `${queryText(def.nativeName || def.name)},${def.code}`).join('|');
     const language = LOCALE_DEFINITIONS.find((def) => def.code === currentLocale());
     return [
       buildSectionLabel(tr('menu.sections.general')),
-      buildRow(tr('menu.rows.enabled'), ui.toggle(s.auraColorOn, s.auraColorOn ? '!aura off' : '!aura on')),
-      buildRow(
+      row(tr('menu.rows.enabled'), ui.toggle(s.auraColorOn, s.auraColorOn ? '!aura off' : '!aura on')),
+      row(
         tr('menu.rows.healthBar'),
         ui.control(escapeForChat(s.auraBar), `!aura bar ${query('healthBar', '1|2|3|4')}`),
       ),
-      buildRow(
+      row(
         tr('menu.rows.colourWith'),
-        ui.control(rich(s.auraTint ? 'common.tint' : 'common.aura1'), '!aura tint', '', tr('tips.tint')),
+        ui.control(rich(s.auraTint ? 'common.tint' : 'common.aura1'), '!aura tint', { title: tr('tips.tint') }),
       ),
-      buildRow(
+      row(
         tr('menu.rows.palette'),
         ui.control(escapeForChat(s.colorPalette), `!aura palette ${query('palette', 'default|colorblind')}`),
       ),
-      buildRow(
+      row(
         tr('menu.rows.showAtOrBelow'),
         ui.control(
           rich('menu.rows.percValue', { pc: s.auraPercPC, npc: s.auraPerc }),
           `!aura perc ${query('pcPercent', s.auraPercPC)} ${query('npcPercent', s.auraPerc)}`,
-          '',
-          tr('tips.perc'),
+          { title: tr('tips.perc') },
         ),
       ),
-      buildRow(tr('menu.rows.oneOff'), ui.toggle(s.OneOff, '!aura oneoff')),
-      buildRow(
+      row(tr('menu.rows.oneOff'), ui.toggle(s.OneOff, '!aura oneoff')),
+      row(
         tr('menu.rows.language'),
         ui.control(
           escapeForChat(language?.nativeName || language?.name || currentLocale()),
           `!aura set language ${query('language', languages)}`,
         ),
       ),
-      buildRow(
+      row(
         tr('menu.rows.showReady'),
         ui.toggle(s.showReadyMessage, `!aura set showReadyMessage ${s.showReadyMessage ? 'off' : 'on'}`),
       ),
-    ].join('');
+    ];
   }
 
   /**
@@ -17552,28 +17654,18 @@ const HealthColorsMod = (() => {
    *
    * @param {object} s - HealthColors state.
    * @param {object} ui - Control builders.
-   * @returns {string} HTML.
+   * @returns {Array<string|object>} Panel items: HTML, rows and grids.
    */
   function trackingSections(s, ui) {
-    const pair = (pcHtml, npcHtml) => [pcHtml, npcHtml];
     return [
       buildSectionLabel(tr('menu.sections.tracking')),
-      buildRow(tr('menu.rows.trackPcNpc'), pair(ui.toggle(s.PCAura, '!aura pc'), ui.toggle(s.NPCAura, '!aura npc'))),
-      buildRow(
-        tr('menu.rows.deadPcNpc'),
-        pair(ui.toggle(s.auraDeadPC, '!aura deadPC'), ui.toggle(s.auraDead, '!aura dead')),
-      ),
+      row(tr('menu.rows.trackPcNpc'), ui.toggle(s.PCAura, '!aura pc'), ui.toggle(s.NPCAura, '!aura npc')),
+      row(tr('menu.rows.deadPcNpc'), ui.toggle(s.auraDeadPC, '!aura deadPC'), ui.toggle(s.auraDead, '!aura dead')),
       buildSectionLabel(tr('menu.sections.names')),
       buildNote(`${rich('menu.rows.pcs')} / ${rich('menu.rows.npcs')}`),
-      buildRow(
-        tr('menu.rows.gmSees'),
-        pair(ui.nameplate(s.GM_PCNames, '!aura gmpc'), ui.nameplate(s.GM_NPCNames, '!aura gmnpc')),
-      ),
-      buildRow(
-        tr('menu.rows.playersSee'),
-        pair(ui.nameplate(s.PCNames, '!aura pcpc'), ui.nameplate(s.NPCNames, '!aura pcnpc')),
-      ),
-    ].join('');
+      row(tr('menu.rows.gmSees'), ui.nameplate(s.GM_PCNames, '!aura gmpc'), ui.nameplate(s.GM_NPCNames, '!aura gmnpc')),
+      row(tr('menu.rows.playersSee'), ui.nameplate(s.PCNames, '!aura pcpc'), ui.nameplate(s.NPCNames, '!aura pcnpc')),
+    ];
   }
 
   /**
@@ -17581,26 +17673,23 @@ const HealthColorsMod = (() => {
    *
    * @param {object} s - HealthColors state.
    * @param {object} ui - Control builders.
-   * @returns {string} HTML.
+   * @returns {Array<string|object>} Panel items: HTML, rows and grids.
    */
   function auraSection(s, ui) {
     return [
       buildSectionLabel(tr('menu.sections.aura')),
-      buildRow(
-        tr('menu.rows.radius'),
-        ui.control(escapeForChat(s.AuraSize), `!aura size ${query('radius', s.AuraSize)}`),
-      ),
-      buildRow(
+      row(tr('menu.rows.radius'), ui.control(escapeForChat(s.AuraSize), `!aura size ${query('radius', s.AuraSize)}`)),
+      row(
         tr('menu.rows.shape'),
         ui.control(escapeForChat(s.Aura1Shape), `!aura a1shape ${query('shape', AURA1_SHAPE_CHOICES)}`),
       ),
-      buildRow(
+      row(
         tr('menu.rows.opacity'),
         ui.control(escapeForChat(s.auraOpacity), `!aura opacity ${query('opacity', s.auraOpacity)}`),
       ),
-      buildRow(tr('menu.rows.lock'), ui.toggle(s.auraLockPlayers, '!aura lock')),
+      row(tr('menu.rows.lock'), ui.toggle(s.auraLockPlayers, '!aura lock')),
       s.auraTint ? buildNote(rich('menu.notes.tintOn')) : '',
-    ].join('');
+    ];
   }
 
   /**
@@ -17609,26 +17698,22 @@ const HealthColorsMod = (() => {
    * @param {object} s - HealthColors state.
    * @param {object} ui - Control builders.
    * @param {boolean} interactive - Whether to add the List FX button.
-   * @returns {string} HTML.
+   * @returns {Array<string|object>} Panel items: HTML, rows and grids.
    */
   function fxSection(s, ui, interactive) {
     const fxControl = (value, word, promptKey) =>
-      ui.control(
-        escapeForChat(value),
-        `!aura ${word} ${query(promptKey, value)}`,
-        isHex6(value) ? ui.swatch(value) : '',
-      );
+      ui.colour(escapeForChat(value), `!aura ${word} ${query(promptKey, value)}`, value);
     return [
       buildSectionLabel(tr('menu.sections.fx')),
-      buildRow(tr('menu.rows.fx'), ui.toggle(s.FX, '!aura fx')),
-      buildRow(tr('menu.rows.healFx'), fxControl(s.HealFX, 'heal', 'healFx')),
-      buildRow(tr('menu.rows.hurtFx'), fxControl(s.HurtFX, 'hurt', 'hurtFx')),
-      buildRow(
+      row(tr('menu.rows.fx'), ui.toggle(s.FX, '!aura fx')),
+      row(tr('menu.rows.healFx'), fxControl(s.HealFX, 'heal', 'healFx')),
+      row(tr('menu.rows.hurtFx'), fxControl(s.HurtFX, 'hurt', 'hurtFx')),
+      row(
         tr('menu.rows.deathSound'),
         ui.control(escapeForChat(s.auraDeadFX), `!aura deadfx ${query('deathSound', s.auraDeadFX)}`),
       ),
-      interactive ? buildRow(tr('menu.rows.fxList'), ui.control(rich('buttons.listFx'), '!aura listfx')) : '',
-    ].join('');
+      interactive ? row(tr('menu.rows.fxList'), ui.control(rich('buttons.listFx'), '!aura listfx')) : '',
+    ];
   }
 
   /**
@@ -17637,7 +17722,7 @@ const HealthColorsMod = (() => {
    * @param {object} s - HealthColors state.
    * @param {object} ui - Control builders.
    * @param {boolean} interactive - Whether to add the tools and the sandbox note.
-   * @returns {string} HTML.
+   * @returns {Array<string|object>} Panel items: HTML, rows and grids.
    */
   function deathSavesSection(s, ui, interactive) {
     const sandboxNote = interactive ? sandboxDeathSaveIntegrationNote() : '';
@@ -17649,38 +17734,41 @@ const HealthColorsMod = (() => {
       ownsArea('deathSaves')
         ? ''
         : buildNote(`⚠ ${rich('menu.notes.deathSavesElsewhere', { owner: describeOwner('deathSaves') })}`),
-      buildRow(tr('menu.rows.enabled'), ui.toggle(s.deathSavesOn, '!aura deathsaves toggle')),
-      buildRow(
+      row(tr('menu.rows.enabled'), ui.toggle(s.deathSavesOn, '!aura deathsaves toggle')),
+      row(
         tr('menu.rows.successFields'),
         ui.control(
           listSummary(s.dsSuccessAttr),
           `!aura deathsaves success ${query('successFields', s.dsSuccessAttr)}`,
-          '',
-          s.dsSuccessAttr,
+          {
+            title: s.dsSuccessAttr,
+          },
         ),
       ),
-      buildRow(
+      row(
         tr('menu.rows.failureFields'),
         ui.control(
           listSummary(s.dsFailureAttr),
           `!aura deathsaves failure ${query('failureFields', s.dsFailureAttr)}`,
-          '',
-          s.dsFailureAttr,
+          {
+            title: s.dsFailureAttr,
+          },
         ),
       ),
-      buildRow(tr('menu.rows.dyingStable'), [
+      row(
+        tr('menu.rows.dyingStable'),
         marker(s.dsDyingMarker, 'dyingmarker', 'dyingMarker'),
         marker(s.dsStableMarker, 'stablemarker', 'stableMarker'),
-      ]),
-      buildRow(tr('menu.rows.deadMarker'), buildPill(rich('common.redX'), NEUTRAL_STYLE)),
+      ),
+      row(tr('menu.rows.deadMarker'), button(rich('common.redX'), '', { tone: 'neutral' })),
+      interactive ? buildNote(rich('menu.rows.tools')) : '',
       interactive
-        ? buildNote(rich('menu.rows.tools')) +
-          buildButtonGrid([
+        ? grid([
             ui.control(rich('buttons.syncSelected'), '!aura deathsaves sync'),
             ui.control(rich('buttons.markers'), '!aura deathsaves markers'),
           ])
         : '',
-    ].join('');
+    ];
   }
 
   /**
@@ -17688,20 +17776,20 @@ const HealthColorsMod = (() => {
    *
    * @param {object} s - HealthColors state.
    * @param {object} ui - Control builders.
-   * @returns {string} HTML.
+   * @returns {Array<string|object>} Panel items: HTML, rows and grids.
    */
   function referenceSection(s, ui) {
-    const colour = (hex, word) =>
-      ui.control(escapeForChat(hex), `!aura ${word} ${query('colour', hex)}`, isHex6(hex) ? ui.swatch(hex) : '');
+    const colour = (hex, word) => ui.colour(escapeForChat(hex), `!aura ${word} ${query('colour', hex)}`, hex);
     return [
       buildSectionLabel(tr('menu.sections.reference')),
-      buildRow(tr('menu.rows.aura1Colour'), colour(s.Aura1Color, 'a1tint')),
-      buildRow(tr('menu.rows.aura2RadiusShape'), [
+      row(tr('menu.rows.aura1Colour'), colour(s.Aura1Color, 'a1tint')),
+      row(
+        tr('menu.rows.aura2RadiusShape'),
         ui.control(escapeForChat(s.Aura2Size), `!aura a2size ${query('radius', s.Aura2Size)}`),
         ui.control(escapeForChat(s.Aura2Shape), `!aura a2shape ${query('shape', AURA2_SHAPE_CHOICES)}`),
-      ]),
-      buildRow(tr('menu.rows.aura2Colour'), colour(s.Aura2Color, 'a2tint')),
-    ].join('');
+      ),
+      row(tr('menu.rows.aura2Colour'), colour(s.Aura2Color, 'a2tint')),
+    ];
   }
 
   /**
@@ -17715,30 +17803,47 @@ const HealthColorsMod = (() => {
     const s = state.HealthColors;
     const ui = controlsFor(interactive);
     const actions = interactive
-      ? buildButtonGrid(
-          [
-            buildButton(rich('buttons.updateSelected'), '!aura update', '', tr('tips.updateSelected')),
-            buildButton(rich('buttons.refreshAll'), '!aura forceall', '', tr('tips.refreshAll')),
-            buildSecondaryButton(rich('buttons.postSettings'), '!aura settings', '', tr('tips.postSettings')),
-            buildSecondaryButton(rich('buttons.openHelp'), handoutLink()),
-          ],
-          2,
-        )
+      ? grid([
+          button(rich('buttons.updateSelected'), '!aura update', { title: tr('tips.updateSelected') }),
+          button(rich('buttons.refreshAll'), '!aura forceall', { title: tr('tips.refreshAll') }),
+          button(rich('buttons.postSettings'), '!aura settings', { tone: 'secondary', title: tr('tips.postSettings') }),
+          button(rich('buttons.openHelp'), handoutLink(), { tone: 'secondary' }),
+        ])
       : '';
     const footer = interactive
-      ? buildButtonGrid([buildSecondaryButton(rich('buttons.rebuildHelp'), '!aura handout')], 1)
+      ? grid([button(rich('buttons.rebuildHelp'), '!aura handout', { tone: 'secondary' })], 1)
       : '';
-    return [
+    return renderPanel([
       actions,
-      ownersSection(ui),
-      generalSection(s, ui),
-      trackingSections(s, ui),
-      auraSection(s, ui),
-      fxSection(s, ui, interactive),
-      deathSavesSection(s, ui, interactive),
-      referenceSection(s, ui),
+      ...ownersSection(ui),
+      ...generalSection(s, ui),
+      ...trackingSections(s, ui),
+      ...auraSection(s, ui),
+      ...fxSection(s, ui, interactive),
+      ...deathSavesSection(s, ui, interactive),
+      ...referenceSection(s, ui),
       footer,
-    ].join('');
+    ]);
+  }
+
+  /**
+   * Draws the panel's items with one button height for the whole card: the lines the
+   * longest label needs in its row or grid column.
+   *
+   * @param {Array<string|object>} items - HTML, rows from row() and grids from grid().
+   * @returns {string} Panel body HTML.
+   */
+  function renderPanel(items) {
+    const rows = items.filter((item) => item?.buttons);
+    const grids = items.filter((item) => item?.grid);
+    const lines = Math.max(rowLines(rows), ...grids.map((g) => buttonLines(g.grid, CHAT_BODY_PX / g.columns)));
+    return items
+      .map((item) => {
+        if (item?.grid) return buildButtonGrid(item.grid, item.columns, { lines });
+        if (item?.buttons) return buildButtonRows([item], { lines });
+        return item || '';
+      })
+      .join('');
   }
 
   /**
@@ -18210,10 +18315,10 @@ const HealthColorsMod = (() => {
    */
   function whisperWatchedAttrDelta(watchEnabled, charName, attrName, priorExists, priorValue, nowValue) {
     if (!watchEnabled) return;
-    const say = (key, vars) =>
-      gmLine(
-        `<strong>${escapeForChat(charName)}:</strong> ${rich(`debug.watch.${key}`, { field: attrName, ...vars })}`,
-      );
+    const say = (key, vars) => {
+      const message = rich('debug.watch.' + key, { field: attrName, ...vars });
+      gmLine(`<strong>${escapeForChat(charName)}:</strong> ${message}`);
+    };
     if (!priorExists || priorValue === '') {
       if (nowValue !== '') say('newValue', { value: nowValue });
       return;
@@ -18294,7 +18399,7 @@ const HealthColorsMod = (() => {
   function announceReady() {
     const s = state.HealthColors;
     if (!s.notices || typeof s.notices !== 'object') s.notices = {};
-    const help = buildSecondaryButton(rich('buttons.help'), handoutLink());
+    const help = button(rich('buttons.help'), handoutLink(), { tone: 'secondary' });
     if (!s.notices.installed) {
       s.notices.installed = true;
       gmWhisper(
@@ -18302,10 +18407,10 @@ const HealthColorsMod = (() => {
           rich('welcome.body', { version: VERSION }),
           buildButtonGrid(
             [
-              buildButton(rich('buttons.menu'), '!aura'),
-              buildButton(rich('buttons.refreshAll'), '!aura forceall'),
+              button(rich('buttons.menu'), '!aura'),
+              button(rich('buttons.refreshAll'), '!aura forceall'),
               help,
-              buildSecondaryButton(rich('buttons.updateSelected'), '!aura update'),
+              button(rich('buttons.updateSelected'), '!aura update', { tone: 'secondary' }),
             ],
             2,
           ),
@@ -18320,10 +18425,10 @@ const HealthColorsMod = (() => {
         rich('ready.body', { version: VERSION }),
         buildButtonGrid(
           [
-            buildButton(rich('buttons.menu'), '!aura'),
+            button(rich('buttons.menu'), '!aura'),
             help,
-            buildSecondaryButton(rich('buttons.refreshAll'), '!aura forceall'),
-            buildSecondaryButton(rich('buttons.hideReady'), '!aura set showReadyMessage off'),
+            button(rich('buttons.refreshAll'), '!aura forceall', { tone: 'secondary' }),
+            button(rich('buttons.hideReady'), '!aura set showReadyMessage off', { tone: 'secondary' }),
           ],
           2,
         ),

@@ -1,4 +1,14 @@
-import { buildButton, buildControls, buildLine, buildNote, buildTable, gmWhisper } from './chat.js';
+import {
+  button,
+  buildButtonGrid,
+  buildLine,
+  buildNote,
+  buildTable,
+  buttonLines,
+  gmWhisper,
+  rowButtonWidths,
+  VALUE_BUTTON_PX,
+} from './chat.js';
 import { SCRIPT_NAME } from './constants.js';
 import { rich, tr } from './text.js';
 import { escapeForChat } from './utils.js';
@@ -51,6 +61,8 @@ export function whisperMarkerList() {
     log(`${SCRIPT_NAME}: failed to parse token markers in whisperMarkerList: ${String(err)}`);
     custom = [];
   }
+  // One height for every row: the longer of the two labels in half the button column.
+  const lines = buttonLines([button(rich('buttons.dying')), button(rich('buttons.stable'))], rowButtonWidths(2)[0]);
   const rows = custom
     .slice()
     .sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')))
@@ -61,17 +73,21 @@ export function whisperMarkerList() {
       const picture = safeUrl
         ? `<img src="${safeUrl}" alt="${name}" title="${name}" style="width:18px;height:18px;vertical-align:middle;border-radius:2px;background:#fff">`
         : rich('deathSaves.markers.noImage');
-      const buttons = buildControls([
-        buildButton(rich('buttons.dying'), `!aura deathsaves dyingmarker ${tag}`),
-        buildButton(rich('buttons.stable'), `!aura deathsaves stablemarker ${tag}`),
-      ]);
+      const buttons = buildButtonGrid(
+        [
+          button(rich('buttons.dying'), `!aura deathsaves dyingmarker ${tag}`),
+          button(rich('buttons.stable'), `!aura deathsaves stablemarker ${tag}`),
+        ],
+        2,
+        { lines },
+      );
       return [picture, buttons, `<strong>${escapeForChat(tag || '-')}</strong>`];
     });
   const body = rows.length
     ? buildTable(
         [tr('deathSaves.markers.colMarker'), tr('deathSaves.markers.colButtons'), tr('deathSaves.markers.colTag')],
         rows,
-        ['15%', '45%'],
+        ['15%', `${VALUE_BUTTON_PX + 14}px`],
       )
     : buildNote(rich('deathSaves.markers.empty'));
   gmWhisper(`${buildLine(rich('deathSaves.markers.intro'))}${body}`, tr('deathSaves.markers.title'));

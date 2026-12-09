@@ -1,7 +1,7 @@
 // What the GM sees when the API sandbox starts: a welcome card the first time HealthColors
 // runs in a game, then a short ready card only when "showReadyMessage" is on.
 
-import { buildButton, buildButtonGrid, buildNote, buildSecondaryButton, gmWhisper } from './chat.js';
+import { button, buildButtonGrid, buildNote, gmWhisper } from './chat.js';
 import { VERSION } from './constants.js';
 import { handoutLink } from './handout.js';
 import { rich, tr } from './text.js';
@@ -12,7 +12,7 @@ import { rich, tr } from './text.js';
 export function announceReady() {
   const s = state.HealthColors;
   if (!s.notices || typeof s.notices !== 'object') s.notices = {};
-  const help = buildSecondaryButton(rich('buttons.help'), handoutLink());
+  const help = button(rich('buttons.help'), handoutLink(), { tone: 'secondary' });
   if (!s.notices.installed) {
     s.notices.installed = true;
     gmWhisper(
@@ -20,10 +20,10 @@ export function announceReady() {
         rich('welcome.body', { version: VERSION }),
         buildButtonGrid(
           [
-            buildButton(rich('buttons.menu'), '!aura'),
-            buildButton(rich('buttons.refreshAll'), '!aura forceall'),
+            button(rich('buttons.menu'), '!aura'),
+            button(rich('buttons.refreshAll'), '!aura forceall'),
             help,
-            buildSecondaryButton(rich('buttons.updateSelected'), '!aura update'),
+            button(rich('buttons.updateSelected'), '!aura update', { tone: 'secondary' }),
           ],
           2,
         ),
@@ -38,10 +38,10 @@ export function announceReady() {
       rich('ready.body', { version: VERSION }),
       buildButtonGrid(
         [
-          buildButton(rich('buttons.menu'), '!aura'),
+          button(rich('buttons.menu'), '!aura'),
           help,
-          buildSecondaryButton(rich('buttons.refreshAll'), '!aura forceall'),
-          buildSecondaryButton(rich('buttons.hideReady'), '!aura set showReadyMessage off'),
+          button(rich('buttons.refreshAll'), '!aura forceall', { tone: 'secondary' }),
+          button(rich('buttons.hideReady'), '!aura set showReadyMessage off', { tone: 'secondary' }),
         ],
         2,
       ),

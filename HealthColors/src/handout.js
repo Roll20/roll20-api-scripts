@@ -6,10 +6,6 @@ import {
   BEACON_SANDBOX_MIN_VERSION,
   COLOR_ACCENT,
   COLOR_BORDER,
-  COLOR_BUTTON_ALT_BG,
-  COLOR_BUTTON_ALT_BORDER,
-  COLOR_BUTTON_BG,
-  COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
   COLOR_HEADER_BG,
   COLOR_HEADER_TEXT,
@@ -21,6 +17,7 @@ import {
   SCRIPT_NAME,
   VERSION,
 } from './constants.js';
+import { button, buildButtonGrid } from './chat.js';
 import { COLOR_PALETTES, DEFAULTS } from './defaults.js';
 import { getDirectionStyle, LOCALE_DEFINITIONS } from './i18n.js';
 import { getTokenObserverScripts, isObserverScriptAvailable } from './observers.js';
@@ -147,8 +144,6 @@ export const STYLE = {
   code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
   link: `color:${COLOR_ACCENT};`,
   footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-  btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
 };
 
 /**
@@ -240,13 +235,12 @@ function localeFlag(locale) {
  * to that language (the language in use is a primary button, the others secondary).
  *
  * @param {object} locale - Locale metadata.
- * @returns {string} HTML anchor.
+ * @returns {string} HTML table drawing the button.
  */
 export function localeButton(locale) {
-  const style = locale.code === currentLocale() ? STYLE.btn : STYLE.btnDark;
-  const command = `!aura set language ${locale.code}`;
-  const fill = 'display:block;margin:0;text-align:center;white-space:nowrap;';
-  return `<a href="${escapeHtml(command)}" style="${style}${fill}">${localeFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  const tone = locale.code === currentLocale() ? 'primary' : 'secondary';
+  const label = `${localeFlag(locale)}${escapeHtml(locale.code)}`;
+  return buildButtonGrid([button(label, `!aura set language ${locale.code}`, { tone })], 1, { lines: 1 });
 }
 
 /**

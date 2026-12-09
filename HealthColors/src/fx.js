@@ -1,5 +1,17 @@
 import { lookupUseBlood, lookupUseHeal } from './attributes.js';
-import { buildButton, buildControls, buildLine, buildNote, buildTable, gmLine, gmWarning, gmWhisper } from './chat.js';
+import {
+  button,
+  buildButtonGrid,
+  buildLine,
+  buildNote,
+  buildTable,
+  buttonLines,
+  gmLine,
+  gmWarning,
+  gmWhisper,
+  rowButtonWidths,
+  VALUE_BUTTON_PX,
+} from './chat.js';
 import { SCRIPT_NAME } from './constants.js';
 import {
   BUILTIN_FX_COLORS,
@@ -460,16 +472,23 @@ export function whisperFxList() {
   const custom = (findObjs({ _type: 'custfx' }) || [])
     .slice()
     .sort((a, b) => String(a.get('name') || '').localeCompare(String(b.get('name') || '')));
+  const heal = button(rich('buttons.heal'), '!aura heal');
+  const hurt = button(rich('buttons.hurt'), '!aura hurt');
+  // One height for every row: the longer of the two labels in half the button column.
+  const lines = buttonLines([heal, hurt], rowButtonWidths(2)[0]);
   const rows = custom.map((fx) => {
     const name = escapeForChat(String(fx.get('name') || '').trim() || tr('common.unnamed'));
-    const buttons = buildControls([
-      buildButton(rich('buttons.heal'), `!aura heal ${fx.id}`),
-      buildButton(rich('buttons.hurt'), `!aura hurt ${fx.id}`),
-    ]);
+    const buttons = buildButtonGrid(
+      [button(heal.labelHtml, `!aura heal ${fx.id}`), button(hurt.labelHtml, `!aura hurt ${fx.id}`)],
+      2,
+      { lines },
+    );
     return [buttons, `<strong>${name}</strong>`, `<span style="font-size:0.8em">${fx.id}</span>`];
   });
   const table = rows.length
-    ? buildTable([tr('fx.list.colSet'), tr('fx.list.colName'), tr('fx.list.colId')], rows, ['40%'])
+    ? buildTable([tr('fx.list.colSet'), tr('fx.list.colName'), tr('fx.list.colId')], rows, [
+        `${VALUE_BUTTON_PX + 14}px`,
+      ])
     : buildNote(rich('fx.list.empty'));
   const builtin = [
     rich('fx.list.builtin'),
