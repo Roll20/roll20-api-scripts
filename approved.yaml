@@ -161,25 +161,8 @@ customfx:
 - "Custom FX"
 - "Maps & Drawing"
 
-itsatraptheme5eshaped:
-- "ItsATrap_theme_5E_Shaped"
-- "System Toolbox"
-- "hidden"
-
 roleplayingismagic4edice:
 - "RoleplayingIsMagic_4E_Dice"
-- "System Toolbox"
-
-itsatrapthemeroleplayingismagic4:
-- "ItsATrap_theme_RoleplayingIsMagic4"
-- "System Toolbox"
-
-itsatrapthemednd35:
-- "ItsATrap_theme_DnD3.5"
-- "System Toolbox"
-
-itsatrapthemegammaworld7:
-- "ItsATrap_theme_GammaWorld7"
 - "System Toolbox"
 
 arsmagica5estressdie:
@@ -202,10 +185,6 @@ statusfx:
 - "StatusFX"
 - "Character"
 
-itsatrapthemepathfinder:
-- "ItsATrap_theme_Pathfinder"
-- "System Toolbox"
-
 falloutterminal:
   - "FalloutTerminal"
   - "Utility"
@@ -221,15 +200,6 @@ bouncetokens:
 htmlbuilder:
 - "HtmlBuilder"
 - "Utility"
-
-itsatraptheme5eogl:
-- "ItsATrap_theme_5E_OGL"
-- "System Toolbox"
-- "hidden"
-
-itsatrapthemepathfindersimple:
-- "ItsATrap_theme_PathfinderSimple"
-- "System Toolbox"
 
 areasofeffect:
 - "AreasOfEffect"
@@ -299,10 +269,6 @@ totalrolled:
 - "TotalRolled"
 - "System Toolbox"
 
-itsatrapdnd5e:
-- "ItsATrap_theme_5E_Generic"
-- "System Toolbox"
-
 healthcolors:
 - "HealthColors"
 - "Tokens"
@@ -342,10 +308,6 @@ agonedice:
 
 earthdawn:
 - "earthdawn"
-- "System Toolbox"
-
-itsatrapthemewodc:
-- "ItsATrap_theme_WoDClassic"
 - "System Toolbox"
 
 srnextpass:
@@ -414,14 +376,6 @@ inspirationtracker:
 
 bladescompanion:
 - "BladesCompanion"
-- "System Toolbox"
-
-itsatrapthemestarfinder:
-- "ItsATrap_theme_Starfinder"
-- "System Toolbox"
-
-itsatrapthemeburnbryte:
-- "ItsATrap_theme_BurnBryte"
 - "System Toolbox"
 
 genesysroller:
