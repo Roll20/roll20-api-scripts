@@ -433,9 +433,10 @@ export function applyGlobalConfig() {
     if (!(def.key in options)) {
       continue;
     }
-    // An unticked checkbox arrives as false; multi settings arrive as text.
+    // An unticked checkbox arrives as false or as an empty string; multi
+    // settings arrive as text.
     let raw = options[def.key];
-    if (raw === false && def.type === 'boolean') {
+    if ((raw === false || raw === '') && def.type === 'boolean') {
       raw = 'off';
     }
     if (def.type === 'multi') {

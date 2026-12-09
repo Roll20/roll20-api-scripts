@@ -522,6 +522,11 @@ describe('settings', () => {
     deepEq(api.sp().settings.excludeLayers, ['gmlayer', 'walls']);
   });
 
+  it('an unticked One-Click checkbox (empty string) turns the setting off', () => {
+    const api = start({ globalconfig: { syncpage: { syncPageSettings: '' } } });
+    assert.equal(api.sp().settings.syncPageSettings, false);
+  });
+
   it('reset asks first', () => {
     const api = grouped();
     api.command('!syncpage set deleteMode ask');
