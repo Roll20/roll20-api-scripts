@@ -5,7 +5,7 @@
  * Name: HealthColors (One-Click: Aura/Tint HealthColors)
  * Script: HealthColors.js
  * Version: 2.6.0
- * Built: 2026-12-09T18:12:16.111Z
+ * Built: 2026-12-09T19:49:30.878Z
  */
 const HealthColorsMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HealthColorsMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'HealthColors';
   const VERSION = '2.6.0';
-  const UPDATED = '2026-12-09T18:12:16.111Z';
+  const UPDATED = '2026-12-09T19:49:30.878Z';
 
   /** State shape version: a different value wipes state.HealthColors on load. */
   const SCHEMA_VERSION = '1.1.0';
@@ -15300,17 +15300,46 @@ const HealthColorsMod = (() => {
     return `<img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;">`;
   }
 
+  /** Width of the Languages table's Code column, which holds the language buttons. */
+  const LOCALE_COLUMN_PX = 104;
+  /** Left and right padding of a handout table cell (STYLE.td). */
+  const LOCALE_CELL_PADDING_PX = 16;
+  /** The flag picture before each code: 1.1em plus a 4px gap. */
+  const LOCALE_FLAG_PX = 20;
+
   /**
    * The first cell of a Languages row: the flag and code as a button that switches the Mod
    * to that language (the language in use is a primary button, the others secondary).
    *
    * @param {object} locale - Locale metadata.
+   * @param {number} [lines=1] Height in lines, shared by every language button.
    * @returns {string} HTML table drawing the button.
    */
-  function localeButton(locale) {
+  function localeButton(locale, lines = 1) {
+    return buildButtonGrid([localeButtonSpec(locale)], 1, { lines });
+  }
+
+  /**
+   * @param {object} locale - Locale metadata.
+   * @returns {object} The button for a language, from button().
+   */
+  function localeButtonSpec(locale) {
     const tone = locale.code === currentLocale() ? 'primary' : 'secondary';
     const label = `${localeFlag(locale)}${escapeHtml(locale.code)}`;
-    return buildButtonGrid([button(label, `!aura set language ${locale.code}`, { tone })], 1, { lines: 1 });
+    return button(label, `!aura set language ${locale.code}`, { tone });
+  }
+
+  /**
+   * Lines the longest language code needs in the Code column: the column width less the
+   * cell padding and the flag picture (which the label measure does not count).
+   *
+   * @returns {number} Lines, at least 1.
+   */
+  function localeButtonLines() {
+    return buttonLines(
+      LOCALE_DEFINITIONS.map(localeButtonSpec),
+      LOCALE_COLUMN_PX - LOCALE_CELL_PADDING_PX - LOCALE_FLAG_PX,
+    );
   }
 
   /**
@@ -15491,8 +15520,9 @@ const HealthColorsMod = (() => {
 
   /** @returns {string} The Languages section, with a button per language. */
   function languagesSection() {
+    const lines = localeButtonLines();
     const rows = LOCALE_DEFINITIONS.map((locale) => [
-      localeButton(locale),
+      localeButton(locale, lines),
       escapeHtml(locale.name),
       escapeHtml(locale.nativeName || locale.name),
     ]);
@@ -15503,7 +15533,7 @@ const HealthColorsMod = (() => {
       handoutTable(
         [tr('handout.languages.colCode'), tr('handout.languages.colName'), tr('handout.languages.colNative')],
         rows,
-        ['18%'],
+        [`${LOCALE_COLUMN_PX}px`],
       )
     );
   }

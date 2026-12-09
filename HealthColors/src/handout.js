@@ -17,7 +17,7 @@ import {
   SCRIPT_NAME,
   VERSION,
 } from './constants.js';
-import { button, buildButtonGrid } from './chat.js';
+import { button, buildButtonGrid, buttonLines } from './chat.js';
 import { COLOR_PALETTES, DEFAULTS } from './defaults.js';
 import { getDirectionStyle, LOCALE_DEFINITIONS } from './i18n.js';
 import { getTokenObserverScripts, isObserverScriptAvailable } from './observers.js';
@@ -230,17 +230,43 @@ function localeFlag(locale) {
   return `<img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;">`;
 }
 
+/** Width of the Languages table's Code column, which holds the language buttons. */
+const LOCALE_COLUMN_PX = 104;
+/** Left and right padding of a handout table cell (STYLE.td). */
+const LOCALE_CELL_PADDING_PX = 16;
+/** The flag picture before each code: 1.1em plus a 4px gap. */
+const LOCALE_FLAG_PX = 20;
+
 /**
  * The first cell of a Languages row: the flag and code as a button that switches the Mod
  * to that language (the language in use is a primary button, the others secondary).
  *
  * @param {object} locale - Locale metadata.
+ * @param {number} [lines=1] Height in lines, shared by every language button.
  * @returns {string} HTML table drawing the button.
  */
-export function localeButton(locale) {
+export function localeButton(locale, lines = 1) {
+  return buildButtonGrid([localeButtonSpec(locale)], 1, { lines });
+}
+
+/**
+ * @param {object} locale - Locale metadata.
+ * @returns {object} The button for a language, from button().
+ */
+function localeButtonSpec(locale) {
   const tone = locale.code === currentLocale() ? 'primary' : 'secondary';
   const label = `${localeFlag(locale)}${escapeHtml(locale.code)}`;
-  return buildButtonGrid([button(label, `!aura set language ${locale.code}`, { tone })], 1, { lines: 1 });
+  return button(label, `!aura set language ${locale.code}`, { tone });
+}
+
+/**
+ * Lines the longest language code needs in the Code column: the column width less the
+ * cell padding and the flag picture (which the label measure does not count).
+ *
+ * @returns {number} Lines, at least 1.
+ */
+export function localeButtonLines() {
+  return buttonLines(LOCALE_DEFINITIONS.map(localeButtonSpec), LOCALE_COLUMN_PX - LOCALE_CELL_PADDING_PX - LOCALE_FLAG_PX);
 }
 
 /**
@@ -417,8 +443,9 @@ function currentSection(s) {
 
 /** @returns {string} The Languages section, with a button per language. */
 function languagesSection() {
+  const lines = localeButtonLines();
   const rows = LOCALE_DEFINITIONS.map((locale) => [
-    localeButton(locale),
+    localeButton(locale, lines),
     escapeHtml(locale.name),
     escapeHtml(locale.nativeName || locale.name),
   ]);
@@ -429,7 +456,7 @@ function languagesSection() {
     handoutTable(
       [tr('handout.languages.colCode'), tr('handout.languages.colName'), tr('handout.languages.colNative')],
       rows,
-      ['18%'],
+      [`${LOCALE_COLUMN_PX}px`],
     )
   );
 }
