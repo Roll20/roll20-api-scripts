@@ -61,7 +61,7 @@ const matches = (obj, filter, caseInsensitive) =>
 /**
  * Builds a sandbox with one page, a GM, a player, a Goblin character and two tokens.
  * Options: page (page attributes), seed (random seed), source (script text),
- * extra (globals added to the context, such as `_` for underscore).
+ * extra (globals added to the context, such as `_` for underscore), state (Roll20's state object).
  */
 export function createSandbox(options = {}) {
   const store = { nextId: 1, objects: new Map(), sets: [], removed: [], created: [] };
@@ -121,6 +121,8 @@ export function createSandbox(options = {}) {
     setTimeout,
     clearTimeout,
     setImmediate,
+    // An installed Mod by default, so the first-start welcome card does not appear in every test
+    state: options.state ?? { SpawnDefaultToken: { installed: true, showReadyMessage: false } },
     console,
     ...options.extra,
   };
@@ -179,6 +181,17 @@ export function createSandbox(options = {}) {
     fire('chat:message', { type: 'api', playerid, who: playerid, content, selected, ...extra });
   const select = (...tokens) => tokens.map((t) => ({ _id: t.id, _type: 'graphic' }));
   const lastChat = () => chat.at(-1)?.text;
+  // A chat message as the reader sees it: tags removed and entities decoded
+  const textOf = (html) =>
+    String(html ?? '')
+      .replaceAll(/<[^>]*>/g, ' ')
+      .replaceAll('&quot;', '"')
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .replaceAll('&amp;', '&')
+      .replaceAll(/\s+/g, ' ')
+      .trim();
+  const lastText = () => textOf(lastChat());
 
   return {
     ctx,
@@ -201,6 +214,8 @@ export function createSandbox(options = {}) {
     command,
     select,
     lastChat,
+    lastText,
+    textOf,
     fire,
   };
 }

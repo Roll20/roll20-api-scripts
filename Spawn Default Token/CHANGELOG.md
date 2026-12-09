@@ -11,7 +11,15 @@ Dates for 0.0 to 0.26 are the dates of the commits that added each version to th
 
 Spawning works on pages without a grid, Updated Dynamic Lighting tokens show their light, and many placement and option bugs are fixed. The script was reworked into small functions and is now covered by automated tests.
 
+### Added
+
+- **`!Spawn --help`** whispers a short card with the common options and links to the README and the forum thread. It needs no selected token.
+- **`!Spawn --settings`** (GM only) shows and changes Spawn's one setting, **Show the ready message at load** (off by default, kept in the game's state). `--settings|showReadyMessage on` or `off` changes it directly.
+- **A welcome card** for the GM the first time the API sandbox starts after installing or upgrading, with Help and Settings buttons. With the setting on, a short ready card with Help, Settings and Hide at load buttons follows every start.
+
 ### Changed
+
+- Errors and warnings are whispered in coloured boxes, red for errors and amber for warnings, in the same style as MidNiteShadow7's other Mods. They read the same in Roll20's light and dark themes.
 
 - Tokens that would be off the page are no longer skipped silently: the caller is told how many were not spawned.
 - `--placement` names may be written in any case (`Row`, `GRID 3`).

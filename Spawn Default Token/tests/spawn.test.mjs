@@ -52,25 +52,25 @@ describe('commands from other Mods and --ids', () => {
     s.ctx.sendChat('ItsATrap', '!Spawn --name|Goblin');
     await s.settle();
     noErrors(s);
-    assert.match(s.lastChat(), /^\/w "gm" You must select a token/);
+    assert.match(s.lastText(), /^\/w "gm" You must select a token/);
   });
 
   it('whispers the GM about unknown ids and unknown characters', async () => {
     const s = createSandbox();
     s.ctx.sendChat('ItsATrap', '!Spawn --name|Goblin --ids|-nope');
     await s.settle();
-    assert.match(s.lastChat(), /^\/w "gm" No tokens found for --ids\|-nope/);
+    assert.match(s.lastText(), /^\/w "gm" No tokens found for --ids\|-nope/);
     s.ctx.sendChat('ItsATrap', `!Spawn --name|Nobody --ids|${s.hero.id}`);
     await s.settle();
     noErrors(s);
-    assert.match(s.lastChat(), /^\/w "gm" character "Nobody" not found/);
+    assert.match(s.lastText(), /^\/w "gm" character "Nobody" not found/);
   });
 
   it('refuses --ids from a player, and tells a player to select a token', async () => {
     const s = await run('!Spawn --name|Goblin --ids|x', { player: 'pl1', noSelect: true });
-    assert.match(s.lastChat(), /^\/w "Alice" Only the GM or another Mod may use --ids/);
+    assert.match(s.lastText(), /^\/w "Alice" Only the GM or another Mod may use --ids/);
     const t = await run('!Spawn --name|Goblin', { player: 'pl1', noSelect: true });
-    assert.match(t.lastChat(), /^\/w "Alice" You must select a token/);
+    assert.match(t.lastText(), /^\/w "Alice" You must select a token/);
   });
 
   it('lets a player spawn at a selected token', async () => {
@@ -81,7 +81,7 @@ describe('commands from other Mods and --ids', () => {
   it('keeps --ids through the --targets button', async () => {
     const s = createSandbox();
     s.command(`!Spawn --name|Goblin --ids|${s.trap.id} --targets|1 --deleteSource|true`, 'gm1');
-    const button = /!Spawn --memento\|(\d+)/.exec(s.lastChat());
+    const button = /!Spawn --memento\|(\d+)/.exec(s.lastText());
     assert.ok(button, 'no button');
     s.command(`!Spawn --memento|${button[1]} --targs|${s.hero.id}`, 'gm1');
     await s.settle();
@@ -94,7 +94,7 @@ describe('commands from other Mods and --ids', () => {
     s.command(`!Spawn --memento|99 --targs|${s.hero.id}`, 'gm1');
     await s.settle();
     assert.deepEqual(
-      s.chat.map((c) => c.text),
+      s.chat.map((c) => s.textOf(c.text)),
       ['/w "Game Master" Cannot re-use the api chat button']
     );
   });
@@ -138,21 +138,21 @@ describe('reading the command', () => {
 
   it('reports an option given without a value instead of crashing', async () => {
     const s = await run('!Spawn --name');
-    assert.match(s.lastChat(), /No spawn target identified/);
+    assert.match(s.lastText(), /No spawn target identified/);
   });
 
   it('reports unknown options, even ones named like object properties', async () => {
     const s = await run('!Spawn --name|Goblin --constructor|x');
-    assert.match(s.lastChat(), /Unexpected argument identifier \(constructor\)/);
+    assert.match(s.lastText(), /Unexpected argument identifier \(constructor\)/);
   });
 
   it('lists every option and placement in its error messages', async () => {
     const s = await run('!Spawn --name|Goblin --colour|red');
-    assert.match(s.lastChat(), /tokenName, tooltip, tokenProps, controlledby\)$/);
+    assert.match(s.lastText(), /tokenName, tooltip, tokenProps, controlledby\)$/);
     const t = await run('!Spawn --name|Goblin --placement|zigzag');
-    assert.match(t.lastChat(), /random #\)$/);
+    assert.match(t.lastText(), /random #\)$/);
     const u = await run('!Spawn --name|Goblin --force|maybe');
-    assert.match(u.lastChat(), /Choose from: true, false$/);
+    assert.match(u.lastText(), /Choose from: true, false$/);
   });
 });
 
@@ -231,11 +231,11 @@ describe('placement', () => {
 
   it('rejects grid 0 and too many random tokens', async () => {
     assert.match(
-      (await run('!Spawn --name|Goblin --placement|grid 0')).lastChat(),
+      (await run('!Spawn --name|Goblin --placement|grid 0')).lastText(),
       /Invalid grid row length/
     );
     assert.match(
-      (await run('!Spawn --name|Goblin --placement|random 2 --qty|5')).lastChat(),
+      (await run('!Spawn --name|Goblin --placement|random 2 --qty|5')).lastText(),
       /exceeds the number of available grid squares/
     );
   });
@@ -294,7 +294,7 @@ describe('placement', () => {
   it('tells the caller how many tokens were off the page', async () => {
     const s = await run('!Spawn --name|Goblin --qty|3 --placement|row --offset|-8,0');
     assert.equal(s.spawned().length, 1);
-    assert.match(s.lastChat(), /2 of 3 tokens would be off the page/);
+    assert.match(s.lastText(), /2 of 3 tokens would be off the page/);
   });
 });
 
@@ -322,7 +322,7 @@ describe('the spawned tokens', () => {
 
   it('rejects unknown --tokenProps', async () => {
     assert.match(
-      (await run('!Spawn --name|Goblin --tokenProps|nonsense:1')).lastChat(),
+      (await run('!Spawn --name|Goblin --tokenProps|nonsense:1')).lastText(),
       /Invalid token attribute requested \(nonsense\)/
     );
   });
@@ -346,7 +346,9 @@ describe('the spawned tokens', () => {
     assert.equal(s.spawned().length, 1);
     const t = await run('!Spawn --name|Goblin', { setup: (sb) => sb.character('goblin') });
     assert.equal(t.spawned('Goblin').length, 1);
-    assert.ok(t.chat.some((m) => /Warning: 2 characters are named "Goblin"/.test(m.text)));
+    assert.ok(
+      t.chat.some((m) => /Warning: 2 characters are named "Goblin"/.test(t.textOf(m.text)))
+    );
   });
 
   it('says when the character has no default token', async () => {
@@ -354,7 +356,7 @@ describe('the spawned tokens', () => {
       setup: (sb) => sb.add('character', { name: 'Ghost', _defaulttoken: '' }),
     });
     assert.equal(s.spawned().length, 0);
-    assert.match(s.lastChat(), /Character "Ghost" has no default token/);
+    assert.match(s.lastText(), /Character "Ghost" has no default token/);
   });
 
   it('refuses images that are not in a Roll20 library', async () => {
@@ -366,7 +368,7 @@ describe('the spawned tokens', () => {
         });
       },
     });
-    assert.match(s.lastChat(), /Unable to find imgsrc for default token of \(Goblin\)/);
+    assert.match(s.lastText(), /Unable to find imgsrc for default token of \(Goblin\)/);
   });
 
   it('uses the thumb size of library images', async () => {
@@ -480,7 +482,7 @@ describe('light', () => {
 
   it('names --light in its error message', async () => {
     assert.match(
-      (await run('!Spawn --name|Goblin --light|lots')).lastChat(),
+      (await run('!Spawn --name|Goblin --light|lots')).lastText(),
       /Format is "--light\|#,#"/
     );
   });
@@ -515,7 +517,7 @@ describe('rollable table sides', () => {
   it('reports a side that does not exist instead of crashing', async () => {
     const s = await run('!Spawn --name|Goblin --side|5', { setup: sides(two) });
     assert.equal(s.spawned().length, 0);
-    assert.match(s.lastChat(), /there is no side 5 on this rollable table token \(it has 2\)/);
+    assert.match(s.lastText(), /there is no side 5 on this rollable table token \(it has 2\)/);
   });
 
   it('picks a random side for each token', async () => {
@@ -555,7 +557,7 @@ describe('animation, resizing and deleting', () => {
 
   it('rejects a resize that is not numeric instead of animating forever', async () => {
     const s = await run('!Spawn --name|Goblin --resizeSource|2');
-    assert.match(s.lastChat(), /Non-numeric size or animation detected. Format is "--resizeSource/);
+    assert.match(s.lastText(), /Non-numeric size or animation detected. Format is "--resizeSource/);
     assert.equal(s.spawned().length, 0);
   });
 
@@ -578,7 +580,7 @@ describe('controlled by and abilities', () => {
     assert.equal(t.goblin.attrs.controlledby, 'gm1,pl1');
     const u = await run('!Spawn --name|Goblin --controlledby|Bob');
     assert.match(
-      u.lastChat(),
+      u.lastText(),
       /Invalid playerID or displayname \(Bob\) in --controlledby statement\.$/
     );
   });
@@ -595,12 +597,87 @@ describe('controlled by and abilities', () => {
 
   it('reports a missing ability or sheet', async () => {
     assert.match(
-      (await run('!Spawn --name|Goblin --ability|Nope')).lastChat(),
+      (await run('!Spawn --name|Goblin --ability|Nope')).lastText(),
       /character "Hero" not found/
     );
     assert.match(
-      (await run('!Spawn --name|Goblin --sheet|Nobody --ability|Nope')).lastChat(),
+      (await run('!Spawn --name|Goblin --sheet|Nobody --ability|Nope')).lastText(),
       /character "Nobody" not found/
+    );
+  });
+});
+
+describe('messages, help, settings and the ready message', () => {
+  it('whispers errors in a red box and warnings in an amber box, with their own colours', async () => {
+    const s = await run('!Spawn --name|Nobody');
+    assert.match(s.lastChat(), /^\/w "Game Master" <div style="background:#fee2e2;color:#991b1b;/);
+    const t = await run('!Spawn --name|Goblin', { setup: (sb) => sb.character('goblin') });
+    assert.ok(t.chat.some((m) => m.text.includes('background:#fef3c7;color:#92400e')));
+  });
+
+  it('escapes HTML typed into a command', async () => {
+    const s = await run('!Spawn --name|<b>Boss</b>');
+    assert.match(s.lastChat(), /character &quot;&lt;b&gt;Boss&lt;\/b&gt;&quot; not found/);
+  });
+
+  it('whispers help without a selected token; only the GM gets the Settings button', async () => {
+    const s = await run('!Spawn --help', { player: 'pl1', noSelect: true });
+    assert.match(s.lastChat(), /^\/w "Alice" /);
+    assert.match(s.lastText(), /Quick start .*!Spawn --name\|Goblin/);
+    assert.doesNotMatch(s.lastChat(), /!Spawn --settings/);
+    const t = await run('!Spawn --help', { noSelect: true });
+    assert.match(t.lastChat(), /href="!Spawn --settings"/);
+  });
+
+  it('lets the GM turn the ready message on and off', async () => {
+    const s = await run('!Spawn --settings', { noSelect: true });
+    assert.match(s.lastText(), /Show the ready message at load: Off/);
+    s.command('!Spawn --settings|showReadyMessage on', 'gm1');
+    await s.settle();
+    assert.equal(s.ctx.state.SpawnDefaultToken.showReadyMessage, true);
+    assert.match(s.lastText(), /Show the ready message at load: On/);
+    assert.match(s.lastChat(), /href="!Spawn --settings\|showReadyMessage off"/);
+    s.command('!Spawn --settings|showReadyMessage off', 'gm1');
+    await s.settle();
+    assert.equal(s.ctx.state.SpawnDefaultToken.showReadyMessage, false);
+  });
+
+  it('refuses settings from players and rejects unknown settings', async () => {
+    const s = await run('!Spawn --settings|showReadyMessage on', { player: 'pl1', noSelect: true });
+    assert.match(s.lastText(), /Only the GM may change/);
+    assert.equal(s.ctx.state.SpawnDefaultToken.showReadyMessage, false);
+    const t = await run('!Spawn --settings|colour blue', { noSelect: true });
+    assert.match(t.lastText(), /Unknown setting/);
+  });
+
+  it('welcomes the GM on the first start, then stays quiet unless the setting is on', () => {
+    const first = createSandbox({ state: {} });
+    assert.equal(first.chat.length, 1);
+    assert.match(first.chat[0].text, /^\/w "gm" /);
+    assert.match(
+      first.textOf(first.chat[0].text),
+      /Spawn Default Token 0\.\d+ is ready\. Select a token/
+    );
+    assert.deepEqual(
+      { ...first.ctx.state.SpawnDefaultToken },
+      {
+        showReadyMessage: false,
+        installed: true,
+      }
+    );
+
+    const quiet = createSandbox({
+      state: { SpawnDefaultToken: { installed: true, showReadyMessage: false } },
+    });
+    assert.equal(quiet.chat.length, 0);
+
+    const ready = createSandbox({
+      state: { SpawnDefaultToken: { installed: true, showReadyMessage: true } },
+    });
+    assert.equal(ready.chat.length, 1);
+    assert.match(
+      ready.textOf(ready.chat[0].text),
+      /Spawn Default Token 0\.\d+ is ready\. Help Settings Hide at load$/
     );
   });
 });

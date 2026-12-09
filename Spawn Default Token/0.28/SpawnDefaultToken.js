@@ -129,7 +129,7 @@ const SpawnDefaultToken = (() => {
     'water',
   ];
   const VALID_ARGS =
-    'name, ids, targets, qty, offset, placement, force, size, side, order, light, mook, sheet, ability, fx, bar1, bar2, bar3, expand, deleteSource, deleteTarget, resizeSource, resizeTarget, rotation, layer, isDrawing, tokenName, tooltip, tokenProps, controlledby';
+    'help, settings, name, ids, targets, qty, offset, placement, force, size, side, order, light, mook, sheet, ability, fx, bar1, bar2, bar3, expand, deleteSource, deleteTarget, resizeSource, resizeTarget, rotation, layer, isDrawing, tokenName, tooltip, tokenProps, controlledby';
   const VALID_PLACEMENTS = 'stack, row, col/column, surround, grid #, burst #, cross #, random #';
   const SIMPLE_PLACEMENTS = {
     stack: 'stack',
@@ -312,9 +312,257 @@ const SpawnDefaultToken = (() => {
     const found = /\d+/.exec(text);
     return found ? Number(found[0]) : undefined;
   };
-  const whisper = (who, text) => sendChat(SPEAKER, `/w "${who}" ${text}`);
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const range = (n) => Array.from({ length: n }, (unused, i) => i + 1);
+
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+  //  Chat cards and messages, in the house style of MidNiteShadow7's other Mods (from GMEyesOnly).
+  //  Every message has its own background and text colours, so it reads the same in Roll20's light and dark themes.
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+  const TITLE = 'Spawn Default Token';
+  const ICON = ''; //the Mod's icon at the left of card headers, once it has one
+  const README_URL =
+    'https://github.com/Roll20/roll20-api-scripts/blob/master/Spawn%20Default%20Token/README.md';
+  const FORUM_URL =
+    'https://app.roll20.net/forum/post/9649899/script-spawn-default-token-thread-2/?pageforid=9649899#post-9649899';
+  const READY_SETTING_LABEL = 'Show the ready message at load';
+  const COLOURS = {
+    headerBg: '#1e2733',
+    headerText: '#eef3f8',
+    cardTop: '#33414f',
+    cardBottom: '#19212b',
+    border: '#4f6276',
+    text: '#e7edf3',
+    muted: '#a7b5c3',
+    accent: '#c4a6ff',
+    buttonBg: '#6a4fb3',
+    buttonText: '#ffffff',
+    buttonAltBg: '#26303c',
+    buttonAltBorder: '#5d7186',
+    warningBg: '#fef3c7',
+    warningText: '#92400e',
+    errorBg: '#fee2e2',
+    errorText: '#991b1b',
+  };
+  const BUTTON_LAYOUT = 'display:block;margin:0;text-align:center';
+  const STYLES = {
+    card: [
+      'width:100%',
+      'border-radius:4px',
+      'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
+      'text-align:left',
+      'margin:2px auto',
+      `border:1px solid ${COLOURS.border}`,
+      `color:${COLOURS.text}`,
+      `background-image:-webkit-linear-gradient(135deg,${COLOURS.cardTop} 0%,${COLOURS.cardBottom} 100%)`,
+      `background-color:${COLOURS.cardBottom}`,
+      'overflow:hidden',
+    ].join(';'),
+    header: [
+      `background:${COLOURS.headerBg}`,
+      `color:${COLOURS.headerText}`,
+      'padding:4px 8px',
+      `border-bottom:2px solid ${COLOURS.accent}`,
+      'font-variant:small-caps',
+      'font-weight:bold',
+      'font-size:1.05em',
+      'text-align:center',
+      'letter-spacing:0.05em',
+    ].join(';'),
+    icon: 'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px',
+    content: 'padding:5px 8px;line-height:1.5',
+    section: [
+      `background:${COLOURS.headerBg}`,
+      `color:${COLOURS.accent}`,
+      `border-left:3px solid ${COLOURS.accent}`,
+      'padding:2px 8px',
+      'font-variant:small-caps',
+      'font-weight:bold',
+      'letter-spacing:0.05em',
+      'margin:8px 0 3px 0',
+    ].join(';'),
+    code: `background:${COLOURS.headerBg};color:${COLOURS.text};padding:0 3px;border-radius:2px;font-family:monospace`,
+    note: `color:${COLOURS.muted};font-size:0.85em;line-height:1.35;margin:4px 0 2px 0`,
+    link: `color:${COLOURS.accent}`,
+    button: [
+      `background:${COLOURS.buttonBg}`,
+      `color:${COLOURS.buttonText}`,
+      `border:1px solid ${COLOURS.buttonBg}`,
+      'padding:2px 7px',
+      'border-radius:3px',
+      'text-decoration:none',
+      'font-size:0.9em',
+      BUTTON_LAYOUT,
+    ].join(';'),
+    buttonAlt: [
+      `background:${COLOURS.buttonAltBg}`,
+      `color:${COLOURS.text}`,
+      `border:1px solid ${COLOURS.buttonAltBorder}`,
+      'padding:2px 7px',
+      'border-radius:3px',
+      'text-decoration:none',
+      'font-size:0.9em',
+      BUTTON_LAYOUT,
+    ].join(';'),
+    warning: `background:${COLOURS.warningBg};color:${COLOURS.warningText};border:1px solid ${COLOURS.warningText};padding:4px 8px;border-radius:4px;font-size:0.95em`,
+    error: `background:${COLOURS.errorBg};color:${COLOURS.errorText};border:1px solid ${COLOURS.errorText};padding:4px 8px;border-radius:4px;font-size:0.95em`,
+  };
+
+  const escapeHtml = (text) =>
+    String(text)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+  const whisperHtml = (who, html) =>
+    sendChat(SPEAKER, `/w "${String(who).replaceAll('"', '')}" ${html}`, null, { noarchive: true });
+  //an error: what went wrong, whispered to whoever ran the command (the GM for other Mods)
+  const whisper = (who, text) =>
+    whisperHtml(who, `<div style="${STYLES.error}">${escapeHtml(text)}</div>`);
+  const warn = (who, text) =>
+    whisperHtml(who, `<div style="${STYLES.warning}">${escapeHtml(text)}</div>`);
+  const code = (text) => `<span style="${STYLES.code}">${escapeHtml(text)}</span>`;
+  const link = (label, url) =>
+    `<a href="${escapeHtml(url)}" style="${STYLES.link}">${escapeHtml(label)}</a>`;
+  const section = (label) => `<div style="${STYLES.section}">${escapeHtml(label)}</div>`;
+  const note = (html) => `<div style="${STYLES.note}">${html}</div>`;
+  const button = (label, command, secondary = false) =>
+    `<a href="${escapeHtml(command)}" style="${secondary ? STYLES.buttonAlt : STYLES.button}">${escapeHtml(label)}</a>`;
+  //Buttons in two equal columns; one left over on the last row takes the whole row
+  const buttonGrid = (buttons) => {
+    const rows = [];
+    for (let i = 0; i < buttons.length; i += 2) {
+      const row = buttons.slice(i, i + 2);
+      const cell =
+        row.length === 1
+          ? ' colspan="2" style="width:100%;padding:2px"'
+          : ' style="width:50%;padding:2px"';
+      const cells = row.map((b) => '<td' + cell + '>' + b + '</td>').join('');
+      rows.push(`<tr>${cells}</tr>`);
+    }
+    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:4px 0 2px 0">${rows.join('')}</table>`;
+  };
+  const buildCard = (body) => {
+    const icon = ICON ? `<img src="${ICON}" alt="" style="${STYLES.icon}">` : '';
+    return `<div style="${STYLES.card}"><div style="${STYLES.header}">${icon}${escapeHtml(TITLE)}</div><div style="${STYLES.content}">${body}</div></div>`;
+  };
+  const whisperCard = (who, parts) => whisperHtml(who, buildCard(parts.join('')));
+
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+  //  Help, settings and the ready message. The one setting is kept in state.SpawnDefaultToken
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+  const getState = () => {
+    if (!state.SpawnDefaultToken || typeof state.SpawnDefaultToken !== 'object') {
+      state.SpawnDefaultToken = {};
+    }
+    const s = state.SpawnDefaultToken;
+    if (typeof s.showReadyMessage !== 'boolean') {
+      s.showReadyMessage = false;
+    }
+    return s;
+  };
+
+  const HELP_OPTIONS = [
+    ['--name|character', 'the character whose default token is spawned (required)'],
+    ['--qty|#', 'how many at each token (inline rolls work)'],
+    ['--placement|row', 'stack, row, column, surround, grid #, burst #, cross #, random #'],
+    ['--offset|x,y', 'move the spawn point, in squares'],
+    ['--size|w,h', "size in squares (default: the default token's size)"],
+    ['--targets|#', 'spawn at target tokens, picked with a button'],
+    ['--ids|id,id', 'spawn at these tokens (GM and other Mods)'],
+    ['--fx|nova-fire', 'play an effect at each spawn point'],
+    ['--mook|true', 'unlink the bars so each token has its own hit points'],
+  ];
+
+  const sendHelp = (who, isGm) => {
+    const options = HELP_OPTIONS.map(
+      ([option, text]) => `<div>${code(option)} ${escapeHtml(text)}</div>`
+    );
+    whisperCard(who, [
+      `<div>Places copies of a character's <strong>default token</strong> at the selected tokens.</div>`,
+      section('Quick start'),
+      `<div>Give the character a default token, select a token on the map and type ${code('!Spawn --name|Goblin')}</div>`,
+      section('Common options'),
+      ...options,
+      note(
+        `Every option, with examples: ${link('README', README_URL)} and the ${link('forum thread', FORUM_URL)}.`
+      ),
+      isGm ? buttonGrid([button('Settings', '!Spawn --settings', true)]) : '',
+    ]);
+  };
+
+  const sendSettings = (who) => {
+    const on = getState().showReadyMessage;
+    whisperCard(who, [
+      section('Settings'),
+      `<div><strong>${escapeHtml(READY_SETTING_LABEL)}:</strong> ${on ? 'On' : 'Off'}</div>`,
+      note(
+        'Whisper the GM a short card with Help and Settings buttons each time the API sandbox starts.'
+      ),
+      buttonGrid([
+        on
+          ? button('Turn off', '!Spawn --settings|showReadyMessage off', true)
+          : button('Turn on', '!Spawn --settings|showReadyMessage on'),
+        button('Help', '!Spawn --help', true),
+      ]),
+    ]);
+  };
+
+  //--settings shows the settings; --settings|showReadyMessage on|off changes one. GM (or another Mod) only
+  const runSettings = (who, isGm, param) => {
+    if (!isGm) {
+      whisper(who, "Only the GM may change Spawn Default Token's settings");
+      return;
+    }
+    const [key, value] = (param || '').trim().split(/\s+/);
+    if (key) {
+      if (
+        key.toLowerCase() !== 'showreadymessage' ||
+        !(isTrue(value) || isFalse(value) || /^(on|off)$/i.test(value || ''))
+      ) {
+        whisper(
+          who,
+          'Unknown setting. Use --settings|showReadyMessage on or --settings|showReadyMessage off'
+        );
+        return;
+      }
+      getState().showReadyMessage = isTrue(value) || /^on$/i.test(value);
+    }
+    sendSettings(who);
+  };
+
+  const readyButtons = () => [
+    button('Help', '!Spawn --help'),
+    button('Settings', '!Spawn --settings', true),
+  ];
+
+  //On the first start after installing (or upgrading from 0.27 or earlier), a welcome card; after that a ready card
+  //  only when the GM has turned the setting on
+  const sendStartMessage = () => {
+    const s = getState();
+    if (!s.installed) {
+      s.installed = true;
+      whisperCard('gm', [
+        `<div><strong>${escapeHtml(TITLE)} ${version}</strong> is ready. Select a token and type ${code('!Spawn --name|Character')} to spawn that character's default token.</div>`,
+        buttonGrid(readyButtons()),
+        note(
+          `To see a short ready card each time the API sandbox starts, turn on "${escapeHtml(READY_SETTING_LABEL)}" in Settings.`
+        ),
+      ]);
+      return 'welcome';
+    }
+    if (s.showReadyMessage) {
+      whisperCard('gm', [
+        `<div><strong>${escapeHtml(TITLE)} ${version}</strong> is ready.</div>`,
+        buttonGrid([
+          ...readyButtons(),
+          button('Hide at load', '!Spawn --settings|showReadyMessage off', true),
+        ]),
+      ]);
+      return 'ready';
+    }
+    return '';
+  };
 
   //Splits "prop:value" at the FIRST colon only, so values may contain colons (URLs, custom status markers "name::id", times)
   //  and converts true/false properties to booleans
@@ -574,7 +822,7 @@ const SpawnDefaultToken = (() => {
     //image must exist in the personal Roll20 image library
     if (baseObj.imgsrc === undefined) {
       return {
-        error: `Unable to find imgsrc for default token of (${baseObj.name})<br>You must use an image file that has been uploaded to your Roll20 Library.`,
+        error: `Unable to find imgsrc for default token of (${baseObj.name}). You must use an image file that has been uploaded to your Roll20 Library.`,
       };
     }
     applyBars(baseObj, data);
@@ -1222,7 +1470,7 @@ const SpawnDefaultToken = (() => {
       spawnToken(defaultToken, spot, data);
     });
     if (offMap > 0) {
-      whisper(
+      warn(
         data.who,
         `${offMap} of ${spots.length} tokens would be off the page and were not spawned.`
       );
@@ -1323,7 +1571,7 @@ const SpawnDefaultToken = (() => {
     }
     const sameName = getCharactersByName(data.spawnName).length;
     if (sameName > 1) {
-      whisper(
+      warn(
         data.who,
         `Warning: ${sameName} characters are named "${data.spawnName}". Spawning from one of them; rename the others to choose.`
       );
@@ -1478,7 +1726,26 @@ const SpawnDefaultToken = (() => {
     return parseArgs(oldMsg);
   };
 
+  //--help and --settings work without a selected token
+  const runMenuCommand = (msg, who, fromAPI) => {
+    const args = parseArgs({ content: msg.content });
+    const isGm = fromAPI || playerIsGM(msg.playerid);
+    if (args.some((c) => c.cmd === 'help')) {
+      sendHelp(who, isGm);
+      return true;
+    }
+    const settings = args.find((c) => c.cmd === 'settings');
+    if (settings) {
+      runSettings(who, isGm, settings.params);
+      return true;
+    }
+    return false;
+  };
+
   const runCommand = (msg, who, fromAPI) => {
+    if (runMenuCommand(msg, who, fromAPI)) {
+      return;
+    }
     const idList = readIds(msg, fromAPI, who);
     if (!idList) {
       return;
@@ -1530,6 +1797,7 @@ const SpawnDefaultToken = (() => {
   on('ready', () => {
     checkInstall();
     on('chat:message', handleInput);
+    sendStartMessage();
   });
 
   return { version };

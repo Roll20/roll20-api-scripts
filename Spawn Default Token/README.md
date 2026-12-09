@@ -10,6 +10,7 @@ Written by **David M.** (versions 0.0 to 0.26). Maintained by **MidNiteShadow7**
 
 - [Installation](#installation)
 - [Quick start](#quick-start)
+- [Help, settings and the ready message](#help-settings-and-the-ready-message)
 - [How it works](#how-it-works)
 - [Options](#options)
 - [Placement](#placement)
@@ -26,7 +27,7 @@ Written by **David M.** (versions 0.0 to 0.26). Maintained by **MidNiteShadow7**
 1. In your game, open **Settings → Mod (API) Scripts**.
 2. Pick **Spawn Default Token** from the Roll20 Mod library and click **Add script**.
 
-Spawn has no settings and needs no other Mods.
+Spawn needs no other Mods. Its one setting is described in [Help, settings and the ready message](#help-settings-and-the-ready-message).
 
 To install by hand, copy `SpawnDefaultToken.js` into a new script tab and save.
 
@@ -41,6 +42,13 @@ To install by hand, copy `SpawnDefaultToken.js` into a new script tab and save.
    ```
 
 A Goblin token appears on each selected token.
+
+## Help, settings and the ready message
+
+- `!Spawn --help` whispers a short card with the common options and links to this README and the forum thread. It needs no selected token, and players can use it too.
+- `!Spawn --settings` (GM only) shows Spawn's one setting, **Show the ready message at load**, with a button to turn it on or off. `!Spawn --settings|showReadyMessage on` or `off` changes it directly. The setting is kept in the game's state.
+- The first time the API sandbox starts after Spawn is installed (or upgraded from 0.27 or earlier), the GM is whispered a welcome card with **Help** and **Settings** buttons. After that Spawn stays quiet at start-up, unless the setting is on: then the GM gets a short ready card with **Help**, **Settings** and **Hide at load** buttons.
+- Errors are whispered in a red box and warnings (such as two characters with the same name) in an amber one. Every card and box has its own colours, so it reads the same in Roll20's light and dark themes.
 
 ## How it works
 
