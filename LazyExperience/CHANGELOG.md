@@ -1,6 +1,35 @@
 # Changelog
 
-## 1.1.0 - 2026-11-19
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.2.0] - 2026-12-09
+
+LazyExperience gets non-earners (familiars, pets, steeds and followers that gain no XP) and the house look shared by MidNiteShadow7's Mods.
+
+### Added
+
+- **Non-earners**: `!lazyxp noxp` marks the selected characters (or `--ids`) as party members that gain no XP, such as familiars, pets, steeds and followers; `!lazyxp earn` turns them back. They stay in the party, take no share of creature or session XP, are skipped by `bonus`, `give` and `add` (with a warning), and are not counted for the average party level. The Party card shows them as **(no XP)** with **Earns XP** and **Leave Out** buttons, and the Command Deck has **No XP** and **Earns XP** buttons. Suggested by Keith Curtis.
+- **Ready message**: a new setting, **Show the ready message at load** (off by default, also on the Mod's page in the API Scripts screen), whispers the GM a short card with Menu, Help, Settings and Hide at load buttons each time the API sandbox starts. The first-install welcome card has Menu, Party, Help and Settings buttons.
+- **Language buttons** in the Help handout: each code in the Languages table switches LazyExperience to that language; the language in use is highlighted.
+- The LazyExperience icon at the left of every chat card's header and at the top of each handout.
+- A **General** group in the settings card, with the language and the ready message.
+
+### Changed
+
+- Chat cards, menus and one-line messages use the same look as MidNiteShadow7's other Mods, readable in Roll20's light and dark themes; menu buttons are laid out in grids.
+- The Languages table in the Help handout lists Code, Language and Native name, in that order.
+
+### Fixed
+
+- Unticking a checkbox on the Mod's page in the API Scripts screen now turns that setting off (an unticked box came through empty and was read as ticked).
+- `!lazyxp add` with a negative amount while XP is paid instantly is refused with a warning; it used to drop the XP carried over from earlier awards.
+- Shares on the Party card are rounded to two decimal places.
+
+## [1.1.0] - 2026-11-19
+
+Pathfinder 1E XP tracks, and the next-level boxes are read where Roll20 keeps them.
 
 ### Added
 
@@ -15,7 +44,7 @@
 
 - The next-level boxes on the Pathfinder 1E (both sheets) and Starfinder sheets were never read. Roll20 keeps them as the max of the XP attribute, not as attributes of their own, so the level tables were always used.
 
-## 1.0.0 - 2026-11-19
+## [1.0.0] - 2026-11-19
 
 A rewrite of Robin Kuiper's 0.1.14. Existing games are upgraded automatically.
 
@@ -59,7 +88,7 @@ A rewrite of Robin Kuiper's 0.1.14. Existing games are upgraded automatically.
 - Whispers went to the first word of a character's name.
 - The player card always showed 0 XP. The help listed two commands, and `show` was titled Help.
 
-## 0.1.14 - 2020-04-20
+## [0.1.14] - 2020-04-20
 
 Bug fixes by The Aaron.
 
@@ -68,13 +97,17 @@ Bug fixes by The Aaron.
 - XP from sheets and chat is read as a number, so text such as "1,800" or a blank field no longer breaks the sum when sheets are updated.
 - Code tidy-ups found by a linter: each `case` in the command handler has its own block, missing semicolons were added, unused variables removed, and the other Mods it calls (TokenMod, DeathTracker, StatusInfo) are declared as globals.
 
-## 0.1.13 - 2018-10-10
+## [0.1.13] - 2018-10-10
+
+A bug fix by Robin Kuiper.
 
 ### Fixed
 
 - Giving XP to a character no longer crashes when its token is not controlled by a player; the GM is told instead.
 
-## 0.1.12 - 2018-05-08
+## [0.1.12] - 2018-05-08
+
+StatusInfo support and bug fixes by Robin Kuiper.
 
 ### Added
 
@@ -89,7 +122,9 @@ Bug fixes by The Aaron.
 
 - Patreon and PayPal links added to the header.
 
-## 0.1.11 - 2018-04-20
+## [0.1.11] - 2018-04-20
+
+Character lookup changes and a bug fix by Robin Kuiper.
 
 ### Changed
 
@@ -100,7 +135,11 @@ Bug fixes by The Aaron.
 
 - Giving XP straight away (Give XP Instant) no longer fails.
 
-## 0.1.7 - 2018-04-17
+## [0.1.7] - 2018-04-17
+
+First release in the Roll20 Mod library.
+
+### Added
 
 - First release in the Roll20 Mod library: a session XP pool, divided between active players' characters, with a config menu, per-player and per-character settings, extra players and optional sheet updates.
 - Earlier builds (from 0.1.5, 2018-04-16) were in Robin Kuiper's own repository and already offered to add a creature's XP when DeathTracker or TokenMod put the dead marker on its token.
