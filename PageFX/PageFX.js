@@ -5,7 +5,7 @@
  * Name: Page FX
  * Script: PageFX.js
  * Version: 2.1.0
- * Built: 2026-12-09T14:36:04.720Z
+ * Built: 2026-12-09T14:51:08.123Z
  */
 const PageFXMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const PageFXMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Page FX';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T14:36:04.720Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T14:51:08.123Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -15058,7 +15058,7 @@ const PageFXMod = (() => {
    */
   function tokenOnPage(id, pageId) {
     const token = id ? getObj('graphic', id) : null;
-    return token && token.get('_pageid') === pageId ? token : null;
+    return token?.get('_pageid') === pageId ? token : null;
   }
 
   /**

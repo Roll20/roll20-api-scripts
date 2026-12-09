@@ -124,7 +124,7 @@ export function nearestPlayerToken(pageId, from) {
  */
 function tokenOnPage(id, pageId) {
   const token = id ? getObj('graphic', id) : null;
-  return token && token.get('_pageid') === pageId ? token : null;
+  return token?.get('_pageid') === pageId ? token : null;
 }
 
 /**
