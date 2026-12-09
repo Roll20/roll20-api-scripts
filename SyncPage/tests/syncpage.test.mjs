@@ -640,8 +640,18 @@ describe('house style', () => {
     api.command('!syncpage');
     const menu = api.lastChat();
     assert.match(menu, /border-spacing:3px;border:none;table-layout:fixed/);
-    assert.match(menu, /<td style="background:[^"]*;height:[\d.]+em;width:50\.00%"/);
-    assert.match(menu, /<td colspan="2" style="background:[^"]*;height:[\d.]+em"/);
+    // Each button is a one-cell table of a set height inside a fixed-width
+    // cell, so a row made taller by a wrapped label does not stretch it
+    const inner =
+      '<table style="[^"]*border-spacing:0;border:none[^"]*"><tr><td style="background:[^"]*;height:[\\d.]+em">';
+    assert.match(
+      menu,
+      new RegExp(`<td style="padding:0;border:none;vertical-align:middle;width:50\\.00%">${inner}`)
+    );
+    assert.match(
+      menu,
+      new RegExp(`<td colspan="2" style="padding:0;border:none;vertical-align:middle">${inner}`)
+    );
     noEllipsis(menu);
     // A long group name wraps inside its button, which grows for every button
     const long = grouped();
@@ -659,14 +669,20 @@ describe('house style', () => {
     const card = left.chat.map((c) => c.text).find((x) => x.includes('match nothing'));
     assert.match(
       card,
-      /Ghost<\/td><td style="[^"]*width:72px"><a [^>]*>Copy<\/a><\/td><td style="[^"]*width:72px">/
+      /Ghost<\/td><td style="[^"]*width:72px"><table[^>]*><tr><td [^>]*><a [^>]*>Copy<\/a><\/td><\/tr><\/table><\/td><td style="[^"]*width:72px">/
     );
     // Command Deck: the same grid, a leftover button spans the row
     const deck = api.sandbox
       .findObjs({ _type: 'handout', name: 'SyncPage - Command Deck' })[0]
       .get('notes');
     assert.doesNotMatch(deck, /display:inline-block/);
-    assert.match(deck, /<td colspan="2" style="background:/);
+    assert.match(deck, /<td colspan="2" style="padding:0;border:none;/);
+    // No handout frame: every table and cell round the buttons sets border:none
+    for (const tag of deck.match(/<t(?:able|d)(?: colspan="\d")? style="[^"]*"/g)) {
+      if (!/background:/.test(tag) || /^<table/.test(tag)) {
+        assert.match(tag, /border:none/, tag);
+      }
+    }
     assert.ok(cellsOf(deck).length >= 20);
     // Help handout: every language code button has one width
     const codes = helpNotes(api).match(/<a href="!syncpage set language [^"]*" style="[^"]*"/g);
