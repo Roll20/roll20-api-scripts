@@ -156,6 +156,8 @@ Roll20 keeps a character's journal tags as a JSON list in its `tags` property, s
 
 The handouts then showed the icon twice: once as the Journal avatar (which Roll20 draws above the notes) and again in the header. The header icon was removed afterwards, so handouts show it only as the avatar. Chat cards keep their small header icon.
 
+Aligned buttons, checked later the same day in light and dark: the main menu, Settings, Party and Language cards, the Command Deck and the Help handout's language codes. Every button in a grid or column has one width and right edge, and buttons share one height. A label that wraps over two lines (Kildrak Battlehammer) does not stretch its buttons. The Command Deck grids have no white frame, and a single leftover button spans its row. The Settings card is checked in German too: "Aus dem Charakterbogen erkennen" wraps to three lines and fits. The No-XP tags value wraps to three lines, so every button on the Settings card is three lines tall, as the one-height-per-card rule asks.
+
 ## Translations
 
 The 23 translations were written by Claude (Google Translate refused the sync with HTTP 429) and checked by script against en-US: same keys and list lengths, every `{placeholder}` and command kept, and no characters that would break a Roll20 query. The few strings still identical to English are words that are the same in that language (Session, Version, Menu, Status) or names kept on purpose (Mod sandbox). They have not been proofread by native speakers.
