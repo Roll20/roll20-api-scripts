@@ -1,6 +1,6 @@
 {
   "name": "pagefx-roll20",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Roll20 API Mod that runs repeating, randomly placed special effects on every page that has players on it.",
   "private": true,
   "type": "module",
