@@ -854,22 +854,18 @@ export function showListener(playerId, id) {
   whisper(playerId, tr('titles.listener', { name: listener.name }), lines);
   lines.length = 0;
   const commands = getCommands(id);
+  const link = getStoreLink();
   lines.push(
     commands
       ? buildCode(commands)
-      : `<div style="color:${COLOR_MUTED}">${escapeHtml(tr('menu.noCommands'))}</div>`
-  );
-  const link = getStoreLink();
-  lines.push(
+      : `<div style="color:${COLOR_MUTED}">${escapeHtml(tr('menu.noCommands'))}</div>`,
     [
       buildSecondaryButton(
         tr('buttons.setCommands'),
         `${COMMAND} edit ${id} --commands ${textQuery('commands')}`
       ),
       link ? buildSecondaryButton(tr('buttons.openJournal'), link) : '',
-    ].join('')
-  );
-  lines.push(
+    ].join(''),
     `<div style="font-size:0.85em;color:${COLOR_MUTED}">${escapeHtml(tr('menu.commandsHint'))}</div>`,
     buildDivider(),
     [

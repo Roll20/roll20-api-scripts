@@ -84,10 +84,9 @@ function collectPart(part, out) {
     return;
   }
   if (part.type === 'G' && Array.isArray(part.rolls)) {
-    for (const group of part.rolls) {
-      for (const inner of Array.isArray(group) ? group : [group]) {
-        collectPart(inner, out);
-      }
+    // A group's rolls are lists of parts (or single parts).
+    for (const inner of part.rolls.flat()) {
+      collectPart(inner, out);
     }
   } else if (part.type === 'R' && Array.isArray(part.results)) {
     if (part.table) {

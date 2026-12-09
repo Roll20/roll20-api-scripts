@@ -5,7 +5,7 @@
  * Name: Customizable Roll Listener
  * Script: CRL.js
  * Version: 2.2.0
- * Built: 2026-12-09T06:08:57.886Z
+ * Built: 2026-12-09T06:12:19.302Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -432,10 +432,9 @@ const CustomizableRollListenerMod = (() => {
       return;
     }
     if (part.type === 'G' && Array.isArray(part.rolls)) {
-      for (const group of part.rolls) {
-        for (const inner of Array.isArray(group) ? group : [group]) {
-          collectPart(inner, out);
-        }
+      // A group's rolls are lists of parts (or single parts).
+      for (const inner of part.rolls.flat()) {
+        collectPart(inner, out);
       }
     } else if (part.type === 'R' && Array.isArray(part.results)) {
       if (part.table) {
@@ -834,7 +833,7 @@ const CustomizableRollListenerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
   const SCRIPT_VERSION = '2.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T06:08:57.886Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T06:12:19.302Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -15462,22 +15461,18 @@ const CustomizableRollListenerMod = (() => {
     whisper(playerId, tr('titles.listener', { name: listener.name }), lines);
     lines.length = 0;
     const commands = getCommands(id);
+    const link = getStoreLink();
     lines.push(
       commands
         ? buildCode(commands)
-        : `<div style="color:${COLOR_MUTED}">${escapeHtml(tr('menu.noCommands'))}</div>`
-    );
-    const link = getStoreLink();
-    lines.push(
+        : `<div style="color:${COLOR_MUTED}">${escapeHtml(tr('menu.noCommands'))}</div>`,
       [
         buildSecondaryButton(
           tr('buttons.setCommands'),
           `${COMMAND} edit ${id} --commands ${textQuery('commands')}`
         ),
         link ? buildSecondaryButton(tr('buttons.openJournal'), link) : '',
-      ].join('')
-    );
-    lines.push(
+      ].join(''),
       `<div style="font-size:0.85em;color:${COLOR_MUTED}">${escapeHtml(tr('menu.commandsHint'))}</div>`,
       buildDivider(),
       [
