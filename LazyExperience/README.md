@@ -6,7 +6,7 @@ LazyExperience collects the experience points (XP) a party earns during a sessio
 - **Roll20's own party.** Characters ticked as **Party Member** share the XP. Without a party, the characters controlled by players do.
 - **Defeated creatures.** A creature dropping to 0 HP, getting the defeated marker, or being marked dead by DeathTracker adds its XP to the session. By default you're asked first. The XP comes from the sheet's XP value or challenge rating.
 - **Fair splits.** Absent players can get nothing or part of a share, and characters can have their own share. There's bonus XP for one character and extra shares for companions. XP that doesn't divide evenly carries over to the next session.
-- **Familiars, pets and followers.** Party members marked **No XP** stay in the party but take no share. See **Characters that gain no XP**.
+- **Familiars, pets and followers.** Party members marked **No XP**, or tagged as a familiar, pet, steed or follower in the Journal, stay in the party but take no share. See **Characters that gain no XP**.
 - **Two ways to pay.** XP can be paid at the end of the session (the default) or straight away.
 - **Level-ups** are announced when a character has enough XP.
 - **Session Log handout.** Every session is recorded, newest first.
@@ -60,32 +60,35 @@ Commands for characters use the selected tokens, or `--ids` followed by characte
 
 ## Settings
 
-| Setting            | Default    | What it does                                                                                       |
-| ------------------ | ---------- | -------------------------------------------------------------------------------------------------- |
-| `language`         | `en-US`    | Language for chat cards and handouts.                                                              |
-| `showReadyMessage` | `false`    | Whisper the GM a short ready card, with Menu, Help and Settings buttons, each time the Mod starts. |
-| `payout`           | `end`      | `end`: pay when the session ends. `instant`: split and pay every award at once.                    |
-| `updateSheets`     | `true`     | Write XP to the sheets. When off, the totals are only announced.                                   |
-| `system`           | `auto`     | Game-system profile. `auto` picks one per character from its sheet; `custom` uses your fields.     |
-| `pf1Track`         | `medium`   | Pathfinder 1E XP track: `fast`, `medium`, `slow`, tracks by level, or `sheet`.                     |
-| `roster`           | `auto`     | `auto`, `party` (Roll20 party), `players` (characters controlled by players) or `manual`.          |
-| `absentShare`      | `0`        | Part of a share an absent character still gets, from 0 to 1 (or 0% to 100%).                       |
-| `extraShares`      | `0`        | Shares for companions not on a sheet. Their XP isn't paid to anyone.                               |
-| `killMode`         | `prompt`   | `prompt` asks before adding a defeated creature's XP; `auto` adds it; `off` stops watching.        |
-| `killBar`          | `true`     | A creature is defeated when its HP bar drops to 0 or below.                                        |
-| `hpBar`            | `1`        | The token bar (1, 2 or 3) that holds hit points.                                                   |
-| `killMarker`       | `true`     | A creature is defeated when the defeated marker goes on.                                           |
-| `marker`           | `dead`     | The defeated marker: a built-in name, or a custom marker's name.                                   |
-| `killDeathTracker` | `true`     | Use DeathTracker 1.0's dead status.                                                                |
-| `announce`         | `public`   | Who sees XP awards and the session summary: `public`, `whisper`, `gm` or `off`.                    |
-| `levelNotice`      | `public`   | Who sees level-up notices: `public`, `whisper` (player and GM), `gm` or `off`.                     |
-| `customXp` …       | (see Help) | With `system custom`: XP, level, creature XP and challenge fields, and an optional level table.    |
+| Setting            | Default                                       | What it does                                                                                       |
+| ------------------ | --------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `language`         | `en-US`                                       | Language for chat cards and handouts.                                                              |
+| `showReadyMessage` | `false`                                       | Whisper the GM a short ready card, with Menu, Help and Settings buttons, each time the Mod starts. |
+| `payout`           | `end`                                         | `end`: pay when the session ends. `instant`: split and pay every award at once.                    |
+| `updateSheets`     | `true`                                        | Write XP to the sheets. When off, the totals are only announced.                                   |
+| `system`           | `auto`                                        | Game-system profile. `auto` picks one per character from its sheet; `custom` uses your fields.     |
+| `pf1Track`         | `medium`                                      | Pathfinder 1E XP track: `fast`, `medium`, `slow`, tracks by level, or `sheet`.                     |
+| `roster`           | `auto`                                        | `auto`, `party` (Roll20 party), `players` (characters controlled by players) or `manual`.          |
+| `absentShare`      | `0`                                           | Part of a share an absent character still gets, from 0 to 1 (or 0% to 100%).                       |
+| `extraShares`      | `0`                                           | Shares for companions not on a sheet. Their XP isn't paid to anyone.                               |
+| `nonEarnerTags`    | `noxp, familiar, pet, steed, mount, follower` | Characters with one of these journal tags gain no XP. Blank turns tags off.                        |
+| `killMode`         | `prompt`                                      | `prompt` asks before adding a defeated creature's XP; `auto` adds it; `off` stops watching.        |
+| `killBar`          | `true`                                        | A creature is defeated when its HP bar drops to 0 or below.                                        |
+| `hpBar`            | `1`                                           | The token bar (1, 2 or 3) that holds hit points.                                                   |
+| `killMarker`       | `true`                                        | A creature is defeated when the defeated marker goes on.                                           |
+| `marker`           | `dead`                                        | The defeated marker: a built-in name, or a custom marker's name.                                   |
+| `killDeathTracker` | `true`                                        | Use DeathTracker 1.0's dead status.                                                                |
+| `announce`         | `public`                                      | Who sees XP awards and the session summary: `public`, `whisper`, `gm` or `off`.                    |
+| `levelNotice`      | `public`                                      | Who sees level-up notices: `public`, `whisper` (player and GM), `gm` or `off`.                     |
+| `customXp` …       | (see Help)                                    | With `system custom`: XP, level, creature XP and challenge fields, and an optional level table.    |
 
 All settings can also be set on install from the One-Click options.
 
 ## Characters that gain no XP
 
 Familiars, pets, steeds, followers and other companions with their own sheet can be in the party without gaining XP. Select their tokens and press **No XP** on the Party card or the Command Deck, or type `!lazyxp noxp`. They stay in the party (so they are never taken for defeated creatures), take no share of creature or session XP, aren't counted for the average party level, and are skipped by `bonus`, `give` and `add` with a warning. The Party card shows them as **(no XP)**. Press **Earns XP**, or type `!lazyxp earn`, to give them XP again.
+
+Tags work too. A character with one of the **No-XP tags** (`nonEarnerTags`) in its journal tags gains no XP without being marked. The default tags are `noxp, familiar, pet, steed, mount, follower`, and case doesn't matter. Tag a character in the Journal (open the character, then its tags), or change the list on the settings card or with `!lazyxp set nonEarnerTags familiar, animal companion`. Tags are separated by commas and may contain spaces. **Earns XP** on one character overrides its tag. Set the list to blank to turn tags off.
 
 The `extraShares` setting is different: it takes shares for companions that have no sheet, and that XP isn't paid to anyone.
 

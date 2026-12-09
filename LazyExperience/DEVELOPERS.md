@@ -60,6 +60,8 @@ npm run sync-locales          # translate new or changed en-US strings
 }
 ```
 
+`nonEarner` is `true` (set by `noxp`), `false` (set by `earn`) or `null` (not set). When it is `null`, the character's journal tags decide: Roll20 keeps them in the character's `tags` property as a JSON list, such as `'["familiar","_roll20_internal_party_tag_"]'`, and the API can write them.
+
 `state.LAZYEXPERIENCE` (0.1) is read once by `migrateLegacy` and left in place so a rollback to 0.1.14 still works.
 
 ## Adding a game system

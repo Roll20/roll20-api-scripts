@@ -26,15 +26,15 @@ A quick reference for where to find each feature in the source.
 
 ## XP
 
-| Task                             | File             | Key function                      |
-| -------------------------------- | ---------------- | --------------------------------- |
-| Add to the pool / instant payout | `src/session.js` | `addToPool`                       |
-| Bonus XP                         | `src/session.js` | `addBonus`                        |
-| Write XP to sheets, level checks | `src/session.js` | `pay`                             |
-| End of session                   | `src/session.js` | `endSession`, `previewPayout`     |
-| Undo                             | `src/session.js` | `undoLast`                        |
-| Party, shares and the split      | `src/roster.js`  | `getRoster`, `shareOf`, `splitXp` |
-| Non-earners (no XP)              | `src/roster.js`  | `isNonEarner`, `getEarners`       |
+| Task                             | File             | Key function                                 |
+| -------------------------------- | ---------------- | -------------------------------------------- |
+| Add to the pool / instant payout | `src/session.js` | `addToPool`                                  |
+| Bonus XP                         | `src/session.js` | `addBonus`                                   |
+| Write XP to sheets, level checks | `src/session.js` | `pay`                                        |
+| End of session                   | `src/session.js` | `endSession`, `previewPayout`                |
+| Undo                             | `src/session.js` | `undoLast`                                   |
+| Party, shares and the split      | `src/roster.js`  | `getRoster`, `shareOf`, `splitXp`            |
+| Non-earners (no XP), No-XP tags  | `src/roster.js`  | `isNonEarner`, `getEarners`, `characterTags` |
 
 ## Sheets and systems
 
