@@ -244,7 +244,8 @@ const TRANSLATION = {
     move: 'Przesuń listener wcześniej lub później w kolejności sprawdzania listenerów.',
     test: 'Wykonaj teraz polecenia listenera, jakby wypadła naturalna 20.',
     delete: 'Usuń listener i jego polecenia (z potwierdzeniem).',
-    allowApi: 'Każdy listener pomijający polecenia API zacznie je sprawdzać, jak listenery z wersji 1 (z potwierdzeniem).',
+    allowApi:
+      'Każdy listener pomijający polecenia API zacznie je sprawdzać, jak listenery z wersji 1 (z potwierdzeniem).',
     inspect:
       'Wyślij szeptem analizę następnej wiadomości na czacie i listę listenerów, które by uruchomiła.',
     inspectOff: 'Przestań czekać na wiadomość do sprawdzenia.',

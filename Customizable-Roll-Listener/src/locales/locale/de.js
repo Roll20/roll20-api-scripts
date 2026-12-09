@@ -244,7 +244,8 @@ const TRANSLATION = {
     move: 'Verschiebt einen Listener in der Prüfreihenfolge nach vorne oder hinten.',
     test: 'Führt die Befehle eines Listeners jetzt aus, als wäre eine natürliche 20 gewürfelt worden.',
     delete: 'Löscht einen Listener und seine Befehle (mit Rückfrage).',
-    allowApi: 'Lässt jeden Listener, der API-Befehle überspringt, sie prüfen, wie es Listener in Version 1 taten (mit Rückfrage).',
+    allowApi:
+      'Lässt jeden Listener, der API-Befehle überspringt, sie prüfen, wie es Listener in Version 1 taten (mit Rückfrage).',
     inspect:
       'Flüstert eine Aufschlüsselung der nächsten Chatnachricht und welche Listener sie auslösen würde.',
     inspectOff: 'Wartet nicht mehr auf eine zu prüfende Nachricht.',

@@ -243,7 +243,8 @@ const TRANSLATION = {
     move: 'Figyelő előbbre vagy hátrébb helyezése az ellenőrzési sorrendben.',
     test: 'Egy figyelő parancsainak futtatása most, mintha natúr 20-at dobtak volna.',
     delete: 'Figyelő és parancsainak törlése (előbb rákérdez).',
-    allowApi: 'Minden API-parancsokat kihagyó figyelő ellenőrizze őket, ahogy az 1-es verzió figyelői (előbb rákérdez).',
+    allowApi:
+      'Minden API-parancsokat kihagyó figyelő ellenőrizze őket, ahogy az 1-es verzió figyelői (előbb rákérdez).',
     inspect: 'A következő chatüzenet részletezése suttogásban, és hogy mely figyelőket aktiválná.',
     inspectOff: 'A vizsgálandó üzenetre várakozás leállítása.',
     onOff: 'Az összes figyelés be- vagy kikapcsolása.',

@@ -242,7 +242,8 @@ const TRANSLATION = {
     move: 'Posunout posluchače dopředu nebo dozadu v pořadí, v jakém se posluchači kontrolují.',
     test: 'Spustit příkazy posluchače hned, jako by padla přirozená 20.',
     delete: 'Smazat posluchače a jeho příkazy (nejprve se zeptá).',
-    allowApi: 'Nechá každého posluchače, který přeskakuje příkazy API, je kontrolovat jako posluchači verze 1 (nejprve se zeptá).',
+    allowApi:
+      'Nechá každého posluchače, který přeskakuje příkazy API, je kontrolovat jako posluchači verze 1 (nejprve se zeptá).',
     inspect: 'Pošeptat rozbor další zprávy v chatu a které posluchače by spustila.',
     inspectOff: 'Přestat čekat na zprávu ke zkoumání.',
     onOff: 'Zapnout nebo vypnout veškeré naslouchání.',

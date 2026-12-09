@@ -241,7 +241,8 @@ const TRANSLATION = {
     move: 'Flyt en lytter frem eller tilbage i den rækkefølge, lyttere tjekkes i.',
     test: 'Kør en lytters kommandoer nu, som om der var slået en naturlig 20.',
     delete: 'Slet en lytter og dens kommandoer (spørger først).',
-    allowApi: 'Lad alle lyttere, der springer API-kommandoer over, tjekke dem, som lyttere i version 1 gjorde (spørger først).',
+    allowApi:
+      'Lad alle lyttere, der springer API-kommandoer over, tjekke dem, som lyttere i version 1 gjorde (spørger først).',
     inspect: 'Hvisk en gennemgang af den næste chatbesked, og hvilke lyttere den ville udløse.',
     inspectOff: 'Stop med at vente på en besked at inspicere.',
     onOff: 'Slå al lytning til eller fra.',

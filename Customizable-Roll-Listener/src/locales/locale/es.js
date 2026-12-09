@@ -244,7 +244,8 @@ const TRANSLATION = {
     move: 'Adelanta o retrasa un oyente en el orden en que se comprueban los oyentes.',
     test: 'Ejecuta ahora los comandos de un oyente, como si se hubiera sacado un 20 natural.',
     delete: 'Elimina un oyente y sus comandos (pide confirmación).',
-    allowApi: 'Hace que todos los oyentes que omiten los comandos API los comprueben, como los oyentes de la versión 1 (pide confirmación).',
+    allowApi:
+      'Hace que todos los oyentes que omiten los comandos API los comprueben, como los oyentes de la versión 1 (pide confirmación).',
     inspect: 'Susurra un desglose del siguiente mensaje del chat y qué oyentes activaría.',
     inspectOff: 'Deja de esperar un mensaje que inspeccionar.',
     onOff: 'Activa o desactiva toda la escucha.',

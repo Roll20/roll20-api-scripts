@@ -242,7 +242,8 @@ export default {
     move: 'Move a listener earlier or later in the order listeners are checked.',
     test: 'Run a listener’s commands now, as if a natural 20 had been rolled.',
     delete: 'Delete a listener and its commands (asks first).',
-    allowApi: 'Let every listener that skips API commands check them, as version 1 listeners did (asks first).',
+    allowApi:
+      'Let every listener that skips API commands check them, as version 1 listeners did (asks first).',
     inspect: 'Whisper a breakdown of the next chat message and which listeners it would trigger.',
     inspectOff: 'Stop waiting for a message to inspect.',
     onOff: 'Turn all listening on or off.',

@@ -244,7 +244,8 @@ const TRANSLATION = {
     move: "Sposta un listener prima o dopo nell'ordine in cui vengono controllati i listener.",
     test: 'Esegui subito i comandi di un listener, come se fosse uscito un 20 naturale.',
     delete: 'Elimina un listener e i suoi comandi (chiede conferma).',
-    allowApi: 'Fa controllare i comandi API a ogni listener che li salta, come i listener della versione 1 (chiede conferma).',
+    allowApi:
+      'Fa controllare i comandi API a ogni listener che li salta, come i listener della versione 1 (chiede conferma).',
     inspect: "Sussurra un'analisi del prossimo messaggio in chat e quali listener attiverebbe.",
     inspectOff: 'Smetti di attendere un messaggio da ispezionare.',
     onOff: "Attiva o disattiva tutto l'ascolto.",

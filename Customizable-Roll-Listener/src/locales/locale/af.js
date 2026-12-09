@@ -244,7 +244,8 @@ const TRANSLATION = {
     move: "Skuif 'n luisteraar vroeër of later in die volgorde waarin luisteraars nagegaan word.",
     test: "Voer 'n luisteraar se bevele nou uit, asof 'n natuurlike 20 gegooi is.",
     delete: "Skrap 'n luisteraar en sy bevele (vra eers).",
-    allowApi: 'Laat elke luisteraar wat API-opdragte oorslaan, hulle kontroleer, soos weergawe 1-luisteraars gedoen het (vra eers).',
+    allowApi:
+      'Laat elke luisteraar wat API-opdragte oorslaan, hulle kontroleer, soos weergawe 1-luisteraars gedoen het (vra eers).',
     inspect:
       "Fluister 'n ontleding van die volgende kletsboodskap en watter luisteraars dit sou laat afgaan.",
     inspectOff: "Hou op wag vir 'n boodskap om te inspekteer.",

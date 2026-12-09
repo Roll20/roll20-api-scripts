@@ -246,7 +246,8 @@ const TRANSLATION = {
     move: 'Verplaats een luisteraar naar voren of naar achteren in de volgorde waarin luisteraars worden gecontroleerd.',
     test: 'Voer de commando’s van een luisteraar nu uit, alsof er een natuurlijke 20 is gegooid.',
     delete: 'Verwijder een luisteraar en zijn commando’s (vraagt eerst).',
-    allowApi: 'Laat elke luisteraar die API-commando’s overslaat ze controleren, zoals luisteraars in versie 1 (vraagt eerst).',
+    allowApi:
+      'Laat elke luisteraar die API-commando’s overslaat ze controleren, zoals luisteraars in versie 1 (vraagt eerst).',
     inspect:
       'Fluister een analyse van het volgende chatbericht en welke luisteraars het zou activeren.',
     inspectOff: 'Stop met wachten op een bericht om te inspecteren.',

@@ -173,7 +173,7 @@ const TRANSLATION = {
     apiSkipped:
       '"{name}" dinleyicisi bu API komutuyla eşleşirdi, ancak API komutlarını atlıyor. Sürüm 1 dinleyicileri bunları denetliyordu; 2.2.0 öncesi yükseltmeler bunu kaldırdı.',
     confirmAllowApi:
-      'API komutlarını atlayan dinleyiciler ({count}): {names}. Hepsi, sürüm 1 dinleyicilerinin yaptığı gibi API komutlarını denetlesin mi? Sürüm 2\'de oluşturulan dinleyiciler de API komutlarını atlar; bu yüzden yalnızca her biri !splay gibi komutlara tepki vermeliyse devam edin.',
+      "API komutlarını atlayan dinleyiciler ({count}): {names}. Hepsi, sürüm 1 dinleyicilerinin yaptığı gibi API komutlarını denetlesin mi? Sürüm 2'de oluşturulan dinleyiciler de API komutlarını atlar; bu yüzden yalnızca her biri !splay gibi komutlara tepki vermeliyse devam edin.",
     allowApiDone: 'Artık API komutlarını denetleyen dinleyiciler: {count}.',
     allowApiNone: 'Tüm dinleyiciler zaten API komutlarını denetliyor.',
     loopStopped:
@@ -243,7 +243,8 @@ const TRANSLATION = {
     move: 'Bir dinleyiciyi kontrol sırasında öne veya arkaya taşır.',
     test: 'Dinleyicinin komutlarını, doğal 20 atılmış gibi hemen çalıştırır.',
     delete: 'Bir dinleyiciyi ve komutlarını siler (önce sorar).',
-    allowApi: 'API komutlarını atlayan her dinleyicinin, sürüm 1 dinleyicileri gibi onları denetlemesini sağlar (önce sorar).',
+    allowApi:
+      'API komutlarını atlayan her dinleyicinin, sürüm 1 dinleyicileri gibi onları denetlemesini sağlar (önce sorar).',
     inspect:
       'Bir sonraki sohbet mesajının dökümünü ve hangi dinleyicileri tetikleyeceğini fısıltıyla gönderir.',
     inspectOff: 'İncelenecek mesajı beklemeyi bırakır.',

@@ -245,7 +245,8 @@ const TRANSLATION = {
     move: 'Mou un oient abans o després en l’ordre en què es comproven els oients.',
     test: 'Executa ara les ordres d’un oient, com si s’hagués tret un 20 natural.',
     delete: 'Esborra un oient i les seves ordres (primer ho pregunta).',
-    allowApi: 'Fa que tots els oients que ometen les ordres API les comprovin, com feien els oients de la versió 1 (primer ho pregunta).',
+    allowApi:
+      'Fa que tots els oients que ometen les ordres API les comprovin, com feien els oients de la versió 1 (primer ho pregunta).',
     inspect: 'Xiuxiueja un desglossament del missatge següent del xat i quins oients activaria.',
     inspectOff: 'Deixa d’esperar un missatge per inspeccionar.',
     onOff: 'Activa o desactiva tota l’escolta.',

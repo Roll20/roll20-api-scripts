@@ -243,7 +243,8 @@ const TRANSLATION = {
     move: 'Siirrä kuuntelijaa aiemmaksi tai myöhemmäksi tarkistusjärjestyksessä.',
     test: 'Suorita kuuntelijan komennot nyt, ikään kuin olisi heitetty luonnollinen 20.',
     delete: 'Poista kuuntelija ja sen komennot (kysyy ensin).',
-    allowApi: 'Saa jokaisen API-komennot ohittavan kuuntelijan tarkistamaan ne, kuten version 1 kuuntelijat (kysyy ensin).',
+    allowApi:
+      'Saa jokaisen API-komennot ohittavan kuuntelijan tarkistamaan ne, kuten version 1 kuuntelijat (kysyy ensin).',
     inspect:
       'Kuiskaa erittely seuraavasta chat-viestistä ja siitä, mitkä kuuntelijat se laukaisisi.',
     inspectOff: 'Lopeta tutkittavan viestin odottaminen.',

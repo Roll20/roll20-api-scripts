@@ -245,7 +245,8 @@ const TRANSLATION = {
     move: 'Avance ou recule un écouteur dans l’ordre de vérification.',
     test: 'Exécute maintenant les commandes d’un écouteur, comme si un 20 naturel avait été obtenu.',
     delete: 'Supprime un écouteur et ses commandes (après confirmation).',
-    allowApi: 'Fait vérifier les commandes API à chaque écouteur qui les ignore, comme les écouteurs de la version 1 (après confirmation).',
+    allowApi:
+      'Fait vérifier les commandes API à chaque écouteur qui les ignore, comme les écouteurs de la version 1 (après confirmation).',
     inspect:
       'Chuchote une analyse du prochain message du chat et des écouteurs qu’il déclencherait.',
     inspectOff: 'Cesse d’attendre un message à inspecter.',

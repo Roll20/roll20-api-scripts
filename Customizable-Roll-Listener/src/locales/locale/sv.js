@@ -242,7 +242,8 @@ const TRANSLATION = {
     move: 'Flytta en lyssnare tidigare eller senare i den ordning lyssnarna kontrolleras.',
     test: 'Kör en lyssnares kommandon nu, som om en naturlig 20 hade slagits.',
     delete: 'Ta bort en lyssnare och dess kommandon (frågar först).',
-    allowApi: 'Låter varje lyssnare som hoppar över API-kommandon kontrollera dem, som lyssnare i version 1 (frågar först).',
+    allowApi:
+      'Låter varje lyssnare som hoppar över API-kommandon kontrollera dem, som lyssnare i version 1 (frågar först).',
     inspect: 'Viska en genomgång av nästa chattmeddelande och vilka lyssnare det skulle utlösa.',
     inspectOff: 'Sluta vänta på ett meddelande att inspektera.',
     onOff: 'Slå på eller av all lyssning.',

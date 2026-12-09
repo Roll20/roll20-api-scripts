@@ -244,7 +244,8 @@ const TRANSLATION = {
     move: 'Move um ouvinte para antes ou depois na ordem pela qual os ouvintes são verificados.',
     test: 'Executa já os comandos de um ouvinte, como se tivesse saído um 20 natural.',
     delete: 'Apaga um ouvinte e os seus comandos (pede confirmação).',
-    allowApi: 'Faz com que cada ouvinte que ignora os comandos API os verifique, como os ouvintes da versão 1 (pede confirmação).',
+    allowApi:
+      'Faz com que cada ouvinte que ignora os comandos API os verifique, como os ouvintes da versão 1 (pede confirmação).',
     inspect: 'Sussurra uma análise da próxima mensagem do chat e dos ouvintes que acionaria.',
     inspectOff: 'Deixa de esperar por uma mensagem para inspecionar.',
     onOff: 'Liga ou desliga toda a escuta.',
