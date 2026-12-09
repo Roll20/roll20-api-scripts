@@ -125,7 +125,7 @@ test('an unknown !aura option says so and changes nothing', async () => {
   await g.command('!aura nosuchthing');
   const out = g.chatSince(before);
   assert.match(out, /nosuchthing/i);
-  assert.doesNotMatch(out, /UPDATING TOKENS/);
+  assert.doesNotMatch(out, /Updating tokens/i);
   g.stop();
 });
 
@@ -146,5 +146,87 @@ test('DeathTracker handles death saves by default when it is installed', async (
   await g.change(g.pc.token, { bar1_value: '0' });
   // DeathTracker sets the 0 HP markers; HealthColors adds none of its own.
   assert.notEqual(g.pc.token.get('status_dead'), true);
+  g.stop();
+});
+
+/** Every chat message the GM was sent, as raw HTML (the part after the /w prefix). */
+function gmMessages(g) {
+  return g.chat.map((c) => c.text.replace(/^\/w (gm|GM|"[^"]*") /, ''));
+}
+
+test('every chat message and the Help handout set their own background and text colour', async () => {
+  const g = await game();
+  await g.command('!aura');
+  await g.command('!aura settings');
+  await g.command('!aura listfx');
+  await g.command('!aura deathsaves markers');
+  await g.command('!aura nosuchthing');
+  await g.command('!aura', [], 'p1');
+  await g.change(g.gob.token, { bar1_value: '5' });
+  const pieces = [...gmMessages(g), g.handouts()[0].get('notes')];
+  for (const html of pieces) {
+    const first = html.match(/^<[a-z]+ style="([^"]*)"/);
+    assert.ok(first, `starts with a styled element: ${html.slice(0, 80)}`);
+    assert.match(first[1], /background(-color)?:/, html.slice(0, 120));
+    assert.match(first[1], /(^|;)color:/, html.slice(0, 120));
+  }
+  g.stop();
+});
+
+test('no translation key leaks into chat or the Help handout', async () => {
+  const g = await game();
+  await g.command('!aura');
+  await g.command('!aura listfx');
+  await g.command('!aura deathsaves debug', [{ _type: 'graphic', _id: g.gob.token.id }]);
+  const text = `${g.allChat()}\n${g.handouts()[0].get('notes')}`;
+  const leak = text.match(
+    /\b(common|menu|handout|buttons|commands|deathSaves|debug|fx|owners|prompts|settings|tips|welcome|ready|refresh|install|oneClick|sandbox)\.[a-zA-Z]+(\.[a-zA-Z]+)*\b/,
+  );
+  assert.equal(leak, null, leak?.[0]);
+  g.stop();
+});
+
+test('the first start whispers a welcome card, later starts stay quiet', async () => {
+  const g = await game();
+  assert.match(g.allChat(), /is ready/);
+  g.stop();
+  const again = createSandbox({ state: g.sandbox.state });
+  await again.ready();
+  assert.doesNotMatch(again.allChat(), /is ready/);
+  again.stop();
+});
+
+test('showReadyMessage brings the ready card back, with a Hide at load button', async () => {
+  const g = await game();
+  await g.command('!aura set showReadyMessage on');
+  assert.equal(g.hcState().showReadyMessage, true);
+  g.stop();
+  const again = createSandbox({ state: g.sandbox.state });
+  await again.ready();
+  const chat = again.chat.map((c) => c.text).join('\n');
+  assert.match(chat, /is ready/);
+  assert.match(chat, /!aura set showReadyMessage off/);
+  again.stop();
+});
+
+test('!aura set language switches the menu and the Help handout', async () => {
+  const g = await game();
+  await g.command('!aura set language fr');
+  assert.equal(g.hcState().language, 'fr');
+  await g.command('!aura set language xx-YY');
+  assert.equal(g.hcState().language, 'fr');
+  const notes = g.handouts()[0].get('notes');
+  assert.match(notes, /!aura set language de/);
+  assert.match(notes, /!aura set language en-US/);
+  g.stop();
+});
+
+test('!aura set without a value shows how to use it', async () => {
+  const g = await game();
+  const before = g.chat.length;
+  await g.command('!aura set');
+  assert.match(g.chatSince(before), /!aura set/);
+  await g.command('!aura set nosuchsetting 1');
+  assert.match(g.chatSince(before), /nosuchsetting/);
   g.stop();
 });

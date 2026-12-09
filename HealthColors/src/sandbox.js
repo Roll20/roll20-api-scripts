@@ -1,7 +1,7 @@
-import { gmWhisper } from './chat.js';
+import { gmWarning } from './chat.js';
 import { BEACON_SANDBOX_MIN_VERSION, SCRIPT_NAME } from './constants.js';
 import { getDeathSaveAttrAliases } from './deathsave-fields.js';
-import { escapeForChat } from './utils.js';
+import { rich, richList, tr } from './text.js';
 
 export const beaconReadRiskChecked = new Set();
 let beaconReadRiskWarned = false;
@@ -55,7 +55,11 @@ export function describeSandbox() {
  */
 export function sandboxDeathSaveIntegrationNote() {
   if (isBeaconCapableSandbox() === true) return '';
-  return `<span>Beacon sheets need Mod Script Sandbox v${BEACON_SANDBOX_MIN_VERSION} for live death-save syncing (this game: ${escapeForChat(describeSandbox())}).</span>`;
+  const version = getSandboxVersion();
+  return rich('menu.notes.sandbox', {
+    version: BEACON_SANDBOX_MIN_VERSION,
+    sandbox: version ? `v${version}` : tr('sandbox.unknown'),
+  });
 }
 /**
  * One-time GM heads-up when a watched PC stores death saves outside legacy
@@ -81,24 +85,14 @@ export function maybeWarnBeaconSheetRead(character, snapshot, watched) {
   if (beaconCapable === true) return;
 
   beaconReadRiskWarned = true;
-  const sandbox = escapeForChat(describeSandbox());
-  const needed = `Mod Script Sandbox v${BEACON_SANDBOX_MIN_VERSION}`;
+  const vars = {
+    character: character.get('name'),
+    version: BEACON_SANDBOX_MIN_VERSION,
+    sandbox: getSandboxVersion() ? describeSandbox() : tr('sandbox.unknown'),
+  };
   const lines = [
-    `⚠ <strong>${escapeForChat(character.get('name'))}</strong>'s death saves are not stored as legacy attributes (Beacon-model sheet, e.g. D&amp;D 2024).`,
-    `HealthColors reads them via the sheet-item API, which only returns <strong>live</strong> values on <strong>${needed}</strong> or later.`,
+    ...richList('sandbox.beaconNotice', vars),
+    ...richList(beaconCapable === false ? 'sandbox.beaconOld' : 'sandbox.beaconUnknown', vars),
   ];
-  if (beaconCapable === false) {
-    lines.push(
-      `This game runs <strong>Mod Script Sandbox ${sandbox}</strong>, so reads return sheet defaults (often all 0) and markers will NOT track the sheet.`,
-      `Switch via Game Settings → Mod (API) Scripts → Mod Script Sandbox → <strong>v1.5 (Latest)</strong>, then Restart. The API console startup banner should then read <strong>Sandbox [v1.5 …]</strong>.`,
-    );
-  } else {
-    lines.push(
-      'This sandbox did not report its version, so check the API console startup banner:',
-      '• <strong>Sandbox [v1.0 …]</strong> → reads return sheet defaults (often all 0) and markers will NOT track the sheet. Switch via Game Settings → Mod (API) Scripts → Mod Script Sandbox → <strong>v1.5 (Latest)</strong>, then Restart.',
-      '• <strong>Sandbox [v1.5 …]</strong> → you are set; ignore this notice.',
-    );
-  }
-  lines.push('<i>(Shown once per sandbox session. !aura deathsaves debug includes these details per token.)</i>');
-  gmWhisper(lines.join('<br>'));
+  gmWarning(`${lines.join('<br>')}<br><em>${rich('sandbox.beaconOnce')}</em>`);
 }

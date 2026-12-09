@@ -1,6 +1,7 @@
-import { gmWhisper } from './chat.js';
+import { gmLine, gmWhisper } from './chat.js';
 import { handleToken } from './health.js';
 import { releaseAura1 } from './tokens.js';
+import { rich, tr } from './text.js';
 import { deepClone, escapeForChat } from './utils.js';
 
 /**
@@ -39,7 +40,7 @@ export function menuForceUpdate() {
     subtype: 'token',
     layer: 'objects',
   });
-  gmWhisper(`Refreshing ${workQueue.length} Tokens`);
+  gmLine(rich('refresh.start', { count: workQueue.length }));
   const drainQueue = () => {
     const token = workQueue.shift();
     if (token) {
@@ -47,7 +48,7 @@ export function menuForceUpdate() {
       handleToken(token, prev, 'YES');
       setTimeout(drainQueue, 0);
     } else {
-      gmWhisper('Finished Refreshing Tokens');
+      gmLine(rich('refresh.done'));
     }
   };
   drainQueue();
@@ -64,12 +65,12 @@ export function manUpdate(msg) {
     .map((sel) => getObj('graphic', sel._id))
     .filter(Boolean);
   if (tokens.length === 0) {
-    gmWhisper('Select one or more tokens first, then press <b>Update Selected</b> (or run <code>!aura update</code>).');
+    gmLine(rich('refresh.selectFirst'));
     return;
   }
   const names = tokens.map((token) => {
     handleToken(token, deepClone(token), 'YES');
-    return escapeForChat(token.get('name') || '(unnamed token)');
+    return escapeForChat(token.get('name') || tr('common.unnamedToken'));
   });
-  gmWhisper(`Updated ${names.length} token${names.length === 1 ? '' : 's'}:<br>${names.join('<br>')}`);
+  gmWhisper(`${rich('refresh.updated', { count: names.length })}<br>${names.join('<br>')}`);
 }

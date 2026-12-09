@@ -1,4 +1,4 @@
-import { gmWhisper } from './chat.js';
+import { gmLine, gmWarning } from './chat.js';
 import {
   debugDeathSaves,
   watchDeathSaveAttrs,
@@ -14,12 +14,12 @@ import {
   resetDeathSaveFieldStatus,
 } from './deathsave-probe.js';
 import { playDeath } from './fx.js';
-import { markerTagExists, warnIfMarkerMissing, whisperMarkerList } from './markers.js';
+import { describeMarkerSetting, markerTagExists, whisperMarkerList } from './markers.js';
 import { normalizeAttrName, normalizeMarkerName, parseAttrList } from './normalize.js';
 import { getSmartAoeZeroHpMarkerOn } from './observers.js';
 import { deathSavesActive, describeOwner, ownsArea } from './owners.js';
 import { menuForceUpdate } from './refresh.js';
-import { escapeForChat } from './utils.js';
+import { rich } from './text.js';
 
 /**
  * Clears the configured dying/stable markers from all objects-layer tokens.
@@ -56,25 +56,30 @@ export function setDeathSaves(enable) {
   const s = state.HealthColors;
   s.deathSavesOn = enable;
   if (enable) {
-    gmWhisper(
-      'Death Save Integration enabled. Death-save marker syncing now updates automatically from watched attributes.',
-    );
-    // Proactively flag a dying/stable marker that won't render (e.g. a bare 'unconscious').
+    gmLine(rich('deathSaves.enabled'));
+    // Flag a dying or stable marker that will not show (such as a bare 'unconscious').
     [
-      ['Dying', s.dsDyingMarker],
-      ['Stable', s.dsStableMarker],
-    ].forEach(([label, tag]) => {
-      if (tag && !markerTagExists(tag)) {
-        gmWhisper(
-          `⚠ ${label} marker "${escapeForChat(tag)}" isn't a marker in this game, so it won't render. Run !aura deathsaves markers for valid tags, then !aura deathsaves ${label === 'Dying' ? 'dyingmarker' : 'stablemarker'} &lt;tag&gt;.`,
-        );
-      }
+      ['markerMissingDying', s.dsDyingMarker],
+      ['markerMissingStable', s.dsStableMarker],
+    ].forEach(([key, tag]) => {
+      if (tag && !markerTagExists(tag)) gmWarning(rich(`deathSaves.${key}`, { tag }));
     });
   } else {
     clearAllDeathSaveMarkers();
-    gmWhisper('Death Save Integration disabled.');
+    gmLine(rich('deathSaves.disabled'));
   }
   menuForceUpdate();
+}
+/**
+ * Tells the GM a marker setting changed, with a warning when the marker is not in this game.
+ *
+ * @param {'dying'|'stable'} kind - Which marker.
+ * @param {string} tag - The new tag ('' when turned off).
+ */
+function reportMarkerSetting(kind, tag) {
+  const { html, ok } = describeMarkerSetting(kind, tag);
+  if (ok) gmLine(html);
+  else gmWarning(html);
 }
 /**
  * Applies the dying/stable/dead marker to a token from synced save counts.
@@ -124,19 +129,17 @@ export function applyDeathSaveMarker(token, succ, fail) {
 export function syncDeathSavesNow(msg) {
   const s = state.HealthColors;
   if (!s.deathSavesOn) {
-    gmWhisper('Death Save Integration is currently off. Enable it first with !aura deathsaves on.');
+    gmLine(rich('deathSaves.isOff'));
     return;
   }
   if (!ownsArea('deathSaves')) {
-    gmWhisper(
-      `Death saves are handled by ${describeOwner('deathSaves')}, not HealthColors. Change it with !aura owner deathsaves HealthColors.`,
-    );
+    gmLine(rich('deathSaves.handledBy', { owner: describeOwner('deathSaves') }));
     return;
   }
 
   const selected = msg.selected || [];
   if (!selected.length) {
-    gmWhisper('Select token(s), then run !aura deathsaves sync.');
+    gmLine(rich('deathSaves.selectForSync'));
     return;
   }
 
@@ -174,9 +177,7 @@ export function syncDeathSavesNow(msg) {
     synced += 1;
   }
 
-  gmWhisper(
-    `Death-save sync queued: ${synced} PC character(s). Skipped ${skippedNpc} NPC(s) and ${skippedNoCharacter} unlinked/missing selection(s).`,
-  );
+  gmLine(rich('deathSaves.syncQueued', { synced, npcs: skippedNpc, unlinked: skippedNoCharacter }));
 }
 /**
  * Builds resolved success/failure counts from a character's watch snapshot.
@@ -332,23 +333,23 @@ export function handleDeathSaves(msg, parts) {
     case 'success':
       s.dsSuccessAttr = normalizeAttrName(arg, s.dsSuccessAttr);
       resetDeathSaveFieldStatus();
-      gmWhisper(`Death-save success attribute(s) set to "${escapeForChat(s.dsSuccessAttr)}".`);
+      gmLine(rich('deathSaves.successSet', { fields: s.dsSuccessAttr }));
       break;
     case 'failure':
       s.dsFailureAttr = normalizeAttrName(arg, s.dsFailureAttr);
       resetDeathSaveFieldStatus();
-      gmWhisper(`Death-save failure attribute(s) set to "${escapeForChat(s.dsFailureAttr)}".`);
+      gmLine(rich('deathSaves.failureSet', { fields: s.dsFailureAttr }));
       break;
     case 'dyingmarker':
       clearAllDeathSaveMarkers();
       s.dsDyingMarker = normalizeMarkerName(arg, s.dsDyingMarker);
-      gmWhisper(warnIfMarkerMissing('Dying', s.dsDyingMarker));
+      reportMarkerSetting('dying', s.dsDyingMarker);
       menuForceUpdate();
       break;
     case 'stablemarker':
       clearAllDeathSaveMarkers();
       s.dsStableMarker = normalizeMarkerName(arg, s.dsStableMarker);
-      gmWhisper(warnIfMarkerMissing('Stable', s.dsStableMarker));
+      reportMarkerSetting('stable', s.dsStableMarker);
       menuForceUpdate();
       break;
     case 'markers':
@@ -373,9 +374,7 @@ export function handleDeathSaves(msg, parts) {
       debugDeathSaves(msg);
       return false;
     default:
-      gmWhisper(
-        'Death Saves: use on, off, toggle, success &lt;attr,...&gt;, failure &lt;attr,...&gt;, dyingmarker &lt;marker&gt;, stablemarker &lt;marker&gt;, markers, attrs &lt;filter&gt;, watch [status|reset|off], watchstatus, sync, debug.',
-      );
+      gmLine(rich('deathSaves.usage'));
   }
   return true;
 }

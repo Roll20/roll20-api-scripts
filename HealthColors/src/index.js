@@ -5,12 +5,12 @@
 // Surok (https://app.roll20.net/users/335573/surok) and
 // MidNiteShadow7 (https://app.roll20.net/users/16506286/midniteshadow7).
 
-import { gmWhisper, makeBtn } from './chat.js';
-import { VERSION } from './constants.js';
+import { gmWhisper } from './chat.js';
 import { registerEventHandlers, updateToken } from './events.js';
-import { installHandout } from './handout.js';
+import { ensureHandoutIcons, installHandout } from './handout.js';
 import { checkInstall } from './install.js';
 import { ownersChanged } from './owners.js';
+import { announceReady } from './ready.js';
 
 /** The public API, as globalThis.HealthColors (camelCase and the legacy PascalCase names). */
 const publicApi = {
@@ -28,9 +28,9 @@ const publicApi = {
 globalThis.HealthColors = publicApi;
 
 on('ready', () => {
-  const settingsBtn = makeBtn('⚙ Settings', '!aura', 'width:auto;padding-left:6px;padding-right:6px');
-  gmWhisper(`<strong>Script Ready</strong> (v${VERSION})<br>${settingsBtn}`);
   checkInstall();
+  ensureHandoutIcons();
   installHandout();
   registerEventHandlers();
+  announceReady();
 });

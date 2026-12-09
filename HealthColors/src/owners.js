@@ -1,7 +1,8 @@
-import { gmWhisper } from './chat.js';
+import { gmLine } from './chat.js';
 import { SCRIPT_NAME } from './constants.js';
 import { installHandout } from './handout.js';
 import { handleToken } from './health.js';
+import { rich, tr } from './text.js';
 import { deepClone } from './utils.js';
 
 // HealthColors and DeathTracker 1.0+ can both do three things: death saves with the dying,
@@ -11,9 +12,9 @@ import { deepClone } from './utils.js';
 
 /** Areas both Mods can handle, with the words accepted for them in `!aura owner`. */
 export const OWNER_AREAS = {
-  deathSaves: { words: ['deathsaves', 'saves', 'markers'], label: 'Death saves &amp; 0 HP markers' },
-  colours: { words: ['colours', 'colors', 'colour', 'color', 'tint', 'aura'], label: 'Health colours' },
-  effects: { words: ['effects', 'fx'], label: 'Hurt &amp; heal effects' },
+  deathSaves: { words: ['deathsaves', 'saves', 'markers'] },
+  colours: { words: ['colours', 'colors', 'colour', 'color', 'tint', 'aura'] },
+  effects: { words: ['effects', 'fx'] },
 };
 /** Who can handle an area: one of the two Mods, or 'off' for neither. */
 export const OWNERS = ['HealthColors', 'DeathTracker', 'off'];
@@ -68,8 +69,8 @@ export function ownsArea(area) {
  */
 export function describeOwner(area) {
   const owner = getOwner(area);
-  if (owner === 'off') return 'Off';
-  if (owner === 'DeathTracker' && !deathTrackerInstalled()) return 'DeathTracker (not installed)';
+  if (owner === 'off') return tr('owners.off');
+  if (owner === 'DeathTracker' && !deathTrackerInstalled()) return tr('owners.notInstalled', { name: 'DeathTracker' });
   return owner;
 }
 /**
@@ -102,7 +103,7 @@ export function setOwnerFromChat(parts) {
     ? 'off'
     : OWNERS.find((o) => o.toLowerCase() === value);
   if (!area || !owner) {
-    gmWhisper('Use !aura owner &lt;deathsaves|colours|effects&gt; &lt;HealthColors|DeathTracker|off&gt;.');
+    gmLine(rich('owners.usage'));
     return false;
   }
   if (!state.ModOwners || typeof state.ModOwners !== 'object') state.ModOwners = {};

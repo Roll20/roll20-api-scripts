@@ -1,5 +1,5 @@
-import { gmWhisper, makeBtn } from './chat.js';
-import { COMMAND, SCRIPT_NAME } from './constants.js';
+import { buildButton, gmLine, gmWarning, playerError } from './chat.js';
+import { COMMAND } from './constants.js';
 import { handleDeathSaves } from './deathsaves.js';
 import { DEFAULTS } from './defaults.js';
 import {
@@ -10,6 +10,7 @@ import {
   whisperFxList,
 } from './fx.js';
 import { handoutLink, installHandout } from './handout.js';
+import { LOCALE_LABELS } from './i18n.js';
 import { checkInstall, runResetAllFlow } from './install.js';
 import { showMenu, showSettingsInGameChat } from './menu.js';
 import {
@@ -20,10 +21,11 @@ import {
   normalizeTrackName,
   normalizeYesNoOff,
 } from './normalize.js';
+import { ONE_CLICK_NORMALIZERS } from './oneclick.js';
 import { setOwnerFromChat } from './owners.js';
 import { manUpdate, menuForceUpdate, modeSwitch } from './refresh.js';
 import { normalizeShape } from './shapes.js';
-import { escapeForChat } from './utils.js';
+import { currentLocale, rich, tr } from './text.js';
 
 // `!aura <option>` words that map straight onto a state key, by kind of value.
 export const TOGGLES = {
@@ -65,6 +67,7 @@ export const SPECIAL_OPTIONS = [
   'RESET-ALL',
   'FORCEALL',
   'UPDATE',
+  'SET',
 ];
 /**
  * Returns true when an uppercase `!aura` option word is one HealthColors knows.
@@ -154,12 +157,10 @@ export function runAuraSpecialOption(option, parts, msg, s) {
     BAR: () => {
       if (/^[1-4]$/.test(parts[2] || '')) {
         s.auraBar = `bar${parts[2]}`;
-        gmWhisper(`Health bar set to ${s.auraBar}. Forcing sync...`);
+        gmLine(rich('commands.barSet', { bar: s.auraBar }));
         menuForceUpdate();
       } else {
-        gmWhisper(
-          `Invalid bar "${escapeForChat(parts[2] || '')}". Use !aura bar 1, 2, 3 or 4 (bar 4 needs Maximum Token Bubbles/Bars set to 4).`,
-        );
+        gmWarning(rich('commands.barInvalid', { bar: parts[2] || '' }));
       }
       return { handled: true, earlyReturn: false };
     },
@@ -191,17 +192,16 @@ export function runAuraSpecialOption(option, parts, msg, s) {
       return { handled: true, earlyReturn: true };
     },
     HANDOUT: () => {
-      const handout = installHandout();
-      gmWhisper(
-        handout
-          ? `Help handout rebuilt: ${makeBtn('Open', handoutLink(), 'width:auto;padding-left:6px;padding-right:6px')}`
-          : 'Could not create the help handout. See the API console.',
-      );
+      if (installHandout()) {
+        gmLine(`${rich('commands.handoutRebuilt')} ${buildButton(rich('buttons.open'), handoutLink())}`);
+      } else {
+        gmWarning(rich('commands.handoutFailed'));
+      }
       return { handled: true, earlyReturn: true };
     },
     RESET: () => {
       delete state.HealthColors;
-      gmWhisper('STATE RESET');
+      gmLine(rich('commands.stateReset'));
       checkInstall();
       return { handled: true, earlyReturn: false };
     },
@@ -222,6 +222,7 @@ export function runAuraSpecialOption(option, parts, msg, s) {
       manUpdate(msg);
       return { handled: true, earlyReturn: true };
     },
+    SET: () => ({ handled: true, earlyReturn: !setFromChat(parts, s) }),
   };
 
   const handler = handlers[option];
@@ -229,41 +230,90 @@ export function runAuraSpecialOption(option, parts, msg, s) {
 }
 /** Mapped options that change how the Aura 1 health ring looks, so tokens need repainting. */
 export const AURA_APPEARANCE_OPTIONS = new Set(['SIZE', 'A1SHAPE', 'OPACITY', 'LOCK']);
+/** Settings `!aura set` accepts, by lower-case name, from the One-Click option names. */
+function findSettingKey(word) {
+  const lower = String(word || '').toLowerCase();
+  return Object.keys(ONE_CLICK_NORMALIZERS).find((key) => key.toLowerCase() === lower);
+}
 /**
- * Processes incoming Roll20 chat messages to handle !aura commands.
- * GM-only: non-GMs receive an access-denied whisper.
- * Routes each subcommand (ON/OFF, BAR, TINT, PERC, PC, NPC, HEAL, HURT, LISTFX, HANDOUT, etc.)
- * to the appropriate state mutation then refreshes the menu. BAR validates 1–4,
- * whispers confirmation, and triggers immediate full sync. PALETTE also
- * triggers immediate full sync so existing tokens update right away.
- * When a setting changes, re-whispers the interactive menu to the GM.
- * Use `!aura settings` to post a read-only settings snapshot to public game chat.
+ * `!aura set <setting> <value>`: changes one setting by its One-Click option name, through
+ * the same checks as the One-Click dialog (so a bad value keeps the current one).
+ *
+ * @param {string[]} parts - Command parts.
+ * @param {object} s - HealthColors state object.
+ * @returns {boolean} True when a setting changed and the menu should be shown.
+ */
+export function setFromChat(parts, s) {
+  const key = findSettingKey(parts[2]);
+  const raw = parts.slice(3).join(' ').trim();
+  if (!parts[2] || !raw) {
+    gmLine(rich('commands.setUsage', { settings: 'language, showReadyMessage' }));
+    return false;
+  }
+  if (!key) {
+    gmWarning(rich('commands.setUnknown', { setting: parts[2] }));
+    return false;
+  }
+  s[key] = ONE_CLICK_NORMALIZERS[key](raw, s[key]);
+  if (key === 'language') {
+    gmLine(rich('commands.languageSet', { language: LOCALE_LABELS[currentLocale()] || currentLocale() }));
+  } else {
+    gmLine(rich('commands.setDone', { setting: key, value: String(s[key]) }));
+  }
+  if (key === 'auraTint') modeSwitch(s.auraTint);
+  else if (key !== 'language' && key !== 'showReadyMessage') menuForceUpdate();
+  return true;
+}
+/**
+ * Splits a chat message into `!aura` command parts, or returns null when it is not one.
+ *
+ * @param {object} msg - Roll20 chat message object.
+ * @returns {string[]|null} Parts, or null.
+ */
+function parseCommand(msg) {
+  if (msg.type !== 'api') return null;
+  const parts = String(msg.content || '')
+    .trim()
+    .split(/\s+/);
+  return parts[0].toLowerCase() === COMMAND ? parts : null;
+}
+/** Options that only show something, so they do not announce a token update. */
+const QUIET_OPTIONS = new Set(['MENU', 'LISTFX', 'HANDOUT', 'UPDATE', 'SETTINGS', 'SET', 'OWNER']);
+/**
+ * Runs one GM `!aura` option and re-shows the menu when a setting changed.
+ *
+ * @param {string} option - Uppercase option word.
+ * @param {string[]} parts - Command parts.
+ * @param {object} msg - Roll20 chat message object.
+ */
+function runOption(option, parts, msg) {
+  if (!QUIET_OPTIONS.has(option)) gmLine(rich('commands.updating'));
+  const s = state.HealthColors;
+  if (applyMappedAuraOption(option, parts, s)) {
+    // Aura 1 appearance settings are applied to tokens, so repaint them straight away.
+    if (AURA_APPEARANCE_OPTIONS.has(option) && !s.auraTint) menuForceUpdate();
+  } else if (runAuraSpecialOption(option, parts, msg, s).earlyReturn) {
+    return;
+  }
+  // Keep the handout's "Current settings" table in step with the change just made.
+  if (option !== 'MENU') installHandout();
+  showMenu();
+}
+/**
+ * Handles `!aura` chat commands. GM only: other players are told so. Each option changes
+ * a setting (then the menu is shown again), shows something, or runs a tool. Use
+ * `!aura settings` to post a read-only copy of the settings to game chat.
  *
  * @param {object} msg - Roll20 chat message object.
  */
 export function handleInput(msg) {
-  if (msg.type !== 'api') return;
-  const parts = String(msg.content || '')
-    .trim()
-    .split(/\s+/);
-  if (parts[0].toLowerCase() !== COMMAND) return;
-
-  const option = (parts[1] || 'MENU').toUpperCase();
-
+  const parts = parseCommand(msg);
+  if (!parts) return;
   if (!playerIsGM(msg.playerid)) {
-    const player = getObj('player', msg.playerid);
-    const name = String(player?.get('displayname') || msg.who || '')
-      .replace(/ \(GM\)$/, '')
-      .replaceAll('"', '');
-    sendChat(SCRIPT_NAME, `/w "${name}" you must be a GM to use this command!`, null, { noarchive: true });
+    playerError(msg.playerid, msg.who, rich('commands.notGm'));
     return;
   }
-
-  if (option !== 'DEATHSAVES' && !isKnownAuraOption(option)) {
-    gmWhisper(`Unknown option "${escapeForChat(parts[1])}". Type <strong>${COMMAND}</strong> for the menu.`);
-    return;
-  }
-
+  const option = (parts[1] || 'MENU').toUpperCase();
   if (option === 'DEATHSAVES') {
     if (handleDeathSaves(msg, parts)) {
       installHandout();
@@ -271,19 +321,9 @@ export function handleInput(msg) {
     }
     return;
   }
-
-  if (!['MENU', 'LISTFX', 'HANDOUT', 'UPDATE', 'SETTINGS'].includes(option)) gmWhisper('UPDATING TOKENS...');
-
-  const s = state.HealthColors;
-  if (applyMappedAuraOption(option, parts, s)) {
-    // Aura 1 appearance settings are applied to tokens, so repaint them straight away.
-    if (AURA_APPEARANCE_OPTIONS.has(option) && !s.auraTint) menuForceUpdate();
-  } else {
-    const result = runAuraSpecialOption(option, parts, msg, s);
-    if (result.earlyReturn) return;
+  if (!isKnownAuraOption(option)) {
+    gmWarning(rich('commands.unknown', { option: parts[1] }));
+    return;
   }
-
-  // Keep the handout's "Current settings" table in step with the change just made.
-  if (option !== 'MENU') installHandout();
-  showMenu();
+  runOption(option, parts, msg);
 }

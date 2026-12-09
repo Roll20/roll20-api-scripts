@@ -1,8 +1,9 @@
-import { gmWhisper } from './chat.js';
+import { buildLine, gmLine, gmWhisper } from './chat.js';
 import { SCRIPT_NAME } from './constants.js';
 import { clearAllDeathSaveMarkers } from './deathsaves.js';
 import { DEFAULTS } from './defaults.js';
 import { normalizeFxSetting } from './fx.js';
+import { normalizeLocale } from './i18n.js';
 import {
   normalizeAttrName,
   normalizeBarKey,
@@ -17,6 +18,7 @@ import {
 } from './normalize.js';
 import { menuForceUpdate, modeSwitch } from './refresh.js';
 import { normalizeShape } from './shapes.js';
+import { rich, tr } from './text.js';
 import { escapeForChat } from './utils.js';
 
 /**
@@ -60,6 +62,8 @@ export const ONE_CLICK_NORMALIZERS = {
   dsFailureAttr: normalizeAttrName,
   dsDyingMarker: normalizeMarkerName,
   dsStableMarker: normalizeMarkerName,
+  language: (value, current) => normalizeLocale(value) || current,
+  showReadyMessage: parseBooleanOption,
 };
 /**
  * Returns this script's One-Click options branch from Roll20's `globalconfig`, or null.
@@ -113,13 +117,13 @@ export function applyOneClickOptions() {
   s.globalconfigCache = { lastsaved };
 
   if (changed.length === 0) {
-    gmWhisper('One-Click options loaded: no settings changed.');
+    gmLine(rich('oneClick.none'));
     return true;
   }
   const lines = changed.map(
     ({ key, from, to }) => `${key}: ${escapeForChat(String(from))} → <strong>${escapeForChat(String(to))}</strong>`,
   );
-  gmWhisper(`Applied One-Click options:<br><div style="text-align:left">${lines.join('<br>')}</div>`);
+  gmWhisper(`${buildLine(rich('oneClick.applied'))}${lines.join('<br>')}`, tr('oneClick.title'));
   if (changed.some(({ key, to }) => key === 'deathSavesOn' && to === false)) clearAllDeathSaveMarkers();
   if (changed.some(({ key }) => key === 'auraTint')) {
     modeSwitch(s.auraTint);

@@ -1,4 +1,4 @@
-import { gmWhisper } from './chat.js';
+import { gmError, gmLine } from './chat.js';
 import { handleInput } from './commands.js';
 import { DEATH_SAVE_POLL_INTERVAL_MS } from './constants.js';
 import { isTruthyAttr } from './deathsave-fields.js';
@@ -7,6 +7,7 @@ import { getDeathSaveAttrKind, syncDeathSaveMarkersForCharacter } from './deaths
 import { handleToken } from './health.js';
 import { handleTokenChange, markAttrFire } from './observers.js';
 import { deathSavesActive } from './owners.js';
+import { rich, tr } from './text.js';
 import { deepClone, escapeForChat } from './utils.js';
 
 let deathSavePollTimer = null;
@@ -21,7 +22,7 @@ export function updateToken(obj, prev = {}) {
   if (obj?.get('type') === 'graphic') {
     handleToken(obj, prev || {});
   } else {
-    gmWhisper('Script sent non-Token to be updated!');
+    gmError(rich('commands.notToken'));
   }
 }
 /**
@@ -141,7 +142,7 @@ export function handleWatchedDeathsaveAttrChange(attr, prev, s) {
   const priorChecked = isTruthyAttr(priorValue);
   const nowChecked = isTruthyAttr(nowValue);
   const character = getObj('character', charId);
-  const charName = escapeForChat(character ? character.get('name') : `Unknown Character (${charId})`);
+  const charName = character ? character.get('name') : tr('common.unknownCharacter', { id: charId });
 
   whisperWatchedAttrDelta(watchEnabled, charName, attrName, priorExists, priorValue, nowValue);
 
@@ -155,7 +156,7 @@ export function handleWatchedDeathsaveAttrChange(attr, prev, s) {
  * Emits live watch chatter for a single watched death-save attribute delta.
  *
  * @param {boolean} watchEnabled - Whether live watch chat output is enabled.
- * @param {string} charName      - Escaped character name.
+ * @param {string} charName      - Character name (plain text).
  * @param {string} attrName      - Raw attribute name.
  * @param {boolean} priorExists  - Whether the attribute previously existed.
  * @param {string} priorValue    - Previous attribute value.
@@ -163,21 +164,18 @@ export function handleWatchedDeathsaveAttrChange(attr, prev, s) {
  */
 export function whisperWatchedAttrDelta(watchEnabled, charName, attrName, priorExists, priorValue, nowValue) {
   if (!watchEnabled) return;
-  const safeAttrName = escapeForChat(attrName);
+  const say = (key, vars) =>
+    gmLine(`<strong>${escapeForChat(charName)}:</strong> ${rich(`debug.watch.${key}`, { field: attrName, ...vars })}`);
   if (!priorExists || priorValue === '') {
-    if (nowValue !== '') {
-      gmWhisper(`<strong>${charName}:</strong> ${safeAttrName} new value registered "${escapeForChat(nowValue)}"`);
-    }
+    if (nowValue !== '') say('newValue', { value: nowValue });
     return;
   }
   if (priorValue === nowValue) return;
   if (nowValue === '') {
-    gmWhisper(`<strong>${charName}:</strong> ${safeAttrName} value cleared (was "${escapeForChat(priorValue)}")`);
+    say('cleared', { value: priorValue });
     return;
   }
-  gmWhisper(
-    `<strong>${charName}:</strong> ${safeAttrName} "${escapeForChat(priorValue)}" -> "${escapeForChat(nowValue)}"`,
-  );
+  say('changed', { from: priorValue, to: nowValue });
 }
 /**
  * Returns true when the character has at least one objects-layer token at 0 HP or lower.

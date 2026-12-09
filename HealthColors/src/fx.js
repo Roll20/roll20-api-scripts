@@ -1,5 +1,5 @@
 import { lookupUseBlood, lookupUseHeal } from './attributes.js';
-import { gmWhisper, makeBtn } from './chat.js';
+import { buildButton, buildLine, buildNote, buildTable, gmLine, gmWarning, gmWhisper } from './chat.js';
 import { SCRIPT_NAME } from './constants.js';
 import {
   BUILTIN_FX_COLORS,
@@ -13,6 +13,7 @@ import {
 } from './defaults.js';
 import { checkInstall } from './install.js';
 import { ownsArea } from './owners.js';
+import { rich, tr } from './text.js';
 import { deepClone, escapeForChat, hexToRgb, isHex6, randomInt } from './utils.js';
 
 /**
@@ -83,9 +84,7 @@ export function normalizeFxSetting(value, fallback, label, defaultValue) {
   if (raw.toUpperCase() === 'DEFAULT') return defaultValue;
   const choice = classifyFxValue(raw);
   if (!choice) {
-    gmWhisper(
-      `⚠ Unknown ${label} FX "${escapeForChat(raw)}". Use a hex colour (e.g. FDDC5C), a built-in effect such as glow-holy, or a custom FX name/id from <strong>!aura listfx</strong>. Keeping "${escapeForChat(fallback)}".`,
-    );
+    gmWarning(rich(label === 'heal' ? 'fx.unknownHeal' : 'fx.unknownHurt', { name: raw, current: fallback }));
     return fallback;
   }
   return choice.kind === 'colour' ? choice.hex : choice.name;
@@ -294,7 +293,7 @@ export function resetDefaultFxObjects() {
     /-Default(Hurt|Heal)/i.test(fx.get('name') || ''),
   );
   existing.forEach((fx) => fx.remove());
-  gmWhisper('Recreating Default Hurt/Heal FX');
+  gmLine(rich('fx.recreating'));
   checkInstall();
 }
 // Missing-FX warnings already whispered (keyed by source, character and name) so a bad
@@ -311,19 +310,20 @@ export const warnedMissingFx = new Set();
  */
 export function warnMissingFx(fxName, source, label, isHeal) {
   const key = `${source}|${label}|${fxName}`;
-  const who = label ? ` (character: "${escapeForChat(label)}")` : '';
   const isAttr = source === 'USEHEAL' || source === 'USEBLOOD';
+  const where = isAttr ? `the ${source} attribute on "${label}"` : `!aura ${source}`;
   log(
-    `${SCRIPT_NAME}: FX "${fxName}"${who} not found — check ${isAttr ? `the ${source} attribute` : `!aura ${source}`}.`,
+    `${SCRIPT_NAME}: effect "${fxName}" not found; check ${where}. Using the default ${isHeal ? 'heal' : 'hurt'} effect.`,
   );
   if (warnedMissingFx.has(key)) return;
   warnedMissingFx.add(key);
-  const fix = isAttr
-    ? `Fix the ${source} attribute on that character`
-    : `Fix it with <strong>!aura ${source} &lt;effect&gt;</strong> (see <strong>!aura listfx</strong>)`;
-  gmWhisper(
-    `FX "${escapeForChat(fxName)}"${who} not found. ${fix}. Falling back to the default ${isHeal ? 'heal' : 'hurt'} FX.`,
-  );
+  const messageKeys = {
+    heal: 'fx.missingHeal',
+    hurt: 'fx.missingHurt',
+    USEHEAL: 'fx.missingUseHeal',
+    USEBLOOD: 'fx.missingUseBlood',
+  };
+  gmWarning(rich(messageKeys[source], { name: fxName, character: label }));
 }
 /**
  * Builds the colour-burst choice for the shipped default heal/hurt particle FX.
@@ -460,25 +460,24 @@ export function whisperFxList() {
   const custom = (findObjs({ _type: 'custfx' }) || [])
     .slice()
     .sort((a, b) => String(a.get('name') || '').localeCompare(String(b.get('name') || '')));
-  const setBtnStyle =
-    'width:auto;min-width:48px;padding-left:6px;padding-right:6px;color:#fff;text-decoration:none;font-weight:bold';
   const rows = custom.map((fx) => {
-    const name = escapeForChat(String(fx.get('name') || '').trim() || '(unnamed)');
-    const setHeal = makeBtn('<span style="color:#fff">Heal</span>', `!aura heal ${fx.id}`, setBtnStyle);
-    const setHurt = makeBtn('<span style="color:#fff">Hurt</span>', `!aura hurt ${fx.id}`, setBtnStyle);
-    return `<tr><td style="padding:2px 4px;text-align:center;white-space:nowrap">${setHeal}${setHurt}</td><td style="padding:2px 4px;text-align:left"><strong>${name}</strong></td><td style="padding:2px 4px;text-align:left;font-size:8pt">${fx.id}</td></tr>`;
+    const name = escapeForChat(String(fx.get('name') || '').trim() || tr('common.unnamed'));
+    const buttons =
+      buildButton(rich('buttons.heal'), `!aura heal ${fx.id}`) +
+      buildButton(rich('buttons.hurt'), `!aura hurt ${fx.id}`);
+    return [buttons, `<strong>${name}</strong>`, `<span style="font-size:0.8em">${fx.id}</span>`];
   });
-  const th = 'padding:3px 4px;border-bottom:1px solid #2e5d78';
   const table = rows.length
-    ? `<table style="width:100%;border-collapse:collapse;border:1px solid #2e5d78;background:#d8eaf5;color:#111"><thead><tr><th style="${th};text-align:center">Set</th><th style="${th};text-align:left">Custom FX</th><th style="${th};text-align:left">Id</th></tr></thead><tbody>${rows.join('')}</tbody></table>`
-    : '<i>No custom FX found in this campaign (create them in the Effects menu).</i>';
+    ? buildTable([tr('fx.list.colSet'), tr('fx.list.colName'), tr('fx.list.colId')], rows)
+    : buildNote(rich('fx.list.empty'));
   const builtin = [
-    `<div style="text-align:left;margin-top:6px;font-size:9pt"><strong>Built-in effects</strong> are named <code>&lt;type&gt;-&lt;colour&gt;</code>, e.g. <code>glow-holy</code>, <code>explode-blood</code>.`,
-    `<br><strong>Types:</strong> ${BUILTIN_FX_TYPES.join(', ')}`,
-    `<br><strong>Colours:</strong> ${BUILTIN_FX_COLORS.join(', ')}`,
-    `<br>Set one with <code>!aura heal &lt;effect&gt;</code> or <code>!aura hurt &lt;effect&gt;</code>; a 6-digit hex colour recolours the default burst instead.</div>`,
-  ].join('');
-  gmWhisper(
-    `<strong>Heal / Hurt FX</strong><br><span style="font-weight:normal">Current: heal = <strong>${escapeForChat(state.HealthColors.HealFX)}</strong>, hurt = <strong>${escapeForChat(state.HealthColors.HurtFX)}</strong></span><br>${table}${builtin}`,
-  );
+    rich('fx.list.builtin'),
+    rich('fx.list.types', { list: BUILTIN_FX_TYPES.join(', ') }),
+    rich('fx.list.colours', { list: BUILTIN_FX_COLORS.join(', ') }),
+    rich('fx.list.howTo'),
+  ]
+    .map(buildNote)
+    .join('');
+  const current = rich('fx.list.current', { heal: state.HealthColors.HealFX, hurt: state.HealthColors.HurtFX });
+  gmWhisper(`${buildLine(current)}${table}${builtin}`, tr('fx.list.title'));
 }

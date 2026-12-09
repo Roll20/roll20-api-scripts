@@ -5,7 +5,7 @@
  * Name: HealthColors (One-Click: Aura/Tint HealthColors)
  * Script: HealthColors.js
  * Version: 2.6.0
- * Built: 2026-12-09T12:34:33.378Z
+ * Built: 2026-12-09T13:58:29.357Z
  */
 const HealthColorsMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HealthColorsMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'HealthColors';
   const VERSION = '2.6.0';
-  const UPDATED = '2026-12-09T12:34:33.378Z';
+  const UPDATED = '2026-12-09T13:58:29.357Z';
 
   /** State shape version: a different value wipes state.HealthColors on load. */
   const SCHEMA_VERSION = '1.1.0';
@@ -38,203 +38,38 @@ const HealthColorsMod = (() => {
   const HANDOUT_ICON_PATH = '/images/506991608/0og22VUV242thmX-8wy8wQ/';
   const HANDOUT_ICON = `https://files.d20.io${HANDOUT_ICON_PATH}thumb.webp`;
 
-  /**
-   * Sends a styled whisper message to the GM.
-   *
-   * @param {string} text - Message content (HTML allowed) to display in the message body.
-   */
-  function gmWhisper(text) {
-    const outerStyle = [
-      'width:100%',
-      'border-radius:4px',
-      'box-shadow:1px 1px 1px #707070',
-      'margin:0px auto',
-      'border:1px solid #000',
-      'overflow:hidden',
-    ].join(';');
-    const headerStyle = [
-      'background-color:#2e5d78',
-      'color:#fff',
-      'text-align:center',
-      'font-weight:bold',
-      'font-size:10pt',
-      'padding:4px 8px',
-      'letter-spacing:0.5px',
-    ].join(';');
-    const bodyStyle = [
-      'background-image:-webkit-linear-gradient(-45deg,#a7c7dc 0%,#85b2d3 100%)',
-      'color:#000',
-      'text-align:center',
-      'padding:3px 4px',
-    ].join(';');
-    sendChat(
-      SCRIPT_NAME,
-      `/w GM <div style='${outerStyle}'><div style='${headerStyle}'>${SCRIPT_NAME} v${VERSION}</div><div style='${bodyStyle}'>${text}</div></div>`,
-    );
-  }
-  /**
-   * Builds a styled Roll20 chat button anchor element.
-   *
-   * @param {string} label           - Button label text.
-   * @param {string} href            - Roll20 API command (e.g. '!aura on').
-   * @param {string} [extraStyle=''] - Additional inline CSS to append to the base style.
-   * @returns {string} An HTML anchor string ready for sendChat.
-   */
-  function makeBtn(label, href, extraStyle = '') {
-    const base = [
-      'padding-top:1px',
-      'text-align:center',
-      'font-size:9pt',
-      'width:48px',
-      'height:14px',
-      'border:1px solid black',
-      'margin:1px',
-      'background-color:#6FAEC7',
-      'border-radius:4px',
-      'box-shadow:1px 1px 1px #707070',
-    ].join(';');
-    return `<a style="${base};${extraStyle}" href="${href}">${label}</a>`;
-  }
+  // Colour palette for chat cards, the menu and the Help handout. The house layout (every
+  // MidNiteShadow7 Mod): dark slate backgrounds with light text, so everything reads the same in
+  // Roll20's light and dark themes; each Mod has its own accent and button colour
+  // (HealthColors: its long-standing steel blue).
+  const COLOR_HEADER_BG = '#1e2733';
+  const COLOR_HEADER_TEXT = '#eef3f8';
+  const COLOR_CARD_BG_TOP = '#33414f';
+  const COLOR_CARD_BG_BOTTOM = '#19212b';
+  const COLOR_BORDER = '#4f6276';
+  const COLOR_TEXT = '#e7edf3';
+  const COLOR_MUTED = '#a7b5c3';
+  const COLOR_ACCENT = '#76add6';
+  const COLOR_BUTTON_BG = '#2e6f96';
+  const COLOR_BUTTON_TEXT = '#ffffff';
+  const COLOR_BUTTON_ALT_BG = '#26303c';
+  const COLOR_BUTTON_ALT_BORDER = '#5d7186';
+  const COLOR_WARNING_BG = '#fef3c7';
+  const COLOR_WARNING_BORDER = '#92400e';
+  const COLOR_WARNING_TEXT = '#92400e';
+  const COLOR_ERROR_BG = '#fee2e2';
+  const COLOR_ERROR_BORDER = '#991b1b';
+  const COLOR_ERROR_TEXT = '#991b1b';
+  // A setting that is switched off: a secondary button with red-brown fill.
+  const COLOR_OFF_BG = '#5a2a2a';
+  const COLOR_OFF_BORDER = '#a84d4d';
 
-  /**
-   * Builds likely alias field names for a watched death-save attribute.
-   * This helps bridge naming differences across sheet versions (e.g. succ/success).
-   *
-   * @param {string} attrName - Raw configured attribute name.
-   * @returns {string[]} Lowercase unique candidate names.
-   */
-  function getDeathSaveAttrAliases(attrName) {
-    const base = String(attrName || '')
-      .trim()
-      .toLowerCase();
-    if (!base) return [];
-
-    const variants = new Set([base]);
-    const swapPairs = [
-      ['succ', 'success'],
-      ['success', 'succ'],
-      ['fail', 'failure'],
-      ['failure', 'fail'],
-    ];
-
-    for (const [fromWord, toWord] of swapPairs) {
-      if (base.includes(fromWord)) variants.add(base.replace(fromWord, toWord));
-    }
-
-    return [...variants].filter(Boolean);
-  }
-  /**
-   * Returns the expanded unique probe field set for watched attributes.
-   *
-   * @param {string[]} watched - Configured watched attribute names.
-   * @returns {string[]} Watched names plus alias candidates.
-   */
-  function getDeathSaveProbeFieldSet(watched) {
-    return [
-      ...new Set(
-        watched
-          .flatMap((name) => getDeathSaveAttrAliases(name))
-          .map((name) =>
-            String(name || '')
-              .trim()
-              .toLowerCase(),
-          )
-          .filter(Boolean),
-      ),
-    ];
-  }
-  /**
-   * Returns the probe candidates for configured fields that did not resolve from
-   * legacy attribute objects. When any alias of a configured field already resolved,
-   * every alias of that field is skipped. The game-wide field-name status cache then
-   * narrows the rest: names known 'bad' are never asked for (both getSheetItem and
-   * chat probes make Roll20 log an uncatchable sandbox error per unknown name), and
-   * once any alias of a field is known 'ok', only the known-good aliases are used.
-   *
-   * @param {string[]} watched - Configured watched attribute names.
-   * @param {object} snapshot  - Snapshot map built from legacy attribute objects.
-   * @param {object} status    - Game-wide field-name status map ('ok'|'bad').
-   * @returns {string[]} Unique alias names still requiring fallback resolution.
-   */
-  function getDeathSaveMissingProbeFields(watched, snapshot, status) {
-    const missing = [];
-    for (const name of watched) {
-      const aliases = getDeathSaveAttrAliases(name);
-      if (aliases.some((alias) => snapshot?.[alias]?.exists)) continue;
-      const usable = aliases.filter((alias) => status?.[alias] !== 'bad');
-      const known = usable.filter((alias) => status?.[alias] === 'ok');
-      missing.push(...(known.length ? known : usable));
-    }
-    return [...new Set(missing)];
-  }
-  /**
-   * Resolves the best available snapshot entry for a configured watched field.
-   * Prefers checked/truthy values when multiple alias candidates exist.
-   *
-   * @param {object} snapshot  - Snapshot map keyed by watched/probed names.
-   * @param {string} attrName  - Configured watched field name.
-   * @returns {{exists:boolean, value:string, source:string}} Resolved entry.
-   */
-  function resolveDeathSaveSnapshotEntry(snapshot, attrName) {
-    const candidates = getDeathSaveAttrAliases(attrName);
-    let first = null;
-
-    for (const candidate of candidates) {
-      const entry = snapshot?.[candidate];
-      if (!entry?.exists) continue;
-      const value = String(entry.value ?? '');
-      if (!first) first = { exists: true, value, source: candidate };
-      if (isTruthyAttr(value)) return { exists: true, value, source: candidate };
-    }
-
-    return (
-      first || {
-        exists: false,
-        value: '',
-        source: String(attrName || '')
-          .trim()
-          .toLowerCase(),
-      }
-    );
-  }
-  /**
-   * Interprets a single resolved death-save value as a ticked checkbox. Strict on
-   * purpose: only the known "checked" values count (the 2024 sheet returns 0/1, the
-   * 2014 sheet returns 0/"on"), plus any positive number. Crucially, anything that
-   * looks like an UNRESOLVED `@{}` reference (or other junk) counts as NOT ticked, so a
-   * field that fails to resolve can't inflate the count and wrongly trigger "dead".
-   *
-   * @param {string|number|undefined} value - Resolved attribute value.
-   * @returns {boolean} True only when the box is genuinely ticked.
-   */
-  function isTruthyAttr(value) {
-    const v = String(value ?? '')
-      .trim()
-      .toLowerCase();
-    if (v === '' || v.includes('@{') || v.includes('}')) return false;
-    if (['1', 'on', 'true', 'yes', 'checked'].includes(v)) return true;
-    const n = Number.parseFloat(v);
-    return Number.isFinite(n) && n > 0;
-  }
-  /**
-   * Counts death saves from a comma-separated, already-resolved value list. A single
-   * numeric value is treated as a counter (e.g. "2" → 2); otherwise each entry is a
-   * checkbox and the number of genuinely-ticked entries is returned. Unresolved `@{}`
-   * references and junk never count.
-   *
-   * @param {string} csv - Comma-separated resolved values from the chat parser.
-   * @returns {number} The death-save count.
-   */
-  function countDeathSaves(csv) {
-    const values = String(csv || '')
-      .split(',')
-      .map((v) => v.trim());
-    if (values.length === 1) {
-      const n = Number.parseInt(values[0], 10);
-      if (Number.isFinite(n)) return Math.max(0, n);
-    }
-    return values.reduce((acc, v) => acc + (isTruthyAttr(v) ? 1 : 0), 0);
-  }
+  const AUTHOR_LINKS = {
+    maintainer: {
+      name: 'MidNiteShadow7',
+      profile: 'https://app.roll20.net/users/16506286/midniteshadow7',
+    },
+  };
 
   /**
    * Default values written into `state.HealthColors` on first install or after a reset.
@@ -280,6 +115,8 @@ const HealthColorsMod = (() => {
    * @property {string}  dsDyingMarker  - Roll20 status marker for a dying PC at 0 HP (default 'skull'; for the D&D
    *                                      "Unconscious" condition marker use its exact tag from `!aura deathsaves markers`).
    * @property {string}  dsStableMarker - Roll20 status marker for a stable PC (3 successes) (default 'green').
+   * @property {string}  language       - Language for menus, messages and the Help handout (default 'en-US').
+   * @property {boolean} showReadyMessage - Whisper the GM a short ready card at each sandbox start (default false).
    */
   const DEFAULTS = {
     auraColorOn: true,
@@ -314,6 +151,8 @@ const HealthColorsMod = (() => {
     dsFailureAttr: 'deathsave_fail1,deathsave_fail2,deathsave_fail3',
     dsDyingMarker: 'skull',
     dsStableMarker: 'green',
+    language: 'en-US',
+    showReadyMessage: false,
   };
   const COLOR_PALETTES = {
     default: {
@@ -490,6 +329,607 @@ const HealthColorsMod = (() => {
   };
 
   /**
+   * Converts a health percentage (0–100+) to a hex color using the active palette.
+   * Values above 100% return blue; 0% uses dead; 1–100 interpolate low→mid→high.
+   *
+   * @param {number} pct - Health percentage.
+   * @returns {string} A 6-digit hex color string, e.g. '#FF0000'.
+   */
+  function percentToHex(pct) {
+    const normalizedPct = Math.max(0, Number(pct) || 0);
+    if (normalizedPct > 100) return '#0000ff';
+    const paletteName = state?.HealthColors?.colorPalette || 'default';
+    const { high, mid, low, dead } = COLOR_PALETTES[paletteName] || COLOR_PALETTES.default;
+    const rgbToHex = (rgb) =>
+      // eslint-disable-next-line no-bitwise
+      `#${((1 << 24) + (rgb[0] << 16) + (rgb[1] << 8) + rgb[2]).toString(16).slice(1)}`;
+
+    if (normalizedPct === 0) {
+      return rgbToHex(dead);
+    }
+
+    const t = normalizedPct >= 50 ? (normalizedPct - 50) / 50 : normalizedPct / 50;
+    const from = normalizedPct >= 50 ? mid : low;
+    const to = normalizedPct >= 50 ? high : mid;
+    const r = Math.round(from[0] + (to[0] - from[0]) * t);
+    const g = Math.round(from[1] + (to[1] - from[1]) * t);
+    const b = Math.round(from[2] + (to[2] - from[2]) * t);
+    return rgbToHex([r, g, b]);
+  }
+  /**
+   * Parses a hex color string into an RGBA array suitable for Roll20 FX definitions.
+   * Returns [0,0,0,0] when the input is invalid.
+   *
+   * @param {string} hex - Hex color string with or without leading '#'.
+   * @returns {number[]} Array of [r, g, b, a] where a is always 1.0 on success.
+   */
+  function hexToRgb(hex) {
+    const cleanHex = (hex || '').replace('#', '').trim();
+    const parts = /^([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$/.exec(cleanHex);
+    if (parts) {
+      const rgb = parts.slice(1).map((d) => Number.parseInt(d, 16));
+      rgb.push(1);
+      return rgb;
+    }
+    // Log invalid hex attempts if they appear non-empty
+    if (cleanHex) log(`${SCRIPT_NAME}: hexToRgb received invalid hex: "${hex}"`);
+    return [0, 0, 0, 0];
+  }
+  /**
+   * Returns a random integer between min and max inclusive.
+   *
+   * @param {number} min - Lower bound (inclusive).
+   * @param {number} max - Upper bound (inclusive).
+   * @returns {number} Random integer in [min, max].
+   */
+  function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min; // NOSONAR — cosmetic FX variance, not security-sensitive
+  }
+  /**
+   * Creates a plain-object snapshot of a Roll20 API object or any serialisable value.
+   * Uses JSON round-trip rather than structuredClone so that Roll20 proxy objects have
+   * their toJSON() method called, producing a plain object whose properties are
+   * accessible directly (e.g. prev.bar1_value) rather than through .get().
+   *
+   * @param {object} obj - Roll20 API object or plain object to snapshot.
+   * @returns {object} Plain object deep copy.
+   */
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj)); // NOSONAR — intentional: triggers Roll20 proxy toJSON()
+  }
+  /**
+   * Returns true when the value is a 6-digit hex colour, with or without a leading '#'.
+   *
+   * @param {string} value - Candidate value.
+   * @returns {boolean} True for a 6-digit hex colour.
+   */
+  function isHex6(value) {
+    return /^#?[0-9A-Fa-f]{6}$/.test(
+      String(value ?? '')
+        .trim()
+        .replace('#', ''),
+    );
+  }
+  /**
+   * Escapes text for safe display in a chat whisper. Converts HTML-significant and
+   * Roll20-parser-significant characters to HTML entities so arbitrary sheet content
+   * (attribute names/values that contain `@{}`, `%{}`, `[[ ]]`, `?{}`, `#macro`, etc.)
+   * is shown literally instead of being executed — which would emit "Unable to find
+   * ability …" / roll SyntaxError noise. Use for any sheet/marker-derived debug output.
+   *
+   * @param {string|number|undefined} text - Raw text to display.
+   * @returns {string} Entity-escaped, display-safe text.
+   */
+  function escapeForChat(text) {
+    const entities = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '[': '&#91;',
+      ']': '&#93;',
+      '{': '&#123;',
+      '}': '&#125;',
+      '@': '&#64;',
+      '%': '&#37;',
+      '?': '&#63;',
+      '#': '&#35;',
+      '|': '&#124;',
+      '`': '&#96;',
+      '~': '&#126;',
+    };
+    // Single pass: each source char is replaced once, so the inserted entities (which
+    // themselves contain '&' and '#') are not re-escaped.
+    return String(text ?? '').replace(/[&<>[\]{}@%?#|`~]/g, (ch) => entities[ch]);
+  }
+
+  /**
+   * Escapes text for HTML (handouts, attribute values and button labels).
+   *
+   * @param {*} text - Value to escape.
+   * @returns {string} HTML-safe text.
+   */
+  function escapeHtml(text) {
+    return String(text ?? '').replaceAll(
+      /[&<>"']/g,
+      (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
+    );
+  }
+
+  /**
+   * Makes text safe inside a Roll20 query (?{…}): drops the characters that end or split it.
+   *
+   * @param {*} text - Text.
+   * @returns {string} Query-safe text.
+   */
+  function queryText(text) {
+    return String(text ?? '')
+      .replaceAll(/[|,{}]/g, ' ')
+      .replaceAll(/\s+/g, ' ')
+      .trim();
+  }
+
+  // Chat cards, one-line messages and buttons in the house style shared by
+  // MidNiteShadow7's Mods (see GMEyesOnly src/chat.js).
+
+  const CHAT_CARD_STYLE = [
+    'width:100%',
+    'border-radius:4px',
+    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
+    'text-align:left',
+    'margin:2px auto',
+    `border:1px solid ${COLOR_BORDER}`,
+    `color:${COLOR_TEXT}`,
+    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
+    `background-color:${COLOR_CARD_BG_BOTTOM}`,
+    'overflow:hidden',
+  ].join(';');
+
+  const CHAT_HEADER_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_HEADER_TEXT}`,
+    'padding:4px 8px',
+    `border-bottom:2px solid ${COLOR_ACCENT}`,
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'font-size:1.05em',
+    'text-align:center',
+    'letter-spacing:0.05em',
+  ].join(';');
+
+  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
+
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message: a small box with its own background and text colour, so it reads
+  // the same in Roll20's light and dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
+  // How a button sits in a line of text, and how it fills a cell of a button grid.
+  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+
+  const BUTTON_STYLE = [
+    `background:${COLOR_BUTTON_BG}`,
+    `color:${COLOR_BUTTON_TEXT}`,
+    // Same width of border as the secondary button, so both are the same height.
+    `border:1px solid ${COLOR_BUTTON_BG}`,
+    'padding:2px 7px',
+    'border-radius:3px',
+    'text-decoration:none',
+    'font-size:0.9em',
+    BUTTON_INLINE_LAYOUT,
+  ].join(';');
+
+  const BUTTON_SECONDARY_STYLE = [
+    `background:${COLOR_BUTTON_ALT_BG}`,
+    `color:${COLOR_TEXT}`,
+    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
+    'padding:2px 7px',
+    'border-radius:3px',
+    'text-decoration:none',
+    'font-size:0.9em',
+    BUTTON_INLINE_LAYOUT,
+  ].join(';');
+
+  const SECTION_LABEL_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_ACCENT}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'padding:2px 8px',
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'letter-spacing:0.05em',
+    'margin:8px 0 3px 0',
+  ].join(';');
+
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  const BOX_STYLE = 'padding:4px 8px;border-radius:4px;font-size:0.95em';
+  const WARNING_STYLE = `background:${COLOR_WARNING_BG};color:${COLOR_WARNING_TEXT};border:1px solid ${COLOR_WARNING_BORDER};${BOX_STYLE}`;
+  const ERROR_STYLE = `background:${COLOR_ERROR_BG};color:${COLOR_ERROR_TEXT};border:1px solid ${COLOR_ERROR_BORDER};${BOX_STYLE}`;
+
+  /**
+   * Sends HTML to every GM, without archiving it.
+   *
+   * @param {string} html Message HTML.
+   */
+  function toGm(html) {
+    sendChat(SCRIPT_NAME, `/w gm ${html}`, null, { noarchive: true });
+  }
+
+  /**
+   * Adds extra CSS and a hover title to a button style.
+   *
+   * @param {string} base Base CSS.
+   * @param {string} extraStyle More CSS ('' for none).
+   * @param {string} title Hover text ('' for none).
+   * @returns {{style: string, tip: string}} CSS and title attribute.
+   */
+  function buttonParts(base, extraStyle, title) {
+    return {
+      style: extraStyle ? `${base};${extraStyle}` : base,
+      tip: title ? ` title="${escapeHtml(title)}"` : '',
+    };
+  }
+
+  /**
+   * Builds a styled chat card: a header with the Mod's icon and a title, then the body.
+   *
+   * @param {string} title Header text (escaped here).
+   * @param {string} body Body HTML (trusted).
+   * @returns {string} HTML string.
+   */
+  function buildCard(title, body) {
+    const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
+    return [
+      `<div style="${CHAT_CARD_STYLE}">`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
+      '</div>',
+    ].join('');
+  }
+
+  /**
+   * Sends the GM a card. Part of the public API (HealthColors.gmWhisper / GMW).
+   *
+   * @param {string|string[]} body Body HTML (trusted).
+   * @param {string} [title] Header text; the Mod's name when omitted.
+   */
+  function gmWhisper(body, title = SCRIPT_NAME) {
+    toGm(buildCard(title, Array.isArray(body) ? body.join('') : body));
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours, for a line that does not
+   * need a whole card.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} [extraStyle=''] More CSS.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html, extraStyle = '') {
+    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+    return `<div style="${style}">${html}</div>`;
+  }
+
+  /**
+   * Sends the GM a one-line message.
+   *
+   * @param {string} html Trusted HTML.
+   */
+  function gmLine(html) {
+    toGm(buildLine(html));
+  }
+
+  /**
+   * Sends the GM a warning: a light amber box with dark text.
+   *
+   * @param {string} html Trusted HTML.
+   */
+  function gmWarning(html) {
+    toGm(`<div style="${WARNING_STYLE}">⚠ ${html}</div>`);
+  }
+
+  /**
+   * Sends the GM an error: a light red box with dark text, and how to fix it.
+   *
+   * @param {string} html What went wrong (trusted HTML).
+   * @param {string} [hintHtml] How to fix it (trusted HTML).
+   */
+  function gmError(html, hintHtml = '') {
+    const hint = hintHtml ? `<div style="margin-top:3px;font-size:0.9em">${hintHtml}</div>` : '';
+    toGm(`<div style="${ERROR_STYLE}"><strong>${html}</strong>${hint}</div>`);
+  }
+
+  /**
+   * Sends a player an error whispered to their quoted display name.
+   *
+   * @param {string} playerId Roll20 player id.
+   * @param {string} fallbackName Name from the chat message, used when the player is not found.
+   * @param {string} html What went wrong (trusted HTML).
+   */
+  function playerError(playerId, fallbackName, html) {
+    const player = getObj('player', playerId);
+    const name = String(player?.get('displayname') || fallbackName || '')
+      .replace(/ \(GM\)$/, '')
+      .replaceAll('"', '');
+    sendChat(SCRIPT_NAME, `/w "${name}" <div style="${ERROR_STYLE}">${html}</div>`, null, { noarchive: true });
+  }
+
+  /**
+   * Builds a primary action button.
+   *
+   * @param {string} labelHtml Button label (trusted HTML).
+   * @param {string} command Chat command or URL the button runs.
+   * @param {string} [extraStyle=''] More CSS.
+   * @param {string} [title=''] Hover text.
+   * @returns {string} HTML anchor.
+   */
+  function buildButton(labelHtml, command, extraStyle = '', title = '') {
+    const { style, tip } = buttonParts(BUTTON_STYLE, extraStyle, title);
+    return `<a href="${escapeHtml(command)}" style="${style}"${tip}>${labelHtml}</a>`;
+  }
+
+  /**
+   * Builds a secondary action button: dark, with a border, the same height.
+   *
+   * @param {string} labelHtml Button label (trusted HTML).
+   * @param {string} command Chat command or URL the button runs.
+   * @param {string} [extraStyle=''] More CSS.
+   * @param {string} [title=''] Hover text.
+   * @returns {string} HTML anchor.
+   */
+  function buildSecondaryButton(labelHtml, command, extraStyle = '', title = '') {
+    const { style, tip } = buttonParts(BUTTON_SECONDARY_STYLE, extraStyle, title);
+    return `<a href="${escapeHtml(command)}" style="${style}"${tip}>${labelHtml}</a>`;
+  }
+
+  /**
+   * Builds a read-only value in the shape of a secondary button (for the posted settings).
+   *
+   * @param {string} labelHtml Text (trusted HTML).
+   * @param {string} [extraStyle=''] More CSS.
+   * @param {string} [title=''] Hover text.
+   * @returns {string} HTML span.
+   */
+  function buildPill(labelHtml, extraStyle = '', title = '') {
+    const { style, tip } = buttonParts(BUTTON_SECONDARY_STYLE, extraStyle, title);
+    return `<span style="${style}"${tip}>${labelHtml}</span>`;
+  }
+
+  /**
+   * Lays buttons out in equal columns, each button filling its cell. A button left over on
+   * the last row takes the whole row.
+   *
+   * @param {string[]} buttons Button HTML; empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) return '';
+    const width = Math.floor(100 / columns);
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
+      const cellWidth = span ? 100 : width;
+      const cells = row.map((button) => {
+        const filled = button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT);
+        return `<td${span} style="width:${cellWidth}%;padding:2px">${filled}</td>`;
+      });
+      rows.push(`<tr>${cells.join('')}</tr>`);
+    }
+    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} html Text (trusted HTML).
+   * @returns {string} HTML string.
+   */
+  function buildNote(html) {
+    return `<div style="${NOTE_STYLE}">${html}</div>`;
+  }
+
+  /**
+   * Builds a section label.
+   *
+   * @param {string} text Label text (escaped here).
+   * @returns {string} HTML string.
+   */
+  function buildSectionLabel(text) {
+    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  const TABLE_STYLE = `width:100%;border-collapse:collapse;margin:3px 0;color:${COLOR_TEXT};background:${COLOR_CARD_BG_BOTTOM}`;
+  const TH_STYLE = `padding:2px 4px;text-align:left;background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER}`;
+  const TD_STYLE = `padding:2px 4px;vertical-align:middle;border-bottom:1px solid ${COLOR_BORDER}`;
+
+  /**
+   * Builds a small table for a chat card.
+   *
+   * @param {string[]} headers Column headings (escaped here).
+   * @param {string[][]} rows Cell HTML (trusted).
+   * @returns {string} HTML string.
+   */
+  function buildTable(headers, rows) {
+    const head = headers.map((h) => `<th style="${TH_STYLE}">${escapeHtml(h)}</th>`).join('');
+    const body = rows
+      .map((cells) => `<tr>${cells.map((c) => `<td style="${TD_STYLE}">${c}</td>`).join('')}</tr>`)
+      .join('');
+    return `<table style="${TABLE_STYLE}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  /**
+   * Builds a label and value row for a menu.
+   *
+   * @param {string} label Label text (escaped here).
+   * @param {string} valueHtml Value or controls (trusted HTML).
+   * @returns {string} HTML string.
+   */
+  function buildRow(label, valueHtml) {
+    return [
+      '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+      `<td style="text-align:right;white-space:nowrap;vertical-align:middle">${valueHtml}</td>`,
+      '</tr></table>',
+    ].join('');
+  }
+
+  /**
+   * Builds likely alias field names for a watched death-save attribute.
+   * This helps bridge naming differences across sheet versions (e.g. succ/success).
+   *
+   * @param {string} attrName - Raw configured attribute name.
+   * @returns {string[]} Lowercase unique candidate names.
+   */
+  function getDeathSaveAttrAliases(attrName) {
+    const base = String(attrName || '')
+      .trim()
+      .toLowerCase();
+    if (!base) return [];
+
+    const variants = new Set([base]);
+    const swapPairs = [
+      ['succ', 'success'],
+      ['success', 'succ'],
+      ['fail', 'failure'],
+      ['failure', 'fail'],
+    ];
+
+    for (const [fromWord, toWord] of swapPairs) {
+      if (base.includes(fromWord)) variants.add(base.replace(fromWord, toWord));
+    }
+
+    return [...variants].filter(Boolean);
+  }
+  /**
+   * Returns the expanded unique probe field set for watched attributes.
+   *
+   * @param {string[]} watched - Configured watched attribute names.
+   * @returns {string[]} Watched names plus alias candidates.
+   */
+  function getDeathSaveProbeFieldSet(watched) {
+    return [
+      ...new Set(
+        watched
+          .flatMap((name) => getDeathSaveAttrAliases(name))
+          .map((name) =>
+            String(name || '')
+              .trim()
+              .toLowerCase(),
+          )
+          .filter(Boolean),
+      ),
+    ];
+  }
+  /**
+   * Returns the probe candidates for configured fields that did not resolve from
+   * legacy attribute objects. When any alias of a configured field already resolved,
+   * every alias of that field is skipped. The game-wide field-name status cache then
+   * narrows the rest: names known 'bad' are never asked for (both getSheetItem and
+   * chat probes make Roll20 log an uncatchable sandbox error per unknown name), and
+   * once any alias of a field is known 'ok', only the known-good aliases are used.
+   *
+   * @param {string[]} watched - Configured watched attribute names.
+   * @param {object} snapshot  - Snapshot map built from legacy attribute objects.
+   * @param {object} status    - Game-wide field-name status map ('ok'|'bad').
+   * @returns {string[]} Unique alias names still requiring fallback resolution.
+   */
+  function getDeathSaveMissingProbeFields(watched, snapshot, status) {
+    const missing = [];
+    for (const name of watched) {
+      const aliases = getDeathSaveAttrAliases(name);
+      if (aliases.some((alias) => snapshot?.[alias]?.exists)) continue;
+      const usable = aliases.filter((alias) => status?.[alias] !== 'bad');
+      const known = usable.filter((alias) => status?.[alias] === 'ok');
+      missing.push(...(known.length ? known : usable));
+    }
+    return [...new Set(missing)];
+  }
+  /**
+   * Resolves the best available snapshot entry for a configured watched field.
+   * Prefers checked/truthy values when multiple alias candidates exist.
+   *
+   * @param {object} snapshot  - Snapshot map keyed by watched/probed names.
+   * @param {string} attrName  - Configured watched field name.
+   * @returns {{exists:boolean, value:string, source:string}} Resolved entry.
+   */
+  function resolveDeathSaveSnapshotEntry(snapshot, attrName) {
+    const candidates = getDeathSaveAttrAliases(attrName);
+    let first = null;
+
+    for (const candidate of candidates) {
+      const entry = snapshot?.[candidate];
+      if (!entry?.exists) continue;
+      const value = String(entry.value ?? '');
+      if (!first) first = { exists: true, value, source: candidate };
+      if (isTruthyAttr(value)) return { exists: true, value, source: candidate };
+    }
+
+    return (
+      first || {
+        exists: false,
+        value: '',
+        source: String(attrName || '')
+          .trim()
+          .toLowerCase(),
+      }
+    );
+  }
+  /**
+   * Interprets a single resolved death-save value as a ticked checkbox. Strict on
+   * purpose: only the known "checked" values count (the 2024 sheet returns 0/1, the
+   * 2014 sheet returns 0/"on"), plus any positive number. Crucially, anything that
+   * looks like an UNRESOLVED `@{}` reference (or other junk) counts as NOT ticked, so a
+   * field that fails to resolve can't inflate the count and wrongly trigger "dead".
+   *
+   * @param {string|number|undefined} value - Resolved attribute value.
+   * @returns {boolean} True only when the box is genuinely ticked.
+   */
+  function isTruthyAttr(value) {
+    const v = String(value ?? '')
+      .trim()
+      .toLowerCase();
+    if (v === '' || v.includes('@{') || v.includes('}')) return false;
+    if (['1', 'on', 'true', 'yes', 'checked'].includes(v)) return true;
+    const n = Number.parseFloat(v);
+    return Number.isFinite(n) && n > 0;
+  }
+  /**
+   * Counts death saves from a comma-separated, already-resolved value list. A single
+   * numeric value is treated as a counter (e.g. "2" → 2); otherwise each entry is a
+   * checkbox and the number of genuinely-ticked entries is returned. Unresolved `@{}`
+   * references and junk never count.
+   *
+   * @param {string} csv - Comma-separated resolved values from the chat parser.
+   * @returns {number} The death-save count.
+   */
+  function countDeathSaves(csv) {
+    const values = String(csv || '')
+      .split(',')
+      .map((v) => v.trim());
+    if (values.length === 1) {
+      const n = Number.parseInt(values[0], 10);
+      if (Number.isFinite(n)) return Math.max(0, n);
+    }
+    return values.reduce((acc, v) => acc + (isTruthyAttr(v) ? 1 : 0), 0);
+  }
+
+  /**
    * Normalizes a 6-digit hex color string (without '#').
    * Returns fallback when input is invalid.
    *
@@ -631,118 +1071,1031 @@ const HealthColorsMod = (() => {
     return /^bar[1-4]$/.test(bar) ? bar : fallback;
   }
 
-  /**
-   * Converts a health percentage (0–100+) to a hex color using the active palette.
-   * Values above 100% return blue; 0% uses dead; 1–100 interpolate low→mid→high.
-   *
-   * @param {number} pct - Health percentage.
-   * @returns {string} A 6-digit hex color string, e.g. '#FF0000'.
-   */
-  function percentToHex(pct) {
-    const normalizedPct = Math.max(0, Number(pct) || 0);
-    if (normalizedPct > 100) return '#0000ff';
-    const paletteName = state?.HealthColors?.colorPalette || 'default';
-    const { high, mid, low, dead } = COLOR_PALETTES[paletteName] || COLOR_PALETTES.default;
-    const rgbToHex = (rgb) =>
-      // eslint-disable-next-line no-bitwise
-      `#${((1 << 24) + (rgb[0] << 16) + (rgb[1] << 8) + rgb[2]).toString(16).slice(1)}`;
+  // Placeholder until translated.
+  var localeAf = {};
 
-    if (normalizedPct === 0) {
-      return rgbToHex(dead);
+  // Placeholder until translated.
+  var localeCa = {};
+
+  // Placeholder until translated.
+  var localeZhTW = {};
+
+  // Placeholder until translated.
+  var localeCs = {};
+
+  // Placeholder until translated.
+  var localeDa = {};
+
+  // Placeholder until translated.
+  var localeNl = {};
+
+  // HealthColors text in English: the source for every other language.
+  // {name} placeholders, **bold** marks, !aura commands and --flags must stay as they are.
+  // prompts.* are Roll20 query labels: no | , { or } in them.
+
+  var localeEnUS = {
+    common: {
+      yes: 'Yes',
+      no: 'No',
+      off: 'Off',
+      none: 'none',
+      on: 'on',
+      unnamedToken: '(unnamed token)',
+      unnamed: '(unnamed)',
+      any: '(any)',
+      missing: '(missing)',
+      notFound: '(not found)',
+      noneConfigured: '(none configured)',
+      characterNotFound: '(character not found)',
+      unknownCharacter: 'Unknown character ({id})',
+      fields: '{count} fields',
+      tint: 'Tint',
+      aura1: 'Aura 1',
+      redX: 'Red X',
+    },
+    welcome: {
+      body: '**HealthColors {version}** is ready. It colours tokens by health as their HP changes. Open the menu to choose the health bar, aura or tint and who handles what with DeathTracker.',
+    },
+    ready: {
+      body: '**HealthColors {version}** is ready.',
+      hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in the menu.',
+    },
+    buttons: {
+      menu: 'Menu',
+      help: 'Help',
+      hideReady: 'Hide at load',
+      refreshAll: 'Refresh All',
+      updateSelected: 'Update Selected',
+      postSettings: 'Post Settings',
+      openHelp: 'Open Help',
+      rebuildHelp: 'Rebuild Help',
+      listFx: 'List FX',
+      syncSelected: 'Sync Selected',
+      markers: 'Markers',
+      heal: 'Heal',
+      hurt: 'Hurt',
+      dying: 'Dying',
+      stable: 'Stable',
+      open: 'Open',
+    },
+    tips: {
+      updateSelected: 'Re-colour the selected tokens now',
+      refreshAll: 'Re-colour every token on the page',
+      postSettings: 'Post a read-only copy of these settings to game chat',
+      tint: 'Switch between the Aura 1 ring and the token tint',
+      perc: '0 = never, 100 = always',
+      names: 'Yes = always show, No = always hide, Off = leave the token setting alone',
+    },
+    prompts: {
+      healthBar: 'Health bar',
+      palette: 'Palette',
+      pcPercent: 'PC percent',
+      npcPercent: 'NPC percent',
+      setting: 'Setting',
+      radius: 'Radius in page units',
+      shape: 'Shape',
+      opacity: 'Opacity % (1-100)',
+      healFx: 'Heal effect (hex colour or effect name or default)',
+      hurtFx: 'Hurt effect (hex colour or effect name or default)',
+      deathSound: 'Jukebox track or None',
+      successFields: 'Success fields separated by commas',
+      failureFields: 'Failure fields separated by commas',
+      dyingMarker: 'Dying marker',
+      stableMarker: 'Stable marker',
+      colour: 'Colour (6-digit hex)',
+      language: 'Language',
+      ownerDeathSaves: 'Death saves and 0 HP markers',
+      ownerColours: 'Health colours',
+      ownerEffects: 'Hurt and heal effects',
+    },
+    menu: {
+      title: 'HealthColors',
+      snapshotTitle: 'HealthColors settings',
+      sections: {
+        owners: 'Who handles what',
+        general: 'General',
+        tracking: 'Tracking and markers',
+        names: 'Nameplates',
+        aura: 'Aura 1 ring',
+        fx: 'Effects and sound',
+        deathSaves: 'Death Save Integration',
+        reference: 'Reference values (not applied)',
+      },
+      rows: {
+        enabled: 'Enabled',
+        healthBar: 'Health bar',
+        colourWith: 'Colour with',
+        palette: 'Palette',
+        showAtOrBelow: 'Show at or below HP %',
+        percValue: 'PC {pc} / NPC {npc}',
+        oneOff: 'Track unlinked tokens',
+        trackPcNpc: 'Track PCs / NPCs',
+        deadPcNpc: 'Dead marker PCs / NPCs',
+        pcs: 'PCs',
+        npcs: 'NPCs',
+        gmSees: 'GM sees',
+        playersSee: 'Players see',
+        radius: 'Radius (units)',
+        shape: 'Shape',
+        opacity: 'Opacity %',
+        lock: 'Lock for players',
+        fx: 'Heal / hurt FX',
+        healFx: 'Heal effect',
+        hurtFx: 'Hurt effect',
+        deathSound: 'Death sound',
+        fxList: 'Effect list',
+        successFields: 'Success fields',
+        failureFields: 'Failure fields',
+        dyingStable: 'Dying / stable marker',
+        deadMarker: 'Dead marker',
+        tools: 'Tools',
+        aura1Colour: 'Aura 1 colour',
+        aura2RadiusShape: 'Aura 2 radius / shape',
+        aura2Colour: 'Aura 2 colour',
+        language: 'Language',
+        showReady: 'Ready message at load',
+      },
+      notes: {
+        ownersShared: 'Shared with DeathTracker: changing these here changes them there too.',
+        ownersAlone: 'DeathTracker is not installed, so HealthColors handles these unless set to Off.',
+        tintOn: 'Tint mode is on: these apply when you switch back to Aura 1.',
+        deathSavesElsewhere: 'Death saves and 0 HP markers are handled by {owner}, so these settings are not used.',
+        sandbox: 'Beacon sheets need Mod Script Sandbox v{version} for live death-save syncing (this game: {sandbox}).',
+      },
+    },
+    owners: {
+      areas: {
+        deathSaves: 'Death saves and 0 HP markers',
+        colours: 'Health colours',
+        effects: 'Hurt and heal effects',
+      },
+      off: 'Off',
+      notInstalled: '{name} (not installed)',
+      usage: 'Use **!aura owner <deathsaves|colours|effects> <HealthColors|DeathTracker|off>**.',
+    },
+    commands: {
+      notGm: 'You must be a GM to use this command.',
+      unknown: 'Unknown option "{option}". Type **!aura** for the menu.',
+      updating: 'Updating tokens…',
+      barSet: 'Health bar set to {bar}. Refreshing every token…',
+      barInvalid:
+        'Invalid bar "{bar}". Use **!aura bar 1**, 2, 3 or 4 (bar 4 needs Maximum Token Bubbles/Bars set to 4).',
+      handoutRebuilt: 'Help handout rebuilt.',
+      handoutFailed: 'Could not create the Help handout. See the API console.',
+      stateReset: 'All settings are back to their defaults.',
+      notToken: 'A script asked HealthColors to update something that is not a token.',
+      setUsage: 'Use **!aura set <setting> <value>**. Settings: {settings}.',
+      setUnknown: 'Unknown setting "{setting}".',
+      setDone: '{setting} is now {value}.',
+      languageSet: 'HealthColors now speaks {language}.',
+    },
+    refresh: {
+      start: 'Refreshing {count} tokens…',
+      done: 'Finished refreshing tokens.',
+      selectFirst: 'Select one or more tokens first, then press **Update Selected** (or run **!aura update**).',
+      updated: 'Updated {count} token(s):',
+    },
+    install: {
+      creatingHurt: 'Creating the default hurt effect (-DefaultHurt).',
+      creatingHeal: 'Creating the default heal effect (-DefaultHeal).',
+      resetAll: 'Reset all: defaults restored, default effects rebuilt and every token refreshed.',
+    },
+    oneClick: {
+      title: 'One-Click options',
+      none: 'One-Click options loaded: no settings changed.',
+      applied: 'Applied One-Click options:',
+    },
+    fx: {
+      unknownHeal:
+        'Unknown heal effect "{name}". Use a hex colour (e.g. FDDC5C), a built-in effect such as glow-holy, or a custom effect name or id from **!aura listfx**. Keeping "{current}".',
+      unknownHurt:
+        'Unknown hurt effect "{name}". Use a hex colour (e.g. FF0000), a built-in effect such as explode-blood, or a custom effect name or id from **!aura listfx**. Keeping "{current}".',
+      missingHeal:
+        'Heal effect "{name}" was not found. Fix it with **!aura heal <effect>** (see **!aura listfx**); the default heal effect plays instead.',
+      missingHurt:
+        'Hurt effect "{name}" was not found. Fix it with **!aura hurt <effect>** (see **!aura listfx**); the default hurt effect plays instead.',
+      missingUseHeal:
+        'Heal effect "{name}" for "{character}" was not found. Fix the USEHEAL attribute on that character; the default heal effect plays instead.',
+      missingUseBlood:
+        'Hurt effect "{name}" for "{character}" was not found. Fix the USEBLOOD attribute on that character; the default hurt effect plays instead.',
+      recreating: 'Recreating the default hurt and heal effects.',
+      list: {
+        title: 'Heal and hurt effects',
+        current: 'Now: heal **{heal}**, hurt **{hurt}**',
+        colSet: 'Set',
+        colName: 'Custom effect',
+        colId: 'Id',
+        empty: 'No custom effects in this game yet (make them in the Effects menu).',
+        builtin: 'Built-in effects are named type-colour, for example glow-holy or explode-blood.',
+        types: 'Types: {list}',
+        colours: 'Colours: {list}',
+        howTo:
+          'Set one with **!aura heal <effect>** or **!aura hurt <effect>**; a 6-digit hex colour recolours the default burst instead.',
+      },
+    },
+    deathSaves: {
+      enabled: 'Death Save Integration is on. Death-save markers now follow the watched fields automatically.',
+      disabled: 'Death Save Integration is off.',
+      markerMissingDying:
+        'Dying marker "{tag}" is not a marker in this game, so it will not show. Run **!aura deathsaves markers** for the right tags, then **!aura deathsaves dyingmarker <tag>**.',
+      markerMissingStable:
+        'Stable marker "{tag}" is not a marker in this game, so it will not show. Run **!aura deathsaves markers** for the right tags, then **!aura deathsaves stablemarker <tag>**.',
+      isOff: 'Death Save Integration is off. Turn it on first with **!aura deathsaves on**.',
+      handledBy:
+        'Death saves are handled by {owner}, not HealthColors. Change it with **!aura owner deathsaves HealthColors**.',
+      selectForSync: 'Select tokens, then run **!aura deathsaves sync**.',
+      syncQueued:
+        'Death-save sync queued for {synced} player character(s). Skipped {npcs} NPC(s) and {unlinked} unlinked or missing selection(s).',
+      successSet: 'Death-save success field(s) set to "{fields}".',
+      failureSet: 'Death-save failure field(s) set to "{fields}".',
+      dyingDisabled: 'Dying marker turned off.',
+      stableDisabled: 'Stable marker turned off.',
+      dyingSet: 'Dying marker set to "{tag}".',
+      stableSet: 'Stable marker set to "{tag}".',
+      dyingSetMissing:
+        'Dying marker set to "{tag}", but it is not a marker in this game and will not show. Run **!aura deathsaves markers** to find the exact tag (custom markers look like Name::id).',
+      stableSetMissing:
+        'Stable marker set to "{tag}", but it is not a marker in this game and will not show. Run **!aura deathsaves markers** to find the exact tag (custom markers look like Name::id).',
+      usage:
+        'Death saves: use on, off, toggle, success <field,…>, failure <field,…>, dyingmarker <marker>, stablemarker <marker>, markers, attrs <filter>, watch [status|reset|off], watchstatus, sync or debug.',
+      markers: {
+        title: 'Campaign markers',
+        intro: 'Use the buttons to set the **dying** or **stable** marker.',
+        colMarker: 'Marker',
+        colButtons: 'Set as',
+        colTag: 'Tag',
+        empty: 'No campaign markers found.',
+        noImage: '(none)',
+      },
+    },
+    sandbox: {
+      beaconNotice: [
+        '**{character}**: death saves are not stored as legacy attributes (a Beacon sheet such as D&D 2024).',
+        'HealthColors reads them through the sheet-item API, which only returns **live** values on **Mod Script Sandbox v{version}** or later.',
+      ],
+      beaconOld: [
+        'This game runs **Mod Script Sandbox {sandbox}**, so reads return sheet defaults (often all 0) and the markers will NOT follow the sheet.',
+        'Switch in Game Settings → Mod (API) Scripts → Mod Script Sandbox → **v1.5 (Latest)**, then Restart. The API console start-up banner should then read **Sandbox [v1.5 …]**.',
+      ],
+      beaconUnknown: [
+        'This sandbox did not report its version, so check the API console start-up banner:',
+        '**Sandbox [v1.0 …]**: reads return sheet defaults (often all 0) and the markers will NOT follow the sheet. Switch in Game Settings → Mod (API) Scripts → Mod Script Sandbox → **v1.5 (Latest)**, then Restart.',
+        '**Sandbox [v1.5 …]**: you are set; ignore this notice.',
+      ],
+      beaconOnce: 'Shown once per sandbox start. **!aura deathsaves debug** shows these details for each token.',
+      unknown: 'unknown',
+    },
+    debug: {
+      title: 'Death-save debug',
+      selectForDebug: 'Select a token, then run **!aura deathsaves debug**.',
+      token: 'Token',
+      character: 'Character',
+      isPlayer: 'Player character',
+      bar: 'Health bar',
+      barValue: '{bar}: value "{value}", max "{max}"',
+      on: 'Death Save Integration on',
+      successFields: 'Success fields',
+      failureFields: 'Failure fields',
+      resolved: 'Values read',
+      sandbox: 'Mod Script Sandbox',
+      sheetItem: 'Sheet-item API (getSheetItem)',
+      available: 'available',
+      notAvailable: 'not available',
+      legacy: 'Legacy attributes',
+      legacyValue: '{total} in all; watched fields stored as legacy attributes: {hits}/{watched}',
+      markersNow: 'Markers now',
+      beaconOld:
+        'Death saves are not legacy attributes on this sheet (Beacon) and this game runs Mod Script Sandbox {sandbox}. Live reading needs v{version}: on v1.0 the values read as sheet defaults and the markers will not follow the sheet.',
+      beaconUnknown:
+        'Death saves are not legacy attributes on this sheet (Beacon). Live reading needs Mod Script Sandbox v{version}; this sandbox did not report its version, so check the API console start-up banner.',
+      beaconOk:
+        'Death saves are not legacy attributes on this sheet (Beacon); they are read live through the sheet-item API.',
+      attrs: {
+        selectFirst: 'Select a token, then run **!aura deathsaves attrs [filter]**.',
+        notLinked: 'The selected token is not linked to a character.',
+        none: 'No legacy attributes on "{character}" matching "{filter}". Beacon sheets (such as D&D 2024) keep many fields outside the legacy attributes, so they do not appear here.',
+        header: '{character}: {count} attribute(s) matching "{filter}"',
+      },
+      watch: {
+        selectFirst: 'Select tokens, then run **!aura deathsaves watch** (or watch reset or watch off).',
+        noFields: 'No death-save fields to watch. Set the success and failure fields first.',
+        disabled: 'Live death-save watch turned off for {character}.',
+        enabled: '{character}: live watch on; starting values recorded ({summary}).',
+        reset: '{character}: starting values recorded again ({summary}).',
+        noChange: '{character}: live watch on, nothing changed ({summary}).',
+        statusTitle: 'Death-save watch',
+        configured: 'Watched fields',
+        active: 'Characters watched',
+        noneActive: 'No characters are being watched.',
+        newValue: '{field}: new value "{value}"',
+        registered: '{field}: now present as "{value}"',
+        gone: '{field}: no longer present',
+        cleared: '{field}: value cleared (was "{value}")',
+        changed: '{field}: "{from}" → "{to}"',
+      },
+    },
+    settings: {
+      language: {
+        label: 'Language',
+        desc: 'Language for menus, messages and the Help handout.',
+      },
+      showReadyMessage: {
+        label: 'Show the ready message at load',
+        desc: 'Whisper the GM a short card with Menu and Help buttons each time the API sandbox starts.',
+      },
+    },
+    handout: {
+      versionLabel: 'Version',
+      subtitle: 'Help and reference',
+      overview: {
+        heading: 'Overview',
+        body: 'HealthColors colours each token by its health so everyone can see how hurt it is at a glance. In **aura mode** it draws an Aura 1 health ring; in **tint mode** it tints the whole token. Colours move from healthy to hurt along the chosen palette, turn black at 0 HP and blue above max HP. Type **!aura** for the settings menu. This handout is for the GM only and is rebuilt every time the script loads or a setting changes.',
+      },
+      commands: {
+        heading: 'Commands',
+        colCommand: 'Command',
+        colDesc: 'What it does',
+        sections: {
+          general: 'General',
+          owners: 'Who handles what (shared with DeathTracker)',
+          health: 'Health tracking',
+          aura: 'Aura 1 health ring (aura mode)',
+          reference: 'Reference values (not applied to tokens)',
+          names: 'Nameplates',
+          fx: 'Effects and sound',
+          deathSaves: 'Death Save Integration (optional, PCs only)',
+        },
+        menu: 'Open the GM settings menu.',
+        settings: 'Post a read-only copy of the settings to game chat.',
+        handout: 'Rebuild this Help handout.',
+        onOff: 'Turn HealthColors on or off for the whole game.',
+        forceall: 'Re-colour every token on the Objects layer.',
+        update: 'Re-colour the selected tokens only.',
+        reset: 'Reset all settings to their defaults.',
+        resetAll: 'Restore the defaults, rebuild the default effects and refresh every token.',
+        set: 'Change a setting, such as language or showReadyMessage.',
+        ownerDeathSaves: 'Who tracks death saves and sets the dying, stable and dead markers.',
+        ownerColours: 'Who colours tokens by health (aura or tint).',
+        ownerEffects: 'Who plays the hurt and heal effects.',
+        bar: 'Choose the token bar that holds HP. Bar 4 needs Maximum Token Bubbles/Bars set to 4.',
+        tint: 'Switch between Aura 1 mode and tint mode.',
+        palette: 'Choose the health colour palette.',
+        perc: 'HP % at or below which the colour shows: 0 = never, 100 = always.',
+        pcNpc: 'Track health on player-character or NPC tokens.',
+        dead: 'Add the dead (Red X) marker to NPCs or PCs at 0 HP.',
+        oneoff: 'Also track tokens that are not linked to a character.',
+        size: 'Ring radius in page units (usually feet) beyond the token edge. Default 0.35.',
+        a1shape:
+          'Ring shape: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border or Hex Border.',
+        opacity: 'Ring opacity in percent. 100 = solid.',
+        lock: 'Stop (or allow) controlling players editing Aura 1.',
+        a1tint: 'Aura 1 colour reference (aura mode colours the ring by health).',
+        a2size: 'Aura 2 radius reference.',
+        a2shape: 'Aura 2 shape reference (any of the six Roll20 shapes).',
+        a2tint: 'Aura 2 colour reference.',
+        gmpc: 'GM sees PC nameplates: Yes = always, No = never, Off = leave the Roll20 setting.',
+        gmnpc: 'GM sees NPC nameplates.',
+        pcpc: 'Players see PC nameplates.',
+        pcnpc: 'Players see NPC nameplates.',
+        fx: 'Turn the heal and hurt particle effects on or off.',
+        heal: 'Heal effect: a hex colour, a built-in effect (glow-holy), a custom effect name or id, or default.',
+        hurt: 'Hurt effect: the same kinds as heal (e.g. explode-blood).',
+        listfx: 'List custom effects with Heal and Hurt buttons, plus the built-in effect names.',
+        resetFx: 'Rebuild the -DefaultHeal and -DefaultHurt custom effects.',
+        deadfx: 'Jukebox track(s) to play when a token dies (separate with commas for a random one), or None.',
+        dsOnOff: 'Turn Death Save Integration on or off.',
+        dsSuccess: 'Success field name(s).',
+        dsFailure: 'Failure field name(s).',
+        dsDying: 'Marker for a dying PC (default skull).',
+        dsStable: 'Marker for a stable PC (default green).',
+        dsMarkers: "List the game's status-marker tags.",
+        dsSync: 'Check the death-save markers of the selected tokens again now.',
+        dsDebug: 'Diagnostic report for the selected tokens.',
+        dsWatch: 'Debug watcher for the watched fields.',
+        dsWatchStatus: 'Debug: show the watched fields and characters.',
+        dsAttrs: "Debug: list the selected character's legacy attributes.",
+      },
+      shapes: {
+        heading: 'Aura shapes and appearance',
+        intro: 'In aura mode HealthColors owns Aura 1 on every coloured token and sets:',
+        colSetting: 'Setting',
+        colCommand: 'Command',
+        colDesc: 'What it does',
+        radius: 'Radius',
+        radiusDesc: 'Page units beyond the token edge (feet on a standard 5 ft grid).',
+        shape: 'Shape',
+        shapeDesc:
+          "**Auto** = Hex on hex-grid pages when the radius is at least one grid cell, otherwise Circle. **Auto Border** = the outline versions. **Keep** = never change the token's shape. Or pick Circle, Square, Hex, Circle Border, Square Border or Hex Border. Border shapes draw an outline without shading the token. Two-word shapes can be typed with or without the space.",
+        opacity: 'Opacity',
+        opacityDesc: 'Below 100 the map shows through the ring.',
+        lock: 'Player lock',
+        lockDesc: 'Stops controlling players editing Aura 1 while HealthColors manages it.',
+        after:
+          'Changing any of these refreshes every token straight away. Manual Aura 1 changes in aura mode are put back when HP changes or the token is saved (use Shape **Keep** to manage shapes yourself). Switching to tint mode clears Aura 1, returns its shape to Circle (unless Keep) and lets players edit it again. Aura 2 is never touched by HealthColors.',
+      },
+      palettes: {
+        heading: 'Colour palettes',
+        intro:
+          'Choose with **!aura palette <name>**; every token refreshes straight away. Colours blend smoothly from High (100 % HP) through Mid (50 %) to Low (just above 0).',
+        colPalette: 'Palette',
+        colHigh: 'High (100 %)',
+        colMid: 'Mid (50 %)',
+        colLow: 'Low (near 0)',
+        colDead: 'Dead (0 HP)',
+        inUse: '(in use)',
+        above: 'Above max HP (temporary HP) the colour is always blue:',
+      },
+      attributes: {
+        heading: 'Attribute reference',
+        intro:
+          'HealthColors adds these attributes to a character the first time it processes it (USECOLOR as **YES**, the others as **DEFAULT**). Edit them on the Attributes and Abilities tab to make one character differ from the global settings.',
+        colAttribute: 'Attribute',
+        colControls: 'Controls',
+        colValues: 'Values',
+        useColor: 'Health colour',
+        useColorValues: 'YES = colour this character by health · NO = never colour its tokens.',
+        useBlood: 'Hurt effect',
+        useBloodValues:
+          'DEFAULT = global hurt effect · OFF or NO = no HealthColors effects at all for this character · a hex colour · one or more effect names (built-in or custom), separated by commas.',
+        useHeal: 'Heal effect',
+        useHealValues:
+          'DEFAULT = global heal effect · OFF or NO = no heal effect for this character · a hex colour · one or more effect names, separated by commas.',
+        after:
+          'A list such as splatter-blood, Bone Shards plays every entry. A custom effect that no longer exists falls back to the default effect, and the GM is told once.',
+      },
+      integrations: {
+        heading: 'Optional integrations',
+        detected: '(detected)',
+        notInstalled: '(not installed)',
+        on: '(on)',
+        off: '(off)',
+        deathSaves: 'Death Save Integration',
+        deathSavesBody:
+          'Off by default; turn it on with **!aura deathsaves on**. For player characters at 0 HP it shows **dying** (default skull), **stable** after 3 successes (default green) and **dead** after 3 failures (Red X), following the watched death-save fields automatically. NPCs keep the plain dead marker. Rules in order: 3 or more failures = dead, else 3 or more successes = stable, else dying. Healing above 0 HP clears the markers.',
+        deathSavesFields:
+          'Watched fields: success {success}, failure {failure}. For a custom marker such as Unconscious, get its exact tag from **!aura deathsaves markers**. D&D 2024 (Beacon) sheets need Mod Script Sandbox v{version} (Game Settings → Mod Scripts). This game: {sandbox}.',
+        tokenMod:
+          'When TokenMod is installed, HealthColors listens for its token changes, so HP set with !token-mod updates colours, markers and effects like a manual edit.',
+        smartAoe:
+          "When SmartAoE is installed, HealthColors listens for its token changes, so area damage and healing re-colour tokens and update dead markers. If an AoE has a zeroHPmarker set, SmartAoE's marker is used instead: HealthColors adds no dead (or dying) marker to a token at 0 HP that already carries a SmartAoE 0 HP marker. The death sound still plays.",
+        deathTracker:
+          "HealthColors and DeathTracker 1.0 or later can both track death saves with the dying, stable and dead markers, colour tokens by health, and play hurt and heal effects. Who handles what in the menu chooses HealthColors, DeathTracker or Off for each, and DeathTracker's settings show the same choice: changing it in either Mod changes it for both. At first DeathTracker handles death saves and HealthColors the colours and effects; without DeathTracker, HealthColors handles all three. The death sound and nameplates are always HealthColors', and the bloodied marker always DeathTracker's.",
+        attributeScripts: 'AlterBars, ChatSetAttr and other attribute scripts',
+        attributeScriptsBody:
+          'Scripts that change the HP attribute instead of the token bar are picked up by the attribute listener; nothing needs setting up.',
+        oneClick: 'One-Click install options',
+        oneClickBody:
+          'Every setting can be set in advance in the One-Click install dialog. Values are applied on first start and whenever the dialog is saved; in-game !aura changes are kept between saves.',
+        api: 'Script API',
+        apiBody:
+          "Other scripts can ask HealthColors to re-colour a token with HealthColors.update(token, prev), where prev is the token's previous values (or nothing).",
+      },
+      tips: {
+        heading: 'Tips and troubleshooting',
+        items: [
+          '**Aura visibility:** the ring radius is in page units from the token edge. The default 0.35 can look subtle; raise it (e.g. 3) or use a border shape for a bolder ring.',
+          '**Manual changes:** in aura mode, manual Aura 1 colour, radius or shape changes are put back when HP changes or the token is saved. Use Shape Keep to manage shapes yourself, or tint mode to keep Aura 1 free.',
+          '**Auto shape:** Auto uses Hex on hex-grid pages (vertical or horizontal) once the radius is at least one grid cell (e.g. 5 ft), and Circle otherwise. Roll20 draws hex and square auras in whole grid cells, so a small radius shows little or nothing with those shapes.',
+          '**Upgraded from 2.3 or earlier:** if Aura 1 Shape shows Keep, the old default Circle was switched so existing shapes were not changed. Pick Auto or another shape to let HealthColors manage it.',
+          '**Palette changes:** changing the palette, radius, shape, opacity or player lock refreshes every token straight away.',
+          '**One-off tokens:** turn on Track unlinked tokens to colour tokens that are not linked to a character.',
+          '**Missing max HP:** a token with no max in the health bar is left uncoloured until a max is set.',
+          '**Bar 4:** bar 4 only works when Game Settings → Maximum Token Bubbles/Bars is set to 4.',
+          '**"Effect … was not found":** a custom effect you chose (global heal or hurt, or a character\'s USEBLOOD or USEHEAL) no longer exists. Run !aura listfx and choose a valid effect; the default burst plays meanwhile.',
+          '**Effect colours look wrong:** some sandbox and browser combinations draw effect colours inaccurately. HealthColors updates its default effects and spawns them by id to keep colours steady; !aura reset-fx rebuilds them.',
+          '**Death-save markers not updating:** on D&D 2024 sheets switch the game to Mod Script Sandbox v1.5. Use !aura deathsaves debug on the token, and !aura deathsaves sync to check again.',
+          '**This handout:** it is rebuilt when the script loads and after each setting change. Run !aura handout if it goes missing.',
+        ],
+      },
+      current: {
+        heading: 'Current settings',
+        colSetting: 'Setting',
+        colValue: 'Value',
+        enabled: 'Enabled',
+        healthBar: 'Health bar',
+        mode: 'Mode',
+        palette: 'Palette',
+        perc: 'Show at or below HP % (PC / NPC)',
+        track: 'Track PCs / NPCs',
+        dead: 'Dead marker on PCs / NPCs',
+        radius: 'Aura 1 radius (units)',
+        shape: 'Aura 1 shape',
+        opacity: 'Aura 1 opacity %',
+        lock: 'Lock Aura 1 (players)',
+        oneOff: 'Track unlinked tokens',
+        fx: 'Heal / hurt effects',
+        deathSound: 'Death sound',
+        deathSaves: 'Death Save Integration',
+        language: 'Language',
+        showReady: 'Ready message at load',
+      },
+      languages: {
+        heading: 'Languages',
+        body: 'HealthColors speaks these languages. The menu, messages and this handout use the one chosen with **!aura set language <code>** or the One-Click Language option.',
+        switch: 'Click a code to switch to that language.',
+        colCode: 'Code',
+        colName: 'Language',
+        colNative: 'Native name',
+      },
+      credits: {
+        heading: 'Credits',
+        body: 'Original author DXWarlock · 1.7.1 edit by Surok · version 2 by MidNiteShadow7.',
+        maintainer: 'Maintained by',
+      },
+    },
+  };
+
+  // Placeholder until translated.
+  var localeFi = {};
+
+  // Placeholder until translated.
+  var localeFr = {};
+
+  // Placeholder until translated.
+  var localeDe = {};
+
+  // Placeholder until translated.
+  var localeEl = {};
+
+  // Placeholder until translated.
+  var localeHe = {};
+
+  // Placeholder until translated.
+  var localeHu = {};
+
+  // Placeholder until translated.
+  var localeIt = {};
+
+  // Placeholder until translated.
+  var localeJa = {};
+
+  // Placeholder until translated.
+  var localeKo = {};
+
+  // Placeholder until translated.
+  var localePl = {};
+
+  // Placeholder until translated.
+  var localePtPT = {};
+
+  // Placeholder until translated.
+  var localePtBR = {};
+
+  // Placeholder until translated.
+  var localeRu = {};
+
+  // Placeholder until translated.
+  var localeEs = {};
+
+  // Placeholder until translated.
+  var localeSv = {};
+
+  // Placeholder until translated.
+  var localeTr = {};
+
+  // Placeholder until translated.
+  var localeUk = {};
+
+  const DEFAULT_LOCALE = 'en-US';
+
+  const LOCALE_DEFINITIONS = Object.freeze([
+    {
+      code: 'af',
+      name: 'Afrikaans',
+      direction: 'ltr',
+      translationFile: 'locale/af.js',
+      flag: '🇿🇦',
+      flagLabel: 'Flag of South Africa',
+    },
+    {
+      code: 'ca',
+      name: 'Catalan',
+      nativeName: 'Català',
+      direction: 'ltr',
+      translationFile: 'locale/ca.js',
+      flag: '🇪🇸',
+      flagLabel: 'Flag of Spain',
+    },
+    {
+      code: 'zh-TW',
+      name: 'Chinese (Traditional)',
+      nativeName: '正體中文',
+      direction: 'ltr',
+      translationFile: 'locale/zh-TW.js',
+      aliases: ['zh'],
+      flag: '🇹🇼',
+      flagLabel: 'Flag of Taiwan',
+    },
+    {
+      code: 'cs',
+      name: 'Czech',
+      nativeName: 'Čeština',
+      direction: 'ltr',
+      translationFile: 'locale/cs.js',
+      flag: '🇨🇿',
+      flagLabel: 'Flag of Czechia',
+    },
+    {
+      code: 'da',
+      name: 'Danish',
+      nativeName: 'Dansk',
+      direction: 'ltr',
+      translationFile: 'locale/da.js',
+      flag: '🇩🇰',
+      flagLabel: 'Flag of Denmark',
+    },
+    {
+      code: 'nl',
+      name: 'Dutch',
+      nativeName: 'Nederlands',
+      direction: 'ltr',
+      translationFile: 'locale/nl.js',
+      flag: '🇳🇱',
+      flagLabel: 'Flag of the Netherlands',
+    },
+    {
+      code: 'en-US',
+      name: 'English',
+      nativeName: 'English',
+      direction: 'ltr',
+      translationFile: 'locale/en-US.js',
+      aliases: ['en'],
+      flag: '🇺🇸',
+      flagLabel: 'Flag of the United States',
+    },
+    {
+      code: 'fi',
+      name: 'Finnish',
+      nativeName: 'Suomeksi',
+      direction: 'ltr',
+      translationFile: 'locale/fi.js',
+      flag: '🇫🇮',
+      flagLabel: 'Flag of Finland',
+    },
+    {
+      code: 'fr',
+      name: 'French',
+      nativeName: 'Français',
+      direction: 'ltr',
+      translationFile: 'locale/fr.js',
+      flag: '🇫🇷',
+      flagLabel: 'Flag of France',
+    },
+    {
+      code: 'de',
+      name: 'German',
+      nativeName: 'Deutsch',
+      direction: 'ltr',
+      translationFile: 'locale/de.js',
+      flag: '🇩🇪',
+      flagLabel: 'Flag of Germany',
+    },
+    {
+      code: 'el',
+      name: 'Greek',
+      nativeName: 'Ελληνικά',
+      direction: 'ltr',
+      translationFile: 'locale/el.js',
+      flag: '🇬🇷',
+      flagLabel: 'Flag of Greece',
+    },
+    {
+      code: 'he',
+      name: 'Hebrew',
+      nativeName: 'עברית',
+      direction: 'rtl',
+      translationFile: 'locale/he.js',
+      flag: '🇮🇱',
+      flagLabel: 'Flag of Israel',
+    },
+    {
+      code: 'hu',
+      name: 'Hungarian',
+      nativeName: 'Magyar',
+      direction: 'ltr',
+      translationFile: 'locale/hu.js',
+      flag: '🇭🇺',
+      flagLabel: 'Flag of Hungary',
+    },
+    {
+      code: 'it',
+      name: 'Italian',
+      nativeName: 'Italiano',
+      direction: 'ltr',
+      translationFile: 'locale/it.js',
+      flag: '🇮🇹',
+      flagLabel: 'Flag of Italy',
+    },
+    {
+      code: 'ja',
+      name: 'Japanese',
+      nativeName: '日本語',
+      direction: 'ltr',
+      translationFile: 'locale/ja.js',
+      flag: '🇯🇵',
+      flagLabel: 'Flag of Japan',
+    },
+    {
+      code: 'ko',
+      name: 'Korean',
+      nativeName: '한국어',
+      direction: 'ltr',
+      translationFile: 'locale/ko.js',
+      flag: '🇰🇷',
+      flagLabel: 'Flag of South Korea',
+    },
+    {
+      code: 'pl',
+      name: 'Polish',
+      nativeName: 'Polski',
+      direction: 'ltr',
+      translationFile: 'locale/pl.js',
+      flag: '🇵🇱',
+      flagLabel: 'Flag of Poland',
+    },
+    {
+      code: 'pt-PT',
+      name: 'Portuguese (Portugal)',
+      nativeName: 'Português - Portugal',
+      direction: 'ltr',
+      translationFile: 'locale/pt-PT.js',
+      aliases: ['pt'],
+      flag: '🇵🇹',
+      flagLabel: 'Flag of Portugal',
+    },
+    {
+      code: 'pt-BR',
+      name: 'Portuguese (Brazil)',
+      nativeName: 'Português - Brasil',
+      direction: 'ltr',
+      translationFile: 'locale/pt-BR.js',
+      flag: '🇧🇷',
+      flagLabel: 'Flag of Brazil',
+    },
+    {
+      code: 'ru',
+      name: 'Russian',
+      nativeName: 'Русский',
+      direction: 'ltr',
+      translationFile: 'locale/ru.js',
+      flag: '🇷🇺',
+      flagLabel: 'Flag of Russia',
+    },
+    {
+      code: 'es',
+      name: 'Spanish',
+      nativeName: 'Español',
+      direction: 'ltr',
+      translationFile: 'locale/es.js',
+      flag: '🇪🇸',
+      flagLabel: 'Flag of Spain',
+    },
+    {
+      code: 'sv',
+      name: 'Swedish',
+      nativeName: 'Svenska',
+      direction: 'ltr',
+      translationFile: 'locale/sv.js',
+      flag: '🇸🇪',
+      flagLabel: 'Flag of Sweden',
+    },
+    {
+      code: 'tr',
+      name: 'Turkish',
+      nativeName: 'Türkçe',
+      direction: 'ltr',
+      translationFile: 'locale/tr.js',
+      flag: '🇹🇷',
+      flagLabel: 'Flag of Turkey',
+    },
+    {
+      code: 'uk',
+      name: 'Ukrainian',
+      nativeName: 'Українська',
+      direction: 'ltr',
+      translationFile: 'locale/uk.js',
+      flag: '🇺🇦',
+      flagLabel: 'Flag of Ukraine',
+    },
+  ]);
+
+  const SUPPORTED_LOCALES = Object.freeze(LOCALE_DEFINITIONS.map(({ code }) => code));
+  const VALID_LOCALES = new Set(SUPPORTED_LOCALES);
+  const LOCALE_ALIASES = Object.freeze(
+    LOCALE_DEFINITIONS.reduce((aliases, locale) => {
+      for (const alias of locale.aliases || []) {
+        aliases[alias] = locale.code;
+      }
+      return aliases;
+    }, {}),
+  );
+  const LOCALE_LABELS = Object.freeze(
+    LOCALE_DEFINITIONS.reduce((labels, locale) => {
+      const displayName = locale.nativeName
+        ? `${locale.code} - ${locale.name} (${locale.nativeName})`
+        : `${locale.code} - ${locale.name}`;
+      labels[locale.code] = displayName;
+      return labels;
+    }, {}),
+  );
+  SUPPORTED_LOCALES.map((code) => LOCALE_LABELS[code]).join(' / ');
+
+  const TRANSLATIONS = {
+    af: localeAf,
+    ca: localeCa,
+    'zh-TW': localeZhTW,
+    cs: localeCs,
+    da: localeDa,
+    nl: localeNl,
+    'en-US': localeEnUS,
+    fi: localeFi,
+    fr: localeFr,
+    de: localeDe,
+    el: localeEl,
+    he: localeHe,
+    hu: localeHu,
+    it: localeIt,
+    ja: localeJa,
+    ko: localeKo,
+    pl: localePl,
+    'pt-PT': localePtPT,
+    'pt-BR': localePtBR,
+    ru: localeRu,
+    es: localeEs,
+    sv: localeSv,
+    tr: localeTr,
+    uk: localeUk,
+  };
+
+  /**
+   * Returns the canonical locale for a supported locale string or alias.
+   * Matching is case-insensitive after exact matches are checked.
+   *
+   * @param {string} lang Locale string or alias (e.g. 'en', 'fr', 'zh-TW').
+   * @returns {string} Canonical locale code, or an empty string when unsupported.
+   */
+  function normalizeLocale(lang) {
+    const s = typeof lang === 'string' ? lang.trim() : '';
+    if (VALID_LOCALES.has(s)) {
+      return s;
+    }
+    if (LOCALE_ALIASES[s]) {
+      return LOCALE_ALIASES[s];
+    }
+    const normalized = s.toLowerCase();
+    const found = Array.from(VALID_LOCALES).find((locale) => locale.toLowerCase() === normalized);
+    return found || Object.entries(LOCALE_ALIASES).find(([alias]) => alias.toLowerCase() === normalized)?.[1] || '';
+  }
+
+  /**
+   * Returns a valid canonical locale, falling back to the default when unsupported.
+   *
+   * @param {string} lang Locale string to validate.
+   * @returns {string} Validated canonical locale.
+   */
+  function getLocale(lang) {
+    return normalizeLocale(lang) || DEFAULT_LOCALE;
+  }
+
+  /**
+   * Navigates a nested object following dot-separated key path segments.
+   *
+   * @param {object} obj Root object.
+   * @param {string[]} parts Key path segments.
+   * @returns {*} Value at the path, or undefined.
+   */
+  function getNestedValue(obj, parts) {
+    let current = obj;
+    for (const part of parts) {
+      if (current == null || typeof current !== 'object') {
+        return undefined;
+      }
+      current = current[part];
+    }
+    return current;
+  }
+
+  /**
+   * Returns the raw translated value (string, array or object) for a key,
+   * falling back to en-US when the key is missing in the requested locale.
+   *
+   * @param {string} key Dot-separated translation key.
+   * @param {string} locale Locale code.
+   * @returns {*} Raw value, or undefined when not found.
+   */
+  function tRaw(key, locale) {
+    const lang = getLocale(locale);
+    const parts = key.split('.');
+    const value = getNestedValue(TRANSLATIONS[lang], parts);
+    return value === undefined && lang !== DEFAULT_LOCALE ? getNestedValue(TRANSLATIONS[DEFAULT_LOCALE], parts) : value;
+  }
+
+  /**
+   * Returns the text direction CSS for a locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getDirectionStyle(locale) {
+    const lang = getLocale(locale);
+    const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
+    return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+  }
+
+  /**
+   * Returns the translated string for a dot-separated key, interpolating {placeholder} vars.
+   * Falls back to en-US when the key is missing in the requested locale.
+   * No HTML escaping is performed — callers must pre-escape HTML-unsafe values.
+   *
+   * @param {string} key Dot-separated translation key (e.g. 'errors.noTokensSelected').
+   * @param {string} locale Locale code.
+   * @param {object} [vars] Interpolation variables mapped to {placeholder} names.
+   * @returns {string} Translated and interpolated string. Returns the key when not found.
+   */
+  function t(key, locale, vars = {}) {
+    const lang = getLocale(locale);
+    const parts = key.split('.');
+    let value = getNestedValue(TRANSLATIONS[lang], parts);
+
+    if (value === undefined && lang !== DEFAULT_LOCALE) {
+      value = getNestedValue(TRANSLATIONS[DEFAULT_LOCALE], parts);
     }
 
-    const t = normalizedPct >= 50 ? (normalizedPct - 50) / 50 : normalizedPct / 50;
-    const from = normalizedPct >= 50 ? mid : low;
-    const to = normalizedPct >= 50 ? high : mid;
-    const r = Math.round(from[0] + (to[0] - from[0]) * t);
-    const g = Math.round(from[1] + (to[1] - from[1]) * t);
-    const b = Math.round(from[2] + (to[2] - from[2]) * t);
-    return rgbToHex([r, g, b]);
-  }
-  /**
-   * Parses a hex color string into an RGBA array suitable for Roll20 FX definitions.
-   * Returns [0,0,0,0] when the input is invalid.
-   *
-   * @param {string} hex - Hex color string with or without leading '#'.
-   * @returns {number[]} Array of [r, g, b, a] where a is always 1.0 on success.
-   */
-  function hexToRgb(hex) {
-    const cleanHex = (hex || '').replace('#', '').trim();
-    const parts = /^([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$/.exec(cleanHex);
-    if (parts) {
-      const rgb = parts.slice(1).map((d) => Number.parseInt(d, 16));
-      rgb.push(1);
-      return rgb;
+    if (typeof value !== 'string') {
+      return key;
     }
-    // Log invalid hex attempts if they appear non-empty
-    if (cleanHex) log(`${SCRIPT_NAME}: hexToRgb received invalid hex: "${hex}"`);
-    return [0, 0, 0, 0];
+
+    return value.replaceAll(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
   }
+
+  // Translated text in the GM's chosen language.
+
   /**
-   * Returns a random integer between min and max inclusive.
+   * Returns the language HealthColors speaks (the `language` setting).
    *
-   * @param {number} min - Lower bound (inclusive).
-   * @param {number} max - Upper bound (inclusive).
-   * @returns {number} Random integer in [min, max].
+   * @returns {string} Locale code.
    */
-  function randomInt(min, max) {
-    return Math.floor(Math.random() * (max - min + 1)) + min; // NOSONAR — cosmetic FX variance, not security-sensitive
+  function currentLocale() {
+    return state?.HealthColors?.language || 'en-US';
   }
+
   /**
-   * Creates a plain-object snapshot of a Roll20 API object or any serialisable value.
-   * Uses JSON round-trip rather than structuredClone so that Roll20 proxy objects have
-   * their toJSON() method called, producing a plain object whose properties are
-   * accessible directly (e.g. prev.bar1_value) rather than through .get().
+   * Returns translated text in the Mod's language.
    *
-   * @param {object} obj - Roll20 API object or plain object to snapshot.
-   * @returns {object} Plain object deep copy.
+   * @param {string} key Translation key.
+   * @param {object} [vars] Values for {placeholders}.
+   * @returns {string} Text.
    */
-  function deepClone(obj) {
-    return JSON.parse(JSON.stringify(obj)); // NOSONAR — intentional: triggers Roll20 proxy toJSON()
+  function tr(key, vars = {}) {
+    return t(key, currentLocale(), vars);
   }
+
   /**
-   * Returns true when the value is a 6-digit hex colour, with or without a leading '#'.
+   * Turns plain text into chat HTML: the text is escaped, the values are escaped for chat
+   * (so a name with @{…} or [[…]] is shown, not run), then **bold** becomes <strong>.
    *
-   * @param {string} value - Candidate value.
-   * @returns {boolean} True for a 6-digit hex colour.
+   * @param {string} text Text with {placeholders}.
+   * @param {object} [vars] Values (plain text).
+   * @returns {string} HTML.
    */
-  function isHex6(value) {
-    return /^#?[0-9A-Fa-f]{6}$/.test(
-      String(value ?? '')
-        .trim()
-        .replace('#', ''),
-    );
+  function formatRich(text, vars = {}) {
+    return escapeHtml(text)
+      .replaceAll(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replaceAll(/\{(\w+)\}/g, (_, k) => (k in vars ? escapeForChat(vars[k]) : `{${k}}`));
   }
+
   /**
-   * Escapes text for safe display in a chat whisper. Converts HTML-significant and
-   * Roll20-parser-significant characters to HTML entities so arbitrary sheet content
-   * (attribute names/values that contain `@{}`, `%{}`, `[[ ]]`, `?{}`, `#macro`, etc.)
-   * is shown literally instead of being executed — which would emit "Unable to find
-   * ability …" / roll SyntaxError noise. Use for any sheet/marker-derived debug output.
+   * Returns translated text as HTML (see formatRich).
    *
-   * @param {string|number|undefined} text - Raw text to display.
-   * @returns {string} Entity-escaped, display-safe text.
+   * @param {string} key Translation key.
+   * @param {object} [vars] Values (plain text).
+   * @returns {string} HTML.
    */
-  function escapeForChat(text) {
-    const entities = {
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '[': '&#91;',
-      ']': '&#93;',
-      '{': '&#123;',
-      '}': '&#125;',
-      '@': '&#64;',
-      '%': '&#37;',
-      '?': '&#63;',
-      '#': '&#35;',
-      '|': '&#124;',
-      '`': '&#96;',
-      '~': '&#126;',
-    };
-    // Single pass: each source char is replaced once, so the inserted entities (which
-    // themselves contain '&' and '#') are not re-escaped.
-    return String(text ?? '').replace(/[&<>[\]{}@%?#|`~]/g, (ch) => entities[ch]);
+  function rich(key, vars = {}) {
+    return formatRich(tr(key), vars);
+  }
+
+  /**
+   * Returns a translated list of lines as HTML, one string per line.
+   *
+   * @param {string} key Translation key of an array.
+   * @param {object} [vars] Values (plain text).
+   * @returns {string[]} HTML lines.
+   */
+  function richList(key, vars = {}) {
+    const value = trRaw(key);
+    const lines = Array.isArray(value) ? value : [String(value ?? key)];
+    return lines.map((line) => formatRich(line, vars));
+  }
+
+  /**
+   * Returns a raw translated value (string, array or object).
+   *
+   * @param {string} key Translation key.
+   * @returns {*} Value.
+   */
+  function trRaw(key) {
+    return tRaw(key, currentLocale());
   }
 
   const beaconReadRiskChecked = new Set();
@@ -797,7 +2150,11 @@ const HealthColorsMod = (() => {
    */
   function sandboxDeathSaveIntegrationNote() {
     if (isBeaconCapableSandbox() === true) return '';
-    return `<span>Beacon sheets need Mod Script Sandbox v${BEACON_SANDBOX_MIN_VERSION} for live death-save syncing (this game: ${escapeForChat(describeSandbox())}).</span>`;
+    const version = getSandboxVersion();
+    return rich('menu.notes.sandbox', {
+      version: BEACON_SANDBOX_MIN_VERSION,
+      sandbox: version ? `v${version}` : tr('sandbox.unknown'),
+    });
   }
   /**
    * One-time GM heads-up when a watched PC stores death saves outside legacy
@@ -825,26 +2182,16 @@ const HealthColorsMod = (() => {
     if (beaconCapable === true) return;
 
     beaconReadRiskWarned = true;
-    const sandbox = escapeForChat(describeSandbox());
-    const needed = `Mod Script Sandbox v${BEACON_SANDBOX_MIN_VERSION}`;
+    const vars = {
+      character: character.get('name'),
+      version: BEACON_SANDBOX_MIN_VERSION,
+      sandbox: getSandboxVersion() ? describeSandbox() : tr('sandbox.unknown'),
+    };
     const lines = [
-      `⚠ <strong>${escapeForChat(character.get('name'))}</strong>'s death saves are not stored as legacy attributes (Beacon-model sheet, e.g. D&amp;D 2024).`,
-      `HealthColors reads them via the sheet-item API, which only returns <strong>live</strong> values on <strong>${needed}</strong> or later.`,
+      ...richList('sandbox.beaconNotice', vars),
+      ...richList(beaconCapable === false ? 'sandbox.beaconOld' : 'sandbox.beaconUnknown', vars),
     ];
-    if (beaconCapable === false) {
-      lines.push(
-        `This game runs <strong>Mod Script Sandbox ${sandbox}</strong>, so reads return sheet defaults (often all 0) and markers will NOT track the sheet.`,
-        `Switch via Game Settings → Mod (API) Scripts → Mod Script Sandbox → <strong>v1.5 (Latest)</strong>, then Restart. The API console startup banner should then read <strong>Sandbox [v1.5 …]</strong>.`,
-      );
-    } else {
-      lines.push(
-        'This sandbox did not report its version, so check the API console startup banner:',
-        '• <strong>Sandbox [v1.0 …]</strong> → reads return sheet defaults (often all 0) and markers will NOT track the sheet. Switch via Game Settings → Mod (API) Scripts → Mod Script Sandbox → <strong>v1.5 (Latest)</strong>, then Restart.',
-        '• <strong>Sandbox [v1.5 …]</strong> → you are set; ignore this notice.',
-      );
-    }
-    lines.push('<i>(Shown once per sandbox session. !aura deathsaves debug includes these details per token.)</i>');
-    gmWhisper(lines.join('<br>'));
+    gmWarning(`${lines.join('<br>')}<br><em>${rich('sandbox.beaconOnce')}</em>`);
   }
 
   const deathSaveProbeBackoffUntil = {};
@@ -1285,48 +2632,53 @@ const HealthColorsMod = (() => {
       sandbox,
       beaconCapable,
     } = ctx;
+    const row = (key, valueHtml) => `<strong>${rich(`debug.${key}`)}:</strong> ${valueHtml}`;
     const emitDebug = (attrValues) => {
       const controlledby = character ? character.get('controlledby') : '';
+      const markers = [dyingMarker, stableMarker, 'status_dead']
+        .map((marker) => `${escapeForChat(marker)}=${token.get(marker) === true}`)
+        .join(' ');
       const lines = [
-        `<strong>Token:</strong> ${escapeForChat(token.get('name') || '(no name)')}`,
-        `<strong>character:</strong> ${escapeForChat(character ? character.get('name') : '(NOT FOUND)')}`,
-        `<strong>isPlayer:</strong> ${!!(character && controlledby !== '')}`,
-        `<strong>${barUsed}:</strong> value="${barValue}" max="${barMax}"`,
-        `<strong>deathSavesOn:</strong> ${settings.deathSavesOn}`,
-        `<strong>success attrs:</strong> ${escapeForChat(settings.dsSuccessAttr)}`,
-        `<strong>failure attrs:</strong> ${escapeForChat(settings.dsFailureAttr)}`,
-        `<strong>resolved attr values:</strong> ${attrValues}`,
-        `<strong>Mod Script Sandbox:</strong> ${escapeForChat(sandbox)}`,
-        `<strong>sheet-item API (getSheetItem):</strong> ${sheetItemAvailable ? 'available' : 'not available'}`,
-        `<strong>legacy attributes:</strong> ${legacyAttrCount} total; watched fields stored as legacy: ${legacyHits}/${watched.length}`,
-        `<strong>markers now:</strong> ${escapeForChat(dyingMarker)}=${token.get(dyingMarker) === true} ${escapeForChat(stableMarker)}=${token.get(stableMarker) === true} status_dead=${token.get('status_dead') === true}`,
+        row('token', escapeForChat(token.get('name') || tr('common.unnamedToken'))),
+        row('character', escapeForChat(character ? character.get('name') : tr('common.notFound'))),
+        row('isPlayer', rich(character && controlledby !== '' ? 'common.yes' : 'common.no')),
+        row('bar', rich('debug.barValue', { bar: barUsed, value: barValue, max: barMax })),
+        row('on', rich(settings.deathSavesOn ? 'common.yes' : 'common.no')),
+        row('successFields', escapeForChat(settings.dsSuccessAttr)),
+        row('failureFields', escapeForChat(settings.dsFailureAttr)),
+        row('resolved', attrValues),
+        row('sandbox', escapeForChat(sandbox)),
+        row('sheetItem', rich(sheetItemAvailable ? 'debug.available' : 'debug.notAvailable')),
+        row('legacy', rich('debug.legacyValue', { total: legacyAttrCount, hits: legacyHits, watched: watched.length })),
+        row('markersNow', markers),
       ];
       if (character && watched.length && legacyHits === 0) {
-        if (beaconCapable === false) {
-          lines.push(
-            `⚠ Death saves are not legacy attributes on this sheet (Beacon model) and this game runs Mod Script Sandbox ${escapeForChat(sandbox)}. Live reading needs v${BEACON_SANDBOX_MIN_VERSION}: on v1.0 values read as sheet defaults and markers will not track the sheet.`,
-          );
-        } else if (beaconCapable === null) {
-          lines.push(
-            `⚠ Death saves are not legacy attributes on this sheet (Beacon model). Live reading needs Mod Script Sandbox v${BEACON_SANDBOX_MIN_VERSION}; this sandbox did not report its version, so check the API console startup banner (\`Sandbox [v1.5 …]\`).`,
-          );
-        } else {
-          lines.push(
-            'Death saves are not legacy attributes on this sheet (Beacon model); they are read live through the sheet-item API.',
-          );
-        }
+        lines.push(beaconDebugLine(beaconCapable, sandbox));
       }
-      gmWhisper(lines.join('<br>'));
+      gmWhisper(lines.join('<br>'), tr('debug.title'));
     };
 
     if (!character || !watched.length) {
-      emitDebug(watched.length ? '(character not found)' : '(none configured)');
+      emitDebug(rich(watched.length ? 'common.characterNotFound' : 'common.noneConfigured'));
       return;
     }
 
     collectDeathSaveWatchValuesWithFallback(character, watched, (resolved) => {
       emitDebug(buildWatchSummary(watched, resolved));
     });
+  }
+  /**
+   * The debug line about Beacon sheets, by what the sandbox can read.
+   *
+   * @param {boolean|null} beaconCapable - Whether the sandbox reads Beacon values live (null when unknown).
+   * @param {string} sandbox - Mod Script Sandbox label.
+   * @returns {string} HTML line.
+   */
+  function beaconDebugLine(beaconCapable, sandbox) {
+    const vars = { sandbox, version: BEACON_SANDBOX_MIN_VERSION };
+    if (beaconCapable === false) return `⚠ ${rich('debug.beaconOld', vars)}`;
+    if (beaconCapable === null) return `⚠ ${rich('debug.beaconUnknown', vars)}`;
+    return rich('debug.beaconOk', vars);
   }
   /**
    * Counts configured watched fields that currently resolve via legacy attributes.
@@ -1361,7 +2713,7 @@ const HealthColorsMod = (() => {
     const s = state.HealthColors;
     const selected = msg.selected || [];
     if (!selected.length) {
-      gmWhisper('Select a token, then run !aura deathsaves debug.');
+      gmLine(rich('debug.selectForDebug'));
       return;
     }
     const barUsed = s.auraBar;
@@ -1372,8 +2724,8 @@ const HealthColorsMod = (() => {
       if (!token) return;
       const character = getObj('character', token.get('represents'));
       const watched = getConfiguredDeathSaveWatchAttrs(s);
-      const barValue = escapeForChat(token.get(`${barUsed}_value`));
-      const barMax = escapeForChat(token.get(`${barUsed}_max`));
+      const barValue = token.get(`${barUsed}_value`);
+      const barMax = token.get(`${barUsed}_max`);
 
       // Sandbox/source diagnostics: which fields live in legacy attribute objects,
       // whether the sheet-item API exists, and which Mod Script Sandbox the game runs
@@ -1384,7 +2736,7 @@ const HealthColorsMod = (() => {
       const legacyHits = countLegacyWatchedHits(watched, legacySnapshot);
       const legacyAttrCount = character ? findObjs({ type: 'attribute', characterid: character.id }).length : 0;
       const sheetItemAvailable = typeof getSheetItem === 'function';
-      const sandbox = describeSandbox();
+      const sandbox = getSandboxVersion() ? describeSandbox() : tr('sandbox.unknown');
       const beaconCapable = isBeaconCapableSandbox();
 
       processDeathSaveDebugToken({
@@ -1419,7 +2771,7 @@ const HealthColorsMod = (() => {
   function whisperCharacterAttrs(msg, needle) {
     const selected = msg.selected || [];
     if (!selected.length) {
-      gmWhisper('Select a token, then run !aura deathsaves attrs [filter].');
+      gmLine(rich('debug.attrs.selectFirst'));
       return;
     }
     const filter = (needle || '').toLowerCase();
@@ -1428,7 +2780,7 @@ const HealthColorsMod = (() => {
       if (!token) return;
       const character = getObj('character', token.get('represents'));
       if (!character) {
-        gmWhisper('Selected token is not linked to a character.');
+        gmLine(rich('debug.attrs.notLinked'));
         return;
       }
       const attrs = findObjs({ type: 'attribute', characterid: character.id })
@@ -1441,11 +2793,7 @@ const HealthColorsMod = (() => {
         )
         .sort((a, b) => String(a.get('name') || '').localeCompare(String(b.get('name') || '')));
       if (!attrs.length) {
-        gmWhisper(
-          `No legacy attributes on "${escapeForChat(character.get('name'))}" matching "${escapeForChat(
-            needle || '(any)',
-          )}". Beacon sheets (e.g. D&amp;D 2024) keep many fields outside the legacy attribute system, so they won't appear here.`,
-        );
+        gmLine(rich('debug.attrs.none', { character: character.get('name'), filter: needle || tr('common.any') }));
         return;
       }
       const rows = attrs.map((a) => {
@@ -1457,11 +2805,15 @@ const HealthColorsMod = (() => {
       for (let i = 0; i < rows.length; i += CHUNK) {
         const header =
           i === 0
-            ? `<strong>${escapeForChat(character.get('name'))} — ${attrs.length} attribute(s) matching "${escapeForChat(
-                needle || '(any)',
-              )}":</strong><br>`
+            ? buildLine(
+                rich('debug.attrs.header', {
+                  character: character.get('name'),
+                  count: attrs.length,
+                  filter: needle || tr('common.any'),
+                }),
+              )
             : '';
-        gmWhisper(header + rows.slice(i, i + CHUNK).join('<br>'));
+        gmWhisper(header + rows.slice(i, i + CHUNK).join('<br>'), tr('debug.title'));
       }
     });
   }
@@ -1470,26 +2822,24 @@ const HealthColorsMod = (() => {
    *
    * @param {string} name     - Watched attribute name.
    * @param {object} snapshot - Snapshot map keyed by watched name.
+   * @param {boolean} [asHtml] - Escape for chat (default) or return plain text.
    * @returns {string} Formatted status segment.
    */
-  function formatWatchEntry(name, snapshot) {
+  function formatWatchEntry(name, snapshot, asHtml = true) {
     const entry = resolveDeathSaveSnapshotEntry(snapshot, name);
-    const rendered = entry.exists ? `"${escapeForChat(entry.value)}"` : '(missing)';
-    return `${name}=${rendered}`;
+    const text = `${name}=${entry.exists ? `"${entry.value}"` : tr('common.missing')}`;
+    return asHtml ? escapeForChat(text) : text;
   }
   /**
    * Builds a CSV summary for watched attributes from a snapshot.
    *
    * @param {string[]} watched - Watched attribute names.
    * @param {object} snapshot  - Snapshot map keyed by watched name.
+   * @param {boolean} [asHtml] - Escape for chat (default) or return plain text.
    * @returns {string} Comma-separated summary.
    */
-  function buildWatchSummary(watched, snapshot) {
-    const parts = [];
-    for (const name of watched) {
-      parts.push(formatWatchEntry(name, snapshot));
-    }
-    return parts.join(', ');
+  function buildWatchSummary(watched, snapshot, asHtml = true) {
+    return watched.map((name) => formatWatchEntry(name, snapshot, asHtml)).join(', ');
   }
   /**
    * Describes a single watched-value delta, or returns null when unchanged.
@@ -1500,12 +2850,13 @@ const HealthColorsMod = (() => {
    * @returns {string|null} Change description.
    */
   function describeWatchChange(name, prev, now) {
-    if (!prev.exists && now.exists) return `${name}: newly registered as "${escapeForChat(now.value)}"`;
-    if (prev.exists && !now.exists) return `${name}: attribute disappeared`;
+    const say = (key, vars = {}) => rich(`debug.watch.${key}`, { field: name, ...vars });
+    if (!prev.exists && now.exists) return say('registered', { value: now.value });
+    if (prev.exists && !now.exists) return say('gone');
     if (prev.value === now.value) return null;
-    if (prev.value === '' && now.value !== '') return `${name}: new value registered "${escapeForChat(now.value)}"`;
-    if (prev.value !== '' && now.value === '') return `${name}: value cleared (was "${escapeForChat(prev.value)}")`;
-    return `${name}: "${escapeForChat(prev.value)}" → "${escapeForChat(now.value)}"`;
+    if (prev.value === '' && now.value !== '') return say('newValue', { value: now.value });
+    if (prev.value !== '' && now.value === '') return say('cleared', { value: prev.value });
+    return say('changed', { from: prev.value, to: now.value });
   }
   /**
    * Computes human-readable changes between two watch snapshots.
@@ -1547,7 +2898,7 @@ const HealthColorsMod = (() => {
 
     const selected = msg.selected || [];
     if (!selected.length) {
-      gmWhisper('Select token(s), then run !aura deathsaves watch (or watch reset/watch off).');
+      gmLine(rich('debug.watch.selectFirst'));
       return;
     }
 
@@ -1562,7 +2913,7 @@ const HealthColorsMod = (() => {
     const shouldDisable = mode === 'off';
     const watched = getConfiguredDeathSaveWatchAttrs(s);
     if (!watched.length) {
-      gmWhisper('No death-save watch fields configured. Set deathsaves success/failure fields first.');
+      gmLine(rich('debug.watch.noFields'));
       return;
     }
 
@@ -1571,7 +2922,7 @@ const HealthColorsMod = (() => {
       if (!token) continue;
       const character = getObj('character', token.get('represents'));
       if (!character) {
-        gmWhisper('Selected token is not linked to a character.');
+        gmLine(rich('debug.attrs.notLinked'));
         continue;
       }
 
@@ -1579,7 +2930,7 @@ const HealthColorsMod = (() => {
       if (shouldDisable) {
         // Persist explicit opt-out so auto-arm does not re-enable watch later.
         s.dsAttrWatchActive[key] = false;
-        gmWhisper(`Death-save live watch disabled for ${escapeForChat(character.get('name'))}.`);
+        gmLine(rich('debug.watch.disabled', { character: character.get('name') }));
         continue;
       }
 
@@ -1588,15 +2939,19 @@ const HealthColorsMod = (() => {
       }
 
       collectDeathSaveWatchValuesWithFallback(character, watched, (current) => {
-        const watchSummary = buildWatchSummary(watched, current);
+        const say = (key) =>
+          gmLine(
+            rich(`debug.watch.${key}`, {
+              character: character.get('name'),
+              summary: buildWatchSummary(watched, current, false),
+            }),
+          );
 
         const previous = s.dsAttrWatch[key];
         if (!previous) {
           s.dsAttrWatch[key] = current;
           s.dsAttrWatchActive[key] = true;
-          gmWhisper(
-            `${escapeForChat(character.get('name'))}: live watch enabled; baseline captured (${watchSummary}).`,
-          );
+          say('enabled');
           syncDeathSaveMarkersForCharacter(key, s);
           return;
         }
@@ -1604,7 +2959,7 @@ const HealthColorsMod = (() => {
         if (shouldReset) {
           s.dsAttrWatch[key] = current;
           s.dsAttrWatchActive[key] = true;
-          gmWhisper(`${escapeForChat(character.get('name'))}: baseline reset (${watchSummary}).`);
+          say('reset');
           syncDeathSaveMarkersForCharacter(key, s);
           return;
         }
@@ -1616,9 +2971,9 @@ const HealthColorsMod = (() => {
         syncDeathSaveMarkersForCharacter(key, s);
 
         if (changes.length) {
-          gmWhisper(`<strong>${escapeForChat(character.get('name'))}:</strong><br>${changes.join('<br>')}`);
+          gmLine(`<strong>${escapeForChat(character.get('name'))}:</strong><br>${changes.join('<br>')}`);
         } else {
-          gmWhisper(`${escapeForChat(character.get('name'))}: live watch armed, no baseline diff (${watchSummary}).`);
+          say('noChange');
         }
       });
     }
@@ -1634,63 +2989,41 @@ const HealthColorsMod = (() => {
     const active = s.dsAttrWatchActive && typeof s.dsAttrWatchActive === 'object' ? s.dsAttrWatchActive : {};
     const snapshots = s.dsAttrWatch && typeof s.dsAttrWatch === 'object' ? s.dsAttrWatch : {};
     const activeIds = Object.keys(active).filter((id) => active[id]);
-
-    if (!activeIds.length) {
+    const send = (rowsHtml) =>
       gmWhisper(
         [
-          '<strong>Death-save watch status</strong>',
-          `<strong>Configured fields:</strong> ${watchedsummary(watched)}`,
-          '<strong>Active characters:</strong> 0',
-          '<i>No active death-save watchers.</i>',
+          `<strong>${rich('debug.watch.configured')}:</strong> ${watchedsummary(watched)}`,
+          `<strong>${rich('debug.watch.active')}:</strong> ${activeIds.length}`,
+          rowsHtml,
         ].join('<br>'),
+        tr('debug.watch.statusTitle'),
       );
+
+    if (!activeIds.length) {
+      send(`<em>${rich('debug.watch.noneActive')}</em>`);
       return;
     }
 
     const rows = new Array(activeIds.length).fill('');
     let pending = activeIds.length;
+    const finish = (idx, name, snapshot) => {
+      rows[idx] = `<strong>${name}</strong>: ${buildWatchSummary(watched, snapshot)}`;
+      pending -= 1;
+      if (pending === 0) send(rows.join('<br>'));
+    };
 
-    for (let idx = 0; idx < activeIds.length; idx += 1) {
-      const id = activeIds[idx];
+    activeIds.forEach((id, idx) => {
       const character = getObj('character', id);
-      const name = escapeForChat(character ? character.get('name') : `Unknown (${id})`);
-
+      const name = escapeForChat(character ? character.get('name') : tr('common.unknownCharacter', { id }));
       if (!character) {
-        const snap = snapshots[id] || {};
-        const attrs = buildWatchSummary(watched, snap);
-        rows[idx] = `<strong>${name}</strong>: ${attrs}`;
-        pending -= 1;
-        if (pending === 0) {
-          gmWhisper(
-            [
-              '<strong>Death-save watch status</strong>',
-              `<strong>Configured fields:</strong> ${watchedsummary(watched)}`,
-              `<strong>Active characters:</strong> ${activeIds.length}`,
-              rows.join('<br>'),
-            ].join('<br>'),
-          );
-        }
-        continue;
+        finish(idx, name, snapshots[id] || {});
+        return;
       }
-
       collectDeathSaveWatchValuesWithFallback(character, watched, (resolved) => {
         snapshots[id] = resolved;
-        const attrs = buildWatchSummary(watched, resolved);
-        rows[idx] = `<strong>${name}</strong>: ${attrs}`;
-
-        pending -= 1;
-        if (pending === 0) {
-          gmWhisper(
-            [
-              '<strong>Death-save watch status</strong>',
-              `<strong>Configured fields:</strong> ${watchedsummary(watched)}`,
-              `<strong>Active characters:</strong> ${activeIds.length}`,
-              rows.join('<br>'),
-            ].join('<br>'),
-          );
-        }
+        finish(idx, name, resolved);
       });
-    }
+    });
   }
   /**
    * Formats watched attribute names for status output.
@@ -1699,238 +3032,162 @@ const HealthColorsMod = (() => {
    * @returns {string} Human-readable watched field summary.
    */
   function watchedsummary(watched) {
-    return watched.length ? watched.map((n) => escapeForChat(n)).join(', ') : '(none)';
+    return watched.length
+      ? watched.map((n) => escapeForChat(n)).join(', ')
+      : escapeForChat(tr('common.noneConfigured'));
   }
 
+  // The GM-only Help handout, in the house style and the GM's chosen language. It is
+  // rebuilt when the script loads and after every setting change.
+
   /**
-   * Command reference shown in the help handout, grouped by section. Each row is
-   * [command, description]. Keep this in step with the chat handler and README.
+   * Command reference for the Help handout, by section: [section key, [[command, description key], …]].
+   * Keep this in step with the chat handler and the README.
    */
   const HANDOUT_COMMANDS = [
     [
-      'General',
+      'general',
       [
-        ['!aura', 'Open the interactive GM settings menu.'],
-        ['!aura settings', 'Post a read-only settings snapshot to game chat.'],
-        ['!aura handout', 'Rebuild this help handout.'],
-        ['!aura on / !aura off', 'Turn HealthColors on or off for the whole game.'],
-        ['!aura forceall', 'Re-colour every token on the Objects layer.'],
-        ['!aura update', 'Re-colour the selected tokens only.'],
-        ['!aura reset', 'Reset all settings to factory defaults.'],
-        ['!aura reset-all', 'Restore defaults, rebuild the default FX and refresh every token.'],
+        ['!aura', 'menu'],
+        ['!aura settings', 'settings'],
+        ['!aura handout', 'handout'],
+        ['!aura on / !aura off', 'onOff'],
+        ['!aura forceall', 'forceall'],
+        ['!aura update', 'update'],
+        ['!aura set <setting> <value>', 'set'],
+        ['!aura reset', 'reset'],
+        ['!aura reset-all', 'resetAll'],
       ],
     ],
     [
-      'Who handles what (shared with DeathTracker)',
+      'owners',
       [
-        [
-          '!aura owner deathsaves <HealthColors|DeathTracker|off>',
-          'Who tracks death saves and sets the dying, stable and dead markers.',
-        ],
-        ['!aura owner colours <HealthColors|DeathTracker|off>', 'Who colours tokens by health (aura or tint).'],
-        ['!aura owner effects <HealthColors|DeathTracker|off>', 'Who plays the hurt and heal effects.'],
+        ['!aura owner deathsaves <HealthColors|DeathTracker|off>', 'ownerDeathSaves'],
+        ['!aura owner colours <HealthColors|DeathTracker|off>', 'ownerColours'],
+        ['!aura owner effects <HealthColors|DeathTracker|off>', 'ownerEffects'],
       ],
     ],
     [
-      'Health tracking',
+      'health',
       [
-        ['!aura bar <1-4>', 'Choose the token bar that holds HP. Bar 4 needs Maximum Token Bubbles/Bars set to 4.'],
-        ['!aura tint', 'Switch between Aura 1 mode and Tint mode.'],
-        ['!aura palette <default|colorblind>', 'Choose the health colour palette.'],
-        ['!aura perc <PC> <NPC>', 'HP % at or below which colour shows: 0 = never, 100 = always.'],
-        ['!aura pc / !aura npc', 'Track health on player-character / NPC tokens.'],
-        ['!aura dead / !aura deadPC', 'Add the dead (Red X) marker to NPCs / PCs at 0 HP.'],
-        ['!aura oneoff', 'Also track tokens that are not linked to a character.'],
+        ['!aura bar <1-4>', 'bar'],
+        ['!aura tint', 'tint'],
+        ['!aura palette <default|colorblind>', 'palette'],
+        ['!aura perc <PC> <NPC>', 'perc'],
+        ['!aura pc / !aura npc', 'pcNpc'],
+        ['!aura dead / !aura deadPC', 'dead'],
+        ['!aura oneoff', 'oneoff'],
       ],
     ],
     [
-      'Aura 1 health ring (aura mode)',
+      'aura',
       [
-        ['!aura size <n>', 'Ring radius in page units (usually feet) beyond the token edge. Default 0.35.'],
-        [
-          '!aura a1shape <shape>',
-          'Ring shape: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border or Hex Border.',
-        ],
-        ['!aura opacity <1-100>', 'Ring opacity in percent. 100 = solid.'],
-        ['!aura lock', 'Stop (or allow) controlling players editing Aura 1.'],
+        ['!aura size <n>', 'size'],
+        ['!aura a1shape <shape>', 'a1shape'],
+        ['!aura opacity <1-100>', 'opacity'],
+        ['!aura lock', 'lock'],
       ],
     ],
     [
-      'Reference values (not applied to tokens)',
+      'reference',
       [
-        ['!aura a1tint <hex>', 'Aura 1 colour reference (aura mode colours the ring by health).'],
-        ['!aura a2size <n>', 'Aura 2 radius reference.'],
-        ['!aura a2shape <shape>', 'Aura 2 shape reference (any of the six Roll20 shapes).'],
-        ['!aura a2tint <hex>', 'Aura 2 colour reference.'],
+        ['!aura a1tint <hex>', 'a1tint'],
+        ['!aura a2size <n>', 'a2size'],
+        ['!aura a2shape <shape>', 'a2shape'],
+        ['!aura a2tint <hex>', 'a2tint'],
       ],
     ],
     [
-      'Nameplates',
+      'names',
       [
-        ['!aura gmpc <Yes|No|Off>', 'GM sees PC nameplates: Yes = always, No = never, Off = leave Roll20 setting.'],
-        ['!aura gmnpc <Yes|No|Off>', 'GM sees NPC nameplates.'],
-        ['!aura pcpc <Yes|No|Off>', 'Players see PC nameplates.'],
-        ['!aura pcnpc <Yes|No|Off>', 'Players see NPC nameplates.'],
+        ['!aura gmpc <Yes|No|Off>', 'gmpc'],
+        ['!aura gmnpc <Yes|No|Off>', 'gmnpc'],
+        ['!aura pcpc <Yes|No|Off>', 'pcpc'],
+        ['!aura pcnpc <Yes|No|Off>', 'pcnpc'],
       ],
     ],
     [
-      'Effects and sound',
+      'fx',
       [
-        ['!aura fx', 'Turn heal/hurt particle effects on or off.'],
-        [
-          '!aura heal <effect>',
-          'Heal effect: a hex colour, a built-in effect (glow-holy), a custom FX name/id, or default.',
-        ],
-        ['!aura hurt <effect>', 'Hurt effect: same formats as heal (e.g. explode-blood).'],
-        ['!aura listfx', 'List custom FX with Heal/Hurt buttons, plus the built-in effect names.'],
-        ['!aura reset-fx', 'Rebuild the -DefaultHeal and -DefaultHurt custom FX.'],
-        ['!aura deadfx <track>', 'Jukebox track(s) to play when a token dies (comma-separate for random), or None.'],
+        ['!aura fx', 'fx'],
+        ['!aura heal <effect>', 'heal'],
+        ['!aura hurt <effect>', 'hurt'],
+        ['!aura listfx', 'listfx'],
+        ['!aura reset-fx', 'resetFx'],
+        ['!aura deadfx <track>', 'deadfx'],
       ],
     ],
     [
-      'Death Save Integration (optional, PCs only)',
+      'deathSaves',
       [
-        ['!aura deathsaves on / off / toggle', 'Turn Death Save Integration on or off.'],
-        ['!aura deathsaves success <attr,…>', 'Success field name(s).'],
-        ['!aura deathsaves failure <attr,…>', 'Failure field name(s).'],
-        ['!aura deathsaves dyingmarker <tag>', 'Marker for a dying PC (default skull).'],
-        ['!aura deathsaves stablemarker <tag>', 'Marker for a stable PC (default green).'],
-        ['!aura deathsaves markers', "List the campaign's status-marker tags."],
-        ['!aura deathsaves sync', 'Re-check death-save markers for the selected tokens now.'],
-        ['!aura deathsaves debug', 'Diagnostic report for the selected tokens.'],
-        ['!aura deathsaves watch [status|reset|off]', 'Debug watcher for the configured fields.'],
-        ['!aura deathsaves watchstatus', 'Debug: show the watched fields and characters.'],
-        ['!aura deathsaves attrs [filter]', "Debug: list the selected character's legacy attributes."],
+        ['!aura deathsaves on / off / toggle', 'dsOnOff'],
+        ['!aura deathsaves success <field,…>', 'dsSuccess'],
+        ['!aura deathsaves failure <field,…>', 'dsFailure'],
+        ['!aura deathsaves dyingmarker <tag>', 'dsDying'],
+        ['!aura deathsaves stablemarker <tag>', 'dsStable'],
+        ['!aura deathsaves markers', 'dsMarkers'],
+        ['!aura deathsaves sync', 'dsSync'],
+        ['!aura deathsaves debug', 'dsDebug'],
+        ['!aura deathsaves watch [status|reset|off]', 'dsWatch'],
+        ['!aura deathsaves watchstatus', 'dsWatchStatus'],
+        ['!aura deathsaves attrs [filter]', 'dsAttrs'],
       ],
     ],
   ];
-  /** Per-character attributes for the help handout: [name, controls, values]. */
+
+  /** Per-character attributes for the Help handout: [name, key under handout.attributes]. */
   const HANDOUT_ATTRIBUTES = [
-    ['USECOLOR', 'Health colour', 'YES = colour this character by health · NO = never colour its tokens.'],
-    [
-      'USEBLOOD',
-      'Hurt FX',
-      'DEFAULT = global hurt effect · OFF / NO = no HealthColors FX at all for this character · a hex colour · one or more effect names (built-in or custom), comma-separated.',
-    ],
-    [
-      'USEHEAL',
-      'Heal FX',
-      'DEFAULT = global heal effect · OFF / NO = no heal FX for this character · a hex colour · one or more effect names, comma-separated.',
-    ],
+    ['USECOLOR', 'useColor'],
+    ['USEBLOOD', 'useBlood'],
+    ['USEHEAL', 'useHeal'],
   ];
-  /** Optional integrations (besides Death Save Integration) for the help handout: [title, text]. */
-  const HANDOUT_INTEGRATIONS = [
-    [
-      'TokenMod',
-      'When TokenMod is installed, HealthColors listens for its token changes, so HP set with !token-mod updates colours, markers and FX like a manual edit.',
-    ],
-    [
-      'SmartAoE',
-      "When SmartAoE is installed, HealthColors listens for its token changes, so area damage and healing it applies re-colour tokens and update dead markers. If an AoE has a zeroHPmarker set, SmartAoE's marker is used instead: HealthColors adds no dead (or dying) marker to a token at 0 HP that already carries a SmartAoE 0 HP marker. The death sound still plays.",
-    ],
-    [
-      'DeathTracker',
-      "HealthColors and DeathTracker 1.0 or later can both track death saves with the dying, stable and dead markers, colour tokens by health, and play hurt and heal effects. 'Who handles what' in the menu chooses HealthColors, DeathTracker or Off for each, and DeathTracker's settings show the same choice: changing it in either Mod changes it for both. At first DeathTracker handles death saves and HealthColors the colours and effects; without DeathTracker, HealthColors handles all three. The death sound and nameplates are always HealthColors', and the bloodied marker always DeathTracker's.",
-    ],
-    [
-      'AlterBars, ChatSetAttr and other attribute scripts',
-      'Scripts that change the HP attribute instead of the token bar are picked up by the attribute listener; no set-up is needed.',
-    ],
-    [
-      'One-Click install options',
-      'Every setting can be pre-set in the One-Click install dialog. Values are applied on first start and whenever the dialog is saved; in-game !aura changes are kept between saves.',
-    ],
-    [
-      'Script API',
-      "Other scripts can ask HealthColors to re-colour a token with HealthColors.Update(token, prev), where prev is the token's previous values (or {}).",
-    ],
-  ];
-  /** Tips & troubleshooting entries for the help handout: [title, text]. Mirrors the README. */
-  const HANDOUT_TIPS = [
-    [
-      'Aura visibility',
-      'The ring radius is in page units from the token edge. The default 0.35 can look subtle; raise it (e.g. 3) or use a border shape for a bolder ring.',
-    ],
-    [
-      'Manual changes',
-      'In aura mode, manual Aura 1 colour, radius or shape changes are put back when HP changes or the token is saved. Use Shape Keep to manage shapes yourself, or tint mode to keep Aura 1 free.',
-    ],
-    [
-      'Auto shape',
-      'Auto uses Hex on hex-grid pages (vertical or horizontal) once the radius is at least one grid cell (e.g. 5 ft), and Circle otherwise. Roll20 draws hex and square auras in whole grid cells, so a small radius shows little or nothing with those shapes.',
-    ],
-    [
-      'Upgraded from 2.3 or earlier',
-      'If Aura 1 Shape shows Keep, the old default Circle was switched so existing shapes were not changed. Pick Auto or another shape to let HealthColors manage it.',
-    ],
-    [
-      'Palette changes',
-      'Changing the palette, radius, shape, opacity or player lock refreshes every token straight away.',
-    ],
-    ['One-off tokens', 'Turn on One Offs to colour tokens that are not linked to a character.'],
-    ['Missing max HP', 'A token with no max in the health bar is left uncoloured until a max is set.'],
-    ['Bar 4', 'Bar 4 only works when Game Settings → Maximum Token Bubbles/Bars is set to 4.'],
-    [
-      '"FX … not found" whisper',
-      "A configured custom FX (global heal/hurt or a character's USEBLOOD/USEHEAL) no longer exists. Run !aura listfx and choose a valid effect; the default burst plays meanwhile.",
-    ],
-    [
-      'FX colours look wrong',
-      'Some sandbox/browser combinations draw FX colours inaccurately. HealthColors updates its default FX objects and spawns them by id to keep colours consistent; !aura reset-fx rebuilds them.',
-    ],
-    [
-      'Death-save markers not updating',
-      'On D&D 2024 sheets switch the game to Mod Script Sandbox v1.5. Use !aura deathsaves debug on the token, and !aura deathsaves sync to force a re-check.',
-    ],
-    [
-      'This handout',
-      'It is rebuilt when the script loads and after each setting change. Run !aura handout if it goes missing.',
-    ],
-  ];
-  /**
-   * Inline styles for the help handout (matches the GM menu's colours). Roll20 strips <style> blocks, so there is no
-   * dark-mode media query: body text inherits the theme's colour, accents are mid-tones that read on light and dark
-   * backgrounds, and tints are semi-transparent grey.
-   */
-  const HANDOUT_STYLE = {
-    outer: 'font-family:Arial,sans-serif;font-size:13px;',
-    header: 'background-color:#2e5d78;color:#fff;padding:10px 12px;border-radius:6px;',
-    h1: 'margin:0;font-size:20px;color:#fff;',
-    subtitle: 'margin:4px 0 0 0;font-size:12px;color:#d8e8f2;',
-    h2: 'margin:18px 0 6px 0;font-size:16px;color:#3d8bbd;border-bottom:2px solid #76ADD6;padding-bottom:2px;',
-    h3: 'margin:12px 0 4px 0;font-size:14px;color:#3d8bbd;',
-    p: 'margin:4px 0 8px 0;line-height:1.4;',
-    table: 'width:100%;border-collapse:collapse;margin:4px 0 10px 0;',
-    th: 'background-color:#2e6f96;color:#fff;text-align:left;padding:4px 6px;',
-    td: 'padding:4px 6px;border-bottom:1px solid rgba(128,128,128,0.35);vertical-align:top;',
-    code: 'font-family:monospace;white-space:nowrap;',
-    footer: 'margin-top:16px;font-size:11px;opacity:0.75;',
+
+  /** Inline styles for the Help handout: the house dark slate (Roll20 strips <style> blocks). */
+  const STYLE = {
+    outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
+    header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
+    h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
+    subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
+    h2: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:18px 0 8px 0;font-size:1.25em;`,
+    h3: `color:${COLOR_ACCENT};margin:12px 0 4px 0;font-size:1.05em;`,
+    p: `color:${COLOR_TEXT};margin:6px 0;`,
+    li: `color:${COLOR_TEXT};margin:3px 0;`,
+    table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
+    th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
+    td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
+    code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
+    link: `color:${COLOR_ACCENT};`,
+    footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
+    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
+    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
   };
+
   /**
-   * Escapes text for handout HTML.
+   * Builds the handout header: the title and a line of small print. The Mod's icon is the
+   * handout's journal avatar, so the header does not repeat it.
    *
-   * @param {*} text - Value to escape.
-   * @returns {string} HTML-safe text.
+   * @param {string} title - Title text.
+   * @param {string} subtitle - Small print.
+   * @returns {string} HTML.
    */
-  function escapeHandoutHtml(text) {
-    return String(text ?? '').replace(
-      /[&<>"']/g,
-      (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
-    );
+  function handoutHeader(title, subtitle) {
+    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
   }
+
   /**
    * Builds a handout table.
    *
-   * @param {string[]}   headings - Column headings.
-   * @param {string[][]} rows     - Cell values (already HTML) per row.
+   * @param {string[]} headings - Column headings (escaped here).
+   * @param {string[][]} rows - Cell HTML per row (trusted).
    * @returns {string} Table HTML.
    */
   function handoutTable(headings, rows) {
-    const S = HANDOUT_STYLE;
-    const head = headings.map((h) => `<th style="${S.th}">${h}</th>`).join('');
-    const body = rows.map((cells) => `<tr>${cells.map((c) => `<td style="${S.td}">${c}</td>`).join('')}</tr>`).join('');
-    return `<table style="${S.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+    const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+    const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
+    const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
+    return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
+
   /**
    * Wraps text as inline code in the handout.
    *
@@ -1938,166 +3195,307 @@ const HealthColorsMod = (() => {
    * @returns {string} HTML.
    */
   function handoutCode(text) {
-    return `<span style="${HANDOUT_STYLE.code}">${escapeHandoutHtml(text)}</span>`;
+    return `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
   }
+
   /**
-   * Generates the help handout HTML, including a snapshot of the current settings.
+   * A handout paragraph.
+   *
+   * @param {string} html - Paragraph HTML.
+   * @returns {string} HTML.
+   */
+  function para(html) {
+    return `<p style="${STYLE.p}">${html}</p>`;
+  }
+
+  /**
+   * A handout section heading.
+   *
+   * @param {string} key - Translation key of the heading.
+   * @returns {string} HTML.
+   */
+  function heading(key) {
+    return `<h2 style="${STYLE.h2}">${rich(key)}</h2>`;
+  }
+
+  /**
+   * Builds a flag picture for a locale (Roll20 on Windows shows emoji flags as letter pairs).
+   *
+   * @param {object} locale - Locale metadata.
+   * @returns {string} HTML.
+   */
+  function localeFlag(locale) {
+    const codepoints = Array.from(String(locale.flag || '').trim())
+      .map((c) => c.codePointAt(0).toString(16))
+      .join('-');
+    if (!codepoints) return '';
+    const label = escapeHtml(locale.flagLabel || locale.name);
+    return `<img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;">`;
+  }
+
+  /**
+   * The first cell of a Languages row: the flag and code as a button that switches the Mod
+   * to that language (the language in use is a primary button, the others secondary).
+   *
+   * @param {object} locale - Locale metadata.
+   * @returns {string} HTML anchor.
+   */
+  function localeButton(locale) {
+    const style = locale.code === currentLocale() ? STYLE.btn : STYLE.btnDark;
+    const command = `!aura set language ${locale.code}`;
+    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${localeFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  }
+
+  /**
+   * A colour swatch with its hex code.
+   *
+   * @param {number[]} rgb - Red, green and blue (0-255).
+   * @returns {string} HTML.
+   */
+  function swatch(rgb) {
+    const hex = `#${rgb
+      .map((v) => v.toString(16).padStart(2, '0'))
+      .join('')
+      .toUpperCase()}`;
+    return `<span style="display:inline-block;width:14px;height:14px;border:1px solid #888;vertical-align:middle;background-color:${hex};"></span> ${hex}`;
+  }
+
+  /** @returns {string} The Commands section. */
+  function commandsSection() {
+    const sections = HANDOUT_COMMANDS.map(([section, rows]) => {
+      const body = rows.map(([cmd, key]) => [handoutCode(cmd), rich(`handout.commands.${key}`)]);
+      return `<h3 style="${STYLE.h3}">${rich(`handout.commands.sections.${section}`)}</h3>${handoutTable(
+        [tr('handout.commands.colCommand'), tr('handout.commands.colDesc')],
+        body,
+      )}`;
+    });
+    return heading('handout.commands.heading') + sections.join('');
+  }
+
+  /** @returns {string} The Aura shapes section. */
+  function shapesSection() {
+    const row = (key, cmd) => [rich(`handout.shapes.${key}`), handoutCode(cmd), rich(`handout.shapes.${key}Desc`)];
+    return (
+      heading('handout.shapes.heading') +
+      para(rich('handout.shapes.intro')) +
+      handoutTable(
+        [tr('handout.shapes.colSetting'), tr('handout.shapes.colCommand'), tr('handout.shapes.colDesc')],
+        [
+          row('radius', '!aura size <n>'),
+          row('shape', '!aura a1shape <shape>'),
+          row('opacity', '!aura opacity <1-100>'),
+          row('lock', '!aura lock'),
+        ],
+      ) +
+      para(rich('handout.shapes.after'))
+    );
+  }
+
+  /**
+   * @param {object} s - HealthColors state.
+   * @returns {string} The Colour palettes section.
+   */
+  function palettesSection(s) {
+    const rows = Object.entries(COLOR_PALETTES).map(([name, c]) => {
+      const inUse = name === s.colorPalette ? ` <strong>${rich('handout.palettes.inUse')}</strong>` : '';
+      return [`${handoutCode(name)}${inUse}`, swatch(c.high), swatch(c.mid), swatch(c.low), swatch(c.dead)];
+    });
+    const headings = ['colPalette', 'colHigh', 'colMid', 'colLow', 'colDead'].map((k) => tr(`handout.palettes.${k}`));
+    return (
+      heading('handout.palettes.heading') +
+      para(rich('handout.palettes.intro')) +
+      handoutTable(headings, rows) +
+      para(`${rich('handout.palettes.above')} ${swatch([0, 0, 255])}`)
+    );
+  }
+
+  /** @returns {string} The Attribute reference section. */
+  function attributesSection() {
+    const rows = HANDOUT_ATTRIBUTES.map(([name, key]) => [
+      handoutCode(name),
+      rich(`handout.attributes.${key}`),
+      rich(`handout.attributes.${key}Values`),
+    ]);
+    return (
+      heading('handout.attributes.heading') +
+      para(rich('handout.attributes.intro')) +
+      handoutTable(
+        [
+          tr('handout.attributes.colAttribute'),
+          tr('handout.attributes.colControls'),
+          tr('handout.attributes.colValues'),
+        ],
+        rows,
+      ) +
+      para(rich('handout.attributes.after'))
+    );
+  }
+
+  /**
+   * Whether an optional Mod is installed, as a short note.
+   *
+   * @param {boolean} installed - Whether it is installed.
+   * @returns {string} HTML.
+   */
+  function detectedNote(installed) {
+    return rich(installed ? 'handout.integrations.detected' : 'handout.integrations.notInstalled');
+  }
+
+  /**
+   * @param {object} s - HealthColors state.
+   * @returns {string} The Optional integrations section.
+   */
+  function integrationsSection(s) {
+    const h3 = (title, note = '') => `<h3 style="${STYLE.h3}">${title}${note ? ` ${note}` : ''}</h3>`;
+    const observerNote = (name) =>
+      getTokenObserverScripts().some((e) => e.name === name) ? detectedNote(isObserverScriptAvailable(name)) : '';
+    const version = getSandboxVersion();
+    const parts = [
+      heading('handout.integrations.heading'),
+      h3(
+        rich('handout.integrations.deathSaves'),
+        rich(s.deathSavesOn ? 'handout.integrations.on' : 'handout.integrations.off'),
+      ),
+      para(rich('handout.integrations.deathSavesBody')),
+      para(
+        rich('handout.integrations.deathSavesFields', {
+          success: s.dsSuccessAttr,
+          failure: s.dsFailureAttr,
+          version: BEACON_SANDBOX_MIN_VERSION,
+          sandbox: version ? describeSandbox() : tr('sandbox.unknown'),
+        }),
+      ),
+      h3('TokenMod', observerNote('TokenMod')),
+      para(rich('handout.integrations.tokenMod')),
+      h3('SmartAoE', observerNote('SmartAoE')),
+      para(rich('handout.integrations.smartAoe')),
+      h3('DeathTracker', detectedNote(deathTrackerInstalled())),
+      para(rich('handout.integrations.deathTracker')),
+      h3(rich('handout.integrations.attributeScripts')),
+      para(rich('handout.integrations.attributeScriptsBody')),
+      h3(rich('handout.integrations.oneClick')),
+      para(rich('handout.integrations.oneClickBody')),
+      h3(rich('handout.integrations.api')),
+      para(rich('handout.integrations.apiBody')),
+    ];
+    return parts.join('');
+  }
+
+  /** @returns {string} The Tips and troubleshooting section. */
+  function tipsSection() {
+    const items = richList('handout.tips.items')
+      .map((item) => `<li style="${STYLE.li}">${item}</li>`)
+      .join('');
+    return `${heading('handout.tips.heading')}<ul>${items}</ul>`;
+  }
+
+  /**
+   * @param {object} s - HealthColors state.
+   * @returns {string} The Current settings section.
+   */
+  function currentSection(s) {
+    const yesNo = (v) => tr(v ? 'common.yes' : 'common.no');
+    const locale = LOCALE_DEFINITIONS.find((def) => def.code === currentLocale());
+    const rows = [
+      ['enabled', yesNo(s.auraColorOn)],
+      ['healthBar', s.auraBar],
+      ['mode', tr(s.auraTint ? 'common.tint' : 'common.aura1')],
+      ['palette', s.colorPalette],
+      ['perc', `${s.auraPercPC} / ${s.auraPerc}`],
+      ['track', `${yesNo(s.PCAura)} / ${yesNo(s.NPCAura)}`],
+      ['dead', `${yesNo(s.auraDeadPC)} / ${yesNo(s.auraDead)}`],
+      ['radius', s.AuraSize],
+      ['shape', s.Aura1Shape],
+      ['opacity', s.auraOpacity],
+      ['lock', yesNo(s.auraLockPlayers)],
+      ['oneOff', yesNo(s.OneOff)],
+      ['fx', `${yesNo(s.FX)} (${s.HealFX} / ${s.HurtFX})`],
+      ['deathSound', s.auraDeadFX],
+      ['deathSaves', yesNo(s.deathSavesOn)],
+      ['language', locale ? `${locale.name} (${locale.code})` : currentLocale()],
+      ['showReady', yesNo(s.showReadyMessage)],
+    ].map(([key, value]) => [rich(`handout.current.${key}`), escapeHtml(value)]);
+    return (
+      heading('handout.current.heading') +
+      handoutTable([tr('handout.current.colSetting'), tr('handout.current.colValue')], rows)
+    );
+  }
+
+  /** @returns {string} The Languages section, with a button per language. */
+  function languagesSection() {
+    const rows = LOCALE_DEFINITIONS.map((locale) => [
+      localeButton(locale),
+      escapeHtml(locale.name),
+      escapeHtml(locale.nativeName || locale.name),
+    ]);
+    return (
+      heading('handout.languages.heading') +
+      para(rich('handout.languages.body')) +
+      para(rich('handout.languages.switch')) +
+      handoutTable(
+        [tr('handout.languages.colCode'), tr('handout.languages.colName'), tr('handout.languages.colNative')],
+        rows,
+      )
+    );
+  }
+
+  /** @returns {string} The Credits section and footer. */
+  function creditsSection() {
+    const { maintainer } = AUTHOR_LINKS;
+    const link = `<a href="${escapeHtml(maintainer.profile)}" style="${STYLE.link}">${escapeHtml(maintainer.name)}</a>`;
+    return (
+      heading('handout.credits.heading') +
+      para(rich('handout.credits.body')) +
+      para(`${rich('handout.credits.maintainer')} ${link}`) +
+      `<p style="${STYLE.footer}">${escapeHtml(SCRIPT_NAME)} ${escapeHtml(VERSION)}</p>`
+    );
+  }
+
+  /**
+   * Generates the Help handout HTML, including a snapshot of the current settings.
    *
    * @returns {string} Handout notes HTML.
    */
   function buildHandoutHtml() {
-    const S = HANDOUT_STYLE;
     const s = state.HealthColors || DEFAULTS;
-    const yesNo = (v) => (v ? 'Yes' : 'No');
-    const p = (html) => `<p style="${S.p}">${html}</p>`;
-
-    const overview =
-      `<h2 style="${S.h2}">Overview</h2>` +
-      p(
-        'HealthColors colours each token by its health so everyone can see how hurt it is at a glance. ' +
-          'In <b>aura mode</b> it draws an Aura 1 health ring; in <b>tint mode</b> it tints the whole token. ' +
-          'Colours move from healthy to hurt along the chosen palette, turn black at 0 HP and blue above max HP. ' +
-          `Type ${handoutCode('!aura')} for the settings menu. This handout is GM-only and is rebuilt every time the script loads or a setting changes.`,
-      );
-
-    const shapes =
-      `<h2 style="${S.h2}">Aura shapes &amp; appearance</h2>` +
-      p('In aura mode HealthColors owns Aura 1 on every coloured token and sets:') +
-      handoutTable(
-        ['Setting', 'Command', 'What it does'],
-        [
-          ['Radius', handoutCode('!aura size <n>'), 'Page units beyond the token edge (feet on a standard 5 ft grid).'],
-          [
-            'Shape',
-            handoutCode('!aura a1shape <shape>'),
-            '<b>Auto</b> = Hex on hex-grid pages when the radius is at least one grid cell, otherwise Circle. <b>Auto Border</b> = the outline versions. ' +
-              "<b>Keep</b> = never change the token's shape. Or pick Circle, Square, Hex, Circle Border, Square Border or Hex Border. " +
-              'Border shapes draw an outline without shading the token. Two-word shapes can be typed with or without the space.',
-          ],
-          ['Opacity', handoutCode('!aura opacity <1-100>'), 'Below 100 the map shows through the ring.'],
-          [
-            'Player lock',
-            handoutCode('!aura lock'),
-            'Stops controlling players editing Aura 1 while HealthColors manages it.',
-          ],
-        ],
-      ) +
-      p(
-        'Changing any of these refreshes every token straight away. Manual Aura 1 changes in aura mode are put back when HP changes or the token is saved ' +
-          '(use Shape <b>Keep</b> to manage shapes yourself). Switching to tint mode clears Aura 1, returns its shape to Circle (unless Keep) and lets players edit it again. ' +
-          'Aura 2 is never touched by HealthColors.',
-      );
-
-    const commands =
-      `<h2 style="${S.h2}">Commands</h2>` +
-      HANDOUT_COMMANDS.map(
-        ([section, rows]) =>
-          `<h3 style="${S.h3}">${escapeHandoutHtml(section)}</h3>` +
-          handoutTable(
-            ['Command', 'Description'],
-            rows.map(([cmd, desc]) => [handoutCode(cmd), escapeHandoutHtml(desc)]),
-          ),
-      ).join('');
-
-    const swatch = (rgb) => {
-      // eslint-disable-next-line no-bitwise
-      const hex = `#${((1 << 24) + (rgb[0] << 16) + (rgb[1] << 8) + rgb[2]).toString(16).slice(1).toUpperCase()}`;
-      return `<span style="display:inline-block;width:14px;height:14px;border:1px solid #888;vertical-align:middle;background-color:${hex};"></span> ${hex}`;
-    };
-    const palettes =
-      `<h2 style="${S.h2}">Colour palettes</h2>` +
-      p(
-        `Choose with ${handoutCode('!aura palette <name>')}; all tokens refresh straight away. Colours blend smoothly from High (100 % HP) through Mid (50 %) to Low (just above 0).`,
-      ) +
-      handoutTable(
-        ['Palette', 'High (100 %)', 'Mid (50 %)', 'Low (near 0)', 'Dead (0 HP)'],
-        Object.entries(COLOR_PALETTES).map(([name, c]) => [
-          `${handoutCode(name)}${name === s.colorPalette ? ' <b>(in use)</b>' : ''}`,
-          swatch(c.high),
-          swatch(c.mid),
-          swatch(c.low),
-          swatch(c.dead),
-        ]),
-      ) +
-      p(`Above max HP (temporary HP) the colour is always blue ${swatch([0, 0, 255])}.`);
-
-    const attributes =
-      `<h2 style="${S.h2}">Attribute reference</h2>` +
-      p(
-        'HealthColors adds these attributes to a character the first time it processes it (USECOLOR as <b>YES</b>, the others as <b>DEFAULT</b>). ' +
-          'Edit them on the Attributes &amp; Abilities tab to make one character differ from the global settings.',
-      ) +
-      handoutTable(
-        ['Attribute', 'Controls', 'Values'],
-        HANDOUT_ATTRIBUTES.map(([name, controls, values]) => [
-          handoutCode(name),
-          escapeHandoutHtml(controls),
-          escapeHandoutHtml(values),
-        ]),
-      ) +
-      p(
-        'A list such as <i>splatter-blood, Bone Shards</i> plays every entry. A custom FX that no longer exists falls back to the default effect and the GM is whispered once.',
-      );
-
-    const integrations =
-      `<h2 style="${S.h2}">Optional integrations</h2>` +
-      `<h3 style="${S.h3}">Death Save Integration${s.deathSavesOn ? ' (on)' : ' (off)'}</h3>` +
-      p(
-        `Off by default; turn on with ${handoutCode('!aura deathsaves on')}. For player characters at 0 HP it shows <b>dying</b> (default ${handoutCode('skull')}), ` +
-          `<b>stable</b> after 3 successes (default ${handoutCode('green')}) and <b>dead</b> after 3 failures (Red X), updating automatically from the watched death-save fields. ` +
-          'NPCs keep the plain dead marker. Rules in order: 3+ failures = dead, else 3+ successes = stable, else dying. Healing above 0 HP clears the markers.',
-      ) +
-      p(
-        `Watched fields: success ${handoutCode(s.dsSuccessAttr)}, failure ${handoutCode(s.dsFailureAttr)}. ` +
-          `For a custom marker such as Unconscious, get its exact tag from ${handoutCode('!aura deathsaves markers')}. ` +
-          `D&amp;D 2024 (Beacon) sheets need Mod Script Sandbox v${BEACON_SANDBOX_MIN_VERSION} (Game Settings → Mod Scripts). This game's sandbox: ${escapeHandoutHtml(describeSandbox())}.`,
-      ) +
-      HANDOUT_INTEGRATIONS.map(([title, body]) => {
-        const isObserver = getTokenObserverScripts().some((e) => e.name === title);
-        let status = '';
-        if (isObserver) status = isObserverScriptAvailable(title) ? ' (detected)' : ' (not installed)';
-        if (title === 'DeathTracker') status = deathTrackerInstalled() ? ' (detected)' : ' (not installed)';
-        return `<h3 style="${S.h3}">${escapeHandoutHtml(title + status)}</h3>${p(escapeHandoutHtml(body))}`;
-      }).join('');
-
-    const tips =
-      `<h2 style="${S.h2}">Tips &amp; troubleshooting</h2>` +
-      `<ul style="${S.p}">${HANDOUT_TIPS.map(([title, body]) => `<li style="margin-bottom:4px;"><b>${escapeHandoutHtml(title)}:</b> ${escapeHandoutHtml(body)}</li>`).join('')}</ul>`;
-
-    const current =
-      `<h2 style="${S.h2}">Current settings</h2>` +
-      handoutTable(
-        ['Setting', 'Value'],
-        [
-          ['Enabled', yesNo(s.auraColorOn)],
-          ['Health bar', s.auraBar],
-          ['Mode', s.auraTint ? 'Tint' : 'Aura 1'],
-          ['Palette', s.colorPalette],
-          ['Show at or below HP % (PC / NPC)', `${s.auraPercPC} / ${s.auraPerc}`],
-          ['Track PCs / NPCs', `${yesNo(s.PCAura)} / ${yesNo(s.NPCAura)}`],
-          ['Dead marker on PCs / NPCs', `${yesNo(s.auraDeadPC)} / ${yesNo(s.auraDead)}`],
-          ['Aura 1 radius (units)', s.AuraSize],
-          ['Aura 1 shape', s.Aura1Shape],
-          ['Aura 1 opacity %', s.auraOpacity],
-          ['Lock Aura 1 (players)', yesNo(s.auraLockPlayers)],
-          ['One-off tokens', yesNo(s.OneOff)],
-          ['Heal / hurt FX', `${yesNo(s.FX)} (${s.HealFX} / ${s.HurtFX})`],
-          ['Death sound', s.auraDeadFX],
-          ['Death Save Integration', yesNo(s.deathSavesOn)],
-        ].map(([k, v]) => [escapeHandoutHtml(k), escapeHandoutHtml(v)]),
-      );
-
-    const footer = `<p style="${S.footer}">${SCRIPT_NAME} v${VERSION} · Original author DXWarlock · 1.7.1 edit by Surok · v2 by MidNiteShadow7</p>`;
-
-    return (
-      `<div style="${S.outer}">` +
-      `<div style="${S.header}"><h1 style="${S.h1}">${SCRIPT_NAME}</h1>` +
-      `<p style="${S.subtitle}">Version ${VERSION} · Help &amp; Reference</p></div>` +
-      `${overview}${commands}${shapes}${palettes}${attributes}${integrations}${tips}${current}${footer}</div>`
-    );
+    const direction = getDirectionStyle(currentLocale());
+    return [
+      `<div style="${STYLE.outer}${direction}">`,
+      handoutHeader(SCRIPT_NAME, `${tr('handout.versionLabel')} ${VERSION} · ${tr('handout.subtitle')}`),
+      heading('handout.overview.heading'),
+      para(rich('handout.overview.body')),
+      commandsSection(),
+      shapesSection(),
+      palettesSection(s),
+      attributesSection(),
+      integrationsSection(s),
+      tipsSection(),
+      currentSection(s),
+      languagesSection(),
+      creditsSection(),
+      '</div>',
+    ].join('');
   }
+
   /**
-   * Creates the GM-only help handout, or rewrites its notes when it already exists.
+   * Gives every HealthColors Help handout that already exists the journal icon, so one made
+   * by an older version gets it at start-up.
+   *
+   * @returns {number} How many handouts were changed.
+   */
+  function ensureHandoutIcons() {
+    let changed = 0;
+    for (const handout of findObjs({ _type: 'handout', name: HANDOUT_NAME })) {
+      if (!String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
+        handout.set('avatar', HANDOUT_ICON);
+        changed += 1;
+      }
+    }
+    return changed;
+  }
+
+  /**
+   * Creates the GM-only Help handout, or rewrites its notes when it already exists.
    * Extra handouts with the same name are left alone (only the first is updated).
    *
    * @returns {object|undefined} The handout object.
@@ -2121,12 +3519,13 @@ const HealthColorsMod = (() => {
       handout.set('notes', html);
       return handout;
     } catch (err) {
-      log(`${SCRIPT_NAME}: could not update the help handout: ${err?.message || err}`);
+      log(`${SCRIPT_NAME}: could not update the Help handout: ${err?.message || err}`);
       return undefined;
     }
   }
+
   /**
-   * Journal link to the help handout for chat buttons.
+   * Journal link to the Help handout for chat buttons.
    *
    * @returns {string} URL, or the rebuild command when the handout cannot be found.
    */
@@ -2142,9 +3541,9 @@ const HealthColorsMod = (() => {
 
   /** Areas both Mods can handle, with the words accepted for them in `!aura owner`. */
   const OWNER_AREAS = {
-    deathSaves: { words: ['deathsaves', 'saves', 'markers'], label: 'Death saves &amp; 0 HP markers' },
-    colours: { words: ['colours', 'colors', 'colour', 'color', 'tint', 'aura'], label: 'Health colours' },
-    effects: { words: ['effects', 'fx'], label: 'Hurt &amp; heal effects' },
+    deathSaves: { words: ['deathsaves', 'saves', 'markers'] },
+    colours: { words: ['colours', 'colors', 'colour', 'color', 'tint', 'aura'] },
+    effects: { words: ['effects', 'fx'] },
   };
   /** Who can handle an area: one of the two Mods, or 'off' for neither. */
   const OWNERS = ['HealthColors', 'DeathTracker', 'off'];
@@ -2199,8 +3598,9 @@ const HealthColorsMod = (() => {
    */
   function describeOwner(area) {
     const owner = getOwner(area);
-    if (owner === 'off') return 'Off';
-    if (owner === 'DeathTracker' && !deathTrackerInstalled()) return 'DeathTracker (not installed)';
+    if (owner === 'off') return tr('owners.off');
+    if (owner === 'DeathTracker' && !deathTrackerInstalled())
+      return tr('owners.notInstalled', { name: 'DeathTracker' });
     return owner;
   }
   /**
@@ -2233,7 +3633,7 @@ const HealthColorsMod = (() => {
       ? 'off'
       : OWNERS.find((o) => o.toLowerCase() === value);
     if (!area || !owner) {
-      gmWhisper('Use !aura owner &lt;deathsaves|colours|effects&gt; &lt;HealthColors|DeathTracker|off&gt;.');
+      gmLine(rich('owners.usage'));
       return false;
     }
     if (!state.ModOwners || typeof state.ModOwners !== 'object') state.ModOwners = {};
@@ -2563,7 +3963,7 @@ const HealthColorsMod = (() => {
       subtype: 'token',
       layer: 'objects',
     });
-    gmWhisper(`Refreshing ${workQueue.length} Tokens`);
+    gmLine(rich('refresh.start', { count: workQueue.length }));
     const drainQueue = () => {
       const token = workQueue.shift();
       if (token) {
@@ -2571,7 +3971,7 @@ const HealthColorsMod = (() => {
         handleToken(token, prev, 'YES');
         setTimeout(drainQueue, 0);
       } else {
-        gmWhisper('Finished Refreshing Tokens');
+        gmLine(rich('refresh.done'));
       }
     };
     drainQueue();
@@ -2588,16 +3988,14 @@ const HealthColorsMod = (() => {
       .map((sel) => getObj('graphic', sel._id))
       .filter(Boolean);
     if (tokens.length === 0) {
-      gmWhisper(
-        'Select one or more tokens first, then press <b>Update Selected</b> (or run <code>!aura update</code>).',
-      );
+      gmLine(rich('refresh.selectFirst'));
       return;
     }
     const names = tokens.map((token) => {
       handleToken(token, deepClone(token), 'YES');
-      return escapeForChat(token.get('name') || '(unnamed token)');
+      return escapeForChat(token.get('name') || tr('common.unnamedToken'));
     });
-    gmWhisper(`Updated ${names.length} token${names.length === 1 ? '' : 's'}:<br>${names.join('<br>')}`);
+    gmWhisper(`${rich('refresh.updated', { count: names.length })}<br>${names.join('<br>')}`);
   }
 
   /**
@@ -2641,6 +4039,8 @@ const HealthColorsMod = (() => {
     dsFailureAttr: normalizeAttrName,
     dsDyingMarker: normalizeMarkerName,
     dsStableMarker: normalizeMarkerName,
+    language: (value, current) => normalizeLocale(value) || current,
+    showReadyMessage: parseBooleanOption,
   };
   /**
    * Returns this script's One-Click options branch from Roll20's `globalconfig`, or null.
@@ -2694,13 +4094,13 @@ const HealthColorsMod = (() => {
     s.globalconfigCache = { lastsaved };
 
     if (changed.length === 0) {
-      gmWhisper('One-Click options loaded: no settings changed.');
+      gmLine(rich('oneClick.none'));
       return true;
     }
     const lines = changed.map(
       ({ key, from, to }) => `${key}: ${escapeForChat(String(from))} → <strong>${escapeForChat(String(to))}</strong>`,
     );
-    gmWhisper(`Applied One-Click options:<br><div style="text-align:left">${lines.join('<br>')}</div>`);
+    gmWhisper(`${buildLine(rich('oneClick.applied'))}${lines.join('<br>')}`, tr('oneClick.title'));
     if (changed.some(({ key, to }) => key === 'deathSavesOn' && to === false)) clearAllDeathSaveMarkers();
     if (changed.some(({ key }) => key === 'auraTint')) {
       modeSwitch(s.auraTint);
@@ -2761,14 +4161,14 @@ const HealthColorsMod = (() => {
     const fxHurt = findObjs({ _type: 'custfx', name: '-DefaultHurt' }, { caseInsensitive: true })[0];
     const fxHeal = findObjs({ _type: 'custfx', name: '-DefaultHeal' }, { caseInsensitive: true })[0];
     if (!fxHurt) {
-      gmWhisper('Creating Default Hurt FX');
+      gmLine(rich('install.creatingHurt'));
       createObj('custfx', {
         name: '-DefaultHurt',
         definition: DEFAULT_HURT_FX,
       });
     }
     if (!fxHeal) {
-      gmWhisper('Creating Default Heal FX');
+      gmLine(rich('install.creatingHeal'));
       createObj('custfx', {
         name: '-DefaultHeal',
         definition: DEFAULT_HEAL_FX,
@@ -2782,10 +4182,12 @@ const HealthColorsMod = (() => {
    * One-Click cache, so the following checkInstall re-applies the install-time options.
    */
   function resetAllSettingsToDefaults() {
+    const notices = state.HealthColors?.notices;
     state.HealthColors = {
       schemaVersion: SCHEMA_VERSION,
       version: VERSION,
       ...DEFAULTS,
+      ...(notices ? { notices } : {}),
     };
   }
   /**
@@ -2793,7 +4195,7 @@ const HealthColorsMod = (() => {
    */
   function runResetAllFlow() {
     resetAllSettingsToDefaults();
-    gmWhisper('RESET ALL: defaults restored + default FX + force update');
+    gmLine(rich('install.resetAll'));
     resetDefaultFxObjects();
     menuForceUpdate();
   }
@@ -3206,9 +4608,7 @@ const HealthColorsMod = (() => {
     if (raw.toUpperCase() === 'DEFAULT') return defaultValue;
     const choice = classifyFxValue(raw);
     if (!choice) {
-      gmWhisper(
-        `⚠ Unknown ${label} FX "${escapeForChat(raw)}". Use a hex colour (e.g. FDDC5C), a built-in effect such as glow-holy, or a custom FX name/id from <strong>!aura listfx</strong>. Keeping "${escapeForChat(fallback)}".`,
-      );
+      gmWarning(rich(label === 'heal' ? 'fx.unknownHeal' : 'fx.unknownHurt', { name: raw, current: fallback }));
       return fallback;
     }
     return choice.kind === 'colour' ? choice.hex : choice.name;
@@ -3417,7 +4817,7 @@ const HealthColorsMod = (() => {
       /-Default(Hurt|Heal)/i.test(fx.get('name') || ''),
     );
     existing.forEach((fx) => fx.remove());
-    gmWhisper('Recreating Default Hurt/Heal FX');
+    gmLine(rich('fx.recreating'));
     checkInstall();
   }
   // Missing-FX warnings already whispered (keyed by source, character and name) so a bad
@@ -3434,19 +4834,20 @@ const HealthColorsMod = (() => {
    */
   function warnMissingFx(fxName, source, label, isHeal) {
     const key = `${source}|${label}|${fxName}`;
-    const who = label ? ` (character: "${escapeForChat(label)}")` : '';
     const isAttr = source === 'USEHEAL' || source === 'USEBLOOD';
+    const where = isAttr ? `the ${source} attribute on "${label}"` : `!aura ${source}`;
     log(
-      `${SCRIPT_NAME}: FX "${fxName}"${who} not found — check ${isAttr ? `the ${source} attribute` : `!aura ${source}`}.`,
+      `${SCRIPT_NAME}: effect "${fxName}" not found; check ${where}. Using the default ${isHeal ? 'heal' : 'hurt'} effect.`,
     );
     if (warnedMissingFx.has(key)) return;
     warnedMissingFx.add(key);
-    const fix = isAttr
-      ? `Fix the ${source} attribute on that character`
-      : `Fix it with <strong>!aura ${source} &lt;effect&gt;</strong> (see <strong>!aura listfx</strong>)`;
-    gmWhisper(
-      `FX "${escapeForChat(fxName)}"${who} not found. ${fix}. Falling back to the default ${isHeal ? 'heal' : 'hurt'} FX.`,
-    );
+    const messageKeys = {
+      heal: 'fx.missingHeal',
+      hurt: 'fx.missingHurt',
+      USEHEAL: 'fx.missingUseHeal',
+      USEBLOOD: 'fx.missingUseBlood',
+    };
+    gmWarning(rich(messageKeys[source], { name: fxName, character: label }));
   }
   /**
    * Builds the colour-burst choice for the shipped default heal/hurt particle FX.
@@ -3583,27 +4984,26 @@ const HealthColorsMod = (() => {
     const custom = (findObjs({ _type: 'custfx' }) || [])
       .slice()
       .sort((a, b) => String(a.get('name') || '').localeCompare(String(b.get('name') || '')));
-    const setBtnStyle =
-      'width:auto;min-width:48px;padding-left:6px;padding-right:6px;color:#fff;text-decoration:none;font-weight:bold';
     const rows = custom.map((fx) => {
-      const name = escapeForChat(String(fx.get('name') || '').trim() || '(unnamed)');
-      const setHeal = makeBtn('<span style="color:#fff">Heal</span>', `!aura heal ${fx.id}`, setBtnStyle);
-      const setHurt = makeBtn('<span style="color:#fff">Hurt</span>', `!aura hurt ${fx.id}`, setBtnStyle);
-      return `<tr><td style="padding:2px 4px;text-align:center;white-space:nowrap">${setHeal}${setHurt}</td><td style="padding:2px 4px;text-align:left"><strong>${name}</strong></td><td style="padding:2px 4px;text-align:left;font-size:8pt">${fx.id}</td></tr>`;
+      const name = escapeForChat(String(fx.get('name') || '').trim() || tr('common.unnamed'));
+      const buttons =
+        buildButton(rich('buttons.heal'), `!aura heal ${fx.id}`) +
+        buildButton(rich('buttons.hurt'), `!aura hurt ${fx.id}`);
+      return [buttons, `<strong>${name}</strong>`, `<span style="font-size:0.8em">${fx.id}</span>`];
     });
-    const th = 'padding:3px 4px;border-bottom:1px solid #2e5d78';
     const table = rows.length
-      ? `<table style="width:100%;border-collapse:collapse;border:1px solid #2e5d78;background:#d8eaf5;color:#111"><thead><tr><th style="${th};text-align:center">Set</th><th style="${th};text-align:left">Custom FX</th><th style="${th};text-align:left">Id</th></tr></thead><tbody>${rows.join('')}</tbody></table>`
-      : '<i>No custom FX found in this campaign (create them in the Effects menu).</i>';
+      ? buildTable([tr('fx.list.colSet'), tr('fx.list.colName'), tr('fx.list.colId')], rows)
+      : buildNote(rich('fx.list.empty'));
     const builtin = [
-      `<div style="text-align:left;margin-top:6px;font-size:9pt"><strong>Built-in effects</strong> are named <code>&lt;type&gt;-&lt;colour&gt;</code>, e.g. <code>glow-holy</code>, <code>explode-blood</code>.`,
-      `<br><strong>Types:</strong> ${BUILTIN_FX_TYPES.join(', ')}`,
-      `<br><strong>Colours:</strong> ${BUILTIN_FX_COLORS.join(', ')}`,
-      `<br>Set one with <code>!aura heal &lt;effect&gt;</code> or <code>!aura hurt &lt;effect&gt;</code>; a 6-digit hex colour recolours the default burst instead.</div>`,
-    ].join('');
-    gmWhisper(
-      `<strong>Heal / Hurt FX</strong><br><span style="font-weight:normal">Current: heal = <strong>${escapeForChat(state.HealthColors.HealFX)}</strong>, hurt = <strong>${escapeForChat(state.HealthColors.HurtFX)}</strong></span><br>${table}${builtin}`,
-    );
+      rich('fx.list.builtin'),
+      rich('fx.list.types', { list: BUILTIN_FX_TYPES.join(', ') }),
+      rich('fx.list.colours', { list: BUILTIN_FX_COLORS.join(', ') }),
+      rich('fx.list.howTo'),
+    ]
+      .map(buildNote)
+      .join('');
+    const current = rich('fx.list.current', { heal: state.HealthColors.HealFX, hurt: state.HealthColors.HurtFX });
+    gmWhisper(`${buildLine(current)}${table}${builtin}`, tr('fx.list.title'));
   }
 
   /**
@@ -3628,24 +5028,23 @@ const HealthColorsMod = (() => {
     return custom.some((m) => String(m.tag) === tag || String(m.tag).toLowerCase() === lower);
   }
   /**
-   * Builds the confirmation/warning line for a marker setting: confirms the value, or
-   * warns it won't render and points to `!aura deathsaves markers` for the real tag.
+   * Builds the confirmation (or warning) for a marker setting: confirms the value, or warns
+   * that it will not show and points to `!aura deathsaves markers` for the real tag.
    *
-   * @param {string} label - 'Dying' or 'Stable'.
-   * @param {string} tag   - The configured marker tag.
-   * @returns {string} A message for gmWhisper.
+   * @param {'dying'|'stable'} kind - Which marker.
+   * @param {string} tag - The configured marker tag ('' when turned off).
+   * @returns {{html: string, ok: boolean}} Message HTML and whether it is fine.
    */
-  function warnIfMarkerMissing(label, tag) {
-    if (!tag) return `${label} marker disabled.`;
-    const safeTag = escapeForChat(tag);
-    if (markerTagExists(tag)) return `${label} marker set to "${safeTag}".`;
-    return `${label} marker set to "${safeTag}" — ⚠ this isn't a marker in this game and won't render. Run !aura deathsaves markers to find the exact tag (custom markers look like Name::id).`;
+  function describeMarkerSetting(kind, tag) {
+    if (!tag) return { html: rich(`deathSaves.${kind}Disabled`), ok: true };
+    if (markerTagExists(tag)) return { html: rich(`deathSaves.${kind}Set`, { tag }), ok: true };
+    return { html: rich(`deathSaves.${kind}SetMissing`, { tag }), ok: false };
   }
   /**
-   * Whispers the GM the campaign's available status-marker tags so they can pick the
-   * exact value for `!aura deathsaves dyingmarker/stablemarker`. Custom/library markers (e.g.
-   * the D&D condition markers, including "Unconscious") have non-obvious tags — often
-   * `name::id` — which is what must be used; this lists marker visuals + controls.
+   * Whispers the GM the campaign's status-marker tags so they can pick the exact value for
+   * `!aura deathsaves dyingmarker/stablemarker`. Custom and library markers (such as the D&D
+   * condition markers, including "Unconscious") have tags like `name::id`, which is what
+   * must be used; this lists each marker's picture, Set buttons and tag.
    */
   function whisperMarkerList() {
     let custom = [];
@@ -3655,39 +5054,28 @@ const HealthColorsMod = (() => {
       log(`${SCRIPT_NAME}: failed to parse token markers in whisperMarkerList: ${String(err)}`);
       custom = [];
     }
-    const setBtnStyle =
-      'width:auto;min-width:56px;padding-left:6px;padding-right:6px;color:#fff;text-decoration:none;font-weight:bold';
     const rows = custom
       .slice()
       .sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')))
       .map((m) => {
-        const name = escapeForChat(m.name || '(unnamed)');
+        const name = escapeForChat(m.name || tr('common.unnamed'));
         const tag = String(m.tag || m.name || '');
         const safeUrl = escapeForChat(m.url || '');
-        const tagString = escapeForChat(tag || '-');
-        const rendered = safeUrl
-          ? `<img src="${safeUrl}" alt="${name}" title="${name}" style="width:18px;height:18px;vertical-align:middle;border:1px solid #2e5d78;border-radius:2px;background:#fff"/>`
-          : `<span style="font-size:9pt;color:#333">(n/a)</span>`;
-        const setDying = makeBtn(
-          '<span style="color:#fff">Dying</span>',
-          `!aura deathsaves dyingmarker ${tag}`,
-          setBtnStyle,
-        );
-        const setStable = makeBtn(
-          '<span style="color:#fff">Stable</span>',
-          `!aura deathsaves stablemarker ${tag}`,
-          setBtnStyle,
-        );
-        return `<tr><td style="padding:2px 4px;text-align:center">${rendered}</td><td style="padding:2px 4px;text-align:center;white-space:nowrap">${setDying}${setStable}</td><td style="padding:2px 4px;text-align:left"><strong>${tagString}</strong></td></tr>`;
+        const picture = safeUrl
+          ? `<img src="${safeUrl}" alt="${name}" title="${name}" style="width:18px;height:18px;vertical-align:middle;border-radius:2px;background:#fff">`
+          : rich('deathSaves.markers.noImage');
+        const buttons =
+          buildButton(rich('buttons.dying'), `!aura deathsaves dyingmarker ${tag}`) +
+          buildButton(rich('buttons.stable'), `!aura deathsaves stablemarker ${tag}`);
+        return [picture, buttons, `<strong>${escapeForChat(tag || '-')}</strong>`];
       });
-
-    const table = rows.length
-      ? `<table style="width:100%;border-collapse:collapse;border:1px solid #2e5d78;background:#d8eaf5;color:#111"><thead><tr><th style="padding:3px 4px;text-align:center;border-bottom:1px solid #2e5d78">Marker</th><th style="padding:3px 4px;text-align:center;border-bottom:1px solid #2e5d78">Buttons</th><th style="padding:3px 4px;text-align:left;border-bottom:1px solid #2e5d78">Tag String</th></tr></thead><tbody>${rows.join('')}</tbody></table>`
-      : '<i>No campaign markers found.</i>';
-
-    gmWhisper(
-      `<strong>Campaign markers</strong><br><span style="font-weight:normal">Use buttons below to set <strong>dyingmarker</strong> or <strong>stablemarker</strong>.</span><br>${table}`,
-    );
+    const body = rows.length
+      ? buildTable(
+          [tr('deathSaves.markers.colMarker'), tr('deathSaves.markers.colButtons'), tr('deathSaves.markers.colTag')],
+          rows,
+        )
+      : buildNote(rich('deathSaves.markers.empty'));
+    gmWhisper(`${buildLine(rich('deathSaves.markers.intro'))}${body}`, tr('deathSaves.markers.title'));
   }
 
   /**
@@ -3725,25 +5113,30 @@ const HealthColorsMod = (() => {
     const s = state.HealthColors;
     s.deathSavesOn = enable;
     if (enable) {
-      gmWhisper(
-        'Death Save Integration enabled. Death-save marker syncing now updates automatically from watched attributes.',
-      );
-      // Proactively flag a dying/stable marker that won't render (e.g. a bare 'unconscious').
+      gmLine(rich('deathSaves.enabled'));
+      // Flag a dying or stable marker that will not show (such as a bare 'unconscious').
       [
-        ['Dying', s.dsDyingMarker],
-        ['Stable', s.dsStableMarker],
-      ].forEach(([label, tag]) => {
-        if (tag && !markerTagExists(tag)) {
-          gmWhisper(
-            `⚠ ${label} marker "${escapeForChat(tag)}" isn't a marker in this game, so it won't render. Run !aura deathsaves markers for valid tags, then !aura deathsaves ${label === 'Dying' ? 'dyingmarker' : 'stablemarker'} &lt;tag&gt;.`,
-          );
-        }
+        ['markerMissingDying', s.dsDyingMarker],
+        ['markerMissingStable', s.dsStableMarker],
+      ].forEach(([key, tag]) => {
+        if (tag && !markerTagExists(tag)) gmWarning(rich(`deathSaves.${key}`, { tag }));
       });
     } else {
       clearAllDeathSaveMarkers();
-      gmWhisper('Death Save Integration disabled.');
+      gmLine(rich('deathSaves.disabled'));
     }
     menuForceUpdate();
+  }
+  /**
+   * Tells the GM a marker setting changed, with a warning when the marker is not in this game.
+   *
+   * @param {'dying'|'stable'} kind - Which marker.
+   * @param {string} tag - The new tag ('' when turned off).
+   */
+  function reportMarkerSetting(kind, tag) {
+    const { html, ok } = describeMarkerSetting(kind, tag);
+    if (ok) gmLine(html);
+    else gmWarning(html);
   }
   /**
    * Applies the dying/stable/dead marker to a token from synced save counts.
@@ -3793,19 +5186,17 @@ const HealthColorsMod = (() => {
   function syncDeathSavesNow(msg) {
     const s = state.HealthColors;
     if (!s.deathSavesOn) {
-      gmWhisper('Death Save Integration is currently off. Enable it first with !aura deathsaves on.');
+      gmLine(rich('deathSaves.isOff'));
       return;
     }
     if (!ownsArea('deathSaves')) {
-      gmWhisper(
-        `Death saves are handled by ${describeOwner('deathSaves')}, not HealthColors. Change it with !aura owner deathsaves HealthColors.`,
-      );
+      gmLine(rich('deathSaves.handledBy', { owner: describeOwner('deathSaves') }));
       return;
     }
 
     const selected = msg.selected || [];
     if (!selected.length) {
-      gmWhisper('Select token(s), then run !aura deathsaves sync.');
+      gmLine(rich('deathSaves.selectForSync'));
       return;
     }
 
@@ -3843,9 +5234,7 @@ const HealthColorsMod = (() => {
       synced += 1;
     }
 
-    gmWhisper(
-      `Death-save sync queued: ${synced} PC character(s). Skipped ${skippedNpc} NPC(s) and ${skippedNoCharacter} unlinked/missing selection(s).`,
-    );
+    gmLine(rich('deathSaves.syncQueued', { synced, npcs: skippedNpc, unlinked: skippedNoCharacter }));
   }
   /**
    * Builds resolved success/failure counts from a character's watch snapshot.
@@ -4001,23 +5390,23 @@ const HealthColorsMod = (() => {
       case 'success':
         s.dsSuccessAttr = normalizeAttrName(arg, s.dsSuccessAttr);
         resetDeathSaveFieldStatus();
-        gmWhisper(`Death-save success attribute(s) set to "${escapeForChat(s.dsSuccessAttr)}".`);
+        gmLine(rich('deathSaves.successSet', { fields: s.dsSuccessAttr }));
         break;
       case 'failure':
         s.dsFailureAttr = normalizeAttrName(arg, s.dsFailureAttr);
         resetDeathSaveFieldStatus();
-        gmWhisper(`Death-save failure attribute(s) set to "${escapeForChat(s.dsFailureAttr)}".`);
+        gmLine(rich('deathSaves.failureSet', { fields: s.dsFailureAttr }));
         break;
       case 'dyingmarker':
         clearAllDeathSaveMarkers();
         s.dsDyingMarker = normalizeMarkerName(arg, s.dsDyingMarker);
-        gmWhisper(warnIfMarkerMissing('Dying', s.dsDyingMarker));
+        reportMarkerSetting('dying', s.dsDyingMarker);
         menuForceUpdate();
         break;
       case 'stablemarker':
         clearAllDeathSaveMarkers();
         s.dsStableMarker = normalizeMarkerName(arg, s.dsStableMarker);
-        gmWhisper(warnIfMarkerMissing('Stable', s.dsStableMarker));
+        reportMarkerSetting('stable', s.dsStableMarker);
         menuForceUpdate();
         break;
       case 'markers':
@@ -4042,325 +5431,355 @@ const HealthColorsMod = (() => {
         debugDeathSaves(msg);
         return false;
       default:
-        gmWhisper(
-          'Death Saves: use on, off, toggle, success &lt;attr,...&gt;, failure &lt;attr,...&gt;, dyingmarker &lt;marker&gt;, stablemarker &lt;marker&gt;, markers, attrs &lt;filter&gt;, watch [status|reset|off], watchstatus, sync, debug.',
-        );
+        gmLine(rich('deathSaves.usage'));
     }
     return true;
   }
 
-  /** Colours and inline styles shared by the GM menu and the settings snapshot. */
-  const MENU_STYLE = {
-    outer:
-      'border:1px solid #2e5d78;border-radius:6px;overflow:hidden;background-color:#f4f8fb;color:#1b2b36;font-size:9pt;box-shadow:2px 2px 2px #9aa9b5',
-    header: 'background-color:#2e5d78;color:#fff;text-align:center;font-weight:bold;font-size:10pt;padding:4px 6px',
-    subheader: 'font-weight:normal;font-size:8pt;color:#d8e8f2',
-    actions: 'text-align:center;padding:4px 2px;background-color:#dfeaf2;border-bottom:1px solid #b8ccd9',
-    section:
-      'background-color:#76add6;color:#fff;font-weight:bold;font-size:8.5pt;padding:2px 6px;letter-spacing:0.3px;text-transform:uppercase',
-    table: 'width:100%;border-collapse:collapse',
-    label: 'padding:2px 6px;text-align:left;vertical-align:middle',
-    control: 'padding:2px 4px;text-align:right;vertical-align:middle;white-space:nowrap',
-    note: 'padding:2px 6px 4px 6px;font-size:8pt;line-height:1.25em;color:#5b6b78;text-align:left',
-    warn: 'padding:2px 6px 4px 6px;font-size:8pt;line-height:1.25em;color:#8a5a00;text-align:left',
-    gridHead: 'padding:2px 4px;text-align:center;font-size:8pt;color:#5b6b78',
-    btn: 'display:inline-block;min-width:40px;padding:1px 6px;margin:1px;border:1px solid #1f4f6b;border-radius:4px;background-color:#3b82ad;color:#fff;font-size:8.5pt;font-weight:bold;text-align:center;text-decoration:none',
-    off: 'background-color:#a84d4d;border-color:#6e2b2b',
-    neutral: 'background-color:#9aa5ad;border-color:#6b757c',
-    action: 'background-color:#2e5d78;border-color:#1b3a4c',
-  };
+  // The GM settings menu (`!aura`) and the read-only settings snapshot (`!aura settings`),
+  // built from one panel so the two always show the same settings in the same layout.
+
+  /** Extra CSS for a control that is off (red) and for one that is not in use (grey). */
+  const OFF_STYLE = `background:${COLOR_OFF_BG};border-color:${COLOR_OFF_BORDER}`;
+  const NEUTRAL_STYLE = 'background:#4a5562;border-color:#6b7682';
+
   /**
-   * Builds one control for the menu (a clickable button) or the snapshot (a read-only pill).
+   * Builds a Roll20 query for a button: `?{Prompt|default}` or `?{Prompt|a|b|…}`.
    *
-   * @param {boolean} interactive  - True for a chat button, false for a read-only pill.
-   * @param {string}  label        - Visible text (already escaped where needed).
-   * @param {string}  [href]       - API command run by the button.
-   * @param {object}  [opts]       - Extra options.
-   * @param {string}  [opts.style] - Additional inline CSS.
-   * @param {string}  [opts.title] - Hover tooltip.
-   * @returns {string} HTML for the control.
+   * @param {string} promptKey - Key under prompts.*.
+   * @param {string} options - What follows the prompt (a default or a list of choices).
+   * @returns {string} Query text.
    */
-  function menuControl(interactive, label, href, { style = '', title = '' } = {}) {
-    const css = `${MENU_STYLE.btn};${style}`;
-    const tip = title ? ` title="${escapeForChat(title)}"` : '';
-    return interactive && href
-      ? `<a style="${css}" href="${href}"${tip}>${label}</a>`
-      : `<span style="${css}"${tip}>${label}</span>`;
+  function query(promptKey, options) {
+    return `?{${queryText(tr(`prompts.${promptKey}`))}|${options}}`;
   }
+
   /**
-   * Builds a Yes/No control, red when off.
+   * Makes the controls for one panel: chat buttons for the menu, read-only pills for the
+   * public snapshot.
    *
-   * @param {boolean} interactive - Button or pill.
-   * @param {boolean} value       - Current value.
-   * @param {string}  href        - Toggle command.
-   * @returns {string} HTML for the control.
+   * @param {boolean} interactive - True for buttons.
+   * @returns {object} Control builders.
    */
-  function menuToggle(interactive, value, href) {
-    return menuControl(interactive, value ? 'Yes' : 'No', href, { style: value ? '' : MENU_STYLE.off });
+  function controlsFor(interactive) {
+    const control = (labelHtml, command, style = '', title = '') =>
+      interactive && command ? buildButton(labelHtml, command, style, title) : buildPill(labelHtml, style, title);
+    const yesNo = (value) => rich(value ? 'common.yes' : 'common.no');
+    return {
+      control,
+      toggle: (value, command) => control(yesNo(value), command, value ? '' : OFF_STYLE),
+      nameplate: (value, command) => {
+        const styles = { No: OFF_STYLE, Off: NEUTRAL_STYLE };
+        const labels = { Yes: 'common.yes', No: 'common.no', Off: 'common.off' };
+        return control(
+          rich(labels[value] || 'common.off'),
+          `${command} ?{${queryText(tr('prompts.setting'))}|${queryText(tr('common.yes'))},Yes|${queryText(tr('common.no'))},No|${queryText(tr('common.off'))},Off}`,
+          styles[value] || '',
+          tr('tips.names'),
+        );
+      },
+      swatch: (hex) => `background:#${hex};color:#111;border-color:#555`,
+    };
   }
-  /**
-   * Builds a Yes/No/Off nameplate control: red for No, grey for Off.
-   *
-   * @param {boolean} interactive - Button or pill.
-   * @param {string}  value       - 'Yes', 'No' or 'Off'.
-   * @param {string}  href        - Command prefix; the value prompt is appended.
-   * @returns {string} HTML for the control.
-   */
-  function menuName(interactive, value, href) {
-    let style = '';
-    if (value === 'No') style = MENU_STYLE.off;
-    if (value === 'Off') style = MENU_STYLE.neutral;
-    return menuControl(interactive, value, `${href} ?{Setting|Yes|No|Off}`, {
-      style,
-      title: 'Yes = always show, No = always hide, Off = leave the token setting alone',
-    });
-  }
-  /**
-   * Builds a titled menu section: a header bar followed by label/control rows.
-   *
-   * @param {string}   title - Section title.
-   * @param {string[]} rows  - Row HTML from menuRow / menuNote.
-   * @returns {string} Section HTML.
-   */
-  function menuSection(title, rows) {
-    return `<div style="${MENU_STYLE.section}">${title}</div><table style="${MENU_STYLE.table}">${rows.join('')}</table>`;
-  }
-  /**
-   * Builds one label/control row.
-   *
-   * @param {string} label   - Setting name.
-   * @param {string} control - Control HTML.
-   * @returns {string} Table row HTML.
-   */
-  function menuRow(label, control) {
-    return `<tr><td style="${MENU_STYLE.label}">${label}</td><td style="${MENU_STYLE.control}">${control}</td></tr>`;
-  }
-  /**
-   * Builds a full-width note row (small grey text, or amber for warnings).
-   *
-   * @param {string}  html   - Note content.
-   * @param {boolean} [warn] - Use the warning colour.
-   * @returns {string} Table row HTML ('' when html is empty).
-   */
-  function menuNote(html, warn = false) {
-    return html ? `<tr><td colspan="2" style="${warn ? MENU_STYLE.warn : MENU_STYLE.note}">${html}</td></tr>` : '';
-  }
+
   /**
    * Short label for a comma-separated list setting, e.g. "3 fields"; the full value goes in the tooltip.
    *
    * @param {string} list - Comma-separated names.
-   * @returns {string} Summary label.
+   * @returns {string} Summary label (HTML).
    */
   function listSummary(list) {
     const items = String(list || '')
       .split(',')
       .map((x) => x.trim())
       .filter(Boolean);
-    if (items.length === 0) return 'none';
-    return items.length === 1 ? escapeForChat(items[0]) : `${items.length} fields`;
+    if (items.length === 0) return rich('common.none');
+    return items.length === 1 ? escapeForChat(items[0]) : rich('common.fields', { count: items.length });
   }
+
+  /**
+   * The "Who handles what" section.
+   *
+   * @param {object} ui - Control builders.
+   * @returns {string} HTML.
+   */
+  function ownersSection(ui) {
+    const choices = `HealthColors|DeathTracker|${queryText(tr('common.off'))},off`;
+    const row = (area, word, promptKey) =>
+      buildRow(
+        tr(`owners.areas.${area}`),
+        ui.control(
+          escapeForChat(describeOwner(area)),
+          `!aura owner ${word} ${query(promptKey, choices)}`,
+          ownsArea(area) ? '' : NEUTRAL_STYLE,
+        ),
+      );
+    return [
+      buildSectionLabel(tr('menu.sections.owners')),
+      row('deathSaves', 'deathsaves', 'ownerDeathSaves'),
+      row('colours', 'colours', 'ownerColours'),
+      row('effects', 'effects', 'ownerEffects'),
+      buildNote(rich(deathTrackerInstalled() ? 'menu.notes.ownersShared' : 'menu.notes.ownersAlone')),
+    ].join('');
+  }
+
+  /**
+   * The "General" section.
+   *
+   * @param {object} s - HealthColors state.
+   * @param {object} ui - Control builders.
+   * @returns {string} HTML.
+   */
+  function generalSection(s, ui) {
+    const languages = LOCALE_DEFINITIONS.map((def) => `${queryText(def.nativeName || def.name)},${def.code}`).join('|');
+    const language = LOCALE_DEFINITIONS.find((def) => def.code === currentLocale());
+    return [
+      buildSectionLabel(tr('menu.sections.general')),
+      buildRow(tr('menu.rows.enabled'), ui.toggle(s.auraColorOn, s.auraColorOn ? '!aura off' : '!aura on')),
+      buildRow(
+        tr('menu.rows.healthBar'),
+        ui.control(escapeForChat(s.auraBar), `!aura bar ${query('healthBar', '1|2|3|4')}`),
+      ),
+      buildRow(
+        tr('menu.rows.colourWith'),
+        ui.control(rich(s.auraTint ? 'common.tint' : 'common.aura1'), '!aura tint', '', tr('tips.tint')),
+      ),
+      buildRow(
+        tr('menu.rows.palette'),
+        ui.control(escapeForChat(s.colorPalette), `!aura palette ${query('palette', 'default|colorblind')}`),
+      ),
+      buildRow(
+        tr('menu.rows.showAtOrBelow'),
+        ui.control(
+          rich('menu.rows.percValue', { pc: s.auraPercPC, npc: s.auraPerc }),
+          `!aura perc ${query('pcPercent', s.auraPercPC)} ${query('npcPercent', s.auraPerc)}`,
+          '',
+          tr('tips.perc'),
+        ),
+      ),
+      buildRow(tr('menu.rows.oneOff'), ui.toggle(s.OneOff, '!aura oneoff')),
+      buildRow(
+        tr('menu.rows.language'),
+        ui.control(
+          escapeForChat(language?.nativeName || language?.name || currentLocale()),
+          `!aura set language ${query('language', languages)}`,
+        ),
+      ),
+      buildRow(
+        tr('menu.rows.showReady'),
+        ui.toggle(s.showReadyMessage, `!aura set showReadyMessage ${s.showReadyMessage ? 'off' : 'on'}`),
+      ),
+    ].join('');
+  }
+
+  /**
+   * The "Tracking and markers" and "Nameplates" sections.
+   *
+   * @param {object} s - HealthColors state.
+   * @param {object} ui - Control builders.
+   * @returns {string} HTML.
+   */
+  function trackingSections(s, ui) {
+    const pair = (pcHtml, npcHtml) => `${pcHtml}${npcHtml}`;
+    return [
+      buildSectionLabel(tr('menu.sections.tracking')),
+      buildRow(tr('menu.rows.trackPcNpc'), pair(ui.toggle(s.PCAura, '!aura pc'), ui.toggle(s.NPCAura, '!aura npc'))),
+      buildRow(
+        tr('menu.rows.deadPcNpc'),
+        pair(ui.toggle(s.auraDeadPC, '!aura deadPC'), ui.toggle(s.auraDead, '!aura dead')),
+      ),
+      buildSectionLabel(tr('menu.sections.names')),
+      buildNote(`${rich('menu.rows.pcs')} / ${rich('menu.rows.npcs')}`),
+      buildRow(
+        tr('menu.rows.gmSees'),
+        pair(ui.nameplate(s.GM_PCNames, '!aura gmpc'), ui.nameplate(s.GM_NPCNames, '!aura gmnpc')),
+      ),
+      buildRow(
+        tr('menu.rows.playersSee'),
+        pair(ui.nameplate(s.PCNames, '!aura pcpc'), ui.nameplate(s.NPCNames, '!aura pcnpc')),
+      ),
+    ].join('');
+  }
+
+  /**
+   * The "Aura 1 ring" section.
+   *
+   * @param {object} s - HealthColors state.
+   * @param {object} ui - Control builders.
+   * @returns {string} HTML.
+   */
+  function auraSection(s, ui) {
+    return [
+      buildSectionLabel(tr('menu.sections.aura')),
+      buildRow(
+        tr('menu.rows.radius'),
+        ui.control(escapeForChat(s.AuraSize), `!aura size ${query('radius', s.AuraSize)}`),
+      ),
+      buildRow(
+        tr('menu.rows.shape'),
+        ui.control(escapeForChat(s.Aura1Shape), `!aura a1shape ${query('shape', AURA1_SHAPE_CHOICES)}`),
+      ),
+      buildRow(
+        tr('menu.rows.opacity'),
+        ui.control(escapeForChat(s.auraOpacity), `!aura opacity ${query('opacity', s.auraOpacity)}`),
+      ),
+      buildRow(tr('menu.rows.lock'), ui.toggle(s.auraLockPlayers, '!aura lock')),
+      s.auraTint ? buildNote(rich('menu.notes.tintOn')) : '',
+    ].join('');
+  }
+
+  /**
+   * The "Effects and sound" section.
+   *
+   * @param {object} s - HealthColors state.
+   * @param {object} ui - Control builders.
+   * @param {boolean} interactive - Whether to add the List FX button.
+   * @returns {string} HTML.
+   */
+  function fxSection(s, ui, interactive) {
+    const fxControl = (value, word, promptKey) =>
+      ui.control(
+        escapeForChat(value),
+        `!aura ${word} ${query(promptKey, value)}`,
+        isHex6(value) ? ui.swatch(value) : '',
+      );
+    return [
+      buildSectionLabel(tr('menu.sections.fx')),
+      buildRow(tr('menu.rows.fx'), ui.toggle(s.FX, '!aura fx')),
+      buildRow(tr('menu.rows.healFx'), fxControl(s.HealFX, 'heal', 'healFx')),
+      buildRow(tr('menu.rows.hurtFx'), fxControl(s.HurtFX, 'hurt', 'hurtFx')),
+      buildRow(
+        tr('menu.rows.deathSound'),
+        ui.control(escapeForChat(s.auraDeadFX), `!aura deadfx ${query('deathSound', s.auraDeadFX)}`),
+      ),
+      interactive ? buildRow(tr('menu.rows.fxList'), ui.control(rich('buttons.listFx'), '!aura listfx')) : '',
+    ].join('');
+  }
+
+  /**
+   * The "Death Save Integration" section.
+   *
+   * @param {object} s - HealthColors state.
+   * @param {object} ui - Control builders.
+   * @param {boolean} interactive - Whether to add the tools and the sandbox note.
+   * @returns {string} HTML.
+   */
+  function deathSavesSection(s, ui, interactive) {
+    const sandboxNote = interactive ? sandboxDeathSaveIntegrationNote() : '';
+    const marker = (tag, word, promptKey) =>
+      ui.control(escapeForChat(tag || tr('common.none')), `!aura deathsaves ${word} ${query(promptKey, tag)}`);
+    return [
+      buildSectionLabel(tr('menu.sections.deathSaves')),
+      sandboxNote ? buildNote(`⚠ ${sandboxNote}`) : '',
+      ownsArea('deathSaves')
+        ? ''
+        : buildNote(`⚠ ${rich('menu.notes.deathSavesElsewhere', { owner: describeOwner('deathSaves') })}`),
+      buildRow(tr('menu.rows.enabled'), ui.toggle(s.deathSavesOn, '!aura deathsaves toggle')),
+      buildRow(
+        tr('menu.rows.successFields'),
+        ui.control(
+          listSummary(s.dsSuccessAttr),
+          `!aura deathsaves success ${query('successFields', s.dsSuccessAttr)}`,
+          '',
+          s.dsSuccessAttr,
+        ),
+      ),
+      buildRow(
+        tr('menu.rows.failureFields'),
+        ui.control(
+          listSummary(s.dsFailureAttr),
+          `!aura deathsaves failure ${query('failureFields', s.dsFailureAttr)}`,
+          '',
+          s.dsFailureAttr,
+        ),
+      ),
+      buildRow(
+        tr('menu.rows.dyingStable'),
+        marker(s.dsDyingMarker, 'dyingmarker', 'dyingMarker') +
+          marker(s.dsStableMarker, 'stablemarker', 'stableMarker'),
+      ),
+      buildRow(tr('menu.rows.deadMarker'), buildPill(rich('common.redX'), NEUTRAL_STYLE)),
+      interactive
+        ? buildRow(
+            tr('menu.rows.tools'),
+            ui.control(rich('buttons.syncSelected'), '!aura deathsaves sync') +
+              ui.control(rich('buttons.markers'), '!aura deathsaves markers'),
+          )
+        : '',
+    ].join('');
+  }
+
+  /**
+   * The "Reference values" section.
+   *
+   * @param {object} s - HealthColors state.
+   * @param {object} ui - Control builders.
+   * @returns {string} HTML.
+   */
+  function referenceSection(s, ui) {
+    const colour = (hex, word) =>
+      ui.control(escapeForChat(hex), `!aura ${word} ${query('colour', hex)}`, isHex6(hex) ? ui.swatch(hex) : '');
+    return [
+      buildSectionLabel(tr('menu.sections.reference')),
+      buildRow(tr('menu.rows.aura1Colour'), colour(s.Aura1Color, 'a1tint')),
+      buildRow(
+        tr('menu.rows.aura2RadiusShape'),
+        ui.control(escapeForChat(s.Aura2Size), `!aura a2size ${query('radius', s.Aura2Size)}`) +
+          ui.control(escapeForChat(s.Aura2Shape), `!aura a2shape ${query('shape', AURA2_SHAPE_CHOICES)}`),
+      ),
+      buildRow(tr('menu.rows.aura2Colour'), colour(s.Aura2Color, 'a2tint')),
+    ].join('');
+  }
+
   /**
    * Builds the settings panel shared by the GM menu (interactive) and the `!aura settings`
-   * snapshot (read-only), so the two always show the same settings in the same layout.
+   * snapshot (read-only).
    *
    * @param {boolean} interactive - True for the whispered GM menu, false for the public snapshot.
-   * @returns {string} Panel HTML.
+   * @returns {string} Panel body HTML.
    */
   function buildSettingsPanel(interactive) {
     const s = state.HealthColors;
-    const c = (label, href, opts) => menuControl(interactive, label, href, opts);
-    const t = (value, href) => menuToggle(interactive, value, href);
-    const n = (value, href) => menuName(interactive, value, href);
-    const swatch = (hex) => `background-color:#${hex};color:#111;border-color:#555`;
-
+    const ui = controlsFor(interactive);
     const actions = interactive
-      ? `<div style="${MENU_STYLE.actions}">${[
-          c('Update Selected', '!aura update', {
-            style: MENU_STYLE.action,
-            title: 'Re-colour the selected token(s) now',
-          }),
-          c('Refresh All', '!aura forceall', {
-            style: MENU_STYLE.action,
-            title: 'Re-colour every token on the page',
-          }),
-          c('Post Settings', '!aura settings', {
-            style: MENU_STYLE.action,
-            title: 'Post a read-only copy of these settings to game chat',
-          }),
-        ].join('')}</div>`
+      ? buildButtonGrid(
+          [
+            buildButton(rich('buttons.updateSelected'), '!aura update', '', tr('tips.updateSelected')),
+            buildButton(rich('buttons.refreshAll'), '!aura forceall', '', tr('tips.refreshAll')),
+            buildSecondaryButton(rich('buttons.postSettings'), '!aura settings', '', tr('tips.postSettings')),
+            buildSecondaryButton(rich('buttons.openHelp'), handoutLink()),
+          ],
+          2,
+        )
       : '';
-
-    const ownerRow = (area, word) =>
-      menuRow(
-        OWNER_AREAS[area].label,
-        c(
-          escapeForChat(describeOwner(area)),
-          `!aura owner ${word} ?{${OWNER_AREAS[area].label.replace('&amp;', 'and')}|HealthColors|DeathTracker|Off,off}`,
-          { style: ownsArea(area) ? '' : MENU_STYLE.neutral },
-        ),
-      );
-    const owners = menuSection('Who handles what', [
-      ownerRow('deathSaves', 'deathsaves'),
-      ownerRow('colours', 'colours'),
-      ownerRow('effects', 'effects'),
-      menuNote(
-        deathTrackerInstalled()
-          ? 'Shared with DeathTracker: changing these here changes them there too.'
-          : 'DeathTracker is not installed, so HealthColors handles these unless set to Off.',
-      ),
-    ]);
-
-    const general = menuSection('General', [
-      menuRow('Enabled', t(s.auraColorOn, s.auraColorOn ? '!aura off' : '!aura on')),
-      menuRow('Health bar', c(s.auraBar, '!aura bar ?{Health bar|1|2|3|4}')),
-      menuRow(
-        'Colour with',
-        c(s.auraTint ? 'Tint' : 'Aura 1', '!aura tint', { title: 'Switch between Aura 1 ring and token tint' }),
-      ),
-      menuRow('Palette', c(s.colorPalette, '!aura palette ?{Palette|default|colorblind}')),
-      menuRow(
-        'Show at or below HP %',
-        c(`PC ${s.auraPercPC} / NPC ${s.auraPerc}`, '!aura perc ?{PC percent|100} ?{NPC percent|100}', {
-          title: '0 = never, 100 = always',
-        }),
-      ),
-      menuRow('Track unlinked tokens', t(s.OneOff, '!aura oneoff')),
-    ]);
-
-    const tracking = menuSection('Tracking &amp; markers', [
-      menuRow('Track PCs / NPCs', `${t(s.PCAura, '!aura pc')}${t(s.NPCAura, '!aura npc')}`),
-      menuRow('Dead marker PCs / NPCs', `${t(s.auraDeadPC, '!aura deadPC')}${t(s.auraDead, '!aura dead')}`),
-    ]);
-
-    const names =
-      `<div style="${MENU_STYLE.section}">Nameplates</div><table style="${MENU_STYLE.table}">` +
-      `<tr><td></td><td style="${MENU_STYLE.gridHead}">PCs</td><td style="${MENU_STYLE.gridHead}">NPCs</td></tr>` +
-      `<tr><td style="${MENU_STYLE.label}">GM sees</td><td style="${MENU_STYLE.control};text-align:center">${n(s.GM_PCNames, '!aura gmpc')}</td><td style="${MENU_STYLE.control};text-align:center">${n(s.GM_NPCNames, '!aura gmnpc')}</td></tr>` +
-      `<tr><td style="${MENU_STYLE.label}">Players see</td><td style="${MENU_STYLE.control};text-align:center">${n(s.PCNames, '!aura pcpc')}</td><td style="${MENU_STYLE.control};text-align:center">${n(s.NPCNames, '!aura pcnpc')}</td></tr></table>`;
-
-    const aura = menuSection('Aura 1 ring', [
-      menuRow('Radius (units)', c(String(s.AuraSize), `!aura size ?{Radius in page units|${s.AuraSize}}`)),
-      menuRow('Shape', c(escapeForChat(s.Aura1Shape), `!aura a1shape ?{Shape|${AURA1_SHAPE_CHOICES}}`)),
-      menuRow('Opacity %', c(String(s.auraOpacity), `!aura opacity ?{Opacity % (1-100)|${s.auraOpacity}}`)),
-      menuRow('Lock for players', t(s.auraLockPlayers, '!aura lock')),
-      menuNote(s.auraTint ? 'Tint mode is on: these apply when you switch back to Aura 1.' : ''),
-    ]);
-
-    const fx = menuSection('Effects &amp; sound', [
-      menuRow('Heal / hurt FX', t(s.FX, '!aura fx')),
-      menuRow(
-        'Heal effect',
-        c(escapeForChat(s.HealFX), `!aura heal ?{Heal FX (hex colour, effect name or default)|${s.HealFX}}`, {
-          style: isHex6(s.HealFX) ? swatch(s.HealFX) : '',
-        }),
-      ),
-      menuRow(
-        'Hurt effect',
-        c(escapeForChat(s.HurtFX), `!aura hurt ?{Hurt FX (hex colour, effect name or default)|${s.HurtFX}}`, {
-          style: isHex6(s.HurtFX) ? swatch(s.HurtFX) : '',
-        }),
-      ),
-      menuRow(
-        'Death sound',
-        c(escapeForChat(s.auraDeadFX), `!aura deadfx ?{Jukebox track(s) or None|${s.auraDeadFX}}`),
-      ),
-      interactive ? menuRow('Effect list', c('List FX', '!aura listfx')) : '',
-    ]);
-
-    const deathSaves = menuSection('Death Save Integration', [
-      menuNote(interactive ? sandboxDeathSaveIntegrationNote() : '', true),
-      menuNote(
-        ownsArea('deathSaves')
-          ? ''
-          : `Death saves and 0 HP markers are handled by ${describeOwner('deathSaves')}, so these settings are not used.`,
-        true,
-      ),
-      menuRow('Enabled', t(s.deathSavesOn, '!aura deathsaves toggle')),
-      menuRow(
-        'Success fields',
-        c(
-          listSummary(s.dsSuccessAttr),
-          `!aura deathsaves success ?{Success field(s), comma-separated|${s.dsSuccessAttr}}`,
-          {
-            title: s.dsSuccessAttr,
-          },
-        ),
-      ),
-      menuRow(
-        'Failure fields',
-        c(
-          listSummary(s.dsFailureAttr),
-          `!aura deathsaves failure ?{Failure field(s), comma-separated|${s.dsFailureAttr}}`,
-          {
-            title: s.dsFailureAttr,
-          },
-        ),
-      ),
-      menuRow(
-        'Dying / stable marker',
-        `${c(escapeForChat(s.dsDyingMarker || 'none'), `!aura deathsaves dyingmarker ?{Dying marker|${s.dsDyingMarker}}`)}` +
-          `${c(escapeForChat(s.dsStableMarker || 'none'), `!aura deathsaves stablemarker ?{Stable marker|${s.dsStableMarker}}`)}`,
-      ),
-      menuRow('Dead marker', menuControl(false, 'Red X', '', { style: MENU_STYLE.neutral })),
-      interactive
-        ? menuRow('Tools', `${c('Sync Selected', '!aura deathsaves sync')}${c('Markers', '!aura deathsaves markers')}`)
-        : '',
-    ]);
-
-    const reference = menuSection('Reference values (not applied)', [
-      menuRow(
-        'Aura 1 colour',
-        c(s.Aura1Color, `!aura a1tint ?{Colour (6-digit hex)|${s.Aura1Color}}`, { style: swatch(s.Aura1Color) }),
-      ),
-      menuRow(
-        'Aura 2 radius / shape',
-        `${c(String(s.Aura2Size), `!aura a2size ?{Radius|${s.Aura2Size}}`)}${c(
-          escapeForChat(s.Aura2Shape),
-          `!aura a2shape ?{Shape|${AURA2_SHAPE_CHOICES}}`,
-        )}`,
-      ),
-      menuRow(
-        'Aura 2 colour',
-        c(s.Aura2Color, `!aura a2tint ?{Colour (6-digit hex)|${s.Aura2Color}}`, { style: swatch(s.Aura2Color) }),
-      ),
-    ]);
-
     const footer = interactive
-      ? `<div style="${MENU_STYLE.actions};border-top:1px solid #b8ccd9;border-bottom:0">${c('Open Help', handoutLink())}${c(
-          'Rebuild Help',
-          '!aura handout',
-        )}</div>`
+      ? buildButtonGrid([buildSecondaryButton(rich('buttons.rebuildHelp'), '!aura handout')], 1)
       : '';
-
-    const title = interactive ? 'HealthColors' : 'HealthColors Settings';
     return [
-      `<div style="${MENU_STYLE.outer}">`,
-      `<div style="${MENU_STYLE.header}">${title} <span style="${MENU_STYLE.subheader}">v${VERSION}</span></div>`,
       actions,
-      owners,
-      general,
-      tracking,
-      names,
-      aura,
-      fx,
-      deathSaves,
-      reference,
+      ownersSection(ui),
+      generalSection(s, ui),
+      trackingSections(s, ui),
+      auraSection(s, ui),
+      fxSection(s, ui, interactive),
+      deathSavesSection(s, ui, interactive),
+      referenceSection(s, ui),
       footer,
-      `</div>`,
     ].join('');
   }
+
   /**
-   * Renders and whispers the interactive HealthColors settings menu to the GM.
+   * Whispers the interactive settings menu to the GM.
    */
   function showMenu() {
-    sendChat(SCRIPT_NAME, `/w GM ${buildSettingsPanel(true)}`);
+    gmWhisper(buildSettingsPanel(true), `${tr('menu.title')} ${VERSION}`);
   }
+
   /**
-   * Posts a read-only settings snapshot to public game chat (all players).
-   * Triggered by `!aura settings` on demand; not called automatically after changes.
+   * Posts a read-only settings snapshot to game chat (everyone). Run with `!aura settings`.
    */
   function showSettingsInGameChat() {
-    sendChat(SCRIPT_NAME, buildSettingsPanel(false));
+    sendChat(SCRIPT_NAME, buildCard(`${tr('menu.snapshotTitle')} ${VERSION}`, buildSettingsPanel(false)));
   }
 
   // `!aura <option>` words that map straight onto a state key, by kind of value.
@@ -4403,6 +5822,7 @@ const HealthColorsMod = (() => {
     'RESET-ALL',
     'FORCEALL',
     'UPDATE',
+    'SET',
   ];
   /**
    * Returns true when an uppercase `!aura` option word is one HealthColors knows.
@@ -4492,12 +5912,10 @@ const HealthColorsMod = (() => {
       BAR: () => {
         if (/^[1-4]$/.test(parts[2] || '')) {
           s.auraBar = `bar${parts[2]}`;
-          gmWhisper(`Health bar set to ${s.auraBar}. Forcing sync...`);
+          gmLine(rich('commands.barSet', { bar: s.auraBar }));
           menuForceUpdate();
         } else {
-          gmWhisper(
-            `Invalid bar "${escapeForChat(parts[2] || '')}". Use !aura bar 1, 2, 3 or 4 (bar 4 needs Maximum Token Bubbles/Bars set to 4).`,
-          );
+          gmWarning(rich('commands.barInvalid', { bar: parts[2] || '' }));
         }
         return { handled: true, earlyReturn: false };
       },
@@ -4529,17 +5947,16 @@ const HealthColorsMod = (() => {
         return { handled: true, earlyReturn: true };
       },
       HANDOUT: () => {
-        const handout = installHandout();
-        gmWhisper(
-          handout
-            ? `Help handout rebuilt: ${makeBtn('Open', handoutLink(), 'width:auto;padding-left:6px;padding-right:6px')}`
-            : 'Could not create the help handout. See the API console.',
-        );
+        if (installHandout()) {
+          gmLine(`${rich('commands.handoutRebuilt')} ${buildButton(rich('buttons.open'), handoutLink())}`);
+        } else {
+          gmWarning(rich('commands.handoutFailed'));
+        }
         return { handled: true, earlyReturn: true };
       },
       RESET: () => {
         delete state.HealthColors;
-        gmWhisper('STATE RESET');
+        gmLine(rich('commands.stateReset'));
         checkInstall();
         return { handled: true, earlyReturn: false };
       },
@@ -4560,6 +5977,7 @@ const HealthColorsMod = (() => {
         manUpdate(msg);
         return { handled: true, earlyReturn: true };
       },
+      SET: () => ({ handled: true, earlyReturn: !setFromChat(parts, s) }),
     };
 
     const handler = handlers[option];
@@ -4567,41 +5985,90 @@ const HealthColorsMod = (() => {
   }
   /** Mapped options that change how the Aura 1 health ring looks, so tokens need repainting. */
   const AURA_APPEARANCE_OPTIONS = new Set(['SIZE', 'A1SHAPE', 'OPACITY', 'LOCK']);
+  /** Settings `!aura set` accepts, by lower-case name, from the One-Click option names. */
+  function findSettingKey(word) {
+    const lower = String(word || '').toLowerCase();
+    return Object.keys(ONE_CLICK_NORMALIZERS).find((key) => key.toLowerCase() === lower);
+  }
   /**
-   * Processes incoming Roll20 chat messages to handle !aura commands.
-   * GM-only: non-GMs receive an access-denied whisper.
-   * Routes each subcommand (ON/OFF, BAR, TINT, PERC, PC, NPC, HEAL, HURT, LISTFX, HANDOUT, etc.)
-   * to the appropriate state mutation then refreshes the menu. BAR validates 1–4,
-   * whispers confirmation, and triggers immediate full sync. PALETTE also
-   * triggers immediate full sync so existing tokens update right away.
-   * When a setting changes, re-whispers the interactive menu to the GM.
-   * Use `!aura settings` to post a read-only settings snapshot to public game chat.
+   * `!aura set <setting> <value>`: changes one setting by its One-Click option name, through
+   * the same checks as the One-Click dialog (so a bad value keeps the current one).
+   *
+   * @param {string[]} parts - Command parts.
+   * @param {object} s - HealthColors state object.
+   * @returns {boolean} True when a setting changed and the menu should be shown.
+   */
+  function setFromChat(parts, s) {
+    const key = findSettingKey(parts[2]);
+    const raw = parts.slice(3).join(' ').trim();
+    if (!parts[2] || !raw) {
+      gmLine(rich('commands.setUsage', { settings: 'language, showReadyMessage' }));
+      return false;
+    }
+    if (!key) {
+      gmWarning(rich('commands.setUnknown', { setting: parts[2] }));
+      return false;
+    }
+    s[key] = ONE_CLICK_NORMALIZERS[key](raw, s[key]);
+    if (key === 'language') {
+      gmLine(rich('commands.languageSet', { language: LOCALE_LABELS[currentLocale()] || currentLocale() }));
+    } else {
+      gmLine(rich('commands.setDone', { setting: key, value: String(s[key]) }));
+    }
+    if (key === 'auraTint') modeSwitch(s.auraTint);
+    else if (key !== 'language' && key !== 'showReadyMessage') menuForceUpdate();
+    return true;
+  }
+  /**
+   * Splits a chat message into `!aura` command parts, or returns null when it is not one.
+   *
+   * @param {object} msg - Roll20 chat message object.
+   * @returns {string[]|null} Parts, or null.
+   */
+  function parseCommand(msg) {
+    if (msg.type !== 'api') return null;
+    const parts = String(msg.content || '')
+      .trim()
+      .split(/\s+/);
+    return parts[0].toLowerCase() === COMMAND ? parts : null;
+  }
+  /** Options that only show something, so they do not announce a token update. */
+  const QUIET_OPTIONS = new Set(['MENU', 'LISTFX', 'HANDOUT', 'UPDATE', 'SETTINGS', 'SET', 'OWNER']);
+  /**
+   * Runs one GM `!aura` option and re-shows the menu when a setting changed.
+   *
+   * @param {string} option - Uppercase option word.
+   * @param {string[]} parts - Command parts.
+   * @param {object} msg - Roll20 chat message object.
+   */
+  function runOption(option, parts, msg) {
+    if (!QUIET_OPTIONS.has(option)) gmLine(rich('commands.updating'));
+    const s = state.HealthColors;
+    if (applyMappedAuraOption(option, parts, s)) {
+      // Aura 1 appearance settings are applied to tokens, so repaint them straight away.
+      if (AURA_APPEARANCE_OPTIONS.has(option) && !s.auraTint) menuForceUpdate();
+    } else if (runAuraSpecialOption(option, parts, msg, s).earlyReturn) {
+      return;
+    }
+    // Keep the handout's "Current settings" table in step with the change just made.
+    if (option !== 'MENU') installHandout();
+    showMenu();
+  }
+  /**
+   * Handles `!aura` chat commands. GM only: other players are told so. Each option changes
+   * a setting (then the menu is shown again), shows something, or runs a tool. Use
+   * `!aura settings` to post a read-only copy of the settings to game chat.
    *
    * @param {object} msg - Roll20 chat message object.
    */
   function handleInput(msg) {
-    if (msg.type !== 'api') return;
-    const parts = String(msg.content || '')
-      .trim()
-      .split(/\s+/);
-    if (parts[0].toLowerCase() !== COMMAND) return;
-
-    const option = (parts[1] || 'MENU').toUpperCase();
-
+    const parts = parseCommand(msg);
+    if (!parts) return;
     if (!playerIsGM(msg.playerid)) {
-      const player = getObj('player', msg.playerid);
-      const name = String(player?.get('displayname') || msg.who || '')
-        .replace(/ \(GM\)$/, '')
-        .replaceAll('"', '');
-      sendChat(SCRIPT_NAME, `/w "${name}" you must be a GM to use this command!`, null, { noarchive: true });
+      playerError(msg.playerid, msg.who, rich('commands.notGm'));
       return;
     }
-
-    if (option !== 'DEATHSAVES' && !isKnownAuraOption(option)) {
-      gmWhisper(`Unknown option "${escapeForChat(parts[1])}". Type <strong>${COMMAND}</strong> for the menu.`);
-      return;
-    }
-
+    const option = (parts[1] || 'MENU').toUpperCase();
     if (option === 'DEATHSAVES') {
       if (handleDeathSaves(msg, parts)) {
         installHandout();
@@ -4609,21 +6076,11 @@ const HealthColorsMod = (() => {
       }
       return;
     }
-
-    if (!['MENU', 'LISTFX', 'HANDOUT', 'UPDATE', 'SETTINGS'].includes(option)) gmWhisper('UPDATING TOKENS...');
-
-    const s = state.HealthColors;
-    if (applyMappedAuraOption(option, parts, s)) {
-      // Aura 1 appearance settings are applied to tokens, so repaint them straight away.
-      if (AURA_APPEARANCE_OPTIONS.has(option) && !s.auraTint) menuForceUpdate();
-    } else {
-      const result = runAuraSpecialOption(option, parts, msg, s);
-      if (result.earlyReturn) return;
+    if (!isKnownAuraOption(option)) {
+      gmWarning(rich('commands.unknown', { option: parts[1] }));
+      return;
     }
-
-    // Keep the handout's "Current settings" table in step with the change just made.
-    if (option !== 'MENU') installHandout();
-    showMenu();
+    runOption(option, parts, msg);
   }
 
   let deathSavePollTimer = null;
@@ -4638,7 +6095,7 @@ const HealthColorsMod = (() => {
     if (obj?.get('type') === 'graphic') {
       handleToken(obj, prev || {});
     } else {
-      gmWhisper('Script sent non-Token to be updated!');
+      gmError(rich('commands.notToken'));
     }
   }
   /**
@@ -4758,7 +6215,7 @@ const HealthColorsMod = (() => {
     const priorChecked = isTruthyAttr(priorValue);
     const nowChecked = isTruthyAttr(nowValue);
     const character = getObj('character', charId);
-    const charName = escapeForChat(character ? character.get('name') : `Unknown Character (${charId})`);
+    const charName = character ? character.get('name') : tr('common.unknownCharacter', { id: charId });
 
     whisperWatchedAttrDelta(watchEnabled, charName, attrName, priorExists, priorValue, nowValue);
 
@@ -4772,7 +6229,7 @@ const HealthColorsMod = (() => {
    * Emits live watch chatter for a single watched death-save attribute delta.
    *
    * @param {boolean} watchEnabled - Whether live watch chat output is enabled.
-   * @param {string} charName      - Escaped character name.
+   * @param {string} charName      - Character name (plain text).
    * @param {string} attrName      - Raw attribute name.
    * @param {boolean} priorExists  - Whether the attribute previously existed.
    * @param {string} priorValue    - Previous attribute value.
@@ -4780,21 +6237,20 @@ const HealthColorsMod = (() => {
    */
   function whisperWatchedAttrDelta(watchEnabled, charName, attrName, priorExists, priorValue, nowValue) {
     if (!watchEnabled) return;
-    const safeAttrName = escapeForChat(attrName);
+    const say = (key, vars) =>
+      gmLine(
+        `<strong>${escapeForChat(charName)}:</strong> ${rich(`debug.watch.${key}`, { field: attrName, ...vars })}`,
+      );
     if (!priorExists || priorValue === '') {
-      if (nowValue !== '') {
-        gmWhisper(`<strong>${charName}:</strong> ${safeAttrName} new value registered "${escapeForChat(nowValue)}"`);
-      }
+      if (nowValue !== '') say('newValue', { value: nowValue });
       return;
     }
     if (priorValue === nowValue) return;
     if (nowValue === '') {
-      gmWhisper(`<strong>${charName}:</strong> ${safeAttrName} value cleared (was "${escapeForChat(priorValue)}")`);
+      say('cleared', { value: priorValue });
       return;
     }
-    gmWhisper(
-      `<strong>${charName}:</strong> ${safeAttrName} "${escapeForChat(priorValue)}" -> "${escapeForChat(nowValue)}"`,
-    );
+    say('changed', { from: priorValue, to: nowValue });
   }
   /**
    * Returns true when the character has at least one objects-layer token at 0 HP or lower.
@@ -4856,6 +6312,52 @@ const HealthColorsMod = (() => {
     startDeathSavePoller();
   }
 
+  // What the GM sees when the API sandbox starts: a welcome card the first time HealthColors
+  // runs in a game, then a short ready card only when "showReadyMessage" is on.
+
+  /**
+   * Whispers the welcome card (first start in this game) or the ready card (when turned on).
+   */
+  function announceReady() {
+    const s = state.HealthColors;
+    if (!s.notices || typeof s.notices !== 'object') s.notices = {};
+    const help = buildSecondaryButton(rich('buttons.help'), handoutLink());
+    if (!s.notices.installed) {
+      s.notices.installed = true;
+      gmWhisper(
+        [
+          rich('welcome.body', { version: VERSION }),
+          buildButtonGrid(
+            [
+              buildButton(rich('buttons.menu'), '!aura'),
+              buildButton(rich('buttons.refreshAll'), '!aura forceall'),
+              help,
+              buildSecondaryButton(rich('buttons.updateSelected'), '!aura update'),
+            ],
+            2,
+          ),
+          buildNote(rich('ready.hint', { setting: tr('settings.showReadyMessage.label') })),
+        ].join(''),
+      );
+      return;
+    }
+    if (!s.showReadyMessage) return;
+    gmWhisper(
+      [
+        rich('ready.body', { version: VERSION }),
+        buildButtonGrid(
+          [
+            buildButton(rich('buttons.menu'), '!aura'),
+            help,
+            buildSecondaryButton(rich('buttons.refreshAll'), '!aura forceall'),
+            buildSecondaryButton(rich('buttons.hideReady'), '!aura set showReadyMessage off'),
+          ],
+          2,
+        ),
+      ].join(''),
+    );
+  }
+
   // HealthColors: colours tokens by health with an aura or tint, plays hurt and
   // heal effects and marks the dead and dying.
   //
@@ -4879,10 +6381,10 @@ const HealthColorsMod = (() => {
   globalThis.HealthColors = publicApi;
 
   on('ready', () => {
-    const settingsBtn = makeBtn('⚙ Settings', '!aura', 'width:auto;padding-left:6px;padding-right:6px');
-    gmWhisper(`<strong>Script Ready</strong> (v${VERSION})<br>${settingsBtn}`);
     checkInstall();
+    ensureHandoutIcons();
     installHandout();
     registerEventHandlers();
+    announceReady();
   });
 })();

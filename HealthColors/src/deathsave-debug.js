@@ -1,4 +1,4 @@
-import { gmWhisper } from './chat.js';
+import { buildLine, gmLine, gmWhisper } from './chat.js';
 import { BEACON_SANDBOX_MIN_VERSION } from './constants.js';
 import {
   getDeathSaveAttrAliases,
@@ -11,7 +11,8 @@ import {
   getConfiguredDeathSaveWatchAttrs,
 } from './deathsave-probe.js';
 import { syncDeathSaveMarkersForCharacter } from './deathsaves.js';
-import { describeSandbox, isBeaconCapableSandbox } from './sandbox.js';
+import { describeSandbox, getSandboxVersion, isBeaconCapableSandbox } from './sandbox.js';
+import { rich, tr } from './text.js';
 import { escapeForChat } from './utils.js';
 
 /**
@@ -51,48 +52,53 @@ export function processDeathSaveDebugToken(ctx) {
     sandbox,
     beaconCapable,
   } = ctx;
+  const row = (key, valueHtml) => `<strong>${rich(`debug.${key}`)}:</strong> ${valueHtml}`;
   const emitDebug = (attrValues) => {
     const controlledby = character ? character.get('controlledby') : '';
+    const markers = [dyingMarker, stableMarker, 'status_dead']
+      .map((marker) => `${escapeForChat(marker)}=${token.get(marker) === true}`)
+      .join(' ');
     const lines = [
-      `<strong>Token:</strong> ${escapeForChat(token.get('name') || '(no name)')}`,
-      `<strong>character:</strong> ${escapeForChat(character ? character.get('name') : '(NOT FOUND)')}`,
-      `<strong>isPlayer:</strong> ${!!(character && controlledby !== '')}`,
-      `<strong>${barUsed}:</strong> value="${barValue}" max="${barMax}"`,
-      `<strong>deathSavesOn:</strong> ${settings.deathSavesOn}`,
-      `<strong>success attrs:</strong> ${escapeForChat(settings.dsSuccessAttr)}`,
-      `<strong>failure attrs:</strong> ${escapeForChat(settings.dsFailureAttr)}`,
-      `<strong>resolved attr values:</strong> ${attrValues}`,
-      `<strong>Mod Script Sandbox:</strong> ${escapeForChat(sandbox)}`,
-      `<strong>sheet-item API (getSheetItem):</strong> ${sheetItemAvailable ? 'available' : 'not available'}`,
-      `<strong>legacy attributes:</strong> ${legacyAttrCount} total; watched fields stored as legacy: ${legacyHits}/${watched.length}`,
-      `<strong>markers now:</strong> ${escapeForChat(dyingMarker)}=${token.get(dyingMarker) === true} ${escapeForChat(stableMarker)}=${token.get(stableMarker) === true} status_dead=${token.get('status_dead') === true}`,
+      row('token', escapeForChat(token.get('name') || tr('common.unnamedToken'))),
+      row('character', escapeForChat(character ? character.get('name') : tr('common.notFound'))),
+      row('isPlayer', rich(character && controlledby !== '' ? 'common.yes' : 'common.no')),
+      row('bar', rich('debug.barValue', { bar: barUsed, value: barValue, max: barMax })),
+      row('on', rich(settings.deathSavesOn ? 'common.yes' : 'common.no')),
+      row('successFields', escapeForChat(settings.dsSuccessAttr)),
+      row('failureFields', escapeForChat(settings.dsFailureAttr)),
+      row('resolved', attrValues),
+      row('sandbox', escapeForChat(sandbox)),
+      row('sheetItem', rich(sheetItemAvailable ? 'debug.available' : 'debug.notAvailable')),
+      row('legacy', rich('debug.legacyValue', { total: legacyAttrCount, hits: legacyHits, watched: watched.length })),
+      row('markersNow', markers),
     ];
     if (character && watched.length && legacyHits === 0) {
-      if (beaconCapable === false) {
-        lines.push(
-          `⚠ Death saves are not legacy attributes on this sheet (Beacon model) and this game runs Mod Script Sandbox ${escapeForChat(sandbox)}. Live reading needs v${BEACON_SANDBOX_MIN_VERSION}: on v1.0 values read as sheet defaults and markers will not track the sheet.`,
-        );
-      } else if (beaconCapable === null) {
-        lines.push(
-          `⚠ Death saves are not legacy attributes on this sheet (Beacon model). Live reading needs Mod Script Sandbox v${BEACON_SANDBOX_MIN_VERSION}; this sandbox did not report its version, so check the API console startup banner (\`Sandbox [v1.5 …]\`).`,
-        );
-      } else {
-        lines.push(
-          'Death saves are not legacy attributes on this sheet (Beacon model); they are read live through the sheet-item API.',
-        );
-      }
+      lines.push(beaconDebugLine(beaconCapable, sandbox));
     }
-    gmWhisper(lines.join('<br>'));
+    gmWhisper(lines.join('<br>'), tr('debug.title'));
   };
 
   if (!character || !watched.length) {
-    emitDebug(watched.length ? '(character not found)' : '(none configured)');
+    emitDebug(rich(watched.length ? 'common.characterNotFound' : 'common.noneConfigured'));
     return;
   }
 
   collectDeathSaveWatchValuesWithFallback(character, watched, (resolved) => {
     emitDebug(buildWatchSummary(watched, resolved));
   });
+}
+/**
+ * The debug line about Beacon sheets, by what the sandbox can read.
+ *
+ * @param {boolean|null} beaconCapable - Whether the sandbox reads Beacon values live (null when unknown).
+ * @param {string} sandbox - Mod Script Sandbox label.
+ * @returns {string} HTML line.
+ */
+function beaconDebugLine(beaconCapable, sandbox) {
+  const vars = { sandbox, version: BEACON_SANDBOX_MIN_VERSION };
+  if (beaconCapable === false) return `⚠ ${rich('debug.beaconOld', vars)}`;
+  if (beaconCapable === null) return `⚠ ${rich('debug.beaconUnknown', vars)}`;
+  return rich('debug.beaconOk', vars);
 }
 /**
  * Counts configured watched fields that currently resolve via legacy attributes.
@@ -127,7 +133,7 @@ export function debugDeathSaves(msg) {
   const s = state.HealthColors;
   const selected = msg.selected || [];
   if (!selected.length) {
-    gmWhisper('Select a token, then run !aura deathsaves debug.');
+    gmLine(rich('debug.selectForDebug'));
     return;
   }
   const barUsed = s.auraBar;
@@ -138,8 +144,8 @@ export function debugDeathSaves(msg) {
     if (!token) return;
     const character = getObj('character', token.get('represents'));
     const watched = getConfiguredDeathSaveWatchAttrs(s);
-    const barValue = escapeForChat(token.get(`${barUsed}_value`));
-    const barMax = escapeForChat(token.get(`${barUsed}_max`));
+    const barValue = token.get(`${barUsed}_value`);
+    const barMax = token.get(`${barUsed}_max`);
 
     // Sandbox/source diagnostics: which fields live in legacy attribute objects,
     // whether the sheet-item API exists, and which Mod Script Sandbox the game runs
@@ -150,7 +156,7 @@ export function debugDeathSaves(msg) {
     const legacyHits = countLegacyWatchedHits(watched, legacySnapshot);
     const legacyAttrCount = character ? findObjs({ type: 'attribute', characterid: character.id }).length : 0;
     const sheetItemAvailable = typeof getSheetItem === 'function';
-    const sandbox = describeSandbox();
+    const sandbox = getSandboxVersion() ? describeSandbox() : tr('sandbox.unknown');
     const beaconCapable = isBeaconCapableSandbox();
 
     processDeathSaveDebugToken({
@@ -185,7 +191,7 @@ export function debugDeathSaves(msg) {
 export function whisperCharacterAttrs(msg, needle) {
   const selected = msg.selected || [];
   if (!selected.length) {
-    gmWhisper('Select a token, then run !aura deathsaves attrs [filter].');
+    gmLine(rich('debug.attrs.selectFirst'));
     return;
   }
   const filter = (needle || '').toLowerCase();
@@ -194,7 +200,7 @@ export function whisperCharacterAttrs(msg, needle) {
     if (!token) return;
     const character = getObj('character', token.get('represents'));
     if (!character) {
-      gmWhisper('Selected token is not linked to a character.');
+      gmLine(rich('debug.attrs.notLinked'));
       return;
     }
     const attrs = findObjs({ type: 'attribute', characterid: character.id })
@@ -207,11 +213,7 @@ export function whisperCharacterAttrs(msg, needle) {
       )
       .sort((a, b) => String(a.get('name') || '').localeCompare(String(b.get('name') || '')));
     if (!attrs.length) {
-      gmWhisper(
-        `No legacy attributes on "${escapeForChat(character.get('name'))}" matching "${escapeForChat(
-          needle || '(any)',
-        )}". Beacon sheets (e.g. D&amp;D 2024) keep many fields outside the legacy attribute system, so they won't appear here.`,
-      );
+      gmLine(rich('debug.attrs.none', { character: character.get('name'), filter: needle || tr('common.any') }));
       return;
     }
     const rows = attrs.map((a) => {
@@ -223,11 +225,15 @@ export function whisperCharacterAttrs(msg, needle) {
     for (let i = 0; i < rows.length; i += CHUNK) {
       const header =
         i === 0
-          ? `<strong>${escapeForChat(character.get('name'))} — ${attrs.length} attribute(s) matching "${escapeForChat(
-              needle || '(any)',
-            )}":</strong><br>`
+          ? buildLine(
+              rich('debug.attrs.header', {
+                character: character.get('name'),
+                count: attrs.length,
+                filter: needle || tr('common.any'),
+              }),
+            )
           : '';
-      gmWhisper(header + rows.slice(i, i + CHUNK).join('<br>'));
+      gmWhisper(header + rows.slice(i, i + CHUNK).join('<br>'), tr('debug.title'));
     }
   });
 }
@@ -236,26 +242,24 @@ export function whisperCharacterAttrs(msg, needle) {
  *
  * @param {string} name     - Watched attribute name.
  * @param {object} snapshot - Snapshot map keyed by watched name.
+ * @param {boolean} [asHtml] - Escape for chat (default) or return plain text.
  * @returns {string} Formatted status segment.
  */
-export function formatWatchEntry(name, snapshot) {
+export function formatWatchEntry(name, snapshot, asHtml = true) {
   const entry = resolveDeathSaveSnapshotEntry(snapshot, name);
-  const rendered = entry.exists ? `"${escapeForChat(entry.value)}"` : '(missing)';
-  return `${name}=${rendered}`;
+  const text = `${name}=${entry.exists ? `"${entry.value}"` : tr('common.missing')}`;
+  return asHtml ? escapeForChat(text) : text;
 }
 /**
  * Builds a CSV summary for watched attributes from a snapshot.
  *
  * @param {string[]} watched - Watched attribute names.
  * @param {object} snapshot  - Snapshot map keyed by watched name.
+ * @param {boolean} [asHtml] - Escape for chat (default) or return plain text.
  * @returns {string} Comma-separated summary.
  */
-export function buildWatchSummary(watched, snapshot) {
-  const parts = [];
-  for (const name of watched) {
-    parts.push(formatWatchEntry(name, snapshot));
-  }
-  return parts.join(', ');
+export function buildWatchSummary(watched, snapshot, asHtml = true) {
+  return watched.map((name) => formatWatchEntry(name, snapshot, asHtml)).join(', ');
 }
 /**
  * Describes a single watched-value delta, or returns null when unchanged.
@@ -266,12 +270,13 @@ export function buildWatchSummary(watched, snapshot) {
  * @returns {string|null} Change description.
  */
 export function describeWatchChange(name, prev, now) {
-  if (!prev.exists && now.exists) return `${name}: newly registered as "${escapeForChat(now.value)}"`;
-  if (prev.exists && !now.exists) return `${name}: attribute disappeared`;
+  const say = (key, vars = {}) => rich(`debug.watch.${key}`, { field: name, ...vars });
+  if (!prev.exists && now.exists) return say('registered', { value: now.value });
+  if (prev.exists && !now.exists) return say('gone');
   if (prev.value === now.value) return null;
-  if (prev.value === '' && now.value !== '') return `${name}: new value registered "${escapeForChat(now.value)}"`;
-  if (prev.value !== '' && now.value === '') return `${name}: value cleared (was "${escapeForChat(prev.value)}")`;
-  return `${name}: "${escapeForChat(prev.value)}" → "${escapeForChat(now.value)}"`;
+  if (prev.value === '' && now.value !== '') return say('newValue', { value: now.value });
+  if (prev.value !== '' && now.value === '') return say('cleared', { value: prev.value });
+  return say('changed', { from: prev.value, to: now.value });
 }
 /**
  * Computes human-readable changes between two watch snapshots.
@@ -313,7 +318,7 @@ export function watchDeathSaveAttrs(msg, watchArg) {
 
   const selected = msg.selected || [];
   if (!selected.length) {
-    gmWhisper('Select token(s), then run !aura deathsaves watch (or watch reset/watch off).');
+    gmLine(rich('debug.watch.selectFirst'));
     return;
   }
 
@@ -328,7 +333,7 @@ export function watchDeathSaveAttrs(msg, watchArg) {
   const shouldDisable = mode === 'off';
   const watched = getConfiguredDeathSaveWatchAttrs(s);
   if (!watched.length) {
-    gmWhisper('No death-save watch fields configured. Set deathsaves success/failure fields first.');
+    gmLine(rich('debug.watch.noFields'));
     return;
   }
 
@@ -337,7 +342,7 @@ export function watchDeathSaveAttrs(msg, watchArg) {
     if (!token) continue;
     const character = getObj('character', token.get('represents'));
     if (!character) {
-      gmWhisper('Selected token is not linked to a character.');
+      gmLine(rich('debug.attrs.notLinked'));
       continue;
     }
 
@@ -345,7 +350,7 @@ export function watchDeathSaveAttrs(msg, watchArg) {
     if (shouldDisable) {
       // Persist explicit opt-out so auto-arm does not re-enable watch later.
       s.dsAttrWatchActive[key] = false;
-      gmWhisper(`Death-save live watch disabled for ${escapeForChat(character.get('name'))}.`);
+      gmLine(rich('debug.watch.disabled', { character: character.get('name') }));
       continue;
     }
 
@@ -354,13 +359,19 @@ export function watchDeathSaveAttrs(msg, watchArg) {
     }
 
     collectDeathSaveWatchValuesWithFallback(character, watched, (current) => {
-      const watchSummary = buildWatchSummary(watched, current);
+      const say = (key) =>
+        gmLine(
+          rich(`debug.watch.${key}`, {
+            character: character.get('name'),
+            summary: buildWatchSummary(watched, current, false),
+          }),
+        );
 
       const previous = s.dsAttrWatch[key];
       if (!previous) {
         s.dsAttrWatch[key] = current;
         s.dsAttrWatchActive[key] = true;
-        gmWhisper(`${escapeForChat(character.get('name'))}: live watch enabled; baseline captured (${watchSummary}).`);
+        say('enabled');
         syncDeathSaveMarkersForCharacter(key, s);
         return;
       }
@@ -368,7 +379,7 @@ export function watchDeathSaveAttrs(msg, watchArg) {
       if (shouldReset) {
         s.dsAttrWatch[key] = current;
         s.dsAttrWatchActive[key] = true;
-        gmWhisper(`${escapeForChat(character.get('name'))}: baseline reset (${watchSummary}).`);
+        say('reset');
         syncDeathSaveMarkersForCharacter(key, s);
         return;
       }
@@ -380,9 +391,9 @@ export function watchDeathSaveAttrs(msg, watchArg) {
       syncDeathSaveMarkersForCharacter(key, s);
 
       if (changes.length) {
-        gmWhisper(`<strong>${escapeForChat(character.get('name'))}:</strong><br>${changes.join('<br>')}`);
+        gmLine(`<strong>${escapeForChat(character.get('name'))}:</strong><br>${changes.join('<br>')}`);
       } else {
-        gmWhisper(`${escapeForChat(character.get('name'))}: live watch armed, no baseline diff (${watchSummary}).`);
+        say('noChange');
       }
     });
   }
@@ -398,63 +409,41 @@ export function whisperDeathSaveWatchStatus() {
   const active = s.dsAttrWatchActive && typeof s.dsAttrWatchActive === 'object' ? s.dsAttrWatchActive : {};
   const snapshots = s.dsAttrWatch && typeof s.dsAttrWatch === 'object' ? s.dsAttrWatch : {};
   const activeIds = Object.keys(active).filter((id) => active[id]);
-
-  if (!activeIds.length) {
+  const send = (rowsHtml) =>
     gmWhisper(
       [
-        '<strong>Death-save watch status</strong>',
-        `<strong>Configured fields:</strong> ${watchedsummary(watched)}`,
-        '<strong>Active characters:</strong> 0',
-        '<i>No active death-save watchers.</i>',
+        `<strong>${rich('debug.watch.configured')}:</strong> ${watchedsummary(watched)}`,
+        `<strong>${rich('debug.watch.active')}:</strong> ${activeIds.length}`,
+        rowsHtml,
       ].join('<br>'),
+      tr('debug.watch.statusTitle'),
     );
+
+  if (!activeIds.length) {
+    send(`<em>${rich('debug.watch.noneActive')}</em>`);
     return;
   }
 
   const rows = new Array(activeIds.length).fill('');
   let pending = activeIds.length;
+  const finish = (idx, name, snapshot) => {
+    rows[idx] = `<strong>${name}</strong>: ${buildWatchSummary(watched, snapshot)}`;
+    pending -= 1;
+    if (pending === 0) send(rows.join('<br>'));
+  };
 
-  for (let idx = 0; idx < activeIds.length; idx += 1) {
-    const id = activeIds[idx];
+  activeIds.forEach((id, idx) => {
     const character = getObj('character', id);
-    const name = escapeForChat(character ? character.get('name') : `Unknown (${id})`);
-
+    const name = escapeForChat(character ? character.get('name') : tr('common.unknownCharacter', { id }));
     if (!character) {
-      const snap = snapshots[id] || {};
-      const attrs = buildWatchSummary(watched, snap);
-      rows[idx] = `<strong>${name}</strong>: ${attrs}`;
-      pending -= 1;
-      if (pending === 0) {
-        gmWhisper(
-          [
-            '<strong>Death-save watch status</strong>',
-            `<strong>Configured fields:</strong> ${watchedsummary(watched)}`,
-            `<strong>Active characters:</strong> ${activeIds.length}`,
-            rows.join('<br>'),
-          ].join('<br>'),
-        );
-      }
-      continue;
+      finish(idx, name, snapshots[id] || {});
+      return;
     }
-
     collectDeathSaveWatchValuesWithFallback(character, watched, (resolved) => {
       snapshots[id] = resolved;
-      const attrs = buildWatchSummary(watched, resolved);
-      rows[idx] = `<strong>${name}</strong>: ${attrs}`;
-
-      pending -= 1;
-      if (pending === 0) {
-        gmWhisper(
-          [
-            '<strong>Death-save watch status</strong>',
-            `<strong>Configured fields:</strong> ${watchedsummary(watched)}`,
-            `<strong>Active characters:</strong> ${activeIds.length}`,
-            rows.join('<br>'),
-          ].join('<br>'),
-        );
-      }
+      finish(idx, name, resolved);
     });
-  }
+  });
 }
 /**
  * Formats watched attribute names for status output.
@@ -463,5 +452,5 @@ export function whisperDeathSaveWatchStatus() {
  * @returns {string} Human-readable watched field summary.
  */
 export function watchedsummary(watched) {
-  return watched.length ? watched.map((n) => escapeForChat(n)).join(', ') : '(none)';
+  return watched.length ? watched.map((n) => escapeForChat(n)).join(', ') : escapeForChat(tr('common.noneConfigured'));
 }

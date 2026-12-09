@@ -42,6 +42,8 @@
  * @property {string}  dsDyingMarker  - Roll20 status marker for a dying PC at 0 HP (default 'skull'; for the D&D
  *                                      "Unconscious" condition marker use its exact tag from `!aura deathsaves markers`).
  * @property {string}  dsStableMarker - Roll20 status marker for a stable PC (3 successes) (default 'green').
+ * @property {string}  language       - Language for menus, messages and the Help handout (default 'en-US').
+ * @property {boolean} showReadyMessage - Whisper the GM a short ready card at each sandbox start (default false).
  */
 export const DEFAULTS = {
   auraColorOn: true,
@@ -76,6 +78,8 @@ export const DEFAULTS = {
   dsFailureAttr: 'deathsave_fail1,deathsave_fail2,deathsave_fail3',
   dsDyingMarker: 'skull',
   dsStableMarker: 'green',
+  language: 'en-US',
+  showReadyMessage: false,
 };
 export const COLOR_PALETTES = {
   default: {

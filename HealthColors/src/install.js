@@ -1,4 +1,4 @@
-import { gmWhisper } from './chat.js';
+import { gmLine } from './chat.js';
 import { SCHEMA_VERSION, SCRIPT_NAME, UPDATED, VERSION } from './constants.js';
 import { DEFAULTS, DEFAULT_HEAL_FX, DEFAULT_HURT_FX } from './defaults.js';
 import { resetDefaultFxObjects, syncDefaultFxObjects } from './fx.js';
@@ -8,6 +8,7 @@ import { applyOneClickOptions } from './oneclick.js';
 import { menuForceUpdate } from './refresh.js';
 import { describeSandbox } from './sandbox.js';
 import { normalizeShape } from './shapes.js';
+import { rich } from './text.js';
 
 /**
  * Migrates state from the interim HP-only "PC dying marker" build to Death Save
@@ -60,14 +61,14 @@ export function checkInstall() {
   const fxHurt = findObjs({ _type: 'custfx', name: '-DefaultHurt' }, { caseInsensitive: true })[0];
   const fxHeal = findObjs({ _type: 'custfx', name: '-DefaultHeal' }, { caseInsensitive: true })[0];
   if (!fxHurt) {
-    gmWhisper('Creating Default Hurt FX');
+    gmLine(rich('install.creatingHurt'));
     createObj('custfx', {
       name: '-DefaultHurt',
       definition: DEFAULT_HURT_FX,
     });
   }
   if (!fxHeal) {
-    gmWhisper('Creating Default Heal FX');
+    gmLine(rich('install.creatingHeal'));
     createObj('custfx', {
       name: '-DefaultHeal',
       definition: DEFAULT_HEAL_FX,
@@ -81,10 +82,12 @@ export function checkInstall() {
  * One-Click cache, so the following checkInstall re-applies the install-time options.
  */
 export function resetAllSettingsToDefaults() {
+  const notices = state.HealthColors?.notices;
   state.HealthColors = {
     schemaVersion: SCHEMA_VERSION,
     version: VERSION,
     ...DEFAULTS,
+    ...(notices ? { notices } : {}),
   };
 }
 /**
@@ -92,7 +95,7 @@ export function resetAllSettingsToDefaults() {
  */
 export function runResetAllFlow() {
   resetAllSettingsToDefaults();
-  gmWhisper('RESET ALL: defaults restored + default FX + force update');
+  gmLine(rich('install.resetAll'));
   resetDefaultFxObjects();
   menuForceUpdate();
 }

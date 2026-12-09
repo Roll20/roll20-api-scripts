@@ -1,5 +1,6 @@
-import { gmWhisper, makeBtn } from './chat.js';
+import { buildButton, buildLine, buildNote, buildTable, gmWhisper } from './chat.js';
 import { SCRIPT_NAME } from './constants.js';
+import { rich, tr } from './text.js';
 import { escapeForChat } from './utils.js';
 
 /**
@@ -24,24 +25,23 @@ export function markerTagExists(tag) {
   return custom.some((m) => String(m.tag) === tag || String(m.tag).toLowerCase() === lower);
 }
 /**
- * Builds the confirmation/warning line for a marker setting: confirms the value, or
- * warns it won't render and points to `!aura deathsaves markers` for the real tag.
+ * Builds the confirmation (or warning) for a marker setting: confirms the value, or warns
+ * that it will not show and points to `!aura deathsaves markers` for the real tag.
  *
- * @param {string} label - 'Dying' or 'Stable'.
- * @param {string} tag   - The configured marker tag.
- * @returns {string} A message for gmWhisper.
+ * @param {'dying'|'stable'} kind - Which marker.
+ * @param {string} tag - The configured marker tag ('' when turned off).
+ * @returns {{html: string, ok: boolean}} Message HTML and whether it is fine.
  */
-export function warnIfMarkerMissing(label, tag) {
-  if (!tag) return `${label} marker disabled.`;
-  const safeTag = escapeForChat(tag);
-  if (markerTagExists(tag)) return `${label} marker set to "${safeTag}".`;
-  return `${label} marker set to "${safeTag}" — ⚠ this isn't a marker in this game and won't render. Run !aura deathsaves markers to find the exact tag (custom markers look like Name::id).`;
+export function describeMarkerSetting(kind, tag) {
+  if (!tag) return { html: rich(`deathSaves.${kind}Disabled`), ok: true };
+  if (markerTagExists(tag)) return { html: rich(`deathSaves.${kind}Set`, { tag }), ok: true };
+  return { html: rich(`deathSaves.${kind}SetMissing`, { tag }), ok: false };
 }
 /**
- * Whispers the GM the campaign's available status-marker tags so they can pick the
- * exact value for `!aura deathsaves dyingmarker/stablemarker`. Custom/library markers (e.g.
- * the D&D condition markers, including "Unconscious") have non-obvious tags — often
- * `name::id` — which is what must be used; this lists marker visuals + controls.
+ * Whispers the GM the campaign's status-marker tags so they can pick the exact value for
+ * `!aura deathsaves dyingmarker/stablemarker`. Custom and library markers (such as the D&D
+ * condition markers, including "Unconscious") have tags like `name::id`, which is what
+ * must be used; this lists each marker's picture, Set buttons and tag.
  */
 export function whisperMarkerList() {
   let custom = [];
@@ -51,37 +51,26 @@ export function whisperMarkerList() {
     log(`${SCRIPT_NAME}: failed to parse token markers in whisperMarkerList: ${String(err)}`);
     custom = [];
   }
-  const setBtnStyle =
-    'width:auto;min-width:56px;padding-left:6px;padding-right:6px;color:#fff;text-decoration:none;font-weight:bold';
   const rows = custom
     .slice()
     .sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')))
     .map((m) => {
-      const name = escapeForChat(m.name || '(unnamed)');
+      const name = escapeForChat(m.name || tr('common.unnamed'));
       const tag = String(m.tag || m.name || '');
       const safeUrl = escapeForChat(m.url || '');
-      const tagString = escapeForChat(tag || '-');
-      const rendered = safeUrl
-        ? `<img src="${safeUrl}" alt="${name}" title="${name}" style="width:18px;height:18px;vertical-align:middle;border:1px solid #2e5d78;border-radius:2px;background:#fff"/>`
-        : `<span style="font-size:9pt;color:#333">(n/a)</span>`;
-      const setDying = makeBtn(
-        '<span style="color:#fff">Dying</span>',
-        `!aura deathsaves dyingmarker ${tag}`,
-        setBtnStyle,
-      );
-      const setStable = makeBtn(
-        '<span style="color:#fff">Stable</span>',
-        `!aura deathsaves stablemarker ${tag}`,
-        setBtnStyle,
-      );
-      return `<tr><td style="padding:2px 4px;text-align:center">${rendered}</td><td style="padding:2px 4px;text-align:center;white-space:nowrap">${setDying}${setStable}</td><td style="padding:2px 4px;text-align:left"><strong>${tagString}</strong></td></tr>`;
+      const picture = safeUrl
+        ? `<img src="${safeUrl}" alt="${name}" title="${name}" style="width:18px;height:18px;vertical-align:middle;border-radius:2px;background:#fff">`
+        : rich('deathSaves.markers.noImage');
+      const buttons =
+        buildButton(rich('buttons.dying'), `!aura deathsaves dyingmarker ${tag}`) +
+        buildButton(rich('buttons.stable'), `!aura deathsaves stablemarker ${tag}`);
+      return [picture, buttons, `<strong>${escapeForChat(tag || '-')}</strong>`];
     });
-
-  const table = rows.length
-    ? `<table style="width:100%;border-collapse:collapse;border:1px solid #2e5d78;background:#d8eaf5;color:#111"><thead><tr><th style="padding:3px 4px;text-align:center;border-bottom:1px solid #2e5d78">Marker</th><th style="padding:3px 4px;text-align:center;border-bottom:1px solid #2e5d78">Buttons</th><th style="padding:3px 4px;text-align:left;border-bottom:1px solid #2e5d78">Tag String</th></tr></thead><tbody>${rows.join('')}</tbody></table>`
-    : '<i>No campaign markers found.</i>';
-
-  gmWhisper(
-    `<strong>Campaign markers</strong><br><span style="font-weight:normal">Use buttons below to set <strong>dyingmarker</strong> or <strong>stablemarker</strong>.</span><br>${table}`,
-  );
+  const body = rows.length
+    ? buildTable(
+        [tr('deathSaves.markers.colMarker'), tr('deathSaves.markers.colButtons'), tr('deathSaves.markers.colTag')],
+        rows,
+      )
+    : buildNote(rich('deathSaves.markers.empty'));
+  gmWhisper(`${buildLine(rich('deathSaves.markers.intro'))}${body}`, tr('deathSaves.markers.title'));
 }

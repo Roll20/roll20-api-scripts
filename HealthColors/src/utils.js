@@ -114,3 +114,29 @@ export function escapeForChat(text) {
   // themselves contain '&' and '#') are not re-escaped.
   return String(text ?? '').replace(/[&<>[\]{}@%?#|`~]/g, (ch) => entities[ch]);
 }
+
+/**
+ * Escapes text for HTML (handouts, attribute values and button labels).
+ *
+ * @param {*} text - Value to escape.
+ * @returns {string} HTML-safe text.
+ */
+export function escapeHtml(text) {
+  return String(text ?? '').replaceAll(
+    /[&<>"']/g,
+    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
+  );
+}
+
+/**
+ * Makes text safe inside a Roll20 query (?{…}): drops the characters that end or split it.
+ *
+ * @param {*} text - Text.
+ * @returns {string} Query-safe text.
+ */
+export function queryText(text) {
+  return String(text ?? '')
+    .replaceAll(/[|,{}]/g, ' ')
+    .replaceAll(/\s+/g, ' ')
+    .trim();
+}
