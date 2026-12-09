@@ -2,7 +2,7 @@
 // every start and when the language changes, so they always match the
 // installed version.
 
-import { buildLocaleFlag } from './chat.js';
+import { buildButtonGrid, buildLocaleFlag, HANDOUT_LINE_CHARS } from './chat.js';
 import {
   AUTHOR_LINKS,
   COLOR_ACCENT,
@@ -31,6 +31,10 @@ import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18
 import { COMMAND_LIST } from './menu.js';
 import { getLang } from './state.js';
 import { escapeHtml } from './utils.js';
+
+// Buttons in a row of the Command Deck. With 2, the groups of 6, 5 and 1
+// buttons leave no gaps: a single last button spans the row.
+const DECK_COLUMNS = 2;
 
 const STYLE = {
   outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
@@ -146,7 +150,8 @@ export function buildLocaleButton(locale, current) {
   const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
   const command = `${COMMAND} lang ${locale.code}`;
   const label = escapeHtml(locale.code);
-  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${label}</a>`;
+  // Fills the Code column, so every code button has the same width.
+  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;display:block;margin:0;text-align:center;">${buildLocaleFlag(locale)}${label}</a>`;
 }
 
 /**
@@ -245,8 +250,9 @@ export function buildDeckHtml(locale) {
     const label = escapeHtml(tr(`buttons.${key}`));
     return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
   };
+  // Equal columns, as in chat cards (house rule: aligned buttons).
   const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_LINE_CHARS)}`;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(`${DECK_TITLE} • v${SCRIPT_VERSION}`)}

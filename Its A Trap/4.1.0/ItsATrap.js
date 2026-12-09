@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-09T13:58:42.450Z
+ * Built: 2026-12-09T15:18:52.373Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T13:58:42.450Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T15:18:52.373Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -473,9 +473,28 @@ const ItsaTrapMod = (() => {
   const CHAT_ICON_STYLE =
     'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
 
-  // How a button sits in a line of text, and how it fills a cell of a button grid.
+  // How a button sits in a line of text.
   const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+
+  // Aligned buttons (house rule): a button in a grid cell or in the button column
+  // of a row fills it, so every button there has the same width and the same
+  // right edge. A long label wraps inside the button and never widens it. All
+  // buttons of one grid, and all row buttons of one card, get the same
+  // min-height: the most lines any of their labels needs (estimated from its
+  // length, as Roll20 gives no way to measure text).
+  const BUTTON_LINE_EM = 1.3;
+  // Flex centres a short label in a taller button; display:block comes first,
+  // so the button still fills its cell if a client drops the flex declarations.
+  const BUTTON_BLOCK_LAYOUT = `display:block;display:flex;align-items:center;justify-content:center;margin:0;text-align:center;white-space:normal;overflow-wrap:anywhere;line-height:${BUTTON_LINE_EM}em`;
+  // Characters of button text that fit on one line across a whole chat card,
+  // and across a handout; a grid column or the row button column gets its share.
+  const CHAT_LINE_CHARS = 30;
+  const HANDOUT_LINE_CHARS = 64;
+  // The button column of a label/value row, and the characters that fit in it.
+  const ROW_BUTTON_WIDTH = '46%';
+  const ROW_LINE_CHARS = 15;
+  // Marks a row button until buildCard knows the card's tallest one.
+  const ROW_HEIGHT_MARK = 'min-height:ROW_LINES';
 
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
@@ -609,9 +628,107 @@ const ItsaTrapMod = (() => {
     return [
       `<div style="${CHAT_CARD_STYLE}">`,
       `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
-      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
+      `<div style="${CHAT_CONTENT_STYLE}">${alignRowButtons(body)}</div>`,
       '</div>',
     ].join('');
+  }
+
+  /**
+   * Width of a text in narrow characters: CJK and other wide characters count
+   * twice.
+   *
+   * @param {string} text Plain text.
+   * @returns {number} Width.
+   */
+  function textWidth(text) {
+    let width = 0;
+    for (const ch of text) {
+      width += ch.codePointAt(0) >= 0x1100 ? 2 : 1;
+    }
+    return width;
+  }
+
+  /**
+   * Estimates how many lines a label wraps to, word by word; a word longer than a
+   * line breaks inside it.
+   *
+   * @param {string} text Plain label text.
+   * @param {number} perLine Characters that fit on a line.
+   * @returns {number} Lines, at least 1.
+   */
+  function estimateLines(text, perLine) {
+    const limit = Math.max(1, perLine);
+    let lines = 1;
+    let used = 0;
+    for (const word of String(text).split(/\s+/).filter(Boolean)) {
+      const width = textWidth(word);
+      const needed = used ? used + 1 + width : width;
+      if (needed <= limit) {
+        used = needed;
+        continue;
+      }
+      if (used) {
+        lines += 1;
+      }
+      lines += Math.ceil(width / limit) - 1;
+      used = width % limit || limit;
+    }
+    return lines;
+  }
+
+  /**
+   * The visible text of a button: its content without tags and entities.
+   *
+   * @param {string} buttonHtml HTML anchor.
+   * @returns {string} Label text.
+   */
+  function buttonLabel(buttonHtml) {
+    const open = buttonHtml.indexOf('>');
+    const close = buttonHtml.lastIndexOf('</a>');
+    const inner = buttonHtml.slice(open + 1, close < 0 ? undefined : close);
+    return inner.replaceAll(/<[^>]*>/g, '').replaceAll(/&#?\w+;/g, 'x');
+  }
+
+  /**
+   * Makes a button fill its cell, with a given minimum height in lines. The
+   * layout is added at the end of the button's style, so it wins over the
+   * inline layout.
+   *
+   * @param {string} buttonHtml HTML anchor with a style attribute.
+   * @param {string} heightCss The min-height declaration.
+   * @returns {string} HTML anchor.
+   */
+  function blockButton(buttonHtml, heightCss) {
+    return buttonHtml.replace('">', `;${BUTTON_BLOCK_LAYOUT};${heightCss}">`);
+  }
+
+  /**
+   * The min-height for a number of button lines.
+   *
+   * @param {number} lines Lines.
+   * @returns {string} CSS declaration.
+   */
+  function linesHeight(lines) {
+    return `min-height:${Math.round(lines * BUTTON_LINE_EM * 100) / 100}em`;
+  }
+
+  /**
+   * Gives every row button in a card the height of the tallest one.
+   *
+   * @param {string} html Card body.
+   * @returns {string} Card body with the row buttons' heights set.
+   */
+  function alignRowButtons(html) {
+    const parts = html.split(ROW_HEIGHT_MARK);
+    if (parts.length === 1) {
+      return html;
+    }
+    let lines = 1;
+    for (const part of parts.slice(1)) {
+      const close = part.indexOf('</a>');
+      lines = Math.max(lines, estimateLines(buttonLabel(part.slice(0, close + 4)), ROW_LINE_CHARS));
+    }
+    return parts.join(linesHeight(lines));
   }
 
   /**
@@ -638,28 +755,33 @@ const ItsaTrapMod = (() => {
   }
 
   /**
-   * Lays buttons out in a table, so they line up in columns. A last button on
-   * its own spans the whole row.
+   * Lays buttons out in a table of equal columns, so they line up. A last button
+   * on its own spans the whole row. Every button fills its cell and all of them
+   * share the height of the tallest label. Works for chat cards and handouts.
    *
-   * @param {string[]} buttons Buttons from buildButton or buildSecondaryButton.
+   * @param {string[]} buttons HTML anchors with a style attribute.
    * @param {number} [columns=2] Buttons in a row.
+   * @param {number} [lineChars=CHAT_LINE_CHARS] Characters that fit across the whole grid.
    * @returns {string} HTML table, or '' when there are no buttons.
    */
-  function buildButtonGrid(buttons, columns = 2) {
+  function buildButtonGrid(buttons, columns = 2, lineChars = CHAT_LINE_CHARS) {
     const list = buttons.filter(Boolean);
     if (list.length === 0) {
       return '';
     }
+    const perLine = Math.floor(lineChars / columns);
+    const lines = Math.max(...list.map((button) => estimateLines(buttonLabel(button), perLine)));
+    const height = linesHeight(lines);
     const width = Math.floor(100 / columns);
     const rows = [];
     for (let i = 0; i < list.length; i += columns) {
       const row = list.slice(i, i + columns);
       const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
       const cellWidth = span ? 100 : width;
-      const cells = row.map((button) => {
-        const block = button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT);
-        return `<td${span} style="width:${cellWidth}%;padding:2px">${block}</td>`;
-      });
+      const cells = row.map(
+        (button) =>
+          `<td${span} style="width:${cellWidth}%;padding:2px;vertical-align:top">${blockButton(button, height)}</td>`
+      );
       rows.push(`<tr>${cells.join('')}</tr>`);
     }
     return `<table style="${GRID_STYLE}">${rows.join('')}</table>`;
@@ -742,17 +864,22 @@ const ItsaTrapMod = (() => {
   }
 
   /**
-   * Builds a label/value row whose value can wrap under a long label.
+   * Builds a row with a button, or a label, in a fixed-width left column and its
+   * value beside it. Row buttons fill the column, so in a card they all have the
+   * same width and right edge, and buildCard gives them one height.
    *
-   * @param {string} labelHtml Label HTML (trusted).
+   * @param {string} buttonOrLabelHtml One button from buildButton or
+   *   buildSecondaryButton, or label HTML (trusted).
    * @param {string} valueHtml Value HTML (trusted).
-   * @param {string} [buttonHtml=''] Button HTML (trusted) shown on the right.
    * @returns {string} HTML string.
    */
-  function buildPropertyRow(labelHtml, valueHtml, buttonHtml = '') {
+  function buildPropertyRow(buttonOrLabelHtml, valueHtml) {
+    const left = buttonOrLabelHtml.startsWith('<a ')
+      ? blockButton(buttonOrLabelHtml, ROW_HEIGHT_MARK)
+      : buttonOrLabelHtml;
     return [
-      `<table style="width:100%;border-collapse:collapse;margin:1px 0;border-bottom:1px solid ${COLOR_BORDER}"><tr>`,
-      `<td style="width:38%;vertical-align:top;padding:1px 0">${buttonHtml || labelHtml}</td>`,
+      `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:1px 0;border-bottom:1px solid ${COLOR_BORDER}"><tr>`,
+      `<td style="width:${ROW_BUTTON_WIDTH};vertical-align:top;padding:1px 0">${left}</td>`,
       `<td style="vertical-align:top;font-size:0.85em;padding:2px 0 2px 4px;word-break:break-word">${valueHtml}</td>`,
       '</tr></table>',
     ].join('');
@@ -25359,14 +25486,14 @@ const ItsaTrapMod = (() => {
       buildRow(tr('menu.theme'), escapeHtml(theme?.name || 'default')),
       buildRow(tr('menu.companions'), escapeHtml(companions.join(', ') || tr('values.none'))),
       `<div>${buildMuted(tr('menu.hint', { macro: MACRO_NAME }))}</div>`,
-      `<div style="text-align:center">${[
+      buildButtonGrid([
         buildButton(tr('buttons.trapMaker'), `${COMMAND} trapmaker`),
         buildButton(tr('buttons.traps'), `${COMMAND} traps`),
         buildSecondaryButton(tr('buttons.checkPage'), `${COMMAND} check`),
         buildSecondaryButton(tr('buttons.pending'), `${COMMAND} pending`),
         buildSecondaryButton(tr('buttons.settings'), `${COMMAND} settings`),
         buildSecondaryButton(tr('buttons.help'), `${COMMAND} help`),
-      ].join('')}</div>`,
+      ]),
     ];
     whisper(playerId, tr('titles.menu'), rows.join(''));
   }
@@ -25388,22 +25515,22 @@ const ItsaTrapMod = (() => {
       rows.push(buildMuted(tr('menu.noTraps')));
     }
     for (const trap of traps) {
-      const buttons = [
-        buildSecondaryButton(tr('buttons.edit'), `${COMMAND} trapmaker ${trap.id}`),
-        buildSecondaryButton(tr('buttons.activate'), `${COMMAND} activate ${trap.id}`),
-        buildSecondaryButton(tr('buttons.rearm'), `${COMMAND} rearm ${trap.id}`),
-      ].join('');
       rows.push(
         buildPropertyRow(
           `<strong>${escapeHtml(trapName(trap))}</strong>`,
-          escapeHtml(describeTrapState(trap, lang)),
-          buttons
+          escapeHtml(describeTrapState(trap, lang))
+        ),
+        buildButtonGrid(
+          [
+            buildSecondaryButton(tr('buttons.edit'), `${COMMAND} trapmaker ${trap.id}`),
+            buildSecondaryButton(tr('buttons.activate'), `${COMMAND} activate ${trap.id}`),
+            buildSecondaryButton(tr('buttons.rearm'), `${COMMAND} rearm ${trap.id}`),
+          ],
+          3
         )
       );
     }
-    rows.push(
-      `<div style="text-align:center">${buildSecondaryButton(tr('buttons.menu'), COMMAND)}</div>`
-    );
+    rows.push(buildButtonGrid([buildSecondaryButton(tr('buttons.menu'), COMMAND)], 1));
     whisper(playerId, tr('titles.traps'), rows.join(''));
   }
 
@@ -25427,9 +25554,8 @@ const ItsaTrapMod = (() => {
       count += problems.length;
       rows.push(
         buildPropertyRow(
-          `<strong>${escapeHtml(trapName(trap))}</strong>`,
-          '',
-          buildSecondaryButton(tr('buttons.edit'), `${COMMAND} trapmaker ${trap.id}`)
+          buildSecondaryButton(tr('buttons.edit'), `${COMMAND} trapmaker ${trap.id}`),
+          `<strong>${escapeHtml(trapName(trap))}</strong>`
         )
       );
       for (const p of problems) {
@@ -25464,12 +25590,12 @@ const ItsaTrapMod = (() => {
       rows.push(
         buildPropertyRow(
           `<strong>${escapeHtml(trap ? trapName(trap) : p.trapId)}</strong>`,
-          escapeHtml(when),
-          [
-            buildSecondaryButton(tr('buttons.fire'), `${COMMAND} pending fire ${id}`),
-            buildSecondaryButton(tr('buttons.drop'), `${COMMAND} pending drop ${id}`),
-          ].join('')
-        )
+          escapeHtml(when)
+        ),
+        buildButtonGrid([
+          buildSecondaryButton(tr('buttons.fire'), `${COMMAND} pending fire ${id}`),
+          buildSecondaryButton(tr('buttons.drop'), `${COMMAND} pending drop ${id}`),
+        ])
       );
     }
     whisper(playerId, tr('titles.pending'), rows.join(''));
@@ -25534,23 +25660,22 @@ const ItsaTrapMod = (() => {
     const settings = getSettings();
     const rows = Object.keys(DEFAULT_SETTINGS).map((key) =>
       buildPropertyRow(
-        escapeHtml(tr(`settings.${key}`)),
-        escapeHtml(describeSetting(key, settings[key], lang)),
         // The button carries the setting's name, as TrapMaker's buttons do
         buildSecondaryButton(
           tr(`settings.${key}`),
           `${COMMAND} set-setting ${key} ${settingQuery(key, lang)}`
-        )
+        ),
+        escapeHtml(describeSetting(key, settings[key], lang))
       )
     );
     rows.push(
-      `<div style="text-align:center">${[
+      buildButtonGrid([
         buildSecondaryButton(
           tr('buttons.resetSettings'),
           `${COMMAND} set-setting reset ${query(tr('prompts.confirmReset'), [pair(tr('choices.no'), 'no'), pair(tr('choices.yes'), 'yes')])}`
         ),
         buildSecondaryButton(tr('buttons.menu'), COMMAND),
-      ].join('')}</div>`
+      ])
     );
     whisper(playerId, tr('titles.settings'), rows.join(''));
   }
@@ -25573,6 +25698,10 @@ const ItsaTrapMod = (() => {
   // Journal handouts: the Help handout and the Command Deck. Both are rebuilt on
   // every start and when the language changes, so they always match the
   // installed version.
+
+  // Buttons in a row of the Command Deck. With 2, the groups of 6, 5 and 1
+  // buttons leave no gaps: a single last button spans the row.
+  const DECK_COLUMNS = 2;
 
   const STYLE = {
     outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
@@ -25687,7 +25816,8 @@ const ItsaTrapMod = (() => {
     const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
     const command = `${COMMAND} lang ${locale.code}`;
     const label = escapeHtml(locale.code);
-    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${label}</a>`;
+    // Fills the Code column, so every code button has the same width.
+    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;display:block;margin:0;text-align:center;">${buildLocaleFlag(locale)}${label}</a>`;
   }
 
   /**
@@ -25786,8 +25916,9 @@ const ItsaTrapMod = (() => {
       const label = escapeHtml(tr(`buttons.${key}`));
       return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
     };
+    // Equal columns, as in chat cards (house rule: aligned buttons).
     const group = (titleKey, descKey, buttons) =>
-      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_LINE_CHARS)}`;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(`${DECK_TITLE} • v${SCRIPT_VERSION}`)}
@@ -26040,7 +26171,9 @@ const ItsaTrapMod = (() => {
       rows.push(buildProblem(tr(p.key, p.vars || {})));
     }
     if (!parsed.ok && s.lastGood[id]) {
-      rows.push(buildButton(tr('buttons.restoreSettings'), `${COMMAND} restore ${id}`));
+      rows.push(
+        buildButtonGrid([buildButton(tr('buttons.restoreSettings'), `${COMMAND} restore ${id}`)], 1)
+      );
     }
   }
 
@@ -26317,9 +26450,8 @@ const ItsaTrapMod = (() => {
       const reset = a.reset ? ` • ${tr('scenery.resets')}` : '';
       rows.push(
         buildPropertyRow(
-          '',
-          escapeHtml(`${what}${reset}`),
-          buildSecondaryButton(tr('buttons.remove'), `${COMMAND} scenery ${id} remove${SEP}${i}`)
+          buildSecondaryButton(tr('buttons.remove'), `${COMMAND} scenery ${id} remove${SEP}${i}`),
+          escapeHtml(`${what}${reset}`)
         )
       );
     });
@@ -26334,7 +26466,7 @@ const ItsaTrapMod = (() => {
       ),
       buildSecondaryButton(tr('buttons.scenerySide'), `${add}side${SEP}${reset}${SEP}${side}`),
     ];
-    rows.push(`<div>${buttons.join('')}</div>`);
+    rows.push(buildButtonGrid(buttons, 3));
   }
 
   /**
@@ -26498,9 +26630,8 @@ const ItsaTrapMod = (() => {
       const button = buildSecondaryButton(prop.name, propCommand(id, prop.id, params, 'theme'));
       rows.push(
         buildPropertyRow(
-          '',
-          `<span title="${escapeHtml(prop.desc || '')}">${toText(prop.value) || '-'}</span>`,
-          button
+          button,
+          `<span title="${escapeHtml(prop.desc || '')}">${toText(prop.value) || '-'}</span>`
         )
       );
     }
@@ -26531,7 +26662,7 @@ const ItsaTrapMod = (() => {
       yn: (v) => (v ? tr('choices.yes') : tr('choices.no')),
       row: (prop, labelKey, value, queries) => {
         const button = buildSecondaryButton(tr(labelKey), propCommand(id, prop, queries));
-        rows.push(buildPropertyRow('', escapeHtml(toText(value) || '-'), button));
+        rows.push(buildPropertyRow(button, escapeHtml(toText(value) || '-')));
       },
     };
 
@@ -26553,7 +26684,7 @@ const ItsaTrapMod = (() => {
       buildSecondaryButton(tr('buttons.refresh'), `${COMMAND} trapmaker ${id}`),
       buildSecondaryButton(tr('buttons.menu'), COMMAND),
     ];
-    rows.push(buildDivider(), `<div style="text-align:center">${tools.join('')}</div>`);
+    rows.push(buildDivider(), buildButtonGrid(tools, 2));
     return rows.join('');
   }
 
@@ -27311,7 +27442,10 @@ const ItsaTrapMod = (() => {
     });
     if (!result.ok) {
       if (result.reason === 'deleted') {
-        const recreate = buildButton(t('buttons.recreate', lang), `${COMMAND} recreate ${ref}`);
+        const recreate = buildButtonGrid(
+          [buildButton(t('buttons.recreate', lang), `${COMMAND} recreate ${ref}`)],
+          1
+        );
         whisper(
           msg.playerid,
           t('titles.rearm', lang),

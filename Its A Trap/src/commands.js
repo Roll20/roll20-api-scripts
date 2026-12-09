@@ -3,7 +3,7 @@
 
 import { activate, dropPending, firePending } from './activation.js';
 import { useChosenTheme } from './builtins.js';
-import { buildButton, whisper, whisperError } from './chat.js';
+import { buildButton, buildButtonGrid, whisper, whisperError } from './chat.js';
 import {
   API_PLAYER_ID,
   COMMAND,
@@ -185,7 +185,10 @@ function doRearm(msg, ref, flags) {
   });
   if (!result.ok) {
     if (result.reason === 'deleted') {
-      const recreate = buildButton(t('buttons.recreate', lang), `${COMMAND} recreate ${ref}`);
+      const recreate = buildButtonGrid(
+        [buildButton(t('buttons.recreate', lang), `${COMMAND} recreate ${ref}`)],
+        1
+      );
       whisper(
         msg.playerid,
         t('titles.rearm', lang),

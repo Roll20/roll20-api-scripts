@@ -8,6 +8,7 @@
 
 import {
   buildButton,
+  buildButtonGrid,
   buildDivider,
   buildMuted,
   buildProblem,
@@ -153,7 +154,9 @@ function addStateRows(ctx, parsed) {
     rows.push(buildProblem(tr(p.key, p.vars || {})));
   }
   if (!parsed.ok && s.lastGood[id]) {
-    rows.push(buildButton(tr('buttons.restoreSettings'), `${COMMAND} restore ${id}`));
+    rows.push(
+      buildButtonGrid([buildButton(tr('buttons.restoreSettings'), `${COMMAND} restore ${id}`)], 1)
+    );
   }
 }
 
@@ -426,9 +429,8 @@ function addSceneryRows(ctx) {
     const reset = a.reset ? ` • ${tr('scenery.resets')}` : '';
     rows.push(
       buildPropertyRow(
-        '',
-        escapeHtml(`${what}${reset}`),
-        buildSecondaryButton(tr('buttons.remove'), `${COMMAND} scenery ${id} remove${SEP}${i}`)
+        buildSecondaryButton(tr('buttons.remove'), `${COMMAND} scenery ${id} remove${SEP}${i}`),
+        escapeHtml(`${what}${reset}`)
       )
     );
   });
@@ -443,7 +445,7 @@ function addSceneryRows(ctx) {
     ),
     buildSecondaryButton(tr('buttons.scenerySide'), `${add}side${SEP}${reset}${SEP}${side}`),
   ];
-  rows.push(`<div>${buttons.join('')}</div>`);
+  rows.push(buildButtonGrid(buttons, 3));
 }
 
 /**
@@ -607,9 +609,8 @@ function addThemeRows(ctx) {
     const button = buildSecondaryButton(prop.name, propCommand(id, prop.id, params, 'theme'));
     rows.push(
       buildPropertyRow(
-        '',
-        `<span title="${escapeHtml(prop.desc || '')}">${toText(prop.value) || '-'}</span>`,
-        button
+        button,
+        `<span title="${escapeHtml(prop.desc || '')}">${toText(prop.value) || '-'}</span>`
       )
     );
   }
@@ -640,7 +641,7 @@ export function buildTrapMaker(trap) {
     yn: (v) => (v ? tr('choices.yes') : tr('choices.no')),
     row: (prop, labelKey, value, queries) => {
       const button = buildSecondaryButton(tr(labelKey), propCommand(id, prop, queries));
-      rows.push(buildPropertyRow('', escapeHtml(toText(value) || '-'), button));
+      rows.push(buildPropertyRow(button, escapeHtml(toText(value) || '-')));
     },
   };
 
@@ -662,7 +663,7 @@ export function buildTrapMaker(trap) {
     buildSecondaryButton(tr('buttons.refresh'), `${COMMAND} trapmaker ${id}`),
     buildSecondaryButton(tr('buttons.menu'), COMMAND),
   ];
-  rows.push(buildDivider(), `<div style="text-align:center">${tools.join('')}</div>`);
+  rows.push(buildDivider(), buildButtonGrid(tools, 2));
   return rows.join('');
 }
 

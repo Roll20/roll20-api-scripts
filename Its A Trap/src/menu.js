@@ -3,6 +3,7 @@
 
 import {
   buildButton,
+  buildButtonGrid,
   buildMuted,
   buildProblem,
   buildPropertyRow,
@@ -120,14 +121,14 @@ export function showMenu(playerId) {
     buildRow(tr('menu.theme'), escapeHtml(theme?.name || 'default')),
     buildRow(tr('menu.companions'), escapeHtml(companions.join(', ') || tr('values.none'))),
     `<div>${buildMuted(tr('menu.hint', { macro: MACRO_NAME }))}</div>`,
-    `<div style="text-align:center">${[
+    buildButtonGrid([
       buildButton(tr('buttons.trapMaker'), `${COMMAND} trapmaker`),
       buildButton(tr('buttons.traps'), `${COMMAND} traps`),
       buildSecondaryButton(tr('buttons.checkPage'), `${COMMAND} check`),
       buildSecondaryButton(tr('buttons.pending'), `${COMMAND} pending`),
       buildSecondaryButton(tr('buttons.settings'), `${COMMAND} settings`),
       buildSecondaryButton(tr('buttons.help'), `${COMMAND} help`),
-    ].join('')}</div>`,
+    ]),
   ];
   whisper(playerId, tr('titles.menu'), rows.join(''));
 }
@@ -149,22 +150,22 @@ export function showTraps(playerId) {
     rows.push(buildMuted(tr('menu.noTraps')));
   }
   for (const trap of traps) {
-    const buttons = [
-      buildSecondaryButton(tr('buttons.edit'), `${COMMAND} trapmaker ${trap.id}`),
-      buildSecondaryButton(tr('buttons.activate'), `${COMMAND} activate ${trap.id}`),
-      buildSecondaryButton(tr('buttons.rearm'), `${COMMAND} rearm ${trap.id}`),
-    ].join('');
     rows.push(
       buildPropertyRow(
         `<strong>${escapeHtml(trapName(trap))}</strong>`,
-        escapeHtml(describeTrapState(trap, lang)),
-        buttons
+        escapeHtml(describeTrapState(trap, lang))
+      ),
+      buildButtonGrid(
+        [
+          buildSecondaryButton(tr('buttons.edit'), `${COMMAND} trapmaker ${trap.id}`),
+          buildSecondaryButton(tr('buttons.activate'), `${COMMAND} activate ${trap.id}`),
+          buildSecondaryButton(tr('buttons.rearm'), `${COMMAND} rearm ${trap.id}`),
+        ],
+        3
       )
     );
   }
-  rows.push(
-    `<div style="text-align:center">${buildSecondaryButton(tr('buttons.menu'), COMMAND)}</div>`
-  );
+  rows.push(buildButtonGrid([buildSecondaryButton(tr('buttons.menu'), COMMAND)], 1));
   whisper(playerId, tr('titles.traps'), rows.join(''));
 }
 
@@ -188,9 +189,8 @@ export function showCheck(playerId) {
     count += problems.length;
     rows.push(
       buildPropertyRow(
-        `<strong>${escapeHtml(trapName(trap))}</strong>`,
-        '',
-        buildSecondaryButton(tr('buttons.edit'), `${COMMAND} trapmaker ${trap.id}`)
+        buildSecondaryButton(tr('buttons.edit'), `${COMMAND} trapmaker ${trap.id}`),
+        `<strong>${escapeHtml(trapName(trap))}</strong>`
       )
     );
     for (const p of problems) {
@@ -225,12 +225,12 @@ export function showPending(playerId) {
     rows.push(
       buildPropertyRow(
         `<strong>${escapeHtml(trap ? trapName(trap) : p.trapId)}</strong>`,
-        escapeHtml(when),
-        [
-          buildSecondaryButton(tr('buttons.fire'), `${COMMAND} pending fire ${id}`),
-          buildSecondaryButton(tr('buttons.drop'), `${COMMAND} pending drop ${id}`),
-        ].join('')
-      )
+        escapeHtml(when)
+      ),
+      buildButtonGrid([
+        buildSecondaryButton(tr('buttons.fire'), `${COMMAND} pending fire ${id}`),
+        buildSecondaryButton(tr('buttons.drop'), `${COMMAND} pending drop ${id}`),
+      ])
     );
   }
   whisper(playerId, tr('titles.pending'), rows.join(''));
@@ -295,23 +295,22 @@ export function showSettings(playerId) {
   const settings = getSettings();
   const rows = Object.keys(DEFAULT_SETTINGS).map((key) =>
     buildPropertyRow(
-      escapeHtml(tr(`settings.${key}`)),
-      escapeHtml(describeSetting(key, settings[key], lang)),
       // The button carries the setting's name, as TrapMaker's buttons do
       buildSecondaryButton(
         tr(`settings.${key}`),
         `${COMMAND} set-setting ${key} ${settingQuery(key, lang)}`
-      )
+      ),
+      escapeHtml(describeSetting(key, settings[key], lang))
     )
   );
   rows.push(
-    `<div style="text-align:center">${[
+    buildButtonGrid([
       buildSecondaryButton(
         tr('buttons.resetSettings'),
         `${COMMAND} set-setting reset ${query(tr('prompts.confirmReset'), [pair(tr('choices.no'), 'no'), pair(tr('choices.yes'), 'yes')])}`
       ),
       buildSecondaryButton(tr('buttons.menu'), COMMAND),
-    ].join('')}</div>`
+    ])
   );
   whisper(playerId, tr('titles.settings'), rows.join(''));
 }
