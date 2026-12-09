@@ -161,23 +161,47 @@ export function dryRun(creature, map, charId) {
   const skipped = [];
   let changes = 0;
   for (const m of map) {
-    const value = m.value === undefined ? fieldValue(creature, m.field) : m.value;
-    const label = m.max ? `${m.attribute}|max` : m.attribute;
-    let status = valueStatus(value);
-    if (status === 'skipped') {
-      skipped.push(label);
-    } else if (status === 'empty') {
-      empty.push(label);
+    const row = dryRunRow(creature, m, charId);
+    if (row.status === 'skipped') {
+      skipped.push(row.label);
+    } else if (row.status === 'empty') {
+      empty.push(row.label);
     }
-    const old = charId ? currentValue(charId, m) : undefined;
-    const changed = !!charId && status !== 'skipped' && old !== toText(value);
-    if (changed) {
+    if (row.changed) {
       changes++;
-      status = status === 'ok' ? 'change' : status;
     }
-    rows.push({ label, field: m.field || `"${m.value}"`, value: toText(value ?? ''), old, status });
+    rows.push({
+      label: row.label,
+      field: row.field,
+      value: row.value,
+      old: row.old,
+      status: row.status,
+    });
   }
   return { rows, empty, skipped, changes };
+}
+
+/**
+ * Works out one template mapping's row in a dry run.
+ *
+ * @param {object} creature Parsed creature.
+ * @param {object} m Mapping.
+ * @param {string|null} charId The journal it would update, if any.
+ * @returns {{label: string, field: string, value: string, old: string|undefined, status: string, changed: boolean}} Row.
+ */
+function dryRunRow(creature, m, charId) {
+  const value = m.value === undefined ? fieldValue(creature, m.field) : m.value;
+  const status = valueStatus(value);
+  const old = charId ? currentValue(charId, m) : undefined;
+  const changed = !!charId && status !== 'skipped' && old !== toText(value);
+  return {
+    label: m.max ? `${m.attribute}|max` : m.attribute,
+    field: m.field || `"${m.value}"`,
+    value: toText(value ?? ''),
+    old,
+    status: changed && status === 'ok' ? 'change' : status,
+    changed,
+  };
 }
 
 /**

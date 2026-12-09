@@ -159,6 +159,25 @@ function mappingParts(line) {
 }
 
 /**
+ * Starts the mappings from a built-in template. Only the first line may do
+ * this; anywhere else the line is not understood.
+ *
+ * @param {string} line Line.
+ * @param {string} target The template named.
+ * @param {{map: Mapping[], unknown: string[], extends: string|null}} out Mappings so far.
+ * @returns {void}
+ */
+function readExtends(line, target, out) {
+  const key = templateKey(target);
+  if (key && !out.extends && !out.map.length) {
+    out.extends = key;
+    out.map.push(...readProfile(TEMPLATES[key].text).map);
+  } else {
+    out.unknown.push(line);
+  }
+}
+
+/**
  * Reads one line of a template into the mappings so far.
  *
  * @param {string} line Line.
@@ -169,13 +188,7 @@ function readProfileLine(line, out) {
   const { map } = out;
   const ext = extendsTarget(line);
   if (ext !== null) {
-    const key = templateKey(ext);
-    if (key && !out.extends && !map.length) {
-      out.extends = key;
-      map.push(...readProfile(TEMPLATES[key].text).map);
-    } else {
-      out.unknown.push(line);
-    }
+    readExtends(line, ext, out);
     return;
   }
   const skip = skipTarget(line);

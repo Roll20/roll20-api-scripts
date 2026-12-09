@@ -5,7 +5,7 @@
  * Name: CreatureGen
  * Script: CreatureGen.js
  * Version: 2.1.0
- * Built: 2026-12-09T03:50:05.168Z
+ * Built: 2026-12-09T04:00:18.417Z
  * ------------------------------------------------
  * Copyright (C) 2015 Ken L. (CreatureGen 1.0 to 1.32), with contributions by
  * Andy W., Shu Zong C., Carlos R. L. Rodrigues and Dan Power.
@@ -26,7 +26,7 @@ const CreatureGenMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'CreatureGen';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T03:50:05.168Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T04:00:18.417Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -14022,6 +14022,25 @@ treasure = other_items_treasure`;
   }
 
   /**
+   * Starts the mappings from a built-in template. Only the first line may do
+   * this; anywhere else the line is not understood.
+   *
+   * @param {string} line Line.
+   * @param {string} target The template named.
+   * @param {{map: Mapping[], unknown: string[], extends: string|null}} out Mappings so far.
+   * @returns {void}
+   */
+  function readExtends(line, target, out) {
+    const key = templateKey(target);
+    if (key && !out.extends && !out.map.length) {
+      out.extends = key;
+      out.map.push(...readProfile(TEMPLATES[key].text).map);
+    } else {
+      out.unknown.push(line);
+    }
+  }
+
+  /**
    * Reads one line of a template into the mappings so far.
    *
    * @param {string} line Line.
@@ -14032,13 +14051,7 @@ treasure = other_items_treasure`;
     const { map } = out;
     const ext = extendsTarget(line);
     if (ext !== null) {
-      const key = templateKey(ext);
-      if (key && !out.extends && !map.length) {
-        out.extends = key;
-        map.push(...readProfile(TEMPLATES[key].text).map);
-      } else {
-        out.unknown.push(line);
-      }
+      readExtends(line, ext, out);
       return;
     }
     const skip = skipTarget(line);
@@ -16311,29 +16324,47 @@ treasure = other_items_treasure`;
     const skipped = [];
     let changes = 0;
     for (const m of map) {
-      const value = m.value === undefined ? fieldValue(creature, m.field) : m.value;
-      const label = m.max ? `${m.attribute}|max` : m.attribute;
-      let status = valueStatus(value);
-      if (status === 'skipped') {
-        skipped.push(label);
-      } else if (status === 'empty') {
-        empty.push(label);
+      const row = dryRunRow(creature, m, charId);
+      if (row.status === 'skipped') {
+        skipped.push(row.label);
+      } else if (row.status === 'empty') {
+        empty.push(row.label);
       }
-      const old = charId ? currentValue(charId, m) : undefined;
-      const changed = !!charId && status !== 'skipped' && old !== toText(value);
-      if (changed) {
+      if (row.changed) {
         changes++;
-        status = status === 'ok' ? 'change' : status;
       }
       rows.push({
-        label,
-        field: m.field || `"${m.value}"`,
-        value: toText(value ?? ''),
-        old,
-        status,
+        label: row.label,
+        field: row.field,
+        value: row.value,
+        old: row.old,
+        status: row.status,
       });
     }
     return { rows, empty, skipped, changes };
+  }
+
+  /**
+   * Works out one template mapping's row in a dry run.
+   *
+   * @param {object} creature Parsed creature.
+   * @param {object} m Mapping.
+   * @param {string|null} charId The journal it would update, if any.
+   * @returns {{label: string, field: string, value: string, old: string|undefined, status: string, changed: boolean}} Row.
+   */
+  function dryRunRow(creature, m, charId) {
+    const value = m.value === undefined ? fieldValue(creature, m.field) : m.value;
+    const status = valueStatus(value);
+    const old = charId ? currentValue(charId, m) : undefined;
+    const changed = !!charId && status !== 'skipped' && old !== toText(value);
+    return {
+      label: m.max ? `${m.attribute}|max` : m.attribute,
+      field: m.field || `"${m.value}"`,
+      value: toText(value ?? ''),
+      old,
+      status: changed && status === 'ok' ? 'change' : status,
+      changed,
+    };
   }
 
   /**
