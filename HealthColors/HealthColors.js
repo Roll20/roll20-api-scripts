@@ -5,7 +5,7 @@
  * Name: HealthColors (One-Click: Aura/Tint HealthColors)
  * Script: HealthColors.js
  * Version: 2.6.0
- * Built: 2026-12-09T14:47:40.246Z
+ * Built: 2026-12-09T15:10:56.950Z
  */
 const HealthColorsMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HealthColorsMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'HealthColors';
   const VERSION = '2.6.0';
-  const UPDATED = '2026-12-09T14:47:40.246Z';
+  const UPDATED = '2026-12-09T15:10:56.950Z';
 
   /** State shape version: a different value wipes state.HealthColors on load. */
   const SCHEMA_VERSION = '1.1.0';
@@ -515,9 +515,19 @@ const HealthColorsMod = (() => {
     'font-size:0.92em',
   ].join(';');
 
-  // How a button sits in a line of text, and how it fills a cell of a button grid.
+  // How a button sits in a line of text, and how it fills a cell of a grid, a row or a
+  // table: the whole width and height of the cell, so neighbours are the same size and a
+  // long label wraps inside the button instead of widening it.
   const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+  const BUTTON_FILL_LAYOUT =
+    'display:block;margin:0;padding:2px 3px;text-align:center;white-space:normal;overflow-wrap:break-word;box-sizing:border-box;height:100%';
+
+  // The share of a card a row's controls take, the same in every row, so every button in
+  // a card has the same width and right edge.
+  const ROW_CONTROLS_WIDTH = '46%';
+
+  // A cell a button fills; height:1px lets the button's height:100% reach the row's height.
+  const FILL_TABLE_STYLE = 'width:100%;border-collapse:collapse;table-layout:fixed;margin:0';
 
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
@@ -709,8 +719,30 @@ const HealthColorsMod = (() => {
   }
 
   /**
-   * Lays buttons out in equal columns, each button filling its cell. A button left over on
-   * the last row takes the whole row.
+   * Makes a button or pill fill the cell it is in.
+   *
+   * @param {string} html Button or pill HTML from this file.
+   * @returns {string} HTML.
+   */
+  function fillCell(html) {
+    return html.replace(BUTTON_INLINE_LAYOUT, BUTTON_FILL_LAYOUT);
+  }
+
+  /**
+   * Builds one table cell that a button fills.
+   *
+   * @param {string} html Button HTML.
+   * @param {number} widthPercent Cell width.
+   * @param {string} span Colspan attribute ('' for none).
+   * @returns {string} HTML cell.
+   */
+  function fillTd(html, widthPercent, span = '') {
+    return `<td${span} style="width:${widthPercent}%;height:1px;padding:2px">${fillCell(html)}</td>`;
+  }
+
+  /**
+   * Lays buttons out in equal columns, each button filling its cell, and every button in a
+   * row as tall as the tallest. A button left over on the last row takes the whole row.
    *
    * @param {string[]} buttons Button HTML; empty items are skipped.
    * @param {number} [columns=2] Buttons per row.
@@ -723,15 +755,27 @@ const HealthColorsMod = (() => {
     const rows = [];
     for (let i = 0; i < list.length; i += columns) {
       const row = list.slice(i, i + columns);
-      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
-      const cellWidth = span ? 100 : width;
-      const cells = row.map((button) => {
-        const filled = button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT);
-        return `<td${span} style="width:${cellWidth}%;padding:2px">${filled}</td>`;
-      });
+      const single = row.length === 1 && columns > 1;
+      const cells = row.map((button) =>
+        single ? fillTd(button, 100, ` colspan="${columns}"`) : fillTd(button, width),
+      );
       rows.push(`<tr>${cells.join('')}</tr>`);
     }
-    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+    return `<table style="${FILL_TABLE_STYLE};margin:2px 0">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Lays one or more controls side by side in equal parts of the space they are given, each
+   * filling its part and all as tall as the tallest.
+   *
+   * @param {string|string[]} controls Button or pill HTML; empty items are skipped.
+   * @returns {string} HTML table.
+   */
+  function buildControls(controls) {
+    const list = [controls].flat().filter(Boolean);
+    if (list.length === 0) return '';
+    const width = Math.floor(100 / list.length);
+    return `<table style="${FILL_TABLE_STYLE}"><tr>${list.map((c) => fillTd(c, width)).join('')}</tr></table>`;
   }
 
   /**
@@ -759,32 +803,56 @@ const HealthColorsMod = (() => {
   const TD_STYLE = `padding:2px 4px;vertical-align:middle;border-bottom:1px solid ${COLOR_BORDER}`;
 
   /**
-   * Builds a small table for a chat card.
+   * Builds one table heading.
    *
-   * @param {string[]} headers Column headings (escaped here).
-   * @param {string[][]} rows Cell HTML (trusted).
-   * @returns {string} HTML string.
+   * @param {string} text Heading text (escaped here).
+   * @param {string} [width] CSS width ('' for none).
+   * @returns {string} HTML cell.
    */
-  function buildTable(headers, rows) {
-    const head = headers.map((h) => `<th style="${TH_STYLE}">${escapeHtml(h)}</th>`).join('');
-    const body = rows
-      .map((cells) => `<tr>${cells.map((c) => `<td style="${TD_STYLE}">${c}</td>`).join('')}</tr>`)
-      .join('');
-    return `<table style="${TABLE_STYLE}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  function tableHeading(text, width = '') {
+    const size = width ? `;width:${width}` : '';
+    return `<th style="${TH_STYLE}${size}">${escapeHtml(text)}</th>`;
   }
 
   /**
-   * Builds a label and value row for a menu.
+   * Builds one table row.
    *
-   * @param {string} label Label text (escaped here).
-   * @param {string} valueHtml Value or controls (trusted HTML).
+   * @param {string[]} cells Cell HTML (trusted).
+   * @returns {string} HTML row.
+   */
+  function tableRow(cells) {
+    return `<tr>${cells.map((c) => `<td style="${TD_STYLE}">${c}</td>`).join('')}</tr>`;
+  }
+
+  /**
+   * Builds a small table for a chat card. Give a column of buttons a fixed width (and its
+   * cells from buildControls) so the buttons line up from row to row.
+   *
+   * @param {string[]} headers Column headings (escaped here).
+   * @param {string[][]} rows Cell HTML (trusted).
+   * @param {string[]} [widths] CSS width per column ('' or missing for automatic).
    * @returns {string} HTML string.
    */
-  function buildRow(label, valueHtml) {
+  function buildTable(headers, rows, widths = []) {
+    const head = headers.map((h, i) => tableHeading(h, widths[i])).join('');
+    const body = rows.map(tableRow).join('');
+    return `<table style="${TABLE_STYLE};table-layout:fixed"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  /**
+   * Builds a label and controls row for a menu. The controls take the same share of the card
+   * in every row, so every button in the card has one width and one right edge; a long value
+   * wraps inside its button.
+   *
+   * @param {string} label Label text (escaped here).
+   * @param {string|string[]} controls One or more buttons or pills (trusted HTML).
+   * @returns {string} HTML string.
+   */
+  function buildRow(label, controls) {
     return [
-      '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
-      `<td style="text-align:right;white-space:nowrap;vertical-align:middle">${valueHtml}</td>`,
+      '<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;overflow-wrap:anywhere;padding-right:4px">${escapeHtml(label)}</td>`,
+      `<td style="width:${ROW_CONTROLS_WIDTH};vertical-align:middle">${buildControls(controls)}</td>`,
       '</tr></table>',
     ].join('');
   }
@@ -15046,7 +15114,7 @@ const HealthColorsMod = (() => {
     code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
     link: `color:${COLOR_ACCENT};`,
     footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
+    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
     btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
   };
 
@@ -15063,14 +15131,27 @@ const HealthColorsMod = (() => {
   }
 
   /**
-   * Builds a handout table.
+   * Builds one handout table heading.
+   *
+   * @param {string} text - Heading text (escaped here).
+   * @param {string} [width] - CSS width ('' for none).
+   * @returns {string} HTML cell.
+   */
+  function handoutHeading(text, width = '') {
+    const size = width ? `width:${width};` : '';
+    return `<th style="${STYLE.th}${size}">${escapeHtml(text)}</th>`;
+  }
+
+  /**
+   * Builds a handout table. Give a column of buttons a fixed width so they line up.
    *
    * @param {string[]} headings - Column headings (escaped here).
    * @param {string[][]} rows - Cell HTML per row (trusted).
+   * @param {string[]} [widths] - CSS width per column ('' or missing for automatic).
    * @returns {string} Table HTML.
    */
-  function handoutTable(headings, rows) {
-    const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+  function handoutTable(headings, rows, widths = []) {
+    const head = headings.map((h, i) => handoutHeading(h, widths[i])).join('');
     const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
     const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
@@ -15131,7 +15212,8 @@ const HealthColorsMod = (() => {
   function localeButton(locale) {
     const style = locale.code === currentLocale() ? STYLE.btn : STYLE.btnDark;
     const command = `!aura set language ${locale.code}`;
-    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${localeFlag(locale)}${escapeHtml(locale.code)}</a>`;
+    const fill = 'display:block;margin:0;text-align:center;white-space:nowrap;';
+    return `<a href="${escapeHtml(command)}" style="${style}${fill}">${localeFlag(locale)}${escapeHtml(locale.code)}</a>`;
   }
 
   /**
@@ -15323,6 +15405,7 @@ const HealthColorsMod = (() => {
       handoutTable(
         [tr('handout.languages.colCode'), tr('handout.languages.colName'), tr('handout.languages.colNative')],
         rows,
+        ['18%'],
       )
     );
   }
@@ -16874,13 +16957,14 @@ const HealthColorsMod = (() => {
       .sort((a, b) => String(a.get('name') || '').localeCompare(String(b.get('name') || '')));
     const rows = custom.map((fx) => {
       const name = escapeForChat(String(fx.get('name') || '').trim() || tr('common.unnamed'));
-      const buttons =
-        buildButton(rich('buttons.heal'), `!aura heal ${fx.id}`) +
-        buildButton(rich('buttons.hurt'), `!aura hurt ${fx.id}`);
+      const buttons = buildControls([
+        buildButton(rich('buttons.heal'), `!aura heal ${fx.id}`),
+        buildButton(rich('buttons.hurt'), `!aura hurt ${fx.id}`),
+      ]);
       return [buttons, `<strong>${name}</strong>`, `<span style="font-size:0.8em">${fx.id}</span>`];
     });
     const table = rows.length
-      ? buildTable([tr('fx.list.colSet'), tr('fx.list.colName'), tr('fx.list.colId')], rows)
+      ? buildTable([tr('fx.list.colSet'), tr('fx.list.colName'), tr('fx.list.colId')], rows, ['40%'])
       : buildNote(rich('fx.list.empty'));
     const builtin = [
       rich('fx.list.builtin'),
@@ -16952,15 +17036,17 @@ const HealthColorsMod = (() => {
         const picture = safeUrl
           ? `<img src="${safeUrl}" alt="${name}" title="${name}" style="width:18px;height:18px;vertical-align:middle;border-radius:2px;background:#fff">`
           : rich('deathSaves.markers.noImage');
-        const buttons =
-          buildButton(rich('buttons.dying'), `!aura deathsaves dyingmarker ${tag}`) +
-          buildButton(rich('buttons.stable'), `!aura deathsaves stablemarker ${tag}`);
+        const buttons = buildControls([
+          buildButton(rich('buttons.dying'), `!aura deathsaves dyingmarker ${tag}`),
+          buildButton(rich('buttons.stable'), `!aura deathsaves stablemarker ${tag}`),
+        ]);
         return [picture, buttons, `<strong>${escapeForChat(tag || '-')}</strong>`];
       });
     const body = rows.length
       ? buildTable(
           [tr('deathSaves.markers.colMarker'), tr('deathSaves.markers.colButtons'), tr('deathSaves.markers.colTag')],
           rows,
+          ['15%', '45%'],
         )
       : buildNote(rich('deathSaves.markers.empty'));
     gmWhisper(`${buildLine(rich('deathSaves.markers.intro'))}${body}`, tr('deathSaves.markers.title'));
@@ -17339,7 +17425,8 @@ const HealthColorsMod = (() => {
    * @returns {string} Query text.
    */
   function query(promptKey, options) {
-    return `?{${queryText(tr(`prompts.${promptKey}`))}|${options}}`;
+    const prompt = queryText(tr('prompts.' + promptKey));
+    return `?{${prompt}|${options}}`;
   }
 
   /**
@@ -17468,7 +17555,7 @@ const HealthColorsMod = (() => {
    * @returns {string} HTML.
    */
   function trackingSections(s, ui) {
-    const pair = (pcHtml, npcHtml) => `${pcHtml}${npcHtml}`;
+    const pair = (pcHtml, npcHtml) => [pcHtml, npcHtml];
     return [
       buildSectionLabel(tr('menu.sections.tracking')),
       buildRow(tr('menu.rows.trackPcNpc'), pair(ui.toggle(s.PCAura, '!aura pc'), ui.toggle(s.NPCAura, '!aura npc'))),
@@ -17581,18 +17668,17 @@ const HealthColorsMod = (() => {
           s.dsFailureAttr,
         ),
       ),
-      buildRow(
-        tr('menu.rows.dyingStable'),
-        marker(s.dsDyingMarker, 'dyingmarker', 'dyingMarker') +
-          marker(s.dsStableMarker, 'stablemarker', 'stableMarker'),
-      ),
+      buildRow(tr('menu.rows.dyingStable'), [
+        marker(s.dsDyingMarker, 'dyingmarker', 'dyingMarker'),
+        marker(s.dsStableMarker, 'stablemarker', 'stableMarker'),
+      ]),
       buildRow(tr('menu.rows.deadMarker'), buildPill(rich('common.redX'), NEUTRAL_STYLE)),
       interactive
-        ? buildRow(
-            tr('menu.rows.tools'),
-            ui.control(rich('buttons.syncSelected'), '!aura deathsaves sync') +
-              ui.control(rich('buttons.markers'), '!aura deathsaves markers'),
-          )
+        ? buildNote(rich('menu.rows.tools')) +
+          buildButtonGrid([
+            ui.control(rich('buttons.syncSelected'), '!aura deathsaves sync'),
+            ui.control(rich('buttons.markers'), '!aura deathsaves markers'),
+          ])
         : '',
     ].join('');
   }
@@ -17610,11 +17696,10 @@ const HealthColorsMod = (() => {
     return [
       buildSectionLabel(tr('menu.sections.reference')),
       buildRow(tr('menu.rows.aura1Colour'), colour(s.Aura1Color, 'a1tint')),
-      buildRow(
-        tr('menu.rows.aura2RadiusShape'),
-        ui.control(escapeForChat(s.Aura2Size), `!aura a2size ${query('radius', s.Aura2Size)}`) +
-          ui.control(escapeForChat(s.Aura2Shape), `!aura a2shape ${query('shape', AURA2_SHAPE_CHOICES)}`),
-      ),
+      buildRow(tr('menu.rows.aura2RadiusShape'), [
+        ui.control(escapeForChat(s.Aura2Size), `!aura a2size ${query('radius', s.Aura2Size)}`),
+        ui.control(escapeForChat(s.Aura2Shape), `!aura a2shape ${query('shape', AURA2_SHAPE_CHOICES)}`),
+      ]),
       buildRow(tr('menu.rows.aura2Colour'), colour(s.Aura2Color, 'a2tint')),
     ].join('');
   }

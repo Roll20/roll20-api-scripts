@@ -15,8 +15,8 @@ await g.command('!aura nosuchthing');
 const chat = g.chat.map((c) => `<div style="margin:6px 0">${c.text.replace(/^\/w (gm|GM|"[^"]*") /, '')}</div>`);
 const page = `<!DOCTYPE html><meta charset="utf-8"><title>HealthColors preview</title>
 <body style="display:flex;gap:24px;font-family:Arial;background:#f5f5f5;padding:12px">
-<div style="width:300px;background:#fff;padding:6px">${chat.join('')}</div>
-<div style="width:300px;background:#222;padding:6px">${chat.join('')}</div>
+<div style="flex:0 0 280px;background:#fff;padding:6px">${chat.join('')}</div>
+<div style="flex:0 0 280px;background:#222;padding:6px">${chat.join('')}</div>
 <div style="flex:1;max-width:760px">${g.handouts()[0].get('notes')}</div></body>`;
 writeFileSync(out, page);
 g.stop();

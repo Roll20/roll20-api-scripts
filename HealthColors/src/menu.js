@@ -33,7 +33,8 @@ const NEUTRAL_STYLE = 'background:#4a5562;border-color:#6b7682';
  * @returns {string} Query text.
  */
 function query(promptKey, options) {
-  return `?{${queryText(tr(`prompts.${promptKey}`))}|${options}}`;
+  const prompt = queryText(tr('prompts.' + promptKey));
+  return `?{${prompt}|${options}}`;
 }
 
 /**
@@ -162,7 +163,7 @@ function generalSection(s, ui) {
  * @returns {string} HTML.
  */
 function trackingSections(s, ui) {
-  const pair = (pcHtml, npcHtml) => `${pcHtml}${npcHtml}`;
+  const pair = (pcHtml, npcHtml) => [pcHtml, npcHtml];
   return [
     buildSectionLabel(tr('menu.sections.tracking')),
     buildRow(tr('menu.rows.trackPcNpc'), pair(ui.toggle(s.PCAura, '!aura pc'), ui.toggle(s.NPCAura, '!aura npc'))),
@@ -271,17 +272,17 @@ function deathSavesSection(s, ui, interactive) {
         s.dsFailureAttr,
       ),
     ),
-    buildRow(
-      tr('menu.rows.dyingStable'),
-      marker(s.dsDyingMarker, 'dyingmarker', 'dyingMarker') + marker(s.dsStableMarker, 'stablemarker', 'stableMarker'),
-    ),
+    buildRow(tr('menu.rows.dyingStable'), [
+      marker(s.dsDyingMarker, 'dyingmarker', 'dyingMarker'),
+      marker(s.dsStableMarker, 'stablemarker', 'stableMarker'),
+    ]),
     buildRow(tr('menu.rows.deadMarker'), buildPill(rich('common.redX'), NEUTRAL_STYLE)),
     interactive
-      ? buildRow(
-          tr('menu.rows.tools'),
-          ui.control(rich('buttons.syncSelected'), '!aura deathsaves sync') +
-            ui.control(rich('buttons.markers'), '!aura deathsaves markers'),
-        )
+      ? buildNote(rich('menu.rows.tools')) +
+        buildButtonGrid([
+          ui.control(rich('buttons.syncSelected'), '!aura deathsaves sync'),
+          ui.control(rich('buttons.markers'), '!aura deathsaves markers'),
+        ])
       : '',
   ].join('');
 }
@@ -299,11 +300,10 @@ function referenceSection(s, ui) {
   return [
     buildSectionLabel(tr('menu.sections.reference')),
     buildRow(tr('menu.rows.aura1Colour'), colour(s.Aura1Color, 'a1tint')),
-    buildRow(
-      tr('menu.rows.aura2RadiusShape'),
-      ui.control(escapeForChat(s.Aura2Size), `!aura a2size ${query('radius', s.Aura2Size)}`) +
-        ui.control(escapeForChat(s.Aura2Shape), `!aura a2shape ${query('shape', AURA2_SHAPE_CHOICES)}`),
-    ),
+    buildRow(tr('menu.rows.aura2RadiusShape'), [
+      ui.control(escapeForChat(s.Aura2Size), `!aura a2size ${query('radius', s.Aura2Size)}`),
+      ui.control(escapeForChat(s.Aura2Shape), `!aura a2shape ${query('shape', AURA2_SHAPE_CHOICES)}`),
+    ]),
     buildRow(tr('menu.rows.aura2Colour'), colour(s.Aura2Color, 'a2tint')),
   ].join('');
 }

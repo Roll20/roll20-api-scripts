@@ -16,6 +16,9 @@ test('ready sets up state, the default FX and the Help handout', async () => {
   const fxNames = [...g.objects.values()].filter((o) => o.attrs._type === 'custfx').map((o) => o.attrs.name);
   assert.deepEqual(fxNames.sort(), ['-DefaultHeal', '-DefaultHurt']);
   assert.ok(g.handouts().length >= 1);
+  // The icon is the handout's journal avatar only, never repeated in its notes.
+  assert.match(String(g.handouts()[0].get('avatar')), /0og22VUV242thmX-8wy8wQ/);
+  assert.doesNotMatch(g.handouts()[0].get('notes'), /0og22VUV242thmX-8wy8wQ/);
   g.stop();
 });
 

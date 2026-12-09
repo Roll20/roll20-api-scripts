@@ -285,5 +285,7 @@ Use the PC token. Defaults target the D&D sheets (`deathsave_succ1..3` / `deaths
    - Expected: The Help handout reads right to left. Switch back to `en-US`.
 4. In Roll20's Settings > Accessibility, switch between light and dark mode and look at the welcome or ready card, the menu, a one-line message (e.g. `!aura forceall`), a warning (e.g. `!aura nosuchthing`) and the Help handout.
    - Expected: Each keeps its own dark background and light text (warnings amber, errors red) in both modes; no text disappears against the background.
-5. In the One-Click dialog, set **Language** to `es` and untick **Show the ready message at load**, then save.
+5. In German (`!aura set language de`), open the menu, `!aura listfx` and `!aura deathsaves markers`.
+   - Expected: In the menu every button on the right has the same width and right edge, and longer values wrap inside the button. Buttons in a grid or side by side are the same height. The Heal/Hurt and Dying/Stable buttons line up from row to row. Switch back with `!aura set language en-US`.
+6. In the One-Click dialog, set **Language** to `es` and untick **Show the ready message at load**, then save.
    - Expected: HealthColors switches to Spanish and the ready card stays off.

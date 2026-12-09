@@ -147,7 +147,7 @@ export const STYLE = {
   code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
   link: `color:${COLOR_ACCENT};`,
   footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
+  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
   btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
 };
 
@@ -164,14 +164,27 @@ export function handoutHeader(title, subtitle) {
 }
 
 /**
- * Builds a handout table.
+ * Builds one handout table heading.
+ *
+ * @param {string} text - Heading text (escaped here).
+ * @param {string} [width] - CSS width ('' for none).
+ * @returns {string} HTML cell.
+ */
+function handoutHeading(text, width = '') {
+  const size = width ? `width:${width};` : '';
+  return `<th style="${STYLE.th}${size}">${escapeHtml(text)}</th>`;
+}
+
+/**
+ * Builds a handout table. Give a column of buttons a fixed width so they line up.
  *
  * @param {string[]} headings - Column headings (escaped here).
  * @param {string[][]} rows - Cell HTML per row (trusted).
+ * @param {string[]} [widths] - CSS width per column ('' or missing for automatic).
  * @returns {string} Table HTML.
  */
-export function handoutTable(headings, rows) {
-  const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+export function handoutTable(headings, rows, widths = []) {
+  const head = headings.map((h, i) => handoutHeading(h, widths[i])).join('');
   const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
   const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
   return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
@@ -232,7 +245,8 @@ function localeFlag(locale) {
 export function localeButton(locale) {
   const style = locale.code === currentLocale() ? STYLE.btn : STYLE.btnDark;
   const command = `!aura set language ${locale.code}`;
-  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${localeFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  const fill = 'display:block;margin:0;text-align:center;white-space:nowrap;';
+  return `<a href="${escapeHtml(command)}" style="${style}${fill}">${localeFlag(locale)}${escapeHtml(locale.code)}</a>`;
 }
 
 /**
@@ -253,7 +267,8 @@ function swatch(rgb) {
 function commandsSection() {
   const sections = HANDOUT_COMMANDS.map(([section, rows]) => {
     const body = rows.map(([cmd, key]) => [handoutCode(cmd), rich(`handout.commands.${key}`)]);
-    return `<h3 style="${STYLE.h3}">${rich(`handout.commands.sections.${section}`)}</h3>${handoutTable(
+    const title = rich('handout.commands.sections.' + section);
+    return `<h3 style="${STYLE.h3}">${title}</h3>${handoutTable(
       [tr('handout.commands.colCommand'), tr('handout.commands.colDesc')],
       body,
     )}`;
@@ -331,7 +346,7 @@ function detectedNote(installed) {
  * @returns {string} The Optional integrations section.
  */
 function integrationsSection(s) {
-  const h3 = (title, note = '') => `<h3 style="${STYLE.h3}">${title}${note ? ` ${note}` : ''}</h3>`;
+  const h3 = (title, note = '') => `<h3 style="${STYLE.h3}">${title}${note ? ' ' + note : ''}</h3>`;
   const observerNote = (name) =>
     getTokenObserverScripts().some((e) => e.name === name) ? detectedNote(isObserverScriptAvailable(name)) : '';
   const version = getSandboxVersion();
@@ -420,6 +435,7 @@ function languagesSection() {
     handoutTable(
       [tr('handout.languages.colCode'), tr('handout.languages.colName'), tr('handout.languages.colNative')],
       rows,
+      ['18%'],
     )
   );
 }

@@ -69,9 +69,19 @@ const LINE_STYLE = [
   'font-size:0.92em',
 ].join(';');
 
-// How a button sits in a line of text, and how it fills a cell of a button grid.
+// How a button sits in a line of text, and how it fills a cell of a grid, a row or a
+// table: the whole width and height of the cell, so neighbours are the same size and a
+// long label wraps inside the button instead of widening it.
 const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+const BUTTON_FILL_LAYOUT =
+  'display:block;margin:0;padding:2px 3px;text-align:center;white-space:normal;overflow-wrap:break-word;box-sizing:border-box;height:100%';
+
+// The share of a card a row's controls take, the same in every row, so every button in
+// a card has the same width and right edge.
+const ROW_CONTROLS_WIDTH = '46%';
+
+// A cell a button fills; height:1px lets the button's height:100% reach the row's height.
+const FILL_TABLE_STYLE = 'width:100%;border-collapse:collapse;table-layout:fixed;margin:0';
 
 const BUTTON_STYLE = [
   `background:${COLOR_BUTTON_BG}`,
@@ -263,8 +273,30 @@ export function buildPill(labelHtml, extraStyle = '', title = '') {
 }
 
 /**
- * Lays buttons out in equal columns, each button filling its cell. A button left over on
- * the last row takes the whole row.
+ * Makes a button or pill fill the cell it is in.
+ *
+ * @param {string} html Button or pill HTML from this file.
+ * @returns {string} HTML.
+ */
+function fillCell(html) {
+  return html.replace(BUTTON_INLINE_LAYOUT, BUTTON_FILL_LAYOUT);
+}
+
+/**
+ * Builds one table cell that a button fills.
+ *
+ * @param {string} html Button HTML.
+ * @param {number} widthPercent Cell width.
+ * @param {string} span Colspan attribute ('' for none).
+ * @returns {string} HTML cell.
+ */
+function fillTd(html, widthPercent, span = '') {
+  return `<td${span} style="width:${widthPercent}%;height:1px;padding:2px">${fillCell(html)}</td>`;
+}
+
+/**
+ * Lays buttons out in equal columns, each button filling its cell, and every button in a
+ * row as tall as the tallest. A button left over on the last row takes the whole row.
  *
  * @param {string[]} buttons Button HTML; empty items are skipped.
  * @param {number} [columns=2] Buttons per row.
@@ -277,15 +309,25 @@ export function buildButtonGrid(buttons, columns = 2) {
   const rows = [];
   for (let i = 0; i < list.length; i += columns) {
     const row = list.slice(i, i + columns);
-    const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
-    const cellWidth = span ? 100 : width;
-    const cells = row.map((button) => {
-      const filled = button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT);
-      return `<td${span} style="width:${cellWidth}%;padding:2px">${filled}</td>`;
-    });
+    const single = row.length === 1 && columns > 1;
+    const cells = row.map((button) => (single ? fillTd(button, 100, ` colspan="${columns}"`) : fillTd(button, width)));
     rows.push(`<tr>${cells.join('')}</tr>`);
   }
-  return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  return `<table style="${FILL_TABLE_STYLE};margin:2px 0">${rows.join('')}</table>`;
+}
+
+/**
+ * Lays one or more controls side by side in equal parts of the space they are given, each
+ * filling its part and all as tall as the tallest.
+ *
+ * @param {string|string[]} controls Button or pill HTML; empty items are skipped.
+ * @returns {string} HTML table.
+ */
+export function buildControls(controls) {
+  const list = [controls].flat().filter(Boolean);
+  if (list.length === 0) return '';
+  const width = Math.floor(100 / list.length);
+  return `<table style="${FILL_TABLE_STYLE}"><tr>${list.map((c) => fillTd(c, width)).join('')}</tr></table>`;
 }
 
 /**
@@ -313,32 +355,57 @@ const TH_STYLE = `padding:2px 4px;text-align:left;background:${COLOR_HEADER_BG};
 const TD_STYLE = `padding:2px 4px;vertical-align:middle;border-bottom:1px solid ${COLOR_BORDER}`;
 
 /**
- * Builds a small table for a chat card.
+ * Builds one table heading.
  *
- * @param {string[]} headers Column headings (escaped here).
- * @param {string[][]} rows Cell HTML (trusted).
- * @returns {string} HTML string.
+ * @param {string} text Heading text (escaped here).
+ * @param {string} [width] CSS width ('' for none).
+ * @returns {string} HTML cell.
  */
-export function buildTable(headers, rows) {
-  const head = headers.map((h) => `<th style="${TH_STYLE}">${escapeHtml(h)}</th>`).join('');
-  const body = rows
-    .map((cells) => `<tr>${cells.map((c) => `<td style="${TD_STYLE}">${c}</td>`).join('')}</tr>`)
-    .join('');
-  return `<table style="${TABLE_STYLE}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+function tableHeading(text, width = '') {
+  const size = width ? `;width:${width}` : '';
+  return `<th style="${TH_STYLE}${size}">${escapeHtml(text)}</th>`;
 }
 
 /**
- * Builds a label and value row for a menu.
+ * Builds one table row.
  *
- * @param {string} label Label text (escaped here).
- * @param {string} valueHtml Value or controls (trusted HTML).
+ * @param {string[]} cells Cell HTML (trusted).
+ * @returns {string} HTML row.
+ */
+function tableRow(cells) {
+  const tds = cells.map((c) => '<td style="' + TD_STYLE + '">' + c + '</td>');
+  return `<tr>${tds.join('')}</tr>`;
+}
+
+/**
+ * Builds a small table for a chat card. Give a column of buttons a fixed width (and its
+ * cells from buildControls) so the buttons line up from row to row.
+ *
+ * @param {string[]} headers Column headings (escaped here).
+ * @param {string[][]} rows Cell HTML (trusted).
+ * @param {string[]} [widths] CSS width per column ('' or missing for automatic).
  * @returns {string} HTML string.
  */
-export function buildRow(label, valueHtml) {
+export function buildTable(headers, rows, widths = []) {
+  const head = headers.map((h, i) => tableHeading(h, widths[i])).join('');
+  const body = rows.map(tableRow).join('');
+  return `<table style="${TABLE_STYLE};table-layout:fixed"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+/**
+ * Builds a label and controls row for a menu. The controls take the same share of the card
+ * in every row, so every button in the card has one width and one right edge; a long value
+ * wraps inside its button.
+ *
+ * @param {string} label Label text (escaped here).
+ * @param {string|string[]} controls One or more buttons or pills (trusted HTML).
+ * @returns {string} HTML string.
+ */
+export function buildRow(label, controls) {
   return [
-    '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
-    `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
-    `<td style="text-align:right;white-space:nowrap;vertical-align:middle">${valueHtml}</td>`,
+    '<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0"><tr>',
+    `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;overflow-wrap:anywhere;padding-right:4px">${escapeHtml(label)}</td>`,
+    `<td style="width:${ROW_CONTROLS_WIDTH};vertical-align:middle">${buildControls(controls)}</td>`,
     '</tr></table>',
   ].join('');
 }

@@ -1,5 +1,5 @@
 import { lookupUseBlood, lookupUseHeal } from './attributes.js';
-import { buildButton, buildLine, buildNote, buildTable, gmLine, gmWarning, gmWhisper } from './chat.js';
+import { buildButton, buildControls, buildLine, buildNote, buildTable, gmLine, gmWarning, gmWhisper } from './chat.js';
 import { SCRIPT_NAME } from './constants.js';
 import {
   BUILTIN_FX_COLORS,
@@ -462,13 +462,14 @@ export function whisperFxList() {
     .sort((a, b) => String(a.get('name') || '').localeCompare(String(b.get('name') || '')));
   const rows = custom.map((fx) => {
     const name = escapeForChat(String(fx.get('name') || '').trim() || tr('common.unnamed'));
-    const buttons =
-      buildButton(rich('buttons.heal'), `!aura heal ${fx.id}`) +
-      buildButton(rich('buttons.hurt'), `!aura hurt ${fx.id}`);
+    const buttons = buildControls([
+      buildButton(rich('buttons.heal'), `!aura heal ${fx.id}`),
+      buildButton(rich('buttons.hurt'), `!aura hurt ${fx.id}`),
+    ]);
     return [buttons, `<strong>${name}</strong>`, `<span style="font-size:0.8em">${fx.id}</span>`];
   });
   const table = rows.length
-    ? buildTable([tr('fx.list.colSet'), tr('fx.list.colName'), tr('fx.list.colId')], rows)
+    ? buildTable([tr('fx.list.colSet'), tr('fx.list.colName'), tr('fx.list.colId')], rows, ['40%'])
     : buildNote(rich('fx.list.empty'));
   const builtin = [
     rich('fx.list.builtin'),
