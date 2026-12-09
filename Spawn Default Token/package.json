@@ -1,0 +1,10 @@
+{
+  "name": "spawndefaulttoken-roll20",
+  "version": "0.28.0",
+  "description": "Roll20 API Mod that spawns copies of a character's default token at selected, target or named tokens.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  }
+}
