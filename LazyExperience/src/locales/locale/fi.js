@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience on valmis.',
     help: 'LazyExperience Ohje',
     settings: 'LazyExperience Asetukset',
     status: 'LazyExperience Tila',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} bonus)',
     levelTag: 'Taso {level}',
     shareTag: 'Osuus {share}',
+    nonEarnerTag: '(ei XP:tä)',
+    nonEarners: 'Ei XP:tä: {names}',
     rosterSource: 'Seurue lähteestä',
     excluded: 'Jätetty pois',
     blank: '(tyhjä)',
+    groupGeneral: 'Yleiset',
     groupXp: 'Kokemus',
     groupParty: 'Seurue',
     groupKills: 'Kukistetut olennot',
@@ -55,6 +57,8 @@ export default {
     present: 'Paikalla',
     share: 'Osuus',
     exclude: 'Jätä pois',
+    noXp: 'Ei XP:tä',
+    earnXp: 'Saa XP:tä',
     include: 'Ota mukaan',
     partyAdd: 'Lisää valitut seurueeseen',
     partyRemove: 'Poista valitut',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Muu määrä',
     ignore: 'Ohita',
     trackPlan: 'Sekoitettu',
+    hideReady: 'Piilota käynnistyksessä',
   },
   prompts: {
     xp: 'XP',
@@ -176,6 +181,17 @@ export default {
       label: 'Oma tasotaulukko',
       desc: 'Kutakin tasoa varten tarvittava XP tasosta 1 alkaen, esimerkiksi 0,300,900,2700. Tyhjä poistaa tasonnousuilmoitukset käytöstä omilla lomakkeilla.',
     },
+    showReadyMessage: {
+      label: 'Näytä valmis-viesti käynnistyksessä',
+      desc: 'Kuiskaa pelinjohtajalle kortti, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun Mod käynnistyy. Oletuksena pois.',
+    },
+  },
+  welcome: {
+    body: 'Kiitos {name}-Modin asentamisesta. Avaa seuruekortti tarkistaaksesi, ketkä jakavat XP:n, ja käytä sitten valikkoa pelin aikana.',
+  },
+  ready: {
+    body: '{name} on valmis.',
+    hint: 'Ota asetuksista käyttöön ”{setting}”, niin näet valmis-kortin aina, kun Mod käynnistyy.',
   },
   roster: {
     explain: {
@@ -223,7 +239,6 @@ export default {
   awardKinds: { pool: 'Session XP', bonus: 'Bonus-XP', give: 'Annettu XP' },
   messages: {
     saved: 'Tallennettu.',
-    commands: 'Komennot: {commands}',
     aliasTaken: '{alias} on jätetty modille {mods}. Käytä !lazyxp.',
     migrated: 'LazyExperience 0.1:n asetukset, session XP ja lisä-XP on siirretty.',
     handouts: 'Ohjeen, Command Deckin ja Sessiologin handoutit on rakennettu uudelleen.',
@@ -243,6 +258,11 @@ export default {
       add: 'Lisätty seurueeseen: {names}.',
       remove: 'Poistettu seurueesta: {names}.',
     },
+    nonEarner: {
+      noxp: 'Seurueessa, mutta ei saa XP:tä: {names}.',
+      earn: 'Saavat taas XP:tä: {names}.',
+    },
+    nonEarnersSkipped: '{names} eivät saa XP:tä, joten heidät jätettiin pois.',
   },
   warnings: {
     sandbox:
@@ -250,6 +270,8 @@ export default {
     partyLegacy:
       'Roll20-seurue on Jumpgate-ominaisuus; tässä pelissä modi pitää omaa seurueluetteloaan.',
     nobodyToPay: 'Kukaan ei ole seurueessa, joten {xp} XP säilytetään myöhemmäksi.',
+    negativeInstant:
+      'XP maksetaan heti, joten session XP:tä, josta sen voisi vähentää, ei ole. Korjaa hahmo käyttämällä give-komentoa negatiivisella määrällä.',
     write: {
       zero: '{name}: lomaketta ei voi asettaa 0 XP:hen modista. Muuta se lomakkeella.',
       sandbox: '{name}: tämä lomake tarvitsee Mod sandbox v1.5:n XP:n päivittämiseen.',
@@ -299,6 +321,7 @@ export default {
     killConfirm: 'Lisää kukistetun olennon XP (kehotteen painike), tarvittaessa toisella määrällä.',
     absent: 'Merkitse valitut hahmot poissaoleviksi tässä sessiossa.',
     present: 'Merkitse valitut hahmot taas paikalla oleviksi.',
+    noxp: 'Merkitse valitut hahmot sellaisiksi, jotka eivät saa XP:tä, kuten tuttavaolennot, lemmikit, ratsut ja seuraajat; earn palauttaa XP:n saannin.',
     share: 'Aseta valittujen hahmojen osuus (1 = koko).',
     exclude: 'Jätä hahmoja pois seurueesta tai ota ne takaisin mukaan.',
     undo: 'Ota takaisin viimeisin palkkio, jota ei ole maksettu.',
@@ -363,6 +386,7 @@ export default {
         'Seurue lisää ja Seurue poista merkitsevät tai poistavat Party Member -merkinnän valituilta hahmoilta.',
         'Jätä pois poistaa hahmon seurueesta pysyvästi; Ota mukaan palauttaa sen.',
         'Usean pelaajan ohjaama hahmo lasketaan kerran.',
+        'Ei XP:tä pitää tuttavaolennon, lemmikin, ratsun tai seuraajan seurueessa mutta ei anna sille XP:tä: se ei vie osuutta eikä saa bonusta, eikä sen kukistumista koskaan lasketa olennon kukistumiseksi. Saa XP:tä kumoaa sen.',
       ],
     },
     splitting: {
@@ -446,8 +470,9 @@ export default {
     languages: {
       heading: 'Kielet',
       body: 'Valitse kieli komennolla !lazyxp lang. Chat-kortit ja handoutit vaihtuvat heti.',
-      colLanguage: 'Kieli',
-      colNative: 'Nimi',
+      switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
+      colName: 'Kieli',
+      colNative: 'Nimi omalla kielellä',
       colCode: 'Koodi',
     },
     credits: {

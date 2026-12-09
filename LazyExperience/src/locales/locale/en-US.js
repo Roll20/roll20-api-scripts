@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience is ready.',
     help: 'LazyExperience Help',
     settings: 'LazyExperience Settings',
     status: 'LazyExperience Status',
@@ -230,7 +229,6 @@ export default {
   awardKinds: { pool: 'Session XP', bonus: 'Bonus XP', give: 'XP given' },
   messages: {
     saved: 'Saved.',
-    commands: 'Commands: {commands}',
     aliasTaken: '{alias} is left to {mods}. Use !lazyxp.',
     migrated: 'Your LazyExperience 0.1 settings, session XP and extra XP have been brought across.',
     handouts: 'The Help, Command Deck and Session Log handouts have been rebuilt.',

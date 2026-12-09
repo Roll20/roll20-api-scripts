@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience jest gotowy.',
     help: 'Pomoc LazyExperience',
     settings: 'Ustawienia LazyExperience',
     status: 'Stan LazyExperience',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} bonusu)',
     levelTag: 'Poziom {level}',
     shareTag: 'Udział {share}',
+    nonEarnerTag: '(bez XP)',
+    nonEarners: 'Bez XP: {names}',
     rosterSource: 'Drużyna z',
     excluded: 'Pominięci',
     blank: '(puste)',
+    groupGeneral: 'Ogólne',
     groupXp: 'Doświadczenie',
     groupParty: 'Drużyna',
     groupKills: 'Pokonane stworzenia',
@@ -55,6 +57,8 @@ export default {
     present: 'Obecny',
     share: 'Udział',
     exclude: 'Pomiń',
+    noXp: 'Bez XP',
+    earnXp: 'Zdobywa XP',
     include: 'Uwzględnij',
     partyAdd: 'Dodaj zaznaczonych do drużyny',
     partyRemove: 'Usuń zaznaczonych',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Inna wartość',
     ignore: 'Zignoruj',
     trackPlan: 'Mieszane',
+    hideReady: 'Ukryj przy starcie',
   },
   prompts: {
     xp: 'XP',
@@ -176,6 +181,17 @@ export default {
       label: 'Własna tabela poziomów',
       desc: 'XP potrzebne na każdy poziom, od poziomu 1, np. 0,300,900,2700. Puste wyłącza powiadomienia o awansie dla własnych kart.',
     },
+    showReadyMessage: {
+      label: 'Pokazuj komunikat gotowości przy starcie',
+      desc: 'Szepcze MG kartę z przyciskami Menu, Pomoc i Ustawienia przy każdym uruchomieniu Moda. Domyślnie wyłączone.',
+    },
+  },
+  welcome: {
+    body: 'Dziękujemy za zainstalowanie {name}. Otwórz kartę Drużyna, aby sprawdzić, kto dzieli XP, a podczas gry korzystaj z menu.',
+  },
+  ready: {
+    body: '{name} jest gotowy.',
+    hint: 'Włącz „{setting}” w ustawieniach, aby przy każdym uruchomieniu Moda widzieć kartę gotowości.',
   },
   roster: {
     explain: {
@@ -223,7 +239,6 @@ export default {
   awardKinds: { pool: 'XP sesji', bonus: 'Bonusowe XP', give: 'Przyznane XP' },
   messages: {
     saved: 'Zapisano.',
-    commands: 'Polecenia: {commands}',
     aliasTaken: '{alias} zajmuje {mods}. Użyj !lazyxp.',
     migrated: 'Ustawienia, XP sesji i dodatkowe XP z LazyExperience 0.1 zostały przeniesione.',
     handouts: 'Handouty Pomoc, Command Deck i Dziennik sesji zostały odbudowane.',
@@ -243,6 +258,11 @@ export default {
       add: 'Dodano do drużyny: {names}.',
       remove: 'Usunięto z drużyny: {names}.',
     },
+    nonEarner: {
+      noxp: 'W drużynie, ale bez zdobywania XP: {names}.',
+      earn: 'Znowu zdobywają XP: {names}.',
+    },
+    nonEarnersSkipped: '{names} nie zdobywają XP, więc zostali pominięci.',
   },
   warnings: {
     sandbox:
@@ -250,6 +270,8 @@ export default {
     partyLegacy:
       'Drużyna Roll20 to funkcja Jumpgate; w tej grze mod prowadzi własną listę drużyny.',
     nobodyToPay: 'W drużynie nikogo nie ma, więc {xp} XP zostaje na później.',
+    negativeInstant:
+      'XP jest wypłacane od razu, więc nie ma XP sesji, z którego można by je odjąć. Użyj give z ujemną wartością, aby poprawić postać.',
     write: {
       zero: '{name}: Mod nie może ustawić na karcie 0 XP. Zmień to na karcie.',
       sandbox: '{name}: ta karta wymaga Mod sandbox v1.5, aby zaktualizować XP.',
@@ -300,6 +322,7 @@ export default {
       'Dodaj XP pokonanego stworzenia (przycisk z zapytania), opcjonalnie z inną wartością.',
     absent: 'Oznacz zaznaczone postacie jako nieobecne w tej sesji.',
     present: 'Oznacz zaznaczone postacie ponownie jako obecne.',
+    noxp: 'Oznacz zaznaczone postacie jako niezdobywające XP, np. chowańce, zwierzęta, wierzchowce i towarzyszy; earn sprawia, że znowu zdobywają XP.',
     share: 'Ustaw udział zaznaczonych postaci (1 = pełny).',
     exclude: 'Pomiń postacie w drużynie lub ponownie je uwzględnij.',
     undo: 'Cofnij ostatnią nagrodę, która nie została jeszcze wypłacona.',
@@ -364,6 +387,7 @@ export default {
         'Dodanie do drużyny i usunięcie z drużyny zaznacza lub odznacza Party Member dla zaznaczonych postaci.',
         'Pomiń wyłącza postać z drużyny na stałe; Uwzględnij przywraca ją.',
         'Postać kontrolowana przez kilku graczy liczy się raz.',
+        'Bez XP zatrzymuje chowańca, zwierzę, wierzchowca lub towarzysza w drużynie, ale nie daje mu XP: nie dostaje udziału ani bonusu, a jego pokonanie nigdy nie liczy się jako pokonanie stworzenia. Zdobywa XP to cofa.',
       ],
     },
     splitting: {
@@ -447,8 +471,9 @@ export default {
     languages: {
       heading: 'Języki',
       body: 'Wybierz język poleceniem !lazyxp lang. Karty na czacie i handouty zmieniają się od razu.',
-      colLanguage: 'Język',
-      colNative: 'Nazwa',
+      switch: 'Kliknij kod, aby przełączyć na ten język.',
+      colName: 'Język',
+      colNative: 'Nazwa oryginalna',
       colCode: 'Kod',
     },
     credits: {

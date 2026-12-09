@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience の準備ができました。',
     help: 'LazyExperience ヘルプ',
     settings: 'LazyExperience 設定',
     status: 'LazyExperience ステータス',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} ボーナス)',
     levelTag: 'レベル {level}',
     shareTag: '配分 {share}',
+    nonEarnerTag: '(XP なし)',
+    nonEarners: 'XP なし: {names}',
     rosterSource: 'パーティの取得元',
     excluded: '除外中',
     blank: '(空白)',
+    groupGeneral: '一般',
     groupXp: '経験値',
     groupParty: 'パーティ',
     groupKills: '撃破したクリーチャー',
@@ -55,6 +57,8 @@ export default {
     present: '出席',
     share: '配分',
     exclude: '除外',
+    noXp: 'XP なし',
+    earnXp: 'XP を得る',
     include: '含める',
     partyAdd: '選択中をパーティに追加',
     partyRemove: '選択中を削除',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'その他の数値',
     ignore: '無視',
     trackPlan: '混合',
+    hideReady: '起動時に隠す',
   },
   prompts: {
     xp: 'XP',
@@ -174,6 +179,17 @@ export default {
       label: 'カスタムレベル表',
       desc: 'レベル1から始まる各レベルに必要な XP(例: 0,300,900,2700)。空白にすると、カスタムシートのレベルアップ通知はオフになります。',
     },
+    showReadyMessage: {
+      label: '起動時に準備完了メッセージを表示',
+      desc: 'Mod が起動するたびに、メニュー、ヘルプ、設定のボタンが付いたカードを GM にささやきます。既定ではオフです。',
+    },
+  },
+  welcome: {
+    body: '{name} をインストールしていただきありがとうございます。パーティカードを開いて XP を分け合うメンバーを確認し、プレイ中はメニューを使ってください。',
+  },
+  ready: {
+    body: '{name} の準備ができました。',
+    hint: 'Mod が起動するたびに準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
   },
   roster: {
     explain: {
@@ -221,7 +237,6 @@ export default {
   awardKinds: { pool: 'セッション XP', bonus: 'ボーナス XP', give: '付与した XP' },
   messages: {
     saved: '保存しました。',
-    commands: 'コマンド: {commands}',
     aliasTaken: '{alias} は {mods} が使用しています。!lazyxp を使ってください。',
     migrated: 'LazyExperience 0.1 の設定、セッション XP、追加 XP を引き継ぎました。',
     handouts: 'ヘルプ、コマンドデッキ、セッションログのハンドアウトを再構築しました。',
@@ -241,6 +256,11 @@ export default {
       add: 'パーティに追加: {names}。',
       remove: 'パーティから削除: {names}。',
     },
+    nonEarner: {
+      noxp: 'パーティにいますが XP を得ません: {names}。',
+      earn: '再び XP を得ます: {names}。',
+    },
+    nonEarnersSkipped: '{names} は XP を得ないため、対象外になりました。',
   },
   warnings: {
     sandbox:
@@ -248,6 +268,8 @@ export default {
     partyLegacy:
       'Roll20 のパーティは Jumpgate の機能です。このゲームでは、Mod が独自のパーティリストを保持します。',
     nobodyToPay: 'パーティに誰もいないため、{xp} XP は後のために保留されます。',
+    negativeInstant:
+      'XP はすぐに支払われるため、差し引くセッション XP がありません。キャラクターを修正するには、負の数値で give を使ってください。',
     write: {
       zero: '{name}: Mod からシートを 0 XP にすることはできません。シートで変更してください。',
       sandbox: '{name}: このシートの XP を更新するには Mod sandbox v1.5 が必要です。',
@@ -298,6 +320,7 @@ export default {
       '撃破したクリーチャーの XP(確認メッセージのボタン)を追加します。別の数値も指定できます。',
     absent: '選択したキャラクターをこのセッションの欠席にします。',
     present: '選択したキャラクターを再び出席にします。',
+    noxp: '選択したキャラクターを XP を得ないものとしてマークします(使い魔、ペット、乗騎、従者など)。earn で再び XP を得るようになります。',
     share: '選択したキャラクターの配分を設定します(1 = 全額)。',
     exclude: 'キャラクターをパーティから除外、または再び含めます。',
     undo: 'まだ支払われていない直近の付与を取り消します。',
@@ -363,6 +386,7 @@ export default {
         'パーティ追加とパーティ削除は、選択したキャラクターの「パーティメンバー」のオンとオフを切り替えます。',
         '「除外」はキャラクターをパーティから恒久的に外し、「含める」で元に戻します。',
         '複数のプレイヤーが操作するキャラクターは1人として数えます。',
+        '「XP なし」は、使い魔、ペット、乗騎、従者をパーティに残したまま XP を与えません: 配分を受けず、ボーナスも得ず、撃破されてもクリーチャーとして数えられることはありません。「XP を得る」で元に戻せます。',
       ],
     },
     splitting: {
@@ -446,8 +470,9 @@ export default {
     languages: {
       heading: '言語',
       body: '!lazyxp lang で言語を選択します。チャットカードとハンドアウトはすぐに切り替わります。',
-      colLanguage: '言語',
-      colNative: '名前',
+      switch: 'コードをクリックすると、その言語に切り替わります。',
+      colName: '言語',
+      colNative: '現地語名',
       colCode: 'コード',
     },
     credits: {

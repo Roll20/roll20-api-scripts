@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience är redo.',
     help: 'LazyExperience Hjälp',
     settings: 'LazyExperience Inställningar',
     status: 'LazyExperience Status',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} bonus)',
     levelTag: 'Nivå {level}',
     shareTag: 'Andel {share}',
+    nonEarnerTag: '(ingen XP)',
+    nonEarners: 'Ingen XP: {names}',
     rosterSource: 'Grupp från',
     excluded: 'Utelämnade',
     blank: '(tomt)',
+    groupGeneral: 'Allmänt',
     groupXp: 'Erfarenhet',
     groupParty: 'Grupp',
     groupKills: 'Besegrade varelser',
@@ -55,6 +57,8 @@ export default {
     present: 'Närvarande',
     share: 'Andel',
     exclude: 'Utelämna',
+    noXp: 'Ingen XP',
+    earnXp: 'Får XP',
     include: 'Ta med',
     partyAdd: 'Lägg valda i gruppen',
     partyRemove: 'Ta bort valda',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Annat belopp',
     ignore: 'Ignorera',
     trackPlan: 'Blandad',
+    hideReady: 'Dölj vid start',
   },
   prompts: {
     xp: 'XP',
@@ -171,6 +176,17 @@ export default {
       label: 'Egen nivåtabell',
       desc: 'XP som krävs för varje nivå, från nivå 1, till exempel 0,300,900,2700. Tomt stänger av nivåmeddelanden för egna blad.',
     },
+    showReadyMessage: {
+      label: 'Visa redo-meddelandet vid start',
+      desc: 'Viska ett kort med knapparna Meny, Hjälp och Inställningar till spelledaren varje gång modden startar. Av som standard.',
+    },
+  },
+  welcome: {
+    body: 'Tack för att du installerade {name}. Öppna gruppkortet för att se vilka som delar på XP, och använd sedan menyn under spelet.',
+  },
+  ready: {
+    body: '{name} är redo.',
+    hint: 'Slå på ”{setting}” i inställningarna för att se ett redo-kort varje gång modden startar.',
   },
   roster: {
     explain: {
@@ -218,7 +234,6 @@ export default {
   awardKinds: { pool: 'Spelmötets XP', bonus: 'Bonus-XP', give: 'Given XP' },
   messages: {
     saved: 'Sparat.',
-    commands: 'Kommandon: {commands}',
     aliasTaken: '{alias} är upptaget av {mods}. Använd !lazyxp.',
     migrated:
       'Dina inställningar, spelmötes-XP och extra XP från LazyExperience 0.1 har förts över.',
@@ -239,6 +254,11 @@ export default {
       add: 'Lades till i gruppen: {names}.',
       remove: 'Togs bort från gruppen: {names}.',
     },
+    nonEarner: {
+      noxp: 'Med i gruppen men får ingen XP: {names}.',
+      earn: 'Får XP igen: {names}.',
+    },
+    nonEarnersSkipped: '{names} får ingen XP och lämnades därför utanför.',
   },
   warnings: {
     sandbox:
@@ -246,6 +266,8 @@ export default {
     partyLegacy:
       'Roll20-gruppen är en Jumpgate-funktion; i det här spelet för modden sin egen grupplista.',
     nobodyToPay: 'Ingen är med i gruppen, så {xp} XP sparas till senare.',
+    negativeInstant:
+      'XP betalas ut direkt, så det finns ingen spelmötes-XP att ta den från. Använd give med ett negativt belopp för att rätta en karaktär.',
     write: {
       zero: '{name}: bladet kan inte sättas till 0 XP från en Mod. Ändra det på bladet.',
       sandbox: '{name}: det här bladet kräver Mod sandbox v1.5 för att uppdatera XP.',
@@ -297,6 +319,7 @@ export default {
       'Lägg till en besegrad varelses XP (knappen i frågan), eventuellt med ett annat belopp.',
     absent: 'Markera de valda karaktärerna som frånvarande i detta spelmöte.',
     present: 'Markera de valda karaktärerna som närvarande igen.',
+    noxp: 'Markera att de valda karaktärerna inte får XP, till exempel familjärer, husdjur, riddjur och följeslagare; earn gör att de får XP igen.',
     share: 'Ange de valda karaktärernas andel (1 = hel).',
     exclude: 'Utelämna karaktärer från gruppen, eller ta med dem igen.',
     undo: 'Ta tillbaka den senaste tilldelningen som inte har betalats ut.',
@@ -361,6 +384,7 @@ export default {
         'Grupp lägg till och Grupp ta bort kryssar i eller ur Party Member för de valda karaktärerna.',
         'Utelämna tar bort en karaktär från gruppen för gott; Ta med sätter tillbaka den.',
         'En karaktär som styrs av flera spelare räknas en gång.',
+        'Ingen XP behåller en familjär, ett husdjur, ett riddjur eller en följeslagare i gruppen men ger den ingen XP: den får ingen andel och ingen bonus, och när den besegras räknas den aldrig som en varelse. Får XP ångrar det.',
       ],
     },
     splitting: {
@@ -444,8 +468,9 @@ export default {
     languages: {
       heading: 'Språk',
       body: 'Välj språk med !lazyxp lang. Chattkort och handouts ändras direkt.',
-      colLanguage: 'Språk',
-      colNative: 'Namn',
+      switch: 'Klicka på en kod för att byta till det språket.',
+      colName: 'Språk',
+      colNative: 'Namn på språket',
       colCode: 'Kod',
     },
     credits: {

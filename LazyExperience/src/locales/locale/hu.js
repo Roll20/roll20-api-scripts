@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'A LazyExperience készen áll.',
     help: 'LazyExperience súgó',
     settings: 'LazyExperience beállítások',
     status: 'LazyExperience állapot',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} bónusz)',
     levelTag: '{level}. szint',
     shareTag: 'Rész: {share}',
+    nonEarnerTag: '(nincs XP)',
+    nonEarners: 'Nincs XP: {names}',
     rosterSource: 'Csapat forrása',
     excluded: 'Kihagyva',
     blank: '(üres)',
+    groupGeneral: 'Általános',
     groupXp: 'Tapasztalat',
     groupParty: 'Csapat',
     groupKills: 'Legyőzött lények',
@@ -55,6 +57,8 @@ export default {
     present: 'Jelen',
     share: 'Rész',
     exclude: 'Kihagyás',
+    noXp: 'Nincs XP',
+    earnXp: 'Kap XP-t',
     include: 'Felvétel',
     partyAdd: 'Kijelöltek a csapatba',
     partyRemove: 'Kijelöltek eltávolítása',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Más mennyiség',
     ignore: 'Mellőzés',
     trackPlan: 'Vegyes',
+    hideReady: 'Elrejtés betöltéskor',
   },
   prompts: {
     xp: 'XP',
@@ -179,6 +184,17 @@ export default {
       label: 'Egyéni szinttáblázat',
       desc: 'Az egyes szintekhez szükséges XP az 1. szinttől, például 0,300,900,2700. Üresen az egyéni lapoknál kikapcsolja a szintlépési értesítéseket.',
     },
+    showReadyMessage: {
+      label: 'Készenléti üzenet megjelenítése betöltéskor',
+      desc: 'A Mod minden indulásakor suttogva küld a játékmesternek egy kártyát Menü, Súgó és Beállítások gombokkal. Alapértelmezés szerint ki.',
+    },
+  },
+  welcome: {
+    body: 'Köszönjük, hogy telepítetted a(z) {name} Modot. Nyisd meg a Csapat kártyát, és nézd meg, kik osztoznak az XP-n, majd játék közben használd a menüt.',
+  },
+  ready: {
+    body: 'A(z) {name} készen áll.',
+    hint: 'Kapcsold be a(z) „{setting}” beállítást, hogy a Mod minden indulásakor készenléti kártyát láss.',
   },
   roster: {
     explain: {
@@ -227,7 +243,6 @@ export default {
   awardKinds: { pool: 'Alkalom XP', bonus: 'Bónusz XP', give: 'Adott XP' },
   messages: {
     saved: 'Mentve.',
-    commands: 'Parancsok: {commands}',
     aliasTaken: 'Az {alias} a következőé: {mods}. Használd a !lazyxp parancsot.',
     migrated: 'A LazyExperience 0.1 beállításai, alkalom-XP-je és extra XP-je átkerült.',
     handouts: 'A Súgó, a Command Deck és az Alkalomnapló handoutok újra elkészültek.',
@@ -247,6 +262,11 @@ export default {
       add: 'Hozzáadva a csapathoz: {names}.',
       remove: 'Eltávolítva a csapatból: {names}.',
     },
+    nonEarner: {
+      noxp: 'A csapatban vannak, de nem kapnak XP-t: {names}.',
+      earn: 'Újra kapnak XP-t: {names}.',
+    },
+    nonEarnersSkipped: '{names} nem kap XP-t, ezért kimaradt.',
   },
   warnings: {
     sandbox:
@@ -254,6 +274,8 @@ export default {
     partyLegacy:
       'A Roll20 csapat Jumpgate-funkció; ebben a játékban a mod saját csapatlistát vezet.',
     nobodyToPay: 'Senki sincs a csapatban, ezért {xp} XP később kerül felhasználásra.',
+    negativeInstant:
+      'Az XP kifizetése azonnali, ezért nincs alkalom XP, amiből levonni lehetne. Egy karakter javításához használd a give parancsot negatív összeggel.',
     write: {
       zero: '{name}: a lapot Modból nem lehet 0 XP-re állítani. Módosítsd a lapon.',
       sandbox: '{name}: ennek a lapnak az XP frissítéséhez Mod sandbox v1.5 szükséges.',
@@ -304,6 +326,7 @@ export default {
       'Egy legyőzött lény XP-jének hozzáadása (a kérdés gombja), igény szerint más mennyiséggel.',
     absent: 'A kijelölt karakterek távolinak jelölése ebben az alkalomban.',
     present: 'A kijelölt karakterek újra jelenlévőnek jelölése.',
+    noxp: 'A kijelölt karakterek megjelölése XP-t nem kapóként, például familiárisok, háziállatok, hátasok és követők; az earn újra XP-t ad nekik.',
     share: 'A kijelölt karakterek részének beállítása (1 = teljes).',
     exclude: 'Karakterek kihagyása a csapatból, vagy újbóli felvétele.',
     undo: 'Az utolsó, még ki nem fizetett jutalom visszavonása.',
@@ -370,6 +393,7 @@ export default {
         'A csapathoz adás és a csapatból eltávolítás be- vagy kikapcsolja a Party Member jelölést a kijelölt karaktereknél.',
         'A Kihagyás végleg kiveszi a karaktert a csapatból; a Felvétel visszateszi.',
         'A több játékos által irányított karakter egyszer számít.',
+        'A Nincs XP a csapatban tartja a familiárist, háziállatot, hátast vagy követőt, de nem ad neki XP-t: nem kap részt, nem kap bónuszt, és a legyőzése sosem számít lényként. A Kap XP-t visszavonja ezt.',
       ],
     },
     splitting: {
@@ -454,8 +478,9 @@ export default {
     languages: {
       heading: 'Nyelvek',
       body: 'A nyelvet a !lazyxp lang paranccsal választhatod. A csevegőkártyák és a handoutok azonnal változnak.',
-      colLanguage: 'Nyelv',
-      colNative: 'Név',
+      switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
+      colName: 'Nyelv',
+      colNative: 'Eredeti név',
       colCode: 'Kód',
     },
     credits: {

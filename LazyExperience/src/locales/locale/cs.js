@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience je připraven.',
     help: 'Nápověda LazyExperience',
     settings: 'Nastavení LazyExperience',
     status: 'Stav LazyExperience',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} bonus)',
     levelTag: 'Úroveň {level}',
     shareTag: 'Podíl {share}',
+    nonEarnerTag: '(bez XP)',
+    nonEarners: 'Bez XP: {names}',
     rosterSource: 'Družina z',
     excluded: 'Vynechaní',
     blank: '(prázdné)',
+    groupGeneral: 'Obecné',
     groupXp: 'Zkušenosti',
     groupParty: 'Družina',
     groupKills: 'Poražení tvorové',
@@ -55,6 +57,8 @@ export default {
     present: 'Přítomen',
     share: 'Podíl',
     exclude: 'Vynechat',
+    noXp: 'Bez XP',
+    earnXp: 'Získává XP',
     include: 'Zahrnout',
     partyAdd: 'Přidat vybrané do družiny',
     partyRemove: 'Odebrat vybrané',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Jiná hodnota',
     ignore: 'Ignorovat',
     trackPlan: 'Smíšený',
+    hideReady: 'Skrýt při načtení',
   },
   prompts: {
     xp: 'XP',
@@ -171,6 +176,17 @@ export default {
       label: 'Vlastní tabulka úrovní',
       desc: 'XP potřebné pro každou úroveň od úrovně 1, například 0,300,900,2700. Prázdné vypne oznámení o postupu pro vlastní karty.',
     },
+    showReadyMessage: {
+      label: 'Zobrazit zprávu o připravenosti při načtení',
+      desc: 'Při každém spuštění Modu pošle PJ šeptem kartu s tlačítky Menu, Nápověda a Nastavení. Ve výchozím stavu vypnuto.',
+    },
+  },
+  welcome: {
+    body: 'Díky za instalaci {name}. Otevři kartu družiny a zkontroluj, kdo se dělí o XP, a během hry pak používej menu.',
+  },
+  ready: {
+    body: '{name} je připraven.',
+    hint: 'Zapni v nastavení „{setting}“, abys při každém spuštění Modu viděl kartu o připravenosti.',
   },
   roster: {
     explain: {
@@ -218,7 +234,6 @@ export default {
   awardKinds: { pool: 'XP seance', bonus: 'Bonusové XP', give: 'Udělené XP' },
   messages: {
     saved: 'Uloženo.',
-    commands: 'Příkazy: {commands}',
     aliasTaken: '{alias} používá {mods}. Použij !lazyxp.',
     migrated: 'Nastavení, XP seance a dodatečné XP z LazyExperience 0.1 byly převzaty.',
     handouts: 'Handouty Nápověda, Command Deck a Záznam seancí byly znovu vytvořeny.',
@@ -237,6 +252,11 @@ export default {
       add: 'Přidáni do družiny: {names}.',
       remove: 'Odebráni z družiny: {names}.',
     },
+    nonEarner: {
+      noxp: 'V družině, ale bez zisku XP: {names}.',
+      earn: 'Opět získávají XP: {names}.',
+    },
+    nonEarnersSkipped: '{names} nezískávají XP, takže byli vynecháni.',
   },
   warnings: {
     sandbox:
@@ -244,6 +264,8 @@ export default {
     partyLegacy:
       'Družina Roll20 je funkce Jumpgate; v této hře si mod vede vlastní seznam družiny.',
     nobodyToPay: 'V družině nikdo není, takže {xp} XP zůstává na později.',
+    negativeInstant:
+      'XP se vyplácejí okamžitě, takže nejsou žádné XP seance, od kterých by se daly odečíst. Postavu oprav příkazem give se zápornou hodnotou.',
     write: {
       zero: '{name}: Mod nemůže nastavit kartu na 0 XP. Změň to na kartě.',
       sandbox: '{name}: tato karta potřebuje k aktualizaci XP Mod sandbox v1.5.',
@@ -293,6 +315,7 @@ export default {
     killConfirm: 'Přidá XP poraženého tvora (tlačítko z dotazu), volitelně s jinou hodnotou.',
     absent: 'Označí vybrané postavy jako nepřítomné v této seanci.',
     present: 'Označí vybrané postavy znovu jako přítomné.',
+    noxp: 'Označí vybrané postavy jako postavy bez zisku XP, například familiáry, mazlíčky, oře a následovníky; earn jim zisk XP vrátí.',
     share: 'Nastaví podíl vybraných postav (1 = plný).',
     exclude: 'Vynechá postavy z družiny, nebo je znovu zahrne.',
     undo: 'Vezme zpět poslední odměnu, která ještě nebyla vyplacena.',
@@ -357,6 +380,7 @@ export default {
         'Přidání do družiny a odebrání z družiny zaškrtne nebo odškrtne Party Member u vybraných postav.',
         'Vynechat odebere postavu z družiny natrvalo; Zahrnout ji vrátí.',
         'Postava ovládaná více hráči se počítá jednou.',
+        'Bez XP ponechá familiára, mazlíčka, oře nebo následovníka v družině, ale nedá mu žádné XP: nebere si podíl, nedostává bonus a jeho porážka se nikdy nepočítá jako porážka tvora. Získává XP to vrátí.',
       ],
     },
     splitting: {
@@ -440,8 +464,9 @@ export default {
     languages: {
       heading: 'Jazyky',
       body: 'Jazyk vybereš příkazem !lazyxp lang. Karty v chatu a handouty se změní okamžitě.',
-      colLanguage: 'Jazyk',
-      colNative: 'Název',
+      switch: 'Klepnutím na kód přepneš na daný jazyk.',
+      colName: 'Jazyk',
+      colNative: 'Vlastní název',
       colCode: 'Kód',
     },
     credits: {

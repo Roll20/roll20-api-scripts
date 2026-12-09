@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience è pronto.',
     help: 'Guida di LazyExperience',
     settings: 'Impostazioni di LazyExperience',
     status: 'Stato di LazyExperience',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} bonus)',
     levelTag: 'Livello {level}',
     shareTag: 'Quota {share}',
+    nonEarnerTag: '(niente PE)',
+    nonEarners: 'Niente PE: {names}',
     rosterSource: 'Gruppo da',
     excluded: 'Esclusi',
     blank: '(vuoto)',
+    groupGeneral: 'Generale',
     groupXp: 'Esperienza',
     groupParty: 'Gruppo',
     groupKills: 'Creature sconfitte',
@@ -55,6 +57,8 @@ export default {
     present: 'Presente',
     share: 'Quota',
     exclude: 'Escludi',
+    noXp: 'Niente PE',
+    earnXp: 'Guadagna PE',
     include: 'Includi',
     partyAdd: 'Aggiungi selezione al gruppo',
     partyRemove: 'Rimuovi selezione',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Altro importo',
     ignore: 'Ignora',
     trackPlan: 'Mista',
+    hideReady: 'Nascondi all’avvio',
   },
   prompts: {
     xp: 'PE',
@@ -179,6 +184,17 @@ export default {
       label: 'Tabella livelli personalizzata',
       desc: 'PE necessari per ogni livello, a partire dal livello 1, ad esempio 0,300,900,2700. Se vuoto, gli avvisi di salto di livello sono disattivati per le schede personalizzate.',
     },
+    showReadyMessage: {
+      label: 'Mostra il messaggio di avvio al caricamento',
+      desc: 'Sussurra al GM una scheda con i pulsanti Menu, Guida e Impostazioni ogni volta che il Mod si avvia. Disattivato per impostazione predefinita.',
+    },
+  },
+  welcome: {
+    body: 'Grazie per aver installato {name}. Apri la scheda Gruppo per controllare chi si divide i PE, poi usa il menu durante il gioco.',
+  },
+  ready: {
+    body: '{name} è pronto.',
+    hint: 'Attiva «{setting}» nelle impostazioni per vedere una scheda di avvio ogni volta che il Mod si avvia.',
   },
   roster: {
     explain: {
@@ -227,7 +243,6 @@ export default {
   awardKinds: { pool: 'PE della sessione', bonus: 'PE bonus', give: 'PE dati' },
   messages: {
     saved: 'Salvato.',
-    commands: 'Comandi: {commands}',
     aliasTaken: '{alias} è riservato a {mods}. Usa !lazyxp.',
     migrated:
       'Le tue impostazioni, i PE di sessione e i PE extra di LazyExperience 0.1 sono stati importati.',
@@ -248,6 +263,11 @@ export default {
       add: 'Aggiunti al gruppo: {names}.',
       remove: 'Rimossi dal gruppo: {names}.',
     },
+    nonEarner: {
+      noxp: 'Nel gruppo, ma senza guadagnare PE: {names}.',
+      earn: 'Di nuovo guadagnano PE: {names}.',
+    },
+    nonEarnersSkipped: '{names} non guadagnano PE, quindi sono stati esclusi.',
   },
   warnings: {
     sandbox:
@@ -255,6 +275,8 @@ export default {
     partyLegacy:
       'Il gruppo di Roll20 è una funzione di Jumpgate; in questa partita il Mod mantiene un proprio elenco del gruppo.',
     nobodyToPay: 'Nessuno è nel gruppo, quindi {xp} PE vengono conservati per dopo.',
+    negativeInstant:
+      'I PE vengono pagati subito, quindi non ci sono PE della sessione da cui toglierli. Usa give con un importo negativo per correggere un personaggio.',
     write: {
       zero: '{name}: un Mod non può impostare la scheda a 0 PE. Modificalo sulla scheda.',
       sandbox: '{name}: questa scheda richiede Mod sandbox v1.5 per aggiornare i PE.',
@@ -306,6 +328,7 @@ export default {
       'Aggiunge i PE di una creatura sconfitta (il pulsante della richiesta), facoltativamente con un altro importo.',
     absent: 'Segna i personaggi selezionati come assenti in questa sessione.',
     present: 'Segna di nuovo come presenti i personaggi selezionati.',
+    noxp: 'Segna i personaggi selezionati come esclusi dai PE, come famigli, animali, cavalcature e seguaci; earn fa loro guadagnare di nuovo PE.',
     share: 'Imposta la quota dei personaggi selezionati (1 = intera).',
     exclude: 'Esclude personaggi dal gruppo, o li include di nuovo.',
     undo: 'Annulla l’ultima assegnazione non ancora pagata.',
@@ -370,6 +393,7 @@ export default {
         'Aggiungi al gruppo e Rimuovi dal gruppo spuntano o deselezionano Party Member per i personaggi selezionati.',
         'Escludi toglie un personaggio dal gruppo in modo permanente; Includi lo rimette.',
         'Un personaggio controllato da più giocatori conta una volta sola.',
+        'Niente PE mantiene un famiglio, un animale, una cavalcatura o un seguace nel gruppo senza dargli PE: non riceve quota né bonus, e la sua sconfitta non viene mai contata come quella di una creatura. Guadagna PE annulla l’effetto.',
       ],
     },
     splitting: {
@@ -454,8 +478,9 @@ export default {
     languages: {
       heading: 'Lingue',
       body: 'Scegli una lingua con !lazyxp lang. Le schede della chat e i handout cambiano subito.',
-      colLanguage: 'Lingua',
-      colNative: 'Nome',
+      switch: 'Clicca su un codice per passare a quella lingua.',
+      colName: 'Lingua',
+      colNative: 'Nome originale',
       colCode: 'Codice',
     },
     credits: {

@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience está listo.',
     help: 'Ayuda de LazyExperience',
     settings: 'Ajustes de LazyExperience',
     status: 'Estado de LazyExperience',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} extra)',
     levelTag: 'Nivel {level}',
     shareTag: 'Parte {share}',
+    nonEarnerTag: '(sin PX)',
+    nonEarners: 'Sin PX: {names}',
     rosterSource: 'Grupo según',
     excluded: 'Excluidos',
     blank: '(vacío)',
+    groupGeneral: 'General',
     groupXp: 'Experiencia',
     groupParty: 'Grupo',
     groupKills: 'Criaturas derrotadas',
@@ -55,6 +57,8 @@ export default {
     present: 'Presente',
     share: 'Parte',
     exclude: 'Excluir',
+    noXp: 'Sin PX',
+    earnXp: 'Gana PX',
     include: 'Incluir',
     partyAdd: 'Añadir selección al grupo',
     partyRemove: 'Quitar selección',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Otra cantidad',
     ignore: 'Ignorar',
     trackPlan: 'Mixta',
+    hideReady: 'Ocultar al cargar',
   },
   prompts: {
     xp: 'PX',
@@ -182,6 +187,17 @@ export default {
       label: 'Tabla de niveles personalizada',
       desc: 'PX necesarios para cada nivel, desde el nivel 1, por ejemplo 0,300,900,2700. En blanco desactiva los avisos de subida de nivel para hojas personalizadas.',
     },
+    showReadyMessage: {
+      label: 'Mostrar el mensaje de listo al cargar',
+      desc: 'Susurra al DJ una tarjeta con los botones Menú, Ayuda y Ajustes cada vez que se inicia el Mod. Desactivado por defecto.',
+    },
+  },
+  welcome: {
+    body: 'Gracias por instalar {name}. Abre la tarjeta del grupo para comprobar quién se reparte los PX y luego usa el menú durante la partida.',
+  },
+  ready: {
+    body: '{name} está listo.',
+    hint: 'Activa «{setting}» en los ajustes para ver una tarjeta de listo cada vez que se inicie el Mod.',
   },
   roster: {
     explain: {
@@ -229,7 +245,6 @@ export default {
   awardKinds: { pool: 'PX de la sesión', bonus: 'PX extra', give: 'PX entregados' },
   messages: {
     saved: 'Guardado.',
-    commands: 'Comandos: {commands}',
     aliasTaken: '{alias} está reservado para {mods}. Usa !lazyxp.',
     migrated:
       'Se han traído tus ajustes, los PX de sesión y los PX adicionales de LazyExperience 0.1.',
@@ -250,6 +265,11 @@ export default {
       add: 'Añadidos al grupo: {names}.',
       remove: 'Quitados del grupo: {names}.',
     },
+    nonEarner: {
+      noxp: 'En el grupo, pero sin ganar PX: {names}.',
+      earn: 'Vuelven a ganar PX: {names}.',
+    },
+    nonEarnersSkipped: '{names} no ganan PX, así que se han dejado fuera.',
   },
   warnings: {
     sandbox:
@@ -257,6 +277,8 @@ export default {
     partyLegacy:
       'El grupo de Roll20 es una función de Jumpgate; en esta partida el Mod mantiene su propia lista de grupo.',
     nobodyToPay: 'No hay nadie en el grupo, así que {xp} PX se guardan para más tarde.',
+    negativeInstant:
+      'Los PX se pagan al instante, así que no hay PX de la sesión de los que restarlos. Usa give con una cantidad negativa para corregir a un personaje.',
     write: {
       zero: '{name}: un Mod no puede poner la hoja a 0 PX. Cámbialo en la hoja.',
       sandbox: '{name}: esta hoja necesita Mod sandbox v1.5 para actualizar los PX.',
@@ -307,6 +329,7 @@ export default {
       'Añade los PX de una criatura derrotada (el botón de la consulta), opcionalmente con otra cantidad.',
     absent: 'Marca a los personajes seleccionados como ausentes en esta sesión.',
     present: 'Vuelve a marcar como presentes a los personajes seleccionados.',
+    noxp: 'Marca a los personajes seleccionados como personajes que no ganan PX, como familiares, mascotas, monturas y seguidores; earn hace que vuelvan a ganar PX.',
     share: 'Fija la parte de los personajes seleccionados (1 = completa).',
     exclude: 'Excluye personajes del grupo o los vuelve a incluir.',
     undo: 'Deshace el último premio que no se ha pagado.',
@@ -372,6 +395,7 @@ export default {
         'Añadir al grupo y Quitar del grupo marcan o desmarcan Party Member en los personajes seleccionados.',
         'Excluir saca a un personaje del grupo de forma permanente; Incluir lo devuelve.',
         'Un personaje controlado por varios jugadores cuenta una sola vez.',
+        'Sin PX mantiene a un familiar, mascota, montura o seguidor en el grupo pero no le da PX: no ocupa parte, no recibe extra y su derrota nunca cuenta como la de una criatura. Gana PX lo deshace.',
       ],
     },
     splitting: {
@@ -455,8 +479,9 @@ export default {
     languages: {
       heading: 'Idiomas',
       body: 'Elige un idioma con !lazyxp lang. Las tarjetas de chat y los handouts cambian al instante.',
-      colLanguage: 'Idioma',
-      colNative: 'Nombre',
+      switch: 'Haz clic en un código para cambiar a ese idioma.',
+      colName: 'Idioma',
+      colNative: 'Nombre nativo',
       colCode: 'Código',
     },
     credits: {

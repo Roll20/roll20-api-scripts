@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'O LazyExperience está pronto.',
     help: 'Ajuda do LazyExperience',
     settings: 'Configurações do LazyExperience',
     status: 'Status do LazyExperience',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} de bônus)',
     levelTag: 'Nível {level}',
     shareTag: 'Cota {share}',
+    nonEarnerTag: '(sem XP)',
+    nonEarners: 'Sem XP: {names}',
     rosterSource: 'Grupo de',
     excluded: 'Excluídos',
     blank: '(vazio)',
+    groupGeneral: 'Geral',
     groupXp: 'Experiência',
     groupParty: 'Grupo',
     groupKills: 'Criaturas derrotadas',
@@ -55,6 +57,8 @@ export default {
     present: 'Presente',
     share: 'Cota',
     exclude: 'Excluir',
+    noXp: 'Sem XP',
+    earnXp: 'Ganha XP',
     include: 'Incluir',
     partyAdd: 'Adicionar selecionados ao grupo',
     partyRemove: 'Remover selecionados',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Outro valor',
     ignore: 'Ignorar',
     trackPlan: 'Mista',
+    hideReady: 'Ocultar ao carregar',
   },
   prompts: {
     xp: 'XP',
@@ -186,6 +191,17 @@ export default {
       label: 'Tabela de níveis personalizada',
       desc: 'XP necessário para cada nível, a partir do nível 1, como 0,300,900,2700. Em branco, desliga os avisos de nível nas fichas custom.',
     },
+    showReadyMessage: {
+      label: 'Mostrar o aviso de pronto ao carregar',
+      desc: 'Sussurra ao mestre um cartão com os botões Menu, Ajuda e Configurações sempre que o Mod inicia. Desligado por padrão.',
+    },
+  },
+  welcome: {
+    body: 'Obrigado por instalar o {name}. Abra o cartão do Grupo para conferir quem divide o XP e depois use o menu durante o jogo.',
+  },
+  ready: {
+    body: '{name} está pronto.',
+    hint: 'Ative “{setting}” nas configurações para ver um cartão de pronto sempre que o Mod iniciar.',
   },
   roster: {
     explain: {
@@ -233,7 +249,6 @@ export default {
   awardKinds: { pool: 'XP da sessão', bonus: 'XP bônus', give: 'XP dado' },
   messages: {
     saved: 'Salvo.',
-    commands: 'Comandos: {commands}',
     aliasTaken: '{alias} está reservado a {mods}. Use !lazyxp.',
     migrated:
       'As configurações, o XP da sessão e o XP extra do seu LazyExperience 0.1 foram trazidos.',
@@ -253,6 +268,11 @@ export default {
       add: 'Adicionados ao grupo: {names}.',
       remove: 'Removidos do grupo: {names}.',
     },
+    nonEarner: {
+      noxp: 'No grupo, mas sem ganhar XP: {names}.',
+      earn: 'Ganhando XP de novo: {names}.',
+    },
+    nonEarnersSkipped: '{names} não ganham XP, então foram deixados de fora.',
   },
   warnings: {
     sandbox:
@@ -260,6 +280,8 @@ export default {
     partyLegacy:
       'O grupo do Roll20 é um recurso do Jumpgate; neste jogo o mod mantém sua própria lista de grupo.',
     nobodyToPay: 'Ninguém está no grupo, então {xp} XP foram guardados para depois.',
+    negativeInstant:
+      'O XP é pago imediatamente, então não há XP da sessão de onde tirá-lo. Use give com um valor negativo para corrigir um personagem.',
     write: {
       zero: '{name}: a ficha não pode ser definida com 0 XP por um Mod. Altere na ficha.',
       sandbox: '{name}: esta ficha precisa do Mod sandbox v1.5 para atualizar o XP.',
@@ -310,6 +332,7 @@ export default {
       'Adiciona o XP de uma criatura derrotada (o botão do aviso), opcionalmente com outro valor.',
     absent: 'Marca os personagens selecionados como ausentes nesta sessão.',
     present: 'Marca os personagens selecionados como presentes de novo.',
+    noxp: 'Marca os personagens selecionados como sem ganho de XP, como familiares, mascotes, montarias e seguidores; earn faz com que voltem a ganhar XP.',
     share: 'Define a cota dos personagens selecionados (1 = inteira).',
     exclude: 'Exclui personagens do grupo ou os inclui de novo.',
     undo: 'Desfaz a última recompensa que ainda não foi paga.',
@@ -374,6 +397,7 @@ export default {
         'Adicionar ao grupo e Remover do grupo marcam ou desmarcam Party Member nos personagens selecionados.',
         'Excluir tira um personagem do grupo em definitivo; Incluir o traz de volta.',
         'Um personagem controlado por vários jogadores conta uma só vez.',
+        'Sem XP mantém um familiar, mascote, montaria ou seguidor no grupo, mas não lhe dá XP: ele não recebe cota, não ganha bônus e sua derrota nunca conta como a de uma criatura. Ganha XP desfaz isso.',
       ],
     },
     splitting: {
@@ -458,8 +482,9 @@ export default {
     languages: {
       heading: 'Idiomas',
       body: 'Escolha um idioma com !lazyxp lang. Os cartões do chat e os handouts mudam na hora.',
-      colLanguage: 'Idioma',
-      colNative: 'Nome',
+      switch: 'Clique em um código para mudar para esse idioma.',
+      colName: 'Idioma',
+      colNative: 'Nome nativo',
       colCode: 'Código',
     },
     credits: {

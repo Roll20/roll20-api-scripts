@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience מוכן.',
     help: 'עזרה של LazyExperience',
     settings: 'הגדרות LazyExperience',
     status: 'מצב LazyExperience',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} בונוס)',
     levelTag: 'רמה {level}',
     shareTag: 'חלק {share}',
+    nonEarnerTag: '(ללא XP)',
+    nonEarners: 'ללא XP: {names}',
     rosterSource: 'הקבוצה לפי',
     excluded: 'מוחרגים',
     blank: '(ריק)',
+    groupGeneral: 'כללי',
     groupXp: 'ניסיון',
     groupParty: 'קבוצה',
     groupKills: 'יצורים שהובסו',
@@ -55,6 +57,8 @@ export default {
     present: 'נוכח',
     share: 'חלק',
     exclude: 'החרגה',
+    noXp: 'ללא XP',
+    earnXp: 'מרוויח XP',
     include: 'הכללה',
     partyAdd: 'הוספת הנבחרים לקבוצה',
     partyRemove: 'הסרת הנבחרים',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'כמות אחרת',
     ignore: 'התעלמות',
     trackPlan: 'משולב',
+    hideReady: 'הסתרה בטעינה',
   },
   prompts: {
     xp: 'XP',
@@ -171,6 +176,17 @@ export default {
       label: 'טבלת רמות מותאמת',
       desc: 'ה-XP הדרוש לכל רמה, החל מרמה 1, למשל 0,300,900,2700. אם ריק, הודעות העלייה ברמה כבויות עבור דפים מותאמים.',
     },
+    showReadyMessage: {
+      label: 'הצגת הודעת המוכנות בטעינה',
+      desc: 'לחישה למנחה של כרטיס עם הכפתורים תפריט, עזרה והגדרות בכל פעם שה-Mod מופעל. כבוי כברירת מחדל.',
+    },
+  },
+  welcome: {
+    body: 'תודה שהתקנתם את {name}. פתחו את כרטיס הקבוצה כדי לבדוק מי חולק את ה-XP, ואז השתמשו בתפריט במהלך המשחק.',
+  },
+  ready: {
+    body: '{name} מוכן.',
+    hint: 'הפעילו את ״{setting}״ בהגדרות כדי לראות כרטיס מוכנות בכל פעם שה-Mod מופעל.',
   },
   roster: {
     explain: {
@@ -218,7 +234,6 @@ export default {
   awardKinds: { pool: 'XP של המפגש', bonus: 'XP בונוס', give: 'XP שניתן' },
   messages: {
     saved: 'נשמר.',
-    commands: 'פקודות: {commands}',
     aliasTaken: '{alias} שמור ל-{mods}. השתמשו ב-!lazyxp.',
     migrated: 'ההגדרות, ה-XP של המפגש וה-XP הנוסף מ-LazyExperience 0.1 הועברו.',
     handouts: 'ה-handouts Help, Command Deck ו-Session Log נבנו מחדש.',
@@ -237,12 +252,19 @@ export default {
       add: 'נוספו לקבוצה: {names}.',
       remove: 'הוסרו מהקבוצה: {names}.',
     },
+    nonEarner: {
+      noxp: 'בקבוצה, אבל לא מקבלים XP: {names}.',
+      earn: 'מרוויחים XP שוב: {names}.',
+    },
+    nonEarnersSkipped: '{names} לא מקבלים XP, ולכן הם לא נכללו.',
   },
   warnings: {
     sandbox:
       'חלק מהדמויות משתמשות בדף Beacon (כמו D&D 2024), ש-Mod sandbox יכול לקרוא ולכתוב רק בגרסה v1.5. בחרו Mod sandbox v1.5 בהגדרות ה-Mod של המשחק.',
     partyLegacy: 'הקבוצה של Roll20 היא יכולת של Jumpgate; במשחק הזה המוד מנהל רשימת קבוצה משלו.',
     nobodyToPay: 'אין אף אחד בקבוצה, ולכן {xp} XP נשמרים לאחר כך.',
+    negativeInstant:
+      'ה-XP משולם מיד, ולכן אין XP של המפגש להפחית ממנו. השתמשו ב-give עם כמות שלילית כדי לתקן דמות.',
     write: {
       zero: '{name}: אי אפשר להגדיר את הדף ל-0 XP מתוך Mod. שנו זאת בדף עצמו.',
       sandbox: '{name}: הדף הזה צריך Mod sandbox v1.5 כדי לעדכן XP.',
@@ -292,6 +314,7 @@ export default {
     killConfirm: 'הוספת ה-XP של יצור שהובס (כפתור השאלה), אפשר עם כמות אחרת.',
     absent: 'סימון הדמויות הנבחרות כנעדרות במפגש הזה.',
     present: 'סימון הדמויות הנבחרות כנוכחות שוב.',
+    noxp: 'סימון הדמויות הנבחרות כדמויות שלא מקבלות XP, כמו בני לוויה קסומים, חיות מחמד, בהמות רכיבה ומשרתים; earn מחזיר אותן להרוויח XP.',
     share: 'קביעת החלק של הדמויות הנבחרות (1 = מלא).',
     exclude: 'החרגת דמויות מהקבוצה, או הכללתן מחדש.',
     undo: 'ביטול ההענקה האחרונה שטרם שולמה.',
@@ -356,6 +379,7 @@ export default {
         'הוספה לקבוצה והסרה מהקבוצה מסמנות או מבטלות סימון של Party Member עבור הדמויות הנבחרות.',
         '״החרגה״ מוציאה דמות מהקבוצה לצמיתות; ״הכללה״ מחזירה אותה.',
         'דמות שנשלטת על ידי כמה שחקנים נספרת פעם אחת.',
+        '״ללא XP״ משאיר בן לוויה קסום, חיית מחמד, בהמת רכיבה או משרת בקבוצה בלי לתת לו XP: הוא לא מקבל חלק, לא מקבל בונוס, והבסתו לעולם אינה נספרת כהבסה של יצור. ״מרוויח XP״ מבטל זאת.',
       ],
     },
     splitting: {
@@ -439,8 +463,9 @@ export default {
     languages: {
       heading: 'שפות',
       body: 'בחרו שפה באמצעות !lazyxp lang. כרטיסי הצ׳אט וה-handouts משתנים מיד.',
-      colLanguage: 'שפה',
-      colNative: 'שם',
+      switch: 'לחצו על קוד כדי לעבור לשפה הזו.',
+      colName: 'שפה',
+      colNative: 'שם מקורי',
       colCode: 'קוד',
     },
     credits: {

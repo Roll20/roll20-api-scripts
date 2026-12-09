@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience ist bereit.',
     help: 'LazyExperience-Hilfe',
     settings: 'LazyExperience-Einstellungen',
     status: 'LazyExperience-Status',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} Bonus)',
     levelTag: 'Stufe {level}',
     shareTag: 'Anteil {share}',
+    nonEarnerTag: '(keine EP)',
+    nonEarners: 'Keine EP: {names}',
     rosterSource: 'Gruppe aus',
     excluded: 'Ausgeschlossen',
     blank: '(leer)',
+    groupGeneral: 'Allgemein',
     groupXp: 'Erfahrung',
     groupParty: 'Gruppe',
     groupKills: 'Besiegte Kreaturen',
@@ -55,6 +57,8 @@ export default {
     present: 'Anwesend',
     share: 'Anteil',
     exclude: 'Ausschließen',
+    noXp: 'Keine EP',
+    earnXp: 'Erhält EP',
     include: 'Einschließen',
     partyAdd: 'Auswahl zur Gruppe hinzufügen',
     partyRemove: 'Auswahl entfernen',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Anderer Betrag',
     ignore: 'Ignorieren',
     trackPlan: 'Gemischt',
+    hideReady: 'Beim Laden ausblenden',
   },
   prompts: {
     xp: 'EP',
@@ -174,6 +179,17 @@ export default {
       label: 'Eigene Stufentabelle',
       desc: 'Benötigte EP für jede Stufe, ab Stufe 1, zum Beispiel 0,300,900,2700. Leer schaltet die Stufenaufstiegs-Hinweise für eigene Bögen aus.',
     },
+    showReadyMessage: {
+      label: 'Bereit-Meldung beim Laden anzeigen',
+      desc: 'Flüstert der SL bei jedem Start der Mod eine Karte mit den Schaltflächen Menü, Hilfe und Einstellungen. Standardmäßig aus.',
+    },
+  },
+  welcome: {
+    body: 'Danke, dass du {name} installiert hast. Öffne die Gruppenkarte, um zu prüfen, wer sich die EP teilt, und nutze dann während des Spiels das Menü.',
+  },
+  ready: {
+    body: '{name} ist bereit.',
+    hint: 'Aktiviere „{setting}“ in den Einstellungen, um bei jedem Start der Mod eine Bereit-Karte zu sehen.',
   },
   roster: {
     explain: {
@@ -222,7 +238,6 @@ export default {
   awardKinds: { pool: 'Sitzungs-EP', bonus: 'Bonus-EP', give: 'Vergebene EP' },
   messages: {
     saved: 'Gespeichert.',
-    commands: 'Befehle: {commands}',
     aliasTaken: '{alias} ist {mods} überlassen. Verwende !lazyxp.',
     migrated:
       'Deine Einstellungen, Sitzungs-EP und zusätzlichen EP aus LazyExperience 0.1 wurden übernommen.',
@@ -243,6 +258,11 @@ export default {
       add: 'Zur Gruppe hinzugefügt: {names}.',
       remove: 'Aus der Gruppe entfernt: {names}.',
     },
+    nonEarner: {
+      noxp: 'In der Gruppe, erhalten aber keine EP: {names}.',
+      earn: 'Erhalten wieder EP: {names}.',
+    },
+    nonEarnersSkipped: '{names} erhalten keine EP und wurden daher ausgelassen.',
   },
   warnings: {
     sandbox:
@@ -250,6 +270,8 @@ export default {
     partyLegacy:
       'Die Roll20-Gruppe ist eine Jumpgate-Funktion; in diesem Spiel führt der Mod eine eigene Gruppenliste.',
     nobodyToPay: 'Niemand ist in der Gruppe, daher werden {xp} EP für später aufbewahrt.',
+    negativeInstant:
+      'EP werden sofort ausgezahlt, daher gibt es keine Sitzungs-EP, von denen sie abgezogen werden könnten. Korrigiere einen Charakter mit give und einem negativen Betrag.',
     write: {
       zero: '{name}: Der Bogen kann von einem Mod nicht auf 0 EP gesetzt werden. Ändere es auf dem Bogen.',
       sandbox: '{name}: Dieser Bogen benötigt Mod sandbox v1.5, um die EP zu aktualisieren.',
@@ -302,6 +324,7 @@ export default {
       'Fügt die EP einer besiegten Kreatur hinzu (die Schaltfläche der Abfrage), optional mit einem anderen Betrag.',
     absent: 'Markiert die ausgewählten Charaktere für diese Sitzung als abwesend.',
     present: 'Markiert die ausgewählten Charaktere wieder als anwesend.',
+    noxp: 'Markiert die ausgewählten Charaktere als Charaktere ohne EP, etwa Vertraute, Haustiere, Reittiere und Gefolgsleute; earn lässt sie wieder EP erhalten.',
     share: 'Legt den Anteil der ausgewählten Charaktere fest (1 = voll).',
     exclude: 'Schließt Charaktere aus der Gruppe aus oder nimmt sie wieder auf.',
     undo: 'Nimmt die letzte noch nicht ausgezahlte Vergabe zurück.',
@@ -366,6 +389,7 @@ export default {
         'Gruppe hinzufügen und Gruppe entfernen haken Party Member für die ausgewählten Charaktere an oder ab.',
         'Ausschließen nimmt einen Charakter dauerhaft aus der Gruppe; Einschließen holt ihn zurück.',
         'Ein Charakter, der von mehreren Spielern gesteuert wird, zählt nur einmal.',
+        'Keine EP behält einen Vertrauten, ein Haustier, ein Reittier oder einen Gefolgsmann in der Gruppe, gibt ihm aber keine EP: Er erhält keinen Anteil und keinen Bonus, und seine Niederlage zählt nie als die einer Kreatur. Erhält EP macht das rückgängig.',
       ],
     },
     splitting: {
@@ -450,8 +474,9 @@ export default {
     languages: {
       heading: 'Sprachen',
       body: 'Wähle mit !lazyxp lang eine Sprache. Chatkarten und Handouts ändern sich sofort.',
-      colLanguage: 'Sprache',
-      colNative: 'Name',
+      switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
+      colName: 'Sprache',
+      colNative: 'Eigenname',
       colCode: 'Code',
     },
     credits: {

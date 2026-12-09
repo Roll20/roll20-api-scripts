@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience er klar.',
     help: 'LazyExperience Hjælp',
     settings: 'LazyExperience Indstillinger',
     status: 'LazyExperience Status',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} bonus)',
     levelTag: 'Niveau {level}',
     shareTag: 'Andel {share}',
+    nonEarnerTag: '(ingen XP)',
+    nonEarners: 'Ingen XP: {names}',
     rosterSource: 'Gruppe fra',
     excluded: 'Udeladt',
     blank: '(tom)',
+    groupGeneral: 'Generelt',
     groupXp: 'Erfaring',
     groupParty: 'Gruppe',
     groupKills: 'Besejrede væsener',
@@ -55,6 +57,8 @@ export default {
     present: 'Til stede',
     share: 'Andel',
     exclude: 'Udelad',
+    noXp: 'Ingen XP',
+    earnXp: 'Får XP',
     include: 'Tag med',
     partyAdd: 'Tilføj valgte til gruppen',
     partyRemove: 'Fjern valgte',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Andet beløb',
     ignore: 'Ignorer',
     trackPlan: 'Blandet',
+    hideReady: 'Skjul ved start',
   },
   prompts: {
     xp: 'XP',
@@ -174,6 +179,17 @@ export default {
       label: 'Egen niveautabel',
       desc: 'XP, der skal til for hvert niveau, fra niveau 1, fx 0,300,900,2700. Tom slår niveaumeddelelser fra for egne ark.',
     },
+    showReadyMessage: {
+      label: 'Vis klar-beskeden ved start',
+      desc: 'Hvisk et kort med knapperne Menu, Hjælp og Indstillinger til spillederen, hver gang Mod startes. Fra som standard.',
+    },
+  },
+  welcome: {
+    body: 'Tak, fordi du installerede {name}. Åbn gruppekortet for at se, hvem der deler XP, og brug så menuen under spillet.',
+  },
+  ready: {
+    body: '{name} er klar.',
+    hint: 'Slå »{setting}« til i indstillingerne for at se et klar-kort, hver gang Mod startes.',
   },
   roster: {
     explain: {
@@ -221,7 +237,6 @@ export default {
   awardKinds: { pool: 'Sessionens XP', bonus: 'Bonus-XP', give: 'Givet XP' },
   messages: {
     saved: 'Gemt.',
-    commands: 'Kommandoer: {commands}',
     aliasTaken: '{alias} er overladt til {mods}. Brug !lazyxp.',
     migrated:
       'Dine indstillinger, sessions-XP og ekstra XP fra LazyExperience 0.1 er blevet overført.',
@@ -242,6 +257,11 @@ export default {
       add: 'Tilføjet til gruppen: {names}.',
       remove: 'Fjernet fra gruppen: {names}.',
     },
+    nonEarner: {
+      noxp: 'I gruppen, men får ingen XP: {names}.',
+      earn: 'Får XP igen: {names}.',
+    },
+    nonEarnersSkipped: '{names} får ingen XP, så de blev udeladt.',
   },
   warnings: {
     sandbox:
@@ -249,6 +269,8 @@ export default {
     partyLegacy:
       'Roll20-gruppen er en Jumpgate-funktion; i dette spil har moddet sin egen gruppeliste.',
     nobodyToPay: 'Ingen er med i gruppen, så {xp} XP gemmes til senere.',
+    negativeInstant:
+      'XP udbetales med det samme, så der er ingen sessions-XP at trække det fra. Brug give med et negativt beløb for at rette en karakter.',
     write: {
       zero: '{name}: arket kan ikke sættes til 0 XP fra et Mod. Ret det på arket.',
       sandbox: '{name}: dette ark kræver Mod sandbox v1.5 for at opdatere XP.',
@@ -299,6 +321,7 @@ export default {
       'Tilføj et besejret væsens XP (knappen i spørgsmålet), eventuelt med et andet beløb.',
     absent: 'Markér de valgte karakterer som fraværende i denne session.',
     present: 'Markér de valgte karakterer som til stede igen.',
+    noxp: 'Markér de valgte karakterer som nogen, der ikke får XP, fx familiarer, kæledyr, ridedyr og følgere; earn får dem til at optjene XP igen.',
     share: 'Angiv de valgte karakterers andel (1 = hel).',
     exclude: 'Udelad karakterer fra gruppen, eller tag dem med igen.',
     undo: 'Tag den seneste tildeling tilbage, som ikke er udbetalt.',
@@ -363,6 +386,7 @@ export default {
         'Gruppe tilføj og Gruppe fjern sætter eller fjerner kryds i Party Member for de valgte karakterer.',
         'Udelad tager en karakter ud af gruppen for godt; Tag med sætter den tilbage.',
         'En karakter, der styres af flere spillere, tæller én gang.',
+        'Ingen XP holder en familiar, et kæledyr, et ridedyr eller en følger i gruppen, men giver den ingen XP: den tager ingen andel, får ingen bonus, og dens nederlag tælles aldrig som et væsens. Får XP fortryder det.',
       ],
     },
     splitting: {
@@ -446,8 +470,9 @@ export default {
     languages: {
       heading: 'Sprog',
       body: 'Vælg sprog med !lazyxp lang. Chatkort og handouts skifter med det samme.',
-      colLanguage: 'Sprog',
-      colNative: 'Navn',
+      switch: 'Klik på en kode for at skifte til det sprog.',
+      colName: 'Sprog',
+      colNative: 'Lokalt navn',
       colCode: 'Kode',
     },
     credits: {

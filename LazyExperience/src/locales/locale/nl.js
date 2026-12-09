@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience is klaar.',
     help: 'LazyExperience-help',
     settings: 'LazyExperience-instellingen',
     status: 'LazyExperience-status',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} bonus)',
     levelTag: 'Niveau {level}',
     shareTag: 'Aandeel {share}',
+    nonEarnerTag: '(geen XP)',
+    nonEarners: 'Geen XP: {names}',
     rosterSource: 'Groep uit',
     excluded: 'Uitgesloten',
     blank: '(leeg)',
+    groupGeneral: 'Algemeen',
     groupXp: 'Ervaring',
     groupParty: 'Groep',
     groupKills: 'Verslagen wezens',
@@ -55,6 +57,8 @@ export default {
     present: 'Aanwezig',
     share: 'Aandeel',
     exclude: 'Uitsluiten',
+    noXp: 'Geen XP',
+    earnXp: 'Krijgt XP',
     include: 'Opnemen',
     partyAdd: 'Selectie aan groep toevoegen',
     partyRemove: 'Selectie verwijderen',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Ander bedrag',
     ignore: 'Negeren',
     trackPlan: 'Gemengd',
+    hideReady: 'Verbergen bij laden',
   },
   prompts: {
     xp: 'XP',
@@ -174,6 +179,17 @@ export default {
       label: 'Eigen niveautabel',
       desc: 'XP die nodig is voor elk niveau, vanaf niveau 1, zoals 0,300,900,2700. Leeg laten schakelt niveaumeldingen uit voor custom sheets.',
     },
+    showReadyMessage: {
+      label: 'Toon het startbericht bij laden',
+      desc: 'Fluister de SL telkens als de Mod start een kaart met de knoppen Menu, Help en Instellingen. Standaard uit.',
+    },
+  },
+  welcome: {
+    body: 'Bedankt voor het installeren van {name}. Open de groepskaart om te controleren wie de XP deelt, en gebruik tijdens het spel het menu.',
+  },
+  ready: {
+    body: '{name} is klaar.',
+    hint: 'Zet ‘{setting}’ aan in de instellingen om telkens als de Mod start een startkaart te zien.',
   },
   roster: {
     explain: {
@@ -221,7 +237,6 @@ export default {
   awardKinds: { pool: 'Sessie-XP', bonus: 'Bonus-XP', give: 'Gegeven XP' },
   messages: {
     saved: 'Opgeslagen.',
-    commands: 'Commando’s: {commands}',
     aliasTaken: '{alias} is in gebruik door {mods}. Gebruik !lazyxp.',
     migrated: 'Je instellingen, sessie-XP en extra XP van LazyExperience 0.1 zijn overgenomen.',
     handouts: 'De handouts Help, Command Deck en Session Log zijn opnieuw opgebouwd.',
@@ -241,6 +256,11 @@ export default {
       add: 'Aan de groep toegevoegd: {names}.',
       remove: 'Uit de groep gehaald: {names}.',
     },
+    nonEarner: {
+      noxp: 'In de groep, maar krijgen geen XP: {names}.',
+      earn: 'Krijgen weer XP: {names}.',
+    },
+    nonEarnersSkipped: '{names} krijgen geen XP en zijn dus overgeslagen.',
   },
   warnings: {
     sandbox:
@@ -248,6 +268,8 @@ export default {
     partyLegacy:
       'De Roll20-groep is een Jumpgate-functie; in dit spel houdt de mod een eigen groepslijst bij.',
     nobodyToPay: 'Er zit niemand in de groep, dus {xp} XP wordt bewaard voor later.',
+    negativeInstant:
+      'XP wordt meteen uitbetaald, dus er is geen sessie-XP om het van af te halen. Gebruik give met een negatief bedrag om een personage te corrigeren.',
     write: {
       zero: '{name}: de sheet kan vanuit een Mod niet op 0 XP worden gezet. Pas het op de sheet aan.',
       sandbox: '{name}: deze sheet heeft Mod sandbox v1.5 nodig om XP bij te werken.',
@@ -298,6 +320,7 @@ export default {
       'Voeg de XP van een verslagen wezen toe (de knop van de melding), eventueel met een ander bedrag.',
     absent: 'Markeer de geselecteerde personages als afwezig voor deze sessie.',
     present: 'Markeer de geselecteerde personages weer als aanwezig.',
+    noxp: 'Markeer de geselecteerde personages als personages die geen XP krijgen, zoals familiars, huisdieren, rijdieren en volgelingen; earn laat ze weer XP krijgen.',
     share: 'Stel het aandeel van de geselecteerde personages in (1 = volledig).',
     exclude: 'Sluit personages uit de groep uit, of neem ze weer op.',
     undo: 'Neem de laatste toekenning terug die nog niet is uitbetaald.',
@@ -362,6 +385,7 @@ export default {
         'Aan groep toevoegen en Uit groep halen vinken Party Member aan of uit voor de geselecteerde personages.',
         'Uitsluiten haalt een personage definitief uit de groep; Opnemen zet het terug.',
         'Een personage dat door meerdere spelers wordt bestuurd, telt één keer.',
+        'Geen XP houdt een familiar, huisdier, rijdier of volgeling in de groep maar geeft het geen XP: het krijgt geen aandeel en geen bonus, en zijn nederlaag telt nooit als die van een wezen. Krijgt XP maakt dit ongedaan.',
       ],
     },
     splitting: {
@@ -445,8 +469,9 @@ export default {
     languages: {
       heading: 'Talen',
       body: 'Kies een taal met !lazyxp lang. Chatkaarten en handouts veranderen meteen.',
-      colLanguage: 'Taal',
-      colNative: 'Naam',
+      switch: 'Klik op een code om naar die taal over te schakelen.',
+      colName: 'Taal',
+      colNative: 'Eigen naam',
       colCode: 'Code',
     },
     credits: {

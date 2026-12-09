@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience is gereed.',
     help: 'LazyExperience Hulp',
     settings: 'LazyExperience Instellings',
     status: 'LazyExperience Status',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} bonus)',
     levelTag: 'Vlak {level}',
     shareTag: 'Aandeel {share}',
+    nonEarnerTag: '(geen XP)',
+    nonEarners: 'Geen XP: {names}',
     rosterSource: 'Groep vanaf',
     excluded: 'Uitgelaat',
     blank: '(leeg)',
+    groupGeneral: 'Algemeen',
     groupXp: 'Ervaring',
     groupParty: 'Groep',
     groupKills: 'Verslane wesens',
@@ -55,6 +57,8 @@ export default {
     present: 'Teenwoordig',
     share: 'Aandeel',
     exclude: 'Laat uit',
+    noXp: 'Geen XP',
+    earnXp: 'Verdien XP',
     include: 'Sluit in',
     partyAdd: 'Voeg gekiesde by groep',
     partyRemove: 'Verwyder gekiesde',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Ander hoeveelheid',
     ignore: 'Ignoreer',
     trackPlan: 'Gemeng',
+    hideReady: 'Versteek by laai',
   },
   prompts: {
     xp: 'XP',
@@ -171,6 +176,17 @@ export default {
       label: 'Eie vlaktabel',
       desc: 'XP benodig vir elke vlak, vanaf vlak 1, soos 0,300,900,2700. Leeg skakel vlakstygingkennisgewings af vir eie blaaie.',
     },
+    showReadyMessage: {
+      label: 'Wys die gereed-boodskap by laai',
+      desc: "Fluister die speleier 'n kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die Mod begin. By verstek af.",
+    },
+  },
+  welcome: {
+    body: 'Dankie dat jy {name} geïnstalleer het. Maak die groepkaart oop om te sien wie die XP deel, en gebruik dan die kieslys tydens die spel.',
+  },
+  ready: {
+    body: '{name} is gereed.',
+    hint: "Skakel “{setting}” in die instellings aan om elke keer as die Mod begin 'n gereed-kaart te sien.",
   },
   roster: {
     explain: {
@@ -218,7 +234,6 @@ export default {
   awardKinds: { pool: 'Sessie-XP', bonus: 'Bonus-XP', give: 'XP gegee' },
   messages: {
     saved: 'Gestoor.',
-    commands: 'Bevele: {commands}',
     aliasTaken: '{alias} word aan {mods} oorgelaat. Gebruik !lazyxp.',
     migrated: 'Jou LazyExperience 0.1-instellings, sessie-XP en ekstra XP is oorgedra.',
     handouts: 'Die Hulp-, Command Deck- en Sessielogboek-handouts is herbou.',
@@ -238,6 +253,11 @@ export default {
       add: 'By die groep gevoeg: {names}.',
       remove: 'Uit die groep verwyder: {names}.',
     },
+    nonEarner: {
+      noxp: 'In die groep, maar kry geen XP nie: {names}.',
+      earn: 'Verdien weer XP: {names}.',
+    },
+    nonEarnersSkipped: '{names} kry geen XP nie, so hulle is uitgelaat.',
   },
   warnings: {
     sandbox:
@@ -245,6 +265,8 @@ export default {
     partyLegacy:
       "Die Roll20-groep is 'n Jumpgate-kenmerk; in hierdie spel hou die mod sy eie groeplys.",
     nobodyToPay: 'Niemand is in die groep nie, so {xp} XP word vir later bewaar.',
+    negativeInstant:
+      "XP word dadelik uitbetaal, so daar is geen sessie-XP om dit van af te trek nie. Gebruik give met 'n negatiewe bedrag om 'n karakter reg te stel.",
     write: {
       zero: "{name}: die blad kan nie vanaf 'n Mod op 0 XP gestel word nie. Verander dit op die blad.",
       sandbox: '{name}: hierdie blad het Mod sandbox v1.5 nodig om XP op te dateer.',
@@ -295,6 +317,7 @@ export default {
       "Voeg 'n verslane wese se XP by (die knoppie van die vraag), opsioneel met 'n ander bedrag.",
     absent: 'Merk die gekiesde karakters as afwesig vir hierdie sessie.',
     present: 'Merk die gekiesde karakters weer as teenwoordig.',
+    noxp: 'Merk die gekiesde karakters as karakters wat geen XP kry nie, soos familiare, troeteldiere, rydiere en volgelinge; earn laat hulle weer XP verdien.',
     share: 'Stel die gekiesde karakters se aandeel (1 = volle).',
     exclude: 'Laat karakters uit die groep, of sluit hulle weer in.',
     undo: 'Neem die laaste toekenning terug wat nog nie uitbetaal is nie.',
@@ -359,6 +382,7 @@ export default {
         'Groep voeg by en Groep verwyder merk of ontmerk Party Member vir die gekiesde karakters.',
         "Laat uit haal 'n karakter vir goed uit die groep; Sluit in sit dit terug.",
         "'n Karakter wat deur verskeie spelers beheer word, tel een keer.",
+        "Geen XP hou 'n familiaar, troeteldier, rydier of volgeling in die groep, maar gee dit geen XP nie: dit neem geen aandeel nie, kry geen bonus nie, en sy nederlaag word nooit as dié van 'n wese getel nie. Verdien XP maak dit ongedaan.",
       ],
     },
     splitting: {
@@ -442,8 +466,9 @@ export default {
     languages: {
       heading: 'Tale',
       body: "Kies 'n taal met !lazyxp lang. Klets-kaarte en handouts verander dadelik.",
-      colLanguage: 'Taal',
-      colNative: 'Naam',
+      switch: "Klik op 'n kode om na daardie taal oor te skakel.",
+      colName: 'Taal',
+      colNative: 'Naam in eie taal',
       colCode: 'Kode',
     },
     credits: {

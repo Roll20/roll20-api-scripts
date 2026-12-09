@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience hazır.',
     help: 'LazyExperience Yardım',
     settings: 'LazyExperience Ayarları',
     status: 'LazyExperience Durumu',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} bonus)',
     levelTag: 'Seviye {level}',
     shareTag: 'Pay {share}',
+    nonEarnerTag: '(XP yok)',
+    nonEarners: 'XP yok: {names}',
     rosterSource: 'Grubun kaynağı',
     excluded: 'Dışarıda bırakılanlar',
     blank: '(boş)',
+    groupGeneral: 'Genel',
     groupXp: 'Deneyim',
     groupParty: 'Grup',
     groupKills: 'Yenilen yaratıklar',
@@ -55,6 +57,8 @@ export default {
     present: 'Var',
     share: 'Pay',
     exclude: 'Dışarıda Bırak',
+    noXp: 'XP Yok',
+    earnXp: 'XP Kazanır',
     include: 'Dahil Et',
     partyAdd: 'Seçilileri Gruba Ekle',
     partyRemove: 'Seçilileri Çıkar',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Başka Miktar',
     ignore: 'Yoksay',
     trackPlan: 'Karışık',
+    hideReady: 'Yüklemede Gizle',
   },
   prompts: {
     xp: 'XP',
@@ -176,6 +181,17 @@ export default {
       label: 'Özel seviye tablosu',
       desc: '1. seviyeden başlayarak her seviye için gereken XP, örneğin 0,300,900,2700. Boş bırakılırsa özel kâğıtlar için seviye atlama bildirimleri kapanır.',
     },
+    showReadyMessage: {
+      label: 'Yüklemede hazır mesajını göster',
+      desc: 'Mod her başladığında Oyun Yöneticisine Menü, Yardım ve Ayarlar düğmelerini içeren bir kart fısıldar. Varsayılan olarak kapalı.',
+    },
+  },
+  welcome: {
+    body: '{name} Mod’unu yüklediğin için teşekkürler. XP’yi kimlerin paylaştığını kontrol etmek için Grup kartını aç, sonra oyun sırasında menüyü kullan.',
+  },
+  ready: {
+    body: '{name} hazır.',
+    hint: 'Mod her başladığında hazır kartını görmek için ayarlarda “{setting}” seçeneğini aç.',
   },
   roster: {
     explain: {
@@ -223,7 +239,6 @@ export default {
   awardKinds: { pool: 'Oturum XP', bonus: 'Bonus XP', give: 'Verilen XP' },
   messages: {
     saved: 'Kaydedildi.',
-    commands: 'Komutlar: {commands}',
     aliasTaken: '{alias}, {mods} tarafından kullanılıyor. !lazyxp kullan.',
     migrated: 'LazyExperience 0.1 ayarların, oturum XP’n ve ek XP’n taşındı.',
     handouts: 'Yardım, Command Deck ve Oturum Günlüğü handout’ları yeniden oluşturuldu.',
@@ -243,12 +258,19 @@ export default {
       add: 'Gruba eklendi: {names}.',
       remove: 'Gruptan çıkarıldı: {names}.',
     },
+    nonEarner: {
+      noxp: 'Grupta ama XP kazanmıyor: {names}.',
+      earn: 'Yeniden XP kazanıyor: {names}.',
+    },
+    nonEarnersSkipped: '{names} XP kazanmadığı için dışarıda bırakıldı.',
   },
   warnings: {
     sandbox:
       'Bazı karakterler Beacon kâğıdı kullanıyor (D&D 2024 gibi); Mod sandbox bunu yalnızca v1.5’te okuyup yazabilir. Oyunun Mod ayarlarında sandbox v1.5’i seç.',
     partyLegacy: 'Roll20 grubu bir Jumpgate özelliğidir; bu oyunda mod kendi grup listesini tutar.',
     nobodyToPay: 'Grupta kimse yok, bu yüzden {xp} XP sonrası için saklanıyor.',
+    negativeInstant:
+      'XP hemen ödeniyor, bu yüzden düşülecek oturum XP’si yok. Bir karakteri düzeltmek için give komutunu negatif bir miktarla kullan.',
     write: {
       zero: '{name}: kâğıt bir Mod’dan 0 XP’ye ayarlanamaz. Kâğıt üzerinde değiştir.',
       sandbox: '{name}: bu kâğıdın XP’sini güncellemek için Mod sandbox v1.5 gerekir.',
@@ -299,6 +321,7 @@ export default {
       'Yenilen bir yaratığın XP’sini ekle (soru kartındaki düğme), isteğe bağlı olarak başka bir miktarla.',
     absent: 'Seçili karakterleri bu oturum için yok olarak işaretle.',
     present: 'Seçili karakterleri yeniden var olarak işaretle.',
+    noxp: 'Seçili karakterleri XP kazanmayan olarak işaretle; örneğin familiar’lar, evcil hayvanlar, binekler ve takipçiler. earn komutu onların yeniden XP kazanmasını sağlar.',
     share: 'Seçili karakterlerin payını ayarla (1 = tam).',
     exclude: 'Karakterleri gruptan dışarıda bırak veya yeniden dahil et.',
     undo: 'Henüz ödenmemiş son ödülü geri al.',
@@ -365,6 +388,7 @@ export default {
         'Gruba ekle ve Gruptan çıkar, seçili karakterler için Party Member’ı işaretler veya işaretini kaldırır.',
         'Dışarıda Bırak bir karakteri gruptan kalıcı olarak çıkarır; Dahil Et geri koyar.',
         'Birden fazla oyuncunun kontrol ettiği karakter bir kez sayılır.',
+        'XP Yok, bir familiar’ı, evcil hayvanı, bineği veya takipçiyi grupta tutar ama ona XP vermez: pay almaz, bonus almaz ve yenilmesi asla bir yaratığın yenilmesi olarak sayılmaz. XP Kazanır bunu geri alır.',
       ],
     },
     splitting: {
@@ -448,8 +472,9 @@ export default {
     languages: {
       heading: 'Diller',
       body: '!lazyxp lang ile dil seç. Sohbet kartları ve handout’lar hemen değişir.',
-      colLanguage: 'Dil',
-      colNative: 'Ad',
+      switch: 'O dile geçmek için bir koda tıkla.',
+      colName: 'Dil',
+      colNative: 'Yerel ad',
       colCode: 'Kod',
     },
     credits: {

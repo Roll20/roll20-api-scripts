@@ -5,7 +5,7 @@
  * Name: LazyExperience
  * Script: LazyExperience.js
  * Version: 1.2.0
- * Built: 2026-12-09T06:29:09.309Z
+ * Built: 2026-12-09T06:44:54.593Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const LazyExperienceMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T06:29:09.309Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T06:44:54.593Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -811,7 +811,6 @@ const LazyExperienceMod = (() => {
 
   var localeAf = {
     titles: {
-      ready: 'LazyExperience is gereed.',
       help: 'LazyExperience Hulp',
       settings: 'LazyExperience Instellings',
       status: 'LazyExperience Status',
@@ -840,9 +839,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} bonus)',
       levelTag: 'Vlak {level}',
       shareTag: 'Aandeel {share}',
+      nonEarnerTag: '(geen XP)',
+      nonEarners: 'Geen XP: {names}',
       rosterSource: 'Groep vanaf',
       excluded: 'Uitgelaat',
       blank: '(leeg)',
+      groupGeneral: 'Algemeen',
       groupXp: 'Ervaring',
       groupParty: 'Groep',
       groupKills: 'Verslane wesens',
@@ -866,6 +868,8 @@ const LazyExperienceMod = (() => {
       present: 'Teenwoordig',
       share: 'Aandeel',
       exclude: 'Laat uit',
+      noXp: 'Geen XP',
+      earnXp: 'Verdien XP',
       include: 'Sluit in',
       partyAdd: 'Voeg gekiesde by groep',
       partyRemove: 'Verwyder gekiesde',
@@ -873,6 +877,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Ander hoeveelheid',
       ignore: 'Ignoreer',
       trackPlan: 'Gemeng',
+      hideReady: 'Versteek by laai',
     },
     prompts: {
       xp: 'XP',
@@ -987,6 +992,17 @@ const LazyExperienceMod = (() => {
         label: 'Eie vlaktabel',
         desc: 'XP benodig vir elke vlak, vanaf vlak 1, soos 0,300,900,2700. Leeg skakel vlakstygingkennisgewings af vir eie blaaie.',
       },
+      showReadyMessage: {
+        label: 'Wys die gereed-boodskap by laai',
+        desc: "Fluister die speleier 'n kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die Mod begin. By verstek af.",
+      },
+    },
+    welcome: {
+      body: 'Dankie dat jy {name} geïnstalleer het. Maak die groepkaart oop om te sien wie die XP deel, en gebruik dan die kieslys tydens die spel.',
+    },
+    ready: {
+      body: '{name} is gereed.',
+      hint: "Skakel “{setting}” in die instellings aan om elke keer as die Mod begin 'n gereed-kaart te sien.",
     },
     roster: {
       explain: {
@@ -1035,7 +1051,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'Sessie-XP', bonus: 'Bonus-XP', give: 'XP gegee' },
     messages: {
       saved: 'Gestoor.',
-      commands: 'Bevele: {commands}',
       aliasTaken: '{alias} word aan {mods} oorgelaat. Gebruik !lazyxp.',
       migrated: 'Jou LazyExperience 0.1-instellings, sessie-XP en ekstra XP is oorgedra.',
       handouts: 'Die Hulp-, Command Deck- en Sessielogboek-handouts is herbou.',
@@ -1055,6 +1070,11 @@ const LazyExperienceMod = (() => {
         add: 'By die groep gevoeg: {names}.',
         remove: 'Uit die groep verwyder: {names}.',
       },
+      nonEarner: {
+        noxp: 'In die groep, maar kry geen XP nie: {names}.',
+        earn: 'Verdien weer XP: {names}.',
+      },
+      nonEarnersSkipped: '{names} kry geen XP nie, so hulle is uitgelaat.',
     },
     warnings: {
       sandbox:
@@ -1062,6 +1082,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         "Die Roll20-groep is 'n Jumpgate-kenmerk; in hierdie spel hou die mod sy eie groeplys.",
       nobodyToPay: 'Niemand is in die groep nie, so {xp} XP word vir later bewaar.',
+      negativeInstant:
+        "XP word dadelik uitbetaal, so daar is geen sessie-XP om dit van af te trek nie. Gebruik give met 'n negatiewe bedrag om 'n karakter reg te stel.",
       write: {
         zero: "{name}: die blad kan nie vanaf 'n Mod op 0 XP gestel word nie. Verander dit op die blad.",
         sandbox: '{name}: hierdie blad het Mod sandbox v1.5 nodig om XP op te dateer.',
@@ -1112,6 +1134,7 @@ const LazyExperienceMod = (() => {
         "Voeg 'n verslane wese se XP by (die knoppie van die vraag), opsioneel met 'n ander bedrag.",
       absent: 'Merk die gekiesde karakters as afwesig vir hierdie sessie.',
       present: 'Merk die gekiesde karakters weer as teenwoordig.',
+      noxp: 'Merk die gekiesde karakters as karakters wat geen XP kry nie, soos familiare, troeteldiere, rydiere en volgelinge; earn laat hulle weer XP verdien.',
       share: 'Stel die gekiesde karakters se aandeel (1 = volle).',
       exclude: 'Laat karakters uit die groep, of sluit hulle weer in.',
       undo: 'Neem die laaste toekenning terug wat nog nie uitbetaal is nie.',
@@ -1176,6 +1199,7 @@ const LazyExperienceMod = (() => {
           'Groep voeg by en Groep verwyder merk of ontmerk Party Member vir die gekiesde karakters.',
           "Laat uit haal 'n karakter vir goed uit die groep; Sluit in sit dit terug.",
           "'n Karakter wat deur verskeie spelers beheer word, tel een keer.",
+          "Geen XP hou 'n familiaar, troeteldier, rydier of volgeling in die groep, maar gee dit geen XP nie: dit neem geen aandeel nie, kry geen bonus nie, en sy nederlaag word nooit as dié van 'n wese getel nie. Verdien XP maak dit ongedaan.",
         ],
       },
       splitting: {
@@ -1260,8 +1284,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Tale',
         body: "Kies 'n taal met !lazyxp lang. Klets-kaarte en handouts verander dadelik.",
-        colLanguage: 'Taal',
-        colNative: 'Naam',
+        switch: "Klik op 'n kode om na daardie taal oor te skakel.",
+        colName: 'Taal',
+        colNative: 'Naam in eie taal',
         colCode: 'Kode',
       },
       credits: {
@@ -1275,7 +1300,6 @@ const LazyExperienceMod = (() => {
 
   var localeCa = {
     titles: {
-      ready: 'LazyExperience està a punt.',
       help: 'Ajuda de LazyExperience',
       settings: 'Configuració de LazyExperience',
       status: 'Estat de LazyExperience',
@@ -1304,9 +1328,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} de bonificació)',
       levelTag: 'Nivell {level}',
       shareTag: 'Part {share}',
+      nonEarnerTag: '(sense XP)',
+      nonEarners: 'Sense XP: {names}',
       rosterSource: 'Grup de',
       excluded: 'Exclosos',
       blank: '(buit)',
+      groupGeneral: 'General',
       groupXp: 'Experiència',
       groupParty: 'Grup',
       groupKills: 'Criatures derrotades',
@@ -1330,6 +1357,8 @@ const LazyExperienceMod = (() => {
       present: 'Present',
       share: 'Part',
       exclude: 'Exclou',
+      noXp: 'Sense XP',
+      earnXp: 'Guanya XP',
       include: 'Inclou',
       partyAdd: 'Afegeix els seleccionats al grup',
       partyRemove: 'Treu els seleccionats',
@@ -1337,6 +1366,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Una altra quantitat',
       ignore: 'Ignora',
       trackPlan: 'Mixta',
+      hideReady: 'Amaga en carregar',
     },
     prompts: {
       xp: 'XP',
@@ -1457,6 +1487,17 @@ const LazyExperienceMod = (() => {
         label: 'Taula de nivells personalitzada',
         desc: 'XP necessari per a cada nivell, des del nivell 1, com ara 0,300,900,2700. Si es deixa en blanc, es desactiven els avisos de nivell per a les fitxes custom.',
       },
+      showReadyMessage: {
+        label: "Mostra el missatge d'inici en carregar",
+        desc: "Xiuxiueja al DJ una targeta amb els botons Menú, Ajuda i Configuració cada vegada que el Mod s'inicia. Desactivat per defecte.",
+      },
+    },
+    welcome: {
+      body: "Gràcies per instal·lar {name}. Obre la targeta del grup per comprovar qui comparteix l'XP i després fes servir el menú durant la partida.",
+    },
+    ready: {
+      body: '{name} està a punt.',
+      hint: "Activa «{setting}» a la configuració per veure una targeta d'inici cada vegada que el Mod s'iniciï.",
     },
     roster: {
       explain: {
@@ -1504,7 +1545,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'XP de la sessió', bonus: 'XP de bonificació', give: 'XP donat' },
     messages: {
       saved: 'Desat.',
-      commands: 'Ordres: {commands}',
       aliasTaken: '{alias} el fa servir {mods}. Fes servir !lazyxp.',
       migrated:
         "S'han recuperat la configuració, l'XP de la sessió i l'XP addicional del teu LazyExperience 0.1.",
@@ -1525,6 +1565,11 @@ const LazyExperienceMod = (() => {
         add: 'Afegits al grup: {names}.',
         remove: 'Retirats del grup: {names}.',
       },
+      nonEarner: {
+        noxp: 'Al grup, però sense guanyar XP: {names}.',
+        earn: 'Tornen a guanyar XP: {names}.',
+      },
+      nonEarnersSkipped: "{names} no guanyen XP, així que s'han deixat fora.",
     },
     warnings: {
       sandbox:
@@ -1532,6 +1577,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'El grup de Roll20 és una funció de Jumpgate; en aquesta partida el mod manté la seva pròpia llista de grup.',
       nobodyToPay: 'No hi ha ningú al grup, així que {xp} XP es guarden per a més endavant.',
+      negativeInstant:
+        "L'XP es paga a l'acte, així que no hi ha XP de la sessió d'on treure'l. Fes servir give amb una quantitat negativa per corregir un personatge.",
       write: {
         zero: '{name}: un Mod no pot posar la fitxa a 0 XP. Canvia-ho a la fitxa.',
         sandbox: "{name}: aquesta fitxa necessita el Mod sandbox v1.5 per actualitzar l'XP.",
@@ -1583,6 +1630,7 @@ const LazyExperienceMod = (() => {
         "Afegeix l'XP d'una criatura derrotada (el botó de l'avís), opcionalment amb una altra quantitat.",
       absent: 'Marca els personatges seleccionats com a absents en aquesta sessió.',
       present: 'Torna a marcar els personatges seleccionats com a presents.',
+      noxp: 'Marca els personatges seleccionats com a personatges que no guanyen XP, com ara familiars, mascotes, muntures i seguidors; earn fa que tornin a guanyar XP.',
       share: 'Defineix la part dels personatges seleccionats (1 = completa).',
       exclude: "Exclou personatges del grup, o torna a incloure'ls.",
       undo: "Desfà l'últim premi que encara no s'ha pagat.",
@@ -1648,6 +1696,7 @@ const LazyExperienceMod = (() => {
           'Afegeix al grup i Treu del grup marquen o desmarquen Party Member als personatges seleccionats.',
           'Exclou treu un personatge del grup definitivament; Inclou el hi torna a posar.',
           'Un personatge controlat per diversos jugadors compta una sola vegada.',
+          "Sense XP manté un familiar, una mascota, una muntura o un seguidor al grup però no li dona XP: no ocupa cap part, no rep bonificació i la seva derrota mai no compta com la d'una criatura. Guanya XP ho desfà.",
         ],
       },
       splitting: {
@@ -1732,8 +1781,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Llengües',
         body: "Tria una llengua amb !lazyxp lang. Les targetes del xat i els handouts canvien a l'acte.",
-        colLanguage: 'Llengua',
-        colNative: 'Nom',
+        switch: 'Fes clic en un codi per canviar a aquesta llengua.',
+        colName: 'Llengua',
+        colNative: 'Nom propi',
         colCode: 'Codi',
       },
       credits: {
@@ -1747,7 +1797,6 @@ const LazyExperienceMod = (() => {
 
   var localeZhTW = {
     titles: {
-      ready: 'LazyExperience 已就緒。',
       help: 'LazyExperience 說明',
       settings: 'LazyExperience 設定',
       status: 'LazyExperience 狀態',
@@ -1776,9 +1825,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} 額外)',
       levelTag: '等級 {level}',
       shareTag: '份數 {share}',
+      nonEarnerTag: '(不獲得 XP)',
+      nonEarners: '不獲得 XP:{names}',
       rosterSource: '隊伍來源',
       excluded: '已排除',
       blank: '(空白)',
+      groupGeneral: '一般',
       groupXp: '經驗值',
       groupParty: '隊伍',
       groupKills: '已擊敗的生物',
@@ -1802,6 +1854,8 @@ const LazyExperienceMod = (() => {
       present: '出席',
       share: '份數',
       exclude: '排除',
+      noXp: '不獲得 XP',
+      earnXp: '獲得 XP',
       include: '納入',
       partyAdd: '將已選取者加入隊伍',
       partyRemove: '移除已選取者',
@@ -1809,6 +1863,7 @@ const LazyExperienceMod = (() => {
       otherXp: '其他數值',
       ignore: '忽略',
       trackPlan: '混合',
+      hideReady: '載入時隱藏',
     },
     prompts: {
       xp: 'XP',
@@ -1918,6 +1973,17 @@ const LazyExperienceMod = (() => {
         label: '自訂等級表',
         desc: '從 1 級開始,每個等級所需的 XP,例如 0,300,900,2700。留空則會關閉自訂角色卡的升級通知。',
       },
+      showReadyMessage: {
+        label: '載入時顯示就緒訊息',
+        desc: '每次 Mod 啟動時,向 GM 密語一張附有選單、說明與設定按鈕的卡片。預設為關閉。',
+      },
+    },
+    welcome: {
+      body: '感謝安裝 {name}。請開啟隊伍卡片確認哪些人分享 XP,之後在遊戲中使用選單。',
+    },
+    ready: {
+      body: '{name} 已就緒。',
+      hint: '在設定中開啟「{setting}」,即可在每次 Mod 啟動時看到就緒卡片。',
     },
     roster: {
       explain: {
@@ -1964,7 +2030,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: '場次 XP', bonus: '額外 XP', give: '已給予的 XP' },
     messages: {
       saved: '已儲存。',
-      commands: '指令:{commands}',
       aliasTaken: '{alias} 已由 {mods} 使用。請改用 !lazyxp。',
       migrated: '已帶入你的 LazyExperience 0.1 設定、場次 XP 與額外 XP。',
       handouts: '說明、指令面板與場次紀錄講義已重新建立。',
@@ -1983,12 +2048,18 @@ const LazyExperienceMod = (() => {
         add: '已加入隊伍:{names}。',
         remove: '已移出隊伍:{names}。',
       },
+      nonEarner: {
+        noxp: '在隊伍中,但不獲得 XP:{names}。',
+        earn: '重新獲得 XP:{names}。',
+      },
+      nonEarnersSkipped: '{names} 不獲得 XP,因此已略過。',
     },
     warnings: {
       sandbox:
         '部分角色使用 Beacon 角色卡(例如 D&D 2024),Mod sandbox 只有在 v1.5 才能讀寫。請在遊戲的 Mod 設定中選擇 sandbox v1.5。',
       partyLegacy: 'Roll20 隊伍是 Jumpgate 的功能;在這個遊戲中,Mod 會自行維護隊伍清單。',
       nobodyToPay: '隊伍中沒有人,因此 {xp} XP 會保留到之後。',
+      negativeInstant: 'XP 會立即發放,因此沒有場次 XP 可供扣除。請使用 give 搭配負數來修正角色。',
       write: {
         zero: '{name}:Mod 無法把角色卡設為 0 XP。請在角色卡上自行修改。',
         sandbox: '{name}:這張角色卡需要 Mod sandbox v1.5 才能更新 XP。',
@@ -2037,6 +2108,7 @@ const LazyExperienceMod = (() => {
       killConfirm: '新增已擊敗生物的 XP(提示訊息上的按鈕),也可改用其他數值。',
       absent: '將選取的角色標記為本場次缺席。',
       present: '將選取的角色重新標記為出席。',
+      noxp: '將選取的角色標記為不獲得 XP,例如魔寵、寵物、坐騎與追隨者;earn 會讓他們重新獲得 XP。',
       share: '設定選取角色的份數(1 = 全額)。',
       exclude: '將角色排除在隊伍之外,或重新納入。',
       undo: '收回最後一筆尚未發放的獎勵。',
@@ -2100,6 +2172,7 @@ const LazyExperienceMod = (() => {
           '加入隊伍與移出隊伍會為選取的角色勾選或取消勾選隊伍成員。',
           '「排除」會讓角色長期退出隊伍;「納入」則將其放回。',
           '由多位玩家控制的角色只算一次。',
+          '「不獲得 XP」會讓魔寵、寵物、坐騎或追隨者留在隊伍中,但不給予 XP:不分得份數、不獲得額外 XP,而且其被擊敗時永遠不會算作擊敗生物。「獲得 XP」可復原此設定。',
         ],
       },
       splitting: {
@@ -2183,8 +2256,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: '語言',
         body: '用 !lazyxp lang 選擇語言。聊天卡片與講義會立即變更。',
-        colLanguage: '語言',
-        colNative: '名稱',
+        switch: '點選代碼即可切換為該語言。',
+        colName: '語言',
+        colNative: '原文名稱',
         colCode: '代碼',
       },
       credits: {
@@ -2198,7 +2272,6 @@ const LazyExperienceMod = (() => {
 
   var localeCs = {
     titles: {
-      ready: 'LazyExperience je připraven.',
       help: 'Nápověda LazyExperience',
       settings: 'Nastavení LazyExperience',
       status: 'Stav LazyExperience',
@@ -2227,9 +2300,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} bonus)',
       levelTag: 'Úroveň {level}',
       shareTag: 'Podíl {share}',
+      nonEarnerTag: '(bez XP)',
+      nonEarners: 'Bez XP: {names}',
       rosterSource: 'Družina z',
       excluded: 'Vynechaní',
       blank: '(prázdné)',
+      groupGeneral: 'Obecné',
       groupXp: 'Zkušenosti',
       groupParty: 'Družina',
       groupKills: 'Poražení tvorové',
@@ -2253,6 +2329,8 @@ const LazyExperienceMod = (() => {
       present: 'Přítomen',
       share: 'Podíl',
       exclude: 'Vynechat',
+      noXp: 'Bez XP',
+      earnXp: 'Získává XP',
       include: 'Zahrnout',
       partyAdd: 'Přidat vybrané do družiny',
       partyRemove: 'Odebrat vybrané',
@@ -2260,6 +2338,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Jiná hodnota',
       ignore: 'Ignorovat',
       trackPlan: 'Smíšený',
+      hideReady: 'Skrýt při načtení',
     },
     prompts: {
       xp: 'XP',
@@ -2369,6 +2448,17 @@ const LazyExperienceMod = (() => {
         label: 'Vlastní tabulka úrovní',
         desc: 'XP potřebné pro každou úroveň od úrovně 1, například 0,300,900,2700. Prázdné vypne oznámení o postupu pro vlastní karty.',
       },
+      showReadyMessage: {
+        label: 'Zobrazit zprávu o připravenosti při načtení',
+        desc: 'Při každém spuštění Modu pošle PJ šeptem kartu s tlačítky Menu, Nápověda a Nastavení. Ve výchozím stavu vypnuto.',
+      },
+    },
+    welcome: {
+      body: 'Díky za instalaci {name}. Otevři kartu družiny a zkontroluj, kdo se dělí o XP, a během hry pak používej menu.',
+    },
+    ready: {
+      body: '{name} je připraven.',
+      hint: 'Zapni v nastavení „{setting}“, abys při každém spuštění Modu viděl kartu o připravenosti.',
     },
     roster: {
       explain: {
@@ -2416,7 +2506,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'XP seance', bonus: 'Bonusové XP', give: 'Udělené XP' },
     messages: {
       saved: 'Uloženo.',
-      commands: 'Příkazy: {commands}',
       aliasTaken: '{alias} používá {mods}. Použij !lazyxp.',
       migrated: 'Nastavení, XP seance a dodatečné XP z LazyExperience 0.1 byly převzaty.',
       handouts: 'Handouty Nápověda, Command Deck a Záznam seancí byly znovu vytvořeny.',
@@ -2435,6 +2524,11 @@ const LazyExperienceMod = (() => {
         add: 'Přidáni do družiny: {names}.',
         remove: 'Odebráni z družiny: {names}.',
       },
+      nonEarner: {
+        noxp: 'V družině, ale bez zisku XP: {names}.',
+        earn: 'Opět získávají XP: {names}.',
+      },
+      nonEarnersSkipped: '{names} nezískávají XP, takže byli vynecháni.',
     },
     warnings: {
       sandbox:
@@ -2442,6 +2536,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'Družina Roll20 je funkce Jumpgate; v této hře si mod vede vlastní seznam družiny.',
       nobodyToPay: 'V družině nikdo není, takže {xp} XP zůstává na později.',
+      negativeInstant:
+        'XP se vyplácejí okamžitě, takže nejsou žádné XP seance, od kterých by se daly odečíst. Postavu oprav příkazem give se zápornou hodnotou.',
       write: {
         zero: '{name}: Mod nemůže nastavit kartu na 0 XP. Změň to na kartě.',
         sandbox: '{name}: tato karta potřebuje k aktualizaci XP Mod sandbox v1.5.',
@@ -2491,6 +2587,7 @@ const LazyExperienceMod = (() => {
       killConfirm: 'Přidá XP poraženého tvora (tlačítko z dotazu), volitelně s jinou hodnotou.',
       absent: 'Označí vybrané postavy jako nepřítomné v této seanci.',
       present: 'Označí vybrané postavy znovu jako přítomné.',
+      noxp: 'Označí vybrané postavy jako postavy bez zisku XP, například familiáry, mazlíčky, oře a následovníky; earn jim zisk XP vrátí.',
       share: 'Nastaví podíl vybraných postav (1 = plný).',
       exclude: 'Vynechá postavy z družiny, nebo je znovu zahrne.',
       undo: 'Vezme zpět poslední odměnu, která ještě nebyla vyplacena.',
@@ -2555,6 +2652,7 @@ const LazyExperienceMod = (() => {
           'Přidání do družiny a odebrání z družiny zaškrtne nebo odškrtne Party Member u vybraných postav.',
           'Vynechat odebere postavu z družiny natrvalo; Zahrnout ji vrátí.',
           'Postava ovládaná více hráči se počítá jednou.',
+          'Bez XP ponechá familiára, mazlíčka, oře nebo následovníka v družině, ale nedá mu žádné XP: nebere si podíl, nedostává bonus a jeho porážka se nikdy nepočítá jako porážka tvora. Získává XP to vrátí.',
         ],
       },
       splitting: {
@@ -2638,8 +2736,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Jazyky',
         body: 'Jazyk vybereš příkazem !lazyxp lang. Karty v chatu a handouty se změní okamžitě.',
-        colLanguage: 'Jazyk',
-        colNative: 'Název',
+        switch: 'Klepnutím na kód přepneš na daný jazyk.',
+        colName: 'Jazyk',
+        colNative: 'Vlastní název',
         colCode: 'Kód',
       },
       credits: {
@@ -2653,7 +2752,6 @@ const LazyExperienceMod = (() => {
 
   var localeDa = {
     titles: {
-      ready: 'LazyExperience er klar.',
       help: 'LazyExperience Hjælp',
       settings: 'LazyExperience Indstillinger',
       status: 'LazyExperience Status',
@@ -2682,9 +2780,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} bonus)',
       levelTag: 'Niveau {level}',
       shareTag: 'Andel {share}',
+      nonEarnerTag: '(ingen XP)',
+      nonEarners: 'Ingen XP: {names}',
       rosterSource: 'Gruppe fra',
       excluded: 'Udeladt',
       blank: '(tom)',
+      groupGeneral: 'Generelt',
       groupXp: 'Erfaring',
       groupParty: 'Gruppe',
       groupKills: 'Besejrede væsener',
@@ -2708,6 +2809,8 @@ const LazyExperienceMod = (() => {
       present: 'Til stede',
       share: 'Andel',
       exclude: 'Udelad',
+      noXp: 'Ingen XP',
+      earnXp: 'Får XP',
       include: 'Tag med',
       partyAdd: 'Tilføj valgte til gruppen',
       partyRemove: 'Fjern valgte',
@@ -2715,6 +2818,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Andet beløb',
       ignore: 'Ignorer',
       trackPlan: 'Blandet',
+      hideReady: 'Skjul ved start',
     },
     prompts: {
       xp: 'XP',
@@ -2827,6 +2931,17 @@ const LazyExperienceMod = (() => {
         label: 'Egen niveautabel',
         desc: 'XP, der skal til for hvert niveau, fra niveau 1, fx 0,300,900,2700. Tom slår niveaumeddelelser fra for egne ark.',
       },
+      showReadyMessage: {
+        label: 'Vis klar-beskeden ved start',
+        desc: 'Hvisk et kort med knapperne Menu, Hjælp og Indstillinger til spillederen, hver gang Mod startes. Fra som standard.',
+      },
+    },
+    welcome: {
+      body: 'Tak, fordi du installerede {name}. Åbn gruppekortet for at se, hvem der deler XP, og brug så menuen under spillet.',
+    },
+    ready: {
+      body: '{name} er klar.',
+      hint: 'Slå »{setting}« til i indstillingerne for at se et klar-kort, hver gang Mod startes.',
     },
     roster: {
       explain: {
@@ -2874,7 +2989,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'Sessionens XP', bonus: 'Bonus-XP', give: 'Givet XP' },
     messages: {
       saved: 'Gemt.',
-      commands: 'Kommandoer: {commands}',
       aliasTaken: '{alias} er overladt til {mods}. Brug !lazyxp.',
       migrated:
         'Dine indstillinger, sessions-XP og ekstra XP fra LazyExperience 0.1 er blevet overført.',
@@ -2895,6 +3009,11 @@ const LazyExperienceMod = (() => {
         add: 'Tilføjet til gruppen: {names}.',
         remove: 'Fjernet fra gruppen: {names}.',
       },
+      nonEarner: {
+        noxp: 'I gruppen, men får ingen XP: {names}.',
+        earn: 'Får XP igen: {names}.',
+      },
+      nonEarnersSkipped: '{names} får ingen XP, så de blev udeladt.',
     },
     warnings: {
       sandbox:
@@ -2902,6 +3021,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'Roll20-gruppen er en Jumpgate-funktion; i dette spil har moddet sin egen gruppeliste.',
       nobodyToPay: 'Ingen er med i gruppen, så {xp} XP gemmes til senere.',
+      negativeInstant:
+        'XP udbetales med det samme, så der er ingen sessions-XP at trække det fra. Brug give med et negativt beløb for at rette en karakter.',
       write: {
         zero: '{name}: arket kan ikke sættes til 0 XP fra et Mod. Ret det på arket.',
         sandbox: '{name}: dette ark kræver Mod sandbox v1.5 for at opdatere XP.',
@@ -2952,6 +3073,7 @@ const LazyExperienceMod = (() => {
         'Tilføj et besejret væsens XP (knappen i spørgsmålet), eventuelt med et andet beløb.',
       absent: 'Markér de valgte karakterer som fraværende i denne session.',
       present: 'Markér de valgte karakterer som til stede igen.',
+      noxp: 'Markér de valgte karakterer som nogen, der ikke får XP, fx familiarer, kæledyr, ridedyr og følgere; earn får dem til at optjene XP igen.',
       share: 'Angiv de valgte karakterers andel (1 = hel).',
       exclude: 'Udelad karakterer fra gruppen, eller tag dem med igen.',
       undo: 'Tag den seneste tildeling tilbage, som ikke er udbetalt.',
@@ -3016,6 +3138,7 @@ const LazyExperienceMod = (() => {
           'Gruppe tilføj og Gruppe fjern sætter eller fjerner kryds i Party Member for de valgte karakterer.',
           'Udelad tager en karakter ud af gruppen for godt; Tag med sætter den tilbage.',
           'En karakter, der styres af flere spillere, tæller én gang.',
+          'Ingen XP holder en familiar, et kæledyr, et ridedyr eller en følger i gruppen, men giver den ingen XP: den tager ingen andel, får ingen bonus, og dens nederlag tælles aldrig som et væsens. Får XP fortryder det.',
         ],
       },
       splitting: {
@@ -3099,8 +3222,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Sprog',
         body: 'Vælg sprog med !lazyxp lang. Chatkort og handouts skifter med det samme.',
-        colLanguage: 'Sprog',
-        colNative: 'Navn',
+        switch: 'Klik på en kode for at skifte til det sprog.',
+        colName: 'Sprog',
+        colNative: 'Lokalt navn',
         colCode: 'Kode',
       },
       credits: {
@@ -3114,7 +3238,6 @@ const LazyExperienceMod = (() => {
 
   var localeNl = {
     titles: {
-      ready: 'LazyExperience is klaar.',
       help: 'LazyExperience-help',
       settings: 'LazyExperience-instellingen',
       status: 'LazyExperience-status',
@@ -3143,9 +3266,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} bonus)',
       levelTag: 'Niveau {level}',
       shareTag: 'Aandeel {share}',
+      nonEarnerTag: '(geen XP)',
+      nonEarners: 'Geen XP: {names}',
       rosterSource: 'Groep uit',
       excluded: 'Uitgesloten',
       blank: '(leeg)',
+      groupGeneral: 'Algemeen',
       groupXp: 'Ervaring',
       groupParty: 'Groep',
       groupKills: 'Verslagen wezens',
@@ -3169,6 +3295,8 @@ const LazyExperienceMod = (() => {
       present: 'Aanwezig',
       share: 'Aandeel',
       exclude: 'Uitsluiten',
+      noXp: 'Geen XP',
+      earnXp: 'Krijgt XP',
       include: 'Opnemen',
       partyAdd: 'Selectie aan groep toevoegen',
       partyRemove: 'Selectie verwijderen',
@@ -3176,6 +3304,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Ander bedrag',
       ignore: 'Negeren',
       trackPlan: 'Gemengd',
+      hideReady: 'Verbergen bij laden',
     },
     prompts: {
       xp: 'XP',
@@ -3293,6 +3422,17 @@ const LazyExperienceMod = (() => {
         label: 'Eigen niveautabel',
         desc: 'XP die nodig is voor elk niveau, vanaf niveau 1, zoals 0,300,900,2700. Leeg laten schakelt niveaumeldingen uit voor custom sheets.',
       },
+      showReadyMessage: {
+        label: 'Toon het startbericht bij laden',
+        desc: 'Fluister de SL telkens als de Mod start een kaart met de knoppen Menu, Help en Instellingen. Standaard uit.',
+      },
+    },
+    welcome: {
+      body: 'Bedankt voor het installeren van {name}. Open de groepskaart om te controleren wie de XP deelt, en gebruik tijdens het spel het menu.',
+    },
+    ready: {
+      body: '{name} is klaar.',
+      hint: 'Zet ‘{setting}’ aan in de instellingen om telkens als de Mod start een startkaart te zien.',
     },
     roster: {
       explain: {
@@ -3340,7 +3480,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'Sessie-XP', bonus: 'Bonus-XP', give: 'Gegeven XP' },
     messages: {
       saved: 'Opgeslagen.',
-      commands: 'Commando’s: {commands}',
       aliasTaken: '{alias} is in gebruik door {mods}. Gebruik !lazyxp.',
       migrated: 'Je instellingen, sessie-XP en extra XP van LazyExperience 0.1 zijn overgenomen.',
       handouts: 'De handouts Help, Command Deck en Session Log zijn opnieuw opgebouwd.',
@@ -3360,6 +3499,11 @@ const LazyExperienceMod = (() => {
         add: 'Aan de groep toegevoegd: {names}.',
         remove: 'Uit de groep gehaald: {names}.',
       },
+      nonEarner: {
+        noxp: 'In de groep, maar krijgen geen XP: {names}.',
+        earn: 'Krijgen weer XP: {names}.',
+      },
+      nonEarnersSkipped: '{names} krijgen geen XP en zijn dus overgeslagen.',
     },
     warnings: {
       sandbox:
@@ -3367,6 +3511,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'De Roll20-groep is een Jumpgate-functie; in dit spel houdt de mod een eigen groepslijst bij.',
       nobodyToPay: 'Er zit niemand in de groep, dus {xp} XP wordt bewaard voor later.',
+      negativeInstant:
+        'XP wordt meteen uitbetaald, dus er is geen sessie-XP om het van af te halen. Gebruik give met een negatief bedrag om een personage te corrigeren.',
       write: {
         zero: '{name}: de sheet kan vanuit een Mod niet op 0 XP worden gezet. Pas het op de sheet aan.',
         sandbox: '{name}: deze sheet heeft Mod sandbox v1.5 nodig om XP bij te werken.',
@@ -3417,6 +3563,7 @@ const LazyExperienceMod = (() => {
         'Voeg de XP van een verslagen wezen toe (de knop van de melding), eventueel met een ander bedrag.',
       absent: 'Markeer de geselecteerde personages als afwezig voor deze sessie.',
       present: 'Markeer de geselecteerde personages weer als aanwezig.',
+      noxp: 'Markeer de geselecteerde personages als personages die geen XP krijgen, zoals familiars, huisdieren, rijdieren en volgelingen; earn laat ze weer XP krijgen.',
       share: 'Stel het aandeel van de geselecteerde personages in (1 = volledig).',
       exclude: 'Sluit personages uit de groep uit, of neem ze weer op.',
       undo: 'Neem de laatste toekenning terug die nog niet is uitbetaald.',
@@ -3481,6 +3628,7 @@ const LazyExperienceMod = (() => {
           'Aan groep toevoegen en Uit groep halen vinken Party Member aan of uit voor de geselecteerde personages.',
           'Uitsluiten haalt een personage definitief uit de groep; Opnemen zet het terug.',
           'Een personage dat door meerdere spelers wordt bestuurd, telt één keer.',
+          'Geen XP houdt een familiar, huisdier, rijdier of volgeling in de groep maar geeft het geen XP: het krijgt geen aandeel en geen bonus, en zijn nederlaag telt nooit als die van een wezen. Krijgt XP maakt dit ongedaan.',
         ],
       },
       splitting: {
@@ -3564,8 +3712,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Talen',
         body: 'Kies een taal met !lazyxp lang. Chatkaarten en handouts veranderen meteen.',
-        colLanguage: 'Taal',
-        colNative: 'Naam',
+        switch: 'Klik op een code om naar die taal over te schakelen.',
+        colName: 'Taal',
+        colNative: 'Eigen naam',
         colCode: 'Code',
       },
       credits: {
@@ -3579,7 +3728,6 @@ const LazyExperienceMod = (() => {
 
   var localeEnUS = {
     titles: {
-      ready: 'LazyExperience is ready.',
       help: 'LazyExperience Help',
       settings: 'LazyExperience Settings',
       status: 'LazyExperience Status',
@@ -3809,7 +3957,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'Session XP', bonus: 'Bonus XP', give: 'XP given' },
     messages: {
       saved: 'Saved.',
-      commands: 'Commands: {commands}',
       aliasTaken: '{alias} is left to {mods}. Use !lazyxp.',
       migrated:
         'Your LazyExperience 0.1 settings, session XP and extra XP have been brought across.',
@@ -4059,7 +4206,6 @@ const LazyExperienceMod = (() => {
 
   var localeFi = {
     titles: {
-      ready: 'LazyExperience on valmis.',
       help: 'LazyExperience Ohje',
       settings: 'LazyExperience Asetukset',
       status: 'LazyExperience Tila',
@@ -4088,9 +4234,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} bonus)',
       levelTag: 'Taso {level}',
       shareTag: 'Osuus {share}',
+      nonEarnerTag: '(ei XP:tä)',
+      nonEarners: 'Ei XP:tä: {names}',
       rosterSource: 'Seurue lähteestä',
       excluded: 'Jätetty pois',
       blank: '(tyhjä)',
+      groupGeneral: 'Yleiset',
       groupXp: 'Kokemus',
       groupParty: 'Seurue',
       groupKills: 'Kukistetut olennot',
@@ -4114,6 +4263,8 @@ const LazyExperienceMod = (() => {
       present: 'Paikalla',
       share: 'Osuus',
       exclude: 'Jätä pois',
+      noXp: 'Ei XP:tä',
+      earnXp: 'Saa XP:tä',
       include: 'Ota mukaan',
       partyAdd: 'Lisää valitut seurueeseen',
       partyRemove: 'Poista valitut',
@@ -4121,6 +4272,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Muu määrä',
       ignore: 'Ohita',
       trackPlan: 'Sekoitettu',
+      hideReady: 'Piilota käynnistyksessä',
     },
     prompts: {
       xp: 'XP',
@@ -4238,6 +4390,17 @@ const LazyExperienceMod = (() => {
         label: 'Oma tasotaulukko',
         desc: 'Kutakin tasoa varten tarvittava XP tasosta 1 alkaen, esimerkiksi 0,300,900,2700. Tyhjä poistaa tasonnousuilmoitukset käytöstä omilla lomakkeilla.',
       },
+      showReadyMessage: {
+        label: 'Näytä valmis-viesti käynnistyksessä',
+        desc: 'Kuiskaa pelinjohtajalle kortti, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun Mod käynnistyy. Oletuksena pois.',
+      },
+    },
+    welcome: {
+      body: 'Kiitos {name}-Modin asentamisesta. Avaa seuruekortti tarkistaaksesi, ketkä jakavat XP:n, ja käytä sitten valikkoa pelin aikana.',
+    },
+    ready: {
+      body: '{name} on valmis.',
+      hint: 'Ota asetuksista käyttöön ”{setting}”, niin näet valmis-kortin aina, kun Mod käynnistyy.',
     },
     roster: {
       explain: {
@@ -4285,7 +4448,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'Session XP', bonus: 'Bonus-XP', give: 'Annettu XP' },
     messages: {
       saved: 'Tallennettu.',
-      commands: 'Komennot: {commands}',
       aliasTaken: '{alias} on jätetty modille {mods}. Käytä !lazyxp.',
       migrated: 'LazyExperience 0.1:n asetukset, session XP ja lisä-XP on siirretty.',
       handouts: 'Ohjeen, Command Deckin ja Sessiologin handoutit on rakennettu uudelleen.',
@@ -4305,6 +4467,11 @@ const LazyExperienceMod = (() => {
         add: 'Lisätty seurueeseen: {names}.',
         remove: 'Poistettu seurueesta: {names}.',
       },
+      nonEarner: {
+        noxp: 'Seurueessa, mutta ei saa XP:tä: {names}.',
+        earn: 'Saavat taas XP:tä: {names}.',
+      },
+      nonEarnersSkipped: '{names} eivät saa XP:tä, joten heidät jätettiin pois.',
     },
     warnings: {
       sandbox:
@@ -4312,6 +4479,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'Roll20-seurue on Jumpgate-ominaisuus; tässä pelissä modi pitää omaa seurueluetteloaan.',
       nobodyToPay: 'Kukaan ei ole seurueessa, joten {xp} XP säilytetään myöhemmäksi.',
+      negativeInstant:
+        'XP maksetaan heti, joten session XP:tä, josta sen voisi vähentää, ei ole. Korjaa hahmo käyttämällä give-komentoa negatiivisella määrällä.',
       write: {
         zero: '{name}: lomaketta ei voi asettaa 0 XP:hen modista. Muuta se lomakkeella.',
         sandbox: '{name}: tämä lomake tarvitsee Mod sandbox v1.5:n XP:n päivittämiseen.',
@@ -4362,6 +4531,7 @@ const LazyExperienceMod = (() => {
         'Lisää kukistetun olennon XP (kehotteen painike), tarvittaessa toisella määrällä.',
       absent: 'Merkitse valitut hahmot poissaoleviksi tässä sessiossa.',
       present: 'Merkitse valitut hahmot taas paikalla oleviksi.',
+      noxp: 'Merkitse valitut hahmot sellaisiksi, jotka eivät saa XP:tä, kuten tuttavaolennot, lemmikit, ratsut ja seuraajat; earn palauttaa XP:n saannin.',
       share: 'Aseta valittujen hahmojen osuus (1 = koko).',
       exclude: 'Jätä hahmoja pois seurueesta tai ota ne takaisin mukaan.',
       undo: 'Ota takaisin viimeisin palkkio, jota ei ole maksettu.',
@@ -4426,6 +4596,7 @@ const LazyExperienceMod = (() => {
           'Seurue lisää ja Seurue poista merkitsevät tai poistavat Party Member -merkinnän valituilta hahmoilta.',
           'Jätä pois poistaa hahmon seurueesta pysyvästi; Ota mukaan palauttaa sen.',
           'Usean pelaajan ohjaama hahmo lasketaan kerran.',
+          'Ei XP:tä pitää tuttavaolennon, lemmikin, ratsun tai seuraajan seurueessa mutta ei anna sille XP:tä: se ei vie osuutta eikä saa bonusta, eikä sen kukistumista koskaan lasketa olennon kukistumiseksi. Saa XP:tä kumoaa sen.',
         ],
       },
       splitting: {
@@ -4509,8 +4680,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Kielet',
         body: 'Valitse kieli komennolla !lazyxp lang. Chat-kortit ja handoutit vaihtuvat heti.',
-        colLanguage: 'Kieli',
-        colNative: 'Nimi',
+        switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
+        colName: 'Kieli',
+        colNative: 'Nimi omalla kielellä',
         colCode: 'Koodi',
       },
       credits: {
@@ -4524,7 +4696,6 @@ const LazyExperienceMod = (() => {
 
   var localeFr = {
     titles: {
-      ready: 'LazyExperience est prêt.',
       help: 'Aide de LazyExperience',
       settings: 'Réglages de LazyExperience',
       status: 'État de LazyExperience',
@@ -4554,9 +4725,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} de bonus)',
       levelTag: 'Niveau {level}',
       shareTag: 'Part {share}',
+      nonEarnerTag: '(sans PX)',
+      nonEarners: 'Sans PX : {names}',
       rosterSource: 'Groupe issu de',
       excluded: 'Exclus',
       blank: '(vide)',
+      groupGeneral: 'Général',
       groupXp: 'Expérience',
       groupParty: 'Groupe',
       groupKills: 'Créatures vaincues',
@@ -4580,6 +4754,8 @@ const LazyExperienceMod = (() => {
       present: 'Présent',
       share: 'Part',
       exclude: 'Exclure',
+      noXp: 'Sans PX',
+      earnXp: 'Gagne des PX',
       include: 'Inclure',
       partyAdd: 'Ajouter la sélection au groupe',
       partyRemove: 'Retirer la sélection',
@@ -4587,6 +4763,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Autre montant',
       ignore: 'Ignorer',
       trackPlan: 'Mixte',
+      hideReady: 'Masquer au chargement',
     },
     prompts: {
       xp: 'PX',
@@ -4707,6 +4884,17 @@ const LazyExperienceMod = (() => {
         label: 'Table de niveaux personnalisée',
         desc: 'PX nécessaires pour chaque niveau, à partir du niveau 1, par exemple 0,300,900,2700. Vide, les annonces de niveau sont désactivées pour les fiches personnalisées.',
       },
+      showReadyMessage: {
+        label: 'Afficher le message de démarrage au chargement',
+        desc: 'Chuchote au MJ une carte avec les boutons Menu, Aide et Réglages à chaque démarrage du Mod. Désactivé par défaut.',
+      },
+    },
+    welcome: {
+      body: 'Merci d’avoir installé {name}. Ouvrez la fiche Groupe pour vérifier qui se partage les PX, puis utilisez le menu pendant la partie.',
+    },
+    ready: {
+      body: '{name} est prêt.',
+      hint: 'Activez « {setting} » dans les réglages pour voir une carte de démarrage à chaque lancement du Mod.',
     },
     roster: {
       explain: {
@@ -4755,7 +4943,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'PX de la séance', bonus: 'PX bonus', give: 'PX donnés' },
     messages: {
       saved: 'Enregistré.',
-      commands: 'Commandes : {commands}',
       aliasTaken: '{alias} est réservé à {mods}. Utilisez !lazyxp.',
       migrated:
         'Vos réglages, les PX de séance et les PX supplémentaires de LazyExperience 0.1 ont été repris.',
@@ -4776,6 +4963,11 @@ const LazyExperienceMod = (() => {
         add: 'Ajoutés au groupe : {names}.',
         remove: 'Retirés du groupe : {names}.',
       },
+      nonEarner: {
+        noxp: 'Dans le groupe, mais sans gagner de PX : {names}.',
+        earn: 'Gagnent de nouveau des PX : {names}.',
+      },
+      nonEarnersSkipped: '{names} ne gagnent pas de PX et ont donc été laissés de côté.',
     },
     warnings: {
       sandbox:
@@ -4783,6 +4975,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'Le groupe Roll20 est une fonctionnalité de Jumpgate ; dans cette partie, le Mod garde sa propre liste de groupe.',
       nobodyToPay: 'Personne n’est dans le groupe, donc {xp} PX sont gardés pour plus tard.',
+      negativeInstant:
+        'Les PX sont versés immédiatement, il n’y a donc pas de PX de la séance où les retirer. Utilisez give avec un montant négatif pour corriger un personnage.',
       write: {
         zero: '{name} : la fiche ne peut pas être mise à 0 PX depuis un Mod. Modifiez-la sur la fiche.',
         sandbox: '{name} : cette fiche nécessite Mod sandbox v1.5 pour mettre à jour les PX.',
@@ -4835,6 +5029,7 @@ const LazyExperienceMod = (() => {
         'Ajoute les PX d’une créature vaincue (le bouton de l’invite), éventuellement avec un autre montant.',
       absent: 'Marque les personnages sélectionnés comme absents pour cette séance.',
       present: 'Marque de nouveau les personnages sélectionnés comme présents.',
+      noxp: 'Marque les personnages sélectionnés comme ne gagnant pas de PX, comme les familiers, animaux de compagnie, montures et suivants ; earn leur fait de nouveau gagner des PX.',
       share: 'Définit la part des personnages sélectionnés (1 = complète).',
       exclude: 'Exclut des personnages du groupe, ou les inclut de nouveau.',
       undo: 'Annule la dernière attribution qui n’a pas été versée.',
@@ -4900,6 +5095,7 @@ const LazyExperienceMod = (() => {
           'Ajouter au groupe et Retirer du groupe cochent ou décochent Party Member pour les personnages sélectionnés.',
           'Exclure retire définitivement un personnage du groupe ; Inclure le remet.',
           'Un personnage contrôlé par plusieurs joueurs ne compte qu’une fois.',
+          'Sans PX garde un familier, un animal de compagnie, une monture ou un suivant dans le groupe sans lui donner de PX : il ne prend aucune part, ne reçoit aucun bonus, et sa défaite n’est jamais comptée comme celle d’une créature. Gagne des PX annule cela.',
         ],
       },
       splitting: {
@@ -4984,8 +5180,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Langues',
         body: 'Choisissez une langue avec !lazyxp lang. Les cartes de chat et les handouts changent aussitôt.',
-        colLanguage: 'Langue',
-        colNative: 'Nom',
+        switch: 'Cliquez sur un code pour passer à cette langue.',
+        colName: 'Langue',
+        colNative: 'Nom d’origine',
         colCode: 'Code',
       },
       credits: {
@@ -4999,7 +5196,6 @@ const LazyExperienceMod = (() => {
 
   var localeDe = {
     titles: {
-      ready: 'LazyExperience ist bereit.',
       help: 'LazyExperience-Hilfe',
       settings: 'LazyExperience-Einstellungen',
       status: 'LazyExperience-Status',
@@ -5029,9 +5225,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} Bonus)',
       levelTag: 'Stufe {level}',
       shareTag: 'Anteil {share}',
+      nonEarnerTag: '(keine EP)',
+      nonEarners: 'Keine EP: {names}',
       rosterSource: 'Gruppe aus',
       excluded: 'Ausgeschlossen',
       blank: '(leer)',
+      groupGeneral: 'Allgemein',
       groupXp: 'Erfahrung',
       groupParty: 'Gruppe',
       groupKills: 'Besiegte Kreaturen',
@@ -5055,6 +5254,8 @@ const LazyExperienceMod = (() => {
       present: 'Anwesend',
       share: 'Anteil',
       exclude: 'Ausschließen',
+      noXp: 'Keine EP',
+      earnXp: 'Erhält EP',
       include: 'Einschließen',
       partyAdd: 'Auswahl zur Gruppe hinzufügen',
       partyRemove: 'Auswahl entfernen',
@@ -5062,6 +5263,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Anderer Betrag',
       ignore: 'Ignorieren',
       trackPlan: 'Gemischt',
+      hideReady: 'Beim Laden ausblenden',
     },
     prompts: {
       xp: 'EP',
@@ -5177,6 +5379,17 @@ const LazyExperienceMod = (() => {
         label: 'Eigene Stufentabelle',
         desc: 'Benötigte EP für jede Stufe, ab Stufe 1, zum Beispiel 0,300,900,2700. Leer schaltet die Stufenaufstiegs-Hinweise für eigene Bögen aus.',
       },
+      showReadyMessage: {
+        label: 'Bereit-Meldung beim Laden anzeigen',
+        desc: 'Flüstert der SL bei jedem Start der Mod eine Karte mit den Schaltflächen Menü, Hilfe und Einstellungen. Standardmäßig aus.',
+      },
+    },
+    welcome: {
+      body: 'Danke, dass du {name} installiert hast. Öffne die Gruppenkarte, um zu prüfen, wer sich die EP teilt, und nutze dann während des Spiels das Menü.',
+    },
+    ready: {
+      body: '{name} ist bereit.',
+      hint: 'Aktiviere „{setting}“ in den Einstellungen, um bei jedem Start der Mod eine Bereit-Karte zu sehen.',
     },
     roster: {
       explain: {
@@ -5226,7 +5439,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'Sitzungs-EP', bonus: 'Bonus-EP', give: 'Vergebene EP' },
     messages: {
       saved: 'Gespeichert.',
-      commands: 'Befehle: {commands}',
       aliasTaken: '{alias} ist {mods} überlassen. Verwende !lazyxp.',
       migrated:
         'Deine Einstellungen, Sitzungs-EP und zusätzlichen EP aus LazyExperience 0.1 wurden übernommen.',
@@ -5247,6 +5459,11 @@ const LazyExperienceMod = (() => {
         add: 'Zur Gruppe hinzugefügt: {names}.',
         remove: 'Aus der Gruppe entfernt: {names}.',
       },
+      nonEarner: {
+        noxp: 'In der Gruppe, erhalten aber keine EP: {names}.',
+        earn: 'Erhalten wieder EP: {names}.',
+      },
+      nonEarnersSkipped: '{names} erhalten keine EP und wurden daher ausgelassen.',
     },
     warnings: {
       sandbox:
@@ -5254,6 +5471,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'Die Roll20-Gruppe ist eine Jumpgate-Funktion; in diesem Spiel führt der Mod eine eigene Gruppenliste.',
       nobodyToPay: 'Niemand ist in der Gruppe, daher werden {xp} EP für später aufbewahrt.',
+      negativeInstant:
+        'EP werden sofort ausgezahlt, daher gibt es keine Sitzungs-EP, von denen sie abgezogen werden könnten. Korrigiere einen Charakter mit give und einem negativen Betrag.',
       write: {
         zero: '{name}: Der Bogen kann von einem Mod nicht auf 0 EP gesetzt werden. Ändere es auf dem Bogen.',
         sandbox: '{name}: Dieser Bogen benötigt Mod sandbox v1.5, um die EP zu aktualisieren.',
@@ -5306,6 +5525,7 @@ const LazyExperienceMod = (() => {
         'Fügt die EP einer besiegten Kreatur hinzu (die Schaltfläche der Abfrage), optional mit einem anderen Betrag.',
       absent: 'Markiert die ausgewählten Charaktere für diese Sitzung als abwesend.',
       present: 'Markiert die ausgewählten Charaktere wieder als anwesend.',
+      noxp: 'Markiert die ausgewählten Charaktere als Charaktere ohne EP, etwa Vertraute, Haustiere, Reittiere und Gefolgsleute; earn lässt sie wieder EP erhalten.',
       share: 'Legt den Anteil der ausgewählten Charaktere fest (1 = voll).',
       exclude: 'Schließt Charaktere aus der Gruppe aus oder nimmt sie wieder auf.',
       undo: 'Nimmt die letzte noch nicht ausgezahlte Vergabe zurück.',
@@ -5372,6 +5592,7 @@ const LazyExperienceMod = (() => {
           'Gruppe hinzufügen und Gruppe entfernen haken Party Member für die ausgewählten Charaktere an oder ab.',
           'Ausschließen nimmt einen Charakter dauerhaft aus der Gruppe; Einschließen holt ihn zurück.',
           'Ein Charakter, der von mehreren Spielern gesteuert wird, zählt nur einmal.',
+          'Keine EP behält einen Vertrauten, ein Haustier, ein Reittier oder einen Gefolgsmann in der Gruppe, gibt ihm aber keine EP: Er erhält keinen Anteil und keinen Bonus, und seine Niederlage zählt nie als die einer Kreatur. Erhält EP macht das rückgängig.',
         ],
       },
       splitting: {
@@ -5456,8 +5677,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Sprachen',
         body: 'Wähle mit !lazyxp lang eine Sprache. Chatkarten und Handouts ändern sich sofort.',
-        colLanguage: 'Sprache',
-        colNative: 'Name',
+        switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
+        colName: 'Sprache',
+        colNative: 'Eigenname',
         colCode: 'Code',
       },
       credits: {
@@ -5471,7 +5693,6 @@ const LazyExperienceMod = (() => {
 
   var localeEl = {
     titles: {
-      ready: 'Το LazyExperience είναι έτοιμο.',
       help: 'Βοήθεια LazyExperience',
       settings: 'Ρυθμίσεις LazyExperience',
       status: 'Κατάσταση LazyExperience',
@@ -5501,9 +5722,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} μπόνους)',
       levelTag: 'Επίπεδο {level}',
       shareTag: 'Μερίδιο {share}',
+      nonEarnerTag: '(χωρίς XP)',
+      nonEarners: 'Χωρίς XP: {names}',
       rosterSource: 'Ομάδα από',
       excluded: 'Εξαιρούνται',
       blank: '(κενό)',
+      groupGeneral: 'Γενικά',
       groupXp: 'Εμπειρία',
       groupParty: 'Ομάδα',
       groupKills: 'Πλάσματα που νικήθηκαν',
@@ -5527,6 +5751,8 @@ const LazyExperienceMod = (() => {
       present: 'Παρών',
       share: 'Μερίδιο',
       exclude: 'Εξαίρεση',
+      noXp: 'Χωρίς XP',
+      earnXp: 'Κερδίζει XP',
       include: 'Συμπερίληψη',
       partyAdd: 'Προσθήκη επιλεγμένων στην ομάδα',
       partyRemove: 'Αφαίρεση επιλεγμένων',
@@ -5534,6 +5760,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Άλλο ποσό',
       ignore: 'Παράβλεψη',
       trackPlan: 'Μικτή',
+      hideReady: 'Απόκρυψη στη φόρτωση',
     },
     prompts: {
       xp: 'XP',
@@ -5654,6 +5881,17 @@ const LazyExperienceMod = (() => {
         label: 'Προσαρμοσμένος πίνακας επιπέδων',
         desc: 'Τα XP που χρειάζονται για κάθε επίπεδο, από το επίπεδο 1, π.χ. 0,300,900,2700. Αν μείνει κενό, οι ειδοποιήσεις νέου επιπέδου απενεργοποιούνται για τα προσαρμοσμένα φύλλα.',
       },
+      showReadyMessage: {
+        label: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
+        desc: 'Στέλνει ψιθυριστά στον GM μια κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το Mod. Ανενεργό από προεπιλογή.',
+      },
+    },
+    welcome: {
+      body: 'Ευχαριστούμε που εγκαταστήσατε το {name}. Ανοίξτε την κάρτα της ομάδας για να ελέγξετε ποιοι μοιράζονται τα XP και έπειτα χρησιμοποιήστε το μενού κατά το παιχνίδι.',
+    },
+    ready: {
+      body: 'Το {name} είναι έτοιμο.',
+      hint: 'Ενεργοποιήστε το «{setting}» στις ρυθμίσεις για να βλέπετε μια κάρτα ετοιμότητας κάθε φορά που ξεκινά το Mod.',
     },
     roster: {
       explain: {
@@ -5701,7 +5939,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'XP συνεδρίας', bonus: 'Μπόνους XP', give: 'XP που δόθηκαν' },
     messages: {
       saved: 'Αποθηκεύτηκε.',
-      commands: 'Εντολές: {commands}',
       aliasTaken: 'Το {alias} έχει παραχωρηθεί στο {mods}. Χρησιμοποιήστε το !lazyxp.',
       migrated:
         'Οι ρυθμίσεις, τα XP συνεδρίας και τα επιπλέον XP του LazyExperience 0.1 μεταφέρθηκαν.',
@@ -5722,6 +5959,11 @@ const LazyExperienceMod = (() => {
         add: 'Προστέθηκαν στην ομάδα: {names}.',
         remove: 'Αφαιρέθηκαν από την ομάδα: {names}.',
       },
+      nonEarner: {
+        noxp: 'Στην ομάδα, αλλά χωρίς να κερδίζουν XP: {names}.',
+        earn: 'Κερδίζουν ξανά XP: {names}.',
+      },
+      nonEarnersSkipped: 'Οι {names} δεν κερδίζουν XP, οπότε παραλείφθηκαν.',
     },
     warnings: {
       sandbox:
@@ -5729,6 +5971,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'Η ομάδα του Roll20 είναι δυνατότητα του Jumpgate· σε αυτό το παιχνίδι το mod κρατά τη δική του λίστα ομάδας.',
       nobodyToPay: 'Δεν υπάρχει κανείς στην ομάδα, οπότε τα {xp} XP φυλάσσονται για αργότερα.',
+      negativeInstant:
+        'Τα XP πληρώνονται αμέσως, οπότε δεν υπάρχουν XP συνεδρίας από τα οποία να αφαιρεθούν. Χρησιμοποιήστε το give με αρνητικό ποσό για να διορθώσετε έναν χαρακτήρα.',
       write: {
         zero: '{name}: το φύλλο δεν μπορεί να οριστεί στα 0 XP από ένα Mod. Αλλάξτε το στο ίδιο το φύλλο.',
         sandbox: '{name}: αυτό το φύλλο χρειάζεται Mod sandbox v1.5 για να ενημερωθούν τα XP.',
@@ -5780,6 +6024,7 @@ const LazyExperienceMod = (() => {
         'Προσθέτει τα XP ενός πλάσματος που νικήθηκε (το κουμπί της ερώτησης), προαιρετικά με άλλο ποσό.',
       absent: 'Σημειώνει τους επιλεγμένους χαρακτήρες ως απόντες για αυτή τη συνεδρία.',
       present: 'Σημειώνει ξανά τους επιλεγμένους χαρακτήρες ως παρόντες.',
+      noxp: 'Σημειώνει τους επιλεγμένους χαρακτήρες ως χαρακτήρες που δεν κερδίζουν XP, όπως οικεία πνεύματα, κατοικίδια, ζώα ίππευσης και ακόλουθους· το earn τούς κάνει να κερδίζουν ξανά XP.',
       share: 'Ορίζει το μερίδιο των επιλεγμένων χαρακτήρων (1 = πλήρες).',
       exclude: 'Εξαιρεί χαρακτήρες από την ομάδα ή τους συμπεριλαμβάνει ξανά.',
       undo: 'Αναιρεί την τελευταία απονομή που δεν έχει πληρωθεί.',
@@ -5846,6 +6091,7 @@ const LazyExperienceMod = (() => {
           'Οι ενέργειες προσθήκης και αφαίρεσης από την ομάδα επιλέγουν ή αποεπιλέγουν το Party Member για τους επιλεγμένους χαρακτήρες.',
           'Το «Εξαίρεση» βγάζει έναν χαρακτήρα από την ομάδα μόνιμα· το «Συμπερίληψη» τον επαναφέρει.',
           'Ένας χαρακτήρας που ελέγχεται από πολλούς παίκτες μετράει μία φορά.',
+          'Το «Χωρίς XP» κρατά ένα οικείο πνεύμα, κατοικίδιο, ζώο ίππευσης ή ακόλουθο στην ομάδα αλλά δεν του δίνει XP: δεν παίρνει μερίδιο ούτε μπόνους, και η ήττα του δεν μετρά ποτέ ως ήττα πλάσματος. Το «Κερδίζει XP» το αναιρεί.',
         ],
       },
       splitting: {
@@ -5929,8 +6175,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Γλώσσες',
         body: 'Επιλέξτε γλώσσα με !lazyxp lang. Οι κάρτες συνομιλίας και τα handouts αλλάζουν αμέσως.',
-        colLanguage: 'Γλώσσα',
-        colNative: 'Όνομα',
+        switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε αυτή τη γλώσσα.',
+        colName: 'Γλώσσα',
+        colNative: 'Εγχώριο όνομα',
         colCode: 'Κωδικός',
       },
       credits: {
@@ -5944,7 +6191,6 @@ const LazyExperienceMod = (() => {
 
   var localeHe = {
     titles: {
-      ready: 'LazyExperience מוכן.',
       help: 'עזרה של LazyExperience',
       settings: 'הגדרות LazyExperience',
       status: 'מצב LazyExperience',
@@ -5973,9 +6219,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} בונוס)',
       levelTag: 'רמה {level}',
       shareTag: 'חלק {share}',
+      nonEarnerTag: '(ללא XP)',
+      nonEarners: 'ללא XP: {names}',
       rosterSource: 'הקבוצה לפי',
       excluded: 'מוחרגים',
       blank: '(ריק)',
+      groupGeneral: 'כללי',
       groupXp: 'ניסיון',
       groupParty: 'קבוצה',
       groupKills: 'יצורים שהובסו',
@@ -5999,6 +6248,8 @@ const LazyExperienceMod = (() => {
       present: 'נוכח',
       share: 'חלק',
       exclude: 'החרגה',
+      noXp: 'ללא XP',
+      earnXp: 'מרוויח XP',
       include: 'הכללה',
       partyAdd: 'הוספת הנבחרים לקבוצה',
       partyRemove: 'הסרת הנבחרים',
@@ -6006,6 +6257,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'כמות אחרת',
       ignore: 'התעלמות',
       trackPlan: 'משולב',
+      hideReady: 'הסתרה בטעינה',
     },
     prompts: {
       xp: 'XP',
@@ -6115,6 +6367,17 @@ const LazyExperienceMod = (() => {
         label: 'טבלת רמות מותאמת',
         desc: 'ה-XP הדרוש לכל רמה, החל מרמה 1, למשל 0,300,900,2700. אם ריק, הודעות העלייה ברמה כבויות עבור דפים מותאמים.',
       },
+      showReadyMessage: {
+        label: 'הצגת הודעת המוכנות בטעינה',
+        desc: 'לחישה למנחה של כרטיס עם הכפתורים תפריט, עזרה והגדרות בכל פעם שה-Mod מופעל. כבוי כברירת מחדל.',
+      },
+    },
+    welcome: {
+      body: 'תודה שהתקנתם את {name}. פתחו את כרטיס הקבוצה כדי לבדוק מי חולק את ה-XP, ואז השתמשו בתפריט במהלך המשחק.',
+    },
+    ready: {
+      body: '{name} מוכן.',
+      hint: 'הפעילו את ״{setting}״ בהגדרות כדי לראות כרטיס מוכנות בכל פעם שה-Mod מופעל.',
     },
     roster: {
       explain: {
@@ -6162,7 +6425,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'XP של המפגש', bonus: 'XP בונוס', give: 'XP שניתן' },
     messages: {
       saved: 'נשמר.',
-      commands: 'פקודות: {commands}',
       aliasTaken: '{alias} שמור ל-{mods}. השתמשו ב-!lazyxp.',
       migrated: 'ההגדרות, ה-XP של המפגש וה-XP הנוסף מ-LazyExperience 0.1 הועברו.',
       handouts: 'ה-handouts Help, Command Deck ו-Session Log נבנו מחדש.',
@@ -6181,12 +6443,19 @@ const LazyExperienceMod = (() => {
         add: 'נוספו לקבוצה: {names}.',
         remove: 'הוסרו מהקבוצה: {names}.',
       },
+      nonEarner: {
+        noxp: 'בקבוצה, אבל לא מקבלים XP: {names}.',
+        earn: 'מרוויחים XP שוב: {names}.',
+      },
+      nonEarnersSkipped: '{names} לא מקבלים XP, ולכן הם לא נכללו.',
     },
     warnings: {
       sandbox:
         'חלק מהדמויות משתמשות בדף Beacon (כמו D&D 2024), ש-Mod sandbox יכול לקרוא ולכתוב רק בגרסה v1.5. בחרו Mod sandbox v1.5 בהגדרות ה-Mod של המשחק.',
       partyLegacy: 'הקבוצה של Roll20 היא יכולת של Jumpgate; במשחק הזה המוד מנהל רשימת קבוצה משלו.',
       nobodyToPay: 'אין אף אחד בקבוצה, ולכן {xp} XP נשמרים לאחר כך.',
+      negativeInstant:
+        'ה-XP משולם מיד, ולכן אין XP של המפגש להפחית ממנו. השתמשו ב-give עם כמות שלילית כדי לתקן דמות.',
       write: {
         zero: '{name}: אי אפשר להגדיר את הדף ל-0 XP מתוך Mod. שנו זאת בדף עצמו.',
         sandbox: '{name}: הדף הזה צריך Mod sandbox v1.5 כדי לעדכן XP.',
@@ -6236,6 +6505,7 @@ const LazyExperienceMod = (() => {
       killConfirm: 'הוספת ה-XP של יצור שהובס (כפתור השאלה), אפשר עם כמות אחרת.',
       absent: 'סימון הדמויות הנבחרות כנעדרות במפגש הזה.',
       present: 'סימון הדמויות הנבחרות כנוכחות שוב.',
+      noxp: 'סימון הדמויות הנבחרות כדמויות שלא מקבלות XP, כמו בני לוויה קסומים, חיות מחמד, בהמות רכיבה ומשרתים; earn מחזיר אותן להרוויח XP.',
       share: 'קביעת החלק של הדמויות הנבחרות (1 = מלא).',
       exclude: 'החרגת דמויות מהקבוצה, או הכללתן מחדש.',
       undo: 'ביטול ההענקה האחרונה שטרם שולמה.',
@@ -6300,6 +6570,7 @@ const LazyExperienceMod = (() => {
           'הוספה לקבוצה והסרה מהקבוצה מסמנות או מבטלות סימון של Party Member עבור הדמויות הנבחרות.',
           '״החרגה״ מוציאה דמות מהקבוצה לצמיתות; ״הכללה״ מחזירה אותה.',
           'דמות שנשלטת על ידי כמה שחקנים נספרת פעם אחת.',
+          '״ללא XP״ משאיר בן לוויה קסום, חיית מחמד, בהמת רכיבה או משרת בקבוצה בלי לתת לו XP: הוא לא מקבל חלק, לא מקבל בונוס, והבסתו לעולם אינה נספרת כהבסה של יצור. ״מרוויח XP״ מבטל זאת.',
         ],
       },
       splitting: {
@@ -6383,8 +6654,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'שפות',
         body: 'בחרו שפה באמצעות !lazyxp lang. כרטיסי הצ׳אט וה-handouts משתנים מיד.',
-        colLanguage: 'שפה',
-        colNative: 'שם',
+        switch: 'לחצו על קוד כדי לעבור לשפה הזו.',
+        colName: 'שפה',
+        colNative: 'שם מקורי',
         colCode: 'קוד',
       },
       credits: {
@@ -6398,7 +6670,6 @@ const LazyExperienceMod = (() => {
 
   var localeHu = {
     titles: {
-      ready: 'A LazyExperience készen áll.',
       help: 'LazyExperience súgó',
       settings: 'LazyExperience beállítások',
       status: 'LazyExperience állapot',
@@ -6427,9 +6698,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} bónusz)',
       levelTag: '{level}. szint',
       shareTag: 'Rész: {share}',
+      nonEarnerTag: '(nincs XP)',
+      nonEarners: 'Nincs XP: {names}',
       rosterSource: 'Csapat forrása',
       excluded: 'Kihagyva',
       blank: '(üres)',
+      groupGeneral: 'Általános',
       groupXp: 'Tapasztalat',
       groupParty: 'Csapat',
       groupKills: 'Legyőzött lények',
@@ -6453,6 +6727,8 @@ const LazyExperienceMod = (() => {
       present: 'Jelen',
       share: 'Rész',
       exclude: 'Kihagyás',
+      noXp: 'Nincs XP',
+      earnXp: 'Kap XP-t',
       include: 'Felvétel',
       partyAdd: 'Kijelöltek a csapatba',
       partyRemove: 'Kijelöltek eltávolítása',
@@ -6460,6 +6736,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Más mennyiség',
       ignore: 'Mellőzés',
       trackPlan: 'Vegyes',
+      hideReady: 'Elrejtés betöltéskor',
     },
     prompts: {
       xp: 'XP',
@@ -6577,6 +6854,17 @@ const LazyExperienceMod = (() => {
         label: 'Egyéni szinttáblázat',
         desc: 'Az egyes szintekhez szükséges XP az 1. szinttől, például 0,300,900,2700. Üresen az egyéni lapoknál kikapcsolja a szintlépési értesítéseket.',
       },
+      showReadyMessage: {
+        label: 'Készenléti üzenet megjelenítése betöltéskor',
+        desc: 'A Mod minden indulásakor suttogva küld a játékmesternek egy kártyát Menü, Súgó és Beállítások gombokkal. Alapértelmezés szerint ki.',
+      },
+    },
+    welcome: {
+      body: 'Köszönjük, hogy telepítetted a(z) {name} Modot. Nyisd meg a Csapat kártyát, és nézd meg, kik osztoznak az XP-n, majd játék közben használd a menüt.',
+    },
+    ready: {
+      body: 'A(z) {name} készen áll.',
+      hint: 'Kapcsold be a(z) „{setting}” beállítást, hogy a Mod minden indulásakor készenléti kártyát láss.',
     },
     roster: {
       explain: {
@@ -6626,7 +6914,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'Alkalom XP', bonus: 'Bónusz XP', give: 'Adott XP' },
     messages: {
       saved: 'Mentve.',
-      commands: 'Parancsok: {commands}',
       aliasTaken: 'Az {alias} a következőé: {mods}. Használd a !lazyxp parancsot.',
       migrated: 'A LazyExperience 0.1 beállításai, alkalom-XP-je és extra XP-je átkerült.',
       handouts: 'A Súgó, a Command Deck és az Alkalomnapló handoutok újra elkészültek.',
@@ -6646,6 +6933,11 @@ const LazyExperienceMod = (() => {
         add: 'Hozzáadva a csapathoz: {names}.',
         remove: 'Eltávolítva a csapatból: {names}.',
       },
+      nonEarner: {
+        noxp: 'A csapatban vannak, de nem kapnak XP-t: {names}.',
+        earn: 'Újra kapnak XP-t: {names}.',
+      },
+      nonEarnersSkipped: '{names} nem kap XP-t, ezért kimaradt.',
     },
     warnings: {
       sandbox:
@@ -6653,6 +6945,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'A Roll20 csapat Jumpgate-funkció; ebben a játékban a mod saját csapatlistát vezet.',
       nobodyToPay: 'Senki sincs a csapatban, ezért {xp} XP később kerül felhasználásra.',
+      negativeInstant:
+        'Az XP kifizetése azonnali, ezért nincs alkalom XP, amiből levonni lehetne. Egy karakter javításához használd a give parancsot negatív összeggel.',
       write: {
         zero: '{name}: a lapot Modból nem lehet 0 XP-re állítani. Módosítsd a lapon.',
         sandbox: '{name}: ennek a lapnak az XP frissítéséhez Mod sandbox v1.5 szükséges.',
@@ -6703,6 +6997,7 @@ const LazyExperienceMod = (() => {
         'Egy legyőzött lény XP-jének hozzáadása (a kérdés gombja), igény szerint más mennyiséggel.',
       absent: 'A kijelölt karakterek távolinak jelölése ebben az alkalomban.',
       present: 'A kijelölt karakterek újra jelenlévőnek jelölése.',
+      noxp: 'A kijelölt karakterek megjelölése XP-t nem kapóként, például familiárisok, háziállatok, hátasok és követők; az earn újra XP-t ad nekik.',
       share: 'A kijelölt karakterek részének beállítása (1 = teljes).',
       exclude: 'Karakterek kihagyása a csapatból, vagy újbóli felvétele.',
       undo: 'Az utolsó, még ki nem fizetett jutalom visszavonása.',
@@ -6769,6 +7064,7 @@ const LazyExperienceMod = (() => {
           'A csapathoz adás és a csapatból eltávolítás be- vagy kikapcsolja a Party Member jelölést a kijelölt karaktereknél.',
           'A Kihagyás végleg kiveszi a karaktert a csapatból; a Felvétel visszateszi.',
           'A több játékos által irányított karakter egyszer számít.',
+          'A Nincs XP a csapatban tartja a familiárist, háziállatot, hátast vagy követőt, de nem ad neki XP-t: nem kap részt, nem kap bónuszt, és a legyőzése sosem számít lényként. A Kap XP-t visszavonja ezt.',
         ],
       },
       splitting: {
@@ -6853,8 +7149,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Nyelvek',
         body: 'A nyelvet a !lazyxp lang paranccsal választhatod. A csevegőkártyák és a handoutok azonnal változnak.',
-        colLanguage: 'Nyelv',
-        colNative: 'Név',
+        switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
+        colName: 'Nyelv',
+        colNative: 'Eredeti név',
         colCode: 'Kód',
       },
       credits: {
@@ -6868,7 +7165,6 @@ const LazyExperienceMod = (() => {
 
   var localeIt = {
     titles: {
-      ready: 'LazyExperience è pronto.',
       help: 'Guida di LazyExperience',
       settings: 'Impostazioni di LazyExperience',
       status: 'Stato di LazyExperience',
@@ -6897,9 +7193,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} bonus)',
       levelTag: 'Livello {level}',
       shareTag: 'Quota {share}',
+      nonEarnerTag: '(niente PE)',
+      nonEarners: 'Niente PE: {names}',
       rosterSource: 'Gruppo da',
       excluded: 'Esclusi',
       blank: '(vuoto)',
+      groupGeneral: 'Generale',
       groupXp: 'Esperienza',
       groupParty: 'Gruppo',
       groupKills: 'Creature sconfitte',
@@ -6923,6 +7222,8 @@ const LazyExperienceMod = (() => {
       present: 'Presente',
       share: 'Quota',
       exclude: 'Escludi',
+      noXp: 'Niente PE',
+      earnXp: 'Guadagna PE',
       include: 'Includi',
       partyAdd: 'Aggiungi selezione al gruppo',
       partyRemove: 'Rimuovi selezione',
@@ -6930,6 +7231,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Altro importo',
       ignore: 'Ignora',
       trackPlan: 'Mista',
+      hideReady: 'Nascondi all’avvio',
     },
     prompts: {
       xp: 'PE',
@@ -7050,6 +7352,17 @@ const LazyExperienceMod = (() => {
         label: 'Tabella livelli personalizzata',
         desc: 'PE necessari per ogni livello, a partire dal livello 1, ad esempio 0,300,900,2700. Se vuoto, gli avvisi di salto di livello sono disattivati per le schede personalizzate.',
       },
+      showReadyMessage: {
+        label: 'Mostra il messaggio di avvio al caricamento',
+        desc: 'Sussurra al GM una scheda con i pulsanti Menu, Guida e Impostazioni ogni volta che il Mod si avvia. Disattivato per impostazione predefinita.',
+      },
+    },
+    welcome: {
+      body: 'Grazie per aver installato {name}. Apri la scheda Gruppo per controllare chi si divide i PE, poi usa il menu durante il gioco.',
+    },
+    ready: {
+      body: '{name} è pronto.',
+      hint: 'Attiva «{setting}» nelle impostazioni per vedere una scheda di avvio ogni volta che il Mod si avvia.',
     },
     roster: {
       explain: {
@@ -7098,7 +7411,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'PE della sessione', bonus: 'PE bonus', give: 'PE dati' },
     messages: {
       saved: 'Salvato.',
-      commands: 'Comandi: {commands}',
       aliasTaken: '{alias} è riservato a {mods}. Usa !lazyxp.',
       migrated:
         'Le tue impostazioni, i PE di sessione e i PE extra di LazyExperience 0.1 sono stati importati.',
@@ -7119,6 +7431,11 @@ const LazyExperienceMod = (() => {
         add: 'Aggiunti al gruppo: {names}.',
         remove: 'Rimossi dal gruppo: {names}.',
       },
+      nonEarner: {
+        noxp: 'Nel gruppo, ma senza guadagnare PE: {names}.',
+        earn: 'Di nuovo guadagnano PE: {names}.',
+      },
+      nonEarnersSkipped: '{names} non guadagnano PE, quindi sono stati esclusi.',
     },
     warnings: {
       sandbox:
@@ -7126,6 +7443,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'Il gruppo di Roll20 è una funzione di Jumpgate; in questa partita il Mod mantiene un proprio elenco del gruppo.',
       nobodyToPay: 'Nessuno è nel gruppo, quindi {xp} PE vengono conservati per dopo.',
+      negativeInstant:
+        'I PE vengono pagati subito, quindi non ci sono PE della sessione da cui toglierli. Usa give con un importo negativo per correggere un personaggio.',
       write: {
         zero: '{name}: un Mod non può impostare la scheda a 0 PE. Modificalo sulla scheda.',
         sandbox: '{name}: questa scheda richiede Mod sandbox v1.5 per aggiornare i PE.',
@@ -7177,6 +7496,7 @@ const LazyExperienceMod = (() => {
         'Aggiunge i PE di una creatura sconfitta (il pulsante della richiesta), facoltativamente con un altro importo.',
       absent: 'Segna i personaggi selezionati come assenti in questa sessione.',
       present: 'Segna di nuovo come presenti i personaggi selezionati.',
+      noxp: 'Segna i personaggi selezionati come esclusi dai PE, come famigli, animali, cavalcature e seguaci; earn fa loro guadagnare di nuovo PE.',
       share: 'Imposta la quota dei personaggi selezionati (1 = intera).',
       exclude: 'Esclude personaggi dal gruppo, o li include di nuovo.',
       undo: 'Annulla l’ultima assegnazione non ancora pagata.',
@@ -7242,6 +7562,7 @@ const LazyExperienceMod = (() => {
           'Aggiungi al gruppo e Rimuovi dal gruppo spuntano o deselezionano Party Member per i personaggi selezionati.',
           'Escludi toglie un personaggio dal gruppo in modo permanente; Includi lo rimette.',
           'Un personaggio controllato da più giocatori conta una volta sola.',
+          'Niente PE mantiene un famiglio, un animale, una cavalcatura o un seguace nel gruppo senza dargli PE: non riceve quota né bonus, e la sua sconfitta non viene mai contata come quella di una creatura. Guadagna PE annulla l’effetto.',
         ],
       },
       splitting: {
@@ -7326,8 +7647,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Lingue',
         body: 'Scegli una lingua con !lazyxp lang. Le schede della chat e i handout cambiano subito.',
-        colLanguage: 'Lingua',
-        colNative: 'Nome',
+        switch: 'Clicca su un codice per passare a quella lingua.',
+        colName: 'Lingua',
+        colNative: 'Nome originale',
         colCode: 'Codice',
       },
       credits: {
@@ -7341,7 +7663,6 @@ const LazyExperienceMod = (() => {
 
   var localeJa = {
     titles: {
-      ready: 'LazyExperience の準備ができました。',
       help: 'LazyExperience ヘルプ',
       settings: 'LazyExperience 設定',
       status: 'LazyExperience ステータス',
@@ -7370,9 +7691,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} ボーナス)',
       levelTag: 'レベル {level}',
       shareTag: '配分 {share}',
+      nonEarnerTag: '(XP なし)',
+      nonEarners: 'XP なし: {names}',
       rosterSource: 'パーティの取得元',
       excluded: '除外中',
       blank: '(空白)',
+      groupGeneral: '一般',
       groupXp: '経験値',
       groupParty: 'パーティ',
       groupKills: '撃破したクリーチャー',
@@ -7396,6 +7720,8 @@ const LazyExperienceMod = (() => {
       present: '出席',
       share: '配分',
       exclude: '除外',
+      noXp: 'XP なし',
+      earnXp: 'XP を得る',
       include: '含める',
       partyAdd: '選択中をパーティに追加',
       partyRemove: '選択中を削除',
@@ -7403,6 +7729,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'その他の数値',
       ignore: '無視',
       trackPlan: '混合',
+      hideReady: '起動時に隠す',
     },
     prompts: {
       xp: 'XP',
@@ -7515,6 +7842,17 @@ const LazyExperienceMod = (() => {
         label: 'カスタムレベル表',
         desc: 'レベル1から始まる各レベルに必要な XP(例: 0,300,900,2700)。空白にすると、カスタムシートのレベルアップ通知はオフになります。',
       },
+      showReadyMessage: {
+        label: '起動時に準備完了メッセージを表示',
+        desc: 'Mod が起動するたびに、メニュー、ヘルプ、設定のボタンが付いたカードを GM にささやきます。既定ではオフです。',
+      },
+    },
+    welcome: {
+      body: '{name} をインストールしていただきありがとうございます。パーティカードを開いて XP を分け合うメンバーを確認し、プレイ中はメニューを使ってください。',
+    },
+    ready: {
+      body: '{name} の準備ができました。',
+      hint: 'Mod が起動するたびに準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
     },
     roster: {
       explain: {
@@ -7562,7 +7900,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'セッション XP', bonus: 'ボーナス XP', give: '付与した XP' },
     messages: {
       saved: '保存しました。',
-      commands: 'コマンド: {commands}',
       aliasTaken: '{alias} は {mods} が使用しています。!lazyxp を使ってください。',
       migrated: 'LazyExperience 0.1 の設定、セッション XP、追加 XP を引き継ぎました。',
       handouts: 'ヘルプ、コマンドデッキ、セッションログのハンドアウトを再構築しました。',
@@ -7582,6 +7919,11 @@ const LazyExperienceMod = (() => {
         add: 'パーティに追加: {names}。',
         remove: 'パーティから削除: {names}。',
       },
+      nonEarner: {
+        noxp: 'パーティにいますが XP を得ません: {names}。',
+        earn: '再び XP を得ます: {names}。',
+      },
+      nonEarnersSkipped: '{names} は XP を得ないため、対象外になりました。',
     },
     warnings: {
       sandbox:
@@ -7589,6 +7931,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'Roll20 のパーティは Jumpgate の機能です。このゲームでは、Mod が独自のパーティリストを保持します。',
       nobodyToPay: 'パーティに誰もいないため、{xp} XP は後のために保留されます。',
+      negativeInstant:
+        'XP はすぐに支払われるため、差し引くセッション XP がありません。キャラクターを修正するには、負の数値で give を使ってください。',
       write: {
         zero: '{name}: Mod からシートを 0 XP にすることはできません。シートで変更してください。',
         sandbox: '{name}: このシートの XP を更新するには Mod sandbox v1.5 が必要です。',
@@ -7640,6 +7984,7 @@ const LazyExperienceMod = (() => {
         '撃破したクリーチャーの XP(確認メッセージのボタン)を追加します。別の数値も指定できます。',
       absent: '選択したキャラクターをこのセッションの欠席にします。',
       present: '選択したキャラクターを再び出席にします。',
+      noxp: '選択したキャラクターを XP を得ないものとしてマークします(使い魔、ペット、乗騎、従者など)。earn で再び XP を得るようになります。',
       share: '選択したキャラクターの配分を設定します(1 = 全額)。',
       exclude: 'キャラクターをパーティから除外、または再び含めます。',
       undo: 'まだ支払われていない直近の付与を取り消します。',
@@ -7705,6 +8050,7 @@ const LazyExperienceMod = (() => {
           'パーティ追加とパーティ削除は、選択したキャラクターの「パーティメンバー」のオンとオフを切り替えます。',
           '「除外」はキャラクターをパーティから恒久的に外し、「含める」で元に戻します。',
           '複数のプレイヤーが操作するキャラクターは1人として数えます。',
+          '「XP なし」は、使い魔、ペット、乗騎、従者をパーティに残したまま XP を与えません: 配分を受けず、ボーナスも得ず、撃破されてもクリーチャーとして数えられることはありません。「XP を得る」で元に戻せます。',
         ],
       },
       splitting: {
@@ -7788,8 +8134,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: '言語',
         body: '!lazyxp lang で言語を選択します。チャットカードとハンドアウトはすぐに切り替わります。',
-        colLanguage: '言語',
-        colNative: '名前',
+        switch: 'コードをクリックすると、その言語に切り替わります。',
+        colName: '言語',
+        colNative: '現地語名',
         colCode: 'コード',
       },
       credits: {
@@ -7803,7 +8150,6 @@ const LazyExperienceMod = (() => {
 
   var localeKo = {
     titles: {
-      ready: 'LazyExperience가 준비되었습니다.',
       help: 'LazyExperience 도움말',
       settings: 'LazyExperience 설정',
       status: 'LazyExperience 상태',
@@ -7832,9 +8178,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} 보너스)',
       levelTag: '레벨 {level}',
       shareTag: '몫 {share}',
+      nonEarnerTag: '(XP 없음)',
+      nonEarners: 'XP 없음: {names}',
       rosterSource: '파티 출처',
       excluded: '제외됨',
       blank: '(비어 있음)',
+      groupGeneral: '일반',
       groupXp: '경험치',
       groupParty: '파티',
       groupKills: '처치한 크리처',
@@ -7858,6 +8207,8 @@ const LazyExperienceMod = (() => {
       present: '출석',
       share: '몫',
       exclude: '제외',
+      noXp: 'XP 없음',
+      earnXp: 'XP 받음',
       include: '포함',
       partyAdd: '선택 항목을 파티에 추가',
       partyRemove: '선택 항목 제거',
@@ -7865,6 +8216,7 @@ const LazyExperienceMod = (() => {
       otherXp: '다른 수치',
       ignore: '무시',
       trackPlan: '혼합',
+      hideReady: '시작 시 숨기기',
     },
     prompts: {
       xp: 'XP',
@@ -7977,6 +8329,17 @@ const LazyExperienceMod = (() => {
         label: '사용자 지정 레벨 표',
         desc: '레벨 1부터 각 레벨에 필요한 XP입니다(예: 0,300,900,2700). 비워 두면 사용자 지정 시트의 레벨 업 알림이 꺼집니다.',
       },
+      showReadyMessage: {
+        label: '시작 시 준비 메시지 표시',
+        desc: 'Mod가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 카드를 GM에게 귓속말로 보냅니다. 기본값은 끔입니다.',
+      },
+    },
+    welcome: {
+      body: '{name}을(를) 설치해 주셔서 감사합니다. 파티 카드를 열어 누가 XP를 나눠 받는지 확인한 다음, 플레이 중에는 메뉴를 사용하세요.',
+    },
+    ready: {
+      body: '{name}이(가) 준비되었습니다.',
+      hint: 'Mod가 시작될 때마다 준비 카드를 보려면 설정에서 ‘{setting}’을(를) 켜세요.',
     },
     roster: {
       explain: {
@@ -8024,7 +8387,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: '세션 XP', bonus: '보너스 XP', give: '지급한 XP' },
     messages: {
       saved: '저장했습니다.',
-      commands: '명령어: {commands}',
       aliasTaken: '{alias}은(는) {mods}이(가) 사용 중입니다. !lazyxp를 사용하세요.',
       migrated: 'LazyExperience 0.1의 설정, 세션 XP, 추가 XP를 가져왔습니다.',
       handouts: '도움말, 명령 덱, 세션 기록 핸드아웃을 다시 만들었습니다.',
@@ -8043,6 +8405,11 @@ const LazyExperienceMod = (() => {
         add: '파티에 추가됨: {names}.',
         remove: '파티에서 제거됨: {names}.',
       },
+      nonEarner: {
+        noxp: '파티에 있지만 XP를 받지 않음: {names}.',
+        earn: '다시 XP를 받음: {names}.',
+      },
+      nonEarnersSkipped: '{names}은(는) XP를 받지 않아 제외되었습니다.',
     },
     warnings: {
       sandbox:
@@ -8050,6 +8417,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'Roll20 파티는 Jumpgate 기능입니다. 이 게임에서는 Mod가 자체 파티 목록을 유지합니다.',
       nobodyToPay: '파티에 아무도 없어서 {xp} XP는 나중을 위해 보관됩니다.',
+      negativeInstant:
+        'XP는 바로 지급되므로 차감할 세션 XP가 없습니다. 캐릭터를 바로잡으려면 음수 값으로 give를 사용하세요.',
       write: {
         zero: '{name}: Mod에서는 시트를 0 XP로 설정할 수 없습니다. 시트에서 직접 바꾸세요.',
         sandbox: '{name}: 이 시트의 XP를 갱신하려면 Mod sandbox v1.5가 필요합니다.',
@@ -8100,6 +8469,7 @@ const LazyExperienceMod = (() => {
         '처치한 크리처의 XP(확인 메시지의 버튼)를 추가합니다. 다른 수치를 지정할 수도 있습니다.',
       absent: '선택한 캐릭터를 이번 세션 결석으로 표시합니다.',
       present: '선택한 캐릭터를 다시 출석으로 표시합니다.',
+      noxp: '선택한 캐릭터를 XP를 받지 않는 대상으로 표시합니다(사역마, 애완동물, 탈것, 추종자 등). earn을 쓰면 다시 XP를 받습니다.',
       share: '선택한 캐릭터의 몫을 설정합니다(1 = 전체).',
       exclude: '캐릭터를 파티에서 제외하거나 다시 포함합니다.',
       undo: '아직 지급되지 않은 마지막 지급을 되돌립니다.',
@@ -8165,6 +8535,7 @@ const LazyExperienceMod = (() => {
           '파티 추가와 파티 제거는 선택한 캐릭터의 파티 구성원 체크를 켜거나 끕니다.',
           '제외는 캐릭터를 파티에서 계속 빼 두고, 포함은 다시 넣습니다.',
           '여러 플레이어가 조종하는 캐릭터는 한 명으로 셉니다.',
+          'XP 없음은 사역마, 애완동물, 탈것, 추종자를 파티에 두되 XP를 주지 않습니다: 몫을 받지 않고, 보너스도 받지 않으며, 처치되어도 크리처로 계산되지 않습니다. XP 받음으로 되돌릴 수 있습니다.',
         ],
       },
       splitting: {
@@ -8248,8 +8619,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: '언어',
         body: '!lazyxp lang으로 언어를 선택합니다. 채팅 카드와 핸드아웃이 바로 바뀝니다.',
-        colLanguage: '언어',
-        colNative: '이름',
+        switch: '코드를 클릭하면 해당 언어로 바뀝니다.',
+        colName: '언어',
+        colNative: '현지어 이름',
         colCode: '코드',
       },
       credits: {
@@ -8263,7 +8635,6 @@ const LazyExperienceMod = (() => {
 
   var localePl = {
     titles: {
-      ready: 'LazyExperience jest gotowy.',
       help: 'Pomoc LazyExperience',
       settings: 'Ustawienia LazyExperience',
       status: 'Stan LazyExperience',
@@ -8292,9 +8663,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} bonusu)',
       levelTag: 'Poziom {level}',
       shareTag: 'Udział {share}',
+      nonEarnerTag: '(bez XP)',
+      nonEarners: 'Bez XP: {names}',
       rosterSource: 'Drużyna z',
       excluded: 'Pominięci',
       blank: '(puste)',
+      groupGeneral: 'Ogólne',
       groupXp: 'Doświadczenie',
       groupParty: 'Drużyna',
       groupKills: 'Pokonane stworzenia',
@@ -8318,6 +8692,8 @@ const LazyExperienceMod = (() => {
       present: 'Obecny',
       share: 'Udział',
       exclude: 'Pomiń',
+      noXp: 'Bez XP',
+      earnXp: 'Zdobywa XP',
       include: 'Uwzględnij',
       partyAdd: 'Dodaj zaznaczonych do drużyny',
       partyRemove: 'Usuń zaznaczonych',
@@ -8325,6 +8701,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Inna wartość',
       ignore: 'Zignoruj',
       trackPlan: 'Mieszane',
+      hideReady: 'Ukryj przy starcie',
     },
     prompts: {
       xp: 'XP',
@@ -8439,6 +8816,17 @@ const LazyExperienceMod = (() => {
         label: 'Własna tabela poziomów',
         desc: 'XP potrzebne na każdy poziom, od poziomu 1, np. 0,300,900,2700. Puste wyłącza powiadomienia o awansie dla własnych kart.',
       },
+      showReadyMessage: {
+        label: 'Pokazuj komunikat gotowości przy starcie',
+        desc: 'Szepcze MG kartę z przyciskami Menu, Pomoc i Ustawienia przy każdym uruchomieniu Moda. Domyślnie wyłączone.',
+      },
+    },
+    welcome: {
+      body: 'Dziękujemy za zainstalowanie {name}. Otwórz kartę Drużyna, aby sprawdzić, kto dzieli XP, a podczas gry korzystaj z menu.',
+    },
+    ready: {
+      body: '{name} jest gotowy.',
+      hint: 'Włącz „{setting}” w ustawieniach, aby przy każdym uruchomieniu Moda widzieć kartę gotowości.',
     },
     roster: {
       explain: {
@@ -8486,7 +8874,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'XP sesji', bonus: 'Bonusowe XP', give: 'Przyznane XP' },
     messages: {
       saved: 'Zapisano.',
-      commands: 'Polecenia: {commands}',
       aliasTaken: '{alias} zajmuje {mods}. Użyj !lazyxp.',
       migrated: 'Ustawienia, XP sesji i dodatkowe XP z LazyExperience 0.1 zostały przeniesione.',
       handouts: 'Handouty Pomoc, Command Deck i Dziennik sesji zostały odbudowane.',
@@ -8506,6 +8893,11 @@ const LazyExperienceMod = (() => {
         add: 'Dodano do drużyny: {names}.',
         remove: 'Usunięto z drużyny: {names}.',
       },
+      nonEarner: {
+        noxp: 'W drużynie, ale bez zdobywania XP: {names}.',
+        earn: 'Znowu zdobywają XP: {names}.',
+      },
+      nonEarnersSkipped: '{names} nie zdobywają XP, więc zostali pominięci.',
     },
     warnings: {
       sandbox:
@@ -8513,6 +8905,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'Drużyna Roll20 to funkcja Jumpgate; w tej grze mod prowadzi własną listę drużyny.',
       nobodyToPay: 'W drużynie nikogo nie ma, więc {xp} XP zostaje na później.',
+      negativeInstant:
+        'XP jest wypłacane od razu, więc nie ma XP sesji, z którego można by je odjąć. Użyj give z ujemną wartością, aby poprawić postać.',
       write: {
         zero: '{name}: Mod nie może ustawić na karcie 0 XP. Zmień to na karcie.',
         sandbox: '{name}: ta karta wymaga Mod sandbox v1.5, aby zaktualizować XP.',
@@ -8563,6 +8957,7 @@ const LazyExperienceMod = (() => {
         'Dodaj XP pokonanego stworzenia (przycisk z zapytania), opcjonalnie z inną wartością.',
       absent: 'Oznacz zaznaczone postacie jako nieobecne w tej sesji.',
       present: 'Oznacz zaznaczone postacie ponownie jako obecne.',
+      noxp: 'Oznacz zaznaczone postacie jako niezdobywające XP, np. chowańce, zwierzęta, wierzchowce i towarzyszy; earn sprawia, że znowu zdobywają XP.',
       share: 'Ustaw udział zaznaczonych postaci (1 = pełny).',
       exclude: 'Pomiń postacie w drużynie lub ponownie je uwzględnij.',
       undo: 'Cofnij ostatnią nagrodę, która nie została jeszcze wypłacona.',
@@ -8627,6 +9022,7 @@ const LazyExperienceMod = (() => {
           'Dodanie do drużyny i usunięcie z drużyny zaznacza lub odznacza Party Member dla zaznaczonych postaci.',
           'Pomiń wyłącza postać z drużyny na stałe; Uwzględnij przywraca ją.',
           'Postać kontrolowana przez kilku graczy liczy się raz.',
+          'Bez XP zatrzymuje chowańca, zwierzę, wierzchowca lub towarzysza w drużynie, ale nie daje mu XP: nie dostaje udziału ani bonusu, a jego pokonanie nigdy nie liczy się jako pokonanie stworzenia. Zdobywa XP to cofa.',
         ],
       },
       splitting: {
@@ -8711,8 +9107,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Języki',
         body: 'Wybierz język poleceniem !lazyxp lang. Karty na czacie i handouty zmieniają się od razu.',
-        colLanguage: 'Język',
-        colNative: 'Nazwa',
+        switch: 'Kliknij kod, aby przełączyć na ten język.',
+        colName: 'Język',
+        colNative: 'Nazwa oryginalna',
         colCode: 'Kod',
       },
       credits: {
@@ -8726,7 +9123,6 @@ const LazyExperienceMod = (() => {
 
   var localePtPT = {
     titles: {
-      ready: 'O LazyExperience está pronto.',
       help: 'Ajuda do LazyExperience',
       settings: 'Definições do LazyExperience',
       status: 'Estado do LazyExperience',
@@ -8755,9 +9151,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} de bónus)',
       levelTag: 'Nível {level}',
       shareTag: 'Quota {share}',
+      nonEarnerTag: '(sem XP)',
+      nonEarners: 'Sem XP: {names}',
       rosterSource: 'Grupo de',
       excluded: 'Excluídos',
       blank: '(vazio)',
+      groupGeneral: 'Geral',
       groupXp: 'Experiência',
       groupParty: 'Grupo',
       groupKills: 'Criaturas derrotadas',
@@ -8781,6 +9180,8 @@ const LazyExperienceMod = (() => {
       present: 'Presente',
       share: 'Quota',
       exclude: 'Excluir',
+      noXp: 'Sem XP',
+      earnXp: 'Ganha XP',
       include: 'Incluir',
       partyAdd: 'Adicionar selecionados ao grupo',
       partyRemove: 'Remover selecionados',
@@ -8788,6 +9189,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Outro valor',
       ignore: 'Ignorar',
       trackPlan: 'Mista',
+      hideReady: 'Ocultar ao carregar',
     },
     prompts: {
       xp: 'XP',
@@ -8912,6 +9314,17 @@ const LazyExperienceMod = (() => {
         label: 'Tabela de níveis personalizada',
         desc: 'XP necessário para cada nível, a partir do nível 1, como 0,300,900,2700. Se ficar em branco, desliga os avisos de nível nas fichas custom.',
       },
+      showReadyMessage: {
+        label: 'Mostrar o aviso de pronto ao carregar',
+        desc: 'Sussurra ao mestre um cartão com os botões Menu, Ajuda e Definições sempre que o Mod arranca. Desligado por predefinição.',
+      },
+    },
+    welcome: {
+      body: 'Obrigado por instalar o {name}. Abra o cartão do Grupo para confirmar quem divide o XP e depois use o menu durante o jogo.',
+    },
+    ready: {
+      body: '{name} está pronto.',
+      hint: 'Ative “{setting}” nas definições para ver um cartão de pronto sempre que o Mod arrancar.',
     },
     roster: {
       explain: {
@@ -8959,7 +9372,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'XP da sessão', bonus: 'XP de bónus', give: 'XP dado' },
     messages: {
       saved: 'Guardado.',
-      commands: 'Comandos: {commands}',
       aliasTaken: '{alias} está reservado a {mods}. Use !lazyxp.',
       migrated:
         'As definições, o XP da sessão e o XP extra do seu LazyExperience 0.1 foram trazidos.',
@@ -8979,6 +9391,11 @@ const LazyExperienceMod = (() => {
         add: 'Adicionados ao grupo: {names}.',
         remove: 'Removidos do grupo: {names}.',
       },
+      nonEarner: {
+        noxp: 'No grupo, mas não ganham XP: {names}.',
+        earn: 'Voltam a ganhar XP: {names}.',
+      },
+      nonEarnersSkipped: '{names} não ganham XP, por isso ficaram de fora.',
     },
     warnings: {
       sandbox:
@@ -8986,6 +9403,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'O grupo do Roll20 é uma funcionalidade do Jumpgate; neste jogo o mod mantém a sua própria lista de grupo.',
       nobodyToPay: 'Não há ninguém no grupo, por isso {xp} XP ficam guardados para mais tarde.',
+      negativeInstant:
+        'O XP é pago de imediato, por isso não há XP da sessão de onde o retirar. Use give com um valor negativo para corrigir um personagem.',
       write: {
         zero: '{name}: a ficha não pode ser definida com 0 XP por um Mod. Altere-a na ficha.',
         sandbox: '{name}: esta ficha precisa do Mod sandbox v1.5 para atualizar o XP.',
@@ -9037,6 +9456,7 @@ const LazyExperienceMod = (() => {
         'Adiciona o XP de uma criatura derrotada (o botão do aviso), opcionalmente com outro valor.',
       absent: 'Marca os personagens selecionados como ausentes nesta sessão.',
       present: 'Volta a marcar os personagens selecionados como presentes.',
+      noxp: 'Assinala os personagens selecionados como não ganhando XP, como familiares, animais de estimação, montadas e seguidores; earn faz com que voltem a ganhar XP.',
       share: 'Define a quota dos personagens selecionados (1 = inteira).',
       exclude: 'Exclui personagens do grupo ou volta a incluí-los.',
       undo: 'Anula a última recompensa que ainda não foi paga.',
@@ -9103,6 +9523,7 @@ const LazyExperienceMod = (() => {
           'Adicionar ao grupo e Remover do grupo assinalam ou desassinalam Party Member nos personagens selecionados.',
           'Excluir tira um personagem do grupo em definitivo; Incluir volta a pô-lo lá.',
           'Um personagem controlado por vários jogadores conta uma só vez.',
+          'Sem XP mantém um familiar, animal de estimação, montada ou seguidor no grupo, mas não lhe dá XP: não recebe quota nem bónus, e a sua derrota nunca conta como a de uma criatura. Ganha XP anula isto.',
         ],
       },
       splitting: {
@@ -9186,8 +9607,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Idiomas',
         body: 'Escolha um idioma com !lazyxp lang. Os cartões do chat e os handouts mudam logo.',
-        colLanguage: 'Idioma',
-        colNative: 'Nome',
+        switch: 'Clique num código para mudar para esse idioma.',
+        colName: 'Idioma',
+        colNative: 'Nome nativo',
         colCode: 'Código',
       },
       credits: {
@@ -9201,7 +9623,6 @@ const LazyExperienceMod = (() => {
 
   var localePtBR = {
     titles: {
-      ready: 'O LazyExperience está pronto.',
       help: 'Ajuda do LazyExperience',
       settings: 'Configurações do LazyExperience',
       status: 'Status do LazyExperience',
@@ -9230,9 +9651,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} de bônus)',
       levelTag: 'Nível {level}',
       shareTag: 'Cota {share}',
+      nonEarnerTag: '(sem XP)',
+      nonEarners: 'Sem XP: {names}',
       rosterSource: 'Grupo de',
       excluded: 'Excluídos',
       blank: '(vazio)',
+      groupGeneral: 'Geral',
       groupXp: 'Experiência',
       groupParty: 'Grupo',
       groupKills: 'Criaturas derrotadas',
@@ -9256,6 +9680,8 @@ const LazyExperienceMod = (() => {
       present: 'Presente',
       share: 'Cota',
       exclude: 'Excluir',
+      noXp: 'Sem XP',
+      earnXp: 'Ganha XP',
       include: 'Incluir',
       partyAdd: 'Adicionar selecionados ao grupo',
       partyRemove: 'Remover selecionados',
@@ -9263,6 +9689,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Outro valor',
       ignore: 'Ignorar',
       trackPlan: 'Mista',
+      hideReady: 'Ocultar ao carregar',
     },
     prompts: {
       xp: 'XP',
@@ -9387,6 +9814,17 @@ const LazyExperienceMod = (() => {
         label: 'Tabela de níveis personalizada',
         desc: 'XP necessário para cada nível, a partir do nível 1, como 0,300,900,2700. Em branco, desliga os avisos de nível nas fichas custom.',
       },
+      showReadyMessage: {
+        label: 'Mostrar o aviso de pronto ao carregar',
+        desc: 'Sussurra ao mestre um cartão com os botões Menu, Ajuda e Configurações sempre que o Mod inicia. Desligado por padrão.',
+      },
+    },
+    welcome: {
+      body: 'Obrigado por instalar o {name}. Abra o cartão do Grupo para conferir quem divide o XP e depois use o menu durante o jogo.',
+    },
+    ready: {
+      body: '{name} está pronto.',
+      hint: 'Ative “{setting}” nas configurações para ver um cartão de pronto sempre que o Mod iniciar.',
     },
     roster: {
       explain: {
@@ -9434,7 +9872,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'XP da sessão', bonus: 'XP bônus', give: 'XP dado' },
     messages: {
       saved: 'Salvo.',
-      commands: 'Comandos: {commands}',
       aliasTaken: '{alias} está reservado a {mods}. Use !lazyxp.',
       migrated:
         'As configurações, o XP da sessão e o XP extra do seu LazyExperience 0.1 foram trazidos.',
@@ -9454,6 +9891,11 @@ const LazyExperienceMod = (() => {
         add: 'Adicionados ao grupo: {names}.',
         remove: 'Removidos do grupo: {names}.',
       },
+      nonEarner: {
+        noxp: 'No grupo, mas sem ganhar XP: {names}.',
+        earn: 'Ganhando XP de novo: {names}.',
+      },
+      nonEarnersSkipped: '{names} não ganham XP, então foram deixados de fora.',
     },
     warnings: {
       sandbox:
@@ -9461,6 +9903,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'O grupo do Roll20 é um recurso do Jumpgate; neste jogo o mod mantém sua própria lista de grupo.',
       nobodyToPay: 'Ninguém está no grupo, então {xp} XP foram guardados para depois.',
+      negativeInstant:
+        'O XP é pago imediatamente, então não há XP da sessão de onde tirá-lo. Use give com um valor negativo para corrigir um personagem.',
       write: {
         zero: '{name}: a ficha não pode ser definida com 0 XP por um Mod. Altere na ficha.',
         sandbox: '{name}: esta ficha precisa do Mod sandbox v1.5 para atualizar o XP.',
@@ -9511,6 +9955,7 @@ const LazyExperienceMod = (() => {
         'Adiciona o XP de uma criatura derrotada (o botão do aviso), opcionalmente com outro valor.',
       absent: 'Marca os personagens selecionados como ausentes nesta sessão.',
       present: 'Marca os personagens selecionados como presentes de novo.',
+      noxp: 'Marca os personagens selecionados como sem ganho de XP, como familiares, mascotes, montarias e seguidores; earn faz com que voltem a ganhar XP.',
       share: 'Define a cota dos personagens selecionados (1 = inteira).',
       exclude: 'Exclui personagens do grupo ou os inclui de novo.',
       undo: 'Desfaz a última recompensa que ainda não foi paga.',
@@ -9575,6 +10020,7 @@ const LazyExperienceMod = (() => {
           'Adicionar ao grupo e Remover do grupo marcam ou desmarcam Party Member nos personagens selecionados.',
           'Excluir tira um personagem do grupo em definitivo; Incluir o traz de volta.',
           'Um personagem controlado por vários jogadores conta uma só vez.',
+          'Sem XP mantém um familiar, mascote, montaria ou seguidor no grupo, mas não lhe dá XP: ele não recebe cota, não ganha bônus e sua derrota nunca conta como a de uma criatura. Ganha XP desfaz isso.',
         ],
       },
       splitting: {
@@ -9659,8 +10105,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Idiomas',
         body: 'Escolha um idioma com !lazyxp lang. Os cartões do chat e os handouts mudam na hora.',
-        colLanguage: 'Idioma',
-        colNative: 'Nome',
+        switch: 'Clique em um código para mudar para esse idioma.',
+        colName: 'Idioma',
+        colNative: 'Nome nativo',
         colCode: 'Código',
       },
       credits: {
@@ -9674,7 +10121,6 @@ const LazyExperienceMod = (() => {
 
   var localeRu = {
     titles: {
-      ready: 'LazyExperience готов к работе.',
       help: 'Справка LazyExperience',
       settings: 'Настройки LazyExperience',
       status: 'Состояние LazyExperience',
@@ -9703,9 +10149,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} бонус)',
       levelTag: 'Уровень {level}',
       shareTag: 'Доля {share}',
+      nonEarnerTag: '(без XP)',
+      nonEarners: 'Без XP: {names}',
       rosterSource: 'Состав группы',
       excluded: 'Исключены',
       blank: '(пусто)',
+      groupGeneral: 'Общее',
       groupXp: 'Опыт',
       groupParty: 'Группа',
       groupKills: 'Побеждённые существа',
@@ -9729,6 +10178,8 @@ const LazyExperienceMod = (() => {
       present: 'Присутствует',
       share: 'Доля',
       exclude: 'Исключить',
+      noXp: 'Без XP',
+      earnXp: 'Получает XP',
       include: 'Вернуть',
       partyAdd: 'Добавить выбранных в группу',
       partyRemove: 'Убрать выбранных',
@@ -9736,6 +10187,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Другое количество',
       ignore: 'Игнорировать',
       trackPlan: 'Смешанный',
+      hideReady: 'Скрыть при загрузке',
     },
     prompts: {
       xp: 'XP',
@@ -9853,6 +10305,17 @@ const LazyExperienceMod = (() => {
         label: 'Пользовательская таблица уровней',
         desc: 'XP, нужные для каждого уровня, начиная с 1-го, например 0,300,900,2700. Если пусто, уведомления о новом уровне для пользовательских листов выключены.',
       },
+      showReadyMessage: {
+        label: 'Показывать сообщение о готовности при загрузке',
+        desc: 'Шептать ГМ карточку с кнопками «Меню», «Справка» и «Настройки» при каждом запуске модуля. По умолчанию выключено.',
+      },
+    },
+    welcome: {
+      body: 'Спасибо за установку {name}. Откройте карточку «Группа», чтобы проверить, кто делит XP, а затем пользуйтесь меню во время игры.',
+    },
+    ready: {
+      body: '{name} готов к работе.',
+      hint: 'Включите «{setting}» в настройках, чтобы видеть карточку готовности при каждом запуске модуля.',
     },
     roster: {
       explain: {
@@ -9900,7 +10363,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'Опыт сессии', bonus: 'Бонусный опыт', give: 'Выданный опыт' },
     messages: {
       saved: 'Сохранено.',
-      commands: 'Команды: {commands}',
       aliasTaken: '{alias} занят модулем {mods}. Используйте !lazyxp.',
       migrated: 'Ваши настройки LazyExperience 0.1, опыт сессии и дополнительный опыт перенесены.',
       handouts: 'Хэндауты Help, Command Deck и Session Log пересозданы.',
@@ -9920,6 +10382,11 @@ const LazyExperienceMod = (() => {
         add: 'Добавлены в группу: {names}.',
         remove: 'Убраны из группы: {names}.',
       },
+      nonEarner: {
+        noxp: 'В группе, но не получают XP: {names}.',
+        earn: 'Снова получают XP: {names}.',
+      },
+      nonEarnersSkipped: '{names} не получают XP, поэтому их пропустили.',
     },
     warnings: {
       sandbox:
@@ -9927,6 +10394,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'Группа Roll20 — функция Jumpgate; в этой игре модуль ведёт собственный список группы.',
       nobodyToPay: 'В группе никого нет, поэтому {xp} XP сохранены на потом.',
+      negativeInstant:
+        'XP выплачивается сразу, поэтому нет опыта сессии, из которого его можно вычесть. Чтобы исправить персонажа, используйте give с отрицательным значением.',
       write: {
         zero: '{name}: модуль не может установить на листе 0 XP. Измените значение на самом листе.',
         sandbox: '{name}: для обновления XP этому листу нужен Mod sandbox v1.5.',
@@ -9977,6 +10446,7 @@ const LazyExperienceMod = (() => {
         'Добавить XP побеждённого существа (кнопка запроса), при желании в другом количестве.',
       absent: 'Отметить выбранных персонажей отсутствующими в этой сессии.',
       present: 'Снова отметить выбранных персонажей присутствующими.',
+      noxp: 'Отметить выбранных персонажей как не получающих XP, например фамильяров, питомцев, ездовых животных и последователей; earn снова включает им получение XP.',
       share: 'Задать долю выбранных персонажей (1 = полная).',
       exclude: 'Исключить персонажей из группы или вернуть их.',
       undo: 'Отменить последнюю ещё не выплаченную награду.',
@@ -10041,6 +10511,7 @@ const LazyExperienceMod = (() => {
           'Добавление в группу и удаление из группы ставят или снимают отметку Party Member у выбранных персонажей.',
           '«Исключить» навсегда убирает персонажа из группы; «Вернуть» возвращает его.',
           'Персонаж, которым управляют несколько игроков, учитывается один раз.',
+          '«Без XP» оставляет фамильяра, питомца, ездовое животное или последователя в группе, но не даёт ему XP: он не получает ни доли, ни бонуса, а его поражение никогда не засчитывается как победа над существом. «Получает XP» отменяет это.',
         ],
       },
       splitting: {
@@ -10125,8 +10596,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Языки',
         body: 'Выберите язык командой !lazyxp lang. Карточки в чате и хэндауты меняются сразу.',
-        colLanguage: 'Язык',
-        colNative: 'Название',
+        switch: 'Нажмите на код, чтобы переключиться на этот язык.',
+        colName: 'Язык',
+        colNative: 'Самоназвание',
         colCode: 'Код',
       },
       credits: {
@@ -10140,7 +10612,6 @@ const LazyExperienceMod = (() => {
 
   var localeEs = {
     titles: {
-      ready: 'LazyExperience está listo.',
       help: 'Ayuda de LazyExperience',
       settings: 'Ajustes de LazyExperience',
       status: 'Estado de LazyExperience',
@@ -10169,9 +10640,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} extra)',
       levelTag: 'Nivel {level}',
       shareTag: 'Parte {share}',
+      nonEarnerTag: '(sin PX)',
+      nonEarners: 'Sin PX: {names}',
       rosterSource: 'Grupo según',
       excluded: 'Excluidos',
       blank: '(vacío)',
+      groupGeneral: 'General',
       groupXp: 'Experiencia',
       groupParty: 'Grupo',
       groupKills: 'Criaturas derrotadas',
@@ -10195,6 +10669,8 @@ const LazyExperienceMod = (() => {
       present: 'Presente',
       share: 'Parte',
       exclude: 'Excluir',
+      noXp: 'Sin PX',
+      earnXp: 'Gana PX',
       include: 'Incluir',
       partyAdd: 'Añadir selección al grupo',
       partyRemove: 'Quitar selección',
@@ -10202,6 +10678,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Otra cantidad',
       ignore: 'Ignorar',
       trackPlan: 'Mixta',
+      hideReady: 'Ocultar al cargar',
     },
     prompts: {
       xp: 'PX',
@@ -10322,6 +10799,17 @@ const LazyExperienceMod = (() => {
         label: 'Tabla de niveles personalizada',
         desc: 'PX necesarios para cada nivel, desde el nivel 1, por ejemplo 0,300,900,2700. En blanco desactiva los avisos de subida de nivel para hojas personalizadas.',
       },
+      showReadyMessage: {
+        label: 'Mostrar el mensaje de listo al cargar',
+        desc: 'Susurra al DJ una tarjeta con los botones Menú, Ayuda y Ajustes cada vez que se inicia el Mod. Desactivado por defecto.',
+      },
+    },
+    welcome: {
+      body: 'Gracias por instalar {name}. Abre la tarjeta del grupo para comprobar quién se reparte los PX y luego usa el menú durante la partida.',
+    },
+    ready: {
+      body: '{name} está listo.',
+      hint: 'Activa «{setting}» en los ajustes para ver una tarjeta de listo cada vez que se inicie el Mod.',
     },
     roster: {
       explain: {
@@ -10369,7 +10857,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'PX de la sesión', bonus: 'PX extra', give: 'PX entregados' },
     messages: {
       saved: 'Guardado.',
-      commands: 'Comandos: {commands}',
       aliasTaken: '{alias} está reservado para {mods}. Usa !lazyxp.',
       migrated:
         'Se han traído tus ajustes, los PX de sesión y los PX adicionales de LazyExperience 0.1.',
@@ -10390,6 +10877,11 @@ const LazyExperienceMod = (() => {
         add: 'Añadidos al grupo: {names}.',
         remove: 'Quitados del grupo: {names}.',
       },
+      nonEarner: {
+        noxp: 'En el grupo, pero sin ganar PX: {names}.',
+        earn: 'Vuelven a ganar PX: {names}.',
+      },
+      nonEarnersSkipped: '{names} no ganan PX, así que se han dejado fuera.',
     },
     warnings: {
       sandbox:
@@ -10397,6 +10889,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'El grupo de Roll20 es una función de Jumpgate; en esta partida el Mod mantiene su propia lista de grupo.',
       nobodyToPay: 'No hay nadie en el grupo, así que {xp} PX se guardan para más tarde.',
+      negativeInstant:
+        'Los PX se pagan al instante, así que no hay PX de la sesión de los que restarlos. Usa give con una cantidad negativa para corregir a un personaje.',
       write: {
         zero: '{name}: un Mod no puede poner la hoja a 0 PX. Cámbialo en la hoja.',
         sandbox: '{name}: esta hoja necesita Mod sandbox v1.5 para actualizar los PX.',
@@ -10447,6 +10941,7 @@ const LazyExperienceMod = (() => {
         'Añade los PX de una criatura derrotada (el botón de la consulta), opcionalmente con otra cantidad.',
       absent: 'Marca a los personajes seleccionados como ausentes en esta sesión.',
       present: 'Vuelve a marcar como presentes a los personajes seleccionados.',
+      noxp: 'Marca a los personajes seleccionados como personajes que no ganan PX, como familiares, mascotas, monturas y seguidores; earn hace que vuelvan a ganar PX.',
       share: 'Fija la parte de los personajes seleccionados (1 = completa).',
       exclude: 'Excluye personajes del grupo o los vuelve a incluir.',
       undo: 'Deshace el último premio que no se ha pagado.',
@@ -10513,6 +11008,7 @@ const LazyExperienceMod = (() => {
           'Añadir al grupo y Quitar del grupo marcan o desmarcan Party Member en los personajes seleccionados.',
           'Excluir saca a un personaje del grupo de forma permanente; Incluir lo devuelve.',
           'Un personaje controlado por varios jugadores cuenta una sola vez.',
+          'Sin PX mantiene a un familiar, mascota, montura o seguidor en el grupo pero no le da PX: no ocupa parte, no recibe extra y su derrota nunca cuenta como la de una criatura. Gana PX lo deshace.',
         ],
       },
       splitting: {
@@ -10596,8 +11092,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Idiomas',
         body: 'Elige un idioma con !lazyxp lang. Las tarjetas de chat y los handouts cambian al instante.',
-        colLanguage: 'Idioma',
-        colNative: 'Nombre',
+        switch: 'Haz clic en un código para cambiar a ese idioma.',
+        colName: 'Idioma',
+        colNative: 'Nombre nativo',
         colCode: 'Código',
       },
       credits: {
@@ -10611,7 +11108,6 @@ const LazyExperienceMod = (() => {
 
   var localeSv = {
     titles: {
-      ready: 'LazyExperience är redo.',
       help: 'LazyExperience Hjälp',
       settings: 'LazyExperience Inställningar',
       status: 'LazyExperience Status',
@@ -10640,9 +11136,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} bonus)',
       levelTag: 'Nivå {level}',
       shareTag: 'Andel {share}',
+      nonEarnerTag: '(ingen XP)',
+      nonEarners: 'Ingen XP: {names}',
       rosterSource: 'Grupp från',
       excluded: 'Utelämnade',
       blank: '(tomt)',
+      groupGeneral: 'Allmänt',
       groupXp: 'Erfarenhet',
       groupParty: 'Grupp',
       groupKills: 'Besegrade varelser',
@@ -10666,6 +11165,8 @@ const LazyExperienceMod = (() => {
       present: 'Närvarande',
       share: 'Andel',
       exclude: 'Utelämna',
+      noXp: 'Ingen XP',
+      earnXp: 'Får XP',
       include: 'Ta med',
       partyAdd: 'Lägg valda i gruppen',
       partyRemove: 'Ta bort valda',
@@ -10673,6 +11174,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Annat belopp',
       ignore: 'Ignorera',
       trackPlan: 'Blandad',
+      hideReady: 'Dölj vid start',
     },
     prompts: {
       xp: 'XP',
@@ -10785,6 +11287,17 @@ const LazyExperienceMod = (() => {
         label: 'Egen nivåtabell',
         desc: 'XP som krävs för varje nivå, från nivå 1, till exempel 0,300,900,2700. Tomt stänger av nivåmeddelanden för egna blad.',
       },
+      showReadyMessage: {
+        label: 'Visa redo-meddelandet vid start',
+        desc: 'Viska ett kort med knapparna Meny, Hjälp och Inställningar till spelledaren varje gång modden startar. Av som standard.',
+      },
+    },
+    welcome: {
+      body: 'Tack för att du installerade {name}. Öppna gruppkortet för att se vilka som delar på XP, och använd sedan menyn under spelet.',
+    },
+    ready: {
+      body: '{name} är redo.',
+      hint: 'Slå på ”{setting}” i inställningarna för att se ett redo-kort varje gång modden startar.',
     },
     roster: {
       explain: {
@@ -10832,7 +11345,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'Spelmötets XP', bonus: 'Bonus-XP', give: 'Given XP' },
     messages: {
       saved: 'Sparat.',
-      commands: 'Kommandon: {commands}',
       aliasTaken: '{alias} är upptaget av {mods}. Använd !lazyxp.',
       migrated:
         'Dina inställningar, spelmötes-XP och extra XP från LazyExperience 0.1 har förts över.',
@@ -10853,6 +11365,11 @@ const LazyExperienceMod = (() => {
         add: 'Lades till i gruppen: {names}.',
         remove: 'Togs bort från gruppen: {names}.',
       },
+      nonEarner: {
+        noxp: 'Med i gruppen men får ingen XP: {names}.',
+        earn: 'Får XP igen: {names}.',
+      },
+      nonEarnersSkipped: '{names} får ingen XP och lämnades därför utanför.',
     },
     warnings: {
       sandbox:
@@ -10860,6 +11377,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'Roll20-gruppen är en Jumpgate-funktion; i det här spelet för modden sin egen grupplista.',
       nobodyToPay: 'Ingen är med i gruppen, så {xp} XP sparas till senare.',
+      negativeInstant:
+        'XP betalas ut direkt, så det finns ingen spelmötes-XP att ta den från. Använd give med ett negativt belopp för att rätta en karaktär.',
       write: {
         zero: '{name}: bladet kan inte sättas till 0 XP från en Mod. Ändra det på bladet.',
         sandbox: '{name}: det här bladet kräver Mod sandbox v1.5 för att uppdatera XP.',
@@ -10911,6 +11430,7 @@ const LazyExperienceMod = (() => {
         'Lägg till en besegrad varelses XP (knappen i frågan), eventuellt med ett annat belopp.',
       absent: 'Markera de valda karaktärerna som frånvarande i detta spelmöte.',
       present: 'Markera de valda karaktärerna som närvarande igen.',
+      noxp: 'Markera att de valda karaktärerna inte får XP, till exempel familjärer, husdjur, riddjur och följeslagare; earn gör att de får XP igen.',
       share: 'Ange de valda karaktärernas andel (1 = hel).',
       exclude: 'Utelämna karaktärer från gruppen, eller ta med dem igen.',
       undo: 'Ta tillbaka den senaste tilldelningen som inte har betalats ut.',
@@ -10975,6 +11495,7 @@ const LazyExperienceMod = (() => {
           'Grupp lägg till och Grupp ta bort kryssar i eller ur Party Member för de valda karaktärerna.',
           'Utelämna tar bort en karaktär från gruppen för gott; Ta med sätter tillbaka den.',
           'En karaktär som styrs av flera spelare räknas en gång.',
+          'Ingen XP behåller en familjär, ett husdjur, ett riddjur eller en följeslagare i gruppen men ger den ingen XP: den får ingen andel och ingen bonus, och när den besegras räknas den aldrig som en varelse. Får XP ångrar det.',
         ],
       },
       splitting: {
@@ -11059,8 +11580,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Språk',
         body: 'Välj språk med !lazyxp lang. Chattkort och handouts ändras direkt.',
-        colLanguage: 'Språk',
-        colNative: 'Namn',
+        switch: 'Klicka på en kod för att byta till det språket.',
+        colName: 'Språk',
+        colNative: 'Namn på språket',
         colCode: 'Kod',
       },
       credits: {
@@ -11074,7 +11596,6 @@ const LazyExperienceMod = (() => {
 
   var localeTr = {
     titles: {
-      ready: 'LazyExperience hazır.',
       help: 'LazyExperience Yardım',
       settings: 'LazyExperience Ayarları',
       status: 'LazyExperience Durumu',
@@ -11103,9 +11624,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} bonus)',
       levelTag: 'Seviye {level}',
       shareTag: 'Pay {share}',
+      nonEarnerTag: '(XP yok)',
+      nonEarners: 'XP yok: {names}',
       rosterSource: 'Grubun kaynağı',
       excluded: 'Dışarıda bırakılanlar',
       blank: '(boş)',
+      groupGeneral: 'Genel',
       groupXp: 'Deneyim',
       groupParty: 'Grup',
       groupKills: 'Yenilen yaratıklar',
@@ -11129,6 +11653,8 @@ const LazyExperienceMod = (() => {
       present: 'Var',
       share: 'Pay',
       exclude: 'Dışarıda Bırak',
+      noXp: 'XP Yok',
+      earnXp: 'XP Kazanır',
       include: 'Dahil Et',
       partyAdd: 'Seçilileri Gruba Ekle',
       partyRemove: 'Seçilileri Çıkar',
@@ -11136,6 +11662,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Başka Miktar',
       ignore: 'Yoksay',
       trackPlan: 'Karışık',
+      hideReady: 'Yüklemede Gizle',
     },
     prompts: {
       xp: 'XP',
@@ -11253,6 +11780,17 @@ const LazyExperienceMod = (() => {
         label: 'Özel seviye tablosu',
         desc: '1. seviyeden başlayarak her seviye için gereken XP, örneğin 0,300,900,2700. Boş bırakılırsa özel kâğıtlar için seviye atlama bildirimleri kapanır.',
       },
+      showReadyMessage: {
+        label: 'Yüklemede hazır mesajını göster',
+        desc: 'Mod her başladığında Oyun Yöneticisine Menü, Yardım ve Ayarlar düğmelerini içeren bir kart fısıldar. Varsayılan olarak kapalı.',
+      },
+    },
+    welcome: {
+      body: '{name} Mod’unu yüklediğin için teşekkürler. XP’yi kimlerin paylaştığını kontrol etmek için Grup kartını aç, sonra oyun sırasında menüyü kullan.',
+    },
+    ready: {
+      body: '{name} hazır.',
+      hint: 'Mod her başladığında hazır kartını görmek için ayarlarda “{setting}” seçeneğini aç.',
     },
     roster: {
       explain: {
@@ -11300,7 +11838,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'Oturum XP', bonus: 'Bonus XP', give: 'Verilen XP' },
     messages: {
       saved: 'Kaydedildi.',
-      commands: 'Komutlar: {commands}',
       aliasTaken: '{alias}, {mods} tarafından kullanılıyor. !lazyxp kullan.',
       migrated: 'LazyExperience 0.1 ayarların, oturum XP’n ve ek XP’n taşındı.',
       handouts: 'Yardım, Command Deck ve Oturum Günlüğü handout’ları yeniden oluşturuldu.',
@@ -11320,6 +11857,11 @@ const LazyExperienceMod = (() => {
         add: 'Gruba eklendi: {names}.',
         remove: 'Gruptan çıkarıldı: {names}.',
       },
+      nonEarner: {
+        noxp: 'Grupta ama XP kazanmıyor: {names}.',
+        earn: 'Yeniden XP kazanıyor: {names}.',
+      },
+      nonEarnersSkipped: '{names} XP kazanmadığı için dışarıda bırakıldı.',
     },
     warnings: {
       sandbox:
@@ -11327,6 +11869,8 @@ const LazyExperienceMod = (() => {
       partyLegacy:
         'Roll20 grubu bir Jumpgate özelliğidir; bu oyunda mod kendi grup listesini tutar.',
       nobodyToPay: 'Grupta kimse yok, bu yüzden {xp} XP sonrası için saklanıyor.',
+      negativeInstant:
+        'XP hemen ödeniyor, bu yüzden düşülecek oturum XP’si yok. Bir karakteri düzeltmek için give komutunu negatif bir miktarla kullan.',
       write: {
         zero: '{name}: kâğıt bir Mod’dan 0 XP’ye ayarlanamaz. Kâğıt üzerinde değiştir.',
         sandbox: '{name}: bu kâğıdın XP’sini güncellemek için Mod sandbox v1.5 gerekir.',
@@ -11377,6 +11921,7 @@ const LazyExperienceMod = (() => {
         'Yenilen bir yaratığın XP’sini ekle (soru kartındaki düğme), isteğe bağlı olarak başka bir miktarla.',
       absent: 'Seçili karakterleri bu oturum için yok olarak işaretle.',
       present: 'Seçili karakterleri yeniden var olarak işaretle.',
+      noxp: 'Seçili karakterleri XP kazanmayan olarak işaretle; örneğin familiar’lar, evcil hayvanlar, binekler ve takipçiler. earn komutu onların yeniden XP kazanmasını sağlar.',
       share: 'Seçili karakterlerin payını ayarla (1 = tam).',
       exclude: 'Karakterleri gruptan dışarıda bırak veya yeniden dahil et.',
       undo: 'Henüz ödenmemiş son ödülü geri al.',
@@ -11443,6 +11988,7 @@ const LazyExperienceMod = (() => {
           'Gruba ekle ve Gruptan çıkar, seçili karakterler için Party Member’ı işaretler veya işaretini kaldırır.',
           'Dışarıda Bırak bir karakteri gruptan kalıcı olarak çıkarır; Dahil Et geri koyar.',
           'Birden fazla oyuncunun kontrol ettiği karakter bir kez sayılır.',
+          'XP Yok, bir familiar’ı, evcil hayvanı, bineği veya takipçiyi grupta tutar ama ona XP vermez: pay almaz, bonus almaz ve yenilmesi asla bir yaratığın yenilmesi olarak sayılmaz. XP Kazanır bunu geri alır.',
         ],
       },
       splitting: {
@@ -11526,8 +12072,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Diller',
         body: '!lazyxp lang ile dil seç. Sohbet kartları ve handout’lar hemen değişir.',
-        colLanguage: 'Dil',
-        colNative: 'Ad',
+        switch: 'O dile geçmek için bir koda tıkla.',
+        colName: 'Dil',
+        colNative: 'Yerel ad',
         colCode: 'Kod',
       },
       credits: {
@@ -11541,7 +12088,6 @@ const LazyExperienceMod = (() => {
 
   var localeUk = {
     titles: {
-      ready: 'LazyExperience готовий до роботи.',
       help: 'Довідка LazyExperience',
       settings: 'Налаштування LazyExperience',
       status: 'Стан LazyExperience',
@@ -11570,9 +12116,12 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} бонус)',
       levelTag: 'Рівень {level}',
       shareTag: 'Частка {share}',
+      nonEarnerTag: '(без XP)',
+      nonEarners: 'Без XP: {names}',
       rosterSource: 'Склад групи',
       excluded: 'Виключені',
       blank: '(порожньо)',
+      groupGeneral: 'Загальне',
       groupXp: 'Досвід',
       groupParty: 'Група',
       groupKills: 'Переможені істоти',
@@ -11596,6 +12145,8 @@ const LazyExperienceMod = (() => {
       present: 'Присутній',
       share: 'Частка',
       exclude: 'Виключити',
+      noXp: 'Без XP',
+      earnXp: 'Отримує XP',
       include: 'Повернути',
       partyAdd: 'Додати вибраних до групи',
       partyRemove: 'Прибрати вибраних',
@@ -11603,6 +12154,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Інша кількість',
       ignore: 'Ігнорувати',
       trackPlan: 'Змішаний',
+      hideReady: 'Сховати при запуску',
     },
     prompts: {
       xp: 'XP',
@@ -11712,6 +12264,17 @@ const LazyExperienceMod = (() => {
         label: 'Власна таблиця рівнів',
         desc: 'XP, потрібні для кожного рівня, починаючи з 1-го, наприклад 0,300,900,2700. Якщо порожньо, сповіщення про новий рівень для власних аркушів вимкнено.',
       },
+      showReadyMessage: {
+        label: 'Показувати повідомлення про готовність під час завантаження',
+        desc: 'Шепотіти ГМ картку з кнопками «Меню», «Довідка» й «Налаштування» під час кожного запуску мода. Типово вимкнено.',
+      },
+    },
+    welcome: {
+      body: 'Дякуємо, що встановили {name}. Відкрийте картку «Група», щоб перевірити, хто ділить XP, а потім користуйтеся меню під час гри.',
+    },
+    ready: {
+      body: '{name} готовий до роботи.',
+      hint: 'Увімкніть «{setting}» у налаштуваннях, щоб бачити картку готовності під час кожного запуску мода.',
     },
     roster: {
       explain: {
@@ -11759,7 +12322,6 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'Досвід сесії', bonus: 'Бонусний досвід', give: 'Виданий досвід' },
     messages: {
       saved: 'Збережено.',
-      commands: 'Команди: {commands}',
       aliasTaken: '{alias} зайнятий модом {mods}. Використовуйте !lazyxp.',
       migrated:
         'Ваші налаштування LazyExperience 0.1, досвід сесії та додатковий досвід перенесено.',
@@ -11780,12 +12342,19 @@ const LazyExperienceMod = (() => {
         add: 'Додано до групи: {names}.',
         remove: 'Прибрано з групи: {names}.',
       },
+      nonEarner: {
+        noxp: 'У групі, але не отримують XP: {names}.',
+        earn: 'Знову отримують XP: {names}.',
+      },
+      nonEarnersSkipped: '{names} не отримують XP, тому їх пропущено.',
     },
     warnings: {
       sandbox:
         'Деякі персонажі використовують аркуш Beacon (наприклад, D&D 2024), який Mod sandbox може читати й записувати лише у версії v1.5. Виберіть Mod sandbox v1.5 у налаштуваннях модів гри.',
       partyLegacy: 'Група Roll20 — це функція Jumpgate; у цій грі мод веде власний список групи.',
       nobodyToPay: 'У групі нікого немає, тому {xp} XP збережено на потім.',
+      negativeInstant:
+        'XP виплачується одразу, тому немає досвіду сесії, з якого його можна відняти. Щоб виправити персонажа, використайте give з від’ємним значенням.',
       write: {
         zero: '{name}: мод не може встановити на аркуші 0 XP. Змініть значення на самому аркуші.',
         sandbox: '{name}: для оновлення XP цьому аркушу потрібен Mod sandbox v1.5.',
@@ -11835,6 +12404,7 @@ const LazyExperienceMod = (() => {
       killConfirm: 'Додати XP переможеної істоти (кнопка запиту), за бажанням в іншій кількості.',
       absent: 'Позначити вибраних персонажів відсутніми в цій сесії.',
       present: 'Знову позначити вибраних персонажів присутніми.',
+      noxp: 'Позначити вибраних персонажів як таких, що не отримують XP, наприклад фамільярів, улюбленців, їздових тварин і послідовників; earn знову вмикає їм отримання XP.',
       share: 'Задати частку вибраних персонажів (1 = повна).',
       exclude: 'Виключити персонажів із групи або повернути їх.',
       undo: 'Скасувати останню ще не виплачену нагороду.',
@@ -11899,6 +12469,7 @@ const LazyExperienceMod = (() => {
           'Додавання до групи та вилучення з групи ставлять або знімають позначку Party Member у вибраних персонажів.',
           '«Виключити» назавжди прибирає персонажа з групи; «Повернути» повертає його.',
           'Персонаж, яким керують кілька гравців, враховується один раз.',
+          '«Без XP» залишає фамільяра, улюбленця, їздову тварину чи послідовника в групі, але не дає йому XP: він не отримує ні частки, ні бонусу, а його поразка ніколи не зараховується як перемога над істотою. «Отримує XP» скасовує це.',
         ],
       },
       splitting: {
@@ -11983,8 +12554,9 @@ const LazyExperienceMod = (() => {
       languages: {
         heading: 'Мови',
         body: 'Виберіть мову командою !lazyxp lang. Картки в чаті та хендаути змінюються одразу.',
-        colLanguage: 'Мова',
-        colNative: 'Назва',
+        switch: 'Натисніть код, щоб перейти на цю мову.',
+        colName: 'Мова',
+        colNative: 'Самоназва',
         colCode: 'Код',
       },
       credits: {

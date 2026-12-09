@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience 已就緒。',
     help: 'LazyExperience 說明',
     settings: 'LazyExperience 設定',
     status: 'LazyExperience 狀態',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} 額外)',
     levelTag: '等級 {level}',
     shareTag: '份數 {share}',
+    nonEarnerTag: '(不獲得 XP)',
+    nonEarners: '不獲得 XP:{names}',
     rosterSource: '隊伍來源',
     excluded: '已排除',
     blank: '(空白)',
+    groupGeneral: '一般',
     groupXp: '經驗值',
     groupParty: '隊伍',
     groupKills: '已擊敗的生物',
@@ -55,6 +57,8 @@ export default {
     present: '出席',
     share: '份數',
     exclude: '排除',
+    noXp: '不獲得 XP',
+    earnXp: '獲得 XP',
     include: '納入',
     partyAdd: '將已選取者加入隊伍',
     partyRemove: '移除已選取者',
@@ -62,6 +66,7 @@ export default {
     otherXp: '其他數值',
     ignore: '忽略',
     trackPlan: '混合',
+    hideReady: '載入時隱藏',
   },
   prompts: {
     xp: 'XP',
@@ -171,6 +176,17 @@ export default {
       label: '自訂等級表',
       desc: '從 1 級開始,每個等級所需的 XP,例如 0,300,900,2700。留空則會關閉自訂角色卡的升級通知。',
     },
+    showReadyMessage: {
+      label: '載入時顯示就緒訊息',
+      desc: '每次 Mod 啟動時,向 GM 密語一張附有選單、說明與設定按鈕的卡片。預設為關閉。',
+    },
+  },
+  welcome: {
+    body: '感謝安裝 {name}。請開啟隊伍卡片確認哪些人分享 XP,之後在遊戲中使用選單。',
+  },
+  ready: {
+    body: '{name} 已就緒。',
+    hint: '在設定中開啟「{setting}」,即可在每次 Mod 啟動時看到就緒卡片。',
   },
   roster: {
     explain: {
@@ -217,7 +233,6 @@ export default {
   awardKinds: { pool: '場次 XP', bonus: '額外 XP', give: '已給予的 XP' },
   messages: {
     saved: '已儲存。',
-    commands: '指令:{commands}',
     aliasTaken: '{alias} 已由 {mods} 使用。請改用 !lazyxp。',
     migrated: '已帶入你的 LazyExperience 0.1 設定、場次 XP 與額外 XP。',
     handouts: '說明、指令面板與場次紀錄講義已重新建立。',
@@ -236,12 +251,18 @@ export default {
       add: '已加入隊伍:{names}。',
       remove: '已移出隊伍:{names}。',
     },
+    nonEarner: {
+      noxp: '在隊伍中,但不獲得 XP:{names}。',
+      earn: '重新獲得 XP:{names}。',
+    },
+    nonEarnersSkipped: '{names} 不獲得 XP,因此已略過。',
   },
   warnings: {
     sandbox:
       '部分角色使用 Beacon 角色卡(例如 D&D 2024),Mod sandbox 只有在 v1.5 才能讀寫。請在遊戲的 Mod 設定中選擇 sandbox v1.5。',
     partyLegacy: 'Roll20 隊伍是 Jumpgate 的功能;在這個遊戲中,Mod 會自行維護隊伍清單。',
     nobodyToPay: '隊伍中沒有人,因此 {xp} XP 會保留到之後。',
+    negativeInstant: 'XP 會立即發放,因此沒有場次 XP 可供扣除。請使用 give 搭配負數來修正角色。',
     write: {
       zero: '{name}:Mod 無法把角色卡設為 0 XP。請在角色卡上自行修改。',
       sandbox: '{name}:這張角色卡需要 Mod sandbox v1.5 才能更新 XP。',
@@ -290,6 +311,7 @@ export default {
     killConfirm: '新增已擊敗生物的 XP(提示訊息上的按鈕),也可改用其他數值。',
     absent: '將選取的角色標記為本場次缺席。',
     present: '將選取的角色重新標記為出席。',
+    noxp: '將選取的角色標記為不獲得 XP,例如魔寵、寵物、坐騎與追隨者;earn 會讓他們重新獲得 XP。',
     share: '設定選取角色的份數(1 = 全額)。',
     exclude: '將角色排除在隊伍之外,或重新納入。',
     undo: '收回最後一筆尚未發放的獎勵。',
@@ -353,6 +375,7 @@ export default {
         '加入隊伍與移出隊伍會為選取的角色勾選或取消勾選隊伍成員。',
         '「排除」會讓角色長期退出隊伍;「納入」則將其放回。',
         '由多位玩家控制的角色只算一次。',
+        '「不獲得 XP」會讓魔寵、寵物、坐騎或追隨者留在隊伍中,但不給予 XP:不分得份數、不獲得額外 XP,而且其被擊敗時永遠不會算作擊敗生物。「獲得 XP」可復原此設定。',
       ],
     },
     splitting: {
@@ -436,8 +459,9 @@ export default {
     languages: {
       heading: '語言',
       body: '用 !lazyxp lang 選擇語言。聊天卡片與講義會立即變更。',
-      colLanguage: '語言',
-      colNative: '名稱',
+      switch: '點選代碼即可切換為該語言。',
+      colName: '語言',
+      colNative: '原文名稱',
       colCode: '代碼',
     },
     credits: {

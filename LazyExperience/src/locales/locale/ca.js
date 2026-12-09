@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience està a punt.',
     help: 'Ajuda de LazyExperience',
     settings: 'Configuració de LazyExperience',
     status: 'Estat de LazyExperience',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} de bonificació)',
     levelTag: 'Nivell {level}',
     shareTag: 'Part {share}',
+    nonEarnerTag: '(sense XP)',
+    nonEarners: 'Sense XP: {names}',
     rosterSource: 'Grup de',
     excluded: 'Exclosos',
     blank: '(buit)',
+    groupGeneral: 'General',
     groupXp: 'Experiència',
     groupParty: 'Grup',
     groupKills: 'Criatures derrotades',
@@ -55,6 +57,8 @@ export default {
     present: 'Present',
     share: 'Part',
     exclude: 'Exclou',
+    noXp: 'Sense XP',
+    earnXp: 'Guanya XP',
     include: 'Inclou',
     partyAdd: 'Afegeix els seleccionats al grup',
     partyRemove: 'Treu els seleccionats',
@@ -62,6 +66,7 @@ export default {
     otherXp: 'Una altra quantitat',
     ignore: 'Ignora',
     trackPlan: 'Mixta',
+    hideReady: 'Amaga en carregar',
   },
   prompts: {
     xp: 'XP',
@@ -182,6 +187,17 @@ export default {
       label: 'Taula de nivells personalitzada',
       desc: 'XP necessari per a cada nivell, des del nivell 1, com ara 0,300,900,2700. Si es deixa en blanc, es desactiven els avisos de nivell per a les fitxes custom.',
     },
+    showReadyMessage: {
+      label: "Mostra el missatge d'inici en carregar",
+      desc: "Xiuxiueja al DJ una targeta amb els botons Menú, Ajuda i Configuració cada vegada que el Mod s'inicia. Desactivat per defecte.",
+    },
+  },
+  welcome: {
+    body: "Gràcies per instal·lar {name}. Obre la targeta del grup per comprovar qui comparteix l'XP i després fes servir el menú durant la partida.",
+  },
+  ready: {
+    body: '{name} està a punt.',
+    hint: "Activa «{setting}» a la configuració per veure una targeta d'inici cada vegada que el Mod s'iniciï.",
   },
   roster: {
     explain: {
@@ -229,7 +245,6 @@ export default {
   awardKinds: { pool: 'XP de la sessió', bonus: 'XP de bonificació', give: 'XP donat' },
   messages: {
     saved: 'Desat.',
-    commands: 'Ordres: {commands}',
     aliasTaken: '{alias} el fa servir {mods}. Fes servir !lazyxp.',
     migrated:
       "S'han recuperat la configuració, l'XP de la sessió i l'XP addicional del teu LazyExperience 0.1.",
@@ -250,6 +265,11 @@ export default {
       add: 'Afegits al grup: {names}.',
       remove: 'Retirats del grup: {names}.',
     },
+    nonEarner: {
+      noxp: 'Al grup, però sense guanyar XP: {names}.',
+      earn: 'Tornen a guanyar XP: {names}.',
+    },
+    nonEarnersSkipped: "{names} no guanyen XP, així que s'han deixat fora.",
   },
   warnings: {
     sandbox:
@@ -257,6 +277,8 @@ export default {
     partyLegacy:
       'El grup de Roll20 és una funció de Jumpgate; en aquesta partida el mod manté la seva pròpia llista de grup.',
     nobodyToPay: 'No hi ha ningú al grup, així que {xp} XP es guarden per a més endavant.',
+    negativeInstant:
+      "L'XP es paga a l'acte, així que no hi ha XP de la sessió d'on treure'l. Fes servir give amb una quantitat negativa per corregir un personatge.",
     write: {
       zero: '{name}: un Mod no pot posar la fitxa a 0 XP. Canvia-ho a la fitxa.',
       sandbox: "{name}: aquesta fitxa necessita el Mod sandbox v1.5 per actualitzar l'XP.",
@@ -307,6 +329,7 @@ export default {
       "Afegeix l'XP d'una criatura derrotada (el botó de l'avís), opcionalment amb una altra quantitat.",
     absent: 'Marca els personatges seleccionats com a absents en aquesta sessió.',
     present: 'Torna a marcar els personatges seleccionats com a presents.',
+    noxp: 'Marca els personatges seleccionats com a personatges que no guanyen XP, com ara familiars, mascotes, muntures i seguidors; earn fa que tornin a guanyar XP.',
     share: 'Defineix la part dels personatges seleccionats (1 = completa).',
     exclude: "Exclou personatges del grup, o torna a incloure'ls.",
     undo: "Desfà l'últim premi que encara no s'ha pagat.",
@@ -372,6 +395,7 @@ export default {
         'Afegeix al grup i Treu del grup marquen o desmarquen Party Member als personatges seleccionats.',
         'Exclou treu un personatge del grup definitivament; Inclou el hi torna a posar.',
         'Un personatge controlat per diversos jugadors compta una sola vegada.',
+        "Sense XP manté un familiar, una mascota, una muntura o un seguidor al grup però no li dona XP: no ocupa cap part, no rep bonificació i la seva derrota mai no compta com la d'una criatura. Guanya XP ho desfà.",
       ],
     },
     splitting: {
@@ -456,8 +480,9 @@ export default {
     languages: {
       heading: 'Llengües',
       body: "Tria una llengua amb !lazyxp lang. Les targetes del xat i els handouts canvien a l'acte.",
-      colLanguage: 'Llengua',
-      colNative: 'Nom',
+      switch: 'Fes clic en un codi per canviar a aquesta llengua.',
+      colName: 'Llengua',
+      colNative: 'Nom propi',
       colCode: 'Codi',
     },
     credits: {

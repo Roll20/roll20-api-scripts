@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'LazyExperience가 준비되었습니다.',
     help: 'LazyExperience 도움말',
     settings: 'LazyExperience 설정',
     status: 'LazyExperience 상태',
@@ -29,9 +28,12 @@ export default {
     bonusTag: '(+{xp} 보너스)',
     levelTag: '레벨 {level}',
     shareTag: '몫 {share}',
+    nonEarnerTag: '(XP 없음)',
+    nonEarners: 'XP 없음: {names}',
     rosterSource: '파티 출처',
     excluded: '제외됨',
     blank: '(비어 있음)',
+    groupGeneral: '일반',
     groupXp: '경험치',
     groupParty: '파티',
     groupKills: '처치한 크리처',
@@ -55,6 +57,8 @@ export default {
     present: '출석',
     share: '몫',
     exclude: '제외',
+    noXp: 'XP 없음',
+    earnXp: 'XP 받음',
     include: '포함',
     partyAdd: '선택 항목을 파티에 추가',
     partyRemove: '선택 항목 제거',
@@ -62,6 +66,7 @@ export default {
     otherXp: '다른 수치',
     ignore: '무시',
     trackPlan: '혼합',
+    hideReady: '시작 시 숨기기',
   },
   prompts: {
     xp: 'XP',
@@ -174,6 +179,17 @@ export default {
       label: '사용자 지정 레벨 표',
       desc: '레벨 1부터 각 레벨에 필요한 XP입니다(예: 0,300,900,2700). 비워 두면 사용자 지정 시트의 레벨 업 알림이 꺼집니다.',
     },
+    showReadyMessage: {
+      label: '시작 시 준비 메시지 표시',
+      desc: 'Mod가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 카드를 GM에게 귓속말로 보냅니다. 기본값은 끔입니다.',
+    },
+  },
+  welcome: {
+    body: '{name}을(를) 설치해 주셔서 감사합니다. 파티 카드를 열어 누가 XP를 나눠 받는지 확인한 다음, 플레이 중에는 메뉴를 사용하세요.',
+  },
+  ready: {
+    body: '{name}이(가) 준비되었습니다.',
+    hint: 'Mod가 시작될 때마다 준비 카드를 보려면 설정에서 ‘{setting}’을(를) 켜세요.',
   },
   roster: {
     explain: {
@@ -221,7 +237,6 @@ export default {
   awardKinds: { pool: '세션 XP', bonus: '보너스 XP', give: '지급한 XP' },
   messages: {
     saved: '저장했습니다.',
-    commands: '명령어: {commands}',
     aliasTaken: '{alias}은(는) {mods}이(가) 사용 중입니다. !lazyxp를 사용하세요.',
     migrated: 'LazyExperience 0.1의 설정, 세션 XP, 추가 XP를 가져왔습니다.',
     handouts: '도움말, 명령 덱, 세션 기록 핸드아웃을 다시 만들었습니다.',
@@ -240,6 +255,11 @@ export default {
       add: '파티에 추가됨: {names}.',
       remove: '파티에서 제거됨: {names}.',
     },
+    nonEarner: {
+      noxp: '파티에 있지만 XP를 받지 않음: {names}.',
+      earn: '다시 XP를 받음: {names}.',
+    },
+    nonEarnersSkipped: '{names}은(는) XP를 받지 않아 제외되었습니다.',
   },
   warnings: {
     sandbox:
@@ -247,6 +267,8 @@ export default {
     partyLegacy:
       'Roll20 파티는 Jumpgate 기능입니다. 이 게임에서는 Mod가 자체 파티 목록을 유지합니다.',
     nobodyToPay: '파티에 아무도 없어서 {xp} XP는 나중을 위해 보관됩니다.',
+    negativeInstant:
+      'XP는 바로 지급되므로 차감할 세션 XP가 없습니다. 캐릭터를 바로잡으려면 음수 값으로 give를 사용하세요.',
     write: {
       zero: '{name}: Mod에서는 시트를 0 XP로 설정할 수 없습니다. 시트에서 직접 바꾸세요.',
       sandbox: '{name}: 이 시트의 XP를 갱신하려면 Mod sandbox v1.5가 필요합니다.',
@@ -297,6 +319,7 @@ export default {
       '처치한 크리처의 XP(확인 메시지의 버튼)를 추가합니다. 다른 수치를 지정할 수도 있습니다.',
     absent: '선택한 캐릭터를 이번 세션 결석으로 표시합니다.',
     present: '선택한 캐릭터를 다시 출석으로 표시합니다.',
+    noxp: '선택한 캐릭터를 XP를 받지 않는 대상으로 표시합니다(사역마, 애완동물, 탈것, 추종자 등). earn을 쓰면 다시 XP를 받습니다.',
     share: '선택한 캐릭터의 몫을 설정합니다(1 = 전체).',
     exclude: '캐릭터를 파티에서 제외하거나 다시 포함합니다.',
     undo: '아직 지급되지 않은 마지막 지급을 되돌립니다.',
@@ -362,6 +385,7 @@ export default {
         '파티 추가와 파티 제거는 선택한 캐릭터의 파티 구성원 체크를 켜거나 끕니다.',
         '제외는 캐릭터를 파티에서 계속 빼 두고, 포함은 다시 넣습니다.',
         '여러 플레이어가 조종하는 캐릭터는 한 명으로 셉니다.',
+        'XP 없음은 사역마, 애완동물, 탈것, 추종자를 파티에 두되 XP를 주지 않습니다: 몫을 받지 않고, 보너스도 받지 않으며, 처치되어도 크리처로 계산되지 않습니다. XP 받음으로 되돌릴 수 있습니다.',
       ],
     },
     splitting: {
@@ -445,8 +469,9 @@ export default {
     languages: {
       heading: '언어',
       body: '!lazyxp lang으로 언어를 선택합니다. 채팅 카드와 핸드아웃이 바로 바뀝니다.',
-      colLanguage: '언어',
-      colNative: '이름',
+      switch: '코드를 클릭하면 해당 언어로 바뀝니다.',
+      colName: '언어',
+      colNative: '현지어 이름',
       colCode: '코드',
     },
     credits: {
