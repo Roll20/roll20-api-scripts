@@ -135,6 +135,10 @@ export default {
       label: 'Ek paylar',
       desc: 'Kâğıdı olmayan yoldaşlar veya kiralık adamlar için paylar. Onların XP’si kimseye ödenmez.',
     },
+    nonEarnerTags: {
+      label: 'XP Yok etiketleri',
+      desc: 'Virgülle ayrılmış bu günlük etiketlerinden birine sahip karakterler, “XP Yok” olarak işaretlenenler gibi XP kazanmaz. “XP Kazanır”, tek bir karakter için etiketin önüne geçer. Boş bırakılırsa etiketler kapanır.',
+    },
     killMode: {
       label: 'Yenilen yaratıklar',
       desc: 'prompt: bir yaratığın XP’sini eklemeden önce Oyun Yöneticisine sor. auto: hemen ekle. off: token’ları izleme.',

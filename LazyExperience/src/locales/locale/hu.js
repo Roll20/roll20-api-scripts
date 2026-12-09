@@ -135,6 +135,10 @@ export default {
       label: 'Extra részek',
       desc: 'Részek olyan társaknak vagy zsoldosoknak, akiknek nincs karakterlapjuk. Az ő XP-jüket senkinek sem fizetik ki.',
     },
+    nonEarnerTags: {
+      label: 'XP nélküli címkék',
+      desc: 'A vesszővel elválasztott naplócímkék egyikével rendelkező karakterek nem kapnak XP-t, akárcsak a „Nincs XP” jelölésűek. A „Kap XP-t” egy karakternél felülírja a címkét. Üresen kikapcsolja a címkéket.',
+    },
     killMode: {
       label: 'Legyőzött lények',
       desc: 'prompt: rákérdez a játékmesternél, mielőtt hozzáadja a lény XP-jét. auto: azonnal hozzáadja. off: nem figyeli a tokeneket.',

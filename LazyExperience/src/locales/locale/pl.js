@@ -135,6 +135,10 @@ export default {
       label: 'Dodatkowe udziały',
       desc: 'Udziały dla towarzyszy lub najemników, którzy nie mają karty. Ich XP nie trafia do nikogo.',
     },
+    nonEarnerTags: {
+      label: 'Tagi bez XP',
+      desc: 'Postacie z jednym z tych tagów dziennika, oddzielonych przecinkami, nie zdobywają XP, tak jak postacie oznaczone „Bez XP”. „Zdobywa XP” ma pierwszeństwo przed tagiem dla jednej postaci. Puste wyłącza tagi.',
+    },
     killMode: {
       label: 'Pokonane stworzenia',
       desc: 'prompt: zapytaj MG przed dodaniem XP stworzenia. auto: dodaj od razu. off: nie obserwuj tokenów.',

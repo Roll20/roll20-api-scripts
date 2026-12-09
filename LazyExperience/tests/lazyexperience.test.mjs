@@ -527,6 +527,41 @@ test('earn makes a non-earner share the XP again', async () => {
   assert.equal(g.beacon.get(g.atala.id).experience, 50);
 });
 
+test('a character with a No-XP tag gains no XP unless earn overrides it', async () => {
+  const g = await game();
+  g.atala.set('tags', JSON.stringify(['Familiar', '_roll20_internal_party_tag_']));
+  await g.command('!lazyxp roster');
+  assert.match(g.lastChat(), /\(no XP\)/);
+  await g.command('!lazyxp add 100');
+  await g.command('!lazyxp end');
+  assert.equal(g.beacon.get(g.kildrak.id).experience, 100);
+  assert.equal(g.beacon.get(g.atala.id).experience, 0);
+
+  await g.command(`!lazyxp earn --ids ${g.atala.id}`);
+  await g.command('!lazyxp add 100');
+  await g.command('!lazyxp end');
+  assert.equal(g.beacon.get(g.atala.id).experience, 50);
+});
+
+test('the No-XP tags setting is a comma list, and blank turns tags off', async () => {
+  const g = await game();
+  g.atala.set('tags', JSON.stringify(['animal companion']));
+  await g.command('!lazyxp set nonEarnerTags Animal Companion, PET,pet');
+  assert.equal(g.lx().config.nonEarnerTags, 'animal companion, pet');
+  await g.command('!lazyxp add 100');
+  await g.command('!lazyxp end');
+  assert.equal(g.beacon.get(g.atala.id).experience, 0);
+
+  await g.command('!lazyxp set nonEarnerTags');
+  assert.equal(g.lx().config.nonEarnerTags, '');
+  await g.command('!lazyxp add 100');
+  await g.command('!lazyxp end');
+  assert.equal(g.beacon.get(g.atala.id).experience, 50);
+
+  await g.command('!lazyxp settings');
+  assert.match(g.lastChat(), /No-XP tags/);
+});
+
 test('a familiar in the Roll20 party is not a defeated creature when its HP drops to 0', async () => {
   const g = createSandbox();
   g.pc2024('Kildrak', { controlledby: 'p1', inParty: true });

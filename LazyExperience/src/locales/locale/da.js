@@ -130,6 +130,10 @@ export default {
       label: 'Ekstra andele',
       desc: 'Andele til ledsagere eller lejesvende, som ikke står på et ark. Deres XP udbetales ikke til nogen.',
     },
+    nonEarnerTags: {
+      label: 'Ingen XP-mærker',
+      desc: 'Karakterer med et af disse journalmærker, adskilt med kommaer, får ingen XP, ligesom dem, der er markeret »Ingen XP«. »Får XP« går forud for et mærke for én karakter. Tom slår mærker fra.',
+    },
     killMode: {
       label: 'Besejrede væsener',
       desc: 'prompt: spørg spilleder, før et væsens XP tilføjes. auto: tilføj med det samme. off: overvåg ikke tokens.',

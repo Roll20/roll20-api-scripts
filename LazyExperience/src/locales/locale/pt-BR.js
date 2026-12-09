@@ -139,6 +139,10 @@ export default {
       label: 'Cotas extras',
       desc: 'Cotas para companheiros ou contratados que não têm ficha. O XP deles não é pago a ninguém.',
     },
+    nonEarnerTags: {
+      label: 'Tags sem XP',
+      desc: 'Personagens com uma destas tags do diário, separadas por vírgulas, não ganham XP, como os marcados com “Sem XP”. “Ganha XP” se sobrepõe a uma tag para um personagem. Em branco, desliga as tags.',
+    },
     killMode: {
       label: 'Criaturas derrotadas',
       desc: 'prompt: pergunta ao mestre antes de adicionar o XP de uma criatura. auto: adiciona imediatamente. off: não observa tokens.',

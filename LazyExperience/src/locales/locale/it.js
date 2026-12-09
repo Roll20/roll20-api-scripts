@@ -135,6 +135,10 @@ export default {
       label: 'Quote extra',
       desc: 'Quote per compagni o mercenari che non hanno una scheda. I loro PE non vengono pagati a nessuno.',
     },
+    nonEarnerTags: {
+      label: 'Tag senza PE',
+      desc: 'I personaggi con uno di questi tag del diario, separati da virgole, non guadagnano PE, come quelli segnati «Niente PE». «Guadagna PE» prevale su un tag per un singolo personaggio. Se vuoto, i tag sono disattivati.',
+    },
     killMode: {
       label: 'Creature sconfitte',
       desc: 'prompt: chiedi al GM prima di aggiungere i PE di una creatura. auto: aggiungili subito. off: non controllare i token.',

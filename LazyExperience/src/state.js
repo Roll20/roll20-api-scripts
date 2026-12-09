@@ -64,7 +64,7 @@ export function getSession() {
  * Returns the stored record for a character, creating it when missing.
  *
  * @param {string} characterId Character ID.
- * @returns {{member: boolean, excluded: boolean, absent: boolean, nonEarner: boolean, share: number, level: number|null, notified: number|null}} Record.
+ * @returns {{member: boolean, excluded: boolean, absent: boolean, nonEarner: boolean|null, share: number, level: number|null, notified: number|null}} Record.
  */
 export function getCharacterRecord(characterId) {
   const chars = getState().characters;
@@ -85,7 +85,7 @@ function newCharacterRecord() {
     excluded: false,
     absent: false,
     // A familiar, pet, steed or follower: in the party, but gains no XP.
-    nonEarner: false,
+    nonEarner: null,
     share: 1,
     level: null,
     notified: null,

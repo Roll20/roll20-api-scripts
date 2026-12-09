@@ -139,6 +139,10 @@ export default {
       label: 'Quotas extra',
       desc: 'Quotas para companheiros ou contratados que não têm ficha. O XP deles não é pago a ninguém.',
     },
+    nonEarnerTags: {
+      label: 'Etiquetas sem XP',
+      desc: 'Personagens com uma destas etiquetas do diário, separadas por vírgulas, não ganham XP, tal como os assinalados com “Sem XP”. “Ganha XP” sobrepõe-se a uma etiqueta para um personagem. Se ficar em branco, desliga as etiquetas.',
+    },
     killMode: {
       label: 'Criaturas derrotadas',
       desc: 'prompt: pergunta ao mestre antes de adicionar o XP de uma criatura. auto: adiciona de imediato. off: não vigia os tokens.',

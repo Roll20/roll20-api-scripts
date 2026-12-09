@@ -130,6 +130,10 @@ export default {
       label: 'Extra andelar',
       desc: 'Andelar för följeslagare eller legohjon som inte finns på något blad. Deras XP betalas inte ut till någon.',
     },
+    nonEarnerTags: {
+      label: 'Taggar utan XP',
+      desc: 'Karaktärer med någon av dessa journaltaggar, åtskilda med kommatecken, får ingen XP, precis som de som är markerade ”Ingen XP”. ”Får XP” går före en tagg för en enskild karaktär. Tomt stänger av taggar.',
+    },
     killMode: {
       label: 'Besegrade varelser',
       desc: 'prompt: fråga spelledaren innan en varelses XP läggs till. auto: lägg till direkt. off: bevaka inte pjäser.',

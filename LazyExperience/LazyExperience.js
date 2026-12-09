@@ -5,7 +5,7 @@
  * Name: LazyExperience
  * Script: LazyExperience.js
  * Version: 1.2.0
- * Built: 2026-12-09T06:44:54.593Z
+ * Built: 2026-12-09T13:47:49.110Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const LazyExperienceMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T06:44:54.593Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T13:47:49.110Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -74,6 +74,7 @@ const LazyExperienceMod = (() => {
     roster: 'auto',
     absentShare: 0,
     extraShares: 0,
+    nonEarnerTags: 'noxp, familiar, pet, steed, mount, follower',
     killMode: 'prompt',
     killBar: true,
     hpBar: 1,
@@ -100,6 +101,7 @@ const LazyExperienceMod = (() => {
     roster: ROSTER_OPTIONS,
     absentShare: 'share',
     extraShares: 'count',
+    nonEarnerTags: 'tags',
     killMode: KILL_MODE_OPTIONS,
     killBar: 'boolean',
     hpBar: BAR_OPTIONS,
@@ -120,6 +122,7 @@ const LazyExperienceMod = (() => {
   const MAX_XP = 10000000;
   const MAX_EXTRA_SHARES = 20;
   const MAX_REASON_LENGTH = 120;
+  const MAX_TAGS_LENGTH = 200;
   const MAX_LOGGED_SESSIONS = 50;
   const MAX_AWARDS_PER_SESSION = 500;
 
@@ -347,10 +350,28 @@ const LazyExperienceMod = (() => {
   }
 
   /**
-   * Splits a comma or space separated list, dropping blanks and repeats.
+   * Splits a comma separated list of tags into unique lower-case tags. Tags may
+   * contain spaces, such as "animal companion".
    *
    * @param {*} raw Raw list.
-   * @returns {string[]} Items.
+   * @returns {string[]} Tags.
+   */
+  function splitTags(raw) {
+    return [
+      ...new Set(
+        toText(raw)
+          .split(',')
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean)
+      ),
+    ];
+  }
+
+  /**
+   * Splits a list typed with commas or spaces into unique words.
+   *
+   * @param {*} raw Text.
+   * @returns {string[]} Words.
    */
   function splitList(raw) {
     return [
@@ -946,6 +967,10 @@ const LazyExperienceMod = (() => {
         label: 'Ekstra aandele',
         desc: "Aandele vir metgeselle of huurlinge wat nie op 'n blad is nie. Hul XP word aan niemand uitbetaal nie.",
       },
+      nonEarnerTags: {
+        label: 'Geen-XP-etikette',
+        desc: "Karakters met een van hierdie joernaal-etikette, geskei deur kommas, kry geen XP nie, net soos dié wat as “Geen XP” gemerk is. “Verdien XP” gaan vir een karakter voor 'n etiket. Leeg skakel etikette af.",
+      },
       killMode: {
         label: 'Verslane wesens',
         desc: "prompt: vra die speleier voordat 'n wese se XP bygevoeg word. auto: voeg dadelik by. off: moenie tokens dophou nie.",
@@ -1434,6 +1459,10 @@ const LazyExperienceMod = (() => {
       extraShares: {
         label: 'Parts addicionals',
         desc: 'Parts per a companys o mercenaris que no tenen fitxa. El seu XP no es paga a ningú.',
+      },
+      nonEarnerTags: {
+        label: 'Etiquetes sense XP',
+        desc: "Els personatges amb alguna d'aquestes etiquetes del diari, separades per comes, no guanyen XP, igual que els marcats amb «Sense XP». «Guanya XP» passa per davant d'una etiqueta per a un personatge. Si es deixa en blanc, les etiquetes es desactiven.",
       },
       killMode: {
         label: 'Criatures derrotades',
@@ -1927,6 +1956,10 @@ const LazyExperienceMod = (() => {
         label: '額外份數',
         desc: '給沒有角色卡的同伴或僱傭兵的份數。他們的 XP 不會發給任何人。',
       },
+      nonEarnerTags: {
+        label: '不獲得 XP 的標籤',
+        desc: '帶有這些日誌標籤之一(以逗號分隔)的角色不會獲得 XP,如同標記為「不獲得 XP」的角色。「獲得 XP」可讓單一角色不受標籤影響。留空則關閉標籤。',
+      },
       killMode: {
         label: '已擊敗的生物',
         desc: 'prompt:新增生物的 XP 前先詢問 GM。auto:立即新增。off:不監看權標。',
@@ -2401,6 +2434,10 @@ const LazyExperienceMod = (() => {
       extraShares: {
         label: 'Další podíly',
         desc: 'Podíly pro společníky nebo najatce, kteří nemají kartu. Jejich XP se nikomu nevyplácí.',
+      },
+      nonEarnerTags: {
+        label: 'Štítky bez XP',
+        desc: 'Postavy s některým z těchto štítků deníku, oddělených čárkami, nezískávají XP, stejně jako postavy označené „Bez XP“. „Získává XP“ má u jedné postavy přednost před štítkem. Prázdné štítky vypne.',
       },
       killMode: {
         label: 'Poražení tvorové',
@@ -2881,6 +2918,10 @@ const LazyExperienceMod = (() => {
       extraShares: {
         label: 'Ekstra andele',
         desc: 'Andele til ledsagere eller lejesvende, som ikke står på et ark. Deres XP udbetales ikke til nogen.',
+      },
+      nonEarnerTags: {
+        label: 'Ingen XP-mærker',
+        desc: 'Karakterer med et af disse journalmærker, adskilt med kommaer, får ingen XP, ligesom dem, der er markeret »Ingen XP«. »Får XP« går forud for et mærke for én karakter. Tom slår mærker fra.',
       },
       killMode: {
         label: 'Besejrede væsener',
@@ -3373,6 +3414,10 @@ const LazyExperienceMod = (() => {
         label: 'Extra aandelen',
         desc: 'Aandelen voor metgezellen of huurlingen die geen sheet hebben. Hun XP wordt aan niemand uitbetaald.',
       },
+      nonEarnerTags: {
+        label: 'Geen-XP-tags',
+        desc: 'Personages met een van deze journaltags, gescheiden door komma’s, krijgen geen XP, net als personages die met “Geen XP” zijn gemarkeerd. “Krijgt XP” gaat voor één personage boven een tag. Leeg laten schakelt tags uit.',
+      },
       killMode: {
         label: 'Verslagen wezens',
         desc: 'prompt: vraag de SL voordat de XP van een wezen wordt toegevoegd. auto: meteen toevoegen. off: tokens niet in de gaten houden.',
@@ -3852,6 +3897,10 @@ const LazyExperienceMod = (() => {
       extraShares: {
         label: 'Extra shares',
         desc: 'Shares for companions or hirelings who are not on a sheet. Their XP is not paid to anyone.',
+      },
+      nonEarnerTags: {
+        label: 'No-XP tags',
+        desc: 'Characters with one of these journal tags, separated by commas, gain no XP, like those marked No XP. Earns XP overrides a tag for one character. Blank turns tags off.',
       },
       killMode: {
         label: 'Defeated creatures',
@@ -4340,6 +4389,10 @@ const LazyExperienceMod = (() => {
       extraShares: {
         label: 'Lisäosuudet',
         desc: 'Osuudet kumppaneille tai palkkalaisille, joita ei ole lomakkeella. Heidän XP:tään ei makseta kenellekään.',
+      },
+      nonEarnerTags: {
+        label: 'Ei XP:tä -tunnisteet',
+        desc: 'Hahmot, joilla on jokin näistä pilkuilla erotelluista päiväkirjan tunnisteista, eivät saa XP:tä, kuten ”Ei XP:tä” -merkityt hahmot. ”Saa XP:tä” ohittaa tunnisteen yhden hahmon kohdalla. Tyhjä poistaa tunnisteet käytöstä.',
       },
       killMode: {
         label: 'Kukistetut olennot',
@@ -4831,6 +4884,10 @@ const LazyExperienceMod = (() => {
       extraShares: {
         label: 'Parts supplémentaires',
         desc: 'Parts pour les compagnons ou les mercenaires qui n’ont pas de fiche. Leurs PX ne sont versés à personne.',
+      },
+      nonEarnerTags: {
+        label: 'Étiquettes sans PX',
+        desc: 'Les personnages portant l’une de ces étiquettes du journal, séparées par des virgules, ne gagnent pas de PX, comme ceux marqués « Sans PX ». « Gagne des PX » l’emporte sur une étiquette pour un personnage. Vide, les étiquettes sont désactivées.',
       },
       killMode: {
         label: 'Créatures vaincues',
@@ -5326,6 +5383,10 @@ const LazyExperienceMod = (() => {
       extraShares: {
         label: 'Zusätzliche Anteile',
         desc: 'Anteile für Gefährten oder Gefolgsleute ohne Charakterbogen. Ihre EP werden an niemanden ausgezahlt.',
+      },
+      nonEarnerTags: {
+        label: 'Tags ohne EP',
+        desc: 'Charaktere mit einem dieser Journal-Tags, durch Kommas getrennt, erhalten keine EP, wie die mit „Keine EP“ markierten. „Erhält EP“ hebt ein Tag für einen einzelnen Charakter auf. Leer schaltet Tags aus.',
       },
       killMode: {
         label: 'Besiegte Kreaturen',
@@ -5829,6 +5890,10 @@ const LazyExperienceMod = (() => {
         label: 'Επιπλέον μερίδια',
         desc: 'Μερίδια για συντρόφους ή μισθοφόρους που δεν έχουν φύλλο. Τα XP τους δεν πληρώνονται σε κανέναν.',
       },
+      nonEarnerTags: {
+        label: 'Ετικέτες χωρίς XP',
+        desc: 'Οι χαρακτήρες με μία από αυτές τις ετικέτες του ημερολογίου, χωρισμένες με κόμματα, δεν κερδίζουν XP, όπως όσοι έχουν σημειωθεί «Χωρίς XP». Το «Κερδίζει XP» υπερισχύει μιας ετικέτας για έναν χαρακτήρα. Αν μείνει κενό, οι ετικέτες απενεργοποιούνται.',
+      },
       killMode: {
         label: 'Πλάσματα που νικήθηκαν',
         desc: 'prompt: ρώτα τον GM πριν προστεθούν τα XP ενός πλάσματος. auto: προσθήκη αμέσως. off: δεν παρακολουθούνται τα tokens.',
@@ -6321,6 +6386,10 @@ const LazyExperienceMod = (() => {
         label: 'חלקים נוספים',
         desc: 'חלקים עבור מלווים או שכירים שאינם בדף דמות. ה-XP שלהם אינו משולם לאיש.',
       },
+      nonEarnerTags: {
+        label: 'תגיות ללא XP',
+        desc: 'דמויות עם אחת מתגיות היומן האלה, מופרדות בפסיקים, לא מקבלות XP, בדיוק כמו אלה שסומנו “ללא XP”. “מרוויח XP” גובר על תגית עבור דמות אחת. אם ריק, התגיות כבויות.',
+      },
       killMode: {
         label: 'יצורים שהובסו',
         desc: 'prompt: לשאול את המנחה לפני הוספת ה-XP של יצור. auto: להוסיף מיד. off: לא לעקוב אחר טוקנים.',
@@ -6804,6 +6873,10 @@ const LazyExperienceMod = (() => {
       extraShares: {
         label: 'Extra részek',
         desc: 'Részek olyan társaknak vagy zsoldosoknak, akiknek nincs karakterlapjuk. Az ő XP-jüket senkinek sem fizetik ki.',
+      },
+      nonEarnerTags: {
+        label: 'XP nélküli címkék',
+        desc: 'A vesszővel elválasztott naplócímkék egyikével rendelkező karakterek nem kapnak XP-t, akárcsak a „Nincs XP” jelölésűek. A „Kap XP-t” egy karakternél felülírja a címkét. Üresen kikapcsolja a címkéket.',
       },
       killMode: {
         label: 'Legyőzött lények',
@@ -7300,6 +7373,10 @@ const LazyExperienceMod = (() => {
         label: 'Quote extra',
         desc: 'Quote per compagni o mercenari che non hanno una scheda. I loro PE non vengono pagati a nessuno.',
       },
+      nonEarnerTags: {
+        label: 'Tag senza PE',
+        desc: 'I personaggi con uno di questi tag del diario, separati da virgole, non guadagnano PE, come quelli segnati «Niente PE». «Guadagna PE» prevale su un tag per un singolo personaggio. Se vuoto, i tag sono disattivati.',
+      },
       killMode: {
         label: 'Creature sconfitte',
         desc: 'prompt: chiedi al GM prima di aggiungere i PE di una creatura. auto: aggiungili subito. off: non controllare i token.',
@@ -7793,6 +7870,10 @@ const LazyExperienceMod = (() => {
         label: '追加配分',
         desc: 'シートのない仲間や雇い人のための配分。その XP は誰にも支払われません。',
       },
+      nonEarnerTags: {
+        label: 'XP なしタグ',
+        desc: 'カンマ区切りのこれらのジャーナルタグのいずれかを持つキャラクターは、「XP なし」にしたキャラクターと同じく XP を得ません。「XP を得る」は、そのキャラクターについてタグより優先されます。空白にするとタグはオフになります。',
+      },
       killMode: {
         label: '撃破したクリーチャー',
         desc: 'prompt: クリーチャーの XP を追加する前に GM に確認します。auto: すぐに追加します。off: トークンを監視しません。',
@@ -8279,6 +8360,10 @@ const LazyExperienceMod = (() => {
       extraShares: {
         label: '추가 몫',
         desc: '시트가 없는 동료나 고용인을 위한 몫입니다. 이들의 XP는 누구에게도 지급되지 않습니다.',
+      },
+      nonEarnerTags: {
+        label: 'XP 없음 태그',
+        desc: '쉼표로 구분한 이 저널 태그 중 하나가 있는 캐릭터는 ‘XP 없음’으로 표시한 캐릭터처럼 XP를 받지 않습니다. ‘XP 받음’은 해당 캐릭터에 한해 태그보다 우선합니다. 비워 두면 태그가 꺼집니다.',
       },
       killMode: {
         label: '처치한 크리처',
@@ -8769,6 +8854,10 @@ const LazyExperienceMod = (() => {
       extraShares: {
         label: 'Dodatkowe udziały',
         desc: 'Udziały dla towarzyszy lub najemników, którzy nie mają karty. Ich XP nie trafia do nikogo.',
+      },
+      nonEarnerTags: {
+        label: 'Tagi bez XP',
+        desc: 'Postacie z jednym z tych tagów dziennika, oddzielonych przecinkami, nie zdobywają XP, tak jak postacie oznaczone „Bez XP”. „Zdobywa XP” ma pierwszeństwo przed tagiem dla jednej postaci. Puste wyłącza tagi.',
       },
       killMode: {
         label: 'Pokonane stworzenia',
@@ -9261,6 +9350,10 @@ const LazyExperienceMod = (() => {
       extraShares: {
         label: 'Quotas extra',
         desc: 'Quotas para companheiros ou contratados que não têm ficha. O XP deles não é pago a ninguém.',
+      },
+      nonEarnerTags: {
+        label: 'Etiquetas sem XP',
+        desc: 'Personagens com uma destas etiquetas do diário, separadas por vírgulas, não ganham XP, tal como os assinalados com “Sem XP”. “Ganha XP” sobrepõe-se a uma etiqueta para um personagem. Se ficar em branco, desliga as etiquetas.',
       },
       killMode: {
         label: 'Criaturas derrotadas',
@@ -9762,6 +9855,10 @@ const LazyExperienceMod = (() => {
         label: 'Cotas extras',
         desc: 'Cotas para companheiros ou contratados que não têm ficha. O XP deles não é pago a ninguém.',
       },
+      nonEarnerTags: {
+        label: 'Tags sem XP',
+        desc: 'Personagens com uma destas tags do diário, separadas por vírgulas, não ganham XP, como os marcados com “Sem XP”. “Ganha XP” se sobrepõe a uma tag para um personagem. Em branco, desliga as tags.',
+      },
       killMode: {
         label: 'Criaturas derrotadas',
         desc: 'prompt: pergunta ao mestre antes de adicionar o XP de uma criatura. auto: adiciona imediatamente. off: não observa tokens.',
@@ -10256,6 +10353,10 @@ const LazyExperienceMod = (() => {
         label: 'Дополнительные доли',
         desc: 'Доли для спутников и наёмников, которых нет на листе. Их XP никому не выплачивается.',
       },
+      nonEarnerTags: {
+        label: 'Теги без XP',
+        desc: 'Персонажи с одним из этих тегов журнала (через запятую) не получают XP, как и отмеченные «Без XP». «Получает XP» отменяет тег для отдельного персонажа. Если пусто, теги выключены.',
+      },
       killMode: {
         label: 'Побеждённые существа',
         desc: 'prompt: спросить ГМ, прежде чем добавлять XP существа. auto: добавлять сразу. off: не следить за токенами.',
@@ -10747,6 +10848,10 @@ const LazyExperienceMod = (() => {
         label: 'Partes adicionales',
         desc: 'Partes para compañeros o sirvientes que no tienen hoja. Sus PX no se pagan a nadie.',
       },
+      nonEarnerTags: {
+        label: 'Etiquetas sin PX',
+        desc: 'Los personajes con alguna de estas etiquetas del diario, separadas por comas, no ganan PX, igual que los marcados con «Sin PX». «Gana PX» anula una etiqueta para un personaje. En blanco desactiva las etiquetas.',
+      },
       killMode: {
         label: 'Criaturas derrotadas',
         desc: 'prompt: preguntar al DJ antes de añadir los PX de una criatura. auto: añadirlos de inmediato. off: no vigilar las fichas.',
@@ -11237,6 +11342,10 @@ const LazyExperienceMod = (() => {
       extraShares: {
         label: 'Extra andelar',
         desc: 'Andelar för följeslagare eller legohjon som inte finns på något blad. Deras XP betalas inte ut till någon.',
+      },
+      nonEarnerTags: {
+        label: 'Taggar utan XP',
+        desc: 'Karaktärer med någon av dessa journaltaggar, åtskilda med kommatecken, får ingen XP, precis som de som är markerade ”Ingen XP”. ”Får XP” går före en tagg för en enskild karaktär. Tomt stänger av taggar.',
       },
       killMode: {
         label: 'Besegrade varelser',
@@ -11731,6 +11840,10 @@ const LazyExperienceMod = (() => {
         label: 'Ek paylar',
         desc: 'Kâğıdı olmayan yoldaşlar veya kiralık adamlar için paylar. Onların XP’si kimseye ödenmez.',
       },
+      nonEarnerTags: {
+        label: 'XP Yok etiketleri',
+        desc: 'Virgülle ayrılmış bu günlük etiketlerinden birine sahip karakterler, “XP Yok” olarak işaretlenenler gibi XP kazanmaz. “XP Kazanır”, tek bir karakter için etiketin önüne geçer. Boş bırakılırsa etiketler kapanır.',
+      },
       killMode: {
         label: 'Yenilen yaratıklar',
         desc: 'prompt: bir yaratığın XP’sini eklemeden önce Oyun Yöneticisine sor. auto: hemen ekle. off: token’ları izleme.',
@@ -12217,6 +12330,10 @@ const LazyExperienceMod = (() => {
       extraShares: {
         label: 'Додаткові частки',
         desc: 'Частки для супутників і найманців, яких немає на аркуші. Їхній XP нікому не виплачується.',
+      },
+      nonEarnerTags: {
+        label: 'Теги без XP',
+        desc: 'Персонажі з одним із цих тегів журналу (через кому) не отримують XP, як і позначені «Без XP». «Отримує XP» скасовує тег для окремого персонажа. Якщо порожньо, теги вимкнено.',
       },
       killMode: {
         label: 'Переможені істоти',
@@ -13002,7 +13119,7 @@ const LazyExperienceMod = (() => {
    * Returns the stored record for a character, creating it when missing.
    *
    * @param {string} characterId Character ID.
-   * @returns {{member: boolean, excluded: boolean, absent: boolean, nonEarner: boolean, share: number, level: number|null, notified: number|null}} Record.
+   * @returns {{member: boolean, excluded: boolean, absent: boolean, nonEarner: boolean|null, share: number, level: number|null, notified: number|null}} Record.
    */
   function getCharacterRecord(characterId) {
     const chars = getState().characters;
@@ -13023,7 +13140,7 @@ const LazyExperienceMod = (() => {
       excluded: false,
       absent: false,
       // A familiar, pet, steed or follower: in the party, but gains no XP.
-      nonEarner: false,
+      nonEarner: null,
       share: 1,
       level: null,
       notified: null,
@@ -14410,13 +14527,44 @@ const LazyExperienceMod = (() => {
 
   /**
    * Returns true when a character is in the party but gains no XP (a familiar, pet,
-   * steed or follower).
+   * steed or follower): set with noxp or earn, or else from its journal tags.
    *
    * @param {string} characterId Character ID.
    * @returns {boolean} True for a non-earner.
    */
   function isNonEarner(characterId) {
-    return getCharacterRecord(characterId).nonEarner === true;
+    const flag = getCharacterRecord(characterId).nonEarner;
+    if (typeof flag === 'boolean') {
+      return flag;
+    }
+    return hasNonEarnerTag(getObj('character', characterId));
+  }
+
+  /**
+   * Reads a character's tags from the journal. Roll20 keeps them as a JSON list in
+   * the character's tags property.
+   *
+   * @param {object} character Roll20 character.
+   * @returns {string[]} Tags in lower case.
+   */
+  function characterTags(character) {
+    try {
+      const list = JSON.parse(toText(character?.get('tags')) || '[]');
+      return Array.isArray(list) ? list.map((tag) => toText(tag).trim().toLowerCase()) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Returns true when a character has one of the tags in the nonEarnerTags setting.
+   *
+   * @param {object} character Roll20 character.
+   * @returns {boolean} True for a tagged non-earner.
+   */
+  function hasNonEarnerTag(character) {
+    const wanted = splitTags(getConfig().nonEarnerTags);
+    return wanted.length > 0 && characterTags(character).some((tag) => wanted.includes(tag));
   }
 
   /**
@@ -15860,7 +16008,7 @@ const LazyExperienceMod = (() => {
     const rec = getCharacterRecord(character.id);
     const ids = `--ids ${character.id} --roster`;
     const leaveOut = buildSecondaryButton(tr('buttons.exclude'), `${COMMAND} exclude ${ids}`);
-    if (rec.nonEarner) {
+    if (isNonEarner(character.id)) {
       return [
         buildItemTitle(character.get('name'), tr('menu.nonEarnerTag')),
         buildButtonGrid([
@@ -16091,7 +16239,7 @@ const LazyExperienceMod = (() => {
     return [
       ['menu.groupGeneral', ['language', 'showReadyMessage']],
       ['menu.groupXp', ['payout', 'updateSheets', 'announce', 'levelNotice']],
-      ['menu.groupParty', ['roster', 'absentShare', 'extraShares']],
+      ['menu.groupParty', ['roster', 'absentShare', 'extraShares', 'nonEarnerTags']],
       [
         'menu.groupKills',
         ['killMode', 'killBar', 'hpBar', 'killMarker', 'marker', 'killDeathTracker'],
@@ -16342,6 +16490,10 @@ const LazyExperienceMod = (() => {
     levels: (value) => {
       const text = toText(value);
       return text === '' || parseLevelTable(text) ? text : undefined;
+    },
+    tags: (value) => {
+      const text = toText(value);
+      return text.length <= MAX_TAGS_LENGTH ? splitTags(text).join(', ') : undefined;
     },
     field: (value) => {
       const text = toText(value);

@@ -135,6 +135,10 @@ export default {
       label: 'Lisäosuudet',
       desc: 'Osuudet kumppaneille tai palkkalaisille, joita ei ole lomakkeella. Heidän XP:tään ei makseta kenellekään.',
     },
+    nonEarnerTags: {
+      label: 'Ei XP:tä -tunnisteet',
+      desc: 'Hahmot, joilla on jokin näistä pilkuilla erotelluista päiväkirjan tunnisteista, eivät saa XP:tä, kuten ”Ei XP:tä” -merkityt hahmot. ”Saa XP:tä” ohittaa tunnisteen yhden hahmon kohdalla. Tyhjä poistaa tunnisteet käytöstä.',
+    },
     killMode: {
       label: 'Kukistetut olennot',
       desc: 'prompt: kysy pelinjohtajalta ennen olennon XP:n lisäämistä. auto: lisää heti. off: älä seuraa pelinappuloita.',

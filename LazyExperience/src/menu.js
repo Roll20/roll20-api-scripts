@@ -187,7 +187,7 @@ function rosterEntry(tr, character) {
   const rec = getCharacterRecord(character.id);
   const ids = `--ids ${character.id} --roster`;
   const leaveOut = buildSecondaryButton(tr('buttons.exclude'), `${COMMAND} exclude ${ids}`);
-  if (rec.nonEarner) {
+  if (isNonEarner(character.id)) {
     return [
       buildItemTitle(character.get('name'), tr('menu.nonEarnerTag')),
       buildButtonGrid([
@@ -410,7 +410,7 @@ function settingGroups() {
   return [
     ['menu.groupGeneral', ['language', 'showReadyMessage']],
     ['menu.groupXp', ['payout', 'updateSheets', 'announce', 'levelNotice']],
-    ['menu.groupParty', ['roster', 'absentShare', 'extraShares']],
+    ['menu.groupParty', ['roster', 'absentShare', 'extraShares', 'nonEarnerTags']],
     [
       'menu.groupKills',
       ['killMode', 'killBar', 'hpBar', 'killMarker', 'marker', 'killDeathTracker'],

@@ -130,6 +130,10 @@ export default {
       label: '額外份數',
       desc: '給沒有角色卡的同伴或僱傭兵的份數。他們的 XP 不會發給任何人。',
     },
+    nonEarnerTags: {
+      label: '不獲得 XP 的標籤',
+      desc: '帶有這些日誌標籤之一(以逗號分隔)的角色不會獲得 XP,如同標記為「不獲得 XP」的角色。「獲得 XP」可讓單一角色不受標籤影響。留空則關閉標籤。',
+    },
     killMode: {
       label: '已擊敗的生物',
       desc: 'prompt:新增生物的 XP 前先詢問 GM。auto:立即新增。off:不監看權標。',

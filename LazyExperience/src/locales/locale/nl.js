@@ -130,6 +130,10 @@ export default {
       label: 'Extra aandelen',
       desc: 'Aandelen voor metgezellen of huurlingen die geen sheet hebben. Hun XP wordt aan niemand uitbetaald.',
     },
+    nonEarnerTags: {
+      label: 'Geen-XP-tags',
+      desc: 'Personages met een van deze journaltags, gescheiden door komma’s, krijgen geen XP, net als personages die met “Geen XP” zijn gemarkeerd. “Krijgt XP” gaat voor één personage boven een tag. Leeg laten schakelt tags uit.',
+    },
     killMode: {
       label: 'Verslagen wezens',
       desc: 'prompt: vraag de SL voordat de XP van een wezen wordt toegevoegd. auto: meteen toevoegen. off: tokens niet in de gaten houden.',

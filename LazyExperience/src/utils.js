@@ -138,10 +138,28 @@ export function formatNumber(value) {
 }
 
 /**
- * Splits a comma or space separated list, dropping blanks and repeats.
+ * Splits a comma separated list of tags into unique lower-case tags. Tags may
+ * contain spaces, such as "animal companion".
  *
  * @param {*} raw Raw list.
- * @returns {string[]} Items.
+ * @returns {string[]} Tags.
+ */
+export function splitTags(raw) {
+  return [
+    ...new Set(
+      toText(raw)
+        .split(',')
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean)
+    ),
+  ];
+}
+
+/**
+ * Splits a list typed with commas or spaces into unique words.
+ *
+ * @param {*} raw Text.
+ * @returns {string[]} Words.
  */
 export function splitList(raw) {
   return [

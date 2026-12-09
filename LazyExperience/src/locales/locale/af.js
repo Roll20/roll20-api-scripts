@@ -130,6 +130,10 @@ export default {
       label: 'Ekstra aandele',
       desc: "Aandele vir metgeselle of huurlinge wat nie op 'n blad is nie. Hul XP word aan niemand uitbetaal nie.",
     },
+    nonEarnerTags: {
+      label: 'Geen-XP-etikette',
+      desc: "Karakters met een van hierdie joernaal-etikette, geskei deur kommas, kry geen XP nie, net soos dié wat as “Geen XP” gemerk is. “Verdien XP” gaan vir een karakter voor 'n etiket. Leeg skakel etikette af.",
+    },
     killMode: {
       label: 'Verslane wesens',
       desc: "prompt: vra die speleier voordat 'n wese se XP bygevoeg word. auto: voeg dadelik by. off: moenie tokens dophou nie.",

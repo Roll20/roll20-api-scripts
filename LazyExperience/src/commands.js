@@ -13,6 +13,7 @@ import {
   HANDOUT_LOG_NAME,
   LONG_COMMAND,
   MAX_EXTRA_SHARES,
+  MAX_TAGS_LENGTH,
   SETTING_TYPES,
   SHORT_ALIAS,
 } from './constants.js';
@@ -48,6 +49,7 @@ import {
   isJumpgate,
   parseStrictInt,
   splitList,
+  splitTags,
   toText,
 } from './utils.js';
 
@@ -211,6 +213,10 @@ const SETTING_VALIDATORS = {
   levels: (value) => {
     const text = toText(value);
     return text === '' || parseLevelTable(text) ? text : undefined;
+  },
+  tags: (value) => {
+    const text = toText(value);
+    return text.length <= MAX_TAGS_LENGTH ? splitTags(text).join(', ') : undefined;
   },
   field: (value) => {
     const text = toText(value);

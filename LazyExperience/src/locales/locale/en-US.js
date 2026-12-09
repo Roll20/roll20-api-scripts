@@ -125,6 +125,10 @@ export default {
       label: 'Extra shares',
       desc: 'Shares for companions or hirelings who are not on a sheet. Their XP is not paid to anyone.',
     },
+    nonEarnerTags: {
+      label: 'No-XP tags',
+      desc: 'Characters with one of these journal tags, separated by commas, gain no XP, like those marked No XP. Earns XP overrides a tag for one character. Blank turns tags off.',
+    },
     killMode: {
       label: 'Defeated creatures',
       desc: 'prompt: ask the GM before adding a creature’s XP. auto: add it straight away. off: do not watch tokens.',

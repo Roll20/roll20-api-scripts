@@ -130,6 +130,10 @@ export default {
       label: 'Další podíly',
       desc: 'Podíly pro společníky nebo najatce, kteří nemají kartu. Jejich XP se nikomu nevyplácí.',
     },
+    nonEarnerTags: {
+      label: 'Štítky bez XP',
+      desc: 'Postavy s některým z těchto štítků deníku, oddělených čárkami, nezískávají XP, stejně jako postavy označené „Bez XP“. „Získává XP“ má u jedné postavy přednost před štítkem. Prázdné štítky vypne.',
+    },
     killMode: {
       label: 'Poražení tvorové',
       desc: 'prompt: zeptat se PJ před přidáním XP tvora. auto: přidat hned. off: nesledovat žetony.',

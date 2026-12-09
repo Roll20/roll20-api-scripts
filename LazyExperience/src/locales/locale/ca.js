@@ -135,6 +135,10 @@ export default {
       label: 'Parts addicionals',
       desc: 'Parts per a companys o mercenaris que no tenen fitxa. El seu XP no es paga a ningú.',
     },
+    nonEarnerTags: {
+      label: 'Etiquetes sense XP',
+      desc: "Els personatges amb alguna d'aquestes etiquetes del diari, separades per comes, no guanyen XP, igual que els marcats amb «Sense XP». «Guanya XP» passa per davant d'una etiqueta per a un personatge. Si es deixa en blanc, les etiquetes es desactiven.",
+    },
     killMode: {
       label: 'Criatures derrotades',
       desc: "prompt: pregunta al DJ abans d'afegir l'XP d'una criatura. auto: l'afegeix a l'acte. off: no vigila els tokens.",

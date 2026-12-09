@@ -62,6 +62,7 @@ export const DEFAULT_CONFIG = {
   roster: 'auto',
   absentShare: 0,
   extraShares: 0,
+  nonEarnerTags: 'noxp, familiar, pet, steed, mount, follower',
   killMode: 'prompt',
   killBar: true,
   hpBar: 1,
@@ -88,6 +89,7 @@ export const SETTING_TYPES = {
   roster: ROSTER_OPTIONS,
   absentShare: 'share',
   extraShares: 'count',
+  nonEarnerTags: 'tags',
   killMode: KILL_MODE_OPTIONS,
   killBar: 'boolean',
   hpBar: BAR_OPTIONS,
@@ -108,6 +110,7 @@ export const SETTING_TYPES = {
 export const MAX_XP = 10000000;
 export const MAX_EXTRA_SHARES = 20;
 export const MAX_REASON_LENGTH = 120;
+export const MAX_TAGS_LENGTH = 200;
 export const MAX_LOGGED_SESSIONS = 50;
 export const MAX_AWARDS_PER_SESSION = 500;
 

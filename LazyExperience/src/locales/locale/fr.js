@@ -136,6 +136,10 @@ export default {
       label: 'Parts supplémentaires',
       desc: 'Parts pour les compagnons ou les mercenaires qui n’ont pas de fiche. Leurs PX ne sont versés à personne.',
     },
+    nonEarnerTags: {
+      label: 'Étiquettes sans PX',
+      desc: 'Les personnages portant l’une de ces étiquettes du journal, séparées par des virgules, ne gagnent pas de PX, comme ceux marqués « Sans PX ». « Gagne des PX » l’emporte sur une étiquette pour un personnage. Vide, les étiquettes sont désactivées.',
+    },
     killMode: {
       label: 'Créatures vaincues',
       desc: 'prompt : demander au MJ avant d’ajouter les PX d’une créature. auto : les ajouter immédiatement. off : ne pas surveiller les pions.',

@@ -135,6 +135,10 @@ export default {
       label: 'Partes adicionales',
       desc: 'Partes para compañeros o sirvientes que no tienen hoja. Sus PX no se pagan a nadie.',
     },
+    nonEarnerTags: {
+      label: 'Etiquetas sin PX',
+      desc: 'Los personajes con alguna de estas etiquetas del diario, separadas por comas, no ganan PX, igual que los marcados con «Sin PX». «Gana PX» anula una etiqueta para un personaje. En blanco desactiva las etiquetas.',
+    },
     killMode: {
       label: 'Criaturas derrotadas',
       desc: 'prompt: preguntar al DJ antes de añadir los PX de una criatura. auto: añadirlos de inmediato. off: no vigilar las fichas.',

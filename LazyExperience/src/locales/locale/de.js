@@ -130,6 +130,10 @@ export default {
       label: 'Zusätzliche Anteile',
       desc: 'Anteile für Gefährten oder Gefolgsleute ohne Charakterbogen. Ihre EP werden an niemanden ausgezahlt.',
     },
+    nonEarnerTags: {
+      label: 'Tags ohne EP',
+      desc: 'Charaktere mit einem dieser Journal-Tags, durch Kommas getrennt, erhalten keine EP, wie die mit „Keine EP“ markierten. „Erhält EP“ hebt ein Tag für einen einzelnen Charakter auf. Leer schaltet Tags aus.',
+    },
     killMode: {
       label: 'Besiegte Kreaturen',
       desc: 'prompt: den SL fragen, bevor die EP einer Kreatur hinzugefügt werden. auto: sofort hinzufügen. off: Spielfiguren nicht überwachen.',
