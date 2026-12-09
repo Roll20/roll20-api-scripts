@@ -2,7 +2,13 @@
 
 A Roll20 Mod that keeps inspiration on the character sheet, the token and the chat in step: D&D's Inspiration and Heroic Inspiration, or a pool of points for any game, such as inspiration points, hero points, luck or bennies.
 
-**Version 1.0.0 is a rewrite that works with the D&D 2024 sheet**, where inspiration is called Heroic Inspiration, as well as the 2014 OGL sheet. Version 0.1.4 could not see the 2024 sheet at all. Your marker, special effect and command name from 0.1.x are kept.
+**Version 1 is a rewrite that works with the D&D 2024 sheet**, where inspiration is called Heroic Inspiration, as well as the 2014 OGL sheet. Version 0.1.4 could not see the 2024 sheet at all. Your marker, special effect and command name from 0.1.x are kept.
+
+## How-To Video
+
+[![InspirationTracker how-to video](https://img.youtube.com/vi/4yA7yKrOen4/hqdefault.jpg)](https://youtu.be/4yA7yKrOen4)
+
+[Watch the InspirationTracker how-to video on YouTube](https://youtu.be/4yA7yKrOen4) (7:21). It shows version 1.0.0; the cards have since taken on the shared look of MidNiteShadow7's Mods.
 
 ## Installation
 
@@ -10,6 +16,7 @@ A Roll20 Mod that keeps inspiration on the character sheet, the token and the ch
 2. Save. On startup the Mod reads every character sheet once, puts the marker on the tokens of characters that have inspiration, and creates two GM-only handouts in the Journal:
    - **InspirationTracker - Help**: full instructions.
    - **InspirationTracker - Command Deck**: one-click buttons for every action.
+3. The first time, the GM gets a welcome card with Menu, Party, Help and Settings buttons. After that the Mod starts quietly, unless **Show the ready message at load** is turned on: then each start whispers the GM a short ready card with Menu, Help, Settings and **Hide at load** buttons.
 
 ## Quick Start
 
@@ -122,20 +129,52 @@ Players can use `!inspiration`, `spend`, `boost`, `party` and `help`.
 
 ## Settings
 
-| Setting          | Default      | What it does                                                                                      |
-| ---------------- | ------------ | ------------------------------------------------------------------------------------------------- |
-| `language`       | `en-US`      | Language for menus, messages and handouts (24 languages).                                         |
-| `tracking`       | `flag`       | `flag` uses the inspiration box on the D&D sheets; `pool` uses the default points pool.           |
-| `marker`         | `black-flag` | Token marker shown while a character has inspiration, or `none`.                                  |
-| `wording`        | `auto`       | `auto` follows each sheet; `2014` always says Inspiration; `2024` always says Heroic Inspiration. |
-| `announce`       | `public`     | Who sees gains and spends: `public`, `gm` (the GM and the character's players) or `off`.          |
-| `fx`             | `on`         | Play a special effect on the token when it gains inspiration.                                     |
-| `fxType`         | `nova-holy`  | The effect, such as `burst-holy`, or the ID of a custom effect.                                   |
-| `playerSpend`    | `on`         | Let players spend inspiration for characters they control.                                        |
-| `playerOverview` | `off`        | Let players see the party overview.                                                               |
-| `passOn`         | `on`         | Under the 2024 rules, offer to pass on Heroic Inspiration a character cannot hold twice.          |
+| Setting            | Default      | What it does                                                                                             |
+| ------------------ | ------------ | -------------------------------------------------------------------------------------------------------- |
+| `language`         | `en-US`      | Language for menus, messages and handouts (24 languages).                                                |
+| `tracking`         | `flag`       | `flag` uses the inspiration box on the D&D sheets; `pool` uses the default points pool.                  |
+| `marker`           | `black-flag` | Token marker shown while a character has inspiration, or `none`.                                         |
+| `wording`          | `auto`       | `auto` follows each sheet; `2014` always says Inspiration; `2024` always says Heroic Inspiration.        |
+| `announce`         | `public`     | Who sees gains and spends: `public`, `gm` (the GM and the character's players) or `off`.                 |
+| `fx`               | `on`         | Play a special effect on the token when it gains inspiration.                                            |
+| `fxType`           | `nova-holy`  | The effect, such as `burst-holy`, or the ID of a custom effect.                                          |
+| `playerSpend`      | `on`         | Let players spend inspiration for characters they control.                                               |
+| `playerOverview`   | `off`        | Let players see the party overview.                                                                      |
+| `passOn`           | `on`         | Under the 2024 rules, offer to pass on Heroic Inspiration a character cannot hold twice.                 |
+| `showReadyMessage` | `off`        | Whisper the GM a short ready card with Menu, Help and Settings buttons each time the API sandbox starts. |
 
-`language`, `wording` and `playerOverview` can also be set on the Mod's One-Click settings.
+`language`, `wording`, `playerOverview` and `showReadyMessage` can also be set on the Mod's One-Click settings.
+
+## Languages
+
+Menus, cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!inspiration set language <code>`, or by clicking its code in the Languages table of the **InspirationTracker - Help** handout.
+
+| Code       | Language              | Native name          |
+| ---------- | --------------------- | -------------------- |
+| 🇿🇦 `af`    | Afrikaans             | Afrikaans            |
+| 🇪🇸 `ca`    | Catalan               | Català               |
+| 🇹🇼 `zh-TW` | Chinese (Traditional) | 正體中文             |
+| 🇨🇿 `cs`    | Czech                 | Čeština              |
+| 🇩🇰 `da`    | Danish                | Dansk                |
+| 🇳🇱 `nl`    | Dutch                 | Nederlands           |
+| 🇺🇸 `en-US` | English               | English              |
+| 🇫🇮 `fi`    | Finnish               | Suomeksi             |
+| 🇫🇷 `fr`    | French                | Français             |
+| 🇩🇪 `de`    | German                | Deutsch              |
+| 🇬🇷 `el`    | Greek                 | Ελληνικά             |
+| 🇮🇱 `he`    | Hebrew                | עברית                |
+| 🇭🇺 `hu`    | Hungarian             | Magyar               |
+| 🇮🇹 `it`    | Italian               | Italiano             |
+| 🇯🇵 `ja`    | Japanese              | 日本語               |
+| 🇰🇷 `ko`    | Korean                | 한국어               |
+| 🇵🇱 `pl`    | Polish                | Polski               |
+| 🇵🇹 `pt-PT` | Portuguese (Portugal) | Português - Portugal |
+| 🇧🇷 `pt-BR` | Portuguese (Brazil)   | Português - Brasil   |
+| 🇷🇺 `ru`    | Russian               | Русский              |
+| 🇪🇸 `es`    | Spanish               | Español              |
+| 🇸🇪 `sv`    | Swedish               | Svenska              |
+| 🇹🇷 `tr`    | Turkish               | Türkçe               |
+| 🇺🇦 `uk`    | Ukrainian             | Українська           |
 
 ## Working with Other Mods
 

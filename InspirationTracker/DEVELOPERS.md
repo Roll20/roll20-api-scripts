@@ -5,7 +5,7 @@
 ```
 InspirationTracker/
 ├── InspirationTracker.js   Built bundle (generated; do not edit)
-├── 1.0.0/                  Snapshot of the bundle for One-Click (generated)
+├── 1.0.0/, 1.1.0/          Snapshots of the bundle for One-Click (1.1.0 generated; 1.0.0 is released, never edit)
 ├── 0.1.2/, 0.1.4/          Robin Kuiper's releases; never edit
 ├── src/                    Source modules (ES modules, bundled by Rollup)
 ├── src/locales/            Translations: locale/<code>.js and metadata.js
@@ -27,9 +27,11 @@ The build writes the same bundle to `InspirationTracker.js` and `<version>/Inspi
 | `markers.js`   | Lists and resolves token markers from the campaign's marker sets.                                      |
 | `party.js`     | Who controls a character, who is in the party, selection and `--ids` resolution.                       |
 | `menu.js`      | Chat menus: GM menu, settings, party overview, player card, status, help.                              |
-| `journals.js`  | The Help and Command Deck handouts.                                                                    |
+| `journals.js`  | The Help and Command Deck handouts, and the language switch buttons in the Help handout.               |
+| `handouts.js`  | Shared handout look (`STYLE`, `handoutHeader`, `handoutButton`, tables, lists) and `upsertHandout`.    |
+| `ready.js`     | The first-install welcome card and the optional ready card (`sendStartMessage`).                       |
 | `state.js`     | Persistent state, settings validation, 0.1.x migration, undo entries, pass-on offers.                  |
-| `chat.js`      | Chat cards, whispers, and the card parts: section labels, item titles, notes, rows and button grids.   |
+| `chat.js`      | Chat cards (icon in the header), one-line messages (`buildLine`, `whisperLine`), whispers, card parts. |
 | `i18n.js`      | Translation lookup with en-US fallback.                                                                |
 | `constants.js` | Names, defaults, option lists, colours; build placeholders.                                            |
 
@@ -48,14 +50,26 @@ These were checked live in Jumpgate on 2026-11-04.
 ```js
 state.InspirationTracker = {
   schemaVersion: 1,
-  version: '1.0.0',
-  config: { language, marker, wording, announce, fx, fxType, playerSpend, playerOverview, passOn },
+  version: '1.1.0',
+  config: {
+    language,
+    tracking,
+    marker,
+    wording,
+    announce,
+    fx,
+    fxType,
+    playerSpend,
+    playerOverview,
+    passOn,
+    showReadyMessage,
+  },
   legacyCommand: '', // 0.1.x command name, answered as well as !inspiration
   known: { [charId]: true }, // last value seen per character
   party: { include: [], exclude: [] },
   undo: [{ id, charId, playerId, at }], // last 30 spends
   offers: { [id]: { charId, at } }, // pass-on choices, 1 hour
-  notices: { useroptions: {}, macroHint: true },
+  notices: { useroptions: {}, macroHint: true, installed: true }, // installed: welcome card shown
 };
 ```
 

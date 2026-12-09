@@ -21,8 +21,11 @@ Use **Mod Test Lab - InspirationTracker** (a copy of Mod Test Lab): Jumpgate, D&
 
 ## Setup
 
-- [ ] Install `InspirationTracker.js` and save. The API console shows `-=> InspirationTracker v1.0.0 … <=-`.
-- [ ] The GM receives the "InspirationTracker is ready." whisper with the number of sheets read.
+- [ ] Install `InspirationTracker.js` and save. The API console shows `-=> InspirationTracker v1.1.0 … <=-`.
+- [ ] On a first install the GM receives the welcome card (Menu, Party, Help, Settings) with the number of sheets read; restarting the sandbox sends nothing more.
+- [ ] Turn on **Show the ready message at load**: each restart whispers the ready card; **Hide at load** turns it off. Unticking the One-Click checkbox turns it off too.
+- [ ] In the Help handout, click a language code: the handouts rebuild in that language and its button is highlighted.
+- [ ] Every card and handout reads correctly with Roll20's Light Mode on and off (Settings > Accessibility).
 - [ ] The Journal has **InspirationTracker - Help** and **InspirationTracker - Command Deck**, neither visible to players.
 - [ ] Every button in the Command Deck works.
 

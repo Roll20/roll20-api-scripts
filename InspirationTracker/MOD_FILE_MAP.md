@@ -7,7 +7,8 @@ Where to look for each part of the Mod. Line numbers drift; search for the funct
 | What                                         | Where                                  |
 | -------------------------------------------- | -------------------------------------- |
 | Event handlers                               | `src/index.js` `registerEventHandlers` |
-| Startup, greeting, first sheet read          | `src/index.js` `checkInstall`          |
+| Startup, first sheet read                    | `src/index.js` `checkInstall`          |
+| Welcome card, ready card                     | `src/ready.js` `sendStartMessage`      |
 | Public API (`globalThis.InspirationTracker`) | `src/index.js` `publishApi`            |
 | TokenMod observer                            | `src/index.js` `observeOtherMods`      |
 | Error guard for async handlers               | `src/index.js` `guarded`               |
@@ -66,7 +67,10 @@ Where to look for each part of the Mod. Line numbers drift; search for the funct
 | Party overview, player card    | `src/menu.js` `showParty`, `showPlayerCard`  |
 | Status, help                   | `src/menu.js` `showStatus`, `showHelp`       |
 | Help and Command Deck handouts | `src/journals.js`                            |
+| Language switch buttons        | `src/journals.js` `buildLocaleButton`        |
+| Handout styles, header, saving | `src/handouts.js`                            |
 | Chat cards and buttons         | `src/chat.js`                                |
+| One-line messages              | `src/chat.js` `buildLine`, `whisperLine`     |
 
 ## State, Settings and Text
 
