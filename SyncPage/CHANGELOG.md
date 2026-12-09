@@ -19,6 +19,7 @@ SyncPage gets the house look shared by MidNiteShadow7's Mods: an optional ready 
 
 - Chat cards and handouts use the dark-slate colours shared by MidNiteShadow7's Mods, so they read the same in Roll20's light and dark modes. SyncPage keeps its purple accent and buttons.
 - Short replies, such as confirmations and the page a player is on, are a one-line message instead of a whole card.
+- Buttons in chat cards and handouts are the same size and line up: equal columns, one height per row, and long labels wrap inside the button. Buttons beside a label (Restore in the recycle bin, Copy and Keep here for unmatched objects) sit in one column of fixed width. The Command Deck uses the same grid.
 - The Languages tables in the Help handout and the README are in the order Code, Language, Native name.
 - The chat commands, cards, repair, upgrade and state checks are split into smaller functions, with no change in behaviour.
 

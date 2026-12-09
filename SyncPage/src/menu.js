@@ -4,6 +4,7 @@
 import {
   buildButton,
   buildButtonGrid,
+  buildButtonRow,
   buildDivider,
   buildItemTitle,
   buildNote,
@@ -668,14 +669,12 @@ export function showRecycle(ctx, group) {
     const what = truncate([...new Set(names)].join(', '), 40);
     const reason = t(`recycle.reasons.${entry.reason}`, lang);
     parts.push(
-      buildRow(
-        `${n + 1}. ${reason} · ${formatAge(entry.at, lang)} · ${what}`,
+      buildButtonRow(`${n + 1}. ${reason} · ${formatAge(entry.at, lang)} · ${what}`, [
         buildSecondaryButton(
           t('buttons.restore', lang),
           cmd(`recycle ${group.id} restore ${n + 1}`)
         ),
-        true
-      )
+      ])
     );
   });
   if (group.recycle.length) {

@@ -3,7 +3,13 @@
 // with the group's objects; anything missing is copied; anything extra is a
 // leftover, handled by the pairLeftovers setting.
 
-import { buildButton, buildButtonGrid, buildRow, buildSecondaryButton, whisper } from './chat.js';
+import {
+  buildButton,
+  buildButtonGrid,
+  buildButtonRow,
+  buildSecondaryButton,
+  whisper,
+} from './chat.js';
 import { COMMAND } from './constants.js';
 import { createCopy, fingerprint, readProps } from './copy.js';
 import {
@@ -243,7 +249,7 @@ export function handleLeftovers(group, pageId, leftovers, gm) {
       t('buttons.keepHere', lang),
       `${COMMAND} request ${one} keep`
     );
-    return buildRow(label, copy + keep, true);
+    return buildButtonRow(label, [copy, keep]);
   });
   if (leftovers.length > 10) {
     rows.push(

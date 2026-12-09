@@ -52,6 +52,8 @@ Translations: edit `en-US.js`, then `npm run sync-locales -- --dry-run` to see w
 | `constants.js`  | Build placeholders, commands, object types, property sets, the `SETTINGS` table, timings and colours.       |
 | `utils.js`      | Small helpers: escaping, parsing, IDs, value comparison.                                                    |
 
+Buttons line up: `buildButtonGrid` makes equal columns where each table cell is the button (Roll20 strips `box-sizing` and flex from chat and handouts, so a link cannot fill a cell exactly; cells in a row always share the tallest one's height). `buildButtonRow` puts buttons beside a label in a fixed-width column (`BUTTON_COLUMN_WIDTH`). The Command Deck's `handoutGrid` in `journals.js` does the same for handouts, with `border:none` on the table because Roll20 draws handout cell borders otherwise.
+
 ## State
 
 `state.SyncPage`:

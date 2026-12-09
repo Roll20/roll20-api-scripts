@@ -620,6 +620,69 @@ describe('house style', () => {
     assert.doesNotMatch(api.lastChat(), /<img/);
   });
 
+  it('buttons are the same size and line up in cards and handouts', () => {
+    // Roll20 strips box-sizing and flex, so in a grid the table cell is the
+    // button: cells in a row share its height, and the link fills the width
+    const fills = (html) => {
+      const cells =
+        html.match(
+          /<td(?: colspan="\d")? style="width:\d+%;[^"]*"><a href="[^"]*" style="[^"]*"/g
+        ) || [];
+      assert.ok(cells.length > 0);
+      for (const c of cells) {
+        assert.match(
+          c,
+          /border:1px solid [^;]+;border-radius:3px;[^"]*vertical-align:middle/,
+          `cell is the button: ${c}`
+        );
+        assert.match(
+          c,
+          /<a [^>]*style="color:#[0-9a-f]+;background:none;border:none;padding:0;margin:0;text-decoration:none;display:block"$/,
+          `link fills it: ${c}`
+        );
+      }
+      assert.doesNotMatch(html, /white-space:nowrap/);
+    };
+    // Grids: equal columns
+    const api = grouped();
+    api.command('!syncpage');
+    const menu = api.lastChat();
+    assert.match(menu, /border-spacing:4px;border:none;table-layout:fixed/);
+    assert.match(menu, /<td style="width:50%;background:/);
+    fills(menu);
+    // Label-and-button rows: the buttons sit in one fixed-width column
+    const left = start({ setup: (a) => token(a, 'pageB', { name: 'Ghost', left: 900 }) });
+    left.command('!syncpage group create Town --page pageA');
+    left.command('!syncpage group add Town --page pageB');
+    const card = left.chat.map((c) => c.text).find((x) => x.includes('match nothing'));
+    assert.match(card, /Ghost<\/td><td style="width:40%;/);
+    fills(card);
+    // Command Deck: equal columns where the cell is the button (Roll20 strips
+    // box-sizing from handouts), so a row's buttons share its height; a
+    // leftover button spans the row
+    const deck = api.sandbox
+      .findObjs({ _type: 'handout', name: 'SyncPage - Command Deck' })[0]
+      .get('notes');
+    assert.doesNotMatch(deck, /display:inline-block/);
+    assert.match(deck, /table-layout:fixed/);
+    assert.match(deck, /<td colspan="2" style="width:100%;background:/);
+    const deckLinks = deck.match(/<a href="!syncpage[^"]*" style="[^"]*"/g);
+    assert.ok(deckLinks.length >= 20);
+    for (const a of deckLinks) {
+      assert.match(a, /display:block;/);
+    }
+    const cells = deck.match(/<td style="width:50%;[^"]*"/g);
+    for (const c of cells) {
+      assert.match(c, /vertical-align:middle;/);
+      assert.match(c, /border:1px solid/);
+    }
+    // Help handout: the language code buttons fill their column
+    const codes = helpNotes(api).match(/<a href="!syncpage set language [^"]*" style="[^"]*"/g);
+    for (const c of codes) {
+      assert.match(c, /display:block;margin:0;/);
+    }
+  });
+
   it('the Help handout lists languages Code first, and each code switches language', () => {
     const api = start();
     const help = helpNotes(api);

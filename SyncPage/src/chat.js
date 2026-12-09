@@ -70,9 +70,30 @@ const LINE_STYLE = [
 // A muted line of small print under a part of a card.
 const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
 
-// How a button sits in a line of text, and how it fills a cell of a button grid.
+// How a button sits in a line of text.
 const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+
+// Button grids. Roll20 strips box-sizing and flex from chat and handouts, so a
+// link can't be made to fill its cell exactly. Instead the table cell is the
+// button (background, border, centred text) and the link inside fills its
+// width. Cells in a row always share the tallest one's height and the
+// column's width, and a long label wraps inside its cell.
+const GRID_TABLE_STYLE =
+  'width:100%;border-collapse:separate;border-spacing:4px;border:none;table-layout:fixed;margin:0';
+const GRID_CELL_LOOK =
+  'border-radius:3px;padding:2px 5px;text-align:center;vertical-align:middle;font-size:0.9em';
+const GRID_CELL_PRIMARY = `background:${COLOR_BUTTON_BG};border:1px solid ${COLOR_BUTTON_BG};${GRID_CELL_LOOK}`;
+const GRID_CELL_SECONDARY = `background:${COLOR_BUTTON_ALT_BG};border:1px solid ${COLOR_BUTTON_ALT_BORDER};${GRID_CELL_LOOK}`;
+// Roll20 gives chat links its own button look (pink fill, border, padding):
+// the link turns that off so only the cell's look shows.
+const GRID_LINK_RESET =
+  'background:none;border:none;padding:0;margin:0;text-decoration:none;display:block';
+const GRID_LINK_PRIMARY = `color:${COLOR_BUTTON_TEXT};${GRID_LINK_RESET}`;
+const GRID_LINK_SECONDARY = `color:${COLOR_TEXT};${GRID_LINK_RESET}`;
+
+// The button column of a label-and-button row: one fixed width for every row
+// of a card, so the buttons form one straight column with the same right edge.
+const BUTTON_COLUMN_WIDTH = '40%';
 
 const BUTTON_STYLE = [
   `background:${COLOR_BUTTON_BG}`,
@@ -297,15 +318,28 @@ export function buildButtonGrid(buttons, columns = 2) {
     const row = list.slice(i, i + columns);
     const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
     rows.push(
-      `<tr>${row
-        .map(
-          (button) =>
-            `<td${span} style="width:${span ? 100 : width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
-        )
-        .join('')}</tr>`
+      `<tr>${row.map((button) => gridCell(button, span, span ? 100 : width)).join('')}</tr>`
     );
   }
-  return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  return `<table style="${GRID_TABLE_STYLE}">${rows.join('')}</table>`;
+}
+
+/**
+ * Turns a button from buildButton or buildSecondaryButton into a grid cell:
+ * the cell takes the button's look and the link keeps only its colour.
+ *
+ * @param {string} button Button HTML.
+ * @param {string} span colspan attribute, or ''.
+ * @param {number} width Cell width in per cent.
+ * @returns {string} HTML td.
+ */
+function gridCell(button, span, width) {
+  const primary = button.includes(BUTTON_STYLE);
+  const link = primary
+    ? button.replace(BUTTON_STYLE, GRID_LINK_PRIMARY)
+    : button.replace(BUTTON_SECONDARY_STYLE, GRID_LINK_SECONDARY);
+  const look = primary ? GRID_CELL_PRIMARY : GRID_CELL_SECONDARY;
+  return `<td${span} style="width:${width}%;${look}">${link}</td>`;
 }
 
 /**
@@ -370,20 +404,36 @@ export function buildDivider() {
 }
 
 /**
- * Builds a label/value row. The value may be trusted HTML (e.g. a button).
+ * Builds a label/value row for text values, such as a count or a state.
  *
  * @param {string} label Label text (escaped).
  * @param {string} valueHtml Value HTML.
- * @param {boolean} [keepTogether=false] Keeps the value on one line and lets the label take what is left, for a row of buttons.
  * @returns {string} HTML string.
  */
-export function buildRow(label, valueHtml, keepTogether = false) {
-  const labelWidth = keepTogether ? '' : 'width:50%;';
-  const valueWidth = keepTogether ? 'white-space:nowrap;' : 'width:50%;';
+export function buildRow(label, valueHtml) {
   return [
     '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-    `<td style="color:${COLOR_MUTED};${labelWidth}font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
-    `<td style="text-align:right;${valueWidth}vertical-align:middle">${valueHtml}</td>`,
+    `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+    `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
+    '</tr></table>',
+  ].join('');
+}
+
+/**
+ * Builds a row with a label and one or more buttons. The buttons sit in a
+ * column of fixed width (BUTTON_COLUMN_WIDTH) at the right, in equal parts,
+ * so every row of a card lines its buttons up; the label wraps in what is left.
+ *
+ * @param {string} label Label text (escaped).
+ * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton.
+ * @returns {string} HTML string.
+ */
+export function buildButtonRow(label, buttons) {
+  const list = buttons.filter(Boolean);
+  return [
+    '<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:1px 0"><tr>',
+    `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;overflow-wrap:anywhere">${escapeHtml(label)}</td>`,
+    `<td style="width:${BUTTON_COLUMN_WIDTH};vertical-align:middle;padding:0">${buildButtonGrid(list, list.length)}</td>`,
     '</tr></table>',
   ].join('');
 }
