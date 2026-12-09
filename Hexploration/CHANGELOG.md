@@ -1,16 +1,32 @@
 # Changelog
 
-## 2.0.3 - 2026-11-01
+All notable changes to this project will be documented in this file.
 
-### Fixed
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from version 2.0.0. Versions 1.0 to 1.3 were numbered by Ada Lindberg.
 
-- Commands sent by other Mods, such as a ScriptCards `--@hexploration|` call, are no longer ignored. Roll20 sends them from the player "API", which is not a GM. Their replies are whispered to the GM.
+## [2.1.0] - 2026-12-09
+
+Hidden locations can be map pins, the house look shared by MidNiteShadow7's Mods, and SonarQube clean.
+
+## [2.0.3] - 2026-11-01
+
+Other Mods can send Hexploration commands.
 
 ### Changed
 
 - The Help handout says that other Mods can send these commands, in all 24 languages.
 
-## 2.0.2 - 2026-10-30
+### Fixed
+
+- Commands sent by other Mods, such as a ScriptCards `--@hexploration|` call, are no longer ignored. Roll20 sends them from the player "API", which is not a GM. Their replies are whispered to the GM.
+
+## [2.0.2] - 2026-10-30
+
+Naming a hex no longer stops Jumpgate drawing the tabletop, undo keeps hidden locations, and every translation was proofread.
+
+### Changed
+
+- The help handout and README explain that Jumpgate draws the GM layer below the foreground layer, so name labels only show over covered hexes when Hex Layer is set to the token layer.
 
 ### Fixed
 
@@ -18,39 +34,23 @@
 - Undoing a fill no longer forgets the locations it hid. A token marked with Mark Location went back to the token layer as an ordinary token, so the next fill covered it without hiding it, and finding it was not announced.
 - Translations: "hex" had been translated as hexadecimal, witch, spell or magic in several languages, some messages were partly left in English, and a few said the opposite of the English. All 23 translations were proofread; each language now uses one word for hex, and the `!hexploration set language` command in the help is no longer translated.
 
-### Changed
+## [2.0.1] - 2026-10-30
 
-- The help handout and README explain that Jumpgate draws the GM layer below the foreground layer, so name labels only show over covered hexes when Hex Layer is set to the token layer.
-
-## 2.0.1 - 2026-10-30
-
-### Fixed
-
-- Glimpse works in Jumpgate. Jumpgate ignores `rgb()` and `rgba()` colours on drawn shapes, so glimpsed hexes kept their solid fill. Fill, border and glimpse colours are now converted to `#rrggbb` or `#rrggbbaa` for Jumpgate hexes, so `rgba()` fill colours make see-through hexes too. Hexes left solid by 2.0.0 are repainted the next time a token sees them.
-- The colour swatches on the settings card show colours with transparency. Roll20 chat dropped `#rrggbbaa` colours and `rgb()` colours with a fourth value, leaving the swatch empty.
+Glimpse and see-through hex colours work in Jumpgate.
 
 ### Changed
 
 - The README lists the colour formats the settings accept and explains how they are used in Jumpgate.
 - The help handout, settings descriptions and README explain how Hex Reveal Distance and Line of Sight work together, with a mountain range example. Neither makes a difference with the default Sight Distance of 1, and Hex Reveal Distance only applies to hexes filled after it is set.
 
-## 2.0.0 - 2026-10-29
-
-A full rewrite by MidNiteShadow7 of Ada Lindberg's Hexploration, which no longer worked in Jumpgate games.
-
 ### Fixed
 
-- Works in Jumpgate: shapes drawn in Jumpgate (`pathv2`) can be filled, hexes are drawn as `pathv2`, and deleted Jumpgate hexes are forgotten.
-- Hexes line up with Jumpgate's regular hex grid. Legacy pages keep the exact version 1 spacing so existing maps stay aligned.
-- Hexes on the far right and bottom of the page are now covered by Inverse Fill.
-- A token near the edge of a hex is now placed in the correct hex.
-- Moving a token on the GM layer, or a monster controlled only by the GM, no longer reveals the map.
-- Tokens dragged quickly across the map no longer skip the hexes in between.
-- Bar, marker and other non-movement changes no longer trigger reveals.
-- No more crashes when a hex, its label or its icon was deleted by hand, when Name Hex is used on something that is not a hex, or when Fill is used with a token selected.
-- Location names are HTML-escaped in chat.
-- Players can no longer run the commands; they are GM only.
-- Large fills are drawn in batches so they do not trip the API's long-running script watchdog.
+- Glimpse works in Jumpgate. Jumpgate ignores `rgb()` and `rgba()` colours on drawn shapes, so glimpsed hexes kept their solid fill. Fill, border and glimpse colours are now converted to `#rrggbb` or `#rrggbbaa` for Jumpgate hexes, so `rgba()` fill colours make see-through hexes too. Hexes left solid by 2.0.0 are repainted the next time a token sees them.
+- The colour swatches on the settings card show colours with transparency. Roll20 chat dropped `#rrggbbaa` colours and `rgb()` colours with a fourth value, leaving the swatch empty.
+
+## [2.0.0] - 2026-10-29
+
+A full rewrite by MidNiteShadow7 of Ada Lindberg's Hexploration, which no longer worked in Jumpgate games.
 
 ### Added
 
@@ -83,18 +83,32 @@ A full rewrite by MidNiteShadow7 of Ada Lindberg's Hexploration, which no longer
 - Version 1 state is migrated automatically; hexes whose paths no longer exist are forgotten on startup.
 - Rebuilt with Rollup and Prettier; source split into ES modules with unit and end-to-end tests.
 
-## 1.3 - 2019-03-19
+### Fixed
 
-- Fixed a couple of state bugs.
+- Works in Jumpgate: shapes drawn in Jumpgate (`pathv2`) can be filled, hexes are drawn as `pathv2`, and deleted Jumpgate hexes are forgotten.
+- Hexes line up with Jumpgate's regular hex grid. Legacy pages keep the exact version 1 spacing so existing maps stay aligned.
+- Hexes on the far right and bottom of the page are now covered by Inverse Fill.
+- A token near the edge of a hex is now placed in the correct hex.
+- Moving a token on the GM layer, or a monster controlled only by the GM, no longer reveals the map.
+- Tokens dragged quickly across the map no longer skip the hexes in between.
+- Bar, marker and other non-movement changes no longer trigger reveals.
+- No more crashes when a hex, its label or its icon was deleted by hand, when Name Hex is used on something that is not a hex, or when Fill is used with a token selected.
+- Location names are HTML-escaped in chat.
+- Players can no longer run the commands; they are GM only.
+- Large fills are drawn in batches so they do not trip the API's long-running script watchdog.
 
-## 1.2 - 2018-10-26
+## [1.3] - 2019-03-19
 
-- Maximum reveal distance, line-of-sight enforcement and icons for hexes.
+Fixed a couple of state bugs.
 
-## 1.1 - 2018-04-05
+## [1.2] - 2018-10-26
 
-- Chat menu, hex colours, reveal distance, named hexes and inverse fill.
+Maximum reveal distance, line-of-sight enforcement and icons for hexes.
 
-## 1.0 - 2018-03-13
+## [1.1] - 2018-04-05
 
-- Initial release.
+Chat menu, hex colours, reveal distance, named hexes and inverse fill.
+
+## [1.0] - 2018-03-13
+
+Initial release.
