@@ -516,6 +516,7 @@ export default {
         'Locksmith 1.0.2 ואילך: קישור מלכודת לדלת או לחלון נעולים. פריצה שנכשלת לפחות בשולי הכישלון שנקבעו מפעילה אותה.',
         'ScriptCards: קריאה לסקריפט באמצעות פעולת פקודות API והעברת מזהים באמצעות מילות המפתח.',
         'Combat Encounter Director 1.0.4 ואילך: חשיפה, הסתרה או תגבור של אסימונים נבחרים באמצעות פקודת API כגון !ced reveal --ids TARGET_ID.',
+        'Spawn Default Token 0.27 ומעלה: זמנו יצורים ליד המטרות בפקודת API כמו !Spawn --name|Goblin --ids|TARGET_ID.',
         'Areas of Effect ו-KABOOM: מוצגים כשהם מותקנים.',
       ],
     },

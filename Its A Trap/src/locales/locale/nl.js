@@ -539,6 +539,7 @@ export default {
         'Locksmith 1.0.2 of nieuwer: koppel een val aan een afgesloten deur of raam. Een mislukte openingspoging met minstens de marge laat hem afgaan.',
         "ScriptCards: roep een script aan met de actie API-commando's en geef ID's door met de sleutelwoorden.",
         'Combat Encounter Director 1.0.4 of nieuwer: onthul, verberg of versterk gekozen tokens met een API-commando zoals !ced reveal --ids TARGET_ID.',
+        'Spawn Default Token 0.27 of nieuwer: laat wezens verschijnen bij de doelen met een API-opdracht zoals !Spawn --name|Goblin --ids|TARGET_ID.',
         'Areas of Effect en KABOOM: getoond wanneer geïnstalleerd.',
       ],
     },

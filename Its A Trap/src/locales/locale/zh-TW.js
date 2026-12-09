@@ -510,6 +510,7 @@ export default {
         'Locksmith 1.0.2 或更新版本：將陷阱連結到上鎖的門或窗。開鎖失敗達到指定差距時就會觸發陷阱。',
         'ScriptCards：透過 API 指令動作呼叫腳本，並以關鍵字傳遞 ID。',
         'Combat Encounter Director 1.0.4 或更新版本：以 API 指令（例如 !ced reveal --ids TARGET_ID）揭露、隱藏或增援所選代幣。',
+        'Spawn Default Token 0.27 或更新版本：用 API 指令（例如 !Spawn --name|Goblin --ids|TARGET_ID）在目標處生成生物。',
         'Areas of Effect 與 KABOOM：安裝後才會顯示。',
       ],
     },

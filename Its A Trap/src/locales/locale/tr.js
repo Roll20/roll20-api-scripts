@@ -529,6 +529,7 @@ export default {
         'Locksmith 1.0.2 veya üstü: bir tuzağı kilitli bir kapıya ya da pencereye bağlar. En az belirlenen farkla başarısız bir maymuncuk denemesi onu tetikler.',
         'ScriptCards: API komutları eylemiyle bir betik çağırın ve kimlikleri anahtar sözcüklerle iletin.',
         'Combat Encounter Director 1.0.4 veya üstü: !ced reveal --ids TARGET_ID gibi bir API komutuyla seçilen tokenleri açığa çıkarır, gizler veya takviye eder.',
+        'Spawn Default Token 0.27 veya üstü: !Spawn --name|Goblin --ids|TARGET_ID gibi bir API komutuyla hedeflerde yaratık ortaya çıkarın.',
         'Areas of Effect ve KABOOM: kurulu olduklarında gösterilir.',
       ],
     },

@@ -2,9 +2,15 @@
 
 A Roll20 Mod that hides traps, secret doors and other surprises on the GM layer. When a token moves through a trap's trigger, the trap goes off: it stops the token, shows a message, plays sounds and effects, changes scenery, and hands each victim to a **trap theme** that rolls attacks, saves and damage for your game system. As tokens move, the theme also lets characters spot traps with passive searches.
 
-**Version 4.0.0** is a rewrite of Ada Lindberg's It's a Trap! 3.13 for Jumpgate. Your 3.x traps, themes, macros and the Mods that call It's a Trap! keep working. See [Upgrading from 3.x](#upgrading-from-3x).
+**Version 4.1.0**. Version 4.0.0 was a rewrite of Ada Lindberg's It's a Trap! 3.13 for Jumpgate. Your 3.x traps, themes, macros and the Mods that call It's a Trap! keep working. See [Upgrading from 3.x](#upgrading-from-3x).
 
 ![It's a Trap! demo](ItsATrap.gif)
+
+## How-To Video
+
+[![It's a Trap! how-to video](https://img.youtube.com/vi/jM-ZzhphXTw/hqdefault.jpg)](https://youtu.be/jM-ZzhphXTw)
+
+[Watch the It's a Trap! how-to video on YouTube](https://youtu.be/jM-ZzhphXTw) (7:10).
 
 ## Installation
 
@@ -111,6 +117,7 @@ Scenery changes other tokens when the trap goes off: hide them, show them on the
 | Combat Encounter Director | Reveals, hides or reinforces tokens: an API command such as `!ced reveal --ids TARGET_ID` with the target set to chosen tokens. Needs Combat Encounter Director 1.0.4 or later. |
 | Locksmith                 | Links the trap to a locked door or window. A failed pick by at least the margin sets it off. Needs Locksmith 1.0.2 or later, which reports failed picks.                        |
 | ScriptCards               | Call a script with an API command and pass IDs with the keywords.                                                                                                               |
+| Spawn Default Token       | Spawns creatures at the targets: an API command such as `!Spawn --name\|Goblin --ids\|TARGET_ID`. Needs Spawn Default Token 0.27 or later.                                      |
 
 ### Theme
 
@@ -157,19 +164,22 @@ Mods can send `!itsatrap activate`, `rearm` and `reset`.
 
 ## Settings
 
-| Setting           | Default        | What it does                                                                                                                                      |
-| ----------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `language`        | `en-US`        | Language of chat cards and handouts.                                                                                                              |
-| `theme`           | `auto`         | The [trap theme](#trap-themes): `auto`, `none`, `dnd5e`, `pathfinder`, `starfinder`, `dnd35`, `gammaworld7`, `rim4`, `burnbryte` or `wodclassic`. |
-| `announcer`       | Admiral Ackbar | Name shown on trap messages.                                                                                                                      |
-| `indicator`       | `circle`       | How a spotted trap is marked: `circle`, `ping` or `none`.                                                                                         |
-| `indicatorColour` | `#ffff00`      | Colour of the spotted-trap circle.                                                                                                                |
-| `maxChainDepth`   | 10             | Most traps a chain sets off in a row (1 to 50).                                                                                                   |
-| `outcomeTimeout`  | 10             | Seconds to wait for a theme's result before running actions that depend on it (1 to 120).                                                         |
-| `diagnostics`     | `gm`           | `gm` whispers problems to the GM; `off` only logs them.                                                                                           |
-| `restartDelayed`  | `ask`          | Delayed traps that fell due while the sandbox was down: `ask`, `activate` or `drop`.                                                              |
+| Setting            | Default        | What it does                                                                                                                                      |
+| ------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `language`         | `en-US`        | Language of chat cards and handouts.                                                                                                              |
+| `theme`            | `auto`         | The [trap theme](#trap-themes): `auto`, `none`, `dnd5e`, `pathfinder`, `starfinder`, `dnd35`, `gammaworld7`, `rim4`, `burnbryte` or `wodclassic`. |
+| `announcer`        | Admiral Ackbar | Name shown on trap messages.                                                                                                                      |
+| `indicator`        | `circle`       | How a spotted trap is marked: `circle`, `ping` or `none`.                                                                                         |
+| `indicatorColour`  | `#ffff00`      | Colour of the spotted-trap circle.                                                                                                                |
+| `maxChainDepth`    | 10             | Most traps a chain sets off in a row (1 to 50).                                                                                                   |
+| `outcomeTimeout`   | 10             | Seconds to wait for a theme's result before running actions that depend on it (1 to 120).                                                         |
+| `diagnostics`      | `gm`           | `gm` whispers problems to the GM; `off` only logs them.                                                                                           |
+| `restartDelayed`   | `ask`          | Delayed traps that fell due while the sandbox was down: `ask`, `activate` or `drop`.                                                              |
+| `showReadyMessage` | `off`          | `on` whispers the GM a short card with Menu, Help, Settings and Hide at load buttons each time the API sandbox starts.                            |
 
-The One-Click options set the language, trap theme, announcer, indicator, delayed traps and diagnostics when the Mod is installed.
+The One-Click options set the language, trap theme, announcer, indicator, delayed traps, diagnostics and the ready message when the Mod is installed.
+
+On its first start, and after an upgrade from 3.x, It's a Trap! whispers the GM a welcome card with Menu, TrapMaker, Help and Settings buttons. Later starts are quiet unless **Show the ready message at load** is on.
 
 ## Worked examples
 
@@ -218,7 +228,34 @@ A theme reports a result by calling `effect.reportOutcome(result)` on the TrapEf
 
 ## Languages
 
-Chat cards and handouts are in 24 languages. Change with `!itsatrap lang <code>` (for example `de`, `fr`, `ja`), then `!itsatrap journal rebuild`.
+Chat cards and handouts are in 24 languages. Choose one with **Language** in the settings, `!itsatrap lang <code>`, or by clicking its code in the Languages table of the **It's a Trap! - Help** handout. The handouts are rebuilt in the new language.
+
+| Code       | Language              | Native name          |
+| ---------- | --------------------- | -------------------- |
+| 🇿🇦 `af`    | Afrikaans             | Afrikaans            |
+| 🇪🇸 `ca`    | Catalan               | Català               |
+| 🇹🇼 `zh-TW` | Chinese (Traditional) | 正體中文             |
+| 🇨🇿 `cs`    | Czech                 | Čeština              |
+| 🇩🇰 `da`    | Danish                | Dansk                |
+| 🇳🇱 `nl`    | Dutch                 | Nederlands           |
+| 🇺🇸 `en-US` | English               | English              |
+| 🇫🇮 `fi`    | Finnish               | Suomeksi             |
+| 🇫🇷 `fr`    | French                | Français             |
+| 🇩🇪 `de`    | German                | Deutsch              |
+| 🇬🇷 `el`    | Greek                 | Ελληνικά             |
+| 🇮🇱 `he`    | Hebrew                | עברית                |
+| 🇭🇺 `hu`    | Hungarian             | Magyar               |
+| 🇮🇹 `it`    | Italian               | Italiano             |
+| 🇯🇵 `ja`    | Japanese              | 日本語               |
+| 🇰🇷 `ko`    | Korean                | 한국어               |
+| 🇵🇱 `pl`    | Polish                | Polski               |
+| 🇵🇹 `pt-PT` | Portuguese (Portugal) | Português - Portugal |
+| 🇧🇷 `pt-BR` | Portuguese (Brazil)   | Português - Brasil   |
+| 🇷🇺 `ru`    | Russian               | Русский              |
+| 🇪🇸 `es`    | Spanish               | Español              |
+| 🇸🇪 `sv`    | Swedish               | Svenska              |
+| 🇹🇷 `tr`    | Turkish               | Türkçe               |
+| 🇺🇦 `uk`    | Ukrainian             | Українська           |
 
 ## Credits
 

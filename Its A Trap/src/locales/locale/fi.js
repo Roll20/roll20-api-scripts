@@ -531,6 +531,7 @@ export default {
         'Locksmith 1.0.2 tai uudempi: linkittää ansan lukittuun oveen tai ikkunaan. Tiirikointi, joka epäonnistuu vähintään marginaalin verran, laukaisee sen.',
         'ScriptCards: kutsuu skriptiä API-komennot-toiminnolla ja välittää tunnukset avainsanoilla.',
         'Combat Encounter Director 1.0.4 tai uudempi: paljastaa, piilottaa tai vahvistaa valitut merkit API-komennolla, kuten !ced reveal --ids TARGET_ID.',
+        'Spawn Default Token 0.27 tai uudempi: tuo olentoja kohteiden luo API-komennolla, kuten !Spawn --name|Goblin --ids|TARGET_ID.',
         'Areas of Effect ja KABOOM: näytetään, kun ne on asennettu.',
       ],
     },

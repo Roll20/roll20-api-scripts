@@ -539,6 +539,7 @@ export default {
         'Locksmith 1.0.2 ou posterior: liga uma armadilha a uma porta ou janela trancada. Uma abertura que falhe pelo menos pela margem faz disparar a armadilha.',
         'ScriptCards: chame um script com a ação de comandos de API e passe IDs com as palavras-chave.',
         'Combat Encounter Director 1.0.4 ou posterior: revela, oculta ou reforça tokens escolhidos com um comando de API como !ced reveal --ids TARGET_ID.',
+        'Spawn Default Token 0.27 ou posterior: faça surgir criaturas junto dos alvos com um comando da API como !Spawn --name|Goblin --ids|TARGET_ID.',
         'Areas of Effect e KABOOM: aparecem quando estão instalados.',
       ],
     },

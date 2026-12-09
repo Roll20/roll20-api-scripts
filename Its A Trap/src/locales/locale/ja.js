@@ -525,6 +525,7 @@ export default {
         'Locksmith 1.0.2 以降：罠を鍵のかかった扉や窓にリンクします。解錠が指定値以上失敗すると発動します。',
         'ScriptCards：API コマンドのアクションでスクリプトを呼び出し、キーワードで ID を渡します。',
         'Combat Encounter Director 1.0.4 以降：!ced reveal --ids TARGET_ID などの API コマンドで、選んだトークンを公開、非表示、または増援します。',
+        'Spawn Default Token 0.27 以降：!Spawn --name|Goblin --ids|TARGET_ID のような API コマンドで、対象の位置にクリーチャーを出現させます。',
         'Areas of Effect と KABOOM：インストールされていれば表示されます。',
       ],
     },

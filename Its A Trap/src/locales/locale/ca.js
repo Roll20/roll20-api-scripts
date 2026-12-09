@@ -541,6 +541,7 @@ export default {
         'Locksmith 1.0.2 o posterior: enllaça una trampa a una porta o finestra tancada amb pany. Un forçament que falla per almenys el marge la dispara.',
         "ScriptCards: crida un script amb l'acció d'ordres API i passa-li els ID amb les paraules clau.",
         'Combat Encounter Director 1.0.4 o posterior: revela, amaga o reforça les fitxes triades amb una ordre API com ara !ced reveal --ids TARGET_ID.',
+        "Spawn Default Token 0.27 o posterior: fes aparèixer criatures als objectius amb una ordre de l'API com !Spawn --name|Goblin --ids|TARGET_ID.",
         'Areas of Effect i KABOOM: es mostren quan estan instal·lats.',
       ],
     },

@@ -519,6 +519,7 @@ export default {
         'Locksmith 1.0.2 nebo novější: propojí past se zamčenými dveřmi nebo oknem. Páčení, které selže alespoň o daný rozdíl, ji spustí.',
         'ScriptCards: zavolej skript akcí příkazů API a předej ID pomocí klíčových slov.',
         'Combat Encounter Director 1.0.4 nebo novější: odhalí, skryje nebo posílí vybrané žetony příkazem API, například !ced reveal --ids TARGET_ID.',
+        'Spawn Default Token 0.27 nebo novější: vyvolá bytosti u cílů příkazem API, například !Spawn --name|Goblin --ids|TARGET_ID.',
         'Areas of Effect a KABOOM: zobrazí se, když jsou nainstalované.',
       ],
     },

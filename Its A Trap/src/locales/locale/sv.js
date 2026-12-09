@@ -529,6 +529,7 @@ export default {
         'Locksmith 1.0.2 eller senare: länka en fälla till en låst dörr eller ett låst fönster. En dyrkning som misslyckas med minst marginalen utlöser den.',
         'ScriptCards: anropa ett skript med åtgärden API-kommandon och skicka ID:n med nyckelorden.',
         'Combat Encounter Director 1.0.4 eller senare: avslöja, dölj eller förstärk valda tokens med ett API-kommando som !ced reveal --ids TARGET_ID.',
+        'Spawn Default Token 0.27 eller senare: låt varelser dyka upp vid målen med ett API-kommando som !Spawn --name|Goblin --ids|TARGET_ID.',
         'Areas of Effect och KABOOM: visas när de är installerade.',
       ],
     },

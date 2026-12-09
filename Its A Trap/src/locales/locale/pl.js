@@ -532,6 +532,7 @@ export default {
         'Locksmith 1.0.2 lub nowszy: wiąże pułapkę z zamkniętymi drzwiami lub oknem. Nieudane otwieranie o co najmniej podany margines ją uruchamia.',
         'ScriptCards: wywołaj skrypt akcją poleceń API i przekaż ID za pomocą słów kluczowych.',
         'Combat Encounter Director 1.0.4 lub nowszy: odsłania, ukrywa lub wzmacnia wybrane tokeny poleceniem API, np. !ced reveal --ids TARGET_ID.',
+        'Spawn Default Token 0.27 lub nowszy: przywołaj stwory przy celach poleceniem API, np. !Spawn --name|Goblin --ids|TARGET_ID.',
         'Areas of Effect i KABOOM: pokazywane, gdy są zainstalowane.',
       ],
     },

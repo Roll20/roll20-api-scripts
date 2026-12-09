@@ -539,6 +539,7 @@ export default {
         'Locksmith 1.0.2 ou ultérieur : lie un piège à une porte ou une fenêtre verrouillée. Un crochetage raté d’au moins la marge le déclenche.',
         'ScriptCards : appelez un script avec l’action Commandes API et transmettez les ID avec les mots-clés.',
         'Combat Encounter Director 1.0.4 ou ultérieur : révèle, cache ou renforce les jetons choisis avec une commande API comme !ced reveal --ids TARGET_ID.',
+        "Spawn Default Token 0.27 ou ultérieur : faites apparaître des créatures sur les cibles avec une commande d'API comme !Spawn --name|Goblin --ids|TARGET_ID.",
         'Areas of Effect et KABOOM : affichés quand ils sont installés.',
       ],
     },

@@ -525,6 +525,7 @@ export default {
         'Locksmith 1.0.2 or later: link a trap to a locked door or window. A failed pick by at least the margin sets it off.',
         'ScriptCards: call a script with the API commands action and pass IDs with the keywords.',
         'Combat Encounter Director 1.0.4 or later: reveal, hide or reinforce chosen tokens with an API command such as !ced reveal --ids TARGET_ID.',
+        'Spawn Default Token 0.27 or later: spawn creatures at the targets with an API command such as !Spawn --name|Goblin --ids|TARGET_ID.',
         'Areas of Effect and KABOOM: shown when installed.',
       ],
     },

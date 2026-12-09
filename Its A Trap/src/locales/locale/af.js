@@ -535,6 +535,7 @@ export default {
         "Locksmith 1.0.2 of later: koppel 'n lokval aan 'n geslote deur of venster. 'n Oopsluitpoging wat met minstens die marge misluk, aktiveer dit.",
         "ScriptCards: roep 'n skrip met die API-opdragte-aksie en gee ID's met die sleutelwoorde deur.",
         "Combat Encounter Director 1.0.4 of later: wys, verberg of versterk gekose tokens met 'n API-opdrag soos !ced reveal --ids TARGET_ID.",
+        "Spawn Default Token 0.27 of later: laat wesens by die teikens verskyn met 'n API-opdrag soos !Spawn --name|Goblin --ids|TARGET_ID.",
         'Areas of Effect en KABOOM: gewys wanneer geïnstalleer.',
       ],
     },

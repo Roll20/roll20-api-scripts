@@ -534,6 +534,7 @@ export default {
         'Locksmith 1.0.2 o posterior: enlaza una trampa con una puerta o ventana cerrada con llave. Un intento de apertura que falla por al menos el margen la hace saltar.',
         'ScriptCards: llama a un script con la acción de comandos de API y pasa los ID con las palabras clave.',
         'Combat Encounter Director 1.0.4 o posterior: revela, oculta o refuerza las fichas elegidas con un comando de API como !ced reveal --ids TARGET_ID.',
+        'Spawn Default Token 0.27 o posterior: haz aparecer criaturas en los objetivos con un comando de la API como !Spawn --name|Goblin --ids|TARGET_ID.',
         'Areas of Effect y KABOOM: se muestran si están instalados.',
       ],
     },

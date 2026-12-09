@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-09T05:36:21.203Z
+ * Built: 2026-12-09T05:49:06.148Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T05:36:21.203Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T05:49:06.148Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -1305,6 +1305,7 @@ const ItsaTrapMod = (() => {
           "Locksmith 1.0.2 of later: koppel 'n lokval aan 'n geslote deur of venster. 'n Oopsluitpoging wat met minstens die marge misluk, aktiveer dit.",
           "ScriptCards: roep 'n skrip met die API-opdragte-aksie en gee ID's met die sleutelwoorde deur.",
           "Combat Encounter Director 1.0.4 of later: wys, verberg of versterk gekose tokens met 'n API-opdrag soos !ced reveal --ids TARGET_ID.",
+          "Spawn Default Token 0.27 of later: laat wesens by die teikens verskyn met 'n API-opdrag soos !Spawn --name|Goblin --ids|TARGET_ID.",
           'Areas of Effect en KABOOM: gewys wanneer geïnstalleer.',
         ],
       },
@@ -1969,6 +1970,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 o posterior: enllaça una trampa a una porta o finestra tancada amb pany. Un forçament que falla per almenys el marge la dispara.',
           "ScriptCards: crida un script amb l'acció d'ordres API i passa-li els ID amb les paraules clau.",
           'Combat Encounter Director 1.0.4 o posterior: revela, amaga o reforça les fitxes triades amb una ordre API com ara !ced reveal --ids TARGET_ID.',
+          "Spawn Default Token 0.27 o posterior: fes aparèixer criatures als objectius amb una ordre de l'API com !Spawn --name|Goblin --ids|TARGET_ID.",
           'Areas of Effect i KABOOM: es mostren quan estan instal·lats.',
         ],
       },
@@ -2601,6 +2603,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 或更新版本：將陷阱連結到上鎖的門或窗。開鎖失敗達到指定差距時就會觸發陷阱。',
           'ScriptCards：透過 API 指令動作呼叫腳本，並以關鍵字傳遞 ID。',
           'Combat Encounter Director 1.0.4 或更新版本：以 API 指令（例如 !ced reveal --ids TARGET_ID）揭露、隱藏或增援所選代幣。',
+          'Spawn Default Token 0.27 或更新版本：用 API 指令（例如 !Spawn --name|Goblin --ids|TARGET_ID）在目標處生成生物。',
           'Areas of Effect 與 KABOOM：安裝後才會顯示。',
         ],
       },
@@ -3239,6 +3242,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 nebo novější: propojí past se zamčenými dveřmi nebo oknem. Páčení, které selže alespoň o daný rozdíl, ji spustí.',
           'ScriptCards: zavolej skript akcí příkazů API a předej ID pomocí klíčových slov.',
           'Combat Encounter Director 1.0.4 nebo novější: odhalí, skryje nebo posílí vybrané žetony příkazem API, například !ced reveal --ids TARGET_ID.',
+          'Spawn Default Token 0.27 nebo novější: vyvolá bytosti u cílů příkazem API, například !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect a KABOOM: zobrazí se, když jsou nainstalované.',
         ],
       },
@@ -3892,6 +3896,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 eller nyere: forbind en fælde med en låst dør eller et vindue. En mislykket dirkning med mindst marginen udløser den.',
           'ScriptCards: kald et script med handlingen API-kommandoer, og giv ID’er videre med nøgleordene.',
           'Combat Encounter Director 1.0.4 eller nyere: afslør, skjul eller forstærk udvalgte tokens med en API-kommando som !ced reveal --ids TARGET_ID.',
+          'Spawn Default Token 0.27 eller nyere: lad væsner dukke op ved målene med en API-kommando som !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect og KABOOM: vises, når de er installeret.',
         ],
       },
@@ -4554,6 +4559,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 of nieuwer: koppel een val aan een afgesloten deur of raam. Een mislukte openingspoging met minstens de marge laat hem afgaan.',
           "ScriptCards: roep een script aan met de actie API-commando's en geef ID's door met de sleutelwoorden.",
           'Combat Encounter Director 1.0.4 of nieuwer: onthul, verberg of versterk gekozen tokens met een API-commando zoals !ced reveal --ids TARGET_ID.',
+          'Spawn Default Token 0.27 of nieuwer: laat wezens verschijnen bij de doelen met een API-opdracht zoals !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect en KABOOM: getoond wanneer geïnstalleerd.',
         ],
       },
@@ -5204,6 +5210,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 or later: link a trap to a locked door or window. A failed pick by at least the margin sets it off.',
           'ScriptCards: call a script with the API commands action and pass IDs with the keywords.',
           'Combat Encounter Director 1.0.4 or later: reveal, hide or reinforce chosen tokens with an API command such as !ced reveal --ids TARGET_ID.',
+          'Spawn Default Token 0.27 or later: spawn creatures at the targets with an API command such as !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect and KABOOM: shown when installed.',
         ],
       },
@@ -5857,6 +5864,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 tai uudempi: linkittää ansan lukittuun oveen tai ikkunaan. Tiirikointi, joka epäonnistuu vähintään marginaalin verran, laukaisee sen.',
           'ScriptCards: kutsuu skriptiä API-komennot-toiminnolla ja välittää tunnukset avainsanoilla.',
           'Combat Encounter Director 1.0.4 tai uudempi: paljastaa, piilottaa tai vahvistaa valitut merkit API-komennolla, kuten !ced reveal --ids TARGET_ID.',
+          'Spawn Default Token 0.27 tai uudempi: tuo olentoja kohteiden luo API-komennolla, kuten !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect ja KABOOM: näytetään, kun ne on asennettu.',
         ],
       },
@@ -6521,6 +6529,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 ou ultérieur : lie un piège à une porte ou une fenêtre verrouillée. Un crochetage raté d’au moins la marge le déclenche.',
           'ScriptCards : appelez un script avec l’action Commandes API et transmettez les ID avec les mots-clés.',
           'Combat Encounter Director 1.0.4 ou ultérieur : révèle, cache ou renforce les jetons choisis avec une commande API comme !ced reveal --ids TARGET_ID.',
+          "Spawn Default Token 0.27 ou ultérieur : faites apparaître des créatures sur les cibles avec une commande d'API comme !Spawn --name|Goblin --ids|TARGET_ID.",
           'Areas of Effect et KABOOM : affichés quand ils sont installés.',
         ],
       },
@@ -7192,6 +7201,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 oder neuer: verknüpft eine Falle mit einer verschlossenen Tür oder einem Fenster. Ein Knackversuch, der um mindestens den Spielraum misslingt, löst sie aus.',
           'ScriptCards: ruft ein Skript über die Aktion API-Befehle auf und übergibt IDs mit den Schlüsselwörtern.',
           'Combat Encounter Director 1.0.4 oder neuer: deckt ausgewählte Token mit einem API-Befehl wie !ced reveal --ids TARGET_ID auf, verbirgt oder verstärkt sie.',
+          'Spawn Default Token 0.27 oder neuer: lässt Kreaturen bei den Zielen erscheinen, mit einem API-Befehl wie !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect und KABOOM: werden angezeigt, wenn sie installiert sind.',
         ],
       },
@@ -7855,6 +7865,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 ή νεότερο: συνδέει μια παγίδα με κλειδωμένη πόρτα ή παράθυρο. Ένα ξεκλείδωμα που αποτυγχάνει κατά τουλάχιστον το περιθώριο την ενεργοποιεί.',
           'ScriptCards: καλεί ένα script με την ενέργεια εντολών API και περνά αναγνωριστικά με τις λέξεις-κλειδιά.',
           'Combat Encounter Director 1.0.4 ή νεότερο: αποκαλύπτει, κρύβει ή ενισχύει επιλεγμένα tokens με μια εντολή API όπως !ced reveal --ids TARGET_ID.',
+          'Spawn Default Token 0.27 ή νεότερο: εμφανίστε πλάσματα στους στόχους με μια εντολή API όπως !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect και KABOOM: εμφανίζονται όταν είναι εγκατεστημένα.',
         ],
       },
@@ -8494,6 +8505,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 ואילך: קישור מלכודת לדלת או לחלון נעולים. פריצה שנכשלת לפחות בשולי הכישלון שנקבעו מפעילה אותה.',
           'ScriptCards: קריאה לסקריפט באמצעות פעולת פקודות API והעברת מזהים באמצעות מילות המפתח.',
           'Combat Encounter Director 1.0.4 ואילך: חשיפה, הסתרה או תגבור של אסימונים נבחרים באמצעות פקודת API כגון !ced reveal --ids TARGET_ID.',
+          'Spawn Default Token 0.27 ומעלה: זמנו יצורים ליד המטרות בפקודת API כמו !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect ו-KABOOM: מוצגים כשהם מותקנים.',
         ],
       },
@@ -9148,6 +9160,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 vagy újabb: csapdát kapcsol egy zárt ajtóhoz vagy ablakhoz. Ha a zárnyitás legalább a megadott értékkel bukik el, a csapda elsül.',
           'ScriptCards: hívj meg egy szkriptet az API-parancsok művelettel, és add át az azonosítókat a kulcsszavakkal.',
           'Combat Encounter Director 1.0.4 vagy újabb: a kiválasztott tokenek felfedése, elrejtése vagy megerősítése egy API-paranccsal, például !ced reveal --ids TARGET_ID.',
+          'Spawn Default Token 0.27 vagy újabb: lények megidézése a célpontoknál egy API-paranccsal, például !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect és KABOOM: telepítés esetén jelennek meg.',
         ],
       },
@@ -9811,6 +9824,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 o successivo: collega una trappola a una porta o finestra chiusa a chiave. Uno scasso fallito di almeno il margine la fa scattare.',
           'ScriptCards: richiama uno script con l’azione Comandi API e passa gli ID con le parole chiave.',
           'Combat Encounter Director 1.0.4 o successivo: rivela, nasconde o rinforza i token scelti con un comando API come !ced reveal --ids TARGET_ID.',
+          'Spawn Default Token 0.27 o successivo: fai comparire creature sui bersagli con un comando API come !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect e KABOOM: mostrati quando sono installati.',
         ],
       },
@@ -10460,6 +10474,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 以降：罠を鍵のかかった扉や窓にリンクします。解錠が指定値以上失敗すると発動します。',
           'ScriptCards：API コマンドのアクションでスクリプトを呼び出し、キーワードで ID を渡します。',
           'Combat Encounter Director 1.0.4 以降：!ced reveal --ids TARGET_ID などの API コマンドで、選んだトークンを公開、非表示、または増援します。',
+          'Spawn Default Token 0.27 以降：!Spawn --name|Goblin --ids|TARGET_ID のような API コマンドで、対象の位置にクリーチャーを出現させます。',
           'Areas of Effect と KABOOM：インストールされていれば表示されます。',
         ],
       },
@@ -11098,6 +11113,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 이상: 함정을 잠긴 문이나 창문에 연결합니다. 자물쇠 따기가 최소 지정한 차이로 실패하면 발동합니다.',
           'ScriptCards: API 명령 동작으로 스크립트를 호출하고 키워드로 ID를 전달합니다.',
           'Combat Encounter Director 1.0.4 이상: !ced reveal --ids TARGET_ID 같은 API 명령으로 선택한 토큰을 공개하거나 숨기거나 증원합니다.',
+          'Spawn Default Token 0.27 이상: !Spawn --name|Goblin --ids|TARGET_ID 같은 API 명령으로 대상 위치에 크리처를 소환합니다.',
           'Areas of Effect와 KABOOM: 설치되어 있으면 표시됩니다.',
         ],
       },
@@ -11749,6 +11765,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 lub nowszy: wiąże pułapkę z zamkniętymi drzwiami lub oknem. Nieudane otwieranie o co najmniej podany margines ją uruchamia.',
           'ScriptCards: wywołaj skrypt akcją poleceń API i przekaż ID za pomocą słów kluczowych.',
           'Combat Encounter Director 1.0.4 lub nowszy: odsłania, ukrywa lub wzmacnia wybrane tokeny poleceniem API, np. !ced reveal --ids TARGET_ID.',
+          'Spawn Default Token 0.27 lub nowszy: przywołaj stwory przy celach poleceniem API, np. !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect i KABOOM: pokazywane, gdy są zainstalowane.',
         ],
       },
@@ -12413,6 +12430,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 ou posterior: liga uma armadilha a uma porta ou janela trancada. Uma abertura que falhe pelo menos pela margem faz disparar a armadilha.',
           'ScriptCards: chame um script com a ação de comandos de API e passe IDs com as palavras-chave.',
           'Combat Encounter Director 1.0.4 ou posterior: revela, oculta ou reforça tokens escolhidos com um comando de API como !ced reveal --ids TARGET_ID.',
+          'Spawn Default Token 0.27 ou posterior: faça surgir criaturas junto dos alvos com um comando da API como !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect e KABOOM: aparecem quando estão instalados.',
         ],
       },
@@ -13078,6 +13096,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 ou posterior: vincula uma armadilha a uma porta ou janela trancada. Uma abertura que falha por pelo menos a margem a dispara.',
           'ScriptCards: chame um script com a ação de comandos de API e passe IDs com as palavras-chave.',
           'Combat Encounter Director 1.0.4 ou posterior: revela, oculta ou reforça tokens escolhidos com um comando de API como !ced reveal --ids TARGET_ID.',
+          'Spawn Default Token 0.27 ou posterior: faça criaturas surgirem nos alvos com um comando da API como !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect e KABOOM: aparecem quando estão instalados.',
         ],
       },
@@ -13733,6 +13752,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 или новее: связывает ловушку с запертой дверью или окном. Проваленный взлом не меньше чем на заданный запас приводит её в действие.',
           'ScriptCards: вызывайте скрипт действием API-команд и передавайте ID через ключевые слова.',
           'Combat Encounter Director 1.0.4 или новее: раскрывает, скрывает или усиливает выбранные жетоны API-командой, например !ced reveal --ids TARGET_ID.',
+          'Spawn Default Token 0.27 или новее: призывайте существ к целям командой API, например !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect и KABOOM: показываются, если установлены.',
         ],
       },
@@ -14391,6 +14411,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 o posterior: enlaza una trampa con una puerta o ventana cerrada con llave. Un intento de apertura que falla por al menos el margen la hace saltar.',
           'ScriptCards: llama a un script con la acción de comandos de API y pasa los ID con las palabras clave.',
           'Combat Encounter Director 1.0.4 o posterior: revela, oculta o refuerza las fichas elegidas con un comando de API como !ced reveal --ids TARGET_ID.',
+          'Spawn Default Token 0.27 o posterior: haz aparecer criaturas en los objetivos con un comando de la API como !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect y KABOOM: se muestran si están instalados.',
         ],
       },
@@ -15043,6 +15064,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 eller senare: länka en fälla till en låst dörr eller ett låst fönster. En dyrkning som misslyckas med minst marginalen utlöser den.',
           'ScriptCards: anropa ett skript med åtgärden API-kommandon och skicka ID:n med nyckelorden.',
           'Combat Encounter Director 1.0.4 eller senare: avslöja, dölj eller förstärk valda tokens med ett API-kommando som !ced reveal --ids TARGET_ID.',
+          'Spawn Default Token 0.27 eller senare: låt varelser dyka upp vid målen med ett API-kommando som !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect och KABOOM: visas när de är installerade.',
         ],
       },
@@ -15692,6 +15714,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 veya üstü: bir tuzağı kilitli bir kapıya ya da pencereye bağlar. En az belirlenen farkla başarısız bir maymuncuk denemesi onu tetikler.',
           'ScriptCards: API komutları eylemiyle bir betik çağırın ve kimlikleri anahtar sözcüklerle iletin.',
           'Combat Encounter Director 1.0.4 veya üstü: !ced reveal --ids TARGET_ID gibi bir API komutuyla seçilen tokenleri açığa çıkarır, gizler veya takviye eder.',
+          'Spawn Default Token 0.27 veya üstü: !Spawn --name|Goblin --ids|TARGET_ID gibi bir API komutuyla hedeflerde yaratık ortaya çıkarın.',
           'Areas of Effect ve KABOOM: kurulu olduklarında gösterilir.',
         ],
       },
@@ -16342,6 +16365,7 @@ const ItsaTrapMod = (() => {
           'Locksmith 1.0.2 або новіший: пов’язує пастку із замкненими дверима чи вікном. Невдалий злам щонайменше на задану різницю активує її.',
           'ScriptCards: викликайте скрипт дією «Команди API» й передавайте ID ключовими словами.',
           'Combat Encounter Director 1.0.4 або новіший: відкриває, приховує або підсилює вибрані токени командою API, наприклад !ced reveal --ids TARGET_ID.',
+          'Spawn Default Token 0.27 або новіший: викликайте істот до цілей командою API, наприклад !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect і KABOOM: показуються, коли встановлені.',
         ],
       },

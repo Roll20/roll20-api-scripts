@@ -520,6 +520,7 @@ export default {
         'Locksmith 1.0.2 이상: 함정을 잠긴 문이나 창문에 연결합니다. 자물쇠 따기가 최소 지정한 차이로 실패하면 발동합니다.',
         'ScriptCards: API 명령 동작으로 스크립트를 호출하고 키워드로 ID를 전달합니다.',
         'Combat Encounter Director 1.0.4 이상: !ced reveal --ids TARGET_ID 같은 API 명령으로 선택한 토큰을 공개하거나 숨기거나 증원합니다.',
+        'Spawn Default Token 0.27 이상: !Spawn --name|Goblin --ids|TARGET_ID 같은 API 명령으로 대상 위치에 크리처를 소환합니다.',
         'Areas of Effect와 KABOOM: 설치되어 있으면 표시됩니다.',
       ],
     },

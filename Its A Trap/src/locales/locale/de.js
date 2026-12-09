@@ -545,6 +545,7 @@ export default {
         'Locksmith 1.0.2 oder neuer: verknüpft eine Falle mit einer verschlossenen Tür oder einem Fenster. Ein Knackversuch, der um mindestens den Spielraum misslingt, löst sie aus.',
         'ScriptCards: ruft ein Skript über die Aktion API-Befehle auf und übergibt IDs mit den Schlüsselwörtern.',
         'Combat Encounter Director 1.0.4 oder neuer: deckt ausgewählte Token mit einem API-Befehl wie !ced reveal --ids TARGET_ID auf, verbirgt oder verstärkt sie.',
+        'Spawn Default Token 0.27 oder neuer: lässt Kreaturen bei den Zielen erscheinen, mit einem API-Befehl wie !Spawn --name|Goblin --ids|TARGET_ID.',
         'Areas of Effect und KABOOM: werden angezeigt, wenn sie installiert sind.',
       ],
     },

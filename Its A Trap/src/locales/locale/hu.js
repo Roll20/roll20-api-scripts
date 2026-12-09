@@ -536,6 +536,7 @@ export default {
         'Locksmith 1.0.2 vagy újabb: csapdát kapcsol egy zárt ajtóhoz vagy ablakhoz. Ha a zárnyitás legalább a megadott értékkel bukik el, a csapda elsül.',
         'ScriptCards: hívj meg egy szkriptet az API-parancsok művelettel, és add át az azonosítókat a kulcsszavakkal.',
         'Combat Encounter Director 1.0.4 vagy újabb: a kiválasztott tokenek felfedése, elrejtése vagy megerősítése egy API-paranccsal, például !ced reveal --ids TARGET_ID.',
+        'Spawn Default Token 0.27 vagy újabb: lények megidézése a célpontoknál egy API-paranccsal, például !Spawn --name|Goblin --ids|TARGET_ID.',
         'Areas of Effect és KABOOM: telepítés esetén jelennek meg.',
       ],
     },
