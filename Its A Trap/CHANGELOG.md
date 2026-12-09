@@ -21,7 +21,7 @@ It's a Trap! gets the house look shared by MidNiteShadow7's Mods (an optional re
 ### Changed
 
 - Chat cards and handouts use the dark-slate colours shared by MidNiteShadow7's Mods, keeping It's a Trap!'s purple accent and buttons. Primary and secondary buttons are the same height.
-- Buttons are the same size and line up in every chat card and the Command Deck. Menus are grids of equal columns, and a single last button spans the row. TrapMaker and Settings have their buttons in one fixed-width column. Long labels wrap inside the button, and the buttons of a grid or column share one height.
+- Buttons are the same size and line up in every chat card and the Command Deck. Menus are grids of equal columns, and a single last button spans the row. TrapMaker and Settings have their buttons in one fixed-width column. Long labels wrap inside the button, and the buttons of a grid or column share one height. The Help handout's language codes are buttons of one size, and button grids in handouts have no frame round them.
 - The Languages table, in the Help handout and the README, lists Code (with its flag), Language and Native name, in that order.
 - Spawn Default Token 0.27 or later accepts commands from Mods, so a trap's API command can spawn creatures: `!Spawn --name|Goblin --ids|TARGET_ID`.
 - Smaller functions throughout, for a clean SonarQube report, with characterisation tests that hold every theme's message, the TrapMaker card and every command's output unchanged.
