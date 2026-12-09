@@ -5,7 +5,7 @@
  * Name: HealthColors (One-Click: Aura/Tint HealthColors)
  * Script: HealthColors.js
  * Version: 2.6.0
- * Built: 2026-12-09T16:13:16.469Z
+ * Built: 2026-12-09T16:24:01.909Z
  */
 const HealthColorsMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HealthColorsMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'HealthColors';
   const VERSION = '2.6.0';
-  const UPDATED = '2026-12-09T16:13:16.469Z';
+  const UPDATED = '2026-12-09T16:24:01.909Z';
 
   /** State shape version: a different value wipes state.HealthColors on load. */
   const SCHEMA_VERSION = '1.1.0';
@@ -725,9 +725,22 @@ const HealthColorsMod = (() => {
    * @returns {number} Visible length.
    */
   function visibleLength(html) {
-    return String(html)
-      .replaceAll(/<[^>]*>/g, '')
-      .replaceAll(/&#?\w+;/g, 'x').length;
+    let count = 0;
+    let inTag = false;
+    let inEntity = false;
+    for (const ch of String(html)) {
+      if (inTag) {
+        inTag = ch !== '>';
+      } else if (inEntity) {
+        inEntity = ch !== ';' && /[#\w]/.test(ch);
+      } else if (ch === '<') {
+        inTag = true;
+      } else {
+        inEntity = ch === '&';
+        count += 1;
+      }
+    }
+    return count;
   }
 
   /**
@@ -17841,7 +17854,7 @@ const HealthColorsMod = (() => {
       .map((item) => {
         if (item?.grid) return buildButtonGrid(item.grid, item.columns, { lines });
         if (item?.buttons) return buildButtonRows([item], { lines });
-        return item || '';
+        return typeof item === 'string' ? item : '';
       })
       .join('');
   }

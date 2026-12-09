@@ -355,7 +355,7 @@ function renderPanel(items) {
     .map((item) => {
       if (item?.grid) return buildButtonGrid(item.grid, item.columns, { lines });
       if (item?.buttons) return buildButtonRows([item], { lines });
-      return item || '';
+      return typeof item === 'string' ? item : '';
     })
     .join('');
 }

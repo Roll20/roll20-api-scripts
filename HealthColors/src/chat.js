@@ -281,9 +281,22 @@ export function button(labelHtml, command = '', options = {}) {
  * @returns {number} Visible length.
  */
 function visibleLength(html) {
-  return String(html)
-    .replaceAll(/<[^>]*>/g, '')
-    .replaceAll(/&#?\w+;/g, 'x').length;
+  let count = 0;
+  let inTag = false;
+  let inEntity = false;
+  for (const ch of String(html)) {
+    if (inTag) {
+      inTag = ch !== '>';
+    } else if (inEntity) {
+      inEntity = ch !== ';' && /[#\w]/.test(ch);
+    } else if (ch === '<') {
+      inTag = true;
+    } else {
+      inEntity = ch === '&';
+      count += 1;
+    }
+  }
+  return count;
 }
 
 /**
