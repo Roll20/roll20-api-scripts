@@ -25,6 +25,14 @@ import {
   SCRIPT_NAME,
   SCRIPT_VERSION,
 } from './constants.js';
+import {
+  BUTTON_INLINE_LAYOUT,
+  BUTTON_LINE_HEIGHT,
+  buildButtonGrid,
+  buttonHeight,
+  fillButton,
+  HANDOUT_CHARS,
+} from './buttons.js';
 import { buildLocaleFlag } from './chat.js';
 import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
 import { getConfig } from './state.js';
@@ -44,8 +52,10 @@ const STYLE = {
   code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
   link: `color:${COLOR_ACCENT};`,
   footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-  btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+  // Both buttons have a border of the same width, so they are the same height,
+  // and end with BUTTON_INLINE_LAYOUT so buttons.js can line them up.
+  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;font-weight:bold;line-height:${BUTTON_LINE_HEIGHT};${BUTTON_INLINE_LAYOUT};`,
+  btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;line-height:${BUTTON_LINE_HEIGHT};${BUTTON_INLINE_LAYOUT};`,
   section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
   desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
 };
@@ -75,6 +85,19 @@ export function buildLocaleButton(locale, current) {
   const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
   const command = `${COMMAND} set language ${locale.code}`;
   return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+}
+
+/**
+ * Builds the Languages table's code cells: one switch button per language,
+ * each filling its cell so the column of buttons has one width and height.
+ *
+ * @param {string} current Locale in use.
+ * @returns {string[]} Button HTML, in LOCALE_DEFINITIONS order.
+ */
+function localeButtons(current) {
+  const buttons = LOCALE_DEFINITIONS.map((locale) => buildLocaleButton(locale, current));
+  const height = buttonHeight(buttons, HANDOUT_CHARS);
+  return buttons.map((button) => fillButton(button, height));
 }
 
 /**
@@ -177,8 +200,9 @@ export function buildHelpHtml(locale) {
     ['!hexploration_configModifyProperty …', `${COMMAND} set …`],
   ].map(([v1, v2]) => [code(v1), code(v2)]);
 
-  const locales = LOCALE_DEFINITIONS.map((locale) => [
-    buildLocaleButton(locale, lang),
+  const codeButtons = localeButtons(lang);
+  const locales = LOCALE_DEFINITIONS.map((locale, i) => [
+    codeButtons[i],
     escapeHtml(locale.name),
     escapeHtml(locale.nativeName || locale.name),
   ]);
@@ -224,7 +248,7 @@ export function buildDeckHtml(locale) {
   const namePrompt = `name ?{${tr('prompts.name')}}`;
   const placePrompt = `place ?{${tr('prompts.place')}}`;
   const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, 3, HANDOUT_CHARS)}`;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(`⬢ ${SCRIPT_NAME} ⬢`, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}

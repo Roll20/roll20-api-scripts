@@ -22,6 +22,7 @@ Map pins and whole areas as hidden locations, GM reticles for hidden places, exp
 ### Changed
 
 - Chat cards and handouts use the look shared by MidNiteShadow7's Mods: dark slate cards with Hexploration's gold accent, the Mod's icon in each card header, buttons laid out in even columns, and a small one-line box for confirmations instead of a whole card.
+- Every button in a card or handout is the same size as its neighbours and lines up with them: menus and the Command Deck use even columns with one button height, and each setting's value is a button of one fixed width in a single column (long values wrap inside it).
 - The Languages table starts with the language code (with its flag), then the English and native names.
 
 ### Fixed

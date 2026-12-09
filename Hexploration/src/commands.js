@@ -1,6 +1,7 @@
 import {
   buildButton,
   buildButtonGrid,
+  buildButtonRows,
   buildDivider,
   buildNote,
   buildLocaleFlag,
@@ -17,6 +18,7 @@ import {
 import {
   ANNOUNCE_OPTIONS,
   API_PLAYER_ID,
+  COLOR_MUTED,
   COMMAND,
   DEFAULT_CONFIG,
   HANDOUT_DECK_NAME,
@@ -443,7 +445,7 @@ function commandReset(msg, args) {
     const confirmCommand = `${COMMAND} reset page confirm`;
     whisper(msg.playerid, tr('titles.confirm'), [
       `<div>${escapeHtml(tr('messages.confirmReset', { count, page: ctx.page.get('name') }))}</div>`,
-      `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.confirmReset'), confirmCommand)}</div>`,
+      buildButtonGrid([buildButton(tr('buttons.confirmReset'), confirmCommand)], 1),
     ]);
     return;
   }
@@ -814,6 +816,21 @@ function layerInUse() {
   return tr(`values.hexLayer.${layer}`);
 }
 
+// Label cells of the settings cards: small and muted, like buildRow's labels.
+const ROW_LABEL_STYLE = `color:${COLOR_MUTED};font-size:0.9em`;
+
+/**
+ * Builds a settings button that shows the current value and asks for a new
+ * one. The value is already escaped (it may hold a flag or a colour swatch).
+ *
+ * @param {string} valueHtml Current value, as trusted HTML.
+ * @param {string} command Chat command that changes the setting.
+ * @returns {string} HTML anchor.
+ */
+function valueButton(valueHtml, command) {
+  return buildSecondaryButton('', command, valueHtml);
+}
+
 /**
  * Whispers the global settings card.
  *
@@ -829,17 +846,14 @@ function showSettings(playerId) {
         ? buildLocaleFlag(LOCALE_DEFINITIONS.find(({ code }) => code === value))
         : '';
     const shown = row.color ? buildSwatch(value) : flag + escapeHtml(formatValue(row.key, value));
-    const button = buildSecondaryButton(
-      tr('buttons.change'),
-      `${COMMAND} set ${row.key} ${settingQuery(row, value)}`
-    );
-    return buildRow(tr(`settings.${row.key}.label`), `${shown} ${button}`);
+    const button = valueButton(shown, `${COMMAND} set ${row.key} ${settingQuery(row, value)}`);
+    return [escapeHtml(tr(`settings.${row.key}.label`)), button];
   });
   whisper(playerId, tr('titles.settings'), [
-    ...rows,
+    buildButtonRows(rows, { labelStyle: ROW_LABEL_STYLE }),
     buildDivider(),
     buildNote(tr('menu.layerInUse', { layer: layerInUse() })),
-    `<div>${buildSecondaryButton(tr('buttons.menu'), COMMAND)}</div>`,
+    buildButtonGrid([buildSecondaryButton(tr('buttons.menu'), COMMAND)], 1),
   ]);
 }
 
@@ -857,7 +871,7 @@ function showLanguages(playerId) {
       buildLocaleFlag(locale)
     )
   );
-  whisper(playerId, tr('titles.languages'), `<div>${buttons.join('')}</div>`);
+  whisper(playerId, tr('titles.languages'), buildButtonGrid(buttons, 2));
 }
 
 /**
@@ -873,21 +887,23 @@ function showPageSettings(playerId, ctx) {
   const rows = PAGE_SETTING_KEYS.map((key) => {
     const row = SETTING_ROWS.find((r) => r.key === key);
     const marker = key in overrides ? ' ★' : '';
-    const button = buildSecondaryButton(
-      tr('buttons.change'),
+    const button = valueButton(
+      escapeHtml(formatValue(key, effective[key])),
       `${COMMAND} page set ${key} ${settingQuery(row, effective[key])}`
     );
-    const label = tr(`settings.${key}.label`);
-    return buildRow(
-      `${label}${marker}`,
-      `${escapeHtml(formatValue(key, effective[key]))} ${button}`
-    );
+    return [escapeHtml(`${tr(`settings.${key}.label`)}${marker}`), button];
   });
   const clearCommand = `${COMMAND} page clear`;
   whisper(playerId, tr('titles.pageSettings', { page: ctx.page.get('name') }), [
     buildNote(tr('menu.pageSettingsHelp')),
-    ...rows,
-    `<div>${buildSecondaryButton(tr('buttons.clearOverrides'), clearCommand)}${buildSecondaryButton(tr('buttons.menu'), COMMAND)}</div>`,
+    buildButtonRows(rows, { labelStyle: ROW_LABEL_STYLE }),
+    buildButtonGrid(
+      [
+        buildSecondaryButton(tr('buttons.clearOverrides'), clearCommand),
+        buildSecondaryButton(tr('buttons.menu'), COMMAND),
+      ],
+      2
+    ),
   ]);
 }
 

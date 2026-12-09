@@ -5,7 +5,7 @@
  * Name: Hexploration
  * Script: Hexploration.js
  * Version: 2.1.0
- * Built: 2026-12-09T15:17:23.683Z
+ * Built: 2026-12-09T15:44:34.114Z
  */
 const HexplorationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HexplorationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Hexploration';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T15:17:23.683Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T15:44:34.114Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -190,6 +190,182 @@ const HexplorationMod = (() => {
   const COLOR_ERROR_BG = '#fee2e2';
   const COLOR_ERROR_BORDER = '#991b1b';
   const COLOR_ERROR_TEXT = '#991b1b';
+
+  // Lines buttons up: equal grids, one fixed-width column for label rows, and
+  // one height for every button in a grid or column. Self-contained (no imports)
+  // so other Mods can copy it as it is.
+  //
+  // How it works in Roll20 (checked live in chat and handouts, 2026-12-09):
+  // a button is turned into `display:table;width:100%;height:…` with its label in
+  // a `display:table-cell;vertical-align:middle` span, inside a table cell with
+  // `height:1px`. The button then fills its cell, so buttons in one row stretch to
+  // the tallest of them, and the label stays centred. Rows of a table cannot be
+  // stretched to match each other by CSS, so every button in a grid or column is
+  // also given the same height, worked out from the longest label (an estimate:
+  // a button never gets shorter than its text, it can only grow). Roll20 strips
+  // `display:flex` from handouts, so it is not used.
+
+  /** How a button sits in a line of text. Button styles must end with it. */
+  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+
+  /** Line height of a button's label, in em. Button styles must set it. */
+  const BUTTON_LINE_HEIGHT = 1.3;
+
+  /** Fixed width of the buttons in a column of label rows in a chat card, in px. */
+  const ROW_BUTTON_WIDTH = 120;
+
+  /** Characters that fit on one line of a button {@link ROW_BUTTON_WIDTH} wide. */
+  const ROW_BUTTON_CHARS = 15;
+
+  /** Characters that fit across a whole chat card; a grid column gets its share. */
+  const CHAT_CARD_CHARS = 36;
+
+  /** Characters that fit across a whole handout; a grid column gets its share. */
+  const HANDOUT_CHARS = 64;
+
+  // Padding and border above and below the label, in em.
+  const BUTTON_EXTRA_HEIGHT = 0.55;
+
+  /**
+   * Returns the text of a button, as near as it matters for its length.
+   *
+   * @param {string} html Button HTML.
+   * @returns {string} Label text.
+   */
+  function labelText(html) {
+    return String(html)
+      .replace(/<[^>]*>/g, '')
+      .replace(/&[^;\s]{1,10};/g, 'x')
+      .trim();
+  }
+
+  /**
+   * Estimates how many lines a label takes in a button.
+   *
+   * @param {string} text Label text.
+   * @param {number} charsPerLine Characters that fit on one line.
+   * @returns {number} Lines (at least 1).
+   */
+  function labelLines(text, charsPerLine) {
+    const words = text.split(/\s+/).filter(Boolean);
+    let lines = 1;
+    let used = 0;
+    for (const word of words) {
+      // A word longer than a line is broken over as many lines as it needs.
+      const length = word.length;
+      if (used === 0) {
+        lines += Math.ceil(length / charsPerLine) - 1;
+        used = length % charsPerLine || charsPerLine;
+      } else if (used + 1 + length <= charsPerLine) {
+        used += 1 + length;
+      } else {
+        lines += Math.ceil(length / charsPerLine);
+        used = length % charsPerLine || charsPerLine;
+      }
+    }
+    return lines;
+  }
+
+  /**
+   * Works out one height for a set of buttons: enough for the longest label.
+   *
+   * @param {string[]} buttons Button HTML.
+   * @param {number} charsPerLine Characters that fit on one line of a button.
+   * @returns {string} CSS height, such as `1.85em`.
+   */
+  function buttonHeight(buttons, charsPerLine) {
+    const lines = Math.max(
+      1,
+      ...buttons.map((b) => labelLines(labelText(b), Math.max(4, charsPerLine)))
+    );
+    return `${Math.round((lines * BUTTON_LINE_HEIGHT + BUTTON_EXTRA_HEIGHT) * 100) / 100}em`;
+  }
+
+  /**
+   * Turns an inline button into one that fills its table cell: full width, the
+   * given height (or the cell's, when the row is taller), label centred.
+   *
+   * @param {string} html Button HTML whose style ends with {@link BUTTON_INLINE_LAYOUT}.
+   * @param {string} height CSS height from {@link buttonHeight}.
+   * @returns {string} Button HTML.
+   */
+  function fillButton(html, height) {
+    return String(html)
+      .replace(
+        BUTTON_INLINE_LAYOUT,
+        `display:table;width:100%;height:${height};box-sizing:border-box;margin:0;text-align:center`
+      )
+      .replace(
+        /^(<a\b[^>]*>)([\s\S]*)(<\/a>)$/,
+        '$1<span style="display:table-cell;vertical-align:middle">$2</span>$3'
+      );
+  }
+
+  /**
+   * Lays buttons out in equal columns. Every button fills its cell and has the
+   * same height; a button left over on its own on the last row takes the whole
+   * row.
+   *
+   * @param {string[]} buttons Button HTML; empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @param {number} [width=CHAT_CARD_CHARS] Characters across the whole grid ({@link HANDOUT_CHARS} in a handout).
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2, width = CHAT_CARD_CHARS) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const cellWidth = Math.floor(100 / columns);
+    const height = buttonHeight(list, Math.floor(width / columns) - 2);
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
+      const cells = row.map(
+        (button) =>
+          `<td${span} style="width:${span ? 100 : cellWidth}%;padding:2px;height:1px;vertical-align:middle">${fillButton(button, height)}</td>`
+      );
+      // An unfinished last row of two or more keeps the column widths.
+      const blanks = span ? '' : '<td style="padding:2px"></td>'.repeat(columns - row.length);
+      rows.push(`<tr>${cells.join('')}${blanks}</tr>`);
+    }
+    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Lays out rows of a label and a button, such as settings, as one table: the
+   * buttons form one straight column of a fixed width with the same right edge
+   * and the same height. Long values wrap inside the button.
+   *
+   * @param {Array<[string, string]>} rows Label HTML (escaped by the caller) and button HTML.
+   * @param {object} [options] Options.
+   * @param {string} [options.labelStyle=''] Style for the label cells.
+   * @param {number} [options.buttonWidth=ROW_BUTTON_WIDTH] Button column width, px.
+   * @param {number} [options.charsPerLine=ROW_BUTTON_CHARS] Characters on one line of a button.
+   * @returns {string} HTML table, or an empty string when there are no rows.
+   */
+  function buildButtonRows(rows, options = {}) {
+    const {
+      labelStyle = '',
+      buttonWidth = ROW_BUTTON_WIDTH,
+      charsPerLine = ROW_BUTTON_CHARS,
+    } = options;
+    if (rows.length === 0) {
+      return '';
+    }
+    const height = buttonHeight(
+      rows.map(([, button]) => button),
+      charsPerLine
+    );
+    const body = rows
+      .map(
+        ([label, button]) =>
+          `<tr><td style="${labelStyle};padding:2px 4px 2px 0;vertical-align:middle">${label}</td><td style="width:${buttonWidth}px;padding:2px 0;height:1px;vertical-align:middle">${fillButton(button, height)}</td></tr>`
+      )
+      .join('');
+    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${body}</table>`;
+  }
 
   /**
    * Returns true when a value is a plain non-null, non-array object.
@@ -542,10 +718,8 @@ const HexplorationMod = (() => {
     'font-size:0.92em',
   ].join(';');
 
-  // How a button sits in a line of text, and how it fills a cell of a button grid.
-  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
-
+  // Buttons end with BUTTON_INLINE_LAYOUT, which buttons.js swaps for a layout
+  // that fills a grid or row cell, so every button in a group lines up.
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
     `color:${COLOR_BUTTON_TEXT}`,
@@ -555,6 +729,7 @@ const HexplorationMod = (() => {
     'border-radius:3px',
     'text-decoration:none',
     'font-size:0.9em',
+    `line-height:${BUTTON_LINE_HEIGHT}`,
     BUTTON_INLINE_LAYOUT,
   ].join(';');
 
@@ -566,6 +741,7 @@ const HexplorationMod = (() => {
     'border-radius:3px',
     'text-decoration:none',
     'font-size:0.9em',
+    `line-height:${BUTTON_LINE_HEIGHT}`,
     BUTTON_INLINE_LAYOUT,
   ].join(';');
 
@@ -727,37 +903,6 @@ const HexplorationMod = (() => {
    */
   function buildSecondaryButton(label, command, prefixHtml = '') {
     return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
-  }
-
-  /**
-   * Lays buttons out in equal columns, each button filling its cell, so a set
-   * of buttons lines up instead of wrapping wherever the labels happen to end.
-   * A button left over on the last row takes the whole row.
-   *
-   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
-   * @param {number} [columns=2] Buttons per row.
-   * @returns {string} HTML table, or an empty string when there are no buttons.
-   */
-  function buildButtonGrid(buttons, columns = 2) {
-    const list = buttons.filter(Boolean);
-    if (list.length === 0) {
-      return '';
-    }
-    const width = Math.floor(100 / columns);
-    const rows = [];
-    for (let i = 0; i < list.length; i += columns) {
-      const row = list.slice(i, i + columns);
-      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
-      rows.push(
-        `<tr>${row
-          .map(
-            (button) =>
-              `<td${span} style="width:${span ? 100 : width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
-          )
-          .join('')}</tr>`
-      );
-    }
-    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
   }
 
   /**
@@ -14663,8 +14808,10 @@ const HexplorationMod = (() => {
     code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
     link: `color:${COLOR_ACCENT};`,
     footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+    // Both buttons have a border of the same width, so they are the same height,
+    // and end with BUTTON_INLINE_LAYOUT so buttons.js can line them up.
+    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;font-weight:bold;line-height:${BUTTON_LINE_HEIGHT};${BUTTON_INLINE_LAYOUT};`,
+    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;line-height:${BUTTON_LINE_HEIGHT};${BUTTON_INLINE_LAYOUT};`,
     section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
   };
@@ -14694,6 +14841,19 @@ const HexplorationMod = (() => {
     const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
     const command = `${COMMAND} set language ${locale.code}`;
     return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  }
+
+  /**
+   * Builds the Languages table's code cells: one switch button per language,
+   * each filling its cell so the column of buttons has one width and height.
+   *
+   * @param {string} current Locale in use.
+   * @returns {string[]} Button HTML, in LOCALE_DEFINITIONS order.
+   */
+  function localeButtons(current) {
+    const buttons = LOCALE_DEFINITIONS.map((locale) => buildLocaleButton(locale, current));
+    const height = buttonHeight(buttons, HANDOUT_CHARS);
+    return buttons.map((button) => fillButton(button, height));
   }
 
   /**
@@ -14796,8 +14956,9 @@ const HexplorationMod = (() => {
       ['!hexploration_configModifyProperty …', `${COMMAND} set …`],
     ].map(([v1, v2]) => [code(v1), code(v2)]);
 
-    const locales = LOCALE_DEFINITIONS.map((locale) => [
-      buildLocaleButton(locale, lang),
+    const codeButtons = localeButtons(lang);
+    const locales = LOCALE_DEFINITIONS.map((locale, i) => [
+      codeButtons[i],
       escapeHtml(locale.name),
       escapeHtml(locale.nativeName || locale.name),
     ]);
@@ -14843,7 +15004,7 @@ const HexplorationMod = (() => {
     const namePrompt = `name ?{${tr('prompts.name')}}`;
     const placePrompt = `place ?{${tr('prompts.place')}}`;
     const group = (titleKey, descKey, buttons) =>
-      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, 3, HANDOUT_CHARS)}`;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(`⬢ ${SCRIPT_NAME} ⬢`, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
@@ -15613,7 +15774,7 @@ const HexplorationMod = (() => {
       const confirmCommand = `${COMMAND} reset page confirm`;
       whisper(msg.playerid, tr$1('titles.confirm'), [
         `<div>${escapeHtml(tr$1('messages.confirmReset', { count, page: ctx.page.get('name') }))}</div>`,
-        `<div style="text-align:center;margin-top:4px">${buildButton(tr$1('buttons.confirmReset'), confirmCommand)}</div>`,
+        buildButtonGrid([buildButton(tr$1('buttons.confirmReset'), confirmCommand)], 1),
       ]);
       return;
     }
@@ -15987,6 +16148,21 @@ const HexplorationMod = (() => {
     return tr$1(`values.hexLayer.${layer}`);
   }
 
+  // Label cells of the settings cards: small and muted, like buildRow's labels.
+  const ROW_LABEL_STYLE = `color:${COLOR_MUTED};font-size:0.9em`;
+
+  /**
+   * Builds a settings button that shows the current value and asks for a new
+   * one. The value is already escaped (it may hold a flag or a colour swatch).
+   *
+   * @param {string} valueHtml Current value, as trusted HTML.
+   * @param {string} command Chat command that changes the setting.
+   * @returns {string} HTML anchor.
+   */
+  function valueButton(valueHtml, command) {
+    return buildSecondaryButton('', command, valueHtml);
+  }
+
   /**
    * Whispers the global settings card.
    *
@@ -16002,17 +16178,14 @@ const HexplorationMod = (() => {
           ? buildLocaleFlag(LOCALE_DEFINITIONS.find(({ code }) => code === value))
           : '';
       const shown = row.color ? buildSwatch(value) : flag + escapeHtml(formatValue(row.key, value));
-      const button = buildSecondaryButton(
-        tr$1('buttons.change'),
-        `${COMMAND} set ${row.key} ${settingQuery(row, value)}`
-      );
-      return buildRow(tr$1(`settings.${row.key}.label`), `${shown} ${button}`);
+      const button = valueButton(shown, `${COMMAND} set ${row.key} ${settingQuery(row, value)}`);
+      return [escapeHtml(tr$1(`settings.${row.key}.label`)), button];
     });
     whisper(playerId, tr$1('titles.settings'), [
-      ...rows,
+      buildButtonRows(rows, { labelStyle: ROW_LABEL_STYLE }),
       buildDivider(),
       buildNote(tr$1('menu.layerInUse', { layer: layerInUse() })),
-      `<div>${buildSecondaryButton(tr$1('buttons.menu'), COMMAND)}</div>`,
+      buildButtonGrid([buildSecondaryButton(tr$1('buttons.menu'), COMMAND)], 1),
     ]);
   }
 
@@ -16030,7 +16203,7 @@ const HexplorationMod = (() => {
         buildLocaleFlag(locale)
       )
     );
-    whisper(playerId, tr$1('titles.languages'), `<div>${buttons.join('')}</div>`);
+    whisper(playerId, tr$1('titles.languages'), buildButtonGrid(buttons, 2));
   }
 
   /**
@@ -16046,21 +16219,23 @@ const HexplorationMod = (() => {
     const rows = PAGE_SETTING_KEYS.map((key) => {
       const row = SETTING_ROWS.find((r) => r.key === key);
       const marker = key in overrides ? ' ★' : '';
-      const button = buildSecondaryButton(
-        tr$1('buttons.change'),
+      const button = valueButton(
+        escapeHtml(formatValue(key, effective[key])),
         `${COMMAND} page set ${key} ${settingQuery(row, effective[key])}`
       );
-      const label = tr$1(`settings.${key}.label`);
-      return buildRow(
-        `${label}${marker}`,
-        `${escapeHtml(formatValue(key, effective[key]))} ${button}`
-      );
+      return [escapeHtml(`${tr$1(`settings.${key}.label`)}${marker}`), button];
     });
     const clearCommand = `${COMMAND} page clear`;
     whisper(playerId, tr$1('titles.pageSettings', { page: ctx.page.get('name') }), [
       buildNote(tr$1('menu.pageSettingsHelp')),
-      ...rows,
-      `<div>${buildSecondaryButton(tr$1('buttons.clearOverrides'), clearCommand)}${buildSecondaryButton(tr$1('buttons.menu'), COMMAND)}</div>`,
+      buildButtonRows(rows, { labelStyle: ROW_LABEL_STYLE }),
+      buildButtonGrid(
+        [
+          buildSecondaryButton(tr$1('buttons.clearOverrides'), clearCommand),
+          buildSecondaryButton(tr$1('buttons.menu'), COMMAND),
+        ],
+        2
+      ),
     ]);
   }
 

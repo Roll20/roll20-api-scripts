@@ -20,7 +20,10 @@ import {
   HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
+import { BUTTON_INLINE_LAYOUT, BUTTON_LINE_HEIGHT } from './buttons.js';
 import { escapeHtml, toChatColor } from './utils.js';
+
+export { buildButtonGrid, buildButtonRows } from './buttons.js';
 
 const CHAT_CARD_STYLE = [
   'width:100%',
@@ -67,10 +70,8 @@ const LINE_STYLE = [
   'font-size:0.92em',
 ].join(';');
 
-// How a button sits in a line of text, and how it fills a cell of a button grid.
-const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
-
+// Buttons end with BUTTON_INLINE_LAYOUT, which buttons.js swaps for a layout
+// that fills a grid or row cell, so every button in a group lines up.
 const BUTTON_STYLE = [
   `background:${COLOR_BUTTON_BG}`,
   `color:${COLOR_BUTTON_TEXT}`,
@@ -80,6 +81,7 @@ const BUTTON_STYLE = [
   'border-radius:3px',
   'text-decoration:none',
   'font-size:0.9em',
+  `line-height:${BUTTON_LINE_HEIGHT}`,
   BUTTON_INLINE_LAYOUT,
 ].join(';');
 
@@ -91,6 +93,7 @@ const BUTTON_SECONDARY_STYLE = [
   'border-radius:3px',
   'text-decoration:none',
   'font-size:0.9em',
+  `line-height:${BUTTON_LINE_HEIGHT}`,
   BUTTON_INLINE_LAYOUT,
 ].join(';');
 
@@ -264,37 +267,6 @@ export function buildButton(label, command) {
  */
 export function buildSecondaryButton(label, command, prefixHtml = '') {
   return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
-}
-
-/**
- * Lays buttons out in equal columns, each button filling its cell, so a set
- * of buttons lines up instead of wrapping wherever the labels happen to end.
- * A button left over on the last row takes the whole row.
- *
- * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
- * @param {number} [columns=2] Buttons per row.
- * @returns {string} HTML table, or an empty string when there are no buttons.
- */
-export function buildButtonGrid(buttons, columns = 2) {
-  const list = buttons.filter(Boolean);
-  if (list.length === 0) {
-    return '';
-  }
-  const width = Math.floor(100 / columns);
-  const rows = [];
-  for (let i = 0; i < list.length; i += columns) {
-    const row = list.slice(i, i + columns);
-    const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
-    rows.push(
-      `<tr>${row
-        .map(
-          (button) =>
-            `<td${span} style="width:${span ? 100 : width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
-        )
-        .join('')}</tr>`
-    );
-  }
-  return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
 }
 
 /**

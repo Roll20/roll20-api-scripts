@@ -175,6 +175,36 @@ describe('startup', () => {
     );
   });
 
+  it('lines every button up: no loose buttons, one height per grid, one column for settings', () => {
+    const game = readyGame();
+    game.command('!hexploration set showReadyMessage on');
+    game.command('!hexploration');
+    game.command('!hexploration set language');
+    game.command('!hexploration page');
+    game.command('!hexploration reset page');
+    game.command('!hexploration set');
+    const settings = game.lastChat();
+    const html = game.chat.map((c) => c.text);
+    for (const handout of game.ofType('handout')) {
+      html.push(handout.attrs.notes);
+    }
+    for (const text of html) {
+      assert.equal(
+        text.includes('display:inline-block;margin:1px 2px'),
+        false,
+        `a button sits loose instead of in a grid or row: ${text.slice(0, 120)}`
+      );
+      for (const table of text.match(/<table[^>]*>[\s\S]*?<\/table>/g) || []) {
+        const heights = new Set(
+          [...table.matchAll(/display:table;width:100%;height:([\d.]+em)/g)].map((m) => m[1])
+        );
+        assert.ok(heights.size <= 1, `one button height per grid: ${[...heights]}`);
+      }
+    }
+    const columns = settings.match(/<td style="width:120px;[^"]*height:1px/g) || [];
+    assert.ok(columns.length >= 5, 'settings buttons share one fixed-width column');
+  });
+
   it('ignores commands from players', () => {
     const game = readyGame();
     const before = game.chat.length;
