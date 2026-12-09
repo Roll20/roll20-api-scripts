@@ -21,7 +21,9 @@ export const JOURNAL_STATUS_NAME = 'Combat Encounter Director - Status';
 // file store. Roll20 keeps it as `.../max.webp?<number>`, so an icon is matched
 // on its image path. Only the webp files exist (thumb.png is a 404).
 export const HANDOUT_ICON_PATH = '/images/506991602/k1ynPiMicjKXHx2gBPq6Dg/';
-export const HANDOUT_ICON = `https://files.d20.io${HANDOUT_ICON_PATH}thumb.webp`;
+export const HANDOUT_ICON = HANDOUT_ICON_PATH
+  ? `https://files.d20.io${HANDOUT_ICON_PATH}thumb.webp`
+  : '';
 
 // Command Deck views
 export const DECK_VIEW_KEYS = ['all', 'scaling', 'positioning', 'admin'];
@@ -92,17 +94,20 @@ export const MAX_TOTAL_DUPLICATES = 100;
 // Encounter name constraints: letters, digits, spaces, hyphens, underscores; max 64 chars
 export const ENCOUNTER_NAME_RE = /^[a-zA-Z0-9 _-]{1,64}$/;
 
-// Color palette
-export const COLOR_HEADER_BG = '#1a1a2e';
-export const COLOR_HEADER_TEXT = '#c8b8a2';
-export const COLOR_CARD_BG_TOP = '#16213e';
-export const COLOR_CARD_BG_BOTTOM = '#0f3460';
-export const COLOR_BORDER = '#2a2a4a';
-export const COLOR_TEXT = '#d0cfc8';
-export const COLOR_MUTED = '#888888';
+// Colour palette: the house layout shared by MidNiteShadow7's Mods (dark slate
+// card, header and text) with Combat Encounter Director's own red accent.
+export const COLOR_HEADER_BG = '#1e2733';
+export const COLOR_HEADER_TEXT = '#eef3f8';
+export const COLOR_CARD_BG_TOP = '#33414f';
+export const COLOR_CARD_BG_BOTTOM = '#19212b';
+export const COLOR_BORDER = '#4f6276';
+export const COLOR_TEXT = '#e7edf3';
+export const COLOR_MUTED = '#a7b5c3';
 export const COLOR_ACCENT = '#e94560';
 export const COLOR_BUTTON_BG = '#e94560';
 export const COLOR_BUTTON_TEXT = '#ffffff';
+export const COLOR_BUTTON_ALT_BG = '#26303c';
+export const COLOR_BUTTON_ALT_BORDER = '#5d7186';
 export const COLOR_CHANGED = '#f59e0b';
 export const COLOR_WARNING_BG = '#fef3c7';
 export const COLOR_WARNING_BORDER = '#92400e';

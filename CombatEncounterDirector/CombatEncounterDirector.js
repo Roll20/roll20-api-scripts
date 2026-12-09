@@ -5,7 +5,7 @@
  * Name: Combat Encounter Director
  * Script: CombatEncounterDirector.js
  * Version: 1.1.0
- * Built: 2026-12-09T12:11:03.115Z
+ * Built: 2026-12-09T12:36:28.454Z
  */
 const CombatEncounterDirectorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const CombatEncounterDirectorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Combat Encounter Director';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T12:11:03.115Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T12:36:28.454Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -34,7 +34,6 @@ const CombatEncounterDirectorMod = (() => {
   // on its image path. Only the webp files exist (thumb.png is a 404).
   const HANDOUT_ICON_PATH = '/images/506991602/k1ynPiMicjKXHx2gBPq6Dg/';
   const HANDOUT_ICON = `https://files.d20.io${HANDOUT_ICON_PATH}thumb.webp`;
-
   // Command Deck views
   const DECK_VIEW_KEYS = ['all', 'scaling', 'positioning', 'admin'];
   const DEFAULT_DECK_VIEW = 'all';
@@ -104,17 +103,20 @@ const CombatEncounterDirectorMod = (() => {
   // Encounter name constraints: letters, digits, spaces, hyphens, underscores; max 64 chars
   const ENCOUNTER_NAME_RE = /^[a-zA-Z0-9 _-]{1,64}$/;
 
-  // Color palette
-  const COLOR_HEADER_BG = '#1a1a2e';
-  const COLOR_HEADER_TEXT = '#c8b8a2';
-  const COLOR_CARD_BG_TOP = '#16213e';
-  const COLOR_CARD_BG_BOTTOM = '#0f3460';
-  const COLOR_BORDER = '#2a2a4a';
-  const COLOR_TEXT = '#d0cfc8';
-  const COLOR_MUTED = '#888888';
+  // Colour palette: the house layout shared by MidNiteShadow7's Mods (dark slate
+  // card, header and text) with Combat Encounter Director's own red accent.
+  const COLOR_HEADER_BG = '#1e2733';
+  const COLOR_HEADER_TEXT = '#eef3f8';
+  const COLOR_CARD_BG_TOP = '#33414f';
+  const COLOR_CARD_BG_BOTTOM = '#19212b';
+  const COLOR_BORDER = '#4f6276';
+  const COLOR_TEXT = '#e7edf3';
+  const COLOR_MUTED = '#a7b5c3';
   const COLOR_ACCENT = '#e94560';
   const COLOR_BUTTON_BG = '#e94560';
   const COLOR_BUTTON_TEXT = '#ffffff';
+  const COLOR_BUTTON_ALT_BG = '#26303c';
+  const COLOR_BUTTON_ALT_BORDER = '#5d7186';
   const COLOR_CHANGED = '#f59e0b';
   const COLOR_WARNING_BG = '#fef3c7';
   const COLOR_WARNING_BORDER = '#92400e';
@@ -476,6 +478,7 @@ const CombatEncounterDirectorMod = (() => {
     `border:1px solid ${COLOR_BORDER}`,
     `color:${COLOR_TEXT}`,
     `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
+    `background-color:${COLOR_CARD_BG_BOTTOM}`,
     'overflow:hidden',
   ].join(';');
 
@@ -493,27 +496,35 @@ const CombatEncounterDirectorMod = (() => {
 
   const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
+  // The Mod's icon at the left of every chat card's header (house style).
+  // Handouts show it as their Journal avatar instead, so their cards have none.
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // How a button sits in a line of text, and how it fills a cell of a button grid.
+  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
     `color:${COLOR_BUTTON_TEXT}`,
+    // Same width of border as the secondary button, so both are the same height.
+    `border:1px solid ${COLOR_BUTTON_BG}`,
     'padding:2px 7px',
     'border-radius:3px',
     'text-decoration:none',
     'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
+    BUTTON_INLINE_LAYOUT,
   ].join(';');
 
   const BUTTON_SECONDARY_STYLE = [
-    'background:#2a3a5c',
+    `background:${COLOR_BUTTON_ALT_BG}`,
     `color:${COLOR_TEXT}`,
-    'border:1px solid #4a5a7a',
+    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
     'padding:2px 7px',
     'border-radius:3px',
     'text-decoration:none',
     'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
+    BUTTON_INLINE_LAYOUT,
   ].join(';');
 
   const SECTION_LABEL_STYLE = [
@@ -555,7 +566,7 @@ const CombatEncounterDirectorMod = (() => {
   function whisper(playerId, title, content) {
     const body = Array.isArray(content) ? content.join('') : content;
     const html = buildCard(title, body);
-    sendChat(SCRIPT_NAME, `/w "${getPlayerDisplayName(playerId)}" ${html}`, null, {
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
       noarchive: true,
     });
   }
@@ -577,7 +588,7 @@ const CombatEncounterDirectorMod = (() => {
       'font-size:0.95em',
     ].join(';');
     const html = `<div style="${style}"><strong>Warning:</strong> ${escapeHtml(message)}</div>`;
-    sendChat(SCRIPT_NAME, `/w "${getPlayerDisplayName(playerId)}" ${html}`, null, {
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
       noarchive: true,
     });
   }
@@ -603,7 +614,7 @@ const CombatEncounterDirectorMod = (() => {
       ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
       : '';
     const html = `<div style="${style}"><strong>Error:</strong> ${escapeHtml(message)}${hintHtml}</div>`;
-    sendChat(SCRIPT_NAME, `/w "${getPlayerDisplayName(playerId)}" ${html}`, null, {
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
       noarchive: true,
     });
   }
@@ -616,9 +627,35 @@ const CombatEncounterDirectorMod = (() => {
    * @returns {string} HTML string.
    */
   function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
+    return cardHtml(icon + escapeHtml(title), body);
+  }
+
+  /**
+   * Builds the same card for a handout: no icon in the header, because Roll20
+   * already shows the handout's avatar above its notes.
+   *
+   * @param {string} title Header text.
+   * @param {string} body HTML body content.
+   * @returns {string} HTML string.
+   */
+  function buildHandoutCard(title, body) {
+    return cardHtml(escapeHtml(title), body);
+  }
+
+  /**
+   * Wraps a header and a body in the card frame.
+   *
+   * @param {string} headerHtml Trusted header HTML.
+   * @param {string} body Trusted body HTML.
+   * @returns {string} HTML string.
+   */
+  function cardHtml(headerHtml, body) {
     return [
       `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_HEADER_STYLE}">${headerHtml}</div>`,
       `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
       '</div>',
     ].join('');
@@ -705,18 +742,21 @@ const CombatEncounterDirectorMod = (() => {
   }
 
   /**
-   * Returns a Roll20 player's display name, falling back to their ID.
+   * Returns the whisper target for a player: their quoted display name, or
+   * `gm` when no player is given (a message for every GM).
    *
-   * Double-quotes are stripped so the name is safe to embed in the
-   * /w "name" whisper command without breaking the argument boundary.
+   * Double quotes are stripped so the name is safe inside /w "name".
    *
-   * @param {string} playerId Roll20 player ID.
-   * @returns {string} Sanitised display name or player ID.
+   * @param {string|null} playerId Roll20 player ID.
+   * @returns {string} Whisper target text.
    */
-  function getPlayerDisplayName(playerId) {
+  function whisperTarget(playerId) {
+    if (!playerId) {
+      return 'gm';
+    }
     const player = getObj('player', playerId);
     const raw = player ? player.get('displayname') || playerId : playerId;
-    return String(raw).replaceAll('"', '');
+    return `"${String(raw).replaceAll('"', '')}"`;
   }
 
   // Works with the Blood and Honor Mod (1.0 or later) when it is installed, so a
@@ -9115,7 +9155,7 @@ const CombatEncounterDirectorMod = (() => {
       .join('');
 
     // The deck is one chat card: the same frame, title bar and buttons as CED's chat replies
-    return buildCard(
+    return buildHandoutCard(
       `${SCRIPT_NAME} v${SCRIPT_VERSION}`,
       [buildDeckHeader(activeView, lang), buildDeckTabs(activeView, lang), sectionHtml].join('')
     );
@@ -9160,7 +9200,7 @@ const CombatEncounterDirectorMod = (() => {
    * @returns {void}
    */
   function installStatusHandout() {
-    const placeholder = buildCard(
+    const placeholder = buildHandoutCard(
       t('report.summary', getConfig().language),
       `<div style="color:${COLOR_MUTED};font-style:italic">Run <strong>!ced report refresh</strong> to populate this report.</div>`
     );
@@ -9272,7 +9312,7 @@ const CombatEncounterDirectorMod = (() => {
     const bossCount = records.filter((r) => ['boss', 'legendary'].includes(r.preset)).length;
     const minionCount = records.filter((r) => r.preset === 'minion').length;
 
-    const summaryHtml = buildCard(
+    const summaryHtml = buildHandoutCard(
       t('report.summary', lang),
       [
         `<table style="${TABLE_STYLE}">`,
@@ -9291,7 +9331,7 @@ const CombatEncounterDirectorMod = (() => {
       return (
         summaryHtml +
         CARD_GAP +
-        buildCard(
+        buildHandoutCard(
           t('report.trackedTokens', lang),
           `<div style="color:${COLOR_MUTED};font-style:italic">${escapeHtml(t('report.noTrackedTokens', lang))}</div>`
         )
@@ -9313,7 +9353,7 @@ const CombatEncounterDirectorMod = (() => {
       '</table>',
     ].join('');
 
-    return summaryHtml + CARD_GAP + buildCard(t('report.trackedTokens', lang), tableHtml);
+    return summaryHtml + CARD_GAP + buildHandoutCard(t('report.trackedTokens', lang), tableHtml);
   }
 
   /**
@@ -9434,7 +9474,7 @@ const CombatEncounterDirectorMod = (() => {
    */
   function clearStatusReport() {
     const lang = getConfig().language;
-    const emptyHtml = buildCard(
+    const emptyHtml = buildHandoutCard(
       t('report.summary', lang),
       `<div style="color:${COLOR_MUTED};font-style:italic">${escapeHtml(t('confirm.reportCleared', lang))}</div>`
     );
@@ -11308,7 +11348,7 @@ const CombatEncounterDirectorMod = (() => {
       ([label, cmd]) =>
         `<div style="display:flex;justify-content:space-between;padding:1px 0;font-size:0.8em">` +
         `<span>${escapeHtml(label)}</span>` +
-        `<code style="font-size:0.9em">${escapeHtml(cmd)}</code>` +
+        `<code style="font-size:0.9em;color:${COLOR_ACCENT};background:transparent;border:none">${escapeHtml(cmd)}</code>` +
         `</div>`
     );
 

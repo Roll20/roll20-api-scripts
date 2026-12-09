@@ -1,5 +1,6 @@
 import {
   BOSS_PRESETS,
+  COLOR_ACCENT,
   COMMAND,
   DIRECTOR_CONFLICT_STATE_KEY,
   LEGACY_COMMAND,
@@ -1555,7 +1556,7 @@ export function showHelp(playerId) {
     ([label, cmd]) =>
       `<div style="display:flex;justify-content:space-between;padding:1px 0;font-size:0.8em">` +
       `<span>${escapeHtml(label)}</span>` +
-      `<code style="font-size:0.9em">${escapeHtml(cmd)}</code>` +
+      `<code style="font-size:0.9em;color:${COLOR_ACCENT};background:transparent;border:none">${escapeHtml(cmd)}</code>` +
       `</div>`
   );
 

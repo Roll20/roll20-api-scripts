@@ -1,4 +1,4 @@
-import { buildCard, TABLE_RESET, TABLE_STYLE, TD_BASE_STYLE, TH_STYLE } from './chat.js';
+import { buildHandoutCard, TABLE_RESET, TABLE_STYLE, TD_BASE_STYLE, TH_STYLE } from './chat.js';
 import {
   COLOR_CHANGED,
   COLOR_MUTED,
@@ -122,7 +122,7 @@ export function buildStatusReportHtml(records, meta) {
   const bossCount = records.filter((r) => ['boss', 'legendary'].includes(r.preset)).length;
   const minionCount = records.filter((r) => r.preset === 'minion').length;
 
-  const summaryHtml = buildCard(
+  const summaryHtml = buildHandoutCard(
     t('report.summary', lang),
     [
       `<table style="${TABLE_STYLE}">`,
@@ -141,7 +141,7 @@ export function buildStatusReportHtml(records, meta) {
     return (
       summaryHtml +
       CARD_GAP +
-      buildCard(
+      buildHandoutCard(
         t('report.trackedTokens', lang),
         `<div style="color:${COLOR_MUTED};font-style:italic">${escapeHtml(t('report.noTrackedTokens', lang))}</div>`
       )
@@ -163,7 +163,7 @@ export function buildStatusReportHtml(records, meta) {
     '</table>',
   ].join('');
 
-  return summaryHtml + CARD_GAP + buildCard(t('report.trackedTokens', lang), tableHtml);
+  return summaryHtml + CARD_GAP + buildHandoutCard(t('report.trackedTokens', lang), tableHtml);
 }
 
 /**
@@ -284,7 +284,7 @@ export function reportChangedTokens(pageId) {
  */
 export function clearStatusReport() {
   const lang = getConfig().language;
-  const emptyHtml = buildCard(
+  const emptyHtml = buildHandoutCard(
     t('report.summary', lang),
     `<div style="color:${COLOR_MUTED};font-style:italic">${escapeHtml(t('confirm.reportCleared', lang))}</div>`
   );

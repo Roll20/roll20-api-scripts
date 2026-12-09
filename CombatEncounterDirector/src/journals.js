@@ -19,7 +19,7 @@ import {
   SCRIPT_VERSION,
   VALID_CLEAR_BLOOD,
 } from './constants.js';
-import { buildButton, buildCard, buildSecondaryButton, buildTable } from './chat.js';
+import { buildButton, buildHandoutCard, buildSecondaryButton, buildTable } from './chat.js';
 import { bloodInstalled } from './blood.js';
 import { LOCALE_DEFINITIONS, t } from './i18n.js';
 import { getConfig } from './state.js';
@@ -691,7 +691,7 @@ export function buildCommandDeck(view = DEFAULT_DECK_VIEW) {
     .join('');
 
   // The deck is one chat card: the same frame, title bar and buttons as CED's chat replies
-  return buildCard(
+  return buildHandoutCard(
     `${SCRIPT_NAME} v${SCRIPT_VERSION}`,
     [buildDeckHeader(activeView, lang), buildDeckTabs(activeView, lang), sectionHtml].join('')
   );
@@ -736,7 +736,7 @@ export function installControlPanelHandout(view = DEFAULT_DECK_VIEW) {
  * @returns {void}
  */
 export function installStatusHandout() {
-  const placeholder = buildCard(
+  const placeholder = buildHandoutCard(
     t('report.summary', getConfig().language),
     `<div style="color:${COLOR_MUTED};font-style:italic">Run <strong>!ced report refresh</strong> to populate this report.</div>`
   );
