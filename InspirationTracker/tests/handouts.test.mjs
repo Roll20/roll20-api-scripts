@@ -97,6 +97,7 @@ test('the handouts get the InspirationTracker journal icon, also handouts made b
   assert.ok(handouts.length >= 2);
   for (const handout of handouts) {
     assert.equal(handout.get('avatar'), icon, handout.get('name'));
+    assert.doesNotMatch(handout.get('notes') ?? '', /MVQIb3bWgcO-XABFmcaezw/, 'the notes do not repeat the icon');
   }
 });
 
