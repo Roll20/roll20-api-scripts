@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'הריכוז מוכן.',
     menu: 'הגדרות ריכוז',
     help: 'פקודות ריכוז',
     status: 'מי מתרכז',
@@ -10,11 +9,17 @@ const TRANSLATION = {
     save: 'ריכוז שמור',
     check: 'בדיקת ריכוז',
   },
+  welcome: {
+    body: 'Concentration {version} מוכן. כדי להתחיל, בחרו את האסימון של מטיל הלחש והקלידו {command} עם שם של לחש כלשהו. ההגדרות נמצאות בתפריט.',
+  },
+  ready: {
+    body: 'Concentration {version} מוכן.',
+    hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
+  },
   messages: {
     migrated:
       'שודרג מגרסה 1.0. ההגדרות ורשימת היתרונות שלך נשמרו, ופקודות המאקרו הישנות שלך עדיין פועלות.',
     reconciled: 'התעדכן במפה: נמצאו אסימוני ריכוז {added}, ערכים ישנים הוסרו {dropped}.',
-    readyHint: 'הקלד {command} עבור ההגדרות, או פתח את דף הפקודה.',
     settingChanged: '{setting} הוא כעת {value}.',
     confirmReset:
       'להחזיר כל הגדרה לברירת המחדל שלה ולנקות את רשימת היתרונות? סמני הריכוז במפה נשארים.',
@@ -61,16 +66,18 @@ const TRANSLATION = {
   buttons: {
     roll: 'גָלִיל',
     advantage: 'יִתרוֹן',
-    status: 'סטָטוּס',
+    status: 'סטטוס',
     advantageMenu: 'תפריט יתרון',
     help: 'עֶזרָה',
     reset: 'אִתחוּל',
     confirmReset: 'אפס את ההגדרות',
     end: 'סוֹף',
-    menu: 'תַפרִיט',
+    menu: 'תפריט',
     concentrate: 'תתרכז ב…',
     toggle: 'לְמַתֵג',
     journal: 'בנייה מחדש של דפי מידע',
+    deck: 'לוח פקודות',
+    hideReady: 'הסתר בטעינה',
   },
   prompts: {
     spell: 'לַחַשׁ',
@@ -139,6 +146,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'מצב תמיכה',
       desc: 'כמה מצב Debug כותב: בסיסי (קצר) או מפורט.',
+    },
+    showReadyMessage: {
+      label: 'הצג את הודעת המוכנות בטעינה',
+      desc: 'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה וסטטוס בכל הפעלה של ארגז החול של ה-API.',
     },
   },
   help: {
@@ -276,6 +287,7 @@ const TRANSLATION = {
       colCode: 'קוד',
       colName: 'שָׂפָה',
       colNative: 'שם יליד',
+      switch: 'לחצו על קוד כדי לעבור לשפה זו.',
     },
     credits: {
       heading: 'קרדיטים',

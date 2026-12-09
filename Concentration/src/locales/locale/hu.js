@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'A koncentráció készen áll.',
     menu: 'Koncentráció beállításai',
     help: 'Koncentrációs parancsok',
     status: 'Aki Koncentrál',
@@ -10,12 +9,18 @@ const TRANSLATION = {
     save: 'Koncentráció Mentés',
     check: 'Koncentráció ellenőrzése',
   },
+  welcome: {
+    body: 'A Concentration {version} készen áll. Kezdéshez jelöld ki egy varázshasználó zsetonját, és írd be: {command} bármilyen varázslatnévvel. A beállítások a menüben vannak.',
+  },
+  ready: {
+    body: 'A Concentration {version} készen áll.',
+    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+  },
   messages: {
     migrated:
       'Frissítve az 1.0-s verzióról. A beállítások és az előnyök listája megmaradt, és a régi makrók továbbra is működnek.',
     reconciled:
       'Utolérte a térképet: koncentráló tokenek találhatók {added}, régi bejegyzések eltávolítva {dropped}.',
-    readyHint: 'A beállításokhoz írja be: {command}, vagy nyissa meg a Command Deck tájékoztatót.',
     settingChanged: '{setting} mostantól {value}.',
     confirmReset:
       'Minden beállítást visszaállít az alapértelmezettre, és törli az előnyök listáját? A koncentrációjelzők a térképen maradnak.',
@@ -49,7 +54,7 @@ const TRANSLATION = {
   },
   menu: {
     concentratingCount: 'Most koncentrál: {count}',
-    settings: 'Beállítások elemre',
+    settings: 'Beállítások',
     footer:
       'Írja be a következőt: {command}, hogy visszatérjen ide. Minden gomb a „{deck}” tájékoztatóban is megtalálható.',
   },
@@ -74,6 +79,8 @@ const TRANSLATION = {
     concentrate: 'Koncentrálj a…',
     toggle: 'Váltás',
     journal: 'Rebuild Handouts',
+    deck: 'Parancspult',
+    hideReady: 'Elrejtés betöltéskor',
   },
   prompts: {
     spell: 'Varázslat',
@@ -142,6 +149,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'Támogatási mód',
       desc: 'Mennyit ír a Debug Mode: Basic (rövid) vagy Detailed.',
+    },
+    showReadyMessage: {
+      label: 'Kész üzenet megjelenítése betöltéskor',
+      desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Állapot gombokkal.',
     },
   },
   help: {
@@ -282,6 +293,7 @@ const TRANSLATION = {
       colCode: 'Kód',
       colName: 'Nyelv',
       colNative: 'Natív név',
+      switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
     },
     credits: {
       heading: 'Kredit',

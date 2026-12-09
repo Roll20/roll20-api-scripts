@@ -125,6 +125,14 @@
       "type": "text",
       "default": "constitution_save_mod",
       "description": "The sheet attribute added to concentration saves."
+    },
+    {
+      "name": "showReadyMessage",
+      "displayname": "Show the ready message at load",
+      "type": "checkbox",
+      "value": "true",
+      "checked": "",
+      "description": "Whisper the GM a short card with Menu, Help and Status buttons each time the API sandbox starts."
     }
   ],
   "dependencies": [],

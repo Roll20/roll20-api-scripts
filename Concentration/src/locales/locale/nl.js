@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Concentratie is klaar.',
     menu: 'Concentratie-instellingen',
     help: "Concentratie commando's",
     status: 'Wie concentreert zich',
@@ -10,12 +9,18 @@ const TRANSLATION = {
     save: 'Concentratie Opslaan',
     check: 'Concentratiecontrole',
   },
+  welcome: {
+    body: 'Concentration {version} is klaar. Selecteer om te beginnen het token van een spreukwerper en typ {command} met een willekeurige spreuknaam. Het menu bevat de instellingen.',
+  },
+  ready: {
+    body: 'Concentration {version} is klaar.',
+    hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+  },
   messages: {
     migrated:
       "Geüpgraded vanaf versie 1.0. Je instellingen en voordelenlijst zijn behouden en je oude macro's werken nog steeds.",
     reconciled:
       'Op de hoogte van de kaart: geconcentreerde tokens gevonden {added}, oude vermeldingen verwijderd {dropped}.',
-    readyHint: 'Typ {command} voor de instellingen, of open de Command Deck-handout.',
     settingChanged: '{setting} is nu {value}.',
     confirmReset:
       'Elke instelling terugzetten naar de standaardwaarde en de voordelenlijst wissen? Concentratiemarkeringen op de kaart blijven staan.',
@@ -73,6 +78,8 @@ const TRANSLATION = {
     concentrate: 'Concentreer je op…',
     toggle: 'Schakelaar',
     journal: 'Hand-outs opnieuw opbouwen',
+    deck: 'Commandopaneel',
+    hideReady: 'Verbergen bij laden',
   },
   prompts: {
     spell: 'Spellen',
@@ -141,6 +148,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'Ondersteuningsmodus',
       desc: 'Hoeveel Debug-modus schrijft: Basis (kort) of Gedetailleerd.',
+    },
+    showReadyMessage: {
+      label: 'Klaar-bericht tonen bij laden',
+      desc: 'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Status.',
     },
   },
   help: {
@@ -282,6 +293,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Taal',
       colNative: 'Inheemse naam',
+      switch: 'Klik op een code om naar die taal over te schakelen.',
     },
     credits: {
       heading: 'Kredieten',

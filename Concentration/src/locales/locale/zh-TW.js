@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: '濃度準備好了。',
     menu: '濃度設定',
     help: '集中命令',
     status: '誰在集中精力',
@@ -10,10 +9,16 @@ const TRANSLATION = {
     save: '集中保存',
     check: '濃度檢查',
   },
+  welcome: {
+    body: 'Concentration {version} 已就緒。開始時，請選取施法者的代幣，並輸入 {command} 加上任一法術名稱。設定位於選單中。',
+  },
+  ready: {
+    body: 'Concentration {version} 已就緒。',
+    hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
+  },
   messages: {
     migrated: '從1.0版本升級。您的設定和優勢清單已保留，並且您的舊巨集仍然有效。',
     reconciled: '趕上地圖：找到 {added} 集中標記，刪除舊條目 {dropped}。',
-    readyHint: '輸入 {command} 進行設置，或開啟 Command Deck 講義。',
     settingChanged: '{setting} 現在是 {value}。',
     confirmReset: '將所有設定恢復為預設值並清除優勢清單？地图上的集中标记保持不变。',
     reset: '設定恢復為預設值。',
@@ -58,7 +63,7 @@ const TRANSLATION = {
   buttons: {
     roll: '卷',
     advantage: '優勢',
-    status: '地位',
+    status: '狀態',
     advantageMenu: '優勢選單',
     help: '幫助',
     reset: '重置',
@@ -68,6 +73,8 @@ const TRANSLATION = {
     concentrate: '專注於…',
     toggle: '切換',
     journal: '重建講義',
+    deck: '指令面板',
+    hideReady: '載入時隱藏',
   },
   prompts: {
     spell: '拼字',
@@ -136,6 +143,10 @@ const TRANSLATION = {
     support_mode: {
       label: '支持方式',
       desc: '調試模式寫入多少：基本（簡短）或詳細。',
+    },
+    showReadyMessage: {
+      label: '載入時顯示就緒訊息',
+      desc: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和狀態按鈕的簡短卡片。',
     },
   },
   help: {
@@ -271,6 +282,7 @@ const TRANSLATION = {
       colCode: '程式碼',
       colName: '語言',
       colNative: '原生名',
+      switch: '點選代碼即可切換到該語言。',
     },
     credits: {
       heading: '製作人員',

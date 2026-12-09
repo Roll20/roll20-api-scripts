@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'La concentración está lista.',
     menu: 'Configuración de concentración',
     help: 'Comandos de concentración',
     status: '¿Quién se está concentrando?',
@@ -10,12 +9,18 @@ const TRANSLATION = {
     save: 'Ahorro de concentración',
     check: 'Control de concentración',
   },
+  welcome: {
+    body: 'Concentration {version} está listo. Para empezar, selecciona la ficha de un lanzador y escribe {command} con cualquier nombre de conjuro. El menú tiene los ajustes.',
+  },
+  ready: {
+    body: 'Concentration {version} está listo.',
+    hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
+  },
   messages: {
     migrated:
       'Actualizado desde la versión 1.0. Se conservaron sus configuraciones y lista de ventajas, y sus macros antiguas aún funcionan.',
     reconciled:
       'Al día con el mapa: se encontraron tokens de concentración {added}, se eliminaron entradas antiguas {dropped}.',
-    readyHint: 'Escriba {command} para la configuración o abra el folleto Command Deck.',
     settingChanged: '{setting} ahora es {value}.',
     confirmReset:
       '¿Volver a poner cada configuración a su valor predeterminado y borrar la lista de ventajas? Los marcadores de concentración en el mapa permanecen.',
@@ -74,6 +79,8 @@ const TRANSLATION = {
     concentrate: 'Concéntrate en…',
     toggle: 'Palanca',
     journal: 'Reconstruir folletos',
+    deck: 'Panel de órdenes',
+    hideReady: 'Ocultar al cargar',
   },
   prompts: {
     spell: 'Deletrear',
@@ -142,6 +149,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'Modo de soporte',
       desc: 'Cuánto escribe el modo de depuración: básico (corto) o detallado.',
+    },
+    showReadyMessage: {
+      label: 'Mostrar el mensaje de listo al cargar',
+      desc: 'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Estado cada vez que se inicia el sandbox de la API.',
     },
   },
   help: {
@@ -282,6 +293,7 @@ const TRANSLATION = {
       colCode: 'Código',
       colName: 'Idioma',
       colNative: 'nombre nativo',
+      switch: 'Haz clic en un código para cambiar a ese idioma.',
     },
     credits: {
       heading: 'Créditos',

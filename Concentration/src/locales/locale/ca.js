@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'La concentració està a punt.',
     menu: 'Configuració de concentració',
     help: 'Ordres de concentració',
     status: 'Qui es concentra',
@@ -10,12 +9,18 @@ const TRANSLATION = {
     save: 'Estalvi de concentració',
     check: 'Control de concentració',
   },
+  welcome: {
+    body: 'Concentration {version} està a punt. Per començar, selecciona el testimoni d’un llançador i escriu {command} amb qualsevol nom d’encanteri. El menú té la configuració.',
+  },
+  ready: {
+    body: 'Concentration {version} està a punt.',
+    hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
+  },
   messages: {
     migrated:
       "Actualitzat des de la versió 1.0. La vostra configuració i la vostra llista d'avantatges es van mantenir i les vostres macros antigues encara funcionen.",
     reconciled:
       "S'han posat al dia amb el mapa: s'han trobat fitxes de concentració {added}, s'han eliminat entrades antigues {dropped}.",
-    readyHint: 'Escriviu {command} per a la configuració o obriu el fullet de comandaments.',
     settingChanged: '{setting} és ara {value}.',
     confirmReset:
       "Voleu tornar cada paràmetre al seu valor predeterminat i esborrar la llista d'avantatges? Els marcadors de concentració queden al mapa.",
@@ -74,6 +79,8 @@ const TRANSLATION = {
     concentrate: "Concentra't en…",
     toggle: 'Commuta',
     journal: 'Reconstrueix els fullets',
+    deck: 'Tauler d’ordres',
+    hideReady: 'Amaga en carregar',
   },
   prompts: {
     spell: 'Encanteri',
@@ -142,6 +149,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'Mode de suport',
       desc: 'Quant escriu el mode de depuració: bàsic (curt) o detallat.',
+    },
+    showReadyMessage: {
+      label: 'Mostra el missatge de preparat en carregar',
+      desc: 'Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Estat cada vegada que s’inicia el sandbox de l’API.',
     },
   },
   help: {
@@ -283,6 +294,7 @@ const TRANSLATION = {
       colCode: 'Codi',
       colName: 'Llengua',
       colNative: 'Nom nadiu',
+      switch: 'Fes clic en un codi per canviar a aquella llengua.',
     },
     credits: {
       heading: 'Crèdits',

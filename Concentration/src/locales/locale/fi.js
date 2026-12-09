@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Keskittyminen on valmis.',
     menu: 'Keskittymisasetukset',
     help: 'Keskittymiskomennot',
     status: 'Kuka keskittyy',
@@ -10,12 +9,18 @@ const TRANSLATION = {
     save: 'Keskittyminen Tallenna',
     check: 'Pitoisuuden tarkistus',
   },
+  welcome: {
+    body: 'Concentration {version} on valmis. Aloita valitsemalla loitsijan pelimerkki ja kirjoittamalla {command} minkä tahansa loitsun nimellä. Asetukset löytyvät valikosta.',
+  },
+  ready: {
+    body: 'Concentration {version} on valmis.',
+    hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+  },
   messages: {
     migrated:
       'Päivitetty versiosta 1.0. Asetuksesi ja etuluettelosi säilytettiin, ja vanhat makrosi toimivat edelleen.',
     reconciled:
       'Kartan perässä: keskitettyjä tokeneja löydetty {added}, vanhat merkinnät poistettu {dropped}.',
-    readyHint: 'Kirjoita asetukset {command} tai avaa Command Deck -moniste.',
     settingChanged: '{setting} on nyt {value}.',
     confirmReset:
       'Haluatko palauttaa kaikki asetukset oletusarvoihinsa ja tyhjentää etuluettelon? Keskittymismerkit kartalla pysyvät.',
@@ -73,6 +78,8 @@ const TRANSLATION = {
     concentrate: 'Keskity…',
     toggle: 'Vaihda',
     journal: 'Rakenna monisteet uudelleen',
+    deck: 'Komentopaneeli',
+    hideReady: 'Piilota latauksessa',
   },
   prompts: {
     spell: 'Spell',
@@ -141,6 +148,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'Tukitila',
       desc: 'Kuinka paljon Debug Mode kirjoittaa: Perus (lyhyt) tai Yksityiskohtainen.',
+    },
+    showReadyMessage: {
+      label: 'Näytä valmis-viesti latauksessa',
+      desc: 'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Tila-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
     },
   },
   help: {
@@ -280,6 +291,7 @@ const TRANSLATION = {
       colCode: 'Koodi',
       colName: 'Kieli',
       colNative: 'Alkuperäinen nimi',
+      switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
     },
     credits: {
       heading: 'Krediitit',

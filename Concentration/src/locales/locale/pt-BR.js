@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'A concentração está pronta.',
     menu: 'Configurações de concentração',
     help: 'Comandos de concentração',
     status: 'Quem está se concentrando',
@@ -10,12 +9,18 @@ const TRANSLATION = {
     save: 'Economia de concentração',
     check: 'Verificação de concentração',
   },
+  welcome: {
+    body: 'Concentration {version} está pronto. Para começar, selecione o token de um conjurador e digite {command} com qualquer nome de magia. O menu tem as configurações.',
+  },
+  ready: {
+    body: 'Concentration {version} está pronto.',
+    hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
+  },
   messages: {
     migrated:
       'Atualizado da versão 1.0. Suas configurações e lista de vantagens foram mantidas e suas macros antigas ainda funcionam.',
     reconciled:
       'Alcançado o mapa: tokens de concentração encontrados {added}, entradas antigas removidas {dropped}.',
-    readyHint: 'Digite {command} para as configurações ou abra o folheto Command Deck.',
     settingChanged: '{setting} agora é {value}.',
     confirmReset:
       'Colocar todas as configurações de volta no padrão e limpar a lista de vantagens? Os marcadores de concentração no mapa permanecem.',
@@ -73,6 +78,8 @@ const TRANSLATION = {
     concentrate: 'Concentre-se em…',
     toggle: 'Alternar',
     journal: 'Reconstruir folhetos',
+    deck: 'Painel de comandos',
+    hideReady: 'Ocultar ao carregar',
   },
   prompts: {
     spell: 'Soletrar',
@@ -141,6 +148,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'Modo de suporte',
       desc: 'Quanto o modo de depuração grava: Básico (curto) ou Detalhado.',
+    },
+    showReadyMessage: {
+      label: 'Mostrar a mensagem de pronto ao carregar',
+      desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Status sempre que o sandbox da API inicia.',
     },
   },
   help: {
@@ -281,6 +292,7 @@ const TRANSLATION = {
       colCode: 'Código',
       colName: 'Linguagem',
       colNative: 'Nome nativo',
+      switch: 'Clique em um código para mudar para esse idioma.',
     },
     credits: {
       heading: 'Créditos',

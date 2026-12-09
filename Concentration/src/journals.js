@@ -26,7 +26,7 @@ import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18
 import { getConfig } from './state.js';
 import { escapeAttr, escapeHtml } from './utils.js';
 
-const STYLE = {
+export const STYLE = {
   outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
   header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
   h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
@@ -121,6 +121,36 @@ function buildLocaleFlag(locale) {
 }
 
 /**
+ * Builds the first cell of a Languages table row: the flag and code as a
+ * button that switches the Mod to that language. The language in use is a
+ * primary button; the others are secondary ones.
+ *
+ * @param {object} locale Locale metadata.
+ * @param {string} current Locale code in use.
+ * @param {string} command The command word, without "!".
+ * @returns {string} HTML anchor.
+ */
+export function buildLocaleButton(locale, current, command) {
+  const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+  const href = `!${command} config language|${locale.code}`;
+  return `<a href="${escapeAttr(href)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+}
+
+/**
+ * Builds a handout's header: the title and a line of small print under it
+ * (both escaped). The Mod's icon is the handout's journal avatar, which Roll20
+ * shows above the notes and in the Journal list, so the header does not
+ * repeat it.
+ *
+ * @param {string} title Title text.
+ * @param {string} subtitle Small print.
+ * @returns {string} HTML.
+ */
+export function handoutHeader(title, subtitle) {
+  return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+}
+
+/**
  * Builds the Help handout HTML.
  *
  * @param {string} locale Locale code.
@@ -145,17 +175,14 @@ export function buildHelpHtml(locale, command) {
     escapeHtml(t(`settings.${key}.desc`, lang)),
   ]);
   const locales = LOCALE_DEFINITIONS.map((locale) => [
-    `${buildLocaleFlag(locale)}${code(locale.code)}`,
+    buildLocaleButton(locale, lang, command),
     escapeHtml(locale.name),
     escapeHtml(locale.nativeName || locale.name),
   ]);
   const { original, maintainer } = AUTHOR_LINKS;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✥ ${SCRIPT_NAME} ✥</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `<p style="${STYLE.p}">${h('overview.body')}</p>`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
     ${section('concentrating', list(raw('concentrating.points')))}
@@ -166,7 +193,7 @@ export function buildHelpHtml(locale, command) {
     ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
     ${section('upgrading', list(raw('upgrading.points')))}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.patreon, 'Patreon')}</p>
@@ -197,10 +224,7 @@ export function buildDeckHtml(locale, command) {
     `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✥ ${SCRIPT_NAME} ✥</h1>
-      <p style="${STYLE.subtitle}">${escapeHtml(tr('deck.subtitle'))} • v${SCRIPT_VERSION}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}
     ${group('deck.selected', 'deck.selectedDesc', [btn('concentrate', q('prompts.spell')), btn('toggle', ''), btn('end', 'end', true)])}
     ${group('deck.table', 'deck.tableDesc', [btn('status', 'status'), btn('advantageMenu', 'advantage-menu')])}
     ${group('deck.tools', 'deck.toolsDesc', [btn('menu', 'menu', true), btn('help', 'help', true), btn('journal', 'journal', true)])}

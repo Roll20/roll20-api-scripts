@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Koncentrationen är klar.',
     menu: 'Koncentrationsinställningar',
     help: 'Koncentrationskommandon',
     status: 'Vem koncentrerar sig',
@@ -10,12 +9,18 @@ const TRANSLATION = {
     save: 'Koncentration Spara',
     check: 'Koncentrationskontroll',
   },
+  welcome: {
+    body: 'Concentration {version} är redo. Börja med att markera en besvärjares token och skriv {command} med valfritt besvärjelsenamn. Menyn har inställningarna.',
+  },
+  ready: {
+    body: 'Concentration {version} är redo.',
+    hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+  },
   messages: {
     migrated:
       'Uppgraderad från version 1.0. Dina inställningar och fördelar behölls, och dina gamla makron fungerar fortfarande.',
     reconciled:
       'Kom ikapp kartan: koncentrerade tokens hittades {added}, gamla poster borttagna {dropped}.',
-    readyHint: 'Skriv {command} för inställningarna, eller öppna handouten för kommandodäck.',
     settingChanged: '{setting} är nu {value}.',
     confirmReset:
       'Vill du återställa alla inställningar till standardinställningarna och rensa fördelarlistan? Koncentrationsmarkörer på kartan stannar.',
@@ -74,6 +79,8 @@ const TRANSLATION = {
     concentrate: 'Koncentrera dig på…',
     toggle: 'Växla',
     journal: 'Bygg om åhörarkopior',
+    deck: 'Kommandopanel',
+    hideReady: 'Dölj vid laddning',
   },
   prompts: {
     spell: 'Stava',
@@ -142,6 +149,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'Supportläge',
       desc: 'Hur mycket Debug Mode skriver: Grundläggande (kort) eller Detaljerad.',
+    },
+    showReadyMessage: {
+      label: 'Visa klar-meddelandet vid laddning',
+      desc: 'Viskar ett kort kort med knapparna Meny, Hjälp och Status till SL varje gång API-sandlådan startar.',
     },
   },
   help: {
@@ -281,6 +292,7 @@ const TRANSLATION = {
       colCode: 'Koda',
       colName: 'Språk',
       colNative: 'Inhemskt namn',
+      switch: 'Klicka på en kod för att byta till det språket.',
     },
     credits: {
       heading: 'Krediter',

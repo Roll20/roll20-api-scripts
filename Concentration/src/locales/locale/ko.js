@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: '집중이 준비되었습니다.',
     menu: '농도 설정',
     help: '집중 명령',
     status: '누가 집중하고 있는가',
@@ -10,12 +9,18 @@ const TRANSLATION = {
     save: '집중저장',
     check: '집중력체크',
   },
+  welcome: {
+    body: 'Concentration {version} 준비 완료. 시작하려면 시전자의 토큰을 선택하고 아무 주문 이름과 함께 {command}을(를) 입력하세요. 설정은 메뉴에 있습니다.',
+  },
+  ready: {
+    body: 'Concentration {version} 준비 완료.',
+    hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
+  },
   messages: {
     migrated:
       '버전 1.0에서 업그레이드되었습니다. 귀하의 설정과 이점 목록은 그대로 유지되었으며 이전 매크로도 여전히 작동합니다.',
     reconciled:
       '지도를 따라잡았습니다. 집중 토큰이 {added}에서 발견되었으며, 이전 항목이 {dropped}에서 제거되었습니다.',
-    readyHint: '설정에 {command}을 입력하거나 Command Deck 유인물을 엽니다.',
     settingChanged: '{setting}은(는) 이제 {value}입니다.',
     confirmReset:
       '모든 설정을 기본값으로 되돌리고 이점 목록을 삭제하시겠습니까? 지도의 집중 표시가 유지됩니다.',
@@ -72,6 +77,8 @@ const TRANSLATION = {
     concentrate: '집중하다…',
     toggle: '비녀장',
     journal: '유인물 다시 작성',
+    deck: '명령 데크',
+    hideReady: '불러올 때 숨기기',
   },
   prompts: {
     spell: '주문',
@@ -140,6 +147,10 @@ const TRANSLATION = {
     support_mode: {
       label: '지원 모드',
       desc: '디버그 모드에서 쓰는 양: 기본(간단) 또는 상세.',
+    },
+    showReadyMessage: {
+      label: '불러올 때 준비 메시지 표시',
+      desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 상태 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
     },
   },
   help: {
@@ -278,6 +289,7 @@ const TRANSLATION = {
       colCode: '암호',
       colName: '언어',
       colNative: '본명',
+      switch: '코드를 클릭하면 그 언어로 바뀝니다.',
     },
     credits: {
       heading: '크레딧',

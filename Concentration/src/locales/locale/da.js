@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Koncentrationen er klar.',
     menu: 'Koncentrationsindstillinger',
     help: 'Koncentrationskommandoer',
     status: 'Hvem koncentrerer sig',
@@ -10,12 +9,18 @@ const TRANSLATION = {
     save: 'Koncentration Gem',
     check: 'Kontrol af koncentration',
   },
+  welcome: {
+    body: 'Concentration {version} er klar. Vælg en besværgers token, og skriv {command} med et hvilket som helst besværgelsesnavn for at begynde. Menuen har indstillingerne.',
+  },
+  ready: {
+    body: 'Concentration {version} er klar.',
+    hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+  },
   messages: {
     migrated:
       'Opgraderet fra version 1.0. Dine indstillinger og fordelsliste blev bevaret, og dine gamle makroer fungerer stadig.',
     reconciled:
       'Indhentet kortet: Koncentrerende tokens fundet {added}, gamle poster fjernet {dropped}.',
-    readyHint: 'Skriv {command} for indstillingerne, eller åbn Command Deck-uddelingskopien.',
     settingChanged: '{setting} er nu {value}.',
     confirmReset:
       'Vil du sætte alle indstillinger tilbage til deres standard og rydde fordelslisten? Koncentrationsmarkører på kortet bliver.',
@@ -74,6 +79,8 @@ const TRANSLATION = {
     concentrate: 'Koncentrer dig om…',
     toggle: 'Skift',
     journal: 'Genopbyg uddelingsark',
+    deck: 'Kommandopanel',
+    hideReady: 'Skjul ved indlæsning',
   },
   prompts: {
     spell: 'Fortryllelse',
@@ -142,6 +149,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'Supporttilstand',
       desc: 'Hvor meget Debug Mode skriver: Grundlæggende (kort) eller Detaljeret.',
+    },
+    showReadyMessage: {
+      label: 'Vis klar-beskeden ved indlæsning',
+      desc: 'Hvisk et kort kort med knapperne Menu, Hjælp og Status til SL, hver gang API-sandkassen starter.',
     },
   },
   help: {
@@ -281,6 +292,7 @@ const TRANSLATION = {
       colCode: 'Kode',
       colName: 'Sprog',
       colNative: 'Indfødt navn',
+      switch: 'Klik på en kode for at skifte til det sprog.',
     },
     credits: {
       heading: 'Credits',

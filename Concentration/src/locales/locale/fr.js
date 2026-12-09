@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'La concentration est prête.',
     menu: 'Paramètres de concentration',
     help: 'Commandes de concentration',
     status: 'Qui se concentre',
@@ -10,12 +9,18 @@ const TRANSLATION = {
     save: 'Économie de concentration',
     check: 'Vérification des concentrations',
   },
+  welcome: {
+    body: 'Concentration {version} est prêt. Pour commencer, sélectionnez le jeton d’un lanceur de sorts et tapez {command} avec n’importe quel nom de sort. Le menu contient les paramètres.',
+  },
+  ready: {
+    body: 'Concentration {version} est prêt.',
+    hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Paramètres.",
+  },
   messages: {
     migrated:
       "Mis à jour à partir de la version 1.0. Vos paramètres et votre liste d'avantages ont été conservés et vos anciennes macros fonctionnent toujours.",
     reconciled:
       'Rattrapé par la carte : jetons de concentration trouvés {added}, anciennes entrées supprimées {dropped}.',
-    readyHint: 'Tapez {command} pour les paramètres ou ouvrez le document Command Deck.',
     settingChanged: '{setting} est désormais {value}.',
     confirmReset:
       'Remettre chaque paramètre à sa valeur par défaut et effacer la liste des avantages ? Les marqueurs de concentration restent sur la carte.',
@@ -74,6 +79,8 @@ const TRANSLATION = {
     concentrate: 'Concentrez-vous sur…',
     toggle: 'Basculer',
     journal: 'Reconstruire les documents',
+    deck: 'Panneau de commandes',
+    hideReady: 'Masquer au chargement',
   },
   prompts: {
     spell: 'Épeler',
@@ -142,6 +149,10 @@ const TRANSLATION = {
     support_mode: {
       label: "Mode d'assistance",
       desc: "Combien d'écritures en mode débogage : basique (court) ou détaillé.",
+    },
+    showReadyMessage: {
+      label: 'Afficher le message « prêt » au chargement',
+      desc: 'Chuchote au MJ une courte carte avec les boutons Menu, Aide et Statut à chaque démarrage du bac à sable de l’API.',
     },
   },
   help: {
@@ -283,6 +294,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Langue',
       colNative: 'Nom natif',
+      switch: 'Cliquez sur un code pour passer à cette langue.',
     },
     credits: {
       heading: 'Crédits',

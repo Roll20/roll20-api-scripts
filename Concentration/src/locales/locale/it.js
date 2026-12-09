@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'La concentrazione è pronta.',
     menu: 'Impostazioni di concentrazione',
     help: 'Comandi di concentrazione',
     status: 'Chi si sta concentrando',
@@ -10,12 +9,18 @@ const TRANSLATION = {
     save: 'Salvataggio della concentrazione',
     check: 'Controllo della concentrazione',
   },
+  welcome: {
+    body: 'Concentration {version} è pronto. Per iniziare, seleziona la pedina di un incantatore e scrivi {command} con il nome di un incantesimo qualsiasi. Il menu contiene le impostazioni.',
+  },
+  ready: {
+    body: 'Concentration {version} è pronto.',
+    hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+  },
   messages: {
     migrated:
       "Aggiornato dalla versione 1.0. Le tue impostazioni e l'elenco dei vantaggi sono stati mantenuti e le tue vecchie macro funzionano ancora.",
     reconciled:
       'Intrappolato nella mappa: concentrazione dei gettoni trovati {added}, vecchie voci rimosse {dropped}.',
-    readyHint: 'Digita {command} per le impostazioni o apri il volantino del mazzo di comandi.',
     settingChanged: '{setting} ora è {value}.',
     confirmReset:
       "Riportare tutte le impostazioni ai valori predefiniti e cancellare l'elenco dei vantaggi? Gli indicatori di concentrazione sulla mappa rimangono.",
@@ -74,6 +79,8 @@ const TRANSLATION = {
     concentrate: 'Concentrati su…',
     toggle: 'Attiva/disattiva',
     journal: 'Ricostruisci le dispense',
+    deck: 'Pannello comandi',
+    hideReady: 'Nascondi al caricamento',
   },
   prompts: {
     spell: 'Sillabare',
@@ -142,6 +149,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'Modalità di supporto',
       desc: 'Quanto scrive la modalità Debug: Base (breve) o Dettagliata.',
+    },
+    showReadyMessage: {
+      label: 'Mostra il messaggio di pronto al caricamento',
+      desc: 'Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Stato ogni volta che parte la sandbox dell’API.',
     },
   },
   help: {
@@ -283,6 +294,7 @@ const TRANSLATION = {
       colCode: 'Codice',
       colName: 'Lingua',
       colNative: 'Nome nativo',
+      switch: 'Fai clic su un codice per passare a quella lingua.',
     },
     credits: {
       heading: 'Crediti',

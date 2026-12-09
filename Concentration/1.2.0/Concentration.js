@@ -5,7 +5,7 @@
  * Name: Concentration
  * Script: Concentration.js
  * Version: 1.2.0
- * Built: 2026-12-09T08:32:27.944Z
+ * Built: 2026-12-09T08:51:43.505Z
  */
 const ConcentrationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ConcentrationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Concentration';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T08:32:27.944Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T08:51:43.505Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -68,6 +68,8 @@ const ConcentrationMod = (() => {
     bonus_attribute: 'constitution_save_mod',
     debug: false,
     support_mode: 'basic',
+    // House pattern: the ready card at each sandbox start is off by default.
+    showReadyMessage: false,
   };
 
   // Settings that take true or false.
@@ -77,6 +79,7 @@ const ConcentrationMod = (() => {
     'show_roll_button',
     'end_at_zero',
     'debug',
+    'showReadyMessage',
   ];
 
   // Settings the GM can change on the Mod's page in the API Scripts screen.
@@ -90,7 +93,11 @@ const ConcentrationMod = (() => {
     'auto_roll_save',
     'end_at_zero',
     'bonus_attribute',
+    'showReadyMessage',
   ];
+
+  // One-Click checkboxes: Roll20 sends an unticked box as an empty string.
+  const CHECKBOX_USEROPTIONS = new Set(['showReadyMessage']);
 
   // Rules for concentration saves: DC 10 or half the damage, up to DC 30.
   const MIN_SAVE_DC = 10;
@@ -186,19 +193,20 @@ const ConcentrationMod = (() => {
     ['help', 'help'],
   ];
 
-  // Colour palette for chat cards and handouts.
-  const COLOR_HEADER_BG = '#1d2a3a';
-  const COLOR_HEADER_TEXT = '#e6edf5';
-  const COLOR_CARD_BG_TOP = '#26394f';
-  const COLOR_CARD_BG_BOTTOM = '#17222f';
-  const COLOR_BORDER = '#3a5573';
-  const COLOR_TEXT = '#e2e8f0';
-  const COLOR_MUTED = '#9aabbd';
+  // Colour palette for chat cards and handouts: the dark slate shared by
+  // MidNiteShadow7's Mods, with Concentration's own amber accent and blue button.
+  const COLOR_HEADER_BG = '#1e2733';
+  const COLOR_HEADER_TEXT = '#eef3f8';
+  const COLOR_CARD_BG_TOP = '#33414f';
+  const COLOR_CARD_BG_BOTTOM = '#19212b';
+  const COLOR_BORDER = '#4f6276';
+  const COLOR_TEXT = '#e7edf3';
+  const COLOR_MUTED = '#a7b5c3';
   const COLOR_ACCENT = '#f6ae2d';
   const COLOR_BUTTON_BG = '#33658a';
   const COLOR_BUTTON_TEXT = '#ffffff';
-  const COLOR_BUTTON_ALT_BG = '#24384d';
-  const COLOR_BUTTON_ALT_BORDER = '#4a6a8c';
+  const COLOR_BUTTON_ALT_BG = '#26303c';
+  const COLOR_BUTTON_ALT_BORDER = '#5d7186';
   const COLOR_SUCCESS = '#4ade80';
   const COLOR_FAILURE = '#f87171';
   const COLOR_WARNING_BG = '#fef3c7';
@@ -471,15 +479,37 @@ const ConcentrationMod = (() => {
 
   const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message: a small box with its own background and text colour,
+  // so it reads the same in Roll20's light and dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
+  // How a button sits in a line of text, and how it fills a cell of a button grid.
+  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
     `color:${COLOR_BUTTON_TEXT}`,
+    // Same width of border as the secondary button, so both are the same height.
+    `border:1px solid ${COLOR_BUTTON_BG}`,
     'padding:2px 7px',
     'border-radius:3px',
     'text-decoration:none',
     'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
+    BUTTON_INLINE_LAYOUT,
   ].join(';');
 
   const BUTTON_SECONDARY_STYLE = [
@@ -490,18 +520,23 @@ const ConcentrationMod = (() => {
     'border-radius:3px',
     'text-decoration:none',
     'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
+    BUTTON_INLINE_LAYOUT,
   ].join(';');
 
+  // Matches the section headings of the Command Deck handout.
   const SECTION_LABEL_STYLE = [
-    `color:${COLOR_MUTED}`,
-    'font-size:0.8em',
-    'text-transform:uppercase',
-    'letter-spacing:0.08em',
-    'margin-top:4px',
-    'margin-bottom:2px',
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_ACCENT}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'padding:2px 8px',
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'letter-spacing:0.05em',
+    'margin:8px 0 3px 0',
   ].join(';');
+
+  // Small print at the foot of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
 
   const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
 
@@ -570,15 +605,82 @@ const ConcentrationMod = (() => {
    * @returns {string} HTML string.
    */
   function buildCard(title, body, subtitle = '', dirStyle = '') {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
     const sub = subtitle
       ? `<br><span style="${CHAT_SUBTITLE_STYLE}">${escapeHtml(subtitle)}</span>`
       : '';
+    const contentStyle = dirStyle ? CHAT_CONTENT_STYLE + ';' + dirStyle : CHAT_CONTENT_STYLE;
     return [
       `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}${sub}</div>`,
-      `<div style="${CHAT_CONTENT_STYLE}${dirStyle ? `;${dirStyle}` : ''}">${body}</div>`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}${sub}</div>`,
+      `<div style="${contentStyle}">${body}</div>`,
       '</div>',
     ].join('');
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours, for a line
+   * that does not need a whole card.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} [extraStyle=''] More CSS, such as a text direction.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html, extraStyle = '') {
+    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+    return `<div style="${style}">${html}</div>`;
+  }
+
+  /**
+   * Whispers a one-line message to a player, or to every GM when no player is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} html Trusted HTML.
+   * @param {string} [extraStyle=''] More CSS.
+   * @returns {void}
+   */
+  function whisperLine(playerId, html, extraStyle = '') {
+    sendTo(playerTarget(playerId), buildLine(html, extraStyle));
+  }
+
+  /**
+   * Lays buttons out in equal columns, each button filling its cell. A button
+   * left over on the last row takes the whole row.
+   *
+   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const width = Math.floor(100 / columns);
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
+      const cellWidth = span ? 100 : width;
+      const cells = row.map(
+        (button) =>
+          `<td${span} style="width:${cellWidth}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
+      );
+      rows.push('<tr>' + cells.join('') + '</tr>');
+    }
+    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
   }
 
   /**
@@ -703,7 +805,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$n = {
     titles: {
-      ready: 'Konsentrasie is gereed.',
       menu: 'Konsentrasie-instellings',
       help: 'Konsentrasie opdragte',
       status: 'Wie konsentreer',
@@ -713,12 +814,18 @@ const ConcentrationMod = (() => {
       save: 'Konsentrasie Stoor',
       check: 'Konsentrasiekontrole',
     },
+    welcome: {
+      body: 'Concentration {version} is gereed. Kies om te begin ’n towenaar se teken en tik {command} met enige towerspreuknaam. Die kieslys het die instellings.',
+    },
+    ready: {
+      body: 'Concentration {version} is gereed.',
+      hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+    },
     messages: {
       migrated:
         "Opgegradeer vanaf weergawe 1.0. Jou instellings en voordelelys is gehou, en jou ou makro's werk steeds.",
       reconciled:
         'Opgevang met die kaart: konsentreer-tokens gevind {added}, ou inskrywings is verwyder {dropped}.',
-      readyHint: 'Tik {command} vir die instellings, of maak die Command Deck-uitdeelstuk oop.',
       settingChanged: '{setting} is nou {value}.',
       confirmReset:
         'Stel elke instelling terug na sy verstek en maak die voordeellys skoon? Konsentrasiemerkers op die kaart bly.',
@@ -772,10 +879,12 @@ const ConcentrationMod = (() => {
       reset: 'Stel terug',
       confirmReset: 'Stel instellings terug',
       end: 'Einde',
-      menu: 'Spyskaart',
+      menu: 'Kieslys',
       concentrate: 'Konsentreer op...',
       toggle: 'Wissel',
       journal: 'Herbou uitdeelstukke',
+      deck: 'Opdragpaneel',
+      hideReady: 'Versteek by laai',
     },
     prompts: {
       spell: 'Spel',
@@ -844,6 +953,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Ondersteuningsmodus',
         desc: 'Hoeveel Debug Mode skryf: Basies (kort) of Gedetailleerd.',
+      },
+      showReadyMessage: {
+        label: 'Wys die gereed-boodskap by laai',
+        desc: 'Fluister die SL ’n kort kaart met Kieslys-, Hulp- en Status-knoppies elke keer as die API-sandput begin.',
       },
     },
     help: {
@@ -984,6 +1097,7 @@ const ConcentrationMod = (() => {
         colCode: 'Kode',
         colName: 'Taal',
         colNative: 'Inheemse naam',
+        switch: "Klik op 'n kode om na daardie taal oor te skakel.",
       },
       credits: {
         heading: 'Krediete',
@@ -997,7 +1111,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$m = {
     titles: {
-      ready: 'La concentració està a punt.',
       menu: 'Configuració de concentració',
       help: 'Ordres de concentració',
       status: 'Qui es concentra',
@@ -1007,12 +1120,18 @@ const ConcentrationMod = (() => {
       save: 'Estalvi de concentració',
       check: 'Control de concentració',
     },
+    welcome: {
+      body: 'Concentration {version} està a punt. Per començar, selecciona el testimoni d’un llançador i escriu {command} amb qualsevol nom d’encanteri. El menú té la configuració.',
+    },
+    ready: {
+      body: 'Concentration {version} està a punt.',
+      hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
+    },
     messages: {
       migrated:
         "Actualitzat des de la versió 1.0. La vostra configuració i la vostra llista d'avantatges es van mantenir i les vostres macros antigues encara funcionen.",
       reconciled:
         "S'han posat al dia amb el mapa: s'han trobat fitxes de concentració {added}, s'han eliminat entrades antigues {dropped}.",
-      readyHint: 'Escriviu {command} per a la configuració o obriu el fullet de comandaments.',
       settingChanged: '{setting} és ara {value}.',
       confirmReset:
         "Voleu tornar cada paràmetre al seu valor predeterminat i esborrar la llista d'avantatges? Els marcadors de concentració queden al mapa.",
@@ -1071,6 +1190,8 @@ const ConcentrationMod = (() => {
       concentrate: "Concentra't en…",
       toggle: 'Commuta',
       journal: 'Reconstrueix els fullets',
+      deck: 'Tauler d’ordres',
+      hideReady: 'Amaga en carregar',
     },
     prompts: {
       spell: 'Encanteri',
@@ -1139,6 +1260,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Mode de suport',
         desc: 'Quant escriu el mode de depuració: bàsic (curt) o detallat.',
+      },
+      showReadyMessage: {
+        label: 'Mostra el missatge de preparat en carregar',
+        desc: 'Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Estat cada vegada que s’inicia el sandbox de l’API.',
       },
     },
     help: {
@@ -1280,6 +1405,7 @@ const ConcentrationMod = (() => {
         colCode: 'Codi',
         colName: 'Llengua',
         colNative: 'Nom nadiu',
+        switch: 'Fes clic en un codi per canviar a aquella llengua.',
       },
       credits: {
         heading: 'Crèdits',
@@ -1293,7 +1419,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$l = {
     titles: {
-      ready: '濃度準備好了。',
       menu: '濃度設定',
       help: '集中命令',
       status: '誰在集中精力',
@@ -1303,10 +1428,16 @@ const ConcentrationMod = (() => {
       save: '集中保存',
       check: '濃度檢查',
     },
+    welcome: {
+      body: 'Concentration {version} 已就緒。開始時，請選取施法者的代幣，並輸入 {command} 加上任一法術名稱。設定位於選單中。',
+    },
+    ready: {
+      body: 'Concentration {version} 已就緒。',
+      hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
+    },
     messages: {
       migrated: '從1.0版本升級。您的設定和優勢清單已保留，並且您的舊巨集仍然有效。',
       reconciled: '趕上地圖：找到 {added} 集中標記，刪除舊條目 {dropped}。',
-      readyHint: '輸入 {command} 進行設置，或開啟 Command Deck 講義。',
       settingChanged: '{setting} 現在是 {value}。',
       confirmReset: '將所有設定恢復為預設值並清除優勢清單？地图上的集中标记保持不变。',
       reset: '設定恢復為預設值。',
@@ -1352,7 +1483,7 @@ const ConcentrationMod = (() => {
     buttons: {
       roll: '卷',
       advantage: '優勢',
-      status: '地位',
+      status: '狀態',
       advantageMenu: '優勢選單',
       help: '幫助',
       reset: '重置',
@@ -1362,6 +1493,8 @@ const ConcentrationMod = (() => {
       concentrate: '專注於…',
       toggle: '切換',
       journal: '重建講義',
+      deck: '指令面板',
+      hideReady: '載入時隱藏',
     },
     prompts: {
       spell: '拼字',
@@ -1430,6 +1563,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: '支持方式',
         desc: '調試模式寫入多少：基本（簡短）或詳細。',
+      },
+      showReadyMessage: {
+        label: '載入時顯示就緒訊息',
+        desc: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和狀態按鈕的簡短卡片。',
       },
     },
     help: {
@@ -1565,6 +1702,7 @@ const ConcentrationMod = (() => {
         colCode: '程式碼',
         colName: '語言',
         colNative: '原生名',
+        switch: '點選代碼即可切換到該語言。',
       },
       credits: {
         heading: '製作人員',
@@ -1578,7 +1716,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$k = {
     titles: {
-      ready: 'Soustředění je připraveno.',
       menu: 'Nastavení koncentrace',
       help: 'Příkazy koncentrace',
       status: 'Kdo se soustředí',
@@ -1588,12 +1725,18 @@ const ConcentrationMod = (() => {
       save: 'Koncentrace Uložit',
       check: 'Kontrola koncentrace',
     },
+    welcome: {
+      body: 'Concentration {version} je připraven. Začněte tak, že vyberete žeton sesilatele a napíšete {command} s názvem libovolného kouzla. Nastavení najdete v nabídce.',
+    },
+    ready: {
+      body: 'Concentration {version} je připraven.',
+      hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+    },
     messages: {
       migrated:
         'Upgradováno z verze 1.0. Vaše nastavení a seznam výhod byly zachovány a vaše stará makra stále fungují.',
       reconciled:
         'Dohozeno s mapou: nalezeny koncentrační tokeny {added}, staré záznamy odstraněny {dropped}.',
-      readyHint: 'Zadejte {command} pro nastavení nebo otevřete leták Command Deck.',
       settingChanged: '{setting} je nyní {value}.',
       confirmReset:
         'Vrátit všechna nastavení zpět na výchozí hodnoty a vymazat seznam výhod? Značky koncentrace na mapě zůstávají.',
@@ -1641,7 +1784,7 @@ const ConcentrationMod = (() => {
     buttons: {
       roll: 'Role',
       advantage: 'Výhoda',
-      status: 'Postavení',
+      status: 'Stav',
       advantageMenu: 'Nabídka výhod',
       help: 'Pomoc',
       reset: 'Resetovat',
@@ -1651,6 +1794,8 @@ const ConcentrationMod = (() => {
       concentrate: 'Soustřeďte se na…',
       toggle: 'Přepnout',
       journal: 'Znovu sestavit podklady',
+      deck: 'Panel příkazů',
+      hideReady: 'Skrýt při načtení',
     },
     prompts: {
       spell: 'Kouzlo',
@@ -1719,6 +1864,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Režim podpory',
         desc: 'Kolik režim ladění zapisuje: Základní (krátký) nebo Podrobný.',
+      },
+      showReadyMessage: {
+        label: 'Zobrazit zprávu o připravenosti při načtení',
+        desc: 'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Menu, Nápověda a Stav.',
       },
     },
     help: {
@@ -1857,6 +2006,7 @@ const ConcentrationMod = (() => {
         colCode: 'Kód',
         colName: 'Jazyk',
         colNative: 'Rodné jméno',
+        switch: 'Kliknutím na kód přepnete na daný jazyk.',
       },
       credits: {
         heading: 'Kredity',
@@ -1870,7 +2020,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$j = {
     titles: {
-      ready: 'Koncentrationen er klar.',
       menu: 'Koncentrationsindstillinger',
       help: 'Koncentrationskommandoer',
       status: 'Hvem koncentrerer sig',
@@ -1880,12 +2029,18 @@ const ConcentrationMod = (() => {
       save: 'Koncentration Gem',
       check: 'Kontrol af koncentration',
     },
+    welcome: {
+      body: 'Concentration {version} er klar. Vælg en besværgers token, og skriv {command} med et hvilket som helst besværgelsesnavn for at begynde. Menuen har indstillingerne.',
+    },
+    ready: {
+      body: 'Concentration {version} er klar.',
+      hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+    },
     messages: {
       migrated:
         'Opgraderet fra version 1.0. Dine indstillinger og fordelsliste blev bevaret, og dine gamle makroer fungerer stadig.',
       reconciled:
         'Indhentet kortet: Koncentrerende tokens fundet {added}, gamle poster fjernet {dropped}.',
-      readyHint: 'Skriv {command} for indstillingerne, eller åbn Command Deck-uddelingskopien.',
       settingChanged: '{setting} er nu {value}.',
       confirmReset:
         'Vil du sætte alle indstillinger tilbage til deres standard og rydde fordelslisten? Koncentrationsmarkører på kortet bliver.',
@@ -1945,6 +2100,8 @@ const ConcentrationMod = (() => {
       concentrate: 'Koncentrer dig om…',
       toggle: 'Skift',
       journal: 'Genopbyg uddelingsark',
+      deck: 'Kommandopanel',
+      hideReady: 'Skjul ved indlæsning',
     },
     prompts: {
       spell: 'Fortryllelse',
@@ -2013,6 +2170,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Supporttilstand',
         desc: 'Hvor meget Debug Mode skriver: Grundlæggende (kort) eller Detaljeret.',
+      },
+      showReadyMessage: {
+        label: 'Vis klar-beskeden ved indlæsning',
+        desc: 'Hvisk et kort kort med knapperne Menu, Hjælp og Status til SL, hver gang API-sandkassen starter.',
       },
     },
     help: {
@@ -2152,6 +2313,7 @@ const ConcentrationMod = (() => {
         colCode: 'Kode',
         colName: 'Sprog',
         colNative: 'Indfødt navn',
+        switch: 'Klik på en kode for at skifte til det sprog.',
       },
       credits: {
         heading: 'Credits',
@@ -2165,7 +2327,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$i = {
     titles: {
-      ready: 'Concentratie is klaar.',
       menu: 'Concentratie-instellingen',
       help: "Concentratie commando's",
       status: 'Wie concentreert zich',
@@ -2175,12 +2336,18 @@ const ConcentrationMod = (() => {
       save: 'Concentratie Opslaan',
       check: 'Concentratiecontrole',
     },
+    welcome: {
+      body: 'Concentration {version} is klaar. Selecteer om te beginnen het token van een spreukwerper en typ {command} met een willekeurige spreuknaam. Het menu bevat de instellingen.',
+    },
+    ready: {
+      body: 'Concentration {version} is klaar.',
+      hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+    },
     messages: {
       migrated:
         "Geüpgraded vanaf versie 1.0. Je instellingen en voordelenlijst zijn behouden en je oude macro's werken nog steeds.",
       reconciled:
         'Op de hoogte van de kaart: geconcentreerde tokens gevonden {added}, oude vermeldingen verwijderd {dropped}.',
-      readyHint: 'Typ {command} voor de instellingen, of open de Command Deck-handout.',
       settingChanged: '{setting} is nu {value}.',
       confirmReset:
         'Elke instelling terugzetten naar de standaardwaarde en de voordelenlijst wissen? Concentratiemarkeringen op de kaart blijven staan.',
@@ -2239,6 +2406,8 @@ const ConcentrationMod = (() => {
       concentrate: 'Concentreer je op…',
       toggle: 'Schakelaar',
       journal: 'Hand-outs opnieuw opbouwen',
+      deck: 'Commandopaneel',
+      hideReady: 'Verbergen bij laden',
     },
     prompts: {
       spell: 'Spellen',
@@ -2307,6 +2476,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Ondersteuningsmodus',
         desc: 'Hoeveel Debug-modus schrijft: Basis (kort) of Gedetailleerd.',
+      },
+      showReadyMessage: {
+        label: 'Klaar-bericht tonen bij laden',
+        desc: 'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Status.',
       },
     },
     help: {
@@ -2448,6 +2621,7 @@ const ConcentrationMod = (() => {
         colCode: 'Code',
         colName: 'Taal',
         colNative: 'Inheemse naam',
+        switch: 'Klik op een code om naar die taal over te schakelen.',
       },
       credits: {
         heading: 'Kredieten',
@@ -2461,7 +2635,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$h = {
     titles: {
-      ready: 'Concentration is ready.',
       menu: 'Concentration Settings',
       help: 'Concentration Commands',
       status: 'Who Is Concentrating',
@@ -2471,12 +2644,18 @@ const ConcentrationMod = (() => {
       save: 'Concentration Save',
       check: 'Concentration Check',
     },
+    welcome: {
+      body: 'Concentration {version} is ready. To start, select a caster’s token and type {command} with any spell name. The menu has the settings.',
+    },
+    ready: {
+      body: 'Concentration {version} is ready.',
+      hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
+    },
     messages: {
       migrated:
         'Upgraded from version 1.0. Your settings and advantage list were kept, and your old macros still work.',
       reconciled:
         'Caught up with the map: concentrating tokens found {added}, old entries removed {dropped}.',
-      readyHint: 'Type {command} for the settings, or open the Command Deck handout.',
       settingChanged: '{setting} is now {value}.',
       confirmReset:
         'Put every setting back to its default and clear the advantage list? Concentration markers on the map stay.',
@@ -2533,6 +2712,8 @@ const ConcentrationMod = (() => {
       concentrate: 'Concentrate on…',
       toggle: 'Toggle',
       journal: 'Rebuild Handouts',
+      deck: 'Command Deck',
+      hideReady: 'Hide at load',
     },
     prompts: {
       spell: 'Spell',
@@ -2601,6 +2782,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Support Mode',
         desc: 'How much Debug Mode writes: Basic (short) or Detailed.',
+      },
+      showReadyMessage: {
+        label: 'Show the ready message at load',
+        desc: 'Whisper the GM a short card with Menu, Help and Status buttons each time the API sandbox starts.',
       },
     },
     help: {
@@ -2739,6 +2924,7 @@ const ConcentrationMod = (() => {
         colCode: 'Code',
         colName: 'Language',
         colNative: 'Native name',
+        switch: 'Click a code to switch to that language.',
       },
       credits: {
         heading: 'Credits',
@@ -2752,7 +2938,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$g = {
     titles: {
-      ready: 'Keskittyminen on valmis.',
       menu: 'Keskittymisasetukset',
       help: 'Keskittymiskomennot',
       status: 'Kuka keskittyy',
@@ -2762,12 +2947,18 @@ const ConcentrationMod = (() => {
       save: 'Keskittyminen Tallenna',
       check: 'Pitoisuuden tarkistus',
     },
+    welcome: {
+      body: 'Concentration {version} on valmis. Aloita valitsemalla loitsijan pelimerkki ja kirjoittamalla {command} minkä tahansa loitsun nimellä. Asetukset löytyvät valikosta.',
+    },
+    ready: {
+      body: 'Concentration {version} on valmis.',
+      hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+    },
     messages: {
       migrated:
         'Päivitetty versiosta 1.0. Asetuksesi ja etuluettelosi säilytettiin, ja vanhat makrosi toimivat edelleen.',
       reconciled:
         'Kartan perässä: keskitettyjä tokeneja löydetty {added}, vanhat merkinnät poistettu {dropped}.',
-      readyHint: 'Kirjoita asetukset {command} tai avaa Command Deck -moniste.',
       settingChanged: '{setting} on nyt {value}.',
       confirmReset:
         'Haluatko palauttaa kaikki asetukset oletusarvoihinsa ja tyhjentää etuluettelon? Keskittymismerkit kartalla pysyvät.',
@@ -2826,6 +3017,8 @@ const ConcentrationMod = (() => {
       concentrate: 'Keskity…',
       toggle: 'Vaihda',
       journal: 'Rakenna monisteet uudelleen',
+      deck: 'Komentopaneeli',
+      hideReady: 'Piilota latauksessa',
     },
     prompts: {
       spell: 'Spell',
@@ -2894,6 +3087,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Tukitila',
         desc: 'Kuinka paljon Debug Mode kirjoittaa: Perus (lyhyt) tai Yksityiskohtainen.',
+      },
+      showReadyMessage: {
+        label: 'Näytä valmis-viesti latauksessa',
+        desc: 'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Tila-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
       },
     },
     help: {
@@ -3033,6 +3230,7 @@ const ConcentrationMod = (() => {
         colCode: 'Koodi',
         colName: 'Kieli',
         colNative: 'Alkuperäinen nimi',
+        switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
       },
       credits: {
         heading: 'Krediitit',
@@ -3046,7 +3244,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$f = {
     titles: {
-      ready: 'La concentration est prête.',
       menu: 'Paramètres de concentration',
       help: 'Commandes de concentration',
       status: 'Qui se concentre',
@@ -3056,12 +3253,18 @@ const ConcentrationMod = (() => {
       save: 'Économie de concentration',
       check: 'Vérification des concentrations',
     },
+    welcome: {
+      body: 'Concentration {version} est prêt. Pour commencer, sélectionnez le jeton d’un lanceur de sorts et tapez {command} avec n’importe quel nom de sort. Le menu contient les paramètres.',
+    },
+    ready: {
+      body: 'Concentration {version} est prêt.',
+      hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Paramètres.",
+    },
     messages: {
       migrated:
         "Mis à jour à partir de la version 1.0. Vos paramètres et votre liste d'avantages ont été conservés et vos anciennes macros fonctionnent toujours.",
       reconciled:
         'Rattrapé par la carte : jetons de concentration trouvés {added}, anciennes entrées supprimées {dropped}.',
-      readyHint: 'Tapez {command} pour les paramètres ou ouvrez le document Command Deck.',
       settingChanged: '{setting} est désormais {value}.',
       confirmReset:
         'Remettre chaque paramètre à sa valeur par défaut et effacer la liste des avantages ? Les marqueurs de concentration restent sur la carte.',
@@ -3120,6 +3323,8 @@ const ConcentrationMod = (() => {
       concentrate: 'Concentrez-vous sur…',
       toggle: 'Basculer',
       journal: 'Reconstruire les documents',
+      deck: 'Panneau de commandes',
+      hideReady: 'Masquer au chargement',
     },
     prompts: {
       spell: 'Épeler',
@@ -3188,6 +3393,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: "Mode d'assistance",
         desc: "Combien d'écritures en mode débogage : basique (court) ou détaillé.",
+      },
+      showReadyMessage: {
+        label: 'Afficher le message « prêt » au chargement',
+        desc: 'Chuchote au MJ une courte carte avec les boutons Menu, Aide et Statut à chaque démarrage du bac à sable de l’API.',
       },
     },
     help: {
@@ -3329,6 +3538,7 @@ const ConcentrationMod = (() => {
         colCode: 'Code',
         colName: 'Langue',
         colNative: 'Nom natif',
+        switch: 'Cliquez sur un code pour passer à cette langue.',
       },
       credits: {
         heading: 'Crédits',
@@ -3342,23 +3552,27 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$e = {
     titles: {
-      ready: 'Konzentration ist fertig.',
       menu: 'Konzentrationseinstellungen',
       help: 'Konzentrationsbefehle',
       status: 'Wer konzentriert sich?',
       advantage: 'Vorteil durch Konzentrationseinsparungen',
       reset: 'Konzentration zurücksetzen',
       concentration: 'Konzentration',
-      save: 'Konzentration speichern',
+      save: 'Konzentrationsrettungswurf',
       check: 'Konzentrationskontrolle',
+    },
+    welcome: {
+      body: 'Concentration {version} ist bereit. Wähle zum Start den Spielstein eines Zaubernden und tippe {command} mit einem beliebigen Zaubernamen. Im Menü findest du die Einstellungen.',
+    },
+    ready: {
+      body: 'Concentration {version} ist bereit.',
+      hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
     },
     messages: {
       migrated:
         'Von Version 1.0 aktualisiert. Ihre Einstellungen und Vorteilsliste wurden beibehalten und Ihre alten Makros funktionieren weiterhin.',
       reconciled:
         'Habe die Karte eingeholt: Konzentrierte Token gefunden {added}, alte Einträge entfernt {dropped}.',
-      readyHint:
-        'Geben Sie {command} für die Einstellungen ein oder öffnen Sie das Command Deck-Handout.',
       settingChanged: '{setting} ist jetzt {value}.',
       confirmReset:
         'Alle Einstellungen auf die Standardeinstellungen zurücksetzen und die Vorteilsliste löschen? Konzentrationsmarkierungen auf der Karte bleiben erhalten.',
@@ -3414,13 +3628,15 @@ const ConcentrationMod = (() => {
       reset: 'Zurücksetzen',
       confirmReset: 'Einstellungen zurücksetzen',
       end: 'Ende',
-      menu: 'Speisekarte',
+      menu: 'Menü',
       concentrate: 'Konzentrieren Sie sich auf…',
       toggle: 'Umschalten',
       journal: 'Handouts neu erstellen',
+      deck: 'Befehlsdeck',
+      hideReady: 'Beim Laden ausblenden',
     },
     prompts: {
-      spell: 'Fluch',
+      spell: 'Zauber',
     },
     values: {
       on: 'An',
@@ -3486,6 +3702,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Support-Modus',
         desc: 'Wie viel Debug-Modus schreibt: Einfach (kurz) oder Ausführlich.',
+      },
+      showReadyMessage: {
+        label: 'Bereit-Meldung beim Laden zeigen',
+        desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Status.',
       },
     },
     help: {
@@ -3627,6 +3847,7 @@ const ConcentrationMod = (() => {
         colCode: 'Code',
         colName: 'Sprache',
         colNative: 'Einheimischer Name',
+        switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
       },
       credits: {
         heading: 'Credits',
@@ -3640,7 +3861,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$d = {
     titles: {
-      ready: 'Η συγκέντρωση είναι έτοιμη.',
       menu: 'Ρυθμίσεις συγκέντρωσης',
       help: 'Εντολές συγκέντρωσης',
       status: 'Ποιος Συγκεντρώνεται',
@@ -3650,12 +3870,18 @@ const ConcentrationMod = (() => {
       save: 'Εξοικονόμηση συγκέντρωσης',
       check: 'Έλεγχος συγκέντρωσης',
     },
+    welcome: {
+      body: 'Το Concentration {version} είναι έτοιμο. Για να ξεκινήσετε, επιλέξτε το πιόνι ενός ξορκιστή και πληκτρολογήστε {command} με οποιοδήποτε όνομα ξορκιού. Το μενού έχει τις ρυθμίσεις.',
+    },
+    ready: {
+      body: 'Το Concentration {version} είναι έτοιμο.',
+      hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
+    },
     messages: {
       migrated:
         'Αναβαθμίστηκε από την έκδοση 1.0. Οι ρυθμίσεις και η λίστα πλεονεκτημάτων σας διατηρήθηκαν και οι παλιές σας μακροεντολές εξακολουθούν να λειτουργούν.',
       reconciled:
         'Ενημέρωση με τον χάρτη: συγκέντρωση διακριτικών βρέθηκαν {added}, οι παλιές καταχωρίσεις καταργήθηκαν {dropped}.',
-      readyHint: 'Πληκτρολογήστε {command} για τις ρυθμίσεις ή ανοίξτε το φυλλάδιο Command Deck.',
       settingChanged: 'Το {setting} είναι πλέον {value}.',
       confirmReset:
         'Επαναφέρετε κάθε ρύθμιση στην προεπιλογή της και διαγράψτε τη λίστα πλεονεκτημάτων; Οι δείκτες συγκέντρωσης στον χάρτη παραμένουν.',
@@ -3714,6 +3940,8 @@ const ConcentrationMod = (() => {
       concentrate: 'Επικεντρωθείτε στο…',
       toggle: 'Μπαρέτα',
       journal: 'Ανοικοδόμηση φυλλαδίων',
+      deck: 'Πίνακας εντολών',
+      hideReady: 'Απόκρυψη κατά τη φόρτωση',
     },
     prompts: {
       spell: 'Σημαίνω',
@@ -3782,6 +4010,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Λειτουργία υποστήριξης',
         desc: 'Πόσο γράφει η λειτουργία εντοπισμού σφαλμάτων: Βασική (σύντομη) ή Λεπτομερής.',
+      },
+      showReadyMessage: {
+        label: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
+        desc: 'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Κατάσταση κάθε φορά που ξεκινά το sandbox του API.',
       },
     },
     help: {
@@ -3925,6 +4157,7 @@ const ConcentrationMod = (() => {
         colCode: 'Κώδικας',
         colName: 'Γλώσσα',
         colNative: 'Εγγενές όνομα',
+        switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
       },
       credits: {
         heading: 'Πιστώσεις',
@@ -3938,7 +4171,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$c = {
     titles: {
-      ready: 'הריכוז מוכן.',
       menu: 'הגדרות ריכוז',
       help: 'פקודות ריכוז',
       status: 'מי מתרכז',
@@ -3948,11 +4180,17 @@ const ConcentrationMod = (() => {
       save: 'ריכוז שמור',
       check: 'בדיקת ריכוז',
     },
+    welcome: {
+      body: 'Concentration {version} מוכן. כדי להתחיל, בחרו את האסימון של מטיל הלחש והקלידו {command} עם שם של לחש כלשהו. ההגדרות נמצאות בתפריט.',
+    },
+    ready: {
+      body: 'Concentration {version} מוכן.',
+      hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
+    },
     messages: {
       migrated:
         'שודרג מגרסה 1.0. ההגדרות ורשימת היתרונות שלך נשמרו, ופקודות המאקרו הישנות שלך עדיין פועלות.',
       reconciled: 'התעדכן במפה: נמצאו אסימוני ריכוז {added}, ערכים ישנים הוסרו {dropped}.',
-      readyHint: 'הקלד {command} עבור ההגדרות, או פתח את דף הפקודה.',
       settingChanged: '{setting} הוא כעת {value}.',
       confirmReset:
         'להחזיר כל הגדרה לברירת המחדל שלה ולנקות את רשימת היתרונות? סמני הריכוז במפה נשארים.',
@@ -3999,16 +4237,18 @@ const ConcentrationMod = (() => {
     buttons: {
       roll: 'גָלִיל',
       advantage: 'יִתרוֹן',
-      status: 'סטָטוּס',
+      status: 'סטטוס',
       advantageMenu: 'תפריט יתרון',
       help: 'עֶזרָה',
       reset: 'אִתחוּל',
       confirmReset: 'אפס את ההגדרות',
       end: 'סוֹף',
-      menu: 'תַפרִיט',
+      menu: 'תפריט',
       concentrate: 'תתרכז ב…',
       toggle: 'לְמַתֵג',
       journal: 'בנייה מחדש של דפי מידע',
+      deck: 'לוח פקודות',
+      hideReady: 'הסתר בטעינה',
     },
     prompts: {
       spell: 'לַחַשׁ',
@@ -4077,6 +4317,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'מצב תמיכה',
         desc: 'כמה מצב Debug כותב: בסיסי (קצר) או מפורט.',
+      },
+      showReadyMessage: {
+        label: 'הצג את הודעת המוכנות בטעינה',
+        desc: 'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה וסטטוס בכל הפעלה של ארגז החול של ה-API.',
       },
     },
     help: {
@@ -4214,6 +4458,7 @@ const ConcentrationMod = (() => {
         colCode: 'קוד',
         colName: 'שָׂפָה',
         colNative: 'שם יליד',
+        switch: 'לחצו על קוד כדי לעבור לשפה זו.',
       },
       credits: {
         heading: 'קרדיטים',
@@ -4227,7 +4472,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$b = {
     titles: {
-      ready: 'A koncentráció készen áll.',
       menu: 'Koncentráció beállításai',
       help: 'Koncentrációs parancsok',
       status: 'Aki Koncentrál',
@@ -4237,13 +4481,18 @@ const ConcentrationMod = (() => {
       save: 'Koncentráció Mentés',
       check: 'Koncentráció ellenőrzése',
     },
+    welcome: {
+      body: 'A Concentration {version} készen áll. Kezdéshez jelöld ki egy varázshasználó zsetonját, és írd be: {command} bármilyen varázslatnévvel. A beállítások a menüben vannak.',
+    },
+    ready: {
+      body: 'A Concentration {version} készen áll.',
+      hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+    },
     messages: {
       migrated:
         'Frissítve az 1.0-s verzióról. A beállítások és az előnyök listája megmaradt, és a régi makrók továbbra is működnek.',
       reconciled:
         'Utolérte a térképet: koncentráló tokenek találhatók {added}, régi bejegyzések eltávolítva {dropped}.',
-      readyHint:
-        'A beállításokhoz írja be: {command}, vagy nyissa meg a Command Deck tájékoztatót.',
       settingChanged: '{setting} mostantól {value}.',
       confirmReset:
         'Minden beállítást visszaállít az alapértelmezettre, és törli az előnyök listáját? A koncentrációjelzők a térképen maradnak.',
@@ -4277,7 +4526,7 @@ const ConcentrationMod = (() => {
     },
     menu: {
       concentratingCount: 'Most koncentrál: {count}',
-      settings: 'Beállítások elemre',
+      settings: 'Beállítások',
       footer:
         'Írja be a következőt: {command}, hogy visszatérjen ide. Minden gomb a „{deck}” tájékoztatóban is megtalálható.',
     },
@@ -4302,6 +4551,8 @@ const ConcentrationMod = (() => {
       concentrate: 'Koncentrálj a…',
       toggle: 'Váltás',
       journal: 'Rebuild Handouts',
+      deck: 'Parancspult',
+      hideReady: 'Elrejtés betöltéskor',
     },
     prompts: {
       spell: 'Varázslat',
@@ -4370,6 +4621,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Támogatási mód',
         desc: 'Mennyit ír a Debug Mode: Basic (rövid) vagy Detailed.',
+      },
+      showReadyMessage: {
+        label: 'Kész üzenet megjelenítése betöltéskor',
+        desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Állapot gombokkal.',
       },
     },
     help: {
@@ -4510,6 +4765,7 @@ const ConcentrationMod = (() => {
         colCode: 'Kód',
         colName: 'Nyelv',
         colNative: 'Natív név',
+        switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
       },
       credits: {
         heading: 'Kredit',
@@ -4523,7 +4779,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$a = {
     titles: {
-      ready: 'La concentrazione è pronta.',
       menu: 'Impostazioni di concentrazione',
       help: 'Comandi di concentrazione',
       status: 'Chi si sta concentrando',
@@ -4533,12 +4788,18 @@ const ConcentrationMod = (() => {
       save: 'Salvataggio della concentrazione',
       check: 'Controllo della concentrazione',
     },
+    welcome: {
+      body: 'Concentration {version} è pronto. Per iniziare, seleziona la pedina di un incantatore e scrivi {command} con il nome di un incantesimo qualsiasi. Il menu contiene le impostazioni.',
+    },
+    ready: {
+      body: 'Concentration {version} è pronto.',
+      hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+    },
     messages: {
       migrated:
         "Aggiornato dalla versione 1.0. Le tue impostazioni e l'elenco dei vantaggi sono stati mantenuti e le tue vecchie macro funzionano ancora.",
       reconciled:
         'Intrappolato nella mappa: concentrazione dei gettoni trovati {added}, vecchie voci rimosse {dropped}.',
-      readyHint: 'Digita {command} per le impostazioni o apri il volantino del mazzo di comandi.',
       settingChanged: '{setting} ora è {value}.',
       confirmReset:
         "Riportare tutte le impostazioni ai valori predefiniti e cancellare l'elenco dei vantaggi? Gli indicatori di concentrazione sulla mappa rimangono.",
@@ -4597,6 +4858,8 @@ const ConcentrationMod = (() => {
       concentrate: 'Concentrati su…',
       toggle: 'Attiva/disattiva',
       journal: 'Ricostruisci le dispense',
+      deck: 'Pannello comandi',
+      hideReady: 'Nascondi al caricamento',
     },
     prompts: {
       spell: 'Sillabare',
@@ -4665,6 +4928,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Modalità di supporto',
         desc: 'Quanto scrive la modalità Debug: Base (breve) o Dettagliata.',
+      },
+      showReadyMessage: {
+        label: 'Mostra il messaggio di pronto al caricamento',
+        desc: 'Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Stato ogni volta che parte la sandbox dell’API.',
       },
     },
     help: {
@@ -4806,6 +5073,7 @@ const ConcentrationMod = (() => {
         colCode: 'Codice',
         colName: 'Lingua',
         colNative: 'Nome nativo',
+        switch: 'Fai clic su un codice per passare a quella lingua.',
       },
       credits: {
         heading: 'Crediti',
@@ -4819,7 +5087,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$9 = {
     titles: {
-      ready: '集中力の準備は完了です。',
       menu: '濃度設定',
       help: '集中コマンド',
       status: '集中しているのは誰ですか',
@@ -4829,12 +5096,18 @@ const ConcentrationMod = (() => {
       save: '集中セーブ',
       check: '集中力チェック',
     },
+    welcome: {
+      body: 'Concentration {version} の準備ができました。始めるには、術者のトークンを選択し、任意の呪文名を付けて {command} と入力してください。設定はメニューにあります。',
+    },
+    ready: {
+      body: 'Concentration {version} の準備ができました。',
+      hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
+    },
     messages: {
       migrated:
         'バージョン1.0からアップグレードしました。設定と利点のリストは保持され、古いマクロは引き続き機能します。',
       reconciled:
         'マップに追いつきました: 集中トークンが {added} で見つかり、古いエントリが {dropped} から削除されました。',
-      readyHint: '設定として「{command}」と入力するか、配布資料のコマンドデッキを開いてください。',
       settingChanged: '{setting} は {value} になりました。',
       confirmReset:
         'すべての設定をデフォルトに戻し、利点リストをクリアしますか?地図上の濃度マーカーはそのまま残ります。',
@@ -4893,6 +5166,8 @@ const ConcentrationMod = (() => {
       concentrate: '集中して…',
       toggle: 'トグル',
       journal: '配布資料を再構築する',
+      deck: 'コマンドデッキ',
+      hideReady: '読み込み時に隠す',
     },
     prompts: {
       spell: 'スペル',
@@ -4961,6 +5236,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'サポートモード',
         desc: 'デバッグ モードで書き込む量: 基本 (短い) または詳細。',
+      },
+      showReadyMessage: {
+        label: '読み込み時に準備完了メッセージを表示',
+        desc: 'API サンドボックスが起動するたびに、メニュー・ヘルプ・状態ボタン付きの短いカードを GM にささやきます。',
       },
     },
     help: {
@@ -5101,6 +5380,7 @@ const ConcentrationMod = (() => {
         colCode: 'コード',
         colName: '言語',
         colNative: 'ネイティブネーム',
+        switch: 'コードをクリックするとその言語に切り替わります。',
       },
       credits: {
         heading: 'クレジット',
@@ -5114,7 +5394,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$8 = {
     titles: {
-      ready: '집중이 준비되었습니다.',
       menu: '농도 설정',
       help: '집중 명령',
       status: '누가 집중하고 있는가',
@@ -5124,12 +5403,18 @@ const ConcentrationMod = (() => {
       save: '집중저장',
       check: '집중력체크',
     },
+    welcome: {
+      body: 'Concentration {version} 준비 완료. 시작하려면 시전자의 토큰을 선택하고 아무 주문 이름과 함께 {command}을(를) 입력하세요. 설정은 메뉴에 있습니다.',
+    },
+    ready: {
+      body: 'Concentration {version} 준비 완료.',
+      hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
+    },
     messages: {
       migrated:
         '버전 1.0에서 업그레이드되었습니다. 귀하의 설정과 이점 목록은 그대로 유지되었으며 이전 매크로도 여전히 작동합니다.',
       reconciled:
         '지도를 따라잡았습니다. 집중 토큰이 {added}에서 발견되었으며, 이전 항목이 {dropped}에서 제거되었습니다.',
-      readyHint: '설정에 {command}을 입력하거나 Command Deck 유인물을 엽니다.',
       settingChanged: '{setting}은(는) 이제 {value}입니다.',
       confirmReset:
         '모든 설정을 기본값으로 되돌리고 이점 목록을 삭제하시겠습니까? 지도의 집중 표시가 유지됩니다.',
@@ -5186,6 +5471,8 @@ const ConcentrationMod = (() => {
       concentrate: '집중하다…',
       toggle: '비녀장',
       journal: '유인물 다시 작성',
+      deck: '명령 데크',
+      hideReady: '불러올 때 숨기기',
     },
     prompts: {
       spell: '주문',
@@ -5254,6 +5541,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: '지원 모드',
         desc: '디버그 모드에서 쓰는 양: 기본(간단) 또는 상세.',
+      },
+      showReadyMessage: {
+        label: '불러올 때 준비 메시지 표시',
+        desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 상태 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
       },
     },
     help: {
@@ -5393,6 +5684,7 @@ const ConcentrationMod = (() => {
         colCode: '암호',
         colName: '언어',
         colNative: '본명',
+        switch: '코드를 클릭하면 그 언어로 바뀝니다.',
       },
       credits: {
         heading: '크레딧',
@@ -5406,7 +5698,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$7 = {
     titles: {
-      ready: 'Koncentracja gotowa.',
       menu: 'Ustawienia stężenia',
       help: 'Polecenia koncentracji',
       status: 'Kto się koncentruje',
@@ -5416,13 +5707,18 @@ const ConcentrationMod = (() => {
       save: 'Oszczędność koncentracji',
       check: 'Kontrola koncentracji',
     },
+    welcome: {
+      body: 'Concentration {version} jest gotowy. Aby zacząć, zaznacz żeton rzucającego i wpisz {command} z nazwą dowolnego zaklęcia. Ustawienia są w menu.',
+    },
+    ready: {
+      body: 'Concentration {version} jest gotowy.',
+      hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
+    },
     messages: {
       migrated:
         'Aktualizacja z wersji 1.0. Twoje ustawienia i lista zalet zostały zachowane, a stare makra nadal działają.',
       reconciled:
         'Dogoniony z mapą: znaleziono koncentrację tokenów {added}, usunięto stare wpisy {dropped}.',
-      readyHint:
-        'Wpisz {command}, aby wyświetlić ustawienia, lub otwórz ulotkę dotyczącą talii poleceń.',
       settingChanged: '{setting} to teraz {value}.',
       confirmReset:
         'Przywrócić wszystkie ustawienia do wartości domyślnych i wyczyścić listę zalet? Znaczniki koncentracji na mapie pozostają.',
@@ -5480,6 +5776,8 @@ const ConcentrationMod = (() => {
       concentrate: 'Skoncentruj się na…',
       toggle: 'Dźwignia kolankowa',
       journal: 'Odbuduj materiały informacyjne',
+      deck: 'Panel poleceń',
+      hideReady: 'Ukryj przy wczytaniu',
     },
     prompts: {
       spell: 'Zaklęcie',
@@ -5548,6 +5846,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Tryb wsparcia',
         desc: 'Ile zapisuje tryb debugowania: podstawowy (krótki) lub szczegółowy.',
+      },
+      showReadyMessage: {
+        label: 'Pokazuj komunikat gotowości przy wczytaniu',
+        desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Status.',
       },
     },
     help: {
@@ -5688,6 +5990,7 @@ const ConcentrationMod = (() => {
         colCode: 'Kod',
         colName: 'Język',
         colNative: 'Imię rodzime',
+        switch: 'Kliknij kod, aby przełączyć na ten język.',
       },
       credits: {
         heading: 'Kredyty',
@@ -5701,7 +6004,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$6 = {
     titles: {
-      ready: 'A concentração está pronta.',
       menu: 'Configurações de concentração',
       help: 'Comandos de concentração',
       status: 'Quem está a concentrar-se',
@@ -5711,12 +6013,18 @@ const ConcentrationMod = (() => {
       save: 'Economia de concentração',
       check: 'Verificação da concentração',
     },
+    welcome: {
+      body: 'Concentration {version} está pronto. Para começar, selecione o token de um conjurador e escreva {command} com qualquer nome de magia. O menu tem as configurações.',
+    },
+    ready: {
+      body: 'Concentration {version} está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Configurações.',
+    },
     messages: {
       migrated:
         'Atualizado a partir da versão 1.0. As suas definições e lista de vantagens foram mantidas e as suas macros antigas ainda funcionam.',
       reconciled:
         'Alcançado o mapa: tokens de concentração encontrados {added}, entradas antigas removidas {dropped}.',
-      readyHint: 'Introduza {command} para as definições ou abra o folheto Command Deck.',
       settingChanged: '{setting} é agora {value}.',
       confirmReset:
         'Colocar todas as definições de volta no padrão e limpar a lista de vantagens? Os marcadores de concentração no mapa mantêm-se.',
@@ -5764,7 +6072,7 @@ const ConcentrationMod = (() => {
     buttons: {
       roll: 'Rolo',
       advantage: 'Vantagem',
-      status: 'Estatuto',
+      status: 'Estado',
       advantageMenu: 'Menu Vantagem',
       help: 'Ajuda',
       reset: 'Reiniciar',
@@ -5774,6 +6082,8 @@ const ConcentrationMod = (() => {
       concentrate: 'Concentre-se em…',
       toggle: 'Alternar',
       journal: 'Reconstruir folhetos',
+      deck: 'Painel de comandos',
+      hideReady: 'Ocultar ao carregar',
     },
     prompts: {
       spell: 'Feitiço',
@@ -5842,6 +6152,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Modo de suporte',
         desc: 'Quanto o modo de depuração grava: Básico (curto) ou Detalhado.',
+      },
+      showReadyMessage: {
+        label: 'Mostrar a mensagem de pronto ao carregar',
+        desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Estado sempre que a sandbox da API arranca.',
       },
     },
     help: {
@@ -5983,6 +6297,7 @@ const ConcentrationMod = (() => {
         colCode: 'Código',
         colName: 'Idioma',
         colNative: 'Nome nativo',
+        switch: 'Clique num código para mudar para esse idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -5996,7 +6311,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$5 = {
     titles: {
-      ready: 'A concentração está pronta.',
       menu: 'Configurações de concentração',
       help: 'Comandos de concentração',
       status: 'Quem está se concentrando',
@@ -6006,12 +6320,18 @@ const ConcentrationMod = (() => {
       save: 'Economia de concentração',
       check: 'Verificação de concentração',
     },
+    welcome: {
+      body: 'Concentration {version} está pronto. Para começar, selecione o token de um conjurador e digite {command} com qualquer nome de magia. O menu tem as configurações.',
+    },
+    ready: {
+      body: 'Concentration {version} está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
+    },
     messages: {
       migrated:
         'Atualizado da versão 1.0. Suas configurações e lista de vantagens foram mantidas e suas macros antigas ainda funcionam.',
       reconciled:
         'Alcançado o mapa: tokens de concentração encontrados {added}, entradas antigas removidas {dropped}.',
-      readyHint: 'Digite {command} para as configurações ou abra o folheto Command Deck.',
       settingChanged: '{setting} agora é {value}.',
       confirmReset:
         'Colocar todas as configurações de volta no padrão e limpar a lista de vantagens? Os marcadores de concentração no mapa permanecem.',
@@ -6069,6 +6389,8 @@ const ConcentrationMod = (() => {
       concentrate: 'Concentre-se em…',
       toggle: 'Alternar',
       journal: 'Reconstruir folhetos',
+      deck: 'Painel de comandos',
+      hideReady: 'Ocultar ao carregar',
     },
     prompts: {
       spell: 'Soletrar',
@@ -6137,6 +6459,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Modo de suporte',
         desc: 'Quanto o modo de depuração grava: Básico (curto) ou Detalhado.',
+      },
+      showReadyMessage: {
+        label: 'Mostrar a mensagem de pronto ao carregar',
+        desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Status sempre que o sandbox da API inicia.',
       },
     },
     help: {
@@ -6277,6 +6603,7 @@ const ConcentrationMod = (() => {
         colCode: 'Código',
         colName: 'Linguagem',
         colNative: 'Nome nativo',
+        switch: 'Clique em um código para mudar para esse idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -6290,7 +6617,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$4 = {
     titles: {
-      ready: 'Концентрация готова.',
       menu: 'Настройки концентрации',
       help: 'Команды концентрации',
       status: 'Кто концентрируется',
@@ -6300,12 +6626,18 @@ const ConcentrationMod = (() => {
       save: 'Концентрация Сохранить',
       check: 'Проверка концентрации',
     },
+    welcome: {
+      body: 'Concentration {version} готов. Чтобы начать, выберите фишку заклинателя и введите {command} с названием любого заклинания. Настройки — в меню.',
+    },
+    ready: {
+      body: 'Concentration {version} готов.',
+      hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
+    },
     messages: {
       migrated:
         'Обновлён с версии 1.0. Ваши настройки и список преимуществ были сохранены, а старые макросы по-прежнему работают.',
       reconciled:
         'Догнал карту: найдены концентрирующие токены {added}, старые записи удалены {dropped}.',
-      readyHint: 'Введите {command} для настроек или откройте раздаточный материал Command Deck.',
       settingChanged: '{setting} теперь {value}.',
       confirmReset:
         'Вернуть все настройки к значениям по умолчанию и очистить список преимуществ? Маркеры концентрации на карте остаются.',
@@ -6364,6 +6696,8 @@ const ConcentrationMod = (() => {
       concentrate: 'Сосредоточьтесь на…',
       toggle: 'Переключать',
       journal: 'Восстановить раздаточные материалы',
+      deck: 'Командная панель',
+      hideReady: 'Скрыть при загрузке',
     },
     prompts: {
       spell: 'Заклинание',
@@ -6432,6 +6766,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Режим поддержки',
         desc: 'Сколько пишет Debug Mode: Basic (короткий) или Detailed.',
+      },
+      showReadyMessage: {
+        label: 'Показывать сообщение о готовности при загрузке',
+        desc: 'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Статус.',
       },
     },
     help: {
@@ -6573,6 +6911,7 @@ const ConcentrationMod = (() => {
         colCode: 'Код',
         colName: 'Язык',
         colNative: 'Родное имя',
+        switch: 'Нажмите на код, чтобы переключиться на этот язык.',
       },
       credits: {
         heading: 'Кредиты',
@@ -6586,7 +6925,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$3 = {
     titles: {
-      ready: 'La concentración está lista.',
       menu: 'Configuración de concentración',
       help: 'Comandos de concentración',
       status: '¿Quién se está concentrando?',
@@ -6596,12 +6934,18 @@ const ConcentrationMod = (() => {
       save: 'Ahorro de concentración',
       check: 'Control de concentración',
     },
+    welcome: {
+      body: 'Concentration {version} está listo. Para empezar, selecciona la ficha de un lanzador y escribe {command} con cualquier nombre de conjuro. El menú tiene los ajustes.',
+    },
+    ready: {
+      body: 'Concentration {version} está listo.',
+      hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
+    },
     messages: {
       migrated:
         'Actualizado desde la versión 1.0. Se conservaron sus configuraciones y lista de ventajas, y sus macros antiguas aún funcionan.',
       reconciled:
         'Al día con el mapa: se encontraron tokens de concentración {added}, se eliminaron entradas antiguas {dropped}.',
-      readyHint: 'Escriba {command} para la configuración o abra el folleto Command Deck.',
       settingChanged: '{setting} ahora es {value}.',
       confirmReset:
         '¿Volver a poner cada configuración a su valor predeterminado y borrar la lista de ventajas? Los marcadores de concentración en el mapa permanecen.',
@@ -6660,6 +7004,8 @@ const ConcentrationMod = (() => {
       concentrate: 'Concéntrate en…',
       toggle: 'Palanca',
       journal: 'Reconstruir folletos',
+      deck: 'Panel de órdenes',
+      hideReady: 'Ocultar al cargar',
     },
     prompts: {
       spell: 'Deletrear',
@@ -6728,6 +7074,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Modo de soporte',
         desc: 'Cuánto escribe el modo de depuración: básico (corto) o detallado.',
+      },
+      showReadyMessage: {
+        label: 'Mostrar el mensaje de listo al cargar',
+        desc: 'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Estado cada vez que se inicia el sandbox de la API.',
       },
     },
     help: {
@@ -6868,6 +7218,7 @@ const ConcentrationMod = (() => {
         colCode: 'Código',
         colName: 'Idioma',
         colNative: 'nombre nativo',
+        switch: 'Haz clic en un código para cambiar a ese idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -6881,7 +7232,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$2 = {
     titles: {
-      ready: 'Koncentrationen är klar.',
       menu: 'Koncentrationsinställningar',
       help: 'Koncentrationskommandon',
       status: 'Vem koncentrerar sig',
@@ -6891,12 +7241,18 @@ const ConcentrationMod = (() => {
       save: 'Koncentration Spara',
       check: 'Koncentrationskontroll',
     },
+    welcome: {
+      body: 'Concentration {version} är redo. Börja med att markera en besvärjares token och skriv {command} med valfritt besvärjelsenamn. Menyn har inställningarna.',
+    },
+    ready: {
+      body: 'Concentration {version} är redo.',
+      hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+    },
     messages: {
       migrated:
         'Uppgraderad från version 1.0. Dina inställningar och fördelar behölls, och dina gamla makron fungerar fortfarande.',
       reconciled:
         'Kom ikapp kartan: koncentrerade tokens hittades {added}, gamla poster borttagna {dropped}.',
-      readyHint: 'Skriv {command} för inställningarna, eller öppna handouten för kommandodäck.',
       settingChanged: '{setting} är nu {value}.',
       confirmReset:
         'Vill du återställa alla inställningar till standardinställningarna och rensa fördelarlistan? Koncentrationsmarkörer på kartan stannar.',
@@ -6955,6 +7311,8 @@ const ConcentrationMod = (() => {
       concentrate: 'Koncentrera dig på…',
       toggle: 'Växla',
       journal: 'Bygg om åhörarkopior',
+      deck: 'Kommandopanel',
+      hideReady: 'Dölj vid laddning',
     },
     prompts: {
       spell: 'Stava',
@@ -7023,6 +7381,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Supportläge',
         desc: 'Hur mycket Debug Mode skriver: Grundläggande (kort) eller Detaljerad.',
+      },
+      showReadyMessage: {
+        label: 'Visa klar-meddelandet vid laddning',
+        desc: 'Viskar ett kort kort med knapparna Meny, Hjälp och Status till SL varje gång API-sandlådan startar.',
       },
     },
     help: {
@@ -7162,6 +7524,7 @@ const ConcentrationMod = (() => {
         colCode: 'Koda',
         colName: 'Språk',
         colNative: 'Inhemskt namn',
+        switch: 'Klicka på en kod för att byta till det språket.',
       },
       credits: {
         heading: 'Krediter',
@@ -7175,7 +7538,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$1 = {
     titles: {
-      ready: 'Konsantrasyon hazır.',
       menu: 'Konsantrasyon Ayarları',
       help: 'Konsantrasyon Komutları',
       status: 'Kim Konsantre Oluyor',
@@ -7185,12 +7547,18 @@ const ConcentrationMod = (() => {
       save: 'Konsantrasyon Tasarrufu',
       check: 'Konsantrasyon Kontrolü',
     },
+    welcome: {
+      body: 'Concentration {version} hazır. Başlamak için bir büyücünün jetonunu seçin ve herhangi bir büyü adıyla {command} yazın. Ayarlar menüde.',
+    },
+    ready: {
+      body: 'Concentration {version} hazır.',
+      hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+    },
     messages: {
       migrated:
         '1.0 sürümünden yükseltildi. Ayarlarınız ve avantaj listeniz tutuldu ve eski makrolarınız hala çalışıyor.',
       reconciled:
         'Haritayı yakaladım: konsantre jetonlar bulundu {added}, eski girişler kaldırıldı {dropped}.',
-      readyHint: 'Ayarlar için {command} yazın veya Command Deck broşürünü açın.',
       settingChanged: '{setting} artık {value} oldu.',
       confirmReset:
         'Her ayarı varsayılan ayarlarına döndürüp avantaj listesini temizlemek mi istiyorsunuz? Haritadaki konsantrasyon işaretleri kalıyor.',
@@ -7250,6 +7618,8 @@ const ConcentrationMod = (() => {
       concentrate: 'Şuna konsantre olun…',
       toggle: 'Değiştir',
       journal: 'Ödevleri Yeniden Oluştur',
+      deck: 'Komut Paneli',
+      hideReady: 'Yüklemede gizle',
     },
     prompts: {
       spell: 'Hecelemek',
@@ -7318,6 +7688,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Destek Modu',
         desc: 'Hata Ayıklama Modu ne kadar yazar: Temel (kısa) veya Ayrıntılı.',
+      },
+      showReadyMessage: {
+        label: 'Yüklemede hazır mesajını göster',
+        desc: 'API korumalı alanı her başladığında GM’ye Menü, Yardım ve Durum düğmeli kısa bir kart fısıldar.',
       },
     },
     help: {
@@ -7458,6 +7832,7 @@ const ConcentrationMod = (() => {
         colCode: 'Kod',
         colName: 'Dil',
         colNative: 'Yerel ad',
+        switch: 'O dile geçmek için bir koda tıklayın.',
       },
       credits: {
         heading: 'Kredi',
@@ -7471,7 +7846,6 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION = {
     titles: {
-      ready: 'Концентрація готова.',
       menu: 'Налаштування концентрації',
       help: 'Команди концентрації',
       status: 'Хто концентрується',
@@ -7481,13 +7855,18 @@ const ConcentrationMod = (() => {
       save: 'Збереження концентрації',
       check: 'Перевірка концентрації',
     },
+    welcome: {
+      body: 'Concentration {version} готовий. Щоб почати, виберіть фішку заклинача й введіть {command} з назвою будь-якого закляття. Налаштування — у меню.',
+    },
+    ready: {
+      body: 'Concentration {version} готовий.',
+      hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
+    },
     messages: {
       migrated:
         'Оновлено з версії 1.0. Ваші налаштування та список переваг збережено, а ваші старі макроси все ще працюють.',
       reconciled:
         'Нагнали карту: маркери концентрації знайдено {added}, старі записи видалено {dropped}.',
-      readyHint:
-        'Введіть {command} для налаштувань або відкрийте роздатковий матеріал Command Deck.',
       settingChanged: '{setting} тепер {value}.',
       confirmReset:
         'Повернути всі налаштування до стандартних і очистити список переваг? Маркери концентрації на карті залишаються.',
@@ -7545,6 +7924,8 @@ const ConcentrationMod = (() => {
       concentrate: 'Зосередьтеся на…',
       toggle: 'Перемикач',
       journal: 'Перебудуйте роздаткові матеріали',
+      deck: 'Командна панель',
+      hideReady: 'Сховати під час завантаження',
     },
     prompts: {
       spell: 'Заклинання',
@@ -7613,6 +7994,10 @@ const ConcentrationMod = (() => {
       support_mode: {
         label: 'Режим підтримки',
         desc: 'Скільки записує режим налагодження: базовий (короткий) або докладний.',
+      },
+      showReadyMessage: {
+        label: 'Показувати повідомлення про готовність під час завантаження',
+        desc: 'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Статус.',
       },
     },
     help: {
@@ -7753,6 +8138,7 @@ const ConcentrationMod = (() => {
         colCode: 'Код',
         colName: 'Мова',
         colNative: 'Рідна назва',
+        switch: 'Натисніть код, щоб перейти на цю мову.',
       },
       credits: {
         heading: 'Кредити',
@@ -8307,10 +8693,8 @@ const ConcentrationMod = (() => {
     if (isRecord(raw.notices)) {
       clean.notices = raw.notices;
     }
-    // Version 1.0 showed its menu on the first start and remembered it here.
-    if (migratedFrom === 1 && isRecord(raw.config) && 'firsttime' in raw.config) {
-      clean.notices.welcomed = true;
-    }
+    // Games that ran an earlier version are not new installs: no welcome card.
+    clean.notices.installed = true;
     return { state: clean, migratedFrom };
   }
 
@@ -8349,7 +8733,7 @@ const ConcentrationMod = (() => {
     const concentrating = s.concentrating;
     const fresh = createDefaultState();
     fresh.concentrating = concentrating;
-    fresh.notices.welcomed = true;
+    fresh.notices.installed = true;
     state[STATE_KEY] = fresh;
   }
 
@@ -8381,6 +8765,18 @@ const ConcentrationMod = (() => {
   }
 
   /**
+   * Reads a One-Click useroption. Roll20 sends an unticked checkbox as an
+   * empty string, which means off.
+   *
+   * @param {string} key Config key.
+   * @param {*} raw Value from globalconfig.
+   * @returns {*} Value to validate.
+   */
+  function useroptionValue(key, raw) {
+    return CHECKBOX_USEROPTIONS.has(key) && toText(raw) === '' ? false : raw;
+  }
+
+  /**
    * Imports Roll20 One-Click useroptions into the stored config. Options are
    * only applied again when the GM changes them, so chat changes survive restarts.
    *
@@ -8399,26 +8795,11 @@ const ConcentrationMod = (() => {
     const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
     for (const key of USEROPTION_KEYS) {
       if (key in options && options[key] !== applied[key]) {
-        setConfigValue(key, options[key]);
+        setConfigValue(key, useroptionValue(key, options[key]));
         applied[key] = options[key];
       }
     }
     s.notices.useroptions = applied;
-  }
-
-  /**
-   * Returns whether a one-time notice has been shown, and marks it shown.
-   *
-   * @param {string} key Notice key.
-   * @returns {boolean} True the first time it is called for a key.
-   */
-  function takeNotice(key) {
-    const notices = getState().notices;
-    if (notices[key]) {
-      return false;
-    }
-    notices[key] = true;
-    return true;
   }
 
   // ---------------------------------------------------------------------------
@@ -9078,6 +9459,36 @@ const ConcentrationMod = (() => {
   }
 
   /**
+   * Builds the first cell of a Languages table row: the flag and code as a
+   * button that switches the Mod to that language. The language in use is a
+   * primary button; the others are secondary ones.
+   *
+   * @param {object} locale Locale metadata.
+   * @param {string} current Locale code in use.
+   * @param {string} command The command word, without "!".
+   * @returns {string} HTML anchor.
+   */
+  function buildLocaleButton(locale, current, command) {
+    const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+    const href = `!${command} config language|${locale.code}`;
+    return `<a href="${escapeAttr(href)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  }
+
+  /**
+   * Builds a handout's header: the title and a line of small print under it
+   * (both escaped). The Mod's icon is the handout's journal avatar, which Roll20
+   * shows above the notes and in the Journal list, so the header does not
+   * repeat it.
+   *
+   * @param {string} title Title text.
+   * @param {string} subtitle Small print.
+   * @returns {string} HTML.
+   */
+  function handoutHeader(title, subtitle) {
+    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+  }
+
+  /**
    * Builds the Help handout HTML.
    *
    * @param {string} locale Locale code.
@@ -9102,17 +9513,14 @@ const ConcentrationMod = (() => {
       escapeHtml(t(`settings.${key}.desc`, lang)),
     ]);
     const locales = LOCALE_DEFINITIONS.map((locale) => [
-      `${buildLocaleFlag(locale)}${code(locale.code)}`,
+      buildLocaleButton(locale, lang, command),
       escapeHtml(locale.name),
       escapeHtml(locale.nativeName || locale.name),
     ]);
     const { original, maintainer } = AUTHOR_LINKS;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✥ ${SCRIPT_NAME} ✥</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `<p style="${STYLE.p}">${h('overview.body')}</p>`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
     ${section('concentrating', list(raw('concentrating.points')))}
@@ -9123,7 +9531,7 @@ const ConcentrationMod = (() => {
     ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
     ${section('upgrading', list(raw('upgrading.points')))}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.patreon, 'Patreon')}</p>
@@ -9154,10 +9562,7 @@ const ConcentrationMod = (() => {
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✥ ${SCRIPT_NAME} ✥</h1>
-      <p style="${STYLE.subtitle}">${escapeHtml(tr('deck.subtitle'))} • v${SCRIPT_VERSION}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}
     ${group('deck.selected', 'deck.selectedDesc', [btn('concentrate', q('prompts.spell')), btn('toggle', ''), btn('end', 'end', true)])}
     ${group('deck.table', 'deck.tableDesc', [btn('status', 'status'), btn('advantageMenu', 'advantage-menu')])}
     ${group('deck.tools', 'deck.toolsDesc', [btn('menu', 'menu', true), btn('help', 'help', true), btn('journal', 'journal', true)])}
@@ -9428,7 +9833,8 @@ const ConcentrationMod = (() => {
     const name = nameFor(key, token);
     // The same spell again (a repeated sheet card, such as Moonbeam's damage each
     // round) changes nothing.
-    if (toText(spell) && previous?.spell.toLowerCase() === toText(spell).toLowerCase()) {
+    const wanted = toText(spell).toLowerCase();
+    if (wanted !== '' && wanted === previous?.spell.toLowerCase()) {
       markAll(key, true);
       return;
     }
@@ -10017,6 +10423,7 @@ const ConcentrationMod = (() => {
     'language',
     'debug',
     'support_mode',
+    'showReadyMessage',
   ];
 
   /**
@@ -10025,7 +10432,7 @@ const ConcentrationMod = (() => {
    * @param {string} args Arguments.
    * @returns {string} Command.
    */
-  function cmd(args) {
+  function cmd$1(args) {
     return `!${getConfig().command} ${args}`.trim();
   }
 
@@ -10114,7 +10521,7 @@ const ConcentrationMod = (() => {
     const config = getConfig();
     const label = tr(`settings.${key}.label`);
     if (TOGGLE_KEYS.includes(key)) {
-      return cmd(`config ${key}|${!config[key]}`);
+      return cmd$1(`config ${key}|${!config[key]}`);
     }
     const options = {
       statusmarker: markerChoices().map((m) => [m, m]),
@@ -10123,7 +10530,7 @@ const ConcentrationMod = (() => {
       support_mode: SUPPORT_MODE_OPTIONS.map((o) => [tr(`values.supportMode.${o}`), o]),
       language: SUPPORTED_LOCALES.map((l) => [LOCALE_LABELS[l] || l, l]),
     }[key];
-    return cmd(`config ${key}|${query(label, options || null, config[key])}`);
+    return cmd$1(`config ${key}|${query(label, options || null, config[key])}`);
   }
 
   /**
@@ -10160,12 +10567,12 @@ const ConcentrationMod = (() => {
     lines.push(
       buildDivider(),
       `<div style="text-align:center">${[
-        buildButton(tr('buttons.status'), cmd('status')),
-        buildButton(tr('buttons.advantageMenu'), cmd('advantage-menu')),
-        buildSecondaryButton(tr('buttons.help'), cmd('help')),
-        buildSecondaryButton(tr('buttons.reset'), cmd('reset')),
+        buildButton(tr('buttons.status'), cmd$1('status')),
+        buildButton(tr('buttons.advantageMenu'), cmd$1('advantage-menu')),
+        buildSecondaryButton(tr('buttons.help'), cmd$1('help')),
+        buildSecondaryButton(tr('buttons.reset'), cmd$1('reset')),
       ].join('')}</div>`,
-      `<div style="font-size:0.8em;margin-top:4px">${escapeHtml(tr('menu.footer', { command: cmd(''), deck: HANDOUT_DECK_NAME }))}</div>`
+      `<div style="font-size:0.8em;margin-top:4px">${escapeHtml(tr('menu.footer', { command: cmd$1(''), deck: HANDOUT_DECK_NAME }))}</div>`
     );
     whisper(playerId, tr('titles.menu'), lines, dirStyle());
   }
@@ -10179,7 +10586,7 @@ const ConcentrationMod = (() => {
   function showHelp(playerId) {
     const gm = playerId === API_PLAYER_ID || playerIsGM(playerId);
     const rows = HELP_COMMANDS.filter(([text]) => gm || ['', '<spell>', 'end'].includes(text)).map(
-      ([text, key]) => buildRow(cmd(text), escapeHtml(tr(`help.${key}`)))
+      ([text, key]) => buildRow(cmd$1(text), escapeHtml(tr(`help.${key}`)))
     );
     rows.push(
       `<div style="font-size:0.85em;margin-top:4px">${escapeHtml(tr(gm ? 'help.footer' : 'help.playerFooter', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME }))}</div>`
@@ -10201,10 +10608,10 @@ const ConcentrationMod = (() => {
         : entries.map((entry) =>
             buildRow(
               entry.spell ? `${entry.name}: ${entry.spell}` : entry.name,
-              buildSecondaryButton(tr('buttons.end'), cmd(`end ${entry.key}`))
+              buildSecondaryButton(tr('buttons.end'), cmd$1(`end ${entry.key}`))
             )
           );
-    lines.push(buildDivider(), buildSecondaryButton(tr('buttons.menu'), cmd('')));
+    lines.push(buildDivider(), buildSecondaryButton(tr('buttons.menu'), cmd$1('')));
     whisper(playerId, tr('titles.status'), lines, dirStyle());
   }
 
@@ -10228,11 +10635,11 @@ const ConcentrationMod = (() => {
       lines.push(
         buildRow(
           toText(character.get('name')) || tr('values.unnamed'),
-          button(tr(on ? 'values.on' : 'values.off'), cmd(`toggle-advantage ${character.id}`))
+          button(tr(on ? 'values.on' : 'values.off'), cmd$1(`toggle-advantage ${character.id}`))
         )
       );
     }
-    lines.push(buildDivider(), buildSecondaryButton(tr('buttons.menu'), cmd('')));
+    lines.push(buildDivider(), buildSecondaryButton(tr('buttons.menu'), cmd$1('')));
     whisper(playerId, tr('titles.advantage'), lines, dirStyle());
   }
 
@@ -10386,7 +10793,7 @@ const ConcentrationMod = (() => {
         tr('titles.reset'),
         [
           `<div>${escapeHtml(tr('messages.confirmReset'))}</div>`,
-          `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.confirmReset'), cmd('reset confirm'))}${buildSecondaryButton(tr('buttons.menu'), cmd(''))}</div>`,
+          `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.confirmReset'), cmd$1('reset confirm'))}${buildSecondaryButton(tr('buttons.menu'), cmd$1(''))}</div>`,
         ],
         dirStyle()
       );
@@ -10543,6 +10950,97 @@ const ConcentrationMod = (() => {
     if (!markerChoices().includes(marker)) {
       whisperWarning(null, tr('warnings.unknownMarker', { marker }));
     }
+  }
+
+  // The welcome card (first install) and the ready card (each sandbox start,
+  // when the GM turns on "Show the ready message at load"). House pattern shared
+  // by MidNiteShadow7's Mods: off by default; Menu, Help and Hide-at-load buttons.
+
+  /**
+   * Builds a command line from the configured command and arguments.
+   *
+   * @param {string} args Arguments.
+   * @returns {string} Command.
+   */
+  function cmd(args) {
+    return `!${getConfig().command} ${args}`.trim();
+  }
+
+  /**
+   * Returns a button that opens a handout, or runs a command when the handout
+   * is missing.
+   *
+   * @param {string} label Button label.
+   * @param {string} name Handout name.
+   * @param {string} fallback Command arguments to run instead.
+   * @returns {string} HTML anchor.
+   */
+  function handoutButton(label, name, fallback) {
+    const handout = findObjs({ _type: 'handout', name })[0];
+    const target = handout ? `http://journal.roll20.net/handout/${handout.id}` : cmd(fallback);
+    return buildSecondaryButton(label, target);
+  }
+
+  /**
+   * Builds the ready card's body.
+   *
+   * @returns {string[]} HTML parts.
+   */
+  function buildReadyBody() {
+    return [
+      `<div>${rich('ready.body', { version: SCRIPT_VERSION })}</div>`,
+      buildButtonGrid(
+        [
+          buildButton(tr('buttons.menu'), cmd('menu')),
+          handoutButton(tr('buttons.help'), HANDOUT_HELP_NAME, 'help'),
+          buildSecondaryButton(tr('buttons.status'), cmd('status')),
+          buildSecondaryButton(tr('buttons.hideReady'), cmd('config showReadyMessage|off')),
+        ],
+        2
+      ),
+    ];
+  }
+
+  /**
+   * Builds the welcome card's body (first install only).
+   *
+   * @returns {string[]} HTML parts.
+   */
+  function buildWelcomeBody() {
+    return [
+      `<div>${rich('welcome.body', { version: SCRIPT_VERSION, command: cmd('Bless') })}</div>`,
+      buildButtonGrid(
+        [
+          buildButton(tr('buttons.menu'), cmd('menu')),
+          buildSecondaryButton(tr('buttons.status'), cmd('status')),
+          handoutButton(tr('buttons.help'), HANDOUT_HELP_NAME, 'help'),
+          handoutButton(tr('buttons.deck'), HANDOUT_DECK_NAME, 'journal'),
+        ],
+        2
+      ),
+      buildNote(tr('ready.hint', { setting: tr('settings.showReadyMessage.label') })),
+    ];
+  }
+
+  /**
+   * Whispers the GM the welcome card on first install, or the ready card when
+   * the setting is on. Call once from the ready handler, after the handouts
+   * are made (so the Help button can open the Help handout).
+   *
+   * @returns {'welcome'|'ready'|''} Which card was sent.
+   */
+  function sendStartMessage() {
+    const s = getState();
+    if (!s.notices.installed) {
+      s.notices.installed = true;
+      whisper(null, SCRIPT_NAME, buildWelcomeBody(), dirStyle());
+      return 'welcome';
+    }
+    if (getConfig().showReadyMessage) {
+      whisper(null, SCRIPT_NAME, buildReadyBody(), dirStyle());
+      return 'ready';
+    }
+    return '';
   }
 
   // Catches hit point damage that Roll20 never reports. Roll20 raises no
@@ -10818,22 +11316,15 @@ const ConcentrationMod = (() => {
 
     log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
 
-    const line = (text) => `<div style="margin-top:3px">${escapeHtml(text)}</div>`;
-    const lines = [`<div><strong>${escapeHtml(tr('titles.ready'))}</strong></div>`];
+    // What happened at start-up is worth a line whether or not the ready card is on.
     if (migratedFrom === 1) {
-      lines.push(line(tr('messages.migrated')));
+      whisperLine(null, escapeHtml(tr('messages.migrated')), dirStyle());
     }
     if (added + dropped > 0) {
-      lines.push(line(tr('messages.reconciled', { added, dropped })));
+      whisperLine(null, escapeHtml(tr('messages.reconciled', { added, dropped })), dirStyle());
     }
-    lines.push(
-      `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(tr('messages.readyHint', { command: `!${getConfig().command}` }))}</div>`
-    );
-    whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines, dirStyle());
     checkSetup();
-    if (takeNotice('welcomed')) {
-      showMenu(null);
-    }
+    sendStartMessage();
   }
 
   /**

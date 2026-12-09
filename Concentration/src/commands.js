@@ -80,6 +80,7 @@ const SETTING_ROWS = [
   'language',
   'debug',
   'support_mode',
+  'showReadyMessage',
 ];
 
 /**

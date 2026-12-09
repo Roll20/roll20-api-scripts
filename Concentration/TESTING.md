@@ -28,8 +28,11 @@ For the upgrade test, install `1.0.0/Concentration.js`, change some settings (ma
 
 ## Setup
 
-- [ ] Install `Concentration.js` and save. The API console shows `-=> Concentration v1.1.0 … <=-`.
-- [ ] On a new game the GM gets "Concentration is ready." and the settings card; on later restarts only the greeting.
+- [ ] Install `Concentration.js` and save. The API console shows `-=> Concentration v1.2.0 … <=-`.
+- [ ] On a new game the GM gets the welcome card ("Concentration 1.2.0 is ready. To start …") with Menu, Status, Help and Command Deck buttons; later restarts post nothing.
+- [ ] Turn on **Show the ready message at load** (menu or One-Click checkbox) and restart: the ready card has Menu, Help, Status and Hide at load. Hide at load turns it off again; unticking the One-Click box does too.
+- [ ] In the Help handout, click a language code: the handouts switch language and that code becomes the filled button.
+- [ ] Switch Roll20 between light and dark mode (Settings > Accessibility): every card and both handouts read the same.
 - [ ] The Journal has **Concentration - Help** and **Concentration - Command Deck**, neither visible to players. Every Deck button works.
 
 ## Concentrating

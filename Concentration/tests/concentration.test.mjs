@@ -47,11 +47,16 @@ function caster(api, { name = 'Atala Dumein', mod = 2, controlledby = '' } = {})
   return { character, token };
 }
 
-test('starts, greets the GM, shows the menu once and creates GM-only handouts', async () => {
+test('starts, welcomes the GM once and creates GM-only handouts', async () => {
   const api = createSandbox();
   await api.ready();
-  assert.match(api.allText(), /Concentration is ready/);
-  assert.match(api.allText(), /Concentration Settings/);
+  assert.match(api.allText(), /Concentration \d+\.\d+\.\d+ is ready\. To start/);
+  const raw = api.messages().at(-1).raw;
+  assert.match(raw, /href="!concentration menu"/);
+  assert.match(raw, /href="!concentration status"/);
+  assert.match(raw, /href="http:\/\/journal\.roll20\.net\/handout\/[^"]+" style="[^"]*">Help</);
+  assert.match(raw, /Command Deck</);
+  assert.match(raw, /Show the ready message at load/);
   const handouts = api.sandbox.findObjs({ _type: 'handout' });
   assert.deepEqual(handouts.map((h) => h.get('name')).sort(), [
     'Concentration - Command Deck',
@@ -60,8 +65,114 @@ test('starts, greets the GM, shows the menu once and creates GM-only handouts', 
   for (const handout of handouts) {
     assert.equal(handout.get('inplayerjournals'), '');
   }
-  assert.equal(api.modState().notices.welcomed, true);
+  assert.equal(api.modState().notices.installed, true);
   assertNoErrors(api);
+
+  // The next start is quiet: no welcome, and the ready card is off by default.
+  const again = createSandbox({ state: api.sandbox.state });
+  await again.ready();
+  assert.equal(again.messages().length, 0);
+});
+
+test('the ready card shows at load when turned on, and its button hides it again', async () => {
+  const api = await game();
+  await api.command('!concentration config showReadyMessage|on');
+  assert.equal(api.modState().config.showReadyMessage, true);
+  const again = createSandbox({ state: api.sandbox.state });
+  await again.ready();
+  assert.equal(again.messages().length, 1);
+  assert.match(again.lastText(), /Concentration \d+\.\d+\.\d+ is ready\./);
+  const raw = again.messages().at(-1).raw;
+  assert.match(raw, /^\/w gm /);
+  assert.match(
+    raw,
+    /href="!concentration config showReadyMessage\|off" style="[^"]*">Hide at load</
+  );
+  await again.command('!concentration config showReadyMessage|off');
+  assert.equal(again.modState().config.showReadyMessage, false);
+  assertNoErrors(again);
+});
+
+test('a game upgraded from 1.1 gets no welcome card', async () => {
+  const api = createSandbox({
+    state: { CONCENTRATION: { schemaVersion: 2, config: {}, notices: { welcomed: true } } },
+  });
+  await api.ready();
+  assert.equal(api.messages().length, 0);
+  assert.equal(api.modState().notices.installed, true);
+});
+
+test('One-Click checkbox: ticked turns the ready card on, unticked turns it off', async () => {
+  const globalconfig = { concentration: { showReadyMessage: 'true' } };
+  const api = createSandbox({ globalconfig });
+  await api.ready();
+  assert.equal(api.modState().config.showReadyMessage, true);
+  globalconfig.concentration = { showReadyMessage: '' };
+  const again = createSandbox({ state: api.sandbox.state, globalconfig });
+  await again.ready();
+  assert.equal(again.modState().config.showReadyMessage, false);
+});
+
+test('chat cards carry the Concentration icon in their header', async () => {
+  const api = await game();
+  const { token } = caster(api);
+  await api.command('!concentration Web', [token]);
+  assert.match(
+    api.messages().at(-1).raw,
+    /<img src="https:\/\/files\.d20\.io\/images\/506991604\/a1UiVOI8fGKK8iOrNd_Cdw\/thumb\.webp"/
+  );
+});
+
+test('the Help handout lists the languages as buttons that switch language', async () => {
+  const api = await game();
+  const help = () =>
+    api.sandbox.findObjs({ _type: 'handout', name: 'Concentration - Help' })[0].get('notes');
+  assert.match(help(), /Click a code to switch to that language\./);
+  assert.match(
+    help(),
+    /<a href="!concentration config language\|fr" style="[^"]*">\s*<img[^>]*>fr<\/a>/
+  );
+  await api.command('!concentration config language|fr');
+  assert.equal(api.modState().config.language, 'fr');
+  assert.match(help(), /Cliquez sur un code/);
+  // The language in use is the primary (filled) button.
+  const fr = /<a href="!concentration config language\|fr" style="([^"]*)"/.exec(help())[1];
+  const en = /<a href="!concentration config language\|en-US" style="([^"]*)"/.exec(help())[1];
+  assert.notEqual(fr, en);
+  assert.match(fr, /font-weight:bold/);
+});
+
+test('every chat message and handout sets its own background and text colour (light and dark themes)', async () => {
+  const api = createSandbox();
+  await api.ready();
+  const { token } = caster(api);
+  await api.command('!concentration Web', [token]);
+  token.set('bar1_value', 10);
+  await api.command('!concentration config auto_roll_save|false');
+  await api.command('!concentration status');
+  await api.command('!concentration help');
+  await api.command('!concentration help', [], 'p1');
+  await api.command('!concentration advantage-menu');
+  await api.command('!concentration reset');
+  await api.command('!concentration config nosuch|1');
+  await api.command('!concentration journal');
+  await api.command('!concentration config showReadyMessage|on');
+  await api.command('!concentration end', [token]);
+  const again = createSandbox({ state: api.sandbox.state });
+  await again.ready();
+  const html = [...api.messages(), ...again.messages()].map((m) =>
+    m.raw.replace(/^\/w (gm|"[^"]*") /, '')
+  );
+  for (const handout of api.sandbox.findObjs({ _type: 'handout' })) {
+    html.push(handout.get('notes'));
+  }
+  assert.ok(html.length > 10);
+  for (const text of html) {
+    const first = /^\s*<(div|table)\b[^>]*style="([^"]*)"/.exec(text);
+    assert.ok(first, `starts with a styled box: ${text.slice(0, 80)}`);
+    assert.match(first[2], /background(-color)?:/, text.slice(0, 120));
+    assert.match(first[2], /(^|;)color:/, text.slice(0, 120));
+  }
 });
 
 test('!concentration <spell> marks the token and announces the spell', async () => {

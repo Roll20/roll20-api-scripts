@@ -1,15 +1,10 @@
-import { whisper } from './chat.js';
-import { checkSetup, handleInput, showMenu } from './commands.js';
+import { whisperLine } from './chat.js';
+import { checkSetup, handleInput } from './commands.js';
 import { SCRIPT_LAST_UPDATED, SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
 import { installHandouts } from './journals.js';
+import { sendStartMessage } from './ready.js';
 import { handleDamage } from './saves.js';
-import {
-  applyGlobalConfig,
-  getConfig,
-  initialiseState,
-  prunePendingRolls,
-  takeNotice,
-} from './state.js';
+import { applyGlobalConfig, getConfig, initialiseState, prunePendingRolls } from './state.js';
 import { dirStyle, tr } from './text.js';
 import {
   endConcentration,
@@ -166,22 +161,15 @@ function checkInstall() {
 
   log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
 
-  const line = (text) => `<div style="margin-top:3px">${escapeHtml(text)}</div>`;
-  const lines = [`<div><strong>${escapeHtml(tr('titles.ready'))}</strong></div>`];
+  // What happened at start-up is worth a line whether or not the ready card is on.
   if (migratedFrom === 1) {
-    lines.push(line(tr('messages.migrated')));
+    whisperLine(null, escapeHtml(tr('messages.migrated')), dirStyle());
   }
   if (added + dropped > 0) {
-    lines.push(line(tr('messages.reconciled', { added, dropped })));
+    whisperLine(null, escapeHtml(tr('messages.reconciled', { added, dropped })), dirStyle());
   }
-  lines.push(
-    `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(tr('messages.readyHint', { command: `!${getConfig().command}` }))}</div>`
-  );
-  whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines, dirStyle());
   checkSetup();
-  if (takeNotice('welcomed')) {
-    showMenu(null);
-  }
+  sendStartMessage();
 }
 
 /**

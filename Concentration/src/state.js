@@ -8,6 +8,7 @@ import {
   MAX_PENDING_ROLLS,
   MAX_SPELL_LENGTH,
   PENDING_ROLL_TTL_MS,
+  CHECKBOX_USEROPTIONS,
   SCHEMA_VERSION,
   SCRIPT_NAME,
   SCRIPT_VERSION,
@@ -181,10 +182,8 @@ export function migrateState(raw) {
   if (isRecord(raw.notices)) {
     clean.notices = raw.notices;
   }
-  // Version 1.0 showed its menu on the first start and remembered it here.
-  if (migratedFrom === 1 && isRecord(raw.config) && 'firsttime' in raw.config) {
-    clean.notices.welcomed = true;
-  }
+  // Games that ran an earlier version are not new installs: no welcome card.
+  clean.notices.installed = true;
   return { state: clean, migratedFrom };
 }
 
@@ -223,7 +222,7 @@ export function resetState() {
   const concentrating = s.concentrating;
   const fresh = createDefaultState();
   fresh.concentrating = concentrating;
-  fresh.notices.welcomed = true;
+  fresh.notices.installed = true;
   state[STATE_KEY] = fresh;
 }
 
@@ -255,6 +254,18 @@ export function setConfigValue(key, raw) {
 }
 
 /**
+ * Reads a One-Click useroption. Roll20 sends an unticked checkbox as an
+ * empty string, which means off.
+ *
+ * @param {string} key Config key.
+ * @param {*} raw Value from globalconfig.
+ * @returns {*} Value to validate.
+ */
+function useroptionValue(key, raw) {
+  return CHECKBOX_USEROPTIONS.has(key) && toText(raw) === '' ? false : raw;
+}
+
+/**
  * Imports Roll20 One-Click useroptions into the stored config. Options are
  * only applied again when the GM changes them, so chat changes survive restarts.
  *
@@ -273,26 +284,11 @@ export function applyGlobalConfig() {
   const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
   for (const key of USEROPTION_KEYS) {
     if (key in options && options[key] !== applied[key]) {
-      setConfigValue(key, options[key]);
+      setConfigValue(key, useroptionValue(key, options[key]));
       applied[key] = options[key];
     }
   }
   s.notices.useroptions = applied;
-}
-
-/**
- * Returns whether a one-time notice has been shown, and marks it shown.
- *
- * @param {string} key Notice key.
- * @returns {boolean} True the first time it is called for a key.
- */
-export function takeNotice(key) {
-  const notices = getState().notices;
-  if (notices[key]) {
-    return false;
-  }
-  notices[key] = true;
-  return true;
 }
 
 // ---------------------------------------------------------------------------

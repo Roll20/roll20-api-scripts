@@ -1,22 +1,26 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Konzentration ist fertig.',
     menu: 'Konzentrationseinstellungen',
     help: 'Konzentrationsbefehle',
     status: 'Wer konzentriert sich?',
     advantage: 'Vorteil durch Konzentrationseinsparungen',
     reset: 'Konzentration zurücksetzen',
     concentration: 'Konzentration',
-    save: 'Konzentration speichern',
+    save: 'Konzentrationsrettungswurf',
     check: 'Konzentrationskontrolle',
+  },
+  welcome: {
+    body: 'Concentration {version} ist bereit. Wähle zum Start den Spielstein eines Zaubernden und tippe {command} mit einem beliebigen Zaubernamen. Im Menü findest du die Einstellungen.',
+  },
+  ready: {
+    body: 'Concentration {version} ist bereit.',
+    hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
   },
   messages: {
     migrated:
       'Von Version 1.0 aktualisiert. Ihre Einstellungen und Vorteilsliste wurden beibehalten und Ihre alten Makros funktionieren weiterhin.',
     reconciled:
       'Habe die Karte eingeholt: Konzentrierte Token gefunden {added}, alte Einträge entfernt {dropped}.',
-    readyHint:
-      'Geben Sie {command} für die Einstellungen ein oder öffnen Sie das Command Deck-Handout.',
     settingChanged: '{setting} ist jetzt {value}.',
     confirmReset:
       'Alle Einstellungen auf die Standardeinstellungen zurücksetzen und die Vorteilsliste löschen? Konzentrationsmarkierungen auf der Karte bleiben erhalten.',
@@ -72,13 +76,15 @@ const TRANSLATION = {
     reset: 'Zurücksetzen',
     confirmReset: 'Einstellungen zurücksetzen',
     end: 'Ende',
-    menu: 'Speisekarte',
+    menu: 'Menü',
     concentrate: 'Konzentrieren Sie sich auf…',
     toggle: 'Umschalten',
     journal: 'Handouts neu erstellen',
+    deck: 'Befehlsdeck',
+    hideReady: 'Beim Laden ausblenden',
   },
   prompts: {
-    spell: 'Fluch',
+    spell: 'Zauber',
   },
   values: {
     on: 'An',
@@ -144,6 +150,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'Support-Modus',
       desc: 'Wie viel Debug-Modus schreibt: Einfach (kurz) oder Ausführlich.',
+    },
+    showReadyMessage: {
+      label: 'Bereit-Meldung beim Laden zeigen',
+      desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Status.',
     },
   },
   help: {
@@ -285,6 +295,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Sprache',
       colNative: 'Einheimischer Name',
+      switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
     },
     credits: {
       heading: 'Credits',

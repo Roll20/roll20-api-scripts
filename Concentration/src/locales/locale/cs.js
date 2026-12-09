@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Soustředění je připraveno.',
     menu: 'Nastavení koncentrace',
     help: 'Příkazy koncentrace',
     status: 'Kdo se soustředí',
@@ -10,12 +9,18 @@ const TRANSLATION = {
     save: 'Koncentrace Uložit',
     check: 'Kontrola koncentrace',
   },
+  welcome: {
+    body: 'Concentration {version} je připraven. Začněte tak, že vyberete žeton sesilatele a napíšete {command} s názvem libovolného kouzla. Nastavení najdete v nabídce.',
+  },
+  ready: {
+    body: 'Concentration {version} je připraven.',
+    hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+  },
   messages: {
     migrated:
       'Upgradováno z verze 1.0. Vaše nastavení a seznam výhod byly zachovány a vaše stará makra stále fungují.',
     reconciled:
       'Dohozeno s mapou: nalezeny koncentrační tokeny {added}, staré záznamy odstraněny {dropped}.',
-    readyHint: 'Zadejte {command} pro nastavení nebo otevřete leták Command Deck.',
     settingChanged: '{setting} je nyní {value}.',
     confirmReset:
       'Vrátit všechna nastavení zpět na výchozí hodnoty a vymazat seznam výhod? Značky koncentrace na mapě zůstávají.',
@@ -62,7 +67,7 @@ const TRANSLATION = {
   buttons: {
     roll: 'Role',
     advantage: 'Výhoda',
-    status: 'Postavení',
+    status: 'Stav',
     advantageMenu: 'Nabídka výhod',
     help: 'Pomoc',
     reset: 'Resetovat',
@@ -72,6 +77,8 @@ const TRANSLATION = {
     concentrate: 'Soustřeďte se na…',
     toggle: 'Přepnout',
     journal: 'Znovu sestavit podklady',
+    deck: 'Panel příkazů',
+    hideReady: 'Skrýt při načtení',
   },
   prompts: {
     spell: 'Kouzlo',
@@ -140,6 +147,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'Režim podpory',
       desc: 'Kolik režim ladění zapisuje: Základní (krátký) nebo Podrobný.',
+    },
+    showReadyMessage: {
+      label: 'Zobrazit zprávu o připravenosti při načtení',
+      desc: 'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Menu, Nápověda a Stav.',
     },
   },
   help: {
@@ -278,6 +289,7 @@ const TRANSLATION = {
       colCode: 'Kód',
       colName: 'Jazyk',
       colNative: 'Rodné jméno',
+      switch: 'Kliknutím na kód přepnete na daný jazyk.',
     },
     credits: {
       heading: 'Kredity',

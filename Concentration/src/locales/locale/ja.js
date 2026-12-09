@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: '集中力の準備は完了です。',
     menu: '濃度設定',
     help: '集中コマンド',
     status: '集中しているのは誰ですか',
@@ -10,12 +9,18 @@ const TRANSLATION = {
     save: '集中セーブ',
     check: '集中力チェック',
   },
+  welcome: {
+    body: 'Concentration {version} の準備ができました。始めるには、術者のトークンを選択し、任意の呪文名を付けて {command} と入力してください。設定はメニューにあります。',
+  },
+  ready: {
+    body: 'Concentration {version} の準備ができました。',
+    hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
+  },
   messages: {
     migrated:
       'バージョン1.0からアップグレードしました。設定と利点のリストは保持され、古いマクロは引き続き機能します。',
     reconciled:
       'マップに追いつきました: 集中トークンが {added} で見つかり、古いエントリが {dropped} から削除されました。',
-    readyHint: '設定として「{command}」と入力するか、配布資料のコマンドデッキを開いてください。',
     settingChanged: '{setting} は {value} になりました。',
     confirmReset:
       'すべての設定をデフォルトに戻し、利点リストをクリアしますか?地図上の濃度マーカーはそのまま残ります。',
@@ -74,6 +79,8 @@ const TRANSLATION = {
     concentrate: '集中して…',
     toggle: 'トグル',
     journal: '配布資料を再構築する',
+    deck: 'コマンドデッキ',
+    hideReady: '読み込み時に隠す',
   },
   prompts: {
     spell: 'スペル',
@@ -142,6 +149,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'サポートモード',
       desc: 'デバッグ モードで書き込む量: 基本 (短い) または詳細。',
+    },
+    showReadyMessage: {
+      label: '読み込み時に準備完了メッセージを表示',
+      desc: 'API サンドボックスが起動するたびに、メニュー・ヘルプ・状態ボタン付きの短いカードを GM にささやきます。',
     },
   },
   help: {
@@ -282,6 +293,7 @@ const TRANSLATION = {
       colCode: 'コード',
       colName: '言語',
       colNative: 'ネイティブネーム',
+      switch: 'コードをクリックするとその言語に切り替わります。',
     },
     credits: {
       heading: 'クレジット',

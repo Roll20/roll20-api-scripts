@@ -41,7 +41,7 @@ test('migrates version 1.0 state', () => {
   assert.equal(state.config.statusmarker, 'purple');
   assert.equal('advantage' in state.config, false);
   assert.deepEqual(state.advantages, { a: true });
-  assert.equal(state.notices.welcomed, true);
+  assert.equal(state.notices.installed, true);
 });
 
 test('a new game starts from defaults', () => {

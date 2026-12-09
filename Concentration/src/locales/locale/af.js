@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Konsentrasie is gereed.',
     menu: 'Konsentrasie-instellings',
     help: 'Konsentrasie opdragte',
     status: 'Wie konsentreer',
@@ -10,12 +9,18 @@ const TRANSLATION = {
     save: 'Konsentrasie Stoor',
     check: 'Konsentrasiekontrole',
   },
+  welcome: {
+    body: 'Concentration {version} is gereed. Kies om te begin ’n towenaar se teken en tik {command} met enige towerspreuknaam. Die kieslys het die instellings.',
+  },
+  ready: {
+    body: 'Concentration {version} is gereed.',
+    hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+  },
   messages: {
     migrated:
       "Opgegradeer vanaf weergawe 1.0. Jou instellings en voordelelys is gehou, en jou ou makro's werk steeds.",
     reconciled:
       'Opgevang met die kaart: konsentreer-tokens gevind {added}, ou inskrywings is verwyder {dropped}.',
-    readyHint: 'Tik {command} vir die instellings, of maak die Command Deck-uitdeelstuk oop.',
     settingChanged: '{setting} is nou {value}.',
     confirmReset:
       'Stel elke instelling terug na sy verstek en maak die voordeellys skoon? Konsentrasiemerkers op die kaart bly.',
@@ -69,10 +74,12 @@ const TRANSLATION = {
     reset: 'Stel terug',
     confirmReset: 'Stel instellings terug',
     end: 'Einde',
-    menu: 'Spyskaart',
+    menu: 'Kieslys',
     concentrate: 'Konsentreer op...',
     toggle: 'Wissel',
     journal: 'Herbou uitdeelstukke',
+    deck: 'Opdragpaneel',
+    hideReady: 'Versteek by laai',
   },
   prompts: {
     spell: 'Spel',
@@ -141,6 +148,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'Ondersteuningsmodus',
       desc: 'Hoeveel Debug Mode skryf: Basies (kort) of Gedetailleerd.',
+    },
+    showReadyMessage: {
+      label: 'Wys die gereed-boodskap by laai',
+      desc: 'Fluister die SL ’n kort kaart met Kieslys-, Hulp- en Status-knoppies elke keer as die API-sandput begin.',
     },
   },
   help: {
@@ -281,6 +292,7 @@ const TRANSLATION = {
       colCode: 'Kode',
       colName: 'Taal',
       colNative: 'Inheemse naam',
+      switch: "Klik op 'n kode om na daardie taal oor te skakel.",
     },
     credits: {
       heading: 'Krediete',

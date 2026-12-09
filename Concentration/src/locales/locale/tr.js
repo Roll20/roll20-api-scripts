@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Konsantrasyon hazır.',
     menu: 'Konsantrasyon Ayarları',
     help: 'Konsantrasyon Komutları',
     status: 'Kim Konsantre Oluyor',
@@ -10,12 +9,18 @@ const TRANSLATION = {
     save: 'Konsantrasyon Tasarrufu',
     check: 'Konsantrasyon Kontrolü',
   },
+  welcome: {
+    body: 'Concentration {version} hazır. Başlamak için bir büyücünün jetonunu seçin ve herhangi bir büyü adıyla {command} yazın. Ayarlar menüde.',
+  },
+  ready: {
+    body: 'Concentration {version} hazır.',
+    hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+  },
   messages: {
     migrated:
       '1.0 sürümünden yükseltildi. Ayarlarınız ve avantaj listeniz tutuldu ve eski makrolarınız hala çalışıyor.',
     reconciled:
       'Haritayı yakaladım: konsantre jetonlar bulundu {added}, eski girişler kaldırıldı {dropped}.',
-    readyHint: 'Ayarlar için {command} yazın veya Command Deck broşürünü açın.',
     settingChanged: '{setting} artık {value} oldu.',
     confirmReset:
       'Her ayarı varsayılan ayarlarına döndürüp avantaj listesini temizlemek mi istiyorsunuz? Haritadaki konsantrasyon işaretleri kalıyor.',
@@ -74,6 +79,8 @@ const TRANSLATION = {
     concentrate: 'Şuna konsantre olun…',
     toggle: 'Değiştir',
     journal: 'Ödevleri Yeniden Oluştur',
+    deck: 'Komut Paneli',
+    hideReady: 'Yüklemede gizle',
   },
   prompts: {
     spell: 'Hecelemek',
@@ -142,6 +149,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'Destek Modu',
       desc: 'Hata Ayıklama Modu ne kadar yazar: Temel (kısa) veya Ayrıntılı.',
+    },
+    showReadyMessage: {
+      label: 'Yüklemede hazır mesajını göster',
+      desc: 'API korumalı alanı her başladığında GM’ye Menü, Yardım ve Durum düğmeli kısa bir kart fısıldar.',
     },
   },
   help: {
@@ -282,6 +293,7 @@ const TRANSLATION = {
       colCode: 'Kod',
       colName: 'Dil',
       colNative: 'Yerel ad',
+      switch: 'O dile geçmek için bir koda tıklayın.',
     },
     credits: {
       heading: 'Kredi',

@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'A concentração está pronta.',
     menu: 'Configurações de concentração',
     help: 'Comandos de concentração',
     status: 'Quem está a concentrar-se',
@@ -10,12 +9,18 @@ const TRANSLATION = {
     save: 'Economia de concentração',
     check: 'Verificação da concentração',
   },
+  welcome: {
+    body: 'Concentration {version} está pronto. Para começar, selecione o token de um conjurador e escreva {command} com qualquer nome de magia. O menu tem as configurações.',
+  },
+  ready: {
+    body: 'Concentration {version} está pronto.',
+    hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Configurações.',
+  },
   messages: {
     migrated:
       'Atualizado a partir da versão 1.0. As suas definições e lista de vantagens foram mantidas e as suas macros antigas ainda funcionam.',
     reconciled:
       'Alcançado o mapa: tokens de concentração encontrados {added}, entradas antigas removidas {dropped}.',
-    readyHint: 'Introduza {command} para as definições ou abra o folheto Command Deck.',
     settingChanged: '{setting} é agora {value}.',
     confirmReset:
       'Colocar todas as definições de volta no padrão e limpar a lista de vantagens? Os marcadores de concentração no mapa mantêm-se.',
@@ -63,7 +68,7 @@ const TRANSLATION = {
   buttons: {
     roll: 'Rolo',
     advantage: 'Vantagem',
-    status: 'Estatuto',
+    status: 'Estado',
     advantageMenu: 'Menu Vantagem',
     help: 'Ajuda',
     reset: 'Reiniciar',
@@ -73,6 +78,8 @@ const TRANSLATION = {
     concentrate: 'Concentre-se em…',
     toggle: 'Alternar',
     journal: 'Reconstruir folhetos',
+    deck: 'Painel de comandos',
+    hideReady: 'Ocultar ao carregar',
   },
   prompts: {
     spell: 'Feitiço',
@@ -141,6 +148,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'Modo de suporte',
       desc: 'Quanto o modo de depuração grava: Básico (curto) ou Detalhado.',
+    },
+    showReadyMessage: {
+      label: 'Mostrar a mensagem de pronto ao carregar',
+      desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Estado sempre que a sandbox da API arranca.',
     },
   },
   help: {
@@ -282,6 +293,7 @@ const TRANSLATION = {
       colCode: 'Código',
       colName: 'Idioma',
       colNative: 'Nome nativo',
+      switch: 'Clique num código para mudar para esse idioma.',
     },
     credits: {
       heading: 'Créditos',

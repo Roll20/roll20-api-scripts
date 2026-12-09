@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    ready: 'Koncentracja gotowa.',
     menu: 'Ustawienia stężenia',
     help: 'Polecenia koncentracji',
     status: 'Kto się koncentruje',
@@ -10,13 +9,18 @@ const TRANSLATION = {
     save: 'Oszczędność koncentracji',
     check: 'Kontrola koncentracji',
   },
+  welcome: {
+    body: 'Concentration {version} jest gotowy. Aby zacząć, zaznacz żeton rzucającego i wpisz {command} z nazwą dowolnego zaklęcia. Ustawienia są w menu.',
+  },
+  ready: {
+    body: 'Concentration {version} jest gotowy.',
+    hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
+  },
   messages: {
     migrated:
       'Aktualizacja z wersji 1.0. Twoje ustawienia i lista zalet zostały zachowane, a stare makra nadal działają.',
     reconciled:
       'Dogoniony z mapą: znaleziono koncentrację tokenów {added}, usunięto stare wpisy {dropped}.',
-    readyHint:
-      'Wpisz {command}, aby wyświetlić ustawienia, lub otwórz ulotkę dotyczącą talii poleceń.',
     settingChanged: '{setting} to teraz {value}.',
     confirmReset:
       'Przywrócić wszystkie ustawienia do wartości domyślnych i wyczyścić listę zalet? Znaczniki koncentracji na mapie pozostają.',
@@ -73,6 +77,8 @@ const TRANSLATION = {
     concentrate: 'Skoncentruj się na…',
     toggle: 'Dźwignia kolankowa',
     journal: 'Odbuduj materiały informacyjne',
+    deck: 'Panel poleceń',
+    hideReady: 'Ukryj przy wczytaniu',
   },
   prompts: {
     spell: 'Zaklęcie',
@@ -141,6 +147,10 @@ const TRANSLATION = {
     support_mode: {
       label: 'Tryb wsparcia',
       desc: 'Ile zapisuje tryb debugowania: podstawowy (krótki) lub szczegółowy.',
+    },
+    showReadyMessage: {
+      label: 'Pokazuj komunikat gotowości przy wczytaniu',
+      desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Status.',
     },
   },
   help: {
@@ -281,6 +291,7 @@ const TRANSLATION = {
       colCode: 'Kod',
       colName: 'Język',
       colNative: 'Imię rodzime',
+      switch: 'Kliknij kod, aby przełączyć na ten język.',
     },
     credits: {
       heading: 'Kredyty',
