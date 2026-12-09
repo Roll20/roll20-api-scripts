@@ -1,10 +1,6 @@
 import {
   COLOR_ACCENT,
   COLOR_BORDER,
-  COLOR_BUTTON_ALT_BG,
-  COLOR_BUTTON_ALT_BORDER,
-  COLOR_BUTTON_BG,
-  COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
   COLOR_CARD_BG_TOP,
   COLOR_ERROR_BG,
@@ -20,7 +16,10 @@ import {
   HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
-import { escapeAttr, escapeHtml, toText } from './utils.js';
+import { button, buildButtonRows, rowLines } from './buttons.js';
+import { escapeHtml, toText } from './utils.js';
+
+export { buildButtonGrid, buttonLines, CHAT_BODY_PX, rowLines } from './buttons.js';
 
 const CHAT_CARD_STYLE = [
   'width:100%',
@@ -68,32 +67,8 @@ const LINE_STYLE = [
   'font-size:0.92em',
 ].join(';');
 
-// How a button sits in a line of text, and how it fills a cell of a button grid.
-const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
-
-const BUTTON_STYLE = [
-  `background:${COLOR_BUTTON_BG}`,
-  `color:${COLOR_BUTTON_TEXT}`,
-  // Same width of border as the secondary button, so both are the same height.
-  `border:1px solid ${COLOR_BUTTON_BG}`,
-  'padding:2px 7px',
-  'border-radius:3px',
-  'text-decoration:none',
-  'font-size:0.9em',
-  BUTTON_INLINE_LAYOUT,
-].join(';');
-
-const BUTTON_SECONDARY_STYLE = [
-  `background:${COLOR_BUTTON_ALT_BG}`,
-  `color:${COLOR_TEXT}`,
-  `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
-  'padding:2px 7px',
-  'border-radius:3px',
-  'text-decoration:none',
-  'font-size:0.9em',
-  BUTTON_INLINE_LAYOUT,
-].join(';');
+// A small hint under a row's label.
+const ROW_HINT_STYLE = `font-size:0.8em;color:${COLOR_MUTED};line-height:1.2`;
 
 // Matches the section headings of the Command Deck handout.
 const SECTION_LABEL_STYLE = [
@@ -216,31 +191,34 @@ export function whisperLine(playerId, html, extraStyle = '') {
 }
 
 /**
- * Lays buttons out in equal columns, each button filling its cell. A button
- * left over on the last row takes the whole row.
+ * Lays out rows of a label and a button, such as settings: the buttons form
+ * one straight column of one width and height (see buildButtonRows).
  *
- * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
- * @param {number} [columns=2] Buttons per row.
- * @returns {string} HTML table, or an empty string when there are no buttons.
+ * @param {Array<[string, object, string?]>} rows Label text (escaped here), a button from buildButton or buildSecondaryButton, and an optional hint under the label (escaped here).
+ * @param {number} [lines=0] Height in lines, to share one height with the rest of a card (worked out from the labels when 0).
+ * @returns {string} HTML table, or an empty string when there are no rows.
  */
-export function buildButtonGrid(buttons, columns = 2) {
-  const list = buttons.filter(Boolean);
-  if (list.length === 0) {
-    return '';
-  }
-  const width = Math.floor(100 / columns);
-  const rows = [];
-  for (let i = 0; i < list.length; i += columns) {
-    const row = list.slice(i, i + columns);
-    const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
-    const cellWidth = span ? 100 : width;
-    const cells = row.map(
-      (button) =>
-        `<td${span} style="width:${cellWidth}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
-    );
-    rows.push('<tr>' + cells.join('') + '</tr>');
-  }
-  return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+export function buildButtonColumn(rows, lines = 0) {
+  return buildButtonRows(
+    rows.map(([label, b, hint]) => ({
+      labelHtml:
+        escapeHtml(label) +
+        (hint ? `<div style="${ROW_HINT_STYLE}">${escapeHtml(hint)}</div>` : ''),
+      buttons: [b],
+    })),
+    lines ? { lines } : {}
+  );
+}
+
+/**
+ * Works out the height in lines of a button column built by buildButtonColumn,
+ * so a card can give its grid the same height.
+ *
+ * @param {Array<[string, object, string?]>} rows Rows as for buildButtonColumn.
+ * @returns {number} Lines, at least 1.
+ */
+export function columnLines(rows) {
+  return rowLines(rows.map(([, b]) => ({ buttons: [b] })));
 }
 
 /**
@@ -313,25 +291,25 @@ export function whisperError(playerId, message, hint) {
 }
 
 /**
- * Builds a primary action button.
+ * Describes a primary action button, for buildButtonGrid or buildButtonColumn.
  *
  * @param {string} label Button label.
  * @param {string} command Chat command the button runs.
- * @returns {string} HTML anchor.
+ * @returns {object} Button.
  */
 export function buildButton(label, command) {
-  return `<a href="${escapeAttr(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
+  return button(label, command, { primary: true });
 }
 
 /**
- * Builds a secondary action button.
+ * Describes a secondary action button, for buildButtonGrid or buildButtonColumn.
  *
  * @param {string} label Button label.
  * @param {string} command Chat command the button runs.
- * @returns {string} HTML anchor.
+ * @returns {object} Button.
  */
 export function buildSecondaryButton(label, command) {
-  return `<a href="${escapeAttr(command)}" style="${BUTTON_SECONDARY_STYLE}">${escapeHtml(label)}</a>`;
+  return button(label, command);
 }
 
 /**

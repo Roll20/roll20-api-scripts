@@ -22,6 +22,7 @@ import {
   SCRIPT_NAME,
   SCRIPT_VERSION,
 } from './constants.js';
+import { button, buildButtonGrid, buttonLines, HANDOUT_BODY_PX } from './buttons.js';
 import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
 import { getConfig } from './state.js';
 import { escapeAttr, escapeHtml } from './utils.js';
@@ -40,8 +41,9 @@ export const STYLE = {
   code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
   link: `color:${COLOR_ACCENT};`,
   footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-  btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+  // Language buttons: both have the same border, so they are the same height.
+  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;font-weight:bold;`,
+  btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;`,
   section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
   desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
 };
@@ -120,6 +122,14 @@ function buildLocaleFlag(locale) {
   return `<img src="${escapeAttr(url)}" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;" />`;
 }
 
+// The language buttons share one width (zh-TW with its flag fits), so they
+// form a straight column in the Languages table.
+const LOCALE_BUTTON_LAYOUT =
+  'display:block;width:6em;box-sizing:border-box;text-align:center;margin:0;white-space:nowrap;';
+
+// The Command Deck's groups are grids of this many equal columns.
+const DECK_COLUMNS = 3;
+
 /**
  * Builds the first cell of a Languages table row: the flag and code as a
  * button that switches the Mod to that language. The language in use is a
@@ -133,7 +143,7 @@ function buildLocaleFlag(locale) {
 export function buildLocaleButton(locale, current, command) {
   const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
   const href = `!${command} config language|${locale.code}`;
-  return `<a href="${escapeAttr(href)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  return `<a href="${escapeAttr(href)}" style="${style}${LOCALE_BUTTON_LAYOUT}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
 }
 
 /**
@@ -215,19 +225,37 @@ export function buildDeckHtml(locale, command) {
   const lang = getLocale(locale);
   const tr = (key, vars) => t(key, lang, vars);
   const q = (key) => `?{${tr(key).replaceAll(/[|}]/g, '')}}`;
-  const btn = (key, args, dark = false) => {
-    const href = escapeAttr(('!' + command + ' ' + args).trim());
-    const label = escapeHtml(tr('buttons.' + key));
-    return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
-  };
-  const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+  const btn = (key, args, dark = false) =>
+    button(tr('buttons.' + key), ('!' + command + ' ' + args).trim(), { primary: !dark });
+  const groups = [
+    [
+      'deck.selected',
+      'deck.selectedDesc',
+      [btn('concentrate', q('prompts.spell')), btn('toggle', ''), btn('end', 'end', true)],
+    ],
+    [
+      'deck.table',
+      'deck.tableDesc',
+      [btn('status', 'status'), btn('advantageMenu', 'advantage-menu')],
+    ],
+    [
+      'deck.tools',
+      'deck.toolsDesc',
+      [btn('menu', 'menu', true), btn('help', 'help', true), btn('journal', 'journal', true)],
+    ],
+  ];
+  // Every group is a grid of three equal columns, and every button has the
+  // height of the longest label, so the buttons line up down the handout.
+  const lines = buttonLines(
+    groups.flatMap(([, , buttons]) => buttons),
+    HANDOUT_BODY_PX / DECK_COLUMNS
+  );
+  const group = ([titleKey, descKey, buttons]) =>
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_BODY_PX, lines)}`;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}
-    ${group('deck.selected', 'deck.selectedDesc', [btn('concentrate', q('prompts.spell')), btn('toggle', ''), btn('end', 'end', true)])}
-    ${group('deck.table', 'deck.tableDesc', [btn('status', 'status'), btn('advantageMenu', 'advantage-menu')])}
-    ${group('deck.tools', 'deck.toolsDesc', [btn('menu', 'menu', true), btn('help', 'help', true), btn('journal', 'journal', true)])}
+    ${groups.map(group).join('')}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
 }

@@ -63,14 +63,15 @@ A quick reference for where to find each feature in the source.
 
 ## Settings, Text and Output
 
-| Task                           | File              | Key function                                          |
-| ------------------------------ | ----------------- | ----------------------------------------------------- |
-| Validate a setting             | `src/state.js`    | `validateConfigValue`, `mergeConfig`                  |
-| One-Click useroptions          | `src/state.js`    | `applyGlobalConfig`                                   |
-| Version 1.0 upgrade            | `src/state.js`    | `migrateState`                                        |
-| Translations                   | `src/text.js`     | `tr`, `rich`                                          |
-| Chat cards and buttons         | `src/chat.js`     | `buildCard`, `buildLine`, `buildButtonGrid`, `sendTo` |
-| Welcome and ready cards        | `src/ready.js`    | `sendStartMessage`                                    |
-| Help and Command Deck handouts | `src/journals.js` | `buildHelpHtml`, `buildDeckHtml`, `installHandouts`   |
-| Language buttons in Help       | `src/journals.js` | `buildLocaleButton`                                   |
-| Debug Mode notes               | `src/debug.js`    | `debugLog`                                            |
+| Task                           | File              | Key function                                                  |
+| ------------------------------ | ----------------- | ------------------------------------------------------------- |
+| Validate a setting             | `src/state.js`    | `validateConfigValue`, `mergeConfig`                          |
+| One-Click useroptions          | `src/state.js`    | `applyGlobalConfig`                                           |
+| Version 1.0 upgrade            | `src/state.js`    | `migrateState`                                                |
+| Translations                   | `src/text.js`     | `tr`, `rich`                                                  |
+| Chat cards                     | `src/chat.js`     | `buildCard`, `buildLine`, `buildButtonColumn`, `sendTo`       |
+| Aligned buttons                | `src/buttons.js`  | `button`, `buildButtonGrid`, `buildButtonRows`, `buttonLines` |
+| Welcome and ready cards        | `src/ready.js`    | `sendStartMessage`                                            |
+| Help and Command Deck handouts | `src/journals.js` | `buildHelpHtml`, `buildDeckHtml`, `installHandouts`           |
+| Language buttons in Help       | `src/journals.js` | `buildLocaleButton`                                           |
+| Debug Mode notes               | `src/debug.js`    | `debugLog`                                                    |

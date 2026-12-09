@@ -1,7 +1,7 @@
 // Concentration saves: noticing damage, working out the DC, rolling the save
 // (or offering Roll and Advantage buttons) and ending concentration on a failure.
 
-import { buildButton, buildRow, buildSecondaryButton } from './chat.js';
+import { buildButton, buildButtonGrid, buildRow, buildSecondaryButton } from './chat.js';
 import {
   COLOR_BORDER,
   COLOR_FAILURE,
@@ -194,7 +194,7 @@ function sendReminder(details, token) {
     const command = `!${getConfig().command}`;
     const roll = buildButton(tr('buttons.roll'), command + ' roll ' + id);
     const advantage = buildSecondaryButton(tr('buttons.advantage'), command + ' advantage ' + id);
-    lines.push(`<div style="text-align:center;margin-top:4px">${roll}${advantage}</div>`);
+    lines.push(buildButtonGrid([roll, advantage]));
   }
   sendAbout(key, token, tr('titles.check'), lines.join(''), name);
 }

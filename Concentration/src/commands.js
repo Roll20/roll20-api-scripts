@@ -2,7 +2,12 @@
 
 import {
   buildButton,
+  buildButtonColumn,
+  buildButtonGrid,
   buildDivider,
+  buttonLines,
+  CHAT_BODY_PX,
+  columnLines,
   buildRow,
   buildSecondaryButton,
   buildSectionLabel,
@@ -208,27 +213,28 @@ export function showMenu(playerId, noteHtml = '') {
     `<div style="font-size:0.9em">${escapeHtml(tr('menu.concentratingCount', { count }))}</div>`,
     buildSectionLabel(tr('menu.settings'))
   );
-  for (const key of SETTING_ROWS) {
-    if (key === 'show_roll_button' && config.auto_roll_save) {
-      continue;
-    }
+  const rows = SETTING_ROWS.filter(
+    (key) => !(key === 'show_roll_button' && config.auto_roll_save)
+  ).map((key) => {
     const hint = tr(`settings.${key}.hint`);
-    lines.push(
-      buildRow(
-        tr(`settings.${key}.label`),
-        buildSecondaryButton(formatValue(key, config[key]), settingCommand(key)),
-        hint === `settings.${key}.hint` ? '' : hint
-      )
-    );
-  }
+    return [
+      tr(`settings.${key}.label`),
+      buildSecondaryButton(formatValue(key, config[key]), settingCommand(key)),
+      hint === `settings.${key}.hint` ? '' : hint,
+    ];
+  });
+  const tools = [
+    buildButton(tr('buttons.status'), cmd('status')),
+    buildButton(tr('buttons.advantageMenu'), cmd('advantage-menu')),
+    buildSecondaryButton(tr('buttons.help'), cmd('help')),
+    buildSecondaryButton(tr('buttons.reset'), cmd('reset')),
+  ];
+  // One height for every button on the card, settings and tools alike.
+  const height = Math.max(columnLines(rows), buttonLines(tools, CHAT_BODY_PX / 2));
   lines.push(
+    buildButtonColumn(rows, height),
     buildDivider(),
-    `<div style="text-align:center">${[
-      buildButton(tr('buttons.status'), cmd('status')),
-      buildButton(tr('buttons.advantageMenu'), cmd('advantage-menu')),
-      buildSecondaryButton(tr('buttons.help'), cmd('help')),
-      buildSecondaryButton(tr('buttons.reset'), cmd('reset')),
-    ].join('')}</div>`,
+    buildButtonGrid(tools, 2, CHAT_BODY_PX, height),
     `<div style="font-size:0.8em;margin-top:4px">${escapeHtml(tr('menu.footer', { command: cmd(''), deck: HANDOUT_DECK_NAME }))}</div>`
   );
   whisper(playerId, tr('titles.menu'), lines, dirStyle());
@@ -262,13 +268,15 @@ function showStatus(playerId) {
   const lines =
     entries.length === 0
       ? [`<div>${escapeHtml(tr('status.none'))}</div>`]
-      : entries.map((entry) =>
-          buildRow(
-            entry.spell ? `${entry.name}: ${entry.spell}` : entry.name,
-            buildSecondaryButton(tr('buttons.end'), cmd(`end ${entry.key}`))
-          )
-        );
-  lines.push(buildDivider(), buildSecondaryButton(tr('buttons.menu'), cmd('')));
+      : [
+          buildButtonColumn(
+            entries.map((entry) => [
+              entry.spell ? `${entry.name}: ${entry.spell}` : entry.name,
+              buildSecondaryButton(tr('buttons.end'), cmd(`end ${entry.key}`)),
+            ])
+          ),
+        ];
+  lines.push(buildDivider(), buildButtonGrid([buildSecondaryButton(tr('buttons.menu'), cmd(''))]));
   whisper(playerId, tr('titles.status'), lines, dirStyle());
 }
 
@@ -286,17 +294,20 @@ function showAdvantageMenu(playerId) {
   if (characters.length === 0) {
     lines.push(`<div>${escapeHtml(tr('advantage.none'))}</div>`);
   }
-  for (const character of characters) {
-    const on = hasAdvantage(character.id);
-    const button = on ? buildButton : buildSecondaryButton;
-    lines.push(
-      buildRow(
-        toText(character.get('name')) || tr('values.unnamed'),
-        button(tr(on ? 'values.on' : 'values.off'), cmd(`toggle-advantage ${character.id}`))
-      )
-    );
-  }
-  lines.push(buildDivider(), buildSecondaryButton(tr('buttons.menu'), cmd('')));
+  lines.push(
+    buildButtonColumn(
+      characters.map((character) => {
+        const on = hasAdvantage(character.id);
+        const button = on ? buildButton : buildSecondaryButton;
+        return [
+          toText(character.get('name')) || tr('values.unnamed'),
+          button(tr(on ? 'values.on' : 'values.off'), cmd(`toggle-advantage ${character.id}`)),
+        ];
+      })
+    ),
+    buildDivider(),
+    buildButtonGrid([buildSecondaryButton(tr('buttons.menu'), cmd(''))])
+  );
   whisper(playerId, tr('titles.advantage'), lines, dirStyle());
 }
 
@@ -450,7 +461,10 @@ function commandReset(msg, rest) {
       tr('titles.reset'),
       [
         `<div>${escapeHtml(tr('messages.confirmReset'))}</div>`,
-        `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.confirmReset'), cmd('reset confirm'))}${buildSecondaryButton(tr('buttons.menu'), cmd(''))}</div>`,
+        buildButtonGrid([
+          buildButton(tr('buttons.confirmReset'), cmd('reset confirm')),
+          buildSecondaryButton(tr('buttons.menu'), cmd('')),
+        ]),
       ],
       dirStyle()
     );

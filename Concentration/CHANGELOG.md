@@ -22,6 +22,7 @@ Concentration gets the house look shared by MidNiteShadow7's Mods: an optional r
 
 - Chat cards and handouts use the dark-slate colours shared by MidNiteShadow7's Mods, keeping Concentration's amber accent. Every chat message and handout sets its own background and text colour, so it reads the same in Roll20's light and dark modes.
 - Later sandbox starts no longer whisper a greeting; upgrade and catch-up notes at start-up are one-line messages. The welcome card replaces the settings menu that the first start used to show.
+- Every button lines up with its neighbours: settings, status and advantage rows end in one fixed-width column, other buttons sit in grids of equal columns, and every button on a card (or in the Command Deck) has the same height. Long values such as `constitution_save_mod` wrap inside their button. The language codes in the Help handout share one width.
 - Handout headers show the plain title; the icon stays as the handouts' journal avatar.
 - The README's Languages section has a table of every language, with its code and native name.
 - Code tidied to clear every SonarQube finding: smaller functions, and linear regular expressions for D&D 2024 spell and caster names and for Debug Mode notes.

@@ -54,7 +54,10 @@ test('starts, welcomes the GM once and creates GM-only handouts', async () => {
   const raw = api.messages().at(-1).raw;
   assert.match(raw, /href="!concentration menu"/);
   assert.match(raw, /href="!concentration status"/);
-  assert.match(raw, /href="http:\/\/journal\.roll20\.net\/handout\/[^"]+" style="[^"]*">Help</);
+  assert.match(
+    raw,
+    /href="http:\/\/journal\.roll20\.net\/handout\/[^"]+" style="[^"]*">(<span[^>]*>)?Help</
+  );
   assert.match(raw, /Command Deck</);
   assert.match(raw, /Show the ready message at load/);
   const handouts = api.sandbox.findObjs({ _type: 'handout' });
@@ -86,7 +89,7 @@ test('the ready card shows at load when turned on, and its button hides it again
   assert.match(raw, /^\/w gm /);
   assert.match(
     raw,
-    /href="!concentration config showReadyMessage\|off" style="[^"]*">Hide at load</
+    /href="!concentration config showReadyMessage\|off" style="[^"]*">(<span[^>]*>)?Hide at load</
   );
   await again.command('!concentration config showReadyMessage|off');
   assert.equal(again.modState().config.showReadyMessage, false);
@@ -130,7 +133,7 @@ test('the Help handout lists the languages as buttons that switch language', asy
   assert.match(help(), /Click a code to switch to that language\./);
   assert.match(
     help(),
-    /<a href="!concentration config language\|fr" style="[^"]*">\s*<img[^>]*>fr<\/a>/
+    /<a href="!concentration config language\|fr" style="[^"]*">(<span[^>]*>)?\s*<img[^>]*>fr(<\/span>)?<\/a>/
   );
   await api.command('!concentration config language|fr');
   assert.equal(api.modState().config.language, 'fr');
@@ -142,6 +145,78 @@ test('the Help handout lists the languages as buttons that switch language', asy
   assert.match(fr, /font-weight:bold/);
 });
 
+/**
+ * Returns every button drawn by a table cell (house rule: the cell draws the
+ * button), with the cell's height and width and the command it runs.
+ *
+ * @param {string} html Chat or handout HTML.
+ * @returns {{href: string, height: string, width: string}[]} One entry per button.
+ */
+function buttonCells(html) {
+  return [...html.matchAll(/<td(?: colspan="\d+")? style="([^"]*)"><a href="([^"]*)"/g)].map(
+    ([, style, href]) => ({
+      href,
+      height: /(?:^|;)height:([^;]+)/.exec(style)?.[1] ?? '',
+      width: /(?:^|;)width:([^;]+)/.exec(style)?.[1] ?? '',
+    })
+  );
+}
+
+test('buttons line up: one height per card, settings in one fixed-width column, equal grids', async () => {
+  const api = await game();
+  const { token } = caster(api);
+  await api.command('!concentration Web', [token]);
+  await api.command('!concentration config auto_roll_save|false');
+  const cards = [];
+  for (const command of [
+    '!concentration',
+    '!concentration status',
+    '!concentration advantage-menu',
+    '!concentration reset',
+  ]) {
+    await api.command(command);
+    cards.push([command, api.messages().at(-1).raw]);
+  }
+  token.set('bar1_value', 10);
+  cards.push(['reminder', api.messages().at(-1).raw]);
+
+  for (const [name, raw] of cards) {
+    const cells = buttonCells(raw);
+    const anchors = raw.match(/<a href="!/g) ?? [];
+    // Every button is drawn by its table cell; none is sized to its text.
+    assert.ok(cells.length > 0, `${name} has buttons`);
+    assert.equal(cells.length, anchors.length, name);
+    // One height for every button on the card.
+    assert.equal(new Set(cells.map((c) => c.height)).size, 1, name);
+    // Rows of a label and a button: one fixed-width column; grids: equal columns
+    // (a single leftover button spans the row).
+    for (const cell of cells) {
+      assert.ok(['120px', '50.00%', ''].includes(cell.width), `${name}: ${cell.width}`);
+    }
+  }
+  // The settings card has the long value constitution_save_mod, which wraps:
+  // every button on the card is two lines high.
+  const settings = buttonCells(cards[0][1]);
+  assert.ok(settings.filter((c) => c.width === '120px').length >= 10);
+  assert.ok(Number.parseFloat(settings[0].height) > 2);
+  assert.doesNotMatch(cards[0][1], /…/);
+
+  // Handouts: the Command Deck's groups are three-column grids with one height,
+  // and every language button has the same width.
+  const notes = (name) => api.sandbox.findObjs({ _type: 'handout', name })[0].get('notes');
+  const deck = buttonCells(notes('Concentration - Command Deck'));
+  assert.equal(deck.length, 8);
+  assert.equal(new Set(deck.map((c) => c.height)).size, 1);
+  assert.ok(deck.every((c) => c.width === '33.33%'));
+  const languages = [
+    ...notes('Concentration - Help').matchAll(
+      /<a href="!concentration config language\|[^"]*" style="([^"]*)"/g
+    ),
+  ];
+  assert.equal(languages.length, 24);
+  assert.ok(languages.every(([, style]) => /display:block;width:6em/.test(style)));
+  assertNoErrors(api);
+});
 test('every chat message and handout sets its own background and text colour (light and dark themes)', async () => {
   const api = createSandbox();
   await api.ready();
