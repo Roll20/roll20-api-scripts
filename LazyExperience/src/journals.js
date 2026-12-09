@@ -301,7 +301,7 @@ function handoutButtonGrid(buttons, columns = 3) {
     const width = single ? 100 : Math.floor(100 / columns);
     const cells = row.map(
       (button) =>
-        `<td${span} style="width:${width}%;${GRID_CELL_STYLE}">${button.replace(HANDOUT_BUTTON_LAYOUT, `${BUTTON_GRID_LAYOUT};`)}</td>`
+        `<td${span} style="width:${width}%;${GRID_CELL_STYLE}">${button.replace(HANDOUT_BUTTON_LAYOUT, BUTTON_GRID_LAYOUT + ';')}</td>`
     );
     rows.push(`<tr>${cells.join('')}</tr>`);
   }

@@ -5,7 +5,7 @@
  * Name: LazyExperience
  * Script: LazyExperience.js
  * Version: 1.2.0
- * Built: 2026-12-09T15:12:00.743Z
+ * Built: 2026-12-09T15:24:26.176Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const LazyExperienceMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T15:12:00.743Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T15:24:26.176Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -14336,7 +14336,7 @@ const LazyExperienceMod = (() => {
       const width = single ? 100 : Math.floor(100 / columns);
       const cells = row.map(
         (button) =>
-          `<td${span} style="width:${width}%;${GRID_CELL_STYLE}">${button.replace(HANDOUT_BUTTON_LAYOUT, `${BUTTON_GRID_LAYOUT};`)}</td>`
+          `<td${span} style="width:${width}%;${GRID_CELL_STYLE}">${button.replace(HANDOUT_BUTTON_LAYOUT, BUTTON_GRID_LAYOUT + ';')}</td>`
       );
       rows.push(`<tr>${cells.join('')}</tr>`);
     }
