@@ -59,6 +59,32 @@ export function migrateLegacy() {
     return null;
   }
   const result = { groups: 0, links: 0, hidden: 0, trueCopy: false };
+  applyLegacyConfig(s, legacy, result);
+  for (const entry of legacyGroups(pages, copies)) {
+    migrateGroup(entry, legacy, result);
+  }
+  // Links the loops above may have made point at objects from every page.
+  for (const group of Object.values(s.groups)) {
+    for (const [linkId, link] of Object.entries(group.links)) {
+      for (const [pageId, objId] of Object.entries(link.objects)) {
+        setLinkObject(group, linkId, pageId, objId);
+      }
+    }
+  }
+  s.notices.migrated = true;
+  return result;
+}
+
+/**
+ * Carries over 0.1.x's config: its custom command, Reload Refresh and True
+ * Copy.
+ *
+ * @param {object} s State.
+ * @param {object|null} legacy 0.1.x state.
+ * @param {object} result Migration result; updated.
+ * @returns {void}
+ */
+function applyLegacyConfig(s, legacy, result) {
   const config = isRecord(legacy?.config) ? legacy.config : {};
   const command = toText(config.command).toLowerCase();
   if (command && !COMMAND_ALIASES.includes(`!${command}`) && /^[a-z0-9_-]+$/.test(command)) {
@@ -71,8 +97,16 @@ export function migrateLegacy() {
     result.trueCopy = true;
     s.notices.trueCopy = true;
   }
+}
 
-  // Groups: "<name>_synced" pages joined to the page called exactly <name>.
+/**
+ * Groups "<name>_synced" pages with the page called exactly <name>.
+ *
+ * @param {object[]} pages Every page.
+ * @param {object[]} copies Pages named "<name>_synced".
+ * @returns {{base: string, original: object, copies: object[]}[]} Groups to make.
+ */
+function legacyGroups(pages, copies) {
   const byBase = new Map();
   for (const copy of copies) {
     const base = toText(copy.get('name')).replace(SUFFIX, '').trim();
@@ -89,93 +123,114 @@ export function migrateLegacy() {
     }
     byBase.get(original.id).copies.push(copy);
   }
+  return [...byBase.values()];
+}
 
-  for (const { base, original, copies: list } of byBase.values()) {
-    const group = groupOfPage(original.id) || createGroup(base, original.id);
-    result.groups += 1;
-    for (const copy of list) {
-      if (!group.pages.includes(copy.id)) {
-        group.pages.push(copy.id);
-      }
-    }
-    // 0.1.x's own links, where every object still exists.
-    const old = isRecord(legacy?.synced_pages) ? legacy.synced_pages[base.toLowerCase()] : null;
-    for (const ids of Array.isArray(old) ? old : []) {
-      if (!Array.isArray(ids)) {
-        continue;
-      }
-      const objs = ids
-        .map((id) => findAny(toText(id)))
-        .filter(
-          (o) =>
-            o &&
-            SYNC_TYPES.includes(o.get('_type')) &&
-            group.pages.includes(o.get('_pageid')) &&
-            !linkOf(o.id)
-        );
-      const first = objs.find((o) => o.get('_pageid') === original.id);
-      if (!first) {
-        continue;
-      }
-      const objects = {};
-      for (const o of objs) {
-        if (!objects[o.get('_pageid')] && o.get('_type') === first.get('_type')) {
-          objects[o.get('_pageid')] = o.id;
-        }
-      }
-      if (Object.keys(objects).length > 1) {
-        newLink(
-          group,
-          first.get('_type'),
-          objects,
-          fingerprint(first.get('_type'), readProps(first))
-        );
-        result.links += 1;
-      }
-    }
-    // Everything else is matched the 1.0 way. Copies 0.1.x rebuilt on every
-    // start sit where their originals are, so they pair by fingerprint.
-    adoptPage(group, original.id);
-    for (const copy of list) {
-      pairPage(group, copy.id, { copyMissing: true });
-    }
-
-    // GM Notes flags become per-copy visibility.
-    for (const [linkId, link] of Object.entries(group.links)) {
-      for (const [pageId, objId] of Object.entries({ ...link.objects })) {
-        const obj = getObj(link.type, objId);
-        if (!obj || link.type !== 'graphic') {
-          continue;
-        }
-        const notes = toText(obj.get('gmnotes'));
-        const flags = readFlags(notes);
-        if (!flags.size) {
-          continue;
-        }
-        const targets = [];
-        if (flags.has('hide_here')) {
-          targets.push(pageId);
-        }
-        if (flags.has('hide_others') && !flags.has('show_here')) {
-          targets.push(...group.pages.filter((p) => p !== pageId));
-        }
-        for (const p of targets) {
-          if (hideCopy(group, linkId, p).ok) {
-            result.hidden += 1;
-          }
-        }
-        obj.set('gmnotes', stripFlags(notes));
-      }
+/**
+ * Makes one group from 0.1.x pages: keeps 0.1.x's links, pairs the rest and
+ * turns GM Notes flags into hides.
+ *
+ * @param {{base: string, original: object, copies: object[]}} entry Group to make.
+ * @param {object|null} legacy 0.1.x state.
+ * @param {object} result Migration result; updated.
+ * @returns {void}
+ */
+function migrateGroup({ base, original, copies: list }, legacy, result) {
+  const group = groupOfPage(original.id) || createGroup(base, original.id);
+  result.groups += 1;
+  for (const copy of list) {
+    if (!group.pages.includes(copy.id)) {
+      group.pages.push(copy.id);
     }
   }
-  // Links the loops above may have made point at objects from every page.
-  for (const group of Object.values(s.groups)) {
-    for (const [linkId, link] of Object.entries(group.links)) {
-      for (const [pageId, objId] of Object.entries(link.objects)) {
-        setLinkObject(group, linkId, pageId, objId);
-      }
+  // 0.1.x's own links, where every object still exists.
+  const old = isRecord(legacy?.synced_pages) ? legacy.synced_pages[base.toLowerCase()] : null;
+  for (const ids of Array.isArray(old) ? old : []) {
+    if (Array.isArray(ids) && keepLegacyLink(group, original.id, ids)) {
+      result.links += 1;
     }
   }
-  s.notices.migrated = true;
-  return result;
+  // Everything else is matched the 1.0 way. Copies 0.1.x rebuilt on every
+  // start sit where their originals are, so they pair by fingerprint.
+  adoptPage(group, original.id);
+  for (const copy of list) {
+    pairPage(group, copy.id, { copyMissing: true });
+  }
+  // GM Notes flags become per-copy visibility.
+  for (const [linkId, link] of Object.entries(group.links)) {
+    if (link.type !== 'graphic') {
+      continue;
+    }
+    for (const [pageId, objId] of Object.entries({ ...link.objects })) {
+      result.hidden += migrateFlags(group, linkId, pageId, getObj('graphic', objId));
+    }
+  }
+}
+
+/**
+ * Keeps one of 0.1.x's links when its original and at least one copy still
+ * exist.
+ *
+ * @param {object} group Group.
+ * @param {string} originalId Original page ID.
+ * @param {string[]} ids 0.1.x object IDs.
+ * @returns {boolean} Whether a link was made.
+ */
+function keepLegacyLink(group, originalId, ids) {
+  const objs = ids
+    .map((id) => findAny(toText(id)))
+    .filter(
+      (o) =>
+        o &&
+        SYNC_TYPES.includes(o.get('_type')) &&
+        group.pages.includes(o.get('_pageid')) &&
+        !linkOf(o.id)
+    );
+  const first = objs.find((o) => o.get('_pageid') === originalId);
+  if (!first) {
+    return false;
+  }
+  const type = first.get('_type');
+  const objects = {};
+  for (const o of objs) {
+    if (!objects[o.get('_pageid')] && o.get('_type') === type) {
+      objects[o.get('_pageid')] = o.id;
+    }
+  }
+  if (Object.keys(objects).length < 2) {
+    return false;
+  }
+  newLink(group, type, objects, fingerprint(type, readProps(first)));
+  return true;
+}
+
+/**
+ * Turns a token's 0.1.x Show/Hide flags into hides, and removes them from its
+ * GM Notes.
+ *
+ * @param {object} group Group.
+ * @param {string} linkId Link ID.
+ * @param {string} pageId Page the token is on.
+ * @param {object|undefined} obj Token.
+ * @returns {number} Copies hidden.
+ */
+function migrateFlags(group, linkId, pageId, obj) {
+  if (!obj) {
+    return 0;
+  }
+  const notes = toText(obj.get('gmnotes'));
+  const flags = readFlags(notes);
+  if (!flags.size) {
+    return 0;
+  }
+  const targets = [];
+  if (flags.has('hide_here')) {
+    targets.push(pageId);
+  }
+  if (flags.has('hide_others') && !flags.has('show_here')) {
+    targets.push(...group.pages.filter((p) => p !== pageId));
+  }
+  const hidden = targets.filter((p) => hideCopy(group, linkId, p).ok).length;
+  obj.set('gmnotes', stripFlags(notes));
+  return hidden;
 }

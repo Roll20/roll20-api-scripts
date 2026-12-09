@@ -96,6 +96,29 @@ const distance = (a, b) =>
  */
 export function pairPage(group, pageId, { copyMissing = true } = {}) {
   const candidates = unlinkedOn(group, pageId);
+  const taken = new Set();
+  const unmatched = pairByFingerprint(group, pageId, candidates, taken);
+  const stillUnmatched = unmatched.filter(
+    (item) => !pairMovedToken(group, pageId, item, candidates, taken)
+  );
+  const paired = taken.size;
+  const { copied, failed } = copyMissing
+    ? copyUnmatched(group, pageId, stillUnmatched)
+    : { copied: 0, failed: 0 };
+  return { paired, copied, failed, leftovers: candidates.filter((o) => !taken.has(o.id)) };
+}
+
+/**
+ * Pairs each link with no partner on the page to an unlinked object with the
+ * same fingerprint.
+ *
+ * @param {object} group Group.
+ * @param {string} pageId Page ID.
+ * @param {object[]} candidates Unlinked objects on the page.
+ * @param {Set<string>} taken IDs paired so far; updated.
+ * @returns {{linkId: string, link: object, ref: object}[]} Links still unmatched.
+ */
+function pairByFingerprint(group, pageId, candidates, taken) {
   const byPrint = new Map();
   for (const obj of candidates) {
     const print = fingerprint(obj.get('_type'), readProps(obj));
@@ -104,14 +127,10 @@ export function pairPage(group, pageId, { copyMissing = true } = {}) {
     }
     byPrint.get(print).push(obj);
   }
-  const taken = new Set();
   const unmatched = [];
-  let paired = 0;
   for (const [linkId, link] of Object.entries(group.links)) {
-    if (link.objects[pageId] || group.hidden[linkId]?.[pageId]) {
-      continue;
-    }
-    const ref = referenceOf(group, link);
+    const ref =
+      link.objects[pageId] || group.hidden[linkId]?.[pageId] ? null : referenceOf(group, link);
     if (!ref) {
       continue;
     }
@@ -120,52 +139,69 @@ export function pairPage(group, pageId, { copyMissing = true } = {}) {
     if (match) {
       taken.add(match.id);
       setLinkObject(group, linkId, pageId, match.id);
-      paired += 1;
     } else {
       unmatched.push({ linkId, link, ref });
     }
   }
-  // Tokens moved since the copy was made: same character and name, nearest wins.
-  const stillUnmatched = [];
-  for (const item of unmatched) {
-    const { ref } = item;
-    if (item.link.type !== 'graphic' || !toText(ref.get('represents'))) {
-      stillUnmatched.push(item);
-      continue;
-    }
-    const options = candidates.filter(
-      (o) =>
-        !taken.has(o.id) &&
-        o.get('_type') === 'graphic' &&
-        o.get('represents') === ref.get('represents') &&
-        o.get('name') === ref.get('name')
-    );
-    options.sort((a, b) => distance(a, ref) - distance(b, ref));
-    if (options[0]) {
-      taken.add(options[0].id);
-      setLinkObject(group, item.linkId, pageId, options[0].id);
-      paired += 1;
-    } else {
-      stillUnmatched.push(item);
-    }
+  return unmatched;
+}
+
+/**
+ * Pairs a token moved since the copy was made: same character and name,
+ * nearest wins.
+ *
+ * @param {object} group Group.
+ * @param {string} pageId Page ID.
+ * @param {{linkId: string, link: object, ref: object}} item Unmatched link.
+ * @param {object[]} candidates Unlinked objects on the page.
+ * @param {Set<string>} taken IDs paired so far; updated.
+ * @returns {boolean} Whether it was paired.
+ */
+function pairMovedToken(group, pageId, item, candidates, taken) {
+  const { ref } = item;
+  if (item.link.type !== 'graphic' || !toText(ref.get('represents'))) {
+    return false;
   }
+  const options = candidates.filter(
+    (o) =>
+      !taken.has(o.id) &&
+      o.get('_type') === 'graphic' &&
+      o.get('represents') === ref.get('represents') &&
+      o.get('name') === ref.get('name')
+  );
+  options.sort((a, b) => distance(a, ref) - distance(b, ref));
+  if (!options[0]) {
+    return false;
+  }
+  taken.add(options[0].id);
+  setLinkObject(group, item.linkId, pageId, options[0].id);
+  return true;
+}
+
+/**
+ * Copies links that found no partner onto the page, skipping excluded layers.
+ *
+ * @param {object} group Group.
+ * @param {string} pageId Page ID.
+ * @param {{linkId: string, link: object, ref: object}[]} items Unmatched links.
+ * @returns {{copied: number, failed: number}} Counts.
+ */
+function copyUnmatched(group, pageId, items) {
   let copied = 0;
   let failed = 0;
-  if (copyMissing) {
-    for (const { linkId, link, ref } of stillUnmatched) {
-      if (layerExcluded(group, ref.get('layer'))) {
-        continue;
-      }
-      const { obj } = createCopy(link.type, readProps(ref), pageId);
-      if (obj) {
-        setLinkObject(group, linkId, pageId, obj.id);
-        copied += 1;
-      } else {
-        failed += 1;
-      }
+  for (const { linkId, link, ref } of items) {
+    if (layerExcluded(group, ref.get('layer'))) {
+      continue;
+    }
+    const { obj } = createCopy(link.type, readProps(ref), pageId);
+    if (obj) {
+      setLinkObject(group, linkId, pageId, obj.id);
+      copied += 1;
+    } else {
+      failed += 1;
     }
   }
-  return { paired, copied, failed, leftovers: candidates.filter((o) => !taken.has(o.id)) };
+  return { copied, failed };
 }
 
 /**
@@ -202,11 +238,9 @@ export function handleLeftovers(group, pageId, leftovers, gm) {
       o.get('name') || o.get('text') || t(`types.${o.get('_type')}`, lang),
       30
     );
-    return buildRow(
-      label,
-      `${buildSecondaryButton(t('buttons.copy', lang), `${COMMAND} request ${one} copy`)}${buildSecondaryButton(t('buttons.keepHere', lang), `${COMMAND} request ${one} keep`)}`,
-      true
-    );
+    const copy = buildSecondaryButton(t('buttons.copy', lang), `${COMMAND} request ${one} copy`);
+    const keep = buildSecondaryButton(t('buttons.keepHere', lang), `${COMMAND} request ${one} keep`);
+    return buildRow(label, copy + keep, true);
   });
   if (leftovers.length > 10) {
     rows.push(

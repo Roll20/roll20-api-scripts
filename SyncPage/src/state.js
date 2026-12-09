@@ -99,53 +99,68 @@ export function findSettingKey(raw) {
  * @returns {{ok: boolean, value?: *}} Result.
  */
 export function normaliseSetting(def, raw, current) {
-  if (!def) {
-    return { ok: false };
+  const normalise = def ? SETTING_NORMALISERS[def.type] : null;
+  return normalise ? normalise(def, raw, current) : { ok: false };
+}
+
+/**
+ * Wraps a parsed value as a result: not ok when it is null, undefined or ''.
+ *
+ * @param {*} value Parsed value.
+ * @returns {{ok: boolean, value?: *}} Result.
+ */
+function settingResult(value) {
+  return value === null || value === undefined || value === '' ? { ok: false } : { ok: true, value };
+}
+
+/**
+ * Normalises a multi setting: a list (`a,b`), `none`, or changes to the
+ * current list such as `+vision -gmnotes`.
+ *
+ * @param {object} def Setting definition.
+ * @param {*} raw Raw value.
+ * @param {*} current Current value.
+ * @returns {{ok: boolean, value?: string[]}} Result.
+ */
+function normaliseMulti(def, raw, current) {
+  const words = Array.isArray(raw)
+    ? raw.map(toText)
+    : toText(raw)
+        .split(/[\s,]+/)
+        .filter(Boolean);
+  if (words.length === 1 && ['none', '-', 'clear'].includes(words[0].toLowerCase())) {
+    return { ok: true, value: [] };
   }
-  if (def.type === 'boolean') {
-    const value = parseBoolean(raw);
-    return value === null ? { ok: false } : { ok: true, value };
+  const find = (w) => def.options.find((o) => o.toLowerCase() === w.toLowerCase());
+  const relative = words.length > 0 && words.every((w) => /^[+-]/.test(w));
+  const set = new Set(relative && Array.isArray(current) ? current : []);
+  for (const w of words) {
+    const name = find(w.replace(/^[+-]/, ''));
+    if (!name) {
+      return { ok: false };
+    }
+    if (w.startsWith('-')) {
+      set.delete(name);
+    } else {
+      set.add(name);
+    }
   }
-  if (def.type === 'number') {
+  return { ok: true, value: def.options.filter((o) => set.has(o)) };
+}
+
+const SETTING_NORMALISERS = {
+  boolean: (def, raw) => settingResult(parseBoolean(raw)),
+  number: (def, raw) => {
     const n = toNumber(raw);
     return n === null ? { ok: false } : { ok: true, value: clamp(Math.round(n), def.min, def.max) };
-  }
-  if (def.type === 'locale') {
-    const value = normalizeLocale(toText(raw));
-    return value ? { ok: true, value } : { ok: false };
-  }
-  if (def.type === 'choice') {
+  },
+  locale: (def, raw) => settingResult(normalizeLocale(toText(raw))),
+  choice: (def, raw) => {
     const text = toText(raw).toLowerCase();
-    const value = def.options.find((o) => o.toLowerCase() === text);
-    return value ? { ok: true, value } : { ok: false };
-  }
-  if (def.type === 'multi') {
-    const words = Array.isArray(raw)
-      ? raw.map(toText)
-      : toText(raw)
-          .split(/[\s,]+/)
-          .filter(Boolean);
-    const find = (w) => def.options.find((o) => o.toLowerCase() === w.toLowerCase());
-    const relative = words.length > 0 && words.every((w) => /^[+-]/.test(w));
-    if (words.length === 1 && ['none', '-', 'clear'].includes(words[0].toLowerCase())) {
-      return { ok: true, value: [] };
-    }
-    const set = new Set(relative && Array.isArray(current) ? current : []);
-    for (const w of words) {
-      const name = find(w.replace(/^[+-]/, ''));
-      if (!name) {
-        return { ok: false };
-      }
-      if (w.startsWith('-')) {
-        set.delete(name);
-      } else {
-        set.add(name);
-      }
-    }
-    return { ok: true, value: def.options.filter((o) => set.has(o)) };
-  }
-  return { ok: false };
-}
+    return settingResult(def.options.find((o) => o.toLowerCase() === text));
+  },
+  multi: normaliseMulti,
+};
 
 /**
  * Cleans a stored settings object, keeping only valid values.
@@ -183,13 +198,64 @@ export function cleanGroup(id, raw) {
   if (!isRecord(raw)) {
     return null;
   }
-  const pages = Array.isArray(raw.pages) ? [...new Set(raw.pages.map(toText).filter(Boolean))] : [];
+  const pages = uniqueTexts(raw.pages);
   const source = pages.includes(raw.source) ? raw.source : pages[0];
   if (!source) {
     return null;
   }
+  const links = cleanLinks(raw.links, pages);
+  const layout = {};
+  for (const [playerId, pageId] of Object.entries(recordOf(raw.layout))) {
+    if (toText(pageId)) {
+      layout[playerId] = toText(pageId);
+    }
+  }
+  return {
+    id,
+    name: toText(raw.name) || id,
+    source,
+    pages: [source, ...pages.filter((p) => p !== source)],
+    overrides: cleanSettings(raw.overrides, true),
+    links,
+    hidden: cleanHidden(raw.hidden, links, pages),
+    layout,
+    recycle: Array.isArray(raw.recycle) ? raw.recycle.filter(isRecord) : [],
+    repairLog: isRecord(raw.repairLog) ? raw.repairLog : null,
+    pageOnly: uniqueTexts(raw.pageOnly),
+    paused: raw.paused === true,
+  };
+}
+
+/**
+ * Returns a value when it is a record, or an empty object.
+ *
+ * @param {*} value Value.
+ * @returns {object} Record.
+ */
+function recordOf(value) {
+  return isRecord(value) ? value : {};
+}
+
+/**
+ * Turns a stored list into unique, non-empty strings.
+ *
+ * @param {*} list Stored list.
+ * @returns {string[]} Strings, first occurrence order.
+ */
+function uniqueTexts(list) {
+  return Array.isArray(list) ? [...new Set(list.map(toText).filter(Boolean))] : [];
+}
+
+/**
+ * Cleans a group's stored links, keeping only objects on the group's pages.
+ *
+ * @param {*} raw Stored links.
+ * @param {string[]} pages Group pages.
+ * @returns {object} Clean links.
+ */
+function cleanLinks(raw, pages) {
   const links = {};
-  for (const [linkId, link] of Object.entries(isRecord(raw.links) ? raw.links : {})) {
+  for (const [linkId, link] of Object.entries(recordOf(raw))) {
     if (!isRecord(link) || !SYNC_TYPES.includes(link.type) || !isRecord(link.objects)) {
       continue;
     }
@@ -205,44 +271,34 @@ export function cleanGroup(id, raw) {
       ...(link.print ? { print: toText(link.print) } : {}),
     };
   }
+  return links;
+}
+
+/**
+ * Cleans a group's stored hides, keeping only known links and pages.
+ *
+ * @param {*} raw Stored hides.
+ * @param {object} links Clean links.
+ * @param {string[]} pages Group pages.
+ * @returns {object} Clean hides.
+ */
+function cleanHidden(raw, links, pages) {
   const hidden = {};
-  for (const [linkId, byPage] of Object.entries(isRecord(raw.hidden) ? raw.hidden : {})) {
+  for (const [linkId, byPage] of Object.entries(recordOf(raw))) {
     if (!links[linkId] || !isRecord(byPage)) {
       continue;
     }
     for (const [pageId, h] of Object.entries(byPage)) {
-      if (!pages.includes(pageId) || !isRecord(h)) {
-        continue;
+      if (pages.includes(pageId) && isRecord(h)) {
+        hidden[linkId] = hidden[linkId] || {};
+        hidden[linkId][pageId] = {
+          layer: LAYERS.includes(h.layer) ? h.layer : 'objects',
+          ...(isRecord(h.snapshot) ? { snapshot: h.snapshot } : {}),
+        };
       }
-      hidden[linkId] = hidden[linkId] || {};
-      hidden[linkId][pageId] = {
-        layer: LAYERS.includes(h.layer) ? h.layer : 'objects',
-        ...(isRecord(h.snapshot) ? { snapshot: h.snapshot } : {}),
-      };
     }
   }
-  const layout = {};
-  for (const [playerId, pageId] of Object.entries(isRecord(raw.layout) ? raw.layout : {})) {
-    if (toText(pageId)) {
-      layout[playerId] = toText(pageId);
-    }
-  }
-  return {
-    id,
-    name: toText(raw.name) || id,
-    source,
-    pages: [source, ...pages.filter((p) => p !== source)],
-    overrides: cleanSettings(raw.overrides, true),
-    links,
-    hidden,
-    layout,
-    recycle: Array.isArray(raw.recycle) ? raw.recycle.filter(isRecord) : [],
-    repairLog: isRecord(raw.repairLog) ? raw.repairLog : null,
-    pageOnly: Array.isArray(raw.pageOnly)
-      ? [...new Set(raw.pageOnly.map(toText).filter(Boolean))]
-      : [],
-    paused: raw.paused === true,
-  };
+  return hidden;
 }
 
 /**
@@ -254,37 +310,26 @@ export function cleanGroup(id, raw) {
  * @returns {object} Clean state.
  */
 export function cleanState(raw) {
-  const src = isRecord(raw) ? raw : {};
+  const src = recordOf(raw);
   const base = createDefaultState();
-  const groups = {};
-  for (const [id, g] of Object.entries(isRecord(src.groups) ? src.groups : {})) {
-    const clean = cleanGroup(id, g);
-    if (clean) {
-      groups[id] = clean;
-    }
-  }
-  const gm = {};
-  for (const [playerId, rec] of Object.entries(isRecord(src.gm) ? src.gm : {})) {
-    if (isRecord(rec)) {
-      gm[playerId] = {
-        lastGroup: toText(rec.lastGroup) || null,
-        lastPages: Array.isArray(rec.lastPages) ? rec.lastPages.map(toText).filter(Boolean) : [],
-      };
-    }
-  }
-  const requests = {};
-  for (const [id, r] of Object.entries(isRecord(src.requests) ? src.requests : {})) {
-    if (isRecord(r) && toText(r.kind) && Number.isFinite(r.at)) {
-      requests[id] = { kind: r.kind, gm: toText(r.gm), at: r.at, payload: r.payload ?? null };
-    }
-  }
-  const notices = isRecord(src.notices) ? src.notices : {};
+  const notices = recordOf(src.notices);
   return {
     ...base,
     settings: cleanSettings(src.settings),
-    groups,
-    gm,
-    requests,
+    groups: cleanEntries(src.groups, cleanGroup),
+    gm: cleanEntries(src.gm, (playerId, rec) =>
+      isRecord(rec)
+        ? {
+            lastGroup: toText(rec.lastGroup) || null,
+            lastPages: Array.isArray(rec.lastPages) ? rec.lastPages.map(toText).filter(Boolean) : [],
+          }
+        : null
+    ),
+    requests: cleanEntries(src.requests, (id, r) =>
+      isRecord(r) && toText(r.kind) && Number.isFinite(r.at)
+        ? { kind: r.kind, gm: toText(r.gm), at: r.at, payload: r.payload ?? null }
+        : null
+    ),
     aliases: Array.isArray(src.aliases)
       ? src.aliases.map((a) => toText(a).toLowerCase()).filter((a) => /^![a-z0-9_-]+$/.test(a))
       : [],
@@ -294,6 +339,24 @@ export function cleanState(raw) {
       trueCopy: notices.trueCopy === true,
     },
   };
+}
+
+/**
+ * Cleans each entry of a stored record, dropping the ones the cleaner rejects.
+ *
+ * @param {*} raw Stored record.
+ * @param {function(string, *): *} cleanOne Cleaner; returns null to drop.
+ * @returns {object} Clean record.
+ */
+function cleanEntries(raw, cleanOne) {
+  const out = {};
+  for (const [key, value] of Object.entries(recordOf(raw))) {
+    const clean = cleanOne(key, value);
+    if (clean) {
+      out[key] = clean;
+    }
+  }
+  return out;
 }
 
 /**

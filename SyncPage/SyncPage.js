@@ -5,7 +5,7 @@
  * Name: SyncPage
  * Script: SyncPage.js
  * Version: 1.1.0
- * Built: 2026-12-09T05:22:10.690Z
+ * Built: 2026-12-09T05:42:08.241Z
  */
 const SyncPageMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const SyncPageMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'SyncPage';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T05:22:10.690Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T05:42:08.241Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -323,7 +323,7 @@ const SyncPageMod = (() => {
       return Number.isFinite(raw) ? raw : null;
     }
     const text = toText(raw);
-    if (text === '' || !/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(text)) {
+    if (text === '' || !/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(text)) {
       return null;
     }
     return Number(text);
@@ -12268,55 +12268,72 @@ const SyncPageMod = (() => {
    * @returns {{ok: boolean, value?: *}} Result.
    */
   function normaliseSetting(def, raw, current) {
-    if (!def) {
-      return { ok: false };
+    const normalise = def ? SETTING_NORMALISERS[def.type] : null;
+    return normalise ? normalise(def, raw, current) : { ok: false };
+  }
+
+  /**
+   * Wraps a parsed value as a result: not ok when it is null, undefined or ''.
+   *
+   * @param {*} value Parsed value.
+   * @returns {{ok: boolean, value?: *}} Result.
+   */
+  function settingResult(value) {
+    return value === null || value === undefined || value === ''
+      ? { ok: false }
+      : { ok: true, value };
+  }
+
+  /**
+   * Normalises a multi setting: a list (`a,b`), `none`, or changes to the
+   * current list such as `+vision -gmnotes`.
+   *
+   * @param {object} def Setting definition.
+   * @param {*} raw Raw value.
+   * @param {*} current Current value.
+   * @returns {{ok: boolean, value?: string[]}} Result.
+   */
+  function normaliseMulti(def, raw, current) {
+    const words = Array.isArray(raw)
+      ? raw.map(toText)
+      : toText(raw)
+          .split(/[\s,]+/)
+          .filter(Boolean);
+    if (words.length === 1 && ['none', '-', 'clear'].includes(words[0].toLowerCase())) {
+      return { ok: true, value: [] };
     }
-    if (def.type === 'boolean') {
-      const value = parseBoolean(raw);
-      return value === null ? { ok: false } : { ok: true, value };
+    const find = (w) => def.options.find((o) => o.toLowerCase() === w.toLowerCase());
+    const relative = words.length > 0 && words.every((w) => /^[+-]/.test(w));
+    const set = new Set(relative && Array.isArray(current) ? current : []);
+    for (const w of words) {
+      const name = find(w.replace(/^[+-]/, ''));
+      if (!name) {
+        return { ok: false };
+      }
+      if (w.startsWith('-')) {
+        set.delete(name);
+      } else {
+        set.add(name);
+      }
     }
-    if (def.type === 'number') {
+    return { ok: true, value: def.options.filter((o) => set.has(o)) };
+  }
+
+  const SETTING_NORMALISERS = {
+    boolean: (def, raw) => settingResult(parseBoolean(raw)),
+    number: (def, raw) => {
       const n = toNumber(raw);
       return n === null
         ? { ok: false }
         : { ok: true, value: clamp(Math.round(n), def.min, def.max) };
-    }
-    if (def.type === 'locale') {
-      const value = normalizeLocale(toText(raw));
-      return value ? { ok: true, value } : { ok: false };
-    }
-    if (def.type === 'choice') {
+    },
+    locale: (def, raw) => settingResult(normalizeLocale(toText(raw))),
+    choice: (def, raw) => {
       const text = toText(raw).toLowerCase();
-      const value = def.options.find((o) => o.toLowerCase() === text);
-      return value ? { ok: true, value } : { ok: false };
-    }
-    if (def.type === 'multi') {
-      const words = Array.isArray(raw)
-        ? raw.map(toText)
-        : toText(raw)
-            .split(/[\s,]+/)
-            .filter(Boolean);
-      const find = (w) => def.options.find((o) => o.toLowerCase() === w.toLowerCase());
-      const relative = words.length > 0 && words.every((w) => /^[+-]/.test(w));
-      if (words.length === 1 && ['none', '-', 'clear'].includes(words[0].toLowerCase())) {
-        return { ok: true, value: [] };
-      }
-      const set = new Set(relative && Array.isArray(current) ? current : []);
-      for (const w of words) {
-        const name = find(w.replace(/^[+-]/, ''));
-        if (!name) {
-          return { ok: false };
-        }
-        if (w.startsWith('-')) {
-          set.delete(name);
-        } else {
-          set.add(name);
-        }
-      }
-      return { ok: true, value: def.options.filter((o) => set.has(o)) };
-    }
-    return { ok: false };
-  }
+      return settingResult(def.options.find((o) => o.toLowerCase() === text));
+    },
+    multi: normaliseMulti,
+  };
 
   /**
    * Cleans a stored settings object, keeping only valid values.
@@ -12354,15 +12371,64 @@ const SyncPageMod = (() => {
     if (!isRecord(raw)) {
       return null;
     }
-    const pages = Array.isArray(raw.pages)
-      ? [...new Set(raw.pages.map(toText).filter(Boolean))]
-      : [];
+    const pages = uniqueTexts(raw.pages);
     const source = pages.includes(raw.source) ? raw.source : pages[0];
     if (!source) {
       return null;
     }
+    const links = cleanLinks(raw.links, pages);
+    const layout = {};
+    for (const [playerId, pageId] of Object.entries(recordOf(raw.layout))) {
+      if (toText(pageId)) {
+        layout[playerId] = toText(pageId);
+      }
+    }
+    return {
+      id,
+      name: toText(raw.name) || id,
+      source,
+      pages: [source, ...pages.filter((p) => p !== source)],
+      overrides: cleanSettings(raw.overrides, true),
+      links,
+      hidden: cleanHidden(raw.hidden, links, pages),
+      layout,
+      recycle: Array.isArray(raw.recycle) ? raw.recycle.filter(isRecord) : [],
+      repairLog: isRecord(raw.repairLog) ? raw.repairLog : null,
+      pageOnly: uniqueTexts(raw.pageOnly),
+      paused: raw.paused === true,
+    };
+  }
+
+  /**
+   * Returns a value when it is a record, or an empty object.
+   *
+   * @param {*} value Value.
+   * @returns {object} Record.
+   */
+  function recordOf(value) {
+    return isRecord(value) ? value : {};
+  }
+
+  /**
+   * Turns a stored list into unique, non-empty strings.
+   *
+   * @param {*} list Stored list.
+   * @returns {string[]} Strings, first occurrence order.
+   */
+  function uniqueTexts(list) {
+    return Array.isArray(list) ? [...new Set(list.map(toText).filter(Boolean))] : [];
+  }
+
+  /**
+   * Cleans a group's stored links, keeping only objects on the group's pages.
+   *
+   * @param {*} raw Stored links.
+   * @param {string[]} pages Group pages.
+   * @returns {object} Clean links.
+   */
+  function cleanLinks(raw, pages) {
     const links = {};
-    for (const [linkId, link] of Object.entries(isRecord(raw.links) ? raw.links : {})) {
+    for (const [linkId, link] of Object.entries(recordOf(raw))) {
       if (!isRecord(link) || !SYNC_TYPES.includes(link.type) || !isRecord(link.objects)) {
         continue;
       }
@@ -12378,44 +12444,34 @@ const SyncPageMod = (() => {
         ...(link.print ? { print: toText(link.print) } : {}),
       };
     }
+    return links;
+  }
+
+  /**
+   * Cleans a group's stored hides, keeping only known links and pages.
+   *
+   * @param {*} raw Stored hides.
+   * @param {object} links Clean links.
+   * @param {string[]} pages Group pages.
+   * @returns {object} Clean hides.
+   */
+  function cleanHidden(raw, links, pages) {
     const hidden = {};
-    for (const [linkId, byPage] of Object.entries(isRecord(raw.hidden) ? raw.hidden : {})) {
+    for (const [linkId, byPage] of Object.entries(recordOf(raw))) {
       if (!links[linkId] || !isRecord(byPage)) {
         continue;
       }
       for (const [pageId, h] of Object.entries(byPage)) {
-        if (!pages.includes(pageId) || !isRecord(h)) {
-          continue;
+        if (pages.includes(pageId) && isRecord(h)) {
+          hidden[linkId] = hidden[linkId] || {};
+          hidden[linkId][pageId] = {
+            layer: LAYERS.includes(h.layer) ? h.layer : 'objects',
+            ...(isRecord(h.snapshot) ? { snapshot: h.snapshot } : {}),
+          };
         }
-        hidden[linkId] = hidden[linkId] || {};
-        hidden[linkId][pageId] = {
-          layer: LAYERS.includes(h.layer) ? h.layer : 'objects',
-          ...(isRecord(h.snapshot) ? { snapshot: h.snapshot } : {}),
-        };
       }
     }
-    const layout = {};
-    for (const [playerId, pageId] of Object.entries(isRecord(raw.layout) ? raw.layout : {})) {
-      if (toText(pageId)) {
-        layout[playerId] = toText(pageId);
-      }
-    }
-    return {
-      id,
-      name: toText(raw.name) || id,
-      source,
-      pages: [source, ...pages.filter((p) => p !== source)],
-      overrides: cleanSettings(raw.overrides, true),
-      links,
-      hidden,
-      layout,
-      recycle: Array.isArray(raw.recycle) ? raw.recycle.filter(isRecord) : [],
-      repairLog: isRecord(raw.repairLog) ? raw.repairLog : null,
-      pageOnly: Array.isArray(raw.pageOnly)
-        ? [...new Set(raw.pageOnly.map(toText).filter(Boolean))]
-        : [],
-      paused: raw.paused === true,
-    };
+    return hidden;
   }
 
   /**
@@ -12427,37 +12483,28 @@ const SyncPageMod = (() => {
    * @returns {object} Clean state.
    */
   function cleanState(raw) {
-    const src = isRecord(raw) ? raw : {};
+    const src = recordOf(raw);
     const base = createDefaultState();
-    const groups = {};
-    for (const [id, g] of Object.entries(isRecord(src.groups) ? src.groups : {})) {
-      const clean = cleanGroup(id, g);
-      if (clean) {
-        groups[id] = clean;
-      }
-    }
-    const gm = {};
-    for (const [playerId, rec] of Object.entries(isRecord(src.gm) ? src.gm : {})) {
-      if (isRecord(rec)) {
-        gm[playerId] = {
-          lastGroup: toText(rec.lastGroup) || null,
-          lastPages: Array.isArray(rec.lastPages) ? rec.lastPages.map(toText).filter(Boolean) : [],
-        };
-      }
-    }
-    const requests = {};
-    for (const [id, r] of Object.entries(isRecord(src.requests) ? src.requests : {})) {
-      if (isRecord(r) && toText(r.kind) && Number.isFinite(r.at)) {
-        requests[id] = { kind: r.kind, gm: toText(r.gm), at: r.at, payload: r.payload ?? null };
-      }
-    }
-    const notices = isRecord(src.notices) ? src.notices : {};
+    const notices = recordOf(src.notices);
     return {
       ...base,
       settings: cleanSettings(src.settings),
-      groups,
-      gm,
-      requests,
+      groups: cleanEntries(src.groups, cleanGroup),
+      gm: cleanEntries(src.gm, (playerId, rec) =>
+        isRecord(rec)
+          ? {
+              lastGroup: toText(rec.lastGroup) || null,
+              lastPages: Array.isArray(rec.lastPages)
+                ? rec.lastPages.map(toText).filter(Boolean)
+                : [],
+            }
+          : null
+      ),
+      requests: cleanEntries(src.requests, (id, r) =>
+        isRecord(r) && toText(r.kind) && Number.isFinite(r.at)
+          ? { kind: r.kind, gm: toText(r.gm), at: r.at, payload: r.payload ?? null }
+          : null
+      ),
       aliases: Array.isArray(src.aliases)
         ? src.aliases.map((a) => toText(a).toLowerCase()).filter((a) => /^![a-z0-9_-]+$/.test(a))
         : [],
@@ -12467,6 +12514,24 @@ const SyncPageMod = (() => {
         trueCopy: notices.trueCopy === true,
       },
     };
+  }
+
+  /**
+   * Cleans each entry of a stored record, dropping the ones the cleaner rejects.
+   *
+   * @param {*} raw Stored record.
+   * @param {function(string, *): *} cleanOne Cleaner; returns null to drop.
+   * @returns {object} Clean record.
+   */
+  function cleanEntries(raw, cleanOne) {
+    const out = {};
+    for (const [key, value] of Object.entries(recordOf(raw))) {
+      const clean = cleanOne(key, value);
+      if (clean) {
+        out[key] = clean;
+      }
+    }
+    return out;
   }
 
   /**
@@ -13015,33 +13080,11 @@ const SyncPageMod = (() => {
   function prune() {
     const removed = { links: 0, pages: 0 };
     for (const group of Object.values(getState().groups)) {
-      for (const pageId of [...group.pages]) {
-        if (!getObj('page', pageId)) {
-          removed.pages += 1;
-          if (!removePage(group, pageId)) {
-            break;
-          }
-        }
-      }
+      removed.pages += prunePages(group);
       if (!getState().groups[group.id]) {
         continue;
       }
-      for (const [linkId, link] of Object.entries(group.links)) {
-        for (const [pageId, objId] of Object.entries(link.objects)) {
-          if (!getObj(link.type, objId)) {
-            // A copy hidden by removal has no object on purpose.
-            if (group.hidden[linkId]?.[pageId]?.snapshot) {
-              continue;
-            }
-            delete link.objects[pageId];
-            index.delete(objId);
-          }
-        }
-        if (Object.keys(link.objects).length === 0 && !group.hidden[linkId]) {
-          delete group.links[linkId];
-          removed.links += 1;
-        }
-      }
+      removed.links += pruneLinks(group);
       group.pageOnly = group.pageOnly.filter((id) => findAny(id));
       for (const playerId of Object.keys(group.layout)) {
         if (!getObj('player', playerId)) {
@@ -13051,6 +13094,53 @@ const SyncPageMod = (() => {
     }
     rebuildIndex();
     return removed;
+  }
+
+  /**
+   * Takes pages that no longer exist out of a group. Stops once the group is
+   * gone.
+   *
+   * @param {object} group Group.
+   * @returns {number} Pages removed.
+   */
+  function prunePages(group) {
+    let count = 0;
+    // removePage changes group.pages, so walk a copy.
+    for (const pageId of group.pages.slice()) {
+      if (getObj('page', pageId)) {
+        continue;
+      }
+      count += 1;
+      if (!removePage(group, pageId)) {
+        break;
+      }
+    }
+    return count;
+  }
+
+  /**
+   * Drops a group's link entries for objects that no longer exist, and links
+   * left with nothing.
+   *
+   * @param {object} group Group.
+   * @returns {number} Links removed.
+   */
+  function pruneLinks(group) {
+    let count = 0;
+    for (const [linkId, link] of Object.entries(group.links)) {
+      for (const [pageId, objId] of Object.entries(link.objects)) {
+        // A copy hidden by removal has no object on purpose.
+        if (!getObj(link.type, objId) && !group.hidden[linkId]?.[pageId]?.snapshot) {
+          delete link.objects[pageId];
+          index.delete(objId);
+        }
+      }
+      if (Object.keys(link.objects).length === 0 && !group.hidden[linkId]) {
+        delete group.links[linkId];
+        count += 1;
+      }
+    }
+    return count;
   }
 
   // Players and pages: who is on which page, moving players with split party
@@ -13340,9 +13430,10 @@ const SyncPageMod = (() => {
       // Roll20's own pictures, such as the Jumpgate light's torch.
       return { url: text, ok: true };
     }
-    const m = text.match(/^(.*\/images\/.*\/)(thumb|med|original|max)(\.[a-z0-9]+)(\?.*)?$/i);
+    const m = /^(.*\/images\/.*\/)(thumb|med|original|max)(\.[a-z0-9]+)(\?.*)?$/i.exec(text);
     if (m) {
-      return { url: `${m[1]}thumb${m[3]}${m[4] || `?${Date.now()}`}`, ok: true };
+      const query = m[4] || '?' + Date.now();
+      return { url: `${m[1]}thumb${m[3]}${query}`, ok: true };
     }
     return { url: text, ok: /files\.d20\.io\/images\//i.test(text) };
   }
@@ -13354,9 +13445,12 @@ const SyncPageMod = (() => {
    * @returns {string} Identity.
    */
   function imageKey(url) {
-    return toText(url)
-      .replace(/\?.*$/, '')
-      .replace(/\/(thumb|med|original|max)(\.[a-z0-9]+)$/i, '/$2');
+    const text = toText(url);
+    const query = text.indexOf('?');
+    const base = query === -1 ? text : text.slice(0, query);
+    const slash = base.lastIndexOf('/');
+    const size = /^(?:thumb|med|original|max)(\.[a-z0-9]+)$/i.exec(base.slice(slash + 1));
+    return slash !== -1 && size ? base.slice(0, slash + 1) + size[1] : base;
   }
 
   /**
@@ -13551,6 +13645,22 @@ const SyncPageMod = (() => {
   }
 
   /**
+   * Returns the picture to write when a token's picture differs, ignoring the
+   * size word and query; nothing when the API cannot use it.
+   *
+   * @param {string} want Wanted imgsrc.
+   * @param {string} have Current imgsrc.
+   * @returns {{imgsrc?: string}} Property to write.
+   */
+  function imgsrcDrift(want, have) {
+    if (imageKey(want) === imageKey(have)) {
+      return {};
+    }
+    const img = cleanImgsrc(want);
+    return img.ok ? { imgsrc: img.url } : {};
+  }
+
+  /**
    * Returns the properties that differ between two objects of one type,
    * ignoring the keys Roll20 changes when it copies a page and the group's
    * per-page keys.
@@ -13570,15 +13680,8 @@ const SyncPageMod = (() => {
         continue;
       }
       if (type === 'graphic' && key === 'imgsrc') {
-        if (imageKey(value) !== imageKey(have.imgsrc)) {
-          const img = cleanImgsrc(value);
-          if (img.ok) {
-            out.imgsrc = img.url;
-          }
-        }
-        continue;
-      }
-      if (!sameValue(value, have[key])) {
+        Object.assign(out, imgsrcDrift(value, have.imgsrc));
+      } else if (!sameValue(value, have[key])) {
         out[key] = value;
       }
     }
@@ -15005,6 +15108,75 @@ const SyncPageMod = (() => {
   }
 
   /**
+   * Lets an unlinked object join its group when it is moved off an excluded
+   * layer onto a synced one.
+   *
+   * @param {object} group Group.
+   * @param {object} obj Changed object.
+   * @param {string[]} keys Changed keys.
+   * @param {object} prev Previous attributes.
+   * @returns {void}
+   */
+  function joinFromExcludedLayer(group, obj, keys, prev) {
+    if (
+      keys.includes('layer') &&
+      prev &&
+      layerExcluded(group, prev.layer) &&
+      !layerExcluded(group, obj.get('layer')) &&
+      !group.pageOnly.includes(obj.id)
+    ) {
+      mirrorNew(group, obj);
+    }
+  }
+
+  /**
+   * The GM moved a hidden copy by hand: off the GM layer means show it on that
+   * page.
+   *
+   * @param {object} group Group.
+   * @param {string} linkId Link ID.
+   * @param {string} pageId Page of the moved copy.
+   * @param {string} layer Its new layer.
+   * @returns {void}
+   */
+  function showIfMovedOffHiddenLayer(group, linkId, pageId, layer) {
+    if (layer === HIDDEN_LAYER) {
+      return;
+    }
+    delete group.hidden[linkId][pageId];
+    if (Object.keys(group.hidden[linkId]).length === 0) {
+      delete group.hidden[linkId];
+    }
+  }
+
+  /**
+   * Writes changed properties to every other page's copy, or into the
+   * snapshot of a copy hidden by removal.
+   *
+   * @param {object} group Group.
+   * @param {string} linkId Link ID.
+   * @param {object} link Link.
+   * @param {string} pageId Page the change came from.
+   * @param {string} type Object type.
+   * @param {object} props Properties to write.
+   * @returns {void}
+   */
+  function mirrorProps(group, linkId, link, pageId, type, props) {
+    const pages = new Set([
+      ...Object.keys(link.objects),
+      ...Object.keys(group.hidden[linkId] || {}),
+    ]);
+    pages.delete(pageId);
+    for (const p of pages) {
+      const rest = absorbIntoHidden(group, linkId, p, props);
+      const copy = link.objects[p] ? getObj(type, link.objects[p]) : null;
+      if (copy && Object.keys(rest).length) {
+        applyProps(copy, rest);
+      }
+    }
+  }
+
+  /**
    * Handles change:<type>: mirrors the changed properties to the linked copies.
    *
    * @param {object} obj Changed object.
@@ -15026,56 +15198,27 @@ const SyncPageMod = (() => {
       return;
     }
     const found = linkOf(obj.id);
-    const layer = obj.get('layer');
     if (!found) {
-      // Moved off an excluded layer: it joins the group now.
-      if (
-        keys.includes('layer') &&
-        prev &&
-        layerExcluded(group, prev.layer) &&
-        !layerExcluded(group, layer) &&
-        !group.pageOnly.includes(obj.id)
-      ) {
-        mirrorNew(group, obj);
-      }
+      joinFromExcludedLayer(group, obj, keys, prev);
       return;
     }
     const { linkId, link } = found;
+    const layer = obj.get('layer');
     if (keys.includes('layer') && layerExcluded(group, layer)) {
       // Moved onto an excluded layer: the copies go and it stays here alone.
       removeCopies(group, linkId, obj.id, 'exclude');
       dropLink(group, linkId);
       return;
     }
-    const own = hiddenOn(group, linkId, pageId);
-    if (own && keys.includes('layer')) {
-      // The GM moved a hidden copy by hand: off the GM layer means show it here.
-      if (layer !== HIDDEN_LAYER) {
-        delete group.hidden[linkId][pageId];
-        if (Object.keys(group.hidden[linkId]).length === 0) {
-          delete group.hidden[linkId];
-        }
-      }
+    if (keys.includes('layer') && hiddenOn(group, linkId, pageId)) {
+      showIfMovedOffHiddenLayer(group, linkId, pageId, layer);
       keys = keys.filter((k) => k !== 'layer');
     }
     const props = syncableChanges(obj, keys, group);
     if (!Object.keys(props).length) {
       return;
     }
-    const pages = new Set([
-      ...Object.keys(link.objects),
-      ...Object.keys(group.hidden[linkId] || {}),
-    ]);
-    for (const p of pages) {
-      if (p === pageId) {
-        continue;
-      }
-      const rest = absorbIntoHidden(group, linkId, p, props);
-      const copy = link.objects[p] ? getObj(type, link.objects[p]) : null;
-      if (copy && Object.keys(rest).length) {
-        applyProps(copy, rest);
-      }
-    }
+    mirrorProps(group, linkId, link, pageId, type, props);
     tell({ kind: 'change', group, linkId, source: obj, copies: { ...link.objects }, props });
   }
 
@@ -15353,6 +15496,29 @@ const SyncPageMod = (() => {
    */
   function pairPage(group, pageId, { copyMissing = true } = {}) {
     const candidates = unlinkedOn(group, pageId);
+    const taken = new Set();
+    const unmatched = pairByFingerprint(group, pageId, candidates, taken);
+    const stillUnmatched = unmatched.filter(
+      (item) => !pairMovedToken(group, pageId, item, candidates, taken)
+    );
+    const paired = taken.size;
+    const { copied, failed } = copyMissing
+      ? copyUnmatched(group, pageId, stillUnmatched)
+      : { copied: 0, failed: 0 };
+    return { paired, copied, failed, leftovers: candidates.filter((o) => !taken.has(o.id)) };
+  }
+
+  /**
+   * Pairs each link with no partner on the page to an unlinked object with the
+   * same fingerprint.
+   *
+   * @param {object} group Group.
+   * @param {string} pageId Page ID.
+   * @param {object[]} candidates Unlinked objects on the page.
+   * @param {Set<string>} taken IDs paired so far; updated.
+   * @returns {{linkId: string, link: object, ref: object}[]} Links still unmatched.
+   */
+  function pairByFingerprint(group, pageId, candidates, taken) {
     const byPrint = new Map();
     for (const obj of candidates) {
       const print = fingerprint(obj.get('_type'), readProps(obj));
@@ -15361,14 +15527,10 @@ const SyncPageMod = (() => {
       }
       byPrint.get(print).push(obj);
     }
-    const taken = new Set();
     const unmatched = [];
-    let paired = 0;
     for (const [linkId, link] of Object.entries(group.links)) {
-      if (link.objects[pageId] || group.hidden[linkId]?.[pageId]) {
-        continue;
-      }
-      const ref = referenceOf(group, link);
+      const ref =
+        link.objects[pageId] || group.hidden[linkId]?.[pageId] ? null : referenceOf(group, link);
       if (!ref) {
         continue;
       }
@@ -15377,52 +15539,69 @@ const SyncPageMod = (() => {
       if (match) {
         taken.add(match.id);
         setLinkObject(group, linkId, pageId, match.id);
-        paired += 1;
       } else {
         unmatched.push({ linkId, link, ref });
       }
     }
-    // Tokens moved since the copy was made: same character and name, nearest wins.
-    const stillUnmatched = [];
-    for (const item of unmatched) {
-      const { ref } = item;
-      if (item.link.type !== 'graphic' || !toText(ref.get('represents'))) {
-        stillUnmatched.push(item);
-        continue;
-      }
-      const options = candidates.filter(
-        (o) =>
-          !taken.has(o.id) &&
-          o.get('_type') === 'graphic' &&
-          o.get('represents') === ref.get('represents') &&
-          o.get('name') === ref.get('name')
-      );
-      options.sort((a, b) => distance(a, ref) - distance(b, ref));
-      if (options[0]) {
-        taken.add(options[0].id);
-        setLinkObject(group, item.linkId, pageId, options[0].id);
-        paired += 1;
-      } else {
-        stillUnmatched.push(item);
-      }
+    return unmatched;
+  }
+
+  /**
+   * Pairs a token moved since the copy was made: same character and name,
+   * nearest wins.
+   *
+   * @param {object} group Group.
+   * @param {string} pageId Page ID.
+   * @param {{linkId: string, link: object, ref: object}} item Unmatched link.
+   * @param {object[]} candidates Unlinked objects on the page.
+   * @param {Set<string>} taken IDs paired so far; updated.
+   * @returns {boolean} Whether it was paired.
+   */
+  function pairMovedToken(group, pageId, item, candidates, taken) {
+    const { ref } = item;
+    if (item.link.type !== 'graphic' || !toText(ref.get('represents'))) {
+      return false;
     }
+    const options = candidates.filter(
+      (o) =>
+        !taken.has(o.id) &&
+        o.get('_type') === 'graphic' &&
+        o.get('represents') === ref.get('represents') &&
+        o.get('name') === ref.get('name')
+    );
+    options.sort((a, b) => distance(a, ref) - distance(b, ref));
+    if (!options[0]) {
+      return false;
+    }
+    taken.add(options[0].id);
+    setLinkObject(group, item.linkId, pageId, options[0].id);
+    return true;
+  }
+
+  /**
+   * Copies links that found no partner onto the page, skipping excluded layers.
+   *
+   * @param {object} group Group.
+   * @param {string} pageId Page ID.
+   * @param {{linkId: string, link: object, ref: object}[]} items Unmatched links.
+   * @returns {{copied: number, failed: number}} Counts.
+   */
+  function copyUnmatched(group, pageId, items) {
     let copied = 0;
     let failed = 0;
-    if (copyMissing) {
-      for (const { linkId, link, ref } of stillUnmatched) {
-        if (layerExcluded(group, ref.get('layer'))) {
-          continue;
-        }
-        const { obj } = createCopy(link.type, readProps(ref), pageId);
-        if (obj) {
-          setLinkObject(group, linkId, pageId, obj.id);
-          copied += 1;
-        } else {
-          failed += 1;
-        }
+    for (const { linkId, link, ref } of items) {
+      if (layerExcluded(group, ref.get('layer'))) {
+        continue;
+      }
+      const { obj } = createCopy(link.type, readProps(ref), pageId);
+      if (obj) {
+        setLinkObject(group, linkId, pageId, obj.id);
+        copied += 1;
+      } else {
+        failed += 1;
       }
     }
-    return { paired, copied, failed, leftovers: candidates.filter((o) => !taken.has(o.id)) };
+    return { copied, failed };
   }
 
   /**
@@ -15459,11 +15638,12 @@ const SyncPageMod = (() => {
         o.get('name') || o.get('text') || t(`types.${o.get('_type')}`, lang),
         30
       );
-      return buildRow(
-        label,
-        `${buildSecondaryButton(t('buttons.copy', lang), `${COMMAND} request ${one} copy`)}${buildSecondaryButton(t('buttons.keepHere', lang), `${COMMAND} request ${one} keep`)}`,
-        true
+      const copy = buildSecondaryButton(t('buttons.copy', lang), `${COMMAND} request ${one} copy`);
+      const keep = buildSecondaryButton(
+        t('buttons.keepHere', lang),
+        `${COMMAND} request ${one} keep`
       );
+      return buildRow(label, copy + keep, true);
     });
     if (leftovers.length > 10) {
       rows.push(
@@ -15541,94 +15721,154 @@ const SyncPageMod = (() => {
       leftovers: 0,
       pageSettings: 0,
     };
+    const ctx = { group, dryRun, gm, counts };
     const spreadSourceDeletes = ['all', 'source'].includes(getSetting('deleteMode', group));
-
     for (const [linkId, link] of Object.entries({ ...group.links })) {
-      const sourceId = link.objects[group.source];
-      const sourceGone = !!sourceId && !getObj(link.type, sourceId);
-      if (sourceGone && spreadSourceDeletes) {
-        // Deleted on the source page while SyncPage was not watching.
-        counts.removed += Object.values(link.objects).filter(
-          (id) => id !== sourceId && getObj(link.type, id)
-        ).length;
-        if (!dryRun) {
-          removeCopies(group, linkId, sourceId, 'repair');
-          dropLink(group, linkId);
-        }
-        continue;
+      repairLink(ctx, linkId, link, spreadSourceDeletes);
+    }
+    repairUnlinked(ctx);
+    counts.pageSettings = copyPageSettings(group, { dryRun });
+    if (!dryRun) {
+      // Last, so missing objects were seen above before their entries are dropped.
+      prune();
+      group.repairLog = { at: Date.now(), ...counts };
+    }
+    return counts;
+  }
+
+  /**
+   * @typedef {object} RepairContext
+   * @property {object} group Group.
+   * @property {boolean} dryRun Count without changing anything.
+   * @property {string} [gm] GM to ask about leftovers.
+   * @property {RepairCounts} counts Counts so far; updated.
+   */
+
+  /**
+   * Repairs one link: spreads a delete made on the source page, drops a link
+   * with nothing left, or repairs each page's copy.
+   *
+   * @param {RepairContext} ctx Repair context.
+   * @param {string} linkId Link ID.
+   * @param {object} link Link.
+   * @param {boolean} spreadSourceDeletes Whether source deletes spread.
+   * @returns {void}
+   */
+  function repairLink(ctx, linkId, link, spreadSourceDeletes) {
+    const { group, dryRun, counts } = ctx;
+    const sourceId = link.objects[group.source];
+    const sourceGone = !!sourceId && !getObj(link.type, sourceId);
+    if (sourceGone && spreadSourceDeletes) {
+      // Deleted on the source page while SyncPage was not watching.
+      counts.removed += Object.values(link.objects).filter(
+        (id) => id !== sourceId && getObj(link.type, id)
+      ).length;
+      if (!dryRun) {
+        removeCopies(group, linkId, sourceId, 'repair');
+        dropLink(group, linkId);
       }
-      const base = referenceOf(group, link);
-      if (!base) {
-        counts.dropped += 1;
-        if (!dryRun) {
-          dropLink(group, linkId);
-        }
-        continue;
+      return;
+    }
+    const base = referenceOf(group, link);
+    if (!base) {
+      counts.dropped += 1;
+      if (!dryRun) {
+        dropLink(group, linkId);
       }
-      const refPage = base.get('_pageid');
-      const want = withoutLocal(readProps(base), group);
-      for (const p of group.pages) {
-        if (p === refPage || !getObj('page', p)) {
-          continue;
-        }
-        const h = group.hidden[linkId]?.[p];
-        if (h?.snapshot) {
-          const differs = Object.entries(want).some(
-            ([k, v]) => k !== 'layer' && !sameValue(h.snapshot.props[k], v)
-          );
-          if (differs) {
-            counts.drifted += 1;
-            if (!dryRun) {
-              Object.assign(h.snapshot.props, { ...want, layer: h.snapshot.props.layer });
-              h.layer = want.layer;
-            }
-          }
-          continue;
-        }
-        const target = h ? { ...want, layer: HIDDEN_LAYER } : want;
-        const objId = link.objects[p];
-        const obj = objId ? getObj(link.type, objId) : null;
-        if (!obj) {
-          if (layerExcluded(group, want.layer)) {
-            continue;
-          }
-          counts.recreated += 1;
-          if (!dryRun) {
-            const { obj: copy } = createCopy(
-              link.type,
-              { ...readProps(base), layer: target.layer },
-              p
-            );
-            if (copy) {
-              setLinkObject(group, linkId, p, copy.id);
-            }
-          }
-          continue;
-        }
-        if (h) {
-          h.layer = want.layer;
-        }
-        const diff = drift(link.type, target, readProps(obj), group);
-        if (Object.keys(diff).length) {
-          counts.drifted += 1;
-          if (!dryRun) {
-            applyProps(obj, diff);
-          }
-        }
+      return;
+    }
+    const refPage = base.get('_pageid');
+    const want = withoutLocal(readProps(base), group);
+    for (const p of group.pages) {
+      if (p !== refPage && getObj('page', p)) {
+        repairCopy(ctx, { linkId, link, base, want }, p);
       }
     }
+  }
 
-    // Objects made while SyncPage was not watching (sandbox down, paused).
+  /**
+   * Repairs one page's copy of a link: a removed copy's snapshot, a missing
+   * copy, or a copy whose properties drifted.
+   *
+   * @param {RepairContext} ctx Repair context.
+   * @param {{linkId: string, link: object, base: object, want: object}} item Link, reference object and wanted properties.
+   * @param {string} p Page ID.
+   * @returns {void}
+   */
+  function repairCopy(ctx, { linkId, link, base, want }, p) {
+    const { group, dryRun, counts } = ctx;
+    const h = group.hidden[linkId]?.[p];
+    if (h?.snapshot) {
+      repairSnapshot(ctx, h, want);
+      return;
+    }
+    const target = h ? { ...want, layer: HIDDEN_LAYER } : want;
+    const objId = link.objects[p];
+    const obj = objId ? getObj(link.type, objId) : null;
+    if (!obj) {
+      if (layerExcluded(group, want.layer)) {
+        return;
+      }
+      counts.recreated += 1;
+      if (!dryRun) {
+        const { obj: copy } = createCopy(link.type, { ...readProps(base), layer: target.layer }, p);
+        if (copy) {
+          setLinkObject(group, linkId, p, copy.id);
+        }
+      }
+      return;
+    }
+    if (h) {
+      h.layer = want.layer;
+    }
+    const diff = drift(link.type, target, readProps(obj), group);
+    if (Object.keys(diff).length) {
+      counts.drifted += 1;
+      if (!dryRun) {
+        applyProps(obj, diff);
+      }
+    }
+  }
+
+  /**
+   * Brings the snapshot of a copy hidden by removal up to date.
+   *
+   * @param {RepairContext} ctx Repair context.
+   * @param {object} h Hide record with a snapshot.
+   * @param {object} want Wanted properties.
+   * @returns {void}
+   */
+  function repairSnapshot(ctx, h, want) {
+    const differs = Object.entries(want).some(
+      ([k, v]) => k !== 'layer' && !sameValue(h.snapshot.props[k], v)
+    );
+    if (!differs) {
+      return;
+    }
+    ctx.counts.drifted += 1;
+    if (!ctx.dryRun) {
+      Object.assign(h.snapshot.props, { ...want, layer: h.snapshot.props.layer });
+      h.layer = want.layer;
+    }
+  }
+
+  /**
+   * Deals with objects made while SyncPage was not watching (sandbox down,
+   * paused): mirrors them, or handles them as leftovers.
+   *
+   * @param {RepairContext} ctx Repair context.
+   * @returns {void}
+   */
+  function repairUnlinked(ctx) {
+    const { group, dryRun, gm, counts } = ctx;
+    const mirrorCopies =
+      getSetting('newObjects', group) === 'mirror' && getSetting('pairLeftovers', group) === 'copy';
     for (const p of group.pages) {
       const fresh = unlinkedOn(group, p);
       if (!fresh.length) {
         continue;
       }
-      if (
-        p === group.source ||
-        (getSetting('newObjects', group) === 'mirror' &&
-          getSetting('pairLeftovers', group) === 'copy')
-      ) {
+      if (p === group.source || mirrorCopies) {
         counts.mirrored += fresh.length;
         if (!dryRun) {
           fresh.forEach((o) => mirrorNew(group, o));
@@ -15640,14 +15880,6 @@ const SyncPageMod = (() => {
         }
       }
     }
-
-    counts.pageSettings = copyPageSettings(group, { dryRun });
-    if (!dryRun) {
-      // Last, so missing objects were seen above before their entries are dropped.
-      prune();
-      group.repairLog = { at: Date.now(), ...counts };
-    }
-    return counts;
   }
 
   /**
@@ -16406,6 +16638,32 @@ const SyncPageMod = (() => {
       return null;
     }
     const result = { groups: 0, links: 0, hidden: 0, trueCopy: false };
+    applyLegacyConfig(s, legacy, result);
+    for (const entry of legacyGroups(pages, copies)) {
+      migrateGroup(entry, legacy, result);
+    }
+    // Links the loops above may have made point at objects from every page.
+    for (const group of Object.values(s.groups)) {
+      for (const [linkId, link] of Object.entries(group.links)) {
+        for (const [pageId, objId] of Object.entries(link.objects)) {
+          setLinkObject(group, linkId, pageId, objId);
+        }
+      }
+    }
+    s.notices.migrated = true;
+    return result;
+  }
+
+  /**
+   * Carries over 0.1.x's config: its custom command, Reload Refresh and True
+   * Copy.
+   *
+   * @param {object} s State.
+   * @param {object|null} legacy 0.1.x state.
+   * @param {object} result Migration result; updated.
+   * @returns {void}
+   */
+  function applyLegacyConfig(s, legacy, result) {
     const config = isRecord(legacy?.config) ? legacy.config : {};
     const command = toText(config.command).toLowerCase();
     if (command && !COMMAND_ALIASES.includes(`!${command}`) && /^[a-z0-9_-]+$/.test(command)) {
@@ -16418,8 +16676,16 @@ const SyncPageMod = (() => {
       result.trueCopy = true;
       s.notices.trueCopy = true;
     }
+  }
 
-    // Groups: "<name>_synced" pages joined to the page called exactly <name>.
+  /**
+   * Groups "<name>_synced" pages with the page called exactly <name>.
+   *
+   * @param {object[]} pages Every page.
+   * @param {object[]} copies Pages named "<name>_synced".
+   * @returns {{base: string, original: object, copies: object[]}[]} Groups to make.
+   */
+  function legacyGroups(pages, copies) {
     const byBase = new Map();
     for (const copy of copies) {
       const base = toText(copy.get('name')).replace(SUFFIX, '').trim();
@@ -16436,95 +16702,116 @@ const SyncPageMod = (() => {
       }
       byBase.get(original.id).copies.push(copy);
     }
+    return [...byBase.values()];
+  }
 
-    for (const { base, original, copies: list } of byBase.values()) {
-      const group = groupOfPage(original.id) || createGroup(base, original.id);
-      result.groups += 1;
-      for (const copy of list) {
-        if (!group.pages.includes(copy.id)) {
-          group.pages.push(copy.id);
-        }
-      }
-      // 0.1.x's own links, where every object still exists.
-      const old = isRecord(legacy?.synced_pages) ? legacy.synced_pages[base.toLowerCase()] : null;
-      for (const ids of Array.isArray(old) ? old : []) {
-        if (!Array.isArray(ids)) {
-          continue;
-        }
-        const objs = ids
-          .map((id) => findAny(toText(id)))
-          .filter(
-            (o) =>
-              o &&
-              SYNC_TYPES.includes(o.get('_type')) &&
-              group.pages.includes(o.get('_pageid')) &&
-              !linkOf(o.id)
-          );
-        const first = objs.find((o) => o.get('_pageid') === original.id);
-        if (!first) {
-          continue;
-        }
-        const objects = {};
-        for (const o of objs) {
-          if (!objects[o.get('_pageid')] && o.get('_type') === first.get('_type')) {
-            objects[o.get('_pageid')] = o.id;
-          }
-        }
-        if (Object.keys(objects).length > 1) {
-          newLink(
-            group,
-            first.get('_type'),
-            objects,
-            fingerprint(first.get('_type'), readProps(first))
-          );
-          result.links += 1;
-        }
-      }
-      // Everything else is matched the 1.0 way. Copies 0.1.x rebuilt on every
-      // start sit where their originals are, so they pair by fingerprint.
-      adoptPage(group, original.id);
-      for (const copy of list) {
-        pairPage(group, copy.id, { copyMissing: true });
-      }
-
-      // GM Notes flags become per-copy visibility.
-      for (const [linkId, link] of Object.entries(group.links)) {
-        for (const [pageId, objId] of Object.entries({ ...link.objects })) {
-          const obj = getObj(link.type, objId);
-          if (!obj || link.type !== 'graphic') {
-            continue;
-          }
-          const notes = toText(obj.get('gmnotes'));
-          const flags = readFlags(notes);
-          if (!flags.size) {
-            continue;
-          }
-          const targets = [];
-          if (flags.has('hide_here')) {
-            targets.push(pageId);
-          }
-          if (flags.has('hide_others') && !flags.has('show_here')) {
-            targets.push(...group.pages.filter((p) => p !== pageId));
-          }
-          for (const p of targets) {
-            if (hideCopy(group, linkId, p).ok) {
-              result.hidden += 1;
-            }
-          }
-          obj.set('gmnotes', stripFlags(notes));
-        }
+  /**
+   * Makes one group from 0.1.x pages: keeps 0.1.x's links, pairs the rest and
+   * turns GM Notes flags into hides.
+   *
+   * @param {{base: string, original: object, copies: object[]}} entry Group to make.
+   * @param {object|null} legacy 0.1.x state.
+   * @param {object} result Migration result; updated.
+   * @returns {void}
+   */
+  function migrateGroup({ base, original, copies: list }, legacy, result) {
+    const group = groupOfPage(original.id) || createGroup(base, original.id);
+    result.groups += 1;
+    for (const copy of list) {
+      if (!group.pages.includes(copy.id)) {
+        group.pages.push(copy.id);
       }
     }
-    // Links the loops above may have made point at objects from every page.
-    for (const group of Object.values(s.groups)) {
-      for (const [linkId, link] of Object.entries(group.links)) {
-        for (const [pageId, objId] of Object.entries(link.objects)) {
-          setLinkObject(group, linkId, pageId, objId);
-        }
+    // 0.1.x's own links, where every object still exists.
+    const old = isRecord(legacy?.synced_pages) ? legacy.synced_pages[base.toLowerCase()] : null;
+    for (const ids of Array.isArray(old) ? old : []) {
+      if (Array.isArray(ids) && keepLegacyLink(group, original.id, ids)) {
+        result.links += 1;
       }
     }
-    s.notices.migrated = true;
-    return result;
+    // Everything else is matched the 1.0 way. Copies 0.1.x rebuilt on every
+    // start sit where their originals are, so they pair by fingerprint.
+    adoptPage(group, original.id);
+    for (const copy of list) {
+      pairPage(group, copy.id, { copyMissing: true });
+    }
+    // GM Notes flags become per-copy visibility.
+    for (const [linkId, link] of Object.entries(group.links)) {
+      if (link.type !== 'graphic') {
+        continue;
+      }
+      for (const [pageId, objId] of Object.entries({ ...link.objects })) {
+        result.hidden += migrateFlags(group, linkId, pageId, getObj('graphic', objId));
+      }
+    }
+  }
+
+  /**
+   * Keeps one of 0.1.x's links when its original and at least one copy still
+   * exist.
+   *
+   * @param {object} group Group.
+   * @param {string} originalId Original page ID.
+   * @param {string[]} ids 0.1.x object IDs.
+   * @returns {boolean} Whether a link was made.
+   */
+  function keepLegacyLink(group, originalId, ids) {
+    const objs = ids
+      .map((id) => findAny(toText(id)))
+      .filter(
+        (o) =>
+          o &&
+          SYNC_TYPES.includes(o.get('_type')) &&
+          group.pages.includes(o.get('_pageid')) &&
+          !linkOf(o.id)
+      );
+    const first = objs.find((o) => o.get('_pageid') === originalId);
+    if (!first) {
+      return false;
+    }
+    const type = first.get('_type');
+    const objects = {};
+    for (const o of objs) {
+      if (!objects[o.get('_pageid')] && o.get('_type') === type) {
+        objects[o.get('_pageid')] = o.id;
+      }
+    }
+    if (Object.keys(objects).length < 2) {
+      return false;
+    }
+    newLink(group, type, objects, fingerprint(type, readProps(first)));
+    return true;
+  }
+
+  /**
+   * Turns a token's 0.1.x Show/Hide flags into hides, and removes them from its
+   * GM Notes.
+   *
+   * @param {object} group Group.
+   * @param {string} linkId Link ID.
+   * @param {string} pageId Page the token is on.
+   * @param {object|undefined} obj Token.
+   * @returns {number} Copies hidden.
+   */
+  function migrateFlags(group, linkId, pageId, obj) {
+    if (!obj) {
+      return 0;
+    }
+    const notes = toText(obj.get('gmnotes'));
+    const flags = readFlags(notes);
+    if (!flags.size) {
+      return 0;
+    }
+    const targets = [];
+    if (flags.has('hide_here')) {
+      targets.push(pageId);
+    }
+    if (flags.has('hide_others') && !flags.has('show_here')) {
+      targets.push(...group.pages.filter((p) => p !== pageId));
+    }
+    const hidden = targets.filter((p) => hideCopy(group, linkId, p).ok).length;
+    obj.set('gmnotes', stripFlags(notes));
+    return hidden;
   }
 
   // SyncPage: start-up, event wiring and the public SyncPage object.
