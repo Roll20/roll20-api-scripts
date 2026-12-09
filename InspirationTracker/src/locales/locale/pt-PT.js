@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** está pronto. Abra o menu para dar ou gastar inspiração, ou a vista do grupo para ver quem a tem.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** está pronto.',
+    hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
+  },
   terms: {
     heroic: 'Inspiração Heroica',
     classic: 'Inspiração',
   },
   titles: {
-    ready: 'O InspirationTracker está pronto.',
     settings: 'Definições do InspirationTracker',
     help: 'Comandos do InspirationTracker',
     party: 'Inspiração do Grupo',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       'A macro "{name}" está pronta: os jogadores veem-na como ação de token ao selecionarem um token que controlam.',
     journal: 'Folhetos de Ajuda e do Painel de Comandos recriados.',
-    readyHint: 'Escreva {command} para abrir o menu, ou abra o folheto do Painel de Comandos.',
   },
   pool: {
     gained: '{name} ganha {amount} de {term} ({before} → {after}).',
@@ -111,6 +116,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Escreva !inspiration help para ver a lista de comandos.',
   },
   menu: {
+    startup: 'Arranque',
     selected: 'Tokens selecionados',
     party: 'Grupo',
     tools: 'Ferramentas',
@@ -123,6 +129,7 @@ const TRANSLATION = {
     partyCount: '{count} de {total} têm {term}.',
   },
   buttons: {
+    hideReady: 'Ocultar ao carregar',
     menu: 'Menu',
     give: 'Dar',
     remove: 'Retirar',
@@ -209,6 +216,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Passar (2024)',
       desc: 'Segundo as regras de 2024, uma personagem que ganharia Inspiração Heroica quando já a tem pode dá-la a outro membro do grupo.',
+    },
+    showReadyMessage: {
+      label: 'Mostrar a mensagem de pronto ao carregar',
+      desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
     },
   },
   status: {
@@ -377,6 +388,7 @@ const TRANSLATION = {
       colCode: 'Código',
       colName: 'Idioma',
       colNative: 'Nome nativo',
+      switch: 'Clique num código para mudar para esse idioma.',
     },
     credits: {
       heading: 'Créditos',

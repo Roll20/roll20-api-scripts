@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** ist bereit. Öffne das Menü, um Inspiration zu vergeben oder auszugeben, oder die Gruppenübersicht, um zu sehen, wer sie hat.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** ist bereit.',
+    hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
+  },
   terms: {
     heroic: 'Heldenhafte Inspiration',
     classic: 'Inspiration',
   },
   titles: {
-    ready: 'InspirationTracker ist bereit.',
     settings: 'InspirationTracker-Einstellungen',
     help: 'InspirationTracker-Befehle',
     party: 'Inspiration der Gruppe',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       'Das Makro „{name}“ ist bereit: Spieler sehen es als Token-Aktion, wenn sie einen Token auswählen, den sie steuern.',
     journal: 'Hilfe- und Command-Deck-Handouts neu erstellt.',
-    readyHint: 'Gib {command} für das Menü ein oder öffne das Command-Deck-Handout.',
   },
   pool: {
     gained: '{name} erhält {amount} {term} ({before} → {after}).',
@@ -111,6 +116,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Gib !inspiration help ein, um die Befehlsliste zu sehen.',
   },
   menu: {
+    startup: 'Start',
     selected: 'Ausgewählte Token',
     party: 'Gruppe',
     tools: 'Werkzeuge',
@@ -123,6 +129,7 @@ const TRANSLATION = {
     partyCount: '{count} von {total} haben {term}.',
   },
   buttons: {
+    hideReady: 'Beim Laden ausblenden',
     menu: 'Menü',
     give: 'Geben',
     remove: 'Entfernen',
@@ -209,6 +216,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Weitergeben (2024)',
       desc: 'Nach den Regeln von 2024 darf ein Charakter, der Heldenhafte Inspiration erhalten würde, während er sie schon hat, sie einem anderen Gruppenmitglied geben.',
+    },
+    showReadyMessage: {
+      label: 'Bereit-Meldung beim Laden zeigen',
+      desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
     },
   },
   status: {
@@ -381,6 +392,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Sprache',
       colNative: 'Eigenname',
+      switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
     },
     credits: {
       heading: 'Danksagung',

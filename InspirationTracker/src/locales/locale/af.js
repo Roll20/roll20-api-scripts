@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** is gereed. Maak die kieslys oop om inspirasie te gee of te spandeer, of die groepoorsig om te sien wie dit het.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** is gereed.',
+    hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+  },
   terms: {
     heroic: 'Heldhaftige Inspirasie',
     classic: 'Inspirasie',
   },
   titles: {
-    ready: 'InspirationTracker is gereed.',
     settings: 'InspirationTracker-instellings',
     help: 'InspirationTracker-opdragte',
     party: 'Groep se inspirasie',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       'Die "{name}"-makro is gereed: spelers sien dit as ’n tekenaksie wanneer hulle ’n teken kies wat hulle beheer.',
     journal: 'Hulp- en Command Deck-uitdeelstukke is herbou.',
-    readyHint: 'Tik {command} vir die kieslys, of maak die Command Deck-uitdeelstuk oop.',
   },
   pool: {
     gained: '{name} kry {amount} {term} ({before} → {after}).',
@@ -111,6 +116,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Tik !inspiration help vir die lys opdragte.',
   },
   menu: {
+    startup: 'Begin',
     selected: 'Gekose tekens',
     party: 'Groep',
     tools: 'Gereedskap',
@@ -123,6 +129,7 @@ const TRANSLATION = {
     partyCount: '{count} van {total} het {term}.',
   },
   buttons: {
+    hideReady: 'Versteek by laai',
     menu: 'Kieslys',
     give: 'Gee',
     remove: 'Verwyder',
@@ -209,6 +216,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Gee aan (2024)',
       desc: 'Volgens die 2024-reëls mag ’n karakter wat Heldhaftige Inspirasie sou kry terwyl hy dit reeds het, dit aan ’n ander groeplid gee.',
+    },
+    showReadyMessage: {
+      label: 'Wys die gereed-boodskap by laai',
+      desc: "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
     },
   },
   status: {
@@ -378,6 +389,7 @@ const TRANSLATION = {
       colCode: 'Kode',
       colName: 'Taal',
       colNative: 'Eie naam',
+      switch: "Klik op 'n kode om na daardie taal oor te skakel.",
     },
     credits: {
       heading: 'Erkennings',

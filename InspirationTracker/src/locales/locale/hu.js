@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: 'A **InspirationTracker {version}** készen áll. Nyisd meg a menüt az ihlet adásához vagy elköltéséhez, vagy a csapat áttekintését, hogy lásd, kinek van.',
+  },
+  ready: {
+    body: 'A **InspirationTracker {version}** készen áll.',
+    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+  },
   terms: {
     heroic: 'Hősi ihlet',
     classic: 'Ihlet',
   },
   titles: {
-    ready: 'Az InspirationTracker készen áll.',
     settings: 'InspirationTracker beállítások',
     help: 'InspirationTracker parancsok',
     party: 'A csapat ihlete',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       'A(z) „{name}” makró elkészült: a játékosok tokenműveletként látják, amikor kijelölnek egy általuk irányított tokent.',
     journal: 'A Súgó és a Command Deck segédletek újra elkészültek.',
-    readyHint: 'Írd be: {command} a menühöz, vagy nyisd meg a Command Deck segédletet.',
   },
   pool: {
     gained: '{name} kapott: {amount} {term} ({before} → {after}).',
@@ -110,6 +115,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Írd be: !inspiration help a parancsok listájához.',
   },
   menu: {
+    startup: 'Indítás',
     selected: 'Kijelölt tokenek',
     party: 'Csapat',
     tools: 'Eszközök',
@@ -122,6 +128,7 @@ const TRANSLATION = {
     partyCount: '{total} főből {count} rendelkezik ezzel: {term}.',
   },
   buttons: {
+    hideReady: 'Elrejtés betöltéskor',
     menu: 'Menü',
     give: 'Ad',
     remove: 'Elvesz',
@@ -208,6 +215,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Továbbadás (2024)',
       desc: 'A 2024-es szabályok szerint az a karakter, aki Hősi ihletet kapna, miközben már van neki, odaadhatja egy másik csapattagnak.',
+    },
+    showReadyMessage: {
+      label: 'Kész üzenet megjelenítése betöltéskor',
+      desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
     },
   },
   status: {
@@ -380,6 +391,7 @@ const TRANSLATION = {
       colCode: 'Kód',
       colName: 'Nyelv',
       colNative: 'Eredeti név',
+      switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
     },
     credits: {
       heading: 'Készítők',

@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** är redo. Öppna menyn för att ge eller använda inspiration, eller gruppöversikten för att se vem som har den.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** är redo.',
+    hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+  },
   terms: {
     heroic: 'Heroisk inspiration',
     classic: 'Inspiration',
   },
   titles: {
-    ready: 'InspirationTracker är redo.',
     settings: 'Inställningar för InspirationTracker',
     help: 'Kommandon för InspirationTracker',
     party: 'Gruppens inspiration',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       'Makrot "{name}" är klart: spelarna ser det som en token-åtgärd när de markerar en token de styr.',
     journal: 'Utdelningarna Hjälp och Kommandopanel har byggts om.',
-    readyHint: 'Skriv {command} för menyn, eller öppna utdelningen Kommandopanel.',
   },
   pool: {
     gained: '{name} får {amount} {term} ({before} → {after}).',
@@ -111,6 +116,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Skriv !inspiration help för listan över kommandon.',
   },
   menu: {
+    startup: 'Uppstart',
     selected: 'Markerade tokens',
     party: 'Grupp',
     tools: 'Verktyg',
@@ -123,6 +129,7 @@ const TRANSLATION = {
     partyCount: '{count} av {total} har {term}.',
   },
   buttons: {
+    hideReady: 'Dölj vid laddning',
     menu: 'Meny',
     give: 'Ge',
     remove: 'Ta bort',
@@ -209,6 +216,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Skicka vidare (2024)',
       desc: 'Enligt 2024 års regler får en rollperson som skulle få Heroisk inspiration medan den redan har den ge den till en annan gruppmedlem.',
+    },
+    showReadyMessage: {
+      label: 'Visa klar-meddelandet vid laddning',
+      desc: 'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
     },
   },
   status: {
@@ -380,6 +391,7 @@ const TRANSLATION = {
       colCode: 'Kod',
       colName: 'Språk',
       colNative: 'Eget namn',
+      switch: 'Klicka på en kod för att byta till det språket.',
     },
     credits: {
       heading: 'Tack till',

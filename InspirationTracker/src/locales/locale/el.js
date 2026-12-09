@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: 'Το **InspirationTracker {version}** είναι έτοιμο. Άνοιξε το μενού για να δώσεις ή να ξοδέψεις έμπνευση, ή την επισκόπηση της ομάδας για να δεις ποιος την έχει.',
+  },
+  ready: {
+    body: 'Το **InspirationTracker {version}** είναι έτοιμο.',
+    hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
+  },
   terms: {
     heroic: 'Ηρωική Έμπνευση',
     classic: 'Έμπνευση',
   },
   titles: {
-    ready: 'Το InspirationTracker είναι έτοιμο.',
     settings: 'Ρυθμίσεις InspirationTracker',
     help: 'Εντολές InspirationTracker',
     party: 'Έμπνευση ομάδας',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       'Η μακροεντολή «{name}» είναι έτοιμη: οι παίκτες τη βλέπουν ως ενέργεια πιονιού όταν επιλέγουν ένα πιόνι που ελέγχουν.',
     journal: 'Τα έγγραφα Βοήθειας και Command Deck δημιουργήθηκαν ξανά.',
-    readyHint: 'Γράψε {command} για το μενού, ή άνοιξε το έγγραφο Command Deck.',
   },
   pool: {
     gained: '{name}: κερδίζει {amount} {term} ({before} → {after}).',
@@ -112,6 +117,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Γράψε !inspiration help για τη λίστα εντολών.',
   },
   menu: {
+    startup: 'Εκκίνηση',
     selected: 'Επιλεγμένα πιόνια',
     party: 'Ομάδα',
     tools: 'Εργαλεία',
@@ -124,6 +130,7 @@ const TRANSLATION = {
     partyCount: '{count} από {total} έχουν {term}.',
   },
   buttons: {
+    hideReady: 'Απόκρυψη κατά τη φόρτωση',
     menu: 'Μενού',
     give: 'Δώσε',
     remove: 'Αφαίρεσε',
@@ -210,6 +217,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Μεταβίβαση (2024)',
       desc: 'Με τους κανόνες του 2024, ένας χαρακτήρας που θα αποκτούσε Ηρωική Έμπνευση ενώ την έχει ήδη μπορεί να τη δώσει σε άλλο μέλος της ομάδας.',
+    },
+    showReadyMessage: {
+      label: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
+      desc: 'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
     },
   },
   status: {
@@ -381,6 +392,7 @@ const TRANSLATION = {
       colCode: 'Κωδικός',
       colName: 'Γλώσσα',
       colNative: 'Εγγενές όνομα',
+      switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
     },
     credits: {
       heading: 'Συντελεστές',

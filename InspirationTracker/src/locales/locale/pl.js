@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** jest gotowy. Otwórz menu, aby dać lub wydać inspirację, albo przegląd drużyny, aby zobaczyć, kto ją ma.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** jest gotowy.',
+    hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
+  },
   terms: {
     heroic: 'Bohaterska Inspiracja',
     classic: 'Inspiracja',
   },
   titles: {
-    ready: 'InspirationTracker jest gotowy.',
     settings: 'Ustawienia InspirationTracker',
     help: 'Polecenia InspirationTracker',
     party: 'Inspiracja drużyny',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       'Makro „{name}” jest gotowe: gracze widzą je jako akcję żetonu po zaznaczeniu żetonu, którym sterują.',
     journal: 'Odtworzono notatki Pomocy i Panelu poleceń.',
-    readyHint: 'Wpisz {command}, aby otworzyć menu, albo otwórz notatkę Panelu poleceń.',
   },
   pool: {
     gained: '{name} zyskuje: {term} × {amount} ({before} → {after}).',
@@ -111,6 +116,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Wpisz !inspiration help, aby zobaczyć listę poleceń.',
   },
   menu: {
+    startup: 'Uruchamianie',
     selected: 'Zaznaczone żetony',
     party: 'Drużyna',
     tools: 'Narzędzia',
@@ -123,6 +129,7 @@ const TRANSLATION = {
     partyCount: '{term}: {count} z {total}.',
   },
   buttons: {
+    hideReady: 'Ukryj przy wczytaniu',
     menu: 'Menu',
     give: 'Daj',
     remove: 'Odbierz',
@@ -209,6 +216,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Przekazywanie (2024)',
       desc: 'Według zasad 2024 postać, która ma Bohaterską Inspirację i miałaby ją zyskać ponownie, może przekazać ją innemu członkowi drużyny.',
+    },
+    showReadyMessage: {
+      label: 'Pokazuj komunikat gotowości przy wczytaniu',
+      desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
     },
   },
   status: {
@@ -379,6 +390,7 @@ const TRANSLATION = {
       colCode: 'Kod',
       colName: 'Język',
       colNative: 'Nazwa rodzima',
+      switch: 'Kliknij kod, aby przełączyć na ten język.',
     },
     credits: {
       heading: 'Autorzy',

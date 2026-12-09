@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** 已就緒。 開啟選單即可給予或使用激勵，或開啟隊伍總覽查看誰擁有激勵。',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** 已就緒。',
+    hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
+  },
   terms: {
     heroic: '英雄激勵',
     classic: '激勵',
   },
   titles: {
-    ready: 'InspirationTracker 已就緒。',
     settings: 'InspirationTracker 設定',
     help: 'InspirationTracker 指令',
     party: '隊伍激勵',
@@ -36,7 +42,6 @@ const TRANSLATION = {
     macroHint: '若要給玩家一個「花費」按鈕，請執行 {command}。它會為所有人新增一個棋子動作。',
     macro: '巨集「{name}」已就緒：玩家選取自己控制的棋子時，會看到它作為棋子動作。',
     journal: '已重建說明與指令面板講義。',
-    readyHint: '輸入 {command} 開啟選單，或打開指令面板講義。',
   },
   pool: {
     gained: '{name} 獲得了 {amount} 點{term}（{before} → {after}）。',
@@ -103,6 +108,7 @@ const TRANSLATION = {
     unknownCommandHint: '輸入 !inspiration help 以查看指令列表。',
   },
   menu: {
+    startup: '啟動',
     selected: '已選取的棋子',
     party: '隊伍',
     tools: '工具',
@@ -114,6 +120,7 @@ const TRANSLATION = {
     partyCount: '{total} 人中有 {count} 人擁有{term}。',
   },
   buttons: {
+    hideReady: '載入時隱藏',
     menu: '選單',
     give: '給予',
     remove: '移除',
@@ -200,6 +207,10 @@ const TRANSLATION = {
     passOn: {
       label: '轉交（2024）',
       desc: '依 2024 規則，已擁有英雄激勵的角色若再次獲得，可以將其交給另一位隊伍成員。',
+    },
+    showReadyMessage: {
+      label: '載入時顯示就緒訊息',
+      desc: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
     },
   },
   status: {
@@ -365,6 +376,7 @@ const TRANSLATION = {
       colCode: '代碼',
       colName: '語言',
       colNative: '原文名稱',
+      switch: '點選代碼即可切換到該語言。',
     },
     credits: {
       heading: '致謝',

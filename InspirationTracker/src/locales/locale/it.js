@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** è pronto. Apri il menu per dare o spendere ispirazione, o la panoramica del gruppo per vedere chi ce l’ha.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** è pronto.',
+    hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+  },
   terms: {
     heroic: 'Ispirazione eroica',
     classic: 'Ispirazione',
   },
   titles: {
-    ready: 'InspirationTracker è pronto.',
     settings: 'Impostazioni di InspirationTracker',
     help: 'Comandi di InspirationTracker',
     party: 'Ispirazione del gruppo',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       'La macro «{name}» è pronta: i giocatori la vedono come azione del token quando selezionano un token che controllano.',
     journal: 'Dispense di aiuto e Command Deck ricreate.',
-    readyHint: 'Scrivi {command} per il menu, oppure apri la dispensa Command Deck.',
   },
   pool: {
     gained: '{name} ottiene {amount} {term} ({before} → {after}).',
@@ -112,6 +117,7 @@ const TRANSLATION = {
     unknownCommandHint: "Scrivi !inspiration help per l'elenco dei comandi.",
   },
   menu: {
+    startup: 'Avvio',
     selected: 'Token selezionati',
     party: 'Gruppo',
     tools: 'Strumenti',
@@ -124,6 +130,7 @@ const TRANSLATION = {
     partyCount: "{count} su {total} hanno l'{term}.",
   },
   buttons: {
+    hideReady: 'Nascondi al caricamento',
     menu: 'Menu',
     give: 'Dai',
     remove: 'Togli',
@@ -210,6 +217,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Passa ad altri (2024)',
       desc: "Con le regole 2024, un personaggio che otterrebbe l'Ispirazione eroica mentre ce l'ha già può darla a un altro membro del gruppo.",
+    },
+    showReadyMessage: {
+      label: 'Mostra il messaggio di pronto al caricamento',
+      desc: "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
     },
   },
   status: {
@@ -381,6 +392,7 @@ const TRANSLATION = {
       colCode: 'Codice',
       colName: 'Lingua',
       colNative: 'Nome originale',
+      switch: 'Fai clic su un codice per passare a quella lingua.',
     },
     credits: {
       heading: 'Riconoscimenti',

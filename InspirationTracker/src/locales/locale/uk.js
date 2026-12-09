@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** готовий. Відкрийте меню, щоб дати або витратити натхнення, або огляд групи, щоб побачити, у кого воно є.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** готовий.',
+    hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
+  },
   terms: {
     heroic: 'Героїчне натхнення',
     classic: 'Натхнення',
   },
   titles: {
-    ready: 'InspirationTracker готовий.',
     settings: 'Налаштування InspirationTracker',
     help: 'Команди InspirationTracker',
     party: 'Натхнення групи',
@@ -40,8 +46,6 @@ const TRANSLATION = {
     macro:
       'Макрос "{name}" готовий: гравці бачать його як дію токена, коли вибирають токен під своїм керуванням.',
     journal: 'Роздаткові матеріали «Довідка» і «Панель команд» перебудовано.',
-    readyHint:
-      'Введіть {command}, щоб відкрити меню, або відкрийте роздатковий матеріал «Панель команд».',
   },
   pool: {
     gained: '{name} отримує {term}: {amount} ({before} → {after}).',
@@ -111,6 +115,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Введіть !inspiration help, щоб побачити список команд.',
   },
   menu: {
+    startup: 'Запуск',
     selected: 'Вибрані токени',
     party: 'Група',
     tools: 'Інструменти',
@@ -123,6 +128,7 @@ const TRANSLATION = {
     partyCount: '{term}: {count} з {total}.',
   },
   buttons: {
+    hideReady: 'Сховати під час завантаження',
     menu: 'Меню',
     give: 'Дати',
     remove: 'Забрати',
@@ -209,6 +215,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Передати (2024)',
       desc: 'За правилами 2024 року персонаж, який мав би отримати Героїчне натхнення, вже маючи його, може передати його іншому учаснику групи.',
+    },
+    showReadyMessage: {
+      label: 'Показувати повідомлення про готовність під час завантаження',
+      desc: 'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Налаштування.',
     },
   },
   status: {
@@ -377,6 +387,7 @@ const TRANSLATION = {
       colCode: 'Код',
       colName: 'Мова',
       colNative: 'Власна назва',
+      switch: 'Натисніть код, щоб перейти на цю мову.',
     },
     credits: {
       heading: 'Подяки',

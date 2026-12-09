@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** est prêt. Ouvrez le menu pour donner ou dépenser l’inspiration, ou la vue du groupe pour voir qui l’a.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** est prêt.',
+    hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Paramètres.",
+  },
   terms: {
     heroic: 'Inspiration héroïque',
     classic: 'Inspiration',
   },
   titles: {
-    ready: 'InspirationTracker est prêt.',
     settings: "Paramètres d'InspirationTracker",
     help: "Commandes d'InspirationTracker",
     party: 'Inspiration du groupe',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       "La macro « {name} » est prête : les joueurs la voient comme action de jeton quand ils sélectionnent un jeton qu'ils contrôlent.",
     journal: "Documents d'aide et Command Deck reconstruits.",
-    readyHint: 'Tapez {command} pour le menu, ou ouvrez le document Command Deck.',
   },
   pool: {
     gained: '{name} gagne {amount} {term} ({before} → {after}).',
@@ -112,6 +117,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Tapez !inspiration help pour la liste des commandes.',
   },
   menu: {
+    startup: 'Démarrage',
     selected: 'Jetons sélectionnés',
     party: 'Groupe',
     tools: 'Outils',
@@ -124,6 +130,7 @@ const TRANSLATION = {
     partyCount: "{count} sur {total} ont l'{term}.",
   },
   buttons: {
+    hideReady: 'Masquer au chargement',
     menu: 'Menu',
     give: 'Donner',
     remove: 'Retirer',
@@ -210,6 +217,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Transmettre (2024)',
       desc: "Selon les règles 2024, un personnage qui gagnerait l'Inspiration héroïque alors qu'il l'a déjà peut la donner à un autre membre du groupe.",
+    },
+    showReadyMessage: {
+      label: 'Afficher le message « prêt » au chargement',
+      desc: "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
     },
   },
   status: {
@@ -381,6 +392,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Langue',
       colNative: 'Nom natif',
+      switch: 'Cliquez sur un code pour passer à cette langue.',
     },
     credits: {
       heading: 'Crédits',

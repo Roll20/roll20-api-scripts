@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** 준비 완료. 메뉴를 열어 영감을 주거나 사용하거나, 파티 개요에서 누가 가지고 있는지 확인하세요.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** 준비 완료.',
+    hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
+  },
   terms: {
     heroic: '영웅적 영감',
     classic: '영감',
   },
   titles: {
-    ready: 'InspirationTracker가 준비되었습니다.',
     settings: 'InspirationTracker 설정',
     help: 'InspirationTracker 명령어',
     party: '파티 영감',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       '"{name}" 매크로가 준비되었습니다. 플레이어가 자신이 조종하는 토큰을 선택하면 토큰 액션으로 보입니다.',
     journal: '도움말과 명령 데크 핸드아웃을 다시 만들었습니다.',
-    readyHint: '메뉴를 보려면 {command}을(를) 입력하거나 명령 데크 핸드아웃을 여세요.',
   },
   pool: {
     gained: '{name}: {term} {amount} 획득 ({before} → {after}).',
@@ -109,6 +114,7 @@ const TRANSLATION = {
     unknownCommandHint: '명령어 목록을 보려면 !inspiration help를 입력하세요.',
   },
   menu: {
+    startup: '시작',
     selected: '선택한 토큰',
     party: '파티',
     tools: '도구',
@@ -121,6 +127,7 @@ const TRANSLATION = {
     partyCount: '{total}명 중 {count}명이 {term}을(를) 가지고 있습니다.',
   },
   buttons: {
+    hideReady: '불러올 때 숨기기',
     menu: '메뉴',
     give: '주기',
     remove: '회수',
@@ -207,6 +214,10 @@ const TRANSLATION = {
     passOn: {
       label: '넘겨주기 (2024)',
       desc: '2024 규칙에서는 영웅적 영감을 이미 가진 캐릭터가 다시 얻게 되면 다른 파티원에게 넘겨줄 수 있습니다.',
+    },
+    showReadyMessage: {
+      label: '불러올 때 준비 메시지 표시',
+      desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
     },
   },
   status: {
@@ -374,6 +385,7 @@ const TRANSLATION = {
       colCode: '코드',
       colName: '언어',
       colNative: '현지어 이름',
+      switch: '코드를 클릭하면 그 언어로 바뀝니다.',
     },
     credits: {
       heading: '제작',

@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** er klar. Åbn menuen for at give eller bruge inspiration, eller gruppeoversigten for at se, hvem der har den.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** er klar.',
+    hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+  },
   terms: {
     heroic: 'Heroisk inspiration',
     classic: 'Inspiration',
   },
   titles: {
-    ready: 'InspirationTracker er klar.',
     settings: 'InspirationTracker-indstillinger',
     help: 'InspirationTracker-kommandoer',
     party: 'Gruppens inspiration',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       'Makroen "{name}" er klar: spillerne ser den som en brikhandling, når de vælger en brik, de styrer.',
     journal: 'Hjælp- og Command Deck-dokumenterne er genopbygget.',
-    readyHint: 'Skriv {command} for menuen, eller åbn Command Deck-dokumentet.',
   },
   pool: {
     gained: '{name} får {amount} {term} ({before} → {after}).',
@@ -110,6 +115,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Skriv !inspiration help for listen over kommandoer.',
   },
   menu: {
+    startup: 'Opstart',
     selected: 'Valgte brikker',
     party: 'Gruppe',
     tools: 'Værktøjer',
@@ -122,6 +128,7 @@ const TRANSLATION = {
     partyCount: '{count} af {total} har {term}.',
   },
   buttons: {
+    hideReady: 'Skjul ved indlæsning',
     menu: 'Menu',
     give: 'Giv',
     remove: 'Fjern',
@@ -208,6 +215,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Giv videre (2024)',
       desc: 'Efter 2024-reglerne må en figur, der ville få Heroisk inspiration, mens den allerede har den, give den til et andet gruppemedlem.',
+    },
+    showReadyMessage: {
+      label: 'Vis klar-beskeden ved indlæsning',
+      desc: 'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
     },
   },
   status: {
@@ -377,6 +388,7 @@ const TRANSLATION = {
       colCode: 'Kode',
       colName: 'Sprog',
       colNative: 'Eget navn',
+      switch: 'Klik på en kode for at skifte til det sprog.',
     },
     credits: {
       heading: 'Tak til',

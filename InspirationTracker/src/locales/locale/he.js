@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** מוכן. פתחו את התפריט כדי לתת או לנצל השראה, או את סקירת החבורה כדי לראות למי יש אותה.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** מוכן.',
+    hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
+  },
   terms: {
     heroic: 'השראה הרואית',
     classic: 'השראה',
   },
   titles: {
-    ready: 'InspirationTracker מוכן.',
     settings: 'הגדרות InspirationTracker',
     help: 'פקודות InspirationTracker',
     party: 'השראה בחבורה',
@@ -38,7 +44,6 @@ const TRANSLATION = {
     macroHint: 'כדי לתת לשחקנים כפתור השתמש, הרץ {command}. זה מוסיף פעולת אסימון לכולם.',
     macro: 'המאקרו "{name}" מוכן: השחקנים רואים אותו כפעולת אסימון כשהם בוחרים אסימון שבשליטתם.',
     journal: 'דפי המידע Help ו-Command Deck נבנו מחדש.',
-    readyHint: 'הקלד {command} לתפריט, או פתח את דף המידע Command Deck.',
   },
   pool: {
     gained: '{name} מקבל {amount} {term} ({before} → {after}).',
@@ -105,6 +110,7 @@ const TRANSLATION = {
     unknownCommandHint: 'הקלד !inspiration help לרשימת הפקודות.',
   },
   menu: {
+    startup: 'הפעלה',
     selected: 'אסימונים נבחרים',
     party: 'חבורה',
     tools: 'כלים',
@@ -116,6 +122,7 @@ const TRANSLATION = {
     partyCount: 'ל-{count} מתוך {total} יש {term}.',
   },
   buttons: {
+    hideReady: 'הסתר בטעינה',
     menu: 'תפריט',
     give: 'תן',
     remove: 'הסר',
@@ -202,6 +209,10 @@ const TRANSLATION = {
     passOn: {
       label: 'העברה (2024)',
       desc: 'לפי כללי 2024, דמות שאמורה לקבל השראה הרואית כשכבר יש לה אחת יכולה לתת אותה לחבר אחר בחבורה.',
+    },
+    showReadyMessage: {
+      label: 'הצג את הודעת המוכנות בטעינה',
+      desc: 'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
     },
   },
   status: {
@@ -368,6 +379,7 @@ const TRANSLATION = {
       colCode: 'קוד',
       colName: 'שפה',
       colNative: 'שם מקורי',
+      switch: 'לחצו על קוד כדי לעבור לשפה זו.',
     },
     credits: {
       heading: 'קרדיטים',

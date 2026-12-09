@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** готов. Откройте меню, чтобы дать или потратить вдохновение, или обзор отряда, чтобы увидеть, у кого оно есть.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** готов.',
+    hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
+  },
   terms: {
     heroic: 'Героическое вдохновение',
     classic: 'Вдохновение',
   },
   titles: {
-    ready: 'InspirationTracker готов к работе.',
     settings: 'Настройки InspirationTracker',
     help: 'Команды InspirationTracker',
     party: 'Вдохновение отряда',
@@ -40,8 +46,6 @@ const TRANSLATION = {
     macro:
       'Макрос «{name}» готов: игроки видят его как действие жетона, когда выбирают жетон, которым управляют.',
     journal: 'Раздаточные материалы справки и командной панели пересозданы.',
-    readyHint:
-      'Введите {command}, чтобы открыть меню, или откройте раздаточный материал командной панели.',
   },
   pool: {
     gained: '{name} получает {term}: {amount} ({before} → {after}).',
@@ -111,6 +115,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Введите !inspiration help, чтобы увидеть список команд.',
   },
   menu: {
+    startup: 'Запуск',
     selected: 'Выбранные жетоны',
     party: 'Отряд',
     tools: 'Инструменты',
@@ -123,6 +128,7 @@ const TRANSLATION = {
     partyCount: '{term}: {count} из {total}.',
   },
   buttons: {
+    hideReady: 'Скрыть при загрузке',
     menu: 'Меню',
     give: 'Дать',
     remove: 'Убрать',
@@ -209,6 +215,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Передача (2024)',
       desc: 'По правилам 2024 года персонаж, который получил бы Героическое вдохновение, уже имея его, может передать его другому члену отряда.',
+    },
+    showReadyMessage: {
+      label: 'Показывать сообщение о готовности при загрузке',
+      desc: 'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
     },
   },
   status: {
@@ -379,6 +389,7 @@ const TRANSLATION = {
       colCode: 'Код',
       colName: 'Язык',
       colNative: 'Самоназвание',
+      switch: 'Нажмите на код, чтобы переключиться на этот язык.',
     },
     credits: {
       heading: 'Авторы',

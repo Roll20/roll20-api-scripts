@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** is klaar. Open het menu om inspiratie te geven of te gebruiken, of het groepsoverzicht om te zien wie het heeft.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** is klaar.',
+    hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+  },
   terms: {
     heroic: 'Heroïsche inspiratie',
     classic: 'Inspiratie',
   },
   titles: {
-    ready: 'InspirationTracker is klaar.',
     settings: 'InspirationTracker-instellingen',
     help: 'InspirationTracker-commando’s',
     party: 'Inspiratie van de groep',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       'De macro "{name}" is klaar: spelers zien hem als tokenactie wanneer ze een token selecteren die ze besturen.',
     journal: 'De handouts Help en Command Deck zijn opnieuw opgebouwd.',
-    readyHint: 'Typ {command} voor het menu, of open de handout Command Deck.',
   },
   pool: {
     gained: '{name} krijgt {amount} {term} ({before} → {after}).',
@@ -112,6 +117,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Typ !inspiration help voor de lijst met commando’s.',
   },
   menu: {
+    startup: 'Opstarten',
     selected: 'Geselecteerde tokens',
     party: 'Groep',
     tools: 'Hulpmiddelen',
@@ -124,6 +130,7 @@ const TRANSLATION = {
     partyCount: '{count} van {total} hebben {term}.',
   },
   buttons: {
+    hideReady: 'Verbergen bij laden',
     menu: 'Menu',
     give: 'Geven',
     remove: 'Afnemen',
@@ -210,6 +217,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Doorgeven (2024)',
       desc: 'Volgens de 2024-regels mag een personage dat Heroïsche inspiratie zou krijgen terwijl het die al heeft, hem aan een ander groepslid geven.',
+    },
+    showReadyMessage: {
+      label: 'Klaar-bericht tonen bij laden',
+      desc: 'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
     },
   },
   status: {
@@ -383,6 +394,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Taal',
       colNative: 'Eigen naam',
+      switch: 'Klik op een code om naar die taal over te schakelen.',
     },
     credits: {
       heading: 'Met dank aan',

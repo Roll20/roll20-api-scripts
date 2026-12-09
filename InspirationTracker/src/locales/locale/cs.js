@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** je připraven. Otevřete nabídku pro udělení nebo utracení inspirace, nebo přehled družiny, kde uvidíte, kdo ji má.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** je připraven.',
+    hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+  },
   terms: {
     heroic: 'Hrdinská inspirace',
     classic: 'Inspirace',
   },
   titles: {
-    ready: 'InspirationTracker je připraven.',
     settings: 'Nastavení InspirationTracker',
     help: 'Příkazy InspirationTracker',
     party: 'Inspirace družiny',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       'Makro „{name}“ je připraveno: hráči ho vidí jako akci tokenu, když vyberou token, který ovládají.',
     journal: 'Dokumenty Nápověda a Command Deck byly znovu vytvořeny.',
-    readyHint: 'Napiš {command} pro nabídku, nebo otevři dokument Command Deck.',
   },
   pool: {
     gained: '{term}: {name} získává {amount} ({before} → {after}).',
@@ -110,6 +115,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Napiš !inspiration help pro seznam příkazů.',
   },
   menu: {
+    startup: 'Spuštění',
     selected: 'Vybrané tokeny',
     party: 'Družina',
     tools: 'Nástroje',
@@ -122,6 +128,7 @@ const TRANSLATION = {
     partyCount: '{term}: {count} z {total}.',
   },
   buttons: {
+    hideReady: 'Skrýt při načtení',
     menu: 'Nabídka',
     give: 'Dát',
     remove: 'Odebrat',
@@ -208,6 +215,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Předání (2024)',
       desc: 'Podle pravidel 2024 může postava, která by získala Hrdinskou inspiraci, když ji už má, předat ji jinému členovi družiny.',
+    },
+    showReadyMessage: {
+      label: 'Zobrazit zprávu o připravenosti při načtení',
+      desc: 'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
     },
   },
   status: {
@@ -375,6 +386,7 @@ const TRANSLATION = {
       colCode: 'Kód',
       colName: 'Jazyk',
       colNative: 'Původní název',
+      switch: 'Kliknutím na kód přepnete na daný jazyk.',
     },
     credits: {
       heading: 'Poděkování',

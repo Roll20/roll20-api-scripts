@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** hazır. İlham vermek ya da harcamak için menüyü, kimde olduğunu görmek için grup özetini açın.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** hazır.',
+    hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+  },
   terms: {
     heroic: 'Kahramanlık İlhamı',
     classic: 'İlham',
   },
   titles: {
-    ready: 'InspirationTracker hazır.',
     settings: 'InspirationTracker Ayarları',
     help: 'InspirationTracker Komutları',
     party: 'Grup İlhamı',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       '"{name}" makrosu hazır: oyuncular kontrol ettikleri bir jetonu seçtiklerinde onu jeton eylemi olarak görür.',
     journal: 'Yardım ve Komut Paneli belgeleri yeniden oluşturuldu.',
-    readyHint: 'Menü için {command} yaz veya Komut Paneli belgesini aç.',
   },
   pool: {
     gained: '{name}, {amount} {term} kazandı ({before} → {after}).',
@@ -111,6 +116,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Komut listesi için !inspiration help yaz.',
   },
   menu: {
+    startup: 'Başlangıç',
     selected: 'Seçili jetonlar',
     party: 'Grup',
     tools: 'Araçlar',
@@ -123,6 +129,7 @@ const TRANSLATION = {
     partyCount: '{count}/{total} karakterde {term} var.',
   },
   buttons: {
+    hideReady: 'Yüklemede gizle',
     menu: 'Menü',
     give: 'Ver',
     remove: 'Kaldır',
@@ -209,6 +216,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Devret (2024)',
       desc: '2024 kurallarında, zaten Kahramanlık İlhamı olan bir karakter onu yeniden kazanacaksa başka bir grup üyesine verebilir.',
+    },
+    showReadyMessage: {
+      label: 'Yüklemede hazır mesajını göster',
+      desc: "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
     },
   },
   status: {
@@ -377,6 +388,7 @@ const TRANSLATION = {
       colCode: 'Kod',
       colName: 'Dil',
       colNative: 'Yerel adı',
+      switch: 'O dile geçmek için bir koda tıklayın.',
     },
     credits: {
       heading: 'Emeği Geçenler',

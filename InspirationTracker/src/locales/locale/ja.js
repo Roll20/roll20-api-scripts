@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** の準備ができました。 メニューを開いてインスピレーションを与えたり使ったりするか、パーティーの一覧で誰が持っているかを確認してください。',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** の準備ができました。',
+    hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
+  },
   terms: {
     heroic: '英雄的インスピレーション',
     classic: 'インスピレーション',
   },
   titles: {
-    ready: 'InspirationTracker の準備ができました。',
     settings: 'InspirationTracker 設定',
     help: 'InspirationTracker コマンド',
     party: 'パーティーのインスピレーション',
@@ -40,8 +46,6 @@ const TRANSLATION = {
     macro:
       'マクロ「{name}」の準備ができました。プレイヤーは自分が操作するトークンを選択すると、トークンアクションとして表示されます。',
     journal: 'ヘルプとコマンドデッキのハンドアウトを再作成しました。',
-    readyHint:
-      '{command} と入力してメニューを開くか、コマンドデッキのハンドアウトを開いてください。',
   },
   pool: {
     gained: '{name} は{term}を {amount} 得た（{before} → {after}）。',
@@ -111,6 +115,7 @@ const TRANSLATION = {
     unknownCommandHint: '!inspiration help と入力するとコマンド一覧が表示されます。',
   },
   menu: {
+    startup: '起動時',
     selected: '選択中のトークン',
     party: 'パーティー',
     tools: 'ツール',
@@ -123,6 +128,7 @@ const TRANSLATION = {
     partyCount: '{total} 人中 {count} 人が{term}を持っています。',
   },
   buttons: {
+    hideReady: '読み込み時に隠す',
     menu: 'メニュー',
     give: '与える',
     remove: '外す',
@@ -209,6 +215,10 @@ const TRANSLATION = {
     passOn: {
       label: '譲渡 (2024)',
       desc: '2024 ルールでは、英雄的インスピレーションを持っているキャラクターが再びそれを得る場合、他のパーティーメンバーに渡すことができます。',
+    },
+    showReadyMessage: {
+      label: '読み込み時に準備完了メッセージを表示',
+      desc: 'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
     },
   },
   status: {
@@ -378,6 +388,7 @@ const TRANSLATION = {
       colCode: 'コード',
       colName: '言語',
       colNative: '現地語での名前',
+      switch: 'コードをクリックするとその言語に切り替わります。',
     },
     credits: {
       heading: 'クレジット',

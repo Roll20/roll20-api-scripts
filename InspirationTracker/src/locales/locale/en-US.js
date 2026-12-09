@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** is ready. Open the menu to give or spend inspiration, or the party overview to see who has it.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** is ready.',
+    hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
+  },
   terms: {
     heroic: 'Heroic Inspiration',
     classic: 'Inspiration',
   },
   titles: {
-    ready: 'InspirationTracker is ready.',
     settings: 'InspirationTracker Settings',
     help: 'InspirationTracker Commands',
     party: 'Party Inspiration',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       'The "{name}" macro is ready: players see it as a token action when they select a token they control.',
     journal: 'Help and Command Deck handouts rebuilt.',
-    readyHint: 'Type {command} for the menu, or open the Command Deck handout.',
   },
   pool: {
     gained: '{name} gains {amount} {term} ({before} → {after}).',
@@ -109,6 +114,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Type !inspiration help for the list of commands.',
   },
   menu: {
+    startup: 'Start-up',
     selected: 'Selected tokens',
     party: 'Party',
     tools: 'Tools',
@@ -121,6 +127,7 @@ const TRANSLATION = {
     partyCount: '{count} of {total} have {term}.',
   },
   buttons: {
+    hideReady: 'Hide at load',
     menu: 'Menu',
     give: 'Give',
     remove: 'Remove',
@@ -207,6 +214,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Pass On (2024)',
       desc: 'Under the 2024 rules, a character who would gain Heroic Inspiration while having it may give it to another party member.',
+    },
+    showReadyMessage: {
+      label: 'Show the ready message at load',
+      desc: 'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
     },
   },
   status: {
@@ -374,6 +385,7 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Language',
       colNative: 'Native name',
+      switch: 'Click a code to switch to that language.',
     },
     credits: {
       heading: 'Credits',

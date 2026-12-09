@@ -1,10 +1,16 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**InspirationTracker {version}** on valmis. Avaa valikko antaaksesi tai käyttääksesi inspiraatiota, tai seurueen yleiskatsaus nähdäksesi, kenellä sitä on.',
+  },
+  ready: {
+    body: '**InspirationTracker {version}** on valmis.',
+    hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+  },
   terms: {
     heroic: 'Sankarillinen inspiraatio',
     classic: 'Inspiraatio',
   },
   titles: {
-    ready: 'InspirationTracker on valmis.',
     settings: 'InspirationTrackerin asetukset',
     help: 'InspirationTrackerin komennot',
     party: 'Seurueen inspiraatio',
@@ -40,7 +46,6 @@ const TRANSLATION = {
     macro:
       'Makro "{name}" on valmis: pelaajat näkevät sen pelimerkkitoimintona, kun he valitsevat hallitsemansa pelimerkin.',
     journal: 'Ohje- ja Command Deck -monisteet luotiin uudelleen.',
-    readyHint: 'Kirjoita {command} avataksesi valikon, tai avaa Command Deck -moniste.',
   },
   pool: {
     gained: '{name} sai: {amount} {term} ({before} → {after}).',
@@ -110,6 +115,7 @@ const TRANSLATION = {
     unknownCommandHint: 'Kirjoita !inspiration help nähdäksesi komentoluettelon.',
   },
   menu: {
+    startup: 'Käynnistys',
     selected: 'Valitut pelimerkit',
     party: 'Seurue',
     tools: 'Työkalut',
@@ -122,6 +128,7 @@ const TRANSLATION = {
     partyCount: '{term}: {count}/{total}.',
   },
   buttons: {
+    hideReady: 'Piilota latauksessa',
     menu: 'Valikko',
     give: 'Anna',
     remove: 'Poista',
@@ -208,6 +215,10 @@ const TRANSLATION = {
     passOn: {
       label: 'Luovuta eteenpäin (2024)',
       desc: 'Vuoden 2024 säännöissä hahmo, joka saisi Sankarillisen inspiraation, vaikka sillä on se jo, voi antaa sen toiselle seurueen jäsenelle.',
+    },
+    showReadyMessage: {
+      label: 'Näytä valmis-viesti latauksessa',
+      desc: 'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
     },
   },
   status: {
@@ -379,6 +390,7 @@ const TRANSLATION = {
       colCode: 'Koodi',
       colName: 'Kieli',
       colNative: 'Alkuperäinen nimi',
+      switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
     },
     credits: {
       heading: 'Tekijät',
