@@ -6,13 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [1.1.0] - 2026-12-09
 
-GMEyesOnly gets the house look shared by MidNiteShadow7's Mods: an optional ready message, language buttons in the Help handout and the Mod icon on every card and handout.
+GMEyesOnly gets the house look shared by MidNiteShadow7's Mods: an optional ready message, language buttons in the Help handout and the Mod icon on every chat card.
 
 ### Added
 
 - **Ready message**: a new setting, **Show the ready message at load** (off by default, also on the Mod's page in the API Scripts screen), whispers the GM a short card with Menu, Help, Settings and Hide at load buttons each time the API sandbox starts. The first-install welcome card now has Help and Settings buttons too.
 - **Language buttons** in the Help handout: each code in the Languages table switches GMEyesOnly to that language; the language in use is highlighted.
-- The GMEyesOnly icon at the top of every chat card and handout.
+- The GMEyesOnly icon at the left of every chat card's header (handouts already show it as their Journal icon).
 - The how-to video in the README.
 
 ### Fixed

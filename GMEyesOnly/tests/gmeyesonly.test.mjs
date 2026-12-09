@@ -544,17 +544,15 @@ test('the ready card shows at load when the setting is on, and can turn itself o
   assert.equal(again.eoState().config.showReadyMessage, false);
 });
 
-test('chat cards and handouts carry the Mod icon', async () => {
+test('chat cards carry the Mod icon; handouts carry it as their journal avatar only', async () => {
   const g = await game();
   assert.match(
     g.allChat(),
     /<img src="https:\/\/files\.d20\.io\/images\/509621163\/[^"]+\/thumb\.webp"/
   );
   for (const name of ['GMEyesOnly - Help', 'GMEyesOnly - Command Deck']) {
-    assert.match(
-      g.handout(name).get('notes'),
-      /<img src="https:\/\/files\.d20\.io\/images\/509621163\//
-    );
+    assert.match(g.handout(name).get('avatar'), /509621163/);
+    assert.doesNotMatch(g.handout(name).get('notes'), /509621163/);
   }
 });
 
