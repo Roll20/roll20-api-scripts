@@ -19,12 +19,12 @@ The script file keeps version 1's name, `CRL.js`, so One-Click upgrades replace 
 
 ```bash
 npm install
-npm run build -- --no-bump   # build CRL.js and 2.1.0/CRL.js without changing the version
+npm run build -- --no-bump   # build CRL.js and 2.2.0/CRL.js without changing the version
 npm test                     # run every suite against src/ and the built bundle
 npm run format               # Prettier
 ```
 
-`npm run build` on its own bumps the patch version first; pass an explicit version (`npm run build -- 2.1.0`) to set one. The root `CRL.js` and the version folder are always written together and must stay byte-identical.
+`npm run build` on its own bumps the patch version first; pass an explicit version (`npm run build -- 2.2.0`) to set one. The root `CRL.js` and the version folder are always written together and must stay byte-identical.
 
 ## Module Responsibilities
 
@@ -40,7 +40,8 @@ npm run format               # Prettier
 | `state.js`     | Persistent state, config, listener normalisation, version 1 state and rules conversion, rules (de)serialising. |
 | `store.js`     | The store character and its abilities: sync on startup, adoption, mirroring rules, Journal edit handlers.      |
 | `journals.js`  | Help and Command Deck handouts.                                                                                |
-| `chat.js`      | Chat cards, buttons, whispers and errors.                                                                      |
+| `ready.js`     | Welcome card (first install), optional ready card at each sandbox start, start-up notices.                     |
+| `chat.js`      | House-style chat cards, one-line messages, buttons and button grids, whispers and errors.                      |
 | `i18n.js`      | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                                     |
 | `constants.js` | Build placeholders, names, defaults, limits and colours.                                                       |
 | `utils.js`     | Small helpers: escaping, parsing, list splitting, GM lookup.                                                   |

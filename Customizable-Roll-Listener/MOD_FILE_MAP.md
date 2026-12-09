@@ -10,6 +10,7 @@ A quick reference for where to find each feature in the source.
 | Startup, migration, handouts, greeting | `src/index.js` | `checkInstall`          |
 | Public API (`CRL.*`)                   | `src/index.js` | `publishApi`            |
 | Chat dispatch (commands, then listen)  | `src/index.js` | `handleChat`            |
+| Welcome, ready card, start-up notices  | `src/ready.js` | `sendStartMessage`      |
 
 ## Commands & Menus
 

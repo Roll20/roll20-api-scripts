@@ -2,12 +2,18 @@
 
 Run chat commands automatically when a matching roll or message appears in chat. Play a sound on a critical hit, roll on a fumble table on a natural 1, post a reminder when a character uses a certain attack, react to a rollable table result, and so on.
 
-- **Version:** 2.1.0
+- **Version:** 2.2.0
 - **Authors:** Scott C. (original), The Aaron (version 1.1 fixes), MidNiteShadow7 (version 2)
 - **Dependencies:** none
 - **Command:** `!crl` (GM only; other Mods such as ScriptCards can send it too, and replies go to the GM)
 
 Version 2 is a full rewrite. It reads roll templates, plain chat, emotes, `/roll` results, rollable table results and the output of other mods, and comes with an inspector that shows exactly what a message contains. Version 1 listeners are upgraded automatically, and the version 1 `!crl \\create` style commands still work.
+
+## How-To Video
+
+[![Customizable Roll Listener how-to video](https://img.youtube.com/vi/ZpboiqxKp4s/hqdefault.jpg)](https://youtu.be/ZpboiqxKp4s)
+
+[Watch the Customizable Roll Listener how-to video on YouTube](https://youtu.be/ZpboiqxKp4s) (5:08). It shows version 2.1.0; the menus in 2.2.0 have the same buttons in the house colours.
 
 ## Quick Start
 
@@ -164,12 +170,15 @@ These are replaced in a listener's commands when it triggers:
 
 ## Settings
 
-| Setting        | One-Click option     | Meaning                                                                                  |
-| -------------- | -------------------- | ---------------------------------------------------------------------------------------- |
-| `enabled`      | —                    | Listening on or off.                                                                     |
-| `speaker`      | Send Commands As     | Send commands as `crl` (as version 1 did) or as the `roller`.                            |
-| `listenToMods` | Listen to Other Mods | Whether chat sent by other mods can trigger listeners. CRL never reacts to its own chat. |
-| `language`     | Language             | Language for menus, messages and handouts.                                               |
+| Setting            | One-Click option               | Meaning                                                                                                                       |
+| ------------------ | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`          | —                              | Listening on or off.                                                                                                          |
+| `speaker`          | Send Commands As               | Send commands as `crl` (as version 1 did) or as the `roller`.                                                                 |
+| `listenToMods`     | Listen to Other Mods           | Whether chat sent by other mods can trigger listeners. CRL never reacts to its own chat.                                      |
+| `language`         | Language                       | Language for menus, messages and handouts.                                                                                    |
+| `showReadyMessage` | Show the ready message at load | Off by default. When on, a short GM card with Menu, Help, Settings and Hide at load buttons each time the API sandbox starts. |
+
+When CRL is first installed it whispers the GM a welcome card. After that it says nothing at start-up unless **Show the ready message at load** is on (`!crl config showReadyMessage on`, or the One-Click checkbox); the ready card's **Hide at load** button turns it off again. Start-up notices, such as listeners restored from the store character, are always whispered.
 
 ## How Commands Run
 
@@ -212,7 +221,34 @@ CRL.onMatch(({ id, listener, message, verdict }) => {}); // called when a listen
 
 ## Languages
 
-Menus, messages and handouts are translated into 23 languages; choose one with `!crl config language`. The Help handout lists them. Commands, options and the values you type (such as `crit` or `on`) stay in English in every language.
+Menus, messages and handouts come in 24 languages. Choose one with **Language** in the settings, `!crl config language <code>`, or by clicking its code in the Languages table of the **Customizable Roll Listener - Help** handout. Commands, options and the values you type (such as `crit` or `on`) stay in English in every language.
+
+| Code       | Language              | Native name          |
+| ---------- | --------------------- | -------------------- |
+| 🇿🇦 `af`    | Afrikaans             | Afrikaans            |
+| 🇪🇸 `ca`    | Catalan               | Català               |
+| 🇹🇼 `zh-TW` | Chinese (Traditional) | 正體中文             |
+| 🇨🇿 `cs`    | Czech                 | Čeština              |
+| 🇩🇰 `da`    | Danish                | Dansk                |
+| 🇳🇱 `nl`    | Dutch                 | Nederlands           |
+| 🇺🇸 `en-US` | English               | English              |
+| 🇫🇮 `fi`    | Finnish               | Suomeksi             |
+| 🇫🇷 `fr`    | French                | Français             |
+| 🇩🇪 `de`    | German                | Deutsch              |
+| 🇬🇷 `el`    | Greek                 | Ελληνικά             |
+| 🇮🇱 `he`    | Hebrew                | עברית                |
+| 🇭🇺 `hu`    | Hungarian             | Magyar               |
+| 🇮🇹 `it`    | Italian               | Italiano             |
+| 🇯🇵 `ja`    | Japanese              | 日本語               |
+| 🇰🇷 `ko`    | Korean                | 한국어               |
+| 🇵🇱 `pl`    | Polish                | Polski               |
+| 🇵🇹 `pt-PT` | Portuguese (Portugal) | Português - Portugal |
+| 🇧🇷 `pt-BR` | Portuguese (Brazil)   | Português - Brasil   |
+| 🇷🇺 `ru`    | Russian               | Русский              |
+| 🇪🇸 `es`    | Spanish               | Español              |
+| 🇸🇪 `sv`    | Swedish               | Svenska              |
+| 🇹🇷 `tr`    | Turkish               | Türkçe               |
+| 🇺🇦 `uk`    | Ukrainian             | Українська           |
 
 ## Support
 

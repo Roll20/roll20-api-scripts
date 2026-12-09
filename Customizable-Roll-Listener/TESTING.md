@@ -41,16 +41,19 @@ Roll a few attacks and note which listeners fire (expect "not parseable" in the 
 
 ## Setup
 
-- [ ] Install `CRL.js` and save. The API console shows `-=> Customizable Roll Listener v2.1.0 … <=-` with no errors.
+- [ ] Install `CRL.js` and save. The API console shows `-=> Customizable Roll Listener v2.2.0 … <=-` with no errors.
 - [ ] A `!crl` command sent by another Mod (for example a ScriptCards `--@crl|list`) works, and its reply is whispered to the GM.
-- [ ] The GM receives the "Customizable Roll Listener is ready." whisper.
+- [ ] On a fresh install the GM receives the welcome card (Menu, New Listener, Help, Settings); each button works.
+- [ ] Restart the sandbox: no card. Turn on **Show the ready message at load** (Settings or the One-Click checkbox) and restart: the ready card appears; **Hide at load** turns it off.
+- [ ] In the Help handout, clicking a language code switches menus and handouts to that language.
+- [ ] Every chat card and handout reads well in Roll20's light and dark modes.
 - [ ] The Journal has **Customizable Roll Listener - Help** and **Customizable Roll Listener - Command Deck**, neither visible to players.
 - [ ] The **Customizable Roll Listener** character exists, is archived, and its bio explains what it is.
 - [ ] Every button in the Command Deck works.
 
 ## Upgrade from Version 1
 
-- [ ] The ready whisper says the listeners were upgraded, and the main menu is shown.
+- [ ] A whisper says the listeners were upgraded, and the main menu is shown.
 - [ ] Crit, Named and Fumble appear in `!crl`, switched on, with their commands.
 - [ ] Each ability's description now starts with `{"crl":2`.
 - [ ] Crit fires on a natural 20 attack and not on a 19. No "not parseable" in the console.
@@ -100,7 +103,7 @@ Roll a few attacks and note which listeners fire (expect "not parseable" in the 
 
 ## Copying a Game
 
-- [ ] Copy the Jumpgate game. In the copy, start the sandbox: the ready whisper says the listeners were restored, and they fire as before.
+- [ ] Copy the Jumpgate game. In the copy, start the sandbox: a whisper says the listeners were restored, and they fire as before.
 
 ## Results
 
