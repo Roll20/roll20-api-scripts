@@ -712,6 +712,359 @@ function isYes(raw, lang) {
 }
 
 /**
+ * Returns the IDs of the selected tokens other than the trap.
+ *
+ * @param {object} c Change context.
+ * @returns {string[]} Token IDs.
+ */
+function otherTokens(c) {
+  return c.selected
+    .filter((o) => o?.get('_type') === 'graphic')
+    .map((o) => o.id)
+    .filter((tid) => tid !== c.trap.id);
+}
+
+/**
+ * Reads a number that may be blank but not negative.
+ *
+ * @param {object} c Change context.
+ * @param {*} raw Raw value.
+ * @returns {number|null} Number, or null when blank or not a number.
+ */
+function optionalNumber(c, raw) {
+  const n = toNumber(raw);
+  if (toText(raw) && (n === null || n < 0)) {
+    c.problems.push({ key: 'problems.notANumber', vars: { value: raw } });
+  }
+  return n;
+}
+
+/**
+ * Reads an optional "x,y" vector.
+ *
+ * @param {object} c Change context.
+ * @param {*} raw Raw value.
+ * @returns {number[]|null} Vector, or null.
+ */
+function optionalVector(c, raw) {
+  const v = parseVector(raw);
+  if (toText(raw) && !v) {
+    c.problems.push({ key: 'problems.badVector', vars: { value: raw } });
+  }
+  return v;
+}
+
+/**
+ * Reads a "when" choice.
+ *
+ * @param {*} raw Raw value.
+ * @param {string} fallback Value when it is not a choice.
+ * @returns {string} When.
+ */
+function whenChoice(raw, fallback) {
+  return WHEN_LIST.includes(toText(raw)) ? toText(raw) : fallback;
+}
+
+/**
+ * Sets the target, chosen tokens and "when" of a TokenMod or API action.
+ *
+ * @param {object} c Change context.
+ * @param {string} prefix tokenMod or api.
+ * @param {string[]} targets Allowed targets.
+ */
+function setActionTarget(c, prefix, targets) {
+  const { e, params } = c;
+  const target = choice(params[1]) || 'victims';
+  e[`${prefix}Target`] = targets.includes(target) ? target : 'victims';
+  e[`${prefix}When`] = whenChoice(params[2], 'always');
+  if (e[`${prefix}Target`] === 'tokens') {
+    e[`${prefix}Tokens`] = otherTokens(c);
+    if (!e[`${prefix}Tokens`].length) {
+      c.problems.push({ key: 'problems.selectTokens' });
+    }
+  } else {
+    e[`${prefix}Tokens`] = undefined;
+  }
+  if (e[`${prefix}Target`] !== 'victims' && e[`${prefix}When`] !== 'always') {
+    c.problems.push({ key: 'problems.whenNeedsTargets' });
+  }
+}
+
+/**
+ * Sets a text property, removing it when blank.
+ *
+ * @param {object} c Change context.
+ */
+function setText(c) {
+  c.e[c.prop] = c.p0 || undefined;
+}
+
+/**
+ * Sets a yes/no property.
+ *
+ * @param {object} c Change context.
+ */
+function setYesNo(c) {
+  c.e[c.prop] = isYes(c.p0, c.lang);
+}
+
+/**
+ * Sets the trigger: the trap's own area (rectangle or circle), selected
+ * lines, or none.
+ *
+ * @param {object} c Change context.
+ */
+function setTriggerPaths(c) {
+  const { e, tokenChanges } = c;
+  const value = choice(c.p0);
+  if (value === 'selectedlines') {
+    const check = checkTriggerSelection(c.trap, c.selected);
+    c.problems.push(...check.problems);
+    if (check.ids.length && !check.problems.length) {
+      e.triggerPaths = check.ids;
+      tokenChanges.aura1_square = false;
+    }
+  } else if (value === 'none') {
+    e.triggerPaths = 'none';
+    tokenChanges.aura1_square = false;
+  } else {
+    e.triggerPaths = undefined;
+    tokenChanges.aura1_square = value !== 'selfcircle';
+  }
+}
+
+/**
+ * Sets the activation area: the trap itself, a burst or selected shapes.
+ *
+ * @param {object} c Change context.
+ */
+function setEffectShape(c) {
+  const { e, tokenChanges } = c;
+  const value = choice(c.p0);
+  if (value === 'self') {
+    e.effectShape = 'self';
+    tokenChanges.aura1_radius = '';
+  } else if (value === 'burst') {
+    e.effectShape = 'burst';
+    tokenChanges.aura1_radius = toNumber(c.trap.get('aura1_radius')) || 10;
+  } else if (value === 'selectedshapes') {
+    const check = checkAreaSelection(c.trap, c.selected);
+    c.problems.push(...check.problems);
+    if (check.ids.length && !check.problems.length) {
+      e.effectShape = check.ids;
+      tokenChanges.aura1_radius = '';
+    }
+  } else {
+    c.problems.push({ key: 'problems.badChoice', vars: { value: c.p0 } });
+  }
+}
+
+/**
+ * Sets the reveal options.
+ *
+ * @param {object} c Change context.
+ */
+function setRevealOpts(c) {
+  const { e, params } = c;
+  const onActivate = isYes(params[0], c.lang);
+  const onDetect = isYes(params[1], c.lang);
+  const layer = REVEAL_LAYERS.includes(choice(params[2])) ? choice(params[2]) : 'map';
+  c.tokenChanges[`status_${MARKER.REVEAL_ON_ACTIVATE}`] = onActivate;
+  e.revealWhenSpotted = onDetect;
+  e.revealLayer = layer;
+  if (e.reveal) {
+    e.reveal = { ...e.reveal, onActivate, onDetect, layer };
+  }
+}
+
+/**
+ * Links the selected tokens as reveal artwork, or unlinks it.
+ *
+ * @param {object} c Change context.
+ */
+function setRevealArt(c) {
+  const { e, trap, tokenChanges } = c;
+  if (choice(c.p0) === 'selected') {
+    const art = otherTokens(c);
+    if (!art.length) {
+      c.problems.push({ key: 'problems.selectTokens' });
+    }
+    e.reveal = {
+      ...(e.reveal || {}),
+      art,
+      onActivate: !!(trap.get(`status_${MARKER.REVEAL_ON_ACTIVATE}`) || e.reveal?.onActivate),
+      onDetect: !!(e.revealWhenSpotted || e.reveal?.onDetect),
+      layer: e.reveal?.layer || e.revealLayer || 'map',
+    };
+    // Artwork does the revealing, so the trap token itself stays armed.
+    tokenChanges[`status_${MARKER.REVEAL_ON_ACTIVATE}`] = false;
+    e.revealWhenSpotted = false;
+  } else if (e.reveal) {
+    const { onActivate, onDetect } = e.reveal;
+    if (onActivate) {
+      tokenChanges[`status_${MARKER.REVEAL_ON_ACTIVATE}`] = true;
+    }
+    e.revealWhenSpotted = !!onDetect;
+    e.reveal = undefined;
+  }
+}
+
+/**
+ * Links the selected doors and windows as locks, or unlinks them.
+ *
+ * @param {object} c Change context.
+ */
+function setLocks(c) {
+  const { e, params } = c;
+  if (choice(c.p0) !== 'selected') {
+    e.locks = undefined;
+    return;
+  }
+  const locks = c.selected
+    .filter((o) => ['door', 'window'].includes(o?.get('_type')))
+    .map((o) => o.id);
+  if (!locks.length) {
+    c.problems.push({ key: 'problems.selectLocks' });
+  }
+  const margin = Math.max(0, toNumber(params[1]) ?? 0);
+  const kept = (e.locks || []).filter((l) => !locks.includes(l.id));
+  e.locks = [...kept, ...locks.map((lid) => ({ id: lid, margin }))];
+}
+
+/**
+ * Sets the KABOOM options, or removes them.
+ *
+ * @param {object} c Change context.
+ */
+function setKaboom(c) {
+  const { params } = c;
+  if (!c.p0) {
+    c.e.kaboom = undefined;
+    return;
+  }
+  const power = toNumber(params[0]);
+  const radius = toNumber(params[1]);
+  if (power === null || radius === null) {
+    c.problems.push({ key: 'problems.notANumber', vars: { value: `${params[0]} ${params[1]}` } });
+  }
+  c.e.kaboom = {
+    power,
+    radius,
+    type: toText(params[2]) || undefined,
+    scatter: isYes(params[3], c.lang),
+  };
+}
+
+// One function per TrapMaker property. Each reads the change context
+// ({trap, prop, params, p0, selected, lang, e, problems, tokenChanges}) and
+// changes the settings (e) or the token (tokenChanges), or adds problems.
+const PROPERTY_SETTERS = new Map(
+  Object.entries({
+    name: (c) => {
+      c.tokenChanges.name = c.p0;
+    },
+    type: setText,
+    message: setText,
+    notes: setText,
+    detectMessage: setText,
+    disabled: (c) => {
+      c.tokenChanges[`status_${MARKER.DISABLED}`] = isYes(c.p0, c.lang);
+      delete getState().disarmed[c.trap.id];
+    },
+    gmOnly: setYesNo,
+    destroyable: setYesNo,
+    flying: (c) => {
+      c.tokenChanges[`status_${MARKER.FLYING}`] = isYes(c.p0, c.lang);
+    },
+    delay: (c) => {
+      c.e.delay = optionalNumber(c, c.p0) || undefined;
+    },
+    stopAt: (c) => {
+      if (!['center', 'edge', 'none'].includes(choice(c.p0))) {
+        c.problems.push({ key: 'problems.badChoice', vars: { value: c.p0 } });
+      }
+      c.e.stopAt = choice(c.p0);
+    },
+    triggerPaths: setTriggerPaths,
+    ignores: (c) => {
+      const selectedOnes = choice(c.p0) === 'selected';
+      c.e.ignores = selectedOnes ? otherTokens(c) : undefined;
+      if (selectedOnes && !c.e.ignores.length) {
+        c.problems.push({ key: 'problems.selectTokens' });
+      }
+    },
+    effectShape: setEffectShape,
+    effectDistance: (c) => {
+      const n = toNumber(c.p0);
+      if (n === null || n <= 0) {
+        c.problems.push({ key: 'problems.notANumber', vars: { value: c.p0 } });
+      } else {
+        c.tokenChanges.aura1_radius = n;
+      }
+    },
+    fx: (c) => {
+      if (!c.p0) {
+        c.e.fx = undefined;
+        return;
+      }
+      const offset = optionalVector(c, c.params[1]);
+      const direction = optionalVector(c, c.params[2]);
+      c.e.fx = { name: c.p0, offset, direction };
+    },
+    sound: (c) => {
+      c.e.sound = !c.p0 || choice(c.p0) === 'none' ? undefined : decodeEntities(c.p0);
+    },
+    triggers: (c) => {
+      if (choice(c.p0) !== 'selected') {
+        c.e.triggers = undefined;
+        return;
+      }
+      const ids = otherTokens(c).filter((tid) => isTrap(getObj('graphic', tid)));
+      if (!ids.length) {
+        c.problems.push({ key: 'problems.selectTraps' });
+      }
+      c.e.triggers = ids;
+    },
+    searchDist: (c) => {
+      c.tokenChanges.aura2_radius = optionalNumber(c, c.p0) || '';
+    },
+    revealOpts: setRevealOpts,
+    revealArt: setRevealArt,
+    tokenMod: (c) => {
+      c.e.tokenMod = c.p0 || undefined;
+      setActionTarget(c, 'tokenMod', TOKENMOD_TARGETS);
+    },
+    api: (c) => {
+      c.e.api = c.p0
+        ? c.p0
+            .split(';;')
+            .map((cmd) => cmd.trim())
+            .filter(Boolean)
+        : undefined;
+      setActionTarget(c, 'api', COMMAND_TARGETS);
+    },
+    task: (c) => {
+      c.e.task = c.p0 ? { ...(c.e.task || {}), name: c.p0 } : undefined;
+    },
+    condition: (c) => {
+      const rounds = optionalNumber(c, c.params[1]);
+      const when = whenChoice(c.params[2], 'affected');
+      c.e.condition = c.p0 ? { name: c.p0, rounds: rounds || undefined, when } : undefined;
+    },
+    locks: setLocks,
+    areaOfEffect: (c) => {
+      if (!c.p0 || choice(c.p0) === 'none') {
+        c.e.areaOfEffect = undefined;
+        return;
+      }
+      const direction = optionalVector(c, c.params[1]);
+      c.e.areaOfEffect = { name: c.p0, direction };
+    },
+    kaboom: setKaboom,
+  })
+);
+
+/**
  * Changes one core property of a trap.
  *
  * @param {object} trap Trap token.
@@ -721,295 +1074,35 @@ function isYes(raw, lang) {
  * @returns {{ok: boolean, problems?: object[], fields?: string[]}} Result.
  */
 export function setProperty(trap, prop, params, selected) {
-  const lang = getLang();
   const parsed = parseConfig(trap);
   if (!parsed.ok && !['name', 'disabled', 'flying'].includes(prop)) {
     return { ok: false, problems: [{ key: 'config.fixFirst' }] };
   }
-  const e = { ...parsed.config };
-  const p0 = toText(params[0]);
-  const tokenSet = (objs) => objs.filter((o) => o?.get('_type') === 'graphic').map((o) => o.id);
-  const problems = [];
-  const tokenChanges = {};
-
-  switch (prop) {
-    case 'name':
-      tokenChanges.name = p0;
-      break;
-    case 'type':
-    case 'message':
-    case 'notes':
-    case 'detectMessage':
-      e[prop] = p0 || undefined;
-      break;
-    case 'disabled':
-      tokenChanges[`status_${MARKER.DISABLED}`] = isYes(p0, lang);
-      delete getState().disarmed[trap.id];
-      break;
-    case 'gmOnly':
-    case 'destroyable':
-      e[prop] = isYes(p0, lang);
-      break;
-    case 'flying':
-      tokenChanges[`status_${MARKER.FLYING}`] = isYes(p0, lang);
-      break;
-    case 'delay': {
-      const n = toNumber(p0);
-      if (p0 && (n === null || n < 0)) {
-        problems.push({ key: 'problems.notANumber', vars: { value: p0 } });
-      }
-      e.delay = n || undefined;
-      break;
-    }
-    case 'stopAt':
-      if (!['center', 'edge', 'none'].includes(choice(p0))) {
-        problems.push({ key: 'problems.badChoice', vars: { value: p0 } });
-      }
-      e.stopAt = choice(p0);
-      break;
-    case 'triggerPaths': {
-      const c = choice(p0);
-      if (c === 'selectedlines') {
-        const check = checkTriggerSelection(trap, selected);
-        problems.push(...check.problems);
-        if (check.ids.length && !check.problems.length) {
-          e.triggerPaths = check.ids;
-          tokenChanges.aura1_square = false;
-        }
-      } else if (c === 'none') {
-        e.triggerPaths = 'none';
-        tokenChanges.aura1_square = false;
-      } else {
-        e.triggerPaths = undefined;
-        tokenChanges.aura1_square = c !== 'selfcircle';
-      }
-      break;
-    }
-    case 'ignores':
-      e.ignores =
-        choice(p0) === 'selected' ? tokenSet(selected).filter((tid) => tid !== trap.id) : undefined;
-      if (choice(p0) === 'selected' && !e.ignores.length) {
-        problems.push({ key: 'problems.selectTokens' });
-      }
-      break;
-    case 'effectShape': {
-      const c = choice(p0);
-      if (c === 'self') {
-        e.effectShape = 'self';
-        tokenChanges.aura1_radius = '';
-      } else if (c === 'burst') {
-        e.effectShape = 'burst';
-        tokenChanges.aura1_radius = toNumber(trap.get('aura1_radius')) || 10;
-      } else if (c === 'selectedshapes') {
-        const check = checkAreaSelection(trap, selected);
-        problems.push(...check.problems);
-        if (check.ids.length && !check.problems.length) {
-          e.effectShape = check.ids;
-          tokenChanges.aura1_radius = '';
-        }
-      } else {
-        problems.push({ key: 'problems.badChoice', vars: { value: p0 } });
-      }
-      break;
-    }
-    case 'effectDistance': {
-      const n = toNumber(p0);
-      if (n === null || n <= 0) {
-        problems.push({ key: 'problems.notANumber', vars: { value: p0 } });
-      } else {
-        tokenChanges.aura1_radius = n;
-      }
-      break;
-    }
-    case 'fx':
-      if (p0) {
-        const offset = parseVector(params[1]);
-        const direction = parseVector(params[2]);
-        if (toText(params[1]) && !offset) {
-          problems.push({ key: 'problems.badVector', vars: { value: params[1] } });
-        }
-        if (toText(params[2]) && !direction) {
-          problems.push({ key: 'problems.badVector', vars: { value: params[2] } });
-        }
-        e.fx = { name: p0, offset, direction };
-      } else {
-        e.fx = undefined;
-      }
-      break;
-    case 'sound':
-      e.sound = !p0 || choice(p0) === 'none' ? undefined : decodeEntities(p0);
-      break;
-    case 'triggers':
-      if (choice(p0) === 'selected') {
-        const ids = tokenSet(selected).filter(
-          (tid) => tid !== trap.id && isTrap(getObj('graphic', tid))
-        );
-        if (!ids.length) {
-          problems.push({ key: 'problems.selectTraps' });
-        }
-        e.triggers = ids;
-      } else {
-        e.triggers = undefined;
-      }
-      break;
-    case 'searchDist': {
-      const n = toNumber(p0);
-      if (p0 && (n === null || n < 0)) {
-        problems.push({ key: 'problems.notANumber', vars: { value: p0 } });
-      }
-      tokenChanges.aura2_radius = n || '';
-      break;
-    }
-    case 'revealOpts': {
-      const onActivate = isYes(params[0], lang);
-      const onDetect = isYes(params[1], lang);
-      const layer = REVEAL_LAYERS.includes(choice(params[2])) ? choice(params[2]) : 'map';
-      tokenChanges[`status_${MARKER.REVEAL_ON_ACTIVATE}`] = onActivate;
-      e.revealWhenSpotted = onDetect;
-      e.revealLayer = layer;
-      if (e.reveal) {
-        e.reveal = { ...e.reveal, onActivate, onDetect, layer };
-      }
-      break;
-    }
-    case 'revealArt':
-      if (choice(p0) === 'selected') {
-        const art = tokenSet(selected).filter((tid) => tid !== trap.id);
-        if (!art.length) {
-          problems.push({ key: 'problems.selectTokens' });
-        }
-        e.reveal = {
-          ...(e.reveal || {}),
-          art,
-          onActivate: !!(trap.get(`status_${MARKER.REVEAL_ON_ACTIVATE}`) || e.reveal?.onActivate),
-          onDetect: !!(e.revealWhenSpotted || e.reveal?.onDetect),
-          layer: e.reveal?.layer || e.revealLayer || 'map',
-        };
-        // Artwork does the revealing, so the trap token itself stays armed.
-        tokenChanges[`status_${MARKER.REVEAL_ON_ACTIVATE}`] = false;
-        e.revealWhenSpotted = false;
-      } else if (e.reveal) {
-        const { art, ...rest } = e.reveal;
-        if (rest.onActivate) {
-          tokenChanges[`status_${MARKER.REVEAL_ON_ACTIVATE}`] = true;
-        }
-        e.revealWhenSpotted = !!rest.onDetect;
-        e.reveal = undefined;
-      }
-      break;
-    case 'tokenMod': {
-      e.tokenMod = p0 || undefined;
-      const target = choice(params[1]) || 'victims';
-      e.tokenModTarget = TOKENMOD_TARGETS.includes(target) ? target : 'victims';
-      e.tokenModWhen = WHEN_LIST.includes(toText(params[2])) ? toText(params[2]) : 'always';
-      if (e.tokenModTarget === 'tokens') {
-        e.tokenModTokens = tokenSet(selected).filter((tid) => tid !== trap.id);
-        if (!e.tokenModTokens.length) {
-          problems.push({ key: 'problems.selectTokens' });
-        }
-      } else {
-        e.tokenModTokens = undefined;
-      }
-      if (e.tokenModTarget !== 'victims' && e.tokenModWhen !== 'always') {
-        problems.push({ key: 'problems.whenNeedsTargets' });
-      }
-      break;
-    }
-    case 'api': {
-      e.api = p0
-        ? p0
-            .split(';;')
-            .map((c) => c.trim())
-            .filter(Boolean)
-        : undefined;
-      const target = choice(params[1]) || 'victims';
-      e.apiTarget = COMMAND_TARGETS.includes(target) ? target : 'victims';
-      e.apiWhen = WHEN_LIST.includes(toText(params[2])) ? toText(params[2]) : 'always';
-      if (e.apiTarget === 'tokens') {
-        e.apiTokens = tokenSet(selected).filter((tid) => tid !== trap.id);
-        if (!e.apiTokens.length) {
-          problems.push({ key: 'problems.selectTokens' });
-        }
-      } else {
-        e.apiTokens = undefined;
-      }
-      if (e.apiTarget !== 'victims' && e.apiWhen !== 'always') {
-        problems.push({ key: 'problems.whenNeedsTargets' });
-      }
-      break;
-    }
-    case 'task':
-      e.task = p0 ? { ...(e.task || {}), name: p0 } : undefined;
-      break;
-    case 'condition': {
-      const rounds = toNumber(params[1]);
-      if (toText(params[1]) && (rounds === null || rounds < 0)) {
-        problems.push({ key: 'problems.notANumber', vars: { value: params[1] } });
-      }
-      const when = WHEN_LIST.includes(toText(params[2])) ? toText(params[2]) : 'affected';
-      e.condition = p0 ? { name: p0, rounds: rounds || undefined, when } : undefined;
-      break;
-    }
-    case 'locks': {
-      if (choice(p0) === 'selected') {
-        const locks = selected
-          .filter((o) => ['door', 'window'].includes(o?.get('_type')))
-          .map((o) => o.id);
-        if (!locks.length) {
-          problems.push({ key: 'problems.selectLocks' });
-        }
-        const margin = Math.max(0, toNumber(params[1]) ?? 0);
-        const kept = (e.locks || []).filter((l) => !locks.includes(l.id));
-        e.locks = [...kept, ...locks.map((lid) => ({ id: lid, margin }))];
-      } else {
-        e.locks = undefined;
-      }
-      break;
-    }
-    case 'areaOfEffect':
-      if (p0 && choice(p0) !== 'none') {
-        const direction = parseVector(params[1]);
-        if (toText(params[1]) && !direction) {
-          problems.push({ key: 'problems.badVector', vars: { value: params[1] } });
-        }
-        e.areaOfEffect = { name: p0, direction };
-      } else {
-        e.areaOfEffect = undefined;
-      }
-      break;
-    case 'kaboom':
-      if (p0) {
-        const power = toNumber(params[0]);
-        const radius = toNumber(params[1]);
-        if (power === null || radius === null) {
-          problems.push({
-            key: 'problems.notANumber',
-            vars: { value: `${params[0]} ${params[1]}` },
-          });
-        }
-        e.kaboom = {
-          power,
-          radius,
-          type: toText(params[2]) || undefined,
-          scatter: isYes(params[3], lang),
-        };
-      } else {
-        e.kaboom = undefined;
-      }
-      break;
-    default:
-      return { ok: false, problems: [{ key: 'problems.unknownProperty', vars: { prop } }] };
+  if (!PROPERTY_SETTERS.has(prop)) {
+    return { ok: false, problems: [{ key: 'problems.unknownProperty', vars: { prop } }] };
   }
+  const c = {
+    trap,
+    prop,
+    params,
+    p0: toText(params[0]),
+    selected,
+    lang: getLang(),
+    e: { ...parsed.config },
+    problems: [],
+    tokenChanges: {},
+  };
+  PROPERTY_SETTERS.get(prop)(c);
 
-  if (problems.length) {
-    return { ok: false, problems };
+  if (c.problems.length) {
+    return { ok: false, problems: c.problems };
   }
-  const saved = writeConfig(trap, e);
+  const saved = writeConfig(trap, c.e);
   if (!saved.ok) {
     return { ok: false, fields: saved.fields };
   }
-  if (Object.keys(tokenChanges).length) {
-    trap.set(tokenChanges);
+  if (Object.keys(c.tokenChanges).length) {
+    trap.set(c.tokenChanges);
   }
   return { ok: true };
 }
