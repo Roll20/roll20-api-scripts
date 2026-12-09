@@ -212,6 +212,20 @@ const KEYWORDS = [
 ];
 
 /**
+ * Removes the spaces (only spaces) at the end of a text.
+ *
+ * @param {string} text Text.
+ * @returns {string} Text without trailing spaces.
+ */
+function trimTrailingSpaces(text) {
+  let end = text.length;
+  while (end > 0 && text[end - 1] === ' ') {
+    end--;
+  }
+  return text.slice(0, end);
+}
+
+/**
  * Fills in a command's keywords and undoes the escapes TrapMaker needs.
  *
  * @param {string} template Command text.
@@ -223,15 +237,19 @@ export function fillCommand(template, vars) {
   for (const key of KEYWORDS) {
     cmd = cmd.replaceAll(key, vars[key] ?? '');
   }
-  return cmd
-    .replaceAll('\\[', '[')
-    .replaceAll('\\]', ']')
-    .replaceAll('\\{', '{')
-    .replaceAll('\\}', '}')
-    .replaceAll('\\@', '@')
+  const unescaped = cmd
+    .replaceAll(String.raw`\[`, '[')
+    .replaceAll(String.raw`\]`, ']')
+    .replaceAll(String.raw`\{`, '{')
+    .replaceAll(String.raw`\}`, '}')
+    .replaceAll(String.raw`\@`, '@')
     .replaceAll(/[\t\n\r]/g, ' ')
-    .replaceAll(/\[\[ +/g, '[[')
-    .replaceAll(/ +\]\]/g, ']]');
+    .replaceAll(/\[\[ +/g, '[[');
+  // Spaces before "]]" go too, without a backtracking / +\]\]/ pattern.
+  return unescaped
+    .split(']]')
+    .map((part, i, parts) => (i < parts.length - 1 ? trimTrailingSpaces(part) : part))
+    .join(']]');
 }
 
 /**

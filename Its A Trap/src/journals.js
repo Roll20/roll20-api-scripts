@@ -90,9 +90,8 @@ const API_ROWS = [
  */
 function table(headings, rows) {
   const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
-  const body = rows
-    .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
-    .join('');
+  const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
+  const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
   return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
@@ -134,7 +133,10 @@ export function buildHelpHtml(locale) {
   const raw = (key) => tRaw(`handout.${key}`, lang);
   const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
   const p = (key, vars) => `<p style="${STYLE.p}">${h(key, vars)}</p>`;
-  const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+  const section = (key, body) => {
+    const heading = h(`${key}.heading`);
+    return `<h2 style="${STYLE.h2}">${heading}</h2>${body}`;
+  };
 
   const sections = SECTIONS.map(([key, kind]) =>
     section(
@@ -207,8 +209,11 @@ export function buildHelpHtml(locale) {
 export function buildDeckHtml(locale) {
   const lang = getLocale(locale);
   const tr = (key, vars) => t(key, lang, vars);
-  const btn = (key, cmd, dark = false) =>
-    `<a href="${escapeHtml(`${COMMAND} ${cmd}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
+  const btn = (key, cmd, dark = false) => {
+    const href = escapeHtml(`${COMMAND} ${cmd}`.trim());
+    const label = escapeHtml(tr(`buttons.${key}`));
+    return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
+  };
   const group = (titleKey, descKey, buttons) =>
     `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 

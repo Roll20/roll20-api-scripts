@@ -129,6 +129,19 @@ test('ScriptCards-style commands get IDs through keywords', async () => {
   assert.equal(cmd, `!script {{ --#title|Trap --=Target|${hero.id} --=Trap|${trap.id} }}`);
 });
 
+test('API commands lose TrapMaker escapes and the spaces inside inline rolls', async () => {
+  const api = start();
+  useTestTheme(api);
+  const trap = addTrap(api, {
+    config: { api: ['!roll \[\[  1d6 + 2  \]\] \{x\} \@{target} ]]]  ]] end'] },
+  });
+  const hero = addCreature(api, { left: 350, top: 350 });
+  api.sandbox.ItsATrap.activate(trap, { source: 'manual', triggerToken: hero });
+  await api.settle();
+  const cmd = api.chat.map((c) => c.text).find((t) => t.startsWith('!roll'));
+  assert.equal(cmd, '!roll [[1d6 + 2]] {x} @{target}]]]]] end');
+});
+
 test('Locksmith: a trap that is not armed is left alone', async () => {
   const api = start({ globals: { Locksmith: {} } });
   const events = listen(api);
