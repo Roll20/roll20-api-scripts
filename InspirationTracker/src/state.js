@@ -244,6 +244,18 @@ export function resetConfig() {
 }
 
 /**
+ * Reads a One-Click value. Roll20 sends an unticked checkbox as an empty
+ * string, which means off for a yes/no setting.
+ *
+ * @param {string} key Config key.
+ * @param {*} raw Raw useroption value.
+ * @returns {*} Value to apply.
+ */
+function useroptionValue(key, raw) {
+  return typeof DEFAULT_CONFIG[key] === 'boolean' && toText(raw) === '' ? false : raw;
+}
+
+/**
  * Applies One-Click useroptions that changed since they were last applied, so
  * a GM's later chat changes are not overwritten on every restart.
  *
@@ -262,7 +274,7 @@ export function applyGlobalConfig() {
   const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
   for (const key of USEROPTION_KEYS) {
     if (key in options && options[key] !== applied[key]) {
-      setConfigValue(key, options[key]);
+      setConfigValue(key, useroptionValue(key, options[key]));
       applied[key] = options[key];
     }
   }

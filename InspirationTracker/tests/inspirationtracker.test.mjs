@@ -435,6 +435,15 @@ test('One-Click useroptions are applied once', async () => {
   assert.equal(api.itState().config.wording, 'auto', 'a later chat change is kept');
 });
 
+test('an unticked One-Click checkbox turns its setting off', async () => {
+  const api = createSandbox({
+    state: { InspirationTracker: { config: { playerOverview: true } } },
+    globalconfig: { inspirationtracker: { playerOverview: '' } },
+  });
+  await api.ready();
+  assert.equal(api.itState().config.playerOverview, false);
+});
+
 test('status and help answer', async () => {
   const { api } = await game();
   await api.command('!inspiration status');
