@@ -275,7 +275,25 @@ export function buttonLabel(buttonHtml) {
   const open = buttonHtml.indexOf('>');
   const close = buttonHtml.lastIndexOf('</a>');
   const inner = buttonHtml.slice(open + 1, close < 0 ? undefined : close);
-  return inner.replaceAll(/<[^>]*>/g, '').replaceAll(/&#?\w+;/g, 'x');
+  // One pass: tags are dropped, and an entity counts as one character.
+  let text = '';
+  let inTag = false;
+  let inEntity = false;
+  for (const ch of inner) {
+    if (inTag) {
+      inTag = ch !== '>';
+    } else if (inEntity) {
+      inEntity = ch !== ';';
+    } else if (ch === '<') {
+      inTag = true;
+    } else if (ch === '&') {
+      inEntity = true;
+      text += 'x';
+    } else {
+      text += ch;
+    }
+  }
+  return text;
 }
 
 /**

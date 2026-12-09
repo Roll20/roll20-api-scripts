@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-09T15:18:52.373Z
+ * Built: 2026-12-09T15:39:33.469Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T15:18:52.373Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T15:39:33.469Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -686,7 +686,25 @@ const ItsaTrapMod = (() => {
     const open = buttonHtml.indexOf('>');
     const close = buttonHtml.lastIndexOf('</a>');
     const inner = buttonHtml.slice(open + 1, close < 0 ? undefined : close);
-    return inner.replaceAll(/<[^>]*>/g, '').replaceAll(/&#?\w+;/g, 'x');
+    // One pass: tags are dropped, and an entity counts as one character.
+    let text = '';
+    let inTag = false;
+    let inEntity = false;
+    for (const ch of inner) {
+      if (inTag) {
+        inTag = ch !== '>';
+      } else if (inEntity) {
+        inEntity = ch !== ';';
+      } else if (ch === '<') {
+        inTag = true;
+      } else if (ch === '&') {
+        inEntity = true;
+        text += 'x';
+      } else {
+        text += ch;
+      }
+    }
+    return text;
   }
 
   /**
