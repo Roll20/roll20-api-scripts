@@ -2,10 +2,39 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions use David M.'s two-part `0.x` numbering, not Semantic Versioning: each release adds one to the second number.
 
 Dates for 0.0 to 0.26 are the dates of the commits that added each version to the Roll20 Mod repository. Several versions were released in one pull request, so some share a date. Entries for 0.0 to 0.26 come from David M.'s commit messages and the code in each version's folder.
+
+## [0.28] - 2026-12-09
+
+Spawning works on pages without a grid, Updated Dynamic Lighting tokens show their light, and many placement and option bugs are fixed. The script was reworked into small functions and is now covered by automated tests.
+
+### Changed
+
+- Tokens that would be off the page are no longer skipped silently: the caller is told how many were not spawned.
+- `--placement` names may be written in any case (`Row`, `GRID 3`).
+- Error messages name the right option and list every option and placement.
+
+### Fixed
+
+- **Pages without a grid:** tokens spawned on top of each other, and `--size` made them 0 by 0. A page with its grid turned off now uses 70-pixel squares, one Roll20 unit.
+- **Updated Dynamic Lighting:** spawned tokens could stay dark until a light or vision setting was changed by hand. After each spawn, Spawn turns the token's light and vision switches off and on again so that Roll20 draws them.
+- The edge of the page was worked out from the grid size, so on a page with a 2-unit grid tokens could not spawn in its right or bottom half, and on a half-unit grid they could spawn off it.
+- An `--offset` from a non-square origin token (for example 1×3) moved the spawn point by the token's width instead of its height.
+- With two or more origin tokens of different sizes and no `--force`, the later tokens were placed using another token's size.
+- `--placement|Row` and other placement names in capitals were treated as `stack`.
+- `--placement|grid 0` stopped the Mod sandbox.
+- `--rotation|0` was rejected.
+- `--resizeSource` and `--resizeTarget` did nothing when only the width or only the height changed, stopped the sandbox when a size was not a number, and deleted the resized token when `--expand` was told to delete the spawned tokens.
+- `--side` with a side the token does not have gave an unhandled exception. It now says how many sides the token has. Sides stored URL-encoded are read correctly.
+- A character with no default token gave "Unexpected end of JSON input" once for every token. Spawn now says the character has no default token.
+- An option with no value, such as `--name` on its own, gave an unhandled exception.
+- "Cannot re-use the api chat button" was whispered twice.
+- `{{` and `}}` were left in commands whose lines were separated by plain line breaks.
+- Other commands starting with `!Spawn`, such as `!SpawnSomething`, were treated as Spawn commands.
+- The line offset recorded in `API_Meta` was wrong.
 
 ## [0.27] - 2026-12-07
 

@@ -4,7 +4,7 @@ Spawn Default Token places one or more copies of a character's **default token**
 
 Uses include summoning creatures and conjured objects, filling a room with monsters, dropping spell effects (a Flaming Sphere or Dancing Lights) next to the caster, and letting a trap from It's a Trap! release its guardians.
 
-Written by **David M.** (versions 0.0 to 0.26). Maintained by **MidNiteShadow7** from 0.27.
+Written by **David M.** (versions 0.0 to 0.26). Maintained by **MidNiteShadow7** from 0.27. This README describes version 0.28.
 
 ## Contents
 
@@ -240,8 +240,9 @@ More examples are in the [forum thread](https://app.roll20.net/forum/post/964989
 ## Tips and known limitations
 
 - **Upgrading from 0.26 or earlier:** tokens now spawn at the default token's size. Add `--size|1` to commands that relied on the old 1×1 size.
-- **The page needs a grid.** Placement is measured in grid squares, so pages with the grid turned off do not place tokens correctly.
-- **Updated Dynamic Lighting:** `--light` sets the correct light values on the token. Some players have reported that the light does not show until the token is moved; this looks like a Roll20 display problem.
+- **Pages without a grid** use 70-pixel squares (one Roll20 unit) for offsets, sizes and placement.
+- **Tokens off the page** are not spawned; Spawn tells you how many were left out.
+- **Updated Dynamic Lighting:** Roll20 does not always draw the light or vision of a token made by a Mod. After each spawn, Spawn turns the token's light and vision switches off and on again, which makes Roll20 draw them; you may see the light flicker once.
 - **No default token:** Spawn tells you if the character has no default token, or if its image is not in a Roll20 library.
 - **Linked bars:** without `--mook` or a `--bar` override, spawned tokens keep their links to the sheet, so damage to one changes them all. Use `--mook|true` for monsters that each need their own hit points.
 - **Errors** are whispered to whoever ran the command, or to the GM for commands from other Mods.
@@ -249,6 +250,17 @@ More examples are in the [forum thread](https://app.roll20.net/forum/post/964989
 ## Version history
 
 See [CHANGELOG.md](CHANGELOG.md).
+
+## Development
+
+Spawn is a single file, `SpawnDefaultToken.js`. Its tests run it in Node against a stub of the Roll20 Mod API, so no game is needed:
+
+```
+npm test               # run the tests
+npm run build          # set the next version and copy the script into its version folder
+npm run build -- --no-bump   # copy without changing the version
+npm run format         # format with Prettier (run npm install first)
+```
 
 ## Credits
 
