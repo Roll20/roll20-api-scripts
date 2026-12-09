@@ -425,6 +425,71 @@ test('snapshot: every TrapMaker property', async () => {
   check('core/set-properties', out.join('\n----\n'));
 });
 
+test('snapshot: every sub-command, from the GM, a player and another Mod', async () => {
+  const { api, token } = startWith('none', {});
+  const trap = addTrap(api, { name: 'Pit', config: { message: 'Click!', delay: 5 } });
+  const lines = [];
+  const run = async (content, who = 'gm1', selected = []) => {
+    api.clearChat();
+    api.command(content, selected, who);
+    await api.settle(3);
+    const chat = stable(api.allChat())
+      .replaceAll(/<[^>]+>/g, ' ')
+      .replaceAll(/\s+/g, ' ')
+      .replaceAll(/-[A-Za-z0-9_]{6,}/g, '<id>');
+    lines.push(`${who} ${JSON.stringify(content)} → ${chat.slice(0, 300)}`);
+  };
+  const cmds = [
+    '!itsatrap',
+    '!itsatrap   menu',
+    '!itsatrap MENU',
+    '  !itsatrap',
+    '!itsatrap traps',
+    '!itsatrap check',
+    `!itsatrap trapmaker ${trap.id}`,
+    `!itsatrap trap ${trap.id}`,
+    `!itsatrap set ${trap.id}   notes&&Under the rug`,
+    '!itsatrap set',
+    '!itsatrap set nope notes&&x',
+    `!itsatrap theme ${trap.id} spotDC&&12`,
+    `!itsatrap scenery ${trap.id} remove&&0`,
+    `!itsatrap restore ${trap.id}`,
+    '!itsatrap restore',
+    '!itsatrap activate nope',
+    `!itsatrap activate ${trap.id}`,
+    '!itsatrap pending',
+    '!itsatrap pending fire nope',
+    '!itsatrap pending drop nope',
+    '!itsatrap pending fire',
+    `!itsatrap rearm ${trap.id} --detection`,
+    '!itsatrap rearm nope',
+    `!itsatrap reset ${trap.id}`,
+    '!itsatrap reset nope',
+    '!itsatrap recreate nope',
+    '!itsatrap settings',
+    '!itsatrap set-setting',
+    '!itsatrap set-setting maxChainDepth   4 ',
+    '!itsatrap lang fr',
+    '!itsatrap lang en-US',
+    '!itsatrap journal',
+    '!itsatrap help',
+    '!itsatrap frobnicate',
+    '!ItsATrap',
+    '!itsatrapper',
+    '!itsATrap_trapCreationWizard',
+  ];
+  for (const cmd of cmds) {
+    await run(cmd);
+  }
+  await run('!itsatrap', 'p1');
+  await run(`!itsatrap reset ${trap.id}`, 'API');
+  await run('!itsatrap reset nope', 'API');
+  await run('!itsatrap activate nope', 'API');
+  await run('!itsatrap settings', 'API');
+  await run('!itsatrap trapmaker', 'gm1', [token]);
+  check('commands/routing', lines.join('\n'));
+});
+
 test('snapshot: menu, settings and help commands', async () => {
   const { api } = startWith('dnd5e', THEMES.dnd5e);
   for (const cmd of ['!itsatrap', '!itsatrap settings', '!itsatrap traps', '!itsatrap help']) {
