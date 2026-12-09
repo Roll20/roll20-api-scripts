@@ -42,11 +42,12 @@ Translations: edit `en-US.js`, then `npm run sync-locales -- --dry-run` to see w
 | `recycle.js`    | Recycle bin entries and restoring them.                                                                     |
 | `requests.js`   | Pending button requests: short IDs in buttons, data in state, single use, expiry.                           |
 | `migrate.js`    | Carrying over a 0.1 set-up: `_synced` pages, old links, GM Notes flags, custom command.                     |
-| `commands.js`   | `!syncpage` parsing and routing.                                                                            |
+| `commands.js`   | `!syncpage` parsing and routing: a table of handlers, one small function per command.                       |
+| `ready.js`      | The first-install welcome card and the optional ready card at sandbox start (`showReadyMessage`).           |
 | `menu.js`       | Chat cards: menu, group, players, settings, status, recycle bin, repair report, help; the command list.     |
-| `journals.js`   | Help and Command Deck handouts and their icon.                                                              |
+| `journals.js`   | Help and Command Deck handouts, their icon (journal avatar) and the language buttons in the Help handout.   |
 | `state.js`      | Persistent state, the settings table's checking and group overrides, One-Click options, the coerce pass.    |
-| `chat.js`       | Chat cards, section headings, button grids, whispers and errors.                                            |
+| `chat.js`       | Chat cards (with the Mod icon), one-line messages, notes, section headings, button grids, whispers, errors. |
 | `i18n.js`       | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                                  |
 | `constants.js`  | Build placeholders, commands, object types, property sets, the `SETTINGS` table, timings and colours.       |
 | `utils.js`      | Small helpers: escaping, parsing, IDs, value comparison.                                                    |
@@ -75,7 +76,7 @@ Translations: edit `en-US.js`, then `npm run sync-locales -- --dry-run` to see w
   gm: { <playerId>: { lastGroup, lastPages } },
   requests: { <requestId>: { kind, gm, at, payload } },
   aliases: [ '!custom' ],
-  notices: { useroptions, migrated, trueCopy },
+  notices: { useroptions, migrated, trueCopy, installed },
 }
 ```
 

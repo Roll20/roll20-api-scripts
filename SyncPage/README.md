@@ -4,6 +4,12 @@ A Roll20 Mod that keeps pages in step. Pages in a **sync group** share their tok
 
 **Version 1.0.0 is a full rewrite of Robin Kuiper's SyncPage 0.1.9** for Jumpgate. Your 0.1 set-up carries over, and `!sync` still works.
 
+## How-To Video
+
+[![SyncPage how-to video](https://img.youtube.com/vi/Ixfhcz2DHmQ/hqdefault.jpg)](https://youtu.be/Ixfhcz2DHmQ)
+
+[Watch the SyncPage how-to video on YouTube](https://youtu.be/Ixfhcz2DHmQ) (7:10).
+
 ## Why a mirrored page?
 
 Roll20 still cannot hide an object from only some players on one page. Dynamic lighting gives each token its own vision, which covers "who can see round the corner", but not "this NPC is invisible to the rogue only" or "only the wizard sees the illusion". Split party moves players between pages but does not keep the pages in step. SyncPage does that part.
@@ -16,6 +22,7 @@ If all you need is a straight copy of a page, use Roll20's own **Duplicate Page*
 2. Save. SyncPage creates two GM-only handouts in the Journal, each with the SyncPage icon:
    - **SyncPage - Help**: full instructions.
    - **SyncPage - Command Deck**: buttons for every command.
+3. The first time it starts, SyncPage whispers the GM a welcome card with **Menu**, **Make a group from this page**, **Help** and **Settings** buttons. After that it starts quietly, unless you turn on **Show the ready message at load**: then each sandbox start brings a short ready card with **Menu**, **Help**, **Settings** and **Hide at load**.
 
 ## Quick Start
 
@@ -64,20 +71,21 @@ With **Who may open the player card** set to **Players too**, a player who types
 
 Every setting can be changed on the settings card (`!syncpage settings`). Settings marked _group_ can also be changed for one group on its card.
 
-| Setting                       | Options (default first)                                                                  | Scope  |
-| ----------------------------- | ---------------------------------------------------------------------------------------- | ------ |
-| When an object is deleted     | Everywhere, Source page only, Unlink, Ask                                                | group  |
-| How copies are hidden         | GM layer, Remove                                                                         | group  |
-| Objects that match nothing    | Ask, Copy, Leave                                                                         | group  |
-| New objects                   | Mirror, Source only                                                                      | group  |
-| Kept per page (tokens)        | any of GM Notes, Name, Bars, Markers, Tint, Auras, Vision, Light, Controlled by          | group  |
-| Kept per page (page settings) | any of Lighting, Daylight, Explorer mode, Fog, Grid, Background, Size and scale, Jukebox | group  |
-| Layers not synced             | any of Map, Tokens, GM, Foreground, Walls                                                | group  |
-| Mirror page settings          | On, Off                                                                                  | group  |
-| Repair on start               | Quietly, And report, Off                                                                 | global |
-| Who may open the player card  | GM only, Players too                                                                     | global |
-| Recycle bin size              | 25 (1–100)                                                                               | global |
-| Language                      | 24 languages                                                                             | global |
+| Setting                        | Options (default first)                                                                  | Scope  |
+| ------------------------------ | ---------------------------------------------------------------------------------------- | ------ |
+| When an object is deleted      | Everywhere, Source page only, Unlink, Ask                                                | group  |
+| How copies are hidden          | GM layer, Remove                                                                         | group  |
+| Objects that match nothing     | Ask, Copy, Leave                                                                         | group  |
+| New objects                    | Mirror, Source only                                                                      | group  |
+| Kept per page (tokens)         | any of GM Notes, Name, Bars, Markers, Tint, Auras, Vision, Light, Controlled by          | group  |
+| Kept per page (page settings)  | any of Lighting, Daylight, Explorer mode, Fog, Grid, Background, Size and scale, Jukebox | group  |
+| Layers not synced              | any of Map, Tokens, GM, Foreground, Walls                                                | group  |
+| Mirror page settings           | On, Off                                                                                  | group  |
+| Repair on start                | Quietly, And report, Off                                                                 | global |
+| Who may open the player card   | GM only, Players too                                                                     | global |
+| Recycle bin size               | 25 (1–100)                                                                               | global |
+| Language                       | 24 languages                                                                             | global |
+| Show the ready message at load | Off, On                                                                                  | global |
 
 ## Commands
 
@@ -116,7 +124,34 @@ All commands are GM only (see Players for the one exception). `!sync` and `!sync
 
 ## Languages
 
-SyncPage speaks 24 languages. Set **Language** on the settings card, or type `!syncpage set language fr` (any code from the Help handout's Languages table). The menus, messages and both handouts follow it.
+SyncPage speaks 24 languages. Set **Language** on the settings card, type `!syncpage set language <code>`, or click a code in the Languages table of the **SyncPage - Help** handout. The menus, messages and both handouts follow it.
+
+| Code       | Language              | Native name          |
+| ---------- | --------------------- | -------------------- |
+| 🇿🇦 `af`    | Afrikaans             | Afrikaans            |
+| 🇪🇸 `ca`    | Catalan               | Català               |
+| 🇹🇼 `zh-TW` | Chinese (Traditional) | 正體中文             |
+| 🇨🇿 `cs`    | Czech                 | Čeština              |
+| 🇩🇰 `da`    | Danish                | Dansk                |
+| 🇳🇱 `nl`    | Dutch                 | Nederlands           |
+| 🇺🇸 `en-US` | English               | English              |
+| 🇫🇮 `fi`    | Finnish               | Suomeksi             |
+| 🇫🇷 `fr`    | French                | Français             |
+| 🇩🇪 `de`    | German                | Deutsch              |
+| 🇬🇷 `el`    | Greek                 | Ελληνικά             |
+| 🇮🇱 `he`    | Hebrew                | עברית                |
+| 🇭🇺 `hu`    | Hungarian             | Magyar               |
+| 🇮🇹 `it`    | Italian               | Italiano             |
+| 🇯🇵 `ja`    | Japanese              | 日本語               |
+| 🇰🇷 `ko`    | Korean                | 한국어               |
+| 🇵🇱 `pl`    | Polish                | Polski               |
+| 🇵🇹 `pt-PT` | Portuguese (Portugal) | Português - Portugal |
+| 🇧🇷 `pt-BR` | Portuguese (Brazil)   | Português - Brasil   |
+| 🇷🇺 `ru`    | Russian               | Русский              |
+| 🇪🇸 `es`    | Spanish               | Español              |
+| 🇸🇪 `sv`    | Swedish               | Svenska              |
+| 🇹🇷 `tr`    | Turkish               | Türkçe               |
+| 🇺🇦 `uk`    | Ukrainian             | Українська           |
 
 ## Troubleshooting
 

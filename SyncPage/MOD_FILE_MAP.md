@@ -63,5 +63,6 @@ A quick reference for where to find each feature in the source.
 | Cards             | `src/menu.js`                 | `showMenu`, `showGroup`, `showPlayers`, `showSettings` |
 | Settings table    | `src/constants.js`            | `SETTINGS`                                             |
 | Settings checking | `src/state.js`                | `normaliseSetting`, `setSetting`, `getSetting`         |
-| Handouts          | `src/journals.js`             | `installHandouts`                                      |
+| Handouts          | `src/journals.js`             | `installHandouts`, `buildLocaleButton`                 |
+| Ready message     | `src/ready.js`                | `sendStartMessage`                                     |
 | Strings           | `src/locales/locale/en-US.js` |                                                        |

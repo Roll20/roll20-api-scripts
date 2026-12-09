@@ -21,7 +21,9 @@ ROLL20_GAME_ID=22183020 PW_PROFILE_DIR=P:/Code/Dnd-Roll20/.sp-auth/gm PW_PLAYER_
 
 ### Checklist
 
-- [ ] Install `SyncPage.js`; the console shows `-=> SyncPage v1.0.0 … <=-` and the GM gets "SyncPage is ready."
+- [ ] Install `SyncPage.js`; the console shows `-=> SyncPage v1.1.0 … <=-` and, on a first install, the GM gets the welcome card. Restart the sandbox: no card. Turn on **Show the ready message at load** and restart: the ready card, whose **Hide at load** turns it off again.
+- [ ] Every card and both handouts read correctly with Roll20's Light Mode on and off (Settings > Accessibility).
+- [ ] Click a code in the Help handout's Languages table: the handouts switch to that language and the code is highlighted.
 - [ ] The Journal has **SyncPage - Help** and **SyncPage - Command Deck**, neither visible to players; every Command Deck button works.
 - [ ] **Make a group from this page**, then **Add this page to a group** on a blank page: everything is copied, page settings too.
 - [ ] Duplicate Page, then add the copy: every object is paired, nothing new is made.
