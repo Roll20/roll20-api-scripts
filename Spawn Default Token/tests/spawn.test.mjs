@@ -310,8 +310,31 @@ describe('light', () => {
     assert.deepEqual([a.light_radius, a.light_dimradius, a.light_otherplayers], ['20', '10', true]);
   });
 
+  it('sets UDL bright light and total dim light, then refreshes the switches', async () => {
+    const s = await run('!Spawn --name|Goblin --light|20,10', { page: { dynamic_lighting_enabled: true }, wait: 300 });
+    const tok = s.spawned('Goblin')[0];
+    assert.deepEqual([tok.attrs.emits_bright_light, tok.attrs.bright_light_distance, tok.attrs.emits_low_light, tok.attrs.low_light_distance], [true, '20', true, '30']);
+    const refresh = s.store.sets.filter((x) => x.id === tok.id).map((x) => x.changes);
+    assert.deepEqual(refresh, [
+      { emits_bright_light: false, emits_low_light: false },
+      { emits_bright_light: true, emits_low_light: true },
+    ]);
+  });
 
+  it('refreshes the vision switches of a UDL token from its default token', async () => {
+    const s = await run('!Spawn --name|Scout', {
+      page: { dynamic_lighting_enabled: true },
+      wait: 300,
+      setup: (sb) => sb.character('Scout', { has_bright_light_vision: true, has_night_vision: false }),
+    });
+    const tok = s.spawned('Scout')[0];
+    assert.deepEqual(s.store.sets.filter((x) => x.id === tok.id).map((x) => x.changes), [{ has_bright_light_vision: false }, { has_bright_light_vision: true }]);
+  });
 
+  it('does not refresh tokens on a legacy lighting page', async () => {
+    const s = await run('!Spawn --name|Goblin --light|20,10', { wait: 300 });
+    assert.equal(s.store.sets.length, 0);
+  });
 
   it('names --light in its error message', async () => {
     assert.match((await run('!Spawn --name|Goblin --light|lots')).lastChat(), /Format is "--light\|#,#"/);

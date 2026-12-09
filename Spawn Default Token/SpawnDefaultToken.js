@@ -115,6 +115,9 @@ const SpawnDefaultToken = (() => {
     const TOKEN_ATTRIBUTES = new Set(['name', 'statusmarkers', 'bar1_value', 'bar1_max', 'bar2_value', 'bar2_max', 'bar3_value', 'bar3_max', 'top', 'left', 'width', 'height', 'rotation', 'layer', 'aura1_radius', 'aura1_color', 'aura2_radius', 'aura2_color', 'aura1_square', 'aura2_square', 'tint_color', 'light_radius', 'light_dimradius', 'light_angle', 'light_losangle', 'light_multiplier', 'light_otherplayers', 'light_hassight', 'flipv', 'fliph', 'bar1_link', 'bar2_link', 'bar3_link', 'represents', 'isdrawing', 'gmnotes', 'showname', 'showplayers_name', 'showplayers_bar1', 'showplayers_bar2', 'showplayers_bar3', 'showplayers_aura1', 'showplayers_aura2', 'playersedit_name', 'playersedit_bar1', 'playersedit_bar2', 'playersedit_bar3', 'playersedit_aura1', 'playersedit_aura2', 'lastmove', 'tooltip', 'show_tooltip', 'adv_fow_view_distance', 'has_bright_light_vision', 'has_night_vision', 'night_vision_distance', 'emits_bright_light', 'bright_light_distance', 'emits_low_light', 'low_light_distance', 'has_limit_field_of_vision', 'limit_field_of_vision_center', 'limit_field_of_vision_total', 'has_limit_field_of_night_vision', 'limit_field_of_night_vision_center', 'limit_field_of_night_vision_total', 'has_directional_bright_light', 'directional_bright_light_center', 'directional_bright_light_total', 'has_directional_dim_light', 'directional_dim_light_center', 'directional_dim_light_total', 'bar_location', 'compact_bar', 'light_sensitivity_multiplier', 'night_vision_effect', 'lightColor']);
     //token properties that are true/false. Values such as "0", "false" or "no" must turn these off
     const BOOLEAN_ATTRIBUTES = new Set(['aura1_square', 'aura2_square', 'light_otherplayers', 'light_hassight', 'flipv', 'fliph', 'isdrawing', 'showname', 'showplayers_name', 'showplayers_bar1', 'showplayers_bar2', 'showplayers_bar3', 'showplayers_aura1', 'showplayers_aura2', 'playersedit_name', 'playersedit_bar1', 'playersedit_bar2', 'playersedit_bar3', 'playersedit_aura1', 'playersedit_aura2', 'show_tooltip', 'has_bright_light_vision', 'has_night_vision', 'emits_bright_light', 'emits_low_light', 'has_limit_field_of_vision', 'has_limit_field_of_night_vision', 'has_directional_bright_light', 'has_directional_dim_light', 'compact_bar']);
+    //Updated Dynamic Lighting switches that are turned off and on again after a spawn, so Roll20 draws the light and vision
+    const UDL_SWITCHES = ['emits_bright_light', 'emits_low_light', 'has_bright_light_vision', 'has_night_vision', 'has_directional_bright_light', 'has_directional_dim_light'];
+    const UDL_REFRESH_DELAY = 100;
 
     //With --force, extra shifts (in half squares) for an even- or odd-sized origin token, by the signs of the X and Y offset.
     //  EE = even width and even height, EO = even width and odd height, OE = odd width and even height. Odd and odd needs none.
@@ -257,6 +260,26 @@ const SpawnDefaultToken = (() => {
             tok.remove();
         }
     }
+
+    //Turns the UDL light and vision switches of a new token off and on again: Roll20 does not always draw
+    //  the light of a token made by a Mod until one of them changes
+    const refreshUdl = (tokenId) => {
+        const tok = getObj('graphic', tokenId);
+        const on = tok ? UDL_SWITCHES.filter((key) => tok.get(key) === true || tok.get(key) === 'true') : [];
+        if (on.length === 0) {
+            return;
+        }
+        const setAll = (value) => {
+            const current = getObj('graphic', tokenId);
+            if (current) {
+                current.set(Object.fromEntries(on.map((key) => [key, value])));
+            }
+        };
+        setTimeout(() => {
+            setAll(false);
+            setTimeout(() => setAll(true), UDL_REFRESH_DELAY);
+        }, UDL_REFRESH_DELAY);
+    };
 
     const applyBars = (baseObj, data) => {
         if (data.mook === true) {
@@ -401,6 +424,9 @@ const SpawnDefaultToken = (() => {
                 toBack(spawnObj);
             } else {
                 toFront(spawnObj);
+            }
+            if (data.UDL) {
+                refreshUdl(spawnObj.id);
             }
             if (data.expandIterations > 0) {
                 resizeToken(spawnObj, {
