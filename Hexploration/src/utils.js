@@ -66,6 +66,25 @@ export function parseBoolean(raw) {
 }
 
 /**
+ * Splits an rgb() or rgba() colour into its three or four channel texts.
+ * Each channel is a number, optionally followed by %.
+ *
+ * @param {string} text Colour text.
+ * @returns {string[]|null} Channel texts, or null when the text is not rgb()/rgba().
+ */
+function splitRgbFunction(text) {
+  const fn = /^rgba?\(([^()]*)\)$/i.exec(text);
+  if (!fn) {
+    return null;
+  }
+  const channels = fn[1].split(',').map((part) => part.trim());
+  const valid =
+    (channels.length === 3 || channels.length === 4) &&
+    channels.every((part) => /^[\d.]+%?$/.test(part));
+  return valid ? channels : null;
+}
+
+/**
  * Returns true when a value is a colour Roll20 accepts for path fill and stroke:
  * #rgb, #rgba, #rrggbb, #rrggbbaa, rgb(), rgba(), transparent, or a CSS colour name.
  *
@@ -76,9 +95,20 @@ export function isValidColor(raw) {
   const text = toText(raw);
   return (
     /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(text) ||
-    /^rgba?\(\s*[\d.]+%?\s*,\s*[\d.]+%?\s*,\s*[\d.]+%?\s*(?:,\s*[\d.]+%?\s*)?\)$/i.test(text) ||
+    splitRgbFunction(text) !== null ||
     /^[a-z]{3,20}$/i.test(text)
   );
+}
+
+/**
+ * Parses a colour channel: a number, or a percentage of `full`.
+ *
+ * @param {string} text Channel text, such as "128" or "50%".
+ * @param {number} full The value 100% stands for.
+ * @returns {number} Channel value.
+ */
+function parsePercent(text, full) {
+  return text.endsWith('%') ? (Number.parseFloat(text) * full) / 100 : Number.parseFloat(text);
 }
 
 /**
@@ -93,22 +123,18 @@ function parseColor(raw) {
   const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(text);
   if (hex) {
     const digits = hex[1].length <= 4 ? [...hex[1]].map((c) => c + c).join('') : hex[1];
-    const [r, g, b, a = 255] = digits.match(/../g).map((pair) => parseInt(pair, 16));
+    const [r, g, b, a = 255] = digits.match(/../g).map((pair) => Number.parseInt(pair, 16));
     return { r, g, b, a: a / 255 };
   }
 
-  const fn =
-    /^rgba?\(\s*([\d.]+%?)\s*,\s*([\d.]+%?)\s*,\s*([\d.]+%?)\s*(?:,\s*([\d.]+%?)\s*)?\)$/i.exec(
-      text
-    );
-  if (!fn) {
+  const channels = splitRgbFunction(text);
+  if (!channels) {
     return null;
   }
-  const channel = (v) =>
-    clamp(v.endsWith('%') ? (parseFloat(v) * 255) / 100 : parseFloat(v), 0, 255);
-  const alpha =
-    fn[4] === undefined ? 1 : fn[4].endsWith('%') ? parseFloat(fn[4]) / 100 : parseFloat(fn[4]);
-  return { r: channel(fn[1]), g: channel(fn[2]), b: channel(fn[3]), a: clamp(alpha, 0, 1) };
+  const [red, green, blue, opacity] = channels;
+  const channel = (v) => clamp(parsePercent(v, 255), 0, 255);
+  const alpha = opacity === undefined ? 1 : parsePercent(opacity, 1);
+  return { r: channel(red), g: channel(green), b: channel(blue), a: clamp(alpha, 0, 1) };
 }
 
 /**
