@@ -1,6 +1,6 @@
 {
   "name": "gmeyesonly-roll20",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Roll20 API Mod for secret and super-secret rolls in any game system: menus, group rolls, reveals, a log, dice trays and trap triggers.",
   "private": true,
   "type": "module",

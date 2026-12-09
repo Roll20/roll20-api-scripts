@@ -4,15 +4,15 @@
  * ------------------------------------------------
  * Name: GMEyesOnly
  * Script: GMEyesOnly.js
- * Version: 1.0.0
- * Built: 2026-12-07T06:09:47.667Z
+ * Version: 1.1.0
+ * Built: 2026-12-09T03:21:34.824Z
  */
 const GMEyesOnlyMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'GMEyesOnly';
-  const SCRIPT_VERSION = '1.0.0';
+  const SCRIPT_VERSION = '1.1.0';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -97,10 +97,17 @@ const GMEyesOnlyMod = (() => {
     deathSavePrompt: true,
     deathSaveTurn: false,
     triggerOnce: 'each',
+    showReadyMessage: false,
   };
 
   // Settings the GM can change on the Mod's page in the API Scripts screen.
-  const USEROPTION_KEYS = ['language', 'pack', 'playerSuperSecret', 'playerTray'];
+  const USEROPTION_KEYS = [
+    'language',
+    'pack',
+    'playerSuperSecret',
+    'playerTray',
+    'showReadyMessage',
+  ];
 
   // Settings shown in the settings menu, in order, with their kinds.
   const SETTINGS = [
@@ -120,6 +127,7 @@ const GMEyesOnlyMod = (() => {
     ['deathSavePrompt', 'boolean'],
     ['deathSaveTurn', 'boolean'],
     ['triggerOnce', TRIGGER_ONCE_OPTIONS],
+    ['showReadyMessage', 'boolean'],
   ];
   const MAX_LOG_SIZE = 500;
 
@@ -154,7 +162,10 @@ const GMEyesOnlyMod = (() => {
     ['help', 'help'],
   ];
 
-  // Colour palette for chat cards and handouts: misty slate with a violet edge.
+  // Colour palette for chat cards and handouts. The house layout (every Mod):
+  // dark slate card and handout backgrounds with light text, so they read the
+  // same in Roll20's light and dark themes; each Mod has its own accent and
+  // button colour (GMEyesOnly: violet).
   const COLOR_HEADER_BG = '#1e2733';
   const COLOR_HEADER_TEXT = '#eef3f8';
   const COLOR_CARD_BG_TOP = '#33414f';
@@ -395,6 +406,24 @@ const GMEyesOnlyMod = (() => {
 
   const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message (a GM extras line, a player's confirmation, the ready
+  // line): a small card with its own background and text colour, so it reads
+  // the same in Roll20's light and dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
   // How a button sits in a line of text, and how it fills a cell of a button grid.
   const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
   const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
@@ -500,12 +529,28 @@ const GMEyesOnlyMod = (() => {
    * @returns {string} HTML string.
    */
   function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
     return [
       `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
       `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
       '</div>',
     ].join('');
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours, for a line
+   * that does not need a whole card.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html, extraStyle = '') {
+    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+    return `<div style="${style}">${html}</div>`;
   }
 
   /**
@@ -4454,6 +4499,10 @@ const GMEyesOnlyMod = (() => {
     welcome: {
       body: "**GMEyesOnly {version}** is ready. Open the menu to make secret rolls, or run the check to see whether this game shows Roll20's own secret roll cards.",
     },
+    ready: {
+      body: '**GMEyesOnly {version}** is ready.',
+      hint: 'To see a short ready card each time the API sandbox starts, turn on "Show the ready message at load" in Settings.',
+    },
     menu: {
       rolls: 'Secret rolls',
       tools: 'Tools',
@@ -4716,6 +4765,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Clear log',
       reset: 'Reset',
       remove: 'Remove',
+      hideReady: 'Hide at load',
     },
     errors: {
       internal: 'Something went wrong. The API console has the details.',
@@ -4819,6 +4869,10 @@ const GMEyesOnlyMod = (() => {
           first: 'First character only',
           always: 'Every time',
         },
+      },
+      showReadyMessage: {
+        label: 'Show the ready message at load',
+        desc: 'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
       },
     },
     help: {
@@ -4985,6 +5039,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Code',
         colName: 'Language',
         colNative: 'Native name',
+        switch: 'Click a code to switch to that language.',
       },
       credits: {
         heading: 'Credits',
@@ -15144,6 +15199,19 @@ const GMEyesOnlyMod = (() => {
   }
 
   /**
+   * Reads a One-Click useroption: an unticked checkbox comes through as an
+   * empty value, which means off.
+   *
+   * @param {string} key Setting.
+   * @param {*} raw Value from globalconfig.
+   * @returns {*} Value for setConfigValue.
+   */
+  function useroptionValue(key, raw) {
+    const entry = SETTINGS.find(([k]) => k === key);
+    return entry?.[1] === 'boolean' && toText(raw) === '' ? false : raw;
+  }
+
+  /**
    * Applies One-Click useroptions that changed since they were last applied, so
    * a GM's later chat changes are not overwritten on every restart.
    *
@@ -15162,7 +15230,7 @@ const GMEyesOnlyMod = (() => {
     const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
     for (const key of USEROPTION_KEYS) {
       if (key in options && options[key] !== applied[key]) {
-        setConfigValue(key, options[key]);
+        setConfigValue(key, useroptionValue(key, options[key]));
         applied[key] = options[key];
       }
     }
@@ -15395,19 +15463,6 @@ const GMEyesOnlyMod = (() => {
   //   (DC, outcome, Reveal), only when there is something to add.
   // - The player gets Roll20's own line for /sr, and nothing for /ssr.
 
-  // A one-line message (the GM's extras line, the player's confirmation): a small
-  // card with its own background and text colour, readable in light and dark themes.
-  const LINE_STYLE = [
-    `border:1px solid ${COLOR_BORDER}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'border-radius:3px',
-    'padding:3px 6px',
-    'margin:2px 0',
-    `background:${COLOR_CARD_BG_BOTTOM}`,
-    `color:${COLOR_TEXT}`,
-    'font-size:0.92em',
-  ].join(';');
-
   /**
    * Says whether Roll20's own card showed for a roll.
    *
@@ -15498,13 +15553,14 @@ const GMEyesOnlyMod = (() => {
         : ` · ${tr('card.dcValue', { dc: record.dc })}`;
     const total = record.total === null ? '' : ` = <strong>${record.total}</strong>`;
     const outcome = outcomeHtml(record);
-    return [
-      `<div style="${LINE_STYLE}">`,
-      `<div><strong>${escapeHtml(record.name)}</strong> · ${escapeHtml(record.label)}${escapeHtml(dc)}${total}${outcome ? ` · ${outcome}` : ''}</div>`,
-      extraHtml,
-      `<div style="margin-top:2px">${rollButtons(record)}</div>`,
-      '</div>',
-    ].join('');
+    const outcomePart = outcome ? ' · ' + outcome : '';
+    return buildLine(
+      [
+        `<div><strong>${escapeHtml(record.name)}</strong> · ${escapeHtml(record.label)}${escapeHtml(dc)}${total}${outcomePart}</div>`,
+        extraHtml,
+        `<div style="margin-top:2px">${rollButtons(record)}</div>`,
+      ].join('')
+    );
   }
 
   /**
@@ -15621,8 +15677,7 @@ const GMEyesOnlyMod = (() => {
     const name = String(player.get('displayname') || '').replaceAll('"', '');
     sendChat(
       SCRIPT_NAME,
-      // Its own background and text colour, so it reads the same in Roll20's light and dark themes
-      `/w "${name}" <div style="${LINE_STYLE};font-style:italic">${escapeHtml(tr('player.sent'))}</div>`,
+      `/w "${name}" ${buildLine(escapeHtml(tr('player.sent')), 'font-style:italic')}`,
       null,
       { noarchive: true }
     );
@@ -16149,6 +16204,7 @@ const GMEyesOnlyMod = (() => {
   const STYLE = {
     outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
     header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
+    icon: 'width:40px;height:40px;display:block;margin:0 auto 6px auto;border:none;border-radius:6px;',
     h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
     subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
     h2: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:18px 0 8px 0;font-size:1.25em;`,
@@ -16167,6 +16223,19 @@ const GMEyesOnlyMod = (() => {
     section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
   };
+
+  /**
+   * Builds a handout's header: the Mod's icon, the title (escaped) and a line
+   * of small print under it (escaped). Every GMEyesOnly handout uses it.
+   *
+   * @param {string} title Title text.
+   * @param {string} subtitle Small print.
+   * @returns {string} HTML.
+   */
+  function handoutHeader(title, subtitle) {
+    const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${STYLE.icon}">` : '';
+    return `<div style="${STYLE.header}">${icon}<h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+  }
 
   /**
    * Builds a handout link button.
@@ -16306,6 +16375,21 @@ const GMEyesOnlyMod = (() => {
   }
 
   /**
+   * Builds the first cell of a Languages table row: the flag and code as a
+   * button that switches the Mod to that language. The language in use is a
+   * primary button; the others are secondary ones.
+   *
+   * @param {object} locale Locale metadata.
+   * @param {string} current Locale code in use.
+   * @returns {string} HTML anchor.
+   */
+  function buildLocaleButton(locale, current) {
+    const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+    const command = `${COMMAND} set language ${locale.code}`;
+    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  }
+
+  /**
    * Builds the Help handout.
    *
    * @param {string} locale Locale code.
@@ -16327,7 +16411,7 @@ const GMEyesOnlyMod = (() => {
       escapeHtml(t(`settings.${key}.desc`, lang)),
     ]);
     const locales = LOCALE_DEFINITIONS.map((l) => [
-      `${buildLocaleFlag(l)}${code(l.code)}`,
+      buildLocaleButton(l, lang),
       escapeHtml(l.name),
       escapeHtml(l.nativeName || l.name),
     ]);
@@ -16340,10 +16424,7 @@ const GMEyesOnlyMod = (() => {
     ].map(([name, key]) => [escapeHtml(name), h(key)]);
     const { maintainer } = AUTHOR_LINKS;
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✥ ${SCRIPT_NAME} ✥</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `<p style="${STYLE.p}">${h('overview.body')}</p>`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
     ${section('cards', list(raw('cards.points')))}
@@ -16358,7 +16439,7 @@ const GMEyesOnlyMod = (() => {
     ${section('commands', `<p style="${STYLE.p}">${h('commands.intro')}</p>${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
     ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
     ${section('credits', `<p style="${STYLE.p}">${h('credits.maintainer')} <a href="${maintainer.profile}" style="${STYLE.link}">${maintainer.name}</a> • <a href="${maintainer.github}" style="${STYLE.link}">GitHub</a></p><p style="${STYLE.p}">${h('credits.thanks')}</p>`)}
     <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
   </div>`;
@@ -16379,10 +16460,7 @@ const GMEyesOnlyMod = (() => {
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
     const dice = queryText(tr('prompts.dice'));
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✥ ${SCRIPT_NAME} ✥</h1>
-      <p style="${STYLE.subtitle}">${escapeHtml(tr('deck.subtitle'))} • v${SCRIPT_VERSION}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}
     ${group('menu.rolls', 'deck.rollsDesc', [btn('menu', ''), btn('rollSelected', 'kinds --selected', true), btn('groupRoll', 'kinds --group', true), btn('deathSaves', 'deathsaves', true)])}
     ${group('deck.diceTitle', 'deck.diceDesc', [btn('diceSecret', `dice ?{${dice}|1d20} --sr`), btn('diceSuper', `dice ?{${dice}|1d20} --ssr`, true), btn('trays', 'tray', true)])}
     ${group('deck.partyTitle', 'deck.partyDesc', [btn('party', 'party'), btn('log', 'log', true)])}
@@ -16442,7 +16520,7 @@ const GMEyesOnlyMod = (() => {
         )
       : `<p style="${STYLE.p}">${escapeHtml(tr('log.empty'))}</p>`;
     return `<div style="${STYLE.outer}${getDirectionStyle(config.language)}">
-    <div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(tr('log.title'))}</h1><p style="${STYLE.subtitle}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${escapeHtml(tr('log.subtitle', { count: config.logSize }))}</p></div>
+    ${handoutHeader(tr('log.title'), `${SCRIPT_NAME} ${SCRIPT_VERSION} • ${tr('log.subtitle', { count: config.logSize })}`)}
     ${body}
     <div style="margin-top:6px">${handoutButton(tr('buttons.clearLog'), `${COMMAND} log clear`, true)}</div>
   </div>`;
@@ -17368,7 +17446,7 @@ const GMEyesOnlyMod = (() => {
       })
       .join('');
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(tr('party.title'))}</h1><p style="${STYLE.subtitle}">${SCRIPT_NAME} ${SCRIPT_VERSION}</p></div>
+    ${handoutHeader(tr('party.title'), `${SCRIPT_NAME} ${SCRIPT_VERSION}`)}
     <p style="${STYLE.p}">${escapeHtml(tr('party.intro'))}</p>
     ${rows}
     <div style="margin:6px 0">${handoutButton(tr('buttons.all'), `${COMMAND} party all`, true)}${handoutButton(tr('buttons.none'), `${COMMAND} party none`, true)}${handoutButton(tr('buttons.playersPage'), `${COMMAND} party page`, true)}</div>
@@ -18056,7 +18134,7 @@ const GMEyesOnlyMod = (() => {
     const title = tr(mode === MODE_SUPER ? 'tray.superTitle' : 'tray.title');
     const intro = tr(mode === MODE_SUPER ? 'tray.superIntro' : 'tray.intro');
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${SCRIPT_NAME} ${SCRIPT_VERSION}</p></div>
+    ${handoutHeader(title, `${SCRIPT_NAME} ${SCRIPT_VERSION}`)}
     <p style="${STYLE.p}">${escapeHtml(intro)}</p>
     <table style="${STYLE.table};table-layout:fixed">${head}${rows}${extra}</table>
     <div>${custom}</div>
@@ -18967,6 +19045,84 @@ const GMEyesOnlyMod = (() => {
     }
   }
 
+  // The welcome card (first install) and the ready card (each sandbox start,
+  // when the GM turns on "Show the ready message at load"). House pattern for
+  // every Mod: off by default; Menu, Help, Settings and Hide-at-load buttons.
+
+  /**
+   * Returns a button that opens the Help handout, or runs `help` when the
+   * handout is missing.
+   *
+   * @returns {string} HTML anchor.
+   */
+  function helpButton() {
+    const handout = findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME })[0];
+    const target = handout ? `http://journal.roll20.net/handout/${handout.id}` : `${COMMAND} help`;
+    return buildSecondaryButton(tr('buttons.help'), target);
+  }
+
+  /**
+   * Builds the ready card's body.
+   *
+   * @returns {string[]} HTML parts.
+   */
+  function buildReadyBody() {
+    return [
+      `<div>${rich('ready.body', { version: SCRIPT_VERSION })}</div>`,
+      buildButtonGrid(
+        [
+          buildButton(tr('buttons.menu'), COMMAND),
+          helpButton(),
+          buildSecondaryButton(tr('buttons.settings'), `${COMMAND} set`),
+          buildSecondaryButton(tr('buttons.hideReady'), `${COMMAND} set showReadyMessage off`),
+        ],
+        2
+      ),
+    ];
+  }
+
+  /**
+   * Builds the welcome card's body (first install only).
+   *
+   * @returns {string[]} HTML parts.
+   */
+  function buildWelcomeBody() {
+    return [
+      `<div>${rich('welcome.body', { version: SCRIPT_VERSION })}</div>`,
+      buildButtonGrid(
+        [
+          buildButton(tr('buttons.menu'), COMMAND),
+          buildButton(tr('buttons.check'), `${COMMAND} check`),
+          helpButton(),
+          buildSecondaryButton(tr('buttons.settings'), `${COMMAND} set`),
+        ],
+        2
+      ),
+      buildNote(tr('ready.hint')),
+    ];
+  }
+
+  /**
+   * Whispers the GM the welcome card on first install, or the ready card when
+   * the setting is on. Call once from the ready handler, after the handouts
+   * are made (so the Help button can open the Help handout).
+   *
+   * @returns {'welcome'|'ready'|''} Which card was sent.
+   */
+  function sendStartMessage() {
+    const s = getState();
+    if (!s.notices.installed) {
+      s.notices.installed = true;
+      whisper(null, SCRIPT_NAME, buildWelcomeBody());
+      return 'welcome';
+    }
+    if (getConfig().showReadyMessage) {
+      whisper(null, SCRIPT_NAME, buildReadyBody());
+      return 'ready';
+    }
+    return '';
+  }
+
   // GMEyesOnly: secret and super-secret rolls for any game system, with menus,
   // group rolls, reveals, a log, dice trays and trap triggers.
 
@@ -19166,7 +19322,6 @@ const GMEyesOnlyMod = (() => {
     started = true;
     const s = getState();
     applyGlobalConfig();
-    const firstRun = !s.notices.installed;
     if (s.notices.handoutVersion !== SCRIPT_VERSION) {
       installHandouts();
       s.notices.handoutVersion = SCRIPT_VERSION;
@@ -19195,13 +19350,7 @@ const GMEyesOnlyMod = (() => {
       });
     }
     publishApi();
-    if (firstRun) {
-      s.notices.installed = true;
-      whisper(null, SCRIPT_NAME, [
-        `<div>${rich('welcome.body', { version: SCRIPT_VERSION })}</div>`,
-        `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.menu'), COMMAND)}${buildButton(tr('buttons.check'), `${COMMAND} check`)}</div>`,
-      ]);
-    }
+    sendStartMessage();
     log(`${SCRIPT_NAME} ${SCRIPT_VERSION} ready (secret roll support: ${getSupport().status}).`);
   }
 
