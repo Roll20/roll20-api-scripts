@@ -1,6 +1,6 @@
 {
   "name": "creaturegen-roll20",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Roll20 Mod that turns a pasted Pathfinder 1e statblock into a combat-ready character and token.",
   "license": "GPL-3.0-or-later",
   "private": true,

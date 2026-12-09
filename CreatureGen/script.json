@@ -1,7 +1,7 @@
 {
   "name": "CreatureGen",
   "script": "CreatureGen.js",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "previousversions": [
     "1.0",
     "1.01",
@@ -10,9 +10,10 @@
     "1.25",
     "1.3",
     "1.31",
-    "1.32"
+    "1.32",
+    "2.0.0"
   ],
-  "description": "# CreatureGen\r\rTurns a **Pathfinder (first edition) statblock** into a combat-ready creature. Paste the statblock into a token's GM notes, select the token and type `!creaturegen`: the Mod makes a journal with the creature's attributes and abilities, and sets up the token's name, hit points, Armour Class, size and vision.\r\r**Version 2.0.0 is a full rewrite of Ken L.'s 1.32** for today's Roll20 and Jumpgate. It reads statblocks from the Archives of Nethys, PDFs and Hero Lab, in any case and with wrapped lines.\r\r* Token abilities for initiative (added to the turn order), saves, attacks, skills, spells and special abilities. The Mod rolls the dice and draws the cards.\r* Full attacks with iterative and multiple attacks, critical threats, confirmation rolls and critical damage.\r* Spell names, feats and skills link to the Archives of Nethys (or d20pfsrd).\r* Renaming a journal is safe. `--update` rebuilds a journal from its edited statblock and keeps your own abilities.\r* Average or rolled hit points, a bar of your choice, and vision with darkvision.\r* Sheet-agnostic `CGen_` attributes, plus sheet templates that fill a sheet's own fields: built in for Pathfinder by Roll20 and Pathfinder Community, or your own. `!creaturegen check` tests a template against the game's sheets without writing anything.\r* Chat menu, Help and Command Deck handouts in 24 languages.\r\rType `!creaturegen` for the menu. Full instructions are in the **CreatureGen - Help** handout.",
+  "description": "# CreatureGen\r\rTurns a **Pathfinder (first edition) statblock** into a combat-ready creature. Paste the statblock into a token's GM notes, select the token and type `!creaturegen`: the Mod makes a journal with the creature's attributes and abilities, and sets up the token's name, hit points, Armour Class, size and vision.\r\r**Version 2.0.0 is a full rewrite of Ken L.'s 1.32** for today's Roll20 and Jumpgate. It reads statblocks from the Archives of Nethys, PDFs and Hero Lab, in any case and with wrapped lines.\r\r* Token abilities for initiative (added to the turn order), saves, attacks, skills, spells and special abilities. The Mod rolls the dice and draws the cards.\r* Full attacks with iterative and multiple attacks, critical threats, confirmation rolls and critical damage.\r* Spell names, feats and skills link to the Archives of Nethys (or d20pfsrd).\r* Renaming a journal is safe. `--update` rebuilds a journal from its edited statblock and keeps your own abilities.\r* Average or rolled hit points, a bar of your choice, and vision with darkvision.\r* Tokens for the same creature share one journal, each with its own hit points, so a group of goblins does not fill the Journal.\r* Sheet-agnostic `CGen_` attributes, plus sheet templates that fill a sheet's own fields: built in for Pathfinder by Roll20 and Pathfinder Community, or your own. `!creaturegen check` tests a template against the game's sheets without writing anything.\r* Chat menu, Help and Command Deck handouts in 24 languages.\r\rType `!creaturegen` for the menu. Full instructions are in the **CreatureGen - Help** handout.",
   "authors": "Ken L., MidNiteShadow7",
   "roll20userid": "438119, 16506286",
   "useroptions": [
@@ -124,6 +125,18 @@
       "value": "on",
       "description": "Saves the token as the journal's default token.",
       "checked": "checked"
+    },
+    {
+      "name": "shareJournals",
+      "displayname": "Same-Name Tokens",
+      "type": "select",
+      "options": [
+        "match",
+        "name",
+        "never"
+      ],
+      "default": "match",
+      "description": "match: tokens share a journal when the name and statblock match. name: one journal per name; the first journal is kept. never: a journal for each token."
     },
     {
       "name": "rollsTo",

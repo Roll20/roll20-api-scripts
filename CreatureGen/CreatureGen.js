@@ -4,8 +4,8 @@
  * ------------------------------------------------
  * Name: CreatureGen
  * Script: CreatureGen.js
- * Version: 2.0.0
- * Built: 2026-12-07T23:58:58.290Z
+ * Version: 2.1.0
+ * Built: 2026-12-09T01:18:00.105Z
  * ------------------------------------------------
  * Copyright (C) 2015 Ken L. (CreatureGen 1.0 to 1.32), with contributions by
  * Andy W., Shu Zong C., Carlos R. L. Rodrigues and Dan Power.
@@ -25,8 +25,8 @@ const CreatureGenMod = (() => {
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'CreatureGen';
-  const SCRIPT_VERSION = '2.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-07T23:58:58.290Z';
+  const SCRIPT_VERSION = '2.1.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T01:18:00.105Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -130,6 +130,7 @@ const CreatureGenMod = (() => {
     hpBar: ['1', '2', '3', 'none'],
     acBar: ['1', '2', '3', 'none'],
     hitPoints: ['average', 'roll'],
+    shareJournals: ['match', 'name', 'never'],
     rollsTo: ['gm', 'public'],
     cardStyle: ['full', 'compact'],
     links: ['aon', 'd20pfsrd', 'off'],
@@ -146,6 +147,7 @@ const CreatureGenMod = (() => {
     resize: true,
     vision: true,
     defaultToken: true,
+    shareJournals: 'match',
     rollsTo: 'gm',
     cardStyle: 'full',
     critConfirm: true,
@@ -633,6 +635,7 @@ const CreatureGenMod = (() => {
       resize: 'Pas speelstukke by die wese se grootte aan',
       vision: 'Gee speelstukke sig',
       defaultToken: 'Stel die verstekspeelstuk',
+      shareJournals: 'Speelstukke met dieselfde naam',
       rollsTo: 'Rolle gaan na',
       cardStyle: 'Aanvalkaarte',
       critConfirm: 'Rol kritieke bevestigings',
@@ -648,6 +651,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Gemiddeld (soos geskryf)',
         roll: 'Rol vir elke speelstuk',
+      },
+      shareJournals: {
+        match: 'Deel as die statblok ooreenstem',
+        name: 'Een joernaal per naam',
+        never: '’n Joernaal vir elke speelstuk',
       },
       rollsTo: {
         gm: 'Die SL',
@@ -711,6 +719,9 @@ const CreatureGenMod = (() => {
       values: '{count} waardes',
       noValues: 'statblok gelees; slegs die CGen_-eienskappe sou geskryf word',
       empty: '{count} leeg (nie in die statblok nie)',
+      wouldMake: '’n invoer sou ’n joernaal maak',
+      wouldJoin: '’n invoer sou dit aan die joernaal {name} koppel',
+      wouldJoinDiffers: '’n invoer sou dit aan die joernaal {name} koppel, wie se statblok verskil',
       moreTokens: 'En nog {count} speelstukke: sien die volledige verslag.',
       skipped: '{count} vaardighede wat dit nie het nie, ongemoeid gelaat',
       changes: '’n bywerking sou {count} verander',
@@ -842,6 +853,11 @@ const CreatureGenMod = (() => {
         'Instellings wat CreatureGen 1.32 gelaat het, is verwyder. Kaartontwerpe is nou ’n instelling.',
       addedToTurnOrder: 'By die beurtvolgorde gevoeg: {count}.',
       importSummary: 'Gemaak of bygewerk: {made}. Misluk: {failed}.',
+      importSummaryLinked:
+        'Gemaak: {made}. Aan ’n bestaande joernaal gekoppel: {linked}. Misluk: {failed}.',
+      linked: '(aan die bestaande joernaal gekoppel)',
+      linkedDiffers:
+        'Hierdie speelstuk se statblok verskil van die joernaal s’n, dus is dit nie gebruik nie. Om die joernaal te verander, redigeer die statblok in sy SL-notas en werk dit by.',
       updated: '(bygewerk)',
       unnamedToken: 'Naamlose speelstuk',
       legacyDesign:
@@ -935,6 +951,8 @@ const CreatureGenMod = (() => {
           'Kies die speelstuk en tik !creaturegen.',
           'Gebruik die speelstuk se vermoëns: Inis, Taai, Refl, Wil, Aanvalle, Vaardighede, Spreuke en Spesiaal.',
         ],
+        shared:
+          'Kies verskeie speelstukke om hulle almal tegelyk in te voer. Speelstukke vir dieselfde wese deel een joernaal, en elkeen behou sy eie lewenspunte. Wanneer jy ’n gedeelde joernaal bywerk, verander dit vir al sy speelstukke. Die instelling Speelstukke met dieselfde naam bepaal hoe joernale gedeel word.',
       },
       statblocks: {
         title: 'Statblokke',
@@ -981,6 +999,8 @@ const CreatureGenMod = (() => {
           resize: 'Bepaal die speelstuk se grootte uit die wese se ruimte of grootte.',
           vision: 'Gee die speelstuk sig, met donkersig uit sy sintuie.',
           defaultToken: 'Stoor die speelstuk as die joernaal se verstekspeelstuk.',
+          shareJournals:
+            'Of speelstukke vir dieselfde wese een joernaal deel. match: as die naam en die statblok ooreenstem. name: een joernaal per naam; die eerste joernaal word behou, en ’n speelstuk met ’n ander statblok word daarvolgens opgestel. never: ’n joernaal vir elke speelstuk.',
           rollsTo: 'Of rolle na die SL gefluister of aan almal gewys word.',
           cardStyle: 'Volledige aanvalkaarte, of een reël per aanval.',
           critConfirm: 'Rol ’n bevestiging op ’n kritieke dreigement.',
@@ -1065,6 +1085,7 @@ const CreatureGenMod = (() => {
       resize: 'Ajusta les fitxes a la mida de la criatura',
       vision: 'Dona visió a les fitxes',
       defaultToken: 'Defineix la fitxa per defecte',
+      shareJournals: 'Fitxes amb el mateix nom',
       rollsTo: 'Les tirades van a',
       cardStyle: 'Targetes d’atac',
       critConfirm: 'Tira les confirmacions de crític',
@@ -1080,6 +1101,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Mitjana (tal com s’indica)',
         roll: 'Tira per a cada fitxa',
+      },
+      shareJournals: {
+        match: 'Comparteix si el bloc coincideix',
+        name: 'Un diari per nom',
+        never: 'Un diari per a cada fitxa',
       },
       rollsTo: {
         gm: 'El DJ',
@@ -1143,6 +1169,9 @@ const CreatureGenMod = (() => {
       values: '{count} valors',
       noValues: 'bloc llegit; només s’escriurien els atributs CGen_',
       empty: '{count} buits (no són al bloc d’estadístiques)',
+      wouldMake: 'una importació crearia un diari',
+      wouldJoin: 'una importació la vincularia al diari {name}',
+      wouldJoinDiffers: 'una importació la vincularia al diari {name}, que té un bloc diferent',
       moreTokens: 'I {count} fitxes més: consulta l’informe complet.',
       skipped: '{count} habilitats que li falten, sense tocar',
       changes: 'una actualització en canviaria {count}',
@@ -1274,6 +1303,11 @@ const CreatureGenMod = (() => {
         'S’ha eliminat la configuració que va deixar CreatureGen 1.32. Els dissenys de targeta ara són una opció de configuració.',
       addedToTurnOrder: 'Afegides a l’ordre de torns: {count}.',
       importSummary: 'Creats o actualitzats: {made}. Fallits: {failed}.',
+      importSummaryLinked:
+        'Creats: {made}. Vinculades a un diari existent: {linked}. Fallits: {failed}.',
+      linked: '(vinculada al diari existent)',
+      linkedDiffers:
+        'El bloc d’estadístiques d’aquesta fitxa és diferent del del diari, així que no s’ha fet servir. Per canviar el diari, edita el bloc a les seves notes del DJ i actualitza’l.',
       updated: '(actualitzat)',
       unnamedToken: 'Fitxa sense nom',
       legacyDesign:
@@ -1369,6 +1403,8 @@ const CreatureGenMod = (() => {
           'Selecciona la fitxa i escriu !creaturegen.',
           'Fes servir les aptituds de la fitxa: Inic, Fort, Refl, Vol, Atacs, Habilitats, Conjurs i Especials.',
         ],
+        shared:
+          'Selecciona diverses fitxes per importar-les totes alhora. Les fitxes d’una mateixa criatura comparteixen un sol diari, i cadascuna conserva els seus punts de cop. Actualitzar un diari compartit el canvia per a totes les seves fitxes. L’opció «Fitxes amb el mateix nom» de la configuració canvia com es comparteixen els diaris.',
       },
       statblocks: {
         title: 'Blocs d’estadístiques',
@@ -1415,6 +1451,8 @@ const CreatureGenMod = (() => {
           resize: 'Dona mida a la fitxa segons l’espai o la mida de la criatura.',
           vision: 'Dona visió a la fitxa, amb visió a les fosques segons els seus sentits.',
           defaultToken: 'Desa la fitxa com a fitxa per defecte del diari.',
+          shareJournals:
+            'Si les fitxes d’una mateixa criatura comparteixen un sol diari. match: quan el nom i el bloc coincideixen. name: un diari per nom; es conserva el primer diari, i una fitxa amb un altre bloc es configura a partir d’aquest. never: un diari per a cada fitxa.',
           rollsTo: 'Si les tirades es xiuxiuegen al DJ o es mostren a tothom.',
           cardStyle: 'Targetes d’atac completes, o una línia per atac.',
           critConfirm: 'Tira una confirmació en una amenaça de crític.',
@@ -1497,6 +1535,7 @@ const CreatureGenMod = (() => {
       resize: '依生物體型調整標記大小',
       vision: '給予標記視野',
       defaultToken: '設為預設標記',
+      shareJournals: '同名標記',
       rollsTo: '擲骰結果傳給',
       cardStyle: '攻擊卡片',
       critConfirm: '擲重擊確認',
@@ -1512,6 +1551,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: '平均值（依數據區塊）',
         roll: '每個標記各自擲骰',
+      },
+      shareJournals: {
+        match: '數據區塊相同時共用',
+        name: '每個名稱一個日誌',
+        never: '每個標記一個日誌',
       },
       rollsTo: {
         gm: 'GM',
@@ -1570,6 +1614,9 @@ const CreatureGenMod = (() => {
       values: '{count} 個數值',
       noValues: '已讀取數據區塊；只會寫入 CGen_ 屬性',
       empty: '{count} 個空白（數據區塊中沒有）',
+      wouldMake: '匯入會建立日誌',
+      wouldJoin: '匯入會將它連結到日誌「{name}」',
+      wouldJoinDiffers: '匯入會將它連結到日誌「{name}」，但其數據區塊不同',
       moreTokens: '另有 {count} 個標記：請見完整報告。',
       skipped: '{count} 個它沒有的技能保持不變',
       changes: '更新會變更 {count} 項',
@@ -1699,6 +1746,10 @@ const CreatureGenMod = (() => {
       legacyState: '已移除 CreatureGen 1.32 遺留的設定。卡片樣式現在是一項設定。',
       addedToTurnOrder: '已加入回合順序：{count}。',
       importSummary: '已建立或更新：{made}。失敗：{failed}。',
+      importSummaryLinked: '已建立：{made}。已連結到現有日誌：{linked}。失敗：{failed}。',
+      linked: '（已連結到現有日誌）',
+      linkedDiffers:
+        '此標記的數據區塊與日誌的不同，因此未被使用。若要變更日誌，請編輯日誌 GM 筆記中的數據區塊，然後更新它。',
       updated: '（已更新）',
       unnamedToken: '未命名標記',
       legacyDesign: '1.32 的卡片樣式已移除。請在設定中選擇完整或精簡攻擊卡片：{command}',
@@ -1786,6 +1837,8 @@ const CreatureGenMod = (() => {
           '選取該標記並輸入 !creaturegen。',
           '使用標記的能力：先攻、強韌、反射、意志、攻擊、技能、法術與特殊。',
         ],
+        shared:
+          '選取多個標記即可一次全部匯入。同一生物的標記共用一個日誌，並各自保留自己的生命值。更新共用的日誌會套用到它的所有標記。設定中的「同名標記」決定日誌如何共用。',
       },
       statblocks: {
         title: '數據區塊',
@@ -1831,6 +1884,8 @@ const CreatureGenMod = (() => {
           resize: '依生物的佔位或體型設定標記大小。',
           vision: '給予標記視野，並依其感官加上黑暗視覺。',
           defaultToken: '將標記儲存為日誌的預設標記。',
+          shareJournals:
+            '同一生物的標記是否共用一個日誌。match：名稱與數據區塊都相同時。name：每個名稱一個日誌；保留第一個日誌，數據區塊不同的標記會依它設定。never：每個標記一個日誌。',
           rollsTo: '擲骰結果是密語給 GM 還是展示給所有人。',
           cardStyle: '完整的攻擊卡片，或每次攻擊一行。',
           critConfirm: '出現重擊威脅時擲確認骰。',
@@ -1913,6 +1968,7 @@ const CreatureGenMod = (() => {
       resize: 'Velikost žetonů podle tvora',
       vision: 'Dát žetonům vidění',
       defaultToken: 'Nastavit výchozí žeton',
+      shareJournals: 'Žetony se stejným jménem',
       rollsTo: 'Hody vidí',
       cardStyle: 'Karty útoků',
       critConfirm: 'Házet potvrzení kritických zásahů',
@@ -1928,6 +1984,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Průměr (jak je uvedeno)',
         roll: 'Hodit pro každý žeton',
+      },
+      shareJournals: {
+        match: 'Sdílet, když se statblok shoduje',
+        name: 'Jeden deník na jméno',
+        never: 'Deník pro každý žeton',
       },
       rollsTo: {
         gm: 'PJ',
@@ -1990,6 +2051,9 @@ const CreatureGenMod = (() => {
       values: '{count} hodnot',
       noValues: 'statblok přečten; zapsaly by se jen atributy CGen_',
       empty: '{count} prázdných (nejsou ve statbloku)',
+      wouldMake: 'import by vytvořil deník',
+      wouldJoin: 'import by ho propojil s deníkem {name}',
+      wouldJoinDiffers: 'import by ho propojil s deníkem {name}, jehož statblok se liší',
       moreTokens: 'A ještě {count} žetonů: viz úplná zpráva.',
       skipped: '{count} dovedností, které nemá, ponecháno beze změny',
       changes: 'aktualizace by změnila {count}',
@@ -2121,6 +2185,11 @@ const CreatureGenMod = (() => {
         'Nastavení, která zanechal CreatureGen 1.32, byla odstraněna. Vzhled karet je nyní nastavením.',
       addedToTurnOrder: 'Přidáno do pořadí tahů: {count}.',
       importSummary: 'Vytvořeno nebo aktualizováno: {made}. Selhalo: {failed}.',
+      importSummaryLinked:
+        'Vytvořeno: {made}. Propojeno s existujícím deníkem: {linked}. Selhalo: {failed}.',
+      linked: '(propojeno s existujícím deníkem)',
+      linkedDiffers:
+        'Statblok tohoto žetonu se liší od statbloku deníku, proto nebyl použit. Chcete-li deník změnit, upravte statblok v jeho poznámkách PJ a deník aktualizujte.',
       updated: '(aktualizováno)',
       unnamedToken: 'Nepojmenovaný žeton',
       legacyDesign:
@@ -2213,6 +2282,8 @@ const CreatureGenMod = (() => {
           'Vyberte žeton a napište !creaturegen.',
           'Používejte schopnosti žetonu: Inic, Odol, Refl, Vůle, Útoky, Dovednosti, Kouzla a Zvláštní.',
         ],
+        shared:
+          'Vyberte více žetonů a importujte je všechny najednou. Žetony stejného tvora sdílejí jeden deník a každý si ponechá vlastní životy. Aktualizace sdíleného deníku ho změní pro všechny jeho žetony. Jak se deníky sdílejí, změníte v nastavení pod položkou Žetony se stejným jménem.',
       },
       statblocks: {
         title: 'Statbloky',
@@ -2259,6 +2330,8 @@ const CreatureGenMod = (() => {
           resize: 'Určí velikost žetonu podle prostoru nebo velikosti tvora.',
           vision: 'Dá žetonu vidění, s viděním ve tmě podle jeho smyslů.',
           defaultToken: 'Uloží žeton jako výchozí žeton deníku.',
+          shareJournals:
+            'Zda žetony stejného tvora sdílejí jeden deník. match: když se shoduje jméno i statblok. name: jeden deník na jméno; ponechá se první deník a žeton s jiným statblokem se nastaví podle něj. never: deník pro každý žeton.',
           rollsTo: 'Zda se hody šeptají PJ, nebo se ukazují všem.',
           cardStyle: 'Úplné karty útoků, nebo jeden řádek na útok.',
           critConfirm: 'Při hrozbě kritického zásahu hodí potvrzení.',
@@ -2341,6 +2414,7 @@ const CreatureGenMod = (() => {
       resize: 'Tilpas tokens til væsenets størrelse',
       vision: 'Giv tokens syn',
       defaultToken: 'Sæt standardtoken',
+      shareJournals: 'Tokens med samme navn',
       rollsTo: 'Slag sendes til',
       cardStyle: 'Angrebskort',
       critConfirm: 'Slå bekræftelse af kritiske træffere',
@@ -2356,6 +2430,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Gennemsnit (som skrevet)',
         roll: 'Slå for hvert token',
+      },
+      shareJournals: {
+        match: 'Del, når statblokken passer',
+        name: 'Én karakter pr. navn',
+        never: 'En karakter til hvert token',
       },
       rollsTo: {
         gm: 'GM’en',
@@ -2419,6 +2498,10 @@ const CreatureGenMod = (() => {
       values: '{count} værdier',
       noValues: 'statblok læst; kun CGen_-attributterne ville blive skrevet',
       empty: '{count} tomme (ikke i statblokken)',
+      wouldMake: 'en import ville lave en karakter',
+      wouldJoin: 'en import ville knytte det til karakteren {name}',
+      wouldJoinDiffers:
+        'en import ville knytte det til karakteren {name}, hvis statblok er anderledes',
       moreTokens: 'Og {count} tokens mere: se den fulde rapport.',
       skipped: '{count} færdigheder, den mangler, røres ikke',
       changes: 'en opdatering ville ændre {count}',
@@ -2550,6 +2633,11 @@ const CreatureGenMod = (() => {
         'Indstillinger efterladt af CreatureGen 1.32 er fjernet. Kortdesign er nu en indstilling.',
       addedToTurnOrder: 'Tilføjet til turrækkefølgen: {count}.',
       importSummary: 'Lavet eller opdateret: {made}. Mislykkedes: {failed}.',
+      importSummaryLinked:
+        'Lavet: {made}. Knyttet til en eksisterende karakter: {linked}. Mislykkedes: {failed}.',
+      linked: '(knyttet til den eksisterende karakter)',
+      linkedDiffers:
+        'Dette tokens statblok er anderledes end karakterens, så den blev ikke brugt. For at ændre karakteren skal du redigere statblokken i dens GM-noter og opdatere den.',
       updated: '(opdateret)',
       unnamedToken: 'Unavngivet token',
       legacyDesign:
@@ -2642,6 +2730,8 @@ const CreatureGenMod = (() => {
           'Vælg tokenet, og skriv !creaturegen.',
           'Brug tokenets evner: Init, Udh, Ref, Vil, Angreb, Færdigheder, Besværgelser og Særlige.',
         ],
+        shared:
+          'Vælg flere tokens for at importere dem alle på én gang. Tokens for det samme væsen deler én karakter, og hvert token beholder sine egne livspoint. Når en delt karakter opdateres, ændres den for alle dens tokens. Indstillingen Tokens med samme navn bestemmer, hvordan karakterer deles.',
       },
       statblocks: {
         title: 'Statblokke',
@@ -2688,6 +2778,8 @@ const CreatureGenMod = (() => {
           resize: 'Tilpasser tokenets størrelse efter væsenets plads eller størrelse.',
           vision: 'Giver tokenet syn, med mørkesyn ud fra dets sanser.',
           defaultToken: 'Gemmer tokenet som karakterens standardtoken.',
+          shareJournals:
+            'Om tokens for det samme væsen deler én karakter. match: når navnet og statblokken passer. name: én karakter pr. navn; den første karakter beholdes, og et token med en anden statblok sættes op ud fra den. never: en karakter til hvert token.',
           rollsTo: 'Om slag hviskes til GM’en eller vises for alle.',
           cardStyle: 'Fulde angrebskort eller én linje pr. angreb.',
           critConfirm: 'Slår en bekræftelse ved en kritisk trussel.',
@@ -2771,6 +2863,7 @@ const CreatureGenMod = (() => {
       resize: 'Tokens op wezengrootte',
       vision: 'Tokens zicht geven',
       defaultToken: 'Standaardtoken instellen',
+      shareJournals: 'Tokens met dezelfde naam',
       rollsTo: 'Worpen gaan naar',
       cardStyle: 'Aanvalskaarten',
       critConfirm: 'Kritieke bevestigingen werpen',
@@ -2786,6 +2879,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Gemiddeld (zoals geschreven)',
         roll: 'Werpen per token',
+      },
+      shareJournals: {
+        match: 'Delen als het statblok overeenkomt',
+        name: 'Eén personage per naam',
+        never: 'Een personage voor elke token',
       },
       rollsTo: {
         gm: 'De GM',
@@ -2849,6 +2947,10 @@ const CreatureGenMod = (() => {
       values: '{count} waarden',
       noValues: 'statblok gelezen; alleen de CGen_-attributen zouden worden geschreven',
       empty: '{count} leeg (niet in het statblok)',
+      wouldMake: 'een import zou een personage maken',
+      wouldJoin: 'een import zou hem koppelen aan het personage {name}',
+      wouldJoinDiffers:
+        'een import zou hem koppelen aan het personage {name}, waarvan het statblok afwijkt',
       moreTokens: 'En nog {count} tokens: zie het volledige rapport.',
       skipped: '{count} ontbrekende vaardigheden ongemoeid gelaten',
       changes: 'een update zou er {count} wijzigen',
@@ -2980,6 +3082,11 @@ const CreatureGenMod = (() => {
         'Instellingen van CreatureGen 1.32 zijn verwijderd. Kaartontwerpen zijn nu een instelling.',
       addedToTurnOrder: 'Toegevoegd aan de beurtvolgorde: {count}.',
       importSummary: 'Gemaakt of bijgewerkt: {made}. Mislukt: {failed}.',
+      importSummaryLinked:
+        'Gemaakt: {made}. Gekoppeld aan een bestaand personage: {linked}. Mislukt: {failed}.',
+      linked: '(gekoppeld aan het bestaande personage)',
+      linkedDiffers:
+        'Het statblok van deze token wijkt af van dat van het personage en is daarom niet gebruikt. Om het personage te wijzigen, bewerk je het statblok in de GM-notities ervan en werk je het bij.',
       updated: '(bijgewerkt)',
       unnamedToken: 'Naamloze token',
       legacyDesign:
@@ -3074,6 +3181,8 @@ const CreatureGenMod = (() => {
           'Selecteer de token en typ !creaturegen.',
           'Gebruik de vermogens van de token: Init, Taai, Refl, Wil, Aanvallen, Vaardigheden, Spreuken en Speciaal.',
         ],
+        shared:
+          'Selecteer meerdere tokens om ze allemaal tegelijk te importeren. Tokens voor hetzelfde wezen delen één personage, en elke token houdt zijn eigen levenspunten. Als je een gedeeld personage bijwerkt, verandert het voor al zijn tokens. De instelling Tokens met dezelfde naam bepaalt hoe personages worden gedeeld.',
       },
       statblocks: {
         title: 'Statblokken',
@@ -3121,6 +3230,8 @@ const CreatureGenMod = (() => {
             'Bepaalt de grootte van de token op basis van de ruimte of grootte van het wezen.',
           vision: 'Geeft de token zicht, met duisterzicht uit de zintuigen.',
           defaultToken: 'Slaat de token op als standaardtoken van het personage.',
+          shareJournals:
+            'Of tokens voor hetzelfde wezen één personage delen. match: als de naam en het statblok overeenkomen. name: één personage per naam; het eerste personage blijft behouden, en een token met een ander statblok wordt op basis daarvan ingericht. never: een personage voor elke token.',
           rollsTo: 'Of worpen naar de GM worden gefluisterd of aan iedereen worden getoond.',
           cardStyle: 'Volledige aanvalskaarten, of één regel per aanval.',
           critConfirm: 'Werpt een bevestiging bij een kritieke dreiging.',
@@ -3204,6 +3315,7 @@ const CreatureGenMod = (() => {
       resize: 'Size tokens to the creature',
       vision: 'Give tokens vision',
       defaultToken: 'Set the default token',
+      shareJournals: 'Same-name tokens',
       rollsTo: 'Rolls go to',
       cardStyle: 'Attack cards',
       critConfirm: 'Roll critical confirmations',
@@ -3219,6 +3331,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Average (as written)',
         roll: 'Roll for each token',
+      },
+      shareJournals: {
+        match: 'Share when the statblock matches',
+        name: 'One journal per name',
+        never: 'A journal for each token',
       },
       rollsTo: {
         gm: 'The GM',
@@ -3281,6 +3398,9 @@ const CreatureGenMod = (() => {
       values: '{count} values',
       noValues: 'statblock read; only the CGen_ attributes would be written',
       empty: '{count} empty (not in the statblock)',
+      wouldMake: 'an import would make a journal',
+      wouldJoin: 'an import would link it to the journal {name}',
+      wouldJoinDiffers: 'an import would link it to the journal {name}, whose statblock differs',
       moreTokens: 'And {count} more tokens: see the full report.',
       skipped: '{count} skills it lacks left alone',
       changes: 'an update would change {count}',
@@ -3412,6 +3532,11 @@ const CreatureGenMod = (() => {
         'Settings left by CreatureGen 1.32 were removed. Card designs are now a setting.',
       addedToTurnOrder: 'Added to the turn order: {count}.',
       importSummary: 'Made or updated: {made}. Failed: {failed}.',
+      importSummaryLinked:
+        'Made: {made}. Linked to a journal already there: {linked}. Failed: {failed}.',
+      linked: '(linked to the journal already there)',
+      linkedDiffers:
+        'This token’s statblock differs from the journal’s, so it was not used. To change the journal, edit the statblock in its GM notes and update it.',
       updated: '(updated)',
       unnamedToken: 'Unnamed token',
       legacyDesign:
@@ -3503,6 +3628,8 @@ const CreatureGenMod = (() => {
           'Select the token and type !creaturegen.',
           'Use the token’s abilities: Init, Fort, Ref, Will, Attacks, Skills, Spells and Specials.',
         ],
+        shared:
+          'Select several tokens to import them all at once. Tokens for the same creature share one journal, and each keeps its own hit points. Updating a shared journal changes it for all its tokens. Same-name tokens in the settings changes how journals are shared.',
       },
       statblocks: {
         title: 'Statblocks',
@@ -3549,6 +3676,8 @@ const CreatureGenMod = (() => {
           resize: 'Sizes the token from the creature’s space or size.',
           vision: 'Gives the token vision, with darkvision from its senses.',
           defaultToken: 'Saves the token as the journal’s default token.',
+          shareJournals:
+            'Whether tokens for the same creature share one journal. match: when the name and the statblock match. name: one journal per name; the first journal is kept, and a token with another statblock is set up from it. never: a journal for each token.',
           rollsTo: 'Whether rolls are whispered to the GM or shown to everyone.',
           cardStyle: 'Full attack cards, or one line per attack.',
           critConfirm: 'Rolls a confirmation on a critical threat.',
@@ -3631,6 +3760,7 @@ const CreatureGenMod = (() => {
       resize: 'Tokenin koko olennon mukaan',
       vision: 'Anna tokeneille näkö',
       defaultToken: 'Aseta oletustoken',
+      shareJournals: 'Samannimiset tokenit',
       rollsTo: 'Heitot näkyvät',
       cardStyle: 'Hyökkäyskortit',
       critConfirm: 'Heitä kriittisten vahvistukset',
@@ -3646,6 +3776,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Keskiarvo (kuten kirjoitettu)',
         roll: 'Heitä jokaiselle tokenille',
+      },
+      shareJournals: {
+        match: 'Jaa, kun statblokki täsmää',
+        name: 'Yksi hahmo nimeä kohden',
+        never: 'Oma hahmo jokaiselle tokenille',
       },
       rollsTo: {
         gm: 'Pelinjohtajalle',
@@ -3708,6 +3843,9 @@ const CreatureGenMod = (() => {
       values: '{count} arvoa',
       noValues: 'statblokki luettu; vain CGen_-attribuutit kirjoitettaisiin',
       empty: '{count} tyhjää (ei statblokissa)',
+      wouldMake: 'tuonti tekisi hahmon',
+      wouldJoin: 'tuonti liittäisi sen hahmoon {name}',
+      wouldJoinDiffers: 'tuonti liittäisi sen hahmoon {name}, jonka statblokki on erilainen',
       moreTokens: 'Ja {count} tokenia lisää: katso täysi raportti.',
       skipped: '{count} puuttuvaa taitoa jätetty ennalleen',
       changes: 'päivitys muuttaisi {count}',
@@ -3839,6 +3977,11 @@ const CreatureGenMod = (() => {
         'CreatureGen 1.32:n jättämät asetukset poistettiin. Korttien ulkoasu on nyt asetus.',
       addedToTurnOrder: 'Lisätty vuorojärjestykseen: {count}.',
       importSummary: 'Tehty tai päivitetty: {made}. Epäonnistui: {failed}.',
+      importSummaryLinked:
+        'Tehty: {made}. Liitetty olemassa olevaan hahmoon: {linked}. Epäonnistui: {failed}.',
+      linked: '(liitetty olemassa olevaan hahmoon)',
+      linkedDiffers:
+        'Tämän tokenin statblokki eroaa hahmon statblokista, joten sitä ei käytetty. Jos haluat muuttaa hahmoa, muokkaa statblokkia sen GM-muistiinpanoissa ja päivitä se.',
       updated: '(päivitetty)',
       unnamedToken: 'Nimetön token',
       legacyDesign:
@@ -3932,6 +4075,8 @@ const CreatureGenMod = (() => {
           'Valitse token ja kirjoita !creaturegen.',
           'Käytä tokenin kykyjä: Aloite, Sit, Ref, Tahto, Hyökkäykset, Taidot, Loitsut ja Erikois.',
         ],
+        shared:
+          'Valitse useita tokeneita tuodaksesi ne kaikki kerralla. Saman olennon tokenit jakavat yhden hahmon, ja kukin pitää omat osumapisteensä. Jaetun hahmon päivittäminen muuttaa sitä kaikille sen tokeneille. Asetus Samannimiset tokenit määrää, miten hahmoja jaetaan.',
       },
       statblocks: {
         title: 'Statblokit',
@@ -3978,6 +4123,8 @@ const CreatureGenMod = (() => {
           resize: 'Mitoittaa tokenin olennon tilan tai koon mukaan.',
           vision: 'Antaa tokenille näön ja aistien mukaisen pimeänäön.',
           defaultToken: 'Tallentaa tokenin hahmon oletustokeniksi.',
+          shareJournals:
+            'Jakavatko saman olennon tokenit yhden hahmon. match: kun nimi ja statblokki täsmäävät. name: yksi hahmo nimeä kohden; ensimmäinen hahmo säilyy, ja token, jolla on eri statblokki, asetetaan sen mukaan. never: oma hahmo jokaiselle tokenille.',
           rollsTo: 'Kuiskataanko heitot pelinjohtajalle vai näytetäänkö ne kaikille.',
           cardStyle: 'Täydet hyökkäyskortit tai yksi rivi hyökkäystä kohden.',
           critConfirm: 'Heittää vahvistuksen kriittisellä uhalla.',
@@ -4061,6 +4208,7 @@ const CreatureGenMod = (() => {
       resize: 'Taille des jetons selon la créature',
       vision: 'Donner la vision aux jetons',
       defaultToken: 'Définir le jeton par défaut',
+      shareJournals: 'Jetons de même nom',
       rollsTo: 'Les jets vont à',
       cardStyle: 'Cartes d’attaque',
       critConfirm: 'Lancer les confirmations de critique',
@@ -4076,6 +4224,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Moyenne (comme écrit)',
         roll: 'Lancer pour chaque jeton',
+      },
+      shareJournals: {
+        match: 'Partager si le profil correspond',
+        name: 'Un personnage par nom',
+        never: 'Un personnage par jeton',
       },
       rollsTo: {
         gm: 'Le MJ',
@@ -4139,6 +4292,9 @@ const CreatureGenMod = (() => {
       values: '{count} valeurs',
       noValues: 'profil lu ; seuls les attributs CGen_ seraient écrits',
       empty: '{count} vides (absents du profil)',
+      wouldMake: 'un import créerait un personnage',
+      wouldJoin: 'un import le lierait au personnage {name}',
+      wouldJoinDiffers: 'un import le lierait au personnage {name}, dont le profil diffère',
       moreTokens: 'Et {count} jetons de plus : voir le rapport complet.',
       skipped: '{count} compétences absentes de la créature laissées telles quelles',
       changes: 'une mise à jour en modifierait {count}',
@@ -4270,6 +4426,11 @@ const CreatureGenMod = (() => {
         'Les paramètres laissés par CreatureGen 1.32 ont été supprimés. Les styles de carte sont désormais un paramètre.',
       addedToTurnOrder: 'Ajoutés à l’ordre de jeu : {count}.',
       importSummary: 'Créés ou mis à jour : {made}. Échecs : {failed}.',
+      importSummaryLinked:
+        'Créés : {made}. Liés à un personnage existant : {linked}. Échecs : {failed}.',
+      linked: '(lié au personnage existant)',
+      linkedDiffers:
+        'Le profil de ce jeton diffère de celui du personnage, il n’a donc pas été utilisé. Pour modifier le personnage, modifiez le profil dans ses notes du MJ et mettez-le à jour.',
       updated: '(mis à jour)',
       unnamedToken: 'Jeton sans nom',
       legacyDesign:
@@ -4364,6 +4525,8 @@ const CreatureGenMod = (() => {
           'Sélectionnez le jeton et tapez !creaturegen.',
           'Utilisez les capacités du jeton : Init, Vig, Réf, Vol, Attaques, Compétences, Sorts et Spéciaux.',
         ],
+        shared:
+          'Sélectionnez plusieurs jetons pour les importer tous d’un coup. Les jetons d’une même créature partagent un seul personnage, et chacun garde ses propres points de vie. Mettre à jour un personnage partagé le modifie pour tous ses jetons. Le paramètre « Jetons de même nom » change la façon dont les personnages sont partagés.',
       },
       statblocks: {
         title: 'Profils',
@@ -4410,6 +4573,8 @@ const CreatureGenMod = (() => {
           resize: 'Dimensionne le jeton selon l’espace ou la taille de la créature.',
           vision: 'Donne la vision au jeton, avec la vision dans le noir selon ses sens.',
           defaultToken: 'Enregistre le jeton comme jeton par défaut du personnage.',
+          shareJournals:
+            'Indique si les jetons d’une même créature partagent un seul personnage. match : quand le nom et le profil correspondent. name : un personnage par nom ; le premier personnage est conservé, et un jeton avec un autre profil est configuré à partir de lui. never : un personnage pour chaque jeton.',
           rollsTo: 'Les jets sont chuchotés au MJ ou montrés à tout le monde.',
           cardStyle: 'Cartes d’attaque complètes, ou une ligne par attaque.',
           critConfirm: 'Lance une confirmation en cas de critique possible.',
@@ -4493,6 +4658,7 @@ const CreatureGenMod = (() => {
       resize: 'Tokengröße an Kreatur anpassen',
       vision: 'Tokens erhalten Sicht',
       defaultToken: 'Standardtoken festlegen',
+      shareJournals: 'Gleichnamige Tokens',
       rollsTo: 'Würfe gehen an',
       cardStyle: 'Angriffskarten',
       critConfirm: 'Kritische Treffer bestätigen',
@@ -4508,6 +4674,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Durchschnitt (wie angegeben)',
         roll: 'Für jedes Token würfeln',
+      },
+      shareJournals: {
+        match: 'Teilen, wenn der Spielwerteblock passt',
+        name: 'Ein Journal pro Name',
+        never: 'Ein Journal für jedes Token',
       },
       rollsTo: {
         gm: 'Den SL',
@@ -4571,6 +4742,10 @@ const CreatureGenMod = (() => {
       values: '{count} Werte',
       noValues: 'Spielwerteblock gelesen; nur die CGen_-Attribute würden geschrieben',
       empty: '{count} leer (nicht im Spielwerteblock)',
+      wouldMake: 'ein Import würde ein Journal erstellen',
+      wouldJoin: 'ein Import würde es mit dem Journal {name} verknüpfen',
+      wouldJoinDiffers:
+        'ein Import würde es mit dem Journal {name} verknüpfen, dessen Spielwerteblock abweicht',
       moreTokens: 'Und {count} weitere Tokens: siehe den vollständigen Bericht.',
       skipped: '{count} fehlende Fertigkeiten unverändert gelassen',
       changes: 'eine Aktualisierung würde {count} ändern',
@@ -4702,6 +4877,11 @@ const CreatureGenMod = (() => {
         'Von CreatureGen 1.32 hinterlassene Einstellungen wurden entfernt. Kartendesigns sind jetzt eine Einstellung.',
       addedToTurnOrder: 'Zur Initiativeliste hinzugefügt: {count}.',
       importSummary: 'Erstellt oder aktualisiert: {made}. Fehlgeschlagen: {failed}.',
+      importSummaryLinked:
+        'Erstellt: {made}. Mit einem vorhandenen Journal verknüpft: {linked}. Fehlgeschlagen: {failed}.',
+      linked: '(mit dem vorhandenen Journal verknüpft)',
+      linkedDiffers:
+        'Der Spielwerteblock dieses Tokens weicht von dem des Journals ab und wurde daher nicht verwendet. Um das Journal zu ändern, bearbeite den Spielwerteblock in seinen SL-Notizen und aktualisiere es.',
       updated: '(aktualisiert)',
       unnamedToken: 'Unbenanntes Token',
       legacyDesign:
@@ -4797,6 +4977,8 @@ const CreatureGenMod = (() => {
           'Wähle das Token aus und tippe !creaturegen.',
           'Nutze die Fähigkeiten des Tokens: Init, Zäh, Ref, Wil, Angriffe, Fertigk., Zauber und Spezial.',
         ],
+        shared:
+          'Wähle mehrere Tokens aus, um sie alle auf einmal zu importieren. Tokens für dieselbe Kreatur teilen sich ein Journal, und jedes behält seine eigenen Trefferpunkte. Wird ein geteiltes Journal aktualisiert, ändert es sich für alle seine Tokens. Die Einstellung Gleichnamige Tokens legt fest, wie Journale geteilt werden.',
       },
       statblocks: {
         title: 'Spielwerteblöcke',
@@ -4843,6 +5025,8 @@ const CreatureGenMod = (() => {
           resize: 'Bemisst das Token nach Angriffsfläche oder Größe der Kreatur.',
           vision: 'Gibt dem Token Sicht, mit Dunkelsicht aus seinen Sinnen.',
           defaultToken: 'Speichert das Token als Standardtoken des Journals.',
+          shareJournals:
+            'Ob Tokens für dieselbe Kreatur ein Journal teilen. match: wenn Name und Spielwerteblock übereinstimmen. name: ein Journal pro Name; das erste Journal bleibt, und ein Token mit einem anderen Spielwerteblock wird danach eingerichtet. never: ein Journal für jedes Token.',
           rollsTo: 'Ob Würfe dem SL zugeflüstert oder allen gezeigt werden.',
           cardStyle: 'Vollständige Angriffskarten oder eine Zeile pro Angriff.',
           critConfirm: 'Würfelt bei einer kritischen Bedrohung einen Bestätigungswurf.',
@@ -4926,6 +5110,7 @@ const CreatureGenMod = (() => {
       resize: 'Μέγεθος token κατά το πλάσμα',
       vision: 'Όραση στα tokens',
       defaultToken: 'Ορισμός προεπιλεγμένου token',
+      shareJournals: 'Tokens με ίδιο όνομα',
       rollsTo: 'Οι ρίψεις πηγαίνουν σε',
       cardStyle: 'Κάρτες επίθεσης',
       critConfirm: 'Ρίψεις επιβεβαίωσης κρίσιμου',
@@ -4941,6 +5126,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Μέσος όρος (όπως γράφεται)',
         roll: 'Ρίψη για κάθε token',
+      },
+      shareJournals: {
+        match: 'Κοινό όταν ταιριάζει το statblock',
+        name: 'Ένα journal ανά όνομα',
+        never: 'Ένα journal για κάθε token',
       },
       rollsTo: {
         gm: 'Τον GM',
@@ -5004,6 +5194,10 @@ const CreatureGenMod = (() => {
       values: '{count} τιμές',
       noValues: 'το statblock διαβάστηκε· θα γράφονταν μόνο τα χαρακτηριστικά CGen_',
       empty: '{count} κενά (δεν υπάρχουν στο statblock)',
+      wouldMake: 'μια εισαγωγή θα δημιουργούσε ένα journal',
+      wouldJoin: 'μια εισαγωγή θα το συνέδεε με το journal {name}',
+      wouldJoinDiffers:
+        'μια εισαγωγή θα το συνέδεε με το journal {name}, του οποίου το statblock διαφέρει',
       moreTokens: 'Και {count} ακόμη tokens: δείτε την πλήρη αναφορά.',
       skipped: '{count} δεξιότητες που λείπουν έμειναν ανέγγιχτες',
       changes: 'μια ενημέρωση θα άλλαζε {count}',
@@ -5135,6 +5329,11 @@ const CreatureGenMod = (() => {
         'Οι ρυθμίσεις που άφησε το CreatureGen 1.32 αφαιρέθηκαν. Η εμφάνιση των καρτών είναι πλέον ρύθμιση.',
       addedToTurnOrder: 'Προστέθηκαν στη σειρά γύρου: {count}.',
       importSummary: 'Δημιουργήθηκαν ή ενημερώθηκαν: {made}. Απέτυχαν: {failed}.',
+      importSummaryLinked:
+        'Δημιουργήθηκαν: {made}. Συνδέθηκαν με υπάρχον journal: {linked}. Απέτυχαν: {failed}.',
+      linked: '(συνδέθηκε με το υπάρχον journal)',
+      linkedDiffers:
+        'Το statblock αυτού του token διαφέρει από εκείνο του journal, οπότε δεν χρησιμοποιήθηκε. Για να αλλάξετε το journal, επεξεργαστείτε το statblock στις σημειώσεις GM του και ενημερώστε το journal.',
       updated: '(ενημερώθηκε)',
       unnamedToken: 'Ανώνυμο token',
       legacyDesign:
@@ -5231,6 +5430,8 @@ const CreatureGenMod = (() => {
           'Επιλέξτε το token και πληκτρολογήστε !creaturegen.',
           'Χρησιμοποιήστε τις ικανότητες του token: Πρωτ., Αντοχή, Ανταν., Θέληση, Επιθέσεις, Δεξιότ., Ξόρκια και Ειδικά.',
         ],
+        shared:
+          'Επιλέξτε πολλά tokens για να τα εισαγάγετε όλα μαζί. Τα tokens του ίδιου πλάσματος μοιράζονται ένα journal και το καθένα κρατά τους δικούς του πόντους ζωής. Η ενημέρωση ενός κοινού journal το αλλάζει για όλα τα tokens του. Ο τρόπος που μοιράζονται τα journal αλλάζει στο Tokens με ίδιο όνομα στις ρυθμίσεις.',
       },
       statblocks: {
         title: 'Statblock',
@@ -5277,6 +5478,8 @@ const CreatureGenMod = (() => {
           resize: 'Ορίζει το μέγεθος του token από τον χώρο ή το μέγεθος του πλάσματος.',
           vision: 'Δίνει όραση στο token, με όραση στο σκοτάδι από τις αισθήσεις του.',
           defaultToken: 'Αποθηκεύει το token ως προεπιλεγμένο token του journal.',
+          shareJournals:
+            'Αν τα tokens του ίδιου πλάσματος μοιράζονται ένα journal. match: όταν ταιριάζουν το όνομα και το statblock. name: ένα journal ανά όνομα· κρατιέται το πρώτο journal και ένα token με άλλο statblock ρυθμίζεται από αυτό. never: ένα journal για κάθε token.',
           rollsTo: 'Αν οι ρίψεις ψιθυρίζονται στον GM ή εμφανίζονται σε όλους.',
           cardStyle: 'Πλήρεις κάρτες επίθεσης ή μία γραμμή ανά επίθεση.',
           critConfirm: 'Ρίχνει επιβεβαίωση σε απειλή κρίσιμου.',
@@ -5361,6 +5564,7 @@ const CreatureGenMod = (() => {
       resize: 'התאמת גודל האסימון ליצור',
       vision: 'ראייה לאסימונים',
       defaultToken: 'קביעת אסימון ברירת המחדל',
+      shareJournals: 'אסימונים עם אותו שם',
       rollsTo: 'ההטלות נשלחות אל',
       cardStyle: 'כרטיסי התקפה',
       critConfirm: 'הטלות אישור קריטי',
@@ -5376,6 +5580,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'ממוצע (כפי שכתוב)',
         roll: 'הטלה לכל אסימון',
+      },
+      shareJournals: {
+        match: 'שיתוף כשבלוק הנתונים תואם',
+        name: 'יומן אחד לכל שם',
+        never: 'יומן לכל אסימון',
       },
       rollsTo: {
         gm: 'השה״מ',
@@ -5435,6 +5644,9 @@ const CreatureGenMod = (() => {
       values: '{count} ערכים',
       noValues: 'בלוק הנתונים נקרא; רק תכונות CGen_ היו נכתבות',
       empty: '{count} ריקים (לא בבלוק הנתונים)',
+      wouldMake: 'ייבוא ייצור יומן',
+      wouldJoin: 'ייבוא יקשר אותו ליומן {name}',
+      wouldJoinDiffers: 'ייבוא יקשר אותו ליומן {name}, שבלוק הנתונים שלו שונה',
       moreTokens: 'ועוד {count} אסימונים: ראו את הדוח המלא.',
       skipped: '{count} מיומנויות חסרות נותרו ללא שינוי',
       changes: 'עדכון ישנה {count}',
@@ -5565,6 +5777,10 @@ const CreatureGenMod = (() => {
       legacyState: 'הגדרות שהשאיר CreatureGen 1.32 הוסרו. עיצובי הכרטיסים הם עכשיו הגדרה.',
       addedToTurnOrder: 'נוספו לסדר התורות: {count}.',
       importSummary: 'נוצרו או עודכנו: {made}. נכשלו: {failed}.',
+      importSummaryLinked: 'נוצרו: {made}. קושרו ליומן קיים: {linked}. נכשלו: {failed}.',
+      linked: '(קושר ליומן הקיים)',
+      linkedDiffers:
+        'בלוק הנתונים של האסימון הזה שונה מזה של היומן, ולכן לא נעשה בו שימוש. כדי לשנות את היומן, ערכו את בלוק הנתונים בהערות השה״מ שלו ועדכנו אותו.',
       updated: '(עודכן)',
       unnamedToken: 'אסימון ללא שם',
       legacyDesign:
@@ -5654,6 +5870,8 @@ const CreatureGenMod = (() => {
           'בחרו את האסימון והקלידו !creaturegen.',
           'השתמשו ביכולות האסימון: יוזמה, עמידות, רפלקס, רצון, התקפות, מיומנויות, לחשים ומיוחד.',
         ],
+        shared:
+          'בחרו כמה אסימונים כדי לייבא את כולם בבת אחת. אסימונים של אותו יצור חולקים יומן אחד, ולכל אחד נשארות נקודות הפגיעה שלו. עדכון של יומן משותף משנה אותו עבור כל האסימונים שלו. ההגדרה "אסימונים עם אותו שם" בהגדרות קובעת איך יומנים משותפים.',
       },
       statblocks: {
         title: 'בלוקי נתונים',
@@ -5700,6 +5918,8 @@ const CreatureGenMod = (() => {
           resize: 'קובע את גודל האסימון לפי השטח או הגודל של היצור.',
           vision: 'נותן לאסימון ראייה, עם ראיית חושך לפי החושים שלו.',
           defaultToken: 'שומר את האסימון כאסימון ברירת המחדל של היומן.',
+          shareJournals:
+            'האם אסימונים של אותו יצור חולקים יומן אחד. match: כשהשם ובלוק הנתונים תואמים. name: יומן אחד לכל שם; היומן הראשון נשמר, ואסימון עם בלוק נתונים אחר מוגדר לפיו. never: יומן לכל אסימון.',
           rollsTo: 'האם ההטלות נלחשות לשה״מ או מוצגות לכולם.',
           cardStyle: 'כרטיסי התקפה מלאים, או שורה אחת לכל התקפה.',
           critConfirm: 'מטיל הטלת אישור באיום קריטי.',
@@ -5782,6 +6002,7 @@ const CreatureGenMod = (() => {
       resize: 'Token méretezése a lényhez',
       vision: 'Látás a tokeneknek',
       defaultToken: 'Alapértelmezett token beállítása',
+      shareJournals: 'Azonos nevű tokenek',
       rollsTo: 'A dobások címzettje',
       cardStyle: 'Támadáskártyák',
       critConfirm: 'Kritikus megerősítő dobások',
@@ -5797,6 +6018,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Átlag (ahogy írva)',
         roll: 'Dobás minden tokenre',
+      },
+      shareJournals: {
+        match: 'Közös, ha a statblokk egyezik',
+        name: 'Egy napló névenként',
+        never: 'Minden tokennek saját napló',
       },
       rollsTo: {
         gm: 'A KM',
@@ -5860,6 +6086,10 @@ const CreatureGenMod = (() => {
       values: '{count} érték',
       noValues: 'statblokk beolvasva; csak a CGen_ attribútumok íródnának',
       empty: '{count} üres (nincs a statblokkban)',
+      wouldMake: 'az importálás naplót hozna létre',
+      wouldJoin: 'az importálás a(z) {name} naplóhoz kapcsolná',
+      wouldJoinDiffers:
+        'az importálás a(z) {name} naplóhoz kapcsolná, amelynek eltér a statblokkja',
       moreTokens: 'És még {count} token: lásd a teljes jelentést.',
       skipped: '{count} hiányzó képzettség érintetlenül hagyva',
       changes: 'egy frissítés {count} értéket változtatna',
@@ -5991,6 +6221,11 @@ const CreatureGenMod = (() => {
         'A CreatureGen 1.32 által hagyott beállítások törölve. A kártyadizájn mostantól beállítás.',
       addedToTurnOrder: 'Hozzáadva a körsorrendhez: {count}.',
       importSummary: 'Létrehozva vagy frissítve: {made}. Sikertelen: {failed}.',
+      importSummaryLinked:
+        'Létrehozva: {made}. Meglévő naplóhoz kapcsolva: {linked}. Sikertelen: {failed}.',
+      linked: '(meglévő naplóhoz kapcsolva)',
+      linkedDiffers:
+        'Ennek a tokennek a statblokkja eltér a naplóétól, ezért nem lett felhasználva. A napló módosításához szerkeszd a statblokkot a napló KM-jegyzetében, majd frissítsd a naplót.',
       updated: '(frissítve)',
       unnamedToken: 'Névtelen token',
       legacyDesign:
@@ -6083,6 +6318,8 @@ const CreatureGenMod = (() => {
           'Jelöld ki a tokent, és írd be: !creaturegen.',
           'Használd a token képességeit: Kezd., Szív., Refl., Akar., Támadás, Képzetts., Varázsl. és Különl.',
         ],
+        shared:
+          'Jelölj ki több tokent, hogy egyszerre importáld mindet. Az azonos lényhez tartozó tokenek egy közös naplón osztoznak, és mindegyik megtartja a saját életerőpontjait. Egy közös napló frissítése az összes tokenjénél megváltoztatja azt. Hogy hogyan legyenek közösek a naplók, a beállításokban, az Azonos nevű tokenek pontnál módosíthatod.',
       },
       statblocks: {
         title: 'Statblokkok',
@@ -6129,6 +6366,8 @@ const CreatureGenMod = (() => {
           resize: 'A tokent a lény helyfoglalása vagy mérete szerint méretezi.',
           vision: 'Látást ad a tokennek, az érzékeiből vett sötétlátással.',
           defaultToken: 'Elmenti a tokent a napló alapértelmezett tokenjeként.',
+          shareJournals:
+            'Az azonos lényhez tartozó tokenek közös naplón osztoznak-e. match: ha a név és a statblokk is egyezik. name: egy napló névenként; az első napló marad, és a más statblokkú token ebből lesz beállítva. never: minden tokennek saját napló.',
           rollsTo: 'A dobások suttogva a KM-hez mennek, vagy mindenki látja őket.',
           cardStyle: 'Teljes támadáskártyák, vagy támadásonként egy sor.',
           critConfirm: 'Kritikus fenyegetésnél megerősítő dobást tesz.',
@@ -6212,6 +6451,7 @@ const CreatureGenMod = (() => {
       resize: 'Dimensiona i token sulla creatura',
       vision: 'Dai la visione ai token',
       defaultToken: 'Imposta il token predefinito',
+      shareJournals: 'Token con lo stesso nome',
       rollsTo: 'I tiri vanno a',
       cardStyle: 'Schede di attacco',
       critConfirm: 'Tira le conferme dei critici',
@@ -6227,6 +6467,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Media (come indicato)',
         roll: 'Tira per ogni token',
+      },
+      shareJournals: {
+        match: 'Condividi se il blocco statistiche corrisponde',
+        name: 'Un diario per nome',
+        never: 'Un diario per ogni token',
       },
       rollsTo: {
         gm: 'Il GM',
@@ -6290,6 +6535,10 @@ const CreatureGenMod = (() => {
       values: '{count} valori',
       noValues: 'blocco statistiche letto; verrebbero scritti solo gli attributi CGen_',
       empty: '{count} vuoti (non nel blocco statistiche)',
+      wouldMake: 'un’importazione creerebbe un diario',
+      wouldJoin: 'un’importazione lo collegherebbe al diario {name}',
+      wouldJoinDiffers:
+        'un’importazione lo collegherebbe al diario {name}, il cui blocco statistiche è diverso',
       moreTokens: 'E altri {count} token: vedi il rapporto completo.',
       skipped: '{count} abilità che non ha lasciate invariate',
       changes: 'un aggiornamento ne cambierebbe {count}',
@@ -6421,6 +6670,11 @@ const CreatureGenMod = (() => {
         'Le impostazioni lasciate da CreatureGen 1.32 sono state rimosse. Gli stili delle schede ora sono un’impostazione.',
       addedToTurnOrder: 'Aggiunti all’ordine dei turni: {count}.',
       importSummary: 'Creati o aggiornati: {made}. Non riusciti: {failed}.',
+      importSummaryLinked:
+        'Creati: {made}. Collegati a un diario esistente: {linked}. Non riusciti: {failed}.',
+      linked: '(collegato al diario esistente)',
+      linkedDiffers:
+        'Il blocco statistiche di questo token è diverso da quello del diario, quindi non è stato usato. Per cambiare il diario, modifica il blocco statistiche nelle sue note del GM e aggiornalo.',
       updated: '(aggiornato)',
       unnamedToken: 'Token senza nome',
       legacyDesign:
@@ -6515,6 +6769,8 @@ const CreatureGenMod = (() => {
           'Seleziona il token e digita !creaturegen.',
           'Usa le capacità del token: Iniz, Temp, Rifl, Vol, Attacchi, Abilità, Incantesimi e Speciali.',
         ],
+        shared:
+          'Seleziona più token per importarli tutti insieme. I token della stessa creatura condividono un solo diario, e ognuno mantiene i propri punti ferita. Aggiornare un diario condiviso lo cambia per tutti i suoi token. L’impostazione “Token con lo stesso nome” cambia il modo in cui i diari vengono condivisi.',
       },
       statblocks: {
         title: 'Blocchi statistiche',
@@ -6561,6 +6817,8 @@ const CreatureGenMod = (() => {
           resize: 'Dimensiona il token in base allo spazio o alla taglia della creatura.',
           vision: 'Dà la visione al token, con la scurovisione dai suoi sensi.',
           defaultToken: 'Salva il token come token predefinito del diario.',
+          shareJournals:
+            'Se i token della stessa creatura condividono un solo diario. match: quando il nome e il blocco statistiche corrispondono. name: un diario per nome; si mantiene il primo diario, e un token con un altro blocco statistiche viene preparato a partire da quello. never: un diario per ogni token.',
           rollsTo: 'Se i tiri vengono sussurrati al GM o mostrati a tutti.',
           cardStyle: 'Schede di attacco complete o una riga per attacco.',
           critConfirm: 'Tira una conferma su una minaccia di critico.',
@@ -6644,6 +6902,7 @@ const CreatureGenMod = (() => {
       resize: 'トークンをクリーチャーのサイズに合わせる',
       vision: 'トークンに視覚を与える',
       defaultToken: 'デフォルト・トークンに設定',
+      shareJournals: '同じ名前のトークン',
       rollsTo: 'ロールの送り先',
       cardStyle: '攻撃カード',
       critConfirm: 'クリティカル確定ロールを行う',
@@ -6659,6 +6918,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: '平均値（記載どおり）',
         roll: 'トークンごとにロール',
+      },
+      shareJournals: {
+        match: 'データ・ブロックが一致すれば共有',
+        name: '名前ごとに 1 つのジャーナル',
+        never: 'トークンごとにジャーナル',
       },
       rollsTo: {
         gm: 'GM',
@@ -6721,6 +6985,10 @@ const CreatureGenMod = (() => {
       values: '値 {count} 個',
       noValues: 'データ・ブロックを読み取りました。CGen_ 属性だけが書き込まれます',
       empty: '空欄 {count} 個（データ・ブロックにない）',
+      wouldMake: 'インポートするとジャーナルを作成します',
+      wouldJoin: 'インポートするとジャーナル「{name}」にリンクします',
+      wouldJoinDiffers:
+        'インポートするとジャーナル「{name}」にリンクします（データ・ブロックが異なります）',
       moreTokens: 'ほかに {count} 個のトークン：レポート全文を見てください。',
       skipped: 'シートにない技能 {count} 個はそのまま',
       changes: '更新すると {count} 個が変わります',
@@ -6852,6 +7120,10 @@ const CreatureGenMod = (() => {
         'CreatureGen 1.32 が残した設定を削除しました。カードのデザインは設定項目になりました。',
       addedToTurnOrder: 'ターン順に追加：{count}。',
       importSummary: '作成または更新：{made}。失敗：{failed}。',
+      importSummaryLinked: '作成：{made}。既存のジャーナルにリンク：{linked}。失敗：{failed}。',
+      linked: '（既存のジャーナルにリンク）',
+      linkedDiffers:
+        'このトークンのデータ・ブロックはジャーナルのものと異なるため、使われませんでした。ジャーナルを変更するには、その GM メモのデータ・ブロックを編集してから更新してください。',
       updated: '（更新）',
       unnamedToken: '名前のないトークン',
       legacyDesign:
@@ -6947,6 +7219,8 @@ const CreatureGenMod = (() => {
           'トークンを選択して !creaturegen と入力します。',
           'トークンの能力を使います：イニシ、頑健、反応、意志、攻撃、技能、呪文、特殊。',
         ],
+        shared:
+          '複数のトークンを選択すると、まとめてインポートできます。同じクリーチャーのトークンは 1 つのジャーナルを共有し、ヒット・ポイントはトークンごとに持ちます。共有ジャーナルを更新すると、そのすべてのトークンに反映されます。ジャーナルの共有方法は設定の「同じ名前のトークン」で変えられます。',
       },
       statblocks: {
         title: 'データ・ブロック',
@@ -6993,6 +7267,8 @@ const CreatureGenMod = (() => {
           resize: 'クリーチャーの接敵面またはサイズからトークンの大きさを決めます。',
           vision: 'トークンに視覚を与え、感覚に暗視があれば暗視も与えます。',
           defaultToken: 'トークンをジャーナルのデフォルト・トークンとして保存します。',
+          shareJournals:
+            '同じクリーチャーのトークンが 1 つのジャーナルを共有するかどうか。match：名前とデータ・ブロックが一致するとき。name：名前ごとに 1 つのジャーナル。最初のジャーナルが残り、別のデータ・ブロックを持つトークンはそれを元に設定されます。never：トークンごとにジャーナル。',
           rollsTo: 'ロールを GM に秘密で送るか、全員に表示するか。',
           cardStyle: '詳細な攻撃カードか、攻撃ごとに 1 行か。',
           critConfirm: 'クリティカル可能域で確定ロールを行います。',
@@ -7075,6 +7351,7 @@ const CreatureGenMod = (() => {
       resize: '토큰 크기를 크리처에 맞춤',
       vision: '토큰에 시야 부여',
       defaultToken: '기본 토큰으로 설정',
+      shareJournals: '같은 이름의 토큰',
       rollsTo: '굴림 대상',
       cardStyle: '공격 카드',
       critConfirm: '치명타 확정 굴림',
@@ -7090,6 +7367,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: '평균 (적힌 대로)',
         roll: '토큰마다 굴림',
+      },
+      shareJournals: {
+        match: '능력치 블록이 같으면 공유',
+        name: '이름마다 저널 하나',
+        never: '토큰마다 저널 하나',
       },
       rollsTo: {
         gm: 'GM',
@@ -7151,6 +7433,9 @@ const CreatureGenMod = (() => {
       values: '값 {count}개',
       noValues: '능력치 블록을 읽음. CGen_ 속성만 기록됨',
       empty: '빈 값 {count}개 (능력치 블록에 없음)',
+      wouldMake: '가져오면 저널을 만듦',
+      wouldJoin: '가져오면 저널 {name}에 연결함',
+      wouldJoinDiffers: '가져오면 저널 {name}에 연결함 (능력치 블록이 다름)',
       moreTokens: '그 밖에 토큰 {count}개: 전체 보고서를 보세요.',
       skipped: '시트에 없는 기술 {count}개는 그대로 둠',
       changes: '업데이트하면 {count}개가 바뀜',
@@ -7282,6 +7567,10 @@ const CreatureGenMod = (() => {
         'CreatureGen 1.32가 남긴 설정을 제거했습니다. 카드 디자인은 이제 설정 항목입니다.',
       addedToTurnOrder: '턴 순서에 추가: {count}.',
       importSummary: '만들거나 업데이트함: {made}. 실패: {failed}.',
+      importSummaryLinked: '만듦: {made}. 기존 저널에 연결함: {linked}. 실패: {failed}.',
+      linked: '(기존 저널에 연결됨)',
+      linkedDiffers:
+        '이 토큰의 능력치 블록이 저널의 것과 달라서 사용하지 않았습니다. 저널을 바꾸려면 저널의 GM 메모에 있는 능력치 블록을 편집한 뒤 업데이트하세요.',
       updated: '(업데이트됨)',
       unnamedToken: '이름 없는 토큰',
       legacyDesign:
@@ -7373,6 +7662,8 @@ const CreatureGenMod = (() => {
           '토큰을 선택하고 !creaturegen을 입력합니다.',
           '토큰의 능력을 사용합니다: 우선권, 인내, 반사, 의지, 공격, 기술, 주문, 특수.',
         ],
+        shared:
+          '토큰을 여러 개 선택하면 한 번에 모두 가져옵니다. 같은 크리처의 토큰은 저널 하나를 공유하고, 히트 포인트는 토큰마다 따로 가집니다. 공유된 저널을 업데이트하면 그 모든 토큰에 적용됩니다. 저널을 공유하는 방식은 설정의 “같은 이름의 토큰”에서 바꿉니다.',
       },
       statblocks: {
         title: '능력치 블록',
@@ -7419,6 +7710,8 @@ const CreatureGenMod = (() => {
           resize: '크리처의 공간이나 크기에 따라 토큰 크기를 정합니다.',
           vision: '토큰에 시야를 주고, 감각에 따라 암시야도 줍니다.',
           defaultToken: '토큰을 저널의 기본 토큰으로 저장합니다.',
+          shareJournals:
+            '같은 크리처의 토큰이 저널 하나를 공유할지 여부. match: 이름과 능력치 블록이 같을 때. name: 이름마다 저널 하나. 첫 저널을 유지하고, 다른 능력치 블록을 가진 토큰은 그 저널로 설정합니다. never: 토큰마다 저널 하나.',
           rollsTo: '굴림을 GM에게 귓속말로 보낼지, 모두에게 보일지.',
           cardStyle: '전체 공격 카드, 또는 공격당 한 줄.',
           critConfirm: '치명타 위협 시 확정 굴림을 합니다.',
@@ -7501,6 +7794,7 @@ const CreatureGenMod = (() => {
       resize: 'Dopasuj rozmiar tokenów do stwora',
       vision: 'Nadaj tokenom widzenie',
       defaultToken: 'Ustaw domyślny token',
+      shareJournals: 'Tokeny o tej samej nazwie',
       rollsTo: 'Rzuty trafiają do',
       cardStyle: 'Karty ataków',
       critConfirm: 'Rzucaj na potwierdzenie krytyków',
@@ -7516,6 +7810,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Średnia (jak w opisie)',
         roll: 'Rzut dla każdego tokena',
+      },
+      shareJournals: {
+        match: 'Wspólny, gdy blok statystyk się zgadza',
+        name: 'Jeden dziennik na nazwę',
+        never: 'Dziennik dla każdego tokena',
       },
       rollsTo: {
         gm: 'Mistrz Gry',
@@ -7577,6 +7876,10 @@ const CreatureGenMod = (() => {
       values: 'wartości: {count}',
       noValues: 'blok statystyk odczytany; zostałyby zapisane tylko atrybuty CGen_',
       empty: 'puste: {count} (brak w bloku statystyk)',
+      wouldMake: 'import utworzyłby dziennik',
+      wouldJoin: 'import połączyłby go z dziennikiem {name}',
+      wouldJoinDiffers:
+        'import połączyłby go z dziennikiem {name}, którego blok statystyk się różni',
       moreTokens: 'Oraz kolejne tokeny: {count}. Zobacz pełny raport.',
       skipped: 'pominięte umiejętności, których karta nie ma: {count}',
       changes: 'aktualizacja zmieniłaby: {count}',
@@ -7708,6 +8011,11 @@ const CreatureGenMod = (() => {
         'Usunięto ustawienia pozostawione przez CreatureGen 1.32. Wygląd kart jest teraz ustawieniem.',
       addedToTurnOrder: 'Dodano do kolejności tur: {count}.',
       importSummary: 'Utworzono lub zaktualizowano: {made}. Nieudane: {failed}.',
+      importSummaryLinked:
+        'Utworzono: {made}. Połączono z istniejącym dziennikiem: {linked}. Nieudane: {failed}.',
+      linked: '(połączono z istniejącym dziennikiem)',
+      linkedDiffers:
+        'Blok statystyk tego tokena różni się od bloku statystyk dziennika, więc nie został użyty. Aby zmienić dziennik, edytuj blok statystyk w jego notatkach MG i zaktualizuj dziennik.',
       updated: '(zaktualizowano)',
       unnamedToken: 'Token bez nazwy',
       legacyDesign:
@@ -7801,6 +8109,8 @@ const CreatureGenMod = (() => {
           'Zaznacz token i wpisz !creaturegen.',
           'Używaj zdolności tokena: Inic, Wytr, Ref, Wola, Ataki, Umiejętn., Czary i Specjalne.',
         ],
+        shared:
+          'Zaznacz kilka tokenów, aby zaimportować je wszystkie naraz. Tokeny tego samego stworzenia mają wspólny dziennik, a każdy zachowuje własne punkty wytrzymałości. Aktualizacja wspólnego dziennika zmienia go dla wszystkich jego tokenów. Sposób współdzielenia dzienników zmienisz w pozycji Tokeny o tej samej nazwie w ustawieniach.',
       },
       statblocks: {
         title: 'Bloki statystyk',
@@ -7847,6 +8157,8 @@ const CreatureGenMod = (() => {
           resize: 'Ustala rozmiar tokena według przestrzeni lub rozmiaru stwora.',
           vision: 'Nadaje tokenowi widzenie, z widzeniem w ciemności według jego zmysłów.',
           defaultToken: 'Zapisuje token jako domyślny token dziennika.',
+          shareJournals:
+            'Czy tokeny tego samego stworzenia mają wspólny dziennik. match: gdy nazwa i blok statystyk się zgadzają. name: jeden dziennik na nazwę; pierwszy dziennik zostaje zachowany, a token z innym blokiem statystyk jest konfigurowany według niego. never: dziennik dla każdego tokena.',
           rollsTo: 'Czy rzuty są szeptane do MG, czy pokazywane wszystkim.',
           cardStyle: 'Pełne karty ataków albo jeden wiersz na atak.',
           critConfirm: 'Rzuca na potwierdzenie przy zagrożeniu krytycznym.',
@@ -7930,6 +8242,7 @@ const CreatureGenMod = (() => {
       resize: 'Dimensionar os tokens à criatura',
       vision: 'Dar visão aos tokens',
       defaultToken: 'Definir o token predefinido',
+      shareJournals: 'Tokens com o mesmo nome',
       rollsTo: 'Os lançamentos vão para',
       cardStyle: 'Cartões de ataque',
       critConfirm: 'Lançar confirmações de crítico',
@@ -7945,6 +8258,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Média (tal como escrito)',
         roll: 'Lançar para cada token',
+      },
+      shareJournals: {
+        match: 'Partilhar se o bloco de estatísticas coincidir',
+        name: 'Um diário por nome',
+        never: 'Um diário para cada token',
       },
       rollsTo: {
         gm: 'O MJ',
@@ -8008,6 +8326,10 @@ const CreatureGenMod = (() => {
       values: '{count} valores',
       noValues: 'bloco de estatísticas lido; só seriam escritos os atributos CGen_',
       empty: '{count} vazios (não constam do bloco de estatísticas)',
+      wouldMake: 'uma importação criaria um diário',
+      wouldJoin: 'uma importação ligaria o token ao diário {name}',
+      wouldJoinDiffers:
+        'uma importação ligaria o token ao diário {name}, cujo bloco de estatísticas é diferente',
       moreTokens: 'E mais {count} tokens: consulte o relatório completo.',
       skipped: '{count} perícias que lhe faltam, deixadas como estão',
       changes: 'uma atualização alteraria {count}',
@@ -8139,6 +8461,11 @@ const CreatureGenMod = (() => {
         'As definições deixadas pelo CreatureGen 1.32 foram removidas. Os estilos de cartão passaram a ser uma definição.',
       addedToTurnOrder: 'Adicionados à ordem de turnos: {count}.',
       importSummary: 'Criados ou atualizados: {made}. Falhados: {failed}.',
+      importSummaryLinked:
+        'Criados: {made}. Ligados a um diário existente: {linked}. Falhados: {failed}.',
+      linked: '(ligado ao diário existente)',
+      linkedDiffers:
+        'O bloco de estatísticas deste token difere do bloco do diário, por isso não foi usado. Para alterar o diário, edite o bloco de estatísticas nas notas do MJ e atualize-o.',
       updated: '(atualizado)',
       unnamedToken: 'Token sem nome',
       legacyDesign:
@@ -8235,6 +8562,8 @@ const CreatureGenMod = (() => {
           'Selecione o token e escreva !creaturegen.',
           'Utilize as ações do token: Inic, Fort, Ref, Von, Ataques, Perícias, Feitiços e Especiais.',
         ],
+        shared:
+          'Selecione vários tokens para os importar todos de uma vez. Os tokens da mesma criatura partilham um único diário, e cada um mantém os seus próprios pontos de vida. Atualizar um diário partilhado altera-o para todos os seus tokens. A definição «Tokens com o mesmo nome» altera a forma como os diários são partilhados.',
       },
       statblocks: {
         title: 'Blocos de estatísticas',
@@ -8281,6 +8610,8 @@ const CreatureGenMod = (() => {
           resize: 'Dimensiona o token de acordo com o espaço ou o tamanho da criatura.',
           vision: 'Dá visão ao token, com visão no escuro de acordo com os seus sentidos.',
           defaultToken: 'Guarda o token como token predefinido do diário.',
+          shareJournals:
+            'Se os tokens da mesma criatura partilham um único diário. match: quando o nome e o bloco de estatísticas coincidem. name: um diário por nome; mantém-se o primeiro diário, e um token com outro bloco de estatísticas é configurado a partir dele. never: um diário para cada token.',
           rollsTo: 'Se os lançamentos são sussurrados ao MJ ou mostrados a todos.',
           cardStyle: 'Cartões de ataque completos, ou uma linha por ataque.',
           critConfirm: 'Lança uma confirmação numa ameaça de crítico.',
@@ -8364,6 +8695,7 @@ const CreatureGenMod = (() => {
       resize: 'Ajustar tokens ao tamanho da criatura',
       vision: 'Dar visão aos tokens',
       defaultToken: 'Definir o token padrão',
+      shareJournals: 'Tokens com o mesmo nome',
       rollsTo: 'Rolagens vão para',
       cardStyle: 'Cartões de ataque',
       critConfirm: 'Rolar confirmações de crítico',
@@ -8379,6 +8711,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Média (como está escrito)',
         roll: 'Rolar para cada token',
+      },
+      shareJournals: {
+        match: 'Compartilhar se o bloco de estatísticas for igual',
+        name: 'Um diário por nome',
+        never: 'Um diário para cada token',
       },
       rollsTo: {
         gm: 'O Mestre',
@@ -8442,6 +8779,10 @@ const CreatureGenMod = (() => {
       values: '{count} valores',
       noValues: 'bloco de estatísticas lido; só os atributos CGen_ seriam gravados',
       empty: '{count} vazios (não estão no bloco de estatísticas)',
+      wouldMake: 'uma importação criaria um diário',
+      wouldJoin: 'uma importação vincularia o token ao diário {name}',
+      wouldJoinDiffers:
+        'uma importação vincularia o token ao diário {name}, cujo bloco de estatísticas é diferente',
       moreTokens: 'E mais {count} tokens: veja o relatório completo.',
       skipped: '{count} perícias que ela não tem, mantidas como estão',
       changes: 'uma atualização mudaria {count}',
@@ -8573,6 +8914,11 @@ const CreatureGenMod = (() => {
         'As configurações deixadas pelo CreatureGen 1.32 foram removidas. Os designs de cartão agora são uma configuração.',
       addedToTurnOrder: 'Adicionados à ordem de turno: {count}.',
       importSummary: 'Criados ou atualizados: {made}. Com falha: {failed}.',
+      importSummaryLinked:
+        'Criados: {made}. Vinculados a um diário existente: {linked}. Com falha: {failed}.',
+      linked: '(vinculado ao diário existente)',
+      linkedDiffers:
+        'O bloco de estatísticas deste token é diferente do bloco do diário, então ele não foi usado. Para mudar o diário, edite o bloco de estatísticas nas notas do Mestre e atualize-o.',
       updated: '(atualizado)',
       unnamedToken: 'Token sem nome',
       legacyDesign:
@@ -8669,6 +9015,8 @@ const CreatureGenMod = (() => {
           'Selecione o token e digite !creaturegen.',
           'Use as ações do token: Inic, Fort, Ref, Von, Ataques, Perícias, Magias e Especiais.',
         ],
+        shared:
+          'Selecione vários tokens para importar todos de uma vez. Os tokens da mesma criatura compartilham um único diário, e cada um mantém seus próprios pontos de vida. Atualizar um diário compartilhado o altera para todos os seus tokens. A configuração “Tokens com o mesmo nome” muda como os diários são compartilhados.',
       },
       statblocks: {
         title: 'Blocos de estatísticas',
@@ -8715,6 +9063,8 @@ const CreatureGenMod = (() => {
           resize: 'Ajusta o tamanho do token pelo espaço ou tamanho da criatura.',
           vision: 'Dá visão ao token, com visão no escuro a partir dos sentidos dele.',
           defaultToken: 'Salva o token como token padrão do diário.',
+          shareJournals:
+            'Se os tokens da mesma criatura compartilham um único diário. match: quando o nome e o bloco de estatísticas são iguais. name: um diário por nome; o primeiro diário é mantido, e um token com outro bloco de estatísticas é configurado a partir dele. never: um diário para cada token.',
           rollsTo: 'Se as rolagens são sussurradas para o Mestre ou mostradas a todos.',
           cardStyle: 'Cartões de ataque completos ou uma linha por ataque.',
           critConfirm: 'Rola uma confirmação numa ameaça de crítico.',
@@ -8798,6 +9148,7 @@ const CreatureGenMod = (() => {
       resize: 'Токены по размеру существа',
       vision: 'Давать токенам зрение',
       defaultToken: 'Задавать токен по умолчанию',
+      shareJournals: 'Токены с одним именем',
       rollsTo: 'Кому видны броски',
       cardStyle: 'Карточки атак',
       critConfirm: 'Бросать подтверждение крита',
@@ -8813,6 +9164,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Среднее (как написано)',
         roll: 'Бросок для каждого токена',
+      },
+      shareJournals: {
+        match: 'Общий, если блок характеристик совпадает',
+        name: 'Один журнал на имя',
+        never: 'Журнал для каждого токена',
       },
       rollsTo: {
         gm: 'Мастеру',
@@ -8875,6 +9231,10 @@ const CreatureGenMod = (() => {
       values: 'значений: {count}',
       noValues: 'блок характеристик прочитан; были бы записаны только атрибуты CGen_',
       empty: 'пустых: {count} (нет в блоке характеристик)',
+      wouldMake: 'импорт создал бы журнал',
+      wouldJoin: 'импорт связал бы его с журналом {name}',
+      wouldJoinDiffers:
+        'импорт связал бы его с журналом {name}, блок характеристик которого отличается',
       moreTokens: 'И ещё токенов: {count}. Смотрите полный отчёт.',
       skipped: 'отсутствующих у существа навыков не тронуто: {count}',
       changes: 'обновление изменило бы: {count}',
@@ -9006,6 +9366,11 @@ const CreatureGenMod = (() => {
         'Настройки, оставшиеся от CreatureGen 1.32, удалены. Оформление карточек теперь задаётся в настройках.',
       addedToTurnOrder: 'Добавлено в порядок ходов: {count}.',
       importSummary: 'Создано или обновлено: {made}. Не удалось: {failed}.',
+      importSummaryLinked:
+        'Создано: {made}. Связано с уже существующим журналом: {linked}. Не удалось: {failed}.',
+      linked: '(связан с уже существующим журналом)',
+      linkedDiffers:
+        'Блок характеристик этого токена отличается от блока характеристик журнала, поэтому он не использован. Чтобы изменить журнал, отредактируйте блок характеристик в его заметках мастера и обновите журнал.',
       updated: '(обновлено)',
       unnamedToken: 'Безымянный токен',
       legacyDesign:
@@ -9098,6 +9463,8 @@ const CreatureGenMod = (() => {
           'Выделите токен и введите !creaturegen.',
           'Используйте способности токена: Иниц, Стойк, Реак, Воля, Атаки, Навыки, Заклинания и Особое.',
         ],
+        shared:
+          'Выделите несколько токенов, чтобы импортировать их все сразу. Токены одного существа используют общий журнал, и у каждого остаются свои хиты. Обновление общего журнала меняет его для всех его токенов. Пункт Токены с одним именем в настройках задаёт, как журналы становятся общими.',
       },
       statblocks: {
         title: 'Блоки характеристик',
@@ -9144,6 +9511,8 @@ const CreatureGenMod = (() => {
           resize: 'Задаёт размер токена по пространству или размеру существа.',
           vision: 'Даёт токену зрение, с тёмным зрением из его чувств.',
           defaultToken: 'Сохраняет токен как токен журнала по умолчанию.',
+          shareJournals:
+            'Используют ли токены одного существа общий журнал. match: когда совпадают имя и блок характеристик. name: один журнал на имя; первый журнал сохраняется, а токен с другим блоком характеристик настраивается по нему. never: журнал для каждого токена.',
           rollsTo: 'Шепчутся ли броски мастеру или показываются всем.',
           cardStyle: 'Полные карточки атак или одна строка на атаку.',
           critConfirm: 'Бросает подтверждение при угрозе крита.',
@@ -9227,6 +9596,7 @@ const CreatureGenMod = (() => {
       resize: 'Ajustar las fichas al tamaño de la criatura',
       vision: 'Dar visión a las fichas',
       defaultToken: 'Fijar la ficha predeterminada',
+      shareJournals: 'Fichas con el mismo nombre',
       rollsTo: 'Las tiradas van a',
       cardStyle: 'Tarjetas de ataque',
       critConfirm: 'Tirar confirmaciones de crítico',
@@ -9242,6 +9612,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Media (como está escrito)',
         roll: 'Tirar para cada ficha',
+      },
+      shareJournals: {
+        match: 'Compartir si el bloque coincide',
+        name: 'Una entrada por nombre',
+        never: 'Una entrada para cada ficha',
       },
       rollsTo: {
         gm: 'El DJ',
@@ -9305,6 +9680,10 @@ const CreatureGenMod = (() => {
       values: '{count} valores',
       noValues: 'bloque de estadísticas leído; solo se escribirían los atributos CGen_',
       empty: '{count} vacíos (no están en el bloque de estadísticas)',
+      wouldMake: 'una importación crearía una entrada del diario',
+      wouldJoin: 'una importación la vincularía a la entrada {name}',
+      wouldJoinDiffers:
+        'una importación la vincularía a la entrada {name}, cuyo bloque de estadísticas es distinto',
       moreTokens: 'Y {count} fichas más: consulta el informe completo.',
       skipped: '{count} habilidades que no tiene, sin tocar',
       changes: 'una actualización cambiaría {count}',
@@ -9436,6 +9815,11 @@ const CreatureGenMod = (() => {
         'Se han eliminado los ajustes que dejó CreatureGen 1.32. Los diseños de tarjeta ahora son un ajuste.',
       addedToTurnOrder: 'Añadidas al orden de turno: {count}.',
       importSummary: 'Creadas o actualizadas: {made}. Fallidas: {failed}.',
+      importSummaryLinked:
+        'Creadas: {made}. Vinculadas a una entrada existente: {linked}. Fallidas: {failed}.',
+      linked: '(vinculada a la entrada existente)',
+      linkedDiffers:
+        'El bloque de estadísticas de esta ficha es distinto del de la entrada del diario, así que no se ha usado. Para cambiar la entrada, edita el bloque de estadísticas en sus notas del DJ y actualízala.',
       updated: '(actualizada)',
       unnamedToken: 'Ficha sin nombre',
       legacyDesign:
@@ -9532,6 +9916,8 @@ const CreatureGenMod = (() => {
           'Selecciona la ficha y escribe !creaturegen.',
           'Usa las acciones de la ficha: Inic, Fort, Ref, Vol, Ataques, Habilidades, Conjuros y Especiales.',
         ],
+        shared:
+          'Selecciona varias fichas para importarlas todas a la vez. Las fichas de una misma criatura comparten una sola entrada del diario, y cada una conserva sus propios puntos de golpe. Actualizar una entrada compartida la cambia para todas sus fichas. El ajuste «Fichas con el mismo nombre» cambia cómo se comparten las entradas.',
       },
       statblocks: {
         title: 'Bloques de estadísticas',
@@ -9578,6 +9964,8 @@ const CreatureGenMod = (() => {
           resize: 'Ajusta la ficha al espacio o al tamaño de la criatura.',
           vision: 'Da visión a la ficha, con visión en la oscuridad según sus sentidos.',
           defaultToken: 'Guarda la ficha como ficha predeterminada de la entrada del diario.',
+          shareJournals:
+            'Si las fichas de una misma criatura comparten una sola entrada del diario. match: cuando el nombre y el bloque de estadísticas coinciden. name: una entrada por nombre; se conserva la primera entrada y una ficha con otro bloque de estadísticas se prepara a partir de ella. never: una entrada para cada ficha.',
           rollsTo: 'Si las tiradas se susurran al DJ o se muestran a todos.',
           cardStyle: 'Tarjetas de ataque completas o una línea por ataque.',
           critConfirm: 'Tira una confirmación ante una amenaza de crítico.',
@@ -9661,6 +10049,7 @@ const CreatureGenMod = (() => {
       resize: 'Anpassa tokens storlek efter varelsen',
       vision: 'Ge tokens syn',
       defaultToken: 'Ange standardtoken',
+      shareJournals: 'Tokens med samma namn',
       rollsTo: 'Slag går till',
       cardStyle: 'Attackkort',
       critConfirm: 'Slå bekräftelse av kritiska träffar',
@@ -9676,6 +10065,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Medel (som skrivet)',
         roll: 'Slå för varje token',
+      },
+      shareJournals: {
+        match: 'Dela när statblocket stämmer',
+        name: 'En journal per namn',
+        never: 'En journal för varje token',
       },
       rollsTo: {
         gm: 'SL',
@@ -9737,6 +10131,10 @@ const CreatureGenMod = (() => {
       values: '{count} värden',
       noValues: 'statblock läst; bara CGen_-attributen skulle skrivas',
       empty: '{count} tomma (inte i statblocket)',
+      wouldMake: 'en import skulle skapa en journal',
+      wouldJoin: 'en import skulle länka den till journalen {name}',
+      wouldJoinDiffers:
+        'en import skulle länka den till journalen {name}, vars statblock skiljer sig',
       moreTokens: 'Och {count} tokens till: se den fullständiga rapporten.',
       skipped: '{count} färdigheter som arket saknar lämnas orörda',
       changes: 'en uppdatering skulle ändra {count}',
@@ -9868,6 +10266,11 @@ const CreatureGenMod = (() => {
         'Inställningar som CreatureGen 1.32 lämnat kvar togs bort. Kortdesign är nu en inställning.',
       addedToTurnOrder: 'Tillagda i turordningen: {count}.',
       importSummary: 'Skapade eller uppdaterade: {made}. Misslyckade: {failed}.',
+      importSummaryLinked:
+        'Skapade: {made}. Länkade till en befintlig journal: {linked}. Misslyckade: {failed}.',
+      linked: '(länkad till den befintliga journalen)',
+      linkedDiffers:
+        'Den här tokens statblock skiljer sig från journalens, så det användes inte. Om du vill ändra journalen redigerar du statblocket i dess SL-anteckningar och uppdaterar den.',
       updated: '(uppdaterad)',
       unnamedToken: 'Namnlös token',
       legacyDesign:
@@ -9961,6 +10364,8 @@ const CreatureGenMod = (() => {
           'Markera token och skriv !creaturegen.',
           'Använd tokens förmågor: Init, Tål, Ref, Vilja, Attacker, Färdigheter, Besvärjelser och Särskilt.',
         ],
+        shared:
+          'Markera flera tokens för att importera alla på en gång. Tokens för samma varelse delar en journal, och varje token behåller sina egna kroppspoäng. Att uppdatera en delad journal ändrar den för alla dess tokens. Inställningen Tokens med samma namn styr hur journaler delas.',
       },
       statblocks: {
         title: 'Statblock',
@@ -10007,6 +10412,8 @@ const CreatureGenMod = (() => {
           resize: 'Anpassar tokens storlek efter varelsens utrymme eller storlek.',
           vision: 'Ger token syn, med mörkersyn från dess sinnen.',
           defaultToken: 'Sparar token som journalens standardtoken.',
+          shareJournals:
+            'Om tokens för samma varelse delar en journal. match: när namnet och statblocket stämmer. name: en journal per namn; den första journalen behålls, och en token med ett annat statblock ställs in utifrån den. never: en journal för varje token.',
           rollsTo: 'Om slag viskas till SL eller visas för alla.',
           cardStyle: 'Fullständiga attackkort eller en rad per attack.',
           critConfirm: 'Slår en bekräftelse vid hot om kritisk träff.',
@@ -10090,6 +10497,7 @@ const CreatureGenMod = (() => {
       resize: 'Token’ları yaratığa göre boyutlandır',
       vision: 'Token’lara görüş ver',
       defaultToken: 'Varsayılan token’ı ayarla',
+      shareJournals: 'Aynı adlı token’lar',
       rollsTo: 'Zarlar kime gider',
       cardStyle: 'Saldırı kartları',
       critConfirm: 'Kritik doğrulama zarı at',
@@ -10105,6 +10513,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Ortalama (yazıldığı gibi)',
         roll: 'Her token için zar at',
+      },
+      shareJournals: {
+        match: 'İstatistik bloğu eşleşirse paylaş',
+        name: 'Her ad için bir günlük kaydı',
+        never: 'Her token için bir günlük kaydı',
       },
       rollsTo: {
         gm: 'GM',
@@ -10168,6 +10581,10 @@ const CreatureGenMod = (() => {
       values: '{count} değer',
       noValues: 'istatistik bloğu okundu; yalnızca CGen_ öznitelikleri yazılırdı',
       empty: '{count} boş (istatistik bloğunda yok)',
+      wouldMake: 'bir içe aktarma bir günlük kaydı oluştururdu',
+      wouldJoin: 'bir içe aktarma onu {name} günlük kaydına bağlardı',
+      wouldJoinDiffers:
+        'bir içe aktarma onu istatistik bloğu farklı olan {name} günlük kaydına bağlardı',
       moreTokens: 'Ve {count} token daha: tam rapora bakın.',
       skipped: 'sayfada olmayan {count} beceri olduğu gibi bırakıldı',
       changes: 'bir güncelleme {count} değeri değiştirirdi',
@@ -10299,6 +10716,11 @@ const CreatureGenMod = (() => {
         'CreatureGen 1.32’den kalan ayarlar kaldırıldı. Kart tasarımları artık bir ayardır.',
       addedToTurnOrder: 'Sıra düzenine eklendi: {count}.',
       importSummary: 'Oluşturulan veya güncellenen: {made}. Başarısız: {failed}.',
+      importSummaryLinked:
+        'Oluşturulan: {made}. Var olan bir günlük kaydına bağlanan: {linked}. Başarısız: {failed}.',
+      linked: '(var olan günlük kaydına bağlandı)',
+      linkedDiffers:
+        'Bu token’ın istatistik bloğu günlük kaydınınkinden farklı, bu yüzden kullanılmadı. Günlük kaydını değiştirmek için GM notlarındaki istatistik bloğunu düzenleyin ve kaydı güncelleyin.',
       updated: '(güncellendi)',
       unnamedToken: 'Adsız token',
       legacyDesign:
@@ -10392,6 +10814,8 @@ const CreatureGenMod = (() => {
           'Token’ı seçin ve !creaturegen yazın.',
           'Token’ın yeteneklerini kullanın: İnis, Day, Ref, İrade, Saldırılar, Beceriler, Büyüler ve Özel.',
         ],
+        shared:
+          'Hepsini bir kerede içe aktarmak için birkaç token seçin. Aynı yaratığın token’ları tek bir günlük kaydını paylaşır ve her biri kendi can puanını korur. Paylaşılan bir günlük kaydını güncellemek onu tüm token’ları için değiştirir. Ayarlardaki “Aynı adlı token’lar” günlük kayıtlarının nasıl paylaşılacağını belirler.',
       },
       statblocks: {
         title: 'İstatistik blokları',
@@ -10438,6 +10862,8 @@ const CreatureGenMod = (() => {
           resize: 'Token’ı yaratığın alanına veya boyutuna göre boyutlandırır.',
           vision: 'Token’a duyularından gelen karanlık görüşle birlikte görüş verir.',
           defaultToken: 'Token’ı günlük kaydının varsayılan token’ı olarak kaydeder.',
+          shareJournals:
+            'Aynı yaratığın token’larının tek bir günlük kaydını paylaşıp paylaşmayacağı. match: ad ve istatistik bloğu eşleştiğinde. name: her ad için bir günlük kaydı; ilk günlük kaydı korunur ve istatistik bloğu farklı olan bir token ondan ayarlanır. never: her token için bir günlük kaydı.',
           rollsTo: 'Zarların GM’e fısıldanması ya da herkese gösterilmesi.',
           cardStyle: 'Tam saldırı kartları ya da saldırı başına tek satır.',
           critConfirm: 'Kritik tehditte doğrulama zarı atar.',
@@ -10520,6 +10946,7 @@ const CreatureGenMod = (() => {
       resize: 'Розмір токенів за істотою',
       vision: 'Дати токенам зір',
       defaultToken: 'Задати типовий токен',
+      shareJournals: 'Токени з однаковим іменем',
       rollsTo: 'Кидки бачить',
       cardStyle: 'Картки атак',
       critConfirm: 'Кидати підтвердження критів',
@@ -10535,6 +10962,11 @@ const CreatureGenMod = (() => {
       hitPoints: {
         average: 'Середнє (як написано)',
         roll: 'Кидок для кожного токена',
+      },
+      shareJournals: {
+        match: 'Спільний, якщо статблок збігається',
+        name: 'Один журнал на імʼя',
+        never: 'Журнал для кожного токена',
       },
       rollsTo: {
         gm: 'ГМ',
@@ -10597,6 +11029,9 @@ const CreatureGenMod = (() => {
       values: 'значень: {count}',
       noValues: 'статблок прочитано; записано було б лише атрибути CGen_',
       empty: 'порожніх: {count} (немає в статблоці)',
+      wouldMake: 'імпорт створив би журнал',
+      wouldJoin: 'імпорт повʼязав би його з журналом {name}',
+      wouldJoinDiffers: 'імпорт повʼязав би його з журналом {name}, статблок якого відрізняється',
       moreTokens: 'І ще токенів: {count}. Дивіться повний звіт.',
       skipped: 'навичок, яких бракує аркушу, не зачеплено: {count}',
       changes: 'оновлення змінило б: {count}',
@@ -10728,6 +11163,11 @@ const CreatureGenMod = (() => {
         'Налаштування, залишені CreatureGen 1.32, видалено. Дизайн карток тепер є налаштуванням.',
       addedToTurnOrder: 'Додано до порядку ходів: {count}.',
       importSummary: 'Створено або оновлено: {made}. Не вдалося: {failed}.',
+      importSummaryLinked:
+        'Створено: {made}. Повʼязано з наявним журналом: {linked}. Не вдалося: {failed}.',
+      linked: '(повʼязано з наявним журналом)',
+      linkedDiffers:
+        'Статблок цього токена відрізняється від статблока журналу, тому його не використано. Щоб змінити журнал, відредагуйте статблок у його нотатках ГМ і оновіть журнал.',
       updated: '(оновлено)',
       unnamedToken: 'Токен без імені',
       legacyDesign:
@@ -10819,6 +11259,8 @@ const CreatureGenMod = (() => {
           'Виберіть токен і введіть !creaturegen.',
           'Користуйтеся здібностями токена: Ініц, Стійк, Реак, Воля, Атаки, Навички, Закляття та Особливе.',
         ],
+        shared:
+          'Виберіть кілька токенів, щоб імпортувати їх усі разом. Токени однієї істоти мають спільний журнал, і кожен зберігає власні очки здоровʼя. Оновлення спільного журналу змінює його для всіх його токенів. Пункт «Токени з однаковим іменем» у налаштуваннях змінює, як журнали стають спільними.',
       },
       statblocks: {
         title: 'Статблоки',
@@ -10865,6 +11307,8 @@ const CreatureGenMod = (() => {
           resize: 'Задає розмір токена за простором або розміром істоти.',
           vision: 'Дає токену зір, з темним зором з його чуттів.',
           defaultToken: 'Зберігає токен як типовий токен журналу.',
+          shareJournals:
+            'Чи мають токени однієї істоти спільний журнал. match: коли збігаються імʼя і статблок. name: один журнал на імʼя; перший журнал зберігається, а токен з іншим статблоком налаштовується за ним. never: журнал для кожного токена.',
           rollsTo: 'Чи кидки шепочуться ГМ, чи показуються всім.',
           cardStyle: 'Повні картки атак або один рядок на атаку.',
           critConfirm: 'Кидає підтвердження при загрозі криту.',
@@ -14637,7 +15081,8 @@ treasure = other_items_treasure`;
 
   // Importing statblocks: from tokens' GM notes, from a handout, and rebuilding
   // a journal from its edited statblock (--update). Several tokens are done one
-  // at a time, and one bad statblock does not stop the rest.
+  // at a time, and one bad statblock does not stop the rest. Tokens for the
+  // same creature share one journal, as the shareJournals setting says.
 
   // A library image Roll20 lets a Mod use as an avatar.
   const LIBRARY_IMAGE = /^https:\/\/(?:s3\.amazonaws\.com\/)?files\.d20\.io\/images\//i;
@@ -14712,7 +15157,7 @@ treasure = other_items_treasure`;
    * Makes a journal from one token's GM notes and sets the token up.
    *
    * @param {object} token Roll20 graphic.
-   * @param {object} options {name, playerId, profile, lang}.
+   * @param {object} options {name, playerId, profile, lang, known}.
    * @returns {Promise<object>} Result.
    */
   async function importToken(token, options) {
@@ -14725,16 +15170,109 @@ treasure = other_items_treasure`;
   }
 
   /**
-   * Makes a journal from a parsed creature, and sets a token up when one is given.
+   * Turns statblock lines into one string, to compare two statblocks.
+   *
+   * @param {string[]} lines Statblock lines.
+   * @returns {string} Key.
+   */
+  function linesKey(lines) {
+    return lines.join('\n');
+  }
+
+  /**
+   * Finds the journal a new token for this creature should share, as the
+   * shareJournals setting says. Only journals CreatureGen 2 made for the same
+   * player, and not archived, are shared; the oldest comes first.
+   *
+   * @param {string} name The creature's name (or the name chosen with --name).
+   * @param {string[]} lines The token's statblock lines.
+   * @param {{playerId?: string, mode: string, known?: Map<string, string>}} options Player, setting value, and the statblocks already read in this run (journal ID to key).
+   * @returns {Promise<{character: object, differs: boolean}|null>} The journal, and whether its statblock differs from the token's; null for a new journal.
+   */
+  async function findSharedJournal(name, lines, options) {
+    if (options.mode === 'never') {
+      return null;
+    }
+    const wanted = toText(name).trim().toLowerCase();
+    if (!wanted) {
+      return null;
+    }
+    const player = toText(options.playerId);
+    const key = linesKey(lines);
+    const candidates = findObjs({ _type: 'character' }).filter(
+      (c) =>
+        toText(c.get('name')).trim().toLowerCase() === wanted &&
+        toText(c.get('controlledby')) === player &&
+        !c.get('archived') &&
+        isCreatureGenCharacter(c.id) &&
+        storedCreature(c.id)
+    );
+    for (const character of candidates) {
+      let theirs = options.known?.get(character.id);
+      if (theirs === undefined) {
+        theirs = linesKey(readStatblock(await readField(character, 'gmnotes')).lines);
+        options.known?.set(character.id, theirs);
+      }
+      const differs = theirs !== key;
+      if (options.mode === 'name' || !differs) {
+        return { character, differs };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Sets a token up for a journal it shares: from the journal's creature, with
+   * its own hit points. The journal and its default token are left alone.
+   *
+   * @param {object} character Roll20 character.
+   * @param {object} token Roll20 graphic, or null.
+   * @param {object} settings Mod settings.
+   * @param {string} [playerId] The player it is for.
+   * @returns {void}
+   */
+  function joinJournal(character, token, settings, playerId) {
+    if (!token) {
+      return;
+    }
+    const creature = { ...storedCreature(character.id), name: character.get('name') };
+    setUpToken(token, creature, settings, {
+      charId: character.id,
+      hp: hitPointsFor(creature, settings),
+    });
+    if (playerId) {
+      token.set('controlledby', playerId);
+    }
+  }
+
+  /**
+   * Makes a journal from a parsed creature, or finds the journal it shares,
+   * and sets a token up when one is given.
    *
    * @param {object} creature Parsed creature.
    * @param {string[]} lines Statblock lines.
-   * @param {object} options {name, playerId, profile, lang}.
+   * @param {object} options {name, playerId, profile, lang, known}.
    * @param {object} [token] Roll20 graphic.
-   * @returns {object} Result.
+   * @returns {Promise<object>} Result.
    */
-  function makeCreature(creature, lines, options, token) {
+  async function makeCreature(creature, lines, options, token) {
     const settings = getSettings();
+    const shared = await findSharedJournal(options.name || creature.name, lines, {
+      playerId: options.playerId,
+      mode: settings.shareJournals,
+      known: options.known,
+    });
+    if (shared) {
+      joinJournal(shared.character, token, settings, options.playerId);
+      return {
+        ok: true,
+        label: shared.character.get('name'),
+        charId: shared.character.id,
+        warnings: [],
+        linked: true,
+        differs: shared.differs,
+      };
+    }
     const hp = hitPointsFor(creature, settings);
     const img = token ? toText(token.get('imgsrc')) : '';
     const character = createCharacter(creature, lines, {
@@ -14745,6 +15283,7 @@ treasure = other_items_treasure`;
       lang: options.lang,
       profile: options.profile,
     });
+    options.known?.set(character.id, linesKey(lines));
     if (token) {
       setUpToken(token, { ...creature, name: character.get('name') }, settings, {
         charId: character.id,
@@ -14837,9 +15376,16 @@ treasure = other_items_treasure`;
     for (const r of results) {
       if (r.ok) {
         const link = `<a href="http://journal.roll20.net/character/${escapeHtml(r.charId)}" style="color:${COLOR_ON}">${escapeHtml(r.label)}</a>`;
-        body.push(
-          `<div>✔ ${link}${r.updated ? ` ${escapeHtml(t('messages.updated', lang))}` : ''}</div>`
-        );
+        let note = '';
+        if (r.updated) {
+          note = ` ${escapeHtml(t('messages.updated', lang))}`;
+        } else if (r.linked) {
+          note = ` ${escapeHtml(t('messages.linked', lang))}`;
+        }
+        body.push(`<div>✔ ${link}${note}</div>`);
+        if (r.differs) {
+          body.push(noteLine(t('messages.linkedDiffers', lang)));
+        }
         for (const w of r.warnings || []) {
           body.push(noteLine(warningText(w, lang)));
         }
@@ -14849,9 +15395,17 @@ treasure = other_items_treasure`;
         );
       }
     }
-    const made = results.filter((r) => r.ok).length;
+    const done = results.filter((r) => r.ok).length;
+    const linked = results.filter((r) => r.linked).length;
+    const failed = results.length - done;
     body.push(buildDivider());
-    body.push(noteLine(t('messages.importSummary', lang, { made, failed: results.length - made })));
+    body.push(
+      noteLine(
+        linked
+          ? t('messages.importSummaryLinked', lang, { made: done - linked, linked, failed })
+          : t('messages.importSummary', lang, { made: done, failed })
+      )
+    );
     const target = whisperTarget(playerId);
     sendChat(
       SCRIPT_NAME,
@@ -14899,8 +15453,9 @@ treasure = other_items_treasure`;
   async function importTokens(playerId, tokens, options = {}) {
     const lang = getLang();
     const profile = await profileFor(playerId, lang);
+    const known = new Map();
     const results = await runQueue(tokens, (token) =>
-      importToken(token, { ...options, profile: profile.map, lang })
+      importToken(token, { ...options, profile: profile.map, lang, known })
     );
     report(playerId, results, lang, profile.notes);
     return results;
@@ -14959,7 +15514,7 @@ treasure = other_items_treasure`;
       return makeCreature(
         creature,
         lines,
-        { ...options, profile: profile.map, lang },
+        { ...options, profile: profile.map, lang, known: new Map() },
         tokens.length === 1 ? tokens[0] : null
       );
     });
@@ -15182,16 +15737,45 @@ treasure = other_items_treasure`;
   }
 
   /**
+   * Says whether importing a token would make a journal or join one, as the
+   * shareJournals setting says.
+   *
+   * @param {string} name The creature's name.
+   * @param {string[]} lines The token's statblock lines.
+   * @param {{mode: string, known: Map<string, string>, planned: Map<string, string>}} run The setting, the statblocks read, and the journals the tokens before would make.
+   * @param {string} lang Locale.
+   * @returns {Promise<string>} The text for the token's line.
+   */
+  async function journalPlan(name, lines, run, lang) {
+    const shared = await findSharedJournal(name, lines, { mode: run.mode, known: run.known });
+    if (shared) {
+      return t(shared.differs ? 'check.wouldJoinDiffers' : 'check.wouldJoin', lang, {
+        name: toText(shared.character.get('name')),
+      });
+    }
+    const wanted = toText(name).trim().toLowerCase();
+    const key = lines.join('\n');
+    const before = run.planned.get(wanted);
+    if (run.mode !== 'never' && before !== undefined && (run.mode === 'name' || before === key)) {
+      return t(before === key ? 'check.wouldJoin' : 'check.wouldJoinDiffers', lang, { name });
+    }
+    if (run.mode === 'never' || before === undefined) {
+      run.planned.set(wanted, key);
+    }
+    return t('check.wouldMake', lang);
+  }
+
+  /**
    * Reads the statblock a token would import: its journal's (when CreatureGen
    * made it) or its own GM notes.
    *
    * @param {object} token Roll20 graphic.
-   * @returns {Promise<{creature: object|null, charId: string|null, label: string}>} The creature, its journal, and a name.
+   * @returns {Promise<{creature: object|null, lines: string[], charId: string|null, label: string}>} The creature, its statblock lines, its journal, and a name.
    */
   async function tokenCreature(token) {
     const character = getObj('character', toText(token.get('represents')));
     const charId = character && isCreatureGenCharacter(character.id) ? character.id : null;
-    let read = { creature: null };
+    let read = { creature: null, lines: [] };
     if (charId) {
       read = readStatblock(await readField(character, 'gmnotes'));
     }
@@ -15200,7 +15784,7 @@ treasure = other_items_treasure`;
     }
     const label =
       toText(character?.get('name')) || toText(token.get('name')) || read.creature?.name || '?';
-    return { creature: read.creature, charId, label };
+    return { creature: read.creature, lines: read.lines, charId, label };
   }
 
   /**
@@ -15402,8 +15986,13 @@ treasure = other_items_treasure`;
     const runs = [];
     // One entry per token: its name, and the short facts about it.
     const tokenLines = [];
+    // Statblocks read so far, and the journals an import of the tokens before
+    // this one would make (name to statblock), so a batch is shown as it runs.
+    const known = new Map();
+    const planned = new Map();
+    const mode = getSettings().shareJournals;
     for (const token of tokens) {
-      const { creature, charId, label } = await tokenCreature(token);
+      const { creature, lines, charId, label } = await tokenCreature(token);
       if (!creature) {
         runs.push({ label, error: t('errors.noStatblock', lang) });
         warn.push(`${label}: ${t('errors.noStatblock', lang)}`);
@@ -15425,6 +16014,8 @@ treasure = other_items_treasure`;
       }
       if (charId) {
         bits.push(t('check.changes', lang, { count: run.changes }));
+      } else {
+        bits.push(await journalPlan(creature.name, lines, { mode, known, planned }, lang));
       }
       tokenLines.push({ label, text: bits.join(' · ') });
     }
@@ -15577,6 +16168,7 @@ treasure = other_items_treasure`;
     ${p(h('intro'))}
     ${h2('quickStart.title')}
     ${list(raw('quickStart.steps'), true)}
+    ${p(h('quickStart.shared'))}
     ${h2('statblocks.title')}
     ${list(raw('statblocks.items'))}
     ${h2('commands.title')}
@@ -15704,6 +16296,7 @@ skip npc_dr</pre>
         'resize',
         'vision',
         'defaultToken',
+        'shareJournals',
       ],
     ],
     ['cards', ['rollsTo', 'cardStyle', 'critConfirm', 'links']],
