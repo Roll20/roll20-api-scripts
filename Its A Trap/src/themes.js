@@ -487,6 +487,7 @@ export class D20TrapTheme extends TrapTheme {
   /** @inheritdoc */
   getThemeProperties(trapToken) {
     const e = new TrapEffect(trapToken).json;
+    const hiddenNote = e.hideSave ? ' (hide results)' : '';
     return [
       {
         id: 'attack',
@@ -511,9 +512,7 @@ export class D20TrapTheme extends TrapTheme {
         id: 'save',
         name: 'Saving Throw',
         desc: "The trap's saving throw.",
-        value: e.save
-          ? `${e.save} save DC ${e.saveDC}${e.hideSave ? ' (hide results)' : ''}`
-          : 'none',
+        value: e.save ? `${e.save} save DC ${e.saveDC}${hiddenNote}` : 'none',
         properties: [
           {
             id: 'save',

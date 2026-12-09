@@ -152,7 +152,7 @@ export function normaliseSetting(key, raw) {
     return /^#[0-9a-f]{6}$/i.test(text) ? text.toLowerCase() : undefined;
   }
   const text = toText(raw);
-  return text ? text : undefined;
+  return text || undefined;
 }
 
 /**

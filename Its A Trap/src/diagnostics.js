@@ -18,7 +18,8 @@ const REPEAT_MS = 5000;
  * @param {Error} [err] The error, logged with its stack.
  * @returns {void}
  */
-export function diagnose(key, vars = {}, err) {
+export function diagnose(key, vars, err) {
+  const values = vars ?? {};
   let lang = 'en-US';
   let quiet = false;
   try {
@@ -27,8 +28,9 @@ export function diagnose(key, vars = {}, err) {
   } catch {
     // State not ready yet.
   }
-  const text = t(key, lang, vars);
-  log(`${SCRIPT_NAME}: ${t(key, 'en-US', vars)}${err?.stack ? `\n${err.stack}` : ''}`);
+  const text = t(key, lang, values);
+  const stack = err?.stack ? `\n${err.stack}` : '';
+  log(`${SCRIPT_NAME}: ${t(key, 'en-US', values)}${stack}`);
   if (quiet) {
     return;
   }

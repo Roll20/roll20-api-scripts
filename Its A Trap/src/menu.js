@@ -56,7 +56,7 @@ export const COMMAND_LIST = [
  */
 export function gmPageId(playerId) {
   const player = playerId ? getObj('player', playerId) : null;
-  return (player && player.get('_lastpage')) || Campaign().get('playerpageid');
+  return player?.get('_lastpage') || Campaign().get('playerpageid');
 }
 
 /**

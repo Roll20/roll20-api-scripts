@@ -115,7 +115,7 @@ export function describeShape(path) {
       return { kind: shape, closed: true, points: points.length };
     }
     const first = points[0];
-    const last = points[points.length - 1];
+    const last = points.at(-1);
     const joined =
       points.length > 2 && first && last && Math.hypot(first[0] - last[0], first[1] - last[1]) < 1;
     // Roll20 closes a filled polygon on the table even when the last point is
@@ -135,7 +135,7 @@ export function describeShape(path) {
   }
   const hasZ = raw.some((tuple) => Array.isArray(tuple) && tuple[0] === 'Z');
   const first = segments[0]?.[0];
-  const last = segments[segments.length - 1]?.[1];
+  const last = segments.at(-1)?.[1];
   const joined = !!first && !!last && Math.hypot(first[0] - last[0], first[1] - last[1]) < 1;
   return {
     kind: 'path',
@@ -273,7 +273,7 @@ export function tokenInArea(token, path) {
   }
   const ring = [...segments];
   const first = segments[0][0];
-  const last = segments[segments.length - 1][1];
+  const last = segments.at(-1)[1];
   if (isFilled(path) && Math.hypot(first[0] - last[0], first[1] - last[1]) >= 1) {
     ring.push([last, first]);
   }

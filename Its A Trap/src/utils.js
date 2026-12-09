@@ -131,7 +131,7 @@ export function toNumber(raw) {
     return Number.isFinite(raw) ? raw : null;
   }
   const text = toText(raw);
-  if (text === '' || !/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(text)) {
+  if (text === '' || !/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(text)) {
     return null;
   }
   return Number(text);
@@ -253,6 +253,42 @@ export function cloneJson(value) {
   return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 }
 
+const IMAGE_SIZES = ['thumb', 'med', 'original', 'max'];
+
+/**
+ * Splits an image URL around its last size word after "/images/", as
+ * "…/images/…<size>…[?query]". The part after the size holds at most one
+ * "?", which starts a query of at least one character.
+ *
+ * @param {string} text URL.
+ * @returns {{before: string, after: string, query: string}|null} Parts, or null.
+ */
+function splitImageUrl(text) {
+  const images = text.indexOf('/images/');
+  if (images === -1) {
+    return null;
+  }
+  const from = images + '/images/'.length;
+  const found = [];
+  for (const size of IMAGE_SIZES) {
+    for (let at = text.indexOf(size, from); at !== -1; at = text.indexOf(size, at + 1)) {
+      found.push({ at, size });
+    }
+  }
+  found.sort((a, b) => b.at - a.at);
+  for (const { at, size } of found) {
+    const rest = text.slice(at + size.length);
+    const q = rest.indexOf('?');
+    if (q === -1) {
+      return { before: text.slice(0, at), after: rest, query: '' };
+    }
+    if (q < rest.length - 1 && !rest.includes('?', q + 1)) {
+      return { before: text.slice(0, at), after: rest.slice(0, q), query: rest.slice(q) };
+    }
+  }
+  return null;
+}
+
 /**
  * Turns an image URL into one the API may set on a token: Roll20's own file
  * store, at the "thumb" size. Marketplace images cannot be set by Mods.
@@ -267,9 +303,10 @@ export function cleanImgsrc(src) {
   } catch {
     // Keep the text as it is.
   }
-  const parts = text.match(/(.*\/images\/.*)(thumb|med|original|max)([^?]*)(\?[^?]+)?$/);
+  const parts = splitImageUrl(text);
   if (!parts) {
     return null;
   }
-  return `${parts[1]}thumb${parts[3]}${parts[4] || `?${Math.round(Math.random() * 9999999)}`}`;
+  const query = parts.query || `?${Math.round(Math.random() * 9999999)}`;
+  return `${parts.before}thumb${parts.after}${query}`;
 }

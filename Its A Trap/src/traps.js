@@ -73,10 +73,10 @@ export function findTrap(idOrName, pageId) {
   if (byId) {
     return byId;
   }
-  const named = findObjs({ _type: 'graphic', name: idOrName }).filter(
+  const named = findObjs({ _type: 'graphic', name: idOrName }).find(
     (g) => isTrap(g) && (!pageId || g.get('_pageid') === pageId)
   );
-  return named[0] || null;
+  return named || null;
 }
 
 /**

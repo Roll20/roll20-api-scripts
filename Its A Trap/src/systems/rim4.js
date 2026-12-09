@@ -83,6 +83,57 @@ function rollSkillCheck(character, skillName) {
 }
 
 /**
+ * Adds the hit or miss row.
+ * @param {HtmlBuilder} content
+ * @param {object} effectResult
+ */
+function appendHitOrMiss(content, effectResult) {
+  if (effectResult.trapHit) {
+    let row = content.append('.paddedRow');
+    row.append('span.hit', 'HIT! ');
+    if (effectResult.damage) row.append('span', 'Damage: [[' + effectResult.damage + ']]');
+    else
+      row.append('span', effectResult.character.get('name') + " falls prey to the trap's effects!");
+  } else {
+    let row = content.append('.paddedRow');
+    row.append('span.miss', 'MISS! ');
+    if (effectResult.damage && effectResult.missHalf)
+      row.append('span', 'Half damage: [[floor((' + effectResult.damage + ')/2)]].');
+  }
+}
+
+/**
+ * Rolls the victim's skill check, or the skill's attribute when the
+ * character has no such skill, and records whether the trap hit.
+ * @param {Character} character
+ * @param {object} effectResult
+ * @return {Promise<object>} The effect results.
+ */
+function rollTrapCheck(character, effectResult) {
+  let attr = findObjs({
+    _type: 'attribute',
+    _characterid: character.get('_id'),
+    name: effectResult.skill.attr,
+  })[0].get('current');
+
+  return rollSkillCheck(character, effectResult.skill.name)
+    .then(([skillRoll, expr]) => {
+      if (skillRoll) {
+        return [skillRoll, expr];
+      }
+      // default to primary attribute.
+      let rollExpr = '2d6 + ' + attr + ' [' + effectResult.skill.attr + ']';
+      return CharSheetUtils.rollAsync(rollExpr).then((attrRoll) => [attrRoll, rollExpr]);
+    })
+    .then(([checkRoll, rollExpr]) => {
+      effectResult.skill.roll = checkRoll;
+      effectResult.skill.rollExpr = rollExpr;
+      effectResult.trapHit = checkRoll.total < effectResult.skill.dif;
+      return effectResult;
+    });
+}
+
+/**
  * Installs the theme.
  *
  * @param {object} env It's a Trap!'s `on`, API and One-Click options.
@@ -162,60 +213,6 @@ export default function install({ on, ItsATrap, globalconfig }) {
     content.append('.paddedRow', trap.get('name'));
 
     ItsATrap.noticeTrap(trap, htmlTable(content, '#000').toString(THEME_CSS));
-  }
-
-  /**
-   * Adds the hit or miss row.
-   * @param {HtmlBuilder} content
-   * @param {object} effectResult
-   */
-  function appendHitOrMiss(content, effectResult) {
-    if (effectResult.trapHit) {
-      let row = content.append('.paddedRow');
-      row.append('span.hit', 'HIT! ');
-      if (effectResult.damage) row.append('span', 'Damage: [[' + effectResult.damage + ']]');
-      else
-        row.append(
-          'span',
-          effectResult.character.get('name') + " falls prey to the trap's effects!"
-        );
-    } else {
-      let row = content.append('.paddedRow');
-      row.append('span.miss', 'MISS! ');
-      if (effectResult.damage && effectResult.missHalf)
-        row.append('span', 'Half damage: [[floor((' + effectResult.damage + ')/2)]].');
-    }
-  }
-
-  /**
-   * Rolls the victim's skill check, or the skill's attribute when the
-   * character has no such skill, and records whether the trap hit.
-   * @param {Character} character
-   * @param {object} effectResult
-   * @return {Promise<object>} The effect results.
-   */
-  function rollTrapCheck(character, effectResult) {
-    let attr = findObjs({
-      _type: 'attribute',
-      _characterid: character.get('_id'),
-      name: effectResult.skill.attr,
-    })[0].get('current');
-
-    return rollSkillCheck(character, effectResult.skill.name)
-      .then(([skillRoll, expr]) => {
-        if (skillRoll) {
-          return [skillRoll, expr];
-        }
-        // default to primary attribute.
-        let rollExpr = '2d6 + ' + attr + ' [' + effectResult.skill.attr + ']';
-        return CharSheetUtils.rollAsync(rollExpr).then((attrRoll) => [attrRoll, rollExpr]);
-      })
-      .then(([checkRoll, rollExpr]) => {
-        effectResult.skill.roll = checkRoll;
-        effectResult.skill.rollExpr = rollExpr;
-        effectResult.trapHit = checkRoll.total < effectResult.skill.dif;
-        return effectResult;
-      });
   }
 
   /**

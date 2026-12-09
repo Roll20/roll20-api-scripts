@@ -32,6 +32,19 @@ function stripTags(text) {
 }
 
 /**
+ * Undoes JavaScript's old escape() (%XX and %uXXXX), which some 3.x notes
+ * were stored with, without the deprecated unescape().
+ *
+ * @param {string} text Text.
+ * @returns {string} Unescaped text.
+ */
+function unescapeLegacy(text) {
+  return String(text).replaceAll(/%u([0-9a-f]{4})|%([0-9a-f]{2})/gi, (match, wide, narrow) =>
+    String.fromCodePoint(Number.parseInt(wide || narrow, 16))
+  );
+}
+
+/**
  * Returns the forms the notes may be stored in, most likely first.
  *
  * @param {string} notes Raw GM notes.
@@ -52,12 +65,12 @@ function candidates(notes) {
     // Not URI-encoded.
   }
   try {
-    add(unescape(notes));
+    add(unescapeLegacy(notes));
   } catch {
     // Not escaped.
   }
   // Some editors turn straight quotes into curly ones.
-  for (const text of [...out]) {
+  for (const text of out.slice()) {
     if (/[“”]/.test(text)) {
       add(text.replaceAll(/[“”]/g, '"'));
     }

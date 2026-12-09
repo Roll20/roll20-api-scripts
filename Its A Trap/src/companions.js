@@ -128,7 +128,7 @@ export function applyCondition(trap, condition, target, activation) {
       reference: `ItsATrap:${activation.id}`,
       origin: 'ItsATrap',
     });
-    if (result && result.ok === false) {
+    if (result?.ok === false) {
       diagnose('diagnostics.companionFailed', {
         mod: 'Condition Tracker',
         error: toText(result.error) || toText(condition.name),

@@ -44,7 +44,7 @@ function option(raw) {
  * @returns {string} Query text.
  */
 export function query(prompt, options, defaultText = '') {
-  if (options && options.length) {
+  if (options?.length) {
     return `?{${escapeForQuery(prompt)}|${options.map(option).join('|')}}`;
   }
   return `?{${escapeForQuery(prompt)}|${escapeForQuery(String(defaultText ?? ''))}}`;

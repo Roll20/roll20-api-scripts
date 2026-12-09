@@ -40,7 +40,7 @@ export function addListener(name, fn) {
  */
 export function emit(name, event) {
   const frozen = Object.freeze(JSON.parse(JSON.stringify(event)));
-  for (const fn of [...listeners[name]]) {
+  for (const fn of listeners[name].slice()) {
     try {
       fn(frozen);
     } catch (err) {
