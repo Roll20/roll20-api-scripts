@@ -626,5 +626,8 @@ test('the handouts get the Customizable-Roll-Listener journal icon, also handout
   assert.ok(handouts.length >= 2);
   for (const handout of handouts) {
     assert.equal(handout.get('avatar'), icon, handout.get('name'));
+    // The icon shows once, as the avatar, not again in the notes.
+    assert.ok(handout.attrs.notes, handout.get('name'));
+    assert.ok(!handout.attrs.notes.includes('506991606'), handout.get('name'));
   }
 });
