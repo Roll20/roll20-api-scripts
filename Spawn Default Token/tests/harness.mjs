@@ -31,7 +31,7 @@ class FakeObj {
   get(key, callback) {
     const value = this.attrs[key] ?? this.attrs[`_${key}`] ?? this.attrs[key.replace(/^_/, '')];
     if (callback) {
-      setImmediate(() => callback(value));
+      this.store.later(setImmediate, () => callback(value));
       return undefined;
     }
     return value;
@@ -65,6 +65,22 @@ const matches = (obj, filter, caseInsensitive) =>
  */
 export function createSandbox(options = {}) {
   const store = { nextId: 1, objects: new Map(), sets: [], removed: [], created: [] };
+  // Timers and callbacks still to run, so settle() can wait for the Mod's async work to finish
+  const pending = new Set();
+  store.later = (schedule, fn, ...args) => {
+    const entry = {};
+    pending.add(entry);
+    entry.handle = schedule(() => {
+      pending.delete(entry);
+      fn();
+    }, ...args);
+    return entry;
+  };
+  const cancel = (clear) => (entry) => {
+    if (entry && pending.delete(entry)) {
+      clear(entry.handle);
+    }
+  };
   const handlers = {};
   const chat = [];
   const errors = [];
@@ -113,14 +129,14 @@ export function createSandbox(options = {}) {
     sendChat: (who, text) => {
       chat.push({ who, text });
       if (text.startsWith('!')) {
-        setImmediate(() =>
+        store.later(setImmediate, () =>
           fire('chat:message', { type: 'api', who, playerid: 'API', content: text })
         );
       }
     },
-    setTimeout,
-    clearTimeout,
-    setImmediate,
+    setTimeout: (fn, ms, ...args) => store.later(setTimeout, () => fn(...args), ms),
+    clearTimeout: cancel(clearTimeout),
+    setImmediate: (fn, ...args) => store.later(setImmediate, () => fn(...args)),
     // An installed Mod by default, so the first-start welcome card does not appear in every test
     state: options.state ?? { SpawnDefaultToken: { installed: true, showReadyMessage: false } },
     console,
@@ -174,7 +190,16 @@ export function createSandbox(options = {}) {
   const trap = token('Pit', 350, 350);
   const hero = token('Hero', 490, 350);
 
-  const settle = (ms = 30) => new Promise((resolve) => setTimeout(resolve, ms));
+  // Waits at least ms, then until no timer or callback of the Mod's is left (up to 10 s)
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const settle = async (ms = 30) => {
+    const end = Date.now() + 10_000;
+    await sleep(ms);
+    while (pending.size > 0 && Date.now() < end) {
+      await sleep(5);
+    }
+    await sleep(1);
+  };
   const spawned = (name) =>
     store.created.filter((o) => o.type === 'graphic' && (!name || o.attrs.name === name));
   const command = (content, playerid = 'gm1', selected = undefined, extra = {}) =>
