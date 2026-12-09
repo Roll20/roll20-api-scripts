@@ -254,7 +254,7 @@ export function buildDeckHtml(locale) {
     return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
   };
   const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${alignedGrid(buttons, { columns: 3, charsPerLine: 24 })}`;
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${alignedGrid(buttons, { columns: 3, widthPx: 520 })}`;
   const sizeButtons = Object.keys(CREATURE_SIZES)
     .filter((s) => s !== 'small')
     .map((s) => btn(tr('sizes.' + s), 'size ' + s, true));

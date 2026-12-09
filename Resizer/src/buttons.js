@@ -1,11 +1,17 @@
-// Aligned buttons (house rule, 2026-12-09): every button in a grid or a column
-// of label/button rows has the same width and height and lines up with its
-// neighbours. The table cell draws the button (background, border), so a
-// cell that is taller than its text still looks like one button; the link
-// inside fills the cell. Long labels wrap inside the fixed width and are
-// never cut short. Heights are worked out once for the whole card or
-// handout: each grid marks the height its longest label needs, and
-// unifyButtonHeights gives every button the tallest of those marks.
+// Aligned buttons (house rule, 2026-12-09; Blood and Honor's method): every
+// button in a grid or a column of label/button rows has the same width and
+// height and lines up with its neighbours.
+//
+// - Each button is a one-cell table of a set height, inside a cell of a fixed
+//   width: the inner cell draws the button (background, border) and the link
+//   fills it, so a row made taller by a wrapped label does not stretch it.
+// - Long labels wrap inside the fixed width and are never cut short.
+// - The height is guessed from the longest label, using Roll20's measured
+//   font widths and wrapping by word, and is worked out once for the whole
+//   card or handout: each grid marks the height it needs, and
+//   unifyButtonHeights gives every button the tallest of those marks.
+// - Every table and cell sets border:none, because Roll20's handout styles
+//   draw a frame round tables.
 //
 // Works on any <a href="…" style="…">…</a> made by chat.js or journals.js.
 
@@ -26,10 +32,19 @@ const TEXT_PROPS = new Set(['color', 'font-size', 'font-weight']);
 const LINE_EM = 1.3;
 const PADDING_EM = 0.6;
 
+// Usable width of a chat card's body, in pixels; the border and padding
+// round a button's text; and the room a flag before the label takes.
+export const CHAT_BODY_PX = 250;
+const TEXT_INSET_PX = 14;
+const IMAGE_PX = 16;
+
 // Marks a button height until unifyButtonHeights settles it for the card.
 const HEIGHT_MARK_RE = /height:\{\{button-height:([\d.]+)\}\}em/g;
 
 const ANCHOR_RE = /^<a href="([^"]*)" style="([^"]*)">([\s\S]*)<\/a>$/;
+
+const TABLE_STYLE = 'width:100%;table-layout:fixed;border-collapse:separate;border:none';
+const INNER_TABLE_STYLE = `${TABLE_STYLE};border-spacing:0;margin:0`;
 
 /**
  * Splits a button made by buildButton (or a handout button) into its parts.
@@ -62,60 +77,133 @@ export function parseButton(html) {
 }
 
 /**
- * Returns how many characters of a button's label are shown (tags and
- * entities count as what they show; an image counts as two).
+ * Returns the text a button's label shows (tags dropped, entities as one
+ * character).
  *
  * @param {string} inner Label HTML.
- * @returns {number} Visible length.
+ * @returns {string} Visible text.
  */
-export function visibleLength(inner) {
-  const images = (String(inner).match(/<img\b/g) || []).length;
-  const text = String(inner)
-    .replaceAll(/<[^>]*>/g, '')
-    .replaceAll(/&[#\w]+;/g, '_');
-  return text.length + images * 2;
+export function visibleText(inner) {
+  // Drops tags by scanning, not with a regular expression, so the time stays linear.
+  let text = '';
+  let inTag = false;
+  for (const c of String(inner)) {
+    if (c === '<') {
+      inTag = true;
+    } else if (c === '>' && inTag) {
+      inTag = false;
+    } else if (!inTag) {
+      text += c;
+    }
+  }
+  return text.replaceAll(/&[#\w]+;/g, '_');
+}
+
+/**
+ * Guesses a character's width in pixels in a button (Roll20's Proxima Nova
+ * at the buttons' size, measured in the browser and rounded up a little).
+ *
+ * @param {string} c One character.
+ * @returns {number} Width in pixels.
+ */
+export function charWidth(c) {
+  // CJK, Hangul, CJK compatibility and full-width forms.
+  if (/[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/.test(c)) {
+    return 12.5;
+  }
+  if (/[ijlI.,:;'!|]/.test(c)) {
+    return 3;
+  }
+  if (/[\sftr()[\]\-1]/.test(c)) {
+    return 4.2;
+  }
+  if (/[mwMWOQ%≤✕@×☐☑]/.test(c)) {
+    return 10.5;
+  }
+  if (/[A-Z]/.test(c)) {
+    return 8.8;
+  }
+  return 7.2;
+}
+
+/**
+ * Guesses how many lines a label takes in a text area `room` pixels wide,
+ * wrapping between words as the browser does (and inside a word that is
+ * longer than a line).
+ *
+ * @param {string} text Label.
+ * @param {number} room Text width in pixels.
+ * @returns {number} Lines, at least 1.
+ */
+export function textLines(text, room) {
+  const space = charWidth(' ');
+  let lines = 1;
+  let used = 0;
+  for (const word of String(text).split(/\s+/).filter(Boolean)) {
+    const width = Array.from(word).reduce((sum, c) => sum + charWidth(c), 0);
+    const needed = used ? used + space + width : width;
+    if (needed <= room) {
+      used = needed;
+    } else if (width <= room) {
+      lines += used ? 1 : 0;
+      used = width;
+    } else {
+      lines += (used ? 1 : 0) + Math.ceil(width / room) - 1;
+      used = width % room;
+    }
+  }
+  return lines;
 }
 
 /**
  * Returns the height, in em, that fits the longest of some labels.
  *
  * @param {string[]} inners Label HTML.
- * @param {number} charsPerLine Characters that fit on one line of a button.
+ * @param {number} widthPx Button width in pixels.
  * @returns {number} Height in em.
  */
-function commonHeight(inners, charsPerLine) {
+function commonHeight(inners, widthPx) {
+  const room = Math.max(20, widthPx - TEXT_INSET_PX);
   const lines = Math.max(
     1,
-    ...inners.map((inner) => Math.ceil(visibleLength(inner) / Math.max(1, charsPerLine)))
+    ...inners.map((inner) =>
+      textLines(visibleText(inner), /<img\b/.test(inner) ? room - IMAGE_PX : room)
+    )
   );
-  return Math.round((lines * LINE_EM + PADDING_EM) * 100) / 100;
+  return Math.round((lines * LINE_EM * 0.9 + PADDING_EM) * 100) / 100;
 }
 
 /**
- * Builds one button as a table cell of a fixed height.
+ * Builds one button: a cell of a fixed width holding a one-cell table of a
+ * set height, which draws the button.
  *
  * @param {string} html Button HTML.
  * @param {number} height Height in em.
- * @param {string} [cellStyle=''] More CSS for the cell (width).
- * @param {string} [attrs=''] More attributes for the cell (colspan).
+ * @param {string} [width=''] Width of the outer cell.
+ * @param {string} [attrs=''] More attributes for the outer cell (colspan).
  * @returns {string} HTML <td>.
  */
-function buttonCell(html, height, cellStyle = '', attrs = '') {
+function buttonCell(html, height, width = '', attrs = '') {
+  const outer = ['padding:0', 'border:none', 'vertical-align:middle', width ? `width:${width}` : '']
+    .filter(Boolean)
+    .join(';');
   const parts = parseButton(html);
   if (!parts) {
-    return `<td${attrs} style="${cellStyle}">${html}</td>`;
+    return `<td${attrs} style="${outer}">${html}</td>`;
   }
-  const style = [
+  const cell = [
     parts.look,
     'padding:0',
     'text-align:center',
     'vertical-align:middle',
     `height:{{button-height:${height}}}em`,
-    cellStyle,
   ]
     .filter(Boolean)
     .join(';');
+  // Roll20's chat styles draw their own button on a link; the cell draws it here.
   const link = [
+    'background:transparent',
+    'border:none',
     'display:block',
     'padding:2px 6px',
     'text-decoration:none',
@@ -126,7 +214,12 @@ function buttonCell(html, height, cellStyle = '', attrs = '') {
   ]
     .filter(Boolean)
     .join(';');
-  return `<td${attrs} style="${style}"><a href="${parts.href}" style="${link}">${parts.inner}</a></td>`;
+  return [
+    `<td${attrs} style="${outer}">`,
+    `<table style="${INNER_TABLE_STYLE}"><tr>`,
+    `<td style="${cell}"><a href="${parts.href}" style="${link}">${parts.inner}</a></td>`,
+    '</tr></table></td>',
+  ].join('');
 }
 
 /**
@@ -152,72 +245,60 @@ export function unifyButtonHeights(html) {
  * @param {string[]} buttons Button HTML; empty items are skipped.
  * @param {object} [options] Options.
  * @param {number} [options.columns=2] Buttons per row.
- * @param {number} [options.charsPerLine=16] Characters that fit on one line of a button.
+ * @param {number} [options.widthPx=CHAT_BODY_PX] Width the grid has, to work out the height.
  * @returns {string} HTML table, or an empty string when there are no buttons.
  */
-export function alignedGrid(buttons, { columns = 2, charsPerLine = 16 } = {}) {
+export function alignedGrid(buttons, { columns = 2, widthPx = CHAT_BODY_PX } = {}) {
   const list = buttons.filter(Boolean);
   if (list.length === 0) {
     return '';
   }
   const height = commonHeight(
     list.map((b) => parseButton(b)?.inner ?? ''),
-    charsPerLine
+    widthPx / columns
   );
-  const width = Math.floor(100 / columns);
+  const width = `${(100 / columns).toFixed(2)}%`;
   const rows = [];
   for (let i = 0; i < list.length; i += columns) {
     const row = list.slice(i, i + columns);
-    const spans = row.length === 1 && columns > 1;
-    const attrs = spans ? ` colspan="${columns}"` : '';
-    const cellWidth = spans ? '' : `width:${width}%`;
+    if (row.length === 1 && columns > 1) {
+      const span = ` colspan="${columns}"`;
+      rows.push(`<tr>${buttonCell(row[0], height, '', span)}</tr>`);
+      continue;
+    }
     // A short last row keeps the grid's columns: empty cells fill it out.
-    const filler = spans ? '' : `<td style="width:${width}%"></td>`.repeat(columns - row.length);
-    rows.push(
-      '<tr>' + row.map((b) => buttonCell(b, height, cellWidth, attrs)).join('') + filler + '</tr>'
-    );
+    const filler = `<td style="width:${width};border:none"></td>`.repeat(columns - row.length);
+    rows.push(`<tr>${row.map((b) => buttonCell(b, height, width)).join('')}${filler}</tr>`);
   }
-  return `<table style="width:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px;margin:1px 0">${rows.join('')}</table>`;
+  return `<table style="${TABLE_STYLE};border-spacing:3px;margin:1px 0">${rows.join('')}</table>`;
 }
 
 /**
  * Builds label/button rows in one table: every button has the same width,
- * the same right edge and the same height; a long value wraps inside it.
+ * the same right edge and the same height; a long value wraps inside it, and
+ * a long label makes its row taller without stretching the button.
  *
  * @param {Array<[string, string]>} rows Label text (escaped here) and button HTML.
  * @param {object} [options] Options.
- * @param {string} [options.buttonWidth='110px'] Width of the button column.
- * @param {number} [options.charsPerLine=14] Characters that fit on one line of a button.
- * @param {number} [options.labelCharsPerLine=22] Characters that fit on one line of a label.
+ * @param {number} [options.buttonPx=110] Width of the button column, in pixels.
  * @param {string} [options.labelStyle=''] CSS for the labels.
  * @returns {string} HTML table, or an empty string when there are no rows.
  */
-export function alignedRows(
-  rows,
-  { buttonWidth = '110px', charsPerLine = 14, labelCharsPerLine = 22, labelStyle = '' } = {}
-) {
+export function alignedRows(rows, { buttonPx = 110, labelStyle = '' } = {}) {
   if (rows.length === 0) {
     return '';
   }
-  // A label that wraps makes its row taller, so the buttons take the height
-  // of the tallest label or value.
-  const height = Math.max(
-    commonHeight(
-      rows.map(([, b]) => parseButton(b)?.inner ?? ''),
-      charsPerLine
-    ),
-    commonHeight(
-      rows.map(([label]) => escapeHtml(label)),
-      labelCharsPerLine
-    )
+  const height = commonHeight(
+    rows.map(([, b]) => parseButton(b)?.inner ?? ''),
+    buttonPx
   );
   const body = rows
     .map(
       ([label, button]) =>
-        `<tr><td style="vertical-align:middle;padding:0 6px 0 0;${labelStyle}">${escapeHtml(label)}</td>` +
-        buttonCell(button, height, `width:${buttonWidth}`) +
+        `<tr><td style="vertical-align:middle;padding:0 6px 0 0;border:none;${labelStyle}">${escapeHtml(label)}</td>` +
+        buttonCell(button, height, `${buttonPx}px`) +
         '</tr>'
     )
     .join('');
-  return `<table style="width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0 3px;margin:1px 0">${body}</table>`;
+  return `<table style="${TABLE_STYLE};border-spacing:0 3px;margin:1px 0">${body}</table>`;
 }

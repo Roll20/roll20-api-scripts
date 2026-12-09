@@ -272,8 +272,7 @@ export function buildSecondaryButton(label, command, prefixHtml = '') {
  * @returns {string} HTML table, or an empty string when there are no buttons.
  */
 export function buildButtonGrid(buttons, columns = 2) {
-  // A chat card fits about 32 characters of button text across.
-  return alignedGrid(buttons, { columns, charsPerLine: Math.floor(32 / columns) });
+  return alignedGrid(buttons, { columns });
 }
 
 /**
@@ -285,8 +284,7 @@ export function buildButtonGrid(buttons, columns = 2) {
  */
 export function buildButtonRows(rows) {
   return alignedRows(rows, {
-    buttonWidth: '110px',
-    charsPerLine: 14,
+    buttonPx: 110,
     labelStyle: `color:${COLOR_MUTED};font-size:0.9em`,
   });
 }
