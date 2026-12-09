@@ -38,6 +38,7 @@ const TRANSLATION = {
     turnOn: 'Lauschen an',
     turnOff: 'Lauschen aus',
     hideReady: 'Beim Laden ausblenden',
+    allowApi: 'API-Befehle prüfen',
   },
   prompts: {
     newName: 'Name des neuen Listeners',
@@ -168,6 +169,8 @@ const TRANSLATION = {
     removed: '{count} Listener entfernt, deren Fähigkeit gelöscht wurde.',
     listeningOff: 'Lauschen ist ausgeschaltet. Gib !crl on ein, um es einzuschalten.',
     readyHint: '{count} Listener. Gib !crl für das Menü oder !crl help für alle Befehle ein.',
+    apiSkipped:
+      'Der Listener „{name}“ würde zu diesem API-Befehl passen, überspringt aber API-Befehle. Listener aus Version 1 haben sie geprüft; Upgrades vor 2.2.0 haben das entfernt.',
     loopStopped:
       'Der Listener „{name}“ hat in kurzer Zeit zu oft ausgelöst, vermutlich weil seine Befehle ihn erneut auslösen, und wurde daher ausgeschaltet.',
     noCommands: 'Der Listener „{name}“ hat keine Befehle zum Ausführen.',
@@ -433,6 +436,7 @@ const TRANSLATION = {
         'Text, der nur einfache Zeichen enthält, wird zu Klartext und ignoriert nun Groß- und Kleinschreibung. Text mit Symbolen regulärer Ausdrücke bleibt ein regulärer Ausdruck.',
         'Listener mit Wurfergebnis, aber ohne ## schlugen früher mit „not parseable“ fehl; jetzt prüfen sie jeden Wurf der Nachricht.',
         'Fehlschlag bedeutet nun ein Zielwurf ohne Erfolge; ein Wurf genau auf dem Zielwert ist ein Erfolg.',
+        'Version 1 prüfte jede Nachricht, auch API-Befehle wie !splay fireballsound, daher prüfen umgewandelte Listener jeden Nachrichtentyp. Listener, die von den Versionen 2.0.0 bis 2.1.0 umgewandelt wurden, überspringen API-Befehle; wenn einer zum ersten Mal zu einem API-Befehl gepasst hätte, flüstert CRL der SL eine Schaltfläche, die das behebt.',
         'Die Befehle aus Version 1 funktionieren weiterhin:',
       ],
       colV1: 'Version 1',

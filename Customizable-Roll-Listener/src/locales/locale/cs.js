@@ -38,6 +38,7 @@ const TRANSLATION = {
     turnOn: 'Naslouchání zapnuto',
     turnOff: 'Naslouchání vypnuto',
     hideReady: 'Skrýt při načtení',
+    allowApi: 'Kontrolovat příkazy API',
   },
   prompts: {
     newName: 'Název nového posluchače',
@@ -168,6 +169,8 @@ const TRANSLATION = {
     removed: 'Odebraní posluchači, jejichž schopnost byla smazána: {count}.',
     listeningOff: 'Naslouchání je vypnuté. Zapnete ho příkazem !crl on.',
     readyHint: 'Posluchači: {count}. Napište !crl pro nabídku nebo !crl help pro všechny příkazy.',
+    apiSkipped:
+      'Posluchač „{name}“ by odpovídal tomuto příkazu API, ale příkazy API přeskakuje. Posluchači verze 1 je kontrolovali; upgrady před verzí 2.2.0 to vypustily.',
     loopStopped:
       'Posluchač „{name}“ se v krátké době spustil příliš často, nejspíš proto, že ho jeho vlastní příkazy spouštějí znovu, a byl proto vypnut.',
     noCommands: 'Posluchač „{name}“ nemá žádné příkazy ke spuštění.',
@@ -428,6 +431,7 @@ const TRANSLATION = {
         'Text obsahující jen běžné znaky se stane prostým textem a nově nerozlišuje velká a malá písmena. Text se symboly regulárních výrazů zůstane regulárním výrazem.',
         'Posluchači s výsledkem hodu, ale bez ##, dříve selhávali s chybou „not parseable“; nyní kontrolují každý hod ve zprávě.',
         'Fail nyní znamená hod na cíl bez úspěchů; hod přesně na cíl je úspěch.',
+        'Verze 1 kontrolovala každou zprávu včetně příkazů API, jako je !splay fireballsound, takže převedení posluchači kontrolují všechny typy zpráv. Posluchači upgradovaní verzemi 2.0.0 až 2.1.0 příkazy API přeskakují; když by poprvé odpovídali příkazu API, CRL pošeptá GM tlačítko, které to opraví.',
         'Příkazy verze 1 stále fungují:',
       ],
       colV1: 'Verze 1',

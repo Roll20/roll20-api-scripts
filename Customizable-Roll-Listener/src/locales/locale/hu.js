@@ -38,6 +38,7 @@ const TRANSLATION = {
     turnOn: 'Figyelés be',
     turnOff: 'Figyelés ki',
     hideReady: 'Elrejtés betöltéskor',
+    allowApi: 'API-parancsok ellenőrzése',
   },
   prompts: {
     newName: 'Az új figyelő neve',
@@ -168,6 +169,8 @@ const TRANSLATION = {
     listeningOff: 'A figyelés ki van kapcsolva. Bekapcsoláshoz írja be: !crl on',
     readyHint:
       '{count} figyelő. Írja be a !crl parancsot a menühöz, vagy a !crl help parancsot az összes parancshoz.',
+    apiSkipped:
+      'A(z) „{name}” figyelő illeszkedne erre az API-parancsra, de kihagyja az API-parancsokat. Az 1-es verzió figyelői ellenőrizték őket; a 2.2.0 előtti frissítések ezt elhagyták.',
     loopStopped:
       'A(z) „{name}” figyelő rövid idő alatt túl sokszor aktiválódott, valószínűleg mert a parancsai újra aktiválják, ezért kikapcsoltuk.',
     noCommands: 'A(z) „{name}” figyelőnek nincsenek futtatható parancsai.',
@@ -432,6 +435,7 @@ const TRANSLATION = {
         'A csak egyszerű karaktereket tartalmazó szöveg egyszerű szöveg lesz, és már nem számít benne a kis- és nagybetű. A reguláris kifejezések jeleit használó szöveg reguláris kifejezés marad.',
         'A dobáseredményt figyelő, de ## nélküli figyelők korábban „not parseable” hibával elbuktak; most az üzenet minden dobását ellenőrzik.',
         'A kudarc mostantól siker nélküli céldobást jelent; a pontosan a célt elérő dobás siker.',
+        'Az 1-es verzió minden üzenetet ellenőrzött, az olyan API-parancsokat is, mint a !splay fireballsound, ezért az átalakított figyelők minden üzenettípust ellenőriznek. A 2.0.0–2.1.0 verziók által frissített figyelők kihagyják az API-parancsokat; amikor egy ilyen először illeszkedett volna egy API-parancsra, a CRL egy javító gombot suttog a KM-nek.',
         'Az 1-es verzió parancsai továbbra is működnek:',
       ],
       colV1: '1-es verzió',

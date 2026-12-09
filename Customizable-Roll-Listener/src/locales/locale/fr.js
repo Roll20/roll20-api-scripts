@@ -38,6 +38,7 @@ const TRANSLATION = {
     turnOn: 'Activer l’écoute',
     turnOff: 'Couper l’écoute',
     hideReady: 'Masquer au chargement',
+    allowApi: 'Vérifier les commandes API',
   },
   prompts: {
     newName: 'Nom du nouvel écouteur',
@@ -169,6 +170,8 @@ const TRANSLATION = {
     listeningOff: 'L’écoute est désactivée. Tapez !crl on pour l’activer.',
     readyHint:
       '{count} écouteur(s). Tapez !crl pour le menu ou !crl help pour toutes les commandes.',
+    apiSkipped:
+      'L’écouteur « {name} » correspondrait à cette commande API, mais il ignore les commandes API. Les écouteurs de la version 1 les vérifiaient ; les mises à niveau antérieures à 2.2.0 ont perdu ce comportement.',
     loopStopped:
       'L’écouteur « {name} » s’est déclenché trop souvent en peu de temps, sans doute parce que ses commandes le redéclenchent ; il a donc été désactivé.',
     noCommands: 'L’écouteur « {name} » n’a aucune commande à exécuter.',
@@ -435,6 +438,7 @@ const TRANSLATION = {
         'Un texte qui ne contient que des caractères simples devient du texte simple et ignore désormais les majuscules et minuscules. Un texte utilisant des symboles d’expression régulière reste une expression régulière.',
         'Les écouteurs avec un résultat de jet mais sans ## échouaient avec « not parseable » ; ils vérifient désormais tous les jets du message.',
         'Échec signifie désormais un jet à seuil sans aucune réussite ; un jet exactement égal au seuil est une réussite.',
+        'La version 1 vérifiait chaque message, y compris les commandes API comme !splay fireballsound, donc les écouteurs convertis vérifient tous les types de message. Les écouteurs mis à niveau par les versions 2.0.0 à 2.1.0 ignorent les commandes API ; la première fois que l’un d’eux aurait correspondu à une commande API, CRL chuchote au MJ un bouton qui corrige cela.',
         'Les commandes de la version 1 fonctionnent toujours :',
       ],
       colV1: 'Version 1',

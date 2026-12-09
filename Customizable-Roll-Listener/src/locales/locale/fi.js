@@ -38,6 +38,7 @@ const TRANSLATION = {
     turnOn: 'Kuuntelu päälle',
     turnOff: 'Kuuntelu pois',
     hideReady: 'Piilota latauksessa',
+    allowApi: 'Tarkista API-komennot',
   },
   prompts: {
     newName: 'Uuden kuuntelijan nimi',
@@ -169,6 +170,8 @@ const TRANSLATION = {
     listeningOff: 'Kuuntelu on pois päältä. Kirjoita !crl on kytkeäksesi sen päälle.',
     readyHint:
       '{count} kuuntelija(a). Kirjoita !crl avataksesi valikon tai !crl help nähdäksesi kaikki komennot.',
+    apiSkipped:
+      'Kuuntelija ”{name}” vastaisi tätä API-komentoa, mutta se ohittaa API-komennot. Version 1 kuuntelijat tarkistivat ne; ennen versiota 2.2.0 tehdyt päivitykset poistivat sen.',
     loopStopped:
       'Kuuntelija ”{name}” laukesi liian usein lyhyessä ajassa, luultavasti koska sen komennot laukaisevat sen uudelleen, joten se on kytketty pois päältä.',
     noCommands: 'Kuuntelijalla ”{name}” ei ole suoritettavia komentoja.',
@@ -431,6 +434,7 @@ const TRANSLATION = {
         'Teksti, jossa on vain tavallisia merkkejä, muuttuu tavalliseksi tekstiksi eikä enää välitä isoista ja pienistä kirjaimista. Säännöllisen lausekkeen symboleja käyttävä teksti pysyy säännöllisenä lausekkeena.',
         'Kuuntelijat, joilla oli heiton tulos mutta ei ##-merkkiä, epäonnistuivat ennen virheellä ”not parseable”; nyt ne tarkistavat viestin jokaisen heiton.',
         'Epäonnistuminen tarkoittaa nyt rajaheittoa ilman onnistumisia; täsmälleen rajan suuruinen heitto on onnistuminen.',
+        'Versio 1 tarkisti jokaisen viestin, myös API-komennot kuten !splay fireballsound, joten muunnetut kuuntelijat tarkistavat kaikki viestityypit. Versioiden 2.0.0–2.1.0 päivittämät kuuntelijat ohittavat API-komennot; kun sellainen ensimmäisen kerran olisi vastannut API-komentoa, CRL kuiskaa pelinjohtajalle painikkeen, joka korjaa sen.',
         'Version 1 komennot toimivat yhä:',
       ],
       colV1: 'Versio 1',

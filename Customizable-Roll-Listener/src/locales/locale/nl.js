@@ -38,6 +38,7 @@ const TRANSLATION = {
     turnOn: 'Luisteren aan',
     turnOff: 'Luisteren uit',
     hideReady: 'Verbergen bij laden',
+    allowApi: 'API-commando’s controleren',
   },
   prompts: {
     newName: 'Naam voor de nieuwe luisteraar',
@@ -169,6 +170,8 @@ const TRANSLATION = {
     removed: '{count} luisteraar(s) verwijderd waarvan de vaardigheid was gewist.',
     listeningOff: 'Luisteren is uitgeschakeld. Typ !crl on om het aan te zetten.',
     readyHint: '{count} luisteraar(s). Typ !crl voor het menu of !crl help voor alle commando’s.',
+    apiSkipped:
+      'De luisteraar "{name}" zou op dit API-commando passen, maar slaat API-commando’s over. Luisteraars uit versie 1 controleerden ze; upgrades vóór 2.2.0 lieten dat vallen.',
     loopStopped:
       'De luisteraar "{name}" werd in korte tijd te vaak geactiveerd, waarschijnlijk omdat zijn commando’s hem opnieuw activeren, en is daarom uitgeschakeld.',
     noCommands: 'De luisteraar "{name}" heeft geen commando’s om uit te voeren.',
@@ -435,6 +438,7 @@ const TRANSLATION = {
         'Tekst met alleen gewone tekens wordt platte tekst en negeert nu hoofdletters en kleine letters. Tekst met symbolen van reguliere expressies blijft een reguliere expressie.',
         'Luisteraars met een worpresultaat maar zonder ## faalden vroeger met "not parseable"; ze controleren nu elke worp in het bericht.',
         'Fail betekent nu een worp met doel zonder successen; een worp precies op het doel is een succes.',
+        'Versie 1 controleerde elk bericht, ook API-commando’s zoals !splay fireballsound, dus omgezette luisteraars controleren elk berichttype. Luisteraars die door versie 2.0.0 tot 2.1.0 zijn geüpgraded, slaan API-commando’s over; de eerste keer dat zo’n luisteraar op een API-commando zou passen, fluistert CRL de SL een knop die het herstelt.',
         'De commando’s van versie 1 werken nog steeds:',
       ],
       colV1: 'Versie 1',

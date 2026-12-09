@@ -38,6 +38,7 @@ const TRANSLATION = {
     turnOn: 'Lytning til',
     turnOff: 'Lytning fra',
     hideReady: 'Skjul ved indlæsning',
+    allowApi: 'Tjek API-kommandoer',
   },
   prompts: {
     newName: 'Navn på den nye lytter',
@@ -168,6 +169,8 @@ const TRANSLATION = {
     removed: 'Fjernede {count} lytter(e), hvis evne var slettet.',
     listeningOff: 'Lytning er slået fra. Skriv !crl on for at slå den til.',
     readyHint: '{count} lytter(e). Skriv !crl for menuen eller !crl help for alle kommandoer.',
+    apiSkipped:
+      'Lytteren "{name}" ville matche denne API-kommando, men den springer API-kommandoer over. Lyttere fra version 1 tjekkede dem; opgraderinger før 2.2.0 fjernede det.',
     loopStopped:
       'Lytteren "{name}" blev udløst for ofte på kort tid, sandsynligvis fordi dens kommandoer udløser den igen, så den er slået fra.',
     noCommands: 'Lytteren "{name}" har ingen kommandoer at køre.',
@@ -427,6 +430,7 @@ const TRANSLATION = {
         'Tekst med kun almindelige tegn bliver almindelig tekst og skelner nu ikke mellem store og små bogstaver. Tekst med symboler fra regulære udtryk forbliver et regulært udtryk.',
         'Lyttere med et slagresultat men uden ## fejlede tidligere med "not parseable"; nu tjekker de alle slag i beskeden.',
         'Fail betyder nu et slag mod et mål uden succeser; et slag præcis på målet er en succes.',
+        'Version 1 tjekkede alle beskeder, også API-kommandoer som !splay fireballsound, så konverterede lyttere tjekker alle beskedtyper. Lyttere opgraderet af version 2.0.0 til 2.1.0 springer API-kommandoer over; første gang en ville have matchet en API-kommando, hvisker CRL en knap til GM’en, der retter det.',
         'Kommandoerne fra version 1 virker stadig:',
       ],
       colV1: 'Version 1',

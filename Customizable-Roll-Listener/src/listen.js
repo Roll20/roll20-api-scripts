@@ -10,7 +10,14 @@ import {
   runCommands,
 } from './actions.js';
 import { analyseMessage } from './analyse.js';
-import { buildButton, buildCode, buildSectionLabel, whisper, whisperWarning } from './chat.js';
+import {
+  buildButton,
+  buildCode,
+  buildSectionLabel,
+  whisper,
+  whisperLine,
+  whisperWarning,
+} from './chat.js';
 import {
   COMMAND,
   COLOR_MUTED,
@@ -18,6 +25,7 @@ import {
   COLOR_SUCCESS,
   CRL_SPEAKER,
   INSPECT_CONTENT_LIMIT,
+  MESSAGE_TYPES,
   SCRIPT_NAME,
 } from './constants.js';
 import { t } from './i18n.js';
@@ -31,6 +39,9 @@ let inspectFor = null;
 
 // Callbacks registered through the public API.
 const observers = [];
+
+// Listeners the GM has already been told skip API commands (this session).
+const apiHinted = new Set();
 
 /**
  * Translates a key in the active locale.
@@ -302,7 +313,42 @@ export function handleChatMessage(msg) {
       if (fired && listener.stop) {
         break;
       }
+    } else if (verdict.reason === 'type') {
+      hintApiCommands(id, listener, message);
     }
+  }
+}
+
+/**
+ * Tells the GM, once a session, about a listener that would have matched an
+ * API command (such as "!splay fireballsound") if it checked API commands.
+ * Listeners upgraded by 2.0.0 to 2.1.0 lost version 1's habit of checking
+ * every message, so this points at the one-click fix.
+ *
+ * @param {string} id Listener ID.
+ * @param {object} listener Listener rules.
+ * @param {object} message Analysed message.
+ * @returns {void}
+ */
+function hintApiCommands(id, listener, message) {
+  if (
+    message.type !== 'api' ||
+    listener.types.length > 0 ||
+    apiHinted.has(id) ||
+    /^!crl/i.test(message.text) ||
+    !matchListener({ ...listener, types: ['api'] }, message).ok
+  ) {
+    return;
+  }
+  apiHinted.add(id);
+  const text = escapeHtml(tr('messages.apiSkipped', { name: listener.name }));
+  const button = buildButton(
+    tr('buttons.allowApi'),
+    `${COMMAND} edit ${id} --types ${MESSAGE_TYPES.join(',')}`
+  );
+  const gms = getGmPlayerIds();
+  for (const gm of gms.length > 0 ? gms : [null]) {
+    whisperLine(gm, `${text}<div style="margin-top:4px">${button}</div>`);
   }
 }
 

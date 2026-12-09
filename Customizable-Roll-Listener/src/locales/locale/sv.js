@@ -38,6 +38,7 @@ const TRANSLATION = {
     turnOn: 'Lyssning på',
     turnOff: 'Lyssning av',
     hideReady: 'Dölj vid laddning',
+    allowApi: 'Kontrollera API-kommandon',
   },
   prompts: {
     newName: 'Namn på den nya lyssnaren',
@@ -168,6 +169,8 @@ const TRANSLATION = {
     removed: 'Tog bort {count} lyssnare vars förmåga hade tagits bort.',
     listeningOff: 'Lyssningen är avstängd. Skriv !crl on för att slå på den.',
     readyHint: '{count} lyssnare. Skriv !crl för menyn eller !crl help för alla kommandon.',
+    apiSkipped:
+      'Lyssnaren "{name}" skulle matcha detta API-kommando, men den hoppar över API-kommandon. Lyssnare från version 1 kontrollerade dem; uppgraderingar före 2.2.0 tog bort det.',
     loopStopped:
       'Lyssnaren "{name}" utlöstes för ofta på kort tid, troligen för att dess kommandon utlöser den igen, så den har stängts av.',
     noCommands: 'Lyssnaren "{name}" har inga kommandon att köra.',
@@ -428,6 +431,7 @@ const TRANSLATION = {
         'Text som bara innehåller vanliga tecken blir vanlig text och skiljer nu inte på stora och små bokstäver. Text med tecken för reguljära uttryck förblir ett reguljärt uttryck.',
         'Lyssnare med ett slagresultat men utan ## misslyckades förut med "not parseable"; nu kontrollerar de alla slag i meddelandet.',
         'Misslyckat betyder nu ett slag mot mål utan lyckade; ett slag exakt på målet är lyckat.',
+        'Version 1 kontrollerade varje meddelande, även API-kommandon som !splay fireballsound, så konverterade lyssnare kontrollerar alla meddelandetyper. Lyssnare som uppgraderats av version 2.0.0 till 2.1.0 hoppar över API-kommandon; första gången en sådan skulle ha matchat ett API-kommando viskar CRL en knapp till SL som rättar det.',
         'Kommandona från version 1 fungerar fortfarande:',
       ],
       colV1: 'Version 1',

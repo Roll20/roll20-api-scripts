@@ -11,6 +11,7 @@ import {
   MAX_COOLDOWN_SECONDS,
   MAX_LIST_ITEMS,
   MAX_TEXT_TERMS,
+  MESSAGE_TYPES,
   RESULT_ALIASES,
   RULES_MARKER,
   SCHEMA_VERSION,
@@ -233,7 +234,8 @@ export function normaliseListener(raw) {
  * {txt, templates, roll}. Version 1 turned the first "##" of each text into
  * the pattern \$\[\[\d\]\] and matched text as a regular expression; text
  * that only holds plain characters becomes plain text, anything else stays
- * a regular expression.
+ * a regular expression. Version 1 checked every message, API commands such
+ * as "!splay fireballsound" included, so the listener gets every type.
  *
  * @param {object} rules Version 1 rules.
  * @param {string} name Listener name.
@@ -250,6 +252,7 @@ export function convertV1Rules(rules, name) {
   return normaliseListener({
     name,
     templates: toList(rules.templates),
+    types: [...MESSAGE_TYPES],
     text,
     regex,
     results: toList(rules.roll),

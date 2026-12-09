@@ -38,6 +38,7 @@ export default {
     turnOn: 'Listening On',
     turnOff: 'Listening Off',
     hideReady: 'Hide at load',
+    allowApi: 'Check API Commands',
   },
   prompts: {
     newName: 'Name for the new listener',
@@ -169,6 +170,8 @@ export default {
     removed: 'Removed {count} listener(s) whose ability was deleted.',
     listeningOff: 'Listening is switched off. Type !crl on to turn it on.',
     readyHint: '{count} listener(s). Type !crl for the menu or !crl help for every command.',
+    apiSkipped:
+      'The listener "{name}" would match this API command, but it skips API commands. Version 1 listeners checked them; upgrades before 2.2.0 dropped that.',
     loopStopped:
       'The listener "{name}" fired too often in a short time, probably because its commands trigger it again, so it has been switched off.',
     noCommands: 'The listener "{name}" has no commands to run.',
@@ -428,6 +431,7 @@ export default {
         'Text that only holds plain characters becomes plain text and now ignores upper and lower case. Text using regular expression symbols stays a regular expression.',
         'Listeners with a roll result but no ## used to fail with "not parseable"; they now check every roll in the message.',
         'Fail now means a target roll with no successes; a roll exactly on the target is a success.',
+        'Version 1 checked every message, API commands such as !splay fireballsound included, so converted listeners check every message type. Listeners upgraded by versions 2.0.0 to 2.1.0 skip API commands; the first time one would have matched an API command, CRL whispers the GM a button that fixes it.',
         'The version 1 commands still work:',
       ],
       colV1: 'Version 1',

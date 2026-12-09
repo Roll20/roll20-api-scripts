@@ -38,6 +38,7 @@ const TRANSLATION = {
     turnOn: 'Nasłuchiwanie wł.',
     turnOff: 'Nasłuchiwanie wył.',
     hideReady: 'Ukryj przy wczytaniu',
+    allowApi: 'Sprawdzaj polecenia API',
   },
   prompts: {
     newName: 'Nazwa nowego listenera',
@@ -170,6 +171,8 @@ const TRANSLATION = {
     listeningOff: 'Nasłuchiwanie jest wyłączone. Wpisz !crl on, aby je włączyć.',
     readyHint:
       'Listenery: {count}. Wpisz !crl, aby otworzyć menu, lub !crl help, aby zobaczyć wszystkie polecenia.',
+    apiSkipped:
+      'Listener „{name}” pasowałby do tego polecenia API, ale pomija polecenia API. Listenery z wersji 1 je sprawdzały; aktualizacje sprzed 2.2.0 to usunęły.',
     loopStopped:
       'Listener „{name}” uruchamiał się zbyt często w krótkim czasie, prawdopodobnie dlatego, że jego polecenia uruchamiają go ponownie, więc został wyłączony.',
     noCommands: 'Listener „{name}” nie ma poleceń do wykonania.',
@@ -432,6 +435,7 @@ const TRANSLATION = {
         'Tekst zawierający tylko zwykłe znaki staje się zwykłym tekstem i teraz nie rozróżnia wielkości liter. Tekst z symbolami wyrażeń regularnych pozostaje wyrażeniem regularnym.',
         'Listenery z wynikiem rzutu, ale bez ##, kończyły się wcześniej błędem „not parseable”; teraz sprawdzają każdy rzut w wiadomości.',
         'Porażka oznacza teraz rzut z progiem bez sukcesów; rzut równy progowi jest sukcesem.',
+        'Wersja 1 sprawdzała każdą wiadomość, w tym polecenia API takie jak !splay fireballsound, więc przekonwertowane listenery sprawdzają każdy typ wiadomości. Listenery zaktualizowane przez wersje od 2.0.0 do 2.1.0 pomijają polecenia API; gdy taki listener po raz pierwszy pasowałby do polecenia API, CRL szepcze MG przycisk, który to naprawia.',
         'Polecenia z wersji 1 nadal działają:',
       ],
       colV1: 'Wersja 1',

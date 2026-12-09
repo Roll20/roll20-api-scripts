@@ -38,6 +38,7 @@ const TRANSLATION = {
     turnOn: 'Activar escucha',
     turnOff: 'Desactivar escucha',
     hideReady: 'Ocultar al cargar',
+    allowApi: 'Comprobar comandos API',
   },
   prompts: {
     newName: 'Nombre del nuevo oyente',
@@ -170,6 +171,8 @@ const TRANSLATION = {
     listeningOff: 'La escucha está desactivada. Escribe !crl on para activarla.',
     readyHint:
       '{count} oyente(s). Escribe !crl para ver el menú o !crl help para ver todos los comandos.',
+    apiSkipped:
+      'El oyente "{name}" coincidiría con este comando API, pero omite los comandos API. Los oyentes de la versión 1 los comprobaban; las actualizaciones anteriores a la 2.2.0 lo perdieron.',
     loopStopped:
       'El oyente "{name}" se activó demasiadas veces en poco tiempo, probablemente porque sus comandos lo vuelven a activar, así que se ha desactivado.',
     noCommands: 'El oyente "{name}" no tiene comandos que ejecutar.',
@@ -434,6 +437,7 @@ const TRANSLATION = {
         'El texto que solo contiene caracteres normales pasa a ser texto normal y ahora no distingue entre mayúsculas y minúsculas. El texto que usa símbolos de expresiones regulares sigue siendo una expresión regular.',
         'Los oyentes con un resultado de tirada pero sin ## fallaban antes con "not parseable"; ahora comprueban todas las tiradas del mensaje.',
         'Fallo ahora significa una tirada con objetivo sin ningún éxito; una tirada que iguala exactamente el objetivo es un éxito.',
+        'La versión 1 comprobaba todos los mensajes, incluidos comandos API como !splay fireballsound, así que los oyentes convertidos comprueban todos los tipos de mensaje. Los oyentes actualizados por las versiones 2.0.0 a 2.1.0 omiten los comandos API; la primera vez que uno habría coincidido con un comando API, CRL susurra al DJ un botón que lo arregla.',
         'Los comandos de la versión 1 siguen funcionando:',
       ],
       colV1: 'Versión 1',

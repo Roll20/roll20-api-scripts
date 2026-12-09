@@ -1116,7 +1116,9 @@ const LEGACY_HANDLERS = new Map([
       } else if (found) {
         fail(playerId, 'nameTaken', { name: parsed.name });
       } else {
-        createListener(playerId, parsed.name, parsed.options, parsed.commands);
+        // Version 1 checked every message, API commands included.
+        const options = { types: MESSAGE_TYPES.join(','), ...parsed.options };
+        createListener(playerId, parsed.name, options, parsed.commands);
       }
     },
   ],

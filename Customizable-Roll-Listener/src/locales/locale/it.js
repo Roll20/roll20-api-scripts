@@ -38,6 +38,7 @@ const TRANSLATION = {
     turnOn: 'Ascolto attivo',
     turnOff: 'Ascolto disattivato',
     hideReady: 'Nascondi al caricamento',
+    allowApi: 'Controlla i comandi API',
   },
   prompts: {
     newName: 'Nome del nuovo listener',
@@ -168,6 +169,8 @@ const TRANSLATION = {
     removed: 'Rimossi {count} listener la cui abilità è stata eliminata.',
     listeningOff: "L'ascolto è disattivato. Digita !crl on per attivarlo.",
     readyHint: "{count} listener. Digita !crl per il menu o !crl help per l'elenco dei comandi.",
+    apiSkipped:
+      'Il listener "{name}" corrisponderebbe a questo comando API, ma salta i comandi API. I listener della versione 1 li controllavano; gli aggiornamenti precedenti alla 2.2.0 lo hanno perso.',
     loopStopped:
       'Il listener "{name}" si è attivato troppe volte in poco tempo, probabilmente perché i suoi comandi lo riattivano, quindi è stato disattivato.',
     noCommands: 'Il listener "{name}" non ha comandi da eseguire.',
@@ -432,6 +435,7 @@ const TRANSLATION = {
         "Il testo che contiene solo caratteri normali diventa testo semplice e ora ignora maiuscole e minuscole. Il testo che usa simboli delle espressioni regolari resta un'espressione regolare.",
         'I listener con un risultato del tiro ma senza ## fallivano con "not parseable"; ora controllano ogni tiro del messaggio.',
         'Fallimento ora indica un tiro con soglia senza successi; un tiro esattamente uguale alla soglia è un successo.',
+        'La versione 1 controllava ogni messaggio, compresi i comandi API come !splay fireballsound, quindi i listener convertiti controllano ogni tipo di messaggio. I listener aggiornati dalle versioni da 2.0.0 a 2.1.0 saltano i comandi API; la prima volta che uno avrebbe corrisposto a un comando API, CRL sussurra al GM un pulsante che lo corregge.',
         'I comandi della versione 1 funzionano ancora:',
       ],
       colV1: 'Versione 1',

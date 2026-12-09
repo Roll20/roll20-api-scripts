@@ -38,6 +38,7 @@ const TRANSLATION = {
     turnOn: 'Dinleme Açık',
     turnOff: 'Dinleme Kapalı',
     hideReady: 'Yüklemede gizle',
+    allowApi: 'API Komutlarını Denetle',
   },
   prompts: {
     newName: 'Yeni dinleyicinin adı',
@@ -167,6 +168,8 @@ const TRANSLATION = {
     removed: 'Yeteneği silinen {count} dinleyici kaldırıldı.',
     listeningOff: 'Dinleme kapalı. Açmak için !crl on yazın.',
     readyHint: '{count} dinleyici. Menü için !crl, tüm komutlar için !crl help yazın.',
+    apiSkipped:
+      '"{name}" dinleyicisi bu API komutuyla eşleşirdi, ancak API komutlarını atlıyor. Sürüm 1 dinleyicileri bunları denetliyordu; 2.2.0 öncesi yükseltmeler bunu kaldırdı.',
     loopStopped:
       '"{name}" dinleyicisi kısa sürede çok sık tetiklendiği için kapatıldı; büyük olasılıkla komutları onu yeniden tetikliyor.',
     noCommands: '"{name}" dinleyicisinin çalıştıracak komutu yok.',
@@ -432,6 +435,7 @@ const TRANSLATION = {
         'Yalnızca düz karakterler içeren metin düz metne dönüşür ve artık büyük/küçük harf ayrımı yapmaz. Düzenli ifade sembolleri kullanan metin düzenli ifade olarak kalır.',
         'Atış sonucu olan ama ## içermeyen dinleyiciler eskiden "not parseable" hatasıyla başarısız oluyordu; artık mesajdaki her atışı kontrol ederler.',
         'fail artık hiç başarı olmayan hedefli atış anlamına gelir; hedefi tam tutturan atış başarıdır.',
+        'Sürüm 1, !splay fireballsound gibi API komutları dahil her mesajı denetliyordu, bu yüzden dönüştürülen dinleyiciler her mesaj türünü denetler. 2.0.0–2.1.0 sürümlerinin yükselttiği dinleyiciler API komutlarını atlar; böyle bir dinleyici ilk kez bir API komutuyla eşleşecek olduğunda CRL, GM’ye bunu düzelten bir düğme fısıldar.',
         'Sürüm 1 komutları hâlâ çalışır:',
       ],
       colV1: 'Sürüm 1',

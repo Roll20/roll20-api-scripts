@@ -38,6 +38,7 @@ const TRANSLATION = {
     turnOn: 'Luister aan',
     turnOff: 'Luister af',
     hideReady: 'Versteek by laai',
+    allowApi: 'Kontroleer API-opdragte',
   },
   prompts: {
     newName: 'Naam vir die nuwe luisteraar',
@@ -168,6 +169,8 @@ const TRANSLATION = {
     removed: '{count} luisteraar(s) verwyder waarvan die vermoë geskrap is.',
     listeningOff: 'Luister is afgeskakel. Tik !crl on om dit aan te skakel.',
     readyHint: '{count} luisteraar(s). Tik !crl vir die kieslys of !crl help vir elke bevel.',
+    apiSkipped:
+      'Die luisteraar "{name}" sou by hierdie API-opdrag pas, maar dit slaan API-opdragte oor. Weergawe 1-luisteraars het hulle nagegaan; opgraderings voor 2.2.0 het dit laat vaar.',
     loopStopped:
       'Die luisteraar "{name}" het te dikwels in \'n kort tyd afgegaan, waarskynlik omdat sy bevele dit weer laat afgaan, en is dus afgeskakel.',
     noCommands: 'Die luisteraar "{name}" het geen bevele om uit te voer nie.',
@@ -431,6 +434,7 @@ const TRANSLATION = {
         "Teks wat net gewone karakters bevat, word gewone teks en ignoreer nou hoof- en kleinletters. Teks wat simbole van gereelde uitdrukkings gebruik, bly 'n gereelde uitdrukking.",
         'Luisteraars met \'n rolresultaat maar sonder ## het vroeër met "not parseable" misluk; hulle gaan nou elke rol in die boodskap na.',
         "Mislukking beteken nou 'n teikenrol sonder suksesse; 'n rol presies op die teiken is 'n sukses.",
+        'Weergawe 1 het elke boodskap nagegaan, API-opdragte soos !splay fireballsound ingesluit, so omgeskakelde luisteraars gaan elke boodskaptipe na. Luisteraars wat deur weergawes 2.0.0 tot 2.1.0 opgegradeer is, slaan API-opdragte oor; die eerste keer dat een by ’n API-opdrag sou pas, fluister CRL vir die SL ’n knoppie wat dit regmaak.',
         'Die weergawe 1-bevele werk steeds:',
       ],
       colV1: 'Weergawe 1',

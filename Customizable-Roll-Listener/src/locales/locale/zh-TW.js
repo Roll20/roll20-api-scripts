@@ -38,6 +38,7 @@ const TRANSLATION = {
     turnOn: '開啟監聽',
     turnOff: '關閉監聽',
     hideReady: '載入時隱藏',
+    allowApi: '檢查 API 指令',
   },
   prompts: {
     newName: '新監聽器的名稱',
@@ -168,6 +169,8 @@ const TRANSLATION = {
     removed: '已移除 {count} 個能力已被刪除的監聽器。',
     listeningOff: '監聽已關閉。輸入 !crl on 即可開啟。',
     readyHint: '{count} 個監聽器。輸入 !crl 開啟選單，或輸入 !crl help 查看所有指令。',
+    apiSkipped:
+      '監聽器「{name}」會符合這個 API 指令，但它設定為略過 API 指令。第 1 版的監聽器會檢查這些指令；2.2.0 之前的升級遺失了這個行為。',
     loopStopped:
       '監聽器「{name}」在短時間內觸發太多次，可能是它的指令又觸發了自己，因此已將它關閉。',
     noCommands: '監聽器「{name}」沒有可執行的指令。',
@@ -424,6 +427,7 @@ const TRANSLATION = {
         '只含一般字元的文字會變成純文字，現在比對時不分大小寫。使用正規表達式符號的文字仍維持為正規表達式。',
         '有擲骰結果但沒有 ## 的監聽器以前會因 "not parseable" 而失敗；現在它們會檢查訊息中的每一次擲骰。',
         'Fail 現在表示有目標值但沒有任何成功的擲骰；剛好等於目標值的擲骰算成功。',
+        '第 1 版會檢查每則訊息，包括 !splay fireballsound 這類 API 指令，因此轉換後的監聽器會檢查所有訊息類型。由 2.0.0 至 2.1.0 版升級的監聽器會略過 API 指令；當這類監聽器第一次本該符合 API 指令時，CRL 會私訊 GM 一個修正按鈕。',
         '第 1 版的指令仍然可用：',
       ],
       colV1: '第 1 版',

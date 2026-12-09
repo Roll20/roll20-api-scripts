@@ -38,6 +38,7 @@ const TRANSLATION = {
     turnOn: 'Ligar escuta',
     turnOff: 'Desligar escuta',
     hideReady: 'Ocultar ao carregar',
+    allowApi: 'Verificar comandos API',
   },
   prompts: {
     newName: 'Nome do novo ouvinte',
@@ -170,6 +171,8 @@ const TRANSLATION = {
     listeningOff: 'A escuta está desligada. Escreva !crl on para a ligar.',
     readyHint:
       '{count} ouvinte(s). Escreva !crl para ver o menu ou !crl help para ver todos os comandos.',
+    apiSkipped:
+      'O ouvinte "{name}" corresponderia a este comando API, mas ignora comandos API. Os ouvintes da versão 1 verificavam-nos; as atualizações anteriores à 2.2.0 perderam isso.',
     loopStopped:
       'O ouvinte "{name}" foi acionado demasiadas vezes em pouco tempo, provavelmente porque os seus comandos o voltam a acionar, por isso foi desligado.',
     noCommands: 'O ouvinte "{name}" não tem comandos para executar.',
@@ -433,6 +436,7 @@ const TRANSLATION = {
         'O texto que só contém caracteres comuns passa a texto simples e agora ignora maiúsculas e minúsculas. O texto que usa símbolos de expressão regular continua a ser uma expressão regular.',
         'Os ouvintes com resultado de lançamento mas sem ## falhavam com "not parseable"; agora verificam todos os lançamentos da mensagem.',
         'Falha significa agora um lançamento com alvo sem nenhum sucesso; um lançamento exatamente no alvo é um sucesso.',
+        'A versão 1 verificava todas as mensagens, incluindo comandos API como !splay fireballsound, por isso os ouvintes convertidos verificam todos os tipos de mensagem. Os ouvintes atualizados pelas versões 2.0.0 a 2.1.0 ignoram comandos API; na primeira vez que um deles corresponderia a um comando API, o CRL sussurra ao mestre um botão que corrige isso.',
         'Os comandos da versão 1 continuam a funcionar:',
       ],
       colV1: 'Versão 1',

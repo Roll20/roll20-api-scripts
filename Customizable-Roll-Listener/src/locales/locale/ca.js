@@ -38,6 +38,7 @@ const TRANSLATION = {
     turnOn: 'Escolta activada',
     turnOff: 'Escolta desactivada',
     hideReady: 'Amaga en carregar',
+    allowApi: 'Comprova les ordres API',
   },
   prompts: {
     newName: 'Nom del nou oient',
@@ -170,6 +171,8 @@ const TRANSLATION = {
     removed: 'S’han eliminat {count} oient(s) l’habilitat dels quals s’havia esborrat.',
     listeningOff: 'L’escolta està desactivada. Escriu !crl on per activar-la.',
     readyHint: '{count} oient(s). Escriu !crl per al menú o !crl help per veure totes les ordres.',
+    apiSkipped:
+      'L’oient "{name}" coincidiria amb aquesta ordre API, però omet les ordres API. Els oients de la versió 1 les comprovaven; les actualitzacions anteriors a la 2.2.0 ho van perdre.',
     loopStopped:
       'L’oient "{name}" s’ha activat massa vegades en poc temps, probablement perquè les seves ordres el tornen a activar, així que s’ha desactivat.',
     noCommands: 'L’oient "{name}" no té ordres per executar.',
@@ -434,6 +437,7 @@ const TRANSLATION = {
         'El text que només conté caràcters normals passa a ser text normal i ara no distingeix entre majúscules i minúscules. El text que fa servir símbols d’expressions regulars continua sent una expressió regular.',
         'Els oients amb un resultat de tirada però sense ## fallaven amb "not parseable"; ara comproven cada tirada del missatge.',
         'Fracàs ara vol dir una tirada amb objectiu sense cap èxit; una tirada exactament igual a l’objectiu és un èxit.',
+        'La versió 1 comprovava tots els missatges, incloses ordres API com !splay fireballsound, així que els oients convertits comproven tots els tipus de missatge. Els oients actualitzats per les versions 2.0.0 a 2.1.0 ometen les ordres API; la primera vegada que un hauria coincidit amb una ordre API, CRL xiuxiueja al DJ un botó que ho arregla.',
         'Les ordres de la versió 1 encara funcionen:',
       ],
       colV1: 'Versió 1',
