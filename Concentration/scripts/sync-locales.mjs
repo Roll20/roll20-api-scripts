@@ -545,8 +545,9 @@ async function processLocale(localeCode, source, localeData, cache, config, poli
   const prunedNote = stats.pruned > 0 ? `, pruned ${stats.pruned}` : '';
   if (dryRun) {
     const paths = translationTasks.map((task) => task.path).join(', ');
+    const pathsNote = paths ? ' (' + paths + ')' : '';
     console.info(
-      `[sync-locales] ${localeCode}: would translate ${stats.translated}${prunedNote}${paths ? ` (${paths})` : ''}`
+      `[sync-locales] ${localeCode}: would translate ${stats.translated}${prunedNote}${pathsNote}`
     );
     return;
   }
@@ -700,7 +701,7 @@ function flagValue(args, name) {
 }
 
 /** Flags that take a value, so their value is not mistaken for a positional locale. */
-const VALUE_FLAGS = ['--locale', '--keys', '--concurrency'];
+const VALUE_FLAGS = new Set(['--locale', '--keys', '--concurrency']);
 
 /**
  * Parses the CLI locale filter.
@@ -712,7 +713,7 @@ const VALUE_FLAGS = ['--locale', '--keys', '--concurrency'];
 function parseLocaleFilter(args) {
   const localeFlag = flagValue(args, 'locale');
   const positional = args.find(
-    (arg, index) => !arg.startsWith('-') && !VALUE_FLAGS.includes(args[index - 1])
+    (arg, index) => !arg.startsWith('-') && !VALUE_FLAGS.has(args[index - 1])
   );
 
   if (args.includes('--locale') && !localeFlag) {
