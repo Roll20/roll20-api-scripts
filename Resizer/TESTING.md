@@ -17,6 +17,17 @@ A Jumpgate copy of the Mod Test Lab ("Mod Test Lab - Resizer") with pages Walls 
 
 ---
 
+## Results for 1.1.0 (9 December 2026, Jumpgate, sandbox v1.5, game 22183322)
+
+Installed into the game's `ResizerV1Test.js` script over 1.0.0 and driven over CDP from a signed-in GM profile.
+
+- Welcome card on the first start after updating from 1.0.0: icon, "Resizer 1.1.0 is ready.", Menu, Command Deck, Help and Settings in a two-column grid, and the hint. **Command Deck** and **Help** open their handouts.
+- Handouts: journal icon as the avatar, plain header (no ✦), v1.1.0. In the Help handout's Languages table, Code (flag and code) comes first; clicking **fr** switches to French and the open handout updates live with **fr** highlighted. `set language en-US` switches back.
+- Settings card: the **Show the ready message at load** row toggles Off → On with a one-line confirmation. After a sandbox restart the ready card appears (Menu, Help, Settings, Hide at load); **Hide at load** turns it off, and the next restart says nothing.
+- Dark mode (`localStorage.colorTheme = 'dark'`): menu, history, help and settings cards, error boxes, one-line confirmations, and the Help and Command Deck handouts all read correctly; light mode was checked through the cards above.
+- `zoom 2` on Battle Map: 70 → 140 px cells, still 5 ft, 11 objects moved; `undo` puts it back, and it still holds 12 s later (page guard). `calibrate --cell 35 --ids <map>` doubles the map; `size large --ids <map>`; both undone exactly.
+- Not live-tested: the One-Click checkbox (this game runs Resizer as its own script, so it has no useroptions); covered by unit tests.
+
 ## Results (4 November 2026, Jumpgate, sandbox v1.5, game 22183322)
 
 | Check                                                                                                                                                                                                 | Result |
