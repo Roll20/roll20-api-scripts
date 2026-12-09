@@ -35,7 +35,8 @@ import {
   tRaw,
 } from './i18n.js';
 import { getConfig } from './state.js';
-import { escapeAttr, escapeHtml, stripTags } from './utils.js';
+import { buildButton, buildButtonGrid, buildSecondaryButton, buttonLines } from './chat.js';
+import { escapeAttr, escapeHtml } from './utils.js';
 
 const STYLE = {
   outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
@@ -58,42 +59,14 @@ const STYLE = {
   desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
 };
 
-// Makes a handout button fill its cell (grid cells and the Languages table's
-// code column), so every button in a column has the same width.
+// Makes a language button fill its cell in the Languages table's code
+// column, so every code has the same width.
 const HANDOUT_BUTTON_FILL = 'display:block;margin:0;text-align:center;';
 
-// Columns of the Command Deck's button grids, and roughly how many characters
-// of button text fit on one line of a cell.
-const HANDOUT_GRID_COLUMNS = 3;
-const HANDOUT_GRID_LINE_CHARS = 18;
-
-/**
- * Lays handout buttons out in equal columns, all as tall as the one with the
- * most lines of text. A button left over on the last row takes the whole row.
- *
- * @param {string[]} buttons Button HTML (styled with STYLE.btn or STYLE.btnDark).
- * @returns {string} HTML table.
- */
-function handoutButtonGrid(buttons) {
-  const columns = HANDOUT_GRID_COLUMNS;
-  const lines = Math.max(
-    1,
-    ...buttons.map((button) => Math.ceil(stripTags(button, '').length / HANDOUT_GRID_LINE_CHARS))
-  );
-  const fill = `${HANDOUT_BUTTON_FILL}white-space:normal;line-height:1.3;min-height:${(lines * 1.3).toFixed(1)}em;`;
-  const filled = buttons.map((button) =>
-    button.replace('display:inline-block;margin:2px 3px;', fill)
-  );
-  const rows = [];
-  for (let i = 0; i < filled.length; i += columns) {
-    const row = filled.slice(i, i + columns);
-    const span = row.length === 1 ? ` colspan="${columns}"` : '';
-    const width = span ? 100 : Math.floor(100 / columns);
-    const cells = row.map((b) => `<td${span} style="width:${width}%;padding:2px">${b}</td>`);
-    rows.push(`<tr>${cells.join('')}</tr>`);
-  }
-  return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
-}
+// Aligned buttons: the Command Deck's groups are grids of four equal columns
+// (the handout body is about 460 px wide), all one height.
+const DECK_COLUMNS = 4;
+const HANDOUT_BODY_PX = 460;
 
 /**
  * Builds a table.
@@ -352,19 +325,47 @@ export function buildDeckHtml(locale) {
     const prompt = tr('prompts.' + key).replaceAll(/[|{},]/g, ' ');
     return `?{${prompt}|}`;
   };
-  const btn = (key, cmd, dark = false) => {
-    const href = escapeAttr((COMMAND + ' ' + cmd).trim());
-    const label = escapeHtml(tr('buttons.' + key));
-    return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
+  const btn = (key, cmd, dark = false) =>
+    (dark ? buildSecondaryButton : buildButton)(tr('buttons.' + key), (COMMAND + ' ' + cmd).trim());
+  const groups = [
+    [
+      'deck.listeners',
+      'deck.listenersDesc',
+      [
+        btn('menu', ''),
+        btn('new', `new ${q('newName')}`),
+        btn('edit', `show ${q('target')}`, true),
+        btn('test', `test ${q('target')}`, true),
+      ],
+    ],
+    ['deck.listening', 'deck.listeningDesc', [btn('turnOn', 'on'), btn('turnOff', 'off', true)]],
+    [
+      'deck.tools',
+      'deck.toolsDesc',
+      [
+        btn('inspect', 'inspect'),
+        btn('inspectOff', 'inspect off', true),
+        btn('settings', 'config', true),
+        btn('rebuildJournal', 'journal', true),
+        btn('help', 'help', true),
+      ],
+    ],
+  ];
+  // Every group is a grid of four equal columns and one height, so the
+  // buttons line up down the handout.
+  const layout = {
+    widthPx: HANDOUT_BODY_PX,
+    lines: buttonLines(
+      groups.flatMap(([, , buttons]) => buttons),
+      HANDOUT_BODY_PX / DECK_COLUMNS
+    ),
   };
-  const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${handoutButtonGrid(buttons)}`;
+  const group = ([titleKey, descKey, buttons]) =>
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, layout)}`;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}
-    ${group('deck.listeners', 'deck.listenersDesc', [btn('menu', ''), btn('new', `new ${q('newName')}`), btn('edit', `show ${q('target')}`, true), btn('test', `test ${q('target')}`, true)])}
-    ${group('deck.listening', 'deck.listeningDesc', [btn('turnOn', 'on'), btn('turnOff', 'off', true)])}
-    ${group('deck.tools', 'deck.toolsDesc', [btn('inspect', 'inspect'), btn('inspectOff', 'inspect off', true), btn('settings', 'config', true), btn('rebuildJournal', 'journal', true), btn('help', 'help', true)])}
+    ${groups.map(group).join('\n    ')}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
 }

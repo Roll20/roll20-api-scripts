@@ -5,7 +5,7 @@
  * Name: Customizable Roll Listener
  * Script: CRL.js
  * Version: 2.2.0
- * Built: 2026-12-09T18:18:38.796Z
+ * Built: 2026-12-09T19:51:28.042Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -833,7 +833,7 @@ const CustomizableRollListenerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
   const SCRIPT_VERSION = '2.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T18:18:38.796Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T19:51:28.042Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -1218,59 +1218,33 @@ const CustomizableRollListenerMod = (() => {
     'font-size:0.92em',
   ].join(';');
 
-  // How a button sits in a line of text, and how it fills a cell of a button grid.
-  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-  const BUTTON_GRID_LAYOUT =
-    'display:block;margin:0;text-align:center;white-space:normal;overflow-wrap:break-word;line-height:1.3';
+  // Aligned buttons (house rule, 2026-12-09; Blood and Honor's method): every
+  // button in a grid or a column of rows has the same width and height and
+  // lines up with its neighbours. Each button is a one-cell table with a set
+  // height, inside a cell of a fixed width: labels wrap instead of widening a
+  // button (never cut short), the height is set from the longest label, worked
+  // out once per card, so a wrapped label does not leave the other buttons
+  // shorter, and a row made taller by its label does not stretch the button.
 
-  // Rows with a label and a button: every button sits in one column of this
-  // width, so they share one width and one right edge.
-  const BUTTON_COLUMN_WIDTH = '84px';
+  // Usable width of a chat card's body; the usual character width at the
+  // buttons' font size (lower-case letters and digits, measured in Roll20,
+  // rounded up); and the border and padding around a button's text. Used to
+  // guess how many lines a label needs.
+  const CHAT_BODY_PX = 250;
+  const CHAR_PX = 7.2;
+  const BUTTON_TEXT_INSET_PX = 12;
+  const BUTTON_LINE_EM = 1.35;
+  const BUTTON_CELL_PAD_EM = 0.45;
 
-  // Roughly how many characters of button text fit on one line: across a whole
-  // chat card, and in the fixed button column.
-  const CARD_LINE_CHARS = 28;
-  const COLUMN_LINE_CHARS = 10;
+  // The width of the button column in rows of a label and a button.
+  const VALUE_BUTTON_PX = 90;
 
-  /**
-   * Lays buttons out to fill their cells, all as tall as the one with the most
-   * lines of text, so a wrapped label never leaves its neighbours short.
-   *
-   * @param {string[]} buttons Button HTML.
-   * @param {number} lineChars Characters that fit on one line of a button.
-   * @returns {string[]} Button HTML.
-   */
-  function fillCells(buttons, lineChars) {
-    const lines = Math.max(
-      1,
-      ...buttons.map((button) => Math.ceil(stripTags(button, '').length / lineChars))
-    );
-    const layout = `${BUTTON_GRID_LAYOUT};min-height:${(lines * 1.3).toFixed(1)}em`;
-    return buttons.map((button) => button.replace(BUTTON_INLINE_LAYOUT, layout));
-  }
-
-  const BUTTON_STYLE = [
-    `background:${COLOR_BUTTON_BG}`,
-    `color:${COLOR_BUTTON_TEXT}`,
-    // Same width of border as the secondary button, so both are the same height.
-    `border:1px solid ${COLOR_BUTTON_BG}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    BUTTON_INLINE_LAYOUT,
-  ].join(';');
-
-  const BUTTON_SECONDARY_STYLE = [
-    `background:${COLOR_BUTTON_ALT_BG}`,
-    `color:${COLOR_TEXT}`,
-    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    BUTTON_INLINE_LAYOUT,
-  ].join(';');
+  // Rows and grids use the same spacing, so their buttons share a right-hand edge.
+  // Handouts draw a frame round every table and cell, so these set border:none.
+  const BUTTON_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0;border:none';
+  const INNER_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0;border:none';
 
   // Matches the section headings of the Command Deck handout.
   const SECTION_LABEL_STYLE = [
@@ -1420,53 +1394,177 @@ const CustomizableRollListenerMod = (() => {
   }
 
   /**
-   * Builds a primary action button.
+   * Describes a primary action button, for buildButtonGrid and buildButtonRows.
    *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {string} HTML anchor.
+   * @param {string} label Button label (escaped when drawn).
+   * @param {string} command Chat command or link the button runs.
+   * @returns {{label: string, command: string, primary: boolean}} Button.
    */
   function buildButton(label, command) {
-    return `<a href="${escapeAttr(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
+    return { label: String(label), command, primary: true };
   }
 
   /**
-   * Builds a secondary action button.
+   * Describes a secondary action button, for buildButtonGrid and buildButtonRows.
    *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {string} HTML anchor.
+   * @param {string} label Button label (escaped when drawn).
+   * @param {string} command Chat command or link the button runs.
+   * @returns {{label: string, command: string, primary: boolean}} Button.
    */
   function buildSecondaryButton(label, command) {
-    return `<a href="${escapeAttr(command)}" style="${BUTTON_SECONDARY_STYLE}">${escapeHtml(label)}</a>`;
+    return { label: String(label), command, primary: false };
   }
 
   /**
-   * Lays buttons out in equal columns, each button filling its cell. A button
-   * left over on the last row takes the whole row.
+   * Guesses how many lines the longest label needs in a button of a given width.
    *
-   * @param {string[]} buttons Button HTML; empty items are skipped.
+   * @param {Array<object|null|undefined|false|''>} buttons Buttons; empty items are skipped.
+   * @param {number} widthPx Button width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function buttonLines(buttons, widthPx) {
+    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
+    const lines = buttons.filter(Boolean).map((b) => textLines(b.label, room));
+    return Math.max(1, ...lines);
+  }
+
+  /**
+   * Guesses a character's width in pixels in a chat button (Roll20's Proxima
+   * Nova at 12.3 px, measured in the browser; rounded up a little).
+   *
+   * @param {string} c One character.
+   * @returns {number} Width in pixels.
+   */
+  function charWidth(c) {
+    // CJK, Hangul and full-width forms.
+    if (/[⺀-鿿가-힯豈-﫿＀-￯]/.test(c)) {
+      return 12.5;
+    }
+    if (/[ijlI.,:;'!|]/.test(c)) {
+      return 3;
+    }
+    if (/[\sftr()[\]\-1]/.test(c)) {
+      return 4.2;
+    }
+    if (/[mwMWOQ%≤✕@▲▼]/.test(c)) {
+      return 10.5;
+    }
+    if (/[A-Z]/.test(c)) {
+      return 8.8;
+    }
+    return CHAR_PX;
+  }
+
+  /**
+   * Guesses how many lines a label takes in a button whose text area is
+   * `room` pixels wide, wrapping between words as the browser does (and inside
+   * a word that is longer than a line).
+   *
+   * @param {string} text Label.
+   * @param {number} room Text width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function textLines(text, room) {
+    const space = charWidth(' ');
+    let lines = 1;
+    let used = 0;
+    for (const word of text.split(/\s+/).filter(Boolean)) {
+      const width = Array.from(word).reduce((sum, c) => sum + charWidth(c), 0);
+      const needed = used ? used + space + width : width;
+      if (needed <= room) {
+        used = needed;
+      } else if (width <= room) {
+        lines += used ? 1 : 0;
+        used = width;
+      } else {
+        lines += (used ? 1 : 0) + Math.ceil(width / room) - 1;
+        used = width % room;
+      }
+    }
+    return lines;
+  }
+
+  /**
+   * Draws one button as a table cell.
+   *
+   * @param {{label: string, command: string, primary: boolean}} b Button.
+   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
+   * @returns {string} HTML table cell.
+   */
+  function buttonCell(b, { lines, width = '', colspan = 1 }) {
+    const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
+    const cell = [
+      `background:${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BG}`,
+      `border:1px solid ${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BORDER}`,
+      'border-radius:3px',
+      'padding:0',
+      'text-align:center',
+      'vertical-align:middle',
+      `height:${height}em`,
+    ].join(';');
+    const anchor = [
+      `color:${b.primary ? COLOR_BUTTON_TEXT : COLOR_TEXT}`,
+      'background:transparent',
+      'border:none',
+      'display:block',
+      'padding:1px 4px',
+      'text-decoration:none',
+      'font-size:0.9em',
+      `line-height:${BUTTON_LINE_EM}`,
+      'white-space:normal',
+      'overflow-wrap:break-word',
+    ].join(';');
+    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
+    const outer = [
+      'padding:0',
+      'border:none',
+      'vertical-align:middle',
+      width ? `width:${width}` : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    // The button is a one-cell table of its own, so a row made taller by a
+    // wrapped label does not stretch it.
+    return [
+      `<td${span} style="${outer}">`,
+      `<table style="${INNER_TABLE_STYLE}"><tr>`,
+      `<td style="${cell}"><a href="${escapeAttr(b.command)}" style="${anchor}">${escapeHtml(b.label)}</a></td>`,
+      '</tr></table></td>',
+    ].join('');
+  }
+
+  /**
+   * Lays buttons out in equal columns, every button the same size. A single
+   * button left over on the last row takes the whole row; other short rows
+   * keep the column widths.
+   *
+   * @param {Array<object|null|undefined|false|''>} buttons Buttons; empty items are skipped.
    * @param {number} [columns=2] Buttons per row.
+   * @param {{widthPx?: number, lines?: number}} [layout] Width the grid has, and a
+   *        height in lines for the whole card (worked out from the labels when left out).
    * @returns {string} HTML table, or an empty string when there are no buttons.
    */
-  function buildButtonGrid(buttons, columns = 2) {
+  function buildButtonGrid(buttons, columns = 2, layout = {}) {
     const list = buttons.filter(Boolean);
     if (list.length === 0) {
       return '';
     }
-    const width = Math.floor(100 / columns);
-    const filled = fillCells(list, Math.max(4, Math.floor(CARD_LINE_CHARS / columns) - 1));
+    const lines = layout.lines || buttonLines(list, (layout.widthPx || CHAT_BODY_PX) / columns);
+    const width = `${(100 / columns).toFixed(2)}%`;
     const rows = [];
-    for (let i = 0; i < filled.length; i += columns) {
-      const row = filled.slice(i, i + columns);
-      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
-      const cellWidth = span ? 100 : width;
-      const cells = row.map(
-        (button) => `<td${span} style="width:${cellWidth}%;padding:2px">${button}</td>`
-      );
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      if (row.length === 1 && columns > 1) {
+        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
+        continue;
+      }
+      const cells = row.map((b) => buttonCell(b, { lines, width }));
+      while (cells.length < columns) {
+        cells.push(`<td style="width:${width};border:none"></td>`);
+      }
       rows.push(`<tr>${cells.join('')}</tr>`);
     }
-    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+    return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
   }
 
   /**
@@ -1500,31 +1598,35 @@ const CustomizableRollListenerMod = (() => {
 
   /**
    * Builds rows of a label (with an optional value under it) and a button. The
-   * buttons form one column of a fixed width, so they line up on one right edge
-   * and share one height; long labels wrap inside the button.
+   * buttons form one column of a fixed width at the right-hand edge, so they
+   * line up and share one height; long labels wrap inside the button.
    *
-   * @param {{label: string, value?: string, button: string}[]} rows Label and
-   *        value text (escaped here) and button HTML.
+   * @param {{label: string, value?: string, button: object}[]} rows Label and
+   *        value text (escaped here) and a button.
+   * @param {{lines?: number}} [layout] Height in lines for the whole card
+   *        (worked out from the labels when left out).
    * @returns {string} HTML table.
    */
-  function buildButtonRows(rows) {
-    const buttons = fillCells(
-      rows.map((row) => row.button),
-      COLUMN_LINE_CHARS
-    );
-    const cells = rows.map((row, i) => {
+  function buildButtonRows(rows, layout = {}) {
+    const lines =
+      layout.lines ||
+      buttonLines(
+        rows.map((row) => row.button),
+        VALUE_BUTTON_PX
+      );
+    const body = rows.map((row) => {
       const value = row.value
         ? `<div style="color:${COLOR_TEXT}">${escapeHtml(row.value)}</div>`
         : '';
       return [
         '<tr>',
-        `<td style="font-size:0.9em;vertical-align:middle;padding:2px 4px 2px 0;overflow-wrap:anywhere">`,
+        `<td style="font-size:0.9em;vertical-align:middle;padding:0 4px 0 0;overflow-wrap:anywhere;border:none">`,
         `<div style="color:${COLOR_MUTED}">${escapeHtml(row.label)}</div>${value}</td>`,
-        `<td style="width:${BUTTON_COLUMN_WIDTH};vertical-align:middle;padding:2px 0">${buttons[i]}</td>`,
+        buttonCell(row.button, { lines, width: `${VALUE_BUTTON_PX}px` }),
         '</tr>',
       ].join('');
     });
-    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${cells.join('')}</table>`;
+    return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
   }
 
   /**
@@ -14449,42 +14551,14 @@ const CustomizableRollListenerMod = (() => {
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
   };
 
-  // Makes a handout button fill its cell (grid cells and the Languages table's
-  // code column), so every button in a column has the same width.
+  // Makes a language button fill its cell in the Languages table's code
+  // column, so every code has the same width.
   const HANDOUT_BUTTON_FILL = 'display:block;margin:0;text-align:center;';
 
-  // Columns of the Command Deck's button grids, and roughly how many characters
-  // of button text fit on one line of a cell.
-  const HANDOUT_GRID_COLUMNS = 3;
-  const HANDOUT_GRID_LINE_CHARS = 18;
-
-  /**
-   * Lays handout buttons out in equal columns, all as tall as the one with the
-   * most lines of text. A button left over on the last row takes the whole row.
-   *
-   * @param {string[]} buttons Button HTML (styled with STYLE.btn or STYLE.btnDark).
-   * @returns {string} HTML table.
-   */
-  function handoutButtonGrid(buttons) {
-    const columns = HANDOUT_GRID_COLUMNS;
-    const lines = Math.max(
-      1,
-      ...buttons.map((button) => Math.ceil(stripTags(button, '').length / HANDOUT_GRID_LINE_CHARS))
-    );
-    const fill = `${HANDOUT_BUTTON_FILL}white-space:normal;line-height:1.3;min-height:${(lines * 1.3).toFixed(1)}em;`;
-    const filled = buttons.map((button) =>
-      button.replace('display:inline-block;margin:2px 3px;', fill)
-    );
-    const rows = [];
-    for (let i = 0; i < filled.length; i += columns) {
-      const row = filled.slice(i, i + columns);
-      const span = row.length === 1 ? ` colspan="${columns}"` : '';
-      const width = span ? 100 : Math.floor(100 / columns);
-      const cells = row.map((b) => `<td${span} style="width:${width}%;padding:2px">${b}</td>`);
-      rows.push(`<tr>${cells.join('')}</tr>`);
-    }
-    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
-  }
+  // Aligned buttons: the Command Deck's groups are grids of four equal columns
+  // (the handout body is about 460 px wide), all one height.
+  const DECK_COLUMNS = 4;
+  const HANDOUT_BODY_PX = 460;
 
   /**
    * Builds a table.
@@ -14745,19 +14819,50 @@ const CustomizableRollListenerMod = (() => {
       const prompt = tr('prompts.' + key).replaceAll(/[|{},]/g, ' ');
       return `?{${prompt}|}`;
     };
-    const btn = (key, cmd, dark = false) => {
-      const href = escapeAttr((COMMAND + ' ' + cmd).trim());
-      const label = escapeHtml(tr('buttons.' + key));
-      return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
+    const btn = (key, cmd, dark = false) =>
+      (dark ? buildSecondaryButton : buildButton)(
+        tr('buttons.' + key),
+        (COMMAND + ' ' + cmd).trim()
+      );
+    const groups = [
+      [
+        'deck.listeners',
+        'deck.listenersDesc',
+        [
+          btn('menu', ''),
+          btn('new', `new ${q('newName')}`),
+          btn('edit', `show ${q('target')}`, true),
+          btn('test', `test ${q('target')}`, true),
+        ],
+      ],
+      ['deck.listening', 'deck.listeningDesc', [btn('turnOn', 'on'), btn('turnOff', 'off', true)]],
+      [
+        'deck.tools',
+        'deck.toolsDesc',
+        [
+          btn('inspect', 'inspect'),
+          btn('inspectOff', 'inspect off', true),
+          btn('settings', 'config', true),
+          btn('rebuildJournal', 'journal', true),
+          btn('help', 'help', true),
+        ],
+      ],
+    ];
+    // Every group is a grid of four equal columns and one height, so the
+    // buttons line up down the handout.
+    const layout = {
+      widthPx: HANDOUT_BODY_PX,
+      lines: buttonLines(
+        groups.flatMap(([, , buttons]) => buttons),
+        HANDOUT_BODY_PX / DECK_COLUMNS
+      ),
     };
-    const group = (titleKey, descKey, buttons) =>
-      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${handoutButtonGrid(buttons)}`;
+    const group = ([titleKey, descKey, buttons]) =>
+      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, layout)}`;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}
-    ${group('deck.listeners', 'deck.listenersDesc', [btn('menu', ''), btn('new', `new ${q('newName')}`), btn('edit', `show ${q('target')}`, true), btn('test', `test ${q('target')}`, true)])}
-    ${group('deck.listening', 'deck.listeningDesc', [btn('turnOn', 'on'), btn('turnOff', 'off', true)])}
-    ${group('deck.tools', 'deck.toolsDesc', [btn('inspect', 'inspect'), btn('inspectOff', 'inspect off', true), btn('settings', 'config', true), btn('rebuildJournal', 'journal', true), btn('help', 'help', true)])}
+    ${groups.map(group).join('\n    ')}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
   }
@@ -16253,47 +16358,51 @@ const CustomizableRollListenerMod = (() => {
    */
   function showMainMenu(playerId) {
     const config = getConfig();
+    const toggle = buildSecondaryButton(
+      tr$1(config.enabled ? 'values.on' : 'values.off'),
+      `${COMMAND} ${config.enabled ? 'off' : 'on'}`
+    );
+    const listeners = getListeners().map(({ id, listener }) => ({
+      listener,
+      buttons: [
+        buildSecondaryButton(tr$1('buttons.edit'), `${COMMAND} show ${id}`),
+        buildSecondaryButton(
+          tr$1(listener.enabled ? 'buttons.disable' : 'buttons.enable'),
+          `${COMMAND} ${listener.enabled ? 'disable' : 'enable'} ${id}`
+        ),
+        buildSecondaryButton('▲', `${COMMAND} up ${id}`),
+        buildSecondaryButton('▼', `${COMMAND} down ${id}`),
+      ],
+    }));
+    const footer = [
+      buildButton(tr$1('buttons.new'), `${COMMAND} new ${textQuery('newName')}`),
+      buildButton(tr$1('buttons.inspect'), `${COMMAND} inspect`),
+      buildSecondaryButton(tr$1('buttons.settings'), `${COMMAND} config`),
+      buildSecondaryButton(tr$1('buttons.help'), `${COMMAND} help`),
+    ];
+    // One button height for the whole card.
+    const layout = {
+      lines: Math.max(
+        buttonLines([toggle], VALUE_BUTTON_PX),
+        buttonLines([...footer, ...listeners.flatMap((l) => l.buttons)], CHAT_BODY_PX / 2)
+      ),
+    };
     const lines = [
-      buildButtonRows([
-        {
-          label: tr$1('menu.listening'),
-          button: buildSecondaryButton(
-            tr$1(config.enabled ? 'values.on' : 'values.off'),
-            `${COMMAND} ${config.enabled ? 'off' : 'on'}`
-          ),
-        },
-      ]),
+      buildButtonRows([{ label: tr$1('menu.listening'), button: toggle }], layout),
       buildSectionLabel(tr$1('menu.listeners')),
     ];
-    const listeners = getListeners();
     if (listeners.length === 0) {
       lines.push(`<div style="color:${COLOR_MUTED}">${escapeHtml(tr$1('menu.noListeners'))}</div>`);
     }
-    for (const { id, listener } of listeners) {
+    for (const { listener, buttons } of listeners) {
       const colour = listener.enabled ? COLOR_SUCCESS : COLOR_FAILURE;
       const label = `<span style="color:${colour}">●</span> ${escapeHtml(listener.name)}`;
       lines.push(
         `<div style="margin-top:4px;overflow-wrap:anywhere">${label}</div>`,
-        buildButtonGrid([
-          buildSecondaryButton(tr$1('buttons.edit'), `${COMMAND} show ${id}`),
-          buildSecondaryButton(
-            tr$1(listener.enabled ? 'buttons.disable' : 'buttons.enable'),
-            `${COMMAND} ${listener.enabled ? 'disable' : 'enable'} ${id}`
-          ),
-          buildSecondaryButton('▲', `${COMMAND} up ${id}`),
-          buildSecondaryButton('▼', `${COMMAND} down ${id}`),
-        ])
+        buildButtonGrid(buttons, 2, layout)
       );
     }
-    lines.push(
-      buildDivider(),
-      buildButtonGrid([
-        buildButton(tr$1('buttons.new'), `${COMMAND} new ${textQuery('newName')}`),
-        buildButton(tr$1('buttons.inspect'), `${COMMAND} inspect`),
-        buildSecondaryButton(tr$1('buttons.settings'), `${COMMAND} config`),
-        buildSecondaryButton(tr$1('buttons.help'), `${COMMAND} help`),
-      ])
-    );
+    lines.push(buildDivider(), buildButtonGrid(footer, 2, layout));
     whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
   }
 
@@ -16325,28 +16434,34 @@ const CustomizableRollListenerMod = (() => {
     lines.length = 0;
     const commands = getCommands(id);
     const link = getStoreLink();
+    const commandButtons = [
+      buildSecondaryButton(
+        tr$1('buttons.setCommands'),
+        `${COMMAND} edit ${id} --commands ${textQuery('commands')}`
+      ),
+      link ? buildSecondaryButton(tr$1('buttons.openJournal'), link) : '',
+    ];
+    const actionButtons = [
+      buildButton(tr$1('buttons.test'), `${COMMAND} test ${id}`),
+      buildSecondaryButton(
+        tr$1('buttons.rename'),
+        `${COMMAND} edit ${id} --name ${textQuery('name')}`
+      ),
+      buildSecondaryButton(tr$1('buttons.delete'), `${COMMAND} delete ${id}`),
+      buildSecondaryButton(tr$1('buttons.back'), COMMAND),
+    ];
+    // One button height for the whole card.
+    const layout = {
+      lines: buttonLines([...commandButtons, ...actionButtons], CHAT_BODY_PX / 2),
+    };
     lines.push(
       commands
         ? buildCode(commands)
         : `<div style="color:${COLOR_MUTED}">${escapeHtml(tr$1('menu.noCommands'))}</div>`,
-      buildButtonGrid([
-        buildSecondaryButton(
-          tr$1('buttons.setCommands'),
-          `${COMMAND} edit ${id} --commands ${textQuery('commands')}`
-        ),
-        link ? buildSecondaryButton(tr$1('buttons.openJournal'), link) : '',
-      ]),
+      buildButtonGrid(commandButtons, 2, layout),
       `<div style="font-size:0.85em;color:${COLOR_MUTED}">${escapeHtml(tr$1('menu.commandsHint'))}</div>`,
       buildDivider(),
-      buildButtonGrid([
-        buildButton(tr$1('buttons.test'), `${COMMAND} test ${id}`),
-        buildSecondaryButton(
-          tr$1('buttons.rename'),
-          `${COMMAND} edit ${id} --name ${textQuery('name')}`
-        ),
-        buildSecondaryButton(tr$1('buttons.delete'), `${COMMAND} delete ${id}`),
-        buildSecondaryButton(tr$1('buttons.back'), COMMAND),
-      ])
+      buildButtonGrid(actionButtons, 2, layout)
     );
     whisper(playerId, tr$1('titles.listenerCommands', { name: listener.name }), lines);
   }
@@ -16394,19 +16509,27 @@ const CustomizableRollListenerMod = (() => {
         `${COMMAND} config showReadyMessage ${config.showReadyMessage ? 'off' : 'on'}`
       ),
     ];
-    const lines = [buildButtonRows(rows)];
+    const footer = [
+      buildSecondaryButton(tr$1('buttons.rebuildJournal'), `${COMMAND} journal`),
+      buildSecondaryButton(tr$1('buttons.back'), COMMAND),
+    ];
+    // One button height for the whole card.
+    const layout = {
+      lines: Math.max(
+        buttonLines(
+          rows.map((row) => row.button),
+          VALUE_BUTTON_PX
+        ),
+        buttonLines(footer, CHAT_BODY_PX / 2)
+      ),
+    };
+    const lines = [buildButtonRows(rows, layout)];
     for (const key of SETTING_KEYS) {
       const label = escapeHtml(tr$1(`settings.${key}.label`));
       const desc = escapeHtml(tr$1(`settings.${key}.desc`));
       lines.push(`<div style="font-size:0.8em;color:${COLOR_MUTED}">${label}: ${desc}</div>`);
     }
-    lines.push(
-      buildDivider(),
-      buildButtonGrid([
-        buildSecondaryButton(tr$1('buttons.rebuildJournal'), `${COMMAND} journal`),
-        buildSecondaryButton(tr$1('buttons.back'), COMMAND),
-      ])
-    );
+    lines.push(buildDivider(), buildButtonGrid(footer, 2, layout));
     whisper(playerId, tr$1('titles.settings'), lines);
   }
 

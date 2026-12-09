@@ -7,6 +7,9 @@ import {
   buildDivider,
   buildButtonRows,
   buildButtonGrid,
+  buttonLines,
+  CHAT_BODY_PX,
+  VALUE_BUTTON_PX,
   buildSecondaryButton,
   buildSectionLabel,
   whisper,
@@ -787,47 +790,51 @@ function changeCommand(id, listener, key) {
  */
 export function showMainMenu(playerId) {
   const config = getConfig();
+  const toggle = buildSecondaryButton(
+    tr(config.enabled ? 'values.on' : 'values.off'),
+    `${COMMAND} ${config.enabled ? 'off' : 'on'}`
+  );
+  const listeners = getListeners().map(({ id, listener }) => ({
+    listener,
+    buttons: [
+      buildSecondaryButton(tr('buttons.edit'), `${COMMAND} show ${id}`),
+      buildSecondaryButton(
+        tr(listener.enabled ? 'buttons.disable' : 'buttons.enable'),
+        `${COMMAND} ${listener.enabled ? 'disable' : 'enable'} ${id}`
+      ),
+      buildSecondaryButton('▲', `${COMMAND} up ${id}`),
+      buildSecondaryButton('▼', `${COMMAND} down ${id}`),
+    ],
+  }));
+  const footer = [
+    buildButton(tr('buttons.new'), `${COMMAND} new ${textQuery('newName')}`),
+    buildButton(tr('buttons.inspect'), `${COMMAND} inspect`),
+    buildSecondaryButton(tr('buttons.settings'), `${COMMAND} config`),
+    buildSecondaryButton(tr('buttons.help'), `${COMMAND} help`),
+  ];
+  // One button height for the whole card.
+  const layout = {
+    lines: Math.max(
+      buttonLines([toggle], VALUE_BUTTON_PX),
+      buttonLines([...footer, ...listeners.flatMap((l) => l.buttons)], CHAT_BODY_PX / 2)
+    ),
+  };
   const lines = [
-    buildButtonRows([
-      {
-        label: tr('menu.listening'),
-        button: buildSecondaryButton(
-          tr(config.enabled ? 'values.on' : 'values.off'),
-          `${COMMAND} ${config.enabled ? 'off' : 'on'}`
-        ),
-      },
-    ]),
+    buildButtonRows([{ label: tr('menu.listening'), button: toggle }], layout),
     buildSectionLabel(tr('menu.listeners')),
   ];
-  const listeners = getListeners();
   if (listeners.length === 0) {
     lines.push(`<div style="color:${COLOR_MUTED}">${escapeHtml(tr('menu.noListeners'))}</div>`);
   }
-  for (const { id, listener } of listeners) {
+  for (const { listener, buttons } of listeners) {
     const colour = listener.enabled ? COLOR_SUCCESS : COLOR_FAILURE;
     const label = `<span style="color:${colour}">●</span> ${escapeHtml(listener.name)}`;
     lines.push(
       `<div style="margin-top:4px;overflow-wrap:anywhere">${label}</div>`,
-      buildButtonGrid([
-        buildSecondaryButton(tr('buttons.edit'), `${COMMAND} show ${id}`),
-        buildSecondaryButton(
-          tr(listener.enabled ? 'buttons.disable' : 'buttons.enable'),
-          `${COMMAND} ${listener.enabled ? 'disable' : 'enable'} ${id}`
-        ),
-        buildSecondaryButton('▲', `${COMMAND} up ${id}`),
-        buildSecondaryButton('▼', `${COMMAND} down ${id}`),
-      ])
+      buildButtonGrid(buttons, 2, layout)
     );
   }
-  lines.push(
-    buildDivider(),
-    buildButtonGrid([
-      buildButton(tr('buttons.new'), `${COMMAND} new ${textQuery('newName')}`),
-      buildButton(tr('buttons.inspect'), `${COMMAND} inspect`),
-      buildSecondaryButton(tr('buttons.settings'), `${COMMAND} config`),
-      buildSecondaryButton(tr('buttons.help'), `${COMMAND} help`),
-    ])
-  );
+  lines.push(buildDivider(), buildButtonGrid(footer, 2, layout));
   whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
 }
 
@@ -859,28 +866,31 @@ export function showListener(playerId, id) {
   lines.length = 0;
   const commands = getCommands(id);
   const link = getStoreLink();
+  const commandButtons = [
+    buildSecondaryButton(
+      tr('buttons.setCommands'),
+      `${COMMAND} edit ${id} --commands ${textQuery('commands')}`
+    ),
+    link ? buildSecondaryButton(tr('buttons.openJournal'), link) : '',
+  ];
+  const actionButtons = [
+    buildButton(tr('buttons.test'), `${COMMAND} test ${id}`),
+    buildSecondaryButton(tr('buttons.rename'), `${COMMAND} edit ${id} --name ${textQuery('name')}`),
+    buildSecondaryButton(tr('buttons.delete'), `${COMMAND} delete ${id}`),
+    buildSecondaryButton(tr('buttons.back'), COMMAND),
+  ];
+  // One button height for the whole card.
+  const layout = {
+    lines: buttonLines([...commandButtons, ...actionButtons], CHAT_BODY_PX / 2),
+  };
   lines.push(
     commands
       ? buildCode(commands)
       : `<div style="color:${COLOR_MUTED}">${escapeHtml(tr('menu.noCommands'))}</div>`,
-    buildButtonGrid([
-      buildSecondaryButton(
-        tr('buttons.setCommands'),
-        `${COMMAND} edit ${id} --commands ${textQuery('commands')}`
-      ),
-      link ? buildSecondaryButton(tr('buttons.openJournal'), link) : '',
-    ]),
+    buildButtonGrid(commandButtons, 2, layout),
     `<div style="font-size:0.85em;color:${COLOR_MUTED}">${escapeHtml(tr('menu.commandsHint'))}</div>`,
     buildDivider(),
-    buildButtonGrid([
-      buildButton(tr('buttons.test'), `${COMMAND} test ${id}`),
-      buildSecondaryButton(
-        tr('buttons.rename'),
-        `${COMMAND} edit ${id} --name ${textQuery('name')}`
-      ),
-      buildSecondaryButton(tr('buttons.delete'), `${COMMAND} delete ${id}`),
-      buildSecondaryButton(tr('buttons.back'), COMMAND),
-    ])
+    buildButtonGrid(actionButtons, 2, layout)
   );
   whisper(playerId, tr('titles.listenerCommands', { name: listener.name }), lines);
 }
@@ -928,19 +938,27 @@ function showConfig(playerId) {
       `${COMMAND} config showReadyMessage ${config.showReadyMessage ? 'off' : 'on'}`
     ),
   ];
-  const lines = [buildButtonRows(rows)];
+  const footer = [
+    buildSecondaryButton(tr('buttons.rebuildJournal'), `${COMMAND} journal`),
+    buildSecondaryButton(tr('buttons.back'), COMMAND),
+  ];
+  // One button height for the whole card.
+  const layout = {
+    lines: Math.max(
+      buttonLines(
+        rows.map((row) => row.button),
+        VALUE_BUTTON_PX
+      ),
+      buttonLines(footer, CHAT_BODY_PX / 2)
+    ),
+  };
+  const lines = [buildButtonRows(rows, layout)];
   for (const key of SETTING_KEYS) {
     const label = escapeHtml(tr(`settings.${key}.label`));
     const desc = escapeHtml(tr(`settings.${key}.desc`));
     lines.push(`<div style="font-size:0.8em;color:${COLOR_MUTED}">${label}: ${desc}</div>`);
   }
-  lines.push(
-    buildDivider(),
-    buildButtonGrid([
-      buildSecondaryButton(tr('buttons.rebuildJournal'), `${COMMAND} journal`),
-      buildSecondaryButton(tr('buttons.back'), COMMAND),
-    ])
-  );
+  lines.push(buildDivider(), buildButtonGrid(footer, 2, layout));
   whisper(playerId, tr('titles.settings'), lines);
 }
 
@@ -1337,7 +1355,10 @@ function commandAllowApi(playerId, args) {
     const question = escapeHtml(tr('messages.confirmAllowApi', { count: skipping.length, names }));
     const yes = buildButton(tr('buttons.confirmAllowApi'), `${COMMAND} allowapi confirm`);
     const back = buildSecondaryButton(tr('buttons.back'), COMMAND);
-    whisper(playerId, tr('titles.confirm'), [`<div>${question}</div>`, buildButtonGrid([yes, back])]);
+    whisper(playerId, tr('titles.confirm'), [
+      `<div>${question}</div>`,
+      buildButtonGrid([yes, back]),
+    ]);
     return;
   }
   const types = MESSAGE_TYPES.join(',');

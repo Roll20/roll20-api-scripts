@@ -151,9 +151,11 @@ test('every chat message and handout sets its own background and text colour (li
   }
 });
 
-test('every button fills a fixed-width cell, and buttons side by side share one height', () => {
+test('every button is drawn by a fixed-height cell, one height per card', () => {
   const game = createSandbox();
   game.ready();
+  game.command('!crl config language de');
+  game.clearChat();
   game.command('!crl');
   game.command('!crl config');
   game.command('!crl config language');
@@ -164,30 +166,48 @@ test('every button fills a fixed-width cell, and buttons side by side share one 
   game.command('!crl delete Crit');
   game.command('!crl inspect');
   rollAttack(game, 20);
-  const html = game.chat.map((c) => String(c.text));
-  for (const h of game.ofType('handout')) {
-    html.push(h.attrs.notes);
-  }
+  const notes = (name) =>
+    game.ofType('handout').find((h) => h.attrs.name.endsWith(name)).attrs.notes;
+  const html = [...game.chat.map((c) => String(c.text)), notes('Command Deck')];
   let buttons = 0;
   for (const text of html) {
-    for (const [table] of text.matchAll(/<table\b.*?<\/table>/gs)) {
-      const heights = new Set();
-      for (const [, cell, anchor] of table.matchAll(/<td([^>]*)>\s*(<a [^>]*>)/g)) {
-        if (!/background:/.test(anchor)) {
-          continue;
-        }
-        buttons += 1;
-        assert.match(cell, /width:/, `button cell has a width: ${cell}`);
-        assert.match(anchor, /display:block/, anchor);
-        heights.add(/min-height:([^;"]+)/.exec(anchor)?.[1] ?? 'none');
-      }
-      assert.ok(heights.size <= 1, `one height per table: ${[...heights]}`);
+    // Every command button is a one-cell table whose cell sets the height.
+    const all = [...text.matchAll(/<a href="(!crl|https:\/\/journal)/g)];
+    const drawn = [...text.matchAll(/<td style="([^"]*height:[\d.]+em[^"]*)"><a href="/g)];
+    assert.equal(
+      drawn.length,
+      all.length,
+      `every button sits in a button cell: ${text.slice(0, 160)}`
+    );
+    buttons += drawn.length;
+    // One height for every button in the card.
+    const heights = new Set(drawn.map(([, style]) => /height:([\d.]+em)/.exec(style)[1]));
+    assert.ok(heights.size <= 1, `one height per card: ${[...heights]} in ${text.slice(0, 160)}`);
+    // Button tables are fixed-layout and drop the frame handouts draw round tables.
+    for (const [table] of text.matchAll(/<table style="([^"]*border-spacing[^"]*)"/g)) {
+      assert.match(table, /table-layout:fixed/);
+      assert.match(table, /border:none/);
     }
-    // No button outside a grid or a button column.
-    const loose = text.replaceAll(/<table\b.*?<\/table>/gs, '');
-    assert.doesNotMatch(loose, /<a [^>]*style="background:/, loose.slice(0, 200));
   }
   assert.ok(buttons > 40, `${buttons} buttons checked`);
+  // Label rows keep every button in one fixed-width column.
+  const settings = game.chat.findLast((c) => c.text.includes('href="!crl config enabled'));
+  const widths = [
+    ...settings.text.matchAll(
+      /<td style="padding:0;border:none;vertical-align:middle;width:(\d+px)">/g
+    ),
+  ];
+  assert.ok(widths.length >= 5, String(widths.length));
+  assert.equal(new Set(widths.map((m) => m[1])).size, 1);
+  // The Help handout's language buttons fill one fixed-width column.
+  const codes = [
+    ...notes('Help').matchAll(
+      /<td style="[^"]*width:([^;"]+);?">\s*<a href="!crl config language [^"]*" style="([^"]*)"/g
+    ),
+  ];
+  assert.ok(codes.length >= 20, String(codes.length));
+  assert.equal(new Set(codes.map((m) => m[1])).size, 1);
+  assert.ok(codes.every(([, , style]) => style.includes('display:block')));
 });
 
 test('the Help handout lists every language with a button that switches to it', () => {
