@@ -527,3 +527,31 @@ test('ignores other commands that start the same way', async () => {
   await api.command('!inspirational quote');
   assert.equal(api.chat.length, before);
 });
+
+test('buttons are the same size and line up: fixed-width settings column, equal grid cells', async () => {
+  const { api } = await game();
+  const blockButton =
+    /<a href="[^"]*" style="[^"]*display:block;[^"]*height:100%;[^"]*overflow-wrap:anywhere/;
+  for (const command of [
+    '!inspiration set',
+    '!inspiration pools',
+    '!inspiration',
+    '!inspiration party',
+  ]) {
+    await api.command(command);
+    const html = api.lastChat();
+    // No button is laid out inline, where its width would follow its text.
+    assert.doesNotMatch(html, /<a [^>]*display:inline-block/, command);
+    assert.match(html, blockButton, command);
+  }
+  await api.command('!inspiration set');
+  const settings = api.lastChat();
+  const columns = settings.match(/<td style="width:46%;padding:2px;height:1px/g) ?? [];
+  const buttons = settings.match(/<a href="!inspiration set /g) ?? [];
+  assert.ok(buttons.length > 5);
+  assert.equal(
+    columns.length,
+    buttons.length,
+    'every setting button sits in the fixed-width column'
+  );
+});

@@ -61,16 +61,17 @@ Where to look for each part of the Mod. Line numbers drift; search for the funct
 
 ## Menus and Handouts
 
-| What                           | Where                                        |
-| ------------------------------ | -------------------------------------------- |
-| GM menu, settings              | `src/menu.js` `showMainMenu`, `showSettings` |
-| Party overview, player card    | `src/menu.js` `showParty`, `showPlayerCard`  |
-| Status, help                   | `src/menu.js` `showStatus`, `showHelp`       |
-| Help and Command Deck handouts | `src/journals.js`                            |
-| Language switch buttons        | `src/journals.js` `buildLocaleButton`        |
-| Handout styles, header, saving | `src/handouts.js`                            |
-| Chat cards and buttons         | `src/chat.js`                                |
-| One-line messages              | `src/chat.js` `buildLine`, `whisperLine`     |
+| What                           | Where                                                                                    |
+| ------------------------------ | ---------------------------------------------------------------------------------------- |
+| GM menu, settings              | `src/menu.js` `showMainMenu`, `showSettings`                                             |
+| Party overview, player card    | `src/menu.js` `showParty`, `showPlayerCard`                                              |
+| Status, help                   | `src/menu.js` `showStatus`, `showHelp`                                                   |
+| Help and Command Deck handouts | `src/journals.js`                                                                        |
+| Language switch buttons        | `src/journals.js` `buildLocaleButton`                                                    |
+| Handout styles, header, saving | `src/handouts.js`                                                                        |
+| Chat cards and buttons         | `src/chat.js`                                                                            |
+| One-line messages              | `src/chat.js` `buildLine`, `whisperLine`                                                 |
+| Aligned buttons                | `src/chat.js` `buildButtonGrid`, `buildButtonRow`; `src/handouts.js` `handoutButtonGrid` |
 
 ## State, Settings and Text
 

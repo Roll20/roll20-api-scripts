@@ -52,6 +52,10 @@ test('the handouts are created GM-only, once', async () => {
     name: 'InspirationTracker - Command Deck',
   })[0];
   assert.match(deck.get('notes'), /!inspiration party add/);
+  // Command Deck buttons sit in equal grid cells and fill them, never inline.
+  assert.doesNotMatch(deck.get('notes'), /display:inline-block/);
+  assert.match(deck.get('notes'), /table-layout:fixed/);
+  assert.doesNotMatch(help.get('notes'), /<a [^>]*display:inline-block/);
 });
 
 test('every locale has the same keys as en-US, with the same placeholders', async () => {
@@ -97,7 +101,11 @@ test('the handouts get the InspirationTracker journal icon, also handouts made b
   assert.ok(handouts.length >= 2);
   for (const handout of handouts) {
     assert.equal(handout.get('avatar'), icon, handout.get('name'));
-    assert.doesNotMatch(handout.get('notes') ?? '', /MVQIb3bWgcO-XABFmcaezw/, 'the notes do not repeat the icon');
+    assert.doesNotMatch(
+      handout.get('notes') ?? '',
+      /MVQIb3bWgcO-XABFmcaezw/,
+      'the notes do not repeat the icon'
+    );
   }
 });
 

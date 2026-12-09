@@ -18,22 +18,22 @@ The build writes the same bundle to `InspirationTracker.js` and `<version>/Inspi
 
 ## Module Responsibilities
 
-| Module         | Job                                                                                                    |
-| -------------- | ------------------------------------------------------------------------------------------------------ |
-| `index.js`     | Event handlers, startup, the public API, the TokenMod observer.                                        |
-| `commands.js`  | Parses `!inspiration …` and sends it to the GM or player handlers.                                     |
-| `actions.js`   | give, remove, spend, undo, pass on; token markers, effects and announcements; sheet and marker events. |
-| `sheet.js`     | Reads and writes inspiration on both sheets; works out the rules edition.                              |
-| `markers.js`   | Lists and resolves token markers from the campaign's marker sets.                                      |
-| `party.js`     | Who controls a character, who is in the party, selection and `--ids` resolution.                       |
-| `menu.js`      | Chat menus: GM menu, settings, party overview, player card, status, help.                              |
-| `journals.js`  | The Help and Command Deck handouts, and the language switch buttons in the Help handout.               |
-| `handouts.js`  | Shared handout look (`STYLE`, `handoutHeader`, `handoutButton`, tables, lists) and `upsertHandout`.    |
-| `ready.js`     | The first-install welcome card and the optional ready card (`sendStartMessage`).                       |
-| `state.js`     | Persistent state, settings validation, 0.1.x migration, undo entries, pass-on offers.                  |
-| `chat.js`      | Chat cards (icon in the header), one-line messages (`buildLine`, `whisperLine`), whispers, card parts. |
-| `i18n.js`      | Translation lookup with en-US fallback.                                                                |
-| `constants.js` | Names, defaults, option lists, colours; build placeholders.                                            |
+| Module         | Job                                                                                                                                                                                 |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.js`     | Event handlers, startup, the public API, the TokenMod observer.                                                                                                                     |
+| `commands.js`  | Parses `!inspiration …` and sends it to the GM or player handlers.                                                                                                                  |
+| `actions.js`   | give, remove, spend, undo, pass on; token markers, effects and announcements; sheet and marker events.                                                                              |
+| `sheet.js`     | Reads and writes inspiration on both sheets; works out the rules edition.                                                                                                           |
+| `markers.js`   | Lists and resolves token markers from the campaign's marker sets.                                                                                                                   |
+| `party.js`     | Who controls a character, who is in the party, selection and `--ids` resolution.                                                                                                    |
+| `menu.js`      | Chat menus: GM menu, settings, party overview, player card, status, help.                                                                                                           |
+| `journals.js`  | The Help and Command Deck handouts, and the language switch buttons in the Help handout.                                                                                            |
+| `handouts.js`  | Shared handout look (`STYLE`, `handoutHeader`, `handoutButton`, `handoutButtonGrid`, tables, lists) and `upsertHandout`.                                                            |
+| `ready.js`     | The first-install welcome card and the optional ready card (`sendStartMessage`).                                                                                                    |
+| `state.js`     | Persistent state, settings validation, 0.1.x migration, undo entries, pass-on offers.                                                                                               |
+| `chat.js`      | Chat cards (icon in the header), one-line messages (`buildLine`, `whisperLine`), whispers, card parts, `buildButtonGrid` and `buildButtonRow` (buttons the same size and lined up). |
+| `i18n.js`      | Translation lookup with en-US fallback.                                                                                                                                             |
+| `constants.js` | Names, defaults, option lists, colours; build placeholders.                                                                                                                         |
 
 ## How the Sheets Work
 
