@@ -2,7 +2,6 @@ import {
   BOSS_PRESETS,
   COLOR_ACCENT,
   COLOR_BORDER,
-  COLOR_BUTTON_TEXT,
   COLOR_HEADER_BG,
   COLOR_HEADER_TEXT,
   COLOR_MUTED,
@@ -23,11 +22,10 @@ import {
   BUTTON_INLINE_LAYOUT,
   BUTTON_SECONDARY_STYLE,
   BUTTON_STYLE,
-  buildButton,
+  HANDOUT_BODY_PX,
+  button,
   buildButtonGrid,
-  fillCell,
   buildHandoutCard,
-  buildSecondaryButton,
   buildTable,
 } from './chat.js';
 import { bloodInstalled } from './blood.js';
@@ -40,17 +38,21 @@ import { ensureHandoutIcon, escapeHtml, roundAtLeastOne } from './utils.js';
 // Style constants shared across journal sections
 // ---------------------------------------------------------------------------
 
-// The active tab is a chat-style primary button that cannot be clicked
-const BTN_TAB_ACTIVE = [
-  `background:${COLOR_ACCENT}`,
-  `color:${COLOR_BUTTON_TEXT}`,
-  `border:1px solid ${COLOR_ACCENT}`,
-  'padding:2px 7px',
-  'border-radius:3px',
-  'font-weight:bold',
-  'font-size:0.9em',
-  BUTTON_INLINE_LAYOUT,
-].join(';');
+// Every language-code button in the Config section has one width, so the
+// buttons form a straight column (Blood and Honor's Help handout pattern).
+const LOCALE_BUTTON_LAYOUT =
+  'display:block;width:6em;box-sizing:border-box;text-align:center;margin:0;white-space:nowrap';
+
+/**
+ * Lays Command Deck buttons out in equal columns, sized for the handout's width.
+ *
+ * @param {Array<object|null|undefined>} buttons Buttons from button().
+ * @param {number} [columns=2] Buttons per row.
+ * @returns {string} HTML table.
+ */
+function deckGrid(buttons, columns = 2) {
+  return buildButtonGrid(buttons, columns, HANDOUT_BODY_PX);
+}
 
 // Each section is headed like a chat card's title bar
 const SECTION_HEADER = [
@@ -133,7 +135,7 @@ function deckViewLabel(key, lang) {
 
 /**
  * Builds the pseudo-tab row shown at the top of every Command Deck view.
- * The active tab is a non-clickable highlighted span; inactive tabs are buttons.
+ * The active tab has the primary colour; every tab is the same size.
  *
  * @param {string} activeView Currently active deck view key.
  * @param {string} lang Locale code.
@@ -142,12 +144,9 @@ function deckViewLabel(key, lang) {
 function buildDeckTabs(activeView, lang) {
   const tabs = DECK_VIEW_KEYS.map((key) => {
     const label = deckViewLabel(key, lang);
-    if (key === activeView) {
-      return `<span style="${BTN_TAB_ACTIVE}">${escapeHtml(label)}</span>`;
-    }
-    return buildSecondaryButton(label, `${COMMAND} deck ${key}`);
+    return button(label, `${COMMAND} deck ${key}`, { primary: key === activeView });
   });
-  return `<div style="padding:4px 4px 2px 4px">${buildButtonGrid(tabs, tabs.length)}</div>`;
+  return `<div style="padding:4px 4px 2px 4px">${deckGrid(tabs, tabs.length)}</div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -162,18 +161,18 @@ function buildDeckTabs(activeView, lang) {
  */
 function buildQuickActionsSection(lang) {
   const partyPresetButtons = Object.entries(PARTY_PRESETS).map(([key, preset]) =>
-    buildButton(preset.label, `${COMMAND} scale preset ${key}`)
+    button(preset.label, `${COMMAND} scale preset ${key}`, { primary: true })
   );
   const bossPresetButtons = Object.entries(BOSS_PRESETS).map(([key, preset]) =>
-    buildButton(preset.label, `${COMMAND} boss ${key}`)
+    button(preset.label, `${COMMAND} boss ${key}`, { primary: true })
   );
 
   return [
     section(t('ui.quickActions', lang)),
     desc(t('ui.quickActionsDesc', lang)),
     `<div style="${SECTION_BODY}">`,
-    buildButtonGrid(partyPresetButtons, 2),
-    buildButtonGrid(bossPresetButtons, 4),
+    deckGrid(partyPresetButtons, 2),
+    deckGrid(bossPresetButtons, 4),
     '</div>',
   ].join('');
 }
@@ -186,19 +185,19 @@ function buildQuickActionsSection(lang) {
  */
 function buildPartyScalingSection(lang) {
   const presetButtons = Object.entries(PARTY_PRESETS).map(([key, preset]) =>
-    buildButton(preset.label, `${COMMAND} scale preset ${key}`)
+    button(preset.label, `${COMMAND} scale preset ${key}`, { primary: true })
   );
   const sizeButtons = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20].map((size) =>
-    buildSecondaryButton(String(size), `${COMMAND} scale party ${size}`)
+    button(String(size), `${COMMAND} scale party ${size}`)
   );
 
   return [
     section(t('ui.partyScaling', lang)),
     desc(t('ui.partyScalingDesc', lang)),
     `<div style="${SECTION_BODY}">`,
-    buildButtonGrid(presetButtons, 2),
+    deckGrid(presetButtons, 2),
     groupLabel(t('ui.partySizeLabel', lang)),
-    buildButtonGrid(sizeButtons, 6),
+    deckGrid(sizeButtons, 6),
     '</div>',
   ].join('');
 }
@@ -211,11 +210,11 @@ function buildPartyScalingSection(lang) {
  */
 function buildCustomScalingSection(lang) {
   const hpButtons = [25, 50, 75, 100, 125, 150, 175, 200, 300].map((pct) =>
-    (pct === 100 ? buildSecondaryButton : buildButton)(`${pct}%`, `${COMMAND} scale hp ${pct}`)
+    button(`${pct}%`, `${COMMAND} scale hp ${pct}`, { primary: pct !== 100 })
   );
   const acButtons = [-3, -2, -1, 0, 1, 2, 3, 4, 5].map((mod) => {
     const label = mod >= 0 ? `+${mod}` : String(mod);
-    return (mod === 0 ? buildSecondaryButton : buildButton)(label, `${COMMAND} scale ac ${mod}`);
+    return button(label, `${COMMAND} scale ac ${mod}`, { primary: mod !== 0 });
   });
 
   return [
@@ -223,9 +222,9 @@ function buildCustomScalingSection(lang) {
     desc(t('ui.customScalingDesc', lang)),
     `<div style="${SECTION_BODY}">`,
     groupLabel(t('ui.hpPercentLabel', lang)),
-    buildButtonGrid(hpButtons, 3),
+    deckGrid(hpButtons, 3),
     groupLabel(t('ui.acModLabel', lang)),
-    buildButtonGrid(acButtons, 3),
+    deckGrid(acButtons, 3),
     '</div>',
   ].join('');
 }
@@ -238,14 +237,14 @@ function buildCustomScalingSection(lang) {
  */
 function buildBossToolsSection(lang) {
   const bossButtons = Object.entries(BOSS_PRESETS).map(([key, preset]) =>
-    buildButton(preset.label, `${COMMAND} boss ${key}`)
+    button(preset.label, `${COMMAND} boss ${key}`, { primary: true })
   );
 
   return [
     section(t('ui.bossTools', lang)),
     desc(t('ui.bossToolsDesc', lang)),
     `<div style="${SECTION_BODY}">`,
-    buildButtonGrid(bossButtons, 4),
+    deckGrid(bossButtons, 4),
     `<div style="color:${COLOR_MUTED};font-size:0.75em;margin-top:2px">${escapeHtml(t('ui.bossPresetHint', lang))}</div>`,
     '</div>',
   ].join('');
@@ -259,24 +258,22 @@ function buildBossToolsSection(lang) {
  */
 function buildReinforcementsSection(lang) {
   const duplicateButtons = DUPLICATE_OPTIONS.map((count) =>
-    buildButton(`×${count}`, `${COMMAND} reinforce duplicate ${count}`)
+    button(`×${count}`, `${COMMAND} reinforce duplicate ${count}`, { primary: true })
   );
-  const customDuplicateButton = buildButton(
+  const customDuplicateButton = button(
     t('ui.customDuplicate', lang),
-    `${COMMAND} reinforce duplicate ?{Copies|3}`
+    `${COMMAND} reinforce duplicate ?{Copies|3}`,
+    { primary: true }
   );
-  const autoNumberButton = buildSecondaryButton(
-    t('ui.autoNumber', lang),
-    `${COMMAND} reinforce enumerate`
-  );
+  const autoNumberButton = button(t('ui.autoNumber', lang), `${COMMAND} reinforce enumerate`);
 
   return [
     section(t('ui.reinforcements', lang)),
     desc(t('ui.reinforcementsDesc', lang)),
     `<div style="${SECTION_BODY}">`,
     groupLabel(t('ui.duplicateSelected', lang)),
-    buildButtonGrid(duplicateButtons, 4),
-    buildButtonGrid([customDuplicateButton, autoNumberButton], 2),
+    deckGrid(duplicateButtons, 4),
+    deckGrid([customDuplicateButton, autoNumberButton], 2),
     '</div>',
   ].join('');
 }
@@ -289,13 +286,13 @@ function buildReinforcementsSection(lang) {
  */
 function buildLayerVisibilitySection(lang) {
   const layerButtons = [
-    buildButton(t('ui.tokenLayer', lang), `${COMMAND} layer token`),
-    buildButton(t('ui.gmLayer', lang), `${COMMAND} layer gm`),
-    buildButton(t('ui.mapLayer', lang), `${COMMAND} layer map`),
+    button(t('ui.tokenLayer', lang), `${COMMAND} layer token`, { primary: true }),
+    button(t('ui.gmLayer', lang), `${COMMAND} layer gm`, { primary: true }),
+    button(t('ui.mapLayer', lang), `${COMMAND} layer map`, { primary: true }),
   ];
   const visibilityButtons = [
-    buildButton(t('ui.hideSelected', lang), `${COMMAND} hide`),
-    buildButton(t('ui.revealSelected', lang), `${COMMAND} reveal`),
+    button(t('ui.hideSelected', lang), `${COMMAND} hide`, { primary: true }),
+    button(t('ui.revealSelected', lang), `${COMMAND} reveal`, { primary: true }),
   ];
 
   return [
@@ -303,8 +300,8 @@ function buildLayerVisibilitySection(lang) {
     desc(t('ui.layerVisibilityDesc', lang)),
     `<div style="${SECTION_BODY}">`,
     groupLabel(t('ui.moveToLayer', lang)),
-    buildButtonGrid(layerButtons, 3),
-    buildButtonGrid(visibilityButtons, 2),
+    deckGrid(layerButtons, 3),
+    deckGrid(visibilityButtons, 2),
     '</div>',
   ].join('');
 }
@@ -320,9 +317,9 @@ function buildPositionSavingSection(lang) {
     section(t('ui.positionSaving', lang)),
     desc(t('ui.positionSavingDesc', lang)),
     `<div style="${SECTION_BODY}">`,
-    buildButtonGrid([
-      buildSecondaryButton(t('ui.savePositions', lang), `${COMMAND} position save`),
-      buildSecondaryButton(t('ui.restorePositions', lang), `${COMMAND} position restore`),
+    deckGrid([
+      button(t('ui.savePositions', lang), `${COMMAND} position save`),
+      button(t('ui.restorePositions', lang), `${COMMAND} position restore`),
     ]),
     '</div>',
   ].join('');
@@ -339,20 +336,22 @@ function buildEncounterTemplatesSection(lang) {
     section(t('ui.encounterTemplates', lang)),
     desc(t('ui.encounterTemplatesDesc', lang)),
     `<div style="${SECTION_BODY}">`,
-    buildButtonGrid([
-      buildButton(
+    deckGrid([
+      button(
         t('ui.saveEncounter', lang),
-        `${COMMAND} encounter save ?{${t('ui.encounterTemplates', lang)}|my-encounter}`
+        `${COMMAND} encounter save ?{${t('ui.encounterTemplates', lang)}|my-encounter}`,
+        { primary: true }
       ),
-      buildButton(
+      button(
         t('ui.loadEncounter', lang),
-        `${COMMAND} encounter load ?{${t('ui.encounterTemplates', lang)}}`
+        `${COMMAND} encounter load ?{${t('ui.encounterTemplates', lang)}}`,
+        { primary: true }
       ),
-      buildSecondaryButton(
+      button(
         t('ui.deleteEncounter', lang),
         `${COMMAND} encounter delete ?{${t('ui.encounterTemplates', lang)}}`
       ),
-      buildSecondaryButton(t('ui.listEncounters', lang), `${COMMAND} encounter list`),
+      button(t('ui.listEncounters', lang), `${COMMAND} encounter list`),
     ]),
     '</div>',
   ].join('');
@@ -369,14 +368,12 @@ function buildResetRecoverySection(lang) {
     section(t('ui.resetRecovery', lang)),
     desc(t('ui.resetRecoveryDesc', lang)),
     `<div style="${SECTION_BODY}">`,
-    buildButtonGrid([
-      buildButton(t('ui.resetSelected', lang), `${COMMAND} reset selected`),
-      buildButton(t('ui.resetPage', lang), `${COMMAND} reset page`),
-      buildButton(t('ui.resetAll', lang), `${COMMAND} reset all`),
+    deckGrid([
+      button(t('ui.resetSelected', lang), `${COMMAND} reset selected`, { primary: true }),
+      button(t('ui.resetPage', lang), `${COMMAND} reset page`, { primary: true }),
+      button(t('ui.resetAll', lang), `${COMMAND} reset all`, { primary: true }),
       // Shown only when the Blood and Honor Mod is installed
-      bloodInstalled()
-        ? buildSecondaryButton(t('labels.clearBlood', lang), `${COMMAND} blood clear page`)
-        : '',
+      bloodInstalled() ? button(t('labels.clearBlood', lang), `${COMMAND} blood clear page`) : '',
     ]),
     '</div>',
   ].join('');
@@ -393,11 +390,11 @@ function buildReportingSection(lang) {
     section(t('ui.reporting', lang)),
     desc(t('ui.reportingDesc', lang)),
     `<div style="${SECTION_BODY}">`,
-    buildButtonGrid([
-      buildButton(t('ui.refreshReport', lang), `${COMMAND} report refresh`),
-      buildSecondaryButton(t('ui.selectedReport', lang), `${COMMAND} report selected`),
-      buildSecondaryButton(t('ui.changedReport', lang), `${COMMAND} report changed`),
-      buildSecondaryButton(t('ui.clearReport', lang), `${COMMAND} report clear`),
+    deckGrid([
+      button(t('ui.refreshReport', lang), `${COMMAND} report refresh`, { primary: true }),
+      button(t('ui.selectedReport', lang), `${COMMAND} report selected`),
+      button(t('ui.changedReport', lang), `${COMMAND} report changed`),
+      button(t('ui.clearReport', lang), `${COMMAND} report clear`),
     ]),
     '</div>',
   ].join('');
@@ -411,15 +408,15 @@ function buildReportingSection(lang) {
  */
 function buildConfigSection(lang) {
   const hpBarButtons = [
-    buildSecondaryButton('Bar 1', `${COMMAND} config hp-bar bar1`),
-    buildSecondaryButton('Bar 2', `${COMMAND} config hp-bar bar2`),
-    buildSecondaryButton('Bar 3', `${COMMAND} config hp-bar bar3`),
+    button('Bar 1', `${COMMAND} config hp-bar bar1`),
+    button('Bar 2', `${COMMAND} config hp-bar bar2`),
+    button('Bar 3', `${COMMAND} config hp-bar bar3`),
   ];
   const acBarButtons = [
-    buildSecondaryButton('Bar 1', `${COMMAND} config ac-bar bar1`),
-    buildSecondaryButton('Bar 2', `${COMMAND} config ac-bar bar2`),
-    buildSecondaryButton('Bar 3', `${COMMAND} config ac-bar bar3`),
-    buildSecondaryButton(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
+    button('Bar 1', `${COMMAND} config ac-bar bar1`),
+    button('Bar 2', `${COMMAND} config ac-bar bar2`),
+    button('Bar 3', `${COMMAND} config ac-bar bar3`),
+    button(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
   ];
   // One button opens a drop-down of every language; the list below it shows what is available
   const languageQuery = LOCALE_DEFINITIONS.map((l) => `${l.nativeName || l.name},${l.code}`).join(
@@ -447,13 +444,13 @@ function buildConfigSection(lang) {
     desc(t('ui.configDesc', lang)),
     `<div style="${SECTION_BODY}">`,
     groupLabel(t('labels.hpBar', lang)),
-    buildButtonGrid(hpBarButtons, 4),
+    deckGrid(hpBarButtons, 4),
     groupLabel(t('labels.acBar', lang)),
-    buildButtonGrid(acBarButtons, 4),
+    deckGrid(acBarButtons, 4),
     groupLabel(t('labels.language', lang)),
-    buildButtonGrid(
+    deckGrid(
       [
-        buildSecondaryButton(
+        button(
           `${t('labels.language', lang)} (${LOCALE_DEFINITIONS.length})`,
           `${COMMAND} config language ?{${t('labels.language', lang)}|${languageQuery}}`
         ),
@@ -463,12 +460,9 @@ function buildConfigSection(lang) {
     ...(bloodInstalled()
       ? [
           `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.clearBlood', lang))}: <b>${escapeHtml(t('ui.clearBlood_' + getConfig().clearBlood, lang))}</b></div>`,
-          buildButtonGrid(
+          deckGrid(
             VALID_CLEAR_BLOOD.map((mode) =>
-              buildSecondaryButton(
-                t('ui.clearBlood_' + mode, lang),
-                `${COMMAND} config clear-blood ${mode}`
-              )
+              button(t('ui.clearBlood_' + mode, lang), `${COMMAND} config clear-blood ${mode}`)
             ),
             3
           ),
@@ -476,15 +470,9 @@ function buildConfigSection(lang) {
         ]
       : []),
     `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.showReadyMessage', lang))}: <b>${escapeHtml(ready ? t('ui.on', lang) : t('ui.off', lang))}</b></div>`,
-    buildButtonGrid([
-      (ready ? buildSecondaryButton : buildButton)(
-        t('ui.on', lang),
-        `${COMMAND} config ready-message on`
-      ),
-      (ready ? buildButton : buildSecondaryButton)(
-        t('ui.off', lang),
-        `${COMMAND} config ready-message off`
-      ),
+    deckGrid([
+      button(t('ui.on', lang), `${COMMAND} config ready-message on`, { primary: !ready }),
+      button(t('ui.off', lang), `${COMMAND} config ready-message off`, { primary: ready }),
     ]),
     `<div style="font-size:0.8em">${escapeHtml(t('ui.showReadyMessageDesc', lang))}</div>`,
     `<div style="font-size:0.8em;margin-top:4px">${escapeHtml(t('ui.languageSwitch', lang))}</div>`,
@@ -505,9 +493,8 @@ function buildConfigSection(lang) {
 function buildLocaleButton(locale, current) {
   const style = locale.code === current ? BUTTON_STYLE : BUTTON_SECONDARY_STYLE;
   const command = `${COMMAND} config language ${locale.code}`;
-  return fillCell(
-    `<a href="${escapeHtml(command)}" style="${style}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`
-  );
+  const layout = style.replace(BUTTON_INLINE_LAYOUT, LOCALE_BUTTON_LAYOUT);
+  return `<a href="${escapeHtml(command)}" style="${layout}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
 }
 
 /**
@@ -552,9 +539,9 @@ function buildHelpSection(lang) {
     section(t('ui.help', lang)),
     desc(t('ui.helpDesc', lang)),
     `<div style="${SECTION_BODY}">`,
-    buildButtonGrid([
-      buildSecondaryButton(t('ui.help', lang), `${COMMAND} help`),
-      buildSecondaryButton(t('ui.rebuildJournals', lang), `${COMMAND} journal rebuild`),
+    deckGrid([
+      button(t('ui.help', lang), `${COMMAND} help`),
+      button(t('ui.rebuildJournals', lang), `${COMMAND} journal rebuild`),
     ]),
     '</div>',
   ].join('');

@@ -19,7 +19,7 @@ Combat Encounter Director gets the house look shared by MidNiteShadow7's Mods: t
 ### Changed
 
 - Chat cards and handouts use the colours shared by MidNiteShadow7's Mods (dark slate card and header) and keep CED's red accent. Every chat card shows the Combat Encounter Director icon; the handouts show it as their Journal avatar.
-- Buttons in every chat card and in the Command Deck are the same size and line up: they sit in grids of equal columns (a button left over on its own takes the whole row), every button in a row is as tall as the tallest, and long labels wrap inside the button. Saved encounters list their Load and Delete buttons in fixed-width columns, and the language codes in the Languages table are all one width.
+- Buttons in every chat card and in the Command Deck are the same size and line up: they sit in grids of equal columns (a button left over on its own takes the whole row), every button on a card is as tall as the one with the longest label, and long labels wrap inside the button rather than being cut short. Saved encounters list their Load and Delete buttons in fixed-width columns, and the language codes in the Languages table are all one width.
 - The sandbox no longer whispers every GM a Script Ready card and the quick menu at each start (see the ready message above).
 - The quick menu names the Command Deck handout correctly, in the GM's language.
 - The configuration hint lists the real setting names in every language.

@@ -212,19 +212,33 @@ test('every chat message and handout sets its own background and text colour (li
   for (const h of api.ofType('handout')) {
     assertOwnColours(h.get('notes'), h.get('name'));
   }
-  // Buttons the same size and lined up: every button fills a grid cell or a
-  // fixed-width column, never sized by its own text.
+  // Buttons the same size and lined up: the table cell draws each button, with
+  // one height for the whole card, and the link inside fills it and wraps long
+  // labels. Language codes are the one exception: fixed-width links.
   const html = [
     ...api.chat.map((c) => c.text),
     ...api.ofType('handout').map((h) => h.get('notes')),
   ];
   let buttons = 0;
   for (const text of html) {
-    for (const [, style] of text.matchAll(/<a href="![^"]*" style="([^"]*)"/g)) {
+    for (const m of text.matchAll(
+      /(<td(?: colspan="\d+")? style="[^"]*">)?<a href="![^"]*" style="([^"]*)"/g
+    )) {
+      const [, cell, style] = m;
       buttons++;
       assert.match(style, /display:block/, `button fills its cell: ${style}`);
-      assert.match(style, /height:100%/, `button as tall as its row: ${style}`);
       assert.doesNotMatch(style, /inline-block/);
+      assert.doesNotMatch(style, /…/);
+      if (/white-space:nowrap/.test(style)) {
+        assert.match(style, /width:6em/, `language code has a fixed width: ${style}`);
+        continue;
+      }
+      assert.match(style, /white-space:normal/, `long labels wrap: ${style}`);
+      assert.match(
+        cell ?? '',
+        /background:[^;]+;.*height:[\d.]+em/,
+        `cell draws it: ${text.slice(m.index, m.index + 160)}`
+      );
     }
   }
   assert.ok(buttons > 50);
@@ -235,8 +249,8 @@ test('saved encounters line up their Load and Delete buttons in fixed-width colu
   api.command('!ced encounter save a');
   api.command('!ced encounter save a-much-longer-encounter-name');
   api.command('!ced encounter list');
-  const cells = [...api.lastChat().matchAll(/<td style="width:([^;"]+);height:1px/g)].map(
+  const cells = [...api.lastChat().matchAll(/<td style="[^"]*height:[\d.]+em;width:(\d+px)"/g)].map(
     (m) => m[1]
   );
-  assert.deepEqual(cells, ['6.5em', '6.5em', '6.5em', '6.5em']);
+  assert.deepEqual(cells, ['64px', '64px', '64px', '64px']);
 });

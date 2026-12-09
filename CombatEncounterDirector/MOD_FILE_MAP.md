@@ -131,15 +131,17 @@ A quick reference for where to find each feature in the source.
 
 ## Chat / UI Components
 
-| Task                    | File          | Key function     |
-| ----------------------- | ------------- | ---------------- |
-| Whisper to player       | `src/chat.js` | `whisper`        |
-| Whisper to all GMs      | `src/chat.js` | `whisperGm`      |
-| Whisper warning         | `src/chat.js` | `whisperWarning` |
-| Whisper error with hint | `src/chat.js` | `whisperError`   |
-| Build styled card       | `src/chat.js` | `buildCard`      |
-| Build action button     | `src/chat.js` | `buildButton`    |
-| Build key-value row     | `src/chat.js` | `buildRow`       |
+| Task                    | File          | Key function      |
+| ----------------------- | ------------- | ----------------- |
+| Whisper to player       | `src/chat.js` | `whisper`         |
+| Whisper to all GMs      | `src/chat.js` | `whisperGm`       |
+| Whisper warning         | `src/chat.js` | `whisperWarning`  |
+| Whisper error with hint | `src/chat.js` | `whisperError`    |
+| Build styled card       | `src/chat.js` | `buildCard`       |
+| Describe a button       | `src/chat.js` | `button`          |
+| Grid of equal buttons   | `src/chat.js` | `buildButtonGrid` |
+| Labelled button rows    | `src/chat.js` | `buildButtonRows` |
+| Build key-value row     | `src/chat.js` | `buildRow`        |
 
 ## Constants & Preset Data
 

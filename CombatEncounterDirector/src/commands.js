@@ -26,13 +26,12 @@ import {
 } from './battlefield.js';
 import { applyBossPresetToSelected, isValidBossPreset, resolveBossPreset } from './bosses.js';
 import {
-  buildButton,
+  button,
   buildButtonGrid,
-  buildButtonRow,
+  buildButtonRows,
   buildDivider,
   buildRow,
   buildSectionLabel,
-  buildSecondaryButton,
   whisper,
   whisperError,
   whisperWarning,
@@ -450,7 +449,10 @@ function handleScalePreset(msg, playerId, lang, presetKey) {
       buildRow(t('labels.ac', lang), formatMod(preset.ac)),
       buildDivider(),
       `<div style="font-size:0.85em">${escapeHtml(t('confirm.scalingPresetPending', lang))}</div>`,
-      buildButtonGrid([buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`)], 1),
+      buildButtonGrid(
+        [button(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`, { primary: true })],
+        1
+      ),
     ].join('')
   );
 }
@@ -504,7 +506,10 @@ function handleScaleParty(msg, playerId, lang, partySizeRaw) {
       buildRow(t('labels.ac', lang), formatMod(preset.ac)),
       buildDivider(),
       `<div style="font-size:0.85em">${escapeHtml(t('confirm.scalingPresetPending', lang))}</div>`,
-      buildButtonGrid([buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`)], 1),
+      buildButtonGrid(
+        [button(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`, { primary: true })],
+        1
+      ),
     ].join('')
   );
 }
@@ -622,7 +627,10 @@ function reportScaleProfileUpdate(msg, playerId, lang, profile, pendingTitle, op
       buildRow(t('labels.hp', lang), `${profile.hp}%`),
       buildRow(t('labels.ac', lang), formatMod(profile.ac)),
       buildDivider(),
-      buildButtonGrid([buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`)], 1),
+      buildButtonGrid(
+        [button(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`, { primary: true })],
+        1
+      ),
     ].join('')
   );
 }
@@ -759,7 +767,11 @@ function handleReinforceDuplicate(msg, playerId, lang, countRaw) {
       ...result.names.map((n) => `<div style="font-size:0.85em">• ${escapeHtml(n)}</div>`),
       result.created > 0
         ? buildButtonGrid(
-            [buildButton(t('ui.revealReinforcements', lang), `${COMMAND} reinforce show`)],
+            [
+              button(t('ui.revealReinforcements', lang), `${COMMAND} reinforce show`, {
+                primary: true,
+              }),
+            ],
             1
           )
         : '',
@@ -1080,13 +1092,18 @@ function handleEncounter(msg, args, playerId) {
         return;
       }
       // Name on the left, Load and Delete in two fixed-width columns on the right
-      const rows = names.map((n) =>
-        buildButtonRow(escapeHtml(n), [
-          buildSecondaryButton(t('ui.load', lang), `${COMMAND} encounter load ${n}`),
-          buildSecondaryButton(t('ui.delete', lang), `${COMMAND} encounter delete ${n}`),
-        ])
+      const rows = names.map((n) => ({
+        label: n,
+        buttons: [
+          button(t('ui.load', lang), `${COMMAND} encounter load ${n}`),
+          button(t('ui.delete', lang), `${COMMAND} encounter delete ${n}`),
+        ],
+      }));
+      whisper(
+        playerId,
+        t('titles.savedEncounters', lang),
+        buildButtonRows(rows, { widths: ENCOUNTER_BUTTON_PX })
       );
-      whisper(playerId, t('titles.savedEncounters', lang), rows.join(''));
       break;
     }
 
@@ -1128,12 +1145,7 @@ function bloodFollowUp(pageId, lang) {
   return [
     buildDivider(),
     buildButtonGrid(
-      [
-        buildSecondaryButton(
-          t('ui.clearBloodCount', lang, { count }),
-          `${COMMAND} blood clear ${scope}`
-        ),
-      ],
+      [button(t('ui.clearBloodCount', lang, { count }), `${COMMAND} blood clear ${scope}`)],
       1
     ),
   ];
@@ -1488,15 +1500,15 @@ function showConfig(playerId, lang) {
       ),
       buildDivider(),
       buildButtonGrid([
-        buildSecondaryButton(t('ui.setHpBar1', lang), `${COMMAND} config hp-bar bar1`),
-        buildSecondaryButton(t('ui.setHpBar2', lang), `${COMMAND} config hp-bar bar2`),
-        buildSecondaryButton(t('ui.setAcBar2', lang), `${COMMAND} config ac-bar bar2`),
-        buildSecondaryButton(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
+        button(t('ui.setHpBar1', lang), `${COMMAND} config hp-bar bar1`),
+        button(t('ui.setHpBar2', lang), `${COMMAND} config hp-bar bar2`),
+        button(t('ui.setAcBar2', lang), `${COMMAND} config ac-bar bar2`),
+        button(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
       ]),
       withBlood
         ? buildButtonGrid(
             VALID_CLEAR_BLOOD.map((mode) =>
-              buildSecondaryButton(
+              button(
                 `${t('labels.clearBlood', lang)}: ${t('ui.clearBlood_' + mode, lang)}`,
                 `${COMMAND} config clear-blood ${mode}`
               )
@@ -1506,7 +1518,7 @@ function showConfig(playerId, lang) {
         : '',
       buildButtonGrid(
         [
-          buildSecondaryButton(
+          button(
             `${t('labels.showReadyMessage', lang)}: ${t(config.showReadyMessage ? 'ui.off' : 'ui.on', lang)}`,
             `${COMMAND} config ready-message ${config.showReadyMessage ? 'off' : 'on'}`
           ),
@@ -1549,6 +1561,9 @@ function setReadyMessage(value, playerId, lang) {
 // Menus
 // ---------------------------------------------------------------------------
 
+// Load and Delete columns of the saved-encounter list.
+const ENCOUNTER_BUTTON_PX = [64, 64];
+
 /**
  * Whispers the main quick-action menu to a GM player.
  *
@@ -1565,20 +1580,20 @@ export function showMainMenu(playerId) {
       buildDivider(),
       buildSectionLabel(t('ui.quickActions', lang)),
       buildButtonGrid([
-        buildButton('Standard Party (4)', `${COMMAND} scale preset standard`),
-        buildButton('Boss', `${COMMAND} boss boss`),
-        buildButton('Elite', `${COMMAND} boss elite`),
-        buildButton('Minion', `${COMMAND} boss minion`),
+        button('Standard Party (4)', `${COMMAND} scale preset standard`, { primary: true }),
+        button('Boss', `${COMMAND} boss boss`, { primary: true }),
+        button('Elite', `${COMMAND} boss elite`, { primary: true }),
+        button('Minion', `${COMMAND} boss minion`, { primary: true }),
       ]),
       buildDivider(),
       buildButtonGrid([
-        buildButton(t('ui.resetSelected', lang), `${COMMAND} reset selected`),
-        buildButton(t('ui.refreshReport', lang), `${COMMAND} report refresh`),
+        button(t('ui.resetSelected', lang), `${COMMAND} reset selected`, { primary: true }),
+        button(t('ui.refreshReport', lang), `${COMMAND} report refresh`, { primary: true }),
       ]),
       buildDivider(),
       buildButtonGrid([
-        buildSecondaryButton(t('ui.help', lang), `${COMMAND} help`),
-        buildSecondaryButton(t('ui.config', lang), `${COMMAND} config`),
+        button(t('ui.help', lang), `${COMMAND} help`),
+        button(t('ui.config', lang), `${COMMAND} config`),
       ]),
     ].join('')
   );

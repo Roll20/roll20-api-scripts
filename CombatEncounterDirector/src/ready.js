@@ -4,7 +4,7 @@
 // Hide-at-load buttons. CED has no Help handout: its Command Deck handout is
 // the full reference, so the cards open that, and Help shows the command list.
 
-import { buildButton, buildButtonGrid, buildNote, buildSecondaryButton, whisper } from './chat.js';
+import { button, buildButtonGrid, buildNote, whisper } from './chat.js';
 import { COMMAND, JOURNAL_PANEL_NAME, SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
 import { t } from './i18n.js';
 import { ensureState, getConfig } from './state.js';
@@ -22,7 +22,7 @@ function commandDeckButton(lang) {
   const target = handout
     ? `http://journal.roll20.net/handout/${handout.id}`
     : `${COMMAND} journal rebuild`;
-  return buildButton(t('ui.commandDeck', lang), target);
+  return button(t('ui.commandDeck', lang), target, { primary: true });
 }
 
 /**
@@ -47,11 +47,11 @@ export function buildReadyBody() {
     headline('ready.body', lang),
     buildButtonGrid(
       [
-        buildButton(t('ui.menu', lang), COMMAND),
+        button(t('ui.menu', lang), COMMAND, { primary: true }),
         commandDeckButton(lang),
-        buildSecondaryButton(t('ui.help', lang), `${COMMAND} help`),
-        buildSecondaryButton(t('ui.settings', lang), `${COMMAND} config`),
-        buildSecondaryButton(t('ui.hideReady', lang), `${COMMAND} config showReadyMessage off`),
+        button(t('ui.help', lang), `${COMMAND} help`),
+        button(t('ui.settings', lang), `${COMMAND} config`),
+        button(t('ui.hideReady', lang), `${COMMAND} config showReadyMessage off`),
       ],
       2
     ),
@@ -70,10 +70,10 @@ export function buildWelcomeBody() {
     `<div style="margin:3px 0">${escapeHtml(t('ready.welcome', lang, { command: COMMAND }))}</div>`,
     buildButtonGrid(
       [
-        buildButton(t('ui.menu', lang), COMMAND),
+        button(t('ui.menu', lang), COMMAND, { primary: true }),
         commandDeckButton(lang),
-        buildSecondaryButton(t('ui.help', lang), `${COMMAND} help`),
-        buildSecondaryButton(t('ui.settings', lang), `${COMMAND} config`),
+        button(t('ui.help', lang), `${COMMAND} help`),
+        button(t('ui.settings', lang), `${COMMAND} config`),
       ],
       2
     ),
