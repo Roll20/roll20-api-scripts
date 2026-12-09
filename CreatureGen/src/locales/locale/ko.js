@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - 설정',
     help: 'CreatureGen - 명령어',
     import: 'CreatureGen - 가져오기',
-    ready: 'CreatureGen 준비 완료',
+  },
+  ready: {
+    body: 'CreatureGen {version} 준비 완료.',
+    hint:
+      'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: '치명타 확정 굴림',
     links: '규칙 링크',
     profile: '시트 템플릿',
-    startupMessage: '시작 메시지',
+    showReadyMessage: '불러올 때 준비 메시지 표시',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: '핸드아웃에서 가져오기',
     update: '선택한 저널 업데이트',
     showPlayers: '플레이어에게 보이기',
+    hideReady: '불러올 때 숨기기',
   },
   check: {
     title: '시트 템플릿 확인',
@@ -237,7 +242,6 @@ export default {
     languages: '언어',
   },
   messages: {
-    startupVersion: '버전 {version} 실행 중입니다.',
     readyHint:
       'Pathfinder 능력치 블록을 토큰의 GM 메모에 붙여넣고, 토큰을 선택한 뒤 {command}을(를) 입력하세요.',
     legacyState: 'CreatureGen 1.32가 남긴 설정을 제거했습니다. 카드 디자인은 이제 설정 항목입니다.',
@@ -393,7 +397,8 @@ export default {
         links: '주문, 재주, 기술 이름이 연결되는 곳.',
         profile:
           '함께 채울 캐릭터 시트 고유의 칸: 내장 템플릿 또는 직접 만든 템플릿 핸드아웃.',
-        startupMessage: 'GM에게 시작 카드를 보여 줍니다.',
+        showReadyMessage:
+          'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
       },
     },
     profiles: {
@@ -411,6 +416,14 @@ export default {
       check:
         '가져오기 전에 템플릿을 시험하려면 메뉴에서 “시트 템플릿 확인”을 누르거나 !creaturegen check를 입력합니다. 아무것도 기록하지 않습니다. 템플릿을 CreatureGen이 만들지 않은 캐릭터의 속성과 비교하여, 어느 캐릭터에도 없는 이름, 시트가 계산식으로 구하는 칸, 더 잘 맞는 내장 템플릿을 알려 줍니다. 먼저 토큰을 선택하면 능력치 블록이 기록할 모든 값과 업데이트로 바뀔 내용을 볼 수 있습니다.',
       fields: '크리처 항목:',
+    },
+    languages: {
+      title: '언어',
+      body: '{command} <code>로 언어를 고르세요.',
+      switch: '코드를 클릭하면 그 언어로 바뀝니다.',
+      colCode: '코드',
+      colName: '언어',
+      colNative: '고유 이름',
     },
     upgrading: {
       title: '1.32에서 업그레이드',

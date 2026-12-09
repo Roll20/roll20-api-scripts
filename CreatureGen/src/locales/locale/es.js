@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - Ajustes',
     help: 'CreatureGen - Comandos',
     import: 'CreatureGen - Importar',
-    ready: 'CreatureGen está listo',
+  },
+  ready: {
+    body: 'CreatureGen {version} está listo.',
+    hint:
+      'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'Tirar confirmaciones de crítico',
     links: 'Enlaces a reglas',
     profile: 'Plantilla de hoja',
-    startupMessage: 'Mensaje de inicio',
+    showReadyMessage: 'Mostrar el mensaje de listo al cargar',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'Importar desde un folleto',
     update: 'Actualizar entradas seleccionadas',
     showPlayers: 'Mostrar a los jugadores',
+    hideReady: 'Ocultar al cargar',
   },
   check: {
     title: 'Comprobación de la plantilla de hoja',
@@ -238,7 +243,6 @@ export default {
     languages: 'Idiomas',
   },
   messages: {
-    startupVersion: 'La versión {version} está en marcha.',
     readyHint:
       'Pega un bloque de estadísticas de Pathfinder en las notas del DJ de una ficha, selecciona la ficha y escribe {command}.',
     legacyState:
@@ -397,7 +401,8 @@ export default {
         links: 'Adónde enlazan los nombres de conjuros, dotes y habilidades.',
         profile:
           'Qué campos propios de una hoja de personaje rellenar también: una plantilla integrada o tu propio folleto de plantilla.',
-        startupMessage: 'Muestra la tarjeta de inicio al DJ.',
+        showReadyMessage:
+          'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
       },
     },
     profiles: {
@@ -415,6 +420,14 @@ export default {
       check:
         'Para probar una plantilla antes de importar, pulsa Comprobar la plantilla de hoja en el menú o escribe !creaturegen check. No escribe nada. Compara la plantilla con los atributos de los personajes que no creó CreatureGen, y señala los nombres que no tiene ninguno, los campos que la hoja calcula con una fórmula y una plantilla integrada que encaje mejor. Selecciona fichas antes para ver todos los valores que escribirían sus bloques de estadísticas y lo que cambiaría una actualización.',
       fields: 'Campos de la criatura:',
+    },
+    languages: {
+      title: 'Idiomas',
+      body: 'Elige el idioma con {command} <code>.',
+      switch: 'Haz clic en un código para cambiar a ese idioma.',
+      colCode: 'Código',
+      colName: 'Idioma',
+      colNative: 'Nombre nativo',
     },
     upgrading: {
       title: 'Actualizar desde 1.32',

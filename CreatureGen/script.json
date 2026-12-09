@@ -188,12 +188,12 @@
       "description": "none, pf1-roll20, pf1-community, or the name of a \"CreatureGen Template: <name>\" handout that maps creature fields onto your sheet."
     },
     {
-      "name": "startupMessage",
-      "displayname": "Message At Start-up",
+      "name": "showReadyMessage",
+      "displayname": "Show the ready message at load",
       "type": "checkbox",
-      "value": "on",
-      "description": "Whisper a card to the GM when the Mod starts. Untick for no message.",
-      "checked": "checked"
+      "value": "true",
+      "description": "Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.",
+      "checked": ""
     }
   ],
   "dependencies": [],

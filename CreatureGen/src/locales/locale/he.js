@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - הגדרות',
     help: 'CreatureGen - פקודות',
     import: 'CreatureGen - ייבוא',
-    ready: 'CreatureGen מוכן',
+  },
+  ready: {
+    body: 'CreatureGen {version} מוכן.',
+    hint:
+      'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'הטלות אישור קריטי',
     links: 'קישורי חוקים',
     profile: 'תבנית גיליון',
-    startupMessage: 'הודעת הפעלה',
+    showReadyMessage: 'הצג את הודעת המוכנות בטעינה',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'ייבוא מדף מידע',
     update: 'עדכון היומנים הנבחרים',
     showPlayers: 'הצגה לשחקנים',
+    hideReady: 'הסתר בטעינה',
   },
   check: {
     title: 'בדיקת תבנית גיליון',
@@ -237,7 +242,6 @@ export default {
     languages: 'שפות',
   },
   messages: {
-    startupVersion: 'גרסה {version} פועלת.',
     readyHint:
       'הדביקו בלוק נתונים של Pathfinder בהערות השה״מ של אסימון, בחרו את האסימון והקלידו {command}.',
     legacyState: 'הגדרות שהשאיר CreatureGen 1.32 הוסרו. עיצובי הכרטיסים הם עכשיו הגדרה.',
@@ -393,7 +397,8 @@ export default {
         links: 'לאן מקשרים שמות של לחשים, כישרונות ומיומנויות.',
         profile:
           'אילו שדות של גיליון דמות למלא בנוסף: תבנית מובנית, או דף מידע של תבנית משלכם.',
-        startupMessage: 'מציג את כרטיס ההפעלה לשה״מ.',
+        showReadyMessage:
+          'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
       },
     },
     profiles: {
@@ -411,6 +416,14 @@ export default {
       check:
         'כדי לבדוק תבנית לפני ייבוא, לחצו על בדיקת תבנית הגיליון בתפריט, או הקלידו !creaturegen check. הבדיקה לא כותבת דבר. היא משווה את התבנית לתכונות של דמויות ש-CreatureGen לא יצר, ומצביעה על שמות שאף אחת מהן לא מכילה, על שדות שהגיליון מחשב בנוסחה, ועל תבנית מובנית שמתאימה יותר. בחרו קודם אסימונים כדי לראות כל ערך שבלוקי הנתונים שלהם היו כותבים, ומה עדכון היה משנה.',
       fields: 'שדות יצור:',
+    },
+    languages: {
+      title: 'שפות',
+      body: 'בחרו את השפה עם {command} <code>.',
+      switch: 'לחצו על קוד כדי לעבור לשפה זו.',
+      colCode: 'קוד',
+      colName: 'שפה',
+      colNative: 'שם מקורי',
     },
     upgrading: {
       title: 'שדרוג מ-1.32',

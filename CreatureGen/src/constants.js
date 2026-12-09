@@ -136,7 +136,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   critConfirm: true,
   links: 'aon',
   profile: 'none',
-  startupMessage: true,
+  showReadyMessage: false,
 });
 
 // Settings shown as on/off switches.
@@ -147,7 +147,7 @@ export const BOOLEAN_SETTINGS = [
   'vision',
   'defaultToken',
   'critConfirm',
-  'startupMessage',
+  'showReadyMessage',
 ];
 
 // Colour palette for chat cards and handouts: the slate layout shared by

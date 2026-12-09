@@ -15,6 +15,7 @@ import {
   start,
   statblock,
 } from './helpers.mjs';
+import { createSandbox } from './roll20-stub.mjs';
 
 /**
  * Imports one corpus creature and returns the sandbox, token and character.
@@ -29,6 +30,18 @@ async function imported(name, options = {}) {
   await run(api, '!creaturegen', [token]);
   const character = api.ofType('character').at(-1);
   return { api, token, character };
+}
+
+/**
+ * Starts a sandbox and keeps the chat sent at start-up.
+ *
+ * @param {object} [options] Sandbox options.
+ * @returns {object} Sandbox.
+ */
+function boot(options = {}) {
+  const api = createSandbox(options);
+  api.ready();
+  return api;
 }
 
 describe('start-up', () => {
@@ -51,6 +64,95 @@ describe('start-up', () => {
     assert.equal(api.sandbox.state.cgen_design, undefined);
     assert.equal(api.sandbox.state.cgen_attack, undefined);
     assert.ok(api.cgState());
+  });
+  it('welcomes the GM on a first install, with the buttons and how to turn the ready card on', () => {
+    const api = boot();
+    assert.equal(api.chat.length, 1);
+    const card = api.lastChat();
+    assert.match(card, /^\/w gm /);
+    assert.match(card, /CreatureGen 2\.1\.0 is ready\./);
+    assert.match(card, /href="!creaturegen menu"/);
+    assert.match(card, /href="!creaturegen"/);
+    assert.match(card, /href="http:\/\/journal\.roll20\.net\/handout\//);
+    assert.match(card, /href="!creaturegen config"/);
+    assert.match(card, /turn on &quot;Show the ready message at load&quot;/);
+    assert.match(card, /<img src="https:\/\/files\.d20\.io\/images\/509616481\//);
+  });
+  it('says nothing at a later start unless the ready message is turned on', () => {
+    const quiet = boot({ state: { CreatureGen: { schemaVersion: 1, settings: {} } } });
+    assert.equal(quiet.chat.length, 0);
+    const api = boot({
+      state: { CreatureGen: { schemaVersion: 1, settings: { showReadyMessage: true } } },
+    });
+    assert.equal(api.chat.length, 1);
+    const card = api.lastChat();
+    assert.match(card, /CreatureGen 2\.1\.0 is ready\./);
+    assert.match(card, /href="!creaturegen config showReadyMessage off"/);
+    assert.match(card, /Hide at load/);
+    assert.doesNotMatch(card, /Show the ready message at load/);
+  });
+  it('turns the ready message on and off from chat', async () => {
+    const api = start();
+    assert.equal(api.cgState().settings.showReadyMessage, false);
+    await run(api, '!creaturegen config showReadyMessage on');
+    assert.equal(api.cgState().settings.showReadyMessage, true);
+    await run(api, '!creaturegen config showReadyMessage off');
+    assert.equal(api.cgState().settings.showReadyMessage, false);
+  });
+  it('puts the Mod icon at the top of every handout', () => {
+    const api = start();
+    for (const h of api.ofType('handout')) {
+      assert.match(
+        h.attrs.notes,
+        /^<div[^>]*>\s*<div[^>]*><img src="https:\/\/files\.d20\.io\/images\/509616481\/[^"]*" alt="" style="width:40px;height:40px;/,
+        h.attrs.name
+      );
+    }
+  });
+  it('lists every language in the Help handout with a switch button, the one in use highlighted', async () => {
+    const api = start();
+    const help = () => api.ofType('handout').find((h) => h.attrs.name === 'CreatureGen - Help');
+    const notes = help().attrs.notes;
+    assert.match(notes, /<th[^>]*>Code<\/th><th[^>]*>Language<\/th><th[^>]*>Native name<\/th>/);
+    assert.match(notes, /Click a code to switch to that language\./);
+    const buttons = notes.match(/href="!creaturegen config language [^"]+"/g);
+    assert.equal(buttons.length, 24);
+    assert.match(notes, /href="!creaturegen config language fr" style="background:#26303c;/);
+    assert.match(notes, /href="!creaturegen config language en-US" style="background:#6a0dad;/);
+    await run(api, '!creaturegen config language fr');
+    assert.match(
+      help().attrs.notes,
+      /href="!creaturegen config language fr" style="background:#6a0dad;/
+    );
+  });
+  it('every chat message and handout sets its own background and text colour (light and dark themes)', async () => {
+    const api = boot({
+      state: { CreatureGen: { schemaVersion: 1, settings: { showReadyMessage: true } } },
+    });
+    const welcome = boot();
+    api.chat.push(...welcome.chat);
+    await run(api, '!creaturegen config cardStyle huge');
+    await run(api, '!creaturegen');
+    const token = creatureToken(api, 'troll');
+    await run(api, '!creaturegen', [token]);
+    const character = api.ofType('character')[0];
+    await run(api, `!creaturegen act ${character.id} atk melee 0`);
+    await run(api, `!creaturegen act ${character.id} save fort`);
+    await run(api, '!creaturegen check', [token]);
+    await run(api, '!creaturegen deck');
+    await run(api, '!creaturegen help');
+    await run(api, '!creaturegen nonsense');
+    const html = api.chat.map((c) => c.text.replace(/^\/w (gm|"[^"]*") /, ''));
+    for (const h of api.ofType('handout')) {
+      html.push(h.attrs.notes);
+    }
+    assert.ok(html.length > 10);
+    for (const text of html) {
+      const first = /^\s*<(div|table)\b[^>]*style="([^"]*)"/.exec(text);
+      assert.ok(first, `starts with a styled box: ${text.slice(0, 80)}`);
+      assert.match(first[2], /background(-color)?:/, text.slice(0, 120));
+      assert.match(first[2], /(^|;)color:/, text.slice(0, 120));
+    }
   });
   it('shows no translation keys in the handouts', () => {
     const api = start();

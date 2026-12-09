@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - 設定',
     help: 'CreatureGen - コマンド',
     import: 'CreatureGen - インポート',
-    ready: 'CreatureGen の準備ができました',
+  },
+  ready: {
+    body: 'CreatureGen {version} の準備ができました。',
+    hint:
+      'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'クリティカル確定ロールを行う',
     links: 'ルールへのリンク',
     profile: 'シートテンプレート',
-    startupMessage: '起動メッセージ',
+    showReadyMessage: '読み込み時に準備完了メッセージを表示',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'ハンドアウトからインポート',
     update: '選択したジャーナルを更新',
     showPlayers: 'プレイヤーに見せる',
+    hideReady: '読み込み時に隠す',
   },
   check: {
     title: 'シートテンプレートの確認',
@@ -237,7 +242,6 @@ export default {
     languages: '言語',
   },
   messages: {
-    startupVersion: 'バージョン {version} が動作中です。',
     readyHint:
       'Pathfinder のデータ・ブロックをトークンの GM メモに貼り付け、トークンを選択して {command} と入力してください。',
     legacyState: 'CreatureGen 1.32 が残した設定を削除しました。カードのデザインは設定項目になりました。',
@@ -393,7 +397,8 @@ export default {
         links: '呪文、特技、技能の名前のリンク先。',
         profile:
           'あわせて埋めるキャラクター・シート固有の欄：組み込みテンプレート、または自作のテンプレート・ハンドアウト。',
-        startupMessage: 'GM に起動カードを表示します。',
+        showReadyMessage:
+          'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
       },
     },
     profiles: {
@@ -411,6 +416,14 @@ export default {
       check:
         'インポートの前にテンプレートを試すには、メニューで「シートテンプレートを確認」を押すか、!creaturegen check と入力します。何も書き込みません。テンプレートを CreatureGen が作成していないキャラクターの属性と比較し、どのキャラクターにもない名前、シートが計算式で求める欄、より合う組み込みテンプレートを指摘します。先にトークンを選択しておくと、そのデータ・ブロックが書き込むすべての値と、更新で何が変わるかを表示します。',
       fields: 'クリーチャーの項目：',
+    },
+    languages: {
+      title: '言語',
+      body: '{command} <code> で言語を選びます。',
+      switch: 'コードをクリックするとその言語に切り替わります。',
+      colCode: 'コード',
+      colName: '言語',
+      colNative: '現地語名',
     },
     upgrading: {
       title: '1.32 からのアップグレード',

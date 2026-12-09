@@ -4,20 +4,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE.
 
 import { storedCreature } from './build/character.js';
-import { buildButton, buildDivider, buildSecondaryButton, whisper } from './chat.js';
 import { handleChat } from './commands.js';
 import {
   ADD_GRAPHIC_DELAY_MS,
-  COMMAND,
   SCRIPT_LAST_UPDATED,
   SCRIPT_NAME,
   SCRIPT_VERSION,
 } from './constants.js';
-import { t } from './i18n.js';
 import { onCreatureTokenAdded, readStatblock } from './importer.js';
-import { helpHandoutLink, installHandouts } from './journals.js';
-import { applyGlobalConfig, getLang, getSettings, initialiseState } from './state.js';
-import { escapeHtml, isToken, toText, wrapIf } from './utils.js';
+import { installHandouts } from './journals.js';
+import { sendStartMessage } from './ready.js';
+import { applyGlobalConfig, initialiseState } from './state.js';
+import { isToken, toText, wrapIf } from './utils.js';
 
 let started = false;
 
@@ -104,31 +102,6 @@ const api = {
 };
 
 /**
- * Whispers the start-up card to the GM when the Start-up message setting is
- * on.
- *
- * @param {boolean} fresh True the first time the Mod runs in a game.
- * @param {string[]} legacy 1.32 state keys dropped.
- * @returns {void}
- */
-function showStartup(fresh, legacy) {
-  if (!getSettings().startupMessage) {
-    return;
-  }
-  const lang = getLang();
-  const help = helpHandoutLink();
-  whisper(null, t('titles.ready', lang), [
-    `<div>${escapeHtml(t('messages.startupVersion', lang, { version: SCRIPT_VERSION }))}</div>`,
-    fresh ? `<div>${escapeHtml(t('messages.readyHint', lang, { command: COMMAND }))}</div>` : '',
-    legacy.length ? `<div>${escapeHtml(t('messages.legacyState', lang))}</div>` : '',
-    buildDivider(),
-    buildButton(t('buttons.menu', lang), `${COMMAND} menu`),
-    buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} config`),
-    help ? buildSecondaryButton(t('buttons.helpHandout', lang), help) : '',
-  ]);
-}
-
-/**
  * Starts CreatureGen once Roll20 is ready.
  *
  * @returns {void}
@@ -152,7 +125,7 @@ function start() {
   log(
     `-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=- ${wrapIf(sandbox, 'Mod Script Sandbox v')}`
   );
-  showStartup(fresh, legacy);
+  sendStartMessage(fresh, legacy);
 }
 
 on('ready', start);

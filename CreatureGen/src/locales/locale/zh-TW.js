@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - 設定',
     help: 'CreatureGen - 指令',
     import: 'CreatureGen - 匯入',
-    ready: 'CreatureGen 已就緒',
+  },
+  ready: {
+    body: 'CreatureGen {version} 已就緒。',
+    hint:
+      '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: '擲重擊確認',
     links: '規則連結',
     profile: '角色卡範本',
-    startupMessage: '啟動訊息',
+    showReadyMessage: '載入時顯示就緒訊息',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: '從講義匯入',
     update: '更新選取的日誌',
     showPlayers: '展示給玩家',
+    hideReady: '載入時隱藏',
   },
   check: {
     title: '角色卡範本檢查',
@@ -237,7 +242,6 @@ export default {
     languages: '語言',
   },
   messages: {
-    startupVersion: '版本 {version} 正在執行。',
     readyHint:
       '把 Pathfinder 數據區塊貼到標記的 GM 筆記中，選取該標記，然後輸入 {command}。',
     legacyState: '已移除 CreatureGen 1.32 遺留的設定。卡片樣式現在是一項設定。',
@@ -393,7 +397,8 @@ export default {
         links: '法術、專長與技能名稱連結到哪裡。',
         profile:
           '同時要填寫哪種角色卡自己的欄位：內建範本，或你自己的範本講義。',
-        startupMessage: '向 GM 顯示啟動卡片。',
+        showReadyMessage:
+          '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
       },
     },
     profiles: {
@@ -411,6 +416,14 @@ export default {
       check:
         '要在匯入前測試範本，請在選單中按「檢查角色卡範本」，或輸入 !creaturegen check。它不會寫入任何內容。它會把範本與非 CreatureGen 建立之角色上的屬性比較，指出沒有任何角色擁有的名稱、角色卡以公式計算的欄位，以及更合適的內建範本。先選取標記，即可查看其數據區塊會寫入的每個數值，以及更新會變更什麼。',
       fields: '生物欄位：',
+    },
+    languages: {
+      title: '語言',
+      body: '用 {command} <code> 選擇語言。',
+      switch: '點選代碼即可切換到該語言。',
+      colCode: '代碼',
+      colName: '語言',
+      colNative: '原文名稱',
     },
     upgrading: {
       title: '從 1.32 升級',

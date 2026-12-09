@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - Inställningar',
     help: 'CreatureGen - Kommandon',
     import: 'CreatureGen - Import',
-    ready: 'CreatureGen är redo',
+  },
+  ready: {
+    body: 'CreatureGen {version} är redo.',
+    hint:
+      'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'Slå bekräftelse av kritiska träffar',
     links: 'Regellänkar',
     profile: 'Arkmall',
-    startupMessage: 'Startmeddelande',
+    showReadyMessage: 'Visa klar-meddelandet vid laddning',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'Importera från en utdelning',
     update: 'Uppdatera markerade journaler',
     showPlayers: 'Visa för spelarna',
+    hideReady: 'Dölj vid laddning',
   },
   check: {
     title: 'Kontroll av arkmall',
@@ -238,7 +243,6 @@ export default {
     languages: 'Språk',
   },
   messages: {
-    startupVersion: 'Version {version} körs.',
     readyHint:
       'Klistra in ett statblock för Pathfinder i en tokens SL-anteckningar, markera token och skriv {command}.',
     legacyState: 'Inställningar som CreatureGen 1.32 lämnat kvar togs bort. Kortdesign är nu en inställning.',
@@ -395,7 +399,8 @@ export default {
         links: 'Vart namn på besvärjelser, talanger och färdigheter länkar.',
         profile:
           'Vilket rollformulärs egna fält som också ska fyllas i: en inbyggd mall eller din egen mallutdelning.',
-        startupMessage: 'Visar startkortet för SL.',
+        showReadyMessage:
+          'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
       },
     },
     profiles: {
@@ -413,6 +418,14 @@ export default {
       check:
         'För att testa en mall före import, tryck på Kontrollera arkmallen i menyn eller skriv !creaturegen check. Den skriver ingenting. Den jämför mallen med attributen på rollpersoner som CreatureGen inte skapade och pekar ut namn som ingen av dem har, fält som arket räknar ut med en formel och en inbyggd mall som passar bättre. Markera tokens först för att se varje värde deras statblock skulle skriva och vad en uppdatering skulle ändra.',
       fields: 'Varelsefält:',
+    },
+    languages: {
+      title: 'Språk',
+      body: 'Välj språk med {command} <kod>.',
+      switch: 'Klicka på en kod för att byta till det språket.',
+      colCode: 'Kod',
+      colName: 'Språk',
+      colNative: 'Eget namn',
     },
     upgrading: {
       title: 'Uppgradera från 1.32',

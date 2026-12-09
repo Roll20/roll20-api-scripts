@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - Beállítások',
     help: 'CreatureGen - Parancsok',
     import: 'CreatureGen - Importálás',
-    ready: 'A CreatureGen készen áll',
+  },
+  ready: {
+    body: 'A CreatureGen {version} készen áll.',
+    hint:
+      'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'Kritikus megerősítő dobások',
     links: 'Szabálylinkek',
     profile: 'Lapsablon',
-    startupMessage: 'Indítási üzenet',
+    showReadyMessage: 'Kész üzenet megjelenítése betöltéskor',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'Importálás kéziratból',
     update: 'Kijelölt naplók frissítése',
     showPlayers: 'Megmutatás a játékosoknak',
+    hideReady: 'Elrejtés betöltéskor',
   },
   check: {
     title: 'Lapsablon ellenőrzése',
@@ -237,7 +242,6 @@ export default {
     languages: 'Nyelvek',
   },
   messages: {
-    startupVersion: 'A(z) {version} verzió fut.',
     readyHint:
       'Illessz be egy Pathfinder statblokkot egy token KM-jegyzetébe, jelöld ki a tokent, és írd be: {command}.',
     legacyState: 'A CreatureGen 1.32 által hagyott beállítások törölve. A kártyadizájn mostantól beállítás.',
@@ -393,7 +397,8 @@ export default {
         links: 'Hová mutatnak a varázslat-, adottság- és képzettségnevek linkjei.',
         profile:
           'Melyik karakterlap saját mezőit töltse ki még: egy beépített sablon, vagy a saját sablon kéziratod.',
-        startupMessage: 'Megmutatja az indítási kártyát a KM-nek.',
+        showReadyMessage:
+          'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
       },
     },
     profiles: {
@@ -411,6 +416,14 @@ export default {
       check:
         'Ha importálás előtt tesztelnél egy sablont, nyomd meg a menüben a Lapsablon ellenőrzése gombot, vagy írd be: !creaturegen check. Ez semmit sem ír. Összeveti a sablont azoknak a karaktereknek az attribútumaival, amelyeket nem a CreatureGen készített, és jelzi azokat a neveket, amelyek egyiken sincsenek meg, a lap által képlettel számolt mezőket, valamint a jobban illő beépített sablont. Előbb jelölj ki tokeneket, hogy lásd a statblokkjaik által írandó összes értéket, és hogy mit változtatna egy frissítés.',
       fields: 'Lénymezők:',
+    },
+    languages: {
+      title: 'Nyelvek',
+      body: 'A nyelvet a {command} <code> paranccsal választhatod ki.',
+      switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
+      colCode: 'Kód',
+      colName: 'Nyelv',
+      colNative: 'Saját név',
     },
     upgrading: {
       title: 'Frissítés az 1.32-ről',

@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - Paramètres',
     help: 'CreatureGen - Commandes',
     import: 'CreatureGen - Import',
-    ready: 'CreatureGen est prêt',
+  },
+  ready: {
+    body: 'CreatureGen {version} est prêt.',
+    hint:
+      'Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l\'API, activez « {setting} » dans les Réglages.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'Lancer les confirmations de critique',
     links: 'Liens vers les règles',
     profile: 'Modèle de fiche',
-    startupMessage: 'Message de démarrage',
+    showReadyMessage: 'Afficher le message « prêt » au chargement',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'Importer depuis une aide de jeu',
     update: 'Mettre à jour les personnages sélectionnés',
     showPlayers: 'Montrer aux joueurs',
+    hideReady: 'Masquer au chargement',
   },
   check: {
     title: 'Vérification du modèle de fiche',
@@ -238,7 +243,6 @@ export default {
     languages: 'Langues',
   },
   messages: {
-    startupVersion: 'La version {version} est en cours d’exécution.',
     readyHint:
       'Collez un profil Pathfinder dans les notes du MJ d’un jeton, sélectionnez le jeton et tapez {command}.',
     legacyState:
@@ -397,7 +401,8 @@ export default {
         links: 'Vers où pointent les noms de sorts, de dons et de compétences.',
         profile:
           'Les champs de quelle fiche de personnage remplir en plus : un modèle intégré ou votre propre aide de jeu de modèle.',
-        startupMessage: 'Montre la carte de démarrage au MJ.',
+        showReadyMessage:
+          'Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l\'API.',
       },
     },
     profiles: {
@@ -415,6 +420,14 @@ export default {
       check:
         'Pour tester un modèle avant d’importer, appuyez sur Vérifier le modèle de fiche dans le menu, ou tapez !creaturegen check. Rien n’est écrit. La vérification compare le modèle aux attributs des personnages que CreatureGen n’a pas créés, et signale les noms qu’aucun d’eux ne possède, les champs que la fiche calcule par une formule et un modèle intégré mieux adapté. Sélectionnez d’abord des jetons pour voir chaque valeur que leurs profils écriraient et ce qu’une mise à jour modifierait.',
       fields: 'Champs de créature :',
+    },
+    languages: {
+      title: 'Langues',
+      body: 'Choisissez la langue avec {command} <code>.',
+      switch: 'Cliquez sur un code pour passer à cette langue.',
+      colCode: 'Code',
+      colName: 'Langue',
+      colNative: 'Nom natif',
     },
     upgrading: {
       title: 'Mise à niveau depuis la 1.32',

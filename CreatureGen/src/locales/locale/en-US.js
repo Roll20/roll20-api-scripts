@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - Settings',
     help: 'CreatureGen - Commands',
     import: 'CreatureGen - Import',
-    ready: 'CreatureGen is ready',
+  },
+  ready: {
+    body: 'CreatureGen {version} is ready.',
+    hint:
+      'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'Roll critical confirmations',
     links: 'Rule links',
     profile: 'Sheet template',
-    startupMessage: 'Start-up message',
+    showReadyMessage: 'Show the ready message at load',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'Import from a handout',
     update: 'Update selected journals',
     showPlayers: 'Show to players',
+    hideReady: 'Hide at load',
   },
   check: {
     title: 'Sheet template check',
@@ -237,7 +242,6 @@ export default {
     languages: 'Languages',
   },
   messages: {
-    startupVersion: 'Version {version} is running.',
     readyHint:
       'Paste a Pathfinder statblock into a token’s GM notes, select the token and type {command}.',
     legacyState: 'Settings left by CreatureGen 1.32 were removed. Card designs are now a setting.',
@@ -394,7 +398,8 @@ export default {
         links: 'Where spell, feat and skill names link to.',
         profile:
           'Which character sheet’s own fields to fill as well: a built-in template, or your own template handout.',
-        startupMessage: 'Shows the start-up card to the GM.',
+        showReadyMessage:
+          'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
       },
     },
     profiles: {
@@ -412,6 +417,14 @@ export default {
       check:
         'To test a template before importing, press Check the sheet template in the menu, or type !creaturegen check. It writes nothing. It compares the template with the attributes on characters CreatureGen did not make, and points out names none of them have, fields the sheet works out with a formula, and a built-in template that fits better. Select tokens first to see every value their statblocks would write, and what an update would change.',
       fields: 'Creature fields:',
+    },
+    languages: {
+      title: 'Languages',
+      body: 'Choose the language with {command} <code>.',
+      switch: 'Click a code to switch to that language.',
+      colCode: 'Code',
+      colName: 'Language',
+      colNative: 'Native name',
     },
     upgrading: {
       title: 'Upgrading from 1.32',

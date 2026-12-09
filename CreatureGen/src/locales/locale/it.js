@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - Impostazioni',
     help: 'CreatureGen - Comandi',
     import: 'CreatureGen - Importazione',
-    ready: 'CreatureGen è pronto',
+  },
+  ready: {
+    body: 'CreatureGen {version} è pronto.',
+    hint:
+      'Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell\'API, attiva «{setting}» nelle Impostazioni.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'Tira le conferme dei critici',
     links: 'Collegamenti alle regole',
     profile: 'Modello di scheda',
-    startupMessage: 'Messaggio di avvio',
+    showReadyMessage: 'Mostra il messaggio di pronto al caricamento',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'Importa da una dispensa',
     update: 'Aggiorna i diari selezionati',
     showPlayers: 'Mostra ai giocatori',
+    hideReady: 'Nascondi al caricamento',
   },
   check: {
     title: 'Verifica del modello di scheda',
@@ -238,7 +243,6 @@ export default {
     languages: 'Linguaggi',
   },
   messages: {
-    startupVersion: 'La versione {version} è in esecuzione.',
     readyHint:
       'Incolla il blocco statistiche Pathfinder nelle note del GM di un token, seleziona il token e digita {command}.',
     legacyState: 'Le impostazioni lasciate da CreatureGen 1.32 sono state rimosse. Gli stili delle schede ora sono un’impostazione.',
@@ -395,7 +399,8 @@ export default {
         links: 'Dove portano i collegamenti dei nomi di incantesimi, talenti e abilità.',
         profile:
           'Quali campi di una scheda del personaggio compilare in più: un modello integrato o la tua dispensa con un modello.',
-        startupMessage: 'Mostra al GM la scheda di avvio.',
+        showReadyMessage:
+          'Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell\'API.',
       },
     },
     profiles: {
@@ -413,6 +418,14 @@ export default {
       check:
         'Per provare un modello prima di importare, premi Verifica il modello di scheda nel menu, oppure digita !creaturegen check. Non scrive nulla. Confronta il modello con gli attributi dei personaggi non creati da CreatureGen e segnala i nomi che nessuno di essi ha, i campi che la scheda calcola con una formula e un modello integrato più adatto. Seleziona prima dei token per vedere ogni valore che i loro blocchi statistiche scriverebbero e cosa cambierebbe un aggiornamento.',
       fields: 'Campi della creatura:',
+    },
+    languages: {
+      title: 'Lingue',
+      body: 'Scegli la lingua con {command} <code>.',
+      switch: 'Fai clic su un codice per passare a quella lingua.',
+      colCode: 'Codice',
+      colName: 'Lingua',
+      colNative: 'Nome nativo',
     },
     upgrading: {
       title: 'Aggiornare dalla 1.32',

@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - Configurações',
     help: 'CreatureGen - Comandos',
     import: 'CreatureGen - Importar',
-    ready: 'O CreatureGen está pronto',
+  },
+  ready: {
+    body: 'CreatureGen {version} está pronto.',
+    hint:
+      'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'Rolar confirmações de crítico',
     links: 'Links das regras',
     profile: 'Modelo de ficha',
-    startupMessage: 'Mensagem de inicialização',
+    showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'Importar de um folheto',
     update: 'Atualizar diários selecionados',
     showPlayers: 'Mostrar aos jogadores',
+    hideReady: 'Ocultar ao carregar',
   },
   check: {
     title: 'Verificação do modelo de ficha',
@@ -238,7 +243,6 @@ export default {
     languages: 'Idiomas',
   },
   messages: {
-    startupVersion: 'A versão {version} está rodando.',
     readyHint:
       'Cole um bloco de estatísticas de Pathfinder nas notas do Mestre de um token, selecione o token e digite {command}.',
     legacyState:
@@ -397,7 +401,8 @@ export default {
         links: 'Para onde apontam os links dos nomes de magias, talentos e perícias.',
         profile:
           'Quais campos próprios de uma ficha de personagem preencher também: um modelo embutido ou o seu próprio folheto de modelo.',
-        startupMessage: 'Mostra o cartão de inicialização para o Mestre.',
+        showReadyMessage:
+          'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
       },
     },
     profiles: {
@@ -415,6 +420,14 @@ export default {
       check:
         'Para testar um modelo antes de importar, clique em Verificar o modelo de ficha no menu ou digite !creaturegen check. Não grava nada. Compara o modelo com os atributos dos personagens que o CreatureGen não criou e aponta nomes que nenhum deles tem, campos que a ficha calcula com uma fórmula e um modelo embutido que se encaixe melhor. Selecione tokens antes para ver todos os valores que os blocos de estatísticas deles gravariam e o que uma atualização mudaria.',
       fields: 'Campos da criatura:',
+    },
+    languages: {
+      title: 'Idiomas',
+      body: 'Escolha o idioma com {command} <código>.',
+      switch: 'Clique em um código para mudar para esse idioma.',
+      colCode: 'Código',
+      colName: 'Idioma',
+      colNative: 'Nome nativo',
     },
     upgrading: {
       title: 'Atualizando da 1.32',

@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - Einstellungen',
     help: 'CreatureGen - Befehle',
     import: 'CreatureGen - Import',
-    ready: 'CreatureGen ist bereit',
+  },
+  ready: {
+    body: 'CreatureGen {version} ist bereit.',
+    hint:
+      'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'Kritische Treffer bestätigen',
     links: 'Regel-Links',
     profile: 'Bogenvorlage',
-    startupMessage: 'Startnachricht',
+    showReadyMessage: 'Bereit-Meldung beim Laden zeigen',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'Aus Handout importieren',
     update: 'Ausgewählte Journale aktualisieren',
     showPlayers: 'Spielern zeigen',
+    hideReady: 'Beim Laden ausblenden',
   },
   check: {
     title: 'Prüfung der Bogenvorlage',
@@ -238,7 +243,6 @@ export default {
     languages: 'Sprachen',
   },
   messages: {
-    startupVersion: 'Version {version} läuft.',
     readyHint:
       'Füge einen Pathfinder-Spielwerteblock in die SL-Notizen eines Tokens ein, wähle das Token aus und tippe {command}.',
     legacyState: 'Von CreatureGen 1.32 hinterlassene Einstellungen wurden entfernt. Kartendesigns sind jetzt eine Einstellung.',
@@ -395,7 +399,8 @@ export default {
         links: 'Wohin Zauber-, Talent- und Fertigkeitsnamen verlinken.',
         profile:
           'Welche Felder eines Charakterbogens zusätzlich ausgefüllt werden: eine eingebaute Vorlage oder dein eigenes Vorlagen-Handout.',
-        startupMessage: 'Zeigt dem SL die Startkarte.',
+        showReadyMessage:
+          'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
       },
     },
     profiles: {
@@ -413,6 +418,14 @@ export default {
       check:
         'Um eine Vorlage vor dem Import zu testen, drücke Bogenvorlage prüfen im Menü oder tippe !creaturegen check. Dabei wird nichts geschrieben. Die Vorlage wird mit den Attributen der Charaktere verglichen, die nicht von CreatureGen erstellt wurden, und es werden Namen angezeigt, die keiner davon hat, Felder, die der Bogen per Formel berechnet, und eine eingebaute Vorlage, die besser passt. Wähle zuerst Tokens aus, um jeden Wert zu sehen, den ihre Spielwerteblöcke schreiben würden, und was eine Aktualisierung ändern würde.',
       fields: 'Kreaturfelder:',
+    },
+    languages: {
+      title: 'Sprachen',
+      body: 'Wähle die Sprache mit {command} <code>.',
+      switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
+      colCode: 'Code',
+      colName: 'Sprache',
+      colNative: 'Eigener Name',
     },
     upgrading: {
       title: 'Umstieg von 1.32',

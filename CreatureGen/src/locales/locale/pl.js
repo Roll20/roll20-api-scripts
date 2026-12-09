@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - Ustawienia',
     help: 'CreatureGen - Polecenia',
     import: 'CreatureGen - Import',
-    ready: 'CreatureGen jest gotowy',
+  },
+  ready: {
+    body: 'CreatureGen {version} jest gotowy.',
+    hint:
+      'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'Rzucaj na potwierdzenie krytyków',
     links: 'Odnośniki do zasad',
     profile: 'Szablon karty',
-    startupMessage: 'Komunikat startowy',
+    showReadyMessage: 'Pokazuj komunikat gotowości przy wczytaniu',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'Importuj z handoutu',
     update: 'Aktualizuj zaznaczone dzienniki',
     showPlayers: 'Pokaż graczom',
+    hideReady: 'Ukryj przy wczytaniu',
   },
   check: {
     title: 'Sprawdzenie szablonu karty',
@@ -237,7 +242,6 @@ export default {
     languages: 'Języki',
   },
   messages: {
-    startupVersion: 'Działa wersja {version}.',
     readyHint:
       'Wklej blok statystyk Pathfinder do notatek MG tokena, zaznacz token i wpisz {command}.',
     legacyState: 'Usunięto ustawienia pozostawione przez CreatureGen 1.32. Wygląd kart jest teraz ustawieniem.',
@@ -393,7 +397,8 @@ export default {
         links: 'Dokąd prowadzą odnośniki z nazw czarów, atutów i umiejętności.',
         profile:
           'Które pola karty postaci wypełniać dodatkowo: wbudowany szablon albo twój własny handout z szablonem.',
-        startupMessage: 'Pokazuje MG kartę startową.',
+        showReadyMessage:
+          'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
       },
     },
     profiles: {
@@ -411,6 +416,14 @@ export default {
       check:
         'Aby przetestować szablon przed importem, naciśnij Sprawdź szablon karty w menu albo wpisz !creaturegen check. Niczego nie zapisuje. Porównuje szablon z atrybutami postaci, których nie utworzył CreatureGen, i wskazuje nazwy, których żadna z nich nie ma, pola, które karta oblicza formułą, oraz wbudowany szablon, który pasuje lepiej. Najpierw zaznacz tokeny, aby zobaczyć każdą wartość, którą zapisałyby ich bloki statystyk, i co zmieniłaby aktualizacja.',
       fields: 'Pola stwora:',
+    },
+    languages: {
+      title: 'Języki',
+      body: 'Wybierz język poleceniem {command} <code>.',
+      switch: 'Kliknij kod, aby przełączyć na ten język.',
+      colCode: 'Kod',
+      colName: 'Język',
+      colNative: 'Nazwa rodzima',
     },
     upgrading: {
       title: 'Aktualizacja z wersji 1.32',

@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - Indstillinger',
     help: 'CreatureGen - Kommandoer',
     import: 'CreatureGen - Import',
-    ready: 'CreatureGen er klar',
+  },
+  ready: {
+    body: 'CreatureGen {version} er klar.',
+    hint:
+      'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'Slå bekræftelse af kritiske træffere',
     links: 'Regellinks',
     profile: 'Arkskabelon',
-    startupMessage: 'Opstartsbesked',
+    showReadyMessage: 'Vis klar-beskeden ved indlæsning',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'Importér fra et handout',
     update: 'Opdatér valgte karakterer',
     showPlayers: 'Vis for spillerne',
+    hideReady: 'Skjul ved indlæsning',
   },
   check: {
     title: 'Tjek af arkskabelon',
@@ -238,7 +243,6 @@ export default {
     languages: 'Sprog',
   },
   messages: {
-    startupVersion: 'Version {version} kører.',
     readyHint:
       'Indsæt en Pathfinder-statblok i et tokens GM-noter, vælg tokenet, og skriv {command}.',
     legacyState:
@@ -396,7 +400,8 @@ export default {
         links: 'Hvor navne på besværgelser, talenter og færdigheder linker hen.',
         profile:
           'Hvilket karakterarks egne felter der også skal udfyldes: en indbygget skabelon eller dit eget skabelon-handout.',
-        startupMessage: 'Viser opstartskortet for GM’en.',
+        showReadyMessage:
+          'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
       },
     },
     profiles: {
@@ -414,6 +419,14 @@ export default {
       check:
         'For at teste en skabelon før import skal du trykke på Tjek arkskabelonen i menuen eller skrive !creaturegen check. Det skriver ingenting. Det sammenligner skabelonen med attributterne på karakterer, som CreatureGen ikke har lavet, og påpeger navne, som ingen af dem har, felter, som arket regner ud med en formel, og en indbygget skabelon, der passer bedre. Vælg tokens først for at se hver værdi, deres statblokke ville skrive, og hvad en opdatering ville ændre.',
       fields: 'Væsenfelter:',
+    },
+    languages: {
+      title: 'Sprog',
+      body: 'Vælg sproget med {command} <kode>.',
+      switch: 'Klik på en kode for at skifte til det sprog.',
+      colCode: 'Kode',
+      colName: 'Sprog',
+      colNative: 'Eget navn',
     },
     upgrading: {
       title: 'Opgradering fra 1.32',

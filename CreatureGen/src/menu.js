@@ -25,7 +25,7 @@ import { toText, truncate } from './utils.js';
 
 // The settings card's sections and what is in each.
 export const SETTING_SECTIONS = [
-  ['general', ['language', 'profile', 'startupMessage']],
+  ['general', ['language', 'profile', 'showReadyMessage']],
   [
     'token',
     [

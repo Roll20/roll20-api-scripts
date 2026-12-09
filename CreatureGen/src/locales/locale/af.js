@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - Instellings',
     help: 'CreatureGen - Opdragte',
     import: 'CreatureGen - Invoer',
-    ready: 'CreatureGen is gereed',
+  },
+  ready: {
+    body: 'CreatureGen {version} is gereed.',
+    hint:
+      'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'Rol kritieke bevestigings',
     links: 'Reëlskakels',
     profile: 'Bladsjabloon',
-    startupMessage: 'Beginboodskap',
+    showReadyMessage: 'Wys die gereed-boodskap by laai',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'Voer in uit ’n uitdeelstuk',
     update: 'Werk gekose joernale by',
     showPlayers: 'Wys aan spelers',
+    hideReady: 'Versteek by laai',
   },
   check: {
     title: 'Kontrole van die bladsjabloon',
@@ -237,7 +242,6 @@ export default {
     languages: 'Tale',
   },
   messages: {
-    startupVersion: 'Weergawe {version} loop.',
     readyHint:
       'Plak ’n Pathfinder-statblok in ’n speelstuk se SL-notas, kies die speelstuk en tik {command}.',
     legacyState: 'Instellings wat CreatureGen 1.32 gelaat het, is verwyder. Kaartontwerpe is nou ’n instelling.',
@@ -394,7 +398,8 @@ export default {
         links: 'Waarheen spreuk-, talent- en vaardigheidsname skakel.',
         profile:
           'Watter karakterblad se eie velde ook ingevul word: ’n ingeboude sjabloon, of jou eie sjabloon-uitdeelstuk.',
-        startupMessage: 'Wys die beginkaart aan die SL.',
+        showReadyMessage:
+          'Fluister die SL \'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.',
       },
     },
     profiles: {
@@ -412,6 +417,14 @@ export default {
       check:
         'Om ’n sjabloon voor invoer te toets, druk Kontroleer die bladsjabloon in die kieslys, of tik !creaturegen check. Dit skryf niks nie. Dit vergelyk die sjabloon met die eienskappe op karakters wat CreatureGen nie gemaak het nie, en wys name uit wat nie een van hulle het nie, velde wat die blad met ’n formule uitwerk, en ’n ingeboude sjabloon wat beter pas. Kies eers speelstukke om elke waarde te sien wat hulle statblokke sou skryf, en wat ’n bywerking sou verander.',
       fields: 'Wese-velde:',
+    },
+    languages: {
+      title: 'Tale',
+      body: 'Kies die taal met {command} <kode>.',
+      switch: 'Klik op \'n kode om na daardie taal oor te skakel.',
+      colCode: 'Kode',
+      colName: 'Taal',
+      colNative: 'Eie naam',
     },
     upgrading: {
       title: 'Opgradering van 1.32',

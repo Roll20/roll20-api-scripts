@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - Nastavení',
     help: 'CreatureGen - Příkazy',
     import: 'CreatureGen - Import',
-    ready: 'CreatureGen je připraven',
+  },
+  ready: {
+    body: 'CreatureGen {version} je připraven.',
+    hint:
+      'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'Házet potvrzení kritických zásahů',
     links: 'Odkazy na pravidla',
     profile: 'Šablona listu postavy',
-    startupMessage: 'Úvodní zpráva',
+    showReadyMessage: 'Zobrazit zprávu o připravenosti při načtení',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'Importovat z podkladu',
     update: 'Aktualizovat vybrané deníky',
     showPlayers: 'Ukázat hráčům',
+    hideReady: 'Skrýt při načtení',
   },
   check: {
     title: 'Kontrola šablony listu postavy',
@@ -237,7 +242,6 @@ export default {
     languages: 'Jazyky',
   },
   messages: {
-    startupVersion: 'Běží verze {version}.',
     readyHint:
       'Vložte statblok z Pathfinderu do poznámek PJ u žetonu, vyberte žeton a napište {command}.',
     legacyState: 'Nastavení, která zanechal CreatureGen 1.32, byla odstraněna. Vzhled karet je nyní nastavením.',
@@ -393,7 +397,8 @@ export default {
         links: 'Kam vedou odkazy z názvů kouzel, odborností a dovedností.',
         profile:
           'Která vlastní pole listu postavy se také vyplní: vestavěná šablona, nebo váš vlastní podklad se šablonou.',
-        startupMessage: 'Ukáže PJ úvodní kartu.',
+        showReadyMessage:
+          'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
       },
     },
     profiles: {
@@ -411,6 +416,14 @@ export default {
       check:
         'Chcete-li šablonu před importem otestovat, stiskněte v nabídce Zkontrolovat šablonu listu postavy, nebo napište !creaturegen check. Nic nezapisuje. Porovná šablonu s atributy na postavách, které nevytvořil CreatureGen, a upozorní na názvy, které nemá žádná z nich, na pole, která list počítá vzorcem, a na vestavěnou šablonu, která se hodí lépe. Nejprve vyberte žetony, abyste viděli každou hodnotu, kterou by jejich statbloky zapsaly, a co by aktualizace změnila.',
       fields: 'Pole tvora:',
+    },
+    languages: {
+      title: 'Jazyky',
+      body: 'Jazyk vyber příkazem {command} <code>.',
+      switch: 'Kliknutím na kód přepnete na daný jazyk.',
+      colCode: 'Kód',
+      colName: 'Jazyk',
+      colNative: 'Původní název',
     },
     upgrading: {
       title: 'Přechod z verze 1.32',

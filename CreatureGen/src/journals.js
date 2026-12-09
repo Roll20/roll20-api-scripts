@@ -18,7 +18,8 @@ import {
 } from './constants.js';
 import { FIELDS } from './build/fields.js';
 import { TEMPLATES } from './build/templates.js';
-import { getDirectionStyle, getLocale, t, tRaw } from './i18n.js';
+import { buildLocaleFlag } from './chat.js';
+import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
 import { getLang } from './state.js';
 import { HANDOUT_STYLE, handoutHeader, handoutTable } from './styles.js';
 import { escapeHtml, toText } from './utils.js';
@@ -77,6 +78,42 @@ function list(items, ordered = false) {
  */
 function link(url, label) {
   return `<a href="${escapeHtml(url)}" style="${STYLE.link}">${escapeHtml(label)}</a>`;
+}
+
+/**
+ * Builds a language's switch button for the Help handout's Languages table:
+ * its flag and code, highlighted for the language in use.
+ *
+ * @param {object} locale Locale metadata.
+ * @param {string} current Code of the language in use.
+ * @returns {string} HTML anchor.
+ */
+export function buildLocaleButton(locale, current) {
+  const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+  const command = `${COMMAND} config language ${locale.code}`;
+  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+}
+
+/**
+ * Builds the Help handout's Languages table: Code (a switch button), the
+ * English name and the native name.
+ *
+ * @param {string} lang Locale in use.
+ * @returns {string} HTML table.
+ */
+function languagesTable(lang) {
+  return table(
+    [
+      t('handout.languages.colCode', lang),
+      t('handout.languages.colName', lang),
+      t('handout.languages.colNative', lang),
+    ],
+    LOCALE_DEFINITIONS.map((l) => [
+      buildLocaleButton(l, lang),
+      escapeHtml(l.name),
+      escapeHtml(l.nativeName || l.name),
+    ])
+  );
 }
 
 /**
@@ -143,6 +180,9 @@ skip npc_dr</pre>
     ${p(h('profiles.rules'))}
     ${p(`${h('profiles.fields')} ${fields}`)}
     ${p(h('profiles.check'))}
+    ${h2('languages.title')}
+    ${p(`${h('languages.body', { command: `${COMMAND} config language` })} ${h('languages.switch')}`)}
+    ${languagesTable(lang)}
     ${h2('upgrading.title')}
     ${list(raw('upgrading.items'))}
     ${h2('troubleshooting.title')}

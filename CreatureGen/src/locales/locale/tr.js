@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - Ayarlar',
     help: 'CreatureGen - Komutlar',
     import: 'CreatureGen - İçe aktarma',
-    ready: 'CreatureGen hazır',
+  },
+  ready: {
+    body: 'CreatureGen {version} hazır.',
+    hint:
+      'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'Kritik doğrulama zarı at',
     links: 'Kural bağlantıları',
     profile: 'Sayfa şablonu',
-    startupMessage: 'Başlangıç mesajı',
+    showReadyMessage: 'Yüklemede hazır mesajını göster',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'Bir belgeden içe aktar',
     update: 'Seçili günlük kayıtlarını güncelle',
     showPlayers: 'Oyunculara göster',
+    hideReady: 'Yüklemede gizle',
   },
   check: {
     title: 'Sayfa şablonu denetimi',
@@ -238,7 +243,6 @@ export default {
     languages: 'Diller',
   },
   messages: {
-    startupVersion: 'Sürüm {version} çalışıyor.',
     readyHint:
       'Bir Pathfinder istatistik bloğunu bir token’ın GM notlarına yapıştırın, token’ı seçin ve {command} yazın.',
     legacyState: 'CreatureGen 1.32’den kalan ayarlar kaldırıldı. Kart tasarımları artık bir ayardır.',
@@ -395,7 +399,8 @@ export default {
         links: 'Büyü, hüner ve beceri adlarının nereye bağlandığı.',
         profile:
           'Hangi karakter sayfasının kendi alanlarının da doldurulacağı: yerleşik bir şablon ya da kendi şablon belgeniz.',
-        startupMessage: 'Başlangıç kartını GM’e gösterir.',
+        showReadyMessage:
+          'API korumalı alanı her başladığında GM\'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.',
       },
     },
     profiles: {
@@ -413,6 +418,14 @@ export default {
       check:
         'İçe aktarmadan önce bir şablonu sınamak için menüde “Sayfa şablonunu denetle” düğmesine basın ya da !creaturegen check yazın. Hiçbir şey yazmaz. Şablonu CreatureGen’in oluşturmadığı karakterlerdeki özniteliklerle karşılaştırır; hiçbirinde olmayan adları, sayfanın formülle hesapladığı alanları ve daha iyi uyan yerleşik bir şablonu belirtir. İstatistik bloklarının yazacağı her değeri ve bir güncellemenin neyi değiştireceğini görmek için önce token’ları seçin.',
       fields: 'Yaratık alanları:',
+    },
+    languages: {
+      title: 'Diller',
+      body: 'Dili {command} <code> ile seçin.',
+      switch: 'O dile geçmek için bir koda tıklayın.',
+      colCode: 'Kod',
+      colName: 'Dil',
+      colNative: 'Yerel ad',
     },
     upgrading: {
       title: '1.32’den yükseltme',

@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - Configuració',
     help: 'CreatureGen - Ordres',
     import: 'CreatureGen - Importació',
-    ready: 'CreatureGen està a punt',
+  },
+  ready: {
+    body: 'CreatureGen {version} està a punt.',
+    hint:
+      'Per veure una targeta breu cada vegada que s\'inicia el sandbox de l\'API, activa «{setting}» a Configuració.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'Tira les confirmacions de crític',
     links: 'Enllaços a les regles',
     profile: 'Plantilla de full',
-    startupMessage: 'Missatge d’inici',
+    showReadyMessage: 'Mostra el missatge de preparat en carregar',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'Importa d’un document',
     update: 'Actualitza els diaris seleccionats',
     showPlayers: 'Mostra als jugadors',
+    hideReady: 'Amaga en carregar',
   },
   check: {
     title: 'Comprovació de la plantilla de full',
@@ -238,7 +243,6 @@ export default {
     languages: 'Idiomes',
   },
   messages: {
-    startupVersion: 'S’està executant la versió {version}.',
     readyHint:
       'Enganxa un bloc d’estadístiques de Pathfinder a les notes del DJ d’una fitxa, selecciona la fitxa i escriu {command}.',
     legacyState: 'S’ha eliminat la configuració que va deixar CreatureGen 1.32. Els dissenys de targeta ara són una opció de configuració.',
@@ -395,7 +399,8 @@ export default {
         links: 'On enllacen els noms de conjurs, dots i habilitats.',
         profile:
           'Quins camps propis d’un full de personatge s’omplen també: una plantilla integrada o el teu propi document de plantilla.',
-        startupMessage: 'Mostra la targeta d’inici al DJ.',
+        showReadyMessage:
+          'Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s\'inicia el sandbox de l\'API.',
       },
     },
     profiles: {
@@ -413,6 +418,14 @@ export default {
       check:
         'Per provar una plantilla abans d’importar, prem Comprova la plantilla de full al menú, o escriu !creaturegen check. No escriu res. Compara la plantilla amb els atributs dels personatges que CreatureGen no ha creat, i assenyala els noms que cap d’ells té, els camps que el full calcula amb una fórmula i una plantilla integrada que s’hi ajusta millor. Selecciona fitxes abans per veure cada valor que escriurien els seus blocs i què canviaria una actualització.',
       fields: 'Camps de criatura:',
+    },
+    languages: {
+      title: 'Idiomes',
+      body: 'Tria l\'idioma amb {command} <codi>.',
+      switch: 'Fes clic en un codi per canviar a aquella llengua.',
+      colCode: 'Codi',
+      colName: 'Idioma',
+      colNative: 'Nom original',
     },
     upgrading: {
       title: 'Actualització des de la 1.32',

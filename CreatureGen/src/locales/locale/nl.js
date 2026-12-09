@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - Instellingen',
     help: 'CreatureGen - Commando’s',
     import: 'CreatureGen - Import',
-    ready: 'CreatureGen is klaar',
+  },
+  ready: {
+    body: 'CreatureGen {version} is klaar.',
+    hint:
+      'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'Kritieke bevestigingen werpen',
     links: 'Regellinks',
     profile: 'Bladsjabloon',
-    startupMessage: 'Opstartbericht',
+    showReadyMessage: 'Klaar-bericht tonen bij laden',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'Importeren uit een handout',
     update: 'Geselecteerde personages bijwerken',
     showPlayers: 'Aan spelers tonen',
+    hideReady: 'Verbergen bij laden',
   },
   check: {
     title: 'Controle van het bladsjabloon',
@@ -238,7 +243,6 @@ export default {
     languages: 'Talen',
   },
   messages: {
-    startupVersion: 'Versie {version} draait.',
     readyHint:
       'Plak een Pathfinder-statblok in de GM-notities van een token, selecteer de token en typ {command}.',
     legacyState:
@@ -396,7 +400,8 @@ export default {
         links: 'Waarheen namen van spreuken, talenten en vaardigheden linken.',
         profile:
           'Welk personageblad ook eigen velden ingevuld krijgt: een ingebouwd sjabloon, of je eigen sjabloonhandout.',
-        startupMessage: 'Toont de opstartkaart aan de GM.',
+        showReadyMessage:
+          'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
       },
     },
     profiles: {
@@ -414,6 +419,14 @@ export default {
       check:
         'Om een sjabloon te testen voor je importeert, druk je op Bladsjabloon controleren in het menu, of typ je !creaturegen check. Er wordt niets geschreven. Het sjabloon wordt vergeleken met de attributen op personages die CreatureGen niet heeft gemaakt, en je ziet namen die geen van hen heeft, velden die het blad met een formule berekent en een ingebouwd sjabloon dat beter past. Selecteer eerst tokens om elke waarde te zien die hun statblokken zouden schrijven, en wat een update zou wijzigen.',
       fields: 'Wezenvelden:',
+    },
+    languages: {
+      title: 'Talen',
+      body: 'Kies de taal met {command} <code>.',
+      switch: 'Klik op een code om naar die taal over te schakelen.',
+      colCode: 'Code',
+      colName: 'Taal',
+      colNative: 'Eigen naam',
     },
     upgrading: {
       title: 'Upgraden vanaf 1.32',

@@ -4,7 +4,11 @@ export default {
     settings: 'CreatureGen - Asetukset',
     help: 'CreatureGen - Komennot',
     import: 'CreatureGen - Tuonti',
-    ready: 'CreatureGen on valmis',
+  },
+  ready: {
+    body: 'CreatureGen {version} on valmis.',
+    hint:
+      'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
   },
   menu: {
     intro:
@@ -33,7 +37,7 @@ export default {
     critConfirm: 'Heitä kriittisten vahvistukset',
     links: 'Sääntölinkit',
     profile: 'Lomakepohja',
-    startupMessage: 'Käynnistysviesti',
+    showReadyMessage: 'Näytä valmis-viesti latauksessa',
   },
   choices: {
     bar: {
@@ -83,6 +87,7 @@ export default {
     importHandout: 'Tuo monisteesta',
     update: 'Päivitä valitut hahmot',
     showPlayers: 'Näytä pelaajille',
+    hideReady: 'Piilota latauksessa',
   },
   check: {
     title: 'Lomakepohjan tarkistus',
@@ -237,7 +242,6 @@ export default {
     languages: 'Kielet',
   },
   messages: {
-    startupVersion: 'Versio {version} on käynnissä.',
     readyHint:
       'Liitä Pathfinder-statblokki tokenin GM-muistiinpanoihin, valitse token ja kirjoita {command}.',
     legacyState:
@@ -395,7 +399,8 @@ export default {
         links: 'Minne loitsujen, erikoistaitojen ja taitojen nimet linkittävät.',
         profile:
           'Minkä hahmolomakkeen omat kentät täytetään lisäksi: sisäänrakennettu pohja tai oma pohjamonisteesi.',
-        startupMessage: 'Näyttää käynnistyskortin pelinjohtajalle.',
+        showReadyMessage:
+          'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
       },
     },
     profiles: {
@@ -413,6 +418,14 @@ export default {
       check:
         'Jos haluat testata pohjan ennen tuontia, paina valikossa Tarkista lomakepohja tai kirjoita !creaturegen check. Se ei kirjoita mitään. Se vertaa pohjaa niiden hahmojen attribuutteihin, joita CreatureGen ei ole tehnyt, ja huomauttaa nimistä, joita millään niistä ei ole, kentistä, jotka lomake laskee kaavalla, sekä paremmin sopivasta sisäänrakennetusta pohjasta. Valitse ensin tokeneita nähdäksesi jokaisen arvon, jonka niiden statblokit kirjoittaisivat, ja mitä päivitys muuttaisi.',
       fields: 'Olennon kentät:',
+    },
+    languages: {
+      title: 'Kielet',
+      body: 'Valitse kieli komennolla {command} <code>.',
+      switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
+      colCode: 'Koodi',
+      colName: 'Kieli',
+      colNative: 'Nimi omalla kielellä',
     },
     upgrading: {
       title: 'Päivitys versiosta 1.32',
