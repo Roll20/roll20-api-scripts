@@ -1,0 +1,245 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/).
+Versions use David M.'s two-part `0.x` numbering, not Semantic Versioning: each release adds one to the second number.
+
+Dates for 0.0 to 0.26 are the dates of the commits that added each version to the Roll20 Mod repository. Several versions were released in one pull request, so some share a date. Entries for 0.0 to 0.26 come from David M.'s commit messages and the code in each version's folder.
+
+## [0.27] - 2026-12-07
+
+Other Mods can run Spawn, and the bugs reported on the forum since 0.26 are fixed. Maintained by MidNiteShadow7 from this version on.
+
+### Added
+
+- **`--ids|tokenID,tokenID…`** names the origin tokens instead of the selected ones, so other Mods can run Spawn: a Mod's message has no selected tokens. Separate the IDs with commas or spaces. Only the GM or another Mod may use it; a player is told so and nothing is spawned. Example, as an It's a Trap! trap's API command: `!Spawn --name|Goblin --ids|TARGET_ID`.
+- **A warning when two or more characters have the name given in `--name`.** Spawn still uses one of them, and tells the GM to rename the others to choose which.
+
+### Changed
+
+- **Breaking:** Without `--size`, tokens spawn at the default token's own size (an Ogre's 2×2 default token spawns at 2×2). Before, they always spawned at 1×1. Add `--size|1` to keep the old size.
+- Replies to commands sent by other Mods are whispered to the GM.
+- An `--ability` run by a command from another Mod is sent as "SpawnAPI", because a Mod has no player name to speak as.
+- `--name` first looks for an exact match (ignoring case), then for a character whose name only differs by spaces at either end.
+
+### Fixed
+
+- **A command sent by another Mod crashed the whole Mod sandbox** with "Cannot read properties of undefined (reading 'who')", stopping every Mod in the game until it was restarted. Mod messages come from player "API", which has no player object: looking it up failed, and the error handler then failed too. This was the "reading 'who'" error reported on the forum.
+- `--tokenProps` on/off values such as `showname:0`, `showname:false` or `showname:no` turned the property **on**, because any text that was not empty counted as true. `false`, `no`, `off`, `0` and an empty value now turn it off; `true`, `yes`, `1` and other values turn it on.
+- `%comma%` in `--tokenProps` only became a comma the first time it was used in a value. Every `%comma%` now does.
+- A colon in a `--tokenProps` value cut the value short, so `gmnotes`, `tooltip` and custom status markers (`name::id`) containing `:` lost the rest. A value now runs from the first colon to the next comma.
+- Six `--tokenProps` properties could not be used, because their names in the list of allowed properties began with a space: `limit_field_of_vision_center`, `limit_field_of_vision_total`, `has_limit_field_of_night_vision`, `limit_field_of_night_vision_center`, `limit_field_of_night_vision_total` and `has_directional_bright_light`.
+- A character whose name had a space at either end in the Journal could not be found by `--name`.
+
+## [0.26] - 2023-02-06
+
+### Fixed
+
+- The line offset recorded in `API_Meta`, used to report the right line number in errors.
+
+## [0.25] - 2022-03-15
+
+### Added
+
+- `--targets|#, text` takes optional text to show on the **Select Targets** button. Write `%comma%` for a comma in the text.
+
+## [0.24] - 2022-01-12
+
+### Added
+
+- `--tokenProps|prop:value,prop:value…` sets token properties on the spawned tokens.
+- `--controlledby|names or IDs` sets who controls the character being spawned; start the list with `+` to add to the current list instead of replacing it.
+
+## [0.23] - 2021-11-24
+
+### Added
+
+- `--tooltip|text` sets the spawned tokens' tooltip.
+
+## [0.22] - 2021-09-15
+
+### Fixed
+
+- The `--bar1`, `--bar2` and `--bar3` overrides.
+
+## [0.21] - 2021-06-10
+
+### Fixed
+
+- Spawned tokens now work with the TokenNameNumber Mod.
+
+## [0.20] - 2021-06-07
+
+### Added
+
+- `API_Meta` line-offset reporting.
+
+### Fixed
+
+- Placement on pages whose grid is not the usual 70 pixels (a cell width other than 1).
+
+## [0.19] - 2021-04-14
+
+### Added
+
+- `--tokenName|name` gives the spawned tokens a name other than the character's.
+
+## [0.18] - 2021-04-04
+
+### Added
+
+- `--isDrawing|true` spawns tokens as drawings.
+
+### Changed
+
+- `--size` accepts a single number for square tokens (`--size|2` is the same as `--size|2,2`).
+
+## [0.17] - 2021-03-15
+
+### Added
+
+- `--layer|objects, map or gm` spawns the tokens on a chosen layer.
+
+## [0.16] - 2021-03-13
+
+### Added
+
+- `--rotation|angle` (or `random`) turns the spawned tokens.
+
+## [0.15] - 2021-03-12
+
+### Added
+
+- `--placement|random #` places the tokens in random squares of a # by # grid.
+- `--expand|frames,delay,true` deletes the spawned token when the animation ends, for spell effects.
+
+### Removed
+
+- The limit of 20 tokens per origin for `--qty`.
+
+## [0.14] - 2021-03-05
+
+### Added
+
+- `--deleteSource` and `--deleteTarget` delete the selected or target tokens after spawning.
+- `--resizeSource` and `--resizeTarget` animate the selected or target tokens to a new size, deleting them if a size is 0.
+
+### Fixed
+
+- Error handling while reading the command options (2021-03-06).
+
+## [0.13] - 2021-02-13
+
+### Fixed
+
+- Light and vision settings on spawned tokens.
+
+## [0.12] - 2021-01-10
+
+### Added
+
+- `KeepLink` after a `--bar1`, `--bar2` or `--bar3` value keeps the bar linked to the sheet.
+
+## [0.11] - 2021-01-01
+
+### Changed
+
+- Improved error handling and messages.
+
+## [0.10] - 2020-12-31
+
+### Changed
+
+- Tokens spawn on the same layer as the origin token.
+
+## [0.9] - 2020-09-04
+
+### Added
+
+- `--expand|frames,delay` animates spawned tokens growing from nothing to full size.
+
+## [0.8] - 2020-09-02
+
+### Added
+
+- `--bar1`, `--bar2` and `--bar3` set the spawned tokens' bar values.
+
+## [0.7] - 2020-08-25
+
+### Added
+
+- `--placement|cross #`, a `+` pattern starting # squares above the origin.
+
+## [0.6] - 2020-08-24
+
+### Fixed
+
+- Some default tokens did not spawn correctly (0.2 to 0.6).
+
+## [0.5] - 2020-08-24
+
+### Added
+
+- `--fx|type-colour` plays an effect at each origin point.
+
+## [0.4] - 2020-08-24
+
+### Fixed
+
+- Some default tokens did not spawn correctly.
+
+## [0.3] - 2020-08-24
+
+### Fixed
+
+- Some default tokens did not spawn correctly.
+
+## [0.2] - 2020-08-24
+
+### Fixed
+
+- Some default tokens did not spawn correctly.
+
+## [0.1] - 2020-08-10
+
+The first version in the Roll20 One-Click library (the same code as 0.0).
+
+## [0.0] - 2020-08-10
+
+First release by David M.
+
+### Added
+
+- `!Spawn --name|character` spawns the character's default token at each selected token.
+- `--targets` to spawn at target tokens, `--qty`, `--offset`, `--size`, `--side`, `--order`, `--light`, `--mook`, `--force`, `--sheet` and `--ability`.
+- `--placement` options `stack`, `row`, `column`, `surround`, `grid #` and `burst #`.
+
+[0.27]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.27
+[0.26]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.26
+[0.25]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.25
+[0.24]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.24
+[0.23]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.23
+[0.22]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.22
+[0.21]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.21
+[0.20]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.20
+[0.19]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.19
+[0.18]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.18
+[0.17]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.17
+[0.16]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.16
+[0.15]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.15
+[0.14]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.14
+[0.13]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.13
+[0.12]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.12
+[0.11]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.11
+[0.10]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.10
+[0.9]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.9
+[0.8]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.8
+[0.7]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.7
+[0.6]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.6
+[0.5]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.5
+[0.4]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.4
+[0.3]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.3
+[0.2]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.2
+[0.1]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.1
+[0.0]: https://github.com/Roll20/roll20-api-scripts/tree/master/Spawn%20Default%20Token/0.0

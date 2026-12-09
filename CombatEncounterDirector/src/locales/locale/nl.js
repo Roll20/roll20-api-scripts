@@ -5,7 +5,6 @@ const TRANSLATION = {
     scalingPresetReady: 'Schaalvoorinstelling gereed',
     hpUpdated: 'HP-schaalverdeling bijgewerkt',
     acUpdated: 'AC-schaling bijgewerkt',
-    damageUpdated: 'Schadeschaal bijgewerkt',
     bossPreset: 'Boss-voorinstelling: {preset}',
     partySize: 'Partijgrootte: {size}',
     reinforcementsCreated: 'Versterkingen gemaakt',
@@ -29,13 +28,14 @@ const TRANSLATION = {
     configUpdated: 'Configuratie bijgewerkt',
     currentConfig: 'Huidige configuratie',
     help: '{name} — Hulp',
+    bloodCleared: 'Bloed verwijderd',
   },
   errors: {
     unknownCommand: 'Onbekend commando: "{sub}".',
     unknownCommandHint: 'Typ !ced help voor een lijst met opdrachten.',
     noTokensSelected: 'Geen tokens geselecteerd. Selecteer eerst tokens op de kaart.',
     unknownScaleAction: 'Onbekende schaalactie: "{action}".',
-    scaleActionHint: 'Geldige acties: preset, party, hp, ac, damage, apply',
+    scaleActionHint: 'Geldige acties: preset, party, hp, ac, apply',
     unknownPartyPreset: "Onbekende partijvoorinstelling: '{preset}'.",
     partyPresetHint: 'Geldige voorinstellingen: {presets}',
     missingBossPreset: 'Ontbrekende vooraf ingestelde naam van de baas.',
@@ -66,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Onbekende kaartweergave: "{view}".',
     deckViewHint: 'Geldige weergaven: alles, schaling, positionering, admin',
     unknownConfigKey: 'Onbekende configuratiesleutel: "{key}".',
-    configKeyHint: 'Geldige toetsen: hp-bar, ac-bar, taal',
+    configKeyHint: 'Geldige toetsen: hp-bar, ac-bar, clear-blood, taal',
     invalidHpBar: 'Ongeldige HP-balk: "{value}".',
     invalidHpBarHint: 'Geldige opties: {options}',
     invalidAcBar: 'Ongeldige AC-balk: "{value}".',
@@ -77,8 +77,8 @@ const TRANSLATION = {
     invalidHpPercent:
       'Het HP-percentage moet tussen 1 en 1000 liggen (kreeg "{value}"). Voorbeeld: 150',
     invalidAcModifier: 'AC-modifier moet tussen -10 en +10 liggen (kreeg "{value}"). Voorbeeld: +2',
-    invalidDamagePercent:
-      'Het schadepercentage moet tussen 1 en 1000 liggen (kreeg "{value}"). Voorbeeld: 125',
+    damageScalingRemoved:
+      'Schaling van schade is in versie 1.0.2 verwijderd omdat het nooit iets aan het token veranderde. Voorinstellingen schalen nu alleen HP en AC; pas de schadeworpen zelf aan als je wilt dat een wezen harder slaat.',
     invalidDuplicateCount:
       'Het dubbele aantal moet tussen 1 en 50 liggen (kreeg "{value}"). Voorbeeld: 3',
     invalidEncounterName:
@@ -88,6 +88,11 @@ const TRANSLATION = {
       'De bewerking zou {requested} tokens creëren, waardoor de limiet van {limit} wordt overschreden. Selecteer minder tokens of gebruik een kleiner aantal.',
     unexpectedError: 'Er is een onverwachte fout opgetreden: {message}',
     unexpectedErrorHint: 'Controleer de API-console voor meer informatie.',
+    unknownBloodAction: 'Onbekende bloedactie: "{action}".',
+    bloodActionHint: 'Geldige acties: clear page, clear all',
+    bloodNotInstalled: 'De Mod Blood and Honor is niet geïnstalleerd.',
+    invalidClearBlood: 'Ongeldige bloedinstelling: "{value}".',
+    invalidClearBloodHint: 'Geldige opties: {options}',
   },
   confirm: {
     scalingPresetPending: 'Selecteer tokens en klik vervolgens op Schalen toepassen.',
@@ -104,7 +109,6 @@ const TRANSLATION = {
     hp: 'PK',
     ac: 'AC',
     acModifier: 'AC-modificator',
-    damage: 'Schade',
     appliedTo: 'Toegepast op',
     copiesPerToken: 'Kopieën per token',
     totalCreated: 'Totaal gemaakt',
@@ -133,6 +137,8 @@ const TRANSLATION = {
     duplicateFailed: 'Niet gedupliceerd',
     duplicateFailedHint:
       'Afbeelding niet in Roll20-bibliotheek: voeg toe aan uw bibliotheek of stel de tokenafbeelding handmatig in.',
+    bloodRemoved: 'Bloed verwijderd',
+    clearBlood: 'Bloed verwijderen',
   },
   ui: {
     applyScalingButton: 'Schaal toepassen op geselecteerd',
@@ -177,10 +183,12 @@ const TRANSLATION = {
     deckViewPositioning: 'Positionering',
     deckViewAdmin: 'Beheerder',
     deckViewLabel: 'Weergave:',
+    languageCode: 'Code',
+    languageName: 'Taal',
+    languageNative: 'Eigen naam',
     partySizeLabel: 'Partijgrootte:',
     hpPercentLabel: 'PK%:',
     acModLabel: 'AC-modificator:',
-    damagePercentLabel: 'Schade %:',
     load: 'Laden',
     delete: 'Verwijderen',
     quickActions: 'Snelle acties',
@@ -212,6 +220,21 @@ const TRANSLATION = {
     setHpBar2: 'Stel HP-balk 2 in',
     setAcBar2: 'AC-balk 2 instellen',
     disableAc: 'Schakel AC uit',
+    presetReference: 'Overzicht van voorinstellingen',
+    presetReferenceDesc:
+      'Wat elke preset verandert. De voorbeelden zijn voor een monster met {hp} HP en AC {ac}. HP wordt afgerond op het dichtstbijzijnde gehele getal, en een gewond monster behoudt hetzelfde deel van zijn HP.',
+    partyPresets: 'Groepsvoorinstellingen',
+    bossPresets: 'Boss-voorinstellingen',
+    presetPlayers: 'Spelers',
+    presetChanges: 'Veranderingen',
+    presetExample: 'Voorbeeld',
+    presetHpSet: 'ingesteld op {hp}',
+    clearBloodCount: 'Bloed verwijderen ({count})',
+    clearBlood_ask: 'Vragen',
+    clearBlood_always: 'Altijd',
+    clearBlood_off: 'Nooit',
+    clearBloodDesc:
+      'Na het resetten van een pagina, alles resetten of het laden van een encounter: bied aan het bloed van Blood and Honor te verwijderen, verwijder het altijd, of laat het staan.',
   },
   report: {
     summary: 'Samenvatting',
@@ -227,7 +250,6 @@ const TRANSLATION = {
     layerCol: 'Laag',
     hpCol: 'PK',
     acCol: 'AC',
-    dmgCol: 'Dmg',
     presetCol: 'Voorinstelling',
   },
 };
