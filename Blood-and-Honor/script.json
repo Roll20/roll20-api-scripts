@@ -1,0 +1,320 @@
+{
+  "name": "Blood and Honor",
+  "script": "BloodAndHonor.js",
+  "version": "1.0.0",
+  "previousversions": [
+    "0.1",
+    "0.2",
+    "0.3",
+    "0.4",
+    "0.5",
+    "0.6",
+    "0.7",
+    "0.8",
+    "0.8.1",
+    "0.8.2"
+  ],
+  "description": "# Blood and Honor\r\rLeaves blood on the map as a fight goes on, with no commands: a **spatter** when a wounded token is hit, a **trail** when it moves, and a **pool** when it drops to 0 hit points. The blood is ordinary graphics on the Map layer.\r\r**Version 1.0.0 is a full rewrite of John C.'s 0.8** (with The Aaron's 0.8.1 and 0.8.2 fixes) for Jumpgate. There is no script to edit: default images are included and everything is a setting.\r\r* Blood levels by share of hit points (light at 50%, moderate at 30%, heavy at 10%, a pool at 0), all adjustable.\r* Choose who bleeds, the blood colour, and rules for each character.\r* Real clearing by page, by selection or everywhere, an undo, a cap for each page and an optional lifetime.\r* Trails follow the path a token took. Sizes follow the token and the grid.\r* Sees hit point changes made by TokenMod, SmartAoE and AlterBars. Works with DeathTracker, HealthColors and Combat Encounter Director.\r* Chat menu, Help and Command Deck handouts in 24 languages.\r\rType `!blood` for the menu. Full instructions are in the **Blood and Honor - Help** handout.",
+  "authors": "John C., The Aaron, MidNiteShadow7",
+  "roll20userid": "242509, 104025, 16506286",
+  "useroptions": [
+    {
+      "name": "language",
+      "displayname": "Language",
+      "type": "select",
+      "options": [
+        "af",
+        "ca",
+        "zh-TW",
+        "cs",
+        "da",
+        "nl",
+        "en-US",
+        "fi",
+        "fr",
+        "de",
+        "el",
+        "he",
+        "hu",
+        "it",
+        "ja",
+        "ko",
+        "pl",
+        "pt-PT",
+        "pt-BR",
+        "ru",
+        "es",
+        "sv",
+        "tr",
+        "uk"
+      ],
+      "default": "en-US",
+      "description": "Language of menus, messages and handouts."
+    },
+    {
+      "name": "enabled",
+      "displayname": "Blood",
+      "type": "checkbox",
+      "value": "on",
+      "description": "Master switch for all automatic blood.",
+      "checked": "checked"
+    },
+    {
+      "name": "hpBar",
+      "displayname": "Hit Point Bar",
+      "type": "select",
+      "options": [
+        "auto",
+        "1",
+        "2",
+        "3"
+      ],
+      "default": "auto",
+      "description": "The bar that holds hit points. Auto follows DeathTracker, then HealthColors, then bar 1."
+    },
+    {
+      "name": "levels",
+      "displayname": "Blood Levels",
+      "type": "text",
+      "default": "50:light, 30:moderate, 10:heavy",
+      "description": "Up to five levels as percent:amount, separated by commas. Amounts: light, moderate, heavy or off."
+    },
+    {
+      "name": "followBloodied",
+      "displayname": "Start at DeathTracker's Bloodied",
+      "type": "checkbox",
+      "value": "on",
+      "description": "The first blood level starts at DeathTracker's Bloodied threshold. Needs DeathTracker 1.0 or later."
+    },
+    {
+      "name": "bleeders",
+      "displayname": "Who Bleeds",
+      "type": "select",
+      "options": [
+        "all",
+        "players",
+        "npcs",
+        "selected"
+      ],
+      "default": "all",
+      "description": "all, players, npcs, or selected (only tokens marked with !blood set bleed on)."
+    },
+    {
+      "name": "spatter",
+      "displayname": "Spatter When Hit",
+      "type": "checkbox",
+      "value": "on",
+      "description": "Spatters when a token inside a blood level is hit.",
+      "checked": "checked"
+    },
+    {
+      "name": "trail",
+      "displayname": "Trail When Moving",
+      "type": "checkbox",
+      "value": "on",
+      "description": "Trails when a token inside a blood level moves.",
+      "checked": "checked"
+    },
+    {
+      "name": "pool",
+      "displayname": "Pool When Dropped",
+      "type": "checkbox",
+      "value": "on",
+      "description": "A pool when a token drops to 0 hit points.",
+      "checked": "checked"
+    },
+    {
+      "name": "poolOn",
+      "displayname": "Lay The Pool",
+      "type": "select",
+      "options": [
+        "zero",
+        "dead"
+      ],
+      "default": "zero",
+      "description": "zero: at 0 hit points. dead: when DeathTracker marks the token dead (needs DeathTracker 1.0 or later)."
+    },
+    {
+      "name": "trailSpacing",
+      "displayname": "Trail Spacing (cells)",
+      "type": "text",
+      "default": "2",
+      "description": "Cells between drops along a move (1 to 10)."
+    },
+    {
+      "name": "trailMax",
+      "displayname": "Most Drops From One Move",
+      "type": "text",
+      "default": "6",
+      "description": "1 to 20."
+    },
+    {
+      "name": "pageCap",
+      "displayname": "Most Blood On A Page",
+      "type": "text",
+      "default": "150",
+      "description": "10 to 500. Over the cap, the oldest blood is removed."
+    },
+    {
+      "name": "lifetime",
+      "displayname": "Blood Lifetime (minutes)",
+      "type": "text",
+      "default": "0",
+      "description": "Minutes before blood is removed on its own (0 to 1440). 0 keeps it until cleared."
+    },
+    {
+      "name": "colour",
+      "displayname": "Blood Colour",
+      "type": "text",
+      "default": "red",
+      "description": "red, green, black, blue, purple, orange, yellow, white or a hex colour such as #3a7d2c."
+    },
+    {
+      "name": "playersClear",
+      "displayname": "Players May Clear Blood",
+      "type": "checkbox",
+      "value": "on",
+      "description": "Lets players run !blood clear for the page they are on."
+    },
+    {
+      "name": "watch",
+      "displayname": "Watch Other Mods",
+      "type": "checkbox",
+      "value": "on",
+      "description": "Look for hit point changes made by Mods that do not report them (AlterBars, for example).",
+      "checked": "checked"
+    },
+    {
+      "name": "startupMessage",
+      "displayname": "Message At Start-up",
+      "type": "checkbox",
+      "value": "on",
+      "description": "Whisper a card to the GM when the Mod starts: the version, and buttons for the menu, the settings and the Help handout. Untick for no message.",
+      "checked": "checked"
+    },
+    {
+      "name": "amountLight",
+      "displayname": "Light Amount",
+      "type": "text",
+      "default": "1 1 50 50 25",
+      "description": "Fewest spatters, most spatters, size (% of token width), chance on a hit (%), chance of a trail on a move (%)."
+    },
+    {
+      "name": "amountModerate",
+      "displayname": "Moderate Amount",
+      "type": "text",
+      "default": "1 2 100 75 50",
+      "description": "Fewest spatters, most spatters, size (% of token width), chance on a hit (%), chance of a trail on a move (%)."
+    },
+    {
+      "name": "amountHeavy",
+      "displayname": "Heavy Amount",
+      "type": "text",
+      "default": "2 3 150 100 100",
+      "description": "Fewest spatters, most spatters, size (% of token width), chance on a hit (%), chance of a trail on a move (%)."
+    },
+    {
+      "name": "spatter1",
+      "displayname": "Spatter Image 1",
+      "type": "text",
+      "default": "",
+      "description": "Leave empty for the default image. Or the address of an image in your Roll20 library, or off."
+    },
+    {
+      "name": "spatter2",
+      "displayname": "Spatter Image 2",
+      "type": "text",
+      "default": "",
+      "description": "Leave empty for the default image. Or the address of an image in your Roll20 library, or off."
+    },
+    {
+      "name": "spatter3",
+      "displayname": "Spatter Image 3",
+      "type": "text",
+      "default": "",
+      "description": "Leave empty for the default image. Or the address of an image in your Roll20 library, or off."
+    },
+    {
+      "name": "spatter4",
+      "displayname": "Spatter Image 4",
+      "type": "text",
+      "default": "",
+      "description": "Leave empty for the default image. Or the address of an image in your Roll20 library, or off."
+    },
+    {
+      "name": "spatter5",
+      "displayname": "Spatter Image 5",
+      "type": "text",
+      "default": "",
+      "description": "Leave empty for the default image. Or the address of an image in your Roll20 library, or off."
+    },
+    {
+      "name": "spatter6",
+      "displayname": "Spatter Image 6",
+      "type": "text",
+      "default": "",
+      "description": "Leave empty for the default image. Or the address of an image in your Roll20 library, or off."
+    },
+    {
+      "name": "pool1",
+      "displayname": "Pool Image 1",
+      "type": "text",
+      "default": "",
+      "description": "Leave empty for the default image. Or the address of an image in your Roll20 library, or off."
+    },
+    {
+      "name": "pool2",
+      "displayname": "Pool Image 2",
+      "type": "text",
+      "default": "",
+      "description": "Leave empty for the default image. Or the address of an image in your Roll20 library, or off."
+    },
+    {
+      "name": "pool3",
+      "displayname": "Pool Image 3",
+      "type": "text",
+      "default": "",
+      "description": "Leave empty for the default image. Or the address of an image in your Roll20 library, or off."
+    }
+  ],
+  "dependencies": [],
+  "modifies": {
+    "state.BloodAndHonor": "read,write",
+    "state.DeathTracker": "read",
+    "state.HealthColors": "read",
+    "graphic": "read,write",
+    "graphic.represents": "read",
+    "graphic.bar1_value": "read",
+    "graphic.bar1_max": "read",
+    "graphic.bar1_link": "read",
+    "graphic.bar2_value": "read",
+    "graphic.bar2_max": "read",
+    "graphic.bar2_link": "read",
+    "graphic.bar3_value": "read",
+    "graphic.bar3_max": "read",
+    "graphic.bar3_link": "read",
+    "graphic.left": "read",
+    "graphic.top": "read",
+    "graphic.width": "read",
+    "graphic.height": "read",
+    "graphic.lastmove": "read",
+    "graphic.layer": "read",
+    "graphic.gmnotes": "read",
+    "graphic.imgsrc": "read",
+    "character.controlledby": "read",
+    "character.name": "read",
+    "attribute.current": "read",
+    "attribute.max": "read",
+    "page._zorder": "read,write",
+    "page.snapping_increment": "read",
+    "page.width": "read",
+    "page.height": "read",
+    "page.name": "read",
+    "campaign.playerpageid": "read",
+    "campaign.playerspecificpages": "read",
+    "player._lastpage": "read",
+    "player.displayname": "read",
+    "handout": "read,write"
+  },
+  "conflicts": []
+}
