@@ -23,7 +23,7 @@ describe('start-up', () => {
     game.ready();
     const names = game.ofType('handout').map((h) => h.get('name'));
     assert.deepEqual(names.sort(), ['Resizer - Command Deck', 'Resizer - Help']);
-    assert.match(game.allChat(), /Resizer is ready/);
+    assert.match(game.allChat(), /Resizer 1.1.0 is ready/);
     assert.equal(game.rState().schemaVersion, 2);
   });
 

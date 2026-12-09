@@ -5,7 +5,7 @@
  * Name: Resizer
  * Script: Resizer.js
  * Version: 1.1.0
- * Built: 2026-12-09T12:08:37.904Z
+ * Built: 2026-12-09T12:41:28.248Z
  */
 const ResizerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ResizerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Resizer';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T12:08:37.904Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T12:41:28.248Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -92,21 +92,27 @@ const ResizerMod = (() => {
     keepTokenSize: false,
     scaleStrokes: true,
     deleteCalibrationBox: true,
+    // Whisper the ready card at every sandbox start (house pattern: off).
+    showReadyMessage: false,
   };
 
-  // Colour palette for chat cards and handouts.
-  const COLOR_HEADER_BG = '#0e2a30';
-  const COLOR_HEADER_TEXT = '#dff7f4';
-  const COLOR_CARD_BG_TOP = '#15404a';
-  const COLOR_CARD_BG_BOTTOM = '#0b1f24';
-  const COLOR_BORDER = '#2b6f78';
-  const COLOR_TEXT = '#e6f4f2';
-  const COLOR_MUTED = '#9cc3c0';
+  // Settings a One-Click useroption can set.
+  const USEROPTION_KEYS = ['language', 'showReadyMessage'];
+
+  // Colour palette for chat cards and handouts: the shared house layout
+  // (dark slate) with Resizer's own teal accent.
+  const COLOR_HEADER_BG = '#1e2733';
+  const COLOR_HEADER_TEXT = '#eef3f8';
+  const COLOR_CARD_BG_TOP = '#33414f';
+  const COLOR_CARD_BG_BOTTOM = '#19212b';
+  const COLOR_BORDER = '#4f6276';
+  const COLOR_TEXT = '#e7edf3';
+  const COLOR_MUTED = '#a7b5c3';
   const COLOR_ACCENT = '#3fd1c0';
   const COLOR_BUTTON_BG = '#0f8a80';
   const COLOR_BUTTON_TEXT = '#ffffff';
-  const COLOR_BUTTON2_BG = '#163a40';
-  const COLOR_BUTTON2_BORDER = '#2f7d85';
+  const COLOR_BUTTON_ALT_BG = '#26303c';
+  const COLOR_BUTTON_ALT_BORDER = '#5d7186';
   const COLOR_WARNING_BG = '#fef3c7';
   const COLOR_WARNING_BORDER = '#92400e';
   const COLOR_WARNING_TEXT = '#92400e';
@@ -281,39 +287,67 @@ const ResizerMod = (() => {
 
   const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message (a confirmation after a change): a small box with its
+  // own background and text colour, so it reads the same in Roll20's light and
+  // dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
+  // How a button sits in a line of text, and how it fills a cell of a button grid.
+  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
     `color:${COLOR_BUTTON_TEXT}`,
+    // Same width of border as the secondary button, so both are the same height.
+    `border:1px solid ${COLOR_BUTTON_BG}`,
     'padding:2px 7px',
     'border-radius:3px',
     'text-decoration:none',
     'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
+    BUTTON_INLINE_LAYOUT,
   ].join(';');
 
   const BUTTON_SECONDARY_STYLE = [
-    `background:${COLOR_BUTTON2_BG}`,
+    `background:${COLOR_BUTTON_ALT_BG}`,
     `color:${COLOR_TEXT}`,
-    `border:1px solid ${COLOR_BUTTON2_BORDER}`,
+    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
     'padding:2px 7px',
     'border-radius:3px',
     'text-decoration:none',
     'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
+    BUTTON_INLINE_LAYOUT,
   ].join(';');
 
+  // Matches the section headings of the Help and Command Deck handouts.
   const SECTION_LABEL_STYLE = [
-    `color:${COLOR_MUTED}`,
-    'font-size:0.8em',
-    'text-transform:uppercase',
-    'letter-spacing:0.08em',
-    'margin-top:4px',
-    'margin-bottom:2px',
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_ACCENT}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'padding:2px 8px',
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'letter-spacing:0.05em',
+    'margin:8px 0 3px 0',
   ].join(';');
 
-  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
+  // Small print under an item or at the foot of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
 
   /**
    * Returns the whisper target for a player, falling back to all GMs.
@@ -342,6 +376,19 @@ const ResizerMod = (() => {
   function whisper(playerId, title, content) {
     const body = Array.isArray(content) ? content.join('') : content;
     sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Whispers a one-line message (see buildLine) to a player, or to every GM.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} html Trusted HTML.
+   * @returns {void}
+   */
+  function whisperLine(playerId, html) {
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildLine(html)}`, null, {
       noarchive: true,
     });
   }
@@ -396,12 +443,28 @@ const ResizerMod = (() => {
    * @returns {string} HTML string.
    */
   function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
     return [
       `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
       `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
       '</div>',
     ].join('');
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours, for a line
+   * that does not need a whole card.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html, extraStyle = '') {
+    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+    return `<div style="${style}">${html}</div>`;
   }
 
   /**
@@ -425,6 +488,85 @@ const ResizerMod = (() => {
    */
   function buildSecondaryButton(label, command, prefixHtml = '') {
     return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
+  }
+
+  /**
+   * Lays buttons out in equal columns, each button filling its cell, so a set
+   * of buttons lines up instead of wrapping wherever the labels happen to end.
+   * A button left over on the last row takes the whole row.
+   *
+   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const width = Math.floor(100 / columns);
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
+      rows.push(
+        `<tr>${row
+          .map(
+            (button) =>
+              `<td${span} style="width:${span ? 100 : width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
+          )
+          .join('')}</tr>`
+      );
+    }
+    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a section label.
+   *
+   * @param {string} text Label text.
+   * @returns {string} HTML string.
+   */
+  function buildSectionLabel(text) {
+    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a horizontal divider.
+   *
+   * @returns {string} HTML string.
+   */
+  function buildDivider() {
+    return `<hr style="${DIVIDER_STYLE}">`;
+  }
+
+  /**
+   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
+   *
+   * @param {string} label Label text (escaped).
+   * @param {string} valueHtml Value HTML.
+   * @param {boolean} [keepTogether=false] Keeps the value on one line and lets the label take what is left, for a button whose words should not wrap.
+   * @returns {string} HTML string.
+   */
+  function buildRow(label, valueHtml, keepTogether = false) {
+    const labelWidth = keepTogether ? '' : 'width:50%;';
+    const valueWidth = keepTogether ? 'white-space:nowrap;' : 'width:50%;';
+    return [
+      '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};${labelWidth}font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+      `<td style="text-align:right;${valueWidth}vertical-align:middle">${valueHtml}</td>`,
+      '</tr></table>',
+    ].join('');
   }
 
   /**
@@ -456,41 +598,6 @@ const ResizerMod = (() => {
       return '';
     }
     return `<img src="${escapeHtml(url)}" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;" />`;
-  }
-
-  /**
-   * Builds a section label.
-   *
-   * @param {string} text Label text.
-   * @returns {string} HTML string.
-   */
-  function buildSectionLabel(text) {
-    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds a horizontal divider.
-   *
-   * @returns {string} HTML string.
-   */
-  function buildDivider() {
-    return `<hr style="${DIVIDER_STYLE}">`;
-  }
-
-  /**
-   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
-   *
-   * @param {string} label Label text (escaped).
-   * @param {string} valueHtml Value HTML.
-   * @returns {string} HTML string.
-   */
-  function buildRow(label, valueHtml) {
-    return [
-      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em">${escapeHtml(label)}</td>`,
-      `<td style="text-align:right;width:50%">${valueHtml}</td>`,
-      '</tr></table>',
-    ].join('');
   }
 
   // Pure geometry: no Roll20 calls, so every rule here is unit-tested.
@@ -956,11 +1063,14 @@ const ResizerMod = (() => {
 
   var localeAf = {
     titles: {
-      ready: 'Resizer is gereed.',
       history: 'Resizer-geskiedenis',
       pages: 'Resizer-bladsye',
       settings: 'Resizer-instellings',
       help: 'Resizer-hulp',
+    },
+    ready: {
+      body: 'Resizer {version} is gereed.',
+      hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
     },
     menu: {
       selected: 'Gekies',
@@ -1029,6 +1139,7 @@ const ResizerMod = (() => {
       help: 'Hulp',
       resetSettings: 'Stel instellings terug',
       rebuild: 'Bou uitdeelstukke weer',
+      hideReady: 'Versteek by laai',
     },
     queries: {
       width: 'Breedte',
@@ -1060,6 +1171,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Behou speelstukgrootte tydens zoem',
       scaleStrokes: 'Skaal lyndikte van tekeninge',
       deleteCalibrationBox: 'Skrap die kalibrasieraam',
+      showReadyMessage: 'Wys die gereed-boodskap by laai',
     },
     history: {
       change: 'Verandering',
@@ -1080,8 +1192,6 @@ const ResizerMod = (() => {
         'Kies iets en maak die kieslys oop om die grootte te verander, of zoem ’n hele bladsy.',
       upgraded:
         'Opgegradeer van Resizer 0.0.9. Jou opdrag {command} en die ou opdragte werk steeds.',
-      readyHint:
-        'Tik {command} vir die kieslys, of maak die Resizer - Command Deck-uitdeelstuk oop.',
       zoomed: '{page} is ×{factor} gezoem: {objects} voorwerpe het saamgeskuif.',
       zoomedPages:
         '{count} bladsye is ×{factor} gezoem ({page}): {objects} voorwerpe het saamgeskuif.',
@@ -1262,6 +1372,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'Zoem skuif speelstukke maar behou hul grootte.',
           scaleStrokes: 'Zoem skaal die lyndikte van tekeninge (mure behou hulle s’n).',
           deleteCalibrationBox: 'Kalibreer skrap die raam wat dit gemeet het.',
+          showReadyMessage:
+            "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
         },
       },
       api: {
@@ -1303,6 +1415,7 @@ const ResizerMod = (() => {
         colLanguage: 'Taal',
         colNative: 'Eie naam',
         colCode: 'Kode',
+        switch: "Klik op 'n kode om na daardie taal oor te skakel.",
       },
       credits: {
         heading: 'Erkennings',
@@ -1317,11 +1430,14 @@ const ResizerMod = (() => {
 
   var localeCa = {
     titles: {
-      ready: 'El Resizer està a punt.',
       history: 'Historial del Resizer',
       pages: 'Pàgines del Resizer',
       settings: 'Configuració del Resizer',
       help: 'Ajuda del Resizer',
+    },
+    ready: {
+      body: 'Resizer {version} està a punt.',
+      hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
     },
     menu: {
       selected: 'Seleccionat',
@@ -1390,6 +1506,7 @@ const ResizerMod = (() => {
       help: 'Ajuda',
       resetSettings: 'Restableix la configuració',
       rebuild: 'Refés els documents',
+      hideReady: 'Amaga en carregar',
     },
     queries: {
       width: 'Amplada',
@@ -1421,6 +1538,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Mantén la mida de les fitxes en fer zoom',
       scaleStrokes: 'Escala el gruix de les línies dels dibuixos',
       deleteCalibrationBox: 'Esborra la caixa de calibratge',
+      showReadyMessage: 'Mostra el missatge de preparat en carregar',
     },
     history: {
       change: 'Canvi',
@@ -1441,7 +1559,6 @@ const ResizerMod = (() => {
         'Selecciona alguna cosa i obre el menú per redimensionar-la, o fes zoom a una pàgina.',
       upgraded:
         'Actualitzat des del Resizer 0.0.9. La teva ordre {command} i les ordres antigues continuen funcionant.',
-      readyHint: 'Escriu {command} per obrir el menú, o obre el document Resizer - Command Deck.',
       zoomed: 'Zoom a {page} ×{factor}: {objects} objectes s’hi han mogut.',
       zoomedPages: 'Zoom a {count} pàgines ×{factor} ({page}): {objects} objectes s’hi han mogut.',
       skipped: 'No s’han pogut llegir {count} objectes i s’han deixat com estaven.',
@@ -1626,6 +1743,8 @@ const ResizerMod = (() => {
           scaleStrokes:
             'El zoom escala el gruix de les línies dels dibuixos (les parets mantenen el seu).',
           deleteCalibrationBox: 'Calibra esborra la caixa que ha mesurat.',
+          showReadyMessage:
+            "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
         },
       },
       api: {
@@ -1667,6 +1786,7 @@ const ResizerMod = (() => {
         colLanguage: 'Idioma',
         colNative: 'Nom original',
         colCode: 'Codi',
+        switch: 'Fes clic en un codi per canviar a aquella llengua.',
       },
       credits: {
         heading: 'Crèdits',
@@ -1681,11 +1801,14 @@ const ResizerMod = (() => {
 
   var localeZhTW = {
     titles: {
-      ready: 'Resizer 已準備就緒。',
       history: 'Resizer 紀錄',
       pages: 'Resizer 頁面',
       settings: 'Resizer 設定',
       help: 'Resizer 說明',
+    },
+    ready: {
+      body: 'Resizer {version} 已就緒。',
+      hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
     },
     menu: {
       selected: '已選取',
@@ -1753,6 +1876,7 @@ const ResizerMod = (() => {
       help: '說明',
       resetSettings: '重設設定',
       rebuild: '重建講義',
+      hideReady: '載入時隱藏',
     },
     queries: {
       width: '寬度',
@@ -1784,6 +1908,7 @@ const ResizerMod = (() => {
       keepTokenSize: '縮放時保持標記大小',
       scaleStrokes: '縮放繪圖的線條寬度',
       deleteCalibrationBox: '刪除校準方框',
+      showReadyMessage: '載入時顯示就緒訊息',
     },
     history: {
       change: '變更',
@@ -1802,7 +1927,6 @@ const ResizerMod = (() => {
     messages: {
       welcome: '選取東西後開啟選單即可調整大小，也可以縮放整個頁面。',
       upgraded: '已從 Resizer 0.0.9 升級。你的指令 {command} 和舊指令仍然可以使用。',
-      readyHint: '輸入 {command} 開啟選單，或開啟「Resizer - Command Deck」講義。',
       zoomed: '已將 {page} 縮放 ×{factor}：{objects} 個物件跟著移動。',
       zoomedPages: '已將 {count} 個頁面縮放 ×{factor}（{page}）：{objects} 個物件跟著移動。',
       skipped: '有 {count} 個物件無法讀取，已保持不變。',
@@ -1976,6 +2100,8 @@ const ResizerMod = (() => {
           keepTokenSize: '縮放時移動標記，但保持其大小。',
           scaleStrokes: '縮放時一併縮放繪圖的線條寬度（牆壁保持原寬度）。',
           deleteCalibrationBox: '校準後刪除用來測量的方框。',
+          showReadyMessage:
+            '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
         },
       },
       api: {
@@ -2016,6 +2142,7 @@ const ResizerMod = (() => {
         colLanguage: '語言',
         colNative: '原文名稱',
         colCode: '代碼',
+        switch: '點選代碼即可切換到該語言。',
       },
       credits: {
         heading: '致謝',
@@ -2029,11 +2156,14 @@ const ResizerMod = (() => {
 
   var localeCs = {
     titles: {
-      ready: 'Resizer je připraven.',
       history: 'Resizer – historie',
       pages: 'Resizer – stránky',
       settings: 'Resizer – nastavení',
       help: 'Resizer – nápověda',
+    },
+    ready: {
+      body: 'Resizer {version} je připraven.',
+      hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
     },
     menu: {
       selected: 'Vybráno',
@@ -2102,6 +2232,7 @@ const ResizerMod = (() => {
       help: 'Nápověda',
       resetSettings: 'Obnovit nastavení',
       rebuild: 'Znovu vytvořit podklady',
+      hideReady: 'Skrýt při načtení',
     },
     queries: {
       width: 'Šířka',
@@ -2133,6 +2264,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Zachovat velikost žetonů při škálování',
       scaleStrokes: 'Škálovat šířku čar kreseb',
       deleteCalibrationBox: 'Smazat kalibrační rámeček',
+      showReadyMessage: 'Zobrazit zprávu o připravenosti při načtení',
     },
     history: {
       change: 'Změna',
@@ -2152,7 +2284,6 @@ const ResizerMod = (() => {
       welcome: 'Vyber něco a otevři menu pro změnu velikosti, nebo naškáluj celou stránku.',
       upgraded:
         'Aktualizováno z Resizer 0.0.9. Tvůj příkaz {command} i staré příkazy stále fungují.',
-      readyHint: 'Napiš {command} pro menu, nebo otevři podklad Resizer - Command Deck.',
       zoomed: 'Stránka {page} naškálována ×{factor}: posunuto s ní objektů: {objects}.',
       zoomedPages:
         'Naškálováno stránek: {count} ×{factor} ({page}): posunuto s nimi objektů: {objects}.',
@@ -2331,6 +2462,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'Škálování posouvá žetony, ale zachová jejich velikost.',
           scaleStrokes: 'Škálování mění šířku čar kreseb (zdi si zachovají svou).',
           deleteCalibrationBox: 'Kalibrace smaže rámeček, který změřila.',
+          showReadyMessage:
+            'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Menu, Nápověda a Nastavení.',
         },
       },
       api: {
@@ -2372,6 +2505,7 @@ const ResizerMod = (() => {
         colLanguage: 'Jazyk',
         colNative: 'Původní název',
         colCode: 'Kód',
+        switch: 'Kliknutím na kód přepnete na daný jazyk.',
       },
       credits: {
         heading: 'Autoři',
@@ -2386,11 +2520,14 @@ const ResizerMod = (() => {
 
   var localeDa = {
     titles: {
-      ready: 'Resizer er klar.',
       history: 'Resizer-historik',
       pages: 'Resizer-sider',
       settings: 'Resizer-indstillinger',
       help: 'Resizer-hjælp',
+    },
+    ready: {
+      body: 'Resizer {version} er klar.',
+      hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
     },
     menu: {
       selected: 'Markeret',
@@ -2459,6 +2596,7 @@ const ResizerMod = (() => {
       help: 'Hjælp',
       resetSettings: 'Nulstil indstillinger',
       rebuild: 'Genopbyg uddelingsark',
+      hideReady: 'Skjul ved indlæsning',
     },
     queries: {
       width: 'Bredde',
@@ -2490,6 +2628,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Behold brikkernes størrelse ved zoom',
       scaleStrokes: 'Skalér stregbredde i tegninger',
       deleteCalibrationBox: 'Slet kalibreringsrektanglet',
+      showReadyMessage: 'Vis klar-beskeden ved indlæsning',
     },
     history: {
       change: 'Ændring',
@@ -2509,7 +2648,6 @@ const ResizerMod = (() => {
       welcome: 'Markér noget og åbn menuen for at skifte størrelse, eller zoom en hel side.',
       upgraded:
         'Opgraderet fra Resizer 0.0.9. Din kommando {command} og de gamle kommandoer virker stadig.',
-      readyHint: 'Skriv {command} for menuen, eller åbn uddelingsarket Resizer - Command Deck.',
       zoomed: 'Zoomede {page} ×{factor}: {objects} objekter blev flyttet med.',
       zoomedPages: 'Zoomede {count} sider ×{factor} ({page}): {objects} objekter blev flyttet med.',
       skipped: '{count} objekter kunne ikke læses og blev ladt urørt.',
@@ -2688,6 +2826,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'Zoom flytter brikker, men bevarer deres størrelse.',
           scaleStrokes: 'Zoom skalerer stregbredden i tegninger (vægge beholder deres).',
           deleteCalibrationBox: 'Kalibrér sletter det rektangel, den målte.',
+          showReadyMessage:
+            'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
         },
       },
       api: {
@@ -2729,6 +2869,7 @@ const ResizerMod = (() => {
         colLanguage: 'Sprog',
         colNative: 'Eget navn',
         colCode: 'Kode',
+        switch: 'Klik på en kode for at skifte til det sprog.',
       },
       credits: {
         heading: 'Tak til',
@@ -2743,11 +2884,14 @@ const ResizerMod = (() => {
 
   var localeNl = {
     titles: {
-      ready: 'Resizer is klaar.',
       history: 'Resizer-geschiedenis',
       pages: 'Resizer-pagina’s',
       settings: 'Resizer-instellingen',
       help: 'Resizer-hulp',
+    },
+    ready: {
+      body: 'Resizer {version} is klaar.',
+      hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
     },
     menu: {
       selected: 'Geselecteerd',
@@ -2817,6 +2961,7 @@ const ResizerMod = (() => {
       help: 'Hulp',
       resetSettings: 'Instellingen herstellen',
       rebuild: 'Handouts opnieuw maken',
+      hideReady: 'Verbergen bij laden',
     },
     queries: {
       width: 'Breedte',
@@ -2848,6 +2993,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Tokenformaat behouden bij zoomen',
       scaleStrokes: 'Lijndikte van tekeningen meeschalen',
       deleteCalibrationBox: 'Kalibratiekader verwijderen',
+      showReadyMessage: 'Klaar-bericht tonen bij laden',
     },
     history: {
       change: 'Wijziging',
@@ -2868,7 +3014,6 @@ const ResizerMod = (() => {
         'Selecteer iets en open het menu om het formaat te wijzigen, of zoom een hele pagina.',
       upgraded:
         'Bijgewerkt vanaf Resizer 0.0.9. Je commando {command} en de oude commando’s werken nog steeds.',
-      readyHint: 'Typ {command} voor het menu, of open de handout Resizer - Command Deck.',
       zoomed: '{page} ×{factor} gezoomd: {objects} objecten zijn meebewogen.',
       zoomedPages:
         '{count} pagina’s ×{factor} gezoomd ({page}): {objects} objecten zijn meebewogen.',
@@ -3050,6 +3195,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'Zoomen verplaatst tokens maar behoudt hun formaat.',
           scaleStrokes: 'Zoomen schaalt de lijndikte van tekeningen (muren houden die van hen).',
           deleteCalibrationBox: 'Kalibreren verwijdert het kader dat het heeft gemeten.',
+          showReadyMessage:
+            'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Hulp en Instellingen.',
         },
       },
       api: {
@@ -3091,6 +3238,7 @@ const ResizerMod = (() => {
         colLanguage: 'Taal',
         colNative: 'Eigen naam',
         colCode: 'Code',
+        switch: 'Klik op een code om naar die taal over te schakelen.',
       },
       credits: {
         heading: 'Met dank aan',
@@ -3105,11 +3253,14 @@ const ResizerMod = (() => {
 
   var localeEnUS = {
     titles: {
-      ready: 'Resizer is ready.',
       history: 'Resizer History',
       pages: 'Resizer Pages',
       settings: 'Resizer Settings',
       help: 'Resizer Help',
+    },
+    ready: {
+      body: 'Resizer {version} is ready.',
+      hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
     },
     menu: {
       selected: 'Selected',
@@ -3178,6 +3329,7 @@ const ResizerMod = (() => {
       help: 'Help',
       resetSettings: 'Reset settings',
       rebuild: 'Rebuild handouts',
+      hideReady: 'Hide at load',
     },
     queries: {
       width: 'Width',
@@ -3209,6 +3361,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Keep token size when zooming',
       scaleStrokes: 'Scale drawing line widths',
       deleteCalibrationBox: 'Delete the calibration box',
+      showReadyMessage: 'Show the ready message at load',
     },
     history: {
       change: 'Change',
@@ -3228,7 +3381,6 @@ const ResizerMod = (() => {
       welcome: 'Select something and open the menu to resize it, or zoom a whole page.',
       upgraded:
         'Upgraded from Resizer 0.0.9. Your command {command} and the old commands still work.',
-      readyHint: 'Type {command} for the menu, or open the Resizer - Command Deck handout.',
       zoomed: 'Zoomed {page} ×{factor}: {objects} objects moved with it.',
       zoomedPages: 'Zoomed {count} pages ×{factor} ({page}): {objects} objects moved with them.',
       skipped: '{count} objects could not be read and were left alone.',
@@ -3404,6 +3556,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'Zoom moves tokens but keeps their size.',
           scaleStrokes: 'Zoom scales the line width of drawings (walls keep theirs).',
           deleteCalibrationBox: 'Calibrate deletes the box it measured.',
+          showReadyMessage:
+            'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
         },
       },
       api: {
@@ -3445,6 +3599,7 @@ const ResizerMod = (() => {
         colLanguage: 'Language',
         colNative: 'Native name',
         colCode: 'Code',
+        switch: 'Click a code to switch to that language.',
       },
       credits: {
         heading: 'Credits',
@@ -3459,11 +3614,14 @@ const ResizerMod = (() => {
 
   var localeFi = {
     titles: {
-      ready: 'Resizer on valmis.',
       history: 'Resizer – historia',
       pages: 'Resizer – sivut',
       settings: 'Resizer – asetukset',
       help: 'Resizer – ohje',
+    },
+    ready: {
+      body: 'Resizer {version} on valmis.',
+      hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
     },
     menu: {
       selected: 'Valittuna',
@@ -3532,6 +3690,7 @@ const ResizerMod = (() => {
       help: 'Ohje',
       resetSettings: 'Palauta asetukset',
       rebuild: 'Luo monisteet uudelleen',
+      hideReady: 'Piilota latauksessa',
     },
     queries: {
       width: 'Leveys',
@@ -3563,6 +3722,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Säilytä polettien koko zoomatessa',
       scaleStrokes: 'Skaalaa piirrosten viivanleveydet',
       deleteCalibrationBox: 'Poista kalibrointilaatikko',
+      showReadyMessage: 'Näytä valmis-viesti latauksessa',
     },
     history: {
       change: 'Muutos',
@@ -3582,7 +3742,6 @@ const ResizerMod = (() => {
       welcome: 'Valitse jotain ja avaa valikko muuttaaksesi sen kokoa, tai zoomaa koko sivu.',
       upgraded:
         'Päivitetty versiosta Resizer 0.0.9. Komentosi {command} ja vanhat komennot toimivat yhä.',
-      readyHint: 'Kirjoita {command} avataksesi valikon, tai avaa Resizer - Command Deck -moniste.',
       zoomed: 'Sivu {page} zoomattu ×{factor}: {objects} objektia siirtyi mukana.',
       zoomedPages: '{count} sivua zoomattu ×{factor} ({page}): {objects} objektia siirtyi mukana.',
       skipped: '{count} objektia ei voitu lukea, joten ne jätettiin ennalleen.',
@@ -3762,6 +3921,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'Zoomaus siirtää poletteja mutta säilyttää niiden koon.',
           scaleStrokes: 'Zoomaus skaalaa piirrosten viivanleveyden (seinät säilyttävät omansa).',
           deleteCalibrationBox: 'Kalibrointi poistaa mittaamansa laatikon.',
+          showReadyMessage:
+            'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
         },
       },
       api: {
@@ -3803,6 +3964,7 @@ const ResizerMod = (() => {
         colLanguage: 'Kieli',
         colNative: 'Nimi omalla kielellä',
         colCode: 'Koodi',
+        switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
       },
       credits: {
         heading: 'Tekijät',
@@ -3817,11 +3979,14 @@ const ResizerMod = (() => {
 
   var localeFr = {
     titles: {
-      ready: 'Resizer est prêt.',
       history: 'Historique de Resizer',
       pages: 'Pages de Resizer',
       settings: 'Réglages de Resizer',
       help: 'Aide de Resizer',
+    },
+    ready: {
+      body: 'Resizer {version} est prêt.',
+      hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
     },
     menu: {
       selected: 'Sélection',
@@ -3891,6 +4056,7 @@ const ResizerMod = (() => {
       help: 'Aide',
       resetSettings: 'Réinitialiser les réglages',
       rebuild: 'Recréer les documents',
+      hideReady: 'Masquer au chargement',
     },
     queries: {
       width: 'Largeur',
@@ -3922,6 +4088,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Garder la taille des jetons lors du zoom',
       scaleStrokes: 'Mettre à l’échelle l’épaisseur des traits',
       deleteCalibrationBox: 'Supprimer le cadre de calibrage',
+      showReadyMessage: 'Afficher le message « prêt » au chargement',
     },
     history: {
       change: 'Modification',
@@ -3942,7 +4109,6 @@ const ResizerMod = (() => {
         'Sélectionnez quelque chose et ouvrez le menu pour le redimensionner, ou zoomez toute une page.',
       upgraded:
         'Mise à jour depuis Resizer 0.0.9. Votre commande {command} et les anciennes commandes fonctionnent toujours.',
-      readyHint: 'Tapez {command} pour le menu, ou ouvrez le document Resizer - Command Deck.',
       zoomed: 'Zoom de {page} ×{factor} : {objects} objets ont suivi.',
       zoomedPages: 'Zoom de {count} pages ×{factor} ({page}) : {objects} objets ont suivi.',
       skipped: '{count} objets n’ont pas pu être lus et ont été laissés tels quels.',
@@ -4127,6 +4293,8 @@ const ResizerMod = (() => {
           scaleStrokes:
             'Le zoom met à l’échelle l’épaisseur des traits (les murs gardent la leur).',
           deleteCalibrationBox: 'Calibrer supprime le cadre mesuré.',
+          showReadyMessage:
+            "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l'API.",
         },
       },
       api: {
@@ -4168,6 +4336,7 @@ const ResizerMod = (() => {
         colLanguage: 'Langue',
         colNative: 'Nom d’origine',
         colCode: 'Code',
+        switch: 'Cliquez sur un code pour passer à cette langue.',
       },
       credits: {
         heading: 'Crédits',
@@ -4182,11 +4351,14 @@ const ResizerMod = (() => {
 
   var localeDe = {
     titles: {
-      ready: 'Resizer ist bereit.',
       history: 'Resizer-Verlauf',
       pages: 'Resizer-Seiten',
       settings: 'Resizer-Einstellungen',
       help: 'Resizer-Hilfe',
+    },
+    ready: {
+      body: 'Resizer {version} ist bereit.',
+      hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
     },
     menu: {
       selected: 'Ausgewählt',
@@ -4256,6 +4428,7 @@ const ResizerMod = (() => {
       help: 'Hilfe',
       resetSettings: 'Einstellungen zurücksetzen',
       rebuild: 'Handouts neu erstellen',
+      hideReady: 'Beim Laden ausblenden',
     },
     queries: {
       width: 'Breite',
@@ -4287,6 +4460,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Tokengröße beim Zoomen beibehalten',
       scaleStrokes: 'Linienstärke von Zeichnungen skalieren',
       deleteCalibrationBox: 'Kalibrierungsrahmen löschen',
+      showReadyMessage: 'Bereit-Meldung beim Laden zeigen',
     },
     history: {
       change: 'Änderung',
@@ -4307,7 +4481,6 @@ const ResizerMod = (() => {
         'Wähle etwas aus und öffne das Menü, um die Größe zu ändern, oder zoome eine ganze Seite.',
       upgraded:
         'Aktualisiert von Resizer 0.0.9. Dein Befehl {command} und die alten Befehle funktionieren weiterhin.',
-      readyHint: 'Tippe {command} für das Menü oder öffne das Handout Resizer - Command Deck.',
       zoomed: '{page} ×{factor} gezoomt: {objects} Objekte wurden mitbewegt.',
       zoomedPages: '{count} Seiten ×{factor} gezoomt ({page}): {objects} Objekte wurden mitbewegt.',
       skipped: '{count} Objekte konnten nicht gelesen werden und blieben unverändert.',
@@ -4493,6 +4666,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'Zoom bewegt Token, behält aber ihre Größe.',
           scaleStrokes: 'Zoom skaliert die Linienstärke von Zeichnungen (Wände behalten ihre).',
           deleteCalibrationBox: 'Kalibrieren löscht den gemessenen Rahmen.',
+          showReadyMessage:
+            'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
         },
       },
       api: {
@@ -4534,6 +4709,7 @@ const ResizerMod = (() => {
         colLanguage: 'Sprache',
         colNative: 'Eigenname',
         colCode: 'Code',
+        switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
       },
       credits: {
         heading: 'Danksagung',
@@ -4548,11 +4724,14 @@ const ResizerMod = (() => {
 
   var localeEl = {
     titles: {
-      ready: 'Το Resizer είναι έτοιμο.',
       history: 'Resizer: Ιστορικό',
       pages: 'Resizer: Σελίδες',
       settings: 'Resizer: Ρυθμίσεις',
       help: 'Resizer: Βοήθεια',
+    },
+    ready: {
+      body: 'Το Resizer {version} είναι έτοιμο.',
+      hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
     },
     menu: {
       selected: 'Επιλεγμένα',
@@ -4622,6 +4801,7 @@ const ResizerMod = (() => {
       help: 'Βοήθεια',
       resetSettings: 'Επαναφορά ρυθμίσεων',
       rebuild: 'Αναδημιουργία φυλλαδίων',
+      hideReady: 'Απόκρυψη κατά τη φόρτωση',
     },
     queries: {
       width: 'Πλάτος',
@@ -4653,6 +4833,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Διατήρηση μεγέθους πιονιών στην κλιμάκωση',
       scaleStrokes: 'Κλιμάκωση πάχους γραμμών των σχεδίων',
       deleteCalibrationBox: 'Διαγραφή του πλαισίου βαθμονόμησης',
+      showReadyMessage: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
     },
     history: {
       change: 'Αλλαγή',
@@ -4673,8 +4854,6 @@ const ResizerMod = (() => {
         'Επιλέξτε κάτι και ανοίξτε το μενού για να αλλάξετε το μέγεθός του ή κλιμακώστε ολόκληρη τη σελίδα.',
       upgraded:
         'Αναβαθμίστηκε από το Resizer 0.0.9. Η εντολή σας {command} και οι παλιές εντολές λειτουργούν ακόμη.',
-      readyHint:
-        'Πληκτρολογήστε {command} για το μενού ή ανοίξτε το φυλλάδιο Resizer - Command Deck.',
       zoomed:
         'Η σελίδα {page} κλιμακώθηκε ×{factor}: {objects} αντικείμενα μετακινήθηκαν μαζί της.',
       zoomedPages:
@@ -4863,6 +5042,8 @@ const ResizerMod = (() => {
           scaleStrokes:
             'Η κλιμάκωση αλλάζει το πάχος γραμμών των σχεδίων (οι τοίχοι κρατούν το δικό τους).',
           deleteCalibrationBox: 'Η βαθμονόμηση διαγράφει το πλαίσιο που μέτρησε.',
+          showReadyMessage:
+            'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
         },
       },
       api: {
@@ -4904,6 +5085,7 @@ const ResizerMod = (() => {
         colLanguage: 'Γλώσσα',
         colNative: 'Εγγενές όνομα',
         colCode: 'Κωδικός',
+        switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
       },
       credits: {
         heading: 'Συντελεστές',
@@ -4918,11 +5100,14 @@ const ResizerMod = (() => {
 
   var localeHe = {
     titles: {
-      ready: 'Resizer מוכן.',
       history: 'Resizer - היסטוריה',
       pages: 'Resizer - עמודים',
       settings: 'Resizer - הגדרות',
       help: 'Resizer - עזרה',
+    },
+    ready: {
+      body: 'Resizer {version} מוכן.',
+      hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
     },
     menu: {
       selected: 'נבחרו',
@@ -4990,6 +5175,7 @@ const ResizerMod = (() => {
       help: 'עזרה',
       resetSettings: 'איפוס הגדרות',
       rebuild: 'בנייה מחדש של דפי המידע',
+      hideReady: 'הסתר בטעינה',
     },
     queries: {
       width: 'רוחב',
@@ -5021,6 +5207,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'שמירת גודל האסימונים בזום',
       scaleStrokes: 'שינוי עובי הקווים של ציורים',
       deleteCalibrationBox: 'מחיקת מלבן הכיול',
+      showReadyMessage: 'הצג את הודעת המוכנות בטעינה',
     },
     history: {
       change: 'שינוי',
@@ -5039,7 +5226,6 @@ const ResizerMod = (() => {
     messages: {
       welcome: 'בחרו משהו ופתחו את התפריט כדי לשנות את גודלו, או עשו זום לעמוד שלם.',
       upgraded: 'שודרג מ-Resizer 0.0.9. הפקודה שלכם {command} והפקודות הישנות עדיין עובדות.',
-      readyHint: 'הקלידו {command} לתפריט, או פתחו את דף המידע Resizer - Command Deck.',
       zoomed: 'בוצע זום ×{factor} לעמוד {page}: {objects} עצמים זזו יחד איתו.',
       zoomedPages: 'בוצע זום ×{factor} ל-{count} עמודים ({page}): {objects} עצמים זזו יחד איתם.',
       skipped: 'לא ניתן היה לקרוא {count} עצמים והם נשארו ללא שינוי.',
@@ -5214,6 +5400,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'הזום מזיז אסימונים אבל שומר על גודלם.',
           scaleStrokes: 'הזום משנה את עובי הקווים של ציורים (הקירות שומרים על שלהם).',
           deleteCalibrationBox: 'הכיול מוחק את המלבן שהוא מדד.',
+          showReadyMessage:
+            'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
         },
       },
       api: {
@@ -5255,6 +5443,7 @@ const ResizerMod = (() => {
         colLanguage: 'שפה',
         colNative: 'שם בשפת המקור',
         colCode: 'קוד',
+        switch: 'לחצו על קוד כדי לעבור לשפה זו.',
       },
       credits: {
         heading: 'קרדיטים',
@@ -5268,11 +5457,14 @@ const ResizerMod = (() => {
 
   var localeHu = {
     titles: {
-      ready: 'A Resizer készen áll.',
       history: 'Resizer – előzmények',
       pages: 'Resizer – oldalak',
       settings: 'Resizer – beállítások',
       help: 'Resizer – súgó',
+    },
+    ready: {
+      body: 'A Resizer {version} készen áll.',
+      hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
     },
     menu: {
       selected: 'Kijelölve',
@@ -5342,6 +5534,7 @@ const ResizerMod = (() => {
       help: 'Súgó',
       resetSettings: 'Beállítások visszaállítása',
       rebuild: 'Segédanyagok újraépítése',
+      hideReady: 'Elrejtés betöltéskor',
     },
     queries: {
       width: 'Szélesség',
@@ -5373,6 +5566,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Tokenméret megtartása skálázáskor',
       scaleStrokes: 'Rajzok vonalvastagságának skálázása',
       deleteCalibrationBox: 'Kalibrálókeret törlése',
+      showReadyMessage: 'Kész üzenet megjelenítése betöltéskor',
     },
     history: {
       change: 'Módosítás',
@@ -5393,8 +5587,6 @@ const ResizerMod = (() => {
         'Jelölj ki valamit és nyisd meg a menüt az átméretezéshez, vagy skálázz egy egész oldalt.',
       upgraded:
         'Frissítve a Resizer 0.0.9-es verziójáról. A(z) {command} parancsod és a régi parancsok továbbra is működnek.',
-      readyHint:
-        'Írd be: {command} a menühöz, vagy nyisd meg a Resizer - Command Deck segédanyagot.',
       zoomed: 'Skálázva ×{factor} – oldal: {page}; vele mozgott {objects} objektum.',
       zoomedPages: '{count} oldal skálázva ×{factor} ({page}); velük mozgott {objects} objektum.',
       skipped: '{count} objektumot nem sikerült beolvasni, ezért változatlanok maradtak.',
@@ -5579,6 +5771,8 @@ const ResizerMod = (() => {
           scaleStrokes:
             'A skálázás a rajzok vonalvastagságát is méretezi (a falak megtartják a sajátjukat).',
           deleteCalibrationBox: 'A kalibrálás törli a lemért keretet.',
+          showReadyMessage:
+            'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
         },
       },
       api: {
@@ -5620,6 +5814,7 @@ const ResizerMod = (() => {
         colLanguage: 'Nyelv',
         colNative: 'Saját nyelvű név',
         colCode: 'Kód',
+        switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
       },
       credits: {
         heading: 'Készítők',
@@ -5634,11 +5829,14 @@ const ResizerMod = (() => {
 
   var localeIt = {
     titles: {
-      ready: 'Resizer è pronto.',
       history: 'Cronologia di Resizer',
       pages: 'Pagine di Resizer',
       settings: 'Impostazioni di Resizer',
       help: 'Guida di Resizer',
+    },
+    ready: {
+      body: 'Resizer {version} è pronto.',
+      hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
     },
     menu: {
       selected: 'Selezionati',
@@ -5707,6 +5905,7 @@ const ResizerMod = (() => {
       help: 'Guida',
       resetSettings: 'Ripristina impostazioni',
       rebuild: 'Ricrea documenti',
+      hideReady: 'Nascondi al caricamento',
     },
     queries: {
       width: 'Larghezza',
@@ -5738,6 +5937,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Mantieni la dimensione delle pedine nello zoom',
       scaleStrokes: 'Scala lo spessore delle linee dei disegni',
       deleteCalibrationBox: 'Elimina il riquadro di calibrazione',
+      showReadyMessage: 'Mostra il messaggio di pronto al caricamento',
     },
     history: {
       change: 'Modifica',
@@ -5757,7 +5957,6 @@ const ResizerMod = (() => {
       welcome: 'Seleziona qualcosa e apri il menu per ridimensionarlo, o zooma un’intera pagina.',
       upgraded:
         'Aggiornato da Resizer 0.0.9. Il tuo comando {command} e i vecchi comandi funzionano ancora.',
-      readyHint: 'Scrivi {command} per il menu o apri il documento Resizer - Command Deck.',
       zoomed: 'Zoom ×{factor} su {page}: {objects} oggetti si sono spostati con essa.',
       zoomedPages:
         'Zoom ×{factor} su {count} pagine ({page}): {objects} oggetti si sono spostati con loro.',
@@ -5944,6 +6143,8 @@ const ResizerMod = (() => {
           scaleStrokes:
             'Lo zoom scala lo spessore delle linee dei disegni (i muri mantengono il loro).',
           deleteCalibrationBox: 'Calibra elimina il riquadro che ha misurato.',
+          showReadyMessage:
+            "Sussurra al GM una breve scheda con i pulsanti Menu, Guida e Impostazioni ogni volta che parte la sandbox dell'API.",
         },
       },
       api: {
@@ -5985,6 +6186,7 @@ const ResizerMod = (() => {
         colLanguage: 'Lingua',
         colNative: 'Nome nativo',
         colCode: 'Codice',
+        switch: 'Fai clic su un codice per passare a quella lingua.',
       },
       credits: {
         heading: 'Riconoscimenti',
@@ -5999,11 +6201,14 @@ const ResizerMod = (() => {
 
   var localeJa = {
     titles: {
-      ready: 'Resizer の準備ができました。',
       history: 'Resizer 履歴',
       pages: 'Resizer ページ',
       settings: 'Resizer 設定',
       help: 'Resizer ヘルプ',
+    },
+    ready: {
+      body: 'Resizer {version} の準備ができました。',
+      hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
     },
     menu: {
       selected: '選択中',
@@ -6074,6 +6279,7 @@ const ResizerMod = (() => {
       help: 'ヘルプ',
       resetSettings: '設定をリセット',
       rebuild: 'ハンドアウトを作り直す',
+      hideReady: '読み込み時に隠す',
     },
     queries: {
       width: '幅',
@@ -6105,6 +6311,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'ズーム時にトークンのサイズを保つ',
       scaleStrokes: '描画の線の太さも拡大縮小する',
       deleteCalibrationBox: 'キャリブレーション用のボックスを削除する',
+      showReadyMessage: '読み込み時に準備完了メッセージを表示',
     },
     history: {
       change: '変更',
@@ -6125,8 +6332,6 @@ const ResizerMod = (() => {
         '何かを選択してメニューを開くとサイズを変更できます。ページ全体をズームすることもできます。',
       upgraded:
         'Resizer 0.0.9 からアップグレードしました。コマンド {command} と以前のコマンドは引き続き使えます。',
-      readyHint:
-        '{command} と入力してメニューを開くか、「Resizer - Command Deck」ハンドアウトを開いてください。',
       zoomed:
         '{page} を ×{factor} でズームしました。{objects} 個のオブジェクトも一緒に動きました。',
       zoomedPages:
@@ -6311,6 +6516,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'ズームでトークンを移動しますが、サイズは保ちます。',
           scaleStrokes: 'ズームで描画の線の太さも拡大縮小します（壁の太さは変わりません）。',
           deleteCalibrationBox: 'キャリブレーション後、測定に使ったボックスを削除します。',
+          showReadyMessage:
+            'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
         },
       },
       api: {
@@ -6352,6 +6559,7 @@ const ResizerMod = (() => {
         colLanguage: '言語',
         colNative: '現地語での名前',
         colCode: 'コード',
+        switch: 'コードをクリックするとその言語に切り替わります。',
       },
       credits: {
         heading: 'クレジット',
@@ -6366,11 +6574,14 @@ const ResizerMod = (() => {
 
   var localeKo = {
     titles: {
-      ready: 'Resizer가 준비되었습니다.',
       history: 'Resizer 기록',
       pages: 'Resizer 페이지',
       settings: 'Resizer 설정',
       help: 'Resizer 도움말',
+    },
+    ready: {
+      body: 'Resizer {version} 준비 완료.',
+      hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
     },
     menu: {
       selected: '선택됨',
@@ -6438,6 +6649,7 @@ const ResizerMod = (() => {
       help: '도움말',
       resetSettings: '설정 초기화',
       rebuild: '핸드아웃 다시 만들기',
+      hideReady: '불러올 때 숨기기',
     },
     queries: {
       width: '너비',
@@ -6469,6 +6681,7 @@ const ResizerMod = (() => {
       keepTokenSize: '확대/축소할 때 토큰 크기 유지',
       scaleStrokes: '그림의 선 굵기도 조절',
       deleteCalibrationBox: '보정용 상자 삭제',
+      showReadyMessage: '불러올 때 준비 메시지 표시',
     },
     history: {
       change: '변경',
@@ -6488,7 +6701,6 @@ const ResizerMod = (() => {
       welcome: '무언가를 선택하고 메뉴를 열어 크기를 바꾸거나, 페이지 전체를 확대/축소하세요.',
       upgraded:
         'Resizer 0.0.9에서 업그레이드했습니다. 명령어 {command}와(과) 이전 명령어도 계속 쓸 수 있습니다.',
-      readyHint: '{command}을(를) 입력해 메뉴를 열거나 "Resizer - Command Deck" 핸드아웃을 여세요.',
       zoomed: '{page}을(를) ×{factor} 확대/축소했습니다. 오브젝트 {objects}개도 함께 옮겨졌습니다.',
       zoomedPages:
         '페이지 {count}개를 ×{factor} 확대/축소했습니다({page}). 오브젝트 {objects}개도 함께 옮겨졌습니다.',
@@ -6667,6 +6879,8 @@ const ResizerMod = (() => {
           keepTokenSize: '확대/축소할 때 토큰을 옮기지만 크기는 유지합니다.',
           scaleStrokes: '확대/축소할 때 그림의 선 굵기도 조절합니다(벽 굵기는 그대로).',
           deleteCalibrationBox: '보정할 때 측정에 쓴 상자를 삭제합니다.',
+          showReadyMessage:
+            'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
         },
       },
       api: {
@@ -6708,6 +6922,7 @@ const ResizerMod = (() => {
         colLanguage: '언어',
         colNative: '현지어 이름',
         colCode: '코드',
+        switch: '코드를 클릭하면 그 언어로 바뀝니다.',
       },
       credits: {
         heading: '만든 사람',
@@ -6722,11 +6937,14 @@ const ResizerMod = (() => {
 
   var localePl = {
     titles: {
-      ready: 'Resizer jest gotowy.',
       history: 'Resizer – historia',
       pages: 'Resizer – strony',
       settings: 'Resizer – ustawienia',
       help: 'Resizer – pomoc',
+    },
+    ready: {
+      body: 'Resizer {version} jest gotowy.',
+      hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
     },
     menu: {
       selected: 'Zaznaczone',
@@ -6795,6 +7013,7 @@ const ResizerMod = (() => {
       help: 'Pomoc',
       resetSettings: 'Przywróć ustawienia',
       rebuild: 'Odbuduj materiały',
+      hideReady: 'Ukryj przy wczytaniu',
     },
     queries: {
       width: 'Szerokość',
@@ -6826,6 +7045,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Zachowaj rozmiar żetonów przy skalowaniu',
       scaleStrokes: 'Skaluj grubość linii rysunków',
       deleteCalibrationBox: 'Usuń ramkę kalibracji',
+      showReadyMessage: 'Pokazuj komunikat gotowości przy wczytaniu',
     },
     history: {
       change: 'Zmiana',
@@ -6845,7 +7065,6 @@ const ResizerMod = (() => {
       welcome: 'Zaznacz coś i otwórz menu, aby zmienić rozmiar, albo przeskaluj całą stronę.',
       upgraded:
         'Zaktualizowano z Resizer 0.0.9. Twoje polecenie {command} i stare polecenia nadal działają.',
-      readyHint: 'Wpisz {command}, aby otworzyć menu, lub otwórz materiał Resizer - Command Deck.',
       zoomed: 'Przeskalowano {page} ×{factor}: przesunięto razem z nią obiektów: {objects}.',
       zoomedPages:
         'Przeskalowano strony ({count}) ×{factor} ({page}): przesunięto razem z nimi obiektów: {objects}.',
@@ -7025,6 +7244,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'Skalowanie przesuwa żetony, ale zachowuje ich rozmiar.',
           scaleStrokes: 'Skalowanie zmienia grubość linii rysunków (ściany zachowują swoją).',
           deleteCalibrationBox: 'Kalibracja usuwa zmierzoną ramkę.',
+          showReadyMessage:
+            'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
         },
       },
       api: {
@@ -7066,6 +7287,7 @@ const ResizerMod = (() => {
         colLanguage: 'Język',
         colNative: 'Nazwa rodzima',
         colCode: 'Kod',
+        switch: 'Kliknij kod, aby przełączyć na ten język.',
       },
       credits: {
         heading: 'Autorzy',
@@ -7080,11 +7302,14 @@ const ResizerMod = (() => {
 
   var localePtPT = {
     titles: {
-      ready: 'O Resizer está pronto.',
       history: 'Histórico do Resizer',
       pages: 'Páginas do Resizer',
       settings: 'Definições do Resizer',
       help: 'Ajuda do Resizer',
+    },
+    ready: {
+      body: 'Resizer {version} está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
     },
     menu: {
       selected: 'Selecionado',
@@ -7153,6 +7378,7 @@ const ResizerMod = (() => {
       help: 'Ajuda',
       resetSettings: 'Repor definições',
       rebuild: 'Recriar folhetos',
+      hideReady: 'Ocultar ao carregar',
     },
     queries: {
       width: 'Largura',
@@ -7184,6 +7410,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Manter o tamanho dos tokens ao fazer zoom',
       scaleStrokes: 'Escalar a espessura das linhas dos desenhos',
       deleteCalibrationBox: 'Eliminar a caixa de calibração',
+      showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
     },
     history: {
       change: 'Alteração',
@@ -7204,7 +7431,6 @@ const ResizerMod = (() => {
         'Selecione algo e abra o menu para o redimensionar, ou faça zoom a uma página inteira.',
       upgraded:
         'Atualizado a partir do Resizer 0.0.9. O seu comando {command} e os comandos antigos continuam a funcionar.',
-      readyHint: 'Escreva {command} para abrir o menu, ou abra o folheto Resizer - Command Deck.',
       zoomed: 'Zoom a {page} ×{factor}: {objects} objetos foram movidos com ela.',
       zoomedPages:
         'Zoom a {count} páginas ×{factor} ({page}): {objects} objetos foram movidos com elas.',
@@ -7389,6 +7615,8 @@ const ResizerMod = (() => {
           scaleStrokes:
             'O zoom escala a espessura das linhas dos desenhos (as paredes mantêm a sua).',
           deleteCalibrationBox: 'Calibrar elimina a caixa que mediu.',
+          showReadyMessage:
+            'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
         },
       },
       api: {
@@ -7430,6 +7658,7 @@ const ResizerMod = (() => {
         colLanguage: 'Idioma',
         colNative: 'Nome nativo',
         colCode: 'Código',
+        switch: 'Clique num código para mudar para esse idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -7444,11 +7673,14 @@ const ResizerMod = (() => {
 
   var localePtBR = {
     titles: {
-      ready: 'O Resizer está pronto.',
       history: 'Histórico do Resizer',
       pages: 'Páginas do Resizer',
       settings: 'Configurações do Resizer',
       help: 'Ajuda do Resizer',
+    },
+    ready: {
+      body: 'Resizer {version} está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
     },
     menu: {
       selected: 'Selecionado',
@@ -7517,6 +7749,7 @@ const ResizerMod = (() => {
       help: 'Ajuda',
       resetSettings: 'Redefinir configurações',
       rebuild: 'Recriar folhetos',
+      hideReady: 'Ocultar ao carregar',
     },
     queries: {
       width: 'Largura',
@@ -7548,6 +7781,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Manter o tamanho dos tokens ao dar zoom',
       scaleStrokes: 'Escalar a espessura das linhas dos desenhos',
       deleteCalibrationBox: 'Apagar a caixa de calibração',
+      showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
     },
     history: {
       change: 'Alteração',
@@ -7567,7 +7801,6 @@ const ResizerMod = (() => {
       welcome: 'Selecione algo e abra o menu para redimensionar, ou dê zoom numa página inteira.',
       upgraded:
         'Atualizado do Resizer 0.0.9. Seu comando {command} e os comandos antigos continuam funcionando.',
-      readyHint: 'Digite {command} para abrir o menu, ou abra o folheto Resizer - Command Deck.',
       zoomed: 'Zoom em {page} ×{factor}: {objects} objetos foram movidos junto.',
       zoomedPages:
         'Zoom em {count} páginas ×{factor} ({page}): {objects} objetos foram movidos junto.',
@@ -7751,6 +7984,8 @@ const ResizerMod = (() => {
           scaleStrokes:
             'O zoom escala a espessura das linhas dos desenhos (as paredes mantêm a delas).',
           deleteCalibrationBox: 'Calibrar apaga a caixa que mediu.',
+          showReadyMessage:
+            'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
         },
       },
       api: {
@@ -7792,6 +8027,7 @@ const ResizerMod = (() => {
         colLanguage: 'Idioma',
         colNative: 'Nome nativo',
         colCode: 'Código',
+        switch: 'Clique em um código para mudar para esse idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -7806,11 +8042,14 @@ const ResizerMod = (() => {
 
   var localeRu = {
     titles: {
-      ready: 'Resizer готов.',
       history: 'Resizer: история',
       pages: 'Resizer: страницы',
       settings: 'Resizer: настройки',
       help: 'Resizer: справка',
+    },
+    ready: {
+      body: 'Resizer {version} готов.',
+      hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
     },
     menu: {
       selected: 'Выбрано',
@@ -7880,6 +8119,7 @@ const ResizerMod = (() => {
       help: 'Справка',
       resetSettings: 'Сбросить настройки',
       rebuild: 'Пересоздать раздатки',
+      hideReady: 'Скрыть при загрузке',
     },
     queries: {
       width: 'Ширина',
@@ -7911,6 +8151,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Сохранять размер жетонов при масштабировании',
       scaleStrokes: 'Масштабировать толщину линий рисунков',
       deleteCalibrationBox: 'Удалять рамку калибровки',
+      showReadyMessage: 'Показывать сообщение о готовности при загрузке',
     },
     history: {
       change: 'Изменение',
@@ -7931,7 +8172,6 @@ const ResizerMod = (() => {
         'Выберите что-нибудь и откройте меню, чтобы изменить размер, или масштабируйте всю страницу.',
       upgraded:
         'Обновлено с Resizer 0.0.9. Ваша команда {command} и старые команды по-прежнему работают.',
-      readyHint: 'Введите {command} для меню или откройте раздатку Resizer - Command Deck.',
       zoomed:
         'Страница {page} масштабирована ×{factor}; вместе с ней перемещено объектов: {objects}.',
       zoomedPages:
@@ -8113,6 +8353,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'Масштабирование перемещает жетоны, но сохраняет их размер.',
           scaleStrokes: 'Масштабирование меняет толщину линий рисунков (стены сохраняют свою).',
           deleteCalibrationBox: 'Калибровка удаляет рамку, по которой проводила измерение.',
+          showReadyMessage:
+            'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
         },
       },
       api: {
@@ -8154,6 +8396,7 @@ const ResizerMod = (() => {
         colLanguage: 'Язык',
         colNative: 'Название на языке',
         colCode: 'Код',
+        switch: 'Нажмите на код, чтобы переключиться на этот язык.',
       },
       credits: {
         heading: 'Авторы',
@@ -8168,11 +8411,14 @@ const ResizerMod = (() => {
 
   var localeEs = {
     titles: {
-      ready: 'Resizer está listo.',
       history: 'Historial de Resizer',
       pages: 'Páginas de Resizer',
       settings: 'Ajustes de Resizer',
       help: 'Ayuda de Resizer',
+    },
+    ready: {
+      body: 'Resizer {version} está listo.',
+      hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
     },
     menu: {
       selected: 'Seleccionado',
@@ -8241,6 +8487,7 @@ const ResizerMod = (() => {
       help: 'Ayuda',
       resetSettings: 'Restablecer ajustes',
       rebuild: 'Regenerar documentos',
+      hideReady: 'Ocultar al cargar',
     },
     queries: {
       width: 'Ancho',
@@ -8272,6 +8519,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Mantener el tamaño de las fichas al hacer zoom',
       scaleStrokes: 'Escalar el grosor de línea de los dibujos',
       deleteCalibrationBox: 'Borrar el recuadro de calibración',
+      showReadyMessage: 'Mostrar el mensaje de listo al cargar',
     },
     history: {
       change: 'Cambio',
@@ -8291,7 +8539,6 @@ const ResizerMod = (() => {
       welcome: 'Selecciona algo y abre el menú para redimensionarlo, o haz zoom a toda una página.',
       upgraded:
         'Actualizado desde Resizer 0.0.9. Tu comando {command} y los comandos antiguos siguen funcionando.',
-      readyHint: 'Escribe {command} para el menú o abre el documento Resizer - Command Deck.',
       zoomed: 'Zoom ×{factor} en {page}: {objects} objetos se movieron con ella.',
       zoomedPages:
         'Zoom ×{factor} en {count} páginas ({page}): {objects} objetos se movieron con ellas.',
@@ -8475,6 +8722,8 @@ const ResizerMod = (() => {
           scaleStrokes:
             'El zoom escala el grosor de línea de los dibujos (los muros mantienen el suyo).',
           deleteCalibrationBox: 'Calibrar borra el recuadro que ha medido.',
+          showReadyMessage:
+            'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
         },
       },
       api: {
@@ -8516,6 +8765,7 @@ const ResizerMod = (() => {
         colLanguage: 'Idioma',
         colNative: 'Nombre nativo',
         colCode: 'Código',
+        switch: 'Haz clic en un código para cambiar a ese idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -8530,11 +8780,14 @@ const ResizerMod = (() => {
 
   var localeSv = {
     titles: {
-      ready: 'Resizer är redo.',
       history: 'Resizer-historik',
       pages: 'Resizer-sidor',
       settings: 'Resizer-inställningar',
       help: 'Resizer-hjälp',
+    },
+    ready: {
+      body: 'Resizer {version} är redo.',
+      hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
     },
     menu: {
       selected: 'Markerat',
@@ -8603,6 +8856,7 @@ const ResizerMod = (() => {
       help: 'Hjälp',
       resetSettings: 'Återställ inställningar',
       rebuild: 'Bygg om informationsblad',
+      hideReady: 'Dölj vid laddning',
     },
     queries: {
       width: 'Bredd',
@@ -8634,6 +8888,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Behåll pjäsernas storlek vid zoom',
       scaleStrokes: 'Skala linjebredd i teckningar',
       deleteCalibrationBox: 'Ta bort kalibreringsrektangeln',
+      showReadyMessage: 'Visa klar-meddelandet vid laddning',
     },
     history: {
       change: 'Ändring',
@@ -8653,8 +8908,6 @@ const ResizerMod = (() => {
       welcome: 'Markera något och öppna menyn för att ändra storlek, eller zooma en hel sida.',
       upgraded:
         'Uppgraderat från Resizer 0.0.9. Ditt kommando {command} och de gamla kommandona fungerar fortfarande.',
-      readyHint:
-        'Skriv {command} för menyn, eller öppna informationsbladet Resizer - Command Deck.',
       zoomed: 'Zoomade {page} ×{factor}: {objects} objekt flyttades med.',
       zoomedPages: 'Zoomade {count} sidor ×{factor} ({page}): {objects} objekt flyttades med.',
       skipped: '{count} objekt kunde inte läsas och lämnades orörda.',
@@ -8832,6 +9085,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'Zoom flyttar pjäser men behåller deras storlek.',
           scaleStrokes: 'Zoom skalar linjebredden i teckningar (väggar behåller sin).',
           deleteCalibrationBox: 'Kalibrera tar bort rektangeln den mätte.',
+          showReadyMessage:
+            'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
         },
       },
       api: {
@@ -8873,6 +9128,7 @@ const ResizerMod = (() => {
         colLanguage: 'Språk',
         colNative: 'Eget namn',
         colCode: 'Kod',
+        switch: 'Klicka på en kod för att byta till det språket.',
       },
       credits: {
         heading: 'Tack till',
@@ -8887,11 +9143,14 @@ const ResizerMod = (() => {
 
   var localeTr = {
     titles: {
-      ready: 'Resizer hazır.',
       history: 'Resizer – geçmiş',
       pages: 'Resizer – sayfalar',
       settings: 'Resizer – ayarlar',
       help: 'Resizer – yardım',
+    },
+    ready: {
+      body: 'Resizer {version} hazır.',
+      hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
     },
     menu: {
       selected: 'Seçili',
@@ -8961,6 +9220,7 @@ const ResizerMod = (() => {
       help: 'Yardım',
       resetSettings: 'Ayarları sıfırla',
       rebuild: 'El notlarını yeniden oluştur',
+      hideReady: 'Yüklemede gizle',
     },
     queries: {
       width: 'Genişlik',
@@ -8992,6 +9252,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Ölçeklerken jeton boyutunu koru',
       scaleStrokes: 'Çizim çizgi kalınlıklarını ölçekle',
       deleteCalibrationBox: 'Kalibrasyon kutusunu sil',
+      showReadyMessage: 'Yüklemede hazır mesajını göster',
     },
     history: {
       change: 'Değişiklik',
@@ -9012,7 +9273,6 @@ const ResizerMod = (() => {
         'Yeniden boyutlandırmak için bir şey seç ve menüyü aç ya da tüm bir sayfayı ölçekle.',
       upgraded:
         'Resizer 0.0.9 sürümünden yükseltildi. {command} komutun ve eski komutlar hâlâ çalışıyor.',
-      readyHint: 'Menü için {command} yaz ya da Resizer - Command Deck el notunu aç.',
       zoomed: 'Sayfa {page} ×{factor} ölçeklendi: {objects} nesne onunla birlikte taşındı.',
       zoomedPages:
         '{count} sayfa ×{factor} ölçeklendi ({page}): {objects} nesne onlarla birlikte taşındı.',
@@ -9198,6 +9458,8 @@ const ResizerMod = (() => {
           scaleStrokes:
             'Ölçekleme çizimlerin çizgi kalınlığını ölçekler (duvarlar kendininkini korur).',
           deleteCalibrationBox: 'Kalibrasyon ölçtüğü kutuyu siler.',
+          showReadyMessage:
+            "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
         },
       },
       api: {
@@ -9239,6 +9501,7 @@ const ResizerMod = (() => {
         colLanguage: 'Dil',
         colNative: 'Yerel adı',
         colCode: 'Kod',
+        switch: 'O dile geçmek için bir koda tıklayın.',
       },
       credits: {
         heading: 'Emeği geçenler',
@@ -9253,11 +9516,14 @@ const ResizerMod = (() => {
 
   var localeUk = {
     titles: {
-      ready: 'Resizer готовий.',
       history: 'Resizer: історія',
       pages: 'Resizer: сторінки',
       settings: 'Resizer: налаштування',
       help: 'Resizer: довідка',
+    },
+    ready: {
+      body: 'Resizer {version} готовий.',
+      hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
     },
     menu: {
       selected: 'Вибрано',
@@ -9327,6 +9593,7 @@ const ResizerMod = (() => {
       help: 'Довідка',
       resetSettings: 'Скинути налаштування',
       rebuild: 'Перестворити роздатки',
+      hideReady: 'Сховати під час завантаження',
     },
     queries: {
       width: 'Ширина',
@@ -9358,6 +9625,7 @@ const ResizerMod = (() => {
       keepTokenSize: 'Зберігати розмір жетонів під час масштабування',
       scaleStrokes: 'Масштабувати товщину ліній малюнків',
       deleteCalibrationBox: 'Видаляти рамку калібрування',
+      showReadyMessage: 'Показувати повідомлення про готовність під час завантаження',
     },
     history: {
       change: 'Зміна',
@@ -9377,7 +9645,6 @@ const ResizerMod = (() => {
       welcome: 'Виберіть щось і відкрийте меню, щоб змінити розмір, або масштабуйте всю сторінку.',
       upgraded:
         'Оновлено з Resizer 0.0.9. Ваша команда {command} і старі команди й надалі працюють.',
-      readyHint: 'Введіть {command} для меню або відкрийте роздатку Resizer - Command Deck.',
       zoomed:
         'Сторінку {page} масштабовано ×{factor}; разом із нею переміщено об’єктів: {objects}.',
       zoomedPages:
@@ -9559,6 +9826,8 @@ const ResizerMod = (() => {
           keepTokenSize: 'Масштабування переміщує жетони, але зберігає їхній розмір.',
           scaleStrokes: 'Масштабування змінює товщину ліній малюнків (стіни зберігають свою).',
           deleteCalibrationBox: 'Калібрування видаляє рамку, за якою проводило вимірювання.',
+          showReadyMessage:
+            'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Налаштування.',
         },
       },
       api: {
@@ -9600,6 +9869,7 @@ const ResizerMod = (() => {
         colLanguage: 'Мова',
         colNative: 'Назва мовою оригіналу',
         colCode: 'Код',
+        switch: 'Натисніть код, щоб перейти на цю мову.',
       },
       credits: {
         heading: 'Автори',
@@ -10000,6 +10270,11 @@ const ResizerMod = (() => {
   // Persistent state: state.RESIZER. 0.0.9 stored { config: { command,
   // firsttime } } there; 1.0 upgrades that in place, keeping a renamed command.
 
+  // Settings that are on or off.
+  const BOOLEAN_SETTINGS = Object.keys(DEFAULT_SETTINGS).filter(
+    (key) => typeof DEFAULT_SETTINGS[key] === 'boolean'
+  );
+
   /**
    * Returns a fresh, empty state.
    *
@@ -10014,7 +10289,8 @@ const ResizerMod = (() => {
       undo: [],
       // Page IDs ticked in the page picker.
       picked: [],
-      notices: { useroptions: {}, upgradedFrom: null },
+      // installed: the welcome card has been shown (see ready.js).
+      notices: { useroptions: {}, upgradedFrom: null, installed: false },
     };
   }
 
@@ -10055,7 +10331,7 @@ const ResizerMod = (() => {
     const settings = { ...base.settings, ...(isRecord(raw.settings) ? raw.settings : {}) };
     settings.command = cleanCommandName(settings.command) || DEFAULT_COMMAND_NAME;
     settings.language = getLocale(settings.language);
-    for (const key of ['keepTokenSize', 'scaleStrokes', 'deleteCalibrationBox']) {
+    for (const key of BOOLEAN_SETTINGS) {
       settings[key] = typeof settings[key] === 'boolean' ? settings[key] : DEFAULT_SETTINGS[key];
     }
     const clean = {
@@ -10152,7 +10428,7 @@ const ResizerMod = (() => {
       s.command = name;
       return true;
     }
-    if (key in DEFAULT_SETTINGS && typeof DEFAULT_SETTINGS[key] === 'boolean') {
+    if (BOOLEAN_SETTINGS.includes(key)) {
       const b = parseBoolean(value);
       if (b === null) {
         return false;
@@ -10173,6 +10449,18 @@ const ResizerMod = (() => {
   }
 
   /**
+   * Reads a One-Click useroption. Roll20 sends an unticked checkbox as an empty
+   * string, which means off.
+   *
+   * @param {string} key Setting name.
+   * @param {*} raw Value from globalconfig.
+   * @returns {*} Value for setSetting.
+   */
+  function useroptionValue(key, raw) {
+    return BOOLEAN_SETTINGS.includes(key) && toText(raw) === '' ? false : raw;
+  }
+
+  /**
    * Applies the One-Click useroptions when the GM has changed them.
    *
    * @returns {void}
@@ -10190,9 +10478,9 @@ const ResizerMod = (() => {
     // useroptions only change when the GM edits them, so remember what was last
     // applied; otherwise chat changes would be overwritten on every restart.
     const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
-    for (const key of ['language']) {
+    for (const key of USEROPTION_KEYS) {
       if (key in options && options[key] !== applied[key]) {
-        setSetting(key, options[key]);
+        setSetting(key, useroptionValue(key, options[key]));
         applied[key] = options[key];
       }
     }
@@ -10214,14 +10502,42 @@ const ResizerMod = (() => {
     table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
     th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
     td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
-    code: 'font-family:monospace;color:#d9c2ff;',
+    code: `font-family:monospace;color:${COLOR_ACCENT};`,
     link: `color:${COLOR_ACCENT};`,
     footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
     btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:${COLOR_BUTTON2_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON2_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
     section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
   };
+
+  /**
+   * Builds a handout's header: the title and a line of small print under it
+   * (both escaped). The Mod's icon is the handout's journal avatar, which Roll20
+   * shows above the notes and in the Journal list, so the header does not
+   * repeat it.
+   *
+   * @param {string} title Title text.
+   * @param {string} subtitle Small print.
+   * @returns {string} HTML.
+   */
+  function handoutHeader(title, subtitle) {
+    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+  }
+
+  /**
+   * Builds the first cell of a Languages-table row: a button with the flag and
+   * code that switches to that language. The language in use is highlighted.
+   *
+   * @param {object} locale Locale metadata.
+   * @param {string} current Code of the language in use.
+   * @returns {string} HTML anchor.
+   */
+  function buildLocaleButton(locale, current) {
+    const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+    const command = `${getCommand()} set language ${locale.code}`;
+    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  }
 
   /**
    * Builds a table.
@@ -10233,7 +10549,9 @@ const ResizerMod = (() => {
   function table(headings, rows) {
     const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
     const body = rows
-      .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
+      .map(
+        (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
+      )
       .join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
@@ -10277,7 +10595,8 @@ const ResizerMod = (() => {
     const raw = (key) => tRaw(`handout.${key}`, lang);
     const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
     const p = (key, vars) => `<p style="${STYLE.p}">${h(key, vars)}</p>`;
-    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
+    const th = (key) => t(`handout.${key}`, lang);
 
     const commands = COMMAND_LIST.map(([cmd, key]) => [
       code(`${command} ${cmd}`.trim()),
@@ -10309,36 +10628,57 @@ const ResizerMod = (() => {
       ['history()', 'history'],
     ].map(([fn, key]) => [code(`Resizer.${fn}`), escapeHtml(t(`handout.api.rows.${key}`, lang))]);
     const locales = LOCALE_DEFINITIONS.map((locale) => [
+      buildLocaleButton(locale, lang),
       escapeHtml(locale.name),
       escapeHtml(locale.nativeName || locale.name),
-      `${buildLocaleFlag(locale)}${code(locale.code)}`,
     ]);
     const { original, maintainer } = AUTHOR_LINKS;
 
+    const zoomBody = p('zoom.intro') + list(raw('zoom.points'));
+    const calibrateBody =
+      p('calibrate.intro') + list(raw('calibrate.steps'), true) + list(raw('calibrate.points'));
+    const sizesBody =
+      p('sizes.intro') +
+      table([th('sizes.colSize'), th('sizes.colCommand'), th('sizes.colCells')], sizes);
+    const commandsBody =
+      p('commands.intro', { command }) +
+      table([th('commands.colCommand'), th('commands.colDesc')], commands);
+    const settingsBody =
+      p('settings.intro') + table([th('settings.colKey'), th('settings.colDesc')], settings);
+    const apiBody = p('api.intro') + table([th('api.colFunction'), th('api.colDesc')], api);
+    const upgradingBody =
+      list(raw('upgrading.points')) +
+      table([th('upgrading.colOld'), th('upgrading.colNew')], legacy);
+    const languagesBody =
+      p('languages.body') +
+      p('languages.switch') +
+      table(
+        [th('languages.colCode'), th('languages.colLanguage'), th('languages.colNative')],
+        locales
+      );
+    const creditsBody = [
+      `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.thread, th('credits.thread'))}</p>`,
+      `<p style="${STYLE.p}">${h('credits.maintainer')} ${link(maintainer.profile, maintainer.name)} • ${link(maintainer.github, 'GitHub')}</p>`,
+      p('credits.support'),
+    ].join('');
+    const subtitle = `${th('versionLabel')} ${SCRIPT_VERSION} • ${th('subtitle')}`;
+
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, subtitle)}
     ${section('overview', p('overview.body'))}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
-    ${section('zoom', `${p('zoom.intro')}${list(raw('zoom.points'))}`)}
-    ${section('calibrate', `${p('calibrate.intro')}${list(raw('calibrate.steps'), true)}${list(raw('calibrate.points'))}`)}
-    ${section('sizes', `${p('sizes.intro')}${table([t('handout.sizes.colSize', lang), t('handout.sizes.colCommand', lang), t('handout.sizes.colCells', lang)], sizes)}`)}
+    ${section('zoom', zoomBody)}
+    ${section('calibrate', calibrateBody)}
+    ${section('sizes', sizesBody)}
     ${section('pages', list(raw('pages.points')))}
     ${section('undo', list(raw('undo.points')))}
-    ${section('commands', `${p('commands.intro', { command })}${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
-    ${section('settings', `${p('settings.intro')}${table([t('handout.settings.colKey', lang), t('handout.settings.colDesc', lang)], settings)}`)}
-    ${section('api', `${p('api.intro')}${table([t('handout.api.colFunction', lang), t('handout.api.colDesc', lang)], api)}`)}
-    ${section('upgrading', `${list(raw('upgrading.points'))}${table([t('handout.upgrading.colOld', lang), t('handout.upgrading.colNew', lang)], legacy)}`)}
+    ${section('commands', commandsBody)}
+    ${section('settings', settingsBody)}
+    ${section('api', apiBody)}
+    ${section('upgrading', upgradingBody)}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `${p('languages.body')}${table([t('handout.languages.colLanguage', lang), t('handout.languages.colNative', lang), t('handout.languages.colCode', lang)], locales)}`)}
-    ${section(
-      'credits',
-      `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.thread, t('handout.credits.thread', lang))}</p>
-       <p style="${STYLE.p}">${h('credits.maintainer')} ${link(maintainer.profile, maintainer.name)} • ${link(maintainer.github, 'GitHub')}</p>
-       ${p('credits.support')}`
-    )}
+    ${section('languages', languagesBody)}
+    ${section('credits', creditsBody)}
     <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
   </div>`;
   }
@@ -10366,25 +10706,53 @@ const ResizerMod = (() => {
     const lang = getLocale(locale);
     const command = getCommand();
     const tr = (key, vars) => t(key, lang, vars);
-    const q = (key, answer) => `?{${queryText$1(tr(`queries.${key}`))}|${answer}}`;
-    const btn = (label, cmd, dark = false) =>
-      `<a href="${escapeHtml(`${command} ${cmd}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
+    const q = (key, answer) => `?{${queryText$1(tr('queries.' + key))}|${answer}}`;
+    const btn = (label, cmd, dark = false) => {
+      const href = escapeHtml((command + ' ' + cmd).trim());
+      return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
+    };
     const group = (titleKey, descKey, buttons) =>
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
     const sizeButtons = Object.keys(CREATURE_SIZES)
       .filter((s) => s !== 'small')
-      .map((s) => btn(tr(`sizes.${s}`), `size ${s}`, true));
+      .map((s) => btn(tr('sizes.' + s), 'size ' + s, true));
+    const boxQueries = `${q('across', 1)} ${q('downCount', 1)}`;
+    const menuButtons = [
+      btn(tr('buttons.menu'), ''),
+      btn(tr('buttons.settings'), 'settings', true),
+      btn(tr('buttons.help'), 'help', true),
+    ];
+    const selectedButtons = [
+      btn(tr('buttons.resize'), `size ${q('width', 70)} ${q('height', 70)} px`),
+      btn(tr('buttons.fit'), 'fit --keep-ratio'),
+      btn(tr('buttons.centre'), 'center both', true),
+      ...sizeButtons,
+    ];
+    const mapButtons = [
+      btn(tr('buttons.calibrate'), `calibrate ${boxQueries}`),
+      btn(tr('buttons.calibrateFit'), `calibrate ${boxQueries} --fit-page`, true),
+      btn(tr('buttons.calibratePx'), `calibrate --cell ${q('squarePx', 100)}`, true),
+    ];
+    const pageButtons = [
+      btn(tr('buttons.zoomIn'), 'zoom 2'),
+      btn(tr('buttons.zoomOut'), 'zoom 1/2'),
+      btn(tr('buttons.zoom'), `zoom ${q('factor', 2)}`, true),
+      btn(tr('buttons.pageSize'), 'page', true),
+      btn(tr('buttons.pages'), 'pages', true),
+    ];
+    const historyButtons = [
+      btn(tr('buttons.undo'), 'undo'),
+      btn(tr('buttons.history'), 'history', true),
+    ];
+    const deckSubtitle = `${DECK_TITLE} • v${SCRIPT_VERSION}`;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${DECK_TITLE} • v${SCRIPT_VERSION}</p>
-    </div>
-    ${group('deck.menuTitle', 'deck.menuDesc', [btn(tr('buttons.menu'), ''), btn(tr('buttons.settings'), 'settings', true), btn(tr('buttons.help'), 'help', true)])}
-    ${group('deck.selectedTitle', 'deck.selectedDesc', [btn(tr('buttons.resize'), `size ${q('width', 70)} ${q('height', 70)} px`), btn(tr('buttons.fit'), 'fit --keep-ratio'), btn(tr('buttons.centre'), 'center both', true), ...sizeButtons])}
-    ${group('deck.mapTitle', 'deck.mapDesc', [btn(tr('buttons.calibrate'), `calibrate ${q('across', 1)} ${q('downCount', 1)}`), btn(tr('buttons.calibrateFit'), `calibrate ${q('across', 1)} ${q('downCount', 1)} --fit-page`, true), btn(tr('buttons.calibratePx'), `calibrate --cell ${q('squarePx', 100)}`, true)])}
-    ${group('deck.pageTitle', 'deck.pageDesc', [btn(tr('buttons.zoomIn'), 'zoom 2'), btn(tr('buttons.zoomOut'), 'zoom 1/2'), btn(tr('buttons.zoom'), `zoom ${q('factor', 2)}`, true), btn(tr('buttons.pageSize'), 'page', true), btn(tr('buttons.pages'), 'pages', true)])}
-    ${group('deck.historyTitle', 'deck.historyDesc', [btn(tr('buttons.undo'), 'undo'), btn(tr('buttons.history'), 'history', true)])}
+    ${handoutHeader(SCRIPT_NAME, deckSubtitle)}
+    ${group('deck.menuTitle', 'deck.menuDesc', menuButtons)}
+    ${group('deck.selectedTitle', 'deck.selectedDesc', selectedButtons)}
+    ${group('deck.mapTitle', 'deck.mapDesc', mapButtons)}
+    ${group('deck.pageTitle', 'deck.pageDesc', pageButtons)}
+    ${group('deck.historyTitle', 'deck.historyDesc', historyButtons)}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
   }
@@ -11417,6 +11785,7 @@ const ResizerMod = (() => {
       buildRow(tr('settings.keepTokenSize'), toggle('keepTokenSize')),
       buildRow(tr('settings.scaleStrokes'), toggle('scaleStrokes')),
       buildRow(tr('settings.deleteCalibrationBox'), toggle('deleteCalibrationBox')),
+      buildRow(tr('settings.showReadyMessage'), toggle('showReadyMessage')),
       buildDivider(),
       `<div>${[
         buildSecondaryButton(tr('buttons.resetSettings'), `${cmd} reset --settings`),
@@ -11968,7 +12337,7 @@ const ResizerMod = (() => {
    * @returns {void}
    */
   function notify(ctx, text) {
-    whisper(ctx.playerId, SCRIPT_NAME, `<div>${escapeHtml(text)}</div>`);
+    whisperLine(ctx.playerId, escapeHtml(text));
   }
 
   /**
@@ -12343,13 +12712,7 @@ const ResizerMod = (() => {
     set(ctx) {
       const [key = '', ...rest] = ctx.args;
       const value = rest.join(' ');
-      const known = [
-        'language',
-        'command',
-        'keepTokenSize',
-        'scaleStrokes',
-        'deleteCalibrationBox',
-      ];
+      const known = Object.keys(DEFAULT_SETTINGS);
       const match = known.find((k) => k.toLowerCase() === key.toLowerCase());
       if (!match) {
         whisperError(
@@ -12450,6 +12813,119 @@ const ResizerMod = (() => {
     }
   }
 
+  // The welcome card (first install) and the ready card (each sandbox start,
+  // when the GM turns on "Show the ready message at load"). House pattern for
+  // every Mod: off by default; Menu, Help, Settings and Hide-at-load buttons.
+
+  /**
+   * Returns a link that opens a handout, or a command when the handout is missing.
+   *
+   * @param {string} name Handout name.
+   * @param {string} fallback Command to run when there is no such handout.
+   * @returns {string} Link target.
+   */
+  function handoutTarget(name, fallback) {
+    const handout = findObjs({ _type: 'handout', name })[0];
+    return handout ? `http://journal.roll20.net/handout/${handout.id}` : fallback;
+  }
+
+  /**
+   * Returns a button that opens the Help handout, or runs `help` when the
+   * handout is missing.
+   *
+   * @param {string} lang Locale.
+   * @returns {string} HTML anchor.
+   */
+  function helpButton(lang) {
+    return buildSecondaryButton(
+      t('buttons.help', lang),
+      handoutTarget(HANDOUT_HELP_NAME, `${getCommand()} help`)
+    );
+  }
+
+  /**
+   * Returns the "Resizer x.y.z is ready." line.
+   *
+   * @param {string} lang Locale.
+   * @returns {string} HTML.
+   */
+  function readyLine(lang) {
+    return `<div><strong>${escapeHtml(t('ready.body', lang, { version: SCRIPT_VERSION }))}</strong></div>`;
+  }
+
+  /**
+   * Builds the ready card's body.
+   *
+   * @returns {string[]} HTML parts.
+   */
+  function buildReadyBody() {
+    const lang = getLang();
+    const cmd = getCommand();
+    return [
+      readyLine(lang),
+      buildButtonGrid(
+        [
+          buildButton(t('buttons.menu', lang), cmd),
+          helpButton(lang),
+          buildSecondaryButton(t('buttons.settings', lang), `${cmd} settings`),
+          buildSecondaryButton(t('buttons.hideReady', lang), `${cmd} set showReadyMessage off`),
+        ],
+        2
+      ),
+    ];
+  }
+
+  /**
+   * Builds the welcome card's body (first install, or the first start after an
+   * upgrade from 0.0.9).
+   *
+   * @param {boolean} upgraded True when the game had Resizer 0.0.9.
+   * @returns {string[]} HTML parts.
+   */
+  function buildWelcomeBody(upgraded) {
+    const lang = getLang();
+    const cmd = getCommand();
+    const intro = upgraded
+      ? t('messages.upgraded', lang, { command: cmd })
+      : t('messages.welcome', lang);
+    return [
+      readyLine(lang),
+      `<div style="margin-top:3px">${escapeHtml(intro)}</div>`,
+      buildButtonGrid(
+        [
+          buildButton(t('buttons.menu', lang), cmd),
+          buildButton(DECK_TITLE, handoutTarget(HANDOUT_DECK_NAME, `${cmd} journal rebuild`)),
+          helpButton(lang),
+          buildSecondaryButton(t('buttons.settings', lang), `${cmd} settings`),
+        ],
+        2
+      ),
+      buildNote(t('ready.hint', lang, { setting: t('settings.showReadyMessage', lang) })),
+    ];
+  }
+
+  /**
+   * Whispers the GM the welcome card on first install (or after an upgrade from
+   * 0.0.9), or the ready card when the setting is on. Call once at start-up,
+   * after the handouts are made (so the buttons can open them).
+   *
+   * @param {boolean} [upgraded=false] True when the game had Resizer 0.0.9.
+   * @returns {'welcome'|'ready'|''} Which card was sent.
+   */
+  function sendStartMessage(upgraded = false) {
+    const s = getState();
+    if (!s.notices.installed || upgraded) {
+      s.notices.installed = true;
+      whisper(null, SCRIPT_NAME, buildWelcomeBody(upgraded));
+      return 'welcome';
+    }
+    if (getSettings().showReadyMessage) {
+      whisper(null, SCRIPT_NAME, buildReadyBody());
+      return 'ready';
+    }
+    return '';
+  }
+
   let ready = false;
 
   /**
@@ -12501,12 +12977,13 @@ const ResizerMod = (() => {
   }
 
   /**
-   * Startup: load state, upgrade 0.0.9, write the handouts and greet the GM.
+   * Startup: load state, upgrade 0.0.9, write the handouts and greet the GM
+   * (first install only, unless the ready message is turned on).
    *
    * @returns {void}
    */
   function checkInstall() {
-    const { fresh, upgraded } = initialiseState();
+    const { upgraded } = initialiseState();
     applyGlobalConfig();
     ready = true;
     try {
@@ -12517,20 +12994,8 @@ const ResizerMod = (() => {
 
     log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
 
-    const lang = getLang();
-    const lines = [`<div><strong>${escapeHtml(t('titles.ready', lang))}</strong></div>`];
-    if (upgraded) {
-      lines.push(
-        `<div style="margin-top:3px">${escapeHtml(t('messages.upgraded', lang, { command: getCommand() }))}</div>`
-      );
-    } else if (fresh) {
-      lines.push(`<div style="margin-top:3px">${escapeHtml(t('messages.welcome', lang))}</div>`);
-    }
-    lines.push(
-      `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('messages.readyHint', lang, { command: getCommand() }))}</div>`
-    );
     getState().version = SCRIPT_VERSION;
-    whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
+    sendStartMessage(upgraded);
   }
 
   /**

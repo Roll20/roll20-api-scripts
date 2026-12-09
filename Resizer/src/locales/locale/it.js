@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer è pronto.',
     history: 'Cronologia di Resizer',
     pages: 'Pagine di Resizer',
     settings: 'Impostazioni di Resizer',
     help: 'Guida di Resizer',
+  },
+  ready: {
+    body: 'Resizer {version} è pronto.',
+    hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
   },
   menu: {
     selected: 'Selezionati',
@@ -73,6 +76,7 @@ export default {
     help: 'Guida',
     resetSettings: 'Ripristina impostazioni',
     rebuild: 'Ricrea documenti',
+    hideReady: 'Nascondi al caricamento',
   },
   queries: {
     width: 'Larghezza',
@@ -104,6 +108,7 @@ export default {
     keepTokenSize: 'Mantieni la dimensione delle pedine nello zoom',
     scaleStrokes: 'Scala lo spessore delle linee dei disegni',
     deleteCalibrationBox: 'Elimina il riquadro di calibrazione',
+    showReadyMessage: 'Mostra il messaggio di pronto al caricamento',
   },
   history: {
     change: 'Modifica',
@@ -123,7 +128,6 @@ export default {
     welcome: 'Seleziona qualcosa e apri il menu per ridimensionarlo, o zooma un’intera pagina.',
     upgraded:
       'Aggiornato da Resizer 0.0.9. Il tuo comando {command} e i vecchi comandi funzionano ancora.',
-    readyHint: 'Scrivi {command} per il menu o apri il documento Resizer - Command Deck.',
     zoomed: 'Zoom ×{factor} su {page}: {objects} oggetti si sono spostati con essa.',
     zoomedPages:
       'Zoom ×{factor} su {count} pagine ({page}): {objects} oggetti si sono spostati con loro.',
@@ -308,6 +312,8 @@ export default {
         scaleStrokes:
           'Lo zoom scala lo spessore delle linee dei disegni (i muri mantengono il loro).',
         deleteCalibrationBox: 'Calibra elimina il riquadro che ha misurato.',
+        showReadyMessage:
+          "Sussurra al GM una breve scheda con i pulsanti Menu, Guida e Impostazioni ogni volta che parte la sandbox dell'API.",
       },
     },
     api: {
@@ -349,6 +355,7 @@ export default {
       colLanguage: 'Lingua',
       colNative: 'Nome nativo',
       colCode: 'Codice',
+      switch: 'Fai clic su un codice per passare a quella lingua.',
     },
     credits: {
       heading: 'Riconoscimenti',

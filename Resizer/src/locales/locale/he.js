@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer מוכן.',
     history: 'Resizer - היסטוריה',
     pages: 'Resizer - עמודים',
     settings: 'Resizer - הגדרות',
     help: 'Resizer - עזרה',
+  },
+  ready: {
+    body: 'Resizer {version} מוכן.',
+    hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
   },
   menu: {
     selected: 'נבחרו',
@@ -72,6 +75,7 @@ export default {
     help: 'עזרה',
     resetSettings: 'איפוס הגדרות',
     rebuild: 'בנייה מחדש של דפי המידע',
+    hideReady: 'הסתר בטעינה',
   },
   queries: {
     width: 'רוחב',
@@ -103,6 +107,7 @@ export default {
     keepTokenSize: 'שמירת גודל האסימונים בזום',
     scaleStrokes: 'שינוי עובי הקווים של ציורים',
     deleteCalibrationBox: 'מחיקת מלבן הכיול',
+    showReadyMessage: 'הצג את הודעת המוכנות בטעינה',
   },
   history: {
     change: 'שינוי',
@@ -121,7 +126,6 @@ export default {
   messages: {
     welcome: 'בחרו משהו ופתחו את התפריט כדי לשנות את גודלו, או עשו זום לעמוד שלם.',
     upgraded: 'שודרג מ-Resizer 0.0.9. הפקודה שלכם {command} והפקודות הישנות עדיין עובדות.',
-    readyHint: 'הקלידו {command} לתפריט, או פתחו את דף המידע Resizer - Command Deck.',
     zoomed: 'בוצע זום ×{factor} לעמוד {page}: {objects} עצמים זזו יחד איתו.',
     zoomedPages: 'בוצע זום ×{factor} ל-{count} עמודים ({page}): {objects} עצמים זזו יחד איתם.',
     skipped: 'לא ניתן היה לקרוא {count} עצמים והם נשארו ללא שינוי.',
@@ -296,6 +300,8 @@ export default {
         keepTokenSize: 'הזום מזיז אסימונים אבל שומר על גודלם.',
         scaleStrokes: 'הזום משנה את עובי הקווים של ציורים (הקירות שומרים על שלהם).',
         deleteCalibrationBox: 'הכיול מוחק את המלבן שהוא מדד.',
+        showReadyMessage:
+          'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
       },
     },
     api: {
@@ -337,6 +343,7 @@ export default {
       colLanguage: 'שפה',
       colNative: 'שם בשפת המקור',
       colCode: 'קוד',
+      switch: 'לחצו על קוד כדי לעבור לשפה זו.',
     },
     credits: {
       heading: 'קרדיטים',

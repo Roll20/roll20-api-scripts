@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Το Resizer είναι έτοιμο.',
     history: 'Resizer: Ιστορικό',
     pages: 'Resizer: Σελίδες',
     settings: 'Resizer: Ρυθμίσεις',
     help: 'Resizer: Βοήθεια',
+  },
+  ready: {
+    body: 'Το Resizer {version} είναι έτοιμο.',
+    hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
   },
   menu: {
     selected: 'Επιλεγμένα',
@@ -74,6 +77,7 @@ export default {
     help: 'Βοήθεια',
     resetSettings: 'Επαναφορά ρυθμίσεων',
     rebuild: 'Αναδημιουργία φυλλαδίων',
+    hideReady: 'Απόκρυψη κατά τη φόρτωση',
   },
   queries: {
     width: 'Πλάτος',
@@ -105,6 +109,7 @@ export default {
     keepTokenSize: 'Διατήρηση μεγέθους πιονιών στην κλιμάκωση',
     scaleStrokes: 'Κλιμάκωση πάχους γραμμών των σχεδίων',
     deleteCalibrationBox: 'Διαγραφή του πλαισίου βαθμονόμησης',
+    showReadyMessage: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
   },
   history: {
     change: 'Αλλαγή',
@@ -125,8 +130,6 @@ export default {
       'Επιλέξτε κάτι και ανοίξτε το μενού για να αλλάξετε το μέγεθός του ή κλιμακώστε ολόκληρη τη σελίδα.',
     upgraded:
       'Αναβαθμίστηκε από το Resizer 0.0.9. Η εντολή σας {command} και οι παλιές εντολές λειτουργούν ακόμη.',
-    readyHint:
-      'Πληκτρολογήστε {command} για το μενού ή ανοίξτε το φυλλάδιο Resizer - Command Deck.',
     zoomed: 'Η σελίδα {page} κλιμακώθηκε ×{factor}: {objects} αντικείμενα μετακινήθηκαν μαζί της.',
     zoomedPages:
       '{count} σελίδες κλιμακώθηκαν ×{factor} ({page}): {objects} αντικείμενα μετακινήθηκαν μαζί τους.',
@@ -311,6 +314,8 @@ export default {
         scaleStrokes:
           'Η κλιμάκωση αλλάζει το πάχος γραμμών των σχεδίων (οι τοίχοι κρατούν το δικό τους).',
         deleteCalibrationBox: 'Η βαθμονόμηση διαγράφει το πλαίσιο που μέτρησε.',
+        showReadyMessage:
+          'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
       },
     },
     api: {
@@ -352,6 +357,7 @@ export default {
       colLanguage: 'Γλώσσα',
       colNative: 'Εγγενές όνομα',
       colCode: 'Κωδικός',
+      switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
     },
     credits: {
       heading: 'Συντελεστές',

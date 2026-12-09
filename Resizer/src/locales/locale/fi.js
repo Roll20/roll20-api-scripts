@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer on valmis.',
     history: 'Resizer – historia',
     pages: 'Resizer – sivut',
     settings: 'Resizer – asetukset',
     help: 'Resizer – ohje',
+  },
+  ready: {
+    body: 'Resizer {version} on valmis.',
+    hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
   },
   menu: {
     selected: 'Valittuna',
@@ -73,6 +76,7 @@ export default {
     help: 'Ohje',
     resetSettings: 'Palauta asetukset',
     rebuild: 'Luo monisteet uudelleen',
+    hideReady: 'Piilota latauksessa',
   },
   queries: {
     width: 'Leveys',
@@ -104,6 +108,7 @@ export default {
     keepTokenSize: 'Säilytä polettien koko zoomatessa',
     scaleStrokes: 'Skaalaa piirrosten viivanleveydet',
     deleteCalibrationBox: 'Poista kalibrointilaatikko',
+    showReadyMessage: 'Näytä valmis-viesti latauksessa',
   },
   history: {
     change: 'Muutos',
@@ -123,7 +128,6 @@ export default {
     welcome: 'Valitse jotain ja avaa valikko muuttaaksesi sen kokoa, tai zoomaa koko sivu.',
     upgraded:
       'Päivitetty versiosta Resizer 0.0.9. Komentosi {command} ja vanhat komennot toimivat yhä.',
-    readyHint: 'Kirjoita {command} avataksesi valikon, tai avaa Resizer - Command Deck -moniste.',
     zoomed: 'Sivu {page} zoomattu ×{factor}: {objects} objektia siirtyi mukana.',
     zoomedPages: '{count} sivua zoomattu ×{factor} ({page}): {objects} objektia siirtyi mukana.',
     skipped: '{count} objektia ei voitu lukea, joten ne jätettiin ennalleen.',
@@ -301,6 +305,8 @@ export default {
         keepTokenSize: 'Zoomaus siirtää poletteja mutta säilyttää niiden koon.',
         scaleStrokes: 'Zoomaus skaalaa piirrosten viivanleveyden (seinät säilyttävät omansa).',
         deleteCalibrationBox: 'Kalibrointi poistaa mittaamansa laatikon.',
+        showReadyMessage:
+          'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
       },
     },
     api: {
@@ -342,6 +348,7 @@ export default {
       colLanguage: 'Kieli',
       colNative: 'Nimi omalla kielellä',
       colCode: 'Koodi',
+      switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
     },
     credits: {
       heading: 'Tekijät',

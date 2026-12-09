@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer is klaar.',
     history: 'Resizer-geschiedenis',
     pages: 'Resizer-pagina’s',
     settings: 'Resizer-instellingen',
     help: 'Resizer-hulp',
+  },
+  ready: {
+    body: 'Resizer {version} is klaar.',
+    hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
   },
   menu: {
     selected: 'Geselecteerd',
@@ -74,6 +77,7 @@ export default {
     help: 'Hulp',
     resetSettings: 'Instellingen herstellen',
     rebuild: 'Handouts opnieuw maken',
+    hideReady: 'Verbergen bij laden',
   },
   queries: {
     width: 'Breedte',
@@ -105,6 +109,7 @@ export default {
     keepTokenSize: 'Tokenformaat behouden bij zoomen',
     scaleStrokes: 'Lijndikte van tekeningen meeschalen',
     deleteCalibrationBox: 'Kalibratiekader verwijderen',
+    showReadyMessage: 'Klaar-bericht tonen bij laden',
   },
   history: {
     change: 'Wijziging',
@@ -124,7 +129,6 @@ export default {
     welcome: 'Selecteer iets en open het menu om het formaat te wijzigen, of zoom een hele pagina.',
     upgraded:
       'Bijgewerkt vanaf Resizer 0.0.9. Je commando {command} en de oude commando’s werken nog steeds.',
-    readyHint: 'Typ {command} voor het menu, of open de handout Resizer - Command Deck.',
     zoomed: '{page} ×{factor} gezoomd: {objects} objecten zijn meebewogen.',
     zoomedPages: '{count} pagina’s ×{factor} gezoomd ({page}): {objects} objecten zijn meebewogen.',
     skipped: '{count} objecten konden niet worden gelezen en zijn ongemoeid gelaten.',
@@ -303,6 +307,8 @@ export default {
         keepTokenSize: 'Zoomen verplaatst tokens maar behoudt hun formaat.',
         scaleStrokes: 'Zoomen schaalt de lijndikte van tekeningen (muren houden die van hen).',
         deleteCalibrationBox: 'Kalibreren verwijdert het kader dat het heeft gemeten.',
+        showReadyMessage:
+          'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Hulp en Instellingen.',
       },
     },
     api: {
@@ -344,6 +350,7 @@ export default {
       colLanguage: 'Taal',
       colNative: 'Eigen naam',
       colCode: 'Code',
+      switch: 'Klik op een code om naar die taal over te schakelen.',
     },
     credits: {
       heading: 'Met dank aan',

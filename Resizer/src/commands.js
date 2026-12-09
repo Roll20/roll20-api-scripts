@@ -5,11 +5,12 @@
 // on the GM's current page unless --pages says otherwise. Menu buttons add
 // --menu, --settings, --history or --picker to show their card again.
 
-import { whisper, whisperError, whisperWarning } from './chat.js';
+import { whisperError, whisperLine, whisperWarning } from './chat.js';
 import {
   API_PLAYER_ID,
   COMMAND_LIST,
   CREATURE_SIZES,
+  DEFAULT_SETTINGS,
   MAX_PAGE_UNITS,
   SCRIPT_NAME,
   SIZE_UNITS,
@@ -167,7 +168,7 @@ export function translateLegacy(sub, words) {
  * @returns {void}
  */
 function notify(ctx, text) {
-  whisper(ctx.playerId, SCRIPT_NAME, `<div>${escapeHtml(text)}</div>`);
+  whisperLine(ctx.playerId, escapeHtml(text));
 }
 
 /**
@@ -537,7 +538,7 @@ const HANDLERS = {
   set(ctx) {
     const [key = '', ...rest] = ctx.args;
     const value = rest.join(' ');
-    const known = ['language', 'command', 'keepTokenSize', 'scaleStrokes', 'deleteCalibrationBox'];
+    const known = Object.keys(DEFAULT_SETTINGS);
     const match = known.find((k) => k.toLowerCase() === key.toLowerCase());
     if (!match) {
       whisperError(

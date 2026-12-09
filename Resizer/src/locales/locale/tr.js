@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer hazır.',
     history: 'Resizer – geçmiş',
     pages: 'Resizer – sayfalar',
     settings: 'Resizer – ayarlar',
     help: 'Resizer – yardım',
+  },
+  ready: {
+    body: 'Resizer {version} hazır.',
+    hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
   },
   menu: {
     selected: 'Seçili',
@@ -74,6 +77,7 @@ export default {
     help: 'Yardım',
     resetSettings: 'Ayarları sıfırla',
     rebuild: 'El notlarını yeniden oluştur',
+    hideReady: 'Yüklemede gizle',
   },
   queries: {
     width: 'Genişlik',
@@ -105,6 +109,7 @@ export default {
     keepTokenSize: 'Ölçeklerken jeton boyutunu koru',
     scaleStrokes: 'Çizim çizgi kalınlıklarını ölçekle',
     deleteCalibrationBox: 'Kalibrasyon kutusunu sil',
+    showReadyMessage: 'Yüklemede hazır mesajını göster',
   },
   history: {
     change: 'Değişiklik',
@@ -124,7 +129,6 @@ export default {
     welcome: 'Yeniden boyutlandırmak için bir şey seç ve menüyü aç ya da tüm bir sayfayı ölçekle.',
     upgraded:
       'Resizer 0.0.9 sürümünden yükseltildi. {command} komutun ve eski komutlar hâlâ çalışıyor.',
-    readyHint: 'Menü için {command} yaz ya da Resizer - Command Deck el notunu aç.',
     zoomed: 'Sayfa {page} ×{factor} ölçeklendi: {objects} nesne onunla birlikte taşındı.',
     zoomedPages:
       '{count} sayfa ×{factor} ölçeklendi ({page}): {objects} nesne onlarla birlikte taşındı.',
@@ -306,6 +310,8 @@ export default {
         scaleStrokes:
           'Ölçekleme çizimlerin çizgi kalınlığını ölçekler (duvarlar kendininkini korur).',
         deleteCalibrationBox: 'Kalibrasyon ölçtüğü kutuyu siler.',
+        showReadyMessage:
+          "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
       },
     },
     api: {
@@ -347,6 +353,7 @@ export default {
       colLanguage: 'Dil',
       colNative: 'Yerel adı',
       colCode: 'Kod',
+      switch: 'O dile geçmek için bir koda tıklayın.',
     },
     credits: {
       heading: 'Emeği geçenler',

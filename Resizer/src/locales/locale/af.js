@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer is gereed.',
     history: 'Resizer-geskiedenis',
     pages: 'Resizer-bladsye',
     settings: 'Resizer-instellings',
     help: 'Resizer-hulp',
+  },
+  ready: {
+    body: 'Resizer {version} is gereed.',
+    hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
   },
   menu: {
     selected: 'Gekies',
@@ -73,6 +76,7 @@ export default {
     help: 'Hulp',
     resetSettings: 'Stel instellings terug',
     rebuild: 'Bou uitdeelstukke weer',
+    hideReady: 'Versteek by laai',
   },
   queries: {
     width: 'Breedte',
@@ -104,6 +108,7 @@ export default {
     keepTokenSize: 'Behou speelstukgrootte tydens zoem',
     scaleStrokes: 'Skaal lyndikte van tekeninge',
     deleteCalibrationBox: 'Skrap die kalibrasieraam',
+    showReadyMessage: 'Wys die gereed-boodskap by laai',
   },
   history: {
     change: 'Verandering',
@@ -123,7 +128,6 @@ export default {
     welcome:
       'Kies iets en maak die kieslys oop om die grootte te verander, of zoem ’n hele bladsy.',
     upgraded: 'Opgegradeer van Resizer 0.0.9. Jou opdrag {command} en die ou opdragte werk steeds.',
-    readyHint: 'Tik {command} vir die kieslys, of maak die Resizer - Command Deck-uitdeelstuk oop.',
     zoomed: '{page} is ×{factor} gezoem: {objects} voorwerpe het saamgeskuif.',
     zoomedPages:
       '{count} bladsye is ×{factor} gezoem ({page}): {objects} voorwerpe het saamgeskuif.',
@@ -303,6 +307,8 @@ export default {
         keepTokenSize: 'Zoem skuif speelstukke maar behou hul grootte.',
         scaleStrokes: 'Zoem skaal die lyndikte van tekeninge (mure behou hulle s’n).',
         deleteCalibrationBox: 'Kalibreer skrap die raam wat dit gemeet het.',
+        showReadyMessage:
+          "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
       },
     },
     api: {
@@ -344,6 +350,7 @@ export default {
       colLanguage: 'Taal',
       colNative: 'Eie naam',
       colCode: 'Kode',
+      switch: "Klik op 'n kode om na daardie taal oor te skakel.",
     },
     credits: {
       heading: 'Erkennings',

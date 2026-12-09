@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'O Resizer está pronto.',
     history: 'Histórico do Resizer',
     pages: 'Páginas do Resizer',
     settings: 'Definições do Resizer',
     help: 'Ajuda do Resizer',
+  },
+  ready: {
+    body: 'Resizer {version} está pronto.',
+    hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
   },
   menu: {
     selected: 'Selecionado',
@@ -73,6 +76,7 @@ export default {
     help: 'Ajuda',
     resetSettings: 'Repor definições',
     rebuild: 'Recriar folhetos',
+    hideReady: 'Ocultar ao carregar',
   },
   queries: {
     width: 'Largura',
@@ -104,6 +108,7 @@ export default {
     keepTokenSize: 'Manter o tamanho dos tokens ao fazer zoom',
     scaleStrokes: 'Escalar a espessura das linhas dos desenhos',
     deleteCalibrationBox: 'Eliminar a caixa de calibração',
+    showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
   },
   history: {
     change: 'Alteração',
@@ -124,7 +129,6 @@ export default {
       'Selecione algo e abra o menu para o redimensionar, ou faça zoom a uma página inteira.',
     upgraded:
       'Atualizado a partir do Resizer 0.0.9. O seu comando {command} e os comandos antigos continuam a funcionar.',
-    readyHint: 'Escreva {command} para abrir o menu, ou abra o folheto Resizer - Command Deck.',
     zoomed: 'Zoom a {page} ×{factor}: {objects} objetos foram movidos com ela.',
     zoomedPages:
       'Zoom a {count} páginas ×{factor} ({page}): {objects} objetos foram movidos com elas.',
@@ -309,6 +313,8 @@ export default {
         scaleStrokes:
           'O zoom escala a espessura das linhas dos desenhos (as paredes mantêm a sua).',
         deleteCalibrationBox: 'Calibrar elimina a caixa que mediu.',
+        showReadyMessage:
+          'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
       },
     },
     api: {
@@ -350,6 +356,7 @@ export default {
       colLanguage: 'Idioma',
       colNative: 'Nome nativo',
       colCode: 'Código',
+      switch: 'Clique num código para mudar para esse idioma.',
     },
     credits: {
       heading: 'Créditos',

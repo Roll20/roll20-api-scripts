@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer가 준비되었습니다.',
     history: 'Resizer 기록',
     pages: 'Resizer 페이지',
     settings: 'Resizer 설정',
     help: 'Resizer 도움말',
+  },
+  ready: {
+    body: 'Resizer {version} 준비 완료.',
+    hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
   },
   menu: {
     selected: '선택됨',
@@ -72,6 +75,7 @@ export default {
     help: '도움말',
     resetSettings: '설정 초기화',
     rebuild: '핸드아웃 다시 만들기',
+    hideReady: '불러올 때 숨기기',
   },
   queries: {
     width: '너비',
@@ -103,6 +107,7 @@ export default {
     keepTokenSize: '확대/축소할 때 토큰 크기 유지',
     scaleStrokes: '그림의 선 굵기도 조절',
     deleteCalibrationBox: '보정용 상자 삭제',
+    showReadyMessage: '불러올 때 준비 메시지 표시',
   },
   history: {
     change: '변경',
@@ -122,7 +127,6 @@ export default {
     welcome: '무언가를 선택하고 메뉴를 열어 크기를 바꾸거나, 페이지 전체를 확대/축소하세요.',
     upgraded:
       'Resizer 0.0.9에서 업그레이드했습니다. 명령어 {command}와(과) 이전 명령어도 계속 쓸 수 있습니다.',
-    readyHint: '{command}을(를) 입력해 메뉴를 열거나 "Resizer - Command Deck" 핸드아웃을 여세요.',
     zoomed: '{page}을(를) ×{factor} 확대/축소했습니다. 오브젝트 {objects}개도 함께 옮겨졌습니다.',
     zoomedPages:
       '페이지 {count}개를 ×{factor} 확대/축소했습니다({page}). 오브젝트 {objects}개도 함께 옮겨졌습니다.',
@@ -301,6 +305,8 @@ export default {
         keepTokenSize: '확대/축소할 때 토큰을 옮기지만 크기는 유지합니다.',
         scaleStrokes: '확대/축소할 때 그림의 선 굵기도 조절합니다(벽 굵기는 그대로).',
         deleteCalibrationBox: '보정할 때 측정에 쓴 상자를 삭제합니다.',
+        showReadyMessage:
+          'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
       },
     },
     api: {
@@ -342,6 +348,7 @@ export default {
       colLanguage: '언어',
       colNative: '현지어 이름',
       colCode: '코드',
+      switch: '코드를 클릭하면 그 언어로 바뀝니다.',
     },
     credits: {
       heading: '만든 사람',

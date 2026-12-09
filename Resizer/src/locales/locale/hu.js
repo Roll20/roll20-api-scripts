@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'A Resizer készen áll.',
     history: 'Resizer – előzmények',
     pages: 'Resizer – oldalak',
     settings: 'Resizer – beállítások',
     help: 'Resizer – súgó',
+  },
+  ready: {
+    body: 'A Resizer {version} készen áll.',
+    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
   },
   menu: {
     selected: 'Kijelölve',
@@ -74,6 +77,7 @@ export default {
     help: 'Súgó',
     resetSettings: 'Beállítások visszaállítása',
     rebuild: 'Segédanyagok újraépítése',
+    hideReady: 'Elrejtés betöltéskor',
   },
   queries: {
     width: 'Szélesség',
@@ -105,6 +109,7 @@ export default {
     keepTokenSize: 'Tokenméret megtartása skálázáskor',
     scaleStrokes: 'Rajzok vonalvastagságának skálázása',
     deleteCalibrationBox: 'Kalibrálókeret törlése',
+    showReadyMessage: 'Kész üzenet megjelenítése betöltéskor',
   },
   history: {
     change: 'Módosítás',
@@ -125,7 +130,6 @@ export default {
       'Jelölj ki valamit és nyisd meg a menüt az átméretezéshez, vagy skálázz egy egész oldalt.',
     upgraded:
       'Frissítve a Resizer 0.0.9-es verziójáról. A(z) {command} parancsod és a régi parancsok továbbra is működnek.',
-    readyHint: 'Írd be: {command} a menühöz, vagy nyisd meg a Resizer - Command Deck segédanyagot.',
     zoomed: 'Skálázva ×{factor} – oldal: {page}; vele mozgott {objects} objektum.',
     zoomedPages: '{count} oldal skálázva ×{factor} ({page}); velük mozgott {objects} objektum.',
     skipped: '{count} objektumot nem sikerült beolvasni, ezért változatlanok maradtak.',
@@ -308,6 +312,8 @@ export default {
         scaleStrokes:
           'A skálázás a rajzok vonalvastagságát is méretezi (a falak megtartják a sajátjukat).',
         deleteCalibrationBox: 'A kalibrálás törli a lemért keretet.',
+        showReadyMessage:
+          'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
       },
     },
     api: {
@@ -349,6 +355,7 @@ export default {
       colLanguage: 'Nyelv',
       colNative: 'Saját nyelvű név',
       colCode: 'Kód',
+      switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
     },
     credits: {
       heading: 'Készítők',

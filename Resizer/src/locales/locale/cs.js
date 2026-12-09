@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer je připraven.',
     history: 'Resizer – historie',
     pages: 'Resizer – stránky',
     settings: 'Resizer – nastavení',
     help: 'Resizer – nápověda',
+  },
+  ready: {
+    body: 'Resizer {version} je připraven.',
+    hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
   },
   menu: {
     selected: 'Vybráno',
@@ -73,6 +76,7 @@ export default {
     help: 'Nápověda',
     resetSettings: 'Obnovit nastavení',
     rebuild: 'Znovu vytvořit podklady',
+    hideReady: 'Skrýt při načtení',
   },
   queries: {
     width: 'Šířka',
@@ -104,6 +108,7 @@ export default {
     keepTokenSize: 'Zachovat velikost žetonů při škálování',
     scaleStrokes: 'Škálovat šířku čar kreseb',
     deleteCalibrationBox: 'Smazat kalibrační rámeček',
+    showReadyMessage: 'Zobrazit zprávu o připravenosti při načtení',
   },
   history: {
     change: 'Změna',
@@ -122,7 +127,6 @@ export default {
   messages: {
     welcome: 'Vyber něco a otevři menu pro změnu velikosti, nebo naškáluj celou stránku.',
     upgraded: 'Aktualizováno z Resizer 0.0.9. Tvůj příkaz {command} i staré příkazy stále fungují.',
-    readyHint: 'Napiš {command} pro menu, nebo otevři podklad Resizer - Command Deck.',
     zoomed: 'Stránka {page} naškálována ×{factor}: posunuto s ní objektů: {objects}.',
     zoomedPages:
       'Naškálováno stránek: {count} ×{factor} ({page}): posunuto s nimi objektů: {objects}.',
@@ -301,6 +305,8 @@ export default {
         keepTokenSize: 'Škálování posouvá žetony, ale zachová jejich velikost.',
         scaleStrokes: 'Škálování mění šířku čar kreseb (zdi si zachovají svou).',
         deleteCalibrationBox: 'Kalibrace smaže rámeček, který změřila.',
+        showReadyMessage:
+          'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Menu, Nápověda a Nastavení.',
       },
     },
     api: {
@@ -342,6 +348,7 @@ export default {
       colLanguage: 'Jazyk',
       colNative: 'Původní název',
       colCode: 'Kód',
+      switch: 'Kliknutím na kód přepnete na daný jazyk.',
     },
     credits: {
       heading: 'Autoři',

@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer er klar.',
     history: 'Resizer-historik',
     pages: 'Resizer-sider',
     settings: 'Resizer-indstillinger',
     help: 'Resizer-hjælp',
+  },
+  ready: {
+    body: 'Resizer {version} er klar.',
+    hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
   },
   menu: {
     selected: 'Markeret',
@@ -73,6 +76,7 @@ export default {
     help: 'Hjælp',
     resetSettings: 'Nulstil indstillinger',
     rebuild: 'Genopbyg uddelingsark',
+    hideReady: 'Skjul ved indlæsning',
   },
   queries: {
     width: 'Bredde',
@@ -104,6 +108,7 @@ export default {
     keepTokenSize: 'Behold brikkernes størrelse ved zoom',
     scaleStrokes: 'Skalér stregbredde i tegninger',
     deleteCalibrationBox: 'Slet kalibreringsrektanglet',
+    showReadyMessage: 'Vis klar-beskeden ved indlæsning',
   },
   history: {
     change: 'Ændring',
@@ -123,7 +128,6 @@ export default {
     welcome: 'Markér noget og åbn menuen for at skifte størrelse, eller zoom en hel side.',
     upgraded:
       'Opgraderet fra Resizer 0.0.9. Din kommando {command} og de gamle kommandoer virker stadig.',
-    readyHint: 'Skriv {command} for menuen, eller åbn uddelingsarket Resizer - Command Deck.',
     zoomed: 'Zoomede {page} ×{factor}: {objects} objekter blev flyttet med.',
     zoomedPages: 'Zoomede {count} sider ×{factor} ({page}): {objects} objekter blev flyttet med.',
     skipped: '{count} objekter kunne ikke læses og blev ladt urørt.',
@@ -301,6 +305,8 @@ export default {
         keepTokenSize: 'Zoom flytter brikker, men bevarer deres størrelse.',
         scaleStrokes: 'Zoom skalerer stregbredden i tegninger (vægge beholder deres).',
         deleteCalibrationBox: 'Kalibrér sletter det rektangel, den målte.',
+        showReadyMessage:
+          'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
       },
     },
     api: {
@@ -342,6 +348,7 @@ export default {
       colLanguage: 'Sprog',
       colNative: 'Eget navn',
       colCode: 'Kode',
+      switch: 'Klik på en kode for at skifte til det sprog.',
     },
     credits: {
       heading: 'Tak til',

@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer jest gotowy.',
     history: 'Resizer – historia',
     pages: 'Resizer – strony',
     settings: 'Resizer – ustawienia',
     help: 'Resizer – pomoc',
+  },
+  ready: {
+    body: 'Resizer {version} jest gotowy.',
+    hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
   },
   menu: {
     selected: 'Zaznaczone',
@@ -73,6 +76,7 @@ export default {
     help: 'Pomoc',
     resetSettings: 'Przywróć ustawienia',
     rebuild: 'Odbuduj materiały',
+    hideReady: 'Ukryj przy wczytaniu',
   },
   queries: {
     width: 'Szerokość',
@@ -104,6 +108,7 @@ export default {
     keepTokenSize: 'Zachowaj rozmiar żetonów przy skalowaniu',
     scaleStrokes: 'Skaluj grubość linii rysunków',
     deleteCalibrationBox: 'Usuń ramkę kalibracji',
+    showReadyMessage: 'Pokazuj komunikat gotowości przy wczytaniu',
   },
   history: {
     change: 'Zmiana',
@@ -123,7 +128,6 @@ export default {
     welcome: 'Zaznacz coś i otwórz menu, aby zmienić rozmiar, albo przeskaluj całą stronę.',
     upgraded:
       'Zaktualizowano z Resizer 0.0.9. Twoje polecenie {command} i stare polecenia nadal działają.',
-    readyHint: 'Wpisz {command}, aby otworzyć menu, lub otwórz materiał Resizer - Command Deck.',
     zoomed: 'Przeskalowano {page} ×{factor}: przesunięto razem z nią obiektów: {objects}.',
     zoomedPages:
       'Przeskalowano strony ({count}) ×{factor} ({page}): przesunięto razem z nimi obiektów: {objects}.',
@@ -302,6 +306,8 @@ export default {
         keepTokenSize: 'Skalowanie przesuwa żetony, ale zachowuje ich rozmiar.',
         scaleStrokes: 'Skalowanie zmienia grubość linii rysunków (ściany zachowują swoją).',
         deleteCalibrationBox: 'Kalibracja usuwa zmierzoną ramkę.',
+        showReadyMessage:
+          'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
       },
     },
     api: {
@@ -343,6 +349,7 @@ export default {
       colLanguage: 'Język',
       colNative: 'Nazwa rodzima',
       colCode: 'Kod',
+      switch: 'Kliknij kod, aby przełączyć na ten język.',
     },
     credits: {
       heading: 'Autorzy',

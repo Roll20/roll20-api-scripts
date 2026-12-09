@@ -1,15 +1,13 @@
-import { whisper } from './chat.js';
 import { handleInput } from './commands.js';
 import { SCRIPT_LAST_UPDATED, SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
 import { onZoom } from './hooks.js';
-import { t } from './i18n.js';
 import { installHandouts } from './journals.js';
 import { describeEntry } from './menu.js';
 import { zoomPages } from './operations.js';
 import { onPageChange } from './pageguard.js';
-import { applyGlobalConfig, getCommand, getLang, getState, initialiseState } from './state.js';
+import { sendStartMessage } from './ready.js';
+import { applyGlobalConfig, getLang, getState, initialiseState } from './state.js';
 import { listHistory, undoLast } from './undo.js';
-import { escapeHtml } from './utils.js';
 
 let ready = false;
 
@@ -62,12 +60,13 @@ function publishApi() {
 }
 
 /**
- * Startup: load state, upgrade 0.0.9, write the handouts and greet the GM.
+ * Startup: load state, upgrade 0.0.9, write the handouts and greet the GM
+ * (first install only, unless the ready message is turned on).
  *
  * @returns {void}
  */
 function checkInstall() {
-  const { fresh, upgraded } = initialiseState();
+  const { upgraded } = initialiseState();
   applyGlobalConfig();
   ready = true;
   try {
@@ -78,20 +77,8 @@ function checkInstall() {
 
   log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
 
-  const lang = getLang();
-  const lines = [`<div><strong>${escapeHtml(t('titles.ready', lang))}</strong></div>`];
-  if (upgraded) {
-    lines.push(
-      `<div style="margin-top:3px">${escapeHtml(t('messages.upgraded', lang, { command: getCommand() }))}</div>`
-    );
-  } else if (fresh) {
-    lines.push(`<div style="margin-top:3px">${escapeHtml(t('messages.welcome', lang))}</div>`);
-  }
-  lines.push(
-    `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('messages.readyHint', lang, { command: getCommand() }))}</div>`
-  );
   getState().version = SCRIPT_VERSION;
-  whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
+  sendStartMessage(upgraded);
 }
 
 /**

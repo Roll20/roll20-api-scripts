@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer är redo.',
     history: 'Resizer-historik',
     pages: 'Resizer-sidor',
     settings: 'Resizer-inställningar',
     help: 'Resizer-hjälp',
+  },
+  ready: {
+    body: 'Resizer {version} är redo.',
+    hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
   },
   menu: {
     selected: 'Markerat',
@@ -73,6 +76,7 @@ export default {
     help: 'Hjälp',
     resetSettings: 'Återställ inställningar',
     rebuild: 'Bygg om informationsblad',
+    hideReady: 'Dölj vid laddning',
   },
   queries: {
     width: 'Bredd',
@@ -104,6 +108,7 @@ export default {
     keepTokenSize: 'Behåll pjäsernas storlek vid zoom',
     scaleStrokes: 'Skala linjebredd i teckningar',
     deleteCalibrationBox: 'Ta bort kalibreringsrektangeln',
+    showReadyMessage: 'Visa klar-meddelandet vid laddning',
   },
   history: {
     change: 'Ändring',
@@ -123,7 +128,6 @@ export default {
     welcome: 'Markera något och öppna menyn för att ändra storlek, eller zooma en hel sida.',
     upgraded:
       'Uppgraderat från Resizer 0.0.9. Ditt kommando {command} och de gamla kommandona fungerar fortfarande.',
-    readyHint: 'Skriv {command} för menyn, eller öppna informationsbladet Resizer - Command Deck.',
     zoomed: 'Zoomade {page} ×{factor}: {objects} objekt flyttades med.',
     zoomedPages: 'Zoomade {count} sidor ×{factor} ({page}): {objects} objekt flyttades med.',
     skipped: '{count} objekt kunde inte läsas och lämnades orörda.',
@@ -300,6 +304,8 @@ export default {
         keepTokenSize: 'Zoom flyttar pjäser men behåller deras storlek.',
         scaleStrokes: 'Zoom skalar linjebredden i teckningar (väggar behåller sin).',
         deleteCalibrationBox: 'Kalibrera tar bort rektangeln den mätte.',
+        showReadyMessage:
+          'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
       },
     },
     api: {
@@ -341,6 +347,7 @@ export default {
       colLanguage: 'Språk',
       colNative: 'Eget namn',
       colCode: 'Kod',
+      switch: 'Klicka på en kod för att byta till det språket.',
     },
     credits: {
       heading: 'Tack till',

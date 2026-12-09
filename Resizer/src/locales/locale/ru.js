@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer готов.',
     history: 'Resizer: история',
     pages: 'Resizer: страницы',
     settings: 'Resizer: настройки',
     help: 'Resizer: справка',
+  },
+  ready: {
+    body: 'Resizer {version} готов.',
+    hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
   },
   menu: {
     selected: 'Выбрано',
@@ -74,6 +77,7 @@ export default {
     help: 'Справка',
     resetSettings: 'Сбросить настройки',
     rebuild: 'Пересоздать раздатки',
+    hideReady: 'Скрыть при загрузке',
   },
   queries: {
     width: 'Ширина',
@@ -105,6 +109,7 @@ export default {
     keepTokenSize: 'Сохранять размер жетонов при масштабировании',
     scaleStrokes: 'Масштабировать толщину линий рисунков',
     deleteCalibrationBox: 'Удалять рамку калибровки',
+    showReadyMessage: 'Показывать сообщение о готовности при загрузке',
   },
   history: {
     change: 'Изменение',
@@ -125,7 +130,6 @@ export default {
       'Выберите что-нибудь и откройте меню, чтобы изменить размер, или масштабируйте всю страницу.',
     upgraded:
       'Обновлено с Resizer 0.0.9. Ваша команда {command} и старые команды по-прежнему работают.',
-    readyHint: 'Введите {command} для меню или откройте раздатку Resizer - Command Deck.',
     zoomed:
       'Страница {page} масштабирована ×{factor}; вместе с ней перемещено объектов: {objects}.',
     zoomedPages:
@@ -307,6 +311,8 @@ export default {
         keepTokenSize: 'Масштабирование перемещает жетоны, но сохраняет их размер.',
         scaleStrokes: 'Масштабирование меняет толщину линий рисунков (стены сохраняют свою).',
         deleteCalibrationBox: 'Калибровка удаляет рамку, по которой проводила измерение.',
+        showReadyMessage:
+          'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
       },
     },
     api: {
@@ -348,6 +354,7 @@ export default {
       colLanguage: 'Язык',
       colNative: 'Название на языке',
       colCode: 'Код',
+      switch: 'Нажмите на код, чтобы переключиться на этот язык.',
     },
     credits: {
       heading: 'Авторы',

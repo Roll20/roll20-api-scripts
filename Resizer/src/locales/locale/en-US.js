@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer is ready.',
     history: 'Resizer History',
     pages: 'Resizer Pages',
     settings: 'Resizer Settings',
     help: 'Resizer Help',
+  },
+  ready: {
+    body: 'Resizer {version} is ready.',
+    hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
   },
   menu: {
     selected: 'Selected',
@@ -73,6 +76,7 @@ export default {
     help: 'Help',
     resetSettings: 'Reset settings',
     rebuild: 'Rebuild handouts',
+    hideReady: 'Hide at load',
   },
   queries: {
     width: 'Width',
@@ -104,6 +108,7 @@ export default {
     keepTokenSize: 'Keep token size when zooming',
     scaleStrokes: 'Scale drawing line widths',
     deleteCalibrationBox: 'Delete the calibration box',
+    showReadyMessage: 'Show the ready message at load',
   },
   history: {
     change: 'Change',
@@ -123,7 +128,6 @@ export default {
     welcome: 'Select something and open the menu to resize it, or zoom a whole page.',
     upgraded:
       'Upgraded from Resizer 0.0.9. Your command {command} and the old commands still work.',
-    readyHint: 'Type {command} for the menu, or open the Resizer - Command Deck handout.',
     zoomed: 'Zoomed {page} ×{factor}: {objects} objects moved with it.',
     zoomedPages: 'Zoomed {count} pages ×{factor} ({page}): {objects} objects moved with them.',
     skipped: '{count} objects could not be read and were left alone.',
@@ -299,6 +303,8 @@ export default {
         keepTokenSize: 'Zoom moves tokens but keeps their size.',
         scaleStrokes: 'Zoom scales the line width of drawings (walls keep theirs).',
         deleteCalibrationBox: 'Calibrate deletes the box it measured.',
+        showReadyMessage:
+          'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
       },
     },
     api: {
@@ -340,6 +346,7 @@ export default {
       colLanguage: 'Language',
       colNative: 'Native name',
       colCode: 'Code',
+      switch: 'Click a code to switch to that language.',
     },
     credits: {
       heading: 'Credits',

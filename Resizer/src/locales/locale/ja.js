@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer の準備ができました。',
     history: 'Resizer 履歴',
     pages: 'Resizer ページ',
     settings: 'Resizer 設定',
     help: 'Resizer ヘルプ',
+  },
+  ready: {
+    body: 'Resizer {version} の準備ができました。',
+    hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
   },
   menu: {
     selected: '選択中',
@@ -74,6 +77,7 @@ export default {
     help: 'ヘルプ',
     resetSettings: '設定をリセット',
     rebuild: 'ハンドアウトを作り直す',
+    hideReady: '読み込み時に隠す',
   },
   queries: {
     width: '幅',
@@ -105,6 +109,7 @@ export default {
     keepTokenSize: 'ズーム時にトークンのサイズを保つ',
     scaleStrokes: '描画の線の太さも拡大縮小する',
     deleteCalibrationBox: 'キャリブレーション用のボックスを削除する',
+    showReadyMessage: '読み込み時に準備完了メッセージを表示',
   },
   history: {
     change: '変更',
@@ -125,8 +130,6 @@ export default {
       '何かを選択してメニューを開くとサイズを変更できます。ページ全体をズームすることもできます。',
     upgraded:
       'Resizer 0.0.9 からアップグレードしました。コマンド {command} と以前のコマンドは引き続き使えます。',
-    readyHint:
-      '{command} と入力してメニューを開くか、「Resizer - Command Deck」ハンドアウトを開いてください。',
     zoomed: '{page} を ×{factor} でズームしました。{objects} 個のオブジェクトも一緒に動きました。',
     zoomedPages:
       '{count} ページを ×{factor} でズームしました（{page}）。{objects} 個のオブジェクトも一緒に動きました。',
@@ -310,6 +313,8 @@ export default {
         keepTokenSize: 'ズームでトークンを移動しますが、サイズは保ちます。',
         scaleStrokes: 'ズームで描画の線の太さも拡大縮小します（壁の太さは変わりません）。',
         deleteCalibrationBox: 'キャリブレーション後、測定に使ったボックスを削除します。',
+        showReadyMessage:
+          'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
       },
     },
     api: {
@@ -351,6 +356,7 @@ export default {
       colLanguage: '言語',
       colNative: '現地語での名前',
       colCode: 'コード',
+      switch: 'コードをクリックするとその言語に切り替わります。',
     },
     credits: {
       heading: 'クレジット',

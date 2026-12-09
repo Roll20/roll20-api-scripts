@@ -370,6 +370,7 @@ export function showSettings(playerId) {
     buildRow(tr('settings.keepTokenSize'), toggle('keepTokenSize')),
     buildRow(tr('settings.scaleStrokes'), toggle('scaleStrokes')),
     buildRow(tr('settings.deleteCalibrationBox'), toggle('deleteCalibrationBox')),
+    buildRow(tr('settings.showReadyMessage'), toggle('showReadyMessage')),
     buildDivider(),
     `<div>${[
       buildSecondaryButton(tr('buttons.resetSettings'), `${cmd} reset --settings`),

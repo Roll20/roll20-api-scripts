@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'El Resizer està a punt.',
     history: 'Historial del Resizer',
     pages: 'Pàgines del Resizer',
     settings: 'Configuració del Resizer',
     help: 'Ajuda del Resizer',
+  },
+  ready: {
+    body: 'Resizer {version} està a punt.',
+    hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
   },
   menu: {
     selected: 'Seleccionat',
@@ -73,6 +76,7 @@ export default {
     help: 'Ajuda',
     resetSettings: 'Restableix la configuració',
     rebuild: 'Refés els documents',
+    hideReady: 'Amaga en carregar',
   },
   queries: {
     width: 'Amplada',
@@ -104,6 +108,7 @@ export default {
     keepTokenSize: 'Mantén la mida de les fitxes en fer zoom',
     scaleStrokes: 'Escala el gruix de les línies dels dibuixos',
     deleteCalibrationBox: 'Esborra la caixa de calibratge',
+    showReadyMessage: 'Mostra el missatge de preparat en carregar',
   },
   history: {
     change: 'Canvi',
@@ -123,7 +128,6 @@ export default {
     welcome: 'Selecciona alguna cosa i obre el menú per redimensionar-la, o fes zoom a una pàgina.',
     upgraded:
       'Actualitzat des del Resizer 0.0.9. La teva ordre {command} i les ordres antigues continuen funcionant.',
-    readyHint: 'Escriu {command} per obrir el menú, o obre el document Resizer - Command Deck.',
     zoomed: 'Zoom a {page} ×{factor}: {objects} objectes s’hi han mogut.',
     zoomedPages: 'Zoom a {count} pàgines ×{factor} ({page}): {objects} objectes s’hi han mogut.',
     skipped: 'No s’han pogut llegir {count} objectes i s’han deixat com estaven.',
@@ -305,6 +309,8 @@ export default {
         scaleStrokes:
           'El zoom escala el gruix de les línies dels dibuixos (les parets mantenen el seu).',
         deleteCalibrationBox: 'Calibra esborra la caixa que ha mesurat.',
+        showReadyMessage:
+          "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
       },
     },
     api: {
@@ -346,6 +352,7 @@ export default {
       colLanguage: 'Idioma',
       colNative: 'Nom original',
       colCode: 'Codi',
+      switch: 'Fes clic en un codi per canviar a aquella llengua.',
     },
     credits: {
       heading: 'Crèdits',

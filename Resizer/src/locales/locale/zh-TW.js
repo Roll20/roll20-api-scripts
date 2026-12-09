@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer 已準備就緒。',
     history: 'Resizer 紀錄',
     pages: 'Resizer 頁面',
     settings: 'Resizer 設定',
     help: 'Resizer 說明',
+  },
+  ready: {
+    body: 'Resizer {version} 已就緒。',
+    hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
   },
   menu: {
     selected: '已選取',
@@ -72,6 +75,7 @@ export default {
     help: '說明',
     resetSettings: '重設設定',
     rebuild: '重建講義',
+    hideReady: '載入時隱藏',
   },
   queries: {
     width: '寬度',
@@ -103,6 +107,7 @@ export default {
     keepTokenSize: '縮放時保持標記大小',
     scaleStrokes: '縮放繪圖的線條寬度',
     deleteCalibrationBox: '刪除校準方框',
+    showReadyMessage: '載入時顯示就緒訊息',
   },
   history: {
     change: '變更',
@@ -121,7 +126,6 @@ export default {
   messages: {
     welcome: '選取東西後開啟選單即可調整大小，也可以縮放整個頁面。',
     upgraded: '已從 Resizer 0.0.9 升級。你的指令 {command} 和舊指令仍然可以使用。',
-    readyHint: '輸入 {command} 開啟選單，或開啟「Resizer - Command Deck」講義。',
     zoomed: '已將 {page} 縮放 ×{factor}：{objects} 個物件跟著移動。',
     zoomedPages: '已將 {count} 個頁面縮放 ×{factor}（{page}）：{objects} 個物件跟著移動。',
     skipped: '有 {count} 個物件無法讀取，已保持不變。',
@@ -295,6 +299,7 @@ export default {
         keepTokenSize: '縮放時移動標記，但保持其大小。',
         scaleStrokes: '縮放時一併縮放繪圖的線條寬度（牆壁保持原寬度）。',
         deleteCalibrationBox: '校準後刪除用來測量的方框。',
+        showReadyMessage: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
       },
     },
     api: {
@@ -335,6 +340,7 @@ export default {
       colLanguage: '語言',
       colNative: '原文名稱',
       colCode: '代碼',
+      switch: '點選代碼即可切換到該語言。',
     },
     credits: {
       heading: '致謝',

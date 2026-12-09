@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer ist bereit.',
     history: 'Resizer-Verlauf',
     pages: 'Resizer-Seiten',
     settings: 'Resizer-Einstellungen',
     help: 'Resizer-Hilfe',
+  },
+  ready: {
+    body: 'Resizer {version} ist bereit.',
+    hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
   },
   menu: {
     selected: 'Ausgewählt',
@@ -74,6 +77,7 @@ export default {
     help: 'Hilfe',
     resetSettings: 'Einstellungen zurücksetzen',
     rebuild: 'Handouts neu erstellen',
+    hideReady: 'Beim Laden ausblenden',
   },
   queries: {
     width: 'Breite',
@@ -105,6 +109,7 @@ export default {
     keepTokenSize: 'Tokengröße beim Zoomen beibehalten',
     scaleStrokes: 'Linienstärke von Zeichnungen skalieren',
     deleteCalibrationBox: 'Kalibrierungsrahmen löschen',
+    showReadyMessage: 'Bereit-Meldung beim Laden zeigen',
   },
   history: {
     change: 'Änderung',
@@ -125,7 +130,6 @@ export default {
       'Wähle etwas aus und öffne das Menü, um die Größe zu ändern, oder zoome eine ganze Seite.',
     upgraded:
       'Aktualisiert von Resizer 0.0.9. Dein Befehl {command} und die alten Befehle funktionieren weiterhin.',
-    readyHint: 'Tippe {command} für das Menü oder öffne das Handout Resizer - Command Deck.',
     zoomed: '{page} ×{factor} gezoomt: {objects} Objekte wurden mitbewegt.',
     zoomedPages: '{count} Seiten ×{factor} gezoomt ({page}): {objects} Objekte wurden mitbewegt.',
     skipped: '{count} Objekte konnten nicht gelesen werden und blieben unverändert.',
@@ -308,6 +312,8 @@ export default {
         keepTokenSize: 'Zoom bewegt Token, behält aber ihre Größe.',
         scaleStrokes: 'Zoom skaliert die Linienstärke von Zeichnungen (Wände behalten ihre).',
         deleteCalibrationBox: 'Kalibrieren löscht den gemessenen Rahmen.',
+        showReadyMessage:
+          'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
       },
     },
     api: {
@@ -349,6 +355,7 @@ export default {
       colLanguage: 'Sprache',
       colNative: 'Eigenname',
       colCode: 'Code',
+      switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
     },
     credits: {
       heading: 'Danksagung',

@@ -8,9 +8,15 @@ import {
   SCHEMA_VERSION,
   SCRIPT_VERSION,
   STATE_KEY,
+  USEROPTION_KEYS,
 } from './constants.js';
 import { getLocale } from './i18n.js';
 import { isRecord, parseBoolean, toText } from './utils.js';
+
+// Settings that are on or off.
+const BOOLEAN_SETTINGS = Object.keys(DEFAULT_SETTINGS).filter(
+  (key) => typeof DEFAULT_SETTINGS[key] === 'boolean'
+);
 
 /**
  * Returns a fresh, empty state.
@@ -26,7 +32,8 @@ export function createDefaultState() {
     undo: [],
     // Page IDs ticked in the page picker.
     picked: [],
-    notices: { useroptions: {}, upgradedFrom: null },
+    // installed: the welcome card has been shown (see ready.js).
+    notices: { useroptions: {}, upgradedFrom: null, installed: false },
   };
 }
 
@@ -67,7 +74,7 @@ export function migrateState(raw) {
   const settings = { ...base.settings, ...(isRecord(raw.settings) ? raw.settings : {}) };
   settings.command = cleanCommandName(settings.command) || DEFAULT_COMMAND_NAME;
   settings.language = getLocale(settings.language);
-  for (const key of ['keepTokenSize', 'scaleStrokes', 'deleteCalibrationBox']) {
+  for (const key of BOOLEAN_SETTINGS) {
     settings[key] = typeof settings[key] === 'boolean' ? settings[key] : DEFAULT_SETTINGS[key];
   }
   const clean = {
@@ -164,7 +171,7 @@ export function setSetting(key, value) {
     s.command = name;
     return true;
   }
-  if (key in DEFAULT_SETTINGS && typeof DEFAULT_SETTINGS[key] === 'boolean') {
+  if (BOOLEAN_SETTINGS.includes(key)) {
     const b = parseBoolean(value);
     if (b === null) {
       return false;
@@ -185,6 +192,18 @@ export function resetSettings() {
 }
 
 /**
+ * Reads a One-Click useroption. Roll20 sends an unticked checkbox as an empty
+ * string, which means off.
+ *
+ * @param {string} key Setting name.
+ * @param {*} raw Value from globalconfig.
+ * @returns {*} Value for setSetting.
+ */
+function useroptionValue(key, raw) {
+  return BOOLEAN_SETTINGS.includes(key) && toText(raw) === '' ? false : raw;
+}
+
+/**
  * Applies the One-Click useroptions when the GM has changed them.
  *
  * @returns {void}
@@ -202,9 +221,9 @@ export function applyGlobalConfig() {
   // useroptions only change when the GM edits them, so remember what was last
   // applied; otherwise chat changes would be overwritten on every restart.
   const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
-  for (const key of ['language']) {
+  for (const key of USEROPTION_KEYS) {
     if (key in options && options[key] !== applied[key]) {
-      setSetting(key, options[key]);
+      setSetting(key, useroptionValue(key, options[key]));
       applied[key] = options[key];
     }
   }

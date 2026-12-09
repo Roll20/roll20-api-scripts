@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer est prêt.',
     history: 'Historique de Resizer',
     pages: 'Pages de Resizer',
     settings: 'Réglages de Resizer',
     help: 'Aide de Resizer',
+  },
+  ready: {
+    body: 'Resizer {version} est prêt.',
+    hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
   },
   menu: {
     selected: 'Sélection',
@@ -74,6 +77,7 @@ export default {
     help: 'Aide',
     resetSettings: 'Réinitialiser les réglages',
     rebuild: 'Recréer les documents',
+    hideReady: 'Masquer au chargement',
   },
   queries: {
     width: 'Largeur',
@@ -105,6 +109,7 @@ export default {
     keepTokenSize: 'Garder la taille des jetons lors du zoom',
     scaleStrokes: 'Mettre à l’échelle l’épaisseur des traits',
     deleteCalibrationBox: 'Supprimer le cadre de calibrage',
+    showReadyMessage: 'Afficher le message « prêt » au chargement',
   },
   history: {
     change: 'Modification',
@@ -125,7 +130,6 @@ export default {
       'Sélectionnez quelque chose et ouvrez le menu pour le redimensionner, ou zoomez toute une page.',
     upgraded:
       'Mise à jour depuis Resizer 0.0.9. Votre commande {command} et les anciennes commandes fonctionnent toujours.',
-    readyHint: 'Tapez {command} pour le menu, ou ouvrez le document Resizer - Command Deck.',
     zoomed: 'Zoom de {page} ×{factor} : {objects} objets ont suivi.',
     zoomedPages: 'Zoom de {count} pages ×{factor} ({page}) : {objects} objets ont suivi.',
     skipped: '{count} objets n’ont pas pu être lus et ont été laissés tels quels.',
@@ -308,6 +312,8 @@ export default {
         keepTokenSize: 'Le zoom déplace les jetons mais garde leur taille.',
         scaleStrokes: 'Le zoom met à l’échelle l’épaisseur des traits (les murs gardent la leur).',
         deleteCalibrationBox: 'Calibrer supprime le cadre mesuré.',
+        showReadyMessage:
+          "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l'API.",
       },
     },
     api: {
@@ -349,6 +355,7 @@ export default {
       colLanguage: 'Langue',
       colNative: 'Nom d’origine',
       colCode: 'Code',
+      switch: 'Cliquez sur un code pour passer à cette langue.',
     },
     credits: {
       heading: 'Crédits',

@@ -1,10 +1,13 @@
 export default {
   titles: {
-    ready: 'Resizer готовий.',
     history: 'Resizer: історія',
     pages: 'Resizer: сторінки',
     settings: 'Resizer: налаштування',
     help: 'Resizer: довідка',
+  },
+  ready: {
+    body: 'Resizer {version} готовий.',
+    hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
   },
   menu: {
     selected: 'Вибрано',
@@ -74,6 +77,7 @@ export default {
     help: 'Довідка',
     resetSettings: 'Скинути налаштування',
     rebuild: 'Перестворити роздатки',
+    hideReady: 'Сховати під час завантаження',
   },
   queries: {
     width: 'Ширина',
@@ -105,6 +109,7 @@ export default {
     keepTokenSize: 'Зберігати розмір жетонів під час масштабування',
     scaleStrokes: 'Масштабувати товщину ліній малюнків',
     deleteCalibrationBox: 'Видаляти рамку калібрування',
+    showReadyMessage: 'Показувати повідомлення про готовність під час завантаження',
   },
   history: {
     change: 'Зміна',
@@ -123,7 +128,6 @@ export default {
   messages: {
     welcome: 'Виберіть щось і відкрийте меню, щоб змінити розмір, або масштабуйте всю сторінку.',
     upgraded: 'Оновлено з Resizer 0.0.9. Ваша команда {command} і старі команди й надалі працюють.',
-    readyHint: 'Введіть {command} для меню або відкрийте роздатку Resizer - Command Deck.',
     zoomed: 'Сторінку {page} масштабовано ×{factor}; разом із нею переміщено об’єктів: {objects}.',
     zoomedPages:
       'Масштабовано сторінок: {count} ×{factor} ({page}); разом із ними переміщено об’єктів: {objects}.',
@@ -304,6 +308,8 @@ export default {
         keepTokenSize: 'Масштабування переміщує жетони, але зберігає їхній розмір.',
         scaleStrokes: 'Масштабування змінює товщину ліній малюнків (стіни зберігають свою).',
         deleteCalibrationBox: 'Калібрування видаляє рамку, за якою проводило вимірювання.',
+        showReadyMessage:
+          'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Налаштування.',
       },
     },
     api: {
@@ -345,6 +351,7 @@ export default {
       colLanguage: 'Мова',
       colNative: 'Назва мовою оригіналу',
       colCode: 'Код',
+      switch: 'Натисніть код, щоб перейти на цю мову.',
     },
     credits: {
       heading: 'Автори',
