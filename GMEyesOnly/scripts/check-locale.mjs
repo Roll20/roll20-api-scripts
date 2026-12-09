@@ -26,6 +26,90 @@ const codes = process.argv.slice(2).length
       .map((f) => f.replace(/\.js$/, ''))
       .filter((c) => c !== 'en-US');
 
+/**
+ * Checks one translated string against its English original.
+ *
+ * @param {string} a English text.
+ * @param {*} b Translated value.
+ * @param {string} where Key path.
+ * @param {string[]} problems Problems found so far (added to).
+ * @returns {void}
+ */
+function checkString(a, b, where, problems) {
+  if (typeof b !== 'string' || b.trim() === '') {
+    problems.push(`${where}: missing`);
+    return;
+  }
+  const want = tokens(a).join(' ');
+  const got = tokens(b).join(' ');
+  if (want !== got) {
+    problems.push(`${where}: placeholders ${want} became ${got}`);
+  }
+  if (where.startsWith('prompts.') && /[|,{}]/.test(b)) {
+    problems.push(`${where}: has | , { or } which break Roll20 queries`);
+  }
+}
+
+/**
+ * Checks a translated array against its English original.
+ *
+ * @param {Array} a English array.
+ * @param {*} b Translated value.
+ * @param {string} where Key path.
+ * @param {string[]} problems Problems found so far (added to).
+ * @returns {void}
+ */
+function checkArray(a, b, where, problems) {
+  if (!Array.isArray(b) || b.length !== a.length) {
+    problems.push(`${where}: needs an array of ${a.length}`);
+    return;
+  }
+  a.forEach((v, i) => walk(v, b[i], `${where}[${i}]`, problems));
+}
+
+/**
+ * Checks a translated object against its English original: every key, and
+ * no keys English does not have.
+ *
+ * @param {object} a English object.
+ * @param {*} b Translated value.
+ * @param {string} where Key path.
+ * @param {string[]} problems Problems found so far (added to).
+ * @returns {void}
+ */
+function checkObject(a, b, where, problems) {
+  if (!b || typeof b !== 'object') {
+    problems.push(`${where}: missing`);
+    return;
+  }
+  const join = (k) => (where ? where + '.' + k : k);
+  for (const k of Object.keys(a)) {
+    walk(a[k], b[k], join(k), problems);
+  }
+  for (const k of Object.keys(b).filter((key) => !(key in a))) {
+    problems.push(`${join(k)}: not in en-US`);
+  }
+}
+
+/**
+ * Checks a translated value of any kind against its English original.
+ *
+ * @param {*} a English value.
+ * @param {*} b Translated value.
+ * @param {string} where Key path.
+ * @param {string[]} problems Problems found so far (added to).
+ * @returns {void}
+ */
+function walk(a, b, where, problems) {
+  if (Array.isArray(a)) {
+    checkArray(a, b, where, problems);
+  } else if (a && typeof a === 'object') {
+    checkObject(a, b, where, problems);
+  } else {
+    checkString(a, b, where, problems);
+  }
+}
+
 let failed = 0;
 for (const code of codes) {
   const problems = [];
@@ -35,41 +119,8 @@ for (const code of codes) {
   } catch (err) {
     problems.push(`does not load: ${err.message}`);
   }
-  const walk = (a, b, where) => {
-    if (Array.isArray(a)) {
-      if (!Array.isArray(b) || b.length !== a.length) {
-        problems.push(`${where}: needs an array of ${a.length}`);
-        return;
-      }
-      a.forEach((v, i) => walk(v, b[i], `${where}[${i}]`));
-    } else if (a && typeof a === 'object') {
-      if (!b || typeof b !== 'object') {
-        problems.push(`${where}: missing`);
-        return;
-      }
-      for (const k of Object.keys(a)) {
-        walk(a[k], b[k], where ? `${where}.${k}` : k);
-      }
-      for (const k of Object.keys(b)) {
-        if (!(k in a)) {
-          problems.push(`${where ? `${where}.` : ''}${k}: not in en-US`);
-        }
-      }
-    } else if (typeof b !== 'string' || b.trim() === '') {
-      problems.push(`${where}: missing`);
-    } else {
-      if (tokens(a).join(' ') !== tokens(b).join(' ')) {
-        problems.push(
-          `${where}: placeholders ${tokens(a).join(' ')} became ${tokens(b).join(' ')}`
-        );
-      }
-      if (where.startsWith('prompts.') && /[|,{}]/.test(b)) {
-        problems.push(`${where}: has | , { or } which break Roll20 queries`);
-      }
-    }
-  };
   if (loc) {
-    walk(en, loc, '');
+    walk(en, loc, '', problems);
   }
   if (problems.length) {
     failed++;

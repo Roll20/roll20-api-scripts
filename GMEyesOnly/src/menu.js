@@ -237,8 +237,7 @@ export function sendKinds(playerId, spec, who) {
  */
 export function sendPick(playerId, spec, groupId, who) {
   const pack = specPack(spec);
-  const group = pack.groups.find((g) => g.id === groupId);
-  if (!group) {
+  if (!pack.groups.some((g) => g.id === groupId)) {
     return false;
   }
   const rolls = groupRolls(pack, groupId, specCharId(spec)).filter(
@@ -311,6 +310,9 @@ export function sendSettingsMenu() {
   const config = getConfig();
   const rows = SETTINGS.map(([key, kind]) => {
     const value = config[key];
+    const label = tr(`settings.${key}.label`);
+    // A Roll20 query asking for the new value: ?{Label|choices}.
+    const ask = (choices) => `${COMMAND} set ${key} ?{${queryText(label)}|${choices}}`;
     let control;
     if (kind === 'boolean') {
       control = buildSecondaryButton(
@@ -318,28 +320,18 @@ export function sendSettingsMenu() {
         `${COMMAND} set ${key} ${value ? 'off' : 'on'}`
       );
     } else if (kind === 'number') {
-      control = buildSecondaryButton(
-        String(value),
-        `${COMMAND} set ${key} ?{${queryText(tr(`settings.${key}.label`))}|${value}}`
-      );
+      control = buildSecondaryButton(String(value), ask(value));
     } else if (kind === 'locale') {
       const options = LOCALE_DEFINITIONS.map(
         (l) => `${queryText(l.nativeName || l.name)},${l.code}`
       ).join('|');
-      control = buildSecondaryButton(
-        value,
-        `${COMMAND} set ${key} ?{${queryText(tr(`settings.${key}.label`))}|${options}}`
-      );
+      control = buildSecondaryButton(value, ask(options));
     } else {
-      const options = kind
-        .map((o) => `${queryText(tr(`settings.${key}.options.${o}`))},${o}`)
-        .join('|');
-      control = buildSecondaryButton(
-        tr(`settings.${key}.options.${value}`),
-        `${COMMAND} set ${key} ?{${queryText(tr(`settings.${key}.label`))}|${options}}`
-      );
+      const optionLabel = (o) => tr(`settings.${key}.options.${o}`);
+      const options = kind.map((o) => `${queryText(optionLabel(o))},${o}`).join('|');
+      control = buildSecondaryButton(optionLabel(value), ask(options));
     }
-    return buildRow(tr(`settings.${key}.label`), control, true);
+    return buildRow(label, control, true);
   });
   whisper(null, tr('titles.settings'), [
     ...rows,

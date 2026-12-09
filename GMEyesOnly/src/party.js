@@ -15,6 +15,7 @@ import {
 import {
   COLOR_BORDER,
   COLOR_MUTED,
+  COLOR_TEXT,
   COMMAND,
   HANDOUT_PARTY_NAME,
   MODE_SECRET,
@@ -99,7 +100,8 @@ export function buildPartyHtml() {
         .map((c) => {
           const on = isTicked(c.id);
           const box = on ? '☑' : '☐';
-          return `<div style="margin:2px 0"><a href="${escapeHtml(`${COMMAND} party toggle ${c.id}`)}" style="text-decoration:none;color:inherit;font-size:1.05em">${box} ${escapeHtml(c.get('name'))}</a></div>`;
+          const toggle = escapeHtml(`${COMMAND} party toggle ${c.id}`);
+          return `<div style="margin:2px 0"><a href="${toggle}" style="text-decoration:none;color:${COLOR_TEXT};font-size:1.05em">${box} ${escapeHtml(c.get('name'))}</a></div>`;
         })
         .join('')
     : `<p style="${STYLE.p}">${escapeHtml(tr('party.none'))}</p>`;
@@ -132,11 +134,19 @@ export function buildPartyHtml() {
       return `<div style="${STYLE.section}">${escapeHtml(groupName(g.id))}</div><div>${buttons}</div>`;
     })
     .join('');
+  const tickButtons = [
+    ['all', 'all'],
+    ['none', 'none'],
+    ['playersPage', 'page'],
+  ]
+    .map(([key, how]) => handoutButton(tr('buttons.' + key), `${COMMAND} party ${how}`, true))
+    .join('');
+  const subtitle = `${SCRIPT_NAME} ${SCRIPT_VERSION}`;
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    ${handoutHeader(tr('party.title'), `${SCRIPT_NAME} ${SCRIPT_VERSION}`)}
+    ${handoutHeader(tr('party.title'), subtitle)}
     <p style="${STYLE.p}">${escapeHtml(tr('party.intro'))}</p>
     ${rows}
-    <div style="margin:6px 0">${handoutButton(tr('buttons.all'), `${COMMAND} party all`, true)}${handoutButton(tr('buttons.none'), `${COMMAND} party none`, true)}${handoutButton(tr('buttons.playersPage'), `${COMMAND} party page`, true)}</div>
+    <div style="margin:6px 0">${tickButtons}</div>
     <div style="${STYLE.section}">${escapeHtml(tr('party.mode'))}</div><div>${modeButtons}</div>
     <p style="${STYLE.desc}">${escapeHtml(tr('party.packNote', { pack: pack.label }))}</p>
     ${groups}
@@ -241,16 +251,25 @@ export function buildGroupBody(group, records, skipped = []) {
         ? `<img src="${escapeHtml(String(token.get('imgsrc') || '').replace(/(max|med|original)\./, 'thumb.'))}" style="width:22px;height:22px;vertical-align:middle;margin-right:4px">`
         : '';
       const outcome = outcomeText(r);
+      const reveal = buildSecondaryButton(tr('buttons.revealShort'), `${COMMAND} reveal ${r.id}`);
       return [
         `<tr style="border-bottom:1px solid ${COLOR_BORDER}">`,
         `<td style="padding:2px">${img}${escapeHtml(r.name)}</td>`,
         `<td style="padding:2px;text-align:center;font-weight:bold">${r.total ?? '—'}</td>`,
         `<td style="padding:2px;color:${r.colour || COLOR_MUTED}">${escapeHtml(outcome)}</td>`,
-        `<td style="padding:2px;text-align:right">${buildSecondaryButton(tr('buttons.revealShort'), `${COMMAND} reveal ${r.id}`)}</td>`,
+        `<td style="padding:2px;text-align:right">${reveal}</td>`,
         '</tr>',
       ].join('');
     })
     .join('');
+  const revealEach = buildButton(
+    tr('buttons.revealAllPlayers'),
+    `${COMMAND} reveal group ${group.id}`
+  );
+  const revealAll = buildSecondaryButton(
+    tr('buttons.revealAll'),
+    `${COMMAND} reveal group ${group.id} all`
+  );
   const passes = records.filter((r) => r.pass === true).length;
   const judged = records.some((r) => r.pass !== null);
   const lines = [
@@ -262,7 +281,7 @@ export function buildGroupBody(group, records, skipped = []) {
       ? `<div style="margin-top:3px">${escapeHtml(tr('group.passes', { passes, total: records.length }))}</div>`
       : '',
     skipped.length ? buildNote(tr('group.skipped', { names: skipped.join(', ') })) : '',
-    `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.revealAllPlayers'), `${COMMAND} reveal group ${group.id}`)}${buildSecondaryButton(tr('buttons.revealAll'), `${COMMAND} reveal group ${group.id} all`)}</div>`,
+    `<div style="text-align:center;margin-top:4px">${revealEach}${revealAll}</div>`,
   ];
   return lines.join('');
 }
@@ -282,10 +301,11 @@ export function revealGroup(groupId, toAll) {
   const records = group.rollIds.map((id) => getRoll(id)).filter(Boolean);
   if (toAll) {
     const body = records
-      .map(
-        (r) =>
-          `<div><strong>${escapeHtml(r.name)}</strong>: ${r.total ?? '—'}${getConfig().showDcOnReveal && outcomeText(r) ? ` · ${escapeHtml(outcomeText(r))}` : ''}</div>`
-      )
+      .map((r) => {
+        const outcome = getConfig().showDcOnReveal ? outcomeText(r) : '';
+        const outcomePart = outcome ? ' · ' + escapeHtml(outcome) : '';
+        return `<div><strong>${escapeHtml(r.name)}</strong>: ${r.total ?? '—'}${outcomePart}</div>`;
+      })
       .join('');
     const dc =
       getConfig().showDcOnReveal && group.dc !== null && group.dc !== undefined

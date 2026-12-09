@@ -63,7 +63,7 @@ export function buildHelpHtml(locale) {
   const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
   const raw = (key) => tRaw(`handout.${key}`, lang);
   const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
-  const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+  const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
   const commands = HELP_COMMANDS.map(([text, key]) => [
     code(`${COMMAND} ${text}`.trim()),
     escapeHtml(t(`help.${key}`, lang)),

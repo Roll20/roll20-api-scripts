@@ -1,7 +1,14 @@
 // The GM-only "Secret Rolls Log" handout: the newest rolls with who, what,
 // total, DC, outcome and whether they were revealed.
 
-import { COMMAND, HANDOUT_LOG_NAME, MODE_SUPER, SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
+import {
+  COLOR_ACCENT,
+  COMMAND,
+  HANDOUT_LOG_NAME,
+  MODE_SUPER,
+  SCRIPT_NAME,
+  SCRIPT_VERSION,
+} from './constants.js';
 import { outcomeText } from './cards.js';
 import { getDirectionStyle } from './i18n.js';
 import { STYLE, handoutButton, handoutHeader, table, upsertHandout } from './handouts.js';
@@ -19,10 +26,11 @@ let timer = null;
 export function buildLogHtml() {
   const config = getConfig();
   const rolls = recentRolls(config.logSize);
+  const superTag = ` <span style="color:${COLOR_ACCENT}">(${escapeHtml(tr('modes.ssrShort'))})</span>`;
   const rows = rolls.map((r) => [
     escapeHtml(new Date(r.at).toISOString().slice(5, 16).replace('T', ' ')),
     escapeHtml(r.name),
-    `${escapeHtml(r.label)}${r.secrecy === MODE_SUPER ? ` <span style="color:#c4a6ff">(${escapeHtml(tr('modes.ssrShort'))})</span>` : ''}`,
+    escapeHtml(r.label) + (r.secrecy === MODE_SUPER ? superTag : ''),
     `<strong>${r.total ?? '—'}</strong>`,
     r.dc === null || r.dc === undefined ? '' : String(r.dc),
     `<span style="color:${r.colour || 'inherit'}">${escapeHtml(outcomeText(r))}</span>`,

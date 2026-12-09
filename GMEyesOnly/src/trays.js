@@ -31,15 +31,21 @@ import { escapeHtml, queryText } from './utils.js';
 export function buildTrayHtml(mode) {
   const lang = getConfig().language;
   const flag = `--${mode}`;
-  const cell = (label, expr) =>
-    `<td style="${STYLE.tdCenter}"><a href="${escapeHtml(`${COMMAND} dice ${expr} ${flag}`)}" style="${STYLE.cell}">${escapeHtml(label)}</a></td>`;
-  const head = `<tr><th style="${STYLE.th}"></th>${TRAY_COUNTS.map((n) => `<th style="${STYLE.th};text-align:center">${n}</th>`).join('')}</tr>`;
-  const rows = TRAY_DICE.map(
-    (sides) =>
-      `<tr><th style="${STYLE.th}">D${sides}</th>${TRAY_COUNTS.map((n) => cell(`${n}d${sides}`, `${n}d${sides}`)).join('')}</tr>`
+  const cell = (label, expr) => {
+    const command = escapeHtml(`${COMMAND} dice ${expr} ${flag}`);
+    return `<td style="${STYLE.tdCenter}"><a href="${command}" style="${STYLE.cell}">${escapeHtml(label)}</a></td>`;
+  };
+  const countHeads = TRAY_COUNTS.map(
+    (n) => `<th style="${STYLE.th};text-align:center">${n}</th>`
   ).join('');
+  const head = `<tr><th style="${STYLE.th}"></th>${countHeads}</tr>`;
+  const rows = TRAY_DICE.map((sides) => {
+    const cells = TRAY_COUNTS.map((n) => cell(n + 'd' + sides, n + 'd' + sides)).join('');
+    return `<tr><th style="${STYLE.th}">D${sides}</th>${cells}</tr>`;
+  }).join('');
   const mod = queryText(tr('prompts.modifier'));
-  const extra = `<tr><th style="${STYLE.th}">D20</th>${cell(tr('tray.advantage'), '2d20kh1')}${cell(tr('tray.disadvantage'), '2d20kl1')}${cell(tr('tray.modifier'), `1d20+?{${mod}|0}`)}<td style="${STYLE.tdCenter}" colspan="3"></td></tr>`;
+  const modifierCell = cell(tr('tray.modifier'), '1d20+?{' + mod + '|0}');
+  const extra = `<tr><th style="${STYLE.th}">D20</th>${cell(tr('tray.advantage'), '2d20kh1')}${cell(tr('tray.disadvantage'), '2d20kl1')}${modifierCell}<td style="${STYLE.tdCenter}" colspan="3"></td></tr>`;
   const custom = handoutButton(
     tr('tray.custom'),
     `${COMMAND} dice ?{${queryText(tr('prompts.dice'))}|1d20} ${flag}`,

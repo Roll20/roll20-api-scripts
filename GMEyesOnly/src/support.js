@@ -65,11 +65,11 @@ export function noteSecretMessage(msg) {
  */
 export function startCheck(playerId) {
   const s = getState();
-  let macro = findObjs({ _type: 'macro', name: CHECK_MACRO_NAME })[0];
+  const macro = findObjs({ _type: 'macro', name: CHECK_MACRO_NAME })[0];
   if (macro) {
     macro.set({ action: CHECK_ACTION, visibleto: '' });
   } else {
-    macro = createObj('macro', {
+    createObj('macro', {
       _playerid: playerId,
       name: CHECK_MACRO_NAME,
       action: CHECK_ACTION,
@@ -79,11 +79,13 @@ export function startCheck(playerId) {
     s.check.madeMacro = true;
   }
   const button = `<a href="!&#13;#${CHECK_MACRO_NAME}" style="display:inline-block;background:#6a4fb3;color:#fff;border:1px solid #6a4fb3;padding:2px 7px;border-radius:3px;text-decoration:none;font-size:0.9em">${tr('buttons.checkNow')}</a>`;
+  const legacy = buildSecondaryButton(tr('buttons.legacy'), `${COMMAND} support no`);
+  const works = buildSecondaryButton(tr('buttons.works'), `${COMMAND} support yes`);
   whisper(null, tr('titles.check'), [
     `<div>${rich('check.intro')}</div>`,
     `<div style="text-align:center;margin:5px 0">${button}</div>`,
     `<div>${rich('check.legacyHint')}</div>`,
-    `<div style="text-align:center;margin:4px 0">${buildSecondaryButton(tr('buttons.legacy'), `${COMMAND} support no`)}${buildSecondaryButton(tr('buttons.works'), `${COMMAND} support yes`)}</div>`,
+    `<div style="text-align:center;margin:4px 0">${legacy}${works}</div>`,
     buildNote(tr('check.status', { status: statusText() })),
   ]);
 }
@@ -141,5 +143,6 @@ export function statusText() {
  * @returns {string} HTML.
  */
 export function supportLine() {
-  return `${rich('check.status', { status: statusText() })} ${buildButton(tr('buttons.check'), `${COMMAND} check`)}`;
+  const check = buildButton(tr('buttons.check'), `${COMMAND} check`);
+  return `${rich('check.status', { status: statusText() })} ${check}`;
 }

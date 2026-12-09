@@ -96,9 +96,17 @@ export function dyingTokens() {
  * @returns {void}
  */
 export function promptDeathSave(token, name) {
+  const secret = buildButton(
+    tr('buttons.deathSave'),
+    `${COMMAND} roll other death --ids ${token.id}`
+  );
+  const superSecret = buildButton(
+    tr('buttons.deathSaveSuper'),
+    `${COMMAND} roll other death --ssr --ids ${token.id}`
+  );
   whisper(null, tr('titles.deathSave'), [
     `<div>${rich('death.prompt', { name })}</div>`,
-    `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.deathSave'), `${COMMAND} roll other death --ids ${token.id}`)}${buildButton(tr('buttons.deathSaveSuper'), `${COMMAND} roll other death --ssr --ids ${token.id}`)}</div>`,
+    `<div style="text-align:center;margin-top:4px">${secret}${superSecret}</div>`,
   ]);
 }
 
