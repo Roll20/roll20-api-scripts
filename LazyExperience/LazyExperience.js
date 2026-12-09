@@ -5,7 +5,7 @@
  * Name: LazyExperience
  * Script: LazyExperience.js
  * Version: 1.2.0
- * Built: 2026-12-09T06:16:36.357Z
+ * Built: 2026-12-09T06:20:33.604Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const LazyExperienceMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T06:16:36.357Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T06:20:33.604Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -14286,10 +14286,8 @@ const LazyExperienceMod = (() => {
   function announceLevel(character, level) {
     const lang = getConfig().language;
     const profile = getProfile(character);
-    const name = escapeForChat(character.get('name'));
-    const lines = [
-      `<div>${t('levels.reached', lang, { name: `<strong>${name}</strong>`, level })}</div>`,
-    ];
+    const name = `<strong>${escapeForChat(character.get('name'))}</strong>`;
+    const lines = [`<div>${t('levels.reached', lang, { name, level })}</div>`];
     const hint = { sheetButton: 'levels.sheetButton', pf2: 'levels.pf2', spend: 'levels.spend' }[
       profile.levelUpHint
     ];
@@ -14748,9 +14746,8 @@ const LazyExperienceMod = (() => {
    */
   function announceInstant(award, split, results) {
     const lang = getConfig().language;
-    const lines = [
-      `<div>${t('instant.everyone', lang, { xp: `<strong>${formatNumber(split.perShare)}</strong>` })}</div>`,
-    ];
+    const xp = `<strong>${formatNumber(split.perShare)}</strong>`;
+    const lines = [`<div>${t('instant.everyone', lang, { xp })}</div>`];
     if (award.reason) {
       lines.push(buildNote(escapeForChat(award.reason)));
     }
@@ -14770,10 +14767,8 @@ const LazyExperienceMod = (() => {
    */
   function announceBonus(award, results) {
     const lang = getConfig().language;
-    const names = results.map((r) => escapeForChat(r.name)).join(', ');
-    const lines = [
-      `<div>${t('instant.bonus', lang, { names: `<strong>${names}</strong>`, xp: formatNumber(award.xp) })}</div>`,
-    ];
+    const names = `<strong>${results.map((r) => escapeForChat(r.name)).join(', ')}</strong>`;
+    const lines = [`<div>${t('instant.bonus', lang, { names, xp: formatNumber(award.xp) })}</div>`];
     if (award.reason) {
       lines.push(buildNote(escapeForChat(award.reason)));
     }
@@ -15049,22 +15044,34 @@ const LazyExperienceMod = (() => {
    */
   function promptGm(kill) {
     const lang = getConfig().language;
-    const name = escapeForChat(kill.name);
-    const lines = [];
+    const name = `<strong>${escapeForChat(kill.name)}</strong>`;
+    const xp = formatNumber(kill.xp);
+    const confirm = `${COMMAND} kill confirm ${kill.tokenId}`;
+    const xpPrompt = t('prompts.xp', lang);
+    const ignore = buildSecondaryButton(
+      t('buttons.ignore', lang),
+      `${COMMAND} kill ignore ${kill.tokenId}`
+    );
     if (kill.xp > 0) {
-      lines.push(
-        `<div>${t('kills.prompt', lang, { name: `<strong>${name}</strong>`, xp: `<strong>${formatNumber(kill.xp)}</strong>` })}</div>`
-      );
-      lines.push(
-        `<div style="margin-top:4px">${buildButton(t('buttons.addKill', lang, { xp: formatNumber(kill.xp) }), `${COMMAND} kill confirm ${kill.tokenId}`)}${buildSecondaryButton(t('buttons.otherXp', lang), `${COMMAND} kill confirm ${kill.tokenId} ?{${t('prompts.xp', lang)}|${kill.xp}}`)}${buildSecondaryButton(t('buttons.ignore', lang), `${COMMAND} kill ignore ${kill.tokenId}`)}</div>`
-      );
-    } else {
-      lines.push(`<div>${t('kills.noXp', lang, { name: `<strong>${name}</strong>` })}</div>`);
-      lines.push(
-        `<div style="margin-top:4px">${buildButton(t('buttons.otherXp', lang), `${COMMAND} kill confirm ${kill.tokenId} ?{${t('prompts.xp', lang)}}`)}${buildSecondaryButton(t('buttons.ignore', lang), `${COMMAND} kill ignore ${kill.tokenId}`)}</div>`
-      );
+      const text = t('kills.prompt', lang, { name, xp: `<strong>${xp}</strong>` });
+      const other = `${confirm} ?{${xpPrompt}|${kill.xp}}`;
+      whisper(null, t('titles.defeated', lang), [
+        `<div>${text}</div>`,
+        buildButtonGrid([
+          buildButton(t('buttons.addKill', lang, { xp }), confirm),
+          buildSecondaryButton(t('buttons.otherXp', lang), other),
+          ignore,
+        ]),
+      ]);
+      return;
     }
-    whisper(null, t('titles.defeated', lang), lines);
+    whisper(null, t('titles.defeated', lang), [
+      `<div>${t('kills.noXp', lang, { name })}</div>`,
+      buildButtonGrid([
+        buildButton(t('buttons.otherXp', lang), `${confirm} ?{${xpPrompt}}`),
+        ignore,
+      ]),
+    ]);
   }
 
   /**
@@ -16424,9 +16431,9 @@ const LazyExperienceMod = (() => {
     const outcomes = [];
     for (const token of tokens) {
       const result = await noticeDefeat(token, { xp, manual: true });
-      outcomes.push(
-        `${escapeForChat(toText(token.get('name')) || '?')}: ${escapeForChat(t(`kills.result.${result}`, lang))}`
-      );
+      const name = escapeForChat(toText(token.get('name')) || '?');
+      const outcome = escapeForChat(t('kills.result.' + result, lang));
+      outcomes.push(`${name}: ${outcome}`);
     }
     whisper(who, t('titles.defeated', lang), outcomes.map((o) => `<div>${o}</div>`).join(''));
     reshow(who, flags);

@@ -405,9 +405,8 @@ export function resetSession() {
  */
 function announceInstant(award, split, results) {
   const lang = getConfig().language;
-  const lines = [
-    `<div>${t('instant.everyone', lang, { xp: `<strong>${formatNumber(split.perShare)}</strong>` })}</div>`,
-  ];
+  const xp = `<strong>${formatNumber(split.perShare)}</strong>`;
+  const lines = [`<div>${t('instant.everyone', lang, { xp })}</div>`];
   if (award.reason) {
     lines.push(buildNote(escapeForChat(award.reason)));
   }
@@ -427,10 +426,8 @@ function announceInstant(award, split, results) {
  */
 function announceBonus(award, results) {
   const lang = getConfig().language;
-  const names = results.map((r) => escapeForChat(r.name)).join(', ');
-  const lines = [
-    `<div>${t('instant.bonus', lang, { names: `<strong>${names}</strong>`, xp: formatNumber(award.xp) })}</div>`,
-  ];
+  const names = `<strong>${results.map((r) => escapeForChat(r.name)).join(', ')}</strong>`;
+  const lines = [`<div>${t('instant.bonus', lang, { names, xp: formatNumber(award.xp) })}</div>`];
   if (award.reason) {
     lines.push(buildNote(escapeForChat(award.reason)));
   }

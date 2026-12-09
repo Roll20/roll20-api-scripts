@@ -881,9 +881,9 @@ async function handleKill(msg, who, args, flags) {
   const outcomes = [];
   for (const token of tokens) {
     const result = await noticeDefeat(token, { xp, manual: true });
-    outcomes.push(
-      `${escapeForChat(toText(token.get('name')) || '?')}: ${escapeForChat(t(`kills.result.${result}`, lang))}`
-    );
+    const name = escapeForChat(toText(token.get('name')) || '?');
+    const outcome = escapeForChat(t('kills.result.' + result, lang));
+    outcomes.push(`${name}: ${outcome}`);
   }
   whisper(who, t('titles.defeated', lang), outcomes.map((o) => `<div>${o}</div>`).join(''));
   reshow(who, flags);

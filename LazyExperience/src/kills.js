@@ -3,7 +3,7 @@
 // TokenMod, a marker going on, or DeathTracker 1.0 reporting a death. Each token
 // counts once per session.
 
-import { buildButton, buildSecondaryButton, whisper } from './chat.js';
+import { buildButton, buildButtonGrid, buildSecondaryButton, whisper } from './chat.js';
 import { COMMAND, RECENT_ATTR_MS, SCRIPT_NAME } from './constants.js';
 import { t } from './i18n.js';
 import { averagePartyLevel, controllingPlayers, isOnRoster } from './roster.js';
@@ -221,22 +221,31 @@ export async function noticeDefeat(token, { xp = null, manual = false } = {}) {
  */
 function promptGm(kill) {
   const lang = getConfig().language;
-  const name = escapeForChat(kill.name);
-  const lines = [];
+  const name = `<strong>${escapeForChat(kill.name)}</strong>`;
+  const xp = formatNumber(kill.xp);
+  const confirm = `${COMMAND} kill confirm ${kill.tokenId}`;
+  const xpPrompt = t('prompts.xp', lang);
+  const ignore = buildSecondaryButton(
+    t('buttons.ignore', lang),
+    `${COMMAND} kill ignore ${kill.tokenId}`
+  );
   if (kill.xp > 0) {
-    lines.push(
-      `<div>${t('kills.prompt', lang, { name: `<strong>${name}</strong>`, xp: `<strong>${formatNumber(kill.xp)}</strong>` })}</div>`
-    );
-    lines.push(
-      `<div style="margin-top:4px">${buildButton(t('buttons.addKill', lang, { xp: formatNumber(kill.xp) }), `${COMMAND} kill confirm ${kill.tokenId}`)}${buildSecondaryButton(t('buttons.otherXp', lang), `${COMMAND} kill confirm ${kill.tokenId} ?{${t('prompts.xp', lang)}|${kill.xp}}`)}${buildSecondaryButton(t('buttons.ignore', lang), `${COMMAND} kill ignore ${kill.tokenId}`)}</div>`
-    );
-  } else {
-    lines.push(`<div>${t('kills.noXp', lang, { name: `<strong>${name}</strong>` })}</div>`);
-    lines.push(
-      `<div style="margin-top:4px">${buildButton(t('buttons.otherXp', lang), `${COMMAND} kill confirm ${kill.tokenId} ?{${t('prompts.xp', lang)}}`)}${buildSecondaryButton(t('buttons.ignore', lang), `${COMMAND} kill ignore ${kill.tokenId}`)}</div>`
-    );
+    const text = t('kills.prompt', lang, { name, xp: `<strong>${xp}</strong>` });
+    const other = `${confirm} ?{${xpPrompt}|${kill.xp}}`;
+    whisper(null, t('titles.defeated', lang), [
+      `<div>${text}</div>`,
+      buildButtonGrid([
+        buildButton(t('buttons.addKill', lang, { xp }), confirm),
+        buildSecondaryButton(t('buttons.otherXp', lang), other),
+        ignore,
+      ]),
+    ]);
+    return;
   }
-  whisper(null, t('titles.defeated', lang), lines);
+  whisper(null, t('titles.defeated', lang), [
+    `<div>${t('kills.noXp', lang, { name })}</div>`,
+    buildButtonGrid([buildButton(t('buttons.otherXp', lang), `${confirm} ?{${xpPrompt}}`), ignore]),
+  ]);
 }
 
 /**

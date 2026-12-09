@@ -49,10 +49,8 @@ function notifyObservers(event) {
 export function announceLevel(character, level) {
   const lang = getConfig().language;
   const profile = getProfile(character);
-  const name = escapeForChat(character.get('name'));
-  const lines = [
-    `<div>${t('levels.reached', lang, { name: `<strong>${name}</strong>`, level })}</div>`,
-  ];
+  const name = `<strong>${escapeForChat(character.get('name'))}</strong>`;
+  const lines = [`<div>${t('levels.reached', lang, { name, level })}</div>`];
   const hint = { sheetButton: 'levels.sheetButton', pf2: 'levels.pf2', spend: 'levels.spend' }[
     profile.levelUpHint
   ];
