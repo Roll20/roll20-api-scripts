@@ -5,7 +5,7 @@
  * Name: GMEyesOnly
  * Script: GMEyesOnly.js
  * Version: 1.1.0
- * Built: 2026-12-09T04:11:09.359Z
+ * Built: 2026-12-09T04:14:44.320Z
  */
 const GMEyesOnlyMod = (() => {
   'use strict';
@@ -16423,8 +16423,8 @@ const GMEyesOnlyMod = (() => {
     if (!text || text.length > 80) {
       return null;
     }
-    const kinds = text.split(/(?=[+-])/).map(termKind);
-    if (kinds.includes(null) || !kinds.includes('dice')) {
+    const kinds = new Set(text.split(/(?=[+-])/).map(termKind));
+    if (kinds.has(null) || !kinds.has('dice')) {
       return null;
     }
     return text.replaceAll('df', 'dF');

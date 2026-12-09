@@ -70,8 +70,8 @@ export function cleanDiceExpression(raw) {
   if (!text || text.length > 80) {
     return null;
   }
-  const kinds = text.split(/(?=[+-])/).map(termKind);
-  if (kinds.includes(null) || !kinds.includes('dice')) {
+  const kinds = new Set(text.split(/(?=[+-])/).map(termKind));
+  if (kinds.has(null) || !kinds.has('dice')) {
     return null;
   }
   return text.replaceAll('df', 'dF');
