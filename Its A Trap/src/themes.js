@@ -454,7 +454,7 @@ export class D20TrapTheme extends TrapTheme {
     const e = new TrapEffect(trapToken).json;
     const [prop, ...params] = argv;
     if (prop === 'attack') {
-      e.attack = parseInt(params[0], 10);
+      e.attack = Number.parseInt(params[0], 10);
       e.save = undefined;
       e.saveDC = undefined;
     }
@@ -466,12 +466,12 @@ export class D20TrapTheme extends TrapTheme {
     }
     if (prop === 'save') {
       e.save = params[0] === 'none' ? undefined : params[0];
-      e.saveDC = parseInt(params[1], 10) || 0;
+      e.saveDC = Number.parseInt(params[1], 10) || 0;
       e.hideSave = params[2] === 'yes';
       e.attack = undefined;
     }
     if (prop === 'spotDC') {
-      e.spotDC = parseInt(params[0], 10);
+      e.spotDC = Number.parseInt(params[0], 10);
     }
     trapToken.set('gmnotes', JSON.stringify(e));
   }
@@ -619,7 +619,7 @@ export class D20TrapTheme4E extends D20TrapTheme {
     const e = new TrapEffect(trapToken).json;
     const [prop, ...params] = argv;
     if (prop === 'attack') {
-      const bonus = parseInt(params[0], 10);
+      const bonus = Number.parseInt(params[0], 10);
       if (!bonus && bonus !== 0) {
         e.attack = undefined;
         e.defense = undefined;
@@ -635,7 +635,7 @@ export class D20TrapTheme4E extends D20TrapTheme {
       e.missHalf = params[0] === 'yes';
     }
     if (prop === 'spotDC') {
-      e.spotDC = parseInt(params[0], 10);
+      e.spotDC = Number.parseInt(params[0], 10);
     }
     trapToken.set('gmnotes', JSON.stringify(e));
   }

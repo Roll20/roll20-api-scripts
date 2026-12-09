@@ -9,6 +9,20 @@ import { TrapEffect } from '../trapEffect.js';
 /* global CharSheetUtils, HtmlBuilder */
 
 /**
+ * Get the state for this script, creating it for the first time if
+ * necessary.
+ * @return The state.
+ */
+function getState() {
+  if (!state.itsatrapthemeburnbryte)
+    state.itsatrapthemeburnbryte = {
+      sheet: undefined,
+      trapSpotterAttempts: {},
+    };
+  return state.itsatrapthemeburnbryte;
+}
+
+/**
  * Installs the theme.
  *
  * @param {object} env It's a Trap!'s `on`, API and One-Click options.
@@ -22,20 +36,6 @@ export default function install({ on, ItsATrap, globalconfig }) {
     },
     custom: {},
   };
-
-  /**
-   * Get the state for this script, creating it for the first time if
-   * necessary.
-   * @return The state.
-   */
-  function getState() {
-    if (!state.itsatrapthemeburnbryte)
-      state.itsatrapthemeburnbryte = {
-        sheet: undefined,
-        trapSpotterAttempts: {},
-      };
-    return state.itsatrapthemeburnbryte;
-  }
 
   // Register the theme with ItsATrap.
   on('ready', () => {
@@ -137,12 +137,6 @@ export default function install({ on, ItsATrap, globalconfig }) {
        */
       getThemeProperties(trapToken) {
         let trapEffect = new TrapEffect(trapToken).json;
-
-        let LPAREN = '&#40;';
-        let RPAREN = '&#41;';
-
-        let LBRACE = '&#91;';
-        let RBRACE = '&#93;';
 
         return [
           {

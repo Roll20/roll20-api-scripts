@@ -24,6 +24,65 @@ import { TrapEffect } from '../trapEffect.js';
 /* global CharSheetUtils, HtmlBuilder */
 
 /**
+ * Returns this theme's state.
+ *
+ * @returns {object} State.
+ */
+function getState() {
+  if (!state.TrapTheme5EGeneric) {
+    state.TrapTheme5EGeneric = { sheet: undefined };
+  }
+  return state.TrapTheme5EGeneric;
+}
+
+/**
+ * Turns a sheet value into a number ("+3" → 3).
+ *
+ * @param {*} value Value.
+ * @returns {number|null} Number, or null when it is not one.
+ */
+function toNumber(value) {
+  const n = Number.parseFloat(String(value ?? '').replace(/^\+/, ''));
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Returns a trap's steps: its own, or ones made from 3.x settings.
+ *
+ * @param {object} json Trap settings.
+ * @returns {object[]} Steps.
+ */
+function stepsOf(json) {
+  if (Array.isArray(json.steps) && json.steps.length) {
+    return json.steps;
+  }
+  const otherwise = json.missHalf ? 'half' : 'none';
+  if (json.attack !== undefined && json.attack !== null && json.attack !== '') {
+    return [
+      {
+        check: 'attack',
+        bonus: Number(json.attack) || 0,
+        damage: json.damage || '',
+        otherwise,
+      },
+    ];
+  }
+  if (json.save && json.saveDC) {
+    return [
+      {
+        check: 'save',
+        ability: json.save,
+        dc: Number(json.saveDC),
+        damage: json.damage || '',
+        otherwise,
+        hide: !!json.hideSave,
+      },
+    ];
+  }
+  return [];
+}
+
+/**
  * Installs the theme.
  *
  * @param {object} env It's a Trap!'s `on`, API and One-Click options.
@@ -102,18 +161,6 @@ export default function install({ on, ItsATrap, globalconfig }) {
   const DICE_WORDS = ['floor', 'ceil', 'round', 'abs'];
 
   /**
-   * Returns this theme's state.
-   *
-   * @returns {object} State.
-   */
-  function getState() {
-    if (!state.TrapTheme5EGeneric) {
-      state.TrapTheme5EGeneric = { sheet: undefined };
-    }
-    return state.TrapTheme5EGeneric;
-  }
-
-  /**
    * Splits a damage text into dice and damage types: "2d6 acid + 1d6
    * necrotic", "2d6 acid, 1d6 necrotic" or a plain 3.x expression "2d6+3".
    * A "+" starts a new part only after a damage type.
@@ -156,16 +203,6 @@ export default function install({ on, ItsATrap, globalconfig }) {
   }
 
   /**
-   * Describes damage parts in words.
-   *
-   * @param {{dice: string, type: string|null}[]} parts Parts.
-   * @returns {string} Text.
-   */
-  function damageText(parts) {
-    return parts.map((p) => (p.type ? `${p.dice} ${p.type}` : p.dice)).join(' + ');
-  }
-
-  /**
    * Rolls a dice expression without showing it in chat.
    *
    * @param {string} expr Expression.
@@ -184,53 +221,6 @@ export default function install({ on, ItsATrap, globalconfig }) {
         }
       });
     });
-  }
-
-  /**
-   * Turns a sheet value into a number ("+3" → 3).
-   *
-   * @param {*} value Value.
-   * @returns {number|null} Number, or null when it is not one.
-   */
-  function toNumber(value) {
-    const n = parseFloat(String(value ?? '').replace(/^\+/, ''));
-    return Number.isFinite(n) ? n : null;
-  }
-
-  /**
-   * Returns a trap's steps: its own, or ones made from 3.x settings.
-   *
-   * @param {object} json Trap settings.
-   * @returns {object[]} Steps.
-   */
-  function stepsOf(json) {
-    if (Array.isArray(json.steps) && json.steps.length) {
-      return json.steps;
-    }
-    const otherwise = json.missHalf ? 'half' : 'none';
-    if (json.attack !== undefined && json.attack !== null && json.attack !== '') {
-      return [
-        {
-          check: 'attack',
-          bonus: Number(json.attack) || 0,
-          damage: json.damage || '',
-          otherwise,
-        },
-      ];
-    }
-    if (json.save && json.saveDC) {
-      return [
-        {
-          check: 'save',
-          ability: json.save,
-          dc: Number(json.saveDC),
-          damage: json.damage || '',
-          otherwise,
-          hide: !!json.hideSave,
-        },
-      ];
-    }
-    return [];
   }
 
   /**
@@ -711,7 +701,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
           const json = new TrapEffect(trapToken).json;
           const steps = stepsOf(json).map((s) => ({ ...s }));
           if (prop === 'removeStep') {
-            const n = parseInt(params[0], 10);
+            const n = Number.parseInt(params[0], 10);
             if (!(n >= 1 && n <= steps.length)) {
               throw new Error(`There is no step ${params[0]}.`);
             }
@@ -767,13 +757,13 @@ export default function install({ on, ItsATrap, globalconfig }) {
           otherwise: otherwise === 'half' ? 'half' : 'none',
         };
         if (check === 'attack') {
-          const bonus = parseInt(number, 10);
+          const bonus = Number.parseInt(number, 10);
           if (!Number.isFinite(bonus)) {
             throw new Error(`"${number}" is not an attack bonus.`);
           }
           step.bonus = bonus;
         } else if (check === 'save') {
-          const dc = parseInt(number, 10);
+          const dc = Number.parseInt(number, 10);
           if (!(dc > 0)) {
             throw new Error(`"${number}" is not a save DC.`);
           }

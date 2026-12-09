@@ -9,6 +9,19 @@ import { TrapEffect } from '../trapEffect.js';
 /* global CharSheetUtils, HtmlBuilder */
 
 /**
+ * Get the state for this script, creating it for the first time if
+ * necessary.
+ * @return The state.
+ */
+function getState() {
+  if (!state.TrapThemeDnD3_5)
+    state.TrapThemeDnD3_5 = {
+      sheet: undefined,
+    };
+  return state.TrapThemeDnD3_5;
+}
+
+/**
  * Installs the theme.
  *
  * @param {object} env It's a Trap!'s `on`, API and One-Click options.
@@ -16,7 +29,6 @@ import { TrapEffect } from '../trapEffect.js';
  */
 export default function install({ on, ItsATrap, globalconfig }) {
   // The name used by this script to send alerts to the GM in the chat.
-  const CHAT_NAME = 'ItsATrap-DnD-3.5';
 
   const SHEET_ATTRS = {
     DianaP: {
@@ -45,19 +57,6 @@ export default function install({ on, ItsATrap, globalconfig }) {
     },
     custom: {},
   };
-
-  /**
-   * Get the state for this script, creating it for the first time if
-   * necessary.
-   * @return The state.
-   */
-  function getState() {
-    if (!state.TrapThemeDnD3_5)
-      state.TrapThemeDnD3_5 = {
-        sheet: undefined,
-      };
-    return state.TrapThemeDnD3_5;
-  }
 
   // Register the theme with ItsATrap.
   on('ready', () => {
@@ -376,13 +375,10 @@ export default function install({ on, ItsATrap, globalconfig }) {
         }
 
         // Modify the saving throw types.
-        let save = _.find(result, (item) => {
-          if (item.id === 'save') {
-            item.properties[0].options = ['none', 'fort', 'ref', 'will'];
-            return true;
-          }
-          return false;
-        });
+        const saveItem = result.find((item) => item.id === 'save');
+        if (saveItem) {
+          saveItem.properties[0].options = ['none', 'fort', 'ref', 'will'];
+        }
 
         // Rename the default passive detection property to "Spot".
         _.find(result, (item) => {
@@ -541,7 +537,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
 
         // Parse both the attack bonus and the attack type from the 'attack' property.
         if (prop === 'attack') {
-          let atkBonus = parseInt(params[0]);
+          let atkBonus = Number.parseInt(params[0]);
           let atkVs = params[1];
 
           if (!atkBonus && atkBonus !== 0) {

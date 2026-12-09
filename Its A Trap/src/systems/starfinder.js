@@ -9,6 +9,20 @@ import { TrapEffect } from '../trapEffect.js';
 /* global CharSheetUtils, HtmlBuilder */
 
 /**
+ * Get the state for this script, creating it for the first time if
+ * necessary.
+ * @return The state.
+ */
+function getState() {
+  if (!state.itsatrapthemestarfinder)
+    state.itsatrapthemestarfinder = {
+      sheet: undefined,
+      trapSpotterAttempts: {},
+    };
+  return state.itsatrapthemestarfinder;
+}
+
+/**
  * Installs the theme.
  *
  * @param {object} env It's a Trap!'s `on`, API and One-Click options.
@@ -41,20 +55,6 @@ export default function install({ on, ItsATrap, globalconfig }) {
     },
     custom: {},
   };
-
-  /**
-   * Get the state for this script, creating it for the first time if
-   * necessary.
-   * @return The state.
-   */
-  function getState() {
-    if (!state.itsatrapthemestarfinder)
-      state.itsatrapthemestarfinder = {
-        sheet: undefined,
-        trapSpotterAttempts: {},
-      };
-    return state.itsatrapthemestarfinder;
-  }
 
   // Register the theme with ItsATrap.
   on('ready', () => {
@@ -650,7 +650,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
 
         // Parse both the attack bonus and the attack type from the 'attack' property.
         if (prop === 'attack') {
-          let atkBonus = parseInt(params[0]);
+          let atkBonus = Number.parseInt(params[0]);
           let atkVs = params[1];
 
           if (!atkBonus && atkBonus !== 0) {

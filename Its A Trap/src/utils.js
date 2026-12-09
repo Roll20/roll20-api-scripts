@@ -111,7 +111,9 @@ export function decodeEntities(text) {
   return String(text ?? '').replaceAll(/&(#x[0-9a-f]+|#\d+|[a-z]+\d*);/gi, (match, code) => {
     if (code[0] === '#') {
       const n =
-        code[1] === 'x' || code[1] === 'X' ? parseInt(code.slice(2), 16) : Number(code.slice(1));
+        code[1] === 'x' || code[1] === 'X'
+          ? Number.parseInt(code.slice(2), 16)
+          : Number(code.slice(1));
       return Number.isFinite(n) ? String.fromCodePoint(n) : match;
     }
     return NAMED_ENTITIES[code.toLowerCase()] ?? match;

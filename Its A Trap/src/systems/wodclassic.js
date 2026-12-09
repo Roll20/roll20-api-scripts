@@ -151,12 +151,6 @@ export default function install({ on, ItsATrap, globalconfig }) {
       getThemeProperties(trapToken) {
         let trapEffect = new TrapEffect(trapToken).json;
 
-        let LPAREN = '&#40;';
-        let RPAREN = '&#41;';
-
-        let LBRACE = '&#91;';
-        let RBRACE = '&#93;';
-
         return [
           {
             id: 'attack',

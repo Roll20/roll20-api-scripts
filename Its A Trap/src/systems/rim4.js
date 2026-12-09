@@ -9,6 +9,80 @@ import { TrapEffect } from '../trapEffect.js';
 /* global CharSheetUtils, HtmlBuilder */
 
 /**
+ * Gets the passive perception for a character. It is assumed that
+ * Perception is the 12th skill in the character's skill list.
+ * @param  {Character}   character
+ */
+function getPassivePerception(character) {
+  let mind = Number.parseInt(
+    findObjs({
+      _type: 'attribute',
+      _characterid: character.get('_id'),
+      name: 'mind',
+    })[0].get('current')
+  );
+
+  let skill = RiM4Dice.getSkill(character, 'perception');
+  let result = 4 + mind;
+  if (skill) {
+    if (skill.trained) result += 3;
+    if (skill.improved) result += 2;
+    if (skill.greater) result += 1;
+    result += (skill.misc || 0) + (skill.advDis || 0);
+  }
+  return result;
+}
+
+/**
+ * Produces HTML for a faked inline roll result.
+ * @param  {int} result
+ * @param  {string} tooltip
+ * @return {HtmlBuilder}
+ */
+function htmlRollResult(result, tooltip) {
+  return new HtmlBuilder('span.rollResult', result.total, {
+    title: tooltip,
+  });
+}
+
+/**
+ * Sends an HTML-stylized message about a noticed trap.
+ * @param {(HtmlBuilder|string)} content
+ * @param {string} borderColor
+ */
+function htmlTable(content, borderColor) {
+  let table = new HtmlBuilder('table.trapTable', '', {
+    style: { 'border-color': borderColor },
+  });
+  table
+    .append('thead.trapTableHead', '', {
+      style: { 'background-color': borderColor },
+    })
+    .append('th', "IT'S A TRAP!!!");
+  table
+    .append('tbody')
+    .append('tr')
+    .append('td', content, {
+      style: { padding: '0' },
+    });
+  return table;
+}
+
+/**
+ * A Promise wrapper for RiM4Dice.rollSkillCheck.
+ * @param {Character} character
+ * @param {string} skillName
+ * @return {Promise<int, str>}
+ */
+function rollSkillCheck(character, skillName) {
+  return new Promise((resolve, reject) => {
+    RiM4Dice.rollSkillCheck(character, skillName, (skillRoll, expr) => {
+      resolve([skillRoll, expr]);
+    });
+  });
+}
+
+/**
  * Installs the theme.
  *
  * @param {object} env It's a Trap!'s `on`, API and One-Click options.
@@ -20,7 +94,6 @@ export default function install({ on, ItsATrap, globalconfig }) {
   // changing the order of the rows.
   // In order to use row IDs, the 5E Shaped character sheet would need hidden
   // attributes in each row to store their IDs.
-  let perceptionRowNumCache = {};
 
   const CHAT_NAME = 'ItsATrap-RiM4';
 
@@ -79,68 +152,6 @@ export default function install({ on, ItsATrap, globalconfig }) {
   };
 
   /**
-   * Gets the passive perception for a character. It is assumed that
-   * Perception is the 12th skill in the character's skill list.
-   * @param  {Character}   character
-   */
-  function getPassivePerception(character) {
-    let charName = character.get('name');
-
-    let mind = parseInt(
-      findObjs({
-        _type: 'attribute',
-        _characterid: character.get('_id'),
-        name: 'mind',
-      })[0].get('current')
-    );
-
-    let skill = RiM4Dice.getSkill(character, 'perception');
-    let result = 4 + mind;
-    if (skill) {
-      if (skill.trained) result += 3;
-      if (skill.improved) result += 2;
-      if (skill.greater) result += 1;
-      result += (skill.misc || 0) + (skill.advDis || 0);
-    }
-    return result;
-  }
-
-  /**
-   * Produces HTML for a faked inline roll result.
-   * @param  {int} result
-   * @param  {string} tooltip
-   * @return {HtmlBuilder}
-   */
-  function htmlRollResult(result, tooltip) {
-    return new HtmlBuilder('span.rollResult', result.total, {
-      title: tooltip,
-    });
-  }
-
-  /**
-   * Sends an HTML-stylized message about a noticed trap.
-   * @param {(HtmlBuilder|string)} content
-   * @param {string} borderColor
-   */
-  function htmlTable(content, borderColor) {
-    let table = new HtmlBuilder('table.trapTable', '', {
-      style: { 'border-color': borderColor },
-    });
-    table
-      .append('thead.trapTableHead', '', {
-        style: { 'background-color': borderColor },
-      })
-      .append('th', "IT'S A TRAP!!!");
-    table
-      .append('tbody')
-      .append('tr')
-      .append('td', content, {
-        style: { padding: '0' },
-      });
-    return table;
-  }
-
-  /**
    * Displays the message to notice a trap.
    * @param {Character} character
    * @param {Graphic} trap
@@ -151,20 +162,6 @@ export default function install({ on, ItsATrap, globalconfig }) {
     content.append('.paddedRow', trap.get('name'));
 
     ItsATrap.noticeTrap(trap, htmlTable(content, '#000').toString(THEME_CSS));
-  }
-
-  /**
-   * A Promise wrapper for RiM4Dice.rollSkillCheck.
-   * @param {Character} character
-   * @param {string} skillName
-   * @return {Promise<int, str>}
-   */
-  function rollSkillCheck(character, skillName) {
-    return new Promise((resolve, reject) => {
-      RiM4Dice.rollSkillCheck(character, skillName, (skillRoll, expr) => {
-        resolve([skillRoll, expr]);
-      });
-    });
   }
 
   /**
@@ -364,7 +361,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
           trapEffect.skill.attr = params[1];
           trapEffect.skill.dif = params[2];
         }
-        if (prop === 'spotDif') trapEffect.spotDif = parseInt(params[0]);
+        if (prop === 'spotDif') trapEffect.spotDif = Number.parseInt(params[0]);
 
         trapToken.set('gmnotes', JSON.stringify(trapEffect));
       }
