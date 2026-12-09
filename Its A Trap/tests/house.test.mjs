@@ -94,6 +94,30 @@ test('Help handout: each language code is a button that switches to it, with the
   );
 });
 
+test('chat cards and the Help and Command Deck handouts carry the Mod icon; a handout keeps it when Roll20 renames the size and gets it back when it is wrong', () => {
+  const ICON = /\/images\/509861474\/e2fHAzOK_rzcNlxc6nNI2g\//;
+  const api = start();
+  const handout = (name) => api.ofType('handout').find((h) => h.get('name') === name);
+  for (const name of [HELP, DECK]) {
+    assert.match(handout(name).get('avatar'), ICON, name);
+  }
+  api.command('!itsatrap');
+  assert.match(
+    api.allChat(),
+    /<img src="https:\/\/files\.d20\.io\/images\/509861474\/e2fHAzOK_rzcNlxc6nNI2g\/thumb\.png"/
+  );
+
+  // Roll20 stores the avatar as max.<ext>?<number>: a rewrite keeps it.
+  const stored = 'https://files.d20.io/images/509861474/e2fHAzOK_rzcNlxc6nNI2g/max.png?123';
+  handout(HELP).set('avatar', stored);
+  api.command('!itsatrap lang fr');
+  assert.equal(handout(HELP).get('avatar'), stored);
+
+  handout(HELP).set('avatar', 'https://example.com/other.png');
+  api.command('!itsatrap lang en-US');
+  assert.match(handout(HELP).get('avatar'), ICON);
+});
+
 test('every chat message and handout sets its own background and text colour (light and dark themes)', async () => {
   const api = createSandbox();
   api.ready();

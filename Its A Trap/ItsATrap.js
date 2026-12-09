@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-09T05:56:54.998Z
+ * Built: 2026-12-09T13:58:42.450Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T05:56:54.998Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T13:58:42.450Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -44,6 +44,11 @@ const ItsaTrapMod = (() => {
   // The deck's name is not translated, so it always matches the handout's name.
   const DECK_TITLE = 'Command Deck';
   const HANDOUT_DECK_NAME = `It's a Trap! - ${DECK_TITLE}`;
+  // Journal icon: the plain It's a Trap! icon in Roll20's file store, matched on
+  // its image path, because Roll20 stores the avatar under another size name.
+  // This upload is served as PNG only (thumb.webp is 404).
+  const HANDOUT_ICON_PATH = '/images/509861474/e2fHAzOK_rzcNlxc6nNI2g/';
+  const HANDOUT_ICON = `https://files.d20.io${HANDOUT_ICON_PATH}thumb.png`;
 
   const AUTHOR_LINKS = {
     original: {
@@ -464,6 +469,10 @@ const ItsaTrapMod = (() => {
 
   const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
   // How a button sits in a line of text, and how it fills a cell of a button grid.
   const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
   const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
@@ -594,7 +603,9 @@ const ItsaTrapMod = (() => {
    * @returns {string} HTML string.
    */
   function buildCard(title, body) {
-    const icon = '';
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
     return [
       `<div style="${CHAT_CARD_STYLE}">`,
       `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
@@ -25796,11 +25807,15 @@ const ItsaTrapMod = (() => {
    */
   function upsertHandout(name, html) {
     const [primary, ...duplicates] = findObjs({ _type: 'handout', name });
-    const handout = primary || createObj('handout', { name, ...{} });
+    const handout =
+      primary || createObj('handout', { name, ...(HANDOUT_ICON ? { avatar: HANDOUT_ICON } : {}) });
     if (!handout) {
       return;
     }
     handout.set({ inplayerjournals: '', controlledby: '' });
+    if (HANDOUT_ICON && !String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
+      handout.set('avatar', HANDOUT_ICON);
+    }
     handout.set('notes', html);
     for (const dup of duplicates) {
       dup.remove();

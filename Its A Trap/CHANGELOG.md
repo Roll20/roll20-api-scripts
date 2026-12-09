@@ -15,6 +15,7 @@ It's a Trap! gets the house look shared by MidNiteShadow7's Mods (an optional re
 - **Show the ready message at load** setting (`showReadyMessage`, off by default, also a One-Click checkbox): each time the API sandbox starts, the GM gets a short card with Menu, Help, Settings and Hide at load buttons.
 - The welcome card on the first start, or after an upgrade from 3.x, has Menu, TrapMaker, Help and Settings buttons and says how to turn on the ready card.
 - In the Help handout's Languages table, each language code is a button that switches to that language.
+- The It's a Trap! icon in the header of every chat card, and as the journal icon of the Help and Command Deck handouts.
 - The How-To video in the README.
 
 ### Changed

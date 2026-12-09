@@ -33,9 +33,10 @@ export const HANDOUT_HELP_NAME = "It's a Trap! - Help";
 export const DECK_TITLE = 'Command Deck';
 export const HANDOUT_DECK_NAME = `It's a Trap! - ${DECK_TITLE}`;
 // Journal icon: the plain It's a Trap! icon in Roll20's file store, matched on
-// its image path (see reference_mod_icon_urls). Empty until the icon exists.
-export const HANDOUT_ICON_PATH = '';
-export const HANDOUT_ICON = '';
+// its image path, because Roll20 stores the avatar under another size name.
+// This upload is served as PNG only (thumb.webp is 404).
+export const HANDOUT_ICON_PATH = '/images/509861474/e2fHAzOK_rzcNlxc6nNI2g/';
+export const HANDOUT_ICON = `https://files.d20.io${HANDOUT_ICON_PATH}thumb.png`;
 
 export const AUTHOR_LINKS = {
   original: {
