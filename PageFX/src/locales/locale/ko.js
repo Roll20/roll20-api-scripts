@@ -1,4 +1,4 @@
-export default {
+const TRANSLATION = {
   titles: {
     ready: 'PageFX가 준비되었습니다.',
     menu: 'PageFX',
@@ -7,6 +7,13 @@ export default {
     presets: 'PageFX 프리셋',
     help: 'PageFX 명령',
     effect: '효과: {name}',
+  },
+  welcome: {
+    body: 'PageFX {version}이(가) 설치되었습니다. 지도에서 토큰을 선택하고 프리셋을 눌러 그 영역을 비, 불씨, 반딧불 등으로 채우거나, 메뉴를 여세요.',
+  },
+  ready: {
+    body: 'PageFX {version} 준비 완료.',
+    hint: '샌드박스가 시작될 때마다 준비 메시지를 보려면 설정에서 "{setting}"을(를) 켜세요.',
   },
   messages: {
     readyHint: '!pagefx 를 입력하면 메뉴가 열립니다.',
@@ -28,6 +35,10 @@ export default {
     fxSet: '효과 변경: {count}.',
     intervalSet: '타이밍 변경: {count}.',
     directionSet: '방향 변경: {count}.',
+    targetSet: '조준을 변경했습니다: {count}.',
+    iconSet: '조준점 이미지를 토큰 {count}개에 적용했습니다.',
+    anchorCreated:
+      '페이지 중앙의 GM 레이어에 조준점 토큰으로 된 새 효과를 만들었습니다. 효과가 나타나야 할 곳으로 옮기세요.',
     areaSet: '영역 변경: {count}.',
     intensitySet: '강도 변경: {count}.',
     layerAdded: '레이어 추가: {count}.',
@@ -70,6 +81,18 @@ export default {
     timing: '{min}–{max}ms마다',
     directionRandom: '무작위 방향',
     directionOffset: '가로 {dx}칸, 세로 {dy}칸 떨어진 곳에서 끝남',
+    target: {
+      token: '{name} 조준',
+      area: '{name}의 영역 조준',
+      nearest: '가장 가까운 플레이어 토큰 조준',
+      trigger: '트리거를 발동시킨 토큰 조준',
+    },
+    targetOr: '{target}, 페이지에 없으면 {direction}',
+    aimToken: '토큰 자체',
+    aimArea: 'Aura 1 안 어디든',
+    aimNearest: '가장 가까운 플레이어 토큰',
+    aimTrigger: '트리거를 발동시킨 토큰',
+    aimNone: '없음(방향 사용)',
     v1Note:
       '이 효과는 PageFX 1.x에서처럼 아직 토큰의 GM 메모("GM Notes")와 바를 따릅니다. 여기서 변경하면 더 이상 따르지 않습니다.',
     preset: '프리셋',
@@ -107,6 +130,9 @@ export default {
     timing: '타이밍',
     random: '무작위 방향',
     offset: '방향 지정',
+    aimToken: '토큰 조준',
+    aim: '조준',
+    icon: '조준점 이미지',
     addLayer: '레이어 추가',
     removeLayer: '레이어 제거',
     delete: '효과 삭제',
@@ -121,6 +147,7 @@ export default {
     onLeave: '토큰 이탈',
     menu: '메뉴',
     change: '변경',
+    hideReady: '불러올 때 숨기기',
   },
   prompts: {
     type: '효과 종류',
@@ -131,6 +158,8 @@ export default {
     intervalMax: '생성 사이의 최장 시간(ms)',
     dx: '끝점까지 가로 칸 수(음수는 왼쪽)',
     dy: '끝점까지 세로 칸 수(음수는 위쪽)',
+    aimAt: '조준 대상',
+    aimToken: '조준할 토큰',
     name: '효과 이름',
     radius: '토큰 바깥으로의 영역 반경(페이지 단위)',
     shape: '영역 모양',
@@ -150,6 +179,10 @@ export default {
     gmPreviewHint: '켜면 플레이어가 없어도 각 GM이 보고 있는 페이지에서도 효과가 실행됩니다.',
     maxSpawnsHint:
       '이보다 많이 요청하는 페이지에서는 효과를 줄입니다. Roll20은 약 60까지는 부드럽게 동작합니다.',
+    showReadyMessage: {
+      label: '불러올 때 준비 메시지 표시',
+      desc: '켜면 샌드박스가 시작될 때마다 PageFX가 메뉴, 도움말, 설정 버튼이 있는 준비 카드를 귓속말로 보냅니다.',
+    },
   },
   status: {
     livePages: '활성 페이지',
@@ -183,6 +216,9 @@ export default {
       '레이어의 생성 간격을 밀리초 단위로 지정합니다. 매번 두 값 사이에서 대기 시간을 고릅니다.',
     direction:
       '빔 형태의 효과에서 각 생성이 끝나는 곳을 지정합니다. random 또는 시작점에서 가로와 세로로 몇 칸인지를 씁니다.',
+    target:
+      '빔 형태의 레이어가 토큰, 토큰의 Aura 1 안 어디든, 가장 가까운 플레이어 토큰 또는 트리거를 발동시킨 토큰을 조준하게 합니다. none은 방향으로 되돌립니다.',
+    icon: '선택한 효과 토큰에 PageFX 조준점 이미지를 적용합니다. 아무것도 선택하지 않고 create를 쓰면 페이지 중앙에 새 조준점 토큰을 만듭니다.',
     area: '영역을 지정합니다. 토큰의 Aura 1 반경(페이지 단위)과 모양입니다.',
     intensity:
       '선택한 효과의 생성 빈도에 배수를 곱합니다(0.1~5). global을 쓰면 모든 효과에 적용됩니다.',
@@ -195,7 +231,7 @@ export default {
     delete: '선택한 토큰에서 효과를 없앱니다. 토큰은 지도에 남습니다.',
     status: '모든 효과와 그 페이지, 실행 여부를 나열합니다.',
     settings: '설정을 보여 줍니다.',
-    set: '설정을 변경합니다: language, gmPagePreview, intensity 또는 maxSpawnsPerSecond.',
+    set: '설정을 변경합니다: language, gmPagePreview, intensity, maxSpawnsPerSecond 또는 showReadyMessage.',
     rescan:
       'PageFX 또는 NullFX라는 이름의 새 토큰을 넘겨받고, 토큰이 삭제된 효과는 목록에서 지웁니다.',
     journal: '도움말 핸드아웃과 Command Deck 핸드아웃을 다시 만듭니다.',
@@ -225,6 +261,7 @@ export default {
       heading: '개요',
       body: 'PageFX는 지도의 한 영역을 비, 눈, 불씨, 증기, 반딧불이 같은 계속 이어지는 효과로 채웁니다. 토큰이 각 효과의 위치를 표시하고, 토큰의 Aura 1이 영역이 됩니다. 효과는 플레이어가 있는 모든 페이지에서 실행되며, 파티가 나뉘어 일부가 보내진 페이지도 포함됩니다. 플레이어가 떠나면 효과는 멈춥니다. 모든 설정은 채팅 메뉴에서 하며, 트리거를 쓰면 전투 라운드가 지나거나 토큰이 움직일 때 효과를 시작하거나 멈출 수 있습니다.',
       demo: '짧은 데모 영상 보기(버전 1)',
+      video: '사용 방법 영상 보기',
     },
     quickStart: {
       heading: '빠른 시작',
@@ -248,6 +285,14 @@ export default {
         'Jumpgate는 사용자 지정 FX로 저장되지 않은 사용자 지정 FX 정의를 흰색으로 그립니다. 그래서 PageFX는 자체 정의를 “PageFX: …”라는 이름의 사용자 지정 FX로 저장합니다. 이 FX는 사용하는 효과가 없으면 제거되니, 그대로 두세요.',
       ],
     },
+    aiming: {
+      heading: '조준과 앵커',
+      points: [
+        '빔 형태의 레이어는 방향을 정하는 대신 조준할 수 있습니다. 토큰, 토큰의 Aura 1 안 어디든, 가장 가까운 플레이어 토큰, 또는 효과의 트리거 중 하나를 발동시킨 토큰을 조준합니다. 효과 카드의 토큰 조준과 조준 버튼이나 !pagefx target을 사용하세요. 대상이 페이지에 없으면 레이어는 자신의 방향을 사용합니다.',
+        '파티클 효과는 조준할 수 없습니다. 변경된 사용자 지정 FX를 Roll20이 플레이어에게 보내는 데 몇 초가 걸리기 때문입니다.',
+        '아무것도 선택하지 않고 새 효과를 누르면 페이지 중앙의 GM 레이어에 조준점 토큰이 놓이며, 효과가 나타나야 할 곳으로 옮기면 됩니다. 조준점 이미지는 이미 가지고 있는 효과 토큰에 같은 모양을 입힙니다.',
+      ],
+    },
     pages: {
       heading: '효과가 실행되는 페이지',
       points: [
@@ -263,6 +308,8 @@ export default {
         '프리셋은 효과에 미리 만들어진 레이어 묶음을 넣어 줍니다. 그 뒤에 레이어를 바꾸면 그 효과는 직접 만든 효과가 됩니다. 다른 Mod는 PageFX.registerPreset으로 프리셋을 추가할 수 있습니다.',
       colPack: '팩',
       colPresets: '프리셋(이름과 ID)',
+      recipes: '설정별(판타지, SF, 공포, 현대) 더 많은 기성 효과는 recipes 폴더에 있습니다:',
+      recipesLink: 'GitHub의 PageFX 레시피',
     },
     triggers: {
       heading: '트리거',
@@ -301,6 +348,8 @@ export default {
         gmPagePreview: '각 GM이 보고 있는 페이지에서도 효과를 실행합니다(기본값 꺼짐).',
         intensity: '모든 효과의 생성 빈도에 곱하는 배수입니다(기본값 1).',
         maxSpawnsPerSecond: '한 페이지에서 초당 생성할 수 있는 최대 횟수로, 1~60입니다(기본값 30).',
+        showReadyMessage:
+          '샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 준비 카드를 귓속말로 보냅니다(기본값 꺼짐).',
       },
     },
     api: {
@@ -314,6 +363,8 @@ export default {
         activate: '효과 하나를 켜거나, 끄거나, 반대 상태로 바꿉니다(버전 1).',
         start: '효과 하나를 켜거나 끄고, 일시 정지하거나 재개합니다.',
         setIntensity: '효과 하나의 강도를 변경합니다.',
+        setTarget:
+          '빔 형태의 레이어를 조준합니다: "nearest", "trigger", {token: id}, {area: id}, 또는 방향으로 되돌리려면 null. create()도 target 옵션을 받습니다.',
         fire: '효과 하나를 지금 생성합니다.',
         create:
           '토큰을 효과로 만들거나(옵션: name, fx, interval, direction, intensity) 토큰에서 효과를 없앱니다.',
@@ -350,6 +401,7 @@ export default {
       colLanguage: '언어',
       colNative: '현지어 이름',
       colCode: '코드',
+      switch: '코드를 클릭하면 그 언어로 바뀝니다.',
     },
     credits: {
       heading: '만든 사람',
@@ -447,6 +499,13 @@ export default {
     isEffect: '"{name}"은(는) 효과이므로 효과 제외 영역이 될 수 없습니다.',
     badInterval: '생성 간격을 ms 단위로 지정하세요. 예: !pagefx interval 500 1500',
     badDirection: 'random 또는 가로와 세로 칸 수를 지정하세요. 예: !pagefx direction 2 -1',
+    badTarget:
+      '!pagefx target token <token id>, target area <token id>, target nearest, target trigger 또는 target none을 사용하세요.',
+    targetMissing: '그 토큰은 더 이상 게임에 없습니다.',
+    targetOtherPage: '조준할 토큰은 "{name}"과(와) 같은 페이지에 있어야 합니다.',
+    targetNotBeam:
+      '빔 형태의 효과(beam, breath, splatter 또는 angle -1인 사용자 지정 FX)만 조준할 수 있습니다. 먼저 "{name}"이(가) 생성하는 것을 바꾸세요.',
+    noReticle: '이 PageFX에는 조준점 이미지가 없습니다.',
     badArea: '페이지 단위의 반경과 circle 또는 square를 지정하세요. 예: !pagefx area 15 circle',
     badIntensity: '0보다 큰 강도를 지정하세요. 예: !pagefx intensity 1.5',
     noName: '이름을 지정하세요. 예: !pagefx name 부두 위의 비',
@@ -461,3 +520,5 @@ export default {
     unexpected: '문제가 발생했습니다: {message}',
   },
 };
+
+export default TRANSLATION;

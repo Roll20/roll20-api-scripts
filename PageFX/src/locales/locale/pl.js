@@ -8,6 +8,13 @@ const TRANSLATION = {
     help: 'Polecenia PageFX',
     effect: 'Efekt: {name}',
   },
+  welcome: {
+    body: 'PageFX {version} jest zainstalowany. Zaznacz żeton na mapie i naciśnij Presety, aby wypełnić jego obszar deszczem, żarem, świetlikami i nie tylko, albo otwórz menu.',
+  },
+  ready: {
+    body: 'PageFX {version} jest gotowy.',
+    hint: 'Aby przy każdym uruchomieniu piaskownicy widzieć komunikat gotowości, włącz „{setting}” w Ustawieniach.',
+  },
   messages: {
     readyHint: 'Wpisz !pagefx, aby otworzyć menu.',
     adopted:
@@ -28,6 +35,10 @@ const TRANSLATION = {
     fxSet: 'Zmieniono efekt: {count}.',
     intervalSet: 'Zmieniono czas: {count}.',
     directionSet: 'Zmieniono kierunek: {count}.',
+    targetSet: 'Zmieniono cel: {count}.',
+    iconSet: 'Obraz celownika nadano żetonom: {count}.',
+    anchorCreated:
+      'Nowy efekt na żetonie celownika na środku Twojej strony, na warstwie MG. Przesuń go tam, gdzie ma być efekt.',
     areaSet: 'Zmieniono obszar: {count}.',
     intensitySet: 'Zmieniono intensywność: {count}.',
     layerAdded: 'Dodano warstwę: {count}.',
@@ -70,6 +81,18 @@ const TRANSLATION = {
     timing: 'co {min}–{max} ms',
     directionRandom: 'losowy kierunek',
     directionOffset: 'kończy się {dx}, {dy} pól dalej',
+    target: {
+      token: 'wycelowany w {name}',
+      area: 'wycelowany w obszar {name}',
+      nearest: 'wycelowany w najbliższy żeton gracza',
+      trigger: 'wycelowany w żeton, który uruchomił wyzwalacz',
+    },
+    targetOr: '{target}, a gdy go nie ma na stronie: {direction}',
+    aimToken: 'Sam żeton',
+    aimArea: 'Gdziekolwiek w jego „Aura 1”',
+    aimNearest: 'Najbliższy żeton gracza',
+    aimTrigger: 'Żeton, który uruchomił wyzwalacz',
+    aimNone: 'Nic (użyj kierunku)',
     v1Note:
       'Ten efekt nadal korzysta z pola „GM Notes” i pasków swojego żetonu, jak w PageFX 1.x. Zmiana tutaj to wyłączy.',
     preset: 'Preset',
@@ -107,6 +130,9 @@ const TRANSLATION = {
     timing: 'Czas',
     random: 'Losowy kierunek',
     offset: 'Ustaw kierunek',
+    aimToken: 'Celuj w żeton',
+    aim: 'Celuj',
+    icon: 'Obraz celownika',
     addLayer: 'Dodaj warstwę',
     removeLayer: 'Usuń warstwę',
     delete: 'Usuń efekt',
@@ -121,6 +147,7 @@ const TRANSLATION = {
     onLeave: 'Żeton wychodzi',
     menu: 'Menu',
     change: 'Zmień',
+    hideReady: 'Ukryj przy wczytaniu',
   },
   prompts: {
     type: 'Typ efektu',
@@ -131,6 +158,8 @@ const TRANSLATION = {
     intervalMax: 'Najdłuższy czas między wywołaniami w ms',
     dx: 'Pola w poziomie do końca (ujemne to w lewo)',
     dy: 'Pola w dół do końca (ujemne to w górę)',
+    aimAt: 'Celuj w',
+    aimToken: 'Żeton, w który celować',
     name: 'Nazwa efektu',
     radius: 'Promień obszaru poza krawędzią żetonu w jednostkach strony',
     shape: 'Kształt obszaru',
@@ -151,6 +180,10 @@ const TRANSLATION = {
       'Gdy włączone, efekty działają też na stronie, którą ogląda każdy MG, nawet bez graczy.',
     maxSpawnsHint:
       'Na stronie, która żąda więcej, efekty są przerzedzane. Roll20 działa płynnie do około 60.',
+    showReadyMessage: {
+      label: 'Pokazuj komunikat gotowości przy wczytaniu',
+      desc: 'Po włączeniu PageFX przy każdym uruchomieniu piaskownicy szepcze MG kartę gotowości z przyciskami Menu, Pomoc i Ustawienia.',
+    },
   },
   status: {
     livePages: 'Aktywne strony',
@@ -185,6 +218,9 @@ const TRANSLATION = {
       'Ustawia czas między wywołaniami warstwy w milisekundach. Każde oczekiwanie jest losowane między tymi dwiema wartościami.',
     direction:
       'Dla efektów typu promień ustawia, gdzie kończy się każde wywołanie: random albo liczba pól w poziomie i w dół od miejsca startu.',
+    target:
+      'Celuje warstwą typu promień w żeton, w dowolne miejsce „Aura 1” żetonu, w najbliższy żeton gracza lub w żeton, który uruchomił wyzwalacz; none wraca do kierunku.',
+    icon: 'Nadaje zaznaczonym żetonom efektów obraz celownika PageFX. Gdy nic nie jest zaznaczone, create umieszcza nowy żeton celownika na środku Twojej strony.',
     area: 'Ustawia obszar: promień „Aura 1” żetonu w jednostkach strony i jej kształt.',
     intensity:
       'Mnoży częstotliwość wywoływania zaznaczonych efektów (0,1 do 5). Z global zmienia ją dla wszystkich efektów.',
@@ -197,7 +233,7 @@ const TRANSLATION = {
     delete: 'Usuwa efekt z zaznaczonych żetonów. Żetony zostają na mapie.',
     status: 'Wyświetla każdy efekt, jego stronę i to, czy działa.',
     settings: 'Pokazuje ustawienia.',
-    set: 'Zmienia ustawienie: language, gmPagePreview, intensity lub maxSpawnsPerSecond.',
+    set: 'Zmienia ustawienie: language, gmPagePreview, intensity, maxSpawnsPerSecond lub showReadyMessage.',
     rescan:
       'Przejmuje nowe żetony o nazwie PageFX lub NullFX i zapomina efekty, których żetony usunięto.',
     journal: 'Odbudowuje handouty z pomocą i Command Deck.',
@@ -227,6 +263,7 @@ const TRANSLATION = {
       heading: 'Przegląd',
       body: 'PageFX wypełnia obszar mapy efektami, które trwają bez przerwy: deszczem, śniegiem, żarem, parą, świetlikami i nie tylko. Żeton wyznacza miejsce każdego efektu, a jego „Aura 1” to obszar. Efekty działają na każdej stronie, na której są gracze, także na stronach, na które wysłano rozdzieloną drużynę, i zatrzymują się, gdy gracze odejdą. Wszystko ustawia się z menu na czacie, a wyzwalacze mogą uruchamiać lub zatrzymywać efekty wraz z kolejnymi rundami walki albo ruchem żetonów.',
       demo: 'Obejrzyj krótkie demo (z wersji 1)',
+      video: 'Obejrzyj film instruktażowy',
     },
     quickStart: {
       heading: 'Szybki start',
@@ -250,6 +287,14 @@ const TRANSLATION = {
         'Jumpgate rysuje definicje własnych FX na biało, jeśli nie są zapisane jako własne FX, więc PageFX zapisuje swoje jako własne FX o nazwie „PageFX: …”. Są usuwane, gdy żaden efekt ich nie używa. Zostaw je w spokoju.',
       ],
     },
+    aiming: {
+      heading: 'Celowanie i kotwice',
+      points: [
+        'Warstwę typu promień można wycelować zamiast nadawać jej kierunek: w żeton, w dowolne miejsce „Aura 1” żetonu, w najbliższy żeton gracza albo w żeton, który uruchomił jeden z wyzwalaczy efektu. Użyj przycisków Celuj w żeton i Celuj na karcie efektu albo !pagefx target. Gdy celu nie ma na stronie, warstwa używa swojego kierunku.',
+        'Efektów cząsteczkowych nie można celować: Roll20 potrzebuje kilku sekund, aby wysłać graczom zmienione własne FX.',
+        'Naciśnij Nowy efekt bez zaznaczenia, aby umieścić żeton celownika na warstwie MG na środku strony, gotowy do przesunięcia tam, gdzie ma być efekt. Obraz celownika nadaje taki sam wygląd żetonom efektów, które już masz.',
+      ],
+    },
     pages: {
       heading: 'Na których stronach działają efekty',
       points: [
@@ -265,6 +310,9 @@ const TRANSLATION = {
         'Preset daje efektowi zestaw gotowych warstw. Późniejsza zmiana warstwy sprawia, że efekt staje się twój. Inne Mody mogą dodawać presety przez PageFX.registerPreset.',
       colPack: 'Pakiet',
       colPresets: 'Presety (nazwa i ID)',
+      recipes:
+        'Więcej gotowych efektów, według konwencji (fantasy, science fiction, horror i współczesność), jest w folderze recipes:',
+      recipesLink: 'Przepisy PageFX na GitHubie',
     },
     triggers: {
       heading: 'Wyzwalacze',
@@ -305,6 +353,8 @@ const TRANSLATION = {
         intensity: 'Mnoży częstotliwość wywoływania wszystkich efektów (domyślnie 1).',
         maxSpawnsPerSecond:
           'Najwięcej wywołań na jednej stronie na sekundę, od 1 do 60 (domyślnie 30).',
+        showReadyMessage:
+          'Szepcze kartę gotowości z przyciskami Menu, Pomoc i Ustawienia przy każdym uruchomieniu piaskownicy (domyślnie wyłączone).',
       },
     },
     api: {
@@ -318,6 +368,8 @@ const TRANSLATION = {
         activate: 'Włącza, wyłącza lub przełącza jeden efekt (wersja 1).',
         start: 'Włącza lub wyłącza jeden efekt albo go wstrzymuje i wznawia.',
         setIntensity: 'Zmienia intensywność jednego efektu.',
+        setTarget:
+          'Celuje warstwą typu promień: "nearest", "trigger", {token: id}, {area: id} lub null, aby wrócić do kierunku. create() przyjmuje także opcję target.',
         fire: 'Od razu wywołuje jeden efekt.',
         create:
           'Zmienia żeton w efekt z opcjami name, fx, interval, direction i intensity; albo usuwa z niego efekt.',
@@ -355,6 +407,7 @@ const TRANSLATION = {
       colLanguage: 'Język',
       colNative: 'Nazwa oryginalna',
       colCode: 'Kod',
+      switch: 'Kliknij kod, aby przełączyć na ten język.',
     },
     credits: {
       heading: 'Podziękowania',
@@ -452,6 +505,13 @@ const TRANSLATION = {
     badInterval: 'Podaj czas między wywołaniami w ms, na przykład: !pagefx interval 500 1500',
     badDirection:
       'Podaj random albo liczbę pól w poziomie i w dół, na przykład: !pagefx direction 2 -1',
+    badTarget:
+      'Użyj !pagefx target token <token id>, target area <token id>, target nearest, target trigger lub target none.',
+    targetMissing: 'Tego żetonu nie ma już w grze.',
+    targetOtherPage: 'Żeton, w który celujesz, musi być na tej samej stronie co „{name}”.',
+    targetNotBeam:
+      'Celować można tylko w efekty typu promień (beam, breath, splatter lub własne FX z angle -1). Najpierw zmień to, co wywołuje „{name}”.',
+    noReticle: 'Ta kopia PageFX nie ma obrazu celownika.',
     badArea:
       'Podaj promień w jednostkach strony oraz circle lub square, na przykład: !pagefx area 15 circle',
     badIntensity: 'Podaj intensywność większą od 0, na przykład: !pagefx intensity 1.5',

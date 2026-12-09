@@ -8,6 +8,13 @@ const TRANSLATION = {
     help: 'Příkazy PageFX',
     effect: 'Efekt: {name}',
   },
+  welcome: {
+    body: 'PageFX {version} je nainstalován. Vyberte token na mapě a stiskněte Předvolby, aby se jeho oblast zaplnila deštěm, žhavými uhlíky, světluškami a dalším, nebo otevřete nabídku.',
+  },
+  ready: {
+    body: 'PageFX {version} je připraven.',
+    hint: 'Chcete-li při každém spuštění sandboxu vidět zprávu o připravenosti, zapněte v Nastavení „{setting}“.',
+  },
   messages: {
     readyHint: 'Nabídku otevřete příkazem !pagefx.',
     adopted:
@@ -28,6 +35,10 @@ const TRANSLATION = {
     fxSet: 'Efekt změněn: {count}.',
     intervalSet: 'Časování změněno: {count}.',
     directionSet: 'Směr změněn: {count}.',
+    targetSet: 'Zaměření změněno: {count}.',
+    iconSet: 'Obrázek zaměřovače dostalo tokenů: {count}.',
+    anchorCreated:
+      'Nový efekt na tokenu se zaměřovačem uprostřed vaší stránky, na vrstvě PJ. Přesuňte ho tam, kde má efekt být.',
     areaSet: 'Oblast změněna: {count}.',
     intensitySet: 'Intenzita změněna: {count}.',
     layerAdded: 'Vrstva přidána: {count}.',
@@ -70,6 +81,18 @@ const TRANSLATION = {
     timing: 'každých {min}–{max} ms',
     directionRandom: 'náhodný směr',
     directionOffset: 'končí o {dx}, {dy} políček dál',
+    target: {
+      token: 'zaměřeno na {name}',
+      area: 'zaměřeno na oblast tokenu {name}',
+      nearest: 'zaměřeno na nejbližší token hráče',
+      trigger: 'zaměřeno na token, který spustil spouštěč',
+    },
+    targetOr: '{target}, nebo {direction}, když není na stránce',
+    aimToken: 'Samotný token',
+    aimArea: 'Kdekoli v jeho Aura 1',
+    aimNearest: 'Nejbližší token hráče',
+    aimTrigger: 'Token, který spustil spouštěč',
+    aimNone: 'Nic (použít směr)',
     v1Note:
       'Tento efekt se stále řídí poli „GM Notes“ a lištami svého tokenu jako v PageFX 1.x. Když ho změníte tady, přestane to platit.',
     preset: 'Předvolba',
@@ -107,6 +130,9 @@ const TRANSLATION = {
     timing: 'Časování',
     random: 'Náhodný směr',
     offset: 'Nastavit směr',
+    aimToken: 'Zaměřit na token',
+    aim: 'Zaměřit',
+    icon: 'Obrázek zaměřovače',
     addLayer: 'Přidat vrstvu',
     removeLayer: 'Odebrat vrstvu',
     delete: 'Smazat efekt',
@@ -121,6 +147,7 @@ const TRANSLATION = {
     onLeave: 'Token odejde',
     menu: 'Nabídka',
     change: 'Změnit',
+    hideReady: 'Skrýt při načtení',
   },
   prompts: {
     type: 'Typ efektu',
@@ -131,6 +158,8 @@ const TRANSLATION = {
     intervalMax: 'Nejdelší doba mezi vyvoláními v ms',
     dx: 'Políčka doprava ke konci (záporné číslo doleva)',
     dy: 'Políčka dolů ke konci (záporné číslo nahoru)',
+    aimAt: 'Zaměřit na',
+    aimToken: 'Token, na který zaměřit',
     name: 'Název efektu',
     radius: 'Poloměr oblasti za okrajem tokenu v jednotkách stránky',
     shape: 'Tvar oblasti',
@@ -151,6 +180,10 @@ const TRANSLATION = {
       'Když je zapnuto, efekty běží i na stránce, kterou si právě prohlíží některý PJ, i když tam nejsou hráči.',
     maxSpawnsHint:
       'Na stránce, která žádá víc, se efekty ředí. Roll20 zůstává plynulý zhruba do 60.',
+    showReadyMessage: {
+      label: 'Zobrazit zprávu o připravenosti při načtení',
+      desc: 'Když je zapnuto, PageFX při každém spuštění sandboxu pošle šeptem kartu o připravenosti s tlačítky Nabídka, Nápověda a Nastavení.',
+    },
   },
   status: {
     livePages: 'Aktivní stránky',
@@ -185,6 +218,9 @@ const TRANSLATION = {
       'Nastaví dobu mezi vyvoláními vrstvy v milisekundách. Každé čekání se náhodně zvolí mezi těmito dvěma hodnotami.',
     direction:
       'U paprskovitých efektů nastaví, kde každé vyvolání končí: random, nebo počet políček doprava a dolů od místa, kde začíná.',
+    target:
+      'Zaměří paprskovitou vrstvu na token, kamkoli do Aura 1 tokenu, na nejbližší token hráče nebo na token, který spustil spouštěč; none se vrátí ke směru.',
+    icon: 'Dá vybraným tokenům efektů obrázek zaměřovače PageFX. Pokud nic není vybráno, create umístí nový token se zaměřovačem doprostřed vaší stránky.',
     area: 'Nastaví oblast: poloměr „Aura 1“ tokenu v jednotkách stránky a její tvar.',
     intensity:
       'Násobí, jak často se vybrané efekty vyvolávají (0,1 až 5). S global ji změní pro všechny efekty.',
@@ -197,7 +233,7 @@ const TRANSLATION = {
     delete: 'Odebere efekt z vybraných tokenů. Tokeny zůstanou na mapě.',
     status: 'Vypíše všechny efekty, jejich stránky a zda běží.',
     settings: 'Zobrazí nastavení.',
-    set: 'Změní nastavení: language, gmPagePreview, intensity nebo maxSpawnsPerSecond.',
+    set: 'Změní nastavení: language, gmPagePreview, intensity, maxSpawnsPerSecond nebo showReadyMessage.',
     rescan:
       'Převezme nové tokeny pojmenované PageFX nebo NullFX a zapomene efekty, jejichž tokeny byly smazány.',
     journal: 'Znovu vytvoří podklady s nápovědou a Command Deck.',
@@ -226,6 +262,7 @@ const TRANSLATION = {
       heading: 'Přehled',
       body: 'PageFX vyplní oblast mapy efekty, které neustále pokračují: déšť, sníh, žhavé uhlíky, pára, světlušky a další. Místo každého efektu určuje token a jeho „Aura 1“ je oblast. Efekty běží na každé stránce, kde jsou hráči, včetně stránek, kam byla poslána rozdělená družina, a zastaví se, když hráči odejdou. Vše se nastavuje z nabídek v chatu a spouštěče mohou efekty spouštět nebo zastavovat, jak běží kola boje nebo jak se pohybují tokeny.',
       demo: 'Podívejte se na krátké demo (z verze 1)',
+      video: 'Podívejte se na návodné video',
     },
     quickStart: {
       heading: 'Rychlý start',
@@ -249,6 +286,14 @@ const TRANSLATION = {
         'Jumpgate kreslí definice vlastních FX bíle, pokud nejsou uložené jako vlastní FX, takže PageFX ukládá své definice jako vlastní FX pojmenované „PageFX: …“. Odstraní se, když je žádný efekt nepoužívá. Nechte je na místě.',
       ],
     },
+    aiming: {
+      heading: 'Zaměřování a kotvy',
+      points: [
+        'Paprskovitou vrstvu lze místo směru zaměřit: na token, kamkoli do Aura 1 tokenu, na nejbližší token hráče nebo na token, který spustil některý ze spouštěčů efektu. Použijte tlačítka Zaměřit na token a Zaměřit na kartě efektu, nebo !pagefx target. Když cíl není na stránce, vrstva použije svůj směr.',
+        'Částicové efekty zaměřit nelze: Roll20 posílá změněný vlastní FX hráčům několik sekund.',
+        'Když stisknete Nový efekt bez výběru, umístí se token se zaměřovačem na vrstvu PJ doprostřed vaší stránky, připravený k přesunu tam, kde má efekt být. Obrázek zaměřovače dá stejný vzhled tokenům efektů, které už máte.',
+      ],
+    },
     pages: {
       heading: 'Na kterých stránkách efekty běží',
       points: [
@@ -264,6 +309,9 @@ const TRANSLATION = {
         'Předvolba dá efektu sadu připravených vrstev. Když pak některou vrstvu změníte, efekt se stane vaším vlastním. Jiné Mody mohou přidávat předvolby pomocí PageFX.registerPreset.',
       colPack: 'Balíček',
       colPresets: 'Předvolby (název a ID)',
+      recipes:
+        'Další hotové efekty, podle žánru (fantasy, sci-fi, horor a moderní), jsou ve složce receptů:',
+      recipesLink: 'Recepty PageFX na GitHubu',
     },
     triggers: {
       heading: 'Spouštěče',
@@ -304,6 +352,8 @@ const TRANSLATION = {
         intensity: 'Násobí, jak často se vyvolávají všechny efekty (výchozí 1).',
         maxSpawnsPerSecond:
           'Nejvyšší počet vyvolání na jedné stránce za sekundu, 1 až 60 (výchozí 30).',
+        showReadyMessage:
+          'Při každém spuštění sandboxu pošle šeptem kartu o připravenosti s tlačítky Nabídka, Nápověda a Nastavení (výchozí je vypnuto).',
       },
     },
     api: {
@@ -317,6 +367,8 @@ const TRANSLATION = {
         activate: 'Zapne, vypne nebo přepne jeden efekt (verze 1).',
         start: 'Zapne nebo vypne jeden efekt, nebo ho pozastaví a obnoví.',
         setIntensity: 'Změní intenzitu jednoho efektu.',
+        setTarget:
+          'Zaměří paprskovitou vrstvu: "nearest", "trigger", {token: id}, {area: id} nebo null pro její směr. create() přijímá také volbu target.',
         fire: 'Hned vyvolá jeden efekt.',
         create:
           'Udělá z tokenu efekt s volbami name, fx, interval, direction a intensity; nebo efekt odebere.',
@@ -352,6 +404,7 @@ const TRANSLATION = {
       colLanguage: 'Jazyk',
       colNative: 'Původní název',
       colCode: 'Kód',
+      switch: 'Kliknutím na kód přepnete na daný jazyk.',
     },
     credits: {
       heading: 'Poděkování',
@@ -449,6 +502,13 @@ const TRANSLATION = {
     badInterval: 'Zadejte dobu mezi vyvoláními v ms, například: !pagefx interval 500 1500',
     badDirection:
       'Zadejte random, nebo počet políček doprava a dolů, například: !pagefx direction 2 -1',
+    badTarget:
+      'Použijte !pagefx target token <token id>, target area <token id>, target nearest, target trigger nebo target none.',
+    targetMissing: 'Tento token už ve hře není.',
+    targetOtherPage: 'Token, na který se zaměřuje, musí být na stejné stránce jako „{name}“.',
+    targetNotBeam:
+      'Zaměřit lze jen paprskovité efekty (beam, breath, splatter nebo vlastní FX s úhlem -1). Nejprve změňte, co „{name}“ vyvolává.',
+    noReticle: 'Tato kopie PageFX nemá obrázek zaměřovače.',
     badArea:
       'Zadejte poloměr v jednotkách stránky a circle nebo square, například: !pagefx area 15 circle',
     badIntensity: 'Zadejte intenzitu větší než 0, například: !pagefx intensity 1.5',

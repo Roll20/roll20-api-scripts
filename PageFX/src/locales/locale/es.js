@@ -1,4 +1,4 @@
-export default {
+const TRANSLATION = {
   titles: {
     ready: 'PageFX está listo.',
     menu: 'PageFX',
@@ -7,6 +7,13 @@ export default {
     presets: 'Preajustes de PageFX',
     help: 'Comandos de PageFX',
     effect: 'Efecto: {name}',
+  },
+  welcome: {
+    body: 'PageFX {version} está instalado. Selecciona una ficha en el mapa y pulsa Preajustes para llenar su área de lluvia, brasas, luciérnagas y más, o abre el menú.',
+  },
+  ready: {
+    body: 'PageFX {version} está listo.',
+    hint: 'Para ver un mensaje de listo cada vez que se inicie el sandbox, activa «{setting}» en Ajustes.',
   },
   messages: {
     readyHint: 'Escribe !pagefx para abrir el menú.',
@@ -28,6 +35,10 @@ export default {
     fxSet: 'Efecto cambiado: {count}.',
     intervalSet: 'Tiempo cambiado: {count}.',
     directionSet: 'Dirección cambiada: {count}.',
+    targetSet: 'Puntería cambiada: {count}.',
+    iconSet: 'Imagen de retícula dada a {count} ficha(s).',
+    anchorCreated:
+      'Nuevo efecto en una ficha de retícula en el centro de tu página, en la capa del DJ. Muévela adonde deba ir el efecto.',
     areaSet: 'Área cambiada: {count}.',
     intensitySet: 'Intensidad cambiada: {count}.',
     layerAdded: 'Capa añadida: {count}.',
@@ -70,6 +81,18 @@ export default {
     timing: 'cada {min}–{max} ms',
     directionRandom: 'dirección aleatoria',
     directionOffset: 'termina a {dx}, {dy} casillas',
+    target: {
+      token: 'apunta a {name}',
+      area: 'apunta al área de {name}',
+      nearest: 'apunta a la ficha de jugador más cercana',
+      trigger: 'apunta a la ficha que activó un disparador',
+    },
+    targetOr: '{target}, o {direction} cuando no está en la página',
+    aimToken: 'La propia ficha',
+    aimArea: 'Cualquier punto de su Aura 1',
+    aimNearest: 'La ficha de jugador más cercana',
+    aimTrigger: 'La ficha que activó un disparador',
+    aimNone: 'Nada (usar la dirección)',
     v1Note:
       'Este efecto aún sigue las notas del DJ ("GM Notes") y las barras de su ficha, como en PageFX 1.x. Cambiarlo aquí lo detiene.',
     preset: 'Preajuste',
@@ -107,6 +130,9 @@ export default {
     timing: 'Tiempo',
     random: 'Dirección aleatoria',
     offset: 'Fijar dirección',
+    aimToken: 'Apuntar a una ficha',
+    aim: 'Apuntar',
+    icon: 'Imagen de retícula',
     addLayer: 'Añadir capa',
     removeLayer: 'Quitar capa',
     delete: 'Borrar efecto',
@@ -121,6 +147,7 @@ export default {
     onLeave: 'Ficha sale',
     menu: 'Menú',
     change: 'Cambiar',
+    hideReady: 'Ocultar al cargar',
   },
   prompts: {
     type: 'Tipo de efecto',
@@ -131,6 +158,8 @@ export default {
     intervalMax: 'Tiempo máximo entre apariciones, en ms',
     dx: 'Casillas a lo ancho hasta el final (negativo es a la izquierda)',
     dy: 'Casillas hacia abajo hasta el final (negativo es hacia arriba)',
+    aimAt: 'Apuntar a',
+    aimToken: 'Ficha a la que apuntar',
     name: 'Nombre del efecto',
     radius: 'Radio del área más allá de la ficha, en unidades de página',
     shape: 'Forma del área',
@@ -151,6 +180,10 @@ export default {
       'Si está activado, los efectos también funcionan en la página que mira cada DJ, aunque no haya jugadores en ella.',
     maxSpawnsHint:
       'Los efectos se reducen en una página que pide más. Roll20 va fluido hasta unos 60.',
+    showReadyMessage: {
+      label: 'Mostrar el mensaje de listo al cargar',
+      desc: 'Si está activado, PageFX susurra una tarjeta de listo con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox.',
+    },
   },
   status: {
     livePages: 'Páginas activas',
@@ -186,6 +219,9 @@ export default {
       'Define el tiempo entre apariciones de una capa, en milisegundos. Cada espera se elige entre los dos valores.',
     direction:
       'Para efectos tipo haz, define dónde termina cada aparición: random, o casillas a lo ancho y hacia abajo desde donde empieza.',
+    target:
+      'Apunta una capa tipo haz a una ficha, a cualquier punto del Aura 1 de una ficha, a la ficha de jugador más cercana o a la ficha que activó un disparador; none vuelve a la dirección.',
+    icon: 'Da a las fichas de efecto seleccionadas la imagen de retícula de PageFX. Sin nada seleccionado, create pone una ficha de retícula nueva en el centro de tu página.',
     area: 'Define el área: el radio del Aura 1 de la ficha en unidades de página, y su forma.',
     intensity:
       'Multiplica la frecuencia con que aparecen los efectos seleccionados (0.1 a 5). Con global, la cambia para todos los efectos.',
@@ -198,7 +234,7 @@ export default {
     delete: 'Quita el efecto de las fichas seleccionadas. Las fichas se quedan en el mapa.',
     status: 'Lista todos los efectos, su página y si están en marcha.',
     settings: 'Muestra los ajustes.',
-    set: 'Cambia un ajuste: language, gmPagePreview, intensity o maxSpawnsPerSecond.',
+    set: 'Cambia un ajuste: language, gmPagePreview, intensity, maxSpawnsPerSecond o showReadyMessage.',
     rescan:
       'Adopta las fichas nuevas llamadas PageFX o NullFX y olvida los efectos cuyas fichas se borraron.',
     journal: 'Reconstruye los folletos de ayuda y de Command Deck.',
@@ -228,6 +264,7 @@ export default {
       heading: 'Descripción general',
       body: 'PageFX llena un área del mapa con efectos continuos: lluvia, nieve, brasas, vapor, luciérnagas y más. Una ficha marca el lugar de cada efecto, y su Aura 1 es el área. Los efectos funcionan en todas las páginas que tienen jugadores, incluidas las páginas a las que se ha enviado parte de un grupo dividido, y se detienen cuando los jugadores se van. Todo se configura desde menús del chat, y los disparadores pueden iniciar o detener efectos a medida que pasan las rondas de combate o se mueven las fichas.',
       demo: 'Ver una breve demostración (de la versión 1)',
+      video: 'Ver el vídeo de instrucciones',
     },
     quickStart: {
       heading: 'Inicio rápido',
@@ -251,6 +288,14 @@ export default {
         'Jumpgate dibuja en blanco las definiciones de FX personalizado a menos que estén guardadas como FX personalizados, así que PageFX guarda las suyas como FX personalizados llamados “PageFX: …”. Se quitan cuando ningún efecto las usa. Déjalas donde están.',
       ],
     },
+    aiming: {
+      heading: 'Puntería y anclas',
+      points: [
+        'Una capa tipo haz se puede apuntar en lugar de darle una dirección: a una ficha, a cualquier punto del Aura 1 de una ficha, a la ficha de jugador más cercana o a la ficha que activó uno de los disparadores del efecto. Usa los botones Apuntar a una ficha y Apuntar de la tarjeta del efecto, o !pagefx target. Cuando el objetivo no está en la página, la capa usa su dirección.',
+        'Los efectos de partículas no se pueden apuntar: Roll20 tarda unos segundos en enviar a los jugadores un FX personalizado modificado.',
+        'Pulsa Nuevo efecto sin nada seleccionado para poner una ficha de retícula en la capa del DJ, en el centro de tu página, lista para moverla adonde deba ir el efecto. Imagen de retícula da el mismo aspecto a las fichas de efecto que ya tengas.',
+      ],
+    },
     pages: {
       heading: 'Qué páginas funcionan',
       points: [
@@ -266,6 +311,9 @@ export default {
         'Un preajuste da a un efecto un conjunto de capas ya preparadas. Cambiar una capa después hace que el efecto sea tuyo. Otros Mods pueden añadir preajustes con PageFX.registerPreset.',
       colPack: 'Paquete',
       colPresets: 'Preajustes (nombre e ID)',
+      recipes:
+        'Hay más efectos ya preparados, por ambientación (fantasía, ciencia ficción, terror y moderno), en la carpeta de recetas:',
+      recipesLink: 'Recetas de PageFX en GitHub',
     },
     triggers: {
       heading: 'Disparadores',
@@ -306,6 +354,8 @@ export default {
         intensity: 'Multiplica la frecuencia con que aparece cada efecto (1 por defecto).',
         maxSpawnsPerSecond:
           'El máximo de apariciones en una página cada segundo, de 1 a 60 (30 por defecto).',
+        showReadyMessage:
+          'Susurra una tarjeta de listo con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox (desactivado por defecto).',
       },
     },
     api: {
@@ -320,6 +370,8 @@ export default {
         activate: 'Enciende un efecto, lo apaga o lo cambia al otro estado (versión 1).',
         start: 'Enciende o apaga un efecto, o lo pone en pausa y lo reanuda.',
         setIntensity: 'Cambia la intensidad de un efecto.',
+        setTarget:
+          'Apunta una capa tipo haz: "nearest", "trigger", {token: id}, {area: id} o null para su dirección. create() también acepta una opción target.',
         fire: 'Genera un efecto ahora.',
         create:
           'Convierte una ficha en un efecto, con las opciones name, fx, interval, direction e intensity; o se lo quita.',
@@ -357,6 +409,7 @@ export default {
       colLanguage: 'Idioma',
       colNative: 'Nombre nativo',
       colCode: 'Código',
+      switch: 'Haz clic en un código para cambiar a ese idioma.',
     },
     credits: {
       heading: 'Créditos',
@@ -454,6 +507,13 @@ export default {
     badInterval: 'Indica el tiempo entre apariciones en ms, por ejemplo: !pagefx interval 500 1500',
     badDirection:
       'Indica random, o casillas a lo ancho y hacia abajo, por ejemplo: !pagefx direction 2 -1',
+    badTarget:
+      'Usa !pagefx target token <token id>, target area <token id>, target nearest, target trigger o target none.',
+    targetMissing: 'Esa ficha ya no está en la partida.',
+    targetOtherPage: 'La ficha a la que se apunta debe estar en la misma página que "{name}".',
+    targetNotBeam:
+      'Solo se pueden apuntar los efectos tipo haz (beam, breath, splatter o FX personalizados con angle -1). Cambia primero lo que genera "{name}".',
+    noReticle: 'Esta copia de PageFX no tiene imagen de retícula.',
     badArea:
       'Indica un radio en unidades de página, y circle o square, por ejemplo: !pagefx area 15 circle',
     badIntensity: 'Indica una intensidad mayor que 0, por ejemplo: !pagefx intensity 1.5',
@@ -471,3 +531,5 @@ export default {
     unexpected: 'Algo ha fallado: {message}',
   },
 };
+
+export default TRANSLATION;

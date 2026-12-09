@@ -8,6 +8,13 @@ const TRANSLATION = {
     help: 'Comandi di PageFX',
     effect: 'Effetto: {name}',
   },
+  welcome: {
+    body: 'PageFX {version} è installato. Seleziona un token sulla mappa e premi Preset per riempire la sua area di pioggia, braci, lucciole e altro, oppure apri il menu.',
+  },
+  ready: {
+    body: 'PageFX {version} è pronto.',
+    hint: 'Per vedere un messaggio di avvio ogni volta che parte la sandbox, attiva «{setting}» nelle Impostazioni.',
+  },
   messages: {
     readyHint: 'Scrivi !pagefx per aprire il menu.',
     adopted:
@@ -28,6 +35,10 @@ const TRANSLATION = {
     fxSet: 'Effetto cambiato: {count}.',
     intervalSet: 'Tempi cambiati: {count}.',
     directionSet: 'Direzione cambiata: {count}.',
+    targetSet: 'Mira cambiata: {count}.',
+    iconSet: 'Immagine del mirino assegnata a {count} token.',
+    anchorCreated:
+      'Nuovo effetto su un token mirino al centro della tua pagina, sul livello del GM. Spostalo dove deve stare l’effetto.',
     areaSet: 'Area cambiata: {count}.',
     intensitySet: 'Intensità cambiata: {count}.',
     layerAdded: 'Livello aggiunto: {count}.',
@@ -70,6 +81,18 @@ const TRANSLATION = {
     timing: 'ogni {min}–{max} ms',
     directionRandom: 'direzione casuale',
     directionOffset: 'finisce a {dx}, {dy} caselle di distanza',
+    target: {
+      token: 'mira a {name}',
+      area: 'mira all’area di {name}',
+      nearest: 'mira al token giocatore più vicino',
+      trigger: 'mira al token che ha fatto scattare un attivatore',
+    },
+    targetOr: '{target}, oppure {direction} quando non è sulla pagina',
+    aimToken: 'Il token stesso',
+    aimArea: 'Ovunque nella sua Aura 1',
+    aimNearest: 'Il token giocatore più vicino',
+    aimTrigger: 'Il token che ha fatto scattare un attivatore',
+    aimNone: 'Niente (usa la direzione)',
     v1Note:
       'Questo effetto segue ancora le "GM Notes" e le barre del suo token, come in PageFX 1.x. Modificarlo qui interrompe questo comportamento.',
     preset: 'Preset',
@@ -108,6 +131,9 @@ const TRANSLATION = {
     timing: 'Tempi',
     random: 'Direzione casuale',
     offset: 'Imposta direzione',
+    aimToken: 'Mira a un token',
+    aim: 'Mira',
+    icon: 'Immagine mirino',
     addLayer: 'Aggiungi livello',
     removeLayer: 'Rimuovi livello',
     delete: 'Elimina effetto',
@@ -122,6 +148,7 @@ const TRANSLATION = {
     onLeave: 'Un token esce',
     menu: 'Menu',
     change: 'Cambia',
+    hideReady: 'Nascondi al caricamento',
   },
   prompts: {
     type: 'Tipo di effetto',
@@ -132,6 +159,8 @@ const TRANSLATION = {
     intervalMax: 'Tempo massimo tra due generazioni (ms)',
     dx: 'Caselle in orizzontale fino alla fine (negativo = sinistra)',
     dy: 'Caselle in verticale fino alla fine (negativo = su)',
+    aimAt: 'Mira a',
+    aimToken: 'Token a cui mirare',
     name: 'Nome dell’effetto',
     radius: 'Raggio dell’area oltre il token (unità della pagina)',
     shape: 'Forma dell’area',
@@ -152,6 +181,10 @@ const TRANSLATION = {
       'Se attivo, gli effetti funzionano anche sulla pagina che ogni GM sta guardando, anche senza giocatori.',
     maxSpawnsHint:
       'Gli effetti vengono diradati sulle pagine che ne chiedono di più. Roll20 resta fluido fino a circa 60.',
+    showReadyMessage: {
+      label: 'Mostra il messaggio di pronto al caricamento',
+      desc: 'Se attiva, PageFX sussurra al GM una scheda di avvio con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox.',
+    },
   },
   status: {
     livePages: 'Pagine attive',
@@ -186,6 +219,9 @@ const TRANSLATION = {
       'Imposta il tempo tra le generazioni di un livello, in millisecondi. Ogni attesa viene scelta tra i due valori.',
     direction:
       'Per gli effetti a raggio, imposta dove finisce ogni generazione: a caso, oppure a un certo numero di caselle in orizzontale e in verticale dal punto di partenza.',
+    target:
+      'Punta un livello a raggio su un token, ovunque nell’Aura 1 di un token, sul token giocatore più vicino o sul token che ha fatto scattare un attivatore; none torna alla direzione.',
+    icon: 'Dà ai token effetto selezionati l’immagine del mirino di PageFX. Senza selezione, create mette un nuovo token mirino al centro della tua pagina.',
     area: 'Imposta l’area: il raggio dell’"Aura 1" del token in unità della pagina, e la sua forma.',
     intensity:
       'Moltiplica la frequenza con cui gli effetti selezionati generano (da 0.1 a 5). Con global la cambia per tutti gli effetti.',
@@ -198,7 +234,7 @@ const TRANSLATION = {
     delete: 'Toglie l’effetto dai token selezionati. I token restano sulla mappa.',
     status: 'Elenca tutti gli effetti, la loro pagina e se sono in funzione.',
     settings: 'Mostra le impostazioni.',
-    set: 'Cambia un’impostazione: language, gmPagePreview, intensity o maxSpawnsPerSecond.',
+    set: 'Cambia un’impostazione: language, gmPagePreview, intensity, maxSpawnsPerSecond o showReadyMessage.',
     rescan:
       'Prende in carico i nuovi token chiamati PageFX o NullFX, e dimentica gli effetti i cui token sono stati eliminati.',
     journal: 'Ricostruisce le dispense di aiuto e Command Deck.',
@@ -228,6 +264,7 @@ const TRANSLATION = {
       heading: 'Panoramica',
       body: 'PageFX riempie un’area della mappa di effetti continui: pioggia, neve, braci, vapore, lucciole e altro. Un token indica la posizione di ogni effetto, e la sua "Aura 1" è l’area. Gli effetti funzionano su ogni pagina in cui ci sono giocatori, comprese quelle dove è stata mandata parte di un gruppo diviso, e si fermano quando i giocatori se ne vanno. Tutto si imposta dai menu in chat, e gli attivatori possono avviare o fermare gli effetti col passare dei round di combattimento o quando i token si muovono.',
       demo: 'Guarda una breve demo (della versione 1)',
+      video: 'Guarda il video tutorial',
     },
     quickStart: {
       heading: 'Per iniziare',
@@ -251,6 +288,14 @@ const TRANSLATION = {
         'Jumpgate disegna in bianco le definizioni di FX personalizzato, a meno che non siano salvate come FX personalizzati, quindi PageFX salva le proprie come FX personalizzati chiamati “PageFX: …”. Vengono rimossi quando nessun effetto li usa più. Lasciali dove sono.',
       ],
     },
+    aiming: {
+      heading: 'Mira e ancore',
+      points: [
+        'Un livello a raggio può essere puntato invece di avere una direzione: su un token, ovunque nell’Aura 1 di un token, sul token giocatore più vicino o sul token che ha fatto scattare uno degli attivatori dell’effetto. Usa i pulsanti Mira a un token e Mira sulla scheda dell’effetto, oppure !pagefx target. Quando il bersaglio non è sulla pagina, il livello usa la sua direzione.',
+        'Gli effetti a particelle non si possono puntare: Roll20 impiega qualche secondo a inviare ai giocatori un FX personalizzato modificato.',
+        'Premi Nuovo effetto senza selezionare nulla per mettere un token mirino sul livello del GM, al centro della tua pagina, pronto da spostare dove deve stare l’effetto. Immagine mirino dà lo stesso aspetto ai token effetto che hai già.',
+      ],
+    },
     pages: {
       heading: 'Su quali pagine funziona',
       points: [
@@ -266,6 +311,9 @@ const TRANSLATION = {
         'Un preset dà a un effetto una serie di livelli già pronti. Modificare un livello in seguito rende l’effetto tuo. Altre Mod possono aggiungere preset con PageFX.registerPreset.',
       colPack: 'Pacchetto',
       colPresets: 'Preset (nome e ID)',
+      recipes:
+        'Altri effetti già pronti, per ambientazione (fantasy, fantascienza, horror e moderno), sono nella cartella delle ricette:',
+      recipesLink: 'Ricette di PageFX su GitHub',
     },
     triggers: {
       heading: 'Attivatori',
@@ -306,6 +354,8 @@ const TRANSLATION = {
         intensity: 'Moltiplica la frequenza con cui ogni effetto genera (1 di default).',
         maxSpawnsPerSecond:
           'Il numero massimo di generazioni al secondo su una pagina, da 1 a 60 (30 di default).',
+        showReadyMessage:
+          'Sussurra una scheda di avvio con i pulsanti Menu, Aiuto e Impostazioni a ogni avvio della sandbox (disattivato di default).',
       },
     },
     api: {
@@ -320,6 +370,8 @@ const TRANSLATION = {
         activate: 'Attiva, disattiva o inverte lo stato di un effetto (versione 1).',
         start: 'Attiva o disattiva un effetto, oppure lo mette in pausa e lo riprende.',
         setIntensity: 'Cambia l’intensità di un effetto.',
+        setTarget:
+          'Punta un livello a raggio: "nearest", "trigger", {token: id}, {area: id}, oppure null per la sua direzione. create() accetta anche un’opzione target.',
         fire: 'Genera subito un effetto.',
         create:
           'Trasforma un token in effetto, con le opzioni name, fx, interval, direction e intensity; oppure gli toglie l’effetto.',
@@ -357,6 +409,7 @@ const TRANSLATION = {
       colLanguage: 'Lingua',
       colNative: 'Nome originale',
       colCode: 'Codice',
+      switch: 'Fai clic su un codice per passare a quella lingua.',
     },
     credits: {
       heading: 'Riconoscimenti',
@@ -454,6 +507,13 @@ const TRANSLATION = {
     badInterval: 'Indica il tempo tra le generazioni in ms, per esempio: !pagefx interval 500 1500',
     badDirection:
       'Indica random, oppure le caselle in orizzontale e in verticale, per esempio: !pagefx direction 2 -1',
+    badTarget:
+      'Usa !pagefx target token <id del token>, target area <id del token>, target nearest, target trigger o target none.',
+    targetMissing: 'Quel token non è più nella partita.',
+    targetOtherPage: 'Il token a cui mirare deve essere sulla stessa pagina di "{name}".',
+    targetNotBeam:
+      'Si possono puntare solo gli effetti a raggio (beam, breath, splatter, o FX personalizzati con angle -1). Cambia prima ciò che genera "{name}".',
+    noReticle: 'Questa copia di PageFX non ha l’immagine del mirino.',
     badArea:
       'Indica un raggio in unità della pagina, e circle o square, per esempio: !pagefx area 15 circle',
     badIntensity: 'Indica un’intensità maggiore di 0, per esempio: !pagefx intensity 1.5',

@@ -8,6 +8,13 @@ const TRANSLATION = {
     help: 'PageFX:n komennot',
     effect: 'Tehoste: {name}',
   },
+  welcome: {
+    body: 'PageFX {version} on asennettu. Valitse nappula kartalta ja paina Valmisasetukset täyttääksesi sen alueen sateella, hehkuvilla kekäleillä, tulikärpäsillä ja muulla, tai avaa valikko.',
+  },
+  ready: {
+    body: 'PageFX {version} on valmis.',
+    hint: 'Jos haluat nähdä valmis-viestin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+  },
   messages: {
     readyHint: 'Avaa valikko kirjoittamalla !pagefx.',
     adopted:
@@ -28,6 +35,10 @@ const TRANSLATION = {
     fxSet: 'Tehoste vaihdettu: {count}.',
     intervalSet: 'Ajoitus vaihdettu: {count}.',
     directionSet: 'Suunta vaihdettu: {count}.',
+    targetSet: 'Tähtäys muutettu: {count}.',
+    iconSet: 'Tähtäinkuva annettu nappuloille: {count}.',
+    anchorCreated:
+      'Uusi tehoste tähtäinnappulalla sivusi keskellä, pelinjohtajan tasolla. Siirrä se sinne, missä tehosteen pitää olla.',
     areaSet: 'Alue vaihdettu: {count}.',
     intensitySet: 'Voimakkuus vaihdettu: {count}.',
     layerAdded: 'Kerros lisätty: {count}.',
@@ -70,6 +81,18 @@ const TRANSLATION = {
     timing: '{min}–{max} ms välein',
     directionRandom: 'satunnainen suunta',
     directionOffset: 'päättyy {dx}, {dy} ruudun päähän',
+    target: {
+      token: 'tähtää kohteeseen {name}',
+      area: 'tähtää kohteen {name} alueelle',
+      nearest: 'tähtää lähimpään pelaajan nappulaan',
+      trigger: 'tähtää nappulaan, joka laukaisi laukaisimen',
+    },
+    targetOr: '{target}, tai {direction}, kun se ei ole sivulla',
+    aimToken: 'Itse nappula',
+    aimArea: 'Mikä tahansa kohta sen Aura 1:ssä',
+    aimNearest: 'Lähin pelaajan nappula',
+    aimTrigger: 'Nappula, joka laukaisi laukaisimen',
+    aimNone: 'Ei mitään (käytä suuntaa)',
     v1Note:
       'Tämä tehoste noudattaa yhä nappulansa "GM Notes" -kenttää ja palkkeja, kuten PageFX 1.x:ssä. Sen muuttaminen täällä lopettaa sen.',
     preset: 'Valmisasetus',
@@ -107,6 +130,9 @@ const TRANSLATION = {
     timing: 'Ajoitus',
     random: 'Satunnainen suunta',
     offset: 'Aseta suunta',
+    aimToken: 'Tähtää nappulaan',
+    aim: 'Tähtää',
+    icon: 'Tähtäinkuva',
     addLayer: 'Lisää kerros',
     removeLayer: 'Poista kerros',
     delete: 'Poista tehoste',
@@ -121,6 +147,7 @@ const TRANSLATION = {
     onLeave: 'Nappula poistuu',
     menu: 'Valikko',
     change: 'Vaihda',
+    hideReady: 'Piilota latauksessa',
   },
   prompts: {
     type: 'Tehosteen tyyppi',
@@ -131,6 +158,8 @@ const TRANSLATION = {
     intervalMax: 'Pisin aika ilmentymien välillä (ms)',
     dx: 'Ruutuja vaakasuunnassa loppuun (negatiivinen = vasemmalle)',
     dy: 'Ruutuja pystysuunnassa loppuun (negatiivinen = ylös)',
+    aimAt: 'Tähtää kohteeseen',
+    aimToken: 'Nappula, johon tähdätään',
     name: 'Tehosteen nimi',
     radius: 'Alueen säde nappulan ympärillä (sivun yksiköissä)',
     shape: 'Alueen muoto',
@@ -151,6 +180,10 @@ const TRANSLATION = {
       'Kun tämä on päällä, tehosteet toimivat myös sivulla, jota kukin pelinjohtaja katsoo, vaikka siellä ei olisi pelaajia.',
     maxSpawnsHint:
       'Tehosteita harvennetaan sivulla, joka pyytää enemmän. Roll20 pysyy sujuvana noin 60:een asti.',
+    showReadyMessage: {
+      label: 'Näytä valmis-viesti latauksessa',
+      desc: 'Kun päällä, PageFX kuiskaa pelinjohtajalle valmis-kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
+    },
   },
   status: {
     livePages: 'Aktiiviset sivut',
@@ -186,6 +219,9 @@ const TRANSLATION = {
       'Asettaa kerroksen ilmentymien välisen ajan millisekunteina. Jokainen odotus arvotaan näiden kahden väliltä.',
     direction:
       'Sädemäisille tehosteille asettaa, mihin kukin ilmentymä päättyy: satunnaisesti tai tietyn ruutumäärän päähän vaaka- ja pystysuunnassa lähtöpisteestään.',
+    target:
+      'Tähtää sädemäisen kerroksen nappulaan, mihin tahansa kohtaan nappulan Aura 1:ssä, lähimpään pelaajan nappulaan tai nappulaan, joka laukaisi laukaisimen; none palaa suuntaan.',
+    icon: 'Antaa valituille tehostenappuloille PageFX:n tähtäinkuvan. Jos mitään ei ole valittu, create asettaa uuden tähtäinnappulan sivusi keskelle.',
     area: 'Asettaa alueen: nappulan "Aura 1" -säteen sivun yksiköissä sekä sen muodon.',
     intensity:
       'Kertoo, kuinka usein valitut tehosteet tuottavat (0.1–5). Sanalla global muuttaa sen kaikille tehosteille.',
@@ -198,7 +234,7 @@ const TRANSLATION = {
     delete: 'Poistaa tehosteen valituista nappuloista. Nappulat jäävät kartalle.',
     status: 'Luettelee kaikki tehosteet, niiden sivun ja sen, ovatko ne käynnissä.',
     settings: 'Näyttää asetukset.',
-    set: 'Muuttaa asetusta: language, gmPagePreview, intensity tai maxSpawnsPerSecond.',
+    set: 'Muuttaa asetusta: language, gmPagePreview, intensity, maxSpawnsPerSecond tai showReadyMessage.',
     rescan:
       'Ottaa hallintaan uudet nappulat, joiden nimi on PageFX tai NullFX, ja unohtaa tehosteet, joiden nappulat on poistettu.',
     journal: 'Rakentaa ohjemonisteen ja Command Deck -monisteen uudelleen.',
@@ -228,6 +264,7 @@ const TRANSLATION = {
       heading: 'Yleiskatsaus',
       body: 'PageFX täyttää kartan alueen jatkuvilla tehosteilla: sateella, lumella, hiilloksella, höyryllä, tulikärpäsillä ja muulla. Nappula merkitsee kunkin tehosteen paikan, ja sen "Aura 1" on alue. Tehosteet toimivat jokaisella sivulla, jolla on pelaajia, myös sivuilla, joille jaetun ryhmän osa on lähetetty, ja pysähtyvät, kun pelaajat lähtevät. Kaikki asetetaan chat-valikoista, ja laukaisimet voivat käynnistää tai pysäyttää tehosteita taistelukierrosten kuluessa tai nappuloiden liikkuessa.',
       demo: 'Katso lyhyt esittely (versiosta 1)',
+      video: 'Katso ohjevideo',
     },
     quickStart: {
       heading: 'Pikaopas',
@@ -251,6 +288,14 @@ const TRANSLATION = {
         'Jumpgate piirtää omat FX-määritykset valkoisina, ellei niitä ole tallennettu omiksi FX:iksi, joten PageFX tallentaa omansa omiksi FX:iksi nimellä ”PageFX: …”. Ne poistetaan, kun mikään tehoste ei enää käytä niitä. Jätä ne paikalleen.',
       ],
     },
+    aiming: {
+      heading: 'Tähtääminen ja ankkurit',
+      points: [
+        'Sädemäisen kerroksen voi suunnan sijaan tähdätä: nappulaan, mihin tahansa kohtaan nappulan Aura 1:ssä, lähimpään pelaajan nappulaan tai nappulaan, joka laukaisi jonkin tehosteen laukaisimista. Käytä tehosteen kortin painikkeita Tähtää nappulaan ja Tähtää, tai komentoa !pagefx target. Kun kohde ei ole sivulla, kerros käyttää suuntaansa.',
+        'Hiukkastehosteita ei voi tähdätä: Roll20 tarvitsee muutaman sekunnin muutetun oman FX:n lähettämiseen pelaajille.',
+        'Paina Uusi tehoste ilman valintaa asettaaksesi tähtäinnappulan pelinjohtajan tasolle sivusi keskelle, valmiina siirrettäväksi sinne, missä tehosteen pitää olla. Tähtäinkuva antaa jo olemassa oleville tehostenappuloille saman ulkonäön.',
+      ],
+    },
     pages: {
       heading: 'Millä sivuilla tehosteet toimivat',
       points: [
@@ -266,6 +311,9 @@ const TRANSLATION = {
         'Valmisasetus antaa tehosteelle joukon valmiita kerroksia. Jos muutat kerrosta jälkeenpäin, tehosteesta tulee omasi. Muut Modit voivat lisätä valmisasetuksia funktiolla PageFX.registerPreset.',
       colPack: 'Paketti',
       colPresets: 'Valmisasetukset (nimi ja ID)',
+      recipes:
+        'Lisää valmiita tehosteita, miljöön mukaan (fantasia, tieteisfiktio, kauhu ja nykyaika), löytyy reseptikansiosta:',
+      recipesLink: 'PageFX-reseptit GitHubissa',
     },
     triggers: {
       heading: 'Laukaisimet',
@@ -306,6 +354,8 @@ const TRANSLATION = {
         intensity: 'Kertoo, kuinka usein jokainen tehoste tuottaa (oletus 1).',
         maxSpawnsPerSecond:
           'Ilmentymien enimmäismäärä yhdellä sivulla sekunnissa, 1–60 (oletus 30).',
+        showReadyMessage:
+          'Kuiskaa valmis-kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun hiekkalaatikko käynnistyy (oletuksena pois päältä).',
       },
     },
     api: {
@@ -319,6 +369,8 @@ const TRANSLATION = {
         activate: 'Kytkee yhden tehosteen päälle, pois tai päinvastaiseen tilaan (versio 1).',
         start: 'Kytkee yhden tehosteen päälle tai pois, tai tauottaa ja jatkaa sitä.',
         setIntensity: 'Muuttaa yhden tehosteen voimakkuutta.',
+        setTarget:
+          'Tähtää sädemäisen kerroksen: "nearest", "trigger", {token: id}, {area: id} tai null sen suunnaksi. create() ottaa myös target-valinnan.',
         fire: 'Tuottaa yhden tehosteen nyt.',
         create:
           'Tekee nappulasta tehosteen valinnoilla name, fx, interval, direction ja intensity; tai poistaa tehosteen.',
@@ -355,6 +407,7 @@ const TRANSLATION = {
       colLanguage: 'Kieli',
       colNative: 'Nimi omalla kielellä',
       colCode: 'Koodi',
+      switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
     },
     credits: {
       heading: 'Tekijät',
@@ -453,6 +506,13 @@ const TRANSLATION = {
       'Anna ilmentymien välinen aika millisekunteina, esimerkiksi: !pagefx interval 500 1500',
     badDirection:
       'Anna random tai ruudut vaaka- ja pystysuunnassa, esimerkiksi: !pagefx direction 2 -1',
+    badTarget:
+      'Käytä komentoa !pagefx target token <nappulan id>, target area <nappulan id>, target nearest, target trigger tai target none.',
+    targetMissing: 'Tuo nappula ei ole enää pelissä.',
+    targetOtherPage: 'Nappulan, johon tähdätään, täytyy olla samalla sivulla kuin "{name}".',
+    targetNotBeam:
+      'Vain sädemäisiä tehosteita (beam, breath, splatter tai omat FX:t, joiden kulma on -1) voi tähdätä. Muuta ensin, mitä "{name}" tuottaa.',
+    noReticle: 'Tässä PageFX-kopiossa ei ole tähtäinkuvaa.',
     badArea:
       'Anna säde sivun yksiköissä sekä circle tai square, esimerkiksi: !pagefx area 15 circle',
     badIntensity: 'Anna nollaa suurempi voimakkuus, esimerkiksi: !pagefx intensity 1.5',

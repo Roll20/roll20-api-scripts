@@ -8,6 +8,13 @@ const TRANSLATION = {
     help: 'PageFX-Befehle',
     effect: 'Effekt: {name}',
   },
+  welcome: {
+    body: 'PageFX {version} ist installiert. Wähle ein Token auf der Karte aus und klicke auf Vorlagen, um seinen Bereich mit Regen, Glut, Glühwürmchen und mehr zu füllen, oder öffne das Menü.',
+  },
+  ready: {
+    body: 'PageFX {version} ist bereit.',
+    hint: 'Um bei jedem Start der API-Sandbox eine Bereit-Meldung zu sehen, schalte „{setting}“ in den Einstellungen ein.',
+  },
   messages: {
     readyHint: 'Gib !pagefx ein, um das Menü zu öffnen.',
     adopted:
@@ -29,6 +36,10 @@ const TRANSLATION = {
     fxSet: 'Effekt geändert: {count}.',
     intervalSet: 'Zeitabstand geändert: {count}.',
     directionSet: 'Richtung geändert: {count}.',
+    targetSet: 'Ziel geändert: {count}.',
+    iconSet: 'Zielkreuz-Bild für {count} Token gesetzt.',
+    anchorCreated:
+      'Neuer Effekt auf einem Zielkreuz-Token in der Mitte deiner Seite, auf der SL-Ebene. Verschiebe ihn dorthin, wo der Effekt sein soll.',
     areaSet: 'Bereich geändert: {count}.',
     intensitySet: 'Intensität geändert: {count}.',
     layerAdded: 'Ebene hinzugefügt: {count}.',
@@ -71,6 +82,18 @@ const TRANSLATION = {
     timing: 'alle {min}–{max} ms',
     directionRandom: 'zufällige Richtung',
     directionOffset: 'endet {dx}, {dy} Felder entfernt',
+    target: {
+      token: 'gerichtet auf {name}',
+      area: 'gerichtet auf den Bereich von {name}',
+      nearest: 'gerichtet auf das nächste Spieler-Token',
+      trigger: 'gerichtet auf das Token, das einen Auslöser ausgelöst hat',
+    },
+    targetOr: '{target}, oder {direction}, wenn es nicht auf der Seite ist',
+    aimToken: 'Das Token selbst',
+    aimArea: 'Irgendwo in seiner Aura 1',
+    aimNearest: 'Das nächste Spieler-Token',
+    aimTrigger: 'Das Token, das einen Auslöser ausgelöst hat',
+    aimNone: 'Nichts (die Richtung verwenden)',
     v1Note:
       'Dieser Effekt folgt noch den SL-Notizen („GM Notes“) und Leisten seines Tokens, wie in PageFX 1.x. Wenn du ihn hier änderst, endet das.',
     preset: 'Vorlage',
@@ -108,6 +131,9 @@ const TRANSLATION = {
     timing: 'Zeitabstand',
     random: 'Zufällige Richtung',
     offset: 'Richtung festlegen',
+    aimToken: 'Auf Token richten',
+    aim: 'Richten',
+    icon: 'Zielkreuz-Bild',
     addLayer: 'Ebene hinzufügen',
     removeLayer: 'Ebene entfernen',
     delete: 'Effekt löschen',
@@ -122,6 +148,7 @@ const TRANSLATION = {
     onLeave: 'Token verlässt',
     menu: 'Menü',
     change: 'Ändern',
+    hideReady: 'Beim Laden ausblenden',
   },
   prompts: {
     type: 'Effekttyp',
@@ -132,6 +159,8 @@ const TRANSLATION = {
     intervalMax: 'Längste Zeit zwischen Spawns in ms',
     dx: 'Felder nach rechts bis zum Ende (negativ ist links)',
     dy: 'Felder nach unten bis zum Ende (negativ ist oben)',
+    aimAt: 'Richten auf',
+    aimToken: 'Token, auf das gerichtet wird',
     name: 'Name des Effekts',
     radius: 'Radius des Bereichs um das Token in Seiteneinheiten',
     shape: 'Form des Bereichs',
@@ -152,6 +181,10 @@ const TRANSLATION = {
       'Wenn eingeschaltet, laufen Effekte auch auf der Seite, die sich die SL gerade ansieht, selbst ohne Spieler dort.',
     maxSpawnsHint:
       'Auf einer Seite, die mehr verlangt, werden die Effekte ausgedünnt. Roll20 läuft bis etwa 60 flüssig.',
+    showReadyMessage: {
+      label: 'Bereit-Meldung beim Laden zeigen',
+      desc: 'Wenn eingeschaltet, flüstert PageFX der SL bei jedem Start der API-Sandbox eine Bereit-Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
+    },
   },
   status: {
     livePages: 'Aktive Seiten',
@@ -187,6 +220,9 @@ const TRANSLATION = {
       'Legt die Zeit zwischen den Spawns einer Ebene in Millisekunden fest. Jede Wartezeit wird zufällig zwischen den beiden Werten gewählt.',
     direction:
       'Legt für strahlartige Effekte fest, wo jeder Spawn endet: zufällig oder so viele Felder nach rechts und unten vom Startpunkt.',
+    target:
+      'Richtet eine strahlartige Ebene auf ein Token, irgendwo in der Aura 1 eines Tokens, das nächste Spieler-Token oder das Token, das einen Auslöser ausgelöst hat; none geht zurück zur Richtung.',
+    icon: 'Gibt den ausgewählten Effekt-Tokens das PageFX-Zielkreuz-Bild. Ist nichts ausgewählt, legt create ein neues Zielkreuz-Token in die Mitte deiner Seite.',
     area: 'Legt den Bereich fest: den Radius der Aura 1 des Tokens in Seiteneinheiten und ihre Form.',
     intensity:
       'Vervielfacht, wie oft die ausgewählten Effekte spawnen (0,1 bis 5). Mit global gilt es für alle Effekte.',
@@ -199,7 +235,7 @@ const TRANSLATION = {
     delete: 'Entfernt den Effekt von den ausgewählten Tokens. Die Tokens bleiben auf der Karte.',
     status: 'Listet jeden Effekt auf, mit seiner Seite und ob er läuft.',
     settings: 'Zeigt die Einstellungen.',
-    set: 'Ändert eine Einstellung: language, gmPagePreview, intensity oder maxSpawnsPerSecond.',
+    set: 'Ändert eine Einstellung: language, gmPagePreview, intensity, maxSpawnsPerSecond oder showReadyMessage.',
     rescan:
       'Übernimmt neue Tokens mit dem Namen PageFX oder NullFX und vergisst Effekte, deren Tokens gelöscht wurden.',
     journal: 'Erstellt die Handouts Help und Command Deck neu.',
@@ -229,6 +265,7 @@ const TRANSLATION = {
       heading: 'Überblick',
       body: 'PageFX füllt einen Bereich der Karte mit fortlaufenden Effekten: Regen, Schnee, Glut, Dampf, Glühwürmchen und mehr. Ein Token markiert den Ort jedes Effekts, und seine Aura 1 ist der Bereich. Effekte laufen auf jeder Seite, auf der Spieler sind, auch auf Seiten, zu denen eine geteilte Gruppe geschickt wurde, und stoppen, wenn die Spieler gehen. Alles wird über Chatmenüs eingestellt, und Auslöser können Effekte starten oder stoppen, wenn Kampfrunden vergehen oder Tokens sich bewegen.',
       demo: 'Kurze Demo ansehen (aus Version 1)',
+      video: 'Anleitungsvideo ansehen',
     },
     quickStart: {
       heading: 'Schnellstart',
@@ -252,6 +289,14 @@ const TRANSLATION = {
         'Jumpgate zeichnet eigene FX-Definitionen in Weiß, wenn sie nicht als eigene FX gespeichert sind. Deshalb speichert PageFX seine eigenen als eigene FX mit dem Namen „PageFX: …“. Sie werden entfernt, wenn kein Effekt sie mehr nutzt. Lass sie stehen.',
       ],
     },
+    aiming: {
+      heading: 'Zielen und Anker',
+      points: [
+        'Eine strahlartige Ebene kann statt einer Richtung auf etwas gerichtet werden: auf ein Token, irgendwo in der Aura 1 eines Tokens, auf das nächste Spieler-Token oder auf das Token, das einen der Auslöser des Effekts ausgelöst hat. Verwende die Schaltflächen Auf Token richten und Richten auf der Infokarte des Effekts oder !pagefx target. Ist das Ziel nicht auf der Seite, verwendet die Ebene ihre Richtung.',
+        'Partikeleffekte können nicht gerichtet werden: Roll20 braucht einige Sekunden, um einen geänderten eigenen FX an die Spieler zu senden.',
+        'Klicke auf Neuer Effekt, ohne etwas auszuwählen, um ein Zielkreuz-Token auf der SL-Ebene in die Mitte deiner Seite zu legen, bereit zum Verschieben dorthin, wo der Effekt sein soll. Zielkreuz-Bild gibt Effekt-Tokens, die du schon hast, dasselbe Aussehen.',
+      ],
+    },
     pages: {
       heading: 'Auf welchen Seiten Effekte laufen',
       points: [
@@ -267,6 +312,9 @@ const TRANSLATION = {
         'Eine Vorlage gibt einem Effekt eine Reihe fertiger Ebenen. Änderst du danach eine Ebene, wird der Effekt zu deinem eigenen. Andere Mods können mit PageFX.registerPreset Vorlagen hinzufügen.',
       colPack: 'Paket',
       colPresets: 'Vorlagen (Name und ID)',
+      recipes:
+        'Weitere fertige Effekte, nach Genre (Fantasy, Science-Fiction, Horror und modern), findest du im Ordner „recipes“:',
+      recipesLink: 'PageFX-Rezepte auf GitHub',
     },
     triggers: {
       heading: 'Auslöser',
@@ -307,6 +355,8 @@ const TRANSLATION = {
         intensity: 'Vervielfacht, wie oft jeder Effekt spawnt (standardmäßig 1).',
         maxSpawnsPerSecond:
           'Die meisten Spawns auf einer Seite pro Sekunde, 1 bis 60 (standardmäßig 30).',
+        showReadyMessage:
+          'Flüstert bei jedem Start der Sandbox eine Bereit-Karte mit den Schaltflächen Menü, Hilfe und Einstellungen (standardmäßig aus).',
       },
     },
     api: {
@@ -321,6 +371,8 @@ const TRANSLATION = {
         activate: 'Schaltet einen Effekt ein, aus oder um (Version 1).',
         start: 'Schaltet einen Effekt ein oder aus oder pausiert ihn und setzt ihn fort.',
         setIntensity: 'Ändert die Intensität eines Effekts.',
+        setTarget:
+          'Richtet eine strahlartige Ebene: "nearest", "trigger", {token: id}, {area: id} oder null für ihre Richtung. create() akzeptiert auch eine Option target.',
         fire: 'Spawnt einen Effekt sofort.',
         create:
           'Macht ein Token zu einem Effekt, mit den Optionen name, fx, interval, direction und intensity, oder hebt das wieder auf.',
@@ -358,6 +410,7 @@ const TRANSLATION = {
       colLanguage: 'Sprache',
       colNative: 'Eigenname',
       colCode: 'Code',
+      switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
     },
     credits: {
       heading: 'Mitwirkende',
@@ -456,6 +509,14 @@ const TRANSLATION = {
       'Gib die Zeit zwischen den Spawns in ms an, zum Beispiel: !pagefx interval 500 1500',
     badDirection:
       'Gib random oder Felder nach rechts und unten an, zum Beispiel: !pagefx direction 2 -1',
+    badTarget:
+      'Verwende !pagefx target token <token id>, target area <token id>, target nearest, target trigger oder target none.',
+    targetMissing: 'Dieses Token ist nicht mehr im Spiel.',
+    targetOtherPage:
+      'Das Token, auf das gerichtet wird, muss auf derselben Seite sein wie „{name}“.',
+    targetNotBeam:
+      'Nur strahlartige Effekte (beam, breath, splatter oder eigene FX mit angle -1) können gerichtet werden. Ändere zuerst, was „{name}“ spawnt.',
+    noReticle: 'Diese Kopie von PageFX hat kein Zielkreuz-Bild.',
     badArea:
       'Gib einen Radius in Seiteneinheiten und circle oder square an, zum Beispiel: !pagefx area 15 circle',
     badIntensity: 'Gib eine Intensität über 0 an, zum Beispiel: !pagefx intensity 1.5',

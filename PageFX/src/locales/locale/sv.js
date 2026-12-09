@@ -1,4 +1,4 @@
-export default {
+const TRANSLATION = {
   titles: {
     ready: 'PageFX är redo.',
     menu: 'PageFX',
@@ -7,6 +7,13 @@ export default {
     presets: 'PageFX-förinställningar',
     help: 'PageFX-kommandon',
     effect: 'Effekt: {name}',
+  },
+  welcome: {
+    body: 'PageFX {version} är installerat. Markera en token på kartan och tryck på Förinställningar för att fylla dess område med regn, glöd, eldflugor och mer, eller öppna menyn.',
+  },
+  ready: {
+    body: 'PageFX {version} är redo.',
+    hint: 'Slå på "{setting}" under Inställningar för att se ett klar-meddelande varje gång sandlådan startar.',
   },
   messages: {
     readyHint: 'Skriv !pagefx för att öppna menyn.',
@@ -28,6 +35,10 @@ export default {
     fxSet: 'Ändrad effekt: {count}.',
     intervalSet: 'Ändrad timing: {count}.',
     directionSet: 'Ändrad riktning: {count}.',
+    targetSet: 'Mål ändrat: {count}.',
+    iconSet: 'Siktesbild given till {count} token(s).',
+    anchorCreated:
+      'Ny effekt på en siktestoken mitt på din sida, på SL-lagret. Flytta den dit effekten ska vara.',
     areaSet: 'Ändrat område: {count}.',
     intensitySet: 'Ändrad intensitet: {count}.',
     layerAdded: 'Tillagt lager: {count}.',
@@ -70,6 +81,18 @@ export default {
     timing: 'var {min}–{max} ms',
     directionRandom: 'slumpad riktning',
     directionOffset: 'slutar {dx}, {dy} rutor bort',
+    target: {
+      token: 'riktad mot {name}',
+      area: 'riktad mot området för {name}',
+      nearest: 'riktad mot närmaste spelartoken',
+      trigger: 'riktad mot token som utlöste en utlösare',
+    },
+    targetOr: '{target}, eller {direction} när den inte finns på sidan',
+    aimToken: 'Själva tokenen',
+    aimArea: 'Var som helst i dess Aura 1',
+    aimNearest: 'Närmaste spelartoken',
+    aimTrigger: 'Token som utlöste en utlösare',
+    aimNone: 'Ingenting (använd riktningen)',
     v1Note:
       'Den här effekten följer fortfarande tokenens SL-anteckningar ("GM Notes") och staplar, som i PageFX 1.x. Ändrar du den här upphör det.',
     preset: 'Förinställning',
@@ -107,6 +130,9 @@ export default {
     timing: 'Timing',
     random: 'Slumpad riktning',
     offset: 'Ange riktning',
+    aimToken: 'Sikta på token',
+    aim: 'Sikta',
+    icon: 'Siktesbild',
     addLayer: 'Lägg till lager',
     removeLayer: 'Ta bort lager',
     delete: 'Radera effekt',
@@ -121,6 +147,7 @@ export default {
     onLeave: 'Token går ut',
     menu: 'Meny',
     change: 'Ändra',
+    hideReady: 'Dölj vid laddning',
   },
   prompts: {
     type: 'Effekttyp',
@@ -131,6 +158,8 @@ export default {
     intervalMax: 'Längsta tid mellan spawns, i ms',
     dx: 'Rutor i sidled till slutet (negativt är vänster)',
     dy: 'Rutor nedåt till slutet (negativt är uppåt)',
+    aimAt: 'Sikta på',
+    aimToken: 'Token att sikta på',
     name: 'Effektens namn',
     radius: 'Områdets radie utanför tokenen, i sidenheter',
     shape: 'Områdets form',
@@ -151,6 +180,10 @@ export default {
       'När den är på körs effekter också på sidan som varje SL tittar på, även utan spelare där.',
     maxSpawnsHint:
       'Effekterna glesas ut på en sida som ber om fler. Roll20 flyter på bra upp till ungefär 60.',
+    showReadyMessage: {
+      label: 'Visa klar-meddelandet vid laddning',
+      desc: 'När det är på viskar PageFX ett klar-kort med knapparna Meny, Hjälp och Inställningar varje gång sandlådan startar.',
+    },
   },
   status: {
     livePages: 'Aktiva sidor',
@@ -185,6 +218,9 @@ export default {
       'Ange tiden mellan ett lagers spawns, i millisekunder. Varje väntan väljs mellan de två.',
     direction:
       'För strålliknande effekter, ange var varje spawn slutar: random, eller rutor i sidled och nedåt från där den börjar.',
+    target:
+      'Rikta ett strålliknande lager mot en token, var som helst i en tokens Aura 1, närmaste spelartoken eller token som utlöste en utlösare; none går tillbaka till riktningen.',
+    icon: 'Ge de markerade effekttokens PageFX siktesbild. Utan markering lägger create en ny siktestoken mitt på din sida.',
     area: 'Ange området: radien på tokenens Aura 1 i sidenheter, och dess form.',
     intensity:
       'Multiplicera hur ofta de markerade effekterna spawnar (0.1 till 5). Med global ändras den för alla effekter.',
@@ -197,7 +233,7 @@ export default {
     delete: 'Ta bort effekten från de markerade tokens. Tokens blir kvar på kartan.',
     status: 'Lista alla effekter, deras sida och om de körs.',
     settings: 'Visa inställningarna.',
-    set: 'Ändra en inställning: language, gmPagePreview, intensity eller maxSpawnsPerSecond.',
+    set: 'Ändra en inställning: language, gmPagePreview, intensity, maxSpawnsPerSecond eller showReadyMessage.',
     rescan:
       'Ta över nya tokens med namnet PageFX eller NullFX, och glöm effekter vars tokens har raderats.',
     journal: 'Bygg om handouterna Hjälp och Command Deck.',
@@ -227,6 +263,7 @@ export default {
       heading: 'Översikt',
       body: 'PageFX fyller ett område av kartan med effekter som pågår hela tiden: regn, snö, glöd, ånga, eldflugor och mer. En token markerar varje effekts plats, och dess Aura 1 är området. Effekterna körs på varje sida som har spelare, även sidor dit en delad grupp har skickats, och stannar när spelarna lämnar. Allt ställs in från menyer i chatten, och utlösare kan starta eller stoppa effekter när stridsrundor går eller tokens flyttas.',
       demo: 'Se en kort demo (från version 1)',
+      video: 'Se instruktionsfilmen',
     },
     quickStart: {
       heading: 'Snabbstart',
@@ -250,6 +287,14 @@ export default {
         'Jumpgate ritar egna FX-definitioner i vitt om de inte är sparade som egna FX, så PageFX sparar sina som egna FX med namnet “PageFX: …”. De tas bort när ingen effekt använder dem. Låt dem vara kvar.',
       ],
     },
+    aiming: {
+      heading: 'Sikte och ankare',
+      points: [
+        'Ett strålliknande lager kan riktas i stället för att få en riktning: mot en token, var som helst i en tokens Aura 1, mot närmaste spelartoken eller mot token som utlöste en av effektens utlösare. Använd knapparna Sikta på token och Sikta på effektens kort, eller !pagefx target. När målet inte finns på sidan använder lagret sin riktning.',
+        'Partikeleffekter kan inte riktas: Roll20 behöver några sekunder för att skicka en ändrad egen FX till spelarna.',
+        'Tryck på Ny effekt utan markering för att lägga en siktestoken på SL-lagret mitt på din sida, redo att flyttas dit effekten ska vara. Siktesbild ger effekttokens du redan har samma utseende.',
+      ],
+    },
     pages: {
       heading: 'Vilka sidor som körs',
       points: [
@@ -265,6 +310,9 @@ export default {
         'En förinställning ger en effekt en uppsättning färdiga lager. Ändrar du ett lager efteråt blir effekten din egen. Andra Mods kan lägga till förinställningar med PageFX.registerPreset.',
       colPack: 'Paket',
       colPresets: 'Förinställningar (namn och ID)',
+      recipes:
+        'Fler färdiga effekter, efter miljö (fantasy, science fiction, skräck och modernt), finns i mappen recipes:',
+      recipesLink: 'PageFX-recept på GitHub',
     },
     triggers: {
       heading: 'Utlösare',
@@ -303,6 +351,8 @@ export default {
         gmPagePreview: 'Kör också effekter på sidan som varje SL tittar på (av som standard).',
         intensity: 'Multiplicerar hur ofta varje effekt spawnar (1 som standard).',
         maxSpawnsPerSecond: 'Flest spawns på en sida per sekund, 1 till 60 (30 som standard).',
+        showReadyMessage:
+          'Viskar ett klar-kort med knapparna Meny, Hjälp och Inställningar varje gång sandlådan startar (av som standard).',
       },
     },
     api: {
@@ -317,6 +367,8 @@ export default {
         activate: 'Slå på en effekt, slå av den, eller växla den (version 1).',
         start: 'Slå på eller av en effekt, eller pausa och återuppta den.',
         setIntensity: 'Ändra en effekts intensitet.',
+        setTarget:
+          'Rikta ett strålliknande lager: "nearest", "trigger", {token: id}, {area: id} eller null för dess riktning. create() tar också emot ett target-alternativ.',
         fire: 'Spawna en effekt nu.',
         create:
           'Gör en token till en effekt, med alternativen name, fx, interval, direction och intensity; eller ta bort effekten.',
@@ -352,6 +404,7 @@ export default {
       colLanguage: 'Språk',
       colNative: 'Eget namn',
       colCode: 'Kod',
+      switch: 'Klicka på en kod för att byta till det språket.',
     },
     credits: {
       heading: 'Tack',
@@ -449,6 +502,13 @@ export default {
     badInterval: 'Ange tiden mellan spawns i ms, till exempel: !pagefx interval 500 1500',
     badDirection:
       'Ange random, eller rutor i sidled och nedåt, till exempel: !pagefx direction 2 -1',
+    badTarget:
+      'Använd !pagefx target token <token id>, target area <token id>, target nearest, target trigger eller target none.',
+    targetMissing: 'Den tokenen finns inte kvar i spelet.',
+    targetOtherPage: 'Token att sikta på måste finnas på samma sida som "{name}".',
+    targetNotBeam:
+      'Bara strålliknande effekter (beam, breath, splatter eller egen FX med angle -1) kan riktas. Ändra först vad "{name}" spawnar.',
+    noReticle: 'Den här kopian av PageFX har ingen siktesbild.',
     badArea:
       'Ange en radie i sidenheter, och circle eller square, till exempel: !pagefx area 15 circle',
     badIntensity: 'Ange en intensitet över 0, till exempel: !pagefx intensity 1.5',
@@ -464,3 +524,5 @@ export default {
     unexpected: 'Något gick fel: {message}',
   },
 };
+
+export default TRANSLATION;

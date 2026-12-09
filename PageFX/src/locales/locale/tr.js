@@ -1,4 +1,4 @@
-export default {
+const TRANSLATION = {
   titles: {
     ready: 'PageFX hazır.',
     menu: 'PageFX',
@@ -7,6 +7,13 @@ export default {
     presets: 'PageFX Hazır Ayarları',
     help: 'PageFX Komutları',
     effect: 'Efekt: {name}',
+  },
+  welcome: {
+    body: 'PageFX {version} kuruldu. Haritada bir jeton seçip Hazır ayarlar’a basarak alanını yağmur, kor, ateş böcekleri ve daha fazlasıyla doldurun ya da menüyü açın.',
+  },
+  ready: {
+    body: 'PageFX {version} hazır.',
+    hint: 'Korumalı alan her başladığında bir hazır mesajı görmek için Ayarlar’da “{setting}” seçeneğini açın.',
   },
   messages: {
     readyHint: 'Menüyü açmak için !pagefx yazın.',
@@ -28,6 +35,10 @@ export default {
     fxSet: 'Efekt değiştirildi: {count}.',
     intervalSet: 'Zamanlama değiştirildi: {count}.',
     directionSet: 'Yön değiştirildi: {count}.',
+    targetSet: 'Hedef değiştirildi: {count}.',
+    iconSet: '{count} jetona nişan görseli verildi.',
+    anchorCreated:
+      'Sayfanızın ortasında, GM katmanında bir nişan jetonu üzerinde yeni efekt oluşturuldu. Efektin olması gereken yere taşıyın.',
     areaSet: 'Alan değiştirildi: {count}.',
     intensitySet: 'Yoğunluk değiştirildi: {count}.',
     layerAdded: 'Katman eklendi: {count}.',
@@ -70,6 +81,18 @@ export default {
     timing: 'her {min}–{max} ms',
     directionRandom: 'rastgele yön',
     directionOffset: 'bitiş noktası {dx}, {dy} kare uzakta',
+    target: {
+      token: '{name} hedefli',
+      area: '{name} alanı hedefli',
+      nearest: 'en yakın oyuncu jetonu hedefli',
+      trigger: 'bir tetikleyiciyi çalıştıran jeton hedefli',
+    },
+    targetOr: '{target}, sayfada değilse {direction}',
+    aimToken: 'Jetonun kendisi',
+    aimArea: 'Aura 1’inin herhangi bir yeri',
+    aimNearest: 'En yakın oyuncu jetonu',
+    aimTrigger: 'Bir tetikleyiciyi çalıştıran jeton',
+    aimNone: 'Hiçbiri (yönü kullan)',
     v1Note:
       'Bu efekt, PageFX 1.x’te olduğu gibi hâlâ jetonunun GM Notes alanını ve çubuklarını izliyor. Burada değiştirmek bunu sona erdirir.',
     preset: 'Hazır ayar',
@@ -107,6 +130,9 @@ export default {
     timing: 'Zamanlama',
     random: 'Rastgele yön',
     offset: 'Yön belirle',
+    aimToken: 'Jetona nişan al',
+    aim: 'Nişan al',
+    icon: 'Nişan görseli',
     addLayer: 'Katman ekle',
     removeLayer: 'Katmanı kaldır',
     delete: 'Efekti sil',
@@ -121,6 +147,7 @@ export default {
     onLeave: 'Jeton çıkınca',
     menu: 'Menü',
     change: 'Değiştir',
+    hideReady: 'Yüklemede gizle',
   },
   prompts: {
     type: 'Efekt türü',
@@ -131,6 +158,8 @@ export default {
     intervalMax: 'Oluşturmalar arasındaki en uzun süre (ms)',
     dx: 'Bitişe kadar yatay kare (eksi sola)',
     dy: 'Bitişe kadar aşağı kare (eksi yukarı)',
+    aimAt: 'Nişan alınacak yer',
+    aimToken: 'Nişan alınacak jeton',
     name: 'Efekt adı',
     radius: 'Jetonun ötesindeki alan yarıçapı (sayfa birimi)',
     shape: 'Alan şekli',
@@ -151,6 +180,10 @@ export default {
       'Açıkken efektler, orada hiç oyuncu olmasa bile her GM’in baktığı sayfada da çalışır.',
     maxSpawnsHint:
       'Daha fazlasını isteyen bir sayfada efektler seyreltilir. Roll20 yaklaşık 60’a kadar akıcı kalır.',
+    showReadyMessage: {
+      label: 'Yüklemede hazır mesajını göster',
+      desc: 'Açıkken PageFX, korumalı alan her başladığında GM’ye Menü, Yardım ve Ayarlar düğmeli bir hazır kartı fısıldar.',
+    },
   },
   status: {
     livePages: 'Etkin sayfalar',
@@ -185,6 +218,9 @@ export default {
       'Bir katmanın oluşturmaları arasındaki süreyi milisaniye olarak belirler. Her bekleme bu iki değer arasından seçilir.',
     direction:
       'Işın benzeri efektlerde her oluşturmanın nerede biteceğini belirler: rastgele ya da başladığı yerden yatay ve aşağı doğru kare sayısı.',
+    target:
+      'Işın benzeri bir katmanı bir jetona, bir jetonun Aura 1’inin herhangi bir yerine, en yakın oyuncu jetonuna ya da bir tetikleyiciyi çalıştıran jetona yöneltir; none yöne geri döner.',
+    icon: 'Seçili efekt jetonlarına PageFX nişan görselini verir. Hiçbir şey seçili değilse create, sayfanızın ortasına yeni bir nişan jetonu koyar.',
     area: 'Alanı belirler: jetonun Aura 1 yarıçapı (sayfa birimi) ve şekli.',
     intensity:
       'Seçili efektlerin oluşturma sıklığını çarpar (0.1 ile 5 arası). global ile her efekt için değiştirir.',
@@ -197,7 +233,7 @@ export default {
     delete: 'Seçili jetonlardaki efekti kaldırır. Jetonlar haritada kalır.',
     status: 'Her efekti, sayfasını ve çalışıp çalışmadığını listeler.',
     settings: 'Ayarları gösterir.',
-    set: 'Bir ayarı değiştirir: language, gmPagePreview, intensity veya maxSpawnsPerSecond.',
+    set: 'Bir ayarı değiştirir: language, gmPagePreview, intensity, maxSpawnsPerSecond veya showReadyMessage.',
     rescan:
       'PageFX veya NullFX adlı yeni jetonları devralır ve jetonları silinmiş efektleri unutur.',
     journal: 'Yardım ve Command Deck belgelerini yeniden oluşturur.',
@@ -226,6 +262,7 @@ export default {
       heading: 'Genel Bakış',
       body: 'PageFX haritanın bir alanını süregiden efektlerle doldurur: yağmur, kar, köz, buhar, ateş böcekleri ve daha fazlası. Her efektin yerini bir jeton belirler ve jetonun Aura 1’i alandır. Efektler, bölünmüş bir grubun gönderildiği sayfalar da dahil olmak üzere oyuncu bulunan her sayfada çalışır ve oyuncular ayrılınca durur. Her şey sohbet menülerinden ayarlanır; tetikleyiciler de savaş turları geçtikçe veya jetonlar hareket ettikçe efektleri başlatıp durdurabilir.',
       demo: 'Kısa bir tanıtım videosu izleyin (sürüm 1’den)',
+      video: 'Nasıl yapılır videosunu izleyin',
     },
     quickStart: {
       heading: 'Hızlı Başlangıç',
@@ -249,6 +286,14 @@ export default {
         'Jumpgate, özel FX tanımlarını özel FX olarak kaydedilmedikçe beyaz çizer; bu yüzden PageFX kendi tanımlarını “PageFX: …” adlı özel FX’ler olarak kaydeder. Hiçbir efekt kullanmadığında kaldırılırlar. Onlara dokunmayın.',
       ],
     },
+    aiming: {
+      heading: 'Nişan alma ve çapalar',
+      points: [
+        'Işın benzeri bir katmana yön vermek yerine nişan aldırılabilir: bir jetona, bir jetonun Aura 1’inin herhangi bir yerine, en yakın oyuncu jetonuna ya da efektin tetikleyicilerinden birini çalıştıran jetona. Efekt kartındaki Jetona nişan al ve Nişan al düğmelerini ya da !pagefx target komutunu kullanın. Hedef sayfada değilse katman kendi yönünü kullanır.',
+        'Parçacık efektlerine nişan alınamaz: Roll20, değiştirilmiş bir özel FX’i oyunculara göndermek için birkaç saniye harcar.',
+        'Hiçbir şey seçili değilken Yeni efekt’e basarsanız sayfanızın ortasında GM katmanına bir nişan jetonu konur; efektin olması gereken yere taşımaya hazırdır. Nişan görseli, elinizdeki efekt jetonlarına aynı görünümü verir.',
+      ],
+    },
     pages: {
       heading: 'Hangi Sayfalar Çalışır',
       points: [
@@ -264,6 +309,9 @@ export default {
         'Bir hazır ayar, efekte bir dizi hazır katman verir. Sonradan bir katmanı değiştirmek efekti size özel kılar. Diğer Mod’lar PageFX.registerPreset ile hazır ayar ekleyebilir.',
       colPack: 'Paket',
       colPresets: 'Hazır ayarlar (ad ve kimlik)',
+      recipes:
+        'Ortama göre (fantezi, bilimkurgu, korku ve modern) daha fazla hazır efekt recipes klasöründe:',
+      recipesLink: 'GitHub’da PageFX tarifleri',
     },
     triggers: {
       heading: 'Tetikleyiciler',
@@ -304,6 +352,8 @@ export default {
         intensity: 'Her efektin oluşturma sıklığını çarpar (varsayılan 1).',
         maxSpawnsPerSecond:
           'Bir sayfada saniyedeki en fazla oluşturma, 1 ile 60 arası (varsayılan 30).',
+        showReadyMessage:
+          'Korumalı alan her başladığında Menü, Yardım ve Ayarlar düğmeli bir hazır kartı fısıldar (varsayılan olarak kapalı).',
       },
     },
     api: {
@@ -318,6 +368,8 @@ export default {
         activate: 'Bir efekti açar, kapatır veya tersine çevirir (sürüm 1).',
         start: 'Bir efekti açar veya kapatır ya da duraklatıp sürdürür.',
         setIntensity: 'Bir efektin yoğunluğunu değiştirir.',
+        setTarget:
+          'Işın benzeri bir katmana nişan aldırır: "nearest", "trigger", {token: id}, {area: id} veya yönüne dönmek için null. create() da bir target seçeneği alır.',
         fire: 'Bir efekti şimdi oluşturur.',
         create:
           'Bir jetonu name, fx, interval, direction ve intensity seçenekleriyle efekte dönüştürür ya da efekti kaldırır.',
@@ -355,6 +407,7 @@ export default {
       colLanguage: 'Dil',
       colNative: 'Yerel adı',
       colCode: 'Kod',
+      switch: 'O dile geçmek için bir koda tıklayın.',
     },
     credits: {
       heading: 'Emeği Geçenler',
@@ -452,6 +505,13 @@ export default {
     badInterval:
       'Oluşturmalar arasındaki süreyi ms olarak verin, örneğin: !pagefx interval 500 1500',
     badDirection: 'random ya da yatay ve aşağı kare sayısı verin, örneğin: !pagefx direction 2 -1',
+    badTarget:
+      '!pagefx target token <token id>, target area <token id>, target nearest, target trigger veya target none kullanın.',
+    targetMissing: 'Bu jeton artık oyunda değil.',
+    targetOtherPage: 'Nişan alınacak jeton, “{name}” ile aynı sayfada olmalı.',
+    targetNotBeam:
+      'Yalnızca ışın benzeri efektlere (beam, breath, splatter veya angle -1 olan özel FX) nişan alınabilir. Önce “{name}” efektinin ne oluşturduğunu değiştirin.',
+    noReticle: 'PageFX’in bu kopyasında nişan görseli yok.',
     badArea:
       'Sayfa birimi olarak bir yarıçap ve circle veya square verin, örneğin: !pagefx area 15 circle',
     badIntensity: '0’dan büyük bir yoğunluk verin, örneğin: !pagefx intensity 1.5',
@@ -468,3 +528,5 @@ export default {
     unexpected: 'Bir şeyler ters gitti: {message}',
   },
 };
+
+export default TRANSLATION;

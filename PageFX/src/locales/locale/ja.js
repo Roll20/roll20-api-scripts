@@ -1,4 +1,4 @@
-export default {
+const TRANSLATION = {
   titles: {
     ready: 'PageFX の準備ができました。',
     menu: 'PageFX',
@@ -7,6 +7,13 @@ export default {
     presets: 'PageFX プリセット',
     help: 'PageFX コマンド',
     effect: 'エフェクト: {name}',
+  },
+  welcome: {
+    body: 'PageFX {version} をインストールしました。マップ上でトークンを選択してプリセットを押すと、その範囲を雨、火の粉、ホタルなどで満たせます。メニューを開くこともできます。',
+  },
+  ready: {
+    body: 'PageFX {version} の準備ができました。',
+    hint: 'サンドボックスが起動するたびに準備完了メッセージを表示するには、設定で「{setting}」をオンにしてください。',
   },
   messages: {
     readyHint: '!pagefx と入力するとメニューが開きます。',
@@ -28,6 +35,10 @@ export default {
     fxSet: 'エフェクトを変更しました: {count}。',
     intervalSet: 'タイミングを変更しました: {count}。',
     directionSet: '方向を変更しました: {count}。',
+    targetSet: '狙う対象を変更しました: {count}。',
+    iconSet: '照準画像を {count} 個のトークンに設定しました。',
+    anchorCreated:
+      'ページの中央の GM レイヤーに、照準トークンの新しいエフェクトを作りました。エフェクトを出したい場所へ動かしてください。',
     areaSet: '範囲を変更しました: {count}。',
     intensitySet: '強度を変更しました: {count}。',
     layerAdded: 'レイヤーを追加しました: {count}。',
@@ -71,6 +82,18 @@ export default {
     timing: '{min}～{max} ミリ秒ごと',
     directionRandom: 'ランダムな方向',
     directionOffset: '横 {dx}・縦 {dy} マス先で終わる',
+    target: {
+      token: '{name} を狙う',
+      area: '{name} の範囲を狙う',
+      nearest: '最も近いプレイヤートークンを狙う',
+      trigger: 'トリガーを発動させたトークンを狙う',
+    },
+    targetOr: '{target}。ページにないときは{direction}',
+    aimToken: 'トークン自身',
+    aimArea: 'その Aura 1 内のどこか',
+    aimNearest: '最も近いプレイヤートークン',
+    aimTrigger: 'トリガーを発動させたトークン',
+    aimNone: 'なし（方向を使う）',
     v1Note:
       'このエフェクトは PageFX 1.x と同じく、まだトークンの GM Notes とバーに従っています。ここで変更すると、それらには従わなくなります。',
     preset: 'プリセット',
@@ -108,6 +131,9 @@ export default {
     timing: 'タイミング',
     random: 'ランダムな方向',
     offset: '方向を指定',
+    aimToken: 'トークンを狙う',
+    aim: '狙う',
+    icon: '照準画像',
     addLayer: 'レイヤーを追加',
     removeLayer: 'レイヤーを削除',
     delete: 'エフェクトを削除',
@@ -122,6 +148,7 @@ export default {
     onLeave: 'トークンが出る',
     menu: 'メニュー',
     change: '変更',
+    hideReady: '読み込み時に隠す',
   },
   prompts: {
     type: 'エフェクトの種類',
@@ -132,6 +159,8 @@ export default {
     intervalMax: '発生間隔の最長時間（ミリ秒）',
     dx: '終点までの横方向のマス数（マイナスは左）',
     dy: '終点までの下方向のマス数（マイナスは上）',
+    aimAt: '狙う対象',
+    aimToken: '狙うトークン',
     name: 'エフェクト名',
     radius: 'トークンの外側に広がる範囲の半径（ページ単位）',
     shape: '範囲の形',
@@ -152,6 +181,10 @@ export default {
       'オンにすると、プレイヤーがいなくても、各 GM が見ているページでエフェクトが実行されます。',
     maxSpawnsHint:
       'これを超える発生を要求するページでは、エフェクトが間引かれます。Roll20 は 60 前後までなら滑らかに動きます。',
+    showReadyMessage: {
+      label: '読み込み時に準備完了メッセージを表示',
+      desc: 'オンにすると、サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの準備完了カードを PageFX が GM にささやきます。',
+    },
   },
   status: {
     livePages: '実行対象のページ',
@@ -186,6 +219,9 @@ export default {
       'レイヤーの発生間隔をミリ秒で設定します。毎回の待ち時間は 2 つの値の間から選ばれます。',
     direction:
       'ビーム状のエフェクトで、各発生の終点を設定します。random か、開始点から横方向と下方向のマス数を指定します。',
+    target:
+      'ビーム状のレイヤーを、トークン、トークンの Aura 1 内のどこか、最も近いプレイヤートークン、またはトリガーを発動させたトークンに向けます。none を指定すると方向に戻ります。',
+    icon: '選択したエフェクトのトークンに PageFX の照準画像を設定します。何も選択していない場合、create はページの中央に新しい照準トークンを置きます。',
     area: '範囲を設定します。トークンの Aura 1 の半径（ページ単位）と、その形を指定します。',
     intensity:
       '選択したエフェクトの発生頻度に倍率を掛けます（0.1～5）。global を付けると、すべてのエフェクトの強度を変更します。',
@@ -198,7 +234,7 @@ export default {
     delete: '選択したトークンからエフェクトを外します。トークンはマップ上に残ります。',
     status: 'すべてのエフェクトと、そのページ、実行中かどうかを一覧表示します。',
     settings: '設定を表示します。',
-    set: '設定を変更します: language、gmPagePreview、intensity、maxSpawnsPerSecond。',
+    set: '設定を変更します: language、gmPagePreview、intensity、maxSpawnsPerSecond、showReadyMessage。',
     rescan:
       'PageFX または NullFX という名前の新しいトークンを引き継ぎ、トークンが削除されたエフェクトを登録から外します。',
     journal: 'ヘルプと Command Deck のハンドアウトを作り直します。',
@@ -229,6 +265,7 @@ export default {
       heading: '概要',
       body: 'PageFX は、雨、雪、火の粉、蒸気、ホタルなど、途切れずに続くエフェクトでマップの範囲を満たします。各エフェクトの位置はトークンで示し、その Aura 1 が範囲になります。エフェクトはプレイヤーがいるすべてのページで実行され、分かれたパーティーが送られたページも含まれます。プレイヤーが去ると止まります。設定はすべてチャットのメニューから行えます。トリガーを使えば、戦闘のラウンドの経過やトークンの移動に合わせてエフェクトを開始・停止できます。',
       demo: '短いデモを見る（バージョン 1 のもの）',
+      video: '使い方の動画を見る',
     },
     quickStart: {
       heading: 'クイックスタート',
@@ -252,6 +289,14 @@ export default {
         'Jumpgate は、カスタム FX として保存されていないカスタム FX の定義を白で描画します。そのため PageFX は、自分の定義を「PageFX: …」という名前のカスタム FX として保存します。どのエフェクトも使わなくなると削除されるので、そのまま残しておいてください。',
       ],
     },
+    aiming: {
+      heading: '狙いとアンカー',
+      points: [
+        'ビーム状のレイヤーには、方向を指定する代わりに、トークン、トークンの Aura 1 内のどこか、最も近いプレイヤートークン、またはエフェクトのトリガーのいずれかを発動させたトークンを狙わせることができます。エフェクトのカードの「トークンを狙う」「狙う」ボタン、または !pagefx target を使ってください。対象がページにないときは、レイヤーは自身の方向を使います。',
+        'パーティクルのエフェクトは狙えません。変更したカスタム FX がプレイヤーに届くまで、Roll20 では数秒かかるためです。',
+        '何も選択せずに「新しいエフェクト」を押すと、ページの中央の GM レイヤーに照準トークンが置かれ、エフェクトを出したい場所へそのまま動かせます。「照準画像」を使うと、すでにあるエフェクトのトークンにも同じ見た目を設定できます。',
+      ],
+    },
     pages: {
       heading: 'エフェクトが実行されるページ',
       points: [
@@ -267,6 +312,9 @@ export default {
         'プリセットは、エフェクトに出来合いのレイヤー一式を与えます。あとでレイヤーを変更すると、そのエフェクトはあなた独自のものになります。他の Mod は PageFX.registerPreset でプリセットを追加できます。',
       colPack: 'パック',
       colPresets: 'プリセット（名前と ID）',
+      recipes:
+        'ファンタジー、SF、ホラー、現代といった世界観別の出来合いのエフェクトは、recipes フォルダにもっとあります:',
+      recipesLink: 'GitHub の PageFX レシピ',
     },
     triggers: {
       heading: 'トリガー',
@@ -305,6 +353,8 @@ export default {
         gmPagePreview: '各 GM が見ているページでもエフェクトを実行します（初期値はオフ）。',
         intensity: 'すべてのエフェクトの発生頻度に掛かる倍率（初期値は 1）。',
         maxSpawnsPerSecond: '1 ページで 1 秒あたりに発生できる最大数。1～60（初期値は 30）。',
+        showReadyMessage:
+          'サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの準備完了カードをささやきます（初期値はオフ）。',
       },
     },
     api: {
@@ -319,6 +369,8 @@ export default {
         activate: '1 つのエフェクトをオン、オフ、または逆の状態にします（バージョン 1）。',
         start: '1 つのエフェクトをオン・オフにするか、一時停止・再開します。',
         setIntensity: '1 つのエフェクトの強度を変更します。',
+        setTarget:
+          'ビーム状のレイヤーを狙わせます: "nearest"、"trigger"、{token: id}、{area: id}、方向に戻すなら null。create() にも target オプションがあります。',
         fire: '1 つのエフェクトを今すぐ発生させます。',
         create:
           'トークンをエフェクトにします（オプションは name、fx、interval、direction、intensity）。またはエフェクトを外します。',
@@ -356,6 +408,7 @@ export default {
       colLanguage: '言語',
       colNative: 'その言語での名前',
       colCode: 'コード',
+      switch: 'コードをクリックするとその言語に切り替わります。',
     },
     credits: {
       heading: 'クレジット',
@@ -453,6 +506,13 @@ export default {
     isEffect: '「{name}」はエフェクトなので、エフェクト除外範囲にはできません。',
     badInterval: '発生間隔をミリ秒で指定してください。例: !pagefx interval 500 1500',
     badDirection: 'random か、横方向と下方向のマス数を指定してください。例: !pagefx direction 2 -1',
+    badTarget:
+      '!pagefx target token <token id>、target area <token id>、target nearest、target trigger、target none のいずれかを使ってください。',
+    targetMissing: 'そのトークンはもうゲームにありません。',
+    targetOtherPage: '狙うトークンは「{name}」と同じページにある必要があります。',
+    targetNotBeam:
+      '狙えるのはビーム状のエフェクト（beam、breath、splatter、または angle -1 のカスタム FX）だけです。先に「{name}」が発生させるものを変更してください。',
+    noReticle: 'この PageFX には照準画像がありません。',
     badArea: 'ページ単位の半径と、circle か square を指定してください。例: !pagefx area 15 circle',
     badIntensity: '0 より大きい強度を指定してください。例: !pagefx intensity 1.5',
     noName: '名前を指定してください。例: !pagefx name 波止場に降る雨',
@@ -469,3 +529,5 @@ export default {
     unexpected: '問題が発生しました: {message}',
   },
 };
+
+export default TRANSLATION;

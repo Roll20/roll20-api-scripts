@@ -8,6 +8,13 @@ const TRANSLATION = {
     help: 'PageFX-commando’s',
     effect: 'Effect: {name}',
   },
+  welcome: {
+    body: 'PageFX {version} is geïnstalleerd. Selecteer een token op de kaart en klik op Presets om het gebied te vullen met regen, gloeiende sintels, vuurvliegjes en meer, of open het menu.',
+  },
+  ready: {
+    body: 'PageFX {version} is klaar.',
+    hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de sandbox start een klaar-bericht te zien.',
+  },
   messages: {
     readyHint: 'Typ !pagefx om het menu te openen.',
     adopted:
@@ -28,6 +35,10 @@ const TRANSLATION = {
     fxSet: 'Effect gewijzigd: {count}.',
     intervalSet: 'Tussentijd gewijzigd: {count}.',
     directionSet: 'Richting gewijzigd: {count}.',
+    targetSet: 'Doel gewijzigd: {count}.',
+    iconSet: 'Richtkruisafbeelding gegeven aan {count} token(s).',
+    anchorCreated:
+      'Nieuw effect op een richtkruistoken midden op je pagina, in de SL-laag. Verplaats het naar waar het effect moet komen.',
     areaSet: 'Gebied gewijzigd: {count}.',
     intensitySet: 'Intensiteit gewijzigd: {count}.',
     layerAdded: 'Laag toegevoegd: {count}.',
@@ -70,6 +81,18 @@ const TRANSLATION = {
     timing: 'elke {min}–{max} ms',
     directionRandom: 'willekeurige richting',
     directionOffset: 'eindigt {dx}, {dy} vakjes verder',
+    target: {
+      token: 'gericht op {name}',
+      area: 'gericht op het gebied van {name}',
+      nearest: 'gericht op het dichtstbijzijnde spelertoken',
+      trigger: 'gericht op het token dat een trigger activeerde',
+    },
+    targetOr: '{target}, of {direction} als het niet op de pagina staat',
+    aimToken: 'Het token zelf',
+    aimArea: 'Overal in zijn Aura 1',
+    aimNearest: 'Het dichtstbijzijnde spelertoken',
+    aimTrigger: 'Het token dat een trigger activeerde',
+    aimNone: 'Niets (gebruik de richting)',
     v1Note:
       'Dit effect volgt nog de SL-notities (‘GM Notes’) en balken van zijn token, zoals in PageFX 1.x. Als je het hier wijzigt, stopt dat.',
     preset: 'Preset',
@@ -107,6 +130,9 @@ const TRANSLATION = {
     timing: 'Tussentijd',
     random: 'Willekeurige richting',
     offset: 'Richting instellen',
+    aimToken: 'Richten op token',
+    aim: 'Richten',
+    icon: 'Richtkruis',
     addLayer: 'Laag toevoegen',
     removeLayer: 'Laag verwijderen',
     delete: 'Effect verwijderen',
@@ -121,6 +147,7 @@ const TRANSLATION = {
     onLeave: 'Token gaat weg',
     menu: 'Menu',
     change: 'Wijzigen',
+    hideReady: 'Verbergen bij laden',
   },
   prompts: {
     type: 'Soort effect',
@@ -131,6 +158,8 @@ const TRANSLATION = {
     intervalMax: 'Langste tijd tussen spawns in ms',
     dx: 'Vakjes naar rechts tot het eind (negatief is links)',
     dy: 'Vakjes omlaag tot het eind (negatief is omhoog)',
+    aimAt: 'Richten op',
+    aimToken: 'Token om op te richten',
     name: 'Naam van het effect',
     radius: 'Straal van het gebied rond het token in pagina-eenheden',
     shape: 'Vorm van het gebied',
@@ -151,6 +180,10 @@ const TRANSLATION = {
       'Als dit aan staat, lopen effecten ook op de pagina waar elke SL naar kijkt, zelfs als er geen spelers zijn.',
     maxSpawnsHint:
       'Op een pagina die om meer vraagt, worden de effecten uitgedund. Roll20 blijft soepel tot ongeveer 60.',
+    showReadyMessage: {
+      label: 'Klaar-bericht tonen bij laden',
+      desc: 'Als dit aan staat, fluistert PageFX elke keer dat de sandbox start een klaar-kaart met de knoppen Menu, Help en Instellingen.',
+    },
   },
   status: {
     livePages: 'Actieve pagina’s',
@@ -185,6 +218,9 @@ const TRANSLATION = {
       'Stelt de tijd tussen de spawns van een laag in, in milliseconden. Elke wachttijd wordt willekeurig tussen de twee gekozen.',
     direction:
       'Stelt voor straalvormige effecten in waar elke spawn eindigt: willekeurig, of een aantal vakjes naar rechts en omlaag vanaf het begin.',
+    target:
+      'Richt een straalvormige laag op een token, ergens in de Aura 1 van een token, het dichtstbijzijnde spelertoken of het token dat een trigger activeerde; none gaat terug naar de richting.',
+    icon: 'Geeft de geselecteerde effecttokens de richtkruisafbeelding van PageFX. Zonder selectie maakt create een nieuw richtkruistoken midden op je pagina.',
     area: 'Stelt het gebied in: de straal van de Aura 1 van het token in pagina-eenheden, en de vorm.',
     intensity:
       'Vermenigvuldigt hoe vaak de geselecteerde effecten spawnen (0,1 tot 5). Met global geldt het voor alle effecten.',
@@ -197,7 +233,7 @@ const TRANSLATION = {
     delete: 'Haalt het effect van de geselecteerde tokens af. De tokens blijven op de kaart.',
     status: 'Toont elk effect, zijn pagina, en of het loopt.',
     settings: 'Toont de instellingen.',
-    set: 'Wijzigt een instelling: language, gmPagePreview, intensity of maxSpawnsPerSecond.',
+    set: 'Wijzigt een instelling: language, gmPagePreview, intensity, maxSpawnsPerSecond of showReadyMessage.',
     rescan:
       'Neemt nieuwe tokens met de naam PageFX of NullFX over, en vergeet effecten waarvan de tokens verwijderd zijn.',
     journal: 'Maakt de handouts Help en Command Deck opnieuw.',
@@ -227,6 +263,7 @@ const TRANSLATION = {
       heading: 'Overzicht',
       body: 'PageFX vult een gebied van de kaart met effecten die doorgaan: regen, sneeuw, gloeiende sintels, stoom, vuurvliegjes en meer. Een token geeft de plek van elk effect aan, en zijn Aura 1 is het gebied. Effecten lopen op elke pagina waar spelers zijn, ook op pagina’s waar een opgesplitste groep naartoe is gestuurd, en stoppen als de spelers vertrekken. Alles wordt ingesteld via chatmenu’s, en triggers kunnen effecten starten of stoppen terwijl gevechtsrondes voorbijgaan of tokens bewegen.',
       demo: 'Bekijk een korte demo (van versie 1)',
+      video: 'Bekijk de instructievideo',
     },
     quickStart: {
       heading: 'Snel aan de slag',
@@ -250,6 +287,14 @@ const TRANSLATION = {
         'Jumpgate tekent eigen FX-definities in het wit, tenzij ze als eigen FX zijn opgeslagen. Daarom slaat PageFX die van zichzelf op als eigen FX met de naam ‘PageFX: …’. Ze worden verwijderd als geen enkel effect ze nog gebruikt. Laat ze staan.',
       ],
     },
+    aiming: {
+      heading: 'Richten en ankers',
+      points: [
+        'Een straalvormige laag kan worden gericht in plaats van een richting te krijgen: op een token, ergens in de Aura 1 van een token, op het dichtstbijzijnde spelertoken of op het token dat een van de triggers van het effect activeerde. Gebruik de knoppen Richten op token en Richten op de kaart van het effect, of !pagefx target. Als het doel niet op de pagina staat, gebruikt de laag zijn richting.',
+        'Deeltjeseffecten kunnen niet worden gericht: Roll20 doet er een paar seconden over om een gewijzigde eigen FX naar de spelers te sturen.',
+        'Klik op Nieuw effect zonder selectie om een richtkruistoken in de SL-laag midden op je pagina te zetten, klaar om te verplaatsen naar waar het effect moet komen. Richtkruis geeft effecttokens die je al hebt hetzelfde uiterlijk.',
+      ],
+    },
     pages: {
       heading: 'Op welke pagina’s effecten lopen',
       points: [
@@ -265,6 +310,9 @@ const TRANSLATION = {
         'Een preset geeft een effect een reeks kant-en-klare lagen. Wijzig je daarna een laag, dan wordt het effect helemaal van jou. Andere Mods kunnen presets toevoegen met PageFX.registerPreset.',
       colPack: 'Pakket',
       colPresets: 'Presets (naam en ID)',
+      recipes:
+        'Meer kant-en-klare effecten, per genre (fantasy, sciencefiction, horror en modern), staan in de map recipes:',
+      recipesLink: 'PageFX-recepten op GitHub',
     },
     triggers: {
       heading: 'Triggers',
@@ -305,6 +353,8 @@ const TRANSLATION = {
         intensity: 'Vermenigvuldigt hoe vaak elk effect spawnt (standaard 1).',
         maxSpawnsPerSecond:
           'Het hoogste aantal spawns op één pagina per seconde, 1 tot 60 (standaard 30).',
+        showReadyMessage:
+          'Fluistert bij elke start van de sandbox een klaar-kaart met de knoppen Menu, Help en Instellingen (standaard uit).',
       },
     },
     api: {
@@ -319,6 +369,8 @@ const TRANSLATION = {
         activate: 'Zet één effect aan, uit, of andersom (versie 1).',
         start: 'Zet één effect aan of uit, of pauzeert en hervat het.',
         setIntensity: 'Wijzigt de intensiteit van één effect.',
+        setTarget:
+          'Richt een straalvormige laag: "nearest", "trigger", {token: id}, {area: id}, of null voor de richting. create() accepteert ook een target-optie.',
         fire: 'Spawnt één effect nu.',
         create:
           'Maakt van een token een effect, met de opties name, fx, interval, direction en intensity; of haalt het effect eraf.',
@@ -356,6 +408,7 @@ const TRANSLATION = {
       colLanguage: 'Taal',
       colNative: 'Eigen naam',
       colCode: 'Code',
+      switch: 'Klik op een code om naar die taal over te schakelen.',
     },
     credits: {
       heading: 'Met dank aan',
@@ -453,6 +506,13 @@ const TRANSLATION = {
     badInterval: 'Geef de tijd tussen spawns op in ms, bijvoorbeeld: !pagefx interval 500 1500',
     badDirection:
       'Geef random op, of vakjes naar rechts en omlaag, bijvoorbeeld: !pagefx direction 2 -1',
+    badTarget:
+      'Gebruik !pagefx target token <token id>, target area <token id>, target nearest, target trigger of target none.',
+    targetMissing: 'Dat token zit niet meer in het spel.',
+    targetOtherPage: 'Het token om op te richten moet op dezelfde pagina staan als ‘{name}’.',
+    targetNotBeam:
+      'Alleen straalvormige effecten (beam, breath, splatter of eigen FX met angle -1) kunnen worden gericht. Wijzig eerst wat ‘{name}’ spawnt.',
+    noReticle: 'Deze kopie van PageFX heeft geen richtkruisafbeelding.',
     badArea:
       'Geef een straal op in pagina-eenheden, en circle of square, bijvoorbeeld: !pagefx area 15 circle',
     badIntensity: 'Geef een intensiteit boven 0 op, bijvoorbeeld: !pagefx intensity 1.5',

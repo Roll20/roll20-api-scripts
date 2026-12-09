@@ -8,6 +8,13 @@ const TRANSLATION = {
     help: 'PageFX 指令',
     effect: '效果：{name}',
   },
+  welcome: {
+    body: 'PageFX {version} 已安裝。在地圖上選取一個指示物並按「預設集」，即可用雨、餘燼、螢火蟲等效果填滿它的範圍，或打開選單。',
+  },
+  ready: {
+    body: 'PageFX {version} 已就緒。',
+    hint: '若要在每次沙盒啟動時看到就緒訊息，請在設定中開啟「{setting}」。',
+  },
   messages: {
     readyHint: '輸入 !pagefx 開啟選單。',
     adopted: '已從 PageFX 1.x 指示物接管 {effects} 個效果和 {nulls} 個無效果區，它們會照舊運作。',
@@ -27,6 +34,10 @@ const TRANSLATION = {
     fxSet: '已變更效果：{count}。',
     intervalSet: '已變更時間間隔：{count}。',
     directionSet: '已變更方向：{count}。',
+    targetSet: '已變更瞄準目標：{count}。',
+    iconSet: '已為 {count} 個指示物設定準星圖片。',
+    anchorCreated:
+      '已在頁面中央的 GM 圖層上，以準星指示物建立新效果。請把它移到效果應該出現的位置。',
     areaSet: '已變更範圍：{count}。',
     intensitySet: '已變更強度：{count}。',
     layerAdded: '已新增圖層：{count}。',
@@ -69,6 +80,18 @@ const TRANSLATION = {
     timing: '每 {min}–{max} 毫秒',
     directionRandom: '隨機方向',
     directionOffset: '終點在 {dx}、{dy} 格外',
+    target: {
+      token: '瞄準 {name}',
+      area: '瞄準 {name} 的範圍',
+      nearest: '瞄準最近的玩家指示物',
+      trigger: '瞄準觸發條件的指示物',
+    },
+    targetOr: '{target}，若不在頁面上則{direction}',
+    aimToken: '指示物本身',
+    aimArea: '其 Aura 1 內的任何位置',
+    aimNearest: '最近的玩家指示物',
+    aimTrigger: '觸發條件的指示物',
+    aimNone: '無（使用方向）',
     v1Note:
       '此效果仍跟隨指示物的 GM Notes 和數值條運作，就像在 PageFX 1.x 中一樣。在這裡變更它，就會停止這種做法。',
     preset: '預設集',
@@ -105,6 +128,9 @@ const TRANSLATION = {
     timing: '時間間隔',
     random: '隨機方向',
     offset: '設定方向',
+    aimToken: '瞄準指示物',
+    aim: '瞄準',
+    icon: '準星圖片',
     addLayer: '新增圖層',
     removeLayer: '移除圖層',
     delete: '刪除效果',
@@ -119,6 +145,7 @@ const TRANSLATION = {
     onLeave: '指示物離開',
     menu: '選單',
     change: '變更',
+    hideReady: '載入時隱藏',
   },
   prompts: {
     type: '效果類型',
@@ -129,6 +156,8 @@ const TRANSLATION = {
     intervalMax: '兩次產生之間的最長時間（毫秒）',
     dx: '到終點的橫向格數（負數為向左）',
     dy: '到終點的縱向格數（負數為向上）',
+    aimAt: '瞄準',
+    aimToken: '要瞄準的指示物',
     name: '效果名稱',
     radius: '指示物外的範圍半徑（以頁面單位計）',
     shape: '範圍形狀',
@@ -147,6 +176,10 @@ const TRANSLATION = {
     globalIntensity: '所有效果的強度',
     gmPreviewHint: '開啟時，即使沒有玩家，效果也會在每位 GM 正在查看的頁面上運作。',
     maxSpawnsHint: '頁面要求超過此數量時，效果會被減量。Roll20 在大約 60 以內都能保持流暢。',
+    showReadyMessage: {
+      label: '載入時顯示就緒訊息',
+      desc: '開啟時，每次沙盒啟動，PageFX 都會向 GM 密語一張附有選單、說明和設定按鈕的就緒卡片。',
+    },
   },
   status: {
     livePages: '運作中的頁面',
@@ -177,6 +210,9 @@ const TRANSLATION = {
     fx: '設定圖層要產生什麼：內建效果（例如 burn-fire）、已儲存的自訂 FX 名稱，或 JSON 格式的自訂 FX 定義。',
     interval: '設定圖層兩次產生之間的時間，以毫秒為單位。每次的等待時間會在兩個值之間隨機選取。',
     direction: '針對光束類效果，設定每次產生的終點：random，或從起點算起的橫向與縱向格數。',
+    target:
+      '讓光束類圖層瞄準某個指示物、指示物 Aura 1 內的任何位置、最近的玩家指示物，或觸發條件的指示物；none 會回到方向設定。',
+    icon: '為選取的效果指示物設定 PageFX 準星圖片。沒有選取任何東西時，create 會在頁面中央放一個新的準星指示物。',
     area: '設定範圍：指示物 Aura 1 的半徑（以頁面單位計）及其形狀。',
     intensity: '調整選取效果產生頻率的倍數（0.1 到 5）。加上 global 則會變更所有效果。',
     name: '重新命名選取的效果。',
@@ -188,7 +224,7 @@ const TRANSLATION = {
     delete: '移除選取指示物上的效果。指示物會留在地圖上。',
     status: '列出每個效果、所在頁面，以及是否正在運作。',
     settings: '顯示設定。',
-    set: '變更設定：language、gmPagePreview、intensity 或 maxSpawnsPerSecond。',
+    set: '變更設定：language、gmPagePreview、intensity、maxSpawnsPerSecond 或 showReadyMessage。',
     rescan: '接管名為 PageFX 或 NullFX 的新指示物，並不再追蹤指示物已被刪除的效果。',
     journal: '重建說明（Help）和 Command Deck 講義。',
     help: '顯示此清單。',
@@ -215,6 +251,7 @@ const TRANSLATION = {
       heading: '概覽',
       body: 'PageFX 會在地圖的某個範圍內填入持續不斷的效果：雨、雪、餘燼、蒸氣、螢火蟲等等。每個效果的位置由一個指示物標示，它的 Aura 1 就是範圍。效果會在每個有玩家的頁面上運作，包括隊伍分頭行動時玩家被送去的頁面，並在玩家離開時停止。所有設定都透過聊天選單完成，觸發條件還能隨著戰鬥輪次推進或指示物移動來啟動或停止效果。',
       demo: '觀看簡短示範影片（版本 1）',
+      video: '觀看操作教學影片',
     },
     quickStart: {
       heading: '快速入門',
@@ -238,6 +275,14 @@ const TRANSLATION = {
         'Jumpgate 會把自訂 FX 定義畫成白色，除非它們已儲存為自訂 FX，所以 PageFX 會把自己的定義儲存為名為「PageFX: …」的自訂 FX。沒有效果使用時，它們會被移除。請不要動它們。',
       ],
     },
+    aiming: {
+      heading: '瞄準與錨點',
+      points: [
+        '光束類圖層可以改用瞄準，而不是設定方向：瞄準某個指示物、指示物 Aura 1 內的任何位置、最近的玩家指示物，或觸發了該效果其中一個觸發條件的指示物。請使用效果卡片上的「瞄準指示物」和「瞄準」按鈕，或 !pagefx target。目標不在頁面上時，圖層會使用它的方向。',
+        '粒子效果無法瞄準：Roll20 需要幾秒鐘才能把變更後的自訂 FX 傳送給玩家。',
+        '沒有選取任何東西時按「新效果」，會在頁面中央的 GM 圖層放一個準星指示物，隨時可以移到效果應該出現的位置。「準星圖片」則讓你已有的效果指示物擁有相同的外觀。',
+      ],
+    },
     pages: {
       heading: '哪些頁面會運作',
       points: [
@@ -253,6 +298,8 @@ const TRANSLATION = {
         '預設集會給效果一組現成的圖層。之後變更任何圖層，效果就成為你自己的版本。其他 Mod 可以用 PageFX.registerPreset 新增預設集。',
       colPack: '套組',
       colPresets: '預設集（名稱與 ID）',
+      recipes: '依背景設定分類（奇幻、科幻、恐怖和現代）的更多現成效果，放在 recipes 資料夾：',
+      recipesLink: 'GitHub 上的 PageFX 食譜',
     },
     triggers: {
       heading: '觸發條件',
@@ -290,6 +337,8 @@ const TRANSLATION = {
         gmPagePreview: '也在每位 GM 正在查看的頁面上運作效果（預設為關閉）。',
         intensity: '所有效果產生頻率的倍數（預設為 1）。',
         maxSpawnsPerSecond: '單一頁面每秒最多的產生次數，1 到 60（預設為 30）。',
+        showReadyMessage:
+          '每次沙盒啟動時，密語一張附有選單、說明和設定按鈕的就緒卡片（預設為關閉）。',
       },
     },
     api: {
@@ -303,6 +352,8 @@ const TRANSLATION = {
         activate: '開啟、關閉或切換一個效果（版本 1）。',
         start: '開啟或關閉一個效果，或暫停和繼續它。',
         setIntensity: '變更一個效果的強度。',
+        setTarget:
+          '瞄準光束類圖層："nearest"、"trigger"、{token: id}、{area: id}，或用 null 回到方向設定。create() 也接受 target 選項。',
         fire: '立即產生一個效果。',
         create:
           '將指示物設為效果，可用選項 name、fx、interval、direction 和 intensity；或取消設定。',
@@ -338,6 +389,7 @@ const TRANSLATION = {
       colLanguage: '語言',
       colNative: '原文名稱',
       colCode: '代碼',
+      switch: '點選代碼即可切換到該語言。',
     },
     credits: {
       heading: '致謝',
@@ -434,6 +486,13 @@ const TRANSLATION = {
     isEffect: '「{name}」是效果，所以不能同時是無效果區。',
     badInterval: '請以毫秒指定兩次產生之間的時間，例如：!pagefx interval 500 1500',
     badDirection: '請指定 random，或橫向與縱向格數，例如：!pagefx direction 2 -1',
+    badTarget:
+      '請使用 !pagefx target token <token id>、target area <token id>、target nearest、target trigger 或 target none。',
+    targetMissing: '該指示物已不在遊戲中。',
+    targetOtherPage: '要瞄準的指示物必須與「{name}」在同一個頁面上。',
+    targetNotBeam:
+      '只有光束類效果（beam、breath、splatter，或 angle 為 -1 的自訂 FX）可以瞄準。請先變更「{name}」產生的內容。',
+    noReticle: '此份 PageFX 沒有準星圖片。',
     badArea: '請指定以頁面單位計的半徑，以及 circle 或 square，例如：!pagefx area 15 circle',
     badIntensity: '請指定大於 0 的強度，例如：!pagefx intensity 1.5',
     noName: '請指定名稱，例如：!pagefx name 碼頭上的雨',

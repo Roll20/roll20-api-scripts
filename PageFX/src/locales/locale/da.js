@@ -8,6 +8,13 @@ const TRANSLATION = {
     help: 'PageFX-kommandoer',
     effect: 'Effekt: {name}',
   },
+  welcome: {
+    body: 'PageFX {version} er installeret. Vælg en token på kortet, og tryk på Skabeloner for at fylde dens område med regn, gløder, ildfluer og meget mere, eller åbn menuen.',
+  },
+  ready: {
+    body: 'PageFX {version} er klar.',
+    hint: 'Slå "{setting}" til under Indstillinger for at se en klar-besked, hver gang API-sandkassen starter.',
+  },
   messages: {
     readyHint: 'Skriv !pagefx for at åbne menuen.',
     adopted:
@@ -28,6 +35,10 @@ const TRANSLATION = {
     fxSet: 'Effekt ændret: {count}.',
     intervalSet: 'Interval ændret: {count}.',
     directionSet: 'Retning ændret: {count}.',
+    targetSet: 'Sigte ændret: {count}.',
+    iconSet: 'Sigtekorn-billede givet til {count} token(s).',
+    anchorCreated:
+      'Ny effekt på en sigtekorn-token midt på din side, på SL-laget. Flyt den derhen, hvor effekten skal være.',
     areaSet: 'Område ændret: {count}.',
     intensitySet: 'Intensitet ændret: {count}.',
     layerAdded: 'Lag tilføjet: {count}.',
@@ -70,6 +81,18 @@ const TRANSLATION = {
     timing: 'hvert {min}–{max} ms',
     directionRandom: 'tilfældig retning',
     directionOffset: 'slutter {dx}, {dy} felter væk',
+    target: {
+      token: 'rettet mod {name}',
+      area: 'rettet mod området omkring {name}',
+      nearest: 'rettet mod den nærmeste spillertoken',
+      trigger: 'rettet mod den token, der udløste en udløser',
+    },
+    targetOr: '{target}, eller {direction}, når den ikke er på siden',
+    aimToken: 'Selve tokenen',
+    aimArea: 'Et vilkårligt sted i dens Aura 1',
+    aimNearest: 'Den nærmeste spillertoken',
+    aimTrigger: 'Den token, der udløste en udløser',
+    aimNone: 'Intet (brug retningen)',
     v1Note:
       'Denne effekt følger stadig sin tokens SL-noter (»GM Notes«) og bjælker, som i PageFX 1.x. Hvis du ændrer den her, stopper det.',
     preset: 'Skabelon',
@@ -107,6 +130,9 @@ const TRANSLATION = {
     timing: 'Interval',
     random: 'Tilfældig retning',
     offset: 'Angiv retning',
+    aimToken: 'Ret mod en token',
+    aim: 'Ret mod',
+    icon: 'Sigtekorn-billede',
     addLayer: 'Tilføj lag',
     removeLayer: 'Fjern lag',
     delete: 'Slet effekt',
@@ -121,6 +147,7 @@ const TRANSLATION = {
     onLeave: 'Token går ud',
     menu: 'Menu',
     change: 'Skift',
+    hideReady: 'Skjul ved indlæsning',
   },
   prompts: {
     type: 'Effekttype',
@@ -131,6 +158,8 @@ const TRANSLATION = {
     intervalMax: 'Længste tid mellem spawns i ms',
     dx: 'Felter mod højre til slutningen (negativ er venstre)',
     dy: 'Felter nedad til slutningen (negativ er opad)',
+    aimAt: 'Ret mod',
+    aimToken: 'Token at rette mod',
     name: 'Effektens navn',
     radius: 'Områdets radius ud fra tokenen i sideenheder',
     shape: 'Områdets form',
@@ -151,6 +180,10 @@ const TRANSLATION = {
       'Når den er slået til, kører effekter også på den side, hver SL kigger på, selv uden spillere der.',
     maxSpawnsHint:
       'Effekterne tyndes ud på en side, der beder om flere. Roll20 kører glat op til omkring 60.',
+    showReadyMessage: {
+      label: 'Vis klar-beskeden ved indlæsning',
+      desc: 'Når den er slået til, hvisker PageFX et klar-kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+    },
   },
   status: {
     livePages: 'Aktive sider',
@@ -186,6 +219,9 @@ const TRANSLATION = {
       'Angiv tiden mellem et lags spawns i millisekunder. Hver ventetid vælges tilfældigt mellem de to.',
     direction:
       'For strålelignende effekter: angiv, hvor hver spawn slutter: tilfældigt eller et antal felter mod højre og nedad fra starten.',
+    target:
+      'Ret et strålelignende lag mod en token, et vilkårligt sted i en tokens Aura 1, den nærmeste spillertoken eller den token, der udløste en udløser; none går tilbage til retningen.',
+    icon: 'Giv de valgte effekt-tokens PageFX-sigtekornbilledet. Er intet valgt, placerer create en ny sigtekorn-token midt på din side.',
     area: 'Angiv området: radius for tokenens Aura 1 i sideenheder og dens form.',
     intensity:
       'Gang, hvor ofte de valgte effekter spawner (0,1 til 5). Med global ændres det for alle effekter.',
@@ -198,7 +234,7 @@ const TRANSLATION = {
     delete: 'Fjern effekten fra de valgte tokens. Tokens bliver på kortet.',
     status: 'Vis alle effekter, deres side, og om de kører.',
     settings: 'Vis indstillingerne.',
-    set: 'Skift en indstilling: language, gmPagePreview, intensity eller maxSpawnsPerSecond.',
+    set: 'Skift en indstilling: language, gmPagePreview, intensity, maxSpawnsPerSecond eller showReadyMessage.',
     rescan:
       'Overtag nye tokens med navnet PageFX eller NullFX, og glem effekter, hvis tokens er slettet.',
     journal: 'Genopbyg handoutene Help og Command Deck.',
@@ -228,6 +264,7 @@ const TRANSLATION = {
       heading: 'Oversigt',
       body: 'PageFX fylder et område af kortet med effekter, der bliver ved: regn, sne, gløder, damp, ildfluer og mere. En token markerer hver effekts plads, og dens Aura 1 er området. Effekter kører på hver side, hvor der er spillere, også sider, som en delt gruppe er sendt til, og stopper, når spillerne går. Alt indstilles fra chatmenuer, og udløsere kan starte eller stoppe effekter, efterhånden som kamprunder går, eller tokens flytter sig.',
       demo: 'Se en kort demo (fra version 1)',
+      video: 'Se vejledningsvideoen',
     },
     quickStart: {
       heading: 'Kom hurtigt i gang',
@@ -251,6 +288,14 @@ const TRANSLATION = {
         'Jumpgate tegner egne FX-definitioner i hvidt, medmindre de er gemt som egne FX. Derfor gemmer PageFX sine egne som egne FX med navnet »PageFX: …«. De fjernes, når ingen effekt bruger dem. Lad dem være.',
       ],
     },
+    aiming: {
+      heading: 'Sigte og ankre',
+      points: [
+        'Et strålelignende lag kan rettes i stedet for at få en retning: mod en token, et vilkårligt sted i en tokens Aura 1, mod den nærmeste spillertoken eller mod den token, der udløste en af effektens udløsere. Brug knapperne Ret mod en token og Ret mod på effektens infokort, eller !pagefx target. Når målet ikke er på siden, bruger laget sin retning.',
+        'Partikeleffekter kan ikke rettes: Roll20 bruger nogle sekunder på at sende en ændret egen FX til spillerne.',
+        'Tryk på Ny effekt uden at have valgt noget for at placere en sigtekorn-token på SL-laget midt på din side, klar til at flytte derhen, hvor effekten skal være. Sigtekorn-billede giver effekt-tokens, du allerede har, det samme udseende.',
+      ],
+    },
     pages: {
       heading: 'Hvilke sider der kører',
       points: [
@@ -266,6 +311,9 @@ const TRANSLATION = {
         'En skabelon giver en effekt et sæt færdige lag. Ændrer du et lag bagefter, bliver effekten din egen. Andre Mods kan tilføje skabeloner med PageFX.registerPreset.',
       colPack: 'Pakke',
       colPresets: 'Skabeloner (navn og ID)',
+      recipes:
+        'Flere færdige effekter, efter genre (fantasy, science fiction, gys og moderne), findes i opskriftsmappen:',
+      recipesLink: 'PageFX-opskrifter på GitHub',
     },
     triggers: {
       heading: 'Udløsere',
@@ -304,6 +352,8 @@ const TRANSLATION = {
         gmPagePreview: 'Kør også effekter på den side, hver SL kigger på (fra som standard).',
         intensity: 'Ganger, hvor ofte hver effekt spawner (1 som standard).',
         maxSpawnsPerSecond: 'Flest spawns på én side i sekundet, 1 til 60 (30 som standard).',
+        showReadyMessage:
+          'Hvisk et klar-kort med knapperne Menu, Hjælp og Indstillinger ved hver start af sandkassen (som standard slået fra).',
       },
     },
     api: {
@@ -318,6 +368,8 @@ const TRANSLATION = {
         activate: 'Slå én effekt til, fra eller omvendt (version 1).',
         start: 'Slå én effekt til eller fra, eller sæt den på pause og genoptag den.',
         setIntensity: 'Skift én effekts intensitet.',
+        setTarget:
+          'Ret et strålelignende lag: "nearest", "trigger", {token: id}, {area: id} eller null for dets retning. create() tager også en target-indstilling.',
         fire: 'Spawn én effekt nu.',
         create:
           'Gør en token til en effekt med valgene name, fx, interval, direction og intensity; eller fjern effekten igen.',
@@ -353,6 +405,7 @@ const TRANSLATION = {
       colLanguage: 'Sprog',
       colNative: 'Eget navn',
       colCode: 'Kode',
+      switch: 'Klik på en kode for at skifte til det sprog.',
     },
     credits: {
       heading: 'Tak til',
@@ -450,6 +503,13 @@ const TRANSLATION = {
     badInterval: 'Angiv tiden mellem spawns i ms, for eksempel: !pagefx interval 500 1500',
     badDirection:
       'Angiv random eller felter mod højre og nedad, for eksempel: !pagefx direction 2 -1',
+    badTarget:
+      'Brug !pagefx target token <token id>, target area <token id>, target nearest, target trigger eller target none.',
+    targetMissing: 'Den token er ikke i spillet længere.',
+    targetOtherPage: 'Tokenen, der rettes mod, skal være på samme side som »{name}«.',
+    targetNotBeam:
+      'Kun strålelignende effekter (beam, breath, splatter eller egne FX med angle -1) kan rettes. Ændr først, hvad »{name}« spawner.',
+    noReticle: 'Denne kopi af PageFX har intet sigtekornbillede.',
     badArea:
       'Angiv en radius i sideenheder og circle eller square, for eksempel: !pagefx area 15 circle',
     badIntensity: 'Angiv en intensitet over 0, for eksempel: !pagefx intensity 1.5',
