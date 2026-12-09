@@ -285,6 +285,45 @@ test('snapshot: TrapMaker card with every core setting', async () => {
   check('core/trapmaker-full', stable(api.allChat()));
 });
 
+test('snapshot: TrapMaker card with companions, actions and scenery', async () => {
+  const { api } = startWith('none', {});
+  const other = addCreature(api, { name: 'Bridge' });
+  const trap = addTrap(api, {
+    attrs: { aura1_radius: 10, aura2_radius: 15 },
+    config: {
+      message: 'Click!',
+      type: 'net',
+      notes: 'Behind the door',
+      triggerPaths: 'none',
+      effectShape: [other.id],
+      fx: { name: 'burst-fire', offset: [0, 1], direction: [1, 0] },
+      triggers: other.id,
+      destroyable: true,
+      detectMessage: 'A thin wire',
+      reveal: { onActivate: true, onDetect: true, layer: 'objects', art: [other.id] },
+      api: '!roll',
+      apiTarget: 'tokens',
+      apiTokens: [other.id, other.id],
+      apiWhen: 'hit',
+      tokenMod: '--set bar1_value|0',
+      tokenModTarget: 'trigger',
+      tokenModWhen: 'saveFailed',
+      scenery: [
+        { op: 'hide', tokens: [other.id], reset: true },
+        { op: 'reveal', tokens: [other.id], layer: 'objects' },
+        { op: 'side', tokens: [other.id, other.id], side: 2 },
+      ],
+      task: { name: 'Spring the net' },
+      condition: { name: 'Restrained', rounds: 2, when: 'hit' },
+      locks: [{ id: other.id, margin: 2 }, { id: other.id }],
+      kaboom: { power: 3, radius: 10, type: 'fire', scatter: true },
+    },
+  });
+  api.command('!itsatrap trapmaker', [trap]);
+  await api.settle(5);
+  check('core/trapmaker-companions', stable(api.allChat()));
+});
+
 test('snapshot: menu, settings and help commands', async () => {
   const { api } = startWith('dnd5e', THEMES.dnd5e);
   for (const cmd of ['!itsatrap', '!itsatrap settings', '!itsatrap traps', '!itsatrap help']) {
