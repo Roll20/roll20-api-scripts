@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: 'スクリプトの準備完了',
     scalingApplied: 'スケーリングが適用されました',
     scalingPresetReady: 'スケーリングプリセット対応',
     hpUpdated: 'HPスケーリングが更新されました',
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: '血痕を消去しました',
   },
   errors: {
+    invalidOnOff: '「{value}」は on でも off でもありません。',
+    invalidOnOffHint: 'on または off を使ってください。例: {command}',
     unknownCommand: '不明なコマンド:「{sub}」。',
     unknownCommandHint: 'コマンドのリストを表示するには、「!ced help」と入力します。',
     noTokensSelected: 'トークンが選択されていません。まずマップ上のトークンを選択します。',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: '不明なデッキ ビュー: "{view}"。',
     deckViewHint: '有効なビュー: all、scaling、positioning、admin',
     unknownConfigKey: '不明な構成キー:「{key}」。',
-    configKeyHint: '有効なキー: hp-bar、ac-bar, clear-blood、言語',
+    configKeyHint: '有効な設定: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: '無効な HP バー:「{value}」。',
     invalidHpBarHint: '有効なオプション: {options}',
     invalidAcBar: '無効な AC バー:「{value}」。',
@@ -102,6 +103,7 @@ const TRANSLATION = {
     langSet: '言語は {locale} に設定されました。',
   },
   labels: {
+    showReadyMessage: '読み込み時に準備完了メッセージを表示',
     preset: 'プリセット',
     nearestPreset: '最も近いプリセット',
     hp: 'HP',
@@ -139,6 +141,14 @@ const TRANSLATION = {
     clearBlood: '血痕を消去',
   },
   ui: {
+    menu: 'メニュー',
+    settings: '設定',
+    hideReady: '読み込み時に隠す',
+    on: 'オン',
+    off: 'オフ',
+    showReadyMessageDesc:
+      'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
+    languageSwitch: 'コードをクリックするとその言語に切り替わります。',
     applyScalingButton: '選択したものにスケーリングを適用する',
     partyScaling: 'パーティーのスケーリング',
     customScaling: 'カスタムスケーリング',
@@ -231,6 +241,12 @@ const TRANSLATION = {
     clearBlood_off: 'しない',
     clearBloodDesc:
       'ページのリセット、全体のリセット、エンカウンターの読み込みの後: Blood and Honor の血痕を消去するか確認する、常に消去する、またはそのままにする。',
+  },
+  ready: {
+    body: 'Combat Encounter Director {version} の準備ができました。',
+    welcome:
+      'Combat Encounter Director をインストールしていただきありがとうございます。すべての操作は Command Deck ハンドアウトから行えます。クイックメニューは {command} と入力してください。',
+    hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
   },
   report: {
     summary: 'まとめ',

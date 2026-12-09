@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: 'Skript připraven',
     scalingApplied: 'Použito měřítko',
     scalingPresetReady: 'Předvolba škálování připravena',
     hpUpdated: 'HP Scaling aktualizováno',
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: 'Krev odstraněna',
   },
   errors: {
+    invalidOnOff: '„{value}“ není on ani off.',
+    invalidOnOffHint: 'Použijte on nebo off, například {command}.',
     unknownCommand: 'Neznámý příkaz: "{sub}".',
     unknownCommandHint: 'Pro seznam příkazů napište !ced help.',
     noTokensSelected: 'Nejsou vybrány žádné tokeny. Nejprve vyberte žetony na mapě.',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Neznámý pohled na palubu: "{view}".',
     deckViewHint: 'Platná zobrazení: vše, škálování, umístění, admin',
     unknownConfigKey: 'Neznámý konfigurační klíč: "{key}".',
-    configKeyHint: 'Platné klávesy: hp-bar, ac-bar, clear-blood, jazyk',
+    configKeyHint: 'Platná nastavení: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: 'Neplatná lišta HP: "{value}".',
     invalidHpBarHint: 'Platné možnosti: {options}',
     invalidAcBar: 'Neplatný pruh AC: "{value}".',
@@ -100,6 +101,7 @@ const TRANSLATION = {
     langSet: 'Jazyk nastaven na {locale}.',
   },
   labels: {
+    showReadyMessage: 'Zobrazit zprávu o připravenosti při načtení',
     preset: 'Přednastaveno',
     nearestPreset: 'Nejbližší předvolba',
     hp: 'HP',
@@ -137,6 +139,14 @@ const TRANSLATION = {
     clearBlood: 'Odstranit krev',
   },
   ui: {
+    menu: 'Nabídka',
+    settings: 'Nastavení',
+    hideReady: 'Skrýt při načtení',
+    on: 'Zapnuto',
+    off: 'Vypnuto',
+    showReadyMessageDesc:
+      'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
+    languageSwitch: 'Kliknutím na kód přepnete na daný jazyk.',
     applyScalingButton: 'Použít měřítko na vybrané',
     partyScaling: 'Party škálování',
     customScaling: 'Vlastní škálování',
@@ -229,6 +239,12 @@ const TRANSLATION = {
     clearBlood_off: 'Nikdy',
     clearBloodDesc:
       'Po resetu stránky, úplném resetu nebo načtení střetnutí: nabídnout odstranění krve z Blood and Honor, vždy ji odstranit, nebo ji ponechat.',
+  },
+  ready: {
+    body: 'Combat Encounter Director {version} je připraven.',
+    welcome:
+      'Děkujeme za instalaci Combat Encounter Director. Všechny ovládací prvky najdete v podkladu Command Deck, nebo napište {command} pro rychlou nabídku.',
+    hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
   },
   report: {
     summary: 'Shrnutí',

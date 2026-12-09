@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: 'Guió llest',
     scalingApplied: 'Escalat aplicat',
     scalingPresetReady: 'Escalat predefinit llest',
     hpUpdated: "Escalat d'HP actualitzat",
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: 'Sang eliminada',
   },
   errors: {
+    invalidOnOff: '«{value}» no és on ni off.',
+    invalidOnOffHint: 'Fes servir on o off, per exemple {command}.',
     unknownCommand: 'Ordre desconeguda: "{sub}".',
     unknownCommandHint: "Escriviu !ced help per obtenir una llista d'ordres.",
     noTokensSelected: "No s'han seleccionat fitxes. Seleccioneu primer les fitxes al mapa.",
@@ -66,7 +67,7 @@ const TRANSLATION = {
     unknownDeckView: 'Vista de la coberta desconeguda: "{view}".',
     deckViewHint: 'Visualitzacions vàlides: totes, escala, posicionament, admin',
     unknownConfigKey: 'Clau de configuració desconeguda: "{key}".',
-    configKeyHint: 'Claus vàlides: hp-bar, ac-bar, clear-blood, idioma',
+    configKeyHint: 'Opcions vàlides: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: 'Barra d\'HP no vàlida: "{value}".',
     invalidHpBarHint: 'Opcions vàlides: {options}',
     invalidAcBar: 'Barra de CA no vàlida: "{value}".',
@@ -105,6 +106,7 @@ const TRANSLATION = {
     langSet: "S'ha definit l'idioma a {locale}.",
   },
   labels: {
+    showReadyMessage: 'Mostra el missatge de preparat en carregar',
     preset: 'Preestablert',
     nearestPreset: 'Preestablert més proper',
     hp: 'HP',
@@ -142,6 +144,14 @@ const TRANSLATION = {
     clearBlood: 'Elimina la sang',
   },
   ui: {
+    menu: 'Menú',
+    settings: 'Configuració',
+    hideReady: 'Amaga en carregar',
+    on: 'Activat',
+    off: 'Desactivat',
+    showReadyMessageDesc:
+      "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
+    languageSwitch: 'Fes clic en un codi per canviar a aquella llengua.',
     applyScalingButton: "Aplica l'escala als seleccionats",
     partyScaling: 'Escalada de festes',
     customScaling: 'Escalat personalitzat',
@@ -236,6 +246,12 @@ const TRANSLATION = {
     clearBlood_off: 'Mai',
     clearBloodDesc:
       'Després de reiniciar una pàgina, reiniciar-ho tot o carregar un encontre: ofereix eliminar la sang de Blood and Honor, elimina-la sempre o deixa-la.',
+  },
+  ready: {
+    body: 'Combat Encounter Director {version} està a punt.',
+    welcome:
+      'Gràcies per instal·lar Combat Encounter Director. Obre el document Command Deck per a tots els controls, o escriu {command} per al menú ràpid.',
+    hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
   },
   report: {
     summary: 'Resum',

@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: 'Senaryo Hazır',
     scalingApplied: 'Ölçeklendirme Uygulandı',
     scalingPresetReady: 'Ölçeklendirme Ön Ayarı Hazır',
     hpUpdated: 'HP Ölçeklendirme Güncellendi',
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: 'Kan temizlendi',
   },
   errors: {
+    invalidOnOff: '"{value}" on ya da off değil.',
+    invalidOnOffHint: 'on veya off kullanın, örneğin {command}.',
     unknownCommand: 'Bilinmeyen komut: "{sub}".',
     unknownCommandHint: 'Komutların listesi için !ced help yazın.',
     noTokensSelected: 'Hiçbir jeton seçilmedi. Önce haritada jetonları seçin.',
@@ -66,7 +67,7 @@ const TRANSLATION = {
     unknownDeckView: 'Bilinmeyen güverte görünümü: "{view}".',
     deckViewHint: 'Geçerli görünümler: tümü, ölçeklendirme, konumlandırma, yönetici',
     unknownConfigKey: 'Bilinmeyen yapılandırma anahtarı: "{key}".',
-    configKeyHint: 'Geçerli tuşlar: hp-bar, ac-bar, clear-blood, dil',
+    configKeyHint: 'Geçerli ayarlar: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: 'Geçersiz HP çubuğu: "{value}".',
     invalidHpBarHint: 'Geçerli seçenekler: {options}',
     invalidAcBar: 'Geçersiz AC çubuğu: "{value}".',
@@ -103,6 +104,7 @@ const TRANSLATION = {
     langSet: 'Dil {locale} olarak ayarlandı.',
   },
   labels: {
+    showReadyMessage: 'Yüklemede hazır mesajını göster',
     preset: 'Ön ayar',
     nearestPreset: 'En yakın ön ayar',
     hp: 'HP',
@@ -140,6 +142,14 @@ const TRANSLATION = {
     clearBlood: 'Kanı temizle',
   },
   ui: {
+    menu: 'Menü',
+    settings: 'Ayarlar',
+    hideReady: 'Yüklemede gizle',
+    on: 'Açık',
+    off: 'Kapalı',
+    showReadyMessageDesc:
+      "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
+    languageSwitch: 'O dile geçmek için bir koda tıklayın.',
     applyScalingButton: 'Seçilenlere Ölçeklendirme Uygula',
     partyScaling: 'Parti Ölçeklendirmesi',
     customScaling: 'Özel Ölçeklendirme',
@@ -235,6 +245,12 @@ const TRANSLATION = {
     clearBlood_off: 'Asla',
     clearBloodDesc:
       'Sayfa sıfırlama, tam sıfırlama veya karşılaşma yüklemeden sonra: Blood and Honor kanını temizlemeyi öner, her zaman temizle veya olduğu gibi bırak.',
+  },
+  ready: {
+    body: 'Combat Encounter Director {version} hazır.',
+    welcome:
+      "Combat Encounter Director'ı yüklediğiniz için teşekkürler. Tüm denetimler için Command Deck notunu açın veya hızlı menü için {command} yazın.",
+    hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
   },
   report: {
     summary: 'Özet',

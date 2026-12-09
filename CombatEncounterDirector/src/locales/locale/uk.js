@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: 'Сценарій готовий',
     scalingApplied: 'Застосовано масштабування',
     scalingPresetReady: 'Попереднє налаштування масштабування готове',
     hpUpdated: 'Оновлено масштабування HP',
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: 'Кров прибрано',
   },
   errors: {
+    invalidOnOff: '«{value}» — це не on і не off.',
+    invalidOnOffHint: 'Використовуйте on або off, наприклад {command}.',
     unknownCommand: 'Невідома команда: "{sub}".',
     unknownCommandHint: 'Введіть !ced help, щоб отримати список команд.',
     noTokensSelected: 'Токенів не вибрано. Спочатку виберіть жетони на карті.',
@@ -66,7 +67,7 @@ const TRANSLATION = {
     unknownDeckView: 'Невідомий вигляд колоди: "{view}".',
     deckViewHint: 'Дійсні перегляди: усі, масштабування, позиціонування, адмін',
     unknownConfigKey: 'Невідомий ключ конфігурації: "{key}".',
-    configKeyHint: 'Дійсні ключі: hp-bar, ac-bar, clear-blood, language',
+    configKeyHint: 'Дійсні налаштування: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: 'Недійсна панель HP: "{value}".',
     invalidHpBarHint: 'Дійсні варіанти: {options}',
     invalidAcBar: 'Недійсна панель AC: "{value}".',
@@ -103,6 +104,7 @@ const TRANSLATION = {
     langSet: 'Вибрано мову {locale}.',
   },
   labels: {
+    showReadyMessage: 'Показувати повідомлення про готовність під час завантаження',
     preset: 'Попереднє налаштування',
     nearestPreset: 'Найближчий пресет',
     hp: 'HP',
@@ -140,6 +142,14 @@ const TRANSLATION = {
     clearBlood: 'Прибрати кров',
   },
   ui: {
+    menu: 'Меню',
+    settings: 'Налаштування',
+    hideReady: 'Сховати під час завантаження',
+    on: 'Увімк.',
+    off: 'Вимк.',
+    showReadyMessageDesc:
+      'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Налаштування.',
+    languageSwitch: 'Натисніть код, щоб перейти на цю мову.',
     applyScalingButton: 'Застосувати масштабування до вибраного',
     partyScaling: 'Масштабування партії',
     customScaling: 'Спеціальне масштабування',
@@ -232,6 +242,12 @@ const TRANSLATION = {
     clearBlood_off: 'Ніколи',
     clearBloodDesc:
       'Після скидання сторінки, повного скидання або завантаження сутички: запропонувати прибрати кров Blood and Honor, завжди прибирати її або залишити.',
+  },
+  ready: {
+    body: 'Combat Encounter Director {version} готовий.',
+    welcome:
+      'Дякуємо, що встановили Combat Encounter Director. Відкрийте роздатковий матеріал Command Deck для всіх елементів керування або введіть {command} для швидкого меню.',
+    hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
   },
   report: {
     summary: 'Резюме',

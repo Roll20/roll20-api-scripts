@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: '腳本就緒',
     scalingApplied: '應用縮放',
     scalingPresetReady: '縮放預設就緒',
     hpUpdated: 'HP 擴充功能已更新',
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: '血跡已清除',
   },
   errors: {
+    invalidOnOff: '「{value}」不是 on 也不是 off。',
+    invalidOnOffHint: '請使用 on 或 off，例如 {command}。',
     unknownCommand: '未知指令：「{sub}」。',
     unknownCommandHint: '輸入 !ced help 以獲得命令列表。',
     noTokensSelected: '未選擇任何標記。首先選擇地圖上的標記。',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: '未知的甲板視圖：“{view}”。',
     deckViewHint: '有效視圖：全部、縮放、定位、管理',
     unknownConfigKey: '未知的配置鍵：「{key}」。',
-    configKeyHint: '有效鍵：hp-bar、ac-bar, clear-blood、語言',
+    configKeyHint: '有效設定: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: '生命值欄無效：「{value}」。',
     invalidHpBarHint: '有效選項：{options}',
     invalidAcBar: '無效 AC 欄：「{value}」。',
@@ -100,6 +101,7 @@ const TRANSLATION = {
     langSet: '語言設定為 {locale}。',
   },
   labels: {
+    showReadyMessage: '載入時顯示就緒訊息',
     preset: '預設',
     nearestPreset: '最近的預設',
     hp: '惠普',
@@ -136,6 +138,13 @@ const TRANSLATION = {
     clearBlood: '清除血跡',
   },
   ui: {
+    menu: '選單',
+    settings: '設定',
+    hideReady: '載入時隱藏',
+    on: '開',
+    off: '關',
+    showReadyMessageDesc: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
+    languageSwitch: '點選代碼即可切換到該語言。',
     applyScalingButton: '將縮放應用於所選內容',
     partyScaling: '聚會規模',
     customScaling: '自訂縮放',
@@ -220,6 +229,12 @@ const TRANSLATION = {
     clearBlood_off: '永不',
     clearBloodDesc:
       '重設頁面、全部重設或載入遭遇之後：詢問是否清除 Blood and Honor 的血跡、一律清除，或保留不動。',
+  },
+  ready: {
+    body: 'Combat Encounter Director {version} 已就緒。',
+    welcome:
+      '感謝您安裝 Combat Encounter Director。開啟 Command Deck 講義即可使用所有控制項，或輸入 {command} 開啟快速選單。',
+    hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
   },
   report: {
     summary: '概括',

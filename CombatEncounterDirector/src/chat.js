@@ -74,7 +74,7 @@ const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margi
 const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
 const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
 
-const BUTTON_STYLE = [
+export const BUTTON_STYLE = [
   `background:${COLOR_BUTTON_BG}`,
   `color:${COLOR_BUTTON_TEXT}`,
   // Same width of border as the secondary button, so both are the same height.
@@ -86,7 +86,7 @@ const BUTTON_STYLE = [
   BUTTON_INLINE_LAYOUT,
 ].join(';');
 
-const BUTTON_SECONDARY_STYLE = [
+export const BUTTON_SECONDARY_STYLE = [
   `background:${COLOR_BUTTON_ALT_BG}`,
   `color:${COLOR_TEXT}`,
   `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,

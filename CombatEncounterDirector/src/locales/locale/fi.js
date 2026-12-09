@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: 'Script valmis',
     scalingApplied: 'Skaalaus käytössä',
     scalingPresetReady: 'Skaalaus valmiiksi asetettu',
     hpUpdated: 'HP:n skaalaus päivitetty',
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: 'Veri poistettu',
   },
   errors: {
+    invalidOnOff: '”{value}” ei ole on eikä off.',
+    invalidOnOffHint: 'Käytä on tai off, esimerkiksi {command}.',
     unknownCommand: 'Tuntematon komento: "{sub}".',
     unknownCommandHint: 'Kirjoita komentoluettelo !ced help.',
     noTokensSelected: 'Tunnuksia ei ole valittu. Valitse ensin tunnukset kartalta.',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Tuntematon kansinäkymä: "{view}".',
     deckViewHint: 'Kelvolliset näkymät: kaikki, skaalaus, paikannus, järjestelmänvalvoja',
     unknownConfigKey: 'Tuntematon määritysavain: "{key}".',
-    configKeyHint: 'Kelvolliset avaimet: hp-bar, ac-bar, clear-blood, kieli',
+    configKeyHint: 'Kelvolliset asetukset: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: 'Virheellinen HP-palkki: "{value}".',
     invalidHpBarHint: 'Kelvolliset vaihtoehdot: {options}',
     invalidAcBar: 'Virheellinen vaihtovirtapalkki: "{value}".',
@@ -100,6 +101,7 @@ const TRANSLATION = {
     langSet: 'Kieleksi on asetettu {locale}.',
   },
   labels: {
+    showReadyMessage: 'Näytä valmis-viesti latauksessa',
     preset: 'Esiasetus',
     nearestPreset: 'Lähin esiasetus',
     hp: 'HP',
@@ -137,6 +139,14 @@ const TRANSLATION = {
     clearBlood: 'Poista veri',
   },
   ui: {
+    menu: 'Valikko',
+    settings: 'Asetukset',
+    hideReady: 'Piilota latauksessa',
+    on: 'Päällä',
+    off: 'Pois',
+    showReadyMessageDesc:
+      'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
+    languageSwitch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
     applyScalingButton: 'Käytä Skaalaus valittuihin',
     partyScaling: 'Party Skaalaus',
     customScaling: 'Mukautettu skaalaus',
@@ -232,6 +242,12 @@ const TRANSLATION = {
     clearBlood_off: 'Ei koskaan',
     clearBloodDesc:
       'Sivun nollauksen, täyden nollauksen tai kohtaamisen latauksen jälkeen: tarjoa Blood and Honorin veren poistoa, poista se aina tai jätä se.',
+  },
+  ready: {
+    body: 'Combat Encounter Director {version} on valmis.',
+    welcome:
+      'Kiitos, että asensit Combat Encounter Directorin. Avaa Command Deck -moniste kaikkia ohjaimia varten tai kirjoita {command} pikavalikkoa varten.',
+    hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
   },
   report: {
     summary: 'Yhteenveto',

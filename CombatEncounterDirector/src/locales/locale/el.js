@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: 'Έτοιμο σενάριο',
     scalingApplied: 'Εφαρμόστηκε κλιμάκωση',
     scalingPresetReady: 'Προκαθορισμένη κλιμάκωση έτοιμο',
     hpUpdated: 'Η κλιμάκωση HP ενημερώθηκε',
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: 'Το αίμα αφαιρέθηκε',
   },
   errors: {
+    invalidOnOff: 'Το «{value}» δεν είναι ούτε on ούτε off.',
+    invalidOnOffHint: 'Χρησιμοποιήστε on ή off, για παράδειγμα {command}.',
     unknownCommand: 'Άγνωστη εντολή: "{sub}".',
     unknownCommandHint: 'Πληκτρολογήστε !ced help για μια λίστα εντολών.',
     noTokensSelected: 'Δεν επιλέχθηκαν διακριτικά. Επιλέξτε πρώτα διακριτικά στο χάρτη.',
@@ -66,7 +67,7 @@ const TRANSLATION = {
     unknownDeckView: 'Άγνωστη προβολή καταστρώματος: "{view}".',
     deckViewHint: 'Έγκυρες προβολές: όλα, κλιμάκωση, τοποθέτηση, διαχείριση',
     unknownConfigKey: 'Άγνωστο κλειδί διαμόρφωσης: "{key}".',
-    configKeyHint: 'Έγκυρα κλειδιά: hp-bar, ac-bar, clear-blood, γλώσσα',
+    configKeyHint: 'Έγκυρες ρυθμίσεις: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: 'Μη έγκυρη γραμμή HP: "{value}".',
     invalidHpBarHint: 'Έγκυρες επιλογές: {options}',
     invalidAcBar: 'Μη έγκυρη γραμμή AC: "{value}".',
@@ -106,6 +107,7 @@ const TRANSLATION = {
     langSet: 'Η γλώσσα ορίστηκε σε {locale}.',
   },
   labels: {
+    showReadyMessage: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
     preset: 'Προκαθορισμένη',
     nearestPreset: 'Πλησιέστερη προεπιλογή',
     hp: 'ιπποδύναμη',
@@ -143,6 +145,14 @@ const TRANSLATION = {
     clearBlood: 'Αφαίρεση αίματος',
   },
   ui: {
+    menu: 'Μενού',
+    settings: 'Ρυθμίσεις',
+    hideReady: 'Απόκρυψη κατά τη φόρτωση',
+    on: 'Ενεργό',
+    off: 'Ανενεργό',
+    showReadyMessageDesc:
+      'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
+    languageSwitch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
     applyScalingButton: 'Εφαρμογή κλιμάκωσης σε επιλεγμένα',
     partyScaling: 'Κλιμάκωση πάρτι',
     customScaling: 'Προσαρμοσμένη κλιμάκωση',
@@ -238,6 +248,12 @@ const TRANSLATION = {
     clearBlood_off: 'Ποτέ',
     clearBloodDesc:
       'Μετά από επαναφορά σελίδας, πλήρη επαναφορά ή φόρτωση συνάντησης: πρόταση αφαίρεσης του αίματος του Blood and Honor, αφαίρεση πάντα ή καμία ενέργεια.',
+  },
+  ready: {
+    body: 'Το Combat Encounter Director {version} είναι έτοιμο.',
+    welcome:
+      'Ευχαριστούμε που εγκαταστήσατε το Combat Encounter Director. Ανοίξτε το έγγραφο Command Deck για όλα τα χειριστήρια ή πληκτρολογήστε {command} για το γρήγορο μενού.',
+    hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
   },
   report: {
     summary: 'Περίληψη',

@@ -19,7 +19,14 @@ import {
   SCRIPT_VERSION,
   VALID_CLEAR_BLOOD,
 } from './constants.js';
-import { buildButton, buildHandoutCard, buildSecondaryButton, buildTable } from './chat.js';
+import {
+  BUTTON_SECONDARY_STYLE,
+  BUTTON_STYLE,
+  buildButton,
+  buildHandoutCard,
+  buildSecondaryButton,
+  buildTable,
+} from './chat.js';
 import { bloodInstalled } from './blood.js';
 import { LOCALE_DEFINITIONS, t } from './i18n.js';
 import { getConfig } from './state.js';
@@ -404,19 +411,21 @@ function buildConfigSection(lang) {
   const languageQuery = LOCALE_DEFINITIONS.map((l) => `${l.nativeName || l.name},${l.code}`).join(
     '|'
   );
-  // The same table as the other MidNite Shadow mods: flag and code, English name, native name.
-  // The language in use is in bold.
+  // The same table as the other MidNite Shadow mods: Code (flag and code), Language, Native
+  // name. The code is a button that switches to that language; the one in use is bold and
+  // has the primary button colour.
   const languageTable = buildTable(
     [t('ui.languageCode', lang), t('ui.languageName', lang), t('ui.languageNative', lang)],
     LOCALE_DEFINITIONS.map((l) => {
       const bold = (html) => (l.code === lang ? `<b>${html}</b>` : html);
       return [
-        `${buildLocaleFlag(l)}${bold(escapeHtml(l.code))}`,
+        buildLocaleButton(l, lang),
         bold(escapeHtml(l.name)),
         bold(escapeHtml(l.nativeName || l.name)),
       ];
     })
   );
+  const ready = getConfig().showReadyMessage;
 
   return [
     section(t('ui.config', lang)),
@@ -447,9 +456,36 @@ function buildConfigSection(lang) {
           `<div style="font-size:0.8em">${escapeHtml(t('ui.clearBloodDesc', lang))}</div>`,
         ]
       : []),
-    `<div style="margin-top:4px">${languageTable}</div>`,
+    `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.showReadyMessage', lang))}: <b>${escapeHtml(ready ? t('ui.on', lang) : t('ui.off', lang))}</b></div><div>`,
+    (ready ? buildSecondaryButton : buildButton)(
+      t('ui.on', lang),
+      `${COMMAND} config ready-message on`
+    ),
+    (ready ? buildButton : buildSecondaryButton)(
+      t('ui.off', lang),
+      `${COMMAND} config ready-message off`
+    ),
+    '</div>',
+    `<div style="font-size:0.8em">${escapeHtml(t('ui.showReadyMessageDesc', lang))}</div>`,
+    `<div style="font-size:0.8em;margin-top:4px">${escapeHtml(t('ui.languageSwitch', lang))}</div>`,
+    `<div style="margin-top:2px">${languageTable}</div>`,
     '</div>',
   ].join('');
+}
+
+/**
+ * Builds the first cell of a Languages-table row: the flag and code as a
+ * button that switches to that language (house pattern). The language in use
+ * has the primary style, the others the secondary one.
+ *
+ * @param {object} locale Locale metadata.
+ * @param {string} current Locale in use.
+ * @returns {string} HTML anchor.
+ */
+function buildLocaleButton(locale, current) {
+  const style = locale.code === current ? BUTTON_STYLE : BUTTON_SECONDARY_STYLE;
+  const command = `${COMMAND} config language ${locale.code}`;
+  return `<a href="${escapeHtml(command)}" style="${style};white-space:nowrap">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
 }
 
 /**

@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: '스크립트 준비',
     scalingApplied: '스케일링 적용',
     scalingPresetReady: '스케일링 프리셋 준비',
     hpUpdated: 'HP 스케일링 업데이트됨',
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: '혈흔 제거됨',
   },
   errors: {
+    invalidOnOff: '"{value}"은(는) on 또는 off가 아닙니다.',
+    invalidOnOffHint: 'on 또는 off를 사용하세요. 예: {command}',
     unknownCommand: '알 수 없는 명령: "{sub}".',
     unknownCommandHint: '명령 목록을 보려면 !ced help를 입력하세요.',
     noTokensSelected: '선택된 토큰이 없습니다. 먼저 지도에서 토큰을 선택하세요.',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: '알 수 없는 데크 보기: "{view}".',
     deckViewHint: '유효한 보기: 모두, 크기 조정, 위치 지정, 관리',
     unknownConfigKey: '알 수 없는 구성 키: "{key}".',
-    configKeyHint: '유효한 키: hp-bar, ac-bar, clear-blood, 언어',
+    configKeyHint: '유효한 설정: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: '잘못된 HP 바: "{value}".',
     invalidHpBarHint: '유효한 옵션: {options}',
     invalidAcBar: '잘못된 AC 바: "{value}".',
@@ -100,6 +101,7 @@ const TRANSLATION = {
     langSet: '언어가 {locale}로 설정되었습니다.',
   },
   labels: {
+    showReadyMessage: '불러올 때 준비 메시지 표시',
     preset: '프리셋',
     nearestPreset: '가장 가까운 사전 설정',
     hp: 'HP',
@@ -137,6 +139,14 @@ const TRANSLATION = {
     clearBlood: '혈흔 제거',
   },
   ui: {
+    menu: '메뉴',
+    settings: '설정',
+    hideReady: '불러올 때 숨기기',
+    on: '켜짐',
+    off: '꺼짐',
+    showReadyMessageDesc:
+      'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
+    languageSwitch: '코드를 클릭하면 그 언어로 바뀝니다.',
     applyScalingButton: '선택 항목에 크기 조정 적용',
     partyScaling: '파티 규모 조정',
     customScaling: '맞춤형 스케일링',
@@ -226,6 +236,12 @@ const TRANSLATION = {
     clearBlood_off: '안 함',
     clearBloodDesc:
       '페이지 초기화, 전체 초기화 또는 인카운터 불러오기 후: Blood and Honor의 혈흔 제거를 묻거나, 항상 제거하거나, 그대로 둡니다.',
+  },
+  ready: {
+    body: 'Combat Encounter Director {version} 준비 완료.',
+    welcome:
+      'Combat Encounter Director를 설치해 주셔서 감사합니다. 모든 컨트롤은 Command Deck 핸드아웃에 있으며, 빠른 메뉴는 {command}를 입력하세요.',
+    hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
   },
   report: {
     summary: '요약',

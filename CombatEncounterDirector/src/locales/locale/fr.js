@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: 'Prêt pour le script',
     scalingApplied: "Mise à l'échelle appliquée",
     scalingPresetReady: "Mise à l'échelle prédéfinie prête",
     hpUpdated: "Mise à l'échelle HP mise à jour",
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: 'Sang effacé',
   },
   errors: {
+    invalidOnOff: "« {value} » n'est ni on ni off.",
+    invalidOnOffHint: 'Utilisez on ou off, par exemple {command}.',
     unknownCommand: 'Commande inconnue : "{sub}".',
     unknownCommandHint: 'Tapez !ced help pour une liste de commandes.',
     noTokensSelected: 'Aucun jeton sélectionné. Sélectionnez d’abord les jetons sur la carte.',
@@ -66,7 +67,7 @@ const TRANSLATION = {
     unknownDeckView: 'Vue de pont inconnue : "{view}".',
     deckViewHint: "Vues valides : toutes, mise à l'échelle, positionnement, admin",
     unknownConfigKey: 'Clé de configuration inconnue : "{key}".',
-    configKeyHint: 'Clés valides : hp-bar, ac-bar, clear-blood, langue',
+    configKeyHint: 'Réglages valides: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: 'Barre HP invalide : "{value}".',
     invalidHpBarHint: 'Options valides : {options}',
     invalidAcBar: 'Barre AC invalide : "{value}".',
@@ -107,6 +108,7 @@ const TRANSLATION = {
     langSet: 'Langue définie sur {locale}.',
   },
   labels: {
+    showReadyMessage: 'Afficher le message « prêt » au chargement',
     preset: 'Préréglage',
     nearestPreset: 'Préréglage le plus proche',
     hp: 'HP',
@@ -144,6 +146,14 @@ const TRANSLATION = {
     clearBlood: 'Effacer le sang',
   },
   ui: {
+    menu: 'Menu',
+    settings: 'Réglages',
+    hideReady: 'Masquer au chargement',
+    on: 'Activé',
+    off: 'Désactivé',
+    showReadyMessageDesc:
+      "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l'API.",
+    languageSwitch: 'Cliquez sur un code pour passer à cette langue.',
     applyScalingButton: "Appliquer la mise à l'échelle à la sélection",
     partyScaling: "Mise à l'échelle du parti",
     customScaling: "Mise à l'échelle personnalisée",
@@ -239,6 +249,12 @@ const TRANSLATION = {
     clearBlood_off: 'Jamais',
     clearBloodDesc:
       "Après la réinitialisation d'une page, une réinitialisation complète ou le chargement d'une rencontre : proposer d'effacer le sang de Blood and Honor, toujours l'effacer, ou le laisser.",
+  },
+  ready: {
+    body: 'Combat Encounter Director {version} est prêt.',
+    welcome:
+      "Merci d'avoir installé Combat Encounter Director. Ouvrez la note Command Deck pour toutes les commandes, ou tapez {command} pour le menu rapide.",
+    hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
   },
   report: {
     summary: 'Résumé',

@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: 'Skrypt gotowy',
     scalingApplied: 'Zastosowano skalowanie',
     scalingPresetReady: 'Gotowe ustawienie wstępne skalowania',
     hpUpdated: 'Zaktualizowano skalowanie HP',
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: 'Krew usunięta',
   },
   errors: {
+    invalidOnOff: '„{value}” to ani on, ani off.',
+    invalidOnOffHint: 'Użyj on lub off, na przykład {command}.',
     unknownCommand: 'Nieznane polecenie: „{sub}”.',
     unknownCommandHint: 'Wpisz !ced help, aby wyświetlić listę poleceń.',
     noTokensSelected: 'Nie wybrano tokenów. Najpierw wybierz żetony na mapie.',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Nieznany widok talii: „{view}”.',
     deckViewHint: 'Prawidłowe widoki: wszystkie, skalowanie, pozycjonowanie, admin',
     unknownConfigKey: 'Nieznany klucz konfiguracyjny: „{key}”.',
-    configKeyHint: 'Prawidłowe klawisze: hp-bar, ac-bar, clear-blood, język',
+    configKeyHint: 'Prawidłowe ustawienia: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: 'Nieprawidłowy pasek HP: „{value}”.',
     invalidHpBarHint: 'Prawidłowe opcje: {options}',
     invalidAcBar: 'Nieprawidłowy pasek AC: „{value}”.',
@@ -104,6 +105,7 @@ const TRANSLATION = {
     langSet: 'Język ustawiony na {locale}.',
   },
   labels: {
+    showReadyMessage: 'Pokazuj komunikat gotowości przy wczytaniu',
     preset: 'Wstępnie ustawione',
     nearestPreset: 'Najbliższe ustawienie wstępne',
     hp: 'HP',
@@ -141,6 +143,14 @@ const TRANSLATION = {
     clearBlood: 'Usuń krew',
   },
   ui: {
+    menu: 'Menu',
+    settings: 'Ustawienia',
+    hideReady: 'Ukryj przy wczytaniu',
+    on: 'Wł.',
+    off: 'Wył.',
+    showReadyMessageDesc:
+      'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
+    languageSwitch: 'Kliknij kod, aby przełączyć na ten język.',
     applyScalingButton: 'Zastosuj skalowanie do wybranych',
     partyScaling: 'Skalowanie imprezy',
     customScaling: 'Skalowanie niestandardowe',
@@ -235,6 +245,12 @@ const TRANSLATION = {
     clearBlood_off: 'Nigdy',
     clearBloodDesc:
       'Po zresetowaniu strony, pełnym resecie lub wczytaniu starcia: zaproponuj usunięcie krwi z Blood and Honor, zawsze ją usuwaj albo zostaw.',
+  },
+  ready: {
+    body: 'Combat Encounter Director {version} jest gotowy.',
+    welcome:
+      'Dziękujemy za zainstalowanie Combat Encounter Director. Otwórz notatkę Command Deck, aby mieć wszystkie przyciski, lub wpisz {command}, aby otworzyć szybkie menu.',
+    hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
   },
   report: {
     summary: 'Streszczenie',

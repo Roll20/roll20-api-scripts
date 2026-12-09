@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: 'תסריט מוכן',
     scalingApplied: 'קנה מידה הוחל',
     scalingPresetReady: 'קנה מידה מוגדר מראש מוכן',
     hpUpdated: 'קנה המידה של HP מעודכן',
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: 'הדם נוקה',
   },
   errors: {
+    invalidOnOff: '"{value}" אינו on או off.',
+    invalidOnOffHint: 'השתמשו ב-on או ב-off, למשל {command}.',
     unknownCommand: 'פקודה לא ידועה: "{sub}".',
     unknownCommandHint: 'הקלד !ced help לקבלת רשימה של פקודות.',
     noTokensSelected: 'לא נבחרו אסימונים. תחילה בחר אסימונים במפה.',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'תצוגת סיפון לא ידוע: "{view}".',
     deckViewHint: 'תצוגות תקפות: הכל, קנה מידה, מיקום, אדמין',
     unknownConfigKey: 'מפתח תצורה לא ידוע: "{key}".',
-    configKeyHint: 'מפתחות תקפים: hp-bar, ac-bar, clear-blood, language',
+    configKeyHint: 'הגדרות תקפות: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: 'סרגל HP לא חוקי: "{value}".',
     invalidHpBarHint: 'אפשרויות חוקיות: {options}',
     invalidAcBar: 'פס AC לא חוקי: "{value}".',
@@ -100,6 +101,7 @@ const TRANSLATION = {
     langSet: 'השפה מוגדרת ל-{locale}.',
   },
   labels: {
+    showReadyMessage: 'הצג את הודעת המוכנות בטעינה',
     preset: 'מוגדר מראש',
     nearestPreset: 'הכי קרוב',
     hp: 'HP',
@@ -137,6 +139,14 @@ const TRANSLATION = {
     clearBlood: 'ניקוי דם',
   },
   ui: {
+    menu: 'תפריט',
+    settings: 'הגדרות',
+    hideReady: 'הסתר בטעינה',
+    on: 'פעיל',
+    off: 'כבוי',
+    showReadyMessageDesc:
+      'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
+    languageSwitch: 'לחצו על קוד כדי לעבור לשפה זו.',
     applyScalingButton: 'החל שינוי קנה מידה על נבחרים',
     partyScaling: 'קנה המידה של המפלגה',
     customScaling: 'קנה מידה מותאם אישית',
@@ -223,6 +233,12 @@ const TRANSLATION = {
     clearBlood_off: 'אף פעם',
     clearBloodDesc:
       'לאחר איפוס עמוד, איפוס מלא או טעינת מפגש: להציע לנקות את הדם של Blood and Honor, לנקות תמיד, או להשאיר אותו.',
+  },
+  ready: {
+    body: 'Combat Encounter Director {version} מוכן.',
+    welcome:
+      'תודה שהתקנתם את Combat Encounter Director. פתחו את הדף Command Deck לכל הפקדים, או הקלידו {command} לתפריט המהיר.',
+    hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
   },
   report: {
     summary: 'תַקצִיר',

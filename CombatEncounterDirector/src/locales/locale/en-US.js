@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: 'Script Ready',
     scalingApplied: 'Scaling Applied',
     scalingPresetReady: 'Scaling Preset Ready',
     hpUpdated: 'HP Scaling Updated',
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: 'Blood Cleared',
   },
   errors: {
+    invalidOnOff: '"{value}" is not on or off.',
+    invalidOnOffHint: 'Use on or off, for example {command}.',
     unknownCommand: 'Unknown command: "{sub}".',
     unknownCommandHint: 'Type !ced help for a list of commands.',
     noTokensSelected: 'No tokens selected. Select tokens on the map first.',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Unknown deck view: "{view}".',
     deckViewHint: 'Valid views: all, scaling, positioning, admin',
     unknownConfigKey: 'Unknown config key: "{key}".',
-    configKeyHint: 'Valid keys: hp-bar, ac-bar, clear-blood, language',
+    configKeyHint: 'Valid settings: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: 'Invalid HP bar: "{value}".',
     invalidHpBarHint: 'Valid options: {options}',
     invalidAcBar: 'Invalid AC bar: "{value}".',
@@ -101,6 +102,7 @@ const TRANSLATION = {
     langSet: 'Language set to {locale}.',
   },
   labels: {
+    showReadyMessage: 'Show the ready message at load',
     preset: 'Preset',
     nearestPreset: 'Nearest preset',
     hp: 'HP',
@@ -138,6 +140,14 @@ const TRANSLATION = {
     clearBlood: 'Clear blood',
   },
   ui: {
+    menu: 'Menu',
+    settings: 'Settings',
+    hideReady: 'Hide at load',
+    on: 'On',
+    off: 'Off',
+    showReadyMessageDesc:
+      'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
+    languageSwitch: 'Click a code to switch to that language.',
     applyScalingButton: 'Apply Scaling to Selected',
     partyScaling: 'Party Scaling',
     customScaling: 'Custom Scaling',
@@ -230,6 +240,12 @@ const TRANSLATION = {
     clearBlood_off: 'Never',
     clearBloodDesc:
       'After a page reset, a full reset or a loaded encounter: offer to clear blood laid by Blood and Honor, always clear it, or leave it.',
+  },
+  ready: {
+    body: 'Combat Encounter Director {version} is ready.',
+    welcome:
+      'Thank you for installing Combat Encounter Director. Open the Command Deck handout for every control, or type {command} for the quick menu.',
+    hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
   },
   report: {
     summary: 'Summary',

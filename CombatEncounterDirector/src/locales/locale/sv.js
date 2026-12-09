@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: 'Manus redo',
     scalingApplied: 'Skalning tillämpad',
     scalingPresetReady: 'Skalningsförinställning redo',
     hpUpdated: 'HP Scaling uppdaterad',
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: 'Blod borttaget',
   },
   errors: {
+    invalidOnOff: '"{value}" är varken on eller off.',
+    invalidOnOffHint: 'Använd on eller off, till exempel {command}.',
     unknownCommand: 'Okänt kommando: "{sub}".',
     unknownCommandHint: 'Skriv !ced help för en lista med kommandon.',
     noTokensSelected: 'Inga tokens har valts. Välj tokens på kartan först.',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Okänd däckvy: "{view}".',
     deckViewHint: 'Giltiga vyer: alla, skalning, positionering, admin',
     unknownConfigKey: 'Okänd konfigurationsnyckel: "{key}".',
-    configKeyHint: 'Giltiga nycklar: hp-bar, ac-bar, clear-blood, språk',
+    configKeyHint: 'Giltiga inställningar: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: 'Ogiltig HP-stapel: "{value}".',
     invalidHpBarHint: 'Giltiga alternativ: {options}',
     invalidAcBar: 'Ogiltig AC-stapel: "{value}".',
@@ -102,6 +103,7 @@ const TRANSLATION = {
     langSet: 'Språket är inställt på {locale}.',
   },
   labels: {
+    showReadyMessage: 'Visa klar-meddelandet vid laddning',
     preset: 'Förinställa',
     nearestPreset: 'Närmaste förinställning',
     hp: 'HP',
@@ -139,6 +141,14 @@ const TRANSLATION = {
     clearBlood: 'Ta bort blod',
   },
   ui: {
+    menu: 'Meny',
+    settings: 'Inställningar',
+    hideReady: 'Dölj vid laddning',
+    on: 'På',
+    off: 'Av',
+    showReadyMessageDesc:
+      'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
+    languageSwitch: 'Klicka på en kod för att byta till det språket.',
     applyScalingButton: 'Tillämpa skalning på valda',
     partyScaling: 'Party Skalning',
     customScaling: 'Anpassad skalning',
@@ -232,6 +242,12 @@ const TRANSLATION = {
     clearBlood_off: 'Aldrig',
     clearBloodDesc:
       'Efter att en sida återställts, allt återställts eller ett möte lästs in: erbjud att ta bort blodet från Blood and Honor, ta alltid bort det eller låt det vara.',
+  },
+  ready: {
+    body: 'Combat Encounter Director {version} är redo.',
+    welcome:
+      'Tack för att du installerade Combat Encounter Director. Öppna utdelningen Command Deck för alla kontroller, eller skriv {command} för snabbmenyn.',
+    hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
   },
   report: {
     summary: 'Sammanfattning',

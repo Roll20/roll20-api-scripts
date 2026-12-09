@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: 'Skript bereit',
     scalingApplied: 'Skalierung angewendet',
     scalingPresetReady: 'Skalierungsvoreinstellung bereit',
     hpUpdated: 'HP-Skalierung aktualisiert',
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: 'Blut entfernt',
   },
   errors: {
+    invalidOnOff: '„{value}“ ist weder on noch off.',
+    invalidOnOffHint: 'Verwenden Sie on oder off, zum Beispiel {command}.',
     unknownCommand: 'Unbekannter Befehl: „{sub}“.',
     unknownCommandHint: 'Geben Sie !ced help ein, um eine Liste mit Befehlen anzuzeigen.',
     noTokensSelected: 'Keine Token ausgewählt. Wählen Sie zuerst Token auf der Karte aus.',
@@ -66,7 +67,7 @@ const TRANSLATION = {
     unknownDeckView: 'Unbekannte Deckansicht: „{view}“.',
     deckViewHint: 'Gültige Ansichten: alle, Skalierung, Positionierung, Admin',
     unknownConfigKey: 'Unbekannter Konfigurationsschlüssel: „{key}“.',
-    configKeyHint: 'Gültige Schlüssel: hp-bar, ac-bar, clear-blood, language',
+    configKeyHint: 'Gültige Einstellungen: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: 'Ungültiger HP-Balken: „{value}“.',
     invalidHpBarHint: 'Gültige Optionen: {options}',
     invalidAcBar: 'Ungültige AC-Leiste: „{value}“.',
@@ -105,6 +106,7 @@ const TRANSLATION = {
     langSet: 'Die Sprache ist auf {locale} eingestellt.',
   },
   labels: {
+    showReadyMessage: 'Bereit-Meldung beim Laden zeigen',
     preset: 'Voreingestellt',
     nearestPreset: 'Nächste Voreinstellung',
     hp: 'PS',
@@ -142,6 +144,14 @@ const TRANSLATION = {
     clearBlood: 'Blut entfernen',
   },
   ui: {
+    menu: 'Menü',
+    settings: 'Einstellungen',
+    hideReady: 'Beim Laden ausblenden',
+    on: 'An',
+    off: 'Aus',
+    showReadyMessageDesc:
+      'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
+    languageSwitch: 'Klicken Sie auf einen Code, um zu dieser Sprache zu wechseln.',
     applyScalingButton: 'Skalierung auf Auswahl anwenden',
     partyScaling: 'Party-Skalierung',
     customScaling: 'Benutzerdefinierte Skalierung',
@@ -237,6 +247,12 @@ const TRANSLATION = {
     clearBlood_off: 'Nie',
     clearBloodDesc:
       'Nach dem Zurücksetzen einer Seite, dem Zurücksetzen von allem oder dem Laden einer Begegnung: Entfernen des Bluts von Blood and Honor anbieten, es immer entfernen oder es belassen.',
+  },
+  ready: {
+    body: 'Combat Encounter Director {version} ist bereit.',
+    welcome:
+      'Danke, dass Sie Combat Encounter Director installiert haben. Öffnen Sie das Handout Command Deck für alle Steuerelemente oder tippen Sie {command} für das Schnellmenü.',
+    hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalten Sie „{setting}“ in den Einstellungen ein.',
   },
   report: {
     summary: 'Zusammenfassung',

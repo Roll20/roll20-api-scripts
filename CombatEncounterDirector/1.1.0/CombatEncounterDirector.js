@@ -5,7 +5,7 @@
  * Name: Combat Encounter Director
  * Script: CombatEncounterDirector.js
  * Version: 1.1.0
- * Built: 2026-12-09T12:36:28.454Z
+ * Built: 2026-12-09T13:10:42.010Z
  */
 const CombatEncounterDirectorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const CombatEncounterDirectorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Combat Encounter Director';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T12:36:28.454Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T13:10:42.010Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -125,640 +125,6 @@ const CombatEncounterDirectorMod = (() => {
   const COLOR_ERROR_BORDER = '#991b1b';
   const COLOR_ERROR_TEXT = '#991b1b';
 
-  /**
-   * Returns true when the value is a non-null plain object.
-   *
-   * @param {*} value Value to test.
-   * @returns {boolean} True when value is a plain object.
-   */
-  function isRecord(value) {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-  }
-
-  /**
-   * Coerces a Roll20 attribute value to a string.
-   *
-   * @param {*} value Raw Roll20 value.
-   * @returns {string} String representation.
-   */
-  function toText(value) {
-    if (value === undefined || value === null) {
-      return '';
-    }
-    return String(value);
-  }
-
-  /**
-   * Escapes HTML special characters to prevent XSS in chat/handout output.
-   *
-   * @param {string} text Raw text.
-   * @returns {string} Escaped text.
-   */
-  function escapeHtml(text) {
-    return String(text)
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#039;');
-  }
-
-  /**
-   * Returns a Roll20 Graphic token object by ID, or null when not found.
-   *
-   * @param {string} tokenId Roll20 graphic ID.
-   * @returns {Graphic|null} Token object or null.
-   */
-  function getGraphicToken(tokenId) {
-    if (!tokenId) {
-      return null;
-    }
-    return getObj('graphic', tokenId) || null;
-  }
-
-  /**
-   * Returns the display name of a token, falling back to 'Unknown Token'.
-   *
-   * @param {Graphic} token Roll20 Graphic object.
-   * @returns {string} Token name.
-   */
-  function getTokenName(token) {
-    return toText(token?.get('name')) || 'Unknown Token';
-  }
-
-  /**
-   * Returns all GM player IDs currently in the campaign.
-   *
-   * @returns {string[]} Array of GM player IDs.
-   */
-  function getGmPlayerIds() {
-    return findObjs({ type: 'player' })
-      .filter((player) => playerIsGM(player.id))
-      .map((player) => player.id);
-  }
-
-  /**
-   * Safely reads a Roll20 token bar value, distinguishing blank/absent from zero.
-   *
-   * Roll20 returns an empty string ("") when a bar has never been set. This is
-   * fundamentally different from a bar explicitly set to 0. Writing any value
-   * (including 0) to a previously-blank bar activates it and makes it visible in
-   * the token HUD — so callers must check `valid` before writing.
-   *
-   * @param {*} raw Raw bar value from token.get().
-   * @returns {{ valid: boolean, value: number }}
-   *   valid = false → bar is blank or unparseable; do NOT write to the bar.
-   *   valid = true  → bar has an explicit numeric value (may be 0).
-   */
-  function readBarSafe(raw) {
-    const s = toText(raw).trim();
-    if (s === '') {
-      return { valid: false, value: 0 };
-    }
-    const n = Number.parseInt(s, 10);
-    return Number.isFinite(n) ? { valid: true, value: n } : { valid: false, value: 0 };
-  }
-
-  /**
-   * Strictly parses an integer from a string, rejecting partial matches like "150abc" or "6players".
-   * Only strings that consist entirely of an optional sign followed by digits are accepted.
-   *
-   * @param {*} raw Raw value to parse.
-   * @returns {number} Parsed integer, or NaN when the input is not a strict integer string.
-   */
-  function parseStrictInt(raw) {
-    const s = String(raw === undefined || raw === null ? '' : raw).trim();
-    if (!/^[+-]?\d+$/.test(s)) {
-      return Number.NaN;
-    }
-    return Number.parseInt(s, 10);
-  }
-
-  /**
-   * Rounds a number to the nearest integer, with a minimum of 1.
-   *
-   * @param {number} value Value to round.
-   * @returns {number} Rounded value, at least 1.
-   */
-  function roundAtLeastOne(value) {
-    return Math.max(1, Math.round(value));
-  }
-
-  /**
-   * Returns the page ID for a given token.
-   *
-   * @param {Graphic} token Roll20 Graphic object.
-   * @returns {string} Page ID.
-   */
-  function getTokenPageId(token) {
-    return toText(token?.get('_pageid'));
-  }
-
-  /**
-   * Returns the current page ID viewed by a specific player.
-   * Falls back to the first GM's page when no player ID is supplied.
-   *
-   * Use this instead of getCurrentPageId() when the calling command has access
-   * to the GM's player ID — it avoids targeting the wrong page in multi-GM games.
-   *
-   * @param {string} [playerId] Roll20 player ID.
-   * @returns {string} Current page ID.
-   */
-  function getPlayerPageId(playerId) {
-    if (playerId) {
-      const player = getObj('player', playerId);
-      if (player) {
-        return toText(player.get('lastpage')) || toText(Campaign().get('playerpageid'));
-      }
-    }
-    return getCurrentPageId();
-  }
-
-  /**
-   * Returns the current page ID viewed by the GM.
-   * Prefer getPlayerPageId(playerId) when a player ID is available.
-   *
-   * @returns {string} Current page ID.
-   */
-  function getCurrentPageId() {
-    const player = findObjs({ type: 'player' }).find((p) => playerIsGM(p.id));
-    if (!player) {
-      return '';
-    }
-    return toText(player.get('lastpage')) || toText(Campaign().get('playerpageid'));
-  }
-
-  /**
-   * Returns all graphic tokens on the given page (all layers).
-   *
-   * @param {string} pageId Roll20 page ID.
-   * @returns {Graphic[]} Token objects.
-   */
-  function getTokensOnPage(pageId) {
-    if (!pageId) {
-      return [];
-    }
-    return findObjs({ type: 'graphic', _pageid: pageId, subtype: 'token' });
-  }
-
-  // Where Roll20 keeps uploaded images, and the size word in an image's file name.
-  const IMAGES_PATH = '/images/';
-  const IMAGE_SIZE_RE = /(thumb|med|original|max)\./;
-
-  /**
-   * Converts a Roll20 image URL to the thumb-sized format required by createObj.
-   *
-   * Roll20's API rejects imgsrc values that are not thumb-sized URLs from the
-   * user's library. token.get('imgsrc') often returns a 'med' or 'max' variant;
-   * this converts it to 'thumb' so createObj accepts it.
-   *
-   * If the URL does not match the expected Roll20 image path pattern, the
-   * original string is returned unchanged.
-   *
-   * @param {string} imgsrc Raw imgsrc value from token.get('imgsrc').
-   * @returns {string} Thumb-format URL, or the original string when not matched.
-   */
-  function getCleanImgsrc(imgsrc) {
-    if (!imgsrc) {
-      return '';
-    }
-    // Found with indexOf rather than one large regular expression, so a long
-    // address cannot make the match slow.
-    const queryAt = imgsrc.indexOf('?');
-    const base = queryAt === -1 ? imgsrc : imgsrc.slice(0, queryAt);
-    const query = queryAt === -1 ? '' : imgsrc.slice(queryAt);
-    const imagesAt = base.lastIndexOf(IMAGES_PATH);
-    if (imagesAt === -1) {
-      return imgsrc;
-    }
-    const from = imagesAt + IMAGES_PATH.length;
-    const size = IMAGE_SIZE_RE.exec(base.slice(from));
-    if (!size) {
-      return imgsrc;
-    }
-    const at = from + size.index;
-    return base.slice(0, at) + 'thumb' + base.slice(at + size[1].length) + query;
-  }
-
-  /**
-   * Returns the text inside the first pair of brackets that holds something,
-   * as in "12:00:00 GMT+0000 (Coordinated Universal Time)".
-   *
-   * @param {string} text Text to search.
-   * @returns {string} The bracketed text, or an empty string.
-   */
-  function parenthesised(text) {
-    let open = text.indexOf('(');
-    while (open !== -1) {
-      const close = text.indexOf(')', open + 1);
-      if (close === -1) {
-        return '';
-      }
-      if (close > open + 1) {
-        return text.slice(open + 1, close);
-      }
-      open = text.indexOf('(', close + 1);
-    }
-    return '';
-  }
-
-  /**
-   * Formats a timestamp as "DD MMM YYYY, HH:MM:SS TZ".
-   *
-   * The timezone abbreviation is resolved via Intl.DateTimeFormat (e.g. "BST",
-   * "EST", "UTC"). If Intl is unavailable the abbreviated name is derived from
-   * the parenthesised full name in toTimeString() by taking the first letter of
-   * each word (e.g. "British Summer Time" → "BST"). Note: the time reflects the
-   * Roll20 server's local timezone, not the GM's browser timezone.
-   *
-   * @param {number} timestamp Unix timestamp in milliseconds.
-   * @returns {string} Formatted date-time string, or 'Never' for falsy input.
-   */
-  function formatTimestamp(timestamp) {
-    if (!timestamp) {
-      return 'Never';
-    }
-
-    const d = new Date(timestamp);
-    const MONTHS = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = MONTHS[d.getMonth()];
-    const year = d.getFullYear();
-    const hh = String(d.getHours()).padStart(2, '0');
-    const mm = String(d.getMinutes()).padStart(2, '0');
-    const ss = String(d.getSeconds()).padStart(2, '0');
-
-    // Resolve timezone abbreviation.
-    // Prefer Intl.DateTimeFormat which returns named abbreviations (BST, EST…).
-    // Fall back to parsing the parenthesised name in toTimeString().
-    let tz = 'UTC';
-    if (typeof Intl !== 'undefined' && typeof Intl.DateTimeFormat === 'function') {
-      const parts = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(d);
-      const tzPart = parts.find((p) => p.type === 'timeZoneName');
-      if (tzPart) {
-        tz = tzPart.value;
-      }
-    }
-
-    if (tz === 'UTC') {
-      const name = parenthesised(d.toTimeString());
-      if (name) {
-        tz = name
-          .split(' ')
-          .filter(Boolean)
-          .map((w) => w[0])
-          .join('')
-          .toUpperCase();
-      }
-    }
-
-    return `${day} ${month} ${year}, ${hh}:${mm}:${ss} ${tz}`;
-  }
-
-  /**
-   * Converts a percentage modifier to a display string.
-   *
-   * @param {number} pct Percentage value (100 = no change).
-   * @returns {string} e.g. '150%', '100% (base)'
-   */
-  function formatPct(pct) {
-    if (pct === 100) {
-      return '100% (base)';
-    }
-    return `${pct}%`;
-  }
-
-  /**
-   * Converts a flat modifier to a signed display string.
-   *
-   * @param {number} mod Modifier value.
-   * @returns {string} e.g. '+2', '0', '-1'
-   */
-  function formatMod(mod) {
-    if (mod === 0) {
-      return '0';
-    }
-    return mod > 0 ? `+${mod}` : String(mod);
-  }
-
-  /**
-   * Gives a handout the Combat Encounter Director journal icon unless it already has it. Roll20
-   * stores the icon as `.../max.webp?<number>`, so it is matched on its path.
-   *
-   * @param {object|null} handout Handout.
-   * @returns {object|null} The same handout.
-   */
-  function ensureHandoutIcon(handout) {
-    if (handout && !String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
-      handout.set('avatar', HANDOUT_ICON);
-    }
-    return handout;
-  }
-
-  const CHAT_CARD_STYLE = [
-    'width:100%',
-    'border-radius:4px',
-    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
-    'text-align:left',
-    'margin:2px auto',
-    `border:1px solid ${COLOR_BORDER}`,
-    `color:${COLOR_TEXT}`,
-    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
-    `background-color:${COLOR_CARD_BG_BOTTOM}`,
-    'overflow:hidden',
-  ].join(';');
-
-  const CHAT_HEADER_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_HEADER_TEXT}`,
-    'padding:4px 8px',
-    `border-bottom:2px solid ${COLOR_ACCENT}`,
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'font-size:1.05em',
-    'text-align:center',
-    'letter-spacing:0.05em',
-  ].join(';');
-
-  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
-
-  // The Mod's icon at the left of every chat card's header (house style).
-  // Handouts show it as their Journal avatar instead, so their cards have none.
-  const CHAT_ICON_STYLE =
-    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
-
-  // How a button sits in a line of text, and how it fills a cell of a button grid.
-  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-
-  const BUTTON_STYLE = [
-    `background:${COLOR_BUTTON_BG}`,
-    `color:${COLOR_BUTTON_TEXT}`,
-    // Same width of border as the secondary button, so both are the same height.
-    `border:1px solid ${COLOR_BUTTON_BG}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    BUTTON_INLINE_LAYOUT,
-  ].join(';');
-
-  const BUTTON_SECONDARY_STYLE = [
-    `background:${COLOR_BUTTON_ALT_BG}`,
-    `color:${COLOR_TEXT}`,
-    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    BUTTON_INLINE_LAYOUT,
-  ].join(';');
-
-  const SECTION_LABEL_STYLE = [
-    `color:${COLOR_MUTED}`,
-    'font-size:0.8em',
-    'text-transform:uppercase',
-    'letter-spacing:0.08em',
-    'margin-top:4px',
-    'margin-bottom:2px',
-  ].join(';');
-
-  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
-
-  // Tables in handouts. Roll20's handout stylesheet gives tables borders and a white background,
-  // so every table part sets its own border and background to keep the chat card's look.
-  const TABLE_RESET = 'border:none;background:transparent';
-  const TABLE_STYLE = `width:100%;border-collapse:collapse;${TABLE_RESET};margin:0;font-size:0.9em`;
-  const TH_STYLE = [
-    TABLE_RESET,
-    `border-bottom:1px solid ${COLOR_ACCENT}`,
-    `color:${COLOR_MUTED}`,
-    'padding:2px 5px',
-    'text-align:left',
-    'font-weight:normal',
-    'font-size:0.8em',
-    'text-transform:uppercase',
-    'letter-spacing:0.08em',
-  ].join(';');
-  const TD_BASE_STYLE = `${TABLE_RESET};border-bottom:1px solid ${COLOR_BORDER};padding:3px 5px`;
-
-  /**
-   * Sends a whisper to a specific player.
-   *
-   * @param {string} playerId Roll20 player ID.
-   * @param {string} title Card header text.
-   * @param {string|string[]} content HTML body content or array of HTML strings.
-   * @returns {void}
-   */
-  function whisper(playerId, title, content) {
-    const body = Array.isArray(content) ? content.join('') : content;
-    const html = buildCard(title, body);
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Sends a warning card whispered to a player.
-   *
-   * @param {string} playerId Roll20 player ID.
-   * @param {string} message Warning message.
-   * @returns {void}
-   */
-  function whisperWarning(playerId, message) {
-    const style = [
-      `background:${COLOR_WARNING_BG}`,
-      `color:${COLOR_WARNING_TEXT}`,
-      `border:1px solid ${COLOR_WARNING_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const html = `<div style="${style}"><strong>Warning:</strong> ${escapeHtml(message)}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Sends an error card whispered to a player.
-   *
-   * @param {string} playerId Roll20 player ID.
-   * @param {string} message Error description.
-   * @param {string} [hint] Optional hint explaining how to fix the error.
-   * @returns {void}
-   */
-  function whisperError(playerId, message, hint) {
-    const style = [
-      `background:${COLOR_ERROR_BG}`,
-      `color:${COLOR_ERROR_TEXT}`,
-      `border:1px solid ${COLOR_ERROR_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const hintHtml = hint
-      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
-      : '';
-    const html = `<div style="${style}"><strong>Error:</strong> ${escapeHtml(message)}${hintHtml}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Builds a styled chat card with a header and body.
-   *
-   * @param {string} title Header text.
-   * @param {string} body HTML body content.
-   * @returns {string} HTML string.
-   */
-  function buildCard(title, body) {
-    const icon = HANDOUT_ICON
-      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
-      : '';
-    return cardHtml(icon + escapeHtml(title), body);
-  }
-
-  /**
-   * Builds the same card for a handout: no icon in the header, because Roll20
-   * already shows the handout's avatar above its notes.
-   *
-   * @param {string} title Header text.
-   * @param {string} body HTML body content.
-   * @returns {string} HTML string.
-   */
-  function buildHandoutCard(title, body) {
-    return cardHtml(escapeHtml(title), body);
-  }
-
-  /**
-   * Wraps a header and a body in the card frame.
-   *
-   * @param {string} headerHtml Trusted header HTML.
-   * @param {string} body Trusted body HTML.
-   * @returns {string} HTML string.
-   */
-  function cardHtml(headerHtml, body) {
-    return [
-      `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${headerHtml}</div>`,
-      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-      '</div>',
-    ].join('');
-  }
-
-  /**
-   * Builds a primary action button (red/accent).
-   *
-   * @param {string} label Button label.
-   * @param {string} command Roll20 chat command the button triggers.
-   * @returns {string} HTML anchor string.
-   */
-  function buildButton(label, command) {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
-  }
-
-  /**
-   * Builds a secondary action button (dark/outline).
-   *
-   * @param {string} label Button label.
-   * @param {string} command Roll20 chat command the button triggers.
-   * @returns {string} HTML anchor string.
-   */
-  function buildSecondaryButton(label, command) {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${escapeHtml(label)}</a>`;
-  }
-
-  /**
-   * Builds a section label (small caps, muted).
-   *
-   * @param {string} text Section label text.
-   * @returns {string} HTML string.
-   */
-  function buildSectionLabel(text) {
-    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds a table styled like the chat cards, safe inside a handout.
-   *
-   * @param {string[]} headings Column headings (plain text — will be escaped).
-   * @param {string[][]} rows Cells of each row (trusted HTML).
-   * @returns {string} HTML table string.
-   */
-  function buildTable(headings, rows) {
-    const head = headings.map((h) => `<th style="${TH_STYLE}">${escapeHtml(h)}</th>`).join('');
-    const cellOpen = `<td style="${TD_BASE_STYLE};color:${COLOR_TEXT}">`;
-    const body = rows
-      .map(
-        (cells) =>
-          `<tr style="${TABLE_RESET}">${cells.map((c) => cellOpen + c + '</td>').join('')}</tr>`
-      )
-      .join('');
-    return `<table style="${TABLE_STYLE}"><thead><tr style="${TABLE_RESET}">${head}</tr></thead><tbody>${body}</tbody></table>`;
-  }
-
-  /**
-   * Builds a horizontal divider.
-   *
-   * @returns {string} HTML hr string.
-   */
-  function buildDivider() {
-    return `<hr style="${DIVIDER_STYLE}">`;
-  }
-
-  /**
-   * Builds an inline key-value row for status display.
-   * Both label and value are HTML-escaped. Use buildRowHtml() when the value
-   * is already trusted HTML that must not be double-escaped.
-   *
-   * @param {string} label Label text.
-   * @param {string} value Value text (plain text — will be escaped).
-   * @param {string} [valueColor] Optional color for the value.
-   * @returns {string} HTML string.
-   */
-  function buildRow(label, value, valueColor) {
-    const valueStyle = 'font-weight:bold;text-align:right';
-    return [
-      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:55%">${escapeHtml(label)}</td>`,
-      `<td style="${valueStyle};width:45%">${escapeHtml(String(value))}</td>`,
-      '</tr></table>',
-    ].join('');
-  }
-
-  /**
-   * Returns the whisper target for a player: their quoted display name, or
-   * `gm` when no player is given (a message for every GM).
-   *
-   * Double quotes are stripped so the name is safe inside /w "name".
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @returns {string} Whisper target text.
-   */
-  function whisperTarget(playerId) {
-    if (!playerId) {
-      return 'gm';
-    }
-    const player = getObj('player', playerId);
-    const raw = player ? player.get('displayname') || playerId : playerId;
-    return `"${String(raw).replaceAll('"', '')}"`;
-  }
-
   // Works with the Blood and Honor Mod (1.0 or later) when it is installed, so a
   // reset or a loaded encounter can start with a clean floor. Blood and Honor is
   // not needed: without it every function here does nothing.
@@ -826,7 +192,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$n = {
     titles: {
-      scriptReady: 'Skrip gereed',
       scalingApplied: 'Skaal toegepas',
       scalingPresetReady: 'Skaalvoorinstelling gereed',
       hpUpdated: 'HP-skaal opgedateer',
@@ -857,6 +222,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Bloed verwyder',
     },
     errors: {
+      invalidOnOff: '"{value}" is nie on of off nie.',
+      invalidOnOffHint: 'Gebruik on of off, byvoorbeeld {command}.',
       unknownCommand: 'Onbekende opdrag: "{sub}".',
       unknownCommandHint: "Tik !ced help vir 'n lys opdragte.",
       noTokensSelected: 'Geen tokens gekies nie. Kies eers tekens op die kaart.',
@@ -891,7 +258,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Onbekende dekaansig: "{view}".',
       deckViewHint: 'Geldige aansigte: almal, skaal, posisionering, admin',
       unknownConfigKey: 'Onbekende konfigurasiesleutel: "{key}".',
-      configKeyHint: 'Geldige sleutels: hp-bar, ac-bar, clear-blood, taal',
+      configKeyHint: 'Geldige instellings: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Ongeldige HP-balk: "{value}".',
       invalidHpBarHint: 'Geldige opsies: {options}',
       invalidAcBar: 'Ongeldige AC-balk: "{value}".',
@@ -931,6 +298,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Taal gestel op {locale}.',
     },
     labels: {
+      showReadyMessage: 'Wys die gereed-boodskap by laai',
       preset: 'Vooraf ingesteld',
       nearestPreset: 'Naaste voorafinstelling',
       hp: 'HP',
@@ -968,6 +336,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Verwyder bloed',
     },
     ui: {
+      menu: 'Kieslys',
+      settings: 'Instellings',
+      hideReady: 'Versteek by laai',
+      on: 'Aan',
+      off: 'Af',
+      showReadyMessageDesc:
+        "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
+      languageSwitch: "Klik op 'n kode om na daardie taal oor te skakel.",
       applyScalingButton: 'Pas skaal toe op geselekteerde',
       partyScaling: 'Party Skaal',
       customScaling: 'Pasgemaakte skaal',
@@ -1061,6 +437,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Ná ’n bladsyterugstelling, ’n volle terugstelling of ’n gelaaide ontmoeting: bied aan om bloed van Blood and Honor te verwyder, verwyder dit altyd, of los dit.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} is gereed.',
+      welcome:
+        'Dankie dat jy Combat Encounter Director geïnstalleer het. Maak die Command Deck-uitdeelstuk oop vir elke kontrole, of tik {command} vir die vinnige kieslys.',
+      hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+    },
     report: {
       summary: 'Opsomming',
       generated: 'Gegenereer',
@@ -1081,7 +463,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$m = {
     titles: {
-      scriptReady: 'Guió llest',
       scalingApplied: 'Escalat aplicat',
       scalingPresetReady: 'Escalat predefinit llest',
       hpUpdated: "Escalat d'HP actualitzat",
@@ -1112,6 +493,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Sang eliminada',
     },
     errors: {
+      invalidOnOff: '«{value}» no és on ni off.',
+      invalidOnOffHint: 'Fes servir on o off, per exemple {command}.',
       unknownCommand: 'Ordre desconeguda: "{sub}".',
       unknownCommandHint: "Escriviu !ced help per obtenir una llista d'ordres.",
       noTokensSelected: "No s'han seleccionat fitxes. Seleccioneu primer les fitxes al mapa.",
@@ -1147,7 +530,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Vista de la coberta desconeguda: "{view}".',
       deckViewHint: 'Visualitzacions vàlides: totes, escala, posicionament, admin',
       unknownConfigKey: 'Clau de configuració desconeguda: "{key}".',
-      configKeyHint: 'Claus vàlides: hp-bar, ac-bar, clear-blood, idioma',
+      configKeyHint: 'Opcions vàlides: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Barra d\'HP no vàlida: "{value}".',
       invalidHpBarHint: 'Opcions vàlides: {options}',
       invalidAcBar: 'Barra de CA no vàlida: "{value}".',
@@ -1186,6 +569,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: "S'ha definit l'idioma a {locale}.",
     },
     labels: {
+      showReadyMessage: 'Mostra el missatge de preparat en carregar',
       preset: 'Preestablert',
       nearestPreset: 'Preestablert més proper',
       hp: 'HP',
@@ -1223,6 +607,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Elimina la sang',
     },
     ui: {
+      menu: 'Menú',
+      settings: 'Configuració',
+      hideReady: 'Amaga en carregar',
+      on: 'Activat',
+      off: 'Desactivat',
+      showReadyMessageDesc:
+        "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
+      languageSwitch: 'Fes clic en un codi per canviar a aquella llengua.',
       applyScalingButton: "Aplica l'escala als seleccionats",
       partyScaling: 'Escalada de festes',
       customScaling: 'Escalat personalitzat',
@@ -1318,6 +710,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Després de reiniciar una pàgina, reiniciar-ho tot o carregar un encontre: ofereix eliminar la sang de Blood and Honor, elimina-la sempre o deixa-la.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} està a punt.',
+      welcome:
+        'Gràcies per instal·lar Combat Encounter Director. Obre el document Command Deck per a tots els controls, o escriu {command} per al menú ràpid.',
+      hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
+    },
     report: {
       summary: 'Resum',
       generated: 'Generat',
@@ -1338,7 +736,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$l = {
     titles: {
-      scriptReady: '腳本就緒',
       scalingApplied: '應用縮放',
       scalingPresetReady: '縮放預設就緒',
       hpUpdated: 'HP 擴充功能已更新',
@@ -1369,6 +766,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: '血跡已清除',
     },
     errors: {
+      invalidOnOff: '「{value}」不是 on 也不是 off。',
+      invalidOnOffHint: '請使用 on 或 off，例如 {command}。',
       unknownCommand: '未知指令：「{sub}」。',
       unknownCommandHint: '輸入 !ced help 以獲得命令列表。',
       noTokensSelected: '未選擇任何標記。首先選擇地圖上的標記。',
@@ -1403,7 +802,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: '未知的甲板視圖：“{view}”。',
       deckViewHint: '有效視圖：全部、縮放、定位、管理',
       unknownConfigKey: '未知的配置鍵：「{key}」。',
-      configKeyHint: '有效鍵：hp-bar、ac-bar, clear-blood、語言',
+      configKeyHint: '有效設定: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: '生命值欄無效：「{value}」。',
       invalidHpBarHint: '有效選項：{options}',
       invalidAcBar: '無效 AC 欄：「{value}」。',
@@ -1438,6 +837,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: '語言設定為 {locale}。',
     },
     labels: {
+      showReadyMessage: '載入時顯示就緒訊息',
       preset: '預設',
       nearestPreset: '最近的預設',
       hp: '惠普',
@@ -1474,6 +874,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: '清除血跡',
     },
     ui: {
+      menu: '選單',
+      settings: '設定',
+      hideReady: '載入時隱藏',
+      on: '開',
+      off: '關',
+      showReadyMessageDesc:
+        '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
+      languageSwitch: '點選代碼即可切換到該語言。',
       applyScalingButton: '將縮放應用於所選內容',
       partyScaling: '聚會規模',
       customScaling: '自訂縮放',
@@ -1561,6 +969,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         '重設頁面、全部重設或載入遭遇之後：詢問是否清除 Blood and Honor 的血跡、一律清除，或保留不動。',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} 已就緒。',
+      welcome:
+        '感謝您安裝 Combat Encounter Director。開啟 Command Deck 講義即可使用所有控制項，或輸入 {command} 開啟快速選單。',
+      hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
+    },
     report: {
       summary: '概括',
       generated: '產生',
@@ -1581,7 +995,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$k = {
     titles: {
-      scriptReady: 'Skript připraven',
       scalingApplied: 'Použito měřítko',
       scalingPresetReady: 'Předvolba škálování připravena',
       hpUpdated: 'HP Scaling aktualizováno',
@@ -1612,6 +1025,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Krev odstraněna',
     },
     errors: {
+      invalidOnOff: '„{value}“ není on ani off.',
+      invalidOnOffHint: 'Použijte on nebo off, například {command}.',
       unknownCommand: 'Neznámý příkaz: "{sub}".',
       unknownCommandHint: 'Pro seznam příkazů napište !ced help.',
       noTokensSelected: 'Nejsou vybrány žádné tokeny. Nejprve vyberte žetony na mapě.',
@@ -1646,7 +1061,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Neznámý pohled na palubu: "{view}".',
       deckViewHint: 'Platná zobrazení: vše, škálování, umístění, admin',
       unknownConfigKey: 'Neznámý konfigurační klíč: "{key}".',
-      configKeyHint: 'Platné klávesy: hp-bar, ac-bar, clear-blood, jazyk',
+      configKeyHint: 'Platná nastavení: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Neplatná lišta HP: "{value}".',
       invalidHpBarHint: 'Platné možnosti: {options}',
       invalidAcBar: 'Neplatný pruh AC: "{value}".',
@@ -1682,6 +1097,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Jazyk nastaven na {locale}.',
     },
     labels: {
+      showReadyMessage: 'Zobrazit zprávu o připravenosti při načtení',
       preset: 'Přednastaveno',
       nearestPreset: 'Nejbližší předvolba',
       hp: 'HP',
@@ -1719,6 +1135,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Odstranit krev',
     },
     ui: {
+      menu: 'Nabídka',
+      settings: 'Nastavení',
+      hideReady: 'Skrýt při načtení',
+      on: 'Zapnuto',
+      off: 'Vypnuto',
+      showReadyMessageDesc:
+        'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
+      languageSwitch: 'Kliknutím na kód přepnete na daný jazyk.',
       applyScalingButton: 'Použít měřítko na vybrané',
       partyScaling: 'Party škálování',
       customScaling: 'Vlastní škálování',
@@ -1812,6 +1236,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Po resetu stránky, úplném resetu nebo načtení střetnutí: nabídnout odstranění krve z Blood and Honor, vždy ji odstranit, nebo ji ponechat.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} je připraven.',
+      welcome:
+        'Děkujeme za instalaci Combat Encounter Director. Všechny ovládací prvky najdete v podkladu Command Deck, nebo napište {command} pro rychlou nabídku.',
+      hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+    },
     report: {
       summary: 'Shrnutí',
       generated: 'Vygenerováno',
@@ -1832,7 +1262,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$j = {
     titles: {
-      scriptReady: 'Script klar',
       scalingApplied: 'Skalering anvendt',
       scalingPresetReady: 'Forudindstillet skalering er klar',
       hpUpdated: 'HP Scaling opdateret',
@@ -1863,6 +1292,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Blod fjernet',
     },
     errors: {
+      invalidOnOff: '"{value}" er hverken on eller off.',
+      invalidOnOffHint: 'Brug on eller off, for eksempel {command}.',
       unknownCommand: 'Ukendt kommando: "{sub}".',
       unknownCommandHint: 'Skriv !ced help for at få en liste over kommandoer.',
       noTokensSelected: 'Ingen tokens valgt. Vælg tokens på kortet først.',
@@ -1897,7 +1328,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Ukendt dækvisning: "{view}".',
       deckViewHint: 'Gyldige visninger: alle, skalering, positionering, admin',
       unknownConfigKey: 'Ukendt konfigurationsnøgle: "{key}".',
-      configKeyHint: 'Gyldige nøgler: hp-bar, ac-bar, clear-blood, sprog',
+      configKeyHint: 'Gyldige indstillinger: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Ugyldig HP-bjælke: "{value}".',
       invalidHpBarHint: 'Gyldige muligheder: {options}',
       invalidAcBar: 'Ugyldig AC-bjælke: "{value}".',
@@ -1932,6 +1363,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Sproget er indstillet til {locale}.',
     },
     labels: {
+      showReadyMessage: 'Vis klar-beskeden ved indlæsning',
       preset: 'Forudindstillet',
       nearestPreset: 'Nærmeste forudindstilling',
       hp: 'HP',
@@ -1969,6 +1401,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Fjern blod',
     },
     ui: {
+      menu: 'Menu',
+      settings: 'Indstillinger',
+      hideReady: 'Skjul ved indlæsning',
+      on: 'Til',
+      off: 'Fra',
+      showReadyMessageDesc:
+        'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+      languageSwitch: 'Klik på en kode for at skifte til det sprog.',
       applyScalingButton: 'Anvend skalering på udvalgte',
       partyScaling: 'Partiskalering',
       customScaling: 'Brugerdefineret skalering',
@@ -2062,6 +1502,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Efter nulstilling af en side, fuld nulstilling eller indlæsning af et møde: tilbyd at fjerne blod fra Blood and Honor, fjern det altid, eller lad det være.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} er klar.',
+      welcome:
+        'Tak fordi du installerede Combat Encounter Director. Åbn uddelingen Command Deck for alle kontroller, eller skriv {command} for hurtigmenuen.',
+      hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+    },
     report: {
       summary: 'Oversigt',
       generated: 'Genereret',
@@ -2082,7 +1528,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$i = {
     titles: {
-      scriptReady: 'Script klaar',
       scalingApplied: 'Schalen toegepast',
       scalingPresetReady: 'Schaalvoorinstelling gereed',
       hpUpdated: 'HP-schaalverdeling bijgewerkt',
@@ -2113,6 +1558,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Bloed verwijderd',
     },
     errors: {
+      invalidOnOff: '"{value}" is geen on of off.',
+      invalidOnOffHint: 'Gebruik on of off, bijvoorbeeld {command}.',
       unknownCommand: 'Onbekend commando: "{sub}".',
       unknownCommandHint: 'Typ !ced help voor een lijst met opdrachten.',
       noTokensSelected: 'Geen tokens geselecteerd. Selecteer eerst tokens op de kaart.',
@@ -2148,7 +1595,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Onbekende kaartweergave: "{view}".',
       deckViewHint: 'Geldige weergaven: alles, schaling, positionering, admin',
       unknownConfigKey: 'Onbekende configuratiesleutel: "{key}".',
-      configKeyHint: 'Geldige toetsen: hp-bar, ac-bar, clear-blood, taal',
+      configKeyHint: 'Geldige instellingen: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Ongeldige HP-balk: "{value}".',
       invalidHpBarHint: 'Geldige opties: {options}',
       invalidAcBar: 'Ongeldige AC-balk: "{value}".',
@@ -2187,6 +1634,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Taal ingesteld op {locale}.',
     },
     labels: {
+      showReadyMessage: 'Klaar-bericht tonen bij laden',
       preset: 'Voorinstelling',
       nearestPreset: 'Dichtstbijzijnde voorinstelling',
       hp: 'PK',
@@ -2224,6 +1672,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Bloed verwijderen',
     },
     ui: {
+      menu: 'Menu',
+      settings: 'Instellingen',
+      hideReady: 'Verbergen bij laden',
+      on: 'Aan',
+      off: 'Uit',
+      showReadyMessageDesc:
+        'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
+      languageSwitch: 'Klik op een code om naar die taal over te schakelen.',
       applyScalingButton: 'Schaal toepassen op geselecteerd',
       partyScaling: 'Schaal van partijen',
       customScaling: 'Aangepaste schaling',
@@ -2319,6 +1775,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Na het resetten van een pagina, alles resetten of het laden van een encounter: bied aan het bloed van Blood and Honor te verwijderen, verwijder het altijd, of laat het staan.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} is klaar.',
+      welcome:
+        'Bedankt voor het installeren van Combat Encounter Director. Open de hand-out Command Deck voor alle bediening, of typ {command} voor het snelmenu.',
+      hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+    },
     report: {
       summary: 'Samenvatting',
       generated: 'Gegenereerd',
@@ -2339,7 +1801,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$h = {
     titles: {
-      scriptReady: 'Script Ready',
       scalingApplied: 'Scaling Applied',
       scalingPresetReady: 'Scaling Preset Ready',
       hpUpdated: 'HP Scaling Updated',
@@ -2370,6 +1831,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Blood Cleared',
     },
     errors: {
+      invalidOnOff: '"{value}" is not on or off.',
+      invalidOnOffHint: 'Use on or off, for example {command}.',
       unknownCommand: 'Unknown command: "{sub}".',
       unknownCommandHint: 'Type !ced help for a list of commands.',
       noTokensSelected: 'No tokens selected. Select tokens on the map first.',
@@ -2404,7 +1867,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Unknown deck view: "{view}".',
       deckViewHint: 'Valid views: all, scaling, positioning, admin',
       unknownConfigKey: 'Unknown config key: "{key}".',
-      configKeyHint: 'Valid keys: hp-bar, ac-bar, clear-blood, language',
+      configKeyHint: 'Valid settings: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Invalid HP bar: "{value}".',
       invalidHpBarHint: 'Valid options: {options}',
       invalidAcBar: 'Invalid AC bar: "{value}".',
@@ -2440,6 +1903,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Language set to {locale}.',
     },
     labels: {
+      showReadyMessage: 'Show the ready message at load',
       preset: 'Preset',
       nearestPreset: 'Nearest preset',
       hp: 'HP',
@@ -2477,6 +1941,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Clear blood',
     },
     ui: {
+      menu: 'Menu',
+      settings: 'Settings',
+      hideReady: 'Hide at load',
+      on: 'On',
+      off: 'Off',
+      showReadyMessageDesc:
+        'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
+      languageSwitch: 'Click a code to switch to that language.',
       applyScalingButton: 'Apply Scaling to Selected',
       partyScaling: 'Party Scaling',
       customScaling: 'Custom Scaling',
@@ -2570,6 +2042,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'After a page reset, a full reset or a loaded encounter: offer to clear blood laid by Blood and Honor, always clear it, or leave it.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} is ready.',
+      welcome:
+        'Thank you for installing Combat Encounter Director. Open the Command Deck handout for every control, or type {command} for the quick menu.',
+      hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
+    },
     report: {
       summary: 'Summary',
       generated: 'Generated',
@@ -2590,7 +2068,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$g = {
     titles: {
-      scriptReady: 'Script valmis',
       scalingApplied: 'Skaalaus käytössä',
       scalingPresetReady: 'Skaalaus valmiiksi asetettu',
       hpUpdated: 'HP:n skaalaus päivitetty',
@@ -2621,6 +2098,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Veri poistettu',
     },
     errors: {
+      invalidOnOff: '”{value}” ei ole on eikä off.',
+      invalidOnOffHint: 'Käytä on tai off, esimerkiksi {command}.',
       unknownCommand: 'Tuntematon komento: "{sub}".',
       unknownCommandHint: 'Kirjoita komentoluettelo !ced help.',
       noTokensSelected: 'Tunnuksia ei ole valittu. Valitse ensin tunnukset kartalta.',
@@ -2655,7 +2134,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Tuntematon kansinäkymä: "{view}".',
       deckViewHint: 'Kelvolliset näkymät: kaikki, skaalaus, paikannus, järjestelmänvalvoja',
       unknownConfigKey: 'Tuntematon määritysavain: "{key}".',
-      configKeyHint: 'Kelvolliset avaimet: hp-bar, ac-bar, clear-blood, kieli',
+      configKeyHint: 'Kelvolliset asetukset: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Virheellinen HP-palkki: "{value}".',
       invalidHpBarHint: 'Kelvolliset vaihtoehdot: {options}',
       invalidAcBar: 'Virheellinen vaihtovirtapalkki: "{value}".',
@@ -2691,6 +2170,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Kieleksi on asetettu {locale}.',
     },
     labels: {
+      showReadyMessage: 'Näytä valmis-viesti latauksessa',
       preset: 'Esiasetus',
       nearestPreset: 'Lähin esiasetus',
       hp: 'HP',
@@ -2728,6 +2208,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Poista veri',
     },
     ui: {
+      menu: 'Valikko',
+      settings: 'Asetukset',
+      hideReady: 'Piilota latauksessa',
+      on: 'Päällä',
+      off: 'Pois',
+      showReadyMessageDesc:
+        'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
+      languageSwitch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
       applyScalingButton: 'Käytä Skaalaus valittuihin',
       partyScaling: 'Party Skaalaus',
       customScaling: 'Mukautettu skaalaus',
@@ -2824,6 +2312,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Sivun nollauksen, täyden nollauksen tai kohtaamisen latauksen jälkeen: tarjoa Blood and Honorin veren poistoa, poista se aina tai jätä se.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} on valmis.',
+      welcome:
+        'Kiitos, että asensit Combat Encounter Directorin. Avaa Command Deck -moniste kaikkia ohjaimia varten tai kirjoita {command} pikavalikkoa varten.',
+      hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+    },
     report: {
       summary: 'Yhteenveto',
       generated: 'Luotu',
@@ -2844,7 +2338,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$f = {
     titles: {
-      scriptReady: 'Prêt pour le script',
       scalingApplied: "Mise à l'échelle appliquée",
       scalingPresetReady: "Mise à l'échelle prédéfinie prête",
       hpUpdated: "Mise à l'échelle HP mise à jour",
@@ -2875,6 +2368,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Sang effacé',
     },
     errors: {
+      invalidOnOff: "« {value} » n'est ni on ni off.",
+      invalidOnOffHint: 'Utilisez on ou off, par exemple {command}.',
       unknownCommand: 'Commande inconnue : "{sub}".',
       unknownCommandHint: 'Tapez !ced help pour une liste de commandes.',
       noTokensSelected: 'Aucun jeton sélectionné. Sélectionnez d’abord les jetons sur la carte.',
@@ -2910,7 +2405,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Vue de pont inconnue : "{view}".',
       deckViewHint: "Vues valides : toutes, mise à l'échelle, positionnement, admin",
       unknownConfigKey: 'Clé de configuration inconnue : "{key}".',
-      configKeyHint: 'Clés valides : hp-bar, ac-bar, clear-blood, langue',
+      configKeyHint: 'Réglages valides: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Barre HP invalide : "{value}".',
       invalidHpBarHint: 'Options valides : {options}',
       invalidAcBar: 'Barre AC invalide : "{value}".',
@@ -2951,6 +2446,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Langue définie sur {locale}.',
     },
     labels: {
+      showReadyMessage: 'Afficher le message « prêt » au chargement',
       preset: 'Préréglage',
       nearestPreset: 'Préréglage le plus proche',
       hp: 'HP',
@@ -2988,6 +2484,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Effacer le sang',
     },
     ui: {
+      menu: 'Menu',
+      settings: 'Réglages',
+      hideReady: 'Masquer au chargement',
+      on: 'Activé',
+      off: 'Désactivé',
+      showReadyMessageDesc:
+        "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l'API.",
+      languageSwitch: 'Cliquez sur un code pour passer à cette langue.',
       applyScalingButton: "Appliquer la mise à l'échelle à la sélection",
       partyScaling: "Mise à l'échelle du parti",
       customScaling: "Mise à l'échelle personnalisée",
@@ -3084,6 +2588,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         "Après la réinitialisation d'une page, une réinitialisation complète ou le chargement d'une rencontre : proposer d'effacer le sang de Blood and Honor, toujours l'effacer, ou le laisser.",
     },
+    ready: {
+      body: 'Combat Encounter Director {version} est prêt.',
+      welcome:
+        "Merci d'avoir installé Combat Encounter Director. Ouvrez la note Command Deck pour toutes les commandes, ou tapez {command} pour le menu rapide.",
+      hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
+    },
     report: {
       summary: 'Résumé',
       generated: 'Généré',
@@ -3104,7 +2614,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$e = {
     titles: {
-      scriptReady: 'Skript bereit',
       scalingApplied: 'Skalierung angewendet',
       scalingPresetReady: 'Skalierungsvoreinstellung bereit',
       hpUpdated: 'HP-Skalierung aktualisiert',
@@ -3135,6 +2644,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Blut entfernt',
     },
     errors: {
+      invalidOnOff: '„{value}“ ist weder on noch off.',
+      invalidOnOffHint: 'Verwenden Sie on oder off, zum Beispiel {command}.',
       unknownCommand: 'Unbekannter Befehl: „{sub}“.',
       unknownCommandHint: 'Geben Sie !ced help ein, um eine Liste mit Befehlen anzuzeigen.',
       noTokensSelected: 'Keine Token ausgewählt. Wählen Sie zuerst Token auf der Karte aus.',
@@ -3170,7 +2681,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Unbekannte Deckansicht: „{view}“.',
       deckViewHint: 'Gültige Ansichten: alle, Skalierung, Positionierung, Admin',
       unknownConfigKey: 'Unbekannter Konfigurationsschlüssel: „{key}“.',
-      configKeyHint: 'Gültige Schlüssel: hp-bar, ac-bar, clear-blood, language',
+      configKeyHint: 'Gültige Einstellungen: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Ungültiger HP-Balken: „{value}“.',
       invalidHpBarHint: 'Gültige Optionen: {options}',
       invalidAcBar: 'Ungültige AC-Leiste: „{value}“.',
@@ -3210,6 +2721,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Die Sprache ist auf {locale} eingestellt.',
     },
     labels: {
+      showReadyMessage: 'Bereit-Meldung beim Laden zeigen',
       preset: 'Voreingestellt',
       nearestPreset: 'Nächste Voreinstellung',
       hp: 'PS',
@@ -3247,6 +2759,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Blut entfernen',
     },
     ui: {
+      menu: 'Menü',
+      settings: 'Einstellungen',
+      hideReady: 'Beim Laden ausblenden',
+      on: 'An',
+      off: 'Aus',
+      showReadyMessageDesc:
+        'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
+      languageSwitch: 'Klicken Sie auf einen Code, um zu dieser Sprache zu wechseln.',
       applyScalingButton: 'Skalierung auf Auswahl anwenden',
       partyScaling: 'Party-Skalierung',
       customScaling: 'Benutzerdefinierte Skalierung',
@@ -3343,6 +2863,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Nach dem Zurücksetzen einer Seite, dem Zurücksetzen von allem oder dem Laden einer Begegnung: Entfernen des Bluts von Blood and Honor anbieten, es immer entfernen oder es belassen.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} ist bereit.',
+      welcome:
+        'Danke, dass Sie Combat Encounter Director installiert haben. Öffnen Sie das Handout Command Deck für alle Steuerelemente oder tippen Sie {command} für das Schnellmenü.',
+      hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalten Sie „{setting}“ in den Einstellungen ein.',
+    },
     report: {
       summary: 'Zusammenfassung',
       generated: 'Generiert',
@@ -3363,7 +2889,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$d = {
     titles: {
-      scriptReady: 'Έτοιμο σενάριο',
       scalingApplied: 'Εφαρμόστηκε κλιμάκωση',
       scalingPresetReady: 'Προκαθορισμένη κλιμάκωση έτοιμο',
       hpUpdated: 'Η κλιμάκωση HP ενημερώθηκε',
@@ -3394,6 +2919,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Το αίμα αφαιρέθηκε',
     },
     errors: {
+      invalidOnOff: 'Το «{value}» δεν είναι ούτε on ούτε off.',
+      invalidOnOffHint: 'Χρησιμοποιήστε on ή off, για παράδειγμα {command}.',
       unknownCommand: 'Άγνωστη εντολή: "{sub}".',
       unknownCommandHint: 'Πληκτρολογήστε !ced help για μια λίστα εντολών.',
       noTokensSelected: 'Δεν επιλέχθηκαν διακριτικά. Επιλέξτε πρώτα διακριτικά στο χάρτη.',
@@ -3429,7 +2956,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Άγνωστη προβολή καταστρώματος: "{view}".',
       deckViewHint: 'Έγκυρες προβολές: όλα, κλιμάκωση, τοποθέτηση, διαχείριση',
       unknownConfigKey: 'Άγνωστο κλειδί διαμόρφωσης: "{key}".',
-      configKeyHint: 'Έγκυρα κλειδιά: hp-bar, ac-bar, clear-blood, γλώσσα',
+      configKeyHint: 'Έγκυρες ρυθμίσεις: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Μη έγκυρη γραμμή HP: "{value}".',
       invalidHpBarHint: 'Έγκυρες επιλογές: {options}',
       invalidAcBar: 'Μη έγκυρη γραμμή AC: "{value}".',
@@ -3469,6 +2996,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Η γλώσσα ορίστηκε σε {locale}.',
     },
     labels: {
+      showReadyMessage: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
       preset: 'Προκαθορισμένη',
       nearestPreset: 'Πλησιέστερη προεπιλογή',
       hp: 'ιπποδύναμη',
@@ -3506,6 +3034,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Αφαίρεση αίματος',
     },
     ui: {
+      menu: 'Μενού',
+      settings: 'Ρυθμίσεις',
+      hideReady: 'Απόκρυψη κατά τη φόρτωση',
+      on: 'Ενεργό',
+      off: 'Ανενεργό',
+      showReadyMessageDesc:
+        'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
+      languageSwitch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
       applyScalingButton: 'Εφαρμογή κλιμάκωσης σε επιλεγμένα',
       partyScaling: 'Κλιμάκωση πάρτι',
       customScaling: 'Προσαρμοσμένη κλιμάκωση',
@@ -3602,6 +3138,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Μετά από επαναφορά σελίδας, πλήρη επαναφορά ή φόρτωση συνάντησης: πρόταση αφαίρεσης του αίματος του Blood and Honor, αφαίρεση πάντα ή καμία ενέργεια.',
     },
+    ready: {
+      body: 'Το Combat Encounter Director {version} είναι έτοιμο.',
+      welcome:
+        'Ευχαριστούμε που εγκαταστήσατε το Combat Encounter Director. Ανοίξτε το έγγραφο Command Deck για όλα τα χειριστήρια ή πληκτρολογήστε {command} για το γρήγορο μενού.',
+      hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
+    },
     report: {
       summary: 'Περίληψη',
       generated: 'Δημιουργήθηκε',
@@ -3622,7 +3164,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$c = {
     titles: {
-      scriptReady: 'תסריט מוכן',
       scalingApplied: 'קנה מידה הוחל',
       scalingPresetReady: 'קנה מידה מוגדר מראש מוכן',
       hpUpdated: 'קנה המידה של HP מעודכן',
@@ -3653,6 +3194,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'הדם נוקה',
     },
     errors: {
+      invalidOnOff: '"{value}" אינו on או off.',
+      invalidOnOffHint: 'השתמשו ב-on או ב-off, למשל {command}.',
       unknownCommand: 'פקודה לא ידועה: "{sub}".',
       unknownCommandHint: 'הקלד !ced help לקבלת רשימה של פקודות.',
       noTokensSelected: 'לא נבחרו אסימונים. תחילה בחר אסימונים במפה.',
@@ -3687,7 +3230,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'תצוגת סיפון לא ידוע: "{view}".',
       deckViewHint: 'תצוגות תקפות: הכל, קנה מידה, מיקום, אדמין',
       unknownConfigKey: 'מפתח תצורה לא ידוע: "{key}".',
-      configKeyHint: 'מפתחות תקפים: hp-bar, ac-bar, clear-blood, language',
+      configKeyHint: 'הגדרות תקפות: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'סרגל HP לא חוקי: "{value}".',
       invalidHpBarHint: 'אפשרויות חוקיות: {options}',
       invalidAcBar: 'פס AC לא חוקי: "{value}".',
@@ -3722,6 +3265,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'השפה מוגדרת ל-{locale}.',
     },
     labels: {
+      showReadyMessage: 'הצג את הודעת המוכנות בטעינה',
       preset: 'מוגדר מראש',
       nearestPreset: 'הכי קרוב',
       hp: 'HP',
@@ -3759,6 +3303,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'ניקוי דם',
     },
     ui: {
+      menu: 'תפריט',
+      settings: 'הגדרות',
+      hideReady: 'הסתר בטעינה',
+      on: 'פעיל',
+      off: 'כבוי',
+      showReadyMessageDesc:
+        'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
+      languageSwitch: 'לחצו על קוד כדי לעבור לשפה זו.',
       applyScalingButton: 'החל שינוי קנה מידה על נבחרים',
       partyScaling: 'קנה המידה של המפלגה',
       customScaling: 'קנה מידה מותאם אישית',
@@ -3846,6 +3398,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'לאחר איפוס עמוד, איפוס מלא או טעינת מפגש: להציע לנקות את הדם של Blood and Honor, לנקות תמיד, או להשאיר אותו.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} מוכן.',
+      welcome:
+        'תודה שהתקנתם את Combat Encounter Director. פתחו את הדף Command Deck לכל הפקדים, או הקלידו {command} לתפריט המהיר.',
+      hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
+    },
     report: {
       summary: 'תַקצִיר',
       generated: 'נוצר',
@@ -3866,7 +3424,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$b = {
     titles: {
-      scriptReady: 'Szkript kész',
       scalingApplied: 'Méretezés alkalmazva',
       scalingPresetReady: 'Méretezési előbeállítás kész',
       hpUpdated: 'A HP méretezés frissítve',
@@ -3897,6 +3454,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Vér eltávolítva',
     },
     errors: {
+      invalidOnOff: '„{value}” nem on és nem off.',
+      invalidOnOffHint: 'Használd az on vagy off értéket, például: {command}.',
       unknownCommand: 'Ismeretlen parancs: "{sub}".',
       unknownCommandHint: 'Írja be a !ced help parancsot a parancsok listájához.',
       noTokensSelected: 'Nincs kiválasztva token. Először válassza ki a tokeneket a térképen.',
@@ -3932,7 +3491,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Ismeretlen fedélzeti nézet: „{view}”.',
       deckViewHint: 'Érvényes nézetek: minden, méretezés, pozicionálás, admin',
       unknownConfigKey: 'Ismeretlen konfigurációs kulcs: "{key}".',
-      configKeyHint: 'Érvényes kulcsok: hp-bar, ac-bar, clear-blood, nyelv',
+      configKeyHint: 'Érvényes beállítások: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Érvénytelen HP-sáv: "{value}".',
       invalidHpBarHint: 'Érvényes lehetőségek: {options}',
       invalidAcBar: 'Érvénytelen váltakozó áramú sáv: "{value}".',
@@ -3973,6 +3532,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'A nyelv beállítása a következőre: {locale}.',
     },
     labels: {
+      showReadyMessage: 'Kész üzenet megjelenítése betöltéskor',
       preset: 'Előre beállított',
       nearestPreset: 'Legközelebbi előre beállított',
       hp: 'HP',
@@ -4010,6 +3570,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Vér eltávolítása',
     },
     ui: {
+      menu: 'Menü',
+      settings: 'Beállítások',
+      hideReady: 'Elrejtés betöltéskor',
+      on: 'Be',
+      off: 'Ki',
+      showReadyMessageDesc:
+        'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+      languageSwitch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
       applyScalingButton: 'Méretezés alkalmazása a kiválasztottra',
       partyScaling: 'Party méretezés',
       customScaling: 'Egyedi méretezés',
@@ -4106,6 +3674,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Oldal visszaállítása, teljes visszaállítás vagy találkozás betöltése után: felajánlja a Blood and Honor vérének eltávolítását, mindig eltávolítja, vagy meghagyja.',
     },
+    ready: {
+      body: 'A Combat Encounter Director {version} készen áll.',
+      welcome:
+        'Köszönjük, hogy telepítetted a Combat Encounter Directort. Nyisd meg a Command Deck jegyzetet az összes vezérlőért, vagy írd be a gyorsmenühöz: {command}.',
+      hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+    },
     report: {
       summary: 'Összegzés',
       generated: 'Generált',
@@ -4126,7 +3700,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$a = {
     titles: {
-      scriptReady: 'Sceneggiatura pronta',
       scalingApplied: 'Ridimensionamento applicato',
       scalingPresetReady: 'Preimpostazione ridimensionamento pronta',
       hpUpdated: 'Ridimensionamento HP aggiornato',
@@ -4157,6 +3730,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Sangue rimosso',
     },
     errors: {
+      invalidOnOff: '«{value}» non è né on né off.',
+      invalidOnOffHint: 'Usa on o off, per esempio {command}.',
       unknownCommand: 'Comando sconosciuto: "{sub}".',
       unknownCommandHint: 'Digitare !ced help per un elenco di comandi.',
       noTokensSelected: 'Nessun token selezionato. Seleziona prima i token sulla mappa.',
@@ -4193,7 +3768,7 @@ const CombatEncounterDirectorMod = (() => {
       deckViewHint:
         'Visualizzazioni valide: tutto, ridimensionamento, posizionamento, amministrazione',
       unknownConfigKey: 'Chiave di configurazione sconosciuta: "{key}".',
-      configKeyHint: 'Chiavi valide: hp-bar, ac-bar, clear-blood, lingua',
+      configKeyHint: 'Impostazioni valide: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Barra HP non valida: "{value}".',
       invalidHpBarHint: 'Opzioni valide: {options}',
       invalidAcBar: 'Barra AC non valida: "{value}".',
@@ -4233,6 +3808,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Lingua impostata su {locale}.',
     },
     labels: {
+      showReadyMessage: 'Mostra il messaggio di pronto al caricamento',
       preset: 'Preimpostato',
       nearestPreset: 'Preimpostazione più vicina',
       hp: 'HP',
@@ -4270,6 +3846,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Rimuovi sangue',
     },
     ui: {
+      menu: 'Menu',
+      settings: 'Impostazioni',
+      hideReady: 'Nascondi al caricamento',
+      on: 'Attivo',
+      off: 'Disattivo',
+      showReadyMessageDesc:
+        "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
+      languageSwitch: 'Fai clic su un codice per passare a quella lingua.',
       applyScalingButton: 'Applica ridimensionamento a selezionato',
       partyScaling: 'Ridimensionamento del partito',
       customScaling: 'Ridimensionamento personalizzato',
@@ -4366,6 +3950,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Dopo il ripristino di una pagina, un ripristino completo o il caricamento di un incontro: proponi di rimuovere il sangue di Blood and Honor, rimuovilo sempre oppure lascialo.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} è pronto.',
+      welcome:
+        'Grazie per aver installato Combat Encounter Director. Apri la dispensa Command Deck per tutti i comandi, oppure digita {command} per il menu rapido.',
+      hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+    },
     report: {
       summary: 'Riepilogo',
       generated: 'Generato',
@@ -4386,7 +3976,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$9 = {
     titles: {
-      scriptReady: 'スクリプトの準備完了',
       scalingApplied: 'スケーリングが適用されました',
       scalingPresetReady: 'スケーリングプリセット対応',
       hpUpdated: 'HPスケーリングが更新されました',
@@ -4417,6 +4006,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: '血痕を消去しました',
     },
     errors: {
+      invalidOnOff: '「{value}」は on でも off でもありません。',
+      invalidOnOffHint: 'on または off を使ってください。例: {command}',
       unknownCommand: '不明なコマンド:「{sub}」。',
       unknownCommandHint: 'コマンドのリストを表示するには、「!ced help」と入力します。',
       noTokensSelected: 'トークンが選択されていません。まずマップ上のトークンを選択します。',
@@ -4451,7 +4042,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: '不明なデッキ ビュー: "{view}"。',
       deckViewHint: '有効なビュー: all、scaling、positioning、admin',
       unknownConfigKey: '不明な構成キー:「{key}」。',
-      configKeyHint: '有効なキー: hp-bar、ac-bar, clear-blood、言語',
+      configKeyHint: '有効な設定: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: '無効な HP バー:「{value}」。',
       invalidHpBarHint: '有効なオプション: {options}',
       invalidAcBar: '無効な AC バー:「{value}」。',
@@ -4489,6 +4080,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: '言語は {locale} に設定されました。',
     },
     labels: {
+      showReadyMessage: '読み込み時に準備完了メッセージを表示',
       preset: 'プリセット',
       nearestPreset: '最も近いプリセット',
       hp: 'HP',
@@ -4526,6 +4118,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: '血痕を消去',
     },
     ui: {
+      menu: 'メニュー',
+      settings: '設定',
+      hideReady: '読み込み時に隠す',
+      on: 'オン',
+      off: 'オフ',
+      showReadyMessageDesc:
+        'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
+      languageSwitch: 'コードをクリックするとその言語に切り替わります。',
       applyScalingButton: '選択したものにスケーリングを適用する',
       partyScaling: 'パーティーのスケーリング',
       customScaling: 'カスタムスケーリング',
@@ -4621,6 +4221,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'ページのリセット、全体のリセット、エンカウンターの読み込みの後: Blood and Honor の血痕を消去するか確認する、常に消去する、またはそのままにする。',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} の準備ができました。',
+      welcome:
+        'Combat Encounter Director をインストールしていただきありがとうございます。すべての操作は Command Deck ハンドアウトから行えます。クイックメニューは {command} と入力してください。',
+      hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
+    },
     report: {
       summary: 'まとめ',
       generated: '生成された',
@@ -4641,7 +4247,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$8 = {
     titles: {
-      scriptReady: '스크립트 준비',
       scalingApplied: '스케일링 적용',
       scalingPresetReady: '스케일링 프리셋 준비',
       hpUpdated: 'HP 스케일링 업데이트됨',
@@ -4672,6 +4277,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: '혈흔 제거됨',
     },
     errors: {
+      invalidOnOff: '"{value}"은(는) on 또는 off가 아닙니다.',
+      invalidOnOffHint: 'on 또는 off를 사용하세요. 예: {command}',
       unknownCommand: '알 수 없는 명령: "{sub}".',
       unknownCommandHint: '명령 목록을 보려면 !ced help를 입력하세요.',
       noTokensSelected: '선택된 토큰이 없습니다. 먼저 지도에서 토큰을 선택하세요.',
@@ -4706,7 +4313,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: '알 수 없는 데크 보기: "{view}".',
       deckViewHint: '유효한 보기: 모두, 크기 조정, 위치 지정, 관리',
       unknownConfigKey: '알 수 없는 구성 키: "{key}".',
-      configKeyHint: '유효한 키: hp-bar, ac-bar, clear-blood, 언어',
+      configKeyHint: '유효한 설정: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: '잘못된 HP 바: "{value}".',
       invalidHpBarHint: '유효한 옵션: {options}',
       invalidAcBar: '잘못된 AC 바: "{value}".',
@@ -4741,6 +4348,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: '언어가 {locale}로 설정되었습니다.',
     },
     labels: {
+      showReadyMessage: '불러올 때 준비 메시지 표시',
       preset: '프리셋',
       nearestPreset: '가장 가까운 사전 설정',
       hp: 'HP',
@@ -4778,6 +4386,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: '혈흔 제거',
     },
     ui: {
+      menu: '메뉴',
+      settings: '설정',
+      hideReady: '불러올 때 숨기기',
+      on: '켜짐',
+      off: '꺼짐',
+      showReadyMessageDesc:
+        'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
+      languageSwitch: '코드를 클릭하면 그 언어로 바뀝니다.',
       applyScalingButton: '선택 항목에 크기 조정 적용',
       partyScaling: '파티 규모 조정',
       customScaling: '맞춤형 스케일링',
@@ -4868,6 +4484,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         '페이지 초기화, 전체 초기화 또는 인카운터 불러오기 후: Blood and Honor의 혈흔 제거를 묻거나, 항상 제거하거나, 그대로 둡니다.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} 준비 완료.',
+      welcome:
+        'Combat Encounter Director를 설치해 주셔서 감사합니다. 모든 컨트롤은 Command Deck 핸드아웃에 있으며, 빠른 메뉴는 {command}를 입력하세요.',
+      hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
+    },
     report: {
       summary: '요약',
       generated: '생성됨',
@@ -4888,7 +4510,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$7 = {
     titles: {
-      scriptReady: 'Skrypt gotowy',
       scalingApplied: 'Zastosowano skalowanie',
       scalingPresetReady: 'Gotowe ustawienie wstępne skalowania',
       hpUpdated: 'Zaktualizowano skalowanie HP',
@@ -4919,6 +4540,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Krew usunięta',
     },
     errors: {
+      invalidOnOff: '„{value}” to ani on, ani off.',
+      invalidOnOffHint: 'Użyj on lub off, na przykład {command}.',
       unknownCommand: 'Nieznane polecenie: „{sub}”.',
       unknownCommandHint: 'Wpisz !ced help, aby wyświetlić listę poleceń.',
       noTokensSelected: 'Nie wybrano tokenów. Najpierw wybierz żetony na mapie.',
@@ -4953,7 +4576,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Nieznany widok talii: „{view}”.',
       deckViewHint: 'Prawidłowe widoki: wszystkie, skalowanie, pozycjonowanie, admin',
       unknownConfigKey: 'Nieznany klucz konfiguracyjny: „{key}”.',
-      configKeyHint: 'Prawidłowe klawisze: hp-bar, ac-bar, clear-blood, język',
+      configKeyHint: 'Prawidłowe ustawienia: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Nieprawidłowy pasek HP: „{value}”.',
       invalidHpBarHint: 'Prawidłowe opcje: {options}',
       invalidAcBar: 'Nieprawidłowy pasek AC: „{value}”.',
@@ -4992,6 +4615,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Język ustawiony na {locale}.',
     },
     labels: {
+      showReadyMessage: 'Pokazuj komunikat gotowości przy wczytaniu',
       preset: 'Wstępnie ustawione',
       nearestPreset: 'Najbliższe ustawienie wstępne',
       hp: 'HP',
@@ -5029,6 +4653,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Usuń krew',
     },
     ui: {
+      menu: 'Menu',
+      settings: 'Ustawienia',
+      hideReady: 'Ukryj przy wczytaniu',
+      on: 'Wł.',
+      off: 'Wył.',
+      showReadyMessageDesc:
+        'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
+      languageSwitch: 'Kliknij kod, aby przełączyć na ten język.',
       applyScalingButton: 'Zastosuj skalowanie do wybranych',
       partyScaling: 'Skalowanie imprezy',
       customScaling: 'Skalowanie niestandardowe',
@@ -5124,6 +4756,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Po zresetowaniu strony, pełnym resecie lub wczytaniu starcia: zaproponuj usunięcie krwi z Blood and Honor, zawsze ją usuwaj albo zostaw.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} jest gotowy.',
+      welcome:
+        'Dziękujemy za zainstalowanie Combat Encounter Director. Otwórz notatkę Command Deck, aby mieć wszystkie przyciski, lub wpisz {command}, aby otworzyć szybkie menu.',
+      hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
+    },
     report: {
       summary: 'Streszczenie',
       generated: 'Wygenerowano',
@@ -5144,7 +4782,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$6 = {
     titles: {
-      scriptReady: 'Script pronto',
       scalingApplied: 'Dimensionamento aplicado',
       scalingPresetReady: 'Dimensionamento predefinido pronto',
       hpUpdated: 'Dimensionamento HP atualizado',
@@ -5175,6 +4812,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Sangue removido',
     },
     errors: {
+      invalidOnOff: '"{value}" não é on nem off.',
+      invalidOnOffHint: 'Use on ou off, por exemplo {command}.',
       unknownCommand: 'Comando desconhecido: "{sub}".',
       unknownCommandHint: 'Digite !ced help para obter uma lista de comandos.',
       noTokensSelected: 'Nenhum token selecionado. Selecione primeiro os tokens no mapa.',
@@ -5209,7 +4848,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Visualização de baralho desconhecida: "{view}".',
       deckViewHint: 'Visualizações válidas: todas, escala, posicionamento, administrador',
       unknownConfigKey: 'Chave de configuração desconhecida: "{key}".',
-      configKeyHint: 'Chaves válidas: hp-bar, ac-bar, clear-blood, idioma',
+      configKeyHint: 'Definições válidas: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Barra de HP inválida: "{value}".',
       invalidHpBarHint: 'Opções válidas: {options}',
       invalidAcBar: 'Barra AC inválida: "{value}".',
@@ -5248,6 +4887,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Idioma definido como {locale}.',
     },
     labels: {
+      showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
       preset: 'Predefinido',
       nearestPreset: 'Predefinição mais próxima',
       hp: 'HP',
@@ -5285,6 +4925,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Remover sangue',
     },
     ui: {
+      menu: 'Menu',
+      settings: 'Definições',
+      hideReady: 'Ocultar ao carregar',
+      on: 'Ligado',
+      off: 'Desligado',
+      showReadyMessageDesc:
+        'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+      languageSwitch: 'Clique num código para mudar para esse idioma.',
       applyScalingButton: 'Aplicar escala ao selecionado',
       partyScaling: 'Dimensionamento de festas',
       customScaling: 'Dimensionamento personalizado',
@@ -5381,6 +5029,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Depois de repor uma página, repor tudo ou carregar um encontro: propor a remoção do sangue do Blood and Honor, removê-lo sempre ou deixá-lo.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} está pronto.',
+      welcome:
+        'Obrigado por instalar o Combat Encounter Director. Abra o folheto Command Deck para todos os controlos, ou escreva {command} para o menu rápido.',
+      hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
+    },
     report: {
       summary: 'Resumo',
       generated: 'Gerado',
@@ -5401,7 +5055,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$5 = {
     titles: {
-      scriptReady: 'Script pronto',
       scalingApplied: 'Dimensionamento aplicado',
       scalingPresetReady: 'Dimensionamento predefinido pronto',
       hpUpdated: 'Dimensionamento HP atualizado',
@@ -5432,6 +5085,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Sangue removido',
     },
     errors: {
+      invalidOnOff: '"{value}" não é on nem off.',
+      invalidOnOffHint: 'Use on ou off, por exemplo {command}.',
       unknownCommand: 'Comando desconhecido: "{sub}".',
       unknownCommandHint: 'Digite !ced help para obter uma lista de comandos.',
       noTokensSelected: 'Nenhum token selecionado. Selecione os tokens no mapa primeiro.',
@@ -5466,7 +5121,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Visualização de deck desconhecida: "{view}".',
       deckViewHint: 'Visualizações válidas: todas, escala, posicionamento, administrador',
       unknownConfigKey: 'Chave de configuração desconhecida: "{key}".',
-      configKeyHint: 'Chaves válidas: hp-bar, ac-bar, clear-blood, idioma',
+      configKeyHint: 'Configurações válidas: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Barra de HP inválida: "{value}".',
       invalidHpBarHint: 'Opções válidas: {options}',
       invalidAcBar: 'Barra AC inválida: "{value}".',
@@ -5505,6 +5160,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Idioma definido como {locale}.',
     },
     labels: {
+      showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
       preset: 'Predefinido',
       nearestPreset: 'Predefinição mais próxima',
       hp: 'HP',
@@ -5542,6 +5198,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Remover sangue',
     },
     ui: {
+      menu: 'Menu',
+      settings: 'Configurações',
+      hideReady: 'Ocultar ao carregar',
+      on: 'Ligado',
+      off: 'Desligado',
+      showReadyMessageDesc:
+        'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
+      languageSwitch: 'Clique em um código para mudar para esse idioma.',
       applyScalingButton: 'Aplicar escala ao selecionado',
       partyScaling: 'Dimensionamento de festa',
       customScaling: 'Dimensionamento personalizado',
@@ -5637,6 +5301,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Após redefinir uma página, redefinir tudo ou carregar um encontro: oferecer a remoção do sangue do Blood and Honor, removê-lo sempre ou deixá-lo.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} está pronto.',
+      welcome:
+        'Obrigado por instalar o Combat Encounter Director. Abra o folheto Command Deck para todos os controles, ou digite {command} para o menu rápido.',
+      hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
+    },
     report: {
       summary: 'Resumo',
       generated: 'Gerado',
@@ -5657,7 +5327,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$4 = {
     titles: {
-      scriptReady: 'Сценарий готов',
       scalingApplied: 'Применено масштабирование',
       scalingPresetReady: 'Предустановка масштабирования готова',
       hpUpdated: 'Обновление масштабирования HP',
@@ -5688,6 +5357,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Кровь убрана',
     },
     errors: {
+      invalidOnOff: '«{value}» — это не on и не off.',
+      invalidOnOffHint: 'Используйте on или off, например {command}.',
       unknownCommand: 'Неизвестная команда: «{sub}».',
       unknownCommandHint: 'Введите !ced help для получения списка команд.',
       noTokensSelected: 'Токены не выбраны. Сначала выберите жетоны на карте.',
@@ -5723,7 +5394,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Неизвестный вид колоды: «{view}».',
       deckViewHint: 'Допустимые виды: все, масштабирование, позиционирование, администрирование.',
       unknownConfigKey: 'Неизвестный ключ конфигурации: «{key}».',
-      configKeyHint: 'Действительные ключи: hp-bar, ac-bar, clear-blood, язык.',
+      configKeyHint: 'Допустимые настройки: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Неверная полоска HP: «{value}».',
       invalidHpBarHint: 'Допустимые параметры: {options}.',
       invalidAcBar: 'Неверная полоса переменного тока: «{value}».',
@@ -5761,6 +5432,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Язык установлен на {locale}.',
     },
     labels: {
+      showReadyMessage: 'Показывать сообщение о готовности при загрузке',
       preset: 'Предустановка',
       nearestPreset: 'Ближайшая предустановка',
       hp: 'HP',
@@ -5798,6 +5470,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Убрать кровь',
     },
     ui: {
+      menu: 'Меню',
+      settings: 'Настройки',
+      hideReady: 'Скрыть при загрузке',
+      on: 'Вкл.',
+      off: 'Выкл.',
+      showReadyMessageDesc:
+        'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
+      languageSwitch: 'Нажмите на код, чтобы переключиться на этот язык.',
       applyScalingButton: 'Применить масштабирование к выбранному',
       partyScaling: 'Масштабирование партии',
       customScaling: 'Пользовательское масштабирование',
@@ -5894,6 +5574,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'После сброса страницы, полного сброса или загрузки столкновения: предложить убрать кровь Blood and Honor, всегда убирать её или оставить.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} готов.',
+      welcome:
+        'Спасибо за установку Combat Encounter Director. Откройте раздаточный материал Command Deck для всех элементов управления или введите {command} для быстрого меню.',
+      hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
+    },
     report: {
       summary: 'Краткое содержание',
       generated: 'Сгенерировано',
@@ -5914,7 +5600,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$3 = {
     titles: {
-      scriptReady: 'Guión listo',
       scalingApplied: 'Escala aplicada',
       scalingPresetReady: 'Escala preestablecida lista',
       hpUpdated: 'Escalado de HP actualizado',
@@ -5945,6 +5630,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Sangre eliminada',
     },
     errors: {
+      invalidOnOff: '«{value}» no es on ni off.',
+      invalidOnOffHint: 'Usa on u off, por ejemplo {command}.',
       unknownCommand: 'Comando desconocido: "{sub}".',
       unknownCommandHint: 'Escriba !ced help para obtener una lista de comandos.',
       noTokensSelected: 'No hay tokens seleccionados. Primero selecciona fichas en el mapa.',
@@ -5980,7 +5667,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Vista de plataforma desconocida: "{view}".',
       deckViewHint: 'Vistas válidas: todas, escalado, posicionamiento, administración',
       unknownConfigKey: 'Clave de configuración desconocida: "{key}".',
-      configKeyHint: 'Teclas válidas: hp-bar, ac-bar, clear-blood, idioma',
+      configKeyHint: 'Ajustes válidos: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Barra de HP no válida: "{value}".',
       invalidHpBarHint: 'Opciones válidas: {options}',
       invalidAcBar: 'Barra de CA no válida: "{value}".',
@@ -6019,6 +5706,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Idioma establecido en {locale}.',
     },
     labels: {
+      showReadyMessage: 'Mostrar el mensaje de listo al cargar',
       preset: 'Programar',
       nearestPreset: 'Preajuste más cercano',
       hp: 'caballos de fuerza',
@@ -6056,6 +5744,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Eliminar sangre',
     },
     ui: {
+      menu: 'Menú',
+      settings: 'Ajustes',
+      hideReady: 'Ocultar al cargar',
+      on: 'Activado',
+      off: 'Desactivado',
+      showReadyMessageDesc:
+        'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
+      languageSwitch: 'Haz clic en un código para cambiar a ese idioma.',
       applyScalingButton: 'Aplicar escala a lo seleccionado',
       partyScaling: 'Escalamiento del partido',
       customScaling: 'Escala personalizada',
@@ -6152,6 +5848,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Tras reiniciar una página, reiniciar todo o cargar un encuentro: ofrecer eliminar la sangre de Blood and Honor, eliminarla siempre o dejarla.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} está listo.',
+      welcome:
+        'Gracias por instalar Combat Encounter Director. Abre el documento Command Deck para todos los controles, o escribe {command} para el menú rápido.',
+      hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
+    },
     report: {
       summary: 'Resumen',
       generated: 'Generado',
@@ -6172,7 +5874,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$2 = {
     titles: {
-      scriptReady: 'Manus redo',
       scalingApplied: 'Skalning tillämpad',
       scalingPresetReady: 'Skalningsförinställning redo',
       hpUpdated: 'HP Scaling uppdaterad',
@@ -6203,6 +5904,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Blod borttaget',
     },
     errors: {
+      invalidOnOff: '"{value}" är varken on eller off.',
+      invalidOnOffHint: 'Använd on eller off, till exempel {command}.',
       unknownCommand: 'Okänt kommando: "{sub}".',
       unknownCommandHint: 'Skriv !ced help för en lista med kommandon.',
       noTokensSelected: 'Inga tokens har valts. Välj tokens på kartan först.',
@@ -6237,7 +5940,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Okänd däckvy: "{view}".',
       deckViewHint: 'Giltiga vyer: alla, skalning, positionering, admin',
       unknownConfigKey: 'Okänd konfigurationsnyckel: "{key}".',
-      configKeyHint: 'Giltiga nycklar: hp-bar, ac-bar, clear-blood, språk',
+      configKeyHint: 'Giltiga inställningar: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Ogiltig HP-stapel: "{value}".',
       invalidHpBarHint: 'Giltiga alternativ: {options}',
       invalidAcBar: 'Ogiltig AC-stapel: "{value}".',
@@ -6275,6 +5978,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Språket är inställt på {locale}.',
     },
     labels: {
+      showReadyMessage: 'Visa klar-meddelandet vid laddning',
       preset: 'Förinställa',
       nearestPreset: 'Närmaste förinställning',
       hp: 'HP',
@@ -6312,6 +6016,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Ta bort blod',
     },
     ui: {
+      menu: 'Meny',
+      settings: 'Inställningar',
+      hideReady: 'Dölj vid laddning',
+      on: 'På',
+      off: 'Av',
+      showReadyMessageDesc:
+        'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
+      languageSwitch: 'Klicka på en kod för att byta till det språket.',
       applyScalingButton: 'Tillämpa skalning på valda',
       partyScaling: 'Party Skalning',
       customScaling: 'Anpassad skalning',
@@ -6406,6 +6118,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Efter att en sida återställts, allt återställts eller ett möte lästs in: erbjud att ta bort blodet från Blood and Honor, ta alltid bort det eller låt det vara.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} är redo.',
+      welcome:
+        'Tack för att du installerade Combat Encounter Director. Öppna utdelningen Command Deck för alla kontroller, eller skriv {command} för snabbmenyn.',
+      hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+    },
     report: {
       summary: 'Sammanfattning',
       generated: 'Genererad',
@@ -6426,7 +6144,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION$1 = {
     titles: {
-      scriptReady: 'Senaryo Hazır',
       scalingApplied: 'Ölçeklendirme Uygulandı',
       scalingPresetReady: 'Ölçeklendirme Ön Ayarı Hazır',
       hpUpdated: 'HP Ölçeklendirme Güncellendi',
@@ -6457,6 +6174,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Kan temizlendi',
     },
     errors: {
+      invalidOnOff: '"{value}" on ya da off değil.',
+      invalidOnOffHint: 'on veya off kullanın, örneğin {command}.',
       unknownCommand: 'Bilinmeyen komut: "{sub}".',
       unknownCommandHint: 'Komutların listesi için !ced help yazın.',
       noTokensSelected: 'Hiçbir jeton seçilmedi. Önce haritada jetonları seçin.',
@@ -6492,7 +6211,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Bilinmeyen güverte görünümü: "{view}".',
       deckViewHint: 'Geçerli görünümler: tümü, ölçeklendirme, konumlandırma, yönetici',
       unknownConfigKey: 'Bilinmeyen yapılandırma anahtarı: "{key}".',
-      configKeyHint: 'Geçerli tuşlar: hp-bar, ac-bar, clear-blood, dil',
+      configKeyHint: 'Geçerli ayarlar: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Geçersiz HP çubuğu: "{value}".',
       invalidHpBarHint: 'Geçerli seçenekler: {options}',
       invalidAcBar: 'Geçersiz AC çubuğu: "{value}".',
@@ -6531,6 +6250,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Dil {locale} olarak ayarlandı.',
     },
     labels: {
+      showReadyMessage: 'Yüklemede hazır mesajını göster',
       preset: 'Ön ayar',
       nearestPreset: 'En yakın ön ayar',
       hp: 'HP',
@@ -6568,6 +6288,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Kanı temizle',
     },
     ui: {
+      menu: 'Menü',
+      settings: 'Ayarlar',
+      hideReady: 'Yüklemede gizle',
+      on: 'Açık',
+      off: 'Kapalı',
+      showReadyMessageDesc:
+        "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
+      languageSwitch: 'O dile geçmek için bir koda tıklayın.',
       applyScalingButton: 'Seçilenlere Ölçeklendirme Uygula',
       partyScaling: 'Parti Ölçeklendirmesi',
       customScaling: 'Özel Ölçeklendirme',
@@ -6664,6 +6392,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBloodDesc:
         'Sayfa sıfırlama, tam sıfırlama veya karşılaşma yüklemeden sonra: Blood and Honor kanını temizlemeyi öner, her zaman temizle veya olduğu gibi bırak.',
     },
+    ready: {
+      body: 'Combat Encounter Director {version} hazır.',
+      welcome:
+        "Combat Encounter Director'ı yüklediğiniz için teşekkürler. Tüm denetimler için Command Deck notunu açın veya hızlı menü için {command} yazın.",
+      hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+    },
     report: {
       summary: 'Özet',
       generated: 'Oluşturuldu',
@@ -6684,7 +6418,6 @@ const CombatEncounterDirectorMod = (() => {
 
   const TRANSLATION = {
     titles: {
-      scriptReady: 'Сценарій готовий',
       scalingApplied: 'Застосовано масштабування',
       scalingPresetReady: 'Попереднє налаштування масштабування готове',
       hpUpdated: 'Оновлено масштабування HP',
@@ -6715,6 +6448,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodCleared: 'Кров прибрано',
     },
     errors: {
+      invalidOnOff: '«{value}» — це не on і не off.',
+      invalidOnOffHint: 'Використовуйте on або off, наприклад {command}.',
       unknownCommand: 'Невідома команда: "{sub}".',
       unknownCommandHint: 'Введіть !ced help, щоб отримати список команд.',
       noTokensSelected: 'Токенів не вибрано. Спочатку виберіть жетони на карті.',
@@ -6750,7 +6485,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownDeckView: 'Невідомий вигляд колоди: "{view}".',
       deckViewHint: 'Дійсні перегляди: усі, масштабування, позиціонування, адмін',
       unknownConfigKey: 'Невідомий ключ конфігурації: "{key}".',
-      configKeyHint: 'Дійсні ключі: hp-bar, ac-bar, clear-blood, language',
+      configKeyHint: 'Дійсні налаштування: hp-bar, ac-bar, clear-blood, language, ready-message',
       invalidHpBar: 'Недійсна панель HP: "{value}".',
       invalidHpBarHint: 'Дійсні варіанти: {options}',
       invalidAcBar: 'Недійсна панель AC: "{value}".',
@@ -6787,6 +6522,7 @@ const CombatEncounterDirectorMod = (() => {
       langSet: 'Вибрано мову {locale}.',
     },
     labels: {
+      showReadyMessage: 'Показувати повідомлення про готовність під час завантаження',
       preset: 'Попереднє налаштування',
       nearestPreset: 'Найближчий пресет',
       hp: 'HP',
@@ -6824,6 +6560,14 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood: 'Прибрати кров',
     },
     ui: {
+      menu: 'Меню',
+      settings: 'Налаштування',
+      hideReady: 'Сховати під час завантаження',
+      on: 'Увімк.',
+      off: 'Вимк.',
+      showReadyMessageDesc:
+        'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Налаштування.',
+      languageSwitch: 'Натисніть код, щоб перейти на цю мову.',
       applyScalingButton: 'Застосувати масштабування до вибраного',
       partyScaling: 'Масштабування партії',
       customScaling: 'Спеціальне масштабування',
@@ -6918,6 +6662,12 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood_off: 'Ніколи',
       clearBloodDesc:
         'Після скидання сторінки, повного скидання або завантаження сутички: запропонувати прибрати кров Blood and Honor, завжди прибирати її або залишити.',
+    },
+    ready: {
+      body: 'Combat Encounter Director {version} готовий.',
+      welcome:
+        'Дякуємо, що встановили Combat Encounter Director. Відкрийте роздатковий матеріал Command Deck для всіх елементів керування або введіть {command} для швидкого меню.',
+      hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
     },
     report: {
       summary: 'Резюме',
@@ -7287,6 +7037,350 @@ const CombatEncounterDirectorMod = (() => {
   }
 
   /**
+   * Returns true when the value is a non-null plain object.
+   *
+   * @param {*} value Value to test.
+   * @returns {boolean} True when value is a plain object.
+   */
+  function isRecord(value) {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+  }
+
+  /**
+   * Coerces a Roll20 attribute value to a string.
+   *
+   * @param {*} value Raw Roll20 value.
+   * @returns {string} String representation.
+   */
+  function toText(value) {
+    if (value === undefined || value === null) {
+      return '';
+    }
+    return String(value);
+  }
+
+  /**
+   * Escapes HTML special characters to prevent XSS in chat/handout output.
+   *
+   * @param {string} text Raw text.
+   * @returns {string} Escaped text.
+   */
+  function escapeHtml(text) {
+    return String(text)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
+  }
+
+  /**
+   * Returns a Roll20 Graphic token object by ID, or null when not found.
+   *
+   * @param {string} tokenId Roll20 graphic ID.
+   * @returns {Graphic|null} Token object or null.
+   */
+  function getGraphicToken(tokenId) {
+    if (!tokenId) {
+      return null;
+    }
+    return getObj('graphic', tokenId) || null;
+  }
+
+  /**
+   * Returns the display name of a token, falling back to 'Unknown Token'.
+   *
+   * @param {Graphic} token Roll20 Graphic object.
+   * @returns {string} Token name.
+   */
+  function getTokenName(token) {
+    return toText(token?.get('name')) || 'Unknown Token';
+  }
+
+  /**
+   * Returns all GM player IDs currently in the campaign.
+   *
+   * @returns {string[]} Array of GM player IDs.
+   */
+  function getGmPlayerIds() {
+    return findObjs({ type: 'player' })
+      .filter((player) => playerIsGM(player.id))
+      .map((player) => player.id);
+  }
+
+  /**
+   * Safely reads a Roll20 token bar value, distinguishing blank/absent from zero.
+   *
+   * Roll20 returns an empty string ("") when a bar has never been set. This is
+   * fundamentally different from a bar explicitly set to 0. Writing any value
+   * (including 0) to a previously-blank bar activates it and makes it visible in
+   * the token HUD — so callers must check `valid` before writing.
+   *
+   * @param {*} raw Raw bar value from token.get().
+   * @returns {{ valid: boolean, value: number }}
+   *   valid = false → bar is blank or unparseable; do NOT write to the bar.
+   *   valid = true  → bar has an explicit numeric value (may be 0).
+   */
+  function readBarSafe(raw) {
+    const s = toText(raw).trim();
+    if (s === '') {
+      return { valid: false, value: 0 };
+    }
+    const n = Number.parseInt(s, 10);
+    return Number.isFinite(n) ? { valid: true, value: n } : { valid: false, value: 0 };
+  }
+
+  /**
+   * Strictly parses an integer from a string, rejecting partial matches like "150abc" or "6players".
+   * Only strings that consist entirely of an optional sign followed by digits are accepted.
+   *
+   * @param {*} raw Raw value to parse.
+   * @returns {number} Parsed integer, or NaN when the input is not a strict integer string.
+   */
+  function parseStrictInt(raw) {
+    const s = String(raw === undefined || raw === null ? '' : raw).trim();
+    if (!/^[+-]?\d+$/.test(s)) {
+      return Number.NaN;
+    }
+    return Number.parseInt(s, 10);
+  }
+
+  /**
+   * Rounds a number to the nearest integer, with a minimum of 1.
+   *
+   * @param {number} value Value to round.
+   * @returns {number} Rounded value, at least 1.
+   */
+  function roundAtLeastOne(value) {
+    return Math.max(1, Math.round(value));
+  }
+
+  /**
+   * Returns the page ID for a given token.
+   *
+   * @param {Graphic} token Roll20 Graphic object.
+   * @returns {string} Page ID.
+   */
+  function getTokenPageId(token) {
+    return toText(token?.get('_pageid'));
+  }
+
+  /**
+   * Returns the current page ID viewed by a specific player.
+   * Falls back to the first GM's page when no player ID is supplied.
+   *
+   * Use this instead of getCurrentPageId() when the calling command has access
+   * to the GM's player ID — it avoids targeting the wrong page in multi-GM games.
+   *
+   * @param {string} [playerId] Roll20 player ID.
+   * @returns {string} Current page ID.
+   */
+  function getPlayerPageId(playerId) {
+    if (playerId) {
+      const player = getObj('player', playerId);
+      if (player) {
+        return toText(player.get('lastpage')) || toText(Campaign().get('playerpageid'));
+      }
+    }
+    return getCurrentPageId();
+  }
+
+  /**
+   * Returns the current page ID viewed by the GM.
+   * Prefer getPlayerPageId(playerId) when a player ID is available.
+   *
+   * @returns {string} Current page ID.
+   */
+  function getCurrentPageId() {
+    const player = findObjs({ type: 'player' }).find((p) => playerIsGM(p.id));
+    if (!player) {
+      return '';
+    }
+    return toText(player.get('lastpage')) || toText(Campaign().get('playerpageid'));
+  }
+
+  /**
+   * Returns all graphic tokens on the given page (all layers).
+   *
+   * @param {string} pageId Roll20 page ID.
+   * @returns {Graphic[]} Token objects.
+   */
+  function getTokensOnPage(pageId) {
+    if (!pageId) {
+      return [];
+    }
+    return findObjs({ type: 'graphic', _pageid: pageId, subtype: 'token' });
+  }
+
+  // Where Roll20 keeps uploaded images, and the size word in an image's file name.
+  const IMAGES_PATH = '/images/';
+  const IMAGE_SIZE_RE = /(thumb|med|original|max)\./;
+
+  /**
+   * Converts a Roll20 image URL to the thumb-sized format required by createObj.
+   *
+   * Roll20's API rejects imgsrc values that are not thumb-sized URLs from the
+   * user's library. token.get('imgsrc') often returns a 'med' or 'max' variant;
+   * this converts it to 'thumb' so createObj accepts it.
+   *
+   * If the URL does not match the expected Roll20 image path pattern, the
+   * original string is returned unchanged.
+   *
+   * @param {string} imgsrc Raw imgsrc value from token.get('imgsrc').
+   * @returns {string} Thumb-format URL, or the original string when not matched.
+   */
+  function getCleanImgsrc(imgsrc) {
+    if (!imgsrc) {
+      return '';
+    }
+    // Found with indexOf rather than one large regular expression, so a long
+    // address cannot make the match slow.
+    const queryAt = imgsrc.indexOf('?');
+    const base = queryAt === -1 ? imgsrc : imgsrc.slice(0, queryAt);
+    const query = queryAt === -1 ? '' : imgsrc.slice(queryAt);
+    const imagesAt = base.lastIndexOf(IMAGES_PATH);
+    if (imagesAt === -1) {
+      return imgsrc;
+    }
+    const from = imagesAt + IMAGES_PATH.length;
+    const size = IMAGE_SIZE_RE.exec(base.slice(from));
+    if (!size) {
+      return imgsrc;
+    }
+    const at = from + size.index;
+    return base.slice(0, at) + 'thumb' + base.slice(at + size[1].length) + query;
+  }
+
+  /**
+   * Returns the text inside the first pair of brackets that holds something,
+   * as in "12:00:00 GMT+0000 (Coordinated Universal Time)".
+   *
+   * @param {string} text Text to search.
+   * @returns {string} The bracketed text, or an empty string.
+   */
+  function parenthesised(text) {
+    let open = text.indexOf('(');
+    while (open !== -1) {
+      const close = text.indexOf(')', open + 1);
+      if (close === -1) {
+        return '';
+      }
+      if (close > open + 1) {
+        return text.slice(open + 1, close);
+      }
+      open = text.indexOf('(', close + 1);
+    }
+    return '';
+  }
+
+  /**
+   * Formats a timestamp as "DD MMM YYYY, HH:MM:SS TZ".
+   *
+   * The timezone abbreviation is resolved via Intl.DateTimeFormat (e.g. "BST",
+   * "EST", "UTC"). If Intl is unavailable the abbreviated name is derived from
+   * the parenthesised full name in toTimeString() by taking the first letter of
+   * each word (e.g. "British Summer Time" → "BST"). Note: the time reflects the
+   * Roll20 server's local timezone, not the GM's browser timezone.
+   *
+   * @param {number} timestamp Unix timestamp in milliseconds.
+   * @returns {string} Formatted date-time string, or 'Never' for falsy input.
+   */
+  function formatTimestamp(timestamp) {
+    if (!timestamp) {
+      return 'Never';
+    }
+
+    const d = new Date(timestamp);
+    const MONTHS = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = MONTHS[d.getMonth()];
+    const year = d.getFullYear();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const ss = String(d.getSeconds()).padStart(2, '0');
+
+    // Resolve timezone abbreviation.
+    // Prefer Intl.DateTimeFormat which returns named abbreviations (BST, EST…).
+    // Fall back to parsing the parenthesised name in toTimeString().
+    let tz = 'UTC';
+    if (typeof Intl !== 'undefined' && typeof Intl.DateTimeFormat === 'function') {
+      const parts = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(d);
+      const tzPart = parts.find((p) => p.type === 'timeZoneName');
+      if (tzPart) {
+        tz = tzPart.value;
+      }
+    }
+
+    if (tz === 'UTC') {
+      const name = parenthesised(d.toTimeString());
+      if (name) {
+        tz = name
+          .split(' ')
+          .filter(Boolean)
+          .map((w) => w[0])
+          .join('')
+          .toUpperCase();
+      }
+    }
+
+    return `${day} ${month} ${year}, ${hh}:${mm}:${ss} ${tz}`;
+  }
+
+  /**
+   * Converts a percentage modifier to a display string.
+   *
+   * @param {number} pct Percentage value (100 = no change).
+   * @returns {string} e.g. '150%', '100% (base)'
+   */
+  function formatPct(pct) {
+    if (pct === 100) {
+      return '100% (base)';
+    }
+    return `${pct}%`;
+  }
+
+  /**
+   * Converts a flat modifier to a signed display string.
+   *
+   * @param {number} mod Modifier value.
+   * @returns {string} e.g. '+2', '0', '-1'
+   */
+  function formatMod(mod) {
+    if (mod === 0) {
+      return '0';
+    }
+    return mod > 0 ? `+${mod}` : String(mod);
+  }
+
+  /**
+   * Gives a handout the Combat Encounter Director journal icon unless it already has it. Roll20
+   * stores the icon as `.../max.webp?<number>`, so it is matched on its path.
+   *
+   * @param {object|null} handout Handout.
+   * @returns {object|null} The same handout.
+   */
+  function ensureHandoutIcon(handout) {
+    if (handout && !String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
+      handout.set('avatar', HANDOUT_ICON);
+    }
+    return handout;
+  }
+
+  /**
    * Creates a fresh default deck state object.
    *
    * @returns {object} Default deck state.
@@ -7319,6 +7413,8 @@ const CombatEncounterDirectorMod = (() => {
       acBar: DEFAULT_AC_BAR,
       clearBlood: DEFAULT_CLEAR_BLOOD,
       language: DEFAULT_LOCALE$1,
+      // Off by default (house style): the GM sees the welcome card once, at install.
+      showReadyMessage: false,
     };
   }
 
@@ -7333,6 +7429,13 @@ const CombatEncounterDirectorMod = (() => {
     }
 
     const s = state[STATE_KEY];
+    // A game that already has settings was set up by an earlier version, so it
+    // gets no welcome card on upgrade.
+    const upgrading = isRecord(s.config);
+
+    if (!isRecord(s.notices)) {
+      s.notices = { installed: upgrading };
+    }
 
     if (isRecord(s.config)) {
       s.config = mergeConfig(s.config);
@@ -7399,7 +7502,30 @@ const CombatEncounterDirectorMod = (() => {
       acBar: VALID_AC_BARS.includes(c.acBar) ? c.acBar : defaults.acBar,
       clearBlood: VALID_CLEAR_BLOOD.includes(c.clearBlood) ? c.clearBlood : defaults.clearBlood,
       language: normalizeLocale(c.language) || defaults.language,
+      showReadyMessage:
+        typeof c.showReadyMessage === 'boolean' ? c.showReadyMessage : defaults.showReadyMessage,
     };
+  }
+
+  /**
+   * Reads an on/off value: a boolean, or text such as 'on', 'true' or 'yes'.
+   * Roll20 sends an unticked One-Click checkbox as an empty string, which is off.
+   *
+   * @param {*} raw Value to read.
+   * @returns {boolean|null} The value, or null when it is not on or off.
+   */
+  function parseOnOff(raw) {
+    if (typeof raw === 'boolean') {
+      return raw;
+    }
+    const text = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+    if (['on', 'true', 'yes', '1'].includes(text)) {
+      return true;
+    }
+    if (['off', 'false', 'no', '0', ''].includes(text)) {
+      return false;
+    }
+    return null;
   }
 
   /**
@@ -7423,8 +7549,44 @@ const CombatEncounterDirectorMod = (() => {
     return s.config;
   }
 
+  // The One-Click options in script.json.
+  const USEROPTION_KEYS = ['hpBar', 'acBar', 'clearBlood', 'language', 'showReadyMessage'];
+
+  /**
+   * Turns the One-Click useroptions into config updates, skipping values that
+   * are not valid.
+   *
+   * @param {object} options Useroptions, by name.
+   * @returns {object} Config updates.
+   */
+  function useroptionUpdates(options) {
+    const updates = {};
+    if (VALID_HP_BARS.includes(options.hpBar)) {
+      updates.hpBar = options.hpBar;
+    }
+    if (VALID_AC_BARS.includes(options.acBar)) {
+      updates.acBar = options.acBar;
+    }
+    if (VALID_CLEAR_BLOOD.includes(options.clearBlood)) {
+      updates.clearBlood = options.clearBlood;
+    }
+    const lang = normalizeLocale(options.language);
+    if (lang) {
+      updates.language = lang;
+    }
+    if ('showReadyMessage' in options) {
+      const on = parseOnOff(options.showReadyMessage);
+      if (on !== null) {
+        updates.showReadyMessage = on;
+      }
+    }
+    return updates;
+  }
+
   /**
    * Imports Roll20 One-Click useroptions into persisted config when available.
+   * Only an option whose One-Click value changed since it was last applied is
+   * applied, so a setting the GM changed in chat is not undone at every restart.
    *
    * @returns {object} The saved configuration.
    */
@@ -7443,23 +7605,18 @@ const CombatEncounterDirectorMod = (() => {
     }
 
     const options = isRecord(branch.useroptions) ? branch.useroptions : branch;
-    const updates = {};
+    const s = ensureState();
+    const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
+    const changed = {};
+    for (const [key, value] of Object.entries(options)) {
+      if (USEROPTION_KEYS.includes(key) && value !== applied[key]) {
+        changed[key] = value;
+        applied[key] = value;
+      }
+    }
+    s.notices.useroptions = applied;
 
-    if (VALID_HP_BARS.includes(options.hpBar)) {
-      updates.hpBar = options.hpBar;
-    }
-    if (VALID_AC_BARS.includes(options.acBar)) {
-      updates.acBar = options.acBar;
-    }
-    if (VALID_CLEAR_BLOOD.includes(options.clearBlood)) {
-      updates.clearBlood = options.clearBlood;
-    }
-    const lang = normalizeLocale(options.language);
-    if (lang) {
-      updates.language = lang;
-    }
-
-    return setConfig(updates);
+    return setConfig(useroptionUpdates(changed));
   }
 
   /**
@@ -8103,6 +8260,340 @@ const CombatEncounterDirectorMod = (() => {
     }
 
     return { applied, preset };
+  }
+
+  const CHAT_CARD_STYLE = [
+    'width:100%',
+    'border-radius:4px',
+    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
+    'text-align:left',
+    'margin:2px auto',
+    `border:1px solid ${COLOR_BORDER}`,
+    `color:${COLOR_TEXT}`,
+    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
+    `background-color:${COLOR_CARD_BG_BOTTOM}`,
+    'overflow:hidden',
+  ].join(';');
+
+  const CHAT_HEADER_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_HEADER_TEXT}`,
+    'padding:4px 8px',
+    `border-bottom:2px solid ${COLOR_ACCENT}`,
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'font-size:1.05em',
+    'text-align:center',
+    'letter-spacing:0.05em',
+  ].join(';');
+
+  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
+
+  // The Mod's icon at the left of every chat card's header (house style).
+  // Handouts show it as their Journal avatar instead, so their cards have none.
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // Small print under an item or at the foot of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  // How a button sits in a line of text, and how it fills a cell of a button grid.
+  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+
+  const BUTTON_STYLE = [
+    `background:${COLOR_BUTTON_BG}`,
+    `color:${COLOR_BUTTON_TEXT}`,
+    // Same width of border as the secondary button, so both are the same height.
+    `border:1px solid ${COLOR_BUTTON_BG}`,
+    'padding:2px 7px',
+    'border-radius:3px',
+    'text-decoration:none',
+    'font-size:0.9em',
+    BUTTON_INLINE_LAYOUT,
+  ].join(';');
+
+  const BUTTON_SECONDARY_STYLE = [
+    `background:${COLOR_BUTTON_ALT_BG}`,
+    `color:${COLOR_TEXT}`,
+    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
+    'padding:2px 7px',
+    'border-radius:3px',
+    'text-decoration:none',
+    'font-size:0.9em',
+    BUTTON_INLINE_LAYOUT,
+  ].join(';');
+
+  const SECTION_LABEL_STYLE = [
+    `color:${COLOR_MUTED}`,
+    'font-size:0.8em',
+    'text-transform:uppercase',
+    'letter-spacing:0.08em',
+    'margin-top:4px',
+    'margin-bottom:2px',
+  ].join(';');
+
+  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
+
+  // Tables in handouts. Roll20's handout stylesheet gives tables borders and a white background,
+  // so every table part sets its own border and background to keep the chat card's look.
+  const TABLE_RESET = 'border:none;background:transparent';
+  const TABLE_STYLE = `width:100%;border-collapse:collapse;${TABLE_RESET};margin:0;font-size:0.9em`;
+  const TH_STYLE = [
+    TABLE_RESET,
+    `border-bottom:1px solid ${COLOR_ACCENT}`,
+    `color:${COLOR_MUTED}`,
+    'padding:2px 5px',
+    'text-align:left',
+    'font-weight:normal',
+    'font-size:0.8em',
+    'text-transform:uppercase',
+    'letter-spacing:0.08em',
+  ].join(';');
+  const TD_BASE_STYLE = `${TABLE_RESET};border-bottom:1px solid ${COLOR_BORDER};padding:3px 5px`;
+
+  /**
+   * Sends a whisper to a specific player.
+   *
+   * @param {string} playerId Roll20 player ID.
+   * @param {string} title Card header text.
+   * @param {string|string[]} content HTML body content or array of HTML strings.
+   * @returns {void}
+   */
+  function whisper(playerId, title, content) {
+    const body = Array.isArray(content) ? content.join('') : content;
+    const html = buildCard(title, body);
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends a warning card whispered to a player.
+   *
+   * @param {string} playerId Roll20 player ID.
+   * @param {string} message Warning message.
+   * @returns {void}
+   */
+  function whisperWarning(playerId, message) {
+    const style = [
+      `background:${COLOR_WARNING_BG}`,
+      `color:${COLOR_WARNING_TEXT}`,
+      `border:1px solid ${COLOR_WARNING_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const html = `<div style="${style}"><strong>Warning:</strong> ${escapeHtml(message)}</div>`;
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends an error card whispered to a player.
+   *
+   * @param {string} playerId Roll20 player ID.
+   * @param {string} message Error description.
+   * @param {string} [hint] Optional hint explaining how to fix the error.
+   * @returns {void}
+   */
+  function whisperError(playerId, message, hint) {
+    const style = [
+      `background:${COLOR_ERROR_BG}`,
+      `color:${COLOR_ERROR_TEXT}`,
+      `border:1px solid ${COLOR_ERROR_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const hintHtml = hint
+      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
+      : '';
+    const html = `<div style="${style}"><strong>Error:</strong> ${escapeHtml(message)}${hintHtml}</div>`;
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Builds a styled chat card with a header and body.
+   *
+   * @param {string} title Header text.
+   * @param {string} body HTML body content.
+   * @returns {string} HTML string.
+   */
+  function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
+    return cardHtml(icon + escapeHtml(title), body);
+  }
+
+  /**
+   * Builds the same card for a handout: no icon in the header, because Roll20
+   * already shows the handout's avatar above its notes.
+   *
+   * @param {string} title Header text.
+   * @param {string} body HTML body content.
+   * @returns {string} HTML string.
+   */
+  function buildHandoutCard(title, body) {
+    return cardHtml(escapeHtml(title), body);
+  }
+
+  /**
+   * Wraps a header and a body in the card frame.
+   *
+   * @param {string} headerHtml Trusted header HTML.
+   * @param {string} body Trusted body HTML.
+   * @returns {string} HTML string.
+   */
+  function cardHtml(headerHtml, body) {
+    return [
+      `<div style="${CHAT_CARD_STYLE}">`,
+      `<div style="${CHAT_HEADER_STYLE}">${headerHtml}</div>`,
+      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
+      '</div>',
+    ].join('');
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Lays buttons out in equal columns, each button filling its cell. A button
+   * left over on the last row takes the whole row.
+   *
+   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const width = Math.floor(100 / columns);
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
+      const cellWidth = span ? 100 : width;
+      const cells = row.map(
+        (button) =>
+          `<td${span} style="width:${cellWidth}%;padding:2px">` +
+          button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT) +
+          '</td>'
+      );
+      rows.push(`<tr>${cells.join('')}</tr>`);
+    }
+    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds a primary action button (red/accent).
+   *
+   * @param {string} label Button label.
+   * @param {string} command Roll20 chat command the button triggers.
+   * @returns {string} HTML anchor string.
+   */
+  function buildButton(label, command) {
+    return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
+  }
+
+  /**
+   * Builds a secondary action button (dark/outline).
+   *
+   * @param {string} label Button label.
+   * @param {string} command Roll20 chat command the button triggers.
+   * @returns {string} HTML anchor string.
+   */
+  function buildSecondaryButton(label, command) {
+    return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${escapeHtml(label)}</a>`;
+  }
+
+  /**
+   * Builds a section label (small caps, muted).
+   *
+   * @param {string} text Section label text.
+   * @returns {string} HTML string.
+   */
+  function buildSectionLabel(text) {
+    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a table styled like the chat cards, safe inside a handout.
+   *
+   * @param {string[]} headings Column headings (plain text — will be escaped).
+   * @param {string[][]} rows Cells of each row (trusted HTML).
+   * @returns {string} HTML table string.
+   */
+  function buildTable(headings, rows) {
+    const head = headings.map((h) => `<th style="${TH_STYLE}">${escapeHtml(h)}</th>`).join('');
+    const cellOpen = `<td style="${TD_BASE_STYLE};color:${COLOR_TEXT}">`;
+    const body = rows
+      .map(
+        (cells) =>
+          `<tr style="${TABLE_RESET}">${cells.map((c) => cellOpen + c + '</td>').join('')}</tr>`
+      )
+      .join('');
+    return `<table style="${TABLE_STYLE}"><thead><tr style="${TABLE_RESET}">${head}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  /**
+   * Builds a horizontal divider.
+   *
+   * @returns {string} HTML hr string.
+   */
+  function buildDivider() {
+    return `<hr style="${DIVIDER_STYLE}">`;
+  }
+
+  /**
+   * Builds an inline key-value row for status display.
+   * Both label and value are HTML-escaped. Use buildRowHtml() when the value
+   * is already trusted HTML that must not be double-escaped.
+   *
+   * @param {string} label Label text.
+   * @param {string} value Value text (plain text — will be escaped).
+   * @param {string} [valueColor] Optional color for the value.
+   * @returns {string} HTML string.
+   */
+  function buildRow(label, value, valueColor) {
+    const valueStyle = 'font-weight:bold;text-align:right';
+    return [
+      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};width:55%">${escapeHtml(label)}</td>`,
+      `<td style="${valueStyle};width:45%">${escapeHtml(String(value))}</td>`,
+      '</tr></table>',
+    ].join('');
+  }
+
+  /**
+   * Returns the whisper target for a player: their quoted display name, or
+   * `gm` when no player is given (a message for every GM).
+   *
+   * Double quotes are stripped so the name is safe inside /w "name".
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @returns {string} Whisper target text.
+   */
+  function whisperTarget(playerId) {
+    if (!playerId) {
+      return 'gm';
+    }
+    const player = getObj('player', playerId);
+    const raw = player ? player.get('displayname') || playerId : playerId;
+    return `"${String(raw).replaceAll('"', '')}"`;
   }
 
   /**
@@ -8868,19 +9359,21 @@ const CombatEncounterDirectorMod = (() => {
     const languageQuery = LOCALE_DEFINITIONS.map((l) => `${l.nativeName || l.name},${l.code}`).join(
       '|'
     );
-    // The same table as the other MidNite Shadow mods: flag and code, English name, native name.
-    // The language in use is in bold.
+    // The same table as the other MidNite Shadow mods: Code (flag and code), Language, Native
+    // name. The code is a button that switches to that language; the one in use is bold and
+    // has the primary button colour.
     const languageTable = buildTable(
       [t('ui.languageCode', lang), t('ui.languageName', lang), t('ui.languageNative', lang)],
       LOCALE_DEFINITIONS.map((l) => {
         const bold = (html) => (l.code === lang ? `<b>${html}</b>` : html);
         return [
-          `${buildLocaleFlag(l)}${bold(escapeHtml(l.code))}`,
+          buildLocaleButton(l, lang),
           bold(escapeHtml(l.name)),
           bold(escapeHtml(l.nativeName || l.name)),
         ];
       })
     );
+    const ready = getConfig().showReadyMessage;
 
     return [
       section(t('ui.config', lang)),
@@ -8911,9 +9404,36 @@ const CombatEncounterDirectorMod = (() => {
             `<div style="font-size:0.8em">${escapeHtml(t('ui.clearBloodDesc', lang))}</div>`,
           ]
         : []),
-      `<div style="margin-top:4px">${languageTable}</div>`,
+      `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.showReadyMessage', lang))}: <b>${escapeHtml(ready ? t('ui.on', lang) : t('ui.off', lang))}</b></div><div>`,
+      (ready ? buildSecondaryButton : buildButton)(
+        t('ui.on', lang),
+        `${COMMAND} config ready-message on`
+      ),
+      (ready ? buildButton : buildSecondaryButton)(
+        t('ui.off', lang),
+        `${COMMAND} config ready-message off`
+      ),
+      '</div>',
+      `<div style="font-size:0.8em">${escapeHtml(t('ui.showReadyMessageDesc', lang))}</div>`,
+      `<div style="font-size:0.8em;margin-top:4px">${escapeHtml(t('ui.languageSwitch', lang))}</div>`,
+      `<div style="margin-top:2px">${languageTable}</div>`,
       '</div>',
     ].join('');
+  }
+
+  /**
+   * Builds the first cell of a Languages-table row: the flag and code as a
+   * button that switches to that language (house pattern). The language in use
+   * has the primary style, the others the secondary one.
+   *
+   * @param {object} locale Locale metadata.
+   * @param {string} current Locale in use.
+   * @returns {string} HTML anchor.
+   */
+  function buildLocaleButton(locale, current) {
+    const style = locale.code === current ? BUTTON_STYLE : BUTTON_SECONDARY_STYLE;
+    const command = `${COMMAND} config language ${locale.code}`;
+    return `<a href="${escapeHtml(command)}" style="${style};white-space:nowrap">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
   }
 
   /**
@@ -11199,6 +11719,28 @@ const CombatEncounterDirectorMod = (() => {
         break;
       }
 
+      case 'ready-message':
+      case 'showReadyMessage': {
+        const on = parseOnOff(value ?? '-');
+        if (on === null) {
+          whisperError(
+            playerId,
+            t('errors.invalidOnOff', lang, { value }),
+            t('errors.invalidOnOffHint', lang, { command: `${COMMAND} config ready-message on` })
+          );
+          return;
+        }
+        setConfig({ showReadyMessage: on });
+        // The Command Deck shows the setting, so write it again
+        installControlPanelHandout(getDeckView());
+        whisper(
+          playerId,
+          t('titles.configUpdated', lang),
+          buildRow(t('labels.showReadyMessage', lang), onOffLabel(on, lang))
+        );
+        break;
+      }
+
       case 'language': {
         const normalized = normalizeLocale(value);
         if (!normalized) {
@@ -11239,6 +11781,7 @@ const CombatEncounterDirectorMod = (() => {
                   t(`ui.clearBlood_${config.clearBlood}`, lang)
                 )
               : '',
+            buildRow(t('labels.showReadyMessage', lang), onOffLabel(config.showReadyMessage, lang)),
             buildDivider(),
             buildSecondaryButton(t('ui.setHpBar1', lang), `${COMMAND} config hp-bar bar1`),
             buildSecondaryButton(t('ui.setHpBar2', lang), `${COMMAND} config hp-bar bar2`),
@@ -11256,6 +11799,11 @@ const CombatEncounterDirectorMod = (() => {
                   ),
                 ]
               : []),
+            buildDivider(),
+            buildSecondaryButton(
+              `${t('labels.showReadyMessage', lang)}: ${onOffLabel(!config.showReadyMessage, lang)}`,
+              `${COMMAND} config ready-message ${config.showReadyMessage ? 'off' : 'on'}`
+            ),
           ].join('')
         );
         break;
@@ -11268,6 +11816,17 @@ const CombatEncounterDirectorMod = (() => {
           t('errors.configKeyHint', lang)
         );
     }
+  }
+
+  /**
+   * Returns the translated On or Off.
+   *
+   * @param {boolean} on Value.
+   * @param {string} lang Locale code.
+   * @returns {string} Label.
+   */
+  function onOffLabel(on, lang) {
+    return on ? t('ui.on', lang) : t('ui.off', lang);
   }
 
   // ---------------------------------------------------------------------------
@@ -11286,7 +11845,7 @@ const CombatEncounterDirectorMod = (() => {
       playerId,
       SCRIPT_NAME,
       [
-        `<div style="font-size:0.85em;margin-bottom:4px">v${escapeHtml(SCRIPT_VERSION)} — Open the <strong>${escapeHtml(SCRIPT_NAME)}</strong> journal for the full control panel.</div>`,
+        `<div style="font-size:0.85em;margin-bottom:4px">v${escapeHtml(SCRIPT_VERSION)} — ${escapeHtml(t('confirm.scriptReadyHint', lang))}</div>`,
         buildDivider(),
         buildSectionLabel(t('ui.quickActions', lang)),
         buildButton('Standard Party (4)', `${COMMAND} scale preset standard`),
@@ -11355,8 +11914,107 @@ const CombatEncounterDirectorMod = (() => {
     whisper(playerId, t('titles.help', lang, { name: SCRIPT_NAME }), rows.join(''));
   }
 
+  // The welcome card (first install) and the ready card (each sandbox start,
+  // when the GM turns on "Show the ready message at load"). House pattern shared
+  // by MidNiteShadow7's Mods: off by default; Menu, Help, Settings and
+  // Hide-at-load buttons. CED has no Help handout: its Command Deck handout is
+  // the full reference, so the cards open that, and Help shows the command list.
+
   /**
-   * Initializes state, journals, and confirms startup to all GM players.
+   * Returns a button that opens the Command Deck handout, or rebuilds the
+   * handouts when it is missing.
+   *
+   * @param {string} lang Locale code.
+   * @returns {string} HTML anchor.
+   */
+  function commandDeckButton(lang) {
+    const handout = findObjs({ type: 'handout', name: JOURNAL_PANEL_NAME })[0];
+    const target = handout
+      ? `http://journal.roll20.net/handout/${handout.id}`
+      : `${COMMAND} journal rebuild`;
+    return buildButton(t('ui.commandDeck', lang), target);
+  }
+
+  /**
+   * Builds the bold first line of a start card.
+   *
+   * @param {string} key Translation key.
+   * @param {string} lang Locale code.
+   * @returns {string} HTML.
+   */
+  function headline(key, lang) {
+    return `<div><strong>${escapeHtml(t(key, lang, { version: SCRIPT_VERSION }))}</strong></div>`;
+  }
+
+  /**
+   * Builds the ready card's body.
+   *
+   * @returns {string[]} HTML parts.
+   */
+  function buildReadyBody() {
+    const lang = getConfig().language;
+    return [
+      headline('ready.body', lang),
+      buildButtonGrid(
+        [
+          buildButton(t('ui.menu', lang), COMMAND),
+          commandDeckButton(lang),
+          buildSecondaryButton(t('ui.help', lang), `${COMMAND} help`),
+          buildSecondaryButton(t('ui.settings', lang), `${COMMAND} config`),
+          buildSecondaryButton(t('ui.hideReady', lang), `${COMMAND} config showReadyMessage off`),
+        ],
+        2
+      ),
+    ];
+  }
+
+  /**
+   * Builds the welcome card's body (first install only).
+   *
+   * @returns {string[]} HTML parts.
+   */
+  function buildWelcomeBody() {
+    const lang = getConfig().language;
+    return [
+      headline('ready.body', lang),
+      `<div style="margin:3px 0">${escapeHtml(t('ready.welcome', lang, { command: COMMAND }))}</div>`,
+      buildButtonGrid(
+        [
+          buildButton(t('ui.menu', lang), COMMAND),
+          commandDeckButton(lang),
+          buildSecondaryButton(t('ui.help', lang), `${COMMAND} help`),
+          buildSecondaryButton(t('ui.settings', lang), `${COMMAND} config`),
+        ],
+        2
+      ),
+      buildNote(t('ready.hint', lang, { setting: t('labels.showReadyMessage', lang) })),
+    ];
+  }
+
+  /**
+   * Whispers the GM the welcome card on first install, or the ready card when
+   * the setting is on. Call once from the ready handler, after the handouts
+   * are made (so the Command Deck button can open the handout).
+   *
+   * @returns {'welcome'|'ready'|''} Which card was sent.
+   */
+  function sendStartMessage() {
+    const s = ensureState();
+    if (!s.notices.installed) {
+      s.notices.installed = true;
+      whisper(null, SCRIPT_NAME, buildWelcomeBody());
+      return 'welcome';
+    }
+    if (getConfig().showReadyMessage) {
+      whisper(null, SCRIPT_NAME, buildReadyBody());
+      return 'ready';
+    }
+    return '';
+  }
+
+  /**
+   * Initializes state and journals, then greets the GM: a welcome card on first
+   * install, or the ready card when that setting is on.
    *
    * @returns {void}
    */
@@ -11371,18 +12029,7 @@ const CombatEncounterDirectorMod = (() => {
 
     log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
 
-    const lang = getConfig().language;
-    const gmIds = getGmPlayerIds();
-
-    for (const gmId of gmIds) {
-      whisper(
-        gmId,
-        `${SCRIPT_NAME} v${SCRIPT_VERSION}`,
-        `<div><strong>${escapeHtml(t('titles.scriptReady', lang))}</strong></div>` +
-          `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('confirm.scriptReadyHint', lang))}</div>`
-      );
-      showMainMenu(gmId);
-    }
+    sendStartMessage();
   }
 
   /**

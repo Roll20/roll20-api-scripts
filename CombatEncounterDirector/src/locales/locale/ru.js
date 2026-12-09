@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: 'Сценарий готов',
     scalingApplied: 'Применено масштабирование',
     scalingPresetReady: 'Предустановка масштабирования готова',
     hpUpdated: 'Обновление масштабирования HP',
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: 'Кровь убрана',
   },
   errors: {
+    invalidOnOff: '«{value}» — это не on и не off.',
+    invalidOnOffHint: 'Используйте on или off, например {command}.',
     unknownCommand: 'Неизвестная команда: «{sub}».',
     unknownCommandHint: 'Введите !ced help для получения списка команд.',
     noTokensSelected: 'Токены не выбраны. Сначала выберите жетоны на карте.',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Неизвестный вид колоды: «{view}».',
     deckViewHint: 'Допустимые виды: все, масштабирование, позиционирование, администрирование.',
     unknownConfigKey: 'Неизвестный ключ конфигурации: «{key}».',
-    configKeyHint: 'Действительные ключи: hp-bar, ac-bar, clear-blood, язык.',
+    configKeyHint: 'Допустимые настройки: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: 'Неверная полоска HP: «{value}».',
     invalidHpBarHint: 'Допустимые параметры: {options}.',
     invalidAcBar: 'Неверная полоса переменного тока: «{value}».',
@@ -103,6 +104,7 @@ const TRANSLATION = {
     langSet: 'Язык установлен на {locale}.',
   },
   labels: {
+    showReadyMessage: 'Показывать сообщение о готовности при загрузке',
     preset: 'Предустановка',
     nearestPreset: 'Ближайшая предустановка',
     hp: 'HP',
@@ -140,6 +142,14 @@ const TRANSLATION = {
     clearBlood: 'Убрать кровь',
   },
   ui: {
+    menu: 'Меню',
+    settings: 'Настройки',
+    hideReady: 'Скрыть при загрузке',
+    on: 'Вкл.',
+    off: 'Выкл.',
+    showReadyMessageDesc:
+      'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
+    languageSwitch: 'Нажмите на код, чтобы переключиться на этот язык.',
     applyScalingButton: 'Применить масштабирование к выбранному',
     partyScaling: 'Масштабирование партии',
     customScaling: 'Пользовательское масштабирование',
@@ -234,6 +244,12 @@ const TRANSLATION = {
     clearBlood_off: 'Никогда',
     clearBloodDesc:
       'После сброса страницы, полного сброса или загрузки столкновения: предложить убрать кровь Blood and Honor, всегда убирать её или оставить.',
+  },
+  ready: {
+    body: 'Combat Encounter Director {version} готов.',
+    welcome:
+      'Спасибо за установку Combat Encounter Director. Откройте раздаточный материал Command Deck для всех элементов управления или введите {command} для быстрого меню.',
+    hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
   },
   report: {
     summary: 'Краткое содержание',

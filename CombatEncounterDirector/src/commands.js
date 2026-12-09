@@ -68,6 +68,7 @@ import {
   getConfig,
   getDeckView,
   getLastReinforcementIds,
+  parseOnOff,
   setConfig,
   setDeckView,
   setLastReinforcementIds,
@@ -1410,6 +1411,28 @@ function handleConfig(args, playerId) {
       break;
     }
 
+    case 'ready-message':
+    case 'showReadyMessage': {
+      const on = parseOnOff(value ?? '-');
+      if (on === null) {
+        whisperError(
+          playerId,
+          t('errors.invalidOnOff', lang, { value }),
+          t('errors.invalidOnOffHint', lang, { command: `${COMMAND} config ready-message on` })
+        );
+        return;
+      }
+      setConfig({ showReadyMessage: on });
+      // The Command Deck shows the setting, so write it again
+      installControlPanelHandout(getDeckView());
+      whisper(
+        playerId,
+        t('titles.configUpdated', lang),
+        buildRow(t('labels.showReadyMessage', lang), onOffLabel(on, lang))
+      );
+      break;
+    }
+
     case 'language': {
       const normalized = normalizeLocale(value);
       if (!normalized) {
@@ -1447,6 +1470,7 @@ function handleConfig(args, playerId) {
           withBlood
             ? buildRow(t('labels.clearBlood', lang), t(`ui.clearBlood_${config.clearBlood}`, lang))
             : '',
+          buildRow(t('labels.showReadyMessage', lang), onOffLabel(config.showReadyMessage, lang)),
           buildDivider(),
           buildSecondaryButton(t('ui.setHpBar1', lang), `${COMMAND} config hp-bar bar1`),
           buildSecondaryButton(t('ui.setHpBar2', lang), `${COMMAND} config hp-bar bar2`),
@@ -1464,6 +1488,11 @@ function handleConfig(args, playerId) {
                 ),
               ]
             : []),
+          buildDivider(),
+          buildSecondaryButton(
+            `${t('labels.showReadyMessage', lang)}: ${onOffLabel(!config.showReadyMessage, lang)}`,
+            `${COMMAND} config ready-message ${config.showReadyMessage ? 'off' : 'on'}`
+          ),
         ].join('')
       );
       break;
@@ -1476,6 +1505,17 @@ function handleConfig(args, playerId) {
         t('errors.configKeyHint', lang)
       );
   }
+}
+
+/**
+ * Returns the translated On or Off.
+ *
+ * @param {boolean} on Value.
+ * @param {string} lang Locale code.
+ * @returns {string} Label.
+ */
+function onOffLabel(on, lang) {
+  return on ? t('ui.on', lang) : t('ui.off', lang);
 }
 
 // ---------------------------------------------------------------------------
@@ -1494,7 +1534,7 @@ export function showMainMenu(playerId) {
     playerId,
     SCRIPT_NAME,
     [
-      `<div style="font-size:0.85em;margin-bottom:4px">v${escapeHtml(SCRIPT_VERSION)} — Open the <strong>${escapeHtml(SCRIPT_NAME)}</strong> journal for the full control panel.</div>`,
+      `<div style="font-size:0.85em;margin-bottom:4px">v${escapeHtml(SCRIPT_VERSION)} — ${escapeHtml(t('confirm.scriptReadyHint', lang))}</div>`,
       buildDivider(),
       buildSectionLabel(t('ui.quickActions', lang)),
       buildButton('Standard Party (4)', `${COMMAND} scale preset standard`),

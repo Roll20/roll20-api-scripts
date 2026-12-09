@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: 'Szkript kész',
     scalingApplied: 'Méretezés alkalmazva',
     scalingPresetReady: 'Méretezési előbeállítás kész',
     hpUpdated: 'A HP méretezés frissítve',
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: 'Vér eltávolítva',
   },
   errors: {
+    invalidOnOff: '„{value}” nem on és nem off.',
+    invalidOnOffHint: 'Használd az on vagy off értéket, például: {command}.',
     unknownCommand: 'Ismeretlen parancs: "{sub}".',
     unknownCommandHint: 'Írja be a !ced help parancsot a parancsok listájához.',
     noTokensSelected: 'Nincs kiválasztva token. Először válassza ki a tokeneket a térképen.',
@@ -66,7 +67,7 @@ const TRANSLATION = {
     unknownDeckView: 'Ismeretlen fedélzeti nézet: „{view}”.',
     deckViewHint: 'Érvényes nézetek: minden, méretezés, pozicionálás, admin',
     unknownConfigKey: 'Ismeretlen konfigurációs kulcs: "{key}".',
-    configKeyHint: 'Érvényes kulcsok: hp-bar, ac-bar, clear-blood, nyelv',
+    configKeyHint: 'Érvényes beállítások: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: 'Érvénytelen HP-sáv: "{value}".',
     invalidHpBarHint: 'Érvényes lehetőségek: {options}',
     invalidAcBar: 'Érvénytelen váltakozó áramú sáv: "{value}".',
@@ -107,6 +108,7 @@ const TRANSLATION = {
     langSet: 'A nyelv beállítása a következőre: {locale}.',
   },
   labels: {
+    showReadyMessage: 'Kész üzenet megjelenítése betöltéskor',
     preset: 'Előre beállított',
     nearestPreset: 'Legközelebbi előre beállított',
     hp: 'HP',
@@ -144,6 +146,14 @@ const TRANSLATION = {
     clearBlood: 'Vér eltávolítása',
   },
   ui: {
+    menu: 'Menü',
+    settings: 'Beállítások',
+    hideReady: 'Elrejtés betöltéskor',
+    on: 'Be',
+    off: 'Ki',
+    showReadyMessageDesc:
+      'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+    languageSwitch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
     applyScalingButton: 'Méretezés alkalmazása a kiválasztottra',
     partyScaling: 'Party méretezés',
     customScaling: 'Egyedi méretezés',
@@ -239,6 +249,12 @@ const TRANSLATION = {
     clearBlood_off: 'Soha',
     clearBloodDesc:
       'Oldal visszaállítása, teljes visszaállítás vagy találkozás betöltése után: felajánlja a Blood and Honor vérének eltávolítását, mindig eltávolítja, vagy meghagyja.',
+  },
+  ready: {
+    body: 'A Combat Encounter Director {version} készen áll.',
+    welcome:
+      'Köszönjük, hogy telepítetted a Combat Encounter Directort. Nyisd meg a Command Deck jegyzetet az összes vezérlőért, vagy írd be a gyorsmenühöz: {command}.',
+    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
   },
   report: {
     summary: 'Összegzés',

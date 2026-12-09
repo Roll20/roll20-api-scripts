@@ -1,6 +1,5 @@
 const TRANSLATION = {
   titles: {
-    scriptReady: 'Script klar',
     scalingApplied: 'Skalering anvendt',
     scalingPresetReady: 'Forudindstillet skalering er klar',
     hpUpdated: 'HP Scaling opdateret',
@@ -31,6 +30,8 @@ const TRANSLATION = {
     bloodCleared: 'Blod fjernet',
   },
   errors: {
+    invalidOnOff: '"{value}" er hverken on eller off.',
+    invalidOnOffHint: 'Brug on eller off, for eksempel {command}.',
     unknownCommand: 'Ukendt kommando: "{sub}".',
     unknownCommandHint: 'Skriv !ced help for at få en liste over kommandoer.',
     noTokensSelected: 'Ingen tokens valgt. Vælg tokens på kortet først.',
@@ -65,7 +66,7 @@ const TRANSLATION = {
     unknownDeckView: 'Ukendt dækvisning: "{view}".',
     deckViewHint: 'Gyldige visninger: alle, skalering, positionering, admin',
     unknownConfigKey: 'Ukendt konfigurationsnøgle: "{key}".',
-    configKeyHint: 'Gyldige nøgler: hp-bar, ac-bar, clear-blood, sprog',
+    configKeyHint: 'Gyldige indstillinger: hp-bar, ac-bar, clear-blood, language, ready-message',
     invalidHpBar: 'Ugyldig HP-bjælke: "{value}".',
     invalidHpBarHint: 'Gyldige muligheder: {options}',
     invalidAcBar: 'Ugyldig AC-bjælke: "{value}".',
@@ -100,6 +101,7 @@ const TRANSLATION = {
     langSet: 'Sproget er indstillet til {locale}.',
   },
   labels: {
+    showReadyMessage: 'Vis klar-beskeden ved indlæsning',
     preset: 'Forudindstillet',
     nearestPreset: 'Nærmeste forudindstilling',
     hp: 'HP',
@@ -137,6 +139,14 @@ const TRANSLATION = {
     clearBlood: 'Fjern blod',
   },
   ui: {
+    menu: 'Menu',
+    settings: 'Indstillinger',
+    hideReady: 'Skjul ved indlæsning',
+    on: 'Til',
+    off: 'Fra',
+    showReadyMessageDesc:
+      'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+    languageSwitch: 'Klik på en kode for at skifte til det sprog.',
     applyScalingButton: 'Anvend skalering på udvalgte',
     partyScaling: 'Partiskalering',
     customScaling: 'Brugerdefineret skalering',
@@ -228,6 +238,12 @@ const TRANSLATION = {
     clearBlood_off: 'Aldrig',
     clearBloodDesc:
       'Efter nulstilling af en side, fuld nulstilling eller indlæsning af et møde: tilbyd at fjerne blod fra Blood and Honor, fjern det altid, eller lad det være.',
+  },
+  ready: {
+    body: 'Combat Encounter Director {version} er klar.',
+    welcome:
+      'Tak fordi du installerede Combat Encounter Director. Åbn uddelingen Command Deck for alle kontroller, eller skriv {command} for hurtigmenuen.',
+    hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
   },
   report: {
     summary: 'Oversigt',
