@@ -5,7 +5,7 @@
  * Name: InspirationTracker
  * Script: InspirationTracker.js
  * Version: 1.1.0
- * Built: 2026-12-09T17:55:29.978Z
+ * Built: 2026-12-09T20:55:32.625Z
  */
 const InspirationTrackerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const InspirationTrackerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'InspirationTracker';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T17:55:29.978Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T20:55:32.625Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -706,7 +706,7 @@ const InspirationTrackerMod = (() => {
    * @returns {number} Width in pixels.
    */
   function charWidth(c) {
-    if (/[⺀-鿿가-힯豈-﫿＀-￯]/.test(c)) {
+    if (/[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/.test(c)) {
       return 12.5;
     }
     if (/[ijlI.,:;'!|]/.test(c)) {
@@ -715,7 +715,7 @@ const InspirationTrackerMod = (() => {
     if (/[\sftr()[\]\-1]/.test(c)) {
       return 4.2;
     }
-    if (/[mwMWOQ%≤✕@]/.test(c)) {
+    if (/[mwMWOQ%\u2264\u2715@]/.test(c)) {
       return 10.5;
     }
     if (/[A-Z]/.test(c)) {
