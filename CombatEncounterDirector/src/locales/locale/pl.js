@@ -5,7 +5,6 @@ const TRANSLATION = {
     scalingPresetReady: 'Gotowe ustawienie wstępne skalowania',
     hpUpdated: 'Zaktualizowano skalowanie HP',
     acUpdated: 'Zaktualizowano skalowanie AC',
-    damageUpdated: 'Zaktualizowano skalowanie obrażeń',
     bossPreset: 'Ustawienie szefa: {preset}',
     partySize: 'Rozmiar imprezy: {size}',
     reinforcementsCreated: 'Utworzono posiłki',
@@ -29,14 +28,14 @@ const TRANSLATION = {
     configUpdated: 'Konfiguracja zaktualizowana',
     currentConfig: 'Bieżąca konfiguracja',
     help: '{name} — Pomoc',
+    bloodCleared: 'Krew usunięta',
   },
   errors: {
     unknownCommand: 'Nieznane polecenie: „{sub}”.',
     unknownCommandHint: 'Wpisz !ced help, aby wyświetlić listę poleceń.',
     noTokensSelected: 'Nie wybrano tokenów. Najpierw wybierz żetony na mapie.',
     unknownScaleAction: 'Nieznana akcja skali: „{action}”.',
-    scaleActionHint:
-      'Prawidłowe akcje: ustawienie wstępne, impreza, hp, ac, obrażenia, zastosowanie',
+    scaleActionHint: 'Prawidłowe akcje: ustawienie wstępne, impreza, hp, ac, zastosowanie',
     unknownPartyPreset: 'Nieznane ustawienie grupy: „{preset}”.',
     partyPresetHint: 'Prawidłowe ustawienia wstępne: {presets}',
     missingBossPreset: 'Brakuje wstępnie ustawionej nazwy szefa.',
@@ -66,7 +65,7 @@ const TRANSLATION = {
     unknownDeckView: 'Nieznany widok talii: „{view}”.',
     deckViewHint: 'Prawidłowe widoki: wszystkie, skalowanie, pozycjonowanie, admin',
     unknownConfigKey: 'Nieznany klucz konfiguracyjny: „{key}”.',
-    configKeyHint: 'Prawidłowe klawisze: hp-bar, ac-bar, język',
+    configKeyHint: 'Prawidłowe klawisze: hp-bar, ac-bar, clear-blood, język',
     invalidHpBar: 'Nieprawidłowy pasek HP: „{value}”.',
     invalidHpBarHint: 'Prawidłowe opcje: {options}',
     invalidAcBar: 'Nieprawidłowy pasek AC: „{value}”.',
@@ -78,8 +77,8 @@ const TRANSLATION = {
       'Procent HP musi mieścić się w przedziale od 1 do 1000 (otrzymano „{value}”). Przykład: 150',
     invalidAcModifier:
       'Modyfikator AC musi mieścić się w przedziale od -10 do +10 (otrzymano „{value}”). Przykład: +2',
-    invalidDamagePercent:
-      'Procent obrażeń musi mieścić się w przedziale od 1 do 1000 (otrzymano „{value}”). Przykład: 125',
+    damageScalingRemoved:
+      'Skalowanie obrażeń zostało usunięte w wersji 1.0.2, ponieważ nigdy nie zmieniało niczego na tokenie. Ustawienia wstępne skalują teraz tylko HP i AC; samodzielnie dostosuj rzuty na obrażenia, jeśli chcesz, aby stworzenie uderzało mocniej.',
     invalidDuplicateCount:
       'Liczba duplikatów musi mieścić się w przedziale od 1 do 50 (otrzymano „{value}”). Przykład: 3',
     invalidEncounterName:
@@ -89,6 +88,11 @@ const TRANSLATION = {
       'Operacja spowodowałaby utworzenie {requested} tokenów, przekraczających limit {limit}. Wybierz mniej tokenów lub użyj mniejszej liczby.',
     unexpectedError: 'Wystąpił nieoczekiwany błąd: {message}',
     unexpectedErrorHint: 'Aby uzyskać szczegółowe informacje, sprawdź konsolę API.',
+    unknownBloodAction: 'Nieznana akcja krwi: "{action}".',
+    bloodActionHint: 'Prawidłowe akcje: clear page, clear all',
+    bloodNotInstalled: 'Mod Blood and Honor nie jest zainstalowany.',
+    invalidClearBlood: 'Nieprawidłowe ustawienie krwi: "{value}".',
+    invalidClearBloodHint: 'Prawidłowe opcje: {options}',
   },
   confirm: {
     scalingPresetPending: 'Wybierz tokeny, a następnie kliknij Zastosuj skalowanie.',
@@ -105,7 +109,6 @@ const TRANSLATION = {
     hp: 'HP',
     ac: 'AC',
     acModifier: 'Modyfikator AC',
-    damage: 'Szkoda',
     appliedTo: 'Zastosowano do',
     copiesPerToken: 'Kopie na token',
     totalCreated: 'Razem utworzono',
@@ -134,6 +137,8 @@ const TRANSLATION = {
     duplicateFailed: 'Nie zduplikowany',
     duplicateFailedHint:
       'Obrazu nie ma w Bibliotece Roll20 — dodaj do swojej biblioteki lub ustaw ręcznie obraz tokena.',
+    bloodRemoved: 'Krew usunięta',
+    clearBlood: 'Usuń krew',
   },
   ui: {
     applyScalingButton: 'Zastosuj skalowanie do wybranych',
@@ -178,10 +183,12 @@ const TRANSLATION = {
     deckViewPositioning: 'Pozycjonowanie',
     deckViewAdmin: 'Administrator',
     deckViewLabel: 'Pogląd:',
+    languageCode: 'Kod',
+    languageName: 'Język',
+    languageNative: 'Nazwa rodzima',
     partySizeLabel: 'Rozmiar imprezy:',
     hpPercentLabel: '% HP:',
     acModLabel: 'Modyfikator AC:',
-    damagePercentLabel: 'Szkoda %:',
     load: 'Obciążenie',
     delete: 'Usuwać',
     quickActions: 'Szybkie działania',
@@ -213,6 +220,21 @@ const TRANSLATION = {
     setHpBar2: 'Ustaw pasek HP 2',
     setAcBar2: 'Ustaw pasek AC 2',
     disableAc: 'Wyłącz klimatyzację',
+    presetReference: 'Przegląd ustawień wstępnych',
+    presetReferenceDesc:
+      'Co zmienia każde ustawienie wstępne. Przykłady dotyczą potwora z {hp} HP i KP {ac}. HP jest zaokrąglane do najbliższej liczby całkowitej, a ranny potwór zachowuje tę samą część swojego HP.',
+    partyPresets: 'Ustawienia dla drużyny',
+    bossPresets: 'Ustawienia dla bossów',
+    presetPlayers: 'Gracze',
+    presetChanges: 'Zmiany',
+    presetExample: 'Przykład',
+    presetHpSet: 'ustawione na {hp}',
+    clearBloodCount: 'Usuń krew ({count})',
+    clearBlood_ask: 'Pytaj',
+    clearBlood_always: 'Zawsze',
+    clearBlood_off: 'Nigdy',
+    clearBloodDesc:
+      'Po zresetowaniu strony, pełnym resecie lub wczytaniu starcia: zaproponuj usunięcie krwi z Blood and Honor, zawsze ją usuwaj albo zostaw.',
   },
   report: {
     summary: 'Streszczenie',
@@ -228,7 +250,6 @@ const TRANSLATION = {
     layerCol: 'Warstwa',
     hpCol: 'HP',
     acCol: 'AC',
-    dmgCol: 'DMG',
     presetCol: 'Wstępnie ustawione',
   },
 };
