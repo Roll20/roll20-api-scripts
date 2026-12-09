@@ -127,10 +127,8 @@ for (const [name, grid] of Object.entries(GRIDS)) {
       }
     });
 
-    it('neighbour centres are equally spaced on regular grids', () => {
-      if (!name.startsWith('jumpgate')) {
-        return;
-      }
+    const irregular = !name.startsWith('jumpgate') && 'Legacy hex grids are not regular';
+    it('neighbour centres are equally spaced on regular grids', { skip: irregular }, () => {
       const centre = hexToPixel(grid, 3, 3);
       const dists = neighbours(grid, 3, 3).map(([r, c]) => {
         const [x, y] = hexToPixel(grid, r, c);
