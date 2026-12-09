@@ -15,6 +15,8 @@ node scripts/check-locale.mjs
 | `companions.test.mjs` | TaskAutomation once per activation, Condition Tracker with and without an API, linked locks, margins, attempts with no roll and traps that are not armed, missing companions.                                                                                                                                  |
 | `theme5e.test.mjs`    | Sheet detection, typed damage, 3.x traps, the blighted bulb, steps that need a hit, `saveFailed` actions, TrapMaker steps, the 2024 sheet through `getSheetItem`, unreadable sheets, passive search.                                                                                                           |
 | `systems.test.mjs`    | Every built-in theme against its sheet and its result, Auto, None and built-in precedence, only the chosen theme installed, a missing Mod warning, World of Darkness TrapMaker settings, the fresh-game hint.                                                                                                  |
+| `house.test.mjs`      | The welcome and ready cards, the ready-message setting and its One-Click checkbox, the language buttons in the Help handout, and that every message and handout sets its own background and text colour (light and dark themes).                                                                               |
+| `snapshots.test.mjs`  | Characterisation snapshots (`tests/snapshots/output.json`): every built-in theme's trap message, the TrapMaker card, every TrapMaker property change and every command's reply. Run with `UPDATE_SNAPSHOTS=1` to record them again after a deliberate change.                                                  |
 
 ## In-Game Tests
 

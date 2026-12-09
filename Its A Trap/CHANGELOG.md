@@ -6,6 +6,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 Ada Lindberg wrote versions 2.0 to 3.13.1; later changes and contributions by others are credited in their entries. The entries up to 3.13.3 are rebuilt from the version folders, the commit history and the update notes in the 3.x README.
 
+## [4.1.0] - 2026-12-09
+
+It's a Trap! gets the house look shared by MidNiteShadow7's Mods (an optional ready message and language buttons in the Help handout), fixes for dice expressions and a typo, and a code-quality pass.
+
+### Added
+
+- **Show the ready message at load** setting (`showReadyMessage`, off by default, also a One-Click checkbox): each time the API sandbox starts, the GM gets a short card with Menu, Help, Settings and Hide at load buttons.
+- The welcome card on the first start, or after an upgrade from 3.x, has Menu, TrapMaker, Help and Settings buttons and says how to turn on the ready card.
+- In the Help handout's Languages table, each language code is a button that switches to that language.
+- The How-To video in the README.
+
+### Changed
+
+- Chat cards and handouts use the dark-slate colours shared by MidNiteShadow7's Mods, keeping It's a Trap!'s purple accent and buttons. Primary and secondary buttons are the same height.
+- The Languages table, in the Help handout and the README, lists Code (with its flag), Language and Native name, in that order.
+- Spawn Default Token 0.27 or later accepts commands from Mods, so a trap's API command can spawn creatures: `!Spawn --name|Goblin --ids|TARGET_ID`.
+- Smaller functions throughout, for a clean SonarQube report, with characterisation tests that hold every theme's message, the TrapMaker card and every command's output unchanged.
+
+### Fixed
+
+- `ItsATrap.checkDice()` refused valid Roll20 dice with the `ro` (reroll once), `sa` (sort) and `!p` (penetrating) modifiers.
+- World of Darkness (classic): "Attack Sucesses" now reads "Attack Successes".
+- A fresh checkout failed to build: two source files had capitals in their names but were imported in lower case.
+
 ## [4.0.0] - 2026-12-07
 
 A rewrite of Ada Lindberg's It's a Trap! 3.13 for Jumpgate, built from ES modules into one file. 3.x traps, themes, macros and calling Mods keep working.

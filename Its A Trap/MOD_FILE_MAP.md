@@ -12,6 +12,7 @@ A quick reference for where to find each feature in the source.
 | Chat command routing                            | `src/commands.js` | `handleChat`                                                                    |
 | Menu, trap list, check, pending, settings, help | `src/menu.js`     | `showMenu`, `showTraps`, `showCheck`, `showPending`, `showSettings`, `showHelp` |
 | Help and Command Deck handouts                  | `src/journals.js` | `installHandouts`                                                               |
+| Welcome and ready cards at start                | `src/ready.js`    | `sendStartMessage`                                                              |
 
 ## Trap Settings
 
