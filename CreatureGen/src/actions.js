@@ -17,7 +17,7 @@ import { isDice } from './dice.js';
 import { t } from './i18n.js';
 import { critExtra, rollAll, withBonus } from './roll.js';
 import { getLang, getSettings } from './state.js';
-import { abilityMod, escapeHtml, isGm, signed, toText } from './utils.js';
+import { abilityMod, escapeHtml, isGm, signed, toText, wrapIf } from './utils.js';
 
 const SAVES = ['fort', 'ref', 'will'];
 const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
@@ -69,8 +69,8 @@ export function canAct(playerId, character) {
   if (isGm(playerId)) {
     return true;
   }
-  const owners = toText(character.get('controlledby')).split(',');
-  return owners.includes(playerId) || owners.includes('all');
+  const owners = new Set(toText(character.get('controlledby')).split(','));
+  return owners.has(playerId) || owners.has('all');
 }
 
 /**
@@ -147,7 +147,7 @@ export function addToTurnOrder(tokenIds, pr) {
   }
   for (const id of tokenIds) {
     const token = getObj('graphic', id);
-    const entry = order.find((e) => e && e.id === id);
+    const entry = order.find((e) => e?.id === id);
     if (entry) {
       entry.pr = pr;
     } else {
@@ -184,7 +184,7 @@ function selectedTokens(ctx) {
  */
 async function d20Card(ctx, title, label, bonus, notes = []) {
   const [roll] = await rollAll([withBonus('1d20', bonus)]);
-  const mark = roll.natural === 20 ? 'crit' : roll.natural === 1 ? 'fumble' : '';
+  const mark = { 20: 'crit', 1: 'fumble' }[roll.natural] || '';
   send(
     ctx,
     title,
@@ -220,6 +220,168 @@ export function swingsOf(option) {
 }
 
 /**
+ * Plans the rolls of an attack option. Every expression goes into one
+ * message: attack, confirm, damage, the critical's extra damage, then each
+ * rider's dice.
+ *
+ * @param {object[]} option Attacks in the option.
+ * @returns {{exprs: string[], plan: object[]}} Expressions and the plan per swing.
+ */
+function planSwings(option) {
+  const exprs = [];
+  const add = (expr) => exprs.push(expr) - 1;
+  const plan = swingsOf(option).map((swing) => {
+    const dmg = swing.attack.damage;
+    const p = { swing, dice: isDice(dmg.dice) ? dmg.dice : '' };
+    if (swing.bonus !== null) {
+      p.atk = add(withBonus('1d20', swing.bonus));
+      p.confirm = add(withBonus('1d20', swing.bonus));
+    }
+    if (p.dice) {
+      p.dmg = add(p.dice);
+      const extra = critExtra(p.dice, dmg.crit.multi);
+      p.crit = extra ? add(extra) : null;
+    }
+    p.extras = dmg.extra.map((e) => ({ ...e, i: isDice(e.dice) ? add(e.dice) : null }));
+    return p;
+  });
+  return { exprs, plan };
+}
+
+/**
+ * Picks the roll box mark for an attack roll.
+ *
+ * @param {boolean} threat A critical threat.
+ * @param {boolean} fumble A natural 1.
+ * @returns {string} Mark.
+ */
+function attackMark(threat, fumble) {
+  if (threat) {
+    return 'threat';
+  }
+  return fumble ? 'fumble' : '';
+}
+
+/**
+ * Builds the damage text of one swing: its roll and type, then its riders.
+ *
+ * @param {object} p Swing plan.
+ * @param {object[]} rolls Rolls.
+ * @returns {string} HTML.
+ */
+function damageHtml(p, rolls) {
+  const dmg = p.swing.attack.damage;
+  let main = escapeHtml(dmg.dice || '');
+  if (p.dice) {
+    const type = dmg.type ? ' ' + escapeHtml(dmg.type) : '';
+    main = rollBox(rolls[p.dmg]) + type;
+  }
+  const extras = p.extras
+    .map((e) => {
+      if (e.i === null) {
+        return '+' + escapeHtml(`${e.dice} ${e.type}`);
+      }
+      return `+${rollBox(rolls[e.i])} ${escapeHtml(e.type)}`;
+    })
+    .join(' ');
+  return `${main} ${extras}`;
+}
+
+/**
+ * Builds the confirmation and critical damage rows of a threat.
+ *
+ * @param {object} p Swing plan.
+ * @param {object[]} rolls Rolls.
+ * @param {object} settings Settings.
+ * @param {string} lang Language.
+ * @returns {string[]} Rows.
+ */
+function critRows(p, rolls, settings, lang) {
+  const dmg = p.swing.attack.damage;
+  const rows = [];
+  if (settings.critConfirm) {
+    rows.push(cardRow(escapeHtml(t('cards.confirm', lang)), rollBox(rolls[p.confirm], 'threat')));
+  }
+  if (p.dice && p.crit !== null && p.crit !== undefined) {
+    const total = rolls[p.dmg].total + rolls[p.crit].total;
+    const box = rollBox(
+      { ...rolls[p.crit], total, detail: `${rolls[p.dmg].total} + ${rolls[p.crit].detail}` },
+      'crit'
+    );
+    rows.push(
+      cardRow(escapeHtml(t('cards.critDamage', lang, { multi: dmg.crit.multi || 2 })), box)
+    );
+  }
+  return rows;
+}
+
+/**
+ * Builds the card rows of one swing in the full card style.
+ *
+ * @param {object} p Swing plan.
+ * @param {object|null} atk Attack roll.
+ * @param {string} mark Roll box mark.
+ * @param {string} damage Damage HTML.
+ * @param {string} lang Language.
+ * @returns {string[]} Rows.
+ */
+function fullSwingRows(p, atk, mark, damage, lang) {
+  const { swing } = p;
+  const touch = swing.attack.touch ? `(${escapeHtml(t('cards.touch', lang))})` : '';
+  const rows = [labelled(swing.label, touch)];
+  if (atk) {
+    const noteKey = { threat: 'cards.threat', fumble: 'cards.natural1' }[mark];
+    const note = noteKey ? ' ' + escapeHtml(t(noteKey, lang)) : '';
+    rows.push(
+      cardRow(
+        `${escapeHtml(t('cards.attack', lang))} (${signed(swing.bonus)})${note}`,
+        rollBox(atk, mark)
+      )
+    );
+  }
+  rows.push(cardRow(escapeHtml(t('cards.damage', lang)), damage));
+  return rows;
+}
+
+/**
+ * Builds the card rows of one swing.
+ *
+ * @param {object} p Swing plan.
+ * @param {object[]} rolls Rolls.
+ * @param {object} settings Settings.
+ * @param {string} lang Language.
+ * @param {boolean} first The first swing on the card.
+ * @returns {string[]} Rows.
+ */
+function swingRows(p, rolls, settings, lang, first) {
+  const { swing } = p;
+  const dmg = swing.attack.damage;
+  const atk = p.atk === undefined ? null : rolls[p.atk];
+  const threat = !!atk && atk.natural !== null && atk.natural >= (dmg.crit.range || 20);
+  const fumble = !!atk && atk.natural === 1;
+  const mark = attackMark(threat, fumble);
+  const damage = damageHtml(p, rolls);
+  const rows = [];
+  if (settings.cardStyle === 'compact') {
+    const touch = swing.attack.touch ? ` (${t('cards.touch', lang)})` : '';
+    const hit = atk ? rollBox(atk, mark) + ' ' : '';
+    rows.push(cardRow(escapeHtml(swing.label + touch), `${hit}${t('cards.for', lang)} ${damage}`));
+  } else {
+    if (!first) {
+      rows.push(buildDivider());
+    }
+    rows.push(...fullSwingRows(p, atk, mark, damage, lang));
+  }
+  if (threat) {
+    rows.push(...critRows(p, rolls, settings, lang));
+  }
+  if (dmg.effects.length) {
+    rows.push(noteLine(`${t('cards.plus', lang)} ${dmg.effects.join(', ')}`));
+  }
+  return rows;
+}
+
+/**
  * Rolls an attack option (a full attack, or one attack) and sends its card.
  *
  * @param {object} ctx Action context.
@@ -235,95 +397,11 @@ async function attack(ctx, kind, index) {
     return;
   }
   const settings = getSettings();
-  const swings = swingsOf(option);
-  // Every expression goes into one message: attack, confirm, damage, the
-  // critical's extra damage, then each rider's dice.
-  const exprs = [];
-  const plan = swings.map((swing) => {
-    const dmg = swing.attack.damage;
-    const p = { swing, dice: isDice(dmg.dice) ? dmg.dice : '' };
-    if (swing.bonus !== null) {
-      p.atk = exprs.push(withBonus('1d20', swing.bonus)) - 1;
-      p.confirm = exprs.push(withBonus('1d20', swing.bonus)) - 1;
-    }
-    if (p.dice) {
-      p.dmg = exprs.push(p.dice) - 1;
-      const extra = critExtra(p.dice, dmg.crit.multi);
-      p.crit = extra ? exprs.push(extra) - 1 : null;
-    }
-    p.extras = dmg.extra.map((e) => ({ ...e, i: isDice(e.dice) ? exprs.push(e.dice) - 1 : null }));
-    return p;
-  });
+  const { exprs, plan } = planSwings(option);
   const rolls = await rollAll(exprs);
   const body = [];
   for (const p of plan) {
-    const { swing } = p;
-    const dmg = swing.attack.damage;
-    const atk = p.atk !== undefined ? rolls[p.atk] : null;
-    const threat = !!atk && atk.natural !== null && atk.natural >= (dmg.crit.range || 20);
-    const fumble = !!atk && atk.natural === 1;
-    const name = escapeHtml(
-      `${swing.label}${swing.attack.touch ? ` (${t('cards.touch', lang)})` : ''}`
-    );
-    const dmgText = p.dice ? '' : escapeHtml(dmg.dice || '');
-    const dmgHtml = p.dice
-      ? `${rollBox(rolls[p.dmg])}${dmg.type ? ` ${escapeHtml(dmg.type)}` : ''}`
-      : dmgText;
-    const extras = p.extras
-      .map((e) =>
-        e.i !== null
-          ? `+${rollBox(rolls[e.i])} ${escapeHtml(e.type)}`
-          : `+${escapeHtml(`${e.dice} ${e.type}`)}`
-      )
-      .join(' ');
-    const effects = dmg.effects.length
-      ? noteLine(`${t('cards.plus', lang)} ${dmg.effects.join(', ')}`)
-      : '';
-    if (settings.cardStyle === 'compact') {
-      const hit = atk ? `${rollBox(atk, threat ? 'threat' : fumble ? 'fumble' : '')} ` : '';
-      body.push(cardRow(name, `${hit}${t('cards.for', lang)} ${dmgHtml} ${extras}`));
-    } else {
-      if (body.length) {
-        body.push(buildDivider());
-      }
-      body.push(
-        labelled(swing.label, swing.attack.touch ? `(${escapeHtml(t('cards.touch', lang))})` : '')
-      );
-      if (atk) {
-        const note = threat
-          ? ` ${escapeHtml(t('cards.threat', lang))}`
-          : fumble
-            ? ` ${escapeHtml(t('cards.natural1', lang))}`
-            : '';
-        body.push(
-          cardRow(
-            `${escapeHtml(t('cards.attack', lang))} (${signed(swing.bonus)})${note}`,
-            rollBox(atk, threat ? 'threat' : fumble ? 'fumble' : '')
-          )
-        );
-      }
-      body.push(cardRow(escapeHtml(t('cards.damage', lang)), `${dmgHtml} ${extras}`));
-    }
-    if (threat && atk) {
-      if (settings.critConfirm) {
-        body.push(
-          cardRow(escapeHtml(t('cards.confirm', lang)), rollBox(rolls[p.confirm], 'threat'))
-        );
-      }
-      if (p.dice && p.crit !== null && p.crit !== undefined) {
-        const total = rolls[p.dmg].total + rolls[p.crit].total;
-        const box = rollBox(
-          { ...rolls[p.crit], total, detail: `${rolls[p.dmg].total} + ${rolls[p.crit].detail}` },
-          'crit'
-        );
-        body.push(
-          cardRow(escapeHtml(t('cards.critDamage', lang, { multi: dmg.crit.multi || 2 })), box)
-        );
-      }
-    }
-    if (effects) {
-      body.push(effects);
-    }
+    body.push(...swingRows(p, rolls, settings, lang, body.length === 0));
   }
   const title = t(kind === 'melee' ? 'cards.meleeTitle' : 'cards.rangedTitle', lang, {
     name: creature.name,
@@ -400,9 +478,7 @@ const ACTIONS = {
     body.push(buildSectionLabel(t('cards.maneuvers', lang)));
     body.push(actButton(ctx, `${t('cards.cmb', lang)} ${signed(creature.cmb.value ?? 0)}`, 'cmb'));
     body.push(
-      noteLine(
-        `${t('cards.cmd', lang)} ${creature.cmd.value ?? '—'}${creature.cmd.riders ? ` ${creature.cmd.riders}` : ''}`
-      )
+      noteLine(`${t('cards.cmd', lang)} ${creature.cmd.value ?? '—'}${wrapIf(creature.cmd.riders)}`)
     );
     if (creature.specialAttacks.length) {
       body.push(
@@ -450,7 +526,7 @@ const ACTIONS = {
         body.push(
           actButton(
             ctx,
-            `${t(`cards.${a}`, lang)} ${signed(abilityMod(creature.abilities[a]))}`,
+            `${t('cards.' + a, lang)} ${signed(abilityMod(creature.abilities[a]))}`,
             `check ${a}`
           )
         );
@@ -459,7 +535,7 @@ const ACTIONS = {
     if (creature.feats.length) {
       body.push(buildSectionLabel(t('cards.feats', lang)));
       body.push(
-        `<div>${creature.feats.map((f) => `${ruleLink(f.name, 'feat', site)}${f.riders ? ` ${escapeHtml(f.riders)}` : ''}`).join(', ')}</div>`
+        `<div>${creature.feats.map((f) => ruleLink(f.name, 'feat', site) + wrapIf(escapeHtml(f.riders || ''))).join(', ')}</div>`
       );
     }
     send(ctx, t('cards.skillsTitle', lang, { name: creature.name }), body);
@@ -517,12 +593,10 @@ const ACTIONS = {
       if (conc !== null) {
         bits.push(`${t('cards.concentration', lang)} ${signed(conc)}`);
       }
-      body.push(buildSectionLabel(`${heading}${bits.length ? ` (${bits.join('; ')})` : ''}`));
+      body.push(buildSectionLabel(heading + wrapIf(bits.join('; '), ' (', ')')));
       for (const level of block.levels) {
         const spells = level.spells
-          .map(
-            (s) => `${ruleLink(s.name, 'spell', site)}${s.riders ? ` ${escapeHtml(s.riders)}` : ''}`
-          )
+          .map((s) => ruleLink(s.name, 'spell', site) + wrapIf(escapeHtml(s.riders || '')))
           .join(', ');
         body.push(labelled(level.level, spells));
       }
@@ -598,7 +672,7 @@ const ACTIONS = {
     if (creature.specialAbilities.length) {
       body.push(buildSectionLabel(t('cards.specialAbilities', lang)));
       creature.specialAbilities.forEach((sa, i) =>
-        body.push(actButton(ctx, `${sa.name}${sa.kind ? ` (${sa.kind})` : ''}`, `sa ${i}`))
+        body.push(actButton(ctx, sa.name + wrapIf(sa.kind, ' (', ')'), `sa ${i}`))
       );
     }
     send(ctx, t('cards.specialsTitle', lang, { name: creature.name }), body);
@@ -618,7 +692,7 @@ const ACTIONS = {
     if (!everyone && isGm(ctx.playerId)) {
       body.push(actButton(ctx, t('buttons.showPlayers', lang), `sa ${index} show`));
     }
-    send(ctx, `${sa.name}${sa.kind ? ` (${sa.kind})` : ''}`, body, { everyone });
+    send(ctx, sa.name + wrapIf(sa.kind, ' (', ')'), body, { everyone });
   },
   async describe(ctx) {
     const { creature, lang } = ctx;
@@ -662,7 +736,7 @@ const ACTIONS = {
       ),
       line(
         'saves',
-        SAVES.map((s) => `${t(`cards.${s}`, lang)} ${signed(c.saves[s].value ?? 0)}`).join(', ')
+        SAVES.map((s) => `${t('cards.' + s, lang)} ${signed(c.saves[s].value ?? 0)}`).join(', ')
       ),
       buildSectionLabel(t('cards.offense', lang)),
       line('speed', listText(c.speed)),
@@ -672,7 +746,7 @@ const ACTIONS = {
       buildSectionLabel(t('cards.statistics', lang)),
       line(
         'abilities',
-        ABILITIES.map((a) => `${t(`cards.${a}`, lang)} ${c.abilities[a] ?? '—'}`).join(', ')
+        ABILITIES.map((a) => `${t('cards.' + a, lang)} ${c.abilities[a] ?? '—'}`).join(', ')
       ),
       line(
         'combat',

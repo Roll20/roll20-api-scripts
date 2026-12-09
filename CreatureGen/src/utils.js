@@ -169,6 +169,19 @@ export function signed(n) {
 }
 
 /**
+ * Puts text between a prefix and a suffix, or returns "" when there is no
+ * text: `wrapIf('fly', ' (', ')')` → " (fly)".
+ *
+ * @param {string|null|undefined} text Text.
+ * @param {string} [before] Prefix.
+ * @param {string} [after] Suffix.
+ * @returns {string} Wrapped text, or "".
+ */
+export function wrapIf(text, before = ' ', after = '') {
+  return text ? before + text + after : '';
+}
+
+/**
  * Returns the modifier for an ability score.
  *
  * @param {number|null} score Score, or null for a creature without the ability.

@@ -161,33 +161,52 @@ export function dryRun(creature, map, charId) {
   const skipped = [];
   let changes = 0;
   for (const m of map) {
-    let value = m.value;
-    if (value === undefined) {
-      value = fieldValue(creature, m.field);
-    }
+    const value = m.value === undefined ? fieldValue(creature, m.field) : m.value;
     const label = m.max ? `${m.attribute}|max` : m.attribute;
-    let status = 'ok';
-    if (value === undefined) {
-      status = 'skipped';
+    let status = valueStatus(value);
+    if (status === 'skipped') {
       skipped.push(label);
-    } else if (toText(value) === '') {
-      status = 'empty';
+    } else if (status === 'empty') {
       empty.push(label);
     }
-    let old;
-    if (charId) {
-      const [a] = findObjs({ _type: 'attribute', _characterid: charId, name: m.attribute });
-      old = a ? toText(a.get(m.max ? 'max' : 'current')) : undefined;
-      if (status !== 'skipped' && old !== toText(value)) {
-        changes++;
-        if (status === 'ok') {
-          status = 'change';
-        }
+    const old = charId ? currentValue(charId, m) : undefined;
+    if (charId && status !== 'skipped' && old !== toText(value)) {
+      changes++;
+      if (status === 'ok') {
+        status = 'change';
       }
     }
     rows.push({ label, field: m.field || `"${m.value}"`, value: toText(value ?? ''), old, status });
   }
   return { rows, empty, skipped, changes };
+}
+
+/**
+ * Says what a template value would write: nothing, an empty value, or a value.
+ *
+ * @param {*} value Value.
+ * @returns {'skipped'|'empty'|'ok'} Status.
+ */
+function valueStatus(value) {
+  if (value === undefined) {
+    return 'skipped';
+  }
+  return toText(value) === '' ? 'empty' : 'ok';
+}
+
+/**
+ * Reads the value a journal holds now for one template mapping.
+ *
+ * @param {string} charId Character ID.
+ * @param {object} m Mapping.
+ * @returns {string|undefined} The value, or undefined when there is no attribute.
+ */
+function currentValue(charId, m) {
+  const [a] = findObjs({ _type: 'attribute', _characterid: charId, name: m.attribute });
+  if (!a) {
+    return undefined;
+  }
+  return toText(a.get(m.max ? 'max' : 'current'));
 }
 
 /**
@@ -256,6 +275,36 @@ async function tokenCreature(token) {
 }
 
 /**
+ * Builds one row of a token's table in the check handout.
+ *
+ * @param {object} r Dry-run row.
+ * @param {object} survey The game's sheets.
+ * @param {string} lang Locale.
+ * @returns {string[]} Cells.
+ */
+function checkRow(r, survey, lang) {
+  const seen = survey.characters
+    ? survey.attrs.get(r.label.replace(/\|max$/, '').toLowerCase())
+    : null;
+  const notes = [t('check.status.' + r.status, lang)];
+  if (r.status === 'change') {
+    notes.push(t('check.was', lang, { value: r.old ?? '' }));
+  }
+  if (survey.characters && !seen) {
+    notes.push(t('check.status.unseen', lang));
+  }
+  if (seen?.formula) {
+    notes.push(t('check.status.formula', lang));
+  }
+  return [
+    `<code style="${HANDOUT_STYLE.code}">${escapeHtml(r.label)}</code>`,
+    escapeHtml(r.field),
+    escapeHtml(r.value.slice(0, 200)),
+    escapeHtml(notes.join('; ')),
+  ];
+}
+
+/**
  * Writes the check handout in the same layout as the Help handout: the
  * problems, the template, the game's sheets, then a table for each token.
  *
@@ -275,18 +324,21 @@ function writeCheckHandout(report, lang) {
     )}</p>`,
   ];
   if (report.warn.length) {
-    parts.push(handoutSection(t('check.sections.problems', lang, { count: report.warn.length })));
-    parts.push(...report.warn.map(warningBox));
+    parts.push(
+      handoutSection(t('check.sections.problems', lang, { count: report.warn.length })),
+      ...report.warn.map(warningBox)
+    );
   }
   // A section with nothing in it (the template when its handout is missing)
   // is left out.
   if (report.templateLines.length) {
-    parts.push(handoutSection(t('check.sections.template', lang)));
-    parts.push(...report.templateLines.map((l) => p(l)));
+    parts.push(
+      handoutSection(t('check.sections.template', lang)),
+      ...report.templateLines.map((l) => p(l))
+    );
   }
   if (report.lines.length) {
-    parts.push(handoutSection(t('check.sections.sheets', lang)));
-    parts.push(...report.lines.map((l) => p(l)));
+    parts.push(handoutSection(t('check.sections.sheets', lang)), ...report.lines.map((l) => p(l)));
   }
   parts.push(handoutSection(t('check.sections.tokens', lang)));
   if (!report.runs.length) {
@@ -302,30 +354,10 @@ function writeCheckHandout(report, lang) {
     if (summary) {
       parts.push(p(summary, muted));
     }
-    const rows = run.rows.map((r) => {
-      const seen = report.survey.characters
-        ? report.survey.attrs.get(r.label.replace(/\|max$/, '').toLowerCase())
-        : null;
-      const notes = [t(`check.status.${r.status}`, lang)];
-      if (r.status === 'change') {
-        notes.push(t('check.was', lang, { value: r.old ?? '' }));
-      }
-      if (report.survey.characters && !seen) {
-        notes.push(t('check.status.unseen', lang));
-      }
-      if (seen?.formula) {
-        notes.push(t('check.status.formula', lang));
-      }
-      return [
-        `<code style="${s.code}">${escapeHtml(r.label)}</code>`,
-        escapeHtml(r.field),
-        escapeHtml(r.value.slice(0, 200)),
-        escapeHtml(notes.join('; ')),
-      ];
-    });
+    const rows = run.rows.map((r) => checkRow(r, report.survey, lang));
     parts.push(
       handoutTable(
-        ['attribute', 'field', 'value', 'status'].map((k) => t(`check.columns.${k}`, lang)),
+        ['attribute', 'field', 'value', 'status'].map((k) => t('check.columns.' + k, lang)),
         rows
       )
     );
@@ -356,112 +388,136 @@ function writeCheckHandout(report, lang) {
 }
 
 /**
- * Runs the check and reports it.
+ * Checks the chosen template itself.
  *
- * @param {string} playerId GM's player ID.
- * @param {object[]} tokens Selected tokens (may be empty).
+ * @param {{warn: string[], templateLines: string[]}} report Findings so far.
+ * @param {{name: string, chosen: string|null, profile: object}} tpl The template.
  * @param {string} lang Locale.
- * @returns {Promise<void>}
+ * @returns {void}
  */
-export async function runCheck(playerId, tokens, lang) {
-  const name = getSettings().profile;
-  const chosen = name === 'none' ? null : TEMPLATES[name]?.name || name;
-  const profile = await loadProfile(name);
-  const survey = surveySheets();
-  const warn = [];
-  const templateLines = [];
-  // Lines about the game's sheets; "lines" is what the code below adds to.
-  const lines = [];
-  // The template itself.
+function checkTemplate(report, { name, chosen, profile }, lang) {
   if (!chosen) {
-    templateLines.push(t('check.noTemplate', lang));
-  } else if (profile.missing) {
-    warn.push(t('check.missing', lang, { name: `${PROFILE_HANDOUT_PREFIX}${name}` }));
-  } else {
-    templateLines.push(t('check.template', lang, { name: chosen, count: profile.map.length }));
-    if (profile.unknown.length) {
-      warn.push(t('warnings.profileLines', lang, { name, lines: profile.unknown.join('; ') }));
-    }
+    report.templateLines.push(t('check.noTemplate', lang));
+    return;
   }
-  // The game's sheets.
-  if (!survey.characters) {
-    lines.push(t('check.noSheets', lang));
-  } else {
-    lines.push(t('check.sheets', lang, { count: survey.characters }));
-    // Built-in sheets recognised by the attributes they always make.
-    const found = Object.keys(TEMPLATES).filter((k) =>
-      TEMPLATES[k].signature.some((a) => survey.attrs.has(a.toLowerCase()))
+  if (profile.missing) {
+    report.warn.push(t('check.missing', lang, { name: PROFILE_HANDOUT_PREFIX + name }));
+    return;
+  }
+  report.templateLines.push(t('check.template', lang, { name: chosen, count: profile.map.length }));
+  if (profile.unknown.length) {
+    report.warn.push(t('warnings.profileLines', lang, { name, lines: profile.unknown.join('; ') }));
+  }
+}
+
+/**
+ * Lists a template's attributes that pass a test, once each.
+ *
+ * @param {object[]} map Template mappings.
+ * @param {function(string): boolean} test Test.
+ * @returns {string[]} Attribute names.
+ */
+function attributesWhere(map, test) {
+  return [...new Set(map.map((m) => m.attribute).filter(test))];
+}
+
+/**
+ * Compares the template with the game's own characters.
+ *
+ * @param {{warn: string[], lines: string[], survey: object}} report Findings so far.
+ * @param {{name: string, chosen: string|null, profile: object}} tpl The template.
+ * @param {string} lang Locale.
+ * @returns {void}
+ */
+function checkSheets(report, { name, chosen, profile }, lang) {
+  const { warn, lines, survey } = report;
+  lines.push(t('check.sheets', lang, { count: survey.characters }));
+  // Built-in sheets recognised by the attributes they always make.
+  const found = Object.keys(TEMPLATES).filter((k) =>
+    TEMPLATES[k].signature.some((a) => survey.attrs.has(a.toLowerCase()))
+  );
+  const target = TEMPLATES[name] ? name : profile.extends;
+  if (found.length) {
+    lines.push(t('check.found', lang, { names: found.map((k) => TEMPLATES[k].name).join(', ') }));
+  }
+  const wrongSheet = target && found.length && !found.includes(target);
+  if (wrongSheet) {
+    warn.push(
+      t('check.wrongSheet', lang, {
+        name: TEMPLATES[target].name,
+        found: TEMPLATES[found[0]].name,
+        key: found[0],
+      })
     );
-    const target = TEMPLATES[name] ? name : profile.extends;
-    if (found.length) {
-      lines.push(t('check.found', lang, { names: found.map((k) => TEMPLATES[k].name).join(', ') }));
-    }
-    const wrongSheet = target && found.length && !found.includes(target);
-    if (wrongSheet) {
-      warn.push(
-        t('check.wrongSheet', lang, {
-          name: TEMPLATES[target].name,
-          found: TEMPLATES[found[0]].name,
-          key: found[0],
-        })
-      );
-    } else if (!chosen && found.length) {
-      lines.push(t('check.couldUse', lang, { name: TEMPLATES[found[0]].name, key: found[0] }));
-    }
-    const rightSheet = !!target && found.includes(target);
-    if (profile.map.length) {
-      const unseen = [
-        ...new Set(
-          profile.map.map((m) => m.attribute).filter((a) => !survey.attrs.has(a.toLowerCase()))
-        ),
-      ];
-      const formulas = [
-        ...new Set(
-          profile.map
-            .map((m) => m.attribute)
-            .filter((a) => survey.attrs.get(a.toLowerCase())?.formula)
-        ),
-      ];
-      const { matched, share } = matchShare(profile.map, survey.attrs);
-      lines.push(t('check.share', lang, { share: Math.round(share * 100) }));
-      // A template for another sheet explains the missing names already.
-      if (unseen.length && !wrongSheet) {
-        // Unused fields are normal on the right sheet; none at all is not.
-        (matched || rightSheet ? lines : warn).push(
-          t('check.unseen', lang, { count: unseen.length, names: shortList(unseen, lang) })
-        );
-      }
-      if (formulas.length) {
-        warn.push(t('check.formulas', lang, { names: shortList(formulas, lang) }));
-      }
-    }
-    const current = profile.map.length ? matchShare(profile.map, survey.attrs).share : 0;
-    // Without a signature to go on, compare how many attributes match.
-    const best = found.length ? null : betterTemplate(survey.attrs, name, current);
-    if (best) {
-      warn.push(
-        t('check.suggest', lang, {
-          name: TEMPLATES[best.key].name,
-          key: best.key,
-          share: Math.round(best.share * 100),
-        })
-      );
-    }
+  } else if (!chosen && found.length) {
+    lines.push(t('check.couldUse', lang, { name: TEMPLATES[found[0]].name, key: found[0] }));
   }
-  // A dry run for each selected token.
+  const rightSheet = !!target && found.includes(target);
+  if (profile.map.length) {
+    checkAttributes(report, profile.map, { wrongSheet, rightSheet }, lang);
+  }
+  const current = profile.map.length ? matchShare(profile.map, survey.attrs).share : 0;
+  // Without a signature to go on, compare how many attributes match.
+  const best = found.length ? null : betterTemplate(survey.attrs, name, current);
+  if (best) {
+    warn.push(
+      t('check.suggest', lang, {
+        name: TEMPLATES[best.key].name,
+        key: best.key,
+        share: Math.round(best.share * 100),
+      })
+    );
+  }
+}
+
+/**
+ * Compares the template's attributes with the game's: how many match, which
+ * no sheet has, and which the sheet works out with a formula.
+ *
+ * @param {{warn: string[], lines: string[], survey: object}} report Findings so far.
+ * @param {object[]} map Template mappings.
+ * @param {{wrongSheet: boolean, rightSheet: boolean}} sheet Whether the template fits the game's sheet.
+ * @param {string} lang Locale.
+ * @returns {void}
+ */
+function checkAttributes(report, map, { wrongSheet, rightSheet }, lang) {
+  const { warn, lines, survey } = report;
+  const unseen = attributesWhere(map, (a) => !survey.attrs.has(a.toLowerCase()));
+  const formulas = attributesWhere(map, (a) => survey.attrs.get(a.toLowerCase())?.formula);
+  const { matched, share } = matchShare(map, survey.attrs);
+  lines.push(t('check.share', lang, { share: Math.round(share * 100) }));
+  // A template for another sheet explains the missing names already.
+  if (unseen.length && !wrongSheet) {
+    // Unused fields are normal on the right sheet; none at all is not.
+    (matched || rightSheet ? lines : warn).push(
+      t('check.unseen', lang, { count: unseen.length, names: shortList(unseen, lang) })
+    );
+  }
+  if (formulas.length) {
+    warn.push(t('check.formulas', lang, { names: shortList(formulas, lang) }));
+  }
+}
+
+/**
+ * Runs the dry run for each selected token.
+ *
+ * @param {{warn: string[]}} report Findings so far.
+ * @param {object[]} tokens Selected tokens.
+ * @param {object} profile The template.
+ * @param {string} lang Locale.
+ * @returns {Promise<{runs: object[], tokenLines: ({label: string, text: string}|null)[]}>} One run and one line per token.
+ */
+async function checkTokens(report, tokens, profile, lang) {
   const runs = [];
-  // One entry per token: its name, and the short facts about it.
   const tokenLines = [];
   // Statblocks read so far, and the journals an import of the tokens before
   // this one would make (name to statblock), so a batch is shown as it runs.
-  const known = new Map();
-  const planned = new Map();
-  const mode = getSettings().shareJournals;
+  const plan = { mode: getSettings().shareJournals, known: new Map(), planned: new Map() };
   for (const token of tokens) {
     const { creature, lines, charId, label } = await tokenCreature(token);
     if (!creature) {
       runs.push({ label, error: t('errors.noStatblock', lang) });
-      warn.push(`${label}: ${t('errors.noStatblock', lang)}`);
+      report.warn.push(`${label}: ${t('errors.noStatblock', lang)}`);
       tokenLines.push(null);
       continue;
     }
@@ -481,26 +537,40 @@ export async function runCheck(playerId, tokens, lang) {
     if (charId) {
       bits.push(t('check.changes', lang, { count: run.changes }));
     } else {
-      bits.push(await journalPlan(creature.name, lines, { mode, known, planned }, lang));
+      bits.push(await journalPlan(creature.name, lines, plan, lang));
     }
     tokenLines.push({ label, text: bits.join(' · ') });
   }
-  const handout = writeCheckHandout(
-    { warn, templateLines, lines, tokenLines: tokenLines.map((l) => l?.text), runs, survey },
-    lang
-  );
+  return { runs, tokenLines };
+}
+
+/**
+ * Builds the check's chat card.
+ *
+ * @param {{warn: string[], templateLines: string[], lines: string[]}} report Findings.
+ * @param {({label: string, text: string}|null)[]} tokenLines One line per token.
+ * @param {object[]} tokens Selected tokens.
+ * @param {object|null} handout The check handout.
+ * @param {string} lang Locale.
+ * @returns {string[]} Card body.
+ */
+function checkCard(report, tokenLines, tokens, handout, lang) {
+  const { warn, templateLines, lines } = report;
   const body = [];
   if (warn.length) {
-    body.push(buildSectionLabel(t('check.sections.problems', lang, { count: warn.length })));
-    body.push(...warn.map(warningBox));
+    body.push(
+      buildSectionLabel(t('check.sections.problems', lang, { count: warn.length })),
+      ...warn.map(warningBox)
+    );
   }
   if (templateLines.length) {
-    body.push(buildSectionLabel(t('check.sections.template', lang)));
-    body.push(...templateLines.map(noteLine));
+    body.push(
+      buildSectionLabel(t('check.sections.template', lang)),
+      ...templateLines.map(noteLine)
+    );
   }
   if (lines.length) {
-    body.push(buildSectionLabel(t('check.sections.sheets', lang)));
-    body.push(...lines.map(noteLine));
+    body.push(buildSectionLabel(t('check.sections.sheets', lang)), ...lines.map(noteLine));
   }
   body.push(buildSectionLabel(t('check.sections.tokens', lang)));
   if (!tokens.length) {
@@ -511,11 +581,13 @@ export async function runCheck(playerId, tokens, lang) {
   if (shown.length > TOKEN_LIMIT) {
     body.push(noteLine(t('check.moreTokens', lang, { count: shown.length - TOKEN_LIMIT })));
   }
-  body.push(buildDivider());
+  const colour = warn.length ? COLOR_WARN_LINE : COLOR_ON;
+  const verdict = escapeHtml(
+    t(warn.length ? 'check.problems' : 'check.clean', lang, { count: warn.length })
+  );
   body.push(
-    `<div style="color:${warn.length ? COLOR_WARN_LINE : COLOR_ON};font-weight:bold;font-size:0.9em">${escapeHtml(
-      t(warn.length ? 'check.problems' : 'check.clean', lang, { count: warn.length })
-    )}</div>`
+    buildDivider(),
+    `<div style="color:${colour};font-weight:bold;font-size:0.9em">${verdict}</div>`
   );
   if (handout) {
     body.push(
@@ -526,5 +598,33 @@ export async function runCheck(playerId, tokens, lang) {
     );
   }
   body.push(buildSecondaryButton(t('buttons.back', lang), `${COMMAND} menu`));
-  whisper(playerId, t('check.title', lang), body);
+  return body;
+}
+
+/**
+ * Runs the check and reports it.
+ *
+ * @param {string} playerId GM's player ID.
+ * @param {object[]} tokens Selected tokens (may be empty).
+ * @param {string} lang Locale.
+ * @returns {Promise<void>}
+ */
+export async function runCheck(playerId, tokens, lang) {
+  const name = getSettings().profile;
+  const chosen = name === 'none' ? null : TEMPLATES[name]?.name || name;
+  const profile = await loadProfile(name);
+  const survey = surveySheets();
+  const report = { warn: [], templateLines: [], lines: [], survey };
+  checkTemplate(report, { name, chosen, profile }, lang);
+  if (survey.characters) {
+    checkSheets(report, { name, chosen, profile }, lang);
+  } else {
+    report.lines.push(t('check.noSheets', lang));
+  }
+  const { runs, tokenLines } = await checkTokens(report, tokens, profile, lang);
+  const handout = writeCheckHandout(
+    { ...report, tokenLines: tokenLines.map((l) => l?.text), runs },
+    lang
+  );
+  whisper(playerId, t('check.title', lang), checkCard(report, tokenLines, tokens, handout, lang));
 }

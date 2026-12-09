@@ -15,6 +15,7 @@ import { readAttackLine } from '../src/parse/attacks.js';
 import { ruleLink } from '../src/cards.js';
 import { fieldValue } from '../src/build/fields.js';
 import { parseStatblock } from '../src/parse/index.js';
+import { wrapIf } from '../src/utils.js';
 import { statblock } from './helpers.mjs';
 
 describe('commands', () => {
@@ -109,6 +110,16 @@ describe('rolls', () => {
       { sign: 1, count: 40, sides: 0 },
     ]);
     assert.equal(diceTerms('see text'), null);
+  });
+});
+
+describe('text helpers', () => {
+  it('wraps text only when there is some', () => {
+    assert.equal(wrapIf('fly', ' (', ')'), ' (fly)');
+    assert.equal(wrapIf('DR 5/magic'), ' DR 5/magic');
+    for (const none of ['', null, undefined]) {
+      assert.equal(wrapIf(none, ' (', ')'), '');
+    }
   });
 });
 

@@ -5,7 +5,7 @@
  * Name: CreatureGen
  * Script: CreatureGen.js
  * Version: 2.1.0
- * Built: 2026-12-09T01:18:00.105Z
+ * Built: 2026-12-09T02:51:37.961Z
  * ------------------------------------------------
  * Copyright (C) 2015 Ken L. (CreatureGen 1.0 to 1.32), with contributions by
  * Andy W., Shu Zong C., Carlos R. L. Rodrigues and Dan Power.
@@ -26,7 +26,7 @@ const CreatureGenMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'CreatureGen';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T01:18:00.105Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T02:51:37.961Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -353,6 +353,19 @@ const CreatureGenMod = (() => {
       return '';
     }
     return n < 0 ? String(n) : `+${n}`;
+  }
+
+  /**
+   * Puts text between a prefix and a suffix, or returns "" when there is no
+   * text: `wrapIf('fly', ' (', ')')` → " (fly)".
+   *
+   * @param {string|null|undefined} text Text.
+   * @param {string} [before] Prefix.
+   * @param {string} [after] Suffix.
+   * @returns {string} Wrapped text, or "".
+   */
+  function wrapIf(text, before = ' ', after = '') {
+    return text ? before + text + after : '';
   }
 
   /**
@@ -12755,8 +12768,8 @@ const CreatureGenMod = (() => {
     if (isGm(playerId)) {
       return true;
     }
-    const owners = toText(character.get('controlledby')).split(',');
-    return owners.includes(playerId) || owners.includes('all');
+    const owners = new Set(toText(character.get('controlledby')).split(','));
+    return owners.has(playerId) || owners.has('all');
   }
 
   /**
@@ -12833,7 +12846,7 @@ const CreatureGenMod = (() => {
     }
     for (const id of tokenIds) {
       const token = getObj('graphic', id);
-      const entry = order.find((e) => e && e.id === id);
+      const entry = order.find((e) => e?.id === id);
       if (entry) {
         entry.pr = pr;
       } else {
@@ -12870,7 +12883,7 @@ const CreatureGenMod = (() => {
    */
   async function d20Card(ctx, title, label, bonus, notes = []) {
     const [roll] = await rollAll([withBonus('1d20', bonus)]);
-    const mark = roll.natural === 20 ? 'crit' : roll.natural === 1 ? 'fumble' : '';
+    const mark = { 20: 'crit', 1: 'fumble' }[roll.natural] || '';
     send(
       ctx,
       title,
@@ -12906,6 +12919,170 @@ const CreatureGenMod = (() => {
   }
 
   /**
+   * Plans the rolls of an attack option. Every expression goes into one
+   * message: attack, confirm, damage, the critical's extra damage, then each
+   * rider's dice.
+   *
+   * @param {object[]} option Attacks in the option.
+   * @returns {{exprs: string[], plan: object[]}} Expressions and the plan per swing.
+   */
+  function planSwings(option) {
+    const exprs = [];
+    const add = (expr) => exprs.push(expr) - 1;
+    const plan = swingsOf(option).map((swing) => {
+      const dmg = swing.attack.damage;
+      const p = { swing, dice: isDice(dmg.dice) ? dmg.dice : '' };
+      if (swing.bonus !== null) {
+        p.atk = add(withBonus('1d20', swing.bonus));
+        p.confirm = add(withBonus('1d20', swing.bonus));
+      }
+      if (p.dice) {
+        p.dmg = add(p.dice);
+        const extra = critExtra(p.dice, dmg.crit.multi);
+        p.crit = extra ? add(extra) : null;
+      }
+      p.extras = dmg.extra.map((e) => ({ ...e, i: isDice(e.dice) ? add(e.dice) : null }));
+      return p;
+    });
+    return { exprs, plan };
+  }
+
+  /**
+   * Picks the roll box mark for an attack roll.
+   *
+   * @param {boolean} threat A critical threat.
+   * @param {boolean} fumble A natural 1.
+   * @returns {string} Mark.
+   */
+  function attackMark(threat, fumble) {
+    if (threat) {
+      return 'threat';
+    }
+    return fumble ? 'fumble' : '';
+  }
+
+  /**
+   * Builds the damage text of one swing: its roll and type, then its riders.
+   *
+   * @param {object} p Swing plan.
+   * @param {object[]} rolls Rolls.
+   * @returns {string} HTML.
+   */
+  function damageHtml(p, rolls) {
+    const dmg = p.swing.attack.damage;
+    let main = escapeHtml(dmg.dice || '');
+    if (p.dice) {
+      const type = dmg.type ? ' ' + escapeHtml(dmg.type) : '';
+      main = rollBox(rolls[p.dmg]) + type;
+    }
+    const extras = p.extras
+      .map((e) => {
+        if (e.i === null) {
+          return '+' + escapeHtml(`${e.dice} ${e.type}`);
+        }
+        return `+${rollBox(rolls[e.i])} ${escapeHtml(e.type)}`;
+      })
+      .join(' ');
+    return `${main} ${extras}`;
+  }
+
+  /**
+   * Builds the confirmation and critical damage rows of a threat.
+   *
+   * @param {object} p Swing plan.
+   * @param {object[]} rolls Rolls.
+   * @param {object} settings Settings.
+   * @param {string} lang Language.
+   * @returns {string[]} Rows.
+   */
+  function critRows(p, rolls, settings, lang) {
+    const dmg = p.swing.attack.damage;
+    const rows = [];
+    if (settings.critConfirm) {
+      rows.push(cardRow(escapeHtml(t('cards.confirm', lang)), rollBox(rolls[p.confirm], 'threat')));
+    }
+    if (p.dice && p.crit !== null && p.crit !== undefined) {
+      const total = rolls[p.dmg].total + rolls[p.crit].total;
+      const box = rollBox(
+        { ...rolls[p.crit], total, detail: `${rolls[p.dmg].total} + ${rolls[p.crit].detail}` },
+        'crit'
+      );
+      rows.push(
+        cardRow(escapeHtml(t('cards.critDamage', lang, { multi: dmg.crit.multi || 2 })), box)
+      );
+    }
+    return rows;
+  }
+
+  /**
+   * Builds the card rows of one swing in the full card style.
+   *
+   * @param {object} p Swing plan.
+   * @param {object|null} atk Attack roll.
+   * @param {string} mark Roll box mark.
+   * @param {string} damage Damage HTML.
+   * @param {string} lang Language.
+   * @returns {string[]} Rows.
+   */
+  function fullSwingRows(p, atk, mark, damage, lang) {
+    const { swing } = p;
+    const touch = swing.attack.touch ? `(${escapeHtml(t('cards.touch', lang))})` : '';
+    const rows = [labelled(swing.label, touch)];
+    if (atk) {
+      const noteKey = { threat: 'cards.threat', fumble: 'cards.natural1' }[mark];
+      const note = noteKey ? ' ' + escapeHtml(t(noteKey, lang)) : '';
+      rows.push(
+        cardRow(
+          `${escapeHtml(t('cards.attack', lang))} (${signed(swing.bonus)})${note}`,
+          rollBox(atk, mark)
+        )
+      );
+    }
+    rows.push(cardRow(escapeHtml(t('cards.damage', lang)), damage));
+    return rows;
+  }
+
+  /**
+   * Builds the card rows of one swing.
+   *
+   * @param {object} p Swing plan.
+   * @param {object[]} rolls Rolls.
+   * @param {object} settings Settings.
+   * @param {string} lang Language.
+   * @param {boolean} first The first swing on the card.
+   * @returns {string[]} Rows.
+   */
+  function swingRows(p, rolls, settings, lang, first) {
+    const { swing } = p;
+    const dmg = swing.attack.damage;
+    const atk = p.atk === undefined ? null : rolls[p.atk];
+    const threat = !!atk && atk.natural !== null && atk.natural >= (dmg.crit.range || 20);
+    const fumble = !!atk && atk.natural === 1;
+    const mark = attackMark(threat, fumble);
+    const damage = damageHtml(p, rolls);
+    const rows = [];
+    if (settings.cardStyle === 'compact') {
+      const touch = swing.attack.touch ? ` (${t('cards.touch', lang)})` : '';
+      const hit = atk ? rollBox(atk, mark) + ' ' : '';
+      rows.push(
+        cardRow(escapeHtml(swing.label + touch), `${hit}${t('cards.for', lang)} ${damage}`)
+      );
+    } else {
+      if (!first) {
+        rows.push(buildDivider());
+      }
+      rows.push(...fullSwingRows(p, atk, mark, damage, lang));
+    }
+    if (threat) {
+      rows.push(...critRows(p, rolls, settings, lang));
+    }
+    if (dmg.effects.length) {
+      rows.push(noteLine(`${t('cards.plus', lang)} ${dmg.effects.join(', ')}`));
+    }
+    return rows;
+  }
+
+  /**
    * Rolls an attack option (a full attack, or one attack) and sends its card.
    *
    * @param {object} ctx Action context.
@@ -12921,98 +13098,11 @@ const CreatureGenMod = (() => {
       return;
     }
     const settings = getSettings();
-    const swings = swingsOf(option);
-    // Every expression goes into one message: attack, confirm, damage, the
-    // critical's extra damage, then each rider's dice.
-    const exprs = [];
-    const plan = swings.map((swing) => {
-      const dmg = swing.attack.damage;
-      const p = { swing, dice: isDice(dmg.dice) ? dmg.dice : '' };
-      if (swing.bonus !== null) {
-        p.atk = exprs.push(withBonus('1d20', swing.bonus)) - 1;
-        p.confirm = exprs.push(withBonus('1d20', swing.bonus)) - 1;
-      }
-      if (p.dice) {
-        p.dmg = exprs.push(p.dice) - 1;
-        const extra = critExtra(p.dice, dmg.crit.multi);
-        p.crit = extra ? exprs.push(extra) - 1 : null;
-      }
-      p.extras = dmg.extra.map((e) => ({
-        ...e,
-        i: isDice(e.dice) ? exprs.push(e.dice) - 1 : null,
-      }));
-      return p;
-    });
+    const { exprs, plan } = planSwings(option);
     const rolls = await rollAll(exprs);
     const body = [];
     for (const p of plan) {
-      const { swing } = p;
-      const dmg = swing.attack.damage;
-      const atk = p.atk !== undefined ? rolls[p.atk] : null;
-      const threat = !!atk && atk.natural !== null && atk.natural >= (dmg.crit.range || 20);
-      const fumble = !!atk && atk.natural === 1;
-      const name = escapeHtml(
-        `${swing.label}${swing.attack.touch ? ` (${t('cards.touch', lang)})` : ''}`
-      );
-      const dmgText = p.dice ? '' : escapeHtml(dmg.dice || '');
-      const dmgHtml = p.dice
-        ? `${rollBox(rolls[p.dmg])}${dmg.type ? ` ${escapeHtml(dmg.type)}` : ''}`
-        : dmgText;
-      const extras = p.extras
-        .map((e) =>
-          e.i !== null
-            ? `+${rollBox(rolls[e.i])} ${escapeHtml(e.type)}`
-            : `+${escapeHtml(`${e.dice} ${e.type}`)}`
-        )
-        .join(' ');
-      const effects = dmg.effects.length
-        ? noteLine(`${t('cards.plus', lang)} ${dmg.effects.join(', ')}`)
-        : '';
-      if (settings.cardStyle === 'compact') {
-        const hit = atk ? `${rollBox(atk, threat ? 'threat' : fumble ? 'fumble' : '')} ` : '';
-        body.push(cardRow(name, `${hit}${t('cards.for', lang)} ${dmgHtml} ${extras}`));
-      } else {
-        if (body.length) {
-          body.push(buildDivider());
-        }
-        body.push(
-          labelled(swing.label, swing.attack.touch ? `(${escapeHtml(t('cards.touch', lang))})` : '')
-        );
-        if (atk) {
-          const note = threat
-            ? ` ${escapeHtml(t('cards.threat', lang))}`
-            : fumble
-              ? ` ${escapeHtml(t('cards.natural1', lang))}`
-              : '';
-          body.push(
-            cardRow(
-              `${escapeHtml(t('cards.attack', lang))} (${signed(swing.bonus)})${note}`,
-              rollBox(atk, threat ? 'threat' : fumble ? 'fumble' : '')
-            )
-          );
-        }
-        body.push(cardRow(escapeHtml(t('cards.damage', lang)), `${dmgHtml} ${extras}`));
-      }
-      if (threat && atk) {
-        if (settings.critConfirm) {
-          body.push(
-            cardRow(escapeHtml(t('cards.confirm', lang)), rollBox(rolls[p.confirm], 'threat'))
-          );
-        }
-        if (p.dice && p.crit !== null && p.crit !== undefined) {
-          const total = rolls[p.dmg].total + rolls[p.crit].total;
-          const box = rollBox(
-            { ...rolls[p.crit], total, detail: `${rolls[p.dmg].total} + ${rolls[p.crit].detail}` },
-            'crit'
-          );
-          body.push(
-            cardRow(escapeHtml(t('cards.critDamage', lang, { multi: dmg.crit.multi || 2 })), box)
-          );
-        }
-      }
-      if (effects) {
-        body.push(effects);
-      }
+      body.push(...swingRows(p, rolls, settings, lang, body.length === 0));
     }
     const title = t(kind === 'melee' ? 'cards.meleeTitle' : 'cards.rangedTitle', lang, {
       name: creature.name,
@@ -13092,7 +13182,7 @@ const CreatureGenMod = (() => {
       );
       body.push(
         noteLine(
-          `${t('cards.cmd', lang)} ${creature.cmd.value ?? '—'}${creature.cmd.riders ? ` ${creature.cmd.riders}` : ''}`
+          `${t('cards.cmd', lang)} ${creature.cmd.value ?? '—'}${wrapIf(creature.cmd.riders)}`
         )
       );
       if (creature.specialAttacks.length) {
@@ -13141,7 +13231,7 @@ const CreatureGenMod = (() => {
           body.push(
             actButton(
               ctx,
-              `${t(`cards.${a}`, lang)} ${signed(abilityMod(creature.abilities[a]))}`,
+              `${t('cards.' + a, lang)} ${signed(abilityMod(creature.abilities[a]))}`,
               `check ${a}`
             )
           );
@@ -13150,7 +13240,7 @@ const CreatureGenMod = (() => {
       if (creature.feats.length) {
         body.push(buildSectionLabel(t('cards.feats', lang)));
         body.push(
-          `<div>${creature.feats.map((f) => `${ruleLink(f.name, 'feat', site)}${f.riders ? ` ${escapeHtml(f.riders)}` : ''}`).join(', ')}</div>`
+          `<div>${creature.feats.map((f) => ruleLink(f.name, 'feat', site) + wrapIf(escapeHtml(f.riders || ''))).join(', ')}</div>`
         );
       }
       send(ctx, t('cards.skillsTitle', lang, { name: creature.name }), body);
@@ -13208,13 +13298,10 @@ const CreatureGenMod = (() => {
         if (conc !== null) {
           bits.push(`${t('cards.concentration', lang)} ${signed(conc)}`);
         }
-        body.push(buildSectionLabel(`${heading}${bits.length ? ` (${bits.join('; ')})` : ''}`));
+        body.push(buildSectionLabel(heading + wrapIf(bits.join('; '), ' (', ')')));
         for (const level of block.levels) {
           const spells = level.spells
-            .map(
-              (s) =>
-                `${ruleLink(s.name, 'spell', site)}${s.riders ? ` ${escapeHtml(s.riders)}` : ''}`
-            )
+            .map((s) => ruleLink(s.name, 'spell', site) + wrapIf(escapeHtml(s.riders || '')))
             .join(', ');
           body.push(labelled(level.level, spells));
         }
@@ -13290,7 +13377,7 @@ const CreatureGenMod = (() => {
       if (creature.specialAbilities.length) {
         body.push(buildSectionLabel(t('cards.specialAbilities', lang)));
         creature.specialAbilities.forEach((sa, i) =>
-          body.push(actButton(ctx, `${sa.name}${sa.kind ? ` (${sa.kind})` : ''}`, `sa ${i}`))
+          body.push(actButton(ctx, sa.name + wrapIf(sa.kind, ' (', ')'), `sa ${i}`))
         );
       }
       send(ctx, t('cards.specialsTitle', lang, { name: creature.name }), body);
@@ -13310,7 +13397,7 @@ const CreatureGenMod = (() => {
       if (!everyone && isGm(ctx.playerId)) {
         body.push(actButton(ctx, t('buttons.showPlayers', lang), `sa ${index} show`));
       }
-      send(ctx, `${sa.name}${sa.kind ? ` (${sa.kind})` : ''}`, body, { everyone });
+      send(ctx, sa.name + wrapIf(sa.kind, ' (', ')'), body, { everyone });
     },
     async describe(ctx) {
       const { creature, lang } = ctx;
@@ -13354,7 +13441,7 @@ const CreatureGenMod = (() => {
         ),
         line(
           'saves',
-          SAVES.map((s) => `${t(`cards.${s}`, lang)} ${signed(c.saves[s].value ?? 0)}`).join(', ')
+          SAVES.map((s) => `${t('cards.' + s, lang)} ${signed(c.saves[s].value ?? 0)}`).join(', ')
         ),
         buildSectionLabel(t('cards.offense', lang)),
         line('speed', listText(c.speed)),
@@ -13364,7 +13451,7 @@ const CreatureGenMod = (() => {
         buildSectionLabel(t('cards.statistics', lang)),
         line(
           'abilities',
-          ABILITIES$1.map((a) => `${t(`cards.${a}`, lang)} ${c.abilities[a] ?? '—'}`).join(', ')
+          ABILITIES$1.map((a) => `${t('cards.' + a, lang)} ${c.abilities[a] ?? '—'}`).join(', ')
         ),
         line(
           'combat',
@@ -15687,28 +15774,19 @@ treasure = other_items_treasure`;
     const skipped = [];
     let changes = 0;
     for (const m of map) {
-      let value = m.value;
-      if (value === undefined) {
-        value = fieldValue(creature, m.field);
-      }
+      const value = m.value === undefined ? fieldValue(creature, m.field) : m.value;
       const label = m.max ? `${m.attribute}|max` : m.attribute;
-      let status = 'ok';
-      if (value === undefined) {
-        status = 'skipped';
+      let status = valueStatus(value);
+      if (status === 'skipped') {
         skipped.push(label);
-      } else if (toText(value) === '') {
-        status = 'empty';
+      } else if (status === 'empty') {
         empty.push(label);
       }
-      let old;
-      if (charId) {
-        const [a] = findObjs({ _type: 'attribute', _characterid: charId, name: m.attribute });
-        old = a ? toText(a.get(m.max ? 'max' : 'current')) : undefined;
-        if (status !== 'skipped' && old !== toText(value)) {
-          changes++;
-          if (status === 'ok') {
-            status = 'change';
-          }
+      const old = charId ? currentValue(charId, m) : undefined;
+      if (charId && status !== 'skipped' && old !== toText(value)) {
+        changes++;
+        if (status === 'ok') {
+          status = 'change';
         }
       }
       rows.push({
@@ -15720,6 +15798,34 @@ treasure = other_items_treasure`;
       });
     }
     return { rows, empty, skipped, changes };
+  }
+
+  /**
+   * Says what a template value would write: nothing, an empty value, or a value.
+   *
+   * @param {*} value Value.
+   * @returns {'skipped'|'empty'|'ok'} Status.
+   */
+  function valueStatus(value) {
+    if (value === undefined) {
+      return 'skipped';
+    }
+    return toText(value) === '' ? 'empty' : 'ok';
+  }
+
+  /**
+   * Reads the value a journal holds now for one template mapping.
+   *
+   * @param {string} charId Character ID.
+   * @param {object} m Mapping.
+   * @returns {string|undefined} The value, or undefined when there is no attribute.
+   */
+  function currentValue(charId, m) {
+    const [a] = findObjs({ _type: 'attribute', _characterid: charId, name: m.attribute });
+    if (!a) {
+      return undefined;
+    }
+    return toText(a.get(m.max ? 'max' : 'current'));
   }
 
   /**
@@ -15788,6 +15894,36 @@ treasure = other_items_treasure`;
   }
 
   /**
+   * Builds one row of a token's table in the check handout.
+   *
+   * @param {object} r Dry-run row.
+   * @param {object} survey The game's sheets.
+   * @param {string} lang Locale.
+   * @returns {string[]} Cells.
+   */
+  function checkRow(r, survey, lang) {
+    const seen = survey.characters
+      ? survey.attrs.get(r.label.replace(/\|max$/, '').toLowerCase())
+      : null;
+    const notes = [t('check.status.' + r.status, lang)];
+    if (r.status === 'change') {
+      notes.push(t('check.was', lang, { value: r.old ?? '' }));
+    }
+    if (survey.characters && !seen) {
+      notes.push(t('check.status.unseen', lang));
+    }
+    if (seen?.formula) {
+      notes.push(t('check.status.formula', lang));
+    }
+    return [
+      `<code style="${HANDOUT_STYLE.code}">${escapeHtml(r.label)}</code>`,
+      escapeHtml(r.field),
+      escapeHtml(r.value.slice(0, 200)),
+      escapeHtml(notes.join('; ')),
+    ];
+  }
+
+  /**
    * Writes the check handout in the same layout as the Help handout: the
    * problems, the template, the game's sheets, then a table for each token.
    *
@@ -15807,18 +15943,24 @@ treasure = other_items_treasure`;
       )}</p>`,
     ];
     if (report.warn.length) {
-      parts.push(handoutSection(t('check.sections.problems', lang, { count: report.warn.length })));
-      parts.push(...report.warn.map(warningBox));
+      parts.push(
+        handoutSection(t('check.sections.problems', lang, { count: report.warn.length })),
+        ...report.warn.map(warningBox)
+      );
     }
     // A section with nothing in it (the template when its handout is missing)
     // is left out.
     if (report.templateLines.length) {
-      parts.push(handoutSection(t('check.sections.template', lang)));
-      parts.push(...report.templateLines.map((l) => p(l)));
+      parts.push(
+        handoutSection(t('check.sections.template', lang)),
+        ...report.templateLines.map((l) => p(l))
+      );
     }
     if (report.lines.length) {
-      parts.push(handoutSection(t('check.sections.sheets', lang)));
-      parts.push(...report.lines.map((l) => p(l)));
+      parts.push(
+        handoutSection(t('check.sections.sheets', lang)),
+        ...report.lines.map((l) => p(l))
+      );
     }
     parts.push(handoutSection(t('check.sections.tokens', lang)));
     if (!report.runs.length) {
@@ -15834,30 +15976,10 @@ treasure = other_items_treasure`;
       if (summary) {
         parts.push(p(summary, muted));
       }
-      const rows = run.rows.map((r) => {
-        const seen = report.survey.characters
-          ? report.survey.attrs.get(r.label.replace(/\|max$/, '').toLowerCase())
-          : null;
-        const notes = [t(`check.status.${r.status}`, lang)];
-        if (r.status === 'change') {
-          notes.push(t('check.was', lang, { value: r.old ?? '' }));
-        }
-        if (report.survey.characters && !seen) {
-          notes.push(t('check.status.unseen', lang));
-        }
-        if (seen?.formula) {
-          notes.push(t('check.status.formula', lang));
-        }
-        return [
-          `<code style="${s.code}">${escapeHtml(r.label)}</code>`,
-          escapeHtml(r.field),
-          escapeHtml(r.value.slice(0, 200)),
-          escapeHtml(notes.join('; ')),
-        ];
-      });
+      const rows = run.rows.map((r) => checkRow(r, report.survey, lang));
       parts.push(
         handoutTable(
-          ['attribute', 'field', 'value', 'status'].map((k) => t(`check.columns.${k}`, lang)),
+          ['attribute', 'field', 'value', 'status'].map((k) => t('check.columns.' + k, lang)),
           rows
         )
       );
@@ -15888,114 +16010,140 @@ treasure = other_items_treasure`;
   }
 
   /**
-   * Runs the check and reports it.
+   * Checks the chosen template itself.
    *
-   * @param {string} playerId GM's player ID.
-   * @param {object[]} tokens Selected tokens (may be empty).
+   * @param {{warn: string[], templateLines: string[]}} report Findings so far.
+   * @param {{name: string, chosen: string|null, profile: object}} tpl The template.
    * @param {string} lang Locale.
-   * @returns {Promise<void>}
+   * @returns {void}
    */
-  async function runCheck(playerId, tokens, lang) {
-    const name = getSettings().profile;
-    const chosen = name === 'none' ? null : TEMPLATES[name]?.name || name;
-    const profile = await loadProfile(name);
-    const survey = surveySheets();
-    const warn = [];
-    const templateLines = [];
-    // Lines about the game's sheets; "lines" is what the code below adds to.
-    const lines = [];
-    // The template itself.
+  function checkTemplate(report, { name, chosen, profile }, lang) {
     if (!chosen) {
-      templateLines.push(t('check.noTemplate', lang));
-    } else if (profile.missing) {
-      warn.push(t('check.missing', lang, { name: `${PROFILE_HANDOUT_PREFIX}${name}` }));
-    } else {
-      templateLines.push(t('check.template', lang, { name: chosen, count: profile.map.length }));
-      if (profile.unknown.length) {
-        warn.push(t('warnings.profileLines', lang, { name, lines: profile.unknown.join('; ') }));
-      }
+      report.templateLines.push(t('check.noTemplate', lang));
+      return;
     }
-    // The game's sheets.
-    if (!survey.characters) {
-      lines.push(t('check.noSheets', lang));
-    } else {
-      lines.push(t('check.sheets', lang, { count: survey.characters }));
-      // Built-in sheets recognised by the attributes they always make.
-      const found = Object.keys(TEMPLATES).filter((k) =>
-        TEMPLATES[k].signature.some((a) => survey.attrs.has(a.toLowerCase()))
+    if (profile.missing) {
+      report.warn.push(t('check.missing', lang, { name: PROFILE_HANDOUT_PREFIX + name }));
+      return;
+    }
+    report.templateLines.push(
+      t('check.template', lang, { name: chosen, count: profile.map.length })
+    );
+    if (profile.unknown.length) {
+      report.warn.push(
+        t('warnings.profileLines', lang, { name, lines: profile.unknown.join('; ') })
       );
-      const target = TEMPLATES[name] ? name : profile.extends;
-      if (found.length) {
-        lines.push(
-          t('check.found', lang, { names: found.map((k) => TEMPLATES[k].name).join(', ') })
-        );
-      }
-      const wrongSheet = target && found.length && !found.includes(target);
-      if (wrongSheet) {
-        warn.push(
-          t('check.wrongSheet', lang, {
-            name: TEMPLATES[target].name,
-            found: TEMPLATES[found[0]].name,
-            key: found[0],
-          })
-        );
-      } else if (!chosen && found.length) {
-        lines.push(t('check.couldUse', lang, { name: TEMPLATES[found[0]].name, key: found[0] }));
-      }
-      const rightSheet = !!target && found.includes(target);
-      if (profile.map.length) {
-        const unseen = [
-          ...new Set(
-            profile.map.map((m) => m.attribute).filter((a) => !survey.attrs.has(a.toLowerCase()))
-          ),
-        ];
-        const formulas = [
-          ...new Set(
-            profile.map
-              .map((m) => m.attribute)
-              .filter((a) => survey.attrs.get(a.toLowerCase())?.formula)
-          ),
-        ];
-        const { matched, share } = matchShare(profile.map, survey.attrs);
-        lines.push(t('check.share', lang, { share: Math.round(share * 100) }));
-        // A template for another sheet explains the missing names already.
-        if (unseen.length && !wrongSheet) {
-          // Unused fields are normal on the right sheet; none at all is not.
-          (matched || rightSheet ? lines : warn).push(
-            t('check.unseen', lang, { count: unseen.length, names: shortList(unseen, lang) })
-          );
-        }
-        if (formulas.length) {
-          warn.push(t('check.formulas', lang, { names: shortList(formulas, lang) }));
-        }
-      }
-      const current = profile.map.length ? matchShare(profile.map, survey.attrs).share : 0;
-      // Without a signature to go on, compare how many attributes match.
-      const best = found.length ? null : betterTemplate(survey.attrs, name, current);
-      if (best) {
-        warn.push(
-          t('check.suggest', lang, {
-            name: TEMPLATES[best.key].name,
-            key: best.key,
-            share: Math.round(best.share * 100),
-          })
-        );
-      }
     }
-    // A dry run for each selected token.
+  }
+
+  /**
+   * Lists a template's attributes that pass a test, once each.
+   *
+   * @param {object[]} map Template mappings.
+   * @param {function(string): boolean} test Test.
+   * @returns {string[]} Attribute names.
+   */
+  function attributesWhere(map, test) {
+    return [...new Set(map.map((m) => m.attribute).filter(test))];
+  }
+
+  /**
+   * Compares the template with the game's own characters.
+   *
+   * @param {{warn: string[], lines: string[], survey: object}} report Findings so far.
+   * @param {{name: string, chosen: string|null, profile: object}} tpl The template.
+   * @param {string} lang Locale.
+   * @returns {void}
+   */
+  function checkSheets(report, { name, chosen, profile }, lang) {
+    const { warn, lines, survey } = report;
+    lines.push(t('check.sheets', lang, { count: survey.characters }));
+    // Built-in sheets recognised by the attributes they always make.
+    const found = Object.keys(TEMPLATES).filter((k) =>
+      TEMPLATES[k].signature.some((a) => survey.attrs.has(a.toLowerCase()))
+    );
+    const target = TEMPLATES[name] ? name : profile.extends;
+    if (found.length) {
+      lines.push(t('check.found', lang, { names: found.map((k) => TEMPLATES[k].name).join(', ') }));
+    }
+    const wrongSheet = target && found.length && !found.includes(target);
+    if (wrongSheet) {
+      warn.push(
+        t('check.wrongSheet', lang, {
+          name: TEMPLATES[target].name,
+          found: TEMPLATES[found[0]].name,
+          key: found[0],
+        })
+      );
+    } else if (!chosen && found.length) {
+      lines.push(t('check.couldUse', lang, { name: TEMPLATES[found[0]].name, key: found[0] }));
+    }
+    const rightSheet = !!target && found.includes(target);
+    if (profile.map.length) {
+      checkAttributes(report, profile.map, { wrongSheet, rightSheet }, lang);
+    }
+    const current = profile.map.length ? matchShare(profile.map, survey.attrs).share : 0;
+    // Without a signature to go on, compare how many attributes match.
+    const best = found.length ? null : betterTemplate(survey.attrs, name, current);
+    if (best) {
+      warn.push(
+        t('check.suggest', lang, {
+          name: TEMPLATES[best.key].name,
+          key: best.key,
+          share: Math.round(best.share * 100),
+        })
+      );
+    }
+  }
+
+  /**
+   * Compares the template's attributes with the game's: how many match, which
+   * no sheet has, and which the sheet works out with a formula.
+   *
+   * @param {{warn: string[], lines: string[], survey: object}} report Findings so far.
+   * @param {object[]} map Template mappings.
+   * @param {{wrongSheet: boolean, rightSheet: boolean}} sheet Whether the template fits the game's sheet.
+   * @param {string} lang Locale.
+   * @returns {void}
+   */
+  function checkAttributes(report, map, { wrongSheet, rightSheet }, lang) {
+    const { warn, lines, survey } = report;
+    const unseen = attributesWhere(map, (a) => !survey.attrs.has(a.toLowerCase()));
+    const formulas = attributesWhere(map, (a) => survey.attrs.get(a.toLowerCase())?.formula);
+    const { matched, share } = matchShare(map, survey.attrs);
+    lines.push(t('check.share', lang, { share: Math.round(share * 100) }));
+    // A template for another sheet explains the missing names already.
+    if (unseen.length && !wrongSheet) {
+      // Unused fields are normal on the right sheet; none at all is not.
+      (matched || rightSheet ? lines : warn).push(
+        t('check.unseen', lang, { count: unseen.length, names: shortList(unseen, lang) })
+      );
+    }
+    if (formulas.length) {
+      warn.push(t('check.formulas', lang, { names: shortList(formulas, lang) }));
+    }
+  }
+
+  /**
+   * Runs the dry run for each selected token.
+   *
+   * @param {{warn: string[]}} report Findings so far.
+   * @param {object[]} tokens Selected tokens.
+   * @param {object} profile The template.
+   * @param {string} lang Locale.
+   * @returns {Promise<{runs: object[], tokenLines: ({label: string, text: string}|null)[]}>} One run and one line per token.
+   */
+  async function checkTokens(report, tokens, profile, lang) {
     const runs = [];
-    // One entry per token: its name, and the short facts about it.
     const tokenLines = [];
     // Statblocks read so far, and the journals an import of the tokens before
     // this one would make (name to statblock), so a batch is shown as it runs.
-    const known = new Map();
-    const planned = new Map();
-    const mode = getSettings().shareJournals;
+    const plan = { mode: getSettings().shareJournals, known: new Map(), planned: new Map() };
     for (const token of tokens) {
       const { creature, lines, charId, label } = await tokenCreature(token);
       if (!creature) {
         runs.push({ label, error: t('errors.noStatblock', lang) });
-        warn.push(`${label}: ${t('errors.noStatblock', lang)}`);
+        report.warn.push(`${label}: ${t('errors.noStatblock', lang)}`);
         tokenLines.push(null);
         continue;
       }
@@ -16015,26 +16163,40 @@ treasure = other_items_treasure`;
       if (charId) {
         bits.push(t('check.changes', lang, { count: run.changes }));
       } else {
-        bits.push(await journalPlan(creature.name, lines, { mode, known, planned }, lang));
+        bits.push(await journalPlan(creature.name, lines, plan, lang));
       }
       tokenLines.push({ label, text: bits.join(' · ') });
     }
-    const handout = writeCheckHandout(
-      { warn, templateLines, lines, tokenLines: tokenLines.map((l) => l?.text), runs, survey },
-      lang
-    );
+    return { runs, tokenLines };
+  }
+
+  /**
+   * Builds the check's chat card.
+   *
+   * @param {{warn: string[], templateLines: string[], lines: string[]}} report Findings.
+   * @param {({label: string, text: string}|null)[]} tokenLines One line per token.
+   * @param {object[]} tokens Selected tokens.
+   * @param {object|null} handout The check handout.
+   * @param {string} lang Locale.
+   * @returns {string[]} Card body.
+   */
+  function checkCard(report, tokenLines, tokens, handout, lang) {
+    const { warn, templateLines, lines } = report;
     const body = [];
     if (warn.length) {
-      body.push(buildSectionLabel(t('check.sections.problems', lang, { count: warn.length })));
-      body.push(...warn.map(warningBox));
+      body.push(
+        buildSectionLabel(t('check.sections.problems', lang, { count: warn.length })),
+        ...warn.map(warningBox)
+      );
     }
     if (templateLines.length) {
-      body.push(buildSectionLabel(t('check.sections.template', lang)));
-      body.push(...templateLines.map(noteLine));
+      body.push(
+        buildSectionLabel(t('check.sections.template', lang)),
+        ...templateLines.map(noteLine)
+      );
     }
     if (lines.length) {
-      body.push(buildSectionLabel(t('check.sections.sheets', lang)));
-      body.push(...lines.map(noteLine));
+      body.push(buildSectionLabel(t('check.sections.sheets', lang)), ...lines.map(noteLine));
     }
     body.push(buildSectionLabel(t('check.sections.tokens', lang)));
     if (!tokens.length) {
@@ -16045,11 +16207,13 @@ treasure = other_items_treasure`;
     if (shown.length > TOKEN_LIMIT) {
       body.push(noteLine(t('check.moreTokens', lang, { count: shown.length - TOKEN_LIMIT })));
     }
-    body.push(buildDivider());
+    const colour = warn.length ? COLOR_WARN_LINE : COLOR_ON;
+    const verdict = escapeHtml(
+      t(warn.length ? 'check.problems' : 'check.clean', lang, { count: warn.length })
+    );
     body.push(
-      `<div style="color:${warn.length ? COLOR_WARN_LINE : COLOR_ON};font-weight:bold;font-size:0.9em">${escapeHtml(
-        t(warn.length ? 'check.problems' : 'check.clean', lang, { count: warn.length })
-      )}</div>`
+      buildDivider(),
+      `<div style="color:${colour};font-weight:bold;font-size:0.9em">${verdict}</div>`
     );
     if (handout) {
       body.push(
@@ -16060,7 +16224,35 @@ treasure = other_items_treasure`;
       );
     }
     body.push(buildSecondaryButton(t('buttons.back', lang), `${COMMAND} menu`));
-    whisper(playerId, t('check.title', lang), body);
+    return body;
+  }
+
+  /**
+   * Runs the check and reports it.
+   *
+   * @param {string} playerId GM's player ID.
+   * @param {object[]} tokens Selected tokens (may be empty).
+   * @param {string} lang Locale.
+   * @returns {Promise<void>}
+   */
+  async function runCheck(playerId, tokens, lang) {
+    const name = getSettings().profile;
+    const chosen = name === 'none' ? null : TEMPLATES[name]?.name || name;
+    const profile = await loadProfile(name);
+    const survey = surveySheets();
+    const report = { warn: [], templateLines: [], lines: [], survey };
+    checkTemplate(report, { name, chosen, profile }, lang);
+    if (survey.characters) {
+      checkSheets(report, { name, chosen, profile }, lang);
+    } else {
+      report.lines.push(t('check.noSheets', lang));
+    }
+    const { runs, tokenLines } = await checkTokens(report, tokens, profile, lang);
+    const handout = writeCheckHandout(
+      { ...report, tokenLines: tokenLines.map((l) => l?.text), runs },
+      lang
+    );
+    whisper(playerId, t('check.title', lang), checkCard(report, tokenLines, tokens, handout, lang));
   }
 
   // Journal handouts: the Help handout and the Command Deck. Both are rebuilt on
