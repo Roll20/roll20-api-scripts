@@ -27,7 +27,7 @@ import {
   SCRIPT_VERSION,
 } from './constants.js';
 import { t } from './i18n.js';
-import { readStatblock } from './importer.js';
+import { findSharedJournal, readStatblock } from './importer.js';
 import { getSettings } from './state.js';
 import { HANDOUT_STYLE, handoutPage, handoutSection, handoutTable } from './styles.js';
 import { escapeHtml, readField, toText } from './utils.js';
@@ -205,16 +205,45 @@ function shortList(names, lang) {
 }
 
 /**
+ * Says whether importing a token would make a journal or join one, as the
+ * shareJournals setting says.
+ *
+ * @param {string} name The creature's name.
+ * @param {string[]} lines The token's statblock lines.
+ * @param {{mode: string, known: Map<string, string>, planned: Map<string, string>}} run The setting, the statblocks read, and the journals the tokens before would make.
+ * @param {string} lang Locale.
+ * @returns {Promise<string>} The text for the token's line.
+ */
+async function journalPlan(name, lines, run, lang) {
+  const shared = await findSharedJournal(name, lines, { mode: run.mode, known: run.known });
+  if (shared) {
+    return t(shared.differs ? 'check.wouldJoinDiffers' : 'check.wouldJoin', lang, {
+      name: toText(shared.character.get('name')),
+    });
+  }
+  const wanted = toText(name).trim().toLowerCase();
+  const key = lines.join('\n');
+  const before = run.planned.get(wanted);
+  if (run.mode !== 'never' && before !== undefined && (run.mode === 'name' || before === key)) {
+    return t(before === key ? 'check.wouldJoin' : 'check.wouldJoinDiffers', lang, { name });
+  }
+  if (run.mode === 'never' || before === undefined) {
+    run.planned.set(wanted, key);
+  }
+  return t('check.wouldMake', lang);
+}
+
+/**
  * Reads the statblock a token would import: its journal's (when CreatureGen
  * made it) or its own GM notes.
  *
  * @param {object} token Roll20 graphic.
- * @returns {Promise<{creature: object|null, charId: string|null, label: string}>} The creature, its journal, and a name.
+ * @returns {Promise<{creature: object|null, lines: string[], charId: string|null, label: string}>} The creature, its statblock lines, its journal, and a name.
  */
 async function tokenCreature(token) {
   const character = getObj('character', toText(token.get('represents')));
   const charId = character && isCreatureGenCharacter(character.id) ? character.id : null;
-  let read = { creature: null };
+  let read = { creature: null, lines: [] };
   if (charId) {
     read = readStatblock(await readField(character, 'gmnotes'));
   }
@@ -223,7 +252,7 @@ async function tokenCreature(token) {
   }
   const label =
     toText(character?.get('name')) || toText(token.get('name')) || read.creature?.name || '?';
-  return { creature: read.creature, charId, label };
+  return { creature: read.creature, lines: read.lines, charId, label };
 }
 
 /**
@@ -423,8 +452,13 @@ export async function runCheck(playerId, tokens, lang) {
   const runs = [];
   // One entry per token: its name, and the short facts about it.
   const tokenLines = [];
+  // Statblocks read so far, and the journals an import of the tokens before
+  // this one would make (name to statblock), so a batch is shown as it runs.
+  const known = new Map();
+  const planned = new Map();
+  const mode = getSettings().shareJournals;
   for (const token of tokens) {
-    const { creature, charId, label } = await tokenCreature(token);
+    const { creature, lines, charId, label } = await tokenCreature(token);
     if (!creature) {
       runs.push({ label, error: t('errors.noStatblock', lang) });
       warn.push(`${label}: ${t('errors.noStatblock', lang)}`);
@@ -446,6 +480,8 @@ export async function runCheck(playerId, tokens, lang) {
     }
     if (charId) {
       bits.push(t('check.changes', lang, { count: run.changes }));
+    } else {
+      bits.push(await journalPlan(creature.name, lines, { mode, known, planned }, lang));
     }
     tokenLines.push({ label, text: bits.join(' · ') });
   }

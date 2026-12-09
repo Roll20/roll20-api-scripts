@@ -1,6 +1,7 @@
 // Importing statblocks: from tokens' GM notes, from a handout, and rebuilding
 // a journal from its edited statblock (--update). Several tokens are done one
-// at a time, and one bad statblock does not stop the rest.
+// at a time, and one bad statblock does not stop the rest. Tokens for the
+// same creature share one journal, as the shareJournals setting says.
 
 import {
   createCharacter,
@@ -8,6 +9,7 @@ import {
   hitPointsFor,
   isCreatureGenCharacter,
   statblockHtml,
+  storedCreature,
 } from './build/character.js';
 import { loadProfile } from './build/profiles.js';
 import { TEMPLATES } from './build/templates.js';
@@ -94,7 +96,7 @@ export function readStatblock(raw) {
  * Makes a journal from one token's GM notes and sets the token up.
  *
  * @param {object} token Roll20 graphic.
- * @param {object} options {name, playerId, profile, lang}.
+ * @param {object} options {name, playerId, profile, lang, known}.
  * @returns {Promise<object>} Result.
  */
 async function importToken(token, options) {
@@ -107,16 +109,109 @@ async function importToken(token, options) {
 }
 
 /**
- * Makes a journal from a parsed creature, and sets a token up when one is given.
+ * Turns statblock lines into one string, to compare two statblocks.
+ *
+ * @param {string[]} lines Statblock lines.
+ * @returns {string} Key.
+ */
+function linesKey(lines) {
+  return lines.join('\n');
+}
+
+/**
+ * Finds the journal a new token for this creature should share, as the
+ * shareJournals setting says. Only journals CreatureGen 2 made for the same
+ * player, and not archived, are shared; the oldest comes first.
+ *
+ * @param {string} name The creature's name (or the name chosen with --name).
+ * @param {string[]} lines The token's statblock lines.
+ * @param {{playerId?: string, mode: string, known?: Map<string, string>}} options Player, setting value, and the statblocks already read in this run (journal ID to key).
+ * @returns {Promise<{character: object, differs: boolean}|null>} The journal, and whether its statblock differs from the token's; null for a new journal.
+ */
+export async function findSharedJournal(name, lines, options) {
+  if (options.mode === 'never') {
+    return null;
+  }
+  const wanted = toText(name).trim().toLowerCase();
+  if (!wanted) {
+    return null;
+  }
+  const player = toText(options.playerId);
+  const key = linesKey(lines);
+  const candidates = findObjs({ _type: 'character' }).filter(
+    (c) =>
+      toText(c.get('name')).trim().toLowerCase() === wanted &&
+      toText(c.get('controlledby')) === player &&
+      !c.get('archived') &&
+      isCreatureGenCharacter(c.id) &&
+      storedCreature(c.id)
+  );
+  for (const character of candidates) {
+    let theirs = options.known?.get(character.id);
+    if (theirs === undefined) {
+      theirs = linesKey(readStatblock(await readField(character, 'gmnotes')).lines);
+      options.known?.set(character.id, theirs);
+    }
+    const differs = theirs !== key;
+    if (options.mode === 'name' || !differs) {
+      return { character, differs };
+    }
+  }
+  return null;
+}
+
+/**
+ * Sets a token up for a journal it shares: from the journal's creature, with
+ * its own hit points. The journal and its default token are left alone.
+ *
+ * @param {object} character Roll20 character.
+ * @param {object} token Roll20 graphic, or null.
+ * @param {object} settings Mod settings.
+ * @param {string} [playerId] The player it is for.
+ * @returns {void}
+ */
+function joinJournal(character, token, settings, playerId) {
+  if (!token) {
+    return;
+  }
+  const creature = { ...storedCreature(character.id), name: character.get('name') };
+  setUpToken(token, creature, settings, {
+    charId: character.id,
+    hp: hitPointsFor(creature, settings),
+  });
+  if (playerId) {
+    token.set('controlledby', playerId);
+  }
+}
+
+/**
+ * Makes a journal from a parsed creature, or finds the journal it shares,
+ * and sets a token up when one is given.
  *
  * @param {object} creature Parsed creature.
  * @param {string[]} lines Statblock lines.
- * @param {object} options {name, playerId, profile, lang}.
+ * @param {object} options {name, playerId, profile, lang, known}.
  * @param {object} [token] Roll20 graphic.
- * @returns {object} Result.
+ * @returns {Promise<object>} Result.
  */
-function makeCreature(creature, lines, options, token) {
+async function makeCreature(creature, lines, options, token) {
   const settings = getSettings();
+  const shared = await findSharedJournal(options.name || creature.name, lines, {
+    playerId: options.playerId,
+    mode: settings.shareJournals,
+    known: options.known,
+  });
+  if (shared) {
+    joinJournal(shared.character, token, settings, options.playerId);
+    return {
+      ok: true,
+      label: shared.character.get('name'),
+      charId: shared.character.id,
+      warnings: [],
+      linked: true,
+      differs: shared.differs,
+    };
+  }
   const hp = hitPointsFor(creature, settings);
   const img = token ? toText(token.get('imgsrc')) : '';
   const character = createCharacter(creature, lines, {
@@ -127,6 +222,7 @@ function makeCreature(creature, lines, options, token) {
     lang: options.lang,
     profile: options.profile,
   });
+  options.known?.set(character.id, linesKey(lines));
   if (token) {
     setUpToken(token, { ...creature, name: character.get('name') }, settings, {
       charId: character.id,
@@ -219,9 +315,16 @@ function report(playerId, results, lang, notes = []) {
   for (const r of results) {
     if (r.ok) {
       const link = `<a href="http://journal.roll20.net/character/${escapeHtml(r.charId)}" style="color:${COLOR_ON}">${escapeHtml(r.label)}</a>`;
-      body.push(
-        `<div>✔ ${link}${r.updated ? ` ${escapeHtml(t('messages.updated', lang))}` : ''}</div>`
-      );
+      let note = '';
+      if (r.updated) {
+        note = ` ${escapeHtml(t('messages.updated', lang))}`;
+      } else if (r.linked) {
+        note = ` ${escapeHtml(t('messages.linked', lang))}`;
+      }
+      body.push(`<div>✔ ${link}${note}</div>`);
+      if (r.differs) {
+        body.push(noteLine(t('messages.linkedDiffers', lang)));
+      }
       for (const w of r.warnings || []) {
         body.push(noteLine(warningText(w, lang)));
       }
@@ -231,9 +334,17 @@ function report(playerId, results, lang, notes = []) {
       );
     }
   }
-  const made = results.filter((r) => r.ok).length;
+  const done = results.filter((r) => r.ok).length;
+  const linked = results.filter((r) => r.linked).length;
+  const failed = results.length - done;
   body.push(buildDivider());
-  body.push(noteLine(t('messages.importSummary', lang, { made, failed: results.length - made })));
+  body.push(
+    noteLine(
+      linked
+        ? t('messages.importSummaryLinked', lang, { made: done - linked, linked, failed })
+        : t('messages.importSummary', lang, { made: done, failed })
+    )
+  );
   const target = whisperTarget(playerId);
   sendChat(
     SCRIPT_NAME,
@@ -281,8 +392,9 @@ async function profileFor(playerId, lang) {
 export async function importTokens(playerId, tokens, options = {}) {
   const lang = getLang();
   const profile = await profileFor(playerId, lang);
+  const known = new Map();
   const results = await runQueue(tokens, (token) =>
-    importToken(token, { ...options, profile: profile.map, lang })
+    importToken(token, { ...options, profile: profile.map, lang, known })
   );
   report(playerId, results, lang, profile.notes);
   return results;
@@ -337,7 +449,7 @@ export async function importHandout(playerId, handoutName, tokens, options = {})
     return makeCreature(
       creature,
       lines,
-      { ...options, profile: profile.map, lang },
+      { ...options, profile: profile.map, lang, known: new Map() },
       tokens.length === 1 ? tokens[0] : null
     );
   });

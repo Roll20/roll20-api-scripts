@@ -27,6 +27,7 @@ export default {
     resize: 'Size tokens to the creature',
     vision: 'Give tokens vision',
     defaultToken: 'Set the default token',
+    shareJournals: 'Same-name tokens',
     rollsTo: 'Rolls go to',
     cardStyle: 'Attack cards',
     critConfirm: 'Roll critical confirmations',
@@ -42,6 +43,11 @@ export default {
     hitPoints: {
       average: 'Average (as written)',
       roll: 'Roll for each token',
+    },
+    shareJournals: {
+      match: 'Share when the statblock matches',
+      name: 'One journal per name',
+      never: 'A journal for each token',
     },
     rollsTo: {
       gm: 'The GM',
@@ -104,6 +110,9 @@ export default {
     values: '{count} values',
     noValues: 'statblock read; only the CGen_ attributes would be written',
     empty: '{count} empty (not in the statblock)',
+    wouldMake: 'an import would make a journal',
+    wouldJoin: 'an import would link it to the journal {name}',
+    wouldJoinDiffers: 'an import would link it to the journal {name}, whose statblock differs',
     moreTokens: 'And {count} more tokens: see the full report.',
     skipped: '{count} skills it lacks left alone',
     changes: 'an update would change {count}',
@@ -234,6 +243,10 @@ export default {
     legacyState: 'Settings left by CreatureGen 1.32 were removed. Card designs are now a setting.',
     addedToTurnOrder: 'Added to the turn order: {count}.',
     importSummary: 'Made or updated: {made}. Failed: {failed}.',
+    importSummaryLinked: 'Made: {made}. Linked to a journal already there: {linked}. Failed: {failed}.',
+    linked: '(linked to the journal already there)',
+    linkedDiffers:
+      'This token’s statblock differs from the journal’s, so it was not used. To change the journal, edit the statblock in its GM notes and update it.',
     updated: '(updated)',
     unnamedToken: 'Unnamed token',
     legacyDesign:
@@ -325,6 +338,8 @@ export default {
         'Select the token and type !creaturegen.',
         'Use the token’s abilities: Init, Fort, Ref, Will, Attacks, Skills, Spells and Specials.',
       ],
+      shared:
+        'Select several tokens to import them all at once. Tokens for the same creature share one journal, and each keeps its own hit points. Updating a shared journal changes it for all its tokens. Same-name tokens in the settings changes how journals are shared.',
     },
     statblocks: {
       title: 'Statblocks',
@@ -371,6 +386,8 @@ export default {
         resize: 'Sizes the token from the creature’s space or size.',
         vision: 'Gives the token vision, with darkvision from its senses.',
         defaultToken: 'Saves the token as the journal’s default token.',
+        shareJournals:
+          'Whether tokens for the same creature share one journal. match: when the name and the statblock match. name: one journal per name; the first journal is kept, and a token with another statblock is set up from it. never: a journal for each token.',
         rollsTo: 'Whether rolls are whispered to the GM or shown to everyone.',
         cardStyle: 'Full attack cards, or one line per attack.',
         critConfirm: 'Rolls a confirmation on a critical threat.',

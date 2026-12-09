@@ -28,7 +28,17 @@ export const SETTING_SECTIONS = [
   ['general', ['language', 'profile', 'startupMessage']],
   [
     'token',
-    ['hpBar', 'acBar', 'hitPoints', 'playersSeeHp', 'showName', 'resize', 'vision', 'defaultToken'],
+    [
+      'hpBar',
+      'acBar',
+      'hitPoints',
+      'playersSeeHp',
+      'showName',
+      'resize',
+      'vision',
+      'defaultToken',
+      'shareJournals',
+    ],
   ],
   ['cards', ['rollsTo', 'cardStyle', 'critConfirm', 'links']],
 ];

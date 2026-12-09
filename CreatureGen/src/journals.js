@@ -124,6 +124,7 @@ export function buildHelpHtml(locale) {
     ${p(h('intro'))}
     ${h2('quickStart.title')}
     ${list(raw('quickStart.steps'), true)}
+    ${p(h('quickStart.shared'))}
     ${h2('statblocks.title')}
     ${list(raw('statblocks.items'))}
     ${h2('commands.title')}

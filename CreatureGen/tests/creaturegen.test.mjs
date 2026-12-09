@@ -34,7 +34,7 @@ async function imported(name, options = {}) {
 describe('start-up', () => {
   it('logs its version, makes the handouts and greets the GM', () => {
     const api = start();
-    assert.match(api.logs[0], /CreatureGen v2\.0\.0/);
+    assert.match(api.logs[0], /CreatureGen v2\.1\.0/);
     const names = api.ofType('handout').map((h) => h.attrs.name);
     assert.ok(names.includes('CreatureGen - Help'));
     assert.ok(names.includes('CreatureGen - Command Deck'));
@@ -453,6 +453,171 @@ describe('--update', () => {
     await run(api, '!creaturegen --update', [token]);
     assert.equal(token.attrs.bar1_max, 9);
     assert.equal(token.attrs.bar1_value, 9);
+  });
+});
+
+describe('shared journals', () => {
+  /**
+   * Lists the tokens that represent a character.
+   *
+   * @param {object} api Sandbox.
+   * @param {object} character Character.
+   * @returns {object[]} Tokens.
+   */
+  const tokensOf = (api, character) =>
+    api.ofType('graphic').filter((g) => g.attrs.represents === character.id);
+
+  it('gives tokens with the same statblock one journal, each with its own bars', async () => {
+    const api = start();
+    const tokens = Array.from({ length: 4 }, () => creatureToken(api, 'goblin'));
+    await run(api, '!creaturegen', tokens);
+    const characters = api.ofType('character');
+    assert.equal(characters.length, 1);
+    assert.equal(tokensOf(api, characters[0]).length, 4);
+    for (const token of tokens) {
+      assert.equal(token.attrs.name, 'Goblin');
+      assert.equal(token.attrs.bar1_value, 6);
+      assert.equal(token.attrs.bar1_link, '');
+    }
+    assert.equal(api.defaultTokens.size, 1);
+    const card = api.lastChat();
+    assert.match(card, /linked to the journal already there/);
+    assert.match(card, /Made: 1\. Linked to a journal already there: 3\. Failed: 0\./);
+    assert.doesNotMatch(card, KEY_LEAK);
+  });
+  it('makes a second journal when the statblock differs', async () => {
+    const api = start();
+    const plain = creatureToken(api, 'goblin');
+    const tough = addToken(api, {
+      gmnotes: asGmNotes(statblock('goblin').replace('hp 6 (1d10+1)', 'hp 11 (1d10+6)')),
+    });
+    await run(api, '!creaturegen', [plain, tough]);
+    assert.equal(api.ofType('character').length, 2);
+    assert.equal(tough.attrs.bar1_value, 11);
+  });
+  it('joins a journal made by an earlier import', async () => {
+    const { api, character } = await imported('goblin');
+    const later = creatureToken(api, 'goblin');
+    await run(api, '!creaturegen', [later]);
+    assert.equal(api.ofType('character').length, 1);
+    assert.equal(later.attrs.represents, character.id);
+  });
+  it('takes an imported token back to its own journal instead of leaving it empty', async () => {
+    const { api, token, character } = await imported('goblin');
+    await run(api, '!creaturegen', [token]);
+    assert.equal(api.ofType('character').length, 1);
+    assert.equal(token.attrs.represents, character.id);
+  });
+  it('shares by name alone when asked: the first journal is kept', async () => {
+    const api = start();
+    await run(api, '!creaturegen config shareJournals name');
+    const plain = creatureToken(api, 'goblin');
+    const tough = addToken(api, {
+      gmnotes: asGmNotes(statblock('goblin').replace('hp 6 (1d10+1)', 'hp 11 (1d10+6)')),
+    });
+    await run(api, '!creaturegen', [plain, tough]);
+    const characters = api.ofType('character');
+    assert.equal(characters.length, 1);
+    assert.equal(attr(api, characters[0], 'CGen_hp'), 6);
+    assert.equal(tough.attrs.represents, characters[0].id);
+    assert.equal(tough.attrs.bar1_value, 6);
+    assert.match(api.lastChat(), /statblock differs from the journal’s, so it was not used/);
+  });
+  it('gives each token its own journal when sharing is off', async () => {
+    const api = start();
+    await run(api, '!creaturegen config shareJournals never');
+    const tokens = Array.from({ length: 3 }, () => creatureToken(api, 'goblin'));
+    await run(api, '!creaturegen', tokens);
+    assert.equal(api.ofType('character').length, 3);
+    assert.match(api.lastChat(), /Made or updated: 3\. Failed: 0\./);
+  });
+  it('rolls hit points for each token that shares a journal', async () => {
+    const api = start();
+    await run(api, '!creaturegen config hitPoints roll');
+    let face = 0;
+    api.fixRolls(() => (face++ % 10) + 1);
+    const tokens = Array.from({ length: 3 }, () => creatureToken(api, 'goblin'));
+    await run(api, '!creaturegen', tokens);
+    assert.equal(api.ofType('character').length, 1);
+    const hps = tokens.map((t) => t.attrs.bar1_value);
+    for (const hp of hps) {
+      assert.ok(hp >= 2 && hp <= 11, `goblin hp ${hp}`);
+    }
+    assert.equal(new Set(hps).size, 3, `rolled ${hps}`);
+  });
+  it('does not share a GM’s journal with a player’s creature', async () => {
+    const api = start();
+    const mine = creatureToken(api, 'wolf');
+    const theirs = creatureToken(api, 'wolf');
+    await run(api, '!creaturegen', [mine]);
+    await run(api, '!creaturegen --player Player One', [theirs]);
+    assert.equal(api.ofType('character').length, 2);
+    assert.equal(theirs.attrs.controlledby, 'p1');
+    assert.notEqual(theirs.attrs.represents, mine.attrs.represents);
+  });
+  it('never takes over a journal CreatureGen did not make', async () => {
+    const api = start();
+    const own = api.add('character', { name: 'Goblin', controlledby: '' });
+    const token = creatureToken(api, 'goblin');
+    await run(api, '!creaturegen', [token]);
+    assert.equal(api.ofType('character').length, 2);
+    assert.notEqual(token.attrs.represents, own.id);
+  });
+  it('joins the journal chosen with --name', async () => {
+    const api = start();
+    const first = creatureToken(api, 'goblin');
+    await run(api, '!creaturegen --name Goblin Raider', [first]);
+    const second = creatureToken(api, 'goblin');
+    await run(api, '!creaturegen --name goblin raider', [second]);
+    assert.equal(api.ofType('character').length, 1);
+    assert.equal(second.attrs.represents, first.attrs.represents);
+    assert.equal(second.attrs.name, 'Goblin Raider');
+  });
+  it('updates a shared journal for every token, refreshing only the selected bars', async () => {
+    const api = start();
+    const [a, b] = [creatureToken(api, 'goblin'), creatureToken(api, 'goblin')];
+    await run(api, '!creaturegen', [a, b]);
+    const character = api.ofType('character')[0];
+    character.set(
+      'gmnotes',
+      asGmNotes(statblock('goblin').replace('hp 6 (1d10+1)', 'hp 9 (1d10+4)'))
+    );
+    await run(api, '!creaturegen --update', [a]);
+    assert.equal(attr(api, character, 'CGen_hp'), 9);
+    assert.equal(a.attrs.bar1_max, 9);
+    assert.equal(b.attrs.bar1_max, 6);
+  });
+  it('says in a check which tokens would share a journal', async () => {
+    const api = start();
+    const tokens = [creatureToken(api, 'goblin'), creatureToken(api, 'goblin')];
+    tokens.push(
+      addToken(api, {
+        gmnotes: asGmNotes(statblock('goblin').replace('hp 6 (1d10+1)', 'hp 11 (1d10+6)')),
+      })
+    );
+    await run(api, '!creaturegen check', tokens);
+    let card = api.lastChat();
+    assert.equal(api.ofType('character').length, 0);
+    assert.match(card, /an import would make a journal/);
+    assert.match(card, /an import would link it to the journal Goblin(?!,)/);
+    await run(api, '!creaturegen', [tokens[0]]);
+    await run(api, '!creaturegen config shareJournals name');
+    await run(api, '!creaturegen check', [tokens[2]]);
+    card = api.lastChat();
+    assert.match(card, /an import would link it to the journal Goblin, whose statblock differs/);
+  });
+  it('accepts the setting’s three values and refuses others', async () => {
+    const api = start();
+    assert.equal(api.cgState().settings.shareJournals, 'match');
+    await run(api, '!creaturegen config shareJournals never');
+    assert.equal(api.cgState().settings.shareJournals, 'never');
+    await run(api, '!creaturegen config shareJournals sometimes');
+    assert.equal(api.cgState().settings.shareJournals, 'never');
+  });
+  it('gives a game from 2.0.0 the default', () => {
+    const api = start({ state: { CreatureGen: { schemaVersion: 1, settings: { hpBar: '2' } } } });
+    assert.equal(api.cgState().settings.shareJournals, 'match');
+    assert.equal(api.cgState().settings.hpBar, '2');
   });
 });
 
