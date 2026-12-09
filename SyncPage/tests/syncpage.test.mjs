@@ -621,65 +621,57 @@ describe('house style', () => {
   });
 
   it('buttons are the same size and line up in cards and handouts', () => {
-    // Roll20 strips box-sizing and flex, so in a grid the table cell is the
-    // button: cells in a row share its height, and the link fills the width
-    const fills = (html) => {
-      const cells =
-        html.match(
-          /<td(?: colspan="\d")? style="width:\d+%;[^"]*"><a href="[^"]*" style="[^"]*"/g
-        ) || [];
-      assert.ok(cells.length > 0);
-      for (const c of cells) {
-        assert.match(
-          c,
-          /border:1px solid [^;]+;border-radius:3px;[^"]*vertical-align:middle/,
-          `cell is the button: ${c}`
-        );
-        assert.match(
-          c,
-          /<a [^>]*style="color:#[0-9a-f]+;background:none;border:none;padding:0;margin:0;text-decoration:none;display:block"$/,
-          `link fills it: ${c}`
-        );
+    // Blood and Honor's method: the table cell draws the button, with a height
+    // worked out from the longest label, so every button of a grid or a
+    // column of rows has one height; labels wrap and are never cut short
+    const cellsOf = (html) =>
+      [...html.matchAll(/<td(?: colspan="\d")? style="([^"]*)"><(a|span) [^>]*>([^<]*)</g)].map(
+        (m) => ({ style: m[1], text: m[3] })
+      );
+    const heightsOf = (html) => [
+      ...new Set(cellsOf(html).map((c) => /height:([\d.]+)em/.exec(c.style)?.[1])),
+    ];
+    const noEllipsis = (html) => {
+      for (const c of cellsOf(html)) {
+        assert.doesNotMatch(c.text, /…|\.\.\./, `not cut short: ${c.text}`);
       }
-      assert.doesNotMatch(html, /white-space:nowrap/);
     };
-    // Grids: equal columns
     const api = grouped();
     api.command('!syncpage');
     const menu = api.lastChat();
-    assert.match(menu, /border-spacing:4px;border:none;table-layout:fixed/);
-    assert.match(menu, /<td style="width:50%;background:/);
-    fills(menu);
-    // Label-and-button rows: the buttons sit in one fixed-width column
+    assert.match(menu, /border-spacing:3px;border:none;table-layout:fixed/);
+    assert.match(menu, /<td style="background:[^"]*;height:[\d.]+em;width:50\.00%"/);
+    assert.match(menu, /<td colspan="2" style="background:[^"]*;height:[\d.]+em"/);
+    noEllipsis(menu);
+    // A long group name wraps inside its button, which grows for every button
+    const long = grouped();
+    long.command('!syncpage group rename Town A very long group name for the lower town district');
+    long.command('!syncpage');
+    const wrapped = long.lastChat();
+    assert.match(wrapped, /A very long group name for the lower town district \(2\)/);
+    // The settings card: one height across all its settings
+    api.command('!syncpage settings');
+    assert.equal(heightsOf(api.lastChat().split('<hr')[0]).length, 1);
+    // Label-and-button rows: Copy and Keep here in fixed-width columns
     const left = start({ setup: (a) => token(a, 'pageB', { name: 'Ghost', left: 900 }) });
     left.command('!syncpage group create Town --page pageA');
     left.command('!syncpage group add Town --page pageB');
     const card = left.chat.map((c) => c.text).find((x) => x.includes('match nothing'));
-    assert.match(card, /Ghost<\/td><td style="width:40%;/);
-    fills(card);
-    // Command Deck: equal columns where the cell is the button (Roll20 strips
-    // box-sizing from handouts), so a row's buttons share its height; a
-    // leftover button spans the row
+    assert.match(
+      card,
+      /Ghost<\/td><td style="[^"]*width:72px"><a [^>]*>Copy<\/a><\/td><td style="[^"]*width:72px">/
+    );
+    // Command Deck: the same grid, a leftover button spans the row
     const deck = api.sandbox
       .findObjs({ _type: 'handout', name: 'SyncPage - Command Deck' })[0]
       .get('notes');
     assert.doesNotMatch(deck, /display:inline-block/);
-    assert.match(deck, /table-layout:fixed/);
-    assert.match(deck, /<td colspan="2" style="width:100%;background:/);
-    const deckLinks = deck.match(/<a href="!syncpage[^"]*" style="[^"]*"/g);
-    assert.ok(deckLinks.length >= 20);
-    for (const a of deckLinks) {
-      assert.match(a, /display:block;/);
-    }
-    const cells = deck.match(/<td style="width:50%;[^"]*"/g);
-    for (const c of cells) {
-      assert.match(c, /vertical-align:middle;/);
-      assert.match(c, /border:1px solid/);
-    }
-    // Help handout: the language code buttons fill their column
+    assert.match(deck, /<td colspan="2" style="background:/);
+    assert.ok(cellsOf(deck).length >= 20);
+    // Help handout: every language code button has one width
     const codes = helpNotes(api).match(/<a href="!syncpage set language [^"]*" style="[^"]*"/g);
     for (const c of codes) {
-      assert.match(c, /display:block;margin:0;/);
+      assert.match(c, /display:block;width:6em;/);
     }
   });
 

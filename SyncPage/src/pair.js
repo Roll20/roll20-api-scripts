@@ -6,10 +6,13 @@
 import {
   buildButton,
   buildButtonGrid,
-  buildButtonRow,
+  buildButtonRows,
   buildSecondaryButton,
   whisper,
 } from './chat.js';
+
+// Width of the Copy and Keep here buttons beside each unmatched object.
+const LEFTOVER_BUTTON_PX = 72;
 import { COMMAND } from './constants.js';
 import { createCopy, fingerprint, readProps } from './copy.js';
 import {
@@ -244,21 +247,23 @@ export function handleLeftovers(group, pageId, leftovers, gm) {
       o.get('name') || o.get('text') || t(`types.${o.get('_type')}`, lang),
       30
     );
-    const copy = buildSecondaryButton(t('buttons.copy', lang), `${COMMAND} request ${one} copy`);
-    const keep = buildSecondaryButton(
-      t('buttons.keepHere', lang),
-      `${COMMAND} request ${one} keep`
-    );
-    return buildButtonRow(label, [copy, keep]);
+    return {
+      label,
+      buttons: [
+        buildSecondaryButton(t('buttons.copy', lang), `${COMMAND} request ${one} copy`),
+        buildSecondaryButton(t('buttons.keepHere', lang), `${COMMAND} request ${one} keep`),
+      ],
+    };
   });
-  if (leftovers.length > 10) {
-    rows.push(
-      `<div>${escapeHtml(t('messages.andMore', lang, { count: leftovers.length - 10 }))}</div>`
-    );
-  }
+  const more =
+    leftovers.length > 10
+      ? `<div>${escapeHtml(t('messages.andMore', lang, { count: leftovers.length - 10 }))}</div>`
+      : '';
   whisper(gm || null, t('titles.leftovers', lang), [
     `<div>${escapeHtml(t('messages.leftovers', lang, { count: leftovers.length, page: pageName(pageId) }))}</div>`,
-    ...rows,
+    // Two columns of buttons, Copy and Keep here, one width and height each
+    buildButtonRows(rows, [LEFTOVER_BUTTON_PX, LEFTOVER_BUTTON_PX]),
+    more,
     buildButtonGrid([
       buildButton(t('buttons.copyAll', lang), `${COMMAND} request ${all} copy`),
       buildSecondaryButton(t('buttons.keepAll', lang), `${COMMAND} request ${all} keep`),

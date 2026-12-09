@@ -2,7 +2,7 @@
 // every start and when the language changes, so they always match the
 // installed version.
 
-import { buildLocaleFlag } from './chat.js';
+import { button, buildButtonGrid, buildLocaleFlag } from './chat.js';
 import {
   AUTHOR_LINKS,
   COLOR_ACCENT,
@@ -51,43 +51,15 @@ const STYLE = {
   btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;`,
   section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
   desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
-  // Handout button grid. Roll20 strips box-sizing and flex from handout notes,
-  // so a link can't fill its cell exactly; instead the cell is the button (its
-  // background and border) and the link inside it fills the width. Cells in a
-  // row always share the tallest one's height, and the text is centred in it.
-  gridTable:
-    'width:100%;border-collapse:separate;border-spacing:4px;border:none;table-layout:fixed;margin:0;',
-  gridCell: `background:${COLOR_BUTTON_BG};border:1px solid ${COLOR_BUTTON_BG};border-radius:3px;padding:3px 6px;text-align:center;vertical-align:middle;font-size:0.9em;`,
-  gridCellDark: `background:${COLOR_BUTTON_ALT_BG};border:1px solid ${COLOR_BUTTON_ALT_BORDER};border-radius:3px;padding:3px 6px;text-align:center;vertical-align:middle;font-size:0.9em;`,
-  gridLink: `color:${COLOR_BUTTON_TEXT};font-weight:bold;text-decoration:none;display:block;`,
-  gridLinkDark: `color:${COLOR_TEXT};text-decoration:none;display:block;`,
 };
 
-/**
- * Lays handout buttons out in equal columns. A button left over on the last
- * row takes the whole row.
- *
- * @param {{href: string, label: string, dark: boolean}[]} buttons Escaped href and label.
- * @param {number} [columns=2] Buttons per row.
- * @returns {string} HTML table.
- */
-function handoutGrid(buttons, columns = 2) {
-  const width = Math.floor(100 / columns);
-  const rows = [];
-  for (let i = 0; i < buttons.length; i += columns) {
-    const row = buttons.slice(i, i + columns);
-    const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
-    const cells = row
-      .map((b) => {
-        const cell = b.dark ? STYLE.gridCellDark : STYLE.gridCell;
-        const link = b.dark ? STYLE.gridLinkDark : STYLE.gridLink;
-        return `<td${span} style="width:${span ? 100 : width}%;${cell}"><a href="${b.href}" style="${link}">${b.label}</a></td>`;
-      })
-      .join('');
-    rows.push(`<tr>${cells}</tr>`);
-  }
-  return `<table style="${STYLE.gridTable}">${rows.join('')}</table>`;
-}
+// Aligned buttons: the Command Deck's groups use the chat cards' button grid
+// (two equal columns; the handout body is about 460 px wide), and every
+// language button in the Help handout has one width.
+const DECK_COLUMNS = 2;
+const HANDOUT_BODY_PX = 460;
+const LOCALE_BUTTON_LAYOUT =
+  'display:block;width:6em;text-align:center;margin:0;white-space:nowrap;';
 
 /**
  * Builds a table.
@@ -153,8 +125,8 @@ function handoutHeader(title, subtitle) {
 export function buildLocaleButton(locale, current) {
   const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
   const command = `${COMMAND} set language ${locale.code}`;
-  // Every code button fills its cell, so the column of buttons is one width.
-  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;display:block;margin:0;text-align:center;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  // One width for every code, so the buttons form a straight column.
+  return `<a href="${escapeHtml(command)}" style="${style}${LOCALE_BUTTON_LAYOUT}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
 }
 
 /**
@@ -254,13 +226,11 @@ export function buildHelpHtml(locale) {
 export function buildDeckHtml(locale) {
   const lang = getLocale(locale);
   const tr = (key, vars) => t(key, lang, vars);
-  const btn = (key, cmd, dark = false) => {
-    const href = escapeHtml(`${COMMAND} ${cmd}`.trim());
-    const label = escapeHtml(tr(`buttons.${key}`));
-    return { href, label, dark };
-  };
+  // button() escapes the label and command when it draws them
+  const btn = (key, cmd, dark = false) =>
+    button(tr(`buttons.${key}`), `${COMMAND} ${cmd}`.trim(), { primary: !dark });
   const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${handoutGrid(buttons)}`;
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_BODY_PX)}`;
   const groupName = '?{' + tr('queries.groupName').replaceAll(/[|,}{]/g, ' ') + '}';
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">

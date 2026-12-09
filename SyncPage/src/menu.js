@@ -2,21 +2,23 @@
 // and repair reports. Every card is whispered to the GM who asked.
 
 import {
+  button,
   buildButton,
   buildButtonGrid,
-  buildButtonRow,
+  buildButtonRows,
   buildDivider,
   buildItemTitle,
   buildNote,
   buildRow,
   buildSecondaryButton,
   buildSectionLabel,
+  buttonLines,
+  CHAT_BODY_PX,
+  VALUE_BUTTON_PX,
   whisper,
   whisperLine,
 } from './chat.js';
 import {
-  COLOR_ACCENT,
-  COLOR_CARD_BG_BOTTOM,
   COLOR_HIDDEN,
   COLOR_MUTED,
   COLOR_SHOWN,
@@ -108,10 +110,7 @@ export function showMenu(ctx) {
       buildSectionLabel(t('menu.groups', lang)),
       buildButtonGrid(
         groups.map((g) =>
-          buildSecondaryButton(
-            `${truncate(g.name, 20)} (${g.pages.length})`,
-            cmd(`group show ${g.id}`)
-          )
+          buildSecondaryButton(`${g.name} (${g.pages.length})`, cmd(`group show ${g.id}`))
         )
       )
     );
@@ -356,8 +355,14 @@ export function showPlayers(ctx, group) {
     buildSectionLabel(t('buttons.players', lang)),
     players.length ? '' : buildNote(t('players.none', lang)),
   ];
+  // Every player's row of page buttons gets one height: the longest page name,
+  // counted as the "you are here" cell (its ● makes it the widest)
+  const lines = buttonLines(
+    group.pages.map((p) => button(pageName(p), '')),
+    CHAT_BODY_PX / columns
+  );
   for (const player of players) {
-    parts.push(...playerParts(group, player, columns, lang));
+    parts.push(...playerParts(group, player, columns, lines, lang));
   }
   const saved = Object.keys(group.layout).length;
   parts.push(
@@ -365,7 +370,7 @@ export function showPlayers(ctx, group) {
     buildButtonGrid(
       [
         buildButton(
-          t('buttons.everyoneTo', lang, { page: truncate(pageName(group.source), 14) }),
+          t('buttons.everyoneTo', lang, { page: pageName(group.source) }),
           cmd(`move all ${group.source} --group ${group.id}`)
         ),
         buildSecondaryButton(t('buttons.saveLayout', lang), cmd(`layout save ${group.id}`)),
@@ -392,28 +397,28 @@ export function showPlayers(ctx, group) {
  * @param {object} group Group.
  * @param {object} player Player.
  * @param {number} columns Grid columns.
+ * @param {number} lines Button height in lines, shared by every player.
  * @param {string} lang Locale.
  * @returns {string[]} HTML parts.
  */
-function playerParts(group, player, columns, lang) {
+function playerParts(group, player, columns, lines, lang) {
   const here = pageOfPlayer(player.id);
   const name = truncate(player.get('displayname') || player.id, 22);
   const where = group.pages.includes(here)
     ? truncate(pageName(here), 18)
     : t('players.elsewhere', lang);
-  const buttons = group.pages.map((p) => {
-    const short = truncate(pageName(p), 14);
-    if (p !== here) {
-      return buildSecondaryButton(short, cmd(`move ${player.id} ${p} --group ${group.id}`));
-    }
-    return `<div style="color:${COLOR_ACCENT};text-align:center;border:1px solid ${COLOR_ACCENT};border-radius:3px;padding:1px 4px;font-size:0.9em">● ${escapeHtml(short)}</div>`;
-  });
+  // The page the player is on shows as an outlined cell with no link
+  const buttons = group.pages.map((p) =>
+    p === here
+      ? button(pageName(p), '')
+      : buildSecondaryButton(pageName(p), cmd(`move ${player.id} ${p} --group ${group.id}`))
+  );
   return [
     buildItemTitle(
       name,
       ` <span style="color:${COLOR_MUTED};font-weight:normal">(${escapeHtml(where)})</span>`
     ),
-    buildButtonGrid(buttons, columns),
+    buildButtonGrid(buttons, columns, CHAT_BODY_PX, lines),
   ];
 }
 
@@ -433,14 +438,18 @@ function selectedGridParts(ctx, group, columns, lang) {
   if (!linked.length) {
     return [buildNote(t('players.selectHint', lang))];
   }
+  const items = linked.slice(0, 12).map(({ obj, found }) => ({
+    label: truncate(obj.get('name') || obj.get('text') || t(`types.${obj.get('_type')}`, lang), 20),
+    cells: group.pages.map((p) => visibilityCell(group, found.linkId, obj.id, p, lang)),
+  }));
+  // One height for every object's grid, from the longest cell on the card
+  const lines = buttonLines(
+    items.flatMap((i) => i.cells),
+    CHAT_BODY_PX / columns
+  );
   const parts = [buildNote(t('deck.selectedDesc', lang))];
-  for (const { obj, found } of linked.slice(0, 12)) {
-    const label = truncate(
-      obj.get('name') || obj.get('text') || t(`types.${obj.get('_type')}`, lang),
-      20
-    );
-    const cells = group.pages.map((p) => visibilityCell(group, found.linkId, obj.id, p, lang));
-    parts.push(buildItemTitle(label), buildButtonGrid(cells, columns));
+  for (const { label, cells } of items) {
+    parts.push(buildItemTitle(label), buildButtonGrid(cells, columns, CHAT_BODY_PX, lines));
   }
   return parts;
 }
@@ -459,10 +468,9 @@ function selectedGridParts(ctx, group, columns, lang) {
 function visibilityCell(group, linkId, objId, p, lang) {
   const hidden = !!hiddenOn(group, linkId, p);
   const shownText = hidden ? t('players.hidden', lang) : t('players.shown', lang);
-  const text = `${truncate(pageName(p), 12)}: ${shownText}`;
+  const text = `${pageName(p)}: ${shownText}`;
   const href = cmd(`${hidden ? 'show' : 'hide'} page=${p} --ids ${objId} --back players`);
-  const bg = hidden ? COLOR_HIDDEN : COLOR_SHOWN;
-  return `<a href="${escapeHtml(href)}" style="background:${bg};color:${COLOR_CARD_BG_BOTTOM};padding:2px 6px;border-radius:3px;text-decoration:none;font-size:0.85em;display:block;margin:0;text-align:center">${escapeHtml(text)}</a>`;
+  return button(text, href, { colour: hidden ? COLOR_HIDDEN : COLOR_SHOWN });
 }
 
 /**
@@ -499,23 +507,29 @@ export function showSettings(ctx, group) {
   const lang = getLang();
   const scope = group ? `group ${group.id} ` : '';
   const parts = [group ? buildNote(t('settings.groupHint', lang)) : ''];
-  for (const def of SETTINGS) {
-    if (!group || def.scope === 'group') {
-      parts.push(...settingParts(def, group, scope, lang));
-    }
+  const blocks = SETTINGS.filter((def) => !group || def.scope === 'group').map((def) =>
+    settingBlock(def, group, scope, lang)
+  );
+  // One button height across every setting on the card
+  const lines = buttonLines(
+    blocks.flatMap((b) => b.buttons),
+    CHAT_BODY_PX / 2
+  );
+  for (const b of blocks) {
+    parts.push(
+      buildItemTitle(b.label, b.tag),
+      buildButtonGrid(b.buttons, 2, CHAT_BODY_PX, lines),
+      buildNote(b.note)
+    );
   }
   const reset = cmd(`settings reset ${scope}${yesNoQuery(t('queries.resetSettings', lang), lang)}`);
-  parts.push(
-    buildDivider(),
-    buildButtonGrid(
-      [
-        buildSecondaryButton(t('buttons.reset', lang), reset),
-        group ? buildSecondaryButton(t('buttons.group', lang), cmd(`group show ${group.id}`)) : '',
-        buildSecondaryButton(t('buttons.menu', lang), cmd('menu')),
-      ],
-      3
-    )
-  );
+  // One column per button, so none is left empty
+  const footer = [
+    buildSecondaryButton(t('buttons.reset', lang), reset),
+    group ? buildSecondaryButton(t('buttons.group', lang), cmd(`group show ${group.id}`)) : '',
+    buildSecondaryButton(t('buttons.menu', lang), cmd('menu')),
+  ].filter(Boolean);
+  parts.push(buildDivider(), buildButtonGrid(footer, footer.length));
   whisper(
     ctx.playerId,
     group ? t('titles.groupSettings', lang, { name: group.name }) : t('titles.settings', lang),
@@ -565,16 +579,16 @@ function settingControls(def, value, scope, label, lang) {
 }
 
 /**
- * Builds one setting's block on the settings card: its name, its buttons in
- * columns, then what it does.
+ * Works out one setting's block on the settings card: its name and tag, its
+ * buttons, and what it does.
  *
  * @param {object} def Setting definition.
  * @param {object|null} group Group, for its overrides.
  * @param {string} scope `group <id> ` or ''.
  * @param {string} lang Locale.
- * @returns {string[]} HTML parts.
+ * @returns {{label: string, tag: string, buttons: object[], note: string}} Block.
  */
-function settingParts(def, group, scope, lang) {
+function settingBlock(def, group, scope, lang) {
   const value = getSetting(def.key, group);
   const label = t(`settings.${def.key}`, lang);
   const overridden = group && def.key in group.overrides;
@@ -586,11 +600,12 @@ function settingParts(def, group, scope, lang) {
     const where = overridden ? t('settings.override', lang) : t('settings.global', lang);
     tag = ` <span style="color:${COLOR_MUTED};font-size:0.8em;font-weight:normal">${escapeHtml(where)}</span>`;
   }
-  return [
-    buildItemTitle(label, tag),
-    buildButtonGrid([...settingControls(def, value, scope, label, lang), clear], 2),
-    buildNote(t(`settingsHelp.${def.key}`, lang)),
-  ];
+  return {
+    label,
+    tag,
+    buttons: [...settingControls(def, value, scope, label, lang), clear].filter(Boolean),
+    note: t(`settingsHelp.${def.key}`, lang),
+  };
 }
 
 /**
@@ -662,21 +677,26 @@ export function showRecycle(ctx, group) {
   if (!group.recycle.length) {
     parts.push(buildNote(t('recycle.empty', lang)));
   }
-  group.recycle.slice(0, 15).forEach((entry, n) => {
+  const rows = group.recycle.slice(0, 15).map((entry, n) => {
     const names = entry.items
       .map((i) => i.props?.name || i.props?.text || t(`types.${i.type}`, lang))
       .filter(Boolean);
     const what = truncate([...new Set(names)].join(', '), 40);
     const reason = t(`recycle.reasons.${entry.reason}`, lang);
-    parts.push(
-      buildButtonRow(`${n + 1}. ${reason} · ${formatAge(entry.at, lang)} · ${what}`, [
+    return {
+      label: `${n + 1}. ${reason} · ${formatAge(entry.at, lang)} · ${what}`,
+      buttons: [
         buildSecondaryButton(
           t('buttons.restore', lang),
           cmd(`recycle ${group.id} restore ${n + 1}`)
         ),
-      ])
-    );
+      ],
+    };
   });
+  if (rows.length) {
+    // One column of Restore buttons, one width and height
+    parts.push(buildButtonRows(rows, [VALUE_BUTTON_PX]));
+  }
   if (group.recycle.length) {
     const emptyQuery = yesNoQuery(t('queries.emptyRecycle', lang), lang);
     parts.push(
