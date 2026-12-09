@@ -5,6 +5,7 @@
 // revealed, and the icon is moved back to the token layer.
 
 import {
+  ICON_RETURN_LAYERS,
   LABEL_FONT_FAMILY,
   LABEL_FONT_SIZE,
   LAYER_GM,
@@ -136,24 +137,43 @@ export function setHexName(ctx, hex, name) {
 export function attachIcon(hex, token) {
   const previousLayer = token.get('layer');
   hex.iconId = token.get('_id');
+  // Remember a layer other than the token layer (such as the map layer), so
+  // the token goes back there when it is found. A token already on the GM
+  // layer (a v1 white-tower location) comes out on the token layer.
+  if (ICON_RETURN_LAYERS.includes(previousLayer) && previousLayer !== LAYER_TOKEN) {
+    hex.iconLayer = previousLayer;
+  } else {
+    delete hex.iconLayer;
+  }
   token.set('layer', LAYER_GM);
   setPendingLocation(hex.iconId, null);
   return previousLayer;
 }
 
 /**
- * Detaches a hex's icon and returns it to the token layer.
+ * Returns the layer a hex's icon goes back to when it is shown.
  *
  * @param {object} hex Hex record.
- * @param {boolean} [show=true] Move the icon back to the token layer.
+ * @returns {string} Roll20 layer.
+ */
+export function iconReturnLayer(hex) {
+  return hex.iconLayer || LAYER_TOKEN;
+}
+
+/**
+ * Detaches a hex's icon and returns it to the layer it came from.
+ *
+ * @param {object} hex Hex record.
+ * @param {boolean} [show=true] Move the icon back to its layer.
  * @returns {void}
  */
 export function detachIcon(hex, show = true) {
   const icon = getHexIcon(hex);
   if (icon && show) {
-    icon.set('layer', LAYER_TOKEN);
+    icon.set('layer', iconReturnLayer(hex));
   }
   delete hex.iconId;
+  delete hex.iconLayer;
 }
 
 /**

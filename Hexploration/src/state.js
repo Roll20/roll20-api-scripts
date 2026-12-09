@@ -2,6 +2,7 @@ import {
   ANNOUNCE_OPTIONS,
   DEFAULT_CONFIG,
   HEX_LAYER_OPTIONS,
+  ICON_RETURN_LAYERS,
   MAX_REVEAL_DISTANCE,
   MAX_STROKE_WIDTH,
   PAGE_SETTING_KEYS,
@@ -166,6 +167,9 @@ function normaliseHex(key, raw) {
   }
   if (toText(raw.iconId)) {
     hex.iconId = toText(raw.iconId);
+    if (ICON_RETURN_LAYERS.includes(raw.iconLayer)) {
+      hex.iconLayer = raw.iconLayer;
+    }
   }
   const maxDistance = validateConfigValue('maxDistance', raw.maxDistance);
   if (maxDistance.valid && maxDistance.value !== null) {

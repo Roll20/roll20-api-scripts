@@ -410,6 +410,30 @@ describe('locations', () => {
     assert.equal(tower.attrs.layer, 'gmlayer', 'hidden again by the next fill');
   });
 
+  it('returns a location found on the map layer to the map layer', () => {
+    const game = readyGame();
+    game.command('!hexploration set revealDistance 0');
+    const ruin = addToken(game, JG_V, 3, 3, { name: 'Ruin', controlledby: '', layer: 'map' });
+    game.command('!hexploration mark', [ruin]);
+    game.command('!hexploration fill', [drawRect(game, 0, 0, 700, 500)]);
+    assert.equal(ruin.attrs.layer, 'gmlayer');
+    assert.equal(game.hexState().pages.page1.hexes['3,3'].iconLayer, 'map');
+    const hero = addToken(game, JG_V, 3, 1);
+    game.move(hero, ...hexToPixel(JG_V, 3, 3));
+    assert.equal(ruin.attrs.layer, 'map');
+  });
+
+  it('returns an unmarked map-layer location to the map layer', () => {
+    const game = readyGame();
+    const ruin = addToken(game, JG_V, 3, 3, { name: 'Ruin', controlledby: '', layer: 'map' });
+    game.command('!hexploration fill', [drawRect(game, 0, 0, 700, 500)]);
+    game.command('!hexploration mark', [ruin]);
+    assert.equal(ruin.attrs.layer, 'gmlayer');
+    game.command('!hexploration unmark', [ruin]);
+    assert.equal(ruin.attrs.layer, 'map');
+    assert.equal(game.hexState().pages.page1.hexes['3,3'].iconLayer, undefined);
+  });
+
   it('honours the v1 white-tower marker', () => {
     const game = readyGame();
     const tower = addToken(game, JG_V, 2, 2, {

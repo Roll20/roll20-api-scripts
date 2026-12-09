@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 Hidden locations can be map pins, the house look shared by MidNiteShadow7's Mods, and SonarQube clean.
 
+### Fixed
+
+- A hidden location token taken from the map layer goes back to the map layer when it is found or unmarked. It used to come back on the token layer.
+
 ## [2.0.3] - 2026-11-01
 
 Other Mods can send Hexploration commands.

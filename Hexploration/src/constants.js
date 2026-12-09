@@ -54,6 +54,10 @@ export const DEMO_GIF_URL =
 export const LAYER_TOKEN = 'objects';
 export const LAYER_GM = 'gmlayer';
 export const LAYER_FOREGROUND = 'foreground';
+export const LAYER_MAP = 'map';
+
+// Layers a hidden location token can be taken from and is put back on when found.
+export const ICON_RETURN_LAYERS = [LAYER_TOKEN, LAYER_MAP, LAYER_FOREGROUND];
 
 // Roll20 object types for drawn shapes. Jumpgate draws pathv2; Legacy draws path.
 export const PATH_TYPE_LEGACY = 'path';

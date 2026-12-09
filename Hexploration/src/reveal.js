@@ -15,7 +15,7 @@ import {
 } from './grid.js';
 import { removeHex } from './hexes.js';
 import { t } from './i18n.js';
-import { getDiscoveryName, getHexIcon } from './locations.js';
+import { getDiscoveryName, getHexIcon, iconReturnLayer } from './locations.js';
 import { getPathObject, pathColor } from './paths.js';
 import { getConfig, getHex, getPageHexes, getPageSettings } from './state.js';
 import { escapeHtml, getTokenControllers, runInBatches, toText } from './utils.js';
@@ -96,7 +96,7 @@ export function revealHex(ctx, key, settings, { distance = 0, announce = true } 
   const imgsrc = icon ? toText(icon.get('imgsrc')) : '';
   removeHex(ctx.pageId, key, false);
   if (icon) {
-    icon.set({ layer: LAYER_TOKEN, showname: true });
+    icon.set({ layer: iconReturnLayer(hex), showname: true });
   }
   if (announce) {
     announceDiscovery(ctx, hex, name, imgsrc, settings);

@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: Hexploration
  * Script: Hexploration.js
- * Version: 2.0.3
- * Built: 2026-11-10T00:57:27.723Z
+ * Version: 2.1.0
+ * Built: 2026-12-09T08:20:17.221Z
  */
 const HexplorationMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Hexploration';
-  const SCRIPT_VERSION = '2.0.3';
-  const SCRIPT_LAST_UPDATED = '2026-11-10T00:57:27.723Z';
+  const SCRIPT_VERSION = '2.1.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T08:20:17.221Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -66,6 +66,10 @@ const HexplorationMod = (() => {
   const LAYER_TOKEN = 'objects';
   const LAYER_GM = 'gmlayer';
   const LAYER_FOREGROUND = 'foreground';
+  const LAYER_MAP = 'map';
+
+  // Layers a hidden location token can be taken from and is put back on when found.
+  const ICON_RETURN_LAYERS = [LAYER_TOKEN, LAYER_MAP, LAYER_FOREGROUND];
 
   // Roll20 object types for drawn shapes. Jumpgate draws pathv2; Legacy draws path.
   const PATH_TYPE_LEGACY = 'path';
@@ -10766,6 +10770,9 @@ const HexplorationMod = (() => {
     }
     if (toText(raw.iconId)) {
       hex.iconId = toText(raw.iconId);
+      if (ICON_RETURN_LAYERS.includes(raw.iconLayer)) {
+        hex.iconLayer = raw.iconLayer;
+      }
     }
     const maxDistance = validateConfigValue('maxDistance', raw.maxDistance);
     if (maxDistance.valid && maxDistance.value !== null) {
@@ -11508,24 +11515,43 @@ const HexplorationMod = (() => {
   function attachIcon(hex, token) {
     const previousLayer = token.get('layer');
     hex.iconId = token.get('_id');
+    // Remember a layer other than the token layer (such as the map layer), so
+    // the token goes back there when it is found. A token already on the GM
+    // layer (a v1 white-tower location) comes out on the token layer.
+    if (ICON_RETURN_LAYERS.includes(previousLayer) && previousLayer !== LAYER_TOKEN) {
+      hex.iconLayer = previousLayer;
+    } else {
+      delete hex.iconLayer;
+    }
     token.set('layer', LAYER_GM);
     setPendingLocation(hex.iconId, null);
     return previousLayer;
   }
 
   /**
-   * Detaches a hex's icon and returns it to the token layer.
+   * Returns the layer a hex's icon goes back to when it is shown.
    *
    * @param {object} hex Hex record.
-   * @param {boolean} [show=true] Move the icon back to the token layer.
+   * @returns {string} Roll20 layer.
+   */
+  function iconReturnLayer(hex) {
+    return hex.iconLayer || LAYER_TOKEN;
+  }
+
+  /**
+   * Detaches a hex's icon and returns it to the layer it came from.
+   *
+   * @param {object} hex Hex record.
+   * @param {boolean} [show=true] Move the icon back to its layer.
    * @returns {void}
    */
   function detachIcon(hex, show = true) {
     const icon = getHexIcon(hex);
     if (icon && show) {
-      icon.set('layer', LAYER_TOKEN);
+      icon.set('layer', iconReturnLayer(hex));
     }
     delete hex.iconId;
+    delete hex.iconLayer;
   }
 
   /**
@@ -13024,7 +13050,7 @@ const HexplorationMod = (() => {
     const imgsrc = icon ? toText(icon.get('imgsrc')) : '';
     removeHex(ctx.pageId, key, false);
     if (icon) {
-      icon.set({ layer: LAYER_TOKEN, showname: true });
+      icon.set({ layer: iconReturnLayer(hex), showname: true });
     }
     if (announce) {
       announceDiscovery(ctx, hex, name, imgsrc, settings);
