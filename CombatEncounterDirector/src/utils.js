@@ -205,6 +205,10 @@ export function getTokensOnPage(pageId) {
   return findObjs({ type: 'graphic', _pageid: pageId, subtype: 'token' });
 }
 
+// Where Roll20 keeps uploaded images, and the size word in an image's file name.
+const IMAGES_PATH = '/images/';
+const IMAGE_SIZE_RE = /(thumb|med|original|max)\./;
+
 /**
  * Converts a Roll20 image URL to the thumb-sized format required by createObj.
  *
@@ -222,12 +226,44 @@ export function getCleanImgsrc(imgsrc) {
   if (!imgsrc) {
     return '';
   }
-  const imgsrcRe = /(.*\/images\/.*?)(thumb|med|original|max)(\..*?)(\?.*)?$/;
-  const parts = imgsrcRe.exec(imgsrc);
-  if (parts) {
-    return parts[1] + 'thumb' + parts[3] + (parts[4] || '');
+  // Found with indexOf rather than one large regular expression, so a long
+  // address cannot make the match slow.
+  const queryAt = imgsrc.indexOf('?');
+  const base = queryAt === -1 ? imgsrc : imgsrc.slice(0, queryAt);
+  const query = queryAt === -1 ? '' : imgsrc.slice(queryAt);
+  const imagesAt = base.lastIndexOf(IMAGES_PATH);
+  if (imagesAt === -1) {
+    return imgsrc;
   }
-  return imgsrc;
+  const from = imagesAt + IMAGES_PATH.length;
+  const size = IMAGE_SIZE_RE.exec(base.slice(from));
+  if (!size) {
+    return imgsrc;
+  }
+  const at = from + size.index;
+  return base.slice(0, at) + 'thumb' + base.slice(at + size[1].length) + query;
+}
+
+/**
+ * Returns the text inside the first pair of brackets that holds something,
+ * as in "12:00:00 GMT+0000 (Coordinated Universal Time)".
+ *
+ * @param {string} text Text to search.
+ * @returns {string} The bracketed text, or an empty string.
+ */
+export function parenthesised(text) {
+  let open = text.indexOf('(');
+  while (open !== -1) {
+    const close = text.indexOf(')', open + 1);
+    if (close === -1) {
+      return '';
+    }
+    if (close > open + 1) {
+      return text.slice(open + 1, close);
+    }
+    open = text.indexOf('(', close + 1);
+  }
+  return '';
 }
 
 /**
@@ -283,11 +319,11 @@ export function formatTimestamp(timestamp) {
   }
 
   if (tz === 'UTC') {
-    const tzNameRe = /\(([^)]+)\)/;
-    const match = tzNameRe.exec(d.toTimeString());
-    if (match) {
-      tz = match[1]
-        .split(/\s+/)
+    const name = parenthesised(d.toTimeString());
+    if (name) {
+      tz = name
+        .split(' ')
+        .filter(Boolean)
         .map((w) => w[0])
         .join('')
         .toUpperCase();

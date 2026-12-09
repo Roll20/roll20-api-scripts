@@ -1,0 +1,89 @@
+// The name, image and time helpers were rewritten without backtracking regular
+// expressions. Each must give the same answer as the old expression.
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { stripEnumeration } from '../src/reinforcements.js';
+import { getCleanImgsrc, parenthesised } from '../src/utils.js';
+
+const oldStripEnumeration = (name) =>
+  name
+    .replace(/\s*\(\d+\)$/, '')
+    .replace(/\s+\d+$/, '')
+    .trim();
+
+const oldCleanImgsrc = (imgsrc) => {
+  if (!imgsrc) {
+    return '';
+  }
+  const parts = /(.*\/images\/.*?)(thumb|med|original|max)(\..*?)(\?.*)?$/.exec(imgsrc);
+  return parts ? parts[1] + 'thumb' + parts[3] + (parts[4] || '') : imgsrc;
+};
+
+const oldParenthesised = (text) => {
+  const match = /\(([^)]+)\)/.exec(text);
+  return match ? match[1] : '';
+};
+
+test('stripEnumeration matches the old expressions', () => {
+  const names = [
+    'Goblin',
+    'Goblin 3',
+    'Orc Warrior 12',
+    'Goblin 3 (1)',
+    'Goblin (12)',
+    'Goblin(2)',
+    'Goblin 3 ',
+    'Goblin 3 (1) ',
+    'Goblin ()',
+    'Goblin (a1)',
+    'Goblin3',
+    '12',
+    ' 12',
+    '(3)',
+    'Goblin\t7',
+    'Goblin  (4)  5',
+    'Goblin 5 (4)',
+    'Ogre (2) (3)',
+    '',
+    'x'.repeat(5000) + ' 1',
+  ];
+  for (const name of names) {
+    assert.equal(stripEnumeration(name), oldStripEnumeration(name), JSON.stringify(name));
+  }
+});
+
+test('getCleanImgsrc matches the old expression', () => {
+  const urls = [
+    '',
+    'https://s3.amazonaws.com/files.d20.io/images/123/abc/med.png?1600000000',
+    'https://files.d20.io/images/123/abc/max.webp?1600',
+    'https://files.d20.io/images/123/abc/original.jpg',
+    'https://files.d20.io/images/123/abc/thumb.png',
+    'https://files.d20.io/images/123/abc/other.png',
+    'https://example.com/pic/med.png',
+    'https://files.d20.io/images/1/medal/med.png',
+    'https://files.d20.io/images/1/a/med',
+    'https://files.d20.io/images/1/a/max.png?x=1?y=2',
+  ];
+  for (const url of urls) {
+    assert.equal(getCleanImgsrc(url), oldCleanImgsrc(url), url);
+  }
+});
+
+test('parenthesised matches the old expression', () => {
+  const texts = [
+    '12:00:00 GMT+0000 (Coordinated Universal Time)',
+    '12:00:00 GMT+0100 (British Summer Time)',
+    'no brackets',
+    '() (x)',
+    '((a)',
+    'a (b',
+    'a ) (c)',
+    '',
+  ];
+  for (const text of texts) {
+    assert.equal(parenthesised(text), oldParenthesised(text), text);
+  }
+});
