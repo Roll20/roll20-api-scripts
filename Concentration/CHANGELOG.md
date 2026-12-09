@@ -28,7 +28,7 @@ Concentration gets the house look shared by MidNiteShadow7's Mods: an optional r
 
 ### Fixed
 
-- A few poor translations from 1.1.0: German Menu, Spell and Save; Afrikaans and Hebrew Menu; Czech, Hebrew, European Portuguese and Chinese Status; Hungarian Settings.
+- Every translation reviewed and rewritten. The 1.1.0 machine translations had mistakes such as German "Gleichstrom" (direct current) for DC, "Constitution" as a country's constitution, "Roll" as a paper roll and "save" as saving a file. Each language now uses its own D&D terms (for example SG, DD or CD for DC), one form of address throughout, and the exact button and setting names wherever the text mentions them.
 
 ## [1.1.0] - 2026-11-21
 
