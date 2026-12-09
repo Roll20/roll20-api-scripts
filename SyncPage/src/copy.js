@@ -24,9 +24,10 @@ export function cleanImgsrc(url) {
     // Roll20's own pictures, such as the Jumpgate light's torch.
     return { url: text, ok: true };
   }
-  const m = text.match(/^(.*\/images\/.*\/)(thumb|med|original|max)(\.[a-z0-9]+)(\?.*)?$/i);
+  const m = /^(.*\/images\/.*\/)(thumb|med|original|max)(\.[a-z0-9]+)(\?.*)?$/i.exec(text);
   if (m) {
-    return { url: `${m[1]}thumb${m[3]}${m[4] || `?${Date.now()}`}`, ok: true };
+    const query = m[4] || '?' + Date.now();
+    return { url: `${m[1]}thumb${m[3]}${query}`, ok: true };
   }
   return { url: text, ok: /files\.d20\.io\/images\//i.test(text) };
 }
@@ -38,9 +39,12 @@ export function cleanImgsrc(url) {
  * @returns {string} Identity.
  */
 export function imageKey(url) {
-  return toText(url)
-    .replace(/\?.*$/, '')
-    .replace(/\/(thumb|med|original|max)(\.[a-z0-9]+)$/i, '/$2');
+  const text = toText(url);
+  const query = text.indexOf('?');
+  const base = query === -1 ? text : text.slice(0, query);
+  const slash = base.lastIndexOf('/');
+  const size = /^(?:thumb|med|original|max)(\.[a-z0-9]+)$/i.exec(base.slice(slash + 1));
+  return slash !== -1 && size ? base.slice(0, slash + 1) + size[1] : base;
 }
 
 /**
@@ -245,6 +249,22 @@ export function fingerprint(type, props) {
 }
 
 /**
+ * Returns the picture to write when a token's picture differs, ignoring the
+ * size word and query; nothing when the API cannot use it.
+ *
+ * @param {string} want Wanted imgsrc.
+ * @param {string} have Current imgsrc.
+ * @returns {{imgsrc?: string}} Property to write.
+ */
+function imgsrcDrift(want, have) {
+  if (imageKey(want) === imageKey(have)) {
+    return {};
+  }
+  const img = cleanImgsrc(want);
+  return img.ok ? { imgsrc: img.url } : {};
+}
+
+/**
  * Returns the properties that differ between two objects of one type,
  * ignoring the keys Roll20 changes when it copies a page and the group's
  * per-page keys.
@@ -264,15 +284,8 @@ export function drift(type, want, have, group) {
       continue;
     }
     if (type === 'graphic' && key === 'imgsrc') {
-      if (imageKey(value) !== imageKey(have.imgsrc)) {
-        const img = cleanImgsrc(value);
-        if (img.ok) {
-          out.imgsrc = img.url;
-        }
-      }
-      continue;
-    }
-    if (!sameValue(value, have[key])) {
+      Object.assign(out, imgsrcDrift(value, have.imgsrc));
+    } else if (!sameValue(value, have[key])) {
       out[key] = value;
     }
   }

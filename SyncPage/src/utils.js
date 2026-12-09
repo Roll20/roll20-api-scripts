@@ -88,7 +88,7 @@ export function toNumber(raw) {
     return Number.isFinite(raw) ? raw : null;
   }
   const text = toText(raw);
-  if (text === '' || !/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(text)) {
+  if (text === '' || !/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(text)) {
     return null;
   }
   return Number(text);
@@ -167,16 +167,6 @@ export function sameValue(a, b) {
     return JSON.stringify(a) === JSON.stringify(b);
   }
   return false;
-}
-
-/**
- * Deep-copies a JSON-safe value.
- *
- * @param {*} value Value.
- * @returns {*} Copy.
- */
-export function clone(value) {
-  return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 }
 
 let idCounter = 0;
