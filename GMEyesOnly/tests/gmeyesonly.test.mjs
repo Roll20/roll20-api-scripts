@@ -517,3 +517,98 @@ test('a group reveal sends each player their roll and the GM one summary', async
   assert.match(out, /Shown to the players of: .*Seraphina/);
   assert.match(out, /No player controls: Atala/);
 });
+
+test('first install whispers the welcome card; later starts stay quiet by default', async () => {
+  const first = await game();
+  const welcome = first.allChat();
+  assert.match(welcome, /^\/w gm .*GMEyesOnly 1\.\d+\.\d+.*is ready/s);
+  assert.match(welcome, /Show the ready message at load/);
+  assert.match(welcome, /href="http:\/\/journal\.roll20\.net\/handout\//);
+  // Second start with the same state: no card, because the setting is off.
+  const again = createSandbox({ state: first.sandbox.state });
+  await again.ready();
+  assert.equal(again.allChat(), '');
+});
+
+test('the ready card shows at load when the setting is on, and can turn itself off', async () => {
+  const first = await game();
+  await first.command('!eyesonly set showReadyMessage on');
+  assert.equal(first.eoState().config.showReadyMessage, true);
+  const again = createSandbox({ state: first.sandbox.state });
+  await again.ready();
+  const out = again.allChat();
+  assert.match(out, /is ready\./);
+  assert.match(out, /href="!eyesonly set showReadyMessage off"/);
+  assert.match(out, /href="!eyesonly set"/);
+  await again.command('!eyesonly set showReadyMessage off');
+  assert.equal(again.eoState().config.showReadyMessage, false);
+});
+
+test('chat cards and handouts carry the Mod icon', async () => {
+  const g = await game();
+  assert.match(
+    g.allChat(),
+    /<img src="https:\/\/files\.d20\.io\/images\/509621163\/[^"]+\/thumb\.webp"/
+  );
+  for (const name of ['GMEyesOnly - Help', 'GMEyesOnly - Command Deck']) {
+    assert.match(
+      g.handout(name).get('notes'),
+      /<img src="https:\/\/files\.d20\.io\/images\/509621163\//
+    );
+  }
+});
+
+test('the Help handout switches language from its Languages table', async () => {
+  const g = await game();
+  const notes = g.handout('GMEyesOnly - Help').get('notes');
+  assert.match(notes, /<a href="!eyesonly set language fr" style="[^"]*"><img[^>]*>fr<\/a>/);
+  // The language in use is the primary (filled) button.
+  assert.match(notes, /<a href="!eyesonly set language en-US" style="background:#6a4fb3/);
+  await g.command('!eyesonly set language fr');
+  const fr = g.handout('GMEyesOnly - Help').get('notes');
+  assert.match(fr, /<a href="!eyesonly set language fr" style="background:#6a4fb3/);
+});
+
+test('every chat message and handout sets its own background and text colour (light and dark themes)', async () => {
+  const g = await game();
+  g.dice.push(10);
+  await g.command('!eyesonly set askDc always');
+  await g.command('!eyesonly roll skill stealth --sr --dc 12', [g.sera.token], 'p1');
+  await g.command('!eyesonly roll skill nosuchskill', [g.sera.token], 'gm1');
+  await g.command('!eyesonly set showReadyMessage on');
+  await g.command('!eyesonly status');
+  await g.command('!eyesonly party');
+  await g.command('!eyesonly tray');
+  await g.command('!eyesonly log');
+  const html = g.chat.map((c) => c.text.replace(/^\/w (gm|"[^"]*") /, ''));
+  for (const h of handoutNames(g)) {
+    html.push(g.handout(h).get('notes'));
+  }
+  assert.ok(html.length > 8);
+  for (const text of html) {
+    const first = /^\s*<(div|table)\b[^>]*style="([^"]*)"/.exec(text);
+    assert.ok(first, `starts with a styled box: ${text.slice(0, 80)}`);
+    assert.match(first[2], /background(-color)?:/, text.slice(0, 120));
+    assert.match(first[2], /(^|;)color:/, text.slice(0, 120));
+  }
+});
+
+/** Names of the GMEyesOnly handouts in a game. */
+function handoutNames(g) {
+  return [...g.objects.values()]
+    .filter((o) => o.attrs._type === 'handout' && /^GMEyesOnly - /.test(o.attrs.name))
+    .map((o) => o.attrs.name);
+}
+
+test('One-Click checkboxes turn settings on, and an unticked box turns them off again', async () => {
+  const globalconfig = { gmeyesonly: { showReadyMessage: 'true', playerTray: 'true' } };
+  const g = createSandbox({ globals: { globalconfig } });
+  await g.ready();
+  assert.equal(g.eoState().config.showReadyMessage, true);
+  assert.equal(g.eoState().config.playerTray, true);
+  globalconfig.gmeyesonly = { showReadyMessage: '', playerTray: '' };
+  const again = createSandbox({ state: g.sandbox.state, globals: { globalconfig } });
+  await again.ready();
+  assert.equal(again.eoState().config.showReadyMessage, false);
+  assert.equal(again.eoState().config.playerTray, false);
+});
