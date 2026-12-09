@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: Page FX
  * Script: PageFX.js
- * Version: 2.0.0
- * Built: 2026-11-10T00:57:41.216Z
+ * Version: 2.1.0
+ * Built: 2026-12-09T12:09:53.162Z
  */
 const PageFXMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Page FX';
-  const SCRIPT_VERSION = '2.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-11-10T00:57:41.216Z';
+  const SCRIPT_VERSION = '2.1.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T12:09:53.162Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -225,7 +225,7 @@ const PageFXMod = (() => {
       return Number.isFinite(raw) ? raw : null;
     }
     const text = toText(raw);
-    if (text === '' || !/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(text)) {
+    if (text === '' || !/^[\d.eE+-]+$/.test(text) || !Number.isFinite(Number(text))) {
       return null;
     }
     return Number(text);
@@ -264,6 +264,33 @@ const PageFXMod = (() => {
   }
 
   /**
+   * Takes the HTML tags out of text, in one pass: a line break becomes a space,
+   * any other tag goes. An unclosed "<" is kept as text.
+   *
+   * @param {string} text Text with HTML tags.
+   * @returns {string} Text without them.
+   */
+  function stripTags(text) {
+    let out = '';
+    let from = 0;
+    for (;;) {
+      const open = text.indexOf('<', from);
+      const close = open === -1 ? -1 : text.indexOf('>', open + 1);
+      if (close === -1) {
+        return out + text.slice(from);
+      }
+      const inside = text.slice(open + 1, close);
+      out += text.slice(from, open);
+      if (inside === '') {
+        out += '<>';
+      } else if (/^br\s*\/?$/i.test(inside)) {
+        out += ' ';
+      }
+      from = close + 1;
+    }
+  }
+
+  /**
    * Turns a token's GM Notes into plain text. Roll20 stores GM Notes URI-encoded
    * and wrapped in HTML; v1 read effect names and JSON from there.
    *
@@ -277,9 +304,7 @@ const PageFXMod = (() => {
     } catch {
       // Keep the text as it is when it is not URI-encoded.
     }
-    return text
-      .replaceAll(/<br\s*\/?>/gi, ' ')
-      .replaceAll(/<\/?[^>]+>/g, '')
+    return stripTags(text)
       .replaceAll('&nbsp;', ' ')
       .replaceAll('&quot;', '"')
       .replaceAll('&#34;', '"')
@@ -904,7 +929,7 @@ const PageFXMod = (() => {
   function hashText(text) {
     let h = 5381;
     for (let i = 0; i < text.length; i++) {
-      h = (Math.imul(h, 33) ^ text.charCodeAt(i)) >>> 0;
+      h = (Math.imul(h, 33) ^ text.codePointAt(i)) >>> 0;
     }
     return h.toString(36);
   }
@@ -13357,7 +13382,7 @@ const PageFXMod = (() => {
     const areas = [];
     for (const id of Object.keys(getNullAreas())) {
       const token = getObj('graphic', id);
-      if (token && token.get('_pageid') === pageId) {
+      if (token?.get('_pageid') === pageId) {
         areas.push(tokenArea(tokenValues(token), metrics));
       }
     }
@@ -13561,7 +13586,7 @@ const PageFXMod = (() => {
    * @returns {void}
    */
   function stopAll() {
-    for (const id of [...running.keys()]) {
+    for (const id of running.keys()) {
       stopEffect(id);
     }
   }
@@ -13577,7 +13602,7 @@ const PageFXMod = (() => {
     lastLiveKey = [...live].sort().join('|');
     let started = 0;
     let stopped = 0;
-    for (const id of [...running.keys()]) {
+    for (const id of running.keys()) {
       const effect = getEffect(id);
       if (!effect || !shouldRun(effect, live) || running.get(id).pageId !== effectPageId(id)) {
         stopEffect(id);
@@ -13810,7 +13835,8 @@ const PageFXMod = (() => {
     if (toText(token.get('name')) === '') {
       changes.name = NEW_EFFECT_NAME;
     }
-    if (!(toNumber(token.get('aura1_radius')) > 0)) {
+    const radius = toNumber(token.get('aura1_radius'));
+    if (radius === null || radius <= 0) {
       const page = getObj('page', token.get('_pageid'));
       const scale = toNumber(page?.get('scale_number')) || 1;
       changes.aura1_radius = NEW_EFFECT_AREA_CELLS * scale;
@@ -13920,23 +13946,9 @@ const PageFXMod = (() => {
   function handleGraphicChange(token, prev = {}) {
     const effect = getEffect(token.id);
     if (effect) {
-      let changed = false;
-      if (effect.source === 'v1' && V1_FIELDS.some((k) => k in prev && prev[k] !== token.get(k))) {
-        const { layer } = readV1Token(token);
-        effect.layers[0] = layer;
-        changed = true;
-      }
-      if ('statusmarkers' in prev && prev.statusmarkers !== token.get('statusmarkers')) {
-        const disabled = hasMarker(token, V1_DISABLE_MARKER);
-        const wasDisabled = toText(prev.statusmarkers)
-          .split(',')
-          .some((m) => m.split('@')[0] === V1_DISABLE_MARKER);
-        if (disabled !== wasDisabled) {
-          effect.enabled = !disabled;
-          changed = true;
-        }
-      }
-      if (changed) {
+      const v1Changed = applyV1Fields(effect, token, prev);
+      const markerChanged = applyDisableMarker(effect, token, prev);
+      if (v1Changed || markerChanged) {
         refreshEffect(effect.id);
       } else if ('_pageid' in prev && prev._pageid !== token.get('_pageid')) {
         syncEffects();
@@ -13952,6 +13964,46 @@ const PageFXMod = (() => {
     } else if (nulls[token.id]?.source === 'v1' && 'name' in prev) {
       delete nulls[token.id];
     }
+  }
+
+  /**
+   * Rereads a version 1 effect's layer when its GM Notes or bars changed.
+   *
+   * @param {object} effect Effect.
+   * @param {object} token Roll20 graphic.
+   * @param {object} prev Previous values.
+   * @returns {boolean} True when the layer was reread.
+   */
+  function applyV1Fields(effect, token, prev) {
+    if (effect.source !== 'v1' || !V1_FIELDS.some((k) => k in prev && prev[k] !== token.get(k))) {
+      return false;
+    }
+    effect.layers[0] = readV1Token(token).layer;
+    return true;
+  }
+
+  /**
+   * Turns an effect off or on when version 1's interdiction marker was added or
+   * taken away.
+   *
+   * @param {object} effect Effect.
+   * @param {object} token Roll20 graphic.
+   * @param {object} prev Previous values.
+   * @returns {boolean} True when the effect was switched.
+   */
+  function applyDisableMarker(effect, token, prev) {
+    if (!('statusmarkers' in prev) || prev.statusmarkers === token.get('statusmarkers')) {
+      return false;
+    }
+    const disabled = hasMarker(token, V1_DISABLE_MARKER);
+    const wasDisabled = toText(prev.statusmarkers)
+      .split(',')
+      .some((m) => m.split('@')[0] === V1_DISABLE_MARKER);
+    if (disabled === wasDisabled) {
+      return false;
+    }
+    effect.enabled = !disabled;
+    return true;
   }
 
   /**
@@ -14616,6 +14668,21 @@ const PageFXMod = (() => {
   }
 
   /**
+   * Works out a new layer's beam direction: the one given, or random for a
+   * beam-like effect and none for the rest.
+   *
+   * @param {*} direction Direction given, or undefined.
+   * @param {import('./fx.js').FxSpec|null} fx Layer's effect.
+   * @returns {null|'random'|{dx: number, dy: number}} Direction.
+   */
+  function layerDirection(direction, fx) {
+    if (direction !== undefined) {
+      return cleanDirection(direction);
+    }
+    return isBeamSpec(fx) ? 'random' : null;
+  }
+
+  /**
    * Builds the layers an effect gets from a preset.
    *
    * @param {Preset} preset Preset.
@@ -14630,12 +14697,7 @@ const PageFXMod = (() => {
       return cleanLayer({
         fx,
         interval: layer.interval,
-        direction:
-          layer.direction === undefined
-            ? fx && isBeamSpec(fx)
-              ? 'random'
-              : null
-            : cleanDirection(layer.direction),
+        direction: layerDirection(layer.direction, fx),
         error: spec.ok ? null : spec.error,
       });
     });
@@ -14752,9 +14814,8 @@ const PageFXMod = (() => {
    */
   function table(headings, rows) {
     const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
-    const body = rows
-      .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
-      .join('');
+    const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
+    const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
 
@@ -14796,7 +14857,10 @@ const PageFXMod = (() => {
     const raw = (key) => tRaw(`handout.${key}`, lang);
     const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
     const p = (key) => `<p style="${STYLE.p}">${h(key)}</p>`;
-    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+    const section = (key, body) => {
+      const heading = h(`${key}.heading`);
+      return `<h2 style="${STYLE.h2}">${heading}</h2>${body}`;
+    };
 
     const commands = COMMAND_LIST.map(([cmd, key]) => [
       code(`${COMMAND} ${cmd}`.trim()),
@@ -14809,7 +14873,10 @@ const PageFXMod = (() => {
     const presets = PRESET_PACKS.map((pack) => [
       escapeHtml(t(`packs.${pack}`, lang)),
       BUILTIN_PRESETS.filter((preset) => preset.pack === pack)
-        .map((preset) => `${escapeHtml(t(`presets.${preset.id}`, lang))} ${code(preset.id)}`)
+        .map((preset) => {
+          const name = t(`presets.${preset.id}`, lang);
+          return `${escapeHtml(name)} ${code(preset.id)}`;
+        })
         .join('<br>'),
     ]);
     const v1 = [
@@ -14872,8 +14939,11 @@ const PageFXMod = (() => {
   function buildDeckHtml(locale) {
     const lang = getLocale(locale);
     const tr = (key, vars) => t(key, lang, vars);
-    const btn = (key, cmd, dark = false) =>
-      `<a href="${escapeHtml(`${COMMAND} ${cmd}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
+    const btn = (key, cmd, dark = false) => {
+      const href = `${COMMAND} ${cmd}`.trim();
+      const label = tr(`buttons.${key}`);
+      return `<a href="${escapeHtml(href)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
+    };
     const group = (titleKey, descKey, buttons) =>
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 
@@ -15093,76 +15163,90 @@ const PageFXMod = (() => {
       }
       byPage.get(page).push(effect);
     }
-    const lines = [];
-    lines.push(
+    const liveText = live.has(here) ? t('menu.live', lang) : t('menu.notLive', lang);
+    const lines = [
       buildRow(
         t('menu.page', lang),
-        `${escapeHtml(pageName(here))} <span style="${SMALL_STYLE}">(${escapeHtml(
-          live.has(here) ? t('menu.live', lang) : t('menu.notLive', lang)
-        )})</span>`
-      )
-    );
+        `${escapeHtml(pageName(here))} <span style="${SMALL_STYLE}">(${escapeHtml(liveText)})</span>`
+      ),
+    ];
     if (getState().paused) {
       lines.push(
         `<div style="${PROBLEM_STYLE}">${escapeHtml(t('menu.allPausedNote', lang))}</div>`
       );
     }
-    lines.push(buildSectionLabel(t('menu.effectsHere', lang)));
-    const hereEffects = (byPage.get(here) || []).sort((a, b) => a.name.localeCompare(b.name));
-    if (hereEffects.length === 0) {
-      lines.push(`<div style="${SMALL_STYLE}">${escapeHtml(t('menu.noEffectsHere', lang))}</div>`);
-    }
-    for (const effect of hereEffects) {
-      lines.push(
-        `<div style="margin-top:3px"><strong>${escapeHtml(effect.name)}</strong> <span style="${SMALL_STYLE}">${escapeHtml(
-          effectStateText(effect, lang)
-        )}</span></div>`
-      );
-      lines.push(
-        buttonRow([
-          buildButton(t('buttons.edit', lang), `${COMMAND} edit --ids ${effect.id}`),
-          switchButtons(effect, lang, '--menu'),
-        ])
-      );
-    }
-    const others = [...byPage.keys()].filter((p) => p !== here && p !== '');
-    if (others.length > 0) {
-      lines.push(buildSectionLabel(t('menu.otherPages', lang)));
-      for (const page of others.sort((a, b) => pageName(a).localeCompare(pageName(b)))) {
-        const state = live.has(page) ? t('menu.live', lang) : t('menu.notLive', lang);
-        lines.push(
-          buildRow(
-            `${pageName(page)} (${state})`,
-            `${escapeHtml(t('menu.effectCount', lang, { count: byPage.get(page).length }))} ${buildSecondaryButton(
-              t('buttons.show', lang),
-              `${COMMAND} menu ${page}`
-            )}`
-          )
-        );
-      }
-    }
-    lines.push(buildSectionLabel(t('menu.actions', lang)));
     lines.push(
+      ...hereEffectLines(byPage.get(here) || [], lang),
+      ...otherPageLines(byPage, here, live, lang),
+      buildSectionLabel(t('menu.actions', lang)),
       buttonRow([
         buildButton(t('buttons.create', lang), `${COMMAND} create --edit`),
         buildSecondaryButton(t('buttons.presets', lang), `${COMMAND} presets`),
         buildSecondaryButton(t('buttons.createNull', lang), `${COMMAND} null create --menu`),
         buildSecondaryButton(t('buttons.removeNull', lang), `${COMMAND} null remove --menu`),
-      ])
-    );
-    lines.push(
+      ]),
       buttonRow([
         globalPauseButton(lang, '--menu'),
         buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} settings`),
         buildSecondaryButton(t('buttons.status', lang), `${COMMAND} status`),
         buildSecondaryButton(t('buttons.rescan', lang), `${COMMAND} rescan --menu`),
         buildSecondaryButton(t('buttons.help', lang), `${COMMAND} help`),
-      ])
-    );
-    lines.push(
+      ]),
       `<div style="${SMALL_STYLE};margin-top:3px">${escapeHtml(t('menu.selectHint', lang))}</div>`
     );
     whisper(playerId, `${t('titles.menu', lang)} v${SCRIPT_VERSION}`, lines);
+  }
+
+  /**
+   * Builds the main menu's list of effects on the page shown.
+   *
+   * @param {object[]} effects Effects on the page.
+   * @param {string} lang Locale.
+   * @returns {string[]} HTML lines.
+   */
+  function hereEffectLines(effects, lang) {
+    const lines = [buildSectionLabel(t('menu.effectsHere', lang))];
+    if (effects.length === 0) {
+      lines.push(`<div style="${SMALL_STYLE}">${escapeHtml(t('menu.noEffectsHere', lang))}</div>`);
+    }
+    const sorted = [...effects].sort((a, b) => a.name.localeCompare(b.name));
+    for (const effect of sorted) {
+      const stateText = escapeHtml(effectStateText(effect, lang));
+      lines.push(
+        `<div style="margin-top:3px"><strong>${escapeHtml(effect.name)}</strong> <span style="${SMALL_STYLE}">${stateText}</span></div>`,
+        buttonRow([
+          buildButton(t('buttons.edit', lang), `${COMMAND} edit --ids ${effect.id}`),
+          switchButtons(effect, lang, '--menu'),
+        ])
+      );
+    }
+    return lines;
+  }
+
+  /**
+   * Builds the main menu's list of other pages with effects.
+   *
+   * @param {Map<string, object[]>} byPage Effects by page ID.
+   * @param {string} here Page shown.
+   * @param {Set<string>} live Live page IDs.
+   * @param {string} lang Locale.
+   * @returns {string[]} HTML lines.
+   */
+  function otherPageLines(byPage, here, live, lang) {
+    const others = [...byPage.keys()]
+      .filter((p) => p !== here && p !== '')
+      .sort((a, b) => pageName(a).localeCompare(pageName(b)));
+    if (others.length === 0) {
+      return [];
+    }
+    const lines = [buildSectionLabel(t('menu.otherPages', lang))];
+    for (const page of others) {
+      const state = live.has(page) ? t('menu.live', lang) : t('menu.notLive', lang);
+      const count = escapeHtml(t('menu.effectCount', lang, { count: byPage.get(page).length }));
+      const show = buildSecondaryButton(t('buttons.show', lang), `${COMMAND} menu ${page}`);
+      lines.push(buildRow(`${pageName(page)} (${state})`, `${count} ${show}`));
+    }
+    return lines;
   }
 
   /**
@@ -15219,11 +15303,9 @@ const PageFXMod = (() => {
       parts.push(directionText(layer, lang));
     }
     lines.push(
-      `<div style="margin-top:4px"><strong>${escapeHtml(t('menu.layer', lang, { n }))}</strong> <code>${escapeHtml(
-        what
-      )}</code></div>`
+      `<div style="margin-top:4px"><strong>${escapeHtml(t('menu.layer', lang, { n }))}</strong> <code>${escapeHtml(what)}</code></div>`,
+      `<div style="${SMALL_STYLE}">${escapeHtml(parts.join(' · '))}</div>`
     );
-    lines.push(`<div style="${SMALL_STYLE}">${escapeHtml(parts.join(' · '))}</div>`);
     const problem = getProblems(effect.id)[index] || (layer.error ? { error: layer.error } : null);
     if (problem) {
       lines.push(
@@ -15317,8 +15399,8 @@ const PageFXMod = (() => {
       if (inPack.length === 0) {
         continue;
       }
-      lines.push(buildSectionLabel(packName(pack, lang)));
       lines.push(
+        buildSectionLabel(packName(pack, lang)),
         buttonRow(
           inPack.map((p) =>
             buildSecondaryButton(presetName(p, lang), `${COMMAND} preset ${p.id} --edit`)
@@ -15383,12 +15465,13 @@ const PageFXMod = (() => {
       lines.push(`<div style="${SMALL_STYLE}">${escapeHtml(t('menu.noTriggers', lang))}</div>`);
     }
     effect.triggers.forEach((trigger, index) => {
-      lines.push(
-        `<div style="margin-top:2px">${escapeHtml(`${index + 1}. ${describeTrigger(trigger, effect.id, lang)}`)} ${buildSecondaryButton(
-          t('buttons.remove', lang),
-          `${COMMAND} trigger remove ${index + 1} ${ids}`
-        )}</div>`
+      const n = index + 1;
+      const text = escapeHtml(`${n}. ${describeTrigger(trigger, effect.id, lang)}`);
+      const remove = buildSecondaryButton(
+        t('buttons.remove', lang),
+        `${COMMAND} trigger remove ${n} ${ids}`
       );
+      lines.push(`<div style="margin-top:2px">${text} ${remove}</div>`);
     });
     const then = query(
       t('prompts.then', lang),
@@ -15426,9 +15509,9 @@ const PageFXMod = (() => {
           t('buttons.onLeave', lang),
           `${COMMAND} trigger add leave ${then} ${areaQuestions} ${ids}`
         ),
-      ])
+      ]),
+      `<div style="${SMALL_STYLE}">${escapeHtml(t('menu.triggerHint', lang))}</div>`
     );
-    lines.push(`<div style="${SMALL_STYLE}">${escapeHtml(t('menu.triggerHint', lang))}</div>`);
     return lines;
   }
 
@@ -15443,11 +15526,12 @@ const PageFXMod = (() => {
     const lang = getLang();
     const token = getObj('graphic', effect.id);
     const ids = `--ids ${effect.id} --edit`;
-    const lines = [];
-    lines.push(buildRow(t('menu.page', lang), escapeHtml(pageName(effectPage(effect.id)))));
-    lines.push(buildRow(t('menu.state', lang), escapeHtml(effectStateText(effect, lang))));
-    lines.push(buildRow(t('menu.area', lang), escapeHtml(areaText(token, lang))));
-    lines.push(buildRow(t('status.intensity', lang), escapeHtml(String(effect.intensity))));
+    const lines = [
+      buildRow(t('menu.page', lang), escapeHtml(pageName(effectPage(effect.id)))),
+      buildRow(t('menu.state', lang), escapeHtml(effectStateText(effect, lang))),
+      buildRow(t('menu.area', lang), escapeHtml(areaText(token, lang))),
+      buildRow(t('status.intensity', lang), escapeHtml(String(effect.intensity))),
+    ];
     const preset = effect.preset && getPreset(effect.preset);
     if (preset) {
       lines.push(buildRow(t('menu.preset', lang), escapeHtml(presetName(preset, lang))));
@@ -15480,9 +15564,9 @@ const PageFXMod = (() => {
             effect.intensity
           )} ${ids}`
         ),
-      ])
+      ]),
+      buildSectionLabel(t('menu.layers', lang))
     );
-    lines.push(buildSectionLabel(t('menu.layers', lang)));
     const savedNames = listSavedFxNames();
     effect.layers.forEach((_, index) => {
       lines.push(...layerLines(effect, index, savedNames, lang));
@@ -15490,8 +15574,8 @@ const PageFXMod = (() => {
     if (effect.layers.length === 0) {
       lines.push(`<div style="${SMALL_STYLE}">${escapeHtml(t('menu.noLayers', lang))}</div>`);
     }
-    lines.push(...triggerLines(effect, lang));
     lines.push(
+      ...triggerLines(effect, lang),
       buttonRow([
         buildSecondaryButton(
           t('buttons.preset', lang),
@@ -16008,7 +16092,7 @@ const PageFXMod = (() => {
    * @returns {void}
    */
   function forgetInside(effectId) {
-    for (const key of [...inside.keys()]) {
+    for (const key of inside.keys()) {
       if (!effectId || key.split('#')[0] === effectId) {
         inside.delete(key);
       }
@@ -16052,7 +16136,7 @@ const PageFXMod = (() => {
   // add --edit, --menu, --settings or --status to show their card again.
 
   // Flags that name the card to show after a change.
-  const BACK_FLAGS = ['edit', 'menu', 'settings', 'status'];
+  const BACK_FLAGS = new Set(['edit', 'menu', 'settings', 'status']);
 
   /**
    * Splits command words into plain arguments and flags.
@@ -16075,7 +16159,7 @@ const PageFXMod = (() => {
         }
       } else if (word === '--layer' && i + 1 < words.length) {
         layer = Number.parseInt(words[++i], 10);
-      } else if (word.startsWith('--') && BACK_FLAGS.includes(word.slice(2))) {
+      } else if (word.startsWith('--') && BACK_FLAGS.has(word.slice(2))) {
         back = word.slice(2);
       } else {
         args.push(words[i]);
@@ -16824,10 +16908,11 @@ const PageFXMod = (() => {
    * @returns {void}
    */
   function showHelp(ctx) {
-    const html = COMMAND_LIST.map(
-      ([cmd, key]) =>
-        `<div style="margin:2px 0"><code>${escapeHtml(`${COMMAND} ${cmd}`.trim())}</code><br><span style="font-size:0.85em">${escapeHtml(t(`help.${key}`, ctx.lang))}</span></div>`
-    ).join('');
+    const html = COMMAND_LIST.map(([cmd, key]) => {
+      const command = `${COMMAND} ${cmd}`.trim();
+      const text = t(`help.${key}`, ctx.lang);
+      return `<div style="margin:2px 0"><code>${escapeHtml(command)}</code><br><span style="font-size:0.85em">${escapeHtml(text)}</span></div>`;
+    }).join('');
     whisper(ctx.playerId, t('titles.help', ctx.lang), [
       html,
       buildDivider(),
@@ -17093,12 +17178,7 @@ const PageFXMod = (() => {
         cleanLayer({
           fx: p.fx,
           interval,
-          direction:
-            options.direction === undefined
-              ? isBeamSpec(p.fx)
-                ? 'random'
-                : null
-              : cleanDirection(options.direction),
+          direction: layerDirection(options.direction, p.fx),
         })
       );
     }

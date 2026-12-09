@@ -359,7 +359,7 @@ export function listSavedFxNames() {
 function hashText(text) {
   let h = 5381;
   for (let i = 0; i < text.length; i++) {
-    h = (Math.imul(h, 33) ^ text.charCodeAt(i)) >>> 0;
+    h = (Math.imul(h, 33) ^ text.codePointAt(i)) >>> 0;
   }
   return h.toString(36);
 }

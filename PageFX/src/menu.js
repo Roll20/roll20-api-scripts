@@ -21,8 +21,14 @@ import { LOCALE_DEFINITIONS, t } from './i18n.js';
 import { getLivePages } from './pages.js';
 import { PRESET_PACKS, REGISTERED_PACK, allPresets, getPreset, presetName } from './presets.js';
 import { getProblems, isRunning } from './scheduler.js';
-import { TRIGGER_ACTIONS } from './state.js';
-import { getEffects, getLang, getNullAreas, getSettings, getState } from './state.js';
+import {
+  TRIGGER_ACTIONS,
+  getEffects,
+  getLang,
+  getNullAreas,
+  getSettings,
+  getState,
+} from './state.js';
 import { escapeHtml, toNumber, toText } from './utils.js';
 
 const SMALL_STYLE = `font-size:0.85em;color:${COLOR_MUTED}`;
@@ -187,74 +193,88 @@ export function showMainMenu(playerId, pageId) {
     }
     byPage.get(page).push(effect);
   }
-  const lines = [];
-  lines.push(
+  const liveText = live.has(here) ? t('menu.live', lang) : t('menu.notLive', lang);
+  const lines = [
     buildRow(
       t('menu.page', lang),
-      `${escapeHtml(pageName(here))} <span style="${SMALL_STYLE}">(${escapeHtml(
-        live.has(here) ? t('menu.live', lang) : t('menu.notLive', lang)
-      )})</span>`
-    )
-  );
+      `${escapeHtml(pageName(here))} <span style="${SMALL_STYLE}">(${escapeHtml(liveText)})</span>`
+    ),
+  ];
   if (getState().paused) {
     lines.push(`<div style="${PROBLEM_STYLE}">${escapeHtml(t('menu.allPausedNote', lang))}</div>`);
   }
-  lines.push(buildSectionLabel(t('menu.effectsHere', lang)));
-  const hereEffects = (byPage.get(here) || []).sort((a, b) => a.name.localeCompare(b.name));
-  if (hereEffects.length === 0) {
-    lines.push(`<div style="${SMALL_STYLE}">${escapeHtml(t('menu.noEffectsHere', lang))}</div>`);
-  }
-  for (const effect of hereEffects) {
-    lines.push(
-      `<div style="margin-top:3px"><strong>${escapeHtml(effect.name)}</strong> <span style="${SMALL_STYLE}">${escapeHtml(
-        effectStateText(effect, lang)
-      )}</span></div>`
-    );
-    lines.push(
-      buttonRow([
-        buildButton(t('buttons.edit', lang), `${COMMAND} edit --ids ${effect.id}`),
-        switchButtons(effect, lang, '--menu'),
-      ])
-    );
-  }
-  const others = [...byPage.keys()].filter((p) => p !== here && p !== '');
-  if (others.length > 0) {
-    lines.push(buildSectionLabel(t('menu.otherPages', lang)));
-    for (const page of others.sort((a, b) => pageName(a).localeCompare(pageName(b)))) {
-      const state = live.has(page) ? t('menu.live', lang) : t('menu.notLive', lang);
-      lines.push(
-        buildRow(
-          `${pageName(page)} (${state})`,
-          `${escapeHtml(t('menu.effectCount', lang, { count: byPage.get(page).length }))} ${buildSecondaryButton(
-            t('buttons.show', lang),
-            `${COMMAND} menu ${page}`
-          )}`
-        )
-      );
-    }
-  }
-  lines.push(buildSectionLabel(t('menu.actions', lang)));
   lines.push(
+    ...hereEffectLines(byPage.get(here) || [], lang),
+    ...otherPageLines(byPage, here, live, lang),
+    buildSectionLabel(t('menu.actions', lang)),
     buttonRow([
       buildButton(t('buttons.create', lang), `${COMMAND} create --edit`),
       buildSecondaryButton(t('buttons.presets', lang), `${COMMAND} presets`),
       buildSecondaryButton(t('buttons.createNull', lang), `${COMMAND} null create --menu`),
       buildSecondaryButton(t('buttons.removeNull', lang), `${COMMAND} null remove --menu`),
-    ])
-  );
-  lines.push(
+    ]),
     buttonRow([
       globalPauseButton(lang, '--menu'),
       buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} settings`),
       buildSecondaryButton(t('buttons.status', lang), `${COMMAND} status`),
       buildSecondaryButton(t('buttons.rescan', lang), `${COMMAND} rescan --menu`),
       buildSecondaryButton(t('buttons.help', lang), `${COMMAND} help`),
-    ])
-  );
-  lines.push(
+    ]),
     `<div style="${SMALL_STYLE};margin-top:3px">${escapeHtml(t('menu.selectHint', lang))}</div>`
   );
   whisper(playerId, `${t('titles.menu', lang)} v${SCRIPT_VERSION}`, lines);
+}
+
+/**
+ * Builds the main menu's list of effects on the page shown.
+ *
+ * @param {object[]} effects Effects on the page.
+ * @param {string} lang Locale.
+ * @returns {string[]} HTML lines.
+ */
+function hereEffectLines(effects, lang) {
+  const lines = [buildSectionLabel(t('menu.effectsHere', lang))];
+  if (effects.length === 0) {
+    lines.push(`<div style="${SMALL_STYLE}">${escapeHtml(t('menu.noEffectsHere', lang))}</div>`);
+  }
+  const sorted = [...effects].sort((a, b) => a.name.localeCompare(b.name));
+  for (const effect of sorted) {
+    const stateText = escapeHtml(effectStateText(effect, lang));
+    lines.push(
+      `<div style="margin-top:3px"><strong>${escapeHtml(effect.name)}</strong> <span style="${SMALL_STYLE}">${stateText}</span></div>`,
+      buttonRow([
+        buildButton(t('buttons.edit', lang), `${COMMAND} edit --ids ${effect.id}`),
+        switchButtons(effect, lang, '--menu'),
+      ])
+    );
+  }
+  return lines;
+}
+
+/**
+ * Builds the main menu's list of other pages with effects.
+ *
+ * @param {Map<string, object[]>} byPage Effects by page ID.
+ * @param {string} here Page shown.
+ * @param {Set<string>} live Live page IDs.
+ * @param {string} lang Locale.
+ * @returns {string[]} HTML lines.
+ */
+function otherPageLines(byPage, here, live, lang) {
+  const others = [...byPage.keys()]
+    .filter((p) => p !== here && p !== '')
+    .sort((a, b) => pageName(a).localeCompare(pageName(b)));
+  if (others.length === 0) {
+    return [];
+  }
+  const lines = [buildSectionLabel(t('menu.otherPages', lang))];
+  for (const page of others) {
+    const state = live.has(page) ? t('menu.live', lang) : t('menu.notLive', lang);
+    const count = escapeHtml(t('menu.effectCount', lang, { count: byPage.get(page).length }));
+    const show = buildSecondaryButton(t('buttons.show', lang), `${COMMAND} menu ${page}`);
+    lines.push(buildRow(`${pageName(page)} (${state})`, `${count} ${show}`));
+  }
+  return lines;
 }
 
 /**
@@ -311,11 +331,9 @@ function layerLines(effect, index, savedNames, lang) {
     parts.push(directionText(layer, lang));
   }
   lines.push(
-    `<div style="margin-top:4px"><strong>${escapeHtml(t('menu.layer', lang, { n }))}</strong> <code>${escapeHtml(
-      what
-    )}</code></div>`
+    `<div style="margin-top:4px"><strong>${escapeHtml(t('menu.layer', lang, { n }))}</strong> <code>${escapeHtml(what)}</code></div>`,
+    `<div style="${SMALL_STYLE}">${escapeHtml(parts.join(' · '))}</div>`
   );
-  lines.push(`<div style="${SMALL_STYLE}">${escapeHtml(parts.join(' · '))}</div>`);
   const problem = getProblems(effect.id)[index] || (layer.error ? { error: layer.error } : null);
   if (problem) {
     lines.push(
@@ -409,8 +427,8 @@ export function showPresets(playerId) {
     if (inPack.length === 0) {
       continue;
     }
-    lines.push(buildSectionLabel(packName(pack, lang)));
     lines.push(
+      buildSectionLabel(packName(pack, lang)),
       buttonRow(
         inPack.map((p) =>
           buildSecondaryButton(presetName(p, lang), `${COMMAND} preset ${p.id} --edit`)
@@ -475,12 +493,13 @@ function triggerLines(effect, lang) {
     lines.push(`<div style="${SMALL_STYLE}">${escapeHtml(t('menu.noTriggers', lang))}</div>`);
   }
   effect.triggers.forEach((trigger, index) => {
-    lines.push(
-      `<div style="margin-top:2px">${escapeHtml(`${index + 1}. ${describeTrigger(trigger, effect.id, lang)}`)} ${buildSecondaryButton(
-        t('buttons.remove', lang),
-        `${COMMAND} trigger remove ${index + 1} ${ids}`
-      )}</div>`
+    const n = index + 1;
+    const text = escapeHtml(`${n}. ${describeTrigger(trigger, effect.id, lang)}`);
+    const remove = buildSecondaryButton(
+      t('buttons.remove', lang),
+      `${COMMAND} trigger remove ${n} ${ids}`
     );
+    lines.push(`<div style="margin-top:2px">${text} ${remove}</div>`);
   });
   const then = query(
     t('prompts.then', lang),
@@ -515,9 +534,9 @@ function triggerLines(effect, lang) {
         t('buttons.onLeave', lang),
         `${COMMAND} trigger add leave ${then} ${areaQuestions} ${ids}`
       ),
-    ])
+    ]),
+    `<div style="${SMALL_STYLE}">${escapeHtml(t('menu.triggerHint', lang))}</div>`
   );
-  lines.push(`<div style="${SMALL_STYLE}">${escapeHtml(t('menu.triggerHint', lang))}</div>`);
   return lines;
 }
 
@@ -532,11 +551,12 @@ export function showEffectCard(playerId, effect) {
   const lang = getLang();
   const token = getObj('graphic', effect.id);
   const ids = `--ids ${effect.id} --edit`;
-  const lines = [];
-  lines.push(buildRow(t('menu.page', lang), escapeHtml(pageName(effectPage(effect.id)))));
-  lines.push(buildRow(t('menu.state', lang), escapeHtml(effectStateText(effect, lang))));
-  lines.push(buildRow(t('menu.area', lang), escapeHtml(areaText(token, lang))));
-  lines.push(buildRow(t('status.intensity', lang), escapeHtml(String(effect.intensity))));
+  const lines = [
+    buildRow(t('menu.page', lang), escapeHtml(pageName(effectPage(effect.id)))),
+    buildRow(t('menu.state', lang), escapeHtml(effectStateText(effect, lang))),
+    buildRow(t('menu.area', lang), escapeHtml(areaText(token, lang))),
+    buildRow(t('status.intensity', lang), escapeHtml(String(effect.intensity))),
+  ];
   const preset = effect.preset && getPreset(effect.preset);
   if (preset) {
     lines.push(buildRow(t('menu.preset', lang), escapeHtml(presetName(preset, lang))));
@@ -569,9 +589,9 @@ export function showEffectCard(playerId, effect) {
           effect.intensity
         )} ${ids}`
       ),
-    ])
+    ]),
+    buildSectionLabel(t('menu.layers', lang))
   );
-  lines.push(buildSectionLabel(t('menu.layers', lang)));
   const savedNames = listSavedFxNames();
   effect.layers.forEach((_, index) => {
     lines.push(...layerLines(effect, index, savedNames, lang));
@@ -579,8 +599,8 @@ export function showEffectCard(playerId, effect) {
   if (effect.layers.length === 0) {
     lines.push(`<div style="${SMALL_STYLE}">${escapeHtml(t('menu.noLayers', lang))}</div>`);
   }
-  lines.push(...triggerLines(effect, lang));
   lines.push(
+    ...triggerLines(effect, lang),
     buttonRow([
       buildSecondaryButton(
         t('buttons.preset', lang),

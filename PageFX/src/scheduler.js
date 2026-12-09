@@ -81,7 +81,7 @@ function nullAreasOn(pageId, metrics) {
   const areas = [];
   for (const id of Object.keys(getNullAreas())) {
     const token = getObj('graphic', id);
-    if (token && token.get('_pageid') === pageId) {
+    if (token?.get('_pageid') === pageId) {
       areas.push(tokenArea(tokenValues(token), metrics));
     }
   }
@@ -285,7 +285,7 @@ export function stopEffect(effectId) {
  * @returns {void}
  */
 export function stopAll() {
-  for (const id of [...running.keys()]) {
+  for (const id of running.keys()) {
     stopEffect(id);
   }
 }
@@ -301,7 +301,7 @@ export function syncEffects() {
   lastLiveKey = [...live].sort().join('|');
   let started = 0;
   let stopped = 0;
-  for (const id of [...running.keys()]) {
+  for (const id of running.keys()) {
     const effect = getEffect(id);
     if (!effect || !shouldRun(effect, live) || running.get(id).pageId !== effectPageId(id)) {
       stopEffect(id);

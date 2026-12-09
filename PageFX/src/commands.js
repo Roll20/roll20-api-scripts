@@ -52,7 +52,7 @@ import {
 import { escapeHtml, parseBoolean, toNumber, toText, truncate } from './utils.js';
 
 // Flags that name the card to show after a change.
-const BACK_FLAGS = ['edit', 'menu', 'settings', 'status'];
+const BACK_FLAGS = new Set(['edit', 'menu', 'settings', 'status']);
 
 /**
  * Splits command words into plain arguments and flags.
@@ -75,7 +75,7 @@ export function parseArgs(words) {
       }
     } else if (word === '--layer' && i + 1 < words.length) {
       layer = Number.parseInt(words[++i], 10);
-    } else if (word.startsWith('--') && BACK_FLAGS.includes(word.slice(2))) {
+    } else if (word.startsWith('--') && BACK_FLAGS.has(word.slice(2))) {
       back = word.slice(2);
     } else {
       args.push(words[i]);
@@ -824,10 +824,11 @@ function handleName(ctx) {
  * @returns {void}
  */
 function showHelp(ctx) {
-  const html = COMMAND_LIST.map(
-    ([cmd, key]) =>
-      `<div style="margin:2px 0"><code>${escapeHtml(`${COMMAND} ${cmd}`.trim())}</code><br><span style="font-size:0.85em">${escapeHtml(t(`help.${key}`, ctx.lang))}</span></div>`
-  ).join('');
+  const html = COMMAND_LIST.map(([cmd, key]) => {
+    const command = `${COMMAND} ${cmd}`.trim();
+    const text = t(`help.${key}`, ctx.lang);
+    return `<div style="margin:2px 0"><code>${escapeHtml(command)}</code><br><span style="font-size:0.85em">${escapeHtml(text)}</span></div>`;
+  }).join('');
   whisper(ctx.playerId, t('titles.help', ctx.lang), [
     html,
     buildDivider(),

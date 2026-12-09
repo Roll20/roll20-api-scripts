@@ -16,8 +16,8 @@ import {
   releaseEffect,
   rescanTokens,
 } from './effects.js';
-import { isBeamSpec, parseFxSpec } from './fx.js';
-import { allPresets, presetName, registerPreset } from './presets.js';
+import { parseFxSpec } from './fx.js';
+import { allPresets, layerDirection, presetName, registerPreset } from './presets.js';
 import {
   checkToken,
   forgetToken,
@@ -41,7 +41,6 @@ import {
 import {
   applyGlobalConfig,
   clampIntensity,
-  cleanDirection,
   cleanInterval,
   cleanLayer,
   getEffect,
@@ -178,12 +177,7 @@ function createFromApi(tokenOrId, options = {}) {
       cleanLayer({
         fx: p.fx,
         interval,
-        direction:
-          options.direction === undefined
-            ? isBeamSpec(p.fx)
-              ? 'random'
-              : null
-            : cleanDirection(options.direction),
+        direction: layerDirection(options.direction, p.fx),
       })
     );
   }

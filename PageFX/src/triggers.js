@@ -398,7 +398,7 @@ export function handleTokenMoved(token, prev = {}) {
  * @returns {void}
  */
 export function forgetInside(effectId) {
-  for (const key of [...inside.keys()]) {
+  for (const key of inside.keys()) {
     if (!effectId || key.split('#')[0] === effectId) {
       inside.delete(key);
     }

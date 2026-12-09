@@ -638,6 +638,21 @@ function layerSpec(fx, label) {
 }
 
 /**
+ * Works out a new layer's beam direction: the one given, or random for a
+ * beam-like effect and none for the rest.
+ *
+ * @param {*} direction Direction given, or undefined.
+ * @param {import('./fx.js').FxSpec|null} fx Layer's effect.
+ * @returns {null|'random'|{dx: number, dy: number}} Direction.
+ */
+export function layerDirection(direction, fx) {
+  if (direction !== undefined) {
+    return cleanDirection(direction);
+  }
+  return isBeamSpec(fx) ? 'random' : null;
+}
+
+/**
  * Builds the layers an effect gets from a preset.
  *
  * @param {Preset} preset Preset.
@@ -652,12 +667,7 @@ export function presetLayers(preset, lang) {
     return cleanLayer({
       fx,
       interval: layer.interval,
-      direction:
-        layer.direction === undefined
-          ? fx && isBeamSpec(fx)
-            ? 'random'
-            : null
-          : cleanDirection(layer.direction),
+      direction: layerDirection(layer.direction, fx),
       error: spec.ok ? null : spec.error,
     });
   });

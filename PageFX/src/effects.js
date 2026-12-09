@@ -138,7 +138,8 @@ export function createEffect(token, name) {
   if (toText(token.get('name')) === '') {
     changes.name = NEW_EFFECT_NAME;
   }
-  if (!(toNumber(token.get('aura1_radius')) > 0)) {
+  const radius = toNumber(token.get('aura1_radius'));
+  if (radius === null || radius <= 0) {
     const page = getObj('page', token.get('_pageid'));
     const scale = toNumber(page?.get('scale_number')) || 1;
     changes.aura1_radius = NEW_EFFECT_AREA_CELLS * scale;
@@ -248,23 +249,9 @@ export function removeNullArea(id) {
 export function handleGraphicChange(token, prev = {}) {
   const effect = getEffect(token.id);
   if (effect) {
-    let changed = false;
-    if (effect.source === 'v1' && V1_FIELDS.some((k) => k in prev && prev[k] !== token.get(k))) {
-      const { layer } = readV1Token(token);
-      effect.layers[0] = layer;
-      changed = true;
-    }
-    if ('statusmarkers' in prev && prev.statusmarkers !== token.get('statusmarkers')) {
-      const disabled = hasMarker(token, V1_DISABLE_MARKER);
-      const wasDisabled = toText(prev.statusmarkers)
-        .split(',')
-        .some((m) => m.split('@')[0] === V1_DISABLE_MARKER);
-      if (disabled !== wasDisabled) {
-        effect.enabled = !disabled;
-        changed = true;
-      }
-    }
-    if (changed) {
+    const v1Changed = applyV1Fields(effect, token, prev);
+    const markerChanged = applyDisableMarker(effect, token, prev);
+    if (v1Changed || markerChanged) {
       refreshEffect(effect.id);
     } else if ('_pageid' in prev && prev._pageid !== token.get('_pageid')) {
       syncEffects();
@@ -280,6 +267,46 @@ export function handleGraphicChange(token, prev = {}) {
   } else if (nulls[token.id]?.source === 'v1' && 'name' in prev) {
     delete nulls[token.id];
   }
+}
+
+/**
+ * Rereads a version 1 effect's layer when its GM Notes or bars changed.
+ *
+ * @param {object} effect Effect.
+ * @param {object} token Roll20 graphic.
+ * @param {object} prev Previous values.
+ * @returns {boolean} True when the layer was reread.
+ */
+function applyV1Fields(effect, token, prev) {
+  if (effect.source !== 'v1' || !V1_FIELDS.some((k) => k in prev && prev[k] !== token.get(k))) {
+    return false;
+  }
+  effect.layers[0] = readV1Token(token).layer;
+  return true;
+}
+
+/**
+ * Turns an effect off or on when version 1's interdiction marker was added or
+ * taken away.
+ *
+ * @param {object} effect Effect.
+ * @param {object} token Roll20 graphic.
+ * @param {object} prev Previous values.
+ * @returns {boolean} True when the effect was switched.
+ */
+function applyDisableMarker(effect, token, prev) {
+  if (!('statusmarkers' in prev) || prev.statusmarkers === token.get('statusmarkers')) {
+    return false;
+  }
+  const disabled = hasMarker(token, V1_DISABLE_MARKER);
+  const wasDisabled = toText(prev.statusmarkers)
+    .split(',')
+    .some((m) => m.split('@')[0] === V1_DISABLE_MARKER);
+  if (disabled === wasDisabled) {
+    return false;
+  }
+  effect.enabled = !disabled;
+  return true;
 }
 
 /**
