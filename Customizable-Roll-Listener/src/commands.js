@@ -961,6 +961,7 @@ function showHelp(playerId) {
     ['up <name> / down <name>', 'move'],
     ['test <name>', 'test'],
     ['delete <name>', 'delete'],
+    ['allowapi', 'allowApi'],
     ['inspect', 'inspect'],
     ['on / off', 'onOff'],
     ['config [setting value]', 'config'],
@@ -1317,6 +1318,35 @@ function commandConfig(playerId, args) {
 }
 
 /**
+ * "!crl allowapi [confirm]": lets every listener that skips API commands
+ * check them, as version 1 listeners did. Asks first, naming the listeners,
+ * because listeners made in version 2 skip API commands too.
+ *
+ * @param {string} playerId Player ID.
+ * @param {object} args Parsed arguments.
+ * @returns {void}
+ */
+function commandAllowApi(playerId, args) {
+  const skipping = getListeners().filter(({ listener }) => listener.types.length === 0);
+  if (skipping.length === 0) {
+    done(playerId, 'allowApiNone');
+    return;
+  }
+  if (!/^confirm$/i.test(args.target)) {
+    const names = skipping.map(({ listener }) => `"${listener.name}"`).join(', ');
+    const question = escapeHtml(tr('messages.confirmAllowApi', { count: skipping.length, names }));
+    const yes = buildButton(tr('buttons.confirmAllowApi'), `${COMMAND} allowapi confirm`);
+    const back = buildSecondaryButton(tr('buttons.back'), COMMAND);
+    whisper(playerId, tr('titles.confirm'), [`<div>${question}</div>`, buildButtonGrid([yes, back])]);
+    return;
+  }
+  const types = MESSAGE_TYPES.join(',');
+  const changed = skipping.filter(({ id }) => editListener(playerId, id, { types }, null, false));
+  done(playerId, 'allowApiDone', { count: changed.length });
+  showMainMenu(playerId);
+}
+
+/**
  * "!crl journal": rebuilds the handouts and the store character.
  *
  * @param {string} playerId Player ID.
@@ -1374,6 +1404,7 @@ const COMMAND_HANDLERS = new Map([
   ['config', commandConfig],
   ['settings', commandConfig],
   ['journal', commandJournal],
+  ['allowapi', commandAllowApi],
   ['handouts', commandJournal],
 ]);
 

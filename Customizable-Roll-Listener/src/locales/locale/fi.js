@@ -39,6 +39,8 @@ const TRANSLATION = {
     turnOff: 'Kuuntelu pois',
     hideReady: 'Piilota latauksessa',
     allowApi: 'Tarkista API-komennot',
+    allowApiAll: 'Korjaa kaikki kuuntelijat',
+    confirmAllowApi: 'Kyllä, muuta ne',
   },
   prompts: {
     newName: 'Uuden kuuntelijan nimi',
@@ -172,6 +174,10 @@ const TRANSLATION = {
       '{count} kuuntelija(a). Kirjoita !crl avataksesi valikon tai !crl help nähdäksesi kaikki komennot.',
     apiSkipped:
       'Kuuntelija ”{name}” vastaisi tätä API-komentoa, mutta se ohittaa API-komennot. Version 1 kuuntelijat tarkistivat ne; ennen versiota 2.2.0 tehdyt päivitykset poistivat sen.',
+    confirmAllowApi:
+      'API-komennot ohittavia kuuntelijoita: {count} ({names}). Tarkistavatko kaikki API-komennot, kuten version 1 kuuntelijat tekivät? Myös versiossa 2 tehdyt kuuntelijat ohittavat API-komennot, joten jatka vain, jos jokaisen niistä pitää reagoida komentoihin kuten !splay.',
+    allowApiDone: 'API-komennot tarkistavia kuuntelijoita nyt: {count}.',
+    allowApiNone: 'Kaikki kuuntelijat tarkistavat jo API-komennot.',
     loopStopped:
       'Kuuntelija ”{name}” laukesi liian usein lyhyessä ajassa, luultavasti koska sen komennot laukaisevat sen uudelleen, joten se on kytketty pois päältä.',
     noCommands: 'Kuuntelijalla ”{name}” ei ole suoritettavia komentoja.',
@@ -237,6 +243,7 @@ const TRANSLATION = {
     move: 'Siirrä kuuntelijaa aiemmaksi tai myöhemmäksi tarkistusjärjestyksessä.',
     test: 'Suorita kuuntelijan komennot nyt, ikään kuin olisi heitetty luonnollinen 20.',
     delete: 'Poista kuuntelija ja sen komennot (kysyy ensin).',
+    allowApi: 'Saa jokaisen API-komennot ohittavan kuuntelijan tarkistamaan ne, kuten version 1 kuuntelijat (kysyy ensin).',
     inspect:
       'Kuiskaa erittely seuraavasta chat-viestistä ja siitä, mitkä kuuntelijat se laukaisisi.',
     inspectOff: 'Lopeta tutkittavan viestin odottaminen.',
@@ -435,6 +442,7 @@ const TRANSLATION = {
         'Kuuntelijat, joilla oli heiton tulos mutta ei ##-merkkiä, epäonnistuivat ennen virheellä ”not parseable”; nyt ne tarkistavat viestin jokaisen heiton.',
         'Epäonnistuminen tarkoittaa nyt rajaheittoa ilman onnistumisia; täsmälleen rajan suuruinen heitto on onnistuminen.',
         'Versio 1 tarkisti jokaisen viestin, myös API-komennot kuten !splay fireballsound, joten muunnetut kuuntelijat tarkistavat kaikki viestityypit. Versioiden 2.0.0–2.1.0 päivittämät kuuntelijat ohittavat API-komennot; kun sellainen ensimmäisen kerran olisi vastannut API-komentoa, CRL kuiskaa pelinjohtajalle painikkeen, joka korjaa sen.',
+        'Korjaa kaikki päivitetyt kuuntelijat kerralla kirjoittamalla !crl allowapi. Se luettelee API-komennot ohittavat kuuntelijat ja kysyy ennen muutosta.',
         'Version 1 komennot toimivat yhä:',
       ],
       colV1: 'Versio 1',

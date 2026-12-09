@@ -39,6 +39,8 @@ const TRANSLATION = {
     turnOff: 'Desligar escuta',
     hideReady: 'Ocultar ao carregar',
     allowApi: 'Verificar comandos API',
+    allowApiAll: 'Corrigir todos os ouvintes',
+    confirmAllowApi: 'Sim, alterar',
   },
   prompts: {
     newName: 'Nome do novo ouvinte',
@@ -173,6 +175,10 @@ const TRANSLATION = {
       '{count} ouvinte(s). Escreva !crl para ver o menu ou !crl help para ver todos os comandos.',
     apiSkipped:
       'O ouvinte "{name}" corresponderia a este comando API, mas ignora comandos API. Os ouvintes da versão 1 verificavam-nos; as atualizações anteriores à 2.2.0 perderam isso.',
+    confirmAllowApi:
+      '{count} ouvinte(s) ignoram os comandos API: {names}. Fazer com que todos verifiquem os comandos API, como faziam os ouvintes da versão 1? Os ouvintes criados na versão 2 também ignoram os comandos API, por isso continue apenas se cada um deles deve reagir a comandos como !splay.',
+    allowApiDone: '{count} ouvinte(s) verificam agora os comandos API.',
+    allowApiNone: 'Todos os ouvintes já verificam os comandos API.',
     loopStopped:
       'O ouvinte "{name}" foi acionado demasiadas vezes em pouco tempo, provavelmente porque os seus comandos o voltam a acionar, por isso foi desligado.',
     noCommands: 'O ouvinte "{name}" não tem comandos para executar.',
@@ -238,6 +244,7 @@ const TRANSLATION = {
     move: 'Move um ouvinte para antes ou depois na ordem pela qual os ouvintes são verificados.',
     test: 'Executa já os comandos de um ouvinte, como se tivesse saído um 20 natural.',
     delete: 'Apaga um ouvinte e os seus comandos (pede confirmação).',
+    allowApi: 'Faz com que cada ouvinte que ignora os comandos API os verifique, como os ouvintes da versão 1 (pede confirmação).',
     inspect: 'Sussurra uma análise da próxima mensagem do chat e dos ouvintes que acionaria.',
     inspectOff: 'Deixa de esperar por uma mensagem para inspecionar.',
     onOff: 'Liga ou desliga toda a escuta.',
@@ -437,6 +444,7 @@ const TRANSLATION = {
         'Os ouvintes com resultado de lançamento mas sem ## falhavam com "not parseable"; agora verificam todos os lançamentos da mensagem.',
         'Falha significa agora um lançamento com alvo sem nenhum sucesso; um lançamento exatamente no alvo é um sucesso.',
         'A versão 1 verificava todas as mensagens, incluindo comandos API como !splay fireballsound, por isso os ouvintes convertidos verificam todos os tipos de mensagem. Os ouvintes atualizados pelas versões 2.0.0 a 2.1.0 ignoram comandos API; na primeira vez que um deles corresponderia a um comando API, o CRL sussurra ao mestre um botão que corrige isso.',
+        'Para corrigir todos os ouvintes atualizados de uma só vez, escreva !crl allowapi. Indica os ouvintes que ignoram os comandos API e pergunta antes de os alterar.',
         'Os comandos da versão 1 continuam a funcionar:',
       ],
       colV1: 'Versão 1',

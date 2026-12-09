@@ -39,6 +39,8 @@ const TRANSLATION = {
     turnOff: 'Desactivar escucha',
     hideReady: 'Ocultar al cargar',
     allowApi: 'Comprobar comandos API',
+    allowApiAll: 'Corregir todos los oyentes',
+    confirmAllowApi: 'Sí, cambiarlos',
   },
   prompts: {
     newName: 'Nombre del nuevo oyente',
@@ -173,6 +175,10 @@ const TRANSLATION = {
       '{count} oyente(s). Escribe !crl para ver el menú o !crl help para ver todos los comandos.',
     apiSkipped:
       'El oyente "{name}" coincidiría con este comando API, pero omite los comandos API. Los oyentes de la versión 1 los comprobaban; las actualizaciones anteriores a la 2.2.0 lo perdieron.',
+    confirmAllowApi:
+      '{count} oyente(s) omiten los comandos API: {names}. ¿Hacer que todos comprueben los comandos API, como hacían los oyentes de la versión 1? Los oyentes creados en la versión 2 también omiten los comandos API, así que continúa solo si cada uno de ellos debe reaccionar a comandos como !splay.',
+    allowApiDone: '{count} oyente(s) comprueban ahora los comandos API.',
+    allowApiNone: 'Todos los oyentes ya comprueban los comandos API.',
     loopStopped:
       'El oyente "{name}" se activó demasiadas veces en poco tiempo, probablemente porque sus comandos lo vuelven a activar, así que se ha desactivado.',
     noCommands: 'El oyente "{name}" no tiene comandos que ejecutar.',
@@ -238,6 +244,7 @@ const TRANSLATION = {
     move: 'Adelanta o retrasa un oyente en el orden en que se comprueban los oyentes.',
     test: 'Ejecuta ahora los comandos de un oyente, como si se hubiera sacado un 20 natural.',
     delete: 'Elimina un oyente y sus comandos (pide confirmación).',
+    allowApi: 'Hace que todos los oyentes que omiten los comandos API los comprueben, como los oyentes de la versión 1 (pide confirmación).',
     inspect: 'Susurra un desglose del siguiente mensaje del chat y qué oyentes activaría.',
     inspectOff: 'Deja de esperar un mensaje que inspeccionar.',
     onOff: 'Activa o desactiva toda la escucha.',
@@ -438,6 +445,7 @@ const TRANSLATION = {
         'Los oyentes con un resultado de tirada pero sin ## fallaban antes con "not parseable"; ahora comprueban todas las tiradas del mensaje.',
         'Fallo ahora significa una tirada con objetivo sin ningún éxito; una tirada que iguala exactamente el objetivo es un éxito.',
         'La versión 1 comprobaba todos los mensajes, incluidos comandos API como !splay fireballsound, así que los oyentes convertidos comprueban todos los tipos de mensaje. Los oyentes actualizados por las versiones 2.0.0 a 2.1.0 omiten los comandos API; la primera vez que uno habría coincidido con un comando API, CRL susurra al DJ un botón que lo arregla.',
+        'Para corregir todos los oyentes actualizados a la vez, escribe !crl allowapi. Muestra los oyentes que omiten los comandos API y pregunta antes de cambiarlos.',
         'Los comandos de la versión 1 siguen funcionando:',
       ],
       colV1: 'Versión 1',

@@ -222,6 +222,7 @@ export function buildHelpHtml(locale) {
     ['up <name> / down <name>', 'move'],
     ['test <name>', 'test'],
     ['delete <name>', 'delete'],
+    ['allowapi', 'allowApi'],
     ['inspect', 'inspect'],
     ['inspect off', 'inspectOff'],
     ['on / off', 'onOff'],

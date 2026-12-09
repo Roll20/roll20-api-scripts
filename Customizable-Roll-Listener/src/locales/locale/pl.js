@@ -39,6 +39,8 @@ const TRANSLATION = {
     turnOff: 'Nasłuchiwanie wył.',
     hideReady: 'Ukryj przy wczytaniu',
     allowApi: 'Sprawdzaj polecenia API',
+    allowApiAll: 'Napraw wszystkie listenery',
+    confirmAllowApi: 'Tak, zmień je',
   },
   prompts: {
     newName: 'Nazwa nowego listenera',
@@ -173,6 +175,10 @@ const TRANSLATION = {
       'Listenery: {count}. Wpisz !crl, aby otworzyć menu, lub !crl help, aby zobaczyć wszystkie polecenia.',
     apiSkipped:
       'Listener „{name}” pasowałby do tego polecenia API, ale pomija polecenia API. Listenery z wersji 1 je sprawdzały; aktualizacje sprzed 2.2.0 to usunęły.',
+    confirmAllowApi:
+      'Listenery pomijające polecenia API ({count}): {names}. Czy wszystkie mają sprawdzać polecenia API, jak listenery z wersji 1? Listenery utworzone w wersji 2 też pomijają polecenia API, więc kontynuuj tylko wtedy, gdy każdy z nich ma reagować na polecenia takie jak !splay.',
+    allowApiDone: 'Listenery sprawdzające teraz polecenia API: {count}.',
+    allowApiNone: 'Wszystkie listenery już sprawdzają polecenia API.',
     loopStopped:
       'Listener „{name}” uruchamiał się zbyt często w krótkim czasie, prawdopodobnie dlatego, że jego polecenia uruchamiają go ponownie, więc został wyłączony.',
     noCommands: 'Listener „{name}” nie ma poleceń do wykonania.',
@@ -238,6 +244,7 @@ const TRANSLATION = {
     move: 'Przesuń listener wcześniej lub później w kolejności sprawdzania listenerów.',
     test: 'Wykonaj teraz polecenia listenera, jakby wypadła naturalna 20.',
     delete: 'Usuń listener i jego polecenia (z potwierdzeniem).',
+    allowApi: 'Każdy listener pomijający polecenia API zacznie je sprawdzać, jak listenery z wersji 1 (z potwierdzeniem).',
     inspect:
       'Wyślij szeptem analizę następnej wiadomości na czacie i listę listenerów, które by uruchomiła.',
     inspectOff: 'Przestań czekać na wiadomość do sprawdzenia.',
@@ -436,6 +443,7 @@ const TRANSLATION = {
         'Listenery z wynikiem rzutu, ale bez ##, kończyły się wcześniej błędem „not parseable”; teraz sprawdzają każdy rzut w wiadomości.',
         'Porażka oznacza teraz rzut z progiem bez sukcesów; rzut równy progowi jest sukcesem.',
         'Wersja 1 sprawdzała każdą wiadomość, w tym polecenia API takie jak !splay fireballsound, więc przekonwertowane listenery sprawdzają każdy typ wiadomości. Listenery zaktualizowane przez wersje od 2.0.0 do 2.1.0 pomijają polecenia API; gdy taki listener po raz pierwszy pasowałby do polecenia API, CRL szepcze MG przycisk, który to naprawia.',
+        'Aby naprawić naraz wszystkie zaktualizowane listenery, wpisz !crl allowapi. Polecenie wymienia listenery pomijające polecenia API i pyta przed ich zmianą.',
         'Polecenia z wersji 1 nadal działają:',
       ],
       colV1: 'Wersja 1',

@@ -324,7 +324,8 @@ export function handleChatMessage(msg) {
  * Tells the GM, once a session, about a listener that would have matched an
  * API command (such as "!splay fireballsound") if it checked API commands.
  * Listeners upgraded by 2.0.0 to 2.1.0 lost version 1's habit of checking
- * every message, so this points at the one-click fix.
+ * every message, so this points at the one-click fix, and at
+ * "!crl allowapi" when more listeners skip API commands.
  *
  * @param {string} id Listener ID.
  * @param {object} listener Listener rules.
@@ -343,13 +344,16 @@ function hintApiCommands(id, listener, message) {
   }
   apiHinted.add(id);
   const text = escapeHtml(tr('messages.apiSkipped', { name: listener.name }));
-  const button = buildButton(
-    tr('buttons.allowApi'),
-    `${COMMAND} edit ${id} --types ${MESSAGE_TYPES.join(',')}`
-  );
+  const buttons = [
+    buildButton(tr('buttons.allowApi'), `${COMMAND} edit ${id} --types ${MESSAGE_TYPES.join(',')}`),
+  ];
+  // Upgraded games usually have many such listeners: offer to fix them all.
+  if (getListeners().filter((entry) => entry.listener.types.length === 0).length > 1) {
+    buttons.push(buildButton(tr('buttons.allowApiAll'), `${COMMAND} allowapi`));
+  }
   const gms = getGmPlayerIds();
   for (const gm of gms.length > 0 ? gms : [null]) {
-    whisperLine(gm, `${text}${buildButtonGrid([button])}`);
+    whisperLine(gm, `${text}${buildButtonGrid(buttons)}`);
   }
 }
 

@@ -39,6 +39,8 @@ const TRANSLATION = {
     turnOff: 'Ascolto disattivato',
     hideReady: 'Nascondi al caricamento',
     allowApi: 'Controlla i comandi API',
+    allowApiAll: 'Correggi tutti i listener',
+    confirmAllowApi: 'Sì, modificali',
   },
   prompts: {
     newName: 'Nome del nuovo listener',
@@ -171,6 +173,10 @@ const TRANSLATION = {
     readyHint: "{count} listener. Digita !crl per il menu o !crl help per l'elenco dei comandi.",
     apiSkipped:
       'Il listener "{name}" corrisponderebbe a questo comando API, ma salta i comandi API. I listener della versione 1 li controllavano; gli aggiornamenti precedenti alla 2.2.0 lo hanno perso.',
+    confirmAllowApi:
+      '{count} listener saltano i comandi API: {names}. Far controllare a tutti i comandi API, come facevano i listener della versione 1? Anche i listener creati nella versione 2 saltano i comandi API, quindi continua solo se ognuno di questi deve reagire a comandi come !splay.',
+    allowApiDone: '{count} listener ora controllano i comandi API.',
+    allowApiNone: 'Tutti i listener controllano già i comandi API.',
     loopStopped:
       'Il listener "{name}" si è attivato troppe volte in poco tempo, probabilmente perché i suoi comandi lo riattivano, quindi è stato disattivato.',
     noCommands: 'Il listener "{name}" non ha comandi da eseguire.',
@@ -238,6 +244,7 @@ const TRANSLATION = {
     move: "Sposta un listener prima o dopo nell'ordine in cui vengono controllati i listener.",
     test: 'Esegui subito i comandi di un listener, come se fosse uscito un 20 naturale.',
     delete: 'Elimina un listener e i suoi comandi (chiede conferma).',
+    allowApi: 'Fa controllare i comandi API a ogni listener che li salta, come i listener della versione 1 (chiede conferma).',
     inspect: "Sussurra un'analisi del prossimo messaggio in chat e quali listener attiverebbe.",
     inspectOff: 'Smetti di attendere un messaggio da ispezionare.',
     onOff: "Attiva o disattiva tutto l'ascolto.",
@@ -436,6 +443,7 @@ const TRANSLATION = {
         'I listener con un risultato del tiro ma senza ## fallivano con "not parseable"; ora controllano ogni tiro del messaggio.',
         'Fallimento ora indica un tiro con soglia senza successi; un tiro esattamente uguale alla soglia è un successo.',
         'La versione 1 controllava ogni messaggio, compresi i comandi API come !splay fireballsound, quindi i listener convertiti controllano ogni tipo di messaggio. I listener aggiornati dalle versioni da 2.0.0 a 2.1.0 saltano i comandi API; la prima volta che uno avrebbe corrisposto a un comando API, CRL sussurra al GM un pulsante che lo corregge.',
+        'Per correggere tutti insieme i listener aggiornati, digita !crl allowapi. Elenca i listener che saltano i comandi API e chiede prima di modificarli.',
         'I comandi della versione 1 funzionano ancora:',
       ],
       colV1: 'Versione 1',

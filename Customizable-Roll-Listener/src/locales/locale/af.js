@@ -39,6 +39,8 @@ const TRANSLATION = {
     turnOff: 'Luister af',
     hideReady: 'Versteek by laai',
     allowApi: 'Kontroleer API-opdragte',
+    allowApiAll: 'Herstel alle luisteraars',
+    confirmAllowApi: 'Ja, verander hulle',
   },
   prompts: {
     newName: 'Naam vir die nuwe luisteraar',
@@ -171,6 +173,10 @@ const TRANSLATION = {
     readyHint: '{count} luisteraar(s). Tik !crl vir die kieslys of !crl help vir elke bevel.',
     apiSkipped:
       'Die luisteraar "{name}" sou by hierdie API-opdrag pas, maar dit slaan API-opdragte oor. Weergawe 1-luisteraars het hulle nagegaan; opgraderings voor 2.2.0 het dit laat vaar.',
+    confirmAllowApi:
+      '{count} luisteraar(s) slaan API-opdragte oor: {names}. Laat hulle almal API-opdragte kontroleer, soos weergawe 1-luisteraars gedoen het? Luisteraars wat in weergawe 2 gemaak is, slaan API-opdragte ook oor, so gaan net voort as elkeen hiervan op opdragte soos !splay moet reageer.',
+    allowApiDone: '{count} luisteraar(s) kontroleer nou API-opdragte.',
+    allowApiNone: 'Elke luisteraar kontroleer reeds API-opdragte.',
     loopStopped:
       'Die luisteraar "{name}" het te dikwels in \'n kort tyd afgegaan, waarskynlik omdat sy bevele dit weer laat afgaan, en is dus afgeskakel.',
     noCommands: 'Die luisteraar "{name}" het geen bevele om uit te voer nie.',
@@ -238,6 +244,7 @@ const TRANSLATION = {
     move: "Skuif 'n luisteraar vroeër of later in die volgorde waarin luisteraars nagegaan word.",
     test: "Voer 'n luisteraar se bevele nou uit, asof 'n natuurlike 20 gegooi is.",
     delete: "Skrap 'n luisteraar en sy bevele (vra eers).",
+    allowApi: 'Laat elke luisteraar wat API-opdragte oorslaan, hulle kontroleer, soos weergawe 1-luisteraars gedoen het (vra eers).',
     inspect:
       "Fluister 'n ontleding van die volgende kletsboodskap en watter luisteraars dit sou laat afgaan.",
     inspectOff: "Hou op wag vir 'n boodskap om te inspekteer.",
@@ -435,6 +442,7 @@ const TRANSLATION = {
         'Luisteraars met \'n rolresultaat maar sonder ## het vroeër met "not parseable" misluk; hulle gaan nou elke rol in die boodskap na.',
         "Mislukking beteken nou 'n teikenrol sonder suksesse; 'n rol presies op die teiken is 'n sukses.",
         'Weergawe 1 het elke boodskap nagegaan, API-opdragte soos !splay fireballsound ingesluit, so omgeskakelde luisteraars gaan elke boodskaptipe na. Luisteraars wat deur weergawes 2.0.0 tot 2.1.0 opgegradeer is, slaan API-opdragte oor; die eerste keer dat een by ’n API-opdrag sou pas, fluister CRL vir die SL ’n knoppie wat dit regmaak.',
+        'Tik !crl allowapi om elke opgegradeerde luisteraar gelyktydig te herstel. Dit noem die luisteraars wat API-opdragte oorslaan en vra voordat dit hulle verander.',
         'Die weergawe 1-bevele werk steeds:',
       ],
       colV1: 'Weergawe 1',

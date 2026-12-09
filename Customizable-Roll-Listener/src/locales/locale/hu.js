@@ -39,6 +39,8 @@ const TRANSLATION = {
     turnOff: 'Figyelés ki',
     hideReady: 'Elrejtés betöltéskor',
     allowApi: 'API-parancsok ellenőrzése',
+    allowApiAll: 'Összes figyelő javítása',
+    confirmAllowApi: 'Igen, módosítás',
   },
   prompts: {
     newName: 'Az új figyelő neve',
@@ -171,6 +173,10 @@ const TRANSLATION = {
       '{count} figyelő. Írja be a !crl parancsot a menühöz, vagy a !crl help parancsot az összes parancshoz.',
     apiSkipped:
       'A(z) „{name}” figyelő illeszkedne erre az API-parancsra, de kihagyja az API-parancsokat. Az 1-es verzió figyelői ellenőrizték őket; a 2.2.0 előtti frissítések ezt elhagyták.',
+    confirmAllowApi:
+      '{count} figyelő kihagyja az API-parancsokat: {names}. Mindegyik ellenőrizze az API-parancsokat, ahogy az 1-es verzió figyelői tették? A 2-es verzióban létrehozott figyelők is kihagyják az API-parancsokat, ezért csak akkor folytassa, ha mindegyiknek reagálnia kell az olyan parancsokra, mint a !splay.',
+    allowApiDone: '{count} figyelő ellenőrzi most az API-parancsokat.',
+    allowApiNone: 'Már minden figyelő ellenőrzi az API-parancsokat.',
     loopStopped:
       'A(z) „{name}” figyelő rövid idő alatt túl sokszor aktiválódott, valószínűleg mert a parancsai újra aktiválják, ezért kikapcsoltuk.',
     noCommands: 'A(z) „{name}” figyelőnek nincsenek futtatható parancsai.',
@@ -237,6 +243,7 @@ const TRANSLATION = {
     move: 'Figyelő előbbre vagy hátrébb helyezése az ellenőrzési sorrendben.',
     test: 'Egy figyelő parancsainak futtatása most, mintha natúr 20-at dobtak volna.',
     delete: 'Figyelő és parancsainak törlése (előbb rákérdez).',
+    allowApi: 'Minden API-parancsokat kihagyó figyelő ellenőrizze őket, ahogy az 1-es verzió figyelői (előbb rákérdez).',
     inspect: 'A következő chatüzenet részletezése suttogásban, és hogy mely figyelőket aktiválná.',
     inspectOff: 'A vizsgálandó üzenetre várakozás leállítása.',
     onOff: 'Az összes figyelés be- vagy kikapcsolása.',
@@ -436,6 +443,7 @@ const TRANSLATION = {
         'A dobáseredményt figyelő, de ## nélküli figyelők korábban „not parseable” hibával elbuktak; most az üzenet minden dobását ellenőrzik.',
         'A kudarc mostantól siker nélküli céldobást jelent; a pontosan a célt elérő dobás siker.',
         'Az 1-es verzió minden üzenetet ellenőrzött, az olyan API-parancsokat is, mint a !splay fireballsound, ezért az átalakított figyelők minden üzenettípust ellenőriznek. A 2.0.0–2.1.0 verziók által frissített figyelők kihagyják az API-parancsokat; amikor egy ilyen először illeszkedett volna egy API-parancsra, a CRL egy javító gombot suttog a KM-nek.',
+        'Az összes frissített figyelő egyszerre javításához írja be: !crl allowapi. Felsorolja az API-parancsokat kihagyó figyelőket, és rákérdez, mielőtt módosítja őket.',
         'Az 1-es verzió parancsai továbbra is működnek:',
       ],
       colV1: '1-es verzió',

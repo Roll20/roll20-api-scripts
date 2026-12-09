@@ -39,6 +39,8 @@ const TRANSLATION = {
     turnOff: 'Luisteren uit',
     hideReady: 'Verbergen bij laden',
     allowApi: 'API-commando’s controleren',
+    allowApiAll: 'Alle luisteraars herstellen',
+    confirmAllowApi: 'Ja, wijzigen',
   },
   prompts: {
     newName: 'Naam voor de nieuwe luisteraar',
@@ -172,6 +174,10 @@ const TRANSLATION = {
     readyHint: '{count} luisteraar(s). Typ !crl voor het menu of !crl help voor alle commando’s.',
     apiSkipped:
       'De luisteraar "{name}" zou op dit API-commando passen, maar slaat API-commando’s over. Luisteraars uit versie 1 controleerden ze; upgrades vóór 2.2.0 lieten dat vallen.',
+    confirmAllowApi:
+      '{count} luisteraar(s) slaan API-commando’s over: {names}. Laten ze allemaal API-commando’s controleren, zoals luisteraars in versie 1 deden? Luisteraars die in versie 2 zijn gemaakt slaan API-commando’s ook over, dus ga alleen door als elk ervan op commando’s zoals !splay moet reageren.',
+    allowApiDone: '{count} luisteraar(s) controleren nu API-commando’s.',
+    allowApiNone: 'Alle luisteraars controleren al API-commando’s.',
     loopStopped:
       'De luisteraar "{name}" werd in korte tijd te vaak geactiveerd, waarschijnlijk omdat zijn commando’s hem opnieuw activeren, en is daarom uitgeschakeld.',
     noCommands: 'De luisteraar "{name}" heeft geen commando’s om uit te voeren.',
@@ -240,6 +246,7 @@ const TRANSLATION = {
     move: 'Verplaats een luisteraar naar voren of naar achteren in de volgorde waarin luisteraars worden gecontroleerd.',
     test: 'Voer de commando’s van een luisteraar nu uit, alsof er een natuurlijke 20 is gegooid.',
     delete: 'Verwijder een luisteraar en zijn commando’s (vraagt eerst).',
+    allowApi: 'Laat elke luisteraar die API-commando’s overslaat ze controleren, zoals luisteraars in versie 1 (vraagt eerst).',
     inspect:
       'Fluister een analyse van het volgende chatbericht en welke luisteraars het zou activeren.',
     inspectOff: 'Stop met wachten op een bericht om te inspecteren.',
@@ -439,6 +446,7 @@ const TRANSLATION = {
         'Luisteraars met een worpresultaat maar zonder ## faalden vroeger met "not parseable"; ze controleren nu elke worp in het bericht.',
         'Fail betekent nu een worp met doel zonder successen; een worp precies op het doel is een succes.',
         'Versie 1 controleerde elk bericht, ook API-commando’s zoals !splay fireballsound, dus omgezette luisteraars controleren elk berichttype. Luisteraars die door versie 2.0.0 tot 2.1.0 zijn geüpgraded, slaan API-commando’s over; de eerste keer dat zo’n luisteraar op een API-commando zou passen, fluistert CRL de SL een knop die het herstelt.',
+        'Typ !crl allowapi om alle bijgewerkte luisteraars in één keer te herstellen. Het noemt de luisteraars die API-commando’s overslaan en vraagt eerst voordat het ze wijzigt.',
         'De commando’s van versie 1 werken nog steeds:',
       ],
       colV1: 'Versie 1',

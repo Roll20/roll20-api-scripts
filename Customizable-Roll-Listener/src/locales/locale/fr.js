@@ -39,6 +39,8 @@ const TRANSLATION = {
     turnOff: 'Couper l’écoute',
     hideReady: 'Masquer au chargement',
     allowApi: 'Vérifier les commandes API',
+    allowApiAll: 'Corriger tous les écouteurs',
+    confirmAllowApi: 'Oui, les modifier',
   },
   prompts: {
     newName: 'Nom du nouvel écouteur',
@@ -172,6 +174,10 @@ const TRANSLATION = {
       '{count} écouteur(s). Tapez !crl pour le menu ou !crl help pour toutes les commandes.',
     apiSkipped:
       'L’écouteur « {name} » correspondrait à cette commande API, mais il ignore les commandes API. Les écouteurs de la version 1 les vérifiaient ; les mises à niveau antérieures à 2.2.0 ont perdu ce comportement.',
+    confirmAllowApi:
+      '{count} écouteur(s) ignorent les commandes API : {names}. Leur faire tous vérifier les commandes API, comme les écouteurs de la version 1 ? Les écouteurs créés en version 2 ignorent aussi les commandes API ; ne continuez que si chacun d’eux doit réagir à des commandes comme !splay.',
+    allowApiDone: '{count} écouteur(s) vérifient désormais les commandes API.',
+    allowApiNone: 'Tous les écouteurs vérifient déjà les commandes API.',
     loopStopped:
       'L’écouteur « {name} » s’est déclenché trop souvent en peu de temps, sans doute parce que ses commandes le redéclenchent ; il a donc été désactivé.',
     noCommands: 'L’écouteur « {name} » n’a aucune commande à exécuter.',
@@ -239,6 +245,7 @@ const TRANSLATION = {
     move: 'Avance ou recule un écouteur dans l’ordre de vérification.',
     test: 'Exécute maintenant les commandes d’un écouteur, comme si un 20 naturel avait été obtenu.',
     delete: 'Supprime un écouteur et ses commandes (après confirmation).',
+    allowApi: 'Fait vérifier les commandes API à chaque écouteur qui les ignore, comme les écouteurs de la version 1 (après confirmation).',
     inspect:
       'Chuchote une analyse du prochain message du chat et des écouteurs qu’il déclencherait.',
     inspectOff: 'Cesse d’attendre un message à inspecter.',
@@ -439,6 +446,7 @@ const TRANSLATION = {
         'Les écouteurs avec un résultat de jet mais sans ## échouaient avec « not parseable » ; ils vérifient désormais tous les jets du message.',
         'Échec signifie désormais un jet à seuil sans aucune réussite ; un jet exactement égal au seuil est une réussite.',
         'La version 1 vérifiait chaque message, y compris les commandes API comme !splay fireballsound, donc les écouteurs convertis vérifient tous les types de message. Les écouteurs mis à niveau par les versions 2.0.0 à 2.1.0 ignorent les commandes API ; la première fois que l’un d’eux aurait correspondu à une commande API, CRL chuchote au MJ un bouton qui corrige cela.',
+        'Pour corriger d’un coup tous les écouteurs mis à niveau, tapez !crl allowapi. La commande nomme les écouteurs qui ignorent les commandes API et demande avant de les modifier.',
         'Les commandes de la version 1 fonctionnent toujours :',
       ],
       colV1: 'Version 1',

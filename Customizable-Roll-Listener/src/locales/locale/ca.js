@@ -39,6 +39,8 @@ const TRANSLATION = {
     turnOff: 'Escolta desactivada',
     hideReady: 'Amaga en carregar',
     allowApi: 'Comprova les ordres API',
+    allowApiAll: 'Corregeix tots els oients',
+    confirmAllowApi: 'Sí, canvia’ls',
   },
   prompts: {
     newName: 'Nom del nou oient',
@@ -173,6 +175,10 @@ const TRANSLATION = {
     readyHint: '{count} oient(s). Escriu !crl per al menú o !crl help per veure totes les ordres.',
     apiSkipped:
       'L’oient "{name}" coincidiria amb aquesta ordre API, però omet les ordres API. Els oients de la versió 1 les comprovaven; les actualitzacions anteriors a la 2.2.0 ho van perdre.',
+    confirmAllowApi:
+      '{count} oient(s) ometen les ordres API: {names}. Vols que tots comprovin les ordres API, com feien els oients de la versió 1? Els oients creats a la versió 2 també ometen les ordres API, així que continua només si cadascun d’aquests ha de reaccionar a ordres com ara !splay.',
+    allowApiDone: '{count} oient(s) ara comproven les ordres API.',
+    allowApiNone: 'Tots els oients ja comproven les ordres API.',
     loopStopped:
       'L’oient "{name}" s’ha activat massa vegades en poc temps, probablement perquè les seves ordres el tornen a activar, així que s’ha desactivat.',
     noCommands: 'L’oient "{name}" no té ordres per executar.',
@@ -239,6 +245,7 @@ const TRANSLATION = {
     move: 'Mou un oient abans o després en l’ordre en què es comproven els oients.',
     test: 'Executa ara les ordres d’un oient, com si s’hagués tret un 20 natural.',
     delete: 'Esborra un oient i les seves ordres (primer ho pregunta).',
+    allowApi: 'Fa que tots els oients que ometen les ordres API les comprovin, com feien els oients de la versió 1 (primer ho pregunta).',
     inspect: 'Xiuxiueja un desglossament del missatge següent del xat i quins oients activaria.',
     inspectOff: 'Deixa d’esperar un missatge per inspeccionar.',
     onOff: 'Activa o desactiva tota l’escolta.',
@@ -438,6 +445,7 @@ const TRANSLATION = {
         'Els oients amb un resultat de tirada però sense ## fallaven amb "not parseable"; ara comproven cada tirada del missatge.',
         'Fracàs ara vol dir una tirada amb objectiu sense cap èxit; una tirada exactament igual a l’objectiu és un èxit.',
         'La versió 1 comprovava tots els missatges, incloses ordres API com !splay fireballsound, així que els oients convertits comproven tots els tipus de missatge. Els oients actualitzats per les versions 2.0.0 a 2.1.0 ometen les ordres API; la primera vegada que un hauria coincidit amb una ordre API, CRL xiuxiueja al DJ un botó que ho arregla.',
+        'Per corregir tots els oients actualitzats alhora, escriu !crl allowapi. Mostra els oients que ometen les ordres API i pregunta abans de canviar-los.',
         'Les ordres de la versió 1 encara funcionen:',
       ],
       colV1: 'Versió 1',

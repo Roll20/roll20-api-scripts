@@ -39,6 +39,8 @@ export default {
     turnOff: 'Listening Off',
     hideReady: 'Hide at load',
     allowApi: 'Check API Commands',
+    allowApiAll: 'Fix All Listeners',
+    confirmAllowApi: 'Yes, Change Them',
   },
   prompts: {
     newName: 'Name for the new listener',
@@ -172,6 +174,10 @@ export default {
     readyHint: '{count} listener(s). Type !crl for the menu or !crl help for every command.',
     apiSkipped:
       'The listener "{name}" would match this API command, but it skips API commands. Version 1 listeners checked them; upgrades before 2.2.0 dropped that.',
+    confirmAllowApi:
+      '{count} listener(s) skip API commands: {names}. Let them all check API commands, as version 1 listeners did? Listeners made in version 2 skip API commands too, so only go ahead if each of these should react to commands such as !splay.',
+    allowApiDone: '{count} listener(s) now check API commands.',
+    allowApiNone: 'Every listener already checks API commands.',
     loopStopped:
       'The listener "{name}" fired too often in a short time, probably because its commands trigger it again, so it has been switched off.',
     noCommands: 'The listener "{name}" has no commands to run.',
@@ -236,6 +242,7 @@ export default {
     move: 'Move a listener earlier or later in the order listeners are checked.',
     test: 'Run a listener’s commands now, as if a natural 20 had been rolled.',
     delete: 'Delete a listener and its commands (asks first).',
+    allowApi: 'Let every listener that skips API commands check them, as version 1 listeners did (asks first).',
     inspect: 'Whisper a breakdown of the next chat message and which listeners it would trigger.',
     inspectOff: 'Stop waiting for a message to inspect.',
     onOff: 'Turn all listening on or off.',
@@ -432,6 +439,7 @@ export default {
         'Listeners with a roll result but no ## used to fail with "not parseable"; they now check every roll in the message.',
         'Fail now means a target roll with no successes; a roll exactly on the target is a success.',
         'Version 1 checked every message, API commands such as !splay fireballsound included, so converted listeners check every message type. Listeners upgraded by versions 2.0.0 to 2.1.0 skip API commands; the first time one would have matched an API command, CRL whispers the GM a button that fixes it.',
+        'To fix every upgraded listener at once, type !crl allowapi. It names the listeners that skip API commands and asks before changing them.',
         'The version 1 commands still work:',
       ],
       colV1: 'Version 1',

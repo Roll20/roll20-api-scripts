@@ -39,6 +39,8 @@ const TRANSLATION = {
     turnOff: 'Desligar escuta',
     hideReady: 'Ocultar ao carregar',
     allowApi: 'Verificar comandos API',
+    allowApiAll: 'Corrigir todos os ouvintes',
+    confirmAllowApi: 'Sim, alterar',
   },
   prompts: {
     newName: 'Nome do novo ouvinte',
@@ -172,6 +174,10 @@ const TRANSLATION = {
       '{count} ouvinte(s). Digite !crl para ver o menu ou !crl help para ver todos os comandos.',
     apiSkipped:
       'O ouvinte "{name}" corresponderia a este comando API, mas ignora comandos API. Os ouvintes da versão 1 os verificavam; atualizações anteriores à 2.2.0 perderam isso.',
+    confirmAllowApi:
+      '{count} ouvinte(s) ignoram comandos API: {names}. Fazer todos verificarem comandos API, como os ouvintes da versão 1 faziam? Ouvintes criados na versão 2 também ignoram comandos API, então continue só se cada um deles deve reagir a comandos como !splay.',
+    allowApiDone: '{count} ouvinte(s) agora verificam comandos API.',
+    allowApiNone: 'Todos os ouvintes já verificam comandos API.',
     loopStopped:
       'O ouvinte "{name}" foi acionado vezes demais em pouco tempo, provavelmente porque seus comandos o acionam de novo, então ele foi desligado.',
     noCommands: 'O ouvinte "{name}" não tem comandos para executar.',
@@ -238,6 +244,7 @@ const TRANSLATION = {
     move: 'Move um ouvinte para antes ou depois na ordem em que os ouvintes são verificados.',
     test: 'Executa os comandos de um ouvinte agora, como se tivesse saído um 20 natural.',
     delete: 'Exclui um ouvinte e seus comandos (pede confirmação).',
+    allowApi: 'Faz todo ouvinte que ignora comandos API verificá-los, como os ouvintes da versão 1 (pede confirmação).',
     inspect: 'Sussurra uma análise da próxima mensagem do chat e de quais ouvintes ela acionaria.',
     inspectOff: 'Para de esperar uma mensagem para inspecionar.',
     onOff: 'Liga ou desliga toda a escuta.',
@@ -437,6 +444,7 @@ const TRANSLATION = {
         'Ouvintes com resultado de rolagem mas sem ## falhavam com "not parseable"; agora eles verificam todas as rolagens da mensagem.',
         'Falha agora significa uma rolagem com alvo sem nenhum sucesso; uma rolagem exatamente no alvo é um sucesso.',
         'A versão 1 verificava todas as mensagens, incluindo comandos API como !splay fireballsound, então os ouvintes convertidos verificam todos os tipos de mensagem. Ouvintes atualizados pelas versões 2.0.0 a 2.1.0 ignoram comandos API; na primeira vez que um deles corresponderia a um comando API, o CRL sussurra ao mestre um botão que corrige isso.',
+        'Para corrigir todos os ouvintes atualizados de uma vez, digite !crl allowapi. Ele lista os ouvintes que ignoram comandos API e pergunta antes de alterá-los.',
         'Os comandos da versão 1 continuam funcionando:',
       ],
       colV1: 'Versão 1',

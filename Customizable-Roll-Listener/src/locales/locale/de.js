@@ -39,6 +39,8 @@ const TRANSLATION = {
     turnOff: 'Lauschen aus',
     hideReady: 'Beim Laden ausblenden',
     allowApi: 'API-Befehle prüfen',
+    allowApiAll: 'Alle Listener reparieren',
+    confirmAllowApi: 'Ja, ändern',
   },
   prompts: {
     newName: 'Name des neuen Listeners',
@@ -171,6 +173,10 @@ const TRANSLATION = {
     readyHint: '{count} Listener. Gib !crl für das Menü oder !crl help für alle Befehle ein.',
     apiSkipped:
       'Der Listener „{name}“ würde zu diesem API-Befehl passen, überspringt aber API-Befehle. Listener aus Version 1 haben sie geprüft; Upgrades vor 2.2.0 haben das entfernt.',
+    confirmAllowApi:
+      '{count} Listener überspringen API-Befehle: {names}. Sollen alle API-Befehle prüfen, wie es Listener in Version 1 taten? In Version 2 erstellte Listener überspringen API-Befehle ebenfalls; fahre also nur fort, wenn jeder davon auf Befehle wie !splay reagieren soll.',
+    allowApiDone: '{count} Listener prüfen jetzt API-Befehle.',
+    allowApiNone: 'Alle Listener prüfen bereits API-Befehle.',
     loopStopped:
       'Der Listener „{name}“ hat in kurzer Zeit zu oft ausgelöst, vermutlich weil seine Befehle ihn erneut auslösen, und wurde daher ausgeschaltet.',
     noCommands: 'Der Listener „{name}“ hat keine Befehle zum Ausführen.',
@@ -238,6 +244,7 @@ const TRANSLATION = {
     move: 'Verschiebt einen Listener in der Prüfreihenfolge nach vorne oder hinten.',
     test: 'Führt die Befehle eines Listeners jetzt aus, als wäre eine natürliche 20 gewürfelt worden.',
     delete: 'Löscht einen Listener und seine Befehle (mit Rückfrage).',
+    allowApi: 'Lässt jeden Listener, der API-Befehle überspringt, sie prüfen, wie es Listener in Version 1 taten (mit Rückfrage).',
     inspect:
       'Flüstert eine Aufschlüsselung der nächsten Chatnachricht und welche Listener sie auslösen würde.',
     inspectOff: 'Wartet nicht mehr auf eine zu prüfende Nachricht.',
@@ -437,6 +444,7 @@ const TRANSLATION = {
         'Listener mit Wurfergebnis, aber ohne ## schlugen früher mit „not parseable“ fehl; jetzt prüfen sie jeden Wurf der Nachricht.',
         'Fehlschlag bedeutet nun ein Zielwurf ohne Erfolge; ein Wurf genau auf dem Zielwert ist ein Erfolg.',
         'Version 1 prüfte jede Nachricht, auch API-Befehle wie !splay fireballsound, daher prüfen umgewandelte Listener jeden Nachrichtentyp. Listener, die von den Versionen 2.0.0 bis 2.1.0 umgewandelt wurden, überspringen API-Befehle; wenn einer zum ersten Mal zu einem API-Befehl gepasst hätte, flüstert CRL der SL eine Schaltfläche, die das behebt.',
+        'Um alle aktualisierten Listener auf einmal zu reparieren, gib !crl allowapi ein. Es nennt die Listener, die API-Befehle überspringen, und fragt vor der Änderung nach.',
         'Die Befehle aus Version 1 funktionieren weiterhin:',
       ],
       colV1: 'Version 1',

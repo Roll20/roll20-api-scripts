@@ -39,6 +39,8 @@ const TRANSLATION = {
     turnOff: 'Lytning fra',
     hideReady: 'Skjul ved indlæsning',
     allowApi: 'Tjek API-kommandoer',
+    allowApiAll: 'Ret alle lyttere',
+    confirmAllowApi: 'Ja, skift dem',
   },
   prompts: {
     newName: 'Navn på den nye lytter',
@@ -171,6 +173,10 @@ const TRANSLATION = {
     readyHint: '{count} lytter(e). Skriv !crl for menuen eller !crl help for alle kommandoer.',
     apiSkipped:
       'Lytteren "{name}" ville matche denne API-kommando, men den springer API-kommandoer over. Lyttere fra version 1 tjekkede dem; opgraderinger før 2.2.0 fjernede det.',
+    confirmAllowApi:
+      '{count} lytter(e) springer API-kommandoer over: {names}. Skal de alle tjekke API-kommandoer, som lyttere i version 1 gjorde? Lyttere lavet i version 2 springer også API-kommandoer over, så fortsæt kun, hvis hver af dem skal reagere på kommandoer som !splay.',
+    allowApiDone: '{count} lytter(e) tjekker nu API-kommandoer.',
+    allowApiNone: 'Alle lyttere tjekker allerede API-kommandoer.',
     loopStopped:
       'Lytteren "{name}" blev udløst for ofte på kort tid, sandsynligvis fordi dens kommandoer udløser den igen, så den er slået fra.',
     noCommands: 'Lytteren "{name}" har ingen kommandoer at køre.',
@@ -235,6 +241,7 @@ const TRANSLATION = {
     move: 'Flyt en lytter frem eller tilbage i den rækkefølge, lyttere tjekkes i.',
     test: 'Kør en lytters kommandoer nu, som om der var slået en naturlig 20.',
     delete: 'Slet en lytter og dens kommandoer (spørger først).',
+    allowApi: 'Lad alle lyttere, der springer API-kommandoer over, tjekke dem, som lyttere i version 1 gjorde (spørger først).',
     inspect: 'Hvisk en gennemgang af den næste chatbesked, og hvilke lyttere den ville udløse.',
     inspectOff: 'Stop med at vente på en besked at inspicere.',
     onOff: 'Slå al lytning til eller fra.',
@@ -431,6 +438,7 @@ const TRANSLATION = {
         'Lyttere med et slagresultat men uden ## fejlede tidligere med "not parseable"; nu tjekker de alle slag i beskeden.',
         'Fail betyder nu et slag mod et mål uden succeser; et slag præcis på målet er en succes.',
         'Version 1 tjekkede alle beskeder, også API-kommandoer som !splay fireballsound, så konverterede lyttere tjekker alle beskedtyper. Lyttere opgraderet af version 2.0.0 til 2.1.0 springer API-kommandoer over; første gang en ville have matchet en API-kommando, hvisker CRL en knap til GM’en, der retter det.',
+        'Skriv !crl allowapi for at rette alle opgraderede lyttere på én gang. Den viser de lyttere, der springer API-kommandoer over, og spørger, før den ændrer dem.',
         'Kommandoerne fra version 1 virker stadig:',
       ],
       colV1: 'Version 1',

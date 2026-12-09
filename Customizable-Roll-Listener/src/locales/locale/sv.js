@@ -39,6 +39,8 @@ const TRANSLATION = {
     turnOff: 'Lyssning av',
     hideReady: 'Dölj vid laddning',
     allowApi: 'Kontrollera API-kommandon',
+    allowApiAll: 'Åtgärda alla lyssnare',
+    confirmAllowApi: 'Ja, ändra dem',
   },
   prompts: {
     newName: 'Namn på den nya lyssnaren',
@@ -171,6 +173,10 @@ const TRANSLATION = {
     readyHint: '{count} lyssnare. Skriv !crl för menyn eller !crl help för alla kommandon.',
     apiSkipped:
       'Lyssnaren "{name}" skulle matcha detta API-kommando, men den hoppar över API-kommandon. Lyssnare från version 1 kontrollerade dem; uppgraderingar före 2.2.0 tog bort det.',
+    confirmAllowApi:
+      '{count} lyssnare hoppar över API-kommandon: {names}. Ska alla kontrollera API-kommandon, som lyssnare i version 1 gjorde? Lyssnare som skapats i version 2 hoppar också över API-kommandon, så fortsätt bara om var och en av dem ska reagera på kommandon som !splay.',
+    allowApiDone: '{count} lyssnare kontrollerar nu API-kommandon.',
+    allowApiNone: 'Alla lyssnare kontrollerar redan API-kommandon.',
     loopStopped:
       'Lyssnaren "{name}" utlöstes för ofta på kort tid, troligen för att dess kommandon utlöser den igen, så den har stängts av.',
     noCommands: 'Lyssnaren "{name}" har inga kommandon att köra.',
@@ -236,6 +242,7 @@ const TRANSLATION = {
     move: 'Flytta en lyssnare tidigare eller senare i den ordning lyssnarna kontrolleras.',
     test: 'Kör en lyssnares kommandon nu, som om en naturlig 20 hade slagits.',
     delete: 'Ta bort en lyssnare och dess kommandon (frågar först).',
+    allowApi: 'Låter varje lyssnare som hoppar över API-kommandon kontrollera dem, som lyssnare i version 1 (frågar först).',
     inspect: 'Viska en genomgång av nästa chattmeddelande och vilka lyssnare det skulle utlösa.',
     inspectOff: 'Sluta vänta på ett meddelande att inspektera.',
     onOff: 'Slå på eller av all lyssning.',
@@ -432,6 +439,7 @@ const TRANSLATION = {
         'Lyssnare med ett slagresultat men utan ## misslyckades förut med "not parseable"; nu kontrollerar de alla slag i meddelandet.',
         'Misslyckat betyder nu ett slag mot mål utan lyckade; ett slag exakt på målet är lyckat.',
         'Version 1 kontrollerade varje meddelande, även API-kommandon som !splay fireballsound, så konverterade lyssnare kontrollerar alla meddelandetyper. Lyssnare som uppgraderats av version 2.0.0 till 2.1.0 hoppar över API-kommandon; första gången en sådan skulle ha matchat ett API-kommando viskar CRL en knapp till SL som rättar det.',
+        'Skriv !crl allowapi för att åtgärda alla uppgraderade lyssnare på en gång. Det visar lyssnarna som hoppar över API-kommandon och frågar innan de ändras.',
         'Kommandona från version 1 fungerar fortfarande:',
       ],
       colV1: 'Version 1',

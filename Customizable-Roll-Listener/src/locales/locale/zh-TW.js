@@ -39,6 +39,8 @@ const TRANSLATION = {
     turnOff: '關閉監聽',
     hideReady: '載入時隱藏',
     allowApi: '檢查 API 指令',
+    allowApiAll: '修正所有監聽器',
+    confirmAllowApi: '是，變更',
   },
   prompts: {
     newName: '新監聽器的名稱',
@@ -171,6 +173,10 @@ const TRANSLATION = {
     readyHint: '{count} 個監聽器。輸入 !crl 開啟選單，或輸入 !crl help 查看所有指令。',
     apiSkipped:
       '監聽器「{name}」會符合這個 API 指令，但它設定為略過 API 指令。第 1 版的監聽器會檢查這些指令；2.2.0 之前的升級遺失了這個行為。',
+    confirmAllowApi:
+      '有 {count} 個監聽器會略過 API 指令：{names}。要讓它們全部像版本 1 的監聽器一樣檢查 API 指令嗎？在版本 2 建立的監聽器也會略過 API 指令，因此只有在每個監聽器都應回應 !splay 這類指令時才繼續。',
+    allowApiDone: '現在有 {count} 個監聽器會檢查 API 指令。',
+    allowApiNone: '所有監聽器都已檢查 API 指令。',
     loopStopped:
       '監聽器「{name}」在短時間內觸發太多次，可能是它的指令又觸發了自己，因此已將它關閉。',
     noCommands: '監聽器「{name}」沒有可執行的指令。',
@@ -235,6 +241,7 @@ const TRANSLATION = {
     move: '調整監聽器在檢查順序中的位置。',
     test: '立即執行監聽器的指令，如同擲出原始 20。',
     delete: '刪除監聽器及其指令（會先詢問）。',
+    allowApi: '讓每個略過 API 指令的監聽器像版本 1 的監聽器一樣檢查它們（會先詢問）。',
     inspect: '密語下一則聊天訊息的分析，以及它會觸發哪些監聽器。',
     inspectOff: '停止等待要檢查的訊息。',
     onOff: '開啟或關閉所有監聽。',
@@ -428,6 +435,7 @@ const TRANSLATION = {
         '有擲骰結果但沒有 ## 的監聽器以前會因 "not parseable" 而失敗；現在它們會檢查訊息中的每一次擲骰。',
         'Fail 現在表示有目標值但沒有任何成功的擲骰；剛好等於目標值的擲骰算成功。',
         '第 1 版會檢查每則訊息，包括 !splay fireballsound 這類 API 指令，因此轉換後的監聽器會檢查所有訊息類型。由 2.0.0 至 2.1.0 版升級的監聽器會略過 API 指令；當這類監聽器第一次本該符合 API 指令時，CRL 會私訊 GM 一個修正按鈕。',
+        '若要一次修正所有升級的監聽器，請輸入 !crl allowapi。它會列出略過 API 指令的監聽器，並在變更前詢問。',
         '第 1 版的指令仍然可用：',
       ],
       colV1: '第 1 版',
