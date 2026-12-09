@@ -411,12 +411,16 @@ function buttonCell(b, { lines, width = '', colspan = 1 }) {
   const outer = ['padding:0', 'border:none', 'vertical-align:middle', width ? `width:${width}` : '']
     .filter(Boolean)
     .join(';');
+  // Roll20 resolves @{...} in a message a Mod sends, and drops the whole
+  // message when it cannot (an @{target|...} pick, say). Written as &#64; it
+  // reaches the chat as text and turns back into @ when the button is pressed.
+  const href = escapeHtml(b.command).replaceAll('@', '&#64;');
   // The button is a one-cell table of its own, so a row made taller by a
   // wrapped label does not stretch it.
   return [
     `<td${span} style="${outer}">`,
     `<table style="${INNER_TABLE_STYLE}"><tr>`,
-    `<td style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${b.prefixHtml}${escapeHtml(b.label)}</a></td>`,
+    `<td style="${cell}"><a href="${href}" style="${anchor}">${b.prefixHtml}${escapeHtml(b.label)}</a></td>`,
     '</tr></table></td>',
   ].join('');
 }

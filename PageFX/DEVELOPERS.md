@@ -98,3 +98,4 @@ Jumpgate draws `spawnFxWithDefinition` in white, whatever the colours. Saved cus
 - Right-to-left handouts reorder the `!` of a command to its end unless the command is laid out left to right on its own: the handout `code` style is `direction:ltr` in an inline block.
 - A GM client held 60 fps at 60 spawns a second across one page and dropped to 39 fps at 120, so the default cap is 30 a page, up to 60.
 - Roll query buttons carry the selected tokens. Option text with `,`, `|` and `}` must be written as HTML entities, escaped once more inside the button (`queryOption`).
+- Roll20 resolves `@{...}` in every message a Mod sends and drops the whole message when it cannot, as with an `@{target|...}` pick. Buttons write `@` as `&#64;` (`buttonCell`), which the browser turns back into `@` when the button is pressed (checked live 9 December 2026).

@@ -5,7 +5,7 @@
  * Name: PageFX
  * Script: PageFX.js
  * Version: 2.1.0
- * Built: 2026-12-09T17:44:54.821Z
+ * Built: 2026-12-09T20:00:03.918Z
  */
 const PageFXMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const PageFXMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'PageFX';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T17:44:54.821Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T20:00:03.918Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -744,12 +744,16 @@ const PageFXMod = (() => {
     ]
       .filter(Boolean)
       .join(';');
+    // Roll20 resolves @{...} in a message a Mod sends, and drops the whole
+    // message when it cannot (an @{target|...} pick, say). Written as &#64; it
+    // reaches the chat as text and turns back into @ when the button is pressed.
+    const href = escapeHtml(b.command).replaceAll('@', '&#64;');
     // The button is a one-cell table of its own, so a row made taller by a
     // wrapped label does not stretch it.
     return [
       `<td${span} style="${outer}">`,
       `<table style="${INNER_TABLE_STYLE}"><tr>`,
-      `<td style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${b.prefixHtml}${escapeHtml(b.label)}</a></td>`,
+      `<td style="${cell}"><a href="${href}" style="${anchor}">${b.prefixHtml}${escapeHtml(b.label)}</a></td>`,
       '</tr></table></td>',
     ].join('');
   }

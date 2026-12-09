@@ -55,6 +55,16 @@ function token(game, attrs) {
 }
 
 describe('aiming beams at targets (2.1)', () => {
+  test('the Aim at a token button hides its @{target} from Roll20 until pressed', () => {
+    // Roll20 drops a Mod's whole message when an @{target|...} in it cannot
+    // be resolved, so the beam card never showed (found live, 2.1.0)
+    const { game, anchor } = withBeam();
+    game.command(`!pagefx edit --ids ${anchor.id}`);
+    const card = game.lastChat();
+    assert.match(card, /&#64;\{target\|[^}]*\|token_id\}/);
+    assert.doesNotMatch(card, /@/);
+  });
+
   test('a beam aimed at a token ends at its centre', () => {
     const { game, anchor } = withBeam();
     const goblin = token(game, { name: 'Goblin', left: 1400, top: 350 });
@@ -170,7 +180,7 @@ describe('aiming beams at targets (2.1)', () => {
     assert.match(card, /aimed at Goblin, or random direction when it is not on the page/);
     assert.match(
       card,
-      /!pagefx target \?\{Aim at\|The token itself,token\|Anywhere in its Aura 1,area\} @\{target\|Token to aim at\|token_id\}/
+      /!pagefx target \?\{Aim at\|The token itself,token\|Anywhere in its Aura 1,area\} &#64;\{target\|Token to aim at\|token_id\}/
     );
     assert.match(card, /!pagefx target \?\{Aim at\|The nearest player token,nearest/);
   });
