@@ -85,31 +85,54 @@ function targetText(target, tokens, lang) {
 }
 
 /**
- * Builds the TrapMaker card body for a trap.
+ * Adds " (when …)" for an action that waits for a result.
  *
- * @param {object} trap Trap token.
- * @returns {string} HTML.
+ * @param {object} ctx Card context.
+ * @param {string} [when] When the action runs.
+ * @returns {string} Text, or '' for "always".
  */
-export function buildTrapMaker(trap) {
-  const lang = getLang();
-  const tr = (key, vars) => t(key, lang, vars);
-  const parsed = parseConfig(trap);
-  const { config: e } = readConfig(trap);
-  const id = trap.id;
-  const page = getObj('page', trap.get('_pageid'));
-  const units = page?.get('scale_units') || 'ft';
-  const s = getState();
-  const rows = [];
-  const row = (prop, labelKey, value, queries) => {
-    const button = buildSecondaryButton(tr(labelKey), propCommand(id, prop, queries));
-    rows.push(buildPropertyRow('', escapeHtml(toText(value) || '-'), button));
-  };
-  const yesNo = [tr('choices.yes'), tr('choices.no')];
-  const yn = (v) => (v ? tr('choices.yes') : tr('choices.no'));
+function whenSuffix(ctx, when) {
+  return when && when !== 'always' ? ` (${ctx.tr(`when.${when}`)})` : '';
+}
 
-  // State line.
-  const states = [];
-  states.push(trap.get(`status_${MARKER.DISABLED}`) ? tr('state.disabled') : tr('state.armed'));
+/**
+ * A query offering "selected …" or "none".
+ *
+ * @param {object} ctx Card context.
+ * @param {string} promptKey Prompt key.
+ * @param {string} selectedKey Choice key for the selected objects.
+ * @returns {string} Query.
+ */
+function selectedOrNone(ctx, promptKey, selectedKey) {
+  return query(ctx.tr(promptKey), [
+    pair(ctx.tr(selectedKey), 'selected'),
+    pair(ctx.tr('values.none'), 'none'),
+  ]);
+}
+
+/**
+ * A query for the layer revealed things move to.
+ *
+ * @param {object} ctx Card context.
+ * @returns {string} Query.
+ */
+function revealLayerQuery(ctx) {
+  return query(
+    ctx.tr('prompts.revealLayer'),
+    REVEAL_LAYERS.map((l) => pair(ctx.tr(`layers.${l}`), l))
+  );
+}
+
+/**
+ * Adds the state line, problems and the restore button.
+ *
+ * @param {object} ctx Card context.
+ * @param {object} parsed parseConfig result.
+ */
+function addStateRows(ctx, parsed) {
+  const { trap, id, tr, rows } = ctx;
+  const s = getState();
+  const states = [trap.get(`status_${MARKER.DISABLED}`) ? tr('state.disabled') : tr('state.armed')];
   if (trap.get('layer') !== 'gmlayer') {
     states.push(tr('state.revealed'));
   }
@@ -128,9 +151,16 @@ export function buildTrapMaker(trap) {
   if (!parsed.ok && s.lastGood[id]) {
     rows.push(buildButton(tr('buttons.restoreSettings'), `${COMMAND} restore ${id}`));
   }
+}
 
-  // Core.
-  rows.push(buildSectionLabel(tr('sections.core')));
+/**
+ * Adds the core section.
+ *
+ * @param {object} ctx Card context.
+ */
+function addCoreRows(ctx) {
+  const { trap, e, tr, row, yesNo, yn } = ctx;
+  ctx.rows.push(buildSectionLabel(tr('sections.core')));
   row('name', 'props.name', trap.get('name'), [query(tr('prompts.name'), null, trap.get('name'))]);
   row('type', 'props.type', e.type || 'trap', [query(tr('prompts.type'), null, e.type || 'trap')]);
   row('message', 'props.message', e.message, [query(tr('prompts.message'))]);
@@ -139,61 +169,122 @@ export function buildTrapMaker(trap) {
   ]);
   row('gmOnly', 'props.gmOnly', yn(e.gmOnly), [query(tr('prompts.gmOnly'), yesNo)]);
   row('notes', 'props.notes', e.notes, [query(tr('prompts.notes'))]);
+}
 
-  // Trigger.
-  rows.push(buildSectionLabel(tr('sections.trigger')));
-  rows.push(`<div>${buildMuted(tr('hints.trigger'))}</div>`);
-  const triggerValue = Array.isArray(e.triggerPaths)
-    ? tr('values.lines', { count: e.triggerPaths.length })
-    : e.triggerPaths === 'none'
-      ? tr('values.none')
-      : trap.get('aura1_square')
-        ? tr('values.selfRectangle')
-        : tr('values.selfCircle');
+/**
+ * Describes the trap's trigger.
+ *
+ * @param {object} ctx Card context.
+ * @returns {string} Text.
+ */
+function triggerText(ctx) {
+  const { trap, e, tr } = ctx;
+  if (Array.isArray(e.triggerPaths)) {
+    return tr('values.lines', { count: e.triggerPaths.length });
+  }
+  if (e.triggerPaths === 'none') {
+    return tr('values.none');
+  }
+  return trap.get('aura1_square') ? tr('values.selfRectangle') : tr('values.selfCircle');
+}
+
+/**
+ * Adds the trigger section.
+ *
+ * @param {object} ctx Card context.
+ */
+function addTriggerRows(ctx) {
+  const { trap, e, tr, row, yesNo, yn } = ctx;
+  ctx.rows.push(
+    buildSectionLabel(tr('sections.trigger')),
+    `<div>${buildMuted(tr('hints.trigger'))}</div>`
+  );
   const triggerOptions = ['selfRectangle', 'selfCircle', 'selectedLines', 'none'];
-  row('triggerPaths', 'props.triggerPaths', triggerValue, [
+  row('triggerPaths', 'props.triggerPaths', triggerText(ctx), [
     query(
       tr('prompts.triggerPaths'),
       triggerOptions.map((o) => pair(tr(`choices.${o}`), o))
     ),
   ]);
-  if (e.triggerPaths !== 'none') {
-    const stops = ['center', 'edge', 'none'];
-    row('stopAt', 'props.stopAt', tr(`values.stop.${e.stopAt || 'center'}`), [
-      query(
-        tr('prompts.stopAt'),
-        stops.map((o) => pair(tr(`values.stop.${o}`), o))
-      ),
-    ]);
-    row(
-      'ignores',
-      'props.ignores',
-      Array.isArray(e.ignores) && e.ignores.length
-        ? tr('values.tokens', { count: e.ignores.length })
-        : tr('values.none'),
-      [
-        query(tr('prompts.ignores'), [
-          pair(tr('choices.selectedTokens'), 'selected'),
-          pair(tr('values.none'), 'none'),
-        ]),
-      ]
-    );
-    row('flying', 'props.flying', yn(trap.get(`status_${MARKER.FLYING}`)), [
-      query(tr('prompts.flying'), yesNo),
-    ]);
-    row('delay', 'props.delay', e.delay ? tr('values.seconds', { n: e.delay }) : '', [
-      query(tr('prompts.delay'), null, e.delay || ''),
-    ]);
+  if (e.triggerPaths === 'none') {
+    return;
   }
+  const stops = ['center', 'edge', 'none'];
+  row('stopAt', 'props.stopAt', tr(`values.stop.${e.stopAt || 'center'}`), [
+    query(
+      tr('prompts.stopAt'),
+      stops.map((o) => pair(tr(`values.stop.${o}`), o))
+    ),
+  ]);
+  row(
+    'ignores',
+    'props.ignores',
+    Array.isArray(e.ignores) && e.ignores.length
+      ? tr('values.tokens', { count: e.ignores.length })
+      : tr('values.none'),
+    [selectedOrNone(ctx, 'prompts.ignores', 'choices.selectedTokens')]
+  );
+  row('flying', 'props.flying', yn(trap.get(`status_${MARKER.FLYING}`)), [
+    query(tr('prompts.flying'), yesNo),
+  ]);
+  row('delay', 'props.delay', e.delay ? tr('values.seconds', { n: e.delay }) : '', [
+    query(tr('prompts.delay'), null, e.delay || ''),
+  ]);
+}
 
-  // Activation.
-  rows.push(buildSectionLabel(tr('sections.activation')));
-  rows.push(`<div>${buildMuted(tr('hints.area'))}</div>`);
-  const shape = trap.get('aura1_radius')
-    ? 'burst'
-    : Array.isArray(e.effectShape)
-      ? 'shapes'
-      : 'self';
+/**
+ * Returns the activation area: burst, shapes or self.
+ *
+ * @param {object} ctx Card context.
+ * @returns {string} Shape.
+ */
+function areaShape(ctx) {
+  if (ctx.trap.get('aura1_radius')) {
+    return 'burst';
+  }
+  return Array.isArray(ctx.e.effectShape) ? 'shapes' : 'self';
+}
+
+/**
+ * Describes the trap's special FX.
+ *
+ * @param {object} e Trap settings.
+ * @returns {string} Text.
+ */
+function fxText(e) {
+  if (!e.fx) {
+    return '';
+  }
+  return [e.fx.name, e.fx.offset && `@${e.fx.offset}`, e.fx.direction && `→${e.fx.direction}`]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/**
+ * Returns the traps this trap sets off.
+ *
+ * @param {object} e Trap settings.
+ * @returns {string[]} Trap IDs.
+ */
+function chainedTraps(e) {
+  if (Array.isArray(e.triggers)) {
+    return e.triggers;
+  }
+  return e.triggers ? [e.triggers] : [];
+}
+
+/**
+ * Adds the activation section.
+ *
+ * @param {object} ctx Card context.
+ */
+function addActivationRows(ctx) {
+  const { trap, e, tr, row, yesNo, yn, units } = ctx;
+  ctx.rows.push(
+    buildSectionLabel(tr('sections.activation')),
+    `<div>${buildMuted(tr('hints.area'))}</div>`
+  );
+  const shape = areaShape(ctx);
   const areaValue =
     shape === 'shapes'
       ? tr('values.shapes', { count: e.effectShape.length })
@@ -209,12 +300,7 @@ export function buildTrapMaker(trap) {
       query(`${tr('prompts.effectDistance')} (${units})`, null, trap.get('aura1_radius')),
     ]);
   }
-  const fx = e.fx
-    ? [e.fx.name, e.fx.offset && `@${e.fx.offset}`, e.fx.direction && `→${e.fx.direction}`]
-        .filter(Boolean)
-        .join(' ')
-    : '';
-  row('fx', 'props.fx', fx, [
+  row('fx', 'props.fx', fxText(e), [
     query(tr('prompts.fxName'), null, e.fx?.name || ''),
     query(tr('prompts.fxOffset')),
     query(tr('prompts.fxDirection')),
@@ -229,24 +315,26 @@ export function buildTrapMaker(trap) {
       ...tracks.map((title) => pair(title, title)),
     ]),
   ]);
-  const chained = Array.isArray(e.triggers) ? e.triggers : e.triggers ? [e.triggers] : [];
+  const chained = chainedTraps(e);
   row(
     'triggers',
     'props.triggers',
     chained.length ? tr('values.traps', { count: chained.length }) : tr('values.none'),
-    [
-      query(tr('prompts.triggers'), [
-        pair(tr('choices.selectedTraps'), 'selected'),
-        pair(tr('values.none'), 'none'),
-      ]),
-    ]
+    [selectedOrNone(ctx, 'prompts.triggers', 'choices.selectedTraps')]
   );
   row('destroyable', 'props.destroyable', yn(e.destroyable), [
     query(tr('prompts.destroyable'), yesNo),
   ]);
+}
 
-  // Detection and reveal.
-  rows.push(buildSectionLabel(tr('sections.detection')));
+/**
+ * Adds the detection and reveal section.
+ *
+ * @param {object} ctx Card context.
+ */
+function addDetectionRows(ctx) {
+  const { trap, e, tr, row, yesNo, yn, units } = ctx;
+  ctx.rows.push(buildSectionLabel(tr('sections.detection')));
   const dist = toNumber(trap.get('aura2_radius')) || toNumber(e.searchDist);
   row('searchDist', 'props.searchDist', dist ? `${dist} ${units}` : '', [
     query(`${tr('prompts.searchDist')} (${units})`, null, dist || ''),
@@ -263,35 +351,48 @@ export function buildTrapMaker(trap) {
   row('revealOpts', 'props.revealOpts', revealValue, [
     query(tr('prompts.revealActivate'), yesNo),
     query(tr('prompts.revealDetect'), yesNo),
-    query(
-      tr('prompts.revealLayer'),
-      REVEAL_LAYERS.map((l) => pair(tr(`layers.${l}`), l))
-    ),
+    revealLayerQuery(ctx),
   ]);
   const art = e.reveal?.art || [];
   row(
     'revealArt',
     'props.revealArt',
     art.length ? tr('values.artLinked', { count: art.length }) : tr('values.noArt'),
-    [
-      query(tr('prompts.revealArt'), [
-        pair(tr('choices.selectedTokens'), 'selected'),
-        pair(tr('values.none'), 'none'),
-      ]),
-    ]
+    [selectedOrNone(ctx, 'prompts.revealArt', 'choices.selectedTokens')]
   );
+}
 
-  // Actions.
-  rows.push(buildSectionLabel(tr('sections.actions')));
+/**
+ * Describes a TokenMod or API command action.
+ *
+ * @param {object} ctx Card context.
+ * @param {string} text Command text.
+ * @param {string} target Target.
+ * @param {string[]} tokens Chosen tokens.
+ * @param {string} when When it runs.
+ * @returns {string} Text, or '' without a command.
+ */
+function actionText(ctx, text, target, tokens, when) {
+  if (!text) {
+    return '';
+  }
+  return `${text} → ${targetText(target, tokens, ctx.lang)}${whenSuffix(ctx, when)}`;
+}
+
+/**
+ * Adds the actions section.
+ *
+ * @param {object} ctx Card context.
+ */
+function addActionRows(ctx) {
+  const { e, tr, row, status } = ctx;
+  ctx.rows.push(buildSectionLabel(tr('sections.actions')));
   const whenOptions = WHEN_LIST.map((w) => pair(tr(`when.${w}`), w));
-  const status = companionStatus();
   if (status.tokenMod || e.tokenMod) {
     row(
       'tokenMod',
       'props.tokenMod',
-      e.tokenMod
-        ? `${e.tokenMod} → ${targetText(e.tokenModTarget, e.tokenModTokens, lang)}${e.tokenModWhen && e.tokenModWhen !== 'always' ? ` (${tr(`when.${e.tokenModWhen}`)})` : ''}`
-        : '',
+      actionText(ctx, e.tokenMod, e.tokenModTarget, e.tokenModTokens, e.tokenModWhen),
       [
         query(tr('prompts.tokenMod'), null, e.tokenMod || ''),
         query(
@@ -303,26 +404,28 @@ export function buildTrapMaker(trap) {
     );
   }
   const apiText = Array.isArray(e.api) ? e.api.join(' ;; ') : e.api || '';
-  row(
-    'api',
-    'props.api',
-    apiText
-      ? `${apiText} → ${targetText(e.apiTarget, e.apiTokens, lang)}${e.apiWhen && e.apiWhen !== 'always' ? ` (${tr(`when.${e.apiWhen}`)})` : ''}`
-      : '',
-    [
-      query(tr('prompts.api')),
-      query(
-        tr('prompts.target'),
-        COMMAND_TARGETS.map((o) => pair(tr(`targets.${o}`), o))
-      ),
-      query(tr('prompts.when'), whenOptions),
-    ]
-  );
-  rows.push(`<div>${buildMuted(tr('hints.tokensTarget'))}</div>`);
+  row('api', 'props.api', actionText(ctx, apiText, e.apiTarget, e.apiTokens, e.apiWhen), [
+    query(tr('prompts.api')),
+    query(
+      tr('prompts.target'),
+      COMMAND_TARGETS.map((o) => pair(tr(`targets.${o}`), o))
+    ),
+    query(tr('prompts.when'), whenOptions),
+  ]);
+  ctx.rows.push(`<div>${buildMuted(tr('hints.tokensTarget'))}</div>`);
+}
 
-  // Scenery.
-  rows.push(buildSectionLabel(tr('sections.scenery')));
-  rows.push(`<div>${buildMuted(tr('hints.scenery'))}</div>`);
+/**
+ * Adds the scenery section.
+ *
+ * @param {object} ctx Card context.
+ */
+function addSceneryRows(ctx) {
+  const { e, id, tr, rows, yesNo } = ctx;
+  rows.push(
+    buildSectionLabel(tr('sections.scenery')),
+    `<div>${buildMuted(tr('hints.scenery'))}</div>`
+  );
   (Array.isArray(e.scenery) ? e.scenery : []).forEach((a, i) => {
     const what = tr(`scenery.${a.op}`, {
       count: (a.tokens || []).length,
@@ -338,144 +441,236 @@ export function buildTrapMaker(trap) {
       )
     );
   });
-  rows.push(
-    `<div>${[
-      buildSecondaryButton(
-        tr('buttons.sceneryHide'),
-        `${COMMAND} scenery ${id} add${SEP}hide${SEP}${query(tr('prompts.sceneryReset'), yesNo)}`
-      ),
-      buildSecondaryButton(
-        tr('buttons.sceneryReveal'),
-        `${COMMAND} scenery ${id} add${SEP}reveal${SEP}${query(tr('prompts.sceneryReset'), yesNo)}${SEP}${query(
-          tr('prompts.revealLayer'),
-          REVEAL_LAYERS.map((l) => pair(tr(`layers.${l}`), l))
-        )}`
-      ),
-      buildSecondaryButton(
-        tr('buttons.scenerySide'),
-        `${COMMAND} scenery ${id} add${SEP}side${SEP}${query(tr('prompts.sceneryReset'), yesNo)}${SEP}${query(tr('prompts.side'), null, '2')}`
-      ),
-    ].join('')}</div>`
-  );
+  const add = `${COMMAND} scenery ${id} add${SEP}`;
+  const reset = query(tr('prompts.sceneryReset'), yesNo);
+  const side = query(tr('prompts.side'), null, '2');
+  const buttons = [
+    buildSecondaryButton(tr('buttons.sceneryHide'), `${add}hide${SEP}${reset}`),
+    buildSecondaryButton(
+      tr('buttons.sceneryReveal'),
+      `${add}reveal${SEP}${reset}${SEP}${revealLayerQuery(ctx)}`
+    ),
+    buildSecondaryButton(tr('buttons.scenerySide'), `${add}side${SEP}${reset}${SEP}${side}`),
+  ];
+  rows.push(`<div>${buttons.join('')}</div>`);
+}
 
-  // Companions.
-  rows.push(buildSectionLabel(tr('sections.companions')));
+/**
+ * Adds the Condition Tracker row.
+ *
+ * @param {object} ctx Card context.
+ */
+function addConditionRow(ctx) {
+  const { e, tr, row, status } = ctx;
+  const c = e.condition;
+  let value = '';
+  if (c) {
+    const rounds = c.rounds ? tr('values.rounds', { n: c.rounds }) : tr('values.untilRemoved');
+    value = `${c.name} • ${rounds} • ${tr(`when.${c.when || 'affected'}`)}`;
+  }
+  row('condition', 'props.condition', value, [
+    query(tr('prompts.conditionName'), null, c?.name || ''),
+    query(tr('prompts.conditionRounds'), null, c?.rounds || ''),
+    query(
+      tr('prompts.when'),
+      WHEN_LIST.filter((w) => w !== 'always').map((w) => pair(tr(`when.${w}`), w))
+    ),
+  ]);
+  if (status.conditionTrackerNoApi) {
+    ctx.rows.push(buildProblem(tr('diagnostics.conditionNoApi', { mod: 'Condition Tracker' })));
+  }
+}
+
+/**
+ * Adds the Locksmith row.
+ *
+ * @param {object} ctx Card context.
+ */
+function addLocksRow(ctx) {
+  const { e, tr, row } = ctx;
+  const locks = Array.isArray(e.locks) ? e.locks : [];
+  row(
+    'locks',
+    'props.locks',
+    locks.length
+      ? locks.map((l) => tr('values.lock', { margin: l.margin || 0 })).join(', ')
+      : tr('values.none'),
+    [
+      selectedOrNone(ctx, 'prompts.locks', 'choices.selectedLocks'),
+      query(tr('prompts.lockMargin'), null, '0'),
+    ]
+  );
+}
+
+/**
+ * Adds the Areas of Effect row.
+ *
+ * @param {object} ctx Card context.
+ */
+function addAreaOfEffectRow(ctx) {
+  const { e, tr, row } = ctx;
+  const names =
+    typeof AreasOfEffect === 'undefined' ? [] : AreasOfEffect.getEffects().map((fxe) => fxe.name);
+  row('areaOfEffect', 'props.areaOfEffect', e.areaOfEffect?.name, [
+    query(tr('prompts.aoeName'), [
+      pair(tr('values.none'), 'none'),
+      ...names.map((n) => pair(n, n)),
+    ]),
+    query(tr('prompts.aoeDirection')),
+  ]);
+}
+
+/**
+ * Adds the KABOOM row.
+ *
+ * @param {object} ctx Card context.
+ */
+function addKaboomRow(ctx) {
+  const { e, tr, row, yesNo } = ctx;
+  const k = e.kaboom;
+  row(
+    'kaboom',
+    'props.kaboom',
+    k ? `${k.power} ${k.radius} ${k.type || ''}${k.scatter ? ' scatter' : ''}` : '',
+    [
+      query(tr('prompts.kaboomPower'), null, k?.power ?? ''),
+      query(tr('prompts.kaboomRadius'), null, k?.radius ?? ''),
+      query(tr('prompts.kaboomType'), null, k?.type ?? ''),
+      query(tr('prompts.kaboomScatter'), yesNo),
+    ]
+  );
+}
+
+/**
+ * Adds the companions section: rows for the Mods installed or in use.
+ *
+ * @param {object} ctx Card context.
+ */
+function addCompanionRows(ctx) {
+  const { e, tr, row, status } = ctx;
+  ctx.rows.push(buildSectionLabel(tr('sections.companions')));
   if (status.taskAutomation || e.task) {
     row('task', 'props.task', e.task?.name || '', [
       query(tr('prompts.task'), null, e.task?.name || ''),
     ]);
   }
   if (status.conditionTracker || status.conditionTrackerNoApi || e.condition) {
-    const c = e.condition;
-    row(
-      'condition',
-      'props.condition',
-      c
-        ? `${c.name} • ${c.rounds ? tr('values.rounds', { n: c.rounds }) : tr('values.untilRemoved')} • ${tr(`when.${c.when || 'affected'}`)}`
-        : '',
-      [
-        query(tr('prompts.conditionName'), null, c?.name || ''),
-        query(tr('prompts.conditionRounds'), null, c?.rounds || ''),
-        query(
-          tr('prompts.when'),
-          WHEN_LIST.filter((w) => w !== 'always').map((w) => pair(tr(`when.${w}`), w))
-        ),
-      ]
-    );
-    if (status.conditionTrackerNoApi) {
-      rows.push(buildProblem(tr('diagnostics.conditionNoApi', { mod: 'Condition Tracker' })));
-    }
+    addConditionRow(ctx);
   }
   if (status.locksmith || e.locks) {
-    const locks = Array.isArray(e.locks) ? e.locks : [];
-    row(
-      'locks',
-      'props.locks',
-      locks.length
-        ? locks.map((l) => tr('values.lock', { margin: l.margin || 0 })).join(', ')
-        : tr('values.none'),
-      [
-        query(tr('prompts.locks'), [
-          pair(tr('choices.selectedLocks'), 'selected'),
-          pair(tr('values.none'), 'none'),
-        ]),
-        query(tr('prompts.lockMargin'), null, '0'),
-      ]
-    );
+    addLocksRow(ctx);
   }
   if (typeof AreasOfEffect !== 'undefined' || e.areaOfEffect) {
-    const names =
-      typeof AreasOfEffect !== 'undefined' ? AreasOfEffect.getEffects().map((fxe) => fxe.name) : [];
-    row('areaOfEffect', 'props.areaOfEffect', e.areaOfEffect?.name, [
-      query(tr('prompts.aoeName'), [
-        pair(tr('values.none'), 'none'),
-        ...names.map((n) => pair(n, n)),
-      ]),
-      query(tr('prompts.aoeDirection')),
-    ]);
+    addAreaOfEffectRow(ctx);
   }
   if (typeof KABOOM !== 'undefined' || e.kaboom) {
-    const k = e.kaboom;
-    row(
-      'kaboom',
-      'props.kaboom',
-      k ? `${k.power} ${k.radius} ${k.type || ''}${k.scatter ? ' scatter' : ''}` : '',
-      [
-        query(tr('prompts.kaboomPower'), null, k?.power ?? ''),
-        query(tr('prompts.kaboomRadius'), null, k?.radius ?? ''),
-        query(tr('prompts.kaboomType'), null, k?.type ?? ''),
-        query(tr('prompts.kaboomScatter'), yesNo),
-      ]
+    addKaboomRow(ctx);
+  }
+}
+
+/**
+ * Builds the query for one theme property.
+ *
+ * @param {object} item Theme property.
+ * @returns {string} Query.
+ */
+function themeQuery(item) {
+  const prompt = `${item.name} ${item.desc || ''}`;
+  if (!item.options) {
+    return query(prompt);
+  }
+  return query(
+    prompt,
+    item.options.map((o) => decodeEntities(String(o)))
+  );
+}
+
+/**
+ * Adds the theme's section.
+ *
+ * @param {object} ctx Card context.
+ */
+function addThemeRows(ctx) {
+  const { trap, id, tr, rows } = ctx;
+  const theme = getTheme();
+  if (typeof theme?.getThemeProperties !== 'function') {
+    return;
+  }
+  let props = [];
+  try {
+    props = theme.getThemeProperties(trap) || [];
+  } catch (err) {
+    rows.push(
+      buildProblem(
+        tr('diagnostics.themeFailed', { theme: theme.name, error: err?.message || String(err) })
+      )
     );
   }
-
-  // Theme.
-  const theme = getTheme();
-  if (theme && typeof theme.getThemeProperties === 'function') {
-    let props = [];
-    try {
-      props = theme.getThemeProperties(trap) || [];
-    } catch (err) {
-      rows.push(
-        buildProblem(
-          tr('diagnostics.themeFailed', { theme: theme.name, error: err?.message || String(err) })
-        )
-      );
-    }
-    if (props.length) {
-      rows.push(buildSectionLabel(tr('sections.theme', { theme: theme.name })));
-      for (const prop of props) {
-        const params = (prop.properties || [prop]).map((item) =>
-          item.options
-            ? query(
-                `${item.name} ${item.desc || ''}`,
-                item.options.map((o) => decodeEntities(String(o)))
-              )
-            : query(`${item.name} ${item.desc || ''}`)
-        );
-        const button = buildSecondaryButton(prop.name, propCommand(id, prop.id, params, 'theme'));
-        rows.push(
-          buildPropertyRow(
-            '',
-            `<span title="${escapeHtml(prop.desc || '')}">${toText(prop.value) || '-'}</span>`,
-            button
-          )
-        );
-      }
-    }
+  if (!props.length) {
+    return;
   }
+  rows.push(buildSectionLabel(tr('sections.theme', { theme: theme.name })));
+  for (const prop of props) {
+    const params = (prop.properties || [prop]).map(themeQuery);
+    const button = buildSecondaryButton(prop.name, propCommand(id, prop.id, params, 'theme'));
+    rows.push(
+      buildPropertyRow(
+        '',
+        `<span title="${escapeHtml(prop.desc || '')}">${toText(prop.value) || '-'}</span>`,
+        button
+      )
+    );
+  }
+}
+
+/**
+ * Builds the TrapMaker card body for a trap.
+ *
+ * @param {object} trap Trap token.
+ * @returns {string} HTML.
+ */
+export function buildTrapMaker(trap) {
+  const lang = getLang();
+  const tr = (key, vars) => t(key, lang, vars);
+  const parsed = parseConfig(trap);
+  const id = trap.id;
+  const rows = [];
+  const ctx = {
+    trap,
+    id,
+    lang,
+    tr,
+    rows,
+    e: readConfig(trap).config,
+    units: getObj('page', trap.get('_pageid'))?.get('scale_units') || 'ft',
+    status: companionStatus(),
+    yesNo: [tr('choices.yes'), tr('choices.no')],
+    yn: (v) => (v ? tr('choices.yes') : tr('choices.no')),
+    row: (prop, labelKey, value, queries) => {
+      const button = buildSecondaryButton(tr(labelKey), propCommand(id, prop, queries));
+      rows.push(buildPropertyRow('', escapeHtml(toText(value) || '-'), button));
+    },
+  };
+
+  addStateRows(ctx, parsed);
+  addCoreRows(ctx);
+  addTriggerRows(ctx);
+  addActivationRows(ctx);
+  addDetectionRows(ctx);
+  addActionRows(ctx);
+  addSceneryRows(ctx);
+  addCompanionRows(ctx);
+  addThemeRows(ctx);
 
   // Tools.
-  rows.push(buildDivider());
-  rows.push(
-    `<div style="text-align:center">${[
-      buildButton(tr('buttons.activate'), `${COMMAND} activate ${id}`),
-      buildButton(tr('buttons.rearm'), `${COMMAND} rearm ${id}`),
-      buildSecondaryButton(tr('buttons.resetDetection'), `${COMMAND} reset ${id}`),
-      buildSecondaryButton(tr('buttons.refresh'), `${COMMAND} trapmaker ${id}`),
-      buildSecondaryButton(tr('buttons.menu'), COMMAND),
-    ].join('')}</div>`
-  );
+  const tools = [
+    buildButton(tr('buttons.activate'), `${COMMAND} activate ${id}`),
+    buildButton(tr('buttons.rearm'), `${COMMAND} rearm ${id}`),
+    buildSecondaryButton(tr('buttons.resetDetection'), `${COMMAND} reset ${id}`),
+    buildSecondaryButton(tr('buttons.refresh'), `${COMMAND} trapmaker ${id}`),
+    buildSecondaryButton(tr('buttons.menu'), COMMAND),
+  ];
+  rows.push(buildDivider(), `<div style="text-align:center">${tools.join('')}</div>`);
   return rows.join('');
 }
 
