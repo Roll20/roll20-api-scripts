@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Επανόπλιση',
   },
+  ready: {
+    body: "Το It's a Trap! {version} είναι έτοιμο.",
+    hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
+  },
   messages: {
     readyHint:
       'Επίλεξε ένα token και πάτησε τη μακροεντολή {macro} (ή γράψε !itsatrap trapmaker) για να το κάνεις παγίδα. Γράψε !itsatrap για το μενού.',
@@ -345,6 +349,7 @@ export default {
     recreate: 'Δημιουργία ξανά',
     rearmAll: 'Επανόπλιση και επαναφορά εντοπισμού',
     rebuild: 'Αναδημιουργία εγγράφων',
+    hideReady: 'Απόκρυψη κατά τη φόρτωση',
   },
   menu: {
     page: 'Αυτή η σελίδα',
@@ -370,6 +375,7 @@ export default {
     outcomeTimeout: 'Δευτερόλεπτα αναμονής για αποτέλεσμα θέματος',
     diagnostics: 'Προειδοποιήσεις προβλημάτων',
     restartDelayed: 'Παγίδες με καθυστέρηση μετά από επανεκκίνηση',
+    showReadyMessage: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
   },
   settingValues: {
     theme: {
@@ -397,6 +403,10 @@ export default {
       ask: 'Ερώτηση στον GM',
       activate: 'Ενεργοποίησέ τες',
       drop: 'Απόρριψέ τες',
+    },
+    showReadyMessage: {
+      off: 'Όχι',
+      on: 'Ναι',
     },
   },
   help: {
@@ -588,6 +598,8 @@ export default {
         diagnostics: 'Αν τα προβλήματα ψιθυρίζονται στον GM ή μόνο καταγράφονται.',
         restartDelayed:
           'Τι γίνεται με τις παγίδες με καθυστέρηση που έληξαν ενώ το sandbox ήταν εκτός λειτουργίας.',
+        showReadyMessage:
+          'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
       },
     },
     api: {
@@ -633,6 +645,7 @@ export default {
     languages: {
       heading: 'Γλώσσες',
       body: 'Άλλαξε τη γλώσσα με !itsatrap lang ακολουθούμενο από έναν κωδικό αυτού του πίνακα.',
+      switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
       colLanguage: 'Γλώσσα',
       colNative: 'Εγγενές όνομα',
       colCode: 'Κωδικός',

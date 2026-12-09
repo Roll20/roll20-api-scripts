@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Újraélesítés',
   },
+  ready: {
+    body: "Az It's a Trap! {version} készen áll.",
+    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+  },
   messages: {
     readyHint:
       'Jelölj ki egy tokent, és kattints a(z) {macro} makróra (vagy írd be: !itsatrap trapmaker), hogy csapda legyen belőle. A menühöz írd be: !itsatrap.',
@@ -341,6 +345,7 @@ export default {
     recreate: 'Újra létrehozás',
     rearmAll: 'Újraélesítés és észlelés visszaállítása',
     rebuild: 'Jegyzetek újraépítése',
+    hideReady: 'Elrejtés betöltéskor',
   },
   menu: {
     page: 'Ez az oldal',
@@ -366,6 +371,7 @@ export default {
     outcomeTimeout: 'Várakozás a téma eredményére (másodperc)',
     diagnostics: 'Hibafigyelmeztetések',
     restartDelayed: 'Késleltetett csapdák újraindítás után',
+    showReadyMessage: 'Kész üzenet megjelenítése betöltéskor',
   },
   settingValues: {
     theme: {
@@ -393,6 +399,10 @@ export default {
       ask: 'Kérdezd meg a KM-et',
       activate: 'Elsütés',
       drop: 'Elvetés',
+    },
+    showReadyMessage: {
+      off: 'Nem',
+      on: 'Igen',
     },
   },
   help: {
@@ -583,6 +593,8 @@ export default {
         diagnostics: 'A problémákat a KM-nek suttogja, vagy csak naplózza.',
         restartDelayed:
           'Mi történjen azokkal a késleltetett csapdákkal, amelyek a sandbox leállása alatt jártak volna le.',
+        showReadyMessage:
+          'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
       },
     },
     api: {
@@ -628,6 +640,7 @@ export default {
     languages: {
       heading: 'Nyelvek',
       body: 'A nyelvet a !itsatrap lang paranccsal és utána egy, a táblázatban szereplő kóddal módosíthatod.',
+      switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
       colLanguage: 'Nyelv',
       colNative: 'Saját nyelvű név',
       colCode: 'Kód',

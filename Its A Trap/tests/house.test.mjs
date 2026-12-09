@@ -1,0 +1,125 @@
+// House patterns shared by MidNiteShadow7's Mods: the ready card and its
+// setting, the language buttons in the Help handout, the Mod icon and colours
+// that read in Roll20's light and dark themes.
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { addCreature, addTrap, start } from './helpers.mjs';
+import { createSandbox } from './roll20-stub.mjs';
+
+const HELP = "It's a Trap! - Help";
+const DECK = "It's a Trap! - Command Deck";
+
+/** The notes of a handout. */
+function notes(api, name) {
+  return api
+    .ofType('handout')
+    .find((h) => h.get('name') === name)
+    .get('notes');
+}
+
+/** Starts a sandbox on saved state, as after a restart. */
+function restart(api, options = {}) {
+  const again = createSandbox({ state: JSON.parse(JSON.stringify(api.sandbox.state)), ...options });
+  again.ready();
+  return again;
+}
+
+test('first start: the welcome card has Menu, TrapMaker, Help and Settings buttons and says how to get a ready card', () => {
+  const api = createSandbox();
+  api.ready();
+  const card = api.allChat();
+  assert.match(card, /It&#039;s a Trap! is ready\./);
+  assert.match(card, /href="!itsatrap"[^>]*>Menu</);
+  assert.match(card, /href="!itsatrap trapmaker"[^>]*>TrapMaker</);
+  assert.match(card, /href="http:\/\/journal\.roll20\.net\/handout\/[^"]+"[^>]*>Help</);
+  assert.match(card, /href="!itsatrap settings"[^>]*>Settings</);
+  assert.match(card, /turn on &quot;Show the ready message at load&quot; in Settings/);
+  assert.equal(api.iatState().notices.installed, true);
+});
+
+test('later starts are quiet unless "Show the ready message at load" is on', () => {
+  const first = start();
+  const quiet = restart(first);
+  assert.doesNotMatch(quiet.allChat(), /is ready/);
+
+  quiet.command('!itsatrap set-setting showReadyMessage on');
+  assert.equal(quiet.iatState().settings.showReadyMessage, 'on');
+  const loud = restart(quiet);
+  const card = loud.allChat();
+  assert.match(card, /It&#039;s a Trap! 4\.1\.0 is ready\./);
+  assert.match(card, /href="!itsatrap"[^>]*>Menu</);
+  assert.match(card, /href="http:\/\/journal\.roll20\.net\/handout\/[^"]+"[^>]*>Help</);
+  assert.match(card, /href="!itsatrap settings"[^>]*>Settings</);
+  assert.match(card, /href="!itsatrap set-setting showReadyMessage off"[^>]*>Hide at load</);
+
+  loud.command('!itsatrap set-setting showReadyMessage off');
+  assert.doesNotMatch(restart(loud).allChat(), /is ready/);
+});
+
+test('the ready message setting is in the settings card and the Help handout', () => {
+  const api = start();
+  api.command('!itsatrap settings');
+  assert.match(api.allChat(), /Show the ready message at load/);
+  assert.match(notes(api, HELP), /showReadyMessage/);
+});
+
+test('One-Click: a ticked box turns the ready card on and an unticked one turns it off', () => {
+  const on = createSandbox({ globalconfig: { itsatrap: { showReadyMessage: 'true' } } });
+  on.ready();
+  assert.equal(on.iatState().settings.showReadyMessage, 'on');
+  const off = restart(on, { globalconfig: { itsatrap: { showReadyMessage: '' } } });
+  assert.equal(off.iatState().settings.showReadyMessage, 'off');
+  assert.doesNotMatch(off.allChat(), /is ready/);
+});
+
+test('Help handout: each language code is a button that switches to it, with the one in use highlighted', () => {
+  const api = start();
+  const help = notes(api, HELP);
+  assert.match(help, /Click a code to switch to that language\./);
+  const head = /<th[^>]*>Code<\/th><th[^>]*>Language<\/th><th[^>]*>Native name<\/th>/;
+  assert.match(help, head);
+  const en = /<a href="!itsatrap lang en-US" style="([^"]*)">/.exec(help);
+  const fr = /<a href="!itsatrap lang fr" style="([^"]*)">/.exec(help);
+  assert.ok(en && fr);
+  assert.match(en[1], /background:#6a0dad/);
+  assert.doesNotMatch(fr[1], /background:#6a0dad/);
+
+  api.command('!itsatrap lang fr');
+  const french = notes(api, HELP);
+  assert.match(
+    /<a href="!itsatrap lang fr" style="([^"]*)">/.exec(french)[1],
+    /background:#6a0dad/
+  );
+});
+
+test('every chat message and handout sets its own background and text colour (light and dark themes)', async () => {
+  const api = createSandbox();
+  api.ready();
+  const trap = addTrap(api, { config: { message: 'A pit opens!' } });
+  const hero = addCreature(api);
+  api.command('!itsatrap');
+  api.command('!itsatrap traps');
+  api.command('!itsatrap check');
+  api.command('!itsatrap pending');
+  api.command('!itsatrap settings');
+  api.command('!itsatrap help');
+  api.command('!itsatrap trapmaker', [trap]);
+  api.command('!itsatrap set-setting showReadyMessage on');
+  api.command('!itsatrap set-setting nosuchsetting 1');
+  api.move(hero, 350, 350);
+  await api.settle();
+  api.command(`!itsatrap rearm ${trap.id}`);
+  const html = api.chat.map((c) => c.text.replace(/^\/(w (gm|"[^"]*")|direct|desc|em) /, ''));
+  for (const name of [HELP, DECK]) {
+    html.push(notes(api, name));
+  }
+  assert.ok(html.length > 12, `messages: ${html.length}`);
+  for (const text of html) {
+    const first = /^\s*<(div|table)\b[^>]*style="([^"]*)"/.exec(text);
+    assert.ok(first, `starts with a styled box: ${text.slice(0, 100)}`);
+    assert.match(first[2], /background(-color|-image)?:/, text.slice(0, 160));
+    assert.match(first[2], /(^|;)\s*color:/, text.slice(0, 160));
+  }
+});

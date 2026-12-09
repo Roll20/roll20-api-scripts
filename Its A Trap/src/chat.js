@@ -1,8 +1,8 @@
 import {
   COLOR_ACCENT,
   COLOR_BORDER,
-  COLOR_BUTTON2_BG,
-  COLOR_BUTTON2_BORDER,
+  COLOR_BUTTON_ALT_BG,
+  COLOR_BUTTON_ALT_BORDER,
   COLOR_BUTTON_BG,
   COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
@@ -17,6 +17,7 @@ import {
   COLOR_WARNING_BG,
   COLOR_WARNING_BORDER,
   COLOR_WARNING_TEXT,
+  HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
 import { escapeHtml } from './utils.js';
@@ -48,28 +49,41 @@ const CHAT_HEADER_STYLE = [
 
 const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
+// The Mod's icon at the left of every card header (house style).
+const CHAT_ICON_STYLE =
+  'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+// How a button sits in a line of text, and how it fills a cell of a button grid.
+const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+
 const BUTTON_STYLE = [
   `background:${COLOR_BUTTON_BG}`,
   `color:${COLOR_BUTTON_TEXT}`,
+  // Same width of border as the secondary button, so both are the same height.
+  `border:1px solid ${COLOR_BUTTON_BG}`,
   'padding:2px 7px',
   'border-radius:3px',
   'text-decoration:none',
   'font-size:0.9em',
-  'display:inline-block',
-  'margin:1px 2px',
+  BUTTON_INLINE_LAYOUT,
 ].join(';');
 
 const BUTTON_SECONDARY_STYLE = [
-  `background:${COLOR_BUTTON2_BG}`,
+  `background:${COLOR_BUTTON_ALT_BG}`,
   `color:${COLOR_TEXT}`,
-  `border:1px solid ${COLOR_BUTTON2_BORDER}`,
+  `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
   'padding:2px 7px',
   'border-radius:3px',
   'text-decoration:none',
   'font-size:0.9em',
-  'display:inline-block',
-  'margin:1px 2px',
+  BUTTON_INLINE_LAYOUT,
 ].join(';');
+
+// Small print at the foot of a card.
+const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+const GRID_STYLE = 'width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0';
 
 // Section labels use the Command Deck handout's band, so chat cards are split
 // into sections the same way as the handouts.
@@ -180,9 +194,10 @@ export function whisperError(playerId, message, hint) {
  * @returns {string} HTML string.
  */
 export function buildCard(title, body) {
+  const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
   return [
     `<div style="${CHAT_CARD_STYLE}">`,
-    `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
+    `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
     `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
     '</div>',
   ].join('');
@@ -209,6 +224,44 @@ export function buildButton(label, command) {
  */
 export function buildSecondaryButton(label, command, prefixHtml = '') {
   return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
+}
+
+/**
+ * Lays buttons out in a table, so they line up in columns. A last button on
+ * its own spans the whole row.
+ *
+ * @param {string[]} buttons Buttons from buildButton or buildSecondaryButton.
+ * @param {number} [columns=2] Buttons in a row.
+ * @returns {string} HTML table, or '' when there are no buttons.
+ */
+export function buildButtonGrid(buttons, columns = 2) {
+  const list = buttons.filter(Boolean);
+  if (list.length === 0) {
+    return '';
+  }
+  const width = Math.floor(100 / columns);
+  const rows = [];
+  for (let i = 0; i < list.length; i += columns) {
+    const row = list.slice(i, i + columns);
+    const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
+    const cellWidth = span ? 100 : width;
+    const cells = row.map((button) => {
+      const block = button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT);
+      return `<td${span} style="width:${cellWidth}%;padding:2px">${block}</td>`;
+    });
+    rows.push(`<tr>${cells.join('')}</tr>`);
+  }
+  return `<table style="${GRID_STYLE}">${rows.join('')}</table>`;
+}
+
+/**
+ * Builds a line of small print.
+ *
+ * @param {string} text Text (escaped here).
+ * @returns {string} HTML string.
+ */
+export function buildNote(text) {
+  return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
 }
 
 /**

@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Rearmar',
   },
+  ready: {
+    body: "It's a Trap! {version} está listo.",
+    hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
+  },
   messages: {
     readyHint:
       'Selecciona una ficha y haz clic en la macro {macro} (o escribe !itsatrap trapmaker) para convertirla en trampa. Escribe !itsatrap para ver el menú.',
@@ -340,6 +344,7 @@ export default {
     recreate: 'Volver a crear',
     rearmAll: 'Rearmar y restablecer detección',
     rebuild: 'Regenerar documentos',
+    hideReady: 'Ocultar al cargar',
   },
   menu: {
     page: 'Esta página',
@@ -365,6 +370,7 @@ export default {
     outcomeTimeout: 'Segundos de espera para el resultado del tema',
     diagnostics: 'Avisos de problemas',
     restartDelayed: 'Trampas retardadas tras un reinicio',
+    showReadyMessage: 'Mostrar el mensaje de listo al cargar',
   },
   settingValues: {
     theme: {
@@ -392,6 +398,10 @@ export default {
       ask: 'Preguntar al GM',
       activate: 'Hacerlas saltar',
       drop: 'Descartarlas',
+    },
+    showReadyMessage: {
+      off: 'No',
+      on: 'Sí',
     },
   },
   help: {
@@ -582,6 +592,8 @@ export default {
         diagnostics: 'Si los problemas se susurran al GM o solo se registran.',
         restartDelayed:
           'Qué pasa con las trampas retardadas que debían saltar mientras el sandbox estaba caído.',
+        showReadyMessage:
+          'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
       },
     },
     api: {
@@ -627,6 +639,7 @@ export default {
     languages: {
       heading: 'Idiomas',
       body: 'Cambia el idioma con !itsatrap lang seguido de un código de esta tabla.',
+      switch: 'Haz clic en un código para cambiar a ese idioma.',
       colLanguage: 'Idioma',
       colNative: 'Nombre nativo',
       colCode: 'Código',

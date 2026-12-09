@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Yeniden kur',
   },
+  ready: {
+    body: "It's a Trap! {version} hazır.",
+    hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+  },
   messages: {
     readyHint:
       'Bir token seçin ve tuzağa çevirmek için {macro} makrosuna tıklayın (ya da !itsatrap trapmaker yazın). Menü için !itsatrap yazın.',
@@ -335,6 +339,7 @@ export default {
     recreate: 'Yeniden oluştur',
     rearmAll: 'Yeniden kur ve fark edilmeyi sıfırla',
     rebuild: 'El notlarını yeniden oluştur',
+    hideReady: 'Yüklemede gizle',
   },
   menu: {
     page: 'Bu sayfa',
@@ -360,6 +365,7 @@ export default {
     outcomeTimeout: 'Tema sonucu için beklenecek saniye',
     diagnostics: 'Sorun uyarıları',
     restartDelayed: 'Yeniden başlatma sonrası gecikmeli tuzaklar',
+    showReadyMessage: 'Yüklemede hazır mesajını göster',
   },
   settingValues: {
     theme: {
@@ -387,6 +393,10 @@ export default {
       ask: "GM'ye sor",
       activate: 'Tetikle',
       drop: 'İptal et',
+    },
+    showReadyMessage: {
+      off: 'Hayır',
+      on: 'Evet',
     },
   },
   help: {
@@ -576,6 +586,8 @@ export default {
           'Temanın sonucuna bağlı eylemler çalıştırılmadan önce bu sonucun bekleneceği saniye.',
         diagnostics: "Sorunların GM'ye fısıldanması ya da yalnızca günlüğe yazılması.",
         restartDelayed: 'Sandbox kapalıyken zamanı gelen gecikmeli tuzaklara ne olacağı.',
+        showReadyMessage:
+          "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
       },
     },
     api: {
@@ -621,6 +633,7 @@ export default {
     languages: {
       heading: 'Diller',
       body: 'Dili !itsatrap lang ve ardından bu tablodaki bir kodla değiştirin.',
+      switch: 'O dile geçmek için bir koda tıklayın.',
       colLanguage: 'Dil',
       colNative: 'Yerel ad',
       colCode: 'Kod',

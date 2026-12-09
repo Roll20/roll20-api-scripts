@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'דריכה מחדש',
   },
+  ready: {
+    body: "It's a Trap! {version} מוכן.",
+    hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
+  },
   messages: {
     readyHint:
       'בחרו אסימון ולחצו על המאקרו {macro} (או הקלידו !itsatrap trapmaker) כדי להפוך אותו למלכודת. הקלידו !itsatrap לתפריט.',
@@ -323,6 +327,7 @@ export default {
     recreate: 'צור מחדש',
     rearmAll: 'דרוך מחדש ואפס גילוי',
     rebuild: 'בנה מחדש את דפי המידע',
+    hideReady: 'הסתר בטעינה',
   },
   menu: {
     page: 'העמוד הזה',
@@ -348,6 +353,7 @@ export default {
     outcomeTimeout: 'שניות המתנה לתוצאת ערכת הנושא',
     diagnostics: 'אזהרות על בעיות',
     restartDelayed: 'מלכודות מושהות אחרי הפעלה מחדש',
+    showReadyMessage: 'הצג את הודעת המוכנות בטעינה',
   },
   settingValues: {
     theme: {
@@ -375,6 +381,10 @@ export default {
       ask: 'לשאול את המנחה',
       activate: 'להפעיל אותן',
       drop: 'לבטל אותן',
+    },
+    showReadyMessage: {
+      off: 'לא',
+      on: 'כן',
     },
   },
   help: {
@@ -559,6 +569,8 @@ export default {
         outcomeTimeout: 'שניות המתנה לתוצאה של ערכת הנושא לפני הרצת פעולות שתלויות בה.',
         diagnostics: 'האם בעיות נלחשות למנחה או רק נרשמות ביומן.',
         restartDelayed: 'מה קורה למלכודות מושהות שמועדן הגיע בזמן שה-sandbox היה מושבת.',
+        showReadyMessage:
+          'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
       },
     },
     api: {
@@ -604,6 +616,7 @@ export default {
     languages: {
       heading: 'שפות',
       body: 'שנו את השפה עם !itsatrap lang ואחריו קוד מהטבלה הזו.',
+      switch: 'לחצו על קוד כדי לעבור לשפה זו.',
       colLanguage: 'שפה',
       colNative: 'שם בשפת המקור',
       colCode: 'קוד',

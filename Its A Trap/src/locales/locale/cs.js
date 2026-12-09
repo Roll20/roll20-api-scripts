@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Znovu nastražit',
   },
+  ready: {
+    body: "It's a Trap! {version} je připraven.",
+    hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+  },
   messages: {
     readyHint:
       'Vyber žeton a klikni na makro {macro} (nebo napiš !itsatrap trapmaker), aby se z něj stala past. Napiš !itsatrap pro nabídku.',
@@ -326,6 +330,7 @@ export default {
     recreate: 'Vytvořit znovu',
     rearmAll: 'Znovu nastražit a resetovat objevení',
     rebuild: 'Znovu sestavit podklady',
+    hideReady: 'Skrýt při načtení',
   },
   menu: {
     page: 'Tato stránka',
@@ -351,6 +356,7 @@ export default {
     outcomeTimeout: 'Sekundy čekání na výsledek motivu',
     diagnostics: 'Upozornění na problémy',
     restartDelayed: 'Odložené pasti po restartu',
+    showReadyMessage: 'Zobrazit zprávu o připravenosti při načtení',
   },
   settingValues: {
     theme: {
@@ -378,6 +384,10 @@ export default {
       ask: 'Zeptat se GM',
       activate: 'Spustit je',
       drop: 'Zrušit je',
+    },
+    showReadyMessage: {
+      off: 'Ne',
+      on: 'Ano',
     },
   },
   help: {
@@ -564,6 +574,8 @@ export default {
         diagnostics: 'Zda se problémy šeptají GM, nebo jen zapisují do logu.',
         restartDelayed:
           'Co se stane s odloženými pastmi, které měly proběhnout, když byl sandbox vypnutý.',
+        showReadyMessage:
+          'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
       },
     },
     api: {
@@ -609,6 +621,7 @@ export default {
     languages: {
       heading: 'Jazyky',
       body: 'Jazyk změníš příkazem !itsatrap lang a kódem z této tabulky.',
+      switch: 'Kliknutím na kód přepnete na daný jazyk.',
       colLanguage: 'Jazyk',
       colNative: 'Vlastní název',
       colCode: 'Kód',

@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Opnieuw spannen',
   },
+  ready: {
+    body: "It's a Trap! {version} is klaar.",
+    hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+  },
   messages: {
     readyHint:
       'Selecteer een token en klik op de macro {macro} (of typ !itsatrap trapmaker) om er een val van te maken. Typ !itsatrap voor het menu.',
@@ -344,6 +348,7 @@ export default {
     recreate: 'Opnieuw maken',
     rearmAll: 'Opnieuw spannen en detectie resetten',
     rebuild: 'Handouts opnieuw opbouwen',
+    hideReady: 'Verbergen bij laden',
   },
   menu: {
     page: 'Deze pagina',
@@ -369,6 +374,7 @@ export default {
     outcomeTimeout: 'Seconden wachten op een themaresultaat',
     diagnostics: 'Probleemwaarschuwingen',
     restartDelayed: 'Vertraagde vallen na een herstart',
+    showReadyMessage: 'Klaar-bericht tonen bij laden',
   },
   settingValues: {
     theme: {
@@ -396,6 +402,10 @@ export default {
       ask: 'De GM vragen',
       activate: 'Laten afgaan',
       drop: 'Schrappen',
+    },
+    showReadyMessage: {
+      off: 'Nee',
+      on: 'Ja',
     },
   },
   help: {
@@ -587,6 +597,8 @@ export default {
         diagnostics: 'Of problemen naar de GM worden gefluisterd of alleen gelogd.',
         restartDelayed:
           'Wat er gebeurt met vertraagde vallen die afgingen terwijl de sandbox uit stond.',
+        showReadyMessage:
+          'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
       },
     },
     api: {
@@ -632,6 +644,7 @@ export default {
     languages: {
       heading: 'Talen',
       body: 'Wijzig de taal met !itsatrap lang gevolgd door een code uit deze tabel.',
+      switch: 'Klik op een code om naar die taal over te schakelen.',
       colLanguage: 'Taal',
       colNative: 'Eigen naam',
       colCode: 'Code',

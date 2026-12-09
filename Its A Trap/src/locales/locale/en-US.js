@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Re-arm',
   },
+  ready: {
+    body: "It's a Trap! {version} is ready.",
+    hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
+  },
   messages: {
     readyHint:
       'Select a token and click the {macro} macro (or type !itsatrap trapmaker) to make it a trap. Type !itsatrap for the menu.',
@@ -332,6 +336,7 @@ export default {
     recreate: 'Make it again',
     rearmAll: 'Re-arm and reset detection',
     rebuild: 'Rebuild handouts',
+    hideReady: 'Hide at load',
   },
   menu: {
     page: 'This page',
@@ -357,6 +362,7 @@ export default {
     outcomeTimeout: 'Seconds to wait for a theme result',
     diagnostics: 'Problem warnings',
     restartDelayed: 'Delayed traps after a restart',
+    showReadyMessage: 'Show the ready message at load',
   },
   settingValues: {
     theme: {
@@ -384,6 +390,10 @@ export default {
       ask: 'Ask the GM',
       activate: 'Set them off',
       drop: 'Drop them',
+    },
+    showReadyMessage: {
+      off: 'No',
+      on: 'Yes',
     },
   },
   help: {
@@ -569,6 +579,8 @@ export default {
           "Seconds to wait for a theme's result before running actions that depend on it.",
         diagnostics: 'Whether problems are whispered to the GM or only logged.',
         restartDelayed: 'What happens to delayed traps that were due while the sandbox was down.',
+        showReadyMessage:
+          'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
       },
     },
     api: {
@@ -614,6 +626,7 @@ export default {
     languages: {
       heading: 'Languages',
       body: 'Change the language with !itsatrap lang followed by a code from this table.',
+      switch: 'Click a code to switch to that language.',
       colLanguage: 'Language',
       colNative: 'Native name',
       colCode: 'Code',

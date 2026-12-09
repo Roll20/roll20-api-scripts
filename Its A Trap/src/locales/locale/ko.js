@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: '재장전',
   },
+  ready: {
+    body: "It's a Trap! {version} 준비 완료.",
+    hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
+  },
   messages: {
     readyHint:
       '토큰을 선택하고 {macro} 매크로를 클릭하면(또는 !itsatrap trapmaker 입력) 함정이 됩니다. 메뉴는 !itsatrap 을 입력하세요.',
@@ -326,6 +330,7 @@ export default {
     recreate: '다시 만들기',
     rearmAll: '재장전 및 발견 초기화',
     rebuild: '핸드아웃 다시 만들기',
+    hideReady: '불러올 때 숨기기',
   },
   menu: {
     page: '이 페이지',
@@ -351,6 +356,7 @@ export default {
     outcomeTimeout: '테마 결과를 기다릴 시간(초)',
     diagnostics: '문제 경고',
     restartDelayed: '재시작 후 지연된 함정',
+    showReadyMessage: '불러올 때 준비 메시지 표시',
   },
   settingValues: {
     theme: {
@@ -378,6 +384,10 @@ export default {
       ask: 'GM에게 묻기',
       activate: '발동시키기',
       drop: '취소하기',
+    },
+    showReadyMessage: {
+      off: '아니요',
+      on: '예',
     },
   },
   help: {
@@ -562,6 +572,8 @@ export default {
         outcomeTimeout: '결과에 따른 동작을 실행하기 전에 테마 결과를 기다릴 시간(초).',
         diagnostics: '문제를 GM에게 귓속말할지 로그에만 남길지.',
         restartDelayed: '샌드박스가 멈춘 동안 기한이 된 지연된 함정의 처리 방법.',
+        showReadyMessage:
+          'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
       },
     },
     api: {
@@ -607,6 +619,7 @@ export default {
     languages: {
       heading: '언어',
       body: '!itsatrap lang 뒤에 이 표의 코드를 입력해 언어를 바꾸세요.',
+      switch: '코드를 클릭하면 그 언어로 바뀝니다.',
       colLanguage: '언어',
       colNative: '현지 이름',
       colCode: '코드',

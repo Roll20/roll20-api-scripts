@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Genaktivér',
   },
+  ready: {
+    body: "It's a Trap! {version} er klar.",
+    hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+  },
   messages: {
     readyHint:
       'Vælg en token, og klik på makroen {macro} (eller skriv !itsatrap trapmaker) for at gøre den til en fælde. Skriv !itsatrap for menuen.',
@@ -335,6 +339,7 @@ export default {
     recreate: 'Lav den igen',
     rearmAll: 'Genaktivér og nulstil opdagelse',
     rebuild: 'Genopbyg uddelinger',
+    hideReady: 'Skjul ved indlæsning',
   },
   menu: {
     page: 'Denne side',
@@ -360,6 +365,7 @@ export default {
     outcomeTimeout: 'Sekunder at vente på et temaresultat',
     diagnostics: 'Problemadvarsler',
     restartDelayed: 'Forsinkede fælder efter en genstart',
+    showReadyMessage: 'Vis klar-beskeden ved indlæsning',
   },
   settingValues: {
     theme: {
@@ -387,6 +393,10 @@ export default {
       ask: 'Spørg GM',
       activate: 'Udløs dem',
       drop: 'Drop dem',
+    },
+    showReadyMessage: {
+      off: 'Nej',
+      on: 'Ja',
     },
   },
   help: {
@@ -577,6 +587,8 @@ export default {
         diagnostics: 'Om problemer hviskes til GM eller kun logges.',
         restartDelayed:
           'Hvad der sker med forsinkede fælder, der skulle udløses, mens sandboxen var nede.',
+        showReadyMessage:
+          'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
       },
     },
     api: {
@@ -622,6 +634,7 @@ export default {
     languages: {
       heading: 'Sprog',
       body: 'Skift sproget med !itsatrap lang efterfulgt af en kode fra denne tabel.',
+      switch: 'Klik på en kode for at skifte til det sprog.',
       colLanguage: 'Sprog',
       colNative: 'Eget navn',
       colCode: 'Kode',

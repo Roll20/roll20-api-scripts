@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Uzbrój ponownie',
   },
+  ready: {
+    body: "It's a Trap! {version} jest gotowy.",
+    hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
+  },
   messages: {
     readyHint:
       'Zaznacz token i kliknij makro {macro} (lub wpisz !itsatrap trapmaker), aby zrobić z niego pułapkę. Wpisz !itsatrap, aby otworzyć menu.',
@@ -337,6 +341,7 @@ export default {
     recreate: 'Odtwórz',
     rearmAll: 'Uzbrój ponownie i resetuj wykrycie',
     rebuild: 'Odbuduj notatki',
+    hideReady: 'Ukryj przy wczytaniu',
   },
   menu: {
     page: 'Ta strona',
@@ -362,6 +367,7 @@ export default {
     outcomeTimeout: 'Sekundy oczekiwania na wynik motywu',
     diagnostics: 'Ostrzeżenia o problemach',
     restartDelayed: 'Opóźnione pułapki po restarcie',
+    showReadyMessage: 'Pokazuj komunikat gotowości przy wczytaniu',
   },
   settingValues: {
     theme: {
@@ -389,6 +395,10 @@ export default {
       ask: 'Zapytaj GM',
       activate: 'Uruchom je',
       drop: 'Porzuć je',
+    },
+    showReadyMessage: {
+      off: 'Nie',
+      on: 'Tak',
     },
   },
   help: {
@@ -578,6 +588,8 @@ export default {
         diagnostics: 'Czy problemy są szeptane do GM, czy tylko zapisywane w logu.',
         restartDelayed:
           'Co dzieje się z opóźnionymi pułapkami, których czas minął, gdy sandbox nie działał.',
+        showReadyMessage:
+          'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
       },
     },
     api: {
@@ -623,6 +635,7 @@ export default {
     languages: {
       heading: 'Języki',
       body: 'Zmień język poleceniem !itsatrap lang z kodem z tej tabeli.',
+      switch: 'Kliknij kod, aby przełączyć na ten język.',
       colLanguage: 'Język',
       colNative: 'Nazwa rodzima',
       colCode: 'Kod',

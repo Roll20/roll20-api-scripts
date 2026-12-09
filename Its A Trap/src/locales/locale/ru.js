@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Перезарядка',
   },
+  ready: {
+    body: "It's a Trap! {version} готов к работе.",
+    hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
+  },
   messages: {
     readyHint:
       'Выберите жетон и нажмите макрос {macro} (или введите !itsatrap trapmaker), чтобы сделать его ловушкой. Введите !itsatrap, чтобы открыть меню.',
@@ -338,6 +342,7 @@ export default {
     recreate: 'Создать заново',
     rearmAll: 'Перезарядить и сбросить обнаружение',
     rebuild: 'Пересоздать раздатки',
+    hideReady: 'Скрыть при загрузке',
   },
   menu: {
     page: 'Эта страница',
@@ -363,6 +368,7 @@ export default {
     outcomeTimeout: 'Секунд ожидания результата темы',
     diagnostics: 'Предупреждения о проблемах',
     restartDelayed: 'Отложенные ловушки после перезапуска',
+    showReadyMessage: 'Показывать сообщение о готовности при загрузке',
   },
   settingValues: {
     theme: {
@@ -390,6 +396,10 @@ export default {
       ask: 'Спросить ГМ',
       activate: 'Привести в действие',
       drop: 'Отменить',
+    },
+    showReadyMessage: {
+      off: 'Нет',
+      on: 'Да',
     },
   },
   help: {
@@ -579,6 +589,8 @@ export default {
         diagnostics: 'Шептать ли о проблемах ГМ или только записывать в журнал.',
         restartDelayed:
           'Что происходит с отложенными ловушками, время которых пришло, пока песочница не работала.',
+        showReadyMessage:
+          'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
       },
     },
     api: {
@@ -624,6 +636,7 @@ export default {
     languages: {
       heading: 'Языки',
       body: 'Смените язык командой !itsatrap lang с кодом из этой таблицы.',
+      switch: 'Нажмите на код, чтобы переключиться на этот язык.',
       colLanguage: 'Язык',
       colNative: 'Самоназвание',
       colCode: 'Код',

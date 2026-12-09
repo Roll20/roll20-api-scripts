@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker：{name}',
     rearm: '重新布置',
   },
+  ready: {
+    body: "It's a Trap! {version} 已就緒。",
+    hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
+  },
   messages: {
     readyHint:
       '選取一個代幣並點選 {macro} 巨集（或輸入 !itsatrap trapmaker），即可將它設為陷阱。輸入 !itsatrap 開啟選單。',
@@ -317,6 +321,7 @@ export default {
     recreate: '重新建立',
     rearmAll: '重新布置並重設偵測',
     rebuild: '重建講義',
+    hideReady: '載入時隱藏',
   },
   menu: {
     page: '此頁面',
@@ -342,6 +347,7 @@ export default {
     outcomeTimeout: '等待主題結果的秒數',
     diagnostics: '問題警告',
     restartDelayed: '重新啟動後的延遲陷阱',
+    showReadyMessage: '載入時顯示就緒訊息',
   },
   settingValues: {
     theme: {
@@ -369,6 +375,10 @@ export default {
       ask: '詢問 GM',
       activate: '觸發它們',
       drop: '取消它們',
+    },
+    showReadyMessage: {
+      off: '否',
+      on: '是',
     },
   },
   help: {
@@ -552,6 +562,7 @@ export default {
         outcomeTimeout: '執行依賴主題結果的動作前，等待該結果的秒數。',
         diagnostics: '問題是以密語告知 GM，還是只記錄到日誌。',
         restartDelayed: '沙盒停止期間到期的延遲陷阱如何處理。',
+        showReadyMessage: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
       },
     },
     api: {
@@ -595,6 +606,7 @@ export default {
     languages: {
       heading: '語言',
       body: '使用 !itsatrap lang 加上此表中的代碼來變更語言。',
+      switch: '點選代碼即可切換到該語言。',
       colLanguage: '語言',
       colNative: '原文名稱',
       colCode: '代碼',

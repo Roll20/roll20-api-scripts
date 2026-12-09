@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Gillra om',
   },
+  ready: {
+    body: "It's a Trap! {version} är redo.",
+    hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+  },
   messages: {
     readyHint:
       'Markera en token och klicka på makrot {macro} (eller skriv !itsatrap trapmaker) för att göra den till en fälla. Skriv !itsatrap för menyn.',
@@ -334,6 +338,7 @@ export default {
     recreate: 'Skapa igen',
     rearmAll: 'Gillra om och återställ upptäckt',
     rebuild: 'Bygg om handouts',
+    hideReady: 'Dölj vid laddning',
   },
   menu: {
     page: 'Den här sidan',
@@ -359,6 +364,7 @@ export default {
     outcomeTimeout: 'Sekunder att vänta på temats resultat',
     diagnostics: 'Problemvarningar',
     restartDelayed: 'Fördröjda fällor efter omstart',
+    showReadyMessage: 'Visa klar-meddelandet vid laddning',
   },
   settingValues: {
     theme: {
@@ -386,6 +392,10 @@ export default {
       ask: 'Fråga SL',
       activate: 'Utlös dem',
       drop: 'Släpp dem',
+    },
+    showReadyMessage: {
+      off: 'Nej',
+      on: 'Ja',
     },
   },
   help: {
@@ -574,6 +584,8 @@ export default {
         diagnostics: 'Om problem viskas till SL eller bara loggas.',
         restartDelayed:
           'Vad som händer med fördröjda fällor som skulle ha utlösts medan sandlådan låg nere.',
+        showReadyMessage:
+          'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
       },
     },
     api: {
@@ -619,6 +631,7 @@ export default {
     languages: {
       heading: 'Språk',
       body: 'Byt språk med !itsatrap lang följt av en kod från den här tabellen.',
+      switch: 'Klicka på en kod för att byta till det språket.',
       colLanguage: 'Språk',
       colNative: 'Eget namn',
       colCode: 'Kod',

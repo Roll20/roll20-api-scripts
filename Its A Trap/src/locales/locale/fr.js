@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker : {name}',
     rearm: 'Réarmer',
   },
+  ready: {
+    body: "It's a Trap! {version} est prêt.",
+    hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
+  },
   messages: {
     readyHint:
       'Sélectionnez un jeton et cliquez sur la macro {macro} (ou tapez !itsatrap trapmaker) pour en faire un piège. Tapez !itsatrap pour le menu.',
@@ -344,6 +348,7 @@ export default {
     recreate: 'Recréer',
     rearmAll: 'Réarmer et réinitialiser la détection',
     rebuild: 'Reconstruire les documents',
+    hideReady: 'Masquer au chargement',
   },
   menu: {
     page: 'Cette page',
@@ -369,6 +374,7 @@ export default {
     outcomeTimeout: 'Secondes d’attente du résultat du thème',
     diagnostics: 'Alertes de problèmes',
     restartDelayed: 'Pièges différés après un redémarrage',
+    showReadyMessage: 'Afficher le message « prêt » au chargement',
   },
   settingValues: {
     theme: {
@@ -396,6 +402,10 @@ export default {
       ask: 'Demander au MJ',
       activate: 'Les déclencher',
       drop: 'Les abandonner',
+    },
+    showReadyMessage: {
+      off: 'Non',
+      on: 'Oui',
     },
   },
   help: {
@@ -587,6 +597,8 @@ export default {
           'Si les problèmes sont chuchotés au MJ ou seulement consignés dans le journal.',
         restartDelayed:
           'Ce que deviennent les pièges différés qui devaient se déclencher pendant l’arrêt de la sandbox.',
+        showReadyMessage:
+          "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l'API.",
       },
     },
     api: {
@@ -632,6 +644,7 @@ export default {
     languages: {
       heading: 'Langues',
       body: 'Changez de langue avec !itsatrap lang suivi d’un code de ce tableau.',
+      switch: 'Cliquez sur un code pour passer à cette langue.',
       colLanguage: 'Langue',
       colNative: 'Nom natif',
       colCode: 'Code',

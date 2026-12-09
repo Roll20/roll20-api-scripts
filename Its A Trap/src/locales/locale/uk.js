@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Перезарядити',
   },
+  ready: {
+    body: "It's a Trap! {version} готовий.",
+    hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
+  },
   messages: {
     readyHint:
       'Виберіть токен і натисніть макрос {macro} (або введіть !itsatrap trapmaker), щоб зробити його пасткою. Введіть !itsatrap, щоб відкрити меню.',
@@ -332,6 +336,7 @@ export default {
     recreate: 'Створити знову',
     rearmAll: 'Перезарядити й скинути виявлення',
     rebuild: 'Створити роздатки заново',
+    hideReady: 'Сховати під час завантаження',
   },
   menu: {
     page: 'Ця сторінка',
@@ -357,6 +362,7 @@ export default {
     outcomeTimeout: 'Секунди очікування результату теми',
     diagnostics: 'Попередження про проблеми',
     restartDelayed: 'Відкладені пастки після перезапуску',
+    showReadyMessage: 'Показувати повідомлення про готовність під час завантаження',
   },
   settingValues: {
     theme: {
@@ -384,6 +390,10 @@ export default {
       ask: 'Запитати GM',
       activate: 'Активувати їх',
       drop: 'Скасувати їх',
+    },
+    showReadyMessage: {
+      off: 'Ні',
+      on: 'Так',
     },
   },
   help: {
@@ -572,6 +582,8 @@ export default {
         diagnostics: 'Чи шепотіти про проблеми GM, чи лише записувати їх у журнал.',
         restartDelayed:
           'Що стається з відкладеними пастками, час яких настав, поки пісочниця не працювала.',
+        showReadyMessage:
+          'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Налаштування.',
       },
     },
     api: {
@@ -617,6 +629,7 @@ export default {
     languages: {
       heading: 'Мови',
       body: 'Змініть мову командою !itsatrap lang і кодом із цієї таблиці.',
+      switch: 'Натисніть код, щоб перейти на цю мову.',
       colLanguage: 'Мова',
       colNative: 'Власна назва',
       colCode: 'Код',

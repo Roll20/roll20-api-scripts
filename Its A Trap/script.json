@@ -106,6 +106,14 @@
       ],
       "default": "gm",
       "description": "Whisper problems to the GM, or only log them."
+    },
+    {
+      "name": "showReadyMessage",
+      "displayname": "Show the ready message at load",
+      "type": "checkbox",
+      "value": "true",
+      "checked": "",
+      "description": "Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts."
     }
   ],
   "dependencies": [

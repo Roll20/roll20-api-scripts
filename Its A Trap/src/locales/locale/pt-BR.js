@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Rearmar',
   },
+  ready: {
+    body: "It's a Trap! {version} está pronto.",
+    hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
+  },
   messages: {
     readyHint:
       'Selecione um token e clique na macro {macro} (ou digite !itsatrap trapmaker) para transformá-lo em armadilha. Digite !itsatrap para abrir o menu.',
@@ -339,6 +343,7 @@ export default {
     recreate: 'Recriar',
     rearmAll: 'Rearmar e redefinir detecção',
     rebuild: 'Recriar folhetos',
+    hideReady: 'Ocultar ao carregar',
   },
   menu: {
     page: 'Esta página',
@@ -364,6 +369,7 @@ export default {
     outcomeTimeout: 'Segundos de espera pelo resultado do tema',
     diagnostics: 'Avisos de problemas',
     restartDelayed: 'Armadilhas com atraso após reinício',
+    showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
   },
   settingValues: {
     theme: {
@@ -391,6 +397,10 @@ export default {
       ask: 'Perguntar ao Mestre',
       activate: 'Disparar',
       drop: 'Descartar',
+    },
+    showReadyMessage: {
+      off: 'Não',
+      on: 'Sim',
     },
   },
   help: {
@@ -583,6 +593,8 @@ export default {
         diagnostics: 'Se os problemas são sussurrados ao Mestre ou só registrados no log.',
         restartDelayed:
           'O que acontece com armadilhas com atraso que venceram enquanto o sandbox estava fora do ar.',
+        showReadyMessage:
+          'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
       },
     },
     api: {
@@ -628,6 +640,7 @@ export default {
     languages: {
       heading: 'Idiomas',
       body: 'Mude o idioma com !itsatrap lang seguido de um código desta tabela.',
+      switch: 'Clique em um código para mudar para esse idioma.',
       colLanguage: 'Idioma',
       colNative: 'Nome nativo',
       colCode: 'Código',

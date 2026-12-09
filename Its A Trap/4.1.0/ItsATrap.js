@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-09T04:47:10.217Z
+ * Built: 2026-12-09T05:36:21.203Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T04:47:10.217Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T05:36:21.203Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -141,6 +141,7 @@ const ItsaTrapMod = (() => {
     indicator: ['circle', 'ping', 'none'],
     diagnostics: ['gm', 'off'],
     restartDelayed: ['ask', 'activate', 'drop'],
+    showReadyMessage: ['off', 'on'],
   });
 
   const DEFAULT_SETTINGS = {
@@ -153,6 +154,7 @@ const ItsaTrapMod = (() => {
     outcomeTimeout: 10,
     diagnostics: 'gm',
     restartDelayed: 'ask',
+    showReadyMessage: 'off',
   };
 
   const NUMBER_SETTINGS = Object.freeze({
@@ -167,19 +169,20 @@ const ItsaTrapMod = (() => {
   // Roll20's grid size in pixels.
   const UNIT_PX = 70;
 
-  // Colour palette for chat cards and handouts.
-  const COLOR_HEADER_BG = '#1d1638';
-  const COLOR_HEADER_TEXT = '#e6dfff';
-  const COLOR_CARD_BG_TOP = '#2a1f4f';
-  const COLOR_CARD_BG_BOTTOM = '#151027';
-  const COLOR_BORDER = '#4b3a85';
-  const COLOR_TEXT = '#ece8f7';
-  const COLOR_MUTED = '#a99fc9';
+  // Colour palette for chat cards and handouts: the house dark slate shared by
+  // MidNiteShadow7's Mods, with It's a Trap!'s own purple accent and buttons.
+  const COLOR_HEADER_BG = '#1e2733';
+  const COLOR_HEADER_TEXT = '#eef3f8';
+  const COLOR_CARD_BG_TOP = '#33414f';
+  const COLOR_CARD_BG_BOTTOM = '#19212b';
+  const COLOR_BORDER = '#4f6276';
+  const COLOR_TEXT = '#e7edf3';
+  const COLOR_MUTED = '#a7b5c3';
   const COLOR_ACCENT = '#b388ff';
   const COLOR_BUTTON_BG = '#6a0dad';
   const COLOR_BUTTON_TEXT = '#ffffff';
-  const COLOR_BUTTON2_BG = '#2f2556';
-  const COLOR_BUTTON2_BORDER = '#5b4a99';
+  const COLOR_BUTTON_ALT_BG = '#26303c';
+  const COLOR_BUTTON_ALT_BORDER = '#5d7186';
   const COLOR_WARNING_BG = '#fef3c7';
   const COLOR_WARNING_BORDER = '#92400e';
   const COLOR_WARNING_TEXT = '#92400e';
@@ -461,28 +464,37 @@ const ItsaTrapMod = (() => {
 
   const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
+  // How a button sits in a line of text, and how it fills a cell of a button grid.
+  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
     `color:${COLOR_BUTTON_TEXT}`,
+    // Same width of border as the secondary button, so both are the same height.
+    `border:1px solid ${COLOR_BUTTON_BG}`,
     'padding:2px 7px',
     'border-radius:3px',
     'text-decoration:none',
     'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
+    BUTTON_INLINE_LAYOUT,
   ].join(';');
 
   const BUTTON_SECONDARY_STYLE = [
-    `background:${COLOR_BUTTON2_BG}`,
+    `background:${COLOR_BUTTON_ALT_BG}`,
     `color:${COLOR_TEXT}`,
-    `border:1px solid ${COLOR_BUTTON2_BORDER}`,
+    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
     'padding:2px 7px',
     'border-radius:3px',
     'text-decoration:none',
     'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
+    BUTTON_INLINE_LAYOUT,
   ].join(';');
+
+  // Small print at the foot of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  const GRID_STYLE = 'width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0';
 
   // Section labels use the Command Deck handout's band, so chat cards are split
   // into sections the same way as the handouts.
@@ -582,9 +594,10 @@ const ItsaTrapMod = (() => {
    * @returns {string} HTML string.
    */
   function buildCard(title, body) {
+    const icon = '';
     return [
       `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
       `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
       '</div>',
     ].join('');
@@ -611,6 +624,44 @@ const ItsaTrapMod = (() => {
    */
   function buildSecondaryButton(label, command, prefixHtml = '') {
     return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
+  }
+
+  /**
+   * Lays buttons out in a table, so they line up in columns. A last button on
+   * its own spans the whole row.
+   *
+   * @param {string[]} buttons Buttons from buildButton or buildSecondaryButton.
+   * @param {number} [columns=2] Buttons in a row.
+   * @returns {string} HTML table, or '' when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const width = Math.floor(100 / columns);
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
+      const cellWidth = span ? 100 : width;
+      const cells = row.map((button) => {
+        const block = button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT);
+        return `<td${span} style="width:${cellWidth}%;padding:2px">${block}</td>`;
+      });
+      rows.push(`<tr>${cells.join('')}</tr>`);
+    }
+    return `<table style="${GRID_STYLE}">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped here).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
   }
 
   /**
@@ -727,6 +778,10 @@ const ItsaTrapMod = (() => {
       help: "It's a Trap!-opdragte",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Stel weer',
+    },
+    ready: {
+      body: "It's a Trap! {version} is gereed.",
+      hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
     },
     messages: {
       readyHint:
@@ -1059,6 +1114,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Maak dit weer',
       rearmAll: 'Stel weer en stel opsporing terug',
       rebuild: 'Herbou uitdeelstukke',
+      hideReady: 'Versteek by laai',
     },
     menu: {
       page: 'Hierdie bladsy',
@@ -1084,6 +1140,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: "Sekondes om vir 'n tema-uitslag te wag",
       diagnostics: 'Probleemwaarskuwings',
       restartDelayed: "Vertraagde lokvalle na 'n herbegin",
+      showReadyMessage: 'Wys die gereed-boodskap by laai',
     },
     settingValues: {
       theme: {
@@ -1111,6 +1168,10 @@ const ItsaTrapMod = (() => {
         ask: 'Vra die GM',
         activate: 'Aktiveer hulle',
         drop: 'Laat hulle vaar',
+      },
+      showReadyMessage: {
+        off: 'Nee',
+        on: 'Ja',
       },
     },
     help: {
@@ -1302,6 +1363,8 @@ const ItsaTrapMod = (() => {
           diagnostics: 'Of probleme aan die GM gefluister of slegs gelog word.',
           restartDelayed:
             'Wat gebeur met vertraagde lokvalle wat moes afgaan terwyl die sandbox af was.',
+          showReadyMessage:
+            "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
         },
       },
       api: {
@@ -1347,6 +1410,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Tale',
         body: "Verander die taal met !itsatrap lang gevolg deur 'n kode uit hierdie tabel.",
+        switch: "Klik op 'n kode om na daardie taal oor te skakel.",
         colLanguage: 'Taal',
         colNative: 'Eie naam',
         colCode: 'Kode',
@@ -1372,6 +1436,10 @@ const ItsaTrapMod = (() => {
       help: "Ordres d'It's a Trap!",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Rearmar',
+    },
+    ready: {
+      body: "It's a Trap! {version} està a punt.",
+      hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
     },
     messages: {
       readyHint:
@@ -1709,6 +1777,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Tornar a crear',
       rearmAll: 'Rearmar i restablir detecció',
       rebuild: 'Reconstruir documents',
+      hideReady: 'Amaga en carregar',
     },
     menu: {
       page: 'Aquesta pàgina',
@@ -1734,6 +1803,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: "Segons d'espera per al resultat del tema",
       diagnostics: 'Avisos de problemes',
       restartDelayed: 'Trampes amb retard després d’un reinici',
+      showReadyMessage: 'Mostra el missatge de preparat en carregar',
     },
     settingValues: {
       theme: {
@@ -1761,6 +1831,10 @@ const ItsaTrapMod = (() => {
         ask: 'Preguntar al DJ',
         activate: 'Disparar-les',
         drop: 'Descartar-les',
+      },
+      showReadyMessage: {
+        off: 'No',
+        on: 'Sí',
       },
     },
     help: {
@@ -1953,6 +2027,8 @@ const ItsaTrapMod = (() => {
           diagnostics: 'Si els problemes es xiuxiuegen al DJ o només es registren.',
           restartDelayed:
             'Què passa amb les trampes amb retard que tocaven mentre el sandbox estava aturat.',
+          showReadyMessage:
+            "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
         },
       },
       api: {
@@ -1998,6 +2074,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Idiomes',
         body: "Canvia l'idioma amb !itsatrap lang seguit d'un codi d'aquesta taula.",
+        switch: 'Fes clic en un codi per canviar a aquella llengua.',
         colLanguage: 'Idioma',
         colNative: 'Nom propi',
         colCode: 'Codi',
@@ -2023,6 +2100,10 @@ const ItsaTrapMod = (() => {
       help: "It's a Trap! 指令",
       trapMaker: 'TrapMaker：{name}',
       rearm: '重新布置',
+    },
+    ready: {
+      body: "It's a Trap! {version} 已就緒。",
+      hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
     },
     messages: {
       readyHint:
@@ -2331,6 +2412,7 @@ const ItsaTrapMod = (() => {
       recreate: '重新建立',
       rearmAll: '重新布置並重設偵測',
       rebuild: '重建講義',
+      hideReady: '載入時隱藏',
     },
     menu: {
       page: '此頁面',
@@ -2356,6 +2438,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: '等待主題結果的秒數',
       diagnostics: '問題警告',
       restartDelayed: '重新啟動後的延遲陷阱',
+      showReadyMessage: '載入時顯示就緒訊息',
     },
     settingValues: {
       theme: {
@@ -2383,6 +2466,10 @@ const ItsaTrapMod = (() => {
         ask: '詢問 GM',
         activate: '觸發它們',
         drop: '取消它們',
+      },
+      showReadyMessage: {
+        off: '否',
+        on: '是',
       },
     },
     help: {
@@ -2566,6 +2653,8 @@ const ItsaTrapMod = (() => {
           outcomeTimeout: '執行依賴主題結果的動作前，等待該結果的秒數。',
           diagnostics: '問題是以密語告知 GM，還是只記錄到日誌。',
           restartDelayed: '沙盒停止期間到期的延遲陷阱如何處理。',
+          showReadyMessage:
+            '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
         },
       },
       api: {
@@ -2609,6 +2698,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: '語言',
         body: '使用 !itsatrap lang 加上此表中的代碼來變更語言。',
+        switch: '點選代碼即可切換到該語言。',
         colLanguage: '語言',
         colNative: '原文名稱',
         colCode: '代碼',
@@ -2634,6 +2724,10 @@ const ItsaTrapMod = (() => {
       help: "Příkazy It's a Trap!",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Znovu nastražit',
+    },
+    ready: {
+      body: "It's a Trap! {version} je připraven.",
+      hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
     },
     messages: {
       readyHint:
@@ -2956,6 +3050,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Vytvořit znovu',
       rearmAll: 'Znovu nastražit a resetovat objevení',
       rebuild: 'Znovu sestavit podklady',
+      hideReady: 'Skrýt při načtení',
     },
     menu: {
       page: 'Tato stránka',
@@ -2981,6 +3076,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Sekundy čekání na výsledek motivu',
       diagnostics: 'Upozornění na problémy',
       restartDelayed: 'Odložené pasti po restartu',
+      showReadyMessage: 'Zobrazit zprávu o připravenosti při načtení',
     },
     settingValues: {
       theme: {
@@ -3008,6 +3104,10 @@ const ItsaTrapMod = (() => {
         ask: 'Zeptat se GM',
         activate: 'Spustit je',
         drop: 'Zrušit je',
+      },
+      showReadyMessage: {
+        off: 'Ne',
+        on: 'Ano',
       },
     },
     help: {
@@ -3195,6 +3295,8 @@ const ItsaTrapMod = (() => {
           diagnostics: 'Zda se problémy šeptají GM, nebo jen zapisují do logu.',
           restartDelayed:
             'Co se stane s odloženými pastmi, které měly proběhnout, když byl sandbox vypnutý.',
+          showReadyMessage:
+            'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
         },
       },
       api: {
@@ -3240,6 +3342,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Jazyky',
         body: 'Jazyk změníš příkazem !itsatrap lang a kódem z této tabulky.',
+        switch: 'Kliknutím na kód přepnete na daný jazyk.',
         colLanguage: 'Jazyk',
         colNative: 'Vlastní název',
         colCode: 'Kód',
@@ -3265,6 +3368,10 @@ const ItsaTrapMod = (() => {
       help: "It's a Trap!-kommandoer",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Genaktivér',
+    },
+    ready: {
+      body: "It's a Trap! {version} er klar.",
+      hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
     },
     messages: {
       readyHint:
@@ -3594,6 +3701,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Lav den igen',
       rearmAll: 'Genaktivér og nulstil opdagelse',
       rebuild: 'Genopbyg uddelinger',
+      hideReady: 'Skjul ved indlæsning',
     },
     menu: {
       page: 'Denne side',
@@ -3619,6 +3727,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Sekunder at vente på et temaresultat',
       diagnostics: 'Problemadvarsler',
       restartDelayed: 'Forsinkede fælder efter en genstart',
+      showReadyMessage: 'Vis klar-beskeden ved indlæsning',
     },
     settingValues: {
       theme: {
@@ -3646,6 +3755,10 @@ const ItsaTrapMod = (() => {
         ask: 'Spørg GM',
         activate: 'Udløs dem',
         drop: 'Drop dem',
+      },
+      showReadyMessage: {
+        off: 'Nej',
+        on: 'Ja',
       },
     },
     help: {
@@ -3836,6 +3949,8 @@ const ItsaTrapMod = (() => {
           diagnostics: 'Om problemer hviskes til GM eller kun logges.',
           restartDelayed:
             'Hvad der sker med forsinkede fælder, der skulle udløses, mens sandboxen var nede.',
+          showReadyMessage:
+            'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
         },
       },
       api: {
@@ -3881,6 +3996,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Sprog',
         body: 'Skift sproget med !itsatrap lang efterfulgt af en kode fra denne tabel.',
+        switch: 'Klik på en kode for at skifte til det sprog.',
         colLanguage: 'Sprog',
         colNative: 'Eget navn',
         colCode: 'Kode',
@@ -3906,6 +4022,10 @@ const ItsaTrapMod = (() => {
       help: "It's a Trap! Commando's",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Opnieuw spannen',
+    },
+    ready: {
+      body: "It's a Trap! {version} is klaar.",
+      hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
     },
     messages: {
       readyHint:
@@ -4243,6 +4363,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Opnieuw maken',
       rearmAll: 'Opnieuw spannen en detectie resetten',
       rebuild: 'Handouts opnieuw opbouwen',
+      hideReady: 'Verbergen bij laden',
     },
     menu: {
       page: 'Deze pagina',
@@ -4268,6 +4389,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Seconden wachten op een themaresultaat',
       diagnostics: 'Probleemwaarschuwingen',
       restartDelayed: 'Vertraagde vallen na een herstart',
+      showReadyMessage: 'Klaar-bericht tonen bij laden',
     },
     settingValues: {
       theme: {
@@ -4295,6 +4417,10 @@ const ItsaTrapMod = (() => {
         ask: 'De GM vragen',
         activate: 'Laten afgaan',
         drop: 'Schrappen',
+      },
+      showReadyMessage: {
+        off: 'Nee',
+        on: 'Ja',
       },
     },
     help: {
@@ -4486,6 +4612,8 @@ const ItsaTrapMod = (() => {
           diagnostics: 'Of problemen naar de GM worden gefluisterd of alleen gelogd.',
           restartDelayed:
             'Wat er gebeurt met vertraagde vallen die afgingen terwijl de sandbox uit stond.',
+          showReadyMessage:
+            'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
         },
       },
       api: {
@@ -4531,6 +4659,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Talen',
         body: 'Wijzig de taal met !itsatrap lang gevolgd door een code uit deze tabel.',
+        switch: 'Klik op een code om naar die taal over te schakelen.',
         colLanguage: 'Taal',
         colNative: 'Eigen naam',
         colCode: 'Code',
@@ -4556,6 +4685,10 @@ const ItsaTrapMod = (() => {
       help: "It's a Trap! Commands",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Re-arm',
+    },
+    ready: {
+      body: "It's a Trap! {version} is ready.",
+      hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
     },
     messages: {
       readyHint:
@@ -4882,6 +5015,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Make it again',
       rearmAll: 'Re-arm and reset detection',
       rebuild: 'Rebuild handouts',
+      hideReady: 'Hide at load',
     },
     menu: {
       page: 'This page',
@@ -4907,6 +5041,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Seconds to wait for a theme result',
       diagnostics: 'Problem warnings',
       restartDelayed: 'Delayed traps after a restart',
+      showReadyMessage: 'Show the ready message at load',
     },
     settingValues: {
       theme: {
@@ -4934,6 +5069,10 @@ const ItsaTrapMod = (() => {
         ask: 'Ask the GM',
         activate: 'Set them off',
         drop: 'Drop them',
+      },
+      showReadyMessage: {
+        off: 'No',
+        on: 'Yes',
       },
     },
     help: {
@@ -5120,6 +5259,8 @@ const ItsaTrapMod = (() => {
             "Seconds to wait for a theme's result before running actions that depend on it.",
           diagnostics: 'Whether problems are whispered to the GM or only logged.',
           restartDelayed: 'What happens to delayed traps that were due while the sandbox was down.',
+          showReadyMessage:
+            'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
         },
       },
       api: {
@@ -5165,6 +5306,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Languages',
         body: 'Change the language with !itsatrap lang followed by a code from this table.',
+        switch: 'Click a code to switch to that language.',
         colLanguage: 'Language',
         colNative: 'Native name',
         colCode: 'Code',
@@ -5190,6 +5332,10 @@ const ItsaTrapMod = (() => {
       help: "It's a Trap! – komennot",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Viritä uudelleen',
+    },
+    ready: {
+      body: "It's a Trap! {version} on valmis.",
+      hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
     },
     messages: {
       readyHint:
@@ -5520,6 +5666,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Luo uudelleen',
       rearmAll: 'Viritä uudelleen ja nollaa havaitseminen',
       rebuild: 'Luo monisteet uudelleen',
+      hideReady: 'Piilota latauksessa',
     },
     menu: {
       page: 'Tämä sivu',
@@ -5545,6 +5692,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Teeman tuloksen odotusaika sekunteina',
       diagnostics: 'Ongelmavaroitukset',
       restartDelayed: 'Viivästetyt ansat uudelleenkäynnistyksen jälkeen',
+      showReadyMessage: 'Näytä valmis-viesti latauksessa',
     },
     settingValues: {
       theme: {
@@ -5572,6 +5720,10 @@ const ItsaTrapMod = (() => {
         ask: 'Kysy GM:ltä',
         activate: 'Laukaise ne',
         drop: 'Hylkää ne',
+      },
+      showReadyMessage: {
+        off: 'Ei',
+        on: 'Kyllä',
       },
     },
     help: {
@@ -5761,6 +5913,8 @@ const ItsaTrapMod = (() => {
           diagnostics: 'Kuiskataanko ongelmat GM:lle vai kirjataanko ne vain lokiin.',
           restartDelayed:
             'Mitä tapahtuu viivästetyille ansoille, joiden aika tuli sandboxin ollessa alhaalla.',
+          showReadyMessage:
+            'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
         },
       },
       api: {
@@ -5806,6 +5960,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Kielet',
         body: 'Vaihda kieli komennolla !itsatrap lang ja tämän taulukon koodilla.',
+        switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
         colLanguage: 'Kieli',
         colNative: 'Kielen oma nimi',
         colCode: 'Koodi',
@@ -5831,6 +5986,10 @@ const ItsaTrapMod = (() => {
       help: "Commandes d’It's a Trap!",
       trapMaker: 'TrapMaker : {name}',
       rearm: 'Réarmer',
+    },
+    ready: {
+      body: "It's a Trap! {version} est prêt.",
+      hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
     },
     messages: {
       readyHint:
@@ -6169,6 +6328,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Recréer',
       rearmAll: 'Réarmer et réinitialiser la détection',
       rebuild: 'Reconstruire les documents',
+      hideReady: 'Masquer au chargement',
     },
     menu: {
       page: 'Cette page',
@@ -6194,6 +6354,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Secondes d’attente du résultat du thème',
       diagnostics: 'Alertes de problèmes',
       restartDelayed: 'Pièges différés après un redémarrage',
+      showReadyMessage: 'Afficher le message « prêt » au chargement',
     },
     settingValues: {
       theme: {
@@ -6221,6 +6382,10 @@ const ItsaTrapMod = (() => {
         ask: 'Demander au MJ',
         activate: 'Les déclencher',
         drop: 'Les abandonner',
+      },
+      showReadyMessage: {
+        off: 'Non',
+        on: 'Oui',
       },
     },
     help: {
@@ -6415,6 +6580,8 @@ const ItsaTrapMod = (() => {
             'Si les problèmes sont chuchotés au MJ ou seulement consignés dans le journal.',
           restartDelayed:
             'Ce que deviennent les pièges différés qui devaient se déclencher pendant l’arrêt de la sandbox.',
+          showReadyMessage:
+            "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l'API.",
         },
       },
       api: {
@@ -6460,6 +6627,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Langues',
         body: 'Changez de langue avec !itsatrap lang suivi d’un code de ce tableau.',
+        switch: 'Cliquez sur un code pour passer à cette langue.',
         colLanguage: 'Langue',
         colNative: 'Nom natif',
         colCode: 'Code',
@@ -6485,6 +6653,10 @@ const ItsaTrapMod = (() => {
       help: "It's a Trap! – Befehle",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Neu scharf machen',
+    },
+    ready: {
+      body: "It's a Trap! {version} ist bereit.",
+      hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
     },
     messages: {
       readyHint:
@@ -6829,6 +7001,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Neu erstellen',
       rearmAll: 'Neu scharf machen und Entdeckung zurücksetzen',
       rebuild: 'Handouts neu erstellen',
+      hideReady: 'Beim Laden ausblenden',
     },
     menu: {
       page: 'Diese Seite',
@@ -6854,6 +7027,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Sekunden Wartezeit auf ein Themenergebnis',
       diagnostics: 'Problemwarnungen',
       restartDelayed: 'Verzögerte Fallen nach einem Neustart',
+      showReadyMessage: 'Bereit-Meldung beim Laden zeigen',
     },
     settingValues: {
       theme: {
@@ -6881,6 +7055,10 @@ const ItsaTrapMod = (() => {
         ask: 'Den GM fragen',
         activate: 'Auslösen',
         drop: 'Verwerfen',
+      },
+      showReadyMessage: {
+        off: 'Nein',
+        on: 'Ja',
       },
     },
     help: {
@@ -7072,6 +7250,8 @@ const ItsaTrapMod = (() => {
           diagnostics: 'Ob Probleme dem GM geflüstert oder nur protokolliert werden.',
           restartDelayed:
             'Was mit verzögerten Fallen geschieht, die fällig wurden, während die Sandbox nicht lief.',
+          showReadyMessage:
+            'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
         },
       },
       api: {
@@ -7117,6 +7297,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Sprachen',
         body: 'Ändere die Sprache mit !itsatrap lang, gefolgt von einem Code aus dieser Tabelle.',
+        switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
         colLanguage: 'Sprache',
         colNative: 'Eigenname',
         colCode: 'Code',
@@ -7142,6 +7323,10 @@ const ItsaTrapMod = (() => {
       help: "It's a Trap! – Εντολές",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Επανόπλιση',
+    },
+    ready: {
+      body: "Το It's a Trap! {version} είναι έτοιμο.",
+      hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
     },
     messages: {
       readyHint:
@@ -7479,6 +7664,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Δημιουργία ξανά',
       rearmAll: 'Επανόπλιση και επαναφορά εντοπισμού',
       rebuild: 'Αναδημιουργία εγγράφων',
+      hideReady: 'Απόκρυψη κατά τη φόρτωση',
     },
     menu: {
       page: 'Αυτή η σελίδα',
@@ -7504,6 +7690,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Δευτερόλεπτα αναμονής για αποτέλεσμα θέματος',
       diagnostics: 'Προειδοποιήσεις προβλημάτων',
       restartDelayed: 'Παγίδες με καθυστέρηση μετά από επανεκκίνηση',
+      showReadyMessage: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
     },
     settingValues: {
       theme: {
@@ -7531,6 +7718,10 @@ const ItsaTrapMod = (() => {
         ask: 'Ερώτηση στον GM',
         activate: 'Ενεργοποίησέ τες',
         drop: 'Απόρριψέ τες',
+      },
+      showReadyMessage: {
+        off: 'Όχι',
+        on: 'Ναι',
       },
     },
     help: {
@@ -7722,6 +7913,8 @@ const ItsaTrapMod = (() => {
           diagnostics: 'Αν τα προβλήματα ψιθυρίζονται στον GM ή μόνο καταγράφονται.',
           restartDelayed:
             'Τι γίνεται με τις παγίδες με καθυστέρηση που έληξαν ενώ το sandbox ήταν εκτός λειτουργίας.',
+          showReadyMessage:
+            'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
         },
       },
       api: {
@@ -7768,6 +7961,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Γλώσσες',
         body: 'Άλλαξε τη γλώσσα με !itsatrap lang ακολουθούμενο από έναν κωδικό αυτού του πίνακα.',
+        switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
         colLanguage: 'Γλώσσα',
         colNative: 'Εγγενές όνομα',
         colCode: 'Κωδικός',
@@ -7793,6 +7987,10 @@ const ItsaTrapMod = (() => {
       help: "פקודות It's a Trap!",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'דריכה מחדש',
+    },
+    ready: {
+      body: "It's a Trap! {version} מוכן.",
+      hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
     },
     messages: {
       readyHint:
@@ -8107,6 +8305,7 @@ const ItsaTrapMod = (() => {
       recreate: 'צור מחדש',
       rearmAll: 'דרוך מחדש ואפס גילוי',
       rebuild: 'בנה מחדש את דפי המידע',
+      hideReady: 'הסתר בטעינה',
     },
     menu: {
       page: 'העמוד הזה',
@@ -8132,6 +8331,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'שניות המתנה לתוצאת ערכת הנושא',
       diagnostics: 'אזהרות על בעיות',
       restartDelayed: 'מלכודות מושהות אחרי הפעלה מחדש',
+      showReadyMessage: 'הצג את הודעת המוכנות בטעינה',
     },
     settingValues: {
       theme: {
@@ -8159,6 +8359,10 @@ const ItsaTrapMod = (() => {
         ask: 'לשאול את המנחה',
         activate: 'להפעיל אותן',
         drop: 'לבטל אותן',
+      },
+      showReadyMessage: {
+        off: 'לא',
+        on: 'כן',
       },
     },
     help: {
@@ -8343,6 +8547,8 @@ const ItsaTrapMod = (() => {
           outcomeTimeout: 'שניות המתנה לתוצאה של ערכת הנושא לפני הרצת פעולות שתלויות בה.',
           diagnostics: 'האם בעיות נלחשות למנחה או רק נרשמות ביומן.',
           restartDelayed: 'מה קורה למלכודות מושהות שמועדן הגיע בזמן שה-sandbox היה מושבת.',
+          showReadyMessage:
+            'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
         },
       },
       api: {
@@ -8388,6 +8594,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'שפות',
         body: 'שנו את השפה עם !itsatrap lang ואחריו קוד מהטבלה הזו.',
+        switch: 'לחצו על קוד כדי לעבור לשפה זו.',
         colLanguage: 'שפה',
         colNative: 'שם בשפת המקור',
         colCode: 'קוד',
@@ -8413,6 +8620,10 @@ const ItsaTrapMod = (() => {
       help: "It's a Trap! parancsok",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Újraélesítés',
+    },
+    ready: {
+      body: "Az It's a Trap! {version} készen áll.",
+      hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
     },
     messages: {
       readyHint:
@@ -8746,6 +8957,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Újra létrehozás',
       rearmAll: 'Újraélesítés és észlelés visszaállítása',
       rebuild: 'Jegyzetek újraépítése',
+      hideReady: 'Elrejtés betöltéskor',
     },
     menu: {
       page: 'Ez az oldal',
@@ -8771,6 +8983,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Várakozás a téma eredményére (másodperc)',
       diagnostics: 'Hibafigyelmeztetések',
       restartDelayed: 'Késleltetett csapdák újraindítás után',
+      showReadyMessage: 'Kész üzenet megjelenítése betöltéskor',
     },
     settingValues: {
       theme: {
@@ -8798,6 +9011,10 @@ const ItsaTrapMod = (() => {
         ask: 'Kérdezd meg a KM-et',
         activate: 'Elsütés',
         drop: 'Elvetés',
+      },
+      showReadyMessage: {
+        off: 'Nem',
+        on: 'Igen',
       },
     },
     help: {
@@ -8988,6 +9205,8 @@ const ItsaTrapMod = (() => {
           diagnostics: 'A problémákat a KM-nek suttogja, vagy csak naplózza.',
           restartDelayed:
             'Mi történjen azokkal a késleltetett csapdákkal, amelyek a sandbox leállása alatt jártak volna le.',
+          showReadyMessage:
+            'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
         },
       },
       api: {
@@ -9033,6 +9252,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Nyelvek',
         body: 'A nyelvet a !itsatrap lang paranccsal és utána egy, a táblázatban szereplő kóddal módosíthatod.',
+        switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
         colLanguage: 'Nyelv',
         colNative: 'Saját nyelvű név',
         colCode: 'Kód',
@@ -9058,6 +9278,10 @@ const ItsaTrapMod = (() => {
       help: "Comandi di It's a Trap!",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Riarma',
+    },
+    ready: {
+      body: "It's a Trap! {version} è pronto.",
+      hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
     },
     messages: {
       readyHint:
@@ -9395,6 +9619,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Ricreala',
       rearmAll: 'Riarma e azzera rilevamento',
       rebuild: 'Ricrea handout',
+      hideReady: 'Nascondi al caricamento',
     },
     menu: {
       page: 'Questa pagina',
@@ -9420,6 +9645,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Secondi di attesa per il risultato del tema',
       diagnostics: 'Avvisi di problemi',
       restartDelayed: 'Trappole ritardate dopo un riavvio',
+      showReadyMessage: 'Mostra il messaggio di pronto al caricamento',
     },
     settingValues: {
       theme: {
@@ -9447,6 +9673,10 @@ const ItsaTrapMod = (() => {
         ask: 'Chiedi al GM',
         activate: 'Falle scattare',
         drop: 'Annullale',
+      },
+      showReadyMessage: {
+        off: 'No',
+        on: 'Sì',
       },
     },
     help: {
@@ -9639,6 +9869,8 @@ const ItsaTrapMod = (() => {
           diagnostics: 'Se i problemi vengono sussurrati al GM o solo registrati nel log.',
           restartDelayed:
             'Cosa succede alle trappole ritardate che dovevano scattare mentre la sandbox era ferma.',
+          showReadyMessage:
+            "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
         },
       },
       api: {
@@ -9684,6 +9916,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Lingue',
         body: 'Cambia la lingua con !itsatrap lang seguito da un codice di questa tabella.',
+        switch: 'Fai clic su un codice per passare a quella lingua.',
         colLanguage: 'Lingua',
         colNative: 'Nome nativo',
         colCode: 'Codice',
@@ -9709,6 +9942,10 @@ const ItsaTrapMod = (() => {
       help: "It's a Trap! コマンド",
       trapMaker: 'TrapMaker: {name}',
       rearm: '再設置',
+    },
+    ready: {
+      body: "It's a Trap! {version} の準備ができました。",
+      hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
     },
     messages: {
       readyHint:
@@ -10034,6 +10271,7 @@ const ItsaTrapMod = (() => {
       recreate: '作り直す',
       rearmAll: '再設置して発見をリセット',
       rebuild: 'ハンドアウトを作り直す',
+      hideReady: '読み込み時に隠す',
     },
     menu: {
       page: 'このページ',
@@ -10059,6 +10297,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'テーマの結果を待つ秒数',
       diagnostics: '問題の警告',
       restartDelayed: '再起動後の遅延罠',
+      showReadyMessage: '読み込み時に準備完了メッセージを表示',
     },
     settingValues: {
       theme: {
@@ -10086,6 +10325,10 @@ const ItsaTrapMod = (() => {
         ask: 'GM に確認',
         activate: '発動させる',
         drop: '取り消す',
+      },
+      showReadyMessage: {
+        off: 'いいえ',
+        on: 'はい',
       },
     },
     help: {
@@ -10269,6 +10512,8 @@ const ItsaTrapMod = (() => {
           outcomeTimeout: '結果に応じたアクションを実行する前に、テーマの結果を待つ秒数。',
           diagnostics: '問題を GM にささやくか、ログに記録するだけにするか。',
           restartDelayed: 'サンドボックス停止中に期限が来た遅延罠をどうするか。',
+          showReadyMessage:
+            'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
         },
       },
       api: {
@@ -10314,6 +10559,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: '言語',
         body: '言語を変えるには、!itsatrap lang の後にこの表のコードを入力してください。',
+        switch: 'コードをクリックするとその言語に切り替わります。',
         colLanguage: '言語',
         colNative: '現地語での名前',
         colCode: 'コード',
@@ -10339,6 +10585,10 @@ const ItsaTrapMod = (() => {
       help: "It's a Trap! 명령어",
       trapMaker: 'TrapMaker: {name}',
       rearm: '재장전',
+    },
+    ready: {
+      body: "It's a Trap! {version} 준비 완료.",
+      hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
     },
     messages: {
       readyHint:
@@ -10658,6 +10908,7 @@ const ItsaTrapMod = (() => {
       recreate: '다시 만들기',
       rearmAll: '재장전 및 발견 초기화',
       rebuild: '핸드아웃 다시 만들기',
+      hideReady: '불러올 때 숨기기',
     },
     menu: {
       page: '이 페이지',
@@ -10683,6 +10934,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: '테마 결과를 기다릴 시간(초)',
       diagnostics: '문제 경고',
       restartDelayed: '재시작 후 지연된 함정',
+      showReadyMessage: '불러올 때 준비 메시지 표시',
     },
     settingValues: {
       theme: {
@@ -10710,6 +10962,10 @@ const ItsaTrapMod = (() => {
         ask: 'GM에게 묻기',
         activate: '발동시키기',
         drop: '취소하기',
+      },
+      showReadyMessage: {
+        off: '아니요',
+        on: '예',
       },
     },
     help: {
@@ -10894,6 +11150,8 @@ const ItsaTrapMod = (() => {
           outcomeTimeout: '결과에 따른 동작을 실행하기 전에 테마 결과를 기다릴 시간(초).',
           diagnostics: '문제를 GM에게 귓속말할지 로그에만 남길지.',
           restartDelayed: '샌드박스가 멈춘 동안 기한이 된 지연된 함정의 처리 방법.',
+          showReadyMessage:
+            'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
         },
       },
       api: {
@@ -10939,6 +11197,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: '언어',
         body: '!itsatrap lang 뒤에 이 표의 코드를 입력해 언어를 바꾸세요.',
+        switch: '코드를 클릭하면 그 언어로 바뀝니다.',
         colLanguage: '언어',
         colNative: '현지 이름',
         colCode: '코드',
@@ -10964,6 +11223,10 @@ const ItsaTrapMod = (() => {
       help: "It's a Trap! – polecenia",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Uzbrój ponownie',
+    },
+    ready: {
+      body: "It's a Trap! {version} jest gotowy.",
+      hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
     },
     messages: {
       readyHint:
@@ -11294,6 +11557,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Odtwórz',
       rearmAll: 'Uzbrój ponownie i resetuj wykrycie',
       rebuild: 'Odbuduj notatki',
+      hideReady: 'Ukryj przy wczytaniu',
     },
     menu: {
       page: 'Ta strona',
@@ -11319,6 +11583,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Sekundy oczekiwania na wynik motywu',
       diagnostics: 'Ostrzeżenia o problemach',
       restartDelayed: 'Opóźnione pułapki po restarcie',
+      showReadyMessage: 'Pokazuj komunikat gotowości przy wczytaniu',
     },
     settingValues: {
       theme: {
@@ -11346,6 +11611,10 @@ const ItsaTrapMod = (() => {
         ask: 'Zapytaj GM',
         activate: 'Uruchom je',
         drop: 'Porzuć je',
+      },
+      showReadyMessage: {
+        off: 'Nie',
+        on: 'Tak',
       },
     },
     help: {
@@ -11537,6 +11806,8 @@ const ItsaTrapMod = (() => {
           diagnostics: 'Czy problemy są szeptane do GM, czy tylko zapisywane w logu.',
           restartDelayed:
             'Co dzieje się z opóźnionymi pułapkami, których czas minął, gdy sandbox nie działał.',
+          showReadyMessage:
+            'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
         },
       },
       api: {
@@ -11582,6 +11853,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Języki',
         body: 'Zmień język poleceniem !itsatrap lang z kodem z tej tabeli.',
+        switch: 'Kliknij kod, aby przełączyć na ten język.',
         colLanguage: 'Język',
         colNative: 'Nazwa rodzima',
         colCode: 'Kod',
@@ -11607,6 +11879,10 @@ const ItsaTrapMod = (() => {
       help: "Comandos do It's a Trap!",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Rearmar',
+    },
+    ready: {
+      body: "O It's a Trap! {version} está pronto.",
+      hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
     },
     messages: {
       readyHint:
@@ -11944,6 +12220,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Criar de novo',
       rearmAll: 'Rearmar e repor deteção',
       rebuild: 'Reconstruir folhetos',
+      hideReady: 'Ocultar ao carregar',
     },
     menu: {
       page: 'Esta página',
@@ -11969,6 +12246,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Segundos a aguardar o resultado do tema',
       diagnostics: 'Avisos de problemas',
       restartDelayed: 'Armadilhas com atraso após um reinício',
+      showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
     },
     settingValues: {
       theme: {
@@ -11996,6 +12274,10 @@ const ItsaTrapMod = (() => {
         ask: 'Perguntar ao GM',
         activate: 'Dispará-las',
         drop: 'Descartá-las',
+      },
+      showReadyMessage: {
+        off: 'Não',
+        on: 'Sim',
       },
     },
     help: {
@@ -12189,6 +12471,8 @@ const ItsaTrapMod = (() => {
           diagnostics: 'Se os problemas são sussurrados ao GM ou apenas registados.',
           restartDelayed:
             'O que acontece às armadilhas com atraso cujo prazo passou enquanto a sandbox estava em baixo.',
+          showReadyMessage:
+            'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
         },
       },
       api: {
@@ -12234,6 +12518,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Idiomas',
         body: 'Mude o idioma com !itsatrap lang seguido de um código desta tabela.',
+        switch: 'Clique num código para mudar para esse idioma.',
         colLanguage: 'Idioma',
         colNative: 'Nome nativo',
         colCode: 'Código',
@@ -12259,6 +12544,10 @@ const ItsaTrapMod = (() => {
       help: "Comandos do It's a Trap!",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Rearmar',
+    },
+    ready: {
+      body: "It's a Trap! {version} está pronto.",
+      hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
     },
     messages: {
       readyHint:
@@ -12596,6 +12885,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Recriar',
       rearmAll: 'Rearmar e redefinir detecção',
       rebuild: 'Recriar folhetos',
+      hideReady: 'Ocultar ao carregar',
     },
     menu: {
       page: 'Esta página',
@@ -12621,6 +12911,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Segundos de espera pelo resultado do tema',
       diagnostics: 'Avisos de problemas',
       restartDelayed: 'Armadilhas com atraso após reinício',
+      showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
     },
     settingValues: {
       theme: {
@@ -12648,6 +12939,10 @@ const ItsaTrapMod = (() => {
         ask: 'Perguntar ao Mestre',
         activate: 'Disparar',
         drop: 'Descartar',
+      },
+      showReadyMessage: {
+        off: 'Não',
+        on: 'Sim',
       },
     },
     help: {
@@ -12841,6 +13136,8 @@ const ItsaTrapMod = (() => {
           diagnostics: 'Se os problemas são sussurrados ao Mestre ou só registrados no log.',
           restartDelayed:
             'O que acontece com armadilhas com atraso que venceram enquanto o sandbox estava fora do ar.',
+          showReadyMessage:
+            'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
         },
       },
       api: {
@@ -12886,6 +13183,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Idiomas',
         body: 'Mude o idioma com !itsatrap lang seguido de um código desta tabela.',
+        switch: 'Clique em um código para mudar para esse idioma.',
         colLanguage: 'Idioma',
         colNative: 'Nome nativo',
         colCode: 'Código',
@@ -12911,6 +13209,10 @@ const ItsaTrapMod = (() => {
       help: "Команды It's a Trap!",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Перезарядка',
+    },
+    ready: {
+      body: "It's a Trap! {version} готов к работе.",
+      hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
     },
     messages: {
       readyHint:
@@ -13240,6 +13542,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Создать заново',
       rearmAll: 'Перезарядить и сбросить обнаружение',
       rebuild: 'Пересоздать раздатки',
+      hideReady: 'Скрыть при загрузке',
     },
     menu: {
       page: 'Эта страница',
@@ -13265,6 +13568,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Секунд ожидания результата темы',
       diagnostics: 'Предупреждения о проблемах',
       restartDelayed: 'Отложенные ловушки после перезапуска',
+      showReadyMessage: 'Показывать сообщение о готовности при загрузке',
     },
     settingValues: {
       theme: {
@@ -13292,6 +13596,10 @@ const ItsaTrapMod = (() => {
         ask: 'Спросить ГМ',
         activate: 'Привести в действие',
         drop: 'Отменить',
+      },
+      showReadyMessage: {
+        off: 'Нет',
+        on: 'Да',
       },
     },
     help: {
@@ -13482,6 +13790,8 @@ const ItsaTrapMod = (() => {
           diagnostics: 'Шептать ли о проблемах ГМ или только записывать в журнал.',
           restartDelayed:
             'Что происходит с отложенными ловушками, время которых пришло, пока песочница не работала.',
+          showReadyMessage:
+            'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
         },
       },
       api: {
@@ -13527,6 +13837,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Языки',
         body: 'Смените язык командой !itsatrap lang с кодом из этой таблицы.',
+        switch: 'Нажмите на код, чтобы переключиться на этот язык.',
         colLanguage: 'Язык',
         colNative: 'Самоназвание',
         colCode: 'Код',
@@ -13552,6 +13863,10 @@ const ItsaTrapMod = (() => {
       help: "It's a Trap!: comandos",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Rearmar',
+    },
+    ready: {
+      body: "It's a Trap! {version} está listo.",
+      hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
     },
     messages: {
       readyHint:
@@ -13885,6 +14200,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Volver a crear',
       rearmAll: 'Rearmar y restablecer detección',
       rebuild: 'Regenerar documentos',
+      hideReady: 'Ocultar al cargar',
     },
     menu: {
       page: 'Esta página',
@@ -13910,6 +14226,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Segundos de espera para el resultado del tema',
       diagnostics: 'Avisos de problemas',
       restartDelayed: 'Trampas retardadas tras un reinicio',
+      showReadyMessage: 'Mostrar el mensaje de listo al cargar',
     },
     settingValues: {
       theme: {
@@ -13937,6 +14254,10 @@ const ItsaTrapMod = (() => {
         ask: 'Preguntar al GM',
         activate: 'Hacerlas saltar',
         drop: 'Descartarlas',
+      },
+      showReadyMessage: {
+        off: 'No',
+        on: 'Sí',
       },
     },
     help: {
@@ -14128,6 +14449,8 @@ const ItsaTrapMod = (() => {
           diagnostics: 'Si los problemas se susurran al GM o solo se registran.',
           restartDelayed:
             'Qué pasa con las trampas retardadas que debían saltar mientras el sandbox estaba caído.',
+          showReadyMessage:
+            'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
         },
       },
       api: {
@@ -14173,6 +14496,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Idiomas',
         body: 'Cambia el idioma con !itsatrap lang seguido de un código de esta tabla.',
+        switch: 'Haz clic en un código para cambiar a ese idioma.',
         colLanguage: 'Idioma',
         colNative: 'Nombre nativo',
         colCode: 'Código',
@@ -14198,6 +14522,10 @@ const ItsaTrapMod = (() => {
       help: "Kommandon för It's a Trap!",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Gillra om',
+    },
+    ready: {
+      body: "It's a Trap! {version} är redo.",
+      hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
     },
     messages: {
       readyHint:
@@ -14524,6 +14852,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Skapa igen',
       rearmAll: 'Gillra om och återställ upptäckt',
       rebuild: 'Bygg om handouts',
+      hideReady: 'Dölj vid laddning',
     },
     menu: {
       page: 'Den här sidan',
@@ -14549,6 +14878,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Sekunder att vänta på temats resultat',
       diagnostics: 'Problemvarningar',
       restartDelayed: 'Fördröjda fällor efter omstart',
+      showReadyMessage: 'Visa klar-meddelandet vid laddning',
     },
     settingValues: {
       theme: {
@@ -14576,6 +14906,10 @@ const ItsaTrapMod = (() => {
         ask: 'Fråga SL',
         activate: 'Utlös dem',
         drop: 'Släpp dem',
+      },
+      showReadyMessage: {
+        off: 'Nej',
+        on: 'Ja',
       },
     },
     help: {
@@ -14764,6 +15098,8 @@ const ItsaTrapMod = (() => {
           diagnostics: 'Om problem viskas till SL eller bara loggas.',
           restartDelayed:
             'Vad som händer med fördröjda fällor som skulle ha utlösts medan sandlådan låg nere.',
+          showReadyMessage:
+            'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
         },
       },
       api: {
@@ -14809,6 +15145,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Språk',
         body: 'Byt språk med !itsatrap lang följt av en kod från den här tabellen.',
+        switch: 'Klicka på en kod för att byta till det språket.',
         colLanguage: 'Språk',
         colNative: 'Eget namn',
         colCode: 'Kod',
@@ -14834,6 +15171,10 @@ const ItsaTrapMod = (() => {
       help: "It's a Trap! Komutları",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Yeniden kur',
+    },
+    ready: {
+      body: "It's a Trap! {version} hazır.",
+      hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
     },
     messages: {
       readyHint:
@@ -15161,6 +15502,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Yeniden oluştur',
       rearmAll: 'Yeniden kur ve fark edilmeyi sıfırla',
       rebuild: 'El notlarını yeniden oluştur',
+      hideReady: 'Yüklemede gizle',
     },
     menu: {
       page: 'Bu sayfa',
@@ -15186,6 +15528,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Tema sonucu için beklenecek saniye',
       diagnostics: 'Sorun uyarıları',
       restartDelayed: 'Yeniden başlatma sonrası gecikmeli tuzaklar',
+      showReadyMessage: 'Yüklemede hazır mesajını göster',
     },
     settingValues: {
       theme: {
@@ -15213,6 +15556,10 @@ const ItsaTrapMod = (() => {
         ask: "GM'ye sor",
         activate: 'Tetikle',
         drop: 'İptal et',
+      },
+      showReadyMessage: {
+        off: 'Hayır',
+        on: 'Evet',
       },
     },
     help: {
@@ -15402,6 +15749,8 @@ const ItsaTrapMod = (() => {
             'Temanın sonucuna bağlı eylemler çalıştırılmadan önce bu sonucun bekleneceği saniye.',
           diagnostics: "Sorunların GM'ye fısıldanması ya da yalnızca günlüğe yazılması.",
           restartDelayed: 'Sandbox kapalıyken zamanı gelen gecikmeli tuzaklara ne olacağı.',
+          showReadyMessage:
+            "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
         },
       },
       api: {
@@ -15447,6 +15796,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Diller',
         body: 'Dili !itsatrap lang ve ardından bu tablodaki bir kodla değiştirin.',
+        switch: 'O dile geçmek için bir koda tıklayın.',
         colLanguage: 'Dil',
         colNative: 'Yerel ad',
         colCode: 'Kod',
@@ -15472,6 +15822,10 @@ const ItsaTrapMod = (() => {
       help: "Команди It's a Trap!",
       trapMaker: 'TrapMaker: {name}',
       rearm: 'Перезарядити',
+    },
+    ready: {
+      body: "It's a Trap! {version} готовий.",
+      hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
     },
     messages: {
       readyHint:
@@ -15796,6 +16150,7 @@ const ItsaTrapMod = (() => {
       recreate: 'Створити знову',
       rearmAll: 'Перезарядити й скинути виявлення',
       rebuild: 'Створити роздатки заново',
+      hideReady: 'Сховати під час завантаження',
     },
     menu: {
       page: 'Ця сторінка',
@@ -15821,6 +16176,7 @@ const ItsaTrapMod = (() => {
       outcomeTimeout: 'Секунди очікування результату теми',
       diagnostics: 'Попередження про проблеми',
       restartDelayed: 'Відкладені пастки після перезапуску',
+      showReadyMessage: 'Показувати повідомлення про готовність під час завантаження',
     },
     settingValues: {
       theme: {
@@ -15848,6 +16204,10 @@ const ItsaTrapMod = (() => {
         ask: 'Запитати GM',
         activate: 'Активувати їх',
         drop: 'Скасувати їх',
+      },
+      showReadyMessage: {
+        off: 'Ні',
+        on: 'Так',
       },
     },
     help: {
@@ -16039,6 +16399,8 @@ const ItsaTrapMod = (() => {
           diagnostics: 'Чи шепотіти про проблеми GM, чи лише записувати їх у журнал.',
           restartDelayed:
             'Що стається з відкладеними пастками, час яких настав, поки пісочниця не працювала.',
+          showReadyMessage:
+            'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Налаштування.',
         },
       },
       api: {
@@ -16084,6 +16446,7 @@ const ItsaTrapMod = (() => {
       languages: {
         heading: 'Мови',
         body: 'Змініть мову командою !itsatrap lang і кодом із цієї таблиці.',
+        switch: 'Натисніть код, щоб перейти на цю мову.',
         colLanguage: 'Мова',
         colNative: 'Власна назва',
         colCode: 'Код',
@@ -16592,6 +16955,24 @@ const ItsaTrapMod = (() => {
   }
 
   /**
+   * Reads an on/off value. One-Click sends a ticked checkbox as "true" and an
+   * unticked one as an empty string.
+   *
+   * @param {*} raw Value.
+   * @returns {'on'|'off'|undefined} The value, or undefined when it is neither.
+   */
+  function onOff(raw) {
+    const text = toText(raw).toLowerCase();
+    if (raw === true || ['on', 'true', 'yes', '1'].includes(text)) {
+      return 'on';
+    }
+    if (raw === false || ['', 'off', 'false', 'no', '0'].includes(text)) {
+      return 'off';
+    }
+    return undefined;
+  }
+
+  /**
    * Checks one setting value.
    *
    * @param {string} key Setting name.
@@ -16604,6 +16985,9 @@ const ItsaTrapMod = (() => {
     }
     if (key === 'language') {
       return getLocale(raw);
+    }
+    if (key === 'showReadyMessage') {
+      return onOff(raw);
     }
     if (SETTING_CHOICES[key]) {
       const text = toText(raw).toLowerCase();
@@ -25169,8 +25553,8 @@ const ItsaTrapMod = (() => {
     code: 'font-family:monospace;color:#d9c2ff;',
     link: `color:${COLOR_ACCENT};`,
     footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:${COLOR_BUTTON2_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON2_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
+    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
     section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
   };
@@ -25244,6 +25628,34 @@ const ItsaTrapMod = (() => {
   }
 
   /**
+   * Builds a handout's header: the Mod's icon (when there is one), its name and
+   * a subtitle.
+   *
+   * @param {string} subtitle Subtitle HTML (trusted).
+   * @returns {string} HTML string.
+   */
+  function handoutHeader(subtitle) {
+    const icon = '';
+    return `<div style="${STYLE.header}">${icon}<h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1><p style="${STYLE.subtitle}">${subtitle}</p></div>`;
+  }
+
+  /**
+   * Builds the first cell of a Languages table row: the flag and code as a
+   * button that switches the Mod to that language. The language in use is a
+   * primary button; the others are secondary ones.
+   *
+   * @param {object} locale Locale metadata.
+   * @param {string} current Locale code in use.
+   * @returns {string} HTML anchor.
+   */
+  function buildLocaleButton(locale, current) {
+    const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+    const command = `${COMMAND} lang ${locale.code}`;
+    const label = escapeHtml(locale.code);
+    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${label}</a>`;
+  }
+
+  /**
    * Builds the Help handout HTML.
    *
    * @param {string} locale Locale code.
@@ -25292,17 +25704,20 @@ const ItsaTrapMod = (() => {
       'PAGE_ID',
     ].map((k) => [code(k), escapeHtml(t(`handout.keywords.rows.${k}`, lang))]);
     const locales = LOCALE_DEFINITIONS.map((def) => [
+      buildLocaleButton(def, lang),
       escapeHtml(def.name),
       escapeHtml(def.nativeName || def.name),
-      `${buildLocaleFlag(def)}${code(def.code)}`,
     ]);
+    const languageColumns = [
+      t('handout.languages.colCode', lang),
+      t('handout.languages.colLanguage', lang),
+      t('handout.languages.colNative', lang),
+    ];
+    const languages = `${p('languages.body')}${p('languages.switch')}${table(languageColumns, locales)}`;
     const { original, jumpgate, maintainer } = AUTHOR_LINKS;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
+    ${handoutHeader(`${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}`)}
     ${sections}
     ${section('keywords', `${p('keywords.intro')}${table([t('handout.keywords.colKeyword', lang), t('handout.keywords.colDesc', lang)], keywords)}`)}
     ${section('commands', `${p('commands.intro')}${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
@@ -25310,7 +25725,7 @@ const ItsaTrapMod = (() => {
     ${section('api', `${p('api.intro')}${table([t('handout.api.colFunction', lang), t('handout.api.colDesc', lang)], api)}${list(raw('api.events'))}`)}
     ${section('upgrading', list(raw('upgrading.points')))}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `${p('languages.body')}${table([t('handout.languages.colLanguage', lang), t('handout.languages.colNative', lang), t('handout.languages.colCode', lang)], locales)}`)}
+    ${section('languages', languages)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.marketplace, 'Marketplace')}</p>
@@ -25340,10 +25755,7 @@ const ItsaTrapMod = (() => {
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${DECK_TITLE} • v${SCRIPT_VERSION}</p>
-    </div>
+    ${handoutHeader(`${DECK_TITLE} • v${SCRIPT_VERSION}`)}
     ${group('deck.menuTitle', 'deck.menuDesc', [btn('menu', ''), btn('traps', 'traps', true), btn('checkPage', 'check', true), btn('pending', 'pending', true), btn('settings', 'settings', true), btn('help', 'help', true)])}
     ${group('deck.selectedTitle', 'deck.selectedDesc', [btn('trapMaker', 'trapmaker'), btn('activate', 'activate'), btn('rearm', 'rearm'), btn('rearmAll', 'rearm --detection', true), btn('resetDetection', 'reset', true)])}
     ${group('deck.toolsTitle', 'deck.toolsDesc', [btn('rebuild', 'journal rebuild', true)])}
@@ -27387,6 +27799,103 @@ const ItsaTrapMod = (() => {
     }
   }
 
+  // The welcome card (first install, upgrade from 3.x) and the ready card (each
+  // sandbox start, when the GM turns on "Show the ready message at load"). House
+  // pattern shared by MidNiteShadow7's Mods: off by default; Menu, Help,
+  // Settings and Hide-at-load buttons.
+
+  /**
+   * Returns a button that opens the Help handout, or runs `help` when the
+   * handout is missing.
+   *
+   * @param {string} lang Locale code.
+   * @returns {string} HTML anchor.
+   */
+  function helpButton(lang) {
+    const handout = findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME })[0];
+    const target = handout ? `http://journal.roll20.net/handout/${handout.id}` : `${COMMAND} help`;
+    return buildSecondaryButton(t('buttons.help', lang), target);
+  }
+
+  /**
+   * Builds the ready card's body.
+   *
+   * @param {string} lang Locale code.
+   * @returns {string} HTML.
+   */
+  function buildReadyBody(lang) {
+    const grid = buildButtonGrid(
+      [
+        buildButton(t('buttons.menu', lang), COMMAND),
+        helpButton(lang),
+        buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} settings`),
+        buildSecondaryButton(
+          t('buttons.hideReady', lang),
+          `${COMMAND} set-setting showReadyMessage off`
+        ),
+      ],
+      2
+    );
+    const body = escapeHtml(t('ready.body', lang, { version: SCRIPT_VERSION }));
+    return `<div>${body}</div>${grid}`;
+  }
+
+  /**
+   * Builds the welcome card's body.
+   *
+   * @param {string} lang Locale code.
+   * @param {object} start What happened at start.
+   * @param {boolean} start.upgraded The game was upgraded from 3.x.
+   * @returns {string} HTML.
+   */
+  function buildWelcomeBody(lang, { upgraded }) {
+    const lines = [t('messages.readyHint', lang, { macro: MACRO_NAME })];
+    if (getSettings().theme === 'auto') {
+      lines.push(t('messages.chooseTheme', lang));
+    }
+    if (upgraded) {
+      lines.push(t('messages.upgraded', lang, { version: SCRIPT_VERSION }));
+    }
+    const grid = buildButtonGrid(
+      [
+        buildButton(t('buttons.menu', lang), COMMAND),
+        buildButton(t('buttons.trapMaker', lang), `${COMMAND} trapmaker`),
+        helpButton(lang),
+        buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} settings`),
+      ],
+      2
+    );
+    const hint = t('ready.hint', lang, { setting: t('settings.showReadyMessage', lang) });
+    return `${lines.map((l) => `<div>${l}</div>`).join('')}${grid}${buildNote(hint)}`;
+  }
+
+  /**
+   * Whispers the GM the welcome card on first install, after an upgrade or when
+   * the 3.x macro was replaced; otherwise the ready card when the setting is on.
+   * Call once from the ready handler, after the handouts are made (so the Help
+   * button can open the Help handout).
+   *
+   * @param {object} start What happened at start.
+   * @param {boolean} start.fresh A new game.
+   * @param {boolean} start.upgraded The game was upgraded from 3.x.
+   * @param {boolean} start.hadOldMacro The 3.x macro was replaced.
+   * @returns {'welcome'|'ready'|''} Which card was sent.
+   */
+  function sendStartMessage({ fresh, upgraded, hadOldMacro }) {
+    const lang = getLang();
+    const s = getState$5();
+    if (fresh || upgraded || hadOldMacro || !s.notices.installed) {
+      s.notices.installed = true;
+      whisper(null, t('titles.ready', lang), buildWelcomeBody(lang, { upgraded }));
+      return 'welcome';
+    }
+    if (getSettings().showReadyMessage === 'on') {
+      whisper(null, SCRIPT_NAME, buildReadyBody(lang));
+      return 'ready';
+    }
+    return '';
+  }
+
   // It's a Trap!: start-up, event wiring and the public objects. Trap themes
   // written for 3.x extend TrapTheme or D20TrapTheme and call ItsATrap, so every
   // name 3.x published is published again.
@@ -27499,16 +28008,7 @@ const ItsaTrapMod = (() => {
     if (missing.length) {
       whisperWarning(null, t('messages.missingDependencies', lang, { mods: missing.join(', ') }));
     }
-    if (fresh || upgraded || hadOldMacro) {
-      const lines = [t('messages.readyHint', lang, { macro: MACRO_NAME })];
-      if (getSettings().theme === 'auto') {
-        lines.push(t('messages.chooseTheme', lang));
-      }
-      if (upgraded) {
-        lines.push(t('messages.upgraded', lang, { version: SCRIPT_VERSION }));
-      }
-      whisper(null, t('titles.ready', lang), lines.map((l) => `<div>${l}</div>`).join(''));
-    }
+    sendStartMessage({ fresh, upgraded, hadOldMacro });
     if (found.some((p) => p.overdue) && Object.keys(getState$5().pending).length) {
       showPending(null);
     }

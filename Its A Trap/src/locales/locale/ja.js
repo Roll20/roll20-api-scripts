@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: '再設置',
   },
+  ready: {
+    body: "It's a Trap! {version} の準備ができました。",
+    hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
+  },
   messages: {
     readyHint:
       'トークンを選択して {macro} マクロをクリックする（または !itsatrap trapmaker と入力する）と罠になります。メニューは !itsatrap と入力してください。',
@@ -332,6 +336,7 @@ export default {
     recreate: '作り直す',
     rearmAll: '再設置して発見をリセット',
     rebuild: 'ハンドアウトを作り直す',
+    hideReady: '読み込み時に隠す',
   },
   menu: {
     page: 'このページ',
@@ -357,6 +362,7 @@ export default {
     outcomeTimeout: 'テーマの結果を待つ秒数',
     diagnostics: '問題の警告',
     restartDelayed: '再起動後の遅延罠',
+    showReadyMessage: '読み込み時に準備完了メッセージを表示',
   },
   settingValues: {
     theme: {
@@ -384,6 +390,10 @@ export default {
       ask: 'GM に確認',
       activate: '発動させる',
       drop: '取り消す',
+    },
+    showReadyMessage: {
+      off: 'いいえ',
+      on: 'はい',
     },
   },
   help: {
@@ -567,6 +577,8 @@ export default {
         outcomeTimeout: '結果に応じたアクションを実行する前に、テーマの結果を待つ秒数。',
         diagnostics: '問題を GM にささやくか、ログに記録するだけにするか。',
         restartDelayed: 'サンドボックス停止中に期限が来た遅延罠をどうするか。',
+        showReadyMessage:
+          'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
       },
     },
     api: {
@@ -612,6 +624,7 @@ export default {
     languages: {
       heading: '言語',
       body: '言語を変えるには、!itsatrap lang の後にこの表のコードを入力してください。',
+      switch: 'コードをクリックするとその言語に切り替わります。',
       colLanguage: '言語',
       colNative: '現地語での名前',
       colCode: 'コード',

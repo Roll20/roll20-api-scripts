@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Neu scharf machen',
   },
+  ready: {
+    body: "It's a Trap! {version} ist bereit.",
+    hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
+  },
   messages: {
     readyHint:
       'Wähle einen Token aus und klicke auf das Makro {macro} (oder tippe !itsatrap trapmaker), um ihn zur Falle zu machen. Tippe !itsatrap für das Menü.',
@@ -350,6 +354,7 @@ export default {
     recreate: 'Neu erstellen',
     rearmAll: 'Neu scharf machen und Entdeckung zurücksetzen',
     rebuild: 'Handouts neu erstellen',
+    hideReady: 'Beim Laden ausblenden',
   },
   menu: {
     page: 'Diese Seite',
@@ -375,6 +380,7 @@ export default {
     outcomeTimeout: 'Sekunden Wartezeit auf ein Themenergebnis',
     diagnostics: 'Problemwarnungen',
     restartDelayed: 'Verzögerte Fallen nach einem Neustart',
+    showReadyMessage: 'Bereit-Meldung beim Laden zeigen',
   },
   settingValues: {
     theme: {
@@ -402,6 +408,10 @@ export default {
       ask: 'Den GM fragen',
       activate: 'Auslösen',
       drop: 'Verwerfen',
+    },
+    showReadyMessage: {
+      off: 'Nein',
+      on: 'Ja',
     },
   },
   help: {
@@ -593,6 +603,8 @@ export default {
         diagnostics: 'Ob Probleme dem GM geflüstert oder nur protokolliert werden.',
         restartDelayed:
           'Was mit verzögerten Fallen geschieht, die fällig wurden, während die Sandbox nicht lief.',
+        showReadyMessage:
+          'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
       },
     },
     api: {
@@ -638,6 +650,7 @@ export default {
     languages: {
       heading: 'Sprachen',
       body: 'Ändere die Sprache mit !itsatrap lang, gefolgt von einem Code aus dieser Tabelle.',
+      switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
       colLanguage: 'Sprache',
       colNative: 'Eigenname',
       colCode: 'Code',

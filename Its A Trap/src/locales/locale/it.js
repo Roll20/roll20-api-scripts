@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Riarma',
   },
+  ready: {
+    body: "It's a Trap! {version} è pronto.",
+    hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+  },
   messages: {
     readyHint:
       'Seleziona un token e clicca la macro {macro} (o scrivi !itsatrap trapmaker) per trasformarlo in una trappola. Scrivi !itsatrap per il menu.',
@@ -343,6 +347,7 @@ export default {
     recreate: 'Ricreala',
     rearmAll: 'Riarma e azzera rilevamento',
     rebuild: 'Ricrea handout',
+    hideReady: 'Nascondi al caricamento',
   },
   menu: {
     page: 'Questa pagina',
@@ -368,6 +373,7 @@ export default {
     outcomeTimeout: 'Secondi di attesa per il risultato del tema',
     diagnostics: 'Avvisi di problemi',
     restartDelayed: 'Trappole ritardate dopo un riavvio',
+    showReadyMessage: 'Mostra il messaggio di pronto al caricamento',
   },
   settingValues: {
     theme: {
@@ -395,6 +401,10 @@ export default {
       ask: 'Chiedi al GM',
       activate: 'Falle scattare',
       drop: 'Annullale',
+    },
+    showReadyMessage: {
+      off: 'No',
+      on: 'Sì',
     },
   },
   help: {
@@ -585,6 +595,8 @@ export default {
         diagnostics: 'Se i problemi vengono sussurrati al GM o solo registrati nel log.',
         restartDelayed:
           'Cosa succede alle trappole ritardate che dovevano scattare mentre la sandbox era ferma.',
+        showReadyMessage:
+          "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
       },
     },
     api: {
@@ -630,6 +642,7 @@ export default {
     languages: {
       heading: 'Lingue',
       body: 'Cambia la lingua con !itsatrap lang seguito da un codice di questa tabella.',
+      switch: 'Fai clic su un codice per passare a quella lingua.',
       colLanguage: 'Lingua',
       colNative: 'Nome nativo',
       colCode: 'Codice',

@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Rearmar',
   },
+  ready: {
+    body: "It's a Trap! {version} està a punt.",
+    hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
+  },
   messages: {
     readyHint:
       'Selecciona una fitxa i fes clic a la macro {macro} (o escriu !itsatrap trapmaker) per convertir-la en una trampa. Escriu !itsatrap per obrir el menú.',
@@ -345,6 +349,7 @@ export default {
     recreate: 'Tornar a crear',
     rearmAll: 'Rearmar i restablir detecció',
     rebuild: 'Reconstruir documents',
+    hideReady: 'Amaga en carregar',
   },
   menu: {
     page: 'Aquesta pàgina',
@@ -370,6 +375,7 @@ export default {
     outcomeTimeout: "Segons d'espera per al resultat del tema",
     diagnostics: 'Avisos de problemes',
     restartDelayed: 'Trampes amb retard després d’un reinici',
+    showReadyMessage: 'Mostra el missatge de preparat en carregar',
   },
   settingValues: {
     theme: {
@@ -397,6 +403,10 @@ export default {
       ask: 'Preguntar al DJ',
       activate: 'Disparar-les',
       drop: 'Descartar-les',
+    },
+    showReadyMessage: {
+      off: 'No',
+      on: 'Sí',
     },
   },
   help: {
@@ -589,6 +599,8 @@ export default {
         diagnostics: 'Si els problemes es xiuxiuegen al DJ o només es registren.',
         restartDelayed:
           'Què passa amb les trampes amb retard que tocaven mentre el sandbox estava aturat.',
+        showReadyMessage:
+          "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
       },
     },
     api: {
@@ -634,6 +646,7 @@ export default {
     languages: {
       heading: 'Idiomes',
       body: "Canvia l'idioma amb !itsatrap lang seguit d'un codi d'aquesta taula.",
+      switch: 'Fes clic en un codi per canviar a aquella llengua.',
       colLanguage: 'Idioma',
       colNative: 'Nom propi',
       colCode: 'Codi',

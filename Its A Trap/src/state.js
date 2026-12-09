@@ -126,6 +126,24 @@ export function cleanSettings(raw, legacy) {
 }
 
 /**
+ * Reads an on/off value. One-Click sends a ticked checkbox as "true" and an
+ * unticked one as an empty string.
+ *
+ * @param {*} raw Value.
+ * @returns {'on'|'off'|undefined} The value, or undefined when it is neither.
+ */
+function onOff(raw) {
+  const text = toText(raw).toLowerCase();
+  if (raw === true || ['on', 'true', 'yes', '1'].includes(text)) {
+    return 'on';
+  }
+  if (raw === false || ['', 'off', 'false', 'no', '0'].includes(text)) {
+    return 'off';
+  }
+  return undefined;
+}
+
+/**
  * Checks one setting value.
  *
  * @param {string} key Setting name.
@@ -138,6 +156,9 @@ export function normaliseSetting(key, raw) {
   }
   if (key === 'language') {
     return getLocale(raw);
+  }
+  if (key === 'showReadyMessage') {
+    return onOff(raw);
   }
   if (SETTING_CHOICES[key]) {
     const text = toText(raw).toLowerCase();

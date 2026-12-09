@@ -5,7 +5,7 @@
 import { activate, resumePending } from './activation.js';
 import { useChosenTheme } from './builtins.js';
 import { Chat } from './announce.js';
-import { whisper, whisperWarning } from './chat.js';
+import { whisperWarning } from './chat.js';
 import { handleChat } from './commands.js';
 import { lockPickFailed } from './companions.js';
 import {
@@ -27,16 +27,10 @@ import { installHandouts } from './journals.js';
 import { showPending } from './menu.js';
 import { getTrapCollisions, handleMove, noteAdded } from './movement.js';
 import { rearm, recreate } from './rearm.js';
+import { sendStartMessage } from './ready.js';
 import { getTheme, registerTheme } from './registry.js';
 import { revealTrap } from './reveal.js';
-import {
-  applyGlobalConfig,
-  forgetTrap,
-  getLang,
-  getSettings,
-  getState,
-  initialiseState,
-} from './state.js';
+import { applyGlobalConfig, forgetTrap, getLang, getState, initialiseState } from './state.js';
 import { D20TrapTheme, D20TrapTheme4E, registerDefaultTheme, TrapTheme } from './themes.js';
 import { TrapEffect } from './trapEffect.js';
 import { showTrapMaker } from './trapmaker.js';
@@ -150,16 +144,7 @@ function start() {
   if (missing.length) {
     whisperWarning(null, t('messages.missingDependencies', lang, { mods: missing.join(', ') }));
   }
-  if (fresh || upgraded || hadOldMacro) {
-    const lines = [t('messages.readyHint', lang, { macro: MACRO_NAME })];
-    if (getSettings().theme === 'auto') {
-      lines.push(t('messages.chooseTheme', lang));
-    }
-    if (upgraded) {
-      lines.push(t('messages.upgraded', lang, { version: SCRIPT_VERSION }));
-    }
-    whisper(null, t('titles.ready', lang), lines.map((l) => `<div>${l}</div>`).join(''));
-  }
+  sendStartMessage({ fresh, upgraded, hadOldMacro });
   if (found.some((p) => p.overdue) && Object.keys(getState().pending).length) {
     showPending(null);
   }

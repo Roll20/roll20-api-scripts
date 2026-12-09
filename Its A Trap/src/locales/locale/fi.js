@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Viritä uudelleen',
   },
+  ready: {
+    body: "It's a Trap! {version} on valmis.",
+    hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+  },
   messages: {
     readyHint:
       'Valitse merkki ja napsauta makroa {macro} (tai kirjoita !itsatrap trapmaker) tehdäksesi siitä ansan. Kirjoita !itsatrap avataksesi valikon.',
@@ -337,6 +341,7 @@ export default {
     recreate: 'Luo uudelleen',
     rearmAll: 'Viritä uudelleen ja nollaa havaitseminen',
     rebuild: 'Luo monisteet uudelleen',
+    hideReady: 'Piilota latauksessa',
   },
   menu: {
     page: 'Tämä sivu',
@@ -362,6 +367,7 @@ export default {
     outcomeTimeout: 'Teeman tuloksen odotusaika sekunteina',
     diagnostics: 'Ongelmavaroitukset',
     restartDelayed: 'Viivästetyt ansat uudelleenkäynnistyksen jälkeen',
+    showReadyMessage: 'Näytä valmis-viesti latauksessa',
   },
   settingValues: {
     theme: {
@@ -389,6 +395,10 @@ export default {
       ask: 'Kysy GM:ltä',
       activate: 'Laukaise ne',
       drop: 'Hylkää ne',
+    },
+    showReadyMessage: {
+      off: 'Ei',
+      on: 'Kyllä',
     },
   },
   help: {
@@ -577,6 +587,8 @@ export default {
         diagnostics: 'Kuiskataanko ongelmat GM:lle vai kirjataanko ne vain lokiin.',
         restartDelayed:
           'Mitä tapahtuu viivästetyille ansoille, joiden aika tuli sandboxin ollessa alhaalla.',
+        showReadyMessage:
+          'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
       },
     },
     api: {
@@ -622,6 +634,7 @@ export default {
     languages: {
       heading: 'Kielet',
       body: 'Vaihda kieli komennolla !itsatrap lang ja tämän taulukon koodilla.',
+      switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
       colLanguage: 'Kieli',
       colNative: 'Kielen oma nimi',
       colCode: 'Koodi',

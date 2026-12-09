@@ -10,6 +10,10 @@ export default {
     trapMaker: 'TrapMaker: {name}',
     rearm: 'Stel weer',
   },
+  ready: {
+    body: "It's a Trap! {version} is gereed.",
+    hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+  },
   messages: {
     readyHint:
       "Kies 'n token en klik die {macro}-makro (of tik !itsatrap trapmaker) om dit 'n lokval te maak. Tik !itsatrap vir die kieslys.",
@@ -340,6 +344,7 @@ export default {
     recreate: 'Maak dit weer',
     rearmAll: 'Stel weer en stel opsporing terug',
     rebuild: 'Herbou uitdeelstukke',
+    hideReady: 'Versteek by laai',
   },
   menu: {
     page: 'Hierdie bladsy',
@@ -365,6 +370,7 @@ export default {
     outcomeTimeout: "Sekondes om vir 'n tema-uitslag te wag",
     diagnostics: 'Probleemwaarskuwings',
     restartDelayed: "Vertraagde lokvalle na 'n herbegin",
+    showReadyMessage: 'Wys die gereed-boodskap by laai',
   },
   settingValues: {
     theme: {
@@ -392,6 +398,10 @@ export default {
       ask: 'Vra die GM',
       activate: 'Aktiveer hulle',
       drop: 'Laat hulle vaar',
+    },
+    showReadyMessage: {
+      off: 'Nee',
+      on: 'Ja',
     },
   },
   help: {
@@ -583,6 +593,8 @@ export default {
         diagnostics: 'Of probleme aan die GM gefluister of slegs gelog word.',
         restartDelayed:
           'Wat gebeur met vertraagde lokvalle wat moes afgaan terwyl die sandbox af was.',
+        showReadyMessage:
+          "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
       },
     },
     api: {
@@ -628,6 +640,7 @@ export default {
     languages: {
       heading: 'Tale',
       body: "Verander die taal met !itsatrap lang gevolg deur 'n kode uit hierdie tabel.",
+      switch: "Klik op 'n kode om na daardie taal oor te skakel.",
       colLanguage: 'Taal',
       colNative: 'Eie naam',
       colCode: 'Kode',
