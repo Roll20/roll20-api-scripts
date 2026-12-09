@@ -6,10 +6,15 @@ LazyExperience collects the experience points (XP) a party earns during a sessio
 - **Roll20's own party.** Characters ticked as **Party Member** share the XP. Without a party, the characters controlled by players do.
 - **Defeated creatures.** A creature dropping to 0 HP, getting the defeated marker, or being marked dead by DeathTracker adds its XP to the session. By default you're asked first. The XP comes from the sheet's XP value or challenge rating.
 - **Fair splits.** Absent players can get nothing or part of a share, and characters can have their own share. There's bonus XP for one character and extra shares for companions. XP that doesn't divide evenly carries over to the next session.
+- **Familiars, pets and followers.** Party members marked **No XP** stay in the party but take no share. See **Characters that gain no XP**.
 - **Two ways to pay.** XP can be paid at the end of the session (the default) or straight away.
 - **Level-ups** are announced when a character has enough XP.
 - **Session Log handout.** Every session is recorded, newest first.
 - Help and Command Deck handouts, in 24 languages.
+
+[![LazyExperience how-to video](https://img.youtube.com/vi/FGBmwf5H2Fw/hqdefault.jpg)](https://youtu.be/FGBmwf5H2Fw)
+
+[Watch the LazyExperience how-to video on YouTube](https://youtu.be/FGBmwf5H2Fw) (5:14).
 
 ## Quick start
 
@@ -38,6 +43,7 @@ Commands for characters use the selected tokens, or `--ids` followed by characte
 | `!lazyxp absent` / `present`          | Mark the selected characters absent (this session) or present.       |
 | `!lazyxp share <n>`                   | Give the selected characters a different share, such as 0.5.         |
 | `!lazyxp exclude` / `include`         | Leave characters out of the party, or include them again.            |
+| `!lazyxp noxp` / `earn`               | Keep characters in the party but give them no XP, or XP again.       |
 | `!lazyxp undo`                        | Take back the last award that hasn't been paid.                      |
 | `!lazyxp end`                         | End the session: pay, announce and log.                              |
 | `!lazyxp reset session`               | Clear the session XP without paying it.                              |
@@ -54,27 +60,34 @@ Commands for characters use the selected tokens, or `--ids` followed by characte
 
 ## Settings
 
-| Setting            | Default    | What it does                                                                                    |
-| ------------------ | ---------- | ----------------------------------------------------------------------------------------------- |
-| `language`         | `en-US`    | Language for chat cards and handouts.                                                           |
-| `payout`           | `end`      | `end`: pay when the session ends. `instant`: split and pay every award at once.                 |
-| `updateSheets`     | `true`     | Write XP to the sheets. When off, the totals are only announced.                                |
-| `system`           | `auto`     | Game-system profile. `auto` picks one per character from its sheet; `custom` uses your fields.  |
-| `pf1Track`         | `medium`   | Pathfinder 1E XP track: `fast`, `medium`, `slow`, tracks by level, or `sheet`.                  |
-| `roster`           | `auto`     | `auto`, `party` (Roll20 party), `players` (characters controlled by players) or `manual`.       |
-| `absentShare`      | `0`        | Part of a share an absent character still gets, from 0 to 1 (or 0% to 100%).                    |
-| `extraShares`      | `0`        | Shares for companions not on a sheet. Their XP isn't paid to anyone.                            |
-| `killMode`         | `prompt`   | `prompt` asks before adding a defeated creature's XP; `auto` adds it; `off` stops watching.     |
-| `killBar`          | `true`     | A creature is defeated when its HP bar drops to 0 or below.                                     |
-| `hpBar`            | `1`        | The token bar (1, 2 or 3) that holds hit points.                                                |
-| `killMarker`       | `true`     | A creature is defeated when the defeated marker goes on.                                        |
-| `marker`           | `dead`     | The defeated marker: a built-in name, or a custom marker's name.                                |
-| `killDeathTracker` | `true`     | Use DeathTracker 1.0's dead status.                                                             |
-| `announce`         | `public`   | Who sees XP awards and the session summary: `public`, `whisper`, `gm` or `off`.                 |
-| `levelNotice`      | `public`   | Who sees level-up notices: `public`, `whisper` (player and GM), `gm` or `off`.                  |
-| `customXp` …       | (see Help) | With `system custom`: XP, level, creature XP and challenge fields, and an optional level table. |
+| Setting            | Default    | What it does                                                                                       |
+| ------------------ | ---------- | -------------------------------------------------------------------------------------------------- |
+| `language`         | `en-US`    | Language for chat cards and handouts.                                                              |
+| `showReadyMessage` | `false`    | Whisper the GM a short ready card, with Menu, Help and Settings buttons, each time the Mod starts. |
+| `payout`           | `end`      | `end`: pay when the session ends. `instant`: split and pay every award at once.                    |
+| `updateSheets`     | `true`     | Write XP to the sheets. When off, the totals are only announced.                                   |
+| `system`           | `auto`     | Game-system profile. `auto` picks one per character from its sheet; `custom` uses your fields.     |
+| `pf1Track`         | `medium`   | Pathfinder 1E XP track: `fast`, `medium`, `slow`, tracks by level, or `sheet`.                     |
+| `roster`           | `auto`     | `auto`, `party` (Roll20 party), `players` (characters controlled by players) or `manual`.          |
+| `absentShare`      | `0`        | Part of a share an absent character still gets, from 0 to 1 (or 0% to 100%).                       |
+| `extraShares`      | `0`        | Shares for companions not on a sheet. Their XP isn't paid to anyone.                               |
+| `killMode`         | `prompt`   | `prompt` asks before adding a defeated creature's XP; `auto` adds it; `off` stops watching.        |
+| `killBar`          | `true`     | A creature is defeated when its HP bar drops to 0 or below.                                        |
+| `hpBar`            | `1`        | The token bar (1, 2 or 3) that holds hit points.                                                   |
+| `killMarker`       | `true`     | A creature is defeated when the defeated marker goes on.                                           |
+| `marker`           | `dead`     | The defeated marker: a built-in name, or a custom marker's name.                                   |
+| `killDeathTracker` | `true`     | Use DeathTracker 1.0's dead status.                                                                |
+| `announce`         | `public`   | Who sees XP awards and the session summary: `public`, `whisper`, `gm` or `off`.                    |
+| `levelNotice`      | `public`   | Who sees level-up notices: `public`, `whisper` (player and GM), `gm` or `off`.                     |
+| `customXp` …       | (see Help) | With `system custom`: XP, level, creature XP and challenge fields, and an optional level table.    |
 
 All settings can also be set on install from the One-Click options.
+
+## Characters that gain no XP
+
+Familiars, pets, steeds, followers and other companions with their own sheet can be in the party without gaining XP. Select their tokens and press **No XP** on the Party card or the Command Deck, or type `!lazyxp noxp`. They stay in the party (so they are never taken for defeated creatures), take no share of creature or session XP, aren't counted for the average party level, and are skipped by `bonus`, `give` and `add` with a warning. The Party card shows them as **(no XP)**. Press **Earns XP**, or type `!lazyxp earn`, to give them XP again.
+
+The `extraShares` setting is different: it takes shares for companions that have no sheet, and that XP isn't paid to anyone.
 
 ## Supported sheets
 
@@ -132,6 +145,37 @@ A character advances on the track for the level they are on now, using that trac
 ## Upgrading from 0.1
 
 Settings, session XP and each character's extra XP are brought across the first time 1.0 starts. Players or characters that weren't active are left out of the party. A custom command name keeps working, and so do the old subcommands: `add session <xp>`, `add <characterid> <xp>`, `end`, `resetxp`, `config`, `refresh`.
+
+## Languages
+
+Menus, cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!lazyxp lang <code>`, or by clicking its code in the Languages table of the **LazyExperience - Help** handout.
+
+| Code       | Language              | Native name          |
+| ---------- | --------------------- | -------------------- |
+| 🇿🇦 `af`    | Afrikaans             | Afrikaans            |
+| 🇪🇸 `ca`    | Catalan               | Català               |
+| 🇹🇼 `zh-TW` | Chinese (Traditional) | 正體中文             |
+| 🇨🇿 `cs`    | Czech                 | Čeština              |
+| 🇩🇰 `da`    | Danish                | Dansk                |
+| 🇳🇱 `nl`    | Dutch                 | Nederlands           |
+| 🇺🇸 `en-US` | English               | English              |
+| 🇫🇮 `fi`    | Finnish               | Suomeksi             |
+| 🇫🇷 `fr`    | French                | Français             |
+| 🇩🇪 `de`    | German                | Deutsch              |
+| 🇬🇷 `el`    | Greek                 | Ελληνικά             |
+| 🇮🇱 `he`    | Hebrew                | עברית                |
+| 🇭🇺 `hu`    | Hungarian             | Magyar               |
+| 🇮🇹 `it`    | Italian               | Italiano             |
+| 🇯🇵 `ja`    | Japanese              | 日本語               |
+| 🇰🇷 `ko`    | Korean                | 한국어               |
+| 🇵🇱 `pl`    | Polish                | Polski               |
+| 🇵🇹 `pt-PT` | Portuguese (Portugal) | Português - Portugal |
+| 🇧🇷 `pt-BR` | Portuguese (Brazil)   | Português - Brasil   |
+| 🇷🇺 `ru`    | Russian               | Русский              |
+| 🇪🇸 `es`    | Spanish               | Español              |
+| 🇸🇪 `sv`    | Swedish               | Svenska              |
+| 🇹🇷 `tr`    | Turkish               | Türkçe               |
+| 🇺🇦 `uk`    | Ukrainian             | Українська           |
 
 ## For other Mods
 
