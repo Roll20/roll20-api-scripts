@@ -344,16 +344,22 @@ const SpawnDefaultToken = (() => {
     errorBg: '#fee2e2',
     errorText: '#991b1b',
   };
-  //Aligned buttons (house rule, as Blood and Honor's buildButtonGrid): every button in a grid has the same width
-  //  and height and lines up with its neighbours. The table cell draws the button, so a row's buttons share one
-  //  height; widths are fixed, so a long label wraps instead of widening its button; and the height is worked
-  //  out once per grid from the longest label, so a wrapped label doesn't leave the other buttons shorter.
+  //Aligned buttons (house rule, as Blood and Honor's buildButtonGrid after its live check): every button in a grid
+  //  has the same width and height and lines up with its neighbours. Each button is a one-cell table of a set height
+  //  inside a cell of a fixed width: labels wrap instead of widening a button, the height is set once per grid from
+  //  the longest label so a wrapped label doesn't leave the other buttons shorter, and a row made taller by its
+  //  label doesn't stretch the button. border:none everywhere, as Roll20's handout styles frame every table.
+  //Usable width of a chat card's body; the usual character width at the buttons' font size (measured in Roll20,
+  //  rounded up); and the border and padding round a button's text. Used to guess how many lines a label needs.
   const CHAT_BODY_PX = 250;
-  const CHAR_PX = 6.5;
+  const CHAR_PX = 7.2;
+  const BUTTON_TEXT_INSET_PX = 12;
   const BUTTON_LINE_EM = 1.35;
   const BUTTON_CELL_PAD_EM = 0.45;
   const BUTTON_TABLE_STYLE =
-    'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:2px 0 0 0';
+    'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:2px 0 0 0;border:none';
+  const INNER_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0;border:none';
   const STYLES = {
     card: [
       'width:100%',
@@ -421,12 +427,52 @@ const SpawnDefaultToken = (() => {
     command,
     primary: !secondary,
   });
+  //A character's width in pixels in a chat button (Roll20's Proxima Nova at 12.3 px, measured; rounded up a little)
+  const charWidth = (c) => {
+    if (/[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/.test(c)) {
+      return 12.5;
+    }
+    if (/[ijlI.,:;'!|]/.test(c)) {
+      return 3;
+    }
+    if (/[\sftr()[\]\-1]/.test(c)) {
+      return 4.2;
+    }
+    if (/[mwMWOQ%@]/.test(c)) {
+      return 10.5;
+    }
+    if (/[A-Z]/.test(c)) {
+      return 8.8;
+    }
+    return CHAR_PX;
+  };
+  //How many lines a label takes in a text area `room` pixels wide, wrapping between words as the browser does
+  //  (and inside a word longer than a line)
+  const textLines = (text, room) => {
+    const space = charWidth(' ');
+    let lines = 1;
+    let used = 0;
+    for (const word of text.split(/\s+/).filter(Boolean)) {
+      const width = Array.from(word).reduce((sum, c) => sum + charWidth(c), 0);
+      const needed = used ? used + space + width : width;
+      if (needed <= room) {
+        used = needed;
+      } else if (width <= room) {
+        lines += used ? 1 : 0;
+        used = width;
+      } else {
+        lines += (used ? 1 : 0) + Math.ceil(width / room) - 1;
+        used = width % room;
+      }
+    }
+    return lines;
+  };
   //How many lines the longest label needs in a button of this width (at least 1)
   const buttonLines = (buttons, widthPx) => {
-    const perLine = Math.max(3, Math.floor((widthPx - 10) / CHAR_PX));
-    return Math.max(1, ...buttons.map((b) => Math.ceil(b.label.length / perLine)));
+    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
+    return Math.max(1, ...buttons.map((b) => textLines(b.label, room)));
   };
-  //One button, drawn by its table cell
+  //One button: a one-cell table of a set height, so a row made taller by a wrapped label doesn't stretch it
   const buttonCell = (b, { lines, width = '', colspan = 1 }) => {
     const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
     const cell = [
@@ -437,10 +483,7 @@ const SpawnDefaultToken = (() => {
       'text-align:center',
       'vertical-align:middle',
       `height:${height}em`,
-      width ? `width:${width}` : '',
-    ]
-      .filter(Boolean)
-      .join(';');
+    ].join(';');
     const anchor = [
       `color:${b.primary ? COLOURS.buttonText : COLOURS.text}`,
       'background:transparent',
@@ -454,7 +497,20 @@ const SpawnDefaultToken = (() => {
       'overflow-wrap:anywhere',
     ].join(';');
     const span = colspan > 1 ? ` colspan="${colspan}"` : '';
-    return `<td${span} style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${escapeHtml(b.label)}</a></td>`;
+    const outer = [
+      'padding:0',
+      'border:none',
+      'vertical-align:middle',
+      width ? `width:${width}` : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    return [
+      `<td${span} style="${outer}">`,
+      `<table style="${INNER_TABLE_STYLE}"><tr>`,
+      `<td style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${escapeHtml(b.label)}</a></td>`,
+      '</tr></table></td>',
+    ].join('');
   };
   //Buttons in equal columns, every button the same size; one left over on the last row takes the whole row
   const buildButtonGrid = (buttons, columns = 2) => {
@@ -468,7 +524,7 @@ const SpawnDefaultToken = (() => {
       } else {
         const cells = row.map((b) => buttonCell(b, { lines, width }));
         while (cells.length < columns) {
-          cells.push(`<td style="width:${width}"></td>`);
+          cells.push(`<td style="width:${width};border:none"></td>`);
         }
         rows.push(`<tr>${cells.join('')}</tr>`);
       }

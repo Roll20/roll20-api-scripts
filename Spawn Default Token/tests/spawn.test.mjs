@@ -691,18 +691,21 @@ describe('messages, help, settings and the ready message', () => {
     for (const card of [welcome, ready, help, settings]) {
       const all = (card.match(/<a href="!/g) || []).length;
       const cells = [
-        ...card.matchAll(/<td( colspan="2")? style="([^"]*)"><a href="![^"]*" style="([^"]*)">/g),
+        ...card.matchAll(
+          /<td( colspan="2")? style="([^"]*)"><table style="[^"]*border:none"><tr><td style="([^"]*)"><a href="![^"]*" style="([^"]*)">/g
+        ),
       ];
       assert.ok(all > 0);
-      assert.equal(cells.length, all, 'every button is drawn by its table cell');
-      assert.match(card, /<table style="width:100%;[^"]*table-layout:fixed/);
-      const heights = new Set(cells.map(([, , td]) => /height:([\d.]+)em/.exec(td)[1]));
+      assert.equal(cells.length, all, 'every button is a one-cell table in its grid cell');
+      assert.match(card, /<table style="width:100%;[^"]*table-layout:fixed[^"]*border:none/);
+      const heights = new Set(cells.map(([, , , inner]) => /height:([\d.]+)em/.exec(inner)[1]));
       assert.equal(heights.size, 1, 'one height per card');
-      for (const [, span, td, anchor] of cells) {
+      for (const [, span, outer, , anchor] of cells) {
         assert.ok(
-          span || td.includes('width:50.00%'),
+          span || outer.includes('width:50.00%'),
           'equal columns, or a leftover spanning the row'
         );
+        assert.match(outer, /border:none/);
         assert.match(anchor, /white-space:normal/);
         assert.doesNotMatch(anchor, /ellipsis|nowrap/);
       }
