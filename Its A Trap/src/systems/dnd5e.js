@@ -83,6 +83,101 @@ function stepsOf(json) {
 }
 
 /**
+ * Adds a step's attack or save roll and its result to a row.
+ *
+ * @param {object} row HtmlBuilder row.
+ * @param {object} r Step result.
+ */
+function appendStepCheck(row, r) {
+  if (r.step.check === 'attack') {
+    const hit = r.outcome === 'hit';
+    row.append('span.bold', 'Attack roll:');
+    row.append('span', D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.step.bonus}`));
+    row.append('span', ` vs AC ${r.ac} `);
+    row.append(hit ? 'span.hit' : 'span.miss', hit ? 'HIT!' : 'MISS!');
+  } else if (r.step.check === 'save') {
+    const failed = r.outcome === 'saveFailed';
+    row.append('span.bold', `${String(r.step.ability).toUpperCase()} save:`);
+    row.append('span', D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.bonus}`));
+    row.append('span', ` vs DC ${r.step.dc} `);
+    row.append(failed ? 'span.hit' : 'span.miss', failed ? 'FAILED!' : 'SAVED!');
+  }
+}
+
+/**
+ * Describes one rolled damage part ("7 fire").
+ *
+ * @param {object} d Damage part.
+ * @returns {string} Text.
+ */
+function damageTotalText(d) {
+  return d.type ? `${d.total} ${d.type}` : String(d.total);
+}
+
+/**
+ * Gives a step's rolled damage as outcome damage.
+ *
+ * @param {object} r Step result.
+ * @returns {{amount: number, type: string|null}[]} Damage.
+ */
+function stepDamage(r) {
+  return r.damage.map((d) => ({ amount: d.total, type: d.type }));
+}
+
+/**
+ * Builds the outcome reported for a target's steps.
+ *
+ * @param {object[]} done Step results.
+ * @returns {object} Outcome.
+ */
+function stepsOutcome(done) {
+  const ran = done.filter((r) => !r.skipped);
+  const first = ran[0];
+  const firstSave = first?.step.check === 'save';
+  return {
+    outcome: ran.length ? ran.at(-1).outcome : 'affected',
+    steps: ran.map((r) => r.outcome),
+    damage: ran.flatMap(stepDamage),
+    roll: first?.roll ? first.roll.total : null,
+    ac: first?.ac ?? null,
+    save: firstSave ? first.step.ability : null,
+    dc: firstSave ? Number(first.step.dc) : null,
+    details: {
+      steps: ran.map((r) => ({
+        check: r.step.check,
+        outcome: r.outcome,
+        roll: r.roll ? r.roll.total : null,
+        damage: stepDamage(r),
+      })),
+    },
+  };
+}
+
+/**
+ * Adds a step's damage rolls to a row.
+ *
+ * @param {object} row HtmlBuilder row.
+ * @param {object} r Step result.
+ */
+function appendStepDamage(row, r) {
+  const dmg = row.append('span', r.full ? ' Damage: ' : ' Half damage: ');
+  r.damage.forEach((d, i) => {
+    if (i) {
+      dmg.append('span', ', ');
+    }
+    const expr = r.full ? d.dice : `floor((${d.dice})/2)`;
+    dmg.append('span', D20TrapTheme.htmlRollResult(d.roll, expr));
+    if (d.type) {
+      dmg.append('span', ` ${d.type}`);
+    }
+  });
+  // htmlRollResult shows the rolled total; show the halved total too.
+  if (!r.full) {
+    dmg.append('span', ` (${r.damage.map(damageTotalText).join(', ')})`);
+  }
+}
+
+/**
  * Installs the theme.
  *
  * @param {object} env It's a Trap!'s `on`, API and One-Click options.
@@ -235,12 +330,10 @@ export default function install({ on, ItsATrap, globalconfig }) {
   function stepText(step, i) {
     const when = step.when && step.when !== 'always' ? ` (${WHEN_LABELS[step.when]})` : '';
     const dmg = step.damage ? `: ${step.damage}` : '';
-    const other =
-      step.otherwise === 'half'
-        ? step.check === 'save'
-          ? ', half on a save'
-          : ', half on a miss'
-        : '';
+    let other = '';
+    if (step.otherwise === 'half') {
+      other = step.check === 'save' ? ', half on a save' : ', half on a miss';
+    }
     let what = 'Damage';
     if (step.check === 'attack') {
       what = `Attack ${step.bonus >= 0 ? '+' : ''}${step.bonus}`;
@@ -300,18 +393,16 @@ export default function install({ on, ItsATrap, globalconfig }) {
       }
 
       /** @inheritdoc */
-      getPassivePerception(character) {
-        return this.readAttr(character, 'passivePerception').then((passive) => {
-          if (passive !== null) {
-            return passive;
-          }
-          return this.readAttr(character, 'perceptionModifier').then((mod) => {
-            if (mod === null) {
-              throw new Error(`Could not read the passive Perception of ${character.get('name')}.`);
-            }
-            return mod + 10;
-          });
-        });
+      async getPassivePerception(character) {
+        const passive = await this.readAttr(character, 'passivePerception');
+        if (passive !== null) {
+          return passive;
+        }
+        const mod = await this.readAttr(character, 'perceptionModifier');
+        if (mod === null) {
+          throw new Error(`Could not read the passive Perception of ${character.get('name')}.`);
+        }
+        return mod + 10;
       }
 
       /** @inheritdoc */
@@ -393,6 +484,32 @@ export default function install({ on, ItsATrap, globalconfig }) {
       }
 
       /**
+       * Rolls a step's attack or save.
+       *
+       * @param {object} character Target's character.
+       * @param {object} step Step.
+       * @returns {Promise<object>} The roll, outcome and whether damage is full.
+       */
+      async rollStepCheck(character, step) {
+        if (step.check === 'attack') {
+          const [ac, atk] = await Promise.all([
+            Promise.resolve(this.getAC(character)),
+            roll(`1d20 + ${Number(step.bonus) || 0}`),
+          ]);
+          const d20 = atk.rolls?.[0]?.results?.[0]?.v;
+          const outcome = d20 === 20 || (d20 !== 1 && atk.total >= ac) ? 'hit' : 'miss';
+          return { ac, roll: atk, outcome, full: outcome === 'hit' };
+        }
+        if (step.check === 'save') {
+          const bonus = await this.getSaveBonus(character, step.ability);
+          const save = await roll(`1d20 + ${bonus}`);
+          const outcome = save.total < Number(step.dc) ? 'saveFailed' : 'savePassed';
+          return { bonus, roll: save, outcome, full: outcome === 'saveFailed' };
+        }
+        return { outcome: 'affected', full: true };
+      }
+
+      /**
        * Runs a trap's steps for one target.
        *
        * @param {object} character Target's character.
@@ -411,28 +528,8 @@ export default function install({ on, ItsATrap, globalconfig }) {
           if (!parsed.ok) {
             throw new Error(parsed.error);
           }
-          const r = { step, parts: parsed.parts };
-          if (step.check === 'attack') {
-            const [ac, atk] = await Promise.all([
-              this.getAC(character),
-              roll(`1d20 + ${Number(step.bonus) || 0}`),
-            ]);
-            const d20 = atk.rolls?.[0]?.results?.[0]?.v;
-            r.ac = ac;
-            r.roll = atk;
-            r.outcome = d20 === 20 || (d20 !== 1 && atk.total >= ac) ? 'hit' : 'miss';
-            r.full = r.outcome === 'hit';
-          } else if (step.check === 'save') {
-            const bonus = await this.getSaveBonus(character, step.ability);
-            const save = await roll(`1d20 + ${bonus}`);
-            r.bonus = bonus;
-            r.roll = save;
-            r.outcome = save.total < Number(step.dc) ? 'saveFailed' : 'savePassed';
-            r.full = r.outcome === 'saveFailed';
-          } else {
-            r.outcome = 'affected';
-            r.full = true;
-          }
+          const check = await this.rollStepCheck(character, step);
+          const r = { step, parts: parsed.parts, ...check };
           if (parsed.parts.length && (r.full || step.otherwise === 'half')) {
             r.damage = await this.rollDamage(parsed.parts, !r.full);
           } else {
@@ -466,44 +563,9 @@ export default function install({ on, ItsATrap, globalconfig }) {
           }
           const hide = r.step.check === 'save' && r.step.hide;
           const row = new HtmlBuilder(hide ? '.paddedRow gmRow' : '.paddedRow');
-          if (r.step.check === 'attack') {
-            row.append('span.bold', 'Attack roll:');
-            row.append('span', D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.step.bonus}`));
-            row.append('span', ` vs AC ${r.ac} `);
-            row.append(
-              r.outcome === 'hit' ? 'span.hit' : 'span.miss',
-              r.outcome === 'hit' ? 'HIT!' : 'MISS!'
-            );
-          } else if (r.step.check === 'save') {
-            row.append('span.bold', `${String(r.step.ability).toUpperCase()} save:`);
-            row.append('span', D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.bonus}`));
-            row.append('span', ` vs DC ${r.step.dc} `);
-            row.append(
-              r.outcome === 'saveFailed' ? 'span.hit' : 'span.miss',
-              r.outcome === 'saveFailed' ? 'FAILED!' : 'SAVED!'
-            );
-          }
+          appendStepCheck(row, r);
           if (r.damage.length) {
-            const dmg = row.append('span', r.full ? ' Damage: ' : ' Half damage: ');
-            r.damage.forEach((d, i) => {
-              if (i) {
-                dmg.append('span', ', ');
-              }
-              dmg.append(
-                'span',
-                D20TrapTheme.htmlRollResult(d.roll, r.full ? d.dice : `floor((${d.dice})/2)`)
-              );
-              if (d.type) {
-                dmg.append('span', ` ${d.type}`);
-              }
-            });
-            // htmlRollResult shows the rolled total; show the halved total too.
-            if (!r.full) {
-              dmg.append(
-                'span',
-                ` (${r.damage.map((d) => `${d.total}${d.type ? ` ${d.type}` : ''}`).join(', ')})`
-              );
-            }
+            appendStepDamage(row, r);
           }
           if (hide) {
             hidden.push(row.toString(TrapTheme.css));
@@ -543,31 +605,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
         }
         return this.runSteps(character, stepsOf(json))
           .then((done) => {
-            const ran = done.filter((r) => !r.skipped);
-            const damage = ran.flatMap((r) =>
-              r.damage.map((d) => ({ amount: d.total, type: d.type }))
-            );
-            const first = ran[0];
-            effect.reportOutcome?.({
-              outcome: ran.length ? ran[ran.length - 1].outcome : 'affected',
-              steps: ran.map((r) => r.outcome),
-              damage,
-              roll: first?.roll ? first.roll.total : null,
-              ac: first?.ac ?? null,
-              save: first?.step.check === 'save' ? first.step.ability : null,
-              dc: first?.step.check === 'save' ? Number(first.step.dc) : null,
-              details: {
-                steps: ran.map((r) => ({
-                  check: r.step.check,
-                  outcome: r.outcome,
-                  roll: r.roll ? r.roll.total : null,
-                  damage: r.damage.map((d) => ({
-                    amount: d.total,
-                    type: d.type,
-                  })),
-                })),
-              },
-            });
+            effect.reportOutcome?.(stepsOutcome(done));
             const { html, hidden } = this.htmlSteps(effect, character, done);
             effect.announce(html);
             hidden.forEach((row) => ItsATrap.Chat.whisperGM(row));
@@ -700,23 +738,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
           return;
         }
         if (prop === 'addStep' || prop === 'removeStep') {
-          const json = new TrapEffect(trapToken).json;
-          const steps = stepsOf(json).map((s) => ({ ...s }));
-          if (prop === 'removeStep') {
-            const n = Number.parseInt(params[0], 10);
-            if (!(n >= 1 && n <= steps.length)) {
-              throw new Error(`There is no step ${params[0]}.`);
-            }
-            steps.splice(n - 1, 1);
-          } else {
-            steps.push(this.makeStep(params, steps.length));
-          }
-          json.steps = steps.length ? steps : undefined;
-          // Steps replace 3.x's single attack, save and damage.
-          for (const key of ['attack', 'save', 'saveDC', 'hideSave', 'damage', 'missHalf']) {
-            delete json[key];
-          }
-          trapToken.set('gmnotes', JSON.stringify(json));
+          this.editSteps(trapToken, prop, params);
           return;
         }
         if (prop === 'damage') {
@@ -726,6 +748,33 @@ export default function install({ on, ItsATrap, globalconfig }) {
           }
         }
         super.modifyTrapProperty(trapToken, argv);
+      }
+
+      /**
+       * Adds or removes a step.
+       *
+       * @param {object} trapToken Trap.
+       * @param {string} prop addStep or removeStep.
+       * @param {string[]} params TrapMaker's answers.
+       */
+      editSteps(trapToken, prop, params) {
+        const json = new TrapEffect(trapToken).json;
+        const steps = stepsOf(json).map((s) => ({ ...s }));
+        if (prop === 'removeStep') {
+          const n = Number.parseInt(params[0], 10);
+          if (!(n >= 1 && n <= steps.length)) {
+            throw new Error(`There is no step ${params[0]}.`);
+          }
+          steps.splice(n - 1, 1);
+        } else {
+          steps.push(this.makeStep(params, steps.length));
+        }
+        json.steps = steps.length ? steps : undefined;
+        // Steps replace 3.x's single attack, save and damage.
+        for (const key of ['attack', 'save', 'saveDC', 'hideSave', 'damage', 'missHalf']) {
+          delete json[key];
+        }
+        trapToken.set('gmnotes', JSON.stringify(json));
       }
 
       /**
@@ -761,12 +810,12 @@ export default function install({ on, ItsATrap, globalconfig }) {
         if (check === 'attack') {
           const bonus = Number.parseInt(number, 10);
           if (!Number.isFinite(bonus)) {
-            throw new Error(`"${number}" is not an attack bonus.`);
+            throw new TypeError(`"${number}" is not an attack bonus.`);
           }
           step.bonus = bonus;
         } else if (check === 'save') {
           const dc = Number.parseInt(number, 10);
-          if (!(dc > 0)) {
+          if (!Number.isFinite(dc) || dc <= 0) {
             throw new Error(`"${number}" is not a save DC.`);
           }
           if (!ABILITIES.includes(ability)) {
