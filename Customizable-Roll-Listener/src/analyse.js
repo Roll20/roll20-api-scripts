@@ -3,7 +3,7 @@
 // its dice. Pure functions only, so the matcher and tests need no Roll20.
 
 import { isBeaconCard, parseBeaconCard } from './beacon.js';
-import { decodeEntities, isRecord, stripGmSuffix, toText } from './utils.js';
+import { decodeEntities, isRecord, stripGmSuffix, stripTags, toText } from './utils.js';
 
 // Marker Roll20 leaves in message content where each inline roll was.
 const INLINE_MARKER = /\$\[\[(\d+)\]\]/g;
@@ -89,21 +89,76 @@ function collectPart(part, out) {
         collectPart(inner, out);
       }
     }
-    return;
-  }
-  if (part.type !== 'R' || !Array.isArray(part.results)) {
-    return;
-  }
-  const mods = isRecord(part.mods) ? part.mods : {};
-  if (part.table) {
-    for (const result of part.results) {
-      const name = toText(result?.tableItem?.name);
-      if (name && !result.d) {
-        out.tableItems.push(name);
-      }
+  } else if (part.type === 'R' && Array.isArray(part.results)) {
+    if (part.table) {
+      collectTableItems(part, out);
+    } else {
+      collectDice(part, out);
     }
-    return;
   }
+}
+
+/**
+ * Collects the item names a rollable table roll drew.
+ *
+ * @param {object} part Roll20 roll part with a table.
+ * @param {object} out Accumulator: {dice, tableItems, targets}.
+ * @returns {void}
+ */
+function collectTableItems(part, out) {
+  for (const result of part.results) {
+    const name = toText(result?.tableItem?.name);
+    if (name && !result.d) {
+      out.tableItems.push(name);
+    }
+  }
+}
+
+/**
+ * Returns the value of a die that still counts: dropped (kh/kl, d) and
+ * rerolled dice do not.
+ *
+ * @param {*} result Roll20 die result.
+ * @returns {number|null} Value, or null when the die does not count.
+ */
+function keptValue(result) {
+  if (!isRecord(result) || result.d || result.r) {
+    return null;
+  }
+  const value = Number(result.v);
+  return Number.isFinite(value) ? value : null;
+}
+
+/**
+ * Decides whether a die is a crit or a fumble. Beacon rolls mark that
+ * themselves; otherwise Roll20's cs/cf ranges or the plain face decide.
+ *
+ * @param {*} marked The die's own isCrit/isFumble flag, if any.
+ * @param {boolean} numeric Whether the die has numbered faces.
+ * @param {number} value Die value.
+ * @param {*} ranges Roll20 custom ranges (customCrit/customFumble).
+ * @param {number} face The face that counts without ranges.
+ * @returns {boolean} True when it is.
+ */
+function judgeFace(marked, numeric, value, ranges, face) {
+  if (typeof marked === 'boolean') {
+    return marked;
+  }
+  if (!numeric) {
+    return false;
+  }
+  return ranges ? meetsAny(value, ranges) : value === face;
+}
+
+/**
+ * Collects the dice of a plain roll part.
+ *
+ * @param {object} part Roll20 roll part (type R, not a table).
+ * @param {object} out Accumulator: {dice, tableItems, targets}.
+ * @returns {void}
+ */
+function collectDice(part, out) {
+  const mods = isRecord(part.mods) ? part.mods : {};
   const sides = Number(part.sides);
   // Fate dice and other non-numeric dice have no crit or fumble face.
   const numeric = Number.isFinite(sides) && sides > 1 && !part.fate;
@@ -112,34 +167,15 @@ function collectPart(part, out) {
     out.targets.push({ comp: success.comp, point: Number(success.point) });
   }
   for (const result of part.results) {
-    // Dropped (kh/kl, d) and rerolled dice no longer count.
-    if (!isRecord(result) || result.d || result.r) {
-      continue;
-    }
-    const value = Number(result.v);
-    if (!Number.isFinite(value)) {
+    const value = keptValue(result);
+    if (value === null) {
       continue;
     }
     out.dice.push({
       sides: numeric ? sides : null,
       value,
-      // Beacon rolls mark crits and fumbles themselves.
-      crit:
-        typeof result.isCrit === 'boolean'
-          ? result.isCrit
-          : numeric
-            ? mods.customCrit
-              ? meetsAny(value, mods.customCrit)
-              : value === sides
-            : false,
-      fumble:
-        typeof result.isFumble === 'boolean'
-          ? result.isFumble
-          : numeric
-            ? mods.customFumble
-              ? meetsAny(value, mods.customFumble)
-              : value === 1
-            : false,
+      crit: judgeFace(result.isCrit, numeric, value, mods.customCrit, sides),
+      fumble: judgeFace(result.isFumble, numeric, value, mods.customFumble, 1),
       success: success ? compare(value, success.comp, Number(success.point)) : null,
     });
   }
@@ -177,11 +213,26 @@ export function describeRoll(index, expression, results) {
  */
 export function parseTemplateFields(content) {
   const fields = {};
-  for (const match of String(content).matchAll(/\{\{\s*([^=}]+?)\s*(?:=([\s\S]*?))?\}\}/g)) {
-    const key = match[1].toLowerCase();
-    if (!(key in fields)) {
-      fields[key] = toText(match[2]);
+  const text = String(content);
+  let from = 0;
+  for (let open = text.indexOf('{{'); open >= 0; open = text.indexOf('{{', from)) {
+    const close = text.indexOf('}}', open + 2);
+    if (close < 0) {
+      break;
     }
+    const inner = text.slice(open + 2, close);
+    const equals = inner.indexOf('=');
+    const name = equals < 0 ? inner : inner.slice(0, equals);
+    // A name is at least one character and never contains "}".
+    if (!name || name.includes('}')) {
+      from = open + 1;
+      continue;
+    }
+    const key = (name.trim() || name).toLowerCase();
+    if (!(key in fields)) {
+      fields[key] = equals < 0 ? '' : toText(inner.slice(equals + 1));
+    }
+    from = close + 2;
   }
   return fields;
 }
@@ -253,14 +304,13 @@ export function markUnkeptRolls(fields, rolls) {
  * @returns {string} Plain text.
  */
 function toPlainText(text) {
-  return decodeEntities(
-    String(text)
-      .replaceAll(/<br\s*\/?>/gi, '\n')
-      .replaceAll(/<[^>]*>/g, ' ')
-  )
-    .replaceAll(/[ \t]*\n\s*/g, '\n')
-    .replaceAll(/[ \t]+/g, ' ')
-    .trim();
+  // Each line trimmed, blank lines dropped, runs of spaces made one.
+  return decodeEntities(stripTags(String(text).replaceAll(/<br\s*\/?>/gi, '\n')))
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join('\n')
+    .replaceAll(/[ \t]+/g, ' ');
 }
 
 /**
@@ -279,6 +329,102 @@ export function readField(message, name) {
 }
 
 /**
+ * Parses JSON, or returns null.
+ *
+ * @param {string} text JSON text.
+ * @returns {*} Parsed value, or null when it is not JSON.
+ */
+function parseJson(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Reads the classic rolls of a message: a /roll result, or inline rolls.
+ *
+ * @param {object} msg Roll20 chat message.
+ * @param {string} type Message type.
+ * @param {string} content Message content.
+ * @returns {{rolls: object[], raw: string}} Rolls, and the content with a
+ *          $[[0]] marker for a /roll result.
+ */
+function readRolls(msg, type, content) {
+  if (ROLL_RESULT_TYPES.has(type)) {
+    const parsed = parseJson(content);
+    return isRecord(parsed)
+      ? {
+          rolls: [describeRoll(0, msg.origRoll, parsed)],
+          raw: `${toText(msg.origRoll)} = $[[0]]`,
+        }
+      : { rolls: [], raw: content };
+  }
+  const rolls = Array.isArray(msg?.inlinerolls)
+    ? msg.inlinerolls.map((roll, index) => describeRoll(index, roll?.expression, roll?.results))
+    : [];
+  return { rolls, raw: content };
+}
+
+/**
+ * Reads the rolls Beacon sheets send as msg.rolls, keyed by roll name.
+ *
+ * @param {object} rolls msg.rolls.
+ * @returns {object[]} Roll descriptions.
+ */
+function readNamedRolls(rolls) {
+  return Object.values(rolls)
+    .filter(isRecord)
+    .map((roll, index) => ({
+      ...describeRoll(index, roll.expression, roll.results),
+      name: toText(roll.rollName),
+    }));
+}
+
+/**
+ * Adds what a Beacon sheet says was rolled, such as
+ * {action: 'repeating_attack', args: [id, 'attack', 'dmg']}, as the fields
+ * "action" and "args".
+ *
+ * @param {object} msg Roll20 chat message.
+ * @param {object} fields Template fields (changed in place).
+ * @returns {void}
+ */
+function addActionFields(msg, fields) {
+  if (!isRecord(msg?.action)) {
+    return;
+  }
+  fields.action = toText(msg.action.action);
+  if (Array.isArray(msg.action.args)) {
+    fields.args = msg.action.args.map(toText).join(' ');
+  }
+}
+
+/**
+ * Combines a message's rolls with those read from its Beacon card. The
+ * card's headline result includes the sheet's bonuses; the Base roll's own
+ * total is only the dice.
+ *
+ * @param {object[]} rolls Rolls from the message.
+ * @param {object[]} cardRolls Rolls read from the card.
+ * @returns {object[]} Rolls to use.
+ */
+function mergeCardRolls(rolls, cardRolls) {
+  if (rolls.length === 0) {
+    return cardRolls;
+  }
+  const isBase = (roll) => toText(roll.name).toLowerCase() === 'base';
+  const base = cardRolls.find(isBase);
+  if (base) {
+    for (const roll of rolls.filter(isBase)) {
+      roll.total = base.total;
+    }
+  }
+  return rolls;
+}
+
+/**
  * Describes a chat message.
  *
  * @param {object} msg Roll20 chat message.
@@ -289,25 +435,9 @@ export function readField(message, name) {
 export function analyseMessage(msg, extra = {}) {
   const type = toText(msg?.type);
   const content = typeof msg?.content === 'string' ? msg.content : '';
-  let rolls = [];
-  let raw = content;
-
-  if (ROLL_RESULT_TYPES.has(type)) {
-    let parsed = null;
-    try {
-      parsed = JSON.parse(content);
-    } catch {
-      parsed = null;
-    }
-    if (isRecord(parsed)) {
-      rolls = [describeRoll(0, msg.origRoll, parsed)];
-      raw = `${toText(msg.origRoll)} = $[[0]]`;
-    }
-  } else if (Array.isArray(msg?.inlinerolls)) {
-    rolls = msg.inlinerolls.map((roll, index) =>
-      describeRoll(index, roll?.expression, roll?.results)
-    );
-  }
+  const read = readRolls(msg, type, content);
+  const raw = read.raw;
+  let rolls = read.rolls;
 
   let template = toText(msg?.rolltemplate);
   let fields = template ? parseTemplateFields(content) : {};
@@ -318,39 +448,16 @@ export function analyseMessage(msg, extra = {}) {
   const characterField = CHARACTER_FIELDS.map((key) => fields[key]).find(Boolean);
   let character = characterField ? toPlainText(expandMarkers(characterField, rolls)) : who;
 
-  // Beacon sheets send their dice as msg.rolls, keyed by roll name.
   if (rolls.length === 0 && isRecord(msg?.rolls)) {
-    rolls = Object.values(msg.rolls)
-      .filter(isRecord)
-      .map((roll, index) => ({
-        ...describeRoll(index, roll.expression, roll.results),
-        name: toText(roll.rollName),
-      }));
+    rolls = readNamedRolls(msg.rolls);
   }
-  // Beacon sheets say what was rolled, e.g. {action: 'repeating_attack', args: [id, 'attack', 'dmg']}.
-  if (isRecord(msg?.action)) {
-    fields.action = toText(msg.action.action);
-    if (Array.isArray(msg.action.args)) {
-      fields.args = msg.action.args.map(toText).join(' ');
-    }
-  }
+  addActionFields(msg, fields);
   if (isBeaconCard(content)) {
     const card = parseBeaconCard(content);
     template = template || card.template;
     fields = { ...card.fields, ...fields };
     character = card.character || character;
-    if (rolls.length === 0) {
-      rolls = card.rolls;
-    } else {
-      // The card's headline result includes the sheet's bonuses; the Base
-      // roll's own total is only the dice.
-      const base = card.rolls.find((r) => r.name.toLowerCase() === 'base');
-      for (const roll of rolls) {
-        if (base && roll.name.toLowerCase() === 'base') {
-          roll.total = base.total;
-        }
-      }
-    }
+    rolls = mergeCardRolls(rolls, card.rolls);
   }
 
   return {

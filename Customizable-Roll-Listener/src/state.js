@@ -39,29 +39,7 @@ export function getState() {
  */
 export function initialiseState() {
   const s = getState();
-  let migratedFrom = null;
-  if (s.schemaVersion !== SCHEMA_VERSION) {
-    // Version 1 kept {version: 1, help: characterId, listen: 'on'|'off'}.
-    if (s.schemaVersion === undefined && ('help' in s || 'listen' in s || 'version' in s)) {
-      migratedFrom = 1;
-    }
-    const config = { ...DEFAULT_CONFIG, ...(isRecord(s.config) ? s.config : {}) };
-    if (migratedFrom === 1) {
-      config.enabled = s.listen !== 'off';
-    }
-    const fresh = {
-      schemaVersion: SCHEMA_VERSION,
-      config,
-      characterId: toText(s.characterId || s.help),
-      listeners: isRecord(s.listeners) ? s.listeners : {},
-      order: Array.isArray(s.order) ? s.order : [],
-      notices: isRecord(s.notices) ? s.notices : {},
-    };
-    for (const key of Object.keys(s)) {
-      delete s[key];
-    }
-    Object.assign(s, fresh);
-  }
+  const migratedFrom = s.schemaVersion === SCHEMA_VERSION ? null : migrateState(s);
   s.config = { ...DEFAULT_CONFIG, ...(isRecord(s.config) ? s.config : {}) };
   s.config.language = getLocale(s.config.language);
   s.listeners = isRecord(s.listeners) ? s.listeners : {};
@@ -74,6 +52,34 @@ export function initialiseState() {
   }
   s.notices = isRecord(s.notices) ? s.notices : {};
   return migratedFrom;
+}
+
+/**
+ * Rewrites an older state in the current schema, keeping what it can.
+ *
+ * @param {object} s State (changed in place).
+ * @returns {number|null} 1 when it was a version 1 install, otherwise null.
+ */
+function migrateState(s) {
+  // Version 1 kept {version: 1, help: characterId, listen: 'on'|'off'}.
+  const fromV1 = s.schemaVersion === undefined && ('help' in s || 'listen' in s || 'version' in s);
+  const config = { ...DEFAULT_CONFIG, ...(isRecord(s.config) ? s.config : {}) };
+  if (fromV1) {
+    config.enabled = s.listen !== 'off';
+  }
+  const fresh = {
+    schemaVersion: SCHEMA_VERSION,
+    config,
+    characterId: toText(s.characterId || s.help),
+    listeners: isRecord(s.listeners) ? s.listeners : {},
+    order: Array.isArray(s.order) ? s.order : [],
+    notices: isRecord(s.notices) ? s.notices : {},
+  };
+  for (const key of Object.keys(s)) {
+    delete s[key];
+  }
+  Object.assign(s, fresh);
+  return fromV1 ? 1 : null;
 }
 
 /**
@@ -165,7 +171,12 @@ export function applyGlobalConfig() {
  * @returns {string[]} Items.
  */
 function cleanList(value, limit = MAX_LIST_ITEMS) {
-  const items = Array.isArray(value) ? value : toText(value) ? [value] : [];
+  let items = [];
+  if (Array.isArray(value)) {
+    items = value;
+  } else if (toText(value)) {
+    items = [value];
+  }
   return [...new Set(items.map(toText).filter(Boolean))].slice(0, limit);
 }
 
@@ -264,7 +275,8 @@ export function parseStoredRules(description, name) {
  * @returns {string} JSON text.
  */
 export function serialiseRules(listener) {
-  const { name: _name, ...rules } = listener;
+  const rules = { ...listener };
+  delete rules.name;
   return JSON.stringify({ [RULES_MARKER]: SCHEMA_VERSION, ...rules });
 }
 

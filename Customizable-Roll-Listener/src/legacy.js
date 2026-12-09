@@ -39,7 +39,8 @@ export function needsRegex(terms) {
  *          null when no action keyword was given.
  */
 export function parseLegacyCommand(content) {
-  const [, details = '', ...commands] = toText(content).split(/\s+\\\\/);
+  // Pieces start at a "\\" after a space; the spaces before it are trimmed later.
+  const [, details = '', ...commands] = toText(content).split(/\s\\\\/);
   const action = ACTIONS.find((a) => details.toLowerCase().startsWith(a));
   if (!action) {
     return null;
@@ -57,7 +58,7 @@ export function parseLegacyCommand(content) {
   }
   if ('text' in values) {
     const terms = values.text
-      .split(/\s*&&\s*/)
+      .split('&&')
       .map((term) => term.trim())
       .filter(Boolean);
     options.regex = needsRegex(terms) ? 'on' : 'off';

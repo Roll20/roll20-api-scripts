@@ -59,7 +59,7 @@ export function escapeHtml(text) {
  * @returns {string} Escaped pattern.
  */
 export function escapeRegExp(text) {
-  return String(text).replaceAll(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+  return String(text).replaceAll(/[\\^$.*+?()[\]{}|]/g, String.raw`\$&`);
 }
 
 /**
@@ -148,5 +148,29 @@ export function getGmPlayerIds() {
  * @returns {string} Name without the suffix.
  */
 export function stripGmSuffix(who) {
-  return toText(who).replace(/\s*\(GM\)$/, '');
+  const name = toText(who);
+  return name.endsWith('(GM)') ? name.slice(0, -4).trimEnd() : name;
+}
+
+/**
+ * Replaces every HTML tag (from "<" to the next ">") with some text, in one
+ * pass with no regular expression backtracking.
+ *
+ * @param {string} html HTML.
+ * @param {string} [replacement=' '] Text put where each tag was.
+ * @returns {string} Text without tags.
+ */
+export function stripTags(html, replacement = ' ') {
+  const text = String(html);
+  let out = '';
+  let from = 0;
+  for (let open = text.indexOf('<'); open >= 0; open = text.indexOf('<', from)) {
+    const close = text.indexOf('>', open + 1);
+    if (close < 0) {
+      break;
+    }
+    out += text.slice(from, open) + replacement;
+    from = close + 1;
+  }
+  return out + text.slice(from);
 }

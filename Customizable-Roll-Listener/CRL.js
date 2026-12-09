@@ -5,7 +5,7 @@
  * Name: Customizable Roll Listener
  * Script: CRL.js
  * Version: 2.2.0
- * Built: 2026-12-09T05:57:18.014Z
+ * Built: 2026-12-09T06:06:36.763Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -71,7 +71,7 @@ const CustomizableRollListenerMod = (() => {
    * @returns {string} Escaped pattern.
    */
   function escapeRegExp(text) {
-    return String(text).replaceAll(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+    return String(text).replaceAll(/[\\^$.*+?()[\]{}|]/g, String.raw`\$&`);
   }
 
   /**
@@ -160,7 +160,31 @@ const CustomizableRollListenerMod = (() => {
    * @returns {string} Name without the suffix.
    */
   function stripGmSuffix(who) {
-    return toText(who).replace(/\s*\(GM\)$/, '');
+    const name = toText(who);
+    return name.endsWith('(GM)') ? name.slice(0, -4).trimEnd() : name;
+  }
+
+  /**
+   * Replaces every HTML tag (from "<" to the next ">") with some text, in one
+   * pass with no regular expression backtracking.
+   *
+   * @param {string} html HTML.
+   * @param {string} [replacement=' '] Text put where each tag was.
+   * @returns {string} Text without tags.
+   */
+  function stripTags(html, replacement = ' ') {
+    const text = String(html);
+    let out = '';
+    let from = 0;
+    for (let open = text.indexOf('<'); open >= 0; open = text.indexOf('<', from)) {
+      const close = text.indexOf('>', open + 1);
+      if (close < 0) {
+        break;
+      }
+      out += text.slice(from, open) + replacement;
+      from = close + 1;
+    }
+    return out + text.slice(from);
   }
 
   // Reads the roll cards Beacon sheets (such as D&D 2024) post to chat. They
@@ -178,7 +202,7 @@ const CustomizableRollListenerMod = (() => {
    */
   function textOfClass(html, className) {
     const pattern = new RegExp(
-      `<([a-z0-9]+)[^>]*class="[^"]*\\b${className}\\b[^"]*"[^>]*>([\\s\\S]*?)</\\1>`,
+      String.raw`<([a-z0-9]+)[^>]*class="[^"]*\b${className}\b[^"]*"[^>]*>([\s\S]*?)</\1>`,
       'i'
     );
     const match = pattern.exec(html);
@@ -192,9 +216,7 @@ const CustomizableRollListenerMod = (() => {
    * @returns {string} Text.
    */
   function cleanText(html) {
-    return decodeEntities(String(html).replaceAll(/<[^>]*>/g, ' '))
-      .replaceAll(/\s+/g, ' ')
-      .trim();
+    return decodeEntities(stripTags(html)).replaceAll(/\s+/g, ' ').trim();
   }
 
   /**
@@ -205,13 +227,13 @@ const CustomizableRollListenerMod = (() => {
    * @returns {number|null} Die size.
    */
   function singleDie(formula) {
-    const terms = [...String(formula).matchAll(/(\d*)d(\d+)(k[hl]?(\d+))?/gi)];
+    const terms = [...String(formula).matchAll(/(\d{0,6})d(\d{1,6})(k[hl]?(\d{1,6}))?/gi)];
     if (terms.length !== 1) {
       return null;
     }
     const [, count, sides, keep, kept] = terms[0];
-    const rolled = Number(count || 1);
-    return (keep ? Number(kept || 1) : rolled) === 1 ? Number(sides) : null;
+    const counted = keep ? Number(kept || 1) : Number(count || 1);
+    return counted === 1 ? Number(sides) : null;
   }
 
   /**
@@ -234,6 +256,22 @@ const CustomizableRollListenerMod = (() => {
   function parseBeaconCard(content) {
     const html = String(content);
     const classes = toText(/<rolltemplate\s[^>]*class="([^"]*)"/i.exec(html)?.[1]).split(/\s+/);
+    const fields = cardFields(html);
+    return {
+      template: classes[0] || '',
+      character: textOfClass(html, 'meta__character-name'),
+      fields,
+      rolls: cardRolls(html, fields),
+    };
+  }
+
+  /**
+   * Reads a Beacon card's title, roll subcategory and advantage mode.
+   *
+   * @param {string} html Card HTML.
+   * @returns {object} Fields (title, subcategory, mode) the card has.
+   */
+  function cardFields(html) {
     const fields = {};
     const title = textOfClass(html, 'header__title');
     if (title) {
@@ -247,7 +285,18 @@ const CustomizableRollListenerMod = (() => {
     if (mode) {
       fields.mode = mode;
     }
+    return fields;
+  }
 
+  /**
+   * Reads every roll on a Beacon card, and adds each named roll's total to the
+   * fields (so base=17 can be matched).
+   *
+   * @param {string} html Card HTML.
+   * @param {object} fields Card fields (changed in place).
+   * @returns {object[]} Roll descriptions.
+   */
+  function cardRolls(html, fields) {
     // The card's headline result (the total, including bonuses).
     const headline = /die__total--preferred[^>]*data-result="(-?\d+)"/.exec(html);
     const rolls = [];
@@ -257,35 +306,46 @@ const CustomizableRollListenerMod = (() => {
         ...block.matchAll(/class="rt-formula__evaluated-string[^"]*"([^>]*)>([\s\S]*?)<\/span>/gi),
       ];
       for (const [, attrs, inner] of values) {
-        const name = /data-rollname="([^"]*)"/i.exec(attrs)?.[1] || '';
-        const value = Number(cleanText(inner));
-        if (!Number.isFinite(value)) {
-          continue;
+        const roll = cardRoll(rolls.length, expression, attrs, inner, headline);
+        if (roll) {
+          rolls.push(roll);
+          if (roll.name) {
+            fields[roll.name.toLowerCase()] = String(roll.total);
+          }
         }
-        const sides = singleDie(expression);
-        const isBase = name.toLowerCase() === 'base';
-        const total = isBase && headline ? Number(headline[1]) : value;
-        if (name) {
-          fields[name.toLowerCase()] = String(total);
-        }
-        rolls.push({
-          index: rolls.length,
-          expression,
-          total,
-          dice: sides
-            ? [{ sides, value, crit: value === sides, fumble: value === 1, success: null }]
-            : [],
-          tableItems: [],
-          hasTarget: false,
-          name,
-        });
       }
     }
+    return rolls;
+  }
+
+  /**
+   * Describes one evaluated roll on a Beacon card.
+   *
+   * @param {number} index Roll index.
+   * @param {string} expression The formula's raw expression, such as 1d20+5.
+   * @param {string} attrs Attributes of the evaluated-string element.
+   * @param {string} inner Its content (the rolled value).
+   * @param {Array|null} headline The card's headline result match, if any.
+   * @returns {object|null} Roll description, or null when the value is not a number.
+   */
+  function cardRoll(index, expression, attrs, inner, headline) {
+    const name = /data-rollname="([^"]*)"/i.exec(attrs)?.[1] || '';
+    const value = Number(cleanText(inner));
+    if (!Number.isFinite(value)) {
+      return null;
+    }
+    const sides = singleDie(expression);
+    const isBase = name.toLowerCase() === 'base';
     return {
-      template: classes[0] || '',
-      character: textOfClass(html, 'meta__character-name'),
-      fields,
-      rolls,
+      index,
+      expression,
+      total: isBase && headline ? Number(headline[1]) : value,
+      dice: sides
+        ? [{ sides, value, crit: value === sides, fumble: value === 1, success: null }]
+        : [],
+      tableItems: [],
+      hasTarget: false,
+      name,
     };
   }
 
@@ -377,21 +437,76 @@ const CustomizableRollListenerMod = (() => {
           collectPart(inner, out);
         }
       }
-      return;
-    }
-    if (part.type !== 'R' || !Array.isArray(part.results)) {
-      return;
-    }
-    const mods = isRecord(part.mods) ? part.mods : {};
-    if (part.table) {
-      for (const result of part.results) {
-        const name = toText(result?.tableItem?.name);
-        if (name && !result.d) {
-          out.tableItems.push(name);
-        }
+    } else if (part.type === 'R' && Array.isArray(part.results)) {
+      if (part.table) {
+        collectTableItems(part, out);
+      } else {
+        collectDice(part, out);
       }
-      return;
     }
+  }
+
+  /**
+   * Collects the item names a rollable table roll drew.
+   *
+   * @param {object} part Roll20 roll part with a table.
+   * @param {object} out Accumulator: {dice, tableItems, targets}.
+   * @returns {void}
+   */
+  function collectTableItems(part, out) {
+    for (const result of part.results) {
+      const name = toText(result?.tableItem?.name);
+      if (name && !result.d) {
+        out.tableItems.push(name);
+      }
+    }
+  }
+
+  /**
+   * Returns the value of a die that still counts: dropped (kh/kl, d) and
+   * rerolled dice do not.
+   *
+   * @param {*} result Roll20 die result.
+   * @returns {number|null} Value, or null when the die does not count.
+   */
+  function keptValue(result) {
+    if (!isRecord(result) || result.d || result.r) {
+      return null;
+    }
+    const value = Number(result.v);
+    return Number.isFinite(value) ? value : null;
+  }
+
+  /**
+   * Decides whether a die is a crit or a fumble. Beacon rolls mark that
+   * themselves; otherwise Roll20's cs/cf ranges or the plain face decide.
+   *
+   * @param {*} marked The die's own isCrit/isFumble flag, if any.
+   * @param {boolean} numeric Whether the die has numbered faces.
+   * @param {number} value Die value.
+   * @param {*} ranges Roll20 custom ranges (customCrit/customFumble).
+   * @param {number} face The face that counts without ranges.
+   * @returns {boolean} True when it is.
+   */
+  function judgeFace(marked, numeric, value, ranges, face) {
+    if (typeof marked === 'boolean') {
+      return marked;
+    }
+    if (!numeric) {
+      return false;
+    }
+    return ranges ? meetsAny(value, ranges) : value === face;
+  }
+
+  /**
+   * Collects the dice of a plain roll part.
+   *
+   * @param {object} part Roll20 roll part (type R, not a table).
+   * @param {object} out Accumulator: {dice, tableItems, targets}.
+   * @returns {void}
+   */
+  function collectDice(part, out) {
+    const mods = isRecord(part.mods) ? part.mods : {};
     const sides = Number(part.sides);
     // Fate dice and other non-numeric dice have no crit or fumble face.
     const numeric = Number.isFinite(sides) && sides > 1 && !part.fate;
@@ -400,34 +515,15 @@ const CustomizableRollListenerMod = (() => {
       out.targets.push({ comp: success.comp, point: Number(success.point) });
     }
     for (const result of part.results) {
-      // Dropped (kh/kl, d) and rerolled dice no longer count.
-      if (!isRecord(result) || result.d || result.r) {
-        continue;
-      }
-      const value = Number(result.v);
-      if (!Number.isFinite(value)) {
+      const value = keptValue(result);
+      if (value === null) {
         continue;
       }
       out.dice.push({
         sides: numeric ? sides : null,
         value,
-        // Beacon rolls mark crits and fumbles themselves.
-        crit:
-          typeof result.isCrit === 'boolean'
-            ? result.isCrit
-            : numeric
-              ? mods.customCrit
-                ? meetsAny(value, mods.customCrit)
-                : value === sides
-              : false,
-        fumble:
-          typeof result.isFumble === 'boolean'
-            ? result.isFumble
-            : numeric
-              ? mods.customFumble
-                ? meetsAny(value, mods.customFumble)
-                : value === 1
-              : false,
+        crit: judgeFace(result.isCrit, numeric, value, mods.customCrit, sides),
+        fumble: judgeFace(result.isFumble, numeric, value, mods.customFumble, 1),
         success: success ? compare(value, success.comp, Number(success.point)) : null,
       });
     }
@@ -465,11 +561,26 @@ const CustomizableRollListenerMod = (() => {
    */
   function parseTemplateFields(content) {
     const fields = {};
-    for (const match of String(content).matchAll(/\{\{\s*([^=}]+?)\s*(?:=([\s\S]*?))?\}\}/g)) {
-      const key = match[1].toLowerCase();
-      if (!(key in fields)) {
-        fields[key] = toText(match[2]);
+    const text = String(content);
+    let from = 0;
+    for (let open = text.indexOf('{{'); open >= 0; open = text.indexOf('{{', from)) {
+      const close = text.indexOf('}}', open + 2);
+      if (close < 0) {
+        break;
       }
+      const inner = text.slice(open + 2, close);
+      const equals = inner.indexOf('=');
+      const name = equals < 0 ? inner : inner.slice(0, equals);
+      // A name is at least one character and never contains "}".
+      if (!name || name.includes('}')) {
+        from = open + 1;
+        continue;
+      }
+      const key = (name.trim() || name).toLowerCase();
+      if (!(key in fields)) {
+        fields[key] = equals < 0 ? '' : toText(inner.slice(equals + 1));
+      }
+      from = close + 2;
     }
     return fields;
   }
@@ -541,14 +652,13 @@ const CustomizableRollListenerMod = (() => {
    * @returns {string} Plain text.
    */
   function toPlainText(text) {
-    return decodeEntities(
-      String(text)
-        .replaceAll(/<br\s*\/?>/gi, '\n')
-        .replaceAll(/<[^>]*>/g, ' ')
-    )
-      .replaceAll(/[ \t]*\n\s*/g, '\n')
-      .replaceAll(/[ \t]+/g, ' ')
-      .trim();
+    // Each line trimmed, blank lines dropped, runs of spaces made one.
+    return decodeEntities(stripTags(String(text).replaceAll(/<br\s*\/?>/gi, '\n')))
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .join('\n')
+      .replaceAll(/[ \t]+/g, ' ');
   }
 
   /**
@@ -567,6 +677,102 @@ const CustomizableRollListenerMod = (() => {
   }
 
   /**
+   * Parses JSON, or returns null.
+   *
+   * @param {string} text JSON text.
+   * @returns {*} Parsed value, or null when it is not JSON.
+   */
+  function parseJson(text) {
+    try {
+      return JSON.parse(text);
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Reads the classic rolls of a message: a /roll result, or inline rolls.
+   *
+   * @param {object} msg Roll20 chat message.
+   * @param {string} type Message type.
+   * @param {string} content Message content.
+   * @returns {{rolls: object[], raw: string}} Rolls, and the content with a
+   *          $[[0]] marker for a /roll result.
+   */
+  function readRolls(msg, type, content) {
+    if (ROLL_RESULT_TYPES.has(type)) {
+      const parsed = parseJson(content);
+      return isRecord(parsed)
+        ? {
+            rolls: [describeRoll(0, msg.origRoll, parsed)],
+            raw: `${toText(msg.origRoll)} = $[[0]]`,
+          }
+        : { rolls: [], raw: content };
+    }
+    const rolls = Array.isArray(msg?.inlinerolls)
+      ? msg.inlinerolls.map((roll, index) => describeRoll(index, roll?.expression, roll?.results))
+      : [];
+    return { rolls, raw: content };
+  }
+
+  /**
+   * Reads the rolls Beacon sheets send as msg.rolls, keyed by roll name.
+   *
+   * @param {object} rolls msg.rolls.
+   * @returns {object[]} Roll descriptions.
+   */
+  function readNamedRolls(rolls) {
+    return Object.values(rolls)
+      .filter(isRecord)
+      .map((roll, index) => ({
+        ...describeRoll(index, roll.expression, roll.results),
+        name: toText(roll.rollName),
+      }));
+  }
+
+  /**
+   * Adds what a Beacon sheet says was rolled, such as
+   * {action: 'repeating_attack', args: [id, 'attack', 'dmg']}, as the fields
+   * "action" and "args".
+   *
+   * @param {object} msg Roll20 chat message.
+   * @param {object} fields Template fields (changed in place).
+   * @returns {void}
+   */
+  function addActionFields(msg, fields) {
+    if (!isRecord(msg?.action)) {
+      return;
+    }
+    fields.action = toText(msg.action.action);
+    if (Array.isArray(msg.action.args)) {
+      fields.args = msg.action.args.map(toText).join(' ');
+    }
+  }
+
+  /**
+   * Combines a message's rolls with those read from its Beacon card. The
+   * card's headline result includes the sheet's bonuses; the Base roll's own
+   * total is only the dice.
+   *
+   * @param {object[]} rolls Rolls from the message.
+   * @param {object[]} cardRolls Rolls read from the card.
+   * @returns {object[]} Rolls to use.
+   */
+  function mergeCardRolls(rolls, cardRolls) {
+    if (rolls.length === 0) {
+      return cardRolls;
+    }
+    const isBase = (roll) => toText(roll.name).toLowerCase() === 'base';
+    const base = cardRolls.find(isBase);
+    if (base) {
+      for (const roll of rolls.filter(isBase)) {
+        roll.total = base.total;
+      }
+    }
+    return rolls;
+  }
+
+  /**
    * Describes a chat message.
    *
    * @param {object} msg Roll20 chat message.
@@ -577,25 +783,9 @@ const CustomizableRollListenerMod = (() => {
   function analyseMessage(msg, extra = {}) {
     const type = toText(msg?.type);
     const content = typeof msg?.content === 'string' ? msg.content : '';
-    let rolls = [];
-    let raw = content;
-
-    if (ROLL_RESULT_TYPES.has(type)) {
-      let parsed = null;
-      try {
-        parsed = JSON.parse(content);
-      } catch {
-        parsed = null;
-      }
-      if (isRecord(parsed)) {
-        rolls = [describeRoll(0, msg.origRoll, parsed)];
-        raw = `${toText(msg.origRoll)} = $[[0]]`;
-      }
-    } else if (Array.isArray(msg?.inlinerolls)) {
-      rolls = msg.inlinerolls.map((roll, index) =>
-        describeRoll(index, roll?.expression, roll?.results)
-      );
-    }
+    const read = readRolls(msg, type, content);
+    const raw = read.raw;
+    let rolls = read.rolls;
 
     let template = toText(msg?.rolltemplate);
     let fields = template ? parseTemplateFields(content) : {};
@@ -606,39 +796,16 @@ const CustomizableRollListenerMod = (() => {
     const characterField = CHARACTER_FIELDS.map((key) => fields[key]).find(Boolean);
     let character = characterField ? toPlainText(expandMarkers(characterField, rolls)) : who;
 
-    // Beacon sheets send their dice as msg.rolls, keyed by roll name.
     if (rolls.length === 0 && isRecord(msg?.rolls)) {
-      rolls = Object.values(msg.rolls)
-        .filter(isRecord)
-        .map((roll, index) => ({
-          ...describeRoll(index, roll.expression, roll.results),
-          name: toText(roll.rollName),
-        }));
+      rolls = readNamedRolls(msg.rolls);
     }
-    // Beacon sheets say what was rolled, e.g. {action: 'repeating_attack', args: [id, 'attack', 'dmg']}.
-    if (isRecord(msg?.action)) {
-      fields.action = toText(msg.action.action);
-      if (Array.isArray(msg.action.args)) {
-        fields.args = msg.action.args.map(toText).join(' ');
-      }
-    }
+    addActionFields(msg, fields);
     if (isBeaconCard(content)) {
       const card = parseBeaconCard(content);
       template = template || card.template;
       fields = { ...card.fields, ...fields };
       character = card.character || character;
-      if (rolls.length === 0) {
-        rolls = card.rolls;
-      } else {
-        // The card's headline result includes the sheet's bonuses; the Base
-        // roll's own total is only the dice.
-        const base = card.rolls.find((r) => r.name.toLowerCase() === 'base');
-        for (const roll of rolls) {
-          if (base && roll.name.toLowerCase() === 'base') {
-            roll.total = base.total;
-          }
-        }
-      }
+      rolls = mergeCardRolls(rolls, card.rolls);
     }
 
     return {
@@ -667,7 +834,7 @@ const CustomizableRollListenerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
   const SCRIPT_VERSION = '2.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T05:57:18.014Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T06:06:36.763Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -13184,29 +13351,7 @@ const CustomizableRollListenerMod = (() => {
    */
   function initialiseState() {
     const s = getState();
-    let migratedFrom = null;
-    if (s.schemaVersion !== SCHEMA_VERSION) {
-      // Version 1 kept {version: 1, help: characterId, listen: 'on'|'off'}.
-      if (s.schemaVersion === undefined && ('help' in s || 'listen' in s || 'version' in s)) {
-        migratedFrom = 1;
-      }
-      const config = { ...DEFAULT_CONFIG, ...(isRecord(s.config) ? s.config : {}) };
-      if (migratedFrom === 1) {
-        config.enabled = s.listen !== 'off';
-      }
-      const fresh = {
-        schemaVersion: SCHEMA_VERSION,
-        config,
-        characterId: toText(s.characterId || s.help),
-        listeners: isRecord(s.listeners) ? s.listeners : {},
-        order: Array.isArray(s.order) ? s.order : [],
-        notices: isRecord(s.notices) ? s.notices : {},
-      };
-      for (const key of Object.keys(s)) {
-        delete s[key];
-      }
-      Object.assign(s, fresh);
-    }
+    const migratedFrom = s.schemaVersion === SCHEMA_VERSION ? null : migrateState(s);
     s.config = { ...DEFAULT_CONFIG, ...(isRecord(s.config) ? s.config : {}) };
     s.config.language = getLocale(s.config.language);
     s.listeners = isRecord(s.listeners) ? s.listeners : {};
@@ -13219,6 +13364,35 @@ const CustomizableRollListenerMod = (() => {
     }
     s.notices = isRecord(s.notices) ? s.notices : {};
     return migratedFrom;
+  }
+
+  /**
+   * Rewrites an older state in the current schema, keeping what it can.
+   *
+   * @param {object} s State (changed in place).
+   * @returns {number|null} 1 when it was a version 1 install, otherwise null.
+   */
+  function migrateState(s) {
+    // Version 1 kept {version: 1, help: characterId, listen: 'on'|'off'}.
+    const fromV1 =
+      s.schemaVersion === undefined && ('help' in s || 'listen' in s || 'version' in s);
+    const config = { ...DEFAULT_CONFIG, ...(isRecord(s.config) ? s.config : {}) };
+    if (fromV1) {
+      config.enabled = s.listen !== 'off';
+    }
+    const fresh = {
+      schemaVersion: SCHEMA_VERSION,
+      config,
+      characterId: toText(s.characterId || s.help),
+      listeners: isRecord(s.listeners) ? s.listeners : {},
+      order: Array.isArray(s.order) ? s.order : [],
+      notices: isRecord(s.notices) ? s.notices : {},
+    };
+    for (const key of Object.keys(s)) {
+      delete s[key];
+    }
+    Object.assign(s, fresh);
+    return fromV1 ? 1 : null;
   }
 
   /**
@@ -13310,7 +13484,12 @@ const CustomizableRollListenerMod = (() => {
    * @returns {string[]} Items.
    */
   function cleanList(value, limit = MAX_LIST_ITEMS) {
-    const items = Array.isArray(value) ? value : toText(value) ? [value] : [];
+    let items = [];
+    if (Array.isArray(value)) {
+      items = value;
+    } else if (toText(value)) {
+      items = [value];
+    }
     return [...new Set(items.map(toText).filter(Boolean))].slice(0, limit);
   }
 
@@ -13411,7 +13590,8 @@ const CustomizableRollListenerMod = (() => {
    * @returns {string} JSON text.
    */
   function serialiseRules(listener) {
-    const { name: _name, ...rules } = listener;
+    const rules = { ...listener };
+    delete rules.name;
     return JSON.stringify({ [RULES_MARKER]: SCHEMA_VERSION, ...rules });
   }
 
@@ -13836,7 +14016,8 @@ const CustomizableRollListenerMod = (() => {
    *          null when no action keyword was given.
    */
   function parseLegacyCommand(content) {
-    const [, details = '', ...commands] = toText(content).split(/\s+\\\\/);
+    // Pieces start at a "\\" after a space; the spaces before it are trimmed later.
+    const [, details = '', ...commands] = toText(content).split(/\s\\\\/);
     const action = ACTIONS.find((a) => details.toLowerCase().startsWith(a));
     if (!action) {
       return null;
@@ -13854,7 +14035,7 @@ const CustomizableRollListenerMod = (() => {
     }
     if ('text' in values) {
       const terms = values.text
-        .split(/\s*&&\s*/)
+        .split('&&')
         .map((term) => term.trim())
         .filter(Boolean);
       options.regex = needsRegex(terms) ? 'on' : 'off';
@@ -14105,7 +14286,7 @@ const CustomizableRollListenerMod = (() => {
     }
     const name = toText(ability.get('name'));
     const stored = parseStoredRules(ability.get('description'), name);
-    if (stored && stored.version === 2) {
+    if (stored?.version === 2) {
       // The GM edited the rules JSON by hand.
       putListener(ability.id, stored.rules);
     } else {
@@ -14198,7 +14379,43 @@ const CustomizableRollListenerMod = (() => {
    * @returns {string} Content with each quoted data: URI cut to its type.
    */
   function shortenDataUris(text) {
-    return String(text).replaceAll(/(["'])data:([^,;"']*)[^"']*\1/gi, '$1data:$2,…$1');
+    const source = String(text);
+    let out = '';
+    let from = 0;
+    for (const start of source.matchAll(/(["'])data:/gi)) {
+      if (start.index < from) {
+        continue;
+      }
+      const quote = start[1];
+      const bodyStart = start.index + start[0].length;
+      const end = nextQuote(source, bodyStart);
+      // A data: URI ends at the same quote it started with.
+      if (end < 0 || source[end] !== quote) {
+        continue;
+      }
+      const body = source.slice(bodyStart, end);
+      const typeEnd = body.search(/[,;]/);
+      const type = typeEnd < 0 ? body : body.slice(0, typeEnd);
+      out += `${source.slice(from, start.index)}${quote}data:${type},…${quote}`;
+      from = end + 1;
+    }
+    return out + source.slice(from);
+  }
+
+  /**
+   * Returns the position of the next single or double quote.
+   *
+   * @param {string} text Text.
+   * @param {number} from Position to search from.
+   * @returns {number} Position, or -1 when there is none.
+   */
+  function nextQuote(text, from) {
+    const double = text.indexOf('"', from);
+    const single = text.indexOf("'", from);
+    if (double < 0 || single < 0) {
+      return Math.max(double, single);
+    }
+    return Math.min(double, single);
   }
 
   /**
@@ -14224,7 +14441,8 @@ const CustomizableRollListenerMod = (() => {
           .filter(Boolean)
           .join(', ');
         const die = d.sides ? `d${d.sides}` : '?';
-        return `${die}:${d.value}${flags ? ` (${flags})` : ''}`;
+        const note = flags ? ' (' + flags + ')' : '';
+        return `${die}:${d.value}${note}`;
       })
       .join(' ');
     const label = roll.name ? `${roll.name}: ` : `$[[${roll.index}]] `;
@@ -14271,17 +14489,17 @@ const CustomizableRollListenerMod = (() => {
         )
       );
     }
-    lines.push(buildSectionLabel(tr$1('inspect.rolls')));
     lines.push(
+      buildSectionLabel(tr$1('inspect.rolls')),
       message.rolls.length > 0
         ? buildCode(message.rolls.map(describeRollLine).join('\n'))
-        : `<div>${escapeHtml(tr$1('values.none'))}</div>`
+        : `<div>${escapeHtml(tr$1('values.none'))}</div>`,
+      buildSectionLabel(tr$1('inspect.text')),
+      buildCode(truncate(message.text)),
+      buildSectionLabel(tr$1('inspect.raw')),
+      buildCode(truncate(shortenDataUris(message.raw))),
+      buildSectionLabel(tr$1('inspect.listeners'))
     );
-    lines.push(buildSectionLabel(tr$1('inspect.text')));
-    lines.push(buildCode(truncate(message.text)));
-    lines.push(buildSectionLabel(tr$1('inspect.raw')));
-    lines.push(buildCode(truncate(shortenDataUris(message.raw))));
-    lines.push(buildSectionLabel(tr$1('inspect.listeners')));
     const listeners = getListeners();
     if (listeners.length === 0) {
       lines.push(`<div>${escapeHtml(tr$1('menu.noListeners'))}</div>`);
@@ -14300,9 +14518,8 @@ const CustomizableRollListenerMod = (() => {
         `<div>${mark} <strong>${escapeHtml(listener.name)}</strong> — ${escapeHtml(why)}</div>`
       );
     }
-    lines.push(
-      `<div style="margin-top:4px">${buildButton(tr$1('buttons.inspect'), `${COMMAND} inspect`)}</div>`
-    );
+    const again = buildButton(tr$1('buttons.inspect'), `${COMMAND} inspect`);
+    lines.push(`<div style="margin-top:4px">${again}</div>`);
     whisper(playerId, tr$1('titles.inspect'), lines);
     // Extra data (Beacon's roll objects and so on) goes in its own whisper to
     // keep each message a reasonable size.
@@ -14357,30 +14574,46 @@ const CustomizableRollListenerMod = (() => {
     const now = Date.now();
     for (const { id, listener } of getListeners()) {
       const verdict = matchListener(listener, message);
-      if (!verdict.ok || isCoolingDown(id, listener.cooldown, now)) {
-        continue;
-      }
-      if (recordFire(id, now)) {
-        stopLoop(id, listener);
-        continue;
-      }
-      const mode = listener.speaker === 'default' ? config.speaker : listener.speaker;
-      runCommands(
-        getCommands(id),
-        resolveSpeaker(mode, message),
-        buildPlaceholderValues(message, verdict, listener.name)
-      );
-      for (const fn of observers) {
-        try {
-          fn({ id, listener: { ...listener }, message, verdict });
-        } catch (err) {
-          log(`${SCRIPT_NAME}: observer failed: ${err?.message || err}`);
+      if (verdict.ok && !isCoolingDown(id, listener.cooldown, now)) {
+        const fired = fireListener(id, listener, message, verdict, now);
+        if (fired && listener.stop) {
+          break;
         }
       }
-      if (listener.stop) {
-        break;
+    }
+  }
+
+  /**
+   * Runs a matched listener's commands and tells the observers, unless it
+   * keeps triggering itself, in which case it is switched off.
+   *
+   * @param {string} id Listener ID.
+   * @param {object} listener Listener rules.
+   * @param {object} message Analysed message.
+   * @param {object} verdict Match verdict.
+   * @param {number} now Time in milliseconds.
+   * @returns {boolean} True when its commands ran.
+   */
+  function fireListener(id, listener, message, verdict, now) {
+    if (recordFire(id, now)) {
+      stopLoop(id, listener);
+      return false;
+    }
+    const config = getConfig();
+    const mode = listener.speaker === 'default' ? config.speaker : listener.speaker;
+    runCommands(
+      getCommands(id),
+      resolveSpeaker(mode, message),
+      buildPlaceholderValues(message, verdict, listener.name)
+    );
+    for (const fn of observers) {
+      try {
+        fn({ id, listener: { ...listener }, message, verdict });
+      } catch (err) {
+        log(`${SCRIPT_NAME}: observer failed: ${err?.message || err}`);
       }
     }
+    return true;
   }
 
   /**

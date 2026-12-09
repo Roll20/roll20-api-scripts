@@ -244,7 +244,7 @@ export function handleAbilityChanged(ability) {
   }
   const name = toText(ability.get('name'));
   const stored = parseStoredRules(ability.get('description'), name);
-  if (stored && stored.version === 2) {
+  if (stored?.version === 2) {
     // The GM edited the rules JSON by hand.
     putListener(ability.id, stored.rules);
   } else {
