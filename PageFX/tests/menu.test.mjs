@@ -69,11 +69,11 @@ describe('making effects from chat', () => {
     assert.equal(game.fxState().effects[token.id].name, 'Fire pit');
   });
 
-  test('create with nothing selected says what to do', () => {
+  test('create with nothing selected makes an anchor and shows its card', () => {
     const game = createSandbox();
     game.ready();
     game.command('!pagefx create');
-    assert.match(game.lastChat(), /Select one or more tokens/);
+    assert.match(game.lastChat(), /Effect: PageFX/);
   });
 
   test('fx sets layer 1 and the effect starts on a live page', () => {

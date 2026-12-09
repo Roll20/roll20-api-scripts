@@ -225,19 +225,26 @@ describe('aiming beams at targets (2.1)', () => {
 });
 
 describe('reticle anchor tokens (2.1)', () => {
-  test('with no reticle image, create with nothing selected still asks for a token', () => {
+  const RETICLE = /^https:\/\/files\.d20\.io\/images\/509890357\/8bWK9HRpUkGuiKsUnfMWNg\/thumb\.webp$/;
+
+  test('create with nothing selected makes a reticle token on the GM layer', () => {
     const game = createSandbox();
     game.ready();
-    game.command('!pagefx create');
-    assert.match(game.lastChat(), /Select one or more tokens first/);
-    assert.equal(game.ofType('graphic').length, 0);
+    game.command('!pagefx create Storm');
+    const tokens = game.ofType('graphic');
+    assert.equal(tokens.length, 1);
+    const [anchor] = tokens;
+    assert.match(anchor.get('imgsrc'), RETICLE);
+    assert.equal(anchor.get('layer'), 'gmlayer');
+    assert.equal(anchor.get('name'), 'Storm');
+    assert.match(game.lastChat(), /Effect: Storm/);
   });
 
-  test('with no reticle image, icon says so and there is no card button', () => {
+  test('icon gives an effect token the reticle, from a card button', () => {
     const { game, anchor } = withBeam();
-    game.command(`!pagefx icon --ids ${anchor.id}`);
-    assert.match(game.lastChat(), /no reticle image/);
     game.command(`!pagefx edit --ids ${anchor.id}`);
-    assert.doesNotMatch(game.lastChat(), /!pagefx icon/);
+    assert.match(game.lastChat(), new RegExp(`!pagefx icon --ids ${anchor.id}`));
+    game.command(`!pagefx icon --ids ${anchor.id}`);
+    assert.match(anchor.get('imgsrc'), RETICLE);
   });
 });

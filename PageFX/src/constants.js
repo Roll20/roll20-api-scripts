@@ -32,8 +32,8 @@ export const HANDOUT_DECK_NAME = `PageFX - ${DECK_TITLE}`;
 export const HANDOUT_ICON_PATH = '/images/506991616/o-2KBIgum0flCxdYDGD2GQ/';
 export const HANDOUT_ICON = `https://files.d20.io${HANDOUT_ICON_PATH}thumb.webp`;
 // Reticle image for effect anchor tokens (2.1): a library image, given as its
-// thumb address. While empty, `create` with nothing selected and `icon` say so.
-export const FX_TOKEN_ICON = '';
+// thumb address (Steve's art, uploaded 2026-12-09; this upload serves WebP only).
+export const FX_TOKEN_ICON = 'https://files.d20.io/images/509890357/8bWK9HRpUkGuiKsUnfMWNg/thumb.webp';
 
 export const AUTHOR_LINKS = {
   original: {

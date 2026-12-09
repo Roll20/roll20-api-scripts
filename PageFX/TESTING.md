@@ -40,7 +40,7 @@ ROLL20_GAME_ID=22181951 PW_PROFILE_DIR=P:/Code/Dnd-Roll20/.pfx-auth/gm PW_PLAYER
 
 - [x] Aim a beam at a token, at an area and at the nearest player token: the beams point the right way and the effect card names the aim. The card first failed to show: Roll20 dropped it because of the **Aim at a token** button's `@{target}`, now written `&#64;` (see `DEVELOPERS.md`); the live button still sends `@{target|...}`.
 - [ ] Press **Aim at a token** and click a token; aim at a trigger token; move the target and see the beams follow.
-- [ ] New effect with nothing selected makes a reticle token on the GM layer; **Reticle image** swaps an effect token's art (needs the uploaded reticle address in `FX_TOKEN_ICON`). Without it, New effect with nothing selected asks for a token (checked live).
+- [x] New effect with nothing selected makes a reticle token on the GM layer, on a cell in the middle of the page, and shows its card; **Reticle image** swaps an effect token's art. Steve's art shows with a clear background on the map (checked live after uploading it, `FX_TOKEN_ICON`).
 - [x] The ready card shows at each start when switched on, in light and dark, with Menu, Help, Settings and Hide at load; no errors in the API console.
 - [ ] Welcome card on a fresh install; the One-Click checkbox.
 - [x] A language code in the Help handout rebuilds it in French, and the cards follow; menu, effect, settings, status, presets and help cards, the Help handout and the Command Deck in Roll20's light and dark modes, every button lined up.

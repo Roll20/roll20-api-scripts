@@ -5,7 +5,7 @@
  * Name: PageFX
  * Script: PageFX.js
  * Version: 2.1.0
- * Built: 2026-12-09T20:00:03.918Z
+ * Built: 2026-12-09T20:41:37.179Z
  */
 const PageFXMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const PageFXMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'PageFX';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T20:00:03.918Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T20:41:37.179Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -43,6 +43,9 @@ const PageFXMod = (() => {
   // on its image path. Only the webp files exist (thumb.png is a 404).
   const HANDOUT_ICON_PATH = '/images/506991616/o-2KBIgum0flCxdYDGD2GQ/';
   const HANDOUT_ICON = `https://files.d20.io${HANDOUT_ICON_PATH}thumb.webp`;
+  // Reticle image for effect anchor tokens (2.1): a library image, given as its
+  // thumb address (Steve's art, uploaded 2026-12-09; this upload serves WebP only).
+  const FX_TOKEN_ICON = 'https://files.d20.io/images/509890357/8bWK9HRpUkGuiKsUnfMWNg/thumb.webp';
 
   const AUTHOR_LINKS = {
     original: {
@@ -15816,10 +15819,24 @@ const PageFXMod = (() => {
    *   image or no such page.
    */
   function createAnchorToken(pageId, name) {
-    pageId ? getObj('page', pageId) : null;
-    {
+    const page = pageId ? getObj('page', pageId) : null;
+    if (!page) {
       return null;
     }
+    const metrics = pageMetrics(pageValues(page));
+    // The cell nearest the middle, so the token sits on the grid.
+    const col = Math.floor(metrics.widthPx / metrics.cellPx / 2);
+    const row = Math.floor(metrics.heightPx / metrics.cellPx / 2);
+    return createObj('graphic', {
+      _pageid: page.id,
+      layer: 'gmlayer',
+      imgsrc: FX_TOKEN_ICON,
+      name: truncate(toText(name) || NEW_EFFECT_NAME, MAX_NAME_LENGTH),
+      left: (col + 0.5) * metrics.cellPx,
+      top: (row + 0.5) * metrics.cellPx,
+      width: metrics.cellPx,
+      height: metrics.cellPx,
+    });
   }
 
   /**
@@ -15829,9 +15846,8 @@ const PageFXMod = (() => {
    * @returns {boolean} False when there is no reticle image.
    */
   function useReticle(token) {
-    {
-      return false;
-    }
+    token.set('imgsrc', FX_TOKEN_ICON);
+    return true;
   }
 
   /**
@@ -17639,7 +17655,7 @@ const PageFXMod = (() => {
         effect.layers.length < MAX_LAYERS
           ? button(t('buttons.addLayer', lang), `${COMMAND} layer add ${ids}`)
           : '',
-        '',
+        button(t('buttons.icon', lang), `${COMMAND} icon ${ids}`),
         button(
           t('buttons.delete', lang),
           `${COMMAND} delete ${query(t('prompts.confirmDelete', lang), [
@@ -18606,7 +18622,7 @@ const PageFXMod = (() => {
       return;
     }
     const tokens = effects.map((e) => getObj('graphic', e.id)).filter(Boolean);
-    if (!tokens.every((token) => useReticle())) {
+    if (!tokens.every((token) => useReticle(token))) {
       whisperError(ctx.playerId, t('errors.noReticle', ctx.lang));
       return;
     }
@@ -18714,7 +18730,7 @@ const PageFXMod = (() => {
   function createAtAnchor(ctx, name) {
     const player = ctx.playerId ? getObj('player', ctx.playerId) : null;
     const pageId = toText(player?.get('_lastpage')) || toText(Campaign().get('playerpageid'));
-    const token = createAnchorToken(pageId);
+    const token = createAnchorToken(pageId, name);
     if (!token) {
       whisperError(ctx.playerId, t('errors.selectToken', ctx.lang));
       return;
