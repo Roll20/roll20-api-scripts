@@ -106,6 +106,49 @@ export function resetDetection(trap) {
 }
 
 /**
+ * Returns how far a token is from a trap or the nearest of its trigger lines.
+ *
+ * @param {object} token Moving token.
+ * @param {object} trap Trap token.
+ * @param {object} config Trap settings.
+ * @returns {number} Distance.
+ */
+function nearestDistance(token, trap, config) {
+  let dist = searchDistance(token, trap);
+  if (Array.isArray(config.triggerPaths)) {
+    for (const path of config.triggerPaths.map((id) => getPath(id)).filter(Boolean)) {
+      dist = Math.min(dist, searchDistance(token, path));
+    }
+  }
+  return dist;
+}
+
+/**
+ * Runs the theme's passive search, reporting its errors, thrown or rejected.
+ *
+ * @param {object} theme Trap theme.
+ * @param {object} trap Trap token.
+ * @param {object} token Searching token.
+ * @returns {void}
+ */
+function themePassiveSearch(theme, trap, token) {
+  const report = (err) =>
+    diagnose(
+      'diagnostics.themeFailed',
+      { theme: theme.name, error: err?.message || String(err) },
+      err
+    );
+  try {
+    const result = theme.passiveSearch(trap, token);
+    if (typeof result?.catch === 'function') {
+      result.catch(report);
+    }
+  } catch (err) {
+    report(err);
+  }
+}
+
+/**
  * Lets the theme passively search for the traps a token can see and is near.
  *
  * @param {object} token Moving token.
@@ -119,35 +162,9 @@ export function checkPassiveSearch(token) {
   const traps = getTrapsOnPage(token.get('_pageid')).filter((trap) => !isNoticed(trap.id));
   for (const trap of filterInSight(token, traps)) {
     const { config } = readConfig(trap);
-    let dist = searchDistance(token, trap);
-    if (Array.isArray(config.triggerPaths)) {
-      for (const pathId of config.triggerPaths) {
-        const path = getPath(pathId);
-        if (path) {
-          dist = Math.min(dist, searchDistance(token, path));
-        }
-      }
-    }
     const limit = toNumber(trap.get('aura2_radius')) || toNumber(config.searchDist);
-    if (!limit || dist < limit) {
-      try {
-        const result = theme.passiveSearch(trap, token);
-        if (result && typeof result.catch === 'function') {
-          result.catch((err) =>
-            diagnose(
-              'diagnostics.themeFailed',
-              { theme: theme.name, error: err?.message || String(err) },
-              err
-            )
-          );
-        }
-      } catch (err) {
-        diagnose(
-          'diagnostics.themeFailed',
-          { theme: theme.name, error: err?.message || String(err) },
-          err
-        );
-      }
+    if (!limit || nearestDistance(token, trap, config) < limit) {
+      themePassiveSearch(theme, trap, token);
     }
   }
 }

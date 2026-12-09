@@ -28,13 +28,15 @@ export function noteAdded(token) {
 }
 
 /**
- * Returns the trap collisions for a token's last move, in the order met.
- * Traps with trigger lines collide through their lines.
+ * Lists what a moving token can collide with: each trap, or its trigger
+ * lines, skipping traps with no trigger and, for a flying token, traps
+ * that only catch walkers.
  *
  * @param {object} token Moving token.
- * @returns {object[]} Collisions {token, other: trap, pt, dist, triggeredByPath}.
+ * @returns {{pathOwners: object, targets: object[]}} Targets, and the traps
+ *   each trigger line belongs to.
  */
-export function getTrapCollisions(token) {
+function collisionTargets(token) {
   const flying = !!token.get(`status_${MARKER.FLYING}`);
   const pathOwners = {};
   const targets = [];
@@ -46,18 +48,31 @@ export function getTrapCollisions(token) {
     if (config.triggerPaths === 'none') {
       continue;
     }
-    if (Array.isArray(config.triggerPaths)) {
-      for (const id of config.triggerPaths) {
-        const path = getPath(id);
-        if (path) {
-          (pathOwners[id] = pathOwners[id] || []).push(trap);
-          targets.push(path);
-        }
-      }
-    } else {
+    if (!Array.isArray(config.triggerPaths)) {
       targets.push(trap);
+      continue;
+    }
+    for (const id of config.triggerPaths) {
+      const path = getPath(id);
+      if (path) {
+        pathOwners[id] = pathOwners[id] || [];
+        pathOwners[id].push(trap);
+        targets.push(path);
+      }
     }
   }
+  return { pathOwners, targets };
+}
+
+/**
+ * Returns the trap collisions for a token's last move, in the order met.
+ * Traps with trigger lines collide through their lines.
+ *
+ * @param {object} token Moving token.
+ * @returns {object[]} Collisions {token, other: trap, pt, dist, triggeredByPath}.
+ */
+export function getTrapCollisions(token) {
+  const { pathOwners, targets } = collisionTargets(token);
   if (!targets.length || typeof TokenCollisions === 'undefined') {
     return [];
   }
@@ -77,6 +92,29 @@ export function getTrapCollisions(token) {
 }
 
 /**
+ * Stops a token that set a trap off, at the trap's edge or centre.
+ *
+ * @param {object} token Moving token.
+ * @param {object} trap Trap token.
+ * @param {object} config Trap settings.
+ * @param {object} collision The collision.
+ * @returns {string} Where the trap stops tokens: edge, center or none.
+ */
+function stopToken(token, trap, config, collision) {
+  // 3.x: a trap with a delay never stops the token that set it off.
+  const stopAt = toNumber(config.delay) > 0 ? 'none' : config.stopAt || 'center';
+  if (config.gmOnly) {
+    return stopAt;
+  }
+  if (stopAt === 'edge' && collision.pt) {
+    token.set({ lastmove: '', left: collision.pt[0], top: collision.pt[1] });
+  } else if (stopAt === 'center' && !Array.isArray(config.effectShape)) {
+    token.set({ lastmove: '', left: trap.get('left'), top: trap.get('top') });
+  }
+  return stopAt;
+}
+
+/**
  * Sets off the traps a token crossed, stopping at the first trap that stops it.
  *
  * @param {object} token Moving token.
@@ -93,14 +131,7 @@ function checkActivations(token) {
     if (Array.isArray(config.ignores) && config.ignores.includes(token.id)) {
       continue;
     }
-    // 3.x: a trap with a delay never stops the token that set it off.
-    const stopAt = toNumber(config.delay) > 0 ? 'none' : config.stopAt || 'center';
-    const selfArea = !Array.isArray(config.effectShape);
-    if (stopAt === 'edge' && !config.gmOnly && collision.pt) {
-      token.set({ lastmove: '', left: collision.pt[0], top: collision.pt[1] });
-    } else if (stopAt === 'center' && !config.gmOnly && selfArea) {
-      token.set({ lastmove: '', left: trap.get('left'), top: trap.get('top') });
-    }
+    const stopAt = stopToken(token, trap, config, collision);
     const result = activate(trap, {
       source: SOURCES.MOVEMENT,
       triggerToken: token,

@@ -74,6 +74,32 @@ export function setSide(token, side) {
 }
 
 /**
+ * Hides, shows or turns one scenery token.
+ *
+ * @param {object} token Scenery token.
+ * @param {object} action {op, layer, side}.
+ * @returns {boolean} True when the token changed.
+ */
+function applySceneryOp(token, action) {
+  if (action.op === 'hide') {
+    token.set('layer', 'gmlayer');
+    return true;
+  }
+  if (action.op === 'reveal') {
+    const layer = REVEAL_LAYERS.includes(action.layer) ? action.layer : 'map';
+    token.set('layer', layer);
+    if (layer === 'map') {
+      toBack(token);
+    }
+    return true;
+  }
+  if (action.op === 'side') {
+    return !!setSide(token, toNumber(action.side) ?? 1);
+  }
+  return false;
+}
+
+/**
  * Runs one scenery action.
  *
  * @param {object} trap Trap token.
@@ -89,20 +115,8 @@ export function runScenery(trap, action) {
       continue;
     }
     remember(trap.id, token);
-    if (action.op === 'hide') {
-      token.set('layer', 'gmlayer');
+    if (applySceneryOp(token, action)) {
       changed++;
-    } else if (action.op === 'reveal') {
-      const layer = REVEAL_LAYERS.includes(action.layer) ? action.layer : 'map';
-      token.set('layer', layer);
-      if (layer === 'map') {
-        toBack(token);
-      }
-      changed++;
-    } else if (action.op === 'side') {
-      if (setSide(token, toNumber(action.side) ?? 1)) {
-        changed++;
-      }
     }
   }
   return changed;
