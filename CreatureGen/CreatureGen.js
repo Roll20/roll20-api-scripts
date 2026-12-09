@@ -5,7 +5,7 @@
  * Name: CreatureGen
  * Script: CreatureGen.js
  * Version: 2.1.0
- * Built: 2026-12-09T04:21:54.450Z
+ * Built: 2026-12-09T05:09:21.766Z
  * ------------------------------------------------
  * Copyright (C) 2015 Ken L. (CreatureGen 1.0 to 1.32), with contributions by
  * Andy W., Shu Zong C., Carlos R. L. Rodrigues and Dan Power.
@@ -26,7 +26,7 @@ const CreatureGenMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'CreatureGen';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T04:21:54.450Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T05:09:21.766Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -153,7 +153,7 @@ const CreatureGenMod = (() => {
     critConfirm: true,
     links: 'aon',
     profile: 'none',
-    startupMessage: true,
+    showReadyMessage: false,
   });
 
   // Settings shown as on/off switches.
@@ -164,27 +164,28 @@ const CreatureGenMod = (() => {
     'vision',
     'defaultToken',
     'critConfirm',
-    'startupMessage',
+    'showReadyMessage',
   ];
 
-  // Colour palette for chat cards and handouts.
-  const COLOR_HEADER_BG = '#1d1638';
-  const COLOR_HEADER_TEXT = '#e6dfff';
-  const COLOR_CARD_BG_TOP = '#2a1f4f';
-  const COLOR_CARD_BG_BOTTOM = '#151027';
-  const COLOR_BORDER = '#4b3a85';
-  const COLOR_TEXT = '#ece8f7';
-  const COLOR_MUTED = '#a99fc9';
+  // Colour palette for chat cards and handouts: the slate layout shared by
+  // MidNiteShadow7's Mods, with CreatureGen's own purple accent and buttons.
+  const COLOR_HEADER_BG = '#1e2733';
+  const COLOR_HEADER_TEXT = '#eef3f8';
+  const COLOR_CARD_BG_TOP = '#33414f';
+  const COLOR_CARD_BG_BOTTOM = '#19212b';
+  const COLOR_BORDER = '#4f6276';
+  const COLOR_TEXT = '#e7edf3';
+  const COLOR_MUTED = '#a7b5c3';
   const COLOR_ACCENT = '#b388ff';
   const COLOR_BUTTON_BG = '#6a0dad';
   const COLOR_BUTTON_TEXT = '#ffffff';
-  const COLOR_BUTTON2_BG = '#2f2556';
-  const COLOR_BUTTON2_BORDER = '#5b4a99';
+  const COLOR_BUTTON_ALT_BG = '#26303c';
+  const COLOR_BUTTON_ALT_BORDER = '#5d7186';
   const COLOR_ERROR_BG = '#fee2e2';
   const COLOR_ERROR_BORDER = '#991b1b';
   const COLOR_ERROR_TEXT = '#991b1b';
-  const COLOR_ON = '#6fcf97';
-  const COLOR_OFF = '#eb5757';
+  const COLOR_SUCCESS = '#5fd38d';
+  const COLOR_FAILURE = '#ff7b7b';
   // Roll results: a plain roll, a critical threat and a confirmed critical.
   const COLOR_ROLL_BG = '#3b2f6b';
   const COLOR_THREAT = '#f2c94c';
@@ -624,7 +625,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Instellings',
       help: 'CreatureGen - Opdragte',
       import: 'CreatureGen - Invoer',
-      ready: 'CreatureGen is gereed',
+    },
+    ready: {
+      body: 'CreatureGen {version} is gereed.',
+      hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
     },
     menu: {
       intro:
@@ -653,7 +657,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Rol kritieke bevestigings',
       links: 'Reëlskakels',
       profile: 'Bladsjabloon',
-      startupMessage: 'Beginboodskap',
+      showReadyMessage: 'Wys die gereed-boodskap by laai',
     },
     choices: {
       bar: {
@@ -703,6 +707,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Voer in uit ’n uitdeelstuk',
       update: 'Werk gekose joernale by',
       showPlayers: 'Wys aan spelers',
+      hideReady: 'Versteek by laai',
     },
     check: {
       title: 'Kontrole van die bladsjabloon',
@@ -858,7 +863,6 @@ const CreatureGenMod = (() => {
       languages: 'Tale',
     },
     messages: {
-      startupVersion: 'Weergawe {version} loop.',
       readyHint:
         'Plak ’n Pathfinder-statblok in ’n speelstuk se SL-notas, kies die speelstuk en tik {command}.',
       legacyState:
@@ -1019,7 +1023,8 @@ const CreatureGenMod = (() => {
           links: 'Waarheen spreuk-, talent- en vaardigheidsname skakel.',
           profile:
             'Watter karakterblad se eie velde ook ingevul word: ’n ingeboude sjabloon, of jou eie sjabloon-uitdeelstuk.',
-          startupMessage: 'Wys die beginkaart aan die SL.',
+          showReadyMessage:
+            "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
         },
       },
       profiles: {
@@ -1037,6 +1042,14 @@ const CreatureGenMod = (() => {
         check:
           'Om ’n sjabloon voor invoer te toets, druk Kontroleer die bladsjabloon in die kieslys, of tik !creaturegen check. Dit skryf niks nie. Dit vergelyk die sjabloon met die eienskappe op karakters wat CreatureGen nie gemaak het nie, en wys name uit wat nie een van hulle het nie, velde wat die blad met ’n formule uitwerk, en ’n ingeboude sjabloon wat beter pas. Kies eers speelstukke om elke waarde te sien wat hulle statblokke sou skryf, en wat ’n bywerking sou verander.',
         fields: 'Wese-velde:',
+      },
+      languages: {
+        title: 'Tale',
+        body: 'Kies die taal met {command} <kode>.',
+        switch: "Klik op 'n kode om na daardie taal oor te skakel.",
+        colCode: 'Kode',
+        colName: 'Taal',
+        colNative: 'Eie naam',
       },
       upgrading: {
         title: 'Opgradering van 1.32',
@@ -1074,7 +1087,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Configuració',
       help: 'CreatureGen - Ordres',
       import: 'CreatureGen - Importació',
-      ready: 'CreatureGen està a punt',
+    },
+    ready: {
+      body: 'CreatureGen {version} està a punt.',
+      hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
     },
     menu: {
       intro:
@@ -1103,7 +1119,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Tira les confirmacions de crític',
       links: 'Enllaços a les regles',
       profile: 'Plantilla de full',
-      startupMessage: 'Missatge d’inici',
+      showReadyMessage: 'Mostra el missatge de preparat en carregar',
     },
     choices: {
       bar: {
@@ -1153,6 +1169,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Importa d’un document',
       update: 'Actualitza els diaris seleccionats',
       showPlayers: 'Mostra als jugadors',
+      hideReady: 'Amaga en carregar',
     },
     check: {
       title: 'Comprovació de la plantilla de full',
@@ -1308,7 +1325,6 @@ const CreatureGenMod = (() => {
       languages: 'Idiomes',
     },
     messages: {
-      startupVersion: 'S’està executant la versió {version}.',
       readyHint:
         'Enganxa un bloc d’estadístiques de Pathfinder a les notes del DJ d’una fitxa, selecciona la fitxa i escriu {command}.',
       legacyState:
@@ -1471,7 +1487,8 @@ const CreatureGenMod = (() => {
           links: 'On enllacen els noms de conjurs, dots i habilitats.',
           profile:
             'Quins camps propis d’un full de personatge s’omplen també: una plantilla integrada o el teu propi document de plantilla.',
-          startupMessage: 'Mostra la targeta d’inici al DJ.',
+          showReadyMessage:
+            "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
         },
       },
       profiles: {
@@ -1489,6 +1506,14 @@ const CreatureGenMod = (() => {
         check:
           'Per provar una plantilla abans d’importar, prem Comprova la plantilla de full al menú, o escriu !creaturegen check. No escriu res. Compara la plantilla amb els atributs dels personatges que CreatureGen no ha creat, i assenyala els noms que cap d’ells té, els camps que el full calcula amb una fórmula i una plantilla integrada que s’hi ajusta millor. Selecciona fitxes abans per veure cada valor que escriurien els seus blocs i què canviaria una actualització.',
         fields: 'Camps de criatura:',
+      },
+      languages: {
+        title: 'Idiomes',
+        body: "Tria l'idioma amb {command} <codi>.",
+        switch: 'Fes clic en un codi per canviar a aquella llengua.',
+        colCode: 'Codi',
+        colName: 'Idioma',
+        colNative: 'Nom original',
       },
       upgrading: {
         title: 'Actualització des de la 1.32',
@@ -1525,7 +1550,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - 設定',
       help: 'CreatureGen - 指令',
       import: 'CreatureGen - 匯入',
-      ready: 'CreatureGen 已就緒',
+    },
+    ready: {
+      body: 'CreatureGen {version} 已就緒。',
+      hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
     },
     menu: {
       intro: '把 Pathfinder 數據區塊貼到標記的 GM 筆記中，選取該標記，然後匯入。',
@@ -1553,7 +1581,7 @@ const CreatureGenMod = (() => {
       critConfirm: '擲重擊確認',
       links: '規則連結',
       profile: '角色卡範本',
-      startupMessage: '啟動訊息',
+      showReadyMessage: '載入時顯示就緒訊息',
     },
     choices: {
       bar: {
@@ -1603,6 +1631,7 @@ const CreatureGenMod = (() => {
       importHandout: '從講義匯入',
       update: '更新選取的日誌',
       showPlayers: '展示給玩家',
+      hideReady: '載入時隱藏',
     },
     check: {
       title: '角色卡範本檢查',
@@ -1753,7 +1782,6 @@ const CreatureGenMod = (() => {
       languages: '語言',
     },
     messages: {
-      startupVersion: '版本 {version} 正在執行。',
       readyHint: '把 Pathfinder 數據區塊貼到標記的 GM 筆記中，選取該標記，然後輸入 {command}。',
       legacyState: '已移除 CreatureGen 1.32 遺留的設定。卡片樣式現在是一項設定。',
       addedToTurnOrder: '已加入回合順序：{count}。',
@@ -1903,7 +1931,8 @@ const CreatureGenMod = (() => {
           critConfirm: '出現重擊威脅時擲確認骰。',
           links: '法術、專長與技能名稱連結到哪裡。',
           profile: '同時要填寫哪種角色卡自己的欄位：內建範本，或你自己的範本講義。',
-          startupMessage: '向 GM 顯示啟動卡片。',
+          showReadyMessage:
+            '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
         },
       },
       profiles: {
@@ -1921,6 +1950,14 @@ const CreatureGenMod = (() => {
         check:
           '要在匯入前測試範本，請在選單中按「檢查角色卡範本」，或輸入 !creaturegen check。它不會寫入任何內容。它會把範本與非 CreatureGen 建立之角色上的屬性比較，指出沒有任何角色擁有的名稱、角色卡以公式計算的欄位，以及更合適的內建範本。先選取標記，即可查看其數據區塊會寫入的每個數值，以及更新會變更什麼。',
         fields: '生物欄位：',
+      },
+      languages: {
+        title: '語言',
+        body: '用 {command} <code> 選擇語言。',
+        switch: '點選代碼即可切換到該語言。',
+        colCode: '代碼',
+        colName: '語言',
+        colNative: '原文名稱',
       },
       upgrading: {
         title: '從 1.32 升級',
@@ -1957,7 +1994,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Nastavení',
       help: 'CreatureGen - Příkazy',
       import: 'CreatureGen - Import',
-      ready: 'CreatureGen je připraven',
+    },
+    ready: {
+      body: 'CreatureGen {version} je připraven.',
+      hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
     },
     menu: {
       intro:
@@ -1986,7 +2026,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Házet potvrzení kritických zásahů',
       links: 'Odkazy na pravidla',
       profile: 'Šablona listu postavy',
-      startupMessage: 'Úvodní zpráva',
+      showReadyMessage: 'Zobrazit zprávu o připravenosti při načtení',
     },
     choices: {
       bar: {
@@ -2036,6 +2076,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Importovat z podkladu',
       update: 'Aktualizovat vybrané deníky',
       showPlayers: 'Ukázat hráčům',
+      hideReady: 'Skrýt při načtení',
     },
     check: {
       title: 'Kontrola šablony listu postavy',
@@ -2190,7 +2231,6 @@ const CreatureGenMod = (() => {
       languages: 'Jazyky',
     },
     messages: {
-      startupVersion: 'Běží verze {version}.',
       readyHint:
         'Vložte statblok z Pathfinderu do poznámek PJ u žetonu, vyberte žeton a napište {command}.',
       legacyState:
@@ -2350,7 +2390,8 @@ const CreatureGenMod = (() => {
           links: 'Kam vedou odkazy z názvů kouzel, odborností a dovedností.',
           profile:
             'Která vlastní pole listu postavy se také vyplní: vestavěná šablona, nebo váš vlastní podklad se šablonou.',
-          startupMessage: 'Ukáže PJ úvodní kartu.',
+          showReadyMessage:
+            'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
         },
       },
       profiles: {
@@ -2368,6 +2409,14 @@ const CreatureGenMod = (() => {
         check:
           'Chcete-li šablonu před importem otestovat, stiskněte v nabídce Zkontrolovat šablonu listu postavy, nebo napište !creaturegen check. Nic nezapisuje. Porovná šablonu s atributy na postavách, které nevytvořil CreatureGen, a upozorní na názvy, které nemá žádná z nich, na pole, která list počítá vzorcem, a na vestavěnou šablonu, která se hodí lépe. Nejprve vyberte žetony, abyste viděli každou hodnotu, kterou by jejich statbloky zapsaly, a co by aktualizace změnila.',
         fields: 'Pole tvora:',
+      },
+      languages: {
+        title: 'Jazyky',
+        body: 'Jazyk vyber příkazem {command} <code>.',
+        switch: 'Kliknutím na kód přepnete na daný jazyk.',
+        colCode: 'Kód',
+        colName: 'Jazyk',
+        colNative: 'Původní název',
       },
       upgrading: {
         title: 'Přechod z verze 1.32',
@@ -2404,7 +2453,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Indstillinger',
       help: 'CreatureGen - Kommandoer',
       import: 'CreatureGen - Import',
-      ready: 'CreatureGen er klar',
+    },
+    ready: {
+      body: 'CreatureGen {version} er klar.',
+      hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
     },
     menu: {
       intro: 'Indsæt en Pathfinder-statblok i et tokens GM-noter, vælg tokenet, og importér det.',
@@ -2432,7 +2484,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Slå bekræftelse af kritiske træffere',
       links: 'Regellinks',
       profile: 'Arkskabelon',
-      startupMessage: 'Opstartsbesked',
+      showReadyMessage: 'Vis klar-beskeden ved indlæsning',
     },
     choices: {
       bar: {
@@ -2482,6 +2534,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Importér fra et handout',
       update: 'Opdatér valgte karakterer',
       showPlayers: 'Vis for spillerne',
+      hideReady: 'Skjul ved indlæsning',
     },
     check: {
       title: 'Tjek af arkskabelon',
@@ -2638,7 +2691,6 @@ const CreatureGenMod = (() => {
       languages: 'Sprog',
     },
     messages: {
-      startupVersion: 'Version {version} kører.',
       readyHint:
         'Indsæt en Pathfinder-statblok i et tokens GM-noter, vælg tokenet, og skriv {command}.',
       legacyState:
@@ -2798,7 +2850,8 @@ const CreatureGenMod = (() => {
           links: 'Hvor navne på besværgelser, talenter og færdigheder linker hen.',
           profile:
             'Hvilket karakterarks egne felter der også skal udfyldes: en indbygget skabelon eller dit eget skabelon-handout.',
-          startupMessage: 'Viser opstartskortet for GM’en.',
+          showReadyMessage:
+            'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
         },
       },
       profiles: {
@@ -2816,6 +2869,14 @@ const CreatureGenMod = (() => {
         check:
           'For at teste en skabelon før import skal du trykke på Tjek arkskabelonen i menuen eller skrive !creaturegen check. Det skriver ingenting. Det sammenligner skabelonen med attributterne på karakterer, som CreatureGen ikke har lavet, og påpeger navne, som ingen af dem har, felter, som arket regner ud med en formel, og en indbygget skabelon, der passer bedre. Vælg tokens først for at se hver værdi, deres statblokke ville skrive, og hvad en opdatering ville ændre.',
         fields: 'Væsenfelter:',
+      },
+      languages: {
+        title: 'Sprog',
+        body: 'Vælg sproget med {command} <kode>.',
+        switch: 'Klik på en kode for at skifte til det sprog.',
+        colCode: 'Kode',
+        colName: 'Sprog',
+        colNative: 'Eget navn',
       },
       upgrading: {
         title: 'Opgradering fra 1.32',
@@ -2852,7 +2913,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Instellingen',
       help: 'CreatureGen - Commando’s',
       import: 'CreatureGen - Import',
-      ready: 'CreatureGen is klaar',
+    },
+    ready: {
+      body: 'CreatureGen {version} is klaar.',
+      hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
     },
     menu: {
       intro:
@@ -2881,7 +2945,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Kritieke bevestigingen werpen',
       links: 'Regellinks',
       profile: 'Bladsjabloon',
-      startupMessage: 'Opstartbericht',
+      showReadyMessage: 'Klaar-bericht tonen bij laden',
     },
     choices: {
       bar: {
@@ -2931,6 +2995,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Importeren uit een handout',
       update: 'Geselecteerde personages bijwerken',
       showPlayers: 'Aan spelers tonen',
+      hideReady: 'Verbergen bij laden',
     },
     check: {
       title: 'Controle van het bladsjabloon',
@@ -3087,7 +3152,6 @@ const CreatureGenMod = (() => {
       languages: 'Talen',
     },
     messages: {
-      startupVersion: 'Versie {version} draait.',
       readyHint:
         'Plak een Pathfinder-statblok in de GM-notities van een token, selecteer de token en typ {command}.',
       legacyState:
@@ -3250,7 +3314,8 @@ const CreatureGenMod = (() => {
           links: 'Waarheen namen van spreuken, talenten en vaardigheden linken.',
           profile:
             'Welk personageblad ook eigen velden ingevuld krijgt: een ingebouwd sjabloon, of je eigen sjabloonhandout.',
-          startupMessage: 'Toont de opstartkaart aan de GM.',
+          showReadyMessage:
+            'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
         },
       },
       profiles: {
@@ -3268,6 +3333,14 @@ const CreatureGenMod = (() => {
         check:
           'Om een sjabloon te testen voor je importeert, druk je op Bladsjabloon controleren in het menu, of typ je !creaturegen check. Er wordt niets geschreven. Het sjabloon wordt vergeleken met de attributen op personages die CreatureGen niet heeft gemaakt, en je ziet namen die geen van hen heeft, velden die het blad met een formule berekent en een ingebouwd sjabloon dat beter past. Selecteer eerst tokens om elke waarde te zien die hun statblokken zouden schrijven, en wat een update zou wijzigen.',
         fields: 'Wezenvelden:',
+      },
+      languages: {
+        title: 'Talen',
+        body: 'Kies de taal met {command} <code>.',
+        switch: 'Klik op een code om naar die taal over te schakelen.',
+        colCode: 'Code',
+        colName: 'Taal',
+        colNative: 'Eigen naam',
       },
       upgrading: {
         title: 'Upgraden vanaf 1.32',
@@ -3304,7 +3377,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Settings',
       help: 'CreatureGen - Commands',
       import: 'CreatureGen - Import',
-      ready: 'CreatureGen is ready',
+    },
+    ready: {
+      body: 'CreatureGen {version} is ready.',
+      hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
     },
     menu: {
       intro:
@@ -3333,7 +3409,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Roll critical confirmations',
       links: 'Rule links',
       profile: 'Sheet template',
-      startupMessage: 'Start-up message',
+      showReadyMessage: 'Show the ready message at load',
     },
     choices: {
       bar: {
@@ -3383,6 +3459,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Import from a handout',
       update: 'Update selected journals',
       showPlayers: 'Show to players',
+      hideReady: 'Hide at load',
     },
     check: {
       title: 'Sheet template check',
@@ -3537,7 +3614,6 @@ const CreatureGenMod = (() => {
       languages: 'Languages',
     },
     messages: {
-      startupVersion: 'Version {version} is running.',
       readyHint:
         'Paste a Pathfinder statblock into a token’s GM notes, select the token and type {command}.',
       legacyState:
@@ -3696,7 +3772,8 @@ const CreatureGenMod = (() => {
           links: 'Where spell, feat and skill names link to.',
           profile:
             'Which character sheet’s own fields to fill as well: a built-in template, or your own template handout.',
-          startupMessage: 'Shows the start-up card to the GM.',
+          showReadyMessage:
+            'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
         },
       },
       profiles: {
@@ -3714,6 +3791,14 @@ const CreatureGenMod = (() => {
         check:
           'To test a template before importing, press Check the sheet template in the menu, or type !creaturegen check. It writes nothing. It compares the template with the attributes on characters CreatureGen did not make, and points out names none of them have, fields the sheet works out with a formula, and a built-in template that fits better. Select tokens first to see every value their statblocks would write, and what an update would change.',
         fields: 'Creature fields:',
+      },
+      languages: {
+        title: 'Languages',
+        body: 'Choose the language with {command} <code>.',
+        switch: 'Click a code to switch to that language.',
+        colCode: 'Code',
+        colName: 'Language',
+        colNative: 'Native name',
       },
       upgrading: {
         title: 'Upgrading from 1.32',
@@ -3750,7 +3835,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Asetukset',
       help: 'CreatureGen - Komennot',
       import: 'CreatureGen - Tuonti',
-      ready: 'CreatureGen on valmis',
+    },
+    ready: {
+      body: 'CreatureGen {version} on valmis.',
+      hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
     },
     menu: {
       intro: 'Liitä Pathfinder-statblokki tokenin GM-muistiinpanoihin, valitse token ja tuo se.',
@@ -3778,7 +3866,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Heitä kriittisten vahvistukset',
       links: 'Sääntölinkit',
       profile: 'Lomakepohja',
-      startupMessage: 'Käynnistysviesti',
+      showReadyMessage: 'Näytä valmis-viesti latauksessa',
     },
     choices: {
       bar: {
@@ -3828,6 +3916,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Tuo monisteesta',
       update: 'Päivitä valitut hahmot',
       showPlayers: 'Näytä pelaajille',
+      hideReady: 'Piilota latauksessa',
     },
     check: {
       title: 'Lomakepohjan tarkistus',
@@ -3982,7 +4071,6 @@ const CreatureGenMod = (() => {
       languages: 'Kielet',
     },
     messages: {
-      startupVersion: 'Versio {version} on käynnissä.',
       readyHint:
         'Liitä Pathfinder-statblokki tokenin GM-muistiinpanoihin, valitse token ja kirjoita {command}.',
       legacyState:
@@ -4143,7 +4231,8 @@ const CreatureGenMod = (() => {
           links: 'Minne loitsujen, erikoistaitojen ja taitojen nimet linkittävät.',
           profile:
             'Minkä hahmolomakkeen omat kentät täytetään lisäksi: sisäänrakennettu pohja tai oma pohjamonisteesi.',
-          startupMessage: 'Näyttää käynnistyskortin pelinjohtajalle.',
+          showReadyMessage:
+            'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
         },
       },
       profiles: {
@@ -4161,6 +4250,14 @@ const CreatureGenMod = (() => {
         check:
           'Jos haluat testata pohjan ennen tuontia, paina valikossa Tarkista lomakepohja tai kirjoita !creaturegen check. Se ei kirjoita mitään. Se vertaa pohjaa niiden hahmojen attribuutteihin, joita CreatureGen ei ole tehnyt, ja huomauttaa nimistä, joita millään niistä ei ole, kentistä, jotka lomake laskee kaavalla, sekä paremmin sopivasta sisäänrakennetusta pohjasta. Valitse ensin tokeneita nähdäksesi jokaisen arvon, jonka niiden statblokit kirjoittaisivat, ja mitä päivitys muuttaisi.',
         fields: 'Olennon kentät:',
+      },
+      languages: {
+        title: 'Kielet',
+        body: 'Valitse kieli komennolla {command} <code>.',
+        switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
+        colCode: 'Koodi',
+        colName: 'Kieli',
+        colNative: 'Nimi omalla kielellä',
       },
       upgrading: {
         title: 'Päivitys versiosta 1.32',
@@ -4197,7 +4294,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Paramètres',
       help: 'CreatureGen - Commandes',
       import: 'CreatureGen - Import',
-      ready: 'CreatureGen est prêt',
+    },
+    ready: {
+      body: 'CreatureGen {version} est prêt.',
+      hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
     },
     menu: {
       intro:
@@ -4226,7 +4326,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Lancer les confirmations de critique',
       links: 'Liens vers les règles',
       profile: 'Modèle de fiche',
-      startupMessage: 'Message de démarrage',
+      showReadyMessage: 'Afficher le message « prêt » au chargement',
     },
     choices: {
       bar: {
@@ -4276,6 +4376,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Importer depuis une aide de jeu',
       update: 'Mettre à jour les personnages sélectionnés',
       showPlayers: 'Montrer aux joueurs',
+      hideReady: 'Masquer au chargement',
     },
     check: {
       title: 'Vérification du modèle de fiche',
@@ -4431,7 +4532,6 @@ const CreatureGenMod = (() => {
       languages: 'Langues',
     },
     messages: {
-      startupVersion: 'La version {version} est en cours d’exécution.',
       readyHint:
         'Collez un profil Pathfinder dans les notes du MJ d’un jeton, sélectionnez le jeton et tapez {command}.',
       legacyState:
@@ -4593,7 +4693,8 @@ const CreatureGenMod = (() => {
           links: 'Vers où pointent les noms de sorts, de dons et de compétences.',
           profile:
             'Les champs de quelle fiche de personnage remplir en plus : un modèle intégré ou votre propre aide de jeu de modèle.',
-          startupMessage: 'Montre la carte de démarrage au MJ.',
+          showReadyMessage:
+            "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l'API.",
         },
       },
       profiles: {
@@ -4611,6 +4712,14 @@ const CreatureGenMod = (() => {
         check:
           'Pour tester un modèle avant d’importer, appuyez sur Vérifier le modèle de fiche dans le menu, ou tapez !creaturegen check. Rien n’est écrit. La vérification compare le modèle aux attributs des personnages que CreatureGen n’a pas créés, et signale les noms qu’aucun d’eux ne possède, les champs que la fiche calcule par une formule et un modèle intégré mieux adapté. Sélectionnez d’abord des jetons pour voir chaque valeur que leurs profils écriraient et ce qu’une mise à jour modifierait.',
         fields: 'Champs de créature :',
+      },
+      languages: {
+        title: 'Langues',
+        body: 'Choisissez la langue avec {command} <code>.',
+        switch: 'Cliquez sur un code pour passer à cette langue.',
+        colCode: 'Code',
+        colName: 'Langue',
+        colNative: 'Nom natif',
       },
       upgrading: {
         title: 'Mise à niveau depuis la 1.32',
@@ -4647,7 +4756,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Einstellungen',
       help: 'CreatureGen - Befehle',
       import: 'CreatureGen - Import',
-      ready: 'CreatureGen ist bereit',
+    },
+    ready: {
+      body: 'CreatureGen {version} ist bereit.',
+      hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
     },
     menu: {
       intro:
@@ -4676,7 +4788,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Kritische Treffer bestätigen',
       links: 'Regel-Links',
       profile: 'Bogenvorlage',
-      startupMessage: 'Startnachricht',
+      showReadyMessage: 'Bereit-Meldung beim Laden zeigen',
     },
     choices: {
       bar: {
@@ -4726,6 +4838,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Aus Handout importieren',
       update: 'Ausgewählte Journale aktualisieren',
       showPlayers: 'Spielern zeigen',
+      hideReady: 'Beim Laden ausblenden',
     },
     check: {
       title: 'Prüfung der Bogenvorlage',
@@ -4882,7 +4995,6 @@ const CreatureGenMod = (() => {
       languages: 'Sprachen',
     },
     messages: {
-      startupVersion: 'Version {version} läuft.',
       readyHint:
         'Füge einen Pathfinder-Spielwerteblock in die SL-Notizen eines Tokens ein, wähle das Token aus und tippe {command}.',
       legacyState:
@@ -5045,7 +5157,8 @@ const CreatureGenMod = (() => {
           links: 'Wohin Zauber-, Talent- und Fertigkeitsnamen verlinken.',
           profile:
             'Welche Felder eines Charakterbogens zusätzlich ausgefüllt werden: eine eingebaute Vorlage oder dein eigenes Vorlagen-Handout.',
-          startupMessage: 'Zeigt dem SL die Startkarte.',
+          showReadyMessage:
+            'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
         },
       },
       profiles: {
@@ -5063,6 +5176,14 @@ const CreatureGenMod = (() => {
         check:
           'Um eine Vorlage vor dem Import zu testen, drücke Bogenvorlage prüfen im Menü oder tippe !creaturegen check. Dabei wird nichts geschrieben. Die Vorlage wird mit den Attributen der Charaktere verglichen, die nicht von CreatureGen erstellt wurden, und es werden Namen angezeigt, die keiner davon hat, Felder, die der Bogen per Formel berechnet, und eine eingebaute Vorlage, die besser passt. Wähle zuerst Tokens aus, um jeden Wert zu sehen, den ihre Spielwerteblöcke schreiben würden, und was eine Aktualisierung ändern würde.',
         fields: 'Kreaturfelder:',
+      },
+      languages: {
+        title: 'Sprachen',
+        body: 'Wähle die Sprache mit {command} <code>.',
+        switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
+        colCode: 'Code',
+        colName: 'Sprache',
+        colNative: 'Eigener Name',
       },
       upgrading: {
         title: 'Umstieg von 1.32',
@@ -5099,7 +5220,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Ρυθμίσεις',
       help: 'CreatureGen - Εντολές',
       import: 'CreatureGen - Εισαγωγή',
-      ready: 'Το CreatureGen είναι έτοιμο',
+    },
+    ready: {
+      body: 'Το CreatureGen {version} είναι έτοιμο.',
+      hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
     },
     menu: {
       intro:
@@ -5128,7 +5252,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Ρίψεις επιβεβαίωσης κρίσιμου',
       links: 'Σύνδεσμοι κανόνων',
       profile: 'Πρότυπο φύλλου',
-      startupMessage: 'Μήνυμα εκκίνησης',
+      showReadyMessage: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
     },
     choices: {
       bar: {
@@ -5178,6 +5302,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Εισαγωγή από handout',
       update: 'Ενημέρωση επιλεγμένων journal',
       showPlayers: 'Εμφάνιση στους παίκτες',
+      hideReady: 'Απόκρυψη κατά τη φόρτωση',
     },
     check: {
       title: 'Έλεγχος προτύπου φύλλου',
@@ -5334,7 +5459,6 @@ const CreatureGenMod = (() => {
       languages: 'Γλώσσες',
     },
     messages: {
-      startupVersion: 'Εκτελείται η έκδοση {version}.',
       readyHint:
         'Επικολλήστε ένα statblock του Pathfinder στις σημειώσεις GM ενός token, επιλέξτε το token και πληκτρολογήστε {command}.',
       legacyState:
@@ -5498,7 +5622,8 @@ const CreatureGenMod = (() => {
           links: 'Πού οδηγούν οι σύνδεσμοι ονομάτων ξορκιών, προσόντων και δεξιοτήτων.',
           profile:
             'Ποιου φύλλου χαρακτήρα τα δικά του πεδία θα συμπληρώνονται επίσης: ένα ενσωματωμένο πρότυπο ή το δικό σας handout προτύπου.',
-          startupMessage: 'Εμφανίζει την κάρτα εκκίνησης στον GM.',
+          showReadyMessage:
+            'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
         },
       },
       profiles: {
@@ -5516,6 +5641,14 @@ const CreatureGenMod = (() => {
         check:
           'Για να δοκιμάσετε ένα πρότυπο πριν από την εισαγωγή, πατήστε Έλεγχος προτύπου φύλλου στο μενού ή πληκτρολογήστε !creaturegen check. Δεν γράφει τίποτα. Συγκρίνει το πρότυπο με τα χαρακτηριστικά χαρακτήρων που δεν έφτιαξε το CreatureGen και επισημαίνει ονόματα που δεν έχει κανένας τους, πεδία που το φύλλο υπολογίζει με τύπο και ένα ενσωματωμένο πρότυπο που ταιριάζει καλύτερα. Επιλέξτε πρώτα tokens για να δείτε κάθε τιμή που θα έγραφαν τα statblock τους και τι θα άλλαζε μια ενημέρωση.',
         fields: 'Πεδία πλάσματος:',
+      },
+      languages: {
+        title: 'Γλώσσες',
+        body: 'Επιλέξτε τη γλώσσα με {command} <code>.',
+        switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
+        colCode: 'Κωδικός',
+        colName: 'Γλώσσα',
+        colNative: 'Εγγενές όνομα',
       },
       upgrading: {
         title: 'Αναβάθμιση από την 1.32',
@@ -5553,7 +5686,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - הגדרות',
       help: 'CreatureGen - פקודות',
       import: 'CreatureGen - ייבוא',
-      ready: 'CreatureGen מוכן',
+    },
+    ready: {
+      body: 'CreatureGen {version} מוכן.',
+      hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
     },
     menu: {
       intro:
@@ -5582,7 +5718,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'הטלות אישור קריטי',
       links: 'קישורי חוקים',
       profile: 'תבנית גיליון',
-      startupMessage: 'הודעת הפעלה',
+      showReadyMessage: 'הצג את הודעת המוכנות בטעינה',
     },
     choices: {
       bar: {
@@ -5632,6 +5768,7 @@ const CreatureGenMod = (() => {
       importHandout: 'ייבוא מדף מידע',
       update: 'עדכון היומנים הנבחרים',
       showPlayers: 'הצגה לשחקנים',
+      hideReady: 'הסתר בטעינה',
     },
     check: {
       title: 'בדיקת תבנית גיליון',
@@ -5783,7 +5920,6 @@ const CreatureGenMod = (() => {
       languages: 'שפות',
     },
     messages: {
-      startupVersion: 'גרסה {version} פועלת.',
       readyHint:
         'הדביקו בלוק נתונים של Pathfinder בהערות השה״מ של אסימון, בחרו את האסימון והקלידו {command}.',
       legacyState: 'הגדרות שהשאיר CreatureGen 1.32 הוסרו. עיצובי הכרטיסים הם עכשיו הגדרה.',
@@ -5937,7 +6073,8 @@ const CreatureGenMod = (() => {
           critConfirm: 'מטיל הטלת אישור באיום קריטי.',
           links: 'לאן מקשרים שמות של לחשים, כישרונות ומיומנויות.',
           profile: 'אילו שדות של גיליון דמות למלא בנוסף: תבנית מובנית, או דף מידע של תבנית משלכם.',
-          startupMessage: 'מציג את כרטיס ההפעלה לשה״מ.',
+          showReadyMessage:
+            'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
         },
       },
       profiles: {
@@ -5955,6 +6092,14 @@ const CreatureGenMod = (() => {
         check:
           'כדי לבדוק תבנית לפני ייבוא, לחצו על בדיקת תבנית הגיליון בתפריט, או הקלידו !creaturegen check. הבדיקה לא כותבת דבר. היא משווה את התבנית לתכונות של דמויות ש-CreatureGen לא יצר, ומצביעה על שמות שאף אחת מהן לא מכילה, על שדות שהגיליון מחשב בנוסחה, ועל תבנית מובנית שמתאימה יותר. בחרו קודם אסימונים כדי לראות כל ערך שבלוקי הנתונים שלהם היו כותבים, ומה עדכון היה משנה.',
         fields: 'שדות יצור:',
+      },
+      languages: {
+        title: 'שפות',
+        body: 'בחרו את השפה עם {command} <code>.',
+        switch: 'לחצו על קוד כדי לעבור לשפה זו.',
+        colCode: 'קוד',
+        colName: 'שפה',
+        colNative: 'שם מקורי',
       },
       upgrading: {
         title: 'שדרוג מ-1.32',
@@ -5991,7 +6136,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Beállítások',
       help: 'CreatureGen - Parancsok',
       import: 'CreatureGen - Importálás',
-      ready: 'A CreatureGen készen áll',
+    },
+    ready: {
+      body: 'A CreatureGen {version} készen áll.',
+      hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
     },
     menu: {
       intro:
@@ -6020,7 +6168,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Kritikus megerősítő dobások',
       links: 'Szabálylinkek',
       profile: 'Lapsablon',
-      startupMessage: 'Indítási üzenet',
+      showReadyMessage: 'Kész üzenet megjelenítése betöltéskor',
     },
     choices: {
       bar: {
@@ -6070,6 +6218,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Importálás kéziratból',
       update: 'Kijelölt naplók frissítése',
       showPlayers: 'Megmutatás a játékosoknak',
+      hideReady: 'Elrejtés betöltéskor',
     },
     check: {
       title: 'Lapsablon ellenőrzése',
@@ -6226,7 +6375,6 @@ const CreatureGenMod = (() => {
       languages: 'Nyelvek',
     },
     messages: {
-      startupVersion: 'A(z) {version} verzió fut.',
       readyHint:
         'Illessz be egy Pathfinder statblokkot egy token KM-jegyzetébe, jelöld ki a tokent, és írd be: {command}.',
       legacyState:
@@ -6386,7 +6534,8 @@ const CreatureGenMod = (() => {
           links: 'Hová mutatnak a varázslat-, adottság- és képzettségnevek linkjei.',
           profile:
             'Melyik karakterlap saját mezőit töltse ki még: egy beépített sablon, vagy a saját sablon kéziratod.',
-          startupMessage: 'Megmutatja az indítási kártyát a KM-nek.',
+          showReadyMessage:
+            'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
         },
       },
       profiles: {
@@ -6404,6 +6553,14 @@ const CreatureGenMod = (() => {
         check:
           'Ha importálás előtt tesztelnél egy sablont, nyomd meg a menüben a Lapsablon ellenőrzése gombot, vagy írd be: !creaturegen check. Ez semmit sem ír. Összeveti a sablont azoknak a karaktereknek az attribútumaival, amelyeket nem a CreatureGen készített, és jelzi azokat a neveket, amelyek egyiken sincsenek meg, a lap által képlettel számolt mezőket, valamint a jobban illő beépített sablont. Előbb jelölj ki tokeneket, hogy lásd a statblokkjaik által írandó összes értéket, és hogy mit változtatna egy frissítés.',
         fields: 'Lénymezők:',
+      },
+      languages: {
+        title: 'Nyelvek',
+        body: 'A nyelvet a {command} <code> paranccsal választhatod ki.',
+        switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
+        colCode: 'Kód',
+        colName: 'Nyelv',
+        colNative: 'Saját név',
       },
       upgrading: {
         title: 'Frissítés az 1.32-ről',
@@ -6440,7 +6597,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Impostazioni',
       help: 'CreatureGen - Comandi',
       import: 'CreatureGen - Importazione',
-      ready: 'CreatureGen è pronto',
+    },
+    ready: {
+      body: 'CreatureGen {version} è pronto.',
+      hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
     },
     menu: {
       intro:
@@ -6469,7 +6629,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Tira le conferme dei critici',
       links: 'Collegamenti alle regole',
       profile: 'Modello di scheda',
-      startupMessage: 'Messaggio di avvio',
+      showReadyMessage: 'Mostra il messaggio di pronto al caricamento',
     },
     choices: {
       bar: {
@@ -6519,6 +6679,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Importa da una dispensa',
       update: 'Aggiorna i diari selezionati',
       showPlayers: 'Mostra ai giocatori',
+      hideReady: 'Nascondi al caricamento',
     },
     check: {
       title: 'Verifica del modello di scheda',
@@ -6675,7 +6836,6 @@ const CreatureGenMod = (() => {
       languages: 'Linguaggi',
     },
     messages: {
-      startupVersion: 'La versione {version} è in esecuzione.',
       readyHint:
         'Incolla il blocco statistiche Pathfinder nelle note del GM di un token, seleziona il token e digita {command}.',
       legacyState:
@@ -6837,7 +6997,8 @@ const CreatureGenMod = (() => {
           links: 'Dove portano i collegamenti dei nomi di incantesimi, talenti e abilità.',
           profile:
             'Quali campi di una scheda del personaggio compilare in più: un modello integrato o la tua dispensa con un modello.',
-          startupMessage: 'Mostra al GM la scheda di avvio.',
+          showReadyMessage:
+            "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
         },
       },
       profiles: {
@@ -6855,6 +7016,14 @@ const CreatureGenMod = (() => {
         check:
           'Per provare un modello prima di importare, premi Verifica il modello di scheda nel menu, oppure digita !creaturegen check. Non scrive nulla. Confronta il modello con gli attributi dei personaggi non creati da CreatureGen e segnala i nomi che nessuno di essi ha, i campi che la scheda calcola con una formula e un modello integrato più adatto. Seleziona prima dei token per vedere ogni valore che i loro blocchi statistiche scriverebbero e cosa cambierebbe un aggiornamento.',
         fields: 'Campi della creatura:',
+      },
+      languages: {
+        title: 'Lingue',
+        body: 'Scegli la lingua con {command} <code>.',
+        switch: 'Fai clic su un codice per passare a quella lingua.',
+        colCode: 'Codice',
+        colName: 'Lingua',
+        colNative: 'Nome nativo',
       },
       upgrading: {
         title: 'Aggiornare dalla 1.32',
@@ -6891,7 +7060,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - 設定',
       help: 'CreatureGen - コマンド',
       import: 'CreatureGen - インポート',
-      ready: 'CreatureGen の準備ができました',
+    },
+    ready: {
+      body: 'CreatureGen {version} の準備ができました。',
+      hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
     },
     menu: {
       intro:
@@ -6920,7 +7092,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'クリティカル確定ロールを行う',
       links: 'ルールへのリンク',
       profile: 'シートテンプレート',
-      startupMessage: '起動メッセージ',
+      showReadyMessage: '読み込み時に準備完了メッセージを表示',
     },
     choices: {
       bar: {
@@ -6970,6 +7142,7 @@ const CreatureGenMod = (() => {
       importHandout: 'ハンドアウトからインポート',
       update: '選択したジャーナルを更新',
       showPlayers: 'プレイヤーに見せる',
+      hideReady: '読み込み時に隠す',
     },
     check: {
       title: 'シートテンプレートの確認',
@@ -7125,7 +7298,6 @@ const CreatureGenMod = (() => {
       languages: '言語',
     },
     messages: {
-      startupVersion: 'バージョン {version} が動作中です。',
       readyHint:
         'Pathfinder のデータ・ブロックをトークンの GM メモに貼り付け、トークンを選択して {command} と入力してください。',
       legacyState:
@@ -7287,7 +7459,8 @@ const CreatureGenMod = (() => {
           links: '呪文、特技、技能の名前のリンク先。',
           profile:
             'あわせて埋めるキャラクター・シート固有の欄：組み込みテンプレート、または自作のテンプレート・ハンドアウト。',
-          startupMessage: 'GM に起動カードを表示します。',
+          showReadyMessage:
+            'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
         },
       },
       profiles: {
@@ -7305,6 +7478,14 @@ const CreatureGenMod = (() => {
         check:
           'インポートの前にテンプレートを試すには、メニューで「シートテンプレートを確認」を押すか、!creaturegen check と入力します。何も書き込みません。テンプレートを CreatureGen が作成していないキャラクターの属性と比較し、どのキャラクターにもない名前、シートが計算式で求める欄、より合う組み込みテンプレートを指摘します。先にトークンを選択しておくと、そのデータ・ブロックが書き込むすべての値と、更新で何が変わるかを表示します。',
         fields: 'クリーチャーの項目：',
+      },
+      languages: {
+        title: '言語',
+        body: '{command} <code> で言語を選びます。',
+        switch: 'コードをクリックするとその言語に切り替わります。',
+        colCode: 'コード',
+        colName: '言語',
+        colNative: '現地語名',
       },
       upgrading: {
         title: '1.32 からのアップグレード',
@@ -7341,7 +7522,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - 설정',
       help: 'CreatureGen - 명령어',
       import: 'CreatureGen - 가져오기',
-      ready: 'CreatureGen 준비 완료',
+    },
+    ready: {
+      body: 'CreatureGen {version} 준비 완료.',
+      hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
     },
     menu: {
       intro: 'Pathfinder 능력치 블록을 토큰의 GM 메모에 붙여넣고, 토큰을 선택한 뒤 가져오세요.',
@@ -7369,7 +7553,7 @@ const CreatureGenMod = (() => {
       critConfirm: '치명타 확정 굴림',
       links: '규칙 링크',
       profile: '시트 템플릿',
-      startupMessage: '시작 메시지',
+      showReadyMessage: '불러올 때 준비 메시지 표시',
     },
     choices: {
       bar: {
@@ -7419,6 +7603,7 @@ const CreatureGenMod = (() => {
       importHandout: '핸드아웃에서 가져오기',
       update: '선택한 저널 업데이트',
       showPlayers: '플레이어에게 보이기',
+      hideReady: '불러올 때 숨기기',
     },
     check: {
       title: '시트 템플릿 확인',
@@ -7572,7 +7757,6 @@ const CreatureGenMod = (() => {
       languages: '언어',
     },
     messages: {
-      startupVersion: '버전 {version} 실행 중입니다.',
       readyHint:
         'Pathfinder 능력치 블록을 토큰의 GM 메모에 붙여넣고, 토큰을 선택한 뒤 {command}을(를) 입력하세요.',
       legacyState:
@@ -7729,7 +7913,8 @@ const CreatureGenMod = (() => {
           critConfirm: '치명타 위협 시 확정 굴림을 합니다.',
           links: '주문, 재주, 기술 이름이 연결되는 곳.',
           profile: '함께 채울 캐릭터 시트 고유의 칸: 내장 템플릿 또는 직접 만든 템플릿 핸드아웃.',
-          startupMessage: 'GM에게 시작 카드를 보여 줍니다.',
+          showReadyMessage:
+            'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
         },
       },
       profiles: {
@@ -7747,6 +7932,14 @@ const CreatureGenMod = (() => {
         check:
           '가져오기 전에 템플릿을 시험하려면 메뉴에서 “시트 템플릿 확인”을 누르거나 !creaturegen check를 입력합니다. 아무것도 기록하지 않습니다. 템플릿을 CreatureGen이 만들지 않은 캐릭터의 속성과 비교하여, 어느 캐릭터에도 없는 이름, 시트가 계산식으로 구하는 칸, 더 잘 맞는 내장 템플릿을 알려 줍니다. 먼저 토큰을 선택하면 능력치 블록이 기록할 모든 값과 업데이트로 바뀔 내용을 볼 수 있습니다.',
         fields: '크리처 항목:',
+      },
+      languages: {
+        title: '언어',
+        body: '{command} <code>로 언어를 고르세요.',
+        switch: '코드를 클릭하면 그 언어로 바뀝니다.',
+        colCode: '코드',
+        colName: '언어',
+        colNative: '고유 이름',
       },
       upgrading: {
         title: '1.32에서 업그레이드',
@@ -7783,7 +7976,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Ustawienia',
       help: 'CreatureGen - Polecenia',
       import: 'CreatureGen - Import',
-      ready: 'CreatureGen jest gotowy',
+    },
+    ready: {
+      body: 'CreatureGen {version} jest gotowy.',
+      hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
     },
     menu: {
       intro:
@@ -7812,7 +8008,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Rzucaj na potwierdzenie krytyków',
       links: 'Odnośniki do zasad',
       profile: 'Szablon karty',
-      startupMessage: 'Komunikat startowy',
+      showReadyMessage: 'Pokazuj komunikat gotowości przy wczytaniu',
     },
     choices: {
       bar: {
@@ -7862,6 +8058,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Importuj z handoutu',
       update: 'Aktualizuj zaznaczone dzienniki',
       showPlayers: 'Pokaż graczom',
+      hideReady: 'Ukryj przy wczytaniu',
     },
     check: {
       title: 'Sprawdzenie szablonu karty',
@@ -8016,7 +8213,6 @@ const CreatureGenMod = (() => {
       languages: 'Języki',
     },
     messages: {
-      startupVersion: 'Działa wersja {version}.',
       readyHint:
         'Wklej blok statystyk Pathfinder do notatek MG tokena, zaznacz token i wpisz {command}.',
       legacyState:
@@ -8177,7 +8373,8 @@ const CreatureGenMod = (() => {
           links: 'Dokąd prowadzą odnośniki z nazw czarów, atutów i umiejętności.',
           profile:
             'Które pola karty postaci wypełniać dodatkowo: wbudowany szablon albo twój własny handout z szablonem.',
-          startupMessage: 'Pokazuje MG kartę startową.',
+          showReadyMessage:
+            'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
         },
       },
       profiles: {
@@ -8195,6 +8392,14 @@ const CreatureGenMod = (() => {
         check:
           'Aby przetestować szablon przed importem, naciśnij Sprawdź szablon karty w menu albo wpisz !creaturegen check. Niczego nie zapisuje. Porównuje szablon z atrybutami postaci, których nie utworzył CreatureGen, i wskazuje nazwy, których żadna z nich nie ma, pola, które karta oblicza formułą, oraz wbudowany szablon, który pasuje lepiej. Najpierw zaznacz tokeny, aby zobaczyć każdą wartość, którą zapisałyby ich bloki statystyk, i co zmieniłaby aktualizacja.',
         fields: 'Pola stwora:',
+      },
+      languages: {
+        title: 'Języki',
+        body: 'Wybierz język poleceniem {command} <code>.',
+        switch: 'Kliknij kod, aby przełączyć na ten język.',
+        colCode: 'Kod',
+        colName: 'Język',
+        colNative: 'Nazwa rodzima',
       },
       upgrading: {
         title: 'Aktualizacja z wersji 1.32',
@@ -8231,7 +8436,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Definições',
       help: 'CreatureGen - Comandos',
       import: 'CreatureGen - Importar',
-      ready: 'O CreatureGen está pronto',
+    },
+    ready: {
+      body: 'CreatureGen {version} está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
     },
     menu: {
       intro:
@@ -8260,7 +8468,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Lançar confirmações de crítico',
       links: 'Ligações às regras',
       profile: 'Modelo de ficha',
-      startupMessage: 'Mensagem de arranque',
+      showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
     },
     choices: {
       bar: {
@@ -8310,6 +8518,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Importar de um folheto',
       update: 'Atualizar os diários selecionados',
       showPlayers: 'Mostrar aos jogadores',
+      hideReady: 'Ocultar ao carregar',
     },
     check: {
       title: 'Verificação do modelo de ficha',
@@ -8466,7 +8675,6 @@ const CreatureGenMod = (() => {
       languages: 'Idiomas',
     },
     messages: {
-      startupVersion: 'A versão {version} está em execução.',
       readyHint:
         'Cole um bloco de estatísticas de Pathfinder nas notas do MJ de um token, selecione o token e escreva {command}.',
       legacyState:
@@ -8630,7 +8838,8 @@ const CreatureGenMod = (() => {
           links: 'Para onde apontam as ligações dos nomes de feitiços, talentos e perícias.',
           profile:
             'Que campos próprios de uma ficha de personagem preencher também: um modelo incorporado ou o seu próprio folheto de modelo.',
-          startupMessage: 'Mostra o cartão de arranque ao MJ.',
+          showReadyMessage:
+            'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
         },
       },
       profiles: {
@@ -8648,6 +8857,14 @@ const CreatureGenMod = (() => {
         check:
           'Para testar um modelo antes de importar, carregue em Verificar o modelo de ficha no menu ou escreva !creaturegen check. Não escreve nada. Compara o modelo com os atributos das personagens que não foram criadas pelo CreatureGen e assinala nomes que nenhuma delas tem, campos que a ficha calcula com uma fórmula e um modelo incorporado que se adeque melhor. Selecione primeiro tokens para ver todos os valores que os respetivos blocos de estatísticas escreveriam e o que uma atualização alteraria.',
         fields: 'Campos da criatura:',
+      },
+      languages: {
+        title: 'Idiomas',
+        body: 'Escolha o idioma com {command} <código>.',
+        switch: 'Clique num código para mudar para esse idioma.',
+        colCode: 'Código',
+        colName: 'Idioma',
+        colNative: 'Nome nativo',
       },
       upgrading: {
         title: 'Atualizar a partir da 1.32',
@@ -8684,7 +8901,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Configurações',
       help: 'CreatureGen - Comandos',
       import: 'CreatureGen - Importar',
-      ready: 'O CreatureGen está pronto',
+    },
+    ready: {
+      body: 'CreatureGen {version} está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
     },
     menu: {
       intro:
@@ -8713,7 +8933,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Rolar confirmações de crítico',
       links: 'Links das regras',
       profile: 'Modelo de ficha',
-      startupMessage: 'Mensagem de inicialização',
+      showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
     },
     choices: {
       bar: {
@@ -8763,6 +8983,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Importar de um folheto',
       update: 'Atualizar diários selecionados',
       showPlayers: 'Mostrar aos jogadores',
+      hideReady: 'Ocultar ao carregar',
     },
     check: {
       title: 'Verificação do modelo de ficha',
@@ -8919,7 +9140,6 @@ const CreatureGenMod = (() => {
       languages: 'Idiomas',
     },
     messages: {
-      startupVersion: 'A versão {version} está rodando.',
       readyHint:
         'Cole um bloco de estatísticas de Pathfinder nas notas do Mestre de um token, selecione o token e digite {command}.',
       legacyState:
@@ -9083,7 +9303,8 @@ const CreatureGenMod = (() => {
           links: 'Para onde apontam os links dos nomes de magias, talentos e perícias.',
           profile:
             'Quais campos próprios de uma ficha de personagem preencher também: um modelo embutido ou o seu próprio folheto de modelo.',
-          startupMessage: 'Mostra o cartão de inicialização para o Mestre.',
+          showReadyMessage:
+            'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
         },
       },
       profiles: {
@@ -9101,6 +9322,14 @@ const CreatureGenMod = (() => {
         check:
           'Para testar um modelo antes de importar, clique em Verificar o modelo de ficha no menu ou digite !creaturegen check. Não grava nada. Compara o modelo com os atributos dos personagens que o CreatureGen não criou e aponta nomes que nenhum deles tem, campos que a ficha calcula com uma fórmula e um modelo embutido que se encaixe melhor. Selecione tokens antes para ver todos os valores que os blocos de estatísticas deles gravariam e o que uma atualização mudaria.',
         fields: 'Campos da criatura:',
+      },
+      languages: {
+        title: 'Idiomas',
+        body: 'Escolha o idioma com {command} <código>.',
+        switch: 'Clique em um código para mudar para esse idioma.',
+        colCode: 'Código',
+        colName: 'Idioma',
+        colNative: 'Nome nativo',
       },
       upgrading: {
         title: 'Atualizando da 1.32',
@@ -9137,7 +9366,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Настройки',
       help: 'CreatureGen - Команды',
       import: 'CreatureGen - Импорт',
-      ready: 'CreatureGen готов',
+    },
+    ready: {
+      body: 'CreatureGen {version} готов.',
+      hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
     },
     menu: {
       intro:
@@ -9166,7 +9398,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Бросать подтверждение крита',
       links: 'Ссылки на правила',
       profile: 'Шаблон листа',
-      startupMessage: 'Сообщение при запуске',
+      showReadyMessage: 'Показывать сообщение о готовности при загрузке',
     },
     choices: {
       bar: {
@@ -9216,6 +9448,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Импорт из раздатки',
       update: 'Обновить выбранные журналы',
       showPlayers: 'Показать игрокам',
+      hideReady: 'Скрыть при загрузке',
     },
     check: {
       title: 'Проверка шаблона листа',
@@ -9371,7 +9604,6 @@ const CreatureGenMod = (() => {
       languages: 'Языки',
     },
     messages: {
-      startupVersion: 'Работает версия {version}.',
       readyHint:
         'Вставьте блок характеристик Pathfinder в заметки мастера у токена, выделите токен и введите {command}.',
       legacyState:
@@ -9531,7 +9763,8 @@ const CreatureGenMod = (() => {
           links: 'Куда ведут ссылки с названий заклинаний, черт и навыков.',
           profile:
             'Какие собственные поля листа персонажа заполнять дополнительно: встроенный шаблон или ваша раздатка шаблона.',
-          startupMessage: 'Показывает мастеру карточку при запуске.',
+          showReadyMessage:
+            'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
         },
       },
       profiles: {
@@ -9549,6 +9782,14 @@ const CreatureGenMod = (() => {
         check:
           'Чтобы проверить шаблон до импорта, нажмите Проверить шаблон листа в меню или введите !creaturegen check. Проверка ничего не записывает. Она сравнивает шаблон с атрибутами персонажей, созданных не CreatureGen, и указывает имена, которых нет ни у кого из них, поля, которые лист рассчитывает формулой, и встроенный шаблон, который подходит лучше. Сначала выделите токены, чтобы увидеть все значения, которые запишут их блоки характеристик, и что изменит обновление.',
         fields: 'Поля существа:',
+      },
+      languages: {
+        title: 'Языки',
+        body: 'Выберите язык командой {command} <code>.',
+        switch: 'Нажмите на код, чтобы переключиться на этот язык.',
+        colCode: 'Код',
+        colName: 'Язык',
+        colNative: 'Родное название',
       },
       upgrading: {
         title: 'Переход с 1.32',
@@ -9585,7 +9826,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Ajustes',
       help: 'CreatureGen - Comandos',
       import: 'CreatureGen - Importar',
-      ready: 'CreatureGen está listo',
+    },
+    ready: {
+      body: 'CreatureGen {version} está listo.',
+      hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
     },
     menu: {
       intro:
@@ -9614,7 +9858,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Tirar confirmaciones de crítico',
       links: 'Enlaces a reglas',
       profile: 'Plantilla de hoja',
-      startupMessage: 'Mensaje de inicio',
+      showReadyMessage: 'Mostrar el mensaje de listo al cargar',
     },
     choices: {
       bar: {
@@ -9664,6 +9908,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Importar desde un folleto',
       update: 'Actualizar entradas seleccionadas',
       showPlayers: 'Mostrar a los jugadores',
+      hideReady: 'Ocultar al cargar',
     },
     check: {
       title: 'Comprobación de la plantilla de hoja',
@@ -9820,7 +10065,6 @@ const CreatureGenMod = (() => {
       languages: 'Idiomas',
     },
     messages: {
-      startupVersion: 'La versión {version} está en marcha.',
       readyHint:
         'Pega un bloque de estadísticas de Pathfinder en las notas del DJ de una ficha, selecciona la ficha y escribe {command}.',
       legacyState:
@@ -9984,7 +10228,8 @@ const CreatureGenMod = (() => {
           links: 'Adónde enlazan los nombres de conjuros, dotes y habilidades.',
           profile:
             'Qué campos propios de una hoja de personaje rellenar también: una plantilla integrada o tu propio folleto de plantilla.',
-          startupMessage: 'Muestra la tarjeta de inicio al DJ.',
+          showReadyMessage:
+            'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
         },
       },
       profiles: {
@@ -10002,6 +10247,14 @@ const CreatureGenMod = (() => {
         check:
           'Para probar una plantilla antes de importar, pulsa Comprobar la plantilla de hoja en el menú o escribe !creaturegen check. No escribe nada. Compara la plantilla con los atributos de los personajes que no creó CreatureGen, y señala los nombres que no tiene ninguno, los campos que la hoja calcula con una fórmula y una plantilla integrada que encaje mejor. Selecciona fichas antes para ver todos los valores que escribirían sus bloques de estadísticas y lo que cambiaría una actualización.',
         fields: 'Campos de la criatura:',
+      },
+      languages: {
+        title: 'Idiomas',
+        body: 'Elige el idioma con {command} <code>.',
+        switch: 'Haz clic en un código para cambiar a ese idioma.',
+        colCode: 'Código',
+        colName: 'Idioma',
+        colNative: 'Nombre nativo',
       },
       upgrading: {
         title: 'Actualizar desde 1.32',
@@ -10038,7 +10291,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Inställningar',
       help: 'CreatureGen - Kommandon',
       import: 'CreatureGen - Import',
-      ready: 'CreatureGen är redo',
+    },
+    ready: {
+      body: 'CreatureGen {version} är redo.',
+      hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
     },
     menu: {
       intro:
@@ -10067,7 +10323,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Slå bekräftelse av kritiska träffar',
       links: 'Regellänkar',
       profile: 'Arkmall',
-      startupMessage: 'Startmeddelande',
+      showReadyMessage: 'Visa klar-meddelandet vid laddning',
     },
     choices: {
       bar: {
@@ -10117,6 +10373,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Importera från en utdelning',
       update: 'Uppdatera markerade journaler',
       showPlayers: 'Visa för spelarna',
+      hideReady: 'Dölj vid laddning',
     },
     check: {
       title: 'Kontroll av arkmall',
@@ -10271,7 +10528,6 @@ const CreatureGenMod = (() => {
       languages: 'Språk',
     },
     messages: {
-      startupVersion: 'Version {version} körs.',
       readyHint:
         'Klistra in ett statblock för Pathfinder i en tokens SL-anteckningar, markera token och skriv {command}.',
       legacyState:
@@ -10432,7 +10688,8 @@ const CreatureGenMod = (() => {
           links: 'Vart namn på besvärjelser, talanger och färdigheter länkar.',
           profile:
             'Vilket rollformulärs egna fält som också ska fyllas i: en inbyggd mall eller din egen mallutdelning.',
-          startupMessage: 'Visar startkortet för SL.',
+          showReadyMessage:
+            'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
         },
       },
       profiles: {
@@ -10450,6 +10707,14 @@ const CreatureGenMod = (() => {
         check:
           'För att testa en mall före import, tryck på Kontrollera arkmallen i menyn eller skriv !creaturegen check. Den skriver ingenting. Den jämför mallen med attributen på rollpersoner som CreatureGen inte skapade och pekar ut namn som ingen av dem har, fält som arket räknar ut med en formel och en inbyggd mall som passar bättre. Markera tokens först för att se varje värde deras statblock skulle skriva och vad en uppdatering skulle ändra.',
         fields: 'Varelsefält:',
+      },
+      languages: {
+        title: 'Språk',
+        body: 'Välj språk med {command} <kod>.',
+        switch: 'Klicka på en kod för att byta till det språket.',
+        colCode: 'Kod',
+        colName: 'Språk',
+        colNative: 'Eget namn',
       },
       upgrading: {
         title: 'Uppgradera från 1.32',
@@ -10486,7 +10751,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Ayarlar',
       help: 'CreatureGen - Komutlar',
       import: 'CreatureGen - İçe aktarma',
-      ready: 'CreatureGen hazır',
+    },
+    ready: {
+      body: 'CreatureGen {version} hazır.',
+      hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
     },
     menu: {
       intro:
@@ -10515,7 +10783,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Kritik doğrulama zarı at',
       links: 'Kural bağlantıları',
       profile: 'Sayfa şablonu',
-      startupMessage: 'Başlangıç mesajı',
+      showReadyMessage: 'Yüklemede hazır mesajını göster',
     },
     choices: {
       bar: {
@@ -10565,6 +10833,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Bir belgeden içe aktar',
       update: 'Seçili günlük kayıtlarını güncelle',
       showPlayers: 'Oyunculara göster',
+      hideReady: 'Yüklemede gizle',
     },
     check: {
       title: 'Sayfa şablonu denetimi',
@@ -10721,7 +10990,6 @@ const CreatureGenMod = (() => {
       languages: 'Diller',
     },
     messages: {
-      startupVersion: 'Sürüm {version} çalışıyor.',
       readyHint:
         'Bir Pathfinder istatistik bloğunu bir token’ın GM notlarına yapıştırın, token’ı seçin ve {command} yazın.',
       legacyState:
@@ -10882,7 +11150,8 @@ const CreatureGenMod = (() => {
           links: 'Büyü, hüner ve beceri adlarının nereye bağlandığı.',
           profile:
             'Hangi karakter sayfasının kendi alanlarının da doldurulacağı: yerleşik bir şablon ya da kendi şablon belgeniz.',
-          startupMessage: 'Başlangıç kartını GM’e gösterir.',
+          showReadyMessage:
+            "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
         },
       },
       profiles: {
@@ -10900,6 +11169,14 @@ const CreatureGenMod = (() => {
         check:
           'İçe aktarmadan önce bir şablonu sınamak için menüde “Sayfa şablonunu denetle” düğmesine basın ya da !creaturegen check yazın. Hiçbir şey yazmaz. Şablonu CreatureGen’in oluşturmadığı karakterlerdeki özniteliklerle karşılaştırır; hiçbirinde olmayan adları, sayfanın formülle hesapladığı alanları ve daha iyi uyan yerleşik bir şablonu belirtir. İstatistik bloklarının yazacağı her değeri ve bir güncellemenin neyi değiştireceğini görmek için önce token’ları seçin.',
         fields: 'Yaratık alanları:',
+      },
+      languages: {
+        title: 'Diller',
+        body: 'Dili {command} <code> ile seçin.',
+        switch: 'O dile geçmek için bir koda tıklayın.',
+        colCode: 'Kod',
+        colName: 'Dil',
+        colNative: 'Yerel ad',
       },
       upgrading: {
         title: '1.32’den yükseltme',
@@ -10936,7 +11213,10 @@ const CreatureGenMod = (() => {
       settings: 'CreatureGen - Налаштування',
       help: 'CreatureGen - Команди',
       import: 'CreatureGen - Імпорт',
-      ready: 'CreatureGen готовий',
+    },
+    ready: {
+      body: 'CreatureGen {version} готовий.',
+      hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
     },
     menu: {
       intro: 'Вставте статблок Pathfinder у нотатки ГМ токена, виберіть токен і імпортуйте його.',
@@ -10964,7 +11244,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Кидати підтвердження критів',
       links: 'Посилання на правила',
       profile: 'Шаблон аркуша',
-      startupMessage: 'Повідомлення під час запуску',
+      showReadyMessage: 'Показувати повідомлення про готовність під час завантаження',
     },
     choices: {
       bar: {
@@ -11014,6 +11294,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Імпортувати з роздатки',
       update: 'Оновити вибрані журнали',
       showPlayers: 'Показати гравцям',
+      hideReady: 'Сховати під час завантаження',
     },
     check: {
       title: 'Перевірка шаблону аркуша',
@@ -11168,7 +11449,6 @@ const CreatureGenMod = (() => {
       languages: 'Мови',
     },
     messages: {
-      startupVersion: 'Працює версія {version}.',
       readyHint:
         'Вставте статблок Pathfinder у нотатки ГМ токена, виберіть токен і введіть {command}.',
       legacyState:
@@ -11327,7 +11607,8 @@ const CreatureGenMod = (() => {
           links: 'Куди ведуть посилання з назв заклять, рис і навичок.',
           profile:
             'Власні поля якого аркуша персонажа також заповнювати: вбудований шаблон або ваша власна роздатка шаблону.',
-          startupMessage: 'Показує ГМ картку запуску.',
+          showReadyMessage:
+            'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Налаштування.',
         },
       },
       profiles: {
@@ -11345,6 +11626,14 @@ const CreatureGenMod = (() => {
         check:
           'Щоб перевірити шаблон перед імпортом, натисніть «Перевірити шаблон аркуша» в меню або введіть !creaturegen check. Вона нічого не записує. Вона порівнює шаблон з атрибутами персонажів, яких не створив CreatureGen, і вказує на назви, яких немає в жодного з них, поля, які аркуш обчислює формулою, і вбудований шаблон, що підходить краще. Спершу виберіть токени, щоб побачити кожне значення, яке записали б їхні статблоки, і що змінило б оновлення.',
         fields: 'Поля істоти:',
+      },
+      languages: {
+        title: 'Мови',
+        body: 'Виберіть мову командою {command} <code>.',
+        switch: 'Натисніть код, щоб перейти на цю мову.',
+        colCode: 'Код',
+        colName: 'Мова',
+        colNative: 'Рідна назва',
       },
       upgrading: {
         title: 'Оновлення з 1.32',
@@ -12057,272 +12346,6 @@ const CreatureGenMod = (() => {
     return character;
   }
 
-  // Shared look of the Mod's handouts and chat sections. The Help handout, the
-  // Command Deck and the Check handout are built from the same page, header and
-  // section styles, and chat cards use the same section band, so every heading
-  // looks alike wherever it appears.
-
-  // The section band: a dark band in small capitals, in the accent colour, with
-  // a bar on the left. Each place adds its own size and margins. The font is
-  // set because Roll20 gives handout headings a font without small capitals.
-  const SECTION_BAND = `font-family:Arial,sans-serif;background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};line-height:1.4;`;
-
-  const HANDOUT_STYLE = {
-    outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
-    header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
-    h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
-    subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
-    h2: `${SECTION_BAND}margin:16px 0 6px 0;font-size:1.15em;`,
-    h3: `color:${COLOR_ACCENT};margin:12px 0 4px 0;font-size:1em;font-weight:bold;`,
-    p: `color:${COLOR_TEXT};margin:6px 0;`,
-    li: `color:${COLOR_TEXT};margin:3px 0;`,
-    table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
-    th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
-    td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
-    // Roll20 gives handout code a light background of its own, so set one here
-    code: `font-family:monospace;color:#d9c2ff;background:${COLOR_HEADER_BG};border:1px solid ${COLOR_BORDER};border-radius:3px;padding:1px 5px;white-space:pre-wrap;`,
-    link: `color:${COLOR_ACCENT};`,
-    footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:${COLOR_BUTTON2_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON2_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
-    section: `${SECTION_BAND}margin:12px 0 4px 0;`,
-    desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
-  };
-
-  /**
-   * Builds a handout table.
-   *
-   * @param {string[]} headings Column headings (escaped here).
-   * @param {string[][]} rows Row cells (trusted HTML).
-   * @returns {string} HTML string.
-   */
-  function handoutTable(headings, rows) {
-    const s = HANDOUT_STYLE;
-    const head = headings.map((h) => `<th style="${s.th}">${escapeHtml(h)}</th>`).join('');
-    const body = rows
-      .map((cells) => '<tr>' + cells.map((c) => `<td style="${s.td}">${c}</td>`).join('') + '</tr>')
-      .join('');
-    return `<table style="${s.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
-  }
-
-  /**
-   * Builds a section heading for a handout.
-   *
-   * @param {string} text Heading text (escaped here).
-   * @returns {string} HTML string.
-   */
-  function handoutSection(text) {
-    return `<h2 style="${HANDOUT_STYLE.h2}">${escapeHtml(text)}</h2>`;
-  }
-
-  /**
-   * Builds a whole handout: the header band with the Mod's name and a subtitle,
-   * the body, and a footer.
-   *
-   * @param {string} lang Locale code (for right-to-left languages).
-   * @param {string} subtitle Subtitle text (escaped here).
-   * @param {string} body Body HTML (trusted).
-   * @param {string} [footer] Footer text (escaped here).
-   * @returns {string} HTML string.
-   */
-  function handoutPage(lang, subtitle, body, footer = '') {
-    const s = HANDOUT_STYLE;
-    return `<div style="${s.outer}${getDirectionStyle(lang)}">
-    <div style="${s.header}">
-      <h1 style="${s.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${s.subtitle}">${escapeHtml(subtitle)}</p>
-    </div>
-    ${body}
-    ${footer ? `<div style="${s.footer}">${escapeHtml(footer)}</div>` : ''}
-  </div>`;
-  }
-
-  const CHAT_CARD_STYLE = [
-    'width:100%',
-    'border-radius:4px',
-    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
-    'text-align:left',
-    'margin:2px auto',
-    `border:1px solid ${COLOR_BORDER}`,
-    `color:${COLOR_TEXT}`,
-    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
-    `background-color:${COLOR_CARD_BG_BOTTOM}`,
-    'overflow:hidden',
-  ].join(';');
-
-  const CHAT_HEADER_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_HEADER_TEXT}`,
-    'padding:4px 8px',
-    `border-bottom:2px solid ${COLOR_ACCENT}`,
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'font-size:1.05em',
-    'text-align:center',
-    'letter-spacing:0.05em',
-  ].join(';');
-
-  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
-
-  const BUTTON_STYLE = [
-    `background:${COLOR_BUTTON_BG}`,
-    `color:${COLOR_BUTTON_TEXT}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
-  ].join(';');
-
-  const BUTTON_SECONDARY_STYLE = [
-    `background:${COLOR_BUTTON2_BG}`,
-    `color:${COLOR_TEXT}`,
-    `border:1px solid ${COLOR_BUTTON2_BORDER}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
-  ].join(';');
-
-  // Section headers look the same in chat cards, the Help handout and the
-  // Command Deck: the shared section band, a little smaller in chat.
-  const SECTION_LABEL_STYLE = `${SECTION_BAND}margin:8px 0 4px 0;font-size:1.05em;`;
-
-  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
-
-  /**
-   * Returns the whisper target for a player: "gm" for a GM or a Mod's command,
-   * else the player's quoted name.
-   *
-   * Double quotes are stripped so the name is safe inside /w "name".
-   *
-   * @param {string} [playerId] Roll20 player ID.
-   * @returns {string} Whisper target text.
-   */
-  function whisperTarget(playerId) {
-    const player = playerId && playerId !== 'API' ? getObj('player', playerId) : null;
-    if (!player || (typeof playerIsGM === 'function' && playerIsGM(playerId))) {
-      return 'gm';
-    }
-    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
-  }
-
-  /**
-   * Sends a styled card whispered to a player, or to every GM when no player is given.
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} title Card header text.
-   * @param {string|string[]} content HTML body content.
-   * @returns {void}
-   */
-  function whisper(playerId, title, content) {
-    const body = Array.isArray(content) ? content.join('') : content;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Sends an error whispered to a player (or every GM).
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message What went wrong.
-   * @param {string} [hint] How to fix it.
-   * @returns {void}
-   */
-  function whisperError(playerId, message, hint) {
-    const style = [
-      `background:${COLOR_ERROR_BG}`,
-      `color:${COLOR_ERROR_TEXT}`,
-      `border:1px solid ${COLOR_ERROR_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const hintHtml = hint
-      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
-      : '';
-    const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
-  }
-
-  /**
-   * Builds a styled chat card.
-   *
-   * @param {string} title Header text (escaped).
-   * @param {string} body Body HTML (trusted).
-   * @returns {string} HTML string.
-   */
-  function buildCard(title, body) {
-    return [
-      `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
-      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-      '</div>',
-    ].join('');
-  }
-
-  /**
-   * Builds a primary action button.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {string} HTML anchor.
-   */
-  function buildButton(label, command) {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
-  }
-
-  /**
-   * Builds a secondary action button.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @param {string} [prefixHtml=''] Trusted HTML shown before the label, such as a flag.
-   * @returns {string} HTML anchor.
-   */
-  function buildSecondaryButton(label, command, prefixHtml = '') {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
-  }
-
-  /**
-   * Builds a section label.
-   *
-   * @param {string} text Label text.
-   * @returns {string} HTML string.
-   */
-  function buildSectionLabel(text) {
-    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds a horizontal divider.
-   *
-   * @returns {string} HTML string.
-   */
-  function buildDivider() {
-    return `<hr style="${DIVIDER_STYLE}">`;
-  }
-
-  /**
-   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
-   *
-   * @param {string} label Label text (escaped).
-   * @param {string} valueHtml Value HTML.
-   * @returns {string} HTML string.
-   */
-  function buildRow(label, valueHtml) {
-    return [
-      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em">${escapeHtml(label)}</td>`,
-      `<td style="text-align:right;width:50%">${valueHtml}</td>`,
-      '</tr></table>',
-    ].join('');
-  }
-
   // Pieces of the creature cards: roll results, rule links and rows.
 
   /**
@@ -12441,6 +12464,368 @@ const CreatureGenMod = (() => {
     }
     const url = `${base}${encodeURIComponent(target.trim()).replaceAll('%20', '+')}`;
     return `<a href="${escapeHtml(url)}" style="color:${COLOR_ACCENT};text-decoration:underline">${text}</a>`;
+  }
+
+  // Shared look of the Mod's handouts and chat sections. The Help handout, the
+  // Command Deck and the Check handout are built from the same page, header and
+  // section styles, and chat cards use the same section band, so every heading
+  // looks alike wherever it appears.
+
+  // The section band: a dark band in small capitals, in the accent colour, with
+  // a bar on the left. Each place adds its own size and margins. The font is
+  // set because Roll20 gives handout headings a font without small capitals.
+  const SECTION_BAND = `font-family:Arial,sans-serif;background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};line-height:1.4;`;
+
+  const HANDOUT_STYLE = {
+    outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
+    header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
+    icon: 'width:40px;height:40px;display:block;margin:0 auto 6px auto;border:none;border-radius:6px;',
+    h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
+    subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
+    h2: `${SECTION_BAND}margin:16px 0 6px 0;font-size:1.15em;`,
+    h3: `color:${COLOR_ACCENT};margin:12px 0 4px 0;font-size:1em;font-weight:bold;`,
+    p: `color:${COLOR_TEXT};margin:6px 0;`,
+    li: `color:${COLOR_TEXT};margin:3px 0;`,
+    table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
+    th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
+    td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
+    // Roll20 gives handout code a light background of its own, so set one here
+    code: `font-family:monospace;color:#d9c2ff;background:${COLOR_HEADER_BG};border:1px solid ${COLOR_BORDER};border-radius:3px;padding:1px 5px;white-space:pre-wrap;`,
+    link: `color:${COLOR_ACCENT};`,
+    footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
+    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
+    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+    section: `${SECTION_BAND}margin:12px 0 4px 0;`,
+    desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
+  };
+
+  /**
+   * Builds a handout table.
+   *
+   * @param {string[]} headings Column headings (escaped here).
+   * @param {string[][]} rows Row cells (trusted HTML).
+   * @returns {string} HTML string.
+   */
+  function handoutTable(headings, rows) {
+    const s = HANDOUT_STYLE;
+    const head = headings.map((h) => `<th style="${s.th}">${escapeHtml(h)}</th>`).join('');
+    const body = rows
+      .map((cells) => '<tr>' + cells.map((c) => `<td style="${s.td}">${c}</td>`).join('') + '</tr>')
+      .join('');
+    return `<table style="${s.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  /**
+   * Builds a section heading for a handout.
+   *
+   * @param {string} text Heading text (escaped here).
+   * @returns {string} HTML string.
+   */
+  function handoutSection(text) {
+    return `<h2 style="${HANDOUT_STYLE.h2}">${escapeHtml(text)}</h2>`;
+  }
+
+  /**
+   * Builds a handout's header band: the Mod's icon centred above the title,
+   * then the subtitle.
+   *
+   * @param {string} title Title text (escaped here).
+   * @param {string} subtitle Subtitle text (escaped here).
+   * @returns {string} HTML string.
+   */
+  function handoutHeader(title, subtitle) {
+    const s = HANDOUT_STYLE;
+    const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${s.icon}">` : '';
+    return `<div style="${s.header}">${icon}<h1 style="${s.h1}">${escapeHtml(title)}</h1><p style="${s.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+  }
+
+  /**
+   * Builds a whole handout: the header band with the Mod's icon, name and a subtitle,
+   * the body, and a footer.
+   *
+   * @param {string} lang Locale code (for right-to-left languages).
+   * @param {string} subtitle Subtitle text (escaped here).
+   * @param {string} body Body HTML (trusted).
+   * @param {string} [footer] Footer text (escaped here).
+   * @returns {string} HTML string.
+   */
+  function handoutPage(lang, subtitle, body, footer = '') {
+    const s = HANDOUT_STYLE;
+    return `<div style="${s.outer}${getDirectionStyle(lang)}">
+    ${handoutHeader(SCRIPT_NAME, subtitle)}
+    ${body}
+    ${footer ? `<div style="${s.footer}">${escapeHtml(footer)}</div>` : ''}
+  </div>`;
+  }
+
+  const CHAT_CARD_STYLE = [
+    'width:100%',
+    'border-radius:4px',
+    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
+    'text-align:left',
+    'margin:2px auto',
+    `border:1px solid ${COLOR_BORDER}`,
+    `color:${COLOR_TEXT}`,
+    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
+    `background-color:${COLOR_CARD_BG_BOTTOM}`,
+    'overflow:hidden',
+  ].join(';');
+
+  const CHAT_HEADER_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_HEADER_TEXT}`,
+    'padding:4px 8px',
+    `border-bottom:2px solid ${COLOR_ACCENT}`,
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'font-size:1.05em',
+    'text-align:center',
+    'letter-spacing:0.05em',
+  ].join(';');
+
+  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
+
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // How a button sits in a line of text, and how it fills a cell of a button grid.
+  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+
+  const BUTTON_STYLE = [
+    `background:${COLOR_BUTTON_BG}`,
+    `color:${COLOR_BUTTON_TEXT}`,
+    // Same width of border as the secondary button, so both are the same height.
+    `border:1px solid ${COLOR_BUTTON_BG}`,
+    'padding:2px 7px',
+    'border-radius:3px',
+    'text-decoration:none',
+    'font-size:0.9em',
+    BUTTON_INLINE_LAYOUT,
+  ].join(';');
+
+  const BUTTON_SECONDARY_STYLE = [
+    `background:${COLOR_BUTTON_ALT_BG}`,
+    `color:${COLOR_TEXT}`,
+    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
+    'padding:2px 7px',
+    'border-radius:3px',
+    'text-decoration:none',
+    'font-size:0.9em',
+    BUTTON_INLINE_LAYOUT,
+  ].join(';');
+
+  // Small print under an item or at the foot of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  // Section headers look the same in chat cards, the Help handout and the
+  // Command Deck: the shared section band, a little smaller in chat.
+  const SECTION_LABEL_STYLE = `${SECTION_BAND}margin:8px 0 4px 0;font-size:1.05em;`;
+
+  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
+
+  /**
+   * Returns the whisper target for a player: "gm" for a GM or a Mod's command,
+   * else the player's quoted name.
+   *
+   * Double quotes are stripped so the name is safe inside /w "name".
+   *
+   * @param {string} [playerId] Roll20 player ID.
+   * @returns {string} Whisper target text.
+   */
+  function whisperTarget(playerId) {
+    const player = playerId && playerId !== 'API' ? getObj('player', playerId) : null;
+    if (!player || (typeof playerIsGM === 'function' && playerIsGM(playerId))) {
+      return 'gm';
+    }
+    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
+  }
+
+  /**
+   * Sends a styled card whispered to a player, or to every GM when no player is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} title Card header text.
+   * @param {string|string[]} content HTML body content.
+   * @returns {void}
+   */
+  function whisper(playerId, title, content) {
+    const body = Array.isArray(content) ? content.join('') : content;
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends an error whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message What went wrong.
+   * @param {string} [hint] How to fix it.
+   * @returns {void}
+   */
+  function whisperError(playerId, message, hint) {
+    const style = [
+      `background:${COLOR_ERROR_BG}`,
+      `color:${COLOR_ERROR_TEXT}`,
+      `border:1px solid ${COLOR_ERROR_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const hintHtml = hint
+      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
+      : '';
+    const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  }
+
+  /**
+   * Builds a styled chat card.
+   *
+   * @param {string} title Header text (escaped).
+   * @param {string} body Body HTML (trusted).
+   * @returns {string} HTML string.
+   */
+  function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
+    return [
+      `<div style="${CHAT_CARD_STYLE}">`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
+      '</div>',
+    ].join('');
+  }
+
+  /**
+   * Builds a primary action button.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @returns {string} HTML anchor.
+   */
+  function buildButton(label, command) {
+    return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
+  }
+
+  /**
+   * Builds a secondary action button.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @param {string} [prefixHtml=''] Trusted HTML shown before the label, such as a flag.
+   * @returns {string} HTML anchor.
+   */
+  function buildSecondaryButton(label, command, prefixHtml = '') {
+    return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
+  }
+
+  /**
+   * Lays buttons out in equal columns, each button filling its cell, so a set
+   * of buttons lines up instead of wrapping wherever the labels happen to end.
+   * A button left over on the last row takes the whole row.
+   *
+   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const width = Math.floor(100 / columns);
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
+      const cellWidth = span ? 100 : width;
+      const cells = row.map(
+        (button) =>
+          `<td${span} style="width:${cellWidth}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
+      );
+      rows.push(`<tr>${cells.join('')}</tr>`);
+    }
+    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a Twemoji asset URL for a locale flag.
+   *
+   * @param {string} flag Unicode regional-indicator flag.
+   * @returns {string} SVG asset URL or an empty string.
+   */
+  function flagAssetUrl(flag) {
+    const codepoints = Array.from(String(flag || '').trim())
+      .map((character) => character.codePointAt(0).toString(16))
+      .join('-');
+    return codepoints
+      ? `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg`
+      : '';
+  }
+
+  /**
+   * Builds a locale's flag as a Twemoji image. Roll20 on Windows shows emoji
+   * flags as letter pairs, so the flag is drawn from an SVG instead.
+   *
+   * @param {object} locale Locale metadata.
+   * @returns {string} Trusted flag HTML, or an empty string when there is no flag.
+   */
+  function buildLocaleFlag(locale) {
+    const label = escapeHtml(locale?.flagLabel || locale?.name || '');
+    const url = flagAssetUrl(locale?.flag);
+    if (!url) {
+      return '';
+    }
+    return `<img src="${escapeHtml(url)}" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;" />`;
+  }
+
+  /**
+   * Builds a section label.
+   *
+   * @param {string} text Label text.
+   * @returns {string} HTML string.
+   */
+  function buildSectionLabel(text) {
+    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a horizontal divider.
+   *
+   * @returns {string} HTML string.
+   */
+  function buildDivider() {
+    return `<hr style="${DIVIDER_STYLE}">`;
+  }
+
+  /**
+   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
+   *
+   * @param {string} label Label text (escaped).
+   * @param {string} valueHtml Value HTML.
+   * @returns {string} HTML string.
+   */
+  function buildRow(label, valueHtml) {
+    return [
+      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em">${escapeHtml(label)}</td>`,
+      `<td style="text-align:right;width:50%">${valueHtml}</td>`,
+      '</tr></table>',
+    ].join('');
   }
 
   // Rolling dice with Roll20, so results are Roll20's own (and the dice show
@@ -16013,7 +16398,7 @@ treasure = other_items_treasure`;
     const body = notes.map(noteLine);
     for (const r of results) {
       if (r.ok) {
-        const link = `<a href="http://journal.roll20.net/character/${escapeHtml(r.charId)}" style="color:${COLOR_ON}">${escapeHtml(r.label)}</a>`;
+        const link = `<a href="http://journal.roll20.net/character/${escapeHtml(r.charId)}" style="color:${COLOR_SUCCESS}">${escapeHtml(r.label)}</a>`;
         let note = '';
         if (r.updated) {
           note = ` ${escapeHtml(t('messages.updated', lang))}`;
@@ -16029,7 +16414,7 @@ treasure = other_items_treasure`;
         }
       } else {
         body.push(
-          `<div style="color:${COLOR_OFF}">✘ ${escapeHtml(r.label)}: ${escapeHtml(r.error)}</div>`
+          `<div style="color:${COLOR_FAILURE}">✘ ${escapeHtml(r.label)}: ${escapeHtml(r.error)}</div>`
         );
       }
     }
@@ -16504,7 +16889,7 @@ treasure = other_items_treasure`;
     const p = (text, style = s.p) => `<p style="${style}">${escapeHtml(text)}</p>`;
     const muted = `color:${COLOR_MUTED};margin:2px 0 4px 0;font-size:0.9em;`;
     const parts = [
-      `<p style="${s.p}color:${report.warn.length ? COLOR_WARN_LINE : COLOR_ON};font-weight:bold;">${escapeHtml(
+      `<p style="${s.p}color:${report.warn.length ? COLOR_WARN_LINE : COLOR_SUCCESS};font-weight:bold;">${escapeHtml(
         t(report.warn.length ? 'check.problems' : 'check.clean', lang, {
           count: report.warn.length,
         })
@@ -16775,7 +17160,7 @@ treasure = other_items_treasure`;
     if (shown.length > TOKEN_LIMIT) {
       body.push(noteLine(t('check.moreTokens', lang, { count: shown.length - TOKEN_LIMIT })));
     }
-    const colour = warn.length ? COLOR_WARN_LINE : COLOR_ON;
+    const colour = warn.length ? COLOR_WARN_LINE : COLOR_SUCCESS;
     const verdict = escapeHtml(
       t(warn.length ? 'check.problems' : 'check.clean', lang, { count: warn.length })
     );
@@ -16884,6 +17269,42 @@ treasure = other_items_treasure`;
   }
 
   /**
+   * Builds a language's switch button for the Help handout's Languages table:
+   * its flag and code, highlighted for the language in use.
+   *
+   * @param {object} locale Locale metadata.
+   * @param {string} current Code of the language in use.
+   * @returns {string} HTML anchor.
+   */
+  function buildLocaleButton(locale, current) {
+    const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+    const command = `${COMMAND} config language ${locale.code}`;
+    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  }
+
+  /**
+   * Builds the Help handout's Languages table: Code (a switch button), the
+   * English name and the native name.
+   *
+   * @param {string} lang Locale in use.
+   * @returns {string} HTML table.
+   */
+  function languagesTable(lang) {
+    return table(
+      [
+        t('handout.languages.colCode', lang),
+        t('handout.languages.colName', lang),
+        t('handout.languages.colNative', lang),
+      ],
+      LOCALE_DEFINITIONS.map((l) => [
+        buildLocaleButton(l, lang),
+        escapeHtml(l.name),
+        escapeHtml(l.nativeName || l.name),
+      ])
+    );
+  }
+
+  /**
    * Builds the Help handout HTML.
    *
    * @param {string} locale Locale code.
@@ -16921,10 +17342,7 @@ treasure = other_items_treasure`;
     const o = AUTHOR_LINKS.original;
     const m = AUTHOR_LINKS.maintainer;
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${h('subtitle', { version: SCRIPT_VERSION })}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, t('handout.subtitle', lang, { version: SCRIPT_VERSION }))}
     ${p(h('intro'))}
     ${h2('quickStart.title')}
     ${list(raw('quickStart.steps'), true)}
@@ -16950,6 +17368,9 @@ skip npc_dr</pre>
     ${p(h('profiles.rules'))}
     ${p(`${h('profiles.fields')} ${fields}`)}
     ${p(h('profiles.check'))}
+    ${h2('languages.title')}
+    ${p(`${h('languages.body', { command: `${COMMAND} config language` })} ${h('languages.switch')}`)}
+    ${languagesTable(lang)}
     ${h2('upgrading.title')}
     ${list(raw('upgrading.items'))}
     ${h2('troubleshooting.title')}
@@ -16980,10 +17401,7 @@ skip npc_dr</pre>
     const q = (key) => `?{${tr(key).replaceAll(/[|,{}]/g, ' ')}}`;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${DECK_TITLE} • v${SCRIPT_VERSION}</p>
-    </div>
+    ${handoutHeader(SCRIPT_NAME, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
     ${group('deck.importTitle', 'deck.importDesc', [btn('importSelected', ''), btn('importNamed', `--name ${q('prompts.name')}`, true), btn('importHandout', `--from-handout ${q('prompts.handout')}`, true)])}
     ${group('deck.updateTitle', 'deck.updateDesc', [btn('update', '--update')])}
     ${group('deck.templatesTitle', 'deck.templatesDesc', [btnRaw('copyTemplate', templateCommand(lang), true), btn('check', 'check', true)])}
@@ -17043,7 +17461,7 @@ skip npc_dr</pre>
 
   // The settings card's sections and what is in each.
   const SETTING_SECTIONS = [
-    ['general', ['language', 'profile', 'startupMessage']],
+    ['general', ['language', 'profile', 'showReadyMessage']],
     [
       'token',
       [
@@ -17521,6 +17939,92 @@ skip npc_dr</pre>
     await runImport(msg, options, lang);
   }
 
+  // The welcome card (first install) and the ready card (each sandbox start,
+  // when the GM turns on "Show the ready message at load"). House pattern for
+  // MidNiteShadow7's Mods: off by default; Menu, Help, Settings and
+  // Hide-at-load buttons.
+
+  /**
+   * Returns a button that opens the Help handout, or runs `help` when the
+   * handout is missing.
+   *
+   * @param {string} lang Locale.
+   * @returns {string} HTML anchor.
+   */
+  function helpButton(lang) {
+    const link = helpHandoutLink();
+    return link
+      ? buildSecondaryButton(t('buttons.helpHandout', lang), link)
+      : buildSecondaryButton(t('buttons.help', lang), `${COMMAND} help`);
+  }
+
+  /**
+   * Builds the ready card's body.
+   *
+   * @param {string} lang Locale.
+   * @returns {string[]} HTML parts.
+   */
+  function buildReadyBody(lang) {
+    return [
+      `<div style="font-weight:bold">${escapeHtml(t('ready.body', lang, { version: SCRIPT_VERSION }))}</div>`,
+      buildButtonGrid([
+        buildButton(t('buttons.menu', lang), `${COMMAND} menu`),
+        helpButton(lang),
+        buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} config`),
+        buildSecondaryButton(
+          t('buttons.hideReady', lang),
+          `${COMMAND} config showReadyMessage off`
+        ),
+      ]),
+    ];
+  }
+
+  /**
+   * Builds the welcome card's body: what to do first, the buttons, and how to
+   * turn the ready card on.
+   *
+   * @param {string} lang Locale.
+   * @param {boolean} legacy True when 1.32's settings were removed.
+   * @returns {string[]} HTML parts.
+   */
+  function buildWelcomeBody(lang, legacy) {
+    return [
+      `<div style="font-weight:bold">${escapeHtml(t('ready.body', lang, { version: SCRIPT_VERSION }))}</div>`,
+      `<div>${escapeHtml(t('messages.readyHint', lang, { command: COMMAND }))}</div>`,
+      legacy ? `<div>${escapeHtml(t('messages.legacyState', lang))}</div>` : '',
+      buildButtonGrid([
+        buildButton(t('buttons.menu', lang), `${COMMAND} menu`),
+        buildButton(t('buttons.importSelected', lang), COMMAND),
+        helpButton(lang),
+        buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} config`),
+      ]),
+      buildNote(t('ready.hint', lang, { setting: t('settings.showReadyMessage', lang) })),
+    ];
+  }
+
+  /**
+   * Whispers the GM the welcome card on a first install (or the first start
+   * after 1.32), or the ready card when the setting is on. Called once at the
+   * end of start-up, after the handouts are made, so the Help button can open
+   * the Help handout.
+   *
+   * @param {boolean} fresh True the first time the Mod runs in a game.
+   * @param {string[]} legacy 1.32 state keys dropped.
+   * @returns {'welcome'|'ready'|''} Which card was sent.
+   */
+  function sendStartMessage(fresh, legacy) {
+    const lang = getLang();
+    if (fresh || legacy.length > 0) {
+      whisper(null, t('titles.menu', lang), buildWelcomeBody(lang, legacy.length > 0));
+      return 'welcome';
+    }
+    if (getSettings().showReadyMessage) {
+      whisper(null, t('titles.menu', lang), buildReadyBody(lang));
+      return 'ready';
+    }
+    return '';
+  }
+
   // CreatureGen: start-up, event wiring and the public CreatureGen object.
   //
   // Copyright (C) 2015 Ken L. and contributors; (C) 2026 MidNiteShadow7.
@@ -17611,31 +18115,6 @@ skip npc_dr</pre>
   };
 
   /**
-   * Whispers the start-up card to the GM when the Start-up message setting is
-   * on.
-   *
-   * @param {boolean} fresh True the first time the Mod runs in a game.
-   * @param {string[]} legacy 1.32 state keys dropped.
-   * @returns {void}
-   */
-  function showStartup(fresh, legacy) {
-    if (!getSettings().startupMessage) {
-      return;
-    }
-    const lang = getLang();
-    const help = helpHandoutLink();
-    whisper(null, t('titles.ready', lang), [
-      `<div>${escapeHtml(t('messages.startupVersion', lang, { version: SCRIPT_VERSION }))}</div>`,
-      fresh ? `<div>${escapeHtml(t('messages.readyHint', lang, { command: COMMAND }))}</div>` : '',
-      legacy.length ? `<div>${escapeHtml(t('messages.legacyState', lang))}</div>` : '',
-      buildDivider(),
-      buildButton(t('buttons.menu', lang), `${COMMAND} menu`),
-      buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} config`),
-      help ? buildSecondaryButton(t('buttons.helpHandout', lang), help) : '',
-    ]);
-  }
-
-  /**
    * Starts CreatureGen once Roll20 is ready.
    *
    * @returns {void}
@@ -17659,7 +18138,7 @@ skip npc_dr</pre>
     log(
       `-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=- ${wrapIf(sandbox, 'Mod Script Sandbox v')}`
     );
-    showStartup(fresh, legacy);
+    sendStartMessage(fresh, legacy);
   }
 
   on('ready', start);
