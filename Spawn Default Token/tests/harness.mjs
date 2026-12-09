@@ -113,7 +113,9 @@ export function createSandbox(options = {}) {
     sendChat: (who, text) => {
       chat.push({ who, text });
       if (text.startsWith('!')) {
-        setImmediate(() => fire('chat:message', { type: 'api', who, playerid: 'API', content: text }));
+        setImmediate(() =>
+          fire('chat:message', { type: 'api', who, playerid: 'API', content: text })
+        );
       }
     },
     setTimeout,
@@ -123,7 +125,9 @@ export function createSandbox(options = {}) {
     ...options.extra,
   };
   vm.createContext(ctx);
-  vm.runInContext(options.source ?? fs.readFileSync(MOD_FILE, 'utf8'), ctx, { filename: 'SpawnDefaultToken.js' });
+  vm.runInContext(options.source ?? fs.readFileSync(MOD_FILE, 'utf8'), ctx, {
+    filename: 'SpawnDefaultToken.js',
+  });
   fire('ready');
 
   const page = add('page', {
@@ -140,7 +144,14 @@ export function createSandbox(options = {}) {
 
   const character = (name, token = {}) => {
     const c = add('character', { name, controlledby: '' });
-    c.attrs._defaulttoken = JSON.stringify({ name, represents: c.id, width: 70, height: 70, imgsrc: IMG, ...token });
+    c.attrs._defaulttoken = JSON.stringify({
+      name,
+      represents: c.id,
+      width: 70,
+      height: 70,
+      imgsrc: IMG,
+      ...token,
+    });
     return c;
   };
   const token = (name, left, top, extra = {}) =>
@@ -162,7 +173,8 @@ export function createSandbox(options = {}) {
   const hero = token('Hero', 490, 350);
 
   const settle = (ms = 30) => new Promise((resolve) => setTimeout(resolve, ms));
-  const spawned = (name) => store.created.filter((o) => o.type === 'graphic' && (!name || o.attrs.name === name));
+  const spawned = (name) =>
+    store.created.filter((o) => o.type === 'graphic' && (!name || o.attrs.name === name));
   const command = (content, playerid = 'gm1', selected = undefined, extra = {}) =>
     fire('chat:message', { type: 'api', playerid, who: playerid, content, selected, ...extra });
   const select = (...tokens) => tokens.map((t) => ({ _id: t.id, _type: 'graphic' }));

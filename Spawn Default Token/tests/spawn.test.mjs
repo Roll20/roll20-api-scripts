@@ -39,7 +39,10 @@ describe('commands from other Mods and --ids', () => {
 
   it('takes several ids separated by spaces, with qty and placement', async () => {
     const s = createSandbox();
-    s.ctx.sendChat('ItsATrap', `!Spawn --name|Goblin --ids|${s.trap.id} ${s.hero.id} --qty|2 --placement|row`);
+    s.ctx.sendChat(
+      'ItsATrap',
+      `!Spawn --name|Goblin --ids|${s.trap.id} ${s.hero.id} --qty|2 --placement|row`
+    );
     await s.settle();
     assert.equal(s.spawned('Goblin').length, 4);
   });
@@ -90,7 +93,10 @@ describe('commands from other Mods and --ids', () => {
     const s = createSandbox();
     s.command(`!Spawn --memento|99 --targs|${s.hero.id}`, 'gm1');
     await s.settle();
-    assert.deepEqual(s.chat.map((c) => c.text), ['/w "Game Master" Cannot re-use the api chat button']);
+    assert.deepEqual(
+      s.chat.map((c) => c.text),
+      ['/w "Game Master" Cannot re-use the api chat button']
+    );
   });
 
   it('ignores other commands that start with !Spawn', async () => {
@@ -113,7 +119,12 @@ describe('reading the command', () => {
     s.command('!Spawn --name|$[[1]] --qty|$[[0]]', 'gm1', s.select(s.hero), {
       inlinerolls: [
         { results: { total: 3, rolls: [{}] } },
-        { results: { total: 0, rolls: [{ table: 'T', results: [{ tableItem: { name: 'Goblin' } }] }] } },
+        {
+          results: {
+            total: 0,
+            rolls: [{ table: 'T', results: [{ tableItem: { name: 'Goblin' } }] }],
+          },
+        },
       ],
     });
     await s.settle();
@@ -147,24 +158,68 @@ describe('reading the command', () => {
 
 describe('placement', () => {
   it('stacks, or makes a row or column from the offset point', async () => {
-    assert.deepEqual(positions(await run('!Spawn --name|Goblin --qty|2')), [[490, 350], [490, 350]]);
-    assert.deepEqual(positions(await run('!Spawn --name|Goblin --qty|3 --placement|row --offset|1,0')), [[560, 350], [630, 350], [700, 350]]);
-    assert.deepEqual(positions(await run('!Spawn --name|Goblin --qty|2 --placement|col --offset|0,-1')), [[490, 280], [490, 350]]);
+    assert.deepEqual(positions(await run('!Spawn --name|Goblin --qty|2')), [
+      [490, 350],
+      [490, 350],
+    ]);
+    assert.deepEqual(
+      positions(await run('!Spawn --name|Goblin --qty|3 --placement|row --offset|1,0')),
+      [
+        [560, 350],
+        [630, 350],
+        [700, 350],
+      ]
+    );
+    assert.deepEqual(
+      positions(await run('!Spawn --name|Goblin --qty|2 --placement|col --offset|0,-1')),
+      [
+        [490, 280],
+        [490, 350],
+      ]
+    );
   });
 
   it('accepts placement names in any case', async () => {
-    assert.deepEqual(positions(await run('!Spawn --name|Goblin --qty|2 --placement|Row')), [[490, 350], [560, 350]]);
+    assert.deepEqual(positions(await run('!Spawn --name|Goblin --qty|2 --placement|Row')), [
+      [490, 350],
+      [560, 350],
+    ]);
   });
 
   it('surrounds a 1x1 token clockwise from the square above', async () => {
     const s = await run('!Spawn --name|Goblin --qty|9 --placement|surround');
-    assert.deepEqual(positions(s), [[490, 280], [560, 280], [560, 350], [560, 420], [490, 420], [420, 420], [420, 350], [420, 280], [420, 210]]);
+    assert.deepEqual(positions(s), [
+      [490, 280],
+      [560, 280],
+      [560, 350],
+      [560, 420],
+      [490, 420],
+      [420, 420],
+      [420, 350],
+      [420, 280],
+      [420, 210],
+    ]);
   });
 
   it('fills a grid row by row, and bursts and crosses round the token', async () => {
-    assert.deepEqual(positions(await run('!Spawn --name|Goblin --qty|3 --placement|grid 2')), [[490, 350], [560, 350], [490, 420]]);
-    assert.deepEqual(positions(await run('!Spawn --name|Goblin --qty|4 --placement|burst 1')), [[420, 280], [560, 420], [420, 420], [560, 280]]);
-    assert.deepEqual(positions(await run('!Spawn --name|Goblin --qty|5 --placement|cross 1')), [[490, 280], [490, 420], [420, 350], [560, 350], [490, 210]]);
+    assert.deepEqual(positions(await run('!Spawn --name|Goblin --qty|3 --placement|grid 2')), [
+      [490, 350],
+      [560, 350],
+      [490, 420],
+    ]);
+    assert.deepEqual(positions(await run('!Spawn --name|Goblin --qty|4 --placement|burst 1')), [
+      [420, 280],
+      [560, 420],
+      [420, 420],
+      [560, 280],
+    ]);
+    assert.deepEqual(positions(await run('!Spawn --name|Goblin --qty|5 --placement|cross 1')), [
+      [490, 280],
+      [490, 420],
+      [420, 350],
+      [560, 350],
+      [490, 210],
+    ]);
   });
 
   it('puts random tokens in different squares of the grid', async () => {
@@ -175,35 +230,63 @@ describe('placement', () => {
   });
 
   it('rejects grid 0 and too many random tokens', async () => {
-    assert.match((await run('!Spawn --name|Goblin --placement|grid 0')).lastChat(), /Invalid grid row length/);
-    assert.match((await run('!Spawn --name|Goblin --placement|random 2 --qty|5')).lastChat(), /exceeds the number of available grid squares/);
+    assert.match(
+      (await run('!Spawn --name|Goblin --placement|grid 0')).lastChat(),
+      /Invalid grid row length/
+    );
+    assert.match(
+      (await run('!Spawn --name|Goblin --placement|random 2 --qty|5')).lastChat(),
+      /exceeds the number of available grid squares/
+    );
   });
 
   it('moves the spawn point past the bottom of a tall origin token by its height', async () => {
     // a 1x3 token: one square below its bottom edge is 2 squares below its centre
-    const s = await run('!Spawn --name|Goblin --offset|0,1 --size|1', { select: (sb) => [sb.token('Tall', 490, 490, { width: 70, height: 210 })] });
+    const s = await run('!Spawn --name|Goblin --offset|0,1 --size|1', {
+      select: (sb) => [sb.token('Tall', 490, 490, { width: 70, height: 210 })],
+    });
     assert.deepEqual(positions(s), [[490, 630]]);
   });
 
   it('gives each origin token its own size correction', async () => {
     const s = await run('!Spawn --name|Goblin --offset|1,0 --size|1', {
-      select: (sb) => [sb.token('Big', 490, 490, { width: 210, height: 210 }), sb.token('Small', 1050, 490)],
+      select: (sb) => [
+        sb.token('Big', 490, 490, { width: 210, height: 210 }),
+        sb.token('Small', 1050, 490),
+      ],
     });
-    assert.deepEqual(positions(s), [[630, 490], [1120, 490]]);
+    assert.deepEqual(positions(s), [
+      [630, 490],
+      [1120, 490],
+    ]);
   });
 
   it('works on a page without a grid, using 70-pixel squares', async () => {
-    const s = await run('!Spawn --name|Goblin --qty|3 --placement|row --offset|1,0 --size|1', { page: { snapping_increment: 0 } });
-    assert.deepEqual(positions(s), [[560, 350], [630, 350], [700, 350]]);
+    const s = await run('!Spawn --name|Goblin --qty|3 --placement|row --offset|1,0 --size|1', {
+      page: { snapping_increment: 0 },
+    });
+    assert.deepEqual(positions(s), [
+      [560, 350],
+      [630, 350],
+      [700, 350],
+    ]);
     s.spawned().forEach((t) => assert.deepEqual([t.attrs.width, t.attrs.height], [70, 70]));
-    const t = await run('!Spawn --name|Goblin --qty|3 --placement|surround', { page: { snapping_increment: 0 } });
-    assert.deepEqual(positions(t), [[490, 280], [560, 280], [560, 350]]);
+    const t = await run('!Spawn --name|Goblin --qty|3 --placement|surround', {
+      page: { snapping_increment: 0 },
+    });
+    assert.deepEqual(positions(t), [
+      [490, 280],
+      [560, 280],
+      [560, 350],
+    ]);
   });
 
   it('measures the page in 70-pixel units whatever the grid size', async () => {
     // 30 units wide = 2100 px. With a 2-unit grid the old limit was 1050 px.
     // 5 squares of 140 px, less half the difference between the 70 px token and the square
-    const s = await run('!Spawn --name|Goblin --offset|5,0 --size|1', { page: { snapping_increment: 2 } });
+    const s = await run('!Spawn --name|Goblin --offset|5,0 --size|1', {
+      page: { snapping_increment: 2 },
+    });
     assert.deepEqual(positions(s), [[1155, 350]]);
     assert.deepEqual([s.spawned()[0].attrs.width, s.spawned()[0].attrs.height], [140, 140]);
   });
@@ -217,13 +300,20 @@ describe('placement', () => {
 
 describe('the spawned tokens', () => {
   it('sets on/off --tokenProps from true/yes/1 and false/no/0', async () => {
-    const s = await run('!Spawn --name|Goblin --tokenProps|showname:0,showplayers_aura1:false,fliph:no,showplayers_name:1,flipv:true,compact_bar:yes');
+    const s = await run(
+      '!Spawn --name|Goblin --tokenProps|showname:0,showplayers_aura1:false,fliph:no,showplayers_name:1,flipv:true,compact_bar:yes'
+    );
     const a = s.spawned('Goblin')[0].attrs;
-    assert.deepEqual([a.showname, a.showplayers_aura1, a.fliph, a.showplayers_name, a.flipv, a.compact_bar], [false, false, false, true, true, true]);
+    assert.deepEqual(
+      [a.showname, a.showplayers_aura1, a.fliph, a.showplayers_name, a.flipv, a.compact_bar],
+      [false, false, false, true, true, true]
+    );
   });
 
   it('restores every %comma% and keeps colons, including in gmnotes', async () => {
-    const s = await run('!Spawn --name|Goblin --tokenProps|tooltip:eggs%comma% dog%comma% fear,gmnotes:Note: see http://x.y/z,statusmarkers:Poisoned::123456');
+    const s = await run(
+      '!Spawn --name|Goblin --tokenProps|tooltip:eggs%comma% dog%comma% fear,gmnotes:Note: see http://x.y/z,statusmarkers:Poisoned::123456'
+    );
     const a = s.spawned('Goblin')[0].attrs;
     assert.equal(a.tooltip, 'eggs, dog, fear');
     assert.equal(a.gmnotes, 'Note: see http://x.y/z');
@@ -231,15 +321,24 @@ describe('the spawned tokens', () => {
   });
 
   it('rejects unknown --tokenProps', async () => {
-    assert.match((await run('!Spawn --name|Goblin --tokenProps|nonsense:1')).lastChat(), /Invalid token attribute requested \(nonsense\)/);
+    assert.match(
+      (await run('!Spawn --name|Goblin --tokenProps|nonsense:1')).lastChat(),
+      /Invalid token attribute requested \(nonsense\)/
+    );
   });
 
   it('uses the default token size unless --size is given', async () => {
     const setup = (s) => s.character('Ogre', { width: 140, height: 140 });
     const s = await run('!Spawn --name|Ogre', { setup });
-    assert.deepEqual([s.spawned('Ogre')[0].attrs.width, s.spawned('Ogre')[0].attrs.height], [140, 140]);
+    assert.deepEqual(
+      [s.spawned('Ogre')[0].attrs.width, s.spawned('Ogre')[0].attrs.height],
+      [140, 140]
+    );
     const t = await run('!Spawn --name|Ogre --size|1,2', { setup });
-    assert.deepEqual([t.spawned('Ogre')[0].attrs.width, t.spawned('Ogre')[0].attrs.height], [70, 140]);
+    assert.deepEqual(
+      [t.spawned('Ogre')[0].attrs.width, t.spawned('Ogre')[0].attrs.height],
+      [70, 140]
+    );
   });
 
   it('finds names with spaces at the ends, and warns about duplicate names', async () => {
@@ -251,7 +350,9 @@ describe('the spawned tokens', () => {
   });
 
   it('says when the character has no default token', async () => {
-    const s = await run('!Spawn --name|Ghost', { setup: (sb) => sb.add('character', { name: 'Ghost', _defaulttoken: '' }) });
+    const s = await run('!Spawn --name|Ghost', {
+      setup: (sb) => sb.add('character', { name: 'Ghost', _defaulttoken: '' }),
+    });
     assert.equal(s.spawned().length, 0);
     assert.match(s.lastChat(), /Character "Ghost" has no default token/);
   });
@@ -259,7 +360,10 @@ describe('the spawned tokens', () => {
   it('refuses images that are not in a Roll20 library', async () => {
     const s = await run('!Spawn --name|Goblin', {
       setup: (sb) => {
-        sb.goblin.attrs._defaulttoken = JSON.stringify({ name: 'Goblin', imgsrc: 'https://s3.amazonaws.com/files.d20.io/marketplace/1/abc/max.png?1' });
+        sb.goblin.attrs._defaulttoken = JSON.stringify({
+          name: 'Goblin',
+          imgsrc: 'https://s3.amazonaws.com/files.d20.io/marketplace/1/abc/max.png?1',
+        });
       },
     });
     assert.match(s.lastChat(), /Unable to find imgsrc for default token of \(Goblin\)/);
@@ -268,20 +372,34 @@ describe('the spawned tokens', () => {
   it('uses the thumb size of library images', async () => {
     const s = await run('!Spawn --name|Goblin', {
       setup: (sb) => {
-        sb.goblin.attrs._defaulttoken = JSON.stringify({ name: 'Goblin', imgsrc: 'https://files.d20.io/images/9/xyz/max.png?123' });
+        sb.goblin.attrs._defaulttoken = JSON.stringify({
+          name: 'Goblin',
+          imgsrc: 'https://files.d20.io/images/9/xyz/max.png?123',
+        });
       },
     });
-    assert.equal(s.spawned('Goblin')[0].attrs.imgsrc, 'https://files.d20.io/images/9/xyz/thumb.png?123');
+    assert.equal(
+      s.spawned('Goblin')[0].attrs.imgsrc,
+      'https://files.d20.io/images/9/xyz/thumb.png?123'
+    );
   });
 
   it('sets bars, unlinking them unless KeepLink is given', async () => {
     const s = await run('!Spawn --name|Goblin --bar1|5/10 --bar2|3 KeepLink', {
       setup: (sb) => {
-        sb.goblin.attrs._defaulttoken = JSON.stringify({ name: 'Goblin', imgsrc: 'https://files.d20.io/images/1/a/thumb.png?1', bar1_link: 'a', bar2_link: 'b' });
+        sb.goblin.attrs._defaulttoken = JSON.stringify({
+          name: 'Goblin',
+          imgsrc: 'https://files.d20.io/images/1/a/thumb.png?1',
+          bar1_link: 'a',
+          bar2_link: 'b',
+        });
       },
     });
     const a = s.spawned('Goblin')[0].attrs;
-    assert.deepEqual([a.bar1_value, a.bar1_max, a.bar1_link, a.bar2_value, a.bar2_max, a.bar2_link], ['5', '10', '', '3', '3', 'b']);
+    assert.deepEqual(
+      [a.bar1_value, a.bar1_max, a.bar1_link, a.bar2_value, a.bar2_max, a.bar2_link],
+      ['5', '10', '', '3', '3', 'b']
+    );
   });
 
   it('accepts a rotation of 0, and normalises large angles', async () => {
@@ -295,12 +413,21 @@ describe('the spawned tokens', () => {
     const s = await run('!Spawn --name|Goblin --layer|gm --order|back --isDrawing|yes');
     assert.equal(s.spawned('Goblin')[0].attrs.layer, 'gmlayer');
     assert.equal(s.spawned('Goblin')[0].attrs.isdrawing, true);
-    assert.deepEqual(s.order.map((o) => o[0]), ['back']);
+    assert.deepEqual(
+      s.order.map((o) => o[0]),
+      ['back']
+    );
   });
 
   it('plays the FX at each spawn point', async () => {
     const s = await run('!Spawn --name|Goblin --fx|nova-fire --qty|2 --placement|row');
-    assert.deepEqual(s.fx.map((f) => [f.x, f.y, f.type]), [[490, 350, 'nova-fire'], [560, 350, 'nova-fire']]);
+    assert.deepEqual(
+      s.fx.map((f) => [f.x, f.y, f.type]),
+      [
+        [490, 350, 'nova-fire'],
+        [560, 350, 'nova-fire'],
+      ]
+    );
   });
 });
 
@@ -311,9 +438,20 @@ describe('light', () => {
   });
 
   it('sets UDL bright light and total dim light, then refreshes the switches', async () => {
-    const s = await run('!Spawn --name|Goblin --light|20,10', { page: { dynamic_lighting_enabled: true }, wait: 300 });
+    const s = await run('!Spawn --name|Goblin --light|20,10', {
+      page: { dynamic_lighting_enabled: true },
+      wait: 300,
+    });
     const tok = s.spawned('Goblin')[0];
-    assert.deepEqual([tok.attrs.emits_bright_light, tok.attrs.bright_light_distance, tok.attrs.emits_low_light, tok.attrs.low_light_distance], [true, '20', true, '30']);
+    assert.deepEqual(
+      [
+        tok.attrs.emits_bright_light,
+        tok.attrs.bright_light_distance,
+        tok.attrs.emits_low_light,
+        tok.attrs.low_light_distance,
+      ],
+      [true, '20', true, '30']
+    );
     const refresh = s.store.sets.filter((x) => x.id === tok.id).map((x) => x.changes);
     assert.deepEqual(refresh, [
       { emits_bright_light: false, emits_low_light: false },
@@ -325,10 +463,14 @@ describe('light', () => {
     const s = await run('!Spawn --name|Scout', {
       page: { dynamic_lighting_enabled: true },
       wait: 300,
-      setup: (sb) => sb.character('Scout', { has_bright_light_vision: true, has_night_vision: false }),
+      setup: (sb) =>
+        sb.character('Scout', { has_bright_light_vision: true, has_night_vision: false }),
     });
     const tok = s.spawned('Scout')[0];
-    assert.deepEqual(s.store.sets.filter((x) => x.id === tok.id).map((x) => x.changes), [{ has_bright_light_vision: false }, { has_bright_light_vision: true }]);
+    assert.deepEqual(
+      s.store.sets.filter((x) => x.id === tok.id).map((x) => x.changes),
+      [{ has_bright_light_vision: false }, { has_bright_light_vision: true }]
+    );
   });
 
   it('does not refresh tokens on a legacy lighting page', async () => {
@@ -337,23 +479,36 @@ describe('light', () => {
   });
 
   it('names --light in its error message', async () => {
-    assert.match((await run('!Spawn --name|Goblin --light|lots')).lastChat(), /Format is "--light\|#,#"/);
+    assert.match(
+      (await run('!Spawn --name|Goblin --light|lots')).lastChat(),
+      /Format is "--light\|#,#"/
+    );
   });
 });
 
 describe('rollable table sides', () => {
   const sides = (list) => (s) => {
-    s.goblin.attrs._defaulttoken = JSON.stringify({ name: 'Goblin', imgsrc: 'https://files.d20.io/images/1/a/thumb.png?1', sides: list });
+    s.goblin.attrs._defaulttoken = JSON.stringify({
+      name: 'Goblin',
+      imgsrc: 'https://files.d20.io/images/1/a/thumb.png?1',
+      sides: list,
+    });
   };
   const two = 'https://files.d20.io/images/1/a/max.png?1|https://files.d20.io/images/1/b/med.png?2';
 
   it('uses the side asked for', async () => {
-    const a = (await run('!Spawn --name|Goblin --side|2', { setup: sides(two) })).spawned('Goblin')[0].attrs;
+    const a = (await run('!Spawn --name|Goblin --side|2', { setup: sides(two) })).spawned(
+      'Goblin'
+    )[0].attrs;
     assert.deepEqual([a.currentSide, a.imgsrc], [1, 'https://files.d20.io/images/1/b/thumb.png?2']);
   });
 
   it('reads URL-encoded sides', async () => {
-    const a = (await run('!Spawn --name|Goblin --side|2', { setup: sides(two.split('|').map(encodeURIComponent).join('|')) })).spawned('Goblin')[0].attrs;
+    const a = (
+      await run('!Spawn --name|Goblin --side|2', {
+        setup: sides(two.split('|').map(encodeURIComponent).join('|')),
+      })
+    ).spawned('Goblin')[0].attrs;
     assert.equal(a.imgsrc, 'https://files.d20.io/images/1/b/thumb.png?2');
   });
 
@@ -373,7 +528,10 @@ describe('animation, resizing and deleting', () => {
   it('expands spawned tokens from nothing, and can delete them afterwards', async () => {
     const s = await run('!Spawn --name|Goblin --expand|4,1', { wait: 60 });
     const tok = s.spawned('Goblin')[0];
-    assert.deepEqual(s.store.sets.filter((x) => x.id === tok.id).map((x) => x.changes.width), [17.5, 35, 52.5, 70]);
+    assert.deepEqual(
+      s.store.sets.filter((x) => x.id === tok.id).map((x) => x.changes.width),
+      [17.5, 35, 52.5, 70]
+    );
     const t = await run('!Spawn --name|Goblin --expand|2,1,true', { wait: 60 });
     assert.deepEqual(t.store.removed, [t.spawned('Goblin')[0].id]);
   });
@@ -384,7 +542,9 @@ describe('animation, resizing and deleting', () => {
   });
 
   it('resizing the source does not delete it after an --expand with delete', async () => {
-    const s = await run('!Spawn --name|Goblin --resizeSource|2,2,2,1 --expand|2,1,true', { wait: 60 });
+    const s = await run('!Spawn --name|Goblin --resizeSource|2,2,2,1 --expand|2,1,true', {
+      wait: 60,
+    });
     assert.equal(s.objects.has(s.hero.id), true);
   });
 
@@ -410,10 +570,17 @@ describe('controlled by and abilities', () => {
   it('replaces or adds to who controls the character', async () => {
     const s = await run('!Spawn --name|Goblin --controlledby|Alice,gm1');
     assert.equal(s.goblin.attrs.controlledby, 'pl1,gm1');
-    const t = await run('!Spawn --name|Goblin --controlledby|+Alice', { setup: (sb) => { sb.goblin.attrs.controlledby = 'gm1'; } });
+    const t = await run('!Spawn --name|Goblin --controlledby|+Alice', {
+      setup: (sb) => {
+        sb.goblin.attrs.controlledby = 'gm1';
+      },
+    });
     assert.equal(t.goblin.attrs.controlledby, 'gm1,pl1');
     const u = await run('!Spawn --name|Goblin --controlledby|Bob');
-    assert.match(u.lastChat(), /Invalid playerID or displayname \(Bob\) in --controlledby statement\.$/);
+    assert.match(
+      u.lastChat(),
+      /Invalid playerID or displayname \(Bob\) in --controlledby statement\.$/
+    );
   });
 
   it('runs an ability from a named sheet', async () => {
@@ -427,7 +594,13 @@ describe('controlled by and abilities', () => {
   });
 
   it('reports a missing ability or sheet', async () => {
-    assert.match((await run('!Spawn --name|Goblin --ability|Nope')).lastChat(), /character "Hero" not found/);
-    assert.match((await run('!Spawn --name|Goblin --sheet|Nobody --ability|Nope')).lastChat(), /character "Nobody" not found/);
+    assert.match(
+      (await run('!Spawn --name|Goblin --ability|Nope')).lastChat(),
+      /character "Hero" not found/
+    );
+    assert.match(
+      (await run('!Spawn --name|Goblin --sheet|Nobody --ability|Nope')).lastChat(),
+      /character "Nobody" not found/
+    );
   });
 });
