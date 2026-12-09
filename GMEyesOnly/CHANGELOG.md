@@ -1,6 +1,23 @@
 # Changelog
 
-## 1.0.0 (2026-12-07)
+All notable changes to GMEyesOnly are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.1.0] - 2026-12-09
+
+### Added
+
+- **Ready message**: a new setting, **Show the ready message at load** (off by default, also on the Mod's page in the API Scripts screen), whispers the GM a short card with Menu, Help, Settings and Hide at load buttons each time the API sandbox starts. The first-install welcome card now has Help and Settings buttons too.
+- **Language buttons** in the Help handout: each code in the Languages table switches GMEyesOnly to that language; the language in use is highlighted.
+- The GMEyesOnly icon at the top of every chat card and handout.
+- The how-to video in the README.
+
+### Fixed
+
+- Unticking a checkbox on the Mod's page in the API Scripts screen now turns that setting off (an unticked box came through empty and was ignored).
+
+## [1.0.0] - 2026-12-07
 
 First release.
 

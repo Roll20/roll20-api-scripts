@@ -6,6 +6,12 @@ GMEyesOnly is organised by tool so that more GM-only tools can be added later. S
 
 Thanks to Hellion for the idea.
 
+## How-To Video
+
+[![GMEyesOnly how-to video](https://img.youtube.com/vi/mt64R7iyT3w/hqdefault.jpg)](https://youtu.be/mt64R7iyT3w)
+
+[Watch the GMEyesOnly how-to video on YouTube](https://youtu.be/mt64R7iyT3w) (6:39).
+
 ## Installation
 
 1. Add **GMEyesOnly** from the Mod Library, or paste `GMEyesOnly.js` into a new Mod script.
@@ -147,8 +153,42 @@ Groups and rolls are matched loosely: `save dex`, `saves dexterity`, `skill "sle
 | Prompt when a PC is dying         | On                 | With DeathTracker                                             |
 | Prompt at the start of their turn | Off                | With DeathTracker                                             |
 | Triggers roll                     | Once per character | Default for new triggers                                      |
+| Show the ready message at load    | Off                | A short GM card with Menu, Help and Settings at each start    |
 
-Language, Game system, Players may roll super-secret and Players get the Secret Dice Tray can also be set on the Mod's page in the API Scripts screen.
+Language, Game system, Players may roll super-secret, Players get the Secret Dice Tray and Show the ready message at load can also be set on the Mod's page in the API Scripts screen.
+
+When GMEyesOnly is first installed it whispers the GM a welcome card. After that it says nothing at start-up unless **Show the ready message at load** is on; the ready card's **Hide at load** button turns it off again.
+
+## Languages
+
+Menus, cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!eyesonly set language <code>`, or by clicking its code in the Languages table of the **GMEyesOnly - Help** handout.
+
+| Code       | Language              | Native name          |
+| ---------- | --------------------- | -------------------- |
+| 🇿🇦 `af`    | Afrikaans             | Afrikaans            |
+| 🇪🇸 `ca`    | Catalan               | Català               |
+| 🇹🇼 `zh-TW` | Chinese (Traditional) | 正體中文             |
+| 🇨🇿 `cs`    | Czech                 | Čeština              |
+| 🇩🇰 `da`    | Danish                | Dansk                |
+| 🇳🇱 `nl`    | Dutch                 | Nederlands           |
+| 🇺🇸 `en-US` | English               | English              |
+| 🇫🇮 `fi`    | Finnish               | Suomeksi             |
+| 🇫🇷 `fr`    | French                | Français             |
+| 🇩🇪 `de`    | German                | Deutsch              |
+| 🇬🇷 `el`    | Greek                 | Ελληνικά             |
+| 🇮🇱 `he`    | Hebrew                | עברית                |
+| 🇭🇺 `hu`    | Hungarian             | Magyar               |
+| 🇮🇹 `it`    | Italian               | Italiano             |
+| 🇯🇵 `ja`    | Japanese              | 日本語               |
+| 🇰🇷 `ko`    | Korean                | 한국어               |
+| 🇵🇱 `pl`    | Polish                | Polski               |
+| 🇵🇹 `pt-PT` | Portuguese (Portugal) | Português - Portugal |
+| 🇧🇷 `pt-BR` | Portuguese (Brazil)   | Português - Brasil   |
+| 🇷🇺 `ru`    | Russian               | Русский              |
+| 🇪🇸 `es`    | Spanish               | Español              |
+| 🇸🇪 `sv`    | Swedish               | Svenska              |
+| 🇹🇷 `tr`    | Turkish               | Türkçe               |
+| 🇺🇦 `uk`    | Ukrainian             | Українська           |
 
 ## Working with Other Mods
 
