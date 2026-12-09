@@ -324,6 +324,107 @@ test('snapshot: TrapMaker card with companions, actions and scenery', async () =
   check('core/trapmaker-companions', stable(api.allChat()));
 });
 
+// Each TrapMaker property, set as its button does: [prop, values, selection].
+const SETS = [
+  ['name', ['Big pit']],
+  ['type', ['net']],
+  ['message', ['']],
+  ['notes', ['Hidden']],
+  ['detectMessage', ['A wire']],
+  ['disabled', ['Yes']],
+  ['gmOnly', ['no']],
+  ['destroyable', ['yes']],
+  ['flying', ['yes']],
+  ['delay', ['3']],
+  ['delay', ['-1']],
+  ['delay', ['']],
+  ['stopAt', ['edge']],
+  ['stopAt', ['sideways']],
+  ['triggerPaths', ['selfCircle']],
+  ['triggerPaths', ['selfRectangle']],
+  ['triggerPaths', ['none']],
+  ['triggerPaths', ['selectedLines'], 'line'],
+  ['triggerPaths', ['selectedLines'], 'token'],
+  ['ignores', ['selected'], 'token'],
+  ['ignores', ['selected']],
+  ['ignores', ['none']],
+  ['effectShape', ['self']],
+  ['effectShape', ['burst']],
+  ['effectShape', ['selectedShapes'], 'shape'],
+  ['effectShape', ['round']],
+  ['effectDistance', ['15']],
+  ['effectDistance', ['0']],
+  ['fx', ['burst-fire', '0,1', '1,0']],
+  ['fx', ['burst-fire', 'up', 'down']],
+  ['fx', ['']],
+  ['sound', ['Boom']],
+  ['sound', ['none']],
+  ['triggers', ['selected'], 'trap'],
+  ['triggers', ['selected'], 'token'],
+  ['triggers', ['none']],
+  ['searchDist', ['20']],
+  ['searchDist', ['far']],
+  ['revealOpts', ['yes', 'no', 'objects']],
+  ['revealOpts', ['no', 'yes', 'sky']],
+  ['revealArt', ['selected'], 'token'],
+  ['revealArt', ['selected']],
+  ['revealArt', ['none'], null, { reveal: { art: ['x'], onActivate: true, onDetect: true } }],
+  ['tokenMod', ['--set bar1_value|0', 'tokens', 'hit'], 'token'],
+  ['tokenMod', ['--set bar1_value|0', 'trap', 'hit']],
+  ['tokenMod', ['', 'victims', 'always']],
+  ['api', ['!a ;; !b', 'once', 'always']],
+  ['api', ['!a', 'tokens', 'always']],
+  ['api', ['', 'odd', 'odd']],
+  ['task', ['Spring']],
+  ['task', ['']],
+  ['condition', ['Prone', '2', 'hit']],
+  ['condition', ['Prone', 'two', 'odd']],
+  ['condition', ['']],
+  ['locks', ['selected', '2'], 'door'],
+  ['locks', ['selected', '-3'], 'token'],
+  ['locks', ['none']],
+  ['areaOfEffect', ['Fire', '1,0']],
+  ['areaOfEffect', ['Fire', 'up']],
+  ['areaOfEffect', ['none']],
+  ['kaboom', ['3', '10', 'fire', 'yes']],
+  ['kaboom', ['big', '', '', 'no']],
+  ['kaboom', ['']],
+  ['nonsense', ['1']],
+];
+
+test('snapshot: every TrapMaker property', async () => {
+  const out = [];
+  for (const [prop, values, selection, config] of SETS) {
+    const { api } = startWith('none', {});
+    const trap = addTrap(api, { config: { message: 'Click!', ...config } });
+    const picks = {
+      token: () => addCreature(api, { name: 'Bridge' }),
+      trap: () => addTrap(api, { name: 'Second' }),
+      line: () =>
+        api.add('path', { _pageid: 'page1', layer: 'gmlayer', path: '[["M",0,0],["L",70,0]]' }),
+      shape: () =>
+        api.add('path', {
+          _pageid: 'page1',
+          layer: 'gmlayer',
+          fill: '#ff0000',
+          path: '[["M",0,0],["L",70,0],["L",70,70],["L",0,0]]',
+        }),
+      door: () => api.add('door', { _pageid: 'page1' }),
+    };
+    const selected = selection ? [picks[selection]()] : [];
+    api.clearChat();
+    api.command(`!itsatrap set ${trap.id} ${[prop, ...values].join('&&')}`, selected);
+    await api.settle(2);
+    const fields = ['name', 'aura1_square', 'aura1_radius', 'aura2_radius', 'status_dead'];
+    const token = Object.fromEntries(fields.map((f) => [f, trap.get(f)]));
+    token.markers = api.markers(trap);
+    out.push(
+      `${prop} ${JSON.stringify(values)} ${selection || ''}\n${trap.get('gmnotes')}\n${JSON.stringify(token)}\n${stable(api.allChat()).replaceAll(/-[A-Za-z0-9_]{6,}/g, '<id>')}`
+    );
+  }
+  check('core/set-properties', out.join('\n----\n'));
+});
+
 test('snapshot: menu, settings and help commands', async () => {
   const { api } = startWith('dnd5e', THEMES.dnd5e);
   for (const cmd of ['!itsatrap', '!itsatrap settings', '!itsatrap traps', '!itsatrap help']) {
