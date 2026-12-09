@@ -3,7 +3,7 @@
 // MidNiteShadow7's Mods: off by default; Menu, Help, Settings and Hide-at-load
 // buttons.
 
-import { buildButton, buildButtonGrid, buildNote, buildSecondaryButton, whisper } from './chat.js';
+import { primaryButton, buildButtonGrid, buildNote, button, whisper } from './chat.js';
 import { COMMAND, HANDOUT_HELP_NAME, SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
 import { t } from './i18n.js';
 import { getConfig, getState } from './state.js';
@@ -19,7 +19,7 @@ import { escapeForChat } from './utils.js';
 function helpButton(lang) {
   const handout = findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME })[0];
   const target = handout ? `http://journal.roll20.net/handout/${handout.id}` : `${COMMAND} help`;
-  return buildSecondaryButton(t('buttons.help', lang), target);
+  return button(t('buttons.help', lang), target);
 }
 
 /**
@@ -42,10 +42,10 @@ export function buildReadyBody(lang, notes = []) {
   return [
     `<div>${t('ready.body', lang, { name: boldName() })}</div>`,
     buildButtonGrid([
-      buildButton(t('buttons.menu', lang), COMMAND),
+      primaryButton(t('buttons.menu', lang), COMMAND),
       helpButton(lang),
-      buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} settings`),
-      buildSecondaryButton(t('buttons.hideReady', lang), `${COMMAND} set showReadyMessage off`),
+      button(t('buttons.settings', lang), `${COMMAND} settings`),
+      button(t('buttons.hideReady', lang), `${COMMAND} set showReadyMessage off`),
     ]),
     ...notes,
   ];
@@ -63,10 +63,10 @@ export function buildWelcomeBody(lang, notes = []) {
   return [
     `<div>${t('welcome.body', lang, { name: boldName() })}</div>`,
     buildButtonGrid([
-      buildButton(t('buttons.menu', lang), COMMAND),
-      buildButton(t('buttons.roster', lang), `${COMMAND} roster`),
+      primaryButton(t('buttons.menu', lang), COMMAND),
+      primaryButton(t('buttons.roster', lang), `${COMMAND} roster`),
       helpButton(lang),
-      buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} settings`),
+      button(t('buttons.settings', lang), `${COMMAND} settings`),
     ]),
     ...notes,
     buildNote(escapeForChat(t('ready.hint', lang, { setting }))),

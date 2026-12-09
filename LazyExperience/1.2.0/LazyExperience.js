@@ -5,7 +5,7 @@
  * Name: LazyExperience
  * Script: LazyExperience.js
  * Version: 1.2.0
- * Built: 2026-12-09T15:24:26.176Z
+ * Built: 2026-12-09T16:06:22.106Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const LazyExperienceMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T15:24:26.176Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T16:06:22.106Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -477,37 +477,26 @@ const LazyExperienceMod = (() => {
   const CHAT_ICON_STYLE =
     'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
 
-  // How a button sits in a line of text, and how it fills a cell of a button grid:
-  // the whole cell, at the row's full height (the cell is height:1px, which a table
-  // row stretches), label centred and wrapped inside it. display:block comes first
-  // in case Roll20 drops flex.
-  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-  const BUTTON_GRID_LAYOUT =
-    'display:block;display:flex;align-items:center;justify-content:center;height:100%;box-sizing:border-box;margin:0;text-align:center;white-space:normal';
-  const GRID_CELL_STYLE = 'padding:2px;height:1px';
+  // Aligned buttons (house rule, 2026-12-09; method from Blood and Honor): every
+  // button in a grid or a column of rows has the same width and height and lines
+  // up with its neighbours. The button is drawn by its table cell, so all cells of
+  // a row share one height; widths are fixed, so labels wrap instead of widening a
+  // button; and the height is set from the longest label, so a wrapped label does
+  // not leave the other buttons shorter.
 
-  const BUTTON_STYLE = [
-    `background:${COLOR_BUTTON_BG}`,
-    `color:${COLOR_BUTTON_TEXT}`,
-    // Same width of border as the secondary button, so both are the same height.
-    `border:1px solid ${COLOR_BUTTON_BG}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    BUTTON_INLINE_LAYOUT,
-  ].join(';');
+  // Usable width of a chat card's body, and a character's width at the buttons'
+  // font size, used to guess how many lines a label needs.
+  const CHAT_BODY_PX = 250;
+  const CHAR_PX = 6.5;
+  const BUTTON_LINE_EM = 1.35;
+  const BUTTON_CELL_PAD_EM = 0.45;
 
-  const BUTTON_SECONDARY_STYLE = [
-    `background:${COLOR_BUTTON_ALT_BG}`,
-    `color:${COLOR_TEXT}`,
-    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    BUTTON_INLINE_LAYOUT,
-  ].join(';');
+  // The width of the button column in rows of a label and a button.
+  const VALUE_BUTTON_PX = 120;
+
+  // Rows and grids use the same spacing, so their buttons share a right-hand edge.
+  const BUTTON_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0';
 
   // Matches the section headings of the Help and Command Deck handouts.
   const SECTION_LABEL_STYLE = [
@@ -658,66 +647,168 @@ const LazyExperienceMod = (() => {
   }
 
   /**
-   * Builds a primary action button.
+   * Describes a button for buildButtonGrid and buildButtonRows.
+   *
+   * @param {string} label Button label (escaped when drawn).
+   * @param {string} command Chat command or link the button runs.
+   * @param {{primary?: boolean, prefixHtml?: string}} [options] Main colour, and trusted HTML before the label (a flag).
+   * @returns {{label: string, command: string, primary: boolean, prefixHtml: string}} Button.
+   */
+  function button(label, command, options = {}) {
+    return {
+      label: String(label),
+      command,
+      primary: Boolean(options.primary),
+      prefixHtml: options.prefixHtml || '',
+    };
+  }
+
+  /**
+   * Describes a button in the main (accent) colour.
    *
    * @param {string} label Button label.
    * @param {string} command Chat command the button runs.
-   * @param {string} [prefixHtml=''] Trusted HTML shown before the label, such as a flag.
-   * @returns {string} HTML anchor.
+   * @returns {object} Button.
    */
-  function buildButton(label, command, prefixHtml = '') {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
+  function primaryButton(label, command) {
+    return button(label, command, { primary: true });
   }
 
   /**
-   * Builds a secondary action button.
+   * Guesses how many lines the longest label needs in a button of a given width.
    *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @param {string} [prefixHtml=''] Trusted HTML shown before the label, such as a flag.
-   * @returns {string} HTML anchor.
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} widthPx Button width in pixels.
+   * @returns {number} Lines, at least 1.
    */
-  function buildSecondaryButton(label, command, prefixHtml = '') {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
+  function buttonLines(buttons, widthPx) {
+    const perLine = Math.max(3, Math.floor((widthPx - 10) / CHAR_PX));
+    const lengths = buttons.filter(Boolean).map((b) => b.label.length + (b.prefixHtml ? 2 : 0));
+    return Math.max(1, ...lengths.map((n) => Math.ceil(n / perLine)));
   }
 
   /**
-   * Builds one row of a button grid.
+   * Draws one button as a table cell.
    *
-   * @param {string[]} row Buttons in the row.
-   * @param {number} columns Buttons per row.
-   * @returns {string} HTML table row.
+   * @param {object} b Button from button().
+   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
+   * @returns {string} HTML table cell.
    */
-  function buildGridRow(row, columns) {
-    const single = row.length === 1 && columns > 1;
-    const span = single ? ` colspan="${columns}"` : '';
-    const width = single ? 100 : Math.floor(100 / columns);
-    const cells = row.map(
-      (button) =>
-        `<td${span} style="width:${width}%;${GRID_CELL_STYLE}">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
-    );
-    return `<tr>${cells.join('')}</tr>`;
+  function buttonCell(b, { lines, width = '', colspan = 1 }) {
+    const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
+    const cell = [
+      `background:${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BG}`,
+      `border:1px solid ${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BORDER}`,
+      'border-radius:3px',
+      'padding:0',
+      'text-align:center',
+      'vertical-align:middle',
+      `height:${height}em`,
+      width ? `width:${width}` : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    const anchor = [
+      `color:${b.primary ? COLOR_BUTTON_TEXT : COLOR_TEXT}`,
+      'background:transparent',
+      'border:none',
+      'display:block',
+      'padding:1px 4px',
+      'text-decoration:none',
+      'font-size:0.9em',
+      `line-height:${BUTTON_LINE_EM}`,
+      'white-space:normal',
+      'overflow-wrap:anywhere',
+    ].join(';');
+    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
+    return `<td${span} style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${b.prefixHtml}${escapeHtml(b.label)}</a></td>`;
   }
 
   /**
-   * Lays buttons out in equal columns, each button filling its cell, so a set of
-   * buttons lines up instead of wrapping wherever the labels happen to end. A
-   * button left over on the last row takes the whole row.
+   * Lays buttons out in equal columns, every button the same size. A single
+   * button left over on the last row takes the whole row; other short rows keep
+   * the column widths.
    *
-   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
    * @param {number} [columns=2] Buttons per row.
+   * @param {number} [widthPx=CHAT_BODY_PX] Width the grid has, to work out the height.
    * @returns {string} HTML table, or an empty string when there are no buttons.
    */
-  function buildButtonGrid(buttons, columns = 2) {
+  function buildButtonGrid(buttons, columns = 2, widthPx = CHAT_BODY_PX) {
     const list = buttons.filter(Boolean);
     if (list.length === 0) {
       return '';
     }
+    const lines = buttonLines(list, widthPx / columns);
+    const width = `${(100 / columns).toFixed(2)}%`;
     const rows = [];
     for (let i = 0; i < list.length; i += columns) {
-      rows.push(buildGridRow(list.slice(i, i + columns), columns));
+      const row = list.slice(i, i + columns);
+      if (row.length === 1 && columns > 1) {
+        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
+        continue;
+      }
+      const cells = row.map((b) => buttonCell(b, { lines, width }));
+      while (cells.length < columns) {
+        cells.push(`<td style="width:${width}"></td>`);
+      }
+      rows.push(`<tr>${cells.join('')}</tr>`);
     }
-    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+    return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Works out the height in lines for rows of buttons in fixed-width columns.
+   *
+   * @param {Array<{buttons?: Array<object|null|undefined>}>} rows Rows.
+   * @param {number[]} [widths] Button column widths in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function rowLines(rows, widths = [VALUE_BUTTON_PX]) {
+    return Math.max(
+      1,
+      ...widths.map((w, i) =>
+        buttonLines(
+          rows.map((r) => (r.buttons || [])[i]),
+          w
+        )
+      )
+    );
+  }
+
+  /**
+   * Builds rows of a label (and an optional value) with buttons in fixed-width
+   * columns at the right-hand edge, so the buttons of every row form straight
+   * columns of one width and height. A row may leave a column empty.
+   *
+   * @param {Array<{label: string, value?: string, buttons?: Array<object|null|undefined>}>} rows
+   *   Rows: label text (escaped for chat, as names come from sheets); trusted value HTML; buttons from button().
+   * @param {{widths?: number[], valuePx?: number, lines?: number}} [layout] Button column widths in pixels,
+   *   the value column's width (0 for none) and a height in lines (worked out from the labels when left out).
+   * @returns {string} HTML table.
+   */
+  function buildButtonRows(rows, layout = {}) {
+    const widths = layout.widths || [VALUE_BUTTON_PX];
+    const valuePx = layout.valuePx || 0;
+    const lines = layout.lines || rowLines(rows, widths);
+    const body = rows.map((row) => {
+      const cells = [
+        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px">${escapeForChat(row.label)}</td>`,
+      ];
+      if (valuePx) {
+        cells.push(
+          `<td style="width:${valuePx}px;text-align:right;white-space:nowrap;vertical-align:middle;padding-right:6px;color:${COLOR_TEXT}">${row.value || ''}</td>`
+        );
+      }
+      widths.forEach((w, i) => {
+        const b = (row.buttons || [])[i];
+        cells.push(
+          b ? buttonCell(b, { lines, width: `${w}px` }) : `<td style="width:${w}px;padding:0"></td>`
+        );
+      });
+      return `<tr>${cells.join('')}</tr>`;
+    });
+    return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
   }
 
   /**
@@ -797,29 +888,6 @@ const LazyExperienceMod = (() => {
       '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
       `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeForChat(label)}</td>`,
       `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
-      '</tr></table>',
-    ].join('');
-  }
-
-  /**
-   * Builds a row with a label on the left and its buttons on the right. The
-   * buttons fill the right half in equal columns, so every button row in a card
-   * has the same width and right edge; a long value wraps inside its button.
-   *
-   * @param {string} label Label text (escaped for chat, as names come from sheets).
-   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton.
-   * @param {string} [detail=''] Small print after the label (escaped for chat).
-   * @returns {string} HTML string.
-   */
-  function buildButtonRow(label, buttons, detail = '') {
-    const list = buttons.filter(Boolean);
-    const after = detail
-      ? ` <span style="font-size:0.9em;color:${COLOR_TEXT}">${escapeForChat(detail)}</span>`
-      : '';
-    return [
-      '<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:1px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle;padding:0 4px 0 0">${escapeForChat(label)}${after}</td>`,
-      `<td style="width:50%;vertical-align:middle;padding:0">${buildButtonGrid(list, list.length).replace('margin:2px 0', 'margin:0')}</td>`,
       '</tr></table>',
     ].join('');
   }
@@ -14068,7 +14136,7 @@ const LazyExperienceMod = (() => {
 
   // Journal handouts: Help, Command Deck and the Session Log.
 
-  // How a handout button sits in text; a button grid swaps it for BUTTON_GRID_LAYOUT.
+  // How a handout button (a language code) sits in text.
   const HANDOUT_BUTTON_LAYOUT = 'display:inline-block;margin:2px 3px;';
 
   const STYLE = {
@@ -14311,37 +14379,14 @@ const LazyExperienceMod = (() => {
    * @param {string} label Button text.
    * @param {string} command Words after the main command ('' for the menu).
    * @param {boolean} [dark=false] Secondary look.
-   * @returns {string} HTML anchor.
+   * @returns {object} Button for buildButtonGrid.
    */
   function handoutButton(label, command, dark = false) {
-    const href = `${COMMAND} ${command}`.trim();
-    return `<a href="${escapeHtml(href)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
+    return button(label, `${COMMAND} ${command}`.trim(), { primary: !dark });
   }
 
-  /**
-   * Lays Command Deck buttons out in equal columns, each button filling its cell
-   * at the row's full height. A single button left over on the last row takes the
-   * whole row.
-   *
-   * @param {string[]} buttons Buttons from handoutButton.
-   * @param {number} [columns=3] Buttons per row.
-   * @returns {string} HTML table.
-   */
-  function handoutButtonGrid(buttons, columns = 3) {
-    const rows = [];
-    for (let i = 0; i < buttons.length; i += columns) {
-      const row = buttons.slice(i, i + columns);
-      const single = row.length === 1 && columns > 1;
-      const span = single ? ` colspan="${columns}"` : '';
-      const width = single ? 100 : Math.floor(100 / columns);
-      const cells = row.map(
-        (button) =>
-          `<td${span} style="width:${width}%;${GRID_CELL_STYLE}">${button.replace(HANDOUT_BUTTON_LAYOUT, BUTTON_GRID_LAYOUT + ';')}</td>`
-      );
-      rows.push(`<tr>${cells.join('')}</tr>`);
-    }
-    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
-  }
+  // Usable width of a handout, to work out the Command Deck buttons' height.
+  const DECK_WIDTH_PX = 480;
 
   /**
    * Builds the Command Deck handout HTML.
@@ -14354,7 +14399,7 @@ const LazyExperienceMod = (() => {
     const tr = (key, vars) => t(key, lang, vars);
     const btn = (key, cmd, dark = false) => handoutButton(tr('buttons.' + key), cmd, dark);
     const group = (titleKey, descKey, buttons) =>
-      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${handoutButtonGrid(buttons)}`;
+      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, 3, DECK_WIDTH_PX)}`;
     const xp = `?{${tr('prompts.xp')}}`;
     const reason = `?{${tr('prompts.reason')}| }`;
     const confirmEnd = `?{${tr('prompts.confirmEnd')}|${tr('options.yesNo.yes')},yes|${tr('options.yesNo.no')},no}`;
@@ -15842,18 +15887,15 @@ const LazyExperienceMod = (() => {
     const xp = formatNumber(kill.xp);
     const confirm = `${COMMAND} kill confirm ${kill.tokenId}`;
     const xpPrompt = t('prompts.xp', lang);
-    const ignore = buildSecondaryButton(
-      t('buttons.ignore', lang),
-      `${COMMAND} kill ignore ${kill.tokenId}`
-    );
+    const ignore = button(t('buttons.ignore', lang), `${COMMAND} kill ignore ${kill.tokenId}`);
     if (kill.xp > 0) {
       const text = t('kills.prompt', lang, { name, xp: `<strong>${xp}</strong>` });
       const other = `${confirm} ?{${xpPrompt}|${kill.xp}}`;
       whisper(null, t('titles.defeated', lang), [
         `<div>${text}</div>`,
         buildButtonGrid([
-          buildButton(t('buttons.addKill', lang, { xp }), confirm),
-          buildSecondaryButton(t('buttons.otherXp', lang), other),
+          primaryButton(t('buttons.addKill', lang, { xp }), confirm),
+          button(t('buttons.otherXp', lang), other),
           ignore,
         ]),
       ]);
@@ -15862,7 +15904,7 @@ const LazyExperienceMod = (() => {
     whisper(null, t('titles.defeated', lang), [
       `<div>${t('kills.noXp', lang, { name })}</div>`,
       buildButtonGrid([
-        buildButton(t('buttons.otherXp', lang), `${confirm} ?{${xpPrompt}}`),
+        primaryButton(t('buttons.otherXp', lang), `${confirm} ?{${xpPrompt}}`),
         ignore,
       ]),
     ]);
@@ -15967,33 +16009,36 @@ const LazyExperienceMod = (() => {
     ];
   }
 
+  // Button columns of the party rows on the main menu: + (bonus) and Absent/Present,
+  // after a column for the XP so far.
+  const MEMBER_LAYOUT = { widths: [28, 72], valuePx: 44 };
+
   /**
-   * Builds one party member's row on the main menu: XP so far and quick buttons.
+   * Builds one party member's row on the main menu: name (with absent and bonus
+   * tags), XP so far and quick buttons.
    *
    * @param {Function} tr Translate shortcut.
    * @param {object} row A row from previewPayout.
-   * @returns {string} HTML.
+   * @returns {{label: string, value: string, buttons: object[]}} Row for buildButtonRows.
    */
   function memberRow(tr, row) {
     const config = getConfig();
     const rec = getCharacterRecord(row.id);
     const xp = config.payout === 'end' ? row.total : getSession().paid[row.id] || 0;
-    const detail = [
-      formatNumber(xp),
+    const tags = [
       rec.absent ? tr('menu.absentTag') : '',
       row.bonus ? tr('menu.bonusTag', { xp: formatNumber(row.bonus) }) : '',
-    ]
-      .filter(Boolean)
-      .join(' ');
+    ].filter(Boolean);
     const ids = `--ids ${row.id} --menu`;
-    const bonus = buildSecondaryButton(
-      '+',
-      `${COMMAND} bonus ${rollQuery(tr('prompts.xp'))} ${ids}`
-    );
+    const bonus = button('+', `${COMMAND} bonus ${rollQuery(tr('prompts.xp'))} ${ids}`);
     const toggle = rec.absent
-      ? buildSecondaryButton(tr('buttons.present'), `${COMMAND} present ${ids}`)
-      : buildSecondaryButton(tr('buttons.absent'), `${COMMAND} absent ${ids}`);
-    return buildButtonRow(row.name, [bonus, toggle], detail);
+      ? button(tr('buttons.present'), `${COMMAND} present ${ids}`)
+      : button(tr('buttons.absent'), `${COMMAND} absent ${ids}`);
+    return {
+      label: [row.name, ...tags].join(' '),
+      value: formatNumber(xp),
+      buttons: [bonus, toggle],
+    };
   }
 
   /**
@@ -16008,20 +16053,20 @@ const LazyExperienceMod = (() => {
     const yesNo = `${tr('options.yesNo.yes')},yes|${tr('options.yesNo.no')},no`;
     return [
       buildButtonGrid([
-        buildButton(tr('buttons.addXp'), `${COMMAND} add ${xp} ${reason} --menu`),
-        buildButton(tr('buttons.killSelected'), `${COMMAND} kill --menu`),
-        buildButton(tr('buttons.bonusSelected'), `${COMMAND} bonus ${xp} --menu`),
-        buildSecondaryButton(tr('buttons.undo'), `${COMMAND} undo --menu`),
-        buildButton(
+        primaryButton(tr('buttons.addXp'), `${COMMAND} add ${xp} ${reason} --menu`),
+        primaryButton(tr('buttons.killSelected'), `${COMMAND} kill --menu`),
+        primaryButton(tr('buttons.bonusSelected'), `${COMMAND} bonus ${xp} --menu`),
+        button(tr('buttons.undo'), `${COMMAND} undo --menu`),
+        primaryButton(
           tr('buttons.endSession'),
           `${COMMAND} end ${rollQuery(tr('prompts.confirmEnd'), yesNo)}`
         ),
       ]),
       buildButtonGrid([
-        buildSecondaryButton(tr('buttons.roster'), `${COMMAND} roster`),
-        buildSecondaryButton(tr('buttons.settings'), `${COMMAND} settings`),
-        buildSecondaryButton(tr('buttons.status'), `${COMMAND} status`),
-        buildSecondaryButton(tr('buttons.help'), `${COMMAND} help`),
+        button(tr('buttons.roster'), `${COMMAND} roster`),
+        button(tr('buttons.settings'), `${COMMAND} settings`),
+        button(tr('buttons.status'), `${COMMAND} status`),
+        button(tr('buttons.help'), `${COMMAND} help`),
       ]),
     ];
   }
@@ -16036,10 +16081,15 @@ const LazyExperienceMod = (() => {
     const { tr } = helpers();
     const { split, rows } = previewPayout();
     const source = tr(`options.roster.${rosterSource()}`);
-    const party = rows.length === 0 ? [buildNote(escapeForChat(tr('menu.noParty')))] : [];
-    for (const row of rows) {
-      party.push(memberRow(tr, row));
-    }
+    const party =
+      rows.length === 0
+        ? [buildNote(escapeForChat(tr('menu.noParty')))]
+        : [
+            buildButtonRows(
+              rows.map((row) => memberRow(tr, row)),
+              MEMBER_LAYOUT
+            ),
+          ];
     const nonEarners = getRoster().filter((c) => isNonEarner(c.id));
     if (nonEarners.length > 0) {
       const names = nonEarners.map((c) => c.get('name')).join(', ');
@@ -16064,14 +16114,11 @@ const LazyExperienceMod = (() => {
   function rosterEntry(tr, character) {
     const rec = getCharacterRecord(character.id);
     const ids = `--ids ${character.id} --roster`;
-    const leaveOut = buildSecondaryButton(tr('buttons.exclude'), `${COMMAND} exclude ${ids}`);
+    const leaveOut = button(tr('buttons.exclude'), `${COMMAND} exclude ${ids}`);
     if (isNonEarner(character.id)) {
       return [
         buildItemTitle(character.get('name'), tr('menu.nonEarnerTag')),
-        buildButtonGrid([
-          buildSecondaryButton(tr('buttons.earnXp'), `${COMMAND} earn ${ids}`),
-          leaveOut,
-        ]),
+        buildButtonGrid([button(tr('buttons.earnXp'), `${COMMAND} earn ${ids}`), leaveOut]),
       ];
     }
     const tags = [
@@ -16084,12 +16131,12 @@ const LazyExperienceMod = (() => {
     return [
       buildItemTitle(character.get('name'), tags),
       buildButtonGrid([
-        buildSecondaryButton(
+        button(
           tr('buttons.share'),
           `${COMMAND} share ${rollQuery(tr('prompts.share'), '1')} ${ids}`
         ),
-        buildSecondaryButton(tr(`buttons.${absent}`), `${COMMAND} ${absent} ${ids}`),
-        buildSecondaryButton(tr('buttons.noXp'), `${COMMAND} noxp ${ids}`),
+        button(tr(`buttons.${absent}`), `${COMMAND} ${absent} ${ids}`),
+        button(tr('buttons.noXp'), `${COMMAND} noxp ${ids}`),
         leaveOut,
       ]),
     ];
@@ -16109,10 +16156,11 @@ const LazyExperienceMod = (() => {
     if (excluded.length === 0) return [];
     return [
       buildSectionLabel(tr('menu.excluded')),
-      ...excluded.map((c) =>
-        buildButtonRow(c.get('name'), [
-          buildSecondaryButton(tr('buttons.include'), `${COMMAND} include --ids ${c.id} --roster`),
-        ])
+      buildButtonRows(
+        excluded.map((c) => ({
+          label: c.get('name'),
+          buttons: [button(tr('buttons.include'), `${COMMAND} include --ids ${c.id} --roster`)],
+        }))
       ),
     ];
   }
@@ -16141,9 +16189,9 @@ const LazyExperienceMod = (() => {
       ...excludedEntries(tr),
       buildDivider(),
       buildButtonGrid([
-        buildButton(tr('buttons.partyAdd'), `${COMMAND} party add --roster`),
-        buildSecondaryButton(tr('buttons.partyRemove'), `${COMMAND} party remove --roster`),
-        buildSecondaryButton(tr('buttons.menu'), COMMAND),
+        primaryButton(tr('buttons.partyAdd'), `${COMMAND} party add --roster`),
+        button(tr('buttons.partyRemove'), `${COMMAND} party remove --roster`),
+        button(tr('buttons.menu'), COMMAND),
       ]),
       buildNote(escapeForChat(tr('roster.selectHint')))
     );
@@ -16189,10 +16237,7 @@ const LazyExperienceMod = (() => {
     const numeric = typeof options[0] === 'number';
     const optionText = (v) => (numeric ? String(v) : tr(`options.${key}.${v}`));
     const query = options.map((v) => `${queryLabel(optionText(v))},${v}`).join('|');
-    return buildSecondaryButton(
-      optionText(value),
-      cmd(rollQuery(tr(`settings.${key}.label`), query))
-    );
+    return button(optionText(value), cmd(rollQuery(tr(`settings.${key}.label`), query)));
   }
 
   /**
@@ -16209,10 +16254,7 @@ const LazyExperienceMod = (() => {
     const query = systemIds()
       .map((id) => `${labelOf(id).replace(/[,|]/g, ' /')},${id}`)
       .join('|');
-    return buildSecondaryButton(
-      labelOf(value) || value,
-      cmd(rollQuery(tr('settings.system.label'), query))
-    );
+    return button(labelOf(value) || value, cmd(rollQuery(tr('settings.system.label'), query)));
   }
 
   /**
@@ -16221,7 +16263,7 @@ const LazyExperienceMod = (() => {
    *
    * @param {Function} tr Translate shortcut.
    * @param {Function} cmd Builds the set command for a value.
-   * @returns {string[]} Buttons HTML.
+   * @returns {object[]} Buttons.
    */
   function trackButtons(tr, cmd) {
     const value = getConfig().pf1Track;
@@ -16231,11 +16273,8 @@ const LazyExperienceMod = (() => {
     const plan =
       value === TRACK_SHEET || !value.includes(',') ? 'fast 1, medium 4, slow 14' : value;
     return [
-      buildSecondaryButton(
-        trackLabel(value, tr),
-        cmd(rollQuery(tr('settings.pf1Track.label'), query))
-      ),
-      buildSecondaryButton(tr('buttons.trackPlan'), cmd(rollQuery(tr('prompts.trackPlan'), plan))),
+      button(trackLabel(value, tr), cmd(rollQuery(tr('settings.pf1Track.label'), query))),
+      button(tr('buttons.trackPlan'), cmd(rollQuery(tr('prompts.trackPlan'), plan))),
     ];
   }
 
@@ -16243,7 +16282,7 @@ const LazyExperienceMod = (() => {
    * Builds the edit button (or, for the Pathfinder 1E track, buttons) for one setting.
    *
    * @param {string} key Setting name.
-   * @returns {string|string[]} Button HTML.
+   * @returns {object|object[]} Button.
    */
   function settingButton(key) {
     const { tr } = helpers();
@@ -16254,28 +16293,20 @@ const LazyExperienceMod = (() => {
     if (type === 'system') return systemButton(tr, cmd);
     if (type === 'track') return trackButtons(tr, cmd);
     if (type === 'boolean') {
-      return buildSecondaryButton(
-        tr(value ? 'options.yesNo.yes' : 'options.yesNo.no'),
-        cmd(!value)
-      );
+      return button(tr(value ? 'options.yesNo.yes' : 'options.yesNo.no'), cmd(!value));
     }
     if (type === 'locale') {
       const locale = LOCALE_DEFINITIONS.find((d) => d.code === getLocale(value));
-      return buildSecondaryButton(
-        locale?.nativeName || locale?.name || value,
-        `${COMMAND} lang`,
-        buildLocaleFlag(locale)
-      );
+      return button(locale?.nativeName || locale?.name || value, `${COMMAND} lang`, {
+        prefixHtml: buildLocaleFlag(locale),
+      });
     }
     if (type === 'share') {
       const percent = `${Math.round(Number(value) * 100)}%`;
-      return buildSecondaryButton(
-        percent,
-        cmd(rollQuery(tr('settings.absentShare.label'), percent))
-      );
+      return button(percent, cmd(rollQuery(tr('settings.absentShare.label'), percent)));
     }
     const shown = String(value) === '' ? tr('menu.blank') : String(value);
-    return buildSecondaryButton(shown, cmd(rollQuery(tr(`settings.${key}.label`), String(value))));
+    return button(shown, cmd(rollQuery(tr(`settings.${key}.label`), String(value))));
   }
 
   /**
@@ -16312,18 +16343,24 @@ const LazyExperienceMod = (() => {
    */
   function showSettings(playerId) {
     const { tr } = helpers();
+    // One row per button: the Pathfinder 1E track's Mixed button gets a row of its
+    // own under the track, so every button sits in the one column.
+    const rowsOf = (key) =>
+      [settingButton(key)]
+        .flat()
+        .map((b, i) => ({ label: i === 0 ? tr(`settings.${key}.label`) : '', buttons: [b] }));
+    const groups = settingGroups().map(([title, keys]) => [title, keys.flatMap(rowsOf)]);
+    // One height for every button on the card, from its longest value.
+    const height = rowLines(groups.flatMap(([, rows]) => rows));
     const lines = [];
-    for (const [title, keys] of settingGroups()) {
-      lines.push(buildSectionLabel(tr(title)));
-      for (const key of keys) {
-        lines.push(buildButtonRow(tr(`settings.${key}.label`), [settingButton(key)].flat()));
-      }
+    for (const [title, rows] of groups) {
+      lines.push(buildSectionLabel(tr(title)), buildButtonRows(rows, { lines: height }));
     }
     lines.push(
       buildDivider(),
       buildButtonGrid([
-        buildSecondaryButton(tr('buttons.menu'), COMMAND),
-        buildSecondaryButton(tr('buttons.status'), `${COMMAND} status`),
+        button(tr('buttons.menu'), COMMAND),
+        button(tr('buttons.status'), `${COMMAND} status`),
       ])
     );
     whisper(playerId, tr('titles.settings'), lines);
@@ -16375,11 +16412,10 @@ const LazyExperienceMod = (() => {
     const { tr } = helpers();
     const current = getLocale(getConfig().language);
     const buttons = LOCALE_DEFINITIONS.map((d) =>
-      (d.code === current ? buildButton : buildSecondaryButton)(
-        d.nativeName || d.name,
-        `${COMMAND} set language ${d.code} --settings`,
-        buildLocaleFlag(d)
-      )
+      button(d.nativeName || d.name, `${COMMAND} set language ${d.code} --settings`, {
+        primary: d.code === current,
+        prefixHtml: buildLocaleFlag(d),
+      })
     );
     whisper(playerId, tr('titles.language'), buildButtonGrid(buttons, 2));
   }
@@ -17252,7 +17288,7 @@ const LazyExperienceMod = (() => {
   function helpButton(lang) {
     const handout = findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME })[0];
     const target = handout ? `http://journal.roll20.net/handout/${handout.id}` : `${COMMAND} help`;
-    return buildSecondaryButton(t('buttons.help', lang), target);
+    return button(t('buttons.help', lang), target);
   }
 
   /**
@@ -17275,10 +17311,10 @@ const LazyExperienceMod = (() => {
     return [
       `<div>${t('ready.body', lang, { name: boldName() })}</div>`,
       buildButtonGrid([
-        buildButton(t('buttons.menu', lang), COMMAND),
+        primaryButton(t('buttons.menu', lang), COMMAND),
         helpButton(lang),
-        buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} settings`),
-        buildSecondaryButton(t('buttons.hideReady', lang), `${COMMAND} set showReadyMessage off`),
+        button(t('buttons.settings', lang), `${COMMAND} settings`),
+        button(t('buttons.hideReady', lang), `${COMMAND} set showReadyMessage off`),
       ]),
       ...notes,
     ];
@@ -17296,10 +17332,10 @@ const LazyExperienceMod = (() => {
     return [
       `<div>${t('welcome.body', lang, { name: boldName() })}</div>`,
       buildButtonGrid([
-        buildButton(t('buttons.menu', lang), COMMAND),
-        buildButton(t('buttons.roster', lang), `${COMMAND} roster`),
+        primaryButton(t('buttons.menu', lang), COMMAND),
+        primaryButton(t('buttons.roster', lang), `${COMMAND} roster`),
         helpButton(lang),
-        buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} settings`),
+        button(t('buttons.settings', lang), `${COMMAND} settings`),
       ]),
       ...notes,
       buildNote(escapeForChat(t('ready.hint', lang, { setting }))),

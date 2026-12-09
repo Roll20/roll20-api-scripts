@@ -626,27 +626,36 @@ test('handouts show the Mod icon once (as the avatar), cards in the header, and 
   assert.match(french.get('notes'), /href="!lazyxp set language fr" style="background:#b8862b/);
 });
 
-test('buttons line up: every card button fills a grid cell, the deck is a grid, codes share one width', async () => {
+test('buttons line up: table cells draw every button at one height per card, codes share one width', async () => {
   const g = await game();
   const anchors = (html) => html.match(/<a [^>]*>/g) || [];
+  // The cell that draws each button, and the heights used in a card.
+  const buttonCells = (html) => html.match(/<td[^>]*>(?=<a )/g) || [];
+  const heights = (cells) => new Set(cells.map((td) => /height:([\d.]+em)/.exec(td)?.[1]));
   await g.command(`!lazyxp exclude --ids ${g.atala.id}`);
   for (const cmd of ['!lazyxp', '!lazyxp roster', '!lazyxp settings', '!lazyxp lang']) {
     await g.command(cmd);
     const card = g.lastChat();
-    const buttons = anchors(card);
-    assert.ok(buttons.length > 0, cmd);
-    for (const a of buttons) {
-      assert.match(a, /height:100%/, `${cmd}: ${a}`);
-    }
-    // Every grid cell stretches to its row, so buttons in a row are one height.
-    for (const td of card.match(/<td[^>]*>(?=<a )/g) || []) {
-      assert.match(td, /height:1px/, cmd);
+    const cells = buttonCells(card);
+    // Every button is drawn by its cell: none is left inline in the text.
+    assert.equal(cells.length, anchors(card).length, cmd);
+    for (const td of cells) {
+      assert.match(
+        td,
+        /background:[^;]+;border:1px solid [^;]+;.*height:[\d.]+em/,
+        `${cmd}: ${td}`
+      );
     }
   }
+  // The settings card uses one height for every button, and one width for the column.
+  await g.command('!lazyxp settings');
+  const settings = buttonCells(g.lastChat()).slice(0, -2);
+  assert.equal(heights(settings).size, 1);
+  assert.equal(new Set(settings.map((td) => /width:(\d+px)/.exec(td)?.[1])).size, 1);
   const deck = g.sandbox.findObjs({ _type: 'handout', name: 'LazyExperience - Command Deck' })[0];
-  for (const a of anchors(deck.get('notes'))) {
-    assert.match(a, /height:100%/, a);
-  }
+  const deckCells = buttonCells(deck.get('notes'));
+  assert.equal(deckCells.length, anchors(deck.get('notes')).length);
+  assert.ok(deckCells.length >= 19);
   const help = g.sandbox.findObjs({ _type: 'handout', name: 'LazyExperience - Help' })[0];
   const codes = anchors(help.get('notes')).filter((a) => a.includes('set language'));
   assert.equal(codes.length, 24);

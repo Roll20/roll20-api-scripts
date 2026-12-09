@@ -27,13 +27,13 @@ import {
   SCRIPT_VERSION,
   SHORT_ALIAS,
 } from './constants.js';
-import { BUTTON_GRID_LAYOUT, GRID_CELL_STYLE, buildLocaleFlag } from './chat.js';
+import { button, buildButtonGrid, buildLocaleFlag } from './chat.js';
 import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
 import { getConfig, getState } from './state.js';
 import { PROFILES } from './systems.js';
 import { escapeForChat, escapeHtml, formatNumber } from './utils.js';
 
-// How a handout button sits in text; a button grid swaps it for BUTTON_GRID_LAYOUT.
+// How a handout button (a language code) sits in text.
 const HANDOUT_BUTTON_LAYOUT = 'display:inline-block;margin:2px 3px;';
 
 const STYLE = {
@@ -276,37 +276,14 @@ function systemRow(profile, lang) {
  * @param {string} label Button text.
  * @param {string} command Words after the main command ('' for the menu).
  * @param {boolean} [dark=false] Secondary look.
- * @returns {string} HTML anchor.
+ * @returns {object} Button for buildButtonGrid.
  */
 export function handoutButton(label, command, dark = false) {
-  const href = `${COMMAND} ${command}`.trim();
-  return `<a href="${escapeHtml(href)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
+  return button(label, `${COMMAND} ${command}`.trim(), { primary: !dark });
 }
 
-/**
- * Lays Command Deck buttons out in equal columns, each button filling its cell
- * at the row's full height. A single button left over on the last row takes the
- * whole row.
- *
- * @param {string[]} buttons Buttons from handoutButton.
- * @param {number} [columns=3] Buttons per row.
- * @returns {string} HTML table.
- */
-function handoutButtonGrid(buttons, columns = 3) {
-  const rows = [];
-  for (let i = 0; i < buttons.length; i += columns) {
-    const row = buttons.slice(i, i + columns);
-    const single = row.length === 1 && columns > 1;
-    const span = single ? ` colspan="${columns}"` : '';
-    const width = single ? 100 : Math.floor(100 / columns);
-    const cells = row.map(
-      (button) =>
-        `<td${span} style="width:${width}%;${GRID_CELL_STYLE}">${button.replace(HANDOUT_BUTTON_LAYOUT, BUTTON_GRID_LAYOUT + ';')}</td>`
-    );
-    rows.push(`<tr>${cells.join('')}</tr>`);
-  }
-  return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
-}
+// Usable width of a handout, to work out the Command Deck buttons' height.
+const DECK_WIDTH_PX = 480;
 
 /**
  * Builds the Command Deck handout HTML.
@@ -319,7 +296,7 @@ export function buildDeckHtml(locale) {
   const tr = (key, vars) => t(key, lang, vars);
   const btn = (key, cmd, dark = false) => handoutButton(tr('buttons.' + key), cmd, dark);
   const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${handoutButtonGrid(buttons)}`;
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, 3, DECK_WIDTH_PX)}`;
   const xp = `?{${tr('prompts.xp')}}`;
   const reason = `?{${tr('prompts.reason')}| }`;
   const confirmEnd = `?{${tr('prompts.confirmEnd')}|${tr('options.yesNo.yes')},yes|${tr('options.yesNo.no')},no}`;

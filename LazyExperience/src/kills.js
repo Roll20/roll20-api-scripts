@@ -3,7 +3,7 @@
 // TokenMod, a marker going on, or DeathTracker 1.0 reporting a death. Each token
 // counts once per session.
 
-import { buildButton, buildButtonGrid, buildSecondaryButton, whisper } from './chat.js';
+import { primaryButton, buildButtonGrid, button, whisper } from './chat.js';
 import { COMMAND, RECENT_ATTR_MS, SCRIPT_NAME } from './constants.js';
 import { t } from './i18n.js';
 import { averagePartyLevel, controllingPlayers, isOnRoster } from './roster.js';
@@ -225,18 +225,15 @@ function promptGm(kill) {
   const xp = formatNumber(kill.xp);
   const confirm = `${COMMAND} kill confirm ${kill.tokenId}`;
   const xpPrompt = t('prompts.xp', lang);
-  const ignore = buildSecondaryButton(
-    t('buttons.ignore', lang),
-    `${COMMAND} kill ignore ${kill.tokenId}`
-  );
+  const ignore = button(t('buttons.ignore', lang), `${COMMAND} kill ignore ${kill.tokenId}`);
   if (kill.xp > 0) {
     const text = t('kills.prompt', lang, { name, xp: `<strong>${xp}</strong>` });
     const other = `${confirm} ?{${xpPrompt}|${kill.xp}}`;
     whisper(null, t('titles.defeated', lang), [
       `<div>${text}</div>`,
       buildButtonGrid([
-        buildButton(t('buttons.addKill', lang, { xp }), confirm),
-        buildSecondaryButton(t('buttons.otherXp', lang), other),
+        primaryButton(t('buttons.addKill', lang, { xp }), confirm),
+        button(t('buttons.otherXp', lang), other),
         ignore,
       ]),
     ]);
@@ -244,7 +241,10 @@ function promptGm(kill) {
   }
   whisper(null, t('titles.defeated', lang), [
     `<div>${t('kills.noXp', lang, { name })}</div>`,
-    buildButtonGrid([buildButton(t('buttons.otherXp', lang), `${confirm} ?{${xpPrompt}}`), ignore]),
+    buildButtonGrid([
+      primaryButton(t('buttons.otherXp', lang), `${confirm} ?{${xpPrompt}}`),
+      ignore,
+    ]),
   ]);
 }
 
