@@ -276,6 +276,47 @@
       "type": "text",
       "default": "green",
       "description": "Status marker for a stable player character (3 death-save successes). Default: green."
+    },
+    {
+      "name": "language",
+      "displayname": "Language",
+      "type": "select",
+      "options": [
+        "af",
+        "ca",
+        "zh-TW",
+        "cs",
+        "da",
+        "nl",
+        "en-US",
+        "fi",
+        "fr",
+        "de",
+        "el",
+        "he",
+        "hu",
+        "it",
+        "ja",
+        "ko",
+        "pl",
+        "pt-PT",
+        "pt-BR",
+        "ru",
+        "es",
+        "sv",
+        "tr",
+        "uk"
+      ],
+      "default": "en-US",
+      "description": "Language for menus, messages and the Help handout. Change it later with !aura set language <code>."
+    },
+    {
+      "name": "showReadyMessage",
+      "displayname": "Show the ready message at load",
+      "type": "checkbox",
+      "value": "true",
+      "checked": "",
+      "description": "Whisper the GM a short card with Menu and Help buttons each time the API sandbox starts. Default: off."
     }
   ],
   "dependencies": [],
@@ -330,7 +371,8 @@
     "jukeboxtrack.softstop": "write",
     "jukeboxtrack.volume": "write",
     "Campaign.token_markers": "read",
-    "Campaign.sandboxVersion": "read"
+    "Campaign.sandboxVersion": "read",
+    "handout.avatar": "read,write"
   },
   "conflicts": []
 }
