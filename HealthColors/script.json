@@ -1,8 +1,9 @@
 {
   "name": "Aura/Tint HealthColors",
   "script": "HealthColors.js",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "previousversions": [
+    "2.5.0",
     "2.4.0",
     "2.3.0",
     "2.2.1",

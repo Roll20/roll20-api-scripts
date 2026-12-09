@@ -1,5 +1,5 @@
 // ===========================
-// === HealthColors v2.5.0 ===
+// === HealthColors v2.6.0 ===
 // ===========================
 
 // AUTHORS:
@@ -15,10 +15,10 @@ var HealthColors =
     'use strict';
 
     // ————— CONSTANTS —————
-    const VERSION = '2.5.0';
+    const VERSION = '2.6.0';
     const SCRIPT_NAME = 'HealthColors';
     const SCHEMA_VERSION = '1.1.0';
-    const UPDATED = '2026-11-04 21:00 UTC';
+    const UPDATED = '2026-12-09 12:00 UTC';
 
     // ————— DEFAULTS —————
     /**
