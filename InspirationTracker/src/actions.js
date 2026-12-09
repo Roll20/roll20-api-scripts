@@ -22,6 +22,7 @@ import {
   pushUndo,
   restoreOffer,
   setKnown,
+  forgetKnown,
   setPoints,
   takeOffer,
   takeUndo,
@@ -251,7 +252,9 @@ async function store(charId, inspired) {
   const before = getKnown(charId);
   setKnown(charId, inspired);
   const result = await writeInspiration(charId, inspired);
-  if (!result.ok) {
+  if (!result.ok && before === undefined) {
+    forgetKnown(charId);
+  } else if (!result.ok) {
     setKnown(charId, before);
   }
   return result;
@@ -297,11 +300,20 @@ function announceSpend(character, playerId) {
   const line = who
     ? t('messages.spentBy', lang, { name, term, player: who })
     : t('messages.spentSheet', lang, { name, term });
-  whisper(
-    null,
-    SCRIPT_NAME,
-    `<div>${escapeHtml(line)}</div>${buildButtonGrid([buildSecondaryButton(t('buttons.undo', lang), `${COMMAND} undo ${undoId}`)], 1)}`
-  );
+  whisperUndo(line, undoId, lang);
+}
+
+/**
+ * Whispers the GM a line about a spend, with an Undo button.
+ *
+ * @param {string} line Message text (not yet escaped).
+ * @param {string} undoId Undo entry ID.
+ * @param {string} lang Locale code.
+ * @returns {void}
+ */
+function whisperUndo(line, undoId, lang) {
+  const undo = buildSecondaryButton(t('buttons.undo', lang), `${COMMAND} undo ${undoId}`);
+  whisper(null, SCRIPT_NAME, `<div>${escapeHtml(line)}</div>${buildButtonGrid([undo], 1)}`);
 }
 
 /**
@@ -573,11 +585,7 @@ export function poolSpend(character, pool, amount, actorId, bonus = 0) {
     const undoId = pushUndo(character.id, playerId, Date.now(), { poolId: pool.id, amount });
     const who = playerId && getObj('player', playerId)?.get('displayname');
     const line = t('pool.spentBy', lang, { ...vars, player: who || SCRIPT_NAME });
-    whisper(
-      null,
-      SCRIPT_NAME,
-      `<div>${escapeHtml(line)}</div>${buildButtonGrid([buildSecondaryButton(t('buttons.undo', lang), `${COMMAND} undo ${undoId}`)], 1)}`
-    );
+    whisperUndo(line, undoId, lang);
     return { status: 'spent', ...vars };
   });
 }
@@ -794,33 +802,52 @@ export async function handleMarkerChange(token, shown) {
  * @returns {Promise<{checked: number, inspired: number}>} Counts.
  */
 export async function syncAll() {
-  let checked = 0;
-  let inspired = 0;
+  const counts = { checked: 0, inspired: 0 };
   const tracked = activePool();
   for (const character of findObjs({ _type: 'character' })) {
-    for (const pool of getPools()) {
-      const read = syncPool(character.id, pool);
-      if (pool === tracked && read.exists) {
-        checked += 1;
-        inspired += read.value > 0 ? 1 : 0;
-      }
-    }
-    const value = await readInspiration(character.id);
-    if (tracked) {
-      if (value.kind !== 'none') {
-        setKnown(character.id, value.inspired);
-      }
-      continue;
-    }
-    if (value.kind === 'none') {
-      continue;
-    }
-    checked += 1;
-    if (value.inspired) {
-      inspired += 1;
-    }
-    setKnown(character.id, value.inspired);
-    syncTokens(character.id, value.inspired);
+    syncCharacterPools(character.id, tracked, counts);
+    await syncCharacterFlag(character.id, tracked, counts);
   }
-  return { checked, inspired };
+  return counts;
+}
+
+/**
+ * Reads a character's points pools, counting the tracked one.
+ *
+ * @param {string} charId Character ID.
+ * @param {object|null} tracked The pool being tracked, or null for the sheet box.
+ * @param {{checked: number, inspired: number}} counts Counts to add to.
+ * @returns {void}
+ */
+function syncCharacterPools(charId, tracked, counts) {
+  for (const pool of getPools()) {
+    const read = syncPool(charId, pool);
+    if (pool === tracked && read.exists) {
+      counts.checked += 1;
+      counts.inspired += read.value > 0 ? 1 : 0;
+    }
+  }
+}
+
+/**
+ * Reads a character's inspiration box, records it and, when the box is
+ * tracked, counts it and puts the markers right.
+ *
+ * @param {string} charId Character ID.
+ * @param {object|null} tracked The pool being tracked, or null for the sheet box.
+ * @param {{checked: number, inspired: number}} counts Counts to add to.
+ * @returns {Promise<void>}
+ */
+async function syncCharacterFlag(charId, tracked, counts) {
+  const value = await readInspiration(charId);
+  if (value.kind === 'none') {
+    return;
+  }
+  setKnown(charId, value.inspired);
+  if (tracked) {
+    return;
+  }
+  counts.checked += 1;
+  counts.inspired += value.inspired ? 1 : 0;
+  syncTokens(charId, value.inspired);
 }

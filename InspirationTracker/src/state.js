@@ -301,15 +301,21 @@ export function getKnown(charId) {
  * Records the inspiration value seen for a character.
  *
  * @param {string} charId Character ID.
- * @param {boolean|undefined} inspired Value, or undefined to forget it.
+ * @param {boolean} inspired Value.
  * @returns {void}
  */
 export function setKnown(charId, inspired) {
-  if (inspired === undefined) {
-    delete getState().known[charId];
-  } else {
-    getState().known[charId] = Boolean(inspired);
-  }
+  getState().known[charId] = Boolean(inspired);
+}
+
+/**
+ * Forgets the inspiration value seen for a character.
+ *
+ * @param {string} charId Character ID.
+ * @returns {void}
+ */
+export function forgetKnown(charId) {
+  delete getState().known[charId];
 }
 
 /**
@@ -346,12 +352,15 @@ export function forgetCharacter(charId) {
  * @returns {string} ID, or an empty string when the name has no letters or digits.
  */
 export function poolId(name) {
-  return toText(name)
-    .toLowerCase()
-    .normalize('NFKD')
-    .replaceAll(/[^a-z0-9]+/g, '-')
-    .replaceAll(/^-+|-+$/g, '')
-    .slice(0, 30);
+  return (
+    toText(name)
+      .toLowerCase()
+      .normalize('NFKD')
+      .replaceAll(/[^a-z0-9]+/g, '-')
+      // Runs of other characters are already one hyphen, so one at each end at most.
+      .replaceAll(/^-|-$/g, '')
+      .slice(0, 30)
+  );
 }
 
 /**
@@ -365,7 +374,7 @@ export function validatePoolField(field, raw) {
   const ok = (value) => ({ valid: true, value });
   const bad = { valid: false };
   const text = toText(raw);
-  const whole = /^\d{1,4}$/.test(text) ? Number(text) : NaN;
+  const whole = /^\d{1,4}$/.test(text) ? Number(text) : Number.NaN;
   switch (field) {
     case 'name':
       return /^[^<>{}|@[\]]{1,40}$/.test(text) && poolId(text) ? ok(text) : bad;
@@ -564,7 +573,7 @@ export function getPartyChoices() {
 export function pushUndo(charId, playerId, now, points) {
   const s = getState();
   const id = shortId();
-  s.undo.push({ id, charId, playerId, at: now, ...(points || {}) });
+  s.undo.push({ id, charId, playerId, at: now, ...points });
   while (s.undo.length > MAX_UNDO) {
     s.undo.shift();
   }

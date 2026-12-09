@@ -259,93 +259,131 @@ function poolMarkerOf(pool) {
  * @returns {Promise<void>}
  */
 async function handlePoolEdit(who, args) {
-  const lang = getConfig().language;
   const [action = '', ...rest] = args;
-  switch (action.toLowerCase()) {
-    case 'add': {
-      const name = rest.join(' ');
-      const result = addPool(name);
-      if (result.status !== 'added') {
-        const key = { invalid: 'poolInvalid', exists: 'poolExists', full: 'poolFull' }[
-          result.status
-        ];
-        whisperError(
-          who,
-          t(`errors.${key}`, lang, { value: name }),
-          t('errors.poolNameHint', lang)
-        );
-        return;
-      }
-      break;
-    }
-    case 'delete': {
-      const pool = findPool(rest.join(' '));
-      if (!pool) {
-        unknownPool(who, rest.join(' '));
-        return;
-      }
-      const marker = poolMarkerOf(pool);
-      if (!deletePool(pool)) {
-        whisperError(who, t('errors.poolDefault', lang, { name: pool.name }));
-        return;
-      }
-      stripMarker(marker);
-      break;
-    }
-    case 'set': {
-      const [id = '', rawField = '', ...words] = rest;
-      const pool = findPool(id);
-      if (!pool) {
-        unknownPool(who, id);
-        return;
-      }
-      const field = rawField.toLowerCase();
-      let value = words.join(' ');
-      if (field === 'marker') {
-        if (!value || ['none', 'off'].includes(value.toLowerCase())) {
-          value = '';
-        } else {
-          const marker = resolveMarker(value);
-          // A marker means one thing: not another pool's, and for a pool that is used beside
-          // the sheet's inspiration box, not the Marker setting's either.
-          const taken =
-            marker &&
-            (getPools().some((p) => p !== pool && p.marker === marker.tag) ||
-              (pool !== defaultPool() && marker.tag === getConfig().marker));
-          if (!marker || taken) {
-            whisperError(
-              who,
-              t('errors.unknownMarker', lang, { value }),
-              t('errors.poolMarkerHint', lang)
-            );
-            return;
-          }
-          value = marker.tag;
-        }
-      }
-      const result = validatePoolField(field, value);
-      const other = field === 'name' && result.valid ? findPool(value) : undefined;
-      if (!result.valid || (other && other !== pool)) {
-        whisperError(
-          who,
-          t('errors.badSetting', lang, { key: rawField, value }),
-          t('errors.poolSetHint', lang)
-        );
-        return;
-      }
-      const oldMarker = poolMarkerOf(pool);
-      pool[field] = result.value;
-      if (field === 'marker') {
-        stripMarker(oldMarker);
-      }
-      await syncAll();
-      break;
-    }
-    default:
-      break;
+  const handler = POOL_EDITS[action.toLowerCase()];
+  if (handler && !(await handler(who, rest, getConfig().language))) {
+    return;
   }
   showPools(who);
 }
+
+/**
+ * Adds a points pool.
+ *
+ * @param {string|null} who Who asked.
+ * @param {string[]} rest Words of the name.
+ * @param {string} lang Locale code.
+ * @returns {boolean} True when the pool was added.
+ */
+function poolAdd(who, rest, lang) {
+  const name = rest.join(' ');
+  const result = addPool(name);
+  if (result.status === 'added') {
+    return true;
+  }
+  const key = { invalid: 'poolInvalid', exists: 'poolExists', full: 'poolFull' }[result.status];
+  whisperError(who, t(`errors.${key}`, lang, { value: name }), t('errors.poolNameHint', lang));
+  return false;
+}
+
+/**
+ * Deletes a points pool and takes its marker off the tokens.
+ *
+ * @param {string|null} who Who asked.
+ * @param {string[]} rest Words of the pool's name or ID.
+ * @param {string} lang Locale code.
+ * @returns {boolean} True when the pool was deleted.
+ */
+function poolDelete(who, rest, lang) {
+  const pool = findPool(rest.join(' '));
+  if (!pool) {
+    unknownPool(who, rest.join(' '));
+    return false;
+  }
+  const marker = poolMarkerOf(pool);
+  if (!deletePool(pool)) {
+    whisperError(who, t('errors.poolDefault', lang, { name: pool.name }));
+    return false;
+  }
+  stripMarker(marker);
+  return true;
+}
+
+/**
+ * Turns the marker a GM typed for a pool into a marker tag. A marker means
+ * one thing: not another pool's, and for a pool that is used beside the
+ * sheet's inspiration box, not the Marker setting's either.
+ *
+ * @param {object} pool Pool being changed.
+ * @param {string} value Marker typed, or none/off.
+ * @returns {string|null} Marker tag, '' for none, or null when it cannot be used.
+ */
+function poolMarkerValue(pool, value) {
+  if (!value || ['none', 'off'].includes(value.toLowerCase())) {
+    return '';
+  }
+  const marker = resolveMarker(value);
+  if (!marker) {
+    return null;
+  }
+  const taken =
+    getPools().some((p) => p !== pool && p.marker === marker.tag) ||
+    (pool !== defaultPool() && marker.tag === getConfig().marker);
+  return taken ? null : marker.tag;
+}
+
+/**
+ * Changes one field of a points pool.
+ *
+ * @param {string|null} who Who asked.
+ * @param {string[]} rest Pool ID, field and value.
+ * @param {string} lang Locale code.
+ * @returns {Promise<boolean>} True when the pool was changed.
+ */
+async function poolSet(who, rest, lang) {
+  const [id = '', rawField = '', ...words] = rest;
+  const pool = findPool(id);
+  if (!pool) {
+    unknownPool(who, id);
+    return false;
+  }
+  const field = rawField.toLowerCase();
+  let value = words.join(' ');
+  if (field === 'marker') {
+    const tag = poolMarkerValue(pool, value);
+    if (tag === null) {
+      whisperError(
+        who,
+        t('errors.unknownMarker', lang, { value }),
+        t('errors.poolMarkerHint', lang)
+      );
+      return false;
+    }
+    value = tag;
+  }
+  const result = validatePoolField(field, value);
+  const other = field === 'name' && result.valid ? findPool(value) : undefined;
+  if (!result.valid || (other && other !== pool)) {
+    whisperError(
+      who,
+      t('errors.badSetting', lang, { key: rawField, value }),
+      t('errors.poolSetHint', lang)
+    );
+    return false;
+  }
+  const oldMarker = poolMarkerOf(pool);
+  pool[field] = result.value;
+  if (field === 'marker') {
+    stripMarker(oldMarker);
+  }
+  await syncAll();
+  return true;
+}
+
+// The "pool" sub-commands; any other word just shows the pools.
+const POOL_EDITS = Object.freeze(
+  Object.assign(Object.create(null), { add: poolAdd, delete: poolDelete, set: poolSet })
+);
 
 /**
  * Runs an action on the selected characters (or those given with --ids).
@@ -596,6 +634,167 @@ async function handlePass(msg, cmd) {
 }
 
 /**
+ * Handles the commands that act on the selected characters, when they go to
+ * a points pool, open the menu or cannot be done.
+ *
+ * @param {object} msg Chat message.
+ * @param {object} cmd Parsed command.
+ * @param {string|null} who Who asked.
+ * @param {string} lang Locale code.
+ * @returns {Promise<boolean>} True when the command was dealt with here.
+ */
+async function handleTargeted(msg, cmd, who, lang) {
+  const chosen = (msg.selected || []).length > 0 || cmd.ids.length > 0;
+  if (cmd.sub === '' && !chosen) {
+    showMainMenu(who);
+    return true;
+  }
+  const target = targetPool(msg, cmd);
+  if (!target.ok) {
+    return true;
+  }
+  if (target.pool) {
+    await handlePoolAction(msg, cmd, target.pool);
+    return true;
+  }
+  if (cmd.sub === 'boost') {
+    whisperError(who, t('errors.boostNoPool', lang));
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Handles "party", "party add" and "party remove".
+ *
+ * @param {object} msg Chat message.
+ * @param {object} cmd Parsed command.
+ * @param {string|null} who Who asked.
+ * @param {string} lang Locale code.
+ * @returns {Promise<void>}
+ */
+async function handlePartyCommand(msg, cmd, who, lang) {
+  const action = (cmd.args[0] || '').toLowerCase();
+  if (action === 'add' || action === 'remove') {
+    const { characters } = resolveCharacters(msg.selected, cmd.ids);
+    if (characters.length === 0) {
+      whisperError(who, t('errors.nothingSelected', lang), t('errors.nothingSelectedHint', lang));
+      return;
+    }
+    for (const character of characters) {
+      setPartyMember(character.id, action === 'add');
+    }
+  }
+  const target = targetPool(msg, cmd);
+  if (target.ok) {
+    await showParty(who, true, cmd.pool ? target.pool : null);
+  }
+}
+
+/**
+ * Handles "undo <id>".
+ *
+ * @param {object} msg Chat message.
+ * @param {object} cmd Parsed command.
+ * @param {string|null} who Who asked.
+ * @param {string} lang Locale code.
+ * @returns {Promise<void>}
+ */
+async function handleUndoCommand(msg, cmd, who, lang) {
+  const result = await undoSpend(cmd.args[0] || '');
+  if (result.status === 'unknown') {
+    whisperWarning(who, t('errors.undoGone', lang));
+  } else if (result.status === 'already') {
+    whisperWarning(who, t('messages.undoAlready', lang, { name: result.name }));
+  } else if (result.status === 'failed') {
+    whisperError(who, t('errors.writeFailed', lang, { name: result.name }), result.error);
+  }
+}
+
+/**
+ * Handles "reset": settings back to their defaults, markers put right.
+ *
+ * @param {object} msg Chat message.
+ * @param {object} cmd Parsed command.
+ * @param {string|null} who Who asked.
+ * @returns {Promise<void>}
+ */
+async function handleResetCommand(msg, cmd, who) {
+  const marker = getConfig().marker;
+  const tracked = getConfig().tracking;
+  resetConfig();
+  if (marker !== getConfig().marker || tracked !== getConfig().tracking) {
+    stripMarker(marker);
+    stripMarker(defaultPool().marker);
+    await syncAll();
+  }
+  showSettings(who);
+}
+
+/**
+ * Handles "sync".
+ *
+ * @param {object} msg Chat message.
+ * @param {object} cmd Parsed command.
+ * @param {string|null} who Who asked.
+ * @param {string} lang Locale code.
+ * @returns {Promise<void>}
+ */
+async function handleSyncCommand(msg, cmd, who, lang) {
+  const counts = await syncAll();
+  whisper(who, SCRIPT_NAME, escapeHtml(t('messages.synced', lang, counts)));
+}
+
+/**
+ * Handles "set", "settings" and "config".
+ *
+ * @param {object} msg Chat message.
+ * @param {object} cmd Parsed command.
+ * @param {string|null} who Who asked.
+ * @returns {Promise<void>}
+ */
+async function handleSetCommand(msg, cmd, who) {
+  await handleSet(who, cmd.sub === 'set' ? cmd.args : []);
+}
+
+// Commands that run an action on each selected character.
+const CHARACTER_ACTIONS = new Map([
+  ['', toggle],
+  ['give', give],
+  ['remove', remove],
+  ['toggle', toggle],
+  ['spend', spend],
+]);
+
+// Commands that may go to a points pool instead.
+const TARGETED_COMMANDS = new Set([...CHARACTER_ACTIONS.keys(), 'boost']);
+
+// Every other GM command: (msg, cmd, who, lang) => void or Promise.
+const GM_COMMANDS = new Map([
+  ['menu', (msg, cmd, who) => showMainMenu(who)],
+  ['party', handlePartyCommand],
+  ['pools', (msg, cmd, who) => showPools(who)],
+  ['pool', (msg, cmd, who) => handlePoolEdit(who, cmd.args)],
+  ['pass', (msg, cmd) => handlePass(msg, cmd)],
+  ['undo', handleUndoCommand],
+  ['macro', (msg) => installMacro(msg.playerid)],
+  ['sync', handleSyncCommand],
+  ['set', handleSetCommand],
+  ['settings', handleSetCommand],
+  ['config', handleSetCommand],
+  ['reset', handleResetCommand],
+  ['status', (msg, cmd, who) => showStatus(who, getState().legacyCommand)],
+  [
+    'journal',
+    (msg, cmd, who, lang) => {
+      installHandouts();
+      whisper(who, SCRIPT_NAME, escapeHtml(t('messages.journal', lang)));
+    },
+  ],
+  ['help', (msg, cmd, who) => showHelp(who, true)],
+]);
+
+/**
  * Handles commands from GMs and other Mods.
  *
  * @param {object} msg Chat message.
@@ -605,128 +804,24 @@ async function handlePass(msg, cmd) {
 async function handleGm(msg, cmd) {
   const lang = getConfig().language;
   const who = msg.playerid === API_PLAYER_ID ? null : msg.playerid;
-  if (['', 'give', 'remove', 'toggle', 'spend', 'boost'].includes(cmd.sub)) {
-    const chosen = (msg.selected || []).length > 0 || cmd.ids.length > 0;
-    if (cmd.sub === '' && !chosen) {
-      showMainMenu(who);
-      return;
-    }
-    const target = targetPool(msg, cmd);
-    if (!target.ok) {
-      return;
-    }
-    if (target.pool) {
-      await handlePoolAction(msg, cmd, target.pool);
-      return;
-    }
-    if (cmd.sub === 'boost') {
-      whisperError(who, t('errors.boostNoPool', lang));
-      return;
-    }
+  if (TARGETED_COMMANDS.has(cmd.sub) && (await handleTargeted(msg, cmd, who, lang))) {
+    return;
   }
-  switch (cmd.sub) {
-    case '':
-      await forCharacters(msg, cmd, toggle);
-      return;
-    case 'menu':
-      showMainMenu(who);
-      return;
-    case 'give':
-      await forCharacters(msg, cmd, give);
-      return;
-    case 'remove':
-      await forCharacters(msg, cmd, remove);
-      return;
-    case 'toggle':
-      await forCharacters(msg, cmd, toggle);
-      return;
-    case 'spend':
-      await forCharacters(msg, cmd, spend);
-      return;
-    case 'party': {
-      const action = (cmd.args[0] || '').toLowerCase();
-      if (action === 'add' || action === 'remove') {
-        const { characters } = resolveCharacters(msg.selected, cmd.ids);
-        if (characters.length === 0) {
-          whisperError(
-            who,
-            t('errors.nothingSelected', lang),
-            t('errors.nothingSelectedHint', lang)
-          );
-          return;
-        }
-        for (const character of characters) {
-          setPartyMember(character.id, action === 'add');
-        }
-      }
-      const target = targetPool(msg, cmd);
-      if (target.ok) {
-        await showParty(who, true, cmd.pool ? target.pool : null);
-      }
-      return;
-    }
-    case 'pools':
-      showPools(who);
-      return;
-    case 'pool':
-      await handlePoolEdit(who, cmd.args);
-      return;
-    case 'pass':
-      await handlePass(msg, cmd);
-      return;
-    case 'undo': {
-      const result = await undoSpend(cmd.args[0] || '');
-      if (result.status === 'unknown') {
-        whisperWarning(who, t('errors.undoGone', lang));
-      } else if (result.status === 'already') {
-        whisperWarning(who, t('messages.undoAlready', lang, { name: result.name }));
-      } else if (result.status === 'failed') {
-        whisperError(who, t('errors.writeFailed', lang, { name: result.name }), result.error);
-      }
-      return;
-    }
-    case 'macro':
-      installMacro(msg.playerid);
-      return;
-    case 'sync': {
-      const counts = await syncAll();
-      whisper(who, SCRIPT_NAME, escapeHtml(t('messages.synced', lang, counts)));
-      return;
-    }
-    case 'set':
-    case 'settings':
-    case 'config':
-      await handleSet(who, cmd.sub === 'set' ? cmd.args : []);
-      return;
-    case 'reset': {
-      const marker = getConfig().marker;
-      const tracked = getConfig().tracking;
-      resetConfig();
-      if (marker !== getConfig().marker || tracked !== getConfig().tracking) {
-        stripMarker(marker);
-        stripMarker(defaultPool().marker);
-        await syncAll();
-      }
-      showSettings(who);
-      return;
-    }
-    case 'status':
-      showStatus(who, getState().legacyCommand);
-      return;
-    case 'journal':
-      installHandouts();
-      whisper(who, SCRIPT_NAME, escapeHtml(t('messages.journal', lang)));
-      return;
-    case 'help':
-      showHelp(who, true);
-      return;
-    default:
-      whisperError(
-        who,
-        t('errors.unknownCommand', lang, { command: cmd.sub }),
-        t('errors.unknownCommandHint', lang)
-      );
+  const action = CHARACTER_ACTIONS.get(cmd.sub);
+  if (action) {
+    await forCharacters(msg, cmd, action);
+    return;
   }
+  const handler = GM_COMMANDS.get(cmd.sub);
+  if (handler) {
+    await handler(msg, cmd, who, lang);
+    return;
+  }
+  whisperError(
+    who,
+    t('errors.unknownCommand', lang, { command: cmd.sub }),
+    t('errors.unknownCommandHint', lang)
+  );
 }
 
 /**

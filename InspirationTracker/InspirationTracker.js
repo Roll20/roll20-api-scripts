@@ -5,7 +5,7 @@
  * Name: InspirationTracker
  * Script: InspirationTracker.js
  * Version: 1.1.0
- * Built: 2026-12-09T08:14:52.177Z
+ * Built: 2026-12-09T08:28:56.239Z
  */
 const InspirationTrackerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const InspirationTrackerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'InspirationTracker';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T08:14:52.177Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T08:28:56.239Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -11016,15 +11016,21 @@ const InspirationTrackerMod = (() => {
    * Records the inspiration value seen for a character.
    *
    * @param {string} charId Character ID.
-   * @param {boolean|undefined} inspired Value, or undefined to forget it.
+   * @param {boolean} inspired Value.
    * @returns {void}
    */
   function setKnown(charId, inspired) {
-    if (inspired === undefined) {
-      delete getState().known[charId];
-    } else {
-      getState().known[charId] = Boolean(inspired);
-    }
+    getState().known[charId] = Boolean(inspired);
+  }
+
+  /**
+   * Forgets the inspiration value seen for a character.
+   *
+   * @param {string} charId Character ID.
+   * @returns {void}
+   */
+  function forgetKnown(charId) {
+    delete getState().known[charId];
   }
 
   /**
@@ -11061,12 +11067,15 @@ const InspirationTrackerMod = (() => {
    * @returns {string} ID, or an empty string when the name has no letters or digits.
    */
   function poolId(name) {
-    return toText(name)
-      .toLowerCase()
-      .normalize('NFKD')
-      .replaceAll(/[^a-z0-9]+/g, '-')
-      .replaceAll(/^-+|-+$/g, '')
-      .slice(0, 30);
+    return (
+      toText(name)
+        .toLowerCase()
+        .normalize('NFKD')
+        .replaceAll(/[^a-z0-9]+/g, '-')
+        // Runs of other characters are already one hyphen, so one at each end at most.
+        .replaceAll(/^-|-$/g, '')
+        .slice(0, 30)
+    );
   }
 
   /**
@@ -11080,7 +11089,7 @@ const InspirationTrackerMod = (() => {
     const ok = (value) => ({ valid: true, value });
     const bad = { valid: false };
     const text = toText(raw);
-    const whole = /^\d{1,4}$/.test(text) ? Number(text) : NaN;
+    const whole = /^\d{1,4}$/.test(text) ? Number(text) : Number.NaN;
     switch (field) {
       case 'name':
         return /^[^<>{}|@[\]]{1,40}$/.test(text) && poolId(text) ? ok(text) : bad;
@@ -11269,7 +11278,7 @@ const InspirationTrackerMod = (() => {
   function pushUndo(charId, playerId, now, points) {
     const s = getState();
     const id = shortId();
-    s.undo.push({ id, charId, playerId, at: now, ...(points || {}) });
+    s.undo.push({ id, charId, playerId, at: now, ...points });
     while (s.undo.length > MAX_UNDO) {
       s.undo.shift();
     }
@@ -11954,7 +11963,9 @@ const InspirationTrackerMod = (() => {
     const before = getKnown(charId);
     setKnown(charId, inspired);
     const result = await writeInspiration(charId, inspired);
-    if (!result.ok) {
+    if (!result.ok && before === undefined) {
+      forgetKnown(charId);
+    } else if (!result.ok) {
       setKnown(charId, before);
     }
     return result;
@@ -12000,11 +12011,20 @@ const InspirationTrackerMod = (() => {
     const line = who
       ? t('messages.spentBy', lang, { name, term, player: who })
       : t('messages.spentSheet', lang, { name, term });
-    whisper(
-      null,
-      SCRIPT_NAME,
-      `<div>${escapeHtml(line)}</div>${buildButtonGrid([buildSecondaryButton(t('buttons.undo', lang), `${COMMAND} undo ${undoId}`)], 1)}`
-    );
+    whisperUndo(line, undoId, lang);
+  }
+
+  /**
+   * Whispers the GM a line about a spend, with an Undo button.
+   *
+   * @param {string} line Message text (not yet escaped).
+   * @param {string} undoId Undo entry ID.
+   * @param {string} lang Locale code.
+   * @returns {void}
+   */
+  function whisperUndo(line, undoId, lang) {
+    const undo = buildSecondaryButton(t('buttons.undo', lang), `${COMMAND} undo ${undoId}`);
+    whisper(null, SCRIPT_NAME, `<div>${escapeHtml(line)}</div>${buildButtonGrid([undo], 1)}`);
   }
 
   /**
@@ -12276,11 +12296,7 @@ const InspirationTrackerMod = (() => {
       const undoId = pushUndo(character.id, playerId, Date.now(), { poolId: pool.id, amount });
       const who = playerId && getObj('player', playerId)?.get('displayname');
       const line = t('pool.spentBy', lang, { ...vars, player: who || SCRIPT_NAME });
-      whisper(
-        null,
-        SCRIPT_NAME,
-        `<div>${escapeHtml(line)}</div>${buildButtonGrid([buildSecondaryButton(t('buttons.undo', lang), `${COMMAND} undo ${undoId}`)], 1)}`
-      );
+      whisperUndo(line, undoId, lang);
       return { status: 'spent', ...vars };
     });
   }
@@ -12501,35 +12517,54 @@ const InspirationTrackerMod = (() => {
    * @returns {Promise<{checked: number, inspired: number}>} Counts.
    */
   async function syncAll() {
-    let checked = 0;
-    let inspired = 0;
+    const counts = { checked: 0, inspired: 0 };
     const tracked = activePool();
     for (const character of findObjs({ _type: 'character' })) {
-      for (const pool of getPools()) {
-        const read = syncPool(character.id, pool);
-        if (pool === tracked && read.exists) {
-          checked += 1;
-          inspired += read.value > 0 ? 1 : 0;
-        }
-      }
-      const value = await readInspiration(character.id);
-      if (tracked) {
-        if (value.kind !== 'none') {
-          setKnown(character.id, value.inspired);
-        }
-        continue;
-      }
-      if (value.kind === 'none') {
-        continue;
-      }
-      checked += 1;
-      if (value.inspired) {
-        inspired += 1;
-      }
-      setKnown(character.id, value.inspired);
-      syncTokens(character.id, value.inspired);
+      syncCharacterPools(character.id, tracked, counts);
+      await syncCharacterFlag(character.id, tracked, counts);
     }
-    return { checked, inspired };
+    return counts;
+  }
+
+  /**
+   * Reads a character's points pools, counting the tracked one.
+   *
+   * @param {string} charId Character ID.
+   * @param {object|null} tracked The pool being tracked, or null for the sheet box.
+   * @param {{checked: number, inspired: number}} counts Counts to add to.
+   * @returns {void}
+   */
+  function syncCharacterPools(charId, tracked, counts) {
+    for (const pool of getPools()) {
+      const read = syncPool(charId, pool);
+      if (pool === tracked && read.exists) {
+        counts.checked += 1;
+        counts.inspired += read.value > 0 ? 1 : 0;
+      }
+    }
+  }
+
+  /**
+   * Reads a character's inspiration box, records it and, when the box is
+   * tracked, counts it and puts the markers right.
+   *
+   * @param {string} charId Character ID.
+   * @param {object|null} tracked The pool being tracked, or null for the sheet box.
+   * @param {{checked: number, inspired: number}} counts Counts to add to.
+   * @returns {Promise<void>}
+   */
+  async function syncCharacterFlag(charId, tracked, counts) {
+    const value = await readInspiration(charId);
+    if (value.kind === 'none') {
+      return;
+    }
+    setKnown(charId, value.inspired);
+    if (tracked) {
+      return;
+    }
+    counts.checked += 1;
+    counts.inspired += value.inspired ? 1 : 0;
+    syncTokens(charId, value.inspired);
   }
 
   // Journal handouts: the Help handout and the Command Deck. Both are GM-only.
@@ -12563,9 +12598,8 @@ const InspirationTrackerMod = (() => {
    */
   function table(headings, rows) {
     const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
-    const body = rows
-      .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
-      .join('');
+    const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
+    const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
 
@@ -12637,7 +12671,7 @@ const InspirationTrackerMod = (() => {
     const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
     const raw = (key) => tRaw(`handout.${key}`, lang);
     const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
-    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
 
     const commands = HELP_COMMANDS.map(([text, key]) => [
       code(`${COMMAND} ${text}`.trim()),
@@ -12699,8 +12733,11 @@ const InspirationTrackerMod = (() => {
   function buildDeckHtml(locale) {
     const lang = getLocale(locale);
     const tr = (key, vars) => t(key, lang, vars);
-    const btn = (key, args, dark = false) =>
-      `<a href="${escapeHtml(`${COMMAND} ${args}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
+    const btn = (key, args, dark = false) => {
+      const href = escapeHtml(`${COMMAND} ${args}`.trim());
+      const label = escapeHtml(tr('buttons.' + key));
+      return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
+    };
     const group = (titleKey, descKey, buttons) =>
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 
@@ -12870,7 +12907,20 @@ const InspirationTrackerMod = (() => {
    * @returns {string} Roll query.
    */
   function ask(key, lang, value = 1) {
-    return `?{${queryText(t(`prompts.${key}`, lang))}|${queryText(value)}}`;
+    const prompt = queryText(t(`prompts.${key}`, lang));
+    return `?{${prompt}|${queryText(value)}}`;
+  }
+
+  /**
+   * Line shown on a party card with nobody in it.
+   *
+   * @param {boolean} gm True for the GM's card.
+   * @param {string} lang Locale code.
+   * @returns {string} HTML string.
+   */
+  function emptyParty(gm, lang) {
+    const key = gm ? 'menu.partyEmptyGm' : 'menu.partyEmpty';
+    return `<div>${escapeHtml(t(key, lang))}</div>`;
   }
 
   /**
@@ -12925,11 +12975,9 @@ const InspirationTrackerMod = (() => {
   function settingButton(key, lang) {
     const config = getConfig();
     const value = config[key];
+    const title = t(`settings.${key}.label`, lang);
     const set = (label, choices) =>
-      buildButton(
-        label,
-        `${COMMAND} set ${key} ${query(t(`settings.${key}.label`, lang), choices)}`
-      );
+      buildButton(label, `${COMMAND} set ${key} ${query(title, choices)}`);
     switch (key) {
       case 'language':
         return set(
@@ -13044,10 +13092,12 @@ const InspirationTrackerMod = (() => {
       );
       // Markers another pool uses are left out, and for a pool used beside the sheet's
       // inspiration box, so is the Marker setting's.
-      const taken = getPools()
-        .filter((p) => p !== pool)
-        .map((p) => p.marker)
-        .concat(isDefault ? [] : [getConfig().marker]);
+      const taken = new Set(
+        getPools()
+          .filter((p) => p !== pool)
+          .map((p) => p.marker)
+          .concat(isDefault ? [] : [getConfig().marker])
+      );
       body.push(
         set(
           'marker',
@@ -13055,12 +13105,12 @@ const InspirationTrackerMod = (() => {
           query(t('pools.marker', lang), [
             { label: t('values.none', lang), value: 'none' },
             ...listMarkers()
-              .filter((m) => !taken.includes(m.tag))
+              .filter((m) => !taken.has(m.tag))
               .map((m) => ({ label: m.name, value: m.tag })),
           ])
-        )
+        ),
+        buildNote(t('pools.attribute', lang, { attribute: poolAttributeName(pool) }))
       );
-      body.push(buildNote(t('pools.attribute', lang, { attribute: poolAttributeName(pool) })));
       if (!isDefault) {
         body.push(
           buildButtonGrid(
@@ -13186,9 +13236,7 @@ const InspirationTrackerMod = (() => {
     const count = rows.filter((r) => r.inspired).length;
     const term = rows.length > 0 ? termFor(rows[0].character.id, lang) : t('terms.heroic', lang);
     const body = [
-      lines.length > 0
-        ? lines.join('')
-        : `<div>${escapeHtml(t(gm ? 'menu.partyEmptyGm' : 'menu.partyEmpty', lang))}</div>`,
+      lines.length > 0 ? lines.join('') : emptyParty(gm, lang),
       buildDivider(),
       `<div style="font-size:0.9em">${escapeHtml(t('menu.partyCount', lang, { count, total: rows.length, term }))}</div>`,
       buildButtonGrid(
@@ -13309,9 +13357,7 @@ const InspirationTrackerMod = (() => {
     );
     const flag = pool === activePool() ? '' : ` --pool ${pool.id}`;
     const body = [
-      lines.length > 0
-        ? lines.join('')
-        : `<div>${escapeHtml(t(gm ? 'menu.partyEmptyGm' : 'menu.partyEmpty', lang))}</div>`,
+      lines.length > 0 ? lines.join('') : emptyParty(gm, lang),
       buildDivider(),
       `<div style="font-size:0.9em">${escapeHtml(t('pools.partyTotal', lang, { total, term: pool.name }))}</div>`,
       ...keptNote(rows, lang),
@@ -13360,15 +13406,17 @@ const InspirationTrackerMod = (() => {
     // party, or named as theirs. A character everyone controls (a shared helper token) is only
     // listed once it has points.
     const party = partyMembers();
-    const theirs = controlled.filter(
-      (c) => party.some((m) => m.id === c.id) || controllerIds(c).includes(playerId)
+    const theirs = new Set(
+      controlled.filter(
+        (c) => party.some((m) => m.id === c.id) || controllerIds(c).includes(playerId)
+      )
     );
     const pools = getPools().filter((pool) => pool === tracked || pool !== defaultPool());
     const poolRows = [];
     for (const pool of pools) {
       const listed = controlled
         .map((character) => poolRow(character, pool, lang))
-        .filter((row) => row.points > 0 || theirs.includes(row.character));
+        .filter((row) => row.points > 0 || theirs.has(row.character));
       poolRows.push(...listed);
       if (listed.length > 0 && (pools.length > 1 || !tracked)) {
         lines.push(buildSectionLabel(pool.name));
@@ -13676,91 +13724,131 @@ const InspirationTrackerMod = (() => {
    * @returns {Promise<void>}
    */
   async function handlePoolEdit(who, args) {
-    const lang = getConfig().language;
     const [action = '', ...rest] = args;
-    switch (action.toLowerCase()) {
-      case 'add': {
-        const name = rest.join(' ');
-        const result = addPool(name);
-        if (result.status !== 'added') {
-          const key = { invalid: 'poolInvalid', exists: 'poolExists', full: 'poolFull' }[
-            result.status
-          ];
-          whisperError(
-            who,
-            t(`errors.${key}`, lang, { value: name }),
-            t('errors.poolNameHint', lang)
-          );
-          return;
-        }
-        break;
-      }
-      case 'delete': {
-        const pool = findPool(rest.join(' '));
-        if (!pool) {
-          unknownPool(who, rest.join(' '));
-          return;
-        }
-        const marker = poolMarkerOf(pool);
-        if (!deletePool(pool)) {
-          whisperError(who, t('errors.poolDefault', lang, { name: pool.name }));
-          return;
-        }
-        stripMarker(marker);
-        break;
-      }
-      case 'set': {
-        const [id = '', rawField = '', ...words] = rest;
-        const pool = findPool(id);
-        if (!pool) {
-          unknownPool(who, id);
-          return;
-        }
-        const field = rawField.toLowerCase();
-        let value = words.join(' ');
-        if (field === 'marker') {
-          if (!value || ['none', 'off'].includes(value.toLowerCase())) {
-            value = '';
-          } else {
-            const marker = resolveMarker(value);
-            // A marker means one thing: not another pool's, and for a pool that is used beside
-            // the sheet's inspiration box, not the Marker setting's either.
-            const taken =
-              marker &&
-              (getPools().some((p) => p !== pool && p.marker === marker.tag) ||
-                (pool !== defaultPool() && marker.tag === getConfig().marker));
-            if (!marker || taken) {
-              whisperError(
-                who,
-                t('errors.unknownMarker', lang, { value }),
-                t('errors.poolMarkerHint', lang)
-              );
-              return;
-            }
-            value = marker.tag;
-          }
-        }
-        const result = validatePoolField(field, value);
-        const other = field === 'name' && result.valid ? findPool(value) : undefined;
-        if (!result.valid || (other && other !== pool)) {
-          whisperError(
-            who,
-            t('errors.badSetting', lang, { key: rawField, value }),
-            t('errors.poolSetHint', lang)
-          );
-          return;
-        }
-        const oldMarker = poolMarkerOf(pool);
-        pool[field] = result.value;
-        if (field === 'marker') {
-          stripMarker(oldMarker);
-        }
-        await syncAll();
-        break;
-      }
+    const handler = POOL_EDITS[action.toLowerCase()];
+    if (handler && !(await handler(who, rest, getConfig().language))) {
+      return;
     }
     showPools(who);
   }
+
+  /**
+   * Adds a points pool.
+   *
+   * @param {string|null} who Who asked.
+   * @param {string[]} rest Words of the name.
+   * @param {string} lang Locale code.
+   * @returns {boolean} True when the pool was added.
+   */
+  function poolAdd(who, rest, lang) {
+    const name = rest.join(' ');
+    const result = addPool(name);
+    if (result.status === 'added') {
+      return true;
+    }
+    const key = { invalid: 'poolInvalid', exists: 'poolExists', full: 'poolFull' }[result.status];
+    whisperError(who, t(`errors.${key}`, lang, { value: name }), t('errors.poolNameHint', lang));
+    return false;
+  }
+
+  /**
+   * Deletes a points pool and takes its marker off the tokens.
+   *
+   * @param {string|null} who Who asked.
+   * @param {string[]} rest Words of the pool's name or ID.
+   * @param {string} lang Locale code.
+   * @returns {boolean} True when the pool was deleted.
+   */
+  function poolDelete(who, rest, lang) {
+    const pool = findPool(rest.join(' '));
+    if (!pool) {
+      unknownPool(who, rest.join(' '));
+      return false;
+    }
+    const marker = poolMarkerOf(pool);
+    if (!deletePool(pool)) {
+      whisperError(who, t('errors.poolDefault', lang, { name: pool.name }));
+      return false;
+    }
+    stripMarker(marker);
+    return true;
+  }
+
+  /**
+   * Turns the marker a GM typed for a pool into a marker tag. A marker means
+   * one thing: not another pool's, and for a pool that is used beside the
+   * sheet's inspiration box, not the Marker setting's either.
+   *
+   * @param {object} pool Pool being changed.
+   * @param {string} value Marker typed, or none/off.
+   * @returns {string|null} Marker tag, '' for none, or null when it cannot be used.
+   */
+  function poolMarkerValue(pool, value) {
+    if (!value || ['none', 'off'].includes(value.toLowerCase())) {
+      return '';
+    }
+    const marker = resolveMarker(value);
+    if (!marker) {
+      return null;
+    }
+    const taken =
+      getPools().some((p) => p !== pool && p.marker === marker.tag) ||
+      (pool !== defaultPool() && marker.tag === getConfig().marker);
+    return taken ? null : marker.tag;
+  }
+
+  /**
+   * Changes one field of a points pool.
+   *
+   * @param {string|null} who Who asked.
+   * @param {string[]} rest Pool ID, field and value.
+   * @param {string} lang Locale code.
+   * @returns {Promise<boolean>} True when the pool was changed.
+   */
+  async function poolSet(who, rest, lang) {
+    const [id = '', rawField = '', ...words] = rest;
+    const pool = findPool(id);
+    if (!pool) {
+      unknownPool(who, id);
+      return false;
+    }
+    const field = rawField.toLowerCase();
+    let value = words.join(' ');
+    if (field === 'marker') {
+      const tag = poolMarkerValue(pool, value);
+      if (tag === null) {
+        whisperError(
+          who,
+          t('errors.unknownMarker', lang, { value }),
+          t('errors.poolMarkerHint', lang)
+        );
+        return false;
+      }
+      value = tag;
+    }
+    const result = validatePoolField(field, value);
+    const other = field === 'name' && result.valid ? findPool(value) : undefined;
+    if (!result.valid || (other && other !== pool)) {
+      whisperError(
+        who,
+        t('errors.badSetting', lang, { key: rawField, value }),
+        t('errors.poolSetHint', lang)
+      );
+      return false;
+    }
+    const oldMarker = poolMarkerOf(pool);
+    pool[field] = result.value;
+    if (field === 'marker') {
+      stripMarker(oldMarker);
+    }
+    await syncAll();
+    return true;
+  }
+
+  // The "pool" sub-commands; any other word just shows the pools.
+  const POOL_EDITS = Object.freeze(
+    Object.assign(Object.create(null), { add: poolAdd, delete: poolDelete, set: poolSet })
+  );
 
   /**
    * Runs an action on the selected characters (or those given with --ids).
@@ -14009,6 +14097,167 @@ const InspirationTrackerMod = (() => {
   }
 
   /**
+   * Handles the commands that act on the selected characters, when they go to
+   * a points pool, open the menu or cannot be done.
+   *
+   * @param {object} msg Chat message.
+   * @param {object} cmd Parsed command.
+   * @param {string|null} who Who asked.
+   * @param {string} lang Locale code.
+   * @returns {Promise<boolean>} True when the command was dealt with here.
+   */
+  async function handleTargeted(msg, cmd, who, lang) {
+    const chosen = (msg.selected || []).length > 0 || cmd.ids.length > 0;
+    if (cmd.sub === '' && !chosen) {
+      showMainMenu(who);
+      return true;
+    }
+    const target = targetPool(msg, cmd);
+    if (!target.ok) {
+      return true;
+    }
+    if (target.pool) {
+      await handlePoolAction(msg, cmd, target.pool);
+      return true;
+    }
+    if (cmd.sub === 'boost') {
+      whisperError(who, t('errors.boostNoPool', lang));
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Handles "party", "party add" and "party remove".
+   *
+   * @param {object} msg Chat message.
+   * @param {object} cmd Parsed command.
+   * @param {string|null} who Who asked.
+   * @param {string} lang Locale code.
+   * @returns {Promise<void>}
+   */
+  async function handlePartyCommand(msg, cmd, who, lang) {
+    const action = (cmd.args[0] || '').toLowerCase();
+    if (action === 'add' || action === 'remove') {
+      const { characters } = resolveCharacters(msg.selected, cmd.ids);
+      if (characters.length === 0) {
+        whisperError(who, t('errors.nothingSelected', lang), t('errors.nothingSelectedHint', lang));
+        return;
+      }
+      for (const character of characters) {
+        setPartyMember(character.id, action === 'add');
+      }
+    }
+    const target = targetPool(msg, cmd);
+    if (target.ok) {
+      await showParty(who, true, cmd.pool ? target.pool : null);
+    }
+  }
+
+  /**
+   * Handles "undo <id>".
+   *
+   * @param {object} msg Chat message.
+   * @param {object} cmd Parsed command.
+   * @param {string|null} who Who asked.
+   * @param {string} lang Locale code.
+   * @returns {Promise<void>}
+   */
+  async function handleUndoCommand(msg, cmd, who, lang) {
+    const result = await undoSpend(cmd.args[0] || '');
+    if (result.status === 'unknown') {
+      whisperWarning(who, t('errors.undoGone', lang));
+    } else if (result.status === 'already') {
+      whisperWarning(who, t('messages.undoAlready', lang, { name: result.name }));
+    } else if (result.status === 'failed') {
+      whisperError(who, t('errors.writeFailed', lang, { name: result.name }), result.error);
+    }
+  }
+
+  /**
+   * Handles "reset": settings back to their defaults, markers put right.
+   *
+   * @param {object} msg Chat message.
+   * @param {object} cmd Parsed command.
+   * @param {string|null} who Who asked.
+   * @returns {Promise<void>}
+   */
+  async function handleResetCommand(msg, cmd, who) {
+    const marker = getConfig().marker;
+    const tracked = getConfig().tracking;
+    resetConfig();
+    if (marker !== getConfig().marker || tracked !== getConfig().tracking) {
+      stripMarker(marker);
+      stripMarker(defaultPool().marker);
+      await syncAll();
+    }
+    showSettings(who);
+  }
+
+  /**
+   * Handles "sync".
+   *
+   * @param {object} msg Chat message.
+   * @param {object} cmd Parsed command.
+   * @param {string|null} who Who asked.
+   * @param {string} lang Locale code.
+   * @returns {Promise<void>}
+   */
+  async function handleSyncCommand(msg, cmd, who, lang) {
+    const counts = await syncAll();
+    whisper(who, SCRIPT_NAME, escapeHtml(t('messages.synced', lang, counts)));
+  }
+
+  /**
+   * Handles "set", "settings" and "config".
+   *
+   * @param {object} msg Chat message.
+   * @param {object} cmd Parsed command.
+   * @param {string|null} who Who asked.
+   * @returns {Promise<void>}
+   */
+  async function handleSetCommand(msg, cmd, who) {
+    await handleSet(who, cmd.sub === 'set' ? cmd.args : []);
+  }
+
+  // Commands that run an action on each selected character.
+  const CHARACTER_ACTIONS = new Map([
+    ['', toggle],
+    ['give', give],
+    ['remove', remove],
+    ['toggle', toggle],
+    ['spend', spend],
+  ]);
+
+  // Commands that may go to a points pool instead.
+  const TARGETED_COMMANDS = new Set([...CHARACTER_ACTIONS.keys(), 'boost']);
+
+  // Every other GM command: (msg, cmd, who, lang) => void or Promise.
+  const GM_COMMANDS = new Map([
+    ['menu', (msg, cmd, who) => showMainMenu(who)],
+    ['party', handlePartyCommand],
+    ['pools', (msg, cmd, who) => showPools(who)],
+    ['pool', (msg, cmd, who) => handlePoolEdit(who, cmd.args)],
+    ['pass', (msg, cmd) => handlePass(msg, cmd)],
+    ['undo', handleUndoCommand],
+    ['macro', (msg) => installMacro(msg.playerid)],
+    ['sync', handleSyncCommand],
+    ['set', handleSetCommand],
+    ['settings', handleSetCommand],
+    ['config', handleSetCommand],
+    ['reset', handleResetCommand],
+    ['status', (msg, cmd, who) => showStatus(who, getState().legacyCommand)],
+    [
+      'journal',
+      (msg, cmd, who, lang) => {
+        installHandouts();
+        whisper(who, SCRIPT_NAME, escapeHtml(t('messages.journal', lang)));
+      },
+    ],
+    ['help', (msg, cmd, who) => showHelp(who, true)],
+  ]);
+
+  /**
    * Handles commands from GMs and other Mods.
    *
    * @param {object} msg Chat message.
@@ -14018,128 +14267,24 @@ const InspirationTrackerMod = (() => {
   async function handleGm(msg, cmd) {
     const lang = getConfig().language;
     const who = msg.playerid === API_PLAYER_ID ? null : msg.playerid;
-    if (['', 'give', 'remove', 'toggle', 'spend', 'boost'].includes(cmd.sub)) {
-      const chosen = (msg.selected || []).length > 0 || cmd.ids.length > 0;
-      if (cmd.sub === '' && !chosen) {
-        showMainMenu(who);
-        return;
-      }
-      const target = targetPool(msg, cmd);
-      if (!target.ok) {
-        return;
-      }
-      if (target.pool) {
-        await handlePoolAction(msg, cmd, target.pool);
-        return;
-      }
-      if (cmd.sub === 'boost') {
-        whisperError(who, t('errors.boostNoPool', lang));
-        return;
-      }
+    if (TARGETED_COMMANDS.has(cmd.sub) && (await handleTargeted(msg, cmd, who, lang))) {
+      return;
     }
-    switch (cmd.sub) {
-      case '':
-        await forCharacters(msg, cmd, toggle);
-        return;
-      case 'menu':
-        showMainMenu(who);
-        return;
-      case 'give':
-        await forCharacters(msg, cmd, give);
-        return;
-      case 'remove':
-        await forCharacters(msg, cmd, remove);
-        return;
-      case 'toggle':
-        await forCharacters(msg, cmd, toggle);
-        return;
-      case 'spend':
-        await forCharacters(msg, cmd, spend);
-        return;
-      case 'party': {
-        const action = (cmd.args[0] || '').toLowerCase();
-        if (action === 'add' || action === 'remove') {
-          const { characters } = resolveCharacters(msg.selected, cmd.ids);
-          if (characters.length === 0) {
-            whisperError(
-              who,
-              t('errors.nothingSelected', lang),
-              t('errors.nothingSelectedHint', lang)
-            );
-            return;
-          }
-          for (const character of characters) {
-            setPartyMember(character.id, action === 'add');
-          }
-        }
-        const target = targetPool(msg, cmd);
-        if (target.ok) {
-          await showParty(who, true, cmd.pool ? target.pool : null);
-        }
-        return;
-      }
-      case 'pools':
-        showPools(who);
-        return;
-      case 'pool':
-        await handlePoolEdit(who, cmd.args);
-        return;
-      case 'pass':
-        await handlePass(msg, cmd);
-        return;
-      case 'undo': {
-        const result = await undoSpend(cmd.args[0] || '');
-        if (result.status === 'unknown') {
-          whisperWarning(who, t('errors.undoGone', lang));
-        } else if (result.status === 'already') {
-          whisperWarning(who, t('messages.undoAlready', lang, { name: result.name }));
-        } else if (result.status === 'failed') {
-          whisperError(who, t('errors.writeFailed', lang, { name: result.name }), result.error);
-        }
-        return;
-      }
-      case 'macro':
-        installMacro(msg.playerid);
-        return;
-      case 'sync': {
-        const counts = await syncAll();
-        whisper(who, SCRIPT_NAME, escapeHtml(t('messages.synced', lang, counts)));
-        return;
-      }
-      case 'set':
-      case 'settings':
-      case 'config':
-        await handleSet(who, cmd.sub === 'set' ? cmd.args : []);
-        return;
-      case 'reset': {
-        const marker = getConfig().marker;
-        const tracked = getConfig().tracking;
-        resetConfig();
-        if (marker !== getConfig().marker || tracked !== getConfig().tracking) {
-          stripMarker(marker);
-          stripMarker(defaultPool().marker);
-          await syncAll();
-        }
-        showSettings(who);
-        return;
-      }
-      case 'status':
-        showStatus(who, getState().legacyCommand);
-        return;
-      case 'journal':
-        installHandouts();
-        whisper(who, SCRIPT_NAME, escapeHtml(t('messages.journal', lang)));
-        return;
-      case 'help':
-        showHelp(who, true);
-        return;
-      default:
-        whisperError(
-          who,
-          t('errors.unknownCommand', lang, { command: cmd.sub }),
-          t('errors.unknownCommandHint', lang)
-        );
+    const action = CHARACTER_ACTIONS.get(cmd.sub);
+    if (action) {
+      await forCharacters(msg, cmd, action);
+      return;
     }
+    const handler = GM_COMMANDS.get(cmd.sub);
+    if (handler) {
+      await handler(msg, cmd, who, lang);
+      return;
+    }
+    whisperError(
+      who,
+      t('errors.unknownCommand', lang, { command: cmd.sub }),
+      t('errors.unknownCommandHint', lang)
+    );
   }
 
   /**

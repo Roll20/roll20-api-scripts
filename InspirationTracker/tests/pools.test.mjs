@@ -319,6 +319,19 @@ test('pools can be renamed and deleted, but the default pool stays', async () =>
   assert.equal(api.itState().pools[0].name, 'Karma');
 });
 
+test('a pool ID keeps letters and digits, with one hyphen between words', async () => {
+  const { api } = await game({ tracking: false });
+  await api.command('!inspiration pool add -- Hero   Points! 2 --');
+  assert.equal(api.itState().pools[1].id, 'hero-points-2');
+  await api.command('!inspiration pool add Luck');
+  await api.command('!inspiration pool set nowhere name Fate');
+  assert.match(api.lastChat(), /nowhere/);
+  await api.command('!inspiration pool set luck marker no-such-marker');
+  assert.match(api.lastChat(), /no-such-marker/);
+  await api.command('!inspiration pool frobnicate');
+  assert.equal(api.itState().pools.length, 3, 'an unknown pool word only shows the pools');
+});
+
 test('boost needs a pool while the sheet box is tracked', async () => {
   const { api, nTok } = await game({ tracking: false });
   await api.command('!inspiration boost 2', [nTok]);

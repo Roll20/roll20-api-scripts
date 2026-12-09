@@ -77,7 +77,20 @@ function onOff(value, lang) {
  * @returns {string} Roll query.
  */
 function ask(key, lang, value = 1) {
-  return `?{${queryText(t(`prompts.${key}`, lang))}|${queryText(value)}}`;
+  const prompt = queryText(t(`prompts.${key}`, lang));
+  return `?{${prompt}|${queryText(value)}}`;
+}
+
+/**
+ * Line shown on a party card with nobody in it.
+ *
+ * @param {boolean} gm True for the GM's card.
+ * @param {string} lang Locale code.
+ * @returns {string} HTML string.
+ */
+function emptyParty(gm, lang) {
+  const key = gm ? 'menu.partyEmptyGm' : 'menu.partyEmpty';
+  return `<div>${escapeHtml(t(key, lang))}</div>`;
 }
 
 /**
@@ -132,8 +145,9 @@ export function showMainMenu(playerId) {
 function settingButton(key, lang) {
   const config = getConfig();
   const value = config[key];
+  const title = t(`settings.${key}.label`, lang);
   const set = (label, choices) =>
-    buildButton(label, `${COMMAND} set ${key} ${query(t(`settings.${key}.label`, lang), choices)}`);
+    buildButton(label, `${COMMAND} set ${key} ${query(title, choices)}`);
   switch (key) {
     case 'language':
       return set(
@@ -246,10 +260,12 @@ export function showPools(playerId) {
     );
     // Markers another pool uses are left out, and for a pool used beside the sheet's
     // inspiration box, so is the Marker setting's.
-    const taken = getPools()
-      .filter((p) => p !== pool)
-      .map((p) => p.marker)
-      .concat(isDefault ? [] : [getConfig().marker]);
+    const taken = new Set(
+      getPools()
+        .filter((p) => p !== pool)
+        .map((p) => p.marker)
+        .concat(isDefault ? [] : [getConfig().marker])
+    );
     body.push(
       set(
         'marker',
@@ -257,12 +273,12 @@ export function showPools(playerId) {
         query(t('pools.marker', lang), [
           { label: t('values.none', lang), value: 'none' },
           ...listMarkers()
-            .filter((m) => !taken.includes(m.tag))
+            .filter((m) => !taken.has(m.tag))
             .map((m) => ({ label: m.name, value: m.tag })),
         ])
-      )
+      ),
+      buildNote(t('pools.attribute', lang, { attribute: poolAttributeName(pool) }))
     );
-    body.push(buildNote(t('pools.attribute', lang, { attribute: poolAttributeName(pool) })));
     if (!isDefault) {
       body.push(
         buildButtonGrid(
@@ -385,9 +401,7 @@ export async function showParty(playerId, gm, pool = null) {
   const count = rows.filter((r) => r.inspired).length;
   const term = rows.length > 0 ? termFor(rows[0].character.id, lang) : t('terms.heroic', lang);
   const body = [
-    lines.length > 0
-      ? lines.join('')
-      : `<div>${escapeHtml(t(gm ? 'menu.partyEmptyGm' : 'menu.partyEmpty', lang))}</div>`,
+    lines.length > 0 ? lines.join('') : emptyParty(gm, lang),
     buildDivider(),
     `<div style="font-size:0.9em">${escapeHtml(t('menu.partyCount', lang, { count, total: rows.length, term }))}</div>`,
     buildButtonGrid(
@@ -508,9 +522,7 @@ function showPoolParty(playerId, gm, pool, characters) {
   );
   const flag = pool === activePool() ? '' : ` --pool ${pool.id}`;
   const body = [
-    lines.length > 0
-      ? lines.join('')
-      : `<div>${escapeHtml(t(gm ? 'menu.partyEmptyGm' : 'menu.partyEmpty', lang))}</div>`,
+    lines.length > 0 ? lines.join('') : emptyParty(gm, lang),
     buildDivider(),
     `<div style="font-size:0.9em">${escapeHtml(t('pools.partyTotal', lang, { total, term: pool.name }))}</div>`,
     ...keptNote(rows, lang),
@@ -559,15 +571,17 @@ export async function showPlayerCard(playerId) {
   // party, or named as theirs. A character everyone controls (a shared helper token) is only
   // listed once it has points.
   const party = partyMembers();
-  const theirs = controlled.filter(
-    (c) => party.some((m) => m.id === c.id) || controllerIds(c).includes(playerId)
+  const theirs = new Set(
+    controlled.filter(
+      (c) => party.some((m) => m.id === c.id) || controllerIds(c).includes(playerId)
+    )
   );
   const pools = getPools().filter((pool) => pool === tracked || pool !== defaultPool());
   const poolRows = [];
   for (const pool of pools) {
     const listed = controlled
       .map((character) => poolRow(character, pool, lang))
-      .filter((row) => row.points > 0 || theirs.includes(row.character));
+      .filter((row) => row.points > 0 || theirs.has(row.character));
     poolRows.push(...listed);
     if (listed.length > 0 && (pools.length > 1 || !tracked)) {
       lines.push(buildSectionLabel(pool.name));
