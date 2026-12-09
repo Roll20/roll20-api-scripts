@@ -246,7 +246,11 @@ export function applyGlobalConfig(validate = (k, v) => v) {
   );
   const branch = branchKey ? gc[branchKey] : null;
   const s = getState();
-  if (!isRecord(branch) || !(Number(branch.lastsaved) > Number(s.globalconfigCache.lastsaved))) {
+  if (!isRecord(branch)) {
+    return [];
+  }
+  const saved = Number(branch.lastsaved);
+  if (!Number.isFinite(saved) || saved <= Number(s.globalconfigCache.lastsaved)) {
     return [];
   }
   const changed = [];
@@ -254,14 +258,28 @@ export function applyGlobalConfig(validate = (k, v) => v) {
     if (!(key in branch)) {
       continue;
     }
-    // Unticked checkboxes arrive as false; ticked ones as their value text.
-    const raw = typeof DEFAULT_CONFIG[key] === 'boolean' ? branch[key] !== false : branch[key];
-    const value = validate(key, coerceSetting(key, raw));
+    const value = validate(key, coerceSetting(key, useroptionValue(key, branch[key])));
     if (value !== undefined && value !== s.config[key]) {
       s.config[key] = value;
       changed.push(key);
     }
   }
-  s.globalconfigCache = { lastsaved: Number(branch.lastsaved) };
+  s.globalconfigCache = { lastsaved: saved };
   return changed;
+}
+
+/**
+ * Turns a One-Click value into a setting value. Roll20 sends an unticked
+ * checkbox as an empty string (older games as false) and a ticked one as its
+ * value text.
+ *
+ * @param {string} key Setting name.
+ * @param {*} raw Value from globalconfig.
+ * @returns {*} Value to coerce.
+ */
+export function useroptionValue(key, raw) {
+  if (typeof DEFAULT_CONFIG[key] !== 'boolean') {
+    return raw;
+  }
+  return raw !== false && toText(raw) !== '';
 }

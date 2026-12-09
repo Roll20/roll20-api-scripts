@@ -418,6 +418,24 @@ test('One-Click options apply when newer than the last ones applied', async () =
   assert.equal(g.lx().config.hpBar, 3);
 });
 
+test('an unticked One-Click checkbox (an empty string) turns the setting off', async () => {
+  const g = createSandbox({
+    globalconfig: {
+      lazyexperience: { lastsaved: 7, updateSheets: '', killBar: '', killMarker: 'true' },
+    },
+  });
+  await g.ready();
+  assert.equal(g.lx().config.updateSheets, false);
+  assert.equal(g.lx().config.killBar, false);
+  assert.equal(g.lx().config.killMarker, true);
+});
+
+test('One-Click options without a saved time are not applied', async () => {
+  const g = createSandbox({ globalconfig: { lazyexperience: { payout: 'instant' } } });
+  await g.ready();
+  assert.equal(g.lx().config.payout, 'end');
+});
+
 test('sheet text is escaped before it reaches chat', async () => {
   const g = await game();
   g.kildrak.attrs.name = 'Bob [[1d6]] @{x}';
