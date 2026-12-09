@@ -5,7 +5,7 @@
  * Name: Customizable Roll Listener
  * Script: CRL.js
  * Version: 2.2.0
- * Built: 2026-12-09T19:51:28.042Z
+ * Built: 2026-12-09T21:38:57.098Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -833,7 +833,7 @@ const CustomizableRollListenerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
   const SCRIPT_VERSION = '2.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T19:51:28.042Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T21:38:57.098Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -1560,7 +1560,7 @@ const CustomizableRollListenerMod = (() => {
       }
       const cells = row.map((b) => buttonCell(b, { lines, width }));
       while (cells.length < columns) {
-        cells.push(`<td style="width:${width};border:none"></td>`);
+        cells.push(`<td style="width:${width};padding:0;border:none"></td>`);
       }
       rows.push(`<tr>${cells.join('')}</tr>`);
     }
@@ -16669,7 +16669,9 @@ const CustomizableRollListenerMod = (() => {
         buildButtonGrid(
           SUPPORTED_LOCALES.map((code) =>
             buildSecondaryButton(LOCALE_LABELS[code], `${COMMAND} config language ${code}`)
-          )
+          ),
+          // One column: every language name fits on one line, so the buttons stay short.
+          1
         )
       );
       return;

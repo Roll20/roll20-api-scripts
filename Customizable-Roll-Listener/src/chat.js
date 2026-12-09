@@ -417,7 +417,7 @@ export function buildButtonGrid(buttons, columns = 2, layout = {}) {
     }
     const cells = row.map((b) => buttonCell(b, { lines, width }));
     while (cells.length < columns) {
-      cells.push(`<td style="width:${width};border:none"></td>`);
+      cells.push(`<td style="width:${width};padding:0;border:none"></td>`);
     }
     rows.push(`<tr>${cells.join('')}</tr>`);
   }

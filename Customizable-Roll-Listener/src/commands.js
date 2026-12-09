@@ -1098,7 +1098,9 @@ function changeConfig(playerId, key, value) {
       buildButtonGrid(
         SUPPORTED_LOCALES.map((code) =>
           buildSecondaryButton(LOCALE_LABELS[code], `${COMMAND} config language ${code}`)
-        )
+        ),
+        // One column: every language name fits on one line, so the buttons stay short.
+        1
       )
     );
     return;
