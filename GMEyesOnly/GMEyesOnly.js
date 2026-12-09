@@ -5,7 +5,7 @@
  * Name: GMEyesOnly
  * Script: GMEyesOnly.js
  * Version: 1.1.0
- * Built: 2026-12-09T05:37:39.634Z
+ * Built: 2026-12-09T17:14:42.665Z
  */
 const GMEyesOnlyMod = (() => {
   'use strict';
@@ -379,6 +379,186 @@ const GMEyesOnlyMod = (() => {
     return Math.random().toString(36).slice(2, 8);
   }
 
+  // Ported from Blood and Honor (sr/bloodandhonor-v1-1-0, commit 0fb6754b,
+  // src/chat.js), the reference for every Mod. GMEyesOnly adds HANDOUT_BODY_PX
+  // and button()'s `href` option, for a link that must not be escaped (the check
+  // macro's `!&#13;#Macro`), and `border:none` on the tables and empty cells,
+  // because Roll20's handout CSS draws a frame round every table and cell.
+
+  // Aligned buttons (house rule, 2026-12-09): every button in a grid or a
+  // column of rows has the same width and height and lines up with its
+  // neighbours. The button is drawn by its table cell, so all cells of a row
+  // share one height; widths are fixed, so labels wrap instead of widening a
+  // button; and the height is set from the longest label, so a wrapped label
+  // does not leave the other buttons shorter.
+
+  // Usable width of a chat card's body, and a character's width at the
+  // buttons' font size, used to guess how many lines a label needs.
+  const CHAT_BODY_PX = 250;
+  const HANDOUT_BODY_PX = 440;
+  const CHAR_PX = 6.5;
+  const BUTTON_LINE_EM = 1.35;
+  const BUTTON_CELL_PAD_EM = 0.45;
+
+  // The width of the button column in rows of a label and a button.
+  const VALUE_BUTTON_PX = 120;
+
+  // Rows and grids use the same spacing, so their buttons share a right-hand edge.
+  const BUTTON_TABLE_STYLE =
+    'width:100%;border:none;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0';
+  const GRID_TABLE_STYLE = BUTTON_TABLE_STYLE;
+
+  /**
+   * Describes a button for buildButtonGrid and buildButtonRows.
+   *
+   * @param {string} label Button label (escaped when drawn).
+   * @param {string} command Chat command or link the button runs.
+   * @param {{primary?: boolean, prefixHtml?: string, href?: string}} [options] Main colour, trusted HTML before
+   *   the label (a swatch or flag), and a trusted link used as it is instead of the command (GMEyesOnly).
+   * @returns {{label: string, command: string, primary: boolean, prefixHtml: string, href: string}} Button.
+   */
+  function button(label, command, options = {}) {
+    return {
+      label: String(label),
+      command,
+      primary: Boolean(options.primary),
+      prefixHtml: options.prefixHtml || '',
+      href: options.href || '',
+    };
+  }
+
+  /**
+   * Guesses how many lines the longest label needs in a button of a given width.
+   *
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} widthPx Button width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function buttonLines(buttons, widthPx) {
+    const perLine = Math.max(3, Math.floor((widthPx - 10) / CHAR_PX));
+    const lengths = buttons.filter(Boolean).map((b) => b.label.length + (b.prefixHtml ? 2 : 0));
+    return Math.max(1, ...lengths.map((n) => Math.ceil(n / perLine)));
+  }
+
+  /**
+   * Draws one button as a table cell.
+   *
+   * @param {object} b Button from button().
+   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
+   * @returns {string} HTML table cell.
+   */
+  function buttonCell(b, { lines, width = '', colspan = 1 }) {
+    const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
+    const cell = [
+      `background:${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BG}`,
+      `border:1px solid ${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BORDER}`,
+      'border-radius:3px',
+      'padding:0',
+      'text-align:center',
+      'vertical-align:middle',
+      `height:${height}em`,
+      width ? `width:${width}` : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    const anchor = [
+      `color:${b.primary ? COLOR_BUTTON_TEXT : COLOR_TEXT}`,
+      'background:transparent',
+      'border:none',
+      'display:block',
+      'padding:1px 4px',
+      'text-decoration:none',
+      'font-size:0.9em',
+      `line-height:${BUTTON_LINE_EM}`,
+      'white-space:normal',
+      'overflow-wrap:anywhere',
+    ].join(';');
+    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
+    const href = b.href || escapeHtml(b.command);
+    return `<td${span} style="${cell}"><a href="${href}" style="${anchor}">${b.prefixHtml}${escapeHtml(b.label)}</a></td>`;
+  }
+
+  /**
+   * Lays buttons out in equal columns, every button the same size. A single
+   * button left over on the last row takes the whole row; other short rows
+   * keep the column widths.
+   *
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @param {number} [widthPx=CHAT_BODY_PX] Width the grid has, to work out the height.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2, widthPx = CHAT_BODY_PX) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const lines = buttonLines(list, widthPx / columns);
+    const width = `${(100 / columns).toFixed(2)}%`;
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      if (row.length === 1 && columns > 1) {
+        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
+        continue;
+      }
+      const cells = row.map((b) => buttonCell(b, { lines, width }));
+      while (cells.length < columns) {
+        cells.push(`<td style="width:${width};border:none"></td>`);
+      }
+      rows.push(`<tr>${cells.join('')}</tr>`);
+    }
+    return `<table style="${GRID_TABLE_STYLE}">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds rows of a label (and an optional value) with buttons in fixed-width
+   * columns at the right-hand edge, so the buttons of every row form straight
+   * columns of one width and height. A row may leave a column empty.
+   *
+   * @param {Array<{label: string, labelHtml?: string, value?: string, buttons?: Array<object|null|undefined>}>} rows
+   *   Rows: label text (escaped), or trusted labelHtml; trusted value HTML; buttons from button().
+   * @param {{widths?: number[], valuePx?: number, lines?: number}} [layout] Button column widths in pixels,
+   *   the value column's width (0 for none) and a height in lines (worked out from the labels when left out).
+   * @returns {string} HTML table.
+   */
+  function buildButtonRows(rows, layout = {}) {
+    const widths = layout.widths || [VALUE_BUTTON_PX];
+    const valuePx = layout.valuePx || 0;
+    const lines =
+      layout.lines ||
+      Math.max(
+        1,
+        ...widths.map((w, i) =>
+          buttonLines(
+            rows.map((r) => (r.buttons || [])[i]),
+            w
+          )
+        )
+      );
+    const body = rows.map((row) => {
+      const label = row.labelHtml ?? escapeHtml(row.label);
+      const cells = [
+        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;border:none">${label}</td>`,
+      ];
+      if (valuePx) {
+        cells.push(
+          `<td style="width:${valuePx}px;text-align:right;white-space:nowrap;vertical-align:middle;padding-right:6px;border:none">${row.value || ''}</td>`
+        );
+      }
+      widths.forEach((w, i) => {
+        const b = (row.buttons || [])[i];
+        cells.push(
+          b
+            ? buttonCell(b, { lines, width: `${w}px` })
+            : `<td style="width:${w}px;padding:0;border:none"></td>`
+        );
+      });
+      return `<tr>${cells.join('')}</tr>`;
+    });
+    return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
+  }
+
   const CHAT_CARD_STYLE = [
     'width:100%',
     'border-radius:4px',
@@ -422,33 +602,6 @@ const GMEyesOnlyMod = (() => {
     `background:${COLOR_CARD_BG_BOTTOM}`,
     `color:${COLOR_TEXT}`,
     'font-size:0.92em',
-  ].join(';');
-
-  // How a button sits in a line of text, and how it fills a cell of a button grid.
-  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
-
-  const BUTTON_STYLE = [
-    `background:${COLOR_BUTTON_BG}`,
-    `color:${COLOR_BUTTON_TEXT}`,
-    // Same width of border as the secondary button, so both are the same height.
-    `border:1px solid ${COLOR_BUTTON_BG}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    BUTTON_INLINE_LAYOUT,
-  ].join(';');
-
-  const BUTTON_SECONDARY_STYLE = [
-    `background:${COLOR_BUTTON_ALT_BG}`,
-    `color:${COLOR_TEXT}`,
-    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    BUTTON_INLINE_LAYOUT,
   ].join(';');
 
   // Matches the section headings of the Help and Command Deck handouts.
@@ -554,56 +707,25 @@ const GMEyesOnlyMod = (() => {
   }
 
   /**
-   * Builds a primary action button.
+   * Describes a primary action button, for buildButtonGrid or buildButtonRows.
    *
    * @param {string} label Button label.
    * @param {string} command Chat command the button runs.
-   * @returns {string} HTML anchor.
+   * @returns {object} Button from button().
    */
   function buildButton(label, command) {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
+    return button(label, command, { primary: true });
   }
 
   /**
-   * Builds a secondary action button.
+   * Describes a secondary action button, for buildButtonGrid or buildButtonRows.
    *
    * @param {string} label Button label.
    * @param {string} command Chat command the button runs.
-   * @returns {string} HTML anchor.
+   * @returns {object} Button from button().
    */
   function buildSecondaryButton(label, command) {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${escapeHtml(label)}</a>`;
-  }
-
-  /**
-   * Lays buttons out in equal columns, each button filling its cell, so a set
-   * of buttons lines up instead of wrapping wherever the labels happen to end.
-   * A button left over on the last row takes the whole row.
-   *
-   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
-   * @param {number} [columns=2] Buttons per row.
-   * @returns {string} HTML table, or an empty string when there are no buttons.
-   */
-  function buildButtonGrid(buttons, columns = 2) {
-    const list = buttons.filter(Boolean);
-    if (list.length === 0) {
-      return '';
-    }
-    const width = Math.floor(100 / columns);
-    const rows = [];
-    for (let i = 0; i < list.length; i += columns) {
-      const row = list.slice(i, i + columns);
-      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
-      rows.push(
-        `<tr>${row
-          .map(
-            (button) =>
-              `<td${span} style="width:${span ? 100 : width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
-          )
-          .join('')}</tr>`
-      );
-    }
-    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+    return button(label, command);
   }
 
   /**
@@ -642,20 +764,18 @@ const GMEyesOnlyMod = (() => {
   }
 
   /**
-   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
+   * Builds a label/value row. The value may be trusted HTML. For rows whose
+   * value is a button use buildButtonRows, which lines the buttons up.
    *
    * @param {string} label Label text (escaped).
    * @param {string} valueHtml Value HTML.
-   * @param {boolean} [keepTogether=false] Keeps the value on one line and lets the label take what is left, for a button whose words should not wrap.
    * @returns {string} HTML string.
    */
-  function buildRow(label, valueHtml, keepTogether = false) {
-    const labelWidth = keepTogether ? '' : 'width:50%;';
-    const valueWidth = keepTogether ? 'white-space:nowrap;' : 'width:50%;';
+  function buildRow(label, valueHtml) {
     return [
       '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};${labelWidth}font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
-      `<td style="text-align:right;${valueWidth}vertical-align:middle">${valueHtml}</td>`,
+      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+      `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
       '</tr></table>',
     ].join('');
   }
@@ -15769,7 +15889,7 @@ const GMEyesOnlyMod = (() => {
     if (record.source !== 'typed' && record.source !== 'tray') {
       buttons.push(buildSecondaryButton(tr('buttons.reroll'), `${COMMAND} reroll ${record.id}`));
     }
-    return buttons.join('');
+    return buildButtonGrid(buttons);
   }
 
   /**
@@ -15841,14 +15961,11 @@ const GMEyesOnlyMod = (() => {
     ) {
       lines.push(buildNote(tr('card.notOnSheet')));
     }
-    lines.push(
-      extraHtml,
-      `<div style="text-align:center;margin-top:4px">${rollButtons(record)}</div>`
-    );
+    lines.push(extraHtml, `<div style="margin-top:4px">${rollButtons(record)}</div>`);
     if (!record.passive && getSupport().status === SUPPORT_UNKNOWN) {
       const check = buildSecondaryButton(tr('buttons.check'), `${COMMAND} check`);
       lines.push(
-        `<div style="border-top:1px solid ${COLOR_BORDER};margin-top:5px;padding-top:3px;color:${COLOR_MUTED};font-size:0.85em">${rich('card.supportUnknown')} ${check}</div>`
+        `<div style="border-top:1px solid ${COLOR_BORDER};margin-top:5px;padding-top:3px;color:${COLOR_MUTED};font-size:0.85em">${rich('card.supportUnknown')}${buildButtonGrid([check])}</div>`
       );
     }
     return lines.join('');
@@ -16352,7 +16469,7 @@ const GMEyesOnlyMod = (() => {
     );
     whisper(null, tr('titles.deathSave'), [
       `<div>${rich('death.prompt', { name })}</div>`,
-      `<div style="text-align:center;margin-top:4px">${secret}${superSecret}</div>`,
+      `<div style="margin-top:4px">${buildButtonGrid([secret, superSecret])}</div>`,
     ]);
   }
 
@@ -16523,8 +16640,6 @@ const GMEyesOnlyMod = (() => {
     code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
     link: `color:${COLOR_ACCENT};`,
     footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
     cell: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:4px 0;border-radius:3px;text-decoration:none;display:block;font-weight:bold;`,
     section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
@@ -16545,15 +16660,15 @@ const GMEyesOnlyMod = (() => {
   }
 
   /**
-   * Builds a handout link button.
+   * Describes a handout button, for buildButtonGrid with HANDOUT_BODY_PX.
    *
    * @param {string} label Text.
    * @param {string} command Chat command.
    * @param {boolean} [dark] Secondary look.
-   * @returns {string} HTML.
+   * @returns {object} Button from button().
    */
   function handoutButton(label, command, dark = false) {
-    return `<a href="${escapeHtml(command)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
+    return button(label, command, { primary: !dark });
   }
 
   /**
@@ -16665,6 +16780,8 @@ const GMEyesOnlyMod = (() => {
 
   // The Help and Command Deck handouts (GM only).
 
+  // Width of a language code button in the Help handout's Languages table.
+  const LOCALE_BUTTON_PX = 80;
   /**
    * Builds a flag image for a locale (Roll20 on Windows shows emoji flags as
    * letter pairs).
@@ -16686,16 +16803,20 @@ const GMEyesOnlyMod = (() => {
   /**
    * Builds the first cell of a Languages table row: the flag and code as a
    * button that switches the Mod to that language. The language in use is a
-   * primary button; the others are secondary ones.
+   * primary button; the others are secondary ones. Each fills its table cell,
+   * so the column of buttons is one width and one height.
    *
    * @param {object} locale Locale metadata.
    * @param {string} current Locale code in use.
-   * @returns {string} HTML anchor.
+   * @returns {string} HTML table holding the button.
    */
   function buildLocaleButton(locale, current) {
-    const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
-    const command = `${COMMAND} set language ${locale.code}`;
-    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+    const code = button(locale.code, `${COMMAND} set language ${locale.code}`, {
+      primary: locale.code === current,
+      prefixHtml: buildLocaleFlag(locale),
+    });
+    // A one-button grid in a fixed-width box, so every code button is one size.
+    return `<div style="width:${LOCALE_BUTTON_PX}px">${buildButtonGrid([code], 1, LOCALE_BUTTON_PX)}</div>`;
   }
 
   /**
@@ -16766,7 +16887,7 @@ const GMEyesOnlyMod = (() => {
     const btn = (key, args, dark = false) =>
       handoutButton(tr(`buttons.${key}`), `${COMMAND} ${args}`.trim(), dark);
     const group = (titleKey, descKey, buttons) =>
-      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, 3, HANDOUT_BODY_PX)}`;
     const dice = queryText(tr('prompts.dice'));
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}
@@ -16795,6 +16916,8 @@ const GMEyesOnlyMod = (() => {
 
   let timer = null;
 
+  // Width of the Reveal buttons in the log's last column.
+  const REVEAL_BUTTON_PX = 80;
   /**
    * Builds the log handout.
    *
@@ -16813,7 +16936,11 @@ const GMEyesOnlyMod = (() => {
       `<span style="color:${r.colour || 'inherit'}">${escapeHtml(outcomeText(r))}</span>`,
       r.revealed
         ? escapeHtml(tr('log.yes'))
-        : handoutButton(tr('buttons.revealShort'), `${COMMAND} reveal ${r.id}`, true),
+        : buildButtonGrid(
+            [handoutButton(tr('buttons.revealShort'), `${COMMAND} reveal ${r.id}`, true)],
+            1,
+            REVEAL_BUTTON_PX
+          ),
     ]);
     const body = rows.length
       ? table(
@@ -16832,7 +16959,7 @@ const GMEyesOnlyMod = (() => {
     return `<div style="${STYLE.outer}${getDirectionStyle(config.language)}">
     ${handoutHeader(tr('log.title'), `${SCRIPT_NAME} ${SCRIPT_VERSION} • ${tr('log.subtitle', { count: config.logSize })}`)}
     ${body}
-    <div style="margin-top:6px">${handoutButton(tr('buttons.clearLog'), `${COMMAND} log clear`, true)}</div>
+    <div style="margin-top:6px">${buildButtonGrid([handoutButton(tr('buttons.clearLog'), `${COMMAND} log clear`, true)], 3, HANDOUT_BODY_PX)}</div>
   </div>`;
   }
 
@@ -17655,6 +17782,8 @@ const GMEyesOnlyMod = (() => {
   // party lives in a GM-only handout: a ☑/☐ link per player character, which
   // rewrites the handout in place, and the group roll buttons underneath.
 
+  // The group card's column of Reveal buttons: one width, so they line up.
+  const REVEAL_COLUMN_WIDTH = 70;
   /**
    * Returns the group roll mode chosen in the party handout.
    *
@@ -17739,7 +17868,7 @@ const GMEyesOnlyMod = (() => {
         `${COMMAND} party super`,
         mode !== MODE_SUPER
       ),
-    ].join('');
+    ];
     const pack = partyPack();
     const groups = pack.groups
       .map((g) => {
@@ -17751,25 +17880,22 @@ const GMEyesOnlyMod = (() => {
               `${COMMAND} group ${g.id} ${r.id}${r.dc || r.recovery ? '' : dcQuery()}`,
               true
             )
-          )
-          .join('');
-        return `<div style="${STYLE.section}">${escapeHtml(groupName(g.id))}</div><div>${buttons}</div>`;
+          );
+        return `<div style="${STYLE.section}">${escapeHtml(groupName(g.id))}</div>${buildButtonGrid(buttons, 3, HANDOUT_BODY_PX)}`;
       })
       .join('');
     const tickButtons = [
       ['all', 'all'],
       ['none', 'none'],
       ['playersPage', 'page'],
-    ]
-      .map(([key, how]) => handoutButton(tr('buttons.' + key), `${COMMAND} party ${how}`, true))
-      .join('');
+    ].map(([key, how]) => handoutButton(tr('buttons.' + key), `${COMMAND} party ${how}`, true));
     const subtitle = `${SCRIPT_NAME} ${SCRIPT_VERSION}`;
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(tr('party.title'), subtitle)}
     <p style="${STYLE.p}">${escapeHtml(tr('party.intro'))}</p>
     ${rows}
-    <div style="margin:6px 0">${tickButtons}</div>
-    <div style="${STYLE.section}">${escapeHtml(tr('party.mode'))}</div><div>${modeButtons}</div>
+    <div style="margin:6px 0">${buildButtonGrid(tickButtons, 3, HANDOUT_BODY_PX)}</div>
+    <div style="${STYLE.section}">${escapeHtml(tr('party.mode'))}</div>${buildButtonGrid(modeButtons, 2, HANDOUT_BODY_PX)}
     <p style="${STYLE.desc}">${escapeHtml(tr('party.packNote', { pack: pack.label }))}</p>
     ${groups}
   </div>`;
@@ -17874,7 +18000,7 @@ const GMEyesOnlyMod = (() => {
           `<td style="padding:2px">${img}${escapeHtml(r.name)}</td>`,
           `<td style="padding:2px;text-align:center;font-weight:bold">${r.total ?? '—'}</td>`,
           `<td style="padding:2px;color:${r.colour || COLOR_MUTED}">${escapeHtml(outcome)}</td>`,
-          `<td style="padding:2px;text-align:right">${reveal}</td>`,
+          `<td style="padding:0;width:${REVEAL_COLUMN_WIDTH}px;vertical-align:middle">${buildButtonGrid([reveal], 1, REVEAL_COLUMN_WIDTH)}</td>`,
           '</tr>',
         ].join('');
       })
@@ -17898,7 +18024,7 @@ const GMEyesOnlyMod = (() => {
         ? `<div style="margin-top:3px">${escapeHtml(tr('group.passes', { passes, total: records.length }))}</div>`
         : '',
       skipped.length ? buildNote(tr('group.skipped', { names: skipped.join(', ') })) : '',
-      `<div style="text-align:center;margin-top:4px">${revealEach}${revealAll}</div>`,
+      `<div style="margin-top:4px">${buildButtonGrid([revealEach, revealAll])}</div>`,
     ];
     return lines.join('');
   }
@@ -18032,14 +18158,18 @@ const GMEyesOnlyMod = (() => {
       });
       s.check.madeMacro = true;
     }
-    const button = `<a href="!&#13;#${CHECK_MACRO_NAME}" style="display:inline-block;background:#6a4fb3;color:#fff;border:1px solid #6a4fb3;padding:2px 7px;border-radius:3px;text-decoration:none;font-size:0.9em">${tr('buttons.checkNow')}</a>`;
+    // The macro link is used as it is: escaping it would break `!&#13;#`.
+    const button$1 = button(tr('buttons.checkNow'), '', {
+      primary: true,
+      href: `!&#13;#${CHECK_MACRO_NAME}`,
+    });
     const legacy = buildSecondaryButton(tr('buttons.legacy'), `${COMMAND} support no`);
     const works = buildSecondaryButton(tr('buttons.works'), `${COMMAND} support yes`);
     whisper(null, tr('titles.check'), [
       `<div>${rich('check.intro')}</div>`,
-      `<div style="text-align:center;margin:5px 0">${button}</div>`,
+      buildButtonGrid([button$1]),
       `<div>${rich('check.legacyHint')}</div>`,
-      `<div style="text-align:center;margin:4px 0">${legacy}${works}</div>`,
+      buildButtonGrid([legacy, works]),
       buildNote(tr('check.status', { status: statusText() })),
     ]);
   }
@@ -18098,7 +18228,7 @@ const GMEyesOnlyMod = (() => {
    */
   function supportLine() {
     const check = buildButton(tr('buttons.check'), `${COMMAND} check`);
-    return `${rich('check.status', { status: statusText() })} ${check}`;
+    return `${rich('check.status', { status: statusText() })}${buildButtonGrid([check])}`;
   }
 
   // Chat menus: the step-by-step roll menu (who → what kind → which →
@@ -18414,10 +18544,10 @@ const GMEyesOnlyMod = (() => {
         const options = kind.map((o) => `${queryText(optionLabel(o))},${o}`).join('|');
         control = buildSecondaryButton(optionLabel(value), ask(options));
       }
-      return buildRow(label, control, true);
+      return { label, buttons: [control] };
     });
     whisper(null, tr('titles.settings'), [
-      ...rows,
+      buildButtonRows(rows),
       `<div style="margin-top:4px">${supportLine()}</div>`,
     ]);
   }
@@ -18458,18 +18588,18 @@ const GMEyesOnlyMod = (() => {
       `${COMMAND} dice ?{${queryText(tr('prompts.dice'))}|1d20} ${flag}`,
       true
     );
-    const selected = ['save', 'ability', 'skill', 'other']
-      .map((g) => handoutButton(tr(`groups.${g}`), `${COMMAND} pick ${g} --selected`, true))
-      .join('');
+    const selected = ['save', 'ability', 'skill', 'other'].map((g) =>
+      handoutButton(tr(`groups.${g}`), `${COMMAND} pick ${g} --selected`, true)
+    );
     const title = tr(mode === MODE_SUPER ? 'tray.superTitle' : 'tray.title');
     const intro = tr(mode === MODE_SUPER ? 'tray.superIntro' : 'tray.intro');
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(title, `${SCRIPT_NAME} ${SCRIPT_VERSION}`)}
     <p style="${STYLE.p}">${escapeHtml(intro)}</p>
     <table style="${STYLE.table};table-layout:fixed">${head}${rows}${extra}</table>
-    <div>${custom}</div>
+    ${buildButtonGrid([custom], 1, HANDOUT_BODY_PX)}
     <div style="${STYLE.section}">${escapeHtml(tr('tray.forSelected'))}</div>
-    <div>${selected}</div>
+    ${buildButtonGrid(selected, 4, HANDOUT_BODY_PX)}
   </div>`;
   }
 
@@ -18734,7 +18864,7 @@ const GMEyesOnlyMod = (() => {
     return [
       `<div style="margin:4px 0"><strong>${escapeHtml(name)}</strong> · ${escapeHtml(page ? page.get('name') : '?')}</div>`,
       `<div style="font-size:0.9em">${details}</div>`,
-      `<div>${reset}${remove}</div>`,
+      buildButtonGrid([reset, remove]),
     ].join('');
   }
 
@@ -19474,7 +19604,7 @@ const GMEyesOnlyMod = (() => {
       return;
     }
     whisperError(null, tr('errors.unknownCommand', { command: sub }), `${COMMAND} help`);
-    whisper(null, tr('titles.menu'), buildButton(tr('buttons.menu'), COMMAND));
+    whisper(null, tr('titles.menu'), buildButtonGrid([buildButton(tr('buttons.menu'), COMMAND)]));
   }
 
   // The welcome card (first install) and the ready card (each sandbox start,
