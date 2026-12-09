@@ -5,7 +5,7 @@
  * Name: Page FX
  * Script: PageFX.js
  * Version: 2.1.0
- * Built: 2026-12-09T12:57:59.650Z
+ * Built: 2026-12-09T13:39:16.295Z
  */
 const PageFXMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const PageFXMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Page FX';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T12:57:59.650Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T13:39:16.295Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -163,21 +163,35 @@ const PageFXMod = (() => {
     gmPagePreview: false,
     intensity: 1,
     maxSpawnsPerSecond: DEFAULT_MAX_SPAWNS_PER_SECOND,
+    // Off by default: the ready card at each sandbox start (house standard).
+    showReadyMessage: false,
   };
 
-  // Colour palette for chat cards and handouts.
-  const COLOR_HEADER_BG = '#1d1638';
-  const COLOR_HEADER_TEXT = '#e6dfff';
-  const COLOR_CARD_BG_TOP = '#2a1f4f';
-  const COLOR_CARD_BG_BOTTOM = '#151027';
-  const COLOR_BORDER = '#4b3a85';
-  const COLOR_TEXT = '#ece8f7';
-  const COLOR_MUTED = '#a99fc9';
+  // Boolean settings, also read from the One-Click options.
+  const BOOLEAN_SETTINGS = ['gmPagePreview', 'showReadyMessage'];
+
+  // The how-to video for version 2.
+  const HOWTO_VIDEO_URL = 'https://youtu.be/_Y1FTAT8_As';
+  // The recipes folder: ready-made effects by setting.
+  const RECIPES_URL = 'https://github.com/Roll20/roll20-api-scripts/tree/master/PageFX/recipes';
+
+  // Colour palette for chat cards and handouts: the house dark-slate layout
+  // shared by MidNiteShadow7's Mods, with PageFX's own violet accent.
+  const COLOR_HEADER_BG = '#1e2733';
+  const COLOR_HEADER_TEXT = '#eef3f8';
+  const COLOR_CARD_BG_TOP = '#33414f';
+  const COLOR_CARD_BG_BOTTOM = '#19212b';
+  const COLOR_BORDER = '#4f6276';
+  const COLOR_TEXT = '#e7edf3';
+  const COLOR_MUTED = '#a7b5c3';
   const COLOR_ACCENT = '#b388ff';
   const COLOR_BUTTON_BG = '#6a0dad';
   const COLOR_BUTTON_TEXT = '#ffffff';
-  const COLOR_BUTTON2_BG = '#2f2556';
-  const COLOR_BUTTON2_BORDER = '#5b4a99';
+  const COLOR_BUTTON_ALT_BG = '#26303c';
+  const COLOR_BUTTON_ALT_BORDER = '#5d7186';
+  const COLOR_WARNING_BG = '#fef3c7';
+  const COLOR_WARNING_BORDER = '#92400e';
+  const COLOR_WARNING_TEXT = '#92400e';
   const COLOR_ERROR_BG = '#fee2e2';
   const COLOR_ERROR_BORDER = '#991b1b';
   const COLOR_ERROR_TEXT = '#991b1b';
@@ -391,39 +405,67 @@ const PageFXMod = (() => {
 
   const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
 
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message (a GM extras line, a player's confirmation, the ready
+  // line): a small card with its own background and text colour, so it reads
+  // the same in Roll20's light and dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
+  // How a button sits in a line of text, and how it fills a cell of a button grid.
+  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
     `color:${COLOR_BUTTON_TEXT}`,
+    // Same width of border as the secondary button, so both are the same height.
+    `border:1px solid ${COLOR_BUTTON_BG}`,
     'padding:2px 7px',
     'border-radius:3px',
     'text-decoration:none',
     'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
+    BUTTON_INLINE_LAYOUT,
   ].join(';');
 
   const BUTTON_SECONDARY_STYLE = [
-    `background:${COLOR_BUTTON2_BG}`,
+    `background:${COLOR_BUTTON_ALT_BG}`,
     `color:${COLOR_TEXT}`,
-    `border:1px solid ${COLOR_BUTTON2_BORDER}`,
+    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
     'padding:2px 7px',
     'border-radius:3px',
     'text-decoration:none',
     'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
+    BUTTON_INLINE_LAYOUT,
   ].join(';');
 
+  // Matches the section headings of the Help and Command Deck handouts.
   const SECTION_LABEL_STYLE = [
-    `color:${COLOR_MUTED}`,
-    'font-size:0.8em',
-    'text-transform:uppercase',
-    'letter-spacing:0.08em',
-    'margin-top:4px',
-    'margin-bottom:2px',
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_ACCENT}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'padding:2px 8px',
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'letter-spacing:0.05em',
+    'margin:8px 0 3px 0',
   ].join(';');
 
-  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
+  // Small print under an item or at the foot of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
 
   /**
    * Returns the whisper target for a player, falling back to all GMs.
@@ -457,6 +499,26 @@ const PageFXMod = (() => {
   }
 
   /**
+   * Sends a warning whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message Warning text.
+   * @returns {void}
+   */
+  function whisperWarning(playerId, message) {
+    const style = [
+      `background:${COLOR_WARNING_BG}`,
+      `color:${COLOR_WARNING_TEXT}`,
+      `border:1px solid ${COLOR_WARNING_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const html = `<div style="${style}">${escapeHtml(message)}</div>`;
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  }
+
+  /**
    * Sends an error whispered to a player (or every GM).
    *
    * @param {string|null} playerId Roll20 player ID.
@@ -479,6 +541,19 @@ const PageFXMod = (() => {
   }
 
   /**
+   * Whispers a one-line message: a confirmation or note that is not a whole card.
+   *
+   * @param {string|null} playerId Player to whisper (null: the GM).
+   * @param {string} html Trusted HTML.
+   * @returns {void}
+   */
+  function whisperLine(playerId, html) {
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildLine(html)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
    * Builds a styled chat card.
    *
    * @param {string} title Header text (escaped).
@@ -486,12 +561,28 @@ const PageFXMod = (() => {
    * @returns {string} HTML string.
    */
   function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
     return [
       `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
       `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
       '</div>',
     ].join('');
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours, for a line
+   * that does not need a whole card.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html, extraStyle = '') {
+    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+    return `<div style="${style}">${html}</div>`;
   }
 
   /**
@@ -510,11 +601,51 @@ const PageFXMod = (() => {
    *
    * @param {string} label Button label.
    * @param {string} command Chat command the button runs.
-   * @param {string} [prefixHtml=''] Trusted HTML shown before the label, such as a flag.
    * @returns {string} HTML anchor.
    */
-  function buildSecondaryButton(label, command, prefixHtml = '') {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
+  function buildSecondaryButton(label, command) {
+    return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${escapeHtml(label)}</a>`;
+  }
+
+  /**
+   * Lays buttons out in equal columns, each button filling its cell, so a set
+   * of buttons lines up instead of wrapping wherever the labels happen to end.
+   * A button left over on the last row takes the whole row.
+   *
+   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const width = Math.floor(100 / columns);
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
+      rows.push(
+        `<tr>${row
+          .map(
+            (button) =>
+              `<td${span} style="width:${span ? 100 : width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
+          )
+          .join('')}</tr>`
+      );
+    }
+    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
   }
 
   /**
@@ -572,13 +703,16 @@ const PageFXMod = (() => {
    *
    * @param {string} label Label text (escaped).
    * @param {string} valueHtml Value HTML.
+   * @param {boolean} [keepTogether=false] Keeps the value on one line and lets the label take what is left, for a button whose words should not wrap.
    * @returns {string} HTML string.
    */
-  function buildRow(label, valueHtml) {
+  function buildRow(label, valueHtml, keepTogether = false) {
+    const labelWidth = keepTogether ? '' : 'width:50%;';
+    const valueWidth = keepTogether ? 'white-space:nowrap;' : 'width:50%;';
     return [
-      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em">${escapeHtml(label)}</td>`,
-      `<td style="text-align:right;width:50%">${valueHtml}</td>`,
+      '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};${labelWidth}font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+      `<td style="text-align:right;${valueWidth}vertical-align:middle">${valueHtml}</td>`,
       '</tr></table>',
     ].join('');
   }
@@ -4013,6 +4147,13 @@ const PageFXMod = (() => {
       help: 'PageFX Commands',
       effect: 'Effect: {name}',
     },
+    welcome: {
+      body: 'PageFX {version} is installed. Select a token on the map and press Presets to fill its area with rain, embers, fireflies and more, or open the menu.',
+    },
+    ready: {
+      body: 'PageFX {version} is ready.',
+      hint: 'To see a ready message each time the sandbox starts, turn on "{setting}" in Settings.',
+    },
     messages: {
       readyHint: 'Type !pagefx to open the menu.',
       adopted:
@@ -4145,6 +4286,7 @@ const PageFXMod = (() => {
       onLeave: 'Token leaves',
       menu: 'Menu',
       change: 'Change',
+      hideReady: 'Hide at load',
     },
     prompts: {
       type: 'Effect type',
@@ -4177,6 +4319,10 @@ const PageFXMod = (() => {
         'When on, effects also run on the page each GM is looking at, even with no players there.',
       maxSpawnsHint:
         'Effects are thinned on a page that asks for more. Roll20 stays smooth up to about 60.',
+      showReadyMessage: {
+        label: 'Show the ready message at load',
+        desc: 'When on, PageFX whispers a ready card with Menu, Help and Settings buttons each time the sandbox starts.',
+      },
     },
     status: {
       livePages: 'Live pages',
@@ -4226,7 +4372,7 @@ const PageFXMod = (() => {
       delete: 'Take the effect off the selected tokens. The tokens stay on the map.',
       status: 'List every effect, its page, and whether it is running.',
       settings: 'Show the settings.',
-      set: 'Change a setting: language, gmPagePreview, intensity or maxSpawnsPerSecond.',
+      set: 'Change a setting: language, gmPagePreview, intensity, maxSpawnsPerSecond or showReadyMessage.',
       rescan:
         'Take over new tokens named PageFX or NullFX, and forget effects whose tokens were deleted.',
       journal: 'Rebuild the Help and Command Deck handouts.',
@@ -4255,6 +4401,7 @@ const PageFXMod = (() => {
         heading: 'Overview',
         body: 'PageFX fills an area of the map with effects that keep going: rain, snow, embers, steam, fireflies and more. A token marks each effect’s place, and its Aura 1 is the area. Effects run on every page that has players on it, including pages where a split party has been sent, and stop when the players leave. Everything is set from chat menus, and triggers can start or stop effects as combat rounds pass or as tokens move.',
         demo: 'Watch a short demo (from version 1)',
+        video: 'Watch the how-to video',
       },
       quickStart: {
         heading: 'Quick Start',
@@ -4278,6 +4425,14 @@ const PageFXMod = (() => {
           'Jumpgate draws custom FX definitions in white unless they are saved as custom FX, so PageFX saves its own as custom FX named “PageFX: …”. They are removed when no effect uses them. Leave them in place.',
         ],
       },
+      aiming: {
+        heading: 'Aiming and Anchors',
+        points: [
+          'A beam-like layer can be aimed instead of given a direction: at a token, anywhere in a token’s Aura 1, at the nearest player token, or at the token that set off one of the effect’s triggers. Use the Aim at a token and Aim buttons on the effect’s card, or !pagefx target. When the target is not on the page, the layer uses its direction.',
+          'Particle effects cannot be aimed: Roll20 takes a few seconds to send a changed custom FX to the players.',
+          'Press New effect with nothing selected to put a reticle token on the GM layer in the middle of your page, ready to move where the effect should be. Reticle image gives effect tokens you already have the same look.',
+        ],
+      },
       pages: {
         heading: 'Which Pages Run',
         points: [
@@ -4293,6 +4448,9 @@ const PageFXMod = (() => {
           'A preset gives an effect a set of ready-made layers. Changing a layer afterwards makes the effect your own. Other Mods can add presets with PageFX.registerPreset.',
         colPack: 'Pack',
         colPresets: 'Presets (name and ID)',
+        recipes:
+          'More ready-made effects, by setting (fantasy, science fiction, horror and modern), are in the recipes folder:',
+        recipesLink: 'PageFX recipes on GitHub',
       },
       triggers: {
         heading: 'Triggers',
@@ -4331,6 +4489,8 @@ const PageFXMod = (() => {
           gmPagePreview: 'Also run effects on the page each GM is looking at (off by default).',
           intensity: 'Multiplies how often every effect spawns (1 by default).',
           maxSpawnsPerSecond: 'The most spawns on one page each second, 1 to 60 (30 by default).',
+          showReadyMessage:
+            'Whisper a ready card with Menu, Help and Settings buttons at each sandbox start (off by default).',
         },
       },
       api: {
@@ -4345,6 +4505,8 @@ const PageFXMod = (() => {
           activate: 'Turn one effect on, off, or the other way (version 1).',
           start: 'Turn one effect on or off, or pause and resume it.',
           setIntensity: 'Change one effect’s intensity.',
+          setTarget:
+            'Aim a beam-like layer: "nearest", "trigger", {token: id}, {area: id}, or null for its direction. create() takes a target option too.',
           fire: 'Spawn one effect now.',
           create:
             'Make a token an effect, with options name, fx, interval, direction and intensity; or take it off.',
@@ -4381,6 +4543,7 @@ const PageFXMod = (() => {
         colLanguage: 'Language',
         colNative: 'Native name',
         colCode: 'Code',
+        switch: 'Click a code to switch to that language.',
       },
       credits: {
         heading: 'Credits',
@@ -13264,11 +13427,11 @@ const PageFXMod = (() => {
       s.language = getLocale(value);
       return true;
     }
-    if (key === 'gmPagePreview') {
+    if (BOOLEAN_SETTINGS.includes(key)) {
       if (typeof value !== 'boolean') {
         return false;
       }
-      s.gmPagePreview = value;
+      s[key] = value;
       return true;
     }
     if (key === 'intensity') {
@@ -13290,6 +13453,24 @@ const PageFXMod = (() => {
     return false;
   }
 
+  // Settings the One-Click page can set.
+  const USEROPTION_KEYS = ['language', 'showReadyMessage'];
+
+  /**
+   * Reads a One-Click option. Roll20 sends a ticked checkbox as its value
+   * ("true") and an unticked one as an empty string, which means off.
+   *
+   * @param {string} key Setting name.
+   * @param {*} raw Option value.
+   * @returns {*} Value for setSetting.
+   */
+  function useroptionValue(key, raw) {
+    if (!BOOLEAN_SETTINGS.includes(key)) {
+      return raw;
+    }
+    return raw === '' || raw === undefined || raw === null ? false : parseBoolean(raw);
+  }
+
   /**
    * Applies the One-Click useroptions when the GM has changed them.
    *
@@ -13308,9 +13489,9 @@ const PageFXMod = (() => {
     // useroptions only change when the GM edits them, so remember what was last
     // applied; otherwise chat changes would be overwritten on every restart.
     const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
-    for (const key of ['language']) {
+    for (const key of USEROPTION_KEYS) {
       if (key in options && options[key] !== applied[key]) {
-        setSetting(key, options[key]);
+        setSetting(key, useroptionValue(key, options[key]));
         applied[key] = options[key];
       }
     }
@@ -15033,7 +15214,7 @@ const PageFXMod = (() => {
     link: `color:${COLOR_ACCENT};`,
     footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
     btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:${COLOR_BUTTON2_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON2_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
     section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
   };
@@ -15076,6 +15257,33 @@ const PageFXMod = (() => {
    */
   function link(url, label) {
     return `<a href="${escapeHtml(url)}" style="${STYLE.link}">${escapeHtml(label)}</a>`;
+  }
+
+  /**
+   * Builds a handout's header: the title and a line of small print under it.
+   * The Mod's icon is the handout's journal avatar, which Roll20 shows above
+   * the notes and in the Journal list, so the header does not repeat it.
+   *
+   * @param {string} title Title text (escaped here).
+   * @param {string} subtitle Small print (escaped here).
+   * @returns {string} HTML.
+   */
+  function handoutHeader(title, subtitle) {
+    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+  }
+
+  /**
+   * Builds a Languages-table code cell: a button that switches PageFX to that
+   * language, highlighted for the language in use.
+   *
+   * @param {object} locale Locale metadata.
+   * @param {string} current Locale in use.
+   * @returns {string} HTML.
+   */
+  function buildLocaleButton(locale, current) {
+    const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+    const command = `${COMMAND} set language ${locale.code}`;
+    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
   }
 
   /**
@@ -15122,6 +15330,7 @@ const PageFXMod = (() => {
       ['activateEffect(token) / deactivateEffect(token) / toggleEffect(token)', 'activate'],
       ['start(token) / stop(token) / pause(token) / resume(token)', 'start'],
       ['setIntensity(token, n)', 'setIntensity'],
+      ['setTarget(token, target, layer)', 'setTarget'],
       ['fire(token, count)', 'fire'],
       ['create(token, options) / remove(token)', 'create'],
       ['getEffect(token) / listEffects(pageId) / isRunning(token)', 'getEffect'],
@@ -15129,22 +15338,25 @@ const PageFXMod = (() => {
       ['checkToken(token)', 'checkToken'],
     ].map(([fn, key]) => [code(`PageFX.${fn}`), escapeHtml(t(`handout.api.rows.${key}`, lang))]);
     const locales = LOCALE_DEFINITIONS.map((locale) => [
+      buildLocaleButton(locale, lang),
       escapeHtml(locale.name),
       escapeHtml(locale.nativeName || locale.name),
-      `${buildLocaleFlag(locale)}${code(locale.code)}`,
     ]);
+    const languageHeadings = [
+      t('handout.languages.colCode', lang),
+      t('handout.languages.colLanguage', lang),
+      t('handout.languages.colNative', lang),
+    ];
     const { original, maintainer } = AUTHOR_LINKS;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
-    ${section('overview', `${p('overview.body')}<p style="${STYLE.p}">${link(DEMO_GIF_URL, t('handout.overview.demo', lang))}</p>`)}
+    ${handoutHeader(`✦ ${SCRIPT_NAME} ✦`, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
+    ${section('overview', `${p('overview.body')}<p style="${STYLE.p}">${link(HOWTO_VIDEO_URL, t('handout.overview.video', lang))} • ${link(DEMO_GIF_URL, t('handout.overview.demo', lang))}</p>`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
     ${section('effects', list(raw('effects.points')))}
+    ${section('aiming', list(raw('aiming.points')))}
     ${section('pages', list(raw('pages.points')))}
-    ${section('presets', `${p('presets.intro')}${table([t('handout.presets.colPack', lang), t('handout.presets.colPresets', lang)], presets)}`)}
+    ${section('presets', `${p('presets.intro')}${table([t('handout.presets.colPack', lang), t('handout.presets.colPresets', lang)], presets)}<p style="${STYLE.p}">${h('presets.recipes')} ${link(RECIPES_URL, t('handout.presets.recipesLink', lang))}</p>`)}
     ${section('triggers', `${p('triggers.intro')}${list(raw('triggers.points'))}`)}
     ${section('nullAreas', list(raw('nullAreas.points')))}
     ${section('commands', `${p('commands.intro')}${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
@@ -15152,7 +15364,7 @@ const PageFXMod = (() => {
     ${section('api', `${p('api.intro')}${table([t('handout.api.colFunction', lang), t('handout.api.colDesc', lang)], api)}`)}
     ${section('upgrading', `${list(raw('upgrading.points'))}${table([t('handout.upgrading.colV1', lang), t('handout.upgrading.colV2', lang)], v1)}`)}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `${p('languages.body')}${table([t('handout.languages.colLanguage', lang), t('handout.languages.colNative', lang), t('handout.languages.colCode', lang)], locales)}`)}
+    ${section('languages', `${p('languages.body')}${p('languages.switch')}${table(languageHeadings, locales)}`)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.marketplace, t('handout.credits.marketplace', lang))}</p>
@@ -15181,10 +15393,7 @@ const PageFXMod = (() => {
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${DECK_TITLE} • v${SCRIPT_VERSION}</p>
-    </div>
+    ${handoutHeader(`✦ ${SCRIPT_NAME} ✦`, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
     ${group('deck.menuTitle', 'deck.menuDesc', [btn('menu', ''), btn('status', 'status', true), btn('settings', 'settings', true), btn('help', 'help', true)])}
     ${group('deck.newTitle', 'deck.newDesc', [btn('create', 'create --edit'), btn('presets', 'presets'), btn('createNull', 'null create'), btn('removeNull', 'null remove', true)])}
     ${group('deck.selectedTitle', 'deck.selectedDesc', [btn('edit', 'edit'), btn('fire', 'fire'), btn('turnOn', 'on', true), btn('turnOff', 'off', true), btn('pause', 'pause', true), btn('resume', 'resume', true)])}
@@ -15929,6 +16138,14 @@ const PageFXMod = (() => {
         )}`
       ),
       `<div style="${SMALL_STYLE}">${escapeHtml(t('settings.maxSpawnsHint', lang))}</div>`,
+      buildRow(
+        t('settings.showReadyMessage.label', lang),
+        `${escapeHtml(onOff(s.showReadyMessage))} ${buildSecondaryButton(
+          s.showReadyMessage ? t('buttons.turnOff', lang) : t('buttons.turnOn', lang),
+          `${COMMAND} set showReadyMessage ${s.showReadyMessage ? 'off' : 'on'} ${back}`
+        )}`
+      ),
+      `<div style="${SMALL_STYLE}">${escapeHtml(t('settings.showReadyMessage.desc', lang))}</div>`,
       buttonRow([buildSecondaryButton(t('buttons.menu', lang), `${COMMAND} menu`)]),
     ];
     whisper(playerId, t('titles.settings', lang), lines);
@@ -16507,7 +16724,7 @@ const PageFXMod = (() => {
    * @returns {void}
    */
   function notify(playerId, text) {
-    whisper(playerId, SCRIPT_NAME, `<div>${escapeHtml(text)}</div>`);
+    whisperLine(playerId, escapeHtml(text));
   }
 
   /**
@@ -17189,10 +17406,11 @@ const PageFXMod = (() => {
       gmpagepreview: 'gmPagePreview',
       intensity: 'intensity',
       maxspawnspersecond: 'maxSpawnsPerSecond',
+      showreadymessage: 'showReadyMessage',
     };
     const key = keys[toText(ctx.args[0]).toLowerCase()];
     const raw = ctx.args.slice(1).join(' ');
-    const value = key === 'gmPagePreview' ? parseBoolean(raw) : raw;
+    const value = BOOLEAN_SETTINGS.includes(key) ? parseBoolean(raw) : raw;
     if (!key || value === null || !setSetting(key, value)) {
       whisperError(
         ctx.playerId,
@@ -17431,6 +17649,98 @@ const PageFXMod = (() => {
     }
   }
 
+  // The welcome card (first install) and the ready card (each sandbox start,
+  // when the GM turns on "Show the ready message at load"). House pattern for
+  // every Mod: off by default; Menu, Help, Settings and Hide-at-load buttons.
+
+  /**
+   * Builds the Help button: it opens the Help handout, or runs `help` when the
+   * handout is missing.
+   *
+   * @param {string} lang Locale.
+   * @returns {string} Button HTML.
+   */
+  function helpButton(lang) {
+    const handout = findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME })[0];
+    const target = handout ? `http://journal.roll20.net/handout/${handout.id}` : `${COMMAND} help`;
+    return buildSecondaryButton(t('buttons.help', lang), target);
+  }
+
+  /**
+   * Builds the ready card's body.
+   *
+   * @param {string} lang Locale.
+   * @returns {string[]} HTML lines.
+   */
+  function buildReadyBody(lang) {
+    return [
+      `<div>${escapeHtml(t('ready.body', lang, { version: SCRIPT_VERSION }))}</div>`,
+      buildButtonGrid(
+        [
+          buildButton(t('buttons.menu', lang), COMMAND),
+          helpButton(lang),
+          buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} settings`),
+          buildSecondaryButton(t('buttons.hideReady', lang), `${COMMAND} set showReadyMessage off`),
+        ],
+        2
+      ),
+    ];
+  }
+
+  /**
+   * Builds the welcome card's body, shown once on the first install.
+   *
+   * @param {string} lang Locale.
+   * @param {string|null} adopted Note about version 1 tokens taken over, or null.
+   * @returns {string[]} HTML lines.
+   */
+  function buildWelcomeBody(lang, adopted) {
+    return [
+      `<div>${escapeHtml(t('welcome.body', lang, { version: SCRIPT_VERSION }))}</div>`,
+      adopted ? `<div style="margin-top:3px">${escapeHtml(adopted)}</div>` : '',
+      buildButtonGrid(
+        [
+          buildButton(t('buttons.menu', lang), COMMAND),
+          buildButton(t('buttons.presets', lang), `${COMMAND} presets`),
+          helpButton(lang),
+          buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} settings`),
+        ],
+        2
+      ),
+      buildNote(t('ready.hint', lang, { setting: t('settings.showReadyMessage.label', lang) })),
+    ];
+  }
+
+  /**
+   * Greets the GM at sandbox start: the welcome card once, then the ready card
+   * only when the setting is on. Version 1 tokens taken over are always told.
+   *
+   * @param {string|null} adopted Note about version 1 tokens taken over, or null.
+   * @returns {'welcome'|'ready'|'adopted'|''} What was sent.
+   */
+  function sendStartMessage(adopted) {
+    const s = getState();
+    const lang = getLang();
+    if (!s.notices.installed) {
+      s.notices.installed = true;
+      whisper(null, SCRIPT_NAME, buildWelcomeBody(lang, adopted));
+      return 'welcome';
+    }
+    if (getSettings().showReadyMessage) {
+      const body = buildReadyBody(lang);
+      if (adopted) {
+        body.splice(1, 0, `<div style="margin-top:3px">${escapeHtml(adopted)}</div>`);
+      }
+      whisper(null, SCRIPT_NAME, body);
+      return 'ready';
+    }
+    if (adopted) {
+      whisper(null, SCRIPT_NAME, [`<div>${escapeHtml(adopted)}</div>`]);
+      return 'adopted';
+    }
+    return '';
+  }
+
   let ready = false;
   const warned = new Set();
 
@@ -17471,10 +17781,9 @@ const PageFXMod = (() => {
         warned.add(`rate:${pageId}`);
         const lang = getLang();
         const page = getObj('page', pageId)?.get('name') || pageId;
-        whisper(
+        whisperWarning(
           null,
-          SCRIPT_NAME,
-          `<div>${escapeHtml(t('messages.throttled', lang, { page, max: getSettings().maxSpawnsPerSecond }))}</div>`
+          t('messages.throttled', lang, { page, max: getSettings().maxSpawnsPerSecond })
         );
       },
       problem(effectId, problem) {
@@ -17486,11 +17795,7 @@ const PageFXMod = (() => {
         const lang = getLang();
         const name = getEffect(effectId)?.name || effectId;
         const reason = t(problem.error, lang, problem.vars || {});
-        whisper(
-          null,
-          SCRIPT_NAME,
-          `<div>${escapeHtml(t('messages.problem', lang, { name, reason }))}</div>`
-        );
+        whisperWarning(null, t('messages.problem', lang, { name, reason }));
       },
     });
   }
@@ -17723,18 +18028,12 @@ const PageFXMod = (() => {
 
     log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
 
-    const lang = getLang();
-    const lines = [`<div><strong>${escapeHtml(t('titles.ready', lang))}</strong></div>`];
+    let adopted = null;
     if (fresh && (counts.effects > 0 || counts.nulls > 0)) {
-      lines.push(
-        `<div style="margin-top:3px">${escapeHtml(t('messages.adopted', lang, counts))}</div>`
-      );
+      adopted = t('messages.adopted', getLang(), counts);
       s.notices.adoptedV1 = true;
     }
-    lines.push(
-      `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('messages.readyHint', lang))}</div>`
-    );
-    whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
+    sendStartMessage(adopted);
   }
 
   /**

@@ -5,9 +5,10 @@
 // Layer commands act on layer 1 unless --layer says otherwise. Menu buttons
 // add --edit, --menu, --settings or --status to show their card again.
 
-import { buildDivider, whisper, whisperError } from './chat.js';
+import { buildDivider, whisper, whisperError, whisperLine } from './chat.js';
 import {
   API_PLAYER_ID,
+  BOOLEAN_SETTINGS,
   COMMAND,
   COMMAND_ALIASES,
   HANDOUT_DECK_NAME,
@@ -161,7 +162,7 @@ function requireTokens(ctx) {
  * @returns {void}
  */
 function notify(playerId, text) {
-  whisper(playerId, SCRIPT_NAME, `<div>${escapeHtml(text)}</div>`);
+  whisperLine(playerId, escapeHtml(text));
 }
 
 /**
@@ -843,10 +844,11 @@ function handleSet(ctx) {
     gmpagepreview: 'gmPagePreview',
     intensity: 'intensity',
     maxspawnspersecond: 'maxSpawnsPerSecond',
+    showreadymessage: 'showReadyMessage',
   };
   const key = keys[toText(ctx.args[0]).toLowerCase()];
   const raw = ctx.args.slice(1).join(' ');
-  const value = key === 'gmPagePreview' ? parseBoolean(raw) : raw;
+  const value = BOOLEAN_SETTINGS.includes(key) ? parseBoolean(raw) : raw;
   if (!key || value === null || !setSetting(key, value)) {
     whisperError(
       ctx.playerId,

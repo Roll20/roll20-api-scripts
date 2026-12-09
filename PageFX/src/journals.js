@@ -7,8 +7,8 @@ import {
   AUTHOR_LINKS,
   COLOR_ACCENT,
   COLOR_BORDER,
-  COLOR_BUTTON2_BG,
-  COLOR_BUTTON2_BORDER,
+  COLOR_BUTTON_ALT_BG,
+  COLOR_BUTTON_ALT_BORDER,
   COLOR_BUTTON_BG,
   COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
@@ -24,6 +24,8 @@ import {
   HANDOUT_HELP_NAME,
   HANDOUT_ICON,
   HANDOUT_ICON_PATH,
+  HOWTO_VIDEO_URL,
+  RECIPES_URL,
   SCRIPT_NAME,
   SCRIPT_VERSION,
 } from './constants.js';
@@ -80,7 +82,7 @@ const STYLE = {
   link: `color:${COLOR_ACCENT};`,
   footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
   btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-  btnDark: `background:${COLOR_BUTTON2_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON2_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+  btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
   section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
   desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
 };
@@ -123,6 +125,33 @@ function list(items, ordered = false) {
  */
 function link(url, label) {
   return `<a href="${escapeHtml(url)}" style="${STYLE.link}">${escapeHtml(label)}</a>`;
+}
+
+/**
+ * Builds a handout's header: the title and a line of small print under it.
+ * The Mod's icon is the handout's journal avatar, which Roll20 shows above
+ * the notes and in the Journal list, so the header does not repeat it.
+ *
+ * @param {string} title Title text (escaped here).
+ * @param {string} subtitle Small print (escaped here).
+ * @returns {string} HTML.
+ */
+export function handoutHeader(title, subtitle) {
+  return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+}
+
+/**
+ * Builds a Languages-table code cell: a button that switches PageFX to that
+ * language, highlighted for the language in use.
+ *
+ * @param {object} locale Locale metadata.
+ * @param {string} current Locale in use.
+ * @returns {string} HTML.
+ */
+export function buildLocaleButton(locale, current) {
+  const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+  const command = `${COMMAND} set language ${locale.code}`;
+  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
 }
 
 /**
@@ -169,6 +198,7 @@ export function buildHelpHtml(locale) {
     ['activateEffect(token) / deactivateEffect(token) / toggleEffect(token)', 'activate'],
     ['start(token) / stop(token) / pause(token) / resume(token)', 'start'],
     ['setIntensity(token, n)', 'setIntensity'],
+    ['setTarget(token, target, layer)', 'setTarget'],
     ['fire(token, count)', 'fire'],
     ['create(token, options) / remove(token)', 'create'],
     ['getEffect(token) / listEffects(pageId) / isRunning(token)', 'getEffect'],
@@ -176,22 +206,25 @@ export function buildHelpHtml(locale) {
     ['checkToken(token)', 'checkToken'],
   ].map(([fn, key]) => [code(`PageFX.${fn}`), escapeHtml(t(`handout.api.rows.${key}`, lang))]);
   const locales = LOCALE_DEFINITIONS.map((locale) => [
+    buildLocaleButton(locale, lang),
     escapeHtml(locale.name),
     escapeHtml(locale.nativeName || locale.name),
-    `${buildLocaleFlag(locale)}${code(locale.code)}`,
   ]);
+  const languageHeadings = [
+    t('handout.languages.colCode', lang),
+    t('handout.languages.colLanguage', lang),
+    t('handout.languages.colNative', lang),
+  ];
   const { original, maintainer } = AUTHOR_LINKS;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
-    </div>
-    ${section('overview', `${p('overview.body')}<p style="${STYLE.p}">${link(DEMO_GIF_URL, t('handout.overview.demo', lang))}</p>`)}
+    ${handoutHeader(`✦ ${SCRIPT_NAME} ✦`, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
+    ${section('overview', `${p('overview.body')}<p style="${STYLE.p}">${link(HOWTO_VIDEO_URL, t('handout.overview.video', lang))} • ${link(DEMO_GIF_URL, t('handout.overview.demo', lang))}</p>`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
     ${section('effects', list(raw('effects.points')))}
+    ${section('aiming', list(raw('aiming.points')))}
     ${section('pages', list(raw('pages.points')))}
-    ${section('presets', `${p('presets.intro')}${table([t('handout.presets.colPack', lang), t('handout.presets.colPresets', lang)], presets)}`)}
+    ${section('presets', `${p('presets.intro')}${table([t('handout.presets.colPack', lang), t('handout.presets.colPresets', lang)], presets)}<p style="${STYLE.p}">${h('presets.recipes')} ${link(RECIPES_URL, t('handout.presets.recipesLink', lang))}</p>`)}
     ${section('triggers', `${p('triggers.intro')}${list(raw('triggers.points'))}`)}
     ${section('nullAreas', list(raw('nullAreas.points')))}
     ${section('commands', `${p('commands.intro')}${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
@@ -199,7 +232,7 @@ export function buildHelpHtml(locale) {
     ${section('api', `${p('api.intro')}${table([t('handout.api.colFunction', lang), t('handout.api.colDesc', lang)], api)}`)}
     ${section('upgrading', `${list(raw('upgrading.points'))}${table([t('handout.upgrading.colV1', lang), t('handout.upgrading.colV2', lang)], v1)}`)}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `${p('languages.body')}${table([t('handout.languages.colLanguage', lang), t('handout.languages.colNative', lang), t('handout.languages.colCode', lang)], locales)}`)}
+    ${section('languages', `${p('languages.body')}${p('languages.switch')}${table(languageHeadings, locales)}`)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.marketplace, t('handout.credits.marketplace', lang))}</p>
@@ -228,10 +261,7 @@ export function buildDeckHtml(locale) {
     `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    <div style="${STYLE.header}">
-      <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
-      <p style="${STYLE.subtitle}">${DECK_TITLE} • v${SCRIPT_VERSION}</p>
-    </div>
+    ${handoutHeader(`✦ ${SCRIPT_NAME} ✦`, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
     ${group('deck.menuTitle', 'deck.menuDesc', [btn('menu', ''), btn('status', 'status', true), btn('settings', 'settings', true), btn('help', 'help', true)])}
     ${group('deck.newTitle', 'deck.newDesc', [btn('create', 'create --edit'), btn('presets', 'presets'), btn('createNull', 'null create'), btn('removeNull', 'null remove', true)])}
     ${group('deck.selectedTitle', 'deck.selectedDesc', [btn('edit', 'edit'), btn('fire', 'fire'), btn('turnOn', 'on', true), btn('turnOff', 'off', true), btn('pause', 'pause', true), btn('resume', 'resume', true)])}

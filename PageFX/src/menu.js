@@ -722,6 +722,14 @@ export function showSettings(playerId) {
       )}`
     ),
     `<div style="${SMALL_STYLE}">${escapeHtml(t('settings.maxSpawnsHint', lang))}</div>`,
+    buildRow(
+      t('settings.showReadyMessage.label', lang),
+      `${escapeHtml(onOff(s.showReadyMessage))} ${buildSecondaryButton(
+        s.showReadyMessage ? t('buttons.turnOff', lang) : t('buttons.turnOn', lang),
+        `${COMMAND} set showReadyMessage ${s.showReadyMessage ? 'off' : 'on'} ${back}`
+      )}`
+    ),
+    `<div style="${SMALL_STYLE}">${escapeHtml(t('settings.showReadyMessage.desc', lang))}</div>`,
     buttonRow([buildSecondaryButton(t('buttons.menu', lang), `${COMMAND} menu`)]),
   ];
   whisper(playerId, t('titles.settings', lang), lines);

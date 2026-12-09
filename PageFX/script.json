@@ -39,6 +39,14 @@
       ],
       "default": "en-US",
       "description": "Language code for GM messages, menus and handouts. Run !pagefx set language to see all supported codes."
+    },
+    {
+      "name": "showReadyMessage",
+      "displayname": "Show the ready message at load",
+      "type": "checkbox",
+      "value": "true",
+      "checked": "",
+      "description": "Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts."
     }
   ],
   "dependencies": [],

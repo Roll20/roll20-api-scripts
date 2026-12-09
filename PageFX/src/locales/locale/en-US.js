@@ -8,6 +8,13 @@ export default {
     help: 'PageFX Commands',
     effect: 'Effect: {name}',
   },
+  welcome: {
+    body: 'PageFX {version} is installed. Select a token on the map and press Presets to fill its area with rain, embers, fireflies and more, or open the menu.',
+  },
+  ready: {
+    body: 'PageFX {version} is ready.',
+    hint: 'To see a ready message each time the sandbox starts, turn on "{setting}" in Settings.',
+  },
   messages: {
     readyHint: 'Type !pagefx to open the menu.',
     adopted:
@@ -140,6 +147,7 @@ export default {
     onLeave: 'Token leaves',
     menu: 'Menu',
     change: 'Change',
+    hideReady: 'Hide at load',
   },
   prompts: {
     type: 'Effect type',
@@ -172,6 +180,10 @@ export default {
       'When on, effects also run on the page each GM is looking at, even with no players there.',
     maxSpawnsHint:
       'Effects are thinned on a page that asks for more. Roll20 stays smooth up to about 60.',
+    showReadyMessage: {
+      label: 'Show the ready message at load',
+      desc: 'When on, PageFX whispers a ready card with Menu, Help and Settings buttons each time the sandbox starts.',
+    },
   },
   status: {
     livePages: 'Live pages',
@@ -221,7 +233,7 @@ export default {
     delete: 'Take the effect off the selected tokens. The tokens stay on the map.',
     status: 'List every effect, its page, and whether it is running.',
     settings: 'Show the settings.',
-    set: 'Change a setting: language, gmPagePreview, intensity or maxSpawnsPerSecond.',
+    set: 'Change a setting: language, gmPagePreview, intensity, maxSpawnsPerSecond or showReadyMessage.',
     rescan:
       'Take over new tokens named PageFX or NullFX, and forget effects whose tokens were deleted.',
     journal: 'Rebuild the Help and Command Deck handouts.',
@@ -250,6 +262,7 @@ export default {
       heading: 'Overview',
       body: 'PageFX fills an area of the map with effects that keep going: rain, snow, embers, steam, fireflies and more. A token marks each effect’s place, and its Aura 1 is the area. Effects run on every page that has players on it, including pages where a split party has been sent, and stop when the players leave. Everything is set from chat menus, and triggers can start or stop effects as combat rounds pass or as tokens move.',
       demo: 'Watch a short demo (from version 1)',
+      video: 'Watch the how-to video',
     },
     quickStart: {
       heading: 'Quick Start',
@@ -273,6 +286,14 @@ export default {
         'Jumpgate draws custom FX definitions in white unless they are saved as custom FX, so PageFX saves its own as custom FX named “PageFX: …”. They are removed when no effect uses them. Leave them in place.',
       ],
     },
+    aiming: {
+      heading: 'Aiming and Anchors',
+      points: [
+        'A beam-like layer can be aimed instead of given a direction: at a token, anywhere in a token’s Aura 1, at the nearest player token, or at the token that set off one of the effect’s triggers. Use the Aim at a token and Aim buttons on the effect’s card, or !pagefx target. When the target is not on the page, the layer uses its direction.',
+        'Particle effects cannot be aimed: Roll20 takes a few seconds to send a changed custom FX to the players.',
+        'Press New effect with nothing selected to put a reticle token on the GM layer in the middle of your page, ready to move where the effect should be. Reticle image gives effect tokens you already have the same look.',
+      ],
+    },
     pages: {
       heading: 'Which Pages Run',
       points: [
@@ -288,6 +309,9 @@ export default {
         'A preset gives an effect a set of ready-made layers. Changing a layer afterwards makes the effect your own. Other Mods can add presets with PageFX.registerPreset.',
       colPack: 'Pack',
       colPresets: 'Presets (name and ID)',
+      recipes:
+        'More ready-made effects, by setting (fantasy, science fiction, horror and modern), are in the recipes folder:',
+      recipesLink: 'PageFX recipes on GitHub',
     },
     triggers: {
       heading: 'Triggers',
@@ -326,6 +350,8 @@ export default {
         gmPagePreview: 'Also run effects on the page each GM is looking at (off by default).',
         intensity: 'Multiplies how often every effect spawns (1 by default).',
         maxSpawnsPerSecond: 'The most spawns on one page each second, 1 to 60 (30 by default).',
+        showReadyMessage:
+          'Whisper a ready card with Menu, Help and Settings buttons at each sandbox start (off by default).',
       },
     },
     api: {
@@ -340,6 +366,8 @@ export default {
         activate: 'Turn one effect on, off, or the other way (version 1).',
         start: 'Turn one effect on or off, or pause and resume it.',
         setIntensity: 'Change one effect’s intensity.',
+        setTarget:
+          'Aim a beam-like layer: "nearest", "trigger", {token: id}, {area: id}, or null for its direction. create() takes a target option too.',
         fire: 'Spawn one effect now.',
         create:
           'Make a token an effect, with options name, fx, interval, direction and intensity; or take it off.',
@@ -375,6 +403,7 @@ export default {
       colLanguage: 'Language',
       colNative: 'Native name',
       colCode: 'Code',
+      switch: 'Click a code to switch to that language.',
     },
     credits: {
       heading: 'Credits',

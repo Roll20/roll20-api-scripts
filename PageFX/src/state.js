@@ -14,13 +14,23 @@ import {
   SCHEMA_VERSION,
   SCRIPT_VERSION,
   STATE_KEY,
+  BOOLEAN_SETTINGS,
   TARGET_TYPES_WITH_TOKEN,
   TARGET_TYPES_WITHOUT_TOKEN,
   V1_DISABLE_MARKER,
 } from './constants.js';
 import { describeFx, parseFxSpec } from './fx.js';
 import { getLocale } from './i18n.js';
-import { clamp, decodeNotes, hasMarker, isRecord, toNumber, toText, truncate } from './utils.js';
+import {
+  clamp,
+  decodeNotes,
+  hasMarker,
+  isRecord,
+  parseBoolean,
+  toNumber,
+  toText,
+  truncate,
+} from './utils.js';
 
 /**
  * @typedef {object} Layer
@@ -365,11 +375,11 @@ export function setSetting(key, value) {
     s.language = getLocale(value);
     return true;
   }
-  if (key === 'gmPagePreview') {
+  if (BOOLEAN_SETTINGS.includes(key)) {
     if (typeof value !== 'boolean') {
       return false;
     }
-    s.gmPagePreview = value;
+    s[key] = value;
     return true;
   }
   if (key === 'intensity') {
@@ -391,6 +401,24 @@ export function setSetting(key, value) {
   return false;
 }
 
+// Settings the One-Click page can set.
+const USEROPTION_KEYS = ['language', 'showReadyMessage'];
+
+/**
+ * Reads a One-Click option. Roll20 sends a ticked checkbox as its value
+ * ("true") and an unticked one as an empty string, which means off.
+ *
+ * @param {string} key Setting name.
+ * @param {*} raw Option value.
+ * @returns {*} Value for setSetting.
+ */
+export function useroptionValue(key, raw) {
+  if (!BOOLEAN_SETTINGS.includes(key)) {
+    return raw;
+  }
+  return raw === '' || raw === undefined || raw === null ? false : parseBoolean(raw);
+}
+
 /**
  * Applies the One-Click useroptions when the GM has changed them.
  *
@@ -409,9 +437,9 @@ export function applyGlobalConfig() {
   // useroptions only change when the GM edits them, so remember what was last
   // applied; otherwise chat changes would be overwritten on every restart.
   const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
-  for (const key of ['language']) {
+  for (const key of USEROPTION_KEYS) {
     if (key in options && options[key] !== applied[key]) {
-      setSetting(key, options[key]);
+      setSetting(key, useroptionValue(key, options[key]));
       applied[key] = options[key];
     }
   }

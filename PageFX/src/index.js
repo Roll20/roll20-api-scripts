@@ -1,4 +1,4 @@
-import { whisper } from './chat.js';
+import { whisperWarning } from './chat.js';
 import { handleInput } from './commands.js';
 import {
   LIVE_PAGE_CHECK_MS,
@@ -28,6 +28,7 @@ import {
 } from './triggers.js';
 import { t } from './i18n.js';
 import { installHandouts } from './journals.js';
+import { sendStartMessage } from './ready.js';
 import {
   fireOnce,
   getProblems,
@@ -51,7 +52,6 @@ import {
   getState,
   initialiseState,
 } from './state.js';
-import { escapeHtml } from './utils.js';
 
 let ready = false;
 const warned = new Set();
@@ -93,10 +93,9 @@ function installSchedulerHooks() {
       warned.add(`rate:${pageId}`);
       const lang = getLang();
       const page = getObj('page', pageId)?.get('name') || pageId;
-      whisper(
+      whisperWarning(
         null,
-        SCRIPT_NAME,
-        `<div>${escapeHtml(t('messages.throttled', lang, { page, max: getSettings().maxSpawnsPerSecond }))}</div>`
+        t('messages.throttled', lang, { page, max: getSettings().maxSpawnsPerSecond })
       );
     },
     problem(effectId, problem) {
@@ -108,11 +107,7 @@ function installSchedulerHooks() {
       const lang = getLang();
       const name = getEffect(effectId)?.name || effectId;
       const reason = t(problem.error, lang, problem.vars || {});
-      whisper(
-        null,
-        SCRIPT_NAME,
-        `<div>${escapeHtml(t('messages.problem', lang, { name, reason }))}</div>`
-      );
+      whisperWarning(null, t('messages.problem', lang, { name, reason }));
     },
   });
 }
@@ -345,18 +340,12 @@ function checkInstall() {
 
   log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
 
-  const lang = getLang();
-  const lines = [`<div><strong>${escapeHtml(t('titles.ready', lang))}</strong></div>`];
+  let adopted = null;
   if (fresh && (counts.effects > 0 || counts.nulls > 0)) {
-    lines.push(
-      `<div style="margin-top:3px">${escapeHtml(t('messages.adopted', lang, counts))}</div>`
-    );
+    adopted = t('messages.adopted', getLang(), counts);
     s.notices.adoptedV1 = true;
   }
-  lines.push(
-    `<div style="font-size:0.85em;margin-top:3px">${escapeHtml(t('messages.readyHint', lang))}</div>`
-  );
-  whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
+  sendStartMessage(adopted);
 }
 
 /**
