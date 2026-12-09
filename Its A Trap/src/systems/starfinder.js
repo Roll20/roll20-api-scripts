@@ -3,7 +3,13 @@
 // The theme's own code is kept as it was; It's a Trap! runs it when the GM
 // chooses this theme (see registry.js), with its own `on` and API.
 
-import { D20TrapTheme, reportD20, reportPlain, TrapTheme } from '../themes.js';
+import {
+  D20TrapTheme,
+  htmlClassicD20Activation,
+  reportD20,
+  reportPlain,
+  TrapTheme,
+} from '../themes.js';
 import { TrapEffect } from '../trapEffect.js';
 
 /* global CharSheetUtils, HtmlBuilder */
@@ -21,6 +27,9 @@ function getState() {
     };
   return state.itsatrapthemestarfinder;
 }
+
+// Attack types named as they are in the message; any other is against KAC.
+const STARFINDER_DEFENCES = new Set(['ACM', 'EAC', 'starship AC', 'starship TL']);
 
 /**
  * Installs the theme.
@@ -533,86 +542,10 @@ export default function install({ on, ItsATrap, globalconfig }) {
        * @return {HtmlBuilder}
        */
       static htmlTrapActivation(effectResults) {
-        let content = new HtmlBuilder('div');
-
-        // Add the flavor message.
-        content.append('.paddedRow trapMessage', effectResults.message);
-
-        if (effectResults.character) {
-          var row = content.append('.paddedRow');
-          row.append('span.bold', 'Target:');
-          row.append('span', effectResults.character.get('name'));
-
-          // Add the attack roll message.
-          if (effectResults.attack) {
-            let rollResult = D20TrapTheme.htmlRollResult(
-              effectResults.roll,
-              '1d20 + ' + effectResults.attack
-            );
-            let row = content.append('.paddedRow');
-
-            if (effectResults.attackVs === 'ACM') {
-              row.append('span.bold', 'Maneuver roll:');
-              row.append('span', rollResult);
-              row.append('span', ' vs ACM ' + effectResults.ac);
-            } else if (effectResults.attackVs === 'EAC') {
-              row.append('span.bold', 'Attack roll:');
-              row.append('span', rollResult);
-              row.append('span', ' vs EAC ' + effectResults.ac);
-            } else if (effectResults.attackVs === 'starship AC') {
-              row.append('span.bold', 'Attack roll:');
-              row.append('span', rollResult);
-              row.append('span', ' vs starship AC ' + effectResults.ac);
-            } else if (effectResults.attackVs === 'starship TL') {
-              row.append('span.bold', 'Attack roll:');
-              row.append('span', rollResult);
-              row.append('span', ' vs starship TL ' + effectResults.ac);
-            } else {
-              row.append('span.bold', 'Attack roll:');
-              row.append('span', rollResult);
-              row.append('span', ' vs KAC ' + effectResults.ac);
-            }
-          }
-
-          // Add the saving throw message.
-          if (effectResults.save) {
-            let rollResult = D20TrapTheme.htmlRollResult(
-              effectResults.roll,
-              '1d20 + ' + effectResults.saveBonus
-            );
-            let saveMsg = new HtmlBuilder(
-              effectResults.hideSave ? '.paddedRow gmRow' : '.paddedRow'
-            );
-            saveMsg.append('span.bold', effectResults.save.toUpperCase() + ' save:');
-            saveMsg.append('span', rollResult);
-            saveMsg.append('span', ' vs DC ' + effectResults.saveDC);
-
-            // If the save result is a secret, whisper it to the GM.
-            if (effectResults.hideSave)
-              sendChat('Admiral Ackbar', '/w gm ' + saveMsg.toString(TrapTheme.css));
-            else content.append(saveMsg);
-          }
-
-          // Add the hit/miss message.
-          if (effectResults.trapHit) {
-            let row = content.append('.paddedRow');
-            row.append('span.hit', 'HIT! ');
-            if (effectResults.damage)
-              row.append('span', 'Damage: [[' + effectResults.damage + ']]');
-            else
-              row.append(
-                'span',
-                'You fall prey to the ' + (effectResults.type || 'trap') + "'s effects!"
-              );
-          } else {
-            let row = content.append('.paddedRow');
-            row.append('span.miss', 'MISS! ');
-            if (effectResults.damage && effectResults.missHalf)
-              row.append('span', 'Half damage: [[floor((' + effectResults.damage + ')/2)]].');
-          }
-        }
-
-        return TrapTheme.htmlTable(content, '#a22', effectResults);
+        return htmlClassicD20Activation(effectResults, (r) => ({
+          label: r.attackVs === 'ACM' ? 'Maneuver roll:' : 'Attack roll:',
+          text: ` vs ${STARFINDER_DEFENCES.has(r.attackVs) ? r.attackVs : 'KAC'} ${r.ac}`,
+        }));
       }
 
       /**

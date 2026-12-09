@@ -3,7 +3,13 @@
 // The theme's own code is kept as it was; It's a Trap! runs it when the GM
 // chooses this theme (see registry.js), with its own `on` and API.
 
-import { D20TrapTheme, reportD20, reportPlain, TrapTheme } from '../themes.js';
+import {
+  D20TrapTheme,
+  htmlClassicD20Activation,
+  reportD20,
+  reportPlain,
+  TrapTheme,
+} from '../themes.js';
 import { TrapEffect } from '../trapEffect.js';
 
 /* global CharSheetUtils, HtmlBuilder */
@@ -439,74 +445,10 @@ export default function install({ on, ItsATrap, globalconfig }) {
        * @return {HtmlBuilder}
        */
       static htmlTrapActivation(effectResults) {
-        let content = new HtmlBuilder('div');
-
-        // Add the flavor message.
-        content.append('.paddedRow trapMessage', effectResults.message);
-
-        if (effectResults.character) {
-          var row = content.append('.paddedRow');
-          row.append('span.bold', 'Target:');
-          row.append('span', effectResults.character.get('name'));
-
-          // Add the attack roll message.
-          if (effectResults.attack) {
-            let rollResult = D20TrapTheme.htmlRollResult(
-              effectResults.roll,
-              '1d20 + ' + effectResults.attack
-            );
-            let row = content.append('.paddedRow');
-
-            if (effectResults.attackVs === 'touch AC') {
-              row.append('span.bold', 'Attack roll:');
-              row.append('span', rollResult);
-              row.append('span', ' vs Touch AC ' + effectResults.ac);
-            } else {
-              row.append('span.bold', 'Attack roll:');
-              row.append('span', rollResult);
-              row.append('span', ' vs AC ' + effectResults.ac);
-            }
-          }
-
-          // Add the saving throw message.
-          if (effectResults.save) {
-            let rollResult = D20TrapTheme.htmlRollResult(
-              effectResults.roll,
-              '1d20 + ' + effectResults.saveBonus
-            );
-            let saveMsg = new HtmlBuilder(
-              effectResults.hideSave ? '.paddedRow gmRow' : '.paddedRow'
-            );
-            saveMsg.append('span.bold', effectResults.save.toUpperCase() + ' save:');
-            saveMsg.append('span', rollResult);
-            saveMsg.append('span', ' vs DC ' + effectResults.saveDC);
-
-            // If the save result is a secret, whisper it to the GM.
-            if (effectResults.hideSave)
-              sendChat('Admiral Ackbar', '/w gm ' + saveMsg.toString(TrapTheme.css));
-            else content.append(saveMsg);
-          }
-
-          // Add the hit/miss message.
-          if (effectResults.trapHit) {
-            let row = content.append('.paddedRow');
-            row.append('span.hit', 'HIT! ');
-            if (effectResults.damage)
-              row.append('span', 'Damage: [[' + effectResults.damage + ']]');
-            else
-              row.append(
-                'span',
-                'You fall prey to the ' + (effectResults.type || 'trap') + "'s effects!"
-              );
-          } else {
-            let row = content.append('.paddedRow');
-            row.append('span.miss', 'MISS! ');
-            if (effectResults.damage && effectResults.missHalf)
-              row.append('span', 'Half damage: [[floor((' + effectResults.damage + ')/2)]].');
-          }
-        }
-
-        return TrapTheme.htmlTable(content, '#a22', effectResults);
+        return htmlClassicD20Activation(effectResults, (r) => ({
+          label: 'Attack roll:',
+          text: r.attackVs === 'touch AC' ? ` vs Touch AC ${r.ac}` : ` vs AC ${r.ac}`,
+        }));
       }
 
       /**

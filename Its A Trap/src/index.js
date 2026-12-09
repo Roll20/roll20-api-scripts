@@ -101,9 +101,7 @@ function missingDependencies() {
     ['Vector Math', 'VecMath'],
     ['HTML Builder', 'HtmlBuilder'],
   ];
-  return needed
-    .filter(([, name]) => typeof globalThis[name] === 'undefined')
-    .map(([label]) => label);
+  return needed.filter(([, name]) => globalThis[name] === undefined).map(([label]) => label);
 }
 
 /**

@@ -158,7 +158,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
     savePassed: 'if the last save was made',
   };
   // Words in dice expressions that are not damage types.
-  const DICE_WORDS = ['floor', 'ceil', 'round', 'abs'];
+  const DICE_WORDS = new Set(['floor', 'ceil', 'round', 'abs']);
 
   /**
    * Splits a damage text into dice and damage types: "2d6 acid + 1d6
@@ -179,15 +179,17 @@ export default function install({ on, ItsATrap, globalconfig }) {
       if (!p) {
         continue;
       }
-      const m = /^(.*?)(?:\s+([a-z][a-z-]*))?$/i.exec(p);
+      // The last word, after a space, is the damage type ("2d6 acid").
+      const words = p.split(/\s+/);
+      const last = words.at(-1);
       let dice = p;
       let type = null;
-      if (m && m[2] && !DICE_WORDS.includes(m[2].toLowerCase())) {
-        dice = m[1].trim();
-        type = m[2].toLowerCase();
+      if (words.length > 1 && /^[a-z][a-z-]*$/i.test(last) && !DICE_WORDS.has(last.toLowerCase())) {
+        dice = p.slice(0, p.length - last.length).trim();
+        type = last.toLowerCase();
       }
       const check =
-        typeof ItsATrap !== 'undefined' && typeof ItsATrap.checkDice === 'function'
+        typeof ItsATrap?.checkDice === 'function'
           ? ItsATrap.checkDice(dice)
           : { ok: /^[\dd+\-*/() ]+$/i.test(dice) };
       if (!check.ok) {

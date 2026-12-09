@@ -30,10 +30,10 @@ export function companionStatus() {
     taskAutomation: typeof g.TaskAutomation?.start === 'function',
     conditionTracker: typeof conditionApply() === 'function',
     conditionTrackerNoApi:
-      typeof g.ConditionTracker !== 'undefined' && typeof conditionApply() !== 'function',
-    locksmith: typeof g.Locksmith !== 'undefined',
-    tokenMod: typeof g.TokenMod !== 'undefined',
-    scriptCards: typeof g.ScriptCards !== 'undefined',
+      g.ConditionTracker !== undefined && typeof conditionApply() !== 'function',
+    locksmith: g.Locksmith !== undefined,
+    tokenMod: g.TokenMod !== undefined,
+    scriptCards: g.ScriptCards !== undefined,
   };
 }
 

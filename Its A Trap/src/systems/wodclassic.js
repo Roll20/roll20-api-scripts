@@ -46,9 +46,9 @@ export default function install({ on, ItsATrap, globalconfig }) {
    */
   function getOption(option) {
     // Set in TrapMaker first; then the old theme Mod's One-Click options.
-    const own = (state.itsatrapthemewodc && state.itsatrapthemewodc.useroptions) || {};
+    const own = state.itsatrapthemewodc?.useroptions || {};
     if (option in own) return own[option];
-    const options = globalconfig && globalconfig.itsatrapthemewodc;
+    const options = globalconfig?.itsatrapthemewodc;
     return options ? options[option] : undefined;
   }
 
@@ -206,14 +206,14 @@ export default function install({ on, ItsATrap, globalconfig }) {
         content.append('.paddedRow trapMessage', effectResults.message);
 
         if (effectResults.character) {
-          var row = content.append('.paddedRow');
+          const row = content.append('.paddedRow');
           row.append('span.bold', 'Target:');
           row.append('span', effectResults.character.get('name'));
 
           // Add the attack roll message.
           if (effectResults.attack) {
             let row = content.append('.paddedRow');
-            row.append('span.bold', 'Attack Sucesses:');
+            row.append('span.bold', 'Attack Successes:');
             row.append('span', effectResults.attack);
             row = content.append('.paddedRow');
             row.append('span', 'Character must roll to dodge.');

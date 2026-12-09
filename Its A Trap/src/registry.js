@@ -76,7 +76,7 @@ export function missingThemeMods(id) {
     return [];
   }
   return Object.entries(entry.needs)
-    .filter(([name]) => typeof globalThis[name] === 'undefined')
+    .filter(([name]) => globalThis[name] === undefined)
     .map(([, mod]) => mod);
 }
 

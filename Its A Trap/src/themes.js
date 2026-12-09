@@ -201,6 +201,109 @@ export function reportD20(effect, r) {
 }
 
 /**
+ * Adds the "Target:" row.
+ *
+ * @param {object} content HtmlBuilder.
+ * @param {object} r Effect results.
+ */
+function appendTargetRow(content, r) {
+  const row = content.append('.paddedRow');
+  row.append('span.bold', 'Target:');
+  row.append('span', r.character.get('name'));
+}
+
+/**
+ * Adds a 3.x d20 theme's attack row.
+ *
+ * @param {object} content HtmlBuilder.
+ * @param {object} r Effect results.
+ * @param {Function} versus Gives the row's label and "vs" text for the results.
+ */
+function appendClassicAttackRow(content, r, versus) {
+  const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.attack}`);
+  const { label, text } = versus(r);
+  const row = content.append('.paddedRow');
+  row.append('span.bold', label);
+  row.append('span', rollResult);
+  row.append('span', text);
+}
+
+/**
+ * Adds a 3.x d20 theme's save row, or whispers it to the GM when hidden.
+ *
+ * @param {object} content HtmlBuilder.
+ * @param {object} r Effect results.
+ */
+function appendClassicSaveRow(content, r) {
+  const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.saveBonus}`);
+  const saveMsg = new HtmlBuilder(r.hideSave ? '.paddedRow gmRow' : '.paddedRow');
+  saveMsg.append('span.bold', `${r.save.toUpperCase()} save:`);
+  saveMsg.append('span', rollResult);
+  saveMsg.append('span', ` vs DC ${r.saveDC}`);
+  if (r.hideSave) {
+    sendChat('Admiral Ackbar', `/w gm ${saveMsg.toString(TrapTheme.css)}`);
+  } else {
+    content.append(saveMsg);
+  }
+}
+
+/**
+ * Adds a 3.x d20 theme's hit or miss row.
+ *
+ * @param {object} content HtmlBuilder.
+ * @param {object} r Effect results.
+ */
+function appendClassicOutcomeRow(content, r) {
+  if (r.trapHit === 'AC unknown') {
+    content.append(
+      '.paddedRow',
+      'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.'
+    );
+    if (r.damage) {
+      content.append('.paddedRow', `Damage: [[${r.damage}]]`);
+    }
+  } else if (r.trapHit) {
+    const row = content.append('.paddedRow');
+    row.append('span.hit', 'HIT! ');
+    if (r.damage) {
+      row.append('span', `Damage: [[${r.damage}]]`);
+    } else {
+      row.append('span', `You fall prey to the ${r.type || 'trap'}'s effects!`);
+    }
+  } else {
+    const row = content.append('.paddedRow');
+    row.append('span.miss', 'MISS! ');
+    if (r.damage && r.missHalf) {
+      row.append('span', `Half damage: [[floor((${r.damage})/2)]].`);
+    }
+  }
+}
+
+/**
+ * Builds the activation message of the 3.x d20 themes (D&D 3.5, Pathfinder,
+ * Starfinder), which differ only in their attack row.
+ *
+ * @param {object} r Effect results.
+ * @param {Function} versus Gives the attack row's label and "vs" text.
+ * @returns {object} HtmlBuilder table.
+ */
+export function htmlClassicD20Activation(r, versus) {
+  const content = new HtmlBuilder('div');
+  content.append('.paddedRow trapMessage', r.message);
+  if (r.character) {
+    appendTargetRow(content, r);
+    if (r.attack) {
+      appendClassicAttackRow(content, r, versus);
+    }
+    if (r.save) {
+      appendClassicSaveRow(content, r);
+    }
+    appendClassicOutcomeRow(content, r);
+  }
+  return TrapTheme.htmlTable(content, '#a22', r);
+}
+
+/**
  * Rolls the damage a d20 trap deals: full on a hit, half on a miss when the
  * trap says so.
  *
