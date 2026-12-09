@@ -28,10 +28,11 @@ npm run sync-locales          # translate new or changed en-US strings
 | Module        | Responsibility                                                                                 |
 | ------------- | ---------------------------------------------------------------------------------------------- |
 | `index.js`    | Event registration, startup, TokenMod and DeathTracker observers, public `LazyExperience` API. |
+| `ready.js`    | The first-install welcome card and the optional ready message at load.                         |
 | `commands.js` | Command words and aliases, parsing (`--ids`, `--xp`, quoted text), routing, setting checks.    |
 | `menu.js`     | Main, Party, settings, status and language cards.                                              |
 | `session.js`  | Pool, bonuses, awards, `pay`, undo, end of session, announcements.                             |
-| `roster.js`   | Roll20 party / players / manual roster, shares and the split.                                  |
+| `roster.js`   | Roll20 party / players / manual roster, non-earners, shares and the split.                     |
 | `kills.js`    | Defeat detection (bar, linked attribute, marker, DeathTracker), prompts and dedupe.            |
 | `levels.js`   | Level-up notices.                                                                              |
 | `sheets.js`   | Reading and writing XP: Beacon (`getSheetItem`/`setSheetItem`) and legacy attributes.          |
@@ -49,12 +50,13 @@ npm run sync-locales          # translate new or changed en-US strings
   schemaVersion: 1,
   version: '1.0.0',
   config: { ...DEFAULT_CONFIG },
-  characters: { [characterId]: { member, excluded, absent, share, level, notified } },
+  characters: { [characterId]: { member, excluded, absent, nonEarner, share, level, notified } },
   session: { number, started, pool, carried, bonuses, kills, awards, paid, levelUps },
   history: [/* ended sessions, newest first, at most 50 */],
   aliases: ['!exp'],           // custom 0.1 command names
   globalconfigCache: { lastsaved },
   warned: { sandbox },
+  notices: { installed },     // welcome card shown once
 }
 ```
 

@@ -14,9 +14,12 @@ npm test
 - payout modes, undo and the Roll20 party
 - defeats (bar, linked attribute, marker, TokenMod, DeathTracker, prompt and automatic modes)
 - level-ups
-- the D&D 2024 and 2014 sheets, sandbox 1.0, migration from 0.1.14, settings, One-Click options, escaping and every card
+- the D&D 2024 and 2014 sheets, sandbox 1.0, migration from 0.1.14, settings, One-Click options (including unticked boxes), escaping and every card
+- non-earners, the welcome card and ready message, and the colours of every message and handout in Roll20's light and dark themes
 
 `tests/systems.test.mjs` covers each game-system profile, and `tests/tracks.test.mjs` the Pathfinder 1E track setting (single tracks, tracks by level, `sheet`, the next-level box on both Pathfinder 1E sheets, Starfinder's box, `show` and the settings card).
+
+`tests/units.test.mjs` imports the source modules directly for small helpers.
 
 The stub keeps an `attr_<name>_max` sheet field as the max of `<name>`, as Roll20 does.
 

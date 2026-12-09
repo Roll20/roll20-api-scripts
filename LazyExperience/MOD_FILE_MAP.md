@@ -8,6 +8,7 @@ A quick reference for where to find each feature in the source.
 | -------------------------------------- | -------------- | ----------------------- |
 | Roll20 event registration              | `src/index.js` | `registerEventHandlers` |
 | Startup, migration, handouts, greeting | `src/index.js` | `checkInstall`          |
+| Welcome card and ready message         | `src/ready.js` | `sendStartMessage`      |
 | TokenMod and DeathTracker hooks        | `src/index.js` | `observeOtherMods`      |
 | Public API                             | `src/index.js` | `publishApi`            |
 | 0.1 state migration                    | `src/state.js` | `migrateLegacy`         |
@@ -33,6 +34,7 @@ A quick reference for where to find each feature in the source.
 | End of session                   | `src/session.js` | `endSession`, `previewPayout`     |
 | Undo                             | `src/session.js` | `undoLast`                        |
 | Party, shares and the split      | `src/roster.js`  | `getRoster`, `shareOf`, `splitXp` |
+| Non-earners (no XP)              | `src/roster.js`  | `isNonEarner`, `getEarners`       |
 
 ## Sheets and systems
 
