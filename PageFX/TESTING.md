@@ -36,12 +36,14 @@ ROLL20_GAME_ID=22181951 PW_PROFILE_DIR=P:/Code/Dnd-Roll20/.pfx-auth/gm PW_PLAYER
 - [x] Each preset by eye on a 70 px page and on a scaled page.
 - [x] The core checks in a Legacy game.
 
-#### 2.1.0 (not yet run live)
+#### 2.1.0 (run live 9 December 2026, Mod Test Lab - PageFX)
 
-- [ ] Aim a beam at a token with **Aim at a token** (the @{target} click), at an area, at the nearest player token and at a trigger token; move the target and see the beams follow.
-- [ ] New effect with nothing selected makes a reticle token on the GM layer; **Reticle image** swaps an effect token's art (needs the uploaded reticle address in `FX_TOKEN_ICON`).
-- [ ] Welcome card on a fresh install; no card at later starts; the One-Click checkbox and Settings switch turn the ready card on and off.
-- [ ] Click a language code in the Help handout; cards and handouts in Roll20's light and dark modes.
+- [x] Aim a beam at a token, at an area and at the nearest player token: the beams point the right way and the effect card names the aim. The card first failed to show: Roll20 dropped it because of the **Aim at a token** button's `@{target}`, now written `&#64;` (see `DEVELOPERS.md`); the live button still sends `@{target|...}`.
+- [ ] Press **Aim at a token** and click a token; aim at a trigger token; move the target and see the beams follow.
+- [ ] New effect with nothing selected makes a reticle token on the GM layer; **Reticle image** swaps an effect token's art (needs the uploaded reticle address in `FX_TOKEN_ICON`). Without it, New effect with nothing selected asks for a token (checked live).
+- [x] The ready card shows at each start when switched on, in light and dark, with Menu, Help, Settings and Hide at load; no errors in the API console.
+- [ ] Welcome card on a fresh install; the One-Click checkbox.
+- [x] A language code in the Help handout rebuilds it in French, and the cards follow; menu, effect, settings, status, presets and help cards, the Help handout and the Command Deck in Roll20's light and dark modes, every button lined up.
 
 ### Results
 
