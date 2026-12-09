@@ -5,7 +5,7 @@
  * Name: InspirationTracker
  * Script: InspirationTracker.js
  * Version: 1.1.0
- * Built: 2026-12-09T09:16:34.342Z
+ * Built: 2026-12-09T12:52:34.956Z
  */
 const InspirationTrackerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const InspirationTrackerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'InspirationTracker';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T09:16:34.342Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T12:52:34.956Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -206,10 +206,6 @@ const InspirationTrackerMod = (() => {
   const COLOR_ERROR_BG = '#fee2e2';
   const COLOR_ERROR_BORDER = '#991b1b';
   const COLOR_ERROR_TEXT = '#991b1b';
-
-  // The inspiration icon Robin Kuiper's 0.1.x showed on its chat cards.
-  const ICON_URL =
-    'https://s3.amazonaws.com/files.d20.io/images/39783029/-w45_4ICV9QnFzijBimwKA/max.png';
 
   /**
    * Returns true when a value is a plain non-null, non-array object.
@@ -12243,10 +12239,7 @@ const InspirationTrackerMod = (() => {
    */
   function announcementBody(text, buttons = '') {
     return [
-      '<div style="overflow:hidden;min-height:38px">',
-      `<img src="${ICON_URL}" alt="" style="float:right;width:36px;height:36px;margin-left:6px">`,
       `<div>${text}</div>`,
-      '</div>',
       buttons ? `<div style="margin-top:4px">${buttons}</div>` : '',
     ].join('');
   }

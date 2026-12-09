@@ -195,7 +195,3 @@ export const COLOR_WARNING_TEXT = '#92400e';
 export const COLOR_ERROR_BG = '#fee2e2';
 export const COLOR_ERROR_BORDER = '#991b1b';
 export const COLOR_ERROR_TEXT = '#991b1b';
-
-// The inspiration icon Robin Kuiper's 0.1.x showed on its chat cards.
-export const ICON_URL =
-  'https://s3.amazonaws.com/files.d20.io/images/39783029/-w45_4ICV9QnFzijBimwKA/max.png';

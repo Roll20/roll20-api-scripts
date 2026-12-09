@@ -9,7 +9,7 @@ import {
   whisperEach,
   whisperLine,
 } from './chat.js';
-import { API_PLAYER_ID, COMMAND, ICON_URL, RULES_2024, SCRIPT_NAME } from './constants.js';
+import { API_PLAYER_ID, COMMAND, RULES_2024, SCRIPT_NAME } from './constants.js';
 import { t } from './i18n.js';
 import { canControl, ownerIds, partyMembers, tokensFor } from './party.js';
 import { readInspiration, readPool, rulesFor, writeInspiration, writePool } from './sheet.js';
@@ -194,10 +194,7 @@ function playFx(charId) {
  */
 function announcementBody(text, buttons = '') {
   return [
-    '<div style="overflow:hidden;min-height:38px">',
-    `<img src="${ICON_URL}" alt="" style="float:right;width:36px;height:36px;margin-left:6px">`,
     `<div>${text}</div>`,
-    '</div>',
     buttons ? `<div style="margin-top:4px">${buttons}</div>` : '',
   ].join('');
 }
