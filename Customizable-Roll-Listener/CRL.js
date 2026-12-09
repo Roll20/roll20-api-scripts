@@ -5,7 +5,7 @@
  * Name: Customizable Roll Listener
  * Script: CRL.js
  * Version: 2.2.0
- * Built: 2026-12-09T13:43:53.798Z
+ * Built: 2026-12-09T16:10:59.137Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -833,7 +833,7 @@ const CustomizableRollListenerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
   const SCRIPT_VERSION = '2.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T13:43:53.798Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T16:10:59.137Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -1220,7 +1220,34 @@ const CustomizableRollListenerMod = (() => {
 
   // How a button sits in a line of text, and how it fills a cell of a button grid.
   const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+  const BUTTON_GRID_LAYOUT =
+    'display:block;margin:0;text-align:center;white-space:normal;overflow-wrap:break-word;line-height:1.3';
+
+  // Rows with a label and a button: every button sits in one column of this
+  // width, so they share one width and one right edge.
+  const BUTTON_COLUMN_WIDTH = '84px';
+
+  // Roughly how many characters of button text fit on one line: across a whole
+  // chat card, and in the fixed button column.
+  const CARD_LINE_CHARS = 28;
+  const COLUMN_LINE_CHARS = 10;
+
+  /**
+   * Lays buttons out to fill their cells, all as tall as the one with the most
+   * lines of text, so a wrapped label never leaves its neighbours short.
+   *
+   * @param {string[]} buttons Button HTML.
+   * @param {number} lineChars Characters that fit on one line of a button.
+   * @returns {string[]} Button HTML.
+   */
+  function fillCells(buttons, lineChars) {
+    const lines = Math.max(
+      1,
+      ...buttons.map((button) => Math.ceil(stripTags(button, '').length / lineChars))
+    );
+    const layout = `${BUTTON_GRID_LAYOUT};min-height:${(lines * 1.3).toFixed(1)}em`;
+    return buttons.map((button) => button.replace(BUTTON_INLINE_LAYOUT, layout));
+  }
 
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
@@ -1428,15 +1455,15 @@ const CustomizableRollListenerMod = (() => {
       return '';
     }
     const width = Math.floor(100 / columns);
+    const filled = fillCells(list, Math.max(4, Math.floor(CARD_LINE_CHARS / columns) - 1));
     const rows = [];
-    for (let i = 0; i < list.length; i += columns) {
-      const row = list.slice(i, i + columns);
+    for (let i = 0; i < filled.length; i += columns) {
+      const row = filled.slice(i, i + columns);
       const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
       const cellWidth = span ? 100 : width;
-      const cells = row.map((button) => {
-        const filled = button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT);
-        return `<td${span} style="width:${cellWidth}%;padding:2px">${filled}</td>`;
-      });
+      const cells = row.map(
+        (button) => `<td${span} style="width:${cellWidth}%;padding:2px">${button}</td>`
+      );
       rows.push(`<tr>${cells.join('')}</tr>`);
     }
     return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
@@ -1472,19 +1499,32 @@ const CustomizableRollListenerMod = (() => {
   }
 
   /**
-   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
+   * Builds rows of a label (with an optional value under it) and a button. The
+   * buttons form one column of a fixed width, so they line up on one right edge
+   * and share one height; long labels wrap inside the button.
    *
-   * @param {string} label Label text (escaped).
-   * @param {string} valueHtml Value HTML.
-   * @returns {string} HTML string.
+   * @param {{label: string, value?: string, button: string}[]} rows Label and
+   *        value text (escaped here) and button HTML.
+   * @returns {string} HTML table.
    */
-  function buildRow(label, valueHtml) {
-    return [
-      '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
-      `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
-      '</tr></table>',
-    ].join('');
+  function buildButtonRows(rows) {
+    const buttons = fillCells(
+      rows.map((row) => row.button),
+      COLUMN_LINE_CHARS
+    );
+    const cells = rows.map((row, i) => {
+      const value = row.value
+        ? `<div style="color:${COLOR_TEXT}">${escapeHtml(row.value)}</div>`
+        : '';
+      return [
+        '<tr>',
+        `<td style="font-size:0.9em;vertical-align:middle;padding:2px 4px 2px 0;overflow-wrap:anywhere">`,
+        `<div style="color:${COLOR_MUTED}">${escapeHtml(row.label)}</div>${value}</td>`,
+        `<td style="width:${BUTTON_COLUMN_WIDTH};vertical-align:middle;padding:2px 0">${buttons[i]}</td>`,
+        '</tr>',
+      ].join('');
+    });
+    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${cells.join('')}</table>`;
   }
 
   /**
@@ -14194,17 +14234,60 @@ const CustomizableRollListenerMod = (() => {
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
   };
 
+  // Makes a handout button fill its cell (grid cells and the Languages table's
+  // code column), so every button in a column has the same width.
+  const HANDOUT_BUTTON_FILL = 'display:block;margin:0;text-align:center;';
+
+  // Columns of the Command Deck's button grids, and roughly how many characters
+  // of button text fit on one line of a cell.
+  const HANDOUT_GRID_COLUMNS = 3;
+  const HANDOUT_GRID_LINE_CHARS = 18;
+
+  /**
+   * Lays handout buttons out in equal columns, all as tall as the one with the
+   * most lines of text. A button left over on the last row takes the whole row.
+   *
+   * @param {string[]} buttons Button HTML (styled with STYLE.btn or STYLE.btnDark).
+   * @returns {string} HTML table.
+   */
+  function handoutButtonGrid(buttons) {
+    const columns = HANDOUT_GRID_COLUMNS;
+    const lines = Math.max(
+      1,
+      ...buttons.map((button) => Math.ceil(stripTags(button, '').length / HANDOUT_GRID_LINE_CHARS))
+    );
+    const fill = `${HANDOUT_BUTTON_FILL}white-space:normal;line-height:1.3;min-height:${(lines * 1.3).toFixed(1)}em;`;
+    const filled = buttons.map((button) =>
+      button.replace('display:inline-block;margin:2px 3px;', fill)
+    );
+    const rows = [];
+    for (let i = 0; i < filled.length; i += columns) {
+      const row = filled.slice(i, i + columns);
+      const span = row.length === 1 ? ` colspan="${columns}"` : '';
+      const width = span ? 100 : Math.floor(100 / columns);
+      const cells = row.map((b) => `<td${span} style="width:${width}%;padding:2px">${b}</td>`);
+      rows.push(`<tr>${cells.join('')}</tr>`);
+    }
+    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  }
+
   /**
    * Builds a table.
    *
    * @param {string[]} headings Column headings (escaped).
    * @param {string[][]} rows Row cells (trusted HTML).
+   * @param {string[]} [widths] Fixed widths of the first columns (CSS lengths).
    * @returns {string} HTML string.
    */
-  function table(headings, rows) {
-    const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
-    const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
-    const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
+  function table(headings, rows, widths = []) {
+    const width = (i) => (widths[i] ? `width:${widths[i]};` : '');
+    const head = headings
+      .map((h, i) => `<th style="${STYLE.th}${width(i)}">${escapeHtml(h)}</th>`)
+      .join('');
+    const cell = (c, i) => `<td style="${STYLE.td}${width(i)}">${c}</td>`;
+    const body = rows
+      .map((cells) => `<tr>${cells.map((c, i) => cell(c, i)).join('')}</tr>`)
+      .join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
 
@@ -14290,7 +14373,7 @@ const CustomizableRollListenerMod = (() => {
   function buildLocaleButton(locale, current) {
     const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
     const command = `${COMMAND} config language ${locale.code}`;
-    return `<a href="${escapeAttr(command)}" style="${style}white-space:nowrap;">${localeFlag(locale)}${escapeHtml(locale.code)}</a>`;
+    return `<a href="${escapeAttr(command)}" style="${style}${HANDOUT_BUTTON_FILL}white-space:nowrap;">${localeFlag(locale)}${escapeHtml(locale.code)}</a>`;
   }
 
   /**
@@ -14422,7 +14505,7 @@ const CustomizableRollListenerMod = (() => {
     ${section('storage', `<p style="${STYLE.p}">${h('storage.body', { character: STORE_CHARACTER_NAME })}</p>`)}
     ${section('upgrading', `${list(raw('upgrading.points'))}${table([t('handout.upgrading.colV1', lang), t('handout.upgrading.colV2', lang)], legacy)}`)}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')}</p><p style="${STYLE.p}">${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')}</p><p style="${STYLE.p}">${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales, ['7.5em'])}`)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.wiki, t('handout.credits.wiki', lang))}</p>
@@ -14452,7 +14535,7 @@ const CustomizableRollListenerMod = (() => {
       return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
     };
     const group = (titleKey, descKey, buttons) =>
-      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${handoutButtonGrid(buttons)}`;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}
@@ -15043,7 +15126,7 @@ const CustomizableRollListenerMod = (() => {
       );
     }
     const again = buildButton(tr$2('buttons.inspect'), `${COMMAND} inspect`);
-    lines.push(`<div style="margin-top:4px">${again}</div>`);
+    lines.push(buildButtonGrid([again]));
     whisper(playerId, tr$2('titles.inspect'), lines);
     // Extra data (Beacon's roll objects and so on) goes in its own whisper to
     // keep each message a reasonable size.
@@ -15125,7 +15208,7 @@ const CustomizableRollListenerMod = (() => {
       message.type !== 'api' ||
       listener.types.length > 0 ||
       apiHinted.has(id) ||
-      /^!crl/i.test(message.text) ||
+      /^!crl\b/i.test(message.text) ||
       !matchListener({ ...listener, types: ['api'] }, message).ok
     ) {
       return;
@@ -15138,7 +15221,7 @@ const CustomizableRollListenerMod = (() => {
     );
     const gms = getGmPlayerIds();
     for (const gm of gms.length > 0 ? gms : [null]) {
-      whisperLine(gm, `${text}<div style="margin-top:4px">${button}</div>`);
+      whisperLine(gm, `${text}${buildButtonGrid([button])}`);
     }
   }
 
@@ -15948,13 +16031,15 @@ const CustomizableRollListenerMod = (() => {
   function showMainMenu(playerId) {
     const config = getConfig();
     const lines = [
-      buildRow(
-        tr$1('menu.listening'),
-        buildSecondaryButton(
-          tr$1(config.enabled ? 'values.on' : 'values.off'),
-          `${COMMAND} ${config.enabled ? 'off' : 'on'}`
-        )
-      ),
+      buildButtonRows([
+        {
+          label: tr$1('menu.listening'),
+          button: buildSecondaryButton(
+            tr$1(config.enabled ? 'values.on' : 'values.off'),
+            `${COMMAND} ${config.enabled ? 'off' : 'on'}`
+          ),
+        },
+      ]),
       buildSectionLabel(tr$1('menu.listeners')),
     ];
     const listeners = getListeners();
@@ -15965,10 +16050,8 @@ const CustomizableRollListenerMod = (() => {
       const colour = listener.enabled ? COLOR_SUCCESS : COLOR_FAILURE;
       const label = `<span style="color:${colour}">●</span> ${escapeHtml(listener.name)}`;
       lines.push(
-        [
-          '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-          `<td>${label}</td>`,
-          '<td style="text-align:right;white-space:nowrap">',
+        `<div style="margin-top:4px;overflow-wrap:anywhere">${label}</div>`,
+        buildButtonGrid([
           buildSecondaryButton(tr$1('buttons.edit'), `${COMMAND} show ${id}`),
           buildSecondaryButton(
             tr$1(listener.enabled ? 'buttons.disable' : 'buttons.enable'),
@@ -15976,18 +16059,17 @@ const CustomizableRollListenerMod = (() => {
           ),
           buildSecondaryButton('▲', `${COMMAND} up ${id}`),
           buildSecondaryButton('▼', `${COMMAND} down ${id}`),
-          '</td></tr></table>',
-        ].join('')
+        ])
       );
     }
     lines.push(
       buildDivider(),
-      [
+      buildButtonGrid([
         buildButton(tr$1('buttons.new'), `${COMMAND} new ${textQuery('newName')}`),
         buildButton(tr$1('buttons.inspect'), `${COMMAND} inspect`),
         buildSecondaryButton(tr$1('buttons.settings'), `${COMMAND} config`),
         buildSecondaryButton(tr$1('buttons.help'), `${COMMAND} help`),
-      ].join('')
+      ])
     );
     whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
   }
@@ -16005,12 +16087,15 @@ const CustomizableRollListenerMod = (() => {
       showMainMenu(playerId);
       return;
     }
-    const lines = [];
-    for (const key of LISTENER_ROWS) {
-      const value = escapeHtml(formatField(listener, key));
-      const button = buildSecondaryButton(tr$1('buttons.change'), changeCommand(id, listener, key));
-      lines.push(buildRow(tr$1(`fields.${key}`), `${value} ${button}`));
-    }
+    const lines = [
+      buildButtonRows(
+        LISTENER_ROWS.map((key) => ({
+          label: tr$1(`fields.${key}`),
+          value: formatField(listener, key),
+          button: buildSecondaryButton(tr$1('buttons.change'), changeCommand(id, listener, key)),
+        }))
+      ),
+    ];
     // Roll20 silently drops very long chat messages, so the card is sent in
     // two parts: the rules, then the commands and actions.
     whisper(playerId, tr$1('titles.listener', { name: listener.name }), lines);
@@ -16021,16 +16106,16 @@ const CustomizableRollListenerMod = (() => {
       commands
         ? buildCode(commands)
         : `<div style="color:${COLOR_MUTED}">${escapeHtml(tr$1('menu.noCommands'))}</div>`,
-      [
+      buildButtonGrid([
         buildSecondaryButton(
           tr$1('buttons.setCommands'),
           `${COMMAND} edit ${id} --commands ${textQuery('commands')}`
         ),
         link ? buildSecondaryButton(tr$1('buttons.openJournal'), link) : '',
-      ].join(''),
+      ]),
       `<div style="font-size:0.85em;color:${COLOR_MUTED}">${escapeHtml(tr$1('menu.commandsHint'))}</div>`,
       buildDivider(),
-      [
+      buildButtonGrid([
         buildButton(tr$1('buttons.test'), `${COMMAND} test ${id}`),
         buildSecondaryButton(
           tr$1('buttons.rename'),
@@ -16038,7 +16123,7 @@ const CustomizableRollListenerMod = (() => {
         ),
         buildSecondaryButton(tr$1('buttons.delete'), `${COMMAND} delete ${id}`),
         buildSecondaryButton(tr$1('buttons.back'), COMMAND),
-      ].join('')
+      ])
     );
     whisper(playerId, tr$1('titles.listenerCommands', { name: listener.name }), lines);
   }
@@ -16051,12 +16136,12 @@ const CustomizableRollListenerMod = (() => {
    */
   function showConfig(playerId) {
     const config = getConfig();
-    const row = (key, value, command) =>
-      buildRow(
-        tr$1(`settings.${key}.label`),
-        `${escapeHtml(value)} ${buildSecondaryButton(tr$1('buttons.change'), command)}`
-      );
-    const lines = [
+    const row = (key, value, command) => ({
+      label: tr$1(`settings.${key}.label`),
+      value,
+      button: buildSecondaryButton(tr$1('buttons.change'), command),
+    });
+    const rows = [
       row(
         'enabled',
         tr$1(config.enabled ? 'values.on' : 'values.off'),
@@ -16086,6 +16171,7 @@ const CustomizableRollListenerMod = (() => {
         `${COMMAND} config showReadyMessage ${config.showReadyMessage ? 'off' : 'on'}`
       ),
     ];
+    const lines = [buildButtonRows(rows)];
     for (const key of SETTING_KEYS) {
       const label = escapeHtml(tr$1(`settings.${key}.label`));
       const desc = escapeHtml(tr$1(`settings.${key}.desc`));
@@ -16093,10 +16179,10 @@ const CustomizableRollListenerMod = (() => {
     }
     lines.push(
       buildDivider(),
-      [
+      buildButtonGrid([
         buildSecondaryButton(tr$1('buttons.rebuildJournal'), `${COMMAND} journal`),
         buildSecondaryButton(tr$1('buttons.back'), COMMAND),
-      ].join('')
+      ])
     );
     whisper(playerId, tr$1('titles.settings'), lines);
   }
@@ -16233,8 +16319,10 @@ const CustomizableRollListenerMod = (() => {
       whisper(
         playerId,
         tr$1('titles.languages'),
-        SUPPORTED_LOCALES.map((code) =>
-          buildSecondaryButton(LOCALE_LABELS[code], `${COMMAND} config language ${code}`)
+        buildButtonGrid(
+          SUPPORTED_LOCALES.map((code) =>
+            buildSecondaryButton(LOCALE_LABELS[code], `${COMMAND} config language ${code}`)
+          )
         )
       );
       return;
@@ -16432,7 +16520,7 @@ const CustomizableRollListenerMod = (() => {
       const back = buildSecondaryButton(tr$1('buttons.back'), `${COMMAND} show ${found.id}`);
       whisper(playerId, tr$1('titles.confirm'), [
         `<div>${question}</div>`,
-        `<div style="margin-top:4px">${yes}${back}</div>`,
+        buildButtonGrid([yes, back]),
       ]);
       return;
     }

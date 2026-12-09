@@ -5,7 +5,8 @@ import {
   buildButton,
   buildCode,
   buildDivider,
-  buildRow,
+  buildButtonRows,
+  buildButtonGrid,
   buildSecondaryButton,
   buildSectionLabel,
   whisper,
@@ -787,13 +788,15 @@ function changeCommand(id, listener, key) {
 export function showMainMenu(playerId) {
   const config = getConfig();
   const lines = [
-    buildRow(
-      tr('menu.listening'),
-      buildSecondaryButton(
-        tr(config.enabled ? 'values.on' : 'values.off'),
-        `${COMMAND} ${config.enabled ? 'off' : 'on'}`
-      )
-    ),
+    buildButtonRows([
+      {
+        label: tr('menu.listening'),
+        button: buildSecondaryButton(
+          tr(config.enabled ? 'values.on' : 'values.off'),
+          `${COMMAND} ${config.enabled ? 'off' : 'on'}`
+        ),
+      },
+    ]),
     buildSectionLabel(tr('menu.listeners')),
   ];
   const listeners = getListeners();
@@ -804,10 +807,8 @@ export function showMainMenu(playerId) {
     const colour = listener.enabled ? COLOR_SUCCESS : COLOR_FAILURE;
     const label = `<span style="color:${colour}">●</span> ${escapeHtml(listener.name)}`;
     lines.push(
-      [
-        '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-        `<td>${label}</td>`,
-        '<td style="text-align:right;white-space:nowrap">',
+      `<div style="margin-top:4px;overflow-wrap:anywhere">${label}</div>`,
+      buildButtonGrid([
         buildSecondaryButton(tr('buttons.edit'), `${COMMAND} show ${id}`),
         buildSecondaryButton(
           tr(listener.enabled ? 'buttons.disable' : 'buttons.enable'),
@@ -815,18 +816,17 @@ export function showMainMenu(playerId) {
         ),
         buildSecondaryButton('▲', `${COMMAND} up ${id}`),
         buildSecondaryButton('▼', `${COMMAND} down ${id}`),
-        '</td></tr></table>',
-      ].join('')
+      ])
     );
   }
   lines.push(
     buildDivider(),
-    [
+    buildButtonGrid([
       buildButton(tr('buttons.new'), `${COMMAND} new ${textQuery('newName')}`),
       buildButton(tr('buttons.inspect'), `${COMMAND} inspect`),
       buildSecondaryButton(tr('buttons.settings'), `${COMMAND} config`),
       buildSecondaryButton(tr('buttons.help'), `${COMMAND} help`),
-    ].join('')
+    ])
   );
   whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
 }
@@ -844,12 +844,15 @@ export function showListener(playerId, id) {
     showMainMenu(playerId);
     return;
   }
-  const lines = [];
-  for (const key of LISTENER_ROWS) {
-    const value = escapeHtml(formatField(listener, key));
-    const button = buildSecondaryButton(tr('buttons.change'), changeCommand(id, listener, key));
-    lines.push(buildRow(tr(`fields.${key}`), `${value} ${button}`));
-  }
+  const lines = [
+    buildButtonRows(
+      LISTENER_ROWS.map((key) => ({
+        label: tr(`fields.${key}`),
+        value: formatField(listener, key),
+        button: buildSecondaryButton(tr('buttons.change'), changeCommand(id, listener, key)),
+      }))
+    ),
+  ];
   // Roll20 silently drops very long chat messages, so the card is sent in
   // two parts: the rules, then the commands and actions.
   whisper(playerId, tr('titles.listener', { name: listener.name }), lines);
@@ -860,16 +863,16 @@ export function showListener(playerId, id) {
     commands
       ? buildCode(commands)
       : `<div style="color:${COLOR_MUTED}">${escapeHtml(tr('menu.noCommands'))}</div>`,
-    [
+    buildButtonGrid([
       buildSecondaryButton(
         tr('buttons.setCommands'),
         `${COMMAND} edit ${id} --commands ${textQuery('commands')}`
       ),
       link ? buildSecondaryButton(tr('buttons.openJournal'), link) : '',
-    ].join(''),
+    ]),
     `<div style="font-size:0.85em;color:${COLOR_MUTED}">${escapeHtml(tr('menu.commandsHint'))}</div>`,
     buildDivider(),
-    [
+    buildButtonGrid([
       buildButton(tr('buttons.test'), `${COMMAND} test ${id}`),
       buildSecondaryButton(
         tr('buttons.rename'),
@@ -877,7 +880,7 @@ export function showListener(playerId, id) {
       ),
       buildSecondaryButton(tr('buttons.delete'), `${COMMAND} delete ${id}`),
       buildSecondaryButton(tr('buttons.back'), COMMAND),
-    ].join('')
+    ])
   );
   whisper(playerId, tr('titles.listenerCommands', { name: listener.name }), lines);
 }
@@ -890,12 +893,12 @@ export function showListener(playerId, id) {
  */
 function showConfig(playerId) {
   const config = getConfig();
-  const row = (key, value, command) =>
-    buildRow(
-      tr(`settings.${key}.label`),
-      `${escapeHtml(value)} ${buildSecondaryButton(tr('buttons.change'), command)}`
-    );
-  const lines = [
+  const row = (key, value, command) => ({
+    label: tr(`settings.${key}.label`),
+    value,
+    button: buildSecondaryButton(tr('buttons.change'), command),
+  });
+  const rows = [
     row(
       'enabled',
       tr(config.enabled ? 'values.on' : 'values.off'),
@@ -925,6 +928,7 @@ function showConfig(playerId) {
       `${COMMAND} config showReadyMessage ${config.showReadyMessage ? 'off' : 'on'}`
     ),
   ];
+  const lines = [buildButtonRows(rows)];
   for (const key of SETTING_KEYS) {
     const label = escapeHtml(tr(`settings.${key}.label`));
     const desc = escapeHtml(tr(`settings.${key}.desc`));
@@ -932,10 +936,10 @@ function showConfig(playerId) {
   }
   lines.push(
     buildDivider(),
-    [
+    buildButtonGrid([
       buildSecondaryButton(tr('buttons.rebuildJournal'), `${COMMAND} journal`),
       buildSecondaryButton(tr('buttons.back'), COMMAND),
-    ].join('')
+    ])
   );
   whisper(playerId, tr('titles.settings'), lines);
 }
@@ -1072,8 +1076,10 @@ function changeConfig(playerId, key, value) {
     whisper(
       playerId,
       tr('titles.languages'),
-      SUPPORTED_LOCALES.map((code) =>
-        buildSecondaryButton(LOCALE_LABELS[code], `${COMMAND} config language ${code}`)
+      buildButtonGrid(
+        SUPPORTED_LOCALES.map((code) =>
+          buildSecondaryButton(LOCALE_LABELS[code], `${COMMAND} config language ${code}`)
+        )
       )
     );
     return;
@@ -1268,7 +1274,7 @@ function commandDelete(playerId, args, found) {
     const back = buildSecondaryButton(tr('buttons.back'), `${COMMAND} show ${found.id}`);
     whisper(playerId, tr('titles.confirm'), [
       `<div>${question}</div>`,
-      `<div style="margin-top:4px">${yes}${back}</div>`,
+      buildButtonGrid([yes, back]),
     ]);
     return;
   }

@@ -35,7 +35,7 @@ import {
   tRaw,
 } from './i18n.js';
 import { getConfig } from './state.js';
-import { escapeAttr, escapeHtml } from './utils.js';
+import { escapeAttr, escapeHtml, stripTags } from './utils.js';
 
 const STYLE = {
   outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
@@ -58,16 +58,57 @@ const STYLE = {
   desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
 };
 
+// Makes a handout button fill its cell (grid cells and the Languages table's
+// code column), so every button in a column has the same width.
+const HANDOUT_BUTTON_FILL = 'display:block;margin:0;text-align:center;';
+
+// Columns of the Command Deck's button grids, and roughly how many characters
+// of button text fit on one line of a cell.
+const HANDOUT_GRID_COLUMNS = 3;
+const HANDOUT_GRID_LINE_CHARS = 18;
+
+/**
+ * Lays handout buttons out in equal columns, all as tall as the one with the
+ * most lines of text. A button left over on the last row takes the whole row.
+ *
+ * @param {string[]} buttons Button HTML (styled with STYLE.btn or STYLE.btnDark).
+ * @returns {string} HTML table.
+ */
+function handoutButtonGrid(buttons) {
+  const columns = HANDOUT_GRID_COLUMNS;
+  const lines = Math.max(
+    1,
+    ...buttons.map((button) => Math.ceil(stripTags(button, '').length / HANDOUT_GRID_LINE_CHARS))
+  );
+  const fill = `${HANDOUT_BUTTON_FILL}white-space:normal;line-height:1.3;min-height:${(lines * 1.3).toFixed(1)}em;`;
+  const filled = buttons.map((button) =>
+    button.replace('display:inline-block;margin:2px 3px;', fill)
+  );
+  const rows = [];
+  for (let i = 0; i < filled.length; i += columns) {
+    const row = filled.slice(i, i + columns);
+    const span = row.length === 1 ? ` colspan="${columns}"` : '';
+    const width = span ? 100 : Math.floor(100 / columns);
+    const cells = row.map((b) => `<td${span} style="width:${width}%;padding:2px">${b}</td>`);
+    rows.push(`<tr>${cells.join('')}</tr>`);
+  }
+  return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+}
+
 /**
  * Builds a table.
  *
  * @param {string[]} headings Column headings (escaped).
  * @param {string[][]} rows Row cells (trusted HTML).
+ * @param {string[]} [widths] Fixed widths of the first columns (CSS lengths).
  * @returns {string} HTML string.
  */
-function table(headings, rows) {
-  const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
-  const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
+function table(headings, rows, widths = []) {
+  const width = (i) => (widths[i] ? `width:${widths[i]};` : '');
+  const head = headings
+    .map((h, i) => `<th style="${STYLE.th}${width(i)}">${escapeHtml(h)}</th>`)
+    .join('');
+  const cell = (c, i) => `<td style="${STYLE.td}${width(i)}">${c}</td>`;
   const body = rows.map((cells) => `<tr>${cells.map((c, i) => cell(c, i)).join('')}</tr>`).join('');
   return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
@@ -154,7 +195,7 @@ function localeFlag(locale) {
 export function buildLocaleButton(locale, current) {
   const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
   const command = `${COMMAND} config language ${locale.code}`;
-  return `<a href="${escapeAttr(command)}" style="${style}white-space:nowrap;">${localeFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  return `<a href="${escapeAttr(command)}" style="${style}${HANDOUT_BUTTON_FILL}white-space:nowrap;">${localeFlag(locale)}${escapeHtml(locale.code)}</a>`;
 }
 
 /**
@@ -286,7 +327,7 @@ export function buildHelpHtml(locale) {
     ${section('storage', `<p style="${STYLE.p}">${h('storage.body', { character: STORE_CHARACTER_NAME })}</p>`)}
     ${section('upgrading', `${list(raw('upgrading.points'))}${table([t('handout.upgrading.colV1', lang), t('handout.upgrading.colV2', lang)], legacy)}`)}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')}</p><p style="${STYLE.p}">${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')}</p><p style="${STYLE.p}">${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales, ['7.5em'])}`)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.wiki, t('handout.credits.wiki', lang))}</p>
@@ -316,7 +357,7 @@ export function buildDeckHtml(locale) {
     return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${label}</a>`;
   };
   const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${handoutButtonGrid(buttons)}`;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}

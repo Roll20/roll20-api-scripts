@@ -151,6 +151,45 @@ test('every chat message and handout sets its own background and text colour (li
   }
 });
 
+test('every button fills a fixed-width cell, and buttons side by side share one height', () => {
+  const game = createSandbox();
+  game.ready();
+  game.command('!crl');
+  game.command('!crl config');
+  game.command('!crl config language');
+  game.command(
+    '!crl new Crit --results crit --text a very long piece of text to wrap --commands /em Crit!'
+  );
+  game.command('!crl show Crit');
+  game.command('!crl delete Crit');
+  game.command('!crl inspect');
+  rollAttack(game, 20);
+  const html = game.chat.map((c) => String(c.text));
+  for (const h of game.ofType('handout')) {
+    html.push(h.attrs.notes);
+  }
+  let buttons = 0;
+  for (const text of html) {
+    for (const [table] of text.matchAll(/<table\b.*?<\/table>/gs)) {
+      const heights = new Set();
+      for (const [, cell, anchor] of table.matchAll(/<td([^>]*)>\s*(<a [^>]*>)/g)) {
+        if (!/background:/.test(anchor)) {
+          continue;
+        }
+        buttons += 1;
+        assert.match(cell, /width:/, `button cell has a width: ${cell}`);
+        assert.match(anchor, /display:block/, anchor);
+        heights.add(/min-height:([^;"]+)/.exec(anchor)?.[1] ?? 'none');
+      }
+      assert.ok(heights.size <= 1, `one height per table: ${[...heights]}`);
+    }
+    // No button outside a grid or a button column.
+    const loose = text.replaceAll(/<table\b.*?<\/table>/gs, '');
+    assert.doesNotMatch(loose, /<a [^>]*style="background:/, loose.slice(0, 200));
+  }
+  assert.ok(buttons > 40, `${buttons} buttons checked`);
+});
+
 test('the Help handout lists every language with a button that switches to it', () => {
   const game = start();
   const help = () =>

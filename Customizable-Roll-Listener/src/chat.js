@@ -25,7 +25,7 @@ import {
   HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
-import { escapeAttr, escapeHtml } from './utils.js';
+import { escapeAttr, escapeHtml, stripTags } from './utils.js';
 
 const CHAT_CARD_STYLE = [
   'width:100%',
@@ -73,7 +73,34 @@ const LINE_STYLE = [
 
 // How a button sits in a line of text, and how it fills a cell of a button grid.
 const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+const BUTTON_GRID_LAYOUT =
+  'display:block;margin:0;text-align:center;white-space:normal;overflow-wrap:break-word;line-height:1.3';
+
+// Rows with a label and a button: every button sits in one column of this
+// width, so they share one width and one right edge.
+const BUTTON_COLUMN_WIDTH = '84px';
+
+// Roughly how many characters of button text fit on one line: across a whole
+// chat card, and in the fixed button column.
+const CARD_LINE_CHARS = 28;
+const COLUMN_LINE_CHARS = 10;
+
+/**
+ * Lays buttons out to fill their cells, all as tall as the one with the most
+ * lines of text, so a wrapped label never leaves its neighbours short.
+ *
+ * @param {string[]} buttons Button HTML.
+ * @param {number} lineChars Characters that fit on one line of a button.
+ * @returns {string[]} Button HTML.
+ */
+function fillCells(buttons, lineChars) {
+  const lines = Math.max(
+    1,
+    ...buttons.map((button) => Math.ceil(stripTags(button, '').length / lineChars))
+  );
+  const layout = `${BUTTON_GRID_LAYOUT};min-height:${(lines * 1.3).toFixed(1)}em`;
+  return buttons.map((button) => button.replace(BUTTON_INLINE_LAYOUT, layout));
+}
 
 const BUTTON_STYLE = [
   `background:${COLOR_BUTTON_BG}`,
@@ -290,15 +317,15 @@ export function buildButtonGrid(buttons, columns = 2) {
     return '';
   }
   const width = Math.floor(100 / columns);
+  const filled = fillCells(list, Math.max(4, Math.floor(CARD_LINE_CHARS / columns) - 1));
   const rows = [];
-  for (let i = 0; i < list.length; i += columns) {
-    const row = list.slice(i, i + columns);
+  for (let i = 0; i < filled.length; i += columns) {
+    const row = filled.slice(i, i + columns);
     const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
     const cellWidth = span ? 100 : width;
-    const cells = row.map((button) => {
-      const filled = button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT);
-      return `<td${span} style="width:${cellWidth}%;padding:2px">${filled}</td>`;
-    });
+    const cells = row.map(
+      (button) => `<td${span} style="width:${cellWidth}%;padding:2px">${button}</td>`
+    );
     rows.push(`<tr>${cells.join('')}</tr>`);
   }
   return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
@@ -334,19 +361,32 @@ export function buildDivider() {
 }
 
 /**
- * Builds a label/value row. The value may be trusted HTML (e.g. a button).
+ * Builds rows of a label (with an optional value under it) and a button. The
+ * buttons form one column of a fixed width, so they line up on one right edge
+ * and share one height; long labels wrap inside the button.
  *
- * @param {string} label Label text (escaped).
- * @param {string} valueHtml Value HTML.
- * @returns {string} HTML string.
+ * @param {{label: string, value?: string, button: string}[]} rows Label and
+ *        value text (escaped here) and button HTML.
+ * @returns {string} HTML table.
  */
-export function buildRow(label, valueHtml) {
-  return [
-    '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
-    `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
-    `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
-    '</tr></table>',
-  ].join('');
+export function buildButtonRows(rows) {
+  const buttons = fillCells(
+    rows.map((row) => row.button),
+    COLUMN_LINE_CHARS
+  );
+  const cells = rows.map((row, i) => {
+    const value = row.value
+      ? `<div style="color:${COLOR_TEXT}">${escapeHtml(row.value)}</div>`
+      : '';
+    return [
+      '<tr>',
+      `<td style="font-size:0.9em;vertical-align:middle;padding:2px 4px 2px 0;overflow-wrap:anywhere">`,
+      `<div style="color:${COLOR_MUTED}">${escapeHtml(row.label)}</div>${value}</td>`,
+      `<td style="width:${BUTTON_COLUMN_WIDTH};vertical-align:middle;padding:2px 0">${buttons[i]}</td>`,
+      '</tr>',
+    ].join('');
+  });
+  return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${cells.join('')}</table>`;
 }
 
 /**

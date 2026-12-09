@@ -12,6 +12,7 @@ import {
 import { analyseMessage } from './analyse.js';
 import {
   buildButton,
+  buildButtonGrid,
   buildCode,
   buildSectionLabel,
   whisper,
@@ -253,7 +254,7 @@ function sendInspection(playerId, message) {
     );
   }
   const again = buildButton(tr('buttons.inspect'), `${COMMAND} inspect`);
-  lines.push(`<div style="margin-top:4px">${again}</div>`);
+  lines.push(buildButtonGrid([again]));
   whisper(playerId, tr('titles.inspect'), lines);
   // Extra data (Beacon's roll objects and so on) goes in its own whisper to
   // keep each message a reasonable size.
@@ -348,7 +349,7 @@ function hintApiCommands(id, listener, message) {
   );
   const gms = getGmPlayerIds();
   for (const gm of gms.length > 0 ? gms : [null]) {
-    whisperLine(gm, `${text}<div style="margin-top:4px">${button}</div>`);
+    whisperLine(gm, `${text}${buildButtonGrid([button])}`);
   }
 }
 

@@ -28,23 +28,23 @@ npm run format               # Prettier
 
 ## Module Responsibilities
 
-| Module         | Responsibility                                                                                                 |
-| -------------- | -------------------------------------------------------------------------------------------------------------- |
-| `index.js`     | Event registration, startup (`checkInstall`), public `CRL` API.                                                |
-| `commands.js`  | `!crl` parsing and routing, option validation, chat menus (main, listener card, settings, help).               |
-| `legacy.js`    | Parses version 1 `!crl \\action,key=value \\command` syntax.                                                   |
-| `listen.js`    | Chat listener: runs matching listeners, loop protection, inspector, `test`, observers.                         |
-| `analyse.js`   | Pure: turns a chat message into a description (type, speaker, character, template fields, text, rolls).        |
-| `match.js`     | Pure: listener matching, text terms, comparisons, die-size filters.                                            |
-| `actions.js`   | Placeholders, splitting commands into messages, speaker resolution, cooldown and loop counters.                |
-| `state.js`     | Persistent state, config, listener normalisation, version 1 state and rules conversion, rules (de)serialising. |
-| `store.js`     | The store character and its abilities: sync on startup, adoption, mirroring rules, Journal edit handlers.      |
-| `journals.js`  | Help and Command Deck handouts.                                                                                |
-| `ready.js`     | Welcome card (first install), optional ready card at each sandbox start, start-up notices.                     |
-| `chat.js`      | House-style chat cards, one-line messages, buttons and button grids, whispers and errors.                      |
-| `i18n.js`      | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                                     |
-| `constants.js` | Build placeholders, names, defaults, limits and colours.                                                       |
-| `utils.js`     | Small helpers: escaping, parsing, list splitting, GM lookup.                                                   |
+| Module         | Responsibility                                                                                                                   |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `index.js`     | Event registration, startup (`checkInstall`), public `CRL` API.                                                                  |
+| `commands.js`  | `!crl` parsing and routing, option validation, chat menus (main, listener card, settings, help).                                 |
+| `legacy.js`    | Parses version 1 `!crl \\action,key=value \\command` syntax.                                                                     |
+| `listen.js`    | Chat listener: runs matching listeners, loop protection, inspector, `test`, observers.                                           |
+| `analyse.js`   | Pure: turns a chat message into a description (type, speaker, character, template fields, text, rolls).                          |
+| `match.js`     | Pure: listener matching, text terms, comparisons, die-size filters.                                                              |
+| `actions.js`   | Placeholders, splitting commands into messages, speaker resolution, cooldown and loop counters.                                  |
+| `state.js`     | Persistent state, config, listener normalisation, version 1 state and rules conversion, rules (de)serialising.                   |
+| `store.js`     | The store character and its abilities: sync on startup, adoption, mirroring rules, Journal edit handlers.                        |
+| `journals.js`  | Help and Command Deck handouts.                                                                                                  |
+| `ready.js`     | Welcome card (first install), optional ready card at each sandbox start, start-up notices.                                       |
+| `chat.js`      | House-style chat cards, one-line messages, aligned buttons (equal-column grids, fixed-width button column), whispers and errors. |
+| `i18n.js`      | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                                                       |
+| `constants.js` | Build placeholders, names, defaults, limits and colours.                                                                         |
+| `utils.js`     | Small helpers: escaping, parsing, list splitting, GM lookup.                                                                     |
 
 `analyse.js`, `match.js`, `legacy.js` and most of `actions.js` must stay free of Roll20 globals so they can be unit tested directly. There are no circular imports.
 

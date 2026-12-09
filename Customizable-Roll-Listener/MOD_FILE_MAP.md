@@ -81,15 +81,15 @@ A quick reference for where to find each feature in the source.
 
 ## Handouts, Chat & Text
 
-| Task                      | File                          | Key function                                                   |
-| ------------------------- | ----------------------------- | -------------------------------------------------------------- |
-| Help handout              | `src/journals.js`             | `buildHelpHtml`                                                |
-| Command Deck handout      | `src/journals.js`             | `buildDeckHtml`                                                |
-| Create / refresh handouts | `src/journals.js`             | `installHandouts`                                              |
-| Chat cards and buttons    | `src/chat.js`                 | `whisper`, `buildCard`, `buildButton`, `buildRow`, `buildCode` |
-| Errors and warnings       | `src/chat.js`                 | `whisperError`, `whisperWarning`                               |
-| Translations              | `src/i18n.js`                 | `t`, `tRaw`, `getLocale`                                       |
-| English text              | `src/locales/locale/en-US.js` | —                                                              |
+| Task                      | File                          | Key function                                                                             |
+| ------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------- |
+| Help handout              | `src/journals.js`             | `buildHelpHtml`                                                                          |
+| Command Deck handout      | `src/journals.js`             | `buildDeckHtml`                                                                          |
+| Create / refresh handouts | `src/journals.js`             | `installHandouts`                                                                        |
+| Chat cards and buttons    | `src/chat.js`                 | `whisper`, `buildCard`, `buildButton`, `buildButtonGrid`, `buildButtonRows`, `buildCode` |
+| Errors and warnings       | `src/chat.js`                 | `whisperError`, `whisperWarning`                                                         |
+| Translations              | `src/i18n.js`                 | `t`, `tRaw`, `getLocale`                                                                 |
+| English text              | `src/locales/locale/en-US.js` | —                                                                                        |
 
 ## Tests
 
