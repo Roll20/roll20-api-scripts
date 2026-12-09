@@ -5,7 +5,7 @@
  * Name: Customizable Roll Listener
  * Script: CRL.js
  * Version: 2.2.0
- * Built: 2026-12-09T06:49:38.040Z
+ * Built: 2026-12-09T13:43:53.798Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -833,7 +833,7 @@ const CustomizableRollListenerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
   const SCRIPT_VERSION = '2.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T06:49:38.040Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T13:43:53.798Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -1538,6 +1538,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Luister aan',
       turnOff: 'Luister af',
       hideReady: 'Versteek by laai',
+      allowApi: 'Kontroleer API-opdragte',
     },
     prompts: {
       newName: 'Naam vir die nuwe luisteraar',
@@ -1668,6 +1669,8 @@ const CustomizableRollListenerMod = (() => {
       removed: '{count} luisteraar(s) verwyder waarvan die vermoë geskrap is.',
       listeningOff: 'Luister is afgeskakel. Tik !crl on om dit aan te skakel.',
       readyHint: '{count} luisteraar(s). Tik !crl vir die kieslys of !crl help vir elke bevel.',
+      apiSkipped:
+        'Die luisteraar "{name}" sou by hierdie API-opdrag pas, maar dit slaan API-opdragte oor. Weergawe 1-luisteraars het hulle nagegaan; opgraderings voor 2.2.0 het dit laat vaar.',
       loopStopped:
         'Die luisteraar "{name}" het te dikwels in \'n kort tyd afgegaan, waarskynlik omdat sy bevele dit weer laat afgaan, en is dus afgeskakel.',
       noCommands: 'Die luisteraar "{name}" het geen bevele om uit te voer nie.',
@@ -1932,6 +1935,7 @@ const CustomizableRollListenerMod = (() => {
           "Teks wat net gewone karakters bevat, word gewone teks en ignoreer nou hoof- en kleinletters. Teks wat simbole van gereelde uitdrukkings gebruik, bly 'n gereelde uitdrukking.",
           'Luisteraars met \'n rolresultaat maar sonder ## het vroeër met "not parseable" misluk; hulle gaan nou elke rol in die boodskap na.',
           "Mislukking beteken nou 'n teikenrol sonder suksesse; 'n rol presies op die teiken is 'n sukses.",
+          'Weergawe 1 het elke boodskap nagegaan, API-opdragte soos !splay fireballsound ingesluit, so omgeskakelde luisteraars gaan elke boodskaptipe na. Luisteraars wat deur weergawes 2.0.0 tot 2.1.0 opgegradeer is, slaan API-opdragte oor; die eerste keer dat een by ’n API-opdrag sou pas, fluister CRL vir die SL ’n knoppie wat dit regmaak.',
           'Die weergawe 1-bevele werk steeds:',
         ],
         colV1: 'Weergawe 1',
@@ -2013,6 +2017,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Escolta activada',
       turnOff: 'Escolta desactivada',
       hideReady: 'Amaga en carregar',
+      allowApi: 'Comprova les ordres API',
     },
     prompts: {
       newName: 'Nom del nou oient',
@@ -2146,6 +2151,8 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'L’escolta està desactivada. Escriu !crl on per activar-la.',
       readyHint:
         '{count} oient(s). Escriu !crl per al menú o !crl help per veure totes les ordres.',
+      apiSkipped:
+        'L’oient "{name}" coincidiria amb aquesta ordre API, però omet les ordres API. Els oients de la versió 1 les comprovaven; les actualitzacions anteriors a la 2.2.0 ho van perdre.',
       loopStopped:
         'L’oient "{name}" s’ha activat massa vegades en poc temps, probablement perquè les seves ordres el tornen a activar, així que s’ha desactivat.',
       noCommands: 'L’oient "{name}" no té ordres per executar.',
@@ -2411,6 +2418,7 @@ const CustomizableRollListenerMod = (() => {
           'El text que només conté caràcters normals passa a ser text normal i ara no distingeix entre majúscules i minúscules. El text que fa servir símbols d’expressions regulars continua sent una expressió regular.',
           'Els oients amb un resultat de tirada però sense ## fallaven amb "not parseable"; ara comproven cada tirada del missatge.',
           'Fracàs ara vol dir una tirada amb objectiu sense cap èxit; una tirada exactament igual a l’objectiu és un èxit.',
+          'La versió 1 comprovava tots els missatges, incloses ordres API com !splay fireballsound, així que els oients convertits comproven tots els tipus de missatge. Els oients actualitzats per les versions 2.0.0 a 2.1.0 ometen les ordres API; la primera vegada que un hauria coincidit amb una ordre API, CRL xiuxiueja al DJ un botó que ho arregla.',
           'Les ordres de la versió 1 encara funcionen:',
         ],
         colV1: 'Versió 1',
@@ -2492,6 +2500,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: '開啟監聽',
       turnOff: '關閉監聽',
       hideReady: '載入時隱藏',
+      allowApi: '檢查 API 指令',
     },
     prompts: {
       newName: '新監聽器的名稱',
@@ -2622,6 +2631,8 @@ const CustomizableRollListenerMod = (() => {
       removed: '已移除 {count} 個能力已被刪除的監聽器。',
       listeningOff: '監聽已關閉。輸入 !crl on 即可開啟。',
       readyHint: '{count} 個監聽器。輸入 !crl 開啟選單，或輸入 !crl help 查看所有指令。',
+      apiSkipped:
+        '監聽器「{name}」會符合這個 API 指令，但它設定為略過 API 指令。第 1 版的監聽器會檢查這些指令；2.2.0 之前的升級遺失了這個行為。',
       loopStopped:
         '監聽器「{name}」在短時間內觸發太多次，可能是它的指令又觸發了自己，因此已將它關閉。',
       noCommands: '監聽器「{name}」沒有可執行的指令。',
@@ -2878,6 +2889,7 @@ const CustomizableRollListenerMod = (() => {
           '只含一般字元的文字會變成純文字，現在比對時不分大小寫。使用正規表達式符號的文字仍維持為正規表達式。',
           '有擲骰結果但沒有 ## 的監聽器以前會因 "not parseable" 而失敗；現在它們會檢查訊息中的每一次擲骰。',
           'Fail 現在表示有目標值但沒有任何成功的擲骰；剛好等於目標值的擲骰算成功。',
+          '第 1 版會檢查每則訊息，包括 !splay fireballsound 這類 API 指令，因此轉換後的監聽器會檢查所有訊息類型。由 2.0.0 至 2.1.0 版升級的監聽器會略過 API 指令；當這類監聽器第一次本該符合 API 指令時，CRL 會私訊 GM 一個修正按鈕。',
           '第 1 版的指令仍然可用：',
         ],
         colV1: '第 1 版',
@@ -2959,6 +2971,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Naslouchání zapnuto',
       turnOff: 'Naslouchání vypnuto',
       hideReady: 'Skrýt při načtení',
+      allowApi: 'Kontrolovat příkazy API',
     },
     prompts: {
       newName: 'Název nového posluchače',
@@ -3090,6 +3103,8 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'Naslouchání je vypnuté. Zapnete ho příkazem !crl on.',
       readyHint:
         'Posluchači: {count}. Napište !crl pro nabídku nebo !crl help pro všechny příkazy.',
+      apiSkipped:
+        'Posluchač „{name}“ by odpovídal tomuto příkazu API, ale příkazy API přeskakuje. Posluchači verze 1 je kontrolovali; upgrady před verzí 2.2.0 to vypustily.',
       loopStopped:
         'Posluchač „{name}“ se v krátké době spustil příliš často, nejspíš proto, že ho jeho vlastní příkazy spouštějí znovu, a byl proto vypnut.',
       noCommands: 'Posluchač „{name}“ nemá žádné příkazy ke spuštění.',
@@ -3351,6 +3366,7 @@ const CustomizableRollListenerMod = (() => {
           'Text obsahující jen běžné znaky se stane prostým textem a nově nerozlišuje velká a malá písmena. Text se symboly regulárních výrazů zůstane regulárním výrazem.',
           'Posluchači s výsledkem hodu, ale bez ##, dříve selhávali s chybou „not parseable“; nyní kontrolují každý hod ve zprávě.',
           'Fail nyní znamená hod na cíl bez úspěchů; hod přesně na cíl je úspěch.',
+          'Verze 1 kontrolovala každou zprávu včetně příkazů API, jako je !splay fireballsound, takže převedení posluchači kontrolují všechny typy zpráv. Posluchači upgradovaní verzemi 2.0.0 až 2.1.0 příkazy API přeskakují; když by poprvé odpovídali příkazu API, CRL pošeptá GM tlačítko, které to opraví.',
           'Příkazy verze 1 stále fungují:',
         ],
         colV1: 'Verze 1',
@@ -3432,6 +3448,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Lytning til',
       turnOff: 'Lytning fra',
       hideReady: 'Skjul ved indlæsning',
+      allowApi: 'Tjek API-kommandoer',
     },
     prompts: {
       newName: 'Navn på den nye lytter',
@@ -3562,6 +3579,8 @@ const CustomizableRollListenerMod = (() => {
       removed: 'Fjernede {count} lytter(e), hvis evne var slettet.',
       listeningOff: 'Lytning er slået fra. Skriv !crl on for at slå den til.',
       readyHint: '{count} lytter(e). Skriv !crl for menuen eller !crl help for alle kommandoer.',
+      apiSkipped:
+        'Lytteren "{name}" ville matche denne API-kommando, men den springer API-kommandoer over. Lyttere fra version 1 tjekkede dem; opgraderinger før 2.2.0 fjernede det.',
       loopStopped:
         'Lytteren "{name}" blev udløst for ofte på kort tid, sandsynligvis fordi dens kommandoer udløser den igen, så den er slået fra.',
       noCommands: 'Lytteren "{name}" har ingen kommandoer at køre.',
@@ -3822,6 +3841,7 @@ const CustomizableRollListenerMod = (() => {
           'Tekst med kun almindelige tegn bliver almindelig tekst og skelner nu ikke mellem store og små bogstaver. Tekst med symboler fra regulære udtryk forbliver et regulært udtryk.',
           'Lyttere med et slagresultat men uden ## fejlede tidligere med "not parseable"; nu tjekker de alle slag i beskeden.',
           'Fail betyder nu et slag mod et mål uden succeser; et slag præcis på målet er en succes.',
+          'Version 1 tjekkede alle beskeder, også API-kommandoer som !splay fireballsound, så konverterede lyttere tjekker alle beskedtyper. Lyttere opgraderet af version 2.0.0 til 2.1.0 springer API-kommandoer over; første gang en ville have matchet en API-kommando, hvisker CRL en knap til GM’en, der retter det.',
           'Kommandoerne fra version 1 virker stadig:',
         ],
         colV1: 'Version 1',
@@ -3903,6 +3923,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Luisteren aan',
       turnOff: 'Luisteren uit',
       hideReady: 'Verbergen bij laden',
+      allowApi: 'API-commando’s controleren',
     },
     prompts: {
       newName: 'Naam voor de nieuwe luisteraar',
@@ -4034,6 +4055,8 @@ const CustomizableRollListenerMod = (() => {
       removed: '{count} luisteraar(s) verwijderd waarvan de vaardigheid was gewist.',
       listeningOff: 'Luisteren is uitgeschakeld. Typ !crl on om het aan te zetten.',
       readyHint: '{count} luisteraar(s). Typ !crl voor het menu of !crl help voor alle commando’s.',
+      apiSkipped:
+        'De luisteraar "{name}" zou op dit API-commando passen, maar slaat API-commando’s over. Luisteraars uit versie 1 controleerden ze; upgrades vóór 2.2.0 lieten dat vallen.',
       loopStopped:
         'De luisteraar "{name}" werd in korte tijd te vaak geactiveerd, waarschijnlijk omdat zijn commando’s hem opnieuw activeren, en is daarom uitgeschakeld.',
       noCommands: 'De luisteraar "{name}" heeft geen commando’s om uit te voeren.',
@@ -4300,6 +4323,7 @@ const CustomizableRollListenerMod = (() => {
           'Tekst met alleen gewone tekens wordt platte tekst en negeert nu hoofdletters en kleine letters. Tekst met symbolen van reguliere expressies blijft een reguliere expressie.',
           'Luisteraars met een worpresultaat maar zonder ## faalden vroeger met "not parseable"; ze controleren nu elke worp in het bericht.',
           'Fail betekent nu een worp met doel zonder successen; een worp precies op het doel is een succes.',
+          'Versie 1 controleerde elk bericht, ook API-commando’s zoals !splay fireballsound, dus omgezette luisteraars controleren elk berichttype. Luisteraars die door versie 2.0.0 tot 2.1.0 zijn geüpgraded, slaan API-commando’s over; de eerste keer dat zo’n luisteraar op een API-commando zou passen, fluistert CRL de SL een knop die het herstelt.',
           'De commando’s van versie 1 werken nog steeds:',
         ],
         colV1: 'Versie 1',
@@ -4381,6 +4405,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Listening On',
       turnOff: 'Listening Off',
       hideReady: 'Hide at load',
+      allowApi: 'Check API Commands',
     },
     prompts: {
       newName: 'Name for the new listener',
@@ -4512,6 +4537,8 @@ const CustomizableRollListenerMod = (() => {
       removed: 'Removed {count} listener(s) whose ability was deleted.',
       listeningOff: 'Listening is switched off. Type !crl on to turn it on.',
       readyHint: '{count} listener(s). Type !crl for the menu or !crl help for every command.',
+      apiSkipped:
+        'The listener "{name}" would match this API command, but it skips API commands. Version 1 listeners checked them; upgrades before 2.2.0 dropped that.',
       loopStopped:
         'The listener "{name}" fired too often in a short time, probably because its commands trigger it again, so it has been switched off.',
       noCommands: 'The listener "{name}" has no commands to run.',
@@ -4772,6 +4799,7 @@ const CustomizableRollListenerMod = (() => {
           'Text that only holds plain characters becomes plain text and now ignores upper and lower case. Text using regular expression symbols stays a regular expression.',
           'Listeners with a roll result but no ## used to fail with "not parseable"; they now check every roll in the message.',
           'Fail now means a target roll with no successes; a roll exactly on the target is a success.',
+          'Version 1 checked every message, API commands such as !splay fireballsound included, so converted listeners check every message type. Listeners upgraded by versions 2.0.0 to 2.1.0 skip API commands; the first time one would have matched an API command, CRL whispers the GM a button that fixes it.',
           'The version 1 commands still work:',
         ],
         colV1: 'Version 1',
@@ -4853,6 +4881,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Kuuntelu päälle',
       turnOff: 'Kuuntelu pois',
       hideReady: 'Piilota latauksessa',
+      allowApi: 'Tarkista API-komennot',
     },
     prompts: {
       newName: 'Uuden kuuntelijan nimi',
@@ -4984,6 +5013,8 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'Kuuntelu on pois päältä. Kirjoita !crl on kytkeäksesi sen päälle.',
       readyHint:
         '{count} kuuntelija(a). Kirjoita !crl avataksesi valikon tai !crl help nähdäksesi kaikki komennot.',
+      apiSkipped:
+        'Kuuntelija ”{name}” vastaisi tätä API-komentoa, mutta se ohittaa API-komennot. Version 1 kuuntelijat tarkistivat ne; ennen versiota 2.2.0 tehdyt päivitykset poistivat sen.',
       loopStopped:
         'Kuuntelija ”{name}” laukesi liian usein lyhyessä ajassa, luultavasti koska sen komennot laukaisevat sen uudelleen, joten se on kytketty pois päältä.',
       noCommands: 'Kuuntelijalla ”{name}” ei ole suoritettavia komentoja.',
@@ -5246,6 +5277,7 @@ const CustomizableRollListenerMod = (() => {
           'Teksti, jossa on vain tavallisia merkkejä, muuttuu tavalliseksi tekstiksi eikä enää välitä isoista ja pienistä kirjaimista. Säännöllisen lausekkeen symboleja käyttävä teksti pysyy säännöllisenä lausekkeena.',
           'Kuuntelijat, joilla oli heiton tulos mutta ei ##-merkkiä, epäonnistuivat ennen virheellä ”not parseable”; nyt ne tarkistavat viestin jokaisen heiton.',
           'Epäonnistuminen tarkoittaa nyt rajaheittoa ilman onnistumisia; täsmälleen rajan suuruinen heitto on onnistuminen.',
+          'Versio 1 tarkisti jokaisen viestin, myös API-komennot kuten !splay fireballsound, joten muunnetut kuuntelijat tarkistavat kaikki viestityypit. Versioiden 2.0.0–2.1.0 päivittämät kuuntelijat ohittavat API-komennot; kun sellainen ensimmäisen kerran olisi vastannut API-komentoa, CRL kuiskaa pelinjohtajalle painikkeen, joka korjaa sen.',
           'Version 1 komennot toimivat yhä:',
         ],
         colV1: 'Versio 1',
@@ -5327,6 +5359,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Activer l’écoute',
       turnOff: 'Couper l’écoute',
       hideReady: 'Masquer au chargement',
+      allowApi: 'Vérifier les commandes API',
     },
     prompts: {
       newName: 'Nom du nouvel écouteur',
@@ -5458,6 +5491,8 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'L’écoute est désactivée. Tapez !crl on pour l’activer.',
       readyHint:
         '{count} écouteur(s). Tapez !crl pour le menu ou !crl help pour toutes les commandes.',
+      apiSkipped:
+        'L’écouteur « {name} » correspondrait à cette commande API, mais il ignore les commandes API. Les écouteurs de la version 1 les vérifiaient ; les mises à niveau antérieures à 2.2.0 ont perdu ce comportement.',
       loopStopped:
         'L’écouteur « {name} » s’est déclenché trop souvent en peu de temps, sans doute parce que ses commandes le redéclenchent ; il a donc été désactivé.',
       noCommands: 'L’écouteur « {name} » n’a aucune commande à exécuter.',
@@ -5725,6 +5760,7 @@ const CustomizableRollListenerMod = (() => {
           'Un texte qui ne contient que des caractères simples devient du texte simple et ignore désormais les majuscules et minuscules. Un texte utilisant des symboles d’expression régulière reste une expression régulière.',
           'Les écouteurs avec un résultat de jet mais sans ## échouaient avec « not parseable » ; ils vérifient désormais tous les jets du message.',
           'Échec signifie désormais un jet à seuil sans aucune réussite ; un jet exactement égal au seuil est une réussite.',
+          'La version 1 vérifiait chaque message, y compris les commandes API comme !splay fireballsound, donc les écouteurs convertis vérifient tous les types de message. Les écouteurs mis à niveau par les versions 2.0.0 à 2.1.0 ignorent les commandes API ; la première fois que l’un d’eux aurait correspondu à une commande API, CRL chuchote au MJ un bouton qui corrige cela.',
           'Les commandes de la version 1 fonctionnent toujours :',
         ],
         colV1: 'Version 1',
@@ -5806,6 +5842,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Lauschen an',
       turnOff: 'Lauschen aus',
       hideReady: 'Beim Laden ausblenden',
+      allowApi: 'API-Befehle prüfen',
     },
     prompts: {
       newName: 'Name des neuen Listeners',
@@ -5936,6 +5973,8 @@ const CustomizableRollListenerMod = (() => {
       removed: '{count} Listener entfernt, deren Fähigkeit gelöscht wurde.',
       listeningOff: 'Lauschen ist ausgeschaltet. Gib !crl on ein, um es einzuschalten.',
       readyHint: '{count} Listener. Gib !crl für das Menü oder !crl help für alle Befehle ein.',
+      apiSkipped:
+        'Der Listener „{name}“ würde zu diesem API-Befehl passen, überspringt aber API-Befehle. Listener aus Version 1 haben sie geprüft; Upgrades vor 2.2.0 haben das entfernt.',
       loopStopped:
         'Der Listener „{name}“ hat in kurzer Zeit zu oft ausgelöst, vermutlich weil seine Befehle ihn erneut auslösen, und wurde daher ausgeschaltet.',
       noCommands: 'Der Listener „{name}“ hat keine Befehle zum Ausführen.',
@@ -6201,6 +6240,7 @@ const CustomizableRollListenerMod = (() => {
           'Text, der nur einfache Zeichen enthält, wird zu Klartext und ignoriert nun Groß- und Kleinschreibung. Text mit Symbolen regulärer Ausdrücke bleibt ein regulärer Ausdruck.',
           'Listener mit Wurfergebnis, aber ohne ## schlugen früher mit „not parseable“ fehl; jetzt prüfen sie jeden Wurf der Nachricht.',
           'Fehlschlag bedeutet nun ein Zielwurf ohne Erfolge; ein Wurf genau auf dem Zielwert ist ein Erfolg.',
+          'Version 1 prüfte jede Nachricht, auch API-Befehle wie !splay fireballsound, daher prüfen umgewandelte Listener jeden Nachrichtentyp. Listener, die von den Versionen 2.0.0 bis 2.1.0 umgewandelt wurden, überspringen API-Befehle; wenn einer zum ersten Mal zu einem API-Befehl gepasst hätte, flüstert CRL der SL eine Schaltfläche, die das behebt.',
           'Die Befehle aus Version 1 funktionieren weiterhin:',
         ],
         colV1: 'Version 1',
@@ -6282,6 +6322,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Ακρόαση ανοιχτή',
       turnOff: 'Ακρόαση κλειστή',
       hideReady: 'Απόκρυψη κατά τη φόρτωση',
+      allowApi: 'Έλεγχος εντολών API',
     },
     prompts: {
       newName: 'Όνομα του νέου ακροατή',
@@ -6414,6 +6455,8 @@ const CustomizableRollListenerMod = (() => {
         'Η ακρόαση είναι απενεργοποιημένη. Πληκτρολογήστε !crl on για να την ενεργοποιήσετε.',
       readyHint:
         '{count} ακροατές. Πληκτρολογήστε !crl για το μενού ή !crl help για όλες τις εντολές.',
+      apiSkipped:
+        'Ο ακροατής «{name}» θα ταίριαζε με αυτή την εντολή API, αλλά παραλείπει τις εντολές API. Οι ακροατές της έκδοσης 1 τις έλεγχαν· οι αναβαθμίσεις πριν από την 2.2.0 το αφαίρεσαν.',
       loopStopped:
         'Ο ακροατής «{name}» ενεργοποιήθηκε πολύ συχνά σε σύντομο χρόνο, πιθανώς επειδή οι εντολές του τον ενεργοποιούν ξανά, γι’ αυτό απενεργοποιήθηκε.',
       noCommands: 'Ο ακροατής «{name}» δεν έχει εντολές για εκτέλεση.',
@@ -6679,6 +6722,7 @@ const CustomizableRollListenerMod = (() => {
           'Κείμενο με μόνο απλούς χαρακτήρες γίνεται απλό κείμενο και πλέον αγνοεί πεζά-κεφαλαία. Κείμενο με σύμβολα κανονικών εκφράσεων παραμένει κανονική έκφραση.',
           'Οι ακροατές με αποτέλεσμα ζαριάς αλλά χωρίς ## αποτύγχαναν με «not parseable»· τώρα ελέγχουν κάθε ζαριά του μηνύματος.',
           'Αποτυχία σημαίνει πλέον ζαριά με στόχο χωρίς επιτυχίες· μια ζαριά ακριβώς στον στόχο είναι επιτυχία.',
+          'Η έκδοση 1 έλεγχε κάθε μήνυμα, μαζί με εντολές API όπως η !splay fireballsound, οπότε οι ακροατές που μετατρέπονται ελέγχουν κάθε τύπο μηνύματος. Οι ακροατές που αναβαθμίστηκαν από τις εκδόσεις 2.0.0 έως 2.1.0 παραλείπουν τις εντολές API· την πρώτη φορά που κάποιος θα ταίριαζε με εντολή API, το CRL ψιθυρίζει στον ΑΠ ένα κουμπί που το διορθώνει.',
           'Οι εντολές της έκδοσης 1 εξακολουθούν να λειτουργούν:',
         ],
         colV1: 'Έκδοση 1',
@@ -6760,6 +6804,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'האזנה פעילה',
       turnOff: 'האזנה כבויה',
       hideReady: 'הסתר בטעינה',
+      allowApi: 'בדוק פקודות API',
     },
     prompts: {
       newName: 'שם המאזין החדש',
@@ -6889,6 +6934,8 @@ const CustomizableRollListenerMod = (() => {
       removed: 'הוסרו {count} מאזינים שהיכולת שלהם נמחקה.',
       listeningOff: 'ההאזנה כבויה. הקלידו !crl on כדי להפעיל אותה.',
       readyHint: '{count} מאזינים. הקלידו !crl לתפריט או !crl help לרשימת כל הפקודות.',
+      apiSkipped:
+        'המאזין "{name}" היה תואם לפקודת API זו, אך הוא מדלג על פקודות API. מאזינים מגרסה 1 בדקו אותן; שדרוגים לפני 2.2.0 ביטלו זאת.',
       loopStopped:
         'המאזין "{name}" הופעל יותר מדי פעמים בזמן קצר, כנראה כי הפקודות שלו מפעילות אותו שוב, ולכן הוא כובה.',
       noCommands: 'למאזין "{name}" אין פקודות להרצה.',
@@ -7146,6 +7193,7 @@ const CustomizableRollListenerMod = (() => {
           'טקסט שמכיל רק תווים רגילים הופך לטקסט רגיל, ומעכשיו אין בו הבחנה בין אותיות גדולות לקטנות. טקסט שמשתמש בסימנים של ביטוי רגולרי נשאר ביטוי רגולרי.',
           'מאזינים עם תוצאת הטלה אבל בלי ## נכשלו בעבר עם "not parseable"; עכשיו הם בודקים כל הטלה בהודעה.',
           'כישלון פירושו עכשיו הטלה עם יעד ללא הצלחות; הטלה שמגיעה בדיוק ליעד היא הצלחה.',
+          'גרסה 1 בדקה כל הודעה, כולל פקודות API כמו !splay fireballsound, ולכן מאזינים שהומרו בודקים כל סוג הודעה. מאזינים ששודרגו בגרסאות 2.0.0 עד 2.1.0 מדלגים על פקודות API; בפעם הראשונה שמאזין כזה היה תואם לפקודת API, CRL לוחש למנחה כפתור שמתקן זאת.',
           'הפקודות של גרסה 1 עדיין עובדות:',
         ],
         colV1: 'גרסה 1',
@@ -7227,6 +7275,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Figyelés be',
       turnOff: 'Figyelés ki',
       hideReady: 'Elrejtés betöltéskor',
+      allowApi: 'API-parancsok ellenőrzése',
     },
     prompts: {
       newName: 'Az új figyelő neve',
@@ -7358,6 +7407,8 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'A figyelés ki van kapcsolva. Bekapcsoláshoz írja be: !crl on',
       readyHint:
         '{count} figyelő. Írja be a !crl parancsot a menühöz, vagy a !crl help parancsot az összes parancshoz.',
+      apiSkipped:
+        'A(z) „{name}” figyelő illeszkedne erre az API-parancsra, de kihagyja az API-parancsokat. Az 1-es verzió figyelői ellenőrizték őket; a 2.2.0 előtti frissítések ezt elhagyták.',
       loopStopped:
         'A(z) „{name}” figyelő rövid idő alatt túl sokszor aktiválódott, valószínűleg mert a parancsai újra aktiválják, ezért kikapcsoltuk.',
       noCommands: 'A(z) „{name}” figyelőnek nincsenek futtatható parancsai.',
@@ -7623,6 +7674,7 @@ const CustomizableRollListenerMod = (() => {
           'A csak egyszerű karaktereket tartalmazó szöveg egyszerű szöveg lesz, és már nem számít benne a kis- és nagybetű. A reguláris kifejezések jeleit használó szöveg reguláris kifejezés marad.',
           'A dobáseredményt figyelő, de ## nélküli figyelők korábban „not parseable” hibával elbuktak; most az üzenet minden dobását ellenőrzik.',
           'A kudarc mostantól siker nélküli céldobást jelent; a pontosan a célt elérő dobás siker.',
+          'Az 1-es verzió minden üzenetet ellenőrzött, az olyan API-parancsokat is, mint a !splay fireballsound, ezért az átalakított figyelők minden üzenettípust ellenőriznek. A 2.0.0–2.1.0 verziók által frissített figyelők kihagyják az API-parancsokat; amikor egy ilyen először illeszkedett volna egy API-parancsra, a CRL egy javító gombot suttog a KM-nek.',
           'Az 1-es verzió parancsai továbbra is működnek:',
         ],
         colV1: '1-es verzió',
@@ -7704,6 +7756,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Ascolto attivo',
       turnOff: 'Ascolto disattivato',
       hideReady: 'Nascondi al caricamento',
+      allowApi: 'Controlla i comandi API',
     },
     prompts: {
       newName: 'Nome del nuovo listener',
@@ -7834,6 +7887,8 @@ const CustomizableRollListenerMod = (() => {
       removed: 'Rimossi {count} listener la cui abilità è stata eliminata.',
       listeningOff: "L'ascolto è disattivato. Digita !crl on per attivarlo.",
       readyHint: "{count} listener. Digita !crl per il menu o !crl help per l'elenco dei comandi.",
+      apiSkipped:
+        'Il listener "{name}" corrisponderebbe a questo comando API, ma salta i comandi API. I listener della versione 1 li controllavano; gli aggiornamenti precedenti alla 2.2.0 lo hanno perso.',
       loopStopped:
         'Il listener "{name}" si è attivato troppe volte in poco tempo, probabilmente perché i suoi comandi lo riattivano, quindi è stato disattivato.',
       noCommands: 'Il listener "{name}" non ha comandi da eseguire.',
@@ -8098,6 +8153,7 @@ const CustomizableRollListenerMod = (() => {
           "Il testo che contiene solo caratteri normali diventa testo semplice e ora ignora maiuscole e minuscole. Il testo che usa simboli delle espressioni regolari resta un'espressione regolare.",
           'I listener con un risultato del tiro ma senza ## fallivano con "not parseable"; ora controllano ogni tiro del messaggio.',
           'Fallimento ora indica un tiro con soglia senza successi; un tiro esattamente uguale alla soglia è un successo.',
+          'La versione 1 controllava ogni messaggio, compresi i comandi API come !splay fireballsound, quindi i listener convertiti controllano ogni tipo di messaggio. I listener aggiornati dalle versioni da 2.0.0 a 2.1.0 saltano i comandi API; la prima volta che uno avrebbe corrisposto a un comando API, CRL sussurra al GM un pulsante che lo corregge.',
           'I comandi della versione 1 funzionano ancora:',
         ],
         colV1: 'Versione 1',
@@ -8179,6 +8235,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'リスニングをオン',
       turnOff: 'リスニングをオフ',
       hideReady: '読み込み時に隠す',
+      allowApi: 'APIコマンドを確認する',
     },
     prompts: {
       newName: '新しいリスナーの名前',
@@ -8309,6 +8366,8 @@ const CustomizableRollListenerMod = (() => {
       removed: 'アビリティが削除された {count} 個のリスナーを削除しました。',
       listeningOff: 'リスニングはオフです。オンにするには !crl on と入力してください。',
       readyHint: 'リスナー {count} 個。!crl でメニュー、!crl help ですべてのコマンドを表示します。',
+      apiSkipped:
+        'リスナー「{name}」はこのAPIコマンドに一致しますが、APIコマンドをスキップする設定です。バージョン 1 のリスナーはAPIコマンドも確認していましたが、2.2.0より前のアップグレードでこの動作が失われました。',
       loopStopped:
         'リスナー「{name}」が短時間に何度も発動したため、オフにしました。コマンドが自身を再び発動させている可能性があります。',
       noCommands: 'リスナー「{name}」には実行するコマンドがありません。',
@@ -8571,6 +8630,7 @@ const CustomizableRollListenerMod = (() => {
           '通常の文字だけのテキストはプレーンテキストになり、大文字と小文字を区別しなくなります。正規表現の記号を使ったテキストは正規表現のままです。',
           'ロール結果を指定していて ## のないリスナーは、以前は「not parseable」で失敗していましたが、今はメッセージ内のすべてのロールをチェックします。',
           '失敗は、目標値付きのロールで成功が 0 の場合を指すようになりました。目標値ちょうどのロールは成功です。',
+          'バージョン 1 は !splay fireballsound のようなAPIコマンドも含めてすべてのメッセージを確認していたため、変換されたリスナーはすべてのメッセージタイプを確認します。バージョン 2.0.0〜2.1.0 でアップグレードされたリスナーはAPIコマンドをスキップします。そのようなリスナーが初めてAPIコマンドに一致しそうになったとき、CRLは修正ボタンをGMにささやきます。',
           'バージョン 1 のコマンドも引き続き使えます:',
         ],
         colV1: 'バージョン 1',
@@ -8652,6 +8712,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: '감지 켜기',
       turnOff: '감지 끄기',
       hideReady: '불러올 때 숨기기',
+      allowApi: 'API 명령 확인',
     },
     prompts: {
       newName: '새 리스너의 이름',
@@ -8782,6 +8843,8 @@ const CustomizableRollListenerMod = (() => {
       removed: '어빌리티가 삭제된 리스너 {count}개를 제거했습니다.',
       listeningOff: '감지가 꺼져 있습니다. 켜려면 !crl on을 입력하세요.',
       readyHint: '리스너 {count}개. 메뉴는 !crl, 전체 명령어는 !crl help를 입력하세요.',
+      apiSkipped:
+        '리스너 "{name}"은(는) 이 API 명령과 일치하지만 API 명령을 건너뜁니다. 버전 1 리스너는 API 명령도 확인했지만, 2.2.0 이전 업그레이드에서 이 동작이 빠졌습니다.',
       loopStopped:
         '리스너 "{name}"이(가) 짧은 시간에 너무 자주 발동해 꺼졌습니다. 명령어가 리스너를 다시 발동시키는 것으로 보입니다.',
       noCommands: '리스너 "{name}"에는 실행할 명령어가 없습니다.',
@@ -9041,6 +9104,7 @@ const CustomizableRollListenerMod = (() => {
           '일반 문자로만 된 텍스트는 일반 텍스트가 되며 이제 대소문자를 구분하지 않습니다. 정규식 기호를 쓴 텍스트는 정규식으로 남습니다.',
           '굴림 결과는 있지만 ##이 없는 리스너는 예전에는 "not parseable" 오류로 실패했지만, 이제는 메시지의 모든 굴림을 확인합니다.',
           '이제 실패는 목표값이 있는 굴림에서 성공이 없는 경우를 뜻합니다. 목표값과 정확히 같은 굴림은 성공입니다.',
+          '버전 1은 !splay fireballsound 같은 API 명령을 포함해 모든 메시지를 확인했으므로, 변환된 리스너는 모든 메시지 유형을 확인합니다. 버전 2.0.0~2.1.0에서 업그레이드된 리스너는 API 명령을 건너뜁니다. 그런 리스너가 처음으로 API 명령과 일치했을 때 CRL이 GM에게 이를 고치는 버튼을 귓속말로 보냅니다.',
           '버전 1 명령어도 계속 쓸 수 있습니다:',
         ],
         colV1: '버전 1',
@@ -9122,6 +9186,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Nasłuchiwanie wł.',
       turnOff: 'Nasłuchiwanie wył.',
       hideReady: 'Ukryj przy wczytaniu',
+      allowApi: 'Sprawdzaj polecenia API',
     },
     prompts: {
       newName: 'Nazwa nowego listenera',
@@ -9254,6 +9319,8 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'Nasłuchiwanie jest wyłączone. Wpisz !crl on, aby je włączyć.',
       readyHint:
         'Listenery: {count}. Wpisz !crl, aby otworzyć menu, lub !crl help, aby zobaczyć wszystkie polecenia.',
+      apiSkipped:
+        'Listener „{name}” pasowałby do tego polecenia API, ale pomija polecenia API. Listenery z wersji 1 je sprawdzały; aktualizacje sprzed 2.2.0 to usunęły.',
       loopStopped:
         'Listener „{name}” uruchamiał się zbyt często w krótkim czasie, prawdopodobnie dlatego, że jego polecenia uruchamiają go ponownie, więc został wyłączony.',
       noCommands: 'Listener „{name}” nie ma poleceń do wykonania.',
@@ -9517,6 +9584,7 @@ const CustomizableRollListenerMod = (() => {
           'Tekst zawierający tylko zwykłe znaki staje się zwykłym tekstem i teraz nie rozróżnia wielkości liter. Tekst z symbolami wyrażeń regularnych pozostaje wyrażeniem regularnym.',
           'Listenery z wynikiem rzutu, ale bez ##, kończyły się wcześniej błędem „not parseable”; teraz sprawdzają każdy rzut w wiadomości.',
           'Porażka oznacza teraz rzut z progiem bez sukcesów; rzut równy progowi jest sukcesem.',
+          'Wersja 1 sprawdzała każdą wiadomość, w tym polecenia API takie jak !splay fireballsound, więc przekonwertowane listenery sprawdzają każdy typ wiadomości. Listenery zaktualizowane przez wersje od 2.0.0 do 2.1.0 pomijają polecenia API; gdy taki listener po raz pierwszy pasowałby do polecenia API, CRL szepcze MG przycisk, który to naprawia.',
           'Polecenia z wersji 1 nadal działają:',
         ],
         colV1: 'Wersja 1',
@@ -9598,6 +9666,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Ligar escuta',
       turnOff: 'Desligar escuta',
       hideReady: 'Ocultar ao carregar',
+      allowApi: 'Verificar comandos API',
     },
     prompts: {
       newName: 'Nome do novo ouvinte',
@@ -9730,6 +9799,8 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'A escuta está desligada. Escreva !crl on para a ligar.',
       readyHint:
         '{count} ouvinte(s). Escreva !crl para ver o menu ou !crl help para ver todos os comandos.',
+      apiSkipped:
+        'O ouvinte "{name}" corresponderia a este comando API, mas ignora comandos API. Os ouvintes da versão 1 verificavam-nos; as atualizações anteriores à 2.2.0 perderam isso.',
       loopStopped:
         'O ouvinte "{name}" foi acionado demasiadas vezes em pouco tempo, provavelmente porque os seus comandos o voltam a acionar, por isso foi desligado.',
       noCommands: 'O ouvinte "{name}" não tem comandos para executar.',
@@ -9995,6 +10066,7 @@ const CustomizableRollListenerMod = (() => {
           'O texto que só contém caracteres comuns passa a texto simples e agora ignora maiúsculas e minúsculas. O texto que usa símbolos de expressão regular continua a ser uma expressão regular.',
           'Os ouvintes com resultado de lançamento mas sem ## falhavam com "not parseable"; agora verificam todos os lançamentos da mensagem.',
           'Falha significa agora um lançamento com alvo sem nenhum sucesso; um lançamento exatamente no alvo é um sucesso.',
+          'A versão 1 verificava todas as mensagens, incluindo comandos API como !splay fireballsound, por isso os ouvintes convertidos verificam todos os tipos de mensagem. Os ouvintes atualizados pelas versões 2.0.0 a 2.1.0 ignoram comandos API; na primeira vez que um deles corresponderia a um comando API, o CRL sussurra ao mestre um botão que corrige isso.',
           'Os comandos da versão 1 continuam a funcionar:',
         ],
         colV1: 'Versão 1',
@@ -10076,6 +10148,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Ligar escuta',
       turnOff: 'Desligar escuta',
       hideReady: 'Ocultar ao carregar',
+      allowApi: 'Verificar comandos API',
     },
     prompts: {
       newName: 'Nome do novo ouvinte',
@@ -10207,6 +10280,8 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'A escuta está desligada. Digite !crl on para ligá-la.',
       readyHint:
         '{count} ouvinte(s). Digite !crl para ver o menu ou !crl help para ver todos os comandos.',
+      apiSkipped:
+        'O ouvinte "{name}" corresponderia a este comando API, mas ignora comandos API. Os ouvintes da versão 1 os verificavam; atualizações anteriores à 2.2.0 perderam isso.',
       loopStopped:
         'O ouvinte "{name}" foi acionado vezes demais em pouco tempo, provavelmente porque seus comandos o acionam de novo, então ele foi desligado.',
       noCommands: 'O ouvinte "{name}" não tem comandos para executar.',
@@ -10472,6 +10547,7 @@ const CustomizableRollListenerMod = (() => {
           'Texto com apenas caracteres comuns vira texto simples e agora ignora maiúsculas e minúsculas. Texto com símbolos de expressão regular continua sendo uma expressão regular.',
           'Ouvintes com resultado de rolagem mas sem ## falhavam com "not parseable"; agora eles verificam todas as rolagens da mensagem.',
           'Falha agora significa uma rolagem com alvo sem nenhum sucesso; uma rolagem exatamente no alvo é um sucesso.',
+          'A versão 1 verificava todas as mensagens, incluindo comandos API como !splay fireballsound, então os ouvintes convertidos verificam todos os tipos de mensagem. Ouvintes atualizados pelas versões 2.0.0 a 2.1.0 ignoram comandos API; na primeira vez que um deles corresponderia a um comando API, o CRL sussurra ao mestre um botão que corrige isso.',
           'Os comandos da versão 1 continuam funcionando:',
         ],
         colV1: 'Versão 1',
@@ -10553,6 +10629,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Прослушивание вкл.',
       turnOff: 'Прослушивание выкл.',
       hideReady: 'Скрыть при загрузке',
+      allowApi: 'Проверять команды API',
     },
     prompts: {
       newName: 'Имя нового слушателя',
@@ -10686,6 +10763,8 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'Прослушивание выключено. Введите !crl on, чтобы включить его.',
       readyHint:
         'Слушателей: {count}. Введите !crl, чтобы открыть меню, или !crl help, чтобы увидеть все команды.',
+      apiSkipped:
+        'Слушатель «{name}» совпал бы с этой командой API, но он пропускает команды API. Слушатели версии 1 их проверяли; обновления до 2.2.0 это убрали.',
       loopStopped:
         'Слушатель «{name}» срабатывал слишком часто за короткое время — вероятно, его команды снова его запускают, — поэтому он выключен.',
       noCommands: 'У слушателя «{name}» нет команд для выполнения.',
@@ -10951,6 +11030,7 @@ const CustomizableRollListenerMod = (() => {
           'Текст из одних обычных символов становится обычным текстом и теперь ищется без учёта регистра. Текст с символами регулярных выражений остаётся регулярным выражением.',
           'Слушатели с результатом броска, но без ##, раньше завершались ошибкой «not parseable»; теперь они проверяют каждый бросок в сообщении.',
           'fail теперь означает бросок с порогом без единого успеха; бросок, ровно достигший порога, — успех.',
+          'Версия 1 проверяла каждое сообщение, включая команды API вроде !splay fireballsound, поэтому преобразованные слушатели проверяют все типы сообщений. Слушатели, обновлённые версиями 2.0.0–2.1.0, пропускают команды API; когда такой слушатель впервые совпал бы с командой API, CRL шепчет ГМ кнопку, которая это исправляет.',
           'Команды версии 1 по-прежнему работают:',
         ],
         colV1: 'Версия 1',
@@ -11032,6 +11112,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Activar escucha',
       turnOff: 'Desactivar escucha',
       hideReady: 'Ocultar al cargar',
+      allowApi: 'Comprobar comandos API',
     },
     prompts: {
       newName: 'Nombre del nuevo oyente',
@@ -11165,6 +11246,8 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'La escucha está desactivada. Escribe !crl on para activarla.',
       readyHint:
         '{count} oyente(s). Escribe !crl para ver el menú o !crl help para ver todos los comandos.',
+      apiSkipped:
+        'El oyente "{name}" coincidiría con este comando API, pero omite los comandos API. Los oyentes de la versión 1 los comprobaban; las actualizaciones anteriores a la 2.2.0 lo perdieron.',
       loopStopped:
         'El oyente "{name}" se activó demasiadas veces en poco tiempo, probablemente porque sus comandos lo vuelven a activar, así que se ha desactivado.',
       noCommands: 'El oyente "{name}" no tiene comandos que ejecutar.',
@@ -11429,6 +11512,7 @@ const CustomizableRollListenerMod = (() => {
           'El texto que solo contiene caracteres normales pasa a ser texto normal y ahora no distingue entre mayúsculas y minúsculas. El texto que usa símbolos de expresiones regulares sigue siendo una expresión regular.',
           'Los oyentes con un resultado de tirada pero sin ## fallaban antes con "not parseable"; ahora comprueban todas las tiradas del mensaje.',
           'Fallo ahora significa una tirada con objetivo sin ningún éxito; una tirada que iguala exactamente el objetivo es un éxito.',
+          'La versión 1 comprobaba todos los mensajes, incluidos comandos API como !splay fireballsound, así que los oyentes convertidos comprueban todos los tipos de mensaje. Los oyentes actualizados por las versiones 2.0.0 a 2.1.0 omiten los comandos API; la primera vez que uno habría coincidido con un comando API, CRL susurra al DJ un botón que lo arregla.',
           'Los comandos de la versión 1 siguen funcionando:',
         ],
         colV1: 'Versión 1',
@@ -11510,6 +11594,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Lyssning på',
       turnOff: 'Lyssning av',
       hideReady: 'Dölj vid laddning',
+      allowApi: 'Kontrollera API-kommandon',
     },
     prompts: {
       newName: 'Namn på den nya lyssnaren',
@@ -11640,6 +11725,8 @@ const CustomizableRollListenerMod = (() => {
       removed: 'Tog bort {count} lyssnare vars förmåga hade tagits bort.',
       listeningOff: 'Lyssningen är avstängd. Skriv !crl on för att slå på den.',
       readyHint: '{count} lyssnare. Skriv !crl för menyn eller !crl help för alla kommandon.',
+      apiSkipped:
+        'Lyssnaren "{name}" skulle matcha detta API-kommando, men den hoppar över API-kommandon. Lyssnare från version 1 kontrollerade dem; uppgraderingar före 2.2.0 tog bort det.',
       loopStopped:
         'Lyssnaren "{name}" utlöstes för ofta på kort tid, troligen för att dess kommandon utlöser den igen, så den har stängts av.',
       noCommands: 'Lyssnaren "{name}" har inga kommandon att köra.',
@@ -11902,6 +11989,7 @@ const CustomizableRollListenerMod = (() => {
           'Text som bara innehåller vanliga tecken blir vanlig text och skiljer nu inte på stora och små bokstäver. Text med tecken för reguljära uttryck förblir ett reguljärt uttryck.',
           'Lyssnare med ett slagresultat men utan ## misslyckades förut med "not parseable"; nu kontrollerar de alla slag i meddelandet.',
           'Misslyckat betyder nu ett slag mot mål utan lyckade; ett slag exakt på målet är lyckat.',
+          'Version 1 kontrollerade varje meddelande, även API-kommandon som !splay fireballsound, så konverterade lyssnare kontrollerar alla meddelandetyper. Lyssnare som uppgraderats av version 2.0.0 till 2.1.0 hoppar över API-kommandon; första gången en sådan skulle ha matchat ett API-kommando viskar CRL en knapp till SL som rättar det.',
           'Kommandona från version 1 fungerar fortfarande:',
         ],
         colV1: 'Version 1',
@@ -11983,6 +12071,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Dinleme Açık',
       turnOff: 'Dinleme Kapalı',
       hideReady: 'Yüklemede gizle',
+      allowApi: 'API Komutlarını Denetle',
     },
     prompts: {
       newName: 'Yeni dinleyicinin adı',
@@ -12112,6 +12201,8 @@ const CustomizableRollListenerMod = (() => {
       removed: 'Yeteneği silinen {count} dinleyici kaldırıldı.',
       listeningOff: 'Dinleme kapalı. Açmak için !crl on yazın.',
       readyHint: '{count} dinleyici. Menü için !crl, tüm komutlar için !crl help yazın.',
+      apiSkipped:
+        '"{name}" dinleyicisi bu API komutuyla eşleşirdi, ancak API komutlarını atlıyor. Sürüm 1 dinleyicileri bunları denetliyordu; 2.2.0 öncesi yükseltmeler bunu kaldırdı.',
       loopStopped:
         '"{name}" dinleyicisi kısa sürede çok sık tetiklendiği için kapatıldı; büyük olasılıkla komutları onu yeniden tetikliyor.',
       noCommands: '"{name}" dinleyicisinin çalıştıracak komutu yok.',
@@ -12377,6 +12468,7 @@ const CustomizableRollListenerMod = (() => {
           'Yalnızca düz karakterler içeren metin düz metne dönüşür ve artık büyük/küçük harf ayrımı yapmaz. Düzenli ifade sembolleri kullanan metin düzenli ifade olarak kalır.',
           'Atış sonucu olan ama ## içermeyen dinleyiciler eskiden "not parseable" hatasıyla başarısız oluyordu; artık mesajdaki her atışı kontrol ederler.',
           'fail artık hiç başarı olmayan hedefli atış anlamına gelir; hedefi tam tutturan atış başarıdır.',
+          'Sürüm 1, !splay fireballsound gibi API komutları dahil her mesajı denetliyordu, bu yüzden dönüştürülen dinleyiciler her mesaj türünü denetler. 2.0.0–2.1.0 sürümlerinin yükselttiği dinleyiciler API komutlarını atlar; böyle bir dinleyici ilk kez bir API komutuyla eşleşecek olduğunda CRL, GM’ye bunu düzelten bir düğme fısıldar.',
           'Sürüm 1 komutları hâlâ çalışır:',
         ],
         colV1: 'Sürüm 1',
@@ -12458,6 +12550,7 @@ const CustomizableRollListenerMod = (() => {
       turnOn: 'Прослуховування увімк.',
       turnOff: 'Прослуховування вимк.',
       hideReady: 'Сховати під час завантаження',
+      allowApi: 'Перевіряти команди API',
     },
     prompts: {
       newName: 'Ім’я нового слухача',
@@ -12590,6 +12683,8 @@ const CustomizableRollListenerMod = (() => {
       listeningOff: 'Прослуховування вимкнено. Введіть !crl on, щоб увімкнути його.',
       readyHint:
         'Слухачів: {count}. Введіть !crl, щоб відкрити меню, або !crl help, щоб побачити всі команди.',
+      apiSkipped:
+        'Слухач «{name}» збігся б із цією командою API, але він пропускає команди API. Слухачі версії 1 їх перевіряли; оновлення до 2.2.0 це прибрали.',
       loopStopped:
         'Слухач «{name}» спрацьовував надто часто за короткий час — імовірно, його команди знову його запускають, — тому його вимкнено.',
       noCommands: 'Слухач «{name}» не має команд для виконання.',
@@ -12853,6 +12948,7 @@ const CustomizableRollListenerMod = (() => {
           'Текст лише зі звичайних символів стає звичайним текстом і тепер шукається без урахування регістру. Текст із символами регулярних виразів залишається регулярним виразом.',
           'Слухачі з результатом кидка, але без ##, раніше завершувалися помилкою «not parseable»; тепер вони перевіряють кожен кидок у повідомленні.',
           'fail тепер означає кидок із порогом без жодного успіху; кидок, що рівно досяг порогу, — успіх.',
+          'Версія 1 перевіряла кожне повідомлення, зокрема команди API на кшталт !splay fireballsound, тому перетворені слухачі перевіряють усі типи повідомлень. Слухачі, оновлені версіями 2.0.0–2.1.0, пропускають команди API; коли такий слухач уперше збігся б із командою API, CRL шепоче ГМ кнопку, яка це виправляє.',
           'Команди версії 1 досі працюють:',
         ],
         colV1: 'Версія 1',
@@ -13929,7 +14025,8 @@ const CustomizableRollListenerMod = (() => {
    * {txt, templates, roll}. Version 1 turned the first "##" of each text into
    * the pattern \$\[\[\d\]\] and matched text as a regular expression; text
    * that only holds plain characters becomes plain text, anything else stays
-   * a regular expression.
+   * a regular expression. Version 1 checked every message, API commands such
+   * as "!splay fireballsound" included, so the listener gets every type.
    *
    * @param {object} rules Version 1 rules.
    * @param {string} name Listener name.
@@ -13946,6 +14043,7 @@ const CustomizableRollListenerMod = (() => {
     return normaliseListener({
       name,
       templates: toList(rules.templates),
+      types: [...MESSAGE_TYPES],
       text,
       regex,
       results: toList(rules.roll),
@@ -14739,6 +14837,9 @@ const CustomizableRollListenerMod = (() => {
   // Callbacks registered through the public API.
   const observers = [];
 
+  // Listeners the GM has already been told skip API commands (this session).
+  const apiHinted = new Set();
+
   /**
    * Translates a key in the active locale.
    *
@@ -15002,7 +15103,42 @@ const CustomizableRollListenerMod = (() => {
         if (fired && listener.stop) {
           break;
         }
+      } else if (verdict.reason === 'type') {
+        hintApiCommands(id, listener, message);
       }
+    }
+  }
+
+  /**
+   * Tells the GM, once a session, about a listener that would have matched an
+   * API command (such as "!splay fireballsound") if it checked API commands.
+   * Listeners upgraded by 2.0.0 to 2.1.0 lost version 1's habit of checking
+   * every message, so this points at the one-click fix.
+   *
+   * @param {string} id Listener ID.
+   * @param {object} listener Listener rules.
+   * @param {object} message Analysed message.
+   * @returns {void}
+   */
+  function hintApiCommands(id, listener, message) {
+    if (
+      message.type !== 'api' ||
+      listener.types.length > 0 ||
+      apiHinted.has(id) ||
+      /^!crl/i.test(message.text) ||
+      !matchListener({ ...listener, types: ['api'] }, message).ok
+    ) {
+      return;
+    }
+    apiHinted.add(id);
+    const text = escapeHtml(tr$2('messages.apiSkipped', { name: listener.name }));
+    const button = buildButton(
+      tr$2('buttons.allowApi'),
+      `${COMMAND} edit ${id} --types ${MESSAGE_TYPES.join(',')}`
+    );
+    const gms = getGmPlayerIds();
+    for (const gm of gms.length > 0 ? gms : [null]) {
+      whisperLine(gm, `${text}<div style="margin-top:4px">${button}</div>`);
     }
   }
 
@@ -16141,7 +16277,9 @@ const CustomizableRollListenerMod = (() => {
         } else if (found) {
           fail(playerId, 'nameTaken', { name: parsed.name });
         } else {
-          createListener(playerId, parsed.name, parsed.options, parsed.commands);
+          // Version 1 checked every message, API commands included.
+          const options = { types: MESSAGE_TYPES.join(','), ...parsed.options };
+          createListener(playerId, parsed.name, options, parsed.commands);
         }
       },
     ],
