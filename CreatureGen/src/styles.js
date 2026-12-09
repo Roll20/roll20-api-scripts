@@ -15,7 +15,6 @@ import {
   COLOR_HEADER_TEXT,
   COLOR_MUTED,
   COLOR_TEXT,
-  HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
 import { getDirectionStyle } from './i18n.js';
@@ -29,7 +28,6 @@ export const SECTION_BAND = `font-family:Arial,sans-serif;background:${COLOR_HEA
 export const HANDOUT_STYLE = {
   outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
   header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
-  icon: 'width:40px;height:40px;display:block;margin:0 auto 6px auto;border:none;border-radius:6px;',
   h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
   subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
   h2: `${SECTION_BAND}margin:16px 0 6px 0;font-size:1.15em;`,
@@ -76,8 +74,8 @@ export function handoutSection(text) {
 }
 
 /**
- * Builds a handout's header band: the Mod's icon centred above the title,
- * then the subtitle.
+ * Builds a handout's header band: the title, then the subtitle. The Mod's icon
+ * is the handout's journal avatar, which Roll20 already shows above the notes.
  *
  * @param {string} title Title text (escaped here).
  * @param {string} subtitle Subtitle text (escaped here).
@@ -85,12 +83,11 @@ export function handoutSection(text) {
  */
 export function handoutHeader(title, subtitle) {
   const s = HANDOUT_STYLE;
-  const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${s.icon}">` : '';
-  return `<div style="${s.header}">${icon}<h1 style="${s.h1}">${escapeHtml(title)}</h1><p style="${s.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+  return `<div style="${s.header}"><h1 style="${s.h1}">${escapeHtml(title)}</h1><p style="${s.subtitle}">${escapeHtml(subtitle)}</p></div>`;
 }
 
 /**
- * Builds a whole handout: the header band with the Mod's icon, name and a subtitle,
+ * Builds a whole handout: the header band with the Mod's name and a subtitle,
  * the body, and a footer.
  *
  * @param {string} lang Locale code (for right-to-left languages).

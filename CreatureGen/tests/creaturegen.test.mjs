@@ -99,14 +99,11 @@ describe('start-up', () => {
     await run(api, '!creaturegen config showReadyMessage off');
     assert.equal(api.cgState().settings.showReadyMessage, false);
   });
-  it('puts the Mod icon at the top of every handout', () => {
+  it('gives every handout the Mod icon as its journal avatar, not in the notes', () => {
     const api = start();
     for (const h of api.ofType('handout')) {
-      assert.match(
-        h.attrs.notes,
-        /^<div[^>]*>\s*<div[^>]*><img src="https:\/\/files\.d20\.io\/images\/509616481\/[^"]*" alt="" style="width:40px;height:40px;/,
-        h.attrs.name
-      );
+      assert.match(h.attrs.avatar || '', /\/images\/509616481\//, h.attrs.name);
+      assert.doesNotMatch(h.attrs.notes, /509616481/, h.attrs.name);
     }
   });
   it('lists every language in the Help handout with a switch button, the one in use highlighted', async () => {

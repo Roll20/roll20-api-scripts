@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [2.1.0] - 2026-12-09
 
-Tokens for the same creature share one journal, and CreatureGen gets the house look shared by MidNiteShadow7's Mods: an optional ready message, language buttons in the Help handout and the Mod icon on every card and handout.
+Tokens for the same creature share one journal, and CreatureGen gets the house look shared by MidNiteShadow7's Mods: an optional ready message, language buttons in the Help handout and the Mod icon on every chat card.
 
 ### Added
 
@@ -15,7 +15,7 @@ Tokens for the same creature share one journal, and CreatureGen gets the house l
 - A welcome card on the first start, with buttons for the menu, importing, the Help handout and the settings.
 - **Show the ready message at load** setting (`showReadyMessage`, off by default, also a One-Click option): a short card with Menu, Help, Settings and **Hide at load** buttons each time the API sandbox starts.
 - A Languages section in the Help handout: click a language's code to switch to it.
-- The Mod's icon in the header of every chat card and handout.
+- The Mod's icon in the header of every chat card (handouts show it as their journal icon).
 - The how-to video and a Languages table in the README.
 
 ### Changed
