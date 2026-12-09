@@ -5,7 +5,7 @@
  * Name: Hexploration
  * Script: Hexploration.js
  * Version: 2.1.0
- * Built: 2026-12-09T17:34:24.059Z
+ * Built: 2026-12-09T20:24:27.405Z
  */
 const HexplorationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HexplorationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Hexploration';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T17:34:24.059Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T20:24:27.405Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -557,7 +557,7 @@ const HexplorationMod = (() => {
    * @returns {number} Width in pixels.
    */
   function charWidth(c) {
-    if (/[⺀-鿿가-힯豈-﫿＀-￯]/.test(c)) {
+    if (/[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/.test(c)) {
       return 12.5;
     }
     if (/[ijlI.,:;'!|]/.test(c)) {
