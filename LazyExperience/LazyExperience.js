@@ -5,7 +5,7 @@
  * Name: LazyExperience
  * Script: LazyExperience.js
  * Version: 1.2.0
- * Built: 2026-12-09T14:57:56.241Z
+ * Built: 2026-12-09T15:12:00.743Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const LazyExperienceMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T14:57:56.241Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T15:12:00.743Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -477,9 +477,14 @@ const LazyExperienceMod = (() => {
   const CHAT_ICON_STYLE =
     'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
 
-  // How a button sits in a line of text, and how it fills a cell of a button grid.
+  // How a button sits in a line of text, and how it fills a cell of a button grid:
+  // the whole cell, at the row's full height (the cell is height:1px, which a table
+  // row stretches), label centred and wrapped inside it. display:block comes first
+  // in case Roll20 drops flex.
   const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+  const BUTTON_GRID_LAYOUT =
+    'display:block;display:flex;align-items:center;justify-content:center;height:100%;box-sizing:border-box;margin:0;text-align:center;white-space:normal';
+  const GRID_CELL_STYLE = 'padding:2px;height:1px';
 
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
@@ -689,7 +694,7 @@ const LazyExperienceMod = (() => {
     const width = single ? 100 : Math.floor(100 / columns);
     const cells = row.map(
       (button) =>
-        `<td${span} style="width:${width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
+        `<td${span} style="width:${width}%;${GRID_CELL_STYLE}">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
     );
     return `<tr>${cells.join('')}</tr>`;
   }
@@ -792,6 +797,29 @@ const LazyExperienceMod = (() => {
       '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
       `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeForChat(label)}</td>`,
       `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
+      '</tr></table>',
+    ].join('');
+  }
+
+  /**
+   * Builds a row with a label on the left and its buttons on the right. The
+   * buttons fill the right half in equal columns, so every button row in a card
+   * has the same width and right edge; a long value wraps inside its button.
+   *
+   * @param {string} label Label text (escaped for chat, as names come from sheets).
+   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton.
+   * @param {string} [detail=''] Small print after the label (escaped for chat).
+   * @returns {string} HTML string.
+   */
+  function buildButtonRow(label, buttons, detail = '') {
+    const list = buttons.filter(Boolean);
+    const after = detail
+      ? ` <span style="font-size:0.9em;color:${COLOR_TEXT}">${escapeForChat(detail)}</span>`
+      : '';
+    return [
+      '<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:1px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle;padding:0 4px 0 0">${escapeForChat(label)}${after}</td>`,
+      `<td style="width:50%;vertical-align:middle;padding:0">${buildButtonGrid(list, list.length).replace('margin:2px 0', 'margin:0')}</td>`,
       '</tr></table>',
     ].join('');
   }
@@ -14040,6 +14068,9 @@ const LazyExperienceMod = (() => {
 
   // Journal handouts: Help, Command Deck and the Session Log.
 
+  // How a handout button sits in text; a button grid swaps it for BUTTON_GRID_LAYOUT.
+  const HANDOUT_BUTTON_LAYOUT = 'display:inline-block;margin:2px 3px;';
+
   const STYLE = {
     outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
     header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
@@ -14055,8 +14086,9 @@ const LazyExperienceMod = (() => {
     code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
     link: `color:${COLOR_ACCENT};`,
     footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+    // Both kinds have a 1px border, so they are the same height.
+    btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;${HANDOUT_BUTTON_LAYOUT}font-weight:bold;`,
+    btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;${HANDOUT_BUTTON_LAYOUT}`,
     section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
   };
@@ -14126,7 +14158,8 @@ const LazyExperienceMod = (() => {
   function buildLocaleButton(locale, current) {
     const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
     const command = `${COMMAND} set language ${locale.code}`;
-    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+    // One fixed width, so the codes line up in a straight column.
+    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;width:5.6em;box-sizing:border-box;text-align:center;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
   }
 
   /**
@@ -14286,6 +14319,31 @@ const LazyExperienceMod = (() => {
   }
 
   /**
+   * Lays Command Deck buttons out in equal columns, each button filling its cell
+   * at the row's full height. A single button left over on the last row takes the
+   * whole row.
+   *
+   * @param {string[]} buttons Buttons from handoutButton.
+   * @param {number} [columns=3] Buttons per row.
+   * @returns {string} HTML table.
+   */
+  function handoutButtonGrid(buttons, columns = 3) {
+    const rows = [];
+    for (let i = 0; i < buttons.length; i += columns) {
+      const row = buttons.slice(i, i + columns);
+      const single = row.length === 1 && columns > 1;
+      const span = single ? ` colspan="${columns}"` : '';
+      const width = single ? 100 : Math.floor(100 / columns);
+      const cells = row.map(
+        (button) =>
+          `<td${span} style="width:${width}%;${GRID_CELL_STYLE}">${button.replace(HANDOUT_BUTTON_LAYOUT, `${BUTTON_GRID_LAYOUT};`)}</td>`
+      );
+      rows.push(`<tr>${cells.join('')}</tr>`);
+    }
+    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  }
+
+  /**
    * Builds the Command Deck handout HTML.
    *
    * @param {string} locale Locale code.
@@ -14296,7 +14354,7 @@ const LazyExperienceMod = (() => {
     const tr = (key, vars) => t(key, lang, vars);
     const btn = (key, cmd, dark = false) => handoutButton(tr('buttons.' + key), cmd, dark);
     const group = (titleKey, descKey, buttons) =>
-      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${handoutButtonGrid(buttons)}`;
     const xp = `?{${tr('prompts.xp')}}`;
     const reason = `?{${tr('prompts.reason')}| }`;
     const confirmEnd = `?{${tr('prompts.confirmEnd')}|${tr('options.yesNo.yes')},yes|${tr('options.yesNo.no')},no}`;
@@ -15935,7 +15993,7 @@ const LazyExperienceMod = (() => {
     const toggle = rec.absent
       ? buildSecondaryButton(tr('buttons.present'), `${COMMAND} present ${ids}`)
       : buildSecondaryButton(tr('buttons.absent'), `${COMMAND} absent ${ids}`);
-    return buildRow(row.name, `${escapeForChat(detail)} ${bonus}${toggle}`);
+    return buildButtonRow(row.name, [bonus, toggle], detail);
   }
 
   /**
@@ -16052,10 +16110,9 @@ const LazyExperienceMod = (() => {
     return [
       buildSectionLabel(tr('menu.excluded')),
       ...excluded.map((c) =>
-        buildRow(
-          c.get('name'),
-          buildSecondaryButton(tr('buttons.include'), `${COMMAND} include --ids ${c.id} --roster`)
-        )
+        buildButtonRow(c.get('name'), [
+          buildSecondaryButton(tr('buttons.include'), `${COMMAND} include --ids ${c.id} --roster`),
+        ])
       ),
     ];
   }
@@ -16164,7 +16221,7 @@ const LazyExperienceMod = (() => {
    *
    * @param {Function} tr Translate shortcut.
    * @param {Function} cmd Builds the set command for a value.
-   * @returns {string} Button HTML.
+   * @returns {string[]} Buttons HTML.
    */
   function trackButtons(tr, cmd) {
     const value = getConfig().pf1Track;
@@ -16173,20 +16230,20 @@ const LazyExperienceMod = (() => {
       .join('|');
     const plan =
       value === TRACK_SHEET || !value.includes(',') ? 'fast 1, medium 4, slow 14' : value;
-    return (
+    return [
       buildSecondaryButton(
         trackLabel(value, tr),
         cmd(rollQuery(tr('settings.pf1Track.label'), query))
-      ) +
-      buildSecondaryButton(tr('buttons.trackPlan'), cmd(rollQuery(tr('prompts.trackPlan'), plan)))
-    );
+      ),
+      buildSecondaryButton(tr('buttons.trackPlan'), cmd(rollQuery(tr('prompts.trackPlan'), plan))),
+    ];
   }
 
   /**
-   * Builds the edit button for one setting.
+   * Builds the edit button (or, for the Pathfinder 1E track, buttons) for one setting.
    *
    * @param {string} key Setting name.
-   * @returns {string} Button HTML.
+   * @returns {string|string[]} Button HTML.
    */
   function settingButton(key) {
     const { tr } = helpers();
@@ -16259,7 +16316,7 @@ const LazyExperienceMod = (() => {
     for (const [title, keys] of settingGroups()) {
       lines.push(buildSectionLabel(tr(title)));
       for (const key of keys) {
-        lines.push(buildRow(tr(`settings.${key}.label`), settingButton(key)));
+        lines.push(buildButtonRow(tr(`settings.${key}.label`), [settingButton(key)].flat()));
       }
     }
     lines.push(

@@ -27,11 +27,14 @@ import {
   SCRIPT_VERSION,
   SHORT_ALIAS,
 } from './constants.js';
-import { buildLocaleFlag } from './chat.js';
+import { BUTTON_GRID_LAYOUT, GRID_CELL_STYLE, buildLocaleFlag } from './chat.js';
 import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
 import { getConfig, getState } from './state.js';
 import { PROFILES } from './systems.js';
 import { escapeForChat, escapeHtml, formatNumber } from './utils.js';
+
+// How a handout button sits in text; a button grid swaps it for BUTTON_GRID_LAYOUT.
+const HANDOUT_BUTTON_LAYOUT = 'display:inline-block;margin:2px 3px;';
 
 const STYLE = {
   outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
@@ -48,8 +51,9 @@ const STYLE = {
   code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
   link: `color:${COLOR_ACCENT};`,
   footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
-  btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
+  // Both kinds have a 1px border, so they are the same height.
+  btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;${HANDOUT_BUTTON_LAYOUT}font-weight:bold;`,
+  btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;${HANDOUT_BUTTON_LAYOUT}`,
   section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
   desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
 };
@@ -119,7 +123,8 @@ export function handoutHeader(title, subtitle) {
 export function buildLocaleButton(locale, current) {
   const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
   const command = `${COMMAND} set language ${locale.code}`;
-  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  // One fixed width, so the codes line up in a straight column.
+  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;width:5.6em;box-sizing:border-box;text-align:center;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
 }
 
 /**
@@ -279,6 +284,31 @@ export function handoutButton(label, command, dark = false) {
 }
 
 /**
+ * Lays Command Deck buttons out in equal columns, each button filling its cell
+ * at the row's full height. A single button left over on the last row takes the
+ * whole row.
+ *
+ * @param {string[]} buttons Buttons from handoutButton.
+ * @param {number} [columns=3] Buttons per row.
+ * @returns {string} HTML table.
+ */
+function handoutButtonGrid(buttons, columns = 3) {
+  const rows = [];
+  for (let i = 0; i < buttons.length; i += columns) {
+    const row = buttons.slice(i, i + columns);
+    const single = row.length === 1 && columns > 1;
+    const span = single ? ` colspan="${columns}"` : '';
+    const width = single ? 100 : Math.floor(100 / columns);
+    const cells = row.map(
+      (button) =>
+        `<td${span} style="width:${width}%;${GRID_CELL_STYLE}">${button.replace(HANDOUT_BUTTON_LAYOUT, `${BUTTON_GRID_LAYOUT};`)}</td>`
+    );
+    rows.push(`<tr>${cells.join('')}</tr>`);
+  }
+  return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+}
+
+/**
  * Builds the Command Deck handout HTML.
  *
  * @param {string} locale Locale code.
@@ -289,7 +319,7 @@ export function buildDeckHtml(locale) {
   const tr = (key, vars) => t(key, lang, vars);
   const btn = (key, cmd, dark = false) => handoutButton(tr('buttons.' + key), cmd, dark);
   const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${handoutButtonGrid(buttons)}`;
   const xp = `?{${tr('prompts.xp')}}`;
   const reason = `?{${tr('prompts.reason')}| }`;
   const confirmEnd = `?{${tr('prompts.confirmEnd')}|${tr('options.yesNo.yes')},yes|${tr('options.yesNo.no')},no}`;

@@ -3,6 +3,7 @@
 import {
   buildButton,
   buildButtonGrid,
+  buildButtonRow,
   buildDivider,
   buildItemTitle,
   buildLocaleFlag,
@@ -115,7 +116,7 @@ function memberRow(tr, row) {
   const toggle = rec.absent
     ? buildSecondaryButton(tr('buttons.present'), `${COMMAND} present ${ids}`)
     : buildSecondaryButton(tr('buttons.absent'), `${COMMAND} absent ${ids}`);
-  return buildRow(row.name, `${escapeForChat(detail)} ${bonus}${toggle}`);
+  return buildButtonRow(row.name, [bonus, toggle], detail);
 }
 
 /**
@@ -232,10 +233,9 @@ function excludedEntries(tr) {
   return [
     buildSectionLabel(tr('menu.excluded')),
     ...excluded.map((c) =>
-      buildRow(
-        c.get('name'),
-        buildSecondaryButton(tr('buttons.include'), `${COMMAND} include --ids ${c.id} --roster`)
-      )
+      buildButtonRow(c.get('name'), [
+        buildSecondaryButton(tr('buttons.include'), `${COMMAND} include --ids ${c.id} --roster`),
+      ])
     ),
   ];
 }
@@ -344,7 +344,7 @@ function systemButton(tr, cmd) {
  *
  * @param {Function} tr Translate shortcut.
  * @param {Function} cmd Builds the set command for a value.
- * @returns {string} Button HTML.
+ * @returns {string[]} Buttons HTML.
  */
 function trackButtons(tr, cmd) {
   const value = getConfig().pf1Track;
@@ -352,19 +352,20 @@ function trackButtons(tr, cmd) {
     .map((v) => `${queryLabel(tr('options.pf1Track.' + v))},${v}`)
     .join('|');
   const plan = value === TRACK_SHEET || !value.includes(',') ? 'fast 1, medium 4, slow 14' : value;
-  return (
+  return [
     buildSecondaryButton(
       trackLabel(value, tr),
       cmd(rollQuery(tr('settings.pf1Track.label'), query))
-    ) + buildSecondaryButton(tr('buttons.trackPlan'), cmd(rollQuery(tr('prompts.trackPlan'), plan)))
-  );
+    ),
+    buildSecondaryButton(tr('buttons.trackPlan'), cmd(rollQuery(tr('prompts.trackPlan'), plan))),
+  ];
 }
 
 /**
- * Builds the edit button for one setting.
+ * Builds the edit button (or, for the Pathfinder 1E track, buttons) for one setting.
  *
  * @param {string} key Setting name.
- * @returns {string} Button HTML.
+ * @returns {string|string[]} Button HTML.
  */
 function settingButton(key) {
   const { tr } = helpers();
@@ -431,7 +432,7 @@ export function showSettings(playerId) {
   for (const [title, keys] of settingGroups()) {
     lines.push(buildSectionLabel(tr(title)));
     for (const key of keys) {
-      lines.push(buildRow(tr(`settings.${key}.label`), settingButton(key)));
+      lines.push(buildButtonRow(tr(`settings.${key}.label`), [settingButton(key)].flat()));
     }
   }
   lines.push(

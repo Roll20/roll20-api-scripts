@@ -19,7 +19,7 @@ LazyExperience gets non-earners (familiars, pets, steeds and followers that gain
 
 ### Changed
 
-- Chat cards, menus and one-line messages use the same look as MidNiteShadow7's other Mods, readable in Roll20's light and dark themes; menu buttons are laid out in grids.
+- Chat cards, menus and one-line messages use the same look as MidNiteShadow7's other Mods, readable in Roll20's light and dark themes. Buttons are the same size and line up: menu buttons sit in grids of equal columns, the buttons beside settings and party members fill one column with the same width and right edge (long values wrap inside), buttons in a row share one height, the Command Deck is a grid, and the language codes in the Help handout share one width.
 - The Languages table in the Help handout lists Code, Language and Native name, in that order.
 
 ### Fixed

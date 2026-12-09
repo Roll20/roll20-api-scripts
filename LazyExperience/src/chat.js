@@ -70,9 +70,14 @@ const LINE_STYLE = [
   'font-size:0.92em',
 ].join(';');
 
-// How a button sits in a line of text, and how it fills a cell of a button grid.
+// How a button sits in a line of text, and how it fills a cell of a button grid:
+// the whole cell, at the row's full height (the cell is height:1px, which a table
+// row stretches), label centred and wrapped inside it. display:block comes first
+// in case Roll20 drops flex.
 const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+export const BUTTON_GRID_LAYOUT =
+  'display:block;display:flex;align-items:center;justify-content:center;height:100%;box-sizing:border-box;margin:0;text-align:center;white-space:normal';
+export const GRID_CELL_STYLE = 'padding:2px;height:1px';
 
 const BUTTON_STYLE = [
   `background:${COLOR_BUTTON_BG}`,
@@ -293,7 +298,7 @@ function buildGridRow(row, columns) {
   const width = single ? 100 : Math.floor(100 / columns);
   const cells = row.map(
     (button) =>
-      `<td${span} style="width:${width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
+      `<td${span} style="width:${width}%;${GRID_CELL_STYLE}">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
   );
   return `<tr>${cells.join('')}</tr>`;
 }
@@ -396,6 +401,29 @@ export function buildRow(label, valueHtml) {
     '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
     `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeForChat(label)}</td>`,
     `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
+    '</tr></table>',
+  ].join('');
+}
+
+/**
+ * Builds a row with a label on the left and its buttons on the right. The
+ * buttons fill the right half in equal columns, so every button row in a card
+ * has the same width and right edge; a long value wraps inside its button.
+ *
+ * @param {string} label Label text (escaped for chat, as names come from sheets).
+ * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton.
+ * @param {string} [detail=''] Small print after the label (escaped for chat).
+ * @returns {string} HTML string.
+ */
+export function buildButtonRow(label, buttons, detail = '') {
+  const list = buttons.filter(Boolean);
+  const after = detail
+    ? ` <span style="font-size:0.9em;color:${COLOR_TEXT}">${escapeForChat(detail)}</span>`
+    : '';
+  return [
+    '<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:1px 0"><tr>',
+    `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle;padding:0 4px 0 0">${escapeForChat(label)}${after}</td>`,
+    `<td style="width:50%;vertical-align:middle;padding:0">${buildButtonGrid(list, list.length).replace('margin:2px 0', 'margin:0')}</td>`,
     '</tr></table>',
   ].join('');
 }

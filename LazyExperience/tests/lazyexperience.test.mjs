@@ -626,6 +626,35 @@ test('handouts show the Mod icon once (as the avatar), cards in the header, and 
   assert.match(french.get('notes'), /href="!lazyxp set language fr" style="background:#b8862b/);
 });
 
+test('buttons line up: every card button fills a grid cell, the deck is a grid, codes share one width', async () => {
+  const g = await game();
+  const anchors = (html) => html.match(/<a [^>]*>/g) || [];
+  await g.command(`!lazyxp exclude --ids ${g.atala.id}`);
+  for (const cmd of ['!lazyxp', '!lazyxp roster', '!lazyxp settings', '!lazyxp lang']) {
+    await g.command(cmd);
+    const card = g.lastChat();
+    const buttons = anchors(card);
+    assert.ok(buttons.length > 0, cmd);
+    for (const a of buttons) {
+      assert.match(a, /height:100%/, `${cmd}: ${a}`);
+    }
+    // Every grid cell stretches to its row, so buttons in a row are one height.
+    for (const td of card.match(/<td[^>]*>(?=<a )/g) || []) {
+      assert.match(td, /height:1px/, cmd);
+    }
+  }
+  const deck = g.sandbox.findObjs({ _type: 'handout', name: 'LazyExperience - Command Deck' })[0];
+  for (const a of anchors(deck.get('notes'))) {
+    assert.match(a, /height:100%/, a);
+  }
+  const help = g.sandbox.findObjs({ _type: 'handout', name: 'LazyExperience - Help' })[0];
+  const codes = anchors(help.get('notes')).filter((a) => a.includes('set language'));
+  assert.equal(codes.length, 24);
+  for (const a of codes) {
+    assert.match(a, /width:5\.6em/, a);
+  }
+});
+
 test('the welcome card shows once; the ready card only when the setting is on', async () => {
   const g = createSandbox();
   g.pc2024('Kildrak', { controlledby: 'p1' });
