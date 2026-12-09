@@ -146,20 +146,22 @@ test('the Help handout lists the languages as buttons that switch language', asy
 });
 
 /**
- * Returns every button drawn by a table cell (house rule: the cell draws the
- * button), with the cell's height and width and the command it runs.
+ * Returns every button (house rule: a one-cell table of a set height inside a
+ * cell of a fixed width), with its height and width and the command it runs.
  *
  * @param {string} html Chat or handout HTML.
  * @returns {{href: string, height: string, width: string}[]} One entry per button.
  */
 function buttonCells(html) {
-  return [...html.matchAll(/<td(?: colspan="\d+")? style="([^"]*)"><a href="([^"]*)"/g)].map(
-    ([, style, href]) => ({
-      href,
-      height: /(?:^|;)height:([^;]+)/.exec(style)?.[1] ?? '',
-      width: /(?:^|;)width:([^;]+)/.exec(style)?.[1] ?? '',
-    })
-  );
+  return [
+    ...html.matchAll(
+      /<td(?: colspan="\d+")? style="([^"]*)"><table[^>]*><tr><td style="([^"]*)"><a href="([^"]*)"/g
+    ),
+  ].map(([, outer, cell, href]) => ({
+    href,
+    height: /(?:^|;)height:([^;]+)/.exec(cell)?.[1] ?? '',
+    width: /(?:^|;)width:([^;]+)/.exec(outer)?.[1] ?? '',
+  }));
 }
 
 test('buttons line up: one height per card, settings in one fixed-width column, equal grids', async () => {
