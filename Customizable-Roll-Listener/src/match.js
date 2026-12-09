@@ -9,12 +9,8 @@ import { escapeRegExp, toText } from './utils.js';
 // Placeholder a listener's text uses for "an inline roll goes here".
 export const ROLL_PLACEHOLDER = '##';
 
-const MARKER_PATTERN = '\\$\\[\\[\\d+\\]\\]';
+const MARKER_PATTERN = String.raw`\$\[\[\d+\]\]`;
 const MARKER_GLOBAL = /\$\[\[(\d+)\]\]/g;
-
-// A template field condition: name, operator (= is, != is not, ~ contains,
-// !~ does not contain) and value, such as "subcategory=Attack".
-const FIELD_TERM = /^([^=~!]+?)\s*(!=|!~|=|~)\s*([\s\S]*)$/;
 
 /**
  * Parses a comparison typed by the GM: "15", "=15", ">=15", ">15", "<=5",
@@ -111,33 +107,46 @@ export function matchText(listener, message) {
   const rollIndexes = new Set();
   let usedPlaceholder = false;
   for (const term of listener.text) {
-    let pattern;
-    try {
-      pattern = compileTerm(term, listener.regex);
-    } catch {
-      return { ok: false, rollIndexes, usedPlaceholder };
-    }
-    const hits = [...message.raw.matchAll(pattern)].filter((hit) => hit[0].length > 0);
-    if (term.includes(ROLL_PLACEHOLDER)) {
-      usedPlaceholder = true;
-      for (const hit of hits) {
-        for (const marker of hit[0].matchAll(MARKER_GLOBAL)) {
-          rollIndexes.add(Number(marker[1]));
-        }
-      }
-      if (hits.length === 0) {
-        return { ok: false, rollIndexes, usedPlaceholder };
-      }
-      continue;
-    }
-    // Text without "##" may also be found in the readable text, so roll
-    // totals and rollable table results can be matched.
-    pattern.lastIndex = 0;
-    if (hits.length === 0 && !pattern.test(message.text)) {
+    const hasPlaceholder = term.includes(ROLL_PLACEHOLDER);
+    usedPlaceholder ||= hasPlaceholder;
+    if (!termFound(term, hasPlaceholder, listener.regex, message, rollIndexes)) {
       return { ok: false, rollIndexes, usedPlaceholder };
     }
   }
   return { ok: true, rollIndexes, usedPlaceholder };
+}
+
+/**
+ * Looks for one text term in a message. A term with "##" is searched in the
+ * raw content and adds the inline rolls it matched to rollIndexes; a term
+ * without one may also be found in the readable text, so roll totals and
+ * rollable table results can be matched.
+ *
+ * @param {string} term Term typed by the GM.
+ * @param {boolean} hasPlaceholder Whether the term contains "##".
+ * @param {boolean} regex Whether the term is a regular expression.
+ * @param {object} message Analysed message.
+ * @param {Set<number>} rollIndexes Matched inline rolls (added to).
+ * @returns {boolean} True when the term was found.
+ */
+function termFound(term, hasPlaceholder, regex, message, rollIndexes) {
+  let pattern;
+  try {
+    pattern = compileTerm(term, regex);
+  } catch {
+    return false;
+  }
+  const hits = [...message.raw.matchAll(pattern)].filter((hit) => hit[0].length > 0);
+  if (hasPlaceholder) {
+    for (const hit of hits) {
+      for (const marker of hit[0].matchAll(MARKER_GLOBAL)) {
+        rollIndexes.add(Number(marker[1]));
+      }
+    }
+    return hits.length > 0;
+  }
+  pattern.lastIndex = 0;
+  return hits.length > 0 || pattern.test(message.text);
 }
 
 /**
@@ -171,11 +180,20 @@ export function matchExclude(listener, message) {
  *          or null when it has no field name or operator.
  */
 export function parseFieldTerm(term) {
-  const match = FIELD_TERM.exec(toText(term).trim());
-  if (!match) {
+  // Name, operator (= is, != is not, ~ contains, !~ does not contain) and value.
+  const text = toText(term).trim();
+  const at = text.search(/[=~!]/);
+  if (at < 1) {
     return null;
   }
-  return { name: match[1].trim(), op: match[2], value: match[3].trim() };
+  let op = text[at];
+  if (op === '!') {
+    op += text[at + 1] ?? '';
+    if (op !== '!=' && op !== '!~') {
+      return null;
+    }
+  }
+  return { name: text.slice(0, at).trim(), op, value: text.slice(at + op.length).trim() };
 }
 
 /**
@@ -298,6 +316,76 @@ function checkRoll(roll, checks) {
 }
 
 /**
+ * Returns true when a message's type is one a listener listens to. Without a
+ * list, every type but 'api' (Mod commands) counts.
+ *
+ * @param {object} listener Listener rules.
+ * @param {object} message Analysed message.
+ * @returns {boolean} True when the type matches.
+ */
+function typeMatches(listener, message) {
+  return listener.types.length > 0 ? listener.types.includes(message.type) : message.type !== 'api';
+}
+
+/**
+ * Returns true when a message uses one of a listener's roll templates.
+ *
+ * @param {object} listener Listener rules.
+ * @param {object} message Analysed message.
+ * @returns {boolean} True when it does, or when the listener has no list.
+ */
+function templateMatches(listener, message) {
+  if (listener.templates.length === 0) {
+    return true;
+  }
+  const template = message.template.toLowerCase();
+  return listener.templates.some((t) =>
+    t.toLowerCase() === TEMPLATE_NONE ? !template : t.toLowerCase() === template
+  );
+}
+
+/**
+ * Returns the first of a listener's message filters (everything but text and
+ * roll checks) that a message fails.
+ *
+ * @param {object} listener Listener rules.
+ * @param {object} message Analysed message.
+ * @returns {string} The failed filter's reason, or '' when all pass.
+ */
+function failedFilter(listener, message) {
+  const filters = [
+    ['disabled', () => listener.enabled],
+    ['type', () => typeMatches(listener, message)],
+    ['template', () => templateMatches(listener, message)],
+    [
+      'who',
+      () => listener.who.length === 0 || listHas(listener.who, message.who, message.character),
+    ],
+    [
+      'player',
+      () => listener.players.length === 0 || listHas(listener.players, message.playerName),
+    ],
+    ['field', () => listener.fields.length === 0 || matchFields(listener, message)],
+  ];
+  return filters.find(([, passes]) => !passes())?.[0] ?? '';
+}
+
+/**
+ * Picks the die size auto checks look at. Most crit and fumble rules are
+ * about the d20, so when the rolls include one, damage dice rolling their
+ * highest face do not count as crits. Beacon sheets post damage on its own
+ * card; its dice are never crits.
+ *
+ * @param {object} message Analysed message.
+ * @param {object[]} scope Rolls being checked.
+ * @returns {number|string} 20 or 'any'.
+ */
+function autoDice(message, scope) {
+  const damageCard = /^damage$/i.test(message.fields?.subcategory || '');
+  return damageCard || scope.some((r) => r.dice.some((d) => d.sides === 20)) ? 20 : 'any';
+}
+
+/**
  * Tests a listener against an analysed message.
  *
  * @param {object} listener Listener rules.
@@ -308,33 +396,9 @@ function checkRoll(roll, checks) {
 export function matchListener(listener, message) {
   const fail = (reason) => ({ ok: false, reason, roll: null, result: '' });
 
-  if (!listener.enabled) {
-    return fail('disabled');
-  }
-  if (listener.types.length > 0) {
-    if (!listener.types.includes(message.type)) {
-      return fail('type');
-    }
-  } else if (message.type === 'api') {
-    return fail('type');
-  }
-  if (listener.templates.length > 0) {
-    const template = message.template.toLowerCase();
-    const ok = listener.templates.some((t) =>
-      t.toLowerCase() === TEMPLATE_NONE ? !template : t.toLowerCase() === template
-    );
-    if (!ok) {
-      return fail('template');
-    }
-  }
-  if (listener.who.length > 0 && !listHas(listener.who, message.who, message.character)) {
-    return fail('who');
-  }
-  if (listener.players.length > 0 && !listHas(listener.players, message.playerName)) {
-    return fail('player');
-  }
-  if (listener.fields.length > 0 && !matchFields(listener, message)) {
-    return fail('field');
+  const failed = failedFilter(listener, message);
+  if (failed) {
+    return fail(failed);
   }
 
   const text = matchText(listener, message);
@@ -361,11 +425,7 @@ export function matchListener(listener, message) {
     return { ok: true, reason: '', roll: scope[0] || null, result: '' };
   }
   if (checks.dice === 'auto') {
-    // Most crit and fumble rules are about the d20, so when the rolls include
-    // one, damage dice rolling their highest face do not count as crits.
-    // Beacon sheets post damage on its own card; its dice are never crits.
-    const damageCard = /^damage$/i.test(message.fields?.subcategory || '');
-    checks.dice = damageCard || scope.some((r) => r.dice.some((d) => d.sides === 20)) ? 20 : 'any';
+    checks.dice = autoDice(message, scope);
   }
   for (const roll of scope) {
     const result = checkRoll(roll, checks);

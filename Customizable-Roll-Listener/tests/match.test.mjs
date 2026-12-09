@@ -5,7 +5,13 @@ import test from 'node:test';
 
 import { analyseMessage, parseTemplateFields } from '../src/analyse.js';
 import { DEFAULT_LISTENER } from '../src/constants.js';
-import { matchListener, matchText, parseComparison, parseDice } from '../src/match.js';
+import {
+  matchListener,
+  matchText,
+  parseComparison,
+  parseDice,
+  parseFieldTerm,
+} from '../src/match.js';
 import { dice, inlineRoll } from './roll20-stub.mjs';
 
 const listener = (rules) => ({ ...DEFAULT_LISTENER, name: 'Test', ...rules });
@@ -329,4 +335,23 @@ test('2014 sheet: only the d20 the sheet keeps counts', () => {
   const message = twoD20('advantage', 1, 15);
   assert.equal(message.rolls[0].unkept, 'advantage');
   assert.equal(message.rolls[1].unkept, undefined);
+});
+
+test('parses template field conditions', () => {
+  assert.deepEqual(parseFieldTerm('subcategory=Attack'), {
+    name: 'subcategory',
+    op: '=',
+    value: 'Attack',
+  });
+  assert.deepEqual(parseFieldTerm('  title !~ long sword '), {
+    name: 'title',
+    op: '!~',
+    value: 'long sword',
+  });
+  assert.deepEqual(parseFieldTerm('title~'), { name: 'title', op: '~', value: '' });
+  assert.deepEqual(parseFieldTerm('a!=b=c'), { name: 'a', op: '!=', value: 'b=c' });
+  assert.equal(parseFieldTerm('=Attack'), null);
+  assert.equal(parseFieldTerm('title'), null);
+  assert.equal(parseFieldTerm('title!x'), null);
+  assert.equal(parseFieldTerm(''), null);
 });
