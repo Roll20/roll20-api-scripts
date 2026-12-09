@@ -71,21 +71,6 @@ const LINE_STYLE = [
   'font-size:0.92em',
 ].join(';');
 
-// How a lone button sits in a line of text.
-const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-
-const BUTTON_STYLE = [
-  `background:${COLOR_BUTTON_BG}`,
-  `color:${COLOR_BUTTON_TEXT}`,
-  // Same width of border as the secondary button, so both are the same height.
-  `border:1px solid ${COLOR_BUTTON_BG}`,
-  'padding:2px 7px',
-  'border-radius:3px',
-  'text-decoration:none',
-  'font-size:0.9em',
-  BUTTON_INLINE_LAYOUT,
-].join(';');
-
 const SECTION_LABEL_STYLE = [
   `background:${COLOR_HEADER_BG}`,
   `color:${COLOR_ACCENT}`,
@@ -110,21 +95,6 @@ const ERROR_STYLE = `background:${COLOR_ERROR_BG};color:${COLOR_ERROR_TEXT};bord
  */
 function toGm(html) {
   sendChat(SCRIPT_NAME, `/w gm ${html}`, null, { noarchive: true });
-}
-
-/**
- * Adds extra CSS and a hover title to a button style.
- *
- * @param {string} base Base CSS.
- * @param {string} extraStyle More CSS ('' for none).
- * @param {string} title Hover text ('' for none).
- * @returns {{style: string, tip: string}} CSS and title attribute.
- */
-function buttonParts(base, extraStyle, title) {
-  return {
-    style: extraStyle ? `${base};${extraStyle}` : base,
-    tip: title ? ` title="${escapeHtml(title)}"` : '',
-  };
 }
 
 /**
@@ -211,20 +181,6 @@ export function playerError(playerId, fallbackName, html) {
   sendChat(SCRIPT_NAME, `/w "${name}" <div style="${ERROR_STYLE}">${html}</div>`, null, { noarchive: true });
 }
 
-/**
- * Builds a primary action button.
- *
- * @param {string} labelHtml Button label (trusted HTML).
- * @param {string} command Chat command or URL the button runs.
- * @param {string} [extraStyle=''] More CSS.
- * @param {string} [title=''] Hover text.
- * @returns {string} HTML anchor.
- */
-export function buildButton(labelHtml, command, extraStyle = '', title = '') {
-  const { style, tip } = buttonParts(BUTTON_STYLE, extraStyle, title);
-  return `<a href="${escapeHtml(command)}" style="${style}"${tip}>${labelHtml}</a>`;
-}
-
 // Aligned buttons (house rule, 2026-12-09, Blood and Honor's method): every button in a
 // grid or a column of rows has the same width and height and lines up with its
 // neighbours. Each button is a one-cell table with a set height, inside a cell of a
@@ -309,13 +265,13 @@ function visibleText(html) {
 
 /**
  * Guesses a character's width in pixels in a chat button (Roll20's Proxima Nova at
- * 12.3 px, measured in the browser; rounded up a little).
+ * 12.3 px, measured in the browser; rounded up a little). CJK, Hangul and full-width forms are wide.
  *
  * @param {string} c One character.
  * @returns {number} Width in pixels.
  */
 function charWidth(c) {
-  if (/[⺀-鿿가-힯豈-﫿＀-￯]/.test(c)) return 12.5;
+  if (/[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/.test(c)) return 12.5;
   if (/[ijlI.,:;'!|]/.test(c)) return 3;
   if (/[\sftr()[\]\-1/]/.test(c)) return 4.2;
   if (/[mwMWOQ%@]/.test(c)) return 10.5;

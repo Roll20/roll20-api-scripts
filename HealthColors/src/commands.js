@@ -1,4 +1,4 @@
-import { buildButton, gmLine, gmWarning, playerError } from './chat.js';
+import { button, buildButtonGrid, gmLine, gmWarning, playerError } from './chat.js';
 import { COMMAND } from './constants.js';
 import { handleDeathSaves } from './deathsaves.js';
 import { DEFAULTS } from './defaults.js';
@@ -193,7 +193,8 @@ export function runAuraSpecialOption(option, parts, msg, s) {
     },
     HANDOUT: () => {
       if (installHandout()) {
-        gmLine(`${rich('commands.handoutRebuilt')} ${buildButton(rich('buttons.open'), handoutLink())}`);
+        const open = buildButtonGrid([button(rich('buttons.open'), handoutLink(), { tone: 'secondary' })], 1);
+        gmLine(rich('commands.handoutRebuilt') + open);
       } else {
         gmWarning(rich('commands.handoutFailed'));
       }

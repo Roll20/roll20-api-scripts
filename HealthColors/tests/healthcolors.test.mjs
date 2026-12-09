@@ -176,6 +176,34 @@ test('every chat message and the Help handout set their own background and text 
   g.stop();
 });
 
+test('every button in chat and the Help handout is drawn by its cell, with a set height', async () => {
+  const g = await game();
+  await g.command('!aura');
+  await g.command('!aura settings');
+  await g.command('!aura listfx');
+  await g.command('!aura deathsaves markers');
+  await g.command('!aura handout');
+  const text = `${g.allChat()}\n${g.handouts()[0].get('notes')}`;
+  assert.doesNotMatch(text, /\[object Object\]/);
+  assert.doesNotMatch(text, /<a [^>]*display:inline-block/);
+  const cells = text.match(/<td style="background:[^"]*height:[\d.]+em/g) || [];
+  assert.ok(cells.length > 40, `cell buttons: ${cells.length}`);
+  g.stop();
+});
+
+test('the settings menu puts its buttons in one fixed-width column of one height', async () => {
+  const g = await game();
+  await g.command('!aura');
+  const menu = g.chat.at(-1).text;
+  const widths = new Set(
+    [...menu.matchAll(/padding:0;border:none;vertical-align:middle;width:([\d.]+px)/g)].map((m) => m[1]),
+  );
+  assert.deepEqual([...widths].sort(), ['120px', '58.5px']);
+  const heights = new Set([...menu.matchAll(/height:([\d.]+em)/g)].map((m) => m[1]));
+  assert.equal(heights.size, 1, [...heights].join(', '));
+  g.stop();
+});
+
 test('no translation key leaks into chat or the Help handout', async () => {
   const g = await game();
   await g.command('!aura');
