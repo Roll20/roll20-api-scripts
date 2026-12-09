@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/).
 Versions use David M.'s two-part `0.x` numbering, not Semantic Versioning: each release adds one to the second number.
 
 Dates for 0.0 to 0.26 are the dates of the commits that added each version to the Roll20 Mod repository. Several versions were released in one pull request, so some share a date. Entries for 0.0 to 0.26 come from David M.'s commit messages and the code in each version's folder.
