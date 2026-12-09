@@ -1,0 +1,19 @@
+{
+  "name": "5E 2024 Class Kits",
+  "script": "ClassKit.js",
+  "version": "1.0.0",
+  "previousversions": [],
+  "description": "Feature cards for all 12 fifth-edition (2024 rules) classes, levels 1-20, one subclass each. Scales with character level (multiclass characters set their class levels and get personal copies of their cards) and tracks the class resource (Rage, Focus, Sorcery Points, etc.) on token bar 3 with automatic spending and undo. Install with !classkit install all. Needs TokenMod. Includes material from SRD 5.2 (CC-BY-4.0).",
+  "authors": "Emclusive",
+  "roll20userid": "18425465",
+  "useroptions": [],
+  "dependencies": ["TokenMod"],
+  "modifies": {
+    "character": "write",
+    "ability": "write",
+    "macro": "write",
+    "graphic": "write",
+    "state.ClassKit": "read,write"
+  },
+  "conflicts": []
+}

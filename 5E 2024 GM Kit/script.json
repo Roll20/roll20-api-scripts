@@ -1,0 +1,20 @@
+{
+  "name": "5E 2024 GM Kit",
+  "script": "GMKit.js",
+  "version": "1.0.0",
+  "previousversions": [],
+  "description": "GM tools for the 2024 D&D character sheet. A Monster token button builds a card from the monster's own stat block (read only): one button per Action, Bonus Action, Reaction and Legendary Action. Attacks roll against the target's AC, say Hit / Miss / Critical, roll damage (crits double the dice) and offer Deduct HP. Also group saves and checks for selected monsters, damage/heal a target, party status from token bars, an XP split, a GM Tools menu that pins your own macros by category, and a loot generator (by monster CR and battle difficulty, hoards, Common to Legendary/Unique presets, custom budgets, reroll per line) with a Party Stash handout, coin splitting and treasure chests on the map. Install with !gmkit install. Includes material from SRD 5.2 (CC-BY-4.0).",
+  "authors": "Emclusive",
+  "roll20userid": "18425465",
+  "useroptions": [],
+  "dependencies": [],
+  "modifies": {
+    "macro": "write",
+    "graphic": "write",
+    "text": "write",
+    "handout": "write",
+    "attribute": "read",
+    "state.GMKit": "write"
+  },
+  "conflicts": []
+}

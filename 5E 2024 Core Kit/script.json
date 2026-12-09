@@ -1,0 +1,19 @@
+{
+  "name": "5E 2024 Core Kit",
+  "script": "CoreKit.js",
+  "version": "1.0.0",
+  "previousversions": [],
+  "description": "Ready-made macros for every fifth-edition (2024 rules) character: 38 weapons with masteries, a per-character Attacks button (pick your weapons, magic bonus, proficiency, Extra Attack, Fighting Style, Rage, Sneak Attack, Martial Arts, Divine Smite, Hunter's Mark and extra damage; every attack rolled at once), actions, bonus actions, gear, light sources that light the token, potions, saves, camp and rests, conditions and rules helpers. GMs can add their own weapons and gear with content-pack scripts (CoreKitPacks). Token buttons on every token and automatic Action / Bonus Action / Reaction dots. Install with !corekit install. Needs TokenMod. Includes material from SRD 5.2 (CC-BY-4.0).",
+  "authors": "Emclusive",
+  "roll20userid": "18425465",
+  "useroptions": [],
+  "dependencies": ["TokenMod"],
+  "modifies": {
+    "character": "write",
+    "ability": "write",
+    "macro": "write",
+    "graphic": "write",
+    "state.CoreKit": "read,write"
+  },
+  "conflicts": []
+}

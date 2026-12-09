@@ -1,0 +1,19 @@
+{
+  "name": "5E 2024 Spell Kit",
+  "script": "SpellKit.js",
+  "version": "1.0.0",
+  "previousversions": [],
+  "description": "72 clickable spell cards (cantrips and levels 1-3 from SRD 5.2) built from four templates: spell attack, saving throw, healing and utility. Upcasting and cantrip scaling are automatic, concentration adds a marker, Light lights the token. Every token gets a Spellbook button showing that character's own spells; books can also link a game's own spell macros. GMs can add their own spells with content-pack scripts (SpellKitPacks). Install with !spellkit install. Needs TokenMod. Includes material from SRD 5.2 (CC-BY-4.0).",
+  "authors": "Emclusive",
+  "roll20userid": "18425465",
+  "useroptions": [],
+  "dependencies": ["TokenMod"],
+  "modifies": {
+    "character": "write",
+    "ability": "write",
+    "macro": "write",
+    "graphic": "write",
+    "state.SpellKit": "write"
+  },
+  "conflicts": []
+}

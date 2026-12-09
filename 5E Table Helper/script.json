@@ -1,0 +1,19 @@
+{
+  "name": "5E Table Helper",
+  "script": "TableHelper.js",
+  "version": "1.0.0",
+  "previousversions": [],
+  "description": "Turn Tracker help for the table: Start asks for initiative, Add selected puts monsters in at one initiative value, Next sorts the tracker and announces whose turn it is and who is up next (hidden tokens stay hidden), counts rounds, and clears the Action, Bonus Action, Reaction and Action Surge dots at the start of each turn. Players move on with the Core Kit's End-Turn button (or !th endturn), which works only for the current token's owner. Concentration checks when a token with the stopwatch marker loses HP (DC 10 or half the damage), short and long rests that tidy the dots, and Session start / Session end with a recap saved to a Session Log handout. GM menu macro Turns. Install with !th install. Includes material from SRD 5.2 (CC-BY-4.0).",
+  "authors": "Emclusive",
+  "roll20userid": "18425465",
+  "useroptions": [],
+  "dependencies": [],
+  "modifies": {
+    "campaign": "write",
+    "graphic": "write",
+    "handout": "write",
+    "macro": "write",
+    "state.TableHelper": "write"
+  },
+  "conflicts": []
+}
