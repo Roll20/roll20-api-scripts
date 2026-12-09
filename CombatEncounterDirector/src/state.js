@@ -47,6 +47,8 @@ export function createDefaultConfig() {
     acBar: DEFAULT_AC_BAR,
     clearBlood: DEFAULT_CLEAR_BLOOD,
     language: DEFAULT_LOCALE,
+    // Off by default (house style): the GM sees the welcome card once, at install.
+    showReadyMessage: false,
   };
 }
 
@@ -61,6 +63,13 @@ export function ensureState() {
   }
 
   const s = state[STATE_KEY];
+  // A game that already has settings was set up by an earlier version, so it
+  // gets no welcome card on upgrade.
+  const upgrading = isRecord(s.config);
+
+  if (!isRecord(s.notices)) {
+    s.notices = { installed: upgrading };
+  }
 
   if (isRecord(s.config)) {
     s.config = mergeConfig(s.config);
@@ -127,7 +136,30 @@ export function mergeConfig(config) {
     acBar: VALID_AC_BARS.includes(c.acBar) ? c.acBar : defaults.acBar,
     clearBlood: VALID_CLEAR_BLOOD.includes(c.clearBlood) ? c.clearBlood : defaults.clearBlood,
     language: normalizeLocale(c.language) || defaults.language,
+    showReadyMessage:
+      typeof c.showReadyMessage === 'boolean' ? c.showReadyMessage : defaults.showReadyMessage,
   };
+}
+
+/**
+ * Reads an on/off value: a boolean, or text such as 'on', 'true' or 'yes'.
+ * Roll20 sends an unticked One-Click checkbox as an empty string, which is off.
+ *
+ * @param {*} raw Value to read.
+ * @returns {boolean|null} The value, or null when it is not on or off.
+ */
+export function parseOnOff(raw) {
+  if (typeof raw === 'boolean') {
+    return raw;
+  }
+  const text = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+  if (['on', 'true', 'yes', '1'].includes(text)) {
+    return true;
+  }
+  if (['off', 'false', 'no', '0', ''].includes(text)) {
+    return false;
+  }
+  return null;
 }
 
 /**
@@ -151,8 +183,44 @@ export function setConfig(config) {
   return s.config;
 }
 
+// The One-Click options in script.json.
+const USEROPTION_KEYS = ['hpBar', 'acBar', 'clearBlood', 'language', 'showReadyMessage'];
+
+/**
+ * Turns the One-Click useroptions into config updates, skipping values that
+ * are not valid.
+ *
+ * @param {object} options Useroptions, by name.
+ * @returns {object} Config updates.
+ */
+function useroptionUpdates(options) {
+  const updates = {};
+  if (VALID_HP_BARS.includes(options.hpBar)) {
+    updates.hpBar = options.hpBar;
+  }
+  if (VALID_AC_BARS.includes(options.acBar)) {
+    updates.acBar = options.acBar;
+  }
+  if (VALID_CLEAR_BLOOD.includes(options.clearBlood)) {
+    updates.clearBlood = options.clearBlood;
+  }
+  const lang = normalizeLocale(options.language);
+  if (lang) {
+    updates.language = lang;
+  }
+  if ('showReadyMessage' in options) {
+    const on = parseOnOff(options.showReadyMessage);
+    if (on !== null) {
+      updates.showReadyMessage = on;
+    }
+  }
+  return updates;
+}
+
 /**
  * Imports Roll20 One-Click useroptions into persisted config when available.
+ * Only an option whose One-Click value changed since it was last applied is
+ * applied, so a setting the GM changed in chat is not undone at every restart.
  *
  * @returns {object} The saved configuration.
  */
@@ -171,23 +239,18 @@ export function applyGlobalConfig() {
   }
 
   const options = isRecord(branch.useroptions) ? branch.useroptions : branch;
-  const updates = {};
+  const s = ensureState();
+  const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
+  const changed = {};
+  for (const [key, value] of Object.entries(options)) {
+    if (USEROPTION_KEYS.includes(key) && value !== applied[key]) {
+      changed[key] = value;
+      applied[key] = value;
+    }
+  }
+  s.notices.useroptions = applied;
 
-  if (VALID_HP_BARS.includes(options.hpBar)) {
-    updates.hpBar = options.hpBar;
-  }
-  if (VALID_AC_BARS.includes(options.acBar)) {
-    updates.acBar = options.acBar;
-  }
-  if (VALID_CLEAR_BLOOD.includes(options.clearBlood)) {
-    updates.clearBlood = options.clearBlood;
-  }
-  const lang = normalizeLocale(options.language);
-  if (lang) {
-    updates.language = lang;
-  }
-
-  return setConfig(updates);
+  return setConfig(useroptionUpdates(changed));
 }
 
 /**
