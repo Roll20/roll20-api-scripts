@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage is gereed.',
     group: 'Sinchroniseergroep: {name}',
     players: 'Spelers: {name}',
     settings: 'SyncPage-instellings',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Objekte sonder eweknie',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} is geïnstalleer. Maak ’n sinkroniseergroep van ’n bladsy en voeg dan kopieë van daardie bladsy daarby.',
+  },
+  ready: {
+    body: 'SyncPage {version} is gereed.',
+    hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+  },
   messages: {
-    readyHint: 'Tik !syncpage om die kieslys oop te maak.',
     migrated:
       'U SyncPage 0.1-opstelling is oorgedra: {groups} groep(e), {links} skakel(s) behou, {hidden} versteekte kopie(ë). Bladsye waarvan die naam op “_synced” eindig, kan nou hernoem word.',
     trueCopyGone:
@@ -169,6 +174,7 @@ export default {
   },
   buttons: {
     menu: 'Kieslys',
+    hideReady: 'Versteek by laai',
     group: 'Groep',
     players: 'Spelers',
     repair: 'Herstel',
@@ -221,6 +227,7 @@ export default {
     playerMenu: 'Wie die spelerskaart mag oopmaak',
     recycleSize: 'Grootte van herwinningsblik',
     language: 'Taal',
+    showReadyMessage: 'Wys die gereed-boodskap by laai',
     groupHint:
       'Hierdie instellings geld net vir hierdie groep. “Gebruik globaal” gaan terug na die hoofinstelling.',
     override: 'hierdie groep',
@@ -245,6 +252,8 @@ export default {
     playerMenu: 'Net SL, of spelers mag vra op watter bladsy hulle is.',
     recycleSize: 'Hoeveel verwyderings elke groep vir “Ontdoen” hou.',
     language: 'Taal van kieslyste, boodskappe en uitdeelstukke.',
+    showReadyMessage:
+      "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
   },
   options: {
     deleteMode: { all: 'Oral', source: 'Net bronbladsy', unlink: 'Ontkoppel', ask: 'Vra' },
@@ -445,6 +454,7 @@ export default {
       colLanguage: 'Taal',
       colNative: 'Eie naam',
       colCode: 'Kode',
+      switch: "Klik op 'n kode om na daardie taal oor te skakel.",
     },
     credits: {
       heading: 'Erkennings',

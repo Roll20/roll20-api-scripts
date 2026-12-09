@@ -527,6 +527,11 @@ describe('settings', () => {
     assert.equal(api.sp().settings.syncPageSettings, false);
   });
 
+  it('a ticked One-Click checkbox turns the ready message on', () => {
+    const api = start({ globalconfig: { syncpage: { showReadyMessage: 'true' } } });
+    assert.equal(api.sp().settings.showReadyMessage, true);
+  });
+
   it('reset asks first', () => {
     const api = grouped();
     api.command('!syncpage set deleteMode ask');
@@ -575,6 +580,91 @@ describe('commands', () => {
     assert.match(api.lastChat(), /1 object\(s\) unlinked/);
     api.command('!syncpage group remove --page pageB');
     assert.match(api.chatText(), /left &quot;Town&quot;/);
+  });
+});
+
+describe('house style', () => {
+  const helpNotes = (api) =>
+    api.sandbox.findObjs({ _type: 'handout', name: 'SyncPage - Help' })[0].get('notes');
+
+  it('welcomes on first install, then stays quiet unless the ready message is on', () => {
+    const api = createSandbox();
+    api.ready();
+    api.advance(3000);
+    assert.match(api.chatText(), /SyncPage 1\.\d+\.\d+ is installed/);
+    assert.match(api.chatText(), /Show the ready message at load/);
+    assert.equal(api.sp().notices.installed, true);
+    const saved = JSON.parse(JSON.stringify(api.sp()));
+
+    const quiet = createSandbox({ state: { SyncPage: saved } });
+    quiet.ready();
+    quiet.advance(3000);
+    assert.equal(quiet.chat.length, 0);
+
+    saved.settings.showReadyMessage = true;
+    const loud = createSandbox({ state: { SyncPage: saved } });
+    loud.ready();
+    loud.advance(3000);
+    assert.match(loud.chatText(), /SyncPage 1\.\d+\.\d+ is ready/);
+    assert.match(loud.chatText(), /journal\.roll20\.net\/handout\//);
+    loud.command(loud.href('Hide at load'));
+    assert.equal(loud.sp().settings.showReadyMessage, false);
+  });
+
+  it('chat cards carry the SyncPage icon, and short replies are one line', () => {
+    const api = grouped();
+    api.command('!syncpage');
+    assert.match(api.lastChat(), /<img src="https:\/\/files\.d20\.io\/images\/[^"]+thumb\.webp"/);
+    api.command('!syncpage layout reset Town');
+    assert.match(api.lastChat(), /border-left:3px solid/);
+    assert.doesNotMatch(api.lastChat(), /<img/);
+  });
+
+  it('the Help handout lists languages Code first, and each code switches language', () => {
+    const api = start();
+    const help = helpNotes(api);
+    const languages = help.slice(help.indexOf('Click a code'));
+    assert.match(languages, /<th[^>]*>Code<\/th><th[^>]*>Language<\/th><th[^>]*>Native name<\/th>/);
+    assert.match(languages, /<a href="!syncpage set language fr"/);
+    api.command('!syncpage set language fr');
+    assert.equal(api.sp().settings.language, 'fr');
+    const fr = helpNotes(api);
+    const button = /<a href="!syncpage set language fr" style="([^"]*)"/.exec(fr);
+    assert.match(button[1], /font-weight:bold/, 'the language in use is highlighted');
+  });
+
+  it('every chat message and handout sets its own background and text colour (light and dark themes)', () => {
+    let t;
+    const api = grouped({ setup: (a) => (t = token(a, 'pageA')) });
+    api.chat.length = 0;
+    for (const c of [
+      'menu',
+      'group show Town',
+      'players Town',
+      'settings',
+      'settings group Town',
+      'status',
+      'recycle Town',
+      'repair Town --dry-run',
+      'help',
+      'layout reset Town',
+      'nonsense',
+      'set showReadyMessage on',
+    ]) {
+      api.command(`!syncpage ${c}`, [t]);
+    }
+    api.command('!syncpage players', [], 'p1');
+    const html = api.chat.map((c) => c.text.replace(/^\/w (gm|"[^"]*") /, ''));
+    for (const name of ['SyncPage - Help', 'SyncPage - Command Deck']) {
+      html.push(api.sandbox.findObjs({ _type: 'handout', name })[0].get('notes'));
+    }
+    assert.ok(html.length > 10);
+    for (const text of html) {
+      const first = /^\s*<(div|table)\b[^>]*style="([^"]*)"/.exec(text);
+      assert.ok(first, `starts with a styled box: ${text.slice(0, 80)}`);
+      assert.match(first[2], /background(-color)?:/, text.slice(0, 120));
+      assert.match(first[2], /(^|;)color:/, text.slice(0, 120));
+    }
   });
 });
 

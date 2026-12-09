@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage on valmis.',
     group: 'Synkronointiryhmä: {name}',
     players: 'Pelaajat: {name}',
     settings: 'SyncPage-asetukset',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Objektit ilman vastinetta',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} on asennettu. Luo sivusta synkronointiryhmä ja lisää siihen sitten sivun kopioita.',
+  },
+  ready: {
+    body: 'SyncPage {version} on valmis.',
+    hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+  },
   messages: {
-    readyHint: 'Avaa valikko kirjoittamalla !syncpage.',
     migrated:
       'SyncPage 0.1 -asetuksesi siirrettiin: ryhmiä {groups}, linkkejä säilytetty {links}, piilotettuja kopioita {hidden}. Sivut, joiden nimi päättyy "_synced", voi nyt nimetä uudelleen.',
     trueCopyGone:
@@ -170,6 +175,7 @@ export default {
   },
   buttons: {
     menu: 'Valikko',
+    hideReady: 'Piilota latauksessa',
     group: 'Ryhmä',
     players: 'Pelaajat',
     repair: 'Korjaa',
@@ -222,6 +228,7 @@ export default {
     playerMenu: 'Kuka saa avata pelaajakortin',
     recycleSize: 'Roskakorin koko',
     language: 'Kieli',
+    showReadyMessage: 'Näytä valmis-viesti latauksessa',
     groupHint: 'Nämä asetukset koskevat vain tätä ryhmää. "Käytä yleistä" palaa pääasetukseen.',
     override: 'tämä ryhmä',
     global: 'yleinen',
@@ -246,6 +253,8 @@ export default {
     playerMenu: 'Vain PJ, tai pelaajat saavat kysyä, millä sivulla he ovat.',
     recycleSize: 'Kuinka monta poistoa kukin ryhmä säilyttää Kumoa-toimintoa varten.',
     language: 'Valikkojen, viestien ja monisteiden kieli.',
+    showReadyMessage:
+      'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
   },
   options: {
     deleteMode: {
@@ -449,6 +458,7 @@ export default {
       colLanguage: 'Kieli',
       colNative: 'Oma nimi',
       colCode: 'Koodi',
+      switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
     },
     credits: {
       heading: 'Tekijät',

@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage est prêt.',
     group: 'Groupe de synchronisation : {name}',
     players: 'Joueurs : {name}',
     settings: 'Paramètres de SyncPage',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Objets sans correspondance',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} est installé. Créez un groupe de synchronisation à partir d’une page, puis ajoutez-y des copies de cette page.',
+  },
+  ready: {
+    body: 'SyncPage {version} est prêt.',
+    hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Paramètres.",
+  },
   messages: {
-    readyHint: 'Tapez !syncpage pour ouvrir le menu.',
     migrated:
       'Votre configuration SyncPage 0.1 a été reprise : {groups} groupe(s), {links} lien(s) conservé(s), {hidden} copie(s) masquée(s). Les pages dont le nom se termine par « _synced » peuvent maintenant être renommées.',
     trueCopyGone:
@@ -171,6 +176,7 @@ export default {
   },
   buttons: {
     menu: 'Menu',
+    hideReady: 'Masquer au chargement',
     group: 'Groupe',
     players: 'Joueurs',
     repair: 'Réparer',
@@ -223,6 +229,7 @@ export default {
     playerMenu: 'Qui peut ouvrir la carte des joueurs',
     recycleSize: 'Taille de la corbeille',
     language: 'Langue',
+    showReadyMessage: 'Afficher le message « prêt » au chargement',
     groupHint:
       "Les paramètres ici s'appliquent à ce groupe seulement. « Valeur globale » revient au paramètre principal.",
     override: 'ce groupe',
@@ -249,6 +256,8 @@ export default {
     playerMenu: 'MJ seulement, ou les joueurs peuvent demander sur quelle page ils sont.',
     recycleSize: 'Nombre de suppressions que chaque groupe garde pour « Annuler ».',
     language: 'Langue des menus, des messages et des aides de jeu.',
+    showReadyMessage:
+      "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
   },
   options: {
     deleteMode: { all: 'Partout', source: 'Page source seule', unlink: 'Délier', ask: 'Demander' },
@@ -451,6 +460,7 @@ export default {
       colLanguage: 'Langue',
       colNative: 'Nom natif',
       colCode: 'Code',
+      switch: 'Cliquez sur un code pour passer à cette langue.',
     },
     credits: {
       heading: 'Crédits',

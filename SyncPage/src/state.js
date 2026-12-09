@@ -64,7 +64,7 @@ export function createDefaultState() {
     gm: {},
     requests: {},
     aliases: [],
-    notices: { useroptions: {}, migrated: false, trueCopy: false },
+    notices: { useroptions: {}, migrated: false, trueCopy: false, installed: false },
   };
 }
 
@@ -341,6 +341,7 @@ export function cleanState(raw) {
       useroptions: isRecord(notices.useroptions) ? notices.useroptions : {},
       migrated: notices.migrated === true,
       trueCopy: notices.trueCopy === true,
+      installed: notices.installed === true,
     },
   };
 }

@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage 已準備就緒。',
     group: '同步群組：{name}',
     players: '玩家：{name}',
     settings: 'SyncPage 設定',
@@ -15,8 +14,14 @@ export default {
     leftovers: '沒有對應的物件',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} 已安裝。請從一個頁面建立同步群組，再把該頁面的副本加入群組。',
+  },
+  ready: {
+    body: 'SyncPage {version} 已就緒。',
+    hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
+  },
   messages: {
-    readyHint: '輸入 !syncpage 開啟選單。',
     migrated:
       '已沿用你的 SyncPage 0.1 設定：{groups} 個群組，保留 {links} 個連結，{hidden} 個隱藏的副本。名稱以「_synced」結尾的頁面現在可以重新命名。',
     trueCopyGone:
@@ -166,6 +171,7 @@ export default {
   },
   buttons: {
     menu: '選單',
+    hideReady: '載入時隱藏',
     group: '群組',
     players: '玩家',
     repair: '修復',
@@ -218,6 +224,7 @@ export default {
     playerMenu: '誰可以開啟玩家卡片',
     recycleSize: '資源回收筒大小',
     language: '語言',
+    showReadyMessage: '載入時顯示就緒訊息',
     groupHint: '這裡的設定只套用於此群組。「使用全域設定」會改回主要設定。',
     override: '此群組',
     global: '全域',
@@ -237,6 +244,7 @@ export default {
     playerMenu: '僅限 GM，或玩家也可以查詢自己在哪個頁面。',
     recycleSize: '每個群組為「復原」保留多少筆移除紀錄。',
     language: '選單、訊息和講義使用的語言。',
+    showReadyMessage: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
   },
   options: {
     deleteMode: { all: '所有頁面', source: '僅來源頁面', unlink: '取消連結', ask: '詢問' },
@@ -434,6 +442,7 @@ export default {
       colLanguage: '語言',
       colNative: '原文名稱',
       colCode: '代碼',
+      switch: '點選代碼即可切換到該語言。',
     },
     credits: {
       heading: '致謝',

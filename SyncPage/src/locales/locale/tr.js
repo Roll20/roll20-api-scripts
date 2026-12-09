@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage hazır.',
     group: 'Eşitleme grubu: {name}',
     players: 'Oyuncular: {name}',
     settings: 'SyncPage Ayarları',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Eşi olmayan nesneler',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} yüklendi. Bir sayfadan eşitleme grubu oluşturun, ardından o sayfanın kopyalarını gruba ekleyin.',
+  },
+  ready: {
+    body: 'SyncPage {version} hazır.',
+    hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+  },
   messages: {
-    readyHint: 'Menüyü açmak için !syncpage yazın.',
     migrated:
       'SyncPage 0.1 kurulumunuz aktarıldı: {groups} grup, {links} bağlantı korundu, {hidden} gizli kopya. Adı "_synced" ile biten sayfalar artık yeniden adlandırılabilir.',
     trueCopyGone:
@@ -169,6 +174,7 @@ export default {
   },
   buttons: {
     menu: 'Menü',
+    hideReady: 'Yüklemede gizle',
     group: 'Grup',
     players: 'Oyuncular',
     repair: 'Onar',
@@ -221,6 +227,7 @@ export default {
     playerMenu: 'Oyuncu kartını kim açabilir',
     recycleSize: 'Çöp kutusu boyutu',
     language: 'Dil',
+    showReadyMessage: 'Yüklemede hazır mesajını göster',
     groupHint:
       'Buradaki ayarlar yalnızca bu grup için geçerlidir. "Geneli kullan" ana ayara geri döner.',
     override: 'bu grup',
@@ -246,6 +253,8 @@ export default {
     playerMenu: 'Yalnızca Oyun Yöneticisi ya da oyuncular da hangi sayfada olduklarını sorabilir.',
     recycleSize: 'Her grubun Geri Al için sakladığı kaldırma sayısı.',
     language: 'Menülerin, mesajların ve notların dili.',
+    showReadyMessage:
+      "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
   },
   options: {
     deleteMode: {
@@ -450,6 +459,7 @@ export default {
       colLanguage: 'Dil',
       colNative: 'Yerel adı',
       colCode: 'Kod',
+      switch: 'O dile geçmek için bir koda tıklayın.',
     },
     credits: {
       heading: 'Emeği geçenler',

@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage está listo.',
     group: 'Grupo de sincronización: {name}',
     players: 'Jugadores: {name}',
     settings: 'Ajustes de SyncPage',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Objetos sin pareja',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} está instalado. Crea un grupo de sincronización a partir de una página y luego añádele copias de esa página.',
+  },
+  ready: {
+    body: 'SyncPage {version} está listo.',
+    hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
+  },
   messages: {
-    readyHint: 'Escribe !syncpage para abrir el menú.',
     migrated:
       'Se ha conservado tu configuración de SyncPage 0.1: {groups} grupo(s), {links} vínculo(s) mantenido(s), {hidden} copia(s) oculta(s). Ya puedes cambiar el nombre de las páginas que terminan en «_synced».',
     trueCopyGone:
@@ -170,6 +175,7 @@ export default {
   },
   buttons: {
     menu: 'Menú',
+    hideReady: 'Ocultar al cargar',
     group: 'Grupo',
     players: 'Jugadores',
     repair: 'Reparar',
@@ -222,6 +228,7 @@ export default {
     playerMenu: 'Quién puede abrir la tarjeta de jugadores',
     recycleSize: 'Tamaño de la papelera',
     language: 'Idioma',
+    showReadyMessage: 'Mostrar el mensaje de listo al cargar',
     groupHint:
       'Estos ajustes solo se aplican a este grupo. «Usar global» vuelve al ajuste general.',
     override: 'este grupo',
@@ -248,6 +255,8 @@ export default {
     playerMenu: 'Solo el DJ, o también los jugadores pueden preguntar en qué página están.',
     recycleSize: 'Cuántas eliminaciones guarda cada grupo para Deshacer.',
     language: 'Idioma de los menús, mensajes y folletos.',
+    showReadyMessage:
+      'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
   },
   options: {
     deleteMode: {
@@ -453,6 +462,7 @@ export default {
       colLanguage: 'Idioma',
       colNative: 'Nombre nativo',
       colCode: 'Código',
+      switch: 'Haz clic en un código para cambiar a ese idioma.',
     },
     credits: {
       heading: 'Créditos',

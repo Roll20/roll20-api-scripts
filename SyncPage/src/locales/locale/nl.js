@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage is klaar.',
     group: 'Sync-groep: {name}',
     players: 'Spelers: {name}',
     settings: 'SyncPage-instellingen',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Objecten zonder tegenhanger',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} is geïnstalleerd. Maak van een pagina een synchronisatiegroep en voeg daar kopieën van die pagina aan toe.',
+  },
+  ready: {
+    body: 'SyncPage {version} is klaar.',
+    hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+  },
   messages: {
-    readyHint: 'Typ !syncpage om het menu te openen.',
     migrated:
       'Uw instellingen van SyncPage 0.1 zijn overgenomen: {groups} groep(en), {links} koppeling(en) behouden, {hidden} verborgen kopie(ën). Pagina\'s waarvan de naam eindigt op "_synced" kunnen nu worden hernoemd.',
     trueCopyGone:
@@ -169,6 +174,7 @@ export default {
   },
   buttons: {
     menu: 'Menu',
+    hideReady: 'Verbergen bij laden',
     group: 'Groep',
     players: 'Spelers',
     repair: 'Herstellen',
@@ -221,6 +227,7 @@ export default {
     playerMenu: 'Wie de spelerskaart mag openen',
     recycleSize: 'Grootte van de prullenbak',
     language: 'Taal',
+    showReadyMessage: 'Klaar-bericht tonen bij laden',
     groupHint:
       'Deze instellingen gelden alleen voor deze groep. "Globaal gebruiken" gaat terug naar de hoofdinstelling.',
     override: 'deze groep',
@@ -246,6 +253,8 @@ export default {
     playerMenu: 'Alleen SL, of spelers mogen vragen op welke pagina ze zijn.',
     recycleSize: 'Hoeveel verwijderingen elke groep bewaart voor "Ongedaan maken".',
     language: "Taal van menu's, berichten en handouts.",
+    showReadyMessage:
+      'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
   },
   options: {
     deleteMode: {
@@ -452,6 +461,7 @@ export default {
       colLanguage: 'Taal',
       colNative: 'Eigen naam',
       colCode: 'Code',
+      switch: 'Klik op een code om naar die taal over te schakelen.',
     },
     credits: {
       heading: 'Met dank aan',

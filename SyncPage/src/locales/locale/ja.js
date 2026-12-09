@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage の準備ができました。',
     group: '同期グループ：{name}',
     players: 'プレイヤー：{name}',
     settings: 'SyncPage の設定',
@@ -15,8 +14,14 @@ export default {
     leftovers: '対応するもののないオブジェクト',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} をインストールしました。ページから同期グループを作成し、そのページのコピーをグループに追加してください。',
+  },
+  ready: {
+    body: 'SyncPage {version} の準備ができました。',
+    hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
+  },
   messages: {
-    readyHint: '!syncpage と入力するとメニューが開きます。',
     migrated:
       'SyncPage 0.1 の設定を引き継ぎました：グループ {groups} 件、リンク {links} 件を保持、非表示のコピー {hidden} 件。名前が「_synced」で終わるページは、名前を変更できるようになりました。',
     trueCopyGone:
@@ -170,6 +175,7 @@ export default {
   },
   buttons: {
     menu: 'メニュー',
+    hideReady: '読み込み時に隠す',
     group: 'グループ',
     players: 'プレイヤー',
     repair: '修復',
@@ -222,6 +228,7 @@ export default {
     playerMenu: 'プレイヤーカードを開ける人',
     recycleSize: 'ごみ箱のサイズ',
     language: '言語',
+    showReadyMessage: '読み込み時に準備完了メッセージを表示',
     groupHint:
       'ここでの設定はこのグループだけに適用されます。「全体設定を使う」でメインの設定に戻ります。',
     override: 'このグループ',
@@ -244,6 +251,8 @@ export default {
     playerMenu: 'GM のみ、またはプレイヤーも自分のいるページを確認できます。',
     recycleSize: '「元に戻す」用に各グループが保持する削除の数です。',
     language: 'メニュー、メッセージ、ハンドアウトの言語です。',
+    showReadyMessage:
+      'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
   },
   options: {
     deleteMode: { all: 'すべて', source: '元ページのみ', unlink: 'リンク解除', ask: '確認' },
@@ -444,6 +453,7 @@ export default {
       colLanguage: '言語',
       colNative: '現地語での名前',
       colCode: 'コード',
+      switch: 'コードをクリックするとその言語に切り替わります。',
     },
     credits: {
       heading: 'クレジット',

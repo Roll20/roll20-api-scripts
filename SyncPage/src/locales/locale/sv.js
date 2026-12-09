@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage är redo.',
     group: 'Synkgrupp: {name}',
     players: 'Spelare: {name}',
     settings: 'SyncPage-inställningar',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Objekt utan motsvarighet',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} är installerat. Skapa en synkgrupp av en sida och lägg sedan till kopior av sidan i den.',
+  },
+  ready: {
+    body: 'SyncPage {version} är redo.',
+    hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+  },
   messages: {
-    readyHint: 'Skriv !syncpage för att öppna menyn.',
     migrated:
       'Din SyncPage 0.1-uppsättning fördes över: {groups} grupp(er), {links} länk(ar) behölls, {hidden} dold(a) kopia(or). Sidor vars namn slutar på "_synced" kan nu döpas om.',
     trueCopyGone:
@@ -168,6 +173,7 @@ export default {
   },
   buttons: {
     menu: 'Meny',
+    hideReady: 'Dölj vid laddning',
     group: 'Grupp',
     players: 'Spelare',
     repair: 'Reparera',
@@ -220,6 +226,7 @@ export default {
     playerMenu: 'Vem får öppna spelarkortet',
     recycleSize: 'Papperskorgens storlek',
     language: 'Språk',
+    showReadyMessage: 'Visa klar-meddelandet vid laddning',
     groupHint:
       'Inställningarna här gäller bara den här gruppen. "Använd global" går tillbaka till huvudinställningen.',
     override: 'den här gruppen',
@@ -246,6 +253,8 @@ export default {
     playerMenu: 'Bara SL, eller så får spelare fråga vilken sida de är på.',
     recycleSize: 'Hur många borttagningar varje grupp sparar för Ångra.',
     language: 'Språk för menyer, meddelanden och handouts.',
+    showReadyMessage:
+      'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
   },
   options: {
     deleteMode: { all: 'Överallt', source: 'Bara källsidan', unlink: 'Avlänka', ask: 'Fråga' },
@@ -444,6 +453,7 @@ export default {
       colLanguage: 'Språk',
       colNative: 'Eget namn',
       colCode: 'Kod',
+      switch: 'Klicka på en kod för att byta till det språket.',
     },
     credits: {
       heading: 'Tack till',

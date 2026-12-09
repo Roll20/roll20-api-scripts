@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage està a punt.',
     group: 'Grup de sincronització: {name}',
     players: 'Jugadors: {name}',
     settings: 'Paràmetres de SyncPage',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Objectes sense parella',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} està instal·lat. Crea un grup de sincronització a partir d’una pàgina i després afegeix-hi còpies d’aquella pàgina.',
+  },
+  ready: {
+    body: 'SyncPage {version} està a punt.',
+    hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Paràmetres.",
+  },
   messages: {
-    readyHint: 'Escriu !syncpage per obrir el menú.',
     migrated:
       "S'ha conservat la teva configuració de SyncPage 0.1: {groups} grup(s), {links} enllaç(os) mantingut(s), {hidden} còpia(es) amagada(es). Ara ja pots canviar el nom de les pàgines que acaben en «_synced».",
     trueCopyGone:
@@ -171,6 +176,7 @@ export default {
   },
   buttons: {
     menu: 'Menú',
+    hideReady: 'Amaga en carregar',
     group: 'Grup',
     players: 'Jugadors',
     repair: 'Repara',
@@ -223,6 +229,7 @@ export default {
     playerMenu: 'Qui pot obrir la targeta de jugadors',
     recycleSize: 'Mida de la paperera',
     language: 'Idioma',
+    showReadyMessage: 'Mostra el missatge de preparat en carregar',
     groupHint:
       "Aquests paràmetres només s'apliquen a aquest grup. «Usa el global» torna al paràmetre general.",
     override: 'aquest grup',
@@ -249,6 +256,8 @@ export default {
     playerMenu: 'Només el DJ, o també els jugadors poden preguntar en quina pàgina són.',
     recycleSize: 'Quantes supressions guarda cada grup per a Desfés.',
     language: 'Idioma dels menús, els missatges i els fullets.',
+    showReadyMessage:
+      "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Paràmetres cada vegada que s'inicia el sandbox de l'API.",
   },
   options: {
     deleteMode: {
@@ -453,6 +462,7 @@ export default {
       colLanguage: 'Idioma',
       colNative: 'Nom natiu',
       colCode: 'Codi',
+      switch: 'Fes clic en un codi per canviar a aquella llengua.',
     },
     credits: {
       heading: 'Crèdits',

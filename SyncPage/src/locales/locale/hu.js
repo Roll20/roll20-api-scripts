@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'A SyncPage készen áll.',
     group: 'Szinkroncsoport: {name}',
     players: 'Játékosok: {name}',
     settings: 'SyncPage beállítások',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Párosítatlan objektumok',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'A SyncPage {version} telepítve. Hozz létre egy oldalból szinkroncsoportot, majd add hozzá az oldal másolatait.',
+  },
+  ready: {
+    body: 'A SyncPage {version} készen áll.',
+    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+  },
   messages: {
-    readyHint: 'A menü megnyitásához írd be: !syncpage',
     migrated:
       'A SyncPage 0.1 beállításaid átkerültek: {groups} csoport, {links} megtartott kapcsolat, {hidden} rejtett másolat. A „_synced” végű nevű oldalak most már átnevezhetők.',
     trueCopyGone:
@@ -172,6 +177,7 @@ export default {
   },
   buttons: {
     menu: 'Menü',
+    hideReady: 'Elrejtés betöltéskor',
     group: 'Csoport',
     players: 'Játékosok',
     repair: 'Javítás',
@@ -224,6 +230,7 @@ export default {
     playerMenu: 'Ki nyithatja meg a játékoskártyát',
     recycleSize: 'Lomtár mérete',
     language: 'Nyelv',
+    showReadyMessage: 'Kész üzenet megjelenítése betöltéskor',
     groupHint:
       'Ezek a beállítások csak erre a csoportra vonatkoznak. A „Globális használata” visszatér a fő beállításhoz.',
     override: 'ez a csoport',
@@ -249,6 +256,8 @@ export default {
     playerMenu: 'Csak a KM, vagy a játékosok is megkérdezhetik, melyik oldalon vannak.',
     recycleSize: 'Hány eltávolítást őriz meg csoportonként a Visszavonás számára.',
     language: 'A menük, üzenetek és segédletek nyelve.',
+    showReadyMessage:
+      'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
   },
   options: {
     deleteMode: {
@@ -455,6 +464,7 @@ export default {
       colLanguage: 'Nyelv',
       colNative: 'Saját név',
       colCode: 'Kód',
+      switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
     },
     credits: {
       heading: 'Köszönet',

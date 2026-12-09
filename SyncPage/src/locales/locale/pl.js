@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage jest gotowy.',
     group: 'Grupa synchronizacji: {name}',
     players: 'Gracze: {name}',
     settings: 'Ustawienia SyncPage',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Obiekty bez dopasowania',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} jest zainstalowany. Utwórz grupę synchronizacji ze strony, a potem dodaj do niej kopie tej strony.',
+  },
+  ready: {
+    body: 'SyncPage {version} jest gotowy.',
+    hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
+  },
   messages: {
-    readyHint: 'Wpisz !syncpage, aby otworzyć menu.',
     migrated:
       'Przeniesiono konfigurację SyncPage 0.1: grupy: {groups}, zachowane powiązania: {links}, ukryte kopie: {hidden}. Nazwy stron kończące się na „_synced” można teraz zmienić.',
     trueCopyGone:
@@ -170,6 +175,7 @@ export default {
   },
   buttons: {
     menu: 'Menu',
+    hideReady: 'Ukryj przy wczytaniu',
     group: 'Grupa',
     players: 'Gracze',
     repair: 'Napraw',
@@ -222,6 +228,7 @@ export default {
     playerMenu: 'Kto może otworzyć kartę graczy',
     recycleSize: 'Rozmiar kosza',
     language: 'Język',
+    showReadyMessage: 'Pokazuj komunikat gotowości przy wczytaniu',
     groupHint:
       'Te ustawienia dotyczą tylko tej grupy. „Użyj globalnych” wraca do głównego ustawienia.',
     override: 'ta grupa',
@@ -247,6 +254,8 @@ export default {
     playerMenu: 'Tylko MG albo gracze też mogą sprawdzić, na której stronie są.',
     recycleSize: 'Ile usunięć każda grupa przechowuje dla funkcji Cofnij.',
     language: 'Język menu, komunikatów i notatek.',
+    showReadyMessage:
+      'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
   },
   options: {
     deleteMode: {
@@ -451,6 +460,7 @@ export default {
       colLanguage: 'Język',
       colNative: 'Nazwa rodzima',
       colCode: 'Kod',
+      switch: 'Kliknij kod, aby przełączyć na ten język.',
     },
     credits: {
       heading: 'Podziękowania',

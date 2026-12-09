@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage מוכן.',
     group: 'קבוצת סנכרון: {name}',
     players: 'שחקנים: {name}',
     settings: 'הגדרות SyncPage',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'אובייקטים ללא התאמה',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} הותקן. צרו קבוצת סנכרון מדף, ואז הוסיפו אליה עותקים של הדף.',
+  },
+  ready: {
+    body: 'SyncPage {version} מוכן.',
+    hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
+  },
   messages: {
-    readyHint: 'הקלידו !syncpage כדי לפתוח את התפריט.',
     migrated:
       'ההגדרות שלך מ-SyncPage 0.1 הועברו: {groups} קבוצות, {links} קישורים נשמרו, {hidden} עותקים מוסתרים. מעכשיו אפשר לשנות את שמם של דפים ששמם מסתיים ב-"_synced".',
     trueCopyGone:
@@ -167,6 +172,7 @@ export default {
   },
   buttons: {
     menu: 'תפריט',
+    hideReady: 'הסתר בטעינה',
     group: 'קבוצה',
     players: 'שחקנים',
     repair: 'תיקון',
@@ -219,6 +225,7 @@ export default {
     playerMenu: 'מי רשאי לפתוח את כרטיס השחקנים',
     recycleSize: 'גודל סל המחזור',
     language: 'שפה',
+    showReadyMessage: 'הצג את הודעת המוכנות בטעינה',
     groupHint: 'ההגדרות כאן חלות רק על הקבוצה הזו. "שימוש בכללי" חוזר להגדרה הראשית.',
     override: 'הקבוצה הזו',
     global: 'כללי',
@@ -240,6 +247,8 @@ export default {
     playerMenu: 'מנחה המשחק בלבד, או שגם שחקנים יכולים לשאול באיזה דף הם נמצאים.',
     recycleSize: 'כמה הסרות כל קבוצה שומרת עבור "ביטול".',
     language: 'שפת התפריטים, ההודעות ודפי המידע.',
+    showReadyMessage:
+      'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
   },
   options: {
     deleteMode: { all: 'בכל מקום', source: 'דף המקור בלבד', unlink: 'ביטול קישור', ask: 'שאלה' },
@@ -438,6 +447,7 @@ export default {
       colLanguage: 'שפה',
       colNative: 'שם בשפת המקור',
       colCode: 'קוד',
+      switch: 'לחצו על קוד כדי לעבור לשפה זו.',
     },
     credits: {
       heading: 'קרדיטים',

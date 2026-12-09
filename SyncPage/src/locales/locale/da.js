@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage er klar.',
     group: 'Synkgruppe: {name}',
     players: 'Spillere: {name}',
     settings: 'SyncPage-indstillinger',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Objekter uden modstykke',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} er installeret. Lav en synkroniseringsgruppe af en side, og tilføj derefter kopier af siden til den.',
+  },
+  ready: {
+    body: 'SyncPage {version} er klar.',
+    hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+  },
   messages: {
-    readyHint: 'Skriv !syncpage for at åbne menuen.',
     migrated:
       'Din SyncPage 0.1-opsætning blev overført: {groups} gruppe(r), {links} link(s) bevaret, {hidden} skjult(e) kopi(er). Sider, hvis navn ender på "_synced", kan nu omdøbes.',
     trueCopyGone:
@@ -168,6 +173,7 @@ export default {
   },
   buttons: {
     menu: 'Menu',
+    hideReady: 'Skjul ved indlæsning',
     group: 'Gruppe',
     players: 'Spillere',
     repair: 'Reparer',
@@ -220,6 +226,7 @@ export default {
     playerMenu: 'Hvem må åbne spillerkortet',
     recycleSize: 'Papirkurvens størrelse',
     language: 'Sprog',
+    showReadyMessage: 'Vis klar-beskeden ved indlæsning',
     groupHint:
       'Indstillingerne her gælder kun for denne gruppe. "Brug global" går tilbage til hovedindstillingen.',
     override: 'denne gruppe',
@@ -244,6 +251,8 @@ export default {
     playerMenu: 'Kun SL, eller spillere må spørge, hvilken side de er på.',
     recycleSize: 'Hvor mange fjernelser hver gruppe gemmer til Fortryd.',
     language: 'Sprog for menuer, beskeder og handouts.',
+    showReadyMessage:
+      'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
   },
   options: {
     deleteMode: { all: 'Overalt', source: 'Kun kildesiden', unlink: 'Frakobl', ask: 'Spørg' },
@@ -442,6 +451,7 @@ export default {
       colLanguage: 'Sprog',
       colNative: 'Eget navn',
       colCode: 'Kode',
+      switch: 'Klik på en kode for at skifte til det sprog.',
     },
     credits: {
       heading: 'Tak til',

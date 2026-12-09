@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage ist bereit.',
     group: 'Sync-Gruppe: {name}',
     players: 'Spieler: {name}',
     settings: 'SyncPage-Einstellungen',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Objekte ohne Gegenstück',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} ist installiert. Erstelle aus einer Seite eine Sync-Gruppe und füge ihr dann Kopien dieser Seite hinzu.',
+  },
+  ready: {
+    body: 'SyncPage {version} ist bereit.',
+    hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
+  },
   messages: {
-    readyHint: 'Geben Sie !syncpage ein, um das Menü zu öffnen.',
     migrated:
       'Ihre Einrichtung von SyncPage 0.1 wurde übernommen: {groups} Gruppe(n), {links} Verknüpfung(en) behalten, {hidden} ausgeblendete Kopie(n). Seiten, deren Name auf „_synced“ endet, können jetzt umbenannt werden.',
     trueCopyGone:
@@ -171,6 +176,7 @@ export default {
   },
   buttons: {
     menu: 'Menü',
+    hideReady: 'Beim Laden ausblenden',
     group: 'Gruppe',
     players: 'Spieler',
     repair: 'Reparieren',
@@ -223,6 +229,7 @@ export default {
     playerMenu: 'Wer die Spielerkarte öffnen darf',
     recycleSize: 'Größe des Papierkorbs',
     language: 'Sprache',
+    showReadyMessage: 'Bereit-Meldung beim Laden zeigen',
     groupHint:
       'Diese Einstellungen gelten nur für diese Gruppe. „Global verwenden“ kehrt zur Haupteinstellung zurück.',
     override: 'diese Gruppe',
@@ -249,6 +256,8 @@ export default {
     playerMenu: 'Nur SL, oder Spieler dürfen fragen, auf welcher Seite sie sind.',
     recycleSize: 'Wie viele Entfernungen jede Gruppe für „Rückgängig“ aufbewahrt.',
     language: 'Sprache der Menüs, Meldungen und Handouts.',
+    showReadyMessage:
+      'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
   },
   options: {
     deleteMode: { all: 'Überall', source: 'Nur Quellseite', unlink: 'Entkoppeln', ask: 'Fragen' },
@@ -449,6 +458,7 @@ export default {
       colLanguage: 'Sprache',
       colNative: 'Eigenname',
       colCode: 'Code',
+      switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
     },
     credits: {
       heading: 'Danksagung',

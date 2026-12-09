@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage is ready.',
     group: 'Sync group: {name}',
     players: 'Players: {name}',
     settings: 'SyncPage Settings',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Objects with no match',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} is installed. Make a sync group from a page, then add copies of that page to it.',
+  },
+  ready: {
+    body: 'SyncPage {version} is ready.',
+    hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
+  },
   messages: {
-    readyHint: 'Type !syncpage to open the menu.',
     migrated:
       'Your SyncPage 0.1 set-up was carried over: {groups} group(s), {links} link(s) kept, {hidden} hidden copy(ies). Pages whose names end in "_synced" can now be renamed.',
     trueCopyGone:
@@ -168,6 +173,7 @@ export default {
   },
   buttons: {
     menu: 'Menu',
+    hideReady: 'Hide at load',
     group: 'Group',
     players: 'Players',
     repair: 'Repair',
@@ -220,6 +226,7 @@ export default {
     playerMenu: 'Who may open the player card',
     recycleSize: 'Recycle bin size',
     language: 'Language',
+    showReadyMessage: 'Show the ready message at load',
     groupHint:
       'Settings here apply to this group only. "Use global" goes back to the main setting.',
     override: 'this group',
@@ -243,6 +250,8 @@ export default {
     playerMenu: 'GM only, or players may ask which page they are on.',
     recycleSize: 'How many removals each group keeps for Undo.',
     language: 'Language of menus, messages and handouts.',
+    showReadyMessage:
+      'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
   },
   options: {
     deleteMode: { all: 'Everywhere', source: 'Source page only', unlink: 'Unlink', ask: 'Ask' },
@@ -441,6 +450,7 @@ export default {
       colLanguage: 'Language',
       colNative: 'Native name',
       colCode: 'Code',
+      switch: 'Click a code to switch to that language.',
     },
     credits: {
       heading: 'Credits',

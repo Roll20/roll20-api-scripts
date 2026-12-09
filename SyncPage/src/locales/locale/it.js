@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage è pronto.',
     group: 'Gruppo sincronizzato: {name}',
     players: 'Giocatori: {name}',
     settings: 'Impostazioni di SyncPage',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Oggetti senza corrispondenza',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} è installato. Crea un gruppo di sincronizzazione da una pagina, poi aggiungi al gruppo le copie di quella pagina.',
+  },
+  ready: {
+    body: 'SyncPage {version} è pronto.',
+    hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+  },
   messages: {
-    readyHint: 'Scrivi !syncpage per aprire il menu.',
     migrated:
       'La configurazione di SyncPage 0.1 è stata trasferita: gruppi: {groups}, collegamenti mantenuti: {links}, copie nascoste: {hidden}. Ora puoi rinominare le pagine il cui nome finisce con «_synced».',
     trueCopyGone:
@@ -171,6 +176,7 @@ export default {
   },
   buttons: {
     menu: 'Menu',
+    hideReady: 'Nascondi al caricamento',
     group: 'Gruppo',
     players: 'Giocatori',
     repair: 'Ripara',
@@ -223,6 +229,7 @@ export default {
     playerMenu: 'Chi può aprire la scheda giocatori',
     recycleSize: 'Dimensione del cestino',
     language: 'Lingua',
+    showReadyMessage: 'Mostra il messaggio di pronto al caricamento',
     groupHint:
       "Queste impostazioni valgono solo per questo gruppo. «Usa globale» torna all'impostazione principale.",
     override: 'questo gruppo',
@@ -250,6 +257,8 @@ export default {
       'Solo il Master, oppure anche i giocatori possono chiedere su quale pagina si trovano.',
     recycleSize: 'Quante rimozioni ogni gruppo conserva per Annulla.',
     language: 'Lingua di menu, messaggi e dispense.',
+    showReadyMessage:
+      "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
   },
   options: {
     deleteMode: {
@@ -456,6 +465,7 @@ export default {
       colLanguage: 'Lingua',
       colNative: 'Nome nativo',
       colCode: 'Codice',
+      switch: 'Fai clic su un codice per passare a quella lingua.',
     },
     credits: {
       heading: 'Riconoscimenti',

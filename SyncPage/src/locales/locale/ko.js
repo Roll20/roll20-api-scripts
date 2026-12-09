@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage가 준비되었습니다.',
     group: '동기화 그룹: {name}',
     players: '플레이어: {name}',
     settings: 'SyncPage 설정',
@@ -15,8 +14,14 @@ export default {
     leftovers: '짝이 없는 오브젝트',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version}이(가) 설치되었습니다. 페이지로 동기화 그룹을 만든 다음, 그 페이지의 사본을 그룹에 추가하세요.',
+  },
+  ready: {
+    body: 'SyncPage {version} 준비 완료.',
+    hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
+  },
   messages: {
-    readyHint: '메뉴를 열려면 !syncpage를 입력하세요.',
     migrated:
       'SyncPage 0.1 설정을 가져왔습니다: 그룹 {groups}개, 링크 {links}개 유지, 숨긴 사본 {hidden}개. 이름이 "_synced"로 끝나는 페이지는 이제 이름을 바꿀 수 있습니다.',
     trueCopyGone:
@@ -168,6 +173,7 @@ export default {
   },
   buttons: {
     menu: '메뉴',
+    hideReady: '불러올 때 숨기기',
     group: '그룹',
     players: '플레이어',
     repair: '복구',
@@ -220,6 +226,7 @@ export default {
     playerMenu: '플레이어 카드를 열 수 있는 사람',
     recycleSize: '휴지통 크기',
     language: '언어',
+    showReadyMessage: '불러올 때 준비 메시지 표시',
     groupHint:
       '여기의 설정은 이 그룹에만 적용됩니다. "전체 설정 사용"을 누르면 기본 설정으로 돌아갑니다.',
     override: '이 그룹',
@@ -243,6 +250,8 @@ export default {
     playerMenu: 'GM만, 또는 플레이어도 자신이 어느 페이지에 있는지 물어볼 수 있습니다.',
     recycleSize: '실행 취소를 위해 각 그룹이 보관하는 제거 기록 수입니다.',
     language: '메뉴, 메시지, 핸드아웃의 언어입니다.',
+    showReadyMessage:
+      'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
   },
   options: {
     deleteMode: { all: '모든 곳', source: '원본 페이지만', unlink: '링크 해제', ask: '묻기' },
@@ -441,6 +450,7 @@ export default {
       colLanguage: '언어',
       colNative: '고유 이름',
       colCode: '코드',
+      switch: '코드를 클릭하면 그 언어로 바뀝니다.',
     },
     credits: {
       heading: '만든 사람',

@@ -1,6 +1,5 @@
 export default {
   titles: {
-    ready: 'SyncPage je připraven.',
     group: 'Skupina synchronizace: {name}',
     players: 'Hráči: {name}',
     settings: 'Nastavení SyncPage',
@@ -15,8 +14,14 @@ export default {
     leftovers: 'Objekty bez protějšku',
     warning: 'SyncPage',
   },
+  welcome: {
+    body: 'SyncPage {version} je nainstalován. Vytvořte ze stránky synchronizační skupinu a pak do ní přidejte kopie této stránky.',
+  },
+  ready: {
+    body: 'SyncPage {version} je připraven.',
+    hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+  },
   messages: {
-    readyHint: 'Nabídku otevřete příkazem !syncpage.',
     migrated:
       'Vaše nastavení SyncPage 0.1 bylo převzato: skupiny: {groups}, zachované vazby: {links}, skryté kopie: {hidden}. Stránky, jejichž názvy končí na „_synced“, teď můžete přejmenovat.',
     trueCopyGone:
@@ -169,6 +174,7 @@ export default {
   },
   buttons: {
     menu: 'Nabídka',
+    hideReady: 'Skrýt při načtení',
     group: 'Skupina',
     players: 'Hráči',
     repair: 'Opravit',
@@ -221,6 +227,7 @@ export default {
     playerMenu: 'Kdo smí otevřít kartu hráčů',
     recycleSize: 'Velikost koše',
     language: 'Jazyk',
+    showReadyMessage: 'Zobrazit zprávu o připravenosti při načtení',
     groupHint:
       'Tato nastavení platí jen pro tuto skupinu. „Použít globální“ se vrátí k hlavnímu nastavení.',
     override: 'tato skupina',
@@ -246,6 +253,8 @@ export default {
     playerMenu: 'Jen PJ, nebo se i hráči mohou zeptat, na které stránce jsou.',
     recycleSize: 'Kolik odstranění si každá skupina uchová pro Zpět.',
     language: 'Jazyk nabídek, zpráv a dokumentů.',
+    showReadyMessage:
+      'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
   },
   options: {
     deleteMode: {
@@ -451,6 +460,7 @@ export default {
       colLanguage: 'Jazyk',
       colNative: 'Původní název',
       colCode: 'Kód',
+      switch: 'Kliknutím na kód přepnete na daný jazyk.',
     },
     credits: {
       heading: 'Poděkování',
