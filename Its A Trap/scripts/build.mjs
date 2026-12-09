@@ -75,8 +75,10 @@ if (isWatch) {
 
   console.log('Watching for changes...');
 } else {
-  build().catch((err) => {
+  try {
+    await build();
+  } catch (err) {
     console.error('Build failed:', err.message);
     process.exit(1);
-  });
+  }
 }

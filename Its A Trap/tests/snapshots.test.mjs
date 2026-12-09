@@ -500,7 +500,8 @@ test('snapshot: menu, settings and help commands', async () => {
   }
 });
 
-test('snapshot: write file when updating', () => {
+test('snapshot: every snapshot was checked, or written when updating', () => {
+  assert.ok(Object.keys(recorded).length > 0);
   if (UPDATE) {
     fs.mkdirSync(path.dirname(SNAPSHOT_FILE), { recursive: true });
     fs.writeFileSync(SNAPSHOT_FILE, `${JSON.stringify(recorded, null, 2)}\n`);

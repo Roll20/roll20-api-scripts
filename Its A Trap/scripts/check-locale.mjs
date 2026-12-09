@@ -24,6 +24,88 @@ const tokens = (s) =>
     .map((m) => m[0])
     .sort();
 
+/**
+ * Compares a translated array with en-US.
+ *
+ * @param {Array} a en-US value.
+ * @param {*} b Translated value.
+ * @param {string} where Key path.
+ * @param {string[]} problems Problems found.
+ */
+function walkArray(a, b, where, problems) {
+  if (!Array.isArray(b) || b.length !== a.length) {
+    problems.push(`${where}: needs an array of ${a.length}`);
+    return;
+  }
+  a.forEach((v, i) => walk(v, b[i], `${where}[${i}]`, problems));
+}
+
+/**
+ * Compares a translated object with en-US: missing and extra keys.
+ *
+ * @param {object} a en-US value.
+ * @param {*} b Translated value.
+ * @param {string} where Key path.
+ * @param {string[]} problems Problems found.
+ */
+function walkObject(a, b, where, problems) {
+  if (!b || typeof b !== 'object') {
+    problems.push(`${where}: missing`);
+    return;
+  }
+  const prefix = where ? `${where}.` : '';
+  for (const k of Object.keys(a)) {
+    walk(a[k], b[k], `${prefix}${k}`, problems);
+  }
+  for (const k of Object.keys(b)) {
+    if (!(k in a)) {
+      problems.push(`${prefix}${k}: not in en-US`);
+    }
+  }
+}
+
+/**
+ * Compares a translated string with en-US: placeholders, and characters
+ * that break Roll20 queries in prompts.
+ *
+ * @param {string} a en-US text.
+ * @param {*} b Translated text.
+ * @param {string} where Key path.
+ * @param {string[]} problems Problems found.
+ */
+function checkText(a, b, where, problems) {
+  if (typeof b !== 'string' || b.trim() === '') {
+    problems.push(`${where}: missing`);
+    return;
+  }
+  const want = tokens(a).join(' ');
+  const got = tokens(b).join(' ');
+  if (want !== got) {
+    problems.push(`${where}: placeholders ${want} became ${got}`);
+  }
+  if (where.startsWith('prompts.') && /[|,{}]/.test(b)) {
+    problems.push(`${where}: has | , { or } which break Roll20 queries`);
+  }
+}
+
+/**
+ * Compares a translated value with en-US.
+ *
+ * @param {*} a en-US value.
+ * @param {*} b Translated value.
+ * @param {string} where Key path.
+ * @param {string[]} problems Problems found.
+ */
+function walk(a, b, where, problems) {
+  if (Array.isArray(a)) {
+    walkArray(a, b, where, problems);
+  } else if (a && typeof a === 'object') {
+    walkObject(a, b, where, problems);
+  } else {
+    checkText(a, b, where, problems);
+  }
+}
+
 const en = await load('en-US');
 const codes = process.argv.slice(2).length
   ? process.argv.slice(2)
@@ -41,41 +123,8 @@ for (const code of codes) {
   } catch (err) {
     problems.push(`does not load: ${err.message}`);
   }
-  const walk = (a, b, where) => {
-    if (Array.isArray(a)) {
-      if (!Array.isArray(b) || b.length !== a.length) {
-        problems.push(`${where}: needs an array of ${a.length}`);
-        return;
-      }
-      a.forEach((v, i) => walk(v, b[i], `${where}[${i}]`));
-    } else if (a && typeof a === 'object') {
-      if (!b || typeof b !== 'object') {
-        problems.push(`${where}: missing`);
-        return;
-      }
-      for (const k of Object.keys(a)) {
-        walk(a[k], b[k], where ? `${where}.${k}` : k);
-      }
-      for (const k of Object.keys(b)) {
-        if (!(k in a)) {
-          problems.push(`${where ? `${where}.` : ''}${k}: not in en-US`);
-        }
-      }
-    } else if (typeof b !== 'string' || b.trim() === '') {
-      problems.push(`${where}: missing`);
-    } else {
-      if (tokens(a).join(' ') !== tokens(b).join(' ')) {
-        problems.push(
-          `${where}: placeholders ${tokens(a).join(' ')} became ${tokens(b).join(' ')}`
-        );
-      }
-      if (where.startsWith('prompts.') && /[|,{}]/.test(b)) {
-        problems.push(`${where}: has | , { or } which break Roll20 queries`);
-      }
-    }
-  };
   if (loc) {
-    walk(en, loc, '');
+    walk(en, loc, '', problems);
   }
   if (problems.length) {
     failed++;
