@@ -179,7 +179,8 @@ export function startConcentration(token, spell, { announce: tell = true } = {})
   const name = nameFor(key, token);
   // The same spell again (a repeated sheet card, such as Moonbeam's damage each
   // round) changes nothing.
-  if (toText(spell) && previous?.spell.toLowerCase() === toText(spell).toLowerCase()) {
+  const wanted = toText(spell).toLowerCase();
+  if (wanted !== '' && wanted === previous?.spell.toLowerCase()) {
     markAll(key, true);
     return;
   }
