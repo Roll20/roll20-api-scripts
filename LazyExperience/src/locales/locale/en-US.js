@@ -450,9 +450,10 @@ export default {
     languages: {
       heading: 'Languages',
       body: 'Choose a language with !lazyxp lang. Chat cards and handouts change at once.',
-      colLanguage: 'Language',
-      colNative: 'Name',
+      switch: 'Click a code to switch to that language.',
       colCode: 'Code',
+      colName: 'Language',
+      colNative: 'Native name',
     },
     credits: {
       heading: 'Credits',

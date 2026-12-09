@@ -544,3 +544,45 @@ test('a familiar in the Roll20 party is not a defeated creature when its HP drop
   assert.equal(g.chat.length, before);
   assert.equal(Object.keys(g.lx().session.kills).length, 0);
 });
+
+test('every chat message and handout sets its own background and text colour (light and dark themes)', async () => {
+  const g = await game();
+  const { token } = g.npc2024('Ogre', { xp: 450 });
+  await g.edit(token, { bar1_value: '0' });
+  for (const cmd of ['', 'roster', 'settings', 'status', 'lang', 'help', 'log', 'show']) {
+    await g.command(`!lazyxp ${cmd}`.trim());
+  }
+  await g.command('!lazyxp add nonsense');
+  await g.command('!lazyxp set payout instant');
+  await g.command('!lazyxp add -5');
+  await g.command('!lazyxp set payout end');
+  await g.command('!lazyxp add 2000 Quest');
+  await g.command('!lazyxp end');
+  const html = g.chat.map((c) => c.text.replace(/^\/w (gm|"[^"]*") /, ''));
+  for (const h of g.sandbox.findObjs({ _type: 'handout' })) {
+    html.push(h.get('notes'));
+  }
+  assert.ok(html.length > 12);
+  for (const text of html) {
+    const first = /^\s*<(div|table)\b[^>]*style="([^"]*)"/.exec(text);
+    assert.ok(first, `starts with a styled box: ${text.slice(0, 80)}`);
+    assert.match(first[2], /background(-color)?:/, text.slice(0, 120));
+    assert.match(first[2], /(^|;)color:/, text.slice(0, 120));
+  }
+});
+
+test('handouts and cards show the Mod icon, and the Help handout switches language', async () => {
+  const g = await game();
+  const help = g.sandbox.findObjs({ _type: 'handout', name: 'LazyExperience - Help' })[0];
+  const notes = help.get('notes');
+  assert.match(notes, /<img src="https:\/\/files\.d20\.io\/images\/506991614\/[^"]+thumb\.webp"/);
+  const languages = notes.slice(notes.indexOf('Languages</h2>'));
+  // Code (a button), Language, Native name.
+  assert.match(languages, /<th[^>]*>Code<\/th><th[^>]*>Language<\/th><th[^>]*>Native name<\/th>/);
+  assert.match(languages, /href="!lazyxp set language fr"/);
+  await g.command('!lazyxp');
+  assert.match(g.lastChat(), /thumb\.webp/);
+  await g.command('!lazyxp set language fr');
+  const french = g.sandbox.findObjs({ _type: 'handout', name: 'LazyExperience - Help' })[0];
+  assert.match(french.get('notes'), /href="!lazyxp set language fr" style="background:#b8862b/);
+});
