@@ -1,15 +1,35 @@
 # Changelog
 
-## 1.0.0 (2026-11-19)
+All notable changes to this project will be documented in this file.
 
-A rewrite by MidNiteShadow7 of Robin Kuiper's InspirationTracker, which was reported as not working with the D&D 2024 sheet.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.1.0] - 2026-12-09
+
+InspirationTracker gets the house look shared by MidNiteShadow7's Mods: an optional ready message, language buttons in the Help handout and the Mod icon on every chat card.
+
+### Added
+
+- **Ready message**: a new setting, **Show the ready message at load** (off by default, also on the Mod's page in the API Scripts screen), whispers the GM a short card with Menu, Help, Settings and Hide at load buttons each time the API sandbox starts.
+- **Welcome card** on first install, with Menu, Party, Help and Settings buttons, and what was kept from 0.1.x when upgrading from it.
+- **Language buttons** in the Help handout: each code in the Languages table switches InspirationTracker to that language; the language in use is highlighted.
+- The InspirationTracker icon at the left of every chat card's header (handouts already show it as their Journal icon).
+- The how-to video and a Languages table in the README.
+
+### Changed
+
+- Cards and handouts use the dark slate colours shared by MidNiteShadow7's Mods, keeping InspirationTracker's gold accent and purple buttons.
+- Short confirmations, such as inspiration taken away, sheets synced or a spend with its Undo button, are one-line messages instead of whole cards.
+- The Mod no longer whispers the GM a card at every start; turn on **Show the ready message at load** to keep one.
+- The settings card has a Start-up group for the new setting.
 
 ### Fixed
 
-- Inspiration on the D&D Fifth Edition (5E & 5.5E, 2024) sheet is now read and written. 0.1.4 looked for an `inspiration` attribute with `findObjs`, which cannot see Beacon sheets, so every toggle answered "Could not find attribute named: inspiration", markers added by hand never reached the sheet, and ticking the box on the sheet never showed the marker. The 2024 sheet is now read and written with `getSheetItem` and `setSheetItem`, and changes on the sheet are noticed through its `store` attribute.
-- A 2014 OGL character whose Inspiration box had never been ticked has no `inspiration` attribute yet; giving it inspiration now creates the attribute instead of failing.
-- Tokens on every page get the marker and the special effect, and the effect plays on the page the token is on.
-- The marker list was fixed in the code; it now comes from the game's own token marker sets.
+- Unticking **Players see the party overview** (or any checkbox) on the Mod's page in the API Scripts screen now turns that setting off. An unticked box came through empty and was ignored, so the setting stayed on.
+
+## [1.0.0] - 2026-11-19
+
+A rewrite by MidNiteShadow7 of Robin Kuiper's InspirationTracker, which was reported as not working with the D&D 2024 sheet.
 
 ### Added
 
@@ -30,10 +50,17 @@ A rewrite by MidNiteShadow7 of Robin Kuiper's InspirationTracker, which was repo
 - The command is always `!inspiration`. A command name chosen in 0.1.x keeps working alongside it.
 - Settings live in `state.InspirationTracker`. The marker, special effect and effect type are copied from 0.1.x, whose state is left in place.
 
-## 0.1.4 (2018-04-29)
+### Fixed
+
+- Inspiration on the D&D Fifth Edition (5E & 5.5E, 2024) sheet is now read and written. 0.1.4 looked for an `inspiration` attribute with `findObjs`, which cannot see Beacon sheets, so every toggle answered "Could not find attribute named: inspiration", markers added by hand never reached the sheet, and ticking the box on the sheet never showed the marker. The 2024 sheet is now read and written with `getSheetItem` and `setSheetItem`, and changes on the sheet are noticed through its `store` attribute.
+- A 2014 OGL character whose Inspiration box had never been ticked has no `inspiration` attribute yet; giving it inspiration now creates the attribute instead of failing.
+- Tokens on every page get the marker and the special effect, and the effect plays on the page the token is on.
+- The marker list was fixed in the code; it now comes from the game's own token marker sets.
+
+## [0.1.4] - 2018-04-29
 
 Robin Kuiper. Adding the marker by hand or with TokenMod gives inspiration; optional special effect; `!inspiration` toggles inspiration on the selected tokens.
 
-## 0.1.2 (2018-04-28)
+## [0.1.2] - 2018-04-28
 
 Robin Kuiper. Fixed an error when giving inspiration.
