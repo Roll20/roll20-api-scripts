@@ -100,6 +100,8 @@ Changes by The Aaron (Aaron C. Meadows).
 
 ## [3.13.1] - 2020-06-29
 
+Detection Message renamed, and TrapMaker errors reach the GM in chat.
+
 ### Changed
 
 - The Passive Detection Message property is now called Detection Message.
@@ -110,12 +112,16 @@ Changes by The Aaron (Aaron C. Meadows).
 
 ## [3.13] - 2020-06-22
 
+Traps with no trigger area, and a message for passive detection.
+
 ### Added
 
 - Trigger Area can be `none`: the trap then goes off only when another trap sets it off or when it is activated by hand.
 - Passive Detection Message property: the message shown when a character notices the trap by passive detection.
 
 ## [3.12] - 2020-06-15
+
+Victim character names and escaped characters in API commands.
 
 ### Added
 
@@ -128,6 +134,8 @@ Changes by The Aaron (Aaron C. Meadows).
 
 ## [3.11] - 2020-06-01
 
+Detection DC properties renamed, and the D&D 4E attack and defence set together.
+
 ### Changed
 
 - D20 themes: the detection DC properties are now called Perception DC and Passive Perception DC.
@@ -139,12 +147,16 @@ Changes by The Aaron (Aaron C. Meadows).
 
 ## [3.10.1] - 2020-05-18
 
+Chat fixes: TrapMaker menus go to the GM, and GM-only messages come from the script.
+
 ### Fixed
 
 - Chat problems: TrapMaker menus are whispered to the GM role instead of to the display name of whoever opened them.
 - GM-only messages (delay notices, trap notes, hidden saves, theme errors) come from "Its A Trap! script" instead of the announcer, and errors point to the API console. Public messages still use the announcer, which falls back to Admiral Ackbar when it is not set.
 
 ## [3.10] - 2020-05-05
+
+The menu macro becomes TrapMaker, with its properties renamed and regrouped.
 
 ### Changed
 
@@ -158,6 +170,8 @@ Changes by The Aaron (Aaron C. Meadows).
 
 ## [3.9.4] - 2019-08-20
 
+TrapMaker shows unset properties clearly, and traps with no shape stop tokens again.
+
 ### Fixed
 
 - TrapMaker shows `-`, `none` or the default for unset properties instead of blanks or "undefined".
@@ -165,6 +179,8 @@ Changes by The Aaron (Aaron C. Meadows).
 - D20 themes no longer show an empty hit or miss line when the trap has neither an attack nor a save.
 
 ## [3.9.3] - 2019-08-06
+
+Sound prompt fixes.
 
 ### Fixed
 
@@ -190,6 +206,8 @@ The first attempt (2019-07-09) was reverted the same day by Cassie Levett of Rol
 
 ## [3.9.1] - 2019-06-25
 
+Sheet reading moves to Character Sheet Utils.
+
 ### Changed
 
 - Needs Character Sheet Utils. The sheet-reading helpers moved out of `TrapTheme` into that script.
@@ -198,11 +216,15 @@ The first attempt (2019-07-09) was reverted the same day by Cassie Levett of Rol
 
 ## [3.9] - 2018-10-28
 
+Delayed traps.
+
 ### Added
 
 - Delay Activation property: the trap's effect happens the given number of seconds after it is set off. While it waits the trap shows the interdiction marker, and the GM is whispered who set it off and when it will go off.
 
 ## [3.8] - 2018-02-02
+
+Ignored tokens, and adding or removing trigger paths.
 
 ### Added
 
@@ -215,6 +237,8 @@ The first attempt (2019-07-09) was reverted the same day by Cassie Levett of Rol
 
 ## [3.7.4] - 2018-02-02
 
+The square shape becomes rectangle, and new traps get sensible defaults.
+
 ### Changed
 
 - The `square` trap shape is now called `rectangle`; `square` still works.
@@ -222,17 +246,23 @@ The first attempt (2019-07-09) was reverted the same day by Cassie Levett of Rol
 
 ## [3.7.3] - 2018-01-25
 
+Themes cope with missing repeating rows.
+
 ### Fixed
 
 - Themes reading an attribute from a repeating section no longer fail when the row or one of its fields is missing.
 
 ## [3.7.2] - 2018-01-04
 
+Victims for traps set off by trigger paths.
+
 ### Fixed
 
 - Traps set off by trigger paths could have no victims when they had no blast area (Aura 1).
 
 ## [3.7.1] - 2017-12-08
+
+Newly placed tokens no longer set off traps.
 
 ### Fixed
 
@@ -242,6 +272,8 @@ The first attempt (2019-07-09) was reverted the same day by Cassie Levett of Rol
 The fix was also written into the 3.7 folder, so the 3.7 and 3.7.1 files are identical.
 
 ## [3.7] - 2017-11-14
+
+Paths as activation areas, destroyable traps and several API commands per trap.
 
 ### Added
 
@@ -256,6 +288,8 @@ The fix was also written into the 3.7 folder, so the 3.7 and 3.7.1 files are ide
 
 ## [3.6] - 2017-04-14
 
+Passive search covers trigger paths.
+
 ### Changed
 
 - The passive search distance also applies to the trap's trigger paths.
@@ -263,17 +297,23 @@ The fix was also written into the 3.7 folder, so the 3.7 and 3.7.1 files are ide
 
 ## [3.5.2] - 2017-04-07
 
+Debug logging removed.
+
 ### Removed
 
 - Debug logging in TrapMaker. Otherwise unchanged.
 
 ## [3.5.1] - 2017-03-06
 
+Themes read repeating rows and autocalculated attributes.
+
 ### Fixed
 
 - Themes can read attributes from repeating rows (`section/nameField/name/valueField`, such as `skills/name/perception/total`) and force autocalculated attributes to work out their value. This was meant for 3.5 but was missing from its built script.
 
 ## [3.5] - 2017-02-22
+
+KABOOM and TokenMod integration.
 
 ### Added
 
@@ -287,6 +327,8 @@ The fix was also written into the 3.7 folder, so the 3.7 and 3.7.1 files are ide
 - The script no longer fails when Areas of Effect isn't installed.
 
 ## [3.4] - 2017-01-27
+
+Areas of Effect integration and a D&D 4E base theme.
 
 ### Added
 
@@ -312,6 +354,8 @@ The fix was also written into the 3.7 folder, so the 3.7 and 3.7.1 files are ide
 
 ## [3.3] - 2016-12-30
 
+Polygon trigger paths.
+
 ### Added
 
 - Set Trigger property: a trap is set off by its own token or by closed polygon paths on the GM layer.
@@ -326,6 +370,8 @@ The fix was also written into the 3.7 folder, so the 3.7 and 3.7.1 files are ide
 
 ## [3.2] - 2016-12-18
 
+Free-text trap types.
+
 ### Changed
 
 - The trap's Type property is free text instead of a fixed list.
@@ -335,6 +381,8 @@ The fix was also written into the 3.7 folder, so the 3.7 and 3.7.1 files are ide
 - Passive search messages said "notices a undefined" for traps with no type.
 
 ## [3.1] - 2016-11-23
+
+Trap types, reveal layers and TrapMaker tooltips.
 
 ### Added
 
@@ -373,6 +421,8 @@ Work started as 2.8 on 2016-10-21 and was renumbered 3.0 before release.
 
 ## [2.7] - 2016-09-20
 
+Search distance, chained traps and a manual activation macro.
+
 ### Added
 
 - `searchDist`: the furthest a character can be from a trap to spot it by passive search, measured from token edges.
@@ -386,6 +436,8 @@ Work started as 2.8 on 2016-10-21 and was renumbered 3.0 before release.
 
 ## [2.6] - 2016-09-17
 
+The announcer option and shared helpers for themes.
+
 ### Added
 
 - An `announcer` One-Click option for the name trap messages are sent under (Admiral Ackbar by default).
@@ -396,6 +448,8 @@ Work started as 2.8 on 2016-10-21 and was renumbered 3.0 before release.
 - The default theme's message box uses the shared style.
 
 ## [2.5] - 2016-07-18
+
+Shared announcements, GM-only messages and stopping options.
 
 ### Added
 
@@ -414,6 +468,8 @@ Work started as 2.8 on 2016-10-21 and was renumbered 3.0 before release.
 
 ## [2.4] - 2016-05-23
 
+Beam FX, revealing to the map layer and areas of effect.
+
 ### Added
 
 - Offset and direction for beam-like special FX.
@@ -422,12 +478,16 @@ Work started as 2.8 on 2016-10-21 and was renumbered 3.0 before release.
 
 ## [2.3] - 2016-04-28
 
+Special FX and GM notes.
+
 ### Added
 
 - `fx`: special FX when the trap goes off, by built-in name, custom FX name or FX definition.
 - `notes`: trap notes whispered to the GM when the trap goes off.
 
 ## [2.2] - 2016-04-22
+
+Trap themes, sounds, API commands and passive searching.
 
 ### Added
 
@@ -441,6 +501,8 @@ Work started as 2.8 on 2016-10-21 and was renumbered 3.0 before release.
 - Marked as conflicting with Blood and Honor.
 
 ## [2.1] - 2016-04-21
+
+Custom trap messages.
 
 ### Added
 
@@ -469,6 +531,7 @@ Ada Lindberg first added It's a Trap! to the repository on 2015-01-21, already n
 
 - A token on a different page from the trap could set it off (2015-09-07).
 
+[4.1.0]: https://github.com/Roll20/roll20-api-scripts/tree/master/Its%20A%20Trap/4.1.0
 [4.0.0]: https://github.com/Roll20/roll20-api-scripts/tree/master/Its%20A%20Trap/4.0.0
 [3.13.3]: https://github.com/Roll20/roll20-api-scripts/tree/master/Its%20A%20Trap/3.13.3
 [3.13.2]: https://github.com/Roll20/roll20-api-scripts/tree/master/Its%20A%20Trap/3.13.2
