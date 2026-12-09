@@ -424,6 +424,32 @@ Token deletion is also handled proactively: when a tracked source or target toke
 
 When the configured health bar reaches 0 or below for a tracked target, all active conditions on that target are removed, public removal messages are announced, Turn Tracker rows are removed, markers are removed when safe, and cleanup details are whispered to the GM.
 
+## For Mod Authors
+
+Other Mods can add and remove conditions through the `ConditionTracker` object. It is there as soon as Condition Tracker loads; call it after `ready`.
+
+```js
+const result = ConditionTracker.apply({
+  sourceId: trapToken.id, // what caused it
+  targetId: victim.id, // who gets it
+  condition: 'Poisoned',
+  duration: '3 rounds', // any duration the menu offers; "Until removed" by default
+  reference: 'MyMod:42', // your own reference, to find it again
+  origin: 'MyMod',
+});
+// { ok: true, id, condition } or { ok: false, error }
+
+ConditionTracker.remove({ reference: 'MyMod:42' }); // { ok, removed }
+ConditionTracker.getConditions(victim.id); // copies of the records
+```
+
+| Function                    | What it does                                                                                                                                                                                                                                                                                     |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `apply(spec)`               | Adds a condition, announces it, adds its Turn Tracker row and marker. `spec`: `sourceId`, `targetId`, `condition`, and optionally `duration`, `other` (custom effect details), `reference`, `origin`, `announce` (default `true`). The same condition from the same source replaces the old one. |
+| `remove(which, {announce})` | Removes conditions. `which` is a condition ID, or a filter of `reference`, `targetId`, `condition` and `origin`; every field given must match. No chat message unless `announce` is `true`.                                                                                                      |
+| `getConditions(tokenId)`    | The conditions on a token, or every condition when no ID is given.                                                                                                                                                                                                                               |
+| `addCondition(spec)`        | The same as `apply`, the name It's a Trap! 4.0 uses.                                                                                                                                                                                                                                             |
+
 ## Known Limitations
 
 - Roll20 Mods cannot create true native dialogs. The macro/chat menu approach is used instead.

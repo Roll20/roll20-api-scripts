@@ -4,8 +4,8 @@
  * ------------------------------------------------
  * Name: Condition Tracker
  * Script: ConditionTracker.js
- * Version: 1.2.0
- * Built: 2026-10-05T01:38:47.932Z
+ * Version: 1.3.0
+ * Built: 2026-12-06T22:05:47.241Z
  */
 const ConditionTrackerMod = (() => {
   'use strict';
@@ -255,8 +255,8 @@ const ConditionTrackerMod = (() => {
   const SUPPORTED_LOCALE_LIST = SUPPORTED_LOCALES.map((code) => LOCALE_LABELS[code]).join(' / ');
 
   const SCRIPT_NAME = 'Condition Tracker';
-  const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-10-05T01:38:47.932Z';
+  const SCRIPT_VERSION = '1.3.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-06T22:05:47.241Z';
 
   const COLOR_BG_SOFT_BLACK = '#0A0A12';
   const COLOR_TEXT_ARCANE_SILVER = '#E6DFFF';
@@ -548,6 +548,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} geraak deur {effect} ({source})',
         advantage: '{emoji} {source} het voordeel teen {target}{subject}',
         disadvantage: '{emoji} {source} het nadeel teen {target}{subject}',
+        advantageAny: '{emoji} Aanvalle teen {target} het voordeel{by}',
+        advantageNext: '{emoji} Volgende aanval vs {target} het voordeel{by}',
+        disadvantageAny: '{emoji} Aanvalle teen {target} het nadeel{by}',
+        disadvantageNext: '{emoji} Volgende aanval teen {target} het nadeel{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} is {past}',
         standard: '{emoji} {target} {past} deur {source}',
@@ -556,6 +560,10 @@ const ConditionTrackerMod = (() => {
         custom: '{source} pas {effect} toe op {target}.',
         advantage: '{source} het voordeel teen {target}{subject}.',
         disadvantage: '{source} het nadeel teen {target}{subject}.',
+        advantageAny: '{source} verleen voordeel op aanvalle teen {target}{reason}.',
+        advantageNext: '{source} gee voordeel op die volgende aanval teen {target}{reason}.',
+        disadvantageAny: '{source} stel nadeel op aanvalle teen {target}{reason}.',
+        disadvantageNext: '{source} stel nadeel op die volgende aanval teen {target}{reason}.',
         self: '{target} is {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -564,6 +572,14 @@ const ConditionTrackerMod = (() => {
         custom: '{target} word nie meer deur {effect} geraak nie.',
         advantage: '{source} het nie meer voordeel teen {target}{subject} nie.',
         disadvantage: '{source} het nie meer nadeel teen {target}{subject} nie.',
+        advantageAny: 'Aanvalle teen {target} hou nie meer voordeel in nie{reason}.',
+        advantageNext: 'Die volgende aanval teen {target} het nie meer voordeel nie{reason}.',
+        disadvantageAny: 'Aanvalle teen {target} het nie meer nadeel nie{reason}.',
+        disadvantageNext: 'Die volgende aanval teen {target} het nie meer nadeel{reason} nie.',
+        advantageUsed: 'Die voordeel op die volgende aanval teen {target} is gebruik{reason}.',
+        disadvantageUsed: 'Die nadeel op die volgende aanval teen {target} is toegepas{reason}.',
+        advantageUsedBy: '{source} het die aanval met voordeel teen {target}{subject} gemaak.',
+        disadvantageUsedBy: '{source} het die aanval met nadeel teen {target}{subject} gemaak.',
         noBy: '{target} is nie meer {past} nie.',
         self: '{target} is nie meer {past} nie.',
         standard: '{target} word nie meer {past} deur {source} nie.',
@@ -589,6 +605,33 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'Kies die wese wat die toestand of effek ontvang.',
         otherText: 'Aangepaste toestandteks',
         effectDetails: '{condition}-besonderhede',
+        whoHasAdvantage: 'Wie het voordeel?',
+        whoHasDisadvantage: 'Wie het nadeel?',
+        whoHasDesc:
+          'Kies die wese wat die rol maak, of kies Enige aanvaller wanneer dit van toepassing is op wie ook al die teiken aanval (Help, Faerie Fire, Dodge).',
+        anyAttackerBtn: 'Enige aanvaller',
+        grantedByTitle: 'Wie gun dit?',
+        grantedByDesc:
+          'Kies die skepsel wat dit toestaan ​​of afdwing, soos die helper. Bron-beurt duur volg hierdie wese.',
+        grantedByOptionalTitle: 'Toegeken deur (opsioneel)',
+        grantedByOptionalDesc: 'Kies die skepsel wat dit toegestaan ​​of opgelê het, of Geen.',
+        againstWhomTitle: 'Teen wie?',
+        againstWhomDesc: 'Kies die wese wat aangeval word.',
+        sameAsGranterBtn: 'Dieselfde wese (bv. Dodge)',
+        usageTitle: 'Hoeveel aanvalle?',
+        usageDesc:
+          'Kies of dit opgebruik word deur die volgende aanval of van toepassing is op elke aanval terwyl dit duur.',
+        onceBtn: 'Slegs volgende aanval',
+        everyBtn: 'Elke aanval',
+        addReasonBtn: "Voeg 'n rede-etiket by",
+        reasonPrompt: 'Rede-etiket (bv. Hulp)',
+        reasonCurrent: 'Rede: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Help',
+          reason: 'Help',
+        },
       },
       col: {
         players: 'Spelers',
@@ -616,6 +659,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'Tot verwydering',
         endOfTargetTurn: 'Einde van teiken se volgende beurt',
         endOfSourceTurn: 'Einde van bron se volgende beurt',
+        startOfSourceTurn: 'Begin van bron volgende beurt',
         round1: '1 rondte',
         round2: '2 rondtes',
         round3: '3 rondtes',
@@ -624,6 +668,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Aantal rondtes',
         untilRemovedDisplay: 'Tot verwydering',
         turnsRemaining: '{n} beurt-einde(s) wat gevolg word, oor',
+        untilTurnStart: 'Tot die begin van {name} se volgende draai',
+        untilTurnStartUnknown: 'Tot die begin van die bron se volgende beurt',
       },
       btn: {
         openWizard: 'Maak Towenaar Oop',
@@ -649,6 +695,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Begin Makro Nou',
         macroButtonsEnable: 'Aktiveer makro-knoppies',
         macroButtonsDisable: 'Deaktiveer makro-knoppies',
+        markUsed: 'Merk as gebruik',
       },
       title: {
         menu: 'Kieslys',
@@ -702,6 +749,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Bevorder na Draai Tracker',
         editActions: 'Wysig aksies',
         macroActions: 'Makro-aksies',
+        presets: 'Voorinstellings',
       },
       msg: {
         noActive: 'Geen aktiewe toestande word gevolg nie.',
@@ -815,6 +863,12 @@ const ConditionTrackerMod = (() => {
           "Geen onlangse toepassingshandeling gevind nie. Pas eers 'n voorwaarde toe.",
         macroInvalidName: 'Makronaam kan nie leeg wees nie.',
         macroMissingRequiredData: 'Vereiste data ontbreek om makro te skep.',
+        advantageOnlyOption:
+          '--attacker, --once en --reason is slegs geldig vir voordeel en nadeel.',
+        attackerInvalid: '--attacker aanvaar slegs die waarde enige.',
+        onceInvalid: "--once verwag waar of onwaar wanneer 'n waarde verskaf word.",
+        effectUsed: 'dit is gebruik',
+        unknownPreset: 'Onbekende voorafinstelling. Beskikbare voorafinstellings: {presets}.',
       },
       removal: {
         conditionField: 'Toestand',
@@ -879,6 +933,7 @@ const ConditionTrackerMod = (() => {
       apply: {
         turnAppended: 'Teiken was nie in die beurtorde nie; toestandry is aangeheg.',
         turnInserted: 'Toestandry ingevoeg onder die teikentoken.',
+        usesField: 'Gebruike',
       },
     },
     handout: {
@@ -955,6 +1010,14 @@ const ConditionTrackerMod = (() => {
             '!condition-tracker --source gala --target baas --condition Geneë --duration 1 rondte',
             "Direkte toepassing deur unieke gedeeltelike name; as veelvuldige tokens ooreenstem, vra die mod vir 'n meer spesifieke naam of token-ID.",
           ],
+          [
+            '!condition-tracker --preset hulp',
+            "Hulpaksie: kies die helper (byvoorbeeld 'n bekende), dan die wese wat aangeval word. Die volgende aanval daarteen het voordeel totdat dit gebruik word of totdat die helper se volgende beurt begin. Voeg --source by met 'n tekennaam of ID om die helper vooraf te kies.",
+          ],
+          [
+            '!condition-tracker --source Wizard --target Ogre --condition Advantage --attacker enige --reason Faerie Fire --duration 10 rondtes',
+            'Voordeel vir elke aanvaller teen een teiken, gemerk met die rede.',
+          ],
         ],
       },
       commandsRef: {
@@ -1027,6 +1090,26 @@ const ConditionTrackerMod = (() => {
             "Fluister 'n klassifikasie-diagnose vir elke geselekteerde teken - wys die bespeurde tipe, opsporingsbron en rede",
           ],
           ['--help', "Wys 'n kort hulpkaart in klets"],
+          [
+            '--preset hulp',
+            'Begin die hulpvoorinstelling: kies die helper en die wese wat aangeval word (voeg --source by om die helper vooraf te kies)',
+          ],
+          [
+            '--attacker enige',
+            'Slegs voordeel / nadeel: dit is van toepassing op wie ook al die teiken aanval, --source is die wese wat dit toestaan, en die ry sit onder die teiken',
+          ],
+          [
+            '--once waar|onwaar',
+            "Slegs voordeel / nadeel: opgebruik deur die volgende aanval; die GM kry 'n Merk as Gebruik-knoppie",
+          ],
+          [
+            '--reason &lt;text&gt;',
+            'Slegs voordeel / nadeel: rede-etiket wat in die ry gewys word (bv. Hulp)',
+          ],
+          [
+            '--used &lt;condition-id&gt;',
+            "Verwyder 'n eenmalige effek en kondig dit aan as gebruik",
+          ],
         ],
       },
       standardConditions: {
@@ -1074,6 +1157,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 rondtes',
             'Vaste aftelrekening; een vermindering per ankerteken-beurt-einde',
+          ],
+          [
+            'Begin van bron se volgende beurt',
+            'Verval sodra die brontoken se volgende beurt begin (Help, Dodge en soortgelyke effekte)',
           ],
         ],
       },
@@ -1285,6 +1372,24 @@ const ConditionTrackerMod = (() => {
         colMarker: 'Merkernaam',
         none: 'Geen verstekmerkers word vir hierdie speletjiestelsel gedefinieer nie.',
       },
+      modApi: {
+        heading: 'Vir Mod-outeurs',
+        intro:
+          'Ander Mods (lokvalle, take, kaarte) kan toestande deur die ConditionTracker-objek byvoeg en verwyder. Toestande wat hulle byvoeg, verskyn in die klets en die Turn Tracker net soos joune.',
+        colFunction: 'Funksie',
+        colDesc: 'Wat dit doen',
+        rows: [
+          [
+            'apply(spec)',
+            'Voeg \'n toestand by. spec: sourceId, targetId, condition, en opsioneel duration (enige duur wat die kieslys bied, soos "3 rondtes"), other, reference en origin. Gee {ok, id} of {ok: false, error} terug.',
+          ],
+          [
+            'remove(which)',
+            "Verwyder toestande sonder 'n kletsboodskap. which: 'n toestand-ID, of enige van reference, targetId, condition en origin. Gee {ok, removed} terug.",
+          ],
+          ['getConditions(tokenId)', "Lys die toestande op 'n token, of elke toestand."],
+        ],
+      },
       availableLocales: {
         heading: 'Beskikbare Vertalings',
         intro:
@@ -1493,6 +1598,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} afectat per {effect} ({source})',
         advantage: '{emoji} {source} té avantatge contra {target}{subject}',
         disadvantage: '{emoji} {source} té desavantatge contra {target}{subject}',
+        advantageAny: '{emoji} Els atacs contra {target} tenen avantatge{by}',
+        advantageNext: '{emoji} El proper atac contra {target} té avantatge{by}',
+        disadvantageAny: '{emoji} Els atacs contra {target} tenen un desavantatge{by}',
+        disadvantageNext: '{emoji} El proper atac contra {target} té un desavantatge{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} està {past}',
         standard: '{emoji} {target} {past} per {source}',
@@ -1501,6 +1610,11 @@ const ConditionTrackerMod = (() => {
         custom: '{source} aplica {effect} a {target}.',
         advantage: '{source} té avantatge contra {target}{subject}.',
         disadvantage: '{source} té desavantatge contra {target}{subject}.',
+        advantageAny: '{source} atorga avantatge als atacs contra {target}{reason}.',
+        advantageNext: '{source} atorga avantatge en el següent atac contra {target}{reason}.',
+        disadvantageAny: '{source} imposa un desavantatge als atacs contra {target}{reason}.',
+        disadvantageNext:
+          '{source} imposa un desavantatge en el següent atac contra {target}{reason}.',
         self: '{target} està {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -1509,6 +1623,14 @@ const ConditionTrackerMod = (() => {
         custom: '{target} ja no està afectat per {effect}.',
         advantage: '{source} ja no té avantatge contra {target}{subject}.',
         disadvantage: '{source} ja no té desavantatge contra {target}{subject}.',
+        advantageAny: 'Els atacs contra {target} ja no tenen avantatge{reason}.',
+        advantageNext: 'El proper atac contra {target} ja no té avantatge{reason}.',
+        disadvantageAny: 'Els atacs contra {target} ja no tenen desavantatge{reason}.',
+        disadvantageNext: 'El proper atac contra {target} ja no té desavantatge{reason}.',
+        advantageUsed: "L'avantatge en el proper atac contra {target} s'ha utilitzat{reason}.",
+        disadvantageUsed: "S'ha aplicat el desavantatge en el proper atac contra {target}{reason}.",
+        advantageUsedBy: "{source} ha fet l'atac amb avantatge contra {target}{subject}.",
+        disadvantageUsedBy: "{source} ha fet l'atac amb desavantatge contra {target}{subject}.",
         noBy: '{target} ja no {past}.',
         self: '{target} ja no està {past}.',
         standard: '{target} ja no està {past} per {source}.',
@@ -1534,6 +1656,32 @@ const ConditionTrackerMod = (() => {
         targetDesc: "Selecciona la criatura que rebrà la condició o l'efecte.",
         otherText: 'Text de condició personalitzat',
         effectDetails: 'Detalls de {condition}',
+        whoHasAdvantage: 'Qui té avantatge?',
+        whoHasDisadvantage: 'Qui té desavantatge?',
+        whoHasDesc:
+          "Seleccioneu la criatura que fa la tirada o trieu Qualsevol atacant quan s'apliqui a qui ataca l'objectiu (Ajuda, Foc Fada, Esquiva).",
+        anyAttackerBtn: 'Qualsevol atacant',
+        grantedByTitle: 'Qui ho concedeix?',
+        grantedByDesc:
+          "Seleccioneu la criatura que l'atorga o l'imposa, com ara l'ajudant. La durada del torn d'origen segueix aquesta criatura.",
+        grantedByOptionalTitle: 'Atorgat per (opcional)',
+        grantedByOptionalDesc: "Seleccioneu la criatura que l'ha concedit o imposat, o Cap.",
+        againstWhomTitle: 'Contra qui?',
+        againstWhomDesc: 'Seleccioneu la criatura atacada.',
+        sameAsGranterBtn: 'La mateixa criatura (p. ex., Dodge)',
+        usageTitle: 'Quants atacs?',
+        usageDesc: "Trieu si s'utilitzarà el següent atac o s'aplicarà a cada atac mentre duri.",
+        onceBtn: 'Només el proper atac',
+        everyBtn: 'Cada atac',
+        addReasonBtn: 'Afegiu una etiqueta de motiu',
+        reasonPrompt: 'Etiqueta del motiu (p. ex., Ajuda)',
+        reasonCurrent: 'Motiu: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Ajuda',
+          reason: 'Ajuda',
+        },
       },
       col: {
         players: 'Jugadors',
@@ -1561,6 +1709,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: "Fins que s'elimini",
         endOfTargetTurn: 'Fi del proper torn del destinatari',
         endOfSourceTurn: "Fi del proper torn de l'origen",
+        startOfSourceTurn: 'Inici de la font següent torn',
         round1: '1 ronda',
         round2: '2 rondes',
         round3: '3 rondes',
@@ -1569,6 +1718,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Nombre de rondes',
         untilRemovedDisplay: "Fins que s'elimini",
         turnsRemaining: '{n} fi(ns) de torn restant(s)',
+        untilTurnStart: "Fins a l'inici del proper torn de {name}",
+        untilTurnStartUnknown: "Fins a l'inici del proper torn de la font",
       },
       btn: {
         openWizard: "Obre l'assistent",
@@ -1594,6 +1745,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Executeu Macro ara',
         macroButtonsEnable: 'Activa els botons de macro',
         macroButtonsDisable: 'Desactiva els botons de macro',
+        markUsed: 'Marca com a utilitzat',
       },
       title: {
         menu: 'Menú',
@@ -1647,6 +1799,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Ascens a Turn Tracker',
         editActions: 'Edita accions',
         macroActions: 'Accions macro',
+        presets: 'Presets',
       },
       msg: {
         noActive: 'No hi ha cap condició activa en seguiment.',
@@ -1765,6 +1918,12 @@ const ConditionTrackerMod = (() => {
           "No s'ha trobat cap acció d'aplicació recent. Aplicar una condició primer.",
         macroInvalidName: 'El nom de la macro no pot estar buit.',
         macroMissingRequiredData: 'Falten les dades necessàries per crear la macro.',
+        advantageOnlyOption:
+          '--attacker, --once i --reason només són vàlids per a Avantatge i Desavantatge.',
+        attackerInvalid: '--attacker només accepta el valor qualsevol.',
+        onceInvalid: '--once espera vertader o fals quan es proporciona un valor.',
+        effectUsed: 'es va utilitzar',
+        unknownPreset: 'Preestablert desconegut. Valors predefinits disponibles: {presets}.',
       },
       removal: {
         conditionField: 'Condició',
@@ -1832,6 +1991,7 @@ const ConditionTrackerMod = (() => {
         turnAppended:
           "El destinatari no era a l'ordre d'iniciativa; la fila de condició s'ha afegit al final.",
         turnInserted: 'Fila de condició inserida sota el testimoni destinatari.',
+        usesField: 'Usos',
       },
     },
     handout: {
@@ -1908,6 +2068,14 @@ const ConditionTrackerMod = (() => {
           [
             '!condition-tracker --source gala --target cap --condition Prone --duration 1 ronda',
             'Aplicació directa amb noms parcials únics; si coincideixen múltiples fitxes, el mod demana un nom o identificador més específic.',
+          ],
+          [
+            '!condition-tracker --preset ajuda',
+            "Acció d'ajuda: escolliu l'ajudant (per exemple, un familiar) i després la criatura atacada. El següent atac contra ell té avantatge fins que s'utilitzi o fins que comenci el següent torn de l'ajudant. Afegiu --source amb un nom o identificador de testimoni per preseleccionar l'ajudant.",
+          ],
+          [
+            '!condition-tracker --source Wizard --target Ogre --condition Advantage --attacker any --reason Faerie Fire --duration 10 rounds',
+            'Avantatge per a cada atacant contra un objectiu, etiquetat amb el motiu.',
           ],
         ],
       },
@@ -1993,6 +2161,26 @@ const ConditionTrackerMod = (() => {
             'Xiuxiueja un diagnòstic de classificació per a cada testimoni seleccionat: mostra el tipus detectat, la font de detecció i el motiu',
           ],
           ['--help', "Mostra una targeta d'ajuda breu al xat"],
+          [
+            '--preset ajuda',
+            "Inicieu la configuració predeterminada d'ajuda: trieu l'ajudant i la criatura atacada (afegiu --source per preseleccionar l'ajudant)",
+          ],
+          [
+            '--attacker qualsevol',
+            "Avantatge / Desavantatge només: s'aplica a qui ataca l'objectiu, --source és la criatura que ho concedeix i la fila se situa sota l'objectiu.",
+          ],
+          [
+            '--once cert|fals',
+            'Avantatge / Desavantatge només: utilitzat pel següent atac; el GM obté un botó Marca com a utilitzat',
+          ],
+          [
+            '--reason &lt;text&gt;',
+            "Només avantatge / desavantatge: l'etiqueta de motiu que es mostra a la fila (p. ex., Ajuda)",
+          ],
+          [
+            '--used &lt;condition-id&gt;',
+            "Elimina un efecte d'un sol ús i anuncia'l com s'utilitza",
+          ],
         ],
       },
       standardConditions: {
@@ -2043,6 +2231,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 rondes',
             'Compte enrere fix; un decrement per fi de torn del testimoni ancla',
+          ],
+          [
+            'Inici del proper torn de la font',
+            'Caduca tan bon punt comença el següent torn de la fitxa font (Ajuda, Esquiva i efectes similars)',
           ],
         ],
       },
@@ -2254,6 +2446,24 @@ const ConditionTrackerMod = (() => {
         colMarker: 'Nom del marcador',
         none: "No s'ha definit cap marcador predeterminat per a aquest sistema de joc.",
       },
+      modApi: {
+        heading: 'Per a autors de Mods',
+        intro:
+          "Altres Mods (trampes, tasques, cartes) poden afegir i eliminar condicions mitjançant l'objecte ConditionTracker. Les condicions que afegeixen apareixen al xat i al Turn Tracker igual que les teves.",
+        colFunction: 'Funció',
+        colDesc: 'Què fa',
+        rows: [
+          [
+            'apply(spec)',
+            'Afegeix una condició. spec: sourceId, targetId, condition i, opcionalment, duration (qualsevol durada que ofereixi el menú, com ara "3 rondes"), other, reference i origin. Retorna {ok, id} o {ok: false, error}.',
+          ],
+          [
+            'remove(which)',
+            'Elimina condicions sense missatge al xat. which: un ID de condició, o qualsevol de reference, targetId, condition i origin. Retorna {ok, removed}.',
+          ],
+          ['getConditions(tokenId)', "Llista les condicions d'un token, o totes les condicions."],
+        ],
+      },
       availableLocales: {
         heading: 'Traduccions disponibles',
         intro:
@@ -2462,6 +2672,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} 受到 {effect} 影響（{source}）',
         advantage: '{emoji} {source} 對 {target}{subject} 具有優勢',
         disadvantage: '{emoji} {source} 對 {target}{subject} 具有劣勢',
+        advantageAny: '{emoji} 攻擊 vs {target} 有優勢 {by}',
+        advantageNext: '{emoji} 與 {target} 的下一個攻擊具有優勢 {by}',
+        disadvantageAny: '{emoji} 攻擊與 {target} 相比具有劣勢{by}',
+        disadvantageNext: '{emoji} 與 {target} 的下一次攻擊處於劣勢{by}',
         noBy: '{emoji} {target} {past}（{source}）',
         self: '{emoji} {target} {past}',
         standard: '{emoji} {target} 因 {source} 而{past}',
@@ -2470,6 +2684,10 @@ const ConditionTrackerMod = (() => {
         custom: '{source} 對 {target} 施加 {effect}。',
         advantage: '{source} 對 {target}{subject} 具有優勢。',
         disadvantage: '{source} 對 {target}{subject} 具有劣勢。',
+        advantageAny: '{source} 在針對 {target}{reason} 的攻擊中提供優勢。',
+        advantageNext: '{source} 在下次攻擊 {target}{reason} 時獲得優勢。',
+        disadvantageAny: '{source} 對針對 {target}{reason} 的攻擊造成不利影響。',
+        disadvantageNext: '{source} 對 {target}{reason} 的下一次攻擊造成不利。',
         self: '{target} {past}。',
         withSuffix: '{source} {verb} {target} {suffix}。',
         standard: '{source} {verb} {target}。',
@@ -2478,6 +2696,14 @@ const ConditionTrackerMod = (() => {
         custom: '{target} 不再受到 {effect} 影響。',
         advantage: '{source} 不再對 {target}{subject} 具有優勢。',
         disadvantage: '{source} 不再對 {target}{subject} 具有劣勢。',
+        advantageAny: '針對 {target} 的攻擊不再具有優勢{reason}。',
+        advantageNext: '對 {target} 的下一次攻擊不再具有優勢{reason}。',
+        disadvantageAny: '針對 {target} 的攻擊不再具有劣勢{reason}。',
+        disadvantageNext: '對 {target} 的下一次攻擊不再具有劣勢{reason}。',
+        advantageUsed: '下次攻擊{target}時的優勢已被利用{reason}。',
+        disadvantageUsed: '對 {target} 的下一次攻擊的缺點已套用{reason}。',
+        advantageUsedBy: '{source} 對 {target}{subject} 進行了攻擊。',
+        disadvantageUsedBy: '{source} 對 {target}{subject} 進行了不利的攻擊。',
         noBy: '{target} 不再{past}。',
         self: '{target} 不再{past}。',
         standard: '{target} 不再因 {source} 而{past}。',
@@ -2503,6 +2729,31 @@ const ConditionTrackerMod = (() => {
         targetDesc: '選擇將受到該條件或效果的生物。',
         otherText: '其他條件文本',
         effectDetails: '{condition} 詳細信息',
+        whoHasAdvantage: '誰有優勢？',
+        whoHasDisadvantage: '誰有劣勢？',
+        whoHasDesc:
+          '選擇進行擲骰的生物，或在任何適用於攻擊目標的攻擊者時選擇任何攻擊者（幫助、精靈之火、閃避）。',
+        anyAttackerBtn: '任何攻擊者',
+        grantedByTitle: '誰授予它？',
+        grantedByDesc: '選擇授予或施加它的生物，例如助手。源輪持續時間跟隨該生物。',
+        grantedByOptionalTitle: '授予者（可選）',
+        grantedByOptionalDesc: '選擇授予或施加它的生物，或無。',
+        againstWhomTitle: '針對誰？',
+        againstWhomDesc: '選擇被攻擊的生物。',
+        sameAsGranterBtn: '相同的生物（例如道奇）',
+        usageTitle: '有多少次攻擊？',
+        usageDesc: '選擇是在下一次攻擊時使用它還是在每次攻擊持續時應用它。',
+        onceBtn: '僅下次攻擊',
+        everyBtn: '每次攻擊',
+        addReasonBtn: '新增原因標籤',
+        reasonPrompt: '原因標籤（例如幫助）',
+        reasonCurrent: '原因：{reason}',
+      },
+      preset: {
+        help: {
+          label: '幫助',
+          reason: '幫助',
+        },
       },
       col: {
         players: '玩家',
@@ -2530,6 +2781,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: '直到移除',
         endOfTargetTurn: '目標下個回合結束',
         endOfSourceTurn: '來源下個回合結束',
+        startOfSourceTurn: '下一輪源開始',
         round1: '1 輪',
         round2: '2 輪',
         round3: '3 輪',
@@ -2538,6 +2790,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: '輪數',
         untilRemovedDisplay: '直到移除',
         turnsRemaining: '剩餘 {n} 個追蹤回合結束',
+        untilTurnStart: '直到 {name} 的下一個回合開始',
+        untilTurnStartUnknown: '直到來源的下一輪開始',
       },
       btn: {
         openWizard: '開啟精靈',
@@ -2563,6 +2817,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: '立即運行宏',
         macroButtonsEnable: '啟用巨集按鈕',
         macroButtonsDisable: '禁用巨集按鈕',
+        markUsed: '標記為已使用',
       },
       title: {
         menu: '選單',
@@ -2616,6 +2871,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: '升級為轉彎追蹤器',
         editActions: '編輯動作',
         macroActions: '宏觀行動',
+        presets: '預設',
       },
       msg: {
         noActive: '目前沒有追蹤中的狀態。',
@@ -2713,6 +2969,11 @@ const ConditionTrackerMod = (() => {
         macroMissingLastAction: '未找到最近的應用操作。先應用一個條件。',
         macroInvalidName: '巨集名稱不能為空。',
         macroMissingRequiredData: '缺少創建巨集所需的資料。',
+        advantageOnlyOption: '--attacker、--once 和 --reason 僅對優點和缺點有效。',
+        attackerInvalid: '--attacker 只接受任何值。',
+        onceInvalid: '提供值時，--once 期望 true 或 false。',
+        effectUsed: '它被使用了',
+        unknownPreset: '未知預設。可用預設：{presets}。',
       },
       removal: {
         conditionField: '狀態',
@@ -2777,6 +3038,7 @@ const ConditionTrackerMod = (() => {
       apply: {
         turnAppended: '目標不在回合順序中；狀態列已附加。',
         turnInserted: '狀態列已插入目標 Token 下方。',
+        usesField: '用途',
       },
     },
     handout: {
@@ -2841,6 +3103,14 @@ const ConditionTrackerMod = (() => {
             '!狀況追蹤器 --source gala --target boss --condition 俯臥 --duration 1 輪',
             '使用唯一的部分名稱直接申請；如果多個令牌匹配，mod 會要求更具體的名稱或令牌 ID。',
           ],
+          [
+            '!條件追蹤器 --preset 幫助',
+            '幫助行動：選擇幫助者（例如魔寵），然後選擇被攻擊的生物。對其進行的下一次攻擊具有優勢，直到使用或直到幫助者的下一個回合開始。新增帶有令牌名稱或 ID 的 --source 以預先選擇助手。',
+          ],
+          [
+            '!條件追蹤器 --source 精靈 --target 食人魔 --condition 優點 --attacker 任何 --reason 精靈輪之火 --duration',
+            '每個攻擊者針對一個目標的優勢，並標有原因。',
+          ],
         ],
       },
       commandsRef: {
@@ -2886,6 +3156,17 @@ const ConditionTrackerMod = (() => {
             '--saved promote <id> --visibility public|masked|gm',
             'Copy a saved effect into the Turn Tracker (public/masked) or mark it as GM-only active',
           ],
+          [
+            '--preset 幫助',
+            '啟動幫助預設：選擇幫助者和被攻擊的生物（新增 --source 來預先選擇幫助者）',
+          ],
+          [
+            '--attacker 任意',
+            '僅優點/缺點：它適用於攻擊目標的任何人，--source 是授予它的生物，並且該行位於目標下方',
+          ],
+          ['--once 真|假', '僅優勢/劣勢：被下一次攻擊耗盡； GM 獲得“標記為已使用”按鈕'],
+          ['--reason &lt;text&gt;', '僅優點/缺點：行中顯示的原因標籤（例如幫助）'],
+          ['--used &lt;condition-id&gt;', '刪除一次性效果並宣布已使用'],
         ],
       },
       standardConditions: {
@@ -2915,6 +3196,7 @@ const ConditionTrackerMod = (() => {
           ['目標下一回合結束', '目標 Token 的下一個回合結束時到期'],
           ['源的下一輪結束', '來源 Token 的下一個回合結束時到期'],
           ['1 / 2 / 3 / 10 輪', '固定倒數；每次錨定 Token 回合結束遞減一次'],
+          ['源的下一輪開始', '來源標記的下一回合開始後立即過期（幫助、閃避和類似效果）'],
         ],
       },
       savedEffects: {
@@ -3081,6 +3363,24 @@ const ConditionTrackerMod = (() => {
         colCondition: '狀態',
         colMarker: '標記名稱',
         none: '該遊戲系統沒有定義預設標記。',
+      },
+      modApi: {
+        heading: '給 Mod 作者',
+        intro:
+          '其他 Mod（陷阱、任務、卡牌）可以透過 ConditionTracker 物件新增和移除狀態。它們新增的狀態會像你新增的一樣出現在聊天和 Turn Tracker 中。',
+        colFunction: '函式',
+        colDesc: '功能',
+        rows: [
+          [
+            'apply(spec)',
+            '新增狀態。spec：sourceId、targetId、condition，以及可選的 duration（選單提供的任何持續時間，例如 "3 輪"）、other、reference 和 origin。回傳 {ok, id} 或 {ok: false, error}。',
+          ],
+          [
+            'remove(which)',
+            '移除狀態，不發送聊天訊息。which：狀態 ID，或 reference、targetId、condition 和 origin 中的任意項。回傳 {ok, removed}。',
+          ],
+          ['getConditions(tokenId)', '列出權杖上的狀態，或所有狀態。'],
+        ],
       },
       availableLocales: {
         heading: '可用翻譯',
@@ -3290,6 +3590,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} ovlivněný {effect} ({source})',
         advantage: '{emoji} {source} má výhodu proti {target}{subject}',
         disadvantage: '{emoji} {source} má nevýhodu proti {target}{subject}',
+        advantageAny: '{emoji} Útoky oproti {target} mají výhodu{by}',
+        advantageNext: '{emoji} Další útok proti {target} má výhodu{by}',
+        disadvantageAny: '{emoji} Útoky oproti {target} mají nevýhodu{by}',
+        disadvantageNext: '{emoji} Další útok proti {target} má nevýhodu{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} je {past}',
         standard: '{emoji} {target} {past} od {source}',
@@ -3298,6 +3602,10 @@ const ConditionTrackerMod = (() => {
         custom: '{source} uplatní {effect} na {target}.',
         advantage: '{source} má výhodu proti {target}{subject}.',
         disadvantage: '{source} má nevýhodu proti {target}{subject}.',
+        advantageAny: '{source} poskytuje výhodu při útocích proti {target}{reason}.',
+        advantageNext: '{source} poskytuje výhodu při dalším útoku proti {target}{reason}.',
+        disadvantageAny: '{source} znevýhodňuje útoky proti {target}{reason}.',
+        disadvantageNext: '{source} znevýhodňuje další útok proti {target}{reason}.',
         self: '{target} je {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -3306,6 +3614,14 @@ const ConditionTrackerMod = (() => {
         custom: '{target} již není ovlivněný {effect}.',
         advantage: '{source} již nemá výhodu proti {target}{subject}.',
         disadvantage: '{source} již nemá nevýhodu proti {target}{subject}.',
+        advantageAny: 'Útoky proti {target} již nemají výhodu{reason}.',
+        advantageNext: 'Další útok proti {target} již nemá výhodu{reason}.',
+        disadvantageAny: 'Útoky proti {target} již nemají nevýhodu{reason}.',
+        disadvantageNext: 'Další útok proti {target} již nemá nevýhodu{reason}.',
+        advantageUsed: 'Výhoda při dalším útoku proti {target} byla využita{reason}.',
+        disadvantageUsed: 'Nevýhoda při dalším útoku proti {target} byla uplatněna{reason}.',
+        advantageUsedBy: '{source} zaútočil s výhodou proti {target}{subject}.',
+        disadvantageUsedBy: '{source} provedl útok s nevýhodou proti {target}{subject}.',
         noBy: '{target} již není {past}.',
         self: '{target} již není {past}.',
         standard: '{target} již není {past} od {source}.',
@@ -3331,6 +3647,33 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'Vyberte bytost, která stav nebo efekt obdrží.',
         otherText: 'Vlastní text stavu',
         effectDetails: 'Podrobnosti {condition}',
+        whoHasAdvantage: 'Kdo má výhodu?',
+        whoHasDisadvantage: 'Kdo má nevýhodu?',
+        whoHasDesc:
+          'Vyberte tvora, který hází, nebo zvolte Libovolný útočník, pokud se to týká toho, kdo útočí na cíl (Help, Faerie Fire, Dodge).',
+        anyAttackerBtn: 'Jakýkoli útočník',
+        grantedByTitle: 'Kdo to uděluje?',
+        grantedByDesc:
+          'Vyberte tvora, který to uděluje nebo ukládá, například pomocníka. Trvání zdrojového tahu následuje toto stvoření.',
+        grantedByOptionalTitle: 'Uděleno (volitelné)',
+        grantedByOptionalDesc: 'Vyberte tvora, který to udělil nebo uložil, nebo Žádné.',
+        againstWhomTitle: 'proti komu?',
+        againstWhomDesc: 'Vyberte tvora, na který útočíte.',
+        sameAsGranterBtn: 'Stejné stvoření (např. Dodge)',
+        usageTitle: 'Kolik útoků?',
+        usageDesc:
+          'Vyberte, zda bude spotřebována dalším útokem, nebo se použije na každý útok, dokud trvá.',
+        onceBtn: 'Pouze další útok',
+        everyBtn: 'Každý útok',
+        addReasonBtn: 'Přidejte štítek důvodu',
+        reasonPrompt: 'Štítek důvodu (např. Nápověda)',
+        reasonCurrent: 'Důvod: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Pomoc',
+          reason: 'Pomoc',
+        },
       },
       col: {
         players: 'Hráči',
@@ -3358,6 +3701,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'Do odebrání',
         endOfTargetTurn: 'Konec příštího tahu cíle',
         endOfSourceTurn: 'Konec příštího tahu zdroje',
+        startOfSourceTurn: 'Začátek zdroje další zatáčka',
         round1: '1 kolo',
         round2: '2 kola',
         round3: '3 kola',
@@ -3366,6 +3710,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Počet kol',
         untilRemovedDisplay: 'Do odebrání',
         turnsRemaining: 'Zbývá {n} konec (konců) tahu',
+        untilTurnStart: 'Do začátku další zatáčky {name}',
+        untilTurnStartUnknown: 'Do začátku dalšího tahu zdroje',
       },
       btn: {
         openWizard: 'Otevřít průvodce',
@@ -3391,6 +3737,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Spusťte nyní makro',
         macroButtonsEnable: 'Povolit tlačítka makra',
         macroButtonsDisable: 'Zakázat tlačítka makra',
+        markUsed: 'Označit jako použité',
       },
       title: {
         menu: 'Nabídka',
@@ -3444,6 +3791,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Povýšit na Turn Tracker',
         editActions: 'Upravit akce',
         macroActions: 'Makro akce',
+        presets: 'Předvolby',
       },
       msg: {
         noActive: 'Nejsou sledovány žádné aktivní stavy.',
@@ -3555,6 +3903,11 @@ const ConditionTrackerMod = (() => {
           'Nebyla nalezena žádná nedávná akce použití. Nejprve použijte podmínku.',
         macroInvalidName: 'Název makra nemůže být prázdný.',
         macroMissingRequiredData: 'Chybí požadovaná data k vytvoření makra.',
+        advantageOnlyOption: '--attacker, --once a --reason platí pouze pro výhody a nevýhody.',
+        attackerInvalid: '--attacker přijímá pouze hodnotu any.',
+        onceInvalid: '--once očekává hodnotu true nebo false, když je zadána hodnota.',
+        effectUsed: 'bylo použito',
+        unknownPreset: 'Neznámá předvolba. Dostupné předvolby: {presets}.',
       },
       removal: {
         conditionField: 'Stav',
@@ -3619,6 +3972,7 @@ const ConditionTrackerMod = (() => {
       apply: {
         turnAppended: 'Cíl nebyl v pořadí tahů; řádek stavu byl připojen na konec.',
         turnInserted: 'Řádek stavu vložen pod žeton cíle.',
+        usesField: 'Použití',
       },
     },
     handout: {
@@ -3696,6 +4050,14 @@ const ConditionTrackerMod = (() => {
             '!condition-tracker --source gala --target šéf --condition na břiše --duration 1 kolo',
             'Přímé použití pomocí jedinečných dílčích názvů; pokud se shoduje více tokenů, mod se zeptá na konkrétnější název nebo ID tokenu.',
           ],
+          [
+            '!condition-tracker --preset pomoc',
+            'Pomocná akce: vyberte pomocníka (například známého) a poté tvora, na kterého útočíte. Další útok proti němu má výhodu, dokud není použit nebo dokud nezačne další tah pomocníka. Chcete-li předem vybrat pomocníka, přidejte --source s názvem tokenu nebo ID.',
+          ],
+          [
+            '!condition-tracker --source Wizard --target Ogre --condition Advantage --attacker any --reason Faerie Fire --duration 10 rounds',
+            'Výhoda pro každého útočníka proti jednomu cíli, označená důvodem.',
+          ],
         ],
       },
       commandsRef: {
@@ -3768,6 +4130,23 @@ const ConditionTrackerMod = (() => {
             'Zašeptat diagnostiku klasifikace pro každý vybraný token – zobrazí detekovaný typ, zdroj detekce a důvod',
           ],
           ['--help', 'Ukažte stručnou kartu nápovědy v chatu'],
+          [
+            '--preset pomoc',
+            'Spusťte předvolbu nápovědy: vyberte pomocníka a tvora, na kterého útočíte (přidejte --source pro předvýběr pomocníka)',
+          ],
+          [
+            '--attacker libovolný',
+            'Pouze výhoda/nevýhoda: vztahuje se na toho, kdo útočí na cíl, --source je bytost, která to uděluje, a řada sedí pod cílem',
+          ],
+          [
+            '--once true|false',
+            'Pouze výhoda / nevýhoda: vyčerpáno dalším útokem; GM dostane tlačítko Označit jako použité',
+          ],
+          [
+            '--reason &lt;text&gt;',
+            'Pouze výhoda/nevýhoda: označení důvodu zobrazené v řádku (např. Nápověda)',
+          ],
+          ['--used &lt;condition-id&gt;', 'Odeberte jednorázový efekt a oznamte jej jako použitý'],
         ],
       },
       standardConditions: {
@@ -3813,6 +4192,10 @@ const ConditionTrackerMod = (() => {
             'Vyprší na konci příštího tahu zdrojového žetonu v iniciativě',
           ],
           ['1 / 2 / 3 / 10 kol', 'Pevný odpočet; jedno snížení za konec tahu kotevního žetonu'],
+          [
+            'Začátek dalšího tahu zdroje',
+            'Platnost vyprší, jakmile začne další tah zdrojového žetonu (Nápověda, Dodge a podobné efekty)',
+          ],
         ],
       },
       savedEffects: {
@@ -4013,6 +4396,24 @@ const ConditionTrackerMod = (() => {
         colCondition: 'Stav',
         colMarker: 'Název značky',
         none: 'Pro tento herní systém nejsou definovány žádné výchozí značky.',
+      },
+      modApi: {
+        heading: 'Pro autory Modů',
+        intro:
+          'Jiné Mody (pasti, úkoly, karty) mohou přidávat a odebírat stavy prostřednictvím objektu ConditionTracker. Stavy, které přidají, se zobrazí v chatu a v Turn Tracker stejně jako ty vaše.',
+        colFunction: 'Funkce',
+        colDesc: 'Co dělá',
+        rows: [
+          [
+            'apply(spec)',
+            'Přidá stav. spec: sourceId, targetId, condition a volitelně duration (jakékoli trvání, které nabízí nabídka, např. "3 kola"), other, reference a origin. Vrací {ok, id} nebo {ok: false, error}.',
+          ],
+          [
+            'remove(which)',
+            'Odebere stavy bez zprávy v chatu. which: ID stavu, nebo kterékoli z reference, targetId, condition a origin. Vrací {ok, removed}.',
+          ],
+          ['getConditions(tokenId)', 'Vypíše stavy na tokenu, nebo všechny stavy.'],
+        ],
       },
       availableLocales: {
         heading: 'Dostupné překlady',
@@ -4222,6 +4623,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} påvirket af {effect} ({source})',
         advantage: '{emoji} {source} har fordel mod {target}{subject}',
         disadvantage: '{emoji} {source} har ulempe mod {target}{subject}',
+        advantageAny: '{emoji} Angreb vs {target} har fordel{by}',
+        advantageNext: '{emoji} Næste angreb vs {target} har fordel{by}',
+        disadvantageAny: '{emoji} Angreb kontra {target} har ulempe{by}',
+        disadvantageNext: '{emoji} Næste angreb vs {target} har ulempe{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} er {past}',
         standard: '{emoji} {target} {past} af {source}',
@@ -4230,6 +4635,10 @@ const ConditionTrackerMod = (() => {
         custom: '{source} påfører {effect} på {target}.',
         advantage: '{source} har fordel mod {target}{subject}.',
         disadvantage: '{source} har ulempe mod {target}{subject}.',
+        advantageAny: '{source} giver fordel ved angreb mod {target}{reason}.',
+        advantageNext: '{source} giver fordel ved næste angreb mod {target}{reason}.',
+        disadvantageAny: '{source} pålægger angreb mod {target}{reason} ulemper.',
+        disadvantageNext: '{source} pålægger det næste angreb ulemper mod {target}{reason}.',
         self: '{target} er {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -4238,6 +4647,14 @@ const ConditionTrackerMod = (() => {
         custom: '{target} er ikke længere påvirket af {effect}.',
         advantage: '{source} har ikke længere fordel mod {target}{subject}.',
         disadvantage: '{source} har ikke længere ulempe mod {target}{subject}.',
+        advantageAny: 'Angreb mod {target} har ikke længere fordel{reason}.',
+        advantageNext: 'Det næste angreb mod {target} har ikke længere fordel{reason}.',
+        disadvantageAny: 'Angreb mod {target} har ikke længere ulempe{reason}.',
+        disadvantageNext: 'Det næste angreb mod {target} har ikke længere ulempe{reason}.',
+        advantageUsed: 'Fordelen ved næste angreb mod {target} er blevet brugt{reason}.',
+        disadvantageUsed: 'Ulempen ved det næste angreb mod {target} er blevet anvendt{reason}.',
+        advantageUsedBy: '{source} har foretaget angrebet med fordel mod {target}{subject}.',
+        disadvantageUsedBy: '{source} har foretaget angrebet med ulempe mod {target}{subject}.',
         noBy: '{target} er ikke længere {past}.',
         self: '{target} er ikke længere {past}.',
         standard: '{target} er ikke længere {past} af {source}.',
@@ -4263,6 +4680,33 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'Vælg den skabning, der vil modtage tilstanden eller effekten.',
         otherText: 'Brugerdefineret tilstandstekst',
         effectDetails: '{condition}-detaljer',
+        whoHasAdvantage: 'Hvem har fordel?',
+        whoHasDisadvantage: 'Hvem har ulemper?',
+        whoHasDesc:
+          'Vælg det væsen, der laver rullen, eller vælg Enhver angriber, når det gælder den, der angriber målet (Hjælp, Faerie Fire, Dodge).',
+        anyAttackerBtn: 'Enhver angriber',
+        grantedByTitle: 'Hvem giver det?',
+        grantedByDesc:
+          'Vælg det væsen, der giver eller pålægger det, såsom hjælperen. Kilde-vendingsvarigheder følger dette væsen.',
+        grantedByOptionalTitle: 'Givet af (valgfrit)',
+        grantedByOptionalDesc: 'Vælg det væsen, der har givet eller pålagt det, eller Ingen.',
+        againstWhomTitle: 'Mod hvem?',
+        againstWhomDesc: 'Vælg det væsen, der bliver angrebet.',
+        sameAsGranterBtn: 'Samme væsen (f.eks. Dodge)',
+        usageTitle: 'Hvor mange angreb?',
+        usageDesc:
+          'Vælg, om det er brugt op af det næste angreb eller gælder for hvert angreb, mens det varer.',
+        onceBtn: 'Kun næste angreb',
+        everyBtn: 'Hvert angreb',
+        addReasonBtn: 'Tilføj en årsagsetiket',
+        reasonPrompt: 'Årsagsmærkat (f.eks. Hjælp)',
+        reasonCurrent: 'Årsag: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Hjælp',
+          reason: 'Hjælp',
+        },
       },
       col: {
         players: 'Spillere',
@@ -4290,6 +4734,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'Indtil fjernet',
         endOfTargetTurn: 'Slutningen af målets næste tur',
         endOfSourceTurn: 'Slutningen af kildens næste tur',
+        startOfSourceTurn: 'Start af kilde næste tur',
         round1: '1 runde',
         round2: '2 runder',
         round3: '3 runder',
@@ -4298,6 +4743,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Antal runder',
         untilRemovedDisplay: 'Indtil fjernet',
         turnsRemaining: '{n} sporing(er) af turslut tilbage',
+        untilTurnStart: 'Indtil starten af ​​{name}s næste tur',
+        untilTurnStartUnknown: 'Indtil starten af ​​kildens næste tur',
       },
       btn: {
         openWizard: 'Åbn guide',
@@ -4323,6 +4770,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Kør makro nu',
         macroButtonsEnable: 'Aktiver makroknapper',
         macroButtonsDisable: 'Deaktiver makroknapper',
+        markUsed: 'Marker som brugt',
       },
       title: {
         menu: 'Menu',
@@ -4376,6 +4824,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Fremme til Turn Tracker',
         editActions: 'Rediger handlinger',
         macroActions: 'Makrohandlinger',
+        presets: 'Forudindstillinger',
       },
       msg: {
         noActive: 'Ingen aktive tilstande spores.',
@@ -4487,6 +4936,12 @@ const ConditionTrackerMod = (() => {
           'Der blev ikke fundet nogen nylig anvendelseshandling. Anvend først en betingelse.',
         macroInvalidName: 'Makronavnet må ikke være tomt.',
         macroMissingRequiredData: 'Mangler nødvendige data for at oprette makro.',
+        advantageOnlyOption:
+          '--attacker, --once og --reason er kun gyldige for fordele og ulemper.',
+        attackerInvalid: '--attacker accepterer kun værdien evt.',
+        onceInvalid: '--once forventer sand eller falsk, når en værdi er angivet.',
+        effectUsed: 'den blev brugt',
+        unknownPreset: 'Ukendt forudindstilling. Tilgængelige forudindstillinger: {presets}.',
       },
       removal: {
         conditionField: 'Tilstand',
@@ -4553,6 +5008,7 @@ const ConditionTrackerMod = (() => {
       apply: {
         turnAppended: 'Mål var ikke i turrækkefølgen; tilstandsrække tilføjet til sidst.',
         turnInserted: 'Tilstandsrække indsat under måltoken.',
+        usesField: 'Bruger',
       },
     },
     handout: {
@@ -4629,6 +5085,14 @@ const ConditionTrackerMod = (() => {
             '!condition-tracker --source galla --target boss --condition Tilbøjelig --duration 1 runde',
             "Anvend direkte med unikke delnavne; hvis flere tokens matcher, beder mod'et om et mere specifikt navn eller token-id.",
           ],
+          [
+            '!condition-tracker --preset hjælp',
+            'Hjælpehandling: vælg hjælperen (for eksempel en bekendt), og derefter væsenet, der bliver angrebet. Det næste angreb mod det har fordel, indtil det bruges eller indtil hjælperens næste tur starter. Tilføj --source med et tokennavn eller id for at forhåndsvælge hjælperen.',
+          ],
+          [
+            '!condition-tracker --source Wizard --target Ogre --condition Advantage --attacker enhver --reason Faerie Fire --duration 10 runder',
+            'Fordel for hver angriber mod ét mål, mærket med årsagen.',
+          ],
         ],
       },
       commandsRef: {
@@ -4704,6 +5168,23 @@ const ConditionTrackerMod = (() => {
             'Hvisk en klassifikationsdiagnostik for hvert valgt token — viser den detekterede type, detektionskilden og årsagen',
           ],
           ['--help', 'Vis et kort hjælpekort i chatten'],
+          [
+            '--preset hjælp',
+            'Start hjælpeindstillingen: vælg hjælperen og det væsen, der bliver angrebet (tilføj --source for at forhåndsvælge hjælperen)',
+          ],
+          [
+            '--attacker enhver',
+            'Kun fordel/ulempe: det gælder for den, der angriber målet, --source er det væsen, der giver det, og rækken sidder under målet',
+          ],
+          [
+            '--once sand|falsk',
+            'Kun fordel/ulempe: brugt op af næste angreb; GM får en Marker som brugt-knap',
+          ],
+          [
+            '--reason &lt;text&gt;',
+            'Kun fordel/ulempe: årsagsetiketten vist i rækken (f.eks. Hjælp)',
+          ],
+          ['--used &lt;condition-id&gt;', 'Fjern en engangseffekt og anmeld den som brugt'],
         ],
       },
       standardConditions: {
@@ -4749,6 +5230,10 @@ const ConditionTrackerMod = (() => {
             "Udløber, når kildetoken's næste tur slutter i initiativet",
           ],
           ['1 / 2 / 3 / 10 runder', 'Fast nedtælling; ét trin per ankertokens turslut'],
+          [
+            'Start af kildens næste tur',
+            'Udløber, så snart kildetokenets næste tur begynder (Hjælp, Dodge og lignende effekter)',
+          ],
         ],
       },
       savedEffects: {
@@ -4953,6 +5438,24 @@ const ConditionTrackerMod = (() => {
         colCondition: 'Tilstand',
         colMarker: 'Markørnavn',
         none: 'Der er ikke defineret nogen standardmarkører for dette spilsystem.',
+      },
+      modApi: {
+        heading: 'For Mod-forfattere',
+        intro:
+          'Andre Mods (fælder, opgaver, kort) kan tilføje og fjerne tilstande via ConditionTracker-objektet. Tilstande, de tilføjer, vises i chatten og i Turn Tracker ligesom dine.',
+        colFunction: 'Funktion',
+        colDesc: 'Hvad den gør',
+        rows: [
+          [
+            'apply(spec)',
+            'Tilføjer en tilstand. spec: sourceId, targetId, condition og eventuelt duration (enhver varighed, menuen tilbyder, f.eks. "3 runder"), other, reference og origin. Returnerer {ok, id} eller {ok: false, error}.',
+          ],
+          [
+            'remove(which)',
+            'Fjerner tilstande uden en chatbesked. which: et tilstands-ID, eller en hvilken som helst af reference, targetId, condition og origin. Returnerer {ok, removed}.',
+          ],
+          ['getConditions(tokenId)', 'Viser tilstandene på en token, eller alle tilstande.'],
+        ],
       },
       availableLocales: {
         heading: 'Tilgængelige oversættelser',
@@ -5162,6 +5665,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} beïnvloed door {effect} ({source})',
         advantage: '{emoji} {source} heeft voordeel tegen {target}{subject}',
         disadvantage: '{emoji} {source} heeft nadeel tegen {target}{subject}',
+        advantageAny: '{emoji} Aanvallen tegen {target} hebben voordeel{by}',
+        advantageNext: '{emoji} Volgende aanval versus {target} heeft voordeel{by}',
+        disadvantageAny: '{emoji} Aanvallen versus {target} hebben een nadeel{by}',
+        disadvantageNext: '{emoji} Volgende aanval versus {target} heeft nadeel{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} is {past}',
         standard: '{emoji} {target} {past} door {source}',
@@ -5170,6 +5677,11 @@ const ConditionTrackerMod = (() => {
         custom: '{source} past {effect} toe op {target}.',
         advantage: '{source} heeft voordeel tegen {target}{subject}.',
         disadvantage: '{source} heeft nadeel tegen {target}{subject}.',
+        advantageAny: '{source} geeft voordeel bij aanvallen tegen {target}{reason}.',
+        advantageNext: '{source} geeft voordeel bij de volgende aanval tegen {target}{reason}.',
+        disadvantageAny: '{source} vormt een nadeel voor aanvallen tegen {target}{reason}.',
+        disadvantageNext:
+          '{source} levert een nadeel op bij de volgende aanval op {target}{reason}.',
         self: '{target} is {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -5178,6 +5690,16 @@ const ConditionTrackerMod = (() => {
         custom: '{target} wordt niet langer beïnvloed door {effect}.',
         advantage: '{source} heeft niet langer voordeel tegen {target}{subject}.',
         disadvantage: '{source} heeft niet langer nadeel tegen {target}{subject}.',
+        advantageAny: 'Aanvallen tegen {target} hebben niet langer voordeel{reason}.',
+        advantageNext: 'De volgende aanval tegen {target} heeft niet langer voordeel{reason}.',
+        disadvantageAny: 'Aanvallen tegen {target} hebben niet langer een nadeel{reason}.',
+        disadvantageNext: 'De volgende aanval tegen {target} heeft niet langer een nadeel{reason}.',
+        advantageUsed: 'Het voordeel bij de volgende aanval tegen {target} is benut{reason}.',
+        disadvantageUsed: 'Het nadeel bij de volgende aanval op {target} is toegepast{reason}.',
+        advantageUsedBy:
+          '{source} heeft de aanval met voordeel uitgevoerd tegen {target}{subject}.',
+        disadvantageUsedBy:
+          '{source} heeft de aanval met nadeel uitgevoerd tegen {target}{subject}.',
         noBy: '{target} is niet langer {past}.',
         self: '{target} is niet langer {past}.',
         standard: '{target} wordt niet langer {past} door {source}.',
@@ -5203,6 +5725,33 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'Selecteer het wezen dat de conditie of het effect ontvangt.',
         otherText: 'Aangepaste conditietekst',
         effectDetails: '{condition}-details',
+        whoHasAdvantage: 'Wie heeft voordeel?',
+        whoHasDisadvantage: 'Wie heeft nadeel?',
+        whoHasDesc:
+          'Selecteer het wezen dat de worp maakt, of kies Elke aanvaller als dit van toepassing is op degene die het doelwit aanvalt (Help, Faerie Fire, Dodge).',
+        anyAttackerBtn: 'Elke aanvaller',
+        grantedByTitle: 'Wie verleent het?',
+        grantedByDesc:
+          'Selecteer het wezen dat dit toekent of oplegt, zoals de helper. De duur van de bronbeurt volgt dit wezen.',
+        grantedByOptionalTitle: 'Toegekend door (optioneel)',
+        grantedByOptionalDesc: 'Selecteer het wezen dat dit heeft verleend of opgelegd, of Geen.',
+        againstWhomTitle: 'Tegen wie?',
+        againstWhomDesc: 'Selecteer het wezen dat wordt aangevallen.',
+        sameAsGranterBtn: 'Hetzelfde wezen (bijvoorbeeld Dodge)',
+        usageTitle: 'Hoeveel aanvallen?',
+        usageDesc:
+          'Kies of het wordt opgebruikt bij de volgende aanval of dat het van toepassing is op elke aanval zolang deze duurt.',
+        onceBtn: 'Alleen volgende aanval',
+        everyBtn: 'Elke aanval',
+        addReasonBtn: 'Voeg een redenlabel toe',
+        reasonPrompt: 'Redenlabel (bijv. Help)',
+        reasonCurrent: 'Reden: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Hulp',
+          reason: 'Hulp',
+        },
       },
       col: {
         players: 'Spelers',
@@ -5230,6 +5779,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'Tot verwijdering',
         endOfTargetTurn: 'Einde van de volgende beurt van het doel',
         endOfSourceTurn: 'Einde van de volgende beurt van de bron',
+        startOfSourceTurn: 'Begin van de bron volgende beurt',
         round1: '1 ronde',
         round2: '2 rondes',
         round3: '3 rondes',
@@ -5238,6 +5788,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Aantal rondes',
         untilRemovedDisplay: 'Tot verwijdering',
         turnsRemaining: '{n} bijgehouden beurteinde(s) resterend',
+        untilTurnStart: 'Tot het begin van de volgende beurt van {name}',
+        untilTurnStartUnknown: 'Tot het begin van de volgende beurt van de bron',
       },
       btn: {
         openWizard: 'Wizard openen',
@@ -5263,6 +5815,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Voer nu een macro uit',
         macroButtonsEnable: 'Macroknoppen inschakelen',
         macroButtonsDisable: 'Macroknoppen uitschakelen',
+        markUsed: 'Markeer als gebruikt',
       },
       title: {
         menu: 'Menu',
@@ -5316,6 +5869,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Promoveren tot Turn Tracker',
         editActions: 'Acties bewerken',
         macroActions: 'Macro-acties',
+        presets: 'Voorinstellingen',
       },
       msg: {
         noActive: 'Er worden geen actieve condities bijgehouden.',
@@ -5431,6 +5985,12 @@ const ConditionTrackerMod = (() => {
           'Er is geen recente toepassingsactie gevonden. Pas eerst een voorwaarde toe.',
         macroInvalidName: 'Macronaam mag niet leeg zijn.',
         macroMissingRequiredData: 'Er ontbreken vereiste gegevens om een ​​macro te maken.',
+        advantageOnlyOption:
+          '--attacker, --once en --reason zijn alleen geldig voor Voordeel en Nadeel.',
+        attackerInvalid: '--attacker accepteert alleen de waarde any.',
+        onceInvalid: '--once verwacht waar of onwaar wanneer een waarde wordt opgegeven.',
+        effectUsed: 'het werd gebruikt',
+        unknownPreset: 'Onbekende voorinstelling. Beschikbare voorinstellingen: {presets}.',
       },
       removal: {
         conditionField: 'Conditie',
@@ -5495,6 +6055,7 @@ const ConditionTrackerMod = (() => {
       apply: {
         turnAppended: 'Doel stond niet in de beurtenvolgorde; conditierij is toegevoegd.',
         turnInserted: 'Conditierij ingevoegd onder het doeltoken.',
+        usesField: 'Gebruik',
       },
     },
     handout: {
@@ -5571,6 +6132,14 @@ const ConditionTrackerMod = (() => {
           [
             '!condition-tracker --source gala --target baas --condition Buiklig --duration 1 ronde',
             'Direct toepassen met unieke deelnamen; als meerdere tokens overeenkomen, vraagt ​​de mod om een ​​specifiekere naam of token-ID.',
+          ],
+          [
+            '!condition-tracker --preset hulp',
+            'Hulpactie: kies de helper (bijvoorbeeld een bekende) en vervolgens het wezen dat wordt aangevallen. De volgende aanval ertegen heeft voordeel totdat deze wordt gebruikt of totdat de volgende beurt van de helper begint. Voeg --source toe met een tokennaam of ID om de helper vooraf te selecteren.',
+          ],
+          [
+            '!condition-tracker --source Tovenaar --target Boeman --condition Voordeel --attacker willekeurig --reason Faerie Fire --duration 10 ronden',
+            'Voordeel voor elke aanvaller tegen één doelwit, gelabeld met de reden.',
           ],
         ],
       },
@@ -5650,6 +6219,26 @@ const ConditionTrackerMod = (() => {
             'Fluister een classificatiediagnose voor elk geselecteerd token: toont het gedetecteerde type, de detectiebron en de reden',
           ],
           ['--help', 'Toon een korte hulpkaart in de chat'],
+          [
+            '--preset hulp',
+            'Start de Help-voorinstelling: kies de helper en het wezen dat wordt aangevallen (voeg --source toe om de helper vooraf te selecteren)',
+          ],
+          [
+            '--attacker elk',
+            'Alleen voordeel / nadeel: het is van toepassing op degene die het doelwit aanvalt, --source is het wezen dat het verleent, en de rij bevindt zich onder het doelwit',
+          ],
+          [
+            '--once waar|onwaar',
+            'Alleen voordeel / nadeel: opgebruikt door de volgende aanval; de GM krijgt een knop Markeren als gebruikt',
+          ],
+          [
+            '--reason &lt;text&gt;',
+            'Alleen voordeel/nadeel: redenlabel weergegeven in de rij (bijv. Help)',
+          ],
+          [
+            '--used &lt;condition-id&gt;',
+            'Verwijder een effect voor eenmalig gebruik en kondig het aan als gebruikt',
+          ],
         ],
       },
       standardConditions: {
@@ -5697,6 +6286,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 rondes',
             'Vaste aftelling; één vermindering per beurteindigng van het ankertoken',
+          ],
+          [
+            'Begin van de volgende beurt van de bron',
+            'Verloopt zodra de volgende beurt van het bronfiche begint (Help, Ontwijken en soortgelijke effecten)',
           ],
         ],
       },
@@ -5913,6 +6506,24 @@ const ConditionTrackerMod = (() => {
         colCondition: 'Conditie',
         colMarker: 'Markeringsnaam',
         none: 'Er zijn geen standaardmarkeringen gedefinieerd voor dit spelsysteem.',
+      },
+      modApi: {
+        heading: 'Voor Mod-auteurs',
+        intro:
+          'Andere Mods (vallen, taken, kaarten) kunnen condities toevoegen en verwijderen via het ConditionTracker-object. Condities die zij toevoegen verschijnen in de chat en in de Turn Tracker net als die van jou.',
+        colFunction: 'Functie',
+        colDesc: 'Wat het doet',
+        rows: [
+          [
+            'apply(spec)',
+            'Voegt een conditie toe. spec: sourceId, targetId, condition en optioneel duration (elke duur die het menu aanbiedt, zoals "3 rondes"), other, reference en origin. Geeft {ok, id} of {ok: false, error} terug.',
+          ],
+          [
+            'remove(which)',
+            'Verwijdert condities zonder chatbericht. which: een conditie-ID, of een van reference, targetId, condition en origin. Geeft {ok, removed} terug.',
+          ],
+          ['getConditions(tokenId)', 'Toont de condities op een token, of alle condities.'],
+        ],
       },
       availableLocales: {
         heading: 'Beschikbare Vertalingen',
@@ -6940,6 +7551,24 @@ const ConditionTrackerMod = (() => {
         colMarker: 'Marker Name',
         none: 'No default markers are defined for this game system.',
       },
+      modApi: {
+        heading: 'For Mod Authors',
+        intro:
+          'Other Mods (traps, tasks, cards) can add and remove conditions through the ConditionTracker object. Conditions they add appear in chat and the Turn Tracker just as yours do.',
+        colFunction: 'Function',
+        colDesc: 'What it does',
+        rows: [
+          [
+            'apply(spec)',
+            'Adds a condition. spec: sourceId, targetId, condition, and optionally duration (any duration the menu offers, such as "3 rounds"), other, reference and origin. Returns {ok, id} or {ok: false, error}.',
+          ],
+          [
+            'remove(which)',
+            'Removes conditions without a chat message. which: a condition ID, or any of reference, targetId, condition and origin. Returns {ok, removed}.',
+          ],
+          ['getConditions(tokenId)', 'Lists the conditions on a token, or every condition.'],
+        ],
+      },
       availableLocales: {
         heading: 'Available Translations',
         intro:
@@ -7148,6 +7777,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} vaikutuksen alainen: {effect} ({source})',
         advantage: '{emoji} {source} on etu {target}{subject} vastaan',
         disadvantage: '{emoji} {source} on haitta {target}{subject} vastaan',
+        advantageAny: '{emoji} Hyökkäyksillä vs. {target} on etua{by}',
+        advantageNext: '{emoji} Seuraava hyökkäys vs. {target} tarjoaa etua{by}',
+        disadvantageAny: '{emoji} Hyökkäyksissä vs {target} on haittapuoli{by}',
+        disadvantageNext: '{emoji} Seuraavassa hyökkäyksessä vs. {target} on haittapuoli{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} on {past}',
         standard: '{emoji} {target} {past} — {source}',
@@ -7156,6 +7789,11 @@ const ConditionTrackerMod = (() => {
         custom: '{source} soveltaa {effect} kohteeseen {target}.',
         advantage: '{source} on etu {target}{subject} vastaan.',
         disadvantage: '{source} on haitta {target}{subject} vastaan.',
+        advantageAny: '{source} antaa etua hyökkäyksissä {target}{reason}.',
+        advantageNext:
+          '{source} antaa edun seuraavassa hyökkäyksessä kohdetta {target}{reason} vastaan.',
+        disadvantageAny: '{source} aiheuttaa haittaa hyökkäyksille {target}{reason}.',
+        disadvantageNext: '{source} aiheuttaa haittaa seuraavalle hyökkäykselle {target}{reason}.',
         self: '{target} on {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -7164,6 +7802,16 @@ const ConditionTrackerMod = (() => {
         custom: '{target} ei enää ole {effect} vaikutuksen alainen.',
         advantage: '{source} ei enää ole etu {target}{subject} vastaan.',
         disadvantage: '{source} ei enää ole haitta {target}{subject} vastaan.',
+        advantageAny: 'Hyökkäyksillä {target} ei ole enää etua{reason}.',
+        advantageNext: 'Seuraavalla hyökkäyksellä {target} ei ole enää etua{reason}.',
+        disadvantageAny: 'Hyökkäyksillä {target} ei ole enää haittaa{reason}.',
+        disadvantageNext:
+          'Seuraavalla hyökkäyksellä {target} vastaan ​​ei ole enää haittaa{reason}.',
+        advantageUsed: 'Seuraavan hyökkäyksen etu {target} vastaan ​​on käytetty{reason}.',
+        disadvantageUsed:
+          'Seuraavassa hyökkäyksessä {target} vastaan ​​on käytetty haittaa{reason}.',
+        advantageUsedBy: '{source} on tehnyt hyökkäyksen edulla {target}{subject} vastaan.',
+        disadvantageUsedBy: '{source} on tehnyt hyökkäyksen miinuksella {target}{subject}.',
         noBy: '{target} ei enää ole {past}.',
         self: '{target} ei enää ole {past}.',
         standard: '{target} ei enää ole {past} — {source}.',
@@ -7189,6 +7837,33 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'Valitse olento, joka vastaanottaa tilan tai vaikutuksen.',
         otherText: 'Mukautettu tilateksti',
         effectDetails: '{condition}-tiedot',
+        whoHasAdvantage: 'Kenellä on etua?',
+        whoHasDisadvantage: 'Kenellä on haittaa?',
+        whoHasDesc:
+          'Valitse rullan tekevä olento tai valitse Mikä tahansa hyökkääjä, kun se koskee ketä tahansa, joka hyökkää kohteen (apu, Faerie Fire, Dodge).',
+        anyAttackerBtn: 'Mikä tahansa hyökkääjä',
+        grantedByTitle: 'Kuka myöntää sen?',
+        grantedByDesc:
+          'Valitse olento, joka myöntää tai määrää sen, kuten apulainen. Lähteen käännösajat seuraavat tätä olentoa.',
+        grantedByOptionalTitle: 'Myöntäjä (valinnainen)',
+        grantedByOptionalDesc: 'Valitse olento, joka myönsi tai määräsi sen, tai Ei mitään.',
+        againstWhomTitle: 'Ketä vastaan?',
+        againstWhomDesc: 'Valitse olento, jota vastaan ​​hyökätään.',
+        sameAsGranterBtn: 'Sama olento (esim. Dodge)',
+        usageTitle: 'Kuinka monta hyökkäystä?',
+        usageDesc:
+          'Valitse, käytetäänkö se seuraavaan hyökkäykseen vai koskeeko se jokaista hyökkäystä niin kauan kuin se kestää.',
+        onceBtn: 'Vain seuraava hyökkäys',
+        everyBtn: 'Jokainen hyökkäys',
+        addReasonBtn: 'Lisää syytunniste',
+        reasonPrompt: 'Syytunniste (esim. Ohje)',
+        reasonCurrent: 'Syy: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Auttaa',
+          reason: 'Auttaa',
+        },
       },
       col: {
         players: 'Pelaajat',
@@ -7216,6 +7891,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'Kunnes poistetaan',
         endOfTargetTurn: 'Kohteen seuraavan vuoron lopussa',
         endOfSourceTurn: 'Lähteen seuraavan vuoron lopussa',
+        startOfSourceTurn: 'Lähteen alku seuraavalla kierroksella',
         round1: '1 kierros',
         round2: '2 kierrosta',
         round3: '3 kierrosta',
@@ -7224,6 +7900,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Kierrosten määrä',
         untilRemovedDisplay: 'Kunnes poistetaan',
         turnsRemaining: '{n} jäljellä olevaa vuoron loppua',
+        untilTurnStart: '{name} seuraavan käännöksen alkuun',
+        untilTurnStartUnknown: 'Lähteen seuraavan vuoron alkuun asti',
       },
       btn: {
         openWizard: 'Avaa ohjattu toiminto',
@@ -7249,6 +7927,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Suorita makro nyt',
         macroButtonsEnable: 'Ota makropainikkeet käyttöön',
         macroButtonsDisable: 'Poista makropainikkeet käytöstä',
+        markUsed: 'Merkitse käytetyksi',
       },
       title: {
         menu: 'Valikko',
@@ -7302,6 +7981,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Siirry Turn Trackeriin',
         editActions: 'Muokkaa toimintoja',
         macroActions: 'Makrotoiminnot',
+        presets: 'Esiasetukset',
       },
       msg: {
         noActive: 'Aktiivisia tiloja ei seurata.',
@@ -7411,6 +8091,12 @@ const ConditionTrackerMod = (() => {
         macroMissingLastAction: 'Viimeaikaista sovellustoimintoa ei löytynyt. Käytä ensin ehtoa.',
         macroInvalidName: 'Makron nimi ei voi olla tyhjä.',
         macroMissingRequiredData: 'Makron luomiseen tarvittavat tiedot puuttuvat.',
+        advantageOnlyOption:
+          '--attacker, --once ja --reason ovat voimassa vain etuja ja haittoja varten.',
+        attackerInvalid: '--attacker hyväksyy vain arvon mikä tahansa.',
+        onceInvalid: '--once odottaa arvon tosi tai epätosi, kun arvo annetaan.',
+        effectUsed: 'sitä käytettiin',
+        unknownPreset: 'Tuntematon esiasetus. Saatavilla olevat esiasetukset: {presets}.',
       },
       removal: {
         conditionField: 'Tila',
@@ -7476,6 +8162,7 @@ const ConditionTrackerMod = (() => {
       apply: {
         turnAppended: 'Kohde ei ollut vuorojärjestyksessä; tilarivi lisättiin loppuun.',
         turnInserted: 'Tilarivi lisätty kohde-tokenin alapuolelle.',
+        usesField: 'Käyttää',
       },
     },
     handout: {
@@ -7552,6 +8239,14 @@ const ConditionTrackerMod = (() => {
             '!condition-tracker --source gaala --target pomo --condition Makaa --duration 1 kierros',
             'Käytä suoraan käyttämällä ainutlaatuisia osittaisia ​​nimiä; Jos useat tunnukset täsmäävät, modi pyytää tarkempaa nimeä tai tunnuksen.',
           ],
+          [
+            '!condition-tracker --preset ohje',
+            'Aputoiminto: valitse auttaja (esimerkiksi tuttu) ja sitten olento, jota vastaan ​​hyökätään. Seuraavalla hyökkäyksellä sitä vastaan ​​on etu, kunnes se käytetään tai kunnes auttajan seuraava vuoro alkaa. Lisää --source tunnuksella tai tunnisteella, jotta voit valita apuohjelman etukäteen.',
+          ],
+          [
+            '!condition-tracker --source Wizard --target Ogre --condition Advantage --attacker any --reason Faerie Fire --duration 10 rounds',
+            'Etu jokaiselle hyökkääjälle yhtä kohdetta vastaan, syyllä merkittynä.',
+          ],
         ],
       },
       commandsRef: {
@@ -7624,6 +8319,23 @@ const ConditionTrackerMod = (() => {
             'Kuiskaa luokitusdiagnostiikka jokaiselle valitulle tunnukselle – näyttää havaitun tyypin, tunnistuslähteen ja syyn',
           ],
           ['--help', 'Näytä lyhyt ohjekortti chatissa'],
+          [
+            '--preset apua',
+            'Aloita ohjeen esiasetus: valitse auttaja ja olento, jonka kimppuun hyökätään (lisää --source esivalitaksesi auttaja)',
+          ],
+          [
+            '--attacker mikä tahansa',
+            'Etu / vain haitta: se koskee kaikkia, jotka hyökkäävät kohteeseen, --source on olento, joka myöntää sen, ja rivi on kohteen alla',
+          ],
+          [
+            '--once tosi|epätosi',
+            'Etu / vain haitta: käytetty seuraavaan hyökkäykseen; GM saa Merkitse käytetyksi -painikkeen',
+          ],
+          ['--reason &lt;text&gt;', 'Etu / Vain haitta: rivillä näkyvä syymerkki (esim. Ohje)'],
+          [
+            '--used &lt;condition-id&gt;',
+            'Poista kertakäyttöinen tehoste ja ilmoita se käytetyksi',
+          ],
         ],
       },
       standardConditions: {
@@ -7668,6 +8380,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 kierrosta',
             'Kiinteä laskuri; yksi pienennys ankkuri-tokenin vuoron päättyessä',
+          ],
+          [
+            'Lähteen seuraavan kierroksen alku',
+            'Vanhenee heti, kun lähdekoodin seuraava vuoro alkaa (Help, Dodge ja vastaavat tehosteet)',
           ],
         ],
       },
@@ -7874,6 +8590,24 @@ const ConditionTrackerMod = (() => {
         colCondition: 'Tila',
         colMarker: 'Merkin nimi',
         none: 'Tälle pelijärjestelmälle ei ole määritetty oletusmerkkejä.',
+      },
+      modApi: {
+        heading: 'Mod-tekijöille',
+        intro:
+          'Muut Modit (ansat, tehtävät, kortit) voivat lisätä ja poistaa tiloja ConditionTracker-olion kautta. Niiden lisäämät tilat näkyvät chatissa ja Turn Trackerissa aivan kuten omasi.',
+        colFunction: 'Funktio',
+        colDesc: 'Mitä se tekee',
+        rows: [
+          [
+            'apply(spec)',
+            'Lisää tilan. spec: sourceId, targetId, condition ja valinnaisesti duration (mikä tahansa valikon tarjoama kesto, kuten "3 kierrosta"), other, reference ja origin. Palauttaa {ok, id} tai {ok: false, error}.',
+          ],
+          [
+            'remove(which)',
+            'Poistaa tiloja ilman chat-viestiä. which: tilan ID, tai mikä tahansa seuraavista: reference, targetId, condition ja origin. Palauttaa {ok, removed}.',
+          ],
+          ['getConditions(tokenId)', 'Luettelee tokenin tilat tai kaikki tilat.'],
+        ],
       },
       availableLocales: {
         heading: 'Saatavilla olevat käännökset',
@@ -8083,6 +8817,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} affecté par {effect} ({source})',
         advantage: '{emoji} {source} a l’avantage contre {target}{subject}',
         disadvantage: '{emoji} {source} a le désavantage contre {target}{subject}',
+        advantageAny: '{emoji} Les attaques contre {target} ont un avantage{by}',
+        advantageNext: "{emoji} La prochaine attaque contre {target} a l'avantage{by}",
+        disadvantageAny: '{emoji} Les attaques contre {target} ont un désavantage{by}',
+        disadvantageNext: '{emoji} La prochaine attaque contre {target} a un désavantage{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} est {past}',
         standard: '{emoji} {target} {past} par {source}',
@@ -8091,6 +8829,12 @@ const ConditionTrackerMod = (() => {
         custom: '{source} applique {effect} à {target}.',
         advantage: '{source} a l’avantage contre {target}{subject}.',
         disadvantage: '{source} a le désavantage contre {target}{subject}.',
+        advantageAny: '{source} accorde un avantage sur les attaques contre {target}{reason}.',
+        advantageNext:
+          '{source} accorde un avantage lors de la prochaine attaque contre {target}{reason}.',
+        disadvantageAny: '{source} impose un désavantage aux attaques contre {target}{reason}.',
+        disadvantageNext:
+          '{source} impose un désavantage lors de la prochaine attaque contre {target}{reason}.',
         self: '{target} est {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -8099,6 +8843,17 @@ const ConditionTrackerMod = (() => {
         custom: '{target} n’est plus affecté par {effect}.',
         advantage: '{source} n’a plus l’avantage contre {target}{subject}.',
         disadvantage: '{source} n’a plus le désavantage contre {target}{subject}.',
+        advantageAny: "Les attaques contre {target} n'ont plus l'avantage {reason}.",
+        advantageNext: "La prochaine attaque contre {target} n'a plus l'avantage {reason}.",
+        disadvantageAny: "Les attaques contre {target} n'ont plus le désavantage {reason}.",
+        disadvantageNext: "La prochaine attaque contre {target} n'a plus le désavantage {reason}.",
+        advantageUsed:
+          "L'avantage lors de la prochaine attaque contre {target} a été utilisé {reason}.",
+        disadvantageUsed:
+          'Le désavantage lors de la prochaine attaque contre {target} a été appliqué {reason}.',
+        advantageUsedBy: "{source} a lancé l'attaque avec un avantage contre {target}{subject}.",
+        disadvantageUsedBy:
+          "{source} a lancé l'attaque avec un désavantage contre {target}{subject}.",
         noBy: '{target} n’est plus {past}.',
         self: '{target} n’est plus {past}.',
         standard: '{target} n’est plus {past} par {source}.',
@@ -8124,6 +8879,33 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'Sélectionnez la créature qui recevra la condition ou l’effet.',
         otherText: 'Texte de condition personnalisé',
         effectDetails: 'Détails de {condition}',
+        whoHasAdvantage: 'Qui a l’avantage ?',
+        whoHasDisadvantage: 'Qui est désavantagé ?',
+        whoHasDesc:
+          "Sélectionnez la créature qui effectue le jet, ou choisissez N'importe quel attaquant lorsque cela s'applique à celui qui attaque la cible (Aide, Faerie Fire, Esquive).",
+        anyAttackerBtn: 'Tout attaquant',
+        grantedByTitle: 'Qui l’accorde ?',
+        grantedByDesc:
+          "Sélectionnez la créature qui l'accorde ou l'impose, comme l'assistant. Les durées des tours de source suivent cette créature.",
+        grantedByOptionalTitle: 'Accordé par (facultatif)',
+        grantedByOptionalDesc: "Sélectionnez la créature qui l'a accordé ou imposé, ou Aucune.",
+        againstWhomTitle: 'Contre qui ?',
+        againstWhomDesc: 'Sélectionnez la créature attaquée.',
+        sameAsGranterBtn: 'Même créature (par exemple, Dodge)',
+        usageTitle: "Combien d'attaques ?",
+        usageDesc:
+          "Choisissez s'il est utilisé lors de la prochaine attaque ou s'il s'applique à chaque attaque tant qu'il dure.",
+        onceBtn: 'Prochaine attaque uniquement',
+        everyBtn: 'Chaque attaque',
+        addReasonBtn: 'Ajouter une étiquette de motif',
+        reasonPrompt: 'Libellé du motif (par exemple, Aide)',
+        reasonCurrent: 'Raison : {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Aide',
+          reason: 'Aide',
+        },
       },
       col: {
         players: 'Joueurs',
@@ -8151,6 +8933,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'Jusqu’à suppression',
         endOfTargetTurn: 'Fin du prochain tour de la cible',
         endOfSourceTurn: 'Fin du prochain tour de la source',
+        startOfSourceTurn: 'Début de la source au prochain tour',
         round1: '1 tour',
         round2: '2 tours',
         round3: '3 tours',
@@ -8159,6 +8942,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Nombre de rounds',
         untilRemovedDisplay: 'Jusqu’à suppression',
         turnsRemaining: '{n} fin(s) de tour restante(s)',
+        untilTurnStart: "Jusqu'au début du prochain tour de {name}",
+        untilTurnStartUnknown: "Jusqu'au début du prochain tour de la source",
       },
       btn: {
         openWizard: 'Ouvrir l’assistant',
@@ -8184,6 +8969,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Exécuter la macro maintenant',
         macroButtonsEnable: 'Activer les boutons macro',
         macroButtonsDisable: 'Désactiver les boutons macro',
+        markUsed: 'Marquer comme utilisé',
       },
       title: {
         menu: 'Menu',
@@ -8237,6 +9023,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Promouvoir Turn Tracker',
         editActions: 'Modifier les actions',
         macroActions: 'Actions de macros',
+        presets: 'Préréglages',
       },
       msg: {
         noActive: 'Aucune condition active n’est suivie.',
@@ -8353,6 +9140,12 @@ const ConditionTrackerMod = (() => {
           "Aucune action d'application récente trouvée. Appliquez d’abord une condition.",
         macroInvalidName: 'Le nom de la macro ne peut pas être vide.',
         macroMissingRequiredData: 'Données requises manquantes pour créer une macro.',
+        advantageOnlyOption:
+          '--attacker, --once et --reason ne sont valables que pour les avantages et les inconvénients.',
+        attackerInvalid: "--attacker n'accepte que la valeur any.",
+        onceInvalid: "--once attend vrai ou faux lorsqu'une valeur est fournie.",
+        effectUsed: 'il a été utilisé',
+        unknownPreset: 'Préréglage inconnu. Préréglages disponibles : {presets}.',
       },
       removal: {
         conditionField: 'Condition',
@@ -8421,6 +9214,7 @@ const ConditionTrackerMod = (() => {
         turnAppended:
           'La cible n’était pas dans l’ordre d’initiative ; la ligne de condition a été ajoutée.',
         turnInserted: 'Ligne de condition insérée sous le jeton cible.',
+        usesField: 'Utilisations',
       },
     },
     handout: {
@@ -8496,6 +9290,14 @@ const ConditionTrackerMod = (() => {
           [
             '!condition-tracker --source gala --target boss --condition Couché --duration 1 tour',
             'Application directe en utilisant des noms partiels uniques ; si plusieurs jetons correspondent, le mod demande un nom ou un identifiant de jeton plus spécifique.',
+          ],
+          [
+            '!condition-tracker --preset aide',
+            "Action d'aide : choisissez l'assistant (par exemple un familier), puis la créature attaquée. La prochaine attaque contre lui a un avantage jusqu'à ce qu'elle soit utilisée ou jusqu'au début du prochain tour de l'assistant. Ajoutez --source avec un nom ou un identifiant de jeton pour présélectionner l'assistant.",
+          ],
+          [
+            "!condition-tracker --source Sorcier --target Ogre --condition Avantage --attacker n'importe quel --reason Feu féerique --duration 10 tours",
+            'Avantage pour chaque attaquant contre une cible, étiqueté avec la raison.',
           ],
         ],
       },
@@ -8575,6 +9377,26 @@ const ConditionTrackerMod = (() => {
             'Chuchotez un diagnostic de classification pour chaque jeton sélectionné : affiche le type détecté, la source de détection et la raison.',
           ],
           ['--help', "Afficher une brève carte d'aide dans le chat"],
+          [
+            'Aide --preset',
+            "Démarrez le préréglage Aide : choisissez l'assistant et la créature attaquée (ajoutez --source pour présélectionner l'assistant)",
+          ],
+          [
+            "--attacker n'importe lequel",
+            "Avantage / Inconvénient uniquement : il s'applique à celui qui attaque la cible, --source est la créature qui l'accorde et la ligne se trouve sous la cible.",
+          ],
+          [
+            '--once vrai|faux',
+            'Avantage / Inconvénient uniquement : épuisé par la prochaine attaque ; le MJ obtient un bouton Marquer comme utilisé',
+          ],
+          [
+            '--reason &lt;text&gt;',
+            "Avantage/Inconvénient uniquement : le libellé du motif s'affiche dans la ligne (par exemple, Aide)",
+          ],
+          [
+            '--used &lt;condition-id&gt;',
+            "Supprimer un effet à usage unique et l'annoncer comme utilisé",
+          ],
         ],
       },
       standardConditions: {
@@ -8626,6 +9448,10 @@ const ConditionTrackerMod = (() => {
             'Expire à la fin du prochain tour du jeton source dans l’initiative',
           ],
           ['1/2/3/10 tours', 'Compte à rebours fixe ; un décrément par fin de tour du jeton ancre'],
+          [
+            'Début du prochain tour de la source',
+            'Expire dès le début du prochain tour du jeton source (Aide, Esquive et effets similaires)',
+          ],
         ],
       },
       savedEffects: {
@@ -8842,6 +9668,24 @@ const ConditionTrackerMod = (() => {
         colMarker: 'Nom du marqueur',
         none: "Aucun marqueur par défaut n'est défini pour ce système de jeu.",
       },
+      modApi: {
+        heading: 'Pour les auteurs de Mods',
+        intro:
+          "D'autres Mods (pièges, tâches, cartes) peuvent ajouter et retirer des conditions via l'objet ConditionTracker. Les conditions qu'ils ajoutent apparaissent dans le chat et dans le Turn Tracker exactement comme les vôtres.",
+        colFunction: 'Fonction',
+        colDesc: "Ce qu'elle fait",
+        rows: [
+          [
+            'apply(spec)',
+            'Ajoute une condition. spec : sourceId, targetId, condition et, en option, duration (toute durée proposée par le menu, comme "3 tours"), other, reference et origin. Renvoie {ok, id} ou {ok: false, error}.',
+          ],
+          [
+            'remove(which)',
+            "Retire des conditions sans message dans le chat. which : un ID de condition, ou l'un quelconque de reference, targetId, condition et origin. Renvoie {ok, removed}.",
+          ],
+          ['getConditions(tokenId)', "Liste les conditions d'un token, ou toutes les conditions."],
+        ],
+      },
       availableLocales: {
         heading: 'Traductions disponibles',
         intro:
@@ -9050,6 +9894,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} betroffen von {effect} ({source})',
         advantage: '{emoji} {source} hat Vorteil gegen {target}{subject}',
         disadvantage: '{emoji} {source} hat Nachteil gegen {target}{subject}',
+        advantageAny: '{emoji} Angriffe gegenüber {target} haben einen Vorteil{by}',
+        advantageNext: '{emoji} Nächster Angriff gegen {target} hat Vorteil{by}',
+        disadvantageAny: '{emoji} Angriffe gegenüber {target} haben Nachteile{by}',
+        disadvantageNext: '{emoji} Nächster Angriff gegen {target} hat Nachteil{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} ist {past}',
         standard: '{emoji} {target} {past} durch {source}',
@@ -9058,6 +9906,12 @@ const ConditionTrackerMod = (() => {
         custom: '{source} wendet {effect} auf {target} an.',
         advantage: '{source} hat Vorteil gegen {target}{subject}.',
         disadvantage: '{source} hat Nachteil gegen {target}{subject}.',
+        advantageAny: '{source} gewährt einen Vorteil bei Angriffen gegen {target}{reason}.',
+        advantageNext:
+          '{source} gewährt einen Vorteil beim nächsten Angriff gegen {target}{reason}.',
+        disadvantageAny: '{source} benachteiligt Angriffe gegen {target}{reason}.',
+        disadvantageNext:
+          '{source} verschafft beim nächsten Angriff einen Nachteil gegen {target}{reason}.',
         self: '{target} ist {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -9066,6 +9920,17 @@ const ConditionTrackerMod = (() => {
         custom: '{target} ist nicht mehr von {effect} betroffen.',
         advantage: '{source} hat keinen Vorteil mehr gegen {target}{subject}.',
         disadvantage: '{source} hat keinen Nachteil mehr gegen {target}{subject}.',
+        advantageAny: 'Angriffe gegen {target} haben keinen Vorteil mehr{reason}.',
+        advantageNext: 'Der nächste Angriff gegen {target} hat keinen Vorteil mehr{reason}.',
+        disadvantageAny: 'Angriffe gegen {target} haben keinen Nachteil mehr {reason}.',
+        disadvantageNext: 'Der nächste Angriff gegen {target} hat keinen Nachteil mehr{reason}.',
+        advantageUsed: 'Der Vorteil beim nächsten Angriff gegen {target} wurde genutzt{reason}.',
+        disadvantageUsed:
+          'Der Nachteil beim nächsten Angriff gegen {target} wurde angewendet{reason}.',
+        advantageUsedBy:
+          '{source} hat den Angriff mit Vorteil gegen {target}{subject} durchgeführt.',
+        disadvantageUsedBy:
+          '{source} hat den Angriff mit Nachteil gegen {target}{subject} durchgeführt.',
         noBy: '{target} ist nicht mehr {past}.',
         self: '{target} ist nicht mehr {past}.',
         standard: '{target} ist nicht mehr {past} durch {source}.',
@@ -9091,6 +9956,34 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'Wähle das Wesen, das die Bedingung oder den Effekt erhält.',
         otherText: 'Benutzerdefinierter Bedingungstext',
         effectDetails: 'Details zu {condition}',
+        whoHasAdvantage: 'Wer hat den Vorteil?',
+        whoHasDisadvantage: 'Wer hat einen Nachteil?',
+        whoHasDesc:
+          'Wählen Sie die Kreatur aus, die den Wurf ausführt, oder wählen Sie „Beliebiger Angreifer“, wenn dies auf denjenigen zutrifft, der das Ziel angreift (Hilfe, Feenfeuer, Ausweichen).',
+        anyAttackerBtn: 'Jeder Angreifer',
+        grantedByTitle: 'Wer gewährt es?',
+        grantedByDesc:
+          'Wählen Sie die Kreatur aus, die es gewährt oder auferlegt, beispielsweise den Helfer. Die Dauer des Quellzugs folgt dieser Kreatur.',
+        grantedByOptionalTitle: 'Gewährt von (optional)',
+        grantedByOptionalDesc:
+          'Wähle die Kreatur, die es gewährt oder auferlegt hat, oder „Keine“.',
+        againstWhomTitle: 'Gegen wen?',
+        againstWhomDesc: 'Wählen Sie die angegriffene Kreatur aus.',
+        sameAsGranterBtn: 'Gleiche Kreatur (z. B. Ausweichen)',
+        usageTitle: 'Wie viele Angriffe?',
+        usageDesc:
+          'Wählen Sie, ob es beim nächsten Angriff aufgebraucht wird oder für jeden Angriff gilt, solange es anhält.',
+        onceBtn: 'Nur nächster Angriff',
+        everyBtn: 'Jeder Angriff',
+        addReasonBtn: 'Fügen Sie eine Begründungsbezeichnung hinzu',
+        reasonPrompt: 'Grundbezeichnung (z. B. Hilfe)',
+        reasonCurrent: 'Grund: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Helfen',
+          reason: 'Helfen',
+        },
       },
       col: {
         players: 'Spieler',
@@ -9118,6 +10011,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'Bis zur Entfernung',
         endOfTargetTurn: 'Ende des nächsten Zugs des Ziels',
         endOfSourceTurn: 'Ende des nächsten Zugs der Quelle',
+        startOfSourceTurn: 'Beginn der Quelle in der nächsten Runde',
         round1: '1 Runde',
         round2: '2 Runden',
         round3: '3 Runden',
@@ -9126,6 +10020,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Anzahl der Runden',
         untilRemovedDisplay: 'Bis zur Entfernung',
         turnsRemaining: '{n} verbleibende Zugende(n)',
+        untilTurnStart: 'Bis zum Beginn des nächsten Zuges von {name}',
+        untilTurnStartUnknown: 'Bis zum Beginn des nächsten Zuges der Quelle',
       },
       btn: {
         openWizard: 'Assistent öffnen',
@@ -9151,6 +10047,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Führen Sie das Makro jetzt aus',
         macroButtonsEnable: 'Makroschaltflächen aktivieren',
         macroButtonsDisable: 'Makroschaltflächen deaktivieren',
+        markUsed: 'Als gebraucht markieren',
       },
       title: {
         menu: 'Menü',
@@ -9204,6 +10101,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Zum Turn Tracker hochstufen',
         editActions: 'Aktionen bearbeiten',
         macroActions: 'Makroaktionen',
+        presets: 'Voreinstellungen',
       },
       msg: {
         noActive: 'Es werden keine aktiven Zustände verfolgt.',
@@ -9321,6 +10219,12 @@ const ConditionTrackerMod = (() => {
           'Keine aktuelle Apply-Aktion gefunden. Wenden Sie zuerst eine Bedingung an.',
         macroInvalidName: 'Der Makroname darf nicht leer sein.',
         macroMissingRequiredData: 'Es fehlen die erforderlichen Daten zum Erstellen des Makros.',
+        advantageOnlyOption:
+          '--attacker, --once und --reason gelten nur für Advantage und Disadvantage.',
+        attackerInvalid: '--attacker akzeptiert nur den Wert any.',
+        onceInvalid: '--once erwartet true oder false, wenn ein Wert angegeben wird.',
+        effectUsed: 'es wurde benutzt',
+        unknownPreset: 'Unbekannte Voreinstellung. Verfügbare Voreinstellungen: {presets}.',
       },
       removal: {
         conditionField: 'Zustand',
@@ -9387,6 +10291,7 @@ const ConditionTrackerMod = (() => {
       apply: {
         turnAppended: 'Ziel war nicht in der Rundenreihenfolge; Zustandszeile wurde angehängt.',
         turnInserted: 'Zustandszeile unterhalb des Ziel-Tokens eingefügt.',
+        usesField: 'Verwendungsmöglichkeiten',
       },
     },
     handout: {
@@ -9464,6 +10369,14 @@ const ConditionTrackerMod = (() => {
             '!condition-tracker --source Gala --target Boss --condition Liegend --duration 1 Runde',
             'Direkte Anwendung mit eindeutigen Teilnamen; Wenn mehrere Token übereinstimmen, fragt der Mod nach einem spezifischeren Namen oder einer spezifischeren Token-ID.',
           ],
+          [
+            '!condition-tracker --preset Hilfe',
+            'Hilfsaktion: Wählen Sie den Helfer (z. B. einen Vertrauten) und dann die Kreatur aus, die angegriffen wird. Der nächste Angriff gegen ihn hat einen Vorteil, bis er verwendet wird oder bis der nächste Zug des Helfers beginnt. Fügen Sie --source mit einem Tokennamen oder einer Token-ID hinzu, um den Helfer vorab auszuwählen.',
+          ],
+          [
+            '!condition-tracker --source Zauberer --target Oger --condition Vorteil --attacker beliebig --reason Feenfeuer --duration 10 Runden',
+            'Vorteil für jeden Angreifer gegenüber einem Ziel, gekennzeichnet mit dem Grund.',
+          ],
         ],
       },
       commandsRef: {
@@ -9536,6 +10449,26 @@ const ConditionTrackerMod = (() => {
             'Flüstern Sie eine Klassifizierungsdiagnose für jedes ausgewählte Token – zeigt den erkannten Typ, die Erkennungsquelle und den Grund an',
           ],
           ['--help', 'Zeigen Sie im Chat eine kurze Hilfekarte an'],
+          [
+            '--preset Hilfe',
+            'Starten Sie die Voreinstellung „Hilfe“: Wählen Sie den Helfer und die angegriffene Kreatur aus (fügen Sie --source hinzu, um den Helfer vorab auszuwählen).',
+          ],
+          [
+            '--attacker beliebig',
+            'Nur Vorteil/Nachteil: Es gilt für denjenigen, der das Ziel angreift, --source ist die Kreatur, die es gewährt, und die Reihe befindet sich unter dem Ziel',
+          ],
+          [
+            '--once wahr|falsch',
+            'Nur Vorteil/Nachteil: beim nächsten Angriff aufgebraucht; Der Spielleiter erhält die Schaltfläche „Als verwendet markieren“.',
+          ],
+          [
+            '--reason &lt;text&gt;',
+            'Nur Vorteil/Nachteil: Grundbezeichnung wird in der Zeile angezeigt (z. B. Hilfe)',
+          ],
+          [
+            '--used &lt;condition-id&gt;',
+            'Entfernen Sie einen Einmaleffekt und melden Sie ihn als verwendet an',
+          ],
         ],
       },
       standardConditions: {
@@ -9584,6 +10517,10 @@ const ConditionTrackerMod = (() => {
             'Verfällt am Ende des nächsten Zugs des Quell-Tokens',
           ],
           ['1 / 2 / 3 / 10 Runden', 'Fester Countdown; ein Dekrement pro Zugende des Ankertokens'],
+          [
+            'Beginn des nächsten Zuges der Quelle',
+            'Läuft ab, sobald der nächste Zug des Quellmarkers beginnt (Hilfe, Ausweichen und ähnliche Effekte)',
+          ],
         ],
       },
       savedEffects: {
@@ -9804,6 +10741,24 @@ const ConditionTrackerMod = (() => {
         colMarker: 'Markername',
         none: 'Für dieses Spielsystem sind keine Standardmarker definiert.',
       },
+      modApi: {
+        heading: 'Für Mod-Autoren',
+        intro:
+          'Andere Mods (Fallen, Aufgaben, Karten) können über das ConditionTracker-Objekt Zustände hinzufügen und entfernen. Von ihnen hinzugefügte Zustände erscheinen im Chat und im Turn Tracker genau wie deine.',
+        colFunction: 'Funktion',
+        colDesc: 'Was sie tut',
+        rows: [
+          [
+            'apply(spec)',
+            'Fügt einen Zustand hinzu. spec: sourceId, targetId, condition und optional duration (jede Dauer, die das Menü anbietet, z. B. "3 Runden"), other, reference und origin. Gibt {ok, id} oder {ok: false, error} zurück.',
+          ],
+          [
+            'remove(which)',
+            'Entfernt Zustände ohne Chatnachricht. which: eine Zustands-ID oder beliebige von reference, targetId, condition und origin. Gibt {ok, removed} zurück.',
+          ],
+          ['getConditions(tokenId)', 'Listet die Zustände auf einem Token oder alle Zustände auf.'],
+        ],
+      },
       availableLocales: {
         heading: 'Verfügbare Übersetzungen',
         intro:
@@ -10012,6 +10967,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} υπό επίδραση {effect} ({source})',
         advantage: '{emoji} {source} έχει πλεονέκτημα εναντίον {target}{subject}',
         disadvantage: '{emoji} {source} έχει μειονέκτημα εναντίον {target}{subject}',
+        advantageAny: '{emoji} Οι επιθέσεις έναντι {target} έχουν πλεονέκτημα{by}',
+        advantageNext: '{emoji} Επόμενη επίθεση εναντίον {target} έχει πλεονέκτημα{by}',
+        disadvantageAny: '{emoji} Οι επιθέσεις εναντίον {target} έχουν μειονέκτημα{by}',
+        disadvantageNext: '{emoji} Επόμενη επίθεση εναντίον {target} έχει μειονέκτημα{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} είναι {past}',
         standard: '{emoji} {target} {past} από {source}',
@@ -10020,6 +10979,12 @@ const ConditionTrackerMod = (() => {
         custom: '{source} εφαρμόζει {effect} στον {target}.',
         advantage: '{source} έχει πλεονέκτημα εναντίον {target}{subject}.',
         disadvantage: '{source} έχει μειονέκτημα εναντίον {target}{subject}.',
+        advantageAny: 'Το {source} παραχωρεί πλεονέκτημα σε επιθέσεις εναντίον {target}{reason}.',
+        advantageNext:
+          'Ο {source} παραχωρεί πλεονέκτημα στην επόμενη επίθεση εναντίον του {target}{reason}.',
+        disadvantageAny: 'Το {source} επιβάλλει μειονέκτημα στις επιθέσεις κατά {target}{reason}.',
+        disadvantageNext:
+          'Το {source} επιβάλλει μειονέκτημα στην επόμενη επίθεση εναντίον του {target}{reason}.',
         self: '{target} είναι {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -10028,6 +10993,18 @@ const ConditionTrackerMod = (() => {
         custom: '{target} δεν επηρεάζεται πλέον από {effect}.',
         advantage: '{source} δεν έχει πλέον πλεονέκτημα εναντίον {target}{subject}.',
         disadvantage: '{source} δεν έχει πλέον μειονέκτημα εναντίον {target}{subject}.',
+        advantageAny: 'Οι επιθέσεις εναντίον {target} δεν έχουν πλέον πλεονέκτημα{reason}.',
+        advantageNext: 'Η επόμενη επίθεση εναντίον {target} δεν έχει πλέον πλεονέκτημα{reason}.',
+        disadvantageAny: 'Οι επιθέσεις εναντίον {target} δεν έχουν πλέον μειονέκτημα{reason}.',
+        disadvantageNext: 'Η επόμενη επίθεση εναντίον {target} δεν έχει πλέον μειονέκτημα{reason}.',
+        advantageUsed:
+          'Το πλεονέκτημα στην επόμενη επίθεση εναντίον του {target} έχει χρησιμοποιηθεί{reason}.',
+        disadvantageUsed:
+          'Το μειονέκτημα στην επόμενη επίθεση εναντίον {target} έχει εφαρμοστεί{reason}.',
+        advantageUsedBy:
+          'Ο {source} έκανε την επίθεση με πλεονέκτημα έναντι του {target}{subject}.',
+        disadvantageUsedBy:
+          'Ο {source} έκανε την επίθεση με μειονέκτημα έναντι του {target}{subject}.',
         noBy: '{target} δεν είναι πλέον {past}.',
         self: '{target} δεν είναι πλέον {past}.',
         standard: '{target} δεν είναι πλέον {past} από {source}.',
@@ -10053,6 +11030,33 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'Επιλέξτε το πλάσμα που θα λάβει την κατάσταση ή το εφέ.',
         otherText: 'Προσαρμοσμένο κείμενο κατάστασης',
         effectDetails: 'Λεπτομέρειες {condition}',
+        whoHasAdvantage: 'Ποιος έχει το πλεονέκτημα;',
+        whoHasDisadvantage: 'Ποιος έχει μειονέκτημα;',
+        whoHasDesc:
+          'Επιλέξτε το πλάσμα που κάνει τη ζαριά ή επιλέξτε Οποιοσδήποτε επιτιθέμενος όταν ισχύει για όποιον επιτίθεται στον στόχο (Help, Faerie Fire, Dodge).',
+        anyAttackerBtn: 'Οποιοσδήποτε επιτιθέμενος',
+        grantedByTitle: 'Ποιος το Χορηγεί;',
+        grantedByDesc:
+          'Επιλέξτε το πλάσμα που το χορηγεί ή το επιβάλλει, όπως ο βοηθός. Οι διάρκειες στροφής πηγής ακολουθούν αυτό το πλάσμα.',
+        grantedByOptionalTitle: 'Χορηγείται από (Προαιρετικό)',
+        grantedByOptionalDesc: 'Επιλέξτε το πλάσμα που το έδωσε ή το επέβαλε ή Κανένα.',
+        againstWhomTitle: 'Ενάντια σε ποιον;',
+        againstWhomDesc: 'Επιλέξτε το πλάσμα που δέχεται επίθεση.',
+        sameAsGranterBtn: 'Ίδιο πλάσμα (π.χ. Dodge)',
+        usageTitle: 'Πόσες επιθέσεις;',
+        usageDesc:
+          'Επιλέξτε εάν θα εξαντληθεί από την επόμενη επίθεση ή θα ισχύει για κάθε επίθεση όσο διαρκεί.',
+        onceBtn: 'Μόνο η επόμενη επίθεση',
+        everyBtn: 'Κάθε επίθεση',
+        addReasonBtn: 'Προσθέστε μια ετικέτα λόγων',
+        reasonPrompt: 'Ετικέτα αιτιολογίας (π.χ. Βοήθεια)',
+        reasonCurrent: 'Αιτία: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Βοήθεια',
+          reason: 'Βοήθεια',
+        },
       },
       col: {
         players: 'Παίκτες',
@@ -10080,6 +11084,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'Μέχρι αφαίρεσης',
         endOfTargetTurn: 'Τέλος επόμενης σειράς στόχου',
         endOfSourceTurn: 'Τέλος επόμενης σειράς πηγής',
+        startOfSourceTurn: 'Έναρξη πηγής επόμενη στροφή',
         round1: '1 γύρος',
         round2: '2 γύροι',
         round3: '3 γύροι',
@@ -10088,6 +11093,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Αριθμός γύρων',
         untilRemovedDisplay: 'Μέχρι αφαίρεσης',
         turnsRemaining: '{n} εναπομείναντα τέλη σειράς',
+        untilTurnStart: 'Μέχρι την έναρξη της επόμενης στροφής του {name}',
+        untilTurnStartUnknown: 'Μέχρι την έναρξη της επόμενης στροφής της πηγής',
       },
       btn: {
         openWizard: 'Άνοιγμα Οδηγού',
@@ -10113,6 +11120,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Εκτελέστε τη Μακροεντολή τώρα',
         macroButtonsEnable: 'Ενεργοποιήστε τα κουμπιά μακροεντολών',
         macroButtonsDisable: 'Απενεργοποιήστε τα κουμπιά μακροεντολών',
+        markUsed: 'Επισημάνετε ως χρησιμοποιημένο',
       },
       title: {
         menu: 'Μενού',
@@ -10166,6 +11174,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Προώθηση στο Turn Tracker',
         editActions: 'Επεξεργασία ενεργειών',
         macroActions: 'Μακροεντολές',
+        presets: 'Προεπιλογές',
       },
       msg: {
         noActive: 'Δεν παρακολουθούνται ενεργές καταστάσεις.',
@@ -10281,6 +11290,12 @@ const ConditionTrackerMod = (() => {
           'Δεν βρέθηκε πρόσφατη ενέργεια εφαρμογής. Εφαρμόστε μια προϋπόθεση πρώτα.',
         macroInvalidName: 'Το όνομα της μακροεντολής δεν μπορεί να είναι κενό.',
         macroMissingRequiredData: 'Λείπουν τα απαιτούμενα δεδομένα για τη δημιουργία μακροεντολής.',
+        advantageOnlyOption:
+          'Τα --attacker, --once και --reason ισχύουν μόνο για Πλεονέκτημα και Μειονεκτήματα.',
+        attackerInvalid: 'Το --attacker δέχεται μόνο την οποιαδήποτε τιμή.',
+        onceInvalid: 'Το --once αναμένει true ή false όταν παρέχεται μια τιμή.',
+        effectUsed: 'χρησιμοποιήθηκε',
+        unknownPreset: 'Άγνωστη προεπιλογή. Διαθέσιμες προεπιλογές: {presets}.',
       },
       removal: {
         conditionField: 'Κατάσταση',
@@ -10349,6 +11364,7 @@ const ConditionTrackerMod = (() => {
         turnAppended:
           'Ο στόχος δεν ήταν στη σειρά πρωτοβουλίας· η σειρά κατάστασης προστέθηκε στο τέλος.',
         turnInserted: 'Η σειρά κατάστασης εισήχθη κάτω από το token στόχου.',
+        usesField: 'Χρήσεις',
       },
     },
     handout: {
@@ -10425,6 +11441,14 @@ const ConditionTrackerMod = (() => {
           [
             '!condition-tracker --source γκαλά --target boss --condition Prone --duration 1 γύρος',
             'Απευθείας εφαρμογή χρησιμοποιώντας μοναδικά επιμέρους ονόματα. εάν ταιριάζουν πολλά διακριτικά, το mod ζητά ένα πιο συγκεκριμένο όνομα ή αναγνωριστικό διακριτικού.',
+          ],
+          [
+            '!condition-tracker --preset βοήθεια',
+            'Ενέργεια βοήθειας: επιλέξτε τον βοηθό (για παράδειγμα έναν οικείο) και μετά το πλάσμα που δέχεται επίθεση. Η επόμενη επίθεση εναντίον του έχει πλεονέκτημα μέχρι να χρησιμοποιηθεί ή μέχρι να ξεκινήσει η επόμενη στροφή του βοηθού. Προσθέστε --source με διακριτικό όνομα ή αναγνωριστικό για να προεπιλέξετε τον βοηθό.',
+          ],
+          [
+            '!condition-tracker --source Wizard --target Ogre --condition Advantage --attacker any --reason Faerie Fire --duration 10 rounds',
+            'Πλεονέκτημα για κάθε επιτιθέμενο έναντι ενός στόχου, με την ένδειξη του λόγου.',
           ],
         ],
       },
@@ -10507,6 +11531,26 @@ const ConditionTrackerMod = (() => {
             'Ψιθυρίστε ένα διαγνωστικό ταξινόμησης για κάθε επιλεγμένο διακριτικό — δείχνει τον τύπο, την πηγή ανίχνευσης και τον λόγο που εντοπίστηκε',
           ],
           ['--help', 'Εμφάνιση μιας σύντομης κάρτας βοήθειας στη συνομιλία'],
+          [
+            '--preset βοήθεια',
+            'Ξεκινήστε την προεπιλογή Βοήθειας: επιλέξτε τον βοηθό και το πλάσμα που δέχεται επίθεση (προσθέστε --source για να προεπιλέξετε τον βοηθό)',
+          ],
+          [
+            '--attacker οποιαδήποτε',
+            'Πλεονέκτημα / Μειονέκτημα μόνο: ισχύει για όποιον επιτίθεται στον στόχο, --source είναι το πλάσμα που το δίνει και η σειρά κάθεται κάτω από τον στόχο',
+          ],
+          [
+            '--once true|false',
+            'Πλεονέκτημα / Μόνο μειονέκτημα: εξαντλήθηκε από την επόμενη επίθεση. η GM παίρνει ένα κουμπί Mark as Used',
+          ],
+          [
+            '--reason &lt;text&gt;',
+            'Πλεονέκτημα / Μόνο μειονέκτημα: η ετικέτα λόγων εμφανίζεται στη σειρά (π.χ. Βοήθεια)',
+          ],
+          [
+            '--used &lt;condition-id&gt;',
+            'Αφαιρέστε ένα εφέ μιας χρήσης και ανακοινώστε το ως χρησιμοποιείται',
+          ],
         ],
       },
       standardConditions: {
@@ -10554,6 +11598,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 γύροι',
             'Σταθερή αντίστροφη μέτρηση· μία μείωση ανά τέλος σειράς του token-αγκύρου',
+          ],
+          [
+            'Έναρξη της επόμενης στροφής της πηγής',
+            'Λήγει μόλις ξεκινήσει η επόμενη στροφή του διακριτικού πηγής (Help, Dodge και παρόμοια εφέ)',
           ],
         ],
       },
@@ -10771,6 +11819,27 @@ const ConditionTrackerMod = (() => {
         colMarker: 'Όνομα Δείκτη',
         none: 'Δεν έχουν οριστεί προεπιλεγμένοι δείκτες για αυτό το σύστημα παιχνιδιού.',
       },
+      modApi: {
+        heading: 'Για δημιουργούς Mod',
+        intro:
+          'Άλλα Mods (παγίδες, εργασίες, κάρτες) μπορούν να προσθέτουν και να αφαιρούν καταστάσεις μέσω του αντικειμένου ConditionTracker. Οι καταστάσεις που προσθέτουν εμφανίζονται στη συνομιλία και στο Turn Tracker όπως ακριβώς και οι δικές σας.',
+        colFunction: 'Συνάρτηση',
+        colDesc: 'Τι κάνει',
+        rows: [
+          [
+            'apply(spec)',
+            'Προσθέτει μια κατάσταση. spec: sourceId, targetId, condition και προαιρετικά duration (οποιαδήποτε διάρκεια προσφέρει το μενού, όπως "3 γύροι"), other, reference και origin. Επιστρέφει {ok, id} ή {ok: false, error}.',
+          ],
+          [
+            'remove(which)',
+            'Αφαιρεί καταστάσεις χωρίς μήνυμα στη συνομιλία. which: ένα ID κατάστασης, ή οποιοδήποτε από τα reference, targetId, condition και origin. Επιστρέφει {ok, removed}.',
+          ],
+          [
+            'getConditions(tokenId)',
+            'Παραθέτει τις καταστάσεις σε ένα token, ή όλες τις καταστάσεις.',
+          ],
+        ],
+      },
       availableLocales: {
         heading: 'Διαθέσιμες Μεταφράσεις',
         intro:
@@ -10979,6 +12048,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} מושפע מ־{effect} ({source})',
         advantage: '{emoji} ל־{source} יש יתרון נגד {target}{subject}',
         disadvantage: '{emoji} ל־{source} יש חיסרון נגד {target}{subject}',
+        advantageAny: '{emoji} להתקפות מול {target} יש יתרון{by}',
+        advantageNext: '{emoji} להתקפה הבאה מול {target} יש יתרון{by}',
+        disadvantageAny: '{emoji} להתקפות מול {target} יש חסרון{by}',
+        disadvantageNext: '{emoji} להתקפה הבאה מול {target} יש חסרון{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} {past}',
         standard: '{emoji} {target} {past} על ידי {source}',
@@ -10987,6 +12060,10 @@ const ConditionTrackerMod = (() => {
         custom: '{source} מחיל את {effect} על {target}.',
         advantage: 'ל־{source} יש יתרון נגד {target}{subject}.',
         disadvantage: 'ל־{source} יש חיסרון נגד {target}{subject}.',
+        advantageAny: '{source} מעניק יתרון בהתקפות נגד {target}{reason}.',
+        advantageNext: '{source} מעניק יתרון בהתקפה הבאה מול {target}{reason}.',
+        disadvantageAny: '{source} מטיל חיסרון על התקפות נגד {target}{reason}.',
+        disadvantageNext: '{source} מטיל חיסרון בהתקפה הבאה נגד {target}{reason}.',
         self: '{target} {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -10995,6 +12072,14 @@ const ConditionTrackerMod = (() => {
         custom: '{target} אינו מושפע עוד מ־{effect}.',
         advantage: 'ל־{source} אין עוד יתרון נגד {target}{subject}.',
         disadvantage: 'ל־{source} אין עוד חיסרון נגד {target}{subject}.',
+        advantageAny: 'להתקפות נגד {target} אין יותר יתרון{reason}.',
+        advantageNext: 'להתקפה הבאה נגד {target} אין יותר יתרון{reason}.',
+        disadvantageAny: 'להתקפות נגד {target} אין עוד חסרון{reason}.',
+        disadvantageNext: 'למתקפה הבאה נגד {target} אין עוד חסרון{reason}.',
+        advantageUsed: 'היתרון בהתקפה הבאה נגד {target} נוצל{reason}.',
+        disadvantageUsed: 'החיסרון בהתקפה הבאה נגד {target} הוחל{reason}.',
+        advantageUsedBy: '{source} ביצע את ההתקפה ביתרון מול {target}{subject}.',
+        disadvantageUsedBy: '{source} ביצע את ההתקפה עם חסרון נגד {target}{subject}.',
         noBy: '{target} כבר לא {past}.',
         self: '{target} כבר לא {past}.',
         standard: '{target} כבר לא {past} על ידי {source}.',
@@ -11020,6 +12105,32 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'בחר את היצור שיקבל את המצב או האפקט.',
         otherText: 'טקסט מצב מותאם אישית',
         effectDetails: 'פרטי {condition}',
+        whoHasAdvantage: 'למי יש יתרון?',
+        whoHasDisadvantage: 'למי יש חסרון?',
+        whoHasDesc:
+          "בחר את היצור שמבצע את הגלילה, או בחר כל תוקף כאשר זה חל על מי שתוקף את המטרה (עזרה, פיות אש, דודג').",
+        anyAttackerBtn: 'כל תוקף',
+        grantedByTitle: 'מי נותן את זה?',
+        grantedByDesc:
+          'בחר את היצור המעניק או כופה אותו, כגון העוזר. משכי הפניית המקור עוקבים אחר היצור הזה.',
+        grantedByOptionalTitle: 'ניתן על ידי (אופציונלי)',
+        grantedByOptionalDesc: 'בחר את היצור שהעניק או כפה אותו, או ללא.',
+        againstWhomTitle: 'נגד מי?',
+        againstWhomDesc: 'בחר את היצור המותקף.',
+        sameAsGranterBtn: "אותו יצור (למשל דודג')",
+        usageTitle: 'כמה תקיפות?',
+        usageDesc: 'בחר אם הוא מנוצל בהתקפה הבאה או חל על כל התקפה כל עוד היא נמשכת.',
+        onceBtn: 'ההתקפה הבאה בלבד',
+        everyBtn: 'כל התקפה',
+        addReasonBtn: 'הוסף תווית סיבה',
+        reasonPrompt: 'תווית סיבה (למשל עזרה)',
+        reasonCurrent: 'סיבה: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'עֶזרָה',
+          reason: 'עֶזרָה',
+        },
       },
       col: {
         players: 'שחקנים',
@@ -11047,6 +12158,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'עד להסרה',
         endOfTargetTurn: 'סוף התור הבא של היעד',
         endOfSourceTurn: 'סוף התור הבא של המקור',
+        startOfSourceTurn: 'תחילת המקור התור הבא',
         round1: 'סיבוב אחד',
         round2: '2 סיבובים',
         round3: '3 סיבובים',
@@ -11055,6 +12167,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'מספר סיבובים',
         untilRemovedDisplay: 'עד להסרה',
         turnsRemaining: 'נותרו {n} סוף/י תור במעקב',
+        untilTurnStart: 'עד תחילת התור הבא של {name}',
+        untilTurnStartUnknown: 'עד תחילת התור הבא של המקור',
       },
       btn: {
         openWizard: 'פתח אשף',
@@ -11080,6 +12194,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'הפעל מאקרו עכשיו',
         macroButtonsEnable: 'אפשר כפתורי מאקרו',
         macroButtonsDisable: 'השבת את כפתורי המאקרו',
+        markUsed: 'סמן כמשומש',
       },
       title: {
         menu: 'תפריט',
@@ -11133,6 +12248,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'קדם ל-Turn Tracker',
         editActions: 'ערוך פעולות',
         macroActions: 'פעולות מאקרו',
+        presets: 'הגדרות קבועות מראש',
       },
       msg: {
         noActive: 'אין מצבים פעילים במעקב.',
@@ -11231,6 +12347,11 @@ const ConditionTrackerMod = (() => {
         macroMissingLastAction: 'לא נמצאה פעולת החלה אחרונה. החל תנאי קודם.',
         macroInvalidName: 'שם המאקרו לא יכול להיות ריק.',
         macroMissingRequiredData: 'חסרים נתונים נדרשים ליצירת מאקרו.',
+        advantageOnlyOption: '--attacker, --once ו---reason תקפים רק עבור יתרון וחסרון.',
+        attackerInvalid: '--attacker מקבל רק את הערך any.',
+        onceInvalid: '--once מצפה ל-true או false כאשר מסופק ערך.',
+        effectUsed: 'זה היה בשימוש',
+        unknownPreset: 'הגדרה לא ידועה מראש. הגדרות קבועות מראש זמינות: {presets}.',
       },
       removal: {
         conditionField: 'מצב',
@@ -11295,6 +12416,7 @@ const ConditionTrackerMod = (() => {
       apply: {
         turnAppended: 'היעד לא היה בסדר התורות; שורת המצב נוספה.',
         turnInserted: 'שורת המצב נוספה מתחת לאסימון היעד.',
+        usesField: 'שימושים',
       },
     },
     handout: {
@@ -11362,6 +12484,14 @@ const ConditionTrackerMod = (() => {
             '!condition-tracker --source חגיגי --target בוס --condition נוטה --duration סיבוב אחד',
             'החלה ישירה באמצעות שמות חלקיים ייחודיים; אם מספר אסימונים תואמים, המוד מבקש שם או מזהה אסימון ספציפי יותר.',
           ],
+          [
+            'עזרה של !condition-tracker --preset',
+            'פעולת עזרה: בחר את העוזר (לדוגמה מוכר), ואז את היצור המותקף. להתקפה הבאה נגדו יש יתרון עד לשימוש או עד שהתור הבא של העוזר יתחיל. הוסף את --source עם שם אסימון או מזהה כדי לבחור מראש את העוזר.',
+          ],
+          [
+            '!condition-tracker --source אשף --target אוגר --condition יתרון --attacker כל --reason Feerie Fire --duration 10 סיבובים',
+            'יתרון לכל תוקף מול מטרה אחת, מסומן עם הסיבה.',
+          ],
         ],
       },
       commandsRef: {
@@ -11407,6 +12537,20 @@ const ConditionTrackerMod = (() => {
             '--saved promote <id> --visibility public|masked|gm',
             'Copy a saved effect into the Turn Tracker (public/masked) or mark it as GM-only active',
           ],
+          [
+            '--preset עזרה',
+            'התחל את הגדרת העזרה מראש: בחר את העוזר ואת היצור המותקף (הוסף את --source כדי לבחור מראש את העוזר)',
+          ],
+          [
+            '--attacker כל',
+            'יתרון / חסרון בלבד: זה חל על מי שתוקף את המטרה, --source הוא היצור שמעניק זאת, והשורה יושבת מתחת למטרה',
+          ],
+          [
+            '--once נכון|לא נכון',
+            'יתרון / חסרון בלבד: נוצל להתקפה הבאה; ה-GM מקבל כפתור סמן כמשומש',
+          ],
+          ['--reason &lt;text&gt;', 'יתרון / חסרון בלבד: תווית הסיבה מוצגת בשורה (למשל עזרה)'],
+          ['--used &lt;condition-id&gt;', 'הסר אפקט חד פעמי והכריז עליו כשימוש'],
         ],
       },
       standardConditions: {
@@ -11436,6 +12580,10 @@ const ConditionTrackerMod = (() => {
           ['סוף התור הבא של היעד', 'פג בסוף התור הבא של אסימון היעד'],
           ['סוף התור הבא של המקור', 'פג בסוף התור הבא של אסימון המקור'],
           ['1 / 2 / 3 / 10 סיבובים', 'ספירה קבועה לאחור'],
+          [
+            'תחילת התור הבא של המקור',
+            "יפוג ברגע שהתור הבא של אסימון המקור מתחיל (עזרה, דודג' ואפקטים דומים)",
+          ],
         ],
       },
       savedEffects: {
@@ -11600,6 +12748,24 @@ const ConditionTrackerMod = (() => {
         colCondition: 'מצב',
         colMarker: 'שם סמן',
         none: 'לא מוגדרים סמני ברירת מחדל עבור מערכת משחק זו.',
+      },
+      modApi: {
+        heading: 'למחברי Mods',
+        intro:
+          "Mods אחרים (מלכודות, משימות, קלפים) יכולים להוסיף ולהסיר מצבים באמצעות האובייקט ConditionTracker. מצבים שהם מוסיפים מופיעים בצ'אט וב-Turn Tracker בדיוק כמו שלך.",
+        colFunction: 'פונקציה',
+        colDesc: 'מה היא עושה',
+        rows: [
+          [
+            'apply(spec)',
+            'מוסיפה מצב. spec: sourceId, targetId, condition, ובאופן אופציונלי duration (כל משך שהתפריט מציע, כגון "3 סיבובים"), other, reference ו-origin. מחזירה {ok, id} או {ok: false, error}.',
+          ],
+          [
+            'remove(which)',
+            "מסירה מצבים ללא הודעת צ'אט. which: מזהה מצב, או כל אחד מ-reference, targetId, condition ו-origin. מחזירה {ok, removed}.",
+          ],
+          ['getConditions(tokenId)', 'מציגה את המצבים על אסימון, או את כל המצבים.'],
+        ],
       },
       availableLocales: {
         heading: 'תרגומים זמינים',
@@ -11809,6 +12975,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} {effect} hatása alatt ({source})',
         advantage: '{emoji} {source} előnnyel támad {target}{subject} ellen',
         disadvantage: '{emoji} {source} hátránnyal támad {target}{subject} ellen',
+        advantageAny: '{emoji} A támadások a {target} ellen előnyben részesülnek{by}',
+        advantageNext: '{emoji} A következő támadás a {target} ellen előnyt jelent{by}',
+        disadvantageAny: '{emoji} A {target} elleni támadások hátrányosak{by}',
+        disadvantageNext: '{emoji} A következő támadás a {target} ellen hátrányos{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} {past}',
         standard: '{emoji} {target} {past} — {source}',
@@ -11817,6 +12987,10 @@ const ConditionTrackerMod = (() => {
         custom: '{source} alkalmazza a(z) {effect} hatást {target} célpontra.',
         advantage: '{source} előnnyel támad {target}{subject} ellen.',
         disadvantage: '{source} hátránnyal támad {target}{subject} ellen.',
+        advantageAny: 'A {source} előnyt biztosít a {target}{reason} elleni támadásoknál.',
+        advantageNext: 'A {source} előnyt biztosít a következő támadásnál: {target}{reason}.',
+        disadvantageAny: 'A {source} hátrányt jelent a {target}{reason} elleni támadásoknál.',
+        disadvantageNext: 'A {source} hátrányt okoz a következő támadásnál {target}{reason} ellen.',
         self: '{target} {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -11825,6 +12999,15 @@ const ConditionTrackerMod = (() => {
         custom: '{target} már nem áll {effect} hatása alatt.',
         advantage: '{source} már nem rendelkezik előnnyel {target}{subject} ellen.',
         disadvantage: '{source} már nem rendelkezik hátránnyal {target}{subject} ellen.',
+        advantageAny: 'A {target} elleni támadásoknak már nincs előnyük{reason}.',
+        advantageNext: 'A {target} elleni következő támadásnak már nincs előnye{reason}.',
+        disadvantageAny: 'A {target} elleni támadásoknak többé nincs hátránya{reason}.',
+        disadvantageNext: 'A {target} elleni következő támadásnak már nincs hátránya{reason}.',
+        advantageUsed: 'A {target} elleni következő támadás előnyét kihasználták{reason}.',
+        disadvantageUsed: 'A {target} elleni következő támadásnál alkalmazták a hátrányt{reason}.',
+        advantageUsedBy: '{source} előnyben részesítette a támadást {target}{subject} ellen.',
+        disadvantageUsedBy:
+          '{source} hátrányban hajtotta végre a támadást {target}{subject} ellen.',
         noBy: '{target} már nem {past}.',
         self: '{target} már nem {past}.',
         standard: '{target} már nem {past} — {source}.',
@@ -11851,6 +13034,34 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'Válassza ki azt a lényt, amely megkapja az állapotot vagy hatást.',
         otherText: 'Egyéni állapotszöveg',
         effectDetails: '{condition} részletei',
+        whoHasAdvantage: 'Kinek van előnye?',
+        whoHasDisadvantage: 'Kinek van hátránya?',
+        whoHasDesc:
+          'Válaszd ki a dobó lényt, vagy válaszd a Bármely támadót, ha az vonatkozik arra, aki megtámadja a célpontot (Súgó, Tündértűz, Dodge).',
+        anyAttackerBtn: 'Bármelyik támadó',
+        grantedByTitle: 'Ki adja meg?',
+        grantedByDesc:
+          'Válassza ki azt a lényt, aki megadja vagy kikényszeríti, például a segítőt. A forrás-fordulási időtartamok ezt a lényt követik.',
+        grantedByOptionalTitle: 'Megadta (nem kötelező)',
+        grantedByOptionalDesc:
+          'Válassza ki azt a lényt, amelyik megadta vagy kiszabta, vagy a Nincs.',
+        againstWhomTitle: 'Ki ellen?',
+        againstWhomDesc: 'Válaszd ki a támadott lényt.',
+        sameAsGranterBtn: 'Ugyanaz a lény (pl. Dodge)',
+        usageTitle: 'Hány támadás?',
+        usageDesc:
+          'Válassza ki, hogy a következő támadás elhasználja-e, vagy minden támadásra érvényes, amíg tart.',
+        onceBtn: 'Csak a következő támadás',
+        everyBtn: 'Minden támadás',
+        addReasonBtn: 'Adjon hozzá egy okcímkét',
+        reasonPrompt: 'Ok címke (pl. Súgó)',
+        reasonCurrent: 'Ok: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Segítség',
+          reason: 'Segítség',
+        },
       },
       col: {
         players: 'Játékosok',
@@ -11878,6 +13089,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'Eltávolításig',
         endOfTargetTurn: 'A célpont következő körének végén',
         endOfSourceTurn: 'A forrás következő körének végén',
+        startOfSourceTurn: 'A forrás következő körének kezdete',
         round1: '1 kör',
         round2: '2 kör',
         round3: '3 kör',
@@ -11886,6 +13098,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Körök száma',
         untilRemovedDisplay: 'Eltávolításig',
         turnsRemaining: '{n} fennmaradó körjegy',
+        untilTurnStart: '{name} következő fordulójának kezdetéig',
+        untilTurnStartUnknown: 'A forrás következő körének kezdetéig',
       },
       btn: {
         openWizard: 'Varázsló megnyitása',
@@ -11911,6 +13125,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Futtassa a Makrót most',
         macroButtonsEnable: 'Makrógombok engedélyezése',
         macroButtonsDisable: 'Makrógombok letiltása',
+        markUsed: 'Megjelölés használtként',
       },
       title: {
         menu: 'Menü',
@@ -11964,6 +13179,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Előléptetés a Turn Tracker használatára',
         editActions: 'Műveletek szerkesztése',
         macroActions: 'Makróműveletek',
+        presets: 'Előbeállítások',
       },
       msg: {
         noActive: 'Nincs aktív követett állapot.',
@@ -12078,6 +13294,12 @@ const ConditionTrackerMod = (() => {
           'Nem található legutóbbi alkalmazási művelet. Először alkalmazzon egy feltételt.',
         macroInvalidName: 'A makró neve nem lehet üres.',
         macroMissingRequiredData: 'Hiányoznak a makró létrehozásához szükséges adatok.',
+        advantageOnlyOption:
+          'A --attacker, --once és --reason csak az Előny és a Hátrány esetében érvényes.',
+        attackerInvalid: '--attacker csak a tetszőleges értéket fogadja el.',
+        onceInvalid: '--once igaz vagy hamis értéket vár egy érték megadásakor.',
+        effectUsed: 'azt használták',
+        unknownPreset: 'Ismeretlen előbeállítás. Elérhető előre beállított értékek: {presets}.',
       },
       removal: {
         conditionField: 'Állapot',
@@ -12145,6 +13367,7 @@ const ConditionTrackerMod = (() => {
       apply: {
         turnAppended: 'A célpont nem volt a körsorendben; az állapotsor hozzáfűzve a végéhez.',
         turnInserted: 'Az állapotsor a célpont token alá lett illesztve.',
+        usesField: 'Felhasználások',
       },
     },
     handout: {
@@ -12222,6 +13445,14 @@ const ConditionTrackerMod = (() => {
             '!condition-tracker --source gála --target főnök --condition Hason --duration 1 forduló',
             'Közvetlen alkalmazás egyedi résznevek használatával; ha több token egyezik, a mod konkrétabb nevet vagy token azonosítót kér.',
           ],
+          [
+            '!condition-tracker --preset súgó',
+            'Súgó akció: válaszd ki a segítőt (például egy ismerőst), majd a támadott lényt. A következő támadás ellene van előnyben, amíg ki nem használják, vagy amíg el nem kezdődik a segítő következő köre. Adja hozzá a --source címet egy token névvel vagy azonosítóval a segítő előre kiválasztásához.',
+          ],
+          [
+            '!condition-tracker --source Wizard --target Ogre --condition Advantage --attacker any --reason Faerie Fire --duration 10 rounds',
+            'Előny minden támadó számára egy célpont ellen, az okokkal megjelölve.',
+          ],
         ],
       },
       commandsRef: {
@@ -12297,6 +13528,23 @@ const ConditionTrackerMod = (() => {
             'Osztályozási diagnosztika suttogása minden kiválasztott tokenhez – megmutatja az észlelt típust, az észlelési forrást és az okot',
           ],
           ['--help', 'Mutasson egy rövid súgókártyát a chatben'],
+          [
+            '--preset súgó',
+            'Indítsa el a Súgó előre beállított beállítását: válassza ki a segítőt és a támadott lényt (adja hozzá a --source elemet a segítő előre kiválasztásához)',
+          ],
+          [
+            '--attacker bármelyik',
+            'Előny / Csak hátrány: arra vonatkozik, aki megtámadja a célpontot, --source az a lény, aki megadja, és a sor a célpont alatt van',
+          ],
+          [
+            '--once igaz|hamis',
+            'Előny / Csak hátrány: a következő támadásra elhasználódik; a GM kap egy Megjelölés használtként gombot',
+          ],
+          ['--reason &lt;text&gt;', 'Előny / Csak hátrány: a sorban látható ok címke (pl. Súgó)'],
+          [
+            '--used &lt;condition-id&gt;',
+            'Távolítsa el az egyszer használatos effektust, és jelentse be használtként',
+          ],
         ],
       },
       standardConditions: {
@@ -12347,6 +13595,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 kör',
             'Rögzített visszaszámlálás; egy csökkentés a horgony token körének végén',
+          ],
+          [
+            'A forrás következő körének kezdete',
+            'Amint a forrástoken következő köre elkezdődik, lejár (Súgó, Dodge és hasonló hatások)',
           ],
         ],
       },
@@ -12568,6 +13820,24 @@ const ConditionTrackerMod = (() => {
         colMarker: 'Jelölő neve',
         none: 'Ehhez a játékrendszerhez nincsenek alapértelmezett jelzők definiálva.',
       },
+      modApi: {
+        heading: 'Mod-szerzőknek',
+        intro:
+          'Más Modok (csapdák, feladatok, kártyák) a ConditionTracker objektumon keresztül adhatnak hozzá és távolíthatnak el állapotokat. Az általuk hozzáadott állapotok ugyanúgy megjelennek a chatben és a Turn Trackerben, mint a sajátjaid.',
+        colFunction: 'Függvény',
+        colDesc: 'Mit csinál',
+        rows: [
+          [
+            'apply(spec)',
+            'Hozzáad egy állapotot. spec: sourceId, targetId, condition, és opcionálisan duration (bármely időtartam, amit a menü kínál, pl. "3 kör"), other, reference és origin. Visszatérési érték: {ok, id} vagy {ok: false, error}.',
+          ],
+          [
+            'remove(which)',
+            'Állapotokat távolít el chatüzenet nélkül. which: egy állapotazonosító, vagy a reference, targetId, condition és origin bármelyike. Visszatérési érték: {ok, removed}.',
+          ],
+          ['getConditions(tokenId)', 'Felsorolja egy token állapotait, vagy az összes állapotot.'],
+        ],
+      },
       availableLocales: {
         heading: 'Elérhető fordítások',
         intro:
@@ -12776,6 +14046,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} influenzato da {effect} ({source})',
         advantage: '{emoji} {source} ha vantaggio contro {target}{subject}',
         disadvantage: '{emoji} {source} ha svantaggio contro {target}{subject}',
+        advantageAny: '{emoji} Gli attacchi contro {target} hanno un vantaggio{by}',
+        advantageNext: '{emoji} Il prossimo attacco contro {target} ha vantaggio{by}',
+        disadvantageAny: '{emoji} Gli attacchi contro {target} hanno uno svantaggio{by}',
+        disadvantageNext: '{emoji} Il prossimo attacco contro {target} ha uno svantaggio{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} è {past}',
         standard: '{emoji} {target} {past} da {source}',
@@ -12784,6 +14058,11 @@ const ConditionTrackerMod = (() => {
         custom: '{source} applica {effect} a {target}.',
         advantage: '{source} ha vantaggio contro {target}{subject}.',
         disadvantage: '{source} ha svantaggio contro {target}{subject}.',
+        advantageAny: '{source} garantisce vantaggio sugli attacchi contro {target}{reason}.',
+        advantageNext: '{source} garantisce vantaggio al prossimo attacco contro {target}{reason}.',
+        disadvantageAny: '{source} impone uno svantaggio agli attacchi contro {target}{reason}.',
+        disadvantageNext:
+          '{source} impone uno svantaggio al prossimo attacco contro {target}{reason}.',
         self: '{target} è {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -12792,6 +14071,17 @@ const ConditionTrackerMod = (() => {
         custom: '{target} non è più influenzato da {effect}.',
         advantage: '{source} non ha più vantaggio contro {target}{subject}.',
         disadvantage: '{source} non ha più svantaggio contro {target}{subject}.',
+        advantageAny: 'Gli attacchi contro {target} non hanno più vantaggio{reason}.',
+        advantageNext: 'Il prossimo attacco contro {target} non ha più vantaggio{reason}.',
+        disadvantageAny: 'Gli attacchi contro {target} non hanno più svantaggio{reason}.',
+        disadvantageNext: 'Il prossimo attacco contro {target} non ha più svantaggio{reason}.',
+        advantageUsed:
+          'Il vantaggio al prossimo attacco contro {target} è stato utilizzato{reason}.',
+        disadvantageUsed:
+          'Lo svantaggio al prossimo attacco contro {target} è stato applicato{reason}.',
+        advantageUsedBy: "{source} ha effettuato l'attacco con vantaggio contro {target}{subject}.",
+        disadvantageUsedBy:
+          "{source} ha effettuato l'attacco con svantaggio contro {target}{subject}.",
         noBy: '{target} non è più {past}.',
         self: '{target} non è più {past}.',
         standard: '{target} non è più {past} da {source}.',
@@ -12817,6 +14107,34 @@ const ConditionTrackerMod = (() => {
         targetDesc: "Seleziona la creatura che riceverà la condizione o l'effetto.",
         otherText: 'Testo condizione personalizzato',
         effectDetails: 'Dettagli {condition}',
+        whoHasAdvantage: 'Chi ha vantaggio?',
+        whoHasDisadvantage: 'Chi ha lo svantaggio?',
+        whoHasDesc:
+          'Seleziona la creatura che effettua il tiro o scegli Qualsiasi attaccante quando si applica a chiunque attacchi il bersaglio (Aiuto, Fuoco Fatato, Schivata).',
+        anyAttackerBtn: 'Qualsiasi attaccante',
+        grantedByTitle: 'Chi lo concede?',
+        grantedByDesc:
+          "Seleziona la creatura che lo concede o lo impone, come l'aiutante. La durata del turno della fonte segue questa creatura.",
+        grantedByOptionalTitle: 'Concesso da (facoltativo)',
+        grantedByOptionalDesc:
+          'Seleziona la creatura che lo ha concesso o imposto, oppure Nessuno.',
+        againstWhomTitle: 'Contro chi?',
+        againstWhomDesc: 'Seleziona la creatura che viene attaccata.',
+        sameAsGranterBtn: 'Stessa creatura (es. Schivata)',
+        usageTitle: 'Quanti attacchi?',
+        usageDesc:
+          "Scegli se verrà consumato dall'attacco successivo o si applicherà a ogni attacco finché dura.",
+        onceBtn: 'Solo il prossimo attacco',
+        everyBtn: 'Ogni attacco',
+        addReasonBtn: "Aggiungi un'etichetta motivo",
+        reasonPrompt: 'Etichetta motivo (ad es. Aiuto)',
+        reasonCurrent: 'Motivo: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Aiuto',
+          reason: 'Aiuto',
+        },
       },
       col: {
         players: 'Giocatori',
@@ -12844,6 +14162,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'Fino alla rimozione',
         endOfTargetTurn: 'Fine del prossimo turno del bersaglio',
         endOfSourceTurn: 'Fine del prossimo turno della sorgente',
+        startOfSourceTurn: 'Inizio della fonte nel turno successivo',
         round1: '1 giro',
         round2: '2 round',
         round3: '3 round',
@@ -12852,6 +14171,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Numero di round',
         untilRemovedDisplay: 'Fino alla rimozione',
         turnsRemaining: '{n} fine/i turno rimanente/i',
+        untilTurnStart: "Fino all'inizio della prossima svolta di {name}",
+        untilTurnStartUnknown: "Fino all'inizio del turno successivo della fonte",
       },
       btn: {
         openWizard: 'Apri procedura guidata',
@@ -12877,6 +14198,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Esegui la macro adesso',
         macroButtonsEnable: 'Abilita i pulsanti macro',
         macroButtonsDisable: 'Disabilita i pulsanti macro',
+        markUsed: 'Contrassegna come usato',
       },
       title: {
         menu: 'Menu',
@@ -12930,6 +14252,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Promuovi a Turn Tracker',
         editActions: 'Modifica azioni',
         macroActions: 'Azioni macro',
+        presets: 'Preimpostazioni',
       },
       msg: {
         noActive: 'Nessuna condizione attiva è tracciata.',
@@ -13048,6 +14371,12 @@ const ConditionTrackerMod = (() => {
           'Nessuna azione di applicazione recente trovata. Applicare prima una condizione.',
         macroInvalidName: 'Il nome della macro non può essere vuoto.',
         macroMissingRequiredData: 'Dati richiesti mancanti per creare la macro.',
+        advantageOnlyOption:
+          '--attacker, --once e --reason sono validi solo per Vantaggio e Svantaggio.',
+        attackerInvalid: '--attacker accetta solo il valore any.',
+        onceInvalid: '--once si aspetta vero o falso quando viene fornito un valore.',
+        effectUsed: 'è stato usato',
+        unknownPreset: 'Preimpostazione sconosciuta. Preimpostazioni disponibili: {presets}.',
       },
       removal: {
         conditionField: 'Condizione',
@@ -13116,6 +14445,7 @@ const ConditionTrackerMod = (() => {
         turnAppended:
           "Il bersaglio non era nell'ordine di iniziativa; la riga della condizione è stata aggiunta in fondo.",
         turnInserted: 'Riga della condizione inserita sotto il token bersaglio.',
+        usesField: 'Usi',
       },
     },
     handout: {
@@ -13192,6 +14522,14 @@ const ConditionTrackerMod = (() => {
           [
             '!condition-tracker --source gala --target capo --condition Disteso --duration 1 round',
             'Applicazione diretta utilizzando nomi parziali univoci; se più token corrispondono, la mod richiede un nome o un ID token più specifico.',
+          ],
+          [
+            '!condition-tracker --preset aiuto',
+            "Azione di aiuto: scegli l'aiutante (ad esempio un famiglio), quindi la creatura attaccata. Il prossimo attacco contro di esso ha vantaggio finché non viene utilizzato o finché non inizia il turno successivo dell'aiutante. Aggiungi --source con un nome token o un ID per preselezionare l'helper.",
+          ],
+          [
+            '!contatore condizioni --source Mago --target Ogre --condition Vantaggio --attacker qualsiasi --reason Fuoco fatato --duration 10 round',
+            'Vantaggio per ogni attaccante contro un bersaglio, etichettato con il motivo.',
           ],
         ],
       },
@@ -13280,6 +14618,26 @@ const ConditionTrackerMod = (() => {
             'Sussurra una diagnostica di classificazione per ogni token selezionato: mostra il tipo rilevato, la fonte di rilevamento e il motivo',
           ],
           ['--help', 'Mostra una breve scheda di aiuto in chat'],
+          [
+            '--preset aiuto',
+            "Avvia la preimpostazione dell'Aiuto: scegli l'aiutante e la creatura che viene attaccata (aggiungi --source per preselezionare l'aiutante)",
+          ],
+          [
+            '--attacker qualsiasi',
+            'Solo vantaggio/svantaggio: si applica a chiunque attacchi il bersaglio, --source è la creatura che lo concede e la riga si trova sotto il bersaglio',
+          ],
+          [
+            '--once vero|falso',
+            "Solo vantaggio/svantaggio: consumato dall'attacco successivo; il GM ottiene un pulsante Contrassegna come usato",
+          ],
+          [
+            '--reason &lt;text&gt;',
+            'Solo Vantaggio/Svantaggio: etichetta motivo mostrata nella riga (es. Aiuto)',
+          ],
+          [
+            '--used &lt;condition-id&gt;',
+            'Rimuovi un effetto monouso e annuncialo come utilizzato',
+          ],
         ],
       },
       standardConditions: {
@@ -13333,6 +14691,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 round',
             'Conto alla rovescia fisso; un decremento per ogni fine turno del token ancora',
+          ],
+          [
+            'Inizio del turno successivo della fonte',
+            'Scade non appena inizia il turno successivo del segnalino sorgente (Aiuto, Schivata ed effetti simili)',
           ],
         ],
       },
@@ -13550,6 +14912,27 @@ const ConditionTrackerMod = (() => {
         colMarker: 'Nome indicatore',
         none: 'Per questo sistema di gioco non sono definiti segnalini predefiniti.',
       },
+      modApi: {
+        heading: 'Per gli autori di Mod',
+        intro:
+          "Altre Mod (trappole, attività, carte) possono aggiungere e rimuovere condizioni tramite l'oggetto ConditionTracker. Le condizioni che aggiungono compaiono in chat e nel Turn Tracker proprio come le tue.",
+        colFunction: 'Funzione',
+        colDesc: 'Cosa fa',
+        rows: [
+          [
+            'apply(spec)',
+            'Aggiunge una condizione. spec: sourceId, targetId, condition e, facoltativamente, duration (qualsiasi durata offerta dal menu, come "3 round"), other, reference e origin. Restituisce {ok, id} o {ok: false, error}.',
+          ],
+          [
+            'remove(which)',
+            'Rimuove condizioni senza un messaggio in chat. which: un ID di condizione, oppure uno qualsiasi tra reference, targetId, condition e origin. Restituisce {ok, removed}.',
+          ],
+          [
+            'getConditions(tokenId)',
+            'Elenca le condizioni su un token, oppure tutte le condizioni.',
+          ],
+        ],
+      },
       availableLocales: {
         heading: 'Traduzioni disponibili',
         intro:
@@ -13758,6 +15141,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target}は{effect}の影響下にある（{source}）',
         advantage: '{emoji} {source}は{target}{subject}に対して有利を持つ',
         disadvantage: '{emoji} {source}は{target}{subject}に対して不利を持つ',
+        advantageAny: '{emoji} 攻撃と {target} の方が有利です{by}',
+        advantageNext: '{emoji} {target} に対する次の攻撃には、{by} が有利です',
+        disadvantageAny: '{emoji} 対 {target} の攻撃は不利です{by}',
+        disadvantageNext: '{emoji} 対 {target} の次の攻撃には不利{by} があります',
         noBy: '{emoji} {target}は{past}（{source}）',
         self: '{emoji} {target}は{past}',
         standard: '{emoji} {target}は{source}によって{past}',
@@ -13766,6 +15153,10 @@ const ConditionTrackerMod = (() => {
         custom: '{source}は{target}に{effect}を適用した。',
         advantage: '{source}は{target}{subject}に対して有利を持つ。',
         disadvantage: '{source}は{target}{subject}に対して不利を持つ。',
+        advantageAny: '{source} は、{target}{reason} に対する攻撃で有利になります。',
+        advantageNext: '{source} は、{target}{reason} に対する次の攻撃で有利になります。',
+        disadvantageAny: '{source} は、{target}{reason} に対する攻撃に不利を与えます。',
+        disadvantageNext: '{source} は、{target}{reason} に対する次の攻撃に不利を与えます。',
         self: '{target}は{past}。',
         withSuffix: '{source}は{target}を{suffix}状態にした（{verb}）。',
         standard: '{source}は{target}を{verb}。',
@@ -13774,6 +15165,15 @@ const ConditionTrackerMod = (() => {
         custom: '{target}はもはや{effect}の影響を受けていない。',
         advantage: '{source}はもはや{target}{subject}に対して有利を持たない。',
         disadvantage: '{source}はもはや{target}{subject}に対して不利を持たない。',
+        advantageAny: '{target} に対する攻撃には、{reason} という利点がなくなりました。',
+        advantageNext: '{target} に対する次の攻撃には、{reason} という利点がなくなりました。',
+        disadvantageAny: '{target} に対する攻撃には、{reason} という不利な点がなくなりました。',
+        disadvantageNext:
+          '{target} に対する次の攻撃には、{reason} という不利な点がなくなりました。',
+        advantageUsed: '{target} に対する次の攻撃の利点は{reason} に使用されました。',
+        disadvantageUsed: '{target} に対する次の攻撃のデメリットが{reason} に適用されました。',
+        advantageUsedBy: '{source} は、{target}{subject} に対して有利な攻撃を行いました。',
+        disadvantageUsedBy: '{source} は、{target}{subject} に対して不利な状況で攻撃を行いました。',
         noBy: '{target}はもはや{past}ではない。',
         self: '{target}はもはや{past}ではない。',
         standard: '{target}はもはや{source}によって{past}ではない。',
@@ -13799,6 +15199,32 @@ const ConditionTrackerMod = (() => {
         targetDesc: '状態または効果を受け取るクリーチャーを選択してください。',
         otherText: 'カスタム状態テキスト',
         effectDetails: '{condition}の詳細',
+        whoHasAdvantage: '誰が有利ですか?',
+        whoHasDisadvantage: '誰が不利益を被るのか？',
+        whoHasDesc:
+          'ロールを行うクリーチャーを選択するか、ターゲットを攻撃する者に適用される場合は [任意の攻撃者] を選択します (ヘルプ、フェアリー ファイア、回避)。',
+        anyAttackerBtn: 'あらゆる攻撃者',
+        grantedByTitle: '誰がそれを許可するのでしょうか？',
+        grantedByDesc:
+          'ヘルパーなど、それを付与または課すクリーチャーを選択します。ソースターンの持続時間はこのクリーチャーに従う。',
+        grantedByOptionalTitle: '付与者 (オプション)',
+        grantedByOptionalDesc: 'それを付与または課したクリーチャー、または「なし」を選択します。',
+        againstWhomTitle: '誰に対して?',
+        againstWhomDesc: '攻撃されているクリーチャーを選択します。',
+        sameAsGranterBtn: '同じクリーチャー (例: ドッジ)',
+        usageTitle: '攻撃回数は？',
+        usageDesc: '次の攻撃で使い切るか、持続するすべての攻撃に適用するかを選択します。',
+        onceBtn: '次の攻撃のみ',
+        everyBtn: 'あらゆる攻撃',
+        addReasonBtn: '理由ラベルを追加する',
+        reasonPrompt: '理由ラベル (例: ヘルプ)',
+        reasonCurrent: '理由: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'ヘルプ',
+          reason: 'ヘルプ',
+        },
       },
       col: {
         players: 'プレイヤー',
@@ -13826,6 +15252,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: '削除されるまで',
         endOfTargetTurn: 'ターゲットの次のターン終了時',
         endOfSourceTurn: 'ソースの次のターン終了時',
+        startOfSourceTurn: '次のターンのソースの開始',
         round1: '1ラウンド',
         round2: '2ラウンド',
         round3: '3ラウンド',
@@ -13834,6 +15261,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'ラウンド数',
         untilRemovedDisplay: '削除されるまで',
         turnsRemaining: '残りターン終了数：{n}',
+        untilTurnStart: '{name} の次のターンの開始まで',
+        untilTurnStartUnknown: 'ソースの次のターンの開始まで',
       },
       btn: {
         openWizard: 'ウィザードを開く',
@@ -13859,6 +15288,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: '今すぐマクロを実行',
         macroButtonsEnable: 'マクロボタンを有効にする',
         macroButtonsDisable: 'マクロボタンを無効にする',
+        markUsed: '使用済みとしてマーク',
       },
       title: {
         menu: 'メニュー',
@@ -13912,6 +15342,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'ターントラッカーに昇格',
         editActions: 'アクションの編集',
         macroActions: 'マクロアクション',
+        presets: 'プリセット',
       },
       msg: {
         noActive: '追跡中のアクティブな状態はありません。',
@@ -14025,6 +15456,12 @@ const ConditionTrackerMod = (() => {
         macroMissingLastAction: '最近の適用アクションが見つかりません。まず条件を適用します。',
         macroInvalidName: 'マクロ名を空にすることはできません。',
         macroMissingRequiredData: 'マクロを作成するために必要なデータがありません。',
+        advantageOnlyOption:
+          '--attacker、--once、および --reason は、利点と欠点に対してのみ有効です。',
+        attackerInvalid: '--attacker は値 any のみを受け入れます。',
+        onceInvalid: '--once は、値が指定されたときに true または false を期待します。',
+        effectUsed: 'それは使われました',
+        unknownPreset: '不明なプリセット。利用可能なプリセット: {presets}。',
       },
       removal: {
         conditionField: '状態',
@@ -14091,6 +15528,7 @@ const ConditionTrackerMod = (() => {
       apply: {
         turnAppended: 'ターゲットはターン順序にありませんでした。状態行を末尾に追加しました。',
         turnInserted: 'ターゲットトークンの下に状態行を挿入しました。',
+        usesField: '用途',
       },
     },
     handout: {
@@ -14167,6 +15605,14 @@ const ConditionTrackerMod = (() => {
             '!コンディショントラッカー --source ガラ --target ボス --condition プローン --duration 1 ラウンド',
             '一意の部分名を使用して直接適用します。複数のトークンが一致する場合、MOD はより具体的な名前またはトークン ID を要求します。',
           ],
+          [
+            '!条件トラッカー --preset ヘルプ',
+            'ヘルプ アクション: ヘルパー (使い魔など) を選択し、次に攻撃されるクリーチャーを選択します。それに対する次の攻撃は、使用されるまで、またはヘルパーの次のターンが始まるまで有利になります。ヘルパーを事前に選択するには、トークン名または ID を指定して --source を追加します。',
+          ],
+          [
+            '!コンディショントラッカー --source ウィザード --target オーガ --condition アドバンテージ --attacker 任意 --reason フェアリーファイア --duration 10 ラウンド',
+            '1 つのターゲットに対するすべての攻撃者にとって有利であり、その理由がラベル付けされています。',
+          ],
         ],
       },
       commandsRef: {
@@ -14242,6 +15688,20 @@ const ConditionTrackerMod = (() => {
             '選択した各トークンの分類診断をウィスパーします - 検出されたタイプ、検出ソース、および理由を表示します',
           ],
           ['--help', 'チャットで簡単なヘルプ カードを表示する'],
+          [
+            '--preset ヘルプ',
+            'ヘルプ プリセットを開始します: ヘルパーと攻撃されているクリーチャーを選択します (ヘルパーを事前に選択するには --source を追加します)',
+          ],
+          [
+            '--attacker 任意',
+            'Advantage / Disadvantage only: it applies to whoever attacks the target, --source is the creature granting it, and the row sits under the target',
+          ],
+          [
+            '--once true|false',
+            'メリット/デメリットのみ：次の攻撃で使い果たされる。 GM は「使用済みとしてマーク」ボタンを取得します',
+          ],
+          ['--reason &lt;text&gt;', '利点/欠点のみ: 行に理由ラベルが表示されます (例: ヘルプ)'],
+          ['--used &lt;condition-id&gt;', '使い捨て効果を削除し、使用済みとして発表します'],
         ],
       },
       standardConditions: {
@@ -14283,6 +15743,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 ラウンド',
             '固定カウントダウン。アンカートークンのターン終了ごとに1減少',
+          ],
+          [
+            'ソースの次のターンの開始',
+            'ソーストークンの次のターンが始まるとすぐに期限切れになります（ヘルプ、回避、および同様の効果）',
           ],
         ],
       },
@@ -14478,6 +15942,24 @@ const ConditionTrackerMod = (() => {
         colCondition: '状態',
         colMarker: 'マーカー名',
         none: 'このゲーム システムにはデフォルトのマーカーは定義されていません。',
+      },
+      modApi: {
+        heading: 'Mod 作者向け',
+        intro:
+          '他の Mod（罠、タスク、カード）は ConditionTracker オブジェクトを通じて状態を追加・削除できます。それらが追加した状態は、あなたが追加したものと同様にチャットと Turn Tracker に表示されます。',
+        colFunction: '関数',
+        colDesc: '機能',
+        rows: [
+          [
+            'apply(spec)',
+            '状態を追加します。spec: sourceId、targetId、condition、および任意で duration（"3ラウンド" などメニューが提供する任意の持続時間）、other、reference、origin。{ok, id} または {ok: false, error} を返します。',
+          ],
+          [
+            'remove(which)',
+            'チャットメッセージなしで状態を削除します。which: 状態 ID、または reference、targetId、condition、origin のいずれか。{ok, removed} を返します。',
+          ],
+          ['getConditions(tokenId)', 'トークン上の状態、またはすべての状態を一覧表示します。'],
+        ],
       },
       availableLocales: {
         heading: '利用可能な翻訳',
@@ -14687,6 +16169,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} 이(가) {effect}의 영향을 받음 ({source})',
         advantage: '{emoji} {source} 이(가) {target}{subject} 에 대해 이점을 가짐',
         disadvantage: '{emoji} {source} 이(가) {target}{subject} 에 대해 불이익을 가짐',
+        advantageAny: '{emoji} 공격 대 {target}에 이점이 있습니다{by}',
+        advantageNext: '{emoji} 다음 공격 대 {target}에 이점이 있습니다{by}',
+        disadvantageAny: '{emoji} 공격 대 {target}에는 단점이 있습니다{by}',
+        disadvantageNext: '{emoji} 다음 공격 대 {target}에는 단점이 있습니다{by}',
         noBy: '{emoji} {target} 이(가) {past} ({source})',
         self: '{emoji} {target} 이(가) {past}',
         standard: '{emoji} {target} 이(가) {source} 에 의해 {past}',
@@ -14695,6 +16181,10 @@ const ConditionTrackerMod = (() => {
         custom: '{source} 이(가) {target} 에게 {effect} 효과를 적용함.',
         advantage: '{source} 이(가) {target}{subject} 에 대해 이점을 가짐.',
         disadvantage: '{source} 이(가) {target}{subject} 에 대해 불이익을 가짐.',
+        advantageAny: '{source}은 {target}{reason}에 대한 공격에 이점을 부여합니다.',
+        advantageNext: '{source}은 {target}{reason}에 대한 다음 공격에 이점을 부여합니다.',
+        disadvantageAny: '{source}은 {target}{reason}에 대한 공격에 불이익을 부과합니다.',
+        disadvantageNext: '{source}은 {target}{reason}에 대한 다음 공격에 불이익을 부과합니다.',
         self: '{target} 이(가) {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -14703,6 +16193,14 @@ const ConditionTrackerMod = (() => {
         custom: '{target} 에게 적용된 {effect} 효과가 종료됨.',
         advantage: '{source} 이(가) {target}{subject} 에 대해 더 이상 이점을 가지지 않음.',
         disadvantage: '{source} 이(가) {target}{subject} 에 대해 더 이상 불이익을 가지지 않음.',
+        advantageAny: '{target}에 대한 공격은 더 이상 {reason}에 이점을 주지 않습니다.',
+        advantageNext: '{target}에 대한 다음 공격에는 더 이상 {reason} 이점이 없습니다.',
+        disadvantageAny: '{target}에 대한 공격에는 더 이상 {reason} 불이익이 없습니다.',
+        disadvantageNext: '{target}에 대한 다음 공격에는 더 이상 {reason} 불이익이 없습니다.',
+        advantageUsed: '{target}에 대한 다음 공격의 이점이 사용되었습니다.{reason}.',
+        disadvantageUsed: '{target}에 대한 다음 공격에 대한 불이익이 적용되었습니다.{reason}.',
+        advantageUsedBy: '{source}이(가) {target}{subject}에 대해 유리한 공격을 수행했습니다.',
+        disadvantageUsedBy: '{source}이(가) {target}{subject}에 대해 불리한 공격을 했습니다.',
         noBy: '{target} 이(가) 더 이상 {past} 상태가 아님.',
         self: '{target} 이(가) 더 이상 {past} 상태가 아님.',
         standard: '{target} 이(가) 더 이상 {source} 에 의해 {past} 상태가 아님.',
@@ -14728,6 +16226,32 @@ const ConditionTrackerMod = (() => {
         targetDesc: '상태나 효과를 받을 생명체를 선택하세요.',
         otherText: '기타 상태 텍스트',
         effectDetails: '{condition} 상세 내용',
+        whoHasAdvantage: '누가 유리합니까?',
+        whoHasDisadvantage: '누가 불이익을 받는가?',
+        whoHasDesc:
+          '굴림을 하는 생물을 선택하거나 대상을 공격하는 사람에게 적용되는 경우 모든 공격자를 선택합니다(도움말, 요정의 불, 회피).',
+        anyAttackerBtn: '모든 공격자',
+        grantedByTitle: '누가 부여합니까?',
+        grantedByDesc:
+          '도우미와 같이 이를 부여하거나 부과하는 생물을 선택합니다. 근원-턴 지속시간은 이 생물을 따릅니다.',
+        grantedByOptionalTitle: '부여자(선택 사항)',
+        grantedByOptionalDesc: '그것을 부여하거나 부과한 생물을 선택하거나 없음을 선택하십시오.',
+        againstWhomTitle: '누구를 상대로?',
+        againstWhomDesc: '공격받는 생물을 선택합니다.',
+        sameAsGranterBtn: '동일한 생물(예: Dodge)',
+        usageTitle: '공격 횟수는 얼마나 됩니까?',
+        usageDesc: '다음 공격에 사용할지 아니면 지속되는 동안 모든 공격에 적용할지 선택합니다.',
+        onceBtn: '다음 공격만',
+        everyBtn: '모든 공격',
+        addReasonBtn: '이유 라벨 추가',
+        reasonPrompt: '이유 라벨(예: 도움말)',
+        reasonCurrent: '이유: {reason}',
+      },
+      preset: {
+        help: {
+          label: '돕다',
+          reason: '돕다',
+        },
       },
       col: {
         players: '플레이어',
@@ -14755,6 +16279,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: '제거될 때까지',
         endOfTargetTurn: '대상의 다음 턴 종료 시',
         endOfSourceTurn: '시전자의 다음 턴 종료 시',
+        startOfSourceTurn: '다음 턴에 소스 시작',
         round1: '1 라운드',
         round2: '2 라운드',
         round3: '3 라운드',
@@ -14763,6 +16288,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: '라운드 수',
         untilRemovedDisplay: '제거될 때까지',
         turnsRemaining: '{n} 개의 추적된 턴 종료 남음',
+        untilTurnStart: '{name}의 다음 턴이 시작될 때까지',
+        untilTurnStartUnknown: '소스의 다음 턴이 시작될 때까지',
       },
       btn: {
         openWizard: '위저드 열기',
@@ -14788,6 +16315,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: '지금 매크로 실행',
         macroButtonsEnable: '매크로 버튼 활성화',
         macroButtonsDisable: '매크로 버튼 비활성화',
+        markUsed: '중고로 표시',
       },
       title: {
         menu: '메뉴',
@@ -14841,6 +16369,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: '턴 트래커로 승격',
         editActions: '작업 편집',
         macroActions: '매크로 작업',
+        presets: '사전 설정',
       },
       msg: {
         noActive: '추적 중인 활성 상태가 없습니다.',
@@ -14951,6 +16480,11 @@ const ConditionTrackerMod = (() => {
         macroMissingLastAction: '최근 적용 작업을 찾을 수 없습니다. 먼저 조건을 적용하세요.',
         macroInvalidName: '매크로 이름은 비워둘 수 없습니다.',
         macroMissingRequiredData: '매크로를 생성하는 데 필요한 데이터가 누락되었습니다.',
+        advantageOnlyOption: '--attacker, --once 및 --reason는 장점 및 단점에만 유효합니다.',
+        attackerInvalid: '--attacker은 any 값만 허용합니다.',
+        onceInvalid: '--once은 값이 제공될 때 true 또는 false를 예상합니다.',
+        effectUsed: '그것은 사용되었다',
+        unknownPreset: '알 수 없는 사전 설정입니다. 사용 가능한 사전 설정: {presets}.',
       },
       removal: {
         conditionField: '상태',
@@ -15015,6 +16549,7 @@ const ConditionTrackerMod = (() => {
       apply: {
         turnAppended: '대상이 턴 순서에 없었습니다. 상태 행이 추가되었습니다.',
         turnInserted: '대상 토큰 아래에 상태 행이 삽입되었습니다.',
+        usesField: '용도',
       },
     },
     handout: {
@@ -15091,6 +16626,14 @@ const ConditionTrackerMod = (() => {
             '!상태 추적기 --source 갈라 --target 보스 --condition 엎드리기 --duration 1 라운드',
             '고유한 부분 이름을 사용하여 직접 적용합니다. 여러 토큰이 일치하면 모드는 보다 구체적인 이름이나 토큰 ID를 요청합니다.',
           ],
+          [
+            '!조건 추적기 --preset 도움말',
+            '도움말 동작: 도우미(예: 친숙한 사람)를 선택한 다음 공격받는 생물을 선택합니다. 이에 대한 다음 공격은 사용되거나 도우미의 다음 턴이 시작될 때까지 이점을 갖습니다. 도우미를 미리 선택하려면 토큰 이름이나 ID와 함께 --source을 추가하세요.',
+          ],
+          [
+            '!condition-tracker --source 마법사 --target 오우거 --condition 이점 --attacker 모든 --reason 요정의 불 --duration 10 라운드',
+            '이유가 표시된 단일 대상에 대한 모든 공격자에게 이점이 있습니다.',
+          ],
         ],
       },
       commandsRef: {
@@ -15148,6 +16691,20 @@ const ConditionTrackerMod = (() => {
             '선택된 각 토큰에 대한 분류 진단을 속삭임 - 감지된 유형, 감지 소스 및 이유를 표시합니다.',
           ],
           ['--help', '채팅에 간단한 도움말 카드 표시'],
+          [
+            '--preset 도움말',
+            '도움말 사전 설정 시작: 도우미와 공격받는 생물을 선택합니다(도우미를 미리 선택하려면 --source 추가).',
+          ],
+          [
+            '--attacker 모든',
+            '장점 / 단점만: 대상을 공격하는 사람에게 적용되며, --source은(는) 이를 부여하는 생물이고 행은 대상 아래에 있습니다.',
+          ],
+          [
+            '--once 참|거짓',
+            '장점/단점만: 다음 공격에 의해 소진됩니다. GM은 중고로 표시 버튼을 얻습니다.',
+          ],
+          ['--reason &lt;text&gt;', '장점/단점만: 행에 표시되는 이유 라벨(예: 도움말)'],
+          ['--used &lt;condition-id&gt;', '일회용 효과를 제거하고 사용된 것으로 알립니다.'],
         ],
       },
       standardConditions: {
@@ -15197,6 +16754,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 라운드',
             '고정된 카운트다운; 고정 토큰의 턴 종료 시마다 1씩 감소합니다.',
+          ],
+          [
+            '소스의 다음 턴 시작',
+            '소스 토큰의 다음 턴이 시작되자마자 만료됩니다(도움말, 회피 및 유사한 효과).',
           ],
         ],
       },
@@ -15382,6 +16943,24 @@ const ConditionTrackerMod = (() => {
         colCondition: '상태',
         colMarker: '마커 이름',
         none: '이 게임 시스템에는 기본 마커가 정의되어 있지 않습니다.',
+      },
+      modApi: {
+        heading: 'Mod 제작자용',
+        intro:
+          '다른 Mod(함정, 작업, 카드)는 ConditionTracker 객체를 통해 상태를 추가하고 제거할 수 있습니다. 이들이 추가한 상태는 직접 추가한 상태와 마찬가지로 채팅과 Turn Tracker에 표시됩니다.',
+        colFunction: '함수',
+        colDesc: '기능',
+        rows: [
+          [
+            'apply(spec)',
+            '상태를 추가합니다. spec: sourceId, targetId, condition, 그리고 선택적으로 duration("3 라운드"처럼 메뉴에서 제공하는 모든 지속 시간), other, reference, origin. {ok, id} 또는 {ok: false, error}를 반환합니다.',
+          ],
+          [
+            'remove(which)',
+            '채팅 메시지 없이 상태를 제거합니다. which: 상태 ID, 또는 reference, targetId, condition, origin 중 하나 이상. {ok, removed}를 반환합니다.',
+          ],
+          ['getConditions(tokenId)', '토큰의 상태 또는 모든 상태를 나열합니다.'],
+        ],
       },
       availableLocales: {
         heading: '사용 가능한 번역',
@@ -15591,6 +17170,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} pod wpływem {effect} ({source})',
         advantage: '{emoji} {source} ma ułatwienie przeciwko {target}{subject}',
         disadvantage: '{emoji} {source} ma utrudnienie przeciwko {target}{subject}',
+        advantageAny: '{emoji} Ataki kontra {target} mają przewagę{by}',
+        advantageNext: '{emoji} Następny atak kontra {target} ma przewagę{by}',
+        disadvantageAny: '{emoji} Ataki kontra {target} mają wadę{by}',
+        disadvantageNext: '{emoji} Następny atak kontra {target} ma wadę{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} jest {past}',
         standard: '{emoji} {target} {past} przez {source}',
@@ -15599,6 +17182,12 @@ const ConditionTrackerMod = (() => {
         custom: '{source} nakłada {effect} na {target}.',
         advantage: '{source} ma ułatwienie przeciwko {target}{subject}.',
         disadvantage: '{source} ma utrudnienie przeciwko {target}{subject}.',
+        advantageAny: '{source} zapewnia przewagę w atakach na {target}{reason}.',
+        advantageNext:
+          '{source} zapewnia przewagę przy następnym ataku przeciwko {target}{reason}.',
+        disadvantageAny: '{source} utrudnia ataki na {target}{reason}.',
+        disadvantageNext:
+          '{source} powoduje niekorzystne skutki przy następnym ataku na {target}{reason}.',
         self: '{target} jest {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -15607,6 +17196,15 @@ const ConditionTrackerMod = (() => {
         custom: '{target} nie jest już pod wpływem {effect}.',
         advantage: '{source} nie ma już ułatwienia przeciwko {target}{subject}.',
         disadvantage: '{source} nie ma już utrudnienia przeciwko {target}{subject}.',
+        advantageAny: 'Ataki na {target} nie dają już przewagi{reason}.',
+        advantageNext: 'Następny atak na {target} nie ma już przewagi{reason}.',
+        disadvantageAny: 'Ataki na {target} nie mają już wady{reason}.',
+        disadvantageNext: 'Następny atak na {target} nie ma już wady{reason}.',
+        advantageUsed: 'Przewaga przy następnym ataku na {target} została wykorzystana{reason}.',
+        disadvantageUsed: 'Zastosowano wadę dotyczącą następnego ataku na {target}{reason}.',
+        advantageUsedBy: '{source} przeprowadził atak z przewagą przeciwko {target}{subject}.',
+        disadvantageUsedBy:
+          '{source} przeprowadził atak z niekorzyścią przeciwko {target}{subject}.',
         noBy: '{target} nie jest już {past}.',
         self: '{target} nie jest już {past}.',
         standard: '{target} nie jest już {past} przez {source}.',
@@ -15632,6 +17230,33 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'Wybierz stworzenie, które otrzyma stan lub efekt.',
         otherText: 'Własny tekst stanu',
         effectDetails: 'Szczegóły {condition}',
+        whoHasAdvantage: 'Kto ma przewagę?',
+        whoHasDisadvantage: 'Kto ma wadę?',
+        whoHasDesc:
+          'Wybierz stworzenie wykonujące rzut lub wybierz Dowolnego atakującego, jeśli dotyczy to tego, kto atakuje cel (Pomoc, Faerie Fire, Unik).',
+        anyAttackerBtn: 'Każdy napastnik',
+        grantedByTitle: 'Kto to przyznaje?',
+        grantedByDesc:
+          'Wybierz stworzenie, które je przyznaje lub narzuca, np. pomocnik. Czas trwania tury źródła podąża za tym stworzeniem.',
+        grantedByOptionalTitle: 'Przyznane przez (opcjonalnie)',
+        grantedByOptionalDesc: 'Wybierz stworzenie, które je przyznało lub narzuciło, lub Brak.',
+        againstWhomTitle: 'Przeciwko komu?',
+        againstWhomDesc: 'Wybierz atakowane stworzenie.',
+        sameAsGranterBtn: 'To samo stworzenie (np. Dodge)',
+        usageTitle: 'Ile ataków?',
+        usageDesc:
+          'Wybierz, czy ma zostać zużyty w następnym ataku, czy też ma zastosowanie do każdego trwającego ataku.',
+        onceBtn: 'Dopiero następny atak',
+        everyBtn: 'Każdy atak',
+        addReasonBtn: 'Dodaj etykietę przyczyny',
+        reasonPrompt: 'Etykieta powodu (np. Pomoc)',
+        reasonCurrent: 'Powód: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Pomoc',
+          reason: 'Pomoc',
+        },
       },
       col: {
         players: 'Gracze',
@@ -15659,6 +17284,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'Do usunięcia',
         endOfTargetTurn: 'Koniec następnej tury celu',
         endOfSourceTurn: 'Koniec następnej tury źródła',
+        startOfSourceTurn: 'Początek źródła następnej tury',
         round1: '1 runda',
         round2: '2 rundy',
         round3: '3 rundy',
@@ -15667,6 +17293,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Liczba rund',
         untilRemovedDisplay: 'Do usunięcia',
         turnsRemaining: 'Pozostało {n} koniec (końców) tury',
+        untilTurnStart: 'Do początku następnej tury {name}',
+        untilTurnStartUnknown: 'Do początku następnej tury źródła',
       },
       btn: {
         openWizard: 'Otwórz kreator',
@@ -15692,6 +17320,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Uruchom makro teraz',
         macroButtonsEnable: 'Włącz przyciski makro',
         macroButtonsDisable: 'Wyłącz przyciski makro',
+        markUsed: 'Oznacz jako używane',
       },
       title: {
         menu: 'Menu',
@@ -15745,6 +17374,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Promuj narzędzie do śledzenia skrętów',
         editActions: 'Edytuj akcje',
         macroActions: 'Działania makro',
+        presets: 'Ustawienia wstępne',
       },
       msg: {
         noActive: 'Nie są śledzone żadne aktywne stany.',
@@ -15857,6 +17487,12 @@ const ConditionTrackerMod = (() => {
           'Nie znaleziono ostatniej akcji zastosowania. Najpierw zastosuj warunek.',
         macroInvalidName: 'Nazwa makra nie może być pusta.',
         macroMissingRequiredData: 'Brak danych wymaganych do utworzenia makra.',
+        advantageOnlyOption:
+          '--attacker, --once i --reason obowiązują wyłącznie w przypadku Korzyści i Wad.',
+        attackerInvalid: '--attacker akceptuje tylko wartość any.',
+        onceInvalid: '--once oczekuje prawdy lub fałszu, gdy podana zostanie wartość.',
+        effectUsed: 'był używany',
+        unknownPreset: 'Nieznane ustawienie wstępne. Dostępne ustawienia wstępne: {presets}.',
       },
       removal: {
         conditionField: 'Stan',
@@ -15923,6 +17559,7 @@ const ConditionTrackerMod = (() => {
       apply: {
         turnAppended: 'Cel nie był w kolejności tur; wiersz stanu został dołączony na końcu.',
         turnInserted: 'Wiersz stanu wstawiony poniżej żetonu celu.',
+        usesField: 'Używa',
       },
     },
     handout: {
@@ -15999,6 +17636,14 @@ const ConditionTrackerMod = (() => {
           [
             '!condition-tracker --source gala --target szef --condition Skłonny --duration 1 runda',
             'Zastosuj bezpośrednio, używając unikalnych nazw częściowych; jeśli pasuje wiele tokenów, mod pyta o bardziej szczegółową nazwę lub identyfikator tokena.',
+          ],
+          [
+            '!condition-tracker --preset pomoc',
+            'Akcja pomocy: wybierz pomocnika (na przykład chowańca), a następnie atakuną istotę. Następny atak przeciwko niemu ma przewagę do czasu użycia lub do rozpoczęcia następnej tury pomocnika. Dodaj --source z nazwą tokena lub identyfikatorem, aby wstępnie wybrać pomocnika.',
+          ],
+          [
+            '!condition-tracker --source Czarodziej --target Ogr --condition Przewaga --attacker dowolna --reason Faerie Fire --duration 10 rund',
+            'Przewaga każdego atakującego przeciwko jednemu celowi, oznaczona powodem.',
           ],
         ],
       },
@@ -16078,6 +17723,26 @@ const ConditionTrackerMod = (() => {
             'Szepnij diagnostykę klasyfikacyjną dla każdego wybranego tokena — pokazuje wykryty typ, źródło wykrycia i przyczynę',
           ],
           ['--help', 'Pokaż krótką kartę pomocy na czacie'],
+          [
+            '--preset pomoc',
+            'Uruchom ustawienie Pomocy: wybierz pomocnika i atakowaną istotę (dodaj --source, aby wstępnie wybrać pomocnika)',
+          ],
+          [
+            '--attacker dowolny',
+            'Tylko zaleta/wada: dotyczy każdego, kto atakuje cel, --source jest stworzeniem, które je przyznaje, a rząd znajduje się pod celem',
+          ],
+          [
+            '--once prawda|fałsz',
+            'Tylko zaleta/wada: zużyte przez następny atak; GM otrzymuje przycisk Oznacz jako używane',
+          ],
+          [
+            '--reason &lt;text&gt;',
+            'Tylko zaleta/wada: etykieta powodu pokazana w wierszu (np. Pomoc)',
+          ],
+          [
+            '--used &lt;condition-id&gt;',
+            'Usuń efekt jednorazowego użytku i ogłoś go jako używany',
+          ],
         ],
       },
       standardConditions: {
@@ -16125,6 +17790,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 rund',
             'Stały odliczanie; jedno zmniejszenie na koniec tury żetonu kotwicy',
+          ],
+          [
+            'Początek następnej tury źródła',
+            'Wygasa wraz z rozpoczęciem następnej tury żetonu źródła (pomoc, unik i podobne efekty)',
           ],
         ],
       },
@@ -16336,6 +18005,24 @@ const ConditionTrackerMod = (() => {
         colMarker: 'Nazwa znacznika',
         none: 'Dla tego systemu gry nie zdefiniowano żadnych domyślnych znaczników.',
       },
+      modApi: {
+        heading: 'Dla autorów Modów',
+        intro:
+          'Inne Mody (pułapki, zadania, karty) mogą dodawać i usuwać stany za pomocą obiektu ConditionTracker. Dodane przez nie stany pojawiają się na czacie i w Turn Tracker tak samo jak Twoje.',
+        colFunction: 'Funkcja',
+        colDesc: 'Co robi',
+        rows: [
+          [
+            'apply(spec)',
+            'Dodaje stan. spec: sourceId, targetId, condition oraz opcjonalnie duration (dowolny czas trwania oferowany przez menu, np. "3 rundy"), other, reference i origin. Zwraca {ok, id} lub {ok: false, error}.',
+          ],
+          [
+            'remove(which)',
+            'Usuwa stany bez wiadomości na czacie. which: ID stanu lub dowolne z reference, targetId, condition i origin. Zwraca {ok, removed}.',
+          ],
+          ['getConditions(tokenId)', 'Wyświetla stany na tokenie lub wszystkie stany.'],
+        ],
+      },
       availableLocales: {
         heading: 'Dostępne tłumaczenia',
         intro:
@@ -16544,6 +18231,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} afetado por {effect} ({source})',
         advantage: '{emoji} {source} tem vantagem contra {target}{subject}',
         disadvantage: '{emoji} {source} tem desvantagem contra {target}{subject}',
+        advantageAny: '{emoji} Ataques contra {target} têm vantagem{by}',
+        advantageNext: '{emoji} Próximo ataque contra {target} tem vantagem{by}',
+        disadvantageAny: '{emoji} Os ataques contra {target} têm desvantagem{by}',
+        disadvantageNext: '{emoji} Próximo ataque contra {target} tem desvantagem{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} está {past}',
         standard: '{emoji} {target} {past} por {source}',
@@ -16552,6 +18243,10 @@ const ConditionTrackerMod = (() => {
         custom: '{source} aplica {effect} a {target}.',
         advantage: '{source} tem vantagem contra {target}{subject}.',
         disadvantage: '{source} tem desvantagem contra {target}{subject}.',
+        advantageAny: '{source} concede vantagem nos ataques contra {target}{reason}.',
+        advantageNext: '{source} concede vantagem no próximo ataque contra {target}{reason}.',
+        disadvantageAny: '{source} impõe desvantagem nos ataques contra {target}{reason}.',
+        disadvantageNext: '{source} impõe desvantagem no próximo ataque contra {target}{reason}.',
         self: '{target} está {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -16560,6 +18255,14 @@ const ConditionTrackerMod = (() => {
         custom: '{target} já não está afetado por {effect}.',
         advantage: '{source} já não tem vantagem contra {target}{subject}.',
         disadvantage: '{source} já não tem desvantagem contra {target}{subject}.',
+        advantageAny: 'Os ataques contra {target} já não têm vantagem{reason}.',
+        advantageNext: 'O próximo ataque contra {target} já não tem vantagem{reason}.',
+        disadvantageAny: 'Os ataques contra {target} já não têm desvantagem{reason}.',
+        disadvantageNext: 'O próximo ataque contra {target} já não tem desvantagem{reason}.',
+        advantageUsed: 'A vantagem no ataque seguinte contra {target} foi utilizada{reason}.',
+        disadvantageUsed: 'A desvantagem no ataque seguinte contra {target} foi aplicada{reason}.',
+        advantageUsedBy: '{source} fez o ataque com vantagem contra {target}{subject}.',
+        disadvantageUsedBy: '{source} fez o ataque com desvantagem contra {target}{subject}.',
         noBy: '{target} já não {past}.',
         self: '{target} já não está {past}.',
         standard: '{target} já não está {past} por {source}.',
@@ -16585,6 +18288,33 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'Selecione a criatura que irá receber a condição ou o efeito.',
         otherText: 'Texto de condição personalizado',
         effectDetails: 'Detalhes de {condition}',
+        whoHasAdvantage: 'Quem tem vantagem?',
+        whoHasDisadvantage: 'Quem tem desvantagem?',
+        whoHasDesc:
+          'Selecione a criatura que está a fazer o teste ou escolha Qualquer atacante quando se aplica a quem ataca o alvo (Ajuda, Fogo das Fadas, Esquiva).',
+        anyAttackerBtn: 'Qualquer invasor',
+        grantedByTitle: 'Quem o concede?',
+        grantedByDesc:
+          'Selecione a criatura que concede ou impõe isso, como o ajudante. As durações do turno da fonte seguem esta criatura.',
+        grantedByOptionalTitle: 'Concedido por (opcional)',
+        grantedByOptionalDesc: 'Selecione a criatura que concedeu ou impôs ou Nenhuma.',
+        againstWhomTitle: 'Contra quem?',
+        againstWhomDesc: 'Selecione a criatura que está a ser atacada.',
+        sameAsGranterBtn: 'Mesma criatura (por exemplo, Dodge)',
+        usageTitle: 'Quantos ataques?',
+        usageDesc:
+          'Escolha se será utilizado no próximo ataque ou se será aplicado a todos os ataques enquanto durar.',
+        onceBtn: 'Apenas próximo ataque',
+        everyBtn: 'Cada ataque',
+        addReasonBtn: 'Adicione um rótulo de motivo',
+        reasonPrompt: 'Rótulo do motivo (por exemplo, Ajuda)',
+        reasonCurrent: 'Motivo: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Ajuda',
+          reason: 'Ajuda',
+        },
       },
       col: {
         players: 'Jogadores',
@@ -16612,6 +18342,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'Até ser removido',
         endOfTargetTurn: 'Fim do próximo turno do alvo',
         endOfSourceTurn: 'Fim do próximo turno da origem',
+        startOfSourceTurn: 'Início da fonte no próximo turno',
         round1: '1 ronda',
         round2: '2 rondas',
         round3: '3 rondas',
@@ -16620,6 +18351,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Número de rondas',
         untilRemovedDisplay: 'Até ser removido',
         turnsRemaining: '{n} fim(ns) de turno restante(s)',
+        untilTurnStart: 'Até ao início do próximo turno de {name}',
+        untilTurnStartUnknown: 'Até ao início do próximo turno da fonte',
       },
       btn: {
         openWizard: 'Abrir assistente',
@@ -16645,6 +18378,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Execute a macro agora',
         macroButtonsEnable: 'Ativar botões macro',
         macroButtonsDisable: 'Desativar botões macro',
+        markUsed: 'Marcar como usado',
       },
       title: {
         menu: 'Menu',
@@ -16698,6 +18432,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Promover para Turn Tracker',
         editActions: 'Editar ações',
         macroActions: 'Macroações',
+        presets: 'Predefinições',
       },
       msg: {
         noActive: 'Não há condições activas a ser rastreadas.',
@@ -16816,6 +18551,12 @@ const ConditionTrackerMod = (() => {
           'Nenhuma ação de aplicação recente encontrada. Aplique primeiro uma condição.',
         macroInvalidName: 'O nome da macro não pode ficar vazio.',
         macroMissingRequiredData: 'Faltam dados necessários para criar macro.',
+        advantageOnlyOption:
+          '--attacker, --once e --reason são válidos apenas para Vantagem e Desvantagem.',
+        attackerInvalid: '--attacker apenas aceita o valor any.',
+        onceInvalid: '--once espera verdadeiro ou falso quando um valor é fornecido.',
+        effectUsed: 'foi usado',
+        unknownPreset: 'Predefinição desconhecida. Predefinições disponíveis: {presets}.',
       },
       removal: {
         conditionField: 'Condição',
@@ -16883,6 +18624,7 @@ const ConditionTrackerMod = (() => {
         turnAppended:
           'O alvo não estava na ordem de iniciativa; a linha de condição foi adicionada no fim.',
         turnInserted: 'Linha de condição inserida abaixo da ficha alvo.',
+        usesField: 'Usos',
       },
     },
     handout: {
@@ -16959,6 +18701,14 @@ const ConditionTrackerMod = (() => {
           [
             '!condition-tracker --source gala --target chefe --condition Pronado --duration 1 ronda',
             'Aplicação direta utilizando nomes parciais únicos; se vários tokens corresponderem, o mod irá solicitar um nome ou ID de token mais específico.',
+          ],
+          [
+            '!condition-tracker --preset ajuda',
+            'Acção de ajuda: escolhe o ajudante (por exemplo, um familiar) e depois a criatura que está a ser atacada. O próximo ataque contra ele tem vantagem até ser utilizado ou até começar o próximo turno do ajudante. Adicione --source com um nome de token ou ID para pré-selecionar o auxiliar.',
+          ],
+          [
+            '!condition-tracker --source Mago --target Ogre --condition Vantagem --attacker qualquer --reason Fogo das Fadas --duration 10 rondas',
+            'Vantagem para cada atacante contra um alvo, rotulado com o motivo.',
           ],
         ],
       },
@@ -17038,6 +18788,26 @@ const ConditionTrackerMod = (() => {
             'Sussurre um diagnóstico de classificação para cada token selecionado — mostra o tipo detetado, a fonte de deteção e o motivo',
           ],
           ['--help', 'Mostrar um breve cartão de ajuda no chat'],
+          [
+            '--preset ajuda',
+            'Inicie a predefinição de Ajuda: escolha o ajudante e a criatura que está a ser atacada (adicione --source para pré-selecionar o ajudante)',
+          ],
+          [
+            '--attacker qualquer',
+            'Vantagem/Desvantagem apenas: aplica-se a quem ataca o alvo, --source é a criatura que o concede e a linha fica abaixo do alvo',
+          ],
+          [
+            '--once verdadeiro|falso',
+            'Apenas Vantagem/Desvantagem: esgotado no próximo ataque; o GM recebe um botão Marcar como Usado',
+          ],
+          [
+            '--reason &lt;text&gt;',
+            'Apenas Vantagem/Desvantagem: etiqueta do motivo apresentada na linha (por exemplo, Ajuda)',
+          ],
+          [
+            '--used &lt;condition-id&gt;',
+            'Remova um efeito de utilização única e anuncie-o como utilizado',
+          ],
         ],
       },
       standardConditions: {
@@ -17091,6 +18861,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 rondas',
             'Contagem decrescente fixa; um decréscimo por fim de turno da ficha âncora',
+          ],
+          [
+            'Início do próximo turno da fonte',
+            'Expira assim que o próximo turno da ficha fonte começar (Ajuda, Esquiva e efeitos semelhantes)',
           ],
         ],
       },
@@ -17305,6 +19079,24 @@ const ConditionTrackerMod = (() => {
         colMarker: 'Nome do marcador',
         none: 'Não está definido nenhum marcador padrão para este sistema de jogo.',
       },
+      modApi: {
+        heading: 'Para autores de Mods',
+        intro:
+          'Outros Mods (armadilhas, tarefas, cartas) podem adicionar e remover condições através do objeto ConditionTracker. As condições que adicionam aparecem no chat e no Turn Tracker tal como as suas.',
+        colFunction: 'Função',
+        colDesc: 'O que faz',
+        rows: [
+          [
+            'apply(spec)',
+            'Adiciona uma condição. spec: sourceId, targetId, condition e, opcionalmente, duration (qualquer duração oferecida pelo menu, como "3 rondas"), other, reference e origin. Devolve {ok, id} ou {ok: false, error}.',
+          ],
+          [
+            'remove(which)',
+            'Remove condições sem mensagem no chat. which: um ID de condição, ou qualquer um de reference, targetId, condition e origin. Devolve {ok, removed}.',
+          ],
+          ['getConditions(tokenId)', 'Lista as condições num token, ou todas as condições.'],
+        ],
+      },
       availableLocales: {
         heading: 'Traduções disponíveis',
         intro:
@@ -17513,6 +19305,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} afetado por {effect} ({source})',
         advantage: '{emoji} {source} tem vantagem contra {target}{subject}',
         disadvantage: '{emoji} {source} tem desvantagem contra {target}{subject}',
+        advantageAny: '{emoji} Ataques contra {target} têm vantagem{by}',
+        advantageNext: '{emoji} Próximo ataque contra {target} tem vantagem{by}',
+        disadvantageAny: '{emoji} Ataques contra {target} têm desvantagem{by}',
+        disadvantageNext: '{emoji} Próximo ataque contra {target} tem desvantagem{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} está {past}',
         standard: '{emoji} {target} {past} por {source}',
@@ -17521,6 +19317,10 @@ const ConditionTrackerMod = (() => {
         custom: '{source} aplica {effect} em {target}.',
         advantage: '{source} tem vantagem contra {target}{subject}.',
         disadvantage: '{source} tem desvantagem contra {target}{subject}.',
+        advantageAny: '{source} concede vantagem em ataques contra {target}{reason}.',
+        advantageNext: '{source} concede vantagem no próximo ataque contra {target}{reason}.',
+        disadvantageAny: '{source} impõe desvantagem em ataques contra {target}{reason}.',
+        disadvantageNext: '{source} impõe desvantagem no próximo ataque contra {target}{reason}.',
         self: '{target} está {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -17529,6 +19329,14 @@ const ConditionTrackerMod = (() => {
         custom: '{target} não está mais afetado por {effect}.',
         advantage: '{source} não tem mais vantagem contra {target}{subject}.',
         disadvantage: '{source} não tem mais desvantagem contra {target}{subject}.',
+        advantageAny: 'Ataques contra {target} não têm mais vantagem{reason}.',
+        advantageNext: 'O próximo ataque contra {target} não tem mais vantagem{reason}.',
+        disadvantageAny: 'Ataques contra {target} não têm mais desvantagem{reason}.',
+        disadvantageNext: 'O próximo ataque contra {target} não tem mais desvantagem{reason}.',
+        advantageUsed: 'A vantagem no próximo ataque contra {target} foi utilizada{reason}.',
+        disadvantageUsed: 'A desvantagem no próximo ataque contra {target} foi aplicada{reason}.',
+        advantageUsedBy: '{source} fez o ataque com vantagem contra {target}{subject}.',
+        disadvantageUsedBy: '{source} fez o ataque com desvantagem contra {target}{subject}.',
         noBy: '{target} não está mais {past}.',
         self: '{target} não está mais {past}.',
         standard: '{target} não está mais {past} por {source}.',
@@ -17554,6 +19362,33 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'Selecione a criatura que receberá a condição ou efeito.',
         otherText: 'Texto de condição personalizada',
         effectDetails: 'Detalhes de {condition}',
+        whoHasAdvantage: 'Quem tem vantagem?',
+        whoHasDisadvantage: 'Quem tem desvantagem?',
+        whoHasDesc:
+          'Selecione a criatura que está fazendo a rolagem ou escolha Qualquer atacante quando se aplicar a quem ataca o alvo (Ajuda, Fogo das Fadas, Esquiva).',
+        anyAttackerBtn: 'Qualquer invasor',
+        grantedByTitle: 'Quem o concede?',
+        grantedByDesc:
+          'Selecione a criatura que concede ou impõe isso, como o ajudante. As durações do turno da fonte seguem esta criatura.',
+        grantedByOptionalTitle: 'Concedido por (opcional)',
+        grantedByOptionalDesc: 'Selecione a criatura que concedeu ou impôs ou Nenhuma.',
+        againstWhomTitle: 'Contra quem?',
+        againstWhomDesc: 'Selecione a criatura que está sendo atacada.',
+        sameAsGranterBtn: 'Mesma criatura (por exemplo, Dodge)',
+        usageTitle: 'Quantos ataques?',
+        usageDesc:
+          'Escolha se ele será usado no próximo ataque ou se será aplicado a todos os ataques enquanto durar.',
+        onceBtn: 'Apenas próximo ataque',
+        everyBtn: 'Cada ataque',
+        addReasonBtn: 'Adicione um rótulo de motivo',
+        reasonPrompt: 'Rótulo do motivo (por exemplo, Ajuda)',
+        reasonCurrent: 'Motivo: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Ajuda',
+          reason: 'Ajuda',
+        },
       },
       col: {
         players: 'Jogadores',
@@ -17581,6 +19416,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'Até ser removido',
         endOfTargetTurn: 'Fim do próximo turno do alvo',
         endOfSourceTurn: 'Fim do próximo turno da origem',
+        startOfSourceTurn: 'Início da fonte no próximo turno',
         round1: '1 rodada',
         round2: '2 rodadas',
         round3: '3 rodadas',
@@ -17589,6 +19425,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Número de rodadas',
         untilRemovedDisplay: 'Até ser removido',
         turnsRemaining: '{n} fim(ns) de turno restante(s)',
+        untilTurnStart: 'Até o início do próximo turno de {name}',
+        untilTurnStartUnknown: 'Até o início do próximo turno da fonte',
       },
       btn: {
         openWizard: 'Abrir assistente',
@@ -17614,6 +19452,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Execute a macro agora',
         macroButtonsEnable: 'Habilitar botões macro',
         macroButtonsDisable: 'Desativar botões macro',
+        markUsed: 'Marcar como usado',
       },
       title: {
         menu: 'Menu',
@@ -17667,6 +19506,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Promover para Turn Tracker',
         editActions: 'Editar ações',
         macroActions: 'Macroações',
+        presets: 'Predefinições',
       },
       msg: {
         noActive: 'Nenhuma condição ativa está sendo rastreada.',
@@ -17782,6 +19622,12 @@ const ConditionTrackerMod = (() => {
           'Nenhuma ação de aplicação recente encontrada. Aplique uma condição primeiro.',
         macroInvalidName: 'O nome da macro não pode ficar vazio.',
         macroMissingRequiredData: 'Faltam dados necessários para criar macro.',
+        advantageOnlyOption:
+          '--attacker, --once e --reason são válidos apenas para Vantagem e Desvantagem.',
+        attackerInvalid: '--attacker aceita apenas o valor any.',
+        onceInvalid: '--once espera verdadeiro ou falso quando um valor é fornecido.',
+        effectUsed: 'foi usado',
+        unknownPreset: 'Predefinição desconhecida. Predefinições disponíveis: {presets}.',
       },
       removal: {
         conditionField: 'Condição',
@@ -17849,6 +19695,7 @@ const ConditionTrackerMod = (() => {
         turnAppended:
           'O alvo não estava na ordem de iniciativa; a linha de condição foi adicionada.',
         turnInserted: 'Linha de condição inserida abaixo da ficha alvo.',
+        usesField: 'Usos',
       },
     },
     handout: {
@@ -17926,6 +19773,14 @@ const ConditionTrackerMod = (() => {
             '!condition-tracker --source gala --target chefe --condition Pronado --duration 1 rodada',
             'Aplicação direta usando nomes parciais exclusivos; se vários tokens corresponderem, o mod solicitará um nome ou ID de token mais específico.',
           ],
+          [
+            '!condition-tracker --preset ajuda',
+            'Ação de ajuda: escolha o ajudante (por exemplo, um familiar) e depois a criatura que está sendo atacada. O próximo ataque contra ele tem vantagem até ser usado ou até o próximo turno do ajudante começar. Adicione --source com um nome de token ou ID para pré-selecionar o auxiliar.',
+          ],
+          [
+            '!condition-tracker --source Mago --target Ogro --condition Vantagem --attacker qualquer --reason Fogo das Fadas --duration 10 rodadas',
+            'Vantagem para cada atacante contra um alvo, rotulado com o motivo.',
+          ],
         ],
       },
       commandsRef: {
@@ -17995,6 +19850,23 @@ const ConditionTrackerMod = (() => {
             'Sussurre um diagnóstico de classificação para cada token selecionado — mostra o tipo detectado, a fonte de detecção e o motivo',
           ],
           ['--help', 'Mostrar um breve cartão de ajuda no chat'],
+          [
+            '--preset ajuda',
+            'Inicie a predefinição de Ajuda: escolha o ajudante e a criatura que está sendo atacada (adicione --source para pré-selecionar o ajudante)',
+          ],
+          [
+            '--attacker qualquer',
+            'Vantagem/Desvantagem apenas: aplica-se a quem ataca o alvo, --source é a criatura que o concede e a linha fica abaixo do alvo',
+          ],
+          [
+            '--once verdadeiro|falso',
+            'Somente Vantagem/Desvantagem: esgotado no próximo ataque; o GM recebe um botão Marcar como Usado',
+          ],
+          [
+            '--reason &lt;text&gt;',
+            'Somente Vantagem/Desvantagem: rótulo do motivo mostrado na linha (por exemplo, Ajuda)',
+          ],
+          ['--used &lt;condition-id&gt;', 'Remova um efeito de uso único e anuncie-o como usado'],
         ],
       },
       standardConditions: {
@@ -18042,6 +19914,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 rodadas',
             'Contagem regressiva fixa; um decremento por cada fim de turno da âncora',
+          ],
+          [
+            'Início do próximo turno da fonte',
+            'Expira assim que o próximo turno da ficha fonte começar (Ajuda, Esquiva e efeitos semelhantes)',
           ],
         ],
       },
@@ -18256,6 +20132,24 @@ const ConditionTrackerMod = (() => {
         colMarker: 'Nome do marcador',
         none: 'Nenhum marcador padrão está definido para este sistema de jogo.',
       },
+      modApi: {
+        heading: 'Para autores de Mods',
+        intro:
+          'Outros Mods (armadilhas, tarefas, cartas) podem adicionar e remover condições pelo objeto ConditionTracker. As condições que eles adicionam aparecem no chat e no Turn Tracker assim como as suas.',
+        colFunction: 'Função',
+        colDesc: 'O que faz',
+        rows: [
+          [
+            'apply(spec)',
+            'Adiciona uma condição. spec: sourceId, targetId, condition e, opcionalmente, duration (qualquer duração oferecida pelo menu, como "3 rodadas"), other, reference e origin. Retorna {ok, id} ou {ok: false, error}.',
+          ],
+          [
+            'remove(which)',
+            'Remove condições sem mensagem no chat. which: um ID de condição, ou qualquer um de reference, targetId, condition e origin. Retorna {ok, removed}.',
+          ],
+          ['getConditions(tokenId)', 'Lista as condições em um token, ou todas as condições.'],
+        ],
+      },
       availableLocales: {
         heading: 'Traduções disponíveis',
         intro:
@@ -18464,6 +20358,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} под воздействием {effect} ({source})',
         advantage: '{emoji} {source} имеет преимущество против {target}{subject}',
         disadvantage: '{emoji} {source} имеет помеху против {target}{subject}',
+        advantageAny: '{emoji} Атаки против {target} имеют преимущество {by}',
+        advantageNext: '{emoji} Следующая атака против {target} имеет преимущество {by}',
+        disadvantageAny: '{emoji} Атаки против {target} имеют недостаток {by}',
+        disadvantageNext: '{emoji} Следующая атака против {target} имеет недостаток {by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} {past}',
         standard: '{emoji} {target} {past} от {source}',
@@ -18472,6 +20370,10 @@ const ConditionTrackerMod = (() => {
         custom: '{source} накладывает {effect} на {target}.',
         advantage: '{source} имеет преимущество против {target}{subject}.',
         disadvantage: '{source} имеет помеху против {target}{subject}.',
+        advantageAny: '{source} дает преимущество при атаке против {target}{reason}.',
+        advantageNext: '{source} дает преимущество при следующей атаке против {target}{reason}.',
+        disadvantageAny: '{source} накладывает ограничения на атаки на {target}{reason}.',
+        disadvantageNext: '{source} создает помеху при следующей атаке на {target}{reason}.',
         self: '{target} {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -18480,6 +20382,15 @@ const ConditionTrackerMod = (() => {
         custom: '{target} больше не находится под воздействием {effect}.',
         advantage: '{source} больше не имеет преимущества против {target}{subject}.',
         disadvantage: '{source} больше не имеет помехи против {target}{subject}.',
+        advantageAny: 'Атаки на {target} больше не имеют преимущества {reason}.',
+        advantageNext: 'Следующая атака на {target} больше не имеет преимущества {reason}.',
+        disadvantageAny: 'Атаки на {target} больше не имеют недостатка {reason}.',
+        disadvantageNext: 'Следующая атака на {target} больше не имеет недостатка {reason}.',
+        advantageUsed:
+          'Преимущество при следующей атаке против {target} было использовано{reason}.',
+        disadvantageUsed: 'Было применено преимущество при следующей атаке на {target} {reason}.',
+        advantageUsedBy: '{source} провел атаку с преимуществом против {target}{subject}.',
+        disadvantageUsedBy: '{source} совершил атаку с преимуществом против {target}{subject}.',
         noBy: '{target} больше не {past}.',
         self: '{target} больше не {past}.',
         standard: '{target} больше не {past} от {source}.',
@@ -18505,6 +20416,33 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'Выберите существо, которое получит состояние или эффект.',
         otherText: 'Произвольный текст состояния',
         effectDetails: 'Подробности {condition}',
+        whoHasAdvantage: 'У кого есть преимущество?',
+        whoHasDisadvantage: 'У кого есть недостатки?',
+        whoHasDesc:
+          'Выберите существо, делающее бросок, или выберите «Любой атакующий», если это применимо к тому, кто атакует цель («Помощь», «Фейри-огонь», «Уклонение»).',
+        anyAttackerBtn: 'Любой злоумышленник',
+        grantedByTitle: 'Кто это дает?',
+        grantedByDesc:
+          'Выберите существо, предоставляющее или налагающее его, например, помощника. Продолжительность исходного хода следует за этим существом.',
+        grantedByOptionalTitle: 'Предоставлено (необязательно)',
+        grantedByOptionalDesc: 'Выберите существо, которое предоставило или наложило его, или Нет.',
+        againstWhomTitle: 'Против кого?',
+        againstWhomDesc: 'Выберите существо, на которое нападают.',
+        sameAsGranterBtn: 'То же существо (например, Додж)',
+        usageTitle: 'Сколько атак?',
+        usageDesc:
+          'Выберите, будет ли оно использовано при следующей атаке или будет применяться к каждой атаке, пока она длится.',
+        onceBtn: 'Только следующая атака',
+        everyBtn: 'Каждая атака',
+        addReasonBtn: 'Добавить метку причины',
+        reasonPrompt: 'Метка причины (например, «Справка»)',
+        reasonCurrent: 'Причина: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Помощь',
+          reason: 'Помощь',
+        },
       },
       col: {
         players: 'Игроки',
@@ -18532,6 +20470,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'До удаления',
         endOfTargetTurn: 'Конец следующего хода цели',
         endOfSourceTurn: 'Конец следующего хода источника',
+        startOfSourceTurn: 'Начало источника на следующем ходу',
         round1: '1 раунд',
         round2: '2 раунда',
         round3: '3 раунда',
@@ -18540,6 +20479,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Количество раундов',
         untilRemovedDisplay: 'До удаления',
         turnsRemaining: 'Осталось {n} конец (концов) хода',
+        untilTurnStart: 'До начала следующего хода {name}.',
+        untilTurnStartUnknown: 'До начала следующего хода источника',
       },
       btn: {
         openWizard: 'Открыть мастер',
@@ -18565,6 +20506,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Запустить макрос сейчас',
         macroButtonsEnable: 'Включить кнопки макросов',
         macroButtonsDisable: 'Отключить кнопки макросов',
+        markUsed: 'Отметить как использованный',
       },
       title: {
         menu: 'Меню',
@@ -18618,6 +20560,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Продвижение на Turn Tracker',
         editActions: 'Редактировать действия',
         macroActions: 'Макродействия',
+        presets: 'Пресеты',
       },
       msg: {
         noActive: 'Активных состояний не отслеживается.',
@@ -18730,6 +20673,12 @@ const ConditionTrackerMod = (() => {
           'Недавних действий по применению не найдено. Сначала примените условие.',
         macroInvalidName: 'Имя макроса не может быть пустым.',
         macroMissingRequiredData: 'Отсутствуют необходимые данные для создания макроса.',
+        advantageOnlyOption:
+          '--attacker, --once и --reason действительны только для преимуществ и недостатков.',
+        attackerInvalid: '--attacker принимает только значение «любой».',
+        onceInvalid: '--once ожидает true или false при предоставлении значения.',
+        effectUsed: 'оно было использовано',
+        unknownPreset: 'Неизвестная предустановка. Доступные пресеты: {presets}.',
       },
       removal: {
         conditionField: 'Состояние',
@@ -18797,6 +20746,7 @@ const ConditionTrackerMod = (() => {
       apply: {
         turnAppended: 'Цель не была в порядке ходов; строка состояния добавлена в конец.',
         turnInserted: 'Строка состояния вставлена ниже жетона цели.',
+        usesField: 'Использование',
       },
     },
     handout: {
@@ -18872,6 +20822,14 @@ const ConditionTrackerMod = (() => {
           [
             '!condition-tracker --source торжественный --target босс --condition Склон --duration 1 раунд',
             'Прямое применение с использованием уникальных частичных имен; если совпадают несколько токенов, мод запрашивает более конкретное имя или идентификатор токена.',
+          ],
+          [
+            '!condition-tracker --preset справка',
+            'Действие помощи: выберите помощника (например, фамильяра), затем атакуемое существо. Следующая атака по нему имеет преимущество до тех пор, пока не будет использована или пока не начнется следующий ход помощника. Добавьте --source с именем или идентификатором токена, чтобы предварительно выбрать помощника.',
+          ],
+          [
+            '!condition-tracker --source Волшебник --target Огр --condition Преимущество --attacker любой --reason Феерический огонь --duration 10 раундов',
+            'Преимущество каждого атакующего против одной цели с указанием причины.',
           ],
         ],
       },
@@ -18960,6 +20918,26 @@ const ConditionTrackerMod = (() => {
             'Шепот диагностики классификации для каждого выбранного токена — показывает обнаруженный тип, источник обнаружения и причину.',
           ],
           ['--help', 'Показать краткую карточку помощи в чате'],
+          [
+            '--preset помощь',
+            'Запустите предустановку справки: выберите помощника и атакуемое существо (добавьте --source, чтобы предварительно выбрать помощника)',
+          ],
+          [
+            '--attacker любой',
+            'Только преимущество/недостаток: оно применяется к тому, кто атакует цель, --source — это существо, предоставляющее его, а ряд находится под целью',
+          ],
+          [
+            '--once правда|ложь',
+            'Только преимущество/недостаток: израсходовано следующей атакой; ГМ получает кнопку «Отметить как использованный»',
+          ],
+          [
+            '--reason &lt;text&gt;',
+            'Только преимущество/недостаток: метка причины отображается в строке (например, «Справка»).',
+          ],
+          [
+            '--used &lt;condition-id&gt;',
+            'Удалить одноразовый эффект и объявить его использованным',
+          ],
         ],
       },
       standardConditions: {
@@ -19010,6 +20988,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 раундов',
             'Фиксированный обратный отсчёт; одно уменьшение за конец хода опорного жетона',
+          ],
+          [
+            'Начало следующего хода источника',
+            'Срок действия истекает, как только начинается следующий ход исходного жетона (Помощь, Уклонение и подобные эффекты).',
           ],
         ],
       },
@@ -19228,6 +21210,24 @@ const ConditionTrackerMod = (() => {
         colMarker: 'Имя маркера',
         none: 'Для этой игровой системы не определены маркеры по умолчанию.',
       },
+      modApi: {
+        heading: 'Для авторов модов',
+        intro:
+          'Другие моды (ловушки, задачи, карты) могут добавлять и снимать состояния через объект ConditionTracker. Добавленные ими состояния появляются в чате и в Turn Tracker так же, как ваши.',
+        colFunction: 'Функция',
+        colDesc: 'Что делает',
+        rows: [
+          [
+            'apply(spec)',
+            'Добавляет состояние. spec: sourceId, targetId, condition и, по желанию, duration (любая длительность из меню, например "3 раунда"), other, reference и origin. Возвращает {ok, id} или {ok: false, error}.',
+          ],
+          [
+            'remove(which)',
+            'Снимает состояния без сообщения в чате. which: ID состояния или любые из reference, targetId, condition и origin. Возвращает {ok, removed}.',
+          ],
+          ['getConditions(tokenId)', 'Перечисляет состояния на токене или все состояния.'],
+        ],
+      },
       availableLocales: {
         heading: 'Доступные переводы',
         intro:
@@ -19436,6 +21436,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} afectado por {effect} ({source})',
         advantage: '{emoji} {source} tiene ventaja contra {target}{subject}',
         disadvantage: '{emoji} {source} tiene desventaja contra {target}{subject}',
+        advantageAny: '{emoji} Los ataques vs {target} tienen ventaja{by}',
+        advantageNext: '{emoji} El próximo ataque vs {target} tiene ventaja{by}',
+        disadvantageAny: '{emoji} Los ataques vs {target} tienen desventaja{by}',
+        disadvantageNext: '{emoji} El próximo ataque vs {target} tiene desventaja{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} es {past}',
         standard: '{emoji} {target} {past} por {source}',
@@ -19444,6 +21448,11 @@ const ConditionTrackerMod = (() => {
         custom: '{source} aplica {effect} a {target}.',
         advantage: '{source} tiene ventaja contra {target}{subject}.',
         disadvantage: '{source} tiene desventaja contra {target}{subject}.',
+        advantageAny: '{source} otorga ventaja en ataques contra {target}{reason}.',
+        advantageNext: '{source} otorga ventaja en el próximo ataque contra {target}{reason}.',
+        disadvantageAny: '{source} impone desventaja en los ataques contra {target}{reason}.',
+        disadvantageNext:
+          '{source} impone desventaja en el próximo ataque contra {target}{reason}.',
         self: '{target} es {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -19452,6 +21461,16 @@ const ConditionTrackerMod = (() => {
         custom: '{target} ya no está afectado por {effect}.',
         advantage: '{source} ya no tiene ventaja contra {target}{subject}.',
         disadvantage: '{source} ya no tiene desventaja contra {target}{subject}.',
+        advantageAny: 'Los ataques contra {target} ya no tienen ventaja{reason}.',
+        advantageNext: 'El próximo ataque contra {target} ya no tiene ventaja{reason}.',
+        disadvantageAny: 'Los ataques contra {target} ya no tienen desventaja{reason}.',
+        disadvantageNext: 'El próximo ataque contra {target} ya no tiene desventaja{reason}.',
+        advantageUsed: 'Se ha utilizado la ventaja en el próximo ataque contra {target}{reason}.',
+        disadvantageUsed:
+          'Se ha aplicado la desventaja en el próximo ataque contra {target}{reason}.',
+        advantageUsedBy: '{source} ha realizado el ataque con ventaja contra {target}{subject}.',
+        disadvantageUsedBy:
+          '{source} ha realizado el ataque con desventaja contra {target}{subject}.',
         noBy: '{target} ya no está {past}.',
         self: '{target} ya no es {past}.',
         standard: '{target} ya no está {past} por {source}.',
@@ -19477,6 +21496,33 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'Selecciona la criatura que recibirá la condición o efecto.',
         otherText: 'Texto de condición personalizada',
         effectDetails: 'Detalles de {condition}',
+        whoHasAdvantage: '¿Quién tiene ventaja?',
+        whoHasDisadvantage: '¿Quién tiene desventaja?',
+        whoHasDesc:
+          'Selecciona la criatura que realiza la tirada o elige Cualquier atacante cuando se aplica a quien ataca al objetivo (Ayuda, Fuego de hadas, Esquivar).',
+        anyAttackerBtn: 'cualquier atacante',
+        grantedByTitle: '¿Quién lo concede?',
+        grantedByDesc:
+          'Selecciona la criatura que lo otorga o lo impone, como por ejemplo el ayudante. Las duraciones del turno fuente siguen a esta criatura.',
+        grantedByOptionalTitle: 'Otorgado por (opcional)',
+        grantedByOptionalDesc: 'Selecciona la criatura que lo concedió o impuso, o Ninguna.',
+        againstWhomTitle: '¿Contra quién?',
+        againstWhomDesc: 'Selecciona la criatura que está siendo atacada.',
+        sameAsGranterBtn: 'La misma criatura (por ejemplo, esquivar)',
+        usageTitle: '¿Cuántos ataques?',
+        usageDesc:
+          'Elige si se agota en el siguiente ataque o se aplica a cada ataque mientras dure.',
+        onceBtn: 'Sólo el próximo ataque',
+        everyBtn: 'Cada ataque',
+        addReasonBtn: 'Agregar una etiqueta de motivo',
+        reasonPrompt: 'Etiqueta de motivo (por ejemplo, Ayuda)',
+        reasonCurrent: 'Motivo: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Ayuda',
+          reason: 'Ayuda',
+        },
       },
       col: {
         players: 'Jugadores',
@@ -19504,6 +21550,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'Hasta retirar',
         endOfTargetTurn: 'Fin del próximo turno del objetivo',
         endOfSourceTurn: 'Fin del próximo turno de la fuente',
+        startOfSourceTurn: 'Inicio de la fuente siguiente turno',
         round1: '1 ronda',
         round2: '2 rondas',
         round3: '3 rondas',
@@ -19512,6 +21559,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Número de rondas',
         untilRemovedDisplay: 'Hasta retirar',
         turnsRemaining: '{n} fin(es) de turno restante(s)',
+        untilTurnStart: 'Hasta el inicio del próximo turno de {name}',
+        untilTurnStartUnknown: 'Hasta el inicio del próximo turno de la fuente.',
       },
       btn: {
         openWizard: 'Abrir asistente',
@@ -19537,6 +21586,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Ejecutar macro ahora',
         macroButtonsEnable: 'Habilitar botones de macro',
         macroButtonsDisable: 'Deshabilitar botones de macros',
+        markUsed: 'Marcar como usado',
       },
       title: {
         menu: 'Menú',
@@ -19590,6 +21640,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Promocionar a Turn Tracker',
         editActions: 'Editar acciones',
         macroActions: 'Acciones macro',
+        presets: 'Preajustes',
       },
       msg: {
         noActive: 'No se están rastreando condiciones activas.',
@@ -19707,6 +21758,12 @@ const ConditionTrackerMod = (() => {
           'No se encontró ninguna acción de aplicación reciente. Aplique una condición primero.',
         macroInvalidName: 'El nombre de la macro no puede estar vacío.',
         macroMissingRequiredData: 'Faltan datos necesarios para crear la macro.',
+        advantageOnlyOption:
+          '--attacker, --once y --reason solo son válidos para Ventajas y Desventajas.',
+        attackerInvalid: '--attacker solo acepta el valor any.',
+        onceInvalid: '--once espera verdadero o falso cuando se proporciona un valor.',
+        effectUsed: 'fue usado',
+        unknownPreset: 'Preajuste desconocido. Preajustes disponibles: {presets}.',
       },
       removal: {
         conditionField: 'Condición',
@@ -19776,6 +21833,7 @@ const ConditionTrackerMod = (() => {
         turnAppended:
           'El objetivo no estaba en el orden de iniciativa; se agregó la fila de condición.',
         turnInserted: 'Fila de condición insertada debajo de la ficha objetivo.',
+        usesField: 'Usos',
       },
     },
     handout: {
@@ -19853,6 +21911,14 @@ const ConditionTrackerMod = (() => {
             '!condition-tracker --source gala --target jefe --condition boca abajo --duration 1 ronda',
             'Aplicación directa utilizando nombres parciales únicos; Si varios tokens coinciden, el mod solicita un nombre o identificación de token más específico.',
           ],
+          [
+            '!condition-tracker --preset ayuda',
+            'Acción de ayuda: elige al ayudante (por ejemplo, un familiar) y luego a la criatura que está siendo atacada. El siguiente ataque contra él tiene ventaja hasta que se utilice o hasta que comience el siguiente turno del ayudante. Agregue --source con un nombre de token o una identificación para preseleccionar el ayudante.',
+          ],
+          [
+            '!condition-tracker --source Mago --target Ogro --condition Ventaja --attacker cualquiera --reason Fuego de hadas --duration 10 rondas',
+            'Ventaja para cada atacante contra un objetivo, etiquetada con el motivo.',
+          ],
         ],
       },
       commandsRef: {
@@ -19922,6 +21988,26 @@ const ConditionTrackerMod = (() => {
             'Susurre un diagnóstico de clasificación para cada token seleccionado: muestra el tipo detectado, la fuente de detección y el motivo.',
           ],
           ['--help', 'Mostrar una breve tarjeta de ayuda en el chat'],
+          [
+            '--preset ayuda',
+            'Inicie el ajuste preestablecido de Ayuda: elija el ayudante y la criatura que está siendo atacada (agregue --source para preseleccionar el ayudante)',
+          ],
+          [
+            '--attacker cualquiera',
+            'Solo ventaja/desventaja: se aplica a quien ataca al objetivo, --source es la criatura que lo otorga y la fila se encuentra debajo del objetivo.',
+          ],
+          [
+            '--once verdadero|falso',
+            'Sólo ventaja/desventaja: agotado para el siguiente ataque; el GM obtiene un botón Marcar como usado',
+          ],
+          [
+            '--reason &lt;text&gt;',
+            'Solo ventaja/desventaja: etiqueta de motivo que se muestra en la fila (por ejemplo, Ayuda)',
+          ],
+          [
+            '--used &lt;condition-id&gt;',
+            'Eliminar un efecto de un solo uso y anunciarlo como usado',
+          ],
         ],
       },
       standardConditions: {
@@ -19969,6 +22055,10 @@ const ConditionTrackerMod = (() => {
           [
             '1 / 2 / 3 / 10 rondas',
             'Cuenta regresiva fija; un decremento por cada fin de turno del ancla',
+          ],
+          [
+            'Inicio del siguiente turno de la fuente',
+            'Expira tan pronto como comienza el siguiente turno de la ficha de origen (Ayuda, Esquiva y efectos similares)',
           ],
         ],
       },
@@ -20196,6 +22286,27 @@ const ConditionTrackerMod = (() => {
         colMarker: 'Nombre del marcador',
         none: 'No hay marcadores predeterminados definidos para este sistema de juego.',
       },
+      modApi: {
+        heading: 'Para autores de Mods',
+        intro:
+          'Otros Mods (trampas, tareas, cartas) pueden añadir y quitar condiciones a través del objeto ConditionTracker. Las condiciones que añaden aparecen en el chat y en el Turn Tracker igual que las tuyas.',
+        colFunction: 'Función',
+        colDesc: 'Qué hace',
+        rows: [
+          [
+            'apply(spec)',
+            'Añade una condición. spec: sourceId, targetId, condition y, opcionalmente, duration (cualquier duración que ofrezca el menú, como "3 rondas"), other, reference y origin. Devuelve {ok, id} o {ok: false, error}.',
+          ],
+          [
+            'remove(which)',
+            'Quita condiciones sin mensaje en el chat. which: un ID de condición, o cualquiera de reference, targetId, condition y origin. Devuelve {ok, removed}.',
+          ],
+          [
+            'getConditions(tokenId)',
+            'Enumera las condiciones de un token, o todas las condiciones.',
+          ],
+        ],
+      },
       availableLocales: {
         heading: 'Traducciones disponibles',
         intro:
@@ -20404,6 +22515,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} påverkad av {effect} ({source})',
         advantage: '{emoji} {source} har fördel mot {target}{subject}',
         disadvantage: '{emoji} {source} har nackdel mot {target}{subject}',
+        advantageAny: '{emoji} Attacker kontra {target} har fördel{by}',
+        advantageNext: '{emoji} Nästa attack mot {target} har fördel{by}',
+        disadvantageAny: '{emoji} Attacker kontra {target} har nackdelar{by}',
+        disadvantageNext: '{emoji} Nästa attack mot {target} har en nackdel{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} är {past}',
         standard: '{emoji} {target} {past} av {source}',
@@ -20412,6 +22527,10 @@ const ConditionTrackerMod = (() => {
         custom: '{source} applicerar {effect} på {target}.',
         advantage: '{source} har fördel mot {target}{subject}.',
         disadvantage: '{source} har nackdel mot {target}{subject}.',
+        advantageAny: '{source} ger fördel vid attacker mot {target}{reason}.',
+        advantageNext: '{source} ger fördel vid nästa attack mot {target}{reason}.',
+        disadvantageAny: '{source} medför nackdelar för attacker mot {target}{reason}.',
+        disadvantageNext: '{source} medför nackdelar vid nästa attack mot {target}{reason}.',
         self: '{target} är {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -20420,6 +22539,14 @@ const ConditionTrackerMod = (() => {
         custom: '{target} är inte längre påverkad av {effect}.',
         advantage: '{source} har inte längre fördel mot {target}{subject}.',
         disadvantage: '{source} har inte längre nackdel mot {target}{subject}.',
+        advantageAny: 'Attacker mot {target} har inte längre fördel{reason}.',
+        advantageNext: 'Nästa attack mot {target} har inte längre fördel{reason}.',
+        disadvantageAny: 'Attacker mot {target} har inte längre nackdelar{reason}.',
+        disadvantageNext: 'Nästa attack mot {target} har inte längre nackdelar{reason}.',
+        advantageUsed: 'Fördelen vid nästa attack mot {target} har använts{reason}.',
+        disadvantageUsed: 'Nackdelen vid nästa attack mot {target} har tillämpats{reason}.',
+        advantageUsedBy: '{source} har gjort attacken med fördel mot {target}{subject}.',
+        disadvantageUsedBy: '{source} har gjort attacken med nackdel mot {target}{subject}.',
         noBy: '{target} är inte längre {past}.',
         self: '{target} är inte längre {past}.',
         standard: '{target} är inte längre {past} av {source}.',
@@ -20445,6 +22572,33 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'Välj det väsen som kommer att ta emot tillståndet eller effekten.',
         otherText: 'Anpassad tillståndstext',
         effectDetails: '{condition}-detaljer',
+        whoHasAdvantage: 'Vem har fördel?',
+        whoHasDisadvantage: 'Vem har nackdel?',
+        whoHasDesc:
+          'Välj varelsen som gör rullningen, eller välj Alla angripare när det gäller den som attackerar målet (Hjälp, Faerie Fire, Dodge).',
+        anyAttackerBtn: 'Vilken angripare som helst',
+        grantedByTitle: 'Vem beviljar det?',
+        grantedByDesc:
+          'Välj varelsen som beviljar eller påtvingar den, till exempel hjälparen. Varaktigheten av källans vändning följer denna varelse.',
+        grantedByOptionalTitle: 'Beviljas av (valfritt)',
+        grantedByOptionalDesc: 'Välj varelsen som beviljade eller påtvingade den, eller Ingen.',
+        againstWhomTitle: 'Mot vem?',
+        againstWhomDesc: 'Välj varelsen som attackeras.',
+        sameAsGranterBtn: 'Samma varelse (t.ex. Dodge)',
+        usageTitle: 'Hur många attacker?',
+        usageDesc:
+          'Välj om den ska förbrukas av nästa attack eller gäller för varje attack så länge den varar.',
+        onceBtn: 'Endast nästa attack',
+        everyBtn: 'Varje attack',
+        addReasonBtn: 'Lägg till en orsaksetikett',
+        reasonPrompt: 'Orsaksetikett (t.ex. Hjälp)',
+        reasonCurrent: 'Orsak: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Hjälp',
+          reason: 'Hjälp',
+        },
       },
       col: {
         players: 'Spelare',
@@ -20472,6 +22626,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'Tills borttagen',
         endOfTargetTurn: 'Slutet av målets nästa tur',
         endOfSourceTurn: 'Slutet av källans nästa tur',
+        startOfSourceTurn: 'Start av källa nästa varv',
         round1: '1 runda',
         round2: '2 rundor',
         round3: '3 rundor',
@@ -20480,6 +22635,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Antal rundor',
         untilRemovedDisplay: 'Tills borttagen',
         turnsRemaining: '{n} spårad(e) turslut återstår',
+        untilTurnStart: 'Tills början av nästa sväng för {name}',
+        untilTurnStartUnknown: 'Tills början av källans nästa tur',
       },
       btn: {
         openWizard: 'Öppna guide',
@@ -20505,6 +22662,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Kör makro nu',
         macroButtonsEnable: 'Aktivera makroknappar',
         macroButtonsDisable: 'Inaktivera makroknappar',
+        markUsed: 'Markera som använd',
       },
       title: {
         menu: 'Meny',
@@ -20558,6 +22716,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Befordra till Turn Tracker',
         editActions: 'Redigera åtgärder',
         macroActions: 'Makroåtgärder',
+        presets: 'Förinställningar',
       },
       msg: {
         noActive: 'Inga aktiva tillstånd spåras.',
@@ -20670,6 +22829,12 @@ const ConditionTrackerMod = (() => {
           'Ingen nyligen tillämpad åtgärd hittades. Tillämpa ett villkor först.',
         macroInvalidName: 'Makronamnet får inte vara tomt.',
         macroMissingRequiredData: 'Data som krävs för att skapa makro saknas.',
+        advantageOnlyOption:
+          '--attacker, --once och --reason är endast giltiga för fördelar och nackdelar.',
+        attackerInvalid: '--attacker accepterar endast värdet något.',
+        onceInvalid: '--once förväntar sig sant eller falskt när ett värde tillhandahålls.',
+        effectUsed: 'den användes',
+        unknownPreset: 'Okänd förinställning. Tillgängliga förinställningar: {presets}.',
       },
       removal: {
         conditionField: 'Tillstånd',
@@ -20736,6 +22901,7 @@ const ConditionTrackerMod = (() => {
       apply: {
         turnAppended: 'Målet var inte i turordningen; tillståndsrad lades till sist.',
         turnInserted: 'Tillståndsrad infogad under måltoken.',
+        usesField: 'Används',
       },
     },
     handout: {
@@ -20812,6 +22978,14 @@ const ConditionTrackerMod = (() => {
             '!condition-tracker --source gala --target boss --condition Prone --duration 1 omgång',
             'Ansök direkt med unika delnamn; om flera tokens matchar, ber modden om ett mer specifikt namn eller token-id.',
           ],
+          [
+            '!condition-tracker --preset hjälp',
+            'Hjälpåtgärd: välj hjälparen (till exempel en bekant), sedan varelsen som attackeras. Nästa attack mot den har fördel tills den används eller tills hjälparens nästa tur börjar. Lägg till --source med ett tokennamn eller id för att förvälja hjälparen.',
+          ],
+          [
+            '!condition-tracker --source Wizard --target Ogre --condition Advantage --attacker valfri --reason Faerie Fire --duration 10 omgångar',
+            'Fördel för varje angripare mot ett mål, märkt med orsaken.',
+          ],
         ],
       },
       commandsRef: {
@@ -20884,6 +23058,23 @@ const ConditionTrackerMod = (() => {
             'Viska en klassificeringsdiagnostik för varje vald token — visar den detekterade typen, detekteringskällan och orsaken',
           ],
           ['--help', 'Visa ett kort hjälpkort i chatten'],
+          [
+            '--preset hjälp',
+            'Starta hjälpförinställningen: välj hjälparen och varelsen som attackeras (lägg till --source för att förvälja hjälparen)',
+          ],
+          [
+            '--attacker någon',
+            'Endast fördel / nackdel: det gäller den som attackerar målet, --source är varelsen som ger det, och raden sitter under målet',
+          ],
+          [
+            '--once sant|falskt',
+            'Endast fördel / nackdel: förbrukas av nästa attack; GM får en Markera som använd-knapp',
+          ],
+          [
+            '--reason &lt;text&gt;',
+            'Endast fördel / nackdel: orsaksetiketten visas i raden (t.ex. Hjälp)',
+          ],
+          ['--used &lt;condition-id&gt;', 'Ta bort en engångseffekt och meddela att den används'],
         ],
       },
       standardConditions: {
@@ -20926,6 +23117,10 @@ const ConditionTrackerMod = (() => {
             'Löper ut när källtoken:s nästa tur slutar i initiativet',
           ],
           ['1 / 2 / 3 / 10 rundor', 'Fast nedräkning; ett steg per ankertokenens turslut'],
+          [
+            'Start av källans nästa tur',
+            'Upphör så snart källtokenets nästa tur börjar (Hjälp, Dodge och liknande effekter)',
+          ],
         ],
       },
       savedEffects: {
@@ -21123,6 +23318,24 @@ const ConditionTrackerMod = (() => {
         colCondition: 'Tillstånd',
         colMarker: 'Markörnamn',
         none: 'Inga standardmarkörer är definierade för detta spelsystem.',
+      },
+      modApi: {
+        heading: 'För Mod-författare',
+        intro:
+          'Andra Mods (fällor, uppgifter, kort) kan lägga till och ta bort tillstånd via ConditionTracker-objektet. Tillstånd som de lägger till visas i chatten och i Turn Tracker precis som dina.',
+        colFunction: 'Funktion',
+        colDesc: 'Vad den gör',
+        rows: [
+          [
+            'apply(spec)',
+            'Lägger till ett tillstånd. spec: sourceId, targetId, condition och valfritt duration (vilken varaktighet som helst som menyn erbjuder, t.ex. "3 rundor"), other, reference och origin. Returnerar {ok, id} eller {ok: false, error}.',
+          ],
+          [
+            'remove(which)',
+            'Tar bort tillstånd utan chattmeddelande. which: ett tillstånds-ID, eller något av reference, targetId, condition och origin. Returnerar {ok, removed}.',
+          ],
+          ['getConditions(tokenId)', 'Listar tillstånden på en token, eller alla tillstånd.'],
+        ],
       },
       availableLocales: {
         heading: 'Tillgängliga översättningar',
@@ -21332,6 +23545,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} {effect} etkisi altında ({source})',
         advantage: '{emoji} {source}, {target}{subject} karşısında avantajlı',
         disadvantage: '{emoji} {source}, {target}{subject} karşısında dezavantajlı',
+        advantageAny: "{emoji} Saldırıların {target}'e karşı avantajı var{by}",
+        advantageNext: "{emoji} {target}'e karşı sonraki saldırının avantajı var{by}",
+        disadvantageAny: "{emoji} {target}'e karşı saldırıların dezavantajı var{by}",
+        disadvantageNext: "{emoji} {target}'e karşı sonraki saldırının dezavantajı var{by}",
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} {past}',
         standard: '{emoji} {target} {source} tarafından {past}',
@@ -21340,6 +23557,11 @@ const ConditionTrackerMod = (() => {
         custom: '{source}, {target} üzerine {effect} etkisi uygular.',
         advantage: '{source}, {target}{subject} karşısında avantajlıdır.',
         disadvantage: '{source}, {target}{subject} karşısında dezavantajlıdır.',
+        advantageAny: "{source}, {target}{reason}'ye karşı saldırılarda avantaj sağlar.",
+        advantageNext: "{source}, {target}{reason}'ye karşı bir sonraki saldırıda avantaj sağlar.",
+        disadvantageAny: "{source}, {target}{reason}'ye yönelik saldırılarda dezavantaj oluşturur.",
+        disadvantageNext:
+          "{source}, {target}{reason}'ye karşı yapılacak bir sonraki saldırıda dezavantaj oluşturur.",
         self: '{target} {past}.',
         withSuffix: '{source} {target} {suffix} {verb}.',
         standard: '{source} {target} {verb}.',
@@ -21348,6 +23570,16 @@ const ConditionTrackerMod = (() => {
         custom: '{target} artık {effect} etkisi altında değil.',
         advantage: '{source} artık {target}{subject} karşısında avantajlı değil.',
         disadvantage: '{source} artık {target}{subject} karşısında dezavantajlı değil.',
+        advantageAny: "{target}'e yönelik saldırıların artık avantajı yok{reason}.",
+        advantageNext: "{target}'a yönelik bir sonraki saldırının artık avantajı yok{reason}.",
+        disadvantageAny: "{target}'e yönelik saldırıların artık dezavantajı yok{reason}.",
+        disadvantageNext:
+          "{target}'a yönelik bir sonraki saldırının artık dezavantajı yok{reason}.",
+        advantageUsed: "{target}'a karşı bir sonraki saldırıdaki avantaj kullanıldı{reason}.",
+        disadvantageUsed: "{target}'a karşı bir sonraki saldırının dezavantajı{reason} uygulandı.",
+        advantageUsedBy: "{source}, {target}{subject}'ye karşı avantajlı bir saldırı yaptı.",
+        disadvantageUsedBy:
+          "{source}, {target}{subject}'ye karşı dezavantajlı bir saldırı gerçekleştirdi.",
         noBy: '{target} artık {past} değil.',
         self: '{target} artık {past} değil.',
         standard: '{target} artık {source} tarafından {past} değil.',
@@ -21373,6 +23605,33 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'Durumu veya etkiyi alacak yaratığı seçin.',
         otherText: 'Özel durum metni',
         effectDetails: '{condition} ayrıntıları',
+        whoHasAdvantage: 'Kimin Avantajı Var?',
+        whoHasDisadvantage: 'Kimin Dezavantajı Var?',
+        whoHasDesc:
+          'Atışı yapan yaratığı seçin veya hedefe saldıran kişi için geçerli olduğunda Herhangi bir saldırgan seçeneğini seçin (Yardım, Peri Ateşi, Kaçınma).',
+        anyAttackerBtn: 'Herhangi bir saldırgan',
+        grantedByTitle: 'Kim Veriyor?',
+        grantedByDesc:
+          'Yardımcı gibi, onu veren veya empoze eden yaratığı seçin. Kaynak dönüş süreleri bu yaratığı takip eder.',
+        grantedByOptionalTitle: 'Veren (İsteğe bağlı)',
+        grantedByOptionalDesc: "Bunu sağlayan veya dayatan yaratığı veya Hiçbiri'ni seçin.",
+        againstWhomTitle: 'Kime Karşı?',
+        againstWhomDesc: 'Saldırıya uğrayan yaratığı seçin.',
+        sameAsGranterBtn: 'Aynı yaratık (ör. Dodge)',
+        usageTitle: 'Kaç Saldırı?',
+        usageDesc:
+          'Bir sonraki saldırı tarafından mı tüketileceğini yoksa devam ettiği sürece her saldırıya mı uygulanacağını seçin.',
+        onceBtn: 'Yalnızca sonraki saldırı',
+        everyBtn: 'Her saldırı',
+        addReasonBtn: 'Neden etiketi ekleyin',
+        reasonPrompt: 'Sebep etiketi (ör. Yardım)',
+        reasonCurrent: 'Sebep: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Yardım',
+          reason: 'Yardım',
+        },
       },
       col: {
         players: 'Oyuncular',
@@ -21400,6 +23659,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'Kaldırılana kadar',
         endOfTargetTurn: 'Hedefin sonraki turunun sonu',
         endOfSourceTurn: 'Kaynağın sonraki turunun sonu',
+        startOfSourceTurn: 'Sonraki turda kaynağın başlangıcı',
         round1: '1 tur',
         round2: '2 tur',
         round3: '3 tur',
@@ -21408,6 +23668,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Tur sayısı',
         untilRemovedDisplay: 'Kaldırılana kadar',
         turnsRemaining: '{n} tur sonu takibi kaldı',
+        untilTurnStart: "{name}'in bir sonraki dönüşünün başlangıcına kadar",
+        untilTurnStartUnknown: 'Kaynağın bir sonraki dönüşünün başlangıcına kadar',
       },
       btn: {
         openWizard: 'Sihirbazı Aç',
@@ -21433,6 +23695,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Şimdi Makroyu Çalıştır',
         macroButtonsEnable: 'Makro Düğmelerini Etkinleştir',
         macroButtonsDisable: 'Makro Düğmelerini Devre Dışı Bırak',
+        markUsed: 'Kullanıldı Olarak İşaretle',
       },
       title: {
         menu: 'Menü',
@@ -21486,6 +23749,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: "Turn Tracker'a Yükselt",
         editActions: 'Eylemleri Düzenle',
         macroActions: 'Makro Eylemler',
+        presets: 'Ön ayarlar',
       },
       msg: {
         noActive: 'Takip edilen aktif durum yok.',
@@ -21599,6 +23863,12 @@ const ConditionTrackerMod = (() => {
           'Yakın zamanda yapılmış bir uygulama eylemi bulunamadı. Önce bir koşulu uygulayın.',
         macroInvalidName: 'Makro adı boş olamaz.',
         macroMissingRequiredData: 'Makro oluşturmak için gerekli veriler eksik.',
+        advantageOnlyOption:
+          '--attacker, --once ve --reason yalnızca Avantaj ve Dezavantaj için geçerlidir.',
+        attackerInvalid: '--attacker yalnızca herhangi değerini kabul eder.',
+        onceInvalid: '--once, bir değer sağlandığında doğru veya yanlış olmasını bekler.',
+        effectUsed: 'kullanılmış',
+        unknownPreset: 'Bilinmeyen ön ayar. Mevcut ön ayarlar: {presets}.',
       },
       removal: {
         conditionField: 'Durum',
@@ -21665,6 +23935,7 @@ const ConditionTrackerMod = (() => {
       apply: {
         turnAppended: 'Hedef tur sırasında değildi; durum satırı sona eklendi.',
         turnInserted: 'Durum satırı hedef tokenın altına eklendi.',
+        usesField: 'Kullanım Alanları',
       },
     },
     handout: {
@@ -21741,6 +24012,14 @@ const ConditionTrackerMod = (() => {
           [
             '!koşul izleyici --source gala --target patron --condition Yüzüstü --duration 1 tur',
             'Benzersiz kısmi adları kullanarak doğrudan uygulayın; birden fazla jeton eşleşirse mod daha spesifik bir ad veya jeton kimliği ister.',
+          ],
+          [
+            '!koşul-izleyici --preset yardım',
+            'Yardım eylemi: önce yardımcıyı (örneğin bir tanıdık), ardından saldırıya uğrayan yaratığı seçin. Ona yönelik bir sonraki saldırı, kullanılana veya yardımcının bir sonraki turu başlayana kadar avantaja sahiptir. Yardımcıyı önceden seçmek için belirteç adı veya kimliğiyle birlikte --source ekleyin.',
+          ],
+          [
+            '!condition-tracker --source Sihirbaz --target Ogre --condition Avantaj --attacker herhangi bir --reason Faerie Fire --duration 10 tur',
+            'Sebebiyle etiketlenmiş tek bir hedefe karşı her saldırgan için avantaj.',
           ],
         ],
       },
@@ -21820,6 +24099,26 @@ const ConditionTrackerMod = (() => {
             'Seçilen her belirteç için bir sınıflandırma tanısını fısıldayın; algılanan türü, algılama kaynağını ve nedenini gösterir',
           ],
           ['--help', 'Sohbette kısa bir yardım kartı göster'],
+          [
+            '--preset yardım',
+            'Yardım ön ayarını başlatın: yardımcıyı ve saldırıya uğrayan yaratığı seçin (yardımcıyı önceden seçmek için --source ekleyin)',
+          ],
+          [
+            '--attacker herhangi biri',
+            'Yalnızca Avantaj / Dezavantaj: hedefe saldıran kişi için geçerlidir, --source bunu sağlayan yaratıktır ve sıra hedefin altında yer alır',
+          ],
+          [
+            '--once doğru|yanlış',
+            'Yalnızca Avantaj / Dezavantaj: bir sonraki saldırı tarafından tüketilir; GM, Kullanıldıkça İşaretle düğmesi alır',
+          ],
+          [
+            '--reason &lt;text&gt;',
+            'Yalnızca Avantaj / Dezavantaj: satırda gösterilen neden etiketi (ör. Yardım)',
+          ],
+          [
+            '--used &lt;condition-id&gt;',
+            'Tek kullanımlık efekti kaldırın ve kullanıldığını duyurun',
+          ],
         ],
       },
       standardConditions: {
@@ -21865,6 +24164,10 @@ const ConditionTrackerMod = (() => {
             'Kaynak tokenın inisiyatifteki sonraki turu sona erdiğinde sona erer',
           ],
           ['1 / 2 / 3 / 10 tur', 'Sabit geri sayım; çapa token tur sonunda bir azalma'],
+          [
+            'Kaynağın bir sonraki dönüşünün başlangıcı',
+            'Kaynak jetonun bir sonraki turu başlar başlamaz sona erer (Yardım, Kaçınma ve benzeri etkiler)',
+          ],
         ],
       },
       savedEffects: {
@@ -22082,6 +24385,24 @@ const ConditionTrackerMod = (() => {
         colMarker: 'İşaretçi Adı',
         none: 'Bu oyun sistemi için varsayılan işaretçiler tanımlanmamıştır.',
       },
+      modApi: {
+        heading: 'Mod Yazarları İçin',
+        intro:
+          "Diğer Mod'lar (tuzaklar, görevler, kartlar) ConditionTracker nesnesi aracılığıyla durum ekleyip kaldırabilir. Ekledikleri durumlar, sizinkiler gibi sohbette ve Turn Tracker'da görünür.",
+        colFunction: 'Fonksiyon',
+        colDesc: 'Ne yapar',
+        rows: [
+          [
+            'apply(spec)',
+            'Bir durum ekler. spec: sourceId, targetId, condition ve isteğe bağlı olarak duration (menünün sunduğu herhangi bir süre, örneğin "3 tur"), other, reference ve origin. {ok, id} veya {ok: false, error} döndürür.',
+          ],
+          [
+            'remove(which)',
+            "Sohbet mesajı olmadan durumları kaldırır. which: bir durum kimliği ya da reference, targetId, condition ve origin'den herhangi biri. {ok, removed} döndürür.",
+          ],
+          ['getConditions(tokenId)', 'Bir token üzerindeki durumları veya tüm durumları listeler.'],
+        ],
+      },
       availableLocales: {
         heading: 'Mevcut Çeviriler',
         intro:
@@ -22290,6 +24611,10 @@ const ConditionTrackerMod = (() => {
         custom: '{emoji} {target} під дією {effect} ({source})',
         advantage: '{emoji} {source} має перевагу проти {target}{subject}',
         disadvantage: '{emoji} {source} має перешкоду проти {target}{subject}',
+        advantageAny: '{emoji} Атаки проти {target} мають перевагу{by}',
+        advantageNext: '{emoji} Наступна атака проти {target} має перевагу{by}',
+        disadvantageAny: '{emoji} Атаки проти {target} мають недолік{by}',
+        disadvantageNext: '{emoji} Наступна атака проти {target} має недолік{by}',
         noBy: '{emoji} {target} {past} ({source})',
         self: '{emoji} {target} {past}',
         standard: '{emoji} {target} {past} від {source}',
@@ -22298,6 +24623,11 @@ const ConditionTrackerMod = (() => {
         custom: '{source} застосовує {effect} до {target}.',
         advantage: '{source} має перевагу проти {target}{subject}.',
         disadvantage: '{source} має перешкоду проти {target}{subject}.',
+        advantageAny: '{source} дає перевагу при атаках проти {target}{reason}.',
+        advantageNext: '{source} дає перевагу під час наступної атаки проти {target}{reason}.',
+        disadvantageAny: '{source} створює недоліки для атак проти {target}{reason}.',
+        disadvantageNext:
+          '{source} створює недоліки під час наступної атаки проти {target}{reason}.',
         self: '{target} {past}.',
         withSuffix: '{source} {verb} {target} {suffix}.',
         standard: '{source} {verb} {target}.',
@@ -22306,6 +24636,15 @@ const ConditionTrackerMod = (() => {
         custom: '{target} більше не під дією {effect}.',
         advantage: '{source} більше не має переваги проти {target}{subject}.',
         disadvantage: '{source} більше не має перешкоди проти {target}{subject}.',
+        advantageAny: 'Атаки проти {target} більше не мають переваги{reason}.',
+        advantageNext: 'Наступна атака проти {target} більше не має переваги{reason}.',
+        disadvantageAny: 'Атаки на {target} більше не мають недоліків{reason}.',
+        disadvantageNext: 'Наступна атака на {target} більше не має недоліку{reason}.',
+        advantageUsed: 'Перевага під час наступної атаки проти {target} була використана{reason}.',
+        disadvantageUsed: 'Недолік під час наступної атаки на {target} застосовано {reason}.',
+        advantageUsedBy: '{source} здійснив атаку з перевагою проти {target}{subject}.',
+        disadvantageUsedBy:
+          '{source} здійснив атаку з невигідною позицією проти {target}{subject}.',
         noBy: '{target} більше не {past}.',
         self: '{target} більше не {past}.',
         standard: '{target} більше не {past} від {source}.',
@@ -22331,6 +24670,33 @@ const ConditionTrackerMod = (() => {
         targetDesc: 'Виберіть істоту, яка отримає умову або ефект.',
         otherText: 'Текст іншої умови',
         effectDetails: '{condition} деталі',
+        whoHasAdvantage: 'Хто має перевагу?',
+        whoHasDisadvantage: 'Хто має недоліки?',
+        whoHasDesc:
+          'Виберіть істоту, яка робить кидок, або виберіть Будь-який нападаючий, якщо це стосується того, хто атакує ціль (Допомога, Феєричний вогонь, Ухилення).',
+        anyAttackerBtn: 'Будь-який нападник',
+        grantedByTitle: 'Хто це надає?',
+        grantedByDesc:
+          'Виберіть істоту, яка надає або накладає його, наприклад, помічника. Тривалість ходу джерела слідує за цією істотою.',
+        grantedByOptionalTitle: 'Надано (необов’язково)',
+        grantedByOptionalDesc: 'Виберіть істоту, яка надала чи наклала його, або Жодного.',
+        againstWhomTitle: 'Проти кого?',
+        againstWhomDesc: 'Виберіть істоту, яку атакують.',
+        sameAsGranterBtn: 'Та сама істота (наприклад, Додж)',
+        usageTitle: 'Скільки атак?',
+        usageDesc:
+          'Виберіть, чи використовуватиметься він під час наступної атаки, чи застосовуватиметься до кожної атаки, поки вона триває.',
+        onceBtn: 'Тільки наступна атака',
+        everyBtn: 'Кожен напад',
+        addReasonBtn: 'Додайте мітку причини',
+        reasonPrompt: 'Мітка причини (наприклад, довідка)',
+        reasonCurrent: 'Причина: {reason}',
+      },
+      preset: {
+        help: {
+          label: 'Довідка',
+          reason: 'Довідка',
+        },
       },
       col: {
         players: 'Гравці',
@@ -22358,6 +24724,7 @@ const ConditionTrackerMod = (() => {
         untilRemoved: 'Доки не видалено',
         endOfTargetTurn: 'Кінець наступного ходу цілі',
         endOfSourceTurn: 'Кінець наступного ходу джерела',
+        startOfSourceTurn: 'Початок джерела наступного повороту',
         round1: '1 раунд',
         round2: '2 раунди',
         round3: '3 раунди',
@@ -22366,6 +24733,8 @@ const ConditionTrackerMod = (() => {
         customPrompt: 'Кількість раундів',
         untilRemovedDisplay: 'Доки не видалено',
         turnsRemaining: 'Залишилось відстежуваних завершень ходу: {n}',
+        untilTurnStart: 'До початку наступного ходу {name}',
+        untilTurnStartUnknown: 'До початку наступної черги джерела',
       },
       btn: {
         openWizard: 'Відкрити майстер',
@@ -22391,6 +24760,7 @@ const ConditionTrackerMod = (() => {
         runMacroNow: 'Запустіть макрос зараз',
         macroButtonsEnable: 'Увімкнути кнопки макросів',
         macroButtonsDisable: 'Вимкнути кнопки макросів',
+        markUsed: 'Позначити як використане',
       },
       title: {
         menu: 'Меню',
@@ -22444,6 +24814,7 @@ const ConditionTrackerMod = (() => {
         promoteOptions: 'Підвищити до Turn Tracker',
         editActions: 'Редагувати дії',
         macroActions: 'Дії макросу',
+        presets: 'Предустановки',
       },
       msg: {
         noActive: 'Активні стани не відстежуються.',
@@ -22555,6 +24926,11 @@ const ConditionTrackerMod = (() => {
           'Не знайдено останньої дії застосування. Спочатку застосуйте умову.',
         macroInvalidName: 'Ім’я макросу не може бути пустим.',
         macroMissingRequiredData: 'Відсутні необхідні дані для створення макросу.',
+        advantageOnlyOption: '--attacker, --once та --reason дійсні лише для переваг і недоліків.',
+        attackerInvalid: '--attacker приймає лише значення any.',
+        onceInvalid: '--once очікує true або false, коли вказано значення.',
+        effectUsed: 'це було використано',
+        unknownPreset: 'Невідомий стиль. Доступні стилі: {presets}.',
       },
       removal: {
         conditionField: 'Стан',
@@ -22623,6 +24999,7 @@ const ConditionTrackerMod = (() => {
       apply: {
         turnAppended: 'Цілі не було в порядку ходів; рядок стану додано в кінець.',
         turnInserted: 'Рядок стану вставлено під токеном цілі.',
+        usesField: 'Використання',
       },
     },
     handout: {
@@ -22700,6 +25077,14 @@ const ConditionTrackerMod = (() => {
             '!condition-tracker --source gala --target бос --condition Лежачи --duration 1 раунд',
             'Пряме застосування з використанням унікальних часткових назв; якщо кілька токенів збігаються, мод запитує більш конкретне ім’я або ідентифікатор токена.',
           ],
+          [
+            '!condition-tracker --preset допомога',
+            'Дія допомоги: виберіть помічника (наприклад, знайомого), потім істоту, яку атакують. Наступна атака проти нього має перевагу, доки не буде використана або до початку наступного ходу помічника. Додайте --source з назвою маркера або ідентифікатором, щоб попередньо вибрати помічника.',
+          ],
+          [
+            '!condition-tracker --source Чарівник --target Огр --condition Перевага --attacker будь-який --reason Faerie Fire --duration 10 раундів',
+            'Перевага для кожного нападника проти однієї цілі, позначеної причиною.',
+          ],
         ],
       },
       commandsRef: {
@@ -22772,6 +25157,26 @@ const ConditionTrackerMod = (() => {
             'Діагностика класифікації Whisper для кожного вибраного токена — показує виявлений тип, джерело виявлення та причину',
           ],
           ['--help', 'Показати коротку довідкову картку в чаті'],
+          [
+            '--preset допомога',
+            'Запустіть шаблон довідки: виберіть помічника та істоту, яку атакують (додайте --source, щоб попередньо вибрати помічника)',
+          ],
+          [
+            '--attacker будь-який',
+            'Лише перевага/недолік: це стосується тих, хто атакує ціль, --source — це істота, яка надає її, а рядок знаходиться під ціллю',
+          ],
+          [
+            '--once true|false',
+            'Лише перевага/недолік: використано наступною атакою; GM отримує кнопку «Позначити як використане».',
+          ],
+          [
+            '--reason &lt;text&gt;',
+            'Перевага / Лише недолік: мітка причини, показана в рядку (наприклад, довідка)',
+          ],
+          [
+            '--used &lt;condition-id&gt;',
+            'Видаліть одноразовий ефект і оголосите його використаним',
+          ],
         ],
       },
       standardConditions: {
@@ -22816,6 +25221,10 @@ const ConditionTrackerMod = (() => {
           [
             '1/2/3/10 раундів',
             'Фіксований відлік; одне зменшення на завершення ходу опорного токена',
+          ],
+          [
+            'Початок наступного ходу джерела',
+            'Термін дії закінчується, щойно починається наступний хід жетона джерела (допомога, ухилення тощо)',
           ],
         ],
       },
@@ -23026,6 +25435,24 @@ const ConditionTrackerMod = (() => {
         colCondition: 'Стан',
         colMarker: 'Назва маркера',
         none: 'Для цієї ігрової системи не визначено стандартних маркерів.',
+      },
+      modApi: {
+        heading: 'Для авторів модів',
+        intro:
+          "Інші моди (пастки, завдання, карти) можуть додавати й знімати стани через об'єкт ConditionTracker. Додані ними стани з'являються в чаті та в Turn Tracker так само, як ваші.",
+        colFunction: 'Функція',
+        colDesc: 'Що робить',
+        rows: [
+          [
+            'apply(spec)',
+            'Додає стан. spec: sourceId, targetId, condition і, за бажанням, duration (будь-яка тривалість із меню, наприклад "3 раунди"), other, reference та origin. Повертає {ok, id} або {ok: false, error}.',
+          ],
+          [
+            'remove(which)',
+            'Знімає стани без повідомлення в чаті. which: ID стану або будь-які з reference, targetId, condition та origin. Повертає {ok, removed}.',
+          ],
+          ['getConditions(tokenId)', 'Перелічує стани на токені або всі стани.'],
+        ],
       },
       availableLocales: {
         heading: 'Доступні переклади',
@@ -31038,6 +33465,11 @@ const ConditionTrackerMod = (() => {
     <p style="${STYLE.intro}">${hs('gameSystems.intro')}</p>
     ${buildGameSystemsTable(lang)}`;
 
+    const modApi = `
+    <h2 style="${STYLE.h2}">${hs('modApi.heading')}</h2>
+    <p style="${STYLE.intro}">${hs('modApi.intro')}</p>
+    ${buildQuickStartTable(hs('modApi.colFunction'), hs('modApi.colDesc'), hr('modApi.rows'))}`;
+
     const availableLocales = `
     <h2 style="${STYLE.h2}">${hs('availableLocales.heading')}</h2>
     <p style="${STYLE.intro}">${hs('availableLocales.intro')}</p>
@@ -31058,7 +33490,7 @@ const ConditionTrackerMod = (() => {
       <h1 style="${STYLE.h1}">${SCRIPT_NAME}</h1>
       <p style="${STYLE.subtitle}">${hs('versionLabel')} ${version} &nbsp;•&nbsp; ${hs('subtitle')}</p>
     </div>
-    ${overview}${quickStart}${examples}${commandsRef}${standardConds}${customEffects}${durationOpts}${configSection}${gameSystems}${availableLocales}${markers}${footer}
+    ${overview}${quickStart}${examples}${commandsRef}${standardConds}${customEffects}${durationOpts}${configSection}${gameSystems}${modApi}${availableLocales}${markers}${footer}
   </div>`;
   }
 
@@ -36108,6 +38540,191 @@ const ConditionTrackerMod = (() => {
     );
   }
 
+  // The API other Mods use to add, remove and read conditions. Condition
+  // Tracker's chat command only accepts GMs, so a Mod (a trap, a task, a
+  // card) cannot use it; these functions do the same work without a chat
+  // message. They are published on globalThis.ConditionTracker at start-up.
+  //
+  // Every record added here carries a `reference` (who added it, such as
+  // "ItsATrap:<activation id>") and an `origin` (the calling Mod), so a Mod
+  // can find and remove its own conditions, and observers can ignore changes
+  // they made themselves.
+
+  const API_VERSION = 1;
+  const MAX_TEXT = 200;
+
+  /**
+   * Returns a copy of a record that is safe to hand to another Mod.
+   *
+   * @param {object} c Active condition.
+   * @returns {object} Plain copy.
+   */
+  function publicRecord(c) {
+    return JSON.parse(
+      JSON.stringify({
+        id: c.id,
+        condition: c.condition,
+        customText: c.customText || '',
+        sourceTokenId: c.sourceTokenId,
+        targetTokenId: c.targetTokenId,
+        sourceName: c.sourceName,
+        targetName: c.targetName,
+        displayText: c.displayText,
+        marker: c.marker || '',
+        duration: c.duration,
+        reference: c.reference || '',
+        origin: c.origin || '',
+        createdAt: c.createdAt,
+      })
+    );
+  }
+
+  /**
+   * Adds a condition from another Mod.
+   *
+   * @param {object} spec What to add.
+   * @param {string} spec.sourceId Token that caused it (a trap, a caster).
+   * @param {string} spec.targetId Token that gets it.
+   * @param {string} spec.condition Condition name, such as "Poisoned".
+   * @param {string} [spec.duration] "Until removed" (default), "3 rounds",
+   *   "End of target's next turn" and the other durations the menu offers.
+   * @param {string} [spec.other] Details for custom effects.
+   * @param {string} [spec.reference] The caller's own reference for the record.
+   * @param {string} [spec.origin] The calling Mod's name.
+   * @param {boolean} [spec.announce] Show the apply message in chat (default true).
+   * @returns {{ok: boolean, id?: string, condition?: object, error?: string}} Result.
+   */
+  function apply(spec) {
+    const s = spec && typeof spec === 'object' ? spec : {};
+    const validation = validateApplyArgs({
+      source: toText(s.sourceId),
+      target: toText(s.targetId),
+      condition: toText(s.condition),
+      other: toText(s.other).slice(0, MAX_TEXT),
+    });
+    if (!validation.valid) {
+      return { ok: false, error: validation.message };
+    }
+    const durationResult = parseDuration(s.duration, {
+      sourceTokenId: validation.sourceToken.id,
+      targetTokenId: validation.targetToken.id,
+      currentTurnTokenId: getCurrentTurnTokenId(),
+    });
+    if (!durationResult.valid) {
+      return { ok: false, error: durationResult.message };
+    }
+
+    // The same condition from the same source replaces the old one, as it does
+    // when a GM applies it again.
+    const duplicate = findDuplicate({
+      sourceTokenId: validation.sourceToken.id,
+      targetTokenId: validation.targetToken.id,
+      condition: validation.condition,
+      customText: validation.customText,
+    });
+    if (duplicate) {
+      removeConditionById(duplicate.id, {
+        publicAnnounce: false,
+        whisperResult: false,
+      });
+    }
+
+    const config = getConfig();
+    const locale = config.language;
+    const record = buildConditionRecord(validation, config, durationResult.duration, locale);
+    record.reference = toText(s.reference).slice(0, MAX_TEXT);
+    record.origin = toText(s.origin).slice(0, 48);
+    const markerToken =
+      record.markerTokenId === validation.sourceToken.id
+        ? validation.sourceToken
+        : validation.targetToken;
+    applyConfiguredMarker(markerToken, record, config, locale);
+    addActiveCondition(record);
+    insertConditionRow(record);
+    if (s.announce !== false) {
+      announceHtml(buildApplyMessage(record, locale));
+    }
+    return { ok: true, id: record.id, condition: publicRecord(record) };
+  }
+
+  /**
+   * Removes conditions added by any Mod or GM.
+   *
+   * @param {string|object} which A condition ID, or a filter:
+   *   {id, reference, targetId, condition, origin}. Every field given must match.
+   * @param {object} [options] {announce: show the removal message (default false)}.
+   * @returns {{ok: boolean, removed: number}} Result.
+   */
+  function remove(which, options = {}) {
+    const filter = typeof which === 'string' ? { id: which } : which || {};
+    const keys = ['id', 'reference', 'targetId', 'condition', 'origin'].filter(
+      (k) => toText(filter[k]) !== ''
+    );
+    if (!keys.length) {
+      return { ok: false, removed: 0 };
+    }
+    const field = {
+      id: 'id',
+      reference: 'reference',
+      targetId: 'targetTokenId',
+      condition: 'condition',
+      origin: 'origin',
+    };
+    const matches = getActiveConditions().filter((c) =>
+      keys.every((k) =>
+        k === 'condition'
+          ? toText(c.condition).toLowerCase() === toText(filter.condition).toLowerCase()
+          : toText(c[field[k]]) === toText(filter[k])
+      )
+    );
+    let removed = 0;
+    for (const c of matches.map((m) => m.id)) {
+      const result = removeConditionById(c, {
+        publicAnnounce: Boolean(options.announce),
+        whisperResult: false,
+      });
+      if (result.removed) {
+        removed++;
+      }
+    }
+    return { ok: true, removed };
+  }
+
+  /**
+   * Returns the conditions on a token, or every active condition.
+   *
+   * @param {string} [tokenId] Target token ID.
+   * @returns {object[]} Copies of the records.
+   */
+  function getConditions(tokenId) {
+    const id = toText(tokenId);
+    return getActiveConditions()
+      .filter((c) => !id || c.targetTokenId === id)
+      .map(publicRecord);
+  }
+
+  /**
+   * Builds the object published on globalThis.ConditionTracker.
+   *
+   * @returns {object} API.
+   */
+  function buildApi() {
+    return Object.freeze({
+      version: SCRIPT_VERSION,
+      apiVersion: API_VERSION,
+      apply,
+      remove,
+      getConditions,
+      /**
+       * It's a Trap! 4.0's name for apply.
+       *
+       * @param {object} spec See apply.
+       * @returns {object} See apply.
+       */
+      addCondition: (spec) => apply({ origin: 'ItsATrap', ...spec }),
+    });
+  }
+
   /**
    * Initializes state, macros, and runtime turn bookkeeping.
    *
@@ -36457,4 +39074,8 @@ const ConditionTrackerMod = (() => {
   }
 
   registerEventHandlers();
+
+  // Published at load, so Mods that start before Condition Tracker's ready
+  // handler can still see it; its functions are only called after ready.
+  globalThis.ConditionTracker = buildApi();
 })();

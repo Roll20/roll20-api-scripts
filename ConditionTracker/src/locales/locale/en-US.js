@@ -1008,6 +1008,24 @@ const TRANSLATION = {
       colMarker: 'Marker Name',
       none: 'No default markers are defined for this game system.',
     },
+    modApi: {
+      heading: 'For Mod Authors',
+      intro:
+        'Other Mods (traps, tasks, cards) can add and remove conditions through the ConditionTracker object. Conditions they add appear in chat and the Turn Tracker just as yours do.',
+      colFunction: 'Function',
+      colDesc: 'What it does',
+      rows: [
+        [
+          'apply(spec)',
+          'Adds a condition. spec: sourceId, targetId, condition, and optionally duration (any duration the menu offers, such as "3 rounds"), other, reference and origin. Returns {ok, id} or {ok: false, error}.',
+        ],
+        [
+          'remove(which)',
+          'Removes conditions without a chat message. which: a condition ID, or any of reference, targetId, condition and origin. Returns {ok, removed}.',
+        ],
+        ['getConditions(tokenId)', 'Lists the conditions on a token, or every condition.'],
+      ],
+    },
     availableLocales: {
       heading: 'Available Translations',
       intro:

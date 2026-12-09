@@ -1,55 +1,57 @@
-var API_Meta = API_Meta ||
-{}; //eslint-disable-line no-var
-API_Meta.Condefinition = {
-    offset: Number.MAX_SAFE_INTEGER,
-    lineCount: -1
-};
-{
-    try
-    {
-        throw new Error('');
-    }
-    catch (e)
-    {
-        API_Meta.Condefinition.offset = (parseInt(e.stack.split(/\n/)[1].replace(/^.*:(\d+):.*$/, '$1'), 10) - (7));
-    }
-}
+// Script:   Condefinition
+// By:       Keith Curtis
+// Contact:  https://app.roll20.net/users/162065/keithcurtis
+// Changelog
+// 1.1.0 Configuration can now be done from the help handout: click Configure to pick
+//       markers from every marker in the game, rename entries, edit search code, and add,
+//       duplicate or delete entries. Presets keep an archived backup that can be restored.
+//       Hand edits to the Condefinitions handout take effect without a reload.
+//       New command form !condef --option; all earlier commands still work.
+//       Fixes: report finds Condition Sync and custom markers; whispers reach the right
+//       player; saving throw button without GroupCheck rolls a save, not a check;
+//       custom concentration markers are recognized; configuration commands are GM-only.
+//       The concentration check can watch bar 1, 2 or 3. Condefinitions and help handouts
+//       are GM-only. Typos fixed in two Easy to Read marker names.
 
-/* globals libTokenMarkers, TokenMod, SmartAoE */
+/* globals libTokenMarkers, TokenMod, SmartAoE, GroupCheck, ApplyDamage */
 
+const Condefinition = (() => {
+    'use strict';
 
+    // Config
 
-on('ready', () =>
-{
+    const scriptName = 'Condefinition';
+    const version = '1.1.0';
+    const schemaVersion = 1;
+    const DEBUG = false;
 
-    // Make sure libTokenMarkers exists, has the functions that are expected, and has a constant for testing
-    if('undefined' === typeof libTokenMarkers ||
-        (['getStatus', 'getStatuses', 'getOrderedList'].find(k =>
-            !libTokenMarkers.hasOwnProperty(k) || 'function' !== typeof libTokenMarkers[k]
-        ))
-    )
-    {
-        // notify of the missing library
-        sendChat('', `/w gm <div style="color:red;font-weight:bold;border:2px solid red;background-color:black;border-radius:1em;padding:1em;">Missing dependency: libTokenMarkers.<br>You can install this on your Mod Page with One-Click install.</div>`);
-        return;
+    const DATA_HANDOUT = 'Condefinitions';
+    const BACKUP_HANDOUT = 'Condefinitions (backup)';
+    const HELP_HANDOUT = 'Help: Condefinition';
+    const HELP_AVATAR = 'https://files.d20.io/images/470559564/QxDbBYEhr6jLMSpm0x42lg/original.png?1767857147';
+    const DEFAULT_CONCENTRATION_MARKER = 'death-zone';
 
-    }
-
-    // Checks for the existence of a given marker. Used for determining whether to create marketplace buttons
-    const markerExists = (marker) =>
-    {
-        if(!marker || !marker.length) return false;
-
-        const match = /(@\d+$|:)/.exec(marker);
-        const endIndex = match ? match.index : marker.length;
-
-        const key = marker.slice(0, endIndex);
-        const status = libTokenMarkers.getStatus(key);
-
-        return status.getName() === marker;
+    // Condition Sync: handout entry name -> marker name supplied by the D&D 2024 sheet
+    const SHEET_MARKER_MAP = {
+        blinded: 'sheet-blinded', charmed: 'sheet-charmed', custom: 'sheet-custom',
+        deafened: 'sheet-deafened', exhausted: 'sheet-exhausted', exhaustion: 'sheet-exhausted',
+        frightened: 'sheet-frightened', grappled: 'sheet-grappled', incapacitated: 'sheet-incapacitated',
+        invisible: 'sheet-invisible', paralyzed: 'sheet-paralyzed', petrified: 'sheet-petrified',
+        poisoned: 'sheet-poisoned', prone: 'sheet-prone', restrained: 'sheet-restrained',
+        stunned: 'sheet-stunned', unconscious: 'sheet-unconscious'
     };
 
-    let definitions2014 = [
+    const PRESETS = {
+        generic2014: 'Default markers, 2014 rules',
+        generic2024: 'Default markers, 2024 rules',
+        easy2014: 'Easy to Read markers, 2014 rules',
+        easy2024: 'Easy to Read markers, 2024 rules',
+        sheet: 'Condition Sync marker names'
+    };
+
+    // Condition data (definitions and default handout contents)
+
+    const definitions2014 = [
         ["concentrating", "Some Spells require you to maintain Concentration in order to keep their magic active. If you lose concentra⁠tion, such a spell ends.<BR>If a spell must be maintained with Concentration, that fact appears in its Duration entry, and the spell specifies how long you can conce⁠ntrate on it. You can end Concentration at any time (no Action required).<BR>Normal activity, such as moving and Attacking, doesn’t interfere with Concentration. The following factors can break concentration:<BR>• Casting another spell that requires Concentration. You lose concentr⁠ation on a spell if you cast another spell that requires conc⁠entration. You can’t concentrate on two Spells at once.<BR>• Taking Damage. Whenever you take damage while you are concentrating on a spell, you must make a Constitution saving throw to maintain your Concentration. The DC equals 10 or half the damage you take, whichever number is higher. If you take damage from multiple sources, such as an arrow and a dragon’s breath, you make a separate saving throw for each source of damage.<BR>• Being Incapacitated or killed. You lose Concentration on a spell if you are incap⁠acitated or if you die.<BR>• The DM might also decide that certain environmental phenomena, such as a wave Crashing over you while you’re on a storm-tossed ship, require you to succeed on a DC 10 Constitution saving throw to maintain Concentration on a spell."],
         ["blinded", "• A blinded creature can’t see and automatically fails any ability check that requires sight.<BR>• Attack rolls against the creature have advantage, and the creature’s attack rolls have disadvantage."],
         ["charmed", "A charmed creature can’t attack the charmer or target the charmer with harmful bilities or magical Effects.<BR>The charmer has advantage on any ability check to interact socially with the creature."],
@@ -93,7 +95,7 @@ on('ready', () =>
         ["TemporaryHP", "Temporary Hit Points aren’t actual hit points; they are a buffer against damage, a pool of Hit Points that protect you from injury.<BR>When you have temporary Hit Points and take damage, the temporary Hit Points are lost first, and any leftover damage carries over to your normal Hit Points. For example, if you have 5 temporary Hit Points and take 7 damage, you lose the temporary Hit Points and then take 2 damage.<BR>Because temporary Hit Points are separate from your actual Hit Points, they can exceed your hit point maximum. A character can, therefore, be at full Hit Points and receive temporary Hit Points.<BR>Healing can’t restore temporary Hit Points, and they can’t be added together. If you have temporary Hit Points and receive more of them, you decide whether to keep the ones you have or to gain the new ones. For example, if a spell grants you 12 temporary Hit Points when you already have 10, you can have 12 or 10, not 22.<BR>If you have 0 Hit Points, receiving temporary Hit Points doesn’t restore you to consciousness or stabilize you. They can still absorb damage directed at you while you’re in that state, but only true Healing can save you.<BR>Unless a feature that grants you temporary Hit Points has a Duration, they last until they’re depleted or you finish a Long Rest."]
     ];
 
-    let definitions2024 = [
+    const definitions2024 = [
         ["concentrating", "Some spells and other effects require Concentration to remain active, as specified in their descriptions. If the effect’s creator loses Concentration, the effect ends. If the effect has a maximum duration, the effect’s description specifies how long the creator can concentrate on it: up to 1 minute, 1 hour, or some other duration. The creator can end Concentration at any time (no action required). The following factors break Concentration.<br>Another Concentration Effect. You lose Concentration on an effect the moment you start casting a spell that requires Concentration or activate another effect that requires Concentration.<br>Damage. If you take damage, you must succeed on a Constitution saving throw to maintain Concentration. The DC equals 10 or half the damage taken (round down), whichever number is higher, up to a maximum DC of 30.<br>Incapacitated or Dead. Your Concentration ends if you have the Incapacitated condition or you die."],
         ["blinded", "While you have the Blinded condition, you experience the following effects.<BR><b>Can’t See.</b> You can’t see and automatically fail any ability check that requires sight.<BR><b>Attacks Affected.</b> Attack rolls against you have Advantage, and your attack rolls have Disadvantage."],
         ["charmed", "While you have the Charmed condition, you experience the following effects.<BR><BR><b>Can’t Harm the Charmer.</b> You can’t attack the charmer or target the charmer with damaging abilities or magical effects.<BR><BR><b>Social Advantage.</b> The charmer has Advantage on any ability check to interact with you socially."],
@@ -138,7 +140,7 @@ on('ready', () =>
     ];
 
 
-    let defaultConditionsArray = [
+    const defaultConditionsArray = [
         ["concentrating",
             /concentration check|concentration=1/i,
             "Some spells and other effects require Concentration to remain active, as specified in their descriptions. If the effect’s creator loses Concentration, the effect ends. If the effect has a maximum duration, the effect’s description specifies how long the creator can concentrate on it: up to 1 minute, 1 hour, or some other duration. The creator can end Concentration at any time (no action required). The following factors break Concentration.<br>Another Concentration Effect. You lose Concentration on an effect the moment you start casting a spell that requires Concentration or activate another effect that requires Concentration.<br>Damage. If you take damage, you must succeed on a Constitution saving throw to maintain Concentration. The DC equals 10 or half the damage taken (round down), whichever number is higher, up to a maximum DC of 30.<br>Incapacitated or Dead. Your Concentration ends if you have the Incapacitated condition or you die.",
@@ -390,7 +392,7 @@ on('ready', () =>
     // END SET STATUS CONDITIONS OR TOKEN MARKERS
 
 
-    let defaultConditionsArray_EasyToRead = [
+    const defaultConditionsArray_EasyToRead = [
         ["concentrating",
             /concentration check|concentration=1/i,
             "Some spells and other effects require Concentration to remain active, as specified in their descriptions. If the effect’s creator loses Concentration, the effect ends. If the effect has a maximum duration, the effect’s description specifies how long the creator can concentrate on it: up to 1 minute, 1 hour, or some other duration. The creator can end Concentration at any time (no action required). The following factors break Concentration.<BR>Another Concentration Effect. You lose Concentration on an effect the moment you start casting a spell that requires Concentration or activate another effect that requires Concentration.<BR>Damage. If you take damage, you must succeed on a Constitution saving throw to maintain Concentration. The DC equals 10 or half the damage taken (round down), whichever number is higher, up to a maximum DC of 30.<BR>Incapacitated or Dead. Your Concentration ends if you have the Incapacitated condition or you die.",
@@ -483,7 +485,7 @@ on('ready', () =>
             "unconscious",
             /(be|and|is|magically|become|becomes) unconscious|unconscious condition/i,
             "While you have the Unconscious condition, you experience the following effects.<BR><BR><b>Inert.</b> You have the <a style='background-color: transparent;padding: 0px;color: #702c91;display: inline-block;border: none;' href='!condef incapacitated'>Incapacitated</a> and <a style='background-color: transparent;padding: 0px;color: #702c91;display: inline-block;border: none;' href='!condef prone'>Prone</a> conditions, and you drop whatever you’re holding. When this condition ends, you remain Prone.<BR><BR><b>Speed 0.</b> Your Speed is 0 and can’t increase.<BR><BR><b>Attacks Affected.</b> Attack rolls against you have Advantage.<BR><BR><b>Saving Throws Affected.</b> You automatically fail Strength and Dexterity saving throws.<BR><BR><b>Automatic Critical Hits.</b> Any attack roll that hits you is a Critical Hit if the attacker is within 5 feet of you.<BR><BR><b>Unaware.</b> You’re unaware of your surroundings.",
-            `Unconscious9`
+            `Unconscious`
         ],
         [
             "dead",
@@ -532,7 +534,7 @@ on('ready', () =>
             "diseased",
             /nonmatching string to prevent accidental triggering/i,
             "See the entry on <a style='background-color: transparent;padding: 0px;color: #702c91;display: inline-block;border: none;' href='https://app.roll20.net/compendium/dnd5e/Rules%3ADiseases?sharedCompendium=4665985#toc_1'>Diseases</a> in the Compendium",
-            `Dieseased`
+            `Diseased`
         ],
         [
             "ethereal",
@@ -640,775 +642,980 @@ on('ready', () =>
 
 
     ]
-    // END SET STATUS CONDITIONS OR TOKEN MARKERS
 
-    //Creates Handouts
-    function createHandoutIfMissing(name, html, gmnotes, avatar)
-    {
-        if(!name) return;
-        if(!html && !gmnotes && !avatar) return; // nothing to set
+    // CSS. Chat card styles are unchanged from 1.0.x so cards look the same.
 
-        const existing = findObjs(
-        {
-            _type: "handout",
-            name
-        })[0];
-        if(existing) return;
+    const CSS = {
+        button: 'background-color:#702c91; border-style:none;border-radius:0px 0px 0px 0px; margin:3px 2px 3px 0px; text-decoration:none;display:inline-block;color:#e6e6e6; font-family:Arial; font-size:13px;	padding:0px 7px',
+        publicButton: 'background-color:#702c91; border-style:none;border-radius:10px 0px 0px 10px; margin:3px 2px 3px 3px; text-decoration:none;display:inline-block;color:#e6e6e6; font-family:Arial; font-size:13px;	padding:0px 3px',
+        markerButton: 'background-color:#702c91; border-style:none;border-radius:0px 10px 10px 0px; margin:3px 3px 3px 0px; text-decoration:none;display:inline-block;color:#e6e6e6; font-family:Arial; font-size:13px;	padding:0px 3px',
+        saveButton: 'background-color:#ce0f69; border-width:0px;border-radius:13px; margin:3px; text-transform:capitalize;text-decoration:none;display:inline-block;color:#fff; font-family:Arial; font-size:13px;	padding:0px 7px',
+        groupSaveButton: 'background-color:#ce0f69; border-width:0px;border-radius:13px 0px 0px 13px; margin:3px 1px 3px 3px; text-transform:capitalize;text-decoration:none;display:inline-block;color:#fff; font-family:Arial; font-size:13px;	padding:0px 7px',
+        applyDamageButton: 'background-color:#ce0f69; border-width:0px;border-radius:0px 13px 13px 0px; margin:3px 3px 3px 1px; text-transform:capitalize;text-decoration:none;display:inline-block;color:#fff; font-family:Arial; font-size:13px;	padding:0px 7px',
+        simpleButton: 'background-color:#702c91 !important; border-style:none !important;border-radius:2px; margin:3px 2px 3px 0px; text-decoration:none;display:inline-block;color:#e6e6e6 !important; font-family:Arial; font-size:13px;	padding:0px 7px',
+        conditionName: 'background-color:#702c91; border-style:none;border-radius:6px 6px 0px 0px; margin:-8px -8px 3px -8px; font-weight:bold;text-transform:capitalize;text-decoration:none;display:block;text-align:center;color:#e6e6e6; font-family:Arial; font-size:13px;	padding:0px 7px',
+        report: 'display: block; background-color:#aaa; border-radius:6px; text-decoration:none;color:#111; font-family:Arial; font-size:13px; padding: 8px;',
+        buttonBox: 'position:relative;left: -5px; top: -30px; margin-bottom: -34px; min-height:30px; border: solid 1px #444; border-radius:4px; background-color:#000; color:#ddd; display:block',
+        buttonBoxUnshifted: 'position:relative;left: -5px; min-height:30px; border: solid 1px #444; border-radius:4px; background-color:#000;display:block',
+        reportName: 'font-weight:bold; margin: 0px 2px 0px 3px; color:#ddd',
 
-        const handout = createObj("handout",
-        {
-            name,
-            inplayerjournals: "all",
-            archived: false
-        });
+        // Help handout panel ("gray mode")
+        panel: 'background-color:#9a9a9a; border:1px solid #555; border-radius:4px; padding:4px; color:#000000; font-family:Arial; font-size:13px;',
+        headerBar: 'background-color:#3a3a3a; color:#eeeeee; padding:4px 6px; border-radius:3px; margin-bottom:4px; overflow:hidden;',
+        headerTitle: 'float:left; font-weight:bold; font-size:15px; color:#eeeeee; line-height:22px;',
+        headerButtons: 'float:right;',
+        tab: 'display:inline-block; background-color:#666666 !important; color:#eeeeee !important; border:1px solid #222 !important; border-radius:3px; padding:1px 8px; margin-left:3px; text-decoration:none; font-size:13px;',
+        tabActive: 'display:inline-block; background-color:#d6d6d6 !important; color:#000000 !important; border:1px solid #222 !important; border-radius:3px; padding:1px 8px; margin-left:3px; text-decoration:none; font-size:13px; font-weight:bold;',
+        section: 'background-color:#d6d6d6; border:1px solid #777; border-radius:3px; padding:4px 6px; margin:4px 0px; color:#000000;',
+        sectionTitle: 'font-weight:bold; color:#000000; margin-bottom:3px;',
+        uiButton: 'display:inline-block; background-color:#555555 !important; color:#ffffff !important; border:1px solid #333 !important; border-radius:3px; padding:1px 6px; margin:2px 3px 2px 0px; text-decoration:none; font-size:12px;',
+        uiButtonOn: 'display:inline-block; background-color:#702c91 !important; color:#ffffff !important; border:1px solid #333 !important; border-radius:3px; padding:1px 6px; margin:2px 3px 2px 0px; text-decoration:none; font-size:12px;',
+        uiButtonDanger: 'display:inline-block; background-color:#8a2a2a !important; color:#ffffff !important; border:1px solid #333 !important; border-radius:3px; padding:1px 6px; margin:2px 3px 2px 0px; text-decoration:none; font-size:12px;',
+        table: 'width:100%; border-collapse:collapse; background-color:#d6d6d6; color:#000000;',
+        th: 'background-color:#3a3a3a; color:#eeeeee; text-align:left; padding:3px 4px; font-size:12px;',
+        td: 'border-top:1px solid #999; padding:3px 4px; vertical-align:top; font-size:12px; color:#000000;',
+        tdNarrow: 'border-top:1px solid #999; padding:3px 4px; vertical-align:top; font-size:12px; width:1%; text-align:center; color:#000000;',
+        plainLink: 'color:#000000 !important; background-color:transparent !important; border:none !important; padding:0px; text-decoration:underline;',
+        code: 'font-family:monospace; font-size:11px; color:#000000; word-break:break-all;',
+        markerLink: 'display:inline-block; background-color:transparent !important; border:none !important; padding:0px; text-decoration:none;',
+        markerName: 'font-size:10px; color:#333333; word-break:break-all;',
+        problem: 'color:#7a0000; margin:2px 0px;',
+        pickerCell: 'float:left; width:64px; height:58px; margin:2px; padding:2px; text-align:center; border:1px solid #999; border-radius:3px; background-color:#eeeeee; overflow:hidden;',
+        pickerCellCurrent: 'float:left; width:64px; height:58px; margin:2px; padding:1px; text-align:center; border:2px solid #702c91; border-radius:3px; background-color:#ffffff; overflow:hidden;',
+        clear: 'clear:both;',
+        whisperCard: 'background-color:#d6d6d6; border:1px solid #555; border-radius:4px; padding:4px 6px; color:#000000; font-family:Arial; font-size:13px;',
+        whisperTitle: 'background-color:#3a3a3a; color:#eeeeee; font-weight:bold; padding:2px 6px; margin:-4px -6px 4px -6px; border-radius:3px 3px 0px 0px;'
+    };
 
-        const props = {};
-        if(html) props.notes = html;
-        if(gmnotes) props.gmnotes = gmnotes;
-        if(avatar) props.avatar = avatar;
+    const printChar = '<span style="font-family: pictos">w</span>';
 
-        handout.set(props);
-    }
+    // Logger
 
+    const Logger = {
+        log: (m) => log(`${scriptName} | ${m}`),
+        debug: (m) => { if (DEBUG) log(`${scriptName} [DEBUG] | ${m}`); },
+        error: (m) => log(`${scriptName} [ERROR] | ${m}`)
+    };
 
+    // State
 
-    const buttonstyle = `"background-color:#702c91; border-style:none;border-radius:0px 0px 0px 0px; margin:3px 2px 3px 0px; text-decoration:none;display:inline-block;color:#e6e6e6; font-family:Arial; font-size:13px;	padding:0px 7px"`;
-    const publicButtonStyle = `"background-color:#702c91; border-style:none;border-radius:10px 0px 0px 10px; margin:3px 2px 3px 3px; text-decoration:none;display:inline-block;color:#e6e6e6; font-family:Arial; font-size:13px;	padding:0px 3px"`;
-    const markerButtonStyle = `"background-color:#702c91; border-style:none;border-radius:0px 10px 10px 0px; margin:3px 3px 3px 0px; text-decoration:none;display:inline-block;color:#e6e6e6; font-family:Arial; font-size:13px;	padding:0px 3px"`;
-    const saveButtonstyle = `"background-color:#ce0f69; border-width:0px;border-radius:13px; margin:3px; text-transform:capitalize;text-decoration:none;display:inline-block;color:#fff; font-family:Arial; font-size:13px;	padding:0px 7px"`;
-    const groupSaveButtonstyle = `"background-color:#ce0f69; border-width:0px;border-radius:13px 0px 0px 13px; margin:3px 1px 3px 3px; text-transform:capitalize;text-decoration:none;display:inline-block;color:#fff; font-family:Arial; font-size:13px;	padding:0px 7px"`;
-    const applyDamageButtonstyle = `"background-color:#ce0f69; border-width:0px;border-radius:0px 13px 13px 0px; margin:3px 3px 3px 1px; text-transform:capitalize;text-decoration:none;display:inline-block;color:#fff; font-family:Arial; font-size:13px;	padding:0px 7px"`;
-    const simpleButtonstyle = `"background-color:#702c91; border-style:none;border-radius:2px; margin:3px 2px 3px 0px; text-decoration:none;display:inline-block;color:#e6e6e6; font-family:Arial; font-size:13px;	padding:0px 7px"`;
+    const State = {
+        initialize: () => {
+            const s = state[scriptName];
+            if (!s || s.version !== schemaVersion) {
+                Logger.log(`Updating schema to v${schemaVersion}`);
+                state[scriptName] = {
+                    version: schemaVersion,
+                    helpMode: 'help',
+                    pickerEntry: '',
+                    concentrationBar: 'bar1',
+                    gmOnlyMigrated: false
+                };
+            }
+        },
+        get: () => state[scriptName]
+    };
 
-    const conditionnamestyle = `"background-color:#702c91; border-style:none;border-radius:6px 6px 0px 0px; margin:-8px -8px 3px -8px; font-weight:bold;text-transform:capitalize;text-decoration:none;display:block;text-align:center;color:#e6e6e6; font-family:Arial; font-size:13px;	padding:0px 7px"`;
+    // Utilities
 
-    const reportstyle = `"display: block; background-color:#aaa; border-radius:6px; text-decoration:none;color:#111; font-family:Arial; font-size:13px; padding: 8px;"`;
-    const preportstyle = `"display: block; background-color:#aaa; border-radius:6px; text-decoration:none;color:#111; font-family:Arial; font-size:13px; padding: 8px;"`;
-    const regexForTitles = /<a style='background-color: transparent;padding: 0px;color: #702c91;display: inline-block;border: none;' href='!condef incapacitated'>incapacitated<\/a>/;
-    const buttonbox = `<div style='position:relative;left: -5px; top: -30px; margin-bottom: -34px; min-height:30px; border: solid 1px #444; border-radius:4px; background-color:#000; color:#ddd; display:block'>`;
-    const buttonboxUnshifted = `<div style='position:relative;left: -5px; top: min-height:30px; border: solid 1px #444; border-radius:4px; background-color:#000;display:block'>`;
-    const buttonMenuStyle = `"display:block; border:1px solid #555; padding:3px; border-radius:4px; background-color:#bbb;"`;
-    const printChar = '<span style="font-family: pictos">w</a>';
+    const esc = (s) => String(s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+    const decodeEntities = (s) => String(s)
+        .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(parseInt(n, 10)))
+        .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
+    // Values that went through a button href may carry %3A for colons
+    const decodeValue = (s) => decodeEntities(String(s || '')).replace(/%3A/gi, ':').trim();
 
+    // Text placed in a handout href: no colons (Roll20 drops such links), no quotes
+    const hrefSafe = (s) => String(s).replace(/:/g, '%3A').replace(/"/g, '&quot;');
 
-    const helpHTML = `<h2>Condefinition</h2><h3>What it does</h3><p>Condefinition reads incoming roll templates and looks for imposed conditions and saving throws. It display a button(s) in chat that allow you to quickly apply a corresponding token marker, define the condition, track concentration, roll saving throws and/or apply damage from spells or effects that are triggered by saving throws.</p><ul><li>If the roll template contains a saving throw, it gives a button for the saving throw. Press the button and click on a target to have it roll the appropriate save. If you have <b>GroupCheck</b> installed, it will run a groupcheck save. If you have <b><a href=\"https://app.roll20.net/forum/post/3631602/script-groupcheck-roll-checks-saves-et-cetera-for-many-tokens-at-once/?pageforid=4359153#post-4359153\">Apply Damage</a></b> installed, it will run through the steps to do a save and apply damage.</li><li>If the roll template contains an imposed condition, it will create a button to define the condition. If there is a cross reference in the definition of the condition, it&nbsp; will create an inline link. You can also hover over the button for the text. You can use this button to whisper the text to yourself, or broadcast to the players.</li><li>You can also toggle that condition on any selected tokens. Assigning token markers requires installing <b>TokenMod</b>, and for greater facility, <b>LibTokenMarkers</b>. It comes with the default Status Markers assigned, but the script creates a configuration handout that can be edited to use custom token markers. Instructions are included later in this handout.</li><li>If you installed this Mod using Roll20 One-Click, it should automatically install&nbsp;<b>GroupCheck</b>,&nbsp;<b>TokenMod</b>, and&nbsp;<b>LibTokenMarkers</b>&nbsp;if they are not already present.&nbsp;<b><a href=\"https://app.roll20.net/forum/post/3631602/script-groupcheck-roll-checks-saves-et-cetera-for-many-tokens-at-once/?pageforid=4359153#post-4359153\">Apply Damage</a></b>&nbsp;needs to be installed manually if you want its functionality.</li><li>Besides the official conditions, this also tracks mentions in chat for many common features that benefit from markers, such as raging, using Hunter's Mark, Hexblade's Curse and more. Each of these has buttons to toggle or define the effect.</li><li>The marker for the Concentrating condition also tracks concentration, and prompts for a Constitution Saving Throw when the token takes damage. See below for details.&nbsp;</li><li>This script has been written to work on Classic or Jumpgate, and with the 2014 and/or 2024 sheets for 5e D&amp;D. Instructions for using this with <b>Condition Sync </b>(2024 sheet only) are included below in the configuration section. A dedicated user could probably adapt this for other sheets, but you would need to install the code manually. Contact me for guidance if you need it, but you will need a decent understanding of JavaScript.</li></ul><h3>What it can't do</h3><p>Currently, there are some limitations:</p><ul><li>This is built for GMs to facilitate running NPCs. Although most of the functions will work with PCs as well, and buttons should display for any player whose actions generate them, not every bit of it is player-accessible</li><li>The conditions are matched to tokens and their markers, not character sheets. This is the intended behavior as each instance of a goblin (for example) can have its own imposed conditions. The only exception is if you are using <b>Condition Sync</b> on the 2024 sheet. In this case, Roll20 will sync PC sheet conditions with the appropriate token markers and vice versa)</li><li>I have tried to catch every variation of condition wording, but I have probably missed a few incidences, particularly in products which do not adhere well to the WotC style.</li><li>In this iteration, all buttons and definitions are whispered to the controller of the NPC, typically the GM. If there is interest, I may change this to obey the whisper settings of the NPC, but I did not want to spam the chat.&nbsp;</li></ul><h3>Helper Scripts</h3><ul><li>Required: <b>Token-mod</b>, <b>libTokenMarkers</b></li><li>Improved by: <b>GroupCheck</b>,&nbsp;<b><a href=\"https://app.roll20.net/forum/post/3631602/script-groupcheck-roll-checks-saves-et-cetera-for-many-tokens-at-once/?pageforid=4359153#post-4359153\">Apply Damage</a></b></li></ul><h2>Operation</h2><h3><b>Buttons</b></h3><p>Every time a condition is implied by something in a chat roll template, or if the report function is used on a selected token, the script produces a button. Each button has three parts.</p><p>The middle, largest part of the button will send a message tot he GM in chat, that defines the condition. Sometimes, this will have links to other conditions that the condition imposes. Such as an <i>Unconscious</i> character is also <i>Incapacitated</i>.</p><p>The left side of the button has a word balloon graphic. This also send the definition to chat, but in this case, it is visible to all players.</p><p>The right hand side of the button shows the marker associated with that condition. It will toggle the marker for any and all selected tokens.</p><p><img src=\"https://files.d20.io/images/442935594/yOS7eoRAux8WyT5rvSFaLg/original.png?1748567284\"></p><p><br></p><h3><b>List All Common Condition Definitions</b></h3><p>Condefinition can produce a reference palette of all official condition buttons.<span style=\"background-color: rgba( 0 , 0 , 0 , 0 )\">&nbsp;Type <code>!condef-all</code>&nbsp; to display the report. Note that the script tracks more markers than this, such as \"Raging\", or \"Marked\". These are just the official <i>conditions</i> defined by the rules.</span></p><p><img src=\"https://files.d20.io/images/442933995/z7UHtU9JRZgfR0p0vx_H4g/original.png?1748566537\"></p><p><br></p><h3>Concentration</h3><p>Condefintion will monitor if the token taking damage has a defined concentration marker on it. If you reduce the hit point bar of a concentrating token, the script will prompt you to make the appropriate Constitution save.</p><p>Example. \"Morrigan\" just took 30 hp of damage while concentrating on a spell. The Script notes that the concentration marker was active, calculates the saving throw and produces a button that will cause the selected token to roll a saving throw. Note: In order to make this script work with both the 2014 and 2024 sheets, the <b>Group Check</b> mod is required and configured for your sheet(s). If you installed Condefinition via Roll20 One Click, it should have installed all helper scripts automatically. See the first section of this handout for more details.&nbsp;</p><p><img src=\"https://files.d20.io/images/442936255/oTJKREx0B8Dwp5TQ6VGxyg/original.png?1748567553\"></p><p><br></p><h3>Report</h3><p>Condefintion also allows you to select any number of tokens and run <code>!condef-report</code>. The script produces a set of report buttons for each selected token that has a defined condition marker on it. In this case, the sub-buttons that toggle token markers will only affect the respective token, and that token does not need to be selected.</p><p><img src=\"https://files.d20.io/images/442937172/myYkaSLzPA8hqYG9xKlu_g/original.png?1748568068\"></p><p><br></p><h3>Automation of Abilities that Force Saving Throws</h3><p>This feature requires both <b>Group Check</b>, and the manually installed script<span style=\"font-family: &#34;proxima nova&#34; , , , &#34;system-ui&#34; , &#34;segoe ui&#34; , &#34;roboto&#34; , , &#34;ubuntu&#34; , &#34;cantarell&#34; , &#34;helvetica neue&#34; , sans-serif\">&nbsp;</span><b style=\"font-family: &#34;proxima nova&#34; , , , &#34;system-ui&#34; , &#34;segoe ui&#34; , &#34;roboto&#34; , , &#34;ubuntu&#34; , &#34;cantarell&#34; , &#34;helvetica neue&#34; , sans-serif\"><a href=\"https://app.roll20.net/forum/post/3631602/script-groupcheck-roll-checks-saves-et-cetera-for-many-tokens-at-once/?pageforid=4359153#post-4359153\">Apply Damage</a></b>&nbsp;in order to function. It also requires that the spell or feature of a creature is sent to chat with the Description turned on. In some cases this requires rolling damage or clicking the roll template button that shows the spell description. There are too many sheet variables to account for here, but in short, the keywords needed in order to trigger the script must have been sent to chat.&nbsp;</p><p><img src=\"https://files.d20.io/images/442940114/kWl_PCGDYV8f_9cs_jw_Yw/original.png?1748569736\"></p><p>The button produced is very similar to the concentration check button. In this case, the left half will roll a saving throw for all selected tokens. If you have Apply Damage installed, it will also walk you through the steps necessary to resolve the roll and apply damage accordingly. Note that this function will work on a combination of selected 2014 and 2024 tokens.</p><p><img src=\"https://files.d20.io/images/442941123/VzdgD5qvSLHRqwKBX2rXNw/original.png?1748570402\"></p><p><br></p><h2>Configuration</h2><p>Out of the box, this script will support conditions defined by both the 2014 and 2024 rule sets. It also can switch between the default token markers or my own Easy to Read token markers. This latter is entirely for my own convenience, and they are not required in any way for the script to function.</p><h4>The Condefinitions Handout</h4><p>Type <code>!condef help</code> or <code>!condef config</code> in chat to call up the configuration controls.&nbsp;</p><p>Condefinition uses a lot of Regular Expressions (search code) to find and apply token markers and definitions. It reads these from a handout called Condefinitions. You can edit this handout manually. It has all of the code needed to define the conditions wrapped in a code block. You can edit the names, the definitions, the search code and the name of the corresponding token marker. The edited text must be clean plain text wrapped in code tags using the Code style button in the editor. Most users will only need to change the name of the token marker to match their chosen set.</p><p><b>Configuring for Condition Sync ( D&amp;D by Roll20 (2024) sheet only)</b></p><p>Condition Sync is a feature that keeps character sheet conditions and token markers in sync. For example, if a player applies the \"Blinded\" condition on their character sheet, the corresponding token marker will be automatically applied to their token. Likewise, if the \"Blinded\" token marker is applied to the token, the character sheet will update to reflect the condition.</p><p>This functionality works by renaming 15 specific token markers to match the naming format recognized by the 2024 character sheet (e.g., sheet-blinded). (There are actually 16 syncing conditions, but the \"Custom\" condition is a catchall that is outside of the purview of this script).</p><p><b>To enable Condition Sync in this script:</b></p><ol><li><b>Choose a 2024 rule set using the appropriate button.</b></li><li><b>Click the \"Use Condition-Sync Marker Names\" button.</b></li><li><b>Finally, click \"Apply Configuration\" to save the changes.</b></li></ol><p><br></p><p>If you don't feel comfortable editing the other code, or do so and make a mistake which breaks the handout, you can reset to the default using the buttons in the configuration panel. The script contains defaults for the 2014 and 2024 rule sets, using the default token markers provided by Roll20. <i>I original wrote this script using my own Marketplace set, so if you have installed my \"Easy to Read Token Markers\" set, then there are also buttons that set defaults for those. This Marketplace set is honestly for my own convenience, and the script does not require this set in any way.</i></p><p>Each Condefintion definition is four lines long, and separated by an empty line.</p><ul><li><b>Line 1</b> is the name of the condition</li><li><b>Line 2</b> is the Regular Expression (REGEX) used to trigger the operation of the script. It's a list of search terms that match condition and effect names. If you are not familiar with REGEX, just leave that line alone and you should be fine.</li><li><b>Line 3</b> is the definition of the condition or effect.. This must all be on one line, and can accept simple html styling.</li><li><b>Line 4</b> is the name of the associated token marker.</li></ul><p>After editing and saving the configuration document, you must press the \"Update Conditions\" button in the chat configuration controls. This will apply the conditions immediately.</p><p><b>It is strongly advised that if you do make home brew changes, you duplicate the Condefinitions Handout to use as a backup.</b> the controls can \"reset to factory specs\", but they cannot undo breaking changes.</p><p>If you create a configuration that uses a marketplace set of Token Markers that you prefer, feel free to share with others. It can be copied and pasted between games, so long as you are careful to paste clean text only (hold down the shift key while pasting, or copy from a plain text editor), and wrap the whole thing in the \"Code\" style.</p><p><img src=\"https://files.d20.io/images/442943259/dwGOgHA6nb3a8fRJIat8Dw/original.png?1748571846\"></p><p><br></p><p><br></p>`;
-    //createHandoutIfMissing("Help: Condefinition", helpHTML);
-    createHandoutIfMissing("Help: Condefinition", helpHTML, "", "https://s3.amazonaws.com/files.d20.io/images/442783616/hDkduTWDpcVEKomHnbb6AQ/med.png");
+    // Default text for a ?{} query inside a handout href. Double-encoded so the href
+    // reaches Roll20 holding numeric entities, as a chat button would.
+    const queryDefault = (s) => String(s).replace(/[&|}{,@%[\]:"<>?]/g, (c) => `&amp;#${c.charCodeAt(0)};`);
 
-    //Only include these buttons if the user has the Easy To Read markers from the Marketplace
-const marketButtons = markerExists("Hexed3")
-    ? `<b>Easy to Read Markers (Marketplace)</b><br>` +
-      makeGenericButton("2014", "!condef-easy2014") + `&nbsp;` +
-      makeGenericButton("2024", "!condef-easy2024") + `<br>`
-    : "";
+    const stripHTML = (s) => String(s)
+        .replace(/<BR\s*\/?>/gi, ' ')
+        .replace(/<[^>]+>/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
 
-        const getConfigMessage = () => `<br>` +
-        `Condefinition uses a lot of Regular Expressions (search code) to find and apply token markers and definitions. It reads these from a handout called Condefinitions. This handout has all of the code needed to define the conditions in a code block. You can edit the names, the definitions, the search code and the name of the corresponding token marker. The edited text must be clean plain text wrapped in code tags using the Code style button in the editor. Most users will only need to change the name of the token marker to match their chosen set.<BR><BR>If you don't feel comfortable editing the other code, or do so and make a mistake which breaks the handout, you can reset to the default using the buttons in the configuration panel. The script contains defaults for the 2014 and 2024 rule sets, using the default token markers provided by Roll20. I original wrote this script using my own Marketplace set, so if you have installed my "Easy to Read Token Markers" set, then there are also buttons that set defaults for those. This Marketplace set is honestly for my own convenience, and the script does not require this set in any way.` + `<BR><BR>` +
-        `<div style=${buttonMenuStyle}>` +
+    const titleText = (s) => esc(decodeEntities(stripHTML(s)));
 
-        (marketButtons ? 
-        `<B>Choose your Rule and Marker Sets:</B>` + `<br><br>` +
-        `<B>Generic Token Markers</B>`
-        :`<B>Choose Your Rule Set</B>`) + `<br>` +
-        makeGenericButton("2014", "!condef-generic2014") + `&nbsp;` +
-        makeGenericButton("2024", "!condef-generic2024") + `<br>` +
+    const getPlayerName = (playerid) => {
+        if (!playerid || playerid === 'API') return 'gm';
+        const p = getObj('player', playerid);
+        return p ? p.get('_displayname') : 'gm';
+    };
 
-        marketButtons +
+    const isGMorAPI = (playerid) => playerid === 'API' || playerIsGM(playerid);
 
-         `<br>` +
-        /*    `<B>Modify for Condition Sync?</B>` + `<br>` +
-        makeGenericButton("Use Condition-Sync Marker Names", "!condef-sheetmarkers") + `<br><br>` +
-        */
-        `<B>Edit Manually from Handout</B>` + `<br>` +
-        makeGenericButton("Open Handout", getHandoutURL("Condefinitions")) +
-        `<br><br>` +
+    // Marker names on a token, lowercased, with ::id and @number removed
+    const tokenMarkerNames = (token) => (token.get('statusmarkers') || '')
+        .split(',')
+        .filter(s => s.length)
+        .map(s => s.replace(/@\d+$/, '').split('::')[0].toLowerCase());
 
-        `<B>Critical Last Step:</B>` + `<br>` +
-        makeGenericButton("Apply Configuration", "!condef-loadconditions") +  `<br>` +
+    const markerKey = (marker) => String(marker || '').replace(/;;.*$/, '').split('::')[0].trim().toLowerCase();
 
-        
-        `</div>` +
-        `<br>` +
-        `<div style="text-align:center` + makeGenericButton("&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Help&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;", getHandoutURL("Help: Condefinition")) + `</div>`
-;
+    const getHandout = (name) => findObjs({ _type: 'handout', name })[0];
 
+    const handoutURL = (h) => (h ? `https://journal.roll20.net/handout/${h.id}` : '');
 
+    // Journal links need an inner span or Roll20 forces its own link color
+    const journalButton = (label, h, style = CSS.uiButton, title = '') =>
+        h ? `<a href="${handoutURL(h)}" style="${style}"${title ? ` title="${esc(title)}"` : ''}><span style="color:#ffffff;">${label}</span></a>` : '';
 
+    const cmdButton = (label, href, style = CSS.uiButton, title = '') =>
+        `<a href="${href}" style="${style}"${title ? ` title="${esc(title)}"` : ''}>${label}</a>`;
 
+    const hasLib = () => 'undefined' !== typeof libTokenMarkers &&
+        !['getStatus', 'getStatuses', 'getOrderedList'].find(k => 'function' !== typeof libTokenMarkers[k]);
+
+    // True only if a marker with exactly this name exists in the game
+    const markerExists = (marker) => {
+        if (!marker || !marker.length || !hasLib()) return false;
+        const match = /(@\d+$|:)/.exec(marker);
+        const key = marker.slice(0, match ? match.index : marker.length);
+        const status = libTokenMarkers.getStatus(key);
+        return !!status && status.getName() === marker;
+    };
+
+    const markerImage = (marker, height = 12) => {
+        if (!hasLib() || !marker) return '';
+        const status = libTokenMarkers.getStatus(String(marker).replace(/;;.*$/, '').split('::')[0]);
+        if (status && status.url && status.url.length) {
+            return `<img src="${status.url}" style="margin-top:-1px; height:${height}px;">`;
+        }
+        return '';
+    };
+
+    // Marker image for the Configure table and picker, colored dot for color markers
+    const markerHTML = (status, size = 20) => {
+        if (status && status.url && status.url.length) {
+            return `<img src="${status.url}" style="height:${size}px; width:${size}px;">`;
+        }
+        if (status && typeof status.getHTML === 'function') {
+            try { return status.getHTML(size / 20); } catch (e) { /* fall through */ }
+        }
+        return `<span style="font-family:pictos; font-size:${size - 4}px; color:#333;">L</span>`;
+    };
+
+    const has2024Sheet = () => {
+        const markers = hasLib() ? libTokenMarkers.getOrderedList() : [];
+        if (markers.find(m => /^sheet-/i.test(m.getName()))) return true;
+        return !!findObjs({ _type: 'character' }).find(c => /dnd2024/i.test(c.get('charactersheetname') || ''));
+    };
+
+    const hasEasyToRead = () => markerExists('Hexed3');
+
+    // Output
+
+    const Output = {
+        raw: (speaker, text) => {
+            if (/@\{/.test(text)) Logger.error('Outgoing message contains a raw @{ reference');
+            sendChat(speaker, text, null, { noarchive: true });
+        },
+        // Whisper by player id; never by msg.who
+        whisper: (playerid, html, speaker = '') => {
+            Output.raw(speaker, `/w "${getPlayerName(playerid)}" ${html}`);
+        },
+        whisperGM: (html, speaker = '') => Output.raw(speaker, `/w gm ${html}`),
+        public: (html, speaker = '') => Output.raw(speaker, html),
+        card: (playerid, title, body) => {
+            Output.whisper(playerid, `<div style="${CSS.whisperCard}"><div style="${CSS.whisperTitle}">${title}</div>${body}</div>`, scriptName);
+        }
+    };
+
+    // Condition data: parse, serialize, load, save
 
     let conditionsArray = [];
-    loadConditionsFromHandout();
+    let concentrationMarker = DEFAULT_CONCENTRATION_MARKER;
+    let loadProblems = [];
 
-    let ConcentrationMarker = (conditionsArray.find(([k]) => k.toLowerCase() === "concentrating") || [, , , "death-zone"])[3];
-    let condefConcentrationMarker = "status_" + ConcentrationMarker;
+    const updateConcentrationMarker = () => {
+        const entry = conditionsArray.find(([k]) => String(k).toLowerCase() === 'concentrating');
+        concentrationMarker = (entry && entry[3]) ? entry[3] : DEFAULT_CONCENTRATION_MARKER;
+    };
 
+    // Same block format as 1.0.x; returns entries plus any problems found
+    const deserialize = (notes) => {
+        const problems = [];
+        const text = decodeEntities(String(notes || '')
+            .replace(/^\s*<pre[^>]*>/i, '')
+            .replace(/<\/pre>\s*$/i, ''));
+        const blocks = text.split(/\r?\n\s*\r?\n/).map(b => b.trim()).filter(b => b.length);
+        const entries = [];
+        blocks.forEach((block, i) => {
+            const lines = block.split(/\r?\n/);
+            if (lines.length !== 4) {
+                problems.push({ type: 'lines', text: `Entry ${i + 1} ("${lines[0]}") has ${lines.length} lines instead of 4 and is ignored.` });
+                return;
+            }
+            const [key, regexStr, description, label] = lines.map(l => l.replace(/\s+$/, ''));
+            const m = regexStr.match(/^\/(.+)\/([gimsuy]*)$/);
+            let regex = /.^/;
+            let regexOK = false;
+            if (m) {
+                try { regex = new RegExp(m[1], m[2]); regexOK = true; } catch (e) { /* reported below */ }
+            }
+            if (!regexOK) problems.push({ type: 'regex', name: key, text: `"${key}": the search code (line 2) is not a valid regular expression.` });
+            entries.push([key, regex, description, label.trim()]);
+        });
+        return { entries, problems };
+    };
 
+    const serialize = (entries) => {
+        const content = entries.map(([key, regex, description, label]) => `${key}\n${regex.toString()}\n${description}\n${label}`).join('\n\n');
+        return `<pre>${content.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>`;
+    };
 
-    let applyDamageIsInstalled = false;
-    //check for dependencies
-    if(typeof ApplyDamage !== "undefined")
-    {
-        applyDamageIsInstalled = true;
-    }
-
-    let groupCheckIsInstalled = false;
-    if(typeof GroupCheck !== "undefined")
-    {
-        groupCheckIsInstalled = true;
-    }
-
-
-    const version = '1.0.3';
-    log('Condefinitions v' + version + ' is ready! --offset ' + API_Meta.Condefinition.offset + ' for the D&D 5th Edition by Roll20 Sheet. Command is !condef-help');
-    loadConditionsFromHandout();
-
-    function getHandoutURL(handoutName)
-    {
-        const handout = findObjs(
-        {
-            _type: "handout",
-            name: handoutName
-        })[0];
-        if(!handout)
-        {
-            sendMessage("No Condefintions Handout could be found. Press one of the default settings buttons to create a new handout.")
-            return `"No Handout was found"`;
+    const validate = (entries) => {
+        const problems = [];
+        const seen = {};
+        entries.forEach(([key, , , label]) => {
+            const k = String(key).toLowerCase();
+            if (seen[k]) problems.push({ type: 'duplicate', name: key, text: `"${key}" appears more than once.` });
+            seen[k] = true;
+            if (!label || !label.length) {
+                problems.push({ type: 'marker', name: key, text: `"${key}" has no marker name (line 4).` });
+            } else if (hasLib() && !/^sheet-/i.test(label) && !markerExists(label.replace(/;;.*$/, '').split('::')[0])) {
+                problems.push({ type: 'marker', name: key, text: `"${key}": no marker named "${label}" exists in this game.` });
+            }
+        });
+        if (!entries.find(([k]) => String(k).toLowerCase() === 'concentrating')) {
+            problems.push({ type: 'concentrating', text: `There is no "concentrating" entry. Concentration checks use the default marker (${DEFAULT_CONCENTRATION_MARKER}).` });
         }
-        else
-        {
-            const id = handout.get("_id");
-            return `https://journal.roll20.net/handout/${id}`;
+        return problems;
+    };
+
+    const getProblems = () => loadProblems.concat(validate(conditionsArray));
+
+    const mergeDescriptions = (originalArray, newConditions) => originalArray.map(([key, regex, desc, marker]) => {
+        const match = newConditions.find(d => d[0] === key);
+        return [key, regex, match ? match[1] : desc, marker];
+    });
+
+    // Write entries to the handout and use them right away (no read-back)
+    const saveConditions = (entries) => {
+        let h = getHandout(DATA_HANDOUT);
+        if (!h) h = createObj('handout', { name: DATA_HANDOUT, inplayerjournals: '', archived: false });
+        h.set({ notes: serialize(entries) });
+        conditionsArray = entries;
+        loadProblems = [];
+        updateConcentrationMarker();
+        HelpHandout.refreshIfConfig();
+    };
+
+    const loadConditions = (callback) => {
+        const h = getHandout(DATA_HANDOUT);
+        if (!h) {
+            Logger.log(`Handout '${DATA_HANDOUT}' not found. Creating it with the default configuration.`);
+            saveConditions(defaultConditionsArray.map(e => e.slice()));
+            if (callback) callback();
+            return;
         }
-    }
+        h.get('notes', (notes) => {
+            const { entries, problems } = deserialize(notes);
+            if (entries.length) {
+                conditionsArray = entries;
+            } else {
+                Logger.error(`No valid conditions found in '${DATA_HANDOUT}'.`);
+            }
+            loadProblems = problems;
+            updateConcentrationMarker();
+            if (callback) callback();
+        });
+    };
 
+    const findEntry = (name) => {
+        const n = String(name || '');
+        return conditionsArray.find(([k]) => k === n) || conditionsArray.find(([k]) => String(k).toLowerCase() === n.toLowerCase());
+    };
 
-    function getConditionIcon(conditionName)
-    {
-        const iconMap = {
-            blinded: "bleeding-eye",
-            charmed: "chained-heart",
-            // Extend as needed
+    const validName = (name) => /^[A-Za-z0-9_-]+$/.test(name);
+
+    // Copies the live handout to the archived backup, then runs next()
+    const backup = (next) => {
+        const live = getHandout(DATA_HANDOUT);
+        if (!live) { next(); return; }
+        live.get('notes', (notes) => {
+            let b = getHandout(BACKUP_HANDOUT);
+            if (!b) b = createObj('handout', { name: BACKUP_HANDOUT, inplayerjournals: '', archived: true });
+            b.set({ notes: notes || '', archived: true, inplayerjournals: '' });
+            next();
+        });
+    };
+
+    // Chat card buttons (unchanged look)
+
+    const makeButton = (conditionName, descriptionText, tokenMarker, tokenID) => {
+        let tmLabel = '<span style="font-family: pictos">L</span>';
+        const img = markerImage(tokenMarker);
+        if (img) tmLabel = img;
+        const title = titleText(descriptionText);
+        const ids = tokenID ? ` --ignore-selected --ids ${tokenID}` : '';
+        return `<div style="display:inline-block"><a href="!pcondef ${conditionName}" title="${title}" style="${CSS.publicButton}">${printChar}</a><a href="!condef ${conditionName}" title="${title}" style="${CSS.button}">${conditionName}</a><a href="!condef-toggle ${tokenMarker}${ids}" style="${CSS.markerButton}">${tmLabel}</a></div>`;
+    };
+
+    // Help handout (Help and Configure modes)
+
+    const HelpHandout = (() => {
+
+        const getOrCreate = () => {
+            let h = getHandout(HELP_HANDOUT);
+            if (!h) h = createObj('handout', { name: HELP_HANDOUT, inplayerjournals: '', archived: false });
+            if (h.get('avatar') !== HELP_AVATAR) h.set({ avatar: HELP_AVATAR });
+            return h;
         };
-        return iconMap[conditionName] || "question-mark";
-    }
 
+        const header = (mode) => `<div style="${CSS.headerBar}">` +
+            `<div style="${CSS.headerTitle}">Condefinition <span style="font-weight:normal; font-size:11px;">v${version}</span></div>` +
+            `<div style="${CSS.headerButtons}">` +
+            cmdButton('Help', '!condef --mode help', mode === 'help' ? CSS.tabActive : CSS.tab) +
+            cmdButton('Configure', '!condef --mode config', mode === 'config' ? CSS.tabActive : CSS.tab) +
+            `</div></div>`;
 
+        const helpBody = () => {
+            const dataLink = journalButton('Condefinitions handout', getHandout(DATA_HANDOUT));
+            return `<h2>Condefinition</h2>` +
+            `<h3>What it does</h3>` +
+            `<p>Condefinition reads incoming roll templates and looks for imposed conditions and saving throws. It displays buttons in chat that let you apply the matching token marker, define the condition, track concentration, roll saving throws, and apply damage from effects that call for a saving throw.</p>` +
+            `<ul>` +
+            `<li>If the roll template contains a saving throw, a button rolls that save for a target. With <b>GroupCheck</b> installed it runs a GroupCheck save. With <b><a href="https://app.roll20.net/forum/post/3631602/script-groupcheck-roll-checks-saves-et-cetera-for-many-tokens-at-once/?pageforid=4359153#post-4359153">Apply Damage</a></b> also installed, it walks through the save and applies damage.</li>` +
+            `<li>If the roll template imposes a condition, a button defines it. Cross-references in a definition become links. Hover over the button to read the text, or send it to yourself or to everyone.</li>` +
+            `<li>The marker part of the button toggles the condition's marker on selected tokens. This needs <b>TokenMod</b> and <b>libTokenMarkers</b>.</li>` +
+            `<li>Besides the official conditions, it tracks common effects that benefit from markers, such as Raging, Hunter's Mark and Hexblade's Curse.</li>` +
+            `<li>The Concentrating marker also tracks concentration and prompts for a Constitution save when the token takes damage.</li>` +
+            `<li>Works on Jumpgate with the 2014 and 2024 D&amp;D 5e sheets.</li>` +
+            `</ul>` +
+            `<h3>What it can't do</h3>` +
+            `<ul>` +
+            `<li>It is built for GMs running NPCs. Players see buttons for their own rolls, but not every feature is available to them.</li>` +
+            `<li>Conditions are tracked by token marker, not on the character sheet, so each goblin can have its own conditions. The exception is Condition Sync on the 2024 sheet (see Configuration).</li>` +
+            `<li>Some condition wording may be missed, especially in content that doesn't follow the official style.</li>` +
+            `<li>Buttons and definitions are whispered to whoever made the roll, and to the GM.</li>` +
+            `</ul>` +
+            `<h3>Helper scripts</h3>` +
+            `<ul><li>Required: <b>TokenMod</b>, <b>libTokenMarkers</b></li><li>Recommended: <b>GroupCheck</b>, <b>Apply Damage</b></li></ul>` +
+            `<h2>Operation</h2>` +
+            `<h3>Buttons</h3>` +
+            `<p>Each condition button has three parts. The middle part whispers the definition to you. The word balloon on the left posts the definition to everyone. The marker on the right toggles that marker on all selected tokens.</p>` +
+            `<p><img src="https://files.d20.io/images/442935594/yOS7eoRAux8WyT5rvSFaLg/original.png?1748567284"></p>` +
+            `<h3>List all condition definitions</h3>` +
+            `<p>Type <code>!condef --all</code> to show buttons for all official conditions. The script tracks more effects than these.</p>` +
+            `<p><img src="https://files.d20.io/images/442933995/z7UHtU9JRZgfR0p0vx_H4g/original.png?1748566537"></p>` +
+            `<h3>Concentration</h3>` +
+            `<p>When a token with the Concentrating marker loses hit points, the script posts a button for the Constitution save with the right DC (half the damage, minimum 10, maximum 30). The hit point bar it watches is set in Configure mode (bar 1 by default). This needs <b>GroupCheck</b> configured for your sheet.</p>` +
+            `<p><img src="https://files.d20.io/images/442936255/oTJKREx0B8Dwp5TQ6VGxyg/original.png?1748567553"></p>` +
+            `<h3>Report</h3>` +
+            `<p>Select any number of tokens and type <code>!condef --report</code>. Each selected token gets a row of buttons for its tracked conditions. The marker buttons in a report affect only that token, and it does not need to be selected.</p>` +
+            `<p><img src="https://files.d20.io/images/442937172/myYkaSLzPA8hqYG9xKlu_g/original.png?1748568068"></p>` +
+            `<h3>Abilities that force saving throws</h3>` +
+            `<p>This needs <b>GroupCheck</b> and <b>Apply Damage</b>, and the spell or feature must be sent to chat with its description. The left half of the button rolls the save for all selected tokens; the right half walks through applying damage. It works with a mix of 2014 and 2024 tokens.</p>` +
+            `<p><img src="https://files.d20.io/images/442940114/kWl_PCGDYV8f_9cs_jw_Yw/original.png?1748569736"></p>` +
+            `<p><img src="https://files.d20.io/images/442941123/VzdgD5qvSLHRqwKBX2rXNw/original.png?1748570402"></p>` +
+            `<h2>Configuration</h2>` +
+            `<p>Click <b>Configure</b> at the top of this handout. Each condition is a row:</p>` +
+            `<ul>` +
+            `<li><b>Marker:</b> click the marker image to choose from every marker in the game: Roll20's defaults, your custom sets, and the 2024 sheet markers.</li>` +
+            `<li><b>Name:</b> click to rename. Names are one word (letters, numbers, - and _).</li>` +
+            `<li><b>Description:</b> edit these in the ${dataLink || 'Condefinitions handout'}; Roll20's prompt box is too small for long text.</li>` +
+            `<li><b>Search code:</b> the regular expression that finds the condition in chat. Click to edit. Invalid code is rejected.</li>` +
+            `<li><b>Duplicate</b> and <b>Delete</b> each entry, or <b>Add Entry</b> at the bottom.</li>` +
+            `</ul>` +
+            `<p>Changes take effect immediately.</p>` +
+            `<h3>Presets</h3>` +
+            `<p>Presets replace the configuration with a default set: Roll20's default markers or the Easy to Read marker set (shown only if installed), with 2014 or 2024 definitions. Before any preset, the current configuration is copied to an archived handout called "${BACKUP_HANDOUT}". <b>Restore Backup</b> swaps it back.</p>` +
+            `<h3>Condition Sync (2024 sheet)</h3>` +
+            `<p>Condition Sync keeps sheet conditions and token markers in step. It uses marker names such as <code>sheet-blinded</code>. The <b>Condition Sync marker names</b> preset changes the marker of the 16 synced conditions to those names and leaves everything else alone.</p>` +
+            `<h3>Editing the handout directly</h3>` +
+            `<p>Advanced users can edit the ${dataLink || 'Condefinitions handout'} by hand. Each entry is four lines, separated by an empty line:</p>` +
+            `<ol><li>The condition name</li><li>The search code (regular expression)</li><li>The definition, all on one line; simple HTML is allowed</li><li>The token marker name</li></ol>` +
+            `<p>The text must be plain text inside a code block (the Code style in the editor). Changes are picked up when the handout is saved. If they are not, click <b>Reload from Handout</b> in Configure mode. Keep a copy before making large changes.</p>` +
+            `<p><img src="https://files.d20.io/images/442943259/dwGOgHA6nb3a8fRJIat8Dw/original.png?1748571846"></p>` +
+            `<h2>Commands</h2>` +
+            `<ul>` +
+            `<li><code>!condef --help</code> / <code>!condef --config</code>: open this handout in Help or Configure mode</li>` +
+            `<li><code>!condef &lt;name&gt;</code>: whisper a definition; <code>!condef --define &lt;name&gt; --public</code> posts it to everyone</li>` +
+            `<li><code>!condef --all</code>: buttons for all official conditions</li>` +
+            `<li><code>!condef --report</code>: condition buttons for the selected tokens</li>` +
+            `<li><code>!condef --toggle &lt;marker&gt; [--ids id,id]</code>: toggle a marker on the given or selected tokens</li>` +
+            `<li><code>!condef --reload</code>: reload from the Condefinitions handout</li>` +
+            `</ul>` +
+            `<p>The 1.0 commands (<code>!pcondef</code>, <code>!condef-all</code>, <code>!condef-report</code>, <code>!condef-toggle</code>, <code>!condef-config</code>, <code>!condef-help</code>, the reset commands, <code>!condef-sheetmarkers</code>, <code>!condef-loadconditions</code>) still work.</p>`;
+        };
 
+        const presetButton = (key) => cmdButton(PRESETS[key],
+            `!condef --preset ${key} --confirm ?{Replace the current configuration? A backup is kept.|No|Yes}`);
 
-    function decodeHTMLEntities(str)
-    {
-        return str
-            .replace(/&lt;/g, "<")
-            .replace(/&gt;/g, ">")
-            .replace(/&amp;/g, "&");
-    }
+        const configBody = () => {
+            const s = State.get();
+            const dataHandout = getHandout(DATA_HANDOUT);
+            const sheet = has2024Sheet();
+            let html = '';
 
+            // Marker picker, when open
+            if (s.pickerEntry && findEntry(s.pickerEntry)) html += pickerPanel(findEntry(s.pickerEntry), sheet);
 
-    function deserializeConditionsMultiline(text)
-    {
-        return text
-            .replace(/^<pre>|<\/pre>$/g, "") // Strip <pre> tags if present
-            .split(/\r?\n\r?\n/) // Split on double line breaks
-            .map(block =>
-            {
-                const [key, regexStr, description, label] = block.trim()
-                    .split(/\r?\n/);
-                const regexMatch = regexStr?.match(/^\/(.+)\/([gimuy]*)$/);
-                const regex = regexMatch ? new RegExp(regexMatch[1], regexMatch[2]) : /.^/;
-
-                return [key, regex, description, label];
-            })
-            .filter(entry => entry.length === 4); // Prevents malformed rows
-    }
-
-
-
-    function loadConditionsFromHandout()
-    {
-        const handout = findObjs(
-        {
-            _type: "handout",
-            name: "Condefinitions"
-        })[0];
-        if(!handout)
-        {
-            log("⚠️ Handout 'Condefinitions' not found. Creating new Config handout.");
-            writeConditionsToHandoutMultilinePlainText(defaultConditionsArray);
-            loadConditionsFromHandout();
-            createHandoutIfMissing("Condefinitions", helpHTML);
-            sendMessage(getConfigMessage(), "Condefinition Configuration");
-            return;
-        }
-
-        handout.get("notes", function(notes)
-        {
-            const parsed = deserializeConditionsMultiline(notes);
-            if(parsed.length)
-            {
-                conditionsArray = parsed;
+            // Problems
+            const problems = getProblems();
+            if (problems.length) {
+                html += `<div style="${CSS.section}"><div style="${CSS.sectionTitle}">Problems</div>` +
+                    problems.map(p => {
+                        let fix = '';
+                        if (p.name && p.type === 'marker') fix = cmdButton('Fix', `!condef --picker ${hrefSafe(p.name)}`);
+                        if (p.name && p.type === 'regex' && findEntry(p.name)) fix = cmdButton('Fix', regexHref(findEntry(p.name)));
+                        if (p.name && p.type === 'duplicate') fix = cmdButton('Rename', renameHref(p.name));
+                        return `<div style="${CSS.problem}">${esc(p.text)} ${fix}</div>`;
+                    }).join('') + `</div>`;
             }
-            else
-            {
-                log("⚠️ No valid conditions found in 'Condefinitions' handout.");
-            }
-        });
-    }
 
+            // Presets
+            html += `<div style="${CSS.section}"><div style="${CSS.sectionTitle}">Presets</div>` +
+                presetButton('generic2014') + presetButton('generic2024') +
+                (hasEasyToRead() ? presetButton('easy2014') + presetButton('easy2024') : '') +
+                (sheet ? presetButton('sheet') : '') +
+                `<br>` +
+                (getHandout(BACKUP_HANDOUT) ? cmdButton('Restore Backup', '!condef --restore --confirm ?{Swap the backup and the current configuration?|No|Yes}') : '') +
+                cmdButton('Reload from Handout', '!condef --reload') +
+                journalButton('Open Condefinitions Handout', dataHandout) +
+                `</div>`;
 
+            // Settings
+            html += `<div style="${CSS.section}"><div style="${CSS.sectionTitle}">Settings</div>` +
+                `Concentration check watches: ` +
+                ['bar1', 'bar2', 'bar3'].map(b => cmdButton(b.replace('bar', 'Bar '), `!condef --bar ${b}`, s.concentrationBar === b ? CSS.uiButtonOn : CSS.uiButton)).join('') +
+                `</div>`;
 
+            // Condition table
+            html += `<table style="${CSS.table}"><tr>` +
+                `<th style="${CSS.th}">Marker</th><th style="${CSS.th}">Name</th><th style="${CSS.th}">Description</th><th style="${CSS.th}">Search code</th><th style="${CSS.th}"></th></tr>` +
+                conditionsArray.map(entry => conditionRow(entry, dataHandout)).join('') +
+                `</table>` +
+                `<div style="margin-top:4px;">${cmdButton('Add Entry', '!condef --add --value ?{Name for the new entry (one word)}')}</div>`;
 
-    function serializeConditionsArrayMultiline(array)
-    {
-        return array.map(([key, regex, description, label]) =>
-                `${key}\n${regex.toString()}\n${description}\n${label}`
-            )
-            .join("\n\n");
-    }
+            return html;
+        };
 
+        const renameHref = (name) => `!condef --rename ${hrefSafe(name)} --value ?{New name (one word)|${queryDefault(name)}}`;
+        const regexHref = ([name, regex]) => `!condef --regex ${hrefSafe(name)} --value ?{Search code (regular expression)|${queryDefault(regex.toString())}}`;
 
+        const conditionRow = (entry, dataHandout) => {
+            const [name, regex, description, marker] = entry;
+            const status = (hasLib() && marker) ? libTokenMarkers.getStatus(marker.replace(/;;.*$/, '').split('::')[0]) : null;
+            const found = marker && (markerExists(marker.replace(/;;.*$/, '').split('::')[0]) || /^sheet-/i.test(marker));
+            const plain = decodeEntities(stripHTML(description));
+            const short = plain.length > 80 ? `${plain.slice(0, 80)}…` : plain;
+            const isConc = String(name).toLowerCase() === 'concentrating';
+            const deleteQuery = isConc
+                ? `?{Delete ${queryDefault(name)}? Concentration tracking will use the default marker.|No|Yes}`
+                : `?{Delete ${queryDefault(name)}?|No|Yes}`;
+            return `<tr>` +
+                `<td style="${CSS.tdNarrow}"><a href="!condef --picker ${hrefSafe(name)}" style="${CSS.markerLink}" title="Choose a marker">${found ? markerHTML(status) : markerHTML(null)}</a><div style="${CSS.markerName}">${esc(marker || '(none)')}</div></td>` +
+                `<td style="${CSS.td}"><a href="${renameHref(name)}" style="${CSS.plainLink}" title="Rename">${esc(name)}</a></td>` +
+                `<td style="${CSS.td}" title="${esc(plain)}">${esc(short)} ${journalButton('Edit', dataHandout, CSS.uiButton, 'Edit descriptions in the Condefinitions handout')}</td>` +
+                `<td style="${CSS.td}"><a href="${regexHref(entry)}" style="${CSS.plainLink}" title="Edit search code"><span style="${CSS.code}">${esc(regex.toString())}</span></a></td>` +
+                `<td style="${CSS.tdNarrow}">` +
+                cmdButton('Duplicate', `!condef --duplicate ${hrefSafe(name)}`) +
+                cmdButton('Delete', `!condef --delete ${hrefSafe(name)} --confirm ${deleteQuery}`, CSS.uiButtonDanger) +
+                `</td></tr>`;
+        };
 
-    function writeConditionsToHandoutMultilinePlainText(conditionsArray)
-    {
-        const content = conditionsArray.map(([key, regex, description, label]) =>
-            {
-                const regexString = regex.toString(); // /.../flags
-                // const icon = getConditionIcon(key);   // optional helper for icon name
-                return `${key}\n${regex.toString()}\n${description}\n${label}`;
-            })
-            .join("\n\n");
-
-        const escaped = content
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;");
-
-        const wrapped = `<pre>${escaped}</pre>`;
-
-        let handout = findObjs(
-        {
-            _type: "handout",
-            name: "Condefinitions"
-        })[0];
-
-        if(!handout)
-        {
-            handout = createObj("handout",
-            {
-                name: "Condefinitions",
-                inplayerjournals: "all",
-                archived: false
+        const pickerPanel = (entry, sheet) => {
+            const [name, , , current] = entry;
+            const cur = markerKey(current);
+            const list = hasLib() ? libTokenMarkers.getOrderedList() : [];
+            const groups = { sheet: [], custom: [], defaults: [] };
+            const counts = {};
+            list.forEach(m => {
+                const n = m.getName();
+                counts[n.toLowerCase()] = (counts[n.toLowerCase()] || 0) + 1;
+                if (/^sheet-/i.test(n)) groups.sheet.push(m);
+                else if (/::/.test(m.getTag() || '')) groups.custom.push(m);
+                else groups.defaults.push(m);
             });
-        }
+            const cell = (m) => {
+                const n = m.getName();
+                const style = n.toLowerCase() === cur ? CSS.pickerCellCurrent : CSS.pickerCell;
+                const dup = counts[n.toLowerCase()] > 1 ? `<div style="${CSS.problem}; font-size:9px;">duplicate name</div>` : '';
+                return `<div style="${style}"><a href="!condef --setmarker ${hrefSafe(name)} --value ${hrefSafe(n)}" style="${CSS.markerLink}" title="${esc(n)}">${markerHTML(m, 24)}</a><div style="${CSS.markerName}">${esc(n)}</div>${dup}</div>`;
+            };
+            const group = (title, arr) => arr.length
+                ? `<div style="${CSS.sectionTitle}; margin-top:4px;">${title}</div>${arr.map(cell).join('')}<div style="${CSS.clear}"></div>`
+                : '';
+            return `<div style="${CSS.section}"><div style="${CSS.sectionTitle}">Choose a marker for "${esc(name)}" ${cmdButton('Cancel', '!condef --picker')}</div>` +
+                (sheet ? group('2024 sheet markers', groups.sheet) : '') +
+                group('Custom markers', groups.custom) +
+                group('Roll20 default markers', groups.defaults) +
+                (list.length ? '' : `<div style="${CSS.problem}">libTokenMarkers is not installed, so markers can't be listed.</div>`) +
+                `</div>`;
+        };
 
-        handout.set(
-        {
-            notes: wrapped
-        });
-    }
+        const render = () => {
+            const h = getOrCreate();
+            const mode = State.get().helpMode === 'config' ? 'config' : 'help';
+            const body = mode === 'config' ? configBody() : helpBody();
+            h.set({ notes: `<div style="${CSS.panel}">${header(mode)}${mode === 'config' ? body : `<div style="background-color:#ffffff; color:#000000; padding:6px; border-radius:3px;">${body}</div>`}</div>` });
+            return h;
+        };
 
+        const refreshIfConfig = () => {
+            if (State.get() && State.get().helpMode === 'config') render();
+        };
 
+        return { render, refreshIfConfig, getOrCreate };
+    })();
 
-    function readAndParseConditions()
-    {
-        const handout = findObjs(
-        {
-            _type: "handout",
-            name: "Condefinitions"
-        })[0];
-        if(!handout)
-        {
-            log("⚠️ Handout not found.");
-            return;
-        }
+    // Concentration
 
-        handout.get("notes", function(notes)
-        {
+    const concentrationCheck = (obj, prev) => {
+        const bar = `${State.get().concentrationBar || 'bar1'}_value`;
+        const markers = tokenMarkerNames(obj);
+        const key = markerKey(concentrationMarker);
+        if (!(markers.includes(key) || obj.get(`status_${concentrationMarker}`))) return;
+        const before = parseFloat(prev[bar]);
+        const after = parseFloat(obj.get(bar));
+        if (isNaN(before) || isNaN(after) || after >= before) return;
+        const dc = Math.min(30, Math.max(10, Math.floor((before - after) / 2)));
+        Output.raw('gm', `! &{template:spell} {{name=Concentration}}{{savedc=${dc}}} {{description=Make a DC ${dc} Constitution saving throw}}{{Concentration=1}}`);
+    };
 
-            const stripped = notes.replace(/^<pre>/i, "")
-                .replace(/<\/pre>$/i, "");
-            const decoded = stripped
-                .replace(/&lt;/g, "<")
-                .replace(/&gt;/g, ">")
-                .replace(/&amp;/g, "&");
+    // Parser. --value takes the rest of the line as-is, so it must come last.
 
-
-            const parsed = deserializeConditionsMultiline(notes);
-            return parsed
-        });
-    }
-
-
-    function mergeDescriptionsWithClassicDefinitions(originalArray, newConditions)
-    {
-        return originalArray.map(entry =>
-        {
-            const [key, regex, , marker] = entry;
-            const match = newConditions.find(def => def[0] === key);
-            const newDescription = match ? match[1] : entry[2]; // fallback to original description if no match
-            return [key, regex, newDescription, marker];
-        });
-    }
-
-
-
-
-    function sendMessage(message, title)
-    {
-        let theTitle = (title ? `<div style=${conditionnamestyle}>${title} </div>` : "");
-        let theMessage = (message ? ` <div style=${reportstyle}>${theTitle}${message}</div>` : "");
-
-        sendChat("Condefinition", `/w gm ${theMessage}`, null,
-        {
-            noarchive: true
-        });
-    }
-
-
-
-
-    // writeConditionsToHandoutMultilinePlainText(conditionsArray);
-
-
-    const input = `<pre>blinded
-/(be|and|is|magically|become|becomes|is either) blinded|blinded condition/i
-Example description here
-bleeding-eye
-Blinded</pre>`;
-
-    const result = deserializeConditionsMultiline(input);
-
-
-
-    let buttons = "";
-    let reportText = "";
-
-    function makeButton(conditionName, descriptionText, tokenMarker, tokenID)
-    {
-        let tmLabel = `<span style="font-family: pictos">L</span>`;
-        //let markerName = tokenMarker;
-
-        let markerName = ((tokenMarker.includes(";;")) ? tokenMarker.split(";;")[0] : tokenMarker);
-        if('undefined' !== typeof libTokenMarkers && undefined !== libTokenMarkers.getStatus(markerName)
-            .url)
-        {
-            let tmImage = libTokenMarkers.getStatus(markerName)
-                .url;
-
-            if(undefined !== tmImage && tmImage.length > 0)
-            {
-                tmLabel = `<img src="${tmImage}"style="margin-top:-1px; height:12px;">`;
+    const Parser = {
+        parse: (content) => {
+            let text = content.trim();
+            let value = null;
+            const vi = text.search(/\s--value(\s|$)/);
+            if (vi >= 0) {
+                value = text.slice(vi).replace(/^\s--value\s?/, '');
+                text = text.slice(0, vi);
             }
-        }
-        buttons = buttons + `<div style="display:inline-block"><a href="!pcondef ${conditionName}" title="${descriptionText.replace(/<BR>/g, " ").replace(regexForTitles, "incapacitated")}" style=${publicButtonStyle}>${printChar}</a><a href="!condef ${conditionName}" title="${descriptionText.replace(/<BR>/g, " ").replace(regexForTitles, "incapacitated")}" style=${buttonstyle}>${conditionName}</a><a href="!condef-toggle ${tokenMarker} ${((undefined !== tokenID) ? " --ignore-selected --ids " + tokenID : "")}" style=${markerButtonStyle}>${tmLabel}</a></div>`;
-    }
-
-
-    function makeGenericButton(name, link)
-    {
-        return `<div style="display:inline-block"><a href="${link}"  style=${simpleButtonstyle}>${name}</a></div>`;
-
-    }
-
-
-    //Concentration Observer
-    function concentrationCheck(obj, prev)
-    {
-        if(obj.get("statusmarkers")
-            .includes(condefConcentrationMarker) || obj.get("statusmarkers")
-            .includes(ConcentrationMarker) || obj.get(condefConcentrationMarker))
-        {
-            //        if (obj.get(condefConcentrationMarker)) {
-            if(prev["bar1_value"] > obj.get("bar1_value"))
-            {
-                let final_conc_DC = 10;
-                let calc_conc_DC = (prev["bar1_value"] - obj.get("bar1_value")) / 2;
-                if(calc_conc_DC > final_conc_DC)
-                {
-                    final_conc_DC = Math.floor(calc_conc_DC);
+            const tokens = text.split(/\s+/);
+            const command = tokens.shift();
+            const args = {};
+            const positional = [];
+            let key = null;
+            tokens.forEach(t => {
+                if (/^--/.test(t)) {
+                    key = t.replace(/^--/, '').toLowerCase();
+                    args[key] = true;
+                } else if (key) {
+                    args[key] = args[key] === true ? t : `${args[key]} ${t}`;
+                } else {
+                    positional.push(t);
                 }
-                //                let tokenName = obj.get("name");
-                let theMessage = `! &{template:spell} {{name=Concentration}}{{savedc=${final_conc_DC}}} {{description=Make a DC ${final_conc_DC} Constitution saving throw}}{{Concentration=1}}`;
-                //              let theMessage = `this should print`;
-                sendChat("gm", theMessage);
+            });
+            if (value !== null) args.value = value;
+            return { command, args, positional };
+        }
+    };
+
+    // Commands
+
+    const Commands = {
+
+        root: (msg, parsed) => {
+            const { args, positional } = parsed;
+            const pid = msg.playerid;
+            const gmOnly = (fn) => { if (isGMorAPI(pid)) fn(); };
+
+            if (args.mode) return gmOnly(() => Commands.setMode(args.mode === 'config' ? 'config' : 'help'));
+            if (args.help) return gmOnly(() => Commands.open(pid, 'help'));
+            if (args.config) return gmOnly(() => Commands.open(pid, 'config'));
+            if (args.all) return Commands.all();
+            if (args.report) return Commands.report(msg);
+            if (args.toggle) return Commands.toggle(msg, args.toggle === true ? '' : args.toggle, args.ids);
+            if (args.define) return Commands.define(msg, args.define === true ? '' : args.define, !!args.public);
+            if (args.preset) return gmOnly(() => Commands.preset(pid, String(args.preset), args.confirm));
+            if (args.restore) return gmOnly(() => Commands.restore(args.confirm));
+            if (args.reload) return gmOnly(() => Commands.reload(pid));
+            if (args.bar) return gmOnly(() => Commands.setBar(String(args.bar)));
+            if (args.picker) return gmOnly(() => Commands.picker(args.picker === true ? '' : decodeValue(args.picker)));
+            if (args.setmarker) return gmOnly(() => Commands.setMarker(decodeValue(args.setmarker), decodeValue(args.value)));
+            if (args.rename) return gmOnly(() => Commands.rename(pid, decodeValue(args.rename), decodeValue(args.value)));
+            if (args.regex) return gmOnly(() => Commands.setRegex(pid, decodeValue(args.regex), decodeValue(args.value)));
+            if (args.duplicate) return gmOnly(() => Commands.duplicate(decodeValue(args.duplicate)));
+            if (args.delete) return gmOnly(() => Commands.remove(decodeValue(args.delete), args.confirm));
+            if (args.add) return gmOnly(() => Commands.add(pid, decodeValue(args.value)));
+            if (args.cancel) return;
+
+            if (positional.length) {
+                const name = positional.join(' ');
+                // 1.0 help text said "!condef help" / "!condef config"
+                if (!findEntry(name) && /^(help|config)$/i.test(name)) {
+                    return gmOnly(() => Commands.open(pid, name.toLowerCase() === 'config' ? 'config' : 'help'));
+                }
+                return Commands.define(msg, name, false);
             }
-        }
 
-    }
+            // Bare !condef
+            return gmOnly(() => Output.card(pid, 'Condefinition',
+                `${journalButton('Open Help', HelpHandout.getOrCreate())} ${cmdButton('Configure', '!condef --config', CSS.uiButton)}`));
+        },
 
-    //Event Handlers
-    on("change:graphic:bar1_value", concentrationCheck);
-    if(typeof(TokenMod) === 'object') TokenMod.ObserveTokenChange(concentrationCheck);
-    if('undefined' !== typeof SmartAoE && SmartAoE.ObserveTokenChange)
-    {
-        SmartAoE.ObserveTokenChange(function(obj, prev)
-        {
-            concentrationCheck(obj, prev);
-        });
-    }
+        setMode: (mode) => {
+            State.get().helpMode = mode;
+            State.get().pickerEntry = '';
+            HelpHandout.render();
+        },
 
+        open: (pid, mode) => {
+            State.get().helpMode = mode;
+            State.get().pickerEntry = '';
+            const h = HelpHandout.render();
+            const n = mode === 'config' ? getProblems().length : 0;
+            Output.card(pid, 'Condefinition',
+                `${journalButton(mode === 'config' ? 'Open Configure Mode' : 'Open Help', h)}` +
+                (n ? `<div style="${CSS.problem}">The configuration has ${n} problem${n === 1 ? '' : 's'}, listed in the handout.</div>` : ''));
+        },
 
-    //Condition report creator. Use !condef for GM only, pcondef for player report. Follow by condition names separated by spaces. !condef-all returns buttons for all conditions, for reference
-    on('chat:message', function(msg)
-    {
+        all: () => {
+            Output.raw('gm', '! &{template:noecho} {{description= blinded condition charmed condition deafened condition exhausted condition frightened condition grappled condition incapacitated condition invisible condition paralyzed condition petrified condition poisoned condition prone condition restrained condition stunned condition unconscious condition concentration check}}');
+        },
 
+        define: (msg, name, isPublic) => {
+            const entry = findEntry(name);
+            if (!entry) return;
+            const [entryName, , description] = entry;
+            const command = isPublic ? '!pcondef' : '!condef';
+            const text = isPublic ? description.replace(/href='!condef /g, `href='${command} `) : description;
+            const html = `<div style="${CSS.report}"><div style="${CSS.conditionName}">${entryName} </div>${text.replace(/&lt;/g, '<').replace(/&gt;/g, '>')}</div>`;
+            if (isPublic) Output.public(html);
+            else Output.whisper(msg.playerid, html);
+        },
 
-        if(msg.type === "api" && msg.content === "!condef-generic2014")
-        {
-            writeConditionsToHandoutMultilinePlainText(mergeDescriptionsWithClassicDefinitions(defaultConditionsArray, definitions2014));
-            loadConditionsFromHandout();
-            sendMessage("Condefinitions handout has been reset to Default token markers using the 2014 condition definitions");
-            return;
-        }
-
-        if(msg.type === "api" && msg.content === "!condef-generic2024")
-        {
-            writeConditionsToHandoutMultilinePlainText(mergeDescriptionsWithClassicDefinitions(defaultConditionsArray, definitions2024));
-            loadConditionsFromHandout();
-            sendMessage("Condefinitions handout has been reset to Default token markers using the 2024 condition definitions");
-            return;
-        }
-
-        if(msg.type === "api" && msg.content === "!condef-easy2014")
-        {
-            writeConditionsToHandoutMultilinePlainText(mergeDescriptionsWithClassicDefinitions(defaultConditionsArray_EasyToRead, definitions2014));
-            loadConditionsFromHandout();
-            sendMessage("Condefinitions handout has been reset to the Easy to Read token markers using the 2014 condition definitions");
-            return;
-        }
-
-        if(msg.type === "api" && msg.content === "!condef-easy2024")
-        {
-            writeConditionsToHandoutMultilinePlainText(mergeDescriptionsWithClassicDefinitions(defaultConditionsArray_EasyToRead, definitions2024));
-            loadConditionsFromHandout();
-            sendMessage("Condefinitions handout has been reset to the Easy to Read token markers using the 2024 condition definitions");
-            return;
-        }
-
-
-if (msg.type === 'api' && msg.content === '!condef-sheetmarkers' && playerIsGM(msg.playerid)) {
-    const handout = findObjs({ _type: "handout", name: "Condefinitions" })[0];
-    if (!handout) {
-        sendMessage("⚠️ Handout 'Condefinitions' not found.", "Condefinition");
-        return;
-    }
-
-    handout.get("notes", function (notes) {
-        const stripped = notes.replace(/^<pre>/i, "").replace(/<\/pre>$/i, "");
-        const decoded = stripped
-            .replace(/&lt;/g, "<")
-            .replace(/&gt;/g, ">")
-            .replace(/&amp;/g, "&");
-
-        const targetConditions = new Set([
-            "blinded", "charmed", "custom", "deafened", "exhausted",
-            "frightened", "grappled", "incapacitated", "invisible",
-            "paralyzed", "petrified", "poisoned", "prone",
-            "restrained", "stunned", "unconscious"
-        ]);
-
-        const blocks = decoded.split(/\n\s*\n/);
-
-        const updatedBlocks = blocks.map(block => {
-            const lines = block.trim().split('\n');
-            if (lines.length !== 4) return block;
-
-            const [name, regex, description, marker] = lines;
-            const key = name.trim().toLowerCase();
-            if (targetConditions.has(key)) {
-                return [name, regex, description, `sheet-${key}`].join('\n');
-            }
-            return block;
-        });
-
-        const updated = updatedBlocks.join('\n\n');
-
-        const escaped = updated
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;");
-        const wrapped = `<pre>${escaped}</pre>`;
-
-        handout.set({ notes: wrapped });
-
-        sendMessage("✅ 16 condition token markers updated to sheet-compatible names.", "Condefinition");
-    });
-}
-
-
-
-        if(msg.type === "api" && msg.content === "!condef-loadconditions")
-        {
-            loadConditionsFromHandout();
-            ConcentrationMarker = (conditionsArray.find(([k]) => k.toLowerCase() === "concentrating") || [, , , "death-zone"])[3];
-            condefConcentrationMarker = "status_" + ConcentrationMarker;
-
-            sendMessage("Condition definitions reloaded from handout.");
-            return;
-        }
-
-        if(msg.type === "api" && (msg.content === "!condef-config" || msg.content === "!condef-help"))
-        {
-    createHandoutIfMissing("Help: Condefinition", helpHTML, "", "https://s3.amazonaws.com/files.d20.io/images/442783616/hDkduTWDpcVEKomHnbb6AQ/med.png");
-
-            sendMessage(getConfigMessage(), "Condefinition Configuration");
-            return;
-        }
-
-
-
-
-        if('api' === msg.type && msg.content.match(/^!(condef|pcondef|condef-all|condef-report|condef-toggle)/))
-        {
-            let args = msg.content.split(" ");
-            let sender = msg.who;
-            if(msg.content === '!condef-all')
-            {
-                let message = `! &{template:noecho} {{description= blinded condition charmed condition deafened condition exhausted condition frightened condition grappled condition incapacitated condition invisible condition paralyzed condition petrified condition poisoned condition prone condition restrained condition stunned condition unconscious condition concentration check}}`;
-                sendChat("gm", message, null,
-                {
-                    noarchive: true
-                });
-                message = "";
+        report: (msg) => {
+            if (!msg.selected || !msg.selected.length) {
+                Output.whisper(msg.playerid, `<div style="${CSS.report}">Select one or more tokens with conditions on them.</div>`, scriptName);
                 return;
             }
+            msg.selected.forEach(sel => {
+                const tok = getObj('graphic', sel._id);
+                if (!tok) return;
+                const name = tok.get('name') || 'unnamed token';
+                const onToken = tokenMarkerNames(tok);
+                const buttons = conditionsArray
+                    .filter(([, , , marker]) => marker && onToken.includes(markerKey(marker)))
+                    .map(([n, , d, marker]) => makeButton(n, d, marker, tok.id))
+                    .join('');
+                const body = buttons || `<span style="color:#ddd; margin-left:6px;">No tracked conditions.</span>`;
+                Output.whisper(msg.playerid, `<div style="${CSS.buttonBox}"><span style="${CSS.reportName}">${esc(name)}</span>${body}</div>`);
+            });
+        },
 
+        // ids may be comma or space separated; given ids replace the selection
+        toggle: (msg, marker, idsArg) => {
+            const m = String(marker || '').trim();
+            if (!m) return;
+            let ids = [];
+            if (idsArg && idsArg !== true) ids = String(idsArg).split(/[\s,]+/).filter(Boolean);
+            else if (msg.selected && msg.selected.length) ids = msg.selected.map(o => o._id);
+            if (ids.length) {
+                Output.raw('', `!token-mod --api-as ${msg.playerid} --ignore-selected --set statusmarkers|!${m} --ids ${ids.join(' ')}`);
+            } else {
+                Output.whisper(msg.playerid, `<div style="${CSS.buttonBoxUnshifted}"><a style="${CSS.button}" href="!token-mod --set statusmarkers|!${m} --ids &#64;{target|token_id}">No token is selected.<BR>Click here to pick a target.</a></div>`);
+            }
+        },
 
-            let messagePrefix = ((msg.content.includes('pcondef')) ? '' : '/w ' + sender + ' ');
-            let theCommand = ((msg.content.includes("pcondef")) ? "!pcondef" : "!condef");
-
-
-            //selected vs target handler
-            if(msg.content.includes('condef-toggle ') && msg.content.length > 15)
-            {
-                let tokenMarker = msg.content.split('condef-toggle ')[1];
-                let message = '';
-                if(msg.selected)
-                {
-                    //message = `!token-mod --set statusmarkers|!${tokenMarker}`;
-                    let ids = msg.selected.reduce((m, o) => [...m, o._id], []);
-                    message = `!token-mod --api-as ${msg.playerid} --set statusmarkers|!${tokenMarker} --ids ${ids.join(' ')}`;
-                    //message = `!token-mod --api-as ${msg.playerid} --set statusmarkers|!${tokenMarker}`;
-
-                }
-                else
-                {
-
-                    message = messagePrefix + buttonboxUnshifted + '<a style = ' + buttonstyle + ' href ="!token-mod --set statusmarkers|!' + tokenMarker + ' --ids &#64;{target|token_id}">No token is selected.<BR>Click here to pick a target.</a></div>';
-                }
-                sendChat("", message, null,
-                {
-                    noarchive: true
-                });
+        // confirm: "Yes" runs it; missing (typed legacy command) whispers a confirm card
+        preset: (pid, key, confirm) => {
+            if (!PRESETS[key]) return;
+            if (confirm === undefined) {
+                Output.card(pid, 'Condefinition',
+                    `Apply the preset "${PRESETS[key]}"? This replaces the current configuration. A backup is kept.<br>` +
+                    cmdButton('Confirm', `!condef --preset ${key} --confirm Yes`) + cmdButton('Cancel', '!condef --cancel'));
                 return;
             }
-
-            if(msg.content === '!condef-report')
-            {
-                buttons = "";
-
-                let selected = (msg.selected);
-
-                if(selected)
-                {
-                    _.each(selected, function(token)
-                    {
-                        let tok = getObj("graphic", token._id);
-                        let tokName = tok.get("name") || "unnamed token";
-                        let tokID = tok.get("_id");
-                        let markers = tok.get("statusmarkers")
-                            .replace(/::/g, ";;");
-
-                        if(markers)
-                        {
-                            for(let i = 0; i < conditionsArray.length; i++)
-                            {
-                                let name = conditionsArray[i][0];
-                                let descriptionText = conditionsArray[i][2];
-                                let tokenMarker = conditionsArray[i][3];
-
-                                if(markers.includes(tokenMarker))
-                                {
-                                    makeButton(name, descriptionText, tokenMarker, tokID);
-                                }
-                            }
-                            let message = buttonbox + "<span style= 'font-weight:bold; margin: 0px 2px 0px 3px; color:#ddd'>" + tokName + "</span>" + buttons + "</div>";
-                            sendChat("", messagePrefix + message, null,
-                            {
-                                noarchive: true
-                            });
-
-                            buttons = "";
-
-                        }
+            if (String(confirm).toLowerCase() !== 'yes') return;
+            let entries;
+            switch (key) {
+                case 'generic2014': entries = mergeDescriptions(defaultConditionsArray, definitions2014); break;
+                case 'generic2024': entries = mergeDescriptions(defaultConditionsArray, definitions2024); break;
+                case 'easy2014': entries = mergeDescriptions(defaultConditionsArray_EasyToRead, definitions2014); break;
+                case 'easy2024': entries = mergeDescriptions(defaultConditionsArray_EasyToRead, definitions2024); break;
+                case 'sheet':
+                    entries = conditionsArray.map(([k, r, d, m]) => {
+                        const mapped = SHEET_MARKER_MAP[String(k).trim().toLowerCase()];
+                        return [k, r, d, mapped || m];
                     });
-                }
-                else
-                {
-                    sendMessage("Select one or more tokens with conditions on them");
+                    break;
+            }
+            State.get().pickerEntry = '';
+            backup(() => saveConditions(entries));
+        },
 
-                }
+        restore: (confirm) => {
+            if (String(confirm).toLowerCase() !== 'yes') return;
+            const b = getHandout(BACKUP_HANDOUT);
+            const live = getHandout(DATA_HANDOUT);
+            if (!b || !live) return;
+            b.get('notes', (backupNotes) => {
+                live.get('notes', (liveNotes) => {
+                    const { entries, problems } = deserialize(backupNotes);
+                    if (!entries.length) return;
+                    b.set({ notes: liveNotes || '' });
+                    live.set({ notes: backupNotes });
+                    conditionsArray = entries;
+                    loadProblems = problems;
+                    updateConcentrationMarker();
+                    HelpHandout.refreshIfConfig();
+                });
+            });
+        },
+
+        reload: (pid) => {
+            loadConditions(() => HelpHandout.refreshIfConfig());
+        },
+
+        setBar: (bar) => {
+            if (!/^bar[123]$/.test(bar)) return;
+            State.get().concentrationBar = bar;
+            HelpHandout.refreshIfConfig();
+        },
+
+        picker: (name) => {
+            State.get().pickerEntry = (name && findEntry(name)) ? findEntry(name)[0] : '';
+            HelpHandout.refreshIfConfig();
+        },
+
+        setMarker: (name, marker) => {
+            const entry = findEntry(name);
+            if (!entry || !marker) return;
+            State.get().pickerEntry = '';
+            saveConditions(conditionsArray.map(e => e === entry ? [e[0], e[1], e[2], marker] : e));
+        },
+
+        rename: (pid, name, newName) => {
+            const entry = findEntry(name);
+            if (!entry || !newName || newName === entry[0]) return;
+            if (!validName(newName)) {
+                Output.card(pid, 'Condefinition', `"${esc(newName)}" can't be used. Names are one word: letters, numbers, - and _.`);
                 return;
             }
-
-
-
-
-            for(let i = 0; i < conditionsArray.length; i++)
-            {
-                let reportName = conditionsArray[i][0];
-                let reportDescription = conditionsArray[i][2];
-                if(undefined !== args[1] && args[1] === reportName)
-                {
-                    reportDescription = reportDescription.replace("!condef", theCommand);
-                    reportText = `<div style=${((messagePrefix === "") ? preportstyle : reportstyle)}><div style=${conditionnamestyle}>${reportName} </div>${reportDescription.replace(/&lt;/g, "<").replace(/&gt;/g, ">")}</div>`;
-                }
+            const clash = findEntry(newName);
+            if (clash && clash !== entry) {
+                Output.card(pid, 'Condefinition', `There is already an entry named "${esc(clash[0])}".`);
+                return;
             }
+            saveConditions(conditionsArray.map(e => e === entry ? [newName, e[1], e[2], e[3]] : e));
+        },
 
-            if(undefined !== reportText && reportText.length > 0)
-            {
-                sendChat("", messagePrefix + reportText, null,
-                {
-                    noarchive: true
-                });
-
+        setRegex: (pid, name, regexText) => {
+            const entry = findEntry(name);
+            if (!entry || !regexText) return;
+            const m = regexText.match(/^\/(.+)\/([gimsuy]*)$/);
+            let regex = null;
+            try { regex = m ? new RegExp(m[1], m[2]) : new RegExp(regexText, 'i'); } catch (e) { regex = null; }
+            if (!regex) {
+                Output.card(pid, 'Condefinition', `That search code is not a valid regular expression. "${esc(entry[0])}" was not changed.`);
+                return;
             }
+            saveConditions(conditionsArray.map(e => e === entry ? [e[0], regex, e[2], e[3]] : e));
+        },
 
+        duplicate: (name) => {
+            const entry = findEntry(name);
+            if (!entry) return;
+            let n = `${entry[0]}-copy`;
+            let i = 2;
+            while (findEntry(n)) n = `${entry[0]}-copy${i++}`;
+            const out = [];
+            conditionsArray.forEach(e => { out.push(e); if (e === entry) out.push([n, e[1], e[2], e[3]]); });
+            saveConditions(out);
+        },
+
+        remove: (name, confirm) => {
+            const entry = findEntry(name);
+            if (!entry || String(confirm).toLowerCase() !== 'yes') return;
+            if (State.get().pickerEntry === entry[0]) State.get().pickerEntry = '';
+            saveConditions(conditionsArray.filter(e => e !== entry));
+        },
+
+        add: (pid, name) => {
+            if (!name) return;
+            if (!validName(name)) {
+                Output.card(pid, 'Condefinition', `"${esc(name)}" can't be used. Names are one word: letters, numbers, - and _.`);
+                return;
+            }
+            if (findEntry(name)) {
+                Output.card(pid, 'Condefinition', `There is already an entry named "${esc(findEntry(name)[0])}".`);
+                return;
+            }
+            const safe = name.replace(/[-]/g, '[- ]?');
+            State.get().pickerEntry = name;
+            saveConditions(conditionsArray.concat([[name, new RegExp(`\\b${safe}\\b`, 'i'), 'Edit this description in the Condefinitions handout.', '']]));
+        }
+    };
+
+    // Legacy 1.0 commands, matched exactly
+
+    const legacy = (msg, command, rest) => {
+        const pid = msg.playerid;
+        switch (command) {
+            case '!pcondef': return Commands.define(msg, rest.trim(), true);
+            case '!condef-all': return Commands.all();
+            case '!condef-report': return Commands.report(msg);
+            case '!condef-toggle': {
+                // "<marker> [--ignore-selected --ids <id>]"
+                const idsMatch = rest.match(/--ids\s+(.+)$/);
+                const marker = rest.replace(/--ignore-selected/g, '').replace(/--ids\s+.+$/, '').trim();
+                return Commands.toggle(msg, marker, idsMatch ? idsMatch[1] : undefined);
+            }
+            case '!condef-config': return isGMorAPI(pid) && Commands.open(pid, 'config');
+            case '!condef-help': return isGMorAPI(pid) && Commands.open(pid, 'help');
+            case '!condef-generic2014': return isGMorAPI(pid) && Commands.preset(pid, 'generic2014');
+            case '!condef-generic2024': return isGMorAPI(pid) && Commands.preset(pid, 'generic2024');
+            case '!condef-easy2014': return isGMorAPI(pid) && Commands.preset(pid, 'easy2014');
+            case '!condef-easy2024': return isGMorAPI(pid) && Commands.preset(pid, 'easy2024');
+            case '!condef-sheetmarkers': return isGMorAPI(pid) && Commands.preset(pid, 'sheet');
+            case '!condef-loadconditions': return isGMorAPI(pid) && Commands.reload(pid);
+        }
+    };
+
+    const LEGACY = ['!pcondef', '!condef-all', '!condef-report', '!condef-toggle', '!condef-config', '!condef-help',
+        '!condef-generic2014', '!condef-generic2024', '!condef-easy2014', '!condef-easy2024',
+        '!condef-sheetmarkers', '!condef-loadconditions'];
+
+    // Roll template listener (behavior unchanged from 1.0.x apart from whisper targets)
+
+    const handleRollTemplate = (msg) => {
+        const isTemplate = (undefined !== msg.rolltemplate && /npcfullatk|npcdmg|npcaction|traits|atkdmg|spell|condefinitions|spelloutput|noecho/.test(msg.rolltemplate)) ||
+            /dnd-2024/.test(msg.content);
+        if (!isTemplate) return;
+
+        let saveAbility = '';
+        let theAbility = '';
+        let saveDC = '';
+        let conCheck = '';
+        const saveMatches = msg.content.match(/DC\s(\d\d)\s(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)\ssaving throw/i);
+        if (msg.rolltemplate !== 'spell' && msg.rolltemplate !== 'atkdmg' && null !== saveMatches && saveMatches.length === 3) {
+            saveDC = saveMatches[1];
+            saveAbility = saveMatches[2];
+        }
+        if (msg.rolltemplate === 'spell' || msg.rolltemplate === 'atkdmg' || msg.rolltemplate === 'spelloutput' || /dnd-2024 dnd-2024--/.test(msg.content)) {
+            const a = msg.content.match(/(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)\ssav(e|ing throw)/i);
+            saveAbility = a ? (a[1] || '') : '';
+            const d = ((msg.rolltemplate === 'spell' || msg.rolltemplate === 'spelloutput') ? msg.content.match(/{{savedc=(\d+)}}/) : msg.content.match(/{{mod=DC(\d+)}}/)) || msg.content.match(/DC\s(\d+)/);
+            saveDC = d ? (d[1] || '') : '';
+            conCheck = (msg.rolltemplate === 'spell' && /{{name=Concentration/.test(msg.content)) ? 'Concentration Check' : '';
+        }
+        if (saveAbility) {
+            theAbility = saveAbility.replace(/Strength/i, 'str').replace(/Dexterity/i, 'dex').replace(/Constitution/i, 'con')
+                .replace(/Intelligence/i, 'int').replace(/Wisdom/i, 'wis').replace(/Charisma/i, 'cha');
         }
 
-
-
-        //Roll Template Interception
-        if((undefined !== msg.rolltemplate && msg.rolltemplate.match(/npcfullatk|npcdmg|npcaction|traits|atkdmg|spell|condefinitions|spelloutput|noecho/g)) || (msg.content.match(/dnd-2024/g)))
-        {
-            //log (msg.content);
-            let sender = msg.who;
-            let messagePrefix = '/w ' + sender + ' ';
-            let saveAbility = "";
-            let saveMatches = "";
-            let theAbility = "";
-            let saveDC = "";
-            let conCheck = "";
-            let concentrationButton = "";
-            saveMatches = msg.content.match(/DC\s(\d\d)\s(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)\ssaving throw/i);
-            if(msg.rolltemplate !== "spell" && msg.rolltemplate !== "atkdmg" && null !== saveMatches && saveMatches.length === 3)
-            {
-                saveDC = saveMatches[1];
-                saveAbility = saveMatches[2];
-            }
-            //msg echo to console is disabled
-            if(msg.rolltemplate === "spell" || msg.rolltemplate === "atkdmg" || msg.rolltemplate === "spelloutput" || (msg.content.match(/dnd-2024 dnd-2024--/g)))
-            {
-                /*log(msg.content);*/
-                saveAbility = msg.content.match(/(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)\ssav(e|ing throw)/i) || "";
-                if(saveAbility.length > 0)
-                {
-                    saveAbility = saveAbility[1] || "";
+        let saveButton = '';
+        if (/(str|dex|con|int|wis|cha)/.test(theAbility)) {
+            // "<ability>_save" works for 2014 and 2024 sheets, PCs and NPCs
+            saveButton = `<a href="!&#13;&#37;{target|${saveAbility.toLowerCase()}_save}" style="${CSS.saveButton}">DC${saveDC} ${theAbility}</a> <span style = "color:#fff">${conCheck}</span>`;
+            if (typeof GroupCheck !== 'undefined') {
+                const ability = saveAbility.charAt(0).toUpperCase() + saveAbility.slice(1);
+                saveButton = `<a href="!group-check --${ability} Save" style="${CSS.groupSaveButton}">DC${saveDC} ${theAbility}</a> <span style = "color:#fff">${conCheck}</span>`;
+                if (typeof ApplyDamage !== 'undefined' && conCheck !== 'Concentration Check') {
+                    saveButton += `<a href="!group-check --hideformula --public --${ability} Save --process --subheader vs DC ${saveDC} --button ApplyDamage !apply-damage ~dmg &#63;{Damage} ~type &#63;{Damage on Save|Half,half|None,none} ~DC ${saveDC}  ~saves RESULTS(,) ~ids IDS(,)" style="${CSS.applyDamageButton}">Dmg</a>`;
                 }
-
-                saveDC = ((msg.rolltemplate === "spell" || msg.rolltemplate === "spelloutput") ? msg.content.match(/{{savedc=(\d+)}}/) : msg.content.match(/{{mod=DC(\d+)}}/)) || msg.content.match(/DC\s(\d+)/) || "";
-                conCheck = ((msg.rolltemplate === "spell" && msg.content.match(/{{name=Concentration/)) ? "Concentration Check" : "");
-                //               if (conCheck!==""){
-                //                   makeButton("Concentrating", "makes a con check", "concentrating");
-                //               }
-                //               concentrationButton = ((conCheck==="") ? "" : "<BR>" + buttons);
-
-
-                //log("concentrationButton = " + concentrationButton);
-                if(saveDC.length > 0)
-                {
-                    saveDC = saveDC[1] || "";
-                }
-
-            }
-
-            if(undefined !== saveAbility && null !== saveAbility)
-            {
-
-                theAbility = saveAbility.replace(/Strength/i, "str")
-                    .replace(/Dexterity/i, "dex")
-                    .replace(/Constitution/i, "con")
-                    .replace(/Intelligence/i, "int")
-                    .replace(/Wisdom/i, "wis")
-                    .replace(/Charisma/i, "cha");
-            }
-            let saveButton = "";
-
-            if(theAbility.match(/(str|dex|con|int|wis|cha)/))
-            {
-                //for regular saves
-                saveButton = `<a href="!&#13;&#37;{target|npc_${theAbility}}" style=${saveButtonstyle}>DC${saveDC} ${theAbility}</a> <span style = "color:#fff">${conCheck}${concentrationButton}</span>`;
-                //for groupcheck
-                if(groupCheckIsInstalled)
-                {
-                    saveAbility = saveAbility.charAt(0)
-                        .toUpperCase() + saveAbility.slice(1);
-                    saveButton = `<a href="!group-check --${saveAbility} Save" style=${groupSaveButtonstyle}>DC${saveDC} ${theAbility}</a> <span style = "color:#fff">${conCheck}${concentrationButton}</span>`;
-                    if(applyDamageIsInstalled && conCheck !== "Concentration Check")
-                    {
-                        saveButton = saveButton + `<a href="!group-check --hideformula --public --${saveAbility} Save --process --subheader vs DC ${saveDC} --button ApplyDamage !apply-damage ~dmg &#63;{Damage} ~type &#63;{Damage on Save|Half,half|None,none} ~DC ${saveDC}  ~saves RESULTS(,) ~ids IDS(,)" style=${applyDamageButtonstyle}>Dmg</a>`;
-                    }
-                }
-            }
-
-            for(let i = 0; i < conditionsArray.length; i++)
-            {
-                let name = conditionsArray[i][0];
-                let descriptionText = conditionsArray[i][2];
-                let tokenMarker = conditionsArray[i][3];
-
-                if(undefined !== name)
-                {
-                    if(msg.content.match(conditionsArray[i][1]))
-                    {
-                        makeButton(name, descriptionText, tokenMarker);
-                    }
-
-                }
-            }
-            let GMSaveButton = saveButton;
-            if(!playerIsGM(msg.playerid) && msg.playerid !== "API")
-            {
-                saveButton = "";
-            }
-            if(buttons.length > 0 || saveButton.length > 0)
-            {
-
-                let message = buttonbox + saveButton + buttons + "</div>";
-                sendChat("", messagePrefix + message, null,
-                {
-                    noarchive: true
-                });
-
-                if(!messagePrefix.includes(' (GM)') && msg.rolltemplate !== "noecho")
-                {
-                    message = buttonbox + GMSaveButton + buttons + "</div>";
-                    if(conCheck !== "Concentration Check")
-                    {
-                        sendChat("", '/w gm ' + message, null,
-                        {
-                            noarchive: true
-                        });
-                    }
-                }
-
-
-                buttons = "";
-
             }
         }
+
+        const buttons = conditionsArray
+            .filter(([name, regex]) => undefined !== name && regex && regex.test && (regex.lastIndex = 0, regex.test(msg.content)))
+            .map(([name, , description, marker]) => makeButton(name, description, marker))
+            .join('');
+
+        const senderIsGM = msg.playerid === 'API' || playerIsGM(msg.playerid);
+        const gmSaveButton = saveButton;
+        if (!senderIsGM) saveButton = '';
+
+        if (buttons.length || saveButton.length) {
+            Output.whisper(msg.playerid, `<div style="${CSS.buttonBox}">${saveButton}${buttons}</div>`);
+            // A player's roll also goes to the GM, with the save button
+            if (!senderIsGM && msg.rolltemplate !== 'noecho' && conCheck !== 'Concentration Check') {
+                Output.whisperGM(`<div style="${CSS.buttonBox}">${gmSaveButton}${buttons}</div>`);
+            }
+        }
+    };
+
+    // Input
+
+    const handleInput = (msg) => {
+        if (msg.type === 'api') {
+            const content = msg.content.trim();
+            const first = content.split(/\s+/)[0];
+            try {
+                if (first === '!condef') {
+                    Commands.root(msg, Parser.parse(content));
+                    return;
+                }
+                if (LEGACY.includes(first)) {
+                    legacy(msg, first, content.slice(first.length));
+                    return;
+                }
+            } catch (e) {
+                Logger.error(e.stack || e);
+                Output.whisper(msg.playerid, `<div style="${CSS.report}">Condefinition error: ${esc(e.message || e)}</div>`, scriptName);
+                return;
+            }
+        }
+        try {
+            handleRollTemplate(msg);
+        } catch (e) {
+            Logger.error(e.stack || e);
+        }
+    };
+
+    // Hand edits to the Condefinitions handout reload after a short pause
+    let reloadTimer = null;
+    const handleHandoutChange = (obj) => {
+        if (obj.get('name') !== DATA_HANDOUT) return;
+        clearTimeout(reloadTimer);
+        reloadTimer = setTimeout(() => loadConditions(() => HelpHandout.refreshIfConfig()), 1000);
+    };
+
+    // Events
+
+    const registerEventHandlers = () => {
+        on('chat:message', handleInput);
+        on('change:graphic', (obj, prev) => {
+            const bar = `${State.get().concentrationBar || 'bar1'}_value`;
+            if (obj.get(bar) !== prev[bar]) concentrationCheck(obj, prev);
+        });
+        on('change:handout', handleHandoutChange);
+        if ('undefined' !== typeof TokenMod && TokenMod.ObserveTokenChange) TokenMod.ObserveTokenChange(concentrationCheck);
+        if ('undefined' !== typeof SmartAoE && SmartAoE.ObserveTokenChange) SmartAoE.ObserveTokenChange(concentrationCheck);
+    };
+
+    // Init
+
+    const migrateVisibility = () => {
+        const s = State.get();
+        if (s.gmOnlyMigrated) return;
+        [DATA_HANDOUT, HELP_HANDOUT].forEach(n => {
+            const h = getHandout(n);
+            if (h) h.set({ inplayerjournals: '' });
+        });
+        s.gmOnlyMigrated = true;
+    };
+
+    on('ready', () => {
+        if (!hasLib()) {
+            sendChat('', '/w gm <div style="color:red;font-weight:bold;border:2px solid red;background-color:black;border-radius:1em;padding:1em;">Missing dependency: libTokenMarkers.<br>You can install this on your Mod Page with One-Click install.</div>');
+            return;
+        }
+        State.initialize();
+        State.get().pickerEntry = '';
+        migrateVisibility();
+        loadConditions(() => {
+            HelpHandout.render();
+            Logger.log(`v${version} is ready. Command is !condef --help`);
+        });
+        registerEventHandlers();
     });
 
-});
+    return {
+        version
+    };
 
-{
-    try
-    {
-        throw new Error('');
-    }
-    catch (e)
-    {
-        API_Meta.Condefinition.lineCount = (parseInt(e.stack.split(/\n/)[1].replace(/^.*:(\d+):.*$/, '$1'), 10) - API_Meta.Condefinition.offset);
-    }
-}
+})();

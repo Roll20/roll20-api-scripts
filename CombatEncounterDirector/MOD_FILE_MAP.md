@@ -11,22 +11,23 @@ A quick reference for where to find each feature in the source.
 
 ## Command Routing
 
-| Task                     | File              | Key function   |
-| ------------------------ | ----------------- | -------------- |
-| Handle `!ced` chat input | `src/commands.js` | `handleInput`  |
-| Route subcommands        | `src/commands.js` | `routeCommand` |
-| Quick-action menu        | `src/commands.js` | `showMainMenu` |
-| Help reference card      | `src/commands.js` | `showHelp`     |
+| Task                                 | File              | Key function                |
+| ------------------------------------ | ----------------- | --------------------------- |
+| Handle `!ced` chat input             | `src/commands.js` | `handleInput`               |
+| `--ids` and commands from other Mods | `src/commands.js` | `prepareCommand`, `takeIds` |
+| Route subcommands                    | `src/commands.js` | `routeCommand`              |
+| Quick-action menu                    | `src/commands.js` | `showMainMenu`              |
+| Help reference card                  | `src/commands.js` | `showHelp`                  |
 
 ## Party Scaling
 
-| Task                             | File              | Key function                                              |
-| -------------------------------- | ----------------- | --------------------------------------------------------- |
-| Resolve party preset             | `src/scaling.js`  | `resolvePartyPreset`                                      |
-| Resolve preset by party size     | `src/scaling.js`  | `resolvePartyPresetBySize`                                |
-| Apply scaling to selected tokens | `src/scaling.js`  | `applyScalingToSelected`                                  |
-| Validate HP %, AC modifier, etc. | `src/scaling.js`  | `parseHpPercent`, `parseAcModifier`, `parseDamagePercent` |
-| Pending scaling session state    | `src/commands.js` | `pendingScaling` (Map)                                    |
+| Task                             | File              | Key function                        |
+| -------------------------------- | ----------------- | ----------------------------------- |
+| Resolve party preset             | `src/scaling.js`  | `resolvePartyPreset`                |
+| Resolve preset by party size     | `src/scaling.js`  | `resolvePartyPresetBySize`          |
+| Apply scaling to selected tokens | `src/scaling.js`  | `applyScalingToSelected`            |
+| Validate HP %, AC modifier, etc. | `src/scaling.js`  | `parseHpPercent`, `parseAcModifier` |
+| Pending scaling session state    | `src/commands.js` | `pendingScaling` (Map)              |
 
 ## Boss Tools
 
@@ -73,6 +74,15 @@ A quick reference for where to find each feature in the source.
 | Reset current page tokens | `src/reset.js`  | `resetCurrentPageTokens` |
 | Restore token from record | `src/tokens.js` | `restoreTokenFromRecord` |
 
+## Blood and Honor
+
+| Task                                | File                              | Key function                                 |
+| ----------------------------------- | --------------------------------- | -------------------------------------------- |
+| Find the Mod, count and clear blood | `src/blood.js`                    | `bloodInstalled`, `countBlood`, `clearBlood` |
+| Add to the reset and load cards     | `src/commands.js`                 | `bloodFollowUp`                              |
+| `!ced blood clear`                  | `src/commands.js`                 | `handleBlood`                                |
+| Clear blood setting                 | `src/commands.js`, `src/state.js` | `handleConfig`, `mergeConfig`                |
+
 ## Reporting
 
 | Task                   | File               | Key function            |
@@ -86,11 +96,12 @@ A quick reference for where to find each feature in the source.
 
 ## Journals
 
-| Task                          | File              | Key function                 |
-| ----------------------------- | ----------------- | ---------------------------- |
-| Build control panel HTML      | `src/journals.js` | `buildControlPanelHtml`      |
-| Install/update control panel  | `src/journals.js` | `installControlPanelHandout` |
-| Install/create status journal | `src/journals.js` | `installStatusHandout`       |
+| Task                          | File              | Key function                  |
+| ----------------------------- | ----------------- | ----------------------------- |
+| Build control panel HTML      | `src/journals.js` | `buildControlPanelHtml`       |
+| Install/update control panel  | `src/journals.js` | `installControlPanelHandout`  |
+| Install/create status journal | `src/journals.js` | `installStatusHandout`        |
+| Preset reference tables       | `src/journals.js` | `buildPresetReferenceSection` |
 
 ## State Management
 

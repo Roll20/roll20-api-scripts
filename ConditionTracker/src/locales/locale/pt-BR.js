@@ -1017,6 +1017,24 @@ const TRANSLATION = {
       colMarker: 'Nome do marcador',
       none: 'Nenhum marcador padrão está definido para este sistema de jogo.',
     },
+    modApi: {
+      heading: 'Para autores de Mods',
+      intro:
+        'Outros Mods (armadilhas, tarefas, cartas) podem adicionar e remover condições pelo objeto ConditionTracker. As condições que eles adicionam aparecem no chat e no Turn Tracker assim como as suas.',
+      colFunction: 'Função',
+      colDesc: 'O que faz',
+      rows: [
+        [
+          'apply(spec)',
+          'Adiciona uma condição. spec: sourceId, targetId, condition e, opcionalmente, duration (qualquer duração oferecida pelo menu, como "3 rodadas"), other, reference e origin. Retorna {ok, id} ou {ok: false, error}.',
+        ],
+        [
+          'remove(which)',
+          'Remove condições sem mensagem no chat. which: um ID de condição, ou qualquer um de reference, targetId, condition e origin. Retorna {ok, removed}.',
+        ],
+        ['getConditions(tokenId)', 'Lista as condições em um token, ou todas as condições.'],
+      ],
+    },
     availableLocales: {
       heading: 'Traduções disponíveis',
       intro:

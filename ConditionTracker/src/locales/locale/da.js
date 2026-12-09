@@ -1001,6 +1001,24 @@ const TRANSLATION = {
       colMarker: 'Markørnavn',
       none: 'Der er ikke defineret nogen standardmarkører for dette spilsystem.',
     },
+    modApi: {
+      heading: 'For Mod-forfattere',
+      intro:
+        'Andre Mods (fælder, opgaver, kort) kan tilføje og fjerne tilstande via ConditionTracker-objektet. Tilstande, de tilføjer, vises i chatten og i Turn Tracker ligesom dine.',
+      colFunction: 'Funktion',
+      colDesc: 'Hvad den gør',
+      rows: [
+        [
+          'apply(spec)',
+          'Tilføjer en tilstand. spec: sourceId, targetId, condition og eventuelt duration (enhver varighed, menuen tilbyder, f.eks. "3 runder"), other, reference og origin. Returnerer {ok, id} eller {ok: false, error}.',
+        ],
+        [
+          'remove(which)',
+          'Fjerner tilstande uden en chatbesked. which: et tilstands-ID, eller en hvilken som helst af reference, targetId, condition og origin. Returnerer {ok, removed}.',
+        ],
+        ['getConditions(tokenId)', 'Viser tilstandene på en token, eller alle tilstande.'],
+      ],
+    },
     availableLocales: {
       heading: 'Tilgængelige oversættelser',
       intro:

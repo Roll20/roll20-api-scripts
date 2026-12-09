@@ -1,3 +1,4 @@
+import { buildApi } from './api.js';
 import { buildButton, whisper } from './chat.js';
 import {
   handleInput,
@@ -390,3 +391,7 @@ function registerEventHandlers() {
 }
 
 registerEventHandlers();
+
+// Published at load, so Mods that start before Condition Tracker's ready
+// handler can still see it; its functions are only called after ready.
+globalThis.ConditionTracker = buildApi();

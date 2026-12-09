@@ -1009,6 +1009,24 @@ const TRANSLATION = {
       colMarker: 'Merkernaam',
       none: 'Geen verstekmerkers word vir hierdie speletjiestelsel gedefinieer nie.',
     },
+    modApi: {
+      heading: 'Vir Mod-outeurs',
+      intro:
+        'Ander Mods (lokvalle, take, kaarte) kan toestande deur die ConditionTracker-objek byvoeg en verwyder. Toestande wat hulle byvoeg, verskyn in die klets en die Turn Tracker net soos joune.',
+      colFunction: 'Funksie',
+      colDesc: 'Wat dit doen',
+      rows: [
+        [
+          'apply(spec)',
+          'Voeg \'n toestand by. spec: sourceId, targetId, condition, en opsioneel duration (enige duur wat die kieslys bied, soos "3 rondtes"), other, reference en origin. Gee {ok, id} of {ok: false, error} terug.',
+        ],
+        [
+          'remove(which)',
+          "Verwyder toestande sonder 'n kletsboodskap. which: 'n toestand-ID, of enige van reference, targetId, condition en origin. Gee {ok, removed} terug.",
+        ],
+        ['getConditions(tokenId)', "Lys die toestande op 'n token, of elke toestand."],
+      ],
+    },
     availableLocales: {
       heading: 'Beskikbare Vertalings',
       intro:

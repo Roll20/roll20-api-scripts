@@ -1,12 +1,14 @@
 import {
   DECK_VIEW_KEYS,
   DEFAULT_AC_BAR,
+  DEFAULT_CLEAR_BLOOD,
   DEFAULT_DECK_VIEW,
   DEFAULT_HP_BAR,
   DEFAULT_LOCALE,
   SCRIPT_VERSION,
   STATE_KEY,
   VALID_AC_BARS,
+  VALID_CLEAR_BLOOD,
   VALID_HP_BARS,
 } from './constants.js';
 import { normalizeLocale } from './i18n.js';
@@ -43,6 +45,7 @@ export function createDefaultConfig() {
   return {
     hpBar: DEFAULT_HP_BAR,
     acBar: DEFAULT_AC_BAR,
+    clearBlood: DEFAULT_CLEAR_BLOOD,
     language: DEFAULT_LOCALE,
   };
 }
@@ -89,6 +92,27 @@ export function ensureState() {
 }
 
 /**
+ * Removes the damageModifier field that earlier versions stored on token
+ * records and saved encounter snapshots. Damage scaling never changed anything
+ * on the token, so it was removed; old values are simply discarded. Called once at
+ * start-up, not from ensureState(), which runs on every command.
+ *
+ * @returns {void}
+ */
+export function dropLegacyDamageModifiers() {
+  const s = ensureState();
+  for (const record of Object.values(s.tokens)) {
+    if (isRecord(record)) delete record.damageModifier;
+  }
+  for (const encounter of Object.values(s.encounters)) {
+    if (!isRecord(encounter) || !Array.isArray(encounter.tokens)) continue;
+    for (const snapshot of encounter.tokens) {
+      if (isRecord(snapshot)) delete snapshot.damageModifier;
+    }
+  }
+}
+
+/**
  * Merges a possibly incomplete config with defaults, preserving valid values.
  *
  * @param {object} config Existing config to merge.
@@ -101,6 +125,7 @@ export function mergeConfig(config) {
   return {
     hpBar: VALID_HP_BARS.includes(c.hpBar) ? c.hpBar : defaults.hpBar,
     acBar: VALID_AC_BARS.includes(c.acBar) ? c.acBar : defaults.acBar,
+    clearBlood: VALID_CLEAR_BLOOD.includes(c.clearBlood) ? c.clearBlood : defaults.clearBlood,
     language: normalizeLocale(c.language) || defaults.language,
   };
 }
@@ -153,6 +178,9 @@ export function applyGlobalConfig() {
   }
   if (VALID_AC_BARS.includes(options.acBar)) {
     updates.acBar = options.acBar;
+  }
+  if (VALID_CLEAR_BLOOD.includes(options.clearBlood)) {
+    updates.clearBlood = options.clearBlood;
   }
   const lang = normalizeLocale(options.language);
   if (lang) {
@@ -281,7 +309,6 @@ export function createTokenRecord(tokenId, original, pageId) {
     original,
     hpModifier: 100,
     acModifier: 0,
-    damageModifier: 100,
     preset: null,
     lastModified: Date.now(),
     lastOperation: '',

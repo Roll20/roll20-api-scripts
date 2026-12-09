@@ -1021,6 +1021,24 @@ const TRANSLATION = {
       colMarker: 'Nazwa znacznika',
       none: 'Dla tego systemu gry nie zdefiniowano żadnych domyślnych znaczników.',
     },
+    modApi: {
+      heading: 'Dla autorów Modów',
+      intro:
+        'Inne Mody (pułapki, zadania, karty) mogą dodawać i usuwać stany za pomocą obiektu ConditionTracker. Dodane przez nie stany pojawiają się na czacie i w Turn Tracker tak samo jak Twoje.',
+      colFunction: 'Funkcja',
+      colDesc: 'Co robi',
+      rows: [
+        [
+          'apply(spec)',
+          'Dodaje stan. spec: sourceId, targetId, condition oraz opcjonalnie duration (dowolny czas trwania oferowany przez menu, np. "3 rundy"), other, reference i origin. Zwraca {ok, id} lub {ok: false, error}.',
+        ],
+        [
+          'remove(which)',
+          'Usuwa stany bez wiadomości na czacie. which: ID stanu lub dowolne z reference, targetId, condition i origin. Zwraca {ok, removed}.',
+        ],
+        ['getConditions(tokenId)', 'Wyświetla stany na tokenie lub wszystkie stany.'],
+      ],
+    },
     availableLocales: {
       heading: 'Dostępne tłumaczenia',
       intro:

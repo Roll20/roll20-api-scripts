@@ -16,6 +16,7 @@ CombatEncounterDirector/
 │   ├── reinforcements.js   Token duplication and enumeration
 │   ├── battlefield.js      Layer management, visibility, position saving
 │   ├── reset.js            Token state recovery
+│   ├── blood.js            Clearing blood through the Blood and Honor Mod
 │   ├── encounters.js       Encounter template save/load
 │   ├── reporting.js        Status journal generation
 │   ├── journals.js         Control panel journal HTML generation
@@ -57,6 +58,7 @@ CombatEncounterDirector/
 | `reinforcements.js`       | Token duplication and enumeration                                 |
 | `battlefield.js`          | Layer moves, hide/reveal, position save/restore                   |
 | `reset.js`                | Restore original token values                                     |
+| `blood.js`                | Finds the Blood and Honor Mod; counts and clears its blood        |
 | `encounters.js`           | Encounter template CRUD                                           |
 | `reporting.js`            | Build and write the status journal HTML                           |
 | `journals.js`             | Build and write the control panel journal HTML                    |
@@ -74,6 +76,7 @@ state.CombatEncounterDirector = {
   config: {
     hpBar: 'bar1',
     acBar: 'bar2',
+    clearBlood: 'ask', // ask | always | off (used only with Blood and Honor)
     language: 'en-US',
   },
   tokens: {
@@ -93,7 +96,6 @@ state.CombatEncounterDirector = {
       },
       hpModifier: 150, // percentage of original max HP
       acModifier: 1, // flat AC modifier
-      damageModifier: 125, // percentage (metadata only, not written to token)
       preset: 'elite', // boss preset key or null
       savedPosition: { left, top, layer }, // optional
       lastModified: 1700000000000,
@@ -125,6 +127,7 @@ npm run build -- 1.1.0-alpha.1   # Enter prerelease cycle, then build
 npm run watch                    # Watch mode — rebuilds on change, no version bump
 npm run set-version -- 1.1.0     # Set version only, no build
 npm run format                   # Format source with Prettier
+npm test                         # Run the automated tests against the built bundle
 ```
 
 The build (`scripts/build.mjs`):
@@ -254,6 +257,12 @@ All command handlers are wrapped in a try-catch in `handleInput`. Validation fun
 - `token.set(...)` changes are immediate but not undoable by the GM.
 - `createObj('graphic', {...})` requires `_pageid` and `subtype: 'token'`.
 - `playerIsGM(msg.playerid)` guards all commands — non-GMs are silently ignored.
+
+## Blood and Honor Integration (1.0.3)
+
+Blood and Honor is optional. Other Mods are top-level constants in the sandbox, not properties of `globalThis`, so `blood.js` finds it by name (`typeof BloodAndHonor !== 'undefined'`) and uses two calls from its public API: `BloodAndHonor.count(pageId)` and `BloodAndHonor.clear({ pageId })` or `clear({ all: true })`. Neither throws.
+
+`bloodFollowUp` in `commands.js` adds to the page reset, full reset and encounter load cards as the `clearBlood` setting says. The Command Deck is rebuilt at start-up, so its blood controls appear once both Mods are installed and the sandbox restarts.
 
 ## Release Notes For Maintainers
 

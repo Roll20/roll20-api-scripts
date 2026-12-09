@@ -1032,6 +1032,24 @@ const TRANSLATION = {
       colMarker: 'İşaretçi Adı',
       none: 'Bu oyun sistemi için varsayılan işaretçiler tanımlanmamıştır.',
     },
+    modApi: {
+      heading: 'Mod Yazarları İçin',
+      intro:
+        "Diğer Mod'lar (tuzaklar, görevler, kartlar) ConditionTracker nesnesi aracılığıyla durum ekleyip kaldırabilir. Ekledikleri durumlar, sizinkiler gibi sohbette ve Turn Tracker'da görünür.",
+      colFunction: 'Fonksiyon',
+      colDesc: 'Ne yapar',
+      rows: [
+        [
+          'apply(spec)',
+          'Bir durum ekler. spec: sourceId, targetId, condition ve isteğe bağlı olarak duration (menünün sunduğu herhangi bir süre, örneğin "3 tur"), other, reference ve origin. {ok, id} veya {ok: false, error} döndürür.',
+        ],
+        [
+          'remove(which)',
+          "Sohbet mesajı olmadan durumları kaldırır. which: bir durum kimliği ya da reference, targetId, condition ve origin'den herhangi biri. {ok, removed} döndürür.",
+        ],
+        ['getConditions(tokenId)', 'Bir token üzerindeki durumları veya tüm durumları listeler.'],
+      ],
+    },
     availableLocales: {
       heading: 'Mevcut Çeviriler',
       intro:

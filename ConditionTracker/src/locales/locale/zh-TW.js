@@ -873,6 +873,24 @@ const TRANSLATION = {
       colMarker: '標記名稱',
       none: '該遊戲系統沒有定義預設標記。',
     },
+    modApi: {
+      heading: '給 Mod 作者',
+      intro:
+        '其他 Mod（陷阱、任務、卡牌）可以透過 ConditionTracker 物件新增和移除狀態。它們新增的狀態會像你新增的一樣出現在聊天和 Turn Tracker 中。',
+      colFunction: '函式',
+      colDesc: '功能',
+      rows: [
+        [
+          'apply(spec)',
+          '新增狀態。spec：sourceId、targetId、condition，以及可選的 duration（選單提供的任何持續時間，例如 "3 輪"）、other、reference 和 origin。回傳 {ok, id} 或 {ok: false, error}。',
+        ],
+        [
+          'remove(which)',
+          '移除狀態，不發送聊天訊息。which：狀態 ID，或 reference、targetId、condition 和 origin 中的任意項。回傳 {ok, removed}。',
+        ],
+        ['getConditions(tokenId)', '列出權杖上的狀態，或所有狀態。'],
+      ],
+    },
     availableLocales: {
       heading: '可用翻譯',
       intro:

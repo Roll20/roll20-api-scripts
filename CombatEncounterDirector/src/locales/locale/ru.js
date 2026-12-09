@@ -5,7 +5,6 @@ const TRANSLATION = {
     scalingPresetReady: 'Предустановка масштабирования готова',
     hpUpdated: 'Обновление масштабирования HP',
     acUpdated: 'Обновлено масштабирование переменного тока',
-    damageUpdated: 'Обновлено масштабирование урона.',
     bossPreset: 'Предустановка босса: {preset}',
     partySize: 'Размер вечеринки: {size}',
     reinforcementsCreated: 'Подкрепления созданы',
@@ -29,13 +28,14 @@ const TRANSLATION = {
     configUpdated: 'Конфигурация обновлена',
     currentConfig: 'Текущая конфигурация',
     help: '{name} — Помощь',
+    bloodCleared: 'Кровь убрана',
   },
   errors: {
     unknownCommand: 'Неизвестная команда: «{sub}».',
     unknownCommandHint: 'Введите !ced help для получения списка команд.',
     noTokensSelected: 'Токены не выбраны. Сначала выберите жетоны на карте.',
     unknownScaleAction: 'Неизвестное масштабное действие: «{action}».',
-    scaleActionHint: 'Допустимые действия: предустановка, группа, здоровье, ток, урон, применить.',
+    scaleActionHint: 'Допустимые действия: предустановка, группа, здоровье, ток, применить.',
     unknownPartyPreset: 'Неизвестная предустановка участника: «{preset}».',
     partyPresetHint: 'Допустимые настройки: {presets}.',
     missingBossPreset: 'Отсутствует имя предустановки босса.',
@@ -65,7 +65,7 @@ const TRANSLATION = {
     unknownDeckView: 'Неизвестный вид колоды: «{view}».',
     deckViewHint: 'Допустимые виды: все, масштабирование, позиционирование, администрирование.',
     unknownConfigKey: 'Неизвестный ключ конфигурации: «{key}».',
-    configKeyHint: 'Действительные ключи: hp-bar, ac-bar, язык.',
+    configKeyHint: 'Действительные ключи: hp-bar, ac-bar, clear-blood, язык.',
     invalidHpBar: 'Неверная полоска HP: «{value}».',
     invalidHpBarHint: 'Допустимые параметры: {options}.',
     invalidAcBar: 'Неверная полоса переменного тока: «{value}».',
@@ -76,8 +76,8 @@ const TRANSLATION = {
     invalidHpPercent: 'Процент HP должен быть между 1 и 1000 (получено "{value}"). Пример: 150',
     invalidAcModifier:
       'Модификатор AC должен быть между -10 и +10 (получено «{value}»). Пример: +2',
-    invalidDamagePercent:
-      'Процент урона должен быть от 1 до 1000 (получено "{value}"). Пример: 125',
+    damageScalingRemoved:
+      'Масштабирование урона было удалено в версии 1.0.2, поскольку оно никогда ничего не меняло в токене. Пресеты теперь масштабируют только HP и AC; отрегулируйте броски урона самостоятельно, если хотите, чтобы существо било сильнее.',
     invalidDuplicateCount:
       'Число дубликатов должно быть от 1 до 50 (получено "{value}"). Пример: 3',
     invalidEncounterName:
@@ -87,6 +87,11 @@ const TRANSLATION = {
       'В результате операции будет создано {requested} токенов, что превысит ограничение в {limit}. Выберите меньше жетонов или используйте меньшее количество.',
     unexpectedError: 'Произошла непредвиденная ошибка: {message}.',
     unexpectedErrorHint: 'Подробности проверьте в консоли API.',
+    unknownBloodAction: 'Неизвестное действие с кровью: "{action}".',
+    bloodActionHint: 'Допустимые действия: clear page, clear all',
+    bloodNotInstalled: 'Мод Blood and Honor не установлен.',
+    invalidClearBlood: 'Недопустимая настройка крови: "{value}".',
+    invalidClearBloodHint: 'Допустимые параметры: {options}.',
   },
   confirm: {
     scalingPresetPending: 'Выберите токены и нажмите «Применить масштабирование».',
@@ -103,7 +108,6 @@ const TRANSLATION = {
     hp: 'HP',
     ac: 'переменного тока',
     acModifier: 'модификатор переменного тока',
-    damage: 'Повреждать',
     appliedTo: 'Применяется к',
     copiesPerToken: 'Копий на токен',
     totalCreated: 'Всего создано',
@@ -132,6 +136,8 @@ const TRANSLATION = {
     duplicateFailed: 'Не дублируется',
     duplicateFailedHint:
       'Изображение отсутствует в библиотеке Roll20 — добавьте в свою библиотеку или установите изображение токена вручную.',
+    bloodRemoved: 'Кровь убрана',
+    clearBlood: 'Убрать кровь',
   },
   ui: {
     applyScalingButton: 'Применить масштабирование к выбранному',
@@ -176,10 +182,12 @@ const TRANSLATION = {
     deckViewPositioning: 'Позиционирование',
     deckViewAdmin: 'Админ',
     deckViewLabel: 'Вид:',
+    languageCode: 'Код',
+    languageName: 'Язык',
+    languageNative: 'Самоназвание',
     partySizeLabel: 'Размер вечеринки:',
     hpPercentLabel: 'ХП %:',
     acModLabel: 'Модификатор переменного тока:',
-    damagePercentLabel: 'Повреждать %:',
     load: 'Нагрузка',
     delete: 'Удалить',
     quickActions: 'Быстрые действия',
@@ -211,6 +219,21 @@ const TRANSLATION = {
     setHpBar2: 'Установить планку HP 2',
     setAcBar2: 'Установите переменную панель 2',
     disableAc: 'Отключить переменный ток',
+    presetReference: 'Справка по пресетам',
+    presetReferenceDesc:
+      'Что меняет каждый пресет. Примеры приведены для монстра с {hp} HP и AC {ac}. HP округляется до ближайшего целого числа, и раненый монстр сохраняет ту же долю своего HP.',
+    partyPresets: 'Пресеты для группы',
+    bossPresets: 'Пресеты боссов',
+    presetPlayers: 'Игроки',
+    presetChanges: 'Изменения',
+    presetExample: 'Пример',
+    presetHpSet: 'устанавливается на {hp}',
+    clearBloodCount: 'Убрать кровь ({count})',
+    clearBlood_ask: 'Спрашивать',
+    clearBlood_always: 'Всегда',
+    clearBlood_off: 'Никогда',
+    clearBloodDesc:
+      'После сброса страницы, полного сброса или загрузки столкновения: предложить убрать кровь Blood and Honor, всегда убирать её или оставить.',
   },
   report: {
     summary: 'Краткое содержание',
@@ -226,7 +249,6 @@ const TRANSLATION = {
     layerCol: 'Слой',
     hpCol: 'HP',
     acCol: 'переменного тока',
-    dmgCol: 'урон',
     presetCol: 'Предустановка',
   },
 };

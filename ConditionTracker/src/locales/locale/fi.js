@@ -996,6 +996,24 @@ const TRANSLATION = {
       colMarker: 'Merkin nimi',
       none: 'Tälle pelijärjestelmälle ei ole määritetty oletusmerkkejä.',
     },
+    modApi: {
+      heading: 'Mod-tekijöille',
+      intro:
+        'Muut Modit (ansat, tehtävät, kortit) voivat lisätä ja poistaa tiloja ConditionTracker-olion kautta. Niiden lisäämät tilat näkyvät chatissa ja Turn Trackerissa aivan kuten omasi.',
+      colFunction: 'Funktio',
+      colDesc: 'Mitä se tekee',
+      rows: [
+        [
+          'apply(spec)',
+          'Lisää tilan. spec: sourceId, targetId, condition ja valinnaisesti duration (mikä tahansa valikon tarjoama kesto, kuten "3 kierrosta"), other, reference ja origin. Palauttaa {ok, id} tai {ok: false, error}.',
+        ],
+        [
+          'remove(which)',
+          'Poistaa tiloja ilman chat-viestiä. which: tilan ID, tai mikä tahansa seuraavista: reference, targetId, condition ja origin. Palauttaa {ok, removed}.',
+        ],
+        ['getConditions(tokenId)', 'Luettelee tokenin tilat tai kaikki tilat.'],
+      ],
+    },
     availableLocales: {
       heading: 'Saatavilla olevat käännökset',
       intro:

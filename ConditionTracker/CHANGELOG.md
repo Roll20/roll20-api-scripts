@@ -1,6 +1,17 @@
 # Changelog
 
-All notable changes to **Condition Tracker** will be documented in this file.
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.3.0] - 2026-12-06
+
+### Added
+
+- **An API for other Mods.** `ConditionTracker.apply`, `remove` and `getConditions` let a trap, a task or a card add and remove conditions. Before, a Mod could not: the chat command only accepts GMs. A condition added this way is announced in chat and gets its Turn Tracker row and marker, as if the GM had applied it.
+- Each record keeps the caller's `reference` and `origin`, so a Mod can remove its own conditions (`remove({ reference })`).
+- `ConditionTracker.addCondition` is the same as `apply`, for It's a Trap! 4.0.
+- A **For Mod Authors** section in the Help handout, in every language.
 
 ## [1.2.0] - 2026-10-05
 
@@ -12,6 +23,7 @@ All notable changes to **Condition Tracker** will be documented in this file.
 - **`--used <condition-id>`**: removes a single-use effect and announces it as used rather than removed.
 - **`Start of source next turn` duration**: expires as soon as the source token's next turn begins, matching Help, Dodge, and similar effects.
 - **Presets (`--preset help`)**: the Help preset pre-fills any-attacker Advantage, single use, the `Help` reason, and the start-of-turn duration, so the GM only picks the helper and the creature being attacked. Presets are listed at the top of the wizard's condition step for systems that support the effect type.
+- A `src/presets.js` module holds the preset definitions.
 
 ### Changed
 
@@ -28,13 +40,11 @@ All notable changes to **Condition Tracker** will be documented in this file.
 - The standard-conditions handout heading showed `D&D 5e` in every non-English locale regardless of the active game system.
 - The Spanish macro-reinstalled message listed only two of the five macros.
 - Self-targeted condition rows were missing their emoji.
-
-### Developer
-
 - `scripts/sync-locales.mjs` no longer sends placeholder-only strings for translation and rejects any translation that loses a placeholder, keeping the English text instead. This was the cause of the corrupted locale templates.
-- New `src/presets.js` module holds preset definitions.
 
-## [1.1.0] - 2026-05-15 · [Milestone](https://github.com/steverobertsuk/roll20-api-scripts/milestone/3)
+## [1.1.0] - 2026-05-15
+
+Issues closed in this release are on the [1.1.0 milestone](https://github.com/steverobertsuk/roll20-api-scripts/milestone/3).
 
 ### Added
 
@@ -73,9 +83,6 @@ All notable changes to **Condition Tracker** will be documented in this file.
 - `isPlayerToken()` now delegates entirely to the new `classifyToken()` engine, applying override and adapter logic consistently everywhere the function is called (wizard token picker, zero-HP cleanup prompts, token-change events).
 - The wizard token picker now excludes `ignored` tokens. Previously, unlinked tokens with names appeared in the NPC column; they are now hidden unless explicitly classified as `pc` or `npc`.
 - Added `enablePostApplyMacroButtons` configuration support to optionally show macro-creation action buttons in post-apply GM whispers.
-
-### Developer
-
 - Build pipeline now runs a `prebuild` version bump step (`scripts/bump-version.mjs`) that auto-increments the trailing numeric segment in `script.json` (e.g. `1.1.0.beta-3.4` → `1.1.0.beta-3.5`; plain semver falls back to patch increment). To set an explicit version use `npm run set-version -- <version>` and then build via `node scripts/build.mjs` to skip the auto-bump.
 - `scripts/build.mjs` now synchronizes `package.json` version to `script.json` before bundling, keeping package metadata aligned with release metadata.
 - Build output formatting is now integrated into the build step: the primary generated bundle is formatted once with Prettier, then copied into the versioned release folder.
@@ -99,3 +106,8 @@ All notable changes to **Condition Tracker** will be documented in this file.
 - Configuration surface: GM options for marker usage, icon mode, subject prompt bypass, health bar monitoring, marker overrides, and language.
 - Performance-focused foundations: precomputed condition-anchor lookups and batch turn-row cleanup passes to reduce repeated rescans in larger combats.
 - Developer-ready modular architecture (`src/`) with Rollup build pipeline and generated release artifacts.
+
+[1.3.0]: https://github.com/Roll20/roll20-api-scripts/tree/master/ConditionTracker/1.3.0
+[1.2.0]: https://github.com/Roll20/roll20-api-scripts/tree/master/ConditionTracker/1.2.0
+[1.1.0]: https://github.com/Roll20/roll20-api-scripts/tree/master/ConditionTracker/1.1.0
+[1.0.0]: https://github.com/Roll20/roll20-api-scripts/tree/master/ConditionTracker/1.0.0

@@ -5,8 +5,10 @@
 var Locksmith = Locksmith || (function() {
     'use strict';
 
-    var VERSION = '1.0.1';
+    var VERSION = '1.0.2';
     //Changelog
+    // 1.0.2 Pick. token action rolls are matched to their token by character name
+    //       Failed picks (and picks on unpickable or magically sealed locks) are reported to It's a Trap!, if installed
     // 1.0.1 Added "Pick." token action (Add Pick. Token Action button, !lock --pick-action)
     // 1.0.0 Debut
     var SCRIPT_NAME = 'Locksmith';
@@ -82,6 +84,9 @@ var Locksmith = Locksmith || (function() {
 <h3>Pick. Token Action</h3>
 <p>The <strong>Add Pick. Token Action</strong> button on the menu (or <code>!lock --pick-action</code>) adds a <strong>Pick.</strong> token action to the character of every selected token. Clicking it runs that character's own Thieves' Tools entry from their sheet, so the sheet handles proficiency and advantage, and Locksmith resolves the result like any other Thieves' Tools check. It works with both sheets, and it saves anyone from having to build a macro. The character needs Thieves' Tools in their sheet's tool proficiency list; a character who only carries the tools gets no action.</p>
 <p>If a character's Thieves' Tools proficiency is deleted and added again, run the button again to refresh the action. Players can do the same for their own token by selecting it and running <code>!lock --pick-action</code>.</p>
+
+<h3>It's a Trap!</h3>
+<p>If the <em>It's a Trap!</em> script is installed, Locksmith tells it whenever a lock-picking attempt fails, so a trap you have linked to that door or window can go off. That includes attempts on locks marked Unpickable or Magic only, which have no roll to compare. Locksmith passes it the door or window, the token that tried, and (for a failed roll) the total and the DC; <em>It's a Trap!</em> decides whether a trap springs and does its own announcing. Nothing changes if it isn't installed.</p>
 
 <h3>How locks are stored</h3>
 <p>Locksmith works off Roll20's standard color property for doors and windows - it doesn't add any extra data to your game. Because of this, <strong>manually changing the color of a door or window Locksmith has configured can break its ability to track that lock.</strong> If you need to recolor something Locksmith manages, use the menu to reconfigure it afterward rather than hand-editing its color.</p>
@@ -2310,7 +2315,10 @@ var Locksmith = Locksmith || (function() {
                 return;
             }
 
-            var tokens = TokenUtils.findTokensForCharacter(pageId, rollData.characterId);
+            // A roll started from a token action or macro carries no
+            // character id, so fall back to the name on the roll card
+            var characterId = rollData.characterId || TokenUtils.findCharacterIdByName(rollData.charname);
+            var tokens = TokenUtils.findTokensForCharacter(pageId, characterId);
             if (tokens.length === 0) {
                 Chat.whisperNoToken(rollData);
                 return;
@@ -2320,6 +2328,7 @@ var Locksmith = Locksmith || (function() {
             for (var i = 0; i < tokens.length; i++) {
                 var tokenPoint = Geometry.tokenPixelPosition(tokens[i]);
                 var candidate = DoorFinder.findNearestInScopeLock(pageId, tokenPoint);
+                if (candidate) candidate.token = tokens[i];
                 if (candidate && (!best || candidate.distance < best.distance)) best = candidate;
             }
 
@@ -2347,14 +2356,38 @@ var Locksmith = Locksmith || (function() {
             var status = Core.getLockStatus(best.type, best.color);
 
             if (status.state === 'unset') { Chat.whisperUnset(rollData); return; }
-            if (status.state === 'unpickable') { Chat.whisperUnpickable(rollData); return; }
-            if (status.state === 'magic_only') { Chat.whisperMagicOnly(rollData); return; }
+            if (status.state === 'unpickable') {
+                Chat.whisperUnpickable(rollData);
+                this.reportFailedPick(best, { reason: 'unpickable' });
+                return;
+            }
+            if (status.state === 'magic_only') {
+                Chat.whisperMagicOnly(rollData);
+                this.reportFailedPick(best, { reason: 'magicSealed' });
+                return;
+            }
             if (status.state === 'unrecognized') { Chat.whisperError(rollData.playerid, 'This lock is in an unrecognized state.'); return; }
 
             if (rollData.total >= status.dc) {
                 Chat.whisperSuccess(rollData, best, status);
             } else {
                 Chat.whisperFailure(rollData);
+                this.reportFailedPick(best, { total: rollData.total, dc: status.dc });
+            }
+        },
+
+        // Tells It's a Trap!, if installed, that a pick attempt failed so it
+        // can spring any trap linked to the lock. It decides what to do with
+        // the result and posts its own messages. Never allowed to throw.
+        reportFailedPick: function(best, details) {
+            try {
+                if (typeof ItsATrap === 'undefined' || typeof ItsATrap.lockPickFailed !== 'function') return;
+                var info = { lockId: best.obj.id };
+                if (best.token) info.tokenId = best.token.id;
+                for (var key in details) info[key] = details[key];
+                ItsATrap.lockPickFailed(info);
+            } catch (e) {
+                Logger.warn('It\'s a Trap! lockPickFailed failed: ' + e);
             }
         },
 

@@ -959,6 +959,24 @@ const TRANSLATION = {
       colMarker: '마커 이름',
       none: '이 게임 시스템에는 기본 마커가 정의되어 있지 않습니다.',
     },
+    modApi: {
+      heading: 'Mod 제작자용',
+      intro:
+        '다른 Mod(함정, 작업, 카드)는 ConditionTracker 객체를 통해 상태를 추가하고 제거할 수 있습니다. 이들이 추가한 상태는 직접 추가한 상태와 마찬가지로 채팅과 Turn Tracker에 표시됩니다.',
+      colFunction: '함수',
+      colDesc: '기능',
+      rows: [
+        [
+          'apply(spec)',
+          '상태를 추가합니다. spec: sourceId, targetId, condition, 그리고 선택적으로 duration("3 라운드"처럼 메뉴에서 제공하는 모든 지속 시간), other, reference, origin. {ok, id} 또는 {ok: false, error}를 반환합니다.',
+        ],
+        [
+          'remove(which)',
+          '채팅 메시지 없이 상태를 제거합니다. which: 상태 ID, 또는 reference, targetId, condition, origin 중 하나 이상. {ok, removed}를 반환합니다.',
+        ],
+        ['getConditions(tokenId)', '토큰의 상태 또는 모든 상태를 나열합니다.'],
+      ],
+    },
     availableLocales: {
       heading: '사용 가능한 번역',
       intro:
