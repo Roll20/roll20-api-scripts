@@ -5,7 +5,7 @@
  * Name: Combat Encounter Director
  * Script: CombatEncounterDirector.js
  * Version: 1.1.0
- * Built: 2026-12-09T13:10:42.010Z
+ * Built: 2026-12-09T13:25:12.776Z
  */
 const CombatEncounterDirectorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const CombatEncounterDirectorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Combat Encounter Director';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T13:10:42.010Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T13:25:12.776Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -11900,6 +11900,7 @@ const CombatEncounterDirectorMod = (() => {
       ['Report changed', `${COMMAND} report changed`],
       ['Config', `${COMMAND} config`],
       ['Set language', `${COMMAND} config language fr`],
+      ['Ready message at load', `${COMMAND} config ready-message on`],
       ['Rebuild journals', `${COMMAND} journal rebuild`],
     ];
 

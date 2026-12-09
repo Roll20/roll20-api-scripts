@@ -1589,6 +1589,7 @@ export function showHelp(playerId) {
     ['Report changed', `${COMMAND} report changed`],
     ['Config', `${COMMAND} config`],
     ['Set language', `${COMMAND} config language fr`],
+    ['Ready message at load', `${COMMAND} config ready-message on`],
     ['Rebuild journals', `${COMMAND} journal rebuild`],
   ];
 
