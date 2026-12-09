@@ -67,9 +67,30 @@ const LINE_STYLE = [
   'font-size:0.92em',
 ].join(';');
 
-// How a button sits in a line of text, and how it fills a cell of a button grid.
+// How a button sits in a line of text.
 const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+
+// How a button fills its cell in a grid or a settings row: the cell's whole
+// width and height, so neighbours are the same size whatever their words. A
+// long label wraps inside the button instead of widening it.
+const BUTTON_FILL_LAYOUT = [
+  'display:block',
+  'margin:0',
+  'text-align:center',
+  'height:100%',
+  'box-sizing:border-box',
+  'white-space:normal',
+  'overflow-wrap:anywhere',
+].join(';');
+
+// The one width of every button at the right-hand edge of a settings row, so
+// the buttons of a card form one straight column.
+export const ROW_BUTTON_WIDTH = '7.5em';
+
+// height:1px lets the cells' height:100% (and the buttons') take the row's
+// height, so every button in a row is as tall as the tallest.
+const GRID_TABLE_STYLE =
+  'width:100%;height:1px;border-collapse:collapse;table-layout:fixed;margin:2px 0';
 
 const BUTTON_STYLE = [
   `background:${COLOR_BUTTON_BG}`,
@@ -280,11 +301,29 @@ export function buildSecondaryButton(label, command) {
 }
 
 /**
+ * Makes a button fill its cell: its own display and margin give way to the
+ * fill layout. Works for chat and handout buttons alike.
+ *
+ * @param {string} button Button HTML (an anchor with a style attribute).
+ * @returns {string} Button HTML.
+ */
+export function fillCell(button) {
+  const fill = (_, style) => {
+    const own = style
+      .split(';')
+      .filter((rule) => rule.trim() && !/^\s*(display|margin)\s*:/.test(rule));
+    return `style="${[...own, BUTTON_FILL_LAYOUT].join(';')}"`;
+  };
+  return button.replace(/style="([^"]*)"/, fill);
+}
+
+/**
  * Lays buttons out in equal columns, each button filling its cell, so a set
  * of buttons lines up instead of wrapping wherever the labels happen to end.
- * A button left over on the last row takes the whole row.
+ * Every button in a row is as tall as the tallest. A button left over on the
+ * last row takes the whole row.
  *
- * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
+ * @param {string[]} buttons Button HTML; empty items are skipped.
  * @param {number} [columns=2] Buttons per row.
  * @returns {string} HTML table, or an empty string when there are no buttons.
  */
@@ -298,16 +337,40 @@ export function buildButtonGrid(buttons, columns = 2) {
   for (let i = 0; i < list.length; i += columns) {
     const row = list.slice(i, i + columns);
     const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
-    rows.push(
-      `<tr>${row
-        .map(
-          (button) =>
-            `<td${span} style="width:${span ? 100 : width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
-        )
-        .join('')}</tr>`
+    const cellWidth = span ? 100 : width;
+    const cells = row.map(
+      (button) =>
+        `<td${span} style="width:${cellWidth}%;height:100%;padding:2px;vertical-align:top">${fillCell(button)}</td>`
     );
+    rows.push(`<tr>${cells.join('')}</tr>`);
   }
-  return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  return `<table style="${GRID_TABLE_STYLE}">${rows.join('')}</table>`;
+}
+
+/**
+ * Builds a row with a label, a value and one button at the right-hand edge.
+ * The button always has the same width (ROW_BUTTON_WIDTH), so the buttons of
+ * a card line up in one column; long words wrap inside it.
+ *
+ * @param {string} label Label text (escaped here).
+ * @param {string} valueHtml Trusted HTML for the value (may be empty).
+ * @param {string} buttonHtml Button HTML.
+ * @param {boolean} [plainLabel=false] Shows the label in the normal text colour, as a list item rather than a setting name.
+ * @returns {string} HTML string.
+ */
+export function buildSettingRow(label, valueHtml, buttonHtml, plainLabel = false) {
+  const labelStyle = plainLabel ? 'font-size:0.9em' : `color:${COLOR_MUTED};font-size:0.9em`;
+  // The label takes what the value and the button leave, so it wraps only
+  // when it has to; the button keeps its own height.
+  return [
+    '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
+    `<td style="${labelStyle};vertical-align:middle;padding:0 4px 0 0;overflow-wrap:anywhere">${escapeHtml(label)}</td>`,
+    valueHtml
+      ? `<td style="text-align:right;vertical-align:middle;padding:0 6px;white-space:nowrap">${valueHtml}</td>`
+      : '',
+    `<td style="width:${ROW_BUTTON_WIDTH};min-width:${ROW_BUTTON_WIDTH};max-width:${ROW_BUTTON_WIDTH};padding:1px 0;vertical-align:middle">${fillCell(buttonHtml)}</td>`,
+    '</tr></table>',
+  ].join('');
 }
 
 /**
@@ -407,20 +470,17 @@ export function buildDivider() {
 }
 
 /**
- * Builds a label/value row. The value may be trusted HTML (e.g. a button).
+ * Builds a label/value row. Rows with a button use buildSettingRow instead.
  *
  * @param {string} label Label text (escaped).
- * @param {string} valueHtml Value HTML.
- * @param {boolean} [keepTogether=false] Keeps the value on one line and lets the label take what is left, for a button whose words should not wrap.
+ * @param {string} valueHtml Value HTML (trusted).
  * @returns {string} HTML string.
  */
-export function buildRow(label, valueHtml, keepTogether = false) {
-  const labelWidth = keepTogether ? '' : 'width:50%;';
-  const valueWidth = keepTogether ? 'white-space:nowrap;' : 'width:50%;';
+export function buildRow(label, valueHtml) {
   return [
     '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
-    `<td style="color:${COLOR_MUTED};${labelWidth}font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
-    `<td style="text-align:right;${valueWidth}vertical-align:middle">${valueHtml}</td>`,
+    `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+    `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
     '</tr></table>',
   ].join('');
 }

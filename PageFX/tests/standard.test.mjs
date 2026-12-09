@@ -144,6 +144,59 @@ test('Help handout: how-to video, recipes and aiming; no icon in the header', ()
   assert.match(handout.get('avatar'), /o-2KBIgum0flCxdYDGD2GQ\/thumb\.webp/);
 });
 
+test('buttons line up: each fills an equal grid cell or the fixed-width column of a settings row', () => {
+  const game = createSandbox();
+  const token = game.add('graphic', {
+    name: 'Storm',
+    _pageid: 'page1',
+    layer: 'objects',
+    left: 700,
+    top: 700,
+    width: 70,
+    height: 70,
+  });
+  game.ready();
+  for (const cmd of [
+    '!pagefx create',
+    '!pagefx fx beam-fire',
+    '!pagefx trigger add round fire',
+    '!pagefx edit',
+    '!pagefx menu',
+    '!pagefx presets',
+    '!pagefx settings',
+    '!pagefx status',
+    '!pagefx set showReadyMessage on',
+  ]) {
+    game.command(cmd, [token]);
+  }
+  const html = game.chat.map((c) => c.text);
+  for (const h of game.ofType('handout')) {
+    html.push(h.get('notes'));
+  }
+  let buttons = 0;
+  for (const text of html) {
+    for (const [, style] of text.matchAll(/<a href="![^"]*" style="([^"]*)"/g)) {
+      buttons += 1;
+      assert.match(style, /display:block/, `button sized by its cell: ${style}`);
+      assert.doesNotMatch(style, /display:inline-block/);
+    }
+    // Grid rows: equal cells; a lone button spans the row.
+    for (const [, row] of text.matchAll(/<tr>((?:<td[^>]*width:\d+%[^>]*>.*?<\/td>)+)<\/tr>/g)) {
+      const widths = [...row.matchAll(/<td[^>]*width:(\d+)%/g)].map((m) => m[1]);
+      assert.equal(new Set(widths).size, 1, `equal columns: ${widths}`);
+    }
+  }
+  assert.ok(buttons > 40, `found ${buttons} buttons`);
+
+  const settings = game.chat.find((c) => c.text.includes('!pagefx set language ?{')).text;
+  const rowButtons = [
+    ...settings.matchAll(/<td style="width:([^;]+);min-width:\1;max-width:\1;[^"]*"><a /g),
+  ];
+  assert.equal(rowButtons.length, 5, 'every setting has its button in the right-hand column');
+  assert.ok(rowButtons.every((m) => m[1] === '7.5em'));
+  assert.match(settings, /<td colspan="2" style="width:100%[^"]*"><a href="!pagefx menu"/);
+});
+
 test('every chat message and handout sets its own background and text colour (light and dark themes)', () => {
   const game = createSandbox();
   const token = game.add('graphic', {

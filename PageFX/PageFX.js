@@ -5,7 +5,7 @@
  * Name: Page FX
  * Script: PageFX.js
  * Version: 2.1.0
- * Built: 2026-12-09T14:51:08.123Z
+ * Built: 2026-12-09T15:22:45.301Z
  */
 const PageFXMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const PageFXMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Page FX';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T14:51:08.123Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T15:22:45.301Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -423,9 +423,30 @@ const PageFXMod = (() => {
     'font-size:0.92em',
   ].join(';');
 
-  // How a button sits in a line of text, and how it fills a cell of a button grid.
+  // How a button sits in a line of text.
   const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+
+  // How a button fills its cell in a grid or a settings row: the cell's whole
+  // width and height, so neighbours are the same size whatever their words. A
+  // long label wraps inside the button instead of widening it.
+  const BUTTON_FILL_LAYOUT = [
+    'display:block',
+    'margin:0',
+    'text-align:center',
+    'height:100%',
+    'box-sizing:border-box',
+    'white-space:normal',
+    'overflow-wrap:anywhere',
+  ].join(';');
+
+  // The one width of every button at the right-hand edge of a settings row, so
+  // the buttons of a card form one straight column.
+  const ROW_BUTTON_WIDTH = '7.5em';
+
+  // height:1px lets the cells' height:100% (and the buttons') take the row's
+  // height, so every button in a row is as tall as the tallest.
+  const GRID_TABLE_STYLE =
+    'width:100%;height:1px;border-collapse:collapse;table-layout:fixed;margin:2px 0';
 
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
@@ -608,11 +629,29 @@ const PageFXMod = (() => {
   }
 
   /**
+   * Makes a button fill its cell: its own display and margin give way to the
+   * fill layout. Works for chat and handout buttons alike.
+   *
+   * @param {string} button Button HTML (an anchor with a style attribute).
+   * @returns {string} Button HTML.
+   */
+  function fillCell(button) {
+    const fill = (_, style) => {
+      const own = style
+        .split(';')
+        .filter((rule) => rule.trim() && !/^\s*(display|margin)\s*:/.test(rule));
+      return `style="${[...own, BUTTON_FILL_LAYOUT].join(';')}"`;
+    };
+    return button.replace(/style="([^"]*)"/, fill);
+  }
+
+  /**
    * Lays buttons out in equal columns, each button filling its cell, so a set
    * of buttons lines up instead of wrapping wherever the labels happen to end.
-   * A button left over on the last row takes the whole row.
+   * Every button in a row is as tall as the tallest. A button left over on the
+   * last row takes the whole row.
    *
-   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
+   * @param {string[]} buttons Button HTML; empty items are skipped.
    * @param {number} [columns=2] Buttons per row.
    * @returns {string} HTML table, or an empty string when there are no buttons.
    */
@@ -626,16 +665,40 @@ const PageFXMod = (() => {
     for (let i = 0; i < list.length; i += columns) {
       const row = list.slice(i, i + columns);
       const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
-      rows.push(
-        `<tr>${row
-          .map(
-            (button) =>
-              `<td${span} style="width:${span ? 100 : width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
-          )
-          .join('')}</tr>`
+      const cellWidth = span ? 100 : width;
+      const cells = row.map(
+        (button) =>
+          `<td${span} style="width:${cellWidth}%;height:100%;padding:2px;vertical-align:top">${fillCell(button)}</td>`
       );
+      rows.push(`<tr>${cells.join('')}</tr>`);
     }
-    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+    return `<table style="${GRID_TABLE_STYLE}">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds a row with a label, a value and one button at the right-hand edge.
+   * The button always has the same width (ROW_BUTTON_WIDTH), so the buttons of
+   * a card line up in one column; long words wrap inside it.
+   *
+   * @param {string} label Label text (escaped here).
+   * @param {string} valueHtml Trusted HTML for the value (may be empty).
+   * @param {string} buttonHtml Button HTML.
+   * @param {boolean} [plainLabel=false] Shows the label in the normal text colour, as a list item rather than a setting name.
+   * @returns {string} HTML string.
+   */
+  function buildSettingRow(label, valueHtml, buttonHtml, plainLabel = false) {
+    const labelStyle = plainLabel ? 'font-size:0.9em' : `color:${COLOR_MUTED};font-size:0.9em`;
+    // The label takes what the value and the button leave, so it wraps only
+    // when it has to; the button keeps its own height.
+    return [
+      '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
+      `<td style="${labelStyle};vertical-align:middle;padding:0 4px 0 0;overflow-wrap:anywhere">${escapeHtml(label)}</td>`,
+      valueHtml
+        ? `<td style="text-align:right;vertical-align:middle;padding:0 6px;white-space:nowrap">${valueHtml}</td>`
+        : '',
+      `<td style="width:${ROW_BUTTON_WIDTH};min-width:${ROW_BUTTON_WIDTH};max-width:${ROW_BUTTON_WIDTH};padding:1px 0;vertical-align:middle">${fillCell(buttonHtml)}</td>`,
+      '</tr></table>',
+    ].join('');
   }
 
   /**
@@ -699,20 +762,17 @@ const PageFXMod = (() => {
   }
 
   /**
-   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
+   * Builds a label/value row. Rows with a button use buildSettingRow instead.
    *
    * @param {string} label Label text (escaped).
-   * @param {string} valueHtml Value HTML.
-   * @param {boolean} [keepTogether=false] Keeps the value on one line and lets the label take what is left, for a button whose words should not wrap.
+   * @param {string} valueHtml Value HTML (trusted).
    * @returns {string} HTML string.
    */
-  function buildRow(label, valueHtml, keepTogether = false) {
-    const labelWidth = keepTogether ? '' : 'width:50%;';
-    const valueWidth = keepTogether ? 'white-space:nowrap;' : 'width:50%;';
+  function buildRow(label, valueHtml) {
     return [
       '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};${labelWidth}font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
-      `<td style="text-align:right;${valueWidth}vertical-align:middle">${valueHtml}</td>`,
+      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+      `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
       '</tr></table>',
     ].join('');
   }
@@ -16597,6 +16657,9 @@ const PageFXMod = (() => {
     btnDark: `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;`,
     section: `background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};padding:4px 8px;font-variant:small-caps;font-weight:bold;letter-spacing:0.05em;border-left:3px solid ${COLOR_ACCENT};margin:12px 0 4px 0;`,
     desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
+    // Every language button the same width, the longest code (pt-BR) with its flag.
+    langBtn:
+      'display:block;width:5.5em;box-sizing:border-box;margin:0;text-align:center;white-space:nowrap;',
   };
 
   /**
@@ -16661,9 +16724,10 @@ const PageFXMod = (() => {
    * @returns {string} HTML.
    */
   function buildLocaleButton(locale, current) {
-    const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+    const base = locale.code === current ? STYLE.btn : STYLE.btnDark;
+    const style = base.replace('display:inline-block;margin:2px 3px;', '');
     const command = `${COMMAND} set language ${locale.code}`;
-    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+    return `<a href="${escapeHtml(command)}" style="${style}${STYLE.langBtn}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
   }
 
   /**
@@ -16770,7 +16834,7 @@ const PageFXMod = (() => {
       return `<a href="${escapeHtml(href)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
     };
     const group = (titleKey, descKey, buttons) =>
-      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, 2)}`;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(`✦ ${SCRIPT_NAME} ✦`, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
@@ -16924,7 +16988,7 @@ const PageFXMod = (() => {
    * @param {object} effect Effect.
    * @param {string} lang Locale.
    * @param {string} back Flag naming the card to show again.
-   * @returns {string} Buttons HTML.
+   * @returns {string[]} Buttons HTML.
    */
   function switchButtons(effect, lang, back) {
     const ids = `--ids ${effect.id} ${back}`;
@@ -16936,7 +17000,7 @@ const PageFXMod = (() => {
         ? buildButton(t('buttons.resume', lang), `${COMMAND} resume ${ids}`)
         : buildSecondaryButton(t('buttons.pause', lang), `${COMMAND} pause ${ids}`),
       buildSecondaryButton(t('buttons.fire', lang), `${COMMAND} fire ${ids}`),
-    ].join('');
+    ];
   }
 
   /**
@@ -16953,13 +17017,13 @@ const PageFXMod = (() => {
   }
 
   /**
-   * Wraps buttons in a block.
+   * Lays a set of buttons out in the house grid: equal columns, equal heights.
    *
-   * @param {string[]} buttons Buttons HTML.
+   * @param {string[]} buttons Buttons HTML; empty items are skipped.
    * @returns {string} HTML.
    */
   function buttonRow(buttons) {
-    return `<div style="margin:2px 0">${buttons.filter(Boolean).join('')}</div>`;
+    return buildButtonGrid(buttons, 2);
   }
 
   /**
@@ -17038,7 +17102,7 @@ const PageFXMod = (() => {
         `<div style="margin-top:3px"><strong>${escapeHtml(effect.name)}</strong> <span style="${SMALL_STYLE}">${stateText}</span></div>`,
         buttonRow([
           buildButton(t('buttons.edit', lang), `${COMMAND} edit --ids ${effect.id}`),
-          switchButtons(effect, lang, '--menu'),
+          ...switchButtons(effect, lang, '--menu'),
         ])
       );
     }
@@ -17066,7 +17130,7 @@ const PageFXMod = (() => {
       const state = live.has(page) ? t('menu.live', lang) : t('menu.notLive', lang);
       const count = escapeHtml(t('menu.effectCount', lang, { count: byPage.get(page).length }));
       const show = buildSecondaryButton(t('buttons.show', lang), `${COMMAND} menu ${page}`);
-      lines.push(buildRow(`${pageName(page)} (${state})`, `${count} ${show}`));
+      lines.push(buildSettingRow(`${pageName(page)} (${state})`, count, show));
     }
     return lines;
   }
@@ -17336,12 +17400,12 @@ const PageFXMod = (() => {
     }
     effect.triggers.forEach((trigger, index) => {
       const n = index + 1;
-      const text = escapeHtml(`${n}. ${describeTrigger(trigger, effect.id, lang)}`);
+      const text = `${n}. ${describeTrigger(trigger, effect.id, lang)}`;
       const remove = buildSecondaryButton(
         t('buttons.remove', lang),
         `${COMMAND} trigger remove ${n} ${ids}`
       );
-      lines.push(`<div style="margin-top:2px">${text} ${remove}</div>`);
+      lines.push(buildSettingRow(text, '', remove, true));
     });
     const then = query(
       t('prompts.then', lang),
@@ -17412,7 +17476,7 @@ const PageFXMod = (() => {
     const radius = toNumber(token?.get('aura1_radius')) || 0;
     lines.push(
       buttonRow([
-        switchButtons(effect, lang, '--edit'),
+        ...switchButtons(effect, lang, '--edit'),
         buildSecondaryButton(
           t('buttons.rename', lang),
           `${COMMAND} name ${query(t('prompts.name', lang), effect.name)} ${ids}`
@@ -17482,48 +17546,53 @@ const PageFXMod = (() => {
     const languages = LOCALE_DEFINITIONS.map((l) => [l.nativeName || l.name, l.code]);
     const onOff = (value) => (value ? t('status.on', lang) : t('status.off', lang));
     const lines = [
-      buildRow(
+      buildSettingRow(
         t('settings.language', lang),
-        `${escapeHtml(locale?.nativeName || locale?.name || lang)} ${buildSecondaryButton(
+        escapeHtml(locale?.nativeName || locale?.name || lang),
+        buildSecondaryButton(
           t('buttons.change', lang),
           `${COMMAND} set language ${query(t('settings.language', lang), languages)} ${back}`
-        )}`
+        )
       ),
-      buildRow(
+      buildSettingRow(
         t('status.gmPreview', lang),
-        `${escapeHtml(onOff(s.gmPagePreview))} ${buildSecondaryButton(
+        escapeHtml(onOff(s.gmPagePreview)),
+        buildSecondaryButton(
           s.gmPagePreview ? t('buttons.turnOff', lang) : t('buttons.turnOn', lang),
           `${COMMAND} set gmPagePreview ${s.gmPagePreview ? 'off' : 'on'} ${back}`
-        )}`
+        )
       ),
       `<div style="${SMALL_STYLE}">${escapeHtml(t('settings.gmPreviewHint', lang))}</div>`,
-      buildRow(
+      buildSettingRow(
         t('settings.globalIntensity', lang),
-        `${escapeHtml(String(s.intensity))} ${buildSecondaryButton(
+        escapeHtml(String(s.intensity)),
+        buildSecondaryButton(
           t('buttons.change', lang),
           `${COMMAND} set intensity ${query(
             t('prompts.intensity', lang, { min: MIN_INTENSITY, max: MAX_INTENSITY }),
             s.intensity
           )} ${back}`
-        )}`
+        )
       ),
-      buildRow(
+      buildSettingRow(
         t('status.maxSpawns', lang),
-        `${escapeHtml(String(s.maxSpawnsPerSecond))} ${buildSecondaryButton(
+        escapeHtml(String(s.maxSpawnsPerSecond)),
+        buildSecondaryButton(
           t('buttons.change', lang),
           `${COMMAND} set maxSpawnsPerSecond ${query(
             t('prompts.maxSpawns', lang, { max: MAX_SPAWNS_PER_SECOND_LIMIT }),
             s.maxSpawnsPerSecond
           )} ${back}`
-        )}`
+        )
       ),
       `<div style="${SMALL_STYLE}">${escapeHtml(t('settings.maxSpawnsHint', lang))}</div>`,
-      buildRow(
+      buildSettingRow(
         t('settings.showReadyMessage.label', lang),
-        `${escapeHtml(onOff(s.showReadyMessage))} ${buildSecondaryButton(
+        escapeHtml(onOff(s.showReadyMessage)),
+        buildSecondaryButton(
           s.showReadyMessage ? t('buttons.turnOff', lang) : t('buttons.turnOn', lang),
           `${COMMAND} set showReadyMessage ${s.showReadyMessage ? 'off' : 'on'} ${back}`
-        )}`
+        )
       ),
       `<div style="${SMALL_STYLE}">${escapeHtml(t('settings.showReadyMessage.desc', lang))}</div>`,
       buttonRow([buildSecondaryButton(t('buttons.menu', lang), `${COMMAND} menu`)]),
