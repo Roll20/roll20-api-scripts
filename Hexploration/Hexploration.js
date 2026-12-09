@@ -5,7 +5,7 @@
  * Name: Hexploration
  * Script: Hexploration.js
  * Version: 2.1.0
- * Built: 2026-12-09T16:11:04.975Z
+ * Built: 2026-12-09T16:57:37.233Z
  */
 const HexplorationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HexplorationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Hexploration';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T16:11:04.975Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T16:57:37.233Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -520,8 +520,10 @@ const HexplorationMod = (() => {
   const VALUE_BUTTON_PX = 120;
 
   // Rows and grids use the same spacing, so their buttons share a right-hand edge.
+  // Roll20's handout CSS frames tables and cells, so the table and every cell
+  // that is not a button say border:none.
   const BUTTON_TABLE_STYLE =
-    'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0';
+    'width:100%;border:none;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0';
 
   /**
    * Describes a button for buildButtonGrid and buildButtonRows.
@@ -616,7 +618,7 @@ const HexplorationMod = (() => {
       }
       const cells = row.map((b) => buttonCell(b, { lines, width }));
       while (cells.length < columns) {
-        cells.push(`<td style="width:${width}"></td>`);
+        cells.push(`<td style="width:${width};border:none"></td>`);
       }
       rows.push(`<tr>${cells.join('')}</tr>`);
     }
@@ -650,12 +652,14 @@ const HexplorationMod = (() => {
     const body = rows.map((row) => {
       const label = row.labelHtml ?? escapeHtml(row.label);
       const cells = [
-        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px">${label}</td>`,
+        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;border:none">${label}</td>`,
       ];
       widths.forEach((w, i) => {
         const b = (row.buttons || [])[i];
         cells.push(
-          b ? buttonCell(b, { lines, width: `${w}px` }) : `<td style="width:${w}px;padding:0"></td>`
+          b
+            ? buttonCell(b, { lines, width: `${w}px` })
+            : `<td style="width:${w}px;padding:0;border:none"></td>`
         );
       });
       return `<tr>${cells.join('')}</tr>`;
