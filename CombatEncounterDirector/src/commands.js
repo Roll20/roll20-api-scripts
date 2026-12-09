@@ -27,6 +27,8 @@ import {
 import { applyBossPresetToSelected, isValidBossPreset, resolveBossPreset } from './bosses.js';
 import {
   buildButton,
+  buildButtonGrid,
+  buildButtonRow,
   buildDivider,
   buildRow,
   buildSectionLabel,
@@ -448,7 +450,7 @@ function handleScalePreset(msg, playerId, lang, presetKey) {
       buildRow(t('labels.ac', lang), formatMod(preset.ac)),
       buildDivider(),
       `<div style="font-size:0.85em">${escapeHtml(t('confirm.scalingPresetPending', lang))}</div>`,
-      buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`),
+      buildButtonGrid([buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`)], 1),
     ].join('')
   );
 }
@@ -502,7 +504,7 @@ function handleScaleParty(msg, playerId, lang, partySizeRaw) {
       buildRow(t('labels.ac', lang), formatMod(preset.ac)),
       buildDivider(),
       `<div style="font-size:0.85em">${escapeHtml(t('confirm.scalingPresetPending', lang))}</div>`,
-      buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`),
+      buildButtonGrid([buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`)], 1),
     ].join('')
   );
 }
@@ -620,7 +622,7 @@ function reportScaleProfileUpdate(msg, playerId, lang, profile, pendingTitle, op
       buildRow(t('labels.hp', lang), `${profile.hp}%`),
       buildRow(t('labels.ac', lang), formatMod(profile.ac)),
       buildDivider(),
-      buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`),
+      buildButtonGrid([buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`)], 1),
     ].join('')
   );
 }
@@ -756,7 +758,10 @@ function handleReinforceDuplicate(msg, playerId, lang, countRaw) {
       buildDivider(),
       ...result.names.map((n) => `<div style="font-size:0.85em">• ${escapeHtml(n)}</div>`),
       result.created > 0
-        ? buildButton(t('ui.revealReinforcements', lang), `${COMMAND} reinforce show`)
+        ? buildButtonGrid(
+            [buildButton(t('ui.revealReinforcements', lang), `${COMMAND} reinforce show`)],
+            1
+          )
         : '',
       result.failedNames.length > 0
         ? [
@@ -1074,13 +1079,12 @@ function handleEncounter(msg, args, playerId) {
         );
         return;
       }
-      const rows = names.map(
-        (n) =>
-          `<div>${escapeHtml(n)} ` +
-          buildSecondaryButton(t('ui.load', lang), `${COMMAND} encounter load ${n}`) +
-          ` ` +
-          buildSecondaryButton(t('ui.delete', lang), `${COMMAND} encounter delete ${n}`) +
-          `</div>`
+      // Name on the left, Load and Delete in two fixed-width columns on the right
+      const rows = names.map((n) =>
+        buildButtonRow(escapeHtml(n), [
+          buildSecondaryButton(t('ui.load', lang), `${COMMAND} encounter load ${n}`),
+          buildSecondaryButton(t('ui.delete', lang), `${COMMAND} encounter delete ${n}`),
+        ])
       );
       whisper(playerId, t('titles.savedEncounters', lang), rows.join(''));
       break;
@@ -1123,9 +1127,14 @@ function bloodFollowUp(pageId, lang) {
   const scope = pageId ? `page ${pageId}` : 'all';
   return [
     buildDivider(),
-    buildSecondaryButton(
-      t('ui.clearBloodCount', lang, { count }),
-      `${COMMAND} blood clear ${scope}`
+    buildButtonGrid(
+      [
+        buildSecondaryButton(
+          t('ui.clearBloodCount', lang, { count }),
+          `${COMMAND} blood clear ${scope}`
+        ),
+      ],
+      1
     ),
   ];
 }
@@ -1478,26 +1487,31 @@ function showConfig(playerId, lang) {
         t(config.showReadyMessage ? 'ui.on' : 'ui.off', lang)
       ),
       buildDivider(),
-      buildSecondaryButton(t('ui.setHpBar1', lang), `${COMMAND} config hp-bar bar1`),
-      buildSecondaryButton(t('ui.setHpBar2', lang), `${COMMAND} config hp-bar bar2`),
-      buildDivider(),
-      buildSecondaryButton(t('ui.setAcBar2', lang), `${COMMAND} config ac-bar bar2`),
-      buildSecondaryButton(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
-      ...(withBlood
-        ? [
-            buildDivider(),
-            ...VALID_CLEAR_BLOOD.map((mode) =>
+      buildButtonGrid([
+        buildSecondaryButton(t('ui.setHpBar1', lang), `${COMMAND} config hp-bar bar1`),
+        buildSecondaryButton(t('ui.setHpBar2', lang), `${COMMAND} config hp-bar bar2`),
+        buildSecondaryButton(t('ui.setAcBar2', lang), `${COMMAND} config ac-bar bar2`),
+        buildSecondaryButton(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
+      ]),
+      withBlood
+        ? buildButtonGrid(
+            VALID_CLEAR_BLOOD.map((mode) =>
               buildSecondaryButton(
                 `${t('labels.clearBlood', lang)}: ${t('ui.clearBlood_' + mode, lang)}`,
                 `${COMMAND} config clear-blood ${mode}`
               )
             ),
-          ]
-        : []),
-      buildDivider(),
-      buildSecondaryButton(
-        `${t('labels.showReadyMessage', lang)}: ${t(config.showReadyMessage ? 'ui.off' : 'ui.on', lang)}`,
-        `${COMMAND} config ready-message ${config.showReadyMessage ? 'off' : 'on'}`
+            3
+          )
+        : '',
+      buildButtonGrid(
+        [
+          buildSecondaryButton(
+            `${t('labels.showReadyMessage', lang)}: ${t(config.showReadyMessage ? 'ui.off' : 'ui.on', lang)}`,
+            `${COMMAND} config ready-message ${config.showReadyMessage ? 'off' : 'on'}`
+          ),
+        ],
+        1
       ),
     ].join('')
   );
@@ -1550,16 +1564,22 @@ export function showMainMenu(playerId) {
       `<div style="font-size:0.85em;margin-bottom:4px">v${escapeHtml(SCRIPT_VERSION)} — ${escapeHtml(t('confirm.scriptReadyHint', lang))}</div>`,
       buildDivider(),
       buildSectionLabel(t('ui.quickActions', lang)),
-      buildButton('Standard Party (4)', `${COMMAND} scale preset standard`),
-      buildButton('Boss', `${COMMAND} boss boss`),
-      buildButton('Elite', `${COMMAND} boss elite`),
-      buildButton('Minion', `${COMMAND} boss minion`),
+      buildButtonGrid([
+        buildButton('Standard Party (4)', `${COMMAND} scale preset standard`),
+        buildButton('Boss', `${COMMAND} boss boss`),
+        buildButton('Elite', `${COMMAND} boss elite`),
+        buildButton('Minion', `${COMMAND} boss minion`),
+      ]),
       buildDivider(),
-      buildButton(t('ui.resetSelected', lang), `${COMMAND} reset selected`),
-      buildButton(t('ui.refreshReport', lang), `${COMMAND} report refresh`),
+      buildButtonGrid([
+        buildButton(t('ui.resetSelected', lang), `${COMMAND} reset selected`),
+        buildButton(t('ui.refreshReport', lang), `${COMMAND} report refresh`),
+      ]),
       buildDivider(),
-      buildSecondaryButton(t('ui.help', lang), `${COMMAND} help`),
-      buildSecondaryButton(t('ui.config', lang), `${COMMAND} config`),
+      buildButtonGrid([
+        buildSecondaryButton(t('ui.help', lang), `${COMMAND} help`),
+        buildSecondaryButton(t('ui.config', lang), `${COMMAND} config`),
+      ]),
     ].join('')
   );
 }

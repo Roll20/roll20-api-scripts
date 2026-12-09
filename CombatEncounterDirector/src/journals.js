@@ -20,9 +20,12 @@ import {
   VALID_CLEAR_BLOOD,
 } from './constants.js';
 import {
+  BUTTON_INLINE_LAYOUT,
   BUTTON_SECONDARY_STYLE,
   BUTTON_STYLE,
   buildButton,
+  buildButtonGrid,
+  fillCell,
   buildHandoutCard,
   buildSecondaryButton,
   buildTable,
@@ -41,12 +44,12 @@ import { ensureHandoutIcon, escapeHtml, roundAtLeastOne } from './utils.js';
 const BTN_TAB_ACTIVE = [
   `background:${COLOR_ACCENT}`,
   `color:${COLOR_BUTTON_TEXT}`,
+  `border:1px solid ${COLOR_ACCENT}`,
   'padding:2px 7px',
   'border-radius:3px',
   'font-weight:bold',
   'font-size:0.9em',
-  'display:inline-block',
-  'margin:1px 2px',
+  BUTTON_INLINE_LAYOUT,
 ].join(';');
 
 // Each section is headed like a chat card's title bar
@@ -64,6 +67,9 @@ const SECTION_HEADER = [
 
 const SECTION_BODY = 'padding:2px 4px 4px 4px';
 
+// The Languages table's Code column: one width, so every code button is the same size.
+const LANGUAGE_CODE_WIDTH = '6em';
+
 const SECTION_DESC_STYLE = [
   `color:${COLOR_MUTED}`,
   'font-size:0.8em',
@@ -72,6 +78,16 @@ const SECTION_DESC_STYLE = [
 ].join(';');
 
 const DIVIDER = `<hr style="border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0">`;
+
+/**
+ * Builds the small muted label above a group of buttons.
+ *
+ * @param {string} text Label text (escaped).
+ * @returns {string} HTML div string.
+ */
+function groupLabel(text) {
+  return `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(text)}</div>`;
+}
 
 /**
  * Builds a section header div.
@@ -131,7 +147,7 @@ function buildDeckTabs(activeView, lang) {
     }
     return buildSecondaryButton(label, `${COMMAND} deck ${key}`);
   });
-  return `<div style="padding:4px 4px 2px 4px">${tabs.join('')}</div>`;
+  return `<div style="padding:4px 4px 2px 4px">${buildButtonGrid(tabs, tabs.length)}</div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -155,11 +171,10 @@ function buildQuickActionsSection(lang) {
   return [
     section(t('ui.quickActions', lang)),
     desc(t('ui.quickActionsDesc', lang)),
-    `<div style="${SECTION_BODY}"><div>`,
-    ...partyPresetButtons,
-    '</div><div style="margin-top:3px">',
-    ...bossPresetButtons,
-    '</div></div>',
+    `<div style="${SECTION_BODY}">`,
+    buildButtonGrid(partyPresetButtons, 2),
+    buildButtonGrid(bossPresetButtons, 4),
+    '</div>',
   ].join('');
 }
 
@@ -181,13 +196,10 @@ function buildPartyScalingSection(lang) {
     section(t('ui.partyScaling', lang)),
     desc(t('ui.partyScalingDesc', lang)),
     `<div style="${SECTION_BODY}">`,
-    '<div style="margin-bottom:3px">',
-    ...presetButtons,
+    buildButtonGrid(presetButtons, 2),
+    groupLabel(t('ui.partySizeLabel', lang)),
+    buildButtonGrid(sizeButtons, 6),
     '</div>',
-    `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-bottom:2px">${escapeHtml(t('ui.partySizeLabel', lang))}</div>`,
-    '<div>',
-    ...sizeButtons,
-    '</div></div>',
   ].join('');
 }
 
@@ -210,12 +222,10 @@ function buildCustomScalingSection(lang) {
     section(t('ui.customScaling', lang)),
     desc(t('ui.customScalingDesc', lang)),
     `<div style="${SECTION_BODY}">`,
-    `<div style="color:${COLOR_MUTED};font-size:0.8em">${escapeHtml(t('ui.hpPercentLabel', lang))}</div><div>`,
-    ...hpButtons,
-    '</div>',
-    `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('ui.acModLabel', lang))}</div><div>`,
-    ...acButtons,
-    '</div>',
+    groupLabel(t('ui.hpPercentLabel', lang)),
+    buildButtonGrid(hpButtons, 3),
+    groupLabel(t('ui.acModLabel', lang)),
+    buildButtonGrid(acButtons, 3),
     '</div>',
   ].join('');
 }
@@ -234,9 +244,8 @@ function buildBossToolsSection(lang) {
   return [
     section(t('ui.bossTools', lang)),
     desc(t('ui.bossToolsDesc', lang)),
-    `<div style="${SECTION_BODY}"><div>`,
-    ...bossButtons,
-    '</div>',
+    `<div style="${SECTION_BODY}">`,
+    buildButtonGrid(bossButtons, 4),
     `<div style="color:${COLOR_MUTED};font-size:0.75em;margin-top:2px">${escapeHtml(t('ui.bossPresetHint', lang))}</div>`,
     '</div>',
   ].join('');
@@ -265,11 +274,9 @@ function buildReinforcementsSection(lang) {
     section(t('ui.reinforcements', lang)),
     desc(t('ui.reinforcementsDesc', lang)),
     `<div style="${SECTION_BODY}">`,
-    `<div style="color:${COLOR_MUTED};font-size:0.8em">${escapeHtml(t('ui.duplicateSelected', lang))}</div><div>`,
-    ...duplicateButtons,
-    customDuplicateButton,
-    '</div>',
-    `<div style="margin-top:3px">${autoNumberButton}</div>`,
+    groupLabel(t('ui.duplicateSelected', lang)),
+    buildButtonGrid(duplicateButtons, 4),
+    buildButtonGrid([customDuplicateButton, autoNumberButton], 2),
     '</div>',
   ].join('');
 }
@@ -295,11 +302,10 @@ function buildLayerVisibilitySection(lang) {
     section(t('ui.layerVisibility', lang)),
     desc(t('ui.layerVisibilityDesc', lang)),
     `<div style="${SECTION_BODY}">`,
-    `<div style="color:${COLOR_MUTED};font-size:0.8em">${escapeHtml(t('ui.moveToLayer', lang))}</div><div>`,
-    ...layerButtons,
-    '</div><div style="margin-top:3px">',
-    ...visibilityButtons,
-    '</div></div>',
+    groupLabel(t('ui.moveToLayer', lang)),
+    buildButtonGrid(layerButtons, 3),
+    buildButtonGrid(visibilityButtons, 2),
+    '</div>',
   ].join('');
 }
 
@@ -313,10 +319,12 @@ function buildPositionSavingSection(lang) {
   return [
     section(t('ui.positionSaving', lang)),
     desc(t('ui.positionSavingDesc', lang)),
-    `<div style="${SECTION_BODY}"><div>`,
-    buildSecondaryButton(t('ui.savePositions', lang), `${COMMAND} position save`),
-    buildSecondaryButton(t('ui.restorePositions', lang), `${COMMAND} position restore`),
-    '</div></div>',
+    `<div style="${SECTION_BODY}">`,
+    buildButtonGrid([
+      buildSecondaryButton(t('ui.savePositions', lang), `${COMMAND} position save`),
+      buildSecondaryButton(t('ui.restorePositions', lang), `${COMMAND} position restore`),
+    ]),
+    '</div>',
   ].join('');
 }
 
@@ -330,21 +338,23 @@ function buildEncounterTemplatesSection(lang) {
   return [
     section(t('ui.encounterTemplates', lang)),
     desc(t('ui.encounterTemplatesDesc', lang)),
-    `<div style="${SECTION_BODY}"><div>`,
-    buildButton(
-      t('ui.saveEncounter', lang),
-      `${COMMAND} encounter save ?{${t('ui.encounterTemplates', lang)}|my-encounter}`
-    ),
-    buildButton(
-      t('ui.loadEncounter', lang),
-      `${COMMAND} encounter load ?{${t('ui.encounterTemplates', lang)}}`
-    ),
-    buildSecondaryButton(
-      t('ui.deleteEncounter', lang),
-      `${COMMAND} encounter delete ?{${t('ui.encounterTemplates', lang)}}`
-    ),
-    buildSecondaryButton(t('ui.listEncounters', lang), `${COMMAND} encounter list`),
-    '</div></div>',
+    `<div style="${SECTION_BODY}">`,
+    buildButtonGrid([
+      buildButton(
+        t('ui.saveEncounter', lang),
+        `${COMMAND} encounter save ?{${t('ui.encounterTemplates', lang)}|my-encounter}`
+      ),
+      buildButton(
+        t('ui.loadEncounter', lang),
+        `${COMMAND} encounter load ?{${t('ui.encounterTemplates', lang)}}`
+      ),
+      buildSecondaryButton(
+        t('ui.deleteEncounter', lang),
+        `${COMMAND} encounter delete ?{${t('ui.encounterTemplates', lang)}}`
+      ),
+      buildSecondaryButton(t('ui.listEncounters', lang), `${COMMAND} encounter list`),
+    ]),
+    '</div>',
   ].join('');
 }
 
@@ -358,15 +368,17 @@ function buildResetRecoverySection(lang) {
   return [
     section(t('ui.resetRecovery', lang)),
     desc(t('ui.resetRecoveryDesc', lang)),
-    `<div style="${SECTION_BODY}"><div>`,
-    buildButton(t('ui.resetSelected', lang), `${COMMAND} reset selected`),
-    buildButton(t('ui.resetPage', lang), `${COMMAND} reset page`),
-    buildButton(t('ui.resetAll', lang), `${COMMAND} reset all`),
-    // Shown only when the Blood and Honor Mod is installed
-    bloodInstalled()
-      ? buildSecondaryButton(t('labels.clearBlood', lang), `${COMMAND} blood clear page`)
-      : '',
-    '</div></div>',
+    `<div style="${SECTION_BODY}">`,
+    buildButtonGrid([
+      buildButton(t('ui.resetSelected', lang), `${COMMAND} reset selected`),
+      buildButton(t('ui.resetPage', lang), `${COMMAND} reset page`),
+      buildButton(t('ui.resetAll', lang), `${COMMAND} reset all`),
+      // Shown only when the Blood and Honor Mod is installed
+      bloodInstalled()
+        ? buildSecondaryButton(t('labels.clearBlood', lang), `${COMMAND} blood clear page`)
+        : '',
+    ]),
+    '</div>',
   ].join('');
 }
 
@@ -380,12 +392,14 @@ function buildReportingSection(lang) {
   return [
     section(t('ui.reporting', lang)),
     desc(t('ui.reportingDesc', lang)),
-    `<div style="${SECTION_BODY}"><div>`,
-    buildButton(t('ui.refreshReport', lang), `${COMMAND} report refresh`),
-    buildSecondaryButton(t('ui.selectedReport', lang), `${COMMAND} report selected`),
-    buildSecondaryButton(t('ui.changedReport', lang), `${COMMAND} report changed`),
-    buildSecondaryButton(t('ui.clearReport', lang), `${COMMAND} report clear`),
-    '</div></div>',
+    `<div style="${SECTION_BODY}">`,
+    buildButtonGrid([
+      buildButton(t('ui.refreshReport', lang), `${COMMAND} report refresh`),
+      buildSecondaryButton(t('ui.selectedReport', lang), `${COMMAND} report selected`),
+      buildSecondaryButton(t('ui.changedReport', lang), `${COMMAND} report changed`),
+      buildSecondaryButton(t('ui.clearReport', lang), `${COMMAND} report clear`),
+    ]),
+    '</div>',
   ].join('');
 }
 
@@ -423,7 +437,8 @@ function buildConfigSection(lang) {
         bold(escapeHtml(l.name)),
         bold(escapeHtml(l.nativeName || l.name)),
       ];
-    })
+    }),
+    [LANGUAGE_CODE_WIDTH]
   );
   const ready = getConfig().showReadyMessage;
 
@@ -431,41 +446,46 @@ function buildConfigSection(lang) {
     section(t('ui.config', lang)),
     desc(t('ui.configDesc', lang)),
     `<div style="${SECTION_BODY}">`,
-    `<div style="color:${COLOR_MUTED};font-size:0.8em">${escapeHtml(t('labels.hpBar', lang))}</div><div>`,
-    ...hpBarButtons,
-    '</div>',
-    `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.acBar', lang))}</div><div>`,
-    ...acBarButtons,
-    '</div>',
-    `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.language', lang))}</div><div>`,
-    buildSecondaryButton(
-      `${t('labels.language', lang)} (${LOCALE_DEFINITIONS.length})`,
-      `${COMMAND} config language ?{${t('labels.language', lang)}|${languageQuery}}`
+    groupLabel(t('labels.hpBar', lang)),
+    buildButtonGrid(hpBarButtons, 4),
+    groupLabel(t('labels.acBar', lang)),
+    buildButtonGrid(acBarButtons, 4),
+    groupLabel(t('labels.language', lang)),
+    buildButtonGrid(
+      [
+        buildSecondaryButton(
+          `${t('labels.language', lang)} (${LOCALE_DEFINITIONS.length})`,
+          `${COMMAND} config language ?{${t('labels.language', lang)}|${languageQuery}}`
+        ),
+      ],
+      1
     ),
-    '</div>',
     ...(bloodInstalled()
       ? [
-          `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.clearBlood', lang))}: <b>${escapeHtml(t('ui.clearBlood_' + getConfig().clearBlood, lang))}</b></div><div>`,
-          ...VALID_CLEAR_BLOOD.map((mode) =>
-            buildSecondaryButton(
-              t('ui.clearBlood_' + mode, lang),
-              `${COMMAND} config clear-blood ${mode}`
-            )
+          `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.clearBlood', lang))}: <b>${escapeHtml(t('ui.clearBlood_' + getConfig().clearBlood, lang))}</b></div>`,
+          buildButtonGrid(
+            VALID_CLEAR_BLOOD.map((mode) =>
+              buildSecondaryButton(
+                t('ui.clearBlood_' + mode, lang),
+                `${COMMAND} config clear-blood ${mode}`
+              )
+            ),
+            3
           ),
-          '</div>',
           `<div style="font-size:0.8em">${escapeHtml(t('ui.clearBloodDesc', lang))}</div>`,
         ]
       : []),
-    `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.showReadyMessage', lang))}: <b>${escapeHtml(ready ? t('ui.on', lang) : t('ui.off', lang))}</b></div><div>`,
-    (ready ? buildSecondaryButton : buildButton)(
-      t('ui.on', lang),
-      `${COMMAND} config ready-message on`
-    ),
-    (ready ? buildButton : buildSecondaryButton)(
-      t('ui.off', lang),
-      `${COMMAND} config ready-message off`
-    ),
-    '</div>',
+    `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.showReadyMessage', lang))}: <b>${escapeHtml(ready ? t('ui.on', lang) : t('ui.off', lang))}</b></div>`,
+    buildButtonGrid([
+      (ready ? buildSecondaryButton : buildButton)(
+        t('ui.on', lang),
+        `${COMMAND} config ready-message on`
+      ),
+      (ready ? buildButton : buildSecondaryButton)(
+        t('ui.off', lang),
+        `${COMMAND} config ready-message off`
+      ),
+    ]),
     `<div style="font-size:0.8em">${escapeHtml(t('ui.showReadyMessageDesc', lang))}</div>`,
     `<div style="font-size:0.8em;margin-top:4px">${escapeHtml(t('ui.languageSwitch', lang))}</div>`,
     `<div style="margin-top:2px">${languageTable}</div>`,
@@ -485,7 +505,9 @@ function buildConfigSection(lang) {
 function buildLocaleButton(locale, current) {
   const style = locale.code === current ? BUTTON_STYLE : BUTTON_SECONDARY_STYLE;
   const command = `${COMMAND} config language ${locale.code}`;
-  return `<a href="${escapeHtml(command)}" style="${style};white-space:nowrap">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  return fillCell(
+    `<a href="${escapeHtml(command)}" style="${style}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`
+  );
 }
 
 /**
@@ -529,10 +551,12 @@ function buildHelpSection(lang) {
   return [
     section(t('ui.help', lang)),
     desc(t('ui.helpDesc', lang)),
-    `<div style="${SECTION_BODY}"><div>`,
-    buildSecondaryButton(t('ui.help', lang), `${COMMAND} help`),
-    buildSecondaryButton(t('ui.rebuildJournals', lang), `${COMMAND} journal rebuild`),
-    '</div></div>',
+    `<div style="${SECTION_BODY}">`,
+    buildButtonGrid([
+      buildSecondaryButton(t('ui.help', lang), `${COMMAND} help`),
+      buildSecondaryButton(t('ui.rebuildJournals', lang), `${COMMAND} journal rebuild`),
+    ]),
+    '</div>',
   ].join('');
 }
 

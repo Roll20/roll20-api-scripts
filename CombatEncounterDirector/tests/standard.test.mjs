@@ -212,4 +212,31 @@ test('every chat message and handout sets its own background and text colour (li
   for (const h of api.ofType('handout')) {
     assertOwnColours(h.get('notes'), h.get('name'));
   }
+  // Buttons the same size and lined up: every button fills a grid cell or a
+  // fixed-width column, never sized by its own text.
+  const html = [
+    ...api.chat.map((c) => c.text),
+    ...api.ofType('handout').map((h) => h.get('notes')),
+  ];
+  let buttons = 0;
+  for (const text of html) {
+    for (const [, style] of text.matchAll(/<a href="![^"]*" style="([^"]*)"/g)) {
+      buttons++;
+      assert.match(style, /display:block/, `button fills its cell: ${style}`);
+      assert.match(style, /height:100%/, `button as tall as its row: ${style}`);
+      assert.doesNotMatch(style, /inline-block/);
+    }
+  }
+  assert.ok(buttons > 50);
+});
+
+test('saved encounters line up their Load and Delete buttons in fixed-width columns', () => {
+  const api = boot();
+  api.command('!ced encounter save a');
+  api.command('!ced encounter save a-much-longer-encounter-name');
+  api.command('!ced encounter list');
+  const cells = [...api.lastChat().matchAll(/<td style="width:([^;"]+);height:1px/g)].map(
+    (m) => m[1]
+  );
+  assert.deepEqual(cells, ['6.5em', '6.5em', '6.5em', '6.5em']);
 });

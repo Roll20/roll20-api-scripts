@@ -5,7 +5,7 @@
  * Name: Combat Encounter Director
  * Script: CombatEncounterDirector.js
  * Version: 1.1.0
- * Built: 2026-12-09T14:28:49.181Z
+ * Built: 2026-12-09T15:24:16.000Z
  */
 const CombatEncounterDirectorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const CombatEncounterDirectorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Combat Encounter Director';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T14:28:49.181Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T15:24:16.000Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -8299,7 +8299,24 @@ const CombatEncounterDirectorMod = (() => {
 
   // How a button sits in a line of text, and how it fills a cell of a button grid.
   const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
+  // In a grid or a button column a button fills its cell: the cell sets the
+  // width, and `height:100%` in a cell of `height:1px` makes every button in a
+  // row as tall as the tallest, so a label that wraps never leaves its
+  // neighbours short. Long labels wrap inside the button and never widen it.
+  const BUTTON_FILL_LAYOUT = [
+    'display:block',
+    'margin:0',
+    'height:100%',
+    'box-sizing:border-box',
+    'text-align:center',
+    'white-space:normal',
+    'overflow-wrap:anywhere',
+  ].join(';');
+  const BUTTON_CELL_STYLE = 'height:1px;padding:2px;vertical-align:top';
+
+  // Width of the button column in a label-and-button row: one width for every
+  // button in the card, so the buttons form one straight column.
+  const BUTTON_COLUMN_WIDTH = '6.5em';
 
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
@@ -8469,8 +8486,19 @@ const CombatEncounterDirectorMod = (() => {
   }
 
   /**
-   * Lays buttons out in equal columns, each button filling its cell. A button
-   * left over on the last row takes the whole row.
+   * Makes a button fill the cell it sits in (see BUTTON_FILL_LAYOUT).
+   *
+   * @param {string} button Button HTML from buildButton or buildSecondaryButton.
+   * @returns {string} HTML anchor.
+   */
+  function fillCell(button) {
+    return button.replace(BUTTON_INLINE_LAYOUT, BUTTON_FILL_LAYOUT);
+  }
+
+  /**
+   * Lays buttons out in equal columns, each button filling its cell and every
+   * button in a row the same height. A button left over on its own on the last
+   * row takes the whole row; a shorter last row keeps the column widths.
    *
    * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
    * @param {number} [columns=2] Buttons per row.
@@ -8481,21 +8509,43 @@ const CombatEncounterDirectorMod = (() => {
     if (list.length === 0) {
       return '';
     }
-    const width = Math.floor(100 / columns);
+    const width = (100 / columns).toFixed(2);
     const rows = [];
     for (let i = 0; i < list.length; i += columns) {
       const row = list.slice(i, i + columns);
-      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
-      const cellWidth = span ? 100 : width;
+      if (row.length === 1 && columns > 1) {
+        rows.push(
+          `<tr><td colspan="${columns}" style="${BUTTON_CELL_STYLE}">${fillCell(row[0])}</td></tr>`
+        );
+        continue;
+      }
       const cells = row.map(
-        (button) =>
-          `<td${span} style="width:${cellWidth}%;padding:2px">` +
-          button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT) +
-          '</td>'
+        (button) => `<td style="width:${width}%;${BUTTON_CELL_STYLE}">${fillCell(button)}</td>`
       );
-      rows.push(`<tr>${cells.join('')}</tr>`);
+      const blanks = `<td style="width:${width}%;padding:2px"></td>`.repeat(columns - row.length);
+      rows.push(`<tr>${cells.join('')}${blanks}</tr>`);
     }
     return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds a row of a label (left) and one or more buttons (right). Every
+   * button has the fixed BUTTON_COLUMN_WIDTH, so the buttons of all such rows
+   * in a card line up in straight columns with one right edge.
+   *
+   * @param {string} labelHtml Trusted label HTML.
+   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton.
+   * @returns {string} HTML table.
+   */
+  function buildButtonRow(labelHtml, buttons) {
+    const cells = buttons
+      .filter(Boolean)
+      .map(
+        (button) =>
+          `<td style="width:${BUTTON_COLUMN_WIDTH};${BUTTON_CELL_STYLE}">${fillCell(button)}</td>`
+      )
+      .join('');
+    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:1px 0"><tr><td style="vertical-align:middle;padding:2px 4px 2px 0;overflow-wrap:anywhere">${labelHtml}</td>${cells}</tr></table>`;
   }
 
   /**
@@ -8535,10 +8585,16 @@ const CombatEncounterDirectorMod = (() => {
    *
    * @param {string[]} headings Column headings (plain text — will be escaped).
    * @param {string[][]} rows Cells of each row (trusted HTML).
+   * @param {string[]} [widths=[]] CSS widths of the first columns, such as a button column.
    * @returns {string} HTML table string.
    */
-  function buildTable(headings, rows) {
-    const head = headings.map((h) => `<th style="${TH_STYLE}">${escapeHtml(h)}</th>`).join('');
+  function buildTable(headings, rows, widths = []) {
+    const head = headings
+      .map((h, i) => {
+        const width = widths[i] ? `;width:${widths[i]}` : '';
+        return `<th style="${TH_STYLE}${width}">${escapeHtml(h)}</th>`;
+      })
+      .join('');
     const cellOpen = `<td style="${TD_BASE_STYLE};color:${COLOR_TEXT}">`;
     const body = rows
       .map(
@@ -8989,12 +9045,12 @@ const CombatEncounterDirectorMod = (() => {
   const BTN_TAB_ACTIVE = [
     `background:${COLOR_ACCENT}`,
     `color:${COLOR_BUTTON_TEXT}`,
+    `border:1px solid ${COLOR_ACCENT}`,
     'padding:2px 7px',
     'border-radius:3px',
     'font-weight:bold',
     'font-size:0.9em',
-    'display:inline-block',
-    'margin:1px 2px',
+    BUTTON_INLINE_LAYOUT,
   ].join(';');
 
   // Each section is headed like a chat card's title bar
@@ -9012,6 +9068,9 @@ const CombatEncounterDirectorMod = (() => {
 
   const SECTION_BODY = 'padding:2px 4px 4px 4px';
 
+  // The Languages table's Code column: one width, so every code button is the same size.
+  const LANGUAGE_CODE_WIDTH = '6em';
+
   const SECTION_DESC_STYLE = [
     `color:${COLOR_MUTED}`,
     'font-size:0.8em',
@@ -9020,6 +9079,16 @@ const CombatEncounterDirectorMod = (() => {
   ].join(';');
 
   const DIVIDER = `<hr style="border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0">`;
+
+  /**
+   * Builds the small muted label above a group of buttons.
+   *
+   * @param {string} text Label text (escaped).
+   * @returns {string} HTML div string.
+   */
+  function groupLabel(text) {
+    return `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(text)}</div>`;
+  }
 
   /**
    * Builds a section header div.
@@ -9079,7 +9148,7 @@ const CombatEncounterDirectorMod = (() => {
       }
       return buildSecondaryButton(label, `${COMMAND} deck ${key}`);
     });
-    return `<div style="padding:4px 4px 2px 4px">${tabs.join('')}</div>`;
+    return `<div style="padding:4px 4px 2px 4px">${buildButtonGrid(tabs, tabs.length)}</div>`;
   }
 
   // ---------------------------------------------------------------------------
@@ -9103,11 +9172,10 @@ const CombatEncounterDirectorMod = (() => {
     return [
       section(t('ui.quickActions', lang)),
       desc(t('ui.quickActionsDesc', lang)),
-      `<div style="${SECTION_BODY}"><div>`,
-      ...partyPresetButtons,
-      '</div><div style="margin-top:3px">',
-      ...bossPresetButtons,
-      '</div></div>',
+      `<div style="${SECTION_BODY}">`,
+      buildButtonGrid(partyPresetButtons, 2),
+      buildButtonGrid(bossPresetButtons, 4),
+      '</div>',
     ].join('');
   }
 
@@ -9129,13 +9197,10 @@ const CombatEncounterDirectorMod = (() => {
       section(t('ui.partyScaling', lang)),
       desc(t('ui.partyScalingDesc', lang)),
       `<div style="${SECTION_BODY}">`,
-      '<div style="margin-bottom:3px">',
-      ...presetButtons,
+      buildButtonGrid(presetButtons, 2),
+      groupLabel(t('ui.partySizeLabel', lang)),
+      buildButtonGrid(sizeButtons, 6),
       '</div>',
-      `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-bottom:2px">${escapeHtml(t('ui.partySizeLabel', lang))}</div>`,
-      '<div>',
-      ...sizeButtons,
-      '</div></div>',
     ].join('');
   }
 
@@ -9158,12 +9223,10 @@ const CombatEncounterDirectorMod = (() => {
       section(t('ui.customScaling', lang)),
       desc(t('ui.customScalingDesc', lang)),
       `<div style="${SECTION_BODY}">`,
-      `<div style="color:${COLOR_MUTED};font-size:0.8em">${escapeHtml(t('ui.hpPercentLabel', lang))}</div><div>`,
-      ...hpButtons,
-      '</div>',
-      `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('ui.acModLabel', lang))}</div><div>`,
-      ...acButtons,
-      '</div>',
+      groupLabel(t('ui.hpPercentLabel', lang)),
+      buildButtonGrid(hpButtons, 3),
+      groupLabel(t('ui.acModLabel', lang)),
+      buildButtonGrid(acButtons, 3),
       '</div>',
     ].join('');
   }
@@ -9182,9 +9245,8 @@ const CombatEncounterDirectorMod = (() => {
     return [
       section(t('ui.bossTools', lang)),
       desc(t('ui.bossToolsDesc', lang)),
-      `<div style="${SECTION_BODY}"><div>`,
-      ...bossButtons,
-      '</div>',
+      `<div style="${SECTION_BODY}">`,
+      buildButtonGrid(bossButtons, 4),
       `<div style="color:${COLOR_MUTED};font-size:0.75em;margin-top:2px">${escapeHtml(t('ui.bossPresetHint', lang))}</div>`,
       '</div>',
     ].join('');
@@ -9213,11 +9275,9 @@ const CombatEncounterDirectorMod = (() => {
       section(t('ui.reinforcements', lang)),
       desc(t('ui.reinforcementsDesc', lang)),
       `<div style="${SECTION_BODY}">`,
-      `<div style="color:${COLOR_MUTED};font-size:0.8em">${escapeHtml(t('ui.duplicateSelected', lang))}</div><div>`,
-      ...duplicateButtons,
-      customDuplicateButton,
-      '</div>',
-      `<div style="margin-top:3px">${autoNumberButton}</div>`,
+      groupLabel(t('ui.duplicateSelected', lang)),
+      buildButtonGrid(duplicateButtons, 4),
+      buildButtonGrid([customDuplicateButton, autoNumberButton], 2),
       '</div>',
     ].join('');
   }
@@ -9243,11 +9303,10 @@ const CombatEncounterDirectorMod = (() => {
       section(t('ui.layerVisibility', lang)),
       desc(t('ui.layerVisibilityDesc', lang)),
       `<div style="${SECTION_BODY}">`,
-      `<div style="color:${COLOR_MUTED};font-size:0.8em">${escapeHtml(t('ui.moveToLayer', lang))}</div><div>`,
-      ...layerButtons,
-      '</div><div style="margin-top:3px">',
-      ...visibilityButtons,
-      '</div></div>',
+      groupLabel(t('ui.moveToLayer', lang)),
+      buildButtonGrid(layerButtons, 3),
+      buildButtonGrid(visibilityButtons, 2),
+      '</div>',
     ].join('');
   }
 
@@ -9261,10 +9320,12 @@ const CombatEncounterDirectorMod = (() => {
     return [
       section(t('ui.positionSaving', lang)),
       desc(t('ui.positionSavingDesc', lang)),
-      `<div style="${SECTION_BODY}"><div>`,
-      buildSecondaryButton(t('ui.savePositions', lang), `${COMMAND} position save`),
-      buildSecondaryButton(t('ui.restorePositions', lang), `${COMMAND} position restore`),
-      '</div></div>',
+      `<div style="${SECTION_BODY}">`,
+      buildButtonGrid([
+        buildSecondaryButton(t('ui.savePositions', lang), `${COMMAND} position save`),
+        buildSecondaryButton(t('ui.restorePositions', lang), `${COMMAND} position restore`),
+      ]),
+      '</div>',
     ].join('');
   }
 
@@ -9278,21 +9339,23 @@ const CombatEncounterDirectorMod = (() => {
     return [
       section(t('ui.encounterTemplates', lang)),
       desc(t('ui.encounterTemplatesDesc', lang)),
-      `<div style="${SECTION_BODY}"><div>`,
-      buildButton(
-        t('ui.saveEncounter', lang),
-        `${COMMAND} encounter save ?{${t('ui.encounterTemplates', lang)}|my-encounter}`
-      ),
-      buildButton(
-        t('ui.loadEncounter', lang),
-        `${COMMAND} encounter load ?{${t('ui.encounterTemplates', lang)}}`
-      ),
-      buildSecondaryButton(
-        t('ui.deleteEncounter', lang),
-        `${COMMAND} encounter delete ?{${t('ui.encounterTemplates', lang)}}`
-      ),
-      buildSecondaryButton(t('ui.listEncounters', lang), `${COMMAND} encounter list`),
-      '</div></div>',
+      `<div style="${SECTION_BODY}">`,
+      buildButtonGrid([
+        buildButton(
+          t('ui.saveEncounter', lang),
+          `${COMMAND} encounter save ?{${t('ui.encounterTemplates', lang)}|my-encounter}`
+        ),
+        buildButton(
+          t('ui.loadEncounter', lang),
+          `${COMMAND} encounter load ?{${t('ui.encounterTemplates', lang)}}`
+        ),
+        buildSecondaryButton(
+          t('ui.deleteEncounter', lang),
+          `${COMMAND} encounter delete ?{${t('ui.encounterTemplates', lang)}}`
+        ),
+        buildSecondaryButton(t('ui.listEncounters', lang), `${COMMAND} encounter list`),
+      ]),
+      '</div>',
     ].join('');
   }
 
@@ -9306,15 +9369,17 @@ const CombatEncounterDirectorMod = (() => {
     return [
       section(t('ui.resetRecovery', lang)),
       desc(t('ui.resetRecoveryDesc', lang)),
-      `<div style="${SECTION_BODY}"><div>`,
-      buildButton(t('ui.resetSelected', lang), `${COMMAND} reset selected`),
-      buildButton(t('ui.resetPage', lang), `${COMMAND} reset page`),
-      buildButton(t('ui.resetAll', lang), `${COMMAND} reset all`),
-      // Shown only when the Blood and Honor Mod is installed
-      bloodInstalled()
-        ? buildSecondaryButton(t('labels.clearBlood', lang), `${COMMAND} blood clear page`)
-        : '',
-      '</div></div>',
+      `<div style="${SECTION_BODY}">`,
+      buildButtonGrid([
+        buildButton(t('ui.resetSelected', lang), `${COMMAND} reset selected`),
+        buildButton(t('ui.resetPage', lang), `${COMMAND} reset page`),
+        buildButton(t('ui.resetAll', lang), `${COMMAND} reset all`),
+        // Shown only when the Blood and Honor Mod is installed
+        bloodInstalled()
+          ? buildSecondaryButton(t('labels.clearBlood', lang), `${COMMAND} blood clear page`)
+          : '',
+      ]),
+      '</div>',
     ].join('');
   }
 
@@ -9328,12 +9393,14 @@ const CombatEncounterDirectorMod = (() => {
     return [
       section(t('ui.reporting', lang)),
       desc(t('ui.reportingDesc', lang)),
-      `<div style="${SECTION_BODY}"><div>`,
-      buildButton(t('ui.refreshReport', lang), `${COMMAND} report refresh`),
-      buildSecondaryButton(t('ui.selectedReport', lang), `${COMMAND} report selected`),
-      buildSecondaryButton(t('ui.changedReport', lang), `${COMMAND} report changed`),
-      buildSecondaryButton(t('ui.clearReport', lang), `${COMMAND} report clear`),
-      '</div></div>',
+      `<div style="${SECTION_BODY}">`,
+      buildButtonGrid([
+        buildButton(t('ui.refreshReport', lang), `${COMMAND} report refresh`),
+        buildSecondaryButton(t('ui.selectedReport', lang), `${COMMAND} report selected`),
+        buildSecondaryButton(t('ui.changedReport', lang), `${COMMAND} report changed`),
+        buildSecondaryButton(t('ui.clearReport', lang), `${COMMAND} report clear`),
+      ]),
+      '</div>',
     ].join('');
   }
 
@@ -9371,7 +9438,8 @@ const CombatEncounterDirectorMod = (() => {
           bold(escapeHtml(l.name)),
           bold(escapeHtml(l.nativeName || l.name)),
         ];
-      })
+      }),
+      [LANGUAGE_CODE_WIDTH]
     );
     const ready = getConfig().showReadyMessage;
 
@@ -9379,41 +9447,46 @@ const CombatEncounterDirectorMod = (() => {
       section(t('ui.config', lang)),
       desc(t('ui.configDesc', lang)),
       `<div style="${SECTION_BODY}">`,
-      `<div style="color:${COLOR_MUTED};font-size:0.8em">${escapeHtml(t('labels.hpBar', lang))}</div><div>`,
-      ...hpBarButtons,
-      '</div>',
-      `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.acBar', lang))}</div><div>`,
-      ...acBarButtons,
-      '</div>',
-      `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.language', lang))}</div><div>`,
-      buildSecondaryButton(
-        `${t('labels.language', lang)} (${LOCALE_DEFINITIONS.length})`,
-        `${COMMAND} config language ?{${t('labels.language', lang)}|${languageQuery}}`
+      groupLabel(t('labels.hpBar', lang)),
+      buildButtonGrid(hpBarButtons, 4),
+      groupLabel(t('labels.acBar', lang)),
+      buildButtonGrid(acBarButtons, 4),
+      groupLabel(t('labels.language', lang)),
+      buildButtonGrid(
+        [
+          buildSecondaryButton(
+            `${t('labels.language', lang)} (${LOCALE_DEFINITIONS.length})`,
+            `${COMMAND} config language ?{${t('labels.language', lang)}|${languageQuery}}`
+          ),
+        ],
+        1
       ),
-      '</div>',
       ...(bloodInstalled()
         ? [
-            `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.clearBlood', lang))}: <b>${escapeHtml(t('ui.clearBlood_' + getConfig().clearBlood, lang))}</b></div><div>`,
-            ...VALID_CLEAR_BLOOD.map((mode) =>
-              buildSecondaryButton(
-                t('ui.clearBlood_' + mode, lang),
-                `${COMMAND} config clear-blood ${mode}`
-              )
+            `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.clearBlood', lang))}: <b>${escapeHtml(t('ui.clearBlood_' + getConfig().clearBlood, lang))}</b></div>`,
+            buildButtonGrid(
+              VALID_CLEAR_BLOOD.map((mode) =>
+                buildSecondaryButton(
+                  t('ui.clearBlood_' + mode, lang),
+                  `${COMMAND} config clear-blood ${mode}`
+                )
+              ),
+              3
             ),
-            '</div>',
             `<div style="font-size:0.8em">${escapeHtml(t('ui.clearBloodDesc', lang))}</div>`,
           ]
         : []),
-      `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.showReadyMessage', lang))}: <b>${escapeHtml(ready ? t('ui.on', lang) : t('ui.off', lang))}</b></div><div>`,
-      (ready ? buildSecondaryButton : buildButton)(
-        t('ui.on', lang),
-        `${COMMAND} config ready-message on`
-      ),
-      (ready ? buildButton : buildSecondaryButton)(
-        t('ui.off', lang),
-        `${COMMAND} config ready-message off`
-      ),
-      '</div>',
+      `<div style="color:${COLOR_MUTED};font-size:0.8em;margin-top:3px">${escapeHtml(t('labels.showReadyMessage', lang))}: <b>${escapeHtml(ready ? t('ui.on', lang) : t('ui.off', lang))}</b></div>`,
+      buildButtonGrid([
+        (ready ? buildSecondaryButton : buildButton)(
+          t('ui.on', lang),
+          `${COMMAND} config ready-message on`
+        ),
+        (ready ? buildButton : buildSecondaryButton)(
+          t('ui.off', lang),
+          `${COMMAND} config ready-message off`
+        ),
+      ]),
       `<div style="font-size:0.8em">${escapeHtml(t('ui.showReadyMessageDesc', lang))}</div>`,
       `<div style="font-size:0.8em;margin-top:4px">${escapeHtml(t('ui.languageSwitch', lang))}</div>`,
       `<div style="margin-top:2px">${languageTable}</div>`,
@@ -9433,7 +9506,9 @@ const CombatEncounterDirectorMod = (() => {
   function buildLocaleButton(locale, current) {
     const style = locale.code === current ? BUTTON_STYLE : BUTTON_SECONDARY_STYLE;
     const command = `${COMMAND} config language ${locale.code}`;
-    return `<a href="${escapeHtml(command)}" style="${style};white-space:nowrap">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+    return fillCell(
+      `<a href="${escapeHtml(command)}" style="${style}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`
+    );
   }
 
   /**
@@ -9477,10 +9552,12 @@ const CombatEncounterDirectorMod = (() => {
     return [
       section(t('ui.help', lang)),
       desc(t('ui.helpDesc', lang)),
-      `<div style="${SECTION_BODY}"><div>`,
-      buildSecondaryButton(t('ui.help', lang), `${COMMAND} help`),
-      buildSecondaryButton(t('ui.rebuildJournals', lang), `${COMMAND} journal rebuild`),
-      '</div></div>',
+      `<div style="${SECTION_BODY}">`,
+      buildButtonGrid([
+        buildSecondaryButton(t('ui.help', lang), `${COMMAND} help`),
+        buildSecondaryButton(t('ui.rebuildJournals', lang), `${COMMAND} journal rebuild`),
+      ]),
+      '</div>',
     ].join('');
   }
 
@@ -10743,7 +10820,10 @@ const CombatEncounterDirectorMod = (() => {
         buildRow(t('labels.ac', lang), formatMod(preset.ac)),
         buildDivider(),
         `<div style="font-size:0.85em">${escapeHtml(t('confirm.scalingPresetPending', lang))}</div>`,
-        buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`),
+        buildButtonGrid(
+          [buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`)],
+          1
+        ),
       ].join('')
     );
   }
@@ -10797,7 +10877,10 @@ const CombatEncounterDirectorMod = (() => {
         buildRow(t('labels.ac', lang), formatMod(preset.ac)),
         buildDivider(),
         `<div style="font-size:0.85em">${escapeHtml(t('confirm.scalingPresetPending', lang))}</div>`,
-        buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`),
+        buildButtonGrid(
+          [buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`)],
+          1
+        ),
       ].join('')
     );
   }
@@ -10915,7 +10998,10 @@ const CombatEncounterDirectorMod = (() => {
         buildRow(t('labels.hp', lang), `${profile.hp}%`),
         buildRow(t('labels.ac', lang), formatMod(profile.ac)),
         buildDivider(),
-        buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`),
+        buildButtonGrid(
+          [buildButton(t('ui.applyScalingButton', lang), `${COMMAND} scale apply`)],
+          1
+        ),
       ].join('')
     );
   }
@@ -11054,7 +11140,10 @@ const CombatEncounterDirectorMod = (() => {
         buildDivider(),
         ...result.names.map((n) => `<div style="font-size:0.85em">• ${escapeHtml(n)}</div>`),
         result.created > 0
-          ? buildButton(t('ui.revealReinforcements', lang), `${COMMAND} reinforce show`)
+          ? buildButtonGrid(
+              [buildButton(t('ui.revealReinforcements', lang), `${COMMAND} reinforce show`)],
+              1
+            )
           : '',
         result.failedNames.length > 0
           ? [
@@ -11372,13 +11461,12 @@ const CombatEncounterDirectorMod = (() => {
           );
           return;
         }
-        const rows = names.map(
-          (n) =>
-            `<div>${escapeHtml(n)} ` +
-            buildSecondaryButton(t('ui.load', lang), `${COMMAND} encounter load ${n}`) +
-            ` ` +
-            buildSecondaryButton(t('ui.delete', lang), `${COMMAND} encounter delete ${n}`) +
-            `</div>`
+        // Name on the left, Load and Delete in two fixed-width columns on the right
+        const rows = names.map((n) =>
+          buildButtonRow(escapeHtml(n), [
+            buildSecondaryButton(t('ui.load', lang), `${COMMAND} encounter load ${n}`),
+            buildSecondaryButton(t('ui.delete', lang), `${COMMAND} encounter delete ${n}`),
+          ])
         );
         whisper(playerId, t('titles.savedEncounters', lang), rows.join(''));
         break;
@@ -11421,9 +11509,14 @@ const CombatEncounterDirectorMod = (() => {
     const scope = pageId ? `page ${pageId}` : 'all';
     return [
       buildDivider(),
-      buildSecondaryButton(
-        t('ui.clearBloodCount', lang, { count }),
-        `${COMMAND} blood clear ${scope}`
+      buildButtonGrid(
+        [
+          buildSecondaryButton(
+            t('ui.clearBloodCount', lang, { count }),
+            `${COMMAND} blood clear ${scope}`
+          ),
+        ],
+        1
       ),
     ];
   }
@@ -11786,26 +11879,31 @@ const CombatEncounterDirectorMod = (() => {
           t(config.showReadyMessage ? 'ui.on' : 'ui.off', lang)
         ),
         buildDivider(),
-        buildSecondaryButton(t('ui.setHpBar1', lang), `${COMMAND} config hp-bar bar1`),
-        buildSecondaryButton(t('ui.setHpBar2', lang), `${COMMAND} config hp-bar bar2`),
-        buildDivider(),
-        buildSecondaryButton(t('ui.setAcBar2', lang), `${COMMAND} config ac-bar bar2`),
-        buildSecondaryButton(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
-        ...(withBlood
-          ? [
-              buildDivider(),
-              ...VALID_CLEAR_BLOOD.map((mode) =>
+        buildButtonGrid([
+          buildSecondaryButton(t('ui.setHpBar1', lang), `${COMMAND} config hp-bar bar1`),
+          buildSecondaryButton(t('ui.setHpBar2', lang), `${COMMAND} config hp-bar bar2`),
+          buildSecondaryButton(t('ui.setAcBar2', lang), `${COMMAND} config ac-bar bar2`),
+          buildSecondaryButton(t('ui.disableAc', lang), `${COMMAND} config ac-bar none`),
+        ]),
+        withBlood
+          ? buildButtonGrid(
+              VALID_CLEAR_BLOOD.map((mode) =>
                 buildSecondaryButton(
                   `${t('labels.clearBlood', lang)}: ${t('ui.clearBlood_' + mode, lang)}`,
                   `${COMMAND} config clear-blood ${mode}`
                 )
               ),
-            ]
-          : []),
-        buildDivider(),
-        buildSecondaryButton(
-          `${t('labels.showReadyMessage', lang)}: ${t(config.showReadyMessage ? 'ui.off' : 'ui.on', lang)}`,
-          `${COMMAND} config ready-message ${config.showReadyMessage ? 'off' : 'on'}`
+              3
+            )
+          : '',
+        buildButtonGrid(
+          [
+            buildSecondaryButton(
+              `${t('labels.showReadyMessage', lang)}: ${t(config.showReadyMessage ? 'ui.off' : 'ui.on', lang)}`,
+              `${COMMAND} config ready-message ${config.showReadyMessage ? 'off' : 'on'}`
+            ),
+          ],
+          1
         ),
       ].join('')
     );
@@ -11858,16 +11956,22 @@ const CombatEncounterDirectorMod = (() => {
         `<div style="font-size:0.85em;margin-bottom:4px">v${escapeHtml(SCRIPT_VERSION)} — ${escapeHtml(t('confirm.scriptReadyHint', lang))}</div>`,
         buildDivider(),
         buildSectionLabel(t('ui.quickActions', lang)),
-        buildButton('Standard Party (4)', `${COMMAND} scale preset standard`),
-        buildButton('Boss', `${COMMAND} boss boss`),
-        buildButton('Elite', `${COMMAND} boss elite`),
-        buildButton('Minion', `${COMMAND} boss minion`),
+        buildButtonGrid([
+          buildButton('Standard Party (4)', `${COMMAND} scale preset standard`),
+          buildButton('Boss', `${COMMAND} boss boss`),
+          buildButton('Elite', `${COMMAND} boss elite`),
+          buildButton('Minion', `${COMMAND} boss minion`),
+        ]),
         buildDivider(),
-        buildButton(t('ui.resetSelected', lang), `${COMMAND} reset selected`),
-        buildButton(t('ui.refreshReport', lang), `${COMMAND} report refresh`),
+        buildButtonGrid([
+          buildButton(t('ui.resetSelected', lang), `${COMMAND} reset selected`),
+          buildButton(t('ui.refreshReport', lang), `${COMMAND} report refresh`),
+        ]),
         buildDivider(),
-        buildSecondaryButton(t('ui.help', lang), `${COMMAND} help`),
-        buildSecondaryButton(t('ui.config', lang), `${COMMAND} config`),
+        buildButtonGrid([
+          buildSecondaryButton(t('ui.help', lang), `${COMMAND} help`),
+          buildSecondaryButton(t('ui.config', lang), `${COMMAND} config`),
+        ]),
       ].join('')
     );
   }
