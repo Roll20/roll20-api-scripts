@@ -14,7 +14,7 @@ LazyExperience gets non-earners (familiars, pets, steeds and followers that gain
 - **No-XP tags** (`nonEarnerTags`): characters with one of these journal tags gain no XP without being marked. The defaults are `noxp, familiar, pet, steed, mount, follower`, and **Earns XP** overrides a tag for one character. The setting is on the settings card and in the One-Click options; blank turns tags off.
 - **Ready message**: a new setting, **Show the ready message at load** (off by default, also on the Mod's page in the API Scripts screen), whispers the GM a short card with Menu, Help, Settings and Hide at load buttons each time the API sandbox starts. The first-install welcome card has Menu, Party, Help and Settings buttons.
 - **Language buttons** in the Help handout: each code in the Languages table switches LazyExperience to that language; the language in use is highlighted.
-- The LazyExperience icon at the left of every chat card's header and at the top of each handout.
+- The LazyExperience icon at the left of every chat card's header (handouts already show it as their Journal icon).
 - A **General** group in the settings card, with the language and the ready message.
 
 ### Changed

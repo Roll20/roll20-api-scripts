@@ -154,6 +154,8 @@ Game 22183309 was upgraded from 1.1.0 by saving the 1.2.0 bundle in its Mod scri
 
 Roll20 keeps a character's journal tags as a JSON list in its `tags` property, such as `'["Familiar","pet"]'`, and the API can write it. A character in the Roll20 party also carries the tag `_roll20_internal_party_tag_`.
 
+The handouts then showed the icon twice: once as the Journal avatar (which Roll20 draws above the notes) and again in the header. The header icon was removed afterwards, so handouts show it only as the avatar. Chat cards keep their small header icon.
+
 ## Translations
 
 The 23 translations were written by Claude (Google Translate refused the sync with HTTP 429) and checked by script against en-US: same keys and list lengths, every `{placeholder}` and command kept, and no characters that would break a Roll20 query. The few strings still identical to English are words that are the same in that language (Session, Version, Menu, Status) or names kept on purpose (Mod sandbox). They have not been proofread by native speakers.

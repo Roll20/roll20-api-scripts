@@ -606,11 +606,15 @@ test('every chat message and handout sets its own background and text colour (li
   }
 });
 
-test('handouts and cards show the Mod icon, and the Help handout switches language', async () => {
+test('handouts show the Mod icon once (as the avatar), cards in the header, and Help switches language', async () => {
   const g = await game();
   const help = g.sandbox.findObjs({ _type: 'handout', name: 'LazyExperience - Help' })[0];
   const notes = help.get('notes');
-  assert.match(notes, /<img src="https:\/\/files\.d20\.io\/images\/506991614\/[^"]+thumb\.webp"/);
+  assert.match(help.get('avatar'), /files\.d20\.io\/images\/506991614\/[^"]+thumb\.webp/);
+  for (const name of ['LazyExperience - Help', 'LazyExperience - Command Deck']) {
+    const h = g.sandbox.findObjs({ _type: 'handout', name })[0];
+    assert.doesNotMatch(h.get('notes'), /506991614/, name);
+  }
   const languages = notes.slice(notes.indexOf('Languages</h2>'));
   // Code (a button), Language, Native name.
   assert.match(languages, /<th[^>]*>Code<\/th><th[^>]*>Language<\/th><th[^>]*>Native name<\/th>/);
