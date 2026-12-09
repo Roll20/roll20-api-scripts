@@ -165,7 +165,8 @@ export function handleWatchedDeathsaveAttrChange(attr, prev, s) {
 export function whisperWatchedAttrDelta(watchEnabled, charName, attrName, priorExists, priorValue, nowValue) {
   if (!watchEnabled) return;
   const say = (key, vars) =>
-    gmLine(`<strong>${escapeForChat(charName)}:</strong> ${rich(`debug.watch.${key}`, { field: attrName, ...vars })}`);
+    const message = rich('debug.watch.' + key, { field: attrName, ...vars });
+  gmLine(`<strong>${escapeForChat(charName)}:</strong> ${message}`);
   if (!priorExists || priorValue === '') {
     if (nowValue !== '') say('newValue', { value: nowValue });
     return;

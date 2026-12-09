@@ -52,7 +52,7 @@ export function processDeathSaveDebugToken(ctx) {
     sandbox,
     beaconCapable,
   } = ctx;
-  const row = (key, valueHtml) => `<strong>${rich(`debug.${key}`)}:</strong> ${valueHtml}`;
+  const row = (key, valueHtml) => `<strong>${rich('debug.' + key)}:</strong> ${valueHtml}`;
   const emitDebug = (attrValues) => {
     const controlledby = character ? character.get('controlledby') : '';
     const markers = [dyingMarker, stableMarker, 'status_dead']
@@ -247,7 +247,8 @@ export function whisperCharacterAttrs(msg, needle) {
  */
 export function formatWatchEntry(name, snapshot, asHtml = true) {
   const entry = resolveDeathSaveSnapshotEntry(snapshot, name);
-  const text = `${name}=${entry.exists ? `"${entry.value}"` : tr('common.missing')}`;
+  const shown = entry.exists ? '"' + entry.value + '"' : tr('common.missing');
+  const text = `${name}=${shown}`;
   return asHtml ? escapeForChat(text) : text;
 }
 /**
