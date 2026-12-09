@@ -5,7 +5,7 @@
  * Name: GMEyesOnly
  * Script: GMEyesOnly.js
  * Version: 1.1.0
- * Built: 2026-12-09T03:21:34.824Z
+ * Built: 2026-12-09T03:44:38.429Z
  */
 const GMEyesOnlyMod = (() => {
   'use strict';
@@ -1123,6 +1123,10 @@ const GMEyesOnlyMod = (() => {
     welcome: {
       body: '**GMEyesOnly {version}** is gereed. Maak die kieslys oop om geheime gooie te doen, of doen die toets om te sien of hierdie speletjie Roll20 se eie geheime kaarte wys.',
     },
+    ready: {
+      body: '**GMEyesOnly {version}** is gereed.',
+      hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+    },
     menu: {
       rolls: 'Geheime gooie',
       tools: 'Gereedskap',
@@ -1387,6 +1391,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Maak logboek skoon',
       reset: 'Stel terug',
       remove: 'Verwyder',
+      hideReady: 'Versteek by laai',
     },
     errors: {
       internal: 'Iets het verkeerd geloop. Die API-konsole het die besonderhede.',
@@ -1490,6 +1495,10 @@ const GMEyesOnlyMod = (() => {
           first: 'Net die eerste karakter',
           always: 'Elke keer',
         },
+      },
+      showReadyMessage: {
+        label: 'Wys die gereed-boodskap by laai',
+        desc: "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
       },
     },
     help: {
@@ -1656,6 +1665,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Kode',
         colName: 'Taal',
         colNative: 'Eie naam',
+        switch: "Klik op 'n kode om na daardie taal oor te skakel.",
       },
       credits: {
         heading: 'Erkennings',
@@ -1688,6 +1698,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** està a punt. Obre el menú per fer tirades secretes, o fes la comprovació per saber si aquesta partida mostra les targetes de tirada secreta del mateix Roll20.',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** està a punt.',
+      hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
     },
     menu: {
       rolls: 'Tirades secretes',
@@ -1952,6 +1966,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Buida el registre',
       reset: 'Reinicia',
       remove: 'Elimina',
+      hideReady: 'Amaga en carregar',
     },
     errors: {
       internal: "Alguna cosa ha anat malament. La consola de l'API té els detalls.",
@@ -2056,6 +2071,10 @@ const GMEyesOnlyMod = (() => {
           first: 'Només el primer personatge',
           always: 'Cada vegada',
         },
+      },
+      showReadyMessage: {
+        label: 'Mostra el missatge de preparat en carregar',
+        desc: "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
       },
     },
     help: {
@@ -2222,6 +2241,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Codi',
         colName: 'Idioma',
         colNative: 'Nom original',
+        switch: 'Fes clic en un codi per canviar a aquella llengua.',
       },
       credits: {
         heading: 'Crèdits',
@@ -2254,6 +2274,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** 已就緒。打開選單來進行秘密擲骰，或執行檢查，看看這個遊戲是否會顯示 Roll20 自己的秘密擲骰卡。',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** 已就緒。',
+      hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
     },
     menu: {
       rolls: '秘密擲骰',
@@ -2512,6 +2536,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: '清除紀錄',
       reset: '重設',
       remove: '移除',
+      hideReady: '載入時隱藏',
     },
     errors: {
       internal: '發生錯誤。詳細資訊在 API 主控台中。',
@@ -2611,6 +2636,10 @@ const GMEyesOnlyMod = (() => {
         label: '觸發點擲骰',
         desc: '新觸發點的預設值。',
         options: { each: '每個角色一次', first: '僅第一個角色', always: '每次' },
+      },
+      showReadyMessage: {
+        label: '載入時顯示就緒訊息',
+        desc: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
       },
     },
     help: {
@@ -2776,6 +2805,7 @@ const GMEyesOnlyMod = (() => {
         colCode: '代碼',
         colName: '語言',
         colNative: '原文名稱',
+        switch: '點選代碼即可切換到該語言。',
       },
       credits: {
         heading: '致謝',
@@ -2808,6 +2838,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** je připraven. Otevři nabídku a házej tajně, nebo spusť kontrolu a zjisti, zda tato hra ukazuje vlastní karty tajných hodů Roll20.',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** je připraven.',
+      hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
     },
     menu: {
       rolls: 'Tajné hody',
@@ -3071,6 +3105,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Vymazat deník',
       reset: 'Obnovit',
       remove: 'Odebrat',
+      hideReady: 'Skrýt při načtení',
     },
     errors: {
       internal: 'Něco se pokazilo. Podrobnosti jsou v konzoli API.',
@@ -3170,6 +3205,10 @@ const GMEyesOnlyMod = (() => {
         label: 'Spouště házejí',
         desc: 'Výchozí hodnota pro nové spouště.',
         options: { each: 'Jednou za postavu', first: 'Jen první postava', always: 'Pokaždé' },
+      },
+      showReadyMessage: {
+        label: 'Zobrazit zprávu o připravenosti při načtení',
+        desc: 'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
       },
     },
     help: {
@@ -3337,6 +3376,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Kód',
         colName: 'Jazyk',
         colNative: 'Původní název',
+        switch: 'Kliknutím na kód přepnete na daný jazyk.',
       },
       credits: {
         heading: 'Poděkování',
@@ -3369,6 +3409,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** er klar. Åbn menuen for at slå hemmelige slag, eller kør testen for at se, om dette spil viser Roll20s egne hemmelige kort.',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** er klar.',
+      hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
     },
     menu: {
       rolls: 'Hemmelige slag',
@@ -3632,6 +3676,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Ryd log',
       reset: 'Nulstil',
       remove: 'Fjern',
+      hideReady: 'Skjul ved indlæsning',
     },
     errors: {
       internal: 'Noget gik galt. API-konsollen har detaljerne.',
@@ -3735,6 +3780,10 @@ const GMEyesOnlyMod = (() => {
           first: 'Kun første karakter',
           always: 'Hver gang',
         },
+      },
+      showReadyMessage: {
+        label: 'Vis klar-beskeden ved indlæsning',
+        desc: 'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
       },
     },
     help: {
@@ -3901,6 +3950,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Kode',
         colName: 'Sprog',
         colNative: 'Eget navn',
+        switch: 'Klik på en kode for at skifte til det sprog.',
       },
       credits: {
         heading: 'Tak',
@@ -3933,6 +3983,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** is klaar. Open het menu om geheime worpen te doen, of voer de controle uit om te zien of dit spel de eigen geheime worpkaarten van Roll20 toont.',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** is klaar.',
+      hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
     },
     menu: {
       rolls: 'Geheime worpen',
@@ -4197,6 +4251,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Logboek wissen',
       reset: 'Resetten',
       remove: 'Verwijderen',
+      hideReady: 'Verbergen bij laden',
     },
     errors: {
       internal: 'Er ging iets mis. De API-console heeft de details.',
@@ -4300,6 +4355,10 @@ const GMEyesOnlyMod = (() => {
           first: 'Alleen het eerste personage',
           always: 'Elke keer',
         },
+      },
+      showReadyMessage: {
+        label: 'Klaar-bericht tonen bij laden',
+        desc: 'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
       },
     },
     help: {
@@ -4466,6 +4525,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Code',
         colName: 'Taal',
         colNative: 'Eigen naam',
+        switch: 'Klik op een code om naar die taal over te schakelen.',
       },
       credits: {
         heading: 'Met dank aan',
@@ -4501,7 +4561,7 @@ const GMEyesOnlyMod = (() => {
     },
     ready: {
       body: '**GMEyesOnly {version}** is ready.',
-      hint: 'To see a short ready card each time the API sandbox starts, turn on "Show the ready message at load" in Settings.',
+      hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
     },
     menu: {
       rolls: 'Secret rolls',
@@ -5073,6 +5133,10 @@ const GMEyesOnlyMod = (() => {
     welcome: {
       body: '**GMEyesOnly {version}** on valmis. Avaa valikko tehdäksesi salaisia heittoja, tai suorita tarkistus nähdäksesi, näyttääkö tämä peli Roll20:n omat salaisten heittojen kortit.',
     },
+    ready: {
+      body: '**GMEyesOnly {version}** on valmis.',
+      hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+    },
     menu: {
       rolls: 'Salaiset heitot',
       tools: 'Työkalut',
@@ -5337,6 +5401,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Tyhjennä loki',
       reset: 'Nollaa',
       remove: 'Poista',
+      hideReady: 'Piilota latauksessa',
     },
     errors: {
       internal: 'Jokin meni vikaan. API-konsolissa on lisätiedot.',
@@ -5441,6 +5506,10 @@ const GMEyesOnlyMod = (() => {
           first: 'Vain ensimmäinen hahmo',
           always: 'Joka kerta',
         },
+      },
+      showReadyMessage: {
+        label: 'Näytä valmis-viesti latauksessa',
+        desc: 'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
       },
     },
     help: {
@@ -5608,6 +5677,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Koodi',
         colName: 'Kieli',
         colNative: 'Nimi omalla kielellä',
+        switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
       },
       credits: {
         heading: 'Kiitokset',
@@ -5640,6 +5710,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** est prêt. Ouvrez le menu pour faire des jets secrets, ou lancez le test pour savoir si cette partie affiche les cartes de jet secret propres à Roll20.',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** est prêt.',
+      hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
     },
     menu: {
       rolls: 'Jets secrets',
@@ -5905,6 +5979,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Vider le journal',
       reset: 'Réinitialiser',
       remove: 'Supprimer',
+      hideReady: 'Masquer au chargement',
     },
     errors: {
       internal: 'Un problème est survenu. La console de l’API donne les détails.',
@@ -6009,6 +6084,10 @@ const GMEyesOnlyMod = (() => {
           first: 'Premier personnage seulement',
           always: 'À chaque fois',
         },
+      },
+      showReadyMessage: {
+        label: 'Afficher le message « prêt » au chargement',
+        desc: "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l'API.",
       },
     },
     help: {
@@ -6176,6 +6255,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Code',
         colName: 'Langue',
         colNative: 'Nom natif',
+        switch: 'Cliquez sur un code pour passer à cette langue.',
       },
       credits: {
         heading: 'Remerciements',
@@ -6208,6 +6288,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** ist bereit. Öffne das Menü für geheime Würfe, oder führe den Test aus, um zu sehen, ob dieses Spiel die eigenen geheimen Wurfkarten von Roll20 zeigt.',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** ist bereit.',
+      hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
     },
     menu: {
       rolls: 'Geheime Würfe',
@@ -6473,6 +6557,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Protokoll leeren',
       reset: 'Zurücksetzen',
       remove: 'Entfernen',
+      hideReady: 'Beim Laden ausblenden',
     },
     errors: {
       internal: 'Etwas ist schiefgelaufen. Die API-Konsole zeigt die Details.',
@@ -6578,6 +6663,10 @@ const GMEyesOnlyMod = (() => {
           first: 'Nur der erste Charakter',
           always: 'Jedes Mal',
         },
+      },
+      showReadyMessage: {
+        label: 'Bereit-Meldung beim Laden zeigen',
+        desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
       },
     },
     help: {
@@ -6745,6 +6834,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Code',
         colName: 'Sprache',
         colNative: 'Eigener Name',
+        switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
       },
       credits: {
         heading: 'Mitwirkende',
@@ -6777,6 +6867,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: 'Το **GMEyesOnly {version}** είναι έτοιμο. Ανοίξτε το μενού για μυστικές ρίψεις ή εκτελέστε τον έλεγχο για να δείτε αν αυτό το παιχνίδι εμφανίζει τις κάρτες μυστικών ρίψεων του ίδιου του Roll20.',
+    },
+    ready: {
+      body: 'Το **GMEyesOnly {version}** είναι έτοιμο.',
+      hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
     },
     menu: {
       rolls: 'Μυστικές ρίψεις',
@@ -7042,6 +7136,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Καθαρισμός αρχείου',
       reset: 'Επαναφορά',
       remove: 'Αφαίρεση',
+      hideReady: 'Απόκρυψη κατά τη φόρτωση',
     },
     errors: {
       internal: 'Κάτι πήγε στραβά. Η κονσόλα του API έχει τις λεπτομέρειες.',
@@ -7146,6 +7241,10 @@ const GMEyesOnlyMod = (() => {
           first: 'Μόνο ο πρώτος χαρακτήρας',
           always: 'Κάθε φορά',
         },
+      },
+      showReadyMessage: {
+        label: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
+        desc: 'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
       },
     },
     help: {
@@ -7314,6 +7413,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Κωδικός',
         colName: 'Γλώσσα',
         colNative: 'Εγγενές όνομα',
+        switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
       },
       credits: {
         heading: 'Ευχαριστίες',
@@ -7346,6 +7446,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** מוכן. פתחו את התפריט כדי להטיל בסוד, או הריצו את הבדיקה כדי לראות אם המשחק הזה מציג את כרטיסי ההטלה הסודית של Roll20 עצמו.',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** מוכן.',
+      hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
     },
     menu: {
       rolls: 'הטלות סודיות',
@@ -7607,6 +7711,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'ניקוי היומן',
       reset: 'איפוס',
       remove: 'הסרה',
+      hideReady: 'הסתר בטעינה',
     },
     errors: {
       internal: 'משהו השתבש. הפרטים נמצאים במסוף ה-API.',
@@ -7706,6 +7811,10 @@ const GMEyesOnlyMod = (() => {
         label: 'מפעילים מטילים',
         desc: 'ברירת המחדל למפעילים חדשים.',
         options: { each: 'פעם אחת לכל דמות', first: 'רק הדמות הראשונה', always: 'בכל פעם' },
+      },
+      showReadyMessage: {
+        label: 'הצג את הודעת המוכנות בטעינה',
+        desc: 'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
       },
     },
     help: {
@@ -7871,6 +7980,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'קוד',
         colName: 'שפה',
         colNative: 'שם מקורי',
+        switch: 'לחצו על קוד כדי לעבור לשפה זו.',
       },
       credits: {
         heading: 'קרדיטים',
@@ -7903,6 +8013,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: 'A **GMEyesOnly {version}** készen áll. Nyisd meg a menüt titkos dobásokhoz, vagy futtasd az ellenőrzést, hogy kiderüljön, mutatja-e ez a játék a Roll20 saját titkos dobás kártyáit.',
+    },
+    ready: {
+      body: 'A **GMEyesOnly {version}** készen áll.',
+      hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
     },
     menu: {
       rolls: 'Titkos dobások',
@@ -8167,6 +8281,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Napló törlése',
       reset: 'Visszaállítás',
       remove: 'Eltávolítás',
+      hideReady: 'Elrejtés betöltéskor',
     },
     errors: {
       internal: 'Valami hiba történt. A részletek az API konzolban vannak.',
@@ -8270,6 +8385,10 @@ const GMEyesOnlyMod = (() => {
           first: 'Csak az első karakter',
           always: 'Minden alkalommal',
         },
+      },
+      showReadyMessage: {
+        label: 'Kész üzenet megjelenítése betöltéskor',
+        desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
       },
     },
     help: {
@@ -8438,6 +8557,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Kód',
         colName: 'Nyelv',
         colNative: 'Saját név',
+        switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
       },
       credits: {
         heading: 'Köszönet',
@@ -8470,6 +8590,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** è pronto. Apri il menu per fare tiri segreti, o esegui la verifica per vedere se questa partita mostra le schede dei tiri segreti di Roll20.',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** è pronto.',
+      hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
     },
     menu: {
       rolls: 'Tiri segreti',
@@ -8735,6 +8859,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Svuota registro',
       reset: 'Ripristina',
       remove: 'Rimuovi',
+      hideReady: 'Nascondi al caricamento',
     },
     errors: {
       internal: 'Qualcosa è andato storto. La console dell’API ha i dettagli.',
@@ -8838,6 +8963,10 @@ const GMEyesOnlyMod = (() => {
           first: 'Solo il primo personaggio',
           always: 'Ogni volta',
         },
+      },
+      showReadyMessage: {
+        label: 'Mostra il messaggio di pronto al caricamento',
+        desc: "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
       },
     },
     help: {
@@ -9005,6 +9134,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Codice',
         colName: 'Lingua',
         colNative: 'Nome nativo',
+        switch: 'Fai clic su un codice per passare a quella lingua.',
       },
       credits: {
         heading: 'Riconoscimenti',
@@ -9037,6 +9167,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** の準備ができました。メニューを開いてシークレット・ロールを行うか、確認を実行して、このゲームで Roll20 自身のシークレット・ロール・カードが表示されるか調べてください。',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** の準備ができました。',
+      hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
     },
     menu: {
       rolls: 'シークレット・ロール',
@@ -9303,6 +9437,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: '記録を消去',
       reset: 'リセット',
       remove: '削除',
+      hideReady: '読み込み時に隠す',
     },
     errors: {
       internal: '問題が発生しました。詳細は API コンソールにあります。',
@@ -9407,6 +9542,10 @@ const GMEyesOnlyMod = (() => {
           first: '最初のキャラクターのみ',
           always: '毎回',
         },
+      },
+      showReadyMessage: {
+        label: '読み込み時に準備完了メッセージを表示',
+        desc: 'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
       },
     },
     help: {
@@ -9574,6 +9713,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'コード',
         colName: '言語',
         colNative: '現地語名',
+        switch: 'コードをクリックするとその言語に切り替わります。',
       },
       credits: {
         heading: 'クレジット',
@@ -9606,6 +9746,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** 준비 완료. 메뉴를 열어 비밀 굴림을 하거나, 확인을 실행해 이 게임에서 Roll20 자체 비밀 굴림 카드가 보이는지 알아보세요.',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** 준비 완료.',
+      hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
     },
     menu: {
       rolls: '비밀 굴림',
@@ -9870,6 +10014,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: '기록 지우기',
       reset: '초기화',
       remove: '제거',
+      hideReady: '불러올 때 숨기기',
     },
     errors: {
       internal: '문제가 생겼습니다. 자세한 내용은 API 콘솔에 있습니다.',
@@ -9969,6 +10114,10 @@ const GMEyesOnlyMod = (() => {
         label: '트리거 굴림',
         desc: '새 트리거의 기본값.',
         options: { each: '캐릭터마다 한 번', first: '첫 캐릭터만', always: '매번' },
+      },
+      showReadyMessage: {
+        label: '불러올 때 준비 메시지 표시',
+        desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
       },
     },
     help: {
@@ -10134,6 +10283,7 @@ const GMEyesOnlyMod = (() => {
         colCode: '코드',
         colName: '언어',
         colNative: '고유 이름',
+        switch: '코드를 클릭하면 그 언어로 바뀝니다.',
       },
       credits: {
         heading: '만든 사람',
@@ -10166,6 +10316,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** jest gotowy. Otwórz menu, aby wykonywać tajne rzuty, albo uruchom sprawdzenie, aby zobaczyć, czy ta gra pokazuje własne karty tajnych rzutów Roll20.',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** jest gotowy.',
+      hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
     },
     menu: {
       rolls: 'Tajne rzuty',
@@ -10429,6 +10583,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Wyczyść dziennik',
       reset: 'Resetuj',
       remove: 'Usuń',
+      hideReady: 'Ukryj przy wczytaniu',
     },
     errors: {
       internal: 'Coś poszło nie tak. Szczegóły są w konsoli API.',
@@ -10533,6 +10688,10 @@ const GMEyesOnlyMod = (() => {
           first: 'Tylko pierwsza postać',
           always: 'Za każdym razem',
         },
+      },
+      showReadyMessage: {
+        label: 'Pokazuj komunikat gotowości przy wczytaniu',
+        desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
       },
     },
     help: {
@@ -10700,6 +10859,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Kod',
         colName: 'Język',
         colNative: 'Nazwa rodzima',
+        switch: 'Kliknij kod, aby przełączyć na ten język.',
       },
       credits: {
         heading: 'Podziękowania',
@@ -10732,6 +10892,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** está pronto. Abra o menu para fazer lançamentos secretos, ou execute a verificação para saber se este jogo mostra os cartões de lançamento secreto do próprio Roll20.',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
     },
     menu: {
       rolls: 'Lançamentos secretos',
@@ -10997,6 +11161,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Limpar registo',
       reset: 'Repor',
       remove: 'Remover',
+      hideReady: 'Ocultar ao carregar',
     },
     errors: {
       internal: 'Algo correu mal. A consola da API tem os detalhes.',
@@ -11101,6 +11266,10 @@ const GMEyesOnlyMod = (() => {
           first: 'Só a primeira personagem',
           always: 'Sempre',
         },
+      },
+      showReadyMessage: {
+        label: 'Mostrar a mensagem de pronto ao carregar',
+        desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
       },
     },
     help: {
@@ -11269,6 +11438,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Código',
         colName: 'Idioma',
         colNative: 'Nome nativo',
+        switch: 'Clique num código para mudar para esse idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -11301,6 +11471,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** está pronto. Abra o menu para fazer rolagens secretas, ou execute a verificação para saber se este jogo mostra os cartões de rolagem secreta do próprio Roll20.',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
     },
     menu: {
       rolls: 'Rolagens secretas',
@@ -11566,6 +11740,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Limpar registro',
       reset: 'Reiniciar',
       remove: 'Remover',
+      hideReady: 'Ocultar ao carregar',
     },
     errors: {
       internal: 'Algo deu errado. O console da API tem os detalhes.',
@@ -11670,6 +11845,10 @@ const GMEyesOnlyMod = (() => {
           first: 'Só o primeiro personagem',
           always: 'Sempre',
         },
+      },
+      showReadyMessage: {
+        label: 'Mostrar a mensagem de pronto ao carregar',
+        desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
       },
     },
     help: {
@@ -11839,6 +12018,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Código',
         colName: 'Idioma',
         colNative: 'Nome nativo',
+        switch: 'Clique em um código para mudar para esse idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -11871,6 +12051,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** готов. Откройте меню, чтобы делать тайные броски, или запустите проверку, чтобы узнать, показывает ли эта игра собственные карточки тайных бросков Roll20.',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** готов.',
+      hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
     },
     menu: {
       rolls: 'Тайные броски',
@@ -12137,6 +12321,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Очистить журнал',
       reset: 'Сбросить',
       remove: 'Удалить',
+      hideReady: 'Скрыть при загрузке',
     },
     errors: {
       internal: 'Что-то пошло не так. Подробности в консоли API.',
@@ -12240,6 +12425,10 @@ const GMEyesOnlyMod = (() => {
           first: 'Только первый персонаж',
           always: 'Каждый раз',
         },
+      },
+      showReadyMessage: {
+        label: 'Показывать сообщение о готовности при загрузке',
+        desc: 'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
       },
     },
     help: {
@@ -12407,6 +12596,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Код',
         colName: 'Язык',
         colNative: 'Родное название',
+        switch: 'Нажмите на код, чтобы переключиться на этот язык.',
       },
       credits: {
         heading: 'Благодарности',
@@ -12439,6 +12629,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** está listo. Abre el menú para hacer tiradas secretas, o haz la comprobación para ver si esta partida muestra las tarjetas de tirada secreta propias de Roll20.',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** está listo.',
+      hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
     },
     menu: {
       rolls: 'Tiradas secretas',
@@ -12705,6 +12899,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Vaciar registro',
       reset: 'Reiniciar',
       remove: 'Quitar',
+      hideReady: 'Ocultar al cargar',
     },
     errors: {
       internal: 'Algo salió mal. La consola de la API tiene los detalles.',
@@ -12809,6 +13004,10 @@ const GMEyesOnlyMod = (() => {
           first: 'Solo el primer personaje',
           always: 'Cada vez',
         },
+      },
+      showReadyMessage: {
+        label: 'Mostrar el mensaje de listo al cargar',
+        desc: 'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
       },
     },
     help: {
@@ -12976,6 +13175,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Código',
         colName: 'Idioma',
         colNative: 'Nombre nativo',
+        switch: 'Haz clic en un código para cambiar a ese idioma.',
       },
       credits: {
         heading: 'Créditos',
@@ -13008,6 +13208,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** är redo. Öppna menyn för att slå hemliga slag, eller kör kontrollen för att se om det här spelet visar Roll20:s egna kort för hemliga slag.',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** är redo.',
+      hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
     },
     menu: {
       rolls: 'Hemliga slag',
@@ -13271,6 +13475,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Töm loggen',
       reset: 'Återställ',
       remove: 'Ta bort',
+      hideReady: 'Dölj vid laddning',
     },
     errors: {
       internal: 'Något gick fel. API-konsolen har detaljerna.',
@@ -13374,6 +13579,10 @@ const GMEyesOnlyMod = (() => {
           first: 'Bara första rollpersonen',
           always: 'Varje gång',
         },
+      },
+      showReadyMessage: {
+        label: 'Visa klar-meddelandet vid laddning',
+        desc: 'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
       },
     },
     help: {
@@ -13539,6 +13748,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Kod',
         colName: 'Språk',
         colNative: 'Eget namn',
+        switch: 'Klicka på en kod för att byta till det språket.',
       },
       credits: {
         heading: 'Tack',
@@ -13571,6 +13781,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: "**GMEyesOnly {version}** hazır. Gizli atış yapmak için menüyü açın ya da bu oyunun Roll20'nin kendi gizli atış kartlarını gösterip göstermediğini görmek için kontrolü çalıştırın.",
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** hazır.',
+      hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
     },
     menu: {
       rolls: 'Gizli atışlar',
@@ -13835,6 +14049,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Kaydı temizle',
       reset: 'Sıfırla',
       remove: 'Kaldır',
+      hideReady: 'Yüklemede gizle',
     },
     errors: {
       internal: 'Bir şeyler ters gitti. Ayrıntılar API konsolunda.',
@@ -13939,6 +14154,10 @@ const GMEyesOnlyMod = (() => {
           first: 'Yalnızca ilk karakter',
           always: 'Her seferinde',
         },
+      },
+      showReadyMessage: {
+        label: 'Yüklemede hazır mesajını göster',
+        desc: "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
       },
     },
     help: {
@@ -14107,6 +14326,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Kod',
         colName: 'Dil',
         colNative: 'Yerel ad',
+        switch: 'O dile geçmek için bir koda tıklayın.',
       },
       credits: {
         heading: 'Emeği geçenler',
@@ -14139,6 +14359,10 @@ const GMEyesOnlyMod = (() => {
     },
     welcome: {
       body: '**GMEyesOnly {version}** готовий. Відкрийте меню, щоб робити таємні кидки, або запустіть перевірку, щоб дізнатися, чи показує ця гра власні картки таємних кидків Roll20.',
+    },
+    ready: {
+      body: '**GMEyesOnly {version}** готовий.',
+      hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
     },
     menu: {
       rolls: 'Таємні кидки',
@@ -14404,6 +14628,7 @@ const GMEyesOnlyMod = (() => {
       clearLog: 'Очистити журнал',
       reset: 'Скинути',
       remove: 'Видалити',
+      hideReady: 'Сховати під час завантаження',
     },
     errors: {
       internal: 'Щось пішло не так. Подробиці в консолі API.',
@@ -14504,6 +14729,10 @@ const GMEyesOnlyMod = (() => {
         label: 'Тригери кидають',
         desc: 'Значення за замовчуванням для нових тригерів.',
         options: { each: 'Раз на персонажа', first: 'Лише перший персонаж', always: 'Щоразу' },
+      },
+      showReadyMessage: {
+        label: 'Показувати повідомлення про готовність під час завантаження',
+        desc: 'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Налаштування.',
       },
     },
     help: {
@@ -14671,6 +14900,7 @@ const GMEyesOnlyMod = (() => {
         colCode: 'Код',
         colName: 'Мова',
         colNative: 'Рідна назва',
+        switch: 'Натисніть код, щоб перейти на цю мову.',
       },
       credits: {
         heading: 'Подяки',
@@ -19098,7 +19328,7 @@ const GMEyesOnlyMod = (() => {
         ],
         2
       ),
-      buildNote(tr('ready.hint')),
+      buildNote(tr('ready.hint', { setting: tr('settings.showReadyMessage.label') })),
     ];
   }
 
