@@ -75,6 +75,7 @@ export const DEFAULT_CONFIG = {
   customNpcXp: 'npc_xp',
   customNpcCr: 'npc_challenge',
   customLevels: '',
+  showReadyMessage: false,
 };
 
 // Settings shown on the settings card, in order, and how each one is edited.
@@ -100,6 +101,7 @@ export const SETTING_TYPES = {
   customNpcXp: 'field',
   customNpcCr: 'field',
   customLevels: 'levels',
+  showReadyMessage: 'boolean',
 };
 
 // Limits that keep a single command sensible.

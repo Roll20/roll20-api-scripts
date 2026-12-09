@@ -349,7 +349,7 @@ function systemButton(tr, cmd) {
 function trackButtons(tr, cmd) {
   const value = getConfig().pf1Track;
   const query = ['fast', 'medium', 'slow', TRACK_SHEET]
-    .map((v) => `${queryLabel(tr(`options.pf1Track.${v}`))},${v}`)
+    .map((v) => `${queryLabel(tr('options.pf1Track.' + v))},${v}`)
     .join('|');
   const plan = value === TRACK_SHEET || !value.includes(',') ? 'fast 1, medium 4, slow 14' : value;
   return (
@@ -408,7 +408,8 @@ function settingGroups() {
     sheet.push('customXp', 'customLevel', 'customNpcXp', 'customNpcCr', 'customLevels');
   }
   return [
-    ['menu.groupXp', ['language', 'payout', 'updateSheets', 'announce', 'levelNotice']],
+    ['menu.groupGeneral', ['language', 'showReadyMessage']],
+    ['menu.groupXp', ['payout', 'updateSheets', 'announce', 'levelNotice']],
     ['menu.groupParty', ['roster', 'absentShare', 'extraShares']],
     [
       'menu.groupKills',

@@ -5,7 +5,7 @@
  * Name: LazyExperience
  * Script: LazyExperience.js
  * Version: 1.2.0
- * Built: 2026-12-09T06:20:33.604Z
+ * Built: 2026-12-09T06:29:09.309Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const LazyExperienceMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T06:20:33.604Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T06:29:09.309Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -87,6 +87,7 @@ const LazyExperienceMod = (() => {
     customNpcXp: 'npc_xp',
     customNpcCr: 'npc_challenge',
     customLevels: '',
+    showReadyMessage: false,
   };
 
   // Settings shown on the settings card, in order, and how each one is edited.
@@ -112,6 +113,7 @@ const LazyExperienceMod = (() => {
     customNpcXp: 'field',
     customNpcCr: 'field',
     customLevels: 'levels',
+    showReadyMessage: 'boolean',
   };
 
   // Limits that keep a single command sensible.
@@ -3611,6 +3613,7 @@ const LazyExperienceMod = (() => {
       rosterSource: 'Party from',
       excluded: 'Left out',
       blank: '(blank)',
+      groupGeneral: 'General',
       groupXp: 'Experience',
       groupParty: 'Party',
       groupKills: 'Defeated creatures',
@@ -3643,6 +3646,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Other Amount',
       ignore: 'Ignore',
       trackPlan: 'Mixed',
+      hideReady: 'Hide at load',
     },
     prompts: {
       xp: 'XP',
@@ -3747,6 +3751,17 @@ const LazyExperienceMod = (() => {
         label: 'Custom level table',
         desc: 'XP needed for each level, from level 1, such as 0,300,900,2700. Blank turns level-up notices off for custom sheets.',
       },
+      showReadyMessage: {
+        label: 'Show the ready message at load',
+        desc: 'Whisper the GM a card with Menu, Help and Settings buttons each time the Mod starts. Off by default.',
+      },
+    },
+    welcome: {
+      body: 'Thanks for installing {name}. Open the Party card to check who shares the XP, then use the menu during play.',
+    },
+    ready: {
+      body: '{name} is ready.',
+      hint: 'Turn on “{setting}” in the settings to see a ready card each time the Mod starts.',
     },
     roster: {
       explain: {
@@ -12459,6 +12474,7 @@ const LazyExperienceMod = (() => {
       history: [],
       globalconfigCache: { lastsaved: 0 },
       warned: {},
+      notices: { installed: false },
     };
   }
 
@@ -12588,6 +12604,7 @@ const LazyExperienceMod = (() => {
     if (!Array.isArray(s.history)) s.history = [];
     if (!isRecord(s.globalconfigCache)) s.globalconfigCache = { lastsaved: 0 };
     if (!isRecord(s.warned)) s.warned = {};
+    if (!isRecord(s.notices)) s.notices = { installed: false };
     s.schemaVersion = SCHEMA_VERSION;
     s.version = SCRIPT_VERSION;
   }
@@ -15433,7 +15450,7 @@ const LazyExperienceMod = (() => {
   function trackButtons(tr, cmd) {
     const value = getConfig().pf1Track;
     const query = ['fast', 'medium', 'slow', TRACK_SHEET]
-      .map((v) => `${queryLabel(tr(`options.pf1Track.${v}`))},${v}`)
+      .map((v) => `${queryLabel(tr('options.pf1Track.' + v))},${v}`)
       .join('|');
     const plan =
       value === TRACK_SHEET || !value.includes(',') ? 'fast 1, medium 4, slow 14' : value;
@@ -15500,7 +15517,8 @@ const LazyExperienceMod = (() => {
       sheet.push('customXp', 'customLevel', 'customNpcXp', 'customNpcCr', 'customLevels');
     }
     return [
-      ['menu.groupXp', ['language', 'payout', 'updateSheets', 'announce', 'levelNotice']],
+      ['menu.groupGeneral', ['language', 'showReadyMessage']],
+      ['menu.groupXp', ['payout', 'updateSheets', 'announce', 'levelNotice']],
       ['menu.groupParty', ['roster', 'absentShare', 'extraShares']],
       [
         'menu.groupKills',
@@ -16439,6 +16457,98 @@ const LazyExperienceMod = (() => {
     reshow(who, flags);
   }
 
+  // The welcome card (first install) and the ready card (each sandbox start, when
+  // the GM turns on "Show the ready message at load"). House pattern shared by
+  // MidNiteShadow7's Mods: off by default; Menu, Help, Settings and Hide-at-load
+  // buttons.
+
+  /**
+   * Returns a button that opens the Help handout, or runs `help` when the handout
+   * is missing.
+   *
+   * @param {string} lang Locale code.
+   * @returns {string} HTML anchor.
+   */
+  function helpButton(lang) {
+    const handout = findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME })[0];
+    const target = handout ? `http://journal.roll20.net/handout/${handout.id}` : `${COMMAND} help`;
+    return buildSecondaryButton(t('buttons.help', lang), target);
+  }
+
+  /**
+   * Returns the Mod's name and version in bold, for the card text.
+   *
+   * @returns {string} HTML.
+   */
+  function boldName() {
+    return `<strong>${SCRIPT_NAME} ${SCRIPT_VERSION}</strong>`;
+  }
+
+  /**
+   * Builds the ready card's body.
+   *
+   * @param {string} lang Locale code.
+   * @param {string[]} [notes=[]] Extra notes (trusted HTML), such as an alias in use elsewhere.
+   * @returns {string[]} HTML parts.
+   */
+  function buildReadyBody(lang, notes = []) {
+    return [
+      `<div>${t('ready.body', lang, { name: boldName() })}</div>`,
+      buildButtonGrid([
+        buildButton(t('buttons.menu', lang), COMMAND),
+        helpButton(lang),
+        buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} settings`),
+        buildSecondaryButton(t('buttons.hideReady', lang), `${COMMAND} set showReadyMessage off`),
+      ]),
+      ...notes,
+    ];
+  }
+
+  /**
+   * Builds the welcome card's body (first install only).
+   *
+   * @param {string} lang Locale code.
+   * @param {string[]} [notes=[]] Extra notes (trusted HTML).
+   * @returns {string[]} HTML parts.
+   */
+  function buildWelcomeBody(lang, notes = []) {
+    const setting = t('settings.showReadyMessage.label', lang);
+    return [
+      `<div>${t('welcome.body', lang, { name: boldName() })}</div>`,
+      buildButtonGrid([
+        buildButton(t('buttons.menu', lang), COMMAND),
+        buildButton(t('buttons.roster', lang), `${COMMAND} roster`),
+        helpButton(lang),
+        buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} settings`),
+      ]),
+      ...notes,
+      buildNote(escapeForChat(t('ready.hint', lang, { setting }))),
+    ];
+  }
+
+  /**
+   * Whispers the GM the welcome card on first install, or the ready card when the
+   * setting is on. Call once from the ready handler, after the handouts are made
+   * (so the Help button can open the Help handout).
+   *
+   * @param {string[]} [notes=[]] Extra notes for the card (trusted HTML).
+   * @returns {'welcome'|'ready'|''} Which card was sent.
+   */
+  function sendStartMessage(notes = []) {
+    const s = getState();
+    const lang = getConfig().language;
+    if (!s.notices.installed) {
+      s.notices.installed = true;
+      whisper(null, SCRIPT_NAME, buildWelcomeBody(lang, notes));
+      return 'welcome';
+    }
+    if (getConfig().showReadyMessage) {
+      whisper(null, SCRIPT_NAME, buildReadyBody(lang, notes));
+      return 'ready';
+    }
+    return '';
+  }
+
   let ready = false;
 
   /**
@@ -16560,28 +16670,21 @@ const LazyExperienceMod = (() => {
     if (observed.length > 0) log(`${SCRIPT_NAME}: observing ${observed.join(', ')}`);
 
     const lang = getConfig().language;
-    const lines = [`<div><strong>${escapeForChat(t('titles.ready', lang))}</strong></div>`];
-    lines.push(
-      buildNote(
-        escapeForChat(t('messages.commands', lang, { commands: activeCommands().join(' ') }))
-      )
-    );
+    const notes = [];
     if (!shortAliasAllowed()) {
       const other = CONFLICTING_GLOBALS.filter((n) => globalThis[n] !== undefined)
         .map((n) => (n === 'EASYEXPERIENCE' ? 'EasyExperience' : 'ExperienceTracker'))
         .join(', ');
-      lines.push(
+      notes.push(
         buildNote(
           escapeForChat(t('messages.aliasTaken', lang, { alias: SHORT_ALIAS, mods: other }))
         )
       );
     }
     if (migratedFrom) {
-      lines.push(
-        `<div style="margin-top:3px">${escapeForChat(t('messages.migrated', lang))}</div>`
-      );
+      notes.push(buildNote(escapeForChat(t('messages.migrated', lang))));
     }
-    whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
+    sendStartMessage(notes);
 
     const beaconChars = findObjs({ _type: 'character' }).filter(
       (c) => getProfile(c).access === 'beacon'

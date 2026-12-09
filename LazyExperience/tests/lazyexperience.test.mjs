@@ -586,3 +586,38 @@ test('handouts and cards show the Mod icon, and the Help handout switches langua
   const french = g.sandbox.findObjs({ _type: 'handout', name: 'LazyExperience - Help' })[0];
   assert.match(french.get('notes'), /href="!lazyxp set language fr" style="background:#b8862b/);
 });
+
+test('the welcome card shows once; the ready card only when the setting is on', async () => {
+  const g = createSandbox();
+  g.pc2024('Kildrak', { controlledby: 'p1' });
+  await g.ready();
+  assert.match(g.chatText(), /Thanks for installing/);
+  assert.match(g.chatText(), /Show the ready message at load/);
+  assert.equal(g.lx().notices.installed, true);
+  assert.equal(g.lx().config.showReadyMessage, false);
+
+  const quiet = createSandbox({ state: g.sandbox.state });
+  await quiet.ready();
+  assert.doesNotMatch(quiet.chatText(), /Thanks for installing|is ready/);
+
+  g.lx().config.showReadyMessage = true;
+  const loud = createSandbox({ state: g.sandbox.state });
+  await loud.ready();
+  assert.match(loud.chatText(), /LazyExperience \d+\.\d+\.\d+<\/strong> is ready/);
+  assert.match(loud.chatText(), /set showReadyMessage off/);
+  assert.match(loud.chatText(), /journal\.roll20\.net\/handout\//);
+  await loud.command('!lazyxp set showReadyMessage off');
+  assert.equal(loud.lx().config.showReadyMessage, false);
+});
+
+test('the ready message One-Click checkbox turns it on, and unticked turns it off', async () => {
+  const on = createSandbox({
+    globalconfig: { lazyexperience: { lastsaved: 3, showReadyMessage: 'true' } },
+  });
+  await on.ready();
+  assert.equal(on.lx().config.showReadyMessage, true);
+  on.sandbox.globalconfig.lazyexperience = { lastsaved: 4, showReadyMessage: '' };
+  const off = createSandbox({ state: on.sandbox.state, globalconfig: on.sandbox.globalconfig });
+  await off.ready();
+  assert.equal(off.lx().config.showReadyMessage, false);
+});

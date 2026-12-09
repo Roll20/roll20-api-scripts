@@ -211,6 +211,14 @@
       "description": "XP needed for each level, from level 1, such as 0,300,900,2700. Blank turns level-up notices off for custom sheets.",
       "type": "text",
       "default": ""
+    },
+    {
+      "name": "showReadyMessage",
+      "displayname": "Show the ready message at load",
+      "description": "Whisper the GM a card with Menu, Help and Settings buttons each time the Mod starts. Off by default.",
+      "type": "checkbox",
+      "value": "true",
+      "checked": ""
     }
   ],
   "dependencies": [],

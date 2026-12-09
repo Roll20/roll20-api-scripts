@@ -108,6 +108,7 @@ function freshState() {
     history: [],
     globalconfigCache: { lastsaved: 0 },
     warned: {},
+    notices: { installed: false },
   };
 }
 
@@ -237,6 +238,7 @@ function repairState(s) {
   if (!Array.isArray(s.history)) s.history = [];
   if (!isRecord(s.globalconfigCache)) s.globalconfigCache = { lastsaved: 0 };
   if (!isRecord(s.warned)) s.warned = {};
+  if (!isRecord(s.notices)) s.notices = { installed: false };
   s.schemaVersion = SCHEMA_VERSION;
   s.version = SCRIPT_VERSION;
 }

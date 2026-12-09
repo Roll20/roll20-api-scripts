@@ -34,6 +34,7 @@ export default {
     rosterSource: 'Party from',
     excluded: 'Left out',
     blank: '(blank)',
+    groupGeneral: 'General',
     groupXp: 'Experience',
     groupParty: 'Party',
     groupKills: 'Defeated creatures',
@@ -66,6 +67,7 @@ export default {
     otherXp: 'Other Amount',
     ignore: 'Ignore',
     trackPlan: 'Mixed',
+    hideReady: 'Hide at load',
   },
   prompts: {
     xp: 'XP',
@@ -170,6 +172,17 @@ export default {
       label: 'Custom level table',
       desc: 'XP needed for each level, from level 1, such as 0,300,900,2700. Blank turns level-up notices off for custom sheets.',
     },
+    showReadyMessage: {
+      label: 'Show the ready message at load',
+      desc: 'Whisper the GM a card with Menu, Help and Settings buttons each time the Mod starts. Off by default.',
+    },
+  },
+  welcome: {
+    body: 'Thanks for installing {name}. Open the Party card to check who shares the XP, then use the menu during play.',
+  },
+  ready: {
+    body: '{name} is ready.',
+    hint: 'Turn on “{setting}” in the settings to see a ready card each time the Mod starts.',
   },
   roster: {
     explain: {

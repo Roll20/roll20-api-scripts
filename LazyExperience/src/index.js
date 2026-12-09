@@ -1,5 +1,5 @@
-import { buildNote, whisper, whisperWarning } from './chat.js';
-import { activeCommands, handleInput, shortAliasAllowed, validateSetting } from './commands.js';
+import { buildNote, whisperWarning } from './chat.js';
+import { handleInput, shortAliasAllowed, validateSetting } from './commands.js';
 import {
   CONFLICTING_GLOBALS,
   SCRIPT_LAST_UPDATED,
@@ -18,6 +18,7 @@ import {
 } from './kills.js';
 import { onLevelUp } from './levels.js';
 import { showMainMenu } from './menu.js';
+import { sendStartMessage } from './ready.js';
 import { addBonus, addToPool, onAward, onSessionEnd, pay } from './session.js';
 import { getProfile } from './sheets.js';
 import { applyGlobalConfig, getConfig, getSession, getState, initialiseState } from './state.js';
@@ -144,22 +145,19 @@ function checkInstall() {
   if (observed.length > 0) log(`${SCRIPT_NAME}: observing ${observed.join(', ')}`);
 
   const lang = getConfig().language;
-  const lines = [`<div><strong>${escapeForChat(t('titles.ready', lang))}</strong></div>`];
-  lines.push(
-    buildNote(escapeForChat(t('messages.commands', lang, { commands: activeCommands().join(' ') })))
-  );
+  const notes = [];
   if (!shortAliasAllowed()) {
     const other = CONFLICTING_GLOBALS.filter((n) => globalThis[n] !== undefined)
       .map((n) => (n === 'EASYEXPERIENCE' ? 'EasyExperience' : 'ExperienceTracker'))
       .join(', ');
-    lines.push(
+    notes.push(
       buildNote(escapeForChat(t('messages.aliasTaken', lang, { alias: SHORT_ALIAS, mods: other })))
     );
   }
   if (migratedFrom) {
-    lines.push(`<div style="margin-top:3px">${escapeForChat(t('messages.migrated', lang))}</div>`);
+    notes.push(buildNote(escapeForChat(t('messages.migrated', lang))));
   }
-  whisper(null, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
+  sendStartMessage(notes);
 
   const beaconChars = findObjs({ _type: 'character' }).filter(
     (c) => getProfile(c).access === 'beacon'
