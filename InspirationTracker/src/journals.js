@@ -10,17 +10,8 @@ import {
   SCRIPT_VERSION,
   SETTING_KEYS,
 } from './constants.js';
-import {
-  fillCell,
-  handoutButton,
-  handoutButtonGrid,
-  handoutHeader,
-  link,
-  list,
-  STYLE,
-  table,
-  upsertHandout,
-} from './handouts.js';
+import { button, buildButtonGrid } from './chat.js';
+import { handoutHeader, link, list, STYLE, table, upsertHandout } from './handouts.js';
 import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
 import { getConfig } from './state.js';
 import { escapeHtml, queryText } from './utils.js';
@@ -39,6 +30,14 @@ function flagAssetUrl(flag) {
     ? `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg`
     : '';
 }
+
+// Aligned buttons: the Command Deck's groups are grids of four equal columns
+// (the handout body is about 460 px wide), and every language button in the
+// Help handout has one width.
+const DECK_COLUMNS = 4;
+const HANDOUT_BODY_PX = 460;
+const LOCALE_BUTTON_LAYOUT =
+  'display:block;width:6em;box-sizing:border-box;text-align:center;margin:0;white-space:nowrap;';
 
 /**
  * Builds a flag image for a locale. An image is used because Roll20 on Windows
@@ -67,9 +66,8 @@ function buildLocaleFlag(locale) {
 export function buildLocaleButton(locale, current) {
   const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
   const command = `${COMMAND} set language ${locale.code}`;
-  return fillCell(
-    `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`
-  );
+  // One width for every code, so the buttons form a straight column.
+  return `<a href="${escapeHtml(command)}" style="${style}${LOCALE_BUTTON_LAYOUT}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
 }
 
 /**
@@ -143,9 +141,9 @@ export function buildDeckHtml(locale) {
   const lang = getLocale(locale);
   const tr = (key, vars) => t(key, lang, vars);
   const btn = (key, args, dark = false) =>
-    handoutButton(tr('buttons.' + key), `${COMMAND} ${args}`.trim(), dark);
+    button(tr('buttons.' + key), `${COMMAND} ${args}`.trim(), { primary: !dark });
   const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${handoutButtonGrid(buttons)}`;
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_BODY_PX)}`;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}

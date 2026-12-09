@@ -5,7 +5,8 @@ import { activePool, termFor } from './actions.js';
 import {
   buildButton,
   buildButtonGrid,
-  buildButtonRow,
+  buildButtonRows,
+  buttonLines,
   buildCommandHelp,
   buildDivider,
   buildItemTitle,
@@ -13,6 +14,7 @@ import {
   buildRow,
   buildSecondaryButton,
   buildSectionLabel,
+  VALUE_BUTTON_PX,
   whisper,
 } from './chat.js';
 import {
@@ -201,11 +203,21 @@ function settingButton(key, lang) {
 export function showSettings(playerId) {
   const lang = getConfig().language;
   // Grouped under the headings the Help handout uses for the same subjects
-  const rows = SETTING_GROUPS.flatMap(([heading, keys]) => [
+  const groups = SETTING_GROUPS.map(([heading, keys]) => [
+    heading,
+    keys.map((key) => ({
+      label: t(`settings.${key}.label`, lang),
+      button: settingButton(key, lang),
+    })),
+  ]);
+  // One button height for the whole card, from its longest value.
+  const lines = buttonLines(
+    groups.flatMap(([, rows]) => rows.map((r) => r.button)),
+    VALUE_BUTTON_PX
+  );
+  const rows = groups.flatMap(([heading, groupRows]) => [
     buildSectionLabel(t(heading, lang)),
-    ...keys.map((key) =>
-      buildButtonRow(t(`settings.${key}.label`, lang), settingButton(key, lang))
-    ),
+    buildButtonRows(groupRows, { lines }),
   ]);
   whisper(playerId, t('titles.settings', lang), [
     ...rows,
@@ -222,6 +234,17 @@ export function showSettings(playerId) {
 }
 
 /**
+ * Names a pool's marker for its button.
+ *
+ * @param {object} pool Pool.
+ * @param {string} lang Locale code.
+ * @returns {string} Marker name, or None.
+ */
+function markerLabel(pool, lang) {
+  return pool.marker ? markerName(pool.marker) : t('values.none', lang);
+}
+
+/**
  * Shows the points pools, with a button for each of their settings.
  *
  * @param {string|null} playerId Who asked.
@@ -234,12 +257,25 @@ export function showPools(playerId) {
       t(activePool() ? 'pools.introPool' : 'pools.introFlag', lang, { name: defaultPool().name })
     ),
   ];
+  // One button height for the whole card, from its longest value.
+  const lines = buttonLines(
+    getPools().flatMap((pool) => [
+      buildButton(pool.name, ''),
+      buildButton(markerLabel(pool, lang), ''),
+    ]),
+    VALUE_BUTTON_PX
+  );
   for (const pool of getPools()) {
     const isDefault = pool === defaultPool();
     const set = (field, label, value) =>
-      buildButtonRow(
-        t(`pools.${field}`, lang),
-        buildButton(label, `${COMMAND} pool set ${pool.id} ${field} ${value}`)
+      buildButtonRows(
+        [
+          {
+            label: t(`pools.${field}`, lang),
+            button: buildButton(label, `${COMMAND} pool set ${pool.id} ${field} ${value}`),
+          },
+        ],
+        { lines }
       );
     body.push(
       buildSectionLabel(isDefault ? t('pools.defaultLabel', lang, { name: pool.name }) : pool.name),
@@ -270,7 +306,7 @@ export function showPools(playerId) {
     body.push(
       set(
         'marker',
-        pool.marker ? markerName(pool.marker) : t('values.none', lang),
+        markerLabel(pool, lang),
         query(t('pools.marker', lang), [
           { label: t('values.none', lang), value: 'none' },
           ...listMarkers()

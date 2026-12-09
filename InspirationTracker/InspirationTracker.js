@@ -5,7 +5,7 @@
  * Name: InspirationTracker
  * Script: InspirationTracker.js
  * Version: 1.1.0
- * Built: 2026-12-09T15:43:27.866Z
+ * Built: 2026-12-09T16:47:35.703Z
  */
 const InspirationTrackerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const InspirationTrackerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'InspirationTracker';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T15:43:27.866Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T16:47:35.703Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -447,40 +447,15 @@ const InspirationTrackerMod = (() => {
     'font-size:0.92em',
   ].join(';');
 
-  // How a button sits in a line of text, and how it fills a cell of a button grid.
-  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-  // In a grid, a button fills its cell (the cell is 1px high, so height:100% takes
-  // the row's height): every button in a row is as tall as the tallest, and a
-  // long label wraps inside the button instead of widening it.
-  const BUTTON_GRID_LAYOUT =
-    'display:block;margin:0;text-align:center;height:100%;box-sizing:border-box;overflow-wrap:anywhere';
-  const GRID_CELL_STYLE = 'padding:2px;height:1px;vertical-align:top';
-
-  // Width of the button column in a label-and-button row: one fixed width for every
-  // such row, so the buttons share one right edge and one width whatever their text.
-  const ROW_BUTTON_WIDTH = '46%';
-
-  const BUTTON_STYLE = [
-    `background:${COLOR_BUTTON_BG}`,
-    `color:${COLOR_BUTTON_TEXT}`,
-    // Same width of border as the secondary button, so both are the same height.
-    `border:1px solid ${COLOR_BUTTON_BG}`,
+  // A button in a line of text (the Undo button of a one-line message); its
+  // colours come from buildInlineButton.
+  const BUTTON_INLINE_STYLE = [
     'padding:2px 7px',
     'border-radius:3px',
     'text-decoration:none',
     'font-size:0.9em',
-    BUTTON_INLINE_LAYOUT,
-  ].join(';');
-
-  const BUTTON_SECONDARY_STYLE = [
-    `background:${COLOR_BUTTON_ALT_BG}`,
-    `color:${COLOR_TEXT}`,
-    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    BUTTON_INLINE_LAYOUT,
+    'display:inline-block',
+    'margin:1px 2px',
   ].join(';');
 
   // Matches the section headings of the Help and Command Deck handouts.
@@ -649,57 +624,180 @@ const InspirationTrackerMod = (() => {
     return `<div style="${style}">${html}</div>`;
   }
 
+  // Aligned buttons (house rule, 2026-12-09, Blood and Honor's method): every
+  // button in a grid or a column of rows has the same width and height and lines
+  // up with its neighbours. The table cell draws the button, so all cells of a
+  // row share one height; widths are fixed, so labels wrap instead of widening a
+  // button (never cut short); and the height is set from the longest label, once
+  // per card, so a wrapped label does not leave the other buttons shorter.
+
+  // Usable width of a chat card's body, and a character's width at the
+  // buttons' font size, used to guess how many lines a label needs.
+  const CHAT_BODY_PX = 250;
+  const CHAR_PX = 6.5;
+  const BUTTON_LINE_EM = 1.35;
+  const BUTTON_CELL_PAD_EM = 0.45;
+  // The width of the button column in rows of a label and a button.
+  const VALUE_BUTTON_PX = 120;
+  // Rows and grids use the same spacing, so their buttons share a right-hand edge.
+  const BUTTON_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0';
+
   /**
-   * Builds a primary action button.
+   * Describes a button for buildButtonGrid and buildButtonRows.
+   *
+   * @param {string} label Button label (escaped when drawn).
+   * @param {string} command Chat command or link the button runs.
+   * @param {{primary?: boolean}} [options] Main colour.
+   * @returns {{label: string, command: string, primary: boolean}} Button.
+   */
+  function button(label, command, options = {}) {
+    return { label: String(label), command, primary: Boolean(options.primary) };
+  }
+
+  /**
+   * Describes a primary action button (accent colour).
    *
    * @param {string} label Button label.
    * @param {string} command Chat command the button runs.
-   * @returns {string} HTML anchor.
+   * @returns {object} Button for buildButtonGrid or buildButtonRows.
    */
   function buildButton(label, command) {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
+    return button(label, command, { primary: true });
   }
 
   /**
-   * Builds a secondary action button.
+   * Describes a secondary action button.
    *
    * @param {string} label Button label.
    * @param {string} command Chat command the button runs.
-   * @returns {string} HTML anchor.
+   * @returns {object} Button for buildButtonGrid or buildButtonRows.
    */
   function buildSecondaryButton(label, command) {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${escapeHtml(label)}</a>`;
+    return button(label, command);
   }
 
   /**
-   * Lays buttons out in equal columns, each button filling its cell, so a set
-   * of buttons lines up instead of wrapping wherever the labels happen to end.
-   * A button left over on the last row takes the whole row.
+   * Draws a button inside a line of text, such as the Undo button of a
+   * one-line message, where it has no neighbours to line up with.
    *
-   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
+   * @param {object} b Button from button().
+   * @returns {string} HTML anchor.
+   */
+  function buildInlineButton(b) {
+    const colours = b.primary
+      ? `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};border:1px solid ${COLOR_BUTTON_BG}`
+      : `background:${COLOR_BUTTON_ALT_BG};color:${COLOR_TEXT};border:1px solid ${COLOR_BUTTON_ALT_BORDER}`;
+    return `<a href="${escapeHtml(b.command)}" style="${colours};${BUTTON_INLINE_STYLE}">${escapeHtml(b.label)}</a>`;
+  }
+
+  /**
+   * Guesses how many lines the longest label needs in a button of a given width.
+   *
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} widthPx Button width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function buttonLines(buttons, widthPx) {
+    const perLine = Math.max(3, Math.floor((widthPx - 10) / CHAR_PX));
+    const lengths = buttons.filter(Boolean).map((b) => b.label.length);
+    return Math.max(1, ...lengths.map((n) => Math.ceil(n / perLine)));
+  }
+
+  /**
+   * Draws one button as a table cell.
+   *
+   * @param {object} b Button from button().
+   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
+   * @returns {string} HTML table cell.
+   */
+  function buttonCell(b, { lines, width = '', colspan = 1 }) {
+    const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
+    const cell = [
+      `background:${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BG}`,
+      `border:1px solid ${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BORDER}`,
+      'border-radius:3px',
+      'padding:0',
+      'text-align:center',
+      'vertical-align:middle',
+      `height:${height}em`,
+      width ? `width:${width}` : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    const anchor = [
+      `color:${b.primary ? COLOR_BUTTON_TEXT : COLOR_TEXT}`,
+      'background:transparent',
+      'border:none',
+      'display:block',
+      'padding:1px 4px',
+      'text-decoration:none',
+      'font-size:0.9em',
+      `line-height:${BUTTON_LINE_EM}`,
+      'white-space:normal',
+      'overflow-wrap:anywhere',
+    ].join(';');
+    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
+    return `<td${span} style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${escapeHtml(b.label)}</a></td>`;
+  }
+
+  /**
+   * Lays buttons out in equal columns, every button the same size. A single
+   * button left over on the last row takes the whole row; other short rows
+   * keep the column widths.
+   *
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
    * @param {number} [columns=2] Buttons per row.
+   * @param {number} [widthPx=CHAT_BODY_PX] Width the grid has, to work out the height.
    * @returns {string} HTML table, or an empty string when there are no buttons.
    */
-  function buildButtonGrid(buttons, columns = 2) {
+  function buildButtonGrid(buttons, columns = 2, widthPx = CHAT_BODY_PX) {
     const list = buttons.filter(Boolean);
     if (list.length === 0) {
       return '';
     }
-    const width = Math.floor(100 / columns);
+    const lines = buttonLines(list, widthPx / columns);
+    const width = `${(100 / columns).toFixed(2)}%`;
     const rows = [];
     for (let i = 0; i < list.length; i += columns) {
       const row = list.slice(i, i + columns);
-      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
-      rows.push(
-        `<tr>${row
-          .map(
-            (button) =>
-              `<td${span} style="width:${span ? 100 : width}%;${GRID_CELL_STYLE}">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
-          )
-          .join('')}</tr>`
-      );
+      if (row.length === 1 && columns > 1) {
+        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
+        continue;
+      }
+      const cells = row.map((b) => buttonCell(b, { lines, width }));
+      while (cells.length < columns) {
+        cells.push(`<td style="width:${width}"></td>`);
+      }
+      rows.push(`<tr>${cells.join('')}</tr>`);
     }
-    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+    return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds rows of a label with a button in a fixed-width column at the
+   * right-hand edge, so the buttons of every row form one straight column of
+   * one width and height. Long values wrap inside the button.
+   *
+   * @param {Array<{label: string, button: object}>} rows Label text (escaped) and a button from button().
+   * @param {{lines?: number}} [layout] Height in lines; worked out from the buttons when left out, so a
+   *   card with several sections can pass one height for all of them.
+   * @returns {string} HTML table.
+   */
+  function buildButtonRows(rows, layout = {}) {
+    const lines =
+      layout.lines ||
+      buttonLines(
+        rows.map((r) => r.button),
+        VALUE_BUTTON_PX
+      );
+    const label = (text) =>
+      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;overflow-wrap:anywhere">${escapeHtml(text)}</td>`;
+    const width = `${VALUE_BUTTON_PX}px`;
+    const body = rows.map(
+      (row) => `<tr>${label(row.label)}${buttonCell(row.button, { lines, width })}</tr>`
+    );
+    return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
   }
 
   /**
@@ -765,24 +863,6 @@ const InspirationTrackerMod = (() => {
    */
   function buildDivider() {
     return `<hr style="${DIVIDER_STYLE}">`;
-  }
-
-  /**
-   * Builds a row with a label and one button. Every such row gives its button the
-   * same fixed width at the right-hand edge, so the buttons form one straight
-   * column; a long value wraps inside the button and never widens it.
-   *
-   * @param {string} label Label text (escaped).
-   * @param {string} buttonHtml Button HTML from buildButton or buildSecondaryButton.
-   * @returns {string} HTML string.
-   */
-  function buildButtonRow(label, buttonHtml) {
-    return [
-      '<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;overflow-wrap:anywhere">${escapeHtml(label)}</td>`,
-      `<td style="width:${ROW_BUTTON_WIDTH};${GRID_CELL_STYLE};padding:1px 0">${buttonHtml.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`,
-      '</tr></table>',
-    ].join('');
   }
 
   /**
@@ -12381,7 +12461,9 @@ const InspirationTrackerMod = (() => {
    * @returns {void}
    */
   function whisperUndo(line, undoId, lang) {
-    const undo = buildSecondaryButton(t('buttons.undo', lang), `${COMMAND} undo ${undoId}`);
+    const undo = buildInlineButton(
+      buildSecondaryButton(t('buttons.undo', lang), `${COMMAND} undo ${undoId}`)
+    );
     whisperLine(null, `${escapeHtml(line)} ${undo}`);
   }
 
@@ -12964,57 +13046,6 @@ const InspirationTrackerMod = (() => {
   }
 
   /**
-   * Builds a handout link button.
-   *
-   * @param {string} label Text.
-   * @param {string} command Chat command.
-   * @param {boolean} [dark] Secondary look.
-   * @returns {string} HTML.
-   */
-  function handoutButton(label, command, dark = false) {
-    return `<a href="${escapeHtml(command)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
-  }
-
-  // How a handout button fills a cell of a button grid or table: the whole width
-  // and, as the cell is 1px high, the whole height of its row.
-  const BUTTON_INLINE = 'display:inline-block;margin:2px 3px;';
-  const BUTTON_FILL =
-    'display:block;margin:0;text-align:center;height:100%;box-sizing:border-box;overflow-wrap:anywhere;';
-
-  /**
-   * Makes a handout button fill its table cell.
-   *
-   * @param {string} buttonHtml Button HTML from handoutButton.
-   * @returns {string} HTML anchor.
-   */
-  function fillCell(buttonHtml) {
-    return buttonHtml.replace(BUTTON_INLINE, BUTTON_FILL);
-  }
-
-  /**
-   * Lays handout buttons out in equal columns, every button the size of its
-   * cell; a button left over on its own takes the whole row.
-   *
-   * @param {string[]} buttons Button HTML from handoutButton.
-   * @param {number} [columns=3] Buttons per row.
-   * @returns {string} HTML table.
-   */
-  function handoutButtonGrid(buttons, columns = 3) {
-    const width = Math.floor(100 / columns);
-    const rows = [];
-    for (let i = 0; i < buttons.length; i += columns) {
-      const row = buttons.slice(i, i + columns);
-      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
-      const cells = row.map(
-        (button) =>
-          `<td${span} style="width:${span ? 100 : width}%;padding:2px;height:1px;vertical-align:top">${fillCell(button)}</td>`
-      );
-      rows.push(`<tr>${cells.join('')}</tr>`);
-    }
-    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
-  }
-
-  /**
    * Builds a table.
    *
    * @param {string[]} headings Column headings (escaped).
@@ -13095,6 +13126,14 @@ const InspirationTrackerMod = (() => {
       : '';
   }
 
+  // Aligned buttons: the Command Deck's groups are grids of four equal columns
+  // (the handout body is about 460 px wide), and every language button in the
+  // Help handout has one width.
+  const DECK_COLUMNS = 4;
+  const HANDOUT_BODY_PX = 460;
+  const LOCALE_BUTTON_LAYOUT =
+    'display:block;width:6em;box-sizing:border-box;text-align:center;margin:0;white-space:nowrap;';
+
   /**
    * Builds a flag image for a locale. An image is used because Roll20 on Windows
    * shows emoji flags as letter pairs.
@@ -13122,9 +13161,8 @@ const InspirationTrackerMod = (() => {
   function buildLocaleButton(locale, current) {
     const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
     const command = `${COMMAND} set language ${locale.code}`;
-    return fillCell(
-      `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`
-    );
+    // One width for every code, so the buttons form a straight column.
+    return `<a href="${escapeHtml(command)}" style="${style}${LOCALE_BUTTON_LAYOUT}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
   }
 
   /**
@@ -13198,9 +13236,9 @@ const InspirationTrackerMod = (() => {
     const lang = getLocale(locale);
     const tr = (key, vars) => t(key, lang, vars);
     const btn = (key, args, dark = false) =>
-      handoutButton(tr('buttons.' + key), `${COMMAND} ${args}`.trim(), dark);
+      button(tr('buttons.' + key), `${COMMAND} ${args}`.trim(), { primary: !dark });
     const group = (titleKey, descKey, buttons) =>
-      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${handoutButtonGrid(buttons)}`;
+      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_BODY_PX)}`;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}
@@ -13464,11 +13502,21 @@ const InspirationTrackerMod = (() => {
   function showSettings(playerId) {
     const lang = getConfig().language;
     // Grouped under the headings the Help handout uses for the same subjects
-    const rows = SETTING_GROUPS.flatMap(([heading, keys]) => [
+    const groups = SETTING_GROUPS.map(([heading, keys]) => [
+      heading,
+      keys.map((key) => ({
+        label: t(`settings.${key}.label`, lang),
+        button: settingButton(key, lang),
+      })),
+    ]);
+    // One button height for the whole card, from its longest value.
+    const lines = buttonLines(
+      groups.flatMap(([, rows]) => rows.map((r) => r.button)),
+      VALUE_BUTTON_PX
+    );
+    const rows = groups.flatMap(([heading, groupRows]) => [
       buildSectionLabel(t(heading, lang)),
-      ...keys.map((key) =>
-        buildButtonRow(t(`settings.${key}.label`, lang), settingButton(key, lang))
-      ),
+      buildButtonRows(groupRows, { lines }),
     ]);
     whisper(playerId, t('titles.settings', lang), [
       ...rows,
@@ -13485,6 +13533,17 @@ const InspirationTrackerMod = (() => {
   }
 
   /**
+   * Names a pool's marker for its button.
+   *
+   * @param {object} pool Pool.
+   * @param {string} lang Locale code.
+   * @returns {string} Marker name, or None.
+   */
+  function markerLabel(pool, lang) {
+    return pool.marker ? markerName(pool.marker) : t('values.none', lang);
+  }
+
+  /**
    * Shows the points pools, with a button for each of their settings.
    *
    * @param {string|null} playerId Who asked.
@@ -13497,12 +13556,25 @@ const InspirationTrackerMod = (() => {
         t(activePool() ? 'pools.introPool' : 'pools.introFlag', lang, { name: defaultPool().name })
       ),
     ];
+    // One button height for the whole card, from its longest value.
+    const lines = buttonLines(
+      getPools().flatMap((pool) => [
+        buildButton(pool.name, ''),
+        buildButton(markerLabel(pool, lang), ''),
+      ]),
+      VALUE_BUTTON_PX
+    );
     for (const pool of getPools()) {
       const isDefault = pool === defaultPool();
       const set = (field, label, value) =>
-        buildButtonRow(
-          t(`pools.${field}`, lang),
-          buildButton(label, `${COMMAND} pool set ${pool.id} ${field} ${value}`)
+        buildButtonRows(
+          [
+            {
+              label: t(`pools.${field}`, lang),
+              button: buildButton(label, `${COMMAND} pool set ${pool.id} ${field} ${value}`),
+            },
+          ],
+          { lines }
         );
       body.push(
         buildSectionLabel(
@@ -13535,7 +13607,7 @@ const InspirationTrackerMod = (() => {
       body.push(
         set(
           'marker',
-          pool.marker ? markerName(pool.marker) : t('values.none', lang),
+          markerLabel(pool, lang),
           query(t('pools.marker', lang), [
             { label: t('values.none', lang), value: 'none' },
             ...listMarkers()

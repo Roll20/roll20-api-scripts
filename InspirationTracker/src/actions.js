@@ -5,6 +5,7 @@ import {
   broadcast,
   buildButton,
   buildButtonGrid,
+  buildInlineButton,
   buildSecondaryButton,
   whisperEach,
   whisperLine,
@@ -308,7 +309,9 @@ function announceSpend(character, playerId) {
  * @returns {void}
  */
 function whisperUndo(line, undoId, lang) {
-  const undo = buildSecondaryButton(t('buttons.undo', lang), `${COMMAND} undo ${undoId}`);
+  const undo = buildInlineButton(
+    buildSecondaryButton(t('buttons.undo', lang), `${COMMAND} undo ${undoId}`)
+  );
   whisperLine(null, `${escapeHtml(line)} ${undo}`);
 }
 
