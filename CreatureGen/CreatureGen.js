@@ -5,7 +5,7 @@
  * Name: CreatureGen
  * Script: CreatureGen.js
  * Version: 2.1.0
- * Built: 2026-12-09T05:21:12.909Z
+ * Built: 2026-12-09T16:40:30.698Z
  * ------------------------------------------------
  * Copyright (C) 2015 Ken L. (CreatureGen 1.0 to 1.32), with contributions by
  * Andy W., Shu Zong C., Carlos R. L. Rodrigues and Dan Power.
@@ -26,7 +26,7 @@ const CreatureGenMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'CreatureGen';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T05:21:12.909Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T16:40:30.698Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -314,18 +314,6 @@ const CreatureGenMod = (() => {
       return false;
     }
     return null;
-  }
-
-  /**
-   * Shortens text to a maximum length.
-   *
-   * @param {*} text Text.
-   * @param {number} max Maximum length.
-   * @returns {string} Text, cut with an ellipsis when too long.
-   */
-  function truncate(text, max) {
-    const s = toText(text);
-    return s.length > max ? `${s.slice(0, max - 1)}…` : s;
   }
 
   /**
@@ -12479,7 +12467,6 @@ const CreatureGenMod = (() => {
   const HANDOUT_STYLE = {
     outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
     header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
-    icon: 'width:40px;height:40px;display:block;margin:0 auto 6px auto;border:none;border-radius:6px;',
     h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
     subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
     h2: `${SECTION_BAND}margin:16px 0 6px 0;font-size:1.15em;`,
@@ -12526,8 +12513,8 @@ const CreatureGenMod = (() => {
   }
 
   /**
-   * Builds a handout's header band: the Mod's icon centred above the title,
-   * then the subtitle.
+   * Builds a handout's header band: the title, then the subtitle. The Mod's icon
+   * is the handout's journal avatar, which Roll20 already shows above the notes.
    *
    * @param {string} title Title text (escaped here).
    * @param {string} subtitle Subtitle text (escaped here).
@@ -12535,12 +12522,11 @@ const CreatureGenMod = (() => {
    */
   function handoutHeader(title, subtitle) {
     const s = HANDOUT_STYLE;
-    const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${s.icon}">` : '';
-    return `<div style="${s.header}">${icon}<h1 style="${s.h1}">${escapeHtml(title)}</h1><p style="${s.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+    return `<div style="${s.header}"><h1 style="${s.h1}">${escapeHtml(title)}</h1><p style="${s.subtitle}">${escapeHtml(subtitle)}</p></div>`;
   }
 
   /**
-   * Builds a whole handout: the header band with the Mod's icon, name and a subtitle,
+   * Builds a whole handout: the header band with the Mod's name and a subtitle,
    * the body, and a footer.
    *
    * @param {string} lang Locale code (for right-to-left languages).
@@ -12588,33 +12574,6 @@ const CreatureGenMod = (() => {
   // The Mod's icon at the left of every card header (house style).
   const CHAT_ICON_STYLE =
     'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
-
-  // How a button sits in a line of text, and how it fills a cell of a button grid.
-  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
-
-  const BUTTON_STYLE = [
-    `background:${COLOR_BUTTON_BG}`,
-    `color:${COLOR_BUTTON_TEXT}`,
-    // Same width of border as the secondary button, so both are the same height.
-    `border:1px solid ${COLOR_BUTTON_BG}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    BUTTON_INLINE_LAYOUT,
-  ].join(';');
-
-  const BUTTON_SECONDARY_STYLE = [
-    `background:${COLOR_BUTTON_ALT_BG}`,
-    `color:${COLOR_TEXT}`,
-    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    BUTTON_INLINE_LAYOUT,
-  ].join(';');
 
   // Small print under an item or at the foot of a card.
   const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
@@ -12700,56 +12659,153 @@ const CreatureGenMod = (() => {
     ].join('');
   }
 
+  // Aligned buttons (house rule, 2026-12-09, Blood and Honor's method): every
+  // button in a grid or a column of rows has the same width and height and
+  // lines up with its neighbours. The button is drawn by its table cell, so all
+  // cells of a row share one height; widths are fixed, so labels wrap instead
+  // of widening a button; and the height is set from the longest label, so a
+  // wrapped label does not leave the other buttons shorter.
+
+  // Usable width of a chat card's body, and a character's width at the
+  // buttons' font size, used to guess how many lines a label needs.
+  const CHAT_BODY_PX = 250;
+  const CHAR_PX = 6.5;
+  const BUTTON_LINE_EM = 1.35;
+  const BUTTON_CELL_PAD_EM = 0.45;
+
+  // The width of the button column in rows of a label and a button.
+  const VALUE_BUTTON_PX = 120;
+
+  // Rows and grids use the same spacing, so their buttons share a right-hand edge.
+  const BUTTON_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0;border:none';
+
   /**
-   * Builds a primary action button.
+   * Describes a button for buildButtonGrid and buildButtonRows.
    *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {string} HTML anchor.
+   * @param {string} label Button label (escaped when drawn).
+   * @param {string} command Chat command or link the button runs.
+   * @param {{primary?: boolean, prefixHtml?: string}} [options] Main colour, and trusted HTML before the label (a flag).
+   * @returns {{label: string, command: string, primary: boolean, prefixHtml: string}} Button.
    */
-  function buildButton(label, command) {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
+  function button(label, command, options = {}) {
+    return {
+      label: String(label),
+      command,
+      primary: Boolean(options.primary),
+      prefixHtml: options.prefixHtml || '',
+    };
   }
 
   /**
-   * Builds a secondary action button.
+   * Guesses how many lines the longest label needs in a button of a given width.
    *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @param {string} [prefixHtml=''] Trusted HTML shown before the label, such as a flag.
-   * @returns {string} HTML anchor.
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} widthPx Button width in pixels.
+   * @returns {number} Lines, at least 1.
    */
-  function buildSecondaryButton(label, command, prefixHtml = '') {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
+  function buttonLines(buttons, widthPx) {
+    const perLine = Math.max(3, Math.floor((widthPx - 10) / CHAR_PX));
+    const lengths = buttons.filter(Boolean).map((b) => b.label.length + (b.prefixHtml ? 2 : 0));
+    return Math.max(1, ...lengths.map((n) => Math.ceil(n / perLine)));
   }
 
   /**
-   * Lays buttons out in equal columns, each button filling its cell, so a set
-   * of buttons lines up instead of wrapping wherever the labels happen to end.
-   * A button left over on the last row takes the whole row.
+   * Draws one button as a table cell. The link is transparent and has no
+   * border, so Roll20's own style for command links never shows.
    *
-   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
+   * @param {object} b Button from button().
+   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
+   * @returns {string} HTML table cell.
+   */
+  function buttonCell(b, { lines, width = '', colspan = 1 }) {
+    const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
+    const cell = [
+      `background:${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BG}`,
+      `border:1px solid ${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BORDER}`,
+      'border-radius:3px',
+      'padding:0',
+      'text-align:center',
+      'vertical-align:middle',
+      `height:${height}em`,
+      width ? `width:${width}` : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    const anchor = [
+      `color:${b.primary ? COLOR_BUTTON_TEXT : COLOR_TEXT}`,
+      'background:transparent',
+      'border:none',
+      'display:block',
+      'padding:1px 4px',
+      'text-decoration:none',
+      'font-size:0.9em',
+      b.primary ? 'font-weight:bold' : '',
+      `line-height:${BUTTON_LINE_EM}`,
+      'white-space:normal',
+      'overflow-wrap:anywhere',
+    ]
+      .filter(Boolean)
+      .join(';');
+    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
+    return `<td${span} style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${b.prefixHtml}${escapeHtml(b.label)}</a></td>`;
+  }
+
+  /**
+   * Lays buttons out in equal columns, every button the same size. A single
+   * button left over on the last row takes the whole row; other short rows
+   * keep the column widths.
+   *
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
    * @param {number} [columns=2] Buttons per row.
+   * @param {number} [widthPx=CHAT_BODY_PX] Width the grid has, to work out the height.
    * @returns {string} HTML table, or an empty string when there are no buttons.
    */
-  function buildButtonGrid(buttons, columns = 2) {
+  function buildButtonGrid(buttons, columns = 2, widthPx = CHAT_BODY_PX) {
     const list = buttons.filter(Boolean);
     if (list.length === 0) {
       return '';
     }
-    const width = Math.floor(100 / columns);
+    const lines = buttonLines(list, widthPx / columns);
+    const width = `${(100 / columns).toFixed(2)}%`;
     const rows = [];
     for (let i = 0; i < list.length; i += columns) {
       const row = list.slice(i, i + columns);
-      const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
-      const cellWidth = span ? 100 : width;
-      const cells = row.map(
-        (button) =>
-          `<td${span} style="width:${cellWidth}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
-      );
+      if (row.length === 1 && columns > 1) {
+        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
+        continue;
+      }
+      const cells = row.map((b) => buttonCell(b, { lines, width }));
+      while (cells.length < columns) {
+        cells.push(`<td style="width:${width}"></td>`);
+      }
       rows.push(`<tr>${cells.join('')}</tr>`);
     }
-    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+    return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds rows of a label with a button in a fixed-width column at the
+   * right-hand edge, so the buttons of every row form one straight column of
+   * one width and height.
+   *
+   * @param {Array<{label: string, button: object}>} rows Label text (escaped) and a button from button().
+   * @param {{lines?: number}} [layout] Height in lines (worked out from the labels when left out).
+   * @returns {string} HTML table.
+   */
+  function buildButtonRows(rows, layout = {}) {
+    const lines =
+      layout.lines ||
+      buttonLines(
+        rows.map((r) => r.button),
+        VALUE_BUTTON_PX
+      );
+    const layoutCell = { lines, width: VALUE_BUTTON_PX + 'px' };
+    const body = rows.map(
+      (row) =>
+        `<tr><td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px">${escapeHtml(row.label)}</td>${buttonCell(row.button, layoutCell)}</tr>`
+    );
+    return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
   }
 
   /**
@@ -12810,22 +12866,6 @@ const CreatureGenMod = (() => {
    */
   function buildDivider() {
     return `<hr style="${DIVIDER_STYLE}">`;
-  }
-
-  /**
-   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
-   *
-   * @param {string} label Label text (escaped).
-   * @param {string} valueHtml Value HTML.
-   * @returns {string} HTML string.
-   */
-  function buildRow(label, valueHtml) {
-    return [
-      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em">${escapeHtml(label)}</td>`,
-      `<td style="text-align:right;width:50%">${valueHtml}</td>`,
-      '</tr></table>',
-    ].join('');
   }
 
   // Rolling dice with Roll20, so results are Roll20's own (and the dice show
@@ -13244,10 +13284,10 @@ const CreatureGenMod = (() => {
    * @param {object} ctx Action context.
    * @param {string} label Label.
    * @param {string} what Action and its arguments.
-   * @returns {string} HTML.
+   * @returns {object} Button from button().
    */
   function actButton(ctx, label, what) {
-    return buildSecondaryButton(label, `${COMMAND} act ${ctx.character.id} ${what}`);
+    return button(label, `${COMMAND} act ${ctx.character.id} ${what}`);
   }
 
   /**
@@ -13597,14 +13637,23 @@ const CreatureGenMod = (() => {
         if (!creature[kind].length) {
           continue;
         }
-        body.push(buildSectionLabel(t(`cards.${kind}`, lang)));
-        creature[kind].forEach((option, i) =>
-          body.push(actButton(ctx, optionLabel(option), `atk ${kind} ${i}`))
+        body.push(
+          buildSectionLabel(t(`cards.${kind}`, lang)),
+          // One column: an attack's label is long
+          buildButtonGrid(
+            creature[kind].map((option, i) =>
+              actButton(ctx, optionLabel(option), `atk ${kind} ${i}`)
+            ),
+            1
+          )
         );
       }
       body.push(
         buildSectionLabel(t('cards.maneuvers', lang)),
-        actButton(ctx, `${t('cards.cmb', lang)} ${signed(creature.cmb.value ?? 0)}`, 'cmb'),
+        buildButtonGrid(
+          [actButton(ctx, `${t('cards.cmb', lang)} ${signed(creature.cmb.value ?? 0)}`, 'cmb')],
+          1
+        ),
         noteLine(
           `${t('cards.cmd', lang)} ${creature.cmd.value ?? '—'}${wrapIf(creature.cmd.riders)}`
         )
@@ -13639,28 +13688,32 @@ const CreatureGenMod = (() => {
     async skills(ctx) {
       const { creature, lang } = ctx;
       const site = getSettings().links;
-      const body = [];
-      creature.skills.forEach((skill, i) =>
-        body.push(actButton(ctx, `${skill.name} ${signed(skill.bonus)}`, `skill ${i}`))
-      );
+      const body = [
+        buildButtonGrid(
+          creature.skills.map((skill, i) =>
+            actButton(ctx, `${skill.name} ${signed(skill.bonus)}`, `skill ${i}`)
+          )
+        ),
+      ];
       if (!creature.skills.length) {
         body.push(noteLine(t('cards.noSkills', lang)));
       }
       if (creature.racialModifiers) {
         body.push(noteLine(`${t('cards.racialModifiers', lang)}: ${creature.racialModifiers}`));
       }
-      body.push(buildSectionLabel(t('cards.abilityChecks', lang)));
-      for (const a of ABILITIES$1) {
-        if (typeof creature.abilities[a] === 'number') {
-          body.push(
+      body.push(
+        buildSectionLabel(t('cards.abilityChecks', lang)),
+        buildButtonGrid(
+          ABILITIES$1.filter((a) => typeof creature.abilities[a] === 'number').map((a) =>
             actButton(
               ctx,
               `${t('cards.' + a, lang)} ${signed(abilityMod(creature.abilities[a]))}`,
               `check ${a}`
             )
-          );
-        }
-      }
+          ),
+          3
+        )
+      );
       if (creature.feats.length) {
         body.push(
           buildSectionLabel(t('cards.feats', lang)),
@@ -13732,12 +13785,12 @@ const CreatureGenMod = (() => {
         for (const line of block.extra) {
           body.push(noteLine(line));
         }
-        if (conc !== null) {
-          body.push(actButton(ctx, t('cards.concentration', lang), `conc ${b}`));
-        }
-        if (typeof block.cl === 'number') {
-          body.push(actButton(ctx, t('cards.clCheck', lang), `cl ${b}`));
-        }
+        body.push(
+          buildButtonGrid([
+            conc === null ? '' : actButton(ctx, t('cards.concentration', lang), `conc ${b}`),
+            typeof block.cl === 'number' ? actButton(ctx, t('cards.clCheck', lang), `cl ${b}`) : '',
+          ])
+        );
       });
       send(ctx, t('cards.spellsTitle', lang, { name: creature.name }), body);
     },
@@ -13799,9 +13852,13 @@ const CreatureGenMod = (() => {
         }
       }
       if (creature.specialAbilities.length) {
-        body.push(buildSectionLabel(t('cards.specialAbilities', lang)));
-        creature.specialAbilities.forEach((sa, i) =>
-          body.push(actButton(ctx, sa.name + wrapIf(sa.kind, ' (', ')'), `sa ${i}`))
+        body.push(
+          buildSectionLabel(t('cards.specialAbilities', lang)),
+          buildButtonGrid(
+            creature.specialAbilities.map((sa, i) =>
+              actButton(ctx, sa.name + wrapIf(sa.kind, ' (', ')'), `sa ${i}`)
+            )
+          )
         );
       }
       send(ctx, t('cards.specialsTitle', lang, { name: creature.name }), body);
@@ -13819,7 +13876,9 @@ const CreatureGenMod = (() => {
       const everyone = toText(show).toLowerCase() === 'show';
       const body = [`<div>${escapeHtml(sa.text)}</div>`];
       if (!everyone && isGm(ctx.playerId)) {
-        body.push(actButton(ctx, t('buttons.showPlayers', lang), `sa ${index} show`));
+        body.push(
+          buildButtonGrid([actButton(ctx, t('buttons.showPlayers', lang), `sa ${index} show`)])
+        );
       }
       send(ctx, sa.name + wrapIf(sa.kind, ' (', ')'), body, { everyone });
     },
@@ -17166,17 +17225,17 @@ treasure = other_items_treasure`;
     );
     body.push(
       buildDivider(),
-      `<div style="color:${colour};font-weight:bold;font-size:0.9em">${verdict}</div>`
+      `<div style="color:${colour};font-weight:bold;font-size:0.9em">${verdict}</div>`,
+      buildButtonGrid([
+        handout
+          ? button(
+              t('buttons.checkReport', lang),
+              `http://journal.roll20.net/handout/${handout.id}`
+            )
+          : '',
+        button(t('buttons.back', lang), `${COMMAND} menu`),
+      ])
     );
-    if (handout) {
-      body.push(
-        buildSecondaryButton(
-          t('buttons.checkReport', lang),
-          `http://journal.roll20.net/handout/${handout.id}`
-        )
-      );
-    }
-    body.push(buildSecondaryButton(t('buttons.back', lang), `${COMMAND} menu`));
     return body;
   }
 
@@ -17268,6 +17327,14 @@ treasure = other_items_treasure`;
     return `<a href="${escapeHtml(url)}" style="${STYLE.link}">${escapeHtml(label)}</a>`;
   }
 
+  // Aligned buttons: the Command Deck's groups are grids of three equal
+  // columns (the handout body is about 460 px wide), and every language button
+  // in the Help handout has one width.
+  const HANDOUT_BODY_PX = 460;
+  const DECK_COLUMNS = 3;
+  const LOCALE_BUTTON_LAYOUT =
+    'display:block;width:6em;box-sizing:border-box;text-align:center;margin:0;white-space:nowrap;';
+
   /**
    * Builds a language's switch button for the Help handout's Languages table:
    * its flag and code, highlighted for the language in use.
@@ -17279,7 +17346,8 @@ treasure = other_items_treasure`;
   function buildLocaleButton(locale, current) {
     const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
     const command = `${COMMAND} config language ${locale.code}`;
-    return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+    // One width for every code, so the buttons form a straight column.
+    return `<a href="${escapeHtml(command)}" style="${style}${LOCALE_BUTTON_LAYOUT}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
   }
 
   /**
@@ -17398,10 +17466,10 @@ skip npc_dr</pre>
     const lang = getLocale(locale);
     const tr = (key, vars) => t(key, lang, vars);
     const btnRaw = (key, command, dark = false) =>
-      `<a href="${escapeHtml(command)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr('buttons.' + key))}</a>`;
+      button(tr('buttons.' + key), command, { primary: !dark });
     const btn = (key, cmd, dark = false) => btnRaw(key, (COMMAND + ' ' + cmd).trim(), dark);
     const group = (titleKey, descKey, buttons) =>
-      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+      `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_BODY_PX)}`;
     const q = (key) => `?{${tr(key).replaceAll(/[|,{}]/g, ' ')}}`;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
@@ -17580,24 +17648,27 @@ skip npc_dr</pre>
     whisper(playerId, t('titles.menu', lang), [
       noteLine(t('menu.intro', lang)),
       buildSectionLabel(t('deck.importTitle', lang)),
-      buildButton(t('buttons.importSelected', lang), COMMAND),
-      buildSecondaryButton(
-        t('buttons.importNamed', lang),
-        `${COMMAND} --name ?{${queryText(t('prompts.name', lang))}}`
-      ),
-      buildSecondaryButton(
-        t('buttons.importHandout', lang),
-        `${COMMAND} --from-handout ${handoutQuery}`
-      ),
+      buildButtonGrid([
+        button(t('buttons.importSelected', lang), COMMAND, { primary: true }),
+        button(
+          t('buttons.importNamed', lang),
+          `${COMMAND} --name ?{${queryText(t('prompts.name', lang))}}`
+        ),
+        button(t('buttons.importHandout', lang), `${COMMAND} --from-handout ${handoutQuery}`),
+      ]),
       buildSectionLabel(t('deck.updateTitle', lang)),
-      buildSecondaryButton(t('buttons.update', lang), `${COMMAND} --update`),
+      buildButtonGrid([button(t('buttons.update', lang), `${COMMAND} --update`)]),
       buildSectionLabel(t('deck.templatesTitle', lang)),
-      buildSecondaryButton(t('buttons.copyTemplate', lang), templateCommand(lang)),
-      buildSecondaryButton(t('buttons.check', lang), `${COMMAND} check`),
+      buildButtonGrid([
+        button(t('buttons.copyTemplate', lang), templateCommand(lang)),
+        button(t('buttons.check', lang), `${COMMAND} check`),
+      ]),
       buildSectionLabel(t('menu.settingsTitle', lang)),
-      buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} config`),
-      buildSecondaryButton(t('buttons.help', lang), `${COMMAND} help`),
-      help ? buildSecondaryButton(t('buttons.helpHandout', lang), help) : '',
+      buildButtonGrid([
+        button(t('buttons.settings', lang), `${COMMAND} config`),
+        button(t('buttons.help', lang), `${COMMAND} help`),
+        help ? button(t('buttons.helpHandout', lang), help) : '',
+      ]),
       buildDivider(),
       noteLine(t('menu.version', lang, { version: SCRIPT_VERSION })),
     ]);
@@ -17612,22 +17683,24 @@ skip npc_dr</pre>
   function showSettings(playerId) {
     const lang = getLang();
     const s = getSettings();
-    const parts = [];
-    for (const [section, keys] of SETTING_SECTIONS) {
-      parts.push(buildSectionLabel(t(`sections.${section}`, lang)));
-      for (const key of keys) {
-        parts.push(
-          buildRow(
-            t(`settings.${key}`, lang),
-            buildSecondaryButton(
-              truncate(describeValue(key, s[key], lang), 26),
-              settingCommand(key, s[key], lang)
-            )
-          )
-        );
-      }
-    }
-    parts.push(buildDivider(), buildButton(t('buttons.back', lang), `${COMMAND} menu`));
+    const valueButton = (key) =>
+      button(describeValue(key, s[key], lang), settingCommand(key, s[key], lang));
+    // One height for every value button in the card, so they form one column
+    const lines = buttonLines(
+      SETTING_SECTIONS.flatMap(([, keys]) => keys.map(valueButton)),
+      VALUE_BUTTON_PX
+    );
+    const parts = SETTING_SECTIONS.flatMap(([section, keys]) => [
+      buildSectionLabel(t(`sections.${section}`, lang)),
+      buildButtonRows(
+        keys.map((key) => ({ label: t(`settings.${key}`, lang), button: valueButton(key) })),
+        { lines }
+      ),
+    ]);
+    parts.push(
+      buildDivider(),
+      buildButtonGrid([button(t('buttons.back', lang), `${COMMAND} menu`, { primary: true })])
+    );
     whisper(playerId, t('titles.settings', lang), parts);
   }
 
@@ -17648,11 +17721,13 @@ skip npc_dr</pre>
         noteLine(t(`help.${key}`, lang))
       );
     }
-    parts.push(buildDivider());
-    if (help) {
-      parts.push(buildSecondaryButton(t('buttons.helpHandout', lang), help));
-    }
-    parts.push(buildButton(t('buttons.back', lang), `${COMMAND} menu`));
+    parts.push(
+      buildDivider(),
+      buildButtonGrid([
+        help ? button(t('buttons.helpHandout', lang), help) : '',
+        button(t('buttons.back', lang), `${COMMAND} menu`, { primary: true }),
+      ])
+    );
     whisper(playerId, t('titles.help', lang), parts);
   }
 
@@ -17953,13 +18028,13 @@ skip npc_dr</pre>
    * handout is missing.
    *
    * @param {string} lang Locale.
-   * @returns {string} HTML anchor.
+   * @returns {object} Button from button().
    */
   function helpButton(lang) {
     const link = helpHandoutLink();
     return link
-      ? buildSecondaryButton(t('buttons.helpHandout', lang), link)
-      : buildSecondaryButton(t('buttons.help', lang), `${COMMAND} help`);
+      ? button(t('buttons.helpHandout', lang), link)
+      : button(t('buttons.help', lang), `${COMMAND} help`);
   }
 
   /**
@@ -17972,13 +18047,10 @@ skip npc_dr</pre>
     return [
       `<div style="font-weight:bold">${escapeHtml(t('ready.body', lang, { version: SCRIPT_VERSION }))}</div>`,
       buildButtonGrid([
-        buildButton(t('buttons.menu', lang), `${COMMAND} menu`),
+        button(t('buttons.menu', lang), `${COMMAND} menu`, { primary: true }),
         helpButton(lang),
-        buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} config`),
-        buildSecondaryButton(
-          t('buttons.hideReady', lang),
-          `${COMMAND} config showReadyMessage off`
-        ),
+        button(t('buttons.settings', lang), `${COMMAND} config`),
+        button(t('buttons.hideReady', lang), `${COMMAND} config showReadyMessage off`),
       ]),
     ];
   }
@@ -17997,10 +18069,10 @@ skip npc_dr</pre>
       `<div>${escapeHtml(t('messages.readyHint', lang, { command: COMMAND }))}</div>`,
       legacy ? `<div>${escapeHtml(t('messages.legacyState', lang))}</div>` : '',
       buildButtonGrid([
-        buildButton(t('buttons.menu', lang), `${COMMAND} menu`),
-        buildButton(t('buttons.importSelected', lang), COMMAND),
+        button(t('buttons.menu', lang), `${COMMAND} menu`, { primary: true }),
+        button(t('buttons.importSelected', lang), COMMAND, { primary: true }),
         helpButton(lang),
-        buildSecondaryButton(t('buttons.settings', lang), `${COMMAND} config`),
+        button(t('buttons.settings', lang), `${COMMAND} config`),
       ]),
       buildNote(t('ready.hint', lang, { setting: t('settings.showReadyMessage', lang) })),
     ];
