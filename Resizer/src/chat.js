@@ -20,6 +20,7 @@ import {
   HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
+import { alignedGrid, alignedRows, unifyButtonHeights } from './buttons.js';
 import { escapeHtml } from './utils.js';
 
 const CHAT_CARD_STYLE = [
@@ -67,9 +68,8 @@ const LINE_STYLE = [
   'font-size:0.92em',
 ].join(';');
 
-// How a button sits in a line of text, and how it fills a cell of a button grid.
+// How a button sits in a line of text (grids and rows re-lay it out; see buttons.js).
 const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
 
 const BUTTON_STYLE = [
   `background:${COLOR_BUTTON_BG}`,
@@ -222,7 +222,7 @@ export function buildCard(title, body) {
   return [
     `<div style="${CHAT_CARD_STYLE}">`,
     `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
-    `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
+    `<div style="${CHAT_CONTENT_STYLE}">${unifyButtonHeights(body)}</div>`,
     '</div>',
   ].join('');
 }
@@ -264,34 +264,31 @@ export function buildSecondaryButton(label, command, prefixHtml = '') {
 }
 
 /**
- * Lays buttons out in equal columns, each button filling its cell, so a set
- * of buttons lines up instead of wrapping wherever the labels happen to end.
- * A button left over on the last row takes the whole row.
+ * Lays buttons out in equal columns, all the same width and height; a button
+ * left over on the last row takes the whole row.
  *
  * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
  * @param {number} [columns=2] Buttons per row.
  * @returns {string} HTML table, or an empty string when there are no buttons.
  */
 export function buildButtonGrid(buttons, columns = 2) {
-  const list = buttons.filter(Boolean);
-  if (list.length === 0) {
-    return '';
-  }
-  const width = Math.floor(100 / columns);
-  const rows = [];
-  for (let i = 0; i < list.length; i += columns) {
-    const row = list.slice(i, i + columns);
-    const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
-    rows.push(
-      `<tr>${row
-        .map(
-          (button) =>
-            `<td${span} style="width:${span ? 100 : width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
-        )
-        .join('')}</tr>`
-    );
-  }
-  return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  // A chat card fits about 32 characters of button text across.
+  return alignedGrid(buttons, { columns, charsPerLine: Math.floor(32 / columns) });
+}
+
+/**
+ * Builds label/button rows (settings, page picker): every button has one
+ * width, one right edge and one height; long values wrap inside the button.
+ *
+ * @param {Array<[string, string]>} rows Label text (escaped here) and button HTML.
+ * @returns {string} HTML table.
+ */
+export function buildButtonRows(rows) {
+  return alignedRows(rows, {
+    buttonWidth: '110px',
+    charsPerLine: 14,
+    labelStyle: `color:${COLOR_MUTED};font-size:0.9em`,
+  });
 }
 
 /**

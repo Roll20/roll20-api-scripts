@@ -4,9 +4,10 @@
 
 import {
   buildButton,
+  buildButtonGrid,
+  buildButtonRows,
   buildDivider,
   buildLocaleFlag,
-  buildRow,
   buildSecondaryButton,
   buildSectionLabel,
   whisper,
@@ -153,7 +154,7 @@ export function showMainMenu(playerId, selected = []) {
     Object.keys(CREATURE_SIZES).map((s) => [tr(`sizes.${s}`), s])
   );
   parts.push(
-    `<div>${[
+    buildButtonGrid([
       buildButton(
         tr('buttons.resize'),
         `${cmd} size ${textQuery(q('width'), 70)} ${textQuery(q('height'), 70)} ${units} --menu`
@@ -175,10 +176,10 @@ export function showMainMenu(playerId, selected = []) {
         ])} --menu`
       ),
       buildSecondaryButton(tr('buttons.sizes'), `${cmd} --menu`),
-    ].join('')}</div>`,
+    ]),
     buildSectionLabel(tr('menu.map')),
     `<div style="font-size:0.85em">${escapeHtml(tr('menu.mapHint'))}</div>`,
-    `<div>${[
+    buildButtonGrid([
       buildButton(
         tr('buttons.calibrate'),
         `${cmd} calibrate ${textQuery(q('across'), 1)} ${textQuery(q('downCount'), 1)}`
@@ -191,7 +192,7 @@ export function showMainMenu(playerId, selected = []) {
         tr('buttons.calibratePx'),
         `${cmd} calibrate --cell ${textQuery(q('squarePx'), 100)}`
       ),
-    ].join('')}</div>`,
+    ]),
     buildSectionLabel(tr('menu.page'))
   );
   if (page) {
@@ -205,7 +206,7 @@ export function showMainMenu(playerId, selected = []) {
     [q('unitPx'), 'px'],
   ]);
   parts.push(
-    `<div>${[
+    buildButtonGrid([
       buildButton(
         tr('buttons.zoom'),
         `${cmd} zoom ${textQuery(q('factor'), 2)} ${choiceQuery(q('tokens'), [
@@ -218,22 +219,34 @@ export function showMainMenu(playerId, selected = []) {
         `${cmd} page ${textQuery(q('width'), 30)} ${textQuery(q('height'), 20)} ${pageUnits} --menu`
       ),
       buildSecondaryButton(tr('buttons.pages'), `${cmd} pages`),
-    ].join('')}</div>`,
+    ]),
     buildDivider()
   );
   const last = listHistory()[0];
-  parts.push(
-    `<div>${[
-      last
-        ? buildButton(
+  // Undo names the change, so it gets a whole row of its own and the other
+  // three stay one line high.
+  if (last) {
+    parts.push(
+      buildButtonGrid(
+        [
+          buildButton(
             tr('buttons.undoWhat', { what: describeEntry(last, lang) }),
             `${cmd} undo --menu`
-          )
-        : '',
-      buildSecondaryButton(tr('buttons.history'), `${cmd} history`),
-      buildSecondaryButton(tr('buttons.settings'), `${cmd} settings`),
-      buildSecondaryButton(tr('buttons.help'), `${cmd} help`),
-    ].join('')}</div>`
+          ),
+        ],
+        1
+      )
+    );
+  }
+  parts.push(
+    buildButtonGrid(
+      [
+        buildSecondaryButton(tr('buttons.history'), `${cmd} history`),
+        buildSecondaryButton(tr('buttons.settings'), `${cmd} settings`),
+        buildSecondaryButton(tr('buttons.help'), `${cmd} help`),
+      ],
+      3
+    )
   );
   whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, parts);
 }
@@ -279,13 +292,13 @@ export function showHistory(playerId) {
   }
   parts.push(
     buildDivider(),
-    `<div>${[
+    buildButtonGrid([
       entries.length > 0 ? buildButton(t('buttons.undo', lang), `${cmd} undo --history`) : '',
       entries.length > 0
         ? buildSecondaryButton(t('buttons.clearHistory', lang), `${cmd} history clear`)
         : '',
       buildSecondaryButton(t('buttons.menu', lang), `${cmd}`),
-    ].join('')}</div>`
+    ])
   );
   whisper(playerId, t('titles.history', lang), parts);
 }
@@ -301,17 +314,16 @@ export function showPagePicker(playerId) {
   const cmd = getCommand();
   const picked = new Set(getState().picked);
   const pages = allPages();
-  const parts = [`<div style="font-size:0.85em">${escapeHtml(t('menu.pickerHint', lang))}</div>`];
-  for (const page of pages.slice(0, MAX_PICKER_PAGES)) {
+  const rows = pages.slice(0, MAX_PICKER_PAGES).map((page) => {
     const on = picked.has(page.id);
     const label = `${on ? '☑' : '☐'} ${page.get('name') || page.id}`;
-    parts.push(
-      buildRow(
-        describePage(page, lang, true),
-        (on ? buildButton : buildSecondaryButton)(label, `${cmd} pick ${page.id} --picker`)
-      )
-    );
-  }
+    const make = on ? buildButton : buildSecondaryButton;
+    return [describePage(page, lang, true), make(label, `${cmd} pick ${page.id} --picker`)];
+  });
+  const parts = [
+    `<div style="font-size:0.85em">${escapeHtml(t('menu.pickerHint', lang))}</div>`,
+    buildButtonRows(rows),
+  ];
   if (pages.length > MAX_PICKER_PAGES) {
     parts.push(
       `<div>${escapeHtml(t('menu.andMore', lang, { count: pages.length - MAX_PICKER_PAGES }))}</div>`
@@ -319,7 +331,7 @@ export function showPagePicker(playerId) {
   }
   parts.push(
     buildDivider(),
-    `<div>${[
+    buildButtonGrid([
       buildButton(
         t('buttons.zoomPicked', lang, { count: picked.size }),
         `${cmd} zoom ${textQuery(t('queries.factor', lang), 2)} --pages picked --picker`
@@ -327,7 +339,7 @@ export function showPagePicker(playerId) {
       buildSecondaryButton(t('buttons.pickAll', lang), `${cmd} pick all --picker`),
       buildSecondaryButton(t('buttons.pickNone', lang), `${cmd} pick none --picker`),
       buildSecondaryButton(t('buttons.menu', lang), `${cmd}`),
-    ].join('')}</div>`
+    ])
   );
   whisper(playerId, t('titles.pages', lang), parts);
 }
@@ -352,31 +364,33 @@ export function showSettings(playerId) {
     LOCALE_DEFINITIONS.map((d) => [d.nativeName || d.name, d.code])
   );
   const parts = [
-    buildRow(
-      tr('settings.language'),
-      buildSecondaryButton(
-        locale?.nativeName || locale?.name || lang,
-        `${cmd} set language ${langQuery} --settings`,
-        buildLocaleFlag(locale)
-      )
-    ),
-    buildRow(
-      tr('settings.command'),
-      buildSecondaryButton(
-        `!${s.command}`,
-        `${cmd} set command ${textQuery(tr('queries.command'), s.command)} --settings`
-      )
-    ),
-    buildRow(tr('settings.keepTokenSize'), toggle('keepTokenSize')),
-    buildRow(tr('settings.scaleStrokes'), toggle('scaleStrokes')),
-    buildRow(tr('settings.deleteCalibrationBox'), toggle('deleteCalibrationBox')),
-    buildRow(tr('settings.showReadyMessage'), toggle('showReadyMessage')),
+    buildButtonRows([
+      [
+        tr('settings.language'),
+        buildSecondaryButton(
+          locale?.nativeName || locale?.name || lang,
+          `${cmd} set language ${langQuery} --settings`,
+          buildLocaleFlag(locale)
+        ),
+      ],
+      [
+        tr('settings.command'),
+        buildSecondaryButton(
+          `!${s.command}`,
+          `${cmd} set command ${textQuery(tr('queries.command'), s.command)} --settings`
+        ),
+      ],
+      [tr('settings.keepTokenSize'), toggle('keepTokenSize')],
+      [tr('settings.scaleStrokes'), toggle('scaleStrokes')],
+      [tr('settings.deleteCalibrationBox'), toggle('deleteCalibrationBox')],
+      [tr('settings.showReadyMessage'), toggle('showReadyMessage')],
+    ]),
     buildDivider(),
-    `<div>${[
+    buildButtonGrid([
       buildSecondaryButton(tr('buttons.resetSettings'), `${cmd} reset --settings`),
       buildSecondaryButton(tr('buttons.rebuild'), `${cmd} journal rebuild`),
       buildSecondaryButton(tr('buttons.menu'), `${cmd}`),
-    ].join('')}</div>`,
+    ]),
   ];
   whisper(playerId, tr('titles.settings', lang), parts);
 }

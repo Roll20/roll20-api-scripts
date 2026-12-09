@@ -2,6 +2,7 @@
 // every start and when the language changes, so they always match the
 // installed version.
 
+import { alignedGrid, unifyButtonHeights } from './buttons.js';
 import { buildLocaleFlag } from './chat.js';
 import {
   AUTHOR_LINKS,
@@ -76,7 +77,9 @@ export function handoutHeader(title, subtitle) {
 export function buildLocaleButton(locale, current) {
   const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
   const command = `${getCommand()} set language ${locale.code}`;
-  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  // One fixed width for every code, so the buttons form a straight column.
+  const size = 'display:block;width:7em;box-sizing:border-box;margin:0;text-align:center;';
+  return `<a href="${escapeHtml(command)}" style="${style}${size}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
 }
 
 /**
@@ -251,7 +254,7 @@ export function buildDeckHtml(locale) {
     return `<a href="${href}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(label)}</a>`;
   };
   const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${alignedGrid(buttons, { columns: 3, charsPerLine: 24 })}`;
   const sizeButtons = Object.keys(CREATURE_SIZES)
     .filter((s) => s !== 'small')
     .map((s) => btn(tr('sizes.' + s), 'size ' + s, true));
@@ -313,7 +316,7 @@ function upsertHandout(name, html) {
   if (!String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
     handout.set('avatar', HANDOUT_ICON);
   }
-  handout.set('notes', html);
+  handout.set('notes', unifyButtonHeights(html));
   for (const dup of duplicates) {
     dup.remove();
   }
