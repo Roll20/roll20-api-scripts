@@ -221,6 +221,7 @@ test('every chat message and handout sets its own background and text colour (li
   ];
   let buttons = 0;
   for (const text of html) {
+    assert.doesNotMatch(text, /\[object Object\]/);
     for (const m of text.matchAll(
       /(<td(?: colspan="\d+")? style="[^"]*">)?<a href="![^"]*" style="([^"]*)"/g
     )) {
@@ -249,8 +250,14 @@ test('saved encounters line up their Load and Delete buttons in fixed-width colu
   api.command('!ced encounter save a');
   api.command('!ced encounter save a-much-longer-encounter-name');
   api.command('!ced encounter list');
-  const cells = [...api.lastChat().matchAll(/<td style="[^"]*height:[\d.]+em;width:(\d+px)"/g)].map(
+  const chat = api.lastChat();
+  const cells = [...chat.matchAll(/<td style="[^"]*border:none;[^"]*width:(\d+px)"><table/g)].map(
     (m) => m[1]
   );
   assert.deepEqual(cells, ['64px', '64px', '64px', '64px']);
+  // Each button is a one-cell table of a set height, so a taller row does not stretch it.
+  assert.equal(
+    chat.match(/<table style="[^"]*border-spacing:0[^"]*"><tr><td style="background:/g).length,
+    4
+  );
 });
