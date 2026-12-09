@@ -68,7 +68,7 @@ const STYLE = {
 function table(headings, rows) {
   const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
   const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
-  const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
+  const body = rows.map((cells) => `<tr>${cells.map((c, i) => cell(c, i)).join('')}</tr>`).join('');
   return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 

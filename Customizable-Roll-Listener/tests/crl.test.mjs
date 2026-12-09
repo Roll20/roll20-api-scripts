@@ -251,6 +251,14 @@ test('a listener that skips API commands tells the GM once when one would match'
   assertNoRawKeys(game);
 });
 
+test('CRL commands never prompt the API command hint', () => {
+  const game = start();
+  game.command('!crl new Helper --text help --commands /em helped');
+  game.clearChat();
+  game.command('!crl help');
+  assert.ok(!game.chat.some((c) => /skips API commands/.test(c.text)));
+});
+
 test('listeners survive a game copy (state lost, ability kept)', () => {
   const first = start();
   first.command('!crl new Crit --results crit --commands /em Crit!');

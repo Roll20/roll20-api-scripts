@@ -335,7 +335,7 @@ function hintApiCommands(id, listener, message) {
     message.type !== 'api' ||
     listener.types.length > 0 ||
     apiHinted.has(id) ||
-    /^!crl/i.test(message.text) ||
+    /^!crl\b/i.test(message.text) ||
     !matchListener({ ...listener, types: ['api'] }, message).ok
   ) {
     return;
