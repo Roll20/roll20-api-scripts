@@ -5,7 +5,7 @@
  * Name: GMEyesOnly
  * Script: GMEyesOnly.js
  * Version: 1.1.0
- * Built: 2026-12-09T03:44:38.429Z
+ * Built: 2026-12-09T04:11:09.359Z
  */
 const GMEyesOnlyMod = (() => {
   'use strict';
@@ -873,10 +873,13 @@ const GMEyesOnlyMod = (() => {
     const attr = findObjs({ _type: 'attribute', _characterid: charId, name: BEACON_STORE_ATTR })[0];
     const store = readStore(charId);
     if (attr && store) {
-      const copy = JSON.parse(JSON.stringify(store));
-      copy.hitpoints = isRecord(copy.hitpoints) ? copy.hitpoints : {};
-      const old = isRecord(copy.hitpoints.deathSaves) ? copy.hitpoints.deathSaves : {};
-      copy.hitpoints.deathSaves = { ...old, successes: s, failures: f, open: true };
+      // A new object along the changed path only; the rest is not changed.
+      const hitpoints = isRecord(store.hitpoints) ? store.hitpoints : {};
+      const old = isRecord(hitpoints.deathSaves) ? hitpoints.deathSaves : {};
+      const copy = {
+        ...store,
+        hitpoints: { ...hitpoints, deathSaves: { ...old, successes: s, failures: f, open: true } },
+      };
       attr.set('current', copy);
       return true;
     }
@@ -15733,7 +15736,7 @@ const GMEyesOnlyMod = (() => {
       record.margin === null || record.margin === undefined || record.death
         ? ''
         : ` (${signed(record.margin)})`;
-    const flag = record.flag ? ` · ${tr(`flags.${record.flag}`)}` : '';
+    const flag = record.flag ? ' · ' + tr('flags.' + record.flag) : '';
     return `${word}${margin}${flag}`;
   }
 
@@ -15838,11 +15841,14 @@ const GMEyesOnlyMod = (() => {
     ) {
       lines.push(buildNote(tr('card.notOnSheet')));
     }
-    lines.push(extraHtml);
-    lines.push(`<div style="text-align:center;margin-top:4px">${rollButtons(record)}</div>`);
+    lines.push(
+      extraHtml,
+      `<div style="text-align:center;margin-top:4px">${rollButtons(record)}</div>`
+    );
     if (!record.passive && getSupport().status === SUPPORT_UNKNOWN) {
+      const check = buildSecondaryButton(tr('buttons.check'), `${COMMAND} check`);
       lines.push(
-        `<div style="border-top:1px solid ${COLOR_BORDER};margin-top:5px;padding-top:3px;color:${COLOR_MUTED};font-size:0.85em">${rich('card.supportUnknown')} ${buildSecondaryButton(tr('buttons.check'), `${COMMAND} check`)}</div>`
+        `<div style="border-top:1px solid ${COLOR_BORDER};margin-top:5px;padding-top:3px;color:${COLOR_MUTED};font-size:0.85em">${rich('card.supportUnknown')} ${check}</div>`
       );
     }
     return lines.join('');
@@ -16115,6 +16121,89 @@ const GMEyesOnlyMod = (() => {
   const PF2_ORDER = ['critFailure', 'failure', 'success', 'critSuccess'];
 
   /**
+   * Returns the natural 20 / natural 1 flag.
+   *
+   * @param {number|null} natural First kept d20.
+   * @returns {string} nat20, nat1 or ''.
+   */
+  function naturalFlag(natural) {
+    if (natural === 20) {
+      return 'nat20';
+    }
+    return natural === 1 ? 'nat1' : '';
+  }
+
+  /**
+   * Returns the Pathfinder 2e degree: four steps ±10 from the DC, and a
+   * natural 20 or 1 moves it one step.
+   *
+   * @param {number} total Total.
+   * @param {number|null} natural First kept d20.
+   * @param {number} dc DC.
+   * @returns {string} Degree key.
+   */
+  function pf2Degree(total, natural, dc) {
+    let step = 1;
+    if (total >= dc + 10) {
+      step = 3;
+    } else if (total >= dc) {
+      step = 2;
+    } else if (total <= dc - 10) {
+      step = 0;
+    }
+    if (natural === 20) {
+      step = Math.min(3, step + 1);
+    } else if (natural === 1) {
+      step = Math.max(0, step - 1);
+    }
+    return PF2_ORDER[step];
+  }
+
+  /**
+   * Returns the D&D 5e death save degree and flag.
+   *
+   * @param {number} total Total.
+   * @param {number|null} natural First kept d20.
+   * @param {number|null} dc DC (10 when none).
+   * @returns {[string, string]} Degree key and flag.
+   */
+  function deathDegree(total, natural, dc) {
+    if (natural === 20) {
+      return ['revive', 'nat20'];
+    }
+    if (natural === 1) {
+      return ['twoFailures', 'nat1'];
+    }
+    return [total >= (dc ?? 10) ? 'success' : 'failure', ''];
+  }
+
+  /**
+   * Returns the degree and flag for a model, when there is a DC.
+   *
+   * @param {string} model Outcome model.
+   * @param {number} total Total.
+   * @param {number|null} natural First kept d20.
+   * @param {number} dc DC or target.
+   * @returns {[string, string]} Degree key and flag.
+   */
+  function degreeFor(model, total, natural, dc) {
+    const natFlag = naturalFlag(natural);
+    switch (model) {
+      case 'pf2':
+        return [pf2Degree(total, natural, dc), natFlag];
+      case 'flat':
+        return [(natural ?? total) >= dc ? 'success' : 'failure', ''];
+      case 'under':
+        return [total <= dc ? 'success' : 'failure', ''];
+      case 'd20':
+        return [total >= dc ? 'success' : 'failure', natFlag];
+      default:
+        // over
+        return [total >= dc ? 'success' : 'failure', ''];
+    }
+  }
+
+  /**
    * Judges a result.
    *
    * @param {string} model Outcome model.
@@ -16125,52 +16214,23 @@ const GMEyesOnlyMod = (() => {
    * @returns {{degree: string, pass: boolean|null, margin: number|null, flag: string, colour: string}} Degree key (see DEGREES), pass/fail, total minus DC, a natural 20/1 flag, and the colour to show it in.
    */
   function judge(model, { total, natural = null, dc = null }) {
-    const pack = (degree, flag = '') => ({
+    const hasDc = dc !== null && dc !== undefined;
+    let degree;
+    let flag;
+    if (model === 'death5e') {
+      [degree, flag] = deathDegree(total, natural, dc);
+    } else if (!hasDc || !Number.isFinite(dc)) {
+      [degree, flag] = ['none', naturalFlag(natural)];
+    } else {
+      [degree, flag] = degreeFor(model, total, natural, dc);
+    }
+    return {
       degree,
       pass: DEGREES[degree].pass,
-      margin: dc === null || dc === undefined ? null : total - dc,
+      margin: hasDc ? total - dc : null,
       flag,
       colour: DEGREES[degree].colour,
-    });
-    const natFlag = natural === 20 ? 'nat20' : natural === 1 ? 'nat1' : '';
-    if (model === 'death5e') {
-      if (natural === 20) {
-        return pack('revive', 'nat20');
-      }
-      if (natural === 1) {
-        return pack('twoFailures', 'nat1');
-      }
-      return pack(total >= (dc ?? 10) ? 'success' : 'failure');
-    }
-    if (dc === null || dc === undefined || !Number.isFinite(dc)) {
-      return pack('none', natFlag);
-    }
-    if (model === 'pf2') {
-      let step;
-      if (total >= dc + 10) {
-        step = 3;
-      } else if (total >= dc) {
-        step = 2;
-      } else if (total <= dc - 10) {
-        step = 0;
-      } else {
-        step = 1;
-      }
-      if (natural === 20) {
-        step = Math.min(3, step + 1);
-      } else if (natural === 1) {
-        step = Math.max(0, step - 1);
-      }
-      return pack(PF2_ORDER[step], natFlag);
-    }
-    if (model === 'flat') {
-      return pack((natural ?? total) >= dc ? 'success' : 'failure');
-    }
-    if (model === 'under') {
-      return pack(total <= dc ? 'success' : 'failure');
-    }
-    // d20 and over.
-    return pack(total >= dc ? 'success' : 'failure', model === 'd20' ? natFlag : '');
+    };
   }
 
   /**
@@ -16282,9 +16342,17 @@ const GMEyesOnlyMod = (() => {
    * @returns {void}
    */
   function promptDeathSave(token, name) {
+    const secret = buildButton(
+      tr('buttons.deathSave'),
+      `${COMMAND} roll other death --ids ${token.id}`
+    );
+    const superSecret = buildButton(
+      tr('buttons.deathSaveSuper'),
+      `${COMMAND} roll other death --ssr --ids ${token.id}`
+    );
     whisper(null, tr('titles.deathSave'), [
       `<div>${rich('death.prompt', { name })}</div>`,
-      `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.deathSave'), `${COMMAND} roll other death --ids ${token.id}`)}${buildButton(tr('buttons.deathSaveSuper'), `${COMMAND} roll other death --ssr --ids ${token.id}`)}</div>`,
+      `<div style="text-align:center;margin-top:4px">${secret}${superSecret}</div>`,
     ]);
   }
 
@@ -16355,25 +16423,39 @@ const GMEyesOnlyMod = (() => {
     if (!text || text.length > 80) {
       return null;
     }
-    const terms = text.split(/(?=[+-])/);
-    let hasDice = false;
-    for (const term of terms) {
-      const body = term.replace(/^[+-]/, '');
-      const dice = /^(\d{0,3})d(\d{1,4}|f)(k[hl]\d{1,3}|d[hl]\d{1,3})?$/.exec(body);
-      if (dice) {
-        const count = dice[1] === '' ? 1 : Number(dice[1]);
-        const sides = dice[2] === 'f' ? 3 : Number(dice[2]);
-        if (count < 1 || count > MAX_DICE || sides < 2 || sides > MAX_SIDES) {
-          return null;
-        }
-        hasDice = true;
-        continue;
-      }
-      if (!/^\d{1,4}$/.test(body) || Number(body) > MAX_MODIFIER) {
-        return null;
-      }
+    const kinds = text.split(/(?=[+-])/).map(termKind);
+    if (kinds.includes(null) || !kinds.includes('dice')) {
+      return null;
     }
-    return hasDice ? text.replaceAll('df', 'dF') : null;
+    return text.replaceAll('df', 'dF');
+  }
+
+  /**
+   * Says what one term of a dice expression is.
+   *
+   * @param {string} term Term with its sign, such as "+2d6" or "-3".
+   * @returns {'dice'|'number'|null} Dice, a whole number, or null when it is not allowed.
+   */
+  function termKind(term) {
+    const body = term.replace(/^[+-]/, '');
+    const dice = /^(\d{0,3})d(\d{1,4}|f)(k[hl]\d{1,3}|d[hl]\d{1,3})?$/.exec(body);
+    if (dice) {
+      const count = dice[1] === '' ? 1 : Number(dice[1]);
+      const sides = dice[2] === 'f' ? 3 : Number(dice[2]);
+      return count < 1 || count > MAX_DICE || sides < 2 || sides > MAX_SIDES ? null : 'dice';
+    }
+    return /^\d{1,4}$/.test(body) && Number(body) <= MAX_MODIFIER ? 'number' : null;
+  }
+
+  /**
+   * Describes one dice group, dropped dice between tildes: "2d20 (4, ~17~)".
+   *
+   * @param {{count: number, sides: number, values: object[]}} group Dice group.
+   * @returns {string} Text.
+   */
+  function diceGroupText(group) {
+    const values = group.values.map((v) => (v.dropped ? '~' + v.v + '~' : String(v.v)));
+    return `${group.count}d${group.sides} (${values.join(', ')})`;
   }
 
   /**
@@ -16420,12 +16502,7 @@ const GMEyesOnlyMod = (() => {
         natural = kept ? kept.v : null;
       }
     }
-    const text = dice
-      .map(
-        (d) =>
-          `${d.count}d${d.sides} (${d.values.map((v) => (v.dropped ? `~${v.v}~` : String(v.v))).join(', ')})`
-      )
-      .join(' ');
+    const text = dice.map(diceGroupText).join(' ');
     return { total, dice, natural, text };
   }
 
@@ -16489,7 +16566,9 @@ const GMEyesOnlyMod = (() => {
   function table(headings, rows) {
     const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
     const body = rows
-      .map((cells) => `<tr>${cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('')}</tr>`)
+      .map(
+        (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
+      )
       .join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
@@ -16630,7 +16709,7 @@ const GMEyesOnlyMod = (() => {
     const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
     const raw = (key) => tRaw(`handout.${key}`, lang);
     const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
-    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(`${key}.heading`)}</h2>${body}`;
+    const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
     const commands = HELP_COMMANDS.map(([text, key]) => [
       code(`${COMMAND} ${text}`.trim()),
       escapeHtml(t(`help.${key}`, lang)),
@@ -16724,10 +16803,11 @@ const GMEyesOnlyMod = (() => {
   function buildLogHtml() {
     const config = getConfig();
     const rolls = recentRolls(config.logSize);
+    const superTag = ` <span style="color:${COLOR_ACCENT}">(${escapeHtml(tr('modes.ssrShort'))})</span>`;
     const rows = rolls.map((r) => [
       escapeHtml(new Date(r.at).toISOString().slice(5, 16).replace('T', ' ')),
       escapeHtml(r.name),
-      `${escapeHtml(r.label)}${r.secrecy === MODE_SUPER ? ` <span style="color:#c4a6ff">(${escapeHtml(tr('modes.ssrShort'))})</span>` : ''}`,
+      escapeHtml(r.label) + (r.secrecy === MODE_SUPER ? superTag : ''),
       `<strong>${r.total ?? '—'}</strong>`,
       r.dc === null || r.dc === undefined ? '' : String(r.dc),
       `<span style="color:${r.colour || 'inherit'}">${escapeHtml(outcomeText(r))}</span>`,
@@ -17642,7 +17722,8 @@ const GMEyesOnlyMod = (() => {
           .map((c) => {
             const on = isTicked(c.id);
             const box = on ? '☑' : '☐';
-            return `<div style="margin:2px 0"><a href="${escapeHtml(`${COMMAND} party toggle ${c.id}`)}" style="text-decoration:none;color:inherit;font-size:1.05em">${box} ${escapeHtml(c.get('name'))}</a></div>`;
+            const toggle = escapeHtml(`${COMMAND} party toggle ${c.id}`);
+            return `<div style="margin:2px 0"><a href="${toggle}" style="text-decoration:none;color:${COLOR_TEXT};font-size:1.05em">${box} ${escapeHtml(c.get('name'))}</a></div>`;
           })
           .join('')
       : `<p style="${STYLE.p}">${escapeHtml(tr('party.none'))}</p>`;
@@ -17675,11 +17756,19 @@ const GMEyesOnlyMod = (() => {
         return `<div style="${STYLE.section}">${escapeHtml(groupName(g.id))}</div><div>${buttons}</div>`;
       })
       .join('');
+    const tickButtons = [
+      ['all', 'all'],
+      ['none', 'none'],
+      ['playersPage', 'page'],
+    ]
+      .map(([key, how]) => handoutButton(tr('buttons.' + key), `${COMMAND} party ${how}`, true))
+      .join('');
+    const subtitle = `${SCRIPT_NAME} ${SCRIPT_VERSION}`;
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    ${handoutHeader(tr('party.title'), `${SCRIPT_NAME} ${SCRIPT_VERSION}`)}
+    ${handoutHeader(tr('party.title'), subtitle)}
     <p style="${STYLE.p}">${escapeHtml(tr('party.intro'))}</p>
     ${rows}
-    <div style="margin:6px 0">${handoutButton(tr('buttons.all'), `${COMMAND} party all`, true)}${handoutButton(tr('buttons.none'), `${COMMAND} party none`, true)}${handoutButton(tr('buttons.playersPage'), `${COMMAND} party page`, true)}</div>
+    <div style="margin:6px 0">${tickButtons}</div>
     <div style="${STYLE.section}">${escapeHtml(tr('party.mode'))}</div><div>${modeButtons}</div>
     <p style="${STYLE.desc}">${escapeHtml(tr('party.packNote', { pack: pack.label }))}</p>
     ${groups}
@@ -17779,16 +17868,25 @@ const GMEyesOnlyMod = (() => {
           ? `<img src="${escapeHtml(String(token.get('imgsrc') || '').replace(/(max|med|original)\./, 'thumb.'))}" style="width:22px;height:22px;vertical-align:middle;margin-right:4px">`
           : '';
         const outcome = outcomeText(r);
+        const reveal = buildSecondaryButton(tr('buttons.revealShort'), `${COMMAND} reveal ${r.id}`);
         return [
           `<tr style="border-bottom:1px solid ${COLOR_BORDER}">`,
           `<td style="padding:2px">${img}${escapeHtml(r.name)}</td>`,
           `<td style="padding:2px;text-align:center;font-weight:bold">${r.total ?? '—'}</td>`,
           `<td style="padding:2px;color:${r.colour || COLOR_MUTED}">${escapeHtml(outcome)}</td>`,
-          `<td style="padding:2px;text-align:right">${buildSecondaryButton(tr('buttons.revealShort'), `${COMMAND} reveal ${r.id}`)}</td>`,
+          `<td style="padding:2px;text-align:right">${reveal}</td>`,
           '</tr>',
         ].join('');
       })
       .join('');
+    const revealEach = buildButton(
+      tr('buttons.revealAllPlayers'),
+      `${COMMAND} reveal group ${group.id}`
+    );
+    const revealAll = buildSecondaryButton(
+      tr('buttons.revealAll'),
+      `${COMMAND} reveal group ${group.id} all`
+    );
     const passes = records.filter((r) => r.pass === true).length;
     const judged = records.some((r) => r.pass !== null);
     const lines = [
@@ -17800,7 +17898,7 @@ const GMEyesOnlyMod = (() => {
         ? `<div style="margin-top:3px">${escapeHtml(tr('group.passes', { passes, total: records.length }))}</div>`
         : '',
       skipped.length ? buildNote(tr('group.skipped', { names: skipped.join(', ') })) : '',
-      `<div style="text-align:center;margin-top:4px">${buildButton(tr('buttons.revealAllPlayers'), `${COMMAND} reveal group ${group.id}`)}${buildSecondaryButton(tr('buttons.revealAll'), `${COMMAND} reveal group ${group.id} all`)}</div>`,
+      `<div style="text-align:center;margin-top:4px">${revealEach}${revealAll}</div>`,
     ];
     return lines.join('');
   }
@@ -17820,10 +17918,11 @@ const GMEyesOnlyMod = (() => {
     const records = group.rollIds.map((id) => getRoll(id)).filter(Boolean);
     if (toAll) {
       const body = records
-        .map(
-          (r) =>
-            `<div><strong>${escapeHtml(r.name)}</strong>: ${r.total ?? '—'}${getConfig().showDcOnReveal && outcomeText(r) ? ` · ${escapeHtml(outcomeText(r))}` : ''}</div>`
-        )
+        .map((r) => {
+          const outcome = getConfig().showDcOnReveal ? outcomeText(r) : '';
+          const outcomePart = outcome ? ' · ' + escapeHtml(outcome) : '';
+          return `<div><strong>${escapeHtml(r.name)}</strong>: ${r.total ?? '—'}${outcomePart}</div>`;
+        })
         .join('');
       const dc =
         getConfig().showDcOnReveal && group.dc !== null && group.dc !== undefined
@@ -17920,11 +18019,11 @@ const GMEyesOnlyMod = (() => {
    */
   function startCheck(playerId) {
     const s = getState();
-    let macro = findObjs({ _type: 'macro', name: CHECK_MACRO_NAME })[0];
+    const macro = findObjs({ _type: 'macro', name: CHECK_MACRO_NAME })[0];
     if (macro) {
       macro.set({ action: CHECK_ACTION, visibleto: '' });
     } else {
-      macro = createObj('macro', {
+      createObj('macro', {
         _playerid: playerId,
         name: CHECK_MACRO_NAME,
         action: CHECK_ACTION,
@@ -17934,11 +18033,13 @@ const GMEyesOnlyMod = (() => {
       s.check.madeMacro = true;
     }
     const button = `<a href="!&#13;#${CHECK_MACRO_NAME}" style="display:inline-block;background:#6a4fb3;color:#fff;border:1px solid #6a4fb3;padding:2px 7px;border-radius:3px;text-decoration:none;font-size:0.9em">${tr('buttons.checkNow')}</a>`;
+    const legacy = buildSecondaryButton(tr('buttons.legacy'), `${COMMAND} support no`);
+    const works = buildSecondaryButton(tr('buttons.works'), `${COMMAND} support yes`);
     whisper(null, tr('titles.check'), [
       `<div>${rich('check.intro')}</div>`,
       `<div style="text-align:center;margin:5px 0">${button}</div>`,
       `<div>${rich('check.legacyHint')}</div>`,
-      `<div style="text-align:center;margin:4px 0">${buildSecondaryButton(tr('buttons.legacy'), `${COMMAND} support no`)}${buildSecondaryButton(tr('buttons.works'), `${COMMAND} support yes`)}</div>`,
+      `<div style="text-align:center;margin:4px 0">${legacy}${works}</div>`,
       buildNote(tr('check.status', { status: statusText() })),
     ]);
   }
@@ -17996,7 +18097,8 @@ const GMEyesOnlyMod = (() => {
    * @returns {string} HTML.
    */
   function supportLine() {
-    return `${rich('check.status', { status: statusText() })} ${buildButton(tr('buttons.check'), `${COMMAND} check`)}`;
+    const check = buildButton(tr('buttons.check'), `${COMMAND} check`);
+    return `${rich('check.status', { status: statusText() })} ${check}`;
   }
 
   // Chat menus: the step-by-step roll menu (who → what kind → which →
@@ -18218,8 +18320,7 @@ const GMEyesOnlyMod = (() => {
    */
   function sendPick(playerId, spec, groupId, who) {
     const pack = specPack(spec);
-    const group = pack.groups.find((g) => g.id === groupId);
-    if (!group) {
+    if (!pack.groups.some((g) => g.id === groupId)) {
       return false;
     }
     const rolls = groupRolls(pack, groupId, specCharId(spec)).filter(
@@ -18292,6 +18393,9 @@ const GMEyesOnlyMod = (() => {
     const config = getConfig();
     const rows = SETTINGS.map(([key, kind]) => {
       const value = config[key];
+      const label = tr(`settings.${key}.label`);
+      // A Roll20 query asking for the new value: ?{Label|choices}.
+      const ask = (choices) => `${COMMAND} set ${key} ?{${queryText(label)}|${choices}}`;
       let control;
       if (kind === 'boolean') {
         control = buildSecondaryButton(
@@ -18299,28 +18403,18 @@ const GMEyesOnlyMod = (() => {
           `${COMMAND} set ${key} ${value ? 'off' : 'on'}`
         );
       } else if (kind === 'number') {
-        control = buildSecondaryButton(
-          String(value),
-          `${COMMAND} set ${key} ?{${queryText(tr(`settings.${key}.label`))}|${value}}`
-        );
+        control = buildSecondaryButton(String(value), ask(value));
       } else if (kind === 'locale') {
         const options = LOCALE_DEFINITIONS.map(
           (l) => `${queryText(l.nativeName || l.name)},${l.code}`
         ).join('|');
-        control = buildSecondaryButton(
-          value,
-          `${COMMAND} set ${key} ?{${queryText(tr(`settings.${key}.label`))}|${options}}`
-        );
+        control = buildSecondaryButton(value, ask(options));
       } else {
-        const options = kind
-          .map((o) => `${queryText(tr(`settings.${key}.options.${o}`))},${o}`)
-          .join('|');
-        control = buildSecondaryButton(
-          tr(`settings.${key}.options.${value}`),
-          `${COMMAND} set ${key} ?{${queryText(tr(`settings.${key}.label`))}|${options}}`
-        );
+        const optionLabel = (o) => tr(`settings.${key}.options.${o}`);
+        const options = kind.map((o) => `${queryText(optionLabel(o))},${o}`).join('|');
+        control = buildSecondaryButton(optionLabel(value), ask(options));
       }
-      return buildRow(tr(`settings.${key}.label`), control, true);
+      return buildRow(label, control, true);
     });
     whisper(null, tr('titles.settings'), [
       ...rows,
@@ -18344,15 +18438,21 @@ const GMEyesOnlyMod = (() => {
   function buildTrayHtml(mode) {
     const lang = getConfig().language;
     const flag = `--${mode}`;
-    const cell = (label, expr) =>
-      `<td style="${STYLE.tdCenter}"><a href="${escapeHtml(`${COMMAND} dice ${expr} ${flag}`)}" style="${STYLE.cell}">${escapeHtml(label)}</a></td>`;
-    const head = `<tr><th style="${STYLE.th}"></th>${TRAY_COUNTS.map((n) => `<th style="${STYLE.th};text-align:center">${n}</th>`).join('')}</tr>`;
-    const rows = TRAY_DICE.map(
-      (sides) =>
-        `<tr><th style="${STYLE.th}">D${sides}</th>${TRAY_COUNTS.map((n) => cell(`${n}d${sides}`, `${n}d${sides}`)).join('')}</tr>`
+    const cell = (label, expr) => {
+      const command = escapeHtml(`${COMMAND} dice ${expr} ${flag}`);
+      return `<td style="${STYLE.tdCenter}"><a href="${command}" style="${STYLE.cell}">${escapeHtml(label)}</a></td>`;
+    };
+    const countHeads = TRAY_COUNTS.map(
+      (n) => `<th style="${STYLE.th};text-align:center">${n}</th>`
     ).join('');
+    const head = `<tr><th style="${STYLE.th}"></th>${countHeads}</tr>`;
+    const rows = TRAY_DICE.map((sides) => {
+      const cells = TRAY_COUNTS.map((n) => cell(n + 'd' + sides, n + 'd' + sides)).join('');
+      return `<tr><th style="${STYLE.th}">D${sides}</th>${cells}</tr>`;
+    }).join('');
     const mod = queryText(tr('prompts.modifier'));
-    const extra = `<tr><th style="${STYLE.th}">D20</th>${cell(tr('tray.advantage'), '2d20kh1')}${cell(tr('tray.disadvantage'), '2d20kl1')}${cell(tr('tray.modifier'), `1d20+?{${mod}|0}`)}<td style="${STYLE.tdCenter}" colspan="3"></td></tr>`;
+    const modifierCell = cell(tr('tray.modifier'), '1d20+?{' + mod + '|0}');
+    const extra = `<tr><th style="${STYLE.th}">D20</th>${cell(tr('tray.advantage'), '2d20kh1')}${cell(tr('tray.disadvantage'), '2d20kl1')}${modifierCell}<td style="${STYLE.tdCenter}" colspan="3"></td></tr>`;
     const custom = handoutButton(
       tr('tray.custom'),
       `${COMMAND} dice ?{${queryText(tr('prompts.dice'))}|1d20} ${flag}`,
@@ -18496,6 +18596,31 @@ const GMEyesOnlyMod = (() => {
   }
 
   /**
+   * Notes whether a token is inside a trigger, and says whether it has just
+   * come in and should set the trigger off.
+   *
+   * @param {object} trig Trigger record (its inside list is updated).
+   * @param {object} area Trigger token.
+   * @param {object} token Token that moved.
+   * @returns {boolean} True when the trigger should fire for this token.
+   */
+  function entersAndCounts(trig, area, token) {
+    const inside = isInside(token, area, trig.radius);
+    const was = trig.inside.includes(token.id);
+    trig.inside = inside
+      ? [...new Set([...trig.inside, token.id])]
+      : trig.inside.filter((t) => t !== token.id);
+    if (!inside || was || trig.spent) {
+      return false;
+    }
+    const character = getObj('character', token.get('represents'));
+    if (!character || (trig.who === 'pcs' && !isPlayerCharacter(character))) {
+      return false;
+    }
+    return !(trig.once === 'each' && trig.fired.includes(character.id));
+  }
+
+  /**
    * Checks a moved token against every trigger on its page.
    *
    * @param {object} token Roll20 graphic.
@@ -18520,23 +18645,10 @@ const GMEyesOnlyMod = (() => {
         delete triggers[id];
         continue;
       }
-      const inside = isInside(token, area, trig.radius);
-      const was = trig.inside.includes(token.id);
-      trig.inside = inside
-        ? [...new Set([...trig.inside, token.id])]
-        : trig.inside.filter((t) => t !== token.id);
-      if (!inside || was || trig.spent) {
-        continue;
+      if (entersAndCounts(trig, area, token)) {
+        await fire(trig, area, token);
+        fired += 1;
       }
-      const character = getObj('character', token.get('represents'));
-      if (!character || (trig.who === 'pcs' && !isPlayerCharacter(character))) {
-        continue;
-      }
-      if (trig.once === 'each' && trig.fired.includes(character.id)) {
-        continue;
-      }
-      await fire(trig, area, token);
-      fired += 1;
     }
     return fired;
   }
@@ -18590,20 +18702,40 @@ const GMEyesOnlyMod = (() => {
     if (!ids.length) {
       return `<div>${escapeHtml(tr('trigger.none'))}</div>${buildNote(tr('trigger.howTo'))}`;
     }
-    return ids
-      .map((id) => {
-        const trig = triggers[id];
-        const area = getObj('graphic', id);
-        const page = area ? getObj('page', area.get('_pageid')) : null;
-        const name = (area && tokenName(area)) || tr('trigger.unnamed');
-        const state = trig.spent ? tr('trigger.spent') : tr(`trigger.once_${trig.once}`);
-        return [
-          `<div style="margin:4px 0"><strong>${escapeHtml(name)}</strong> · ${escapeHtml(page ? page.get('name') : '?')}</div>`,
-          `<div style="font-size:0.9em">${escapeHtml(`${trig.groupId} ${trig.rollId}`)}${trig.dc === null ? '' : ` · ${escapeHtml(tr('card.dcValue', { dc: trig.dc }))}`} · ${escapeHtml(tr(`modes.${trig.secrecy}`))} · ${escapeHtml(state)} · ${escapeHtml(tr('trigger.firedCount', { count: trig.fired.length }))}</div>`,
-          `<div>${buildSecondaryButton(tr('buttons.reset'), `${COMMAND} trigger reset --ids ${id}`)}${buildSecondaryButton(tr('buttons.remove'), `${COMMAND} trigger clear --ids ${id}`)}</div>`,
-        ].join('');
-      })
-      .join('');
+    return ids.map((id) => buildTriggerEntry(id, triggers[id])).join('');
+  }
+
+  /**
+   * Builds one trigger's entry in the trigger list.
+   *
+   * @param {string} id Trigger token ID.
+   * @param {object} trig Trigger record.
+   * @returns {string} HTML.
+   */
+  function buildTriggerEntry(id, trig) {
+    const area = getObj('graphic', id);
+    const page = area ? getObj('page', area.get('_pageid')) : null;
+    const name = (area && tokenName(area)) || tr('trigger.unnamed');
+    const details = [
+      trig.groupId + ' ' + trig.rollId,
+      trig.dc === null ? '' : tr('card.dcValue', { dc: trig.dc }),
+      tr('modes.' + trig.secrecy),
+      trig.spent ? tr('trigger.spent') : tr('trigger.once_' + trig.once),
+      tr('trigger.firedCount', { count: trig.fired.length }),
+    ]
+      .filter(Boolean)
+      .map((part) => escapeHtml(part))
+      .join(' · ');
+    const reset = buildSecondaryButton(tr('buttons.reset'), `${COMMAND} trigger reset --ids ${id}`);
+    const remove = buildSecondaryButton(
+      tr('buttons.remove'),
+      `${COMMAND} trigger clear --ids ${id}`
+    );
+    return [
+      `<div style="margin:4px 0"><strong>${escapeHtml(name)}</strong> · ${escapeHtml(page ? page.get('name') : '?')}</div>`,
+      `<div style="font-size:0.9em">${details}</div>`,
+      `<div>${reset}${remove}</div>`,
+    ].join('');
   }
 
   // The !eyesonly command.
@@ -18637,6 +18769,20 @@ const GMEyesOnlyMod = (() => {
   }
 
   /**
+   * Returns the secrecy a command's flags ask for: --ssr, --sr, or the fallback.
+   *
+   * @param {object} flags Flags.
+   * @param {string} fallback sr or ssr when neither flag is given.
+   * @returns {string} sr or ssr.
+   */
+  function flagSecrecy(flags, fallback) {
+    if (flags.ssr) {
+      return MODE_SUPER;
+    }
+    return flags.sr ? MODE_SECRET : fallback;
+  }
+
+  /**
    * Works out the secrecy asked for: --sr, --ssr, or the default, limited to
    * what the player may use.
    *
@@ -18647,7 +18793,7 @@ const GMEyesOnlyMod = (() => {
   function secrecyFrom(flags, playerId) {
     const allowed =
       playerId === API_PLAYER_ID ? [MODE_SECRET, MODE_SUPER] : secrecyChoices(playerId);
-    const want = flags.ssr ? MODE_SUPER : flags.sr ? MODE_SECRET : getConfig().defaultMode;
+    const want = flagSecrecy(flags, getConfig().defaultMode);
     return allowed.includes(want) ? want : allowed[0];
   }
 
@@ -19072,6 +19218,236 @@ const GMEyesOnlyMod = (() => {
   }
 
   /**
+   * Says whether a command word asks for everyone ("all").
+   *
+   * @param {*} word Word.
+   * @returns {boolean} True for "all", or when Reveal shows to everyone.
+   */
+  function revealToAll(word) {
+    return toText(word).toLowerCase() === 'all' || getConfig().revealTo === 'all';
+  }
+
+  /**
+   * Runs `menu`, `kinds`, `pick` or `opts`: the menu steps anyone may use.
+   *
+   * @param {object} ctx Command context.
+   * @returns {void}
+   */
+  function doOpts({ msg, args, flags, pid, reply }) {
+    const t = menuTarget(flags, msg);
+    if (!t) {
+      return;
+    }
+    const isGroup = t.spec.kind === 'group';
+    const charId = isGroup ? '' : targetsFromIds(t.spec.ids)[0]?.charId;
+    const pack = isGroup ? partyPack() : packFor(charId);
+    const roll = findRoll(pack, args[0], args[1], charId);
+    if (!roll) {
+      whisperError(reply, tr('errors.unknownRoll', { roll: args.join(' ') }));
+      return;
+    }
+    sendOptions(pid, t.spec, args[0], roll, t.who);
+  }
+
+  // Commands anyone may use; a handler gets {msg, args, flags, pid, reply}.
+  const PUBLIC_COMMANDS = {
+    '': ({ pid }) => sendMainMenu(pid),
+    menu: ({ pid }) => sendMainMenu(pid),
+    kinds: ({ msg, flags, pid }) => {
+      const t = menuTarget(flags, msg);
+      if (t) {
+        sendKinds(pid, t.spec, t.who);
+      }
+    },
+    pick: ({ msg, args, flags, pid, reply }) => {
+      const t = menuTarget(flags, msg);
+      if (t && !sendPick(pid, t.spec, toText(args[0]).toLowerCase(), t.who)) {
+        whisperError(reply, tr('errors.unknownGroup', { group: args[0] || '' }));
+      }
+    },
+    opts: doOpts,
+    roll: ({ msg, args, flags }) => doRoll(msg, args, flags),
+    dice: ({ msg, args, flags }) => doDice(msg, args, flags),
+  };
+
+  /**
+   * Handles `group`.
+   *
+   * @param {object} ctx Command context.
+   * @returns {Promise<void>}
+   */
+  async function doGroup({ args, flags, pid }) {
+    const [groupArg, rollArg] = args;
+    if (!groupArg || !rollArg) {
+      sendKinds(pid, { kind: 'group', ids: [] }, tr('menu.theParty'));
+      return;
+    }
+    const group = await groupRoll({
+      groupId: groupArg,
+      rollId: rollArg,
+      dc: cleanDc(flags.dc),
+      mode: modeFrom(flags),
+      extra: toNumber(flags.mod) ?? 0,
+      secrecy: flagSecrecy(flags, partyMode()),
+      targets: flags.ids ? targetsFromIds(splitList(flags.ids)) : undefined,
+      requestedBy: pid,
+    });
+    if (group === null) {
+      whisperError(null, tr('errors.nobodyRolled'), tr('errors.nobodyRolledHint'));
+    }
+    scheduleLog();
+  }
+
+  /**
+   * Handles `party`.
+   *
+   * @param {object} ctx Command context.
+   * @returns {void}
+   */
+  function doParty({ args }) {
+    const how = toText(args[0]).toLowerCase();
+    if (how) {
+      changeParty(how, args[1]);
+    }
+    const handout = refreshParty();
+    if (!how) {
+      whisper(
+        null,
+        tr('titles.party'),
+        `<div>${rich('party.open')}</div><div>${journalLink(handout, HANDOUT_PARTY_NAME)}</div>`
+      );
+    }
+  }
+
+  /**
+   * Handles `reveal <roll> [all]` and `reveal group <group> [all]`.
+   *
+   * @param {object} ctx Command context.
+   * @returns {void}
+   */
+  function doReveal({ args }) {
+    if (toText(args[0]).toLowerCase() === 'group') {
+      if (revealGroup(args[1], revealToAll(args[2])) < 0) {
+        whisperError(null, tr('errors.rollGone'));
+      }
+      scheduleLog();
+      return;
+    }
+    const record = getRoll(args[0]);
+    if (!record) {
+      whisperError(null, tr('errors.rollGone'));
+      return;
+    }
+    revealRoll(record, revealToAll(args[1]));
+    scheduleLog();
+  }
+
+  /**
+   * Handles `reroll <roll>`.
+   *
+   * @param {object} ctx Command context.
+   * @returns {Promise<void>}
+   */
+  async function doRerollCommand({ args }) {
+    const record = getRoll(args[0]);
+    if (!record) {
+      whisperError(null, tr('errors.rollGone'));
+      return;
+    }
+    await doReroll(record);
+  }
+
+  /**
+   * Handles `log [clear]`.
+   *
+   * @param {object} ctx Command context.
+   * @returns {void}
+   */
+  function doLog({ args }) {
+    if (toText(args[0]).toLowerCase() === 'clear') {
+      clearRolls();
+    }
+    const handout = refreshLog();
+    whisper(null, tr('titles.log'), `<div>${journalLink(handout, HANDOUT_LOG_NAME)}</div>`);
+  }
+
+  /**
+   * Handles `tray`.
+   *
+   * @returns {void}
+   */
+  function doTray() {
+    const { superTray, tray } = buildTrays();
+    whisper(null, tr('titles.trays'), [
+      `<div>${journalLink(superTray, HANDOUT_SUPER_TRAY_NAME)}</div>`,
+      `<div>${journalLink(tray, HANDOUT_TRAY_NAME)}</div>`,
+      buildNote(tr(getConfig().playerTray ? 'tray.shared' : 'tray.notShared')),
+    ]);
+  }
+
+  /**
+   * Handles `support yes|no|unknown`.
+   *
+   * @param {object} ctx Command context.
+   * @returns {void}
+   */
+  function doSupport({ args }) {
+    const status = toText(args[0]).toLowerCase() || SUPPORT_UNKNOWN;
+    if (!setSupportByGm(status)) {
+      whisperError(null, tr('errors.badSupport'));
+      return;
+    }
+    whisper(
+      null,
+      tr('titles.check'),
+      `<div>${rich('check.recorded', { status: statusText() })}</div>`
+    );
+  }
+
+  /**
+   * Handles `journal rebuild`.
+   *
+   * @returns {void}
+   */
+  function doJournal() {
+    installHandouts();
+    refreshLog();
+    if (findObjs({ _type: 'handout', name: HANDOUT_PARTY_NAME }).length) {
+      refreshParty();
+    }
+    refreshTrayAccess();
+    whisper(null, tr('titles.journal'), `<div>${escapeHtml(tr('journal.rebuilt'))}</div>`);
+  }
+
+  // Commands only the GM (or another Mod) may use.
+  const GM_COMMANDS = {
+    group: doGroup,
+    party: doParty,
+    deathsaves: ({ msg, flags }) => doDeathSaves(msg, flags),
+    deathsave: ({ msg, flags }) => doDeathSaves(msg, flags),
+    reveal: doReveal,
+    reroll: doRerollCommand,
+    log: doLog,
+    tray: doTray,
+    trays: doTray,
+    trigger: ({ msg, args, flags }) =>
+      doTrigger(
+        msg,
+        args.map((a) => a.toLowerCase()),
+        flags
+      ),
+    check: ({ pid }) => startCheck(pid === API_PLAYER_ID ? '' : pid),
+    support: doSupport,
+    set: ({ args }) => doSet(args),
+    status: doStatus,
+    journal: doJournal,
+    help: doHelp,
+  };
+  GM_COMMANDS.triggers = GM_COMMANDS.trigger;
+  GM_COMMANDS.config = GM_COMMANDS.set;
+  GM_COMMANDS.settings = GM_COMMANDS.set;
+
+  /**
    * Handles one !eyesonly message.
    *
    * @param {object} msg Roll20 chat message.
@@ -19083,196 +19459,22 @@ const GMEyesOnlyMod = (() => {
     const sub = toText(args.shift()).toLowerCase();
     const pid = msg.playerid;
     const gm = isGmOrMod(pid, API_PLAYER_ID);
-    const reply = gm ? null : pid;
+    const ctx = { msg, args, flags, pid, reply: gm ? null : pid };
 
-    switch (sub) {
-      case '':
-      case 'menu':
-        sendMainMenu(pid);
-        return;
-      case 'kinds': {
-        const t = menuTarget(flags, msg);
-        if (t) {
-          sendKinds(pid, t.spec, t.who);
-        }
-        return;
-      }
-      case 'pick': {
-        const t = menuTarget(flags, msg);
-        if (t && !sendPick(pid, t.spec, toText(args[0]).toLowerCase(), t.who)) {
-          whisperError(reply, tr('errors.unknownGroup', { group: args[0] || '' }));
-        }
-        return;
-      }
-      case 'opts': {
-        const t = menuTarget(flags, msg);
-        if (!t) {
-          return;
-        }
-        const charId = t.spec.kind === 'group' ? '' : targetsFromIds(t.spec.ids)[0]?.charId;
-        const pack = t.spec.kind === 'group' ? partyPack() : packFor(charId);
-        const roll = findRoll(pack, args[0], args[1], charId);
-        if (!roll) {
-          whisperError(reply, tr('errors.unknownRoll', { roll: args.join(' ') }));
-          return;
-        }
-        sendOptions(pid, t.spec, args[0], roll, t.who);
-        return;
-      }
-      case 'roll':
-        await doRoll(msg, args, flags);
-        return;
-      case 'dice':
-        await doDice(msg, args, flags);
-        return;
+    if (Object.hasOwn(PUBLIC_COMMANDS, sub)) {
+      await PUBLIC_COMMANDS[sub](ctx);
+      return;
     }
-
     if (!gm) {
       whisperError(pid, tr('errors.gmOnly'));
       return;
     }
-
-    switch (sub) {
-      case 'group': {
-        const [groupArg, rollArg] = args;
-        if (!groupArg || !rollArg) {
-          sendKinds(pid, { kind: 'group', ids: [] }, tr('menu.theParty'));
-          return;
-        }
-        const group = await groupRoll({
-          groupId: groupArg,
-          rollId: rollArg,
-          dc: cleanDc(flags.dc),
-          mode: modeFrom(flags),
-          extra: toNumber(flags.mod) ?? 0,
-          secrecy: flags.ssr ? MODE_SUPER : flags.sr ? MODE_SECRET : partyMode(),
-          targets: flags.ids ? targetsFromIds(splitList(flags.ids)) : undefined,
-          requestedBy: pid,
-        });
-        if (group === null) {
-          whisperError(null, tr('errors.nobodyRolled'), tr('errors.nobodyRolledHint'));
-        }
-        scheduleLog();
-        return;
-      }
-      case 'party': {
-        const how = toText(args[0]).toLowerCase();
-        if (how) {
-          changeParty(how, args[1]);
-        }
-        const handout = refreshParty();
-        if (!how) {
-          whisper(
-            null,
-            tr('titles.party'),
-            `<div>${rich('party.open')}</div><div>${journalLink(handout, HANDOUT_PARTY_NAME)}</div>`
-          );
-        }
-        return;
-      }
-      case 'deathsaves':
-      case 'deathsave':
-        await doDeathSaves(msg, flags);
-        return;
-      case 'reveal': {
-        if (toText(args[0]).toLowerCase() === 'group') {
-          const n = revealGroup(
-            args[1],
-            toText(args[2]).toLowerCase() === 'all' || getConfig().revealTo === 'all'
-          );
-          if (n < 0) {
-            whisperError(null, tr('errors.rollGone'));
-          }
-          scheduleLog();
-          return;
-        }
-        const record = getRoll(args[0]);
-        if (!record) {
-          whisperError(null, tr('errors.rollGone'));
-          return;
-        }
-        revealRoll(
-          record,
-          toText(args[1]).toLowerCase() === 'all' || getConfig().revealTo === 'all'
-        );
-        scheduleLog();
-        return;
-      }
-      case 'reroll': {
-        const record = getRoll(args[0]);
-        if (!record) {
-          whisperError(null, tr('errors.rollGone'));
-          return;
-        }
-        await doReroll(record);
-        return;
-      }
-      case 'log': {
-        if (toText(args[0]).toLowerCase() === 'clear') {
-          clearRolls();
-        }
-        const handout = refreshLog();
-        whisper(null, tr('titles.log'), `<div>${journalLink(handout, HANDOUT_LOG_NAME)}</div>`);
-        return;
-      }
-      case 'tray':
-      case 'trays': {
-        const { superTray, tray } = buildTrays();
-        whisper(null, tr('titles.trays'), [
-          `<div>${journalLink(superTray, HANDOUT_SUPER_TRAY_NAME)}</div>`,
-          `<div>${journalLink(tray, HANDOUT_TRAY_NAME)}</div>`,
-          buildNote(tr(getConfig().playerTray ? 'tray.shared' : 'tray.notShared')),
-        ]);
-        return;
-      }
-      case 'trigger':
-      case 'triggers':
-        doTrigger(
-          msg,
-          args.map((a) => a.toLowerCase()),
-          flags
-        );
-        return;
-      case 'check':
-        startCheck(pid === API_PLAYER_ID ? '' : pid);
-        return;
-      case 'support': {
-        const status = toText(args[0]).toLowerCase() || SUPPORT_UNKNOWN;
-        if (!setSupportByGm(status)) {
-          whisperError(null, tr('errors.badSupport'));
-          return;
-        }
-        whisper(
-          null,
-          tr('titles.check'),
-          `<div>${rich('check.recorded', { status: statusText() })}</div>`
-        );
-        return;
-      }
-      case 'set':
-      case 'config':
-      case 'settings':
-        doSet(args);
-        return;
-      case 'status':
-        doStatus();
-        return;
-      case 'journal':
-        installHandouts();
-        refreshLog();
-        if (findObjs({ _type: 'handout', name: HANDOUT_PARTY_NAME }).length) {
-          refreshParty();
-        }
-        refreshTrayAccess();
-        whisper(null, tr('titles.journal'), `<div>${escapeHtml(tr('journal.rebuilt'))}</div>`);
-        return;
-      case 'help':
-        doHelp();
-        return;
-      default:
-        whisperError(null, tr('errors.unknownCommand', { command: sub }), `${COMMAND} help`);
-        whisper(null, tr('titles.menu'), buildButton(tr('buttons.menu'), COMMAND));
+    if (Object.hasOwn(GM_COMMANDS, sub)) {
+      await GM_COMMANDS[sub](ctx);
+      return;
     }
+    whisperError(null, tr('errors.unknownCommand', { command: sub }), `${COMMAND} help`);
+    whisper(null, tr('titles.menu'), buildButton(tr('buttons.menu'), COMMAND));
   }
 
   // The welcome card (first install) and the ready card (each sandbox start,
