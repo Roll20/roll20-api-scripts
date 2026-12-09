@@ -1,10 +1,6 @@
 import {
   COLOR_ACCENT,
   COLOR_BORDER,
-  COLOR_BUTTON_ALT_BG,
-  COLOR_BUTTON_ALT_BORDER,
-  COLOR_BUTTON_BG,
-  COLOR_BUTTON_TEXT,
   COLOR_CARD_BG_BOTTOM,
   COLOR_CARD_BG_TOP,
   COLOR_ERROR_BG,
@@ -20,7 +16,10 @@ import {
   HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
+import { button } from './buttons.js';
 import { escapeHtml } from './utils.js';
+
+export { button, buildButtonGrid, buildButtonRows } from './buttons.js';
 
 const CHAT_CARD_STYLE = [
   'width:100%',
@@ -65,33 +64,6 @@ const LINE_STYLE = [
   `background:${COLOR_CARD_BG_BOTTOM}`,
   `color:${COLOR_TEXT}`,
   'font-size:0.92em',
-].join(';');
-
-// How a button sits in a line of text, and how it fills a cell of a button grid.
-const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
-
-const BUTTON_STYLE = [
-  `background:${COLOR_BUTTON_BG}`,
-  `color:${COLOR_BUTTON_TEXT}`,
-  // Same width of border as the secondary button, so both are the same height.
-  `border:1px solid ${COLOR_BUTTON_BG}`,
-  'padding:2px 7px',
-  'border-radius:3px',
-  'text-decoration:none',
-  'font-size:0.9em',
-  BUTTON_INLINE_LAYOUT,
-].join(';');
-
-const BUTTON_SECONDARY_STYLE = [
-  `background:${COLOR_BUTTON_ALT_BG}`,
-  `color:${COLOR_TEXT}`,
-  `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
-  'padding:2px 7px',
-  'border-radius:3px',
-  'text-decoration:none',
-  'font-size:0.9em',
-  BUTTON_INLINE_LAYOUT,
 ].join(';');
 
 // Matches the section headings of the Help and Command Deck handouts.
@@ -245,56 +217,25 @@ export function buildLine(html, extraStyle = '') {
 }
 
 /**
- * Builds a primary action button.
+ * Describes a primary action button, for buildButtonGrid or buildButtonRows.
  *
  * @param {string} label Button label.
  * @param {string} command Chat command the button runs.
- * @returns {string} HTML anchor.
+ * @returns {object} Button from button().
  */
 export function buildButton(label, command) {
-  return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
+  return button(label, command, { primary: true });
 }
 
 /**
- * Builds a secondary action button.
+ * Describes a secondary action button, for buildButtonGrid or buildButtonRows.
  *
  * @param {string} label Button label.
  * @param {string} command Chat command the button runs.
- * @returns {string} HTML anchor.
+ * @returns {object} Button from button().
  */
 export function buildSecondaryButton(label, command) {
-  return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${escapeHtml(label)}</a>`;
-}
-
-/**
- * Lays buttons out in equal columns, each button filling its cell, so a set
- * of buttons lines up instead of wrapping wherever the labels happen to end.
- * A button left over on the last row takes the whole row.
- *
- * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
- * @param {number} [columns=2] Buttons per row.
- * @returns {string} HTML table, or an empty string when there are no buttons.
- */
-export function buildButtonGrid(buttons, columns = 2) {
-  const list = buttons.filter(Boolean);
-  if (list.length === 0) {
-    return '';
-  }
-  const width = Math.floor(100 / columns);
-  const rows = [];
-  for (let i = 0; i < list.length; i += columns) {
-    const row = list.slice(i, i + columns);
-    const span = row.length === 1 && columns > 1 ? ` colspan="${columns}"` : '';
-    rows.push(
-      `<tr>${row
-        .map(
-          (button) =>
-            `<td${span} style="width:${span ? 100 : width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
-        )
-        .join('')}</tr>`
-    );
-  }
-  return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  return button(label, command);
 }
 
 /**
@@ -363,20 +304,18 @@ export function buildDivider() {
 }
 
 /**
- * Builds a label/value row. The value may be trusted HTML (e.g. a button).
+ * Builds a label/value row. The value may be trusted HTML. For rows whose
+ * value is a button use buildButtonRows, which lines the buttons up.
  *
  * @param {string} label Label text (escaped).
  * @param {string} valueHtml Value HTML.
- * @param {boolean} [keepTogether=false] Keeps the value on one line and lets the label take what is left, for a button whose words should not wrap.
  * @returns {string} HTML string.
  */
-export function buildRow(label, valueHtml, keepTogether = false) {
-  const labelWidth = keepTogether ? '' : 'width:50%;';
-  const valueWidth = keepTogether ? 'white-space:nowrap;' : 'width:50%;';
+export function buildRow(label, valueHtml) {
   return [
     '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
-    `<td style="color:${COLOR_MUTED};${labelWidth}font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
-    `<td style="text-align:right;${valueWidth}vertical-align:middle">${valueHtml}</td>`,
+    `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+    `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
     '</tr></table>',
   ].join('');
 }

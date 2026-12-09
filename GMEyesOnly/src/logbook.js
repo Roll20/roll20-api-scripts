@@ -11,6 +11,7 @@ import {
 } from './constants.js';
 import { outcomeText } from './cards.js';
 import { getDirectionStyle } from './i18n.js';
+import { HANDOUT_BODY_PX, buildButtonGrid } from './buttons.js';
 import { STYLE, handoutButton, handoutHeader, table, upsertHandout } from './handouts.js';
 import { getConfig, recentRolls } from './state.js';
 import { tr } from './text.js';
@@ -18,6 +19,8 @@ import { escapeHtml } from './utils.js';
 
 let timer = null;
 
+// Width of the Reveal buttons in the log's last column.
+const REVEAL_BUTTON_PX = 80;
 /**
  * Builds the log handout.
  *
@@ -36,7 +39,11 @@ export function buildLogHtml() {
     `<span style="color:${r.colour || 'inherit'}">${escapeHtml(outcomeText(r))}</span>`,
     r.revealed
       ? escapeHtml(tr('log.yes'))
-      : handoutButton(tr('buttons.revealShort'), `${COMMAND} reveal ${r.id}`, true),
+      : buildButtonGrid(
+          [handoutButton(tr('buttons.revealShort'), `${COMMAND} reveal ${r.id}`, true)],
+          1,
+          REVEAL_BUTTON_PX
+        ),
   ]);
   const body = rows.length
     ? table(
@@ -55,7 +62,7 @@ export function buildLogHtml() {
   return `<div style="${STYLE.outer}${getDirectionStyle(config.language)}">
     ${handoutHeader(tr('log.title'), `${SCRIPT_NAME} ${SCRIPT_VERSION} • ${tr('log.subtitle', { count: config.logSize })}`)}
     ${body}
-    <div style="margin-top:6px">${handoutButton(tr('buttons.clearLog'), `${COMMAND} log clear`, true)}</div>
+    <div style="margin-top:6px">${buildButtonGrid([handoutButton(tr('buttons.clearLog'), `${COMMAND} log clear`, true)], 3, HANDOUT_BODY_PX)}</div>
   </div>`;
 }
 

@@ -17,6 +17,7 @@ import {
   TRAY_DICE,
 } from './constants.js';
 import { getDirectionStyle } from './i18n.js';
+import { HANDOUT_BODY_PX, buildButtonGrid } from './buttons.js';
 import { STYLE, handoutButton, handoutHeader, upsertHandout } from './handouts.js';
 import { getConfig } from './state.js';
 import { tr } from './text.js';
@@ -51,18 +52,18 @@ export function buildTrayHtml(mode) {
     `${COMMAND} dice ?{${queryText(tr('prompts.dice'))}|1d20} ${flag}`,
     true
   );
-  const selected = ['save', 'ability', 'skill', 'other']
-    .map((g) => handoutButton(tr(`groups.${g}`), `${COMMAND} pick ${g} --selected`, true))
-    .join('');
+  const selected = ['save', 'ability', 'skill', 'other'].map((g) =>
+    handoutButton(tr(`groups.${g}`), `${COMMAND} pick ${g} --selected`, true)
+  );
   const title = tr(mode === MODE_SUPER ? 'tray.superTitle' : 'tray.title');
   const intro = tr(mode === MODE_SUPER ? 'tray.superIntro' : 'tray.intro');
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(title, `${SCRIPT_NAME} ${SCRIPT_VERSION}`)}
     <p style="${STYLE.p}">${escapeHtml(intro)}</p>
     <table style="${STYLE.table};table-layout:fixed">${head}${rows}${extra}</table>
-    <div>${custom}</div>
+    ${buildButtonGrid([custom], 1, HANDOUT_BODY_PX)}
     <div style="${STYLE.section}">${escapeHtml(tr('tray.forSelected'))}</div>
-    <div>${selected}</div>
+    ${buildButtonGrid(selected, 4, HANDOUT_BODY_PX)}
   </div>`;
 }
 

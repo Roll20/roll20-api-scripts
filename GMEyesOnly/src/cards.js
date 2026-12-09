@@ -8,6 +8,7 @@
 
 import {
   buildButton,
+  buildButtonGrid,
   buildCard,
   buildLine,
   buildNote,
@@ -104,7 +105,7 @@ export function rollButtons(record) {
   if (record.source !== 'typed' && record.source !== 'tray') {
     buttons.push(buildSecondaryButton(tr('buttons.reroll'), `${COMMAND} reroll ${record.id}`));
   }
-  return buttons.join('');
+  return buildButtonGrid(buttons);
 }
 
 /**
@@ -176,14 +177,11 @@ export function buildRollBody(record, extraHtml = '') {
   ) {
     lines.push(buildNote(tr('card.notOnSheet')));
   }
-  lines.push(
-    extraHtml,
-    `<div style="text-align:center;margin-top:4px">${rollButtons(record)}</div>`
-  );
+  lines.push(extraHtml, `<div style="margin-top:4px">${rollButtons(record)}</div>`);
   if (!record.passive && getSupport().status === SUPPORT_UNKNOWN) {
     const check = buildSecondaryButton(tr('buttons.check'), `${COMMAND} check`);
     lines.push(
-      `<div style="border-top:1px solid ${COLOR_BORDER};margin-top:5px;padding-top:3px;color:${COLOR_MUTED};font-size:0.85em">${rich('card.supportUnknown')} ${check}</div>`
+      `<div style="border-top:1px solid ${COLOR_BORDER};margin-top:5px;padding-top:3px;color:${COLOR_MUTED};font-size:0.85em">${rich('card.supportUnknown')}${buildButtonGrid([check])}</div>`
     );
   }
   return lines.join('');

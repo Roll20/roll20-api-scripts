@@ -9,7 +9,8 @@
 //   sends it and the Mod sees it; the Legacy client says "Unrecognized
 //   command" and sends nothing, so the GM answers with the Legacy button.
 
-import { buildButton, buildNote, buildSecondaryButton, whisper } from './chat.js';
+import { button as describeButton } from './buttons.js';
+import { buildButton, buildButtonGrid, buildNote, buildSecondaryButton, whisper } from './chat.js';
 import {
   API_PLAYER_ID,
   CHECK_ACTION,
@@ -78,14 +79,18 @@ export function startCheck(playerId) {
     });
     s.check.madeMacro = true;
   }
-  const button = `<a href="!&#13;#${CHECK_MACRO_NAME}" style="display:inline-block;background:#6a4fb3;color:#fff;border:1px solid #6a4fb3;padding:2px 7px;border-radius:3px;text-decoration:none;font-size:0.9em">${tr('buttons.checkNow')}</a>`;
+  // The macro link is used as it is: escaping it would break `!&#13;#`.
+  const button = describeButton(tr('buttons.checkNow'), '', {
+    primary: true,
+    href: `!&#13;#${CHECK_MACRO_NAME}`,
+  });
   const legacy = buildSecondaryButton(tr('buttons.legacy'), `${COMMAND} support no`);
   const works = buildSecondaryButton(tr('buttons.works'), `${COMMAND} support yes`);
   whisper(null, tr('titles.check'), [
     `<div>${rich('check.intro')}</div>`,
-    `<div style="text-align:center;margin:5px 0">${button}</div>`,
+    buildButtonGrid([button]),
     `<div>${rich('check.legacyHint')}</div>`,
-    `<div style="text-align:center;margin:4px 0">${legacy}${works}</div>`,
+    buildButtonGrid([legacy, works]),
     buildNote(tr('check.status', { status: statusText() })),
   ]);
 }
@@ -144,5 +149,5 @@ export function statusText() {
  */
 export function supportLine() {
   const check = buildButton(tr('buttons.check'), `${COMMAND} check`);
-  return `${rich('check.status', { status: statusText() })} ${check}`;
+  return `${rich('check.status', { status: statusText() })}${buildButtonGrid([check])}`;
 }

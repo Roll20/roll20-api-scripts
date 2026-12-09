@@ -7,8 +7,8 @@
 import {
   buildButton,
   buildButtonGrid,
+  buildButtonRows,
   buildNote,
-  buildRow,
   buildSecondaryButton,
   buildSectionLabel,
   whisper,
@@ -331,10 +331,10 @@ export function sendSettingsMenu() {
       const options = kind.map((o) => `${queryText(optionLabel(o))},${o}`).join('|');
       control = buildSecondaryButton(optionLabel(value), ask(options));
     }
-    return buildRow(label, control, true);
+    return { label, buttons: [control] };
   });
   whisper(null, tr('titles.settings'), [
-    ...rows,
+    buildButtonRows(rows),
     `<div style="margin-top:4px">${supportLine()}</div>`,
   ]);
 }

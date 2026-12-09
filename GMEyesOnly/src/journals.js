@@ -14,11 +14,14 @@ import {
   SCRIPT_VERSION,
   SETTINGS,
 } from './constants.js';
+import { HANDOUT_BODY_PX, button, buildButtonGrid } from './buttons.js';
 import { STYLE, handoutButton, handoutHeader, list, table, upsertHandout } from './handouts.js';
 import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
 import { getConfig } from './state.js';
 import { escapeHtml, queryText } from './utils.js';
 
+// Width of a language code button in the Help handout's Languages table.
+const LOCALE_BUTTON_PX = 80;
 /**
  * Builds a flag image for a locale (Roll20 on Windows shows emoji flags as
  * letter pairs).
@@ -40,16 +43,20 @@ function buildLocaleFlag(locale) {
 /**
  * Builds the first cell of a Languages table row: the flag and code as a
  * button that switches the Mod to that language. The language in use is a
- * primary button; the others are secondary ones.
+ * primary button; the others are secondary ones. Each fills its table cell,
+ * so the column of buttons is one width and one height.
  *
  * @param {object} locale Locale metadata.
  * @param {string} current Locale code in use.
- * @returns {string} HTML anchor.
+ * @returns {string} HTML table holding the button.
  */
 export function buildLocaleButton(locale, current) {
-  const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
-  const command = `${COMMAND} set language ${locale.code}`;
-  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  const code = button(locale.code, `${COMMAND} set language ${locale.code}`, {
+    primary: locale.code === current,
+    prefixHtml: buildLocaleFlag(locale),
+  });
+  // A one-button grid in a fixed-width box, so every code button is one size.
+  return `<div style="width:${LOCALE_BUTTON_PX}px">${buildButtonGrid([code], 1, LOCALE_BUTTON_PX)}</div>`;
 }
 
 /**
@@ -120,7 +127,7 @@ export function buildDeckHtml(locale) {
   const btn = (key, args, dark = false) =>
     handoutButton(tr(`buttons.${key}`), `${COMMAND} ${args}`.trim(), dark);
   const group = (titleKey, descKey, buttons) =>
-    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
+    `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, 3, HANDOUT_BODY_PX)}`;
   const dice = queryText(tr('prompts.dice'));
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`)}

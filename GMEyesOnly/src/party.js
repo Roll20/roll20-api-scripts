@@ -4,8 +4,10 @@
 // party lives in a GM-only handout: a ☑/☐ link per player character, which
 // rewrites the handout in place, and the group roll buttons underneath.
 
+import { HANDOUT_BODY_PX } from './buttons.js';
 import {
   buildButton,
+  buildButtonGrid,
   buildCard,
   buildNote,
   buildSecondaryButton,
@@ -33,6 +35,8 @@ import { groupName, rollName, tr } from './text.js';
 import { escapeHtml, queryText } from './utils.js';
 import { makeRoll, packFor, resolveRoll } from './rolls.js';
 
+// The group card's column of Reveal buttons: one width, so they line up.
+const REVEAL_COLUMN_WIDTH = 70;
 /**
  * Returns the group roll mode chosen in the party handout.
  *
@@ -117,7 +121,7 @@ export function buildPartyHtml() {
       `${COMMAND} party super`,
       mode !== MODE_SUPER
     ),
-  ].join('');
+  ];
   const pack = partyPack();
   const groups = pack.groups
     .map((g) => {
@@ -129,25 +133,22 @@ export function buildPartyHtml() {
             `${COMMAND} group ${g.id} ${r.id}${r.dc || r.recovery ? '' : dcQuery()}`,
             true
           )
-        )
-        .join('');
-      return `<div style="${STYLE.section}">${escapeHtml(groupName(g.id))}</div><div>${buttons}</div>`;
+        );
+      return `<div style="${STYLE.section}">${escapeHtml(groupName(g.id))}</div>${buildButtonGrid(buttons, 3, HANDOUT_BODY_PX)}`;
     })
     .join('');
   const tickButtons = [
     ['all', 'all'],
     ['none', 'none'],
     ['playersPage', 'page'],
-  ]
-    .map(([key, how]) => handoutButton(tr('buttons.' + key), `${COMMAND} party ${how}`, true))
-    .join('');
+  ].map(([key, how]) => handoutButton(tr('buttons.' + key), `${COMMAND} party ${how}`, true));
   const subtitle = `${SCRIPT_NAME} ${SCRIPT_VERSION}`;
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(tr('party.title'), subtitle)}
     <p style="${STYLE.p}">${escapeHtml(tr('party.intro'))}</p>
     ${rows}
-    <div style="margin:6px 0">${tickButtons}</div>
-    <div style="${STYLE.section}">${escapeHtml(tr('party.mode'))}</div><div>${modeButtons}</div>
+    <div style="margin:6px 0">${buildButtonGrid(tickButtons, 3, HANDOUT_BODY_PX)}</div>
+    <div style="${STYLE.section}">${escapeHtml(tr('party.mode'))}</div>${buildButtonGrid(modeButtons, 2, HANDOUT_BODY_PX)}
     <p style="${STYLE.desc}">${escapeHtml(tr('party.packNote', { pack: pack.label }))}</p>
     ${groups}
   </div>`;
@@ -257,7 +258,7 @@ export function buildGroupBody(group, records, skipped = []) {
         `<td style="padding:2px">${img}${escapeHtml(r.name)}</td>`,
         `<td style="padding:2px;text-align:center;font-weight:bold">${r.total ?? '—'}</td>`,
         `<td style="padding:2px;color:${r.colour || COLOR_MUTED}">${escapeHtml(outcome)}</td>`,
-        `<td style="padding:2px;text-align:right">${reveal}</td>`,
+        `<td style="padding:0;width:${REVEAL_COLUMN_WIDTH}px;vertical-align:middle">${buildButtonGrid([reveal], 1, REVEAL_COLUMN_WIDTH)}</td>`,
         '</tr>',
       ].join('');
     })
@@ -281,7 +282,7 @@ export function buildGroupBody(group, records, skipped = []) {
       ? `<div style="margin-top:3px">${escapeHtml(tr('group.passes', { passes, total: records.length }))}</div>`
       : '',
     skipped.length ? buildNote(tr('group.skipped', { names: skipped.join(', ') })) : '',
-    `<div style="text-align:center;margin-top:4px">${revealEach}${revealAll}</div>`,
+    `<div style="margin-top:4px">${buildButtonGrid([revealEach, revealAll])}</div>`,
   ];
   return lines.join('');
 }

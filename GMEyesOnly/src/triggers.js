@@ -5,7 +5,7 @@
 // rolls, then the trigger is spent; "always" — every time a token enters.
 // Moves made by other Mods raise no events, so TokenMod's observer is used too.
 
-import { buildNote, buildSecondaryButton, whisper } from './chat.js';
+import { buildButtonGrid, buildNote, buildSecondaryButton, whisper } from './chat.js';
 import { COMMAND, MODE_SECRET, MODE_SUPER, TRIGGER_ONCE_OPTIONS } from './constants.js';
 import { isPlayerCharacter, targetFromToken } from './characters.js';
 import { sendGmCard } from './cards.js';
@@ -239,6 +239,6 @@ function buildTriggerEntry(id, trig) {
   return [
     `<div style="margin:4px 0"><strong>${escapeHtml(name)}</strong> · ${escapeHtml(page ? page.get('name') : '?')}</div>`,
     `<div style="font-size:0.9em">${details}</div>`,
-    `<div>${reset}${remove}</div>`,
+    buildButtonGrid([reset, remove]),
   ].join('');
 }

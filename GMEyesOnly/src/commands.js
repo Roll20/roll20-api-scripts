@@ -795,5 +795,5 @@ export async function handleCommand(msg) {
     return;
   }
   whisperError(null, tr('errors.unknownCommand', { command: sub }), `${COMMAND} help`);
-  whisper(null, tr('titles.menu'), buildButton(tr('buttons.menu'), COMMAND));
+  whisper(null, tr('titles.menu'), buildButtonGrid([buildButton(tr('buttons.menu'), COMMAND)]));
 }

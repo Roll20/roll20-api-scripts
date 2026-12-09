@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createSandbox, decode } from './roll20-stub.mjs';
+import { button, buildButtonGrid, buildButtonRows, buttonLines } from '../src/buttons.js';
 
 const store2024 = (extra = {}) => ({
   settings: { layoutState: 'Compact' },
@@ -561,10 +562,10 @@ test('the Help handout switches language from its Languages table', async () => 
   const notes = g.handout('GMEyesOnly - Help').get('notes');
   assert.match(notes, /<a href="!eyesonly set language fr" style="[^"]*"><img[^>]*>fr<\/a>/);
   // The language in use is the primary (filled) button.
-  assert.match(notes, /<a href="!eyesonly set language en-US" style="background:#6a4fb3/);
+  assert.match(notes, /<td style="background:#6a4fb3[^"]*"><a href="!eyesonly set language en-US"/);
   await g.command('!eyesonly set language fr');
   const fr = g.handout('GMEyesOnly - Help').get('notes');
-  assert.match(fr, /<a href="!eyesonly set language fr" style="background:#6a4fb3/);
+  assert.match(fr, /<td style="background:#6a4fb3[^"]*"><a href="!eyesonly set language fr"/);
 });
 
 test('every chat message and handout sets its own background and text colour (light and dark themes)', async () => {
@@ -589,6 +590,71 @@ test('every chat message and handout sets its own background and text colour (li
     assert.match(first[2], /background(-color)?:/, text.slice(0, 120));
     assert.match(first[2], /(^|;)color:/, text.slice(0, 120));
   }
+});
+
+test('every button in chat and handouts is drawn by its cell, with a set height', async () => {
+  const g = await game();
+  g.dice.push(10, 12, 8);
+  await g.command('!eyesonly set askDc always');
+  await g.command('!eyesonly roll skill stealth --sr --dc 12', [g.sera.token], 'gm1');
+  await g.command('!eyesonly group save dex --dc 12', [], 'gm1');
+  await g.command('!eyesonly set showReadyMessage on');
+  await g.command('!eyesonly set');
+  await g.command('!eyesonly');
+  await g.command('!eyesonly check');
+  await g.command('!eyesonly party');
+  await g.command('!eyesonly tray');
+  await g.command('!eyesonly log');
+  const html = g.chat.map((c) => c.text);
+  for (const h of handoutNames(g)) {
+    html.push(g.handout(h).get('notes'));
+  }
+  const all = html.join('\n');
+  assert.doesNotMatch(all, /\[object Object\]/);
+  assert.doesNotMatch(all, /<a [^>]*display:inline-block/);
+  const cellButtons =
+    all.match(/<td[^>]*style="[^"]*height:[\d.]+em[^"]*"><a href="![^"]*"/g) || [];
+  assert.ok(cellButtons.length > 40, `found ${cellButtons.length} cell buttons`);
+});
+
+test('the settings menu puts its buttons in one fixed-width column of one height', async () => {
+  const g = await game();
+  await g.command('!eyesonly set');
+  const card = g.chat.at(-1).text;
+  const cells = [...card.matchAll(/<td style="[^"]*height:([\d.]+em);width:120px">/g)];
+  assert.ok(cells.length >= 15, `found ${cells.length} button cells`);
+  assert.equal(new Set(cells.map((m) => m[1])).size, 1);
+});
+
+test('buildButtonGrid gives equal columns, one height, and a leftover button the whole row', () => {
+  const grid = buildButtonGrid([
+    button('One', '!x', { primary: true }),
+    button('Two', '!y'),
+    button('A much longer label that wraps over lines', '!z'),
+  ]);
+  assert.equal((grid.match(/<tr>/g) || []).length, 2);
+  assert.match(grid, /<td colspan="2" style="/);
+  assert.equal((grid.match(/width:50\.00%/g) || []).length, 2);
+  assert.equal(new Set(grid.match(/height:[\d.]+em/g)).size, 1);
+  assert.equal(buildButtonGrid(['', null]), '');
+});
+
+test('buildButtonRows keeps every button at the same width and right edge, and wraps long values', () => {
+  const rows = buildButtonRows([
+    { label: 'Language', buttons: [button('en-US', '!a')] },
+    { label: 'Reveal shows to', buttons: [button('GM and controlling players', '!b')] },
+  ]);
+  assert.equal((rows.match(/width:120px">/g) || []).length, 2);
+  assert.equal(new Set(rows.match(/height:[\d.]+em/g)).size, 1);
+  assert.doesNotMatch(rows, /…|text-overflow/);
+  assert.equal(buttonLines([button('On', '!x')], 120), 1);
+  assert.equal(buttonLines([button('GM and controlling players', '!x')], 120), 2);
+});
+
+test('the check button keeps its macro link as it is', async () => {
+  const g = await game();
+  await g.command('!eyesonly check');
+  assert.match(g.chat.at(-1).text, /<a href="!&#13;#/);
 });
 
 /** Names of the GMEyesOnly handouts in a game. */
