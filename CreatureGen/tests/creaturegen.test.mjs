@@ -664,6 +664,11 @@ describe('settings and menus', () => {
     api.ready();
     assert.equal(api.cgState().settings.hpBar, '3');
   });
+  it('turns a setting off when its One-Click checkbox arrives unticked as an empty string', () => {
+    const globalconfig = { CreatureGen: { useroptions: { vision: '' } } };
+    const api = start({ globalconfig });
+    assert.equal(api.cgState().settings.vision, false);
+  });
   it('works in every language without translation keys', async () => {
     const codes = ['af', 'ca', 'zh-TW', 'cs', 'da', 'nl', 'fi', 'fr', 'de', 'el', 'he', 'hu'];
     codes.push('it', 'ja', 'ko', 'pl', 'pt-PT', 'pt-BR', 'ru', 'es', 'sv', 'tr', 'uk');

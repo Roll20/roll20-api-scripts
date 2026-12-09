@@ -205,8 +205,9 @@ export function applyGlobalConfig() {
     if (!(key in options)) {
       continue;
     }
-    // An unticked checkbox arrives as false; a ticked one as its value string.
-    const raw = options[key] === false && BOOLEAN_SETTINGS.includes(key) ? 'off' : options[key];
+    // An unticked checkbox arrives as false or ''; a ticked one as its value string.
+    const unticked = options[key] === false || options[key] === '';
+    const raw = unticked && BOOLEAN_SETTINGS.includes(key) ? 'off' : options[key];
     if (raw === applied[key]) {
       continue;
     }

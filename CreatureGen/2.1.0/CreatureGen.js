@@ -5,7 +5,7 @@
  * Name: CreatureGen
  * Script: CreatureGen.js
  * Version: 2.1.0
- * Built: 2026-12-09T04:00:18.417Z
+ * Built: 2026-12-09T04:21:54.450Z
  * ------------------------------------------------
  * Copyright (C) 2015 Ken L. (CreatureGen 1.0 to 1.32), with contributions by
  * Andy W., Shu Zong C., Carlos R. L. Rodrigues and Dan Power.
@@ -26,7 +26,7 @@ const CreatureGenMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'CreatureGen';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T04:00:18.417Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T04:21:54.450Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -12741,8 +12741,9 @@ const CreatureGenMod = (() => {
       if (!(key in options)) {
         continue;
       }
-      // An unticked checkbox arrives as false; a ticked one as its value string.
-      const raw = options[key] === false && BOOLEAN_SETTINGS.includes(key) ? 'off' : options[key];
+      // An unticked checkbox arrives as false or ''; a ticked one as its value string.
+      const unticked = options[key] === false || options[key] === '';
+      const raw = unticked && BOOLEAN_SETTINGS.includes(key) ? 'off' : options[key];
       if (raw === applied[key]) {
         continue;
       }
