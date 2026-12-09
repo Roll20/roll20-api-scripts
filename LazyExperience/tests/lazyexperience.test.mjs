@@ -488,3 +488,59 @@ test('the handouts get the LazyExperience journal icon, also handouts made befor
     assert.equal(handout.get('avatar'), icon, handout.get('name'));
   }
 });
+
+test('a non-earner stays in the party but takes no share, bonus or creature XP', async () => {
+  const g = await game();
+  g.whiskers = g.pc2024('Whiskers', { controlledby: 'p1' });
+  await g.command(`!lazyxp noxp --ids ${g.whiskers.id}`);
+  assert.match(g.lastChat(), /gaining no XP: Whiskers/);
+  assert.equal(g.lx().characters[g.whiskers.id].nonEarner, true);
+
+  await g.command('!lazyxp add 300');
+  await g.command('!lazyxp');
+  const menu = g.lastChat().replace(/<[^>]+>/g, ' ');
+  assert.match(menu, /Shares\s+2\s/);
+  assert.match(menu, /No XP: Whiskers/);
+
+  await g.command('!lazyxp roster');
+  assert.match(g.lastChat(), /\(no XP\)/);
+  assert.match(g.lastChat(), /lazyxp earn --ids/);
+
+  await g.command(`!lazyxp bonus 50 --ids ${g.whiskers.id},${g.kildrak.id}`);
+  assert.match(g.chatText(), /Whiskers gain no XP, so they were left out/);
+  assert.equal(g.lx().session.bonuses[g.whiskers.id], undefined);
+  assert.equal(g.lx().session.bonuses[g.kildrak.id], 50);
+
+  await g.command('!lazyxp end');
+  assert.equal(g.beacon.get(g.kildrak.id).experience, 200);
+  assert.equal(g.beacon.get(g.atala.id).experience, 150);
+  assert.equal(g.beacon.get(g.whiskers.id).experience, 0);
+});
+
+test('earn makes a non-earner share the XP again', async () => {
+  const g = await game();
+  await g.command(`!lazyxp noxp --ids ${g.atala.id}`);
+  await g.command(`!lazyxp earn --ids ${g.atala.id}`);
+  assert.equal(g.lx().characters[g.atala.id].nonEarner, false);
+  await g.command('!lazyxp add 100');
+  await g.command('!lazyxp end');
+  assert.equal(g.beacon.get(g.atala.id).experience, 50);
+});
+
+test('a familiar in the Roll20 party is not a defeated creature when its HP drops to 0', async () => {
+  const g = createSandbox();
+  g.pc2024('Kildrak', { controlledby: 'p1', inParty: true });
+  const familiar = g.pc2024('Whiskers', { controlledby: '', inParty: true });
+  await g.ready();
+  await g.command(`!lazyxp noxp --ids ${familiar.id}`);
+  const token = g.add('graphic', {
+    represents: familiar.id,
+    _subtype: 'token',
+    name: 'Whiskers',
+    bar1_value: '4',
+  });
+  const before = g.chat.length;
+  await g.edit(token, { bar1_value: '0' });
+  assert.equal(g.chat.length, before);
+  assert.equal(Object.keys(g.lx().session.kills).length, 0);
+});

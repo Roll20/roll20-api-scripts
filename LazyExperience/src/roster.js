@@ -70,6 +70,27 @@ export function getRoster() {
 }
 
 /**
+ * Returns true when a character is in the party but gains no XP (a familiar, pet,
+ * steed or follower).
+ *
+ * @param {string} characterId Character ID.
+ * @returns {boolean} True for a non-earner.
+ */
+export function isNonEarner(characterId) {
+  return getCharacterRecord(characterId).nonEarner === true;
+}
+
+/**
+ * Returns the party members who earn XP: the roster without its non-earners.
+ *
+ * @param {object[]} [roster] Characters (defaults to the roster).
+ * @returns {object[]} Roll20 characters.
+ */
+export function getEarners(roster = getRoster()) {
+  return roster.filter((c) => !isNonEarner(c.id));
+}
+
+/**
  * Returns true when a character is on the roster.
  *
  * @param {string} characterId Character ID.
@@ -96,13 +117,13 @@ export function shareOf(characterId) {
 }
 
 /**
- * Splits an amount of XP between the roster.
+ * Splits an amount of XP between the party members who earn XP.
  *
  * @param {number} amount XP to split.
- * @param {object[]} [roster] Characters (defaults to the roster).
+ * @param {object[]} [roster] Characters (defaults to the earners).
  * @returns {{perShare: number, shares: number, remainder: number, rows: {id: string, name: string, share: number, xp: number}[]}} Split.
  */
-export function splitXp(amount, roster = getRoster()) {
+export function splitXp(amount, roster = getEarners()) {
   const extra = Math.max(0, Number(getConfig().extraShares) || 0);
   const rows = roster.map((c) => ({ id: c.id, name: c.get('name'), share: shareOf(c.id), xp: 0 }));
   const shares = rows.reduce((sum, r) => sum + r.share, 0) + extra;
@@ -132,7 +153,7 @@ export function splitXp(amount, roster = getRoster()) {
  * @returns {number|null} Average level, or null when none is known.
  */
 export function averagePartyLevel() {
-  const levels = getRoster()
+  const levels = getEarners()
     .map((c) => getCharacterRecord(c.id).level)
     .filter((n) => Number.isFinite(n) && n > 0);
   if (levels.length === 0) {

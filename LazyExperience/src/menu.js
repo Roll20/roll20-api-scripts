@@ -22,7 +22,7 @@ import {
   SETTING_TYPES,
 } from './constants.js';
 import { getLocale, LOCALE_DEFINITIONS, t } from './i18n.js';
-import { getRoster, rosterSource, shareOf } from './roster.js';
+import { getRoster, isNonEarner, rosterSource, shareOf } from './roster.js';
 import { previewPayout } from './session.js';
 import { getProfile } from './sheets.js';
 import { getCharacterRecord, getConfig, getSession, getState } from './state.js';
@@ -162,6 +162,11 @@ export function showMainMenu(playerId) {
   for (const row of rows) {
     party.push(memberRow(tr, row));
   }
+  const nonEarners = getRoster().filter((c) => isNonEarner(c.id));
+  if (nonEarners.length > 0) {
+    const names = nonEarners.map((c) => c.get('name')).join(', ');
+    party.push(buildNote(escapeForChat(tr('menu.nonEarners', { names }))));
+  }
   whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, [
     ...sessionRows(tr, split),
     buildSectionLabel(tr('menu.party', { source })),
@@ -181,6 +186,16 @@ export function showMainMenu(playerId) {
 function rosterEntry(tr, character) {
   const rec = getCharacterRecord(character.id);
   const ids = `--ids ${character.id} --roster`;
+  const leaveOut = buildSecondaryButton(tr('buttons.exclude'), `${COMMAND} exclude ${ids}`);
+  if (rec.nonEarner) {
+    return [
+      buildItemTitle(character.get('name'), tr('menu.nonEarnerTag')),
+      buildButtonGrid([
+        buildSecondaryButton(tr('buttons.earnXp'), `${COMMAND} earn ${ids}`),
+        leaveOut,
+      ]),
+    ];
+  }
   const tags = [
     tr('menu.shareTag', { share: formatShares(shareOf(character.id)) }),
     rec.absent ? tr('menu.absentTag') : '',
@@ -196,7 +211,8 @@ function rosterEntry(tr, character) {
         `${COMMAND} share ${rollQuery(tr('prompts.share'), '1')} ${ids}`
       ),
       buildSecondaryButton(tr(`buttons.${absent}`), `${COMMAND} ${absent} ${ids}`),
-      buildSecondaryButton(tr('buttons.exclude'), `${COMMAND} exclude ${ids}`),
+      buildSecondaryButton(tr('buttons.noXp'), `${COMMAND} noxp ${ids}`),
+      leaveOut,
     ]),
   ];
 }

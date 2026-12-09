@@ -5,7 +5,7 @@
  * Name: LazyExperience
  * Script: LazyExperience.js
  * Version: 1.2.0
- * Built: 2026-12-09T06:05:21.562Z
+ * Built: 2026-12-09T06:10:49.708Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const LazyExperienceMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T06:05:21.562Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T06:10:49.708Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -3606,6 +3606,8 @@ const LazyExperienceMod = (() => {
       bonusTag: '(+{xp} bonus)',
       levelTag: 'Level {level}',
       shareTag: 'Share {share}',
+      nonEarnerTag: '(no XP)',
+      nonEarners: 'No XP: {names}',
       rosterSource: 'Party from',
       excluded: 'Left out',
       blank: '(blank)',
@@ -3632,6 +3634,8 @@ const LazyExperienceMod = (() => {
       present: 'Present',
       share: 'Share',
       exclude: 'Leave Out',
+      noXp: 'No XP',
+      earnXp: 'Earns XP',
       include: 'Include',
       partyAdd: 'Add Selected to Party',
       partyRemove: 'Remove Selected',
@@ -3811,6 +3815,11 @@ const LazyExperienceMod = (() => {
         add: 'Added to the party: {names}.',
         remove: 'Removed from the party: {names}.',
       },
+      nonEarner: {
+        noxp: 'In the party, but gaining no XP: {names}.',
+        earn: 'Earning XP again: {names}.',
+      },
+      nonEarnersSkipped: '{names} gain no XP, so they were left out.',
     },
     warnings: {
       sandbox:
@@ -3870,6 +3879,7 @@ const LazyExperienceMod = (() => {
         'Add a defeated creature’s XP (the prompt’s button), optionally with another amount.',
       absent: 'Mark the selected characters absent for this session.',
       present: 'Mark the selected characters present again.',
+      noxp: 'Mark the selected characters as gaining no XP, such as familiars, pets, steeds and followers; earn makes them earn XP again.',
       share: 'Set the selected characters’ share (1 = full).',
       exclude: 'Leave characters out of the party, or include them again.',
       undo: 'Take back the last award that has not been paid.',
@@ -3933,6 +3943,7 @@ const LazyExperienceMod = (() => {
           'Characters controlled by "All players" only, such as helper tokens, are not counted.',
           'Party add and Party remove tick or untick Party Member for the selected characters.',
           'Leave Out takes a character out of the party for good; Include puts it back.',
+          'No XP keeps a familiar, pet, steed or follower in the party but gives it no XP: it takes no share, gets no bonus, and its defeat is never counted as a creature’s. Earns XP undoes it.',
           'A character controlled by several players counts once.',
         ],
       },
@@ -12403,7 +12414,7 @@ const LazyExperienceMod = (() => {
    * Returns the stored record for a character, creating it when missing.
    *
    * @param {string} characterId Character ID.
-   * @returns {{member: boolean, excluded: boolean, absent: boolean, share: number, level: number|null, notified: number|null}} Record.
+   * @returns {{member: boolean, excluded: boolean, absent: boolean, nonEarner: boolean, share: number, level: number|null, notified: number|null}} Record.
    */
   function getCharacterRecord(characterId) {
     const chars = getState().characters;
@@ -12423,6 +12434,8 @@ const LazyExperienceMod = (() => {
       member: false,
       excluded: false,
       absent: false,
+      // A familiar, pet, steed or follower: in the party, but gains no XP.
+      nonEarner: false,
       share: 1,
       level: null,
       notified: null,
@@ -13404,6 +13417,7 @@ const LazyExperienceMod = (() => {
       ['kill confirm <token> [xp]', 'killConfirm'],
       ['absent [--ids …]', 'absent'],
       ['present [--ids …]', 'present'],
+      ['noxp | earn [--ids …]', 'noxp'],
       ['share <n> [--ids …]', 'share'],
       ['exclude | include [--ids …]', 'exclude'],
       ['undo', 'undo'],
@@ -13506,7 +13520,7 @@ const LazyExperienceMod = (() => {
     </div>
     ${group('deck.session', 'deck.sessionDesc', [btn('menu', ''), btn('addXp', `add ${xp} ${reason}`), btn('undo', 'undo', true), btn('show', 'show', true), btn('endSession', `end ?{${tr('prompts.confirmEnd')}|${tr('options.yesNo.yes')},yes|${tr('options.yesNo.no')},no}`)])}
     ${group('deck.selected', 'deck.selectedDesc', [btn('killSelected', 'kill'), btn('bonusSelected', `bonus ${xp} ${reason}`), btn('giveSelected', `give ${xp} ${reason}`, true), btn('absent', 'absent', true), btn('present', 'present', true)])}
-    ${group('deck.party', 'deck.partyDesc', [btn('roster', 'roster'), btn('partyAdd', 'party add', true), btn('partyRemove', 'party remove', true)])}
+    ${group('deck.party', 'deck.partyDesc', [btn('roster', 'roster'), btn('partyAdd', 'party add', true), btn('partyRemove', 'party remove', true), btn('noXp', 'noxp', true), btn('earnXp', 'earn', true)])}
     ${group('deck.tools', 'deck.toolsDesc', [btn('settings', 'settings', true), btn('status', 'status', true), btn('log', 'log', true), btn('help', 'help', true)])}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
@@ -13720,6 +13734,27 @@ const LazyExperienceMod = (() => {
   }
 
   /**
+   * Returns true when a character is in the party but gains no XP (a familiar, pet,
+   * steed or follower).
+   *
+   * @param {string} characterId Character ID.
+   * @returns {boolean} True for a non-earner.
+   */
+  function isNonEarner(characterId) {
+    return getCharacterRecord(characterId).nonEarner === true;
+  }
+
+  /**
+   * Returns the party members who earn XP: the roster without its non-earners.
+   *
+   * @param {object[]} [roster] Characters (defaults to the roster).
+   * @returns {object[]} Roll20 characters.
+   */
+  function getEarners(roster = getRoster()) {
+    return roster.filter((c) => !isNonEarner(c.id));
+  }
+
+  /**
    * Returns true when a character is on the roster.
    *
    * @param {string} characterId Character ID.
@@ -13746,13 +13781,13 @@ const LazyExperienceMod = (() => {
   }
 
   /**
-   * Splits an amount of XP between the roster.
+   * Splits an amount of XP between the party members who earn XP.
    *
    * @param {number} amount XP to split.
-   * @param {object[]} [roster] Characters (defaults to the roster).
+   * @param {object[]} [roster] Characters (defaults to the earners).
    * @returns {{perShare: number, shares: number, remainder: number, rows: {id: string, name: string, share: number, xp: number}[]}} Split.
    */
-  function splitXp(amount, roster = getRoster()) {
+  function splitXp(amount, roster = getEarners()) {
     const extra = Math.max(0, Number(getConfig().extraShares) || 0);
     const rows = roster.map((c) => ({
       id: c.id,
@@ -13787,7 +13822,7 @@ const LazyExperienceMod = (() => {
    * @returns {number|null} Average level, or null when none is known.
    */
   function averagePartyLevel() {
-    const levels = getRoster()
+    const levels = getEarners()
       .map((c) => getCharacterRecord(c.id).level)
       .filter((n) => Number.isFinite(n) && n > 0);
     if (levels.length === 0) {
@@ -14520,7 +14555,7 @@ const LazyExperienceMod = (() => {
    */
   function previewPayout() {
     const session = getSession();
-    const roster = getRoster();
+    const roster = getEarners();
     const split = splitXp(session.pool + session.carried, roster);
     const ids = new Set(split.rows.map((r) => r.id));
     const rows = split.rows.map((r) => ({
@@ -14528,10 +14563,11 @@ const LazyExperienceMod = (() => {
       bonus: session.bonuses[r.id] || 0,
       total: r.xp + (session.bonuses[r.id] || 0),
     }));
-    // Bonus XP for a character no longer on the roster is still paid.
+    // Bonus XP for a character no longer on the roster is still paid, but not to a
+    // non-earner.
     for (const [id, bonus] of Object.entries(session.bonuses)) {
       const character = getObj('character', id);
-      if (!ids.has(id) && character && bonus) {
+      if (!ids.has(id) && character && bonus && !isNonEarner(id)) {
         rows.push({ id, name: character.get('name'), share: 0, xp: 0, bonus, total: bonus });
       }
     }
@@ -15117,6 +15153,11 @@ const LazyExperienceMod = (() => {
     for (const row of rows) {
       party.push(memberRow(tr, row));
     }
+    const nonEarners = getRoster().filter((c) => isNonEarner(c.id));
+    if (nonEarners.length > 0) {
+      const names = nonEarners.map((c) => c.get('name')).join(', ');
+      party.push(buildNote(escapeForChat(tr('menu.nonEarners', { names }))));
+    }
     whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, [
       ...sessionRows(tr, split),
       buildSectionLabel(tr('menu.party', { source })),
@@ -15136,6 +15177,16 @@ const LazyExperienceMod = (() => {
   function rosterEntry(tr, character) {
     const rec = getCharacterRecord(character.id);
     const ids = `--ids ${character.id} --roster`;
+    const leaveOut = buildSecondaryButton(tr('buttons.exclude'), `${COMMAND} exclude ${ids}`);
+    if (rec.nonEarner) {
+      return [
+        buildItemTitle(character.get('name'), tr('menu.nonEarnerTag')),
+        buildButtonGrid([
+          buildSecondaryButton(tr('buttons.earnXp'), `${COMMAND} earn ${ids}`),
+          leaveOut,
+        ]),
+      ];
+    }
     const tags = [
       tr('menu.shareTag', { share: formatShares(shareOf(character.id)) }),
       rec.absent ? tr('menu.absentTag') : '',
@@ -15151,7 +15202,8 @@ const LazyExperienceMod = (() => {
           `${COMMAND} share ${rollQuery(tr('prompts.share'), '1')} ${ids}`
         ),
         buildSecondaryButton(tr(`buttons.${absent}`), `${COMMAND} ${absent} ${ids}`),
-        buildSecondaryButton(tr('buttons.exclude'), `${COMMAND} exclude ${ids}`),
+        buildSecondaryButton(tr('buttons.noXp'), `${COMMAND} noxp ${ids}`),
+        leaveOut,
       ]),
     ];
   }
@@ -15688,7 +15740,7 @@ const LazyExperienceMod = (() => {
   async function showXp(who) {
     const lang = getConfig().language;
     const lines = [];
-    const roster = getRoster();
+    const roster = getEarners();
     if (roster.length === 0) {
       lines.push(buildNote(escapeForChat(t('menu.noParty', lang))));
     }
@@ -15721,6 +15773,7 @@ const LazyExperienceMod = (() => {
       ['give <xp> [--ids]', 'give'],
       ['kill [--xp n]', 'kill'],
       ['absent | present [--ids]', 'absent'],
+      ['noxp | earn [--ids]', 'noxp'],
       ['end', 'end'],
       ['undo', 'undo'],
       ['show', 'show'],
@@ -15803,6 +15856,25 @@ const LazyExperienceMod = (() => {
     const chars = targetCharacters(ctx.msg, ctx.flags);
     if (chars.length === 0) whisperError(ctx.who, t('errors.noCharacters', ctx.lang));
     return chars;
+  }
+
+  /**
+   * Returns the characters a command for XP is for, leaving out non-earners (and
+   * telling the GM about them).
+   *
+   * @param {object} ctx Command context.
+   * @param {object[]} [chars] Characters (defaults to the command's targets).
+   * @returns {object[]} Characters who earn XP (empty when none).
+   */
+  function takeEarners(ctx, chars = takeCharacters(ctx)) {
+    const skipped = chars.filter((c) => isNonEarner(c.id));
+    if (skipped.length > 0) {
+      whisperWarning(
+        ctx.who,
+        t('messages.nonEarnersSkipped', ctx.lang, { names: namesOf(skipped) })
+      );
+    }
+    return chars.filter((c) => !isNonEarner(c.id));
   }
 
   /**
@@ -15907,7 +15979,7 @@ const LazyExperienceMod = (() => {
   async function addLegacyBonus(ctx, character) {
     const { who, args, flags, lang, config } = ctx;
     const xp = takeXp(ctx);
-    if (xp === null) return;
+    if (xp === null || takeEarners(ctx, [character]).length === 0) return;
     await addBonus([character.id], xp, args.join(' '));
     if (config.payout === 'end') {
       whisper(
@@ -15931,7 +16003,7 @@ const LazyExperienceMod = (() => {
     const { who, args, flags, lang, config } = ctx;
     const xp = takeXp(ctx);
     if (xp === null) return;
-    const chars = takeCharacters(ctx);
+    const chars = takeEarners(ctx);
     if (chars.length === 0) return;
     await addBonus(
       chars.map((c) => c.id),
@@ -15960,7 +16032,7 @@ const LazyExperienceMod = (() => {
     const { who, args, flags, lang, config } = ctx;
     const xp = takeXp(ctx);
     if (xp === null) return;
-    const chars = takeCharacters(ctx);
+    const chars = takeEarners(ctx);
     if (chars.length === 0) return;
     const reason = args.join(' ').trim();
     const results = await pay(chars.map((c) => ({ id: c.id, xp })));
@@ -15995,6 +16067,28 @@ const LazyExperienceMod = (() => {
         who,
         t('titles.roster', lang),
         escapeForChat(t(`messages.${sub}`, lang, { names: namesOf(chars) }))
+      );
+    }
+    reshow(who, flags);
+  }
+
+  /**
+   * `noxp` and `earn`: marks party members that gain no XP (familiars, pets, steeds,
+   * followers), or that earn XP again.
+   *
+   * @param {object} ctx Command context.
+   * @returns {void}
+   */
+  function cmdNonEarner(ctx) {
+    const { who, flags, lang, sub } = ctx;
+    const chars = takeCharacters(ctx);
+    if (chars.length === 0) return;
+    for (const c of chars) getCharacterRecord(c.id).nonEarner = sub === 'noxp';
+    if (!flags.menu && !flags.roster) {
+      whisper(
+        who,
+        t('titles.roster', lang),
+        escapeForChat(t(`messages.nonEarner.${sub}`, lang, { names: namesOf(chars) }))
       );
     }
     reshow(who, flags);
@@ -16127,6 +16221,8 @@ const LazyExperienceMod = (() => {
     give: cmdGive,
     absent: cmdAbsent,
     present: cmdAbsent,
+    noxp: cmdNonEarner,
+    earn: cmdNonEarner,
     share: cmdShare,
     exclude: cmdExclude,
     include: cmdExclude,

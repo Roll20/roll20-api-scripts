@@ -4,7 +4,7 @@ import { announce, buildNote, whisper, whisperWarning } from './chat.js';
 import { MAX_AWARDS_PER_SESSION, MAX_REASON_LENGTH, MAX_XP, SCRIPT_NAME } from './constants.js';
 import { t } from './i18n.js';
 import { checkLevelUp } from './levels.js';
-import { controllingPlayers, getRoster, splitXp } from './roster.js';
+import { controllingPlayers, getEarners, isNonEarner, splitXp } from './roster.js';
 import { addXp } from './sheets.js';
 import { getCharacterRecord, getConfig, getSession, getState, newSession } from './state.js';
 import { escapeForChat, formatNumber, makeId, toText } from './utils.js';
@@ -298,7 +298,7 @@ function takeBack(session, award) {
  */
 export function previewPayout() {
   const session = getSession();
-  const roster = getRoster();
+  const roster = getEarners();
   const split = splitXp(session.pool + session.carried, roster);
   const ids = new Set(split.rows.map((r) => r.id));
   const rows = split.rows.map((r) => ({
@@ -306,10 +306,11 @@ export function previewPayout() {
     bonus: session.bonuses[r.id] || 0,
     total: r.xp + (session.bonuses[r.id] || 0),
   }));
-  // Bonus XP for a character no longer on the roster is still paid.
+  // Bonus XP for a character no longer on the roster is still paid, but not to a
+  // non-earner.
   for (const [id, bonus] of Object.entries(session.bonuses)) {
     const character = getObj('character', id);
-    if (!ids.has(id) && character && bonus) {
+    if (!ids.has(id) && character && bonus && !isNonEarner(id)) {
       rows.push({ id, name: character.get('name'), share: 0, xp: 0, bonus, total: bonus });
     }
   }

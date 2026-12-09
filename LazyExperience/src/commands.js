@@ -20,7 +20,7 @@ import { normalizeLocale, t } from './i18n.js';
 import { installHandouts } from './journals.js';
 import { confirmKill, ignoreKill, noticeDefeat } from './kills.js';
 import { showLanguages, showMainMenu, showRoster, showSettings, showStatus } from './menu.js';
-import { controllingPlayers, getRoster } from './roster.js';
+import { controllingPlayers, getEarners, isNonEarner } from './roster.js';
 import {
   addBonus,
   addToPool,
@@ -292,7 +292,7 @@ function handleSet(who, args) {
 async function showXp(who) {
   const lang = getConfig().language;
   const lines = [];
-  const roster = getRoster();
+  const roster = getEarners();
   if (roster.length === 0) {
     lines.push(buildNote(escapeForChat(t('menu.noParty', lang))));
   }
@@ -325,6 +325,7 @@ function showHelp(who) {
     ['give <xp> [--ids]', 'give'],
     ['kill [--xp n]', 'kill'],
     ['absent | present [--ids]', 'absent'],
+    ['noxp | earn [--ids]', 'noxp'],
     ['end', 'end'],
     ['undo', 'undo'],
     ['show', 'show'],
@@ -405,6 +406,22 @@ function takeCharacters(ctx) {
   const chars = targetCharacters(ctx.msg, ctx.flags);
   if (chars.length === 0) whisperError(ctx.who, t('errors.noCharacters', ctx.lang));
   return chars;
+}
+
+/**
+ * Returns the characters a command for XP is for, leaving out non-earners (and
+ * telling the GM about them).
+ *
+ * @param {object} ctx Command context.
+ * @param {object[]} [chars] Characters (defaults to the command's targets).
+ * @returns {object[]} Characters who earn XP (empty when none).
+ */
+function takeEarners(ctx, chars = takeCharacters(ctx)) {
+  const skipped = chars.filter((c) => isNonEarner(c.id));
+  if (skipped.length > 0) {
+    whisperWarning(ctx.who, t('messages.nonEarnersSkipped', ctx.lang, { names: namesOf(skipped) }));
+  }
+  return chars.filter((c) => !isNonEarner(c.id));
 }
 
 /**
@@ -509,7 +526,7 @@ async function cmdAdd(ctx) {
 async function addLegacyBonus(ctx, character) {
   const { who, args, flags, lang, config } = ctx;
   const xp = takeXp(ctx);
-  if (xp === null) return;
+  if (xp === null || takeEarners(ctx, [character]).length === 0) return;
   await addBonus([character.id], xp, args.join(' '));
   if (config.payout === 'end') {
     whisper(
@@ -533,7 +550,7 @@ async function cmdBonus(ctx) {
   const { who, args, flags, lang, config } = ctx;
   const xp = takeXp(ctx);
   if (xp === null) return;
-  const chars = takeCharacters(ctx);
+  const chars = takeEarners(ctx);
   if (chars.length === 0) return;
   await addBonus(
     chars.map((c) => c.id),
@@ -560,7 +577,7 @@ async function cmdGive(ctx) {
   const { who, args, flags, lang, config } = ctx;
   const xp = takeXp(ctx);
   if (xp === null) return;
-  const chars = takeCharacters(ctx);
+  const chars = takeEarners(ctx);
   if (chars.length === 0) return;
   const reason = args.join(' ').trim();
   const results = await pay(chars.map((c) => ({ id: c.id, xp })));
@@ -595,6 +612,28 @@ function cmdAbsent(ctx) {
       who,
       t('titles.roster', lang),
       escapeForChat(t(`messages.${sub}`, lang, { names: namesOf(chars) }))
+    );
+  }
+  reshow(who, flags);
+}
+
+/**
+ * `noxp` and `earn`: marks party members that gain no XP (familiars, pets, steeds,
+ * followers), or that earn XP again.
+ *
+ * @param {object} ctx Command context.
+ * @returns {void}
+ */
+function cmdNonEarner(ctx) {
+  const { who, flags, lang, sub } = ctx;
+  const chars = takeCharacters(ctx);
+  if (chars.length === 0) return;
+  for (const c of chars) getCharacterRecord(c.id).nonEarner = sub === 'noxp';
+  if (!flags.menu && !flags.roster) {
+    whisper(
+      who,
+      t('titles.roster', lang),
+      escapeForChat(t(`messages.nonEarner.${sub}`, lang, { names: namesOf(chars) }))
     );
   }
   reshow(who, flags);
@@ -727,6 +766,8 @@ const SUBCOMMANDS = {
   give: cmdGive,
   absent: cmdAbsent,
   present: cmdAbsent,
+  noxp: cmdNonEarner,
+  earn: cmdNonEarner,
   share: cmdShare,
   exclude: cmdExclude,
   include: cmdExclude,
