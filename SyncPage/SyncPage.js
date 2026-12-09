@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: SyncPage
  * Script: SyncPage.js
- * Version: 1.0.0
- * Built: 2026-11-18T00:32:52.125Z
+ * Version: 1.1.0
+ * Built: 2026-12-09T05:22:10.690Z
  */
 const SyncPageMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'SyncPage';
-  const SCRIPT_VERSION = '1.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-11-18T00:32:52.125Z';
+  const SCRIPT_VERSION = '1.1.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T05:22:10.690Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -12606,9 +12606,10 @@ const SyncPageMod = (() => {
       if (!(def.key in options)) {
         continue;
       }
-      // An unticked checkbox arrives as false; multi settings arrive as text.
+      // An unticked checkbox arrives as false or as an empty string; multi
+      // settings arrive as text.
       let raw = options[def.key];
-      if (raw === false && def.type === 'boolean') {
+      if ((raw === false || raw === '') && def.type === 'boolean') {
         raw = 'off';
       }
       if (def.type === 'multi') {
