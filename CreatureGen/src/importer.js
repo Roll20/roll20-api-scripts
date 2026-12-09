@@ -278,8 +278,8 @@ async function updateToken(token, options) {
   fillCharacter(character, creature, { hp, lang: options.lang, profile: options.profile });
   const bar = settings.hpBar === 'none' ? null : `bar${settings.hpBar}_value`;
   // A wounded token keeps its hit points; one at full health stays at full.
-  const before = bar ? Number(token.get(bar)) : NaN;
-  const beforeMax = bar ? Number(token.get(bar.replace('_value', '_max'))) : NaN;
+  const before = bar ? Number(token.get(bar)) : Number.NaN;
+  const beforeMax = bar ? Number(token.get(bar.replace('_value', '_max'))) : Number.NaN;
   const wasFull = Number.isFinite(beforeMax) && before >= beforeMax;
   setUpToken(token, creature, settings, { charId: character.id, hp });
   if (
@@ -337,8 +337,8 @@ function report(playerId, results, lang, notes = []) {
   const done = results.filter((r) => r.ok).length;
   const linked = results.filter((r) => r.linked).length;
   const failed = results.length - done;
-  body.push(buildDivider());
   body.push(
+    buildDivider(),
     noteLine(
       linked
         ? t('messages.importSummaryLinked', lang, { made: done - linked, linked, failed })

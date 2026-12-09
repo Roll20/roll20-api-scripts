@@ -96,12 +96,12 @@ export function ruleLink(name, kind, site) {
   }
   // Skills: "Knowledge (local)" is listed under "Knowledge". Spells: a
   // metamagic word ("maximized fireball") is not part of the spell's name.
-  const target =
-    kind === 'skill'
-      ? name.replace(/\s*\(.*$/, '')
-      : kind === 'spell'
-        ? name.replace(METAMAGIC, '')
-        : name;
+  let target = name;
+  if (kind === 'skill') {
+    target = name.replace(/\s*\(.*$/, '');
+  } else if (kind === 'spell') {
+    target = name.replace(METAMAGIC, '');
+  }
   const url = `${base}${encodeURIComponent(target.trim()).replaceAll('%20', '+')}`;
   return `<a href="${escapeHtml(url)}" style="color:${COLOR_ACCENT};text-decoration:underline">${text}</a>`;
 }

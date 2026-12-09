@@ -17,7 +17,7 @@ import { t } from './i18n.js';
 import { onCreatureTokenAdded, readStatblock } from './importer.js';
 import { helpHandoutLink, installHandouts } from './journals.js';
 import { applyGlobalConfig, getLang, getSettings, initialiseState } from './state.js';
-import { escapeHtml, isToken, toText } from './utils.js';
+import { escapeHtml, isToken, toText, wrapIf } from './utils.js';
 
 let started = false;
 
@@ -150,7 +150,7 @@ function start() {
     sandbox = '';
   }
   log(
-    `-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=- ${sandbox ? `Mod Script Sandbox v${sandbox}` : ''}`
+    `-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=- ${wrapIf(sandbox, 'Mod Script Sandbox v')}`
   );
   showStartup(fresh, legacy);
 }

@@ -187,8 +187,7 @@ export function showSettings(playerId) {
       );
     }
   }
-  parts.push(buildDivider());
-  parts.push(buildButton(t('buttons.back', lang), `${COMMAND} menu`));
+  parts.push(buildDivider(), buildButton(t('buttons.back', lang), `${COMMAND} menu`));
   whisper(playerId, t('titles.settings', lang), parts);
 }
 
@@ -203,10 +202,11 @@ export function showHelp(playerId) {
   const help = helpHandoutLink();
   const parts = [buildSectionLabel(t('handout.commands.title', lang))];
   for (const [args, key] of COMMAND_LIST) {
+    const command = (COMMAND + ' ' + args).trim().replaceAll('<', '&lt;').replaceAll('>', '&gt;');
     parts.push(
-      `<div style="margin:3px 0"><code>${`${COMMAND} ${args}`.trim().replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</code></div>`
+      `<div style="margin:3px 0"><code>${command}</code></div>`,
+      noteLine(t(`help.${key}`, lang))
     );
-    parts.push(noteLine(t(`help.${key}`, lang)));
   }
   parts.push(buildDivider());
   if (help) {

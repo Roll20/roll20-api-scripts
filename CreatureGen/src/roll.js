@@ -84,7 +84,10 @@ export function rollAll(exprs) {
  */
 export function withBonus(dice, bonus) {
   const n = Number(bonus) || 0;
-  return n === 0 ? dice : `${dice}${n > 0 ? '+' : ''}${n}`;
+  if (n === 0) {
+    return dice;
+  }
+  return n > 0 ? `${dice}+${n}` : `${dice}${n}`;
 }
 
 /**

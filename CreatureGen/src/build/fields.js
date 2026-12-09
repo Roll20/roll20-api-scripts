@@ -2,7 +2,7 @@
 // attributes and sheet profiles are both written from these, so a profile
 // handout can name any field listed here.
 
-import { abilityMod, signed } from '../utils.js';
+import { abilityMod, signed, wrapIf } from '../utils.js';
 
 const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 
@@ -73,7 +73,7 @@ export function spellText(creature, pick) {
     if (typeof block.concentration === 'number') {
       bits.push(`concentration ${signed(block.concentration)}`);
     }
-    out.push(`${block.label || ''}${bits.length ? ` (${bits.join('; ')})` : ''}`.trim());
+    out.push(((block.label || '') + wrapIf(bits.join('; '), ' (', ')')).trim());
     for (const level of block.levels || []) {
       out.push(`${level.level}—${listText(level.spells)}`);
     }
@@ -127,7 +127,7 @@ export const FIELDS = {
   flatFooted: (c) => c.ac.flatFooted ?? '',
   acDetails: (c) => c.ac.details,
   acLine: (c) =>
-    `${c.ac.ac ?? ''}, touch ${c.ac.touch ?? ''}, flat-footed ${c.ac.flatFooted ?? ''}${c.ac.details ? ` (${c.ac.details})` : ''}`,
+    `${c.ac.ac ?? ''}, touch ${c.ac.touch ?? ''}, flat-footed ${c.ac.flatFooted ?? ''}${wrapIf(c.ac.details, ' (', ')')}`,
   hp: (c) => c.hp.hp ?? '',
   hpDice: (c) => c.hp.dice,
   hitDice: (c) => /^\s*(\d+d\d+)/i.exec(c.hp.dice || '')?.[1] || '',
@@ -143,8 +143,7 @@ export const FIELDS = {
     ]
       .filter(Boolean)
       .join('; '),
-  hpLine: (c) =>
-    `${c.hp.hp ?? ''}${c.hp.dice ? ` (${c.hp.dice})` : ''}${c.hp.extra ? ` ${c.hp.extra}` : ''}`,
+  hpLine: (c) => `${c.hp.hp ?? ''}${wrapIf(c.hp.dice, ' (', ')')}${wrapIf(c.hp.extra)}`,
   fort: (c) => c.saves.fort.value ?? 0,
   ref: (c) => c.saves.ref.value ?? 0,
   will: (c) => c.saves.will.value ?? 0,

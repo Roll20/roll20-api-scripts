@@ -15,6 +15,7 @@ import { readAttackLine } from '../src/parse/attacks.js';
 import { ruleLink } from '../src/cards.js';
 import { fieldValue } from '../src/build/fields.js';
 import { parseStatblock } from '../src/parse/index.js';
+import { toLines } from '../src/input.js';
 import { wrapIf } from '../src/utils.js';
 import { statblock } from './helpers.mjs';
 
@@ -120,6 +121,15 @@ describe('text helpers', () => {
     for (const none of ['', null, undefined]) {
       assert.equal(wrapIf(none, ' (', ')'), '');
     }
+  });
+});
+
+describe('input', () => {
+  it('decodes escape() text as unescape() did, without calling it', () => {
+    const text = 'Ogre Mage CR 8\nXP 4,800 — Café ½ × 2 ✦ 🐉\nAC 21, touch 10; 50% cover';
+    assert.deepEqual(toLines(escape(text)), toLines(text));
+    // %XX is one Latin-1 character, as unescape() reads it.
+    assert.deepEqual(toLines('Orc%20%E9%20CR%201'), toLines('Orc é CR 1'));
   });
 });
 

@@ -475,9 +475,9 @@ const ACTIONS = {
         body.push(actButton(ctx, optionLabel(option), `atk ${kind} ${i}`))
       );
     }
-    body.push(buildSectionLabel(t('cards.maneuvers', lang)));
-    body.push(actButton(ctx, `${t('cards.cmb', lang)} ${signed(creature.cmb.value ?? 0)}`, 'cmb'));
     body.push(
+      buildSectionLabel(t('cards.maneuvers', lang)),
+      actButton(ctx, `${t('cards.cmb', lang)} ${signed(creature.cmb.value ?? 0)}`, 'cmb'),
       noteLine(`${t('cards.cmd', lang)} ${creature.cmd.value ?? '—'}${wrapIf(creature.cmd.riders)}`)
     );
     if (creature.specialAttacks.length) {
@@ -533,8 +533,8 @@ const ACTIONS = {
       }
     }
     if (creature.feats.length) {
-      body.push(buildSectionLabel(t('cards.feats', lang)));
       body.push(
+        buildSectionLabel(t('cards.feats', lang)),
         `<div>${creature.feats.map((f) => ruleLink(f.name, 'feat', site) + wrapIf(escapeHtml(f.riders || ''))).join(', ')}</div>`
       );
     }

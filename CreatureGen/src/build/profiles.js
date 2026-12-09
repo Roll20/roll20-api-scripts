@@ -176,7 +176,7 @@ export async function loadProfile(name) {
  * @returns {string} Handout HTML.
  */
 export function templateHandoutHtml(key, intro) {
-  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   const lines = [
     ...(Array.isArray(intro) ? intro : [])
       .map(toText)

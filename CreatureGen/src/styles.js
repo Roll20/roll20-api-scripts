@@ -58,7 +58,7 @@ export function handoutTable(headings, rows) {
   const s = HANDOUT_STYLE;
   const head = headings.map((h) => `<th style="${s.th}">${escapeHtml(h)}</th>`).join('');
   const body = rows
-    .map((cells) => `<tr>${cells.map((c) => `<td style="${s.td}">${c}</td>`).join('')}</tr>`)
+    .map((cells) => '<tr>' + cells.map((c) => `<td style="${s.td}">${c}</td>`).join('') + '</tr>')
     .join('');
   return `<table style="${s.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }

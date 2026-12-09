@@ -48,12 +48,11 @@ function decodeEscapes(text) {
   if (!looksEncoded) {
     return text;
   }
-  try {
-    // escape() writes %uXXXX, which decodeURIComponent cannot read.
-    return unescape(text);
-  } catch {
-    return text;
-  }
+  // escape() writes %uXXXX, which decodeURIComponent cannot read; %XX is
+  // one Latin-1 character, as unescape() reads it.
+  return text.replaceAll(/%u([0-9a-f]{4})|%([0-9a-f]{2})/gi, (_, wide, byte) =>
+    String.fromCodePoint(Number.parseInt(wide ?? byte, 16))
+  );
 }
 
 /**
@@ -66,7 +65,9 @@ export function decodeEntities(text) {
   return text.replaceAll(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi, (whole, code) => {
     if (code[0] === '#') {
       const n =
-        code[1] === 'x' || code[1] === 'X' ? parseInt(code.slice(2), 16) : Number(code.slice(1));
+        code[1] === 'x' || code[1] === 'X'
+          ? Number.parseInt(code.slice(2), 16)
+          : Number(code.slice(1));
       return Number.isFinite(n) && n > 0 ? String.fromCodePoint(n) : whole;
     }
     const named = NAMED_ENTITIES[code.toLowerCase()];
@@ -92,7 +93,7 @@ export function normaliseLine(line) {
     .replaceAll(/[  -   　\t]/g, ' ')
     .replaceAll(/[​-‍⁠﻿­]/g, '')
     .replaceAll(/[‐-–−﹣－]/g, '-')
-    .replaceAll(/―/g, '—')
+    .replaceAll('―', '—')
     .replaceAll(/[‘’‛′]/g, "'")
     .replaceAll(/[“”‟″]/g, '"')
     .replaceAll(/\/\s*[xX](?=\d)/g, '/×')

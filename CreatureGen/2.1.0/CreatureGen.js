@@ -5,7 +5,7 @@
  * Name: CreatureGen
  * Script: CreatureGen.js
  * Version: 2.1.0
- * Built: 2026-12-09T02:51:37.961Z
+ * Built: 2026-12-09T03:07:12.998Z
  * ------------------------------------------------
  * Copyright (C) 2015 Ken L. (CreatureGen 1.0 to 1.32), with contributions by
  * Andy W., Shu Zong C., Carlos R. L. Rodrigues and Dan Power.
@@ -26,7 +26,7 @@ const CreatureGenMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'CreatureGen';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T02:51:37.961Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T03:07:12.998Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -483,7 +483,7 @@ const CreatureGenMod = (() => {
       if (typeof block.concentration === 'number') {
         bits.push(`concentration ${signed(block.concentration)}`);
       }
-      out.push(`${block.label || ''}${bits.length ? ` (${bits.join('; ')})` : ''}`.trim());
+      out.push(((block.label || '') + wrapIf(bits.join('; '), ' (', ')')).trim());
       for (const level of block.levels || []) {
         out.push(`${level.level}—${listText(level.spells)}`);
       }
@@ -537,7 +537,7 @@ const CreatureGenMod = (() => {
     flatFooted: (c) => c.ac.flatFooted ?? '',
     acDetails: (c) => c.ac.details,
     acLine: (c) =>
-      `${c.ac.ac ?? ''}, touch ${c.ac.touch ?? ''}, flat-footed ${c.ac.flatFooted ?? ''}${c.ac.details ? ` (${c.ac.details})` : ''}`,
+      `${c.ac.ac ?? ''}, touch ${c.ac.touch ?? ''}, flat-footed ${c.ac.flatFooted ?? ''}${wrapIf(c.ac.details, ' (', ')')}`,
     hp: (c) => c.hp.hp ?? '',
     hpDice: (c) => c.hp.dice,
     hitDice: (c) => /^\s*(\d+d\d+)/i.exec(c.hp.dice || '')?.[1] || '',
@@ -553,8 +553,7 @@ const CreatureGenMod = (() => {
       ]
         .filter(Boolean)
         .join('; '),
-    hpLine: (c) =>
-      `${c.hp.hp ?? ''}${c.hp.dice ? ` (${c.hp.dice})` : ''}${c.hp.extra ? ` ${c.hp.extra}` : ''}`,
+    hpLine: (c) => `${c.hp.hp ?? ''}${wrapIf(c.hp.dice, ' (', ')')}${wrapIf(c.hp.extra)}`,
     fort: (c) => c.saves.fort.value ?? 0,
     ref: (c) => c.saves.ref.value ?? 0,
     will: (c) => c.saves.will.value ?? 0,
@@ -12088,7 +12087,7 @@ const CreatureGenMod = (() => {
     const s = HANDOUT_STYLE;
     const head = headings.map((h) => `<th style="${s.th}">${escapeHtml(h)}</th>`).join('');
     const body = rows
-      .map((cells) => `<tr>${cells.map((c) => `<td style="${s.td}">${c}</td>`).join('')}</tr>`)
+      .map((cells) => '<tr>' + cells.map((c) => `<td style="${s.td}">${c}</td>`).join('') + '</tr>')
       .join('');
     return `<table style="${s.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
@@ -12396,12 +12395,12 @@ const CreatureGenMod = (() => {
     }
     // Skills: "Knowledge (local)" is listed under "Knowledge". Spells: a
     // metamagic word ("maximized fireball") is not part of the spell's name.
-    const target =
-      kind === 'skill'
-        ? name.replace(/\s*\(.*$/, '')
-        : kind === 'spell'
-          ? name.replace(METAMAGIC, '')
-          : name;
+    let target = name;
+    if (kind === 'skill') {
+      target = name.replace(/\s*\(.*$/, '');
+    } else if (kind === 'spell') {
+      target = name.replace(METAMAGIC, '');
+    }
     const url = `${base}${encodeURIComponent(target.trim()).replaceAll('%20', '+')}`;
     return `<a href="${escapeHtml(url)}" style="color:${COLOR_ACCENT};text-decoration:underline">${text}</a>`;
   }
@@ -12490,7 +12489,10 @@ const CreatureGenMod = (() => {
    */
   function withBonus(dice, bonus) {
     const n = Number(bonus) || 0;
-    return n === 0 ? dice : `${dice}${n > 0 ? '+' : ''}${n}`;
+    if (n === 0) {
+      return dice;
+    }
+    return n > 0 ? `${dice}+${n}` : `${dice}${n}`;
   }
 
   /**
@@ -13176,11 +13178,9 @@ const CreatureGenMod = (() => {
           body.push(actButton(ctx, optionLabel(option), `atk ${kind} ${i}`))
         );
       }
-      body.push(buildSectionLabel(t('cards.maneuvers', lang)));
       body.push(
-        actButton(ctx, `${t('cards.cmb', lang)} ${signed(creature.cmb.value ?? 0)}`, 'cmb')
-      );
-      body.push(
+        buildSectionLabel(t('cards.maneuvers', lang)),
+        actButton(ctx, `${t('cards.cmb', lang)} ${signed(creature.cmb.value ?? 0)}`, 'cmb'),
         noteLine(
           `${t('cards.cmd', lang)} ${creature.cmd.value ?? '—'}${wrapIf(creature.cmd.riders)}`
         )
@@ -13238,8 +13238,8 @@ const CreatureGenMod = (() => {
         }
       }
       if (creature.feats.length) {
-        body.push(buildSectionLabel(t('cards.feats', lang)));
         body.push(
+          buildSectionLabel(t('cards.feats', lang)),
           `<div>${creature.feats.map((f) => ruleLink(f.name, 'feat', site) + wrapIf(escapeHtml(f.riders || ''))).join(', ')}</div>`
         );
       }
@@ -13553,12 +13553,11 @@ const CreatureGenMod = (() => {
     if (!looksEncoded) {
       return text;
     }
-    try {
-      // escape() writes %uXXXX, which decodeURIComponent cannot read.
-      return unescape(text);
-    } catch {
-      return text;
-    }
+    // escape() writes %uXXXX, which decodeURIComponent cannot read; %XX is
+    // one Latin-1 character, as unescape() reads it.
+    return text.replaceAll(/%u([0-9a-f]{4})|%([0-9a-f]{2})/gi, (_, wide, byte) =>
+      String.fromCodePoint(Number.parseInt(wide ?? byte, 16))
+    );
   }
 
   /**
@@ -13571,7 +13570,9 @@ const CreatureGenMod = (() => {
     return text.replaceAll(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi, (whole, code) => {
       if (code[0] === '#') {
         const n =
-          code[1] === 'x' || code[1] === 'X' ? parseInt(code.slice(2), 16) : Number(code.slice(1));
+          code[1] === 'x' || code[1] === 'X'
+            ? Number.parseInt(code.slice(2), 16)
+            : Number(code.slice(1));
         return Number.isFinite(n) && n > 0 ? String.fromCodePoint(n) : whole;
       }
       const named = NAMED_ENTITIES[code.toLowerCase()];
@@ -13597,7 +13598,7 @@ const CreatureGenMod = (() => {
       .replaceAll(/[  -   　\t]/g, ' ')
       .replaceAll(/[​-‍⁠﻿­]/g, '')
       .replaceAll(/[‐-–−﹣－]/g, '-')
-      .replaceAll(/―/g, '—')
+      .replaceAll('―', '—')
       .replaceAll(/[‘’‛′]/g, "'")
       .replaceAll(/[“”‟″]/g, '"')
       .replaceAll(/\/\s*[xX](?=\d)/g, '/×')
@@ -13980,7 +13981,7 @@ treasure = other_items_treasure`;
    * @returns {string} Handout HTML.
    */
   function templateHandoutHtml(key, intro) {
-    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
     const lines = [
       ...(Array.isArray(intro) ? intro : [])
         .map(toText)
@@ -15426,8 +15427,8 @@ treasure = other_items_treasure`;
     fillCharacter(character, creature, { hp, lang: options.lang, profile: options.profile });
     const bar = settings.hpBar === 'none' ? null : `bar${settings.hpBar}_value`;
     // A wounded token keeps its hit points; one at full health stays at full.
-    const before = bar ? Number(token.get(bar)) : NaN;
-    const beforeMax = bar ? Number(token.get(bar.replace('_value', '_max'))) : NaN;
+    const before = bar ? Number(token.get(bar)) : Number.NaN;
+    const beforeMax = bar ? Number(token.get(bar.replace('_value', '_max'))) : Number.NaN;
     const wasFull = Number.isFinite(beforeMax) && before >= beforeMax;
     setUpToken(token, creature, settings, { charId: character.id, hp });
     if (
@@ -15485,8 +15486,8 @@ treasure = other_items_treasure`;
     const done = results.filter((r) => r.ok).length;
     const linked = results.filter((r) => r.linked).length;
     const failed = results.length - done;
-    body.push(buildDivider());
     body.push(
+      buildDivider(),
       noteLine(
         linked
           ? t('messages.importSummaryLinked', lang, { made: done - linked, linked, failed })
@@ -16342,7 +16343,7 @@ treasure = other_items_treasure`;
         t('handout.settings.does', lang),
       ],
       Object.keys(DEFAULT_SETTINGS).map((key) => [
-        `${escapeHtml(t(`settings.${key}`, lang))}<br>${code(key)}`,
+        `${escapeHtml(t('settings.' + key, lang))}<br>${code(key)}`,
         code(String(DEFAULT_SETTINGS[key])),
         escapeHtml(t(`handout.settings.rows.${key}`, lang)),
       ])
@@ -16404,10 +16405,9 @@ skip npc_dr</pre>
   function buildDeckHtml(locale) {
     const lang = getLocale(locale);
     const tr = (key, vars) => t(key, lang, vars);
-    const btn = (key, cmd, dark = false) =>
-      `<a href="${escapeHtml(`${COMMAND} ${cmd}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
     const btnRaw = (key, command, dark = false) =>
-      `<a href="${escapeHtml(command)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
+      `<a href="${escapeHtml(command)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr('buttons.' + key))}</a>`;
+    const btn = (key, cmd, dark = false) => btnRaw(key, (COMMAND + ' ' + cmd).trim(), dark);
     const group = (titleKey, descKey, buttons) =>
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
     const q = (key) => `?{${tr(key).replaceAll(/[|,{}]/g, ' ')}}`;
@@ -16638,8 +16638,7 @@ skip npc_dr</pre>
         );
       }
     }
-    parts.push(buildDivider());
-    parts.push(buildButton(t('buttons.back', lang), `${COMMAND} menu`));
+    parts.push(buildDivider(), buildButton(t('buttons.back', lang), `${COMMAND} menu`));
     whisper(playerId, t('titles.settings', lang), parts);
   }
 
@@ -16654,10 +16653,11 @@ skip npc_dr</pre>
     const help = helpHandoutLink();
     const parts = [buildSectionLabel(t('handout.commands.title', lang))];
     for (const [args, key] of COMMAND_LIST) {
+      const command = (COMMAND + ' ' + args).trim().replaceAll('<', '&lt;').replaceAll('>', '&gt;');
       parts.push(
-        `<div style="margin:3px 0"><code>${`${COMMAND} ${args}`.trim().replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</code></div>`
+        `<div style="margin:3px 0"><code>${command}</code></div>`,
+        noteLine(t(`help.${key}`, lang))
       );
-      parts.push(noteLine(t(`help.${key}`, lang)));
     }
     parts.push(buildDivider());
     if (help) {
@@ -17050,7 +17050,7 @@ skip npc_dr</pre>
       sandbox = '';
     }
     log(
-      `-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=- ${sandbox ? `Mod Script Sandbox v${sandbox}` : ''}`
+      `-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=- ${wrapIf(sandbox, 'Mod Script Sandbox v')}`
     );
     showStartup(fresh, legacy);
   }

@@ -106,7 +106,7 @@ export function buildHelpHtml(locale) {
       t('handout.settings.does', lang),
     ],
     Object.keys(DEFAULT_SETTINGS).map((key) => [
-      `${escapeHtml(t(`settings.${key}`, lang))}<br>${code(key)}`,
+      `${escapeHtml(t('settings.' + key, lang))}<br>${code(key)}`,
       code(String(DEFAULT_SETTINGS[key])),
       escapeHtml(t(`handout.settings.rows.${key}`, lang)),
     ])
@@ -168,10 +168,9 @@ skip npc_dr</pre>
 export function buildDeckHtml(locale) {
   const lang = getLocale(locale);
   const tr = (key, vars) => t(key, lang, vars);
-  const btn = (key, cmd, dark = false) =>
-    `<a href="${escapeHtml(`${COMMAND} ${cmd}`.trim())}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
   const btnRaw = (key, command, dark = false) =>
-    `<a href="${escapeHtml(command)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr(`buttons.${key}`))}</a>`;
+    `<a href="${escapeHtml(command)}" style="${dark ? STYLE.btnDark : STYLE.btn}">${escapeHtml(tr('buttons.' + key))}</a>`;
+  const btn = (key, cmd, dark = false) => btnRaw(key, (COMMAND + ' ' + cmd).trim(), dark);
   const group = (titleKey, descKey, buttons) =>
     `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div><div>${buttons.join('')}</div>`;
   const q = (key) => `?{${tr(key).replaceAll(/[|,{}]/g, ' ')}}`;
