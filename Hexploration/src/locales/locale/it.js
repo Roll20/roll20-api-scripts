@@ -1,4 +1,11 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**Hexploration {version}** è pronto. Disegna forme sopra l\'area da nascondere, selezionale e fai clic su Riempi. La dispensa "{deck}" ha un pulsante per ogni comando.',
+  },
+  ready: {
+    body: '**Hexploration {version}** è pronto.',
+    hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+  },
   titles: {
     ready: 'Hexploration è pronto.',
     settings: 'Impostazioni di Hexploration',
@@ -32,6 +39,9 @@ const TRANSLATION = {
     mark: 'Segna posizione',
     unmark: 'Rimuovi segno',
     name: 'Nomina esagono',
+    place: 'Luogo nascosto',
+    explorer: 'Esploratore',
+    explorerOff: 'Non esploratore',
     settings: 'Impostazioni',
     pageSettings: 'Impostazioni pagina',
     status: 'Stato',
@@ -43,9 +53,12 @@ const TRANSLATION = {
     menu: 'Menu',
     clearOverrides: 'Cancella sostituzioni',
     confirmReset: 'Sì, rimuovi tutti gli esagoni',
+    hideReady: 'Nascondi al caricamento',
+    deck: 'Plancia comandi',
   },
   prompts: {
     name: 'Nome della posizione (lascia vuoto per cancellare)',
+    place: 'Nome del luogo (lascia vuoto per rimuovere il luogo)',
   },
   values: {
     on: 'Attivo',
@@ -141,6 +154,10 @@ const TRANSLATION = {
       label: 'Ping sulle scoperte',
       desc: 'Quando è attivo, i giocatori ricevono un ping su una posizione con nome quando viene scoperta.',
     },
+    showReadyMessage: {
+      label: 'Mostra il messaggio di pronto al caricamento',
+      desc: "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
+    },
     hideCoveredTokens: {
       label: 'Nascondi i segnalini coperti',
       desc: 'Roll20 disegna nomi, barre e aure sopra gli esagoni. Quando è attivo, i segnalini sotto un esagono coperto hanno il nome visibile ai giocatori, le barre e le aure disattivati, e riattivati quando vengono scoperti.',
@@ -153,6 +170,10 @@ const TRANSLATION = {
     hexes: 'Esagoni',
     named: 'Esagoni con nome',
     icons: 'Segnalini di posizione',
+    areas: 'Posizioni ad area',
+    places: 'Luoghi nascosti',
+    foundPlaces: 'Luoghi trovati',
+    explorers: 'Segnalini esploratori',
     glimpsed: 'Esagoni intravisti',
     pending: 'Posizioni in attesa di riempimento',
     calibrated: 'Calibrato',
@@ -174,6 +195,10 @@ const TRANSLATION = {
     marked:
       'Posizioni nascoste negli esagoni esistenti: {attached}. In attesa del prossimo riempimento che li ricopra: {pending}.',
     unmarked: 'Segnalini che non rappresentano più posizioni: {count}.',
+    placed: 'Luoghi nascosti denominati "{name}": {count}. I loro mirini sono sul livello del GM.',
+    placesRemoved: 'Luoghi nascosti rimossi: {count}.',
+    explorersSet: 'Segnalini esploratori: {count}. Esagoni rivelati: {revealed}.',
+    explorersCleared: 'Segnalini che non sono più esploratori: {count}.',
     settingChanged: '{setting} impostato su {value}.',
     rescanned:
       'Nuova scansione completata. Conservati: {kept}. Adottati: {adopted}. Ricollocati: {moved}. Mancanti e dimenticati: {dropped}. Etichette ricollegate: {labels}. Segnalini di posizione ricollegati: {icons}.',
@@ -204,6 +229,7 @@ const TRANSLATION = {
     nothingToConceal: 'Seleziona forme disegnate o segnalini da nascondere.',
     nothingToReveal: 'Seleziona esagoni, forme disegnate o segnalini da rivelare.',
     noTokens: 'Seleziona prima uno o più segnalini.',
+    noLocations: 'Seleziona prima uno o più segnalini o puntine della mappa.',
     noHexes: 'Seleziona prima uno o più esagoni (o segnalini che si trovano sugli esagoni).',
     nothingToUndo: "Non c'è nessun riempimento da annullare.",
     unknownCommand: 'Comando sconosciuto: {command}',
@@ -246,6 +272,11 @@ const TRANSLATION = {
     name: 'Assegna un nome agli esagoni selezionati o agli esagoni sotto i segnalini selezionati. Lascia il nome vuoto per cancellarlo.',
     mark: 'Trasforma i segnalini selezionati in posizioni nascoste.',
     unmark: 'Fai in modo che i segnalini selezionati non siano più posizioni nascoste.',
+    place:
+      'Rende gli esagoni selezionati (o gli esagoni sotto i segnalini o le puntine selezionati) luoghi nascosti, segnati da un mirino sul livello del GM. Lascia il nome vuoto per rimuoverli.',
+    explorer:
+      'Permette ai segnalini selezionati di rivelare esagoni, qualunque cosa rappresentino: una casa, un carro, una nave o un segnalino del gruppo.',
+    explorerOff: 'I segnalini selezionati smettono di essere esploratori.',
     set: "Modifica un'impostazione o mostra tutte le impostazioni.",
     pageSet: "Sostituisci un'impostazione di rivelazione solo nella pagina corrente.",
     pageClear: 'Rimuovi le sostituzioni della pagina corrente.',
@@ -266,6 +297,8 @@ const TRANSLATION = {
       'Seleziona esagoni, forme o segnalini per rivelarli o coprirli di nuovo. Esplora rivela attorno ai segnalini selezionati come se si fossero appena spostati.',
     locationsDesc:
       'Seleziona i segnalini per nasconderli come posizioni sotto gli esagoni. Seleziona esagoni o segnalini per nominare un esagono.',
+    placesDesc:
+      'Seleziona segnalini o puntine per nasconderli come posizioni; seleziona esagoni per un luogo nascosto con un mirino del GM; seleziona un segnalino di casa o nave per renderlo esploratore.',
     toolsDesc:
       'Impostazioni, sostituzioni di pagina, stato, nuova scansione delle pagine copiate e calibrazione della griglia.',
     footer: 'Consulta la dispensa "{help}" per le istruzioni complete.',
@@ -319,6 +352,15 @@ const TRANSLATION = {
         "Annuncia le scoperte sceglie se l'annuncio lo vedono tutti, solo il GM o nessuno. Ping sulle scoperte sposta anche la visuale dei giocatori sulla posizione.",
       ],
     },
+    places: {
+      heading: 'Puntine, aree, luoghi nascosti ed esploratori',
+      points: [
+        "Segna posizione funziona anche sulle puntine della mappa. Finché il suo esagono è coperto, la puntina è visibile solo al GM; quando l'esagono viene rivelato, la puntina viene mostrata di nuovo e il suo titolo annunciato.",
+        "Un segnalino di posizione che copre più esagoni è una posizione ad area, come un villaggio o una foresta. È nascosto sotto tutti quegli esagoni, e rivelarne uno qualsiasi scopre l'intera area.",
+        'Luogo nascosto dà un nome agli esagoni selezionati e disegna un mirino rosso su ciascuno nel livello del GM, così vedi dove sono i luoghi nascosti. Quando un luogo viene trovato, viene annunciato, e il suo mirino diventa grigio e resta per il GM. Luogo nascosto con un nome vuoto rimuove i luoghi, trovati o no. Come le etichette dei nomi, in Jumpgate i mirini si vedono sopra gli esagoni coperti solo quando il Livello degli esagoni è il livello dei segnalini.',
+        'Esploratore permette ai segnalini selezionati di rivelare esagoni, qualunque cosa rappresentino e chiunque li controlli, così una casa, un carro, una nave o un segnalino del gruppo può esplorare al posto di un segnalino personaggio. Gli esploratori possono stare sul livello dei segnalini o sul livello della mappa.',
+      ],
+    },
     settings: {
       heading: 'Impostazioni',
       intro:
@@ -361,6 +403,7 @@ const TRANSLATION = {
     languages: {
       heading: 'Lingue',
       body: 'Scegli una lingua con !hexploration set language. Lingue disponibili:',
+      switch: 'Fai clic su un codice per passare a quella lingua.',
       colLanguage: 'Lingua',
       colNative: 'Nome originale',
       colCode: 'Codice',

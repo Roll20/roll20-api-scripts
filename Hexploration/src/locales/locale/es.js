@@ -1,4 +1,11 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**Hexploration {version}** está listo. Dibuja formas sobre la zona que quieres ocultar, selecciónalas y haz clic en Rellenar. El documento "{deck}" tiene un botón para cada orden.',
+  },
+  ready: {
+    body: '**Hexploration {version}** está listo.',
+    hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Configuración.',
+  },
   titles: {
     ready: 'Hexploration está listo.',
     settings: 'Configuración de Hexploration',
@@ -32,6 +39,9 @@ const TRANSLATION = {
     mark: 'Marcar ubicación',
     unmark: 'Desmarcar',
     name: 'Nombrar hexágono',
+    place: 'Lugar oculto',
+    explorer: 'Explorador',
+    explorerOff: 'No explorador',
     settings: 'Configuración',
     pageSettings: 'Configuración de página',
     status: 'Estado',
@@ -43,9 +53,12 @@ const TRANSLATION = {
     menu: 'Menú',
     clearOverrides: 'Borrar anulaciones',
     confirmReset: 'Sí, eliminar todos los hexágonos',
+    hideReady: 'Ocultar al cargar',
+    deck: 'Panel de órdenes',
   },
   prompts: {
     name: 'Nombre de la ubicación (déjelo vacío para borrarlo)',
+    place: 'Nombre del lugar (déjalo vacío para eliminar el lugar)',
   },
   values: {
     on: 'Activado',
@@ -141,6 +154,10 @@ const TRANSLATION = {
       label: 'Hacer ping a los descubrimientos',
       desc: 'Cuando está activado, los jugadores reciben un ping a una ubicación con nombre cuando se descubre.',
     },
+    showReadyMessage: {
+      label: 'Mostrar el mensaje de listo al cargar',
+      desc: 'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Configuración cada vez que se inicia el sandbox de la API.',
+    },
     hideCoveredTokens: {
       label: 'Ocultar fichas cubiertas',
       desc: 'Roll20 dibuja nombres, barras y auras sobre los hexágonos. Cuando está activado, las fichas bajo un hexágono cubierto tienen desactivados su nombre, barras y auras visibles para los jugadores, que se vuelven a activar cuando se descubren.',
@@ -153,6 +170,10 @@ const TRANSLATION = {
     hexes: 'Hexágonos',
     named: 'Hexágonos con nombre',
     icons: 'Fichas de ubicación',
+    areas: 'Ubicaciones de área',
+    places: 'Lugares ocultos',
+    foundPlaces: 'Lugares encontrados',
+    explorers: 'Fichas exploradoras',
     glimpsed: 'Hexágonos vislumbrados',
     pending: 'Ubicaciones pendientes de relleno',
     calibrated: 'Calibrado',
@@ -174,6 +195,10 @@ const TRANSLATION = {
     marked:
       'Ubicaciones ocultas en hexágonos existentes: {attached}. Esperando el siguiente relleno que los cubra: {pending}.',
     unmarked: 'Fichas que ya no son ubicaciones: {count}.',
+    placed: 'Lugares ocultos llamados "{name}": {count}. Sus retículas están en la capa del DJ.',
+    placesRemoved: 'Lugares ocultos eliminados: {count}.',
+    explorersSet: 'Fichas exploradoras: {count}. Hexágonos revelados: {revealed}.',
+    explorersCleared: 'Fichas que ya no son exploradoras: {count}.',
     settingChanged: '{setting} establecido en {value}.',
     rescanned:
       'Nuevo escaneo completado. Conservados: {kept}. Adoptados: {adopted}. Reubicados: {moved}. Desaparecidos y olvidados: {dropped}. Etiquetas vinculadas de nuevo: {labels}. Fichas de ubicación vinculadas de nuevo: {icons}.',
@@ -204,6 +229,7 @@ const TRANSLATION = {
     nothingToConceal: 'Seleccione formas dibujadas o fichas para ocultar.',
     nothingToReveal: 'Selecciona hexágonos, formas dibujadas o fichas para revelar.',
     noTokens: 'Seleccione una o más fichas primero.',
+    noLocations: 'Seleccione primero una o más fichas o chinchetas del mapa.',
     noHexes: 'Selecciona uno o más hexágonos (o fichas que se encuentren en hexágonos) primero.',
     nothingToUndo: 'No hay ningún relleno que deshacer.',
     unknownCommand: 'Comando desconocido: {command}',
@@ -247,6 +273,11 @@ const TRANSLATION = {
     name: 'Nombra los hexágonos seleccionados, o los hexágonos debajo de las fichas seleccionadas. Deje el nombre vacío para borrarlo.',
     mark: 'Convierte las fichas seleccionadas en ubicaciones ocultas.',
     unmark: 'Hace que las fichas seleccionadas dejen de ser ubicaciones ocultas.',
+    place:
+      'Convierte los hexágonos seleccionados (o los hexágonos debajo de las fichas o chinchetas seleccionadas) en lugares ocultos, marcados con una retícula en la capa del DJ. Deja el nombre vacío para eliminarlos.',
+    explorer:
+      'Permite que las fichas seleccionadas revelen hexágonos, representen lo que representen, para una casa, un carro, un barco o un marcador del grupo.',
+    explorerOff: 'Hace que las fichas seleccionadas dejen de ser exploradoras.',
     set: 'Cambie una configuración o muestre todas las configuraciones.',
     pageSet: 'Anula una configuración de revelación solo en la página actual.',
     pageClear: 'Elimine las anulaciones de la página actual.',
@@ -267,6 +298,8 @@ const TRANSLATION = {
       'Selecciona hexágonos, formas o fichas para revelarlos o volver a cubrirlos. Explorar revela alrededor de las fichas seleccionadas como si se hubieran movido.',
     locationsDesc:
       'Selecciona fichas para ocultarlas como ubicaciones debajo de hexágonos. Selecciona hexágonos o fichas para nombrar un hexágono.',
+    placesDesc:
+      'Selecciona fichas o chinchetas para ocultarlas como ubicaciones; selecciona hexágonos para un lugar oculto con retícula del DJ; selecciona una ficha de casa o de barco para hacerla exploradora.',
     toolsDesc:
       'Configuraciones, anulaciones de páginas, estado, volver a escanear páginas copiadas y calibrar la cuadrícula.',
     footer: 'Consulte el folleto "{help}" para obtener instrucciones completas.',
@@ -320,6 +353,15 @@ const TRANSLATION = {
         'Anunciar descubrimientos elige si ven el anuncio todos, solo el DJ o nadie. Hacer ping a los descubrimientos también mueve la vista de los jugadores a la ubicación.',
       ],
     },
+    places: {
+      heading: 'Chinchetas, áreas, lugares ocultos y exploradores',
+      points: [
+        'Marcar ubicación también funciona con las chinchetas del mapa. Mientras su hexágono está cubierto, la chincheta solo es visible para el DJ; cuando se revela el hexágono, la chincheta se vuelve a mostrar y se anuncia su título.',
+        'Una ficha de ubicación que cubre varios hexágonos es una ubicación de área, como un pueblo o un bosque. Se oculta bajo todos esos hexágonos, y revelar cualquiera de ellos descubre toda el área.',
+        'Lugar oculto nombra los hexágonos seleccionados y dibuja una retícula roja sobre cada uno en la capa del DJ, para que veas dónde están los lugares ocultos. Cuando se encuentra un lugar, se anuncia, y su retícula se vuelve gris y se queda para el DJ. Lugar oculto con un nombre vacío elimina los lugares, encontrados o no. Igual que las etiquetas de nombre, en Jumpgate las retículas solo se ven sobre hexágonos cubiertos cuando la Capa de hexágonos es la capa de fichas.',
+        'Explorador permite que las fichas seleccionadas revelen hexágonos, representen lo que representen y las controle quien las controle, de modo que una casa, un carro, un barco o un marcador del grupo puede explorar en lugar de una ficha de personaje. Los exploradores pueden estar en la capa de fichas o en la capa del mapa.',
+      ],
+    },
     settings: {
       heading: 'Ajustes',
       intro:
@@ -362,6 +404,7 @@ const TRANSLATION = {
     languages: {
       heading: 'Idiomas',
       body: 'Elija un idioma con !hexploration set language. Idiomas disponibles:',
+      switch: 'Haz clic en un código para cambiar a ese idioma.',
       colLanguage: 'Idioma',
       colNative: 'Nombre original',
       colCode: 'Código',

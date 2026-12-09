@@ -1,4 +1,11 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**Hexploration {version}** er klar. Tegn figurer over det område, der skal skjules, vælg dem og klik på Fyld. Uddelingsarket "{deck}" har en knap til hver kommando.',
+  },
+  ready: {
+    body: '**Hexploration {version}** er klar.',
+    hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+  },
   titles: {
     ready: 'Hexploration er klar.',
     settings: 'Indstillinger for Hexploration',
@@ -32,6 +39,9 @@ const TRANSLATION = {
     mark: 'Marker sted',
     unmark: 'Fjern markering',
     name: 'Navngiv hexfelt',
+    place: 'Skjult sted',
+    explorer: 'Opdagelsesrejsende',
+    explorerOff: 'Ikke opdagelsesrejsende',
     settings: 'Indstillinger',
     pageSettings: 'Sideindstillinger',
     status: 'Status',
@@ -43,9 +53,12 @@ const TRANSLATION = {
     menu: 'Menu',
     clearOverrides: 'Ryd tilsidesættelser',
     confirmReset: 'Ja, fjern alle hexfelter',
+    hideReady: 'Skjul ved indlæsning',
+    deck: 'Kommandopanel',
   },
   prompts: {
     name: 'Stednavn (lad feltet være tomt for at rydde)',
+    place: 'Stednavn (lad det stå tomt for at fjerne stedet)',
   },
   values: {
     on: 'Til',
@@ -141,6 +154,10 @@ const TRANSLATION = {
       label: 'Ping opdagelser',
       desc: 'Når den er aktiveret, bliver spillere pinget til en navngiven placering, når den opdages.',
     },
+    showReadyMessage: {
+      label: 'Vis klar-beskeden ved indlæsning',
+      desc: 'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+    },
     hideCoveredTokens: {
       label: 'Skjul dækkede tokens',
       desc: 'Roll20 tegner navne, bjælker og auraer over hexfelter. Når den er tændt, får tokens under et dækket hexfelt deres spillersynlige navn, bjælker og auraer slået fra, og de slås til igen, når tokens afdækkes.',
@@ -153,6 +170,10 @@ const TRANSLATION = {
     hexes: 'Hexfelter',
     named: 'Navngivne hexfelter',
     icons: 'Stedtokens',
+    areas: 'Områdesteder',
+    places: 'Skjulte steder',
+    foundPlaces: 'Fundne steder',
+    explorers: 'Opdagelsestokens',
     glimpsed: 'Gennemsigtige hexfelter',
     pending: 'Steder, der venter på fyld',
     calibrated: 'Kalibreret',
@@ -174,6 +195,10 @@ const TRANSLATION = {
     marked:
       'Placeringer skjult i eksisterende hexfelter: {attached}. Venter på den næste fyldning, der dækker dem: {pending}.',
     unmarked: 'Tokens, der ikke længere er placeringer: {count}.',
+    placed: 'Skjulte steder med navnet "{name}": {count}. Deres sigtekorn er på SL-laget.',
+    placesRemoved: 'Skjulte steder fjernet: {count}.',
+    explorersSet: 'Opdagelsestokens: {count}. Afslørede hexfelter: {revealed}.',
+    explorersCleared: 'Tokens, der ikke længere er opdagelsesrejsende: {count}.',
     settingChanged: '{setting} indstillet til {value}.',
     rescanned:
       'Genscanning fuldført. Beholdt: {kept}. Overtaget: {adopted}. Omplaceret: {moved}. Manglende og glemt: {dropped}. Etiketter genlinket: {labels}. Placeringstokens genlinket: {icons}.',
@@ -203,6 +228,7 @@ const TRANSLATION = {
     nothingToConceal: 'Vælg tegnede figurer eller tokens til at skjule.',
     nothingToReveal: 'Vælg hexfelter, tegnede figurer eller tokens, der skal afsløres.',
     noTokens: 'Vælg først et eller flere tokens.',
+    noLocations: 'Vælg først et eller flere tokens eller kortnåle.',
     noHexes: 'Vælg først et eller flere hexfelter (eller tokens, der står på hexfelter).',
     nothingToUndo: 'Der er ingen udfyldning at fortryde.',
     unknownCommand: 'Ukendt kommando: {command}',
@@ -243,6 +269,11 @@ const TRANSLATION = {
     name: 'Navngiv de valgte hexfelter eller hexfelterne under de valgte tokens. Lad navnet stå tomt for at rydde det.',
     mark: 'Gør de valgte tokens til skjulte placeringer.',
     unmark: 'Stop de valgte tokens med at være skjulte placeringer.',
+    place:
+      'Gør de valgte hexfelter (eller hexfelterne under de valgte tokens eller nåle) til skjulte steder, markeret med et sigtekorn på SL-laget. Lad navnet stå tomt for at fjerne dem.',
+    explorer:
+      'Lad de valgte tokens afsløre hexfelter, uanset hvad de forestiller, til et hus, en vogn, et skib eller en gruppemarkør.',
+    explorerOff: 'Gør de valgte tokens til ikke-opdagelsesrejsende igen.',
     set: 'Skift en indstilling, eller vis alle indstillinger.',
     pageSet: 'Tilsidesæt kun en afsløringsindstilling på den aktuelle side.',
     pageClear: 'Fjern den aktuelle sides tilsidesættelser.',
@@ -263,6 +294,8 @@ const TRANSLATION = {
       'Vælg hexfelter, figurer eller tokens for at afsløre dem eller dække dem igen. Udforsk afslører omkring valgte tokens, som om de var flyttet.',
     locationsDesc:
       'Vælg tokens for at skjule dem som placeringer under hexfelter. Vælg hexfelter eller tokens for at navngive et hexfelt.',
+    placesDesc:
+      'Vælg tokens eller nåle for at skjule dem som steder; vælg hexfelter til et skjult sted med et SL-sigtekorn; vælg et hus- eller skibstoken for at gøre det til opdagelsesrejsende.',
     toolsDesc:
       'Indstillinger, sidetilsidesættelser, status, genscanning af kopierede sider og kalibrering af gitteret.',
     footer: 'Se "{help}"-uddelingsark for fuldstændige instruktioner.',
@@ -316,6 +349,15 @@ const TRANSLATION = {
         'Annoncer opdagelser bestemmer, om alle, kun GM eller ingen ser meddelelsen. Ping opdagelser flytter desuden spillernes visning hen til stedet.',
       ],
     },
+    places: {
+      heading: 'Nåle, områder, skjulte steder og opdagelsesrejsende',
+      points: [
+        'Marker sted virker også på kortnåle. Mens dens hexfelt er dækket, er nålen kun synlig for SL; når hexfeltet afsløres, vises nålen igen, og dens titel annonceres.',
+        'Et stedtoken, der dækker flere hexfelter, er et områdested, for eksempel en landsby eller en skov. Det skjules under alle disse hexfelter, og når et af dem afsløres, afdækkes hele området.',
+        'Skjult sted navngiver de valgte hexfelter og tegner et rødt sigtekorn over hvert af dem på SL-laget, så du kan se, hvor de skjulte steder er. Når et sted findes, annonceres det, og dets sigtekorn bliver gråt og bliver stående for SL. Skjult sted med et tomt navn fjerner stederne, fundne eller ej. Ligesom navneetiketter vises sigtekorn i Jumpgate kun over dækkede hexfelter, når Lag for hexfelter er sat til tokenlaget.',
+        'Opdagelsesrejsende lader de valgte tokens afsløre hexfelter, uanset hvad de forestiller, og hvem der styrer dem, så et hus, en vogn, et skib eller en gruppemarkør kan udforske i stedet for et figurtoken. Opdagelsesrejsende kan ligge på tokenlaget eller kortlaget.',
+      ],
+    },
     settings: {
       heading: 'Indstillinger',
       intro:
@@ -358,6 +400,7 @@ const TRANSLATION = {
     languages: {
       heading: 'Sprog',
       body: 'Vælg et sprog med !hexploration set language. Tilgængelige sprog:',
+      switch: 'Klik på en kode for at skifte til det sprog.',
       colLanguage: 'Sprog',
       colNative: 'Eget navn',
       colCode: 'Kode',

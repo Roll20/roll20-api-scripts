@@ -1,4 +1,11 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**Hexploration {version}** 준비 완료. 숨길 지역 위에 도형을 그리고 선택한 다음 채우기를 클릭하세요. "{deck}" 핸드아웃에는 모든 명령의 버튼이 있습니다.',
+  },
+  ready: {
+    body: '**Hexploration {version}** 준비 완료.',
+    hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
+  },
   titles: {
     ready: 'Hexploration이 준비되었습니다.',
     settings: 'Hexploration 설정',
@@ -32,6 +39,9 @@ const TRANSLATION = {
     mark: '위치 표시',
     unmark: '표시 해제',
     name: '헥스 이름 지정',
+    place: '숨겨진 장소',
+    explorer: '탐험가',
+    explorerOff: '탐험가 해제',
     settings: '설정',
     pageSettings: '페이지 설정',
     status: '상태',
@@ -43,9 +53,12 @@ const TRANSLATION = {
     menu: '메뉴',
     clearOverrides: '재정의 지우기',
     confirmReset: '예, 모든 헥스 제거',
+    hideReady: '불러올 때 숨기기',
+    deck: '명령 덱',
   },
   prompts: {
     name: '위치 이름(지우려면 비워 두세요)',
+    place: '장소 이름 (장소를 제거하려면 비워 두세요)',
   },
   values: {
     on: '켜짐',
@@ -141,6 +154,10 @@ const TRANSLATION = {
       label: '발견 위치 핑',
       desc: '켜져 있으면 이름이 지정된 위치가 발견되면 플레이어에게 해당 위치로 핑이 전송됩니다.',
     },
+    showReadyMessage: {
+      label: '불러올 때 준비 메시지 표시',
+      desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
+    },
     hideCoveredTokens: {
       label: '덮인 토큰 숨기기',
       desc: 'Roll20은 이름, 막대, 오라를 헥스 위에 그립니다. 켜져 있으면 덮인 헥스 아래에 있는 토큰의 플레이어에게 보이는 이름, 막대, 오라를 끄고, 덮개가 벗겨지면 다시 켭니다.',
@@ -153,6 +170,10 @@ const TRANSLATION = {
     hexes: '헥스',
     named: '명명된 헥스',
     icons: '위치 토큰',
+    areas: '지역 위치',
+    places: '숨겨진 장소',
+    foundPlaces: '발견된 장소',
+    explorers: '탐험가 토큰',
     glimpsed: '반투명 헥스',
     pending: '채우기를 기다리는 위치',
     calibrated: '보정됨',
@@ -174,6 +195,10 @@ const TRANSLATION = {
     marked:
       '기존 헥스 아래에 숨긴 위치: {attached}. 이 위치를 덮을 다음 채우기를 기다리는 위치: {pending}.',
     unmarked: '더 이상 위치가 아닌 토큰: {count}.',
+    placed: '"{name}"이라는 숨겨진 장소: {count}. 조준선은 GM 레이어에 있습니다.',
+    placesRemoved: '제거된 숨겨진 장소: {count}.',
+    explorersSet: '탐험가 토큰: {count}. 공개된 헥스: {revealed}.',
+    explorersCleared: '더 이상 탐험가가 아닌 토큰: {count}.',
     settingChanged: '{setting}이(가) {value}로 설정되었습니다.',
     rescanned:
       '다시 스캔이 완료되었습니다. 유지됨: {kept}. 채택됨: {adopted}. 재배치됨: {moved}. 누락 및 잊혀짐: {dropped}. 다시 연결된 라벨: {labels}. 다시 연결된 위치 토큰: {icons}.',
@@ -203,6 +228,7 @@ const TRANSLATION = {
     nothingToConceal: '숨길 그려진 모양이나 토큰을 선택하세요.',
     nothingToReveal: '공개할 헥스, 그려진 도형 또는 토큰을 선택하세요.',
     noTokens: '먼저 하나 이상의 토큰을 선택하세요.',
+    noLocations: '먼저 하나 이상의 토큰이나 지도 핀을 선택하세요.',
     noHexes: '먼저 하나 이상의 헥스(또는 헥스 위에 있는 토큰)를 선택하세요.',
     nothingToUndo: '실행 취소할 채우기가 없습니다.',
     unknownCommand: '알 수 없는 명령: {command}',
@@ -242,6 +268,11 @@ const TRANSLATION = {
     name: '선택한 헥스 또는 선택한 토큰 아래의 헥스의 이름을 지정합니다. 이름을 지우려면 이름을 비워 두세요.',
     mark: '선택한 토큰을 숨겨진 위치로 바꿉니다.',
     unmark: '선택한 토큰이 숨겨진 위치가 되는 것을 중지하세요.',
+    place:
+      '선택한 헥스(또는 선택한 토큰이나 핀 아래의 헥스)를 숨겨진 장소로 만들고 GM 레이어에 조준선으로 표시합니다. 제거하려면 이름을 비워 두세요.',
+    explorer:
+      '선택한 토큰이 집, 마차, 배, 파티 표시 등 무엇을 나타내든 헥스를 공개할 수 있게 합니다.',
+    explorerOff: '선택한 토큰을 더 이상 탐험가로 쓰지 않습니다.',
     set: '설정을 변경하거나 모든 설정을 표시합니다.',
     pageSet: '현재 페이지에서만 표시 설정을 재정의합니다.',
     pageClear: '현재 페이지의 재정의를 제거합니다.',
@@ -260,6 +291,8 @@ const TRANSLATION = {
       '헥스, 도형 또는 토큰을 선택해 공개하거나 다시 덮습니다. 탐색은 선택한 토큰이 그곳으로 막 이동한 것처럼 주변을 공개합니다.',
     locationsDesc:
       '토큰을 선택해 헥스 아래의 위치로 숨기세요. 헥스나 토큰을 선택해 헥스에 이름을 붙이세요.',
+    placesDesc:
+      '토큰이나 핀을 선택해 위치로 숨기세요. 헥스를 선택해 GM 조준선이 있는 숨겨진 장소를 만드세요. 집이나 배 토큰을 선택해 탐험가로 만드세요.',
     toolsDesc: '설정, 페이지 재정의, 상태, 복사된 페이지 다시 스캔 및 그리드 보정.',
     footer: '전체 지침은 "{help}" 유인물을 참조하세요.',
   },
@@ -312,6 +345,15 @@ const TRANSLATION = {
         '발견 알림은 모든 사람, GM만, 또는 아무도 알림을 보지 않을지 선택합니다. 발견 위치 핑은 플레이어의 시점도 해당 위치로 옮깁니다.',
       ],
     },
+    places: {
+      heading: '핀, 지역, 숨겨진 장소와 탐험가',
+      points: [
+        '위치 표시는 지도 핀에도 작동합니다. 핀의 헥스가 덮여 있는 동안에는 GM에게만 보이고, 헥스가 공개되면 핀이 다시 표시되고 제목이 알려집니다.',
+        '여러 헥스를 덮는 위치 토큰은 마을이나 숲 같은 지역 위치입니다. 그 모든 헥스 아래에 숨겨지며, 그중 하나라도 공개되면 지역 전체가 드러납니다.',
+        '숨겨진 장소는 선택한 헥스에 이름을 붙이고 GM 레이어에서 각 헥스 위에 빨간 조준선을 그려, 숨겨진 장소가 어디인지 볼 수 있게 합니다. 장소가 발견되면 알려지고, 조준선은 회색으로 바뀌어 GM에게 남습니다. 이름을 비운 숨겨진 장소는 발견 여부와 관계없이 장소를 제거합니다. 이름 라벨처럼, Jumpgate에서는 헥스 레이어가 토큰 레이어일 때만 덮인 헥스 위에 조준선이 보입니다.',
+        '탐험가는 선택한 토큰이 무엇을 나타내든, 누가 조종하든 헥스를 공개할 수 있게 하므로, 캐릭터 토큰 대신 집, 마차, 배 또는 파티 표시가 탐험할 수 있습니다. 탐험가는 토큰 레이어나 지도 레이어에 둘 수 있습니다.',
+      ],
+    },
     settings: {
       heading: '설정',
       intro:
@@ -354,6 +396,7 @@ const TRANSLATION = {
     languages: {
       heading: '언어',
       body: '!hexploration set language로 언어를 선택하세요. 사용 가능한 언어:',
+      switch: '코드를 클릭하면 그 언어로 바뀝니다.',
       colLanguage: '언어',
       colNative: '현지어 이름',
       colCode: '코드',

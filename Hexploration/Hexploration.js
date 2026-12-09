@@ -5,7 +5,7 @@
  * Name: Hexploration
  * Script: Hexploration.js
  * Version: 2.1.0
- * Built: 2026-12-09T12:30:26.420Z
+ * Built: 2026-12-09T12:58:20.835Z
  */
 const HexplorationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HexplorationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Hexploration';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T12:30:26.420Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T12:58:20.835Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -1387,6 +1387,13 @@ const HexplorationMod = (() => {
   }
 
   const TRANSLATION$m = {
+    welcome: {
+      body: '**Hexploration {version}** is gereed. Teken vorms oor die gebied wat jy wil versteek, kies hulle en klik op Vul. Die "{deck}"-uitdeelstuk het \'n knoppie vir elke opdrag.',
+    },
+    ready: {
+      body: '**Hexploration {version}** is gereed.',
+      hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+    },
     titles: {
       ready: 'Hexploration is gereed.',
       settings: 'Hexploration-instellings',
@@ -1420,6 +1427,9 @@ const HexplorationMod = (() => {
       mark: 'Merk ligging',
       unmark: 'Ontmerk',
       name: 'Benoem seshoek',
+      place: 'Versteekte plek',
+      explorer: 'Verkenner',
+      explorerOff: "Nie 'n verkenner nie",
       settings: 'Instellings',
       pageSettings: 'Bladsy-instellings',
       status: 'Status',
@@ -1431,9 +1441,12 @@ const HexplorationMod = (() => {
       menu: 'Kieslys',
       clearOverrides: 'Vee oorskrywings uit',
       confirmReset: 'Ja, verwyder alle seshoeke',
+      hideReady: 'Versteek by laai',
+      deck: 'Opdragdek',
     },
     prompts: {
       name: 'Liggingnaam (laat leeg om skoon te maak)',
+      place: 'Pleknaam (laat leeg om die plek te verwyder)',
     },
     values: {
       on: 'Aan',
@@ -1529,6 +1542,10 @@ const HexplorationMod = (() => {
         label: 'Ping ontdekkings',
         desc: "Wanneer aan, word spelers na 'n benoemde ligging geping wanneer dit ontdek word.",
       },
+      showReadyMessage: {
+        label: 'Wys die gereed-boodskap by laai',
+        desc: "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
+      },
       hideCoveredTokens: {
         label: 'Versteek bedekte tokens',
         desc: "Roll20 teken name, balke en auras bo seshoeke. Wanneer dit aan is, word die naam, balke en auras wat spelers kan sien, afgeskakel vir tokens onder 'n bedekte seshoek, en weer aangeskakel wanneer hulle ontbloot word.",
@@ -1541,6 +1558,10 @@ const HexplorationMod = (() => {
       hexes: 'Seshoeke',
       named: 'Benoemde seshoeke',
       icons: 'Liggingtokens',
+      areas: 'Gebiedliggings',
+      places: 'Versteekte plekke',
+      foundPlaces: 'Gevonde plekke',
+      explorers: 'Verkennertokens',
       glimpsed: 'Deurskynende seshoeke',
       pending: "Liggings wat op 'n vulling wag",
       calibrated: 'Gekalibreer',
@@ -1562,6 +1583,10 @@ const HexplorationMod = (() => {
       marked:
         'Liggings versteek in bestaande seshoeke: {attached}. Wag vir die volgende vulling wat hulle bedek: {pending}.',
       unmarked: 'Tokens wat nie meer liggings is nie: {count}.',
+      placed: 'Versteekte plekke benoem as "{name}": {count}. Hulle visiere is op die SL-laag.',
+      placesRemoved: 'Versteekte plekke verwyder: {count}.',
+      explorersSet: 'Verkennertokens: {count}. Seshoeke onthul: {revealed}.',
+      explorersCleared: 'Tokens wat nie meer verkenners is nie: {count}.',
       settingChanged: '{setting} gestel na {value}.',
       rescanned:
         'Herskandeer voltooi. Gehou: {kept}. Aangeneem: {adopted}. Herliasseer: {moved}. Ontbreek en vergeet: {dropped}. Etikette herskakel: {labels}. Liggingtokens herskakel: {icons}.',
@@ -1592,6 +1617,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Kies getekende vorms of tokens om te versteek.',
       nothingToReveal: 'Kies seshoeke, getekende vorms of tokens om te onthul.',
       noTokens: 'Kies eers een of meer tokens.',
+      noLocations: 'Kies eers een of meer tokens of kaartspelde.',
       noHexes: 'Kies eers een of meer seshoeke (of tokens wat op seshoeke staan).',
       nothingToUndo: 'Daar is geen vul om ongedaan te maak nie.',
       unknownCommand: 'Onbekende opdrag: {command}',
@@ -1633,6 +1659,11 @@ const HexplorationMod = (() => {
       name: 'Benoem die geselekteerde seshoeke, of die seshoeke onder die geselekteerde tokens. Laat die naam leeg om dit uit te vee.',
       mark: 'Verander die geselekteerde tokens in versteekte liggings.',
       unmark: 'Stop dat die geselekteerde tokens versteekte liggings is.',
+      place:
+        "Maak die geselekteerde seshoeke (of die seshoeke onder die geselekteerde tokens of spelde) versteekte plekke, gemerk met 'n visier op die SL-laag. Laat die naam leeg om hulle te verwyder.",
+      explorer:
+        "Laat die geselekteerde tokens seshoeke onthul, wat hulle ook al voorstel, vir 'n huis, wa, skip of groepmerker.",
+      explorerOff: 'Die geselekteerde tokens is nie meer verkenners nie.',
       set: "Verander 'n instelling, of wys alle instellings.",
       pageSet: "Oorskryf 'n onthullingsinstelling slegs op die huidige bladsy.",
       pageClear: 'Verwyder die huidige bladsy se oorskrywings.',
@@ -1653,6 +1684,8 @@ const HexplorationMod = (() => {
         'Kies seshoeke, vorms of tokens om hulle te onthul of weer te bedek. Verken onthul rondom geselekteerde tokens asof hulle beweeg het.',
       locationsDesc:
         "Kies tokens om hulle as liggings onder seshoeke te versteek. Kies seshoeke of tokens om 'n seshoek te benoem.",
+      placesDesc:
+        "Kies tokens of spelde om hulle as liggings te versteek; kies seshoeke vir 'n versteekte plek met 'n SL-visier; kies 'n huis- of skiptoken om dit 'n verkenner te maak.",
       toolsDesc:
         'Instellings, bladsy-oorskrywings, status, herskandering van gekopieerde bladsye en kalibrering van die rooster.',
       footer: 'Sien die "{help}"-uitdeelstuk vir volledige instruksies.',
@@ -1706,6 +1739,15 @@ const HexplorationMod = (() => {
           'Kondig ontdekkings aan kies of almal, net die GM, of niemand die aankondiging sien nie. Ping ontdekkings skuif ook die spelers se uitsig na die ligging.',
         ],
       },
+      places: {
+        heading: 'Spelde, gebiede, versteekte plekke en verkenners',
+        points: [
+          'Merk ligging werk ook op kaartspelde. Terwyl sy seshoek bedek is, is die speld net vir die SL sigbaar; wanneer die seshoek onthul word, word die speld weer gewys en sy titel aangekondig.',
+          "'n Liggingtoken wat verskeie seshoeke bedek, is 'n gebiedligging, soos 'n dorpie of 'n woud. Dit word onder al daardie seshoeke versteek, en as enige een van hulle onthul word, word die hele gebied ontbloot.",
+          "Versteekte plek benoem die geselekteerde seshoeke en teken 'n rooi visier oor elkeen op die SL-laag, sodat jy kan sien waar versteekte plekke is. Wanneer 'n plek gevind word, word dit aangekondig, en sy visier word grys en bly vir die SL. Versteekte plek met 'n leë naam verwyder die plekke, gevind of nie. Soos naametikette wys visiere in Jumpgate net oor bedekte seshoeke wanneer Seshoeklaag op die tokenlaag gestel is.",
+          "Verkenner laat die geselekteerde tokens seshoeke onthul, wat hulle ook al voorstel en wie hulle ook al beheer, sodat 'n huis, wa, skip of groepmerker in plaas van 'n karaktertoken kan verken. Verkenners kan op die tokenlaag of die kaartlaag wees.",
+        ],
+      },
       settings: {
         heading: 'Instellings',
         intro:
@@ -1748,6 +1790,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Tale',
         body: "Kies 'n taal met !hexploration set language. Beskikbare tale:",
+        switch: "Klik op 'n kode om na daardie taal oor te skakel.",
         colLanguage: 'Taal',
         colNative: 'Naam in eie taal',
         colCode: 'Kode',
@@ -1764,6 +1807,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$l = {
+    welcome: {
+      body: '**Hexploration {version}** està a punt. Dibuixa formes sobre la zona que vols amagar, selecciona-les i fes clic a Omple. El document "{deck}" té un botó per a cada ordre.',
+    },
+    ready: {
+      body: '**Hexploration {version}** està a punt.',
+      hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
+    },
     titles: {
       ready: 'Hexploration està a punt.',
       settings: "Configuració d'Hexploration",
@@ -1797,6 +1847,9 @@ const HexplorationMod = (() => {
       mark: 'Marca la ubicació',
       unmark: 'Desmarca',
       name: "Anomena l'hexàgon",
+      place: 'Lloc ocult',
+      explorer: 'Explorador',
+      explorerOff: 'No és explorador',
       settings: 'Configuració',
       pageSettings: 'Configuració de la pàgina',
       status: 'Estat',
@@ -1808,9 +1861,12 @@ const HexplorationMod = (() => {
       menu: 'Menú',
       clearOverrides: 'Esborra les substitucions',
       confirmReset: 'Sí, elimina tots els hexàgons',
+      hideReady: 'Amaga en carregar',
+      deck: "Tauler d'ordres",
     },
     prompts: {
       name: 'Nom de la ubicació (deixeu en blanc per esborrar)',
+      place: 'Nom del lloc (deixeu-lo buit per eliminar el lloc)',
     },
     values: {
       on: 'Activat',
@@ -1906,6 +1962,10 @@ const HexplorationMod = (() => {
         label: 'Fer ping als descobriments',
         desc: 'Quan està activat, els jugadors reben un ping a una ubicació amb nom quan es descobreix.',
       },
+      showReadyMessage: {
+        label: 'Mostra el missatge de preparat en carregar',
+        desc: "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
+      },
       hideCoveredTokens: {
         label: 'Amaga les fitxes cobertes',
         desc: "Roll20 dibuixa noms, barres i aures per sobre dels hexàgons. Quan està activat, a les fitxes que són sota un hexàgon cobert se'ls desactiven el nom visible per als jugadors, les barres i les aures, que es tornen a activar quan es descobreixen.",
@@ -1918,6 +1978,10 @@ const HexplorationMod = (() => {
       hexes: 'Hexàgons',
       named: 'Hexàgons amb nom',
       icons: "Fitxes d'ubicació",
+      areas: "Ubicacions d'àrea",
+      places: 'Llocs ocults',
+      foundPlaces: 'Llocs trobats',
+      explorers: 'Fitxes exploradores',
       glimpsed: 'Hexàgons albirats',
       pending: "Ubicacions pendents d'emplenament",
       calibrated: 'Calibrat',
@@ -1939,6 +2003,10 @@ const HexplorationMod = (() => {
       marked:
         'Ubicacions amagades en hexàgons existents: {attached}. Pendents del següent farciment que les cobreixi: {pending}.',
       unmarked: 'Fitxes que ja no són ubicacions: {count}.',
+      placed: 'Llocs ocults anomenats "{name}": {count}. Les seves retícules són a la capa del DJ.',
+      placesRemoved: 'Llocs ocults eliminats: {count}.',
+      explorersSet: 'Fitxes exploradores: {count}. Hexàgons revelats: {revealed}.',
+      explorersCleared: 'Fitxes que ja no són exploradores: {count}.',
       settingChanged: "{setting} s'ha establert en {value}.",
       rescanned:
         "Reescaneig completat. Conservats: {kept}. Adoptats: {adopted}. Reubicats: {moved}. Desapareguts i oblidats: {dropped}. Etiquetes tornades a enllaçar: {labels}. Fitxes d'ubicació tornades a enllaçar: {icons}.",
@@ -1969,6 +2037,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Seleccioneu formes dibuixades o fitxes per ocultar.',
       nothingToReveal: 'Seleccioneu hexàgons, formes dibuixades o fitxes per revelar.',
       noTokens: 'Seleccioneu primer una o més fitxes.',
+      noLocations: 'Seleccioneu primer una o més fitxes o xinxetes del mapa.',
       noHexes: 'Seleccioneu primer un o més hexàgons (o fitxes situades en hexàgons).',
       nothingToUndo: 'No hi ha cap emplenament per desfer.',
       unknownCommand: 'Ordre desconeguda: {command}',
@@ -2013,6 +2082,11 @@ const HexplorationMod = (() => {
       name: 'Anomena els hexàgons seleccionats o els hexàgons que hi ha a sota de les fitxes seleccionades. Deixeu el nom buit per esborrar-lo.',
       mark: 'Converteix les fitxes seleccionades en llocs ocults.',
       unmark: 'Fa que les fitxes seleccionades deixin de ser ubicacions ocultes.',
+      place:
+        'Converteix els hexàgons seleccionats (o els hexàgons sota les fitxes o xinxetes seleccionades) en llocs ocults, marcats amb una retícula a la capa del DJ. Deixeu el nom buit per eliminar-los.',
+      explorer:
+        'Permet que les fitxes seleccionades revelin hexàgons, representin el que representin, per a una casa, un carro, un vaixell o un marcador del grup.',
+      explorerOff: 'Fa que les fitxes seleccionades deixin de ser exploradores.',
       set: 'Canvia un paràmetre o mostra tots els paràmetres.',
       pageSet: 'Substituïu una configuració de revelació només a la pàgina actual.',
       pageClear: 'Elimina les substitucions de la pàgina actual.',
@@ -2033,6 +2107,8 @@ const HexplorationMod = (() => {
         "Selecciona hexàgons, formes o fitxes per revelar-los o tornar-los a cobrir. Explora revela el voltant de les fitxes seleccionades com si s'haguessin mogut.",
       locationsDesc:
         'Seleccioneu fitxes per amagar-les com a ubicacions sota els hexàgons. Seleccioneu hexàgons o fitxes per posar nom a un hexàgon.',
+      placesDesc:
+        'Seleccioneu fitxes o xinxetes per amagar-les com a ubicacions; seleccioneu hexàgons per a un lloc ocult amb una retícula del DJ; seleccioneu una fitxa de casa o de vaixell per fer-la exploradora.',
       toolsDesc:
         'Configuració, substitucions de pàgines, estat, reescaneig de pàgines copiades i calibratge de la quadrícula.',
       footer: 'Consulteu el fullet "{help}" per obtenir instruccions completes.',
@@ -2086,6 +2162,15 @@ const HexplorationMod = (() => {
           "Anunciar descobriments tria si veuen l'anunci tothom, només el GM o ningú. Fer ping als descobriments també mou la vista dels jugadors a la ubicació.",
         ],
       },
+      places: {
+        heading: 'Xinxetes, àrees, llocs ocults i exploradors',
+        points: [
+          "Marca la ubicació també funciona amb les xinxetes del mapa. Mentre el seu hexàgon està cobert, la xinxeta només és visible per al DJ; quan es revela l'hexàgon, la xinxeta es torna a mostrar i se n'anuncia el títol.",
+          "Una fitxa d'ubicació que cobreix diversos hexàgons és una ubicació d'àrea, com ara un poble o un bosc. S'amaga sota tots aquests hexàgons, i revelar-ne qualsevol destapa tota l'àrea.",
+          "Lloc ocult anomena els hexàgons seleccionats i dibuixa una retícula vermella sobre cadascun a la capa del DJ, perquè vegis on són els llocs ocults. Quan es troba un lloc, s'anuncia, i la seva retícula es torna grisa i es queda per al DJ. Lloc ocult amb un nom buit elimina els llocs, trobats o no. Com les etiquetes de nom, a Jumpgate les retícules només es veuen sobre hexàgons coberts quan la Capa dels hexàgons és la capa de fitxes.",
+          "Explorador permet que les fitxes seleccionades revelin hexàgons, representin el que representin i les controli qui les controli, de manera que una casa, un carro, un vaixell o un marcador del grup pot explorar en lloc d'una fitxa de personatge. Els exploradors poden ser a la capa de fitxes o a la capa del mapa.",
+        ],
+      },
       settings: {
         heading: 'Configuració',
         intro:
@@ -2128,6 +2213,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Idiomes',
         body: 'Trieu un idioma amb !hexploration set language. Idiomes disponibles:',
+        switch: 'Fes clic en un codi per canviar a aquella llengua.',
         colLanguage: 'Llengua',
         colNative: 'Nom original',
         colCode: 'Codi',
@@ -2144,6 +2230,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$k = {
+    welcome: {
+      body: '**Hexploration {version}** 已就緒。在要隱藏的區域上繪製圖形，選取它們後點選「填充」。「{deck}」講義中每個指令都有一個按鈕。',
+    },
+    ready: {
+      body: '**Hexploration {version}** 已就緒。',
+      hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
+    },
     titles: {
       ready: 'Hexploration 已就緒。',
       settings: 'Hexploration 設定',
@@ -2176,6 +2269,9 @@ const HexplorationMod = (() => {
       mark: '標記地點',
       unmark: '取消標記',
       name: '命名六角格',
+      place: '隱藏地點',
+      explorer: '探索者',
+      explorerOff: '取消探索者',
       settings: '設定',
       pageSettings: '頁面設定',
       status: '狀態',
@@ -2187,9 +2283,12 @@ const HexplorationMod = (() => {
       menu: '選單',
       clearOverrides: '清除覆寫',
       confirmReset: '是，移除所有六角格',
+      hideReady: '載入時隱藏',
+      deck: '指令面板',
     },
     prompts: {
       name: '地點名稱（留空以清除）',
+      place: '地點名稱（留空即可移除地點）',
     },
     values: {
       on: '開',
@@ -2285,6 +2384,10 @@ const HexplorationMod = (() => {
         label: '標示發現位置',
         desc: '啟用後，當已命名的地點被發現時，會對玩家 ping 該地點。',
       },
+      showReadyMessage: {
+        label: '載入時顯示就緒訊息',
+        desc: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
+      },
       hideCoveredTokens: {
         label: '隱藏被覆蓋的令牌',
         desc: 'Roll20 會在六角格上方繪製名稱、條和光環。啟用後，位於被覆蓋六角格下的令牌，其玩家可見的名稱、條和光環會關閉，並在被揭開時重新開啟。',
@@ -2297,6 +2400,10 @@ const HexplorationMod = (() => {
       hexes: '六角格',
       named: '已命名的六角格',
       icons: '地點令牌',
+      areas: '區域地點',
+      places: '隱藏地點',
+      foundPlaces: '已發現的地點',
+      explorers: '探索者令牌',
       glimpsed: '被瞥見的六角格',
       pending: '等待填充的地點',
       calibrated: '已校準',
@@ -2315,6 +2422,10 @@ const HexplorationMod = (() => {
       unnamed: '已清除的名稱：{count}。',
       marked: '隱藏在現有六角格中的地點：{attached}。等待下一次填充覆蓋的地點：{pending}。',
       unmarked: '不再是地點的令牌：{count}。',
+      placed: '名為「{name}」的隱藏地點：{count}。其準星位於 GM 圖層。',
+      placesRemoved: '已移除的隱藏地點：{count}。',
+      explorersSet: '探索者令牌：{count}。已揭示的六角格：{revealed}。',
+      explorersCleared: '不再是探索者的令牌：{count}。',
       settingChanged: '{setting} 設定為 {value}。',
       rescanned:
         '重新掃描完成。保留：{kept}。採用：{adopted}。重新歸檔：{moved}。遺失與遺忘：{dropped}。標籤重新連結：{labels}。地點令牌重新連結：{icons}。',
@@ -2341,6 +2452,7 @@ const HexplorationMod = (() => {
       nothingToConceal: '選擇要隱藏的繪製形狀或令牌。',
       nothingToReveal: '選擇要揭示的六角格、繪製的形狀或令牌。',
       noTokens: '首先選擇一個或多個令牌。',
+      noLocations: '首先選擇一個或多個令牌或地圖圖釘。',
       noHexes: '首先選擇一個或多個六角格（或站在六角格上的令牌）。',
       nothingToUndo: '沒有可撤消的填充。',
       unknownCommand: '未知指令：{command}',
@@ -2378,6 +2490,10 @@ const HexplorationMod = (() => {
       name: '為選取的六角格或選取令牌下的六角格命名。將名稱留空即可清除。',
       mark: '將選取的令牌變成隱藏地點。',
       unmark: '讓選取的令牌不再是隱藏地點。',
+      place:
+        '將選取的六角格（或選取的令牌或圖釘下的六角格）設為隱藏地點，並在 GM 圖層上以準星標示。將名稱留空即可移除。',
+      explorer: '讓選取的令牌揭示六角格，不論它代表什麼：房屋、馬車、船隻或隊伍標記。',
+      explorerOff: '讓選取的令牌不再是探索者。',
       set: '更改設定或顯示所有設定。',
       pageSet: '僅覆蓋目前頁面上的顯示設定。',
       pageClear: '刪除目前頁面的覆蓋。',
@@ -2394,6 +2510,8 @@ const HexplorationMod = (() => {
       revealDesc:
         '選取六角格、形狀或令牌以揭示或再次覆蓋它們。「探索」會揭示所選令牌的周圍，就像它們已移動過去一樣。',
       locationsDesc: '選取令牌，將其作為地點隱藏在六角格下。選取六角格或令牌，為六角格命名。',
+      placesDesc:
+        '選取令牌或圖釘，將其作為地點隱藏；選取六角格，建立帶有 GM 準星的隱藏地點；選取房屋或船隻令牌，使其成為探索者。',
       toolsDesc: '設定、頁面覆蓋、狀態、重新掃描複製的頁面和校準網格。',
       footer: '有關完整說明，請參閱“{help}”講義。',
     },
@@ -2446,6 +2564,15 @@ const HexplorationMod = (() => {
           '「公告發現」決定所有人、僅 GM 或沒有人看到公告。「標示發現位置」還會把玩家的視野移到該地點。',
         ],
       },
+      places: {
+        heading: '圖釘、區域、隱藏地點與探索者',
+        points: [
+          '「標記地點」也適用於地圖圖釘。在其六角格被覆蓋時，圖釘只有 GM 看得到；六角格被揭示時，圖釘會再次顯示並宣布其標題。',
+          '覆蓋多個六角格的地點令牌是區域地點，例如村莊或森林。它會隱藏在所有這些六角格下，揭示其中任何一格就會揭開整個區域。',
+          '「隱藏地點」會為選取的六角格命名，並在 GM 圖層上於每格上方畫出紅色準星，讓你看到隱藏地點的位置。地點被發現時會宣布，其準星變成灰色並為 GM 保留。名稱留空的「隱藏地點」會移除地點，不論是否已被發現。與名稱標籤一樣，在 Jumpgate 中只有當六角格圖層設為令牌層時，準星才會顯示在被覆蓋的六角格上方。',
+          '「探索者」讓選取的令牌揭示六角格，不論它代表什麼、由誰控制，因此房屋、馬車、船隻或隊伍標記都能代替角色令牌進行探索。探索者可以位於令牌層或地圖層。',
+        ],
+      },
       settings: {
         heading: '設定',
         intro:
@@ -2488,6 +2615,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: '語言',
         body: '使用 !hexploration set language 選擇語言。可用語言：',
+        switch: '點選代碼即可切換到該語言。',
         colLanguage: '語言',
         colNative: '原文名稱',
         colCode: '代碼',
@@ -2504,6 +2632,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$j = {
+    welcome: {
+      body: '**Hexploration {version}** je připraven. Nakreslete tvary přes oblast, kterou chcete skrýt, vyberte je a klikněte na Vyplnit. Příručka „{deck}“ má tlačítko pro každý příkaz.',
+    },
+    ready: {
+      body: '**Hexploration {version}** je připraven.',
+      hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+    },
     titles: {
       ready: 'Hexploration je připraven.',
       settings: 'Nastavení Hexploration',
@@ -2537,6 +2672,9 @@ const HexplorationMod = (() => {
       mark: 'Označit místo',
       unmark: 'Zrušit označení',
       name: 'Pojmenovat hex',
+      place: 'Skryté místo',
+      explorer: 'Průzkumník',
+      explorerOff: 'Není průzkumník',
       settings: 'Nastavení',
       pageSettings: 'Nastavení stránky',
       status: 'Stav',
@@ -2548,9 +2686,12 @@ const HexplorationMod = (() => {
       menu: 'Menu',
       clearOverrides: 'Zrušit přepsání',
       confirmReset: 'Ano, odebrat všechny hexy',
+      hideReady: 'Skrýt při načtení',
+      deck: 'Panel příkazů',
     },
     prompts: {
       name: 'Název místa (pro vymazání ponechte prázdné)',
+      place: 'Název místa (ponechte prázdné pro odstranění místa)',
     },
     values: {
       on: 'Zapnuto',
@@ -2646,6 +2787,10 @@ const HexplorationMod = (() => {
         label: 'Pingnout objevy',
         desc: 'Když je zapnuto, hráči jsou pingnuti na pojmenované místo, když je objeveno.',
       },
+      showReadyMessage: {
+        label: 'Zobrazit zprávu o připravenosti při načtení',
+        desc: 'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
+      },
       hideCoveredTokens: {
         label: 'Skrýt zakryté žetony',
         desc: 'Roll20 kreslí jména, pruhy a aury nad hexy. Když je zapnuto, žetonům pod zakrytým hexem se vypnou jméno, pruhy a aury viditelné pro hráče a znovu se zapnou, až budou odkryty.',
@@ -2658,6 +2803,10 @@ const HexplorationMod = (() => {
       hexes: 'Hexy',
       named: 'Pojmenované hexy',
       icons: 'Žetony míst',
+      areas: 'Plošná místa',
+      places: 'Skrytá místa',
+      foundPlaces: 'Nalezená místa',
+      explorers: 'Žetony průzkumníků',
       glimpsed: 'Zahlédnuté hexy',
       pending: 'Místa čekající na výplň',
       calibrated: 'Zkalibrováno',
@@ -2679,6 +2828,10 @@ const HexplorationMod = (() => {
       marked:
         'Místa skrytá na stávajících hexech: {attached}. Čekání na další výplň, která je pokryje: {pending}.',
       unmarked: 'Tokeny, které již nejsou umístěními: {count}.',
+      placed: 'Skrytá místa s názvem „{name}“: {count}. Jejich zaměřovače jsou ve vrstvě PJ.',
+      placesRemoved: 'Odstraněná skrytá místa: {count}.',
+      explorersSet: 'Žetony průzkumníků: {count}. Odhalené hexy: {revealed}.',
+      explorersCleared: 'Žetony, které již nejsou průzkumníky: {count}.',
       settingChanged: '{setting} nastaveno na {value}.',
       rescanned:
         'Opětovné skenování dokončeno. Uchováno: {kept}. Přijato: {adopted}. Přeřazeno: {moved}. Chybějící a zapomenuté: {dropped}. Znovu propojené štítky: {labels}. Tokeny polohy byly znovu propojeny: {icons}.',
@@ -2709,6 +2862,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Vyberte nakreslené tvary nebo žetony, které chcete skrýt.',
       nothingToReveal: 'Vyberte hexy, nakreslené tvary nebo žetony, které chcete odhalit.',
       noTokens: 'Nejprve vyberte jeden nebo více žetonů.',
+      noLocations: 'Nejprve vyberte jeden nebo více žetonů nebo špendlíků na mapě.',
       noHexes: 'Nejprve vyberte jeden nebo více hexů (nebo žetonů stojících na hexech).',
       nothingToUndo: 'Neexistuje žádná výplň, kterou lze vrátit zpět.',
       unknownCommand: 'Neznámý příkaz: {command}',
@@ -2748,6 +2902,11 @@ const HexplorationMod = (() => {
       name: 'Pojmenujte vybrané hexy nebo hexy pod vybranými žetony. Chcete-li jej vymazat, ponechte název prázdný.',
       mark: 'Proměňte vybrané žetony na skrytá místa.',
       unmark: 'Zrušte u vybraných žetonů označení skrytých míst.',
+      place:
+        'Udělejte z vybraných hexů (nebo hexů pod vybranými žetony či špendlíky) skrytá místa označená zaměřovačem ve vrstvě PJ. Chcete-li je odstranit, ponechte název prázdný.',
+      explorer:
+        'Umožněte vybraným žetonům odhalovat hexy, ať představují cokoli: dům, vůz, loď nebo značku družiny.',
+      explorerOff: 'Vybrané žetony přestanou být průzkumníky.',
       set: 'Změňte nastavení nebo zobrazte všechna nastavení.',
       pageSet: 'Přepsat nastavení odkrytí pouze na aktuální stránce.',
       pageClear: 'Odstraňte přepsání aktuální stránky.',
@@ -2767,6 +2926,8 @@ const HexplorationMod = (() => {
         'Vyberte hexy, tvary nebo žetony, abyste je odhalili nebo znovu zakryli. Prozkoumat odhalí okolí vybraných žetonů, jako by se pohnuly.',
       locationsDesc:
         'Vyberte žetony a skryjte je jako místa pod hexy. Vyberte hexy nebo žetony a pojmenujte hex.',
+      placesDesc:
+        'Vyberte žetony nebo špendlíky a skryjte je jako místa; vyberte hexy pro skryté místo se zaměřovačem PJ; vyberte žeton domu nebo lodi a udělejte z něj průzkumníka.',
       toolsDesc:
         'Nastavení, přepsání stránek, stav, opětovné skenování zkopírovaných stránek a kalibrace mřížky.',
       footer: 'Úplné pokyny naleznete v letáku „{help}“.',
@@ -2820,6 +2981,15 @@ const HexplorationMod = (() => {
           'Oznamovat objevy určuje, zda oznámení uvidí všichni, pouze GM, nebo nikdo. Pingnout objevy navíc přesune pohled hráčů na dané místo.',
         ],
       },
+      places: {
+        heading: 'Špendlíky, oblasti, skrytá místa a průzkumníci',
+        points: [
+          'Označit místo funguje i na špendlících na mapě. Dokud je jeho hex zakrytý, vidí špendlík jen PJ; když se hex odhalí, špendlík se znovu zobrazí a jeho název se oznámí.',
+          'Žeton místa, který pokrývá několik hexů, je plošné místo, například vesnice nebo les. Je skrytý pod všemi těmi hexy a odhalení kteréhokoli z nich odkryje celou oblast.',
+          'Skryté místo pojmenuje vybrané hexy a nad každým nakreslí ve vrstvě PJ červený zaměřovač, abyste viděli, kde skrytá místa jsou. Když je místo nalezeno, oznámí se a jeho zaměřovač zešedne a zůstane pro PJ. Skryté místo s prázdným názvem místa odstraní, nalezená i nenalezená. Stejně jako jmenovky se zaměřovače v Jumpgate nad zakrytými hexy zobrazují jen tehdy, když je Vrstva hexů nastavena na vrstvu žetonů.',
+          'Průzkumník umožní vybraným žetonům odhalovat hexy bez ohledu na to, co představují a kdo je ovládá, takže místo žetonu postavy může prozkoumávat dům, vůz, loď nebo značka družiny. Průzkumníci mohou být ve vrstvě žetonů nebo ve vrstvě mapy.',
+        ],
+      },
       settings: {
         heading: 'Nastavení',
         intro:
@@ -2862,6 +3032,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Jazyky',
         body: 'Jazyk vyberte příkazem !hexploration set language. Dostupné jazyky:',
+        switch: 'Kliknutím na kód přepnete na daný jazyk.',
         colLanguage: 'Jazyk',
         colNative: 'Vlastní název',
         colCode: 'Kód',
@@ -2878,6 +3049,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$i = {
+    welcome: {
+      body: '**Hexploration {version}** er klar. Tegn figurer over det område, der skal skjules, vælg dem og klik på Fyld. Uddelingsarket "{deck}" har en knap til hver kommando.',
+    },
+    ready: {
+      body: '**Hexploration {version}** er klar.',
+      hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+    },
     titles: {
       ready: 'Hexploration er klar.',
       settings: 'Indstillinger for Hexploration',
@@ -2911,6 +3089,9 @@ const HexplorationMod = (() => {
       mark: 'Marker sted',
       unmark: 'Fjern markering',
       name: 'Navngiv hexfelt',
+      place: 'Skjult sted',
+      explorer: 'Opdagelsesrejsende',
+      explorerOff: 'Ikke opdagelsesrejsende',
       settings: 'Indstillinger',
       pageSettings: 'Sideindstillinger',
       status: 'Status',
@@ -2922,9 +3103,12 @@ const HexplorationMod = (() => {
       menu: 'Menu',
       clearOverrides: 'Ryd tilsidesættelser',
       confirmReset: 'Ja, fjern alle hexfelter',
+      hideReady: 'Skjul ved indlæsning',
+      deck: 'Kommandopanel',
     },
     prompts: {
       name: 'Stednavn (lad feltet være tomt for at rydde)',
+      place: 'Stednavn (lad det stå tomt for at fjerne stedet)',
     },
     values: {
       on: 'Til',
@@ -3020,6 +3204,10 @@ const HexplorationMod = (() => {
         label: 'Ping opdagelser',
         desc: 'Når den er aktiveret, bliver spillere pinget til en navngiven placering, når den opdages.',
       },
+      showReadyMessage: {
+        label: 'Vis klar-beskeden ved indlæsning',
+        desc: 'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+      },
       hideCoveredTokens: {
         label: 'Skjul dækkede tokens',
         desc: 'Roll20 tegner navne, bjælker og auraer over hexfelter. Når den er tændt, får tokens under et dækket hexfelt deres spillersynlige navn, bjælker og auraer slået fra, og de slås til igen, når tokens afdækkes.',
@@ -3032,6 +3220,10 @@ const HexplorationMod = (() => {
       hexes: 'Hexfelter',
       named: 'Navngivne hexfelter',
       icons: 'Stedtokens',
+      areas: 'Områdesteder',
+      places: 'Skjulte steder',
+      foundPlaces: 'Fundne steder',
+      explorers: 'Opdagelsestokens',
       glimpsed: 'Gennemsigtige hexfelter',
       pending: 'Steder, der venter på fyld',
       calibrated: 'Kalibreret',
@@ -3053,6 +3245,10 @@ const HexplorationMod = (() => {
       marked:
         'Placeringer skjult i eksisterende hexfelter: {attached}. Venter på den næste fyldning, der dækker dem: {pending}.',
       unmarked: 'Tokens, der ikke længere er placeringer: {count}.',
+      placed: 'Skjulte steder med navnet "{name}": {count}. Deres sigtekorn er på SL-laget.',
+      placesRemoved: 'Skjulte steder fjernet: {count}.',
+      explorersSet: 'Opdagelsestokens: {count}. Afslørede hexfelter: {revealed}.',
+      explorersCleared: 'Tokens, der ikke længere er opdagelsesrejsende: {count}.',
       settingChanged: '{setting} indstillet til {value}.',
       rescanned:
         'Genscanning fuldført. Beholdt: {kept}. Overtaget: {adopted}. Omplaceret: {moved}. Manglende og glemt: {dropped}. Etiketter genlinket: {labels}. Placeringstokens genlinket: {icons}.',
@@ -3082,6 +3278,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Vælg tegnede figurer eller tokens til at skjule.',
       nothingToReveal: 'Vælg hexfelter, tegnede figurer eller tokens, der skal afsløres.',
       noTokens: 'Vælg først et eller flere tokens.',
+      noLocations: 'Vælg først et eller flere tokens eller kortnåle.',
       noHexes: 'Vælg først et eller flere hexfelter (eller tokens, der står på hexfelter).',
       nothingToUndo: 'Der er ingen udfyldning at fortryde.',
       unknownCommand: 'Ukendt kommando: {command}',
@@ -3122,6 +3319,11 @@ const HexplorationMod = (() => {
       name: 'Navngiv de valgte hexfelter eller hexfelterne under de valgte tokens. Lad navnet stå tomt for at rydde det.',
       mark: 'Gør de valgte tokens til skjulte placeringer.',
       unmark: 'Stop de valgte tokens med at være skjulte placeringer.',
+      place:
+        'Gør de valgte hexfelter (eller hexfelterne under de valgte tokens eller nåle) til skjulte steder, markeret med et sigtekorn på SL-laget. Lad navnet stå tomt for at fjerne dem.',
+      explorer:
+        'Lad de valgte tokens afsløre hexfelter, uanset hvad de forestiller, til et hus, en vogn, et skib eller en gruppemarkør.',
+      explorerOff: 'Gør de valgte tokens til ikke-opdagelsesrejsende igen.',
       set: 'Skift en indstilling, eller vis alle indstillinger.',
       pageSet: 'Tilsidesæt kun en afsløringsindstilling på den aktuelle side.',
       pageClear: 'Fjern den aktuelle sides tilsidesættelser.',
@@ -3142,6 +3344,8 @@ const HexplorationMod = (() => {
         'Vælg hexfelter, figurer eller tokens for at afsløre dem eller dække dem igen. Udforsk afslører omkring valgte tokens, som om de var flyttet.',
       locationsDesc:
         'Vælg tokens for at skjule dem som placeringer under hexfelter. Vælg hexfelter eller tokens for at navngive et hexfelt.',
+      placesDesc:
+        'Vælg tokens eller nåle for at skjule dem som steder; vælg hexfelter til et skjult sted med et SL-sigtekorn; vælg et hus- eller skibstoken for at gøre det til opdagelsesrejsende.',
       toolsDesc:
         'Indstillinger, sidetilsidesættelser, status, genscanning af kopierede sider og kalibrering af gitteret.',
       footer: 'Se "{help}"-uddelingsark for fuldstændige instruktioner.',
@@ -3195,6 +3399,15 @@ const HexplorationMod = (() => {
           'Annoncer opdagelser bestemmer, om alle, kun GM eller ingen ser meddelelsen. Ping opdagelser flytter desuden spillernes visning hen til stedet.',
         ],
       },
+      places: {
+        heading: 'Nåle, områder, skjulte steder og opdagelsesrejsende',
+        points: [
+          'Marker sted virker også på kortnåle. Mens dens hexfelt er dækket, er nålen kun synlig for SL; når hexfeltet afsløres, vises nålen igen, og dens titel annonceres.',
+          'Et stedtoken, der dækker flere hexfelter, er et områdested, for eksempel en landsby eller en skov. Det skjules under alle disse hexfelter, og når et af dem afsløres, afdækkes hele området.',
+          'Skjult sted navngiver de valgte hexfelter og tegner et rødt sigtekorn over hvert af dem på SL-laget, så du kan se, hvor de skjulte steder er. Når et sted findes, annonceres det, og dets sigtekorn bliver gråt og bliver stående for SL. Skjult sted med et tomt navn fjerner stederne, fundne eller ej. Ligesom navneetiketter vises sigtekorn i Jumpgate kun over dækkede hexfelter, når Lag for hexfelter er sat til tokenlaget.',
+          'Opdagelsesrejsende lader de valgte tokens afsløre hexfelter, uanset hvad de forestiller, og hvem der styrer dem, så et hus, en vogn, et skib eller en gruppemarkør kan udforske i stedet for et figurtoken. Opdagelsesrejsende kan ligge på tokenlaget eller kortlaget.',
+        ],
+      },
       settings: {
         heading: 'Indstillinger',
         intro:
@@ -3237,6 +3450,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Sprog',
         body: 'Vælg et sprog med !hexploration set language. Tilgængelige sprog:',
+        switch: 'Klik på en kode for at skifte til det sprog.',
         colLanguage: 'Sprog',
         colNative: 'Eget navn',
         colCode: 'Kode',
@@ -3253,6 +3467,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$h = {
+    welcome: {
+      body: '**Hexploration {version}** is klaar. Teken vormen over het gebied dat je wilt verbergen, selecteer ze en klik op Vullen. Het hand-out "{deck}" heeft een knop voor elke opdracht.',
+    },
+    ready: {
+      body: '**Hexploration {version}** is klaar.',
+      hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+    },
     titles: {
       ready: 'Hexploration is klaar.',
       settings: 'Hexploration-instellingen',
@@ -3286,6 +3507,9 @@ const HexplorationMod = (() => {
       mark: 'Locatie markeren',
       unmark: 'Markering opheffen',
       name: 'Zeshoek benoemen',
+      place: 'Verborgen plek',
+      explorer: 'Verkenner',
+      explorerOff: 'Geen verkenner',
       settings: 'Instellingen',
       pageSettings: 'Pagina-instellingen',
       status: 'Status',
@@ -3297,9 +3521,12 @@ const HexplorationMod = (() => {
       menu: 'Menu',
       clearOverrides: 'Overschrijvingen wissen',
       confirmReset: 'Ja, verwijder alle zeshoeken',
+      hideReady: 'Verbergen bij laden',
+      deck: 'Opdrachtendeck',
     },
     prompts: {
       name: 'Locatienaam (leeg laten om te wissen)',
+      place: 'Naam van de plek (laat leeg om de plek te verwijderen)',
     },
     values: {
       on: 'Aan',
@@ -3395,6 +3622,10 @@ const HexplorationMod = (() => {
         label: 'Ontdekkingen pingen',
         desc: 'Wanneer deze optie is ingeschakeld, worden spelers naar een benoemde locatie gepingd wanneer deze wordt ontdekt.',
       },
+      showReadyMessage: {
+        label: 'Klaar-bericht tonen bij laden',
+        desc: 'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
+      },
       hideCoveredTokens: {
         label: 'Bedekte tokens verbergen',
         desc: "Roll20 tekent namen, balken en aura's boven zeshoeken. Wanneer deze optie is ingeschakeld, worden de voor spelers zichtbare naam, balken en aura's van tokens onder een bedekte zeshoek uitgeschakeld, en weer ingeschakeld wanneer ze worden blootgelegd.",
@@ -3407,6 +3638,10 @@ const HexplorationMod = (() => {
       hexes: 'Zeshoeken',
       named: 'Benoemde zeshoeken',
       icons: 'Locatietokens',
+      areas: 'Gebiedslocaties',
+      places: 'Verborgen plekken',
+      foundPlaces: 'Gevonden plekken',
+      explorers: 'Verkennertokens',
       glimpsed: 'Doorzichtige zeshoeken',
       pending: 'Locaties die op een vulling wachten',
       calibrated: 'Gekalibreerd',
@@ -3428,6 +3663,10 @@ const HexplorationMod = (() => {
       marked:
         'Locaties verborgen in bestaande zeshoeken: {attached}. Wachten op de volgende vulling die ze bedekt: {pending}.',
       unmarked: 'Tokens die niet langer locaties zijn: {count}.',
+      placed: 'Verborgen plekken met de naam "{name}": {count}. Hun vizieren staan op de SL-laag.',
+      placesRemoved: 'Verborgen plekken verwijderd: {count}.',
+      explorersSet: 'Verkennertokens: {count}. Onthulde zeshoeken: {revealed}.',
+      explorersCleared: 'Tokens die geen verkenner meer zijn: {count}.',
       settingChanged: '{setting} ingesteld op {value}.',
       rescanned:
         'Opnieuw scannen voltooid. Behouden: {kept}. Overgenomen: {adopted}. Opnieuw ingedeeld: {moved}. Ontbrekend en vergeten: {dropped}. Labels opnieuw gekoppeld: {labels}. Locatietokens opnieuw gekoppeld: {icons}.',
@@ -3458,6 +3697,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Selecteer getekende vormen of tokens om te verbergen.',
       nothingToReveal: 'Selecteer zeshoeken, getekende vormen of tokens om te onthullen.',
       noTokens: 'Selecteer eerst een of meer tokens.',
+      noLocations: 'Selecteer eerst een of meer tokens of kaartpinnen.',
       noHexes: 'Selecteer eerst een of meer zeshoeken (of tokens die op zeshoeken staan).',
       nothingToUndo: 'Er is geen vulling die ongedaan kan worden gemaakt.',
       unknownCommand: 'Onbekend commando: {command}',
@@ -3501,6 +3741,11 @@ const HexplorationMod = (() => {
       name: 'Geef de geselecteerde zeshoeken een naam, of de zeshoeken onder de geselecteerde tokens. Laat de naam leeg om deze te wissen.',
       mark: 'Verander de geselecteerde tokens in verborgen locaties.',
       unmark: 'Voorkom dat de geselecteerde tokens verborgen locaties zijn.',
+      place:
+        'Maak van de geselecteerde zeshoeken (of de zeshoeken onder de geselecteerde tokens of pinnen) verborgen plekken, gemarkeerd met een vizier op de SL-laag. Laat de naam leeg om ze te verwijderen.',
+      explorer:
+        'Laat de geselecteerde tokens zeshoeken onthullen, wat ze ook voorstellen: een huis, wagen, schip of groepsmarkering.',
+      explorerOff: 'De geselecteerde tokens zijn geen verkenner meer.',
       set: 'Wijzig een instelling of toon alle instellingen.',
       pageSet: 'Overschrijf een instelling voor onthullen alleen op de huidige pagina.',
       pageClear: 'Verwijder de overschrijvingen van de huidige pagina.',
@@ -3521,6 +3766,8 @@ const HexplorationMod = (() => {
         'Selecteer zeshoeken, vormen of tokens om ze te onthullen of weer te bedekken. Verkennen onthult de omgeving van geselecteerde tokens alsof ze daarheen zijn verplaatst.',
       locationsDesc:
         'Selecteer tokens om ze als locaties onder zeshoeken te verbergen. Selecteer zeshoeken of tokens om een zeshoek een naam te geven.',
+      placesDesc:
+        'Selecteer tokens of pinnen om ze als locaties te verbergen; selecteer zeshoeken voor een verborgen plek met een SL-vizier; selecteer een huis- of scheepstoken om er een verkenner van te maken.',
       toolsDesc:
         "Instellingen, paginaoverschrijvingen, status, gekopieerde pagina's opnieuw scannen en het raster kalibreren.",
       footer: 'Zie de hand-out "{help}" voor volledige instructies.',
@@ -3574,6 +3821,15 @@ const HexplorationMod = (() => {
           'Ontdekkingen aankondigen bepaalt of iedereen, alleen de GM of niemand de aankondiging ziet. Ontdekkingen pingen verplaatst bovendien het beeld van de spelers naar de locatie.',
         ],
       },
+      places: {
+        heading: 'Pinnen, gebieden, verborgen plekken en verkenners',
+        points: [
+          'Locatie markeren werkt ook op kaartpinnen. Zolang de zeshoek bedekt is, is de pin alleen zichtbaar voor de SL; wanneer de zeshoek onthuld wordt, wordt de pin weer getoond en de titel aangekondigd.',
+          'Een locatietoken dat meerdere zeshoeken bedekt, is een gebiedslocatie, zoals een dorp of een bos. Het wordt onder al die zeshoeken verborgen, en als een van die zeshoeken onthuld wordt, komt het hele gebied vrij.',
+          'Verborgen plek geeft de geselecteerde zeshoeken een naam en tekent op de SL-laag een rood vizier boven elke zeshoek, zodat je ziet waar verborgen plekken zijn. Wanneer een plek gevonden wordt, wordt die aangekondigd, en het vizier wordt grijs en blijft voor de SL staan. Verborgen plek met een lege naam verwijdert de plekken, gevonden of niet. Net als naamlabels zijn vizieren in Jumpgate boven bedekte zeshoeken alleen te zien als Laag voor zeshoeken op de tokenlaag staat.',
+          'Verkenner laat de geselecteerde tokens zeshoeken onthullen, wat ze ook voorstellen en wie ze ook bestuurt, zodat een huis, wagen, schip of groepsmarkering kan verkennen in plaats van een personagetoken. Verkenners kunnen op de tokenlaag of de kaartlaag staan.',
+        ],
+      },
       settings: {
         heading: 'Instellingen',
         intro:
@@ -3616,6 +3872,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Talen',
         body: 'Kies een taal met !hexploration set language. Beschikbare talen:',
+        switch: 'Klik op een code om naar die taal over te schakelen.',
         colLanguage: 'Taal',
         colNative: 'Eigen naam',
         colCode: 'Code',
@@ -4045,6 +4302,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$g = {
+    welcome: {
+      body: '**Hexploration {version}** on valmis. Piirrä muotoja piilotettavan alueen päälle, valitse ne ja napsauta Täytä. Monisteessa ”{deck}” on painike jokaiselle komennolle.',
+    },
+    ready: {
+      body: '**Hexploration {version}** on valmis.',
+      hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+    },
     titles: {
       ready: 'Hexploration on valmis.',
       settings: 'Hexploration-asetukset',
@@ -4078,6 +4342,9 @@ const HexplorationMod = (() => {
       mark: 'Merkitse sijainti',
       unmark: 'Poista merkintä',
       name: 'Nimeä heksa',
+      place: 'Piilotettu paikka',
+      explorer: 'Tutkija',
+      explorerOff: 'Ei tutkija',
       settings: 'Asetukset',
       pageSettings: 'Sivuasetukset',
       status: 'Tila',
@@ -4089,9 +4356,12 @@ const HexplorationMod = (() => {
       menu: 'Valikko',
       clearOverrides: 'Tyhjennä ohitukset',
       confirmReset: 'Kyllä, poista kaikki heksat',
+      hideReady: 'Piilota latauksessa',
+      deck: 'Komentopaneeli',
     },
     prompts: {
       name: 'Sijainnin nimi (jätä tyhjäksi tyhjentääksesi)',
+      place: 'Paikan nimi (jätä tyhjäksi poistaaksesi paikan)',
     },
     values: {
       on: 'Päällä',
@@ -4187,6 +4457,10 @@ const HexplorationMod = (() => {
         label: 'Pingaa löydöt',
         desc: 'Kun se on päällä, pelaajat pingoidaan nimettyyn paikkaan, kun se löydetään.',
       },
+      showReadyMessage: {
+        label: 'Näytä valmis-viesti latauksessa',
+        desc: 'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
+      },
       hideCoveredTokens: {
         label: 'Piilota peitetyt merkit',
         desc: 'Roll20 piirtää nimet, palkit ja aurat heksojen päälle. Kun se on päällä, peitetyn heksan alla olevien merkkien pelaajille näkyvä nimi, palkit ja aurat kytketään pois päältä ja takaisin päälle, kun merkit paljastuvat.',
@@ -4199,6 +4473,10 @@ const HexplorationMod = (() => {
       hexes: 'Heksat',
       named: 'Nimetyt heksat',
       icons: 'Sijaintimerkit',
+      areas: 'Aluesijainnit',
+      places: 'Piilotetut paikat',
+      foundPlaces: 'Löydetyt paikat',
+      explorers: 'Tutkijamerkit',
       glimpsed: 'Vilkaistut heksat',
       pending: 'Täyttöä odottavat sijainnit',
       calibrated: 'Kalibroitu',
@@ -4220,6 +4498,11 @@ const HexplorationMod = (() => {
       marked:
         'Olemassa oleviin heksoihin piilotetut sijainnit: {attached}. Odotetaan seuraavaa täyttöä, joka kattaa ne: {pending}.',
       unmarked: 'Merkit, jotka eivät ole enää sijainteja: {count}.',
+      placed:
+        'Piilotetut paikat nimeltä ”{name}”: {count}. Niiden tähtäimet ovat pelinjohtajan tasolla.',
+      placesRemoved: 'Poistetut piilotetut paikat: {count}.',
+      explorersSet: 'Tutkijamerkit: {count}. Paljastetut heksat: {revealed}.',
+      explorersCleared: 'Merkit, jotka eivät ole enää tutkijoita: {count}.',
       settingChanged: '{setting} asetettu arvoon {value}.',
       rescanned:
         'Uudelleenskannaus valmis. Säilytetty: {kept}. Otettu käyttöön: {adopted}. Sijoitettu uudelleen: {moved}. Kadonnut ja unohdettu: {dropped}. Uudelleen linkitetyt nimilaput: {labels}. Uudelleen linkitetyt sijaintimerkit: {icons}.',
@@ -4249,6 +4532,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Valitse piilotettavat piirretyt muodot tai merkit.',
       nothingToReveal: 'Valitse paljastettavat heksat, piirretyt muodot tai merkit.',
       noTokens: 'Valitse ensin yksi tai useampi merkki.',
+      noLocations: 'Valitse ensin yksi tai useampi merkki tai karttaneula.',
       noHexes: 'Valitse ensin yksi tai useampi heksa (tai heksoilla seisova merkki).',
       nothingToUndo: 'Kumoavaa täyttöä ei ole.',
       unknownCommand: 'Tuntematon komento: {command}',
@@ -4291,6 +4575,11 @@ const HexplorationMod = (() => {
       name: 'Nimeä valitut heksat tai valittujen merkkien alla olevat heksat. Tyhjennä se jättämällä nimen tyhjäksi.',
       mark: 'Muuta valitut merkit piilotetuiksi sijainneiksi.',
       unmark: 'Lopeta valittujen merkkien käyttö piilotettuina sijainteina.',
+      place:
+        'Tee valituista heksoista (tai valittujen merkkien tai neulojen alla olevista heksoista) piilotettuja paikkoja, jotka merkitään tähtäimellä pelinjohtajan tasolle. Poista ne jättämällä nimi tyhjäksi.',
+      explorer:
+        'Anna valittujen merkkien paljastaa heksoja riippumatta siitä, mitä ne esittävät: talo, vankkurit, laiva tai seurueen merkki.',
+      explorerOff: 'Valitut merkit lakkaavat olemasta tutkijoita.',
       set: 'Muuta asetusta tai näytä kaikki asetukset.',
       pageSet: 'Ohita paljastamisasetus vain nykyisellä sivulla.',
       pageClear: 'Poista nykyisen sivun ohitukset.',
@@ -4311,6 +4600,8 @@ const HexplorationMod = (() => {
         'Valitse heksoja, muotoja tai merkkejä paljastaaksesi ne tai peittääksesi ne uudelleen. Tutki paljastaa valittujen merkkien ympäristön ikään kuin ne olisivat juuri siirtyneet sinne.',
       locationsDesc:
         'Valitse merkit piilottaaksesi ne sijainneiksi heksojen alle. Valitse heksoja tai merkkejä nimetäksesi heksan.',
+      placesDesc:
+        'Valitse merkkejä tai neuloja piilottaaksesi ne sijainneiksi; valitse heksoja piilotetulle paikalle, jolla on pelinjohtajan tähtäin; valitse talon tai laivan merkki tehdäksesi siitä tutkijan.',
       toolsDesc:
         'Asetukset, sivujen ohitukset, tila, kopioitujen sivujen uudelleenskannaus ja ruudukon kalibrointi.',
       footer: 'Katso täydelliset ohjeet monisteesta "{help}".',
@@ -4364,6 +4655,15 @@ const HexplorationMod = (() => {
           'Ilmoita löydöt valitsee, näkevätkö ilmoituksen kaikki, vain GM vai ei kukaan. Pingaa löydöt siirtää lisäksi pelaajien näkymän sijaintiin.',
         ],
       },
+      places: {
+        heading: 'Neulat, alueet, piilotetut paikat ja tutkijat',
+        points: [
+          'Merkitse sijainti toimii myös karttaneuloihin. Kun neulan heksa on peitetty, neula näkyy vain pelinjohtajalle; kun heksa paljastuu, neula näytetään taas ja sen otsikko ilmoitetaan.',
+          'Sijaintimerkki, joka peittää useita heksoja, on aluesijainti, kuten kylä tai metsä. Se piilotetaan kaikkien näiden heksojen alle, ja minkä tahansa niistä paljastuminen paljastaa koko alueen.',
+          'Piilotettu paikka nimeää valitut heksat ja piirtää kunkin päälle punaisen tähtäimen pelinjohtajan tasolle, jotta näet, missä piilotetut paikat ovat. Kun paikka löydetään, se ilmoitetaan, ja sen tähtäin muuttuu harmaaksi ja jää pelinjohtajan näkyviin. Piilotettu paikka tyhjällä nimellä poistaa paikat, löydetyt tai ei. Nimitarrojen tavoin tähtäimet näkyvät Jumpgatessa peitettyjen heksojen päällä vain, kun Heksataso on merkkitaso.',
+          'Tutkija antaa valittujen merkkien paljastaa heksoja riippumatta siitä, mitä ne esittävät ja kuka niitä ohjaa, joten talo, vankkurit, laiva tai seurueen merkki voi tutkia hahmomerkin sijaan. Tutkijat voivat olla merkkitasolla tai karttatasolla.',
+        ],
+      },
       settings: {
         heading: 'Asetukset',
         intro:
@@ -4406,6 +4706,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Kielet',
         body: 'Valitse kieli komennolla !hexploration set language. Käytettävissä olevat kielet:',
+        switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
         colLanguage: 'Kieli',
         colNative: 'Oma nimi',
         colCode: 'Koodi',
@@ -4422,6 +4723,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$f = {
+    welcome: {
+      body: '**Hexploration {version}** est prêt. Dessinez des formes sur la zone à cacher, sélectionnez-les et cliquez sur Remplir. La fiche « {deck} » contient un bouton pour chaque commande.',
+    },
+    ready: {
+      body: '**Hexploration {version}** est prêt.',
+      hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Paramètres.",
+    },
     titles: {
       ready: 'Hexploration est prêt.',
       settings: "Paramètres d'Hexploration",
@@ -4455,6 +4763,9 @@ const HexplorationMod = (() => {
       mark: "Marquer l'emplacement",
       unmark: 'Démarquer',
       name: "Nommer l'hexagone",
+      place: 'Lieu caché',
+      explorer: 'Explorateur',
+      explorerOff: 'Pas explorateur',
       settings: 'Paramètres',
       pageSettings: 'Paramètres de la page',
       status: 'Statut',
@@ -4466,9 +4777,12 @@ const HexplorationMod = (() => {
       menu: 'Menu',
       clearOverrides: 'Effacer les remplacements',
       confirmReset: 'Oui, supprimer tous les hexagones',
+      hideReady: 'Masquer au chargement',
+      deck: 'Tableau de commandes',
     },
     prompts: {
       name: 'Nom du lieu (laissez vide pour effacer)',
+      place: 'Nom du lieu (laissez vide pour supprimer le lieu)',
     },
     values: {
       on: 'Activé',
@@ -4564,6 +4878,10 @@ const HexplorationMod = (() => {
         label: 'Pinger les découvertes',
         desc: "Lorsque cette option est activée, les joueurs reçoivent un ping vers un emplacement nommé lorsqu'il est découvert.",
       },
+      showReadyMessage: {
+        label: 'Afficher le message « prêt » au chargement',
+        desc: "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
+      },
       hideCoveredTokens: {
         label: 'Masquer les jetons couverts',
         desc: "Roll20 dessine des noms, des barres et des auras au-dessus des hexagones. Lorsque cette option est activée, les jetons situés sous un hexagone couvert ont leur nom visible par les joueurs, leurs barres et leurs auras désactivés, puis réactivés lorsqu'ils sont découverts.",
@@ -4576,6 +4894,10 @@ const HexplorationMod = (() => {
       hexes: 'Hexagones',
       named: 'Hexagones nommés',
       icons: "Jetons d'emplacement",
+      areas: 'Emplacements de zone',
+      places: 'Lieux cachés',
+      foundPlaces: 'Lieux trouvés',
+      explorers: 'Jetons explorateurs',
       glimpsed: 'Hexagones aperçus',
       pending: 'Emplacements en attente de remplissage',
       calibrated: 'Calibré',
@@ -4597,6 +4919,10 @@ const HexplorationMod = (() => {
       marked:
         'Emplacements cachés dans les hexagones existants : {attached}. En attente du prochain remplissage qui les couvre : {pending}.',
       unmarked: 'Jetons qui ne sont plus des emplacements : {count}.',
+      placed: 'Lieux cachés nommés « {name} » : {count}. Leurs réticules sont sur le calque du MJ.',
+      placesRemoved: 'Lieux cachés supprimés : {count}.',
+      explorersSet: 'Jetons explorateurs : {count}. Hexagones révélés : {revealed}.',
+      explorersCleared: 'Jetons qui ne sont plus explorateurs : {count}.',
       settingChanged: '{setting} défini sur {value}.',
       rescanned:
         "Nouvelle analyse terminée. Conservés : {kept}. Adoptés : {adopted}. Reclassés : {moved}. Manquants et oubliés : {dropped}. Libellés réassociés : {labels}. Jetons d'emplacement réassociés : {icons}.",
@@ -4627,6 +4953,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Sélectionnez des formes dessinées ou des jetons à masquer.',
       nothingToReveal: 'Sélectionnez des hexagones, des formes dessinées ou des jetons à révéler.',
       noTokens: "Sélectionnez d'abord un ou plusieurs jetons.",
+      noLocations: "Sélectionnez d'abord un ou plusieurs jetons ou épingles de carte.",
       noHexes:
         "Sélectionnez d'abord un ou plusieurs hexagones (ou des jetons placés sur des hexagones).",
       nothingToUndo: "Il n'y a aucun remplissage à défaire.",
@@ -4672,6 +4999,11 @@ const HexplorationMod = (() => {
       name: "Nommez les hexagones sélectionnés ou les hexagones sous les jetons sélectionnés. Laissez le nom vide pour l'effacer.",
       mark: 'Transformez les jetons sélectionnés en emplacements cachés.',
       unmark: "Empêchez les jetons sélectionnés d'être des emplacements cachés.",
+      place:
+        'Fait des hexagones sélectionnés (ou des hexagones sous les jetons ou épingles sélectionnés) des lieux cachés, signalés par un réticule sur le calque du MJ. Laissez le nom vide pour les supprimer.',
+      explorer:
+        "Permet aux jetons sélectionnés de révéler des hexagones, quoi qu'ils représentent : maison, chariot, navire ou marqueur de groupe.",
+      explorerOff: 'Les jetons sélectionnés ne sont plus explorateurs.',
       set: 'Modifiez un paramètre ou affichez tous les paramètres.',
       pageSet: 'Remplacer un paramètre de révélation sur la page actuelle uniquement.',
       pageClear: 'Supprimez les remplacements de la page actuelle.',
@@ -4692,6 +5024,8 @@ const HexplorationMod = (() => {
         "Sélectionnez des hexagones, des formes ou des jetons pour les révéler ou les recouvrir. Explorer révèle les alentours des jetons sélectionnés comme s'ils venaient de s'y déplacer.",
       locationsDesc:
         "Sélectionnez les jetons pour les cacher en tant qu'emplacements sous les hexagones. Sélectionnez des hexagones ou des jetons pour nommer un hexagone.",
+      placesDesc:
+        'Sélectionnez des jetons ou des épingles pour les cacher comme emplacements ; sélectionnez des hexagones pour un lieu caché avec un réticule du MJ ; sélectionnez un jeton de maison ou de navire pour en faire un explorateur.',
       toolsDesc:
         'Paramètres, remplacements de page, statut, nouvelle analyse des pages copiées et calibrage de la grille.',
       footer: 'Consultez le document « {help} » pour obtenir des instructions complètes.',
@@ -4745,6 +5079,15 @@ const HexplorationMod = (() => {
           "Annoncer les découvertes détermine si tout le monde, seulement le MJ ou personne ne voit l'annonce. Pinger les découvertes déplace aussi la vue des joueurs vers l'emplacement.",
         ],
       },
+      places: {
+        heading: 'Épingles, zones, lieux cachés et explorateurs',
+        points: [
+          "Marquer l'emplacement fonctionne aussi sur les épingles de carte. Tant que son hexagone est couvert, l'épingle n'est visible que du MJ ; quand l'hexagone est révélé, l'épingle réapparaît et son titre est annoncé.",
+          "Un jeton d'emplacement qui couvre plusieurs hexagones est un emplacement de zone, comme un village ou une forêt. Il est caché sous tous ces hexagones, et révéler l'un d'eux découvre toute la zone.",
+          'Lieu caché nomme les hexagones sélectionnés et dessine un réticule rouge sur chacun sur le calque du MJ, pour que vous voyiez où sont les lieux cachés. Quand un lieu est trouvé, il est annoncé, et son réticule devient gris et reste pour le MJ. Lieu caché avec un nom vide supprime les lieux, trouvés ou non. Comme les étiquettes de nom, dans Jumpgate les réticules ne se voient au-dessus des hexagones couverts que si le Calque des hexagones est le calque des jetons.',
+          "Explorateur permet aux jetons sélectionnés de révéler des hexagones, quoi qu'ils représentent et qui que ce soit qui les contrôle, pour qu'une maison, un chariot, un navire ou un marqueur de groupe explore à la place d'un jeton de personnage. Les explorateurs peuvent être sur le calque des jetons ou sur le calque de la carte.",
+        ],
+      },
       settings: {
         heading: 'Paramètres',
         intro:
@@ -4787,6 +5130,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Langues',
         body: 'Choisissez une langue avec !hexploration set language. Langues disponibles :',
+        switch: 'Cliquez sur un code pour passer à cette langue.',
         colLanguage: 'Langue',
         colNative: "Nom d'origine",
         colCode: 'Code',
@@ -4803,6 +5147,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$e = {
+    welcome: {
+      body: '**Hexploration {version}** ist bereit. Zeichne Formen über das zu verbergende Gebiet, wähle sie aus und klicke auf Füllen. Das Handout „{deck}“ hat für jeden Befehl eine Schaltfläche.',
+    },
+    ready: {
+      body: '**Hexploration {version}** ist bereit.',
+      hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
+    },
     titles: {
       ready: 'Hexploration ist bereit.',
       settings: 'Hexploration-Einstellungen',
@@ -4836,6 +5187,9 @@ const HexplorationMod = (() => {
       mark: 'Standort markieren',
       unmark: 'Markierung aufheben',
       name: 'Hexfeld benennen',
+      place: 'Verborgener Ort',
+      explorer: 'Erkunder',
+      explorerOff: 'Kein Erkunder',
       settings: 'Einstellungen',
       pageSettings: 'Seiteneinstellungen',
       status: 'Status',
@@ -4847,9 +5201,12 @@ const HexplorationMod = (() => {
       menu: 'Menü',
       clearOverrides: 'Überschreibungen löschen',
       confirmReset: 'Ja, alle Hexfelder entfernen',
+      hideReady: 'Beim Laden ausblenden',
+      deck: 'Befehlsdeck',
     },
     prompts: {
       name: 'Standortname (zum Löschen leer lassen)',
+      place: 'Ortsname (leer lassen, um den Ort zu entfernen)',
     },
     values: {
       on: 'An',
@@ -4945,6 +5302,10 @@ const HexplorationMod = (() => {
         label: 'Entdeckungen anpingen',
         desc: 'Wenn diese Option aktiviert ist, werden Spieler an einen benannten Ort gepingt, wenn dieser entdeckt wird.',
       },
+      showReadyMessage: {
+        label: 'Bereit-Meldung beim Laden zeigen',
+        desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
+      },
       hideCoveredTokens: {
         label: 'Verdeckte Token ausblenden',
         desc: 'Roll20 zeichnet Namen, Balken und Auren über Hexfeldern. Wenn diese Option aktiviert ist, werden der für den Spieler sichtbare Name, die Balken und die Auren von Spielsteinen unter einem abgedeckten Hexfeld ausgeschaltet und wieder eingeschaltet, wenn sie aufgedeckt werden.',
@@ -4957,6 +5318,10 @@ const HexplorationMod = (() => {
       hexes: 'Hexfelder',
       named: 'Benannte Hexfelder',
       icons: 'Standort-Token',
+      areas: 'Gebietsstandorte',
+      places: 'Verborgene Orte',
+      foundPlaces: 'Gefundene Orte',
+      explorers: 'Erkunder-Token',
       glimpsed: 'Durchsichtige Hexfelder',
       pending: 'Standorte, die auf eine Füllung warten',
       calibrated: 'Kalibriert',
@@ -4978,6 +5343,11 @@ const HexplorationMod = (() => {
       marked:
         'In vorhandenen Hexfeldern versteckte Orte: {attached}. Warten auf die nächste Füllung, die sie abdeckt: {pending}.',
       unmarked: 'Token, die keine Standorte mehr sind: {count}.',
+      placed:
+        'Verborgene Orte mit dem Namen „{name}“: {count}. Ihre Fadenkreuze liegen auf der SL-Ebene.',
+      placesRemoved: 'Entfernte verborgene Orte: {count}.',
+      explorersSet: 'Erkunder-Token: {count}. Aufgedeckte Hexfelder: {revealed}.',
+      explorersCleared: 'Token, die keine Erkunder mehr sind: {count}.',
       settingChanged: '{setting} wird auf {value} gesetzt.',
       rescanned:
         'Erneuter Scan abgeschlossen. Behalten: {kept}. Übernommen: {adopted}. Neu zugeordnet: {moved}. Fehlend und vergessen: {dropped}. Neu verknüpfte Beschriftungen: {labels}. Neu verknüpfte Standort-Token: {icons}.',
@@ -5010,6 +5380,7 @@ const HexplorationMod = (() => {
       nothingToReveal:
         'Wählen Sie Hexfelder, gezeichnete Formen oder Spielsteine aus, die Sie aufdecken möchten.',
       noTokens: 'Wählen Sie zunächst einen oder mehrere Token aus.',
+      noLocations: 'Wählen Sie zunächst einen oder mehrere Token oder Kartenpins aus.',
       noHexes:
         'Wählen Sie zunächst ein oder mehrere Hexfelder (oder darauf stehende Spielsteine) aus.',
       nothingToUndo: 'Es gibt keine Füllung, die rückgängig gemacht werden könnte.',
@@ -5059,6 +5430,11 @@ const HexplorationMod = (() => {
       name: 'Benennen Sie die ausgewählten Hexfelder oder die Hexfelder unter den ausgewählten Spielsteinen. Lassen Sie den Namen leer, um ihn zu löschen.',
       mark: 'Verwandeln Sie die ausgewählten Spielsteine in versteckte Orte.',
       unmark: 'Verhindern Sie, dass die ausgewählten Token versteckte Orte sind.',
+      place:
+        'Macht die ausgewählten Hexfelder (oder die Hexfelder unter den ausgewählten Token oder Pins) zu verborgenen Orten, markiert durch ein Fadenkreuz auf der SL-Ebene. Lassen Sie den Namen leer, um sie zu entfernen.',
+      explorer:
+        'Lässt die ausgewählten Token Hexfelder aufdecken, egal was sie darstellen – für ein Haus, einen Wagen, ein Schiff oder einen Gruppenmarker.',
+      explorerOff: 'Die ausgewählten Token sind keine Erkunder mehr.',
       set: 'Ändern Sie eine Einstellung oder zeigen Sie alle Einstellungen an.',
       pageSet: 'Überschreiben Sie eine Aufdeck-Einstellung nur auf der aktuellen Seite.',
       pageClear: 'Entfernen Sie die Überschreibungen der aktuellen Seite.',
@@ -5079,6 +5455,8 @@ const HexplorationMod = (() => {
         'Wählen Sie Hexfelder, Formen oder Token aus, um sie aufzudecken oder wieder zu verdecken. „Erkunden“ deckt die Umgebung ausgewählter Token auf, als hätten sie sich bewegt.',
       locationsDesc:
         'Wählen Sie Spielsteine aus, um sie als Standorte unter Hexfeldern zu verbergen. Wählen Sie Hexfelder oder Token aus, um einem Hexfeld einen Namen zu geben.',
+      placesDesc:
+        'Wähle Token oder Pins aus, um sie als Standorte zu verbergen; wähle Hexfelder für einen verborgenen Ort mit SL-Fadenkreuz; wähle ein Haus- oder Schiff-Token, um es zum Erkunder zu machen.',
       toolsDesc:
         'Einstellungen, Seitenüberschreibungen, Status, erneutes Scannen kopierter Seiten und Kalibrieren des Rasters.',
       footer: 'Vollständige Anweisungen finden Sie im Handout „{help}“.',
@@ -5132,6 +5510,15 @@ const HexplorationMod = (() => {
           '„Entdeckungen ankündigen“ legt fest, ob alle, nur der GM oder niemand die Ankündigung sieht. „Entdeckungen anpingen“ verschiebt außerdem die Ansicht der Spieler zum Standort.',
         ],
       },
+      places: {
+        heading: 'Pins, Gebiete, verborgene Orte und Erkunder',
+        points: [
+          'Standort markieren funktioniert auch mit Kartenpins. Solange sein Hexfeld verdeckt ist, sieht nur die SL den Pin; wird das Hexfeld aufgedeckt, wird der Pin wieder gezeigt und sein Titel angekündigt.',
+          'Ein Standort-Token, das mehrere Hexfelder bedeckt, ist ein Gebietsstandort, etwa ein Dorf oder ein Wald. Es wird unter all diesen Hexfeldern verborgen, und wird eines davon aufgedeckt, wird das ganze Gebiet freigelegt.',
+          'Verborgener Ort benennt die ausgewählten Hexfelder und zeichnet auf der SL-Ebene ein rotes Fadenkreuz über jedes, damit du siehst, wo verborgene Orte liegen. Wird ein Ort gefunden, wird er angekündigt, und sein Fadenkreuz wird grau und bleibt für die SL sichtbar. Verborgener Ort mit leerem Namen entfernt die Orte, ob gefunden oder nicht. Wie Namensschilder sind Fadenkreuze in Jumpgate über verdeckten Hexfeldern nur zu sehen, wenn die Hexfeld-Ebene auf die Token-Ebene gesetzt ist.',
+          'Erkunder lässt die ausgewählten Token Hexfelder aufdecken, egal was sie darstellen und wer sie steuert, sodass ein Haus, ein Wagen, ein Schiff oder ein Gruppenmarker statt eines Charakter-Tokens erkunden kann. Erkunder können auf der Token-Ebene oder der Kartenebene liegen.',
+        ],
+      },
       settings: {
         heading: 'Einstellungen',
         intro:
@@ -5174,6 +5561,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Sprachen',
         body: 'Wählen Sie eine Sprache mit !hexploration set language. Verfügbare Sprachen:',
+        switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
         colLanguage: 'Sprache',
         colNative: 'Eigenbezeichnung',
         colCode: 'Code',
@@ -5190,6 +5578,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$d = {
+    welcome: {
+      body: 'Το **Hexploration {version}** είναι έτοιμο. Σχεδιάστε σχήματα πάνω από την περιοχή που θέλετε να κρύψετε, επιλέξτε τα και κάντε κλικ στο Γέμισμα. Το έντυπο «{deck}» έχει ένα κουμπί για κάθε εντολή.',
+    },
+    ready: {
+      body: 'Το **Hexploration {version}** είναι έτοιμο.',
+      hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
+    },
     titles: {
       ready: 'Το Hexploration είναι έτοιμο.',
       settings: 'Ρυθμίσεις Hexploration',
@@ -5223,6 +5618,9 @@ const HexplorationMod = (() => {
       mark: 'Επισήμανση τοποθεσίας',
       unmark: 'Κατάργηση επισήμανσης',
       name: 'Ονομασία εξαγώνου',
+      place: 'Κρυφό μέρος',
+      explorer: 'Εξερευνητής',
+      explorerOff: 'Όχι εξερευνητής',
       settings: 'Ρυθμίσεις',
       pageSettings: 'Ρυθμίσεις σελίδας',
       status: 'Κατάσταση',
@@ -5234,9 +5632,12 @@ const HexplorationMod = (() => {
       menu: 'Μενού',
       clearOverrides: 'Κατάργηση παρακάμψεων',
       confirmReset: 'Ναι, αφαίρεση όλων των εξαγώνων',
+      hideReady: 'Απόκρυψη κατά τη φόρτωση',
+      deck: 'Πίνακας εντολών',
     },
     prompts: {
       name: 'Όνομα τοποθεσίας (αφήστε κενό για διαγραφή)',
+      place: 'Όνομα μέρους (αφήστε το κενό για να αφαιρέσετε το μέρος)',
     },
     values: {
       on: 'Ενεργό',
@@ -5332,6 +5733,10 @@ const HexplorationMod = (() => {
         label: 'Ping στις ανακαλύψεις',
         desc: 'Όταν είναι ενεργοποιημένο, οι παίκτες λαμβάνουν ping σε μια τοποθεσία με όνομα όταν αυτή ανακαλυφθεί.',
       },
+      showReadyMessage: {
+        label: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
+        desc: 'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
+      },
       hideCoveredTokens: {
         label: 'Απόκρυψη καλυμμένων διακριτικών',
         desc: 'Το Roll20 σχεδιάζει ονόματα, μπάρες και αύρες πάνω από τα εξάγωνα. Όταν είναι ενεργοποιημένο, στα διακριτικά κάτω από καλυμμένο εξάγωνο απενεργοποιούνται το ορατό στους παίκτες όνομα, οι μπάρες και οι αύρες, και ενεργοποιούνται ξανά όταν αποκαλυφθούν.',
@@ -5344,6 +5749,10 @@ const HexplorationMod = (() => {
       hexes: 'Εξάγωνα',
       named: 'Ονομασμένα εξάγωνα',
       icons: 'Διακριτικά τοποθεσιών',
+      areas: 'Τοποθεσίες περιοχής',
+      places: 'Κρυφά μέρη',
+      foundPlaces: 'Μέρη που βρέθηκαν',
+      explorers: 'Διακριτικά εξερευνητών',
       glimpsed: 'Εξάγωνα σε Ματιά',
       pending: 'Τοποθεσίες που περιμένουν γέμισμα',
       calibrated: 'Βαθμονομημένο',
@@ -5365,6 +5774,11 @@ const HexplorationMod = (() => {
       marked:
         'Τοποθεσίες κρυμμένες σε υπάρχοντα εξάγωνα: {attached}. Σε αναμονή για το επόμενο γέμισμα που θα τις καλύψει: {pending}.',
       unmarked: 'Διακριτικά που δεν είναι πλέον τοποθεσίες: {count}.',
+      placed:
+        'Κρυφά μέρη με όνομα «{name}»: {count}. Τα στόχαστρά τους βρίσκονται στο επίπεδο του ΑΠ.',
+      placesRemoved: 'Κρυφά μέρη που αφαιρέθηκαν: {count}.',
+      explorersSet: 'Διακριτικά εξερευνητών: {count}. Εξάγωνα που αποκαλύφθηκαν: {revealed}.',
+      explorersCleared: 'Διακριτικά που δεν είναι πλέον εξερευνητές: {count}.',
       settingChanged: 'Το {setting} ορίστηκε σε {value}.',
       rescanned:
         'Η επανασάρωση ολοκληρώθηκε. Διατηρήθηκαν: {kept}. Υιοθετήθηκαν: {adopted}. Μετακινήθηκαν: {moved}. Λείπουν και ξεχάστηκαν: {dropped}. Επανασυνδεδεμένες ετικέτες: {labels}. Επανασυνδεδεμένα διακριτικά τοποθεσίας: {icons}.',
@@ -5395,6 +5809,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Επιλέξτε σχεδιασμένα σχήματα ή διακριτικά για απόκρυψη.',
       nothingToReveal: 'Επιλέξτε εξάγωνα, σχεδιασμένα σχήματα ή διακριτικά για αποκάλυψη.',
       noTokens: 'Επιλέξτε πρώτα ένα ή περισσότερα διακριτικά.',
+      noLocations: 'Επιλέξτε πρώτα ένα ή περισσότερα διακριτικά ή πινέζες χάρτη.',
       noHexes: 'Επιλέξτε πρώτα ένα ή περισσότερα εξάγωνα (ή διακριτικά που στέκονται σε εξάγωνα).',
       nothingToUndo: 'Δεν υπάρχει γέμισμα για αναίρεση.',
       unknownCommand: 'Άγνωστη εντολή: {command}',
@@ -5436,6 +5851,11 @@ const HexplorationMod = (() => {
       name: 'Ονομάστε τα επιλεγμένα εξάγωνα ή τα εξάγωνα κάτω από τα επιλεγμένα διακριτικά. Αφήστε το όνομα κενό για να το διαγράψετε.',
       mark: 'Μετατρέψτε τα επιλεγμένα διακριτικά σε κρυφές τοποθεσίες.',
       unmark: 'Τα επιλεγμένα διακριτικά παύουν να είναι κρυφές τοποθεσίες.',
+      place:
+        'Κάντε τα επιλεγμένα εξάγωνα (ή τα εξάγωνα κάτω από τα επιλεγμένα διακριτικά ή πινέζες) κρυφά μέρη, σημειωμένα με ένα στόχαστρο στο επίπεδο του ΑΠ. Αφήστε το όνομα κενό για να τα αφαιρέσετε.',
+      explorer:
+        'Επιτρέψτε στα επιλεγμένα διακριτικά να αποκαλύπτουν εξάγωνα, ό,τι κι αν αναπαριστούν: σπίτι, άμαξα, πλοίο ή δείκτη ομάδας.',
+      explorerOff: 'Τα επιλεγμένα διακριτικά παύουν να είναι εξερευνητές.',
       set: 'Αλλάξτε μια ρύθμιση ή εμφανίστε όλες τις ρυθμίσεις.',
       pageSet: 'Παράκαμψη μιας ρύθμισης αποκάλυψης μόνο στην τρέχουσα σελίδα.',
       pageClear: 'Καταργήστε τις παρακάμψεις της τρέχουσας σελίδας.',
@@ -5456,6 +5876,8 @@ const HexplorationMod = (() => {
         'Επιλέξτε εξάγωνα, σχήματα ή διακριτικά για να τα αποκαλύψετε ή να τα καλύψετε ξανά. Η «Εξερεύνηση» αποκαλύπτει γύρω από τα επιλεγμένα διακριτικά σαν να είχαν μόλις μετακινηθεί εκεί.',
       locationsDesc:
         'Επιλέξτε διακριτικά για να τα αποκρύψετε ως τοποθεσίες κάτω από τα εξάγωνα. Επιλέξτε εξάγωνα ή διακριτικά για να ονομάσετε ένα εξάγωνο.',
+      placesDesc:
+        'Επιλέξτε διακριτικά ή πινέζες για να τα κρύψετε ως τοποθεσίες· επιλέξτε εξάγωνα για κρυφό μέρος με στόχαστρο του ΑΠ· επιλέξτε διακριτικό σπιτιού ή πλοίου για να το κάνετε εξερευνητή.',
       toolsDesc:
         'Ρυθμίσεις, παρακάμψεις σελίδων, κατάσταση, εκ νέου σάρωση αντιγραμμένων σελίδων και βαθμονόμηση του πλέγματος.',
       footer: 'Δείτε το φυλλάδιο "{help}" για πλήρεις οδηγίες.',
@@ -5509,6 +5931,15 @@ const HexplorationMod = (() => {
           'Η «Ανακοίνωση ανακαλύψεων» ορίζει αν θα βλέπουν την ανακοίνωση όλοι, μόνο ο GM ή κανείς. Το «Ping στις ανακαλύψεις» μετακινεί επίσης την προβολή των παικτών στην τοποθεσία.',
         ],
       },
+      places: {
+        heading: 'Πινέζες, περιοχές, κρυφά μέρη και εξερευνητές',
+        points: [
+          'Η Επισήμανση τοποθεσίας λειτουργεί και σε πινέζες χάρτη. Όσο το εξάγωνό της είναι καλυμμένο, η πινέζα είναι ορατή μόνο στον ΑΠ· όταν το εξάγωνο αποκαλυφθεί, η πινέζα εμφανίζεται ξανά και ανακοινώνεται ο τίτλος της.',
+          'Ένα διακριτικό τοποθεσίας που καλύπτει πολλά εξάγωνα είναι τοποθεσία περιοχής, όπως ένα χωριό ή ένα δάσος. Κρύβεται κάτω από όλα αυτά τα εξάγωνα, και η αποκάλυψη οποιουδήποτε από αυτά ξεσκεπάζει ολόκληρη την περιοχή.',
+          'Το Κρυφό μέρος ονομάζει τα επιλεγμένα εξάγωνα και σχεδιάζει ένα κόκκινο στόχαστρο πάνω από το καθένα στο επίπεδο του ΑΠ, ώστε να βλέπετε πού βρίσκονται τα κρυφά μέρη. Όταν βρεθεί ένα μέρος, ανακοινώνεται, και το στόχαστρό του γίνεται γκρι και μένει για τον ΑΠ. Το Κρυφό μέρος με κενό όνομα αφαιρεί τα μέρη, είτε βρέθηκαν είτε όχι. Όπως οι ετικέτες ονομάτων, στο Jumpgate τα στόχαστρα φαίνονται πάνω από καλυμμένα εξάγωνα μόνο όταν το Επίπεδο εξαγώνων είναι το επίπεδο διακριτικών.',
+          'Ο Εξερευνητής επιτρέπει στα επιλεγμένα διακριτικά να αποκαλύπτουν εξάγωνα, ό,τι κι αν αναπαριστούν και όποιος κι αν τα ελέγχει, ώστε ένα σπίτι, μια άμαξα, ένα πλοίο ή ένας δείκτης ομάδας να εξερευνά αντί για διακριτικό χαρακτήρα. Οι εξερευνητές μπορούν να βρίσκονται στο επίπεδο διακριτικών ή στο επίπεδο χάρτη.',
+        ],
+      },
       settings: {
         heading: 'Ρυθμίσεις',
         intro:
@@ -5551,6 +5982,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Γλώσσες',
         body: 'Επιλέξτε μια γλώσσα με !hexploration set language. Διαθέσιμες γλώσσες:',
+        switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
         colLanguage: 'Γλώσσα',
         colNative: 'Όνομα στη γλώσσα της',
         colCode: 'Κωδικός',
@@ -5567,6 +5999,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$c = {
+    welcome: {
+      body: '**Hexploration {version}** מוכן. ציירו צורות מעל האזור שברצונכם להסתיר, בחרו אותן ולחצו על מילוי. בדף "{deck}" יש כפתור לכל פקודה.',
+    },
+    ready: {
+      body: '**Hexploration {version}** מוכן.',
+      hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
+    },
     titles: {
       ready: 'Hexploration מוכן.',
       settings: 'הגדרות Hexploration',
@@ -5600,6 +6039,9 @@ const HexplorationMod = (() => {
       mark: 'סימון מיקום',
       unmark: 'ביטול סימון',
       name: 'מתן שם למשושה',
+      place: 'מקום נסתר',
+      explorer: 'חוקר',
+      explorerOff: 'לא חוקר',
       settings: 'הגדרות',
       pageSettings: 'הגדרות דף',
       status: 'מצב',
@@ -5611,9 +6053,12 @@ const HexplorationMod = (() => {
       menu: 'תפריט',
       clearOverrides: 'ניקוי עקיפות',
       confirmReset: 'כן, הסר את כל המשושים',
+      hideReady: 'הסתר בטעינה',
+      deck: 'לוח פקודות',
     },
     prompts: {
       name: 'שם המיקום (השאירו ריק כדי לנקות)',
+      place: 'שם המקום (השאירו ריק כדי להסיר את המקום)',
     },
     values: {
       on: 'מופעל',
@@ -5709,6 +6154,10 @@ const HexplorationMod = (() => {
         label: 'פינג לתגליות',
         desc: 'כאשר הוא פועל, שחקנים מקבלים פינג למיקום בעל שם כאשר הוא מתגלה.',
       },
+      showReadyMessage: {
+        label: 'הצג את הודעת המוכנות בטעינה',
+        desc: 'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
+      },
       hideCoveredTokens: {
         label: 'הסתר אסימונים מכוסים',
         desc: 'Roll20 מצייר שמות, פסים והילות מעל משושים. כשההגדרה מופעלת, השם, הפסים וההילות הגלויים לשחקנים של אסימונים שמתחת למשושה מכוסה נכבים, ומופעלים שוב כשהם נחשפים.',
@@ -5721,6 +6170,10 @@ const HexplorationMod = (() => {
       hexes: 'משושים',
       named: 'משושים עם שם',
       icons: 'אסימוני מיקום',
+      areas: 'מיקומי אזור',
+      places: 'מקומות נסתרים',
+      foundPlaces: 'מקומות שנמצאו',
+      explorers: 'אסימוני חוקרים',
       glimpsed: 'משושים בהצצה',
       pending: 'מיקומים ממתינים למילוי',
       calibrated: 'מכויל',
@@ -5742,6 +6195,10 @@ const HexplorationMod = (() => {
       marked:
         'מיקומים שהוסתרו במשושים קיימים: {attached}. ממתינים למילוי הבא שיכסה אותם: {pending}.',
       unmarked: 'אסימונים שאינם עוד מיקומים: {count}.',
+      placed: 'מקומות נסתרים בשם "{name}": {count}. הכוונות שלהם נמצאות בשכבת המנחה.',
+      placesRemoved: 'מקומות נסתרים שהוסרו: {count}.',
+      explorersSet: 'אסימוני חוקרים: {count}. משושים שנחשפו: {revealed}.',
+      explorersCleared: 'אסימונים שאינם עוד חוקרים: {count}.',
       settingChanged: '{setting} מוגדר ל-{value}.',
       rescanned:
         'הסריקה מחדש הושלמה. נשמרו: {kept}. אומצו: {adopted}. שויכו מחדש: {moved}. חסרים ונשכחו: {dropped}. תוויות שקושרו מחדש: {labels}. אסימוני מיקום שקושרו מחדש: {icons}.',
@@ -5771,6 +6228,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'בחר צורות מצוירות או אסימונים כדי להסתיר.',
       nothingToReveal: 'בחר משושים, צורות מצוירות או אסימונים לחשיפה.',
       noTokens: 'תחילה בחר אסימון אחד או יותר.',
+      noLocations: 'תחילה בחר אסימון אחד או יותר או נעצי מפה.',
       noHexes: 'בחר תחילה משושה אחד או יותר (או אסימונים העומדים על משושים).',
       nothingToUndo: 'אין מילוי לבטל.',
       unknownCommand: 'פקודה לא ידועה: {command}',
@@ -5810,6 +6268,11 @@ const HexplorationMod = (() => {
       name: 'תן שם למשושים שנבחרו, או למשושים שמתחת לאסימונים שנבחרו. השאר את השם ריק כדי לנקות אותו.',
       mark: 'הפוך את האסימונים שנבחרו למיקומים נסתרים.',
       unmark: 'הפסק להתייחס לאסימונים שנבחרו כמיקומים מוסתרים.',
+      place:
+        'הפוך את המשושים שנבחרו (או את המשושים שמתחת לאסימונים או לנעצים שנבחרו) למקומות נסתרים, המסומנים בכוונת בשכבת המנחה. השאר את השם ריק כדי להסיר אותם.',
+      explorer:
+        'אפשר לאסימונים שנבחרו לחשוף משושים, יהיה מה שהם מייצגים אשר יהיה: בית, עגלה, ספינה או סמן של החבורה.',
+      explorerOff: 'האסימונים שנבחרו מפסיקים להיות חוקרים.',
       set: 'שנה הגדרה או הצג את כל ההגדרות.',
       pageSet: 'עוקף הגדרת חשיפה בדף הנוכחי בלבד.',
       pageClear: 'הסר את העקיפות של הדף הנוכחי.',
@@ -5827,6 +6290,8 @@ const HexplorationMod = (() => {
         'בחר משושים, צורות או אסימונים כדי לחשוף אותם או לכסות אותם שוב. חקירה חושפת את הסביבה של האסימונים הנבחרים כאילו הם זזו לשם.',
       locationsDesc:
         'בחר אסימונים כדי להסתיר אותם כמיקומים מתחת למשושים. בחר משושים או אסימונים כדי לתת שם למשושה.',
+      placesDesc:
+        'בחר אסימונים או נעצים כדי להסתיר אותם כמיקומים; בחר משושים למקום נסתר עם כוונת של המנחה; בחר אסימון של בית או ספינה כדי להפוך אותו לחוקר.',
       toolsDesc: 'הגדרות, עקיפות עמודים, מצב, סריקה מחדש של דפים שהועתקו וכיול הרשת.',
       footer: 'עיין בדף "{help}" להנחיות מלאות.',
     },
@@ -5879,6 +6344,15 @@ const HexplorationMod = (() => {
           'הכרזה על תגליות קובעת אם כולם, רק ה-GM או אף אחד לא יראו את ההכרזה. פינג לתגליות גם מעביר את תצוגת השחקנים למיקום.',
         ],
       },
+      places: {
+        heading: 'נעצים, אזורים, מקומות נסתרים וחוקרים',
+        points: [
+          'סימון מיקום עובד גם על נעצי מפה. כל עוד המשושה שלו מכוסה, הנעץ גלוי למנחה בלבד; כשהמשושה נחשף, הנעץ מוצג שוב והכותרת שלו מוכרזת.',
+          'אסימון מיקום שמכסה כמה משושים הוא מיקום אזור, כמו כפר או יער. הוא מוסתר מתחת לכל המשושים האלה, וחשיפת כל אחד מהם חושפת את האזור כולו.',
+          'מקום נסתר נותן שם למשושים שנבחרו ומצייר כוונת אדומה מעל כל אחד מהם בשכבת המנחה, כדי שתראו היכן המקומות הנסתרים. כשמקום נמצא הוא מוכרז, והכוונת שלו הופכת לאפורה ונשארת למנחה. מקום נסתר עם שם ריק מסיר את המקומות, בין שנמצאו ובין שלא. כמו תוויות שם, ב-Jumpgate הכוונות נראות מעל משושים מכוסים רק כששכבת המשושים מוגדרת לשכבת האסימונים.',
+          'חוקר מאפשר לאסימונים שנבחרו לחשוף משושים, יהיה מה שהם מייצגים ומי ששולט בהם אשר יהיה, כך שבית, עגלה, ספינה או סמן של החבורה יכולים לחקור במקום אסימון דמות. חוקרים יכולים להיות בשכבת האסימונים או בשכבת המפה.',
+        ],
+      },
       settings: {
         heading: 'הגדרות',
         intro:
@@ -5921,6 +6395,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'שפות',
         body: 'בחר שפה עם !hexploration set language. שפות זמינות:',
+        switch: 'לחצו על קוד כדי לעבור לשפה זו.',
         colLanguage: 'שָׂפָה',
         colNative: 'שם בשפת המקור',
         colCode: 'קוד',
@@ -5937,6 +6412,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$b = {
+    welcome: {
+      body: 'A **Hexploration {version}** készen áll. Rajzolj alakzatokat az elrejtendő terület fölé, jelöld ki őket, és kattints a Kitöltés gombra. A „{deck}” kézikönyvben minden parancshoz van egy gomb.',
+    },
+    ready: {
+      body: 'A **Hexploration {version}** készen áll.',
+      hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+    },
     titles: {
       ready: 'A Hexploration készen áll.',
       settings: 'Hexploration-beállítások',
@@ -5970,6 +6452,9 @@ const HexplorationMod = (() => {
       mark: 'Helyszín megjelölése',
       unmark: 'Jelölés törlése',
       name: 'Hatszög elnevezése',
+      place: 'Rejtett hely',
+      explorer: 'Felfedező',
+      explorerOff: 'Nem felfedező',
       settings: 'Beállítások',
       pageSettings: 'Oldalbeállítások',
       status: 'Állapot',
@@ -5981,9 +6466,12 @@ const HexplorationMod = (() => {
       menu: 'Menü',
       clearOverrides: 'Felülbírálások törlése',
       confirmReset: 'Igen, minden hatszög eltávolítása',
+      hideReady: 'Elrejtés betöltéskor',
+      deck: 'Parancspult',
     },
     prompts: {
       name: 'Helynév (a törléshez hagyja üresen)',
+      place: 'A hely neve (hagyja üresen a hely eltávolításához)',
     },
     values: {
       on: 'Be',
@@ -6079,6 +6567,10 @@ const HexplorationMod = (() => {
         label: 'Felfedezések pingelése',
         desc: 'Ha be van kapcsolva, a játékosok egy megnevezett helyre pingelődnek, amikor felfedezik.',
       },
+      showReadyMessage: {
+        label: 'Kész üzenet megjelenítése betöltéskor',
+        desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+      },
       hideCoveredTokens: {
         label: 'Lefedett tokenek elrejtése',
         desc: 'A Roll20 a neveket, sávokat és aurákat a hatszögek fölé rajzolja. Ha be van kapcsolva, a lefedett hatszög alatti tokenek játékosok által látható neve, sávjai és aurái kikapcsolnak, majd a tokenek felfedésekor újra bekapcsolnak.',
@@ -6091,6 +6583,10 @@ const HexplorationMod = (() => {
       hexes: 'Hatszögek',
       named: 'Elnevezett hatszögek',
       icons: 'Helyszíntokenek',
+      areas: 'Területi helyszínek',
+      places: 'Rejtett helyek',
+      foundPlaces: 'Megtalált helyek',
+      explorers: 'Felfedező tokenek',
       glimpsed: 'Bepillantott hatszögek',
       pending: 'Kitöltésre váró helyszínek',
       calibrated: 'Kalibrálva',
@@ -6112,6 +6608,10 @@ const HexplorationMod = (() => {
       marked:
         'Meglévő hatszögekben rejtett helyek: {attached}. Várakozás a következő kitöltésre, amely lefedi őket: {pending}.',
       unmarked: 'Tokenek, amelyek már nem helyek: {count}.',
+      placed: '„{name}” nevű rejtett helyek: {count}. Célkereszteik a KM rétegén vannak.',
+      placesRemoved: 'Eltávolított rejtett helyek: {count}.',
+      explorersSet: 'Felfedező tokenek: {count}. Felfedett hatszögek: {revealed}.',
+      explorersCleared: 'Tokenek, amelyek már nem felfedezők: {count}.',
       settingChanged: '{setting} értéke {value}.',
       rescanned:
         'Az újraszkennelés befejeződött. Tartva: {kept}. Elfogadva: {adopted}. Áthelyezve: {moved}. Hiányzó és elfelejtett: {dropped}. Újra összekapcsolt címkék: {labels}. A helytokenek újra összekapcsolva: {icons}.',
@@ -6142,6 +6642,7 @@ const HexplorationMod = (() => {
       nothingToReveal:
         'Válassza ki a hatszögeket, a rajzolt alakzatokat vagy a tokeneket a felfedéshez.',
       noTokens: 'Először válasszon ki egy vagy több tokent.',
+      noLocations: 'Először válasszon ki egy vagy több tokent vagy térképtűt.',
       noHexes: 'Először jelöljön ki egy vagy több hatszöget (vagy hatszögön álló tokent).',
       nothingToUndo: 'Nincs visszavonható kitöltés.',
       unknownCommand: 'Ismeretlen parancs: {command}',
@@ -6184,6 +6685,11 @@ const HexplorationMod = (() => {
       name: 'Nevezze el a kijelölt hatszögeket vagy a kijelölt tokenek alatti hatszögeket. A név törléséhez hagyja üresen.',
       mark: 'A kiválasztott tokeneket rejtett helyekké alakíthatja.',
       unmark: 'Állítsa le, hogy a kiválasztott tokenek rejtett helyek legyenek.',
+      place:
+        'A kijelölt hatszögeket (vagy a kijelölt tokenek vagy tűk alatti hatszögeket) rejtett helyekké teszi, amelyeket célkereszt jelöl a KM rétegén. Eltávolításukhoz hagyja üresen a nevet.',
+      explorer:
+        'A kijelölt tokenek felfedhetnek hatszögeket, bármit ábrázolnak is: házat, szekeret, hajót vagy csapatjelzőt.',
+      explorerOff: 'A kijelölt tokenek többé nem felfedezők.',
       set: 'Módosítson egy beállítást, vagy jelenítse meg az összes beállítást.',
       pageSet: 'Felfedezési beállítás felülírása csak az aktuális oldalon.',
       pageClear: 'Távolítsa el az aktuális oldal felülírásait.',
@@ -6203,6 +6709,8 @@ const HexplorationMod = (() => {
         'Jelöljön ki hatszögeket, alakzatokat vagy tokeneket a felfedésükhöz vagy újbóli lefedésükhöz. A Felderítés úgy fed fel a kijelölt tokenek körül, mintha odamozogtak volna.',
       locationsDesc:
         'Jelöljön ki tokeneket, hogy helyszínként elrejtse őket a hatszögek alatt. Jelöljön ki hatszögeket vagy tokeneket egy hatszög elnevezéséhez.',
+      placesDesc:
+        'Jelöljön ki tokeneket vagy tűket, hogy helyszínként elrejtse őket; jelöljön ki hatszögeket egy KM-célkeresztes rejtett helyhez; jelöljön ki egy ház- vagy hajótokent, hogy felfedezővé tegye.',
       toolsDesc:
         'Beállítások, oldalfelülírások, állapot, a másolt oldalak újraolvasása és a rács kalibrálása.',
       footer: 'A teljes útmutatásért lásd a „{help}” tájékoztatót.',
@@ -6256,6 +6764,15 @@ const HexplorationMod = (() => {
           'A Felfedezések bejelentése határozza meg, hogy mindenki, csak a GM vagy senki sem látja a bejelentést. A Felfedezések pingelése a játékosok nézetét is a helyszínre mozgatja.',
         ],
       },
+      places: {
+        heading: 'Tűk, területek, rejtett helyek és felfedezők',
+        points: [
+          'A Helyszín megjelölése térképtűkön is működik. Amíg a hatszöge le van takarva, a tűt csak a KM látja; amikor a hatszög felfedődik, a tű újra megjelenik, és a címét bejelenti.',
+          'Az a helyszíntoken, amely több hatszöget fed, területi helyszín, például egy falu vagy egy erdő. Mindegyik ilyen hatszög alá el van rejtve, és bármelyikük felfedése az egész területet felfedi.',
+          'A Rejtett hely elnevezi a kijelölt hatszögeket, és mindegyik fölé piros célkeresztet rajzol a KM rétegén, így látod, hol vannak a rejtett helyek. Amikor egy helyet megtalálnak, bejelenti, a célkeresztje pedig szürkévé válik, és a KM számára megmarad. Az üres nevű Rejtett hely eltávolítja a helyeket, akár megtalálták őket, akár nem. A névcímkékhez hasonlóan a célkeresztek a Jumpgate-ben csak akkor látszanak a letakart hatszögek fölött, ha a Hatszögek rétege a tokenréteg.',
+          'A Felfedező lehetővé teszi, hogy a kijelölt tokenek felfedjenek hatszögeket, bármit ábrázolnak és bárki irányítja is őket, így egy ház, szekér, hajó vagy csapatjelző is felfedezhet karaktertoken helyett. A felfedezők lehetnek a tokenrétegen vagy a térképrétegen.',
+        ],
+      },
       settings: {
         heading: 'Beállítások',
         intro:
@@ -6298,6 +6815,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Nyelvek',
         body: 'Nyelvet a !hexploration set language paranccsal választhat. Elérhető nyelvek:',
+        switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
         colLanguage: 'Nyelv',
         colNative: 'Saját név',
         colCode: 'Kód',
@@ -6314,6 +6832,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$a = {
+    welcome: {
+      body: '**Hexploration {version}** è pronto. Disegna forme sopra l\'area da nascondere, selezionale e fai clic su Riempi. La dispensa "{deck}" ha un pulsante per ogni comando.',
+    },
+    ready: {
+      body: '**Hexploration {version}** è pronto.',
+      hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+    },
     titles: {
       ready: 'Hexploration è pronto.',
       settings: 'Impostazioni di Hexploration',
@@ -6347,6 +6872,9 @@ const HexplorationMod = (() => {
       mark: 'Segna posizione',
       unmark: 'Rimuovi segno',
       name: 'Nomina esagono',
+      place: 'Luogo nascosto',
+      explorer: 'Esploratore',
+      explorerOff: 'Non esploratore',
       settings: 'Impostazioni',
       pageSettings: 'Impostazioni pagina',
       status: 'Stato',
@@ -6358,9 +6886,12 @@ const HexplorationMod = (() => {
       menu: 'Menu',
       clearOverrides: 'Cancella sostituzioni',
       confirmReset: 'Sì, rimuovi tutti gli esagoni',
+      hideReady: 'Nascondi al caricamento',
+      deck: 'Plancia comandi',
     },
     prompts: {
       name: 'Nome della posizione (lascia vuoto per cancellare)',
+      place: 'Nome del luogo (lascia vuoto per rimuovere il luogo)',
     },
     values: {
       on: 'Attivo',
@@ -6456,6 +6987,10 @@ const HexplorationMod = (() => {
         label: 'Ping sulle scoperte',
         desc: 'Quando è attivo, i giocatori ricevono un ping su una posizione con nome quando viene scoperta.',
       },
+      showReadyMessage: {
+        label: 'Mostra il messaggio di pronto al caricamento',
+        desc: "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
+      },
       hideCoveredTokens: {
         label: 'Nascondi i segnalini coperti',
         desc: 'Roll20 disegna nomi, barre e aure sopra gli esagoni. Quando è attivo, i segnalini sotto un esagono coperto hanno il nome visibile ai giocatori, le barre e le aure disattivati, e riattivati quando vengono scoperti.',
@@ -6468,6 +7003,10 @@ const HexplorationMod = (() => {
       hexes: 'Esagoni',
       named: 'Esagoni con nome',
       icons: 'Segnalini di posizione',
+      areas: 'Posizioni ad area',
+      places: 'Luoghi nascosti',
+      foundPlaces: 'Luoghi trovati',
+      explorers: 'Segnalini esploratori',
       glimpsed: 'Esagoni intravisti',
       pending: 'Posizioni in attesa di riempimento',
       calibrated: 'Calibrato',
@@ -6489,6 +7028,11 @@ const HexplorationMod = (() => {
       marked:
         'Posizioni nascoste negli esagoni esistenti: {attached}. In attesa del prossimo riempimento che li ricopra: {pending}.',
       unmarked: 'Segnalini che non rappresentano più posizioni: {count}.',
+      placed:
+        'Luoghi nascosti denominati "{name}": {count}. I loro mirini sono sul livello del GM.',
+      placesRemoved: 'Luoghi nascosti rimossi: {count}.',
+      explorersSet: 'Segnalini esploratori: {count}. Esagoni rivelati: {revealed}.',
+      explorersCleared: 'Segnalini che non sono più esploratori: {count}.',
       settingChanged: '{setting} impostato su {value}.',
       rescanned:
         'Nuova scansione completata. Conservati: {kept}. Adottati: {adopted}. Ricollocati: {moved}. Mancanti e dimenticati: {dropped}. Etichette ricollegate: {labels}. Segnalini di posizione ricollegati: {icons}.',
@@ -6519,6 +7063,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Seleziona forme disegnate o segnalini da nascondere.',
       nothingToReveal: 'Seleziona esagoni, forme disegnate o segnalini da rivelare.',
       noTokens: 'Seleziona prima uno o più segnalini.',
+      noLocations: 'Seleziona prima uno o più segnalini o puntine della mappa.',
       noHexes: 'Seleziona prima uno o più esagoni (o segnalini che si trovano sugli esagoni).',
       nothingToUndo: "Non c'è nessun riempimento da annullare.",
       unknownCommand: 'Comando sconosciuto: {command}',
@@ -6561,6 +7106,11 @@ const HexplorationMod = (() => {
       name: 'Assegna un nome agli esagoni selezionati o agli esagoni sotto i segnalini selezionati. Lascia il nome vuoto per cancellarlo.',
       mark: 'Trasforma i segnalini selezionati in posizioni nascoste.',
       unmark: 'Fai in modo che i segnalini selezionati non siano più posizioni nascoste.',
+      place:
+        'Rende gli esagoni selezionati (o gli esagoni sotto i segnalini o le puntine selezionati) luoghi nascosti, segnati da un mirino sul livello del GM. Lascia il nome vuoto per rimuoverli.',
+      explorer:
+        'Permette ai segnalini selezionati di rivelare esagoni, qualunque cosa rappresentino: una casa, un carro, una nave o un segnalino del gruppo.',
+      explorerOff: 'I segnalini selezionati smettono di essere esploratori.',
       set: "Modifica un'impostazione o mostra tutte le impostazioni.",
       pageSet: "Sostituisci un'impostazione di rivelazione solo nella pagina corrente.",
       pageClear: 'Rimuovi le sostituzioni della pagina corrente.',
@@ -6581,6 +7131,8 @@ const HexplorationMod = (() => {
         'Seleziona esagoni, forme o segnalini per rivelarli o coprirli di nuovo. Esplora rivela attorno ai segnalini selezionati come se si fossero appena spostati.',
       locationsDesc:
         'Seleziona i segnalini per nasconderli come posizioni sotto gli esagoni. Seleziona esagoni o segnalini per nominare un esagono.',
+      placesDesc:
+        'Seleziona segnalini o puntine per nasconderli come posizioni; seleziona esagoni per un luogo nascosto con un mirino del GM; seleziona un segnalino di casa o nave per renderlo esploratore.',
       toolsDesc:
         'Impostazioni, sostituzioni di pagina, stato, nuova scansione delle pagine copiate e calibrazione della griglia.',
       footer: 'Consulta la dispensa "{help}" per le istruzioni complete.',
@@ -6634,6 +7186,15 @@ const HexplorationMod = (() => {
           "Annuncia le scoperte sceglie se l'annuncio lo vedono tutti, solo il GM o nessuno. Ping sulle scoperte sposta anche la visuale dei giocatori sulla posizione.",
         ],
       },
+      places: {
+        heading: 'Puntine, aree, luoghi nascosti ed esploratori',
+        points: [
+          "Segna posizione funziona anche sulle puntine della mappa. Finché il suo esagono è coperto, la puntina è visibile solo al GM; quando l'esagono viene rivelato, la puntina viene mostrata di nuovo e il suo titolo annunciato.",
+          "Un segnalino di posizione che copre più esagoni è una posizione ad area, come un villaggio o una foresta. È nascosto sotto tutti quegli esagoni, e rivelarne uno qualsiasi scopre l'intera area.",
+          'Luogo nascosto dà un nome agli esagoni selezionati e disegna un mirino rosso su ciascuno nel livello del GM, così vedi dove sono i luoghi nascosti. Quando un luogo viene trovato, viene annunciato, e il suo mirino diventa grigio e resta per il GM. Luogo nascosto con un nome vuoto rimuove i luoghi, trovati o no. Come le etichette dei nomi, in Jumpgate i mirini si vedono sopra gli esagoni coperti solo quando il Livello degli esagoni è il livello dei segnalini.',
+          'Esploratore permette ai segnalini selezionati di rivelare esagoni, qualunque cosa rappresentino e chiunque li controlli, così una casa, un carro, una nave o un segnalino del gruppo può esplorare al posto di un segnalino personaggio. Gli esploratori possono stare sul livello dei segnalini o sul livello della mappa.',
+        ],
+      },
       settings: {
         heading: 'Impostazioni',
         intro:
@@ -6676,6 +7237,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Lingue',
         body: 'Scegli una lingua con !hexploration set language. Lingue disponibili:',
+        switch: 'Fai clic su un codice per passare a quella lingua.',
         colLanguage: 'Lingua',
         colNative: 'Nome originale',
         colCode: 'Codice',
@@ -6692,6 +7254,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$9 = {
+    welcome: {
+      body: '**Hexploration {version}** の準備ができました。隠したい範囲の上に図形を描き、選択して「塗りつぶし」をクリックします。ハンドアウト「{deck}」には各コマンドのボタンがあります。',
+    },
+    ready: {
+      body: '**Hexploration {version}** の準備ができました。',
+      hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
+    },
     titles: {
       ready: 'Hexploration の準備ができました。',
       settings: 'Hexploration 設定',
@@ -6725,6 +7294,9 @@ const HexplorationMod = (() => {
       mark: '場所としてマーク',
       unmark: 'マーク解除',
       name: 'ヘクスに名前を付ける',
+      place: '隠された場所',
+      explorer: '探索者',
+      explorerOff: '探索者を解除',
       settings: '設定',
       pageSettings: 'ページ設定',
       status: 'ステータス',
@@ -6736,9 +7308,12 @@ const HexplorationMod = (() => {
       menu: 'メニュー',
       clearOverrides: '上書きを解除',
       confirmReset: 'はい、すべてのヘクスを削除',
+      hideReady: '読み込み時に隠す',
+      deck: 'コマンドデッキ',
     },
     prompts: {
       name: '場所の名前 (クリアするには空白のままにします)',
+      place: '場所の名前（空のままにすると場所を削除します）',
     },
     values: {
       on: 'オン',
@@ -6834,6 +7409,10 @@ const HexplorationMod = (() => {
         label: '発見地点をピン',
         desc: 'オンにすると、名前付きの場所が発見されたときに、プレイヤーにその場所が ping されます。',
       },
+      showReadyMessage: {
+        label: '読み込み時に準備完了メッセージを表示',
+        desc: 'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
+      },
       hideCoveredTokens: {
         label: '覆われたトークンを隠す',
         desc: 'Roll20 はヘクスの上に名前、バー、オーラを描画します。オンの場合、覆われたヘクスの下にあるトークンは、プレイヤーに表示される名前、バー、オーラがオフになり、覆われていないと再びオンになります。',
@@ -6846,6 +7425,10 @@ const HexplorationMod = (() => {
       hexes: 'ヘクス',
       named: '名前付きヘクス',
       icons: '場所トークン',
+      areas: 'エリア場所',
+      places: '隠された場所',
+      foundPlaces: '発見された場所',
+      explorers: '探索者トークン',
       glimpsed: '透過中のヘクス',
       pending: '塗りつぶし待ちの場所',
       calibrated: '調整済み',
@@ -6867,6 +7450,10 @@ const HexplorationMod = (() => {
       marked:
         '既存のヘクスに隠された場所: {attached}。それらを覆う次の塗りつぶしを待っている場所: {pending}。',
       unmarked: '場所ではなくなったトークン: {count}。',
+      placed: '「{name}」という名前の隠された場所: {count}。照準は GM レイヤーにあります。',
+      placesRemoved: '削除された隠された場所: {count}。',
+      explorersSet: '探索者トークン: {count}。公開されたヘクス: {revealed}。',
+      explorersCleared: '探索者ではなくなったトークン: {count}。',
       settingChanged: '{setting} を {value} に設定します。',
       rescanned:
         '再スキャンが完了しました。保持: {kept}。採用: {adopted}。再配置: {moved}。見つからず破棄: {dropped}。再リンクされたラベル: {labels}。再リンクされた場所トークン: {icons}。',
@@ -6897,6 +7484,7 @@ const HexplorationMod = (() => {
       nothingToConceal: '非表示にする描画された図形またはトークンを選択します。',
       nothingToReveal: '表示するヘクス、描画された形状、またはトークンを選択します。',
       noTokens: '最初に 1 つ以上のトークンを選択します。',
+      noLocations: '最初に 1 つ以上のトークンまたはマップピンを選択します。',
       noHexes: '最初に 1 つ以上のヘクス (またはヘクス上にあるトークン) を選択します。',
       nothingToUndo: '元に戻す塗りつぶしはありません。',
       unknownCommand: '不明なコマンド: {command}',
@@ -6936,6 +7524,11 @@ const HexplorationMod = (() => {
       name: '選択したヘクス、または選択したトークンの下のヘクスに名前を付けます。名前をクリアするには、名前を空のままにしておきます。',
       mark: '選択したトークンを非表示の場所に変更します。',
       unmark: '選択したトークンが非表示の場所になるのを停止します。',
+      place:
+        '選択したヘクス（または選択したトークンやピンの下のヘクス）を隠された場所にし、GM レイヤーに照準で示します。削除するには名前を空のままにします。',
+      explorer:
+        '選択したトークンが何を表していても（家、荷馬車、船、パーティーのマーカーなど）ヘクスを公開できるようにします。',
+      explorerOff: '選択したトークンを探索者から外します。',
       set: '設定を変更するか、すべての設定を表示します。',
       pageSet: '現在のページでのみ公開設定をオーバーライドします。',
       pageClear: '現在のページのオーバーライドを削除します。',
@@ -6955,6 +7548,8 @@ const HexplorationMod = (() => {
         'ヘクス、図形、またはトークンを選択して、表示するか再び覆います。「探索」は、選択したトークンがそこへ移動したかのように周囲を表示します。',
       locationsDesc:
         'トークンを選択すると、ヘクスの下に場所として隠せます。ヘクスまたはトークンを選択してヘクスに名前を付けます。',
+      placesDesc:
+        'トークンやピンを選択すると場所として隠せます。ヘクスを選択すると GM の照準付きの隠された場所になります。家や船のトークンを選択すると探索者にできます。',
       toolsDesc:
         '設定、ページの上書き、ステータス、コピーされたページの再スキャン、グリッドの調整。',
       footer: '完全な手順については、配布資料「{help}」を参照してください。',
@@ -7008,6 +7603,15 @@ const HexplorationMod = (() => {
           '「発見を通知」では、アナウンスを全員が見るか、GM のみが見るか、誰も見ないかを選択します。「発見地点をピン」は、さらにプレイヤーの視点をその場所へ移動します。',
         ],
       },
+      places: {
+        heading: 'ピン、エリア、隠された場所、探索者',
+        points: [
+          '「場所としてマーク」はマップピンにも使えます。ヘクスが覆われている間、ピンは GM にのみ表示されます。ヘクスが公開されるとピンが再び表示され、そのタイトルが告知されます。',
+          '複数のヘクスを覆う場所トークンはエリア場所（村や森など）です。それらのヘクスすべての下に隠され、どれか 1 つが公開されるとエリア全体が明らかになります。',
+          '「隠された場所」は選択したヘクスに名前を付け、GM レイヤーでそれぞれの上に赤い照準を描くので、隠された場所の位置がわかります。場所が発見されると告知され、照準は灰色になって GM 用に残ります。名前を空にして「隠された場所」を使うと、発見済みかどうかに関係なく場所を削除します。名前ラベルと同様に、Jumpgate ではヘクスのレイヤーがトークンレイヤーのときだけ、覆われたヘクスの上に照準が表示されます。',
+          '「探索者」を使うと、選択したトークンが何を表していても、誰が操作していてもヘクスを公開できるため、キャラクタートークンの代わりに家、荷馬車、船、パーティーのマーカーで探索できます。探索者はトークンレイヤーにもマップレイヤーにも置けます。',
+        ],
+      },
       settings: {
         heading: '設定',
         intro:
@@ -7050,6 +7654,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: '言語',
         body: '!hexploration set language で言語を選択します。利用可能な言語:',
+        switch: 'コードをクリックするとその言語に切り替わります。',
         colLanguage: '言語',
         colNative: '現地語での名称',
         colCode: 'コード',
@@ -7066,6 +7671,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$8 = {
+    welcome: {
+      body: '**Hexploration {version}** 준비 완료. 숨길 지역 위에 도형을 그리고 선택한 다음 채우기를 클릭하세요. "{deck}" 핸드아웃에는 모든 명령의 버튼이 있습니다.',
+    },
+    ready: {
+      body: '**Hexploration {version}** 준비 완료.',
+      hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
+    },
     titles: {
       ready: 'Hexploration이 준비되었습니다.',
       settings: 'Hexploration 설정',
@@ -7099,6 +7711,9 @@ const HexplorationMod = (() => {
       mark: '위치 표시',
       unmark: '표시 해제',
       name: '헥스 이름 지정',
+      place: '숨겨진 장소',
+      explorer: '탐험가',
+      explorerOff: '탐험가 해제',
       settings: '설정',
       pageSettings: '페이지 설정',
       status: '상태',
@@ -7110,9 +7725,12 @@ const HexplorationMod = (() => {
       menu: '메뉴',
       clearOverrides: '재정의 지우기',
       confirmReset: '예, 모든 헥스 제거',
+      hideReady: '불러올 때 숨기기',
+      deck: '명령 덱',
     },
     prompts: {
       name: '위치 이름(지우려면 비워 두세요)',
+      place: '장소 이름 (장소를 제거하려면 비워 두세요)',
     },
     values: {
       on: '켜짐',
@@ -7208,6 +7826,10 @@ const HexplorationMod = (() => {
         label: '발견 위치 핑',
         desc: '켜져 있으면 이름이 지정된 위치가 발견되면 플레이어에게 해당 위치로 핑이 전송됩니다.',
       },
+      showReadyMessage: {
+        label: '불러올 때 준비 메시지 표시',
+        desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
+      },
       hideCoveredTokens: {
         label: '덮인 토큰 숨기기',
         desc: 'Roll20은 이름, 막대, 오라를 헥스 위에 그립니다. 켜져 있으면 덮인 헥스 아래에 있는 토큰의 플레이어에게 보이는 이름, 막대, 오라를 끄고, 덮개가 벗겨지면 다시 켭니다.',
@@ -7220,6 +7842,10 @@ const HexplorationMod = (() => {
       hexes: '헥스',
       named: '명명된 헥스',
       icons: '위치 토큰',
+      areas: '지역 위치',
+      places: '숨겨진 장소',
+      foundPlaces: '발견된 장소',
+      explorers: '탐험가 토큰',
       glimpsed: '반투명 헥스',
       pending: '채우기를 기다리는 위치',
       calibrated: '보정됨',
@@ -7241,6 +7867,10 @@ const HexplorationMod = (() => {
       marked:
         '기존 헥스 아래에 숨긴 위치: {attached}. 이 위치를 덮을 다음 채우기를 기다리는 위치: {pending}.',
       unmarked: '더 이상 위치가 아닌 토큰: {count}.',
+      placed: '"{name}"이라는 숨겨진 장소: {count}. 조준선은 GM 레이어에 있습니다.',
+      placesRemoved: '제거된 숨겨진 장소: {count}.',
+      explorersSet: '탐험가 토큰: {count}. 공개된 헥스: {revealed}.',
+      explorersCleared: '더 이상 탐험가가 아닌 토큰: {count}.',
       settingChanged: '{setting}이(가) {value}로 설정되었습니다.',
       rescanned:
         '다시 스캔이 완료되었습니다. 유지됨: {kept}. 채택됨: {adopted}. 재배치됨: {moved}. 누락 및 잊혀짐: {dropped}. 다시 연결된 라벨: {labels}. 다시 연결된 위치 토큰: {icons}.',
@@ -7270,6 +7900,7 @@ const HexplorationMod = (() => {
       nothingToConceal: '숨길 그려진 모양이나 토큰을 선택하세요.',
       nothingToReveal: '공개할 헥스, 그려진 도형 또는 토큰을 선택하세요.',
       noTokens: '먼저 하나 이상의 토큰을 선택하세요.',
+      noLocations: '먼저 하나 이상의 토큰이나 지도 핀을 선택하세요.',
       noHexes: '먼저 하나 이상의 헥스(또는 헥스 위에 있는 토큰)를 선택하세요.',
       nothingToUndo: '실행 취소할 채우기가 없습니다.',
       unknownCommand: '알 수 없는 명령: {command}',
@@ -7309,6 +7940,11 @@ const HexplorationMod = (() => {
       name: '선택한 헥스 또는 선택한 토큰 아래의 헥스의 이름을 지정합니다. 이름을 지우려면 이름을 비워 두세요.',
       mark: '선택한 토큰을 숨겨진 위치로 바꿉니다.',
       unmark: '선택한 토큰이 숨겨진 위치가 되는 것을 중지하세요.',
+      place:
+        '선택한 헥스(또는 선택한 토큰이나 핀 아래의 헥스)를 숨겨진 장소로 만들고 GM 레이어에 조준선으로 표시합니다. 제거하려면 이름을 비워 두세요.',
+      explorer:
+        '선택한 토큰이 집, 마차, 배, 파티 표시 등 무엇을 나타내든 헥스를 공개할 수 있게 합니다.',
+      explorerOff: '선택한 토큰을 더 이상 탐험가로 쓰지 않습니다.',
       set: '설정을 변경하거나 모든 설정을 표시합니다.',
       pageSet: '현재 페이지에서만 표시 설정을 재정의합니다.',
       pageClear: '현재 페이지의 재정의를 제거합니다.',
@@ -7328,6 +7964,8 @@ const HexplorationMod = (() => {
         '헥스, 도형 또는 토큰을 선택해 공개하거나 다시 덮습니다. 탐색은 선택한 토큰이 그곳으로 막 이동한 것처럼 주변을 공개합니다.',
       locationsDesc:
         '토큰을 선택해 헥스 아래의 위치로 숨기세요. 헥스나 토큰을 선택해 헥스에 이름을 붙이세요.',
+      placesDesc:
+        '토큰이나 핀을 선택해 위치로 숨기세요. 헥스를 선택해 GM 조준선이 있는 숨겨진 장소를 만드세요. 집이나 배 토큰을 선택해 탐험가로 만드세요.',
       toolsDesc: '설정, 페이지 재정의, 상태, 복사된 페이지 다시 스캔 및 그리드 보정.',
       footer: '전체 지침은 "{help}" 유인물을 참조하세요.',
     },
@@ -7380,6 +8018,15 @@ const HexplorationMod = (() => {
           '발견 알림은 모든 사람, GM만, 또는 아무도 알림을 보지 않을지 선택합니다. 발견 위치 핑은 플레이어의 시점도 해당 위치로 옮깁니다.',
         ],
       },
+      places: {
+        heading: '핀, 지역, 숨겨진 장소와 탐험가',
+        points: [
+          '위치 표시는 지도 핀에도 작동합니다. 핀의 헥스가 덮여 있는 동안에는 GM에게만 보이고, 헥스가 공개되면 핀이 다시 표시되고 제목이 알려집니다.',
+          '여러 헥스를 덮는 위치 토큰은 마을이나 숲 같은 지역 위치입니다. 그 모든 헥스 아래에 숨겨지며, 그중 하나라도 공개되면 지역 전체가 드러납니다.',
+          '숨겨진 장소는 선택한 헥스에 이름을 붙이고 GM 레이어에서 각 헥스 위에 빨간 조준선을 그려, 숨겨진 장소가 어디인지 볼 수 있게 합니다. 장소가 발견되면 알려지고, 조준선은 회색으로 바뀌어 GM에게 남습니다. 이름을 비운 숨겨진 장소는 발견 여부와 관계없이 장소를 제거합니다. 이름 라벨처럼, Jumpgate에서는 헥스 레이어가 토큰 레이어일 때만 덮인 헥스 위에 조준선이 보입니다.',
+          '탐험가는 선택한 토큰이 무엇을 나타내든, 누가 조종하든 헥스를 공개할 수 있게 하므로, 캐릭터 토큰 대신 집, 마차, 배 또는 파티 표시가 탐험할 수 있습니다. 탐험가는 토큰 레이어나 지도 레이어에 둘 수 있습니다.',
+        ],
+      },
       settings: {
         heading: '설정',
         intro:
@@ -7422,6 +8069,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: '언어',
         body: '!hexploration set language로 언어를 선택하세요. 사용 가능한 언어:',
+        switch: '코드를 클릭하면 그 언어로 바뀝니다.',
         colLanguage: '언어',
         colNative: '현지어 이름',
         colCode: '코드',
@@ -7438,6 +8086,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$7 = {
+    welcome: {
+      body: '**Hexploration {version}** jest gotowy. Narysuj kształty nad obszarem do ukrycia, zaznacz je i kliknij Wypełnij. Notatka „{deck}” ma przycisk dla każdego polecenia.',
+    },
+    ready: {
+      body: '**Hexploration {version}** jest gotowy.',
+      hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
+    },
     titles: {
       ready: 'Hexploration jest gotowy.',
       settings: 'Ustawienia Hexploration',
@@ -7471,6 +8126,9 @@ const HexplorationMod = (() => {
       mark: 'Oznacz lokalizację',
       unmark: 'Usuń oznaczenie',
       name: 'Nazwij heks',
+      place: 'Ukryte miejsce',
+      explorer: 'Odkrywca',
+      explorerOff: 'Nie odkrywca',
       settings: 'Ustawienia',
       pageSettings: 'Ustawienia strony',
       status: 'Status',
@@ -7482,9 +8140,12 @@ const HexplorationMod = (() => {
       menu: 'Menu',
       clearOverrides: 'Usuń nadpisania',
       confirmReset: 'Tak, usuń wszystkie heksy',
+      hideReady: 'Ukryj przy wczytaniu',
+      deck: 'Panel poleceń',
     },
     prompts: {
       name: 'Nazwa lokalizacji (pozostaw puste, aby wyczyścić)',
+      place: 'Nazwa miejsca (pozostaw pustą, aby usunąć miejsce)',
     },
     values: {
       on: 'Włączone',
@@ -7580,6 +8241,10 @@ const HexplorationMod = (() => {
         label: 'Pinguj odkrycia',
         desc: 'Gdy ta opcja jest włączona, gracze są wysyłani sygnałem ping do nazwanej lokalizacji po jej wykryciu.',
       },
+      showReadyMessage: {
+        label: 'Pokazuj komunikat gotowości przy wczytaniu',
+        desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
+      },
       hideCoveredTokens: {
         label: 'Ukrywaj zakryte żetony',
         desc: 'Roll20 rysuje nazwy, słupki i aury nad heksami. Kiedy jest włączone, żetony pod zakrytym heksem mają widoczną dla gracza nazwę, paski i aury wyłączone i włączane ponownie, gdy zostaną odkryte.',
@@ -7592,6 +8257,10 @@ const HexplorationMod = (() => {
       hexes: 'Heksy',
       named: 'Nazwane heksy',
       icons: 'Żetony lokalizacji',
+      areas: 'Lokalizacje obszarowe',
+      places: 'Ukryte miejsca',
+      foundPlaces: 'Znalezione miejsca',
+      explorers: 'Żetony odkrywców',
       glimpsed: 'Heksy w przebłysku',
       pending: 'Lokalizacje czekające na wypełnienie',
       calibrated: 'Skalibrowano',
@@ -7613,6 +8282,10 @@ const HexplorationMod = (() => {
       marked:
         'Lokalizacje ukryte na istniejących heksach: {attached}. Czekam na następne wypełnienie, które je obejmuje: {pending}.',
       unmarked: 'Tokeny, które nie są już lokalizacjami: {count}.',
+      placed: 'Ukryte miejsca o nazwie „{name}”: {count}. Ich celowniki są na warstwie MG.',
+      placesRemoved: 'Usunięte ukryte miejsca: {count}.',
+      explorersSet: 'Żetony odkrywców: {count}. Odkryte heksy: {revealed}.',
+      explorersCleared: 'Żetony, które nie są już odkrywcami: {count}.',
       settingChanged: '{setting} ustawiony na {value}.',
       rescanned:
         'Ponowne skanowanie zakończone. Zachowane: {kept}. Przyjęto: {adopted}. Przeniesione: {moved}. Zaginione i zapomniane: {dropped}. Etykiety ponownie połączone: {labels}. Połączono ponownie tokeny lokalizacji: {icons}.',
@@ -7643,6 +8316,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Wybierz narysowane kształty lub żetony do ukrycia.',
       nothingToReveal: 'Wybierz heksy, narysowane kształty lub żetony do odsłonięcia.',
       noTokens: 'Najpierw wybierz jeden lub więcej tokenów.',
+      noLocations: 'Najpierw wybierz jeden lub więcej żetonów lub pinezek na mapie.',
       noHexes: 'Najpierw wybierz jeden lub więcej heksów (lub żetonów stojących na heksach).',
       nothingToUndo: 'Nie ma wypełnienia, które można cofnąć.',
       unknownCommand: 'Nieznane polecenie: {command}',
@@ -7683,6 +8357,11 @@ const HexplorationMod = (() => {
       name: 'Nazwij wybrane heksy lub heksy pod wybranymi żetonami. Pozostaw nazwę pustą, aby ją wyczyścić.',
       mark: 'Zamień wybrane żetony w ukryte lokalizacje.',
       unmark: 'Spraw, by zaznaczone żetony przestały być ukrytymi lokalizacjami.',
+      place:
+        'Zamień wybrane heksy (lub heksy pod wybranymi żetonami lub pinezkami) w ukryte miejsca oznaczone celownikiem na warstwie MG. Pozostaw nazwę pustą, aby je usunąć.',
+      explorer:
+        'Pozwól wybranym żetonom odkrywać heksy, cokolwiek przedstawiają: dom, wóz, statek lub znacznik drużyny.',
+      explorerOff: 'Wybrane żetony przestają być odkrywcami.',
       set: 'Zmień ustawienie lub pokaż wszystkie ustawienia.',
       pageSet: 'Zastąp ustawienie odkrywania tylko na bieżącej stronie.',
       pageClear: 'Usuń zastąpienia bieżącej strony.',
@@ -7702,6 +8381,8 @@ const HexplorationMod = (() => {
         'Zaznacz heksy, kształty lub żetony, aby je odkryć lub ponownie zakryć. „Eksploruj” odkrywa okolicę zaznaczonych żetonów, jakby właśnie się przesunęły.',
       locationsDesc:
         'Wybierz żetony, aby ukryć je jako lokalizacje pod heksami. Wybierz heksy lub żetony, aby nazwać heks.',
+      placesDesc:
+        'Wybierz żetony lub pinezki, aby ukryć je jako lokalizacje; wybierz heksy, aby utworzyć ukryte miejsce z celownikiem MG; wybierz żeton domu lub statku, aby uczynić go odkrywcą.',
       toolsDesc:
         'Ustawienia, nadpisania stron, status, ponowne skanowanie skopiowanych stron i kalibracja siatki.',
       footer: 'Pełne instrukcje znajdziesz w ulotce „{help}”.',
@@ -7755,6 +8436,15 @@ const HexplorationMod = (() => {
           '„Ogłaszaj odkrycia” określa, czy ogłoszenie widzą wszyscy, tylko MG, czy nikt. „Pinguj odkrycia” dodatkowo przenosi widok graczy na lokalizację.',
         ],
       },
+      places: {
+        heading: 'Pinezki, obszary, ukryte miejsca i odkrywcy',
+        points: [
+          'Oznacz lokalizację działa też na pinezkach na mapie. Dopóki jej heks jest zakryty, pinezkę widzi tylko MG; gdy heks zostanie odkryty, pinezka znów się pojawia, a jej tytuł zostaje ogłoszony.',
+          'Żeton lokalizacji, który zakrywa kilka heksów, to lokalizacja obszarowa, na przykład wioska lub las. Jest ukryty pod wszystkimi tymi heksami, a odkrycie któregokolwiek z nich odsłania cały obszar.',
+          'Ukryte miejsce nadaje nazwę wybranym heksom i rysuje nad każdym czerwony celownik na warstwie MG, żebyś widział, gdzie są ukryte miejsca. Gdy miejsce zostanie znalezione, jest ogłaszane, a jego celownik szarzeje i zostaje dla MG. Ukryte miejsce z pustą nazwą usuwa miejsca, znalezione lub nie. Tak jak etykiety nazw, w Jumpgate celowniki są widoczne nad zakrytymi heksami tylko wtedy, gdy Warstwa heksów jest ustawiona na warstwę żetonów.',
+          'Odkrywca pozwala wybranym żetonom odkrywać heksy bez względu na to, co przedstawiają i kto nimi steruje, więc dom, wóz, statek lub znacznik drużyny może eksplorować zamiast żetonu postaci. Odkrywcy mogą być na warstwie żetonów lub na warstwie mapy.',
+        ],
+      },
       settings: {
         heading: 'Ustawienia',
         intro:
@@ -7797,6 +8487,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Języki',
         body: 'Wybierz język poleceniem !hexploration set language. Dostępne języki:',
+        switch: 'Kliknij kod, aby przełączyć na ten język.',
         colLanguage: 'Język',
         colNative: 'Nazwa rodzima',
         colCode: 'Kod',
@@ -7813,6 +8504,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$6 = {
+    welcome: {
+      body: '**Hexploration {version}** está pronto. Desenhe formas sobre a área a esconder, selecione-as e clique em Preencher. O folheto "{deck}" tem um botão para cada comando.',
+    },
+    ready: {
+      body: '**Hexploration {version}** está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
+    },
     titles: {
       ready: 'O Hexploration está pronto.',
       settings: 'Definições do Hexploration',
@@ -7846,6 +8544,9 @@ const HexplorationMod = (() => {
       mark: 'Marcar local',
       unmark: 'Desmarcar',
       name: 'Nomear hexágono',
+      place: 'Lugar oculto',
+      explorer: 'Explorador',
+      explorerOff: 'Não explorador',
       settings: 'Definições',
       pageSettings: 'Definições da página',
       status: 'Estado',
@@ -7857,9 +8558,12 @@ const HexplorationMod = (() => {
       menu: 'Menu',
       clearOverrides: 'Limpar substituições',
       confirmReset: 'Sim, remover todos os hexágonos',
+      hideReady: 'Ocultar ao carregar',
+      deck: 'Painel de comandos',
     },
     prompts: {
       name: 'Nome do local (deixar em branco para limpar)',
+      place: 'Nome do lugar (deixe vazio para remover o lugar)',
     },
     values: {
       on: 'Ligado',
@@ -7955,6 +8659,10 @@ const HexplorationMod = (() => {
         label: 'Pingar descobertas',
         desc: 'Quando ativado, os jogadores recebem um ping para um local nomeado quando este é descoberto.',
       },
+      showReadyMessage: {
+        label: 'Mostrar a mensagem de pronto ao carregar',
+        desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+      },
       hideCoveredTokens: {
         label: 'Ocultar fichas cobertas',
         desc: 'O Roll20 desenha nomes, barras e auras por cima dos hexágonos. Quando ativado, as fichas sob um hexágono coberto têm o seu nome, barras e auras visíveis para os jogadores desligados, que voltam a ser ligados quando as fichas são descobertas.',
@@ -7967,6 +8675,10 @@ const HexplorationMod = (() => {
       hexes: 'Hexágonos',
       named: 'Hexágonos nomeados',
       icons: 'Fichas de local',
+      areas: 'Locais de área',
+      places: 'Lugares ocultos',
+      foundPlaces: 'Lugares encontrados',
+      explorers: 'Fichas exploradoras',
       glimpsed: 'Hexágonos vislumbrados',
       pending: 'Locais a aguardar preenchimento',
       calibrated: 'Calibrado',
@@ -7988,6 +8700,11 @@ const HexplorationMod = (() => {
       marked:
         'Locais escondidos em hexágonos existentes: {attached}. A aguardar o próximo preenchimento que os cubra: {pending}.',
       unmarked: 'Fichas que já não são locais: {count}.',
+      placed:
+        'Lugares ocultos denominados "{name}": {count}. As suas miras estão na camada do mestre.',
+      placesRemoved: 'Lugares ocultos removidos: {count}.',
+      explorersSet: 'Fichas exploradoras: {count}. Hexágonos revelados: {revealed}.',
+      explorersCleared: 'Fichas que já não são exploradoras: {count}.',
       settingChanged: '{setting} definido como {value}.',
       rescanned:
         'Reanálise concluída. Mantidos: {kept}. Adotados: {adopted}. Realocados: {moved}. Ausentes e esquecidos: {dropped}. Rótulos novamente ligados: {labels}. Fichas de local novamente ligadas: {icons}.',
@@ -8018,6 +8735,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Selecione formas desenhadas ou fichas para ocultar.',
       nothingToReveal: 'Selecione hexágonos, formas desenhadas ou fichas para revelar.',
       noTokens: 'Selecione primeiro uma ou mais fichas.',
+      noLocations: 'Selecione primeiro uma ou mais fichas ou pioneses do mapa.',
       noHexes: 'Selecione primeiro um ou mais hexágonos (ou fichas sobre hexágonos).',
       nothingToUndo: 'Não há preenchimento para desfazer.',
       unknownCommand: 'Comando desconhecido: {command}',
@@ -8060,6 +8778,11 @@ const HexplorationMod = (() => {
       name: 'Nomeie os hexágonos selecionados ou os hexágonos sob as fichas selecionadas. Deixe o nome vazio para o limpar.',
       mark: 'Transforme as fichas selecionadas em locais ocultos.',
       unmark: 'Faça com que as fichas selecionadas deixem de ser locais ocultos.',
+      place:
+        'Transforme os hexágonos selecionados (ou os hexágonos sob as fichas ou pioneses selecionados) em lugares ocultos, marcados por uma mira na camada do mestre. Deixe o nome vazio para os remover.',
+      explorer:
+        'Permita que as fichas selecionadas revelem hexágonos, seja o que for que representem: uma casa, uma carroça, um navio ou um marcador do grupo.',
+      explorerOff: 'As fichas selecionadas deixam de ser exploradoras.',
       set: 'Altere uma definição ou mostre todas as definições.',
       pageSet: 'Substituir uma configuração de revelação apenas na página atual.',
       pageClear: 'Remova as substituições da página atual.',
@@ -8080,6 +8803,8 @@ const HexplorationMod = (() => {
         'Selecione hexágonos, formas ou fichas para os revelar ou voltar a cobrir. Explorar revela à volta das fichas selecionadas como se se tivessem movido.',
       locationsDesc:
         'Selecione fichas para as ocultar como locais sob hexágonos. Selecione hexágonos ou fichas para nomear um hexágono.',
+      placesDesc:
+        'Selecione fichas ou pioneses para os ocultar como locais; selecione hexágonos para um lugar oculto com mira do mestre; selecione uma ficha de casa ou navio para a tornar exploradora.',
       toolsDesc:
         'Definições, substituições de páginas, estado, reanálise de páginas copiadas e calibração da grelha.',
       footer: 'Consulte o folheto "{help}" para obter as instruções completas.',
@@ -8133,6 +8858,15 @@ const HexplorationMod = (() => {
           'Anunciar descobertas escolhe se todos, apenas o GM ou ninguém vê o anúncio. Pingar descobertas também move a vista dos jogadores para o local.',
         ],
       },
+      places: {
+        heading: 'Pioneses, áreas, lugares ocultos e exploradores',
+        points: [
+          'Marcar local também funciona com pioneses do mapa. Enquanto o seu hexágono está coberto, o pionés só é visível para o mestre; quando o hexágono é revelado, o pionés volta a ser mostrado e o seu título é anunciado.',
+          'Uma ficha de local que cobre vários hexágonos é um local de área, como uma aldeia ou uma floresta. Fica oculta sob todos esses hexágonos, e revelar qualquer um deles descobre a área inteira.',
+          'Lugar oculto dá nome aos hexágonos selecionados e desenha uma mira vermelha sobre cada um na camada do mestre, para que veja onde estão os lugares ocultos. Quando um lugar é encontrado, é anunciado, e a sua mira fica cinzenta e mantém-se para o mestre. Lugar oculto com um nome vazio remove os lugares, encontrados ou não. Tal como as etiquetas de nome, no Jumpgate as miras só se veem sobre hexágonos cobertos quando a Camada dos hexágonos é a camada de fichas.',
+          'Explorador permite que as fichas selecionadas revelem hexágonos, seja o que for que representem e quem quer que as controle, para que uma casa, uma carroça, um navio ou um marcador do grupo possa explorar em vez de uma ficha de personagem. Os exploradores podem estar na camada de fichas ou na camada do mapa.',
+        ],
+      },
       settings: {
         heading: 'Configurações',
         intro:
@@ -8175,6 +8909,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Idiomas',
         body: 'Escolha um idioma com !hexploration set language. Idiomas disponíveis:',
+        switch: 'Clique num código para mudar para esse idioma.',
         colLanguage: 'Idioma',
         colNative: 'Nome original',
         colCode: 'Código',
@@ -8191,6 +8926,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$5 = {
+    welcome: {
+      body: '**Hexploration {version}** está pronto. Desenhe formas sobre a área a esconder, selecione-as e clique em Preencher. O handout "{deck}" tem um botão para cada comando.',
+    },
+    ready: {
+      body: '**Hexploration {version}** está pronto.',
+      hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
+    },
     titles: {
       ready: 'O Hexploration está pronto.',
       settings: 'Configurações do Hexploration',
@@ -8224,6 +8966,9 @@ const HexplorationMod = (() => {
       mark: 'Marcar local',
       unmark: 'Desmarcar',
       name: 'Nomear hexágono',
+      place: 'Lugar oculto',
+      explorer: 'Explorador',
+      explorerOff: 'Não explorador',
       settings: 'Configurações',
       pageSettings: 'Configurações da página',
       status: 'Status',
@@ -8235,9 +8980,12 @@ const HexplorationMod = (() => {
       menu: 'Menu',
       clearOverrides: 'Limpar substituições',
       confirmReset: 'Sim, remover todos os hexágonos',
+      hideReady: 'Ocultar ao carregar',
+      deck: 'Painel de comandos',
     },
     prompts: {
       name: 'Nome do local (deixe em branco para limpar)',
+      place: 'Nome do lugar (deixe vazio para remover o lugar)',
     },
     values: {
       on: 'Ligado',
@@ -8333,6 +9081,10 @@ const HexplorationMod = (() => {
         label: 'Pingar descobertas',
         desc: 'Quando ativado, os jogadores recebem um ping para um local nomeado quando ele é descoberto.',
       },
+      showReadyMessage: {
+        label: 'Mostrar a mensagem de pronto ao carregar',
+        desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
+      },
       hideCoveredTokens: {
         label: 'Ocultar tokens cobertos',
         desc: 'Roll20 desenha nomes, barras e auras acima dos hexágonos. Quando ativado, os tokens sob um hexágono coberto têm seu nome, barras e auras visíveis ao jogador desligados e ligados novamente quando são descobertos.',
@@ -8345,6 +9097,10 @@ const HexplorationMod = (() => {
       hexes: 'Hexágonos',
       named: 'Hexágonos nomeados',
       icons: 'Tokens de local',
+      areas: 'Locais de área',
+      places: 'Lugares ocultos',
+      foundPlaces: 'Lugares encontrados',
+      explorers: 'Tokens exploradores',
       glimpsed: 'Hexágonos vislumbrados',
       pending: 'Locais aguardando preenchimento',
       calibrated: 'Calibrado',
@@ -8366,6 +9122,10 @@ const HexplorationMod = (() => {
       marked:
         'Locais ocultos em hexágonos existentes: {attached}. Aguardando o próximo preenchimento que os cubra: {pending}.',
       unmarked: 'Tokens que não são mais locais: {count}.',
+      placed: 'Lugares ocultos chamados "{name}": {count}. Suas miras estão na camada do mestre.',
+      placesRemoved: 'Lugares ocultos removidos: {count}.',
+      explorersSet: 'Tokens exploradores: {count}. Hexágonos revelados: {revealed}.',
+      explorersCleared: 'Tokens que não são mais exploradores: {count}.',
       settingChanged: '{setting} definido como {value}.',
       rescanned:
         'Reescaneamento concluído. Mantidos: {kept}. Adotados: {adopted}. Realocados: {moved}. Ausentes e esquecidos: {dropped}. Rótulos vinculados novamente: {labels}. Tokens de local vinculados novamente: {icons}.',
@@ -8396,6 +9156,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Selecione formas desenhadas ou tokens para ocultar.',
       nothingToReveal: 'Selecione hexágonos, formas desenhadas ou tokens para revelar.',
       noTokens: 'Selecione um ou mais tokens primeiro.',
+      noLocations: 'Selecione um ou mais tokens ou alfinetes do mapa primeiro.',
       noHexes: 'Selecione um ou mais hexágonos (ou tokens sobre hexágonos) primeiro.',
       nothingToUndo: 'Não há preenchimento para desfazer.',
       unknownCommand: 'Comando desconhecido: {command}',
@@ -8438,6 +9199,11 @@ const HexplorationMod = (() => {
       name: 'Nomeie os hexágonos selecionados ou os hexágonos sob os tokens selecionados. Deixe o nome vazio para limpá-lo.',
       mark: 'Transforme os tokens selecionados em locais ocultos.',
       unmark: 'Impede que os tokens selecionados sejam locais ocultos.',
+      place:
+        'Transforme os hexágonos selecionados (ou os hexágonos sob os tokens ou alfinetes selecionados) em lugares ocultos, marcados por uma mira na camada do mestre. Deixe o nome vazio para removê-los.',
+      explorer:
+        'Deixe os tokens selecionados revelarem hexágonos, seja o que for que representem: uma casa, uma carroça, um navio ou um marcador do grupo.',
+      explorerOff: 'Faz os tokens selecionados deixarem de ser exploradores.',
       set: 'Altere uma configuração ou mostre todas as configurações.',
       pageSet: 'Substituir uma configuração de revelação somente na página atual.',
       pageClear: 'Remova as substituições da página atual.',
@@ -8458,6 +9224,8 @@ const HexplorationMod = (() => {
         'Selecione hexágonos, formas ou tokens para revelá-los ou cobri-los novamente. Explorar revela ao redor dos tokens selecionados como se eles tivessem se movido.',
       locationsDesc:
         'Selecione tokens para ocultá-los como locais sob hexágonos. Selecione hexágonos ou tokens para nomear um hexágono.',
+      placesDesc:
+        'Selecione tokens ou alfinetes para ocultá-los como locais; selecione hexágonos para um lugar oculto com mira do mestre; selecione um token de casa ou navio para torná-lo explorador.',
       toolsDesc:
         'Configurações, substituições de páginas, status, reescaneamento de páginas copiadas e calibração da grade.',
       footer: 'Consulte o folheto "{help}" para obter instruções completas.',
@@ -8511,6 +9279,15 @@ const HexplorationMod = (() => {
           'Anunciar descobertas escolhe se todos, apenas o GM ou ninguém verá o anúncio. Pingar descobertas também move a visão dos jogadores para o local.',
         ],
       },
+      places: {
+        heading: 'Alfinetes, áreas, lugares ocultos e exploradores',
+        points: [
+          'Marcar local também funciona em alfinetes do mapa. Enquanto o hexágono dele está coberto, o alfinete fica visível só para o mestre; quando o hexágono é revelado, o alfinete volta a aparecer e seu título é anunciado.',
+          'Um token de local que cobre vários hexágonos é um local de área, como uma vila ou uma floresta. Ele fica oculto sob todos esses hexágonos, e revelar qualquer um deles descobre a área inteira.',
+          'Lugar oculto nomeia os hexágonos selecionados e desenha uma mira vermelha sobre cada um na camada do mestre, para você ver onde estão os lugares ocultos. Quando um lugar é encontrado, ele é anunciado, e sua mira fica cinza e permanece para o mestre. Lugar oculto com nome vazio remove os lugares, encontrados ou não. Assim como os rótulos de nome, no Jumpgate as miras só aparecem sobre hexágonos cobertos quando a Camada dos hexágonos é a camada de tokens.',
+          'Explorador deixa os tokens selecionados revelarem hexágonos, seja o que for que representem e quem quer que os controle, para que uma casa, uma carroça, um navio ou um marcador do grupo possa explorar no lugar de um token de personagem. Exploradores podem ficar na camada de tokens ou na camada do mapa.',
+        ],
+      },
       settings: {
         heading: 'Configurações',
         intro:
@@ -8553,6 +9330,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Idiomas',
         body: 'Escolha um idioma com !hexploration set language. Idiomas disponíveis:',
+        switch: 'Clique em um código para mudar para esse idioma.',
         colLanguage: 'Idioma',
         colNative: 'Nome original',
         colCode: 'Código',
@@ -8569,6 +9347,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$4 = {
+    welcome: {
+      body: '**Hexploration {version}** готов. Нарисуйте фигуры поверх области, которую нужно скрыть, выделите их и нажмите «Заполнить». В раздаточном материале «{deck}» есть кнопка для каждой команды.',
+    },
+    ready: {
+      body: '**Hexploration {version}** готов.',
+      hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
+    },
     titles: {
       ready: 'Hexploration готова.',
       settings: 'Настройки Hexploration',
@@ -8602,6 +9387,9 @@ const HexplorationMod = (() => {
       mark: 'Отметить локацию',
       unmark: 'Снять отметку',
       name: 'Назвать гекс',
+      place: 'Скрытое место',
+      explorer: 'Исследователь',
+      explorerOff: 'Не исследователь',
       settings: 'Настройки',
       pageSettings: 'Настройки страницы',
       status: 'Статус',
@@ -8613,9 +9401,12 @@ const HexplorationMod = (() => {
       menu: 'Меню',
       clearOverrides: 'Сбросить переопределения',
       confirmReset: 'Да, удалить все гексы',
+      hideReady: 'Скрыть при загрузке',
+      deck: 'Панель команд',
     },
     prompts: {
       name: 'Название местоположения (оставьте пустым, чтобы очистить)',
+      place: 'Название места (оставьте пустым, чтобы удалить место)',
     },
     values: {
       on: 'Вкл.',
@@ -8711,6 +9502,10 @@ const HexplorationMod = (() => {
         label: 'Пинговать находки',
         desc: 'Если эта функция включена, при обнаружении именованной локации вид игроков переводится на неё.',
       },
+      showReadyMessage: {
+        label: 'Показывать сообщение о готовности при загрузке',
+        desc: 'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
+      },
       hideCoveredTokens: {
         label: 'Скрывать токены под гексами',
         desc: 'Roll20 рисует имена, полосы и ауры над гексами. Когда эта функция включена, у токенов под закрытым гексом отключаются видимые игрокам имя, полосы и ауры, а когда токены открываются, они снова включаются.',
@@ -8723,6 +9518,10 @@ const HexplorationMod = (() => {
       hexes: 'Гексы',
       named: 'Именованные гексы',
       icons: 'Токены локаций',
+      areas: 'Локации-области',
+      places: 'Скрытые места',
+      foundPlaces: 'Найденные места',
+      explorers: 'Токены-исследователи',
       glimpsed: 'Гексы в проблеске',
       pending: 'Локации, ожидающие заливки',
       calibrated: 'Откалибровано',
@@ -8744,6 +9543,10 @@ const HexplorationMod = (() => {
       marked:
         'Местоположение, скрытое в существующих гексах: {attached}. Ожидание следующей заливки, которая их закроет: {pending}.',
       unmarked: 'Токены, которые больше не являются локациями: {count}.',
+      placed: 'Скрытые места с названием «{name}»: {count}. Их прицелы находятся на слое ведущего.',
+      placesRemoved: 'Удалено скрытых мест: {count}.',
+      explorersSet: 'Токены-исследователи: {count}. Открыто гексов: {revealed}.',
+      explorersCleared: 'Токены, которые больше не исследователи: {count}.',
       settingChanged: 'Для {setting} установлено значение {value}.',
       rescanned:
         'Повторное сканирование завершено. Сохранено: {kept}. Принято: {adopted}. Перенесено: {moved}. Пропало и забыто: {dropped}. Ярлыки повторно связаны: {labels}. Токены местоположения повторно связаны: {icons}.',
@@ -8774,6 +9577,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Выберите нарисованные фигуры или жетоны, которые нужно скрыть.',
       nothingToReveal: 'Выберите гексы, нарисованные фигуры или жетоны, чтобы их показать.',
       noTokens: 'Сначала выберите один или несколько жетонов.',
+      noLocations: 'Сначала выберите один или несколько жетонов или булавок на карте.',
       noHexes: 'Сначала выберите один или несколько гексов (или жетоны, стоящие на гексах).',
       nothingToUndo: 'Нет заливки, которую можно было бы отменить.',
       unknownCommand: 'Неизвестная команда: {command}',
@@ -8815,6 +9619,11 @@ const HexplorationMod = (() => {
       name: 'Назовите выбранные гексы или гексы под выбранными жетонами. Оставьте имя пустым, чтобы очистить его.',
       mark: 'Превратите выбранные жетоны в скрытые локации.',
       unmark: 'Препятствовать тому, чтобы выбранные токены были скрытыми местами.',
+      place:
+        'Сделать выбранные гексы (или гексы под выбранными токенами или булавками) скрытыми местами, отмеченными прицелом на слое ведущего. Оставьте название пустым, чтобы удалить их.',
+      explorer:
+        'Позволить выбранным токенам открывать гексы, что бы они ни изображали: дом, повозку, корабль или маркер отряда.',
+      explorerOff: 'Выбранные токены перестают быть исследователями.',
       set: 'Измените настройку или отобразите все настройки.',
       pageSet: 'Переопределить настройку раскрытия только на текущей странице.',
       pageClear: 'Удалить переопределения текущей страницы.',
@@ -8834,6 +9643,8 @@ const HexplorationMod = (() => {
         'Выделите гексы, фигуры или токены, чтобы раскрыть их или снова скрыть. «Исследовать» раскрывает гексы вокруг выбранных токенов, как если бы они туда переместились.',
       locationsDesc:
         'Выберите жетоны, чтобы скрыть их как места под гексами. Выберите гексы или жетоны, чтобы назвать гекс.',
+      placesDesc:
+        'Выберите токены или булавки, чтобы скрыть их как локации; выберите гексы для скрытого места с прицелом ведущего; выберите токен дома или корабля, чтобы сделать его исследователем.',
       toolsDesc:
         'Настройки, переопределение страниц, статус, повторное сканирование скопированных страниц и калибровка сетки.',
       footer: 'Подробные инструкции см. в раздаточном материале «{help}».',
@@ -8887,6 +9698,15 @@ const HexplorationMod = (() => {
           '«Объявлять об открытиях» определяет, увидят ли объявление все, только ГМ или никто. «Пинговать находки» также переводит взгляд игроков на локацию.',
         ],
       },
+      places: {
+        heading: 'Булавки, области, скрытые места и исследователи',
+        points: [
+          '«Отметить локацию» работает и с булавками на карте. Пока её гекс закрыт, булавку видит только ведущий; когда гекс открывается, булавка снова показывается, а её заголовок объявляется.',
+          'Токен локации, покрывающий несколько гексов, — это локация-область, например деревня или лес. Он скрыт под всеми этими гексами, и открытие любого из них открывает всю область.',
+          '«Скрытое место» даёт название выбранным гексам и рисует над каждым красный прицел на слое ведущего, чтобы вы видели, где находятся скрытые места. Когда место найдено, о нём объявляется, а его прицел становится серым и остаётся для ведущего. «Скрытое место» с пустым названием удаляет места, найденные или нет. Как и подписи с названиями, в Jumpgate прицелы видны над закрытыми гексами, только когда «Слой гексов» — это слой токенов.',
+          '«Исследователь» позволяет выбранным токенам открывать гексы, что бы они ни изображали и кто бы ими ни управлял, так что исследовать вместо токена персонажа может дом, повозка, корабль или маркер отряда. Исследователи могут быть на слое токенов или на слое карты.',
+        ],
+      },
       settings: {
         heading: 'Настройки',
         intro:
@@ -8929,6 +9749,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Языки',
         body: 'Выберите язык командой !hexploration set language. Доступные языки:',
+        switch: 'Нажмите на код, чтобы переключиться на этот язык.',
         colLanguage: 'Язык',
         colNative: 'Самоназвание',
         colCode: 'Код',
@@ -8945,6 +9766,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$3 = {
+    welcome: {
+      body: '**Hexploration {version}** está listo. Dibuja formas sobre la zona que quieres ocultar, selecciónalas y haz clic en Rellenar. El documento "{deck}" tiene un botón para cada orden.',
+    },
+    ready: {
+      body: '**Hexploration {version}** está listo.',
+      hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Configuración.',
+    },
     titles: {
       ready: 'Hexploration está listo.',
       settings: 'Configuración de Hexploration',
@@ -8978,6 +9806,9 @@ const HexplorationMod = (() => {
       mark: 'Marcar ubicación',
       unmark: 'Desmarcar',
       name: 'Nombrar hexágono',
+      place: 'Lugar oculto',
+      explorer: 'Explorador',
+      explorerOff: 'No explorador',
       settings: 'Configuración',
       pageSettings: 'Configuración de página',
       status: 'Estado',
@@ -8989,9 +9820,12 @@ const HexplorationMod = (() => {
       menu: 'Menú',
       clearOverrides: 'Borrar anulaciones',
       confirmReset: 'Sí, eliminar todos los hexágonos',
+      hideReady: 'Ocultar al cargar',
+      deck: 'Panel de órdenes',
     },
     prompts: {
       name: 'Nombre de la ubicación (déjelo vacío para borrarlo)',
+      place: 'Nombre del lugar (déjalo vacío para eliminar el lugar)',
     },
     values: {
       on: 'Activado',
@@ -9087,6 +9921,10 @@ const HexplorationMod = (() => {
         label: 'Hacer ping a los descubrimientos',
         desc: 'Cuando está activado, los jugadores reciben un ping a una ubicación con nombre cuando se descubre.',
       },
+      showReadyMessage: {
+        label: 'Mostrar el mensaje de listo al cargar',
+        desc: 'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Configuración cada vez que se inicia el sandbox de la API.',
+      },
       hideCoveredTokens: {
         label: 'Ocultar fichas cubiertas',
         desc: 'Roll20 dibuja nombres, barras y auras sobre los hexágonos. Cuando está activado, las fichas bajo un hexágono cubierto tienen desactivados su nombre, barras y auras visibles para los jugadores, que se vuelven a activar cuando se descubren.',
@@ -9099,6 +9937,10 @@ const HexplorationMod = (() => {
       hexes: 'Hexágonos',
       named: 'Hexágonos con nombre',
       icons: 'Fichas de ubicación',
+      areas: 'Ubicaciones de área',
+      places: 'Lugares ocultos',
+      foundPlaces: 'Lugares encontrados',
+      explorers: 'Fichas exploradoras',
       glimpsed: 'Hexágonos vislumbrados',
       pending: 'Ubicaciones pendientes de relleno',
       calibrated: 'Calibrado',
@@ -9120,6 +9962,10 @@ const HexplorationMod = (() => {
       marked:
         'Ubicaciones ocultas en hexágonos existentes: {attached}. Esperando el siguiente relleno que los cubra: {pending}.',
       unmarked: 'Fichas que ya no son ubicaciones: {count}.',
+      placed: 'Lugares ocultos llamados "{name}": {count}. Sus retículas están en la capa del DJ.',
+      placesRemoved: 'Lugares ocultos eliminados: {count}.',
+      explorersSet: 'Fichas exploradoras: {count}. Hexágonos revelados: {revealed}.',
+      explorersCleared: 'Fichas que ya no son exploradoras: {count}.',
       settingChanged: '{setting} establecido en {value}.',
       rescanned:
         'Nuevo escaneo completado. Conservados: {kept}. Adoptados: {adopted}. Reubicados: {moved}. Desaparecidos y olvidados: {dropped}. Etiquetas vinculadas de nuevo: {labels}. Fichas de ubicación vinculadas de nuevo: {icons}.',
@@ -9150,6 +9996,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Seleccione formas dibujadas o fichas para ocultar.',
       nothingToReveal: 'Selecciona hexágonos, formas dibujadas o fichas para revelar.',
       noTokens: 'Seleccione una o más fichas primero.',
+      noLocations: 'Seleccione primero una o más fichas o chinchetas del mapa.',
       noHexes: 'Selecciona uno o más hexágonos (o fichas que se encuentren en hexágonos) primero.',
       nothingToUndo: 'No hay ningún relleno que deshacer.',
       unknownCommand: 'Comando desconocido: {command}',
@@ -9194,6 +10041,11 @@ const HexplorationMod = (() => {
       name: 'Nombra los hexágonos seleccionados, o los hexágonos debajo de las fichas seleccionadas. Deje el nombre vacío para borrarlo.',
       mark: 'Convierte las fichas seleccionadas en ubicaciones ocultas.',
       unmark: 'Hace que las fichas seleccionadas dejen de ser ubicaciones ocultas.',
+      place:
+        'Convierte los hexágonos seleccionados (o los hexágonos debajo de las fichas o chinchetas seleccionadas) en lugares ocultos, marcados con una retícula en la capa del DJ. Deja el nombre vacío para eliminarlos.',
+      explorer:
+        'Permite que las fichas seleccionadas revelen hexágonos, representen lo que representen, para una casa, un carro, un barco o un marcador del grupo.',
+      explorerOff: 'Hace que las fichas seleccionadas dejen de ser exploradoras.',
       set: 'Cambie una configuración o muestre todas las configuraciones.',
       pageSet: 'Anula una configuración de revelación solo en la página actual.',
       pageClear: 'Elimine las anulaciones de la página actual.',
@@ -9214,6 +10066,8 @@ const HexplorationMod = (() => {
         'Selecciona hexágonos, formas o fichas para revelarlos o volver a cubrirlos. Explorar revela alrededor de las fichas seleccionadas como si se hubieran movido.',
       locationsDesc:
         'Selecciona fichas para ocultarlas como ubicaciones debajo de hexágonos. Selecciona hexágonos o fichas para nombrar un hexágono.',
+      placesDesc:
+        'Selecciona fichas o chinchetas para ocultarlas como ubicaciones; selecciona hexágonos para un lugar oculto con retícula del DJ; selecciona una ficha de casa o de barco para hacerla exploradora.',
       toolsDesc:
         'Configuraciones, anulaciones de páginas, estado, volver a escanear páginas copiadas y calibrar la cuadrícula.',
       footer: 'Consulte el folleto "{help}" para obtener instrucciones completas.',
@@ -9267,6 +10121,15 @@ const HexplorationMod = (() => {
           'Anunciar descubrimientos elige si ven el anuncio todos, solo el DJ o nadie. Hacer ping a los descubrimientos también mueve la vista de los jugadores a la ubicación.',
         ],
       },
+      places: {
+        heading: 'Chinchetas, áreas, lugares ocultos y exploradores',
+        points: [
+          'Marcar ubicación también funciona con las chinchetas del mapa. Mientras su hexágono está cubierto, la chincheta solo es visible para el DJ; cuando se revela el hexágono, la chincheta se vuelve a mostrar y se anuncia su título.',
+          'Una ficha de ubicación que cubre varios hexágonos es una ubicación de área, como un pueblo o un bosque. Se oculta bajo todos esos hexágonos, y revelar cualquiera de ellos descubre toda el área.',
+          'Lugar oculto nombra los hexágonos seleccionados y dibuja una retícula roja sobre cada uno en la capa del DJ, para que veas dónde están los lugares ocultos. Cuando se encuentra un lugar, se anuncia, y su retícula se vuelve gris y se queda para el DJ. Lugar oculto con un nombre vacío elimina los lugares, encontrados o no. Igual que las etiquetas de nombre, en Jumpgate las retículas solo se ven sobre hexágonos cubiertos cuando la Capa de hexágonos es la capa de fichas.',
+          'Explorador permite que las fichas seleccionadas revelen hexágonos, representen lo que representen y las controle quien las controle, de modo que una casa, un carro, un barco o un marcador del grupo puede explorar en lugar de una ficha de personaje. Los exploradores pueden estar en la capa de fichas o en la capa del mapa.',
+        ],
+      },
       settings: {
         heading: 'Ajustes',
         intro:
@@ -9309,6 +10172,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Idiomas',
         body: 'Elija un idioma con !hexploration set language. Idiomas disponibles:',
+        switch: 'Haz clic en un código para cambiar a ese idioma.',
         colLanguage: 'Idioma',
         colNative: 'Nombre original',
         colCode: 'Código',
@@ -9325,6 +10189,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$2 = {
+    welcome: {
+      body: '**Hexploration {version}** är redo. Rita former över området som ska döljas, markera dem och klicka på Fyll. Utdelningen "{deck}" har en knapp för varje kommando.',
+    },
+    ready: {
+      body: '**Hexploration {version}** är redo.',
+      hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+    },
     titles: {
       ready: 'Hexploration är redo.',
       settings: 'Hexploration-inställningar',
@@ -9358,6 +10229,9 @@ const HexplorationMod = (() => {
       mark: 'Markera plats',
       unmark: 'Avmarkera',
       name: 'Namnge hex',
+      place: 'Dold plats',
+      explorer: 'Upptäckare',
+      explorerOff: 'Inte upptäckare',
       settings: 'Inställningar',
       pageSettings: 'Sidinställningar',
       status: 'Status',
@@ -9369,9 +10243,12 @@ const HexplorationMod = (() => {
       menu: 'Meny',
       clearOverrides: 'Rensa åsidosättningar',
       confirmReset: 'Ja, ta bort alla hexar',
+      hideReady: 'Dölj vid laddning',
+      deck: 'Kommandopanel',
     },
     prompts: {
       name: 'Platsnamn (låt vara tomt för att rensa)',
+      place: 'Platsens namn (lämna tomt för att ta bort platsen)',
     },
     values: {
       on: 'På',
@@ -9467,6 +10344,10 @@ const HexplorationMod = (() => {
         label: 'Pinga upptäckter',
         desc: 'När den är på pingas spelare till en namngiven plats när den upptäcks.',
       },
+      showReadyMessage: {
+        label: 'Visa klar-meddelandet vid laddning',
+        desc: 'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
+      },
       hideCoveredTokens: {
         label: 'Dölj täckta tokens',
         desc: 'Roll20 ritar namn, staplar och auror ovanför hexarna. När den är på stängs det namn, de staplar och de auror som spelarna kan se av för tokens under en täckt hex, och slås på igen när de avtäcks.',
@@ -9479,6 +10360,10 @@ const HexplorationMod = (() => {
       hexes: 'Hexar',
       named: 'Namngivna hexar',
       icons: 'Platstokens',
+      areas: 'Områdesplatser',
+      places: 'Dolda platser',
+      foundPlaces: 'Hittade platser',
+      explorers: 'Upptäckartokens',
       glimpsed: 'Genomskinliga hexar',
       pending: 'Platser som väntar på fyllning',
       calibrated: 'Kalibrerad',
@@ -9500,6 +10385,10 @@ const HexplorationMod = (() => {
       marked:
         'Platser dolda i befintliga hexar: {attached}. Väntar på nästa fyllning som täcker dem: {pending}.',
       unmarked: 'Tokens som inte längre är platser: {count}.',
+      placed: 'Dolda platser med namnet "{name}": {count}. Deras sikten ligger på SL-lagret.',
+      placesRemoved: 'Dolda platser borttagna: {count}.',
+      explorersSet: 'Upptäckartokens: {count}. Avslöjade hexar: {revealed}.',
+      explorersCleared: 'Tokens som inte längre är upptäckare: {count}.',
       settingChanged: '{setting} inställd på {value}.',
       rescanned:
         'Omsökningen är klar. Behållna: {kept}. Övertagna: {adopted}. Omplacerade: {moved}. Saknade och glömda: {dropped}. Etiketter återlänkade: {labels}. Platstokens återlänkade: {icons}.',
@@ -9529,6 +10418,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Välj ritade former eller tokens att dölja.',
       nothingToReveal: 'Välj hexar, ritade former eller tokens att avslöja.',
       noTokens: 'Välj först en eller flera tokens.',
+      noLocations: 'Välj först en eller flera tokens eller kartnålar.',
       noHexes: 'Välj en eller flera hexar (eller tokens som står på hexar) först.',
       nothingToUndo: 'Det finns ingen fyllning att ångra.',
       unknownCommand: 'Okänt kommando: {command}',
@@ -9569,6 +10459,11 @@ const HexplorationMod = (() => {
       name: 'Namnge de valda hexarna, eller hexarna under de valda tokens. Lämna namnet tomt för att rensa det.',
       mark: 'Förvandla de valda tokens till dolda platser.',
       unmark: 'Stoppa de valda tokens från att vara dolda platser.',
+      place:
+        'Gör de valda hexarna (eller hexarna under de valda tokens eller nålarna) till dolda platser, markerade med ett sikte på SL-lagret. Lämna namnet tomt för att ta bort dem.',
+      explorer:
+        'Låt de valda tokens avslöja hexar, vad de än föreställer: ett hus, en vagn, ett skepp eller en gruppmarkör.',
+      explorerOff: 'De valda tokens slutar vara upptäckare.',
       set: 'Ändra en inställning eller visa alla inställningar.',
       pageSet: 'Åsidosätt en avslöjningsinställning endast på den aktuella sidan.',
       pageClear: 'Ta bort den aktuella sidans åsidosättningar.',
@@ -9589,6 +10484,8 @@ const HexplorationMod = (() => {
         'Välj hexar, former eller tokens för att avslöja dem eller täcka dem igen. Utforska avslöjar runt valda tokens som om de hade flyttats dit.',
       locationsDesc:
         'Välj tokens för att dölja dem som platser under hexar. Välj hexar eller tokens för att namnge en hex.',
+      placesDesc:
+        'Välj tokens eller nålar för att dölja dem som platser; välj hexar för en dold plats med ett SL-sikte; välj en hus- eller skeppstoken för att göra den till upptäckare.',
       toolsDesc:
         'Inställningar, sidöverstyrningar, status, skanna om kopierade sidor och kalibrering av rutnätet.',
       footer: 'Se "{help}"-handouten för fullständiga instruktioner.',
@@ -9642,6 +10539,15 @@ const HexplorationMod = (() => {
           'Tillkännage upptäckter väljer om alla, bara GM eller ingen ser tillkännagivandet. Pinga upptäckter flyttar också spelarnas vy till platsen.',
         ],
       },
+      places: {
+        heading: 'Nålar, områden, dolda platser och upptäckare',
+        points: [
+          'Markera plats fungerar även på kartnålar. Medan dess hex är täckt syns nålen bara för SL; när hexen avslöjas visas nålen igen och dess titel meddelas.',
+          'En platstoken som täcker flera hexar är en områdesplats, till exempel en by eller en skog. Den döljs under alla de hexarna, och om någon av dem avslöjas blottas hela området.',
+          'Dold plats namnger de valda hexarna och ritar ett rött sikte över var och en på SL-lagret, så att du ser var de dolda platserna är. När en plats hittas meddelas den, och dess sikte blir grått och står kvar för SL. Dold plats med ett tomt namn tar bort platserna, hittade eller inte. Precis som namnetiketter syns sikten i Jumpgate över täckta hexar bara när Lager för hexar är satt till tokenlagret.',
+          'Upptäckare låter de valda tokens avslöja hexar, vad de än föreställer och vem som än styr dem, så att ett hus, en vagn, ett skepp eller en gruppmarkör kan utforska i stället för en rollpersonstoken. Upptäckare kan ligga på tokenlagret eller kartlagret.',
+        ],
+      },
       settings: {
         heading: 'Inställningar',
         intro:
@@ -9684,6 +10590,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Språk',
         body: 'Välj ett språk med !hexploration set language. Tillgängliga språk:',
+        switch: 'Klicka på en kod för att byta till det språket.',
         colLanguage: 'Språk',
         colNative: 'Eget namn',
         colCode: 'Kod',
@@ -9700,6 +10607,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION$1 = {
+    welcome: {
+      body: '**Hexploration {version}** hazır. Gizlenecek alanın üzerine şekiller çizin, onları seçin ve Doldur\'a tıklayın. "{deck}" belgesinde her komut için bir düğme var.',
+    },
+    ready: {
+      body: '**Hexploration {version}** hazır.',
+      hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+    },
     titles: {
       ready: 'Hexploration hazır.',
       settings: 'Hexploration Ayarları',
@@ -9733,6 +10647,9 @@ const HexplorationMod = (() => {
       mark: 'Konumu İşaretle',
       unmark: 'İşareti Kaldır',
       name: 'Altıgeni Adlandır',
+      place: 'Gizli Yer',
+      explorer: 'Kâşif',
+      explorerOff: 'Kâşif Değil',
       settings: 'Ayarlar',
       pageSettings: 'Sayfa Ayarları',
       status: 'Durum',
@@ -9744,9 +10661,12 @@ const HexplorationMod = (() => {
       menu: 'Menü',
       clearOverrides: 'Geçersiz Kılmaları Temizle',
       confirmReset: 'Evet, Tüm Altıgenleri Kaldır',
+      hideReady: 'Yüklemede gizle',
+      deck: 'Komut Destesi',
     },
     prompts: {
       name: 'Konum adı (temizlemek için boş bırakın)',
+      place: 'Yer adı (yeri kaldırmak için boş bırakın)',
     },
     values: {
       on: 'Açık',
@@ -9842,6 +10762,10 @@ const HexplorationMod = (() => {
         label: 'Keşifleri Pingle',
         desc: 'Açık olduğunda, adlandırılmış bir konum keşfedildiğinde oyunculara o konuma ping atılır.',
       },
+      showReadyMessage: {
+        label: 'Yüklemede hazır mesajını göster',
+        desc: "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
+      },
       hideCoveredTokens: {
         label: 'Örtülü Jetonları Gizle',
         desc: 'Roll20 adları, çubukları ve auraları altıgenlerin üzerine çizer. Açıkken, örtülü bir altıgenin altındaki jetonların oyunculara görünen adı, çubukları ve auraları kapatılır ve açığa çıktıklarında yeniden açılır.',
@@ -9854,6 +10778,10 @@ const HexplorationMod = (() => {
       hexes: 'Altıgenler',
       named: 'Adlandırılmış altıgenler',
       icons: 'Konum jetonları',
+      areas: 'Alan konumları',
+      places: 'Gizli yerler',
+      foundPlaces: 'Bulunan yerler',
+      explorers: 'Kâşif jetonları',
       glimpsed: 'Bakış altındaki altıgenler',
       pending: 'Doldurma bekleyen konumlar',
       calibrated: 'Kalibre edildi',
@@ -9875,6 +10803,10 @@ const HexplorationMod = (() => {
       marked:
         'Mevcut altıgenlerde gizli konumlar: {attached}. Bunları kapsayan bir sonraki dolgu bekleniyor: {pending}.',
       unmarked: 'Artık konum olmayan jetonlar: {count}.',
+      placed: '"{name}" adlı gizli yerler: {count}. Nişangâhları GM katmanında.',
+      placesRemoved: 'Kaldırılan gizli yerler: {count}.',
+      explorersSet: 'Kâşif jetonları: {count}. Açığa çıkan altıgenler: {revealed}.',
+      explorersCleared: 'Artık kâşif olmayan jetonlar: {count}.',
       settingChanged: '{setting}, {value} olarak ayarlandı.',
       rescanned:
         'Yeniden tarama tamamlandı. Tutulan: {kept}. Kabul edildi: {adopted}. Yeniden dosyalandı: {moved}. Eksik ve unutulmuş: {dropped}. Etiketler yeniden bağlandı: {labels}. Konum jetonları yeniden bağlandı: {icons}.',
@@ -9903,6 +10835,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Gizlenecek çizilmiş şekilleri veya jetonları seçin.',
       nothingToReveal: 'Ortaya çıkarmak için altıgenleri, çizilmiş şekilleri veya jetonları seçin.',
       noTokens: 'Önce bir veya daha fazla jeton seçin.',
+      noLocations: 'Önce bir veya daha fazla jeton ya da harita iğnesi seçin.',
       noHexes:
         'Önce bir veya daha fazla altıgen (veya altıgenlerin üzerinde duran jetonlar) seçin.',
       nothingToUndo: 'Geri alınacak bir dolgu yok.',
@@ -9945,6 +10878,11 @@ const HexplorationMod = (() => {
       name: 'Seçilen altıgenleri veya seçilen jetonların altındaki altıgenleri adlandırın. Temizlemek için adı boş bırakın.',
       mark: 'Seçilen jetonları gizli konumlara dönüştürün.',
       unmark: 'Seçilen jetonların gizli konum olmasını sonlandırın.',
+      place:
+        'Seçilen altıgenleri (ya da seçilen jetonların veya iğnelerin altındaki altıgenleri) GM katmanında bir nişangâhla işaretlenen gizli yerlere dönüştürün. Kaldırmak için adı boş bırakın.',
+      explorer:
+        'Seçilen jetonların, neyi temsil ederlerse etsinler altıgenleri açığa çıkarmasını sağlayın: bir ev, araba, gemi ya da grup işareti.',
+      explorerOff: 'Seçilen jetonlar artık kâşif olmaz.',
       set: 'Bir ayarı değiştirin veya tüm ayarları gösterin.',
       pageSet: 'Yalnızca geçerli sayfadaki bir açığa çıkarma ayarını geçersiz kılın.',
       pageClear: 'Geçerli sayfanın geçersiz kılmalarını kaldırın.',
@@ -9965,6 +10903,8 @@ const HexplorationMod = (() => {
         'Altıgenleri, şekilleri veya jetonları açığa çıkarmak ya da yeniden örtmek için seçin. Keşfet, seçili jetonların çevresini sanki oraya yeni gitmişler gibi açığa çıkarır.',
       locationsDesc:
         'Jetonları altıgenlerin altında konum olarak gizlemek için seçin. Bir altıgeni adlandırmak için altıgenleri veya jetonları seçin.',
+      placesDesc:
+        'Jetonları veya iğneleri konum olarak gizlemek için seçin; GM nişangâhlı bir gizli yer için altıgenleri seçin; kâşif yapmak için bir ev ya da gemi jetonu seçin.',
       toolsDesc:
         'Ayarlar, sayfa geçersiz kılmaları, durum, kopyalanan sayfaları yeniden tarama ve ızgarayı kalibre etme.',
       footer: 'Talimatların tamamı için "{help}" broşürüne bakın.',
@@ -10018,6 +10958,15 @@ const HexplorationMod = (() => {
           "Keşifleri Duyur, duyuruyu herkesin mi, yalnızca GM'nin mi yoksa hiç kimsenin mi göreceğini seçer. Keşifleri Pingle ayrıca oyuncuların görünümünü konuma taşır.",
         ],
       },
+      places: {
+        heading: 'İğneler, Alanlar, Gizli Yerler ve Kâşifler',
+        points: [
+          'Konumu İşaretle harita iğnelerinde de çalışır. Altıgeni kapalıyken iğneyi yalnızca GM görür; altıgen açığa çıktığında iğne yeniden gösterilir ve başlığı duyurulur.',
+          'Birden çok altıgeni kaplayan bir konum jetonu, köy ya da orman gibi bir alan konumudur. Bu altıgenlerin hepsinin altına gizlenir ve herhangi birinin açığa çıkması tüm alanı ortaya çıkarır.',
+          "Gizli Yer, seçilen altıgenleri adlandırır ve gizli yerlerin nerede olduğunu görebilmeniz için GM katmanında her birinin üzerine kırmızı bir nişangâh çizer. Bir yer bulunduğunda duyurulur, nişangâhı griye döner ve GM için kalır. Adı boş Gizli Yer, bulunmuş olsun ya da olmasın yerleri kaldırır. Ad etiketleri gibi, Jumpgate'te nişangâhlar kapalı altıgenlerin üzerinde yalnızca Altıgen Katmanı jeton katmanına ayarlıyken görünür.",
+          'Kâşif, seçilen jetonların neyi temsil ederlerse etsinler ve onları kim kontrol ederse etsin altıgenleri açığa çıkarmasını sağlar; böylece bir karakter jetonu yerine bir ev, araba, gemi ya da grup işareti keşif yapabilir. Kâşifler jeton katmanında ya da harita katmanında olabilir.',
+        ],
+      },
       settings: {
         heading: 'Ayarlar',
         intro:
@@ -10060,6 +11009,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Diller',
         body: '!hexploration set language ile bir dil seçin. Mevcut diller:',
+        switch: 'O dile geçmek için bir koda tıklayın.',
         colLanguage: 'Dil',
         colNative: 'Yerel ad',
         colCode: 'Kod',
@@ -10076,6 +11026,13 @@ const HexplorationMod = (() => {
   };
 
   const TRANSLATION = {
+    welcome: {
+      body: '**Hexploration {version}** готовий. Намалюйте фігури над областю, яку треба приховати, виберіть їх і натисніть «Заповнити». У роздатковому матеріалі «{deck}» є кнопка для кожної команди.',
+    },
+    ready: {
+      body: '**Hexploration {version}** готовий.',
+      hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
+    },
     titles: {
       ready: 'Hexploration готовий.',
       settings: 'Налаштування Hexploration',
@@ -10109,6 +11066,9 @@ const HexplorationMod = (() => {
       mark: 'Позначити локацію',
       unmark: 'Зняти позначку',
       name: 'Назвати гекс',
+      place: 'Приховане місце',
+      explorer: 'Дослідник',
+      explorerOff: 'Не дослідник',
       settings: 'Налаштування',
       pageSettings: 'Налаштування сторінки',
       status: 'Статус',
@@ -10120,9 +11080,12 @@ const HexplorationMod = (() => {
       menu: 'Меню',
       clearOverrides: 'Скинути перевизначення',
       confirmReset: 'Так, видалити всі гекси',
+      hideReady: 'Сховати під час завантаження',
+      deck: 'Панель команд',
     },
     prompts: {
       name: 'Назва місця (залиште порожнім, щоб очистити)',
+      place: 'Назва місця (залиште порожньою, щоб видалити місце)',
     },
     values: {
       on: 'Увімкнено',
@@ -10218,6 +11181,10 @@ const HexplorationMod = (() => {
         label: 'Пінгувати знахідки',
         desc: 'Коли ввімкнено, під час виявлення іменованої локації погляд гравців переміщується до неї.',
       },
+      showReadyMessage: {
+        label: 'Показувати повідомлення про готовність під час завантаження',
+        desc: 'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Налаштування.',
+      },
       hideCoveredTokens: {
         label: 'Ховати маркери під гексами',
         desc: 'Roll20 малює імена, смужки та аури над гексами. Коли ввімкнено, у маркерів під закритим гексом вимикаються видимі гравцям ім’я, смужки та аури, а коли маркери відкривають, вони знову вмикаються.',
@@ -10230,6 +11197,10 @@ const HexplorationMod = (() => {
       hexes: 'Гекси',
       named: 'Іменовані гекси',
       icons: 'Маркери локацій',
+      areas: 'Локації-області',
+      places: 'Приховані місця',
+      foundPlaces: 'Знайдені місця',
+      explorers: 'Маркери-дослідники',
       glimpsed: 'Гекси в проблиску',
       pending: 'Локації, що чекають на заповнення',
       calibrated: 'Відкалібровано',
@@ -10251,6 +11222,10 @@ const HexplorationMod = (() => {
       marked:
         'Місця, приховані в існуючих гексах: {attached}. Очікування наступного заповнення, яке охопить їх: {pending}.',
       unmarked: 'Жетони, які більше не є місцеположеннями: {count}.',
+      placed: 'Приховані місця з назвою «{name}»: {count}. Їхні приціли на шарі ведучого.',
+      placesRemoved: 'Видалено прихованих місць: {count}.',
+      explorersSet: 'Маркери-дослідники: {count}. Відкрито гексів: {revealed}.',
+      explorersCleared: 'Маркери, які більше не є дослідниками: {count}.',
       settingChanged: '{setting} встановлено на {value}.',
       rescanned:
         'Повторне сканування завершено. Збережено: {kept}. Прийнято: {adopted}. Переміщено: {moved}. Відсутні й забуті: {dropped}. Мітки повторно пов’язані: {labels}. Маркери розташування повторно пов’язані: {icons}.',
@@ -10281,6 +11256,7 @@ const HexplorationMod = (() => {
       nothingToConceal: 'Виберіть намальовані фігури або жетони, щоб приховати.',
       nothingToReveal: 'Виберіть гекси, намальовані фігури або жетони, щоб розкрити їх.',
       noTokens: 'Спочатку виберіть один або кілька токенів.',
+      noLocations: 'Спочатку виберіть один або кілька маркерів чи шпильок на мапі.',
       noHexes: 'Спочатку виберіть один або кілька гексів (або жетонів, що стоять на гексах).',
       nothingToUndo: 'Немає заповнення, яке можна скасувати.',
       unknownCommand: 'Невідома команда: {command}',
@@ -10321,6 +11297,11 @@ const HexplorationMod = (() => {
       name: 'Назвіть вибрані гекси або гекси під вибраними жетонами. Залиште ім’я порожнім, щоб очистити його.',
       mark: 'Перетворіть вибрані жетони на приховані місця.',
       unmark: 'Зробіть так, щоб вибрані маркери більше не були прихованими місцями.',
+      place:
+        'Зробіть вибрані гекси (або гекси під вибраними маркерами чи шпильками) прихованими місцями, позначеними прицілом на шарі ведучого. Залиште назву порожньою, щоб видалити їх.',
+      explorer:
+        'Дозвольте вибраним маркерам відкривати гекси, хай що вони зображують: будинок, віз, корабель чи маркер загону.',
+      explorerOff: 'Вибрані маркери перестають бути дослідниками.',
       set: 'Змінити налаштування або показати всі налаштування.',
       pageSet: 'Перевизначити налаштування розкриття лише на поточній сторінці.',
       pageClear: 'Видаліть перевизначення поточної сторінки.',
@@ -10340,6 +11321,8 @@ const HexplorationMod = (() => {
         'Виділіть гекси, фігури або маркери, щоб розкрити їх або знову приховати. «Дослідити» розкриває гекси навколо вибраних маркерів, ніби вони туди перемістилися.',
       locationsDesc:
         'Виберіть жетони, щоб приховати їх як місця під гексами. Виберіть гекси або жетони, щоб назвати гекс.',
+      placesDesc:
+        'Виберіть маркери або шпильки, щоб приховати їх як локації; виберіть гекси для прихованого місця з прицілом ведучого; виберіть маркер будинку чи корабля, щоб зробити його дослідником.',
       toolsDesc:
         'Налаштування, перевизначення сторінок, статус, повторне сканування скопійованих сторінок і калібрування сітки.',
       footer: 'Перегляньте роздатковий матеріал "{help}", щоб отримати повні інструкції.',
@@ -10393,6 +11376,15 @@ const HexplorationMod = (() => {
           '«Оголошувати відкриття» визначає, чи бачитимуть оголошення всі, лише GM чи ніхто. «Пінгувати знахідки» також переміщує погляд гравців на локацію.',
         ],
       },
+      places: {
+        heading: 'Шпильки, області, приховані місця й дослідники',
+        points: [
+          '«Позначити локацію» працює і зі шпильками на мапі. Поки її гекс закритий, шпильку бачить лише ведучий; коли гекс відкривається, шпилька знову з’являється, а її заголовок оголошується.',
+          'Маркер локації, що покриває кілька гексів, — це локація-область, наприклад село чи ліс. Він прихований під усіма цими гексами, і відкриття будь-якого з них відкриває всю область.',
+          '«Приховане місце» дає назву вибраним гексам і малює над кожним червоний приціл на шарі ведучого, щоб ви бачили, де приховані місця. Коли місце знайдено, про нього оголошується, а його приціл стає сірим і лишається для ведучого. «Приховане місце» з порожньою назвою видаляє місця, знайдені чи ні. Як і підписи з назвами, у Jumpgate приціли видно над закритими гексами, лише коли «Шар гексів» — це шар маркерів.',
+          '«Дослідник» дозволяє вибраним маркерам відкривати гекси, хай що вони зображують і хто б ними не керував, тож досліджувати замість маркера персонажа може будинок, віз, корабель чи маркер загону. Дослідники можуть бути на шарі маркерів або на шарі мапи.',
+        ],
+      },
       settings: {
         heading: 'Налаштування',
         intro:
@@ -10435,6 +11427,7 @@ const HexplorationMod = (() => {
       languages: {
         heading: 'Мови',
         body: 'Виберіть мову командою !hexploration set language. Доступні мови:',
+        switch: 'Натисніть код, щоб перейти на цю мову.',
         colLanguage: 'Мова',
         colNative: 'Самоназва',
         colCode: 'Код',

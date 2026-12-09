@@ -1,4 +1,11 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**Hexploration {version}** hazır. Gizlenecek alanın üzerine şekiller çizin, onları seçin ve Doldur\'a tıklayın. "{deck}" belgesinde her komut için bir düğme var.',
+  },
+  ready: {
+    body: '**Hexploration {version}** hazır.',
+    hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+  },
   titles: {
     ready: 'Hexploration hazır.',
     settings: 'Hexploration Ayarları',
@@ -32,6 +39,9 @@ const TRANSLATION = {
     mark: 'Konumu İşaretle',
     unmark: 'İşareti Kaldır',
     name: 'Altıgeni Adlandır',
+    place: 'Gizli Yer',
+    explorer: 'Kâşif',
+    explorerOff: 'Kâşif Değil',
     settings: 'Ayarlar',
     pageSettings: 'Sayfa Ayarları',
     status: 'Durum',
@@ -43,9 +53,12 @@ const TRANSLATION = {
     menu: 'Menü',
     clearOverrides: 'Geçersiz Kılmaları Temizle',
     confirmReset: 'Evet, Tüm Altıgenleri Kaldır',
+    hideReady: 'Yüklemede gizle',
+    deck: 'Komut Destesi',
   },
   prompts: {
     name: 'Konum adı (temizlemek için boş bırakın)',
+    place: 'Yer adı (yeri kaldırmak için boş bırakın)',
   },
   values: {
     on: 'Açık',
@@ -141,6 +154,10 @@ const TRANSLATION = {
       label: 'Keşifleri Pingle',
       desc: 'Açık olduğunda, adlandırılmış bir konum keşfedildiğinde oyunculara o konuma ping atılır.',
     },
+    showReadyMessage: {
+      label: 'Yüklemede hazır mesajını göster',
+      desc: "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
+    },
     hideCoveredTokens: {
       label: 'Örtülü Jetonları Gizle',
       desc: 'Roll20 adları, çubukları ve auraları altıgenlerin üzerine çizer. Açıkken, örtülü bir altıgenin altındaki jetonların oyunculara görünen adı, çubukları ve auraları kapatılır ve açığa çıktıklarında yeniden açılır.',
@@ -153,6 +170,10 @@ const TRANSLATION = {
     hexes: 'Altıgenler',
     named: 'Adlandırılmış altıgenler',
     icons: 'Konum jetonları',
+    areas: 'Alan konumları',
+    places: 'Gizli yerler',
+    foundPlaces: 'Bulunan yerler',
+    explorers: 'Kâşif jetonları',
     glimpsed: 'Bakış altındaki altıgenler',
     pending: 'Doldurma bekleyen konumlar',
     calibrated: 'Kalibre edildi',
@@ -174,6 +195,10 @@ const TRANSLATION = {
     marked:
       'Mevcut altıgenlerde gizli konumlar: {attached}. Bunları kapsayan bir sonraki dolgu bekleniyor: {pending}.',
     unmarked: 'Artık konum olmayan jetonlar: {count}.',
+    placed: '"{name}" adlı gizli yerler: {count}. Nişangâhları GM katmanında.',
+    placesRemoved: 'Kaldırılan gizli yerler: {count}.',
+    explorersSet: 'Kâşif jetonları: {count}. Açığa çıkan altıgenler: {revealed}.',
+    explorersCleared: 'Artık kâşif olmayan jetonlar: {count}.',
     settingChanged: '{setting}, {value} olarak ayarlandı.',
     rescanned:
       'Yeniden tarama tamamlandı. Tutulan: {kept}. Kabul edildi: {adopted}. Yeniden dosyalandı: {moved}. Eksik ve unutulmuş: {dropped}. Etiketler yeniden bağlandı: {labels}. Konum jetonları yeniden bağlandı: {icons}.',
@@ -202,6 +227,7 @@ const TRANSLATION = {
     nothingToConceal: 'Gizlenecek çizilmiş şekilleri veya jetonları seçin.',
     nothingToReveal: 'Ortaya çıkarmak için altıgenleri, çizilmiş şekilleri veya jetonları seçin.',
     noTokens: 'Önce bir veya daha fazla jeton seçin.',
+    noLocations: 'Önce bir veya daha fazla jeton ya da harita iğnesi seçin.',
     noHexes: 'Önce bir veya daha fazla altıgen (veya altıgenlerin üzerinde duran jetonlar) seçin.',
     nothingToUndo: 'Geri alınacak bir dolgu yok.',
     unknownCommand: 'Bilinmeyen komut: {command}',
@@ -243,6 +269,11 @@ const TRANSLATION = {
     name: 'Seçilen altıgenleri veya seçilen jetonların altındaki altıgenleri adlandırın. Temizlemek için adı boş bırakın.',
     mark: 'Seçilen jetonları gizli konumlara dönüştürün.',
     unmark: 'Seçilen jetonların gizli konum olmasını sonlandırın.',
+    place:
+      'Seçilen altıgenleri (ya da seçilen jetonların veya iğnelerin altındaki altıgenleri) GM katmanında bir nişangâhla işaretlenen gizli yerlere dönüştürün. Kaldırmak için adı boş bırakın.',
+    explorer:
+      'Seçilen jetonların, neyi temsil ederlerse etsinler altıgenleri açığa çıkarmasını sağlayın: bir ev, araba, gemi ya da grup işareti.',
+    explorerOff: 'Seçilen jetonlar artık kâşif olmaz.',
     set: 'Bir ayarı değiştirin veya tüm ayarları gösterin.',
     pageSet: 'Yalnızca geçerli sayfadaki bir açığa çıkarma ayarını geçersiz kılın.',
     pageClear: 'Geçerli sayfanın geçersiz kılmalarını kaldırın.',
@@ -263,6 +294,8 @@ const TRANSLATION = {
       'Altıgenleri, şekilleri veya jetonları açığa çıkarmak ya da yeniden örtmek için seçin. Keşfet, seçili jetonların çevresini sanki oraya yeni gitmişler gibi açığa çıkarır.',
     locationsDesc:
       'Jetonları altıgenlerin altında konum olarak gizlemek için seçin. Bir altıgeni adlandırmak için altıgenleri veya jetonları seçin.',
+    placesDesc:
+      'Jetonları veya iğneleri konum olarak gizlemek için seçin; GM nişangâhlı bir gizli yer için altıgenleri seçin; kâşif yapmak için bir ev ya da gemi jetonu seçin.',
     toolsDesc:
       'Ayarlar, sayfa geçersiz kılmaları, durum, kopyalanan sayfaları yeniden tarama ve ızgarayı kalibre etme.',
     footer: 'Talimatların tamamı için "{help}" broşürüne bakın.',
@@ -316,6 +349,15 @@ const TRANSLATION = {
         "Keşifleri Duyur, duyuruyu herkesin mi, yalnızca GM'nin mi yoksa hiç kimsenin mi göreceğini seçer. Keşifleri Pingle ayrıca oyuncuların görünümünü konuma taşır.",
       ],
     },
+    places: {
+      heading: 'İğneler, Alanlar, Gizli Yerler ve Kâşifler',
+      points: [
+        'Konumu İşaretle harita iğnelerinde de çalışır. Altıgeni kapalıyken iğneyi yalnızca GM görür; altıgen açığa çıktığında iğne yeniden gösterilir ve başlığı duyurulur.',
+        'Birden çok altıgeni kaplayan bir konum jetonu, köy ya da orman gibi bir alan konumudur. Bu altıgenlerin hepsinin altına gizlenir ve herhangi birinin açığa çıkması tüm alanı ortaya çıkarır.',
+        "Gizli Yer, seçilen altıgenleri adlandırır ve gizli yerlerin nerede olduğunu görebilmeniz için GM katmanında her birinin üzerine kırmızı bir nişangâh çizer. Bir yer bulunduğunda duyurulur, nişangâhı griye döner ve GM için kalır. Adı boş Gizli Yer, bulunmuş olsun ya da olmasın yerleri kaldırır. Ad etiketleri gibi, Jumpgate'te nişangâhlar kapalı altıgenlerin üzerinde yalnızca Altıgen Katmanı jeton katmanına ayarlıyken görünür.",
+        'Kâşif, seçilen jetonların neyi temsil ederlerse etsinler ve onları kim kontrol ederse etsin altıgenleri açığa çıkarmasını sağlar; böylece bir karakter jetonu yerine bir ev, araba, gemi ya da grup işareti keşif yapabilir. Kâşifler jeton katmanında ya da harita katmanında olabilir.',
+      ],
+    },
     settings: {
       heading: 'Ayarlar',
       intro:
@@ -358,6 +400,7 @@ const TRANSLATION = {
     languages: {
       heading: 'Diller',
       body: '!hexploration set language ile bir dil seçin. Mevcut diller:',
+      switch: 'O dile geçmek için bir koda tıklayın.',
       colLanguage: 'Dil',
       colNative: 'Yerel ad',
       colCode: 'Kod',

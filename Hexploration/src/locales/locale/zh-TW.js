@@ -1,4 +1,11 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**Hexploration {version}** 已就緒。在要隱藏的區域上繪製圖形，選取它們後點選「填充」。「{deck}」講義中每個指令都有一個按鈕。',
+  },
+  ready: {
+    body: '**Hexploration {version}** 已就緒。',
+    hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
+  },
   titles: {
     ready: 'Hexploration 已就緒。',
     settings: 'Hexploration 設定',
@@ -31,6 +38,9 @@ const TRANSLATION = {
     mark: '標記地點',
     unmark: '取消標記',
     name: '命名六角格',
+    place: '隱藏地點',
+    explorer: '探索者',
+    explorerOff: '取消探索者',
     settings: '設定',
     pageSettings: '頁面設定',
     status: '狀態',
@@ -42,9 +52,12 @@ const TRANSLATION = {
     menu: '選單',
     clearOverrides: '清除覆寫',
     confirmReset: '是，移除所有六角格',
+    hideReady: '載入時隱藏',
+    deck: '指令面板',
   },
   prompts: {
     name: '地點名稱（留空以清除）',
+    place: '地點名稱（留空即可移除地點）',
   },
   values: {
     on: '開',
@@ -140,6 +153,10 @@ const TRANSLATION = {
       label: '標示發現位置',
       desc: '啟用後，當已命名的地點被發現時，會對玩家 ping 該地點。',
     },
+    showReadyMessage: {
+      label: '載入時顯示就緒訊息',
+      desc: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
+    },
     hideCoveredTokens: {
       label: '隱藏被覆蓋的令牌',
       desc: 'Roll20 會在六角格上方繪製名稱、條和光環。啟用後，位於被覆蓋六角格下的令牌，其玩家可見的名稱、條和光環會關閉，並在被揭開時重新開啟。',
@@ -152,6 +169,10 @@ const TRANSLATION = {
     hexes: '六角格',
     named: '已命名的六角格',
     icons: '地點令牌',
+    areas: '區域地點',
+    places: '隱藏地點',
+    foundPlaces: '已發現的地點',
+    explorers: '探索者令牌',
     glimpsed: '被瞥見的六角格',
     pending: '等待填充的地點',
     calibrated: '已校準',
@@ -170,6 +191,10 @@ const TRANSLATION = {
     unnamed: '已清除的名稱：{count}。',
     marked: '隱藏在現有六角格中的地點：{attached}。等待下一次填充覆蓋的地點：{pending}。',
     unmarked: '不再是地點的令牌：{count}。',
+    placed: '名為「{name}」的隱藏地點：{count}。其準星位於 GM 圖層。',
+    placesRemoved: '已移除的隱藏地點：{count}。',
+    explorersSet: '探索者令牌：{count}。已揭示的六角格：{revealed}。',
+    explorersCleared: '不再是探索者的令牌：{count}。',
     settingChanged: '{setting} 設定為 {value}。',
     rescanned:
       '重新掃描完成。保留：{kept}。採用：{adopted}。重新歸檔：{moved}。遺失與遺忘：{dropped}。標籤重新連結：{labels}。地點令牌重新連結：{icons}。',
@@ -196,6 +221,7 @@ const TRANSLATION = {
     nothingToConceal: '選擇要隱藏的繪製形狀或令牌。',
     nothingToReveal: '選擇要揭示的六角格、繪製的形狀或令牌。',
     noTokens: '首先選擇一個或多個令牌。',
+    noLocations: '首先選擇一個或多個令牌或地圖圖釘。',
     noHexes: '首先選擇一個或多個六角格（或站在六角格上的令牌）。',
     nothingToUndo: '沒有可撤消的填充。',
     unknownCommand: '未知指令：{command}',
@@ -233,6 +259,10 @@ const TRANSLATION = {
     name: '為選取的六角格或選取令牌下的六角格命名。將名稱留空即可清除。',
     mark: '將選取的令牌變成隱藏地點。',
     unmark: '讓選取的令牌不再是隱藏地點。',
+    place:
+      '將選取的六角格（或選取的令牌或圖釘下的六角格）設為隱藏地點，並在 GM 圖層上以準星標示。將名稱留空即可移除。',
+    explorer: '讓選取的令牌揭示六角格，不論它代表什麼：房屋、馬車、船隻或隊伍標記。',
+    explorerOff: '讓選取的令牌不再是探索者。',
     set: '更改設定或顯示所有設定。',
     pageSet: '僅覆蓋目前頁面上的顯示設定。',
     pageClear: '刪除目前頁面的覆蓋。',
@@ -249,6 +279,8 @@ const TRANSLATION = {
     revealDesc:
       '選取六角格、形狀或令牌以揭示或再次覆蓋它們。「探索」會揭示所選令牌的周圍，就像它們已移動過去一樣。',
     locationsDesc: '選取令牌，將其作為地點隱藏在六角格下。選取六角格或令牌，為六角格命名。',
+    placesDesc:
+      '選取令牌或圖釘，將其作為地點隱藏；選取六角格，建立帶有 GM 準星的隱藏地點；選取房屋或船隻令牌，使其成為探索者。',
     toolsDesc: '設定、頁面覆蓋、狀態、重新掃描複製的頁面和校準網格。',
     footer: '有關完整說明，請參閱“{help}”講義。',
   },
@@ -301,6 +333,15 @@ const TRANSLATION = {
         '「公告發現」決定所有人、僅 GM 或沒有人看到公告。「標示發現位置」還會把玩家的視野移到該地點。',
       ],
     },
+    places: {
+      heading: '圖釘、區域、隱藏地點與探索者',
+      points: [
+        '「標記地點」也適用於地圖圖釘。在其六角格被覆蓋時，圖釘只有 GM 看得到；六角格被揭示時，圖釘會再次顯示並宣布其標題。',
+        '覆蓋多個六角格的地點令牌是區域地點，例如村莊或森林。它會隱藏在所有這些六角格下，揭示其中任何一格就會揭開整個區域。',
+        '「隱藏地點」會為選取的六角格命名，並在 GM 圖層上於每格上方畫出紅色準星，讓你看到隱藏地點的位置。地點被發現時會宣布，其準星變成灰色並為 GM 保留。名稱留空的「隱藏地點」會移除地點，不論是否已被發現。與名稱標籤一樣，在 Jumpgate 中只有當六角格圖層設為令牌層時，準星才會顯示在被覆蓋的六角格上方。',
+        '「探索者」讓選取的令牌揭示六角格，不論它代表什麼、由誰控制，因此房屋、馬車、船隻或隊伍標記都能代替角色令牌進行探索。探索者可以位於令牌層或地圖層。',
+      ],
+    },
     settings: {
       heading: '設定',
       intro:
@@ -343,6 +384,7 @@ const TRANSLATION = {
     languages: {
       heading: '語言',
       body: '使用 !hexploration set language 選擇語言。可用語言：',
+      switch: '點選代碼即可切換到該語言。',
       colLanguage: '語言',
       colNative: '原文名稱',
       colCode: '代碼',

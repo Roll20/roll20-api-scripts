@@ -1,4 +1,11 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**Hexploration {version}** está pronto. Desenhe formas sobre a área a esconder, selecione-as e clique em Preencher. O handout "{deck}" tem um botão para cada comando.',
+  },
+  ready: {
+    body: '**Hexploration {version}** está pronto.',
+    hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
+  },
   titles: {
     ready: 'O Hexploration está pronto.',
     settings: 'Configurações do Hexploration',
@@ -32,6 +39,9 @@ const TRANSLATION = {
     mark: 'Marcar local',
     unmark: 'Desmarcar',
     name: 'Nomear hexágono',
+    place: 'Lugar oculto',
+    explorer: 'Explorador',
+    explorerOff: 'Não explorador',
     settings: 'Configurações',
     pageSettings: 'Configurações da página',
     status: 'Status',
@@ -43,9 +53,12 @@ const TRANSLATION = {
     menu: 'Menu',
     clearOverrides: 'Limpar substituições',
     confirmReset: 'Sim, remover todos os hexágonos',
+    hideReady: 'Ocultar ao carregar',
+    deck: 'Painel de comandos',
   },
   prompts: {
     name: 'Nome do local (deixe em branco para limpar)',
+    place: 'Nome do lugar (deixe vazio para remover o lugar)',
   },
   values: {
     on: 'Ligado',
@@ -141,6 +154,10 @@ const TRANSLATION = {
       label: 'Pingar descobertas',
       desc: 'Quando ativado, os jogadores recebem um ping para um local nomeado quando ele é descoberto.',
     },
+    showReadyMessage: {
+      label: 'Mostrar a mensagem de pronto ao carregar',
+      desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
+    },
     hideCoveredTokens: {
       label: 'Ocultar tokens cobertos',
       desc: 'Roll20 desenha nomes, barras e auras acima dos hexágonos. Quando ativado, os tokens sob um hexágono coberto têm seu nome, barras e auras visíveis ao jogador desligados e ligados novamente quando são descobertos.',
@@ -153,6 +170,10 @@ const TRANSLATION = {
     hexes: 'Hexágonos',
     named: 'Hexágonos nomeados',
     icons: 'Tokens de local',
+    areas: 'Locais de área',
+    places: 'Lugares ocultos',
+    foundPlaces: 'Lugares encontrados',
+    explorers: 'Tokens exploradores',
     glimpsed: 'Hexágonos vislumbrados',
     pending: 'Locais aguardando preenchimento',
     calibrated: 'Calibrado',
@@ -174,6 +195,10 @@ const TRANSLATION = {
     marked:
       'Locais ocultos em hexágonos existentes: {attached}. Aguardando o próximo preenchimento que os cubra: {pending}.',
     unmarked: 'Tokens que não são mais locais: {count}.',
+    placed: 'Lugares ocultos chamados "{name}": {count}. Suas miras estão na camada do mestre.',
+    placesRemoved: 'Lugares ocultos removidos: {count}.',
+    explorersSet: 'Tokens exploradores: {count}. Hexágonos revelados: {revealed}.',
+    explorersCleared: 'Tokens que não são mais exploradores: {count}.',
     settingChanged: '{setting} definido como {value}.',
     rescanned:
       'Reescaneamento concluído. Mantidos: {kept}. Adotados: {adopted}. Realocados: {moved}. Ausentes e esquecidos: {dropped}. Rótulos vinculados novamente: {labels}. Tokens de local vinculados novamente: {icons}.',
@@ -204,6 +229,7 @@ const TRANSLATION = {
     nothingToConceal: 'Selecione formas desenhadas ou tokens para ocultar.',
     nothingToReveal: 'Selecione hexágonos, formas desenhadas ou tokens para revelar.',
     noTokens: 'Selecione um ou mais tokens primeiro.',
+    noLocations: 'Selecione um ou mais tokens ou alfinetes do mapa primeiro.',
     noHexes: 'Selecione um ou mais hexágonos (ou tokens sobre hexágonos) primeiro.',
     nothingToUndo: 'Não há preenchimento para desfazer.',
     unknownCommand: 'Comando desconhecido: {command}',
@@ -245,6 +271,11 @@ const TRANSLATION = {
     name: 'Nomeie os hexágonos selecionados ou os hexágonos sob os tokens selecionados. Deixe o nome vazio para limpá-lo.',
     mark: 'Transforme os tokens selecionados em locais ocultos.',
     unmark: 'Impede que os tokens selecionados sejam locais ocultos.',
+    place:
+      'Transforme os hexágonos selecionados (ou os hexágonos sob os tokens ou alfinetes selecionados) em lugares ocultos, marcados por uma mira na camada do mestre. Deixe o nome vazio para removê-los.',
+    explorer:
+      'Deixe os tokens selecionados revelarem hexágonos, seja o que for que representem: uma casa, uma carroça, um navio ou um marcador do grupo.',
+    explorerOff: 'Faz os tokens selecionados deixarem de ser exploradores.',
     set: 'Altere uma configuração ou mostre todas as configurações.',
     pageSet: 'Substituir uma configuração de revelação somente na página atual.',
     pageClear: 'Remova as substituições da página atual.',
@@ -265,6 +296,8 @@ const TRANSLATION = {
       'Selecione hexágonos, formas ou tokens para revelá-los ou cobri-los novamente. Explorar revela ao redor dos tokens selecionados como se eles tivessem se movido.',
     locationsDesc:
       'Selecione tokens para ocultá-los como locais sob hexágonos. Selecione hexágonos ou tokens para nomear um hexágono.',
+    placesDesc:
+      'Selecione tokens ou alfinetes para ocultá-los como locais; selecione hexágonos para um lugar oculto com mira do mestre; selecione um token de casa ou navio para torná-lo explorador.',
     toolsDesc:
       'Configurações, substituições de páginas, status, reescaneamento de páginas copiadas e calibração da grade.',
     footer: 'Consulte o folheto "{help}" para obter instruções completas.',
@@ -318,6 +351,15 @@ const TRANSLATION = {
         'Anunciar descobertas escolhe se todos, apenas o GM ou ninguém verá o anúncio. Pingar descobertas também move a visão dos jogadores para o local.',
       ],
     },
+    places: {
+      heading: 'Alfinetes, áreas, lugares ocultos e exploradores',
+      points: [
+        'Marcar local também funciona em alfinetes do mapa. Enquanto o hexágono dele está coberto, o alfinete fica visível só para o mestre; quando o hexágono é revelado, o alfinete volta a aparecer e seu título é anunciado.',
+        'Um token de local que cobre vários hexágonos é um local de área, como uma vila ou uma floresta. Ele fica oculto sob todos esses hexágonos, e revelar qualquer um deles descobre a área inteira.',
+        'Lugar oculto nomeia os hexágonos selecionados e desenha uma mira vermelha sobre cada um na camada do mestre, para você ver onde estão os lugares ocultos. Quando um lugar é encontrado, ele é anunciado, e sua mira fica cinza e permanece para o mestre. Lugar oculto com nome vazio remove os lugares, encontrados ou não. Assim como os rótulos de nome, no Jumpgate as miras só aparecem sobre hexágonos cobertos quando a Camada dos hexágonos é a camada de tokens.',
+        'Explorador deixa os tokens selecionados revelarem hexágonos, seja o que for que representem e quem quer que os controle, para que uma casa, uma carroça, um navio ou um marcador do grupo possa explorar no lugar de um token de personagem. Exploradores podem ficar na camada de tokens ou na camada do mapa.',
+      ],
+    },
     settings: {
       heading: 'Configurações',
       intro:
@@ -360,6 +402,7 @@ const TRANSLATION = {
     languages: {
       heading: 'Idiomas',
       body: 'Escolha um idioma com !hexploration set language. Idiomas disponíveis:',
+      switch: 'Clique em um código para mudar para esse idioma.',
       colLanguage: 'Idioma',
       colNative: 'Nome original',
       colCode: 'Código',

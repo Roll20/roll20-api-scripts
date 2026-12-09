@@ -1,4 +1,11 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**Hexploration {version}** est prêt. Dessinez des formes sur la zone à cacher, sélectionnez-les et cliquez sur Remplir. La fiche « {deck} » contient un bouton pour chaque commande.',
+  },
+  ready: {
+    body: '**Hexploration {version}** est prêt.',
+    hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Paramètres.",
+  },
   titles: {
     ready: 'Hexploration est prêt.',
     settings: "Paramètres d'Hexploration",
@@ -32,6 +39,9 @@ const TRANSLATION = {
     mark: "Marquer l'emplacement",
     unmark: 'Démarquer',
     name: "Nommer l'hexagone",
+    place: 'Lieu caché',
+    explorer: 'Explorateur',
+    explorerOff: 'Pas explorateur',
     settings: 'Paramètres',
     pageSettings: 'Paramètres de la page',
     status: 'Statut',
@@ -43,9 +53,12 @@ const TRANSLATION = {
     menu: 'Menu',
     clearOverrides: 'Effacer les remplacements',
     confirmReset: 'Oui, supprimer tous les hexagones',
+    hideReady: 'Masquer au chargement',
+    deck: 'Tableau de commandes',
   },
   prompts: {
     name: 'Nom du lieu (laissez vide pour effacer)',
+    place: 'Nom du lieu (laissez vide pour supprimer le lieu)',
   },
   values: {
     on: 'Activé',
@@ -141,6 +154,10 @@ const TRANSLATION = {
       label: 'Pinger les découvertes',
       desc: "Lorsque cette option est activée, les joueurs reçoivent un ping vers un emplacement nommé lorsqu'il est découvert.",
     },
+    showReadyMessage: {
+      label: 'Afficher le message « prêt » au chargement',
+      desc: "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
+    },
     hideCoveredTokens: {
       label: 'Masquer les jetons couverts',
       desc: "Roll20 dessine des noms, des barres et des auras au-dessus des hexagones. Lorsque cette option est activée, les jetons situés sous un hexagone couvert ont leur nom visible par les joueurs, leurs barres et leurs auras désactivés, puis réactivés lorsqu'ils sont découverts.",
@@ -153,6 +170,10 @@ const TRANSLATION = {
     hexes: 'Hexagones',
     named: 'Hexagones nommés',
     icons: "Jetons d'emplacement",
+    areas: 'Emplacements de zone',
+    places: 'Lieux cachés',
+    foundPlaces: 'Lieux trouvés',
+    explorers: 'Jetons explorateurs',
     glimpsed: 'Hexagones aperçus',
     pending: 'Emplacements en attente de remplissage',
     calibrated: 'Calibré',
@@ -174,6 +195,10 @@ const TRANSLATION = {
     marked:
       'Emplacements cachés dans les hexagones existants : {attached}. En attente du prochain remplissage qui les couvre : {pending}.',
     unmarked: 'Jetons qui ne sont plus des emplacements : {count}.',
+    placed: 'Lieux cachés nommés « {name} » : {count}. Leurs réticules sont sur le calque du MJ.',
+    placesRemoved: 'Lieux cachés supprimés : {count}.',
+    explorersSet: 'Jetons explorateurs : {count}. Hexagones révélés : {revealed}.',
+    explorersCleared: 'Jetons qui ne sont plus explorateurs : {count}.',
     settingChanged: '{setting} défini sur {value}.',
     rescanned:
       "Nouvelle analyse terminée. Conservés : {kept}. Adoptés : {adopted}. Reclassés : {moved}. Manquants et oubliés : {dropped}. Libellés réassociés : {labels}. Jetons d'emplacement réassociés : {icons}.",
@@ -204,6 +229,7 @@ const TRANSLATION = {
     nothingToConceal: 'Sélectionnez des formes dessinées ou des jetons à masquer.',
     nothingToReveal: 'Sélectionnez des hexagones, des formes dessinées ou des jetons à révéler.',
     noTokens: "Sélectionnez d'abord un ou plusieurs jetons.",
+    noLocations: "Sélectionnez d'abord un ou plusieurs jetons ou épingles de carte.",
     noHexes:
       "Sélectionnez d'abord un ou plusieurs hexagones (ou des jetons placés sur des hexagones).",
     nothingToUndo: "Il n'y a aucun remplissage à défaire.",
@@ -248,6 +274,11 @@ const TRANSLATION = {
     name: "Nommez les hexagones sélectionnés ou les hexagones sous les jetons sélectionnés. Laissez le nom vide pour l'effacer.",
     mark: 'Transformez les jetons sélectionnés en emplacements cachés.',
     unmark: "Empêchez les jetons sélectionnés d'être des emplacements cachés.",
+    place:
+      'Fait des hexagones sélectionnés (ou des hexagones sous les jetons ou épingles sélectionnés) des lieux cachés, signalés par un réticule sur le calque du MJ. Laissez le nom vide pour les supprimer.',
+    explorer:
+      "Permet aux jetons sélectionnés de révéler des hexagones, quoi qu'ils représentent : maison, chariot, navire ou marqueur de groupe.",
+    explorerOff: 'Les jetons sélectionnés ne sont plus explorateurs.',
     set: 'Modifiez un paramètre ou affichez tous les paramètres.',
     pageSet: 'Remplacer un paramètre de révélation sur la page actuelle uniquement.',
     pageClear: 'Supprimez les remplacements de la page actuelle.',
@@ -268,6 +299,8 @@ const TRANSLATION = {
       "Sélectionnez des hexagones, des formes ou des jetons pour les révéler ou les recouvrir. Explorer révèle les alentours des jetons sélectionnés comme s'ils venaient de s'y déplacer.",
     locationsDesc:
       "Sélectionnez les jetons pour les cacher en tant qu'emplacements sous les hexagones. Sélectionnez des hexagones ou des jetons pour nommer un hexagone.",
+    placesDesc:
+      'Sélectionnez des jetons ou des épingles pour les cacher comme emplacements ; sélectionnez des hexagones pour un lieu caché avec un réticule du MJ ; sélectionnez un jeton de maison ou de navire pour en faire un explorateur.',
     toolsDesc:
       'Paramètres, remplacements de page, statut, nouvelle analyse des pages copiées et calibrage de la grille.',
     footer: 'Consultez le document « {help} » pour obtenir des instructions complètes.',
@@ -321,6 +354,15 @@ const TRANSLATION = {
         "Annoncer les découvertes détermine si tout le monde, seulement le MJ ou personne ne voit l'annonce. Pinger les découvertes déplace aussi la vue des joueurs vers l'emplacement.",
       ],
     },
+    places: {
+      heading: 'Épingles, zones, lieux cachés et explorateurs',
+      points: [
+        "Marquer l'emplacement fonctionne aussi sur les épingles de carte. Tant que son hexagone est couvert, l'épingle n'est visible que du MJ ; quand l'hexagone est révélé, l'épingle réapparaît et son titre est annoncé.",
+        "Un jeton d'emplacement qui couvre plusieurs hexagones est un emplacement de zone, comme un village ou une forêt. Il est caché sous tous ces hexagones, et révéler l'un d'eux découvre toute la zone.",
+        'Lieu caché nomme les hexagones sélectionnés et dessine un réticule rouge sur chacun sur le calque du MJ, pour que vous voyiez où sont les lieux cachés. Quand un lieu est trouvé, il est annoncé, et son réticule devient gris et reste pour le MJ. Lieu caché avec un nom vide supprime les lieux, trouvés ou non. Comme les étiquettes de nom, dans Jumpgate les réticules ne se voient au-dessus des hexagones couverts que si le Calque des hexagones est le calque des jetons.',
+        "Explorateur permet aux jetons sélectionnés de révéler des hexagones, quoi qu'ils représentent et qui que ce soit qui les contrôle, pour qu'une maison, un chariot, un navire ou un marqueur de groupe explore à la place d'un jeton de personnage. Les explorateurs peuvent être sur le calque des jetons ou sur le calque de la carte.",
+      ],
+    },
     settings: {
       heading: 'Paramètres',
       intro:
@@ -363,6 +405,7 @@ const TRANSLATION = {
     languages: {
       heading: 'Langues',
       body: 'Choisissez une langue avec !hexploration set language. Langues disponibles :',
+      switch: 'Cliquez sur un code pour passer à cette langue.',
       colLanguage: 'Langue',
       colNative: "Nom d'origine",
       colCode: 'Code',

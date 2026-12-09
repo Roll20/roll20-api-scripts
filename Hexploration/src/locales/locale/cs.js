@@ -1,4 +1,11 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**Hexploration {version}** je připraven. Nakreslete tvary přes oblast, kterou chcete skrýt, vyberte je a klikněte na Vyplnit. Příručka „{deck}“ má tlačítko pro každý příkaz.',
+  },
+  ready: {
+    body: '**Hexploration {version}** je připraven.',
+    hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+  },
   titles: {
     ready: 'Hexploration je připraven.',
     settings: 'Nastavení Hexploration',
@@ -32,6 +39,9 @@ const TRANSLATION = {
     mark: 'Označit místo',
     unmark: 'Zrušit označení',
     name: 'Pojmenovat hex',
+    place: 'Skryté místo',
+    explorer: 'Průzkumník',
+    explorerOff: 'Není průzkumník',
     settings: 'Nastavení',
     pageSettings: 'Nastavení stránky',
     status: 'Stav',
@@ -43,9 +53,12 @@ const TRANSLATION = {
     menu: 'Menu',
     clearOverrides: 'Zrušit přepsání',
     confirmReset: 'Ano, odebrat všechny hexy',
+    hideReady: 'Skrýt při načtení',
+    deck: 'Panel příkazů',
   },
   prompts: {
     name: 'Název místa (pro vymazání ponechte prázdné)',
+    place: 'Název místa (ponechte prázdné pro odstranění místa)',
   },
   values: {
     on: 'Zapnuto',
@@ -141,6 +154,10 @@ const TRANSLATION = {
       label: 'Pingnout objevy',
       desc: 'Když je zapnuto, hráči jsou pingnuti na pojmenované místo, když je objeveno.',
     },
+    showReadyMessage: {
+      label: 'Zobrazit zprávu o připravenosti při načtení',
+      desc: 'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
+    },
     hideCoveredTokens: {
       label: 'Skrýt zakryté žetony',
       desc: 'Roll20 kreslí jména, pruhy a aury nad hexy. Když je zapnuto, žetonům pod zakrytým hexem se vypnou jméno, pruhy a aury viditelné pro hráče a znovu se zapnou, až budou odkryty.',
@@ -153,6 +170,10 @@ const TRANSLATION = {
     hexes: 'Hexy',
     named: 'Pojmenované hexy',
     icons: 'Žetony míst',
+    areas: 'Plošná místa',
+    places: 'Skrytá místa',
+    foundPlaces: 'Nalezená místa',
+    explorers: 'Žetony průzkumníků',
     glimpsed: 'Zahlédnuté hexy',
     pending: 'Místa čekající na výplň',
     calibrated: 'Zkalibrováno',
@@ -174,6 +195,10 @@ const TRANSLATION = {
     marked:
       'Místa skrytá na stávajících hexech: {attached}. Čekání na další výplň, která je pokryje: {pending}.',
     unmarked: 'Tokeny, které již nejsou umístěními: {count}.',
+    placed: 'Skrytá místa s názvem „{name}“: {count}. Jejich zaměřovače jsou ve vrstvě PJ.',
+    placesRemoved: 'Odstraněná skrytá místa: {count}.',
+    explorersSet: 'Žetony průzkumníků: {count}. Odhalené hexy: {revealed}.',
+    explorersCleared: 'Žetony, které již nejsou průzkumníky: {count}.',
     settingChanged: '{setting} nastaveno na {value}.',
     rescanned:
       'Opětovné skenování dokončeno. Uchováno: {kept}. Přijato: {adopted}. Přeřazeno: {moved}. Chybějící a zapomenuté: {dropped}. Znovu propojené štítky: {labels}. Tokeny polohy byly znovu propojeny: {icons}.',
@@ -203,6 +228,7 @@ const TRANSLATION = {
     nothingToConceal: 'Vyberte nakreslené tvary nebo žetony, které chcete skrýt.',
     nothingToReveal: 'Vyberte hexy, nakreslené tvary nebo žetony, které chcete odhalit.',
     noTokens: 'Nejprve vyberte jeden nebo více žetonů.',
+    noLocations: 'Nejprve vyberte jeden nebo více žetonů nebo špendlíků na mapě.',
     noHexes: 'Nejprve vyberte jeden nebo více hexů (nebo žetonů stojících na hexech).',
     nothingToUndo: 'Neexistuje žádná výplň, kterou lze vrátit zpět.',
     unknownCommand: 'Neznámý příkaz: {command}',
@@ -242,6 +268,11 @@ const TRANSLATION = {
     name: 'Pojmenujte vybrané hexy nebo hexy pod vybranými žetony. Chcete-li jej vymazat, ponechte název prázdný.',
     mark: 'Proměňte vybrané žetony na skrytá místa.',
     unmark: 'Zrušte u vybraných žetonů označení skrytých míst.',
+    place:
+      'Udělejte z vybraných hexů (nebo hexů pod vybranými žetony či špendlíky) skrytá místa označená zaměřovačem ve vrstvě PJ. Chcete-li je odstranit, ponechte název prázdný.',
+    explorer:
+      'Umožněte vybraným žetonům odhalovat hexy, ať představují cokoli: dům, vůz, loď nebo značku družiny.',
+    explorerOff: 'Vybrané žetony přestanou být průzkumníky.',
     set: 'Změňte nastavení nebo zobrazte všechna nastavení.',
     pageSet: 'Přepsat nastavení odkrytí pouze na aktuální stránce.',
     pageClear: 'Odstraňte přepsání aktuální stránky.',
@@ -261,6 +292,8 @@ const TRANSLATION = {
       'Vyberte hexy, tvary nebo žetony, abyste je odhalili nebo znovu zakryli. Prozkoumat odhalí okolí vybraných žetonů, jako by se pohnuly.',
     locationsDesc:
       'Vyberte žetony a skryjte je jako místa pod hexy. Vyberte hexy nebo žetony a pojmenujte hex.',
+    placesDesc:
+      'Vyberte žetony nebo špendlíky a skryjte je jako místa; vyberte hexy pro skryté místo se zaměřovačem PJ; vyberte žeton domu nebo lodi a udělejte z něj průzkumníka.',
     toolsDesc:
       'Nastavení, přepsání stránek, stav, opětovné skenování zkopírovaných stránek a kalibrace mřížky.',
     footer: 'Úplné pokyny naleznete v letáku „{help}“.',
@@ -314,6 +347,15 @@ const TRANSLATION = {
         'Oznamovat objevy určuje, zda oznámení uvidí všichni, pouze GM, nebo nikdo. Pingnout objevy navíc přesune pohled hráčů na dané místo.',
       ],
     },
+    places: {
+      heading: 'Špendlíky, oblasti, skrytá místa a průzkumníci',
+      points: [
+        'Označit místo funguje i na špendlících na mapě. Dokud je jeho hex zakrytý, vidí špendlík jen PJ; když se hex odhalí, špendlík se znovu zobrazí a jeho název se oznámí.',
+        'Žeton místa, který pokrývá několik hexů, je plošné místo, například vesnice nebo les. Je skrytý pod všemi těmi hexy a odhalení kteréhokoli z nich odkryje celou oblast.',
+        'Skryté místo pojmenuje vybrané hexy a nad každým nakreslí ve vrstvě PJ červený zaměřovač, abyste viděli, kde skrytá místa jsou. Když je místo nalezeno, oznámí se a jeho zaměřovač zešedne a zůstane pro PJ. Skryté místo s prázdným názvem místa odstraní, nalezená i nenalezená. Stejně jako jmenovky se zaměřovače v Jumpgate nad zakrytými hexy zobrazují jen tehdy, když je Vrstva hexů nastavena na vrstvu žetonů.',
+        'Průzkumník umožní vybraným žetonům odhalovat hexy bez ohledu na to, co představují a kdo je ovládá, takže místo žetonu postavy může prozkoumávat dům, vůz, loď nebo značka družiny. Průzkumníci mohou být ve vrstvě žetonů nebo ve vrstvě mapy.',
+      ],
+    },
     settings: {
       heading: 'Nastavení',
       intro:
@@ -356,6 +398,7 @@ const TRANSLATION = {
     languages: {
       heading: 'Jazyky',
       body: 'Jazyk vyberte příkazem !hexploration set language. Dostupné jazyky:',
+      switch: 'Kliknutím na kód přepnete na daný jazyk.',
       colLanguage: 'Jazyk',
       colNative: 'Vlastní název',
       colCode: 'Kód',

@@ -1,4 +1,11 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**Hexploration {version}** ist bereit. Zeichne Formen über das zu verbergende Gebiet, wähle sie aus und klicke auf Füllen. Das Handout „{deck}“ hat für jeden Befehl eine Schaltfläche.',
+  },
+  ready: {
+    body: '**Hexploration {version}** ist bereit.',
+    hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
+  },
   titles: {
     ready: 'Hexploration ist bereit.',
     settings: 'Hexploration-Einstellungen',
@@ -32,6 +39,9 @@ const TRANSLATION = {
     mark: 'Standort markieren',
     unmark: 'Markierung aufheben',
     name: 'Hexfeld benennen',
+    place: 'Verborgener Ort',
+    explorer: 'Erkunder',
+    explorerOff: 'Kein Erkunder',
     settings: 'Einstellungen',
     pageSettings: 'Seiteneinstellungen',
     status: 'Status',
@@ -43,9 +53,12 @@ const TRANSLATION = {
     menu: 'Menü',
     clearOverrides: 'Überschreibungen löschen',
     confirmReset: 'Ja, alle Hexfelder entfernen',
+    hideReady: 'Beim Laden ausblenden',
+    deck: 'Befehlsdeck',
   },
   prompts: {
     name: 'Standortname (zum Löschen leer lassen)',
+    place: 'Ortsname (leer lassen, um den Ort zu entfernen)',
   },
   values: {
     on: 'An',
@@ -141,6 +154,10 @@ const TRANSLATION = {
       label: 'Entdeckungen anpingen',
       desc: 'Wenn diese Option aktiviert ist, werden Spieler an einen benannten Ort gepingt, wenn dieser entdeckt wird.',
     },
+    showReadyMessage: {
+      label: 'Bereit-Meldung beim Laden zeigen',
+      desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
+    },
     hideCoveredTokens: {
       label: 'Verdeckte Token ausblenden',
       desc: 'Roll20 zeichnet Namen, Balken und Auren über Hexfeldern. Wenn diese Option aktiviert ist, werden der für den Spieler sichtbare Name, die Balken und die Auren von Spielsteinen unter einem abgedeckten Hexfeld ausgeschaltet und wieder eingeschaltet, wenn sie aufgedeckt werden.',
@@ -153,6 +170,10 @@ const TRANSLATION = {
     hexes: 'Hexfelder',
     named: 'Benannte Hexfelder',
     icons: 'Standort-Token',
+    areas: 'Gebietsstandorte',
+    places: 'Verborgene Orte',
+    foundPlaces: 'Gefundene Orte',
+    explorers: 'Erkunder-Token',
     glimpsed: 'Durchsichtige Hexfelder',
     pending: 'Standorte, die auf eine Füllung warten',
     calibrated: 'Kalibriert',
@@ -174,6 +195,11 @@ const TRANSLATION = {
     marked:
       'In vorhandenen Hexfeldern versteckte Orte: {attached}. Warten auf die nächste Füllung, die sie abdeckt: {pending}.',
     unmarked: 'Token, die keine Standorte mehr sind: {count}.',
+    placed:
+      'Verborgene Orte mit dem Namen „{name}“: {count}. Ihre Fadenkreuze liegen auf der SL-Ebene.',
+    placesRemoved: 'Entfernte verborgene Orte: {count}.',
+    explorersSet: 'Erkunder-Token: {count}. Aufgedeckte Hexfelder: {revealed}.',
+    explorersCleared: 'Token, die keine Erkunder mehr sind: {count}.',
     settingChanged: '{setting} wird auf {value} gesetzt.',
     rescanned:
       'Erneuter Scan abgeschlossen. Behalten: {kept}. Übernommen: {adopted}. Neu zugeordnet: {moved}. Fehlend und vergessen: {dropped}. Neu verknüpfte Beschriftungen: {labels}. Neu verknüpfte Standort-Token: {icons}.',
@@ -206,6 +232,7 @@ const TRANSLATION = {
     nothingToReveal:
       'Wählen Sie Hexfelder, gezeichnete Formen oder Spielsteine aus, die Sie aufdecken möchten.',
     noTokens: 'Wählen Sie zunächst einen oder mehrere Token aus.',
+    noLocations: 'Wählen Sie zunächst einen oder mehrere Token oder Kartenpins aus.',
     noHexes:
       'Wählen Sie zunächst ein oder mehrere Hexfelder (oder darauf stehende Spielsteine) aus.',
     nothingToUndo: 'Es gibt keine Füllung, die rückgängig gemacht werden könnte.',
@@ -252,6 +279,11 @@ const TRANSLATION = {
     name: 'Benennen Sie die ausgewählten Hexfelder oder die Hexfelder unter den ausgewählten Spielsteinen. Lassen Sie den Namen leer, um ihn zu löschen.',
     mark: 'Verwandeln Sie die ausgewählten Spielsteine in versteckte Orte.',
     unmark: 'Verhindern Sie, dass die ausgewählten Token versteckte Orte sind.',
+    place:
+      'Macht die ausgewählten Hexfelder (oder die Hexfelder unter den ausgewählten Token oder Pins) zu verborgenen Orten, markiert durch ein Fadenkreuz auf der SL-Ebene. Lassen Sie den Namen leer, um sie zu entfernen.',
+    explorer:
+      'Lässt die ausgewählten Token Hexfelder aufdecken, egal was sie darstellen – für ein Haus, einen Wagen, ein Schiff oder einen Gruppenmarker.',
+    explorerOff: 'Die ausgewählten Token sind keine Erkunder mehr.',
     set: 'Ändern Sie eine Einstellung oder zeigen Sie alle Einstellungen an.',
     pageSet: 'Überschreiben Sie eine Aufdeck-Einstellung nur auf der aktuellen Seite.',
     pageClear: 'Entfernen Sie die Überschreibungen der aktuellen Seite.',
@@ -272,6 +304,8 @@ const TRANSLATION = {
       'Wählen Sie Hexfelder, Formen oder Token aus, um sie aufzudecken oder wieder zu verdecken. „Erkunden“ deckt die Umgebung ausgewählter Token auf, als hätten sie sich bewegt.',
     locationsDesc:
       'Wählen Sie Spielsteine aus, um sie als Standorte unter Hexfeldern zu verbergen. Wählen Sie Hexfelder oder Token aus, um einem Hexfeld einen Namen zu geben.',
+    placesDesc:
+      'Wähle Token oder Pins aus, um sie als Standorte zu verbergen; wähle Hexfelder für einen verborgenen Ort mit SL-Fadenkreuz; wähle ein Haus- oder Schiff-Token, um es zum Erkunder zu machen.',
     toolsDesc:
       'Einstellungen, Seitenüberschreibungen, Status, erneutes Scannen kopierter Seiten und Kalibrieren des Rasters.',
     footer: 'Vollständige Anweisungen finden Sie im Handout „{help}“.',
@@ -325,6 +359,15 @@ const TRANSLATION = {
         '„Entdeckungen ankündigen“ legt fest, ob alle, nur der GM oder niemand die Ankündigung sieht. „Entdeckungen anpingen“ verschiebt außerdem die Ansicht der Spieler zum Standort.',
       ],
     },
+    places: {
+      heading: 'Pins, Gebiete, verborgene Orte und Erkunder',
+      points: [
+        'Standort markieren funktioniert auch mit Kartenpins. Solange sein Hexfeld verdeckt ist, sieht nur die SL den Pin; wird das Hexfeld aufgedeckt, wird der Pin wieder gezeigt und sein Titel angekündigt.',
+        'Ein Standort-Token, das mehrere Hexfelder bedeckt, ist ein Gebietsstandort, etwa ein Dorf oder ein Wald. Es wird unter all diesen Hexfeldern verborgen, und wird eines davon aufgedeckt, wird das ganze Gebiet freigelegt.',
+        'Verborgener Ort benennt die ausgewählten Hexfelder und zeichnet auf der SL-Ebene ein rotes Fadenkreuz über jedes, damit du siehst, wo verborgene Orte liegen. Wird ein Ort gefunden, wird er angekündigt, und sein Fadenkreuz wird grau und bleibt für die SL sichtbar. Verborgener Ort mit leerem Namen entfernt die Orte, ob gefunden oder nicht. Wie Namensschilder sind Fadenkreuze in Jumpgate über verdeckten Hexfeldern nur zu sehen, wenn die Hexfeld-Ebene auf die Token-Ebene gesetzt ist.',
+        'Erkunder lässt die ausgewählten Token Hexfelder aufdecken, egal was sie darstellen und wer sie steuert, sodass ein Haus, ein Wagen, ein Schiff oder ein Gruppenmarker statt eines Charakter-Tokens erkunden kann. Erkunder können auf der Token-Ebene oder der Kartenebene liegen.',
+      ],
+    },
     settings: {
       heading: 'Einstellungen',
       intro:
@@ -367,6 +410,7 @@ const TRANSLATION = {
     languages: {
       heading: 'Sprachen',
       body: 'Wählen Sie eine Sprache mit !hexploration set language. Verfügbare Sprachen:',
+      switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
       colLanguage: 'Sprache',
       colNative: 'Eigenbezeichnung',
       colCode: 'Code',

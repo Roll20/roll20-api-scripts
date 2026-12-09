@@ -1,4 +1,11 @@
 const TRANSLATION = {
+  welcome: {
+    body: 'A **Hexploration {version}** készen áll. Rajzolj alakzatokat az elrejtendő terület fölé, jelöld ki őket, és kattints a Kitöltés gombra. A „{deck}” kézikönyvben minden parancshoz van egy gomb.',
+  },
+  ready: {
+    body: 'A **Hexploration {version}** készen áll.',
+    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+  },
   titles: {
     ready: 'A Hexploration készen áll.',
     settings: 'Hexploration-beállítások',
@@ -32,6 +39,9 @@ const TRANSLATION = {
     mark: 'Helyszín megjelölése',
     unmark: 'Jelölés törlése',
     name: 'Hatszög elnevezése',
+    place: 'Rejtett hely',
+    explorer: 'Felfedező',
+    explorerOff: 'Nem felfedező',
     settings: 'Beállítások',
     pageSettings: 'Oldalbeállítások',
     status: 'Állapot',
@@ -43,9 +53,12 @@ const TRANSLATION = {
     menu: 'Menü',
     clearOverrides: 'Felülbírálások törlése',
     confirmReset: 'Igen, minden hatszög eltávolítása',
+    hideReady: 'Elrejtés betöltéskor',
+    deck: 'Parancspult',
   },
   prompts: {
     name: 'Helynév (a törléshez hagyja üresen)',
+    place: 'A hely neve (hagyja üresen a hely eltávolításához)',
   },
   values: {
     on: 'Be',
@@ -141,6 +154,10 @@ const TRANSLATION = {
       label: 'Felfedezések pingelése',
       desc: 'Ha be van kapcsolva, a játékosok egy megnevezett helyre pingelődnek, amikor felfedezik.',
     },
+    showReadyMessage: {
+      label: 'Kész üzenet megjelenítése betöltéskor',
+      desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+    },
     hideCoveredTokens: {
       label: 'Lefedett tokenek elrejtése',
       desc: 'A Roll20 a neveket, sávokat és aurákat a hatszögek fölé rajzolja. Ha be van kapcsolva, a lefedett hatszög alatti tokenek játékosok által látható neve, sávjai és aurái kikapcsolnak, majd a tokenek felfedésekor újra bekapcsolnak.',
@@ -153,6 +170,10 @@ const TRANSLATION = {
     hexes: 'Hatszögek',
     named: 'Elnevezett hatszögek',
     icons: 'Helyszíntokenek',
+    areas: 'Területi helyszínek',
+    places: 'Rejtett helyek',
+    foundPlaces: 'Megtalált helyek',
+    explorers: 'Felfedező tokenek',
     glimpsed: 'Bepillantott hatszögek',
     pending: 'Kitöltésre váró helyszínek',
     calibrated: 'Kalibrálva',
@@ -174,6 +195,10 @@ const TRANSLATION = {
     marked:
       'Meglévő hatszögekben rejtett helyek: {attached}. Várakozás a következő kitöltésre, amely lefedi őket: {pending}.',
     unmarked: 'Tokenek, amelyek már nem helyek: {count}.',
+    placed: '„{name}” nevű rejtett helyek: {count}. Célkereszteik a KM rétegén vannak.',
+    placesRemoved: 'Eltávolított rejtett helyek: {count}.',
+    explorersSet: 'Felfedező tokenek: {count}. Felfedett hatszögek: {revealed}.',
+    explorersCleared: 'Tokenek, amelyek már nem felfedezők: {count}.',
     settingChanged: '{setting} értéke {value}.',
     rescanned:
       'Az újraszkennelés befejeződött. Tartva: {kept}. Elfogadva: {adopted}. Áthelyezve: {moved}. Hiányzó és elfelejtett: {dropped}. Újra összekapcsolt címkék: {labels}. A helytokenek újra összekapcsolva: {icons}.',
@@ -204,6 +229,7 @@ const TRANSLATION = {
     nothingToReveal:
       'Válassza ki a hatszögeket, a rajzolt alakzatokat vagy a tokeneket a felfedéshez.',
     noTokens: 'Először válasszon ki egy vagy több tokent.',
+    noLocations: 'Először válasszon ki egy vagy több tokent vagy térképtűt.',
     noHexes: 'Először jelöljön ki egy vagy több hatszöget (vagy hatszögön álló tokent).',
     nothingToUndo: 'Nincs visszavonható kitöltés.',
     unknownCommand: 'Ismeretlen parancs: {command}',
@@ -245,6 +271,11 @@ const TRANSLATION = {
     name: 'Nevezze el a kijelölt hatszögeket vagy a kijelölt tokenek alatti hatszögeket. A név törléséhez hagyja üresen.',
     mark: 'A kiválasztott tokeneket rejtett helyekké alakíthatja.',
     unmark: 'Állítsa le, hogy a kiválasztott tokenek rejtett helyek legyenek.',
+    place:
+      'A kijelölt hatszögeket (vagy a kijelölt tokenek vagy tűk alatti hatszögeket) rejtett helyekké teszi, amelyeket célkereszt jelöl a KM rétegén. Eltávolításukhoz hagyja üresen a nevet.',
+    explorer:
+      'A kijelölt tokenek felfedhetnek hatszögeket, bármit ábrázolnak is: házat, szekeret, hajót vagy csapatjelzőt.',
+    explorerOff: 'A kijelölt tokenek többé nem felfedezők.',
     set: 'Módosítson egy beállítást, vagy jelenítse meg az összes beállítást.',
     pageSet: 'Felfedezési beállítás felülírása csak az aktuális oldalon.',
     pageClear: 'Távolítsa el az aktuális oldal felülírásait.',
@@ -264,6 +295,8 @@ const TRANSLATION = {
       'Jelöljön ki hatszögeket, alakzatokat vagy tokeneket a felfedésükhöz vagy újbóli lefedésükhöz. A Felderítés úgy fed fel a kijelölt tokenek körül, mintha odamozogtak volna.',
     locationsDesc:
       'Jelöljön ki tokeneket, hogy helyszínként elrejtse őket a hatszögek alatt. Jelöljön ki hatszögeket vagy tokeneket egy hatszög elnevezéséhez.',
+    placesDesc:
+      'Jelöljön ki tokeneket vagy tűket, hogy helyszínként elrejtse őket; jelöljön ki hatszögeket egy KM-célkeresztes rejtett helyhez; jelöljön ki egy ház- vagy hajótokent, hogy felfedezővé tegye.',
     toolsDesc:
       'Beállítások, oldalfelülírások, állapot, a másolt oldalak újraolvasása és a rács kalibrálása.',
     footer: 'A teljes útmutatásért lásd a „{help}” tájékoztatót.',
@@ -317,6 +350,15 @@ const TRANSLATION = {
         'A Felfedezések bejelentése határozza meg, hogy mindenki, csak a GM vagy senki sem látja a bejelentést. A Felfedezések pingelése a játékosok nézetét is a helyszínre mozgatja.',
       ],
     },
+    places: {
+      heading: 'Tűk, területek, rejtett helyek és felfedezők',
+      points: [
+        'A Helyszín megjelölése térképtűkön is működik. Amíg a hatszöge le van takarva, a tűt csak a KM látja; amikor a hatszög felfedődik, a tű újra megjelenik, és a címét bejelenti.',
+        'Az a helyszíntoken, amely több hatszöget fed, területi helyszín, például egy falu vagy egy erdő. Mindegyik ilyen hatszög alá el van rejtve, és bármelyikük felfedése az egész területet felfedi.',
+        'A Rejtett hely elnevezi a kijelölt hatszögeket, és mindegyik fölé piros célkeresztet rajzol a KM rétegén, így látod, hol vannak a rejtett helyek. Amikor egy helyet megtalálnak, bejelenti, a célkeresztje pedig szürkévé válik, és a KM számára megmarad. Az üres nevű Rejtett hely eltávolítja a helyeket, akár megtalálták őket, akár nem. A névcímkékhez hasonlóan a célkeresztek a Jumpgate-ben csak akkor látszanak a letakart hatszögek fölött, ha a Hatszögek rétege a tokenréteg.',
+        'A Felfedező lehetővé teszi, hogy a kijelölt tokenek felfedjenek hatszögeket, bármit ábrázolnak és bárki irányítja is őket, így egy ház, szekér, hajó vagy csapatjelző is felfedezhet karaktertoken helyett. A felfedezők lehetnek a tokenrétegen vagy a térképrétegen.',
+      ],
+    },
     settings: {
       heading: 'Beállítások',
       intro:
@@ -359,6 +401,7 @@ const TRANSLATION = {
     languages: {
       heading: 'Nyelvek',
       body: 'Nyelvet a !hexploration set language paranccsal választhat. Elérhető nyelvek:',
+      switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
       colLanguage: 'Nyelv',
       colNative: 'Saját név',
       colCode: 'Kód',

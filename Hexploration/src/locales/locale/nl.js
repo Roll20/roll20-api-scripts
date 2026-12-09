@@ -1,4 +1,11 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**Hexploration {version}** is klaar. Teken vormen over het gebied dat je wilt verbergen, selecteer ze en klik op Vullen. Het hand-out "{deck}" heeft een knop voor elke opdracht.',
+  },
+  ready: {
+    body: '**Hexploration {version}** is klaar.',
+    hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+  },
   titles: {
     ready: 'Hexploration is klaar.',
     settings: 'Hexploration-instellingen',
@@ -32,6 +39,9 @@ const TRANSLATION = {
     mark: 'Locatie markeren',
     unmark: 'Markering opheffen',
     name: 'Zeshoek benoemen',
+    place: 'Verborgen plek',
+    explorer: 'Verkenner',
+    explorerOff: 'Geen verkenner',
     settings: 'Instellingen',
     pageSettings: 'Pagina-instellingen',
     status: 'Status',
@@ -43,9 +53,12 @@ const TRANSLATION = {
     menu: 'Menu',
     clearOverrides: 'Overschrijvingen wissen',
     confirmReset: 'Ja, verwijder alle zeshoeken',
+    hideReady: 'Verbergen bij laden',
+    deck: 'Opdrachtendeck',
   },
   prompts: {
     name: 'Locatienaam (leeg laten om te wissen)',
+    place: 'Naam van de plek (laat leeg om de plek te verwijderen)',
   },
   values: {
     on: 'Aan',
@@ -141,6 +154,10 @@ const TRANSLATION = {
       label: 'Ontdekkingen pingen',
       desc: 'Wanneer deze optie is ingeschakeld, worden spelers naar een benoemde locatie gepingd wanneer deze wordt ontdekt.',
     },
+    showReadyMessage: {
+      label: 'Klaar-bericht tonen bij laden',
+      desc: 'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
+    },
     hideCoveredTokens: {
       label: 'Bedekte tokens verbergen',
       desc: "Roll20 tekent namen, balken en aura's boven zeshoeken. Wanneer deze optie is ingeschakeld, worden de voor spelers zichtbare naam, balken en aura's van tokens onder een bedekte zeshoek uitgeschakeld, en weer ingeschakeld wanneer ze worden blootgelegd.",
@@ -153,6 +170,10 @@ const TRANSLATION = {
     hexes: 'Zeshoeken',
     named: 'Benoemde zeshoeken',
     icons: 'Locatietokens',
+    areas: 'Gebiedslocaties',
+    places: 'Verborgen plekken',
+    foundPlaces: 'Gevonden plekken',
+    explorers: 'Verkennertokens',
     glimpsed: 'Doorzichtige zeshoeken',
     pending: 'Locaties die op een vulling wachten',
     calibrated: 'Gekalibreerd',
@@ -174,6 +195,10 @@ const TRANSLATION = {
     marked:
       'Locaties verborgen in bestaande zeshoeken: {attached}. Wachten op de volgende vulling die ze bedekt: {pending}.',
     unmarked: 'Tokens die niet langer locaties zijn: {count}.',
+    placed: 'Verborgen plekken met de naam "{name}": {count}. Hun vizieren staan op de SL-laag.',
+    placesRemoved: 'Verborgen plekken verwijderd: {count}.',
+    explorersSet: 'Verkennertokens: {count}. Onthulde zeshoeken: {revealed}.',
+    explorersCleared: 'Tokens die geen verkenner meer zijn: {count}.',
     settingChanged: '{setting} ingesteld op {value}.',
     rescanned:
       'Opnieuw scannen voltooid. Behouden: {kept}. Overgenomen: {adopted}. Opnieuw ingedeeld: {moved}. Ontbrekend en vergeten: {dropped}. Labels opnieuw gekoppeld: {labels}. Locatietokens opnieuw gekoppeld: {icons}.',
@@ -204,6 +229,7 @@ const TRANSLATION = {
     nothingToConceal: 'Selecteer getekende vormen of tokens om te verbergen.',
     nothingToReveal: 'Selecteer zeshoeken, getekende vormen of tokens om te onthullen.',
     noTokens: 'Selecteer eerst een of meer tokens.',
+    noLocations: 'Selecteer eerst een of meer tokens of kaartpinnen.',
     noHexes: 'Selecteer eerst een of meer zeshoeken (of tokens die op zeshoeken staan).',
     nothingToUndo: 'Er is geen vulling die ongedaan kan worden gemaakt.',
     unknownCommand: 'Onbekend commando: {command}',
@@ -247,6 +273,11 @@ const TRANSLATION = {
     name: 'Geef de geselecteerde zeshoeken een naam, of de zeshoeken onder de geselecteerde tokens. Laat de naam leeg om deze te wissen.',
     mark: 'Verander de geselecteerde tokens in verborgen locaties.',
     unmark: 'Voorkom dat de geselecteerde tokens verborgen locaties zijn.',
+    place:
+      'Maak van de geselecteerde zeshoeken (of de zeshoeken onder de geselecteerde tokens of pinnen) verborgen plekken, gemarkeerd met een vizier op de SL-laag. Laat de naam leeg om ze te verwijderen.',
+    explorer:
+      'Laat de geselecteerde tokens zeshoeken onthullen, wat ze ook voorstellen: een huis, wagen, schip of groepsmarkering.',
+    explorerOff: 'De geselecteerde tokens zijn geen verkenner meer.',
     set: 'Wijzig een instelling of toon alle instellingen.',
     pageSet: 'Overschrijf een instelling voor onthullen alleen op de huidige pagina.',
     pageClear: 'Verwijder de overschrijvingen van de huidige pagina.',
@@ -267,6 +298,8 @@ const TRANSLATION = {
       'Selecteer zeshoeken, vormen of tokens om ze te onthullen of weer te bedekken. Verkennen onthult de omgeving van geselecteerde tokens alsof ze daarheen zijn verplaatst.',
     locationsDesc:
       'Selecteer tokens om ze als locaties onder zeshoeken te verbergen. Selecteer zeshoeken of tokens om een zeshoek een naam te geven.',
+    placesDesc:
+      'Selecteer tokens of pinnen om ze als locaties te verbergen; selecteer zeshoeken voor een verborgen plek met een SL-vizier; selecteer een huis- of scheepstoken om er een verkenner van te maken.',
     toolsDesc:
       "Instellingen, paginaoverschrijvingen, status, gekopieerde pagina's opnieuw scannen en het raster kalibreren.",
     footer: 'Zie de hand-out "{help}" voor volledige instructies.',
@@ -320,6 +353,15 @@ const TRANSLATION = {
         'Ontdekkingen aankondigen bepaalt of iedereen, alleen de GM of niemand de aankondiging ziet. Ontdekkingen pingen verplaatst bovendien het beeld van de spelers naar de locatie.',
       ],
     },
+    places: {
+      heading: 'Pinnen, gebieden, verborgen plekken en verkenners',
+      points: [
+        'Locatie markeren werkt ook op kaartpinnen. Zolang de zeshoek bedekt is, is de pin alleen zichtbaar voor de SL; wanneer de zeshoek onthuld wordt, wordt de pin weer getoond en de titel aangekondigd.',
+        'Een locatietoken dat meerdere zeshoeken bedekt, is een gebiedslocatie, zoals een dorp of een bos. Het wordt onder al die zeshoeken verborgen, en als een van die zeshoeken onthuld wordt, komt het hele gebied vrij.',
+        'Verborgen plek geeft de geselecteerde zeshoeken een naam en tekent op de SL-laag een rood vizier boven elke zeshoek, zodat je ziet waar verborgen plekken zijn. Wanneer een plek gevonden wordt, wordt die aangekondigd, en het vizier wordt grijs en blijft voor de SL staan. Verborgen plek met een lege naam verwijdert de plekken, gevonden of niet. Net als naamlabels zijn vizieren in Jumpgate boven bedekte zeshoeken alleen te zien als Laag voor zeshoeken op de tokenlaag staat.',
+        'Verkenner laat de geselecteerde tokens zeshoeken onthullen, wat ze ook voorstellen en wie ze ook bestuurt, zodat een huis, wagen, schip of groepsmarkering kan verkennen in plaats van een personagetoken. Verkenners kunnen op de tokenlaag of de kaartlaag staan.',
+      ],
+    },
     settings: {
       heading: 'Instellingen',
       intro:
@@ -362,6 +404,7 @@ const TRANSLATION = {
     languages: {
       heading: 'Talen',
       body: 'Kies een taal met !hexploration set language. Beschikbare talen:',
+      switch: 'Klik op een code om naar die taal over te schakelen.',
       colLanguage: 'Taal',
       colNative: 'Eigen naam',
       colCode: 'Code',

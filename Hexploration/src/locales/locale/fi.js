@@ -1,4 +1,11 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**Hexploration {version}** on valmis. Piirrä muotoja piilotettavan alueen päälle, valitse ne ja napsauta Täytä. Monisteessa ”{deck}” on painike jokaiselle komennolle.',
+  },
+  ready: {
+    body: '**Hexploration {version}** on valmis.',
+    hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+  },
   titles: {
     ready: 'Hexploration on valmis.',
     settings: 'Hexploration-asetukset',
@@ -32,6 +39,9 @@ const TRANSLATION = {
     mark: 'Merkitse sijainti',
     unmark: 'Poista merkintä',
     name: 'Nimeä heksa',
+    place: 'Piilotettu paikka',
+    explorer: 'Tutkija',
+    explorerOff: 'Ei tutkija',
     settings: 'Asetukset',
     pageSettings: 'Sivuasetukset',
     status: 'Tila',
@@ -43,9 +53,12 @@ const TRANSLATION = {
     menu: 'Valikko',
     clearOverrides: 'Tyhjennä ohitukset',
     confirmReset: 'Kyllä, poista kaikki heksat',
+    hideReady: 'Piilota latauksessa',
+    deck: 'Komentopaneeli',
   },
   prompts: {
     name: 'Sijainnin nimi (jätä tyhjäksi tyhjentääksesi)',
+    place: 'Paikan nimi (jätä tyhjäksi poistaaksesi paikan)',
   },
   values: {
     on: 'Päällä',
@@ -141,6 +154,10 @@ const TRANSLATION = {
       label: 'Pingaa löydöt',
       desc: 'Kun se on päällä, pelaajat pingoidaan nimettyyn paikkaan, kun se löydetään.',
     },
+    showReadyMessage: {
+      label: 'Näytä valmis-viesti latauksessa',
+      desc: 'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
+    },
     hideCoveredTokens: {
       label: 'Piilota peitetyt merkit',
       desc: 'Roll20 piirtää nimet, palkit ja aurat heksojen päälle. Kun se on päällä, peitetyn heksan alla olevien merkkien pelaajille näkyvä nimi, palkit ja aurat kytketään pois päältä ja takaisin päälle, kun merkit paljastuvat.',
@@ -153,6 +170,10 @@ const TRANSLATION = {
     hexes: 'Heksat',
     named: 'Nimetyt heksat',
     icons: 'Sijaintimerkit',
+    areas: 'Aluesijainnit',
+    places: 'Piilotetut paikat',
+    foundPlaces: 'Löydetyt paikat',
+    explorers: 'Tutkijamerkit',
     glimpsed: 'Vilkaistut heksat',
     pending: 'Täyttöä odottavat sijainnit',
     calibrated: 'Kalibroitu',
@@ -174,6 +195,11 @@ const TRANSLATION = {
     marked:
       'Olemassa oleviin heksoihin piilotetut sijainnit: {attached}. Odotetaan seuraavaa täyttöä, joka kattaa ne: {pending}.',
     unmarked: 'Merkit, jotka eivät ole enää sijainteja: {count}.',
+    placed:
+      'Piilotetut paikat nimeltä ”{name}”: {count}. Niiden tähtäimet ovat pelinjohtajan tasolla.',
+    placesRemoved: 'Poistetut piilotetut paikat: {count}.',
+    explorersSet: 'Tutkijamerkit: {count}. Paljastetut heksat: {revealed}.',
+    explorersCleared: 'Merkit, jotka eivät ole enää tutkijoita: {count}.',
     settingChanged: '{setting} asetettu arvoon {value}.',
     rescanned:
       'Uudelleenskannaus valmis. Säilytetty: {kept}. Otettu käyttöön: {adopted}. Sijoitettu uudelleen: {moved}. Kadonnut ja unohdettu: {dropped}. Uudelleen linkitetyt nimilaput: {labels}. Uudelleen linkitetyt sijaintimerkit: {icons}.',
@@ -203,6 +229,7 @@ const TRANSLATION = {
     nothingToConceal: 'Valitse piilotettavat piirretyt muodot tai merkit.',
     nothingToReveal: 'Valitse paljastettavat heksat, piirretyt muodot tai merkit.',
     noTokens: 'Valitse ensin yksi tai useampi merkki.',
+    noLocations: 'Valitse ensin yksi tai useampi merkki tai karttaneula.',
     noHexes: 'Valitse ensin yksi tai useampi heksa (tai heksoilla seisova merkki).',
     nothingToUndo: 'Kumoavaa täyttöä ei ole.',
     unknownCommand: 'Tuntematon komento: {command}',
@@ -245,6 +272,11 @@ const TRANSLATION = {
     name: 'Nimeä valitut heksat tai valittujen merkkien alla olevat heksat. Tyhjennä se jättämällä nimen tyhjäksi.',
     mark: 'Muuta valitut merkit piilotetuiksi sijainneiksi.',
     unmark: 'Lopeta valittujen merkkien käyttö piilotettuina sijainteina.',
+    place:
+      'Tee valituista heksoista (tai valittujen merkkien tai neulojen alla olevista heksoista) piilotettuja paikkoja, jotka merkitään tähtäimellä pelinjohtajan tasolle. Poista ne jättämällä nimi tyhjäksi.',
+    explorer:
+      'Anna valittujen merkkien paljastaa heksoja riippumatta siitä, mitä ne esittävät: talo, vankkurit, laiva tai seurueen merkki.',
+    explorerOff: 'Valitut merkit lakkaavat olemasta tutkijoita.',
     set: 'Muuta asetusta tai näytä kaikki asetukset.',
     pageSet: 'Ohita paljastamisasetus vain nykyisellä sivulla.',
     pageClear: 'Poista nykyisen sivun ohitukset.',
@@ -265,6 +297,8 @@ const TRANSLATION = {
       'Valitse heksoja, muotoja tai merkkejä paljastaaksesi ne tai peittääksesi ne uudelleen. Tutki paljastaa valittujen merkkien ympäristön ikään kuin ne olisivat juuri siirtyneet sinne.',
     locationsDesc:
       'Valitse merkit piilottaaksesi ne sijainneiksi heksojen alle. Valitse heksoja tai merkkejä nimetäksesi heksan.',
+    placesDesc:
+      'Valitse merkkejä tai neuloja piilottaaksesi ne sijainneiksi; valitse heksoja piilotetulle paikalle, jolla on pelinjohtajan tähtäin; valitse talon tai laivan merkki tehdäksesi siitä tutkijan.',
     toolsDesc:
       'Asetukset, sivujen ohitukset, tila, kopioitujen sivujen uudelleenskannaus ja ruudukon kalibrointi.',
     footer: 'Katso täydelliset ohjeet monisteesta "{help}".',
@@ -318,6 +352,15 @@ const TRANSLATION = {
         'Ilmoita löydöt valitsee, näkevätkö ilmoituksen kaikki, vain GM vai ei kukaan. Pingaa löydöt siirtää lisäksi pelaajien näkymän sijaintiin.',
       ],
     },
+    places: {
+      heading: 'Neulat, alueet, piilotetut paikat ja tutkijat',
+      points: [
+        'Merkitse sijainti toimii myös karttaneuloihin. Kun neulan heksa on peitetty, neula näkyy vain pelinjohtajalle; kun heksa paljastuu, neula näytetään taas ja sen otsikko ilmoitetaan.',
+        'Sijaintimerkki, joka peittää useita heksoja, on aluesijainti, kuten kylä tai metsä. Se piilotetaan kaikkien näiden heksojen alle, ja minkä tahansa niistä paljastuminen paljastaa koko alueen.',
+        'Piilotettu paikka nimeää valitut heksat ja piirtää kunkin päälle punaisen tähtäimen pelinjohtajan tasolle, jotta näet, missä piilotetut paikat ovat. Kun paikka löydetään, se ilmoitetaan, ja sen tähtäin muuttuu harmaaksi ja jää pelinjohtajan näkyviin. Piilotettu paikka tyhjällä nimellä poistaa paikat, löydetyt tai ei. Nimitarrojen tavoin tähtäimet näkyvät Jumpgatessa peitettyjen heksojen päällä vain, kun Heksataso on merkkitaso.',
+        'Tutkija antaa valittujen merkkien paljastaa heksoja riippumatta siitä, mitä ne esittävät ja kuka niitä ohjaa, joten talo, vankkurit, laiva tai seurueen merkki voi tutkia hahmomerkin sijaan. Tutkijat voivat olla merkkitasolla tai karttatasolla.',
+      ],
+    },
     settings: {
       heading: 'Asetukset',
       intro:
@@ -360,6 +403,7 @@ const TRANSLATION = {
     languages: {
       heading: 'Kielet',
       body: 'Valitse kieli komennolla !hexploration set language. Käytettävissä olevat kielet:',
+      switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
       colLanguage: 'Kieli',
       colNative: 'Oma nimi',
       colCode: 'Koodi',

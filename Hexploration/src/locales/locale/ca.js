@@ -1,4 +1,11 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**Hexploration {version}** està a punt. Dibuixa formes sobre la zona que vols amagar, selecciona-les i fes clic a Omple. El document "{deck}" té un botó per a cada ordre.',
+  },
+  ready: {
+    body: '**Hexploration {version}** està a punt.',
+    hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
+  },
   titles: {
     ready: 'Hexploration està a punt.',
     settings: "Configuració d'Hexploration",
@@ -32,6 +39,9 @@ const TRANSLATION = {
     mark: 'Marca la ubicació',
     unmark: 'Desmarca',
     name: "Anomena l'hexàgon",
+    place: 'Lloc ocult',
+    explorer: 'Explorador',
+    explorerOff: 'No és explorador',
     settings: 'Configuració',
     pageSettings: 'Configuració de la pàgina',
     status: 'Estat',
@@ -43,9 +53,12 @@ const TRANSLATION = {
     menu: 'Menú',
     clearOverrides: 'Esborra les substitucions',
     confirmReset: 'Sí, elimina tots els hexàgons',
+    hideReady: 'Amaga en carregar',
+    deck: "Tauler d'ordres",
   },
   prompts: {
     name: 'Nom de la ubicació (deixeu en blanc per esborrar)',
+    place: 'Nom del lloc (deixeu-lo buit per eliminar el lloc)',
   },
   values: {
     on: 'Activat',
@@ -141,6 +154,10 @@ const TRANSLATION = {
       label: 'Fer ping als descobriments',
       desc: 'Quan està activat, els jugadors reben un ping a una ubicació amb nom quan es descobreix.',
     },
+    showReadyMessage: {
+      label: 'Mostra el missatge de preparat en carregar',
+      desc: "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
+    },
     hideCoveredTokens: {
       label: 'Amaga les fitxes cobertes',
       desc: "Roll20 dibuixa noms, barres i aures per sobre dels hexàgons. Quan està activat, a les fitxes que són sota un hexàgon cobert se'ls desactiven el nom visible per als jugadors, les barres i les aures, que es tornen a activar quan es descobreixen.",
@@ -153,6 +170,10 @@ const TRANSLATION = {
     hexes: 'Hexàgons',
     named: 'Hexàgons amb nom',
     icons: "Fitxes d'ubicació",
+    areas: "Ubicacions d'àrea",
+    places: 'Llocs ocults',
+    foundPlaces: 'Llocs trobats',
+    explorers: 'Fitxes exploradores',
     glimpsed: 'Hexàgons albirats',
     pending: "Ubicacions pendents d'emplenament",
     calibrated: 'Calibrat',
@@ -174,6 +195,10 @@ const TRANSLATION = {
     marked:
       'Ubicacions amagades en hexàgons existents: {attached}. Pendents del següent farciment que les cobreixi: {pending}.',
     unmarked: 'Fitxes que ja no són ubicacions: {count}.',
+    placed: 'Llocs ocults anomenats "{name}": {count}. Les seves retícules són a la capa del DJ.',
+    placesRemoved: 'Llocs ocults eliminats: {count}.',
+    explorersSet: 'Fitxes exploradores: {count}. Hexàgons revelats: {revealed}.',
+    explorersCleared: 'Fitxes que ja no són exploradores: {count}.',
     settingChanged: "{setting} s'ha establert en {value}.",
     rescanned:
       "Reescaneig completat. Conservats: {kept}. Adoptats: {adopted}. Reubicats: {moved}. Desapareguts i oblidats: {dropped}. Etiquetes tornades a enllaçar: {labels}. Fitxes d'ubicació tornades a enllaçar: {icons}.",
@@ -204,6 +229,7 @@ const TRANSLATION = {
     nothingToConceal: 'Seleccioneu formes dibuixades o fitxes per ocultar.',
     nothingToReveal: 'Seleccioneu hexàgons, formes dibuixades o fitxes per revelar.',
     noTokens: 'Seleccioneu primer una o més fitxes.',
+    noLocations: 'Seleccioneu primer una o més fitxes o xinxetes del mapa.',
     noHexes: 'Seleccioneu primer un o més hexàgons (o fitxes situades en hexàgons).',
     nothingToUndo: 'No hi ha cap emplenament per desfer.',
     unknownCommand: 'Ordre desconeguda: {command}',
@@ -248,6 +274,11 @@ const TRANSLATION = {
     name: 'Anomena els hexàgons seleccionats o els hexàgons que hi ha a sota de les fitxes seleccionades. Deixeu el nom buit per esborrar-lo.',
     mark: 'Converteix les fitxes seleccionades en llocs ocults.',
     unmark: 'Fa que les fitxes seleccionades deixin de ser ubicacions ocultes.',
+    place:
+      'Converteix els hexàgons seleccionats (o els hexàgons sota les fitxes o xinxetes seleccionades) en llocs ocults, marcats amb una retícula a la capa del DJ. Deixeu el nom buit per eliminar-los.',
+    explorer:
+      'Permet que les fitxes seleccionades revelin hexàgons, representin el que representin, per a una casa, un carro, un vaixell o un marcador del grup.',
+    explorerOff: 'Fa que les fitxes seleccionades deixin de ser exploradores.',
     set: 'Canvia un paràmetre o mostra tots els paràmetres.',
     pageSet: 'Substituïu una configuració de revelació només a la pàgina actual.',
     pageClear: 'Elimina les substitucions de la pàgina actual.',
@@ -268,6 +299,8 @@ const TRANSLATION = {
       "Selecciona hexàgons, formes o fitxes per revelar-los o tornar-los a cobrir. Explora revela el voltant de les fitxes seleccionades com si s'haguessin mogut.",
     locationsDesc:
       'Seleccioneu fitxes per amagar-les com a ubicacions sota els hexàgons. Seleccioneu hexàgons o fitxes per posar nom a un hexàgon.',
+    placesDesc:
+      'Seleccioneu fitxes o xinxetes per amagar-les com a ubicacions; seleccioneu hexàgons per a un lloc ocult amb una retícula del DJ; seleccioneu una fitxa de casa o de vaixell per fer-la exploradora.',
     toolsDesc:
       'Configuració, substitucions de pàgines, estat, reescaneig de pàgines copiades i calibratge de la quadrícula.',
     footer: 'Consulteu el fullet "{help}" per obtenir instruccions completes.',
@@ -321,6 +354,15 @@ const TRANSLATION = {
         "Anunciar descobriments tria si veuen l'anunci tothom, només el GM o ningú. Fer ping als descobriments també mou la vista dels jugadors a la ubicació.",
       ],
     },
+    places: {
+      heading: 'Xinxetes, àrees, llocs ocults i exploradors',
+      points: [
+        "Marca la ubicació també funciona amb les xinxetes del mapa. Mentre el seu hexàgon està cobert, la xinxeta només és visible per al DJ; quan es revela l'hexàgon, la xinxeta es torna a mostrar i se n'anuncia el títol.",
+        "Una fitxa d'ubicació que cobreix diversos hexàgons és una ubicació d'àrea, com ara un poble o un bosc. S'amaga sota tots aquests hexàgons, i revelar-ne qualsevol destapa tota l'àrea.",
+        "Lloc ocult anomena els hexàgons seleccionats i dibuixa una retícula vermella sobre cadascun a la capa del DJ, perquè vegis on són els llocs ocults. Quan es troba un lloc, s'anuncia, i la seva retícula es torna grisa i es queda per al DJ. Lloc ocult amb un nom buit elimina els llocs, trobats o no. Com les etiquetes de nom, a Jumpgate les retícules només es veuen sobre hexàgons coberts quan la Capa dels hexàgons és la capa de fitxes.",
+        "Explorador permet que les fitxes seleccionades revelin hexàgons, representin el que representin i les controli qui les controli, de manera que una casa, un carro, un vaixell o un marcador del grup pot explorar en lloc d'una fitxa de personatge. Els exploradors poden ser a la capa de fitxes o a la capa del mapa.",
+      ],
+    },
     settings: {
       heading: 'Configuració',
       intro:
@@ -363,6 +405,7 @@ const TRANSLATION = {
     languages: {
       heading: 'Idiomes',
       body: 'Trieu un idioma amb !hexploration set language. Idiomes disponibles:',
+      switch: 'Fes clic en un codi per canviar a aquella llengua.',
       colLanguage: 'Llengua',
       colNative: 'Nom original',
       colCode: 'Codi',

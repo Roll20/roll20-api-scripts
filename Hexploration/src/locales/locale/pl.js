@@ -1,4 +1,11 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**Hexploration {version}** jest gotowy. Narysuj kształty nad obszarem do ukrycia, zaznacz je i kliknij Wypełnij. Notatka „{deck}” ma przycisk dla każdego polecenia.',
+  },
+  ready: {
+    body: '**Hexploration {version}** jest gotowy.',
+    hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
+  },
   titles: {
     ready: 'Hexploration jest gotowy.',
     settings: 'Ustawienia Hexploration',
@@ -32,6 +39,9 @@ const TRANSLATION = {
     mark: 'Oznacz lokalizację',
     unmark: 'Usuń oznaczenie',
     name: 'Nazwij heks',
+    place: 'Ukryte miejsce',
+    explorer: 'Odkrywca',
+    explorerOff: 'Nie odkrywca',
     settings: 'Ustawienia',
     pageSettings: 'Ustawienia strony',
     status: 'Status',
@@ -43,9 +53,12 @@ const TRANSLATION = {
     menu: 'Menu',
     clearOverrides: 'Usuń nadpisania',
     confirmReset: 'Tak, usuń wszystkie heksy',
+    hideReady: 'Ukryj przy wczytaniu',
+    deck: 'Panel poleceń',
   },
   prompts: {
     name: 'Nazwa lokalizacji (pozostaw puste, aby wyczyścić)',
+    place: 'Nazwa miejsca (pozostaw pustą, aby usunąć miejsce)',
   },
   values: {
     on: 'Włączone',
@@ -141,6 +154,10 @@ const TRANSLATION = {
       label: 'Pinguj odkrycia',
       desc: 'Gdy ta opcja jest włączona, gracze są wysyłani sygnałem ping do nazwanej lokalizacji po jej wykryciu.',
     },
+    showReadyMessage: {
+      label: 'Pokazuj komunikat gotowości przy wczytaniu',
+      desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
+    },
     hideCoveredTokens: {
       label: 'Ukrywaj zakryte żetony',
       desc: 'Roll20 rysuje nazwy, słupki i aury nad heksami. Kiedy jest włączone, żetony pod zakrytym heksem mają widoczną dla gracza nazwę, paski i aury wyłączone i włączane ponownie, gdy zostaną odkryte.',
@@ -153,6 +170,10 @@ const TRANSLATION = {
     hexes: 'Heksy',
     named: 'Nazwane heksy',
     icons: 'Żetony lokalizacji',
+    areas: 'Lokalizacje obszarowe',
+    places: 'Ukryte miejsca',
+    foundPlaces: 'Znalezione miejsca',
+    explorers: 'Żetony odkrywców',
     glimpsed: 'Heksy w przebłysku',
     pending: 'Lokalizacje czekające na wypełnienie',
     calibrated: 'Skalibrowano',
@@ -174,6 +195,10 @@ const TRANSLATION = {
     marked:
       'Lokalizacje ukryte na istniejących heksach: {attached}. Czekam na następne wypełnienie, które je obejmuje: {pending}.',
     unmarked: 'Tokeny, które nie są już lokalizacjami: {count}.',
+    placed: 'Ukryte miejsca o nazwie „{name}”: {count}. Ich celowniki są na warstwie MG.',
+    placesRemoved: 'Usunięte ukryte miejsca: {count}.',
+    explorersSet: 'Żetony odkrywców: {count}. Odkryte heksy: {revealed}.',
+    explorersCleared: 'Żetony, które nie są już odkrywcami: {count}.',
     settingChanged: '{setting} ustawiony na {value}.',
     rescanned:
       'Ponowne skanowanie zakończone. Zachowane: {kept}. Przyjęto: {adopted}. Przeniesione: {moved}. Zaginione i zapomniane: {dropped}. Etykiety ponownie połączone: {labels}. Połączono ponownie tokeny lokalizacji: {icons}.',
@@ -204,6 +229,7 @@ const TRANSLATION = {
     nothingToConceal: 'Wybierz narysowane kształty lub żetony do ukrycia.',
     nothingToReveal: 'Wybierz heksy, narysowane kształty lub żetony do odsłonięcia.',
     noTokens: 'Najpierw wybierz jeden lub więcej tokenów.',
+    noLocations: 'Najpierw wybierz jeden lub więcej żetonów lub pinezek na mapie.',
     noHexes: 'Najpierw wybierz jeden lub więcej heksów (lub żetonów stojących na heksach).',
     nothingToUndo: 'Nie ma wypełnienia, które można cofnąć.',
     unknownCommand: 'Nieznane polecenie: {command}',
@@ -244,6 +270,11 @@ const TRANSLATION = {
     name: 'Nazwij wybrane heksy lub heksy pod wybranymi żetonami. Pozostaw nazwę pustą, aby ją wyczyścić.',
     mark: 'Zamień wybrane żetony w ukryte lokalizacje.',
     unmark: 'Spraw, by zaznaczone żetony przestały być ukrytymi lokalizacjami.',
+    place:
+      'Zamień wybrane heksy (lub heksy pod wybranymi żetonami lub pinezkami) w ukryte miejsca oznaczone celownikiem na warstwie MG. Pozostaw nazwę pustą, aby je usunąć.',
+    explorer:
+      'Pozwól wybranym żetonom odkrywać heksy, cokolwiek przedstawiają: dom, wóz, statek lub znacznik drużyny.',
+    explorerOff: 'Wybrane żetony przestają być odkrywcami.',
     set: 'Zmień ustawienie lub pokaż wszystkie ustawienia.',
     pageSet: 'Zastąp ustawienie odkrywania tylko na bieżącej stronie.',
     pageClear: 'Usuń zastąpienia bieżącej strony.',
@@ -263,6 +294,8 @@ const TRANSLATION = {
       'Zaznacz heksy, kształty lub żetony, aby je odkryć lub ponownie zakryć. „Eksploruj” odkrywa okolicę zaznaczonych żetonów, jakby właśnie się przesunęły.',
     locationsDesc:
       'Wybierz żetony, aby ukryć je jako lokalizacje pod heksami. Wybierz heksy lub żetony, aby nazwać heks.',
+    placesDesc:
+      'Wybierz żetony lub pinezki, aby ukryć je jako lokalizacje; wybierz heksy, aby utworzyć ukryte miejsce z celownikiem MG; wybierz żeton domu lub statku, aby uczynić go odkrywcą.',
     toolsDesc:
       'Ustawienia, nadpisania stron, status, ponowne skanowanie skopiowanych stron i kalibracja siatki.',
     footer: 'Pełne instrukcje znajdziesz w ulotce „{help}”.',
@@ -316,6 +349,15 @@ const TRANSLATION = {
         '„Ogłaszaj odkrycia” określa, czy ogłoszenie widzą wszyscy, tylko MG, czy nikt. „Pinguj odkrycia” dodatkowo przenosi widok graczy na lokalizację.',
       ],
     },
+    places: {
+      heading: 'Pinezki, obszary, ukryte miejsca i odkrywcy',
+      points: [
+        'Oznacz lokalizację działa też na pinezkach na mapie. Dopóki jej heks jest zakryty, pinezkę widzi tylko MG; gdy heks zostanie odkryty, pinezka znów się pojawia, a jej tytuł zostaje ogłoszony.',
+        'Żeton lokalizacji, który zakrywa kilka heksów, to lokalizacja obszarowa, na przykład wioska lub las. Jest ukryty pod wszystkimi tymi heksami, a odkrycie któregokolwiek z nich odsłania cały obszar.',
+        'Ukryte miejsce nadaje nazwę wybranym heksom i rysuje nad każdym czerwony celownik na warstwie MG, żebyś widział, gdzie są ukryte miejsca. Gdy miejsce zostanie znalezione, jest ogłaszane, a jego celownik szarzeje i zostaje dla MG. Ukryte miejsce z pustą nazwą usuwa miejsca, znalezione lub nie. Tak jak etykiety nazw, w Jumpgate celowniki są widoczne nad zakrytymi heksami tylko wtedy, gdy Warstwa heksów jest ustawiona na warstwę żetonów.',
+        'Odkrywca pozwala wybranym żetonom odkrywać heksy bez względu na to, co przedstawiają i kto nimi steruje, więc dom, wóz, statek lub znacznik drużyny może eksplorować zamiast żetonu postaci. Odkrywcy mogą być na warstwie żetonów lub na warstwie mapy.',
+      ],
+    },
     settings: {
       heading: 'Ustawienia',
       intro:
@@ -358,6 +400,7 @@ const TRANSLATION = {
     languages: {
       heading: 'Języki',
       body: 'Wybierz język poleceniem !hexploration set language. Dostępne języki:',
+      switch: 'Kliknij kod, aby przełączyć na ten język.',
       colLanguage: 'Język',
       colNative: 'Nazwa rodzima',
       colCode: 'Kod',

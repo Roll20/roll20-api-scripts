@@ -1,4 +1,11 @@
 const TRANSLATION = {
+  welcome: {
+    body: '**Hexploration {version}** är redo. Rita former över området som ska döljas, markera dem och klicka på Fyll. Utdelningen "{deck}" har en knapp för varje kommando.',
+  },
+  ready: {
+    body: '**Hexploration {version}** är redo.',
+    hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+  },
   titles: {
     ready: 'Hexploration är redo.',
     settings: 'Hexploration-inställningar',
@@ -32,6 +39,9 @@ const TRANSLATION = {
     mark: 'Markera plats',
     unmark: 'Avmarkera',
     name: 'Namnge hex',
+    place: 'Dold plats',
+    explorer: 'Upptäckare',
+    explorerOff: 'Inte upptäckare',
     settings: 'Inställningar',
     pageSettings: 'Sidinställningar',
     status: 'Status',
@@ -43,9 +53,12 @@ const TRANSLATION = {
     menu: 'Meny',
     clearOverrides: 'Rensa åsidosättningar',
     confirmReset: 'Ja, ta bort alla hexar',
+    hideReady: 'Dölj vid laddning',
+    deck: 'Kommandopanel',
   },
   prompts: {
     name: 'Platsnamn (låt vara tomt för att rensa)',
+    place: 'Platsens namn (lämna tomt för att ta bort platsen)',
   },
   values: {
     on: 'På',
@@ -141,6 +154,10 @@ const TRANSLATION = {
       label: 'Pinga upptäckter',
       desc: 'När den är på pingas spelare till en namngiven plats när den upptäcks.',
     },
+    showReadyMessage: {
+      label: 'Visa klar-meddelandet vid laddning',
+      desc: 'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
+    },
     hideCoveredTokens: {
       label: 'Dölj täckta tokens',
       desc: 'Roll20 ritar namn, staplar och auror ovanför hexarna. När den är på stängs det namn, de staplar och de auror som spelarna kan se av för tokens under en täckt hex, och slås på igen när de avtäcks.',
@@ -153,6 +170,10 @@ const TRANSLATION = {
     hexes: 'Hexar',
     named: 'Namngivna hexar',
     icons: 'Platstokens',
+    areas: 'Områdesplatser',
+    places: 'Dolda platser',
+    foundPlaces: 'Hittade platser',
+    explorers: 'Upptäckartokens',
     glimpsed: 'Genomskinliga hexar',
     pending: 'Platser som väntar på fyllning',
     calibrated: 'Kalibrerad',
@@ -174,6 +195,10 @@ const TRANSLATION = {
     marked:
       'Platser dolda i befintliga hexar: {attached}. Väntar på nästa fyllning som täcker dem: {pending}.',
     unmarked: 'Tokens som inte längre är platser: {count}.',
+    placed: 'Dolda platser med namnet "{name}": {count}. Deras sikten ligger på SL-lagret.',
+    placesRemoved: 'Dolda platser borttagna: {count}.',
+    explorersSet: 'Upptäckartokens: {count}. Avslöjade hexar: {revealed}.',
+    explorersCleared: 'Tokens som inte längre är upptäckare: {count}.',
     settingChanged: '{setting} inställd på {value}.',
     rescanned:
       'Omsökningen är klar. Behållna: {kept}. Övertagna: {adopted}. Omplacerade: {moved}. Saknade och glömda: {dropped}. Etiketter återlänkade: {labels}. Platstokens återlänkade: {icons}.',
@@ -203,6 +228,7 @@ const TRANSLATION = {
     nothingToConceal: 'Välj ritade former eller tokens att dölja.',
     nothingToReveal: 'Välj hexar, ritade former eller tokens att avslöja.',
     noTokens: 'Välj först en eller flera tokens.',
+    noLocations: 'Välj först en eller flera tokens eller kartnålar.',
     noHexes: 'Välj en eller flera hexar (eller tokens som står på hexar) först.',
     nothingToUndo: 'Det finns ingen fyllning att ångra.',
     unknownCommand: 'Okänt kommando: {command}',
@@ -243,6 +269,11 @@ const TRANSLATION = {
     name: 'Namnge de valda hexarna, eller hexarna under de valda tokens. Lämna namnet tomt för att rensa det.',
     mark: 'Förvandla de valda tokens till dolda platser.',
     unmark: 'Stoppa de valda tokens från att vara dolda platser.',
+    place:
+      'Gör de valda hexarna (eller hexarna under de valda tokens eller nålarna) till dolda platser, markerade med ett sikte på SL-lagret. Lämna namnet tomt för att ta bort dem.',
+    explorer:
+      'Låt de valda tokens avslöja hexar, vad de än föreställer: ett hus, en vagn, ett skepp eller en gruppmarkör.',
+    explorerOff: 'De valda tokens slutar vara upptäckare.',
     set: 'Ändra en inställning eller visa alla inställningar.',
     pageSet: 'Åsidosätt en avslöjningsinställning endast på den aktuella sidan.',
     pageClear: 'Ta bort den aktuella sidans åsidosättningar.',
@@ -262,6 +293,8 @@ const TRANSLATION = {
       'Välj hexar, former eller tokens för att avslöja dem eller täcka dem igen. Utforska avslöjar runt valda tokens som om de hade flyttats dit.',
     locationsDesc:
       'Välj tokens för att dölja dem som platser under hexar. Välj hexar eller tokens för att namnge en hex.',
+    placesDesc:
+      'Välj tokens eller nålar för att dölja dem som platser; välj hexar för en dold plats med ett SL-sikte; välj en hus- eller skeppstoken för att göra den till upptäckare.',
     toolsDesc:
       'Inställningar, sidöverstyrningar, status, skanna om kopierade sidor och kalibrering av rutnätet.',
     footer: 'Se "{help}"-handouten för fullständiga instruktioner.',
@@ -315,6 +348,15 @@ const TRANSLATION = {
         'Tillkännage upptäckter väljer om alla, bara GM eller ingen ser tillkännagivandet. Pinga upptäckter flyttar också spelarnas vy till platsen.',
       ],
     },
+    places: {
+      heading: 'Nålar, områden, dolda platser och upptäckare',
+      points: [
+        'Markera plats fungerar även på kartnålar. Medan dess hex är täckt syns nålen bara för SL; när hexen avslöjas visas nålen igen och dess titel meddelas.',
+        'En platstoken som täcker flera hexar är en områdesplats, till exempel en by eller en skog. Den döljs under alla de hexarna, och om någon av dem avslöjas blottas hela området.',
+        'Dold plats namnger de valda hexarna och ritar ett rött sikte över var och en på SL-lagret, så att du ser var de dolda platserna är. När en plats hittas meddelas den, och dess sikte blir grått och står kvar för SL. Dold plats med ett tomt namn tar bort platserna, hittade eller inte. Precis som namnetiketter syns sikten i Jumpgate över täckta hexar bara när Lager för hexar är satt till tokenlagret.',
+        'Upptäckare låter de valda tokens avslöja hexar, vad de än föreställer och vem som än styr dem, så att ett hus, en vagn, ett skepp eller en gruppmarkör kan utforska i stället för en rollpersonstoken. Upptäckare kan ligga på tokenlagret eller kartlagret.',
+      ],
+    },
     settings: {
       heading: 'Inställningar',
       intro:
@@ -357,6 +399,7 @@ const TRANSLATION = {
     languages: {
       heading: 'Språk',
       body: 'Välj ett språk med !hexploration set language. Tillgängliga språk:',
+      switch: 'Klicka på en kod för att byta till det språket.',
       colLanguage: 'Språk',
       colNative: 'Eget namn',
       colCode: 'Kod',
