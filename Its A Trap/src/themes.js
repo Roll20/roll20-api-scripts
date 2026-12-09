@@ -123,7 +123,7 @@ export class TrapTheme {
    * @returns {object} HtmlBuilder table.
    */
   static htmlTable(content, borderColor, effect) {
-    const type = (effect && effect.type) || 'trap';
+    const type = effect?.type || 'trap';
     const table = new HtmlBuilder('table.trapTable', '', {
       style: { 'border-color': borderColor },
     });
@@ -304,6 +304,88 @@ export function htmlClassicD20Activation(r, versus) {
 }
 
 /**
+ * Shows a d20 trap's damage: the roll made in the sandbox, or an inline roll.
+ *
+ * @param {object} r Effect results.
+ * @param {boolean} half Half damage.
+ * @returns {(object|string)} HtmlBuilder span or inline roll text.
+ */
+function d20DamageHtml(r, half) {
+  const expr = half ? `floor((${r.damage})/2)` : r.damage;
+  if (r.damageRoll) {
+    return D20TrapTheme.htmlRollResult(r.damageRoll, expr);
+  }
+  return `[[${expr}]]`;
+}
+
+/**
+ * Adds the d20 theme's save row, or whispers it to the GM when hidden.
+ *
+ * @param {object} content HtmlBuilder.
+ * @param {object} r Effect results.
+ */
+function appendD20SaveRow(content, r) {
+  if (!r.saveDC) {
+    throw new Error("You forgot to set the trap's save DC!");
+  }
+  const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.saveBonus}`);
+  const saveMsg = new HtmlBuilder(r.hideSave ? '.paddedRow gmRow' : '.paddedRow');
+  saveMsg.append('span.bold', `${r.save.toUpperCase()} save:`);
+  saveMsg.append('span', rollResult);
+  saveMsg.append('span', ` vs DC ${r.saveDC}`);
+  if (r.hideSave) {
+    whisperGM(saveMsg.toString(TrapTheme.css));
+  } else {
+    content.append(saveMsg);
+  }
+}
+
+/**
+ * Adds a d20 theme's hit or miss row.
+ *
+ * @param {object} content HtmlBuilder.
+ * @param {object} r Effect results.
+ * @param {string} fallsPrey Text for a hit without damage.
+ */
+function appendD20HitOrMiss(content, r, fallsPrey) {
+  if (r.trapHit) {
+    const hit = content.append('.paddedRow');
+    hit.append('span.hit', 'HIT! ');
+    if (r.damage) {
+      hit.append('span', 'Damage: ').append('span', d20DamageHtml(r, false));
+    } else {
+      hit.append('span', fallsPrey);
+    }
+  } else {
+    const miss = content.append('.paddedRow');
+    miss.append('span.miss', 'MISS! ');
+    if (r.damage && r.missHalf) {
+      miss.append('span', 'Half damage: ').append('span', d20DamageHtml(r, true));
+    }
+  }
+}
+
+/**
+ * Adds the d20 theme's result row, when the trap attacked or asked for a save.
+ *
+ * @param {object} content HtmlBuilder.
+ * @param {object} r Effect results.
+ */
+function appendD20Outcome(content, r) {
+  if (r.trapHit !== 'AC unknown') {
+    appendD20HitOrMiss(content, r, `You fall prey to the ${r.type || 'trap'}'s effects!`);
+    return;
+  }
+  content.append(
+    '.paddedRow',
+    'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.'
+  );
+  if (r.damage) {
+    content.append('.paddedRow', `Damage: [[${r.damage}]]`);
+  }
+}
+
+/**
  * Rolls the damage a d20 trap deals: full on a hit, half on a miss when the
  * trap says so.
  *
@@ -363,12 +445,14 @@ export class D20TrapTheme extends TrapTheme {
 
   /** Rolls the trap's attack. */
   _doTrapAttack(character, r) {
-    return Promise.all([this.getAC(character), roll(`1d20 + ${r.attack}`)]).then(([ac, atk]) => {
-      r.ac = ac || 10;
-      r.roll = atk;
-      r.trapHit = atk.total >= r.ac;
-      return r;
-    });
+    return Promise.all([Promise.resolve(this.getAC(character)), roll(`1d20 + ${r.attack}`)]).then(
+      ([ac, atk]) => {
+        r.ac = ac || 10;
+        r.roll = atk;
+        r.trapHit = atk.total >= r.ac;
+        return r;
+      }
+    );
   }
 
   /** Rolls the target's saving throw. */
@@ -483,19 +567,8 @@ export class D20TrapTheme extends TrapTheme {
   static htmlTrapActivation(r) {
     const content = new HtmlBuilder('div');
     content.append('.paddedRow trapMessage', r.message);
-    const damageHtml = (half) =>
-      r.damageRoll
-        ? D20TrapTheme.htmlRollResult(r.damageRoll, half ? `floor((${r.damage})/2)` : r.damage)
-        : half
-          ? `[[floor((${r.damage})/2)]]`
-          : `[[${r.damage}]]`;
-
     if (r.character) {
-      const row = content.append('.paddedRow');
-      row.append('span.bold', 'Target:');
-      row.append('span', r.character.get('name'));
-      let hasHitResult = false;
-
+      appendTargetRow(content, r);
       if (r.attack) {
         const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.attack}`);
         content
@@ -503,50 +576,12 @@ export class D20TrapTheme extends TrapTheme {
           .append('span.bold', 'Attack roll:')
           .append('span', rollResult)
           .append('span', ` vs AC ${r.ac}`);
-        hasHitResult = true;
       }
-
       if (r.save) {
-        if (!r.saveDC) {
-          throw new Error("You forgot to set the trap's save DC!");
-        }
-        const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.saveBonus}`);
-        const saveMsg = new HtmlBuilder(r.hideSave ? '.paddedRow gmRow' : '.paddedRow');
-        saveMsg.append('span.bold', `${r.save.toUpperCase()} save:`);
-        saveMsg.append('span', rollResult);
-        saveMsg.append('span', ` vs DC ${r.saveDC}`);
-        if (r.hideSave) {
-          whisperGM(saveMsg.toString(TrapTheme.css));
-        } else {
-          content.append(saveMsg);
-        }
-        hasHitResult = true;
+        appendD20SaveRow(content, r);
       }
-
-      if (hasHitResult) {
-        if (r.trapHit === 'AC unknown') {
-          content.append(
-            '.paddedRow',
-            'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.'
-          );
-          if (r.damage) {
-            content.append('.paddedRow', `Damage: [[${r.damage}]]`);
-          }
-        } else if (r.trapHit) {
-          const hit = content.append('.paddedRow');
-          hit.append('span.hit', 'HIT! ');
-          if (r.damage) {
-            hit.append('span', 'Damage: ').append('span', damageHtml(false));
-          } else {
-            hit.append('span', `You fall prey to the ${r.type || 'trap'}'s effects!`);
-          }
-        } else {
-          const miss = content.append('.paddedRow');
-          miss.append('span.miss', 'MISS! ');
-          if (r.damage && r.missHalf) {
-            miss.append('span', 'Half damage: ').append('span', damageHtml(true));
-          }
-        }
+      if (r.attack || r.save) {
+        appendD20Outcome(content, r);
       }
     }
     return TrapTheme.htmlTable(content, '#a22', r);
@@ -607,7 +642,7 @@ export class D20TrapTheme4E extends D20TrapTheme {
         results.character = character;
         if (character && results.defense && results.attack) {
           return Promise.all([
-            this.getDefense(character, results.defense),
+            Promise.resolve(this.getDefense(character, results.defense)),
             roll(`1d20 + ${results.attack}`),
           ]).then(([defenseValue, attackRoll]) => {
             results.defenseValue = defenseValue || 0;
@@ -685,12 +720,6 @@ export class D20TrapTheme4E extends D20TrapTheme {
   static htmlTrapActivation(r) {
     const content = new HtmlBuilder('div');
     content.append('.paddedRow trapMessage', r.message);
-    const damageHtml = (half) =>
-      r.damageRoll
-        ? D20TrapTheme.htmlRollResult(r.damageRoll, half ? `floor((${r.damage})/2)` : r.damage)
-        : half
-          ? `[[floor((${r.damage})/2)]]`
-          : `[[${r.damage}]]`;
     if (r.character) {
       if (typeof r.attack === 'number' && r.roll) {
         const rollHtml = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.attack}`);
@@ -698,21 +727,11 @@ export class D20TrapTheme4E extends D20TrapTheme {
         row.append('span.bold', 'Attack roll: ');
         row.append('span', `${rollHtml} vs ${r.defense} ${r.defenseValue}`);
       }
-      if (r.trapHit) {
-        const row = content.append('.paddedRow');
-        row.append('span.hit', 'HIT! ');
-        if (r.damage) {
-          row.append('span', 'Damage: ').append('span', damageHtml(false));
-        } else {
-          row.append('span', `${r.character.get('name')} falls prey to the trap's effects!`);
-        }
-      } else {
-        const row = content.append('.paddedRow');
-        row.append('span.miss', 'MISS! ');
-        if (r.damage && r.missHalf) {
-          row.append('span', 'Half damage: ').append('span', damageHtml(true));
-        }
-      }
+      appendD20HitOrMiss(
+        content,
+        r,
+        `${r.character.get('name')} falls prey to the trap's effects!`
+      );
     }
     return TrapTheme.htmlTable(content, '#a22', r);
   }
