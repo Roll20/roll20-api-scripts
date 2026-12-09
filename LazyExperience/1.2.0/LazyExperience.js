@@ -5,7 +5,7 @@
  * Name: LazyExperience
  * Script: LazyExperience.js
  * Version: 1.2.0
- * Built: 2026-12-09T06:00:55.377Z
+ * Built: 2026-12-09T06:05:21.562Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const LazyExperienceMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T06:00:55.377Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T06:05:21.562Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -456,6 +456,7 @@ const LazyExperienceMod = (() => {
 
   // How a button sits in a line of text, and how it fills a cell of a button grid.
   const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+  const BUTTON_GRID_LAYOUT = 'display:block;margin:0;text-align:center';
 
   const BUTTON_STYLE = [
     `background:${COLOR_BUTTON_BG}`,
@@ -491,6 +492,9 @@ const LazyExperienceMod = (() => {
     'letter-spacing:0.05em',
     'margin:8px 0 3px 0',
   ].join(';');
+
+  // A name inside a section, such as a character.
+  const ITEM_TITLE_STYLE = 'font-weight:bold;margin:6px 0 1px 0';
 
   // Small print under an item or at the foot of a card.
   const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
@@ -630,10 +634,11 @@ const LazyExperienceMod = (() => {
    *
    * @param {string} label Button label.
    * @param {string} command Chat command the button runs.
+   * @param {string} [prefixHtml=''] Trusted HTML shown before the label, such as a flag.
    * @returns {string} HTML anchor.
    */
-  function buildButton(label, command) {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
+  function buildButton(label, command, prefixHtml = '') {
+    return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
   }
 
   /**
@@ -646,6 +651,60 @@ const LazyExperienceMod = (() => {
    */
   function buildSecondaryButton(label, command, prefixHtml = '') {
     return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
+  }
+
+  /**
+   * Builds one row of a button grid.
+   *
+   * @param {string[]} row Buttons in the row.
+   * @param {number} columns Buttons per row.
+   * @returns {string} HTML table row.
+   */
+  function buildGridRow(row, columns) {
+    const single = row.length === 1 && columns > 1;
+    const span = single ? ` colspan="${columns}"` : '';
+    const width = single ? 100 : Math.floor(100 / columns);
+    const cells = row.map(
+      (button) =>
+        `<td${span} style="width:${width}%;padding:2px">${button.replace(BUTTON_INLINE_LAYOUT, BUTTON_GRID_LAYOUT)}</td>`
+    );
+    return `<tr>${cells.join('')}</tr>`;
+  }
+
+  /**
+   * Lays buttons out in equal columns, each button filling its cell, so a set of
+   * buttons lines up instead of wrapping wherever the labels happen to end. A
+   * button left over on the last row takes the whole row.
+   *
+   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      rows.push(buildGridRow(list.slice(i, i + columns), columns));
+    }
+    return `<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds the name of one item in a section, such as a character, with small
+   * print after it.
+   *
+   * @param {string} text Name (escaped for chat).
+   * @param {string} [afterText=''] Small print after the name (escaped for chat).
+   * @returns {string} HTML string.
+   */
+  function buildItemTitle(text, afterText = '') {
+    const after = afterText
+      ? ` <span style="font-weight:normal;font-size:0.85em;color:${COLOR_MUTED}">${escapeForChat(afterText)}</span>`
+      : '';
+    return `<div style="${ITEM_TITLE_STYLE}">${escapeForChat(text)}${after}</div>`;
   }
 
   /**
@@ -14933,6 +14992,118 @@ const LazyExperienceMod = (() => {
   }
 
   /**
+   * Builds a Roll20 query, such as ?{XP} or ?{Payout|End,end|Instant,instant}.
+   *
+   * @param {string} title Question.
+   * @param {string} [options=''] Options or a default, already joined with |.
+   * @returns {string} Query text.
+   */
+  function rollQuery(title, options = '') {
+    return options ? `?{${title}|${options}}` : `?{${title}}`;
+  }
+
+  /**
+   * Makes text safe as a Roll20 query option label: commas, pipes and braces would
+   * split or end the query.
+   *
+   * @param {string} text Label.
+   * @returns {string} Safe label.
+   */
+  function queryLabel(text) {
+    return String(text).replace(/[,|}]/g, ' ');
+  }
+
+  /**
+   * Formats a number of shares: whole numbers with separators, others to two
+   * decimals (half shares are common, so 3.5 is not rounded to 4).
+   *
+   * @param {number} shares Shares.
+   * @returns {string} Text.
+   */
+  function formatShares(shares) {
+    return Number.isInteger(shares) ? formatNumber(shares) : String(Math.round(shares * 100) / 100);
+  }
+
+  /**
+   * Builds the session rows at the top of the main menu.
+   *
+   * @param {Function} tr Translate shortcut.
+   * @param {object} split The split from previewPayout.
+   * @returns {string[]} HTML parts.
+   */
+  function sessionRows(tr, split) {
+    const session = getSession();
+    const config = getConfig();
+    const carried = session.carried ? ` (+${formatNumber(session.carried)})` : '';
+    return [
+      buildRow(tr('menu.session'), `<strong>${session.number}</strong>`),
+      buildRow(tr('menu.pool'), `<strong>${formatNumber(session.pool)}</strong>${carried}`),
+      buildRow(tr('menu.payout'), escapeForChat(tr(`options.payout.${config.payout}`))),
+      buildRow(tr('menu.shares'), formatShares(split.shares)),
+      buildRow(tr('menu.perShare'), formatNumber(split.perShare)),
+    ];
+  }
+
+  /**
+   * Builds one party member's row on the main menu: XP so far and quick buttons.
+   *
+   * @param {Function} tr Translate shortcut.
+   * @param {object} row A row from previewPayout.
+   * @returns {string} HTML.
+   */
+  function memberRow(tr, row) {
+    const config = getConfig();
+    const rec = getCharacterRecord(row.id);
+    const xp = config.payout === 'end' ? row.total : getSession().paid[row.id] || 0;
+    const detail = [
+      formatNumber(xp),
+      rec.absent ? tr('menu.absentTag') : '',
+      row.bonus ? tr('menu.bonusTag', { xp: formatNumber(row.bonus) }) : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    const ids = `--ids ${row.id} --menu`;
+    const bonus = buildSecondaryButton(
+      '+',
+      `${COMMAND} bonus ${rollQuery(tr('prompts.xp'))} ${ids}`
+    );
+    const toggle = rec.absent
+      ? buildSecondaryButton(tr('buttons.present'), `${COMMAND} present ${ids}`)
+      : buildSecondaryButton(tr('buttons.absent'), `${COMMAND} absent ${ids}`);
+    return buildRow(row.name, `${escapeForChat(detail)} ${bonus}${toggle}`);
+  }
+
+  /**
+   * Builds the main menu's buttons.
+   *
+   * @param {Function} tr Translate shortcut.
+   * @returns {string[]} HTML parts.
+   */
+  function mainButtons(tr) {
+    const xp = rollQuery(tr('prompts.xp'));
+    const reason = rollQuery(tr('prompts.reason'), ' ');
+    const yesNo = `${tr('options.yesNo.yes')},yes|${tr('options.yesNo.no')},no`;
+    return [
+      buildButtonGrid([
+        buildButton(tr('buttons.addXp'), `${COMMAND} add ${xp} ${reason} --menu`),
+        buildButton(tr('buttons.killSelected'), `${COMMAND} kill --menu`),
+        buildButton(tr('buttons.bonusSelected'), `${COMMAND} bonus ${xp} --menu`),
+        buildSecondaryButton(tr('buttons.undo'), `${COMMAND} undo --menu`),
+        buildButton(
+          tr('buttons.endSession'),
+          `${COMMAND} end ${rollQuery(tr('prompts.confirmEnd'), yesNo)}`
+        ),
+      ]),
+      buildButtonGrid([
+        buildSecondaryButton(tr('buttons.roster'), `${COMMAND} roster`),
+        buildSecondaryButton(tr('buttons.settings'), `${COMMAND} settings`),
+        buildSecondaryButton(tr('buttons.status'), `${COMMAND} status`),
+        buildSecondaryButton(tr('buttons.help'), `${COMMAND} help`),
+      ]),
+    ];
+  }
+
+  /**
    * Shows the main menu to the GM.
    *
    * @param {string|null} playerId GM to whisper.
@@ -14940,60 +15111,72 @@ const LazyExperienceMod = (() => {
    */
   function showMainMenu(playerId) {
     const { tr } = helpers();
-    const config = getConfig();
-    const session = getSession();
-    const lines = [];
-    lines.push(buildRow(tr('menu.session'), `<strong>${session.number}</strong>`));
     const { split, rows } = previewPayout();
-    lines.push(
-      buildRow(
-        tr('menu.pool'),
-        `<strong>${formatNumber(session.pool)}</strong>${session.carried ? ` (+${formatNumber(session.carried)})` : ''}`
-      ),
-      buildRow(tr('menu.payout'), escapeForChat(tr(`options.payout.${config.payout}`))),
-      // Half shares are common, so shares keep up to two decimals (3.5, not 4).
-      buildRow(
-        tr('menu.shares'),
-        Number.isInteger(split.shares)
-          ? formatNumber(split.shares)
-          : String(Math.round(split.shares * 100) / 100)
-      ),
-      buildRow(tr('menu.perShare'), formatNumber(split.perShare))
-    );
-    lines.push(
-      buildSectionLabel(tr('menu.party', { source: tr(`options.roster.${rosterSource()}`) }))
-    );
-    if (rows.length === 0) {
-      lines.push(buildNote(escapeForChat(tr('menu.noParty'))));
-    }
+    const source = tr(`options.roster.${rosterSource()}`);
+    const party = rows.length === 0 ? [buildNote(escapeForChat(tr('menu.noParty')))] : [];
     for (const row of rows) {
-      const rec = getCharacterRecord(row.id);
-      const toggle = rec.absent
-        ? buildSecondaryButton(tr('buttons.present'), `${COMMAND} present --ids ${row.id} --menu`)
-        : buildSecondaryButton(tr('buttons.absent'), `${COMMAND} absent --ids ${row.id} --menu`);
-      const detail = [
-        config.payout === 'end' ? formatNumber(row.total) : formatNumber(session.paid[row.id] || 0),
-        rec.absent ? tr('menu.absentTag') : '',
-        row.bonus ? tr('menu.bonusTag', { xp: formatNumber(row.bonus) }) : '',
-      ]
-        .filter(Boolean)
-        .join(' ');
-      lines.push(
-        buildRow(
-          row.name,
-          `${escapeForChat(detail)} ${buildSecondaryButton('+', `${COMMAND} bonus ?{${tr('prompts.xp')}} --ids ${row.id} --menu`)}${toggle}`
-        )
-      );
+      party.push(memberRow(tr, row));
     }
-    lines.push(buildDivider());
-    lines.push(
-      `<div>${buildButton(tr('buttons.addXp'), `${COMMAND} add ?{${tr('prompts.xp')}} ?{${tr('prompts.reason')}| } --menu`)}${buildButton(tr('buttons.killSelected'), `${COMMAND} kill --menu`)}${buildButton(tr('buttons.bonusSelected'), `${COMMAND} bonus ?{${tr('prompts.xp')}} --menu`)}</div>`,
-      `<div>${buildButton(tr('buttons.endSession'), `${COMMAND} end ?{${tr('prompts.confirmEnd')}|${tr('options.yesNo.yes')},yes|${tr('options.yesNo.no')},no}`)}${buildSecondaryButton(tr('buttons.undo'), `${COMMAND} undo --menu`)}</div>`
-    );
-    lines.push(
-      `<div>${buildSecondaryButton(tr('buttons.roster'), `${COMMAND} roster`)}${buildSecondaryButton(tr('buttons.settings'), `${COMMAND} settings`)}${buildSecondaryButton(tr('buttons.status'), `${COMMAND} status`)}${buildSecondaryButton(tr('buttons.help'), `${COMMAND} help`)}</div>`
-    );
-    whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, lines);
+    whisper(playerId, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, [
+      ...sessionRows(tr, split),
+      buildSectionLabel(tr('menu.party', { source })),
+      ...party,
+      buildDivider(),
+      ...mainButtons(tr),
+    ]);
+  }
+
+  /**
+   * Builds one character's entry on the Party card: name, share and buttons.
+   *
+   * @param {Function} tr Translate shortcut.
+   * @param {object} character Roll20 character.
+   * @returns {string[]} HTML parts.
+   */
+  function rosterEntry(tr, character) {
+    const rec = getCharacterRecord(character.id);
+    const ids = `--ids ${character.id} --roster`;
+    const tags = [
+      tr('menu.shareTag', { share: formatShares(shareOf(character.id)) }),
+      rec.absent ? tr('menu.absentTag') : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    const absent = rec.absent ? 'present' : 'absent';
+    return [
+      buildItemTitle(character.get('name'), tags),
+      buildButtonGrid([
+        buildSecondaryButton(
+          tr('buttons.share'),
+          `${COMMAND} share ${rollQuery(tr('prompts.share'), '1')} ${ids}`
+        ),
+        buildSecondaryButton(tr(`buttons.${absent}`), `${COMMAND} ${absent} ${ids}`),
+        buildSecondaryButton(tr('buttons.exclude'), `${COMMAND} exclude ${ids}`),
+      ]),
+    ];
+  }
+
+  /**
+   * Builds the Party card's list of characters left out, with Include buttons.
+   *
+   * @param {Function} tr Translate shortcut.
+   * @returns {string[]} HTML parts (empty when nobody is left out).
+   */
+  function excludedEntries(tr) {
+    const excluded = Object.entries(getState().characters)
+      .filter(([, rec]) => rec.excluded)
+      .map(([id]) => getObj('character', id))
+      .filter(Boolean);
+    if (excluded.length === 0) return [];
+    return [
+      buildSectionLabel(tr('menu.excluded')),
+      ...excluded.map((c) =>
+        buildRow(
+          c.get('name'),
+          buildSecondaryButton(tr('buttons.include'), `${COMMAND} include --ids ${c.id} --roster`)
+        )
+      ),
+    ];
   }
 
   /**
@@ -15005,48 +15188,25 @@ const LazyExperienceMod = (() => {
   function showRoster(playerId) {
     const { tr } = helpers();
     const config = getConfig();
-    const source = rosterSource();
+    const roster = getRoster();
     const lines = [
       buildRow(tr('menu.rosterSource'), escapeForChat(tr(`options.roster.${config.roster}`))),
-      buildNote(escapeForChat(tr(`roster.explain.${source}`))),
+      buildNote(escapeForChat(tr(`roster.explain.${rosterSource()}`))),
     ];
-    const roster = getRoster();
     if (roster.length === 0) {
       lines.push(buildNote(escapeForChat(tr('menu.noParty'))));
     }
     for (const c of roster) {
-      const rec = getCharacterRecord(c.id);
-      // Name and share on one line, the buttons under it: three buttons do not fit beside
-      // a name in the chat panel.
-      const tags = [
-        tr('menu.shareTag', { share: shareOf(c.id) }),
-        rec.absent ? tr('menu.absentTag') : '',
-      ]
-        .filter(Boolean)
-        .join(' ');
-      lines.push(
-        `<div style="margin:4px 0 2px 0"><strong>${escapeForChat(c.get('name'))}</strong> <span style="font-size:0.85em">${escapeForChat(tags)}</span></div>`,
-        `<div>${buildSecondaryButton(tr('buttons.share'), `${COMMAND} share ?{${tr('prompts.share')}|1} --ids ${c.id} --roster`)}${buildSecondaryButton(rec.absent ? tr('buttons.present') : tr('buttons.absent'), `${COMMAND} ${rec.absent ? 'present' : 'absent'} --ids ${c.id} --roster`)}${buildSecondaryButton(tr('buttons.exclude'), `${COMMAND} exclude --ids ${c.id} --roster`)}</div>`
-      );
+      lines.push(...rosterEntry(tr, c));
     }
-    const excluded = Object.entries(getState().characters)
-      .filter(([, rec]) => rec.excluded)
-      .map(([id]) => getObj('character', id))
-      .filter(Boolean);
-    if (excluded.length > 0) {
-      lines.push(buildSectionLabel(tr('menu.excluded')));
-      for (const c of excluded) {
-        lines.push(
-          buildRow(
-            c.get('name'),
-            buildSecondaryButton(tr('buttons.include'), `${COMMAND} include --ids ${c.id} --roster`)
-          )
-        );
-      }
-    }
-    lines.push(buildDivider());
     lines.push(
-      `<div>${buildButton(tr('buttons.partyAdd'), `${COMMAND} party add --roster`)}${buildSecondaryButton(tr('buttons.partyRemove'), `${COMMAND} party remove --roster`)}${buildSecondaryButton(tr('buttons.menu'), COMMAND)}</div>`,
+      ...excludedEntries(tr),
+      buildDivider(),
+      buildButtonGrid([
+        buildButton(tr('buttons.partyAdd'), `${COMMAND} party add --roster`),
+        buildSecondaryButton(tr('buttons.partyRemove'), `${COMMAND} party remove --roster`),
+        buildSecondaryButton(tr('buttons.menu'), COMMAND),
+      ]),
       buildNote(escapeForChat(tr('roster.selectHint')))
     );
     whisper(playerId, tr('titles.roster'), lines);
@@ -15071,9 +15231,74 @@ const LazyExperienceMod = (() => {
         let range = `${p.from}–${to}`;
         if (to === null) range = `${p.from}+`;
         else if (to === p.from) range = String(p.from);
-        return `${tr(`options.pf1Track.${p.track}`)} ${range}`;
+        const name = tr(`options.pf1Track.${p.track}`);
+        return `${name} ${range}`;
       })
       .join(' · ');
+  }
+
+  /**
+   * Builds the edit button for a setting with a fixed list of options.
+   *
+   * @param {string} key Setting name.
+   * @param {Array} options Options.
+   * @param {Function} tr Translate shortcut.
+   * @param {Function} cmd Builds the set command for a value.
+   * @returns {string} Button HTML.
+   */
+  function optionButton(key, options, tr, cmd) {
+    const value = getConfig()[key];
+    const numeric = typeof options[0] === 'number';
+    const optionText = (v) => (numeric ? String(v) : tr(`options.${key}.${v}`));
+    const query = options.map((v) => `${queryLabel(optionText(v))},${v}`).join('|');
+    return buildSecondaryButton(
+      optionText(value),
+      cmd(rollQuery(tr(`settings.${key}.label`), query))
+    );
+  }
+
+  /**
+   * Builds the edit button for the game system.
+   *
+   * @param {Function} tr Translate shortcut.
+   * @param {Function} cmd Builds the set command for a value.
+   * @returns {string} Button HTML.
+   */
+  function systemButton(tr, cmd) {
+    const value = getConfig().system;
+    const labelOf = (id) => (id === 'auto' ? tr('options.system.auto') : getProfileById(id)?.label);
+    // Commas and pipes would split a Roll20 query option.
+    const query = systemIds()
+      .map((id) => `${labelOf(id).replace(/[,|]/g, ' /')},${id}`)
+      .join('|');
+    return buildSecondaryButton(
+      labelOf(value) || value,
+      cmd(rollQuery(tr('settings.system.label'), query))
+    );
+  }
+
+  /**
+   * Builds the edit buttons for the Pathfinder 1E track: one track, or Mixed for
+   * tracks by level.
+   *
+   * @param {Function} tr Translate shortcut.
+   * @param {Function} cmd Builds the set command for a value.
+   * @returns {string} Button HTML.
+   */
+  function trackButtons(tr, cmd) {
+    const value = getConfig().pf1Track;
+    const query = ['fast', 'medium', 'slow', TRACK_SHEET]
+      .map((v) => `${queryLabel(tr(`options.pf1Track.${v}`))},${v}`)
+      .join('|');
+    const plan =
+      value === TRACK_SHEET || !value.includes(',') ? 'fast 1, medium 4, slow 14' : value;
+    return (
+      buildSecondaryButton(
+        trackLabel(value, tr),
+        cmd(rollQuery(tr('settings.pf1Track.label'), query))
+      ) +
+      buildSecondaryButton(tr('buttons.trackPlan'), cmd(rollQuery(tr('prompts.trackPlan'), plan)))
+    );
   }
 
   /**
@@ -15084,50 +15309,16 @@ const LazyExperienceMod = (() => {
    */
   function settingButton(key) {
     const { tr } = helpers();
-    const config = getConfig();
     const type = SETTING_TYPES[key];
-    const value = config[key];
+    const value = getConfig()[key];
     const cmd = (v) => `${COMMAND} set ${key} ${v} --settings`;
+    if (Array.isArray(type)) return optionButton(key, type, tr, cmd);
+    if (type === 'system') return systemButton(tr, cmd);
+    if (type === 'track') return trackButtons(tr, cmd);
     if (type === 'boolean') {
       return buildSecondaryButton(
-        value ? tr('options.yesNo.yes') : tr('options.yesNo.no'),
+        tr(value ? 'options.yesNo.yes' : 'options.yesNo.no'),
         cmd(!value)
-      );
-    }
-    if (Array.isArray(type)) {
-      const label = typeof type[0] === 'number' ? String(value) : tr(`options.${key}.${value}`);
-      const query = type
-        .map(
-          (v) =>
-            `${typeof v === 'number' ? v : tr(`options.${key}.${v}`).replace(/[,|}]/g, ' ')},${v}`
-        )
-        .join('|');
-      return buildSecondaryButton(label, cmd(`?{${tr(`settings.${key}.label`)}|${query}}`));
-    }
-    if (type === 'system') {
-      const query = systemIds()
-        // Commas and pipes would split a Roll20 query option.
-        .map(
-          (id) =>
-            `${(id === 'auto' ? tr('options.system.auto') : getProfileById(id).label).replace(/[,|]/g, ' /')},${id}`
-        )
-        .join('|');
-      const label =
-        value === 'auto' ? tr('options.system.auto') : getProfileById(value)?.label || value;
-      return buildSecondaryButton(label, cmd(`?{${tr('settings.system.label')}|${query}}`));
-    }
-    if (type === 'track') {
-      const query = ['fast', 'medium', 'slow', TRACK_SHEET]
-        .map((v) => `${tr(`options.pf1Track.${v}`).replace(/[,|}]/g, ' ')},${v}`)
-        .join('|');
-      const plan =
-        value === TRACK_SHEET || !value.includes(',') ? 'fast 1, medium 4, slow 14' : value;
-      return (
-        buildSecondaryButton(
-          trackLabel(value, tr),
-          cmd(`?{${tr('settings.pf1Track.label')}|${query}}`)
-        ) +
-        buildSecondaryButton(tr('buttons.trackPlan'), cmd(`?{${tr('prompts.trackPlan')}|${plan}}`))
       );
     }
     if (type === 'locale') {
@@ -15139,13 +15330,39 @@ const LazyExperienceMod = (() => {
       );
     }
     if (type === 'share') {
+      const percent = `${Math.round(Number(value) * 100)}%`;
       return buildSecondaryButton(
-        `${Math.round(Number(value) * 100)}%`,
-        cmd(`?{${tr('settings.absentShare.label')}|${Math.round(Number(value) * 100)}%}`)
+        percent,
+        cmd(rollQuery(tr('settings.absentShare.label'), percent))
       );
     }
     const shown = String(value) === '' ? tr('menu.blank') : String(value);
-    return buildSecondaryButton(shown, cmd(`?{${tr(`settings.${key}.label`)}|${value}}`));
+    return buildSecondaryButton(shown, cmd(rollQuery(tr(`settings.${key}.label`), String(value))));
+  }
+
+  /**
+   * Returns the settings shown on the settings card, in groups.
+   *
+   * @returns {[string, string[]][]} Group title keys and setting names.
+   */
+  function settingGroups() {
+    const config = getConfig();
+    const sheet = ['system'];
+    if (['auto', 'pf1', 'pf1community'].includes(config.system)) {
+      sheet.push('pf1Track');
+    }
+    if (config.system === 'custom') {
+      sheet.push('customXp', 'customLevel', 'customNpcXp', 'customNpcCr', 'customLevels');
+    }
+    return [
+      ['menu.groupXp', ['language', 'payout', 'updateSheets', 'announce', 'levelNotice']],
+      ['menu.groupParty', ['roster', 'absentShare', 'extraShares']],
+      [
+        'menu.groupKills',
+        ['killMode', 'killBar', 'hpBar', 'killMarker', 'marker', 'killDeathTracker'],
+      ],
+      ['menu.groupSheet', sheet],
+    ];
   }
 
   /**
@@ -15156,32 +15373,19 @@ const LazyExperienceMod = (() => {
    */
   function showSettings(playerId) {
     const { tr } = helpers();
-    const config = getConfig();
-    const groups = [
-      ['menu.groupXp', ['language', 'payout', 'updateSheets', 'announce', 'levelNotice']],
-      ['menu.groupParty', ['roster', 'absentShare', 'extraShares']],
-      [
-        'menu.groupKills',
-        ['killMode', 'killBar', 'hpBar', 'killMarker', 'marker', 'killDeathTracker'],
-      ],
-      ['menu.groupSheet', ['system']],
-    ];
-    if (['auto', 'pf1', 'pf1community'].includes(config.system)) {
-      groups[3][1].push('pf1Track');
-    }
-    if (config.system === 'custom') {
-      groups[3][1].push('customXp', 'customLevel', 'customNpcXp', 'customNpcCr', 'customLevels');
-    }
     const lines = [];
-    for (const [title, keys] of groups) {
+    for (const [title, keys] of settingGroups()) {
       lines.push(buildSectionLabel(tr(title)));
       for (const key of keys) {
         lines.push(buildRow(tr(`settings.${key}.label`), settingButton(key)));
       }
     }
-    lines.push(buildDivider());
     lines.push(
-      `<div>${buildSecondaryButton(tr('buttons.menu'), COMMAND)}${buildSecondaryButton(tr('buttons.status'), `${COMMAND} status`)}</div>`
+      buildDivider(),
+      buildButtonGrid([
+        buildSecondaryButton(tr('buttons.menu'), COMMAND),
+        buildSecondaryButton(tr('buttons.status'), `${COMMAND} status`),
+      ])
     );
     whisper(playerId, tr('titles.settings'), lines);
   }
@@ -15230,14 +15434,15 @@ const LazyExperienceMod = (() => {
    */
   function showLanguages(playerId) {
     const { tr } = helpers();
+    const current = getLocale(getConfig().language);
     const buttons = LOCALE_DEFINITIONS.map((d) =>
-      buildSecondaryButton(
+      (d.code === current ? buildButton : buildSecondaryButton)(
         d.nativeName || d.name,
         `${COMMAND} set language ${d.code} --settings`,
         buildLocaleFlag(d)
       )
     );
-    whisper(playerId, tr('titles.language'), `<div>${buttons.join('')}</div>`);
+    whisper(playerId, tr('titles.language'), buildButtonGrid(buttons, 2));
   }
 
   // Chat command parsing and handling.

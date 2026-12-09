@@ -261,10 +261,11 @@ export function buildLine(html, extraStyle = '') {
  *
  * @param {string} label Button label.
  * @param {string} command Chat command the button runs.
+ * @param {string} [prefixHtml=''] Trusted HTML shown before the label, such as a flag.
  * @returns {string} HTML anchor.
  */
-export function buildButton(label, command) {
-  return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
+export function buildButton(label, command, prefixHtml = '') {
+  return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
 }
 
 /**
