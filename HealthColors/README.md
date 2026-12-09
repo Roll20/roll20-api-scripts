@@ -12,13 +12,16 @@
 - **Exclusive Mode Management**: The script manages either Aura 1 (aura mode) or the token tint (tint mode) — never both simultaneously. In tint mode, Aura 1 is left untouched alongside Aura 2, freeing both rings for manual use as range indicators, light sources, or status markers.
 - **All Six Roll20 Aura Shapes**: The Aura 1 health ring can be a Circle, Square, Hex, Circle Border, Square Border or Hex Border, or **Auto** (hex on hex-grid pages once the radius is at least one grid cell, circle otherwise). Border shapes draw an outline without shading the token. **Keep** leaves each token's own shape alone. See [Aura Shapes & Appearance](#aura-shapes--appearance).
 - **Aura Opacity & Player Lock**: Make the health ring see-through (`!aura opacity`) and stop controlling players from editing it by accident (`!aura lock`).
-- **Any of the Four Token Bars**: Health can be read from bar 1–4 (bar 4 needs the game's *Maximum Token Bubbles/Bars* setting raised to 4).
+- **Any of the Four Token Bars**: Health can be read from bar 1–4 (bar 4 needs the game's _Maximum Token Bubbles/Bars_ setting raised to 4).
 - **Reference Values in Output**: The menu and settings snapshot also list Aura 1 Color and Aura 2 Radius/Shape/Color. These are reference values for your table only; the script never applies them to tokens.
 - **Manual Overrides**: In aura mode, HealthColors owns Aura 1: it is re-synced to the health colour on each HP change and whenever the token's Aura 1 settings are saved. In tint mode, Aura 1 is never touched by the script, so manual aura settings persist permanently alongside the health tint.
 - **Heal & Hurt FX**: Spawns particle effects when tokens are hurt or healed — a recoloured default burst, any Roll20 built-in effect (`glow-holy`, `explode-blood`, …), or a custom FX from the Effects menu, set globally or per character. See [Heal & Hurt FX](#heal--hurt-fx).
 - **Automated Dead Status**: Automatically applies a configurable status marker (default: Red X) when a token reaching 0 HP.
 - **NPC vs PC Config**: Separate settings for players and NPCs, including nameplate visibility and health tracking toggles.
-- **In-Game Help Handout**: A GM-only **HealthColors — Help & Reference** handout in the Journal has the command list, aura shapes & appearance, colour palettes, attribute reference, optional integrations, tips & troubleshooting and the game's current settings. It is rebuilt whenever the script loads or a setting changes; open it from the **Help** row of the `!aura` menu or rebuild it with `!aura handout`.
+- **In-Game Help Handout**: A GM-only **HealthColors — Help & Reference** handout in the Journal has the command list, aura shapes & appearance, colour palettes, attribute reference, optional integrations, tips & troubleshooting and the game's current settings. It is rebuilt whenever the script loads or a setting changes; open it with the **Open Help** button in the `!aura` menu or rebuild it with `!aura handout`.
+- **24 Languages**: The menu, every message and the Help handout can be shown in 24 languages. See [Languages](#languages).
+- **House Look**: Chat cards, the menu and the Help handout share the dark slate style of MidNiteShadow7's Mods and read the same in Roll20's light and dark themes.
+- **Optional Ready Message**: A welcome card the first time HealthColors starts in a game; after that a short ready card with Menu and Help buttons only if you turn it on. See [Ready Message](#ready-message).
 - **Optional Death Save Integration**: An off-by-default feature that distinguishes **dying** (configurable marker), **stable** (green), and **dead** (Red X) player characters at 0 HP, with marker sync driven automatically from watched death-save attributes (works on both the D&D 2024 and 2014 sheets; 2024/Beacon sheets need Mod Script Sandbox v1.5). See [Death Save Integration](#death-save-integration-optional).
 
 ---
@@ -34,7 +37,7 @@ A manual install has no One-Click dialog; configure everything in-game with `!au
 
 ## One-Click Install Options
 
-When installed from the Roll20 One-Click library, every HealthColors setting can be pre-set in the install dialog (the option names match the setting names used below, e.g. `auraBar`, `FX`, `HealFX`, `deathSavesOn`). HealthColors applies those values when the game's API sandbox next starts, and again whenever you save the One-Click dialog. Between saves, changes made in-game with `!aura` are kept across restarts. `!aura reset` and `!aura reset-all` return to the One-Click values. Blank options are ignored, and invalid values keep the current setting.
+When installed from the Roll20 One-Click library, every HealthColors setting can be pre-set in the install dialog (the option names match the setting names used below, e.g. `auraBar`, `FX`, `HealFX`, `deathSavesOn`). HealthColors applies those values when the game's API sandbox next starts, and again whenever you save the One-Click dialog. Between saves, changes made in-game with `!aura` are kept across restarts. `!aura reset` and `!aura reset-all` return to the One-Click values. Blank text options are ignored, an unticked checkbox turns its setting off, and invalid values keep the current setting. The dialog also has **Language** and **Show the ready message at load**.
 
 ---
 
@@ -44,74 +47,75 @@ When installed from the Roll20 One-Click library, every HealthColors setting can
 
 Type `!aura` in the chat to open the interactive configuration menu. Every value is a button: click it to change the setting (buttons that need a value open a prompt; hover over a button for a hint where one is shown).
 
-- **Action bar** (top): **Update Selected** re-colours the selected token(s) (`!aura update`), **Refresh All** re-colours every token (`!aura forceall`), and **Post Settings** posts a read-only copy of the settings to game chat (`!aura settings`).
-- **Sections:** Who handles what (shared with DeathTracker) · General · Tracking & markers · Nameplates (a GM/Players × PCs/NPCs grid) · Aura 1 ring · Effects & sound · Death Save Integration · Reference values (not applied).
-- **Footer:** **Open Help** opens the help handout and **Rebuild Help** recreates it.
+- **Buttons** (top): **Update Selected** re-colours the selected token(s) (`!aura update`), **Refresh All** re-colours every token (`!aura forceall`), **Post Settings** posts a read-only copy of the settings to game chat (`!aura settings`) and **Open Help** opens the Help handout.
+- **Sections:** Who handles what (shared with DeathTracker) · General (including **Language** and **Ready message at load**) · Tracking and markers · Nameplates (PC and NPC buttons for the GM and for players) · Aura 1 ring · Effects and sound · Death Save Integration · Reference values (not applied).
+- **Footer:** **Rebuild Help** recreates the Help handout.
 
-Red buttons are switched off and grey nameplate buttons are set to *Off* (leave the token's own setting alone). When a command changes a setting, HealthColors re-whispers the menu so you can carry on without typing `!aura` again. The `!aura settings` snapshot uses the same layout without buttons.
+Red buttons are switched off and grey buttons are set to _Off_ or handled by another Mod (nameplates set to _Off_ leave the token's own setting alone). When a command changes a setting, HealthColors re-whispers the menu so you can carry on without typing `!aura` again. The `!aura settings` snapshot uses the same layout without buttons.
 
 ### Help Handout
 
-HealthColors keeps a GM-only **HealthColors — Help & Reference** handout in the Journal. It contains the command list, aura shapes & appearance, colour palettes, the attribute reference, optional integrations, tips & troubleshooting and a table of the game's current settings. It is rebuilt whenever the script loads and after every setting change. Open it from the **Help** row of the `!aura` menu, or run `!aura handout` to rebuild it.
+HealthColors keeps a GM-only **HealthColors — Help & Reference** handout in the Journal. It contains the command list, aura shapes & appearance, colour palettes, the attribute reference, optional integrations, tips & troubleshooting, a table of the game's current settings, a **Languages** table (click a code to switch language) and the credits. It is in the language you chose, and its journal icon is the HealthColors icon. It is rebuilt whenever the script loads and after every setting change. Open it with the **Open Help** button in the `!aura` menu, or run `!aura handout` to rebuild it.
 
 ### Command Reference
 
-| Command                     | Description                                                                                                                   |
-| :-------------------------- | :---------------------------------------------------------------------------------------------------------------------------- |
-| `!aura`                     | Opens the main configuration menu.                                                                                            |
-| `!aura settings`            | Outputs the current HealthColors settings snapshot to game chat.                                                              |
-| `!aura handout`             | Rebuilds the GM-only **HealthColors — Help & Reference** handout and whispers a link to it.                                   |
-| `!aura forceall`            | Forces a visual sync for every token on the current map.                                                                      |
-| `!aura on/off`              | Enables or disables the script globally.                                                                                      |
-| `!aura tint`                | Toggles between **Aura 1** mode and **Tint** mode.                                                                            |
-| `!aura palette <name>`      | Sets the health palette (`default` or `colorblind`) and auto-refreshes all tokens.                                            |
-| `!aura size <n>`            | Sets the Aura 1 radius in page units (usually feet) from the token edge (e.g., `!aura size 0.35`) and refreshes tokens.       |
-| `!aura a1shape <shape>`     | Sets the Aura 1 health-ring shape and refreshes tokens: `Auto` (default), `Auto Border`, `Keep`, `Circle`, `Square`, `Hex`, `Circle Border`, `Square Border`, `Hex Border`. |
-| `!aura opacity <1-100>`     | Sets the Aura 1 health-ring opacity in percent (`100` = solid) and refreshes tokens.                                          |
-| `!aura lock`                | Toggles whether controlling players are locked out of editing Aura 1 in aura mode (default on).                               |
-| `!aura a1tint <hex>`        | Sets the Aura 1 colour reference value (not applied; aura mode colours by health).                                            |
-| `!aura a2size <n>`          | Sets the Aura 2 radius reference value (not applied to tokens).                                                               |
-| `!aura a2shape <shape>`     | Sets the Aura 2 shape reference value (any of the six Roll20 shapes; not applied to tokens).                                  |
-| `!aura a2tint <hex>`        | Sets the Aura 2 colour reference value (not applied to tokens).                                                               |
-| `!aura bar <1/2/3/4>`                | Sets which token bar represents health and immediately forces a full token sync. Bar 4 needs *Maximum Token Bubbles/Bars* set to 4. |
-| `!aura pc / !aura npc`               | Toggles health tracking for PCs or NPCs.                                                                                      |
-| `!aura perc <PC> <NPC>`              | Sets aura/tint visibility threshold: `0` disables, `1-99` shows at or below that HP%, `100` always visible for living tokens. |
-| `!aura dead / !aura deadPC`          | Toggles the automatic "Dead" status marker.                                                                                   |
-| `!aura gmpc <Yes/No/Off>`            | Sets GM visibility of PC token nameplates (`Yes` = always show, `No` = always hide, `Off` = use Roll20 default).             |
-| `!aura gmnpc <Yes/No/Off>`           | Sets GM visibility of NPC token nameplates (`Yes` = always show, `No` = always hide, `Off` = use Roll20 default).            |
-| `!aura pcpc <Yes/No/Off>`            | Sets player visibility of PC token nameplates (`Yes` = always show, `No` = always hide, `Off` = use Roll20 default).         |
-| `!aura pcnpc <Yes/No/Off>`           | Sets player visibility of NPC token nameplates (`Yes` = always show, `No` = always hide, `Off` = use Roll20 default).        |
-| `!aura oneoff`                       | Toggles health tracking for tokens that are not linked to a character sheet.                                                  |
-| `!aura update`                       | Re-colours the selected token(s) now (the menu's **Update Selected** button). Reminds you to select a token if none is selected.                                                              |
-| `!aura fx`                           | Toggles particle effects for damage and healing.                                                                              |
-| `!aura heal <effect>`                | Sets the healing effect: a hex colour (`!aura heal FDDC5C`), a built-in effect (`!aura heal glow-holy`), a custom FX name/id, or `default`. |
-| `!aura hurt <effect>`                | Sets the damage effect: a hex colour (`!aura hurt FF0000`), a built-in effect (`!aura hurt explode-blood`), a custom FX name/id, or `default`. |
-| `!aura listfx`                       | Lists the campaign's custom FX (with ids and one-click Heal/Hurt set buttons) and the built-in effect names.                  |
-| `!aura deadfx <trackname>`           | Sets a jukebox track to play when a token dies (e.g., `!aura deadfx Funeral`), or `None` to disable.                        |
-| `!aura reset`                        | Resets the script's state to factory defaults.                                                                                |
-| `!aura reset-fx`                     | Rebuilds `-DefaultHeal` and `-DefaultHurt` custom FX objects.                                                                 |
-| `!aura reset-all`                    | Restores all settings to `DEFAULTS`, rebuilds default FX, and force-syncs tokens.                                             |
-| `!aura owner <area> <who>`           | Chooses who handles `deathsaves` (death saves and the dying, stable and dead markers), `colours` (aura or tint) or `effects` (heal and hurt FX): `HealthColors`, `DeathTracker` or `off`. Shared with DeathTracker. |
-| `!aura deathsaves on/off/toggle`     | Enables or disables the optional Death Save Integration.                                                                     |
-| `!aura deathsaves success <attr,…>`  | Sets the success attribute name(s) — single name or comma-separated checkbox list (default targets the D&D sheets).          |
-| `!aura deathsaves failure <attr,…>`  | Sets the failure attribute name(s) — single name or comma-separated checkbox list.                                          |
-| `!aura deathsaves dyingmarker <name>` | Sets the dying status marker (default `skull`; preserves case and any `::id`; a leading `status_` is stripped).             |
-| `!aura deathsaves markers`           | Lists the campaign's status-marker tags (custom markers like "Unconscious" show their exact `Name::id` tag).                 |
-| `!aura deathsaves attrs [filter]`    | Debug: whispers the selected character's legacy attributes (`name = value`), optionally filtered by name substring.          |
-| `!aura deathsaves watch [status|reset|off]` | Debug: shows watch status, or arms a live watcher for selected tokens using configured success/failure fields; whispers when values register/change/clear. |
-| `!aura deathsaves watchstatus` | Debug: reports currently configured watch fields and active watched characters. |
-| `!aura deathsaves sync` | Forces an immediate marker resync for selected tokens using configured success/failure fields (useful after imports/migrations). |
-| `!aura deathsaves stablemarker <name>` | Sets the stable status marker (default `green`; same format as `dyingmarker`).                                            |
-| `!aura deathsaves debug`             | Whispers a per-token diagnostic (token/character/HP/marker state) for the selected token(s).                                |
+| Command                                | Description                                                                                                                                                                                                         |
+| :------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `!aura`                                | Opens the main configuration menu.                                                                                                                                                                                  |
+| `!aura settings`                       | Outputs the current HealthColors settings snapshot to game chat.                                                                                                                                                    |
+| `!aura handout`                        | Rebuilds the GM-only **HealthColors — Help & Reference** handout and whispers a link to it.                                                                                                                         |
+| `!aura forceall`                       | Forces a visual sync for every token on the current map.                                                                                                                                                            |
+| `!aura set <setting> <value>`          | Changes one setting by its One-Click option name, with the same checks, e.g. `!aura set language fr` or `!aura set showReadyMessage on`.                                                                            |
+| `!aura on/off`                         | Enables or disables the script globally.                                                                                                                                                                            |
+| `!aura tint`                           | Toggles between **Aura 1** mode and **Tint** mode.                                                                                                                                                                  |
+| `!aura palette <name>`                 | Sets the health palette (`default` or `colorblind`) and auto-refreshes all tokens.                                                                                                                                  |
+| `!aura size <n>`                       | Sets the Aura 1 radius in page units (usually feet) from the token edge (e.g., `!aura size 0.35`) and refreshes tokens.                                                                                             |
+| `!aura a1shape <shape>`                | Sets the Aura 1 health-ring shape and refreshes tokens: `Auto` (default), `Auto Border`, `Keep`, `Circle`, `Square`, `Hex`, `Circle Border`, `Square Border`, `Hex Border`.                                         |
+| `!aura opacity <1-100>`                | Sets the Aura 1 health-ring opacity in percent (`100` = solid) and refreshes tokens.                                                                                                                                |
+| `!aura lock`                           | Toggles whether controlling players are locked out of editing Aura 1 in aura mode (default on).                                                                                                                     |
+| `!aura a1tint <hex>`                   | Sets the Aura 1 colour reference value (not applied; aura mode colours by health).                                                                                                                                  |
+| `!aura a2size <n>`                     | Sets the Aura 2 radius reference value (not applied to tokens).                                                                                                                                                     |
+| `!aura a2shape <shape>`                | Sets the Aura 2 shape reference value (any of the six Roll20 shapes; not applied to tokens).                                                                                                                        |
+| `!aura a2tint <hex>`                   | Sets the Aura 2 colour reference value (not applied to tokens).                                                                                                                                                     |
+| `!aura bar <1/2/3/4>`                  | Sets which token bar represents health and immediately forces a full token sync. Bar 4 needs _Maximum Token Bubbles/Bars_ set to 4.                                                                                 |
+| `!aura pc / !aura npc`                 | Toggles health tracking for PCs or NPCs.                                                                                                                                                                            |
+| `!aura perc <PC> <NPC>`                | Sets aura/tint visibility threshold: `0` disables, `1-99` shows at or below that HP%, `100` always visible for living tokens.                                                                                       |
+| `!aura dead / !aura deadPC`            | Toggles the automatic "Dead" status marker.                                                                                                                                                                         |
+| `!aura gmpc <Yes/No/Off>`              | Sets GM visibility of PC token nameplates (`Yes` = always show, `No` = always hide, `Off` = use Roll20 default).                                                                                                    |
+| `!aura gmnpc <Yes/No/Off>`             | Sets GM visibility of NPC token nameplates (`Yes` = always show, `No` = always hide, `Off` = use Roll20 default).                                                                                                   |
+| `!aura pcpc <Yes/No/Off>`              | Sets player visibility of PC token nameplates (`Yes` = always show, `No` = always hide, `Off` = use Roll20 default).                                                                                                |
+| `!aura pcnpc <Yes/No/Off>`             | Sets player visibility of NPC token nameplates (`Yes` = always show, `No` = always hide, `Off` = use Roll20 default).                                                                                               |
+| `!aura oneoff`                         | Toggles health tracking for tokens that are not linked to a character sheet.                                                                                                                                        |
+| `!aura update`                         | Re-colours the selected token(s) now (the menu's **Update Selected** button). Reminds you to select a token if none is selected.                                                                                    |
+| `!aura fx`                             | Toggles particle effects for damage and healing.                                                                                                                                                                    |
+| `!aura heal <effect>`                  | Sets the healing effect: a hex colour (`!aura heal FDDC5C`), a built-in effect (`!aura heal glow-holy`), a custom FX name/id, or `default`.                                                                         |
+| `!aura hurt <effect>`                  | Sets the damage effect: a hex colour (`!aura hurt FF0000`), a built-in effect (`!aura hurt explode-blood`), a custom FX name/id, or `default`.                                                                      |
+| `!aura listfx`                         | Lists the campaign's custom FX (with ids and one-click Heal/Hurt set buttons) and the built-in effect names.                                                                                                        |
+| `!aura deadfx <trackname>`             | Sets a jukebox track to play when a token dies (e.g., `!aura deadfx Funeral`), or `None` to disable.                                                                                                                |
+| `!aura reset`                          | Resets the script's state to factory defaults.                                                                                                                                                                      |
+| `!aura reset-fx`                       | Rebuilds `-DefaultHeal` and `-DefaultHurt` custom FX objects.                                                                                                                                                       |
+| `!aura reset-all`                      | Restores all settings to `DEFAULTS`, rebuilds default FX, and force-syncs tokens.                                                                                                                                   |
+| `!aura owner <area> <who>`             | Chooses who handles `deathsaves` (death saves and the dying, stable and dead markers), `colours` (aura or tint) or `effects` (heal and hurt FX): `HealthColors`, `DeathTracker` or `off`. Shared with DeathTracker. |
+| `!aura deathsaves on/off/toggle`       | Enables or disables the optional Death Save Integration.                                                                                                                                                            |
+| `!aura deathsaves success <attr,…>`    | Sets the success attribute name(s) — single name or comma-separated checkbox list (default targets the D&D sheets).                                                                                                 |
+| `!aura deathsaves failure <attr,…>`    | Sets the failure attribute name(s) — single name or comma-separated checkbox list.                                                                                                                                  |
+| `!aura deathsaves dyingmarker <name>`  | Sets the dying status marker (default `skull`; preserves case and any `::id`; a leading `status_` is stripped).                                                                                                     |
+| `!aura deathsaves markers`             | Lists the campaign's status-marker tags (custom markers like "Unconscious" show their exact `Name::id` tag).                                                                                                        |
+| `!aura deathsaves attrs [filter]`      | Debug: whispers the selected character's legacy attributes (`name = value`), optionally filtered by name substring.                                                                                                 |
+| `!aura deathsaves watch [status        | reset                                                                                                                                                                                                               | off]` | Debug: shows watch status, or arms a live watcher for selected tokens using configured success/failure fields; whispers when values register/change/clear. |
+| `!aura deathsaves watchstatus`         | Debug: reports currently configured watch fields and active watched characters.                                                                                                                                     |
+| `!aura deathsaves sync`                | Forces an immediate marker resync for selected tokens using configured success/failure fields (useful after imports/migrations).                                                                                    |
+| `!aura deathsaves stablemarker <name>` | Sets the stable status marker (default `green`; same format as `dyingmarker`).                                                                                                                                      |
+| `!aura deathsaves debug`               | Whispers a per-token diagnostic (token/character/HP/marker state) for the selected token(s).                                                                                                                        |
 
 ### Colour Palettes
 
 Choose a palette with `!aura palette <name>`; every token refreshes straight away. Colours blend smoothly from High (100 % HP) through Mid (50 %) to Low (just above 0).
 
-| Palette      | High (100 %)        | Mid (50 %)          | Low (near 0)       | Dead (0 HP)       |
-| :----------- | :------------------ | :------------------ | :----------------- | :---------------- |
-| `default`    | Green `#00FF00`     | Yellow `#FFFF00`    | Red `#FF0000`      | Black `#000000`   |
-| `colorblind` | Cyan `#33BBEE`      | Orange `#EE7733`    | Magenta `#CC3311`  | Black `#000000`   |
+| Palette      | High (100 %)    | Mid (50 %)       | Low (near 0)      | Dead (0 HP)     |
+| :----------- | :-------------- | :--------------- | :---------------- | :-------------- |
+| `default`    | Green `#00FF00` | Yellow `#FFFF00` | Red `#FF0000`     | Black `#000000` |
+| `colorblind` | Cyan `#33BBEE`  | Orange `#EE7733` | Magenta `#CC3311` | Black `#000000` |
 
 - At exactly 0 HP, the script uses the palette dead colour (`#000000`) for a clear knockout state.
 - Above 100 % HP (temporary HP), the colour is always blue (`#0000FF`).
@@ -122,12 +126,12 @@ Choose a palette with `!aura palette <name>`; every token refreshes straight awa
 
 In aura mode, HealthColors sets these Aura 1 properties on each coloured token:
 
-| Setting       | Command                 | Default | Notes |
-| :------------ | :---------------------- | :------ | :---- |
-| Radius        | `!aura size <n>`        | `0.35`  | Page units from the token edge (feet on a standard 5 ft grid). |
-| Shape         | `!aura a1shape <shape>` | `Auto`  | `Auto` = Hex on hex-grid pages when the radius is at least one grid cell (e.g. 5 ft), otherwise Circle. `Auto Border` = the outline versions. `Keep` = never change the token's shape. Any of Roll20's six shapes can also be chosen directly. Two-word shapes can be typed with or without the space (`Circle Border`, `circleborder`, `circle-border`). |
-| Opacity       | `!aura opacity <1-100>` | `100`   | Below 100 the colour gets an alpha channel (e.g. `#ffff0080` at 50 %), so the map shows through the ring. |
-| Player lock   | `!aura lock`            | On      | Sets the token's *players can edit Aura 1* option off while HealthColors manages it. |
+| Setting     | Command                 | Default | Notes                                                                                                                                                                                                                                                                                                                                                     |
+| :---------- | :---------------------- | :------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Radius      | `!aura size <n>`        | `0.35`  | Page units from the token edge (feet on a standard 5 ft grid).                                                                                                                                                                                                                                                                                            |
+| Shape       | `!aura a1shape <shape>` | `Auto`  | `Auto` = Hex on hex-grid pages when the radius is at least one grid cell (e.g. 5 ft), otherwise Circle. `Auto Border` = the outline versions. `Keep` = never change the token's shape. Any of Roll20's six shapes can also be chosen directly. Two-word shapes can be typed with or without the space (`Circle Border`, `circleborder`, `circle-border`). |
+| Opacity     | `!aura opacity <1-100>` | `100`   | Below 100 the colour gets an alpha channel (e.g. `#ffff0080` at 50 %), so the map shows through the ring.                                                                                                                                                                                                                                                 |
+| Player lock | `!aura lock`            | On      | Sets the token's _players can edit Aura 1_ option off while HealthColors manages it.                                                                                                                                                                                                                                                                      |
 
 Changing any of these from the menu or chat refreshes every token straight away.
 
@@ -141,11 +145,11 @@ Changing any of these from the menu or chat refreshes every token straight away.
 
 When a token's HP changes, HealthColors can play a particle effect at the token (`!aura fx` toggles this). The heal and hurt effects are chosen independently with `!aura heal <effect>` and `!aura hurt <effect>`, and each accepts three formats:
 
-| Format                | Example                              | What plays                                                                                                         |
-| :-------------------- | :----------------------------------- | :----------------------------------------------------------------------------------------------------------------- |
-| 6-digit hex colour    | `!aura hurt FF0000`                  | HealthColors' default particle burst (`-DefaultHeal` / `-DefaultHurt`) in that colour, scaled by token size and damage. |
-| Built-in effect name  | `!aura heal glow-holy`               | One of Roll20's built-in effects, exactly as named in the in-game Effects menu (`<type>-<colour>`).                 |
-| Custom FX name or id  | `!aura hurt Blood Spray`             | A custom FX you created in the Effects menu, scaled by token size and damage. Names are matched case-insensitively. |
+| Format               | Example                  | What plays                                                                                                              |
+| :------------------- | :----------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| 6-digit hex colour   | `!aura hurt FF0000`      | HealthColors' default particle burst (`-DefaultHeal` / `-DefaultHurt`) in that colour, scaled by token size and damage. |
+| Built-in effect name | `!aura heal glow-holy`   | One of Roll20's built-in effects, exactly as named in the in-game Effects menu (`<type>-<colour>`).                     |
+| Custom FX name or id | `!aura hurt Blood Spray` | A custom FX you created in the Effects menu, scaled by token size and damage. Names are matched case-insensitively.     |
 
 `!aura heal default` / `!aura hurt default` restore the shipped colours (`FDDC5C` / `FF0000`).
 
@@ -163,11 +167,11 @@ Individual characters can use different heal/hurt effects, or none, with the `US
 
 HealthColors adds these attributes to a character the first time it processes it (`USECOLOR` as `YES`, the others as `DEFAULT`). Edit them on the sheet's Attributes & Abilities tab to make one character differ from the global settings.
 
-| Attribute  | Controls      | Values                                                                                                                                   |
-| :--------- | :------------ | :--------------------------------------------------------------------------------------------------------------------------------------- |
-| `USECOLOR` | Health colour | `YES` = colour this character by health · `NO` = never colour its tokens                                                                  |
+| Attribute  | Controls      | Values                                                                                                                                                                        |
+| :--------- | :------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `USECOLOR` | Health colour | `YES` = colour this character by health · `NO` = never colour its tokens                                                                                                      |
 | `USEBLOOD` | Hurt FX       | `DEFAULT` = global hurt setting · `OFF` / `NO` = no HealthColors FX at all for this character · a hex colour · one or more effect names (built-in or custom), comma-separated |
-| `USEHEAL`  | Heal FX       | `DEFAULT` = global heal setting · `OFF` / `NO` = no heal FX for this character · a hex colour · one or more effect names, comma-separated |
+| `USEHEAL`  | Heal FX       | `DEFAULT` = global heal setting · `OFF` / `NO` = no heal FX for this character · a hex colour · one or more effect names, comma-separated                                     |
 
 A list such as `splatter-blood, Bone Shards` plays every entry. If an entry names a custom FX that no longer exists, HealthColors plays the default effect instead and whispers the GM once (per setting change) naming the character and attribute to fix.
 
@@ -234,17 +238,17 @@ HealthColors never removes SmartAoE's marker, even if both use the same tag. The
 
 HealthColors and [DeathTracker](https://github.com/Roll20/roll20-api-scripts/tree/master/DeathTracker) 1.0 or later can both do three things. The **Who handles what** section at the top of the `!aura` menu chooses which Mod does each, or neither:
 
-| Area                                   | Command                                          | What it covers                                                     |
-| :------------------------------------- | :----------------------------------------------- | :----------------------------------------------------------------- |
-| Death saves & 0 HP markers             | `!aura owner deathsaves <HealthColors\|DeathTracker\|off>` | Death save tracking and the dying, stable and dead (Red X) markers. |
-| Health colours                         | `!aura owner colours <HealthColors\|DeathTracker\|off>`    | HealthColors' aura or tint, or DeathTracker's tint.                |
-| Hurt & heal effects                    | `!aura owner effects <HealthColors\|DeathTracker\|off>`    | The particle effects played when HP goes down or up.               |
+| Area                       | Command                                                    | What it covers                                                      |
+| :------------------------- | :--------------------------------------------------------- | :------------------------------------------------------------------ |
+| Death saves & 0 HP markers | `!aura owner deathsaves <HealthColors\|DeathTracker\|off>` | Death save tracking and the dying, stable and dead (Red X) markers. |
+| Health colours             | `!aura owner colours <HealthColors\|DeathTracker\|off>`    | HealthColors' aura or tint, or DeathTracker's tint.                 |
+| Hurt & heal effects        | `!aura owner effects <HealthColors\|DeathTracker\|off>`    | The particle effects played when HP goes down or up.                |
 
 The choice is stored once and DeathTracker's settings (**Who handles what**) show and change the same values, so the two Mods never fight over a token. Changing it in either Mod refreshes both Mods' tokens. At first, with DeathTracker installed, DeathTracker handles death saves and HealthColors the colours and effects; without DeathTracker, HealthColors handles all three.
 
-When HealthColors does not handle an area it leaves it alone: no dead, dying or stable markers and an idle Death Save Integration; no aura or tint (its own is taken off); or no heal and hurt FX. The death sound (`!aura deadfx`) and nameplates are always HealthColors', and the bloodied marker is always DeathTracker's. The API console logs who handles what at startup, and the help handout marks DeathTracker as *detected* or *not installed*.
+When HealthColors does not handle an area it leaves it alone: no dead, dying or stable markers and an idle Death Save Integration; no aura or tint (its own is taken off); or no heal and hurt FX. The death sound (`!aura deadfx`) and nameplates are always HealthColors', and the bloodied marker is always DeathTracker's. The API console logs who handles what at startup, and the help handout marks DeathTracker as _detected_ or _not installed_.
 
-The help handout marks TokenMod, SmartAoE and DeathTracker as *detected* or *not installed* for the current game, and the API console logs `HealthColors: observing token changes from …` at startup.
+The help handout marks TokenMod, SmartAoE and DeathTracker as _detected_ or _not installed_ for the current game, and the API console logs `HealthColors: observing token changes from …` at startup.
 
 ### AlterBars, ChatSetAttr and other attribute scripts
 
@@ -282,6 +286,50 @@ HealthColors.ownersChanged(); // refresh every token after state.ModOwners chang
 - **Help Handout**: The handout is rebuilt when the script loads and after each setting change. Run `!aura handout` if it goes missing.
 - **SmartAoE or TokenMod Changes Not Colouring**: Check the API console for `observing token changes from …` at startup. If the script isn't listed, make sure it is installed and enabled in the same game, then restart the sandbox.
 - **Third-Party Script Compatibility (AlterBars, etc.)**: When another API script changes HP by writing to a character attribute (rather than directly to the token bar), HealthColors detects the change via its `change:attribute` listener and updates the aura/tint and dead status correctly. No special configuration is required. See [Optional Integrations](#optional-integrations).
+
+---
+
+## Ready Message
+
+The first time HealthColors starts in a game it whispers the GM a welcome card with **Menu**, **Refresh All**, **Help** and **Update Selected** buttons. After that it stays quiet at each start, unless you turn on **Ready message at load** in the menu (`!aura set showReadyMessage on`, or the One-Click checkbox **Show the ready message at load**). Then each start whispers a short ready card with **Menu**, **Help**, **Refresh All** and **Hide at load** (which turns it off again). The API console start-up line is always written.
+
+| Setting            | Default | What it does                                                        |
+| :----------------- | :------ | :------------------------------------------------------------------ |
+| `language`         | `en-US` | Language for the menu, messages and the Help handout.               |
+| `showReadyMessage` | off     | Whisper the GM a short ready card each time the API sandbox starts. |
+
+---
+
+## Languages
+
+The menu, every message and the Help handout come in 24 languages. Choose one with **Language** in the menu, `!aura set language <code>`, the One-Click **Language** option, or by clicking its code in the Languages table of the **HealthColors — Help & Reference** handout.
+
+| Code       | Language              | Native name          |
+| ---------- | --------------------- | -------------------- |
+| 🇿🇦 `af`    | Afrikaans             | Afrikaans            |
+| 🇪🇸 `ca`    | Catalan               | Català               |
+| 🇹🇼 `zh-TW` | Chinese (Traditional) | 正體中文             |
+| 🇨🇿 `cs`    | Czech                 | Čeština              |
+| 🇩🇰 `da`    | Danish                | Dansk                |
+| 🇳🇱 `nl`    | Dutch                 | Nederlands           |
+| 🇺🇸 `en-US` | English               | English              |
+| 🇫🇮 `fi`    | Finnish               | Suomeksi             |
+| 🇫🇷 `fr`    | French                | Français             |
+| 🇩🇪 `de`    | German                | Deutsch              |
+| 🇬🇷 `el`    | Greek                 | Ελληνικά             |
+| 🇮🇱 `he`    | Hebrew                | עברית                |
+| 🇭🇺 `hu`    | Hungarian             | Magyar               |
+| 🇮🇹 `it`    | Italian               | Italiano             |
+| 🇯🇵 `ja`    | Japanese              | 日本語               |
+| 🇰🇷 `ko`    | Korean                | 한국어               |
+| 🇵🇱 `pl`    | Polish                | Polski               |
+| 🇵🇹 `pt-PT` | Portuguese (Portugal) | Português - Portugal |
+| 🇧🇷 `pt-BR` | Portuguese (Brazil)   | Português - Brasil   |
+| 🇷🇺 `ru`    | Russian               | Русский              |
+| 🇪🇸 `es`    | Spanish               | Español              |
+| 🇸🇪 `sv`    | Swedish               | Svenska              |
+| 🇹🇷 `tr`    | Turkish               | Türkçe               |
+| 🇺🇦 `uk`    | Ukrainian             | Українська           |
 
 ---
 

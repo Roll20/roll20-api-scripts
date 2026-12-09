@@ -1,25 +1,62 @@
-# HealthColors Changelog
+# Changelog
 
-All notable changes to this project will be documented in this file.  
-Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+All notable changes to this project will be documented in this file.
 
-## [2.5.0] – 2026-11-04
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+Dates for 1.2.0 to 1.6.1 are the dates of the commits that added each version to the Roll20 Mod repository.
+
+## [2.6.0] - 2026-12-09
+
+HealthColors gets the house look shared by MidNiteShadow7's Mods, speaks 24 languages, gains an optional ready message and fixes eight long-standing bugs.
+
+### Added
+
+- **24 languages.** The menu, every message and the Help handout can be shown in Afrikaans, Catalan, Chinese (Traditional), Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hungarian, Italian, Japanese, Korean, Polish, Portuguese (Portugal and Brazil), Russian, Spanish, Swedish, Turkish or Ukrainian. Choose with the new **Language** row in the menu, `!aura set language <code>`, the One-Click **Language** option, or the code buttons in the Help handout's new **Languages** table.
+- **`!aura set <setting> <value>`** changes one setting by its One-Click option name, with the same checks as the One-Click dialog (for example `!aura set language fr` or `!aura set showReadyMessage on`).
+- **A welcome card on first start** with Menu, Refresh All, Help and Update Selected buttons. After that, a short **ready card** (Menu, Help, Refresh All and **Hide at load**) appears at each sandbox start only when the new **showReadyMessage** setting is on (off by default; menu row **Ready message at load**, One-Click checkbox).
+- The Help handout has **Languages** and **Credits** sections, and shows the language and ready-message settings under Current settings.
+- A Node test harness that loads the built script into a stubbed Roll20 sandbox (`npm test`), and the GMEyesOnly build layout: the script is now built from `src/` modules with Rollup (`npm run build`), with `set-version`, `watch`, `format`, `sync-locales` and `regenerate-locales` scripts.
+
+### Changed
+
+- **House look.** Chat messages, the GM menu, the `!aura settings` snapshot and the Help handout use the dark slate style shared by MidNiteShadow7's Mods, with the HealthColors icon on every card header and as the handout's journal avatar. Every message and the handout set their own background and text colour, so they read the same in Roll20's light and dark themes. Short status messages are one-line boxes; warnings and errors are amber and red boxes.
+- The old "Script Ready" whisper at every start is replaced by the welcome card and the optional ready card. The API console start-up line is unchanged.
+- Existing Help handouts get the journal icon at start-up.
+- A player who is not a GM is told so in a red box whispered to their own name.
+
+### Fixed
+
+- **Above max HP the colour is blue again.** Since 2.0.0 the health percentage was capped at 100 before choosing the colour, so temporary HP showed the healthy colour instead of the documented blue (a regression from 1.7.1).
+- **An unticked One-Click checkbox now turns its setting off.** Roll20 sends an unticked checkbox as an empty string, which HealthColors skipped, so a checkbox could never be turned off from the One-Click dialog once it had been on.
+- **Only `!aura` itself is answered.** Commands that merely started with `!aura` (such as `!auras` or `!aurafoo`) were taken as `!aura`.
+- **The "you must be a GM" reply reaches the player.** It was whispered to an unquoted display name, which failed for names with spaces.
+- **A death-sound list with spaces after the commas works.** `Thud, Bang` looked for a track called " Bang".
+- **`HealthColors.update(token)` without a previous snapshot no longer throws.**
+- **Chat input echoed back to the GM is escaped**, so a value such as `@{selected|hp}` in `!aura bar`, a death-save field list, a marker tag or the `attrs` filter is shown instead of being run.
+- **An unknown `!aura` option says so** instead of announcing a token update, changing nothing and showing the menu.
+
+## [2.5.0] - 2026-11-04
+
+HealthColors and DeathTracker share one choice of who handles death saves, health colours and hurt and heal effects.
 
 ### Added
 
 - **Who handles what, shared with DeathTracker.** HealthColors and DeathTracker 1.0 or later can both do three things: track death saves with the dying, stable and dead markers, colour tokens by health, and play hurt and heal effects. A new **Who handles what** section at the top of the `!aura` menu, and `!aura owner <deathsaves|colours|effects> <HealthColors|DeathTracker|off>`, choose which Mod does each, or neither. The choice is stored once (`state.ModOwners`) and DeathTracker's settings show and change the same values, so the two Mods always agree; changing it in either refreshes both Mods' tokens.
 - At first, with DeathTracker installed, DeathTracker handles death saves and HealthColors the colours and effects. Without DeathTracker, HealthColors handles all three. DeathTracker 0.1 is not affected.
 - When HealthColors does not handle death saves it adds no dead (Red X), dying or stable marker of its own and its Death Save Integration stays idle (no field watching, no polling; `!aura deathsaves sync` says who handles them). When it does not handle colours it adds no aura or tint and takes its own off; when it does not handle effects it plays no heal or hurt FX. The death sound and nameplates are always HealthColors'.
-- The GM menu, the help handout (command table and the DeathTracker integration, marked *detected* or *not installed*) and the startup log show who handles what. The public API gains `HealthColors.ownersChanged()`, which DeathTracker calls after a change.
+- The GM menu, the help handout (command table and the DeathTracker integration, marked _detected_ or _not installed_) and the startup log show who handles what. The public API gains `HealthColors.ownersChanged()`, which DeathTracker calls after a change.
 
-## [2.4.0] – 2026-10-25
+## [2.4.0] - 2026-10-25
+
+All six Roll20 aura shapes, aura opacity and a player lock, a redesigned GM menu and a GM-only Help handout.
 
 ### Added
 
 - **All six Roll20 aura shapes** — Roll20's September 2026 update added Hex, Circle Border, Square Border and Hex Border auras alongside Circle and Square. `!aura a1shape` (and the GM menu prompt) now offers all six, plus three HealthColors choices: **Auto** (Hex on hex-grid pages once the radius is at least one grid cell, Circle otherwise — Roll20 draws hex auras in whole cells, so a smaller radius would be invisible), **Auto Border** (the outline versions) and **Keep** (never change a token's shape). Two-word shapes can be typed with or without the space or with `-`/`_` (`Circle Border`, `circleborder`, `circle-border`).
 - `!aura opacity <1-100>` (menu: **Aura 1 Opacity %**) makes the Aura 1 health ring see-through by adding an alpha channel to its colour (e.g. `#ffff0080` at 50 %). Default `100` keeps the existing solid ring.
-- `!aura lock` (menu: **Lock Aura 1 (players)**, default on) turns off the token's *players can edit Aura 1* option while HealthColors manages the ring, so controlling players can't change it by accident.
-- The health bar can now be **bar 4** (`!aura bar 4`, One-Click `auraBar` = `bar4`) for games that set *Maximum Token Bubbles/Bars* to 4.
+- `!aura lock` (menu: **Lock Aura 1 (players)**, default on) turns off the token's _players can edit Aura 1_ option while HealthColors manages the ring, so controlling players can't change it by accident.
+- The health bar can now be **bar 4** (`!aura bar 4`, One-Click `auraBar` = `bar4`) for games that set _Maximum Token Bubbles/Bars_ to 4.
 - One-Click options `auraOpacity` and `auraLockPlayers`; `Aura1Shape` and `Aura2Shape` list the new shapes.
 - **Redesigned GM menu** (`!aura`): an action bar with **Update Selected** (`!aura update`), **Refresh All** and **Post Settings**; settings grouped into titled sections (General, Tracking & markers, Nameplates as a GM/Players × PCs/NPCs grid, Aura 1 ring, Effects & sound, Death Save Integration, Reference values); aligned label/control rows; dark text on a light background instead of white-on-gradient; colour swatches on colour settings; long death-save field lists summarised ("3 fields") with the full list as a tooltip; and a footer with Open Help / Rebuild Help. The `!aura settings` snapshot is built from the same code, so it always matches the menu.
 - **Help handout** — a GM-only **HealthColors — Help & Reference** handout is created in the Journal. It has a command list (from the same list the script uses), aura shapes & appearance, colour palettes with swatches, an attribute reference (`USECOLOR`/`USEBLOOD`/`USEHEAL`), optional integrations (Death Save Integration, TokenMod, attribute scripts, One-Click options, the script API), tips & troubleshooting and a **Current settings** table. It is rebuilt each time the script loads and after every setting change. `!aura handout` rebuilds it on demand, and a new **Help** row in the GM menu has **Open Handout** and **Rebuild** buttons. Its colours read in both Roll20 light and dark mode.
@@ -43,7 +80,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Fixed TokenMod changes being processed twice (double FX) after `!aura reset`: the observer was registered again each time the install check ran. Observers are now registered once per sandbox start.
 - Fixed the health aura or tint being lost after the token settings dialog is saved. Saving the dialog can overwrite an aura HealthColors applied while it was open; because HP, size and bar linkage hadn't changed, the token was skipped. Changes to the Aura 1 radius, colour, shape (`aura1_options` / `aura1_square`) and visibility, or the tint, now make HealthColors re-apply its colour.
 
-## [2.3.0] – 2026-10-06
+## [2.3.0] - 2026-10-06
+
+Heal and hurt effects can be any built-in or custom effect, and every setting can be set in the One-Click install dialog.
 
 ### Added
 
@@ -66,7 +105,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - Fixed newly placed tokens staying uncoloured until a setting was toggled (reported on the Roll20 forum with the 5e Shaped sheet, where HP max is calculated by the sheet after the token exists). A token change that only altered the health bar's max, its attribute link, or the token's character was treated as "nothing relevant changed" and skipped, and the `change:attribute` listener ignored changes to an attribute's max. Both paths now re-evaluate the token (silently, with no FX) so the aura or tint appears as soon as the bar becomes usable.
 
-## [2.2.1] – 2026-07-03
+## [2.2.1] - 2026-07-03
+
+Death Save Integration works with D&D 2024 (Beacon) sheets and gains sync and debug tools.
 
 ### Added
 
@@ -87,7 +128,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Fixed repeated Roll20 parser errors from fallback death-save probes by removing character-id references (`@{<id>|attr}`) and using safe character-name probes instead.
 - Fixed repeated startup and sync errors caused by asking Roll20 for death-save field names the current game sheet does not define. The resolver now keeps a persisted game-wide field-name status cache (`state.HealthColors.dsFieldStatus`) so proven-good names are reused, rejected names are not retried, and the cache is cleared automatically when the GM reconfigures death-save fields or manually resyncs after a sheet change.
 
-## [2.2.0] – 2026-06-29 · [Milestone](https://github.com/steverobertsuk/roll20-api-scripts/milestone/8)
+## [2.2.0] - 2026-06-29
+
+Optional Death Save Integration shows dying, stable and dead markers for player characters at 0 HP. ([Milestone](https://github.com/steverobertsuk/roll20-api-scripts/milestone/8))
 
 ### Added
 
@@ -100,9 +143,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - Upgrading from the interim PC dying marker build now preserves existing dying-marker settings.
 
----
+## [2.1.4] - 2026-06-15
 
-## [2.1.4] – 2026-06-15 · [Milestone](https://github.com/steverobertsuk/roll20-api-scripts/milestone/7)
+HP changed by other scripts through the linked attribute now updates colours, and the 1.7.1 API names are back. ([Milestone](https://github.com/steverobertsuk/roll20-api-scripts/milestone/7))
 
 ### Fixed
 
@@ -122,34 +165,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Extracted four input-normalization helpers (`normalizePercent`, `normalizePositiveNumber`, `normalizeYesNoOff`, `normalizeTrackName`) and applied them throughout `handleInput`, replacing ad-hoc inline validation with consistent, tested helpers.
 - JSDoc corrections: `applyDeadStatus.prevValue` type widened to `{number|string}`; `toggleBtn` and `boolPill` background-color descriptions corrected from green/red to blue/red (the true/false button background is `#6FAEC7`, not green); `registerEventHandlers` bullet list updated to name `handleTokenChange` and `add:graphic` correctly.
 
----
+## [2.1.3] - 2026-05-22
 
-## [2.1.3] – 2026-05-22 · [Milestone](https://github.com/steverobertsuk/roll20-api-scripts/milestone/6)
-
-### Fixed
-
-- Fixed HealthColors treating an empty or whitespace-only `USEBLOOD` value as a custom FX name. The script now trims and validates the attribute before FX lookup, so fetched/imported characters with a blank override fall back to the default hurt FX instead of whispering a missing custom FX warning.
-- Hardened `!aura` setting validation for the remaining editable values. Percentage thresholds now reject invalid input, heal/hurt colors require valid hex values, yes/no/off settings are normalized, and blank death sound names no longer overwrite the previous value.
-
----
-
-## [2.1.3] – 2026-05-22 · [Milestone](https://github.com/steverobertsuk/roll20-api-scripts/milestone/6)
+Blank USEBLOOD values and invalid `!aura` settings are handled safely. ([Milestone](https://github.com/steverobertsuk/roll20-api-scripts/milestone/6))
 
 ### Fixed
 
 - Fixed HealthColors treating an empty or whitespace-only `USEBLOOD` value as a custom FX name. The script now trims and validates the attribute before FX lookup, so fetched/imported characters with a blank override fall back to the default hurt FX instead of whispering a missing custom FX warning.
 - Hardened `!aura` setting validation for the remaining editable values. Percentage thresholds now reject invalid input, heal/hurt colors require valid hex values, yes/no/off settings are normalized, and blank death sound names no longer overwrite the previous value.
 
-## [2.1.2] – 2026-05-17 · [Milestone](https://github.com/steverobertsuk/roll20-api-scripts/milestone/5)
+## [2.1.2] - 2026-05-17
+
+Tint mode no longer wipes a hand-placed Aura 1, and switching modes refreshes every token cleanly. ([Milestone](https://github.com/steverobertsuk/roll20-api-scripts/milestone/5))
 
 ### Fixed
 
 - Fixed Aura 1 being reset to transparent/zero radius in tint mode when a token's HP changed. `clearAuras` was unconditionally zeroing `aura1_color` and `aura1_radius` even though HealthColors never writes to Aura 1 in tint mode, causing any manually-placed Aura 1 to be wiped on every health update. Aura 1 is now left untouched when tint mode is active. ([#17](https://github.com/steverobertsuk/roll20-api-scripts/issues/17))
 - Fixed incomplete token refresh when toggling between aura and tint modes. The previous approach ran a separate aura1 cleanup pass followed by the async drain queue, which could interleave with the `change:graphic` events the cleanup itself triggered. Replaced with a single `modeSwitch` drain queue that clears aura1 and re-evaluates each token in one atomic step per token, ensuring all tokens transition cleanly in both directions.
 
----
+## [2.1.1] - 2026-05-07
 
-## [2.1.1] – 2026-05-07 · [Milestone](https://github.com/steverobertsuk/roll20-api-scripts/milestone/1)
+Fixes to the aura threshold, the settings menu and missing custom effects; 1.7.1 is added as a previous version. ([Milestone](https://github.com/steverobertsuk/roll20-api-scripts/milestone/1))
 
 ### Added
 
@@ -171,9 +207,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `showSettingsInGameChat` refactored to reduce cognitive complexity: extracted `boolPill` and `namePill` module-level helpers (read-only counterparts to the existing `toggleBtn`/`nameBtn`), replacing 8 repeated inline ternary expressions and an inline `pickNameStyle` closure.
 - JSDoc corrections: removed stale `@param [update]` from `applyAuraAndDead` (parameter was removed in an earlier refactor); corrected `spawnDefaultFxById` description which falsely claimed to tighten particle profile settings; corrected `boolPill` description (background colour, not text colour); corrected `registerEventHandlers` listing `change:token` instead of `change:graphic`; documented the missing British/American colour-key variants on `FX_PARAM_DEFAULTS`; removed stale `pColor` return-type entry from `resolveTypeConfig`.
 
----
+## [2.1.0] - 2026-05-01
 
-## [2.1.0] – 2026-05-01
+Colour palettes, including one for colour-blind players.
 
 ### Added
 
@@ -192,9 +228,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Fixed dead-state visuals at 0 HP so dead color behavior remains consistent.
 - Fixed missed updates when tokens are resized by treating width/height changes as a visual refresh trigger.
 
----
+## [2.0.1] - 2026-04-20
 
-## [2.0.1] – 2026-04-20
+Tokens below 0 HP are marked dead and coloured consistently.
 
 ### Fixed
 
@@ -207,9 +243,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Updated `percentToHex` to normalize input values, preventing invalid color calculations.
 - Improved code readability and maintainability by restructuring health percentage calculations.
 
----
-
-## [2.0.0] – 2026-04-08
+## [2.0.0] - 2026-04-08
 
 Major modernization and stability refactor of the entire script, consolidating performance improvements, critical bug fixes, and new user control features. This version represents a complete overhaul from the v1.6.x series.
 
@@ -250,9 +284,9 @@ Major modernization and stability refactor of the entire script, consolidating p
 - Added Aura 1 Shape/Tint rows to settings output and backed them with default state values (`Aura1Shape`, `Aura1Color`).
 - Default heal/hurt custom FX definitions are now synchronized proactively on install/reset and when FX colors change, preventing delayed/stale visual updates after color edits or token lifecycle events.
 
----
+## [1.7.1] - 2025-02-16
 
-## [1.7.1] – 2025-02-16
+Surok's forum edit: a List FX menu and simpler heal and hurt effects.
 
 > **Note:** This version was sourced from a [Roll20 forum post](https://app.roll20.net/forum/permalink/12236299/) by [Surok](https://app.roll20.net/users/335573). It was never submitted to the Roll20 GitHub API scripts repository.
 
@@ -264,39 +298,66 @@ Major modernization and stability refactor of the entire script, consolidating p
 
 - Updated FX effects: damage/healing FX now use the simpler DeathTracker approach — damage uses the `HurtFX` type (default `splatter-blood`) and healing uses the `HealFX` type (default `glow-holy`).
 
----
+## [1.6.1] - 2020-08-24
 
-## [1.6.1] – 2020-08-20
+Maintenance release.
 
-- Maintenance release. Bug fixes and minor state schema updates.
+### Fixed
 
+- Bug fixes and minor state schema updates.
 
-## [1.6.0] – 2020-08-19
+## [1.6.0] - 2019-02-19
+
+Per-character hurt effects.
+
+### Added
 
 - Added per-character `USEBLOOD` attribute support for custom FX colours and named custom FX overrides.
 
-## [1.5.1] – Earlier
+## [1.5.1] - 2017-04-13
 
-- Added `USECOLOR` per-character attribute to disable aura/tint on individual
-  tokens.
+Per-character opt-out from health colours.
 
-## [1.4.1] – Earlier
+### Added
+
+- Added `USECOLOR` per-character attribute to disable aura/tint on individual tokens.
+
+## [1.4.1] - 2017-03-21
+
+Heal effects.
+
+### Added
 
 - Added heal FX support (`-DefaultHeal` custom FX, `HealFX` colour setting).
 
-## [1.3.2] – Earlier
+## [1.3.2] - 2017-03-11
+
+Aura size and one-off tokens.
+
+### Added
 
 - Aura size setting (`AuraSize`) and `OneOff` mode added.
 
-## [1.3.1] – Earlier
+## [1.3.1] - 2017-03-08
+
+A death sound.
+
+### Added
 
 - Death sound FX (`auraDeadFX`) introduced.
 
-## [1.3.0] – Earlier
+## [1.3.0] - 2017-03-08
+
+Separate PC and NPC settings.
+
+### Added
 
 - NPC/PC split for dead marker and aura percentage threshold.
 
-## [1.2.0] – Earlier
+## [1.2.0] - 2017-02-27
 
-- Initial public release. Basic red-to-green aura/tint health indicator with
-  GM menu via `!aura`.
+First public release.
+
+### Added
+
+- Initial public release. Basic red-to-green aura/tint health indicator with GM menu via `!aura`.

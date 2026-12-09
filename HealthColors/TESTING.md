@@ -18,16 +18,16 @@ This checklist validates `HealthColors.js` in a live Roll20 VTT game before rele
 ## Baseline
 
 1. Restart the sandbox.
-   - Expected: The console logs `-=> HealthColors vX.Y.Z [Updated: …] <=-` and the GM receives a **Script Ready** whisper with a ⚙ Settings button.
+   - Expected: The console logs `-=> HealthColors vX.Y.Z [Updated: …] <=-`. In a game where HealthColors has never run, the GM gets a dark **welcome card** with the HealthColors icon and Menu, Refresh All, Help and Update Selected buttons. On later restarts nothing is whispered (the ready card is off by default).
 2. Check the Effects menu.
    - Expected: `-DefaultHurt` and `-DefaultHeal` custom FX exist (created on first run, with a "Creating Default … FX" whisper).
 3. Run `!aura`.
-   - Expected: The GM menu is whispered with an action bar (Update Selected, Refresh All, Post Settings), the sections General, Tracking & markers, Nameplates (2×2 grid), Aura 1 ring, Effects & sound, Death Save Integration and Reference values, and a footer with Open Help / Rebuild Help. Off settings are red; nameplates set to Off are grey; colour settings show a swatch; the death-save fields show as e.g. "3 fields" with the full list on hover.
-3b-menu. Click **Update Selected** with nothing selected, then with a token selected.
+   - Expected: The GM menu is whispered as a dark card with buttons Update Selected, Refresh All, Post Settings and Open Help, the sections Who handles what, General (with Language and Ready message at load), Tracking and markers, Nameplates, Aura 1 ring, Effects and sound, Death Save Integration and Reference values, and a Rebuild Help button. Off settings are red; nameplates set to Off are grey; colour settings show a swatch; the death-save fields show as e.g. "3 fields" with the full list on hover.
+     3b-menu. Click **Update Selected** with nothing selected, then with a token selected.
    - Expected: First a "Select one or more tokens first" whisper; then "Updated 1 token: <name>" and the token is re-coloured. No "UPDATING TOKENS..." whisper for this button.
-3a. Open the Journal.
+     3a. Open the Journal.
    - Expected: A **HealthColors — Help & Reference** handout exists, is not shown to players, shows v2.5.0, and has these sections: Overview, Commands (including `!aura opacity`, `!aura lock`, `!aura bar <1-4>`, `!aura handout`), Aura shapes & appearance (six shapes plus Auto/Auto Border/Keep), Colour palettes (swatches for `default` and `colorblind`, the one in use marked), Attribute reference (`USECOLOR`, `USEBLOOD`, `USEHEAL`), Optional integrations (Death Save Integration with the watched fields and this game's sandbox version, TokenMod, SmartAoE, DeathTracker, attribute scripts, One-Click, Script API), Tips & troubleshooting, and Current settings.
-3b. Change a setting (e.g. `!aura a1shape Hex Border`), then reopen the handout.
+     3b. Change a setting (e.g. `!aura a1shape Hex Border`), then reopen the handout.
    - Expected: Current settings shows the new value. The menu's **Help → Open Handout** button opens it; `!aura handout` whispers "Help handout rebuilt" without an `UPDATING TOKENS...` whisper and does not create a second handout.
 4. Run `!aura settings`.
    - Expected: A read-only settings panel is posted to public chat with the same values as pills.
@@ -52,7 +52,7 @@ This checklist validates `HealthColors.js` in a live Roll20 VTT game before rele
    - Expected: Whisper `Health bar set to bar2. Forcing sync...`; colouring follows bar 2. Run `!aura bar 1` to restore.
 8. Run `!aura bar 7`.
    - Expected: Invalid-bar whisper; the setting is unchanged.
-8a. Set *Maximum Token Bubbles/Bars* to 4, put HP in bar 4 on a token, and run `!aura bar 4`.
+     8a. Set _Maximum Token Bubbles/Bars_ to 4, put HP in bar 4 on a token, and run `!aura bar 4`.
    - Expected: Colouring follows bar 4. Run `!aura bar 1` to restore.
 9. Run `!aura forceall`.
    - Expected: `Refreshing N Tokens` then `Finished Refreshing Tokens`; every token's colour is re-evaluated.
@@ -80,7 +80,8 @@ This checklist validates `HealthColors.js` in a live Roll20 VTT game before rele
 9. Load the script into a game that still has 2.3.0 state with Aura 1 Shape `Circle`.
    - Expected: `!aura` shows Aura 1 Shape `Keep`; existing token shapes are unchanged. A game that had `Square` keeps `Square` and tokens become square.
 10. Check the menu and `!aura settings`.
-   - Expected: Aura 1 Radius/Aura 2 Radius are labelled "(units)", Aura 1 Opacity and Lock Aura 1 rows are shown, and Aura 1 Color and the Aura 2 rows sit under "Reference values (not applied to tokens)".
+
+- Expected: Aura 1 Radius/Aura 2 Radius are labelled "(units)", Aura 1 Opacity and Lock Aura 1 rows are shown, and Aura 1 Color and the Aura 2 rows sit under "Reference values (not applied to tokens)".
 
 ## Tint Mode
 
@@ -231,22 +232,22 @@ Use the PC token. Defaults target the D&D sheets (`deathsave_succ1..3` / `deaths
 
 1. With TokenMod installed, run `!token-mod --set bar1_value|-5` on the PC.
    - Expected: Colour and dead marker update and exactly one FX plays.
-1a. With SmartAoE installed, restart the sandbox, then apply area damage that drops the NPC to 0 HP and partly damages the PC.
+     1a. With SmartAoE installed, restart the sandbox, then apply area damage that drops the NPC to 0 HP and partly damages the PC.
    - Expected: The console logs `HealthColors: observing token changes from TokenMod, SmartAoE` (or just the installed ones); both tokens re-colour, the NPC gets the dead marker, and the handout shows SmartAoE (detected).
-1c. Create a SmartAoE AoE with `zeroHPmarker` set (e.g. `pummeled`) and auto-apply damage that drops the NPC to 0 HP. Repeat with `--instant|true`.
+     1c. Create a SmartAoE AoE with `zeroHPmarker` set (e.g. `pummeled`) and auto-apply damage that drops the NPC to 0 HP. Repeat with `--instant|true`.
    - Expected: The token turns black and carries only SmartAoE's marker; HealthColors adds no Red X (the death sound still plays if set). Repeat with an AoE that has no `zeroHPmarker`: the Red X is added as usual.
-1d. With Death Save Integration on, drop the PC to 0 HP with the `zeroHPmarker` AoE.
+     1d. With Death Save Integration on, drop the PC to 0 HP with the `zeroHPmarker` AoE.
    - Expected: No dying marker is added; SmartAoE's marker stays. Recording 3 successes adds the stable marker without removing SmartAoE's.
-1b. Run `!aura reset`, then apply TokenMod or SmartAoE damage once.
+     1b. Run `!aura reset`, then apply TokenMod or SmartAoE damage once.
    - Expected: The token is processed once: exactly one FX plays.
-1e. Install DeathTracker 1.0 or later, turn Death Save Integration on (`!aura deathsaves on`) and restart the sandbox. Drop the NPC and the PC to 0 HP.
+     1e. Install DeathTracker 1.0 or later, turn Death Save Integration on (`!aura deathsaves on`) and restart the sandbox. Drop the NPC and the PC to 0 HP.
    - Expected: The console logs `HealthColors: DeathTracker is installed. Death saves: DeathTracker, colours: HealthColors, effects: HealthColors`. HealthColors adds no Red X, dying or stable marker (DeathTracker's markers are the only ones), the tokens are coloured by HealthColors only (no DeathTracker tint), HealthColors' hurt FX plays and the death sound plays. The menu's **Who handles what** section shows the same three values, the Death Save Integration section says DeathTracker handles death saves, `!aura deathsaves sync` says the same, and the handout shows DeathTracker (detected).
-1f. In **Who handles what**, set Health colours and Hurt & heal effects to DeathTracker.
+     1f. In **Who handles what**, set Health colours and Hurt & heal effects to DeathTracker.
    - Expected: HealthColors' auras or tints come off and DeathTracker tints the damaged tokens straight away; damage now plays only DeathTracker's effect. Open `!deathtracker settings`: its **Who handles what** shows the same values.
-1g. In `!deathtracker settings`, set Death saves and 0 HP markers to HealthColors, then drop the PC to 0 HP.
+     1g. In `!deathtracker settings`, set Death saves and 0 HP markers to HealthColors, then drop the PC to 0 HP.
    - Expected: HealthColors' dying marker appears and DeathTracker adds none and announces nothing. The `!aura` menu shows HealthColors for death saves.
-1h. Set Health colours to Off in either Mod.
-   - Expected: Neither Mod colours tokens. Disable DeathTracker and restart: any area left on DeathTracker shows *DeathTracker (not installed)* in the menu and nobody does it until it is changed.
+     1h. Set Health colours to Off in either Mod.
+   - Expected: Neither Mod colours tokens. Disable DeathTracker and restart: any area left on DeathTracker shows _DeathTracker (not installed)_ in the menu and nobody does it until it is changed.
 2. With ChatSetAttr or AlterBars installed, change the HP attribute through that script.
    - Expected: The token colour updates even though the token bar was not edited directly.
 3. Drag a new token from the journal onto the page.
@@ -273,3 +274,16 @@ Use the PC token. Defaults target the D&D sheets (`deathsave_succ1..3` / `deaths
    - Expected: Each is answered with a whisper that the command is GM-only and nothing changes.
 2. As a non-GM, change your own PC's HP.
    - Expected: Colouring, markers, and FX still apply (they are driven by the token change, not the command).
+
+## Languages, Ready Message and Light/Dark Themes (2.6.0)
+
+1. In the menu, click **Ready message at load** (turns it on), then restart the sandbox.
+   - Expected: A short ready card with Menu, Help, Refresh All and **Hide at load**. Click **Hide at load**; restart again: nothing is whispered.
+2. Click **Language** in the menu and choose Français.
+   - Expected: The menu comes back in French; the Help handout is rebuilt in French, and in its Languages table the `fr` button is highlighted. Click `de` in that table: everything switches to German. Run `!aura set language en-US` to go back.
+3. Try a right-to-left language: click `he` in the Languages table.
+   - Expected: The Help handout reads right to left. Switch back to `en-US`.
+4. In Roll20's Settings > Accessibility, switch between light and dark mode and look at the welcome or ready card, the menu, a one-line message (e.g. `!aura forceall`), a warning (e.g. `!aura nosuchthing`) and the Help handout.
+   - Expected: Each keeps its own dark background and light text (warnings amber, errors red) in both modes; no text disappears against the background.
+5. In the One-Click dialog, set **Language** to `es` and untick **Show the ready message at load**, then save.
+   - Expected: HealthColors switches to Spanish and the ready card stays off.
