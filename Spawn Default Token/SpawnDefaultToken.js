@@ -867,8 +867,11 @@ const SpawnDefaultToken = (() => {
         return errors.concat(checkPlacement(data), checkNumbers(data), checkFx(data), checkRotation(data), checkLayer(data));
     };
 
-    //The size of one grid square in pixels
-    const gridSizeOf = (page) => UNIT * Number.parseFloat(page.get('snapping_increment'));
+    //The size of one grid square in pixels. A page without a grid (snapping increment 0) uses one Roll20 unit
+    const gridSizeOf = (page) => {
+        const increment = Number.parseFloat(page.get('snapping_increment'));
+        return increment > 0 ? UNIT * increment : UNIT;
+    };
 
     //Converts the sizes and offsets given in squares to pixels
     const toPixels = (data, grid) => {
@@ -910,9 +913,8 @@ const SpawnDefaultToken = (() => {
     };
 
     const isOnPage = (spot, page) => {
-        const increment = Number.parseFloat(page.get('snapping_increment'));
-        const maxX = (Number.parseFloat(page.get('width')) * UNIT) / increment;
-        const maxY = (Number.parseFloat(page.get('height')) * UNIT) / increment;
+        const maxX = Number.parseFloat(page.get('width')) * UNIT;
+        const maxY = Number.parseFloat(page.get('height')) * UNIT;
         return spot.x > 0 && spot.x < maxX && spot.y > 0 && spot.y < maxY;
     };
 

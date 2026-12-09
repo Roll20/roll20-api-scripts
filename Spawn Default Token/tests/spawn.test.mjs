@@ -192,7 +192,21 @@ describe('placement', () => {
     assert.deepEqual(positions(s), [[630, 490], [1120, 490]]);
   });
 
+  it('works on a page without a grid, using 70-pixel squares', async () => {
+    const s = await run('!Spawn --name|Goblin --qty|3 --placement|row --offset|1,0 --size|1', { page: { snapping_increment: 0 } });
+    assert.deepEqual(positions(s), [[560, 350], [630, 350], [700, 350]]);
+    s.spawned().forEach((t) => assert.deepEqual([t.attrs.width, t.attrs.height], [70, 70]));
+    const t = await run('!Spawn --name|Goblin --qty|3 --placement|surround', { page: { snapping_increment: 0 } });
+    assert.deepEqual(positions(t), [[490, 280], [560, 280], [560, 350]]);
+  });
 
+  it('measures the page in 70-pixel units whatever the grid size', async () => {
+    // 30 units wide = 2100 px. With a 2-unit grid the old limit was 1050 px.
+    // 5 squares of 140 px, less half the difference between the 70 px token and the square
+    const s = await run('!Spawn --name|Goblin --offset|5,0 --size|1', { page: { snapping_increment: 2 } });
+    assert.deepEqual(positions(s), [[1155, 350]]);
+    assert.deepEqual([s.spawned()[0].attrs.width, s.spawned()[0].attrs.height], [140, 140]);
+  });
 
   it('tells the caller how many tokens were off the page', async () => {
     const s = await run('!Spawn --name|Goblin --qty|3 --placement|row --offset|-8,0');
