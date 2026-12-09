@@ -621,7 +621,11 @@ test('the settings menu puts its buttons in one fixed-width column of one height
   const g = await game();
   await g.command('!eyesonly set');
   const card = g.chat.at(-1).text;
-  const cells = [...card.matchAll(/<td style="[^"]*height:([\d.]+em);width:120px">/g)];
+  const cells = [
+    ...card.matchAll(
+      /<td style="[^"]*width:120px"><table[^>]*><tr><td style="[^"]*height:([\d.]+em)"/g
+    ),
+  ];
   assert.ok(cells.length >= 15, `found ${cells.length} button cells`);
   assert.equal(new Set(cells.map((m) => m[1])).size, 1);
 });
@@ -632,7 +636,9 @@ test('buildButtonGrid gives equal columns, one height, and a leftover button the
     button('Two', '!y'),
     button('A much longer label that wraps over lines', '!z'),
   ]);
-  assert.equal((grid.match(/<tr>/g) || []).length, 2);
+  // Two rows of the grid, each button a one-cell table of its own.
+  assert.equal((grid.match(/<\/table><\/td><\/tr>/g) || []).length, 2);
+  assert.equal((grid.match(/<table/g) || []).length, 4);
   assert.match(grid, /<td colspan="2" style="/);
   assert.equal((grid.match(/width:50\.00%/g) || []).length, 2);
   assert.equal(new Set(grid.match(/height:[\d.]+em/g)).size, 1);
@@ -644,11 +650,12 @@ test('buildButtonRows keeps every button at the same width and right edge, and w
     { label: 'Language', buttons: [button('en-US', '!a')] },
     { label: 'Reveal shows to', buttons: [button('GM and controlling players', '!b')] },
   ]);
-  assert.equal((rows.match(/width:120px">/g) || []).length, 2);
+  assert.equal((rows.match(/width:120px"><table/g) || []).length, 2);
   assert.equal(new Set(rows.match(/height:[\d.]+em/g)).size, 1);
   assert.doesNotMatch(rows, /…|text-overflow/);
   assert.equal(buttonLines([button('On', '!x')], 120), 1);
-  assert.equal(buttonLines([button('GM and controlling players', '!x')], 120), 2);
+  assert.equal(buttonLines([button('Once per character', '!x')], 120), 2);
+  assert.ok(buttonLines([button('GM and controlling players', '!x')], 120) >= 2);
 });
 
 test('the check button keeps its macro link as it is', async () => {
