@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: InspirationTracker
  * Script: InspirationTracker.js
- * Version: 1.0.0
- * Built: 2026-11-18T10:35:20.535Z
+ * Version: 1.1.0
+ * Built: 2026-12-09T08:14:52.177Z
  */
 const InspirationTrackerMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'InspirationTracker';
-  const SCRIPT_VERSION = '1.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-11-18T10:35:20.535Z';
+  const SCRIPT_VERSION = '1.1.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-09T08:14:52.177Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -10959,6 +10959,18 @@ const InspirationTrackerMod = (() => {
   }
 
   /**
+   * Reads a One-Click value. Roll20 sends an unticked checkbox as an empty
+   * string, which means off for a yes/no setting.
+   *
+   * @param {string} key Config key.
+   * @param {*} raw Raw useroption value.
+   * @returns {*} Value to apply.
+   */
+  function useroptionValue(key, raw) {
+    return typeof DEFAULT_CONFIG[key] === 'boolean' && toText(raw) === '' ? false : raw;
+  }
+
+  /**
    * Applies One-Click useroptions that changed since they were last applied, so
    * a GM's later chat changes are not overwritten on every restart.
    *
@@ -10977,7 +10989,7 @@ const InspirationTrackerMod = (() => {
     const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
     for (const key of USEROPTION_KEYS) {
       if (key in options && options[key] !== applied[key]) {
-        setConfigValue(key, options[key]);
+        setConfigValue(key, useroptionValue(key, options[key]));
         applied[key] = options[key];
       }
     }
