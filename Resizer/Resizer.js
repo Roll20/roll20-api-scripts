@@ -5,7 +5,7 @@
  * Name: Resizer
  * Script: Resizer.js
  * Version: 1.1.0
- * Built: 2026-12-10T21:59:06.335Z
+ * Built: 2026-12-10T21:59:27.995Z
  */
 const ResizerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ResizerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Resizer';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T21:59:06.335Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T21:59:27.995Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -12785,7 +12785,7 @@ const ResizerMod = (() => {
       if (items.length === 0) {
         return;
       }
-      if (word in CREATURE_SIZES) {
+      if (Object.hasOwn(CREATURE_SIZES, word)) {
         const result = sizeToCreature(items, word);
         if (!result.ok) {
           fail(ctx, result);
@@ -13069,15 +13069,15 @@ const ResizerMod = (() => {
       lang: getLang(),
       ...parsed,
     };
-    const handler = HANDLERS[name];
-    if (!handler) {
+    // Only Resizer's own commands: every object also has "constructor" and others.
+    if (!Object.hasOwn(HANDLERS, name)) {
       whisperError(
         ctx.playerId,
         t('errors.unknownCommand', ctx.lang, { command: rawSub, help: `${getCommand()} help` })
       );
       return;
     }
-    handler(ctx);
+    HANDLERS[name](ctx);
   }
 
   /**

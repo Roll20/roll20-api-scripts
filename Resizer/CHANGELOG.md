@@ -25,6 +25,7 @@ Resizer gets the house look shared by MidNiteShadow7's Mods: an optional ready m
 ### Fixed
 
 - `!resizer set language` with a language Resizer does not have is refused. It switched to English.
+- `!resizer constructor`, and other words every JavaScript object knows, answer "Unknown command". They got no answer, or "Something went wrong".
 
 ## [1.0.0] - 2026-11-04
 

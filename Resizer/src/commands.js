@@ -315,7 +315,7 @@ const HANDLERS = {
     if (items.length === 0) {
       return;
     }
-    if (word in CREATURE_SIZES) {
+    if (Object.hasOwn(CREATURE_SIZES, word)) {
       const result = sizeToCreature(items, word);
       if (!result.ok) {
         fail(ctx, result);
@@ -593,15 +593,15 @@ function routeCommand(msg, rawSub, rawWords) {
     lang: getLang(),
     ...parsed,
   };
-  const handler = HANDLERS[name];
-  if (!handler) {
+  // Only Resizer's own commands: every object also has "constructor" and others.
+  if (!Object.hasOwn(HANDLERS, name)) {
     whisperError(
       ctx.playerId,
       t('errors.unknownCommand', ctx.lang, { command: rawSub, help: `${getCommand()} help` })
     );
     return;
   }
-  handler(ctx);
+  HANDLERS[name](ctx);
 }
 
 /**

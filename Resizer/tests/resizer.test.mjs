@@ -452,6 +452,19 @@ describe('settings and menus', () => {
     assert.equal(game.rState().settings.command, 'rz');
   });
 
+  test('built-in property names are not commands, languages or sizes', () => {
+    for (const name of ['constructor', '__proto__', 'hasownproperty', 'valueof']) {
+      const { game, o } = setup();
+      game.command(`!resizer ${name}`);
+      assert.match(game.lastChat(), new RegExp(`Unknown command &quot;${name}|"${name}`), name);
+      game.command(`!resizer set language ${name}`);
+      assert.match(game.lastChat(), /is not a value language accepts/, name);
+      assert.equal(game.rState().settings.language, 'en-US');
+      game.command(`!resizer size ${name}`, [o.hero]);
+      assert.match(game.lastChat(), /width and a height above 0/, name);
+    }
+  });
+
   test('a language Resizer does not have is refused', () => {
     const { game } = setup();
     game.command('!resizer set language fr');
