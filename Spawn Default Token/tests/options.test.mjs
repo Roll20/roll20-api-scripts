@@ -1,0 +1,345 @@
+// The less common options, and what the caller is told when something is wrong.
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { createSandbox } from './harness.mjs';
+
+const IMG = 'https://files.d20.io/images/1/a/thumb.png?1';
+const positions = (s) => s.spawned('Goblin').map((t) => [t.attrs.left, t.attrs.top]);
+
+// The GM runs a command with the given token selected (the hero by default)
+async function run(cmd, { setup, select, selected, ...options } = {}) {
+  const s = createSandbox(options);
+  setup?.(s);
+  s.command(cmd, 'gm1', selected ?? s.select(select ? select(s) : s.hero));
+  await s.settle();
+  assert.deepEqual(
+    s.errors.map((e) => e.message),
+    [],
+    'nothing uncaught'
+  );
+  return s;
+}
+const defaultToken = (extra) => (s) => {
+  s.goblin.attrs._defaulttoken = JSON.stringify({ name: 'Goblin', imgsrc: IMG, ...extra });
+};
+// Asserts that a command is refused with this message, and that nothing is spawned
+async function refuses(cmd, message, options) {
+  const s = await run(cmd, options);
+  assert.match(s.lastText(), message);
+  assert.match(s.lastText(), /^\/w "Game Master"/);
+  assert.equal(s.spawned().length, 0, 'nothing spawned');
+  return s;
+}
+
+describe('refused options', () => {
+  it('refuses offsets and sizes that are not numbers, or far too big', async () => {
+    await refuses('!Spawn --name|Goblin --offset|left,1', /Non-numeric offset detected/);
+    await refuses('!Spawn --name|Goblin --offset|1', /Non-numeric offset detected/);
+    await refuses('!Spawn --name|Goblin --offset|0,7000', /Offset out of range/);
+    await refuses('!Spawn --name|Goblin --size|big', /Non-numeric size detected/);
+  });
+
+  it('refuses animation settings that are not numbers', async () => {
+    await refuses('!Spawn --name|Goblin --expand|lots', /Non-numeric animation iterations/);
+    await refuses('!Spawn --name|Goblin --expand|5,slow', /Non-numeric animation delay/);
+  });
+
+  it('refuses an effect Roll20 does not have, and lists the ones it does', async () => {
+    await refuses(
+      '!Spawn --name|Goblin --fx|nova',
+      /Invalid FX format. Format is --fx\|type-color/
+    );
+    await refuses('!Spawn --name|Goblin --fx|sparkle-fire', /Supported types are bomb,.*nova/);
+    const s = await refuses(
+      '!Spawn --name|Goblin --fx|nova-plaid',
+      /Supported colors are acid,.*fire/
+    );
+    assert.equal(s.fx.length, 0);
+  });
+
+  it('refuses a rotation or layer it does not know', async () => {
+    await refuses('!Spawn --name|Goblin --rotation|north', /Invalid rotation detected/);
+    await refuses('!Spawn --name|Goblin --layer|attic', /Invalid layer requested/);
+  });
+
+  it('refuses a placement that is missing its number', async () => {
+    const s = await refuses('!Spawn --name|Goblin --placement|grid', /Invalid grid row length/);
+    assert.doesNotMatch(s.lastText(), /%s/);
+  });
+
+  it('says how the command is written when it has no options', async () => {
+    await refuses('!Spawn', /No arguments supplied. Format is "!Spawn --Command\|Value"/);
+  });
+});
+
+describe('options', () => {
+  it('turns the tokens of a command to a random angle', async () => {
+    for (const word of ['random', 'RAND']) {
+      const s = await run(`!Spawn --name|Goblin --rotation|${word} --qty|3`);
+      const angles = s.spawned('Goblin').map((t) => t.attrs.rotation);
+      assert.equal(angles.length, 3);
+      assert.ok(
+        angles.every((a) => Number.isInteger(a) && a >= 0 && a < 360),
+        `${angles}`
+      );
+    }
+  });
+
+  it('spawns on the layer asked for, or else on the layer of the origin token', async () => {
+    const layerOf = async (cmd, options) =>
+      (await run(`!Spawn --name|Goblin ${cmd}`, options)).spawned('Goblin')[0].attrs.layer;
+    assert.equal(await layerOf('--layer|map'), 'map');
+    const onGmLayer = { select: (s) => s.token('Lurker', 490, 350, { layer: 'gmlayer' }) };
+    assert.equal(await layerOf('', onGmLayer), 'gmlayer');
+    assert.equal(await layerOf('--layer|Token', onGmLayer), 'objects');
+    assert.equal(await layerOf('--layer|objects', onGmLayer), 'objects');
+  });
+
+  it('brings tokens to the front', async () => {
+    const s = await run('!Spawn --name|Goblin --order|Top');
+    assert.deepEqual(s.order, [['front', s.spawned('Goblin')[0].id]]);
+  });
+
+  it('names the tokens, whatever the character is called', async () => {
+    const s = await run('!Spawn --name|Goblin --tokenName|Grik the Sly');
+    assert.deepEqual(
+      s.spawned().map((t) => t.attrs.name),
+      ['Grik the Sly']
+    );
+  });
+
+  it('unlinks all three bars of a mook, and keeps the links of other tokens', async () => {
+    const setup = defaultToken({ bar1_link: 'a', bar2_link: 'b', bar3_link: 'c', bar1_value: 7 });
+    const bars = (s) => {
+      const a = s.spawned('Goblin')[0].attrs;
+      return [a.bar1_link, a.bar2_link, a.bar3_link, a.bar1_value].join();
+    };
+    assert.equal(bars(await run('!Spawn --name|Goblin --mook|true', { setup })), ',,,7');
+    assert.equal(bars(await run('!Spawn --name|Goblin', { setup })), 'a,b,c,7');
+  });
+
+  it('gives control of the character to everyone', async () => {
+    const s = await run('!Spawn --name|Goblin --controlledby|All');
+    assert.equal(s.goblin.attrs.controlledby, 'all');
+  });
+
+  it('deletes the target tokens, not the selected one', async () => {
+    const s = createSandbox();
+    s.command('!Spawn --name|Goblin --targets|1 --deleteTarget|true', 'gm1', s.select(s.hero));
+    const id = /!Spawn --memento\|(\d+)/.exec(s.lastText())[1];
+    s.command(`!Spawn --memento|${id} --targs|${s.trap.id}`, 'gm1');
+    await s.settle();
+    assert.deepEqual(positions(s), [[350, 350]]);
+    assert.deepEqual(s.store.removed, [s.trap.id]);
+  });
+
+  it('puts out the lights of a token on a UDL page with --light|0,0', async () => {
+    const s = await run('!Spawn --name|Goblin --light|0,0', {
+      page: { dynamic_lighting_enabled: true },
+      setup: defaultToken({ emits_bright_light: true, emits_low_light: true }),
+    });
+    const tok = s.spawned('Goblin')[0];
+    assert.equal(tok.attrs.emits_bright_light, false);
+    assert.equal(tok.attrs.emits_low_light, false);
+    // With no light or vision switched on, there is nothing to turn off and on again
+    assert.deepEqual(s.store.sets, []);
+  });
+});
+
+describe('origin tokens bigger than one square', () => {
+  // A 2x2 token on squares whose centres are 385 and 455 px, so its own centre is between squares
+  const ogre = { select: (s) => s.token('Ogre', 420, 420, { width: 140, height: 140 }) };
+  const squares = async (options) =>
+    positions(await run(`!Spawn --name|Goblin --size|1 ${options}`, ogre));
+
+  it('spawns between squares by default, and in a whole square with --force', async () => {
+    assert.deepEqual(await squares('--force|no'), [[420, 420]]);
+    assert.deepEqual(await squares('--force|yes'), [[455, 455]]);
+  });
+
+  it('spawns just past the edge in every direction with --force', async () => {
+    const at = async (offset) => (await squares(`--force|true --offset|${offset}`))[0];
+    // right, left, below, above, and two diagonals: the token covers 350 to 490 px
+    assert.deepEqual(await at('1,0'), [525, 455]);
+    assert.deepEqual(await at('-1,0'), [315, 455]);
+    assert.deepEqual(await at('0,1'), [455, 525]);
+    assert.deepEqual(await at('0,-1'), [455, 315]);
+    assert.deepEqual(await at('1,1'), [525, 525]);
+    assert.deepEqual(await at('-1,-1'), [315, 315]);
+  });
+
+  it('makes a cross round the whole token, with and without --force', async () => {
+    assert.deepEqual(await squares('--qty|4 --placement|cross 1'), [
+      [420, 315],
+      [420, 525],
+      [315, 420],
+      [525, 420],
+    ]);
+    assert.deepEqual(await squares('--qty|4 --placement|cross 1 --force|true'), [
+      [455, 315],
+      [455, 525],
+      [315, 455],
+      [525, 455],
+    ]);
+  });
+
+  it('puts a token in a whole square beside one that is even in only one direction', async () => {
+    const beside = async (width, height, left, top) =>
+      positions(
+        await run('!Spawn --name|Goblin --size|1 --force|true --offset|1,0', {
+          select: (s) => s.token('Cart', left, top, { width, height }),
+        })
+      );
+    assert.deepEqual(await beside(140, 70, 420, 385), [[525, 385]]);
+    assert.deepEqual(await beside(70, 140, 385, 420), [[455, 455]]);
+    assert.deepEqual(await beside(210, 210, 385, 385), [[525, 385]], 'no correction needed');
+  });
+});
+
+describe('default tokens and rollable table sides', () => {
+  it('says so when the default token is damaged', async () => {
+    await refuses('!Spawn --name|Goblin', /The default token of "Goblin" could not be read/, {
+      setup: (s) => {
+        s.goblin.attrs._defaulttoken = '{"name":"Gob';
+      },
+    });
+  });
+
+  it('ignores --side for a token with no sides', async () => {
+    const s = await run('!Spawn --name|Goblin --side|2', { setup: defaultToken({ sides: '' }) });
+    assert.equal(s.spawned('Goblin')[0].attrs.imgsrc, IMG);
+    assert.equal(s.chat.length, 0);
+  });
+
+  it('reads a side whose address holds a bare % sign', async () => {
+    const s = await run('!Spawn --name|Goblin --side|1', {
+      setup: defaultToken({ sides: 'https://files.d20.io/images/1/50%/max.png?1' }),
+    });
+    assert.equal(
+      s.spawned('Goblin')[0].attrs.imgsrc,
+      'https://files.d20.io/images/1/50%/thumb.png?1'
+    );
+  });
+
+  it('refuses a side whose image is not in a Roll20 library', async () => {
+    await refuses('!Spawn --name|Goblin --side|2', /Unable to use the image of side 2/, {
+      setup: defaultToken({ sides: `${IMG}|https://example.com/ogre.png` }),
+    });
+  });
+
+  it('finds the size at the end of an address that has a size word earlier on', async () => {
+    const s = await run('!Spawn --name|Goblin', {
+      setup: defaultToken({ imgsrc: 'https://files.d20.io/images/1/amedb-max/original.png?1' }),
+    });
+    assert.equal(
+      s.spawned('Goblin')[0].attrs.imgsrc,
+      'https://files.d20.io/images/1/amedb-max/thumb.png?1'
+    );
+  });
+
+  it('refuses a default token with no image', async () => {
+    await refuses('!Spawn --name|Goblin', /Unable to find imgsrc for default token/, {
+      setup: defaultToken({ imgsrc: undefined }),
+    });
+  });
+
+  it('refuses a library image with no size in its address', async () => {
+    await refuses('!Spawn --name|Goblin', /Unable to find imgsrc for default token/, {
+      setup: defaultToken({ imgsrc: 'https://files.d20.io/images/1/a/ogre.png?1' }),
+    });
+  });
+});
+
+describe('abilities', () => {
+  const withAbility = (s) => {
+    s.hero.attrs.represents = s.goblin.id;
+    s.add('ability', { _characterid: s.goblin.id, name: 'Roar', action: '/em roars' });
+  };
+
+  it("runs an ability of the selected token's character", async () => {
+    const s = await run('!Spawn --name|Goblin --ability|Roar', { setup: withAbility });
+    assert.deepEqual(s.chat, [{ who: 'Game Master', text: '/em roars' }]);
+  });
+
+  it('says when that character has no such ability', async () => {
+    const s = await run('!Spawn --name|Goblin --ability|Sing', { setup: withAbility });
+    assert.match(s.lastText(), /ability "Sing" not found/);
+  });
+
+  it('asks for a sheet when the selected token was deleted before the target was picked', async () => {
+    const s = createSandbox();
+    s.command('!Spawn --name|Goblin --ability|Roar --targets|1', 'gm1', s.select(s.hero));
+    const id = /!Spawn --memento\|(\d+)/.exec(s.lastText())[1];
+    s.hero.remove();
+    s.command(`!Spawn --memento|${id} --targs|${s.trap.id}`, 'gm1');
+    await s.settle();
+    assert.match(s.lastText(), /No selected token to take the ability from/);
+  });
+});
+
+describe('things that are gone, or fail', () => {
+  it('says when the selected token no longer exists', async () => {
+    await refuses('!Spawn --name|Goblin', /None of the tokens to spawn at could be found/, {
+      selected: [{ _id: '-gone', _type: 'graphic' }],
+    });
+  });
+
+  it("says when the token's page no longer exists", async () => {
+    await refuses('!Spawn --name|Goblin', /Unable to find the page of the origin token/, {
+      setup: (s) => s.page.remove(),
+    });
+  });
+
+  it('leaves a token alone that is deleted before its light is refreshed', async () => {
+    const s = createSandbox({ page: { dynamic_lighting_enabled: true } });
+    s.command('!Spawn --name|Goblin --light|20,10', 'gm1', s.select(s.hero));
+    while (s.spawned('Goblin').length === 0) {
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    s.spawned('Goblin')[0].remove();
+    await s.settle();
+    assert.deepEqual(s.store.sets, []);
+    assert.deepEqual(s.errors, []);
+  });
+
+  // Roll20 functions that throw, and that work again for the next command
+  for (const [failing, what] of [
+    ['createObj', 'a token cannot be made'],
+    ['findObjs', 'the game cannot be read'],
+  ]) {
+    it(`tells the caller, and keeps the sandbox running, when ${what}`, async () => {
+      const s = createSandbox();
+      const works = s.ctx[failing];
+      s.ctx[failing] = () => {
+        throw new Error('Roll20 said no');
+      };
+      s.command('!Spawn --name|Goblin', 'pl1', s.select(s.hero));
+      await s.settle();
+      assert.match(s.lastText(), /^\/w "Alice" Unhandled exception: Roll20 said no$/);
+      s.ctx[failing] = works;
+      s.command('!Spawn --name|Goblin', 'pl1', s.select(s.hero));
+      await s.settle();
+      assert.equal(s.spawned('Goblin').length, 1);
+      assert.deepEqual(s.errors, []);
+    });
+  }
+});
+
+describe('TokenNameNumber', () => {
+  const numbered = defaultToken({ name: 'Goblin %%NUMBERED%%' });
+
+  it('is told about the tokens it should number, and only those', async () => {
+    const told = [];
+    const extra = { TokenNameNumber: { NotifyOfCreatedToken: (t) => told.push(t.id) } };
+    const s = await run('!Spawn --name|Goblin', { setup: numbered, extra });
+    assert.deepEqual(told, [s.spawned()[0].id]);
+    await run('!Spawn --name|Goblin', { extra });
+    assert.equal(told.length, 1);
+  });
+
+  it('is not needed', async () => {
+    const s = await run('!Spawn --name|Goblin', { setup: numbered });
+    assert.equal(s.spawned().length, 1);
+    assert.equal(s.chat.length, 0);
+  });
+});
