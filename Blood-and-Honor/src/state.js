@@ -21,7 +21,7 @@ import {
   SETTING_CHOICES,
   STATE_KEY,
 } from './constants.js';
-import { getLocale } from './i18n.js';
+import { getLocale, normalizeLocale } from './i18n.js';
 import {
   isRecord,
   normaliseAddress,
@@ -484,7 +484,7 @@ function checkNumber(key, value) {
  */
 function settingChecker(key) {
   if (key === 'language') {
-    return (_, value) => getLocale(value);
+    return (_, value) => normalizeLocale(value) || null;
   }
   if (BOOLEAN_SETTINGS.includes(key)) {
     return (_, value) => parseBoolean(value);

@@ -5,7 +5,7 @@
  * Name: Blood and Honor
  * Script: BloodAndHonor.js
  * Version: 1.1.0
- * Built: 2026-12-09T18:31:31.226Z
+ * Built: 2026-12-10T21:40:30.709Z
  */
 const BloodandHonorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const BloodandHonorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Blood and Honor';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T18:31:31.226Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T21:40:30.709Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -12715,7 +12715,7 @@ const BloodandHonorMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -13266,7 +13266,7 @@ const BloodandHonorMod = (() => {
    */
   function settingChecker(key) {
     if (key === 'language') {
-      return (_, value) => getLocale(value);
+      return (_, value) => normalizeLocale(value) || null;
     }
     if (BOOLEAN_SETTINGS.includes(key)) {
       return (_, value) => parseBoolean(value);

@@ -27,6 +27,8 @@ Blood and Honor gets the house look shared by MidNiteShadow7's Mods: a welcome c
 ### Fixed
 
 - An unticked One-Click checkbox, which Roll20 sends as an empty string, left its setting on. It now turns the setting off.
+- `!blood config language` with a language Blood and Honor does not have switched the game to English. It is now refused, and the language stays as it was; the One-Click option works the same way.
+- Names built into JavaScript, such as `constructor`, were taken for languages. They are now refused too.
 
 ## [1.0.0] - 2026-12-06
 

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 
 import { normalizeLocale } from '../src/i18n.js';
 import en from '../src/locales/locale/en-US.js';
+import fr from '../src/locales/locale/fr.js';
 import { escapeHtml } from '../src/utils.js';
 import { addCharacter, addToken, start } from './helpers.mjs';
 
@@ -155,4 +156,52 @@ test('a language is found by code, by alias and in any case, and nothing else is
   assert.equal(normalizeLocale('ZH'), 'zh-TW');
   assert.equal(normalizeLocale('klingon'), '');
   assert.equal(normalizeLocale(undefined), '');
+});
+
+// Names every JavaScript object has, which must not be taken for languages.
+const BUILT_IN_NAMES = ['constructor', '__proto__', 'toString', 'hasOwnProperty'];
+
+test('a language the Mod does not have is refused, keeping the one in use', () => {
+  const api = start();
+  api.command('!blood config language fr');
+  const help = api.ofType('handout').find((h) => h.get('name').endsWith('Help'));
+  const notes = help.get('notes');
+  for (const typed of ['klingon', 'x-fr', ...BUILT_IN_NAMES]) {
+    refused(
+      api,
+      `!blood config language ${typed}`,
+      shown(fr.errors.settingRejected, { setting: 'language', value: typed })
+    );
+  }
+  assert.equal(api.bhState().settings.language, 'fr');
+  assert.equal(help.get('notes'), notes, 'the handouts stay in French');
+  // Codes, aliases and any case still work.
+  api.command('!blood config language EN');
+  assert.equal(api.bhState().settings.language, 'en-US');
+});
+
+test('a One-Click language the Mod does not have keeps the one in use', () => {
+  const first = start();
+  first.command('!blood config language fr');
+  for (const language of ['klingon', 'constructor']) {
+    const state = JSON.parse(JSON.stringify(first.sandbox.state));
+    const again = start({ state, globalconfig: { bloodandhonor: { language } } });
+    assert.equal(again.bhState().settings.language, 'fr', language);
+  }
+});
+
+test('a saved language the Mod does not have goes back to English', () => {
+  for (const language of ['klingon', ...BUILT_IN_NAMES]) {
+    const api = start({
+      state: { BloodAndHonor: { schemaVersion: 1, settings: { language, colour: 'green' } } },
+    });
+    assert.equal(api.bhState().settings.language, 'en-US', language);
+    assert.equal(api.bhState().settings.colour, 'green', 'the other settings are kept');
+  }
+});
+
+test('built-in JavaScript names are not languages', () => {
+  for (const name of BUILT_IN_NAMES) {
+    assert.equal(normalizeLocale(name), '', name);
+  }
 });
