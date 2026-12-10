@@ -5,7 +5,7 @@
  * Name: CreatureGen
  * Script: CreatureGen.js
  * Version: 2.1.0
- * Built: 2026-12-10T21:54:04.145Z
+ * Built: 2026-12-10T23:15:41.860Z
  * ------------------------------------------------
  * Copyright (C) 2015 Ken L. (CreatureGen 1.0 to 1.32), with contributions by
  * Andy W., Shu Zong C., Carlos R. L. Rodrigues and Dan Power.
@@ -26,7 +26,7 @@ const CreatureGenMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'CreatureGen';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T21:54:04.145Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T23:15:41.860Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -294,6 +294,17 @@ const CreatureGenMod = (() => {
       .replaceAll('>', '&gt;')
       .replaceAll('"', '&quot;')
       .replaceAll("'", '&#039;');
+  }
+
+  /**
+   * Says whether a name is one every JavaScript object has, such as
+   * "constructor", which is never a name of the Mod's own.
+   *
+   * @param {string} name Name.
+   * @returns {boolean} True when it is.
+   */
+  function isBuiltInName(name) {
+    return name in Object.prototype;
   }
 
   /**
@@ -595,7 +606,7 @@ const CreatureGenMod = (() => {
     if (skill) {
       return skillBonus(creature, skill[1]);
     }
-    const fn = FIELDS[field];
+    const fn = Object.hasOwn(FIELDS, field) ? FIELDS[field] : null;
     if (!fn) {
       return undefined;
     }
@@ -11993,15 +12004,122 @@ const CreatureGenMod = (() => {
   }
 
   /**
+   * Says whether a locale is written from right to left.
+   *
+   * @param {string} locale Locale code.
+   * @returns {boolean} True for a right-to-left locale.
+   */
+  function isRtl(locale) {
+    const lang = getLocale(locale);
+    return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+  }
+
+  /**
    * Returns the text direction CSS for a locale.
    *
    * @param {string} locale Locale code.
    * @returns {string} CSS declarations, empty for left-to-right locales.
    */
   function getDirectionStyle(locale) {
-    const lang = getLocale(locale);
-    const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-    return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+    return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+  }
+
+  // Keeps a block of English, such as a creature's own text, left to right.
+  const LTR_BLOCK_STYLE = 'direction:ltr;text-align:left;';
+
+  // Keeps code left to right inside right-to-left text.
+  const LTR_CODE_STYLE = `${LTR_BLOCK_STYLE}unicode-bidi:embed;display:inline-block;`;
+
+  // A chat command, with the plain words and options after it.
+  const COMMAND_IN_TEXT = /(![a-z][\w-]*(?: -{0,2}[a-z][\w-]*)*)/i;
+
+  // An option such as --update (not a hyphen inside a word).
+  const OPTION_IN_TEXT = /(?<![\p{L}\p{N}])--?[a-z][\w-]*/giu;
+
+  // A bonus such as +3 (not a range such as 19-20). Right to left would show
+  // its sign on the wrong side; an invisible left-to-right mark stops that.
+  const BONUS_IN_TEXT = /(?<![\p{L}\p{N}])[+-]\d/gu;
+
+  /**
+   * Returns the CSS that keeps a block of English left to right in a
+   * right-to-left locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getEnglishDirectionStyle(locale) {
+    return isRtl(locale) ? LTR_BLOCK_STYLE : '';
+  }
+
+  /**
+   * Keeps a piece of English left to right inside right-to-left text, with
+   * invisible isolate marks, so it works in button labels and escaped text too.
+   * Other languages get it back unchanged.
+   *
+   * @param {string} text Text or inline HTML.
+   * @param {string} locale Locale code.
+   * @returns {string} The same text, marked for a right-to-left locale.
+   */
+  function isolateEnglish(text, locale) {
+    return text && isRtl(locale) ? `\u2066${text}\u2069` : text;
+  }
+
+  /**
+   * Returns the CSS that keeps code left to right in a right-to-left locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getCodeDirectionStyle(locale) {
+    return isRtl(locale) ? LTR_CODE_STYLE : '';
+  }
+
+  /**
+   * Keeps the commands, options and bonuses in a piece of text left to right.
+   *
+   * @param {string} text Text between two tags.
+   * @returns {string} HTML.
+   */
+  function ltrSpans(text) {
+    const ltr = (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`;
+    // split keeps the commands it splits on, at the odd places
+    return text
+      .split(COMMAND_IN_TEXT)
+      .map((part, i) =>
+        i % 2
+          ? ltr(part)
+          : part.replaceAll(OPTION_IN_TEXT, ltr).replaceAll(BONUS_IN_TEXT, '\u200E$&')
+      )
+      .join('');
+  }
+
+  /**
+   * Keeps the chat commands and bonuses shown in a message or handout left to
+   * right, so a right-to-left language does not move a command's "!" or a
+   * bonus's "+" to its far end. Other languages get the HTML back unchanged.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML.
+   */
+  function keepCodeLtr(html, locale) {
+    if (!isRtl(locale)) {
+      return html;
+    }
+    // Only text is searched: a tag holds the commands of links
+    const [start, ...rest] = html.split('<');
+    let inCode = false;
+    const parts = rest.map((part) => {
+      const end = part.indexOf('>');
+      const tag = part.slice(0, end);
+      const text = part.slice(end + 1);
+      if (/^\/?code\b/.test(tag)) {
+        inCode = !tag.startsWith('/');
+      }
+      const opened = tag === 'code' ? `code style="${LTR_CODE_STYLE}"` : tag;
+      return `<${opened}>${inCode ? text : ltrSpans(text)}`;
+    });
+    return ltrSpans(start) + parts.join('');
   }
 
   /**
@@ -12334,6 +12452,227 @@ const CreatureGenMod = (() => {
     return character;
   }
 
+  // Persistent state: state.CreatureGen. Settings, and a few notices.
+
+  /**
+   * Returns a fresh, empty state.
+   *
+   * @returns {object} State.
+   */
+  function createDefaultState() {
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      version: SCRIPT_VERSION,
+      settings: { ...DEFAULT_SETTINGS },
+      notices: { useroptions: {}, legacyMigrated: false },
+    };
+  }
+
+  /**
+   * Cleans a stored state, filling in anything missing.
+   *
+   * @param {*} raw Stored state.
+   * @returns {{state: object, fresh: boolean}} Clean state, and whether it is new.
+   */
+  function migrateState(raw) {
+    const base = createDefaultState();
+    if (!isRecord(raw)) {
+      return { state: base, fresh: true };
+    }
+    const clean = {
+      ...base,
+      settings: { ...base.settings, ...(isRecord(raw.settings) ? raw.settings : {}) },
+      notices: { ...base.notices, ...(isRecord(raw.notices) ? raw.notices : {}) },
+    };
+    // Anything a hand edit broke goes back to its default.
+    for (const key of Object.keys(DEFAULT_SETTINGS)) {
+      const checked = checkSetting(key, clean.settings[key]);
+      clean.settings[key] = checked.ok ? checked.value : DEFAULT_SETTINGS[key];
+    }
+    for (const key of Object.keys(clean.settings)) {
+      if (!(key in DEFAULT_SETTINGS)) {
+        delete clean.settings[key];
+      }
+    }
+    return { state: clean, fresh: false };
+  }
+
+  /**
+   * Drops the state keys 1.32 left behind. They named card designs that are
+   * gone, so nothing in them is kept.
+   *
+   * @param {object} store The Roll20 state object.
+   * @returns {string[]} Keys dropped.
+   */
+  function dropLegacyState(store) {
+    const dropped = [];
+    for (const key of LEGACY_STATE_KEYS) {
+      if (key in store) {
+        delete store[key];
+        dropped.push(key);
+      }
+    }
+    return dropped;
+  }
+
+  /**
+   * Loads and cleans state.CreatureGen.
+   *
+   * @returns {{fresh: boolean, legacy: string[]}} Whether this is a new install, and the 1.32 keys dropped.
+   */
+  function initialiseState() {
+    const { state: clean, fresh } = migrateState(state[STATE_KEY]);
+    clean.version = SCRIPT_VERSION;
+    state[STATE_KEY] = clean;
+    const legacy = dropLegacyState(state);
+    return { fresh, legacy };
+  }
+
+  /**
+   * Returns the persistent state, creating it when missing.
+   *
+   * @returns {object} State branch.
+   */
+  function getState() {
+    if (!isRecord(state[STATE_KEY]) || state[STATE_KEY].schemaVersion !== SCHEMA_VERSION) {
+      initialiseState();
+    }
+    return state[STATE_KEY];
+  }
+
+  /**
+   * Returns the settings.
+   *
+   * @returns {object} Settings.
+   */
+  function getSettings() {
+    return getState().settings;
+  }
+
+  /**
+   * Returns the GM's language.
+   *
+   * @returns {string} Locale code.
+   */
+  function getLang() {
+    return getLocale(getSettings().language);
+  }
+
+  /**
+   * Checks a sheet template's name: "none", a built-in template's key, or the
+   * name of a template handout (without its prefix).
+   *
+   * @param {*} value Proposed name.
+   * @returns {{ok: boolean, value?: string}} The clean name when accepted.
+   */
+  function checkProfile(value) {
+    const v = toText(value);
+    if (!v || v.toLowerCase() === 'none') {
+      return { ok: true, value: 'none' };
+    }
+    return v.length <= 80 && !isBuiltInName(v) ? { ok: true, value: v } : { ok: false };
+  }
+
+  /**
+   * Checks and cleans a setting value.
+   *
+   * @param {string} key Setting name.
+   * @param {*} value Proposed value.
+   * @returns {{ok: boolean, value?: *}} The clean value when accepted.
+   */
+  function checkSetting(key, value) {
+    if (!(key in DEFAULT_SETTINGS)) {
+      return { ok: false };
+    }
+    if (key === 'language') {
+      const locale = normalizeLocale(value);
+      return locale ? { ok: true, value: locale } : { ok: false };
+    }
+    if (BOOLEAN_SETTINGS.includes(key)) {
+      const b = parseBoolean(value);
+      return b === null ? { ok: false } : { ok: true, value: b };
+    }
+    if (key in SETTING_CHOICES) {
+      const v = toText(value)
+        .toLowerCase()
+        .replace(/^bar\s*/, '');
+      return SETTING_CHOICES[key].includes(v) ? { ok: true, value: v } : { ok: false };
+    }
+    if (key === 'profile') {
+      return checkProfile(value);
+    }
+    return { ok: false };
+  }
+
+  /**
+   * Changes a setting after checking its value.
+   *
+   * @param {string} key Setting name.
+   * @param {*} value New value.
+   * @returns {boolean} True when the value was accepted.
+   */
+  function setSetting(key, value) {
+    const checked = checkSetting(key, value);
+    if (!checked.ok) {
+      return false;
+    }
+    getSettings()[key] = checked.value;
+    return true;
+  }
+
+  /**
+   * Finds the One-Click useroptions branch for this Mod. Roll20 keys it by the
+   * lower-cased script name.
+   *
+   * @returns {object|null} The options, or null when there are none.
+   */
+  function oneClickOptions() {
+    if (typeof globalconfig === 'undefined' || !isRecord(globalconfig)) {
+      return null;
+    }
+    const key = Object.keys(globalconfig).find(
+      (k) => k.toLowerCase().replaceAll(/[^a-z]/g, '') === 'creaturegen'
+    );
+    const branch = key ? globalconfig[key] : null;
+    if (!isRecord(branch)) {
+      return null;
+    }
+    return isRecord(branch.useroptions) ? branch.useroptions : branch;
+  }
+
+  /**
+   * Applies the One-Click useroptions the GM has changed since they were last
+   * applied, so settings changed in chat survive a restart.
+   *
+   * @returns {string[]} Options applied.
+   */
+  function applyGlobalConfig() {
+    const options = oneClickOptions();
+    if (!options) {
+      return [];
+    }
+    const s = getState();
+    const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
+    const changed = [];
+    for (const key of Object.keys(DEFAULT_SETTINGS)) {
+      if (!(key in options)) {
+        continue;
+      }
+      // An unticked checkbox arrives as false or ''; a ticked one as its value string.
+      const unticked = options[key] === false || options[key] === '';
+      const raw = unticked && BOOLEAN_SETTINGS.includes(key) ? 'off' : options[key];
+      if (raw === applied[key]) {
+        continue;
+      }
+      applied[key] = raw;
+      if (toText(raw) !== '' && setSetting(key, raw)) {
+        changed.push(key);
+      }
+    }
+    s.notices.useroptions = applied;
+    return changed;
+  }
+
   // Pieces of the creature cards: roll results, rule links and rows.
 
   /**
@@ -12369,10 +12708,12 @@ const CreatureGenMod = (() => {
    * @returns {string} HTML.
    */
   function cardRow(labelHtml, valueHtml) {
+    // The value sits at the far edge from its label
+    const valueAlign = isRtl(getLang()) ? 'left' : 'right';
     return [
       '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
       `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:top">${labelHtml}</td>`,
-      `<td style="text-align:right;vertical-align:top">${valueHtml}</td>`,
+      `<td style="text-align:${valueAlign};vertical-align:top">${valueHtml}</td>`,
       '</tr></table>',
     ].join('');
   }
@@ -12385,6 +12726,20 @@ const CreatureGenMod = (() => {
    */
   function noteLine(text) {
     return `<div style="color:${COLOR_MUTED};font-size:0.85em">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a paragraph of the statblock's own text, which is always English.
+   *
+   * @param {string} text Text (escaped here).
+   * @param {string} [tag=''] A tag to put round the text, such as 'em'.
+   * @returns {string} HTML.
+   */
+  function englishText(text, tag = '') {
+    const direction = getEnglishDirectionStyle(getLang());
+    const style = direction && ` style="${direction}"`;
+    const inner = tag ? `<${tag}>${escapeHtml(text)}</${tag}>` : escapeHtml(text);
+    return `<div${style}>${inner}</div>`;
   }
 
   /**
@@ -12495,7 +12850,8 @@ const CreatureGenMod = (() => {
    */
   function handoutTable(headings, rows) {
     const s = HANDOUT_STYLE;
-    const head = headings.map((h) => `<th style="${s.th}">${escapeHtml(h)}</th>`).join('');
+    const th = isRtl(getLang()) ? `${s.th}text-align:right;` : s.th;
+    const head = headings.map((h) => `<th style="${th}">${escapeHtml(h)}</th>`).join('');
     const body = rows
       .map((cells) => '<tr>' + cells.map((c) => `<td style="${s.td}">${c}</td>`).join('') + '</tr>')
       .join('');
@@ -12537,11 +12893,12 @@ const CreatureGenMod = (() => {
    */
   function handoutPage(lang, subtitle, body, footer = '') {
     const s = HANDOUT_STYLE;
-    return `<div style="${s.outer}${getDirectionStyle(lang)}">
+    const html = `<div style="${s.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, subtitle)}
     ${body}
     ${footer ? `<div style="${s.footer}">${escapeHtml(footer)}</div>` : ''}
   </div>`;
+    return keepCodeLtr(html, lang);
   }
 
   const CHAT_CARD_STYLE = [
@@ -12583,6 +12940,18 @@ const CreatureGenMod = (() => {
   const SECTION_LABEL_STYLE = `${SECTION_BAND}margin:8px 0 4px 0;font-size:1.05em;`;
 
   const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
+
+  /**
+   * Adds the text direction of the language in use to a box's style. It goes
+   * last, because it has to win over a card's own text-align.
+   *
+   * @param {string} style CSS declarations.
+   * @returns {string} The same CSS, with the direction for a right-to-left language.
+   */
+  function directed(style) {
+    const direction = getDirectionStyle(getLang());
+    return direction ? `${style};${direction}` : style;
+  }
 
   /**
    * Returns the whisper target for a player: "gm" for a GM or a Mod's command,
@@ -12636,7 +13005,10 @@ const CreatureGenMod = (() => {
     const hintHtml = hint
       ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
       : '';
-    const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
+    const html = keepCodeLtr(
+      `<div style="${directed(style)}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`,
+      getLang()
+    );
     sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
   }
 
@@ -12651,12 +13023,13 @@ const CreatureGenMod = (() => {
     const icon = HANDOUT_ICON
       ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
       : '';
-    return [
-      `<div style="${CHAT_CARD_STYLE}">`,
+    const html = [
+      `<div style="${directed(CHAT_CARD_STYLE)}">`,
       `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
       `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
       '</div>',
     ].join('');
+    return keepCodeLtr(html, getLang());
   }
 
   // Aligned buttons (house rule, 2026-12-09, Blood and Honor's method): every
@@ -13046,217 +13419,6 @@ const CreatureGenMod = (() => {
     return Array.from({ length: times }, () => `(${dice})`).join('+');
   }
 
-  // Persistent state: state.CreatureGen. Settings, and a few notices.
-
-  /**
-   * Returns a fresh, empty state.
-   *
-   * @returns {object} State.
-   */
-  function createDefaultState() {
-    return {
-      schemaVersion: SCHEMA_VERSION,
-      version: SCRIPT_VERSION,
-      settings: { ...DEFAULT_SETTINGS },
-      notices: { useroptions: {}, legacyMigrated: false },
-    };
-  }
-
-  /**
-   * Cleans a stored state, filling in anything missing.
-   *
-   * @param {*} raw Stored state.
-   * @returns {{state: object, fresh: boolean}} Clean state, and whether it is new.
-   */
-  function migrateState(raw) {
-    const base = createDefaultState();
-    if (!isRecord(raw)) {
-      return { state: base, fresh: true };
-    }
-    const clean = {
-      ...base,
-      settings: { ...base.settings, ...(isRecord(raw.settings) ? raw.settings : {}) },
-      notices: { ...base.notices, ...(isRecord(raw.notices) ? raw.notices : {}) },
-    };
-    // Anything a hand edit broke goes back to its default.
-    for (const key of Object.keys(DEFAULT_SETTINGS)) {
-      const checked = checkSetting(key, clean.settings[key]);
-      clean.settings[key] = checked.ok ? checked.value : DEFAULT_SETTINGS[key];
-    }
-    for (const key of Object.keys(clean.settings)) {
-      if (!(key in DEFAULT_SETTINGS)) {
-        delete clean.settings[key];
-      }
-    }
-    return { state: clean, fresh: false };
-  }
-
-  /**
-   * Drops the state keys 1.32 left behind. They named card designs that are
-   * gone, so nothing in them is kept.
-   *
-   * @param {object} store The Roll20 state object.
-   * @returns {string[]} Keys dropped.
-   */
-  function dropLegacyState(store) {
-    const dropped = [];
-    for (const key of LEGACY_STATE_KEYS) {
-      if (key in store) {
-        delete store[key];
-        dropped.push(key);
-      }
-    }
-    return dropped;
-  }
-
-  /**
-   * Loads and cleans state.CreatureGen.
-   *
-   * @returns {{fresh: boolean, legacy: string[]}} Whether this is a new install, and the 1.32 keys dropped.
-   */
-  function initialiseState() {
-    const { state: clean, fresh } = migrateState(state[STATE_KEY]);
-    clean.version = SCRIPT_VERSION;
-    state[STATE_KEY] = clean;
-    const legacy = dropLegacyState(state);
-    return { fresh, legacy };
-  }
-
-  /**
-   * Returns the persistent state, creating it when missing.
-   *
-   * @returns {object} State branch.
-   */
-  function getState() {
-    if (!isRecord(state[STATE_KEY]) || state[STATE_KEY].schemaVersion !== SCHEMA_VERSION) {
-      initialiseState();
-    }
-    return state[STATE_KEY];
-  }
-
-  /**
-   * Returns the settings.
-   *
-   * @returns {object} Settings.
-   */
-  function getSettings() {
-    return getState().settings;
-  }
-
-  /**
-   * Returns the GM's language.
-   *
-   * @returns {string} Locale code.
-   */
-  function getLang() {
-    return getLocale(getSettings().language);
-  }
-
-  /**
-   * Checks and cleans a setting value.
-   *
-   * @param {string} key Setting name.
-   * @param {*} value Proposed value.
-   * @returns {{ok: boolean, value?: *}} The clean value when accepted.
-   */
-  function checkSetting(key, value) {
-    if (!(key in DEFAULT_SETTINGS)) {
-      return { ok: false };
-    }
-    if (key === 'language') {
-      const locale = normalizeLocale(value);
-      return locale ? { ok: true, value: locale } : { ok: false };
-    }
-    if (BOOLEAN_SETTINGS.includes(key)) {
-      const b = parseBoolean(value);
-      return b === null ? { ok: false } : { ok: true, value: b };
-    }
-    if (key in SETTING_CHOICES) {
-      const v = toText(value)
-        .toLowerCase()
-        .replace(/^bar\s*/, '');
-      return SETTING_CHOICES[key].includes(v) ? { ok: true, value: v } : { ok: false };
-    }
-    if (key === 'profile') {
-      // "none", or the name of a profile handout (without its prefix).
-      const v = toText(value);
-      if (!v || v.toLowerCase() === 'none') {
-        return { ok: true, value: 'none' };
-      }
-      return v.length <= 80 ? { ok: true, value: v } : { ok: false };
-    }
-    return { ok: false };
-  }
-
-  /**
-   * Changes a setting after checking its value.
-   *
-   * @param {string} key Setting name.
-   * @param {*} value New value.
-   * @returns {boolean} True when the value was accepted.
-   */
-  function setSetting(key, value) {
-    const checked = checkSetting(key, value);
-    if (!checked.ok) {
-      return false;
-    }
-    getSettings()[key] = checked.value;
-    return true;
-  }
-
-  /**
-   * Finds the One-Click useroptions branch for this Mod. Roll20 keys it by the
-   * lower-cased script name.
-   *
-   * @returns {object|null} The options, or null when there are none.
-   */
-  function oneClickOptions() {
-    if (typeof globalconfig === 'undefined' || !isRecord(globalconfig)) {
-      return null;
-    }
-    const key = Object.keys(globalconfig).find(
-      (k) => k.toLowerCase().replaceAll(/[^a-z]/g, '') === 'creaturegen'
-    );
-    const branch = key ? globalconfig[key] : null;
-    if (!isRecord(branch)) {
-      return null;
-    }
-    return isRecord(branch.useroptions) ? branch.useroptions : branch;
-  }
-
-  /**
-   * Applies the One-Click useroptions the GM has changed since they were last
-   * applied, so settings changed in chat survive a restart.
-   *
-   * @returns {string[]} Options applied.
-   */
-  function applyGlobalConfig() {
-    const options = oneClickOptions();
-    if (!options) {
-      return [];
-    }
-    const s = getState();
-    const applied = isRecord(s.notices.useroptions) ? s.notices.useroptions : {};
-    const changed = [];
-    for (const key of Object.keys(DEFAULT_SETTINGS)) {
-      if (!(key in options)) {
-        continue;
-      }
-      // An unticked checkbox arrives as false or ''; a ticked one as its value string.
-      const unticked = options[key] === false || options[key] === '';
-      const raw = unticked && BOOLEAN_SETTINGS.includes(key) ? 'off' : options[key];
-      if (raw === applied[key]) {
-        continue;
-      }
-      applied[key] = raw;
-      if (toText(raw) !== '' && setSetting(key, raw)) {
-        changed.push(key);
-      }
-    }
-    s.notices.useroptions = applied;
-    return changed;
-  }
-
   // What a creature's abilities do: `!creaturegen act <character ID> <what>`.
   // Each one rolls with Roll20 and draws a card, or shows a menu card.
 
@@ -13431,7 +13593,7 @@ const CreatureGenMod = (() => {
       title,
       [
         cardRow(`${escapeHtml(label)} (${signed(bonus)})`, rollBox(roll, mark)),
-        ...notes.filter(Boolean).map(noteLine),
+        ...notes.filter(Boolean).map((note) => noteLine(isolateEnglish(note, ctx.lang))),
       ],
       { roll: true }
     );
@@ -13569,7 +13731,7 @@ const CreatureGenMod = (() => {
   function fullSwingRows(p, atk, mark, damage, lang) {
     const { swing } = p;
     const touch = swing.attack.touch ? `(${escapeHtml(t('cards.touch', lang))})` : '';
-    const rows = [labelled(swing.label, touch)];
+    const rows = [labelled(isolateEnglish(swing.label, lang), touch)];
     if (atk) {
       const noteKey = { threat: 'cards.threat', fumble: 'cards.natural1' }[mark];
       const note = noteKey ? ' ' + escapeHtml(t(noteKey, lang)) : '';
@@ -13601,13 +13763,16 @@ const CreatureGenMod = (() => {
     const threat = !!atk && atk.natural !== null && atk.natural >= (dmg.crit.range || 20);
     const fumble = !!atk && atk.natural === 1;
     const mark = attackMark(threat, fumble);
-    const damage = damageHtml(p, rolls);
+    const damage = isolateEnglish(damageHtml(p, rolls), lang);
     const rows = [];
     if (settings.cardStyle === 'compact') {
       const touch = swing.attack.touch ? ` (${t('cards.touch', lang)})` : '';
       const hit = atk ? rollBox(atk, mark) + ' ' : '';
       rows.push(
-        cardRow(escapeHtml(swing.label + touch), `${hit}${t('cards.for', lang)} ${damage}`)
+        cardRow(
+          escapeHtml(isolateEnglish(swing.label, lang) + touch),
+          `${hit}${t('cards.for', lang)} ${damage}`
+        )
       );
     } else {
       if (!first) {
@@ -13619,7 +13784,9 @@ const CreatureGenMod = (() => {
       rows.push(...critRows(p, rolls, settings, lang));
     }
     if (dmg.effects.length) {
-      rows.push(noteLine(`${t('cards.plus', lang)} ${dmg.effects.join(', ')}`));
+      rows.push(
+        noteLine(`${t('cards.plus', lang)} ${isolateEnglish(dmg.effects.join(', '), lang)}`)
+      );
     }
     return rows;
   }
@@ -13726,25 +13893,26 @@ const CreatureGenMod = (() => {
           // One column: an attack's label is long
           buildButtonGrid(
             creature[kind].map((option, i) =>
-              actButton(ctx, optionLabel(option), `atk ${kind} ${i}`)
+              actButton(ctx, isolateEnglish(optionLabel(option), lang), `atk ${kind} ${i}`)
             ),
             1
           )
         );
       }
+      const cmd = `${t('cards.cmd', lang)} ${creature.cmd.value ?? '—'}${wrapIf(creature.cmd.riders)}`;
       body.push(
         buildSectionLabel(t('cards.maneuvers', lang)),
         buildButtonGrid(
           [actButton(ctx, `${t('cards.cmb', lang)} ${signed(creature.cmb.value ?? 0)}`, 'cmb')],
           1
         ),
-        noteLine(
-          `${t('cards.cmd', lang)} ${creature.cmd.value ?? '—'}${wrapIf(creature.cmd.riders)}`
-        )
+        noteLine(isolateEnglish(cmd, lang))
       );
       if (creature.specialAttacks.length) {
         body.push(
-          noteLine(`${t('cards.specialAttacks', lang)}: ${listText(creature.specialAttacks)}`)
+          noteLine(
+            `${t('cards.specialAttacks', lang)}: ${isolateEnglish(listText(creature.specialAttacks), lang)}`
+          )
         );
       }
       send(ctx, t('cards.attacksTitle', lang, { name: creature.name }), body);
@@ -13781,7 +13949,11 @@ const CreatureGenMod = (() => {
         body.push(noteLine(t('cards.noSkills', lang)));
       }
       if (creature.racialModifiers) {
-        body.push(noteLine(`${t('cards.racialModifiers', lang)}: ${creature.racialModifiers}`));
+        body.push(
+          noteLine(
+            `${t('cards.racialModifiers', lang)}: ${isolateEnglish(creature.racialModifiers, lang)}`
+          )
+        );
       }
       body.push(
         buildSectionLabel(t('cards.abilityChecks', lang)),
@@ -13862,10 +14034,10 @@ const CreatureGenMod = (() => {
           const spells = level.spells
             .map((s) => ruleLink(s.name, 'spell', site) + wrapIf(escapeHtml(s.riders || '')))
             .join(', ');
-          body.push(labelled(level.level, spells));
+          body.push(labelled(isolateEnglish(level.level, lang), isolateEnglish(spells, lang)));
         }
         for (const line of block.extra) {
-          body.push(noteLine(line));
+          body.push(noteLine(isolateEnglish(line, lang)));
         }
         body.push(
           buildButtonGrid([
@@ -13930,7 +14102,7 @@ const CreatureGenMod = (() => {
       ];
       for (const [key, text] of rows) {
         if (text) {
-          body.push(labelled(t(`cards.${key}`, lang), escapeHtml(text)));
+          body.push(labelled(t(`cards.${key}`, lang), isolateEnglish(escapeHtml(text), lang)));
         }
       }
       if (creature.specialAbilities.length) {
@@ -13956,7 +14128,7 @@ const CreatureGenMod = (() => {
         return;
       }
       const everyone = toText(show).toLowerCase() === 'show';
-      const body = [`<div>${escapeHtml(sa.text)}</div>`];
+      const body = [englishText(sa.text)];
       if (!everyone && isGm(ctx.playerId)) {
         body.push(
           buildButtonGrid([actButton(ctx, t('buttons.showPlayers', lang), `sa ${index} show`)])
@@ -13970,7 +14142,7 @@ const CreatureGenMod = (() => {
         whisperError(ctx.playerId, t('errors.noFlavour', lang));
         return;
       }
-      send(ctx, creature.name, [`<div><em>${escapeHtml(creature.flavour)}</em></div>`], {
+      send(ctx, creature.name, [englishText(creature.flavour, 'em')], {
         everyone: true,
       });
     },
@@ -13979,15 +14151,18 @@ const CreatureGenMod = (() => {
       const c = creature;
       const line = (key, text) =>
         text || text === 0 ? labelled(t(`cards.${key}`, lang), escapeHtml(String(text))) : '';
+      const english = (text) => isolateEnglish(text, lang);
       const body = [
         noteLine([c.cr ? `CR ${c.cr}` : '', c.xp ? `XP ${c.xp}` : ''].filter(Boolean).join(' · ')),
-        noteLine([c.alignment, c.size, c.type].filter(Boolean).join(' ')),
+        noteLine(english([c.alignment, c.size, c.type].filter(Boolean).join(' '))),
         line('init', signed(c.init ?? 0)),
         line(
           'senses',
-          [listText(c.senses), c.perception !== null ? `Perception ${signed(c.perception)}` : '']
-            .filter(Boolean)
-            .join('; ')
+          english(
+            [listText(c.senses), c.perception !== null ? `Perception ${signed(c.perception)}` : '']
+              .filter(Boolean)
+              .join('; ')
+          )
         ),
         buildSectionLabel(t('cards.defense', lang)),
         line(
@@ -14002,17 +14177,22 @@ const CreatureGenMod = (() => {
         ),
         line(
           'hp',
-          [c.hp.hp, c.hp.dice ? `(${c.hp.dice})` : '', c.hp.extra].filter(Boolean).join(' ')
+          english(
+            [c.hp.hp, c.hp.dice ? `(${c.hp.dice})` : '', c.hp.extra].filter(Boolean).join(' ')
+          )
         ),
         line(
           'saves',
           SAVES.map((s) => `${t('cards.' + s, lang)} ${signed(c.saves[s].value ?? 0)}`).join(', ')
         ),
         buildSectionLabel(t('cards.offense', lang)),
-        line('speed', listText(c.speed)),
-        line('melee', c.melee.map(optionLabel).join(` ${t('cards.or', lang)} `)),
-        line('ranged', c.ranged.map(optionLabel).join(` ${t('cards.or', lang)} `)),
-        line('space', [c.space, c.reach].filter(Boolean).join('; ')),
+        line('speed', english(listText(c.speed))),
+        line('melee', c.melee.map((o) => english(optionLabel(o))).join(` ${t('cards.or', lang)} `)),
+        line(
+          'ranged',
+          c.ranged.map((o) => english(optionLabel(o))).join(` ${t('cards.or', lang)} `)
+        ),
+        line('space', english([c.space, c.reach].filter(Boolean).join('; '))),
         buildSectionLabel(t('cards.statistics', lang)),
         line(
           'abilities',
@@ -14020,9 +14200,11 @@ const CreatureGenMod = (() => {
         ),
         line(
           'combat',
-          `BAB ${signed(c.bab ?? 0)}; CMB ${signed(c.cmb.value ?? 0)}; CMD ${c.cmd.value ?? '—'}`
+          english(
+            `BAB ${signed(c.bab ?? 0)}; CMB ${signed(c.cmb.value ?? 0)}; CMD ${c.cmd.value ?? '—'}`
+          )
         ),
-        line('languages', c.languages),
+        line('languages', english(c.languages)),
       ];
       send(ctx, c.name, body);
     },
@@ -14142,8 +14324,8 @@ const CreatureGenMod = (() => {
             : Number(code.slice(1));
         return Number.isFinite(n) && n > 0 ? String.fromCodePoint(n) : whole;
       }
-      const named = NAMED_ENTITIES[code.toLowerCase()];
-      return named === undefined ? whole : named;
+      const name = code.toLowerCase();
+      return Object.hasOwn(NAMED_ENTITIES, name) ? NAMED_ENTITIES[name] : whole;
     });
   }
 
@@ -14396,6 +14578,17 @@ treasure = other_items_treasure`;
     },
   });
 
+  /**
+   * Finds a built-in template by its key. Names every object has, such as
+   * "constructor", are not templates.
+   *
+   * @param {string} key Template key.
+   * @returns {object|null} Template, or null when there is none.
+   */
+  function builtInTemplate(key) {
+    return Object.hasOwn(TEMPLATES, key) ? TEMPLATES[key] : null;
+  }
+
   // Sheet templates ("profiles"): where a creature's values go on a character
   // sheet, as well as the CGen_ attributes CreatureGen always writes.
   //
@@ -14443,7 +14636,7 @@ treasure = other_items_treasure`;
    * @returns {boolean} True when it is.
    */
   function isField(field) {
-    return field in FIELDS || /^skill:.+/i.test(field);
+    return Object.hasOwn(FIELDS, field) || /^skill:.+/i.test(field);
   }
 
   /**
@@ -14645,8 +14838,9 @@ treasure = other_items_treasure`;
     if (!name || name === 'none') {
       return { map: [], unknown: [], missing: false };
     }
-    if (TEMPLATES[name]) {
-      return { ...readProfile(TEMPLATES[name].text), missing: false };
+    const builtIn = builtInTemplate(name);
+    if (builtIn) {
+      return { ...readProfile(builtIn.text), missing: false };
     }
     const handout = findProfileHandout(name);
     if (!handout) {
@@ -15394,7 +15588,8 @@ treasure = other_items_treasure`;
     while (end > 0 && /[:.\s]/.test(text[end - 1])) {
       end--;
     }
-    return HEADINGS[text.slice(0, end).trim()] || null;
+    const heading = text.slice(0, end).trim();
+    return Object.hasOwn(HEADINGS, heading) ? HEADINGS[heading] : null;
   }
 
   // Labels that start a line of their own in each section. A line starting with
@@ -16601,7 +16796,7 @@ treasure = other_items_treasure`;
         t('warnings.profileLines', lang, { name, lines: profile.unknown.slice(0, 5).join('; ') })
       );
     }
-    const sheet = TEMPLATES[name] || TEMPLATES[profile.extends];
+    const sheet = builtInTemplate(name) || builtInTemplate(profile.extends);
     if (sheet?.note) {
       notes.push(t(`warnings.${sheet.note}`, lang));
     }
@@ -17158,7 +17353,7 @@ treasure = other_items_treasure`;
     const found = Object.keys(TEMPLATES).filter((k) =>
       TEMPLATES[k].signature.some((a) => survey.attrs.has(a.toLowerCase()))
     );
-    const target = TEMPLATES[name] ? name : profile.extends;
+    const target = builtInTemplate(name) ? name : profile.extends;
     if (found.length) {
       lines.push(t('check.found', lang, { names: found.map((k) => TEMPLATES[k].name).join(', ') }));
     }
@@ -17333,7 +17528,7 @@ treasure = other_items_treasure`;
    */
   async function runCheck(playerId, tokens, lang) {
     const name = getSettings().profile;
-    const chosen = name === 'none' ? null : TEMPLATES[name]?.name || name;
+    const chosen = name === 'none' ? null : builtInTemplate(name)?.name || name;
     const profile = await loadProfile(name);
     const survey = surveySheets();
     const report = { warn: [], templateLines: [], lines: [], survey };
@@ -17468,7 +17663,8 @@ treasure = other_items_treasure`;
     const raw = (key) => tRaw(`handout.${key}`, lang);
     const p = (html) => `<p style="${STYLE.p}">${html}</p>`;
     const h2 = (key) => `<h2 style="${STYLE.h2}">${h(key)}</h2>`;
-    const code = (text) => `<code style="${STYLE.code}">${escapeHtml(text)}</code>`;
+    const code = (text) =>
+      `<code style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</code>`;
     const commands = table(
       [t('handout.commands.command', lang), t('handout.commands.does', lang)],
       COMMAND_LIST.map(([args, key]) => [
@@ -17497,7 +17693,7 @@ treasure = other_items_treasure`;
     ].join(' ');
     const o = AUTHOR_LINKS.original;
     const m = AUTHOR_LINKS.maintainer;
-    return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, t('handout.subtitle', lang, { version: SCRIPT_VERSION }))}
     ${p(h('intro'))}
     ${h2('quickStart.title')}
@@ -17516,7 +17712,7 @@ treasure = other_items_treasure`;
     ${p(h('profiles.intro'))}
     ${list(raw('profiles.builtIn'))}
     ${p(h('profiles.custom', { prefix: PROFILE_HANDOUT_PREFIX }))}
-    <pre style="${STYLE.code}">extends pf1-roll20
+    <pre style="${STYLE.code}${getEnglishDirectionStyle(lang)}">extends pf1-roll20
 hp = hp|max
 "1" = npc
 skill:Stealth = stealth
@@ -17538,6 +17734,7 @@ skip npc_dr</pre>
     ${p(h('credits.ogl'))}
     <div style="${STYLE.footer}">${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
   </div>`;
+    return keepCodeLtr(html, lang);
   }
 
   /**
@@ -17556,7 +17753,7 @@ skip npc_dr</pre>
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_BODY_PX)}`;
     const q = (key) => `?{${tr(key).replaceAll(/[|,{}]/g, ' ')}}`;
 
-    return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
     ${group('deck.importTitle', 'deck.importDesc', [btn('importSelected', ''), btn('importNamed', `--name ${q('prompts.name')}`, true), btn('importHandout', `--from-handout ${q('prompts.handout')}`, true)])}
     ${group('deck.updateTitle', 'deck.updateDesc', [btn('update', '--update')])}
@@ -17564,6 +17761,7 @@ skip npc_dr</pre>
     ${group('deck.menuTitle', 'deck.menuDesc', [btn('menu', 'menu'), btn('settings', 'config', true), btn('help', 'help', true)])}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
+    return keepCodeLtr(html, lang);
   }
 
   /**
@@ -17673,9 +17871,9 @@ skip npc_dr</pre>
       if (value === 'none') {
         return t('choices.profile.none', lang);
       }
-      return TEMPLATES[value]
-        ? TEMPLATES[value].name
-        : t('choices.profile.custom', lang, { name: toText(value) });
+      return (
+        builtInTemplate(value)?.name || t('choices.profile.custom', lang, { name: toText(value) })
+      );
     }
     if (key === 'language') {
       const def = LOCALE_DEFINITIONS.find((d) => d.code === value);
@@ -17845,6 +18043,11 @@ skip npc_dr</pre>
       return;
     }
     const name = args.slice(1).join(' ').trim() || TEMPLATES[key].name;
+    // A name the setting would refuse must not leave a handout behind
+    if (!checkSetting('profile', name).ok) {
+      whisperError(playerId, t('errors.badSetting', lang, { key: 'profile', value: name }));
+      return;
+    }
     if (findProfileHandout(name)) {
       whisperError(
         playerId,
@@ -17896,7 +18099,7 @@ skip npc_dr</pre>
         const end = i + 1 < found.length ? found[i + 1].index : body.length;
         let name = m[2].toLowerCase();
         if (m[1] === '-') {
-          name = LEGACY_OPTIONS[name] || name;
+          name = Object.hasOwn(LEGACY_OPTIONS, name) ? LEGACY_OPTIONS[name] : name;
         }
         options[name] = body.slice(start, end).trim();
       });
