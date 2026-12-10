@@ -5,7 +5,7 @@
  * Name: Blood and Honor
  * Script: BloodAndHonor.js
  * Version: 1.1.0
- * Built: 2026-12-10T21:40:30.709Z
+ * Built: 2026-12-10T22:30:10.076Z
  */
 const BloodandHonorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const BloodandHonorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Blood and Honor';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T21:40:30.709Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T22:30:10.076Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -390,7 +390,7 @@ const BloodandHonorMod = (() => {
    */
   function parseColour(raw) {
     const text = toText(raw).toLowerCase();
-    if (text in COLOUR_NAMES) {
+    if (Object.hasOwn(COLOUR_NAMES, text)) {
       return text;
     }
     const hex = text.replace(/^#/, '');
@@ -407,7 +407,7 @@ const BloodandHonorMod = (() => {
    * @returns {string} #rrggbb.
    */
   function colourHex(colour) {
-    return COLOUR_NAMES[colour] || colour;
+    return Object.hasOwn(COLOUR_NAMES, colour) ? COLOUR_NAMES[colour] : colour;
   }
 
   /**
@@ -13200,7 +13200,7 @@ const BloodandHonorMod = (() => {
    * @returns {{ok: boolean, value?: *}} The clean value when accepted.
    */
   function checkSetting(key, value) {
-    if (!(key in DEFAULT_SETTINGS)) {
+    if (!Object.hasOwn(DEFAULT_SETTINGS, key)) {
       return { ok: false };
     }
     return accepted(settingChecker(key)(key, value));
@@ -14466,7 +14466,7 @@ const BloodandHonorMod = (() => {
     }
     const m = /\bbloodcolou?r_(#?\w+)/i.exec(readNotes(token));
     const noted = m ? parseColour(m[1]) : null;
-    if (noted && (noted in COLOUR_NAMES || m[1].startsWith('#'))) {
+    if (noted && (Object.hasOwn(COLOUR_NAMES, noted) || m[1].startsWith('#'))) {
       return noted;
     }
     return getSettings().colour;
@@ -15066,7 +15066,7 @@ const BloodandHonorMod = (() => {
    * @returns {string} Text.
    */
   function colourLabel(colour, lang) {
-    return colour in COLOUR_NAMES ? t(`colours.${colour}`, lang) : colour;
+    return Object.hasOwn(COLOUR_NAMES, colour) ? t(`colours.${colour}`, lang) : colour;
   }
 
   /**

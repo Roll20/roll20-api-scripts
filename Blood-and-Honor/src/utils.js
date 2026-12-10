@@ -151,7 +151,7 @@ export function truncate(text, max) {
  */
 export function parseColour(raw) {
   const text = toText(raw).toLowerCase();
-  if (text in COLOUR_NAMES) {
+  if (Object.hasOwn(COLOUR_NAMES, text)) {
     return text;
   }
   const hex = text.replace(/^#/, '');
@@ -168,7 +168,7 @@ export function parseColour(raw) {
  * @returns {string} #rrggbb.
  */
 export function colourHex(colour) {
-  return COLOUR_NAMES[colour] || colour;
+  return Object.hasOwn(COLOUR_NAMES, colour) ? COLOUR_NAMES[colour] : colour;
 }
 
 /**

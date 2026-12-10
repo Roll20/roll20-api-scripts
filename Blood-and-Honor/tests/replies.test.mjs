@@ -7,7 +7,8 @@ import { test } from 'node:test';
 import { normalizeLocale } from '../src/i18n.js';
 import en from '../src/locales/locale/en-US.js';
 import fr from '../src/locales/locale/fr.js';
-import { escapeHtml } from '../src/utils.js';
+import { checkSetting } from '../src/state.js';
+import { colourHex, escapeHtml, parseColour } from '../src/utils.js';
 import { addCharacter, addToken, start } from './helpers.mjs';
 
 const MINE = 'https://files.d20.io/images/123456/aBc-D_e9/';
@@ -158,7 +159,7 @@ test('a language is found by code, by alias and in any case, and nothing else is
   assert.equal(normalizeLocale(undefined), '');
 });
 
-// Names every JavaScript object has, which must not be taken for languages.
+// Names every JavaScript object has, which must not be taken for languages or colours.
 const BUILT_IN_NAMES = ['constructor', '__proto__', 'toString', 'hasOwnProperty'];
 
 test('a language the Mod does not have is refused, keeping the one in use', () => {
@@ -204,4 +205,58 @@ test('built-in JavaScript names are not languages', () => {
   for (const name of BUILT_IN_NAMES) {
     assert.equal(normalizeLocale(name), '', name);
   }
+});
+
+test('built-in JavaScript names are not colours or settings', () => {
+  for (const name of BUILT_IN_NAMES) {
+    assert.equal(parseColour(name), null, name);
+    assert.equal(colourHex(name), name);
+    assert.deepEqual(checkSetting(name, 'on'), { ok: false }, name);
+  }
+  assert.equal(parseColour('Green'), 'green');
+});
+
+test('a colour the Mod does not know is refused, keeping the one in use', () => {
+  const api = start();
+  const token = addToken(api);
+  api.command('!blood config colour green');
+  for (const typed of ['plaid', ...BUILT_IN_NAMES]) {
+    refused(
+      api,
+      `!blood config colour ${typed}`,
+      shown(en.errors.settingRejected, { setting: 'colour', value: typed })
+    );
+    refused(api, `!blood set colour ${typed}`, shown(en.errors.badColour, { colour: typed }), [
+      token,
+    ]);
+  }
+  assert.equal(api.bhState().settings.colour, 'green');
+});
+
+test('a built-in JavaScript name is not a setting, an amount, an image or a command', () => {
+  const api = start();
+  const token = addToken(api);
+  for (const typed of BUILT_IN_NAMES) {
+    refused(api, `!blood config ${typed} on`, shown(en.errors.unknownSetting, { setting: typed }));
+    refused(api, `!blood spatter ${typed}`, shown(en.errors.badAmountName, { name: typed }), [
+      token,
+    ]);
+    refused(api, `!blood amount ${typed} size 5`, shown(en.errors.badAmountName, { name: typed }));
+    refused(api, `!blood level add 5 ${typed}`, shown(en.errors.badLevel));
+    refused(api, `!blood image set ${typed} off`, shown(en.errors.badSlot, { slot: typed }));
+    refused(
+      api,
+      `!blood ${typed}`,
+      shown(en.errors.unknownCommand, { command: typed.toLowerCase() })
+    );
+  }
+});
+
+test('a built-in JavaScript name in the GM notes or saved settings is not a colour', () => {
+  const state = { BloodAndHonor: { schemaVersion: 1, settings: { colour: 'constructor' } } };
+  const api = start({ state });
+  assert.equal(api.bhState().settings.colour, 'red');
+  const token = addToken(api, { gmnotes: 'bloodcolor_constructor' });
+  api.setHp(token, 5);
+  assert.ok(api.blood().length > 0);
 });

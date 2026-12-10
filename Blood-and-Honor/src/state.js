@@ -418,7 +418,7 @@ export function getLang() {
  * @returns {{ok: boolean, value?: *}} The clean value when accepted.
  */
 export function checkSetting(key, value) {
-  if (!(key in DEFAULT_SETTINGS)) {
+  if (!Object.hasOwn(DEFAULT_SETTINGS, key)) {
     return { ok: false };
   }
   return accepted(settingChecker(key)(key, value));

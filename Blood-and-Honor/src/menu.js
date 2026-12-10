@@ -200,7 +200,7 @@ const note = buildNote;
  * @returns {string} Text.
  */
 export function colourLabel(colour, lang) {
-  return colour in COLOUR_NAMES ? t(`colours.${colour}`, lang) : colour;
+  return Object.hasOwn(COLOUR_NAMES, colour) ? t(`colours.${colour}`, lang) : colour;
 }
 
 /**

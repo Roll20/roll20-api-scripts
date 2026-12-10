@@ -86,7 +86,7 @@ export function colourFor(token) {
   }
   const m = /\bbloodcolou?r_(#?\w+)/i.exec(readNotes(token));
   const noted = m ? parseColour(m[1]) : null;
-  if (noted && (noted in COLOUR_NAMES || m[1].startsWith('#'))) {
+  if (noted && (Object.hasOwn(COLOUR_NAMES, noted) || m[1].startsWith('#'))) {
     return noted;
   }
   return getSettings().colour;
