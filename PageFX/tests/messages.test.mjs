@@ -3,6 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import vm from 'node:vm';
 
 import { getLocale, normalizeLocale, t, tRaw } from '../src/i18n.js';
 import { escapeHtml } from '../src/utils.js';
@@ -154,6 +155,58 @@ describe('commands that cannot be carried out', () => {
       });
       assert.equal(game.fxState().paused, true, `${word} leaves the effects paused`);
     }
+  });
+
+  test('words every JavaScript object knows are not effect IDs', () => {
+    const { game, token } = withEffect();
+    const before = plain(effectOf(game, token));
+    const shared = vm.runInContext('Object.prototype', game.sandbox);
+    for (const id of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) {
+      for (const command of [
+        'off',
+        'pause',
+        'toggle',
+        'fire',
+        'edit',
+        'intensity 2',
+        'name X',
+        'delete',
+      ]) {
+        says(game, `!pagefx ${command} --ids ${id}`, 'errors.unknownIds', { ids: id });
+      }
+      const api = game.sandbox.PageFX;
+      assert.equal(api.stop(id), false, id);
+      assert.equal(api.remove(id), false, id);
+      assert.equal(api.getEffect(id), null, id);
+      assert.equal(api.fire(id), 0, id);
+    }
+    assert.deepEqual(Object.keys(shared), [], 'no shared object is changed');
+    assert.deepEqual(plain(effectOf(game, token)), before);
+    assert.ok(!game.logs.some((l) => l.includes('ERROR')));
+  });
+
+  test('a language PageFX does not have is refused, keeping the one in use', () => {
+    const { game } = withEffect();
+    const language = () => game.fxState().settings.language;
+    for (const value of ['klingon', 'constructor', '__proto__', 'toString']) {
+      says(game, `!pagefx set language ${value}`, 'errors.badSetting', {
+        setting: 'language',
+        value,
+      });
+      assert.equal(language(), 'en-US', value);
+    }
+    game.command('!pagefx set language fr');
+    for (const value of ['klingon', 'constructor']) {
+      game.command(`!pagefx set language ${value}`);
+      assert.equal(language(), 'fr', value);
+    }
+    // So is one from the One-Click page.
+    const again = createSandbox({
+      state: { PageFX: plain(game.fxState()) },
+      globalconfig: { pagefx: { language: 'klingon' } },
+    });
+    again.ready();
+    assert.equal(again.fxState().settings.language, 'fr');
   });
 
   test('settings refuse values they cannot hold', () => {

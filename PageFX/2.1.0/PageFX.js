@@ -5,7 +5,7 @@
  * Name: PageFX
  * Script: PageFX.js
  * Version: 2.1.0
- * Built: 2026-12-10T20:22:53.125Z
+ * Built: 2026-12-10T21:39:17.938Z
  */
 const PageFXMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const PageFXMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'PageFX';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T20:22:53.125Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T21:39:17.938Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -14552,7 +14552,7 @@ const PageFXMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -14991,7 +14991,11 @@ const PageFXMod = (() => {
   function setSetting(key, value) {
     const s = getSettings();
     if (key === 'language') {
-      s.language = getLocale(value);
+      const locale = normalizeLocale(value);
+      if (!locale) {
+        return false;
+      }
+      s.language = locale;
       return true;
     }
     if (BOOLEAN_SETTINGS.includes(key)) {
@@ -15081,7 +15085,9 @@ const PageFXMod = (() => {
    * @returns {Effect|undefined} Effect.
    */
   function getEffect(id) {
-    return getState().effects[id];
+    const { effects } = getState();
+    // IDs can be typed, and every object also answers to "constructor" and others.
+    return Object.hasOwn(effects, id) ? effects[id] : undefined;
   }
 
   /**
