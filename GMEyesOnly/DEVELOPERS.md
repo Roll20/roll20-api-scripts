@@ -66,6 +66,7 @@ A pack is `{ id, label, modes, groups: [{ id, rolls: [...] }] }`. A roll is `{ i
 npm install
 npm run build -- --no-bump   # bundle into GMEyesOnly.js and 1.0.0/GMEyesOnly.js
 npm test                     # node --test tests/*.test.mjs
+npm run coverage             # tests with line coverage of src/, writes coverage/lcov.info for SonarQube
 node scripts/check-locale.mjs   # every translation against en-US
 ```
 
