@@ -57,6 +57,12 @@ To set a specific version and build:
 npm run build -- 1.5.0
 ```
 
+Tests with line coverage of `src/` and `scripts/`, written to `coverage/lcov.info` (ignored by git) for SonarQube:
+
+```bash
+npm run coverage
+```
+
 Watch mode:
 
 ```bash

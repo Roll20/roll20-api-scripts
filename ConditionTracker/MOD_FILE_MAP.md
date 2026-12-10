@@ -79,4 +79,6 @@ Scope notes:
 | `src/savedEffectsCommands.js` | Saved-effects command handlers, menus/wizards, promotion flow, and GM reminder processing.                                                      |
 | `src/utils.js`                | Shared utility helpers (text conversion, JSON parsing, object lookups, player/GM helpers).                                                      |
 | `tests/roll20-stub.mjs`       | A stubbed Roll20 sandbox that loads the built `ConditionTracker.js` in a Node `vm` context.                                                     |
+| `scripts/coverage*.mjs`       | The line coverage report of `npm run coverage`.                                                                                                 |
+| `tests/game.mjs`              | The game most tests start from, and helpers to play it.                                                                                         |
 | `tests/*.test.mjs`            | Node tests run with `npm test`.                                                                                                                 |

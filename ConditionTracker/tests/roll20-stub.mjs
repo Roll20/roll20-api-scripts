@@ -8,11 +8,15 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BUNDLE = fs.readFileSync(path.join(__dirname, '..', 'ConditionTracker.js'), 'utf8');
+// The coverage run (scripts/coverage.mjs) tests its own bundle, which has a source map.
+const BUNDLE_FILE = process.env.CT_TEST_BUNDLE || path.join(__dirname, '..', 'ConditionTracker.js');
+const BUNDLE = new vm.Script(fs.readFileSync(BUNDLE_FILE, 'utf8'), {
+  filename: pathToFileURL(BUNDLE_FILE).href,
+});
 
 /**
  * Decodes the HTML entities the Mod's escaping produces.
@@ -247,6 +251,6 @@ export function createSandbox({ state = {}, useroptions, setup } = {}) {
 
   setup?.(api);
   vm.createContext(sandbox);
-  vm.runInContext(BUNDLE, sandbox);
+  BUNDLE.runInContext(sandbox);
   return api;
 }
