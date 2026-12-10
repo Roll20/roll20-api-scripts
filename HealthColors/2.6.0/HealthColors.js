@@ -5,7 +5,7 @@
  * Name: HealthColors (One-Click: Aura/Tint HealthColors)
  * Script: HealthColors.js
  * Version: 2.6.0
- * Built: 2026-12-10T21:44:12.930Z
+ * Built: 2026-12-10T22:25:01.523Z
  */
 const HealthColorsMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HealthColorsMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'HealthColors';
   const VERSION = '2.6.0';
-  const UPDATED = '2026-12-10T21:44:12.930Z';
+  const UPDATED = '2026-12-10T22:25:01.523Z';
 
   /** State shape version: a different value wipes state.HealthColors on load. */
   const SCHEMA_VERSION = '1.1.0';
@@ -339,7 +339,8 @@ const HealthColorsMod = (() => {
     const normalizedPct = Math.max(0, Number(pct) || 0);
     if (normalizedPct > 100) return '#0000ff';
     const paletteName = state?.HealthColors?.colorPalette || 'default';
-    const { high, mid, low, dead } = COLOR_PALETTES[paletteName] || COLOR_PALETTES.default;
+    const { high, mid, low, dead } =
+      COLOR_PALETTES[Object.hasOwn(COLOR_PALETTES, paletteName) ? paletteName : 'default'];
     const rgbToHex = (rgb) =>
       // eslint-disable-next-line no-bitwise
       `#${((1 << 24) + (rgb[0] << 16) + (rgb[1] << 8) + rgb[2]).toString(16).slice(1)}`;
@@ -1117,7 +1118,7 @@ const HealthColorsMod = (() => {
    */
   function normalizePalette(value, fallback) {
     const p = (value || '').trim().toLowerCase();
-    return COLOR_PALETTES[p] ? p : fallback;
+    return Object.hasOwn(COLOR_PALETTES, p) ? p : fallback;
   }
   /**
    * Normalizes a percentage setting to an integer between 0 and 100.
@@ -1185,27 +1186,49 @@ const HealthColorsMod = (() => {
       .replace(/^status_/i, '');
   }
   /**
-   * Splits a death-save attribute setting into individual attribute names.
+   * Splits a comma-separated list into trimmed, non-empty names.
    *
    * @param {string} config - Single name or comma-separated list.
-   * @returns {string[]} Trimmed, non-empty attribute names.
+   * @returns {string[]} Names.
    */
-  function parseAttrList(config) {
+  function splitNames(config) {
     return String(config || '')
       .split(',')
       .map((name) => name.trim())
       .filter(Boolean);
   }
   /**
+   * Returns true for a name every JavaScript object has (such as constructor). Field names
+   * are looked up in plain objects, in lower case, so such a name would find the built-in.
+   *
+   * @param {string} name - Field name.
+   * @returns {boolean} Whether the name is a built-in one.
+   */
+  function isBuiltInName(name) {
+    return name.toLowerCase() in Object.prototype;
+  }
+  /**
+   * Splits a death-save attribute setting into individual attribute names, leaving out
+   * JavaScript's built-in names (an older version may have saved one).
+   *
+   * @param {string} config - Single name or comma-separated list.
+   * @returns {string[]} Trimmed, non-empty attribute names.
+   */
+  function parseAttrList(config) {
+    return splitNames(config).filter((name) => !isBuiltInName(name));
+  }
+  /**
    * Normalizes a death-save attribute setting (single name or comma-separated list),
-   * trimming whitespace and dropping empty entries. Returns fallback when blank.
+   * trimming whitespace and dropping empty entries. Returns fallback when blank or when
+   * any name is one of JavaScript's built-in names.
    *
    * @param {string} value    - Candidate attribute name or list.
-   * @param {string} fallback - Fallback when blank.
+   * @param {string} fallback - Fallback when invalid.
    * @returns {string} Cleaned, comma-joined setting or the fallback.
    */
   function normalizeAttrName(value, fallback) {
-    return parseAttrList(value).join(',') || fallback;
+    const names = splitNames(value);
+    return names.some(isBuiltInName) ? fallback : names.join(',') || fallback;
   }
   /**
    * Parses a One-Click checkbox/boolean option. Roll20 delivers a ticked checkbox as the
@@ -1396,6 +1419,7 @@ const HealthColorsMod = (() => {
       setUsage: 'Gebruik **!aura set <setting> <value>**. Instellings: {settings}.',
       setUnknown: 'Onbekende instelling “{setting}”.',
       setDone: '{setting} is nou {value}.',
+      setInvalid: 'Kan {setting} nie op “{value}” stel nie. Gebruik: {allowed}. Dit is steeds {current}.',
       languageSet: 'HealthColors praat nou {language}.',
       languageUnknown: 'Onbekende taal “{language}”. Gebruik een van hierdie kodes: {codes}.',
     },
@@ -1915,6 +1939,7 @@ const HealthColorsMod = (() => {
       setUsage: 'Fes servir **!aura set <setting> <value>**. Opcions: {settings}.',
       setUnknown: 'Opció desconeguda «{setting}».',
       setDone: '{setting} ara és {value}.',
+      setInvalid: 'No es pot establir {setting} en «{value}». Fes servir: {allowed}. Encara és {current}.',
       languageSet: 'HealthColors ara parla {language}.',
       languageUnknown: 'Idioma desconegut «{language}». Fes servir un d’aquests codis: {codes}.',
     },
@@ -2436,6 +2461,7 @@ const HealthColorsMod = (() => {
       setUsage: '請使用 **!aura set <setting> <value>**。可用設定：{settings}。',
       setUnknown: '未知設定「{setting}」。',
       setDone: '{setting} 現在是 {value}。',
+      setInvalid: '無法將 {setting} 設為「{value}」。可用值：{allowed}。目前仍是 {current}。',
       languageSet: 'HealthColors 現在使用 {language}。',
       languageUnknown: '未知語言「{language}」。請使用下列代碼之一：{codes}。',
     },
@@ -2948,6 +2974,7 @@ const HealthColorsMod = (() => {
       setUsage: 'Použij **!aura set <setting> <value>**. Nastavení: {settings}.',
       setUnknown: 'Neznámé nastavení „{setting}“.',
       setDone: '{setting} je teď {value}.',
+      setInvalid: 'Nastavení {setting} nelze změnit na „{value}“. Použij: {allowed}. Stále je {current}.',
       languageSet: 'HealthColors teď mluví jazykem: {language}.',
       languageUnknown: 'Neznámý jazyk „{language}“. Použij jeden z těchto kódů: {codes}.',
     },
@@ -3468,6 +3495,7 @@ const HealthColorsMod = (() => {
       setUsage: 'Brug **!aura set <setting> <value>**. Indstillinger: {settings}.',
       setUnknown: 'Ukendt indstilling “{setting}”.',
       setDone: '{setting} er nu {value}.',
+      setInvalid: 'Kan ikke sætte {setting} til “{value}”. Brug: {allowed}. Den er stadig {current}.',
       languageSet: 'HealthColors taler nu {language}.',
       languageUnknown: 'Ukendt sprog “{language}”. Brug en af disse koder: {codes}.',
     },
@@ -3985,6 +4013,7 @@ const HealthColorsMod = (() => {
       setUsage: 'Gebruik **!aura set <setting> <value>**. Instellingen: {settings}.',
       setUnknown: 'Onbekende instelling “{setting}”.',
       setDone: '{setting} is nu {value}.',
+      setInvalid: 'Kan {setting} niet op “{value}” zetten. Gebruik: {allowed}. Het is nog steeds {current}.',
       languageSet: 'HealthColors spreekt nu {language}.',
       languageUnknown: 'Onbekende taal “{language}”. Gebruik een van deze codes: {codes}.',
     },
@@ -4504,6 +4533,7 @@ const HealthColorsMod = (() => {
       setUsage: 'Use **!aura set <setting> <value>**. Settings: {settings}.',
       setUnknown: 'Unknown setting "{setting}".',
       setDone: '{setting} is now {value}.',
+      setInvalid: 'Cannot set {setting} to "{value}". Use: {allowed}. It is still {current}.',
       languageSet: 'HealthColors now speaks {language}.',
       languageUnknown: 'Unknown language "{language}". Use one of these codes: {codes}.',
     },
@@ -5020,6 +5050,7 @@ const HealthColorsMod = (() => {
       setUsage: 'Käytä komentoa **!aura set <setting> <value>**. Asetukset: {settings}.',
       setUnknown: 'Tuntematon asetus "{setting}".',
       setDone: '{setting} on nyt {value}.',
+      setInvalid: 'Asetukselle {setting} ei voi antaa arvoa "{value}". Käytä: {allowed}. Se on yhä {current}.',
       languageSet: 'HealthColorsin kieli on nyt {language}.',
       languageUnknown: 'Tuntematon kieli "{language}". Käytä jotakin näistä koodeista: {codes}.',
     },
@@ -5541,6 +5572,7 @@ const HealthColorsMod = (() => {
       setUsage: 'Utilisez **!aura set <setting> <value>**. Réglages : {settings}.',
       setUnknown: 'Réglage inconnu « {setting} ».',
       setDone: '{setting} vaut maintenant {value}.',
+      setInvalid: 'Impossible de régler {setting} sur « {value} ». Utilisez : {allowed}. La valeur reste {current}.',
       languageSet: 'HealthColors parle maintenant {language}.',
       languageUnknown: 'Langue inconnue « {language} ». Utilisez l’un de ces codes : {codes}.',
     },
@@ -6066,6 +6098,8 @@ const HealthColorsMod = (() => {
       setUsage: 'Verwendung: **!aura set <setting> <value>**. Einstellungen: {settings}.',
       setUnknown: 'Unbekannte Einstellung "{setting}".',
       setDone: '{setting} ist jetzt {value}.',
+      setInvalid:
+        '{setting} kann nicht auf "{value}" gesetzt werden. Möglich: {allowed}. Der Wert ist weiterhin {current}.',
       languageSet: 'HealthColors spricht jetzt {language}.',
       languageUnknown: 'Unbekannte Sprache "{language}". Verwende einen dieser Codes: {codes}.',
     },
@@ -6590,6 +6624,7 @@ const HealthColorsMod = (() => {
       setUsage: 'Χρησιμοποιήστε **!aura set <setting> <value>**. Ρυθμίσεις: {settings}.',
       setUnknown: 'Άγνωστη ρύθμιση "{setting}".',
       setDone: 'Το {setting} είναι τώρα {value}.',
+      setInvalid: 'Το {setting} δεν μπορεί να οριστεί σε "{value}". Χρησιμοποιήστε: {allowed}. Παραμένει {current}.',
       languageSet: 'Το HealthColors μιλά τώρα {language}.',
       languageUnknown: 'Άγνωστη γλώσσα "{language}". Χρησιμοποιήστε έναν από αυτούς τους κωδικούς: {codes}.',
     },
@@ -7115,6 +7150,7 @@ const HealthColorsMod = (() => {
       setUsage: 'יש להשתמש ב-**!aura set <setting> <value>**. הגדרות: {settings}.',
       setUnknown: 'הגדרה לא ידועה "{setting}".',
       setDone: '{setting} כעת {value}.',
+      setInvalid: 'לא ניתן להגדיר את {setting} לערך "{value}". יש להשתמש ב: {allowed}. הערך נשאר {current}.',
       languageSet: 'HealthColors מדבר עכשיו {language}.',
       languageUnknown: 'שפה לא ידועה "{language}". יש להשתמש באחד מהקודים האלה: {codes}.',
     },
@@ -7632,6 +7668,7 @@ const HealthColorsMod = (() => {
       setUsage: 'Használat: **!aura set <setting> <value>**. Beállítások: {settings}.',
       setUnknown: 'Ismeretlen beállítás: "{setting}".',
       setDone: '{setting} mostantól: {value}.',
+      setInvalid: 'A(z) {setting} nem állítható erre: "{value}". Lehetséges: {allowed}. Továbbra is: {current}.',
       languageSet: 'A HealthColors nyelve mostantól: {language}.',
       languageUnknown: 'Ismeretlen nyelv: "{language}". Használd az alábbi kódok egyikét: {codes}.',
     },
@@ -8156,6 +8193,7 @@ const HealthColorsMod = (() => {
       setUsage: 'Usa **!aura set <setting> <value>**. Impostazioni: {settings}.',
       setUnknown: 'Impostazione sconosciuta "{setting}".',
       setDone: '{setting} ora è {value}.',
+      setInvalid: 'Impossibile impostare {setting} su "{value}". Usa: {allowed}. Resta {current}.',
       languageSet: 'HealthColors ora parla {language}.',
       languageUnknown: 'Lingua sconosciuta "{language}". Usa uno di questi codici: {codes}.',
     },
@@ -8679,6 +8717,7 @@ const HealthColorsMod = (() => {
       setUsage: '**!aura set <setting> <value>** を使ってください。設定: {settings}。',
       setUnknown: '不明な設定「{setting}」です。',
       setDone: '{setting} は {value} になりました。',
+      setInvalid: '{setting} を「{value}」にはできません。使える値: {allowed}。{current} のままです。',
       languageSet: 'HealthColors は {language} で表示します。',
       languageUnknown: '不明な言語「{language}」です。次のコードのいずれかを使ってください: {codes}。',
     },
@@ -9197,6 +9236,8 @@ const HealthColorsMod = (() => {
       setUsage: '**!aura set <setting> <value>**를 사용하세요. 설정: {settings}.',
       setUnknown: '알 수 없는 설정 "{setting}"입니다.',
       setDone: '{setting}이(가) 이제 {value}입니다.',
+      setInvalid:
+        '{setting}을(를) "{value}"(으)로 설정할 수 없습니다. 사용할 수 있는 값: {allowed}. 여전히 {current}입니다.',
       languageSet: 'HealthColors가 이제 {language}(으)로 표시됩니다.',
       languageUnknown: '알 수 없는 언어 "{language}"입니다. 다음 코드 중 하나를 사용하세요: {codes}.',
     },
@@ -9714,6 +9755,7 @@ const HealthColorsMod = (() => {
       setUsage: 'Użyj **!aura set <setting> <value>**. Ustawienia: {settings}.',
       setUnknown: 'Nieznane ustawienie „{setting}”.',
       setDone: '{setting} ma teraz wartość {value}.',
+      setInvalid: 'Nie można ustawić {setting} na „{value}”. Użyj: {allowed}. Nadal jest {current}.',
       languageSet: 'HealthColors mówi teraz w języku: {language}.',
       languageUnknown: 'Nieznany język „{language}”. Użyj jednego z tych kodów: {codes}.',
     },
@@ -10235,6 +10277,7 @@ const HealthColorsMod = (() => {
       setUsage: 'Use **!aura set <setting> <value>**. Definições: {settings}.',
       setUnknown: 'Definição desconhecida "{setting}".',
       setDone: '{setting} é agora {value}.',
+      setInvalid: 'Não é possível definir {setting} como "{value}". Use: {allowed}. Continua a ser {current}.',
       languageSet: 'O HealthColors fala agora {language}.',
       languageUnknown: 'Idioma desconhecido "{language}". Use um destes códigos: {codes}.',
     },
@@ -10759,6 +10802,7 @@ const HealthColorsMod = (() => {
       setUsage: 'Use **!aura set <setting> <value>**. Configurações: {settings}.',
       setUnknown: 'Configuração desconhecida "{setting}".',
       setDone: '{setting} agora é {value}.',
+      setInvalid: 'Não é possível definir {setting} como "{value}". Use: {allowed}. Continua sendo {current}.',
       languageSet: 'O HealthColors agora fala {language}.',
       languageUnknown: 'Idioma desconhecido "{language}". Use um destes códigos: {codes}.',
     },
@@ -11280,6 +11324,8 @@ const HealthColorsMod = (() => {
       setUsage: 'Используйте **!aura set <setting> <value>**. Настройки: {settings}.',
       setUnknown: 'Неизвестная настройка «{setting}».',
       setDone: '{setting} теперь {value}.',
+      setInvalid:
+        'Нельзя задать для {setting} значение «{value}». Используйте: {allowed}. Значение по-прежнему {current}.',
       languageSet: 'Язык HealthColors: {language}.',
       languageUnknown: 'Неизвестный язык «{language}». Используйте один из этих кодов: {codes}.',
     },
@@ -11803,6 +11849,7 @@ const HealthColorsMod = (() => {
       setUsage: 'Usa **!aura set <setting> <value>**. Ajustes: {settings}.',
       setUnknown: 'Ajuste desconocido "{setting}".',
       setDone: '{setting} ahora es {value}.',
+      setInvalid: 'No se puede cambiar {setting} a "{value}". Usa: {allowed}. Sigue siendo {current}.',
       languageSet: 'HealthColors ahora habla {language}.',
       languageUnknown: 'Idioma desconocido "{language}". Usa uno de estos códigos: {codes}.',
     },
@@ -12329,6 +12376,7 @@ const HealthColorsMod = (() => {
       setUsage: 'Använd **!aura set <setting> <value>**. Inställningar: {settings}.',
       setUnknown: 'Okänd inställning "{setting}".',
       setDone: '{setting} är nu {value}.',
+      setInvalid: 'Kan inte ändra {setting} till "{value}". Använd: {allowed}. Den är fortfarande {current}.',
       languageSet: 'HealthColors talar nu {language}.',
       languageUnknown: 'Okänt språk "{language}". Använd en av dessa koder: {codes}.',
     },
@@ -12848,6 +12896,7 @@ const HealthColorsMod = (() => {
       setUsage: '**!aura set <setting> <value>** kullanın. Ayarlar: {settings}.',
       setUnknown: 'Bilinmeyen ayar "{setting}".',
       setDone: '{setting} artık {value}.',
+      setInvalid: '{setting}, "{value}" olarak ayarlanamaz. Kullanılabilir: {allowed}. Hâlâ {current}.',
       languageSet: 'HealthColors artık şu dili konuşuyor: {language}.',
       languageUnknown: 'Bilinmeyen dil "{language}". Şu kodlardan birini kullanın: {codes}.',
     },
@@ -13371,6 +13420,8 @@ const HealthColorsMod = (() => {
       setUsage: 'Використовуйте **!aura set <setting> <value>**. Налаштування: {settings}.',
       setUnknown: 'Невідоме налаштування «{setting}».',
       setDone: '{setting} тепер {value}.',
+      setInvalid:
+        'Не можна задати для {setting} значення «{value}». Використовуйте: {allowed}. Значення й далі {current}.',
       languageSet: 'Мова HealthColors: {language}.',
       languageUnknown: 'Невідома мова «{language}». Використовуйте один із цих кодів: {codes}.',
     },
@@ -16521,6 +16572,30 @@ const HealthColorsMod = (() => {
     return null;
   }
   /**
+   * Reads a heal/hurt effect setting: a hex colour, a Roll20 built-in effect name, a custom
+   * FX name/id (its canonical name is returned), or `default` for the shipped colour.
+   *
+   * @param {string} value        - Raw value.
+   * @param {string} defaultValue - Shipped default for this setting.
+   * @returns {string|undefined} The setting value, or undefined when it names nothing known.
+   */
+  function parseFxSetting(value, defaultValue) {
+    const raw = String(value ?? '').trim();
+    if (raw.toUpperCase() === 'DEFAULT') return defaultValue;
+    const choice = classifyFxValue(raw);
+    return choice?.kind === 'colour' ? choice.hex : choice?.name;
+  }
+  /**
+   * Whispers the GM that a heal/hurt effect is not known, and which one is kept.
+   *
+   * @param {string} name    - The effect asked for.
+   * @param {string} label   - 'heal' or 'hurt'.
+   * @param {string} current - Current setting.
+   */
+  function warnUnknownFx(name, label, current) {
+    gmWarning(rich(label === 'heal' ? 'fx.unknownHeal' : 'fx.unknownHurt', { name, current }));
+  }
+  /**
    * Normalizes a `!aura heal` / `!aura hurt` argument. Accepts a hex colour, a Roll20
    * built-in effect name, or a custom FX name/id (stored by its canonical name).
    * `default` restores the shipped colour. Anything else keeps the fallback and warns the GM.
@@ -16534,13 +16609,10 @@ const HealthColorsMod = (() => {
   function normalizeFxSetting(value, fallback, label, defaultValue) {
     const raw = String(value ?? '').trim();
     if (!raw) return fallback;
-    if (raw.toUpperCase() === 'DEFAULT') return defaultValue;
-    const choice = classifyFxValue(raw);
-    if (!choice) {
-      gmWarning(rich(label === 'heal' ? 'fx.unknownHeal' : 'fx.unknownHurt', { name: raw, current: fallback }));
-      return fallback;
-    }
-    return choice.kind === 'colour' ? choice.hex : choice.name;
+    const setting = parseFxSetting(raw, defaultValue);
+    if (setting !== undefined) return setting;
+    warnUnknownFx(raw, label, fallback);
+    return fallback;
   }
   /**
    * Plays a jukebox track when a token dies.
@@ -17023,6 +17095,21 @@ const HealthColorsMod = (() => {
     gmWhisper(`${buildLine(rich('deathSaves.markers.intro'))}${body}`, tr('deathSaves.markers.title'));
   }
 
+  // Telling the GM that a setting was not changed, and why.
+
+  /**
+   * Whispers the GM that a value is no good for a setting, the values there are, and what
+   * the setting still is.
+   *
+   * @param {string} setting - State key (the One-Click option name).
+   * @param {string} value   - The value that was refused.
+   * @param {string} allowed - The values there are.
+   */
+  function refuseSetting(setting, value, allowed) {
+    const current = String(state.HealthColors[setting]);
+    gmWarning(rich('commands.setInvalid', { setting, value, allowed, current }));
+  }
+
   /**
    * Clears the configured dying/stable markers from all objects-layer tokens.
    * Called when the feature is disabled or a marker is reconfigured.
@@ -17302,6 +17389,24 @@ const HealthColorsMod = (() => {
     });
   }
   /**
+   * Sets the death-save success or failure fields; a blank value keeps them, and one that
+   * cannot be used is refused.
+   *
+   * @param {string} key - 'dsSuccessAttr' or 'dsFailureAttr'.
+   * @param {string} arg - Field name or comma-separated list.
+   * @returns {boolean} False when the value was refused.
+   */
+  function setDeathSaveFields(key, arg) {
+    const s = state.HealthColors;
+    const fields = arg ? normalizeAttrName(arg, undefined) : s[key];
+    if (fields === undefined) {
+      refuseSetting(key, arg, DEFAULTS[key]);
+      return false;
+    }
+    s[key] = fields;
+    return true;
+  }
+  /**
    * Routes the `!aura deathsaves ...` configuration subcommands (all GM-only):
    *   on | off | toggle      - enable/disable Death Save Integration
    *   success | failure <a>  - set the attribute name(s) (single or comma-separated list)
@@ -17333,12 +17438,12 @@ const HealthColorsMod = (() => {
         setDeathSaves(!s.deathSavesOn);
         break;
       case 'success':
-        s.dsSuccessAttr = normalizeAttrName(arg, s.dsSuccessAttr);
+        if (!setDeathSaveFields('dsSuccessAttr', arg)) return false;
         resetDeathSaveFieldStatus();
         gmLine(rich('deathSaves.successSet', { fields: s.dsSuccessAttr }));
         break;
       case 'failure':
-        s.dsFailureAttr = normalizeAttrName(arg, s.dsFailureAttr);
+        if (!setDeathSaveFields('dsFailureAttr', arg)) return false;
         resetDeathSaveFieldStatus();
         gmLine(rich('deathSaves.failureSet', { fields: s.dsFailureAttr }));
         break;
@@ -17891,8 +17996,13 @@ const HealthColorsMod = (() => {
         return { handled: true, earlyReturn: false };
       },
       PALETTE: () => {
-        s.colorPalette = normalizePalette(parts[2], s.colorPalette);
-        menuForceUpdate();
+        const palette = normalizePalette(parts[2], undefined);
+        if (palette) {
+          s.colorPalette = palette;
+          menuForceUpdate();
+        } else {
+          refuseValue('colorPalette', parts[2] || '');
+        }
         return { handled: true, earlyReturn: false };
       },
       HEAL: () => {
@@ -17956,9 +18066,59 @@ const HealthColorsMod = (() => {
     const lower = String(word || '').toLowerCase();
     return Object.keys(ONE_CLICK_NORMALIZERS).find((key) => key.toLowerCase() === lower);
   }
+  const ON_OFF = 'on, off';
+  const YES_NO_OFF = 'Yes, No, Off';
+  /** The values a refusal offers for settings that are not plain on/off switches. */
+  const SETTING_VALUES = {
+    auraBar: 'bar1, bar2, bar3, bar4',
+    auraPercPC: '0–100',
+    auraPerc: '0–100',
+    GM_PCNames: YES_NO_OFF,
+    PCNames: YES_NO_OFF,
+    GM_NPCNames: YES_NO_OFF,
+    NPCNames: YES_NO_OFF,
+    AuraSize: '0, 0.35, 5…',
+    Aura1Shape: AURA1_SHAPE_CHOICES.replaceAll('|', ', '),
+    auraOpacity: '1–100',
+    Aura1Color: '00FF00, 806600…',
+    Aura2Size: '0, 0.35, 5…',
+    Aura2Shape: AURA2_SHAPE_CHOICES.replaceAll('|', ', '),
+    Aura2Color: '00FF00, 806600…',
+    colorPalette: Object.keys(COLOR_PALETTES).join(', '),
+    dsSuccessAttr: DEFAULTS.dsSuccessAttr,
+    dsFailureAttr: DEFAULTS.dsFailureAttr,
+  };
+  /** Effect settings: which effect each one is. */
+  const FX_SETTINGS = { HealFX: 'heal', HurtFX: 'hurt' };
+  /**
+   * Reads a value for a setting, through the same checks as the One-Click dialog.
+   *
+   * @param {string} key Setting.
+   * @param {string} raw Value typed.
+   * @returns {*} The value to store, or undefined when it is no good.
+   */
+  function parseSetting(key, raw) {
+    if (FX_SETTINGS[key]) return parseFxSetting(raw, DEFAULTS[key]);
+    return ONE_CLICK_NORMALIZERS[key](raw, undefined);
+  }
+  /**
+   * Tells the GM a value is no good for a setting, which is left as it was.
+   *
+   * @param {string} key Setting.
+   * @param {string} raw Value typed.
+   */
+  function refuseValue(key, raw) {
+    if (key === 'language') {
+      gmWarning(rich('commands.languageUnknown', { language: raw, codes: SUPPORTED_LOCALES.join(', ') }));
+    } else if (FX_SETTINGS[key]) {
+      warnUnknownFx(raw, FX_SETTINGS[key], state.HealthColors[key]);
+    } else {
+      refuseSetting(key, raw, SETTING_VALUES[key] || ON_OFF);
+    }
+  }
   /**
    * `!aura set <setting> <value>`: changes one setting by its One-Click option name, through
-   * the same checks as the One-Click dialog (so a bad value keeps the current one).
+   * the same checks as the One-Click dialog. A bad value is refused and the setting kept.
    *
    * @param {string[]} parts - Command parts.
    * @param {object} s - HealthColors state object.
@@ -17975,11 +18135,12 @@ const HealthColorsMod = (() => {
       gmWarning(rich('commands.setUnknown', { setting: parts[2] }));
       return false;
     }
-    if (key === 'language' && !normalizeLocale(raw)) {
-      gmWarning(rich('commands.languageUnknown', { language: raw, codes: SUPPORTED_LOCALES.join(', ') }));
+    const value = parseSetting(key, raw);
+    if (value === undefined) {
+      refuseValue(key, raw);
       return false;
     }
-    s[key] = ONE_CLICK_NORMALIZERS[key](raw, s[key]);
+    s[key] = value;
     if (key === 'language') {
       gmLine(rich('commands.languageSet', { language: LOCALE_LABELS[currentLocale()] || currentLocale() }));
     } else {

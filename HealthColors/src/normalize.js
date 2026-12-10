@@ -21,7 +21,7 @@ export function normalizeHex6(value, fallback) {
  */
 export function normalizePalette(value, fallback) {
   const p = (value || '').trim().toLowerCase();
-  return COLOR_PALETTES[p] ? p : fallback;
+  return Object.hasOwn(COLOR_PALETTES, p) ? p : fallback;
 }
 /**
  * Normalizes a percentage setting to an integer between 0 and 100.
@@ -89,27 +89,49 @@ export function normalizeMarkerName(value, fallback) {
     .replace(/^status_/i, '');
 }
 /**
- * Splits a death-save attribute setting into individual attribute names.
+ * Splits a comma-separated list into trimmed, non-empty names.
  *
  * @param {string} config - Single name or comma-separated list.
- * @returns {string[]} Trimmed, non-empty attribute names.
+ * @returns {string[]} Names.
  */
-export function parseAttrList(config) {
+function splitNames(config) {
   return String(config || '')
     .split(',')
     .map((name) => name.trim())
     .filter(Boolean);
 }
 /**
+ * Returns true for a name every JavaScript object has (such as constructor). Field names
+ * are looked up in plain objects, in lower case, so such a name would find the built-in.
+ *
+ * @param {string} name - Field name.
+ * @returns {boolean} Whether the name is a built-in one.
+ */
+function isBuiltInName(name) {
+  return name.toLowerCase() in Object.prototype;
+}
+/**
+ * Splits a death-save attribute setting into individual attribute names, leaving out
+ * JavaScript's built-in names (an older version may have saved one).
+ *
+ * @param {string} config - Single name or comma-separated list.
+ * @returns {string[]} Trimmed, non-empty attribute names.
+ */
+export function parseAttrList(config) {
+  return splitNames(config).filter((name) => !isBuiltInName(name));
+}
+/**
  * Normalizes a death-save attribute setting (single name or comma-separated list),
- * trimming whitespace and dropping empty entries. Returns fallback when blank.
+ * trimming whitespace and dropping empty entries. Returns fallback when blank or when
+ * any name is one of JavaScript's built-in names.
  *
  * @param {string} value    - Candidate attribute name or list.
- * @param {string} fallback - Fallback when blank.
+ * @param {string} fallback - Fallback when invalid.
  * @returns {string} Cleaned, comma-joined setting or the fallback.
  */
 export function normalizeAttrName(value, fallback) {
-  return parseAttrList(value).join(',') || fallback;
+  const names = splitNames(value);
+  return names.some(isBuiltInName) ? fallback : names.join(',') || fallback;
 }
 /**
  * Parses a One-Click checkbox/boolean option. Roll20 delivers a ticked checkbox as the

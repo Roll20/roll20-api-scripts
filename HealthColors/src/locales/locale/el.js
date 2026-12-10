@@ -157,6 +157,7 @@ export default {
     setUsage: 'Χρησιμοποιήστε **!aura set <setting> <value>**. Ρυθμίσεις: {settings}.',
     setUnknown: 'Άγνωστη ρύθμιση "{setting}".',
     setDone: 'Το {setting} είναι τώρα {value}.',
+    setInvalid: 'Το {setting} δεν μπορεί να οριστεί σε "{value}". Χρησιμοποιήστε: {allowed}. Παραμένει {current}.',
     languageSet: 'Το HealthColors μιλά τώρα {language}.',
     languageUnknown: 'Άγνωστη γλώσσα "{language}". Χρησιμοποιήστε έναν από αυτούς τους κωδικούς: {codes}.',
   },

@@ -12,7 +12,7 @@ export function percentToHex(pct) {
   const normalizedPct = Math.max(0, Number(pct) || 0);
   if (normalizedPct > 100) return '#0000ff';
   const paletteName = state?.HealthColors?.colorPalette || 'default';
-  const { high, mid, low, dead } = COLOR_PALETTES[paletteName] || COLOR_PALETTES.default;
+  const { high, mid, low, dead } = COLOR_PALETTES[Object.hasOwn(COLOR_PALETTES, paletteName) ? paletteName : 'default'];
   const rgbToHex = (rgb) =>
     // eslint-disable-next-line no-bitwise
     `#${((1 << 24) + (rgb[0] << 16) + (rgb[1] << 8) + rgb[2]).toString(16).slice(1)}`;

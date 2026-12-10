@@ -13,12 +13,14 @@ import {
   getConfiguredDeathSaveWatchAttrs,
   resetDeathSaveFieldStatus,
 } from './deathsave-probe.js';
+import { DEFAULTS } from './defaults.js';
 import { playDeath } from './fx.js';
 import { describeMarkerSetting, markerTagExists, whisperMarkerList } from './markers.js';
 import { normalizeAttrName, normalizeMarkerName, parseAttrList } from './normalize.js';
 import { getSmartAoeZeroHpMarkerOn } from './observers.js';
 import { deathSavesActive, describeOwner, ownsArea } from './owners.js';
 import { menuForceUpdate } from './refresh.js';
+import { refuseSetting } from './refusals.js';
 import { rich } from './text.js';
 
 /**
@@ -300,6 +302,24 @@ export function syncDeathSaveMarkersForCharacter(characterId, s, changeHint) {
   });
 }
 /**
+ * Sets the death-save success or failure fields; a blank value keeps them, and one that
+ * cannot be used is refused.
+ *
+ * @param {string} key - 'dsSuccessAttr' or 'dsFailureAttr'.
+ * @param {string} arg - Field name or comma-separated list.
+ * @returns {boolean} False when the value was refused.
+ */
+function setDeathSaveFields(key, arg) {
+  const s = state.HealthColors;
+  const fields = arg ? normalizeAttrName(arg, undefined) : s[key];
+  if (fields === undefined) {
+    refuseSetting(key, arg, DEFAULTS[key]);
+    return false;
+  }
+  s[key] = fields;
+  return true;
+}
+/**
  * Routes the `!aura deathsaves ...` configuration subcommands (all GM-only):
  *   on | off | toggle      - enable/disable Death Save Integration
  *   success | failure <a>  - set the attribute name(s) (single or comma-separated list)
@@ -331,12 +351,12 @@ export function handleDeathSaves(msg, parts) {
       setDeathSaves(!s.deathSavesOn);
       break;
     case 'success':
-      s.dsSuccessAttr = normalizeAttrName(arg, s.dsSuccessAttr);
+      if (!setDeathSaveFields('dsSuccessAttr', arg)) return false;
       resetDeathSaveFieldStatus();
       gmLine(rich('deathSaves.successSet', { fields: s.dsSuccessAttr }));
       break;
     case 'failure':
-      s.dsFailureAttr = normalizeAttrName(arg, s.dsFailureAttr);
+      if (!setDeathSaveFields('dsFailureAttr', arg)) return false;
       resetDeathSaveFieldStatus();
       gmLine(rich('deathSaves.failureSet', { fields: s.dsFailureAttr }));
       break;

@@ -155,6 +155,8 @@ export default {
     setUsage: '**!aura set <setting> <value>**를 사용하세요. 설정: {settings}.',
     setUnknown: '알 수 없는 설정 "{setting}"입니다.',
     setDone: '{setting}이(가) 이제 {value}입니다.',
+    setInvalid:
+      '{setting}을(를) "{value}"(으)로 설정할 수 없습니다. 사용할 수 있는 값: {allowed}. 여전히 {current}입니다.',
     languageSet: 'HealthColors가 이제 {language}(으)로 표시됩니다.',
     languageUnknown: '알 수 없는 언어 "{language}"입니다. 다음 코드 중 하나를 사용하세요: {codes}.',
   },

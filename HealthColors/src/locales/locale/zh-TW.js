@@ -154,6 +154,7 @@ export default {
     setUsage: '請使用 **!aura set <setting> <value>**。可用設定：{settings}。',
     setUnknown: '未知設定「{setting}」。',
     setDone: '{setting} 現在是 {value}。',
+    setInvalid: '無法將 {setting} 設為「{value}」。可用值：{allowed}。目前仍是 {current}。',
     languageSet: 'HealthColors 現在使用 {language}。',
     languageUnknown: '未知語言「{language}」。請使用下列代碼之一：{codes}。',
   },

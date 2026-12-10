@@ -156,6 +156,7 @@ export default {
     setUsage: '**!aura set <setting> <value>** kullanın. Ayarlar: {settings}.',
     setUnknown: 'Bilinmeyen ayar "{setting}".',
     setDone: '{setting} artık {value}.',
+    setInvalid: '{setting}, "{value}" olarak ayarlanamaz. Kullanılabilir: {allowed}. Hâlâ {current}.',
     languageSet: 'HealthColors artık şu dili konuşuyor: {language}.',
     languageUnknown: 'Bilinmeyen dil "{language}". Şu kodlardan birini kullanın: {codes}.',
   },

@@ -106,6 +106,108 @@ test('the language is matched by code or alias, whatever its case', async () => 
   g.stop();
 });
 
+test('!aura set refuses a bad value for every setting that has rules', async () => {
+  const g = await game();
+  const bad = {
+    auraBar: 'bar9',
+    auraPercPC: '101',
+    auraPerc: 'lots',
+    GM_PCNames: 'maybe',
+    PCNames: 'maybe',
+    GM_NPCNames: 'maybe',
+    NPCNames: 'maybe',
+    AuraSize: '-1',
+    Aura1Shape: 'star',
+    auraOpacity: '0',
+    Aura1Color: 'green',
+    Aura2Size: 'big',
+    Aura2Shape: 'Auto',
+    Aura2Color: '12345',
+    colorPalette: 'constructor',
+    dsSuccessAttr: ',',
+    dsFailureAttr: 'constructor',
+  };
+  const onOff = ['auraColorOn', 'auraTint', 'PCAura', 'NPCAura', 'auraDeadPC', 'auraDead', 'auraLockPlayers'];
+  onOff.push('OneOff', 'FX', 'deathSavesOn', 'showReadyMessage');
+  for (const key of onOff) bad[key] = 'perhaps';
+  for (const [key, value] of Object.entries(bad)) {
+    const was = g.hcState()[key];
+    const before = g.chat.length;
+    await g.command(`!aura set ${key} ${value}`);
+    const out = g.chatSince(before);
+    assert.equal(g.hcState()[key], was, key);
+    assert.ok(out.includes(`Cannot set ${key} to`), `${key} is refused: ${out.slice(0, 200)}`);
+    assert.ok(out.includes(value), `${key}: the refusal names the value`);
+    assert.doesNotMatch(out, /is now/, key);
+    assert.equal(g.chat.length - before, 1, `${key}: nothing else is sent`);
+  }
+  g.stop();
+});
+
+test('a refusal says which values there are and what the setting still is', async () => {
+  const g = await game();
+  for (const [command, values, current] of [
+    ['auraBar bar9', 'bar1, bar2, bar3, bar4', 'bar1'],
+    ['FX perhaps', 'on, off', 'true'],
+    ['Aura1Shape star', 'Auto, Auto Border, Keep, Circle', 'Auto'],
+    ['Aura2Shape Auto', 'Use: Circle, Square', 'Square'],
+    ['colorPalette nosuch', 'default, colorblind', 'default'],
+  ]) {
+    const before = g.chat.length;
+    await g.command(`!aura set ${command}`);
+    const out = g.chatSince(before);
+    assert.ok(out.includes(values), command);
+    assert.ok(out.includes(`It is still ${current}.`), command);
+  }
+  g.stop();
+});
+
+test('!aura set refuses an unknown effect without saying it was set', async () => {
+  const g = await game();
+  for (const [key, word] of [
+    ['HealFX', 'heal'],
+    ['HurtFX', 'hurt'],
+  ]) {
+    const was = g.hcState()[key];
+    const before = g.chat.length;
+    await g.command(`!aura set ${key} nosuch`);
+    const out = g.chatSince(before);
+    assert.equal(g.hcState()[key], was);
+    assert.ok(out.includes(`Unknown ${word} effect`), out);
+    assert.ok(out.includes(was), 'the refusal says what is kept');
+    assert.doesNotMatch(out, /is now|undefined/);
+    assert.equal(g.chat.length - before, 1);
+    await g.command(`!aura set ${key} default`);
+    assert.match(g.allChat(), new RegExp(`${key} is now ${was}`), 'the value it already has is accepted');
+  }
+  g.stop();
+});
+
+test('a refused value is escaped', async () => {
+  const g = await game();
+  const before = g.chat.length;
+  await g.command('!aura set auraBar @{selected|hp}');
+  assert.match(g.chatSince(before), /Cannot set auraBar/);
+  assert.doesNotMatch(g.chatSince(before), /@\{selected/);
+  g.stop();
+});
+
+test("JavaScript's built-in names are not palettes", async () => {
+  const g = await game();
+  for (const name of ['constructor', '__proto__', 'toString', 'nosuch']) {
+    const before = g.chat.length;
+    await g.command(`!aura palette ${name}`);
+    assert.equal(g.hcState().colorPalette, 'default', name);
+    assert.match(g.chatSince(before), /Cannot set colorPalette to/, name);
+  }
+  await g.command('!aura palette');
+  assert.equal(g.hcState().colorPalette, 'default');
+  g.hcState().colorPalette = 'constructor';
+  await g.change(g.gob.token, { bar1_value: '5' });
+  assert.equal(g.gob.token.get('aura1_color'), '#ffff00', 'one saved by an older version shows the default');
+  g.stop();
+});
+
 test('an unknown language is refused and the language kept', async () => {
   const g = await game();
   await g.command('!aura set language fr');

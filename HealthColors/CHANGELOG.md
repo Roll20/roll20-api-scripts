@@ -35,6 +35,8 @@ HealthColors gets the house look shared by MidNiteShadow7's Mods, speaks 24 lang
 - **A death-sound list with spaces after the commas works.** `Thud, Bang` looked for a track called " Bang".
 - **`HealthColors.update(token)` without a previous snapshot no longer throws.**
 - **Chat input echoed back to the GM is escaped**, so a value such as `@{selected|hp}` in `!aura bar`, a death-save field list, a marker tag or the `attrs` filter is shown instead of being run.
+- **`!aura set` refuses a bad value.** It kept the old value but replied as if the new one had been set (`!aura set auraBar bar9` said "auraBar is now bar1"). It now says the value cannot be used, lists the values there are and says what the setting still is. An unknown palette in `!aura palette` is refused the same way.
+- **JavaScript's built-in names are refused as palettes and death-save fields.** `!aura palette constructor` or `!aura deathsaves success constructor` was accepted, and then stopped the script at the next HP change or death-save check. A name like that already saved no longer does any harm.
 - **A language HealthColors does not have is refused.** `!aura set language klingon` kept the language but replied as if it had been set; it now says the language is unknown and lists the codes to choose from. Names built into JavaScript, such as `constructor`, are refused too; they were taken as languages.
 - **An unknown `!aura` option says so** instead of announcing a token update, changing nothing and showing the menu.
 

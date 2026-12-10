@@ -156,6 +156,7 @@ export default {
     setUsage: 'Utilisez **!aura set <setting> <value>**. Réglages : {settings}.',
     setUnknown: 'Réglage inconnu « {setting} ».',
     setDone: '{setting} vaut maintenant {value}.',
+    setInvalid: 'Impossible de régler {setting} sur « {value} ». Utilisez : {allowed}. La valeur reste {current}.',
     languageSet: 'HealthColors parle maintenant {language}.',
     languageUnknown: 'Langue inconnue « {language} ». Utilisez l’un de ces codes : {codes}.',
   },

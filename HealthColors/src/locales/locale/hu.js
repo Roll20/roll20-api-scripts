@@ -156,6 +156,7 @@ export default {
     setUsage: 'Használat: **!aura set <setting> <value>**. Beállítások: {settings}.',
     setUnknown: 'Ismeretlen beállítás: "{setting}".',
     setDone: '{setting} mostantól: {value}.',
+    setInvalid: 'A(z) {setting} nem állítható erre: "{value}". Lehetséges: {allowed}. Továbbra is: {current}.',
     languageSet: 'A HealthColors nyelve mostantól: {language}.',
     languageUnknown: 'Ismeretlen nyelv: "{language}". Használd az alábbi kódok egyikét: {codes}.',
   },

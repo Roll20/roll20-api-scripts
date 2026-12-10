@@ -65,4 +65,5 @@ Where each part of the Mod lives in `src/`.
 | `i18n.js`      | Locale lookup, fallback to en-US, text direction                              |
 | `locales/`     | `metadata.js` (24 languages, flags), `index.js`, one file per language        |
 | `normalize.js` | Checking setting values                                                       |
+| `refusals.js`  | The "cannot set" message for a bad setting value                              |
 | `utils.js`     | Colours, escaping for chat and HTML, query-safe text                          |

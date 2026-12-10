@@ -496,3 +496,30 @@ test('the poller re-reads a downed, watched PC on a Beacon sheet, and no one els
   assert.equal(await poll(), 0, 'death saves off');
   g.stop();
 });
+
+test("JavaScript's built-in names are not death-save fields", async () => {
+  const g = await pcGame();
+  for (const [word, key] of [
+    ['success', 'dsSuccessAttr'],
+    ['failure', 'dsFailureAttr'],
+  ]) {
+    const was = g.hcState()[key];
+    for (const fields of ['constructor', '__proto__', 'Constructor', 'my_field, constructor']) {
+      const before = g.chat.length;
+      await g.command(`!aura deathsaves ${word} ${fields}`);
+      assert.equal(g.hcState()[key], was, fields);
+      assert.ok(g.chatSince(before).includes(`Cannot set ${key} to`), fields);
+    }
+  }
+  g.stop();
+});
+
+test('a built-in name saved as a death-save field by an older version is skipped', async () => {
+  const g = await pcGame({ hp: 0 });
+  g.hcState().dsSuccessAttr = `constructor,__proto__,${SUCCESSES.join(',')}`;
+  for (const name of SUCCESSES) await tick(g, name);
+  await g.command('!aura deathsaves sync', [g.pc.token]);
+  await g.command('!aura deathsaves debug', [g.pc.token]);
+  assert.equal(marker(g.pc.token), 'green');
+  g.stop();
+});

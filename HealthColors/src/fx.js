@@ -80,6 +80,30 @@ export function classifyFxValue(value) {
   return null;
 }
 /**
+ * Reads a heal/hurt effect setting: a hex colour, a Roll20 built-in effect name, a custom
+ * FX name/id (its canonical name is returned), or `default` for the shipped colour.
+ *
+ * @param {string} value        - Raw value.
+ * @param {string} defaultValue - Shipped default for this setting.
+ * @returns {string|undefined} The setting value, or undefined when it names nothing known.
+ */
+export function parseFxSetting(value, defaultValue) {
+  const raw = String(value ?? '').trim();
+  if (raw.toUpperCase() === 'DEFAULT') return defaultValue;
+  const choice = classifyFxValue(raw);
+  return choice?.kind === 'colour' ? choice.hex : choice?.name;
+}
+/**
+ * Whispers the GM that a heal/hurt effect is not known, and which one is kept.
+ *
+ * @param {string} name    - The effect asked for.
+ * @param {string} label   - 'heal' or 'hurt'.
+ * @param {string} current - Current setting.
+ */
+export function warnUnknownFx(name, label, current) {
+  gmWarning(rich(label === 'heal' ? 'fx.unknownHeal' : 'fx.unknownHurt', { name, current }));
+}
+/**
  * Normalizes a `!aura heal` / `!aura hurt` argument. Accepts a hex colour, a Roll20
  * built-in effect name, or a custom FX name/id (stored by its canonical name).
  * `default` restores the shipped colour. Anything else keeps the fallback and warns the GM.
@@ -93,13 +117,10 @@ export function classifyFxValue(value) {
 export function normalizeFxSetting(value, fallback, label, defaultValue) {
   const raw = String(value ?? '').trim();
   if (!raw) return fallback;
-  if (raw.toUpperCase() === 'DEFAULT') return defaultValue;
-  const choice = classifyFxValue(raw);
-  if (!choice) {
-    gmWarning(rich(label === 'heal' ? 'fx.unknownHeal' : 'fx.unknownHurt', { name: raw, current: fallback }));
-    return fallback;
-  }
-  return choice.kind === 'colour' ? choice.hex : choice.name;
+  const setting = parseFxSetting(raw, defaultValue);
+  if (setting !== undefined) return setting;
+  warnUnknownFx(raw, label, fallback);
+  return fallback;
 }
 /**
  * Plays a jukebox track when a token dies.

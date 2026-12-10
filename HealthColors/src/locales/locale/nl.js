@@ -156,6 +156,7 @@ export default {
     setUsage: 'Gebruik **!aura set <setting> <value>**. Instellingen: {settings}.',
     setUnknown: 'Onbekende instelling “{setting}”.',
     setDone: '{setting} is nu {value}.',
+    setInvalid: 'Kan {setting} niet op “{value}” zetten. Gebruik: {allowed}. Het is nog steeds {current}.',
     languageSet: 'HealthColors spreekt nu {language}.',
     languageUnknown: 'Onbekende taal “{language}”. Gebruik een van deze codes: {codes}.',
   },

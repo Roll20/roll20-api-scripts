@@ -155,6 +155,7 @@ export default {
     setUsage: 'Käytä komentoa **!aura set <setting> <value>**. Asetukset: {settings}.',
     setUnknown: 'Tuntematon asetus "{setting}".',
     setDone: '{setting} on nyt {value}.',
+    setInvalid: 'Asetukselle {setting} ei voi antaa arvoa "{value}". Käytä: {allowed}. Se on yhä {current}.',
     languageSet: 'HealthColorsin kieli on nyt {language}.',
     languageUnknown: 'Tuntematon kieli "{language}". Käytä jotakin näistä koodeista: {codes}.',
   },

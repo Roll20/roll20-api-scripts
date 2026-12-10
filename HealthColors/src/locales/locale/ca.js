@@ -157,6 +157,7 @@ export default {
     setUsage: 'Fes servir **!aura set <setting> <value>**. Opcions: {settings}.',
     setUnknown: 'Opció desconeguda «{setting}».',
     setDone: '{setting} ara és {value}.',
+    setInvalid: 'No es pot establir {setting} en «{value}». Fes servir: {allowed}. Encara és {current}.',
     languageSet: 'HealthColors ara parla {language}.',
     languageUnknown: 'Idioma desconegut «{language}». Fes servir un d’aquests codis: {codes}.',
   },

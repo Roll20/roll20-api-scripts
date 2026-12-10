@@ -1,16 +1,18 @@
 import { button, buildButtonGrid, gmLine, gmWarning, playerError } from './chat.js';
 import { COMMAND } from './constants.js';
 import { handleDeathSaves } from './deathsaves.js';
-import { DEFAULTS } from './defaults.js';
+import { COLOR_PALETTES, DEFAULTS } from './defaults.js';
 import {
   normalizeFxSetting,
+  parseFxSetting,
   resetDefaultFxObjects,
   syncDefaultFxObjects,
   warnedMissingFx,
+  warnUnknownFx,
   whisperFxList,
 } from './fx.js';
 import { handoutLink, installHandout } from './handout.js';
-import { LOCALE_LABELS, normalizeLocale, SUPPORTED_LOCALES } from './i18n.js';
+import { LOCALE_LABELS, SUPPORTED_LOCALES } from './i18n.js';
 import { checkInstall, runResetAllFlow } from './install.js';
 import { showMenu, showSettingsInGameChat } from './menu.js';
 import {
@@ -24,7 +26,8 @@ import {
 import { ONE_CLICK_NORMALIZERS } from './oneclick.js';
 import { setOwnerFromChat } from './owners.js';
 import { manUpdate, menuForceUpdate, modeSwitch } from './refresh.js';
-import { normalizeShape } from './shapes.js';
+import { refuseSetting } from './refusals.js';
+import { AURA1_SHAPE_CHOICES, AURA2_SHAPE_CHOICES, normalizeShape } from './shapes.js';
 import { currentLocale, rich, tr } from './text.js';
 
 // `!aura <option>` words that map straight onto a state key, by kind of value.
@@ -171,8 +174,13 @@ export function runAuraSpecialOption(option, parts, msg, s) {
       return { handled: true, earlyReturn: false };
     },
     PALETTE: () => {
-      s.colorPalette = normalizePalette(parts[2], s.colorPalette);
-      menuForceUpdate();
+      const palette = normalizePalette(parts[2], undefined);
+      if (palette) {
+        s.colorPalette = palette;
+        menuForceUpdate();
+      } else {
+        refuseValue('colorPalette', parts[2] || '');
+      }
       return { handled: true, earlyReturn: false };
     },
     HEAL: () => {
@@ -236,9 +244,59 @@ function findSettingKey(word) {
   const lower = String(word || '').toLowerCase();
   return Object.keys(ONE_CLICK_NORMALIZERS).find((key) => key.toLowerCase() === lower);
 }
+const ON_OFF = 'on, off';
+const YES_NO_OFF = 'Yes, No, Off';
+/** The values a refusal offers for settings that are not plain on/off switches. */
+const SETTING_VALUES = {
+  auraBar: 'bar1, bar2, bar3, bar4',
+  auraPercPC: '0–100',
+  auraPerc: '0–100',
+  GM_PCNames: YES_NO_OFF,
+  PCNames: YES_NO_OFF,
+  GM_NPCNames: YES_NO_OFF,
+  NPCNames: YES_NO_OFF,
+  AuraSize: '0, 0.35, 5…',
+  Aura1Shape: AURA1_SHAPE_CHOICES.replaceAll('|', ', '),
+  auraOpacity: '1–100',
+  Aura1Color: '00FF00, 806600…',
+  Aura2Size: '0, 0.35, 5…',
+  Aura2Shape: AURA2_SHAPE_CHOICES.replaceAll('|', ', '),
+  Aura2Color: '00FF00, 806600…',
+  colorPalette: Object.keys(COLOR_PALETTES).join(', '),
+  dsSuccessAttr: DEFAULTS.dsSuccessAttr,
+  dsFailureAttr: DEFAULTS.dsFailureAttr,
+};
+/** Effect settings: which effect each one is. */
+const FX_SETTINGS = { HealFX: 'heal', HurtFX: 'hurt' };
+/**
+ * Reads a value for a setting, through the same checks as the One-Click dialog.
+ *
+ * @param {string} key Setting.
+ * @param {string} raw Value typed.
+ * @returns {*} The value to store, or undefined when it is no good.
+ */
+function parseSetting(key, raw) {
+  if (FX_SETTINGS[key]) return parseFxSetting(raw, DEFAULTS[key]);
+  return ONE_CLICK_NORMALIZERS[key](raw, undefined);
+}
+/**
+ * Tells the GM a value is no good for a setting, which is left as it was.
+ *
+ * @param {string} key Setting.
+ * @param {string} raw Value typed.
+ */
+function refuseValue(key, raw) {
+  if (key === 'language') {
+    gmWarning(rich('commands.languageUnknown', { language: raw, codes: SUPPORTED_LOCALES.join(', ') }));
+  } else if (FX_SETTINGS[key]) {
+    warnUnknownFx(raw, FX_SETTINGS[key], state.HealthColors[key]);
+  } else {
+    refuseSetting(key, raw, SETTING_VALUES[key] || ON_OFF);
+  }
+}
 /**
  * `!aura set <setting> <value>`: changes one setting by its One-Click option name, through
- * the same checks as the One-Click dialog (so a bad value keeps the current one).
+ * the same checks as the One-Click dialog. A bad value is refused and the setting kept.
  *
  * @param {string[]} parts - Command parts.
  * @param {object} s - HealthColors state object.
@@ -255,11 +313,12 @@ export function setFromChat(parts, s) {
     gmWarning(rich('commands.setUnknown', { setting: parts[2] }));
     return false;
   }
-  if (key === 'language' && !normalizeLocale(raw)) {
-    gmWarning(rich('commands.languageUnknown', { language: raw, codes: SUPPORTED_LOCALES.join(', ') }));
+  const value = parseSetting(key, raw);
+  if (value === undefined) {
+    refuseValue(key, raw);
     return false;
   }
-  s[key] = ONE_CLICK_NORMALIZERS[key](raw, s[key]);
+  s[key] = value;
   if (key === 'language') {
     gmLine(rich('commands.languageSet', { language: LOCALE_LABELS[currentLocale()] || currentLocale() }));
   } else {

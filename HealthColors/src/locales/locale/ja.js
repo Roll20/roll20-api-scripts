@@ -155,6 +155,7 @@ export default {
     setUsage: '**!aura set <setting> <value>** を使ってください。設定: {settings}。',
     setUnknown: '不明な設定「{setting}」です。',
     setDone: '{setting} は {value} になりました。',
+    setInvalid: '{setting} を「{value}」にはできません。使える値: {allowed}。{current} のままです。',
     languageSet: 'HealthColors は {language} で表示します。',
     languageUnknown: '不明な言語「{language}」です。次のコードのいずれかを使ってください: {codes}。',
   },
