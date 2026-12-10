@@ -1063,3 +1063,305 @@ test('every button fills a table cell, so buttons line up and share a size', () 
   assert.equal(menuHeights.size, 1, `one height: ${[...menuHeights]}`);
   assertNoErrors(api);
 });
+
+test('a route with a fixed start moves its tokens there, until it is cleared', () => {
+  const api = game();
+  const marker = api.token({ name: 'Marker', left: 385, top: 315, rotation: 90 });
+  const guard = api.token();
+  api.command('!tokencontroller add East R5');
+  api.command('!tokencontroller route East start here');
+  assert.match(api.lastChat(), /Select exactly one token/);
+  api.command('!tokencontroller route East start here', [marker]);
+  api.command('!tokencontroller start East', [guard]);
+  assert.deepEqual(at(guard), [385, 315]);
+  assert.equal(guard.attrs.rotation, 90);
+
+  const elsewhere = api.token({ name: 'Stranger', _pageid: 'page2' });
+  api.command('!tokencontroller start East', [elsewhere]);
+  assert.match(api.lastChat(), /the fixed start of "East" is on another page/);
+
+  api.command('!tokencontroller route East start clear');
+  const late = api.token({ name: 'Late' });
+  api.command('!tokencontroller start East', [late]);
+  assert.deepEqual(at(late), [105, 105]);
+  assertNoErrors(api);
+});
+
+test('wrong route options, names and codes are refused and change nothing', () => {
+  const api = game();
+  api.command('!tokencontroller add East R5');
+  api.command('!tokencontroller add West L5');
+  const before = JSON.stringify(api.tcState().routes);
+  const refused = [
+    ['route East mode sideways', /"sideways" is not a valid value for mode/],
+    ['route East colour red', /colour/],
+    ['route East', /Give a route, an option and a value/],
+    ['rename East | West', /already a route called "West"/],
+    ['add East R1', /already a route called "East"/],
+    ['edit East R200', /The step "R200" is too long/],
+    ['dance', /Unknown command "dance"/],
+  ];
+  for (const [command, reply] of refused) {
+    api.chat.length = 0;
+    api.command(`!tokencontroller ${command}`);
+    assert.match(api.allChat(), reply, command);
+  }
+  assert.equal(JSON.stringify(api.tcState().routes), before);
+  assertNoErrors(api);
+});
+
+test('step codes can hide a token, turn it and make it wait', () => {
+  const api = game();
+  const guard = api.token();
+  api.command('!tokencontroller set facing up');
+  api.command('!tokencontroller add Sneak SR0WR1L1');
+  api.command('!tokencontroller start Sneak', [guard]);
+  api.advance(2000);
+  assert.equal(guard.attrs.layer, 'gmlayer');
+  api.advance(2000);
+  assert.equal(guard.attrs.rotation, 90);
+  api.advance(2000);
+  assert.deepEqual(at(guard), [105, 105], 'waits');
+  api.advance(2000);
+  assert.deepEqual(at(guard), [175, 105]);
+  assertNoErrors(api);
+});
+
+test('a token keeps its rotation on a turning step while Turn Tokens is off', () => {
+  const api = game();
+  const guard = api.token();
+  api.command('!tokencontroller add Look R0');
+  api.command('!tokencontroller start Look', [guard]);
+  api.advance(2000);
+  assert.equal(guard.attrs.rotation, 0);
+  assertNoErrors(api);
+});
+
+test('a run-once patrol that turns back at a wall ends where it started', () => {
+  const api = game();
+  addWall(api, 210, 0, 420);
+  const guard = api.token();
+  api.command('!tokencontroller add East R5');
+  api.command('!tokencontroller route East mode once');
+  api.command('!tokencontroller set wallMode turn');
+  api.command('!tokencontroller start East', [guard]);
+  api.advance(2000);
+  assert.deepEqual(at(guard), [175, 105]);
+  api.advance(6000);
+  assert.deepEqual(at(guard), [105, 105]);
+  assert.deepEqual(Object.keys(api.tcState().patrols), []);
+  assertNoErrors(api);
+});
+
+test('dragging a patrol ends it when Dragging a Patrol is set to stop', () => {
+  const api = game();
+  const guard = api.token();
+  api.command('!tokencontroller set manualMove stop');
+  api.command('!tokencontroller add East R5');
+  api.command('!tokencontroller start East', [guard]);
+  api.drag(guard, 175, 385);
+  assert.deepEqual(Object.keys(api.tcState().patrols), []);
+  api.advance(4000);
+  assert.deepEqual(at(guard), [175, 385]);
+  assertNoErrors(api);
+});
+
+test('a token dragged inside a bounce area bounces on from where it was dropped', () => {
+  const api = game();
+  const room = api.add('pathv2', {
+    _pageid: 'page1',
+    shape: 'rec',
+    points: JSON.stringify([
+      [0, 0],
+      [420, 280],
+    ]),
+    x: 280,
+    y: 210,
+  });
+  api.command('!tokencontroller bounce Pen', [room]);
+  const goat = api.token({ name: 'Goat', left: 105, top: 105 });
+  api.command('!tokencontroller start Pen', [goat]);
+  api.drag(goat, 385, 245);
+  api.advance(2000);
+  const [x, y] = at(goat);
+  assert.notDeepEqual([x, y], [385, 245], 'still moving');
+  assert.ok(Math.abs(x - 385) <= 71 && Math.abs(y - 245) <= 71, `jumped to ${x},${y}`);
+  assertNoErrors(api);
+});
+
+test('dragging a follower in formation gives it a new place', () => {
+  const api = game();
+  const leader = api.token({ name: 'Captain' });
+  const cart = api.token({ name: 'Cart', left: 105, top: 175 });
+  api.command('!tokencontroller set followMode formation');
+  api.command('!tokencontroller follow Captain', [cart]);
+  api.drag(cart, 175, 175);
+  api.drag(leader, 455, 315);
+  assert.deepEqual(at(cart), [525, 385]);
+  assertNoErrors(api);
+});
+
+test('other Mods can start, stop and watch patrols through the API', () => {
+  const api = game();
+  const guard = api.token();
+  const tc = api.sandbox.TokenController;
+  const moves = [];
+  tc.ObserveTokenChange(() => {
+    throw new Error('bad observer');
+  });
+  tc.ObserveTokenChange((token, prev) => moves.push([prev.left, token.get('left')]));
+  api.command('!tokencontroller add East R5');
+  assert.equal(tc.start(guard.id, 'Nowhere'), false);
+  assert.equal(tc.start('no-token', 'East'), false);
+  assert.equal(tc.routeOf(guard.id), null);
+  assert.equal(tc.start(guard.id, 'East'), true);
+  assert.equal(tc.routeOf(guard.id), 'East');
+  api.advance(2000);
+  assert.deepEqual(moves, [[105, 175]]);
+  assert.ok(api.logs.some((l) => /observer failed: bad observer/.test(l)));
+  assert.equal(tc.reset(guard.id), true);
+  assert.deepEqual(at(guard), [105, 105]);
+  assert.equal(tc.stop(guard.id), false);
+  tc.start(guard.id, 'East');
+  assert.equal(tc.stop(guard.id), true);
+});
+
+test('works with TokenMod and Hexploration when they are installed', () => {
+  let tokenModMoved;
+  const revealed = [];
+  const api = game({
+    setup: ({ sandbox }) => {
+      sandbox.TokenMod = { ObserveTokenChange: (fn) => (tokenModMoved = fn) };
+      sandbox.Hexploration = {
+        revealAround: (token, prev) => revealed.push([token.id, prev.left]),
+      };
+    },
+  });
+  const leader = api.token({ name: 'Leader' });
+  const follower = api.token({ name: 'Follower', left: 35 });
+  api.command('!tokencontroller follow Leader', [follower]);
+  // TokenMod moves the leader: Roll20 raises no change event for that
+  const prev = { ...leader.attrs };
+  leader.attrs.left = 175;
+  tokenModMoved(leader, prev);
+  assert.deepEqual(at(follower), [105, 105]);
+
+  revealed.length = 0;
+  api.command('!tokencontroller add Down D3');
+  api.command('!tokencontroller start Down', [leader]);
+  api.advance(2000);
+  assert.ok(revealed.some(([id, left]) => id === leader.id && left === 175));
+  assertNoErrors(api);
+});
+
+test('recordings can be undone, listed, cancelled and go with their token', () => {
+  const api = game();
+  const guard = api.token();
+  api.command('!tokencontroller record Rounds');
+  assert.match(api.lastChat(), /Select exactly one token/);
+  api.command('!tokencontroller record Rounds', [guard]);
+  const id = Object.keys(api.tcState().recordings)[0];
+  api.command(`!tokencontroller record #${id} save`);
+  assert.match(api.lastChat(), /Nothing has been recorded yet/);
+  api.command(`!tokencontroller record #${id} R 2`);
+  api.command(`!tokencontroller record #${id} undo`);
+  assert.deepEqual(at(guard), [175, 105]);
+  api.command(`!tokencontroller record #${id} S`);
+  assert.equal(guard.attrs.layer, 'gmlayer');
+  api.command(`!tokencontroller record #${id} undo`);
+  assert.equal(guard.attrs.layer, 'objects');
+
+  api.command('!tokencontroller record Again', [guard]);
+  assert.match(api.lastChat(), /Guard is already being recorded/);
+  for (const command of ['record status', `record #${id}`]) {
+    api.command(`!tokencontroller ${command}`);
+    assert.match(api.lastChat(), /Rounds/, command);
+  }
+  api.command(`!tokencontroller record #${id} cancel`);
+  assert.deepEqual({ ...api.tcState().recordings }, {});
+
+  api.command('!tokencontroller record Rounds', [guard]);
+  guard.remove();
+  assert.deepEqual({ ...api.tcState().recordings }, {});
+  assert.deepEqual({ ...api.tcState().routes }, {});
+  assertNoErrors(api);
+});
+
+test('removing a leader from the map frees its followers', () => {
+  const api = game();
+  const leader = api.token({ name: 'Leader' });
+  const follower = api.token({ name: 'Follower', left: 35 });
+  api.command('!tokencontroller leader', [leader]);
+  api.command('!tokencontroller follow Leader', [follower]);
+  leader.remove();
+  assert.deepEqual({ ...api.tcState().follows }, {});
+  assert.deepEqual({ ...api.tcState().leaders }, {});
+  assertNoErrors(api);
+});
+
+test('calibrating lines the grid up with a token, and can be undone', () => {
+  const api = game();
+  const token = api.token({ left: 112, top: 112 });
+  api.command('!tokencontroller calibrate');
+  assert.match(api.lastChat(), /Select one or two tokens/);
+  api.command('!tokencontroller calibrate', [token]);
+  assert.match(api.lastChat(), /Grid calibrated/);
+  assert.deepEqual({ ...api.tcState().calibrations.page1 }, { dx: 7, dy: 7, scale: 1 });
+  const below = api.token({ left: 112, top: 252 });
+  api.command('!tokencontroller calibrate', [token, below]);
+  assert.match(api.lastChat(), /could not be used to calibrate/);
+  api.command('!tokencontroller calibrate reset');
+  assert.deepEqual({ ...api.tcState().calibrations }, {});
+  assertNoErrors(api);
+});
+
+test('combat without on or off switches over, and warns when only the tracker counts', () => {
+  const api = game();
+  api.command('!tokencontroller combat');
+  assert.equal(api.tcState().combat.manual, true);
+  api.command('!tokencontroller combat');
+  assert.equal(api.tcState().combat.manual, false);
+  const before = api.chat.length;
+  api.command('!tokencontroller set combatDetection manual');
+  api.command('!tokencontroller combat');
+  const withoutWarning = api.chat.length - before;
+  api.command('!tokencontroller set combatDetection tracker');
+  api.command('!tokencontroller combat');
+  assert.equal(api.chat.length - before - withoutWarning, withoutWarning + 1);
+  assertNoErrors(api);
+});
+
+test('a restart drops patrols whose tokens are gone, and says so', () => {
+  const first = game();
+  first.command('!tokencontroller add East R5');
+  first.command('!tokencontroller start East', [first.token()]);
+  const saved = JSON.parse(JSON.stringify(first.sandbox.state));
+  const second = game({ state: saved });
+  assert.match(second.allChat(), /Patrols forgotten because their tokens no longer exist: 1/);
+  assert.deepEqual({ ...second.tcState().patrols }, {});
+  assert.equal(Object.values(second.tcState().routes)[0].name, 'East');
+  assertNoErrors(second);
+});
+
+test('upgrading a v4 game with its own Pixels Per Unit explains the setting is gone', () => {
+  const storedVariables = { paths: [], activeTokenPaths: [], tokenMemory: [], pathDrafts: [] };
+  const api = game({
+    state: {
+      TokenController: {
+        schemaVersion: '4.0.1',
+        storedVariables: { ...storedVariables, unitPx: 50 },
+      },
+    },
+  });
+  assert.match(api.allChat(), /old Pixels Per Unit setting is no longer used/);
+  assertNoErrors(api);
+});
+
+test('the status card gives the cell size on every kind of grid', () => {
+  for (const grid_type of ['square', 'hex', 'hexr', 'isometric', 'dimetric']) {
+    const api = game({ page: { grid_type } });
+    api.command('!tokencontroller status');
+    assert.match(api.lastChat(), /\d+ px/, grid_type);
+    assertNoErrors(api);
+  }
+});
