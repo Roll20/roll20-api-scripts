@@ -21,7 +21,7 @@ LazyExperience collects the experience points (XP) a party earns during a sessio
 1. Install LazyExperience. A **LazyExperience - Help** and a **LazyExperience - Command Deck** handout appear in the journal.
 2. In Jumpgate, tick **Party Member** on each player character (open the character, then its settings). You can also select their tokens and use **Add Selected to Party** on the Party card. Without a party, every character controlled by a player shares the XP.
 3. Type `!lazyxp` to open the menu.
-4. When a creature's HP bar reaches 0, you are asked whether to add its XP. You can also select defeated tokens and press **Defeated: Selected**.
+4. When a creature's HP bar reaches 0, you are asked whether to add its XP. **Ignore** adds none; if you change your mind, **Add** and **Other Amount** still work until the session ends. You can also select defeated tokens and press **Defeated: Selected**.
 5. Use **Add XP** for anything else (quests, role-play), and **Bonus: Selected** for one character.
 6. Mark players who missed the session as **Absent**.
 7. Press **End Session**. Each character's XP is written to their sheet, announced, whispered to its player and added to the **LazyExperience - Session Log** handout.
@@ -44,7 +44,7 @@ Commands for characters use the selected tokens, or `--ids` followed by characte
 | `!lazyxp share <n>`                   | Give the selected characters a different share, such as 0.5.         |
 | `!lazyxp exclude` / `include`         | Leave characters out of the party, or include them again.            |
 | `!lazyxp noxp` / `earn`               | Keep characters in the party but give them no XP, or XP again.       |
-| `!lazyxp undo`                        | Take back the last award that hasn't been paid.                      |
+| `!lazyxp undo`                        | Take back the latest award, if it hasn't been paid.                  |
 | `!lazyxp end`                         | End the session: pay, announce and log.                              |
 | `!lazyxp reset session`               | Clear the session XP without paying it.                              |
 | `!lazyxp show`                        | Each party member's XP and level from the sheet, and the next level. |

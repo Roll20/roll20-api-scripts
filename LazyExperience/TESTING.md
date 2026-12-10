@@ -44,11 +44,11 @@ All 12 passed. The milestone-mode test was removed with the feature, leaving 11:
 1. `!lazyxp` opens the menu, and `!xp` is an alias.
 2. Add XP asks for the XP and a reason and splits it between the party.
 3. A creature typed down to 0 HP prompts the GM, and Add puts its XP in the session.
-4. TokenMod setting HP to 0 is noticed, and Ignore adds nothing.
+4. TokenMod setting HP to 0 is noticed, and Ignore adds nothing and says so.
 5. The dead marker counts as a defeat once only.
 6. Other Amount adds the XP typed in.
 7. An absent character gets no share, and bonus XP goes to one character.
-8. Undo takes back the last award.
+8. Undo takes back the latest award.
 9. End Session writes the 2024 sheets, announces the session and whispers Test Player. The XP is then taken off again with a negative `give`.
 10. A settings button makes defeats add their XP straight away.
 11. The Party card's Share button sets a half share.

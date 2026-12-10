@@ -20,6 +20,7 @@ LazyExperience gets non-earners (familiars, pets, steeds and followers that gain
 ### Changed
 
 - Chat cards, menus and one-line messages use the same look as MidNiteShadow7's other Mods, readable in Roll20's light and dark themes. Buttons are the same size and line up: menu buttons sit in grids of equal columns, the buttons beside settings and party members fill one column with the same width and right edge (long values wrap inside), buttons in a row share one height, the Command Deck is a grid, and the language codes in the Help handout share one width.
+- **Ignore** on a defeat's prompt now replies that no XP was added and that **Add** and **Other Amount** still work until the session ends. The warning for a defeat that can't be added says why.
 - The Languages table in the Help handout lists Code, Language and Native name, in that order.
 
 ### Fixed
@@ -27,6 +28,9 @@ LazyExperience gets non-earners (familiars, pets, steeds and followers that gain
 - Unticking a checkbox on the Mod's page in the API Scripts screen now turns that setting off (an unticked box came through empty and was read as ticked).
 - `!lazyxp add` with a negative amount while XP is paid instantly is refused with a warning; it used to drop the XP carried over from earlier awards.
 - Shares on the Party card are rounded to two decimal places.
+- **Other Amount** with more than 10,000,000 XP said the XP was added, added nothing and closed the defeat. It is now refused with a message that gives the limit, and the defeat stays open. `add`, `bonus`, `give` and `kill --xp` give the same message.
+- **Undo** after switching to instant payout during a session could take back an older award that wasn't paid yet. It now only takes back the latest award, and says so when that one has been paid.
+- `!lazyxp lang` with a name built into JavaScript, such as `toString`, was accepted as a language. It is now refused.
 
 ## [1.1.0] - 2026-11-19
 
