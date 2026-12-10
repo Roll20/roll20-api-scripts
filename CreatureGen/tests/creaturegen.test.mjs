@@ -945,6 +945,42 @@ describe('settings and menus', () => {
     const api = start({ globalconfig });
     assert.equal(api.cgState().settings.vision, false);
   });
+  it('refuses a language CreatureGen does not have, keeping the one in use', async () => {
+    const api = start();
+    await run(api, '!creaturegen config language fr');
+    const notes = () => api.ofType('handout').map((h) => h.attrs.notes);
+    const before = notes();
+    for (const typed of ['klingon', 'constructor', '__proto__', 'toString', '']) {
+      api.chat.length = 0;
+      await run(api, `!creaturegen config language ${typed || '--'}`);
+      assert.equal(api.cgState().settings.language, 'fr', typed);
+      assert.match(api.lastChat(), /language/, typed);
+      assert.doesNotMatch(api.lastChat(), KEY_LEAK, typed);
+    }
+    assert.deepEqual(notes(), before);
+    await run(api, '!creaturegen config language constructor');
+    assert.match(api.lastChat(), /language constructor/);
+    // An alias, or a code in any case, is still taken
+    await run(api, '!creaturegen config language EN');
+    assert.equal(api.cgState().settings.language, 'en-US');
+    await run(api, '!creaturegen config language klingon');
+    assert.match(api.lastChat(), /That setting or value is not valid: language klingon/);
+  });
+  it('keeps the language when the One-Click option names one it does not have', () => {
+    for (const language of ['klingon', 'constructor']) {
+      const api = boot({
+        state: { CreatureGen: { schemaVersion: 1, settings: { language: 'fr' } } },
+        globalconfig: { creaturegen: { useroptions: { language } } },
+      });
+      assert.equal(api.cgState().settings.language, 'fr');
+    }
+  });
+  it('puts a saved language it does not have back to English', () => {
+    for (const language of ['klingon', 'constructor', '__proto__', {}]) {
+      const api = boot({ state: { CreatureGen: { schemaVersion: 1, settings: { language } } } });
+      assert.equal(api.cgState().settings.language, 'en-US');
+    }
+  });
   it('works in every language without translation keys', async () => {
     const codes = ['af', 'ca', 'zh-TW', 'cs', 'da', 'nl', 'fi', 'fr', 'de', 'el', 'he', 'hu'];
     codes.push('it', 'ja', 'ko', 'pl', 'pt-PT', 'pt-BR', 'ru', 'es', 'sv', 'tr', 'uk');

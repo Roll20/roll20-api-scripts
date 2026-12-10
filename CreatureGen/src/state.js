@@ -9,7 +9,7 @@ import {
   SETTING_CHOICES,
   STATE_KEY,
 } from './constants.js';
-import { getLocale } from './i18n.js';
+import { getLocale, normalizeLocale } from './i18n.js';
 import { isRecord, parseBoolean, toText } from './utils.js';
 
 /**
@@ -128,7 +128,8 @@ export function checkSetting(key, value) {
     return { ok: false };
   }
   if (key === 'language') {
-    return { ok: true, value: getLocale(value) };
+    const locale = normalizeLocale(value);
+    return locale ? { ok: true, value: locale } : { ok: false };
   }
   if (BOOLEAN_SETTINGS.includes(key)) {
     const b = parseBoolean(value);

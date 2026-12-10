@@ -29,6 +29,7 @@ Tokens for the same creature share one journal, and CreatureGen gets the house l
 
 - Importing a token that already had a journal made another journal and left the first without a token.
 - An unticked One-Click checkbox that Roll20 sends as an empty string left the setting on.
+- `!creaturegen config language` with a language CreatureGen does not have switched the game to English. It is now refused, and the language stays as it was; the One-Click option does the same. Names built into JavaScript, such as `constructor`, were taken as languages and left every card without its text.
 
 ## [2.0.0] - 2026-12-07
 
