@@ -265,6 +265,7 @@ Spawn is a single file, `SpawnDefaultToken.js`. Its tests run it in Node against
 
 ```
 npm test               # run the tests
+npm run coverage       # run the tests and write coverage/lcov.info for SonarQube
 npm run build          # set the next version and copy the script into its version folder
 npm run build -- --no-bump   # copy without changing the version
 npm run format         # format with Prettier (run npm install first)

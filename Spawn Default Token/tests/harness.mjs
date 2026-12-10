@@ -3,7 +3,7 @@
 // fires "ready", and lets a test send chat commands and read what happened.
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -144,7 +144,8 @@ export function createSandbox(options = {}) {
   };
   vm.createContext(ctx);
   vm.runInContext(options.source ?? fs.readFileSync(MOD_FILE, 'utf8'), ctx, {
-    filename: 'SpawnDefaultToken.js',
+    // The file's URL, so that npm run coverage finds the Mod in V8's report
+    filename: options.source ? 'SpawnDefaultToken.js' : pathToFileURL(MOD_FILE).href,
   });
   fire('ready');
 

@@ -9,6 +9,7 @@
     "set-version": "node scripts/set-version.mjs",
     "watch": "node scripts/build.mjs --watch",
     "test": "node --test \"tests/*.test.mjs\"",
+    "coverage": "node scripts/coverage.mjs",
     "format": "prettier --write \"SpawnDefaultToken.js\" \"tests/**/*.mjs\" \"scripts/**/*.mjs\" \"*.md\""
   },
   "devDependencies": {
