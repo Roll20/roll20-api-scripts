@@ -22,7 +22,7 @@ CombatEncounterDirector/
 │   ├── journals.js         Control panel journal HTML generation
 │   ├── ready.js            Welcome card (first install) and optional ready card
 │   ├── commands.js         Command routing and sub-handlers
-│   ├── i18n.js             Translation lookup (t, normalizeLocale, isRtlLocale)
+│   ├── i18n.js             Translation lookup and text direction (t, normalizeLocale, isRtl)
 │   └── locales/
 │       ├── metadata.js     24 locale definitions, VALID_LOCALES, LOCALE_ALIASES
 │       ├── index.js        TRANSLATIONS map + re-exports
@@ -64,7 +64,7 @@ CombatEncounterDirector/
 | `reporting.js`            | Build and write the status journal HTML                           |
 | `journals.js`             | Build and write the control panel journal HTML                    |
 | `commands.js`             | Route `!ced` subcommands; whisper feedback                        |
-| `i18n.js`                 | `t()`, `normalizeLocale()`, `isRtlLocale()` — translation lookup  |
+| `i18n.js`                 | `t()`, `normalizeLocale()`, `isRtl()` — translation, direction    |
 | `locales/metadata.js`     | Locale definitions, `VALID_LOCALES`, `LOCALE_ALIASES`             |
 | `locales/index.js`        | Assembles `TRANSLATIONS` map from all locale files                |
 | `locales/locale/en-US.js` | Master translation file — the single source of truth for all keys |
@@ -216,7 +216,7 @@ npm run regenerate-locales                             # re-translate everything
 
 ```
 src/
-├── i18n.js             Translation lookup (t, normalizeLocale, isRtlLocale)
+├── i18n.js             Translation lookup and text direction (t, normalizeLocale, isRtl)
 └── locales/
     ├── metadata.js     24 locale definitions, VALID_LOCALES, LOCALE_ALIASES
     ├── index.js        TRANSLATIONS map + re-exports

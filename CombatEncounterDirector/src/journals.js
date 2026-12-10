@@ -27,9 +27,11 @@ import {
   buildButtonGrid,
   buildHandoutCard,
   buildTable,
+  endSide,
+  textHtml,
 } from './chat.js';
 import { bloodInstalled } from './blood.js';
-import { LOCALE_DEFINITIONS, t } from './i18n.js';
+import { isRtl, keepLtr, LOCALE_DEFINITIONS, t } from './i18n.js';
 import { getConfig } from './state.js';
 import { resolvePartyPresetBySize } from './scaling.js';
 import { ensureHandoutIcon, escapeHtml, roundAtLeastOne } from './utils.js';
@@ -431,8 +433,8 @@ function buildConfigSection(lang) {
       const bold = (html) => (l.code === lang ? `<b>${html}</b>` : html);
       return [
         buildLocaleButton(l, lang),
-        bold(escapeHtml(l.name)),
-        bold(escapeHtml(l.nativeName || l.name)),
+        bold(textHtml(l.name)),
+        bold(textHtml(l.nativeName || l.name)),
       ];
     }),
     [LANGUAGE_CODE_WIDTH]
@@ -494,7 +496,9 @@ function buildLocaleButton(locale, current) {
   const style = locale.code === current ? BUTTON_STYLE : BUTTON_SECONDARY_STYLE;
   const command = `${COMMAND} config language ${locale.code}`;
   const layout = style.replace(BUTTON_INLINE_LAYOUT, LOCALE_BUTTON_LAYOUT);
-  return `<a href="${escapeHtml(command)}" style="${layout}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  // The flag comes before the code, or it would cover it in right-to-left text
+  const direction = isRtl(current) ? ';direction:ltr' : '';
+  return `<a href="${escapeHtml(command)}" style="${layout}${direction}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
 }
 
 /**
@@ -603,11 +607,12 @@ function presetCells(preset, lang) {
     : `${preset.hp}%`;
   const newHp = setHp ? preset.hp : roundAtLeastOne((EXAMPLE_HP * preset.hp) / 100);
   const lines = (rows) => rows.join('<br>');
+  const change = (from, to) => textHtml(`${from} → ${to}`);
   return [
-    lines([`${hpLabel} ${hpChange}`, `${acLabel} ${signed(preset.ac)}`]),
+    lines([`${hpLabel} ${hpChange}`, `${acLabel} ${textHtml(signed(preset.ac))}`]),
     lines([
-      `${hpLabel} ${EXAMPLE_HP} → ${newHp}`,
-      `${acLabel} ${EXAMPLE_AC} → ${EXAMPLE_AC + preset.ac}`,
+      `${hpLabel} ${change(EXAMPLE_HP, newHp)}`,
+      `${acLabel} ${change(EXAMPLE_AC, EXAMPLE_AC + preset.ac)}`,
     ]),
   ];
 }
@@ -630,15 +635,15 @@ function buildPresetReferenceSection(lang) {
       t('ui.presetExample', lang),
     ],
     Object.values(PARTY_PRESETS).map((preset) => [
-      escapeHtml(preset.label),
-      sizes.get(preset) || '',
+      textHtml(preset.label),
+      textHtml(sizes.get(preset) || ''),
       ...presetCells(preset, lang),
     ])
   );
   const bossTable = buildTable(
     [t('labels.preset', lang), t('ui.presetChanges', lang), t('ui.presetExample', lang)],
     Object.values(BOSS_PRESETS).map((preset) => [
-      escapeHtml(preset.label),
+      textHtml(preset.label),
       ...presetCells(preset, lang),
     ])
   );
@@ -710,7 +715,7 @@ const DECK_VIEW_SECTIONS = {
 function buildDeckHeader(activeView, lang) {
   const viewLabel = deckViewLabel(activeView, lang);
   return [
-    `<div style="font-size:0.75em;color:${COLOR_MUTED};text-align:right">`,
+    `<div style="font-size:0.75em;color:${COLOR_MUTED};text-align:${endSide()}">`,
     `${escapeHtml(t('ui.deckViewLabel', lang))} ${escapeHtml(viewLabel)}`,
     '</div>',
   ].join('');
@@ -785,7 +790,7 @@ export function installControlPanelHandout(view = DEFAULT_DECK_VIEW) {
 export function installStatusHandout() {
   const placeholder = buildHandoutCard(
     t('report.summary', getConfig().language),
-    `<div style="color:${COLOR_MUTED};font-style:italic">Run <strong>!ced report refresh</strong> to populate this report.</div>`
+    `<div style="color:${COLOR_MUTED};font-style:italic">${keepLtr('Run <strong>!ced report refresh</strong> to populate this report.', getConfig().language)}</div>`
   );
   const existing = findObjs({ type: 'handout', name: JOURNAL_STATUS_NAME })[0];
   if (existing) {

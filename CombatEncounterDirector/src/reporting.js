@@ -1,4 +1,12 @@
-import { buildHandoutCard, TABLE_RESET, TABLE_STYLE, TD_BASE_STYLE, TH_STYLE } from './chat.js';
+import {
+  buildHandoutCard,
+  endSide,
+  headingStyle,
+  TABLE_RESET,
+  TABLE_STYLE,
+  TD_BASE_STYLE,
+  textHtml,
+} from './chat.js';
 import {
   COLOR_CHANGED,
   COLOR_MUTED,
@@ -32,7 +40,7 @@ import {
 const RESET = TABLE_RESET;
 const TR_STYLE = RESET;
 const SUMMARY_TD_LABEL_STYLE = `${RESET};padding:1px 0;color:${COLOR_MUTED}`;
-const SUMMARY_TD_VALUE_STYLE = `${RESET};padding:1px 0;color:${COLOR_TEXT};font-weight:bold;text-align:right`;
+const SUMMARY_TD_VALUE_STYLE = `${RESET};padding:1px 0;color:${COLOR_TEXT};font-weight:bold`;
 const TD_BASE = TD_BASE_STYLE;
 const TD_STYLE = `${TD_BASE};color:${COLOR_TEXT};font-weight:bold`;
 const TD_CHANGED_STYLE = `${TD_BASE};color:${COLOR_CHANGED};font-weight:bold`;
@@ -68,7 +76,7 @@ function layerLabel(layer, lang) {
  * @returns {string} HTML tr string.
  */
 function buildTokenRow(record, token, lang) {
-  const name = token ? escapeHtml(getTokenName(token)) : `<em style="color:${COLOR_MUTED}">—</em>`;
+  const name = token ? textHtml(getTokenName(token)) : `<em style="color:${COLOR_MUTED}">—</em>`;
   const layer = token
     ? layerLabel(token.get('layer'), lang)
     : `<em style="color:${COLOR_MUTED}">[deleted]</em>`;
@@ -79,15 +87,15 @@ function buildTokenRow(record, token, lang) {
   // Minions are flagged with -999: their hit points are set to 1, not scaled
   const hpText = record.hpModifier === -999 ? '= 1' : formatPct(record.hpModifier);
   const hpCell = hpChanged
-    ? `<td style="${TD_CHANGED_STYLE}">${hpText}</td>`
+    ? `<td style="${TD_CHANGED_STYLE}">${textHtml(hpText)}</td>`
     : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
   const acCell = acChanged
-    ? `<td style="${TD_CHANGED_STYLE}">${formatMod(record.acModifier)}</td>`
+    ? `<td style="${TD_CHANGED_STYLE}">${textHtml(formatMod(record.acModifier))}</td>`
     : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
   const presetCell = record.preset
-    ? `<td style="${TD_CHANGED_STYLE}">${escapeHtml(record.preset)}</td>`
+    ? `<td style="${TD_CHANGED_STYLE}">${textHtml(record.preset)}</td>`
     : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
   return [
@@ -151,11 +159,11 @@ export function buildStatusReportHtml(records, meta) {
   const tableHtml = [
     `<table style="${TABLE_STYLE}">`,
     `<thead><tr style="${TR_STYLE}">`,
-    `<th style="${TH_STYLE}">${escapeHtml(t('report.tokenCol', lang))}</th>`,
-    `<th style="${TH_STYLE}">${escapeHtml(t('report.layerCol', lang))}</th>`,
-    `<th style="${TH_STYLE}">${escapeHtml(t('report.hpCol', lang))}</th>`,
-    `<th style="${TH_STYLE}">${escapeHtml(t('report.acCol', lang))}</th>`,
-    `<th style="${TH_STYLE}">${escapeHtml(t('report.presetCol', lang))}</th>`,
+    `<th style="${headingStyle()}">${escapeHtml(t('report.tokenCol', lang))}</th>`,
+    `<th style="${headingStyle()}">${escapeHtml(t('report.layerCol', lang))}</th>`,
+    `<th style="${headingStyle()}">${escapeHtml(t('report.hpCol', lang))}</th>`,
+    `<th style="${headingStyle()}">${escapeHtml(t('report.acCol', lang))}</th>`,
+    `<th style="${headingStyle()}">${escapeHtml(t('report.presetCol', lang))}</th>`,
     '</tr></thead>',
     '<tbody>',
     ...records.map((record) => buildTokenRow(record, getGraphicToken(record.tokenId), lang)),
@@ -175,13 +183,12 @@ export function buildStatusReportHtml(records, meta) {
  * @returns {string} HTML string.
  */
 function buildSummaryRow(label, value, valueColor) {
-  const valStyle = valueColor
-    ? `${SUMMARY_TD_VALUE_STYLE};color:${valueColor}`
-    : SUMMARY_TD_VALUE_STYLE;
+  const style = `${SUMMARY_TD_VALUE_STYLE};text-align:${endSide()}`;
+  const valStyle = valueColor ? `${style};color:${valueColor}` : style;
   return [
     `<tr style="${TR_STYLE}">`,
     `<td style="${SUMMARY_TD_LABEL_STYLE}">${escapeHtml(label)}</td>`,
-    `<td style="${valStyle}">${escapeHtml(value)}</td>`,
+    `<td style="${valStyle}">${textHtml(value)}</td>`,
     '</tr>',
   ].join('');
 }

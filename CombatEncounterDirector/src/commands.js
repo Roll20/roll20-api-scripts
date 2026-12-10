@@ -32,6 +32,7 @@ import {
   buildDivider,
   buildRow,
   buildSectionLabel,
+  textHtml,
   whisper,
   whisperError,
   whisperWarning,
@@ -42,7 +43,7 @@ import {
   loadEncounter,
   saveEncounter,
 } from './encounters.js';
-import { t, normalizeLocale, SUPPORTED_LOCALE_LIST } from './i18n.js';
+import { getCodeDirectionStyle, t, normalizeLocale, SUPPORTED_LOCALE_LIST } from './i18n.js';
 import { installControlPanelHandout, installStatusHandout } from './journals.js';
 import {
   clearStatusReport,
@@ -764,7 +765,7 @@ function handleReinforceDuplicate(msg, playerId, lang, countRaw) {
       buildRow(t('labels.copiesPerToken', lang), String(parsed.value)),
       buildRow(t('labels.totalCreated', lang), String(result.created)),
       buildDivider(),
-      ...result.names.map((n) => `<div style="font-size:0.85em">• ${escapeHtml(n)}</div>`),
+      ...result.names.map((n) => `<div style="font-size:0.85em">• ${textHtml(n)}</div>`),
       result.created > 0
         ? buildButtonGrid(
             [
@@ -780,7 +781,7 @@ function handleReinforceDuplicate(msg, playerId, lang, countRaw) {
             buildDivider(),
             buildRow(t('labels.duplicateFailed', lang), String(result.failedCount)),
             ...result.failedNames.map(
-              (n) => `<div style="font-size:0.85em">• ${escapeHtml(n)}</div>`
+              (n) => `<div style="font-size:0.85em">• ${textHtml(n)}</div>`
             ),
             `<div style="font-size:0.8em;margin-top:4px;opacity:0.75">${escapeHtml(t('labels.duplicateFailedHint', lang))}</div>`,
           ].join('')
@@ -845,7 +846,7 @@ function handleReinforceEnumerate(msg, playerId, lang) {
     [
       buildRow(t('labels.renamed', lang), String(result.renamed.length)),
       buildDivider(),
-      ...result.renamed.map((n) => `<div style="font-size:0.85em">• ${escapeHtml(n)}</div>`),
+      ...result.renamed.map((n) => `<div style="font-size:0.85em">• ${textHtml(n)}</div>`),
     ].join('')
   );
 }
@@ -1641,11 +1642,13 @@ export function showHelp(playerId) {
     ['Rebuild journals', `${COMMAND} journal rebuild`],
   ];
 
+  const direction = getCodeDirectionStyle(lang);
+  const codeStyle = direction && `;${direction}`;
   const rows = cmds.map(
     ([label, cmd]) =>
       `<div style="display:flex;justify-content:space-between;padding:1px 0;font-size:0.8em">` +
-      `<span>${escapeHtml(label)}</span>` +
-      `<code style="font-size:0.9em;color:${COLOR_ACCENT};background:transparent;border:none">${escapeHtml(cmd)}</code>` +
+      `<span>${textHtml(label)}</span>` +
+      `<code style="font-size:0.9em;color:${COLOR_ACCENT};background:transparent;border:none${codeStyle}">${escapeHtml(cmd)}</code>` +
       `</div>`
   );
 

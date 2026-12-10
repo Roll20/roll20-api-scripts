@@ -20,6 +20,8 @@ import {
   HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
+import { getDirectionStyle, isRtl, keepCodeLtr, keepLtr, needsLtr } from './i18n.js';
+import { getConfig } from './state.js';
 import { escapeHtml } from './utils.js';
 
 const CHAT_CARD_STYLE = [
@@ -111,7 +113,7 @@ const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4
 // so every table part sets its own border and background to keep the chat card's look.
 export const TABLE_RESET = 'border:none;background:transparent';
 export const TABLE_STYLE = `width:100%;border-collapse:collapse;${TABLE_RESET};margin:0;font-size:0.9em`;
-export const TH_STYLE = [
+const TH_STYLE = [
   TABLE_RESET,
   `border-bottom:1px solid ${COLOR_ACCENT}`,
   `color:${COLOR_MUTED}`,
@@ -123,6 +125,50 @@ export const TH_STYLE = [
   'letter-spacing:0.08em',
 ].join(';');
 export const TD_BASE_STYLE = `${TABLE_RESET};border-bottom:1px solid ${COLOR_BORDER};padding:3px 5px`;
+
+/**
+ * Adds the text direction of the language in use to a box's style. It goes
+ * last, because it has to win over a card's own text-align.
+ *
+ * @param {string} style CSS declarations.
+ * @returns {string} The same CSS, with the direction for a right-to-left language.
+ */
+function directed(style) {
+  const direction = getDirectionStyle(getConfig().language);
+  return direction ? `${style};${direction}` : style;
+}
+
+/**
+ * Returns the side a line ends on in the language in use, for a value that
+ * sits at the far edge from its label.
+ *
+ * @returns {'left'|'right'} CSS text-align value.
+ */
+export function endSide() {
+  return isRtl(getConfig().language) ? 'left' : 'right';
+}
+
+/**
+ * Returns the style of a table heading, which lines up with its column.
+ *
+ * @returns {string} CSS declarations.
+ */
+export function headingStyle() {
+  return isRtl(getConfig().language)
+    ? TH_STYLE.replace('text-align:left', 'text-align:right')
+    : TH_STYLE;
+}
+
+/**
+ * Escapes text for a card, keeping a name, a number or English left to right
+ * in a right-to-left language.
+ *
+ * @param {string} text Plain text.
+ * @returns {string} HTML.
+ */
+export function textHtml(text) {
+  return keepLtr(escapeHtml(text), getConfig().language);
+}
 
 /**
  * Sends a whisper to a specific player.
@@ -156,7 +202,10 @@ export function whisperWarning(playerId, message) {
     'border-radius:4px',
     'font-size:0.95em',
   ].join(';');
-  const html = `<div style="${style}"><strong>Warning:</strong> ${escapeHtml(message)}</div>`;
+  const html = keepCodeLtr(
+    `<div style="${directed(style)}"><strong>Warning:</strong> ${textHtml(message)}</div>`,
+    getConfig().language
+  );
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
     noarchive: true,
   });
@@ -180,9 +229,12 @@ export function whisperError(playerId, message, hint) {
     'font-size:0.95em',
   ].join(';');
   const hintHtml = hint
-    ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
+    ? `<div style="margin-top:3px;font-size:0.9em">${textHtml(hint)}</div>`
     : '';
-  const html = `<div style="${style}"><strong>Error:</strong> ${escapeHtml(message)}${hintHtml}</div>`;
+  const html = keepCodeLtr(
+    `<div style="${directed(style)}"><strong>Error:</strong> ${textHtml(message)}${hintHtml}</div>`,
+    getConfig().language
+  );
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
     noarchive: true,
   });
@@ -220,12 +272,13 @@ export function buildHandoutCard(title, body) {
  * @returns {string} HTML string.
  */
 function cardHtml(headerHtml, body) {
-  return [
-    `<div style="${CHAT_CARD_STYLE}">`,
+  const html = [
+    `<div style="${directed(CHAT_CARD_STYLE)}">`,
     `<div style="${CHAT_HEADER_STYLE}">${headerHtml}</div>`,
     `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
     '</div>',
   ].join('');
+  return keepCodeLtr(html, getConfig().language);
 }
 
 /**
@@ -238,7 +291,7 @@ function cardHtml(headerHtml, body) {
  */
 export function buildLine(html, extraStyle = '') {
   const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-  return `<div style="${style}">${html}</div>`;
+  return keepCodeLtr(`<div style="${directed(style)}">${html}</div>`, getConfig().language);
 }
 
 /**
@@ -398,7 +451,10 @@ function buttonCell(b, { lines, width = '', colspan = 1 }) {
     `line-height:${BUTTON_LINE_EM}`,
     'white-space:normal',
     'overflow-wrap:anywhere',
-  ].join(';');
+    needsLtr(b.label, getConfig().language) ? 'direction:ltr' : '',
+  ]
+    .filter(Boolean)
+    .join(';');
   const span = colspan > 1 ? ` colspan="${colspan}"` : '';
   const outer = ['padding:0', 'border:none', 'vertical-align:middle', width ? `width:${width}` : '']
     .filter(Boolean)
@@ -510,7 +566,7 @@ export function buildTable(headings, rows, widths = []) {
   const head = headings
     .map((h, i) => {
       const width = widths[i] ? `;width:${widths[i]}` : '';
-      return `<th style="${TH_STYLE}${width}">${escapeHtml(h)}</th>`;
+      return `<th style="${headingStyle()}${width}">${escapeHtml(h)}</th>`;
     })
     .join('');
   const cellOpen = `<td style="${TD_BASE_STYLE};color:${COLOR_TEXT}">`;
@@ -544,12 +600,12 @@ export function buildDivider() {
  */
 export function buildRow(label, value, valueColor) {
   const valueStyle = valueColor
-    ? `color:${valueColor};font-weight:bold;text-align:right`
-    : 'font-weight:bold;text-align:right';
+    ? `color:${valueColor};font-weight:bold;text-align:${endSide()}`
+    : `font-weight:bold;text-align:${endSide()}`;
   return [
     '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
     `<td style="color:${COLOR_MUTED};width:55%">${escapeHtml(label)}</td>`,
-    `<td style="${valueStyle};width:45%">${escapeHtml(String(value))}</td>`,
+    `<td style="${valueStyle};width:45%">${textHtml(String(value))}</td>`,
     '</tr></table>',
   ].join('');
 }
