@@ -18,7 +18,7 @@ const load = async (code) =>
 const tokens = (s) =>
   [...String(s).matchAll(/\{\w+\}|--[a-z-]+|!actiondeck|!dead|!dt\b|!aura/g)]
     .map((m) => m[0])
-    .sort();
+    .sort((x, y) => x.localeCompare(y));
 
 // Text that is shown inside a Roll20 prompt.
 const PROMPT_KEY = /^(prompts\.|macro\.(prompt|kind)|settings\.[^.]+\.(label$|auto$|options\.))/;
