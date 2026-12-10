@@ -4,11 +4,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BUNDLE = fs.readFileSync(path.join(__dirname, '..', 'LazyExperience.js'), 'utf8');
+// npm run coverage passes a source-mapped test bundle, so coverage is
+// reported against src/; otherwise the tests load the built Mod.
+const BUNDLE_FILE = process.env.LX_TEST_BUNDLE || path.join(__dirname, '..', 'LazyExperience.js');
+const BUNDLE = fs.readFileSync(BUNDLE_FILE, 'utf8');
 
 /**
  * Creates an isolated Roll20-like sandbox with the bundle loaded.
@@ -144,7 +147,7 @@ export function createSandbox({
   campaign.sheetName = sheetName;
 
   vm.createContext(sandbox);
-  vm.runInContext(BUNDLE, sandbox);
+  vm.runInContext(BUNDLE, sandbox, { filename: pathToFileURL(BUNDLE_FILE).href });
 
   const settle = async () => {
     for (let i = 0; i < 20; i++) {

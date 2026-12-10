@@ -19,6 +19,7 @@
 npm install
 npm run build -- --no-bump   # or npm run build -- 1.0.1 to set a version
 npm test
+npm run coverage              # tests with line coverage of src/, writes coverage/lcov.info for SonarQube
 npm run format
 npm run sync-locales          # translate new or changed en-US strings
 ```
