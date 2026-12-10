@@ -46,7 +46,7 @@ npm run format
 | `ready.js`       | The welcome card (new install) and the optional ready card at sandbox start.                                               |
 | `state.js`       | Persistent state, setting validation, 0.1 migration, One-Click options, token records, PC/NPC choices.                     |
 | `chat.js`        | The house chat helpers shared with GMEyesOnly: cards with the icon, buttons, button grids, notes, whispers and errors.     |
-| `i18n.js`        | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                                                 |
+| `i18n.js`        | Translation lookup (`t`, `tRaw`), locale normalisation, text direction (right-to-left cards, commands left to right).      |
 | `constants.js`   | Build placeholders, command names, defaults, choices, markers, effects and colours.                                        |
 | `utils.js`       | Small helpers: escaping, number parsing, lists, colours.                                                                   |
 

@@ -28,6 +28,7 @@ DeathTracker gets the house look shared by MidNiteShadow7's Mods: an optional re
 
 - An unticked One-Click checkbox did not turn its setting off, because Roll20 sends it as an empty string.
 - `!deathtracker set language` with a language DeathTracker does not have switched the game to English. It is now refused, and the language stays as it was.
+- In Hebrew, chat cards, warnings and errors now read from right to left, as the handouts did. Before, sentences mixing Hebrew with numbers or English came out in the wrong order. Commands shown in the text, in chat and in the Help handout, stay left to right, and the Help handout's table headings line up with their columns.
 - The locale check (`scripts/check-locale.mjs`) never compared `!dt` between languages, because its pattern held a stray backspace character where a word boundary was meant.
 
 ## [1.0.0] - 2026-11-10

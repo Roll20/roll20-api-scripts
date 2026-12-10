@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { addCharacter, addNpc, addPc, addToken, start, storeValue } from './helpers.mjs';
+import { createSandbox } from './roll20-stub.mjs';
 
 test('--ids picks the tokens, skipping IDs the game does not have', () => {
   const api = start();
@@ -201,6 +202,113 @@ test('a saved language DeathTracker does not have goes back to English', () => {
     state: { DeathTracker: { schemaVersion: 1, settings: { language: 'klingon' } } },
   });
   assert.equal(api.dtState().settings.language, 'en-US');
+});
+
+// What keeps a command left to right inside Hebrew text.
+const LTR = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+/**
+ * Sends a spread of commands in a language and lets a PC drop to 0.
+ *
+ * @param {string} language Locale code.
+ * @returns {{api: object, html: string[]}} Sandbox, and every message sent since the language was set.
+ */
+function messagesIn(language) {
+  const api = start();
+  const { token } = addPc(api);
+  const goblin = addNpc(api);
+  api.command(`!deathtracker set language ${language}`);
+  api.chat.length = 0;
+  const commands = [
+    '',
+    'status all',
+    'check all',
+    'settings',
+    'markers',
+    'help',
+    'macro',
+    'journal rebuild',
+    'set showReadyMessage on',
+    'set hpBar 9',
+    'stable',
+    'dance',
+    'config',
+    'reset',
+  ];
+  for (const command of commands) {
+    const before = api.chat.length;
+    api.command(`!deathtracker ${command}`.trim());
+    assert.ok(api.chat.length > before, `${command} answers`);
+  }
+  api.command('!deathtracker restore', [goblin]);
+  api.command('!deathtracker pc', [goblin]);
+  const before = api.chat.length;
+  api.setHp(token, 0);
+  assert.ok(api.chat.length > before, 'the drop to 0 is announced');
+  return { api, html: api.chat.map((c) => c.text) };
+}
+
+test('in Hebrew every card, warning and error reads right to left', () => {
+  for (const html of messagesIn('he').html) {
+    const box = /<div style="([^"]*)"/.exec(html)[1];
+    assert.match(box, /;direction:rtl;text-align:right;$/, html.slice(0, 200));
+  }
+});
+
+test('in Hebrew the welcome and ready cards read right to left', () => {
+  const settings = { language: 'he', showReadyMessage: true };
+  for (const notices of [{}, { installed: true }]) {
+    const api = createSandbox({
+      state: { DeathTracker: { schemaVersion: 1, version: '1.1.0', settings, notices } },
+    });
+    api.ready();
+    assert.match(api.allChat(), /<div style="[^"]*;direction:rtl;text-align:right;"/);
+  }
+});
+
+test('in Hebrew commands stay left to right, and links are left alone', () => {
+  const { api, html } = messagesIn('he');
+  for (const text of html) {
+    assert.doesNotMatch(text, /="[^"]*<span/);
+  }
+  api.command('!deathtracker dance');
+  assert.ok(api.lastChat().includes(`<span style="${LTR}">!deathtracker help</span>`));
+  // Nothing selected: the advice names an option.
+  api.command('!deathtracker check');
+  assert.ok(api.lastChat().includes(`<span style="${LTR}">--ids</span>`), api.lastChat());
+  // The command list keeps [all] and <value> after their command.
+  api.command('!deathtracker help');
+  assert.match(
+    api.lastChat(),
+    /direction:ltr;text-align:right"><span [^>]*>!deathtracker status<\/span> &#91;all&#93;/
+  );
+  assert.ok(api.lastChat().includes(`<span style="${LTR}">--ids id1,id2</span>`));
+  api.command('!deathtracker');
+  assert.match(api.lastChat(), /href="!deathtracker settings"/);
+});
+
+test('in Hebrew the Help handout keeps commands left to right and turns table headings', () => {
+  const { api } = messagesIn('he');
+  const help = api.ofType('handout').find((h) => h.get('name') === 'DeathTracker - Help');
+  const notes = help.get('notes');
+  assert.ok(
+    notes.includes(`<span style="${LTR}">!deathtracker set &lt;setting&gt; &lt;value&gt;</span>`)
+  );
+  assert.ok(notes.includes(`white-space:nowrap;${LTR}">DeathTracker.check(token)`));
+  for (const [, style] of notes.matchAll(/<th style="([^"]*)"/g)) {
+    assert.match(style, /text-align:right;$/);
+  }
+  assert.doesNotMatch(notes, /="[^"]*<span/);
+});
+
+test('languages read from left to right get no direction at all', () => {
+  for (const language of ['en-US', 'fr', 'ja']) {
+    const { api, html } = messagesIn(language);
+    const notes = api.ofType('handout').map((h) => h.get('notes'));
+    for (const text of [...html, ...notes]) {
+      assert.doesNotMatch(text, /direction:|unicode-bidi/, language);
+    }
+  }
 });
 
 test('right-to-left languages turn the handouts round', () => {

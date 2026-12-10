@@ -16,6 +16,8 @@ import {
   HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
+import { getDirectionStyle, isRtl, keepCodeLtr } from './i18n.js';
+import { getLang } from './state.js';
 import { escapeForChat, escapeHtml } from './utils.js';
 
 const CHAT_CARD_STYLE = [
@@ -82,6 +84,27 @@ const ITEM_TITLE_STYLE = 'font-weight:bold;margin:6px 0 1px 0';
 const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
 
 const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
+
+/**
+ * Adds the text direction of the language in use to a box's style. It goes
+ * last, because it has to win over a card's own text-align.
+ *
+ * @param {string} style CSS declarations.
+ * @returns {string} The same CSS, with the direction for a right-to-left language.
+ */
+function directed(style) {
+  const direction = getDirectionStyle(getLang());
+  return direction ? `${style};${direction}` : style;
+}
+
+/**
+ * Returns the side a value sits on, at the far edge from its label.
+ *
+ * @returns {string} 'right', or 'left' in a right-to-left language.
+ */
+function valueSide() {
+  return isRtl(getLang()) ? 'left' : 'right';
+}
 
 /**
  * Returns the whisper target for a player, falling back to all GMs.
@@ -155,7 +178,10 @@ export function whisperWarning(playerId, message) {
     'border-radius:4px',
     'font-size:0.95em',
   ].join(';');
-  const html = `<div style="${style}">${escapeHtml(message)}</div>`;
+  const html = keepCodeLtr(
+    `<div style="${directed(style)}">${escapeHtml(message)}</div>`,
+    getLang()
+  );
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
 }
 
@@ -179,7 +205,10 @@ export function whisperError(playerId, message, hint) {
   const hintHtml = hint
     ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
     : '';
-  const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
+  const html = keepCodeLtr(
+    `<div style="${directed(style)}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`,
+    getLang()
+  );
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
 }
 
@@ -192,12 +221,13 @@ export function whisperError(playerId, message, hint) {
  */
 export function buildCard(title, body) {
   const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
-  return [
-    `<div style="${CHAT_CARD_STYLE}">`,
+  const html = [
+    `<div style="${directed(CHAT_CARD_STYLE)}">`,
     `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
     `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
     '</div>',
   ].join('');
+  return keepCodeLtr(html, getLang());
 }
 
 /**
@@ -210,7 +240,7 @@ export function buildCard(title, body) {
  */
 export function buildLine(html, extraStyle = '') {
   const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-  return `<div style="${style}">${html}</div>`;
+  return keepCodeLtr(`<div style="${directed(style)}">${html}</div>`, getLang());
 }
 
 // The aligned-button helpers live in buttons.js (copied as it is from
@@ -242,7 +272,7 @@ export function buildItemTitle(text, valueHtml = '', afterHtml = '') {
   return [
     `<table style="width:100%;border-collapse:collapse;${ITEM_TITLE_STYLE}"><tr>`,
     `<td style="vertical-align:middle">${escapeHtml(text)}${afterHtml}</td>`,
-    `<td style="text-align:right;white-space:nowrap;vertical-align:middle;padding-left:6px">${valueHtml}</td>`,
+    `<td style="text-align:${valueSide()};white-space:nowrap;vertical-align:middle;padding-left:6px">${valueHtml}</td>`,
     '</tr></table>',
   ].join('');
 }
@@ -266,8 +296,10 @@ export function buildNote(text) {
  * @returns {string} HTML string.
  */
 export function buildCommandHelp(command, description) {
+  // The whole command reads left to right, with its [all] or <value>
+  const direction = isRtl(getLang()) ? ';direction:ltr;text-align:right' : '';
   return [
-    `<div style="margin:7px 0 1px 0;font-family:monospace;font-size:0.85em;color:${COLOR_ACCENT};word-break:break-word">${escapeForChat(command)}</div>`,
+    `<div style="margin:7px 0 1px 0;font-family:monospace;font-size:0.85em;color:${COLOR_ACCENT};word-break:break-word${direction}">${escapeForChat(command)}</div>`,
     `<div style="font-size:0.9em;line-height:1.35">${escapeHtml(description)}</div>`,
   ].join('');
 }
@@ -336,7 +368,7 @@ export function buildRow(label, valueHtml, keepTogether = false) {
   return [
     '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
     `<td style="color:${COLOR_MUTED};${labelWidth}font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
-    `<td style="text-align:right;${valueWidth}vertical-align:middle">${valueHtml}</td>`,
+    `<td style="text-align:${valueSide()};${valueWidth}vertical-align:middle">${valueHtml}</td>`,
     '</tr></table>',
   ].join('');
 }
