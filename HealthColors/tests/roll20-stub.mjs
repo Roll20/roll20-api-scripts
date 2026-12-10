@@ -4,11 +4,12 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const BUNDLE_PATH = path.join(__dirname, '..', 'HealthColors.js');
+// npm run coverage points HC_TEST_BUNDLE at a bundle with a source map.
+export const BUNDLE_PATH = process.env.HC_TEST_BUNDLE || path.join(__dirname, '..', 'HealthColors.js');
 const BUNDLE = fs.readFileSync(BUNDLE_PATH, 'utf8');
 
 /**
@@ -273,6 +274,7 @@ export function createSandbox({ state = {}, globals = {}, sandboxVersion = '1.5'
 
   setup?.(api);
   vm.createContext(sandbox);
-  vm.runInContext(BUNDLE, sandbox);
+  // Named by its file URL, so V8 coverage reports it
+  vm.runInContext(BUNDLE, sandbox, { filename: pathToFileURL(BUNDLE_PATH).href });
   return api;
 }

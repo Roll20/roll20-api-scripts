@@ -21,6 +21,7 @@ The root `HealthColors.js` and the version folder's copy are written together by
 npm install
 npm run build -- --no-bump   # bundle into HealthColors.js and 2.6.0/HealthColors.js
 npm test                     # node --test tests/*.test.mjs
+npm run coverage             # the tests with line coverage of src/, written to coverage/lcov.info for SonarQube
 node scripts/check-locale.mjs   # every translation against en-US
 npm run format               # Prettier over the sources, tests, scripts and docs
 ```
