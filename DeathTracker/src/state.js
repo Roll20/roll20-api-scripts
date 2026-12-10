@@ -14,7 +14,7 @@ import {
   STATE_KEY,
   STATUS_LIST,
 } from './constants.js';
-import { getLocale } from './i18n.js';
+import { getLocale, normalizeLocale } from './i18n.js';
 import { resolveMarker } from './markers.js';
 import { clamp, isRecord, parseBoolean, splitList, toNumber, toText } from './utils.js';
 
@@ -313,7 +313,10 @@ function checkFields(value) {
  */
 function settingChecker(key) {
   if (key === 'language') {
-    return (value) => accept(getLocale(value));
+    return (value) => {
+      const locale = normalizeLocale(value);
+      return locale ? accept(locale) : refuse();
+    };
   }
   if (BOOLEAN_SETTINGS.includes(key)) {
     return (value) => {

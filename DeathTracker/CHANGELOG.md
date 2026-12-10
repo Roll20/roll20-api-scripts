@@ -27,6 +27,7 @@ DeathTracker gets the house look shared by MidNiteShadow7's Mods: an optional re
 ### Fixed
 
 - An unticked One-Click checkbox did not turn its setting off, because Roll20 sends it as an empty string.
+- `!deathtracker set language` with a language DeathTracker does not have switched the game to English. It is now refused, and the language stays as it was.
 - The locale check (`scripts/check-locale.mjs`) never compared `!dt` between languages, because its pattern held a stray backspace character where a word boundary was meant.
 
 ## [1.0.0] - 2026-11-10

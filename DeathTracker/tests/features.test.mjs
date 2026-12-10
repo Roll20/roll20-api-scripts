@@ -174,6 +174,35 @@ test('languages are found by alias and whatever their case', () => {
   assert.equal(pick('EN'), 'en-US');
 });
 
+test('a language DeathTracker does not have is refused, keeping the one in use', () => {
+  const api = start();
+  api.command('!deathtracker set language en');
+  for (const typed of ['klingon', 'toString']) {
+    api.command(`!deathtracker set language ${typed}`);
+    assert.match(api.lastChat(), /not a valid value/, typed);
+  }
+  api.command('!deathtracker set language fr');
+  api.command('!deathtracker set language klingon');
+  assert.match(api.lastChat(), /klingon/);
+  assert.equal(api.dtState().settings.language, 'fr');
+  // The 0.1.x form goes the same way.
+  api.command('!dead config language|klingon');
+  assert.equal(api.dtState().settings.language, 'fr');
+  // So does a One-Click option.
+  const again = start({
+    globalconfig: { deathtracker: { language: 'klingon' } },
+    state: api.sandbox.state,
+  });
+  assert.equal(again.dtState().settings.language, 'fr');
+});
+
+test('a saved language DeathTracker does not have goes back to English', () => {
+  const api = start({
+    state: { DeathTracker: { schemaVersion: 1, settings: { language: 'klingon' } } },
+  });
+  assert.equal(api.dtState().settings.language, 'en-US');
+});
+
 test('right-to-left languages turn the handouts round', () => {
   const api = start();
   api.command('!deathtracker set language he');
