@@ -5,7 +5,7 @@
  * Name: HealthColors (One-Click: Aura/Tint HealthColors)
  * Script: HealthColors.js
  * Version: 2.6.0
- * Built: 2026-12-09T19:49:30.878Z
+ * Built: 2026-12-10T16:57:32.235Z
  */
 const HealthColorsMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HealthColorsMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'HealthColors';
   const VERSION = '2.6.0';
-  const UPDATED = '2026-12-09T19:49:30.878Z';
+  const UPDATED = '2026-12-10T16:57:32.235Z';
 
   /** State shape version: a different value wipes state.HealthColors on load. */
   const SCHEMA_VERSION = '1.1.0';
@@ -13713,226 +13713,56 @@ const HealthColorsMod = (() => {
 
   const DEFAULT_LOCALE = 'en-US';
 
-  const LOCALE_DEFINITIONS = Object.freeze([
-    {
-      code: 'af',
-      name: 'Afrikaans',
+  /**
+   * Every language HealthColors speaks, in the order it is listed: code → [English name, its own
+   * name ('' when it is the same), flag, the flag's country].
+   */
+  const LOCALES = {
+    af: ['Afrikaans', '', '🇿🇦', 'South Africa'],
+    ca: ['Catalan', 'Català', '🇪🇸', 'Spain'],
+    'zh-TW': ['Chinese (Traditional)', '正體中文', '🇹🇼', 'Taiwan'],
+    cs: ['Czech', 'Čeština', '🇨🇿', 'Czechia'],
+    da: ['Danish', 'Dansk', '🇩🇰', 'Denmark'],
+    nl: ['Dutch', 'Nederlands', '🇳🇱', 'the Netherlands'],
+    'en-US': ['English', 'English', '🇺🇸', 'the United States'],
+    fi: ['Finnish', 'Suomeksi', '🇫🇮', 'Finland'],
+    fr: ['French', 'Français', '🇫🇷', 'France'],
+    de: ['German', 'Deutsch', '🇩🇪', 'Germany'],
+    el: ['Greek', 'Ελληνικά', '🇬🇷', 'Greece'],
+    he: ['Hebrew', 'עברית', '🇮🇱', 'Israel'],
+    hu: ['Hungarian', 'Magyar', '🇭🇺', 'Hungary'],
+    it: ['Italian', 'Italiano', '🇮🇹', 'Italy'],
+    ja: ['Japanese', '日本語', '🇯🇵', 'Japan'],
+    ko: ['Korean', '한국어', '🇰🇷', 'South Korea'],
+    pl: ['Polish', 'Polski', '🇵🇱', 'Poland'],
+    'pt-PT': ['Portuguese (Portugal)', 'Português - Portugal', '🇵🇹', 'Portugal'],
+    'pt-BR': ['Portuguese (Brazil)', 'Português - Brasil', '🇧🇷', 'Brazil'],
+    ru: ['Russian', 'Русский', '🇷🇺', 'Russia'],
+    es: ['Spanish', 'Español', '🇪🇸', 'Spain'],
+    sv: ['Swedish', 'Svenska', '🇸🇪', 'Sweden'],
+    tr: ['Turkish', 'Türkçe', '🇹🇷', 'Turkey'],
+    uk: ['Ukrainian', 'Українська', '🇺🇦', 'Ukraine'],
+  };
+
+  /** What else a language needs: other codes it answers to, or right-to-left text. */
+  const EXTRAS = {
+    'zh-TW': { aliases: ['zh'] },
+    'en-US': { aliases: ['en'] },
+    he: { direction: 'rtl' },
+    'pt-PT': { aliases: ['pt'] },
+  };
+
+  const LOCALE_DEFINITIONS = Object.freeze(
+    Object.entries(LOCALES).map(([code, [name, nativeName, flag, country]]) => ({
+      code,
+      name,
+      nativeName,
       direction: 'ltr',
-      translationFile: 'locale/af.js',
-      flag: '🇿🇦',
-      flagLabel: 'Flag of South Africa',
-    },
-    {
-      code: 'ca',
-      name: 'Catalan',
-      nativeName: 'Català',
-      direction: 'ltr',
-      translationFile: 'locale/ca.js',
-      flag: '🇪🇸',
-      flagLabel: 'Flag of Spain',
-    },
-    {
-      code: 'zh-TW',
-      name: 'Chinese (Traditional)',
-      nativeName: '正體中文',
-      direction: 'ltr',
-      translationFile: 'locale/zh-TW.js',
-      aliases: ['zh'],
-      flag: '🇹🇼',
-      flagLabel: 'Flag of Taiwan',
-    },
-    {
-      code: 'cs',
-      name: 'Czech',
-      nativeName: 'Čeština',
-      direction: 'ltr',
-      translationFile: 'locale/cs.js',
-      flag: '🇨🇿',
-      flagLabel: 'Flag of Czechia',
-    },
-    {
-      code: 'da',
-      name: 'Danish',
-      nativeName: 'Dansk',
-      direction: 'ltr',
-      translationFile: 'locale/da.js',
-      flag: '🇩🇰',
-      flagLabel: 'Flag of Denmark',
-    },
-    {
-      code: 'nl',
-      name: 'Dutch',
-      nativeName: 'Nederlands',
-      direction: 'ltr',
-      translationFile: 'locale/nl.js',
-      flag: '🇳🇱',
-      flagLabel: 'Flag of the Netherlands',
-    },
-    {
-      code: 'en-US',
-      name: 'English',
-      nativeName: 'English',
-      direction: 'ltr',
-      translationFile: 'locale/en-US.js',
-      aliases: ['en'],
-      flag: '🇺🇸',
-      flagLabel: 'Flag of the United States',
-    },
-    {
-      code: 'fi',
-      name: 'Finnish',
-      nativeName: 'Suomeksi',
-      direction: 'ltr',
-      translationFile: 'locale/fi.js',
-      flag: '🇫🇮',
-      flagLabel: 'Flag of Finland',
-    },
-    {
-      code: 'fr',
-      name: 'French',
-      nativeName: 'Français',
-      direction: 'ltr',
-      translationFile: 'locale/fr.js',
-      flag: '🇫🇷',
-      flagLabel: 'Flag of France',
-    },
-    {
-      code: 'de',
-      name: 'German',
-      nativeName: 'Deutsch',
-      direction: 'ltr',
-      translationFile: 'locale/de.js',
-      flag: '🇩🇪',
-      flagLabel: 'Flag of Germany',
-    },
-    {
-      code: 'el',
-      name: 'Greek',
-      nativeName: 'Ελληνικά',
-      direction: 'ltr',
-      translationFile: 'locale/el.js',
-      flag: '🇬🇷',
-      flagLabel: 'Flag of Greece',
-    },
-    {
-      code: 'he',
-      name: 'Hebrew',
-      nativeName: 'עברית',
-      direction: 'rtl',
-      translationFile: 'locale/he.js',
-      flag: '🇮🇱',
-      flagLabel: 'Flag of Israel',
-    },
-    {
-      code: 'hu',
-      name: 'Hungarian',
-      nativeName: 'Magyar',
-      direction: 'ltr',
-      translationFile: 'locale/hu.js',
-      flag: '🇭🇺',
-      flagLabel: 'Flag of Hungary',
-    },
-    {
-      code: 'it',
-      name: 'Italian',
-      nativeName: 'Italiano',
-      direction: 'ltr',
-      translationFile: 'locale/it.js',
-      flag: '🇮🇹',
-      flagLabel: 'Flag of Italy',
-    },
-    {
-      code: 'ja',
-      name: 'Japanese',
-      nativeName: '日本語',
-      direction: 'ltr',
-      translationFile: 'locale/ja.js',
-      flag: '🇯🇵',
-      flagLabel: 'Flag of Japan',
-    },
-    {
-      code: 'ko',
-      name: 'Korean',
-      nativeName: '한국어',
-      direction: 'ltr',
-      translationFile: 'locale/ko.js',
-      flag: '🇰🇷',
-      flagLabel: 'Flag of South Korea',
-    },
-    {
-      code: 'pl',
-      name: 'Polish',
-      nativeName: 'Polski',
-      direction: 'ltr',
-      translationFile: 'locale/pl.js',
-      flag: '🇵🇱',
-      flagLabel: 'Flag of Poland',
-    },
-    {
-      code: 'pt-PT',
-      name: 'Portuguese (Portugal)',
-      nativeName: 'Português - Portugal',
-      direction: 'ltr',
-      translationFile: 'locale/pt-PT.js',
-      aliases: ['pt'],
-      flag: '🇵🇹',
-      flagLabel: 'Flag of Portugal',
-    },
-    {
-      code: 'pt-BR',
-      name: 'Portuguese (Brazil)',
-      nativeName: 'Português - Brasil',
-      direction: 'ltr',
-      translationFile: 'locale/pt-BR.js',
-      flag: '🇧🇷',
-      flagLabel: 'Flag of Brazil',
-    },
-    {
-      code: 'ru',
-      name: 'Russian',
-      nativeName: 'Русский',
-      direction: 'ltr',
-      translationFile: 'locale/ru.js',
-      flag: '🇷🇺',
-      flagLabel: 'Flag of Russia',
-    },
-    {
-      code: 'es',
-      name: 'Spanish',
-      nativeName: 'Español',
-      direction: 'ltr',
-      translationFile: 'locale/es.js',
-      flag: '🇪🇸',
-      flagLabel: 'Flag of Spain',
-    },
-    {
-      code: 'sv',
-      name: 'Swedish',
-      nativeName: 'Svenska',
-      direction: 'ltr',
-      translationFile: 'locale/sv.js',
-      flag: '🇸🇪',
-      flagLabel: 'Flag of Sweden',
-    },
-    {
-      code: 'tr',
-      name: 'Turkish',
-      nativeName: 'Türkçe',
-      direction: 'ltr',
-      translationFile: 'locale/tr.js',
-      flag: '🇹🇷',
-      flagLabel: 'Flag of Turkey',
-    },
-    {
-      code: 'uk',
-      name: 'Ukrainian',
-      nativeName: 'Українська',
-      direction: 'ltr',
-      translationFile: 'locale/uk.js',
-      flag: '🇺🇦',
-      flagLabel: 'Flag of Ukraine',
-    },
-  ]);
+      flag,
+      flagLabel: `Flag of ${country}`,
+      ...EXTRAS[code],
+    })),
+  );
 
   const SUPPORTED_LOCALES = Object.freeze(LOCALE_DEFINITIONS.map(({ code }) => code));
   const VALID_LOCALES = new Set(SUPPORTED_LOCALES);
@@ -15097,99 +14927,75 @@ const HealthColorsMod = (() => {
   // rebuilt when the script loads and after every setting change.
 
   /**
-   * Command reference for the Help handout, by section: [section key, [[command, description key], …]].
+   * Command reference for the Help handout: section → key under handout.commands → command.
    * Keep this in step with the chat handler and the README.
    */
-  const HANDOUT_COMMANDS = [
-    [
-      'general',
-      [
-        ['!aura', 'menu'],
-        ['!aura settings', 'settings'],
-        ['!aura handout', 'handout'],
-        ['!aura on / !aura off', 'onOff'],
-        ['!aura forceall', 'forceall'],
-        ['!aura update', 'update'],
-        ['!aura set <setting> <value>', 'set'],
-        ['!aura reset', 'reset'],
-        ['!aura reset-all', 'resetAll'],
-      ],
-    ],
-    [
-      'owners',
-      [
-        ['!aura owner deathsaves <HealthColors|DeathTracker|off>', 'ownerDeathSaves'],
-        ['!aura owner colours <HealthColors|DeathTracker|off>', 'ownerColours'],
-        ['!aura owner effects <HealthColors|DeathTracker|off>', 'ownerEffects'],
-      ],
-    ],
-    [
-      'health',
-      [
-        ['!aura bar <1-4>', 'bar'],
-        ['!aura tint', 'tint'],
-        ['!aura palette <default|colorblind>', 'palette'],
-        ['!aura perc <PC> <NPC>', 'perc'],
-        ['!aura pc / !aura npc', 'pcNpc'],
-        ['!aura dead / !aura deadPC', 'dead'],
-        ['!aura oneoff', 'oneoff'],
-      ],
-    ],
-    [
-      'aura',
-      [
-        ['!aura size <n>', 'size'],
-        ['!aura a1shape <shape>', 'a1shape'],
-        ['!aura opacity <1-100>', 'opacity'],
-        ['!aura lock', 'lock'],
-      ],
-    ],
-    [
-      'reference',
-      [
-        ['!aura a1tint <hex>', 'a1tint'],
-        ['!aura a2size <n>', 'a2size'],
-        ['!aura a2shape <shape>', 'a2shape'],
-        ['!aura a2tint <hex>', 'a2tint'],
-      ],
-    ],
-    [
-      'names',
-      [
-        ['!aura gmpc <Yes|No|Off>', 'gmpc'],
-        ['!aura gmnpc <Yes|No|Off>', 'gmnpc'],
-        ['!aura pcpc <Yes|No|Off>', 'pcpc'],
-        ['!aura pcnpc <Yes|No|Off>', 'pcnpc'],
-      ],
-    ],
-    [
-      'fx',
-      [
-        ['!aura fx', 'fx'],
-        ['!aura heal <effect>', 'heal'],
-        ['!aura hurt <effect>', 'hurt'],
-        ['!aura listfx', 'listfx'],
-        ['!aura reset-fx', 'resetFx'],
-        ['!aura deadfx <track>', 'deadfx'],
-      ],
-    ],
-    [
-      'deathSaves',
-      [
-        ['!aura deathsaves on / off / toggle', 'dsOnOff'],
-        ['!aura deathsaves success <field,…>', 'dsSuccess'],
-        ['!aura deathsaves failure <field,…>', 'dsFailure'],
-        ['!aura deathsaves dyingmarker <tag>', 'dsDying'],
-        ['!aura deathsaves stablemarker <tag>', 'dsStable'],
-        ['!aura deathsaves markers', 'dsMarkers'],
-        ['!aura deathsaves sync', 'dsSync'],
-        ['!aura deathsaves debug', 'dsDebug'],
-        ['!aura deathsaves watch [status|reset|off]', 'dsWatch'],
-        ['!aura deathsaves watchstatus', 'dsWatchStatus'],
-        ['!aura deathsaves attrs [filter]', 'dsAttrs'],
-      ],
-    ],
-  ];
+  const HANDOUT_COMMANDS = {
+    general: {
+      menu: '!aura',
+      settings: '!aura settings',
+      handout: '!aura handout',
+      onOff: '!aura on / !aura off',
+      forceall: '!aura forceall',
+      update: '!aura update',
+      set: '!aura set <setting> <value>',
+      reset: '!aura reset',
+      resetAll: '!aura reset-all',
+    },
+    owners: {
+      ownerDeathSaves: '!aura owner deathsaves <HealthColors|DeathTracker|off>',
+      ownerColours: '!aura owner colours <HealthColors|DeathTracker|off>',
+      ownerEffects: '!aura owner effects <HealthColors|DeathTracker|off>',
+    },
+    health: {
+      bar: '!aura bar <1-4>',
+      tint: '!aura tint',
+      palette: '!aura palette <default|colorblind>',
+      perc: '!aura perc <PC> <NPC>',
+      pcNpc: '!aura pc / !aura npc',
+      dead: '!aura dead / !aura deadPC',
+      oneoff: '!aura oneoff',
+    },
+    aura: {
+      size: '!aura size <n>',
+      a1shape: '!aura a1shape <shape>',
+      opacity: '!aura opacity <1-100>',
+      lock: '!aura lock',
+    },
+    reference: {
+      a1tint: '!aura a1tint <hex>',
+      a2size: '!aura a2size <n>',
+      a2shape: '!aura a2shape <shape>',
+      a2tint: '!aura a2tint <hex>',
+    },
+    names: {
+      gmpc: '!aura gmpc <Yes|No|Off>',
+      gmnpc: '!aura gmnpc <Yes|No|Off>',
+      pcpc: '!aura pcpc <Yes|No|Off>',
+      pcnpc: '!aura pcnpc <Yes|No|Off>',
+    },
+    fx: {
+      fx: '!aura fx',
+      heal: '!aura heal <effect>',
+      hurt: '!aura hurt <effect>',
+      listfx: '!aura listfx',
+      resetFx: '!aura reset-fx',
+      deadfx: '!aura deadfx <track>',
+    },
+    deathSaves: {
+      dsOnOff: '!aura deathsaves on / off / toggle',
+      dsSuccess: '!aura deathsaves success <field,…>',
+      dsFailure: '!aura deathsaves failure <field,…>',
+      dsDying: '!aura deathsaves dyingmarker <tag>',
+      dsStable: '!aura deathsaves stablemarker <tag>',
+      dsMarkers: '!aura deathsaves markers',
+      dsSync: '!aura deathsaves sync',
+      dsDebug: '!aura deathsaves debug',
+      dsWatch: '!aura deathsaves watch [status|reset|off]',
+      dsWatchStatus: '!aura deathsaves watchstatus',
+      dsAttrs: '!aura deathsaves attrs [filter]',
+    },
+  };
 
   /** Per-character attributes for the Help handout: [name, key under handout.attributes]. */
   const HANDOUT_ATTRIBUTES = [
@@ -15358,8 +15164,8 @@ const HealthColorsMod = (() => {
 
   /** @returns {string} The Commands section. */
   function commandsSection() {
-    const sections = HANDOUT_COMMANDS.map(([section, rows]) => {
-      const body = rows.map(([cmd, key]) => [handoutCode(cmd), rich(`handout.commands.${key}`)]);
+    const sections = Object.entries(HANDOUT_COMMANDS).map(([section, commands]) => {
+      const body = Object.entries(commands).map(([key, cmd]) => [handoutCode(cmd), rich(`handout.commands.${key}`)]);
       const title = rich('handout.commands.sections.' + section);
       return `<h3 style="${STYLE.h3}">${title}</h3>${handoutTable(
         [tr('handout.commands.colCommand'), tr('handout.commands.colDesc')],

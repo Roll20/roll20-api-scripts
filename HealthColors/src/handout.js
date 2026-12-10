@@ -27,99 +27,75 @@ import { currentLocale, rich, richList, tr } from './text.js';
 import { escapeHtml } from './utils.js';
 
 /**
- * Command reference for the Help handout, by section: [section key, [[command, description key], …]].
+ * Command reference for the Help handout: section → key under handout.commands → command.
  * Keep this in step with the chat handler and the README.
  */
-export const HANDOUT_COMMANDS = [
-  [
-    'general',
-    [
-      ['!aura', 'menu'],
-      ['!aura settings', 'settings'],
-      ['!aura handout', 'handout'],
-      ['!aura on / !aura off', 'onOff'],
-      ['!aura forceall', 'forceall'],
-      ['!aura update', 'update'],
-      ['!aura set <setting> <value>', 'set'],
-      ['!aura reset', 'reset'],
-      ['!aura reset-all', 'resetAll'],
-    ],
-  ],
-  [
-    'owners',
-    [
-      ['!aura owner deathsaves <HealthColors|DeathTracker|off>', 'ownerDeathSaves'],
-      ['!aura owner colours <HealthColors|DeathTracker|off>', 'ownerColours'],
-      ['!aura owner effects <HealthColors|DeathTracker|off>', 'ownerEffects'],
-    ],
-  ],
-  [
-    'health',
-    [
-      ['!aura bar <1-4>', 'bar'],
-      ['!aura tint', 'tint'],
-      ['!aura palette <default|colorblind>', 'palette'],
-      ['!aura perc <PC> <NPC>', 'perc'],
-      ['!aura pc / !aura npc', 'pcNpc'],
-      ['!aura dead / !aura deadPC', 'dead'],
-      ['!aura oneoff', 'oneoff'],
-    ],
-  ],
-  [
-    'aura',
-    [
-      ['!aura size <n>', 'size'],
-      ['!aura a1shape <shape>', 'a1shape'],
-      ['!aura opacity <1-100>', 'opacity'],
-      ['!aura lock', 'lock'],
-    ],
-  ],
-  [
-    'reference',
-    [
-      ['!aura a1tint <hex>', 'a1tint'],
-      ['!aura a2size <n>', 'a2size'],
-      ['!aura a2shape <shape>', 'a2shape'],
-      ['!aura a2tint <hex>', 'a2tint'],
-    ],
-  ],
-  [
-    'names',
-    [
-      ['!aura gmpc <Yes|No|Off>', 'gmpc'],
-      ['!aura gmnpc <Yes|No|Off>', 'gmnpc'],
-      ['!aura pcpc <Yes|No|Off>', 'pcpc'],
-      ['!aura pcnpc <Yes|No|Off>', 'pcnpc'],
-    ],
-  ],
-  [
-    'fx',
-    [
-      ['!aura fx', 'fx'],
-      ['!aura heal <effect>', 'heal'],
-      ['!aura hurt <effect>', 'hurt'],
-      ['!aura listfx', 'listfx'],
-      ['!aura reset-fx', 'resetFx'],
-      ['!aura deadfx <track>', 'deadfx'],
-    ],
-  ],
-  [
-    'deathSaves',
-    [
-      ['!aura deathsaves on / off / toggle', 'dsOnOff'],
-      ['!aura deathsaves success <field,…>', 'dsSuccess'],
-      ['!aura deathsaves failure <field,…>', 'dsFailure'],
-      ['!aura deathsaves dyingmarker <tag>', 'dsDying'],
-      ['!aura deathsaves stablemarker <tag>', 'dsStable'],
-      ['!aura deathsaves markers', 'dsMarkers'],
-      ['!aura deathsaves sync', 'dsSync'],
-      ['!aura deathsaves debug', 'dsDebug'],
-      ['!aura deathsaves watch [status|reset|off]', 'dsWatch'],
-      ['!aura deathsaves watchstatus', 'dsWatchStatus'],
-      ['!aura deathsaves attrs [filter]', 'dsAttrs'],
-    ],
-  ],
-];
+export const HANDOUT_COMMANDS = {
+  general: {
+    menu: '!aura',
+    settings: '!aura settings',
+    handout: '!aura handout',
+    onOff: '!aura on / !aura off',
+    forceall: '!aura forceall',
+    update: '!aura update',
+    set: '!aura set <setting> <value>',
+    reset: '!aura reset',
+    resetAll: '!aura reset-all',
+  },
+  owners: {
+    ownerDeathSaves: '!aura owner deathsaves <HealthColors|DeathTracker|off>',
+    ownerColours: '!aura owner colours <HealthColors|DeathTracker|off>',
+    ownerEffects: '!aura owner effects <HealthColors|DeathTracker|off>',
+  },
+  health: {
+    bar: '!aura bar <1-4>',
+    tint: '!aura tint',
+    palette: '!aura palette <default|colorblind>',
+    perc: '!aura perc <PC> <NPC>',
+    pcNpc: '!aura pc / !aura npc',
+    dead: '!aura dead / !aura deadPC',
+    oneoff: '!aura oneoff',
+  },
+  aura: {
+    size: '!aura size <n>',
+    a1shape: '!aura a1shape <shape>',
+    opacity: '!aura opacity <1-100>',
+    lock: '!aura lock',
+  },
+  reference: {
+    a1tint: '!aura a1tint <hex>',
+    a2size: '!aura a2size <n>',
+    a2shape: '!aura a2shape <shape>',
+    a2tint: '!aura a2tint <hex>',
+  },
+  names: {
+    gmpc: '!aura gmpc <Yes|No|Off>',
+    gmnpc: '!aura gmnpc <Yes|No|Off>',
+    pcpc: '!aura pcpc <Yes|No|Off>',
+    pcnpc: '!aura pcnpc <Yes|No|Off>',
+  },
+  fx: {
+    fx: '!aura fx',
+    heal: '!aura heal <effect>',
+    hurt: '!aura hurt <effect>',
+    listfx: '!aura listfx',
+    resetFx: '!aura reset-fx',
+    deadfx: '!aura deadfx <track>',
+  },
+  deathSaves: {
+    dsOnOff: '!aura deathsaves on / off / toggle',
+    dsSuccess: '!aura deathsaves success <field,…>',
+    dsFailure: '!aura deathsaves failure <field,…>',
+    dsDying: '!aura deathsaves dyingmarker <tag>',
+    dsStable: '!aura deathsaves stablemarker <tag>',
+    dsMarkers: '!aura deathsaves markers',
+    dsSync: '!aura deathsaves sync',
+    dsDebug: '!aura deathsaves debug',
+    dsWatch: '!aura deathsaves watch [status|reset|off]',
+    dsWatchStatus: '!aura deathsaves watchstatus',
+    dsAttrs: '!aura deathsaves attrs [filter]',
+  },
+};
 
 /** Per-character attributes for the Help handout: [name, key under handout.attributes]. */
 export const HANDOUT_ATTRIBUTES = [
@@ -266,7 +242,10 @@ function localeButtonSpec(locale) {
  * @returns {number} Lines, at least 1.
  */
 export function localeButtonLines() {
-  return buttonLines(LOCALE_DEFINITIONS.map(localeButtonSpec), LOCALE_COLUMN_PX - LOCALE_CELL_PADDING_PX - LOCALE_FLAG_PX);
+  return buttonLines(
+    LOCALE_DEFINITIONS.map(localeButtonSpec),
+    LOCALE_COLUMN_PX - LOCALE_CELL_PADDING_PX - LOCALE_FLAG_PX,
+  );
 }
 
 /**
@@ -285,8 +264,8 @@ function swatch(rgb) {
 
 /** @returns {string} The Commands section. */
 function commandsSection() {
-  const sections = HANDOUT_COMMANDS.map(([section, rows]) => {
-    const body = rows.map(([cmd, key]) => [handoutCode(cmd), rich(`handout.commands.${key}`)]);
+  const sections = Object.entries(HANDOUT_COMMANDS).map(([section, commands]) => {
+    const body = Object.entries(commands).map(([key, cmd]) => [handoutCode(cmd), rich(`handout.commands.${key}`)]);
     const title = rich('handout.commands.sections.' + section);
     return `<h3 style="${STYLE.h3}">${title}</h3>${handoutTable(
       [tr('handout.commands.colCommand'), tr('handout.commands.colDesc')],
