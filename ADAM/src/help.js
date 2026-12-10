@@ -15,7 +15,7 @@ import {
   button,
   buildSectionLabel,
 } from './messages.js';
-import { t } from './i18n.js';
+import { t, keepBlockLtr } from './i18n.js';
 
 /**
  * The command reference, shown in the chat help and the Help handout.
@@ -143,13 +143,12 @@ export function showHelp(msg, isGM = false) {
     `<div><strong>A.D.A.M.</strong> — ${t('info.subtitle', language)} v${ADAM_VERSION}</div>`,
     buildNote(`${t('info.updatedLabel', language)}: ${ADAM_LAST_UPDATED}`),
   ];
-  for (const [title, note, commands] of HELP_SECTIONS) {
-    parts.push(buildSectionLabel(title));
-    if (note) parts.push(buildNote(note));
-    for (const [command, description] of commands) {
-      parts.push(buildCommandHelp(command, description));
-    }
-  }
+  const sections = HELP_SECTIONS.flatMap(([title, note, commands]) => [
+    buildSectionLabel(title),
+    note ? buildNote(note) : '',
+    ...commands.map(([command, description]) => buildCommandHelp(command, description)),
+  ]);
+  parts.push(keepBlockLtr(sections.join(''), language));
   const url = isGM ? helpHandoutUrl() : '';
   if (url) {
     parts.push(buildButtonGrid([button(t('buttons.helpHandout', language), url)], 1));

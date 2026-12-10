@@ -11,7 +11,7 @@ import {
   buildRow,
   BUTTON_TABLE_STYLE,
 } from './messages.js';
-import { t } from './i18n.js';
+import { t, isRtlLocale } from './i18n.js';
 
 const DIRECTION_LABELS = {
   n: 'N',
@@ -54,7 +54,9 @@ function buildCompass(flag, current) {
     });
     return `<tr>${cells.join('')}</tr>`;
   });
-  return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
+  // West stays on the left in a right-to-left language
+  const direction = isRtlLocale(getSettings().language) ? ';direction:ltr' : '';
+  return `<table style="${BUTTON_TABLE_STYLE}${direction}">${rows.join('')}</table>`;
 }
 
 /**

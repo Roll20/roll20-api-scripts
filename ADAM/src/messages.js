@@ -26,6 +26,8 @@ import {
   COLOR_TEXT,
   HANDOUT_ICON,
 } from './constants.js';
+import { getCodeDirectionStyle, getDirectionStyle, isRtlLocale, keepCodeLtr } from './i18n.js';
+import { getSettings } from './state.js';
 
 const CHAT_CARD_STYLE = [
   'width:100%',
@@ -125,14 +127,39 @@ export function getSafeTokenName(token, fallback) {
 }
 
 /**
+ * Adds the text direction of a language to a box's style. It goes last,
+ * because it has to win over a card's own text-align.
+ *
+ * @param {string} style CSS declarations.
+ * @param {string} lang Locale code.
+ * @returns {string} The same CSS, with the direction for a right-to-left language.
+ */
+function directed(style, lang) {
+  const direction = getDirectionStyle(lang);
+  return direction ? `${style};${direction}` : style;
+}
+
+/**
+ * Returns the edge a value sits at, opposite its label.
+ *
+ * @returns {string} CSS text-align value.
+ */
+function valueAlign() {
+  return isRtlLocale(getSettings().language) ? 'left' : 'right';
+}
+
+/**
  * Gives every `<code>` in translated text its own colours.
  *
  * @param {string} html Trusted HTML.
+ * @param {string} lang Locale code of the text.
  * @param {boolean} [onLight=false] True inside a light box (errors).
  * @returns {string} HTML.
  */
-function styleCode(html, onLight = false) {
-  const style = onLight ? CODE_ON_LIGHT_STYLE : CODE_STYLE;
+function styleCode(html, lang, onLight = false) {
+  const direction = getCodeDirectionStyle(lang);
+  const colours = onLight ? CODE_ON_LIGHT_STYLE : CODE_STYLE;
+  const style = direction ? `${colours};${direction}` : colours;
   return String(html).replaceAll('<code>', `<code style="${style}">`);
 }
 
@@ -141,16 +168,18 @@ function styleCode(html, onLight = false) {
  *
  * @param {string} title Header text (escaped here).
  * @param {string} body Body HTML (trusted).
+ * @param {string} [lang] Locale code of the text, when it is not the language in use.
  * @returns {string} HTML string.
  */
-export function buildCard(title, body) {
+export function buildCard(title, body, lang = getSettings().language) {
   const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
-  return [
-    `<div style="${CHAT_CARD_STYLE}">`,
+  const html = [
+    `<div style="${directed(CHAT_CARD_STYLE, lang)}">`,
     `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
-    `<div style="${CHAT_CONTENT_STYLE}">${styleCode(body)}</div>`,
+    `<div style="${CHAT_CONTENT_STYLE}">${styleCode(body, lang)}</div>`,
     '</div>',
   ].join('');
+  return keepCodeLtr(html, lang);
 }
 
 /**
@@ -159,11 +188,12 @@ export function buildCard(title, body) {
  *
  * @param {string} html Trusted HTML.
  * @param {string} [extraStyle=''] More CSS, such as a border colour.
+ * @param {string} [lang] Locale code of the text, when it is not the language in use.
  * @returns {string} HTML string.
  */
-export function buildLine(html, extraStyle = '') {
+export function buildLine(html, extraStyle = '', lang = getSettings().language) {
   const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-  return `<div style="${style}">${styleCode(html)}</div>`;
+  return keepCodeLtr(`<div style="${directed(style, lang)}">${styleCode(html, lang)}</div>`, lang);
 }
 
 /**
@@ -171,11 +201,13 @@ export function buildLine(html, extraStyle = '') {
  *
  * @param {string} title Short title (escaped here).
  * @param {string} html What went wrong (trusted HTML).
+ * @param {string} [lang] Locale code of the text, when it is not the language in use.
  * @returns {string} HTML string.
  */
-export function buildError(title, html) {
+export function buildError(title, html, lang = getSettings().language) {
   const heading = title ? `<strong>${escapeHtml(title)}</strong><br>` : '';
-  return `<div style="${ERROR_STYLE}">${heading}${styleCode(html, true)}</div>`;
+  const body = `${heading}${styleCode(html, lang, true)}`;
+  return keepCodeLtr(`<div style="${directed(ERROR_STYLE, lang)}">${body}</div>`, lang);
 }
 
 // Aligned buttons (house rule, 2026-12-09; Blood and Honor's method, with its
@@ -394,6 +426,7 @@ export function buildButtonRows(rows, layout = {}) {
         )
       )
     );
+  const align = valueAlign();
   const body = rows.map((row) => {
     const cells = [
       `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;border:none">${escapeHtml(row.label)}</td>`,
@@ -404,7 +437,7 @@ export function buildButtonRows(rows, layout = {}) {
         cells.push(buttonCell(b, { lines, width: `${w}px` }));
       } else {
         cells.push(
-          `<td style="width:${w}px;padding:0;text-align:right;vertical-align:middle;border:none">${row.value || ''}</td>`
+          `<td style="width:${w}px;padding:0;text-align:${align};vertical-align:middle;border:none">${row.value || ''}</td>`
         );
       }
     });
@@ -459,7 +492,7 @@ export function buildRow(label, valueHtml) {
   return [
     '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
     `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
-    `<td style="text-align:right;width:50%;vertical-align:middle;padding:0">${valueHtml}</td>`,
+    `<td style="text-align:${valueAlign()};width:50%;vertical-align:middle;padding:0">${valueHtml}</td>`,
     '</tr></table>',
   ].join('');
 }
@@ -516,10 +549,11 @@ export function whisperGMCard(html, header = '') {
  * @param {object} msgObj Roll20 chat message object.
  * @param {string} html Message body as HTML.
  * @param {string} [header=""] Card header.
+ * @param {string} [lang] Locale code of the text, when it is not the language in use.
  * @returns {void}
  */
-export function whisperSender(msgObj, html, header = '') {
-  whisperHtml(msgObj, header ? buildCard(header, html) : buildLine(html));
+export function whisperSender(msgObj, html, header = '', lang = getSettings().language) {
+  whisperHtml(msgObj, header ? buildCard(header, html, lang) : buildLine(html, '', lang));
 }
 
 /**
@@ -528,10 +562,11 @@ export function whisperSender(msgObj, html, header = '') {
  * @param {object} msgObj Roll20 chat message object.
  * @param {string} html What went wrong, as HTML.
  * @param {string} [header="Error"] Short title.
+ * @param {string} [lang] Locale code of the text, when it is not the language in use.
  * @returns {void}
  */
-export function whisperSenderError(msgObj, html, header = 'Error') {
-  whisperHtml(msgObj, buildError(header, html));
+export function whisperSenderError(msgObj, html, header = 'Error', lang = getSettings().language) {
+  whisperHtml(msgObj, buildError(header, html, lang));
 }
 
 /**

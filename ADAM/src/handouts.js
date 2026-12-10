@@ -27,7 +27,17 @@ import {
 import { HELP_SECTIONS } from './help.js';
 import { escapeHtml } from './messages.js';
 import { getSettings } from './state.js';
-import { t, getLocale, isRtlLocale, LOCALE_DEFINITIONS } from './i18n.js';
+import {
+  getCodeDirectionStyle,
+  getDirectionStyle,
+  getLocale,
+  isRtlLocale,
+  keepBlockLtr,
+  keepCodeLtr,
+  keepLtr,
+  LOCALE_DEFINITIONS,
+  t,
+} from './i18n.js';
 
 export const STYLE = {
   outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
@@ -70,10 +80,12 @@ export function handoutHeader(title, subtitle) {
  *
  * @param {string[]} headings Column headings (escaped here).
  * @param {string[][]} rows Row cells (trusted HTML).
+ * @param {string} [lang] Locale code of the table; left to right when left out.
  * @returns {string} HTML.
  */
-function table(headings, rows) {
-  const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+function table(headings, rows, lang) {
+  const th = isRtlLocale(lang) ? STYLE.th.replace('text-align:left', 'text-align:right') : STYLE.th;
+  const head = headings.map((h) => `<th style="${th}">${escapeHtml(h)}</th>`).join('');
   const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
   const body = rows.map((cells) => '<tr>' + cells.map(cell).join('') + '</tr>').join('');
   return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
@@ -83,10 +95,11 @@ function table(headings, rows) {
  * Wraps text as code.
  *
  * @param {string} text Text (escaped here).
+ * @param {string} [lang] Locale code of the text around it.
  * @returns {string} HTML.
  */
-function code(text) {
-  return `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
+function code(text, lang) {
+  return `<span style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</span>`;
 }
 
 /**
@@ -153,7 +166,6 @@ const SETTINGS_ROWS = [
 export function buildHelpHtml(locale) {
   const lang = getLocale(locale);
   const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
-  const direction = isRtlLocale(lang) ? 'direction:rtl;text-align:right;' : '';
 
   const commands = HELP_SECTIONS.map(([title, note, rows]) => {
     const noteHtml = note ? `<p style="${STYLE.note}">${escapeHtml(note)}</p>` : '';
@@ -168,28 +180,31 @@ export function buildHelpHtml(locale) {
     [h('settings.colSetting'), h('settings.colCommand'), h('settings.colDefault')],
     SETTINGS_ROWS.map(([labelKey, option, key]) => [
       escapeHtml(t(labelKey, lang)),
-      code(`${COMMAND} --config ${option}`),
+      code(`${COMMAND} --config ${option}`, lang),
       escapeHtml(defaultText(FACTORY_DEFAULTS[key], lang)),
-    ])
+    ]),
+    lang
   );
 
   const languages = table(
     [h('languages.colCode'), h('languages.colName'), h('languages.colNative')],
     LOCALE_DEFINITIONS.map((locale) => [
       buildLocaleButton(locale, lang),
-      escapeHtml(locale.name),
-      escapeHtml(locale.nativeName || locale.name),
-    ])
+      keepLtr(escapeHtml(locale.name), lang),
+      keepLtr(escapeHtml(locale.nativeName || locale.name), lang),
+    ]),
+    lang
   );
 
   const { name, profile, github } = AUTHOR_LINKS;
-  return [
-    `<div style="${STYLE.outer}${direction}">`,
+  const intro = [
+    `<div style="${STYLE.outer}${getDirectionStyle(lang)}">`,
     handoutHeader('A.D.A.M.', `${t('info.subtitle', lang)} • v${ADAM_VERSION}`),
     `<p style="${STYLE.p}">${h('intro')}</p>`,
     `<h2 style="${STYLE.h2}">${h('commands.heading')}</h2>`,
     `<p style="${STYLE.note}">${h('commands.note')}</p>`,
-    commands,
+  ].join('');
+  const rest = [
     `<h2 style="${STYLE.h2}">${h('settings.heading')}</h2>`,
     `<p style="${STYLE.p}">${h('settings.body')}</p>`,
     settings,
@@ -199,6 +214,8 @@ export function buildHelpHtml(locale) {
     `<div style="${STYLE.footer}">A.D.A.M. v${ADAM_VERSION} • <a href="${profile}" style="${STYLE.link}">${name}</a> • <a href="${github}" style="${STYLE.link}">GitHub</a></div>`,
     '</div>',
   ].join('');
+  // The command reference is in English for every language
+  return keepCodeLtr(intro, lang) + keepBlockLtr(commands, lang) + keepCodeLtr(rest, lang);
 }
 
 /**

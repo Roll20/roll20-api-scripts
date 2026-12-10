@@ -13,7 +13,7 @@ import {
 import { updateHelpHandout } from './handouts.js';
 import { helpHandoutUrl } from './help.js';
 import { parseFreeStringFlag, parseBooleanFlag, parseIntegerFlag } from './parsers.js';
-import { t, normalizeLocale, SUPPORTED_LOCALE_LIST } from './i18n.js';
+import { t, keepLtr, normalizeLocale, SUPPORTED_LOCALE_LIST } from './i18n.js';
 
 /**
  * Reads an integer setting value.
@@ -294,8 +294,9 @@ function applyOptions(msg, content) {
       const [errorKey, titleKey] = option.error;
       whisperSenderError(
         msg,
-        t(errorKey, language, { locales: SUPPORTED_LOCALE_LIST }),
-        t(titleKey, language)
+        t(errorKey, language, { locales: keepLtr(SUPPORTED_LOCALE_LIST, language) }),
+        t(titleKey, language),
+        language
       );
     }
   }

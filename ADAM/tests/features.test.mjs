@@ -419,6 +419,136 @@ test('the Help handout is put right, and copies of it removed', () => {
   assert.notEqual(help.get('notes'), 'old');
 });
 
+// Right-to-left languages
+
+const RTL = 'direction:rtl;text-align:right;';
+const LTR = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+/** The style of a message's outermost box. */
+const boxStyle = (html) => /<div style="([^"]*)"/.exec(html)[1];
+
+/** Every message a spread of commands sends in a language, and the handout. */
+function messagesIn(language) {
+  const api = game({ state: { ADAM: { settings: { language, showReadyMessage: true } } } });
+  const tok = api.token('Hero', { controlledby: 'p1' });
+  for (const command of [
+    '--help',
+    '--version',
+    '--credits',
+    '--menu',
+    '--config',
+    '--config humour on',
+    '--config grid-size 2',
+    '--config language xx',
+    '--face e',
+    '--state dash',
+    '--state flying',
+    '--dance',
+    '--install-macro',
+    '--profile list',
+    '--profile create wolf Wolf',
+    '--profile assign wolf',
+    '--profile show',
+    '--profile edit-side wolf idle south 1',
+    '--config profile-creation-mode gm-approved',
+  ]) {
+    api.command(`!adam ${command}`, [tok]);
+  }
+  api.command('!adam --menu');
+  api.command('!adam --config', [], 'p1');
+  api.command('!adam --profile draft bear Bear', [], 'p1');
+  api.command('!adam --profile review');
+  api.command('!simon says juggle');
+  return { api, html: api.chat.map((c) => c.text), notes: api.handout('ADAM - Help').get('notes') };
+}
+
+test('right to left: every card, line and error in Hebrew runs right to left', () => {
+  const { html } = messagesIn('he');
+  assert.ok(html.length >= 25, String(html.length));
+  for (const text of html) {
+    assert.ok(boxStyle(text).endsWith(RTL), text.slice(0, 300));
+  }
+});
+
+test('right to left: values sit on the left, opposite their labels', () => {
+  const api = game({ state: { ADAM: { settings: { language: 'he' } } } });
+  const tok = api.token('Hero');
+  for (const command of ['!adam --menu', '!adam --config']) {
+    api.command(command, [tok]);
+    const { text } = api.chat.at(-1);
+    assert.match(text, /<td style="[^"]*text-align:left;/, command);
+    assert.doesNotMatch(text, /<td style="[^"]*text-align:right/, command);
+  }
+});
+
+test('right to left: west stays on the left of the compass', () => {
+  const api = game({ state: { ADAM: { settings: { language: 'he' } } } });
+  api.command('!adam --menu', [api.token('Hero')]);
+  const compasses = api.chat.at(-1).text.match(/<table style="[^"]*;direction:ltr">/g) || [];
+  assert.equal(compasses.length, 2);
+});
+
+test('right to left: commands and names in the text stay left to right', () => {
+  const api = game({ state: { ADAM: { settings: { language: 'he' } } } });
+  const last = (command, selected = [], player = 'gm1') => {
+    api.command(command, selected, player);
+    return api.chat.at(-1).text;
+  };
+  assert.match(last('!adam --dance'), new RegExp(`<code style="[^"]*;${LTR}">!adam --help</code>`));
+  const list = new RegExp(`<span style="${LTR}">af - Afrikaans .*Ukrainian [^<]*</span>`);
+  api.command('!adam --config language xx');
+  assert.ok(api.chat.some((c) => list.test(c.text)));
+  const menu = last('!adam --menu', [api.token('Hero')]);
+  assert.ok(menu.includes(`<span style="${LTR}">A.D.A.M.</span>`));
+  assert.match(menu, /href="!adam --move nw"/);
+  api.command('!adam --config profile-creation-mode gm-approved');
+  const n = api.chat.length;
+  api.command('!adam --profile draft wolf Wolf', [], 'p1');
+  const hint = `<span style="${LTR}">!adam --profile approve &lt;id&gt;</span>`;
+  assert.ok(
+    api.chat.slice(n).some((c) => c.text.includes(hint)),
+    'a command is kept in one piece'
+  );
+});
+
+test('right to left: no markup is put inside a tag', () => {
+  const { html, notes } = messagesIn('he');
+  for (const text of [...html, notes]) {
+    assert.doesNotMatch(text, /="[^"<>]*</, text.slice(0, 200));
+  }
+});
+
+test('right to left: the English easter eggs and command reference run left to right', () => {
+  const api = game({ random: 0.01, state: { ADAM: { settings: { language: 'he' } } } });
+  const tok = api.token('Hero', { left: 315, top: 315 });
+  api.command('!adam --move w', [tok]);
+  for (const command of ['!adam --move w', '!simon dance', '!adam --version']) {
+    api.command(command, [tok]);
+    assert.doesNotMatch(api.chat.at(-1).text, /direction:/, command);
+  }
+  api.command('!adam --help');
+  const block = '<div style="direction:ltr;text-align:left">';
+  assert.ok(api.chat.at(-1).text.includes(block));
+  assert.ok(api.handout('ADAM - Help').get('notes').includes(`${block}<h3`));
+});
+
+test('right to left: the Help handout turns its headings and keeps commands as they are', () => {
+  const { notes } = messagesIn('he');
+  assert.ok(boxStyle(notes).endsWith(RTL));
+  assert.match(notes, /<th style="[^"]*text-align:right;/);
+  assert.match(notes, /unicode-bidi:embed[^>]*>!adam --config grid-size/);
+  assert.ok(notes.includes(`<span style="${LTR}">Chinese (Traditional)</span>`));
+});
+
+test('right to left: other languages get no direction at all', () => {
+  for (const language of ['en-US', 'fr', 'ja']) {
+    const { html, notes } = messagesIn(language);
+    for (const text of [...html, notes]) {
+      assert.doesNotMatch(text, /[^-]direction:|unicode-bidi/, language);
+    }
+  }
+});
+
 // Buttons
 
 test('buttons: an empty grid is nothing, and short rows keep the columns', () => {

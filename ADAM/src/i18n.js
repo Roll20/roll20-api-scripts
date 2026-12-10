@@ -61,6 +61,83 @@ export function isRtlLocale(locale) {
 }
 
 /**
+ * Returns the text direction CSS for a locale.
+ *
+ * @param {string} locale Locale code.
+ * @returns {string} CSS declarations, empty for left-to-right locales.
+ */
+export function getDirectionStyle(locale) {
+  return isRtlLocale(locale) ? 'direction:rtl;text-align:right;' : '';
+}
+
+// Keeps code left to right inside right-to-left text.
+const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+// A chat command with the words, --flags and <values> after it; or the
+// Mod's name, whose last full stop would move to the other end.
+const CODE_IN_TEXT =
+  /![a-z][\w-]*(?: (?:--)?(?:[a-z][\w-]*|&lt;[\w|-]+&gt;))*|A\.D\.A\.M\.(?: v?\d[\d.]*)?/gi;
+
+/**
+ * Returns the CSS that keeps code left to right in a right-to-left locale.
+ *
+ * @param {string} locale Locale code.
+ * @returns {string} CSS declarations, empty for left-to-right locales.
+ */
+export function getCodeDirectionStyle(locale) {
+  return isRtlLocale(locale) ? LTR_CODE_STYLE : '';
+}
+
+/**
+ * Keeps a word or list that is not in the reader's language left to right.
+ *
+ * @param {string} html Trusted HTML.
+ * @param {string} locale Locale code of the text around it.
+ * @returns {string} HTML, unchanged for left-to-right locales.
+ */
+export function keepLtr(html, locale) {
+  return isRtlLocale(locale) ? `<span style="${LTR_CODE_STYLE}">${html}</span>` : html;
+}
+
+/**
+ * Keeps a block of English, such as the command reference, left to right.
+ *
+ * @param {string} html Trusted HTML.
+ * @param {string} locale Locale code of the text around it.
+ * @returns {string} HTML, unchanged for left-to-right locales.
+ */
+export function keepBlockLtr(html, locale) {
+  return isRtlLocale(locale) ? `<div style="direction:ltr;text-align:left">${html}</div>` : html;
+}
+
+/**
+ * Keeps the chat commands shown in a message or handout left to right, so a
+ * right-to-left language does not move a command's "!" to its far end. Other
+ * languages get the HTML back unchanged.
+ *
+ * @param {string} html Trusted HTML, in which text and attributes escape < and >.
+ * @param {string} locale Locale code.
+ * @returns {string} HTML.
+ */
+export function keepCodeLtr(html, locale) {
+  if (!isRtlLocale(locale)) return html;
+  // Only text is searched: a tag holds the commands of links
+  const spans = (text) => text.replaceAll(CODE_IN_TEXT, (code) => keepLtr(code, locale));
+  const [start, ...rest] = html.split('<');
+  let inCode = false;
+  const parts = rest.map((part) => {
+    const end = part.indexOf('>');
+    const tag = part.slice(0, end);
+    const text = part.slice(end + 1);
+    if (/^\/?code\b/.test(tag)) {
+      inCode = !tag.startsWith('/');
+    }
+    return `<${tag}>${inCode ? text : spans(text)}`;
+  });
+  return spans(start) + parts.join('');
+}
+
+/**
  * Navigates a nested object following dot-separated key path segments.
  *
  * @param {object} obj Root object.

@@ -77,7 +77,7 @@ export function whisperMovementEasterEgg(msg, moveHistory) {
   if (!getSettings().humour) return;
   const message = checkMovementEasterEgg(moveHistory);
   if (message) {
-    whisperSender(msg, message);
+    whisperSender(msg, message, '', 'en-US');
   }
 }
 
@@ -94,7 +94,7 @@ export function whisperStateEasterEgg(msg, newState, result) {
   if (!getSettings().humour) return;
   const message = checkStateEasterEgg(newState, result);
   if (message) {
-    whisperSender(msg, message);
+    whisperSender(msg, message, '', 'en-US');
   }
 }
 
@@ -107,7 +107,7 @@ export function whisperStateEasterEgg(msg, newState, result) {
  */
 export function whisperSimonResponse(msg) {
   if (!getSettings().humour) return;
-  whisperSender(msg, t('easter.simonResponse', 'en-US'));
+  whisperSender(msg, t('easter.simonResponse', 'en-US'), '', 'en-US');
 }
 
 /**
@@ -118,5 +118,5 @@ export function whisperSimonResponse(msg) {
  * @returns {void}
  */
 export function whisperSimonNoSays(msg) {
-  whisperSender(msg, t('easter.simonNoSays', 'en-US'));
+  whisperSender(msg, t('easter.simonNoSays', 'en-US'), '', 'en-US');
 }

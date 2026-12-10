@@ -301,7 +301,7 @@ function handleInstallMacro(msg, isGM) {
  */
 function handleVersion(msg) {
   if (Math.random() < VERSION_EASTER_EGG_CHANCE && getSettings().humour) {
-    whisperSender(msg, t('easter.versionEgg', 'en-US', { version: ADAM_VERSION }));
+    whisperSender(msg, t('easter.versionEgg', 'en-US', { version: ADAM_VERSION }), '', 'en-US');
   } else {
     showVersion(msg);
   }
