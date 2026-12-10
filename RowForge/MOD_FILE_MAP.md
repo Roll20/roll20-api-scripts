@@ -27,4 +27,6 @@
 | `tests/house.test.mjs`        | The house look: welcome and ready cards, the setting, One-Click option, light and dark themes.  |
 | `tests/refusals.test.mjs`     | What it says when it cannot do something, the public object and deleting rows.                  |
 | `tests/tools.test.mjs`        | The working parts of the coverage report.                                                       |
+| `tests/build.test.mjs`        | The build and version scripts.                                                                  |
+| `tests/write-elsewhere.mjs`   | Keeps what those scripts write out of the Mod folder.                                           |
 | `scripts/`                    | Build, version and test coverage tools.                                                         |
