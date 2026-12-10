@@ -18,6 +18,7 @@ import {
   hexesInBox,
   hexKey,
   hexToPixel,
+  parseHexKey,
   pixelToHex,
 } from './grid.js';
 import {
@@ -28,6 +29,7 @@ import {
   getHexIcon,
   isPin,
   linkArea,
+  moveAreaLinks,
   removeFoundPlaces,
   removeLabel,
   removeReticle,
@@ -224,6 +226,7 @@ export function fillCells(ctx, cells, { sources = [], kind, onDone }) {
       if (hex && existingPath) {
         record.restyled.push({
           key,
+          id: hex.id,
           fill: existingPath.get('fill'),
           stroke: existingPath.get('stroke'),
           strokeWidth: existingPath.get('stroke_width'),
@@ -307,6 +310,24 @@ export function clearPage(ctx, onDone) {
 }
 
 /**
+ * Finds a hex a fill recorded. Hexes are found by their path, as a rescan can
+ * file them under another cell. Fills saved by older versions recorded only
+ * the cell of the hexes they restyled.
+ *
+ * @param {object} record Fill record.
+ * @param {{key: string, id?: string}} entry Hex the fill recorded.
+ * @returns {{key: string, hex: object}|null} The hex and the cell it is filed under now.
+ */
+function findFilledHex(record, { key, id }) {
+  if (!id) {
+    const hex = getHex(record.pageId, key);
+    return hex ? { key, hex } : null;
+  }
+  const found = getHexByPathId(id);
+  return found?.pageId === record.pageId ? found : null;
+}
+
+/**
  * Removes the hexes a fill created, if they are still the same hexes.
  *
  * @param {object} record Fill record.
@@ -314,10 +335,10 @@ export function clearPage(ctx, onDone) {
  */
 function undoCreatedHexes(record) {
   let removed = 0;
-  for (const { key, id } of record.created || []) {
-    const hex = getHex(record.pageId, key);
-    if (hex?.id === id) {
-      removeHex(record.pageId, key, false);
+  for (const entry of record.created || []) {
+    const found = findFilledHex(record, entry);
+    if (found) {
+      removeHex(record.pageId, found.key, false);
       removed++;
     }
   }
@@ -333,7 +354,7 @@ function undoCreatedHexes(record) {
 function undoRestyledHexes(record) {
   let restored = 0;
   for (const prev of record.restyled || []) {
-    const hex = getHex(record.pageId, prev.key);
+    const hex = findFilledHex(record, prev)?.hex;
     const path = hex ? getPathObject(hex.id, hex.type) : null;
     if (!path) {
       continue;
@@ -423,6 +444,20 @@ export function consumeSourcePaths(paths) {
 }
 
 /**
+ * Returns the cell whose centre a point is on, or very near.
+ *
+ * @param {object} ctx Page context.
+ * @param {number[]} point [x, y].
+ * @returns {number[]|null} [row, col], or null when the point is off every centre.
+ */
+function cellCentredOn(ctx, [x, y]) {
+  const [row, col] = pixelToHex(ctx.grid, x, y);
+  const [cx, cy] = hexToPixel(ctx.grid, row, col);
+  const distance = Math.hypot(x - cx, y - cy);
+  return distance <= ctx.grid.colStep * RESCAN_CENTRE_TOLERANCE ? [row, col] : null;
+}
+
+/**
  * Returns the hex a path draws, judged by its shape: a six-cornered polygon
  * centred on a hex cell and roughly the size of a hex.
  *
@@ -439,12 +474,11 @@ function matchHexShape(ctx, path) {
   if (vertices.length !== 6) {
     return null;
   }
-  const [x, y] = ringCentre(vertices);
-  const [row, col] = pixelToHex(ctx.grid, x, y);
-  const [cx, cy] = hexToPixel(ctx.grid, row, col);
-  if (Math.hypot(x - cx, y - cy) > ctx.grid.colStep * RESCAN_CENTRE_TOLERANCE) {
+  const cell = cellCentredOn(ctx, ringCentre(vertices));
+  if (!cell) {
     return null;
   }
+  const [row, col] = cell;
   const actual = boundingBox(vertices);
   const expected = boundingBox(hexCorners(ctx.grid, row, col));
   const ratioW = (actual.right - actual.left) / (expected.right - expected.left);
@@ -475,15 +509,50 @@ function dropBrokenLinks(pageId, hex) {
 }
 
 /**
+ * Decides which cell everything filed on a page ends up under. Everything
+ * moves at once, so a whole run can shift along and neighbours can swap. Only
+ * something whose new cell is kept by another stays where it is.
+ *
+ * @param {Map<string, string>} wanted Current key to the key it should have.
+ * @returns {Map<string, string>} Current key to the key it gets.
+ */
+function settleKeys(wanted) {
+  const movers = new Map();
+  const staying = [];
+  for (const [key, target] of wanted) {
+    if (key === target || movers.has(target)) {
+      staying.push(key);
+    } else {
+      movers.set(target, key);
+    }
+  }
+  // Whatever wanted the cell of something that stays has to stay as well.
+  const settled = new Map();
+  while (staying.length > 0) {
+    const key = staying.pop();
+    settled.set(key, key);
+    if (movers.has(key)) {
+      staying.push(movers.get(key));
+      movers.delete(key);
+    }
+  }
+  for (const [target, key] of movers) {
+    settled.set(key, target);
+  }
+  return settled;
+}
+
+/**
  * Rescan step 1: checks the stored records against the page. Drops records
  * whose path is gone and broken label/icon links, and re-files hexes whose
- * cell changed (after calibration).
+ * cell changed (after calibration), with the area links between them.
  *
  * @param {object} ctx Page context.
  * @param {object} counts Counts to update (kept, dropped, moved).
  * @returns {void}
  */
 function rescanRecords(ctx, counts) {
+  const wanted = new Map();
   for (const hex of Object.values(getPageData(ctx.pageId, true).hexes)) {
     const key = hexKey(hex.row, hex.col);
     const path = getPathObject(hex.id, hex.type);
@@ -496,15 +565,19 @@ function rescanRecords(ctx, counts) {
     hex.type = path.get('_type');
     dropBrokenLinks(ctx.pageId, hex);
     const cell = matchHexShape(ctx, path);
-    const cellKey = cell ? hexKey(cell[0], cell[1]) : key;
-    if (cellKey !== key && !getHex(ctx.pageId, cellKey)) {
-      deleteHexRecord(ctx.pageId, key);
-      putHex(ctx.pageId, { ...hex, row: cell[0], col: cell[1] });
-      counts.moved++;
-    } else {
-      counts.kept++;
-    }
+    wanted.set(key, cell ? hexKey(cell[0], cell[1]) : key);
   }
+
+  const settled = settleKeys(wanted);
+  const moves = [...settled].filter(([from, to]) => from !== to);
+  const moving = moves.map(([from, to]) => [deleteHexRecord(ctx.pageId, from), to]);
+  for (const [hex, to] of moving) {
+    const [row, col] = parseHexKey(to);
+    putHex(ctx.pageId, { ...hex, row, col });
+  }
+  moveAreaLinks(ctx.pageId, settled);
+  counts.moved += moves.length;
+  counts.kept += settled.size - moves.length;
 }
 
 /**
@@ -601,20 +674,35 @@ function rescanIcons(ctx) {
 }
 
 /**
- * Rescan step 5: forgets found places whose reticle was deleted by hand.
+ * Rescan step 5: forgets found places whose reticle was deleted by hand, and
+ * re-files the others under the cells their reticles are in.
  *
- * @param {string} pageId Page ID.
+ * @param {object} ctx Page context.
  * @returns {void}
  */
-function rescanFoundPlaces(pageId) {
-  const places = getFoundPlaces(pageId);
+function rescanFoundPlaces(ctx) {
+  const places = getFoundPlaces(ctx.pageId);
+  const wanted = new Map();
   for (const [key, place] of Object.entries(places)) {
-    if (!getPathObject(place.reticleId)) {
+    const reticle = getPathObject(place.reticleId);
+    if (!reticle) {
       if (place.labelId) {
         safeRemove(getObj('text', place.labelId));
       }
       delete places[key];
+      continue;
     }
+    const box = boundingBox(getPathRings(reticle).flat());
+    const cell = cellCentredOn(ctx, [(box.left + box.right) / 2, (box.top + box.bottom) / 2]);
+    wanted.set(key, cell ? hexKey(cell[0], cell[1]) : key);
+  }
+
+  const settled = [...settleKeys(wanted)].map(([from, to]) => [places[from], to]);
+  for (const key of wanted.keys()) {
+    delete places[key];
+  }
+  for (const [place, to] of settled) {
+    places[to] = place;
   }
 }
 
@@ -636,7 +724,7 @@ export function rescanPage(ctx) {
   counts.labels = rescanLabels(ctx);
   counts.icons = rescanIcons(ctx);
   checkAreaLinks(ctx.pageId);
-  rescanFoundPlaces(ctx.pageId);
+  rescanFoundPlaces(ctx);
   return counts;
 }
 

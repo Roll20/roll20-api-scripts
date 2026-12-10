@@ -29,7 +29,9 @@ Map pins and whole areas as hidden locations, GM reticles for hidden places, exp
 
 - A hidden location token taken from the map layer goes back to the map layer when it is found or unmarked. It used to come back on the token layer.
 - The Reset Page confirmation and the Help handout no longer say that hidden locations always go back to the token layer.
+- Hexes are always filed under the right cell after the grid moves, so a token uncovers the hex it steps onto. Rescan moved hexes one at a time, so a run of hexes shifted one way was blocked by its own neighbours, and swapped hexes were never put right. If tokens uncover the hex next door on a page, click Rescan once.
 - Calibrate no longer gives every hex on the page a new row and column when the page's grid has been moved with Roll20's map alignment.
+- Undo Last Fill, area locations and found hidden places keep working after a rescan or calibration re-files their hexes.
 - The names of built-in JavaScript properties, such as `constructor`, are no longer accepted as languages.
 
 ## [2.0.3] - 2026-11-01

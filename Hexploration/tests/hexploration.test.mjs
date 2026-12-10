@@ -1155,6 +1155,278 @@ it('refuses the names of built-in JavaScript properties as languages', () => {
   }
 });
 
+describe('re-filing hexes when the grid moves', () => {
+  const pageOf = (game) => game.hexState().pages.page1;
+  const hexAt = (game, key) => pageOf(game).hexes[key];
+  const pathAt = (game, key) => game.objects.get(hexAt(game, key).id);
+
+  function filledGame(gridType = 'hex', gridOffset = [0, 0]) {
+    const game = readyGame();
+    const page = game.objects.get('page1').attrs;
+    page.grid_type = gridType;
+    [page.grid_offset_x, page.grid_offset_y] = gridOffset;
+    game.command('!hexploration set revealDistance 0');
+    game.command('!hexploration fill', [drawRect(game, 210, 250, 700, 610)]);
+    return game;
+  }
+
+  // The page's grid as the Mod sees it now.
+  function gridOf(game) {
+    const page = game.objects.get('page1').attrs;
+    return createGrid({
+      gridType: page.grid_type,
+      jumpgate: true,
+      offsetX: page.grid_offset_x,
+      offsetY: page.grid_offset_y,
+      calibration: pageOf(game).calibration,
+    });
+  }
+
+  function moveGrid(game, x, y) {
+    const page = game.objects.get('page1').attrs;
+    page.grid_offset_x += x;
+    page.grid_offset_y += y;
+  }
+
+  // Every hex is filed under the cell it is drawn in.
+  function assertFiled(game, label = '') {
+    const grid = gridOf(game);
+    for (const [key, hex] of Object.entries(pageOf(game).hexes)) {
+      const { x, y } = game.objects.get(hex.id).attrs;
+      assert.equal(pixelToHex(grid, x, y).join(','), key, `${label} ${key}`);
+      assert.equal(`${hex.row},${hex.col}`, key);
+    }
+  }
+
+  // Puts each hex's drawing where the next one's was.
+  function rotateDrawings(game, keys) {
+    const paths = keys.map((key) => pathAt(game, key));
+    const spots = paths.map((path) => ({ x: path.attrs.x, y: path.attrs.y }));
+    paths.forEach((path, i) => Object.assign(path.attrs, spots[(i + 1) % spots.length]));
+  }
+
+  function calibrateOn(game, row, col) {
+    const token = addToken(game, gridOf(game), row, col, { controlledby: '' });
+    game.command('!hexploration calibrate', [token]);
+    token.remove();
+  }
+
+  const SHIFTS = {
+    hex: [
+      [70, 0],
+      [-70, 0],
+      [0, 121.244],
+      [0, -121.244],
+      [140, 121.244],
+      [-140, -121.244],
+    ],
+    hexr: [
+      [0, 70],
+      [0, -70],
+      [121.244, 0],
+      [-121.244, 0],
+      [121.244, 140],
+      [-121.244, -140],
+    ],
+  };
+  for (const [gridType, shifts] of Object.entries(SHIFTS)) {
+    for (const [x, y] of shifts) {
+      it(`one rescan re-files every hex of a ${gridType} page moved by ${x},${y}`, () => {
+        const game = filledGame(gridType);
+        const total = hexCount(game);
+        assert.ok(total > 20);
+        moveGrid(game, x, y);
+        game.command('!hexploration rescan');
+        assert.equal(hexCount(game), total);
+        assert.match(game.lastChat(), new RegExp(`Kept: 0\\..*Re-filed: ${total}\\.`));
+        assertFiled(game);
+      });
+    }
+  }
+
+  it('uncovers the hex a token steps onto after the grid moved', () => {
+    const game = filledGame();
+    moveGrid(game, -70, 0);
+    game.command('!hexploration rescan');
+    const target = pathAt(game, '6,6');
+    const { x, y } = target.attrs;
+    const before = hexCount(game);
+    const hero = addToken(game, gridOf(game), 6, 6, { left: x - 1, top: y });
+    game.move(hero, x, y);
+    assert.equal(game.objects.has(target.id), false);
+    assert.equal(hexCount(game), before - 1);
+  });
+
+  it('re-files hexes that were swapped or rotated by hand', () => {
+    for (const keys of [
+      ['6,5', '6,6'],
+      ['6,4', '6,5', '7,6'],
+    ]) {
+      const game = filledGame();
+      rotateDrawings(game, keys);
+      game.command('!hexploration rescan');
+      assert.match(game.lastChat(), new RegExp(`Re-filed: ${keys.length}\\.`));
+      assertFiled(game, keys.join(' '));
+    }
+  });
+
+  it('leaves hexes alone when their new cell is taken', () => {
+    const game = filledGame();
+    const total = hexCount(game);
+    // A row of three drawn one place along, but the last cell's own hex stays there
+    const spot = (key) => {
+      const { x, y } = pathAt(game, key).attrs;
+      return { x, y };
+    };
+    const [second, third] = [spot('6,5'), spot('6,6')];
+    Object.assign(pathAt(game, '6,5').attrs, third);
+    Object.assign(pathAt(game, '6,4').attrs, second);
+    const ids = ['6,4', '6,5', '6,6'].map((key) => hexAt(game, key).id);
+    game.command('!hexploration rescan');
+    assert.equal(hexCount(game), total);
+    assert.deepEqual(
+      ['6,4', '6,5', '6,6'].map((key) => hexAt(game, key).id),
+      ids
+    );
+    assert.match(game.lastChat(), new RegExp(`Kept: ${total}\\..*Re-filed: 0\\.`));
+  });
+
+  it('calibrating on a hex centre never renumbers the page', () => {
+    for (const [gridType, ...offset] of [
+      ['hex', 36, 0],
+      ['hex', 50, 0],
+      ['hex', -50, 0],
+      ['hex', 0, 90],
+      ['hex', 0, -90],
+      ['hexr', 0, -40],
+      ['hexr', 90, 0],
+    ]) {
+      const label = `${gridType} ${offset}`;
+      const game = filledGame(gridType, offset);
+      const ids = (g) =>
+        Object.fromEntries(Object.entries(pageOf(g).hexes).map(([key, hex]) => [key, hex.id]));
+      const before = ids(game);
+      calibrateOn(game, 5, 5);
+      assert.deepEqual(ids(game), before, label);
+      assert.match(game.lastChat(), /re-filed 0/, label);
+      assertFiled(game, label);
+    }
+  });
+
+  it('mends a page an older version calibrated, whichever way its hexes were renumbered', () => {
+    for (const shift of [70, -70]) {
+      const game = filledGame();
+      const total = hexCount(game);
+      const base = gridOf(game);
+      pageOf(game).calibration = {
+        colStep: base.colStep,
+        rowStep: base.rowStep,
+        originX: base.originX + shift,
+        originY: base.originY,
+      };
+      calibrateOn(game, 5, 5);
+      assert.equal(hexCount(game), total);
+      assertFiled(game, `${shift}`);
+      game.command('!hexploration calibrate reset');
+      assertFiled(game, `${shift} reset`);
+    }
+  });
+
+  for (const shift of [70, -70]) {
+    describe(`by one hex (${shift} px)`, () => {
+      const moveAndRescan = (game) => {
+        moveGrid(game, shift, 0);
+        game.command('!hexploration rescan');
+      };
+
+      it('undo still removes the hexes the fill made', () => {
+        const game = filledGame();
+        moveAndRescan(game);
+        game.command('!hexploration undo');
+        assert.equal(hexCount(game), 0);
+        assert.equal(game.ofType('pathv2').filter((p) => p.attrs.shape === 'pol').length, 0);
+      });
+
+      it('undo still puts back the hexes the fill restyled', () => {
+        const game = filledGame();
+        const path = pathAt(game, '6,6');
+        const before = path.attrs.fill;
+        game.command('!hexploration set fillColor #445566');
+        game.command('!hexploration fill', [drawRect(game, path.attrs.x - 40, 250, 700, 610)]);
+        assert.equal(path.attrs.fill, '#445566');
+        moveAndRescan(game);
+        game.command('!hexploration undo');
+        assert.ok(game.ofType('pathv2').every((p) => p.attrs.fill !== '#445566'));
+        assert.equal(path.attrs.fill, before);
+      });
+
+      it('an area location keeps every hex of its area', () => {
+        const game = filledGame();
+        const lake = addToken(game, JG_V, 6, 6, {
+          controlledby: '',
+          layer: 'map',
+          width: 210,
+          height: 210,
+        });
+        game.command('!hexploration mark', [lake]);
+        const members = ['6,6', ...hexAt(game, '6,6').area].map((key) => hexAt(game, key).id);
+        assert.ok(members.length > 4);
+        moveAndRescan(game);
+        const centre = Object.values(pageOf(game).hexes).find((hex) => hex.iconId === lake.id);
+        assert.equal(`${centre.row},${centre.col}`, shift > 0 ? '6,5' : '6,7');
+        assert.equal(centre.area.length, members.length - 1);
+        // Revealing one of its hexes still uncovers the whole area
+        game.command('!hexploration reveal', [pathAt(game, centre.area[0])]);
+        assert.ok(members.every((id) => !game.objects.has(id)));
+      });
+
+      it('found places move with their reticles', () => {
+        const game = filledGame();
+        for (const [key, name] of [
+          ['6,5', 'Grove'],
+          ['6,6', 'Camp'],
+        ]) {
+          const path = pathAt(game, key);
+          game.command(`!hexploration place ${name}`, [path]);
+          game.command('!hexploration reveal', [path]);
+        }
+        moveAndRescan(game);
+        const step = shift > 0 ? -1 : 1;
+        const places = pageOf(game).foundPlaces;
+        assert.deepEqual(Object.keys(places).sort(), [`6,${5 + step}`, `6,${6 + step}`].sort());
+        assert.equal(places[`6,${5 + step}`].name, 'Grove');
+        assert.equal(places[`6,${6 + step}`].name, 'Camp');
+      });
+    });
+  }
+
+  it('undoes a fill saved before restyled hexes were recorded by path', () => {
+    const game = filledGame();
+    const path = pathAt(game, '6,6');
+    const before = path.attrs.fill;
+    game.command('!hexploration set fillColor #445566');
+    game.command('!hexploration fill', [drawRect(game, 210, 250, 700, 610)]);
+    const { restyled } = game.hexState().lastFill;
+    for (const entry of restyled) {
+      delete entry.id;
+    }
+    restyled.push({ ...restyled[0], key: '30,30' });
+    game.command('!hexploration undo');
+    assert.equal(path.attrs.fill, before);
+  });
+
+  it('drops area links to hexes that are gone before the others move', () => {
+    const game = filledGame();
+    const lake = addToken(game, JG_V, 6, 6, { controlledby: '', width: 210, height: 210 });
+    game.command('!hexploration mark', [lake]);
+    const centre = hexAt(game, '6,6');
+    game.objects.delete(centre.id);
+    moveGrid(game, 70, 0);
+    game.command('!hexploration rescan');
+    assert.ok(Object.values(pageOf(game).hexes).every((hex) => !hex.areaKey && !hex.area));
+  });
+});
+
 describe('Legacy games and v1 upgrade', () => {
   it('draws Legacy paths in a Legacy game', () => {
     const game = readyGame({ jumpgate: false });

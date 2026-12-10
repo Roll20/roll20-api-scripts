@@ -56,7 +56,7 @@
   },
   pendingLocations: { [tokenId]: pageId },
   coveredTokens: { [tokenId]: { pageId, saved: { showplayers_name, showplayers_bar1, … } } },
-  lastFill: null | { pageId, kind, time, created: [{ key, id }], restyled: [...], icons: [...], sources: [...] },
+  lastFill: null | { pageId, kind, time, created: [{ key, id }], restyled: [{ key, id, ... }], icons: [...], sources: [...] },
   notices: { useroptions: { /* last applied One-Click values */ } },
 }
 ```
@@ -82,6 +82,8 @@ The grid is a regular hex lattice scaled by `colStep` and `rowStep`, so conversi
 | Jumpgate | 70 / 60.622 / (35, 40.415)         | 60.622 / 70 / (40.415, 35)         |
 
 Legacy values are v1's measurements. Jumpgate values come from the Jumpgate client's hex grid: regular hexes 70 px across the flats (corner radius 70/√3), with the first hex's bounding box at the page's top-left corner. Jumpgate pages also have `grid_offset_x` / `grid_offset_y` (set by the map alignment tool); the x offset moves the grid right and the y offset moves it **up** (Jumpgate's engine y axis points up). Per-page calibration overrides all four values.
+
+Calibration leaves the origin where it falls instead of wrapping it into the first cell: hexes are stored by row and column, so a wrapped origin would renumber the whole page. When hexes do change cells, `rescanPage()` works out every new key first and then moves them together (`settleKeys()`), and translates the keys held by area links and found places. Undo finds a fill's hexes by path ID, so it needs no translation.
 
 All values are multiplied by the page's `snapping_increment` (1 when snapping is off).
 

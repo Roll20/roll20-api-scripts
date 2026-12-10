@@ -486,6 +486,27 @@ export function areaCentreKey(pageId, hex) {
 }
 
 /**
+ * Points a page's area links at the cells its hexes are filed under after a
+ * rescan. Links to hexes that are gone are removed.
+ *
+ * @param {string} pageId Page ID.
+ * @param {Map<string, string>} newKeys Old hex key to new hex key, for every hex kept.
+ * @returns {void}
+ */
+export function moveAreaLinks(pageId, newKeys) {
+  for (const hex of getPageHexes(pageId)) {
+    if (newKeys.has(hex.areaKey)) {
+      hex.areaKey = newKeys.get(hex.areaKey);
+    } else {
+      delete hex.areaKey;
+    }
+    if (hex.area) {
+      hex.area = hex.area.filter((key) => newKeys.has(key)).map((key) => newKeys.get(key));
+    }
+  }
+}
+
+/**
  * Removes area links that no longer hold: hexes linked to a centre hex that
  * has gone or lost its location, and centre hexes listing hexes that are gone.
  *

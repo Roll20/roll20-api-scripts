@@ -47,6 +47,8 @@ For the Legacy game, install Hexploration **1.3** first (with PathMath, MatrixMa
 - [ ] Repeat on **Hex H** and **Hex V Scaled**.
 - [ ] If hexes drift: snap a token to a hex centre and run `!hexploration calibrate`; then with two tokens in neighbouring hexes of one row (V) or column (H). Note the column and row steps reported so the Jumpgate defaults in `src/grid.js` can be corrected.
 - [ ] `!hexploration calibrate reset` restores the default grid.
+- [ ] Fill part of a page, move the page's grid by a whole hex with Roll20's map alignment, then Rescan: every hex is re-filed, a token uncovers the hex it steps onto, and Undo still removes the fill. Try both directions.
+- [ ] Move the grid half a hex or more with map alignment, fill, then calibrate with a token on a hex centre: the card says no hexes were re-filed.
 
 ## Filling
 
