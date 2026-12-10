@@ -5,7 +5,7 @@
  * Name: Combat Encounter Director
  * Script: CombatEncounterDirector.js
  * Version: 1.1.0
- * Built: 2026-12-10T21:55:27.059Z
+ * Built: 2026-12-10T23:20:34.260Z
  */
 const CombatEncounterDirectorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const CombatEncounterDirectorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Combat Encounter Director';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T21:55:27.059Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T23:20:34.260Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -3210,7 +3210,7 @@ const CombatEncounterDirectorMod = (() => {
       unknownReinforceAction: 'פעולת חיזוק לא ידועה: "{action}".',
       reinforceActionHint: 'פעולות חוקיות: שכפול, מנה, הצג',
       noReinforcementsToReveal: 'אין חיזוקים אחרונים לחשוף.',
-      noReinforcementsToRevealHint: 'השתמש תחילה ב-!ced חיזוק שכפול.',
+      noReinforcementsToRevealHint: 'השתמש תחילה ב-!ced reinforce duplicate.',
       unknownLayer: 'שכבה לא ידועה: "{layer}".',
       layerHint: 'שכבות תקפות: אסימון, GM, מפה',
       unknownPositionAction: 'פעולת מיקום לא ידועה: "{action}".',
@@ -3220,7 +3220,7 @@ const CombatEncounterDirectorMod = (() => {
       encounterNameRequired: 'נדרש שם מפגש.',
       encounterNameRequiredHint: 'דוגמה: !ced encounter save goblin-ambush',
       encounterNotFound: 'המפגש "{name}" לא נמצא.',
-      encounterNotFoundHint: 'השתמש ברשימת מפגשי !ced כדי לראות מפגשים שמורים.',
+      encounterNotFoundHint: 'השתמש ב-!ced encounter list כדי לראות מפגשים שמורים.',
       unknownResetScope: 'היקף איפוס לא ידוע: "{scope}".',
       resetScopeHint: 'היקפים תקפים: נבחר, עמוד, הכל',
       unknownReportAction: 'פעולת דיווח לא ידועה: "{action}".',
@@ -7037,6 +7037,114 @@ const CombatEncounterDirectorMod = (() => {
   }
 
   /**
+   * Says whether a locale is written from right to left.
+   *
+   * @param {string} locale Locale code.
+   * @returns {boolean} True for a right-to-left locale.
+   */
+  function isRtl(locale) {
+    const lang = getLocale(locale);
+    return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+  }
+
+  /**
+   * Returns the text direction CSS for a locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getDirectionStyle(locale) {
+    return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+  }
+
+  // Keeps text left to right inside right-to-left text.
+  const LTR_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+  // A chat command with the plain words, numbers and options after it. The group
+  // keeps the command when text is split on it.
+  const COMMAND_IN_TEXT = /(![a-z][\w-]*(?: [+-]{0,2}\w[\w-]*)*)/gi;
+
+  // An option such as --dry-run or a number such as +2 (not a hyphen inside a word).
+  const OPTION_IN_TEXT = /(?<![\p{L}\p{N}])[+-]{1,2}[a-z\d][\w-]*/giu;
+
+  // Hebrew and Arabic letters.
+  const RTL_LETTER = /[֐-ࣿ]/;
+
+  /**
+   * Wraps HTML so that it reads from left to right.
+   *
+   * @param {string} html Trusted HTML.
+   * @returns {string} HTML.
+   */
+  function ltr(html) {
+    return `<span style="${LTR_STYLE}">${html}</span>`;
+  }
+
+  /**
+   * Returns the CSS that keeps code left to right in a right-to-left locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getCodeDirectionStyle(locale) {
+    return isRtl(locale) ? LTR_STYLE : '';
+  }
+
+  /**
+   * Says whether text has to be kept left to right: it has no right-to-left
+   * letters, such as a name, a number or English, but the locale around it is
+   * right to left. Without this "+2" reads "2+" and "(x3)" loses a bracket.
+   *
+   * @param {string} text Text.
+   * @param {string} locale Locale code.
+   * @returns {boolean} True when the text needs its own direction.
+   */
+  function needsLtr(text, locale) {
+    return isRtl(locale) && !RTL_LETTER.test(text);
+  }
+
+  /**
+   * Keeps a name, a number or English text left to right in a right-to-left
+   * locale. Anything else is returned unchanged.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML.
+   */
+  function keepLtr(html, locale) {
+    return needsLtr(html, locale) ? ltr(html) : html;
+  }
+
+  /**
+   * Keeps the chat commands, options and signed numbers shown in a message or
+   * handout left to right, so a right-to-left language does not move a command's
+   * "!" to its far end. Other languages get the HTML back unchanged.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML.
+   */
+  function keepCodeLtr(html, locale) {
+    if (!isRtl(locale)) {
+      return html;
+    }
+    const spans = (text) =>
+      text
+        .split(COMMAND_IN_TEXT)
+        .map((part, i) => (i % 2 ? ltr(part) : part.replaceAll(OPTION_IN_TEXT, ltr)))
+        .join('');
+    // Only text is searched: a tag holds the commands of links
+    const [start, ...rest] = html.split('<');
+    const parts = rest.map((part) => {
+      const end = part.indexOf('>') + 1;
+      // Code sets its own direction
+      const inCode = part.startsWith('code');
+      return `<${part.slice(0, end)}${inCode ? part.slice(end) : spans(part.slice(end))}`;
+    });
+    return spans(start) + parts.join('');
+  }
+
+  /**
    * Returns true when the value is a non-null plain object.
    *
    * @param {*} value Value to test.
@@ -8352,6 +8460,50 @@ const CombatEncounterDirectorMod = (() => {
   const TD_BASE_STYLE = `${TABLE_RESET};border-bottom:1px solid ${COLOR_BORDER};padding:3px 5px`;
 
   /**
+   * Adds the text direction of the language in use to a box's style. It goes
+   * last, because it has to win over a card's own text-align.
+   *
+   * @param {string} style CSS declarations.
+   * @returns {string} The same CSS, with the direction for a right-to-left language.
+   */
+  function directed(style) {
+    const direction = getDirectionStyle(getConfig().language);
+    return direction ? `${style};${direction}` : style;
+  }
+
+  /**
+   * Returns the side a line ends on in the language in use, for a value that
+   * sits at the far edge from its label.
+   *
+   * @returns {'left'|'right'} CSS text-align value.
+   */
+  function endSide() {
+    return isRtl(getConfig().language) ? 'left' : 'right';
+  }
+
+  /**
+   * Returns the style of a table heading, which lines up with its column.
+   *
+   * @returns {string} CSS declarations.
+   */
+  function headingStyle() {
+    return isRtl(getConfig().language)
+      ? TH_STYLE.replace('text-align:left', 'text-align:right')
+      : TH_STYLE;
+  }
+
+  /**
+   * Escapes text for a card, keeping a name, a number or English left to right
+   * in a right-to-left language.
+   *
+   * @param {string} text Plain text.
+   * @returns {string} HTML.
+   */
+  function textHtml(text) {
+    return keepLtr(escapeHtml(text), getConfig().language);
+  }
+
+  /**
    * Sends a whisper to a specific player.
    *
    * @param {string} playerId Roll20 player ID.
@@ -8383,7 +8535,10 @@ const CombatEncounterDirectorMod = (() => {
       'border-radius:4px',
       'font-size:0.95em',
     ].join(';');
-    const html = `<div style="${style}"><strong>Warning:</strong> ${escapeHtml(message)}</div>`;
+    const html = keepCodeLtr(
+      `<div style="${directed(style)}"><strong>Warning:</strong> ${textHtml(message)}</div>`,
+      getConfig().language
+    );
     sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
       noarchive: true,
     });
@@ -8407,9 +8562,12 @@ const CombatEncounterDirectorMod = (() => {
       'font-size:0.95em',
     ].join(';');
     const hintHtml = hint
-      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
+      ? `<div style="margin-top:3px;font-size:0.9em">${textHtml(hint)}</div>`
       : '';
-    const html = `<div style="${style}"><strong>Error:</strong> ${escapeHtml(message)}${hintHtml}</div>`;
+    const html = keepCodeLtr(
+      `<div style="${directed(style)}"><strong>Error:</strong> ${textHtml(message)}${hintHtml}</div>`,
+      getConfig().language
+    );
     sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
       noarchive: true,
     });
@@ -8449,12 +8607,13 @@ const CombatEncounterDirectorMod = (() => {
    * @returns {string} HTML string.
    */
   function cardHtml(headerHtml, body) {
-    return [
-      `<div style="${CHAT_CARD_STYLE}">`,
+    const html = [
+      `<div style="${directed(CHAT_CARD_STYLE)}">`,
       `<div style="${CHAT_HEADER_STYLE}">${headerHtml}</div>`,
       `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
       '</div>',
     ].join('');
+    return keepCodeLtr(html, getConfig().language);
   }
 
   /**
@@ -8614,7 +8773,10 @@ const CombatEncounterDirectorMod = (() => {
       `line-height:${BUTTON_LINE_EM}`,
       'white-space:normal',
       'overflow-wrap:anywhere',
-    ].join(';');
+      needsLtr(b.label, getConfig().language) ? 'direction:ltr' : '',
+    ]
+      .filter(Boolean)
+      .join(';');
     const span = colspan > 1 ? ` colspan="${colspan}"` : '';
     const outer = [
       'padding:0',
@@ -8731,7 +8893,7 @@ const CombatEncounterDirectorMod = (() => {
     const head = headings
       .map((h, i) => {
         const width = widths[i] ? `;width:${widths[i]}` : '';
-        return `<th style="${TH_STYLE}${width}">${escapeHtml(h)}</th>`;
+        return `<th style="${headingStyle()}${width}">${escapeHtml(h)}</th>`;
       })
       .join('');
     const cellOpen = `<td style="${TD_BASE_STYLE};color:${COLOR_TEXT}">`;
@@ -8764,11 +8926,11 @@ const CombatEncounterDirectorMod = (() => {
    * @returns {string} HTML string.
    */
   function buildRow(label, value, valueColor) {
-    const valueStyle = 'font-weight:bold;text-align:right';
+    const valueStyle = `font-weight:bold;text-align:${endSide()}`;
     return [
       '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
       `<td style="color:${COLOR_MUTED};width:55%">${escapeHtml(label)}</td>`,
-      `<td style="${valueStyle};width:45%">${escapeHtml(String(value))}</td>`,
+      `<td style="${valueStyle};width:45%">${textHtml(String(value))}</td>`,
       '</tr></table>',
     ].join('');
   }
@@ -9573,8 +9735,8 @@ const CombatEncounterDirectorMod = (() => {
         const bold = (html) => (l.code === lang ? `<b>${html}</b>` : html);
         return [
           buildLocaleButton(l, lang),
-          bold(escapeHtml(l.name)),
-          bold(escapeHtml(l.nativeName || l.name)),
+          bold(textHtml(l.name)),
+          bold(textHtml(l.nativeName || l.name)),
         ];
       }),
       [LANGUAGE_CODE_WIDTH]
@@ -9636,7 +9798,9 @@ const CombatEncounterDirectorMod = (() => {
     const style = locale.code === current ? BUTTON_STYLE : BUTTON_SECONDARY_STYLE;
     const command = `${COMMAND} config language ${locale.code}`;
     const layout = style.replace(BUTTON_INLINE_LAYOUT, LOCALE_BUTTON_LAYOUT);
-    return `<a href="${escapeHtml(command)}" style="${layout}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+    // The flag comes before the code, or it would cover it in right-to-left text
+    const direction = isRtl(current) ? ';direction:ltr' : '';
+    return `<a href="${escapeHtml(command)}" style="${layout}${direction}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
   }
 
   /**
@@ -9745,11 +9909,12 @@ const CombatEncounterDirectorMod = (() => {
       : `${preset.hp}%`;
     const newHp = setHp ? preset.hp : roundAtLeastOne((EXAMPLE_HP * preset.hp) / 100);
     const lines = (rows) => rows.join('<br>');
+    const change = (from, to) => textHtml(`${from} → ${to}`);
     return [
-      lines([`${hpLabel} ${hpChange}`, `${acLabel} ${signed(preset.ac)}`]),
+      lines([`${hpLabel} ${hpChange}`, `${acLabel} ${textHtml(signed(preset.ac))}`]),
       lines([
-        `${hpLabel} ${EXAMPLE_HP} → ${newHp}`,
-        `${acLabel} ${EXAMPLE_AC} → ${EXAMPLE_AC + preset.ac}`,
+        `${hpLabel} ${change(EXAMPLE_HP, newHp)}`,
+        `${acLabel} ${change(EXAMPLE_AC, EXAMPLE_AC + preset.ac)}`,
       ]),
     ];
   }
@@ -9772,15 +9937,15 @@ const CombatEncounterDirectorMod = (() => {
         t('ui.presetExample', lang),
       ],
       Object.values(PARTY_PRESETS).map((preset) => [
-        escapeHtml(preset.label),
-        sizes.get(preset) || '',
+        textHtml(preset.label),
+        textHtml(sizes.get(preset) || ''),
         ...presetCells(preset, lang),
       ])
     );
     const bossTable = buildTable(
       [t('labels.preset', lang), t('ui.presetChanges', lang), t('ui.presetExample', lang)],
       Object.values(BOSS_PRESETS).map((preset) => [
-        escapeHtml(preset.label),
+        textHtml(preset.label),
         ...presetCells(preset, lang),
       ])
     );
@@ -9852,7 +10017,7 @@ const CombatEncounterDirectorMod = (() => {
   function buildDeckHeader(activeView, lang) {
     const viewLabel = deckViewLabel(activeView, lang);
     return [
-      `<div style="font-size:0.75em;color:${COLOR_MUTED};text-align:right">`,
+      `<div style="font-size:0.75em;color:${COLOR_MUTED};text-align:${endSide()}">`,
       `${escapeHtml(t('ui.deckViewLabel', lang))} ${escapeHtml(viewLabel)}`,
       '</div>',
     ].join('');
@@ -9927,7 +10092,7 @@ const CombatEncounterDirectorMod = (() => {
   function installStatusHandout() {
     const placeholder = buildHandoutCard(
       t('report.summary', getConfig().language),
-      `<div style="color:${COLOR_MUTED};font-style:italic">Run <strong>!ced report refresh</strong> to populate this report.</div>`
+      `<div style="color:${COLOR_MUTED};font-style:italic">${keepLtr('Run <strong>!ced report refresh</strong> to populate this report.', getConfig().language)}</div>`
     );
     const existing = findObjs({ type: 'handout', name: JOURNAL_STATUS_NAME })[0];
     if (existing) {
@@ -9945,7 +10110,7 @@ const CombatEncounterDirectorMod = (() => {
   const RESET = TABLE_RESET;
   const TR_STYLE = RESET;
   const SUMMARY_TD_LABEL_STYLE = `${RESET};padding:1px 0;color:${COLOR_MUTED}`;
-  const SUMMARY_TD_VALUE_STYLE = `${RESET};padding:1px 0;color:${COLOR_TEXT};font-weight:bold;text-align:right`;
+  const SUMMARY_TD_VALUE_STYLE = `${RESET};padding:1px 0;color:${COLOR_TEXT};font-weight:bold`;
   const TD_BASE = TD_BASE_STYLE;
   const TD_STYLE = `${TD_BASE};color:${COLOR_TEXT};font-weight:bold`;
   const TD_CHANGED_STYLE = `${TD_BASE};color:${COLOR_CHANGED};font-weight:bold`;
@@ -9981,9 +10146,7 @@ const CombatEncounterDirectorMod = (() => {
    * @returns {string} HTML tr string.
    */
   function buildTokenRow(record, token, lang) {
-    const name = token
-      ? escapeHtml(getTokenName(token))
-      : `<em style="color:${COLOR_MUTED}">—</em>`;
+    const name = token ? textHtml(getTokenName(token)) : `<em style="color:${COLOR_MUTED}">—</em>`;
     const layer = token
       ? layerLabel(token.get('layer'), lang)
       : `<em style="color:${COLOR_MUTED}">[deleted]</em>`;
@@ -9994,15 +10157,15 @@ const CombatEncounterDirectorMod = (() => {
     // Minions are flagged with -999: their hit points are set to 1, not scaled
     const hpText = record.hpModifier === -999 ? '= 1' : formatPct(record.hpModifier);
     const hpCell = hpChanged
-      ? `<td style="${TD_CHANGED_STYLE}">${hpText}</td>`
+      ? `<td style="${TD_CHANGED_STYLE}">${textHtml(hpText)}</td>`
       : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
     const acCell = acChanged
-      ? `<td style="${TD_CHANGED_STYLE}">${formatMod(record.acModifier)}</td>`
+      ? `<td style="${TD_CHANGED_STYLE}">${textHtml(formatMod(record.acModifier))}</td>`
       : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
     const presetCell = record.preset
-      ? `<td style="${TD_CHANGED_STYLE}">${escapeHtml(record.preset)}</td>`
+      ? `<td style="${TD_CHANGED_STYLE}">${textHtml(record.preset)}</td>`
       : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
     return [
@@ -10066,11 +10229,11 @@ const CombatEncounterDirectorMod = (() => {
     const tableHtml = [
       `<table style="${TABLE_STYLE}">`,
       `<thead><tr style="${TR_STYLE}">`,
-      `<th style="${TH_STYLE}">${escapeHtml(t('report.tokenCol', lang))}</th>`,
-      `<th style="${TH_STYLE}">${escapeHtml(t('report.layerCol', lang))}</th>`,
-      `<th style="${TH_STYLE}">${escapeHtml(t('report.hpCol', lang))}</th>`,
-      `<th style="${TH_STYLE}">${escapeHtml(t('report.acCol', lang))}</th>`,
-      `<th style="${TH_STYLE}">${escapeHtml(t('report.presetCol', lang))}</th>`,
+      `<th style="${headingStyle()}">${escapeHtml(t('report.tokenCol', lang))}</th>`,
+      `<th style="${headingStyle()}">${escapeHtml(t('report.layerCol', lang))}</th>`,
+      `<th style="${headingStyle()}">${escapeHtml(t('report.hpCol', lang))}</th>`,
+      `<th style="${headingStyle()}">${escapeHtml(t('report.acCol', lang))}</th>`,
+      `<th style="${headingStyle()}">${escapeHtml(t('report.presetCol', lang))}</th>`,
       '</tr></thead>',
       '<tbody>',
       ...records.map((record) => buildTokenRow(record, getGraphicToken(record.tokenId), lang)),
@@ -10090,13 +10253,12 @@ const CombatEncounterDirectorMod = (() => {
    * @returns {string} HTML string.
    */
   function buildSummaryRow(label, value, valueColor) {
-    const valStyle = valueColor
-      ? `${SUMMARY_TD_VALUE_STYLE};color:${valueColor}`
-      : SUMMARY_TD_VALUE_STYLE;
+    const style = `${SUMMARY_TD_VALUE_STYLE};text-align:${endSide()}`;
+    const valStyle = valueColor ? `${style};color:${valueColor}` : style;
     return [
       `<tr style="${TR_STYLE}">`,
       `<td style="${SUMMARY_TD_LABEL_STYLE}">${escapeHtml(label)}</td>`,
-      `<td style="${valStyle}">${escapeHtml(value)}</td>`,
+      `<td style="${valStyle}">${textHtml(value)}</td>`,
       '</tr>',
     ].join('');
   }
@@ -11266,7 +11428,7 @@ const CombatEncounterDirectorMod = (() => {
         buildRow(t('labels.copiesPerToken', lang), String(parsed.value)),
         buildRow(t('labels.totalCreated', lang), String(result.created)),
         buildDivider(),
-        ...result.names.map((n) => `<div style="font-size:0.85em">• ${escapeHtml(n)}</div>`),
+        ...result.names.map((n) => `<div style="font-size:0.85em">• ${textHtml(n)}</div>`),
         result.created > 0
           ? buildButtonGrid(
               [
@@ -11282,7 +11444,7 @@ const CombatEncounterDirectorMod = (() => {
               buildDivider(),
               buildRow(t('labels.duplicateFailed', lang), String(result.failedCount)),
               ...result.failedNames.map(
-                (n) => `<div style="font-size:0.85em">• ${escapeHtml(n)}</div>`
+                (n) => `<div style="font-size:0.85em">• ${textHtml(n)}</div>`
               ),
               `<div style="font-size:0.8em;margin-top:4px;opacity:0.75">${escapeHtml(t('labels.duplicateFailedHint', lang))}</div>`,
             ].join('')
@@ -11347,7 +11509,7 @@ const CombatEncounterDirectorMod = (() => {
       [
         buildRow(t('labels.renamed', lang), String(result.renamed.length)),
         buildDivider(),
-        ...result.renamed.map((n) => `<div style="font-size:0.85em">• ${escapeHtml(n)}</div>`),
+        ...result.renamed.map((n) => `<div style="font-size:0.85em">• ${textHtml(n)}</div>`),
       ].join('')
     );
   }
@@ -12153,11 +12315,13 @@ const CombatEncounterDirectorMod = (() => {
       ['Rebuild journals', `${COMMAND} journal rebuild`],
     ];
 
+    const direction = getCodeDirectionStyle(lang);
+    const codeStyle = direction && `;${direction}`;
     const rows = cmds.map(
       ([label, cmd]) =>
         `<div style="display:flex;justify-content:space-between;padding:1px 0;font-size:0.8em">` +
-        `<span>${escapeHtml(label)}</span>` +
-        `<code style="font-size:0.9em;color:${COLOR_ACCENT};background:transparent;border:none">${escapeHtml(cmd)}</code>` +
+        `<span>${textHtml(label)}</span>` +
+        `<code style="font-size:0.9em;color:${COLOR_ACCENT};background:transparent;border:none${codeStyle}">${escapeHtml(cmd)}</code>` +
         `</div>`
     );
 
