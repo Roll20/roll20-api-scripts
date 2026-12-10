@@ -1,34 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createSandbox, decode } from './roll20-stub.mjs';
+import { C, game, nextTurn } from './game.mjs';
+import { decode } from './roll20-stub.mjs';
 
-const C = '!condition-tracker';
 const HELP_HANDOUT = 'Condition Tracker — Help & Reference';
-
-/** A game with two PCs (Aria for p1, Bram for p2), two NPCs and a Turn Tracker. */
-async function game(options = {}) {
-  const g = createSandbox(options);
-  g.aria = g.character('Aria', { controlledby: 'p1' });
-  g.bram = g.character('Bram', { controlledby: 'p2' });
-  g.gob = g.character('Goblin');
-  g.orc = g.character('Orc Boss');
-  g.setTurnorder([
-    { id: g.aria.token.id, pr: 20, custom: '' },
-    { id: g.gob.token.id, pr: 15, custom: '' },
-    { id: g.bram.token.id, pr: 10, custom: '' },
-    { id: g.orc.token.id, pr: 5, custom: '' },
-  ]);
-  if (options.ready !== false) {
-    await g.ready();
-  }
-  return g;
-}
-
-/** Moves the top Turn Tracker row to the bottom, as Roll20's next turn does. */
-async function nextTurn(g) {
-  const rows = g.turnorder();
-  await g.turn([...rows.slice(1), rows[0]]);
-}
 
 test('start-up makes the five macros and the Help handout', async () => {
   const g = await game();
