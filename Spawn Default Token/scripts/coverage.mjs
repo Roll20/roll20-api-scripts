@@ -1,6 +1,6 @@
 /**
- * Measures the tests' line coverage of SpawnDefaultToken.js and writes
- * coverage/lcov.info for SonarQube.
+ * Measures the tests' line coverage of SpawnDefaultToken.js, and of the files in
+ * scripts/ that the tests run, and writes coverage/lcov.info for SonarQube.
  *
  * The tests load the Mod into a Roll20-like sandbox (a vm context), which
  * SonarQube cannot see into, so this runs them with raw V8 coverage and turns
@@ -14,17 +14,12 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { parsers } from 'prettier/plugins/acorn';
 
 const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(rootDir, 'coverage');
 const rawDir = path.join(outDir, 'v8');
-const modName = 'SpawnDefaultToken.js';
-const modPath = path.join(rootDir, modName);
-const modUrl = pathToFileURL(modPath).href;
-const code = fs.readFileSync(modPath, 'utf8');
-
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(rawDir, { recursive: true });
 
@@ -58,7 +53,7 @@ function* statements(node) {
 }
 
 // The lines that start a statement: number (from 1) and offset of the first statement
-function statementLines() {
+function statementLines(code) {
   const lines = new Map();
   for (const { start } of statements(parsers.acorn.parse(code, {}).body)) {
     const number = code.slice(0, start).split('\n').length;
@@ -69,9 +64,9 @@ function statementLines() {
   return [...lines.values()].sort((a, b) => a.number - b.number);
 }
 
-// How often each character ran in one load of the Mod: inner V8 ranges
+// How often each character ran in one load of a file: inner V8 ranges
 // overwrite the outer ones that hold them
-function charCounts(functions) {
+function charCounts(code, functions) {
   const counts = new Int32Array(code.length);
   functions
     .flatMap((f) => f.ranges)
@@ -80,29 +75,48 @@ function charCounts(functions) {
   return counts;
 }
 
-const lines = statementLines();
-for (const name of fs.readdirSync(rawDir)) {
-  const { result } = JSON.parse(fs.readFileSync(path.join(rawDir, name), 'utf8'));
-  for (const script of result.filter((s) => s.url === modUrl)) {
-    const counts = charCounts(script.functions);
-    for (const line of lines) {
-      line.count += counts[line.offset];
+// The measured files, by name. The Mod counts even if no test loads it
+const files = new Map();
+function measure(name) {
+  if (!files.has(name)) {
+    const code = fs.readFileSync(path.join(rootDir, name), 'utf8');
+    files.set(name, { code, lines: statementLines(code) });
+  }
+  return files.get(name);
+}
+measure('SpawnDefaultToken.js');
+
+for (const raw of fs.readdirSync(rawDir)) {
+  const { result } = JSON.parse(fs.readFileSync(path.join(rawDir, raw), 'utf8'));
+  for (const { url, functions } of result.filter((s) => s.url.startsWith('file:'))) {
+    const name = path.relative(rootDir, fileURLToPath(url)).replaceAll('\\', '/');
+    if (files.has(name) || name.startsWith('scripts/')) {
+      const { code, lines } = measure(name);
+      const counts = charCounts(code, functions);
+      for (const line of lines) {
+        line.count += counts[line.offset];
+      }
     }
   }
 }
 
-const missed = lines.filter((line) => line.count === 0);
-const covered = lines.length - missed.length;
-const report = [
-  `SF:${modName}`,
-  ...lines.map((line) => `DA:${line.number},${line.count}`),
-  `LF:${lines.length}`,
-  `LH:${covered}`,
-  'end_of_record',
-];
+const report = [];
+const summary = [];
+for (const [name, { lines }] of files) {
+  const missed = lines.filter((line) => line.count === 0).map((line) => line.number);
+  const covered = lines.length - missed.length;
+  report.push(
+    `SF:${name}`,
+    ...lines.map((line) => `DA:${line.number},${line.count}`),
+    `LF:${lines.length}`,
+    `LH:${covered}`,
+    'end_of_record'
+  );
+  const percent = ((100 * covered) / lines.length).toFixed(1);
+  summary.push(`${name}: ${percent}%. Lines not run: ${missed.join(', ') || 'none'}`);
+}
 fs.writeFileSync(path.join(outDir, 'lcov.info'), report.join('\n') + '\n');
 fs.rmSync(rawDir, { recursive: true, force: true });
 
-console.log(`\nLine coverage of ${modName}: ${((100 * covered) / lines.length).toFixed(1)}%`);
-console.log(`Lines not run: ${missed.map((line) => line.number).join(', ') || 'none'}`);
+console.log(`\nLine coverage (coverage/lcov.info)\n${summary.join('\n')}`);
 process.exit(run.status ?? 1);
