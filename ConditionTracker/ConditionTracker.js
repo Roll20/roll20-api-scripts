@@ -5,7 +5,7 @@
  * Name: Condition Tracker
  * Script: ConditionTracker.js
  * Version: 1.4.0
- * Built: 2026-12-09T21:05:47.978Z
+ * Built: 2026-12-10T18:06:53.675Z
  */
 const ConditionTrackerMod = (() => {
   'use strict';
@@ -256,7 +256,7 @@ const ConditionTrackerMod = (() => {
 
   const SCRIPT_NAME = 'Condition Tracker';
   const SCRIPT_VERSION = '1.4.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T21:05:47.978Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T18:06:53.675Z';
 
   // House colours shared by MidNiteShadow7's Mods (see GMEyesOnly): the same
   // dark slate card, header, border and text everywhere; only the accent and
@@ -1394,7 +1394,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Vee die gekonfigureerde statusmerker vir die gegewe toestand uit, herstel die stelselstandaard of laat dit ongesteld.',
+            'Vee die statusmerker vir die gegewe toestand uit, sodat dit geen merker op die teken plaas nie. Gebruik marker of marker-pick om dit weer te stel.',
           ],
         ],
       },
@@ -2489,7 +2489,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            "Netegeu el marcador d'estat configurat per a la condició donada, restaurant el valor predeterminat del sistema o deixant-lo sense configurar.",
+            "Esborra el marcador d'estat de la condició donada, de manera que no posi cap marcador a la fitxa. Feu servir marker o marker-pick per tornar-lo a definir.",
           ],
         ],
       },
@@ -3458,7 +3458,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            '清除給定條件的已配置狀態標記，恢復系統預設值或保留其未設定狀態。',
+            '清除指定狀態的狀態標記，使其不會在標記物上顯示標記。若要重新設定，請使用 marker 或 marker-pick。',
           ],
         ],
       },
@@ -4518,7 +4518,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Vymažte nakonfigurovanou značku stavu pro danou podmínku, obnovte výchozí nastavení systému nebo ji nechte nenastavenou.',
+            'Vymaže značku stavu pro danou podmínku, takže na token neumístí žádnou značku. Znovu ji nastavíte pomocí marker nebo marker-pick.',
           ],
         ],
       },
@@ -5578,7 +5578,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Ryd den konfigurerede statusmarkør for den givne tilstand, gendan systemets standard eller lad den være deaktiveret.',
+            'Fjern statusmarkøren for den givne tilstand, så den ikke sætter nogen markør på tokenet. Brug marker eller marker-pick for at angive den igen.',
           ],
         ],
       },
@@ -6673,7 +6673,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Wis de ingestelde statusmarkering voor de opgegeven conditie; de systeemstandaard wordt hersteld of de markering blijft leeg.',
+            'Wis de statusmarkering van de opgegeven conditie, zodat die geen markering op de token zet. Stel haar opnieuw in met marker of marker-pick.',
           ],
         ],
       },
@@ -7741,7 +7741,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Clear the configured status marker for the given condition, restoring the system default or leaving it unset.',
+            'Clear the status marker for the given condition, so it puts no marker on the token. Use marker or marker-pick to set it again.',
           ],
         ],
       },
@@ -8806,7 +8806,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Tyhjennä annetun tilan määritetty tilamerkki, palauta järjestelmän oletus tai jätä se määrittämättä.',
+            'Poista annetun tilan tilamerkki, jolloin se ei lisää merkkiä pelimerkkiin. Aseta se uudelleen komennolla marker tai marker-pick.',
           ],
         ],
       },
@@ -9901,7 +9901,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            "Effacez le marqueur d'état configuré pour la condition donnée, en restaurant les paramètres par défaut du système ou en le laissant non défini.",
+            "Efface le marqueur d'état de la condition donnée, qui ne place alors aucun marqueur sur le jeton. Utilisez marker ou marker-pick pour le définir à nouveau.",
           ],
         ],
       },
@@ -11003,7 +11003,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Löschen Sie die konfigurierte Statusmarkierung für die gegebene Bedingung, stellen Sie den Systemstandard wieder her oder lassen Sie ihn nicht gesetzt.',
+            'Löscht die Statusmarkierung der angegebenen Bedingung, sodass sie keine Markierung auf den Token setzt. Mit marker oder marker-pick legen Sie sie wieder fest.',
           ],
         ],
       },
@@ -12111,7 +12111,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Διαγράψτε τον διαμορφωμένο δείκτη κατάστασης για τη δεδομένη συνθήκη, επαναφέροντας την προεπιλογή του συστήματος ή αφήνοντάς τον ακαθόριστο.',
+            'Διαγράφει τον δείκτη κατάστασης της δεδομένης συνθήκης, ώστε να μην τοποθετεί δείκτη στο token. Χρησιμοποιήστε marker ή marker-pick για να τον ορίσετε ξανά.',
           ],
         ],
       },
@@ -13107,7 +13107,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'נקה את סמן המצב המוגדר עבור המצב הנתון, שחזר את ברירת המחדל של המערכת או השארת אותה לא מוגדרת.',
+            'מנקה את סמן המצב עבור המצב הנתון, כך שלא יוצב סמן על האסימון. השתמשו ב-marker או ב-marker-pick כדי להגדיר אותו שוב.',
           ],
         ],
       },
@@ -14192,7 +14192,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Törölje az adott állapothoz tartozó konfigurált állapotjelzőt, állítsa vissza a rendszer alapértelmezett értékét vagy hagyja beállítatlanul.',
+            'Törli az adott állapot állapotjelzőjét, így az nem tesz jelölőt a tokenre. A marker vagy a marker-pick paranccsal állítható be újra.',
           ],
         ],
       },
@@ -15305,7 +15305,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            "Cancella l'indicatore di stato configurato per una determinata condizione, ripristinando le impostazioni predefinite del sistema o lasciandolo non impostato.",
+            "Cancella l'indicatore di stato della condizione indicata, che quindi non ne mette nessuno sulla pedina. Usa marker o marker-pick per impostarlo di nuovo.",
           ],
         ],
       },
@@ -16360,7 +16360,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            '特定の条件に対して構成されたステータス マーカーをクリアし、システムのデフォルトに戻すか、未設定のままにします。',
+            '指定した状態のステータスマーカーを解除し、トークンにマーカーを付けないようにします。再設定するには marker または marker-pick を使います。',
           ],
         ],
       },
@@ -17388,7 +17388,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            '주어진 조건에 대해 구성된 상태 마커를 지우고 시스템 기본값을 복원하거나 설정되지 않은 상태로 둡니다.',
+            '지정한 상태의 상태 마커를 지워 토큰에 마커를 표시하지 않습니다. 다시 설정하려면 marker 또는 marker-pick을 사용하세요.',
           ],
         ],
       },
@@ -18467,7 +18467,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Usuń skonfigurowany znacznik statusu dla danego stanu, przywracając ustawienie domyślne systemu lub pozostawiając go nieustawionym.',
+            'Usuwa znacznik statusu danego stanu, dzięki czemu nie umieszcza on znacznika na żetonie. Aby ustawić go ponownie, użyj marker lub marker-pick.',
           ],
         ],
       },
@@ -19563,7 +19563,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Limpe o marcador de estado configurado para a condição determinada, restaurando o padrão do sistema ou deixando-o indefinido.',
+            'Limpa o marcador de estado da condição determinada, que deixa de colocar um marcador no token. Utilize marker ou marker-pick para o definir novamente.',
           ],
         ],
       },
@@ -20641,7 +20641,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Limpe o marcador de status configurado para a condição determinada, restaurando o padrão do sistema ou deixando-o indefinido.',
+            'Limpa o marcador de status da condição determinada, que deixa de colocar um marcador no token. Use marker ou marker-pick para defini-lo novamente.',
           ],
         ],
       },
@@ -21743,7 +21743,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Очистите настроенный маркер состояния для данного условия, восстановив системные настройки по умолчанию или оставив их неустановленными.',
+            'Удаляет маркер состояния для данного условия, и оно больше не ставит маркер на токен. Чтобы задать его снова, используйте marker или marker-pick.',
           ],
         ],
       },
@@ -22846,7 +22846,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Borre el marcador de estado configurado para la condición dada, restaurando el sistema predeterminado o dejándolo sin configurar.',
+            'Borra el marcador de estado de la condición dada, de modo que no ponga ningún marcador en la ficha. Usa marker o marker-pick para volver a definirlo.',
           ],
         ],
       },
@@ -23903,7 +23903,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Rensa den konfigurerade statusmarkören för det givna tillståndet, återställ systemets standardvärde eller lämna det oinställt.',
+            'Rensa statusmarkören för det givna tillståndet, så att det inte sätter någon markör på pjäsen. Använd marker eller marker-pick för att ställa in den igen.',
           ],
         ],
       },
@@ -24980,7 +24980,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Verilen koşul için yapılandırılmış durum işaretleyicisini temizleyin, sistem varsayılanını geri yükleyin veya ayarlanmadan bırakın.',
+            'Verilen koşulun durum işaretleyicisini temizler; böylece jetona işaretleyici konmaz. Yeniden ayarlamak için marker veya marker-pick kullanın.',
           ],
         ],
       },
@@ -26045,7 +26045,7 @@ const ConditionTrackerMod = (() => {
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Очистіть налаштований маркер статусу для даної умови, відновивши системне значення за замовчуванням або залишивши його невстановленим.',
+            'Видаляє маркер статусу для даної умови, тож вона не ставить маркер на токен. Щоб задати його знову, використайте marker або marker-pick.',
           ],
         ],
       },
@@ -30664,7 +30664,7 @@ const ConditionTrackerMod = (() => {
       if (key && changed(key)) {
         nextConfig.markers[condition] = parseMarkerOption(
           options[key],
-          nextConfig.markers[condition] || profile.DEFAULT_MARKERS[condition]
+          nextConfig.markers[condition]
         );
       }
     }
@@ -38421,7 +38421,7 @@ const ConditionTrackerMod = (() => {
   }
 
   /**
-   * Clears the marker mapping for a condition.
+   * Clears the marker mapping for a condition, so it puts no marker on a token.
    *
    * @param {string} playerId GM player id.
    * @param {string} condition Raw condition name from the command.
@@ -38438,7 +38438,8 @@ const ConditionTrackerMod = (() => {
     applyConfigUpdate(
       playerId,
       (config) => {
-        delete config.markers[canonical];
+        // Empty rather than deleted: a missing marker is filled with the default
+        config.markers[canonical] = '';
       },
       t('ui.msg.markerCleared', locale, { condition: canonical })
     );
@@ -39830,6 +39831,9 @@ const ConditionTrackerMod = (() => {
   function handleTurnOrderChange() {
     try {
       const trackerState = ensureState();
+      // Before the signature check: deleting a row the Mod has just added puts
+      // the Turn Tracker back to the signature already seen.
+      reconcileActiveConditionsWithTurnOrder();
       const currentSignature = getTurnSignature();
       if (currentSignature === trackerState.runtime.previousTurnSignature) {
         return;
@@ -39840,7 +39844,6 @@ const ConditionTrackerMod = (() => {
       const previousMisplacedIds = trackerState.runtime.previousMisplacedConditionIds || [];
       const currentFirstTurnId = getCurrentTurnTokenId();
       const currentTokenIds = getTokenRowIds();
-      reconcileActiveConditionsWithTurnOrder();
       const currentMisplacedIds = findMisplacedConditionIds();
       updateTurnRuntime(currentFirstTurnId, currentSignature, currentTokenIds, currentMisplacedIds);
 
