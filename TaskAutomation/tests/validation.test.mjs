@@ -305,3 +305,92 @@ test('names become IDs and sizes count UTF-8 bytes', () => {
   assert.equal(slugify('!!!'), '');
   assert.equal(byteLength('aé€😀'), 1 + 2 + 3 + 4);
 });
+
+test('a hand-written task says where each part is wrong', () => {
+  for (const [extra, expected] of [
+    [{ id: 'a b' }, 'id badId'],
+    [{ name: '' }, 'name badName'],
+    [{ description: 5 }, 'description notString'],
+    [{ revision: 0 }, 'revision outOfRange'],
+    [{ enabled: 'yes' }, 'enabled notBoolean'],
+    [{ parameters: [] }, 'parameters notObject'],
+    [{ parameters: { 'a b': { type: 'string' } } }, 'parameters.a b badId'],
+    [{ bindings: [] }, 'bindings notObject'],
+    [{ access: 'me' }, 'access notObject'],
+    [{ access: { ...SERVICE, mode: 'all' } }, 'access.mode badEnum'],
+    [{ access: { mode: 'gmOnly', authority: 'king' } }, 'access.authority badEnum'],
+    [
+      { access: { mode: 'players', authority: 'initiator', players: 'all' } },
+      'access.players notIdList',
+    ],
+    [{ policy: [] }, 'policy notObject'],
+    [{ policy: { concurrency: 'maybe' } }, 'policy.concurrency badEnum'],
+    [{ policy: { onError: 'cry' } }, 'policy.onError badEnum'],
+    [{ policy: { restart: 'never' } }, 'policy.restart badEnum'],
+    [{ policy: { overdue: 'skip' } }, 'policy.overdue notObject'],
+    [{ policy: { overdue: { mode: 'panic' } } }, 'policy.overdue.mode badEnum'],
+    [
+      { policy: { overdue: { mode: 'catchUpBounded', catchUp: 3 } } },
+      'policy.overdue.catchUp notObject',
+    ],
+    [{ steps: {} }, 'steps noSteps'],
+    [{ steps: ['say'] }, 'steps notObject'],
+    [{ steps: [{ ...STEP, id: 'a b' }] }, 'step:a b badId'],
+    [{ steps: [STEP, STEP] }, 'step:s duplicateId'],
+    [{ steps: [{ ...STEP, volume: 11 }] }, 'step:s.volume unknownField'],
+    [{ steps: [{ id: 's', type: 'chat.send' }] }, 'step:s missingField'],
+  ]) {
+    assert.ok(problems(extra).includes(expected), `${expected}: ${problems(extra)}`);
+  }
+  const many = Array.from({ length: 501 }, (_, i) => ({ ...STEP, id: `s${i}` }));
+  assert.deepEqual(problems({ steps: many }), ['steps tooManySteps']);
+});
+
+test('a hand-written trigger says what is wrong with it', () => {
+  const of = (trigger) => problems({ triggers: [{ id: 't', ...trigger }] });
+  const daily = { type: 'daily', time: '19:00', offset: '+00:00' };
+  const event = { type: 'event', event: 'token.change' };
+  for (const [trigger, code] of [
+    [{ ...daily, time: '25:00' }, 'badClock'],
+    [{ ...daily, offset: 'BST' }, 'badOffset'],
+    [{ ...daily, type: 'weekly', days: ['someday'] }, 'badDays'],
+    [{ ...daily, start: 'tomorrow' }, 'badInstant'],
+    [{ type: 'event', event: 'token.sneeze' }, 'badEnum'],
+    [{ type: 'signal', name: 'a b' }, 'badId'],
+    [{ ...event, debounceMs: -1 }, 'outOfRange'],
+    [{ ...event, burst: 'lots' }, 'badBurst'],
+    [{ ...event, filter: [] }, 'notObject'],
+    [{ ...event, filter: { properties: ['shoe size'] } }, 'badProperty'],
+  ]) {
+    assert.ok(
+      of(trigger).some((problem) => problem.endsWith(` ${code}`)),
+      `${JSON.stringify(trigger)}: ${of(trigger)}`
+    );
+  }
+  const manual = { id: 't', type: 'manual' };
+  assert.deepEqual(problems({ triggers: ['now'] }).length, 1);
+  assert.ok(problems({ triggers: [manual, manual] }).some((p) => p.endsWith('duplicateId')));
+  assert.ok(problems({ triggers: [{ ...manual, id: 'a b' }] }).some((p) => p.endsWith('badId')));
+});
+
+test('a hand-written loop, branch or wait says what is wrong with it', () => {
+  const has = (step, code, extra) => {
+    const found = stepProblems(step, extra);
+    assert.ok(
+      found.some((problem) => problem.endsWith(` ${code}`)),
+      `${JSON.stringify(step)}: ${found}`
+    );
+  };
+  const loop = { type: 'loop', steps: [STEP] };
+  has({ ...loop, mode: 'count' }, 'missingField');
+  has({ ...loop, mode: 'until', maxIterations: 5 }, 'missingField');
+  has({ ...loop, mode: 'until', condition: true, maxIterations: 9999 }, 'outOfRange');
+  has({ ...loop, mode: 'count', count: 9999 }, 'outOfRange');
+  const branch = { id: 'b', steps: [STEP] };
+  has({ type: 'parallel', join: 'all', branches: ['left', branch] }, 'notObject');
+  has({ type: 'parallel', join: 'all', branches: [{ ...branch, id: 'a b' }, branch] }, 'badId');
+  const wait = { type: 'awaitEvent', event: 'token.change', timeoutMs: 1000 };
+  has({ ...wait, event: 'token.sneeze' }, 'badEnum');
+  has({ ...wait, timeoutMs: 1 }, 'outOfRange');
+  has({ ...wait, filter: { binding: 'nobody' } }, 'unknownBinding', BOUND);
+});
