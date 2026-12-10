@@ -753,6 +753,17 @@ test('buildButtonRows keeps every button at the same width and right edge, and w
   assert.equal((rows.match(/width:120px"><table/g) || []).length, 2);
   assert.equal(new Set(rows.match(/height:[\d.]+em/g)).size, 1);
   assert.doesNotMatch(rows, /…|text-overflow/);
+  assert.doesNotMatch(rows, /text-align:right/);
+  const valued = buildButtonRows(
+    [{ label: 'Ada', value: '<b>5</b>', buttons: [button('Heal', '!h')] }, { label: 'Bob' }],
+    { valuePx: 40 }
+  );
+  assert.match(valued, /<td style="width:40px;text-align:right;[^"]*"><b>5<\/b><\/td>/);
+  assert.equal(
+    (valued.match(/<td style="width:40px;/g) || []).length,
+    2,
+    'a column, even if empty'
+  );
   assert.equal(buttonLines([button('On', '!x')], 120), 1);
   assert.ok(buttonLines([button('GM and controlling players', '!x')], 120) >= 2);
 });
