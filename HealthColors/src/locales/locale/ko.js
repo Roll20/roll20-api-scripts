@@ -156,6 +156,7 @@ export default {
     setUnknown: '알 수 없는 설정 "{setting}"입니다.',
     setDone: '{setting}이(가) 이제 {value}입니다.',
     languageSet: 'HealthColors가 이제 {language}(으)로 표시됩니다.',
+    languageUnknown: '알 수 없는 언어 "{language}"입니다. 다음 코드 중 하나를 사용하세요: {codes}.',
   },
   refresh: {
     start: '토큰 {count}개를 새로 고치는 중…',

@@ -35,6 +35,7 @@ HealthColors gets the house look shared by MidNiteShadow7's Mods, speaks 24 lang
 - **A death-sound list with spaces after the commas works.** `Thud, Bang` looked for a track called " Bang".
 - **`HealthColors.update(token)` without a previous snapshot no longer throws.**
 - **Chat input echoed back to the GM is escaped**, so a value such as `@{selected|hp}` in `!aura bar`, a death-save field list, a marker tag or the `attrs` filter is shown instead of being run.
+- **A language HealthColors does not have is refused.** `!aura set language klingon` kept the language but replied as if it had been set; it now says the language is unknown and lists the codes to choose from. Names built into JavaScript, such as `constructor`, are refused too; they were taken as languages.
 - **An unknown `!aura` option says so** instead of announcing a token update, changing nothing and showing the menu.
 
 ## [2.5.0] - 2026-11-04

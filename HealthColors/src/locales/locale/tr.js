@@ -157,6 +157,7 @@ export default {
     setUnknown: 'Bilinmeyen ayar "{setting}".',
     setDone: '{setting} artık {value}.',
     languageSet: 'HealthColors artık şu dili konuşuyor: {language}.',
+    languageUnknown: 'Bilinmeyen dil "{language}". Şu kodlardan birini kullanın: {codes}.',
   },
   refresh: {
     start: '{count} token yenileniyor…',

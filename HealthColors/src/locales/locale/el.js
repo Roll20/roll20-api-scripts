@@ -158,6 +158,7 @@ export default {
     setUnknown: 'Άγνωστη ρύθμιση "{setting}".',
     setDone: 'Το {setting} είναι τώρα {value}.',
     languageSet: 'Το HealthColors μιλά τώρα {language}.',
+    languageUnknown: 'Άγνωστη γλώσσα "{language}". Χρησιμοποιήστε έναν από αυτούς τους κωδικούς: {codes}.',
   },
   refresh: {
     start: 'Ανανέωση {count} πιονιών…',

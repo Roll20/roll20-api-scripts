@@ -157,6 +157,7 @@ export default {
     setUnknown: 'Onbekende instelling “{setting}”.',
     setDone: '{setting} is nu {value}.',
     languageSet: 'HealthColors spreekt nu {language}.',
+    languageUnknown: 'Onbekende taal “{language}”. Gebruik een van deze codes: {codes}.',
   },
   refresh: {
     start: '{count} tokens vernieuwen…',

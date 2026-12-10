@@ -157,6 +157,7 @@ export default {
     setUnknown: 'Neznámé nastavení „{setting}“.',
     setDone: '{setting} je teď {value}.',
     languageSet: 'HealthColors teď mluví jazykem: {language}.',
+    languageUnknown: 'Neznámý jazyk „{language}“. Použij jeden z těchto kódů: {codes}.',
   },
   refresh: {
     start: 'Obnovuji žetony ({count})…',

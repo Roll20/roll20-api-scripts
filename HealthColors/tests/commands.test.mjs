@@ -106,6 +106,52 @@ test('the language is matched by code or alias, whatever its case', async () => 
   g.stop();
 });
 
+test('an unknown language is refused and the language kept', async () => {
+  const g = await game();
+  await g.command('!aura set language fr');
+  const before = g.chat.length;
+  await g.command('!aura set language klingon');
+  assert.equal(g.hcState().language, 'fr');
+  const out = g.chatSince(before);
+  assert.match(out, /Langue inconnue.*klingon/, 'the refusal names what was typed');
+  assert.match(out, /en-US, /, 'and lists the languages there are');
+  assert.doesNotMatch(out, /HealthColors parle maintenant/);
+  assert.equal(g.chat.length - before, 1, 'the menu is not shown again');
+  g.stop();
+});
+
+test('an unknown language is escaped in the refusal', async () => {
+  const g = await game();
+  const before = g.chat.length;
+  await g.command('!aura set language @{selected|hp}');
+  assert.match(g.chatSince(before), /Unknown language/);
+  assert.doesNotMatch(g.chatSince(before), /@\{selected/);
+  g.stop();
+});
+
+test("JavaScript's built-in names are not languages", async () => {
+  const g = await game();
+  for (const name of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) {
+    const before = g.chat.length;
+    await g.command(`!aura set language ${name}`);
+    assert.equal(g.hcState().language, 'en-US', name);
+    assert.ok(
+      g.chatSince(before).includes(`Unknown language "${name}"`) ||
+        g.chatSince(before).includes(`Unknown language &quot;${name}&quot;`),
+      name,
+    );
+  }
+  g.stop();
+});
+
+test('a One-Click language that does not exist is ignored', async () => {
+  for (const language of ['klingon', 'constructor', '__proto__']) {
+    const globalconfig = { 'aura/tinthealthcolors': { lastsaved: 100, language } };
+    const g = await game({ globals: { globalconfig } });
+    assert.equal(g.hcState().language, 'en-US', language);
+    g.stop();
+  }
+});
 test('the Help handout lists every language with its own name and flag', async () => {
   const g = await game();
   const notes = g.handouts()[0].get('notes');

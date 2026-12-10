@@ -156,6 +156,7 @@ export default {
     setUnknown: '不明な設定「{setting}」です。',
     setDone: '{setting} は {value} になりました。',
     languageSet: 'HealthColors は {language} で表示します。',
+    languageUnknown: '不明な言語「{language}」です。次のコードのいずれかを使ってください: {codes}。',
   },
   refresh: {
     start: '{count} 個のトークンを更新中…',

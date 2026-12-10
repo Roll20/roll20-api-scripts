@@ -155,6 +155,7 @@ export default {
     setUnknown: 'הגדרה לא ידועה "{setting}".',
     setDone: '{setting} כעת {value}.',
     languageSet: 'HealthColors מדבר עכשיו {language}.',
+    languageUnknown: 'שפה לא ידועה "{language}". יש להשתמש באחד מהקודים האלה: {codes}.',
   },
   refresh: {
     start: 'מרענן {count} אסימונים…',

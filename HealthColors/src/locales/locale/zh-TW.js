@@ -155,6 +155,7 @@ export default {
     setUnknown: '未知設定「{setting}」。',
     setDone: '{setting} 現在是 {value}。',
     languageSet: 'HealthColors 現在使用 {language}。',
+    languageUnknown: '未知語言「{language}」。請使用下列代碼之一：{codes}。',
   },
   refresh: {
     start: '正在重新整理 {count} 個棋子…',

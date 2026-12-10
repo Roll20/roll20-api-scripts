@@ -157,6 +157,7 @@ export default {
     setUnknown: 'Réglage inconnu « {setting} ».',
     setDone: '{setting} vaut maintenant {value}.',
     languageSet: 'HealthColors parle maintenant {language}.',
+    languageUnknown: 'Langue inconnue « {language} ». Utilisez l’un de ces codes : {codes}.',
   },
   refresh: {
     start: 'Actualisation de {count} jetons…',

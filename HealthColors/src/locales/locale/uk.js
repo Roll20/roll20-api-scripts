@@ -157,6 +157,7 @@ export default {
     setUnknown: 'Невідоме налаштування «{setting}».',
     setDone: '{setting} тепер {value}.',
     languageSet: 'Мова HealthColors: {language}.',
+    languageUnknown: 'Невідома мова «{language}». Використовуйте один із цих кодів: {codes}.',
   },
   refresh: {
     start: 'Оновлюю токени: {count}…',

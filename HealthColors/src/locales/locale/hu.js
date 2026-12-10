@@ -157,6 +157,7 @@ export default {
     setUnknown: 'Ismeretlen beállítás: "{setting}".',
     setDone: '{setting} mostantól: {value}.',
     languageSet: 'A HealthColors nyelve mostantól: {language}.',
+    languageUnknown: 'Ismeretlen nyelv: "{language}". Használd az alábbi kódok egyikét: {codes}.',
   },
   refresh: {
     start: '{count} token frissítése…',

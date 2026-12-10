@@ -158,6 +158,7 @@ export default {
     setUnknown: 'Unbekannte Einstellung "{setting}".',
     setDone: '{setting} ist jetzt {value}.',
     languageSet: 'HealthColors spricht jetzt {language}.',
+    languageUnknown: 'Unbekannte Sprache "{language}". Verwende einen dieser Codes: {codes}.',
   },
   refresh: {
     start: '{count} Tokens werden aktualisiert…',

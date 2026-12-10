@@ -156,6 +156,7 @@ export default {
     setUnknown: 'Tuntematon asetus "{setting}".',
     setDone: '{setting} on nyt {value}.',
     languageSet: 'HealthColorsin kieli on nyt {language}.',
+    languageUnknown: 'Tuntematon kieli "{language}". Käytä jotakin näistä koodeista: {codes}.',
   },
   refresh: {
     start: 'Päivitetään {count} pelimerkkiä…',

@@ -10,7 +10,7 @@ import {
   whisperFxList,
 } from './fx.js';
 import { handoutLink, installHandout } from './handout.js';
-import { LOCALE_LABELS } from './i18n.js';
+import { LOCALE_LABELS, normalizeLocale, SUPPORTED_LOCALES } from './i18n.js';
 import { checkInstall, runResetAllFlow } from './install.js';
 import { showMenu, showSettingsInGameChat } from './menu.js';
 import {
@@ -253,6 +253,10 @@ export function setFromChat(parts, s) {
   }
   if (!key) {
     gmWarning(rich('commands.setUnknown', { setting: parts[2] }));
+    return false;
+  }
+  if (key === 'language' && !normalizeLocale(raw)) {
+    gmWarning(rich('commands.languageUnknown', { language: raw, codes: SUPPORTED_LOCALES.join(', ') }));
     return false;
   }
   s[key] = ONE_CLICK_NORMALIZERS[key](raw, s[key]);

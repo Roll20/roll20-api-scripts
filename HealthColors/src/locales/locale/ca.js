@@ -158,6 +158,7 @@ export default {
     setUnknown: 'Opció desconeguda «{setting}».',
     setDone: '{setting} ara és {value}.',
     languageSet: 'HealthColors ara parla {language}.',
+    languageUnknown: 'Idioma desconegut «{language}». Fes servir un d’aquests codis: {codes}.',
   },
   refresh: {
     start: 'Actualitzant {count} fitxes…',

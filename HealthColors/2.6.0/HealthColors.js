@@ -5,7 +5,7 @@
  * Name: HealthColors (One-Click: Aura/Tint HealthColors)
  * Script: HealthColors.js
  * Version: 2.6.0
- * Built: 2026-12-10T16:57:32.235Z
+ * Built: 2026-12-10T21:44:12.930Z
  */
 const HealthColorsMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HealthColorsMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'HealthColors';
   const VERSION = '2.6.0';
-  const UPDATED = '2026-12-10T16:57:32.235Z';
+  const UPDATED = '2026-12-10T21:44:12.930Z';
 
   /** State shape version: a different value wipes state.HealthColors on load. */
   const SCHEMA_VERSION = '1.1.0';
@@ -1397,6 +1397,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Onbekende instelling “{setting}”.',
       setDone: '{setting} is nou {value}.',
       languageSet: 'HealthColors praat nou {language}.',
+      languageUnknown: 'Onbekende taal “{language}”. Gebruik een van hierdie kodes: {codes}.',
     },
     refresh: {
       start: 'Verfris {count} tokens…',
@@ -1915,6 +1916,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Opció desconeguda «{setting}».',
       setDone: '{setting} ara és {value}.',
       languageSet: 'HealthColors ara parla {language}.',
+      languageUnknown: 'Idioma desconegut «{language}». Fes servir un d’aquests codis: {codes}.',
     },
     refresh: {
       start: 'Actualitzant {count} fitxes…',
@@ -2435,6 +2437,7 @@ const HealthColorsMod = (() => {
       setUnknown: '未知設定「{setting}」。',
       setDone: '{setting} 現在是 {value}。',
       languageSet: 'HealthColors 現在使用 {language}。',
+      languageUnknown: '未知語言「{language}」。請使用下列代碼之一：{codes}。',
     },
     refresh: {
       start: '正在重新整理 {count} 個棋子…',
@@ -2946,6 +2949,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Neznámé nastavení „{setting}“.',
       setDone: '{setting} je teď {value}.',
       languageSet: 'HealthColors teď mluví jazykem: {language}.',
+      languageUnknown: 'Neznámý jazyk „{language}“. Použij jeden z těchto kódů: {codes}.',
     },
     refresh: {
       start: 'Obnovuji žetony ({count})…',
@@ -3465,6 +3469,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Ukendt indstilling “{setting}”.',
       setDone: '{setting} er nu {value}.',
       languageSet: 'HealthColors taler nu {language}.',
+      languageUnknown: 'Ukendt sprog “{language}”. Brug en af disse koder: {codes}.',
     },
     refresh: {
       start: 'Opdaterer {count} tokens…',
@@ -3981,6 +3986,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Onbekende instelling “{setting}”.',
       setDone: '{setting} is nu {value}.',
       languageSet: 'HealthColors spreekt nu {language}.',
+      languageUnknown: 'Onbekende taal “{language}”. Gebruik een van deze codes: {codes}.',
     },
     refresh: {
       start: '{count} tokens vernieuwen…',
@@ -4499,6 +4505,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Unknown setting "{setting}".',
       setDone: '{setting} is now {value}.',
       languageSet: 'HealthColors now speaks {language}.',
+      languageUnknown: 'Unknown language "{language}". Use one of these codes: {codes}.',
     },
     refresh: {
       start: 'Refreshing {count} tokens…',
@@ -5014,6 +5021,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Tuntematon asetus "{setting}".',
       setDone: '{setting} on nyt {value}.',
       languageSet: 'HealthColorsin kieli on nyt {language}.',
+      languageUnknown: 'Tuntematon kieli "{language}". Käytä jotakin näistä koodeista: {codes}.',
     },
     refresh: {
       start: 'Päivitetään {count} pelimerkkiä…',
@@ -5534,6 +5542,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Réglage inconnu « {setting} ».',
       setDone: '{setting} vaut maintenant {value}.',
       languageSet: 'HealthColors parle maintenant {language}.',
+      languageUnknown: 'Langue inconnue « {language} ». Utilisez l’un de ces codes : {codes}.',
     },
     refresh: {
       start: 'Actualisation de {count} jetons…',
@@ -6058,6 +6067,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Unbekannte Einstellung "{setting}".',
       setDone: '{setting} ist jetzt {value}.',
       languageSet: 'HealthColors spricht jetzt {language}.',
+      languageUnknown: 'Unbekannte Sprache "{language}". Verwende einen dieser Codes: {codes}.',
     },
     refresh: {
       start: '{count} Tokens werden aktualisiert…',
@@ -6581,6 +6591,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Άγνωστη ρύθμιση "{setting}".',
       setDone: 'Το {setting} είναι τώρα {value}.',
       languageSet: 'Το HealthColors μιλά τώρα {language}.',
+      languageUnknown: 'Άγνωστη γλώσσα "{language}". Χρησιμοποιήστε έναν από αυτούς τους κωδικούς: {codes}.',
     },
     refresh: {
       start: 'Ανανέωση {count} πιονιών…',
@@ -7105,6 +7116,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'הגדרה לא ידועה "{setting}".',
       setDone: '{setting} כעת {value}.',
       languageSet: 'HealthColors מדבר עכשיו {language}.',
+      languageUnknown: 'שפה לא ידועה "{language}". יש להשתמש באחד מהקודים האלה: {codes}.',
     },
     refresh: {
       start: 'מרענן {count} אסימונים…',
@@ -7621,6 +7633,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Ismeretlen beállítás: "{setting}".',
       setDone: '{setting} mostantól: {value}.',
       languageSet: 'A HealthColors nyelve mostantól: {language}.',
+      languageUnknown: 'Ismeretlen nyelv: "{language}". Használd az alábbi kódok egyikét: {codes}.',
     },
     refresh: {
       start: '{count} token frissítése…',
@@ -8144,6 +8157,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Impostazione sconosciuta "{setting}".',
       setDone: '{setting} ora è {value}.',
       languageSet: 'HealthColors ora parla {language}.',
+      languageUnknown: 'Lingua sconosciuta "{language}". Usa uno di questi codici: {codes}.',
     },
     refresh: {
       start: 'Aggiornamento di {count} token…',
@@ -8666,6 +8680,7 @@ const HealthColorsMod = (() => {
       setUnknown: '不明な設定「{setting}」です。',
       setDone: '{setting} は {value} になりました。',
       languageSet: 'HealthColors は {language} で表示します。',
+      languageUnknown: '不明な言語「{language}」です。次のコードのいずれかを使ってください: {codes}。',
     },
     refresh: {
       start: '{count} 個のトークンを更新中…',
@@ -9183,6 +9198,7 @@ const HealthColorsMod = (() => {
       setUnknown: '알 수 없는 설정 "{setting}"입니다.',
       setDone: '{setting}이(가) 이제 {value}입니다.',
       languageSet: 'HealthColors가 이제 {language}(으)로 표시됩니다.',
+      languageUnknown: '알 수 없는 언어 "{language}"입니다. 다음 코드 중 하나를 사용하세요: {codes}.',
     },
     refresh: {
       start: '토큰 {count}개를 새로 고치는 중…',
@@ -9699,6 +9715,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Nieznane ustawienie „{setting}”.',
       setDone: '{setting} ma teraz wartość {value}.',
       languageSet: 'HealthColors mówi teraz w języku: {language}.',
+      languageUnknown: 'Nieznany język „{language}”. Użyj jednego z tych kodów: {codes}.',
     },
     refresh: {
       start: 'Odświeżanie żetonów: {count}…',
@@ -10219,6 +10236,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Definição desconhecida "{setting}".',
       setDone: '{setting} é agora {value}.',
       languageSet: 'O HealthColors fala agora {language}.',
+      languageUnknown: 'Idioma desconhecido "{language}". Use um destes códigos: {codes}.',
     },
     refresh: {
       start: 'A atualizar {count} tokens…',
@@ -10742,6 +10760,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Configuração desconhecida "{setting}".',
       setDone: '{setting} agora é {value}.',
       languageSet: 'O HealthColors agora fala {language}.',
+      languageUnknown: 'Idioma desconhecido "{language}". Use um destes códigos: {codes}.',
     },
     refresh: {
       start: 'Atualizando {count} tokens…',
@@ -11262,6 +11281,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Неизвестная настройка «{setting}».',
       setDone: '{setting} теперь {value}.',
       languageSet: 'Язык HealthColors: {language}.',
+      languageUnknown: 'Неизвестный язык «{language}». Используйте один из этих кодов: {codes}.',
     },
     refresh: {
       start: 'Обновляю токены: {count}…',
@@ -11784,6 +11804,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Ajuste desconocido "{setting}".',
       setDone: '{setting} ahora es {value}.',
       languageSet: 'HealthColors ahora habla {language}.',
+      languageUnknown: 'Idioma desconocido "{language}". Usa uno de estos códigos: {codes}.',
     },
     refresh: {
       start: 'Actualizando {count} fichas…',
@@ -12309,6 +12330,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Okänd inställning "{setting}".',
       setDone: '{setting} är nu {value}.',
       languageSet: 'HealthColors talar nu {language}.',
+      languageUnknown: 'Okänt språk "{language}". Använd en av dessa koder: {codes}.',
     },
     refresh: {
       start: 'Uppdaterar {count} tokens…',
@@ -12827,6 +12849,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Bilinmeyen ayar "{setting}".',
       setDone: '{setting} artık {value}.',
       languageSet: 'HealthColors artık şu dili konuşuyor: {language}.',
+      languageUnknown: 'Bilinmeyen dil "{language}". Şu kodlardan birini kullanın: {codes}.',
     },
     refresh: {
       start: '{count} token yenileniyor…',
@@ -13349,6 +13372,7 @@ const HealthColorsMod = (() => {
       setUnknown: 'Невідоме налаштування «{setting}».',
       setDone: '{setting} тепер {value}.',
       languageSet: 'Мова HealthColors: {language}.',
+      languageUnknown: 'Невідома мова «{language}». Використовуйте один із цих кодів: {codes}.',
     },
     refresh: {
       start: 'Оновлюю токени: {count}…',
@@ -13824,7 +13848,7 @@ const HealthColorsMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -17949,6 +17973,10 @@ const HealthColorsMod = (() => {
     }
     if (!key) {
       gmWarning(rich('commands.setUnknown', { setting: parts[2] }));
+      return false;
+    }
+    if (key === 'language' && !normalizeLocale(raw)) {
+      gmWarning(rich('commands.languageUnknown', { language: raw, codes: SUPPORTED_LOCALES.join(', ') }));
       return false;
     }
     s[key] = ONE_CLICK_NORMALIZERS[key](raw, s[key]);
