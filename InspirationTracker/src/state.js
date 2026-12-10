@@ -593,6 +593,16 @@ export function takeUndo(id) {
   return index < 0 ? null : s.undo.splice(index, 1)[0];
 }
 
+/**
+ * Puts back an undo entry that could not be used yet.
+ *
+ * @param {object} entry Undo entry.
+ * @returns {void}
+ */
+export function restoreUndo(entry) {
+  getState().undo.push(entry);
+}
+
 // ---------------------------------------------------------------------------
 // Offers to pass Heroic Inspiration on (2024 rules)
 // ---------------------------------------------------------------------------

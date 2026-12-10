@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createSandbox } from './roll20-stub.mjs';
+import { createSandbox, settle } from './roll20-stub.mjs';
 
 /**
  * A game with a 2024 PC for each player, a 2014 PC and an NPC.
@@ -73,6 +73,36 @@ test('a sheet that refuses an Undo reports an error', async () => {
   await api.command(`!inspiration undo ${id}`);
   assert.match(api.lastChat(), /Could not change the sheet of Kildrak/);
   assert.equal(api.inspired(kildrak), false);
+  // The same Undo button works once the sheet accepts changes again.
+  api.failWrites.clear();
+  await api.command(`!inspiration undo ${id}`);
+  assert.equal(api.inspired(kildrak), true);
+  await api.command(`!inspiration undo ${id}`);
+  assert.match(api.lastChat(), /already been undone/);
+});
+
+test('an Undo clicked while the character is being changed can be used again', async () => {
+  const { api, kildrak } = await game();
+  await api.command(`!inspiration give --ids ${kildrak.id}`);
+  await api.command(`!inspiration spend --ids ${kildrak.id}`);
+  const id = api.allChat().match(/!inspiration undo (\w+)/)[1];
+  // Remove waits for a slow sheet, so it is still running when Undo is clicked.
+  const { getSheetItem } = api.sandbox;
+  let answer;
+  const slow = new Promise((resolve) => {
+    answer = resolve;
+  });
+  api.sandbox.getSheetItem = async (...args) => {
+    await slow;
+    return getSheetItem(...args);
+  };
+  await api.command(`!inspiration remove --ids ${kildrak.id}`);
+  await api.command(`!inspiration undo ${id}`);
+  answer();
+  await settle();
+  assert.equal(api.inspired(kildrak), false);
+  await api.command(`!inspiration undo ${id}`);
+  assert.equal(api.inspired(kildrak), true);
 });
 
 test('Undo does nothing for someone who has it again, nor for a deleted character', async () => {
@@ -158,6 +188,12 @@ test('passing it to someone whose sheet refuses the change reports an error', as
   await api.command(`!inspiration pass ${id} ${sera.id}`, [], 'p1');
   assert.match(api.lastChat(), /Could not change the sheet of Seraphina/);
   assert.equal(api.inspired(sera), false);
+  // The same choice works once the sheet accepts changes again, and only once.
+  api.failWrites.clear();
+  await api.command(`!inspiration pass ${id} ${sera.id}`, [], 'p1');
+  assert.equal(api.inspired(sera), true);
+  await api.command(`!inspiration pass ${id} none`, [], 'p1');
+  assert.match(api.lastChat(), /already been made/);
 });
 
 test('when every other party member has it, the offer says nobody is left', async () => {

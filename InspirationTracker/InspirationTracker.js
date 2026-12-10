@@ -5,7 +5,7 @@
  * Name: InspirationTracker
  * Script: InspirationTracker.js
  * Version: 1.1.0
- * Built: 2026-12-09T20:55:32.625Z
+ * Built: 2026-12-10T20:15:44.942Z
  */
 const InspirationTrackerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const InspirationTrackerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'InspirationTracker';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T20:55:32.625Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T20:15:44.942Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -11812,6 +11812,16 @@ const InspirationTrackerMod = (() => {
     return index < 0 ? null : s.undo.splice(index, 1)[0];
   }
 
+  /**
+   * Puts back an undo entry that could not be used yet.
+   *
+   * @param {object} entry Undo entry.
+   * @returns {void}
+   */
+  function restoreUndo(entry) {
+    getState().undo.push(entry);
+  }
+
   // ---------------------------------------------------------------------------
   // Offers to pass Heroic Inspiration on (2024 rules)
   // ---------------------------------------------------------------------------
@@ -12638,7 +12648,14 @@ const InspirationTrackerMod = (() => {
     }
     if (entry.poolId) {
       const pool = getPools().find((p) => p.id === entry.poolId);
-      return pool ? undoPoolSpend(character, pool, entry.amount) : { status: 'unknown' };
+      if (!pool) {
+        return { status: 'unknown' };
+      }
+      const undone = await undoPoolSpend(character, pool, entry.amount);
+      if (undone.status === 'busy') {
+        restoreUndo(entry);
+      }
+      return undone;
     }
     const result = await exclusive(character.id, async () => {
       const { inspired } = await readInspiration(character.id);
@@ -12652,6 +12669,9 @@ const InspirationTrackerMod = (() => {
       syncTokens(character.id, true);
       return { status: 'restored' };
     });
+    if (result.status === 'failed' || result.status === 'busy') {
+      restoreUndo(entry);
+    }
     if (result.status === 'restored') {
       const lang = getConfig().language;
       const term = termFor(character.id, lang);
@@ -12942,7 +12962,8 @@ const InspirationTrackerMod = (() => {
       const written = await store(target.id, true);
       return written.ok ? { status: 'passed' } : { status: 'failed', error: written.error };
     });
-    if (result.status === 'already' || result.status === 'busy') {
+    // Anything but a success leaves the offer open, so it can be tried again.
+    if (result.status !== 'passed') {
       putBack();
     }
     if (result.status === 'passed') {

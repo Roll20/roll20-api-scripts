@@ -22,6 +22,7 @@ import {
   getPools,
   pushUndo,
   restoreOffer,
+  restoreUndo,
   setKnown,
   forgetKnown,
   setPoints,
@@ -412,7 +413,14 @@ export async function undoSpend(undoId) {
   }
   if (entry.poolId) {
     const pool = getPools().find((p) => p.id === entry.poolId);
-    return pool ? undoPoolSpend(character, pool, entry.amount) : { status: 'unknown' };
+    if (!pool) {
+      return { status: 'unknown' };
+    }
+    const undone = await undoPoolSpend(character, pool, entry.amount);
+    if (undone.status === 'busy') {
+      restoreUndo(entry);
+    }
+    return undone;
   }
   const result = await exclusive(character.id, async () => {
     const { inspired } = await readInspiration(character.id);
@@ -426,6 +434,9 @@ export async function undoSpend(undoId) {
     syncTokens(character.id, true);
     return { status: 'restored' };
   });
+  if (result.status === 'failed' || result.status === 'busy') {
+    restoreUndo(entry);
+  }
   if (result.status === 'restored') {
     const lang = getConfig().language;
     const term = termFor(character.id, lang);
@@ -709,7 +720,8 @@ export async function passOn(offerId, targetId, actorId) {
     const written = await store(target.id, true);
     return written.ok ? { status: 'passed' } : { status: 'failed', error: written.error };
   });
-  if (result.status === 'already' || result.status === 'busy') {
+  // Anything but a success leaves the offer open, so it can be tried again.
+  if (result.status !== 'passed') {
     putBack();
   }
   if (result.status === 'passed') {

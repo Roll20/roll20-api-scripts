@@ -28,6 +28,7 @@ InspirationTracker gets the house look shared by MidNiteShadow7's Mods: an optio
 ### Fixed
 
 - Unticking **Players see the party overview** (or any checkbox) on the Mod's page in the API Scripts screen now turns that setting off. An unticked box came through empty and was ignored, so the setting stayed on.
+- When a character's sheet refuses a change, the choice to pass Heroic Inspiration on, and the GM's **Undo** button, can now be used again. They were used up by the failed try.
 
 ## [1.0.0] - 2026-11-19
 
