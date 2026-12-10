@@ -35,6 +35,7 @@ Condition Tracker gets the house look shared by MidNiteShadow7's Mods, an option
 - The Help handout's tables in the other 23 languages were out of step with English. Settings sat beside the wrong descriptions, some commands were repeated or missing, and some command words were translated into ones the Mod does not accept (for example `--Speisekarte` for `--menu`). Each row now matches its English row.
 - 18 translated strings in Afrikaans, Danish, Finnish, Dutch, Portuguese, Russian and Turkish carried invisible zero-width characters left by the translator. They are removed.
 - `--config marker-clear` now clears a condition's marker, and it stays cleared. Before, the game system's default marker came straight back when the setting was saved.
+- Deleting a condition's Turn Tracker row straight after applying it now ends the condition at once and removes its marker. Before, it stayed active until the next change to the Turn Tracker.
 - The Duration label in the apply summary and the Remove button in the menus were always in English. They are now translated.
 
 ### Removed

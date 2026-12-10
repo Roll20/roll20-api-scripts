@@ -152,6 +152,15 @@ test('a row the GM deletes from the Turn Tracker ends its condition', async () =
   assert.equal(g.gob.token.attrs.statusmarkers, '');
 });
 
+test('a row deleted straight after the condition is applied ends it at once', async () => {
+  const g = await game();
+  await nextTurn(g);
+  await say(g, APPLY);
+  await g.turn(g.turnorder().filter((r) => !r._ct));
+  assert.equal(g.ctState().active.length, 0);
+  assert.equal(g.gob.token.attrs.statusmarkers, '');
+});
+
 test('sorting the Turn Tracker offers to put condition rows back under their tokens', async () => {
   const g = await game();
   await say(g, APPLY);

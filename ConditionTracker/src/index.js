@@ -153,6 +153,9 @@ function handleTokenDestroy(token) {
 function handleTurnOrderChange() {
   try {
     const trackerState = ensureState();
+    // Before the signature check: deleting a row the Mod has just added puts
+    // the Turn Tracker back to the signature already seen.
+    reconcileActiveConditionsWithTurnOrder();
     const currentSignature = getTurnSignature();
     if (currentSignature === trackerState.runtime.previousTurnSignature) {
       return;
@@ -163,7 +166,6 @@ function handleTurnOrderChange() {
     const previousMisplacedIds = trackerState.runtime.previousMisplacedConditionIds || [];
     const currentFirstTurnId = getCurrentTurnTokenId();
     const currentTokenIds = getTokenRowIds();
-    reconcileActiveConditionsWithTurnOrder();
     const currentMisplacedIds = findMisplacedConditionIds();
     updateTurnRuntime(currentFirstTurnId, currentSignature, currentTokenIds, currentMisplacedIds);
 
