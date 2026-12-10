@@ -5,7 +5,7 @@
  * Name: Resizer
  * Script: Resizer.js
  * Version: 1.1.0
- * Built: 2026-12-10T21:59:27.995Z
+ * Built: 2026-12-10T21:59:53.014Z
  */
 const ResizerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ResizerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Resizer';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T21:59:27.995Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T21:59:53.014Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -1204,7 +1204,7 @@ const ResizerMod = (() => {
    * Works out how to scale and move a map so the squares drawn on it match the
    * page grid.
    *
-   * @param {object} map Map graphic attributes (left, top, width, height).
+   * @param {object} map Map graphic attributes (left, top, width, height, rotation).
    * @param {{x0: number, y0: number, x1: number, y1: number}} box Box drawn over the map's squares.
    * @param {number} across Squares across the box.
    * @param {number} down Squares down the box.
@@ -1257,7 +1257,19 @@ const ResizerMod = (() => {
   }
 
   /**
-   * Scales a map about its top-left corner and, when an anchor is given, moves it
+   * True when a graphic is turned on its side (90° or 270°). Roll20 keeps the
+   * width and height it had before it was turned, so its width then runs down
+   * the page.
+   *
+   * @param {object} g Graphic attributes (rotation).
+   * @returns {boolean} True when its width runs down the page.
+   */
+  function isOnItsSide(g) {
+    return Math.abs((toNumber(g.rotation) ?? 0) % 180) === 90;
+  }
+
+  /**
+   * Scales a map about its top-left corner on the page and, when an anchor is given, moves it
    * so that anchor (a corner of a drawn square) lands on a grid line.
    *
    * @param {object} map Map attributes.
@@ -1269,8 +1281,10 @@ const ResizerMod = (() => {
    * @returns {object} As calibrateFromBox.
    */
   function placeScaledMap(map, page, kx, ky, anchor, { fitPage, squarePx }) {
-    const w = toNumber(map.width) ?? 0;
-    const h = toNumber(map.height) ?? 0;
+    const onItsSide = isOnItsSide(map);
+    // Width across and height down the page, whichever way the map is turned.
+    const w = toNumber(onItsSide ? map.height : map.width) ?? 0;
+    const h = toNumber(onItsSide ? map.width : map.height) ?? 0;
     const left0 = (toNumber(map.left) ?? 0) - w / 2;
     const top0 = (toNumber(map.top) ?? 0) - h / 2;
     const nw = w * kx;
@@ -1303,8 +1317,8 @@ const ResizerMod = (() => {
     out.map = {
       left: roundCoord(nl + nw / 2),
       top: roundCoord(nt + nh / 2),
-      width: roundCoord(nw),
-      height: roundCoord(nh),
+      width: roundCoord(onItsSide ? nh : nw),
+      height: roundCoord(onItsSide ? nw : nh),
     };
     if (pageOut) {
       out.page = pageOut;
@@ -12451,8 +12465,7 @@ const ResizerMod = (() => {
     if (!map) {
       return { ok: false, error: 'errors.noMap' };
     }
-    const rotation = (((toNumber(map.get('rotation')) || 0) % 360) + 360) % 360;
-    if (rotation % 180 !== 0) {
+    if ((toNumber(map.get('rotation')) || 0) % 90 !== 0) {
       return { ok: false, error: 'errors.mapRotated' };
     }
     const page = getObj('page', map.get('_pageid'));

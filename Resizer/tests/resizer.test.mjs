@@ -384,10 +384,53 @@ describe('calibrate', () => {
     assert.match(game.lastChat(), /Select a rectangle/);
     game.command('!resizer calibrate 3', [box]);
     assert.match(game.lastChat(), /Select the map/);
-    map.set('rotation', 45);
-    game.command('!resizer calibrate 3 2', [map, box]);
-    assert.match(game.lastChat(), /Turn the map/);
+    for (const rotation of [45, -30, 91, 359]) {
+      map.set('rotation', rotation);
+      game.command('!resizer calibrate 3 2', [map, box]);
+      assert.match(game.lastChat(), /Turn the map/, `${rotation}°`);
+    }
+    assert.equal(map.get('width'), 1000);
   });
+
+  // Roll20 keeps a graphic's width and height as they were before it was
+  // turned, so on a map turned 90° or 270° the width runs down the page.
+  for (const rotation of [90, 270, -90, 450]) {
+    test(`a map turned ${rotation}° looks the same on the page as one that is not`, () => {
+      // The box has 3 squares across and 1 down, so the two scales differ.
+      for (const options of [
+        '3 2',
+        '3 1',
+        '3 2 --fit-page',
+        '--cell 100',
+        '--cell 100 --fit-page',
+      ]) {
+        const flat = setup().game;
+        const straight = mapWithBox(flat);
+        flat.command(`!resizer calibrate ${options}`, [straight.box, straight.map]);
+
+        const { game } = setup();
+        const { map, box } = mapWithBox(game);
+        map.set({ rotation, width: 800, height: 1000 });
+        game.command(`!resizer calibrate ${options}`, [box, map]);
+
+        assert.equal(map.get('height'), straight.map.get('width'), `${options}: across`);
+        assert.equal(map.get('width'), straight.map.get('height'), `${options}: down`);
+        assert.equal(map.get('left'), straight.map.get('left'), `${options}: left`);
+        assert.equal(map.get('top'), straight.map.get('top'), `${options}: top`);
+        assert.equal(map.get('rotation'), rotation);
+        for (const key of ['width', 'height']) {
+          assert.equal(
+            game.get('page', 'page1').get(key),
+            flat.get('page', 'page1').get(key),
+            `${options}: page ${key}`
+          );
+        }
+        game.command('!resizer undo');
+        assert.deepEqual([map.get('width'), map.get('height')], [800, 1000], `${options}: undo`);
+        assert.deepEqual([map.get('left'), map.get('top')], [510, 420], `${options}: undo`);
+      }
+    });
+  }
 });
 
 describe('undo history', () => {

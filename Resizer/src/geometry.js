@@ -322,7 +322,7 @@ export function nearestLine(v, cell, offset) {
  * Works out how to scale and move a map so the squares drawn on it match the
  * page grid.
  *
- * @param {object} map Map graphic attributes (left, top, width, height).
+ * @param {object} map Map graphic attributes (left, top, width, height, rotation).
  * @param {{x0: number, y0: number, x1: number, y1: number}} box Box drawn over the map's squares.
  * @param {number} across Squares across the box.
  * @param {number} down Squares down the box.
@@ -375,7 +375,19 @@ export function calibrateFromSquare(map, squarePx, page, { fitPage = false } = {
 }
 
 /**
- * Scales a map about its top-left corner and, when an anchor is given, moves it
+ * True when a graphic is turned on its side (90° or 270°). Roll20 keeps the
+ * width and height it had before it was turned, so its width then runs down
+ * the page.
+ *
+ * @param {object} g Graphic attributes (rotation).
+ * @returns {boolean} True when its width runs down the page.
+ */
+export function isOnItsSide(g) {
+  return Math.abs((toNumber(g.rotation) ?? 0) % 180) === 90;
+}
+
+/**
+ * Scales a map about its top-left corner on the page and, when an anchor is given, moves it
  * so that anchor (a corner of a drawn square) lands on a grid line.
  *
  * @param {object} map Map attributes.
@@ -387,8 +399,10 @@ export function calibrateFromSquare(map, squarePx, page, { fitPage = false } = {
  * @returns {object} As calibrateFromBox.
  */
 function placeScaledMap(map, page, kx, ky, anchor, { fitPage, squarePx }) {
-  const w = toNumber(map.width) ?? 0;
-  const h = toNumber(map.height) ?? 0;
+  const onItsSide = isOnItsSide(map);
+  // Width across and height down the page, whichever way the map is turned.
+  const w = toNumber(onItsSide ? map.height : map.width) ?? 0;
+  const h = toNumber(onItsSide ? map.width : map.height) ?? 0;
   const left0 = (toNumber(map.left) ?? 0) - w / 2;
   const top0 = (toNumber(map.top) ?? 0) - h / 2;
   const nw = w * kx;
@@ -421,8 +435,8 @@ function placeScaledMap(map, page, kx, ky, anchor, { fitPage, squarePx }) {
   out.map = {
     left: roundCoord(nl + nw / 2),
     top: roundCoord(nt + nh / 2),
-    width: roundCoord(nw),
-    height: roundCoord(nh),
+    width: roundCoord(onItsSide ? nh : nw),
+    height: roundCoord(onItsSide ? nw : nh),
   };
   if (pageOut) {
     out.page = pageOut;

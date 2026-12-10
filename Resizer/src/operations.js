@@ -348,8 +348,7 @@ export function calibrateMap(items, options) {
   if (!map) {
     return { ok: false, error: 'errors.noMap' };
   }
-  const rotation = (((toNumber(map.get('rotation')) || 0) % 360) + 360) % 360;
-  if (rotation % 180 !== 0) {
+  if ((toNumber(map.get('rotation')) || 0) % 90 !== 0) {
     return { ok: false, error: 'errors.mapRotated' };
   }
   const page = getObj('page', map.get('_pageid'));

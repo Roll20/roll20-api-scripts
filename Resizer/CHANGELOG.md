@@ -24,6 +24,7 @@ Resizer gets the house look shared by MidNiteShadow7's Mods: an optional ready m
 
 ### Fixed
 
+- **Calibrate** works on maps turned 90° or 270°, as the Help handout says. It refused them, with a message that those angles were fine.
 - `!resizer set language` with a language Resizer does not have is refused. It switched to English.
 - `!resizer constructor`, and other words every JavaScript object knows, answer "Unknown command". They got no answer, or "Something went wrong".
 
