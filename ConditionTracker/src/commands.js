@@ -93,6 +93,7 @@ import {
   createId,
   escapeHtml,
   getGraphicToken,
+  getPublicTokenName,
   getTokenName,
   queryObjects,
   toText,
@@ -1525,11 +1526,11 @@ export function handleApply(playerId, args) {
  * @returns {object} Active condition record.
  */
 export function buildConditionRecord(validation, config, duration, locale) {
-  const sourceName = getTokenName(validation.sourceToken);
+  const sourceName = getPublicTokenName(validation.sourceToken);
   const subjectName = validation.subjectToken
-    ? getTokenName(validation.subjectToken)
+    ? getPublicTokenName(validation.subjectToken)
     : validation.subjectName || '';
-  const targetName = getTokenName(validation.targetToken);
+  const targetName = getPublicTokenName(validation.targetToken);
   const marker = toText(config.markers[validation.condition]) || '';
   const anyAttacker = Boolean(validation.anyAttacker);
   const once = Boolean(validation.once);

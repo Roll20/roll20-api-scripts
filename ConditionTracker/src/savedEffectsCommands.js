@@ -39,6 +39,7 @@ import {
   escapeHtml,
   getGmPlayerIds,
   getGraphicToken,
+  getPublicTokenName,
   getTokenName,
   toText,
 } from './utils.js';
@@ -829,9 +830,9 @@ function buildActiveConditionFromSaved(effect, visibility) {
   if (!targetToken) return null;
 
   const config = getConfig();
-  const targetName = getTokenName(targetToken);
+  const targetName = getPublicTokenName(targetToken);
   const sourceToken = effect.sourceTokenId ? getGraphicToken(effect.sourceTokenId) : null;
-  const sourceName = sourceToken ? getTokenName(sourceToken) : targetName;
+  const sourceName = sourceToken ? getPublicTokenName(sourceToken) : targetName;
 
   const displayText =
     visibility === SAVED_VISIBILITY_MASKED && effect.publicLabel

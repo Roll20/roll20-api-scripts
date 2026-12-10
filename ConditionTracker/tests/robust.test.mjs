@@ -110,6 +110,46 @@ test('quotes around a text still hold it together', async () => {
   }
 });
 
+test('a nameless token is announced by its character’s name if all players can see it', async () => {
+  const announce = async (attrs) => {
+    const g = await game();
+    g.gob.token.set('name', '');
+    g.gob.ch.set(attrs);
+    const before = g.chat.length;
+    await say(g, '--source Aria --target Goblin --condition Prone');
+    const row = g.turnorder().find((r) => r._ct).custom;
+    const open = g.chat.slice(before).filter((c) => !c.text.startsWith('/w '));
+    return [...open.map((c) => c.text), row].join('\n');
+  };
+  for (const attrs of [{ inplayerjournals: 'p2,all' }, { controlledby: 'all' }]) {
+    const said = await announce(attrs);
+    assert.equal(said.match(/Goblin/g).length, 2, JSON.stringify(attrs));
+    assert.doesNotMatch(said, /Unnamed/);
+  }
+  // A name some players cannot see is not given away
+  for (const attrs of [{}, { inplayerjournals: 'p1' }, { controlledby: 'gm1,p1' }]) {
+    const said = await announce(attrs);
+    assert.doesNotMatch(said, /Goblin/, JSON.stringify(attrs));
+    assert.match(said, /Unnamed/);
+  }
+});
+
+test('a saved effect on a nameless token is announced by name in the same way', async () => {
+  const g = await game();
+  await say(g, '--saved add --condition Prone --visibility gm', [g.gob.token]);
+  const [effect] = g.ctState().savedEffects[g.gob.token.id];
+  g.gob.token.set('name', '');
+  const promote = `--saved promote ${effect.id} --visibility public`;
+  const before = g.chat.length;
+  await say(g, promote);
+  const open = g.chat.slice(before).filter((c) => !c.text.startsWith('/w '));
+  assert.doesNotMatch(open.map((c) => c.text).join(), /Goblin/);
+  assert.equal(g.ctState().active[0].targetName, 'Unnamed Token');
+  g.gob.ch.set('inplayerjournals', 'all');
+  await say(g, promote);
+  assert.equal(g.ctState().active[1].targetName, 'Goblin');
+});
+
 test('buttons with wide characters or one very long word get room to wrap', async () => {
   const heights = (html) => [...html.matchAll(/[^-]height:([\d.]+)em/g)].map((m) => Number(m[1]));
   const g = await game();
