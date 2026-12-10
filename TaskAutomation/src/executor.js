@@ -180,7 +180,8 @@ function resolveParam(name, spec, value) {
 
 /**
  * Converts a string parameter value to the declared number or boolean type.
- * Strings other than "true" and "false" stay as they are for booleans.
+ * Strings other than "true" and "false" stay as they are for booleans, and
+ * blank strings for numbers (`Number('')` would be 0), so both are refused.
  *
  * @param {object} spec Parameter declaration.
  * @param {*} value Raw value.
@@ -191,7 +192,7 @@ function coerceParamString(spec, value) {
     return value;
   }
   if (spec.type === 'number') {
-    return Number(value);
+    return value.trim() ? Number(value) : value;
   }
   if (spec.type === 'boolean' && value === 'true') {
     return true;

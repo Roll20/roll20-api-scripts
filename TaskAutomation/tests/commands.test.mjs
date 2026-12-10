@@ -177,6 +177,24 @@ test('many runs are listed in pages', () => {
   assert.doesNotMatch(last, /Next/);
 });
 
+test('a number parameter left empty is refused, not taken as 0', () => {
+  const api = game();
+  const parameters = { n: { type: 'number' }, note: { type: 'string' } };
+  api.importDef(base('count', [SAY], { parameters }));
+  for (const value of ['n=', '"n= "']) {
+    const answer = api.ta(`instance start --definition count --param ${value}`);
+    assert.match(answer, /parameter n is not valid/, value);
+    const added = api.ta(`schedule add --definition count --every 1m --param ${value} --yes`);
+    assert.match(added, /parameter n is not valid/, value);
+  }
+  assert.equal(Object.keys(api.taState().instances).length, 0);
+  assert.equal(Object.keys(api.taState().schedules).length, 0);
+  // 0 itself is fine, and so is an empty string.
+  api.ta('instance start --definition count --param n=0 --param note=');
+  assert.equal(api.lastRun().params.n, 0);
+  assert.equal(api.lastRun().params.note, '');
+});
+
 test('a run that fails says why, and can be run again', () => {
   const api = game();
   const stop = { id: 'x', type: 'stop', outcome: 'failed', message: 'out of luck' };
