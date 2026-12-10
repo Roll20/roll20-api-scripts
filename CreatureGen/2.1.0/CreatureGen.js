@@ -5,7 +5,7 @@
  * Name: CreatureGen
  * Script: CreatureGen.js
  * Version: 2.1.0
- * Built: 2026-12-09T18:14:37.663Z
+ * Built: 2026-12-10T21:54:04.145Z
  * ------------------------------------------------
  * Copyright (C) 2015 Ken L. (CreatureGen 1.0 to 1.32), with contributions by
  * Andy W., Shu Zong C., Carlos R. L. Rodrigues and Dan Power.
@@ -26,7 +26,7 @@ const CreatureGenMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'CreatureGen';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T18:14:37.663Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T21:54:04.145Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -11935,7 +11935,7 @@ const CreatureGenMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -13164,7 +13164,8 @@ const CreatureGenMod = (() => {
       return { ok: false };
     }
     if (key === 'language') {
-      return { ok: true, value: getLocale(value) };
+      const locale = normalizeLocale(value);
+      return locale ? { ok: true, value: locale } : { ok: false };
     }
     if (BOOLEAN_SETTINGS.includes(key)) {
       const b = parseBoolean(value);
@@ -13667,6 +13668,14 @@ const CreatureGenMod = (() => {
       .join(', ');
   }
 
+  // The kinds of attack `act <id> atk <kind>` takes.
+  const ATTACK_KINDS = new Map([
+    ['m', 'melee'],
+    ['melee', 'melee'],
+    ['r', 'ranged'],
+    ['ranged', 'ranged'],
+  ]);
+
   // The actions, by the word after the character ID.
   const ACTIONS = {
     async init(ctx) {
@@ -13741,9 +13750,7 @@ const CreatureGenMod = (() => {
       send(ctx, t('cards.attacksTitle', lang, { name: creature.name }), body);
     },
     async atk(ctx, [kind, index]) {
-      const k = { m: 'melee', melee: 'melee', r: 'ranged', ranged: 'ranged' }[
-        toText(kind).toLowerCase()
-      ];
+      const k = ATTACK_KINDS.get(toText(kind).toLowerCase());
       if (!k) {
         whisperError(ctx.playerId, t('errors.noSuchAttack', ctx.lang));
         return;
@@ -14053,7 +14060,9 @@ const CreatureGenMod = (() => {
       );
       return;
     }
-    const fn = ACTIONS[toText(what).toLowerCase()];
+    // Only the Mod's own actions: players can type names every object has, such as "constructor".
+    const action = toText(what).toLowerCase();
+    const fn = Object.hasOwn(ACTIONS, action) ? ACTIONS[action] : null;
     if (!fn) {
       whisperError(msg.playerid, t('errors.unknownAction', lang, { action: toText(what) }));
       return;
