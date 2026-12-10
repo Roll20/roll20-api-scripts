@@ -5,7 +5,7 @@
  * Name: DeathTracker
  * Script: DeathTracker.js
  * Version: 1.1.0
- * Built: 2026-12-09T21:36:45.232Z
+ * Built: 2026-12-10T20:25:47.354Z
  */
 const DeathTrackerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const DeathTrackerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'DeathTracker';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T21:36:45.232Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T20:25:47.354Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -10212,7 +10212,7 @@ const DeathTrackerMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -10774,7 +10774,10 @@ const DeathTrackerMod = (() => {
    */
   function settingChecker(key) {
     if (key === 'language') {
-      return (value) => accept(getLocale(value));
+      return (value) => {
+        const locale = normalizeLocale(value);
+        return locale ? accept(locale) : refuse();
+      };
     }
     if (BOOLEAN_SETTINGS.includes(key)) {
       return (value) => {
