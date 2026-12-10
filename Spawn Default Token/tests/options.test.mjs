@@ -36,6 +36,9 @@ describe('refused options', () => {
     await refuses('!Spawn --name|Goblin --offset|left,1', /Non-numeric offset detected/);
     await refuses('!Spawn --name|Goblin --offset|1', /Non-numeric offset detected/);
     await refuses('!Spawn --name|Goblin --offset|0,7000', /Offset out of range/);
+    for (const offset of ['51,0', '-51,0', '0,51', '0,-50.5']) {
+      await refuses(`!Spawn --name|Goblin --offset|${offset}`, /Offset out of range.*\(Max 50\)$/);
+    }
     await refuses('!Spawn --name|Goblin --size|big', /Non-numeric size detected/);
   });
 
@@ -73,6 +76,20 @@ describe('refused options', () => {
 });
 
 describe('options', () => {
+  it('moves the spawn point up to 50 squares, whatever the size of a square', async () => {
+    const page = { width: 120, height: 120 };
+    const at = async (offset, snapping_increment, left) =>
+      positions(
+        await run(`!Spawn --name|Goblin --offset|${offset}`, {
+          page: { ...page, snapping_increment },
+          select: (s) => s.token('Scout', left, 4000),
+        })
+      );
+    assert.deepEqual(await at('50,0', 1, 350), [[350 + 50 * 70, 4000]]);
+    assert.deepEqual(await at('0,-50', 1, 350), [[350, 4000 - 50 * 70]]);
+    assert.deepEqual(await at('50,0', 0.5, 367.5), [[367.5 + 50 * 35 + 17.5, 4000]]);
+  });
+
   it('turns the tokens of a command to a random angle', async () => {
     for (const word of ['random', 'RAND']) {
       const s = await run(`!Spawn --name|Goblin --rotation|${word} --qty|3`);

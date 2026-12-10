@@ -288,6 +288,7 @@ const SpawnDefaultToken = (() => {
     'has_directional_dim_light',
   ];
   const UDL_REFRESH_DELAY = 100;
+  const MAX_OFFSET = 50; //the furthest --offset, in squares
 
   const point = (x, y) => ({ x, y });
   const isTrue = (text) => TRUE_WORDS.has(String(text).trim().toLowerCase());
@@ -541,7 +542,7 @@ const SpawnDefaultToken = (() => {
     ['--name|character', 'the character whose default token is spawned (required)'],
     ['--qty|#', 'how many at each token (inline rolls work)'],
     ['--placement|row', 'stack, row, column, surround, grid #, burst #, cross #, random #'],
-    ['--offset|x,y', 'move the spawn point, in squares'],
+    ['--offset|x,y', 'move the spawn point, in squares (50 at most)'],
     ['--size|w,h', "size in squares (default: the default token's size)"],
     ['--targets|#', 'spawn at target tokens, picked with a button'],
     ['--ids|id,id', 'spawn at these tokens (GM and other Mods)'],
@@ -1366,9 +1367,9 @@ const SpawnDefaultToken = (() => {
     const errors = [];
     if (Number.isNaN(data.offsetX) || Number.isNaN(data.offsetY)) {
       errors.push('Non-numeric offset detected. Format is "--offset|#,#" in Squares');
-    } else if (Math.abs(data.offsetX) > 50 * UNIT || Math.abs(data.offsetY) > 50 * UNIT) {
+    } else if (Math.abs(data.offsetX) > MAX_OFFSET || Math.abs(data.offsetY) > MAX_OFFSET) {
       //In case the offset was entered in pixels
-      errors.push('Offset out of range. Format is "--offset|#,#" in Squares (Max 50)');
+      errors.push(`Offset out of range. Format is "--offset|#,#" in Squares (Max ${MAX_OFFSET})`);
     }
     if (notNumeric(data.sizeX) || notNumeric(data.sizeY)) {
       errors.push('Non-numeric size detected. Format is "--size|#,#"');

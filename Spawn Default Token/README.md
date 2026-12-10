@@ -81,7 +81,7 @@ Write each option as `--option|value`. Only `--name` is required. Values shown i
 | `--ids\|<tokenID,tokenID…>` | | GM and other Mods only. Spawn at these tokens instead of the selected ones. Separate IDs with commas or spaces. See [Using Spawn from other Mods](#using-spawn-from-other-mods). |
 | `--targets\|<#>, <text>` | | Spawn at # target tokens instead of the selected ones. The text is optional and shown on the button. See [Spawning at targets](#spawning-at-targets). |
 | `--qty\|<#>` | 1 | How many tokens to spawn at each origin token. Inline rolls work: `[[1d6]]`, or `[[1t[TableName]]]` for a rollable table. |
-| `--offset\|<x,y>` | 0,0 | Move the spawn point this many squares from the origin token. A positive y is further down the map. Ignored by `surround`. |
+| `--offset\|<x,y>` | 0,0 | Move the spawn point this many squares from the origin token, 50 at most. A positive y is further down the map. Ignored by `surround`. |
 | `--placement\|<option>` | stack | How the tokens are arranged. See [Placement](#placement). |
 | `--force\|<true or false>` | false | Spawn in a whole square. Origin tokens bigger than 1×1 can otherwise put tokens between squares. |
 | `--layer\|<objects, map or gm>` | origin's layer | The layer to spawn on. |
