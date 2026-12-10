@@ -514,9 +514,11 @@ export function buildButtonRows(rows, widths) {
       )
     )
   );
+  // The gap goes between a label and the buttons at the far edge
+  const padding = isRtl(getLang()) ? '0 0 0 4px' : '0 4px 0 0';
   const body = rows.map((row) => {
     const cells = [
-      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:0 4px 0 0;border:none">${escapeHtml(row.label)}</td>`,
+      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:${padding};border:none">${escapeHtml(row.label)}</td>`,
     ];
     widths.forEach((w, i) => {
       const b = (row.buttons || [])[i];

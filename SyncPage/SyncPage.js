@@ -5,7 +5,7 @@
  * Name: SyncPage
  * Script: SyncPage.js
  * Version: 1.1.0
- * Built: 2026-12-10T22:11:37.767Z
+ * Built: 2026-12-10T23:01:03.851Z
  */
 const SyncPageMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const SyncPageMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'SyncPage';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T22:11:37.767Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T23:01:03.851Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -13209,9 +13209,11 @@ const SyncPageMod = (() => {
         )
       )
     );
+    // The gap goes between a label and the buttons at the far edge
+    const padding = isRtl(getLang()) ? '0 0 0 4px' : '0 4px 0 0';
     const body = rows.map((row) => {
       const cells = [
-        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:0 4px 0 0;border:none">${escapeHtml(row.label)}</td>`,
+        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:${padding};border:none">${escapeHtml(row.label)}</td>`,
       ];
       widths.forEach((w, i) => {
         const b = (row.buttons || [])[i];
@@ -15270,10 +15272,13 @@ const SyncPageMod = (() => {
    *
    * @param {string[]} headings Column headings (escaped here).
    * @param {string[][]} rows Row cells (trusted HTML).
+   * @param {string} lang Locale code.
    * @returns {string} HTML string.
    */
-  function table(headings, rows) {
-    const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+  function table(headings, rows, lang) {
+    // A heading starts the line, over its column
+    const th = isRtl(lang) ? `${STYLE.th}text-align:right;` : STYLE.th;
+    const head = headings.map((h) => `<th style="${th}">${escapeHtml(h)}</th>`).join('');
     const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
     const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
@@ -15361,7 +15366,8 @@ const SyncPageMod = (() => {
     const tableOf = (prefix, cols, rows) =>
       table(
         cols.map((c) => t(`handout.${prefix}.${c}`, lang)),
-        rows
+        rows,
+        lang
       );
 
     const commands = COMMAND_LIST.map(([cmd, key]) => [

@@ -26,7 +26,7 @@ SyncPage gets the house look shared by MidNiteShadow7's Mods: an optional ready 
 ### Fixed
 
 - Unticking **Mirror page settings** on the Mod's One-Click settings page did not turn it off: Roll20 sends an unticked box as an empty string, which was ignored.
-- In Hebrew, chat cards, one-line messages, warnings and errors now read from right to left, as the handouts did. Before, sentences mixing Hebrew with numbers or English came out in the wrong order. Commands shown in the text, in chat and in the Help handout, stay left to right.
+- In Hebrew, chat cards, one-line messages, warnings and errors now read from right to left, as the handouts did. Before, sentences mixing Hebrew with numbers or English came out in the wrong order. Commands shown in the text, in chat and in the Help handout, stay left to right, and the Help handout's table headings sit over their columns.
 - `!syncpage set language` refuses names built into JavaScript, such as `constructor`, as it does any other unknown language.
 
 ## [1.0.0] - 2026-11-18

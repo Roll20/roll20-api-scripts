@@ -496,6 +496,31 @@ describe('cards and the API', () => {
       assert.doesNotMatch(api.lastChat(), /<td style="text-align:right/);
     });
 
+    it('a row of buttons keeps its gap between the label and the buttons', () => {
+      const { api } = town();
+      token(api, 'pageB', { name: 'Ghost', left: 900 });
+      const gap = (language) => {
+        api.command(`!syncpage set language ${language}`);
+        api.chat.length = 0;
+        api.command('!syncpage repair Town');
+        return /padding:([^;]*);border:none">Ghost</.exec(api.chatText())?.[1];
+      };
+      assert.equal(gap('he'), '0 0 0 4px');
+      assert.equal(gap('en-US'), '0 4px 0 0');
+    });
+
+    it('table headings in the Help handout sit over their columns', () => {
+      const { api } = town();
+      const heads = () =>
+        api.sandbox
+          .findObjs({ _type: 'handout', name: 'SyncPage - Help' })[0]
+          .get('notes')
+          .match(/<th style="[^"]*"/g);
+      assert.ok(heads().every((th) => !th.includes('right')));
+      api.command('!syncpage set language he');
+      assert.ok(heads().every((th) => th.endsWith('text-align:right;"')));
+    });
+
     it('commands in the text stay left to right, and links are left alone', () => {
       const { api } = town();
       api.command('!syncpage set language he');
