@@ -216,6 +216,30 @@ describe('calibrateGrid', () => {
     assert.ok(near(cal.rowStep / cal.colStep, grid.rowStep / grid.colStep));
   });
 
+  it('keeps the row and column of every hex, wherever the grid starts', () => {
+    for (const gridType of ['hex', 'hexr']) {
+      for (const [offsetX, offsetY] of [
+        [0, 0],
+        [36, 0],
+        [-50, 0],
+        [0, 90],
+        [0, -90],
+        [200, -200],
+      ]) {
+        const options = { gridType, jumpgate: true, offsetX, offsetY };
+        const grid = createGrid(options);
+        const [x, y] = hexToPixel(grid, 5, 5);
+        const calibration = calibrateGrid(grid, [[x + 4, y - 3]]);
+        const fixed = createGrid({ ...options, calibration });
+        assert.deepEqual(
+          pixelToHex(fixed, x + 4, y - 3),
+          [5, 5],
+          `${gridType} ${offsetX},${offsetY}`
+        );
+      }
+    }
+  });
+
   it('rejects tokens that are not in the same row', () => {
     const grid = GRIDS['jumpgate V'];
     assert.equal(

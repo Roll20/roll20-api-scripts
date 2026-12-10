@@ -5,7 +5,7 @@
  * Name: Hexploration
  * Script: Hexploration.js
  * Version: 2.1.0
- * Built: 2026-12-10T22:16:07.195Z
+ * Built: 2026-12-10T22:16:26.800Z
  */
 const HexplorationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HexplorationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Hexploration';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T22:16:07.195Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T22:16:26.800Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -1533,21 +1533,14 @@ const HexplorationMod = (() => {
     const [px, py] = points[0];
     const [row, col] = pixelToHex(scaled, px, py);
     const [cx, cy] = hexToPixel(scaled, row, col);
-    const calibration = {
+    // Leave the origin where it falls, even off the page. Wrapping it into the
+    // first cell would give every hex on the page a new row and column.
+    return {
       colStep,
       rowStep,
       originX: grid.originX + (px - cx),
       originY: grid.originY + (py - cy),
     };
-
-    // Keep the origin inside the first cell so offsets stay small and stable.
-    // Shifting by two rows/columns preserves the odd/even offset pattern.
-    const vertical = grid.orientation === ORIENTATION_VERTICAL;
-    const wrapX = vertical ? colStep : colStep * 2;
-    const wrapY = vertical ? rowStep * 2 : rowStep;
-    calibration.originX = ((calibration.originX % wrapX) + wrapX) % wrapX;
-    calibration.originY = ((calibration.originY % wrapY) + wrapY) % wrapY;
-    return calibration;
   }
 
   const TRANSLATION$m = {
