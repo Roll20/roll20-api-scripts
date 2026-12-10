@@ -225,7 +225,8 @@ describe('aiming beams at targets (2.1)', () => {
 });
 
 describe('reticle anchor tokens (2.1)', () => {
-  const RETICLE = /^https:\/\/files\.d20\.io\/images\/509890357\/8bWK9HRpUkGuiKsUnfMWNg\/thumb\.webp$/;
+  const RETICLE =
+    /^https:\/\/files\.d20\.io\/images\/509890357\/8bWK9HRpUkGuiKsUnfMWNg\/thumb\.webp$/;
 
   test('create with nothing selected makes a reticle token on the GM layer', () => {
     const game = createSandbox();
