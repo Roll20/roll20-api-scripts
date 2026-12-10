@@ -7,6 +7,84 @@ import { resetLinks } from './links.js';
 import { getCleanImgsrc } from './points.js';
 
 /**
+ * One preset AoE ability of the control token character.
+ *
+ * @param {string} name - Ability name.
+ * @param {string[]} params - "parameter|value" of its !smartaoe macro.
+ * @returns {Array} The ability as [name, macro action, token action?].
+ */
+const preset = (name, params) => {
+  const lines = params.map((p) => `  --${p}\n`).join('');
+  return [name, `!smartaoe {{\n${lines}}}`, false];
+};
+
+/**
+ * A preset AoE in several sizes.
+ *
+ * @param {string} suffix - The abilities' names after the size, such as "Square-Caster".
+ * @param {number[]} sizes - Sizes in feet.
+ * @param {Function} params - Gives the parameters for a size.
+ * @returns {Array[]} Abilities.
+ */
+const presets = (suffix, sizes, params) => sizes.map((ft) => preset(`${ft}ft-${suffix}`, params(ft)));
+
+const FX = 'fx|burn-fire';
+const HALF_SQUARE = 'minGridArea|0.5';
+const FROM_FACE = 'origin|nearest, face';
+const CENTRES = 'forceIntersection|0';
+const CORNERS = 'forceIntersection|1';
+
+/**
+ * A shape cast at range, in every size, and the one whose size is set by moving its control token.
+ *
+ * @param {string} suffix - The abilities' names after the size.
+ * @param {string} type - --aoeType.
+ * @param {string[]} rest - Other parameters.
+ * @returns {Array[]} Abilities.
+ */
+const rangePresets = (suffix, type, rest) => [
+  ...presets(suffix, [5, 10, 20, 30, 40], (ft) => [`aoeType|${type}, float`, `radius|${ft / 2}ft`, ...rest]),
+  preset(`Variable-${suffix}`, [`aoeType|${type}`, ...rest]),
+];
+
+/**
+ * A shape centred on the caster.
+ *
+ * @param {string} suffix - The abilities' names between the size and "-Caster".
+ * @param {number[]} sizes - Radii in feet.
+ * @param {string} type - --aoeType.
+ * @param {string[]} rest - Other parameters.
+ * @returns {Array[]} Abilities.
+ */
+const casterPresets = (suffix, sizes, type, rest) =>
+  presets(`${suffix}-Caster`, sizes, (ft) => [
+    `aoeType|${type}, float`,
+    'controlTokName|self',
+    `radius|${ft}ft`,
+    ...rest,
+  ]);
+
+/**
+ * A line or cone from the caster.
+ *
+ * @param {string} suffix - The abilities' names after the size.
+ * @param {number[]} sizes - Lengths in feet.
+ * @param {string} type - --aoeType.
+ * @param {string[]} rest - Other parameters.
+ * @returns {Array[]} Abilities.
+ */
+const aimedPresets = (suffix, sizes, type, rest) =>
+  presets(suffix, sizes, (ft) => [`aoeType|${type}`, `radius|${ft}ft`, ...rest]);
+
+const ALL_SIZES = [5, 10, 15, 20, 30, 40];
+const CONE_SIZES = [15, 30, 60];
+const CASTER_CIRCLE = [HALF_SQUARE, CENTRES, FX];
+const CONE_5E = [FROM_FACE, 'minGridArea|0.25', FX];
+const CONE_PF = ['origin|nearest', CORNERS, 'minGridArea|0.50', FX];
+const CONE_ANY = 'cone, ?{Enter cone angle|90}'; //the user enters the angle
+const CONE_ANY_START = ['minGridArea|0.50', FROM_FACE];
+
+/**
  * Abilities given to the AoEControlToken character SmartAoE creates on first run: [name, macro action, token
  * action?]. The AoEGenerator macro links to the AoE ones by name.
  */
@@ -15,228 +93,22 @@ export const CONTROL_TOKEN_ABILITIES = [
   ['CCW', '!smartrotateorigin ccw', true],
   ['Trigger-ALL', '!smarttrigger', true],
   ['Trigger-Target', '!smartquery @{target|Choose a Target|token_id}', true],
-  //Square, float
-  ['5ft-Square', '!smartaoe {{\n  --aoeType|square, float\n  --radius|2.5ft\n  --fx|burn-fire\n}}', false],
-  ['10ft-Square', '!smartaoe {{\n  --aoeType|square, float\n  --radius|5ft\n  --fx|burn-fire\n}}', false],
-  ['20ft-Square', '!smartaoe {{\n  --aoeType|square, float\n  --radius|10ft\n  --fx|burn-fire\n}}', false],
-  ['30ft-Square', '!smartaoe {{\n  --aoeType|square, float\n  --radius|15ft\n  --fx|burn-fire\n}}', false],
-  ['40ft-Square', '!smartaoe {{\n  --aoeType|square, float\n  --radius|20ft\n  --fx|burn-fire\n}}', false],
-  ['Variable-Square', '!smartaoe {{\n  --aoeType|square\n  --fx|burn-fire\n}}', false],
-  //Circle, float
-  [
-    '5ft-Circle',
-    '!smartaoe {{\n  --aoeType|circle, float\n  --radius|2.5ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '10ft-Circle',
-    '!smartaoe {{\n  --aoeType|circle, float\n  --radius|5ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '20ft-Circle',
-    '!smartaoe {{\n  --aoeType|circle, float\n  --radius|10ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '30ft-Circle',
-    '!smartaoe {{\n  --aoeType|circle, float\n  --radius|15ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '40ft-Circle',
-    '!smartaoe {{\n  --aoeType|circle, float\n  --radius|20ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  ['Variable-Circle', '!smartaoe {{\n  --aoeType|circle\n  --minGridArea|0.5\n  --fx|burn-fire\n}}', false],
-  //PF circle, float
-  [
-    '5ft-PF-Circle',
-    '!smartaoe {{\n  --aoeType|PFcircle, float\n  --radius|2.5ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '10ft-PF-Circle',
-    '!smartaoe {{\n  --aoeType|PFcircle, float\n  --radius|5ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '20ft-PF-Circle',
-    '!smartaoe {{\n  --aoeType|PFcircle, float\n  --radius|10ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '30ft-PF-Circle',
-    '!smartaoe {{\n  --aoeType|PFcircle, float\n  --radius|15ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '40ft-PF-Circle',
-    '!smartaoe {{\n  --aoeType|PFcircle, float\n  --radius|20ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  ['Variable-PF-Circle', '!smartaoe {{\n  --aoeType|PFcircle\n  --minGridArea|0.5\n  --fx|burn-fire\n}}', false],
-  //Centered on Caster, square
-  [
-    '5ft-Square-Caster',
-    '!smartaoe {{\n  --aoeType|square, float\n  --controlTokName|self\n  --radius|5ft\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '10ft-Square-Caster',
-    '!smartaoe {{\n  --aoeType|square, float\n  --controlTokName|self\n  --radius|10ft\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '15ft-Square-Caster',
-    '!smartaoe {{\n  --aoeType|square, float\n  --controlTokName|self\n  --radius|15ft\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '20ft-Square-Caster',
-    '!smartaoe {{\n  --aoeType|square, float\n  --controlTokName|self\n  --radius|20ft\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '30ft-Square-Caster',
-    '!smartaoe {{\n  --aoeType|square, float\n  --controlTokName|self\n  --radius|30ft\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '40ft-Square-Caster',
-    '!smartaoe {{\n  --aoeType|square, float\n  --controlTokName|self\n  --radius|40ft\n  --forceIntersection|0\n}}',
-    false,
-  ],
-  //Centered on Caster, circle
-  [
-    '5ft-Circle-Caster',
-    '!smartaoe {{\n  --aoeType|circle, float\n  --controlTokName|self\n  --radius|5ft\n  --minGridArea|0.5\n --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '10ft-Circle-Caster',
-    '!smartaoe {{\n  --aoeType|circle, float\n  --controlTokName|self\n  --radius|10ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '15ft-Circle-Caster',
-    '!smartaoe {{\n  --aoeType|circle, float\n  --controlTokName|self\n  --radius|15ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '20ft-Circle-Caster',
-    '!smartaoe {{\n  --aoeType|circle, float\n  --controlTokName|self\n  --radius|20ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '30ft-Circle-Caster',
-    '!smartaoe {{\n  --aoeType|circle, float\n  --controlTokName|self\n  --radius|30ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '40ft-Circle-Caster',
-    '!smartaoe {{\n  --aoeType|circle, float\n  --controlTokName|self\n  --radius|40ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  //Centered on Caster, PF circle
-  [
-    '5ft-PF-Circle-Caster',
-    '!smartaoe {{\n  --aoeType|PFcircle, float\n  --controlTokName|self\n  --radius|5ft\n  --minGridArea|0.5\n --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '10ft-PF-Circle-Caster',
-    '!smartaoe {{\n  --aoeType|PFcircle, float\n  --controlTokName|self\n  --radius|10ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '15ft-PF-Circle-Caster',
-    '!smartaoe {{\n  --aoeType|PFcircle, float\n  --controlTokName|self\n  --radius|15ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '20ft-PF-Circle-Caster',
-    '!smartaoe {{\n  --aoeType|PFcircle, float\n  --controlTokName|self\n  --radius|20ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '30ft-PF-Circle-Caster',
-    '!smartaoe {{\n  --aoeType|PFcircle, float\n  --controlTokName|self\n  --radius|30ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '40ft-PF-Circle-Caster',
-    '!smartaoe {{\n  --aoeType|PFcircle, float\n  --controlTokName|self\n  --radius|40ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  //Lines
-  ['30ft-Line', '!smartaoe {{\n  --aoeType|line\n  --radius|30ft\n  --fx|burn-fire\n}}', false],
-  ['60ft-Line', '!smartaoe {{\n  --aoeType|line\n  --radius|60ft\n  --fx|burn-fire\n}}', false],
-  ['100ft-Line', '!smartaoe {{\n  --aoeType|line\n  --radius|100ft\n  --fx|burn-fire\n}}', false],
-  ['Variable-Line', '!smartaoe {{\n  --aoeType|line\n  --fx|burn-fire\n}}', false],
-  //5e cones
-  [
-    '15ft-5eCone',
-    '!smartaoe {{\n  --aoeType|5econe\n  --radius|15ft\n  --origin|nearest, face\n  --minGridArea|0.25\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '30ft-5eCone',
-    '!smartaoe {{\n  --aoeType|5econe\n  --radius|30ft\n  --origin|nearest, face\n  --minGridArea|0.25\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '60ft-5eCone',
-    '!smartaoe {{\n  --aoeType|5econe\n  --radius|60ft\n  --origin|nearest, face\n  --minGridArea|0.25\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    'Variable-5eCone',
-    '!smartaoe {{\n  --aoeType|5econe\n  --origin|nearest,face\n  --minGridArea|0.25\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  //PF cones
-  [
-    '15ft-PFCone',
-    '!smartaoe {{\n  --aoeType|PFcone\n  --radius|15ft\n  --origin|nearest, face\n  --forceIntersection|0\n  --minGridArea|0.50\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '30ft-PFCone',
-    '!smartaoe {{\n  --aoeType|PFcone\n  --radius|30ft\n  --origin|nearest\n  --forceIntersection|1\n --minGridArea|0.50\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '60ft-PFCone',
-    '!smartaoe {{\n  --aoeType|PFcone\n  --radius|60ft\n  --origin|nearest\n  --forceIntersection|1\n --minGridArea|0.50\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    'Variable-PFCone',
-    '!smartaoe {{\n  --aoeType|PFcone\n  --origin|nearest\n  --forceIntersection|1\n --minGridArea|0.50\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  //Normal cones, user enters cone angle
-  [
-    '15ft-Cone',
-    '!smartaoe {{\n  --aoeType|cone, ?{Enter cone angle|90}\n  --radius|15ft\n  --minGridArea|0.50\n  --origin|nearest, face\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '30ft-Cone',
-    '!smartaoe {{\n  --aoeType|cone, ?{Enter cone angle|90}\n  --radius|30ft\n  --minGridArea|0.50\n  --origin|nearest, face\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    '60ft-Cone',
-    '!smartaoe {{\n  --aoeType|cone, ?{Enter cone angle|90}\n  --radius|60ft\n  --minGridArea|0.50\n  --origin|nearest, face\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-    false,
-  ],
-  [
-    'Variable-Cone',
-    '!smartaoe {{\n  --aoeType|cone, ?{Enter cone angle|90}\n  --minGridArea|0.50\n  --origin|nearest, face\n  --forceIntersection|1\n  --fx|burn-fire\n}}',
-    false,
-  ],
+  ...rangePresets('Square', 'square', [FX]),
+  ...rangePresets('Circle', 'circle', [HALF_SQUARE, FX]),
+  ...rangePresets('PF-Circle', 'PFcircle', [HALF_SQUARE, FX]),
+  ...casterPresets('Square', [5, 10, 15, 20, 30], 'square', [CENTRES, FX]),
+  ...casterPresets('Square', [40], 'square', [CENTRES]),
+  ...casterPresets('Circle', ALL_SIZES, 'circle', CASTER_CIRCLE),
+  ...casterPresets('PF-Circle', ALL_SIZES, 'PFcircle', CASTER_CIRCLE),
+  ...aimedPresets('Line', [30, 60, 100], 'line', [FX]),
+  preset('Variable-Line', ['aoeType|line', FX]),
+  ...aimedPresets('5eCone', CONE_SIZES, '5econe', CONE_5E),
+  preset('Variable-5eCone', ['aoeType|5econe', ...CONE_5E]),
+  ...aimedPresets('PFCone', [15], 'PFcone', [FROM_FACE, CENTRES, 'minGridArea|0.50', FX]),
+  ...aimedPresets('PFCone', [30, 60], 'PFcone', CONE_PF),
+  preset('Variable-PFCone', ['aoeType|PFcone', ...CONE_PF]),
+  ...aimedPresets('Cone', CONE_SIZES, CONE_ANY, [...CONE_ANY_START, CENTRES, FX]),
+  preset('Variable-Cone', [`aoeType|${CONE_ANY}`, ...CONE_ANY_START, CORNERS, FX]),
 ];
 
 /** Stored schema versions that only need their version number updated (anything else is reset). */

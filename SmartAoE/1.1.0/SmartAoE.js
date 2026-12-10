@@ -5,7 +5,7 @@
  * Name: SmartAoE
  * Script: SmartAoE.js
  * Version: 1.1.0
- * Built: 2026-12-10T02:10:28.727Z
+ * Built: 2026-12-10T17:05:16.132Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -10296,226 +10296,48 @@ const SmartAoEMod = (() => {
 
   const DEFAULT_LOCALE = 'en-US';
 
-  const LOCALE_DEFINITIONS = Object.freeze([
-    {
-      code: 'af',
-      name: 'Afrikaans',
-      direction: 'ltr',
-      translationFile: 'locale/af.js',
-      flag: '🇿🇦',
-      flagLabel: 'Flag of South Africa',
-    },
-    {
-      code: 'ca',
-      name: 'Catalan',
-      nativeName: 'Català',
-      direction: 'ltr',
-      translationFile: 'locale/ca.js',
-      flag: '🇪🇸',
-      flagLabel: 'Flag of Spain',
-    },
-    {
-      code: 'zh-TW',
-      name: 'Chinese (Traditional)',
-      nativeName: '正體中文',
-      direction: 'ltr',
-      translationFile: 'locale/zh-TW.js',
-      aliases: ['zh'],
-      flag: '🇹🇼',
-      flagLabel: 'Flag of Taiwan',
-    },
-    {
-      code: 'cs',
-      name: 'Czech',
-      nativeName: 'Čeština',
-      direction: 'ltr',
-      translationFile: 'locale/cs.js',
-      flag: '🇨🇿',
-      flagLabel: 'Flag of Czechia',
-    },
-    {
-      code: 'da',
-      name: 'Danish',
-      nativeName: 'Dansk',
-      direction: 'ltr',
-      translationFile: 'locale/da.js',
-      flag: '🇩🇰',
-      flagLabel: 'Flag of Denmark',
-    },
-    {
-      code: 'nl',
-      name: 'Dutch',
-      nativeName: 'Nederlands',
-      direction: 'ltr',
-      translationFile: 'locale/nl.js',
-      flag: '🇳🇱',
-      flagLabel: 'Flag of the Netherlands',
-    },
-    {
-      code: 'en-US',
-      name: 'English',
-      nativeName: 'English',
-      direction: 'ltr',
-      translationFile: 'locale/en-US.js',
-      aliases: ['en'],
-      flag: '🇺🇸',
-      flagLabel: 'Flag of the United States',
-    },
-    {
-      code: 'fi',
-      name: 'Finnish',
-      nativeName: 'Suomeksi',
-      direction: 'ltr',
-      translationFile: 'locale/fi.js',
-      flag: '🇫🇮',
-      flagLabel: 'Flag of Finland',
-    },
-    {
-      code: 'fr',
-      name: 'French',
-      nativeName: 'Français',
-      direction: 'ltr',
-      translationFile: 'locale/fr.js',
-      flag: '🇫🇷',
-      flagLabel: 'Flag of France',
-    },
-    {
-      code: 'de',
-      name: 'German',
-      nativeName: 'Deutsch',
-      direction: 'ltr',
-      translationFile: 'locale/de.js',
-      flag: '🇩🇪',
-      flagLabel: 'Flag of Germany',
-    },
-    {
-      code: 'el',
-      name: 'Greek',
-      nativeName: 'Ελληνικά',
-      direction: 'ltr',
-      translationFile: 'locale/el.js',
-      flag: '🇬🇷',
-      flagLabel: 'Flag of Greece',
-    },
-    {
-      code: 'he',
-      name: 'Hebrew',
-      nativeName: 'עברית',
-      direction: 'rtl',
-      translationFile: 'locale/he.js',
-      flag: '🇮🇱',
-      flagLabel: 'Flag of Israel',
-    },
-    {
-      code: 'hu',
-      name: 'Hungarian',
-      nativeName: 'Magyar',
-      direction: 'ltr',
-      translationFile: 'locale/hu.js',
-      flag: '🇭🇺',
-      flagLabel: 'Flag of Hungary',
-    },
-    {
-      code: 'it',
-      name: 'Italian',
-      nativeName: 'Italiano',
-      direction: 'ltr',
-      translationFile: 'locale/it.js',
-      flag: '🇮🇹',
-      flagLabel: 'Flag of Italy',
-    },
-    {
-      code: 'ja',
-      name: 'Japanese',
-      nativeName: '日本語',
-      direction: 'ltr',
-      translationFile: 'locale/ja.js',
-      flag: '🇯🇵',
-      flagLabel: 'Flag of Japan',
-    },
-    {
-      code: 'ko',
-      name: 'Korean',
-      nativeName: '한국어',
-      direction: 'ltr',
-      translationFile: 'locale/ko.js',
-      flag: '🇰🇷',
-      flagLabel: 'Flag of South Korea',
-    },
-    {
-      code: 'pl',
-      name: 'Polish',
-      nativeName: 'Polski',
-      direction: 'ltr',
-      translationFile: 'locale/pl.js',
-      flag: '🇵🇱',
-      flagLabel: 'Flag of Poland',
-    },
-    {
-      code: 'pt-PT',
+  /** The languages by code, in menu order. The flag is the country's; text runs left to right unless direction says so. */
+  const LOCALES = {
+    af: { name: 'Afrikaans', flag: '🇿🇦', country: 'South Africa' },
+    ca: { name: 'Catalan', nativeName: 'Català', flag: '🇪🇸', country: 'Spain' },
+    'zh-TW': { name: 'Chinese (Traditional)', nativeName: '正體中文', aliases: ['zh'], flag: '🇹🇼', country: 'Taiwan' },
+    cs: { name: 'Czech', nativeName: 'Čeština', flag: '🇨🇿', country: 'Czechia' },
+    da: { name: 'Danish', nativeName: 'Dansk', flag: '🇩🇰', country: 'Denmark' },
+    nl: { name: 'Dutch', nativeName: 'Nederlands', flag: '🇳🇱', country: 'the Netherlands' },
+    'en-US': { name: 'English', nativeName: 'English', aliases: ['en'], flag: '🇺🇸', country: 'the United States' },
+    fi: { name: 'Finnish', nativeName: 'Suomeksi', flag: '🇫🇮', country: 'Finland' },
+    fr: { name: 'French', nativeName: 'Français', flag: '🇫🇷', country: 'France' },
+    de: { name: 'German', nativeName: 'Deutsch', flag: '🇩🇪', country: 'Germany' },
+    el: { name: 'Greek', nativeName: 'Ελληνικά', flag: '🇬🇷', country: 'Greece' },
+    he: { name: 'Hebrew', nativeName: 'עברית', direction: 'rtl', flag: '🇮🇱', country: 'Israel' },
+    hu: { name: 'Hungarian', nativeName: 'Magyar', flag: '🇭🇺', country: 'Hungary' },
+    it: { name: 'Italian', nativeName: 'Italiano', flag: '🇮🇹', country: 'Italy' },
+    ja: { name: 'Japanese', nativeName: '日本語', flag: '🇯🇵', country: 'Japan' },
+    ko: { name: 'Korean', nativeName: '한국어', flag: '🇰🇷', country: 'South Korea' },
+    pl: { name: 'Polish', nativeName: 'Polski', flag: '🇵🇱', country: 'Poland' },
+    'pt-PT': {
       name: 'Portuguese (Portugal)',
       nativeName: 'Português - Portugal',
-      direction: 'ltr',
-      translationFile: 'locale/pt-PT.js',
       aliases: ['pt'],
       flag: '🇵🇹',
-      flagLabel: 'Flag of Portugal',
+      country: 'Portugal',
     },
-    {
-      code: 'pt-BR',
-      name: 'Portuguese (Brazil)',
-      nativeName: 'Português - Brasil',
+    'pt-BR': { name: 'Portuguese (Brazil)', nativeName: 'Português - Brasil', flag: '🇧🇷', country: 'Brazil' },
+    ru: { name: 'Russian', nativeName: 'Русский', flag: '🇷🇺', country: 'Russia' },
+    es: { name: 'Spanish', nativeName: 'Español', flag: '🇪🇸', country: 'Spain' },
+    sv: { name: 'Swedish', nativeName: 'Svenska', flag: '🇸🇪', country: 'Sweden' },
+    tr: { name: 'Turkish', nativeName: 'Türkçe', flag: '🇹🇷', country: 'Turkey' },
+    uk: { name: 'Ukrainian', nativeName: 'Українська', flag: '🇺🇦', country: 'Ukraine' },
+  };
+
+  const LOCALE_DEFINITIONS = Object.freeze(
+    Object.entries(LOCALES).map(([code, { country, ...locale }]) => ({
+      code,
       direction: 'ltr',
-      translationFile: 'locale/pt-BR.js',
-      flag: '🇧🇷',
-      flagLabel: 'Flag of Brazil',
-    },
-    {
-      code: 'ru',
-      name: 'Russian',
-      nativeName: 'Русский',
-      direction: 'ltr',
-      translationFile: 'locale/ru.js',
-      flag: '🇷🇺',
-      flagLabel: 'Flag of Russia',
-    },
-    {
-      code: 'es',
-      name: 'Spanish',
-      nativeName: 'Español',
-      direction: 'ltr',
-      translationFile: 'locale/es.js',
-      flag: '🇪🇸',
-      flagLabel: 'Flag of Spain',
-    },
-    {
-      code: 'sv',
-      name: 'Swedish',
-      nativeName: 'Svenska',
-      direction: 'ltr',
-      translationFile: 'locale/sv.js',
-      flag: '🇸🇪',
-      flagLabel: 'Flag of Sweden',
-    },
-    {
-      code: 'tr',
-      name: 'Turkish',
-      nativeName: 'Türkçe',
-      direction: 'ltr',
-      translationFile: 'locale/tr.js',
-      flag: '🇹🇷',
-      flagLabel: 'Flag of Turkey',
-    },
-    {
-      code: 'uk',
-      name: 'Ukrainian',
-      nativeName: 'Українська',
-      direction: 'ltr',
-      translationFile: 'locale/uk.js',
-      flag: '🇺🇦',
-      flagLabel: 'Flag of Ukraine',
-    },
-  ]);
+      ...locale,
+      flagLabel: `Flag of ${country}`,
+    })),
+  );
 
   const SUPPORTED_LOCALES = Object.freeze(LOCALE_DEFINITIONS.map(({ code }) => code));
   const VALID_LOCALES = new Set(SUPPORTED_LOCALES);
@@ -15149,66 +14971,54 @@ const SmartAoEMod = (() => {
     ['!smartapply --args|…', 'apply'],
   ];
 
-  /** `!smartaoe` parameters for the help handout, grouped: [group key, [[parameter, text key], …]]. */
-  const HANDOUT_PARAMS = [
-    [
-      'shape',
-      [
-        ['--aoeType', 'aoeType'],
-        ['--radius', 'radius'],
-        ['--width', 'width'],
-        ['--origin', 'origin'],
-        ['--offset', 'offset'],
-        ['--forceIntersection', 'forceIntersection'],
-        ['--minGridArea / --minTokArea', 'minArea'],
-        ['--instant', 'instant'],
-        ['--affectsCaster', 'affectsCaster'],
-        ['--blockedBy', 'blockedBy'],
-        ['--aoeLayer', 'aoeLayer'],
-        ['--selectedID / --playerID', 'ids'],
-      ],
-    ],
-    [
-      'control',
-      [
-        ['--controlTokName', 'controlTokName'],
-        ['--controlTokSize / --controlTokSide', 'controlTokSize'],
-        ['--isDrawing / --tooltip', 'isDrawing'],
-        ['--aoeColor / --aoeOutlineColor', 'aoeColor'],
-        ['--gridColor / --outlineOnly', 'gridColor'],
-        ['--fx', 'fx'],
-        ['--spawnSound / --moveSound / --triggerSound / --deleteSound', 'sounds'],
-        ['--turnorder', 'turnorder'],
-      ],
-    ],
-    [
-      'saves',
-      [
-        ['--dc / --saveFormula', 'dc'],
-        ['--noSave / --ignore', 'noSave'],
-        ['--damageFormula1 / --damageFormula2', 'damageFormula'],
-        ['--damageType1 / --damageType2', 'damageType'],
-        ['--damageSaveRule', 'damageSaveRule'],
-        ['--bar / --autoApply', 'bar'],
-        ['--resistAttr / --vulnerableAttr / --immunityAttr', 'defences'],
-        ['--resistanceRule / --vulnerableRule', 'rules'],
-        ['--resource', 'resource'],
-        ['--conditionFail / --conditionPass', 'conditions'],
-        ['--zeroHPmarker / --removeAtZero', 'zeroHP'],
-        ['--casterCondition', 'casterCondition'],
-      ],
-    ],
-    [
-      'card',
-      [
-        ['--title / --leftSub / --rightSub / --desc', 'cardText'],
-        ['--hideNames', 'hideNames'],
-        ['--whisperAll / --whisperResults', 'whisper'],
-        ['--chatAvatarsEnabled', 'chatAvatars'],
-        ['--titleCardBackground …', 'styling'],
-      ],
-    ],
-  ];
+  /** `!smartaoe` parameters for the help handout, grouped: group key → text key → parameter. */
+  const HANDOUT_PARAMS = {
+    shape: {
+      aoeType: '--aoeType',
+      radius: '--radius',
+      width: '--width',
+      origin: '--origin',
+      offset: '--offset',
+      forceIntersection: '--forceIntersection',
+      minArea: '--minGridArea / --minTokArea',
+      instant: '--instant',
+      affectsCaster: '--affectsCaster',
+      blockedBy: '--blockedBy',
+      aoeLayer: '--aoeLayer',
+      ids: '--selectedID / --playerID',
+    },
+    control: {
+      controlTokName: '--controlTokName',
+      controlTokSize: '--controlTokSize / --controlTokSide',
+      isDrawing: '--isDrawing / --tooltip',
+      aoeColor: '--aoeColor / --aoeOutlineColor',
+      gridColor: '--gridColor / --outlineOnly',
+      fx: '--fx',
+      sounds: '--spawnSound / --moveSound / --triggerSound / --deleteSound',
+      turnorder: '--turnorder',
+    },
+    saves: {
+      dc: '--dc / --saveFormula',
+      noSave: '--noSave / --ignore',
+      damageFormula: '--damageFormula1 / --damageFormula2',
+      damageType: '--damageType1 / --damageType2',
+      damageSaveRule: '--damageSaveRule',
+      bar: '--bar / --autoApply',
+      defences: '--resistAttr / --vulnerableAttr / --immunityAttr',
+      rules: '--resistanceRule / --vulnerableRule',
+      resource: '--resource',
+      conditions: '--conditionFail / --conditionPass',
+      zeroHP: '--zeroHPmarker / --removeAtZero',
+      casterCondition: '--casterCondition',
+    },
+    card: {
+      cardText: '--title / --leftSub / --rightSub / --desc',
+      hideNames: '--hideNames',
+      whisper: '--whisperAll / --whisperResults',
+      chatAvatars: '--chatAvatarsEnabled',
+      styling: '--titleCardBackground …',
+    },
+  };
 
   /** Example macros for the help handout: [title key, macro text]. */
   const HANDOUT_EXAMPLES = [
@@ -15430,18 +15240,20 @@ const SmartAoEMod = (() => {
     );
     const params =
       p('params.intro') +
-      HANDOUT_PARAMS.map(
-        ([group, rows]) =>
-          h3(tx('params.groups.' + group)) +
-          handoutTable(
-            [tx('params.colParameter'), tx('params.colValues'), tx('params.colDefault')],
-            rows.map(([name, key]) => [
-              handoutCode(name),
-              escapeHandoutHtml(tx('params.rows.' + key + '.values')),
-              escapeHandoutHtml(tx('params.rows.' + key + '.def')),
-            ]),
-          ),
-      ).join('');
+      Object.entries(HANDOUT_PARAMS)
+        .map(
+          ([group, rows]) =>
+            h3(tx('params.groups.' + group)) +
+            handoutTable(
+              [tx('params.colParameter'), tx('params.colValues'), tx('params.colDefault')],
+              Object.entries(rows).map(([key, name]) => [
+                handoutCode(name),
+                escapeHandoutHtml(tx('params.rows.' + key + '.values')),
+                escapeHandoutHtml(tx('params.rows.' + key + '.def')),
+              ]),
+            ),
+        )
+        .join('');
     const examples = HANDOUT_EXAMPLES.map(
       ([key, macro]) => h3(tx('examples.' + key)) + `<pre style="${S.pre}">${escapeHandoutHtml(macro)}</pre>`,
     ).join('');
@@ -17459,6 +17271,84 @@ const SmartAoEMod = (() => {
   // ————— INSTALL —————
 
   /**
+   * One preset AoE ability of the control token character.
+   *
+   * @param {string} name - Ability name.
+   * @param {string[]} params - "parameter|value" of its !smartaoe macro.
+   * @returns {Array} The ability as [name, macro action, token action?].
+   */
+  const preset = (name, params) => {
+    const lines = params.map((p) => `  --${p}\n`).join('');
+    return [name, `!smartaoe {{\n${lines}}}`, false];
+  };
+
+  /**
+   * A preset AoE in several sizes.
+   *
+   * @param {string} suffix - The abilities' names after the size, such as "Square-Caster".
+   * @param {number[]} sizes - Sizes in feet.
+   * @param {Function} params - Gives the parameters for a size.
+   * @returns {Array[]} Abilities.
+   */
+  const presets = (suffix, sizes, params) => sizes.map((ft) => preset(`${ft}ft-${suffix}`, params(ft)));
+
+  const FX = 'fx|burn-fire';
+  const HALF_SQUARE = 'minGridArea|0.5';
+  const FROM_FACE = 'origin|nearest, face';
+  const CENTRES = 'forceIntersection|0';
+  const CORNERS = 'forceIntersection|1';
+
+  /**
+   * A shape cast at range, in every size, and the one whose size is set by moving its control token.
+   *
+   * @param {string} suffix - The abilities' names after the size.
+   * @param {string} type - --aoeType.
+   * @param {string[]} rest - Other parameters.
+   * @returns {Array[]} Abilities.
+   */
+  const rangePresets = (suffix, type, rest) => [
+    ...presets(suffix, [5, 10, 20, 30, 40], (ft) => [`aoeType|${type}, float`, `radius|${ft / 2}ft`, ...rest]),
+    preset(`Variable-${suffix}`, [`aoeType|${type}`, ...rest]),
+  ];
+
+  /**
+   * A shape centred on the caster.
+   *
+   * @param {string} suffix - The abilities' names between the size and "-Caster".
+   * @param {number[]} sizes - Radii in feet.
+   * @param {string} type - --aoeType.
+   * @param {string[]} rest - Other parameters.
+   * @returns {Array[]} Abilities.
+   */
+  const casterPresets = (suffix, sizes, type, rest) =>
+    presets(`${suffix}-Caster`, sizes, (ft) => [
+      `aoeType|${type}, float`,
+      'controlTokName|self',
+      `radius|${ft}ft`,
+      ...rest,
+    ]);
+
+  /**
+   * A line or cone from the caster.
+   *
+   * @param {string} suffix - The abilities' names after the size.
+   * @param {number[]} sizes - Lengths in feet.
+   * @param {string} type - --aoeType.
+   * @param {string[]} rest - Other parameters.
+   * @returns {Array[]} Abilities.
+   */
+  const aimedPresets = (suffix, sizes, type, rest) =>
+    presets(suffix, sizes, (ft) => [`aoeType|${type}`, `radius|${ft}ft`, ...rest]);
+
+  const ALL_SIZES = [5, 10, 15, 20, 30, 40];
+  const CONE_SIZES = [15, 30, 60];
+  const CASTER_CIRCLE = [HALF_SQUARE, CENTRES, FX];
+  const CONE_5E = [FROM_FACE, 'minGridArea|0.25', FX];
+  const CONE_PF = ['origin|nearest', CORNERS, 'minGridArea|0.50', FX];
+  const CONE_ANY = 'cone, ?{Enter cone angle|90}'; //the user enters the angle
+  const CONE_ANY_START = ['minGridArea|0.50', FROM_FACE];
+
+  /**
    * Abilities given to the AoEControlToken character SmartAoE creates on first run: [name, macro action, token
    * action?]. The AoEGenerator macro links to the AoE ones by name.
    */
@@ -17467,228 +17357,22 @@ const SmartAoEMod = (() => {
     ['CCW', '!smartrotateorigin ccw', true],
     ['Trigger-ALL', '!smarttrigger', true],
     ['Trigger-Target', '!smartquery @{target|Choose a Target|token_id}', true],
-    //Square, float
-    ['5ft-Square', '!smartaoe {{\n  --aoeType|square, float\n  --radius|2.5ft\n  --fx|burn-fire\n}}', false],
-    ['10ft-Square', '!smartaoe {{\n  --aoeType|square, float\n  --radius|5ft\n  --fx|burn-fire\n}}', false],
-    ['20ft-Square', '!smartaoe {{\n  --aoeType|square, float\n  --radius|10ft\n  --fx|burn-fire\n}}', false],
-    ['30ft-Square', '!smartaoe {{\n  --aoeType|square, float\n  --radius|15ft\n  --fx|burn-fire\n}}', false],
-    ['40ft-Square', '!smartaoe {{\n  --aoeType|square, float\n  --radius|20ft\n  --fx|burn-fire\n}}', false],
-    ['Variable-Square', '!smartaoe {{\n  --aoeType|square\n  --fx|burn-fire\n}}', false],
-    //Circle, float
-    [
-      '5ft-Circle',
-      '!smartaoe {{\n  --aoeType|circle, float\n  --radius|2.5ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '10ft-Circle',
-      '!smartaoe {{\n  --aoeType|circle, float\n  --radius|5ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '20ft-Circle',
-      '!smartaoe {{\n  --aoeType|circle, float\n  --radius|10ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '30ft-Circle',
-      '!smartaoe {{\n  --aoeType|circle, float\n  --radius|15ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '40ft-Circle',
-      '!smartaoe {{\n  --aoeType|circle, float\n  --radius|20ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    ['Variable-Circle', '!smartaoe {{\n  --aoeType|circle\n  --minGridArea|0.5\n  --fx|burn-fire\n}}', false],
-    //PF circle, float
-    [
-      '5ft-PF-Circle',
-      '!smartaoe {{\n  --aoeType|PFcircle, float\n  --radius|2.5ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '10ft-PF-Circle',
-      '!smartaoe {{\n  --aoeType|PFcircle, float\n  --radius|5ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '20ft-PF-Circle',
-      '!smartaoe {{\n  --aoeType|PFcircle, float\n  --radius|10ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '30ft-PF-Circle',
-      '!smartaoe {{\n  --aoeType|PFcircle, float\n  --radius|15ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '40ft-PF-Circle',
-      '!smartaoe {{\n  --aoeType|PFcircle, float\n  --radius|20ft\n  --minGridArea|0.5\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    ['Variable-PF-Circle', '!smartaoe {{\n  --aoeType|PFcircle\n  --minGridArea|0.5\n  --fx|burn-fire\n}}', false],
-    //Centered on Caster, square
-    [
-      '5ft-Square-Caster',
-      '!smartaoe {{\n  --aoeType|square, float\n  --controlTokName|self\n  --radius|5ft\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '10ft-Square-Caster',
-      '!smartaoe {{\n  --aoeType|square, float\n  --controlTokName|self\n  --radius|10ft\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '15ft-Square-Caster',
-      '!smartaoe {{\n  --aoeType|square, float\n  --controlTokName|self\n  --radius|15ft\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '20ft-Square-Caster',
-      '!smartaoe {{\n  --aoeType|square, float\n  --controlTokName|self\n  --radius|20ft\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '30ft-Square-Caster',
-      '!smartaoe {{\n  --aoeType|square, float\n  --controlTokName|self\n  --radius|30ft\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '40ft-Square-Caster',
-      '!smartaoe {{\n  --aoeType|square, float\n  --controlTokName|self\n  --radius|40ft\n  --forceIntersection|0\n}}',
-      false,
-    ],
-    //Centered on Caster, circle
-    [
-      '5ft-Circle-Caster',
-      '!smartaoe {{\n  --aoeType|circle, float\n  --controlTokName|self\n  --radius|5ft\n  --minGridArea|0.5\n --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '10ft-Circle-Caster',
-      '!smartaoe {{\n  --aoeType|circle, float\n  --controlTokName|self\n  --radius|10ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '15ft-Circle-Caster',
-      '!smartaoe {{\n  --aoeType|circle, float\n  --controlTokName|self\n  --radius|15ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '20ft-Circle-Caster',
-      '!smartaoe {{\n  --aoeType|circle, float\n  --controlTokName|self\n  --radius|20ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '30ft-Circle-Caster',
-      '!smartaoe {{\n  --aoeType|circle, float\n  --controlTokName|self\n  --radius|30ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '40ft-Circle-Caster',
-      '!smartaoe {{\n  --aoeType|circle, float\n  --controlTokName|self\n  --radius|40ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    //Centered on Caster, PF circle
-    [
-      '5ft-PF-Circle-Caster',
-      '!smartaoe {{\n  --aoeType|PFcircle, float\n  --controlTokName|self\n  --radius|5ft\n  --minGridArea|0.5\n --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '10ft-PF-Circle-Caster',
-      '!smartaoe {{\n  --aoeType|PFcircle, float\n  --controlTokName|self\n  --radius|10ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '15ft-PF-Circle-Caster',
-      '!smartaoe {{\n  --aoeType|PFcircle, float\n  --controlTokName|self\n  --radius|15ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '20ft-PF-Circle-Caster',
-      '!smartaoe {{\n  --aoeType|PFcircle, float\n  --controlTokName|self\n  --radius|20ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '30ft-PF-Circle-Caster',
-      '!smartaoe {{\n  --aoeType|PFcircle, float\n  --controlTokName|self\n  --radius|30ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '40ft-PF-Circle-Caster',
-      '!smartaoe {{\n  --aoeType|PFcircle, float\n  --controlTokName|self\n  --radius|40ft\n  --minGridArea|0.5\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    //Lines
-    ['30ft-Line', '!smartaoe {{\n  --aoeType|line\n  --radius|30ft\n  --fx|burn-fire\n}}', false],
-    ['60ft-Line', '!smartaoe {{\n  --aoeType|line\n  --radius|60ft\n  --fx|burn-fire\n}}', false],
-    ['100ft-Line', '!smartaoe {{\n  --aoeType|line\n  --radius|100ft\n  --fx|burn-fire\n}}', false],
-    ['Variable-Line', '!smartaoe {{\n  --aoeType|line\n  --fx|burn-fire\n}}', false],
-    //5e cones
-    [
-      '15ft-5eCone',
-      '!smartaoe {{\n  --aoeType|5econe\n  --radius|15ft\n  --origin|nearest, face\n  --minGridArea|0.25\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '30ft-5eCone',
-      '!smartaoe {{\n  --aoeType|5econe\n  --radius|30ft\n  --origin|nearest, face\n  --minGridArea|0.25\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '60ft-5eCone',
-      '!smartaoe {{\n  --aoeType|5econe\n  --radius|60ft\n  --origin|nearest, face\n  --minGridArea|0.25\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      'Variable-5eCone',
-      '!smartaoe {{\n  --aoeType|5econe\n  --origin|nearest,face\n  --minGridArea|0.25\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    //PF cones
-    [
-      '15ft-PFCone',
-      '!smartaoe {{\n  --aoeType|PFcone\n  --radius|15ft\n  --origin|nearest, face\n  --forceIntersection|0\n  --minGridArea|0.50\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '30ft-PFCone',
-      '!smartaoe {{\n  --aoeType|PFcone\n  --radius|30ft\n  --origin|nearest\n  --forceIntersection|1\n --minGridArea|0.50\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '60ft-PFCone',
-      '!smartaoe {{\n  --aoeType|PFcone\n  --radius|60ft\n  --origin|nearest\n  --forceIntersection|1\n --minGridArea|0.50\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      'Variable-PFCone',
-      '!smartaoe {{\n  --aoeType|PFcone\n  --origin|nearest\n  --forceIntersection|1\n --minGridArea|0.50\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    //Normal cones, user enters cone angle
-    [
-      '15ft-Cone',
-      '!smartaoe {{\n  --aoeType|cone, ?{Enter cone angle|90}\n  --radius|15ft\n  --minGridArea|0.50\n  --origin|nearest, face\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '30ft-Cone',
-      '!smartaoe {{\n  --aoeType|cone, ?{Enter cone angle|90}\n  --radius|30ft\n  --minGridArea|0.50\n  --origin|nearest, face\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      '60ft-Cone',
-      '!smartaoe {{\n  --aoeType|cone, ?{Enter cone angle|90}\n  --radius|60ft\n  --minGridArea|0.50\n  --origin|nearest, face\n  --forceIntersection|0\n  --fx|burn-fire\n}}',
-      false,
-    ],
-    [
-      'Variable-Cone',
-      '!smartaoe {{\n  --aoeType|cone, ?{Enter cone angle|90}\n  --minGridArea|0.50\n  --origin|nearest, face\n  --forceIntersection|1\n  --fx|burn-fire\n}}',
-      false,
-    ],
+    ...rangePresets('Square', 'square', [FX]),
+    ...rangePresets('Circle', 'circle', [HALF_SQUARE, FX]),
+    ...rangePresets('PF-Circle', 'PFcircle', [HALF_SQUARE, FX]),
+    ...casterPresets('Square', [5, 10, 15, 20, 30], 'square', [CENTRES, FX]),
+    ...casterPresets('Square', [40], 'square', [CENTRES]),
+    ...casterPresets('Circle', ALL_SIZES, 'circle', CASTER_CIRCLE),
+    ...casterPresets('PF-Circle', ALL_SIZES, 'PFcircle', CASTER_CIRCLE),
+    ...aimedPresets('Line', [30, 60, 100], 'line', [FX]),
+    preset('Variable-Line', ['aoeType|line', FX]),
+    ...aimedPresets('5eCone', CONE_SIZES, '5econe', CONE_5E),
+    preset('Variable-5eCone', ['aoeType|5econe', ...CONE_5E]),
+    ...aimedPresets('PFCone', [15], 'PFcone', [FROM_FACE, CENTRES, 'minGridArea|0.50', FX]),
+    ...aimedPresets('PFCone', [30, 60], 'PFcone', CONE_PF),
+    preset('Variable-PFCone', ['aoeType|PFcone', ...CONE_PF]),
+    ...aimedPresets('Cone', CONE_SIZES, CONE_ANY, [...CONE_ANY_START, CENTRES, FX]),
+    preset('Variable-Cone', [`aoeType|${CONE_ANY}`, ...CONE_ANY_START, CORNERS, FX]),
   ];
 
   /** Stored schema versions that only need their version number updated (anything else is reset). */

@@ -46,66 +46,54 @@ export const HANDOUT_COMMANDS = [
   ['!smartapply --args|…', 'apply'],
 ];
 
-/** `!smartaoe` parameters for the help handout, grouped: [group key, [[parameter, text key], …]]. */
-export const HANDOUT_PARAMS = [
-  [
-    'shape',
-    [
-      ['--aoeType', 'aoeType'],
-      ['--radius', 'radius'],
-      ['--width', 'width'],
-      ['--origin', 'origin'],
-      ['--offset', 'offset'],
-      ['--forceIntersection', 'forceIntersection'],
-      ['--minGridArea / --minTokArea', 'minArea'],
-      ['--instant', 'instant'],
-      ['--affectsCaster', 'affectsCaster'],
-      ['--blockedBy', 'blockedBy'],
-      ['--aoeLayer', 'aoeLayer'],
-      ['--selectedID / --playerID', 'ids'],
-    ],
-  ],
-  [
-    'control',
-    [
-      ['--controlTokName', 'controlTokName'],
-      ['--controlTokSize / --controlTokSide', 'controlTokSize'],
-      ['--isDrawing / --tooltip', 'isDrawing'],
-      ['--aoeColor / --aoeOutlineColor', 'aoeColor'],
-      ['--gridColor / --outlineOnly', 'gridColor'],
-      ['--fx', 'fx'],
-      ['--spawnSound / --moveSound / --triggerSound / --deleteSound', 'sounds'],
-      ['--turnorder', 'turnorder'],
-    ],
-  ],
-  [
-    'saves',
-    [
-      ['--dc / --saveFormula', 'dc'],
-      ['--noSave / --ignore', 'noSave'],
-      ['--damageFormula1 / --damageFormula2', 'damageFormula'],
-      ['--damageType1 / --damageType2', 'damageType'],
-      ['--damageSaveRule', 'damageSaveRule'],
-      ['--bar / --autoApply', 'bar'],
-      ['--resistAttr / --vulnerableAttr / --immunityAttr', 'defences'],
-      ['--resistanceRule / --vulnerableRule', 'rules'],
-      ['--resource', 'resource'],
-      ['--conditionFail / --conditionPass', 'conditions'],
-      ['--zeroHPmarker / --removeAtZero', 'zeroHP'],
-      ['--casterCondition', 'casterCondition'],
-    ],
-  ],
-  [
-    'card',
-    [
-      ['--title / --leftSub / --rightSub / --desc', 'cardText'],
-      ['--hideNames', 'hideNames'],
-      ['--whisperAll / --whisperResults', 'whisper'],
-      ['--chatAvatarsEnabled', 'chatAvatars'],
-      ['--titleCardBackground …', 'styling'],
-    ],
-  ],
-];
+/** `!smartaoe` parameters for the help handout, grouped: group key → text key → parameter. */
+export const HANDOUT_PARAMS = {
+  shape: {
+    aoeType: '--aoeType',
+    radius: '--radius',
+    width: '--width',
+    origin: '--origin',
+    offset: '--offset',
+    forceIntersection: '--forceIntersection',
+    minArea: '--minGridArea / --minTokArea',
+    instant: '--instant',
+    affectsCaster: '--affectsCaster',
+    blockedBy: '--blockedBy',
+    aoeLayer: '--aoeLayer',
+    ids: '--selectedID / --playerID',
+  },
+  control: {
+    controlTokName: '--controlTokName',
+    controlTokSize: '--controlTokSize / --controlTokSide',
+    isDrawing: '--isDrawing / --tooltip',
+    aoeColor: '--aoeColor / --aoeOutlineColor',
+    gridColor: '--gridColor / --outlineOnly',
+    fx: '--fx',
+    sounds: '--spawnSound / --moveSound / --triggerSound / --deleteSound',
+    turnorder: '--turnorder',
+  },
+  saves: {
+    dc: '--dc / --saveFormula',
+    noSave: '--noSave / --ignore',
+    damageFormula: '--damageFormula1 / --damageFormula2',
+    damageType: '--damageType1 / --damageType2',
+    damageSaveRule: '--damageSaveRule',
+    bar: '--bar / --autoApply',
+    defences: '--resistAttr / --vulnerableAttr / --immunityAttr',
+    rules: '--resistanceRule / --vulnerableRule',
+    resource: '--resource',
+    conditions: '--conditionFail / --conditionPass',
+    zeroHP: '--zeroHPmarker / --removeAtZero',
+    casterCondition: '--casterCondition',
+  },
+  card: {
+    cardText: '--title / --leftSub / --rightSub / --desc',
+    hideNames: '--hideNames',
+    whisper: '--whisperAll / --whisperResults',
+    chatAvatars: '--chatAvatarsEnabled',
+    styling: '--titleCardBackground …',
+  },
+};
 
 /** Example macros for the help handout: [title key, macro text]. */
 export const HANDOUT_EXAMPLES = [
@@ -226,7 +214,8 @@ export const handoutHeader = function (title, subtitle) {
 };
 
 // One width for every language button (room for a flag and "pt-BR"), after the button style so it wins.
-const LOCALE_BUTTON_LAYOUT = 'display:block;width:6.4em;box-sizing:border-box;margin:1px 0;text-align:center;white-space:nowrap;';
+const LOCALE_BUTTON_LAYOUT =
+  'display:block;width:6.4em;box-sizing:border-box;margin:1px 0;text-align:center;white-space:nowrap;';
 
 /**
  * Builds a flag image for a locale (Roll20 on Windows shows emoji flags as letter pairs).
@@ -326,18 +315,20 @@ export const buildHandoutHtml = function (locale = getConfig().language) {
   );
   const params =
     p('params.intro') +
-    HANDOUT_PARAMS.map(
-      ([group, rows]) =>
-        h3(tx('params.groups.' + group)) +
-        handoutTable(
-          [tx('params.colParameter'), tx('params.colValues'), tx('params.colDefault')],
-          rows.map(([name, key]) => [
-            handoutCode(name),
-            escapeHandoutHtml(tx('params.rows.' + key + '.values')),
-            escapeHandoutHtml(tx('params.rows.' + key + '.def')),
-          ]),
-        ),
-    ).join('');
+    Object.entries(HANDOUT_PARAMS)
+      .map(
+        ([group, rows]) =>
+          h3(tx('params.groups.' + group)) +
+          handoutTable(
+            [tx('params.colParameter'), tx('params.colValues'), tx('params.colDefault')],
+            Object.entries(rows).map(([key, name]) => [
+              handoutCode(name),
+              escapeHandoutHtml(tx('params.rows.' + key + '.values')),
+              escapeHandoutHtml(tx('params.rows.' + key + '.def')),
+            ]),
+          ),
+      )
+      .join('');
   const examples = HANDOUT_EXAMPLES.map(
     ([key, macro]) => h3(tx('examples.' + key)) + `<pre style="${S.pre}">${escapeHandoutHtml(macro)}</pre>`,
   ).join('');
