@@ -1204,6 +1204,10 @@ export function changeScenery(trap, params, selected) {
  */
 export function setThemeProperty(trap, argv, selected) {
   const theme = getTheme();
+  // The None theme has no properties, but an old TrapMaker card can still carry theme buttons.
+  if (typeof theme?.modifyTrapProperty !== 'function') {
+    return { ok: false, problems: [{ key: 'messages.chooseTheme' }] };
+  }
   const before = trap.get('gmnotes');
   if (!parseConfig(trap).ok) {
     return { ok: false, problems: [{ key: 'config.fixFirst' }] };

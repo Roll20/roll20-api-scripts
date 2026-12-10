@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-09T18:26:27.573Z
+ * Built: 2026-12-10T00:23:26.366Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T18:26:27.573Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T00:23:26.366Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -27255,6 +27255,10 @@ const ItsaTrapMod = (() => {
    */
   function setThemeProperty(trap, argv, selected) {
     const theme = getTheme();
+    // The None theme has no properties, but an old TrapMaker card can still carry theme buttons.
+    if (typeof theme?.modifyTrapProperty !== 'function') {
+      return { ok: false, problems: [{ key: 'messages.chooseTheme' }] };
+    }
     const before = trap.get('gmnotes');
     if (!parseConfig(trap).ok) {
       return { ok: false, problems: [{ key: 'config.fixFirst' }] };

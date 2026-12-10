@@ -197,6 +197,17 @@ test('choosing a theme whose Mod is missing warns the GM and keeps the choice', 
   assert.equal(api.iatState().settings.theme, 'rim4');
 });
 
+test('with the theme set to None, an old theme button asks for a theme and changes nothing', () => {
+  const { api } = startWith('none');
+  const trap = addTrap(api, { config: { message: 'Click.' } });
+  const before = trap.get('gmnotes');
+  api.command(`!itsatrap theme ${trap.id} spotDC&&12`);
+  const chat = api.allChat();
+  assert.doesNotMatch(chat, /not a function/);
+  assert.match(chat, /Choose your game(&#039;|')s trap theme in Settings/);
+  assert.equal(trap.get('gmnotes'), before);
+});
+
 test('an unknown theme is refused', () => {
   const { api } = startWith('auto');
   api.command('!itsatrap set-setting theme chess');
