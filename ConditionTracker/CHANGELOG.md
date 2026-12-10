@@ -36,6 +36,7 @@ Condition Tracker gets the house look shared by MidNiteShadow7's Mods, an option
 - 18 translated strings in Afrikaans, Danish, Finnish, Dutch, Portuguese, Russian and Turkish carried invisible zero-width characters left by the translator. They are removed.
 - `--config marker-clear` now clears a condition's marker, and it stays cleared. Before, the game system's default marker came straight back when the setting was saved.
 - Deleting a condition's Turn Tracker row straight after applying it now ends the condition at once and removes its marker. Before, it stayed active until the next change to the Turn Tracker.
+- `--config language` refuses JavaScript's built-in names, such as `constructor`, as it does any other language it does not have. Before, it accepted them and switched the game to English.
 - The Duration label in the apply summary and the Remove button in the menus were always in English. They are now translated.
 
 ### Removed
