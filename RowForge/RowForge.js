@@ -5,7 +5,7 @@
  * Name: RowForge
  * Script: RowForge.js
  * Version: 1.0.0
- * Built: 2026-12-09T20:25:08.099Z
+ * Built: 2026-12-10T18:00:15.290Z
  */
 const RowForgeMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const RowForgeMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'RowForge';
   const SCRIPT_VERSION = '1.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T20:25:08.099Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T18:00:15.290Z';
 
   const STATE_KEY = SCRIPT_NAME;
   const SCHEMA_VERSION = 1;
@@ -3406,8 +3406,8 @@ const RowForgeMod = (() => {
           `<div>${escapeForChat(t('messages.noMasters', lang, { character: character.get('name'), prefix: getSettings().masterPrefix }))}</div>`
         );
       } else if (targets.length === 0) {
-        body.push(`<div>${escapeForChat(t('messages.selectTarget', lang))}</div>`);
         body.push(
+          `<div>${escapeForChat(t('messages.selectTarget', lang))}</div>`,
           buildButtonRows(
             masters.map((master) => ({
               label: `${master.name} (${master.section})`,

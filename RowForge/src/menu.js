@@ -182,8 +182,8 @@ export function showMenu(playerId, targets) {
         `<div>${escapeForChat(t('messages.noMasters', lang, { character: character.get('name'), prefix: getSettings().masterPrefix }))}</div>`
       );
     } else if (targets.length === 0) {
-      body.push(`<div>${escapeForChat(t('messages.selectTarget', lang))}</div>`);
       body.push(
+        `<div>${escapeForChat(t('messages.selectTarget', lang))}</div>`,
         buildButtonRows(
           masters.map((master) => ({
             label: `${master.name} (${master.section})`,
