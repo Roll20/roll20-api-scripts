@@ -5,7 +5,7 @@
  * Name: TaskAutomation
  * Script: TaskAutomation.js
  * Version: 1.1.0
- * Built: 2026-12-10T20:18:13.638Z
+ * Built: 2026-12-10T23:00:48.962Z
  */
 const TaskAutomationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const TaskAutomationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'TaskAutomation';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T20:18:13.638Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T23:00:48.962Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -2539,7 +2539,7 @@ const TaskAutomationMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();

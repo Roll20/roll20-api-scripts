@@ -389,3 +389,16 @@ test('a signal carries its value to the task that waits for it', () => {
   assert.equal(heard('-2.5'), 'got -2.5');
   assert.equal(heard('"well met"'), 'got well met');
 });
+
+test('a language TaskAutomation does not have is refused', () => {
+  const api = game();
+  const language = () => api.taState().config.language;
+  for (const name of ['constructor', 'toString', '__proto__', 'hasOwnProperty', 'klingon', 'xx']) {
+    assert.match(api.ta(`config set language ${name}`), /Unknown setting or value/, name);
+    assert.equal(language(), 'en-US', name);
+  }
+  for (const name of ['EN', 'en', 'en-us', 'en-US']) {
+    assert.doesNotMatch(api.ta(`config set language ${name}`), /Unknown setting or value/, name);
+    assert.equal(language(), 'en-US', name);
+  }
+});
