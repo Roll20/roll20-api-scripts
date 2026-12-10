@@ -53,9 +53,14 @@ if (explicitVersion) {
     // Prerelease: 1.0.0-alpha.3 → 1.0.0-alpha.4  /  1.0.0-alpha → 1.0.0-alpha.1
     const semver = current.slice(0, dashIdx);
     const prerelease = current.slice(dashIdx + 1);
-    const trailingNumber = prerelease.match(/^(.*?)(\d+)$/);
-    if (trailingNumber) {
-      nextVersion = `${semver}-${trailingNumber[1]}${Number(trailingNumber[2]) + 1}`;
+    // Split off the trailing digits by hand (no backtracking regex).
+    let digitsAt = prerelease.length;
+    while (digitsAt > 0 && prerelease[digitsAt - 1] >= '0' && prerelease[digitsAt - 1] <= '9') {
+      digitsAt -= 1;
+    }
+    if (digitsAt < prerelease.length) {
+      const head = prerelease.slice(0, digitsAt);
+      nextVersion = `${semver}-${head}${Number(prerelease.slice(digitsAt)) + 1}`;
     } else {
       nextVersion = `${semver}-${prerelease}.1`;
     }

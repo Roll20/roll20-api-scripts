@@ -16,7 +16,9 @@ const dir = path.join(
 const load = async (code) =>
   (await import(pathToFileURL(path.join(dir, `${code}.js`)).href)).default;
 const tokens = (s) =>
-  [...String(s).matchAll(/\{\w+\}|--[a-z-]+|!modpanel|\*\*|\/ssr?\b/g)].map((m) => m[0]).sort();
+  [...String(s).matchAll(/\{\w+\}|--[a-z-]+|!modpanel|\*\*|\/ssr?\b/g)]
+    .map((m) => m[0])
+    .sort((a, b) => a.localeCompare(b));
 
 const en = await load('en-US');
 const codes = process.argv.slice(2).length
