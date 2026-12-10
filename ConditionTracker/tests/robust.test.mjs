@@ -150,6 +150,22 @@ test('a saved effect on a nameless token is announced by name in the same way', 
   assert.equal(g.ctState().active[1].targetName, 'Goblin');
 });
 
+test('--saved add refuses a condition that does not exist', async () => {
+  const g = await game();
+  const add = (rest) => say(g, `--saved add --condition ${rest}`, [g.gob.token]);
+  for (const bad of [
+    'Nonsense',
+    'Nonsense --visibility gm',
+    'constructor --gm-label x',
+    'Nonsense --other x',
+  ]) {
+    assert.match(await add(bad), /Condition must be one of the predefined/, bad);
+  }
+  assert.equal(g.ctState().savedEffects[g.gob.token.id], undefined);
+  await add('grappled --visibility gm');
+  assert.equal(g.ctState().savedEffects[g.gob.token.id][0].condition, 'Grappled');
+});
+
 test('buttons with wide characters or one very long word get room to wrap', async () => {
   const heights = (html) => [...html.matchAll(/[^-]height:([\d.]+)em/g)].map((m) => Number(m[1]));
   const g = await game();

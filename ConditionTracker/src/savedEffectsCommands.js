@@ -8,7 +8,7 @@ import {
   whisperError,
   whisperWarning,
 } from './chat.js';
-import { isCustomTextCondition } from './conditions.js';
+import { getCanonicalCondition, isCustomTextCondition } from './conditions.js';
 import {
   COMMAND,
   DURATION_UNTIL_REMOVED,
@@ -430,17 +430,21 @@ function handleSavedAdd(playerId, msg, args) {
     return;
   }
 
-  const conditionRaw = toText(args.condition);
+  const condition = getCanonicalCondition(args.condition);
+  if (toText(args.condition) && !condition) {
+    whisperWarning(playerId, t('ui.msg.invalidCondition', locale));
+    return;
+  }
 
   // All fields supplied — persist the effect
-  if (conditionRaw && (toText(args.visibility) || toText(args.other) || toText(args['gm-label']))) {
-    executeSavedAdd(playerId, args, tokenId);
+  if (condition && (toText(args.visibility) || toText(args.other) || toText(args['gm-label']))) {
+    executeSavedAdd(playerId, { ...args, condition }, tokenId);
     return;
   }
 
   // Condition known but labels/visibility not yet collected
-  if (conditionRaw) {
-    showSavedAddDetailsStep(playerId, tokenId, conditionRaw, locale);
+  if (condition) {
+    showSavedAddDetailsStep(playerId, tokenId, condition, locale);
     return;
   }
 

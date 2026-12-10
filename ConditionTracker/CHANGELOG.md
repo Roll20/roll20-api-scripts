@@ -40,6 +40,7 @@ Condition Tracker gets the house look shared by MidNiteShadow7's Mods, an option
 - In a language other than English, a condition is announced once, in the game's language. Before, it was announced again in English. `--lang` still adds a second announcement.
 - Text with an apostrophe or a lone quotation mark, such as `Bane's Hex`, can be typed in the wizard. Before, the mark was lost and swallowed what came after it, so the effect had no duration and never ended.
 - A token with no name is announced by its character's name, as the wizard shows it, when all players can see or control that character. Otherwise it is still "Unnamed Token".
+- `--saved add` refuses a condition that does not exist. Before, it saved it when a visibility or label was given too.
 - The Duration label in the apply summary and the Remove button in the menus were always in English. They are now translated.
 
 ### Removed
