@@ -14,6 +14,12 @@ npm run build -- --no-bump
 npm test
 ```
 
+```bash
+npm run coverage
+```
+
+`npm run coverage` runs the tests and writes their line coverage of `src/` to `coverage/lcov.info` (ignored by git), which the SonarQube scan reads.
+
 `ActionDeck.js` and `1.0.0/ActionDeck.js` are generated from `src/` by Rollup. Never edit them. `npm run build` with no arguments bumps the patch version first; use `--no-bump` until 1.0.0 is released.
 
 ## How it fits together

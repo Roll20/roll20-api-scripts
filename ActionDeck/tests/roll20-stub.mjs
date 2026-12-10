@@ -4,11 +4,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BUNDLE = fs.readFileSync(path.join(__dirname, '..', 'ActionDeck.js'), 'utf8');
+// npm run coverage passes a source-mapped test bundle, so coverage is
+// reported against src/; otherwise the tests load the built Mod.
+const BUNDLE_FILE = process.env.AD_TEST_BUNDLE || path.join(__dirname, '..', 'ActionDeck.js');
+const BUNDLE = fs.readFileSync(BUNDLE_FILE, 'utf8');
 
 /**
  * Creates an isolated Roll20-like sandbox with the bundle loaded.
@@ -126,7 +129,7 @@ export function createSandbox({ state = {}, sheetDefaults = {}, globals = {} } =
 
   Object.assign(sandbox, globals);
   vm.createContext(sandbox);
-  vm.runInContext(BUNDLE, sandbox);
+  vm.runInContext(BUNDLE, sandbox, { filename: pathToFileURL(BUNDLE_FILE).href });
 
   const api = {
     sandbox,
@@ -173,6 +176,8 @@ export function createSandbox({ state = {}, sheetDefaults = {}, globals = {} } =
     echo(msg) {
       fire('chat:message', msg);
     },
+    /** Raises any Roll20 event. */
+    fire,
     /** Raises add:<type> for an object, as Roll20 does when a sheet makes one. */
     fireAdd(obj) {
       fire(`add:${obj.attrs._type}`, obj);
