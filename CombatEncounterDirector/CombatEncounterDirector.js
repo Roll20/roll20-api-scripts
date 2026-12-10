@@ -5,7 +5,7 @@
  * Name: Combat Encounter Director
  * Script: CombatEncounterDirector.js
  * Version: 1.1.0
- * Built: 2026-12-09T18:05:15.194Z
+ * Built: 2026-12-10T21:55:27.059Z
  */
 const CombatEncounterDirectorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const CombatEncounterDirectorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Combat Encounter Director';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T18:05:15.194Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T21:55:27.059Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -6970,7 +6970,7 @@ const CombatEncounterDirectorMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -10889,7 +10889,7 @@ const CombatEncounterDirectorMod = (() => {
       apply: () => handleScaleApply(msg, playerId, lang),
     };
 
-    if (handlers[action]) {
+    if (Object.hasOwn(handlers, action)) {
       handlers[action]();
       return;
     }
@@ -11208,7 +11208,7 @@ const CombatEncounterDirectorMod = (() => {
       enumerate: () => handleReinforceEnumerate(msg, playerId, lang),
     };
 
-    if (handlers[action]) {
+    if (Object.hasOwn(handlers, action)) {
       handlers[action]();
       return;
     }
@@ -11364,9 +11364,8 @@ const CombatEncounterDirectorMod = (() => {
     const [layerArg] = args;
     const lang = locale();
     const layerMap = { token: LAYER_TOKEN, gm: LAYER_GM, map: LAYER_MAP };
-    const layer = layerMap[layerArg];
 
-    if (!layer) {
+    if (!Object.hasOwn(layerMap, layerArg)) {
       whisperError(
         playerId,
         t('errors.unknownLayer', lang, { layer: layerArg }),
@@ -11381,7 +11380,7 @@ const CombatEncounterDirectorMod = (() => {
       return;
     }
 
-    const result = moveSelectedToLayer(msg, layer);
+    const result = moveSelectedToLayer(msg, layerMap[layerArg]);
     whisper(
       playerId,
       t('titles.layerChanged', lang),
@@ -11517,7 +11516,8 @@ const CombatEncounterDirectorMod = (() => {
         );
         return;
       }
-      if (!ENCOUNTER_NAME_RE.test(name)) {
+      // JavaScript would take a template called __proto__ for the object's prototype
+      if (!ENCOUNTER_NAME_RE.test(name) || name === '__proto__') {
         whisperError(
           playerId,
           t('errors.invalidEncounterName', lang, { name }),
