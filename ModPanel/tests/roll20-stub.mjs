@@ -3,11 +3,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BUNDLE = fs.readFileSync(path.join(__dirname, '..', 'ModPanel.js'), 'utf8');
+// npm run coverage passes a source-mapped test bundle, so coverage is
+// reported against src/; otherwise the tests load the built Mod.
+const BUNDLE_FILE = process.env.MP_TEST_BUNDLE || path.join(__dirname, '..', 'ModPanel.js');
+const BUNDLE = fs.readFileSync(BUNDLE_FILE, 'utf8');
 
 /**
  * Decodes the HTML entities the Mod's escaping produces.
@@ -156,6 +159,6 @@ export function createSandbox({ state = {}, globals = {} } = {}) {
   api.add('player', { _id: 'p2', displayname: 'Player "Two"' });
 
   vm.createContext(sandbox);
-  vm.runInContext(BUNDLE, sandbox);
+  vm.runInContext(BUNDLE, sandbox, { filename: pathToFileURL(BUNDLE_FILE).href });
   return api;
 }
