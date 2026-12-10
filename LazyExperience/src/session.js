@@ -242,32 +242,26 @@ export async function addBonus(characterIds, xp, reason = '') {
 }
 
 /**
- * Takes back the last award that has not been paid yet.
+ * Takes back the latest award, unless it has been paid. An older award is never taken
+ * back past a paid one.
  *
- * @returns {object|null} The award taken back, or null.
+ * @returns {object|null} The latest award (its `undone` is not set when it was already
+ *   paid, so nothing was taken back), or null when there is none.
  */
 export function undoLast() {
   const session = getSession();
-  const award = lastOpenAward(session.awards);
+  let award = null;
+  for (const a of session.awards) {
+    if (!a.undone) award = a;
+  }
   if (!award) {
     return null;
   }
-  award.undone = true;
-  takeBack(session, award);
-  return award;
-}
-
-/**
- * Finds the newest award that has been neither paid nor undone.
- *
- * @param {object[]} awards Awards, oldest first.
- * @returns {object|null} Award, or null.
- */
-function lastOpenAward(awards) {
-  for (let i = awards.length - 1; i >= 0; i--) {
-    if (!awards[i].paid && !awards[i].undone) return awards[i];
+  if (!award.paid) {
+    award.undone = true;
+    takeBack(session, award);
   }
-  return null;
+  return award;
 }
 
 /**

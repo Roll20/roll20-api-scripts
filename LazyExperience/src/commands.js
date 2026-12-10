@@ -682,16 +682,15 @@ function cmdExclude(ctx) {
 }
 
 /**
- * `undo`: takes back the last unpaid award.
+ * `undo`: takes back the latest award, unless it has been paid.
  *
  * @param {object} ctx Command context.
  * @returns {void}
  */
-function cmdUndo({ who, flags, lang, config }) {
+function cmdUndo({ who, flags, lang }) {
   const award = undoLast();
-  const nothingKey =
-    config.payout === 'instant' ? 'messages.nothingToUndoInstant' : 'messages.nothingToUndo';
-  const text = award
+  const nothingKey = award ? 'messages.nothingToUndoInstant' : 'messages.nothingToUndo';
+  const text = award?.undone
     ? t('messages.undone', lang, {
         xp: formatNumber(award.xp),
         reason: award.reason || t(`awardKinds.${award.kind}`, lang),
