@@ -85,15 +85,98 @@ export function tRaw(key, locale) {
 }
 
 /**
+ * Says whether a locale is written from right to left.
+ *
+ * @param {string} locale Locale code.
+ * @returns {boolean} True for a right-to-left locale.
+ */
+export function isRtl(locale) {
+  const lang = getLocale(locale);
+  return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+}
+
+/**
  * Returns the text direction CSS for a locale.
  *
  * @param {string} locale Locale code.
  * @returns {string} CSS declarations, empty for left-to-right locales.
  */
 export function getDirectionStyle(locale) {
-  const lang = getLocale(locale);
-  const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-  return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+  return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+}
+
+// Keeps code left to right inside right-to-left text: a block of code, and
+// code in a sentence.
+const LTR_BLOCK_STYLE = 'direction:ltr;text-align:left;';
+const LTR_CODE_STYLE = `${LTR_BLOCK_STYLE}unicode-bidi:embed;display:inline-block;`;
+
+// Where code starts in escaped text: a command (!crl), an option (--text), a
+// comparison (>=15) or a placeholder (${who}). One hyphen does not start an
+// option inside a word; two do, as Hebrew joins "and" to the word after it.
+const CODE_START = String.raw`(?:--|(?<![\p{L}\p{N}-])[+-]|(?<![\p{L}\p{N}])!)(?=[a-z])|&[gl]t;=?(?=\d)|[$](?=&#123;)`;
+
+// The rest of a word of code. A full stop or comma at its end, and quotes,
+// belong to the sentence.
+const CODE_WORD = String.raw`(?:[\w:=|~-]|[,.](?=\w)|&(?:[gl]t|amp|#[1-9]\d*);)+`;
+
+// Code, with the words in Latin letters, options and comparisons after it.
+const CODE_IN_TEXT = new RegExp(`(?:${CODE_START})${CODE_WORD}(?: !?${CODE_WORD})*`, 'giu');
+
+/**
+ * Returns the CSS that keeps code in a sentence left to right in a
+ * right-to-left locale.
+ *
+ * @param {string} locale Locale code.
+ * @returns {string} CSS declarations, empty for left-to-right locales.
+ */
+export function getCodeDirectionStyle(locale) {
+  return isRtl(locale) ? LTR_CODE_STYLE : '';
+}
+
+/**
+ * Returns the CSS that keeps a block of code left to right in a
+ * right-to-left locale.
+ *
+ * @param {string} locale Locale code.
+ * @returns {string} CSS declarations, empty for left-to-right locales.
+ */
+export function getCodeBlockDirectionStyle(locale) {
+  return isRtl(locale) ? LTR_BLOCK_STYLE : '';
+}
+
+/**
+ * Keeps the commands, options and other code shown in a message or handout
+ * left to right, so a right-to-left language does not move a command's "!"
+ * to its far end. Code that is left to right already is left alone, and
+ * other languages get the HTML back unchanged.
+ *
+ * @param {string} html Trusted HTML, with "<" and ">" escaped in its text and attributes.
+ * @param {string} locale Locale code.
+ * @returns {string} HTML.
+ */
+export function keepCodeLtr(html, locale) {
+  if (!isRtl(locale)) {
+    return html;
+  }
+  const spans = (text) =>
+    text.replaceAll(CODE_IN_TEXT, (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`);
+  // Only text is searched: a tag holds the commands of links.
+  const [start, ...rest] = html.split('<');
+  // The closing tag of the code being passed over.
+  let codeEnd = '';
+  const parts = rest.map((part) => {
+    const end = part.indexOf('>');
+    let tag = part.slice(0, end);
+    const text = part.slice(end + 1);
+    if (codeEnd) {
+      codeEnd = tag === codeEnd ? '' : codeEnd;
+    } else if (tag === 'code' || tag.includes(LTR_BLOCK_STYLE)) {
+      codeEnd = `/${tag.split(' ', 1)[0]}`;
+      tag = tag === 'code' ? `code style="${LTR_CODE_STYLE}"` : tag;
+    }
+    return `<${tag}>${codeEnd ? text : spans(text)}`;
+  });
+  return spans(start) + parts.join('');
 }
 
 /**

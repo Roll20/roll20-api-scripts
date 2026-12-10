@@ -25,6 +25,8 @@ import {
   HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
+import { getCodeBlockDirectionStyle, getDirectionStyle, keepCodeLtr } from './i18n.js';
+import { getConfig } from './state.js';
 import { escapeAttr, escapeHtml } from './utils.js';
 
 const CHAT_CARD_STYLE = [
@@ -119,6 +121,22 @@ const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6
 const BOX_STYLE = 'padding:4px 8px;border-radius:4px;font-size:0.95em';
 
 /**
+ * Draws a message's box in the text direction of the language in use. The
+ * direction goes last in the style, because it has to win over a card's own
+ * text-align.
+ *
+ * @param {string} style CSS declarations.
+ * @param {string} html Trusted HTML.
+ * @returns {string} HTML string.
+ */
+function buildBox(style, html) {
+  const lang = getConfig().language;
+  const direction = getDirectionStyle(lang);
+  const css = direction ? `${style};${direction}` : style;
+  return keepCodeLtr(`<div style="${css}">${html}</div>`, lang);
+}
+
+/**
  * Returns the whisper target for a player, falling back to all GMs.
  *
  * Double quotes are stripped so the name is safe inside /w "name".
@@ -203,7 +221,7 @@ export function broadcast(title, body) {
  */
 export function whisperWarning(playerId, message) {
   const style = `background:${COLOR_WARNING_BG};color:${COLOR_WARNING_TEXT};border:1px solid ${COLOR_WARNING_BORDER};${BOX_STYLE}`;
-  whisperHtml(playerId, `<div style="${style}">${escapeHtml(message)}</div>`);
+  whisperHtml(playerId, buildBox(style, escapeHtml(message)));
 }
 
 /**
@@ -219,10 +237,7 @@ export function whisperError(playerId, message, hint) {
   const hintHtml = hint
     ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
     : '';
-  whisperHtml(
-    playerId,
-    `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`
-  );
+  whisperHtml(playerId, buildBox(style, `<strong>${escapeHtml(message)}</strong>${hintHtml}`));
 }
 
 /**
@@ -234,12 +249,9 @@ export function whisperError(playerId, message, hint) {
  */
 export function buildCard(title, body) {
   const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
-  return [
-    `<div style="${CHAT_CARD_STYLE}">`,
-    `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
-    `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-    '</div>',
-  ].join('');
+  const header = `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`;
+  const content = `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`;
+  return buildBox(CHAT_CARD_STYLE, `${header}${content}`);
 }
 
 /**
@@ -252,7 +264,7 @@ export function buildCard(title, body) {
  */
 export function buildLine(html, extraStyle = '') {
   const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-  return `<div style="${style}">${html}</div>`;
+  return buildBox(style, html);
 }
 
 /**
@@ -487,12 +499,15 @@ export function buildButtonRows(rows, layout = {}) {
 }
 
 /**
- * Builds a block of monospace text, keeping line breaks.
+ * Builds a block of monospace text, keeping line breaks. It is code, so it
+ * stays left to right in every language.
  *
  * @param {string} text Text (escaped here).
  * @returns {string} HTML string.
  */
 export function buildCode(text) {
   const style = `font-family:monospace;font-size:0.85em;white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,0.25);color:${COLOR_TEXT};padding:3px 5px;border-radius:3px;margin:2px 0`;
-  return `<div style="${style}">${escapeHtml(text).replaceAll(/\r?\n/g, '<br>')}</div>`;
+  const direction = getCodeBlockDirectionStyle(getConfig().language);
+  const css = direction ? `${style};${direction}` : style;
+  return `<div style="${css}">${escapeHtml(text).replaceAll(/\r?\n/g, '<br>')}</div>`;
 }

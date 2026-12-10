@@ -916,3 +916,101 @@ test('placeholders and template fields named after a JavaScript built-in', () =>
     assert.match(JSON.stringify(other.actions()), /got yes/, name);
   }
 });
+
+// Commands that between them send every kind of card and message.
+const TOUR = [
+  '!crl',
+  '!crl new Crit --results crit --total >=15 --commands /em Crit!',
+  '!crl show Crit',
+  '!crl config',
+  '!crl config language',
+  '!crl help',
+  '!crl delete Crit',
+  '!crl allowapi',
+  '!crl test Crit',
+  '!crl journal',
+  '!crl inspect',
+  '!crl inspect off',
+  '!crl show Nobody',
+  '!crl edit Crit --total lots',
+  '!crl new Empty --text x',
+  '!crl test Empty',
+  '!crl dance',
+];
+
+/** Runs the tour in a language, returning its game and whispers. */
+function tour(language) {
+  const game = createSandbox({ state: installedState({ language, showReadyMessage: true }) });
+  game.ready();
+  for (const line of TOUR) {
+    game.command(line);
+  }
+  game.say({ content: '!splay hi', type: 'api' });
+  game.command('!crl inspect');
+  rollAttack(game, 12, { content: '{{rname=Sword}} {{r1=$[[0]]}}', action: { action: 'x' } });
+  const html = game.chat.map((c) => String(c.text)).filter((text) => text.startsWith('/w '));
+  return { game, html: html.map((text) => text.replace(/^\/w (?:gm|"[^"]*") /, '')) };
+}
+
+const LTR_BLOCK = 'direction:ltr;text-align:left;';
+const LTR_CODE = `${LTR_BLOCK}unicode-bidi:embed;display:inline-block;`;
+
+test('Hebrew: every card, line, warning and error runs right to left', () => {
+  const { html } = tour('he');
+  assert.ok(html.length >= TOUR.length, String(html.length));
+  for (const text of html) {
+    const style = /^<div style="([^"]*)"/.exec(text)[1];
+    assert.match(style, /[^;];direction:rtl;text-align:right;$/, text.slice(0, 200));
+  }
+});
+
+test('Hebrew: code stays left to right, and links are left alone', () => {
+  const { game, html } = tour('he');
+  const all = html.join('\n');
+  const span = (code) => `<span style="${LTR_CODE}">${code}</span>`;
+  // A command, an option, a comparison and a placeholder in a sentence.
+  for (const code of ['!crl help', '--exclude', '&gt;=15', '$&#123;who&#125;']) {
+    assert.ok(all.includes(span(code)), code);
+  }
+  assert.ok(all.includes(`<code style="${LTR_CODE}">!crl show &lt;name&gt;</code>`));
+  // A hyphen joined to a Hebrew word is not part of the code after it.
+  assert.ok(all.includes(`ו${span('--commands')}`));
+  assert.doesNotMatch(all, />-API/);
+  // A block of code is one left-to-right box, with no boxes inside it.
+  assert.match(all, /margin:2px 0;direction:ltr;text-align:left;">\/em Crit!<\/div>/);
+  for (const text of [...html, ...handoutNotes(game)]) {
+    assert.doesNotMatch(text, /="[^"]*<span/);
+    assert.doesNotMatch(text, /<code>/);
+    assert.doesNotMatch(text, /<span style="[^"]*direction:ltr[^"]*">[^<]*<span/);
+  }
+  assert.match(all, /href="!crl new /);
+});
+
+test('Hebrew: handouts run right to left and keep code left to right', () => {
+  const [help] = handoutNotes(tour('he').game, /Help/);
+  assert.match(help, /^<div style="[^"]*direction:rtl;text-align:right;">/);
+  assert.ok(!/<th style="[^"]*text-align:left;[^"]*(?<!text-align:right;)">/.test(help));
+  assert.ok(help.includes(`<span style="${LTR_CODE}">!crl new</span>`));
+  assert.ok(help.includes(`color:#f3d48b;${LTR_CODE}">--templates</span>`));
+  assert.match(help, /white-space:pre-wrap;margin:6px 0;direction:ltr;text-align:left;">!crl new/);
+});
+
+test('other languages get no direction at all', () => {
+  const metadata = readFileSync(new URL('../src/locales/metadata.js', import.meta.url), 'utf8');
+  const codes = [...metadata.matchAll(/code: '([^']+)'/g)].map((m) => m[1]);
+  assert.equal(codes.length, 24);
+  for (const language of codes.filter((code) => code !== 'he')) {
+    const { game, html } = tour(language);
+    for (const text of [...html, ...handoutNotes(game)]) {
+      assert.doesNotMatch(text, /direction:|unicode-bidi/, language);
+    }
+  }
+});
+
+/** Returns the notes of the handouts whose name matches. */
+function handoutNotes(game, name = /./) {
+  return game
+    .ofType('handout')
+    .filter((h) => name.test(h.attrs.name))
+    .map((h) => h.attrs.notes);
+}
