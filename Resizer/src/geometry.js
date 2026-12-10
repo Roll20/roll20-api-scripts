@@ -233,9 +233,10 @@ export function zoomPortal(d, f) {
 }
 
 /**
- * Size and place for a graphic fitted to the page.
+ * Size and place for a graphic fitted to the page, also when it is turned on
+ * its side.
  *
- * @param {object} g Graphic attributes (width, height).
+ * @param {object} g Graphic attributes (width, height, rotation).
  * @param {object} page Page attributes.
  * @param {boolean} keepRatio Keep the graphic's shape (fit inside, centred).
  * @returns {object} New left, top, width, height.
@@ -244,10 +245,12 @@ export function fitToPage(g, page, keepRatio) {
   const { width: pw, height: ph } = pagePixels(page);
   const w = toNumber(g.width) || 1;
   const h = toNumber(g.height) || 1;
+  // Room for the graphic's own width and height: swapped when it is on its side.
+  const [roomW, roomH] = isOnItsSide(g) ? [ph, pw] : [pw, ph];
   if (!keepRatio) {
-    return { left: pw / 2, top: ph / 2, width: pw, height: ph };
+    return { left: pw / 2, top: ph / 2, width: roomW, height: roomH };
   }
-  const k = Math.min(pw / w, ph / h);
+  const k = Math.min(roomW / w, roomH / h);
   return {
     left: roundCoord(pw / 2),
     top: roundCoord(ph / 2),

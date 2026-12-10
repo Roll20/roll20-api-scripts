@@ -293,6 +293,29 @@ describe('resizing selected objects', () => {
     assert.equal(o.map.get('top'), 700);
   });
 
+  // The page is 2100 × 1400 px. A graphic turned 90° or 270° has its width
+  // running down the page.
+  for (const rotation of [90, 270, -90, 450]) {
+    test(`fit allows for a graphic turned ${rotation}°`, () => {
+      const { game, o } = setup();
+      const read = () => ['left', 'top', 'width', 'height', 'rotation'].map((k) => o.map.get(k));
+      o.map.set({ left: 300, top: 200, width: 1000, height: 500, rotation });
+      game.command('!resizer fit', [o.map]);
+      assert.deepEqual(read(), [1050, 700, 1400, 2100, rotation]);
+      game.command('!resizer undo');
+      assert.deepEqual(read(), [300, 200, 1000, 500, rotation]);
+      game.command('!resizer fit --keep-ratio', [o.map]);
+      assert.deepEqual(read(), [1050, 700, 1400, 700, rotation]);
+    });
+  }
+
+  test('fit leaves a graphic turned 180° as it would one that is not turned', () => {
+    const { game, o } = setup();
+    o.map.set({ width: 1000, height: 500, rotation: 180 });
+    game.command('!resizer fit', [o.map]);
+    assert.deepEqual([o.map.get('width'), o.map.get('height')], [2100, 1400]);
+  });
+
   test('centre across only', () => {
     const { game, o } = setup();
     game.command('!resizer center h', [o.hero, o.label]);
