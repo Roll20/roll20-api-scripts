@@ -111,13 +111,25 @@ export function recordTokenMove(tokenId, direction) {
 // ─── PROFILE CRUD ─────────────────────────────────────────────────────────────
 
 /**
+ * Looks a player's word up in a record, ignoring names such as "constructor"
+ * and "__proto__" that every JavaScript object has.
+ *
+ * @param {object} record Record to look in.
+ * @param {string} key Key to find.
+ * @returns {*} The record's own value, or null when it has none.
+ */
+function ownValue(record, key) {
+  return Object.hasOwn(record, key) ? (record[key] ?? null) : null;
+}
+
+/**
  * Returns a profile by ID, or null when not found.
  *
  * @param {string} profileId Profile ID.
  * @returns {object|null} Profile object or null.
  */
 export function getProfile(profileId) {
-  return state.ADAM.profiles[profileId] ?? null;
+  return ownValue(state.ADAM.profiles, profileId);
 }
 
 /**
@@ -201,7 +213,7 @@ export function isGlobalProfile(profileId) {
 export function getTokenProfile(tokenId) {
   const profileId = state.ADAM.tokenProfiles[tokenId];
   if (!profileId) return null;
-  return state.ADAM.profiles[profileId] ?? null;
+  return getProfile(profileId);
 }
 
 /**
@@ -222,7 +234,7 @@ export function getTokenProfileId(tokenId) {
  * @returns {boolean} True when assignment succeeded.
  */
 export function assignTokenProfile(tokenId, profileId) {
-  if (!state.ADAM.profiles[profileId]) return false;
+  if (!getProfile(profileId)) return false;
   state.ADAM.tokenProfiles[tokenId] = profileId;
   return true;
 }
@@ -289,7 +301,7 @@ export function playerControlsToken(token, playerId) {
  * @returns {object|null} Draft object or null.
  */
 export function getDraft(profileId) {
-  return state.ADAM.profileDrafts[profileId] ?? null;
+  return ownValue(state.ADAM.profileDrafts, profileId);
 }
 
 /**

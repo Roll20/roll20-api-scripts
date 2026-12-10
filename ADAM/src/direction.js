@@ -17,7 +17,7 @@ export function normalizeDirection(input) {
   if (!input) return null;
   const lower = input.trim().toLowerCase();
   if (DIRECTIONS.includes(lower)) return lower;
-  return DIRECTION_ALIASES[lower] ?? null;
+  return Object.hasOwn(DIRECTION_ALIASES, lower) ? DIRECTION_ALIASES[lower] : null;
 }
 
 /**

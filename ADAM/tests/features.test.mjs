@@ -254,6 +254,78 @@ test('a language named after part of JavaScript is refused', () => {
   assert.equal(oneClick.adam().settings.language, 'en-US');
 });
 
+// Names every JavaScript object has, which must not pass for ADAM's own
+const BUILT_IN = ['constructor', 'toString', 'valueOf', 'hasOwnProperty', '__proto__'];
+
+test('a direction named after part of JavaScript is refused', () => {
+  const api = game();
+  const tok = api.token('Hero');
+  api.command('!adam --face e', [tok]);
+  for (const name of BUILT_IN) {
+    for (const command of [
+      '!adam --face',
+      '!adam --move',
+      '!simon says face',
+      '!simon says move',
+    ]) {
+      assert.match(say(api, `${command} ${name}`, [tok], 'p1'), /Unknown direction/, name);
+    }
+    assert.equal(api.adam().tokenStates[tok.id].currentDirection, 'e', name);
+  }
+  assert.equal(tok.get('rotation'), 90);
+  assert.equal(tok.get('left'), 105);
+});
+
+test('a profile cannot be named after part of JavaScript', () => {
+  for (const [mode, player] of [
+    ['gm-only', 'gm1'],
+    ['all-users', 'p1'],
+    ['gm-approved', 'p1'],
+    ['gm-approved', 'gm1'],
+  ]) {
+    const api = game();
+    setMode(api, mode);
+    const tok = api.token('Hero', { controlledby: 'p1' });
+    const refused =
+      /Invalid profile ID|not found|does not exist|No pending draft|restricted|Only the GM|only available|requires GM approval/;
+    for (const name of BUILT_IN) {
+      for (const command of [
+        `create ${name} X`,
+        `edit-side ${name} idle south 1`,
+        `rename ${name} X`,
+        `delete ${name}`,
+        `assign ${name}`,
+        `draft ${name} X`,
+        `draft-side ${name} idle south 1`,
+        `approve ${name}`,
+        `reject ${name}`,
+      ]) {
+        const out = say(api, `!adam --profile ${command}`, [tok], player);
+        assert.match(out, refused, `${mode} ${player} ${command}`);
+        assert.doesNotMatch(out, /already exists|belongs to another|do not own|global profile/);
+      }
+    }
+    assert.equal(Object.keys(api.adam().profiles).length, 0);
+    assert.equal(Object.keys(api.adam().profileDrafts).length, 0);
+    assert.equal(api.adam().tokenProfiles[tok.id], undefined);
+    // Nothing was added to the objects every Mod shares
+    const shared = ['states', 'displayName', 'submittedBy'];
+    assert.deepEqual(
+      shared.filter((key) => key in api.adam().settings || key in {}),
+      []
+    );
+  }
+});
+
+test('a token that was given a built-in name as its profile has none', () => {
+  const api = game();
+  const tok = api.token('Hero', { currentSide: 2 });
+  api.adam().tokenProfiles[tok.id] = 'constructor';
+  assert.match(say(api, '!adam --profile show', [tok]), /no profile assigned/);
+  api.command('!adam --state walk', [tok]);
+  assert.equal(tok.get('currentSide'), 2);
+});
+
 test('every token command asks for a token, and copes with one that is gone', () => {
   const api = game();
   for (const command of ['--face n', '--state rage', '--action rage', '--menu']) {

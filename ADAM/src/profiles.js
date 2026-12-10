@@ -115,6 +115,17 @@ function playerName(playerId, fallback) {
 }
 
 /**
+ * Says whether a word may be a profile's ID: the right characters, and not a
+ * name every JavaScript object has ("constructor", "__proto__").
+ *
+ * @param {string} id Profile ID.
+ * @returns {boolean} True when it may.
+ */
+function isValidProfileId(id) {
+  return PROFILE_ID_PATTERN.test(id) && !(id in Object.prototype);
+}
+
+/**
  * Checks that a profile exists and the sender may change it, whispering the
  * reason when not.
  *
@@ -258,7 +269,7 @@ function profileShow(msg) {
 function profileCreate(msg, { id, rest, isGM }) {
   const { profileCreationMode } = getSettings();
   if (!id) return fail(msg, 'errors.profileCreateUsage', 'titles.invalidUsage');
-  if (!PROFILE_ID_PATTERN.test(id)) {
+  if (!isValidProfileId(id)) {
     return fail(msg, 'errors.profileIdInvalid', 'titles.invalidValue', { id: escapeHtml(id) });
   }
   if (!isGM && profileCreationMode === 'gm-only') {
@@ -287,7 +298,7 @@ function profileEditSide(msg, { id, rest, isGM }) {
   const side = parseSideArgs(`${id ?? ''} ${rest}`.trim());
   if (!side) return fail(msg, 'errors.profileEditSideUsage', 'titles.invalidUsage');
   if (!validSide(msg, side)) return false;
-  if (!PROFILE_ID_PATTERN.test(side.profileId)) {
+  if (!isValidProfileId(side.profileId)) {
     return fail(msg, 'errors.profileIdInvalid', 'titles.invalidValue', {
       id: escapeHtml(side.profileId),
     });
@@ -431,7 +442,7 @@ function notifyGmsOfDraft(profileId, submitterName) {
  * @returns {boolean} True when a draft may be stored under this ID.
  */
 function mayDraft(msg, id, isGM) {
-  if (!PROFILE_ID_PATTERN.test(id)) {
+  if (!isValidProfileId(id)) {
     return fail(msg, 'errors.profileIdInvalid', 'titles.invalidValue', { id: escapeHtml(id) });
   }
   if (getSettings().profileCreationMode !== 'gm-approved') {

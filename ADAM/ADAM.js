@@ -5,14 +5,14 @@
  * Name: ADAM
  * Script: ADAM.js
  * Version: 1.0.0
- * Built: 2026-12-10T21:50:58.338Z
+ * Built: 2026-12-10T22:30:31.865Z
  */
 const ADAMMod = (() => {
   'use strict';
 
   const SCRIPT_NAME = 'ADAM';
   const ADAM_VERSION = '1.0.0';
-  const ADAM_LAST_UPDATED = '2026-12-10T21:50:58.338Z';
+  const ADAM_LAST_UPDATED = '2026-12-10T22:30:31.865Z';
 
   // House colours shared by MidNiteShadow7's Mods: the dark-slate layout from
   // GMEyesOnly, with ADAM's own teal as the accent and button colour.
@@ -177,7 +177,7 @@ const ADAMMod = (() => {
     if (!input) return null;
     const lower = input.trim().toLowerCase();
     if (DIRECTIONS.includes(lower)) return lower;
-    return DIRECTION_ALIASES[lower] ?? null;
+    return Object.hasOwn(DIRECTION_ALIASES, lower) ? DIRECTION_ALIASES[lower] : null;
   }
 
   /**
@@ -328,13 +328,25 @@ const ADAMMod = (() => {
   // ─── PROFILE CRUD ─────────────────────────────────────────────────────────────
 
   /**
+   * Looks a player's word up in a record, ignoring names such as "constructor"
+   * and "__proto__" that every JavaScript object has.
+   *
+   * @param {object} record Record to look in.
+   * @param {string} key Key to find.
+   * @returns {*} The record's own value, or null when it has none.
+   */
+  function ownValue(record, key) {
+    return Object.hasOwn(record, key) ? (record[key] ?? null) : null;
+  }
+
+  /**
    * Returns a profile by ID, or null when not found.
    *
    * @param {string} profileId Profile ID.
    * @returns {object|null} Profile object or null.
    */
   function getProfile(profileId) {
-    return state.ADAM.profiles[profileId] ?? null;
+    return ownValue(state.ADAM.profiles, profileId);
   }
 
   /**
@@ -418,7 +430,7 @@ const ADAMMod = (() => {
   function getTokenProfile(tokenId) {
     const profileId = state.ADAM.tokenProfiles[tokenId];
     if (!profileId) return null;
-    return state.ADAM.profiles[profileId] ?? null;
+    return getProfile(profileId);
   }
 
   /**
@@ -439,7 +451,7 @@ const ADAMMod = (() => {
    * @returns {boolean} True when assignment succeeded.
    */
   function assignTokenProfile(tokenId, profileId) {
-    if (!state.ADAM.profiles[profileId]) return false;
+    if (!getProfile(profileId)) return false;
     state.ADAM.tokenProfiles[tokenId] = profileId;
     return true;
   }
@@ -506,7 +518,7 @@ const ADAMMod = (() => {
    * @returns {object|null} Draft object or null.
    */
   function getDraft(profileId) {
-    return state.ADAM.profileDrafts[profileId] ?? null;
+    return ownValue(state.ADAM.profileDrafts, profileId);
   }
 
   /**
@@ -8893,6 +8905,17 @@ const ADAMMod = (() => {
   }
 
   /**
+   * Says whether a word may be a profile's ID: the right characters, and not a
+   * name every JavaScript object has ("constructor", "__proto__").
+   *
+   * @param {string} id Profile ID.
+   * @returns {boolean} True when it may.
+   */
+  function isValidProfileId(id) {
+    return PROFILE_ID_PATTERN.test(id) && !(id in Object.prototype);
+  }
+
+  /**
    * Checks that a profile exists and the sender may change it, whispering the
    * reason when not.
    *
@@ -9036,7 +9059,7 @@ const ADAMMod = (() => {
   function profileCreate(msg, { id, rest, isGM }) {
     const { profileCreationMode } = getSettings();
     if (!id) return fail(msg, 'errors.profileCreateUsage', 'titles.invalidUsage');
-    if (!PROFILE_ID_PATTERN.test(id)) {
+    if (!isValidProfileId(id)) {
       return fail(msg, 'errors.profileIdInvalid', 'titles.invalidValue', { id: escapeHtml(id) });
     }
     if (!isGM && profileCreationMode === 'gm-only') {
@@ -9067,7 +9090,7 @@ const ADAMMod = (() => {
     const side = parseSideArgs(`${id ?? ''} ${rest}`.trim());
     if (!side) return fail(msg, 'errors.profileEditSideUsage', 'titles.invalidUsage');
     if (!validSide(msg, side)) return false;
-    if (!PROFILE_ID_PATTERN.test(side.profileId)) {
+    if (!isValidProfileId(side.profileId)) {
       return fail(msg, 'errors.profileIdInvalid', 'titles.invalidValue', {
         id: escapeHtml(side.profileId),
       });
@@ -9211,7 +9234,7 @@ const ADAMMod = (() => {
    * @returns {boolean} True when a draft may be stored under this ID.
    */
   function mayDraft(msg, id, isGM) {
-    if (!PROFILE_ID_PATTERN.test(id)) {
+    if (!isValidProfileId(id)) {
       return fail(msg, 'errors.profileIdInvalid', 'titles.invalidValue', { id: escapeHtml(id) });
     }
     if (getSettings().profileCreationMode !== 'gm-approved') {
