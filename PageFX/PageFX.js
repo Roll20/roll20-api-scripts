@@ -5,7 +5,7 @@
  * Name: PageFX
  * Script: PageFX.js
  * Version: 2.1.0
- * Built: 2026-12-09T20:41:37.179Z
+ * Built: 2026-12-10T20:22:53.125Z
  */
 const PageFXMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const PageFXMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'PageFX';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T20:41:37.179Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T20:22:53.125Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -15587,8 +15587,8 @@ const PageFXMod = (() => {
       clearTimeout(watchTimer);
     }
     const check = () => {
-      const key = [...getLivePages(getSettings().gmPagePreview)].sort().join('|');
       try {
+        const key = [...getLivePages(getSettings().gmPagePreview)].sort().join('|');
         if (key !== lastLiveKey) {
           syncEffects();
         }
@@ -19188,7 +19188,8 @@ const PageFXMod = (() => {
       lang: getLang(),
       ...parseArgs(words),
     };
-    if (sub in switches) {
+    // Only PageFX's own words: every object also has "constructor" and others.
+    if (Object.hasOwn(switches, sub)) {
       const { field, value, done, globalPause } = switches[sub];
       switchEffects(ctx, {
         each: (e) => {

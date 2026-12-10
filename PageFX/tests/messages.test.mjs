@@ -145,6 +145,17 @@ describe('commands that cannot be carried out', () => {
     assert.equal(effectOf(game, token).layers[0].fx.value, 'burn-fire');
   });
 
+  test('words every JavaScript object knows are unknown commands', () => {
+    for (const word of ['constructor', '__proto__', 'Constructor']) {
+      const { game } = withEffect();
+      game.command('!pagefx pause');
+      says(game, `!pagefx ${word}`, 'errors.unknownCommand', {
+        command: `!pagefx ${word.toLowerCase()}`,
+      });
+      assert.equal(game.fxState().paused, true, `${word} leaves the effects paused`);
+    }
+  });
+
   test('settings refuse values they cannot hold', () => {
     const { game } = withEffect();
     const before = plain(game.fxState().settings);
@@ -262,6 +273,22 @@ describe('when Roll20 goes wrong', () => {
     game.ready();
     assert.ok(game.logs.some((l) => l.includes('could not write the handouts: journal is full')));
     says(game, '!pagefx status', 'status.noEffects');
+  });
+
+  test('the regular check carries on after Roll20 fails to give the live pages', () => {
+    const { game, token } = withEffect();
+    const { Campaign } = game.sandbox;
+    const { isRunning } = game.sandbox.PageFX;
+    game.sandbox.Campaign = () => {
+      throw new Error('lost');
+    };
+    assert.doesNotThrow(() => game.advance(3000));
+    assert.ok(game.logs.some((l) => l.includes('ERROR in the regular check: lost')));
+    game.sandbox.Campaign = Campaign;
+    Campaign().set('playerpageid', 'page2'); // As another Mod would: no event.
+    assert.equal(isRunning(token), true);
+    game.advance(3000);
+    assert.equal(isRunning(token), false, 'the page change is noticed');
   });
 
   test('an error in an event or at start is logged, not thrown', () => {

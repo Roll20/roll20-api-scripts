@@ -28,6 +28,8 @@ Beam-like effects can be aimed at tokens, areas and players, a reticle token mar
 
 - The One-Click library and the Command Deck listed the Mod as "Page FX" (a name kept from version 1.0); it is PageFX everywhere now. The library's description is brought up to date with 2.1.0.
 - The in-game Help handout did not mention the recipes folder.
+- `!pagefx constructor`, or another word every JavaScript object knows, resumed every effect; it is now an unknown command.
+- An error from Roll20 while PageFX checked which pages players are on stopped its regular check for the rest of the session. It is now logged, and the check carries on.
 
 ## [2.0.0] - 2026-11-07
 
