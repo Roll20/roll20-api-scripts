@@ -5,14 +5,14 @@
  * Name: ADAM
  * Script: ADAM.js
  * Version: 1.0.0
- * Built: 2026-12-09T20:35:07.339Z
+ * Built: 2026-12-10T21:50:58.338Z
  */
 const ADAMMod = (() => {
   'use strict';
 
   const SCRIPT_NAME = 'ADAM';
   const ADAM_VERSION = '1.0.0';
-  const ADAM_LAST_UPDATED = '2026-12-09T20:35:07.339Z';
+  const ADAM_LAST_UPDATED = '2026-12-10T21:50:58.338Z';
 
   // House colours shared by MidNiteShadow7's Mods: the dark-slate layout from
   // GMEyesOnly, with ADAM's own teal as the accent and button colour.
@@ -7679,7 +7679,7 @@ const ADAMMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -9561,7 +9561,9 @@ const ADAMMod = (() => {
     }
 
     const normalized = result.value.trim().toLowerCase();
-    const mappedState = ACTION_STATE_MAP[normalized];
+    const mappedState = Object.hasOwn(ACTION_STATE_MAP, normalized)
+      ? ACTION_STATE_MAP[normalized]
+      : null;
 
     if (!mappedState) {
       whisperSenderError(

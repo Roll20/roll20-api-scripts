@@ -229,6 +229,31 @@ test('a command without its value, or with a wrong one, says what is missing', (
   assert.equal(tok.get('rotation'), 0);
 });
 
+test('an action named after part of JavaScript is refused', () => {
+  const api = game();
+  const tok = api.token('Hero');
+  api.command('!adam --action rage', [tok]);
+  for (const name of ['constructor', 'toString', '__proto__']) {
+    assert.match(say(api, `!adam --action ${name}`, [tok]), /Unknown action/, name);
+    assert.match(say(api, `!simon says action ${name}`, [tok]), /Unknown action/, name);
+    assert.equal(api.adam().tokenStates[tok.id].currentState, 'rage', name);
+  }
+});
+
+test('a language named after part of JavaScript is refused', () => {
+  const api = game();
+  api.command('!adam --config language fr');
+  for (const name of ['constructor', 'toString', '__proto__']) {
+    say(api, `!adam --config language ${name}`);
+    assert.equal(api.adam().settings.language, 'fr', name);
+  }
+  api.command('!adam --config language en');
+  assert.equal(api.adam().settings.language, 'en-US', 'a short name still works');
+  assert.match(say(api, '!adam --config language constructor'), /Invalid locale/);
+  const oneClick = game({ globalconfig: { adam: { useroptions: { language: 'constructor' } } } });
+  assert.equal(oneClick.adam().settings.language, 'en-US');
+});
+
 test('every token command asks for a token, and copes with one that is gone', () => {
   const api = game();
   for (const command of ['--face n', '--state rage', '--action rage', '--menu']) {

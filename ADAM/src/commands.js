@@ -202,7 +202,9 @@ function handleAction(msg, content) {
   }
 
   const normalized = result.value.trim().toLowerCase();
-  const mappedState = ACTION_STATE_MAP[normalized];
+  const mappedState = Object.hasOwn(ACTION_STATE_MAP, normalized)
+    ? ACTION_STATE_MAP[normalized]
+    : null;
 
   if (!mappedState) {
     whisperSenderError(
