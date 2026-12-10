@@ -134,8 +134,8 @@ export function showShared(playerId, id) {
       `${COMMAND} shared delete ${id} ?{${tr('prompts.deleteDeck')}|${tr('prompts.no')},no|${tr('prompts.yes')},yes}`
     )
   );
-  parts.push(buildButtonGrid(top));
   parts.push(
+    buildButtonGrid(top),
     ...buildRows(
       deck.entries.map((entry) => [
         entry.label,

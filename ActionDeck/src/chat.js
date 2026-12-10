@@ -569,11 +569,12 @@ function itemCell(item, { lines, width = '', colspan = 1 }) {
  * @returns {string} HTML table.
  */
 function rowsTable(rows, lines) {
+  const width = `${VALUE_BUTTON_PX}px`;
   const body = rows.map(([label, value]) => {
     const labelCell = `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;border:none">${escapeForChat(label)}</td>`;
     if (parseButton(value) || !value || visibleLength(value) <= 2) {
       // A button, or a mark such as ✓ in its place, in the button column.
-      return `<tr>${labelCell}${itemCell(value || '', { lines, width: `${VALUE_BUTTON_PX}px` })}</tr>`;
+      return `<tr>${labelCell}${itemCell(value || '', { lines, width })}</tr>`;
     }
     return `<tr>${labelCell}<td style="text-align:right;vertical-align:middle;border:none">${value}</td></tr>`;
   });

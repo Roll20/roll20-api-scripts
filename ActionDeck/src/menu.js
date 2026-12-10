@@ -126,9 +126,11 @@ export function showMenu(msg) {
         character.get('name'),
         buildSecondaryButton(tr('buttons.manage'), `${COMMAND} deck ${character.id}`),
       ])
-    )
+    ),
+    buildDivider(),
+    buildButtonGrid(menuTools(msg, tr)),
+    ...folderNotice(msg, tr)
   );
-  parts.push(buildDivider(), buildButtonGrid(menuTools(msg, tr)), ...folderNotice(msg, tr));
   whisper(msg.playerid, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, parts);
 }
 
@@ -560,8 +562,8 @@ export function showEntry(msg, character, entry) {
   if (entry.kind === ENTRY_KIND.ROW) {
     controls.push(...rowControls(msg, id, entry, ref, tr));
   }
-  parts.push(...buildRows(controls));
   parts.push(
+    ...buildRows(controls),
     buildDivider(),
     buildButtonGrid([
       buildSecondaryButton(

@@ -5,7 +5,7 @@
  * Name: ActionDeck
  * Script: ActionDeck.js
  * Version: 1.0.0
- * Built: 2026-12-09T19:41:35.857Z
+ * Built: 2026-12-10T17:24:54.473Z
  */
 const ActionDeckMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ActionDeckMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'ActionDeck';
   const SCRIPT_VERSION = '1.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T19:41:35.857Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T17:24:54.473Z';
 
   const STATE_KEY = 'ActionDeck';
   const SCHEMA_VERSION = 1;
@@ -922,11 +922,12 @@ const ActionDeckMod = (() => {
    * @returns {string} HTML table.
    */
   function rowsTable(rows, lines) {
+    const width = `${VALUE_BUTTON_PX}px`;
     const body = rows.map(([label, value]) => {
       const labelCell = `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;border:none">${escapeForChat(label)}</td>`;
       if (parseButton(value) || !value || visibleLength(value) <= 2) {
         // A button, or a mark such as ✓ in its place, in the button column.
-        return `<tr>${labelCell}${itemCell(value || '', { lines, width: `${VALUE_BUTTON_PX}px` })}</tr>`;
+        return `<tr>${labelCell}${itemCell(value || '', { lines, width })}</tr>`;
       }
       return `<tr>${labelCell}<td style="text-align:right;vertical-align:middle;border:none">${value}</td></tr>`;
     });
@@ -18261,9 +18262,11 @@ const ActionDeckMod = (() => {
           character.get('name'),
           buildSecondaryButton(tr('buttons.manage'), `${COMMAND} deck ${character.id}`),
         ])
-      )
+      ),
+      buildDivider(),
+      buildButtonGrid(menuTools(msg, tr)),
+      ...folderNotice(msg, tr)
     );
-    parts.push(buildDivider(), buildButtonGrid(menuTools(msg, tr)), ...folderNotice(msg, tr));
     whisper(msg.playerid, `${SCRIPT_NAME} v${SCRIPT_VERSION}`, parts);
   }
 
@@ -18695,8 +18698,8 @@ const ActionDeckMod = (() => {
     if (entry.kind === ENTRY_KIND.ROW) {
       controls.push(...rowControls(msg, id, entry, ref, tr));
     }
-    parts.push(...buildRows(controls));
     parts.push(
+      ...buildRows(controls),
       buildDivider(),
       buildButtonGrid([
         buildSecondaryButton(
@@ -19326,8 +19329,8 @@ const ActionDeckMod = (() => {
         `${COMMAND} shared delete ${id} ?{${tr('prompts.deleteDeck')}|${tr('prompts.no')},no|${tr('prompts.yes')},yes}`
       )
     );
-    parts.push(buildButtonGrid(top));
     parts.push(
+      buildButtonGrid(top),
       ...buildRows(
         deck.entries.map((entry) => [
           entry.label,
