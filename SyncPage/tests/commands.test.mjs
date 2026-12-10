@@ -81,6 +81,8 @@ describe('wrong names', () => {
       'syncPageSettings perhaps',
       'excludeLayers attic',
       'language klingon',
+      'language constructor',
+      'language toString',
     ]) {
       replies(api, `set ${bad}`, /not a valid value/);
     }

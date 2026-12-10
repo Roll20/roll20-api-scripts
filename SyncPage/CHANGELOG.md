@@ -26,6 +26,7 @@ SyncPage gets the house look shared by MidNiteShadow7's Mods: an optional ready 
 ### Fixed
 
 - Unticking **Mirror page settings** on the Mod's One-Click settings page did not turn it off: Roll20 sends an unticked box as an empty string, which was ignored.
+- `!syncpage set language` refuses names built into JavaScript, such as `constructor`, as it does any other unknown language.
 
 ## [1.0.0] - 2026-11-18
 
