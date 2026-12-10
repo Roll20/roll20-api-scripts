@@ -29,6 +29,7 @@ Combat Encounter Director gets the house look shared by MidNiteShadow7's Mods: t
 - One-Click options were applied again at every sandbox start, so a bar, language or blood setting changed in chat went back at the next restart. Now an option is applied only when it changes in One-Click.
 - Commands on the Help card set their own colour, so they read in Roll20's light and dark themes.
 - Name enumeration, image addresses and time-zone names are read without regular expressions that could be slow on long input.
+- Words that mean something to JavaScript, such as `constructor` and `__proto__`, are refused like any other wrong word. `!ced scale` and `!ced reinforce` did nothing or gave an error, `!ced layer` tried to move the tokens, and `!ced config language` took them as languages. A saved encounter can't be called `__proto__`.
 
 ## [1.0.4] - 2026-12-07
 

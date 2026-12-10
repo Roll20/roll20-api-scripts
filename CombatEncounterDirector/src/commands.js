@@ -390,7 +390,7 @@ function handleScale(msg, args, playerId) {
     apply: () => handleScaleApply(msg, playerId, lang),
   };
 
-  if (handlers[action]) {
+  if (Object.hasOwn(handlers, action)) {
     handlers[action]();
     return;
   }
@@ -706,7 +706,7 @@ function handleReinforce(msg, args, playerId) {
     enumerate: () => handleReinforceEnumerate(msg, playerId, lang),
   };
 
-  if (handlers[action]) {
+  if (Object.hasOwn(handlers, action)) {
     handlers[action]();
     return;
   }
@@ -862,9 +862,8 @@ function handleLayer(msg, args, playerId) {
   const [layerArg] = args;
   const lang = locale();
   const layerMap = { token: LAYER_TOKEN, gm: LAYER_GM, map: LAYER_MAP };
-  const layer = layerMap[layerArg];
 
-  if (!layer) {
+  if (!Object.hasOwn(layerMap, layerArg)) {
     whisperError(
       playerId,
       t('errors.unknownLayer', lang, { layer: layerArg }),
@@ -879,7 +878,7 @@ function handleLayer(msg, args, playerId) {
     return;
   }
 
-  const result = moveSelectedToLayer(msg, layer);
+  const result = moveSelectedToLayer(msg, layerMap[layerArg]);
   whisper(
     playerId,
     t('titles.layerChanged', lang),
@@ -1015,7 +1014,8 @@ function handleEncounter(msg, args, playerId) {
       );
       return;
     }
-    if (!ENCOUNTER_NAME_RE.test(name)) {
+    // JavaScript would take a template called __proto__ for the object's prototype
+    if (!ENCOUNTER_NAME_RE.test(name) || name === '__proto__') {
       whisperError(
         playerId,
         t('errors.invalidEncounterName', lang, { name }),

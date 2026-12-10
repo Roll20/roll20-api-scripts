@@ -569,3 +569,50 @@ test('damage modifiers stored by old versions are dropped at start-up', () => {
   assert.equal('damageModifier' in tokens.t1, false);
   assert.equal('damageModifier' in encounters.old.tokens[0], false);
 });
+
+// Every JavaScript object has these names built in, so a plain lookup finds
+// something for them.
+const BUILT_IN_NAMES = ['constructor', '__proto__', 'toString', 'hasOwnProperty'];
+
+test('names built into JavaScript are refused as actions and layers', () => {
+  const api = start();
+  const orc = token(api, 'Orc');
+  for (const name of BUILT_IN_NAMES) {
+    for (const [command, reply] of [
+      ['scale', `Unknown scale action: "${name}". Valid actions: preset`],
+      ['reinforce', `Unknown reinforce action: "${name}". Valid actions: duplicate`],
+      ['layer', `Unknown layer: "${name}". Valid layers: token`],
+    ]) {
+      const out = say(api, `!ced ${command} ${name}`, [orc]);
+      assert.ok(out.includes(reply.split('. ')[0]) && out.includes(reply.split('. ')[1]), out);
+    }
+  }
+  assert.equal(orc.get('layer'), 'objects');
+  assert.equal(stats(orc), '40/40 15');
+});
+
+test('names built into JavaScript are refused as languages, in chat and One-Click', () => {
+  const api = start();
+  for (const name of BUILT_IN_NAMES) {
+    assert.ok(
+      say(api, `!ced config language ${name}`).includes(`Invalid language: "${name}"`),
+      name
+    );
+    assert.equal(api.cedState().config.language, 'en-US', name);
+
+    const game = start({ globalconfig: { combatencounterdirector: { language: name } } });
+    assert.equal(game.cedState().config.language, 'en-US', name);
+  }
+});
+
+test('an encounter cannot be called __proto__, but any other built-in name is only a name', () => {
+  const api = start();
+  token(api, 'Orc');
+  for (const action of ['save', 'load', 'delete']) {
+    const out = say(api, `!ced encounter ${action} __proto__`);
+    assert.match(out, /Invalid encounter name: "__proto__"/, action);
+  }
+  assert.match(say(api, '!ced encounter load constructor'), /"constructor" not found/);
+  say(api, '!ced encounter save constructor');
+  assert.match(say(api, '!ced encounter load constructor'), /Restored 1/);
+});
