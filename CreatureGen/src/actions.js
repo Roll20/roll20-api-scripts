@@ -1,7 +1,7 @@
 // What a creature's abilities do: `!creaturegen act <character ID> <what>`.
 // Each one rolls with Roll20 and draws a card, or shows a menu card.
 
-import { cardRow, labelled, noteLine, rollBox, ruleLink } from './cards.js';
+import { cardRow, englishText, labelled, noteLine, rollBox, ruleLink } from './cards.js';
 import {
   button,
   buildButtonGrid,
@@ -15,7 +15,7 @@ import { COMMAND } from './constants.js';
 import { listText } from './build/fields.js';
 import { storedCreature } from './build/character.js';
 import { isDice } from './dice.js';
-import { t } from './i18n.js';
+import { isolateEnglish, t } from './i18n.js';
 import { critExtra, rollAll, withBonus } from './roll.js';
 import { getLang, getSettings } from './state.js';
 import { abilityMod, escapeHtml, isGm, signed, toText, wrapIf } from './utils.js';
@@ -191,7 +191,7 @@ async function d20Card(ctx, title, label, bonus, notes = []) {
     title,
     [
       cardRow(`${escapeHtml(label)} (${signed(bonus)})`, rollBox(roll, mark)),
-      ...notes.filter(Boolean).map(noteLine),
+      ...notes.filter(Boolean).map((note) => noteLine(isolateEnglish(note, ctx.lang))),
     ],
     { roll: true }
   );
@@ -329,7 +329,7 @@ function critRows(p, rolls, settings, lang) {
 function fullSwingRows(p, atk, mark, damage, lang) {
   const { swing } = p;
   const touch = swing.attack.touch ? `(${escapeHtml(t('cards.touch', lang))})` : '';
-  const rows = [labelled(swing.label, touch)];
+  const rows = [labelled(isolateEnglish(swing.label, lang), touch)];
   if (atk) {
     const noteKey = { threat: 'cards.threat', fumble: 'cards.natural1' }[mark];
     const note = noteKey ? ' ' + escapeHtml(t(noteKey, lang)) : '';
@@ -361,12 +361,17 @@ function swingRows(p, rolls, settings, lang, first) {
   const threat = !!atk && atk.natural !== null && atk.natural >= (dmg.crit.range || 20);
   const fumble = !!atk && atk.natural === 1;
   const mark = attackMark(threat, fumble);
-  const damage = damageHtml(p, rolls);
+  const damage = isolateEnglish(damageHtml(p, rolls), lang);
   const rows = [];
   if (settings.cardStyle === 'compact') {
     const touch = swing.attack.touch ? ` (${t('cards.touch', lang)})` : '';
     const hit = atk ? rollBox(atk, mark) + ' ' : '';
-    rows.push(cardRow(escapeHtml(swing.label + touch), `${hit}${t('cards.for', lang)} ${damage}`));
+    rows.push(
+      cardRow(
+        escapeHtml(isolateEnglish(swing.label, lang) + touch),
+        `${hit}${t('cards.for', lang)} ${damage}`
+      )
+    );
   } else {
     if (!first) {
       rows.push(buildDivider());
@@ -377,7 +382,7 @@ function swingRows(p, rolls, settings, lang, first) {
     rows.push(...critRows(p, rolls, settings, lang));
   }
   if (dmg.effects.length) {
-    rows.push(noteLine(`${t('cards.plus', lang)} ${dmg.effects.join(', ')}`));
+    rows.push(noteLine(`${t('cards.plus', lang)} ${isolateEnglish(dmg.effects.join(', '), lang)}`));
   }
   return rows;
 }
@@ -484,23 +489,26 @@ const ACTIONS = {
         // One column: an attack's label is long
         buildButtonGrid(
           creature[kind].map((option, i) =>
-            actButton(ctx, optionLabel(option), `atk ${kind} ${i}`)
+            actButton(ctx, isolateEnglish(optionLabel(option), lang), `atk ${kind} ${i}`)
           ),
           1
         )
       );
     }
+    const cmd = `${t('cards.cmd', lang)} ${creature.cmd.value ?? '—'}${wrapIf(creature.cmd.riders)}`;
     body.push(
       buildSectionLabel(t('cards.maneuvers', lang)),
       buildButtonGrid(
         [actButton(ctx, `${t('cards.cmb', lang)} ${signed(creature.cmb.value ?? 0)}`, 'cmb')],
         1
       ),
-      noteLine(`${t('cards.cmd', lang)} ${creature.cmd.value ?? '—'}${wrapIf(creature.cmd.riders)}`)
+      noteLine(isolateEnglish(cmd, lang))
     );
     if (creature.specialAttacks.length) {
       body.push(
-        noteLine(`${t('cards.specialAttacks', lang)}: ${listText(creature.specialAttacks)}`)
+        noteLine(
+          `${t('cards.specialAttacks', lang)}: ${isolateEnglish(listText(creature.specialAttacks), lang)}`
+        )
       );
     }
     send(ctx, t('cards.attacksTitle', lang, { name: creature.name }), body);
@@ -537,7 +545,11 @@ const ACTIONS = {
       body.push(noteLine(t('cards.noSkills', lang)));
     }
     if (creature.racialModifiers) {
-      body.push(noteLine(`${t('cards.racialModifiers', lang)}: ${creature.racialModifiers}`));
+      body.push(
+        noteLine(
+          `${t('cards.racialModifiers', lang)}: ${isolateEnglish(creature.racialModifiers, lang)}`
+        )
+      );
     }
     body.push(
       buildSectionLabel(t('cards.abilityChecks', lang)),
@@ -618,10 +630,10 @@ const ACTIONS = {
         const spells = level.spells
           .map((s) => ruleLink(s.name, 'spell', site) + wrapIf(escapeHtml(s.riders || '')))
           .join(', ');
-        body.push(labelled(level.level, spells));
+        body.push(labelled(isolateEnglish(level.level, lang), isolateEnglish(spells, lang)));
       }
       for (const line of block.extra) {
-        body.push(noteLine(line));
+        body.push(noteLine(isolateEnglish(line, lang)));
       }
       body.push(
         buildButtonGrid([
@@ -686,7 +698,7 @@ const ACTIONS = {
     ];
     for (const [key, text] of rows) {
       if (text) {
-        body.push(labelled(t(`cards.${key}`, lang), escapeHtml(text)));
+        body.push(labelled(t(`cards.${key}`, lang), isolateEnglish(escapeHtml(text), lang)));
       }
     }
     if (creature.specialAbilities.length) {
@@ -712,7 +724,7 @@ const ACTIONS = {
       return;
     }
     const everyone = toText(show).toLowerCase() === 'show';
-    const body = [`<div>${escapeHtml(sa.text)}</div>`];
+    const body = [englishText(sa.text)];
     if (!everyone && isGm(ctx.playerId)) {
       body.push(
         buildButtonGrid([actButton(ctx, t('buttons.showPlayers', lang), `sa ${index} show`)])
@@ -726,7 +738,7 @@ const ACTIONS = {
       whisperError(ctx.playerId, t('errors.noFlavour', lang));
       return;
     }
-    send(ctx, creature.name, [`<div><em>${escapeHtml(creature.flavour)}</em></div>`], {
+    send(ctx, creature.name, [englishText(creature.flavour, 'em')], {
       everyone: true,
     });
   },
@@ -735,15 +747,18 @@ const ACTIONS = {
     const c = creature;
     const line = (key, text) =>
       text || text === 0 ? labelled(t(`cards.${key}`, lang), escapeHtml(String(text))) : '';
+    const english = (text) => isolateEnglish(text, lang);
     const body = [
       noteLine([c.cr ? `CR ${c.cr}` : '', c.xp ? `XP ${c.xp}` : ''].filter(Boolean).join(' · ')),
-      noteLine([c.alignment, c.size, c.type].filter(Boolean).join(' ')),
+      noteLine(english([c.alignment, c.size, c.type].filter(Boolean).join(' '))),
       line('init', signed(c.init ?? 0)),
       line(
         'senses',
-        [listText(c.senses), c.perception !== null ? `Perception ${signed(c.perception)}` : '']
-          .filter(Boolean)
-          .join('; ')
+        english(
+          [listText(c.senses), c.perception !== null ? `Perception ${signed(c.perception)}` : '']
+            .filter(Boolean)
+            .join('; ')
+        )
       ),
       buildSectionLabel(t('cards.defense', lang)),
       line(
@@ -758,17 +773,17 @@ const ACTIONS = {
       ),
       line(
         'hp',
-        [c.hp.hp, c.hp.dice ? `(${c.hp.dice})` : '', c.hp.extra].filter(Boolean).join(' ')
+        english([c.hp.hp, c.hp.dice ? `(${c.hp.dice})` : '', c.hp.extra].filter(Boolean).join(' '))
       ),
       line(
         'saves',
         SAVES.map((s) => `${t('cards.' + s, lang)} ${signed(c.saves[s].value ?? 0)}`).join(', ')
       ),
       buildSectionLabel(t('cards.offense', lang)),
-      line('speed', listText(c.speed)),
-      line('melee', c.melee.map(optionLabel).join(` ${t('cards.or', lang)} `)),
-      line('ranged', c.ranged.map(optionLabel).join(` ${t('cards.or', lang)} `)),
-      line('space', [c.space, c.reach].filter(Boolean).join('; ')),
+      line('speed', english(listText(c.speed))),
+      line('melee', c.melee.map((o) => english(optionLabel(o))).join(` ${t('cards.or', lang)} `)),
+      line('ranged', c.ranged.map((o) => english(optionLabel(o))).join(` ${t('cards.or', lang)} `)),
+      line('space', english([c.space, c.reach].filter(Boolean).join('; '))),
       buildSectionLabel(t('cards.statistics', lang)),
       line(
         'abilities',
@@ -776,9 +791,11 @@ const ACTIONS = {
       ),
       line(
         'combat',
-        `BAB ${signed(c.bab ?? 0)}; CMB ${signed(c.cmb.value ?? 0)}; CMD ${c.cmd.value ?? '—'}`
+        english(
+          `BAB ${signed(c.bab ?? 0)}; CMB ${signed(c.cmb.value ?? 0)}; CMD ${c.cmd.value ?? '—'}`
+        )
       ),
-      line('languages', c.languages),
+      line('languages', english(c.languages)),
     ];
     send(ctx, c.name, body);
   },

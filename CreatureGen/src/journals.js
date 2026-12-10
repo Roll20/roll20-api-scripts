@@ -19,7 +19,16 @@ import {
 import { FIELDS } from './build/fields.js';
 import { TEMPLATES } from './build/templates.js';
 import { button, buildButtonGrid, buildLocaleFlag } from './chat.js';
-import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
+import {
+  getCodeDirectionStyle,
+  getDirectionStyle,
+  getEnglishDirectionStyle,
+  getLocale,
+  keepCodeLtr,
+  LOCALE_DEFINITIONS,
+  t,
+  tRaw,
+} from './i18n.js';
 import { getLang } from './state.js';
 import { HANDOUT_STYLE, handoutHeader, handoutTable } from './styles.js';
 import { escapeHtml, toText } from './utils.js';
@@ -137,7 +146,8 @@ export function buildHelpHtml(locale) {
   const raw = (key) => tRaw(`handout.${key}`, lang);
   const p = (html) => `<p style="${STYLE.p}">${html}</p>`;
   const h2 = (key) => `<h2 style="${STYLE.h2}">${h(key)}</h2>`;
-  const code = (text) => `<code style="${STYLE.code}">${escapeHtml(text)}</code>`;
+  const code = (text) =>
+    `<code style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</code>`;
   const commands = table(
     [t('handout.commands.command', lang), t('handout.commands.does', lang)],
     COMMAND_LIST.map(([args, key]) => [
@@ -166,7 +176,7 @@ export function buildHelpHtml(locale) {
   ].join(' ');
   const o = AUTHOR_LINKS.original;
   const m = AUTHOR_LINKS.maintainer;
-  return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+  const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, t('handout.subtitle', lang, { version: SCRIPT_VERSION }))}
     ${p(h('intro'))}
     ${h2('quickStart.title')}
@@ -185,7 +195,7 @@ export function buildHelpHtml(locale) {
     ${p(h('profiles.intro'))}
     ${list(raw('profiles.builtIn'))}
     ${p(h('profiles.custom', { prefix: PROFILE_HANDOUT_PREFIX }))}
-    <pre style="${STYLE.code}">extends pf1-roll20
+    <pre style="${STYLE.code}${getEnglishDirectionStyle(lang)}">extends pf1-roll20
 hp = hp|max
 "1" = npc
 skill:Stealth = stealth
@@ -207,6 +217,7 @@ skip npc_dr</pre>
     ${p(h('credits.ogl'))}
     <div style="${STYLE.footer}">${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
   </div>`;
+  return keepCodeLtr(html, lang);
 }
 
 /**
@@ -225,7 +236,7 @@ export function buildDeckHtml(locale) {
     `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_BODY_PX)}`;
   const q = (key) => `?{${tr(key).replaceAll(/[|,{}]/g, ' ')}}`;
 
-  return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+  const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
     ${group('deck.importTitle', 'deck.importDesc', [btn('importSelected', ''), btn('importNamed', `--name ${q('prompts.name')}`, true), btn('importHandout', `--from-handout ${q('prompts.handout')}`, true)])}
     ${group('deck.updateTitle', 'deck.updateDesc', [btn('update', '--update')])}
@@ -233,6 +244,7 @@ export function buildDeckHtml(locale) {
     ${group('deck.menuTitle', 'deck.menuDesc', [btn('menu', 'menu'), btn('settings', 'config', true), btn('help', 'help', true)])}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
+  return keepCodeLtr(html, lang);
 }
 
 /**

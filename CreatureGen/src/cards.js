@@ -11,6 +11,8 @@ import {
   COLOR_THREAT,
   LINK_SITES,
 } from './constants.js';
+import { getEnglishDirectionStyle, isRtl } from './i18n.js';
+import { getLang } from './state.js';
 import { escapeHtml } from './utils.js';
 
 /**
@@ -46,10 +48,12 @@ export function rollBox(roll, mark = '') {
  * @returns {string} HTML.
  */
 export function cardRow(labelHtml, valueHtml) {
+  // The value sits at the far edge from its label
+  const valueAlign = isRtl(getLang()) ? 'left' : 'right';
   return [
     '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
     `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:top">${labelHtml}</td>`,
-    `<td style="text-align:right;vertical-align:top">${valueHtml}</td>`,
+    `<td style="text-align:${valueAlign};vertical-align:top">${valueHtml}</td>`,
     '</tr></table>',
   ].join('');
 }
@@ -62,6 +66,20 @@ export function cardRow(labelHtml, valueHtml) {
  */
 export function noteLine(text) {
   return `<div style="color:${COLOR_MUTED};font-size:0.85em">${escapeHtml(text)}</div>`;
+}
+
+/**
+ * Builds a paragraph of the statblock's own text, which is always English.
+ *
+ * @param {string} text Text (escaped here).
+ * @param {string} [tag=''] A tag to put round the text, such as 'em'.
+ * @returns {string} HTML.
+ */
+export function englishText(text, tag = '') {
+  const direction = getEnglishDirectionStyle(getLang());
+  const style = direction && ` style="${direction}"`;
+  const inner = tag ? `<${tag}>${escapeHtml(text)}</${tag}>` : escapeHtml(text);
+  return `<div${style}>${inner}</div>`;
 }
 
 /**

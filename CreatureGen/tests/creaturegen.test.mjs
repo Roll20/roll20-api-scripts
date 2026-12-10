@@ -1052,3 +1052,165 @@ describe('settings and menus', () => {
     }
   });
 });
+
+describe('in a right-to-left language', () => {
+  const LTR = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+  const COMMANDS = [
+    '',
+    'menu',
+    'config',
+    'help',
+    'check',
+    'deck',
+    'dance',
+    'debug',
+    '--set-design',
+    '--from-handout Nowhere',
+    '--from-handout',
+    '--player Nobody',
+    '--update',
+    'template nope',
+    'template pf1-roll20',
+    'template pf1-roll20',
+    'config language klingon',
+  ];
+  const ACTS = [
+    'attacks',
+    'atk melee 0',
+    'atk ranged 0',
+    'save will',
+    'skills',
+    'skill 0',
+    'check str',
+    'spells',
+    'conc 0',
+    'cl 0',
+    'specials',
+    'sa 0',
+    'sa 0 show',
+    'statblock',
+    'describe',
+    'cmb',
+    'init',
+    'dance',
+  ];
+
+  /**
+   * Runs a spread of commands in a language.
+   *
+   * @param {string} language Locale code.
+   * @returns {Promise<{api: object, html: string[], of: Function}>} Sandbox, every chat message, and the last message of a command.
+   */
+  async function spread(language) {
+    const { api, token, character } = await imported('succubus');
+    await run(api, `!creaturegen config language ${language}`);
+    api.chat.length = 0;
+    const replies = new Map();
+    const send = async (command, selected = []) => {
+      const before = api.chat.length;
+      await run(api, `!creaturegen ${command}`.trim(), selected);
+      assert.ok(api.chat.length > before, `${command} answers`);
+      replies.set(command, api.lastChat());
+    };
+    for (const command of COMMANDS) {
+      await send(command);
+    }
+    await send('check ', [token]);
+    await send('--update ', [token]);
+    for (const act of ACTS) {
+      await send(`act ${character.id} ${act}`, [token]);
+    }
+    const of = (command) =>
+      replies.get(command) ?? replies.get(`act ${character.id} ${command}`) ?? '';
+    return { api, html: api.chat.map((c) => c.text), of };
+  }
+
+  it('every card, warning and error runs right to left', async () => {
+    const { html } = await spread('he');
+    assert.ok(html.length > 30);
+    for (const text of html) {
+      const box = /<div style="([^"]*)"/.exec(text)[1];
+      assert.match(box, /direction:rtl;text-align:right;$/, text.slice(0, 300));
+    }
+  });
+  it('the welcome and ready cards do too', () => {
+    const settings = { language: 'he', showReadyMessage: true };
+    for (const state of [
+      { CreatureGen: { schemaVersion: 1, settings } },
+      { cgen_design: 'x', CreatureGen: { schemaVersion: 1, settings } },
+    ]) {
+      assert.match(boot({ state }).chat[0].text, /^\/w gm <div style="[^"]*direction:rtl;/);
+    }
+  });
+  it('values sit on the left, opposite their labels', async () => {
+    const { of } = await spread('he');
+    assert.match(of('atk melee 0'), /<td style="text-align:left;vertical-align:top">/);
+    assert.doesNotMatch(of('atk melee 0'), /<td style="text-align:right/);
+  });
+  it('the creature’s own text, always English, stays left to right', async () => {
+    const { of } = await spread('he');
+    assert.match(of('sa 0'), /<div style="direction:ltr;text-align:left;">[A-Z]/);
+    assert.match(of('describe'), /<div style="direction:ltr;text-align:left;"><em>/);
+  });
+  it('the statblock’s values and attack names keep their own order', async () => {
+    const { of } = await spread('he');
+    const words = (command) =>
+      of(command)
+        .replaceAll(/<[^>]*>/g, '')
+        .replaceAll('\u200E', '');
+    assert.match(words('attacks'), /\u20662 claws \+11\u2069/);
+    assert.match(words('attacks'), /\u2066CMD 22\u2069/);
+    assert.match(words('statblock'), /\u206630 ft., fly 50 ft. \(average\)\u2069/);
+    assert.match(words('statblock'), /\u20662 claws \+11\u2069/);
+    assert.match(words('specials'), /\u206610\/cold iron or good\u2069/);
+    assert.match(words('spells'), /\u20661\/day\u2069/);
+    assert.match(words('atk melee 0'), /\u2066claws 1\u2069/);
+  });
+  it('a bonus keeps its sign on its left', async () => {
+    const { of } = await spread('he');
+    assert.match(of('atk melee 0'), /\(\u200E\+\d+\)/);
+    assert.match(of('attacks'), /\u200E\+\d/);
+    for (const text of [of('skills'), of('statblock')]) {
+      const words = text.replaceAll(/<[^>]*>/g, ' ');
+      assert.match(words, /\u200E[+-]\d/);
+      assert.doesNotMatch(words, /[^\p{L}\p{N}\u200E][+-]\d/u);
+    }
+  });
+  it('commands in the text stay left to right, and links are left alone', async () => {
+    const { html, of } = await spread('he');
+    assert.match(of('dance'), /direction:rtl/);
+    assert.ok(
+      of('config language klingon').includes(`<span style="${LTR}">!creaturegen config</span>`)
+    );
+    assert.ok(of('--from-handout').includes(`<span style="${LTR}">--from-handout</span>`));
+    assert.ok(of('help').includes(`<code style="${LTR}">!creaturegen --from-handout &lt;`));
+    assert.doesNotMatch(of('help'), /<code>/);
+    for (const text of html) {
+      assert.doesNotMatch(text, /="[^"]*(?:<span|[\u200E\u2066])/, 'no link or style is touched');
+    }
+    assert.match(of('menu'), /href="!creaturegen --update"/);
+  });
+  it('the handouts keep commands left to right, and table headings right', async () => {
+    const { api } = await spread('he');
+    const notes = (name) =>
+      api.ofType('handout').find((h) => h.attrs.name === `CreatureGen - ${name}`).attrs.notes;
+    const help = notes('Help');
+    assert.ok(help.includes(`<span style="${LTR}">!creaturegen --update</span>`));
+    assert.ok(help.includes(`${LTR}">!creaturegen --update</code>`));
+    assert.match(help, /<pre style="[^"]*direction:ltr;text-align:left;">extends/);
+    assert.match(help, /<th style="[^"]*text-align:right;">/);
+    for (const name of ['Help', 'Command Deck', 'Check']) {
+      assert.match(notes(name), /^<div style="[^"]*direction:rtl;text-align:right;">/, name);
+      assert.doesNotMatch(notes(name), /="[^"]*<span/, name);
+    }
+  });
+  it('other languages get no direction at all', async () => {
+    for (const language of ['en-US', 'fr', 'ja']) {
+      const { api, html } = await spread(language);
+      const notes = api.ofType('handout').map((h) => h.attrs.notes);
+      for (const text of [...html, ...notes]) {
+        assert.doesNotMatch(text, /direction:|unicode-bidi|[\u200E\u2066-\u2069]/, language);
+      }
+    }
+  });
+});

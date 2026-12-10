@@ -17,7 +17,8 @@ import {
   COLOR_TEXT,
   SCRIPT_NAME,
 } from './constants.js';
-import { getDirectionStyle } from './i18n.js';
+import { getDirectionStyle, isRtl, keepCodeLtr } from './i18n.js';
+import { getLang } from './state.js';
 import { escapeHtml } from './utils.js';
 
 // The section band: a dark band in small capitals, in the accent colour, with
@@ -56,7 +57,8 @@ export const HANDOUT_STYLE = {
  */
 export function handoutTable(headings, rows) {
   const s = HANDOUT_STYLE;
-  const head = headings.map((h) => `<th style="${s.th}">${escapeHtml(h)}</th>`).join('');
+  const th = isRtl(getLang()) ? `${s.th}text-align:right;` : s.th;
+  const head = headings.map((h) => `<th style="${th}">${escapeHtml(h)}</th>`).join('');
   const body = rows
     .map((cells) => '<tr>' + cells.map((c) => `<td style="${s.td}">${c}</td>`).join('') + '</tr>')
     .join('');
@@ -98,9 +100,10 @@ export function handoutHeader(title, subtitle) {
  */
 export function handoutPage(lang, subtitle, body, footer = '') {
   const s = HANDOUT_STYLE;
-  return `<div style="${s.outer}${getDirectionStyle(lang)}">
+  const html = `<div style="${s.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, subtitle)}
     ${body}
     ${footer ? `<div style="${s.footer}">${escapeHtml(footer)}</div>` : ''}
   </div>`;
+  return keepCodeLtr(html, lang);
 }

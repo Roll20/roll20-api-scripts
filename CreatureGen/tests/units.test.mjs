@@ -17,6 +17,7 @@ import { ruleLink } from '../src/cards.js';
 import { fieldValue } from '../src/build/fields.js';
 import { parseStatblock } from '../src/parse/index.js';
 import { headingKey } from '../src/parse/sections.js';
+import { keepCodeLtr } from '../src/i18n.js';
 import { decodeEntities, toLines } from '../src/input.js';
 import { wrapIf } from '../src/utils.js';
 import { statblock } from './helpers.mjs';
@@ -267,6 +268,25 @@ describe('names built into JavaScript', () => {
     assert.equal(headingKey('Constructor'), null);
     assert.equal(headingKey('Defence:'), 'defense');
     assert.equal(decodeEntities('&constructor; &amp; &nope;'), '&constructor; & &nope;');
+  });
+});
+
+describe('right-to-left text', () => {
+  it('keeps commands, options and bonuses left to right, but not words or ranges', () => {
+    const bare = (text) =>
+      keepCodeLtr(text, 'he')
+        .replaceAll(/<span[^>]*>/g, '[')
+        .replaceAll('</span>', ']');
+    assert.equal(bare('א !creaturegen --update ב'), 'א [!creaturegen --update] ב');
+    assert.equal(bare('אחרי --from-handout.'), 'אחרי [--from-handout].');
+    assert.equal(bare('א-b 19-20 non-lethal 1d8+4'), 'א-b 19-20 non-lethal 1d8+4');
+    assert.equal(bare('כוח +2 (-1)'), 'כוח \u200E+2 (\u200E-1)');
+    assert.equal(
+      bare('<a href="!creaturegen x +1">+1</a>'),
+      '<a href="!creaturegen x +1">\u200E+1</a>'
+    );
+    assert.equal(bare('<code style="x">!a +1</code> +1'), '<code style="x">!a +1</code> \u200E+1');
+    assert.equal(keepCodeLtr('!creaturegen +1', 'fr'), '!creaturegen +1');
   });
 });
 

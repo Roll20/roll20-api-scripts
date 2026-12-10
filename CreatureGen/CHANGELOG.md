@@ -32,6 +32,7 @@ Tokens for the same creature share one journal, and CreatureGen gets the house l
 - `!creaturegen config language` with a language CreatureGen does not have switched the game to English. It is now refused, and the language stays as it was; the One-Click option does the same. Names built into JavaScript, such as `constructor`, were taken as languages and left every card without its text.
 - `!creaturegen act` with a name built into JavaScript, such as `constructor`, did nothing or logged an error. It now gets the usual "unknown creature action" answer.
 - `!creaturegen config profile` and `!creaturegen template` took names built into JavaScript, such as `constructor`, as sheet template names. They are now refused, as is a template name too long to choose, which left a handout behind.
+- In Hebrew, chat cards, warnings and errors now read from right to left, as the handouts did. Before, sentences mixing Hebrew with numbers or English came out in the wrong order. Commands in chat and the handouts, bonuses such as +3, and the creature's own English text stay left to right.
 
 ## [2.0.0] - 2026-12-07
 
