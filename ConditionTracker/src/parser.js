@@ -52,32 +52,55 @@ export function parseCommand(content) {
 /**
  * Splits command text into shell-like tokens.
  *
+ * A quotation mark holds words together only when it starts a word and has a
+ * partner that ends one. Any other is part of the text, such as the
+ * apostrophe of "Bane's Hex" typed in answer to a wizard prompt.
+ *
  * @param {string} text Command text without namespace.
  * @returns {string[]} Token list.
  */
 export function tokenize(text) {
   const tokens = [];
   let current = '';
-  let quote = '';
+  let quoteEnd = -1;
 
   for (let index = 0; index < text.length; index += 1) {
     const character = text.charAt(index);
-    if (isQuote(character)) {
-      quote = updateQuote(quote, character);
-      continue;
-    }
+    const quoted = quoteEnd >= 0;
+    const opens = !quoted && current === '' && isQuote(character);
+    const closingIndex = opens ? findClosingQuote(text, index) : -1;
 
-    if (!quote && /\s/.test(character)) {
+    if (closingIndex >= 0) {
+      quoteEnd = closingIndex;
+    } else if (index === quoteEnd) {
+      quoteEnd = -1;
+    } else if (!quoted && /\s/.test(character)) {
       pushToken(tokens, current);
       current = '';
-      continue;
+    } else {
+      current += character;
     }
-
-    current += character;
   }
 
   pushToken(tokens, current);
   return tokens;
+}
+
+/**
+ * Finds the partner of an opening quotation mark. A double one is closed by
+ * the next that ends a word. Single ones must go around the whole value of a
+ * flag, since they are otherwise apostrophes ("'Tis the devils' work").
+ *
+ * @param {string} text Command text.
+ * @param {number} start Index of the opening mark.
+ * @returns {number} Index of the closing mark, or -1 when there is none.
+ */
+function findClosingQuote(text, start) {
+  const rest = text.slice(start + 1);
+  const closing = text.charAt(start) === '"' ? /"(?=\s|$)/ : /'(?=\s*$)/;
+  const value = text.charAt(start) === '"' ? rest : rest.split(/\s--/)[0];
+  const found = value.search(closing);
+  return found < 0 ? -1 : start + 1 + found;
 }
 
 /**
@@ -120,25 +143,6 @@ export function collectFlags(tokens) {
  */
 export function isQuote(character) {
   return character === '"' || character === "'";
-}
-
-/**
- * Updates the active quote state.
- *
- * @param {string} activeQuote Current quote character.
- * @param {string} character Current character.
- * @returns {string} Next quote state.
- */
-export function updateQuote(activeQuote, character) {
-  if (!activeQuote) {
-    return character;
-  }
-
-  if (activeQuote === character) {
-    return '';
-  }
-
-  return activeQuote;
 }
 
 /**

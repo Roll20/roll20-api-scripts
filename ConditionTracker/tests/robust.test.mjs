@@ -63,6 +63,53 @@ test('in another language a condition is announced once, unless --lang asks for 
   assert.equal((await announced(`--source Aria --targets ${ids} --condition Stunned`)).length, 2);
 });
 
+test('apostrophes and lone quotes in typed text are kept, and what follows still counts', async () => {
+  for (const text of [
+    "Bane's Hex",
+    "Bane's and Vex's Hex",
+    "'Tis the devils' work",
+    "'Tis",
+    '6" pit',
+  ]) {
+    const g = await game();
+    await say(
+      g,
+      `--source Aria --target Goblin --condition Spell --other ${text} --duration 1 round`
+    );
+    const [effect] = g.ctState().active;
+    assert.equal(effect.customText, text);
+    assert.equal(effect.duration.remaining, 1, text);
+    for (let i = 0; i < 6; i += 1) await nextTurn(g);
+    assert.equal(g.ctState().active.length, 0, `${text} ends`);
+  }
+});
+
+test('an apostrophe in one typed answer does not run into the next', async () => {
+  const g = await game();
+  await say(
+    g,
+    "--saved add --condition Other --visibility masked --other 'Tis odd --gm-label The devils' mark --public-label Odd",
+    [g.gob.token]
+  );
+  const [effect] = g.ctState().savedEffects[g.gob.token.id];
+  assert.equal(effect.other, "'Tis odd");
+  assert.equal(effect.gmLabel, "The devils' mark");
+  assert.equal(effect.publicLabel, 'Odd');
+});
+
+test('quotes around a text still hold it together', async () => {
+  for (const [typed, text] of [
+    [`"Bane's Hex"`, "Bane's Hex"],
+    ["'Two words'", 'Two words'],
+    ['"a --b c"', 'a --b c'],
+    [`'say "hi"'`, 'say "hi"'],
+  ]) {
+    const g = await game();
+    await say(g, `--source "Aria" --target 'Goblin' --condition Spell --other ${typed}`);
+    assert.equal(g.ctState().active[0]?.customText, text);
+  }
+});
+
 test('buttons with wide characters or one very long word get room to wrap', async () => {
   const heights = (html) => [...html.matchAll(/[^-]height:([\d.]+)em/g)].map((m) => Number(m[1]));
   const g = await game();

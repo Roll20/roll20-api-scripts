@@ -38,6 +38,7 @@ Condition Tracker gets the house look shared by MidNiteShadow7's Mods, an option
 - Deleting a condition's Turn Tracker row straight after applying it now ends the condition at once and removes its marker. Before, it stayed active until the next change to the Turn Tracker.
 - `--config language` refuses JavaScript's built-in names, such as `constructor`, as it does any other language it does not have. Before, it accepted them and switched the game to English.
 - In a language other than English, a condition is announced once, in the game's language. Before, it was announced again in English. `--lang` still adds a second announcement.
+- Text with an apostrophe or a lone quotation mark, such as `Bane's Hex`, can be typed in the wizard. Before, the mark was lost and swallowed what came after it, so the effect had no duration and never ended.
 - The Duration label in the apply summary and the Remove button in the menus were always in English. They are now translated.
 
 ### Removed
