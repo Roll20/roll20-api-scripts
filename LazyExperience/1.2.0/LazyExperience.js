@@ -5,7 +5,7 @@
  * Name: LazyExperience
  * Script: LazyExperience.js
  * Version: 1.2.0
- * Built: 2026-12-09T17:33:37.096Z
+ * Built: 2026-12-10T22:12:51.036Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const LazyExperienceMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T17:33:37.096Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T22:12:51.036Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -1257,11 +1257,13 @@ const LazyExperienceMod = (() => {
       poolAdded: '{xp} XP by die sessie gevoeg.',
       bonusAdded: '{xp} bonus-XP vir {names}.',
       killAdded: '{xp} XP vir {name} by die sessie gevoeg.',
-      killGone: 'Daardie oorwinning is reeds bygevoeg of hang nie meer nie.',
+      killIgnored:
+        'Geïgnoreer: {name}. Geen XP is bygevoeg nie. Voeg by en Ander hoeveelheid werk nog totdat die sessie eindig.',
+      killGone: 'Daardie oorwinning se XP is reeds bygevoeg, of die sessie is verby.',
       undone: '{xp} XP teruggeneem ({reason}).',
       nothingToUndo: 'Daar is niks om hierdie sessie te ontdoen nie.',
       nothingToUndoInstant:
-        "XP is reeds uitbetaal. Gebruik give met 'n negatiewe bedrag om dit reg te stel.",
+        "Die jongste XP is reeds uitbetaal. Gebruik give met 'n negatiewe bedrag om dit reg te stel.",
       sessionReset: 'Die sessie-XP en bonusse is uitgevee. Niks is uitbetaal nie.',
       absent: 'Hierdie sessie as afwesig gemerk: {names}.',
       present: 'As teenwoordig gemerk: {names}.',
@@ -1301,6 +1303,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Maak die instellingskaart oop om die instellings te sien.',
       badValue: '"{value}" is nie \'n geldige waarde vir {name} nie.',
       badXp: "Gee die XP as 'n heelgetal, soos 250.",
+      xpTooHigh: 'Dit is te veel XP. Die meeste wat jy op een slag kan gee, is {max}.',
       badShare: "Gee die aandeel as 'n getal van 0 tot 10, soos 0,5 of 50%.",
       noCharacters: 'Kies tokens wat karakters verteenwoordig, of gebruik --ids.',
       noTokens: 'Kies eers die verslane tokens, of gebruik --ids.',
@@ -1336,7 +1339,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Merk die gekiesde karakters as karakters wat geen XP kry nie, soos familiare, troeteldiere, rydiere en volgelinge; earn laat hulle weer XP verdien.',
       share: 'Stel die gekiesde karakters se aandeel (1 = volle).',
       exclude: 'Laat karakters uit die groep, of sluit hulle weer in.',
-      undo: 'Neem die laaste toekenning terug wat nog nie uitbetaal is nie.',
+      undo: 'Neem die jongste toekenning terug, as dit nog nie uitbetaal is nie.',
       end: 'Beëindig die sessie: betaal die XP uit, kondig dit aan en teken dit aan.',
       resetSession: 'Vee die sessie-XP uit sonder om dit uit te betaal.',
       show: 'Wys elke groeplid se XP en vlak vanaf die blad.',
@@ -1420,6 +1423,7 @@ const LazyExperienceMod = (() => {
           'Slegs tokens vir karakters buite die groep wat geen speler beheer nie, word getel, en elke token net een keer per sessie.',
           'Die XP kom van die blad: die wese se XP-waarde, of sy uitdagingsgraad.',
           "Vra die speleier (die standaard) fluister 'n vraag met Voeg by, Ander hoeveelheid en Ignoreer. Voeg outomaties by slaan die vraag oor.",
+          'Ignoreer voeg geen XP by nie. As jy van plan verander, werk Voeg by en Ander hoeveelheid nog totdat die sessie eindig.',
         ],
       },
       levels: {
@@ -1756,11 +1760,13 @@ const LazyExperienceMod = (() => {
       poolAdded: "S'han afegit {xp} XP a la sessió.",
       bonusAdded: '{xp} XP de bonificació per a {names}.',
       killAdded: "S'han afegit a la sessió {xp} XP per {name}.",
-      killGone: "Aquesta derrota ja s'ha afegit o ja no està pendent.",
+      killIgnored:
+        "Ignorat: {name}. No s'ha afegit cap XP. Afegeix i Una altra quantitat encara funcionen fins que acabi la sessió.",
+      killGone: "L'XP d'aquesta derrota ja s'ha afegit o la seva sessió ja s'ha acabat.",
       undone: "S'han retirat {xp} XP ({reason}).",
       nothingToUndo: 'No hi ha res per desfer en aquesta sessió.',
       nothingToUndoInstant:
-        "L'XP ja s'ha pagat. Fes servir give amb una quantitat negativa per corregir-ho.",
+        "L'última XP ja s'ha pagat. Fes servir give amb una quantitat negativa per corregir-ho.",
       sessionReset: "S'han esborrat l'XP de la sessió i les bonificacions. No s'ha pagat res.",
       absent: 'Marcats com a absents en aquesta sessió: {names}.',
       present: 'Marcats com a presents: {names}.',
@@ -1801,6 +1807,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Obre la targeta de configuració per veure les opcions.',
       badValue: '«{value}» no és un valor vàlid per a {name}.',
       badXp: "Indica l'XP com un nombre enter, com ara 250.",
+      xpTooHigh: 'És massa XP. El màxim que pots donar de cop és {max}.',
       badShare: 'Indica la part com un nombre de 0 a 10, com ara 0,5 o 50%.',
       noCharacters: 'Selecciona tokens que representin personatges, o fes servir --ids.',
       noTokens: 'Selecciona primer els tokens derrotats, o fes servir --ids.',
@@ -1836,7 +1843,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Marca els personatges seleccionats com a personatges que no guanyen XP, com ara familiars, mascotes, muntures i seguidors; earn fa que tornin a guanyar XP.',
       share: 'Defineix la part dels personatges seleccionats (1 = completa).',
       exclude: "Exclou personatges del grup, o torna a incloure'ls.",
-      undo: "Desfà l'últim premi que encara no s'ha pagat.",
+      undo: "Desfà l'últim premi, si encara no s'ha pagat.",
       end: "Acaba la sessió: paga l'XP, l'anuncia i el registra.",
       resetSession: "Esborra l'XP de la sessió sense pagar-lo.",
       show: "Mostra l'XP i el nivell de cada membre del grup segons la fitxa.",
@@ -1921,6 +1928,7 @@ const LazyExperienceMod = (() => {
           'Només es compten els tokens de personatges de fora del grup que cap jugador controla, i cada token una sola vegada per sessió.',
           "L'XP surt de la fitxa: el valor d'XP de la criatura o el seu grau de repte.",
           "Pregunta al DJ (el valor per defecte) xiuxiueja un avís amb Afegeix, Una altra quantitat i Ignora. Afegeix automàticament se salta l'avís.",
+          "Ignora no afegeix XP. Si canvies d'opinió, Afegeix i Una altra quantitat encara funcionen fins que acabi la sessió.",
         ],
       },
       levels: {
@@ -2244,10 +2252,11 @@ const LazyExperienceMod = (() => {
       poolAdded: '已將 {xp} XP 加入場次。',
       bonusAdded: '{names} 獲得 {xp} 額外 XP。',
       killAdded: '已將 {name} 的 {xp} XP 加入場次。',
-      killGone: '該次擊敗已被新增,或不再待處理。',
+      killIgnored: '已忽略:{name}。沒有新增 XP。在場次結束前,「新增」與「其他數值」仍可使用。',
+      killGone: '該次擊敗的 XP 已被新增,或其場次已結束。',
       undone: '已收回 {xp} XP({reason})。',
       nothingToUndo: '本場次沒有可復原的項目。',
-      nothingToUndoInstant: 'XP 已經發放。請用負數的 give 來更正。',
+      nothingToUndoInstant: '最近一筆 XP 已經發放。請用負數的 give 來更正。',
       sessionReset: '已清除場次 XP 與額外 XP,沒有發放任何東西。',
       absent: '本場次已標記為缺席:{names}。',
       present: '已標記為出席:{names}。',
@@ -2284,6 +2293,7 @@ const LazyExperienceMod = (() => {
       settingsHint: '開啟設定卡片來查看各項設定。',
       badValue: '「{value}」不是 {name} 的有效值。',
       badXp: 'XP 請輸入整數,例如 250。',
+      xpTooHigh: 'XP 太多了。一次最多只能給 {max}。',
       badShare: '份數請輸入 0 到 10 之間的數字,例如 0.5 或 50%。',
       noCharacters: '請選取代表角色的權標,或使用 --ids。',
       noTokens: '請先選取已擊敗的權標,或使用 --ids。',
@@ -2318,7 +2328,7 @@ const LazyExperienceMod = (() => {
       noxp: '將選取的角色標記為不獲得 XP,例如魔寵、寵物、坐騎與追隨者;earn 會讓他們重新獲得 XP。',
       share: '設定選取角色的份數(1 = 全額)。',
       exclude: '將角色排除在隊伍之外,或重新納入。',
-      undo: '收回最後一筆尚未發放的獎勵。',
+      undo: '收回最近一筆獎勵(限尚未發放者)。',
       end: '結束場次:發放 XP、公告並記錄。',
       resetSession: '清除場次 XP,但不發放。',
       show: '顯示角色卡上每位隊伍成員的 XP 與等級。',
@@ -2401,6 +2411,7 @@ const LazyExperienceMod = (() => {
           '只計算不在隊伍中、且沒有玩家控制的角色權標,而且每個權標每個場次只計一次。',
           'XP 來自角色卡:生物的 XP 值,或其挑戰等級。',
           '「詢問 GM」(預設)會私訊一則提示,附有新增、其他數值與忽略按鈕。「自動新增」則略過提示。',
+          '「忽略」不會新增 XP。若改變主意,在場次結束前「新增」與「其他數值」仍可使用。',
         ],
       },
       levels: {
@@ -2724,10 +2735,13 @@ const LazyExperienceMod = (() => {
       poolAdded: 'Do seance přidáno {xp} XP.',
       bonusAdded: '{xp} bonusových XP pro: {names}.',
       killAdded: 'Do seance přidáno {xp} XP za: {name}.',
-      killGone: 'Toto poražení už bylo přidáno nebo už nečeká na rozhodnutí.',
+      killIgnored:
+        'Ignorováno: {name}. Žádné XP nebyly přidány. Tlačítka Přidat a Jiná hodnota fungují až do konce seance.',
+      killGone: 'XP za toto poražení už byly přidány, nebo jeho seance skončila.',
       undone: 'Vzato zpět {xp} XP ({reason}).',
       nothingToUndo: 'V této seanci není co vracet.',
-      nothingToUndoInstant: 'XP už byly vyplaceny. Oprav to příkazem give se zápornou hodnotou.',
+      nothingToUndoInstant:
+        'Poslední XP už byly vyplaceny. Oprav to příkazem give se zápornou hodnotou.',
       sessionReset: 'XP seance a bonusy byly vymazány. Nic nebylo vyplaceno.',
       absent: 'Označeni jako nepřítomní v této seanci: {names}.',
       present: 'Označeni jako přítomní: {names}.',
@@ -2767,6 +2781,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Nastavení zobrazíš otevřením karty nastavení.',
       badValue: '"{value}" není platná hodnota pro {name}.',
       badXp: 'Zadej XP jako celé číslo, například 250.',
+      xpTooHigh: 'To je příliš mnoho XP. Najednou lze dát nejvýše {max}.',
       badShare: 'Zadej podíl jako číslo od 0 do 10, například 0.5 nebo 50%.',
       noCharacters: 'Vyber žetony představující postavy, nebo použij --ids.',
       noTokens: 'Nejprve vyber poražené žetony, nebo použij --ids.',
@@ -2801,7 +2816,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Označí vybrané postavy jako postavy bez zisku XP, například familiáry, mazlíčky, oře a následovníky; earn jim zisk XP vrátí.',
       share: 'Nastaví podíl vybraných postav (1 = plný).',
       exclude: 'Vynechá postavy z družiny, nebo je znovu zahrne.',
-      undo: 'Vezme zpět poslední odměnu, která ještě nebyla vyplacena.',
+      undo: 'Vezme zpět poslední odměnu, pokud ještě nebyla vyplacena.',
       end: 'Ukončí seanci: vyplatí XP, oznámí je a zapíše do záznamu.',
       resetSession: 'Vymaže XP seance bez vyplacení.',
       show: 'Zobrazí XP a úroveň každého člena družiny z karty.',
@@ -2885,6 +2900,7 @@ const LazyExperienceMod = (() => {
           'Počítají se jen žetony postav mimo družinu, které žádný hráč neovládá, a každý žeton jen jednou za seanci.',
           'XP se berou z karty: hodnota XP tvora nebo jeho úroveň výzvy.',
           'Zeptat se PJ (výchozí) pošle šeptem dotaz s tlačítky Přidat, Jiná hodnota a Ignorovat. Přidávat automaticky dotaz přeskočí.',
+          'Ignorovat nepřidá žádné XP. Když si to rozmyslíš, Přidat a Jiná hodnota fungují až do konce seance.',
         ],
       },
       levels: {
@@ -3212,11 +3228,13 @@ const LazyExperienceMod = (() => {
       poolAdded: '{xp} XP tilføjet til sessionen.',
       bonusAdded: '{xp} bonus-XP til {names}.',
       killAdded: '{xp} XP for {name} tilføjet til sessionen.',
-      killGone: 'Det nederlag er allerede tilføjet eller afventer ikke længere.',
+      killIgnored:
+        'Ignoreret: {name}. Der blev ikke tilføjet XP. Tilføj og Andet beløb virker stadig, indtil sessionen slutter.',
+      killGone: 'XP for det nederlag er allerede tilføjet, eller sessionen er slut.',
       undone: 'Tog {xp} XP tilbage ({reason}).',
       nothingToUndo: 'Der er intet at fortryde i denne session.',
       nothingToUndoInstant:
-        'XP er allerede udbetalt. Brug give med et negativt beløb for at rette det.',
+        'De seneste XP er allerede udbetalt. Brug give med et negativt beløb for at rette det.',
       sessionReset: 'Sessionens XP og bonusser blev ryddet. Intet blev udbetalt.',
       absent: 'Markeret som fraværende i denne session: {names}.',
       present: 'Markeret som til stede: {names}.',
@@ -3256,6 +3274,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Åbn indstillingskortet for at se indstillingerne.',
       badValue: '"{value}" er ikke en gyldig værdi for {name}.',
       badXp: 'Angiv XP som et helt tal, fx 250.',
+      xpTooHigh: 'Det er for mange XP. Du kan højst give {max} ad gangen.',
       badShare: 'Angiv andelen som et tal fra 0 til 10, fx 0,5 eller 50 %.',
       noCharacters: 'Vælg tokens, der står for karakterer, eller brug --ids.',
       noTokens: 'Vælg de besejrede tokens først, eller brug --ids.',
@@ -3291,7 +3310,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Markér de valgte karakterer som nogen, der ikke får XP, fx familiarer, kæledyr, ridedyr og følgere; earn får dem til at optjene XP igen.',
       share: 'Angiv de valgte karakterers andel (1 = hel).',
       exclude: 'Udelad karakterer fra gruppen, eller tag dem med igen.',
-      undo: 'Tag den seneste tildeling tilbage, som ikke er udbetalt.',
+      undo: 'Tag den seneste tildeling tilbage, hvis den ikke er udbetalt.',
       end: 'Afslut sessionen: udbetal XP, meld det og log det.',
       resetSession: 'Ryd sessionens XP uden at udbetale den.',
       show: 'Vis hvert gruppemedlems XP og niveau fra arket.',
@@ -3375,6 +3394,7 @@ const LazyExperienceMod = (() => {
           'Kun tokens for karakterer uden for gruppen, som ingen spiller styrer, tælles, og hver token kun én gang pr. session.',
           'XP kommer fra arket: væsnets XP-værdi eller dets udfordringsgrad.',
           'Spørg spilleder (standard) hvisker et spørgsmål med Tilføj, Andet beløb og Ignorer. Tilføj automatisk springer spørgsmålet over.',
+          'Ignorer tilføjer ingen XP. Hvis du skifter mening, virker Tilføj og Andet beløb stadig, indtil sessionen slutter.',
         ],
       },
       levels: {
@@ -3706,11 +3726,13 @@ const LazyExperienceMod = (() => {
       poolAdded: '{xp} XP aan de sessie toegevoegd.',
       bonusAdded: '{xp} bonus-XP voor {names}.',
       killAdded: '{xp} XP voor {name} aan de sessie toegevoegd.',
-      killGone: 'Die overwinning is al toegevoegd of staat niet meer open.',
+      killIgnored:
+        'Genegeerd: {name}. Er is geen XP toegevoegd. Toevoegen en Ander bedrag werken nog tot het einde van de sessie.',
+      killGone: 'De XP van die overwinning is al toegevoegd, of de sessie is afgelopen.',
       undone: '{xp} XP teruggenomen ({reason}).',
       nothingToUndo: 'Er is deze sessie niets om ongedaan te maken.',
       nothingToUndoInstant:
-        'De XP is al uitbetaald. Gebruik give met een negatief bedrag om dit te corrigeren.',
+        'De laatste XP is al uitbetaald. Gebruik give met een negatief bedrag om dit te corrigeren.',
       sessionReset: 'De sessie-XP en bonussen zijn gewist. Er is niets uitbetaald.',
       absent: 'Deze sessie als afwezig gemarkeerd: {names}.',
       present: 'Als aanwezig gemarkeerd: {names}.',
@@ -3750,6 +3772,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Open de instellingenkaart om de instellingen te zien.',
       badValue: '“{value}” is geen geldige waarde voor {name}.',
       badXp: 'Geef de XP op als geheel getal, zoals 250.',
+      xpTooHigh: 'Dat is te veel XP. Je kunt er hoogstens {max} tegelijk geven.',
       badShare: 'Geef het aandeel op als getal van 0 tot 10, zoals 0,5 of 50%.',
       noCharacters: 'Selecteer tokens die personages voorstellen, of gebruik --ids.',
       noTokens: 'Selecteer eerst de verslagen tokens, of gebruik --ids.',
@@ -3785,7 +3808,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Markeer de geselecteerde personages als personages die geen XP krijgen, zoals familiars, huisdieren, rijdieren en volgelingen; earn laat ze weer XP krijgen.',
       share: 'Stel het aandeel van de geselecteerde personages in (1 = volledig).',
       exclude: 'Sluit personages uit de groep uit, of neem ze weer op.',
-      undo: 'Neem de laatste toekenning terug die nog niet is uitbetaald.',
+      undo: 'Neem de laatste toekenning terug, als die nog niet is uitbetaald.',
       end: 'Rond de sessie af: betaal de XP uit, kondig het aan en log het.',
       resetSession: 'Wis de sessie-XP zonder die uit te betalen.',
       show: 'Toon de XP en het niveau van elk groepslid volgens de sheet.',
@@ -3869,6 +3892,7 @@ const LazyExperienceMod = (() => {
           'Alleen tokens van personages buiten de groep die door geen enkele speler worden bestuurd, tellen mee, en elke token maar één keer per sessie.',
           'De XP komt van de sheet: de XP-waarde van het wezen, of zijn uitdagingsgraad.',
           'Vraag de SL (de standaard) fluistert een melding met Toevoegen, Ander bedrag en Negeren. Automatisch toevoegen slaat de melding over.',
+          'Negeren voegt geen XP toe. Als je van gedachten verandert, werken Toevoegen en Ander bedrag nog tot het einde van de sessie.',
         ],
       },
       levels: {
@@ -4188,11 +4212,13 @@ const LazyExperienceMod = (() => {
       poolAdded: '{xp} XP added to the session.',
       bonusAdded: '{xp} bonus XP for {names}.',
       killAdded: '{xp} XP for {name} added to the session.',
-      killGone: 'That defeat has already been added or is no longer pending.',
+      killIgnored:
+        'Ignored: {name}. No XP was added. Add and Other Amount still work until the session ends.',
+      killGone: 'That defeat’s XP has already been added, or its session has ended.',
       undone: 'Took back {xp} XP ({reason}).',
       nothingToUndo: 'There is nothing to undo this session.',
       nothingToUndoInstant:
-        'XP has already been paid. Use give with a negative amount to correct it.',
+        'The latest XP has already been paid. Use give with a negative amount to correct it.',
       sessionReset: 'The session XP and bonuses were cleared. Nothing was paid.',
       absent: 'Marked absent this session: {names}.',
       present: 'Marked present: {names}.',
@@ -4232,6 +4258,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Open the settings card to see the settings.',
       badValue: '"{value}" is not a valid value for {name}.',
       badXp: 'Give the XP as a whole number, such as 250.',
+      xpTooHigh: 'That is too much XP. The most you can give at once is {max}.',
       badShare: 'Give the share as a number from 0 to 10, such as 0.5 or 50%.',
       noCharacters: 'Select tokens that stand for characters, or use --ids.',
       noTokens: 'Select the defeated tokens first, or use --ids.',
@@ -4267,7 +4294,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Mark the selected characters as gaining no XP, such as familiars, pets, steeds and followers; earn makes them earn XP again.',
       share: 'Set the selected characters’ share (1 = full).',
       exclude: 'Leave characters out of the party, or include them again.',
-      undo: 'Take back the last award that has not been paid.',
+      undo: 'Take back the latest award, if it has not been paid.',
       end: 'End the session: pay the XP, announce it and log it.',
       resetSession: 'Clear the session XP without paying it.',
       show: 'Show each party member’s XP and level from the sheet.',
@@ -4351,6 +4378,7 @@ const LazyExperienceMod = (() => {
           'Only tokens for characters outside the party that no player controls are counted, and each token only once per session.',
           'The XP comes from the sheet: the creature’s XP value, or its challenge rating.',
           'Ask the GM (the default) whispers a prompt with Add, Other Amount and Ignore. Add automatically skips the prompt.',
+          'Ignore adds no XP. If you change your mind, Add and Other Amount still work until the session ends.',
         ],
       },
       levels: {
@@ -4682,11 +4710,13 @@ const LazyExperienceMod = (() => {
       poolAdded: '{xp} XP lisätty sessioon.',
       bonusAdded: '{xp} bonus-XP: {names}.',
       killAdded: '{xp} XP olennosta {name} lisätty sessioon.',
-      killGone: 'Tuo kukistus on jo lisätty tai ei ole enää odottamassa.',
+      killIgnored:
+        'Ohitettu: {name}. XP:tä ei lisätty. Lisää ja Muu määrä toimivat vielä session loppuun asti.',
+      killGone: 'Tämän kukistuksen XP on jo lisätty, tai sen sessio on päättynyt.',
       undone: 'Otettiin takaisin {xp} XP ({reason}).',
       nothingToUndo: 'Tässä sessiossa ei ole mitään kumottavaa.',
       nothingToUndoInstant:
-        'XP on jo maksettu. Korjaa se käyttämällä give-komentoa negatiivisella määrällä.',
+        'Viimeisin XP on jo maksettu. Korjaa se käyttämällä give-komentoa negatiivisella määrällä.',
       sessionReset: 'Session XP ja bonukset tyhjennettiin. Mitään ei maksettu.',
       absent: 'Merkitty poissaoleviksi tässä sessiossa: {names}.',
       present: 'Merkitty paikalla oleviksi: {names}.',
@@ -4726,6 +4756,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Avaa asetuskortti nähdäksesi asetukset.',
       badValue: '"{value}" ei ole kelvollinen arvo asetukselle {name}.',
       badXp: 'Anna XP kokonaislukuna, esimerkiksi 250.',
+      xpTooHigh: 'XP:tä on liikaa. Kerralla voi antaa enintään {max}.',
       badShare: 'Anna osuus lukuna 0–10, esimerkiksi 0,5 tai 50 %.',
       noCharacters: 'Valitse hahmoja esittävät nappulat tai käytä --ids.',
       noTokens: 'Valitse ensin kukistetut nappulat tai käytä --ids.',
@@ -4761,7 +4792,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Merkitse valitut hahmot sellaisiksi, jotka eivät saa XP:tä, kuten tuttavaolennot, lemmikit, ratsut ja seuraajat; earn palauttaa XP:n saannin.',
       share: 'Aseta valittujen hahmojen osuus (1 = koko).',
       exclude: 'Jätä hahmoja pois seurueesta tai ota ne takaisin mukaan.',
-      undo: 'Ota takaisin viimeisin palkkio, jota ei ole maksettu.',
+      undo: 'Ota takaisin viimeisin palkkio, jos sitä ei ole maksettu.',
       end: 'Päätä sessio: maksa XP, ilmoita siitä ja kirjaa se lokiin.',
       resetSession: 'Tyhjennä session XP maksamatta sitä.',
       show: 'Näytä kunkin seurueen jäsenen XP ja taso lomakkeelta.',
@@ -4845,6 +4876,7 @@ const LazyExperienceMod = (() => {
           'Vain sellaisten seurueen ulkopuolisten hahmojen nappulat lasketaan, joita ei ohjaa yksikään pelaaja, ja kukin nappula vain kerran sessiossa.',
           'XP tulee lomakkeelta: olennon XP-arvo tai sen haastetaso.',
           'Kysy pelinjohtajalta (oletus) kuiskaa kehotteen, jossa on Lisää, Muu määrä ja Ohita. Lisää automaattisesti ohittaa kehotteen.',
+          'Ohita ei lisää XP:tä. Jos muutat mielesi, Lisää ja Muu määrä toimivat vielä session loppuun asti.',
         ],
       },
       levels: {
@@ -5182,11 +5214,13 @@ const LazyExperienceMod = (() => {
       poolAdded: '{xp} PX ajoutés à la séance.',
       bonusAdded: '{xp} PX bonus pour {names}.',
       killAdded: '{xp} PX pour {name} ajoutés à la séance.',
-      killGone: 'Cette victoire a déjà été ajoutée ou n’est plus en attente.',
+      killIgnored:
+        'Ignoré : {name}. Aucun PX n’a été ajouté. Ajouter et Autre montant fonctionnent encore jusqu’à la fin de la séance.',
+      killGone: 'Les PX de cette victoire ont déjà été ajoutés, ou sa séance est terminée.',
       undone: '{xp} PX retirés ({reason}).',
       nothingToUndo: 'Il n’y a rien à annuler pendant cette séance.',
       nothingToUndoInstant:
-        'Les PX ont déjà été versés. Utilisez give avec un montant négatif pour corriger.',
+        'Les derniers PX ont déjà été versés. Utilisez give avec un montant négatif pour corriger.',
       sessionReset: 'Les PX de séance et les bonus ont été effacés. Rien n’a été versé.',
       absent: 'Marqués absents pour cette séance : {names}.',
       present: 'Marqués présents : {names}.',
@@ -5228,6 +5262,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Ouvrez la carte des réglages pour les voir.',
       badValue: '« {value} » n’est pas une valeur valide pour {name}.',
       badXp: 'Indiquez les PX sous forme de nombre entier, par exemple 250.',
+      xpTooHigh: 'C’est trop de PX. Vous pouvez en donner au maximum {max} à la fois.',
       badShare: 'Indiquez la part sous forme de nombre de 0 à 10, par exemple 0.5 ou 50 %.',
       noCharacters: 'Sélectionnez des pions qui représentent des personnages, ou utilisez --ids.',
       noTokens: 'Sélectionnez d’abord les pions vaincus, ou utilisez --ids.',
@@ -5263,7 +5298,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Marque les personnages sélectionnés comme ne gagnant pas de PX, comme les familiers, animaux de compagnie, montures et suivants ; earn leur fait de nouveau gagner des PX.',
       share: 'Définit la part des personnages sélectionnés (1 = complète).',
       exclude: 'Exclut des personnages du groupe, ou les inclut de nouveau.',
-      undo: 'Annule la dernière attribution qui n’a pas été versée.',
+      undo: 'Annule la dernière attribution, si elle n’a pas été versée.',
       end: 'Termine la séance : verse les PX, les annonce et les consigne.',
       resetSession: 'Efface les PX de la séance sans les verser.',
       show: 'Affiche les PX et le niveau de chaque membre du groupe d’après la fiche.',
@@ -5348,6 +5383,7 @@ const LazyExperienceMod = (() => {
           'Seuls les pions de personnages hors du groupe qu’aucun joueur ne contrôle sont comptés, et chaque pion une seule fois par séance.',
           'Les PX viennent de la fiche : la valeur de PX de la créature, ou son indice de dangerosité.',
           'Demander au MJ (par défaut) envoie en chuchotement une invite avec Ajouter, Autre montant et Ignorer. Ajouter automatiquement évite l’invite.',
+          'Ignorer n’ajoute aucun PX. Si vous changez d’avis, Ajouter et Autre montant fonctionnent encore jusqu’à la fin de la séance.',
         ],
       },
       levels: {
@@ -5682,11 +5718,13 @@ const LazyExperienceMod = (() => {
       poolAdded: '{xp} EP zur Sitzung hinzugefügt.',
       bonusAdded: '{xp} Bonus-EP für {names}.',
       killAdded: '{xp} EP für {name} zur Sitzung hinzugefügt.',
-      killGone: 'Dieser Sieg wurde bereits hinzugefügt oder steht nicht mehr aus.',
+      killIgnored:
+        'Ignoriert: {name}. Es wurden keine EP hinzugefügt. Hinzufügen und Anderer Betrag funktionieren weiterhin, bis die Sitzung endet.',
+      killGone: 'Die EP für diesen Sieg wurden bereits hinzugefügt, oder die Sitzung ist beendet.',
       undone: '{xp} EP zurückgenommen ({reason}).',
       nothingToUndo: 'In dieser Sitzung gibt es nichts rückgängig zu machen.',
       nothingToUndoInstant:
-        'Die EP wurden bereits ausgezahlt. Korrigiere sie mit give und einem negativen Betrag.',
+        'Die letzten EP wurden bereits ausgezahlt. Korrigiere sie mit give und einem negativen Betrag.',
       sessionReset: 'Die Sitzungs-EP und Boni wurden gelöscht. Es wurde nichts ausgezahlt.',
       absent: 'In dieser Sitzung als abwesend markiert: {names}.',
       present: 'Als anwesend markiert: {names}.',
@@ -5728,6 +5766,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Öffne die Einstellungskarte, um die Einstellungen zu sehen.',
       badValue: '„{value}“ ist kein gültiger Wert für {name}.',
       badXp: 'Gib die EP als ganze Zahl an, zum Beispiel 250.',
+      xpTooHigh: 'Das sind zu viele EP. Auf einmal kannst du höchstens {max} vergeben.',
       badShare: 'Gib den Anteil als Zahl von 0 bis 10 an, zum Beispiel 0.5 oder 50 %.',
       noCharacters: 'Wähle Spielfiguren aus, die für Charaktere stehen, oder verwende --ids.',
       noTokens: 'Wähle zuerst die besiegten Spielfiguren aus oder verwende --ids.',
@@ -5763,7 +5802,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Markiert die ausgewählten Charaktere als Charaktere ohne EP, etwa Vertraute, Haustiere, Reittiere und Gefolgsleute; earn lässt sie wieder EP erhalten.',
       share: 'Legt den Anteil der ausgewählten Charaktere fest (1 = voll).',
       exclude: 'Schließt Charaktere aus der Gruppe aus oder nimmt sie wieder auf.',
-      undo: 'Nimmt die letzte noch nicht ausgezahlte Vergabe zurück.',
+      undo: 'Nimmt die letzte Vergabe zurück, wenn sie noch nicht ausgezahlt ist.',
       end: 'Beendet die Sitzung: zahlt die EP aus, verkündet sie und protokolliert sie.',
       resetSession: 'Löscht die Sitzungs-EP, ohne sie auszuzahlen.',
       show: 'Zeigt EP und Stufe jedes Gruppenmitglieds aus dem Bogen.',
@@ -5849,6 +5888,7 @@ const LazyExperienceMod = (() => {
           'Nur Spielfiguren von Charakteren außerhalb der Gruppe, die kein Spieler steuert, werden gezählt, und jede Spielfigur nur einmal pro Sitzung.',
           'Die EP stammen aus dem Bogen: dem EP-Wert der Kreatur oder ihrem Herausforderungsgrad.',
           'SL fragen (die Voreinstellung) flüstert eine Abfrage mit Hinzufügen, Anderer Betrag und Ignorieren. Automatisch hinzufügen überspringt die Abfrage.',
+          'Ignorieren fügt keine EP hinzu. Wenn du es dir anders überlegst, funktionieren Hinzufügen und Anderer Betrag weiterhin, bis die Sitzung endet.',
         ],
       },
       levels: {
@@ -6186,11 +6226,13 @@ const LazyExperienceMod = (() => {
       poolAdded: 'Προστέθηκαν {xp} XP στη συνεδρία.',
       bonusAdded: '{xp} μπόνους XP για {names}.',
       killAdded: 'Προστέθηκαν {xp} XP για το πλάσμα {name} στη συνεδρία.',
-      killGone: 'Αυτή η νίκη έχει ήδη προστεθεί ή δεν εκκρεμεί πια.',
+      killIgnored:
+        'Παραβλέφθηκε: {name}. Δεν προστέθηκαν XP. Η «Προσθήκη» και το «Άλλο ποσό» λειτουργούν ακόμη μέχρι το τέλος της συνεδρίας.',
+      killGone: 'Τα XP αυτής της νίκης έχουν ήδη προστεθεί ή η συνεδρία της έχει τελειώσει.',
       undone: 'Αναιρέθηκαν {xp} XP ({reason}).',
       nothingToUndo: 'Δεν υπάρχει τίποτα να αναιρεθεί σε αυτή τη συνεδρία.',
       nothingToUndoInstant:
-        'Τα XP έχουν ήδη πληρωθεί. Χρησιμοποιήστε το give με αρνητικό ποσό για διόρθωση.',
+        'Τα τελευταία XP έχουν ήδη πληρωθεί. Χρησιμοποιήστε το give με αρνητικό ποσό για διόρθωση.',
       sessionReset: 'Τα XP συνεδρίας και τα μπόνους μηδενίστηκαν. Δεν πληρώθηκε τίποτα.',
       absent: 'Σημειώθηκαν ως απόντες σε αυτή τη συνεδρία: {names}.',
       present: 'Σημειώθηκαν ως παρόντες: {names}.',
@@ -6231,6 +6273,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Ανοίξτε την κάρτα ρυθμίσεων για να δείτε τις ρυθμίσεις.',
       badValue: 'Το "{value}" δεν είναι έγκυρη τιμή για το {name}.',
       badXp: 'Δώστε τα XP ως ακέραιο αριθμό, π.χ. 250.',
+      xpTooHigh: 'Τα XP είναι πάρα πολλά. Μπορείτε να δώσετε έως {max} κάθε φορά.',
       badShare: 'Δώστε το μερίδιο ως αριθμό από 0 έως 10, π.χ. 0.5 ή 50%.',
       noCharacters: 'Επιλέξτε tokens που αντιπροσωπεύουν χαρακτήρες ή χρησιμοποιήστε --ids.',
       noTokens: 'Επιλέξτε πρώτα τα tokens που νικήθηκαν ή χρησιμοποιήστε --ids.',
@@ -6266,7 +6309,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Σημειώνει τους επιλεγμένους χαρακτήρες ως χαρακτήρες που δεν κερδίζουν XP, όπως οικεία πνεύματα, κατοικίδια, ζώα ίππευσης και ακόλουθους· το earn τούς κάνει να κερδίζουν ξανά XP.',
       share: 'Ορίζει το μερίδιο των επιλεγμένων χαρακτήρων (1 = πλήρες).',
       exclude: 'Εξαιρεί χαρακτήρες από την ομάδα ή τους συμπεριλαμβάνει ξανά.',
-      undo: 'Αναιρεί την τελευταία απονομή που δεν έχει πληρωθεί.',
+      undo: 'Αναιρεί την τελευταία απονομή, αν δεν έχει πληρωθεί.',
       end: 'Λήξη συνεδρίας: πληρωμή των XP, ανακοίνωση και καταγραφή.',
       resetSession: 'Μηδενίζει τα XP συνεδρίας χωρίς να τα πληρώσει.',
       show: 'Εμφανίζει τα XP και το επίπεδο κάθε μέλους της ομάδας από το φύλλο.',
@@ -6352,6 +6395,7 @@ const LazyExperienceMod = (() => {
           'Μετρούν μόνο tokens χαρακτήρων εκτός ομάδας που δεν ελέγχονται από κανέναν παίκτη, και κάθε token μόνο μία φορά ανά συνεδρία.',
           'Τα XP προέρχονται από το φύλλο: η τιμή XP του πλάσματος ή ο βαθμός πρόκλησής του.',
           'Η επιλογή «Ερώτηση στον GM» (η προεπιλογή) στέλνει ψιθυριστά μια ερώτηση με «Προσθήκη», «Άλλο ποσό» και «Παράβλεψη». Η «Αυτόματη προσθήκη» παραλείπει την ερώτηση.',
+          'Η «Παράβλεψη» δεν προσθέτει XP. Αν αλλάξετε γνώμη, η «Προσθήκη» και το «Άλλο ποσό» λειτουργούν ακόμη μέχρι το τέλος της συνεδρίας.',
         ],
       },
       levels: {
@@ -6675,10 +6719,11 @@ const LazyExperienceMod = (() => {
       poolAdded: '{xp} XP נוספו למפגש.',
       bonusAdded: '{xp} XP בונוס עבור {names}.',
       killAdded: '{xp} XP עבור {name} נוספו למפגש.',
-      killGone: 'ההבסה הזו כבר נוספה או שאינה ממתינה עוד.',
+      killIgnored: 'התעלמות: {name}. לא נוסף XP. ״הוספה״ ו״כמות אחרת״ עדיין פועלים עד סוף המפגש.',
+      killGone: 'ה-XP על ההבסה הזו כבר נוסף, או שהמפגש שלה הסתיים.',
       undone: '{xp} XP בוטלו ({reason}).',
       nothingToUndo: 'אין מה לבטל במפגש הזה.',
-      nothingToUndoInstant: 'ה-XP כבר שולם. השתמשו ב-give עם כמות שלילית כדי לתקן.',
+      nothingToUndoInstant: 'ה-XP האחרון כבר שולם. השתמשו ב-give עם כמות שלילית כדי לתקן.',
       sessionReset: 'ה-XP והבונוסים של המפגש נוקו. דבר לא שולם.',
       absent: 'סומנו כנעדרים במפגש הזה: {names}.',
       present: 'סומנו כנוכחים: {names}.',
@@ -6717,6 +6762,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'פתחו את כרטיס ההגדרות כדי לראות את ההגדרות.',
       badValue: '“{value}” אינו ערך תקין עבור {name}.',
       badXp: 'ציינו את ה-XP כמספר שלם, למשל 250.',
+      xpTooHigh: 'זה יותר מדי XP. אפשר לתת לכל היותר {max} בפעם אחת.',
       badShare: 'ציינו את החלק כמספר בין 0 ל-10, למשל 0.5 או 50%.',
       noCharacters: 'בחרו טוקנים שמייצגים דמויות, או השתמשו ב---ids.',
       noTokens: 'בחרו קודם את הטוקנים שהובסו, או השתמשו ב---ids.',
@@ -6751,7 +6797,7 @@ const LazyExperienceMod = (() => {
       noxp: 'סימון הדמויות הנבחרות כדמויות שלא מקבלות XP, כמו בני לוויה קסומים, חיות מחמד, בהמות רכיבה ומשרתים; earn מחזיר אותן להרוויח XP.',
       share: 'קביעת החלק של הדמויות הנבחרות (1 = מלא).',
       exclude: 'החרגת דמויות מהקבוצה, או הכללתן מחדש.',
-      undo: 'ביטול ההענקה האחרונה שטרם שולמה.',
+      undo: 'ביטול ההענקה האחרונה, אם טרם שולמה.',
       end: 'סיום המפגש: תשלום ה-XP, הכרזה ורישום ביומן.',
       resetSession: 'ניקוי ה-XP של המפגש בלי לשלם אותו.',
       show: 'הצגת ה-XP והרמה של כל חבר בקבוצה מתוך הדף.',
@@ -6835,6 +6881,7 @@ const LazyExperienceMod = (() => {
           'נספרים רק טוקנים של דמויות שמחוץ לקבוצה ושאף שחקן אינו שולט בהן, וכל טוקן פעם אחת בלבד למפגש.',
           'ה-XP נלקח מהדף: ערך ה-XP של היצור, או דרגת האתגר שלו.',
           'האפשרות ״לשאול את המנחה״ (ברירת המחדל) שולחת בלחישה שאלה עם ״הוספה״, ״כמות אחרת״ ו״התעלמות״. ״הוספה אוטומטית״ מדלגת על השאלה.',
+          '״התעלמות״ לא מוסיפה XP. אם התחרטתם, ״הוספה״ ו״כמות אחרת״ עדיין פועלים עד סוף המפגש.',
         ],
       },
       levels: {
@@ -7168,11 +7215,13 @@ const LazyExperienceMod = (() => {
       poolAdded: '{xp} XP hozzáadva az alkalomhoz.',
       bonusAdded: '{xp} bónusz XP: {names}.',
       killAdded: '{xp} XP hozzáadva az alkalomhoz ({name}).',
-      killGone: 'Ezt a legyőzést már hozzáadták, vagy már nincs függőben.',
+      killIgnored:
+        'Mellőzve: {name}. Nem lett XP hozzáadva. A Hozzáadás és a Más mennyiség az alkalom végéig továbbra is működik.',
+      killGone: 'Ennek a legyőzésnek az XP-jét már hozzáadták, vagy az alkalma véget ért.',
       undone: 'Visszavonva {xp} XP ({reason}).',
       nothingToUndo: 'Ebben az alkalomban nincs mit visszavonni.',
       nothingToUndoInstant:
-        'Az XP már ki lett fizetve. A javításhoz használd a give parancsot negatív értékkel.',
+        'A legutóbbi XP már ki lett fizetve. A javításhoz használd a give parancsot negatív értékkel.',
       sessionReset: 'Az alkalom XP-je és a bónuszok törölve. Semmi sem lett kifizetve.',
       absent: 'Ebben az alkalomban távolinak jelölve: {names}.',
       present: 'Jelenlévőnek jelölve: {names}.',
@@ -7212,6 +7261,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'A beállítások megtekintéséhez nyisd meg a beállításkártyát.',
       badValue: '"{value}" nem érvényes érték ehhez: {name}.',
       badXp: 'Az XP-t egész számként add meg, például 250.',
+      xpTooHigh: 'Ez túl sok XP. Egyszerre legfeljebb {max} adható.',
       badShare: 'A részt 0 és 10 közötti számként add meg, például 0.5 vagy 50%.',
       noCharacters: 'Jelölj ki karaktereket ábrázoló tokeneket, vagy használd a --ids kapcsolót.',
       noTokens: 'Először jelöld ki a legyőzött tokeneket, vagy használd a --ids kapcsolót.',
@@ -7247,7 +7297,7 @@ const LazyExperienceMod = (() => {
       noxp: 'A kijelölt karakterek megjelölése XP-t nem kapóként, például familiárisok, háziállatok, hátasok és követők; az earn újra XP-t ad nekik.',
       share: 'A kijelölt karakterek részének beállítása (1 = teljes).',
       exclude: 'Karakterek kihagyása a csapatból, vagy újbóli felvétele.',
-      undo: 'Az utolsó, még ki nem fizetett jutalom visszavonása.',
+      undo: 'A legutóbbi jutalom visszavonása, ha még nem lett kifizetve.',
       end: 'Az alkalom lezárása: az XP kifizetése, bejelentése és naplózása.',
       resetSession: 'Az alkalom XP-jének törlése kifizetés nélkül.',
       show: 'A csapat minden tagjának XP-je és szintje a lapról.',
@@ -7333,6 +7383,7 @@ const LazyExperienceMod = (() => {
           'Csak a csapaton kívüli, játékos által nem irányított karakterek tokenjei számítanak, és minden token alkalmanként csak egyszer.',
           'Az XP a lapról származik: a lény XP-értéke vagy a kihívási értéke.',
           'A Rákérdez a játékmesternél (alapértelmezés) suttogva küld egy kérdést Hozzáadás, Más mennyiség és Mellőzés gombokkal. Az Automatikus hozzáadás kihagyja a kérdést.',
+          'A Mellőzés nem ad hozzá XP-t. Ha meggondolod magad, a Hozzáadás és a Más mennyiség az alkalom végéig továbbra is működik.',
         ],
       },
       levels: {
@@ -7670,11 +7721,13 @@ const LazyExperienceMod = (() => {
       poolAdded: '{xp} PE aggiunti alla sessione.',
       bonusAdded: '{xp} PE bonus per {names}.',
       killAdded: '{xp} PE per {name} aggiunti alla sessione.',
-      killGone: 'Quella sconfitta è già stata aggiunta o non è più in attesa.',
+      killIgnored:
+        'Ignorato: {name}. Nessun PE aggiunto. Aggiungi e Altro importo funzionano ancora fino alla fine della sessione.',
+      killGone: 'I PE di quella sconfitta sono già stati aggiunti, o la sua sessione è finita.',
       undone: 'Ritirati {xp} PE ({reason}).',
       nothingToUndo: 'Non c’è nulla da annullare in questa sessione.',
       nothingToUndoInstant:
-        'I PE sono già stati pagati. Usa give con un importo negativo per correggere.',
+        'Gli ultimi PE sono già stati pagati. Usa give con un importo negativo per correggere.',
       sessionReset: 'I PE di sessione e i bonus sono stati azzerati. Non è stato pagato nulla.',
       absent: 'Segnati come assenti in questa sessione: {names}.',
       present: 'Segnati come presenti: {names}.',
@@ -7715,6 +7768,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Apri la scheda delle impostazioni per vederle.',
       badValue: '«{value}» non è un valore valido per {name}.',
       badXp: 'Indica i PE come numero intero, ad esempio 250.',
+      xpTooHigh: 'Sono troppi PE. Puoi darne al massimo {max} alla volta.',
       badShare: 'Indica la quota come numero da 0 a 10, ad esempio 0.5 o 50%.',
       noCharacters: 'Seleziona token che rappresentano personaggi, oppure usa --ids.',
       noTokens: 'Seleziona prima i token sconfitti, oppure usa --ids.',
@@ -7750,7 +7804,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Segna i personaggi selezionati come esclusi dai PE, come famigli, animali, cavalcature e seguaci; earn fa loro guadagnare di nuovo PE.',
       share: 'Imposta la quota dei personaggi selezionati (1 = intera).',
       exclude: 'Esclude personaggi dal gruppo, o li include di nuovo.',
-      undo: 'Annulla l’ultima assegnazione non ancora pagata.',
+      undo: 'Annulla l’ultima assegnazione, se non è ancora stata pagata.',
       end: 'Termina la sessione: paga i PE, li annuncia e li registra.',
       resetSession: 'Azzera i PE della sessione senza pagarli.',
       show: 'Mostra i PE e il livello di ogni membro del gruppo dalla scheda.',
@@ -7835,6 +7889,7 @@ const LazyExperienceMod = (() => {
           'Vengono contati solo i token dei personaggi fuori dal gruppo che nessun giocatore controlla, e ogni token una sola volta per sessione.',
           'I PE provengono dalla scheda: il valore di PE della creatura, o il suo grado di sfida.',
           'Chiedi al GM (l’impostazione predefinita) sussurra una richiesta con Aggiungi, Altro importo e Ignora. Aggiungi automaticamente salta la richiesta.',
+          'Ignora non aggiunge PE. Se cambi idea, Aggiungi e Altro importo funzionano ancora fino alla fine della sessione.',
         ],
       },
       levels: {
@@ -8162,11 +8217,13 @@ const LazyExperienceMod = (() => {
       poolAdded: 'セッションに {xp} XP を追加しました。',
       bonusAdded: '{names} に {xp} ボーナス XP。',
       killAdded: '{name} の {xp} XP をセッションに追加しました。',
-      killGone: 'その撃破はすでに追加されたか、保留中ではなくなりました。',
+      killIgnored:
+        '{name} を無視しました。XP は追加されていません。セッションが終わるまでは「追加」と「その他の数値」を使えます。',
+      killGone: 'その撃破の XP はすでに追加されたか、そのセッションが終了しています。',
       undone: '{xp} XP を取り消しました({reason})。',
       nothingToUndo: 'このセッションで取り消せるものはありません。',
       nothingToUndoInstant:
-        'XP はすでに支払われています。修正するには、負の数値で give を使ってください。',
+        '直近の XP はすでに支払われています。修正するには、負の数値で give を使ってください。',
       sessionReset: 'セッション XP とボーナスをクリアしました。支払いは行われていません。',
       absent: 'このセッションの欠席に設定: {names}。',
       present: '出席に設定: {names}。',
@@ -8207,6 +8264,7 @@ const LazyExperienceMod = (() => {
       settingsHint: '設定カードを開いて設定を確認してください。',
       badValue: '「{value}」は {name} の有効な値ではありません。',
       badXp: 'XP は 250 のような整数で指定してください。',
+      xpTooHigh: 'XP が多すぎます。一度に与えられるのは {max} までです。',
       badShare: '配分は 0 から 10 までの数値で、0.5 や 50% のように指定してください。',
       noCharacters: 'キャラクターを表すトークンを選択するか、--ids を使ってください。',
       noTokens: '先に撃破したトークンを選択するか、--ids を使ってください。',
@@ -8242,7 +8300,7 @@ const LazyExperienceMod = (() => {
       noxp: '選択したキャラクターを XP を得ないものとしてマークします(使い魔、ペット、乗騎、従者など)。earn で再び XP を得るようになります。',
       share: '選択したキャラクターの配分を設定します(1 = 全額)。',
       exclude: 'キャラクターをパーティから除外、または再び含めます。',
-      undo: 'まだ支払われていない直近の付与を取り消します。',
+      undo: '直近の付与がまだ支払われていなければ取り消します。',
       end: 'セッションを終了します: XP の支払い、通知、記録を行います。',
       resetSession: '支払わずにセッション XP をクリアします。',
       show: 'シートにある各パーティメンバーの XP とレベルを表示します。',
@@ -8327,6 +8385,7 @@ const LazyExperienceMod = (() => {
           'パーティ外で、プレイヤーが操作していないキャラクターのトークンだけが対象で、各トークンは1セッションにつき1回のみ数えます。',
           'XP はシートから取得します: クリーチャーの XP 値、または脅威度です。',
           '「GM に確認」(初期値)では、追加、その他の数値、無視のあるメッセージが GM にささやきで届きます。「自動で追加」では確認を省略します。',
+          '「無視」では XP は追加されません。気が変わったら、セッションが終わるまでは「追加」と「その他の数値」を使えます。',
         ],
       },
       levels: {
@@ -8653,10 +8712,13 @@ const LazyExperienceMod = (() => {
       poolAdded: '세션에 {xp} XP를 추가했습니다.',
       bonusAdded: '{names}에게 보너스 XP {xp}.',
       killAdded: '{name}의 {xp} XP를 세션에 추가했습니다.',
-      killGone: '그 처치는 이미 추가되었거나 더 이상 대기 중이 아닙니다.',
+      killIgnored:
+        '무시함: {name}. XP를 추가하지 않았습니다. 세션이 끝날 때까지 추가와 다른 수치를 계속 사용할 수 있습니다.',
+      killGone: '그 처치의 XP는 이미 추가되었거나 해당 세션이 끝났습니다.',
       undone: '{xp} XP를 되돌렸습니다 ({reason}).',
       nothingToUndo: '이번 세션에는 되돌릴 것이 없습니다.',
-      nothingToUndoInstant: 'XP는 이미 지급되었습니다. 바로잡으려면 음수 값으로 give를 사용하세요.',
+      nothingToUndoInstant:
+        '가장 최근의 XP는 이미 지급되었습니다. 바로잡으려면 음수 값으로 give를 사용하세요.',
       sessionReset: '세션 XP와 보너스를 지웠습니다. 지급된 것은 없습니다.',
       absent: '이번 세션 결석으로 표시: {names}.',
       present: '출석으로 표시: {names}.',
@@ -8696,6 +8758,7 @@ const LazyExperienceMod = (() => {
       settingsHint: '설정 카드를 열어 설정을 확인하세요.',
       badValue: '"{value}"은(는) {name}에 올바른 값이 아닙니다.',
       badXp: 'XP는 250처럼 정수로 입력하세요.',
+      xpTooHigh: 'XP가 너무 많습니다. 한 번에 최대 {max}까지 줄 수 있습니다.',
       badShare: '몫은 0.5나 50%처럼 0에서 10 사이의 숫자로 입력하세요.',
       noCharacters: '캐릭터를 나타내는 토큰을 선택하거나 --ids를 사용하세요.',
       noTokens: '먼저 처치한 토큰을 선택하거나 --ids를 사용하세요.',
@@ -8731,7 +8794,7 @@ const LazyExperienceMod = (() => {
       noxp: '선택한 캐릭터를 XP를 받지 않는 대상으로 표시합니다(사역마, 애완동물, 탈것, 추종자 등). earn을 쓰면 다시 XP를 받습니다.',
       share: '선택한 캐릭터의 몫을 설정합니다(1 = 전체).',
       exclude: '캐릭터를 파티에서 제외하거나 다시 포함합니다.',
-      undo: '아직 지급되지 않은 마지막 지급을 되돌립니다.',
+      undo: '가장 최근에 준 XP를 아직 지급되지 않았다면 되돌립니다.',
       end: '세션을 종료합니다: XP를 지급하고, 알리고, 기록합니다.',
       resetSession: '지급하지 않고 세션 XP를 지웁니다.',
       show: '시트에 있는 각 파티원의 XP와 레벨을 표시합니다.',
@@ -8816,6 +8879,7 @@ const LazyExperienceMod = (() => {
           '파티 밖에 있고 플레이어가 조종하지 않는 캐릭터의 토큰만 집계하며, 각 토큰은 세션당 한 번만 집계합니다.',
           'XP는 시트에서 가져옵니다: 크리처의 XP 값 또는 도전 지수입니다.',
           'GM에게 묻기(기본값)는 추가, 다른 수치, 무시 버튼이 있는 귓속말 확인 메시지를 보냅니다. 자동으로 추가는 확인을 건너뜁니다.',
+          '무시는 XP를 추가하지 않습니다. 마음이 바뀌면 세션이 끝날 때까지 추가와 다른 수치를 계속 사용할 수 있습니다.',
         ],
       },
       levels: {
@@ -9144,11 +9208,13 @@ const LazyExperienceMod = (() => {
       poolAdded: 'Dodano {xp} XP do sesji.',
       bonusAdded: '{xp} bonusowych XP dla: {names}.',
       killAdded: 'Dodano do sesji {xp} XP za: {name}.',
-      killGone: 'To pokonanie zostało już dodane lub nie oczekuje na decyzję.',
+      killIgnored:
+        'Zignorowano: {name}. Nie dodano XP. Dodaj i Inna wartość działają nadal do końca sesji.',
+      killGone: 'XP za to pokonanie zostało już dodane lub jego sesja się zakończyła.',
       undone: 'Cofnięto {xp} XP ({reason}).',
       nothingToUndo: 'W tej sesji nie ma nic do cofnięcia.',
       nothingToUndoInstant:
-        'XP zostało już wypłacone. Użyj give z ujemną wartością, aby to poprawić.',
+        'Ostatnie XP zostało już wypłacone. Użyj give z ujemną wartością, aby to poprawić.',
       sessionReset: 'XP sesji i bonusy zostały wyczyszczone. Nic nie wypłacono.',
       absent: 'Oznaczono jako nieobecnych w tej sesji: {names}.',
       present: 'Oznaczono jako obecnych: {names}.',
@@ -9188,6 +9254,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Otwórz kartę ustawień, aby zobaczyć ustawienia.',
       badValue: '"{value}" nie jest prawidłową wartością dla {name}.',
       badXp: 'Podaj XP jako liczbę całkowitą, np. 250.',
+      xpTooHigh: 'To za dużo XP. Jednorazowo można dać najwyżej {max}.',
       badShare: 'Podaj udział jako liczbę od 0 do 10, np. 0.5 lub 50%.',
       noCharacters: 'Zaznacz tokeny reprezentujące postacie lub użyj --ids.',
       noTokens: 'Najpierw zaznacz pokonane tokeny lub użyj --ids.',
@@ -9223,7 +9290,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Oznacz zaznaczone postacie jako niezdobywające XP, np. chowańce, zwierzęta, wierzchowce i towarzyszy; earn sprawia, że znowu zdobywają XP.',
       share: 'Ustaw udział zaznaczonych postaci (1 = pełny).',
       exclude: 'Pomiń postacie w drużynie lub ponownie je uwzględnij.',
-      undo: 'Cofnij ostatnią nagrodę, która nie została jeszcze wypłacona.',
+      undo: 'Cofnij ostatnią nagrodę, jeśli nie została jeszcze wypłacona.',
       end: 'Zakończ sesję: wypłać XP, ogłoś je i zapisz w dzienniku.',
       resetSession: 'Wyczyść XP sesji bez wypłacania.',
       show: 'Pokaż XP i poziom każdego członka drużyny z karty.',
@@ -9307,6 +9374,7 @@ const LazyExperienceMod = (() => {
           'Liczone są tylko tokeny postaci spoza drużyny, których nie kontroluje żaden gracz, każdy token tylko raz na sesję.',
           'XP pochodzi z karty: wartość XP stworzenia lub jego poziom wyzwania.',
           'Zapytaj MG (domyślnie) wysyła szeptem pytanie z przyciskami Dodaj, Inna wartość i Zignoruj. Dodawaj automatycznie pomija pytanie.',
+          'Zignoruj nie dodaje XP. Jeśli zmienisz zdanie, Dodaj i Inna wartość działają nadal do końca sesji.',
         ],
       },
       levels: {
@@ -9647,10 +9715,13 @@ const LazyExperienceMod = (() => {
       poolAdded: '{xp} XP adicionados à sessão.',
       bonusAdded: '{xp} XP de bónus para {names}.',
       killAdded: '{xp} XP de {name} adicionados à sessão.',
-      killGone: 'Essa derrota já foi adicionada ou já não está pendente.',
+      killIgnored:
+        'Ignorado: {name}. Não foi adicionado XP. Adicionar e Outro valor ainda funcionam até ao fim da sessão.',
+      killGone: 'O XP dessa derrota já foi adicionado ou a respetiva sessão terminou.',
       undone: '{xp} XP anulados ({reason}).',
       nothingToUndo: 'Não há nada para anular nesta sessão.',
-      nothingToUndoInstant: 'O XP já foi pago. Use give com um valor negativo para corrigir.',
+      nothingToUndoInstant:
+        'O último XP já foi pago. Use give com um valor negativo para corrigir.',
       sessionReset: 'O XP da sessão e os bónus foram limpos. Nada foi pago.',
       absent: 'Marcados como ausentes nesta sessão: {names}.',
       present: 'Marcados como presentes: {names}.',
@@ -9691,6 +9762,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Abra o cartão de definições para ver as opções.',
       badValue: '“{value}” não é um valor válido para {name}.',
       badXp: 'Indique o XP como um número inteiro, como 250.',
+      xpTooHigh: 'É XP a mais. O máximo que pode dar de uma vez é {max}.',
       badShare: 'Indique a quota como um número de 0 a 10, como 0,5 ou 50%.',
       noCharacters: 'Selecione tokens que representem personagens ou use --ids.',
       noTokens: 'Selecione primeiro os tokens derrotados ou use --ids.',
@@ -9726,7 +9798,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Assinala os personagens selecionados como não ganhando XP, como familiares, animais de estimação, montadas e seguidores; earn faz com que voltem a ganhar XP.',
       share: 'Define a quota dos personagens selecionados (1 = inteira).',
       exclude: 'Exclui personagens do grupo ou volta a incluí-los.',
-      undo: 'Anula a última recompensa que ainda não foi paga.',
+      undo: 'Anula a última recompensa, se ainda não foi paga.',
       end: 'Termina a sessão: paga o XP, anuncia-o e regista-o.',
       resetSession: 'Limpa o XP da sessão sem o pagar.',
       show: 'Mostra o XP e o nível de cada membro do grupo, segundo a ficha.',
@@ -9812,6 +9884,7 @@ const LazyExperienceMod = (() => {
           'Só contam os tokens de personagens fora do grupo que nenhum jogador controla, e cada token apenas uma vez por sessão.',
           'O XP vem da ficha: o valor de XP da criatura ou o seu nível de desafio.',
           'Perguntar ao mestre (a predefinição) sussurra um aviso com Adicionar, Outro valor e Ignorar. Adicionar automaticamente dispensa o aviso.',
+          'Ignorar não adiciona XP. Se mudar de ideias, Adicionar e Outro valor ainda funcionam até ao fim da sessão.',
         ],
       },
       levels: {
@@ -10151,10 +10224,13 @@ const LazyExperienceMod = (() => {
       poolAdded: '{xp} XP adicionados à sessão.',
       bonusAdded: '{xp} XP de bônus para {names}.',
       killAdded: '{xp} XP de {name} adicionados à sessão.',
-      killGone: 'Essa derrota já foi adicionada ou não está mais pendente.',
+      killIgnored:
+        'Ignorado: {name}. Nenhum XP foi adicionado. Adicionar e Outro valor ainda funcionam até o fim da sessão.',
+      killGone: 'O XP dessa derrota já foi adicionado ou a sessão dela terminou.',
       undone: '{xp} XP desfeitos ({reason}).',
       nothingToUndo: 'Não há nada para desfazer nesta sessão.',
-      nothingToUndoInstant: 'O XP já foi pago. Use give com um valor negativo para corrigir.',
+      nothingToUndoInstant:
+        'O último XP já foi pago. Use give com um valor negativo para corrigir.',
       sessionReset: 'O XP da sessão e os bônus foram apagados. Nada foi pago.',
       absent: 'Marcados como ausentes nesta sessão: {names}.',
       present: 'Marcados como presentes: {names}.',
@@ -10194,6 +10270,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Abra o cartão de configurações para ver as opções.',
       badValue: '“{value}” não é um valor válido para {name}.',
       badXp: 'Informe o XP como um número inteiro, como 250.',
+      xpTooHigh: 'É XP demais. O máximo que você pode dar de uma vez é {max}.',
       badShare: 'Informe a cota como um número de 0 a 10, como 0,5 ou 50%.',
       noCharacters: 'Selecione tokens que representem personagens ou use --ids.',
       noTokens: 'Selecione primeiro os tokens derrotados ou use --ids.',
@@ -10229,7 +10306,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Marca os personagens selecionados como sem ganho de XP, como familiares, mascotes, montarias e seguidores; earn faz com que voltem a ganhar XP.',
       share: 'Define a cota dos personagens selecionados (1 = inteira).',
       exclude: 'Exclui personagens do grupo ou os inclui de novo.',
-      undo: 'Desfaz a última recompensa que ainda não foi paga.',
+      undo: 'Desfaz a última recompensa, se ainda não foi paga.',
       end: 'Encerra a sessão: paga o XP, anuncia e registra.',
       resetSession: 'Apaga o XP da sessão sem pagá-lo.',
       show: 'Mostra o XP e o nível de cada membro do grupo, conforme a ficha.',
@@ -10313,6 +10390,7 @@ const LazyExperienceMod = (() => {
           'Só contam os tokens de personagens fora do grupo que nenhum jogador controla, e cada token uma única vez por sessão.',
           'O XP vem da ficha: o valor de XP da criatura ou seu nível de desafio.',
           'Perguntar ao mestre (o padrão) sussurra um aviso com Adicionar, Outro valor e Ignorar. Adicionar automaticamente dispensa o aviso.',
+          'Ignorar não adiciona XP. Se mudar de ideia, Adicionar e Outro valor ainda funcionam até o fim da sessão.',
         ],
       },
       levels: {
@@ -10645,11 +10723,13 @@ const LazyExperienceMod = (() => {
       poolAdded: '{xp} XP добавлено к сессии.',
       bonusAdded: '{xp} бонусных XP для {names}.',
       killAdded: '{xp} XP за {name} добавлено к сессии.',
-      killGone: 'Эта победа уже добавлена или больше не ожидает решения.',
+      killIgnored:
+        'Проигнорировано: {name}. XP не добавлены. «Добавить» и «Другое количество» работают до конца сессии.',
+      killGone: 'XP за эту победу уже добавлены, или её сессия закончилась.',
       undone: 'Отменено {xp} XP ({reason}).',
       nothingToUndo: 'В этой сессии нечего отменять.',
       nothingToUndoInstant:
-        'XP уже выплачены. Чтобы исправить, используйте give с отрицательным значением.',
+        'Последние XP уже выплачены. Чтобы исправить, используйте give с отрицательным значением.',
       sessionReset: 'Опыт сессии и бонусы сброшены. Ничего не выплачено.',
       absent: 'Отмечены отсутствующими в этой сессии: {names}.',
       present: 'Отмечены присутствующими: {names}.',
@@ -10689,6 +10769,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Откройте карточку настроек, чтобы увидеть список настроек.',
       badValue: '«{value}» — недопустимое значение для {name}.',
       badXp: 'Укажите XP целым числом, например 250.',
+      xpTooHigh: 'Это слишком много XP. За один раз можно дать не больше {max}.',
       badShare: 'Укажите долю числом от 0 до 10, например 0.5 или 50%.',
       noCharacters: 'Выберите токены персонажей или используйте --ids.',
       noTokens: 'Сначала выберите токены побеждённых существ или используйте --ids.',
@@ -10724,7 +10805,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Отметить выбранных персонажей как не получающих XP, например фамильяров, питомцев, ездовых животных и последователей; earn снова включает им получение XP.',
       share: 'Задать долю выбранных персонажей (1 = полная).',
       exclude: 'Исключить персонажей из группы или вернуть их.',
-      undo: 'Отменить последнюю ещё не выплаченную награду.',
+      undo: 'Отменить последнюю награду, если она ещё не выплачена.',
       end: 'Завершить сессию: выплатить XP, объявить об этом и записать в журнал.',
       resetSession: 'Сбросить опыт сессии без выплаты.',
       show: 'Показать XP и уровень каждого члена группы по листу.',
@@ -10808,6 +10889,7 @@ const LazyExperienceMod = (() => {
           'Учитываются только токены персонажей вне группы, которыми не управляет ни один игрок, и каждый токен — только один раз за сессию.',
           'XP берутся с листа: стоимость существа в XP или его показатель опасности.',
           'Вариант «Спросить ГМ» (по умолчанию) отправляет шёпотом запрос с кнопками «Добавить», «Другое количество» и «Игнорировать». «Добавлять автоматически» пропускает запрос.',
+          '«Игнорировать» не добавляет XP. Если передумаете, «Добавить» и «Другое количество» работают до конца сессии.',
         ],
       },
       levels: {
@@ -11144,11 +11226,13 @@ const LazyExperienceMod = (() => {
       poolAdded: '{xp} PX añadidos a la sesión.',
       bonusAdded: '{xp} PX extra para {names}.',
       killAdded: '{xp} PX por {name} añadidos a la sesión.',
-      killGone: 'Esa derrota ya se añadió o ya no está pendiente.',
+      killIgnored:
+        'Ignorado: {name}. No se añadieron PX. Añadir y Otra cantidad siguen funcionando hasta que termine la sesión.',
+      killGone: 'Los PX de esa derrota ya se añadieron o su sesión ha terminado.',
       undone: 'Se retiraron {xp} PX ({reason}).',
       nothingToUndo: 'No hay nada que deshacer en esta sesión.',
       nothingToUndoInstant:
-        'Los PX ya se han pagado. Usa give con una cantidad negativa para corregirlo.',
+        'Los últimos PX ya se han pagado. Usa give con una cantidad negativa para corregirlo.',
       sessionReset: 'Se borraron los PX de sesión y los extras. No se pagó nada.',
       absent: 'Marcados como ausentes en esta sesión: {names}.',
       present: 'Marcados como presentes: {names}.',
@@ -11188,6 +11272,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Abre la tarjeta de ajustes para verlos.',
       badValue: '«{value}» no es un valor válido para {name}.',
       badXp: 'Indica los PX como un número entero, por ejemplo 250.',
+      xpTooHigh: 'Son demasiados PX. Lo máximo que puedes dar de una vez es {max}.',
       badShare: 'Indica la parte como un número de 0 a 10, por ejemplo 0.5 o 50 %.',
       noCharacters: 'Selecciona fichas que representen personajes, o usa --ids.',
       noTokens: 'Selecciona primero las fichas derrotadas, o usa --ids.',
@@ -11223,7 +11308,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Marca a los personajes seleccionados como personajes que no ganan PX, como familiares, mascotas, monturas y seguidores; earn hace que vuelvan a ganar PX.',
       share: 'Fija la parte de los personajes seleccionados (1 = completa).',
       exclude: 'Excluye personajes del grupo o los vuelve a incluir.',
-      undo: 'Deshace el último premio que no se ha pagado.',
+      undo: 'Deshace el último premio, si no se ha pagado.',
       end: 'Termina la sesión: paga los PX, los anuncia y los registra.',
       resetSession: 'Borra los PX de la sesión sin pagarlos.',
       show: 'Muestra los PX y el nivel de cada miembro del grupo según la hoja.',
@@ -11309,6 +11394,7 @@ const LazyExperienceMod = (() => {
           'Solo se cuentan las fichas de personajes fuera del grupo que ningún jugador controla, y cada ficha una sola vez por sesión.',
           'Los PX salen de la hoja: el valor de PX de la criatura o su valor de desafío.',
           'Preguntar al DJ (el valor por defecto) susurra una consulta con Añadir, Otra cantidad e Ignorar. Añadir automáticamente se salta la consulta.',
+          'Ignorar no añade PX. Si cambias de opinión, Añadir y Otra cantidad siguen funcionando hasta que termine la sesión.',
         ],
       },
       levels: {
@@ -11636,11 +11722,13 @@ const LazyExperienceMod = (() => {
       poolAdded: '{xp} XP lades till i spelmötet.',
       bonusAdded: '{xp} bonus-XP till {names}.',
       killAdded: '{xp} XP för {name} lades till i spelmötet.',
-      killGone: 'Den segern har redan lagts till eller väntar inte längre.',
+      killIgnored:
+        'Ignorerad: {name}. Inga XP lades till. Lägg till och Annat belopp fungerar fortfarande tills spelmötet är slut.',
+      killGone: 'XP för den segern har redan lagts till, eller så är spelmötet slut.',
       undone: 'Tog tillbaka {xp} XP ({reason}).',
       nothingToUndo: 'Det finns inget att ångra i detta spelmöte.',
       nothingToUndoInstant:
-        'XP har redan betalats ut. Använd give med ett negativt belopp för att rätta till det.',
+        'De senaste XP har redan betalats ut. Använd give med ett negativt belopp för att rätta till det.',
       sessionReset: 'Spelmötets XP och bonusar rensades. Inget betalades ut.',
       absent: 'Markerade som frånvarande i detta spelmöte: {names}.',
       present: 'Markerade som närvarande: {names}.',
@@ -11681,6 +11769,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Öppna inställningskortet för att se inställningarna.',
       badValue: '"{value}" är inte ett giltigt värde för {name}.',
       badXp: 'Ange XP som ett heltal, till exempel 250.',
+      xpTooHigh: 'Det är för mycket XP. Du kan ge högst {max} åt gången.',
       badShare: 'Ange andelen som ett tal från 0 till 10, till exempel 0,5 eller 50 %.',
       noCharacters: 'Markera pjäser som representerar karaktärer, eller använd --ids.',
       noTokens: 'Markera de besegrade pjäserna först, eller använd --ids.',
@@ -11716,7 +11805,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Markera att de valda karaktärerna inte får XP, till exempel familjärer, husdjur, riddjur och följeslagare; earn gör att de får XP igen.',
       share: 'Ange de valda karaktärernas andel (1 = hel).',
       exclude: 'Utelämna karaktärer från gruppen, eller ta med dem igen.',
-      undo: 'Ta tillbaka den senaste tilldelningen som inte har betalats ut.',
+      undo: 'Ta tillbaka den senaste tilldelningen, om den inte har betalats ut.',
       end: 'Avsluta spelmötet: betala ut XP, tillkännage det och logga det.',
       resetSession: 'Rensa spelmötets XP utan att betala ut den.',
       show: 'Visa varje gruppmedlems XP och nivå från bladet.',
@@ -11800,6 +11889,7 @@ const LazyExperienceMod = (() => {
           'Bara pjäser för karaktärer utanför gruppen som ingen spelare styr räknas, och varje pjäs bara en gång per spelmöte.',
           'XP kommer från bladet: varelsens XP-värde, eller dess utmaningsgrad.',
           'Fråga spelledaren (standard) viskar en fråga med Lägg till, Annat belopp och Ignorera. Lägg till automatiskt hoppar över frågan.',
+          'Ignorera lägger inte till några XP. Om du ändrar dig fungerar Lägg till och Annat belopp tills spelmötet är slut.',
         ],
       },
       levels: {
@@ -12132,11 +12222,13 @@ const LazyExperienceMod = (() => {
       poolAdded: 'Oturuma {xp} XP eklendi.',
       bonusAdded: '{names} için {xp} bonus XP.',
       killAdded: '{name} için {xp} XP oturuma eklendi.',
-      killGone: 'Bu yenilgi zaten eklendi veya artık beklemede değil.',
+      killIgnored:
+        'Yoksayıldı: {name}. XP eklenmedi. Ekle ve Başka Miktar, oturum bitene kadar çalışmaya devam eder.',
+      killGone: 'Bu yenilginin XP’si zaten eklendi veya oturumu sona erdi.',
       undone: '{xp} XP geri alındı ({reason}).',
       nothingToUndo: 'Bu oturumda geri alınacak bir şey yok.',
       nothingToUndoInstant:
-        'XP zaten ödendi. Düzeltmek için give komutunu negatif bir miktarla kullan.',
+        'En son XP zaten ödendi. Düzeltmek için give komutunu negatif bir miktarla kullan.',
       sessionReset: 'Oturum XP’si ve bonuslar temizlendi. Hiçbir şey ödenmedi.',
       absent: 'Bu oturum için yok olarak işaretlendi: {names}.',
       present: 'Var olarak işaretlendi: {names}.',
@@ -12176,6 +12268,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Ayarları görmek için ayarlar kartını aç.',
       badValue: '"{value}", {name} için geçerli bir değer değil.',
       badXp: 'XP’yi 250 gibi bir tam sayı olarak ver.',
+      xpTooHigh: 'Bu çok fazla XP. Tek seferde en fazla {max} verebilirsin.',
       badShare: 'Payı 0 ile 10 arasında, 0.5 veya 50% gibi bir sayı olarak ver.',
       noCharacters: 'Karakterleri temsil eden token’ları seç veya --ids kullan.',
       noTokens: 'Önce yenilen token’ları seç veya --ids kullan.',
@@ -12211,7 +12304,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Seçili karakterleri XP kazanmayan olarak işaretle; örneğin familiar’lar, evcil hayvanlar, binekler ve takipçiler. earn komutu onların yeniden XP kazanmasını sağlar.',
       share: 'Seçili karakterlerin payını ayarla (1 = tam).',
       exclude: 'Karakterleri gruptan dışarıda bırak veya yeniden dahil et.',
-      undo: 'Henüz ödenmemiş son ödülü geri al.',
+      undo: 'Henüz ödenmediyse son ödülü geri al.',
       end: 'Oturumu bitir: XP’yi öde, duyur ve günlüğe kaydet.',
       resetSession: 'Oturum XP’sini ödemeden temizle.',
       show: 'Her grup üyesinin kâğıttaki XP ve seviyesini göster.',
@@ -12297,6 +12390,7 @@ const LazyExperienceMod = (() => {
           'Yalnızca grup dışındaki ve hiçbir oyuncunun kontrol etmediği karakterlerin token’ları sayılır ve her token oturum başına yalnızca bir kez.',
           'XP kâğıttan gelir: yaratığın XP değeri veya meydan okuma derecesi.',
           'Oyun Yöneticisine sor (varsayılan), Ekle, Başka Miktar ve Yoksay düğmeleriyle fısıltıyla bir soru gönderir. Otomatik ekle soruyu atlar.',
+          'Yoksay XP eklemez. Fikrini değiştirirsen Ekle ve Başka Miktar, oturum bitene kadar çalışmaya devam eder.',
         ],
       },
       levels: {
@@ -12621,11 +12715,13 @@ const LazyExperienceMod = (() => {
       poolAdded: '{xp} XP додано до сесії.',
       bonusAdded: '{xp} бонусних XP для {names}.',
       killAdded: '{xp} XP за {name} додано до сесії.',
-      killGone: 'Цю перемогу вже додано, або вона більше не очікує рішення.',
+      killIgnored:
+        'Проігноровано: {name}. XP не додано. «Додати» та «Інша кількість» працюють до кінця сесії.',
+      killGone: 'XP за цю перемогу вже додано, або її сесія закінчилася.',
       undone: 'Скасовано {xp} XP ({reason}).',
       nothingToUndo: 'У цій сесії нічого скасовувати.',
       nothingToUndoInstant:
-        'XP уже виплачено. Щоб виправити, використайте give з від’ємним значенням.',
+        'Останні XP уже виплачено. Щоб виправити, використайте give з від’ємним значенням.',
       sessionReset: 'Досвід сесії та бонуси скинуто. Нічого не виплачено.',
       absent: 'Позначено відсутніми в цій сесії: {names}.',
       present: 'Позначено присутніми: {names}.',
@@ -12664,6 +12760,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Відкрийте картку налаштувань, щоб побачити список налаштувань.',
       badValue: '«{value}» — недопустиме значення для {name}.',
       badXp: 'Вкажіть XP цілим числом, наприклад 250.',
+      xpTooHigh: 'Це забагато XP. За один раз можна дати не більше {max}.',
       badShare: 'Вкажіть частку числом від 0 до 10, наприклад 0.5 або 50%.',
       noCharacters: 'Виберіть токени персонажів або використайте --ids.',
       noTokens: 'Спершу виберіть токени переможених істот або використайте --ids.',
@@ -12698,7 +12795,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Позначити вибраних персонажів як таких, що не отримують XP, наприклад фамільярів, улюбленців, їздових тварин і послідовників; earn знову вмикає їм отримання XP.',
       share: 'Задати частку вибраних персонажів (1 = повна).',
       exclude: 'Виключити персонажів із групи або повернути їх.',
-      undo: 'Скасувати останню ще не виплачену нагороду.',
+      undo: 'Скасувати останню нагороду, якщо її ще не виплачено.',
       end: 'Завершити сесію: виплатити XP, оголосити про це й записати в журнал.',
       resetSession: 'Скинути досвід сесії без виплати.',
       show: 'Показати XP та рівень кожного члена групи за аркушем.',
@@ -12782,6 +12879,7 @@ const LazyExperienceMod = (() => {
           'Враховуються лише токени персонажів поза групою, якими не керує жоден гравець, і кожен токен — лише один раз за сесію.',
           'XP беруться з аркуша: вартість істоти в XP або її рейтинг небезпеки.',
           'Варіант «Запитати ГМ» (типовий) надсилає пошепки запит із кнопками «Додати», «Інша кількість» та «Ігнорувати». «Додавати автоматично» пропускає запит.',
+          '«Ігнорувати» не додає XP. Якщо передумаєте, «Додати» та «Інша кількість» працюють до кінця сесії.',
         ],
       },
       levels: {
@@ -13142,7 +13240,7 @@ const LazyExperienceMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -15500,32 +15598,26 @@ const LazyExperienceMod = (() => {
   }
 
   /**
-   * Takes back the last award that has not been paid yet.
+   * Takes back the latest award, unless it has been paid. An older award is never taken
+   * back past a paid one.
    *
-   * @returns {object|null} The award taken back, or null.
+   * @returns {object|null} The latest award (its `undone` is not set when it was already
+   *   paid, so nothing was taken back), or null when there is none.
    */
   function undoLast() {
     const session = getSession();
-    const award = lastOpenAward(session.awards);
+    let award = null;
+    for (const a of session.awards) {
+      if (!a.undone) award = a;
+    }
     if (!award) {
       return null;
     }
-    award.undone = true;
-    takeBack(session, award);
-    return award;
-  }
-
-  /**
-   * Finds the newest award that has been neither paid nor undone.
-   *
-   * @param {object[]} awards Awards, oldest first.
-   * @returns {object|null} Award, or null.
-   */
-  function lastOpenAward(awards) {
-    for (let i = awards.length - 1; i >= 0; i--) {
-      if (!awards[i].paid && !awards[i].undone) return awards[i];
+    if (!award.paid) {
+      award.undone = true;
+      takeBack(session, award);
     }
-    return null;
+    return award;
   }
 
   /**
@@ -15940,7 +16032,8 @@ const LazyExperienceMod = (() => {
       tokenId: token.id,
       characterId: character.id,
       name,
-      xp: Number.isFinite(value) ? value : 0,
+      // An amount the session would refuse counts as no XP, so the GM is asked for one.
+      xp: validXp(value) ?? 0,
       status: 'pending',
       at: Date.now(),
     };
@@ -15993,13 +16086,13 @@ const LazyExperienceMod = (() => {
    *
    * @param {string} tokenId Token ID.
    * @param {number} [xp] XP (defaults to the recorded amount).
-   * @returns {boolean} True when added.
+   * @returns {boolean} True when added. A refused amount leaves the defeat as it was.
    */
   function confirmKill(tokenId, xp) {
     const kill = getSession().kills[tokenId];
     if (!kill || kill.status === 'added') return false;
-    const amount = Number.isFinite(xp) ? xp : kill.xp;
-    if (!Number.isFinite(amount) || amount <= 0) return false;
+    const amount = validXp(Number.isFinite(xp) ? xp : kill.xp);
+    if (amount === null) return false;
     kill.xp = amount;
     kill.status = 'added';
     void addToPool(amount, t('kills.reason', getConfig().language, { name: kill.name }), {
@@ -16010,14 +16103,14 @@ const LazyExperienceMod = (() => {
   }
 
   /**
-   * Ignores a recorded defeat.
+   * Ignores a recorded defeat. The GM can still add it later in the session.
    *
    * @param {string} tokenId Token ID.
-   * @returns {boolean} True when there was a pending defeat.
+   * @returns {boolean} True when the defeat is now ignored, or already was.
    */
   function ignoreKill(tokenId) {
     const kill = getSession().kills[tokenId];
-    if (kill?.status !== 'pending') return false;
+    if (kill?.status !== 'pending' && kill?.status !== 'ignored') return false;
     kill.status = 'ignored';
     return true;
   }
@@ -16846,8 +16939,28 @@ const LazyExperienceMod = (() => {
    * @returns {number|null} XP, or null when invalid.
    */
   function takeXp(ctx) {
-    const xp = validXp(parseStrictInt(ctx.args.shift()), true);
-    if (xp === null) whisperError(ctx.who, t('errors.badXp', ctx.lang));
+    return checkXp(ctx.who, ctx.args.shift(), true);
+  }
+
+  /**
+   * Checks an XP amount typed by the GM, telling them when it cannot be used.
+   *
+   * @param {string|null} who GM.
+   * @param {*} raw What was typed.
+   * @param {boolean} [allowNegative=false] Accept amounts below 0.
+   * @returns {number|null} XP, or null when refused.
+   */
+  function checkXp(who, raw, allowNegative = false) {
+    const lang = getConfig().language;
+    const typed = parseStrictInt(raw);
+    const xp = validXp(typed, allowNegative);
+    if (xp === null) {
+      const tooHigh = typed !== null && Math.abs(typed) > MAX_XP && (typed > 0 || allowNegative);
+      const text = tooHigh
+        ? t('errors.xpTooHigh', lang, { max: formatNumber(MAX_XP) })
+        : t('errors.badXp', lang);
+      whisperError(who, text);
+    }
     return xp;
   }
 
@@ -17136,16 +17249,15 @@ const LazyExperienceMod = (() => {
   }
 
   /**
-   * `undo`: takes back the last unpaid award.
+   * `undo`: takes back the latest award, unless it has been paid.
    *
    * @param {object} ctx Command context.
    * @returns {void}
    */
-  function cmdUndo({ who, flags, lang, config }) {
+  function cmdUndo({ who, flags, lang }) {
     const award = undoLast();
-    const nothingKey =
-      config.payout === 'instant' ? 'messages.nothingToUndoInstant' : 'messages.nothingToUndo';
-    const text = award
+    const nothingKey = award ? 'messages.nothingToUndoInstant' : 'messages.nothingToUndo';
+    const text = award?.undone
       ? t('messages.undone', lang, {
           xp: formatNumber(award.xp),
           reason: award.reason || t(`awardKinds.${award.kind}`, lang),
@@ -17301,6 +17413,28 @@ const LazyExperienceMod = (() => {
   }
 
   /**
+   * Tells the GM what became of a defeat after a prompt's button.
+   *
+   * @param {string|null} who GM.
+   * @param {string} tokenId Token ID.
+   * @param {string|false} message Message key, or false when nothing could be done.
+   * @returns {void}
+   */
+  function reportKill(who, tokenId, message) {
+    const lang = getConfig().language;
+    if (!message) {
+      whisperWarning(who, t('messages.killGone', lang));
+      return;
+    }
+    const { name, xp } = getSession().kills[toText(tokenId)];
+    whisper(
+      who,
+      t('titles.defeated', lang),
+      escapeForChat(t(`messages.${message}`, lang, { name, xp: formatNumber(xp) }))
+    );
+  }
+
+  /**
    * Handles `kill`, `kill confirm <token> [xp]` and `kill ignore <token>`.
    *
    * @param {object} msg Chat message.
@@ -17314,32 +17448,19 @@ const LazyExperienceMod = (() => {
     const lang = config.language;
     const action = toText(args[0]).toLowerCase();
     if (action === 'confirm') {
-      const xp = args[2] === undefined ? undefined : parseStrictInt(args[2]);
-      if (args[2] !== undefined && (xp === null || xp <= 0))
-        return whisperError(who, t('errors.badXp', lang));
-      if (confirmKill(toText(args[1]), xp ?? undefined)) {
-        const kill = getSession().kills[toText(args[1])];
-        whisper(
-          who,
-          t('titles.defeated', lang),
-          escapeForChat(
-            t('messages.killAdded', lang, { name: kill.name, xp: formatNumber(kill.xp) })
-          )
-        );
-      } else {
-        whisperWarning(who, t('messages.killGone', lang));
-      }
+      const xp = args[2] === undefined ? undefined : checkXp(who, args[2]);
+      if (xp === null) return;
+      reportKill(who, args[1], confirmKill(toText(args[1]), xp) && 'killAdded');
       return;
     }
     if (action === 'ignore') {
-      ignoreKill(toText(args[1]));
+      reportKill(who, args[1], ignoreKill(toText(args[1])) && 'killIgnored');
       return;
     }
     const tokens = targetTokens(msg, flags);
     if (tokens.length === 0) return whisperError(who, t('errors.noTokens', lang));
-    const xp = flags.xp === undefined ? null : parseStrictInt(flags.xp);
-    if (flags.xp !== undefined && (xp === null || xp <= 0))
-      return whisperError(who, t('errors.badXp', lang));
+    const xp = flags.xp === undefined ? null : checkXp(who, flags.xp);
+    if (flags.xp !== undefined && xp === null) return;
     const outcomes = [];
     for (const token of tokens) {
       const result = await noticeDefeat(token, { xp, manual: true });
