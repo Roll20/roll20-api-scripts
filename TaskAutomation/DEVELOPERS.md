@@ -147,6 +147,7 @@ npm install
 npm run build -- 1.0.0         # set the version and build
 npm run build -- --no-bump     # rebuild without changing the version
 npm test                       # all tests (build first)
+npm run coverage               # tests with line coverage, writes coverage/lcov.info for SonarQube
 npm run examples               # regenerate examples/*.json from src/templates.js
 npm run schema                 # regenerate schema/task-definition.schema.json
 npm run format
