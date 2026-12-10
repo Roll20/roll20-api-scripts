@@ -111,9 +111,10 @@ const LTR_BLOCK_STYLE = 'direction:ltr;text-align:left;';
 const LTR_CODE_STYLE = `${LTR_BLOCK_STYLE}unicode-bidi:embed;display:inline-block;`;
 
 // Where code starts in escaped text: a command (!crl), an option (--text), a
-// comparison (>=15) or a placeholder (${who}). One hyphen does not start an
-// option inside a word; two do, as Hebrew joins "and" to the word after it.
-const CODE_START = String.raw`(?:--|(?<![\p{L}\p{N}-])[+-]|(?<![\p{L}\p{N}])!)(?=[a-z])|&[gl]t;=?(?=\d)|[$](?=&#123;)`;
+// comparison (>=15, but not the end of 1d20>15) or a placeholder (${who}).
+// One hyphen does not start an option inside a word; two do, as Hebrew joins
+// "and" to the word after it.
+const CODE_START = String.raw`(?:--|(?<![\p{L}\p{N}-])[+-]|(?<![\p{L}\p{N}])!)(?=[a-z])|(?<![\p{L}\p{N}])&[gl]t;=?(?=\d)|[$](?=&#123;)`;
 
 // The rest of a word of code. A full stop or comma at its end, and quotes,
 // belong to the sentence.

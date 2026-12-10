@@ -5,7 +5,7 @@
  * Name: Customizable Roll Listener
  * Script: CRL.js
  * Version: 2.2.0
- * Built: 2026-12-10T22:44:46.300Z
+ * Built: 2026-12-10T23:13:29.479Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -834,7 +834,7 @@ const CustomizableRollListenerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
   const SCRIPT_VERSION = '2.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T22:44:46.300Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T23:13:29.479Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -13247,9 +13247,10 @@ const CustomizableRollListenerMod = (() => {
   const LTR_CODE_STYLE = `${LTR_BLOCK_STYLE}unicode-bidi:embed;display:inline-block;`;
 
   // Where code starts in escaped text: a command (!crl), an option (--text), a
-  // comparison (>=15) or a placeholder (${who}). One hyphen does not start an
-  // option inside a word; two do, as Hebrew joins "and" to the word after it.
-  const CODE_START = String.raw`(?:--|(?<![\p{L}\p{N}-])[+-]|(?<![\p{L}\p{N}])!)(?=[a-z])|&[gl]t;=?(?=\d)|[$](?=&#123;)`;
+  // comparison (>=15, but not the end of 1d20>15) or a placeholder (${who}).
+  // One hyphen does not start an option inside a word; two do, as Hebrew joins
+  // "and" to the word after it.
+  const CODE_START = String.raw`(?:--|(?<![\p{L}\p{N}-])[+-]|(?<![\p{L}\p{N}])!)(?=[a-z])|(?<![\p{L}\p{N}])&[gl]t;=?(?=\d)|[$](?=&#123;)`;
 
   // The rest of a word of code. A full stop or comma at its end, and quotes,
   // belong to the sentence.

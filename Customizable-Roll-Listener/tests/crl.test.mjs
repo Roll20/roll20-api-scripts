@@ -991,6 +991,8 @@ test('Hebrew: handouts run right to left and keep code left to right', () => {
   assert.match(help, /^<div style="[^"]*direction:rtl;text-align:right;">/);
   assert.ok(!/<th style="[^"]*text-align:left;[^"]*(?<!text-align:right;)">/.test(help));
   assert.ok(help.includes(`<span style="${LTR_CODE}">!crl new</span>`));
+  // The comparison in a roll is part of the roll.
+  assert.ok(help.includes('1d20&gt;15'));
   assert.ok(help.includes(`color:#f3d48b;${LTR_CODE}">--templates</span>`));
   assert.match(help, /white-space:pre-wrap;margin:6px 0;direction:ltr;text-align:left;">!crl new/);
 });
