@@ -5,7 +5,7 @@
  * Name: SyncPage
  * Script: SyncPage.js
  * Version: 1.1.0
- * Built: 2026-12-10T22:11:20.651Z
+ * Built: 2026-12-10T22:11:37.767Z
  */
 const SyncPageMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const SyncPageMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'SyncPage';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T22:11:20.651Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T22:11:37.767Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -269,734 +269,6 @@ const SyncPageMod = (() => {
   // A copy shown or hidden on a page (status card and the players card's grid).
   const COLOR_SHOWN = COLOR_SUCCESS;
   const COLOR_HIDDEN = COLOR_FAILURE;
-
-  /**
-   * Returns true when a value is a plain non-null, non-array object.
-   *
-   * @param {*} value Value to test.
-   * @returns {boolean} True when the value is a record.
-   */
-  function isRecord(value) {
-    return value !== null && typeof value === 'object' && !Array.isArray(value);
-  }
-
-  /**
-   * Converts a value to trimmed text, treating null and undefined as empty.
-   *
-   * @param {*} value Value to convert.
-   * @returns {string} Trimmed string.
-   */
-  function toText(value) {
-    return value === null || value === undefined ? '' : String(value).trim();
-  }
-
-  /**
-   * Escapes HTML special characters.
-   *
-   * @param {*} text Text to escape.
-   * @returns {string} Escaped text.
-   */
-  function escapeHtml(text) {
-    return String(text)
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#039;');
-  }
-
-  /**
-   * Makes text safe as a roll-query option or default: Roll20 splits queries
-   * on `|`, `,` and `}`.
-   *
-   * @param {*} text Text.
-   * @returns {string} Text with those characters replaced.
-   */
-  function queryText(text) {
-    return toText(text)
-      .replaceAll(/[|,}{]/g, ' ')
-      .replaceAll('"', "'");
-  }
-
-  /**
-   * Parses a number.
-   *
-   * @param {*} raw Raw value.
-   * @returns {number|null} Finite number, or null when the value is empty or not a number.
-   */
-  function toNumber(raw) {
-    if (typeof raw === 'number') {
-      return Number.isFinite(raw) ? raw : null;
-    }
-    const text = toText(raw);
-    if (text === '' || !/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(text)) {
-      return null;
-    }
-    return Number(text);
-  }
-
-  /**
-   * Parses a yes/no style value.
-   *
-   * @param {*} raw Raw input.
-   * @returns {boolean|null} Parsed boolean, or null when not recognised.
-   */
-  function parseBoolean(raw) {
-    if (typeof raw === 'boolean') {
-      return raw;
-    }
-    const text = toText(raw).toLowerCase();
-    if (['on', 'true', 'yes', '1'].includes(text)) {
-      return true;
-    }
-    if (['off', 'false', 'no', '0'].includes(text)) {
-      return false;
-    }
-    return null;
-  }
-
-  /**
-   * Clamps a number to a range.
-   *
-   * @param {number} value Value.
-   * @param {number} min Lower bound.
-   * @param {number} max Upper bound.
-   * @returns {number} Clamped value.
-   */
-  function clamp(value, min, max) {
-    return Math.min(max, Math.max(min, value));
-  }
-
-  /**
-   * Splits a comma-separated list, dropping blanks.
-   *
-   * @param {*} raw List text.
-   * @returns {string[]} Items.
-   */
-  function splitList(raw) {
-    return toText(raw)
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-  }
-
-  /**
-   * Shortens text to a maximum length.
-   *
-   * @param {*} text Text.
-   * @param {number} max Maximum length.
-   * @returns {string} Text, cut with an ellipsis when too long.
-   */
-  function truncate(text, max) {
-    const s = toText(text);
-    return s.length > max ? `${s.slice(0, max - 1)}…` : s;
-  }
-
-  /**
-   * Compares two Roll20 property values. Objects (door paths) are compared by
-   * their JSON.
-   *
-   * @param {*} a First value.
-   * @param {*} b Second value.
-   * @returns {boolean} True when equal.
-   */
-  function sameValue(a, b) {
-    if (a === b) {
-      return true;
-    }
-    if (typeof a === 'object' || typeof b === 'object') {
-      return JSON.stringify(a) === JSON.stringify(b);
-    }
-    return false;
-  }
-
-  let idCounter = 0;
-
-  /**
-   * Makes a short ID: a prefix, the time in base 36 and a counter.
-   *
-   * @param {string} prefix Prefix such as `g` (group), `l` (link) or `r` (request).
-   * @returns {string} ID.
-   */
-  function makeId(prefix) {
-    idCounter = (idCounter + 1) % 1296;
-    return `${prefix}${Date.now().toString(36)}${idCounter.toString(36).padStart(2, '0')}${Math.floor(
-      Math.random() * 1296
-    )
-      .toString(36)
-      .padStart(2, '0')}`;
-  }
-
-  /**
-   * Returns true when a key matches a key list in which entries ending in `*`
-   * match every key with that start.
-   *
-   * @param {string} key Property key.
-   * @param {string[]} list Key list.
-   * @returns {boolean} True when listed.
-   */
-  function keyInList(key, list) {
-    return list.some((entry) =>
-      entry.endsWith('*') ? key.startsWith(entry.slice(0, -1)) : key === entry
-    );
-  }
-
-  /**
-   * Splits chat command text into words, keeping "double quoted" phrases whole.
-   *
-   * @param {string} text Command text.
-   * @returns {string[]} Words.
-   */
-  function splitWords(text) {
-    const words = [];
-    const re = /"([^"]*)"|(\S+)/g;
-    let m;
-    while ((m = re.exec(text)) !== null) {
-      words.push(m[1] !== undefined ? m[1] : m[2]);
-    }
-    return words;
-  }
-
-  const CHAT_CARD_STYLE = [
-    'width:100%',
-    'border-radius:4px',
-    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
-    'text-align:left',
-    'margin:2px auto',
-    `border:1px solid ${COLOR_BORDER}`,
-    `color:${COLOR_TEXT}`,
-    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
-    `background-color:${COLOR_CARD_BG_BOTTOM}`,
-    'overflow:hidden',
-  ].join(';');
-
-  const CHAT_HEADER_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_HEADER_TEXT}`,
-    'padding:4px 8px',
-    `border-bottom:2px solid ${COLOR_ACCENT}`,
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'font-size:1.05em',
-    'text-align:center',
-    'letter-spacing:0.05em',
-  ].join(';');
-
-  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
-
-  // The Mod's icon before a card's title.
-  const CHAT_ICON_STYLE =
-    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
-
-  // A one-line message (a confirmation, a player's page): a small box with its
-  // own background and text colour, so it reads the same in Roll20's light and
-  // dark themes.
-  const LINE_STYLE = [
-    `border:1px solid ${COLOR_BORDER}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'border-radius:3px',
-    'padding:3px 6px',
-    'margin:2px 0',
-    `background:${COLOR_CARD_BG_BOTTOM}`,
-    `color:${COLOR_TEXT}`,
-    'font-size:0.92em',
-  ].join(';');
-
-  // A muted line of small print under a part of a card.
-  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
-
-  // Aligned buttons (house rule, 2026-12-09; Blood and Honor's method): every
-  // button in a grid or a column of rows has the same width and height and lines
-  // up with its neighbours. Each button is a one-cell table with a set height,
-  // inside a cell of a fixed width (Roll20 strips box-sizing and flex, so a link
-  // can't fill a cell exactly): labels wrap instead of widening a button and are
-  // never cut short, the height is set from the longest label so a wrapped label
-  // does not leave the other buttons shorter, and a row made taller by its label
-  // does not stretch the button.
-
-  // Usable width of a chat card's body; the usual character width at the
-  // buttons' font size (lower-case letters and digits, measured in Roll20,
-  // rounded up); and the border and padding around a button's text. Used to
-  // guess how many lines a label needs.
-  const CHAT_BODY_PX = 250;
-  const CHAR_PX = 7.2;
-  const BUTTON_TEXT_INSET_PX = 12;
-  const BUTTON_LINE_EM = 1.35;
-  const BUTTON_CELL_PAD_EM = 0.45;
-
-  // The width of a button column in rows of a label and buttons.
-  const VALUE_BUTTON_PX = 90;
-
-  // Rows and grids use the same spacing, so their buttons share a right-hand
-  // edge. border:none: Roll20 draws borders on handout table cells otherwise.
-  const BUTTON_TABLE_STYLE =
-    'width:100%;border-collapse:separate;border-spacing:3px;border:none;table-layout:fixed;margin:0';
-  const INNER_TABLE_STYLE =
-    'width:100%;border-collapse:separate;border-spacing:0;border:none;table-layout:fixed;margin:0';
-
-  // Matches the section headings of the Command Deck handout.
-  const SECTION_LABEL_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_ACCENT}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'padding:2px 8px',
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'letter-spacing:0.05em',
-    'margin:8px 0 3px 0',
-  ].join(';');
-
-  // A name inside a section, such as a player or a setting.
-  const ITEM_TITLE_STYLE = 'font-weight:bold;margin:6px 0 1px 0';
-
-  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
-
-  /**
-   * Returns the whisper target for a player, falling back to all GMs.
-   *
-   * Double quotes are stripped so the name is safe inside /w "name".
-   *
-   * @param {string} [playerId] Roll20 player ID.
-   * @returns {string} Whisper target text.
-   */
-  function whisperTarget(playerId) {
-    const player = playerId ? getObj('player', playerId) : null;
-    if (!player) {
-      return 'gm';
-    }
-    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
-  }
-
-  /**
-   * Sends a styled card whispered to a player, or to every GM when no player is given.
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} title Card header text.
-   * @param {string|string[]} content HTML body content.
-   * @returns {void}
-   */
-  function whisper(playerId, title, content) {
-    const body = Array.isArray(content) ? content.join('') : content;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Sends a one-line message whispered to a player, or to every GM when no
-   * player is given.
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} html Message HTML (trusted).
-   * @returns {void}
-   */
-  function whisperLine(playerId, html) {
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildLine(html)}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Sends an error whispered to a player (or every GM).
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message What went wrong.
-   * @param {string} [hint] How to fix it.
-   * @returns {void}
-   */
-  function whisperError(playerId, message, hint) {
-    const style = [
-      `background:${COLOR_ERROR_BG}`,
-      `color:${COLOR_ERROR_TEXT}`,
-      `border:1px solid ${COLOR_ERROR_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const hintHtml = hint
-      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
-      : '';
-    const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
-  }
-
-  /**
-   * Builds a styled chat card.
-   *
-   * @param {string} title Header text (escaped).
-   * @param {string} body Body HTML (trusted).
-   * @returns {string} HTML string.
-   */
-  function buildCard(title, body) {
-    const icon = HANDOUT_ICON
-      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
-      : '';
-    return [
-      `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
-      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-      '</div>',
-    ].join('');
-  }
-
-  /**
-   * Builds a one-line message: a small box with its own colours and an accent
-   * edge, for anything that is not a whole card.
-   *
-   * @param {string} html Message HTML (trusted).
-   * @param {string} [extraStyle=''] Extra CSS declarations.
-   * @returns {string} HTML string.
-   */
-  function buildLine(html, extraStyle = '') {
-    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-    return `<div style="${style}">${html}</div>`;
-  }
-
-  /**
-   * Builds a muted note.
-   *
-   * @param {string} text Note text (escaped).
-   * @returns {string} HTML string.
-   */
-  function buildNote(text) {
-    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Describes a button for buildButtonGrid and buildButtonRows.
-   *
-   * @param {string} label Button label (escaped when drawn).
-   * @param {string} command Chat command or link the button runs; '' for a cell
-   *   that only shows where you are (outlined in the accent colour, no link).
-   * @param {{primary?: boolean, prefixHtml?: string, colour?: string}} [options] Main colour, trusted
-   *   HTML before the label (a flag), or a colour of its own (dark text on it).
-   * @returns {{label: string, command: string, primary: boolean, prefixHtml: string, colour: string}} Button.
-   */
-  function button(label, command, options = {}) {
-    return {
-      label: String(label),
-      command,
-      primary: Boolean(options.primary),
-      prefixHtml: options.prefixHtml || '',
-      colour: options.colour || '',
-    };
-  }
-
-  /**
-   * Describes a primary (accent-coloured) button.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {object} Button from button().
-   */
-  function buildButton(label, command) {
-    return button(label, command, { primary: true });
-  }
-
-  /**
-   * Describes a secondary button.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @param {string} [prefixHtml=''] Trusted HTML shown before the label, such as a flag.
-   * @returns {object} Button from button().
-   */
-  function buildSecondaryButton(label, command, prefixHtml = '') {
-    return button(label, command, { prefixHtml });
-  }
-
-  /**
-   * Guesses a character's width in pixels in a chat button (Roll20's Proxima
-   * Nova at 12.3 px, measured in the browser; rounded up a little).
-   *
-   * @param {string} c One character.
-   * @returns {number} Width in pixels.
-   */
-  function charWidth(c) {
-    // CJK, Hangul and full-width characters
-    if (/[⺀-鿿가-힯豈-﫿＀-￯]/.test(c)) {
-      return 12.5;
-    }
-    if (/[ijlI.,:;'!|]/.test(c)) {
-      return 3;
-    }
-    if (/[\sftr()[\]\-1]/.test(c)) {
-      return 4.2;
-    }
-    if (/[mwMWOQ%≤✕@]/.test(c)) {
-      return 10.5;
-    }
-    if (/[A-Z]/.test(c)) {
-      return 8.8;
-    }
-    return CHAR_PX;
-  }
-
-  /**
-   * Guesses how many lines a label takes in a button whose text area is
-   * `room` pixels wide, wrapping between words as the browser does (and inside
-   * a word that is longer than a line).
-   *
-   * @param {string} text Label.
-   * @param {number} room Text width in pixels.
-   * @returns {number} Lines, at least 1.
-   */
-  function textLines(text, room) {
-    const space = charWidth(' ');
-    let lines = 1;
-    let used = 0;
-    for (const word of text.split(/\s+/).filter(Boolean)) {
-      const width = Array.from(word).reduce((sum, c) => sum + charWidth(c), 0);
-      const needed = used ? used + space + width : width;
-      if (needed <= room) {
-        used = needed;
-      } else if (width <= room) {
-        lines += used ? 1 : 0;
-        used = width;
-      } else {
-        lines += (used ? 1 : 0) + Math.ceil(width / room) - 1;
-        used = width % room;
-      }
-    }
-    return lines;
-  }
-
-  /**
-   * Guesses how many lines the longest label needs in a button of a given width.
-   *
-   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
-   * @param {number} widthPx Button width in pixels.
-   * @returns {number} Lines, at least 1.
-   */
-  function buttonLines(buttons, widthPx) {
-    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
-    // A flag, or the ● of a "you are here" cell, takes room before the label
-    const lines = buttons
-      .filter(Boolean)
-      .map((b) => textLines(b.label, b.prefixHtml || !b.command ? room - 14 : room));
-    return Math.max(1, ...lines);
-  }
-
-  /**
-   * Returns a button's fill, border and text colours.
-   *
-   * @param {object} b Button from button().
-   * @returns {{fill: string, border: string, text: string}} Colours.
-   */
-  function buttonColours(b) {
-    if (b.colour) {
-      return { fill: b.colour, border: b.colour, text: COLOR_CARD_BG_BOTTOM };
-    }
-    if (!b.command) {
-      return { fill: 'transparent', border: COLOR_ACCENT, text: COLOR_ACCENT };
-    }
-    return b.primary
-      ? { fill: COLOR_BUTTON_BG, border: COLOR_BUTTON_BG, text: COLOR_BUTTON_TEXT }
-      : { fill: COLOR_BUTTON_ALT_BG, border: COLOR_BUTTON_ALT_BORDER, text: COLOR_TEXT };
-  }
-
-  /**
-   * Draws one button: a cell of a fixed width holding a one-cell table of a set
-   * height, so a row made taller by a wrapped label does not stretch it.
-   *
-   * @param {object} b Button from button().
-   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
-   * @returns {string} HTML table cell.
-   */
-  function buttonCell(b, { lines, width = '', colspan = 1 }) {
-    const { fill, border, text } = buttonColours(b);
-    const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
-    const cell = [
-      `background:${fill}`,
-      `border:1px solid ${border}`,
-      'border-radius:3px',
-      'padding:0',
-      'text-align:center',
-      'vertical-align:middle',
-      `height:${height}em`,
-    ].join(';');
-    const outer = [
-      'padding:0',
-      'border:none',
-      'vertical-align:middle',
-      width ? `width:${width}` : '',
-    ]
-      .filter(Boolean)
-      .join(';');
-    // Roll20 gives chat links its own button look (pink fill, border, padding):
-    // the link turns that off so only the cell's look shows.
-    const inner = [
-      `color:${text}`,
-      'background:transparent',
-      'border:none',
-      'margin:0',
-      'display:block',
-      'padding:1px 4px',
-      'text-decoration:none',
-      'font-size:0.9em',
-      `line-height:${BUTTON_LINE_EM}`,
-      'white-space:normal',
-      'overflow-wrap:anywhere',
-    ].join(';');
-    const content = `${b.prefixHtml}${escapeHtml(b.label)}`;
-    const body = b.command
-      ? `<a href="${escapeHtml(b.command)}" style="${inner}">${content}</a>`
-      : `<span style="${inner}">● ${content}</span>`;
-    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
-    return [
-      `<td${span} style="${outer}">`,
-      `<table style="${INNER_TABLE_STYLE}"><tr>`,
-      `<td style="${cell}">${body}</td>`,
-      '</tr></table></td>',
-    ].join('');
-  }
-
-  /**
-   * Lays buttons out in equal columns, every button the same size. A single
-   * button left over on the last row takes the whole row; other short rows
-   * keep the column widths.
-   *
-   * @param {Array<object|null|undefined|string>} buttons Buttons from button(); empty items are skipped.
-   * @param {number} [columns=2] Buttons per row.
-   * @param {number} [widthPx=CHAT_BODY_PX] Width the grid has, to work out the height.
-   * @param {number} [lines] Height in lines, to share one height across several grids (worked out when left out).
-   * @returns {string} HTML table, or an empty string when there are no buttons.
-   */
-  function buildButtonGrid(buttons, columns = 2, widthPx = CHAT_BODY_PX, lines = 0) {
-    const list = buttons.filter(Boolean);
-    if (list.length === 0) {
-      return '';
-    }
-    const height = lines || buttonLines(list, widthPx / columns);
-    const width = `${(100 / columns).toFixed(2)}%`;
-    const rows = [];
-    for (let i = 0; i < list.length; i += columns) {
-      const row = list.slice(i, i + columns);
-      if (row.length === 1 && columns > 1) {
-        rows.push(`<tr>${buttonCell(row[0], { lines: height, colspan: columns })}</tr>`);
-        continue;
-      }
-      const cells = row.map((b) => buttonCell(b, { lines: height, width }));
-      while (cells.length < columns) {
-        cells.push(`<td style="width:${width};border:none;padding:0"></td>`);
-      }
-      rows.push(`<tr>${cells.join('')}</tr>`);
-    }
-    return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
-  }
-
-  /**
-   * Builds rows of a label with buttons in fixed-width columns at the
-   * right-hand edge, so the buttons of every row form straight columns of one
-   * width and height. A row may leave a column empty.
-   *
-   * @param {Array<{label: string, buttons?: Array<object|null|undefined>}>} rows Label text (escaped) and buttons from button().
-   * @param {number[]} widths Button column widths in pixels.
-   * @returns {string} HTML table.
-   */
-  function buildButtonRows(rows, widths) {
-    const lines = Math.max(
-      1,
-      ...widths.map((w, i) =>
-        buttonLines(
-          rows.map((r) => (r.buttons || [])[i]),
-          w
-        )
-      )
-    );
-    const body = rows.map((row) => {
-      const cells = [
-        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:0 4px 0 0;border:none">${escapeHtml(row.label)}</td>`,
-      ];
-      widths.forEach((w, i) => {
-        const b = (row.buttons || [])[i];
-        cells.push(
-          b
-            ? buttonCell(b, { lines, width: `${w}px` })
-            : `<td style="width:${w}px;padding:0;border:none"></td>`
-        );
-      });
-      return `<tr>${cells.join('')}</tr>`;
-    });
-    return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
-  }
-
-  /**
-   * Builds the name of one item in a section, such as a player or a setting.
-   *
-   * @param {string} text Name (escaped).
-   * @param {string} [afterHtml=''] Trusted HTML after the name, such as a muted tag.
-   * @returns {string} HTML string.
-   */
-  function buildItemTitle(text, afterHtml = '') {
-    return `<div style="${ITEM_TITLE_STYLE}">${escapeHtml(text)}${afterHtml}</div>`;
-  }
-
-  /**
-   * Builds a Twemoji asset URL for a locale flag.
-   *
-   * @param {string} flag Unicode regional-indicator flag.
-   * @returns {string} SVG asset URL or an empty string.
-   */
-  function flagAssetUrl(flag) {
-    const codepoints = Array.from(String(flag || '').trim())
-      .map((character) => character.codePointAt(0).toString(16))
-      .join('-');
-    return codepoints
-      ? `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg`
-      : '';
-  }
-
-  /**
-   * Builds a locale's flag as a Twemoji image. Roll20 on Windows shows emoji
-   * flags as letter pairs, so the flag is drawn from an SVG instead.
-   *
-   * @param {object} locale Locale metadata.
-   * @returns {string} Trusted flag HTML, or an empty string when there is no flag.
-   */
-  function buildLocaleFlag(locale) {
-    const label = escapeHtml(locale?.flagLabel || locale?.name || '');
-    const url = flagAssetUrl(locale?.flag);
-    if (!url) {
-      return '';
-    }
-    return `<img src="${escapeHtml(url)}" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;" />`;
-  }
-
-  /**
-   * Builds a section label.
-   *
-   * @param {string} text Label text.
-   * @returns {string} HTML string.
-   */
-  function buildSectionLabel(text) {
-    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds a horizontal divider.
-   *
-   * @returns {string} HTML string.
-   */
-  function buildDivider() {
-    return `<hr style="${DIVIDER_STYLE}">`;
-  }
-
-  /**
-   * Builds a label/value row for text values, such as a count or a state.
-   *
-   * @param {string} label Label text (escaped).
-   * @param {string} valueHtml Value HTML.
-   * @returns {string} HTML string.
-   */
-  function buildRow(label, valueHtml) {
-    return [
-      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
-      `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
-      '</tr></table>',
-    ].join('');
-  }
 
   var localeAf = {
     titles: {
@@ -12651,15 +11923,74 @@ const SyncPageMod = (() => {
   }
 
   /**
+   * Says whether a locale is written from right to left.
+   *
+   * @param {string} locale Locale code.
+   * @returns {boolean} True for a right-to-left locale.
+   */
+  function isRtl(locale) {
+    const lang = getLocale(locale);
+    return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+  }
+
+  /**
    * Returns the text direction CSS for a locale.
    *
    * @param {string} locale Locale code.
    * @returns {string} CSS declarations, empty for left-to-right locales.
    */
   function getDirectionStyle(locale) {
-    const lang = getLocale(locale);
-    const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-    return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+    return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+  }
+
+  // Keeps code left to right inside right-to-left text.
+  const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+  // An option such as --dry-run or +name (not a hyphen inside a word).
+  const OPTION_IN_TEXT = /(?<![\p{L}\p{N}])[+-]{1,2}[a-z][\w-]*/giu;
+
+  // A chat command with the plain words after it.
+  const COMMAND_IN_TEXT = /![a-z][\w-]*(?: [a-z][\w-]*)*/gi;
+
+  /**
+   * Returns the CSS that keeps code left to right in a right-to-left locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getCodeDirectionStyle(locale) {
+    return isRtl(locale) ? LTR_CODE_STYLE : '';
+  }
+
+  /**
+   * Keeps the chat commands shown in a message or handout left to right, so a
+   * right-to-left language does not move a command's "!" to its far end. Other
+   * languages get the HTML back unchanged.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML.
+   */
+  function keepCodeLtr(html, locale) {
+    if (!isRtl(locale)) {
+      return html;
+    }
+    // Only text is searched: a tag holds the commands of links
+    const [start, ...rest] = html.split('<');
+    const ltr = (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`;
+    const spans = (text) => text.replaceAll(OPTION_IN_TEXT, ltr).replaceAll(COMMAND_IN_TEXT, ltr);
+    let inCode = false;
+    const parts = rest.map((part) => {
+      const end = part.indexOf('>');
+      const tag = part.slice(0, end);
+      const text = part.slice(end + 1);
+      if (tag === 'code' || tag === '/code') {
+        inCode = tag === 'code';
+      }
+      const opened = inCode && tag === 'code' ? `code style="${LTR_CODE_STYLE}"` : tag;
+      return `<${opened}>${inCode ? text : spans(text)}`;
+    });
+    return spans(start) + parts.join('');
   }
 
   /**
@@ -12686,6 +12017,193 @@ const SyncPageMod = (() => {
     }
 
     return value.replaceAll(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
+  }
+
+  /**
+   * Returns true when a value is a plain non-null, non-array object.
+   *
+   * @param {*} value Value to test.
+   * @returns {boolean} True when the value is a record.
+   */
+  function isRecord(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  /**
+   * Converts a value to trimmed text, treating null and undefined as empty.
+   *
+   * @param {*} value Value to convert.
+   * @returns {string} Trimmed string.
+   */
+  function toText(value) {
+    return value === null || value === undefined ? '' : String(value).trim();
+  }
+
+  /**
+   * Escapes HTML special characters.
+   *
+   * @param {*} text Text to escape.
+   * @returns {string} Escaped text.
+   */
+  function escapeHtml(text) {
+    return String(text)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
+  }
+
+  /**
+   * Makes text safe as a roll-query option or default: Roll20 splits queries
+   * on `|`, `,` and `}`.
+   *
+   * @param {*} text Text.
+   * @returns {string} Text with those characters replaced.
+   */
+  function queryText(text) {
+    return toText(text)
+      .replaceAll(/[|,}{]/g, ' ')
+      .replaceAll('"', "'");
+  }
+
+  /**
+   * Parses a number.
+   *
+   * @param {*} raw Raw value.
+   * @returns {number|null} Finite number, or null when the value is empty or not a number.
+   */
+  function toNumber(raw) {
+    if (typeof raw === 'number') {
+      return Number.isFinite(raw) ? raw : null;
+    }
+    const text = toText(raw);
+    if (text === '' || !/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(text)) {
+      return null;
+    }
+    return Number(text);
+  }
+
+  /**
+   * Parses a yes/no style value.
+   *
+   * @param {*} raw Raw input.
+   * @returns {boolean|null} Parsed boolean, or null when not recognised.
+   */
+  function parseBoolean(raw) {
+    if (typeof raw === 'boolean') {
+      return raw;
+    }
+    const text = toText(raw).toLowerCase();
+    if (['on', 'true', 'yes', '1'].includes(text)) {
+      return true;
+    }
+    if (['off', 'false', 'no', '0'].includes(text)) {
+      return false;
+    }
+    return null;
+  }
+
+  /**
+   * Clamps a number to a range.
+   *
+   * @param {number} value Value.
+   * @param {number} min Lower bound.
+   * @param {number} max Upper bound.
+   * @returns {number} Clamped value.
+   */
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  /**
+   * Splits a comma-separated list, dropping blanks.
+   *
+   * @param {*} raw List text.
+   * @returns {string[]} Items.
+   */
+  function splitList(raw) {
+    return toText(raw)
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  /**
+   * Shortens text to a maximum length.
+   *
+   * @param {*} text Text.
+   * @param {number} max Maximum length.
+   * @returns {string} Text, cut with an ellipsis when too long.
+   */
+  function truncate(text, max) {
+    const s = toText(text);
+    return s.length > max ? `${s.slice(0, max - 1)}…` : s;
+  }
+
+  /**
+   * Compares two Roll20 property values. Objects (door paths) are compared by
+   * their JSON.
+   *
+   * @param {*} a First value.
+   * @param {*} b Second value.
+   * @returns {boolean} True when equal.
+   */
+  function sameValue(a, b) {
+    if (a === b) {
+      return true;
+    }
+    if (typeof a === 'object' || typeof b === 'object') {
+      return JSON.stringify(a) === JSON.stringify(b);
+    }
+    return false;
+  }
+
+  let idCounter = 0;
+
+  /**
+   * Makes a short ID: a prefix, the time in base 36 and a counter.
+   *
+   * @param {string} prefix Prefix such as `g` (group), `l` (link) or `r` (request).
+   * @returns {string} ID.
+   */
+  function makeId(prefix) {
+    idCounter = (idCounter + 1) % 1296;
+    return `${prefix}${Date.now().toString(36)}${idCounter.toString(36).padStart(2, '0')}${Math.floor(
+      Math.random() * 1296
+    )
+      .toString(36)
+      .padStart(2, '0')}`;
+  }
+
+  /**
+   * Returns true when a key matches a key list in which entries ending in `*`
+   * match every key with that start.
+   *
+   * @param {string} key Property key.
+   * @param {string[]} list Key list.
+   * @returns {boolean} True when listed.
+   */
+  function keyInList(key, list) {
+    return list.some((entry) =>
+      entry.endsWith('*') ? key.startsWith(entry.slice(0, -1)) : key === entry
+    );
+  }
+
+  /**
+   * Splits chat command text into words, keeping "double quoted" phrases whole.
+   *
+   * @param {string} text Command text.
+   * @returns {string[]} Words.
+   */
+  function splitWords(text) {
+    const words = [];
+    const re = /"([^"]*)"|(\S+)/g;
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      words.push(m[1] !== undefined ? m[1] : m[2]);
+    }
+    return words;
   }
 
   // Persistent state: state.SyncPage. Settings, sync groups (pages, links,
@@ -13226,6 +12744,565 @@ const SyncPageMod = (() => {
       s.gm[playerId] = { lastGroup: null, lastPages: [] };
     }
     return s.gm[playerId];
+  }
+
+  const CHAT_CARD_STYLE = [
+    'width:100%',
+    'border-radius:4px',
+    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
+    'text-align:left',
+    'margin:2px auto',
+    `border:1px solid ${COLOR_BORDER}`,
+    `color:${COLOR_TEXT}`,
+    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
+    `background-color:${COLOR_CARD_BG_BOTTOM}`,
+    'overflow:hidden',
+  ].join(';');
+
+  const CHAT_HEADER_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_HEADER_TEXT}`,
+    'padding:4px 8px',
+    `border-bottom:2px solid ${COLOR_ACCENT}`,
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'font-size:1.05em',
+    'text-align:center',
+    'letter-spacing:0.05em',
+  ].join(';');
+
+  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
+
+  // The Mod's icon before a card's title.
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message (a confirmation, a player's page): a small box with its
+  // own background and text colour, so it reads the same in Roll20's light and
+  // dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
+  // A muted line of small print under a part of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  // Aligned buttons (house rule, 2026-12-09; Blood and Honor's method): every
+  // button in a grid or a column of rows has the same width and height and lines
+  // up with its neighbours. Each button is a one-cell table with a set height,
+  // inside a cell of a fixed width (Roll20 strips box-sizing and flex, so a link
+  // can't fill a cell exactly): labels wrap instead of widening a button and are
+  // never cut short, the height is set from the longest label so a wrapped label
+  // does not leave the other buttons shorter, and a row made taller by its label
+  // does not stretch the button.
+
+  // Usable width of a chat card's body; the usual character width at the
+  // buttons' font size (lower-case letters and digits, measured in Roll20,
+  // rounded up); and the border and padding around a button's text. Used to
+  // guess how many lines a label needs.
+  const CHAT_BODY_PX = 250;
+  const CHAR_PX = 7.2;
+  const BUTTON_TEXT_INSET_PX = 12;
+  const BUTTON_LINE_EM = 1.35;
+  const BUTTON_CELL_PAD_EM = 0.45;
+
+  // The width of a button column in rows of a label and buttons.
+  const VALUE_BUTTON_PX = 90;
+
+  // Rows and grids use the same spacing, so their buttons share a right-hand
+  // edge. border:none: Roll20 draws borders on handout table cells otherwise.
+  const BUTTON_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:3px;border:none;table-layout:fixed;margin:0';
+  const INNER_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:0;border:none;table-layout:fixed;margin:0';
+
+  // Matches the section headings of the Command Deck handout.
+  const SECTION_LABEL_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_ACCENT}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'padding:2px 8px',
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'letter-spacing:0.05em',
+    'margin:8px 0 3px 0',
+  ].join(';');
+
+  // A name inside a section, such as a player or a setting.
+  const ITEM_TITLE_STYLE = 'font-weight:bold;margin:6px 0 1px 0';
+
+  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
+
+  /**
+   * Adds the text direction of the language in use to a box's style. It goes
+   * last, because it has to win over a card's own text-align.
+   *
+   * @param {string} style CSS declarations.
+   * @returns {string} The same CSS, with the direction for a right-to-left language.
+   */
+  function directed(style) {
+    const direction = getDirectionStyle(getLang());
+    return direction ? `${style};${direction}` : style;
+  }
+
+  /**
+   * Returns the whisper target for a player, falling back to all GMs.
+   *
+   * Double quotes are stripped so the name is safe inside /w "name".
+   *
+   * @param {string} [playerId] Roll20 player ID.
+   * @returns {string} Whisper target text.
+   */
+  function whisperTarget(playerId) {
+    const player = playerId ? getObj('player', playerId) : null;
+    if (!player) {
+      return 'gm';
+    }
+    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
+  }
+
+  /**
+   * Sends a styled card whispered to a player, or to every GM when no player is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} title Card header text.
+   * @param {string|string[]} content HTML body content.
+   * @returns {void}
+   */
+  function whisper(playerId, title, content) {
+    const body = Array.isArray(content) ? content.join('') : content;
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends a one-line message whispered to a player, or to every GM when no
+   * player is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} html Message HTML (trusted).
+   * @returns {void}
+   */
+  function whisperLine(playerId, html) {
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildLine(html)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends an error whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message What went wrong.
+   * @param {string} [hint] How to fix it.
+   * @returns {void}
+   */
+  function whisperError(playerId, message, hint) {
+    const style = [
+      `background:${COLOR_ERROR_BG}`,
+      `color:${COLOR_ERROR_TEXT}`,
+      `border:1px solid ${COLOR_ERROR_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const hintHtml = hint
+      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
+      : '';
+    const html = keepCodeLtr(
+      `<div style="${directed(style)}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`,
+      getLang()
+    );
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  }
+
+  /**
+   * Builds a styled chat card.
+   *
+   * @param {string} title Header text (escaped).
+   * @param {string} body Body HTML (trusted).
+   * @returns {string} HTML string.
+   */
+  function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
+    const html = [
+      `<div style="${directed(CHAT_CARD_STYLE)}">`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
+      '</div>',
+    ].join('');
+    return keepCodeLtr(html, getLang());
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours and an accent
+   * edge, for anything that is not a whole card.
+   *
+   * @param {string} html Message HTML (trusted).
+   * @param {string} [extraStyle=''] Extra CSS declarations.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html, extraStyle = '') {
+    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+    return keepCodeLtr(`<div style="${directed(style)}">${html}</div>`, getLang());
+  }
+
+  /**
+   * Builds a muted note.
+   *
+   * @param {string} text Note text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Describes a button for buildButtonGrid and buildButtonRows.
+   *
+   * @param {string} label Button label (escaped when drawn).
+   * @param {string} command Chat command or link the button runs; '' for a cell
+   *   that only shows where you are (outlined in the accent colour, no link).
+   * @param {{primary?: boolean, prefixHtml?: string, colour?: string}} [options] Main colour, trusted
+   *   HTML before the label (a flag), or a colour of its own (dark text on it).
+   * @returns {{label: string, command: string, primary: boolean, prefixHtml: string, colour: string}} Button.
+   */
+  function button(label, command, options = {}) {
+    return {
+      label: String(label),
+      command,
+      primary: Boolean(options.primary),
+      prefixHtml: options.prefixHtml || '',
+      colour: options.colour || '',
+    };
+  }
+
+  /**
+   * Describes a primary (accent-coloured) button.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @returns {object} Button from button().
+   */
+  function buildButton(label, command) {
+    return button(label, command, { primary: true });
+  }
+
+  /**
+   * Describes a secondary button.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @param {string} [prefixHtml=''] Trusted HTML shown before the label, such as a flag.
+   * @returns {object} Button from button().
+   */
+  function buildSecondaryButton(label, command, prefixHtml = '') {
+    return button(label, command, { prefixHtml });
+  }
+
+  /**
+   * Guesses a character's width in pixels in a chat button (Roll20's Proxima
+   * Nova at 12.3 px, measured in the browser; rounded up a little).
+   *
+   * @param {string} c One character.
+   * @returns {number} Width in pixels.
+   */
+  function charWidth(c) {
+    // CJK, Hangul and full-width characters
+    if (/[⺀-鿿가-힯豈-﫿＀-￯]/.test(c)) {
+      return 12.5;
+    }
+    if (/[ijlI.,:;'!|]/.test(c)) {
+      return 3;
+    }
+    if (/[\sftr()[\]\-1]/.test(c)) {
+      return 4.2;
+    }
+    if (/[mwMWOQ%≤✕@]/.test(c)) {
+      return 10.5;
+    }
+    if (/[A-Z]/.test(c)) {
+      return 8.8;
+    }
+    return CHAR_PX;
+  }
+
+  /**
+   * Guesses how many lines a label takes in a button whose text area is
+   * `room` pixels wide, wrapping between words as the browser does (and inside
+   * a word that is longer than a line).
+   *
+   * @param {string} text Label.
+   * @param {number} room Text width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function textLines(text, room) {
+    const space = charWidth(' ');
+    let lines = 1;
+    let used = 0;
+    for (const word of text.split(/\s+/).filter(Boolean)) {
+      const width = Array.from(word).reduce((sum, c) => sum + charWidth(c), 0);
+      const needed = used ? used + space + width : width;
+      if (needed <= room) {
+        used = needed;
+      } else if (width <= room) {
+        lines += used ? 1 : 0;
+        used = width;
+      } else {
+        lines += (used ? 1 : 0) + Math.ceil(width / room) - 1;
+        used = width % room;
+      }
+    }
+    return lines;
+  }
+
+  /**
+   * Guesses how many lines the longest label needs in a button of a given width.
+   *
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} widthPx Button width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function buttonLines(buttons, widthPx) {
+    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
+    // A flag, or the ● of a "you are here" cell, takes room before the label
+    const lines = buttons
+      .filter(Boolean)
+      .map((b) => textLines(b.label, b.prefixHtml || !b.command ? room - 14 : room));
+    return Math.max(1, ...lines);
+  }
+
+  /**
+   * Returns a button's fill, border and text colours.
+   *
+   * @param {object} b Button from button().
+   * @returns {{fill: string, border: string, text: string}} Colours.
+   */
+  function buttonColours(b) {
+    if (b.colour) {
+      return { fill: b.colour, border: b.colour, text: COLOR_CARD_BG_BOTTOM };
+    }
+    if (!b.command) {
+      return { fill: 'transparent', border: COLOR_ACCENT, text: COLOR_ACCENT };
+    }
+    return b.primary
+      ? { fill: COLOR_BUTTON_BG, border: COLOR_BUTTON_BG, text: COLOR_BUTTON_TEXT }
+      : { fill: COLOR_BUTTON_ALT_BG, border: COLOR_BUTTON_ALT_BORDER, text: COLOR_TEXT };
+  }
+
+  /**
+   * Draws one button: a cell of a fixed width holding a one-cell table of a set
+   * height, so a row made taller by a wrapped label does not stretch it.
+   *
+   * @param {object} b Button from button().
+   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
+   * @returns {string} HTML table cell.
+   */
+  function buttonCell(b, { lines, width = '', colspan = 1 }) {
+    const { fill, border, text } = buttonColours(b);
+    const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
+    const cell = [
+      `background:${fill}`,
+      `border:1px solid ${border}`,
+      'border-radius:3px',
+      'padding:0',
+      'text-align:center',
+      'vertical-align:middle',
+      `height:${height}em`,
+    ].join(';');
+    const outer = [
+      'padding:0',
+      'border:none',
+      'vertical-align:middle',
+      width ? `width:${width}` : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    // Roll20 gives chat links its own button look (pink fill, border, padding):
+    // the link turns that off so only the cell's look shows.
+    const inner = [
+      `color:${text}`,
+      'background:transparent',
+      'border:none',
+      'margin:0',
+      'display:block',
+      'padding:1px 4px',
+      'text-decoration:none',
+      'font-size:0.9em',
+      `line-height:${BUTTON_LINE_EM}`,
+      'white-space:normal',
+      'overflow-wrap:anywhere',
+    ].join(';');
+    const content = `${b.prefixHtml}${escapeHtml(b.label)}`;
+    const body = b.command
+      ? `<a href="${escapeHtml(b.command)}" style="${inner}">${content}</a>`
+      : `<span style="${inner}">● ${content}</span>`;
+    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
+    return [
+      `<td${span} style="${outer}">`,
+      `<table style="${INNER_TABLE_STYLE}"><tr>`,
+      `<td style="${cell}">${body}</td>`,
+      '</tr></table></td>',
+    ].join('');
+  }
+
+  /**
+   * Lays buttons out in equal columns, every button the same size. A single
+   * button left over on the last row takes the whole row; other short rows
+   * keep the column widths.
+   *
+   * @param {Array<object|null|undefined|string>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @param {number} [widthPx=CHAT_BODY_PX] Width the grid has, to work out the height.
+   * @param {number} [lines] Height in lines, to share one height across several grids (worked out when left out).
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2, widthPx = CHAT_BODY_PX, lines = 0) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const height = lines || buttonLines(list, widthPx / columns);
+    const width = `${(100 / columns).toFixed(2)}%`;
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      if (row.length === 1 && columns > 1) {
+        rows.push(`<tr>${buttonCell(row[0], { lines: height, colspan: columns })}</tr>`);
+        continue;
+      }
+      const cells = row.map((b) => buttonCell(b, { lines: height, width }));
+      while (cells.length < columns) {
+        cells.push(`<td style="width:${width};border:none;padding:0"></td>`);
+      }
+      rows.push(`<tr>${cells.join('')}</tr>`);
+    }
+    return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds rows of a label with buttons in fixed-width columns at the
+   * right-hand edge, so the buttons of every row form straight columns of one
+   * width and height. A row may leave a column empty.
+   *
+   * @param {Array<{label: string, buttons?: Array<object|null|undefined>}>} rows Label text (escaped) and buttons from button().
+   * @param {number[]} widths Button column widths in pixels.
+   * @returns {string} HTML table.
+   */
+  function buildButtonRows(rows, widths) {
+    const lines = Math.max(
+      1,
+      ...widths.map((w, i) =>
+        buttonLines(
+          rows.map((r) => (r.buttons || [])[i]),
+          w
+        )
+      )
+    );
+    const body = rows.map((row) => {
+      const cells = [
+        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:0 4px 0 0;border:none">${escapeHtml(row.label)}</td>`,
+      ];
+      widths.forEach((w, i) => {
+        const b = (row.buttons || [])[i];
+        cells.push(
+          b
+            ? buttonCell(b, { lines, width: `${w}px` })
+            : `<td style="width:${w}px;padding:0;border:none"></td>`
+        );
+      });
+      return `<tr>${cells.join('')}</tr>`;
+    });
+    return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
+  }
+
+  /**
+   * Builds the name of one item in a section, such as a player or a setting.
+   *
+   * @param {string} text Name (escaped).
+   * @param {string} [afterHtml=''] Trusted HTML after the name, such as a muted tag.
+   * @returns {string} HTML string.
+   */
+  function buildItemTitle(text, afterHtml = '') {
+    return `<div style="${ITEM_TITLE_STYLE}">${escapeHtml(text)}${afterHtml}</div>`;
+  }
+
+  /**
+   * Builds a Twemoji asset URL for a locale flag.
+   *
+   * @param {string} flag Unicode regional-indicator flag.
+   * @returns {string} SVG asset URL or an empty string.
+   */
+  function flagAssetUrl(flag) {
+    const codepoints = Array.from(String(flag || '').trim())
+      .map((character) => character.codePointAt(0).toString(16))
+      .join('-');
+    return codepoints
+      ? `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg`
+      : '';
+  }
+
+  /**
+   * Builds a locale's flag as a Twemoji image. Roll20 on Windows shows emoji
+   * flags as letter pairs, so the flag is drawn from an SVG instead.
+   *
+   * @param {object} locale Locale metadata.
+   * @returns {string} Trusted flag HTML, or an empty string when there is no flag.
+   */
+  function buildLocaleFlag(locale) {
+    const label = escapeHtml(locale?.flagLabel || locale?.name || '');
+    const url = flagAssetUrl(locale?.flag);
+    if (!url) {
+      return '';
+    }
+    return `<img src="${escapeHtml(url)}" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;" />`;
+  }
+
+  /**
+   * Builds a section label.
+   *
+   * @param {string} text Label text.
+   * @returns {string} HTML string.
+   */
+  function buildSectionLabel(text) {
+    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a horizontal divider.
+   *
+   * @returns {string} HTML string.
+   */
+  function buildDivider() {
+    return `<hr style="${DIVIDER_STYLE}">`;
+  }
+
+  /**
+   * Builds a label/value row for text values, such as a count or a state.
+   *
+   * @param {string} label Label text (escaped).
+   * @param {string} valueHtml Value HTML.
+   * @returns {string} HTML string.
+   */
+  function buildRow(label, valueHtml) {
+    // The value sits at the far edge from its label
+    const valueAlign = isRtl(getLang()) ? 'left' : 'right';
+    return [
+      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+      `<td style="text-align:${valueAlign};width:50%;vertical-align:middle">${valueHtml}</td>`,
+      '</tr></table>',
+    ].join('');
   }
 
   // Sync groups: which pages are kept in step, and which objects are linked.
@@ -15277,7 +15354,8 @@ const SyncPageMod = (() => {
     const lang = getLocale(locale);
     const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
     const raw = (key) => tRaw(`handout.${key}`, lang);
-    const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
+    const code = (text) =>
+      `<span style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</span>`;
     const p = (key) => `<p style="${STYLE.p}">${h(key)}</p>`;
     const section = (key, body) => helpSection(t(`handout.${key}.heading`, lang), body);
     const tableOf = (prefix, cols, rows) =>
@@ -15319,7 +15397,7 @@ const SyncPageMod = (() => {
     ]);
     const { original, maintainer } = AUTHOR_LINKS;
 
-    return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `${p('overview.body')}${p('overview.why')}`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
@@ -15342,6 +15420,7 @@ const SyncPageMod = (() => {
     )}
     <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
   </div>`;
+    return keepCodeLtr(html, lang);
   }
 
   /**

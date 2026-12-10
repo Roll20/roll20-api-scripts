@@ -85,15 +85,74 @@ export function tRaw(key, locale) {
 }
 
 /**
+ * Says whether a locale is written from right to left.
+ *
+ * @param {string} locale Locale code.
+ * @returns {boolean} True for a right-to-left locale.
+ */
+export function isRtl(locale) {
+  const lang = getLocale(locale);
+  return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+}
+
+/**
  * Returns the text direction CSS for a locale.
  *
  * @param {string} locale Locale code.
  * @returns {string} CSS declarations, empty for left-to-right locales.
  */
 export function getDirectionStyle(locale) {
-  const lang = getLocale(locale);
-  const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-  return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+  return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+}
+
+// Keeps code left to right inside right-to-left text.
+const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+// An option such as --dry-run or +name (not a hyphen inside a word).
+const OPTION_IN_TEXT = /(?<![\p{L}\p{N}])[+-]{1,2}[a-z][\w-]*/giu;
+
+// A chat command with the plain words after it.
+const COMMAND_IN_TEXT = /![a-z][\w-]*(?: [a-z][\w-]*)*/gi;
+
+/**
+ * Returns the CSS that keeps code left to right in a right-to-left locale.
+ *
+ * @param {string} locale Locale code.
+ * @returns {string} CSS declarations, empty for left-to-right locales.
+ */
+export function getCodeDirectionStyle(locale) {
+  return isRtl(locale) ? LTR_CODE_STYLE : '';
+}
+
+/**
+ * Keeps the chat commands shown in a message or handout left to right, so a
+ * right-to-left language does not move a command's "!" to its far end. Other
+ * languages get the HTML back unchanged.
+ *
+ * @param {string} html Trusted HTML.
+ * @param {string} locale Locale code.
+ * @returns {string} HTML.
+ */
+export function keepCodeLtr(html, locale) {
+  if (!isRtl(locale)) {
+    return html;
+  }
+  // Only text is searched: a tag holds the commands of links
+  const [start, ...rest] = html.split('<');
+  const ltr = (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`;
+  const spans = (text) => text.replaceAll(OPTION_IN_TEXT, ltr).replaceAll(COMMAND_IN_TEXT, ltr);
+  let inCode = false;
+  const parts = rest.map((part) => {
+    const end = part.indexOf('>');
+    const tag = part.slice(0, end);
+    const text = part.slice(end + 1);
+    if (tag === 'code' || tag === '/code') {
+      inCode = tag === 'code';
+    }
+    const opened = inCode && tag === 'code' ? `code style="${LTR_CODE_STYLE}"` : tag;
+    return `<${opened}>${inCode ? text : spans(text)}`;
+  });
+  return spans(start) + parts.join('');
 }
 
 /**

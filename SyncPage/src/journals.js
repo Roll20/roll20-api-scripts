@@ -26,7 +26,15 @@ import {
   SCRIPT_VERSION,
   SETTINGS,
 } from './constants.js';
-import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
+import {
+  getCodeDirectionStyle,
+  getDirectionStyle,
+  getLocale,
+  keepCodeLtr,
+  LOCALE_DEFINITIONS,
+  t,
+  tRaw,
+} from './i18n.js';
 import { COMMAND_LIST } from './menu.js';
 import { getLang } from './state.js';
 import { escapeHtml } from './utils.js';
@@ -150,7 +158,8 @@ export function buildHelpHtml(locale) {
   const lang = getLocale(locale);
   const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
   const raw = (key) => tRaw(`handout.${key}`, lang);
-  const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
+  const code = (text) =>
+    `<span style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</span>`;
   const p = (key) => `<p style="${STYLE.p}">${h(key)}</p>`;
   const section = (key, body) => helpSection(t(`handout.${key}.heading`, lang), body);
   const tableOf = (prefix, cols, rows) =>
@@ -192,7 +201,7 @@ export function buildHelpHtml(locale) {
   ]);
   const { original, maintainer } = AUTHOR_LINKS;
 
-  return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+  const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `${p('overview.body')}${p('overview.why')}`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
@@ -215,6 +224,7 @@ export function buildHelpHtml(locale) {
     )}
     <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
   </div>`;
+  return keepCodeLtr(html, lang);
 }
 
 /**

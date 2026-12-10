@@ -454,6 +454,82 @@ describe('cards and the API', () => {
     assert.match(api.href('Make a group'), /^!syncpage group create \?\{[^|]*\|Town Hall\}$/);
   });
 
+  describe('in a right-to-left language', () => {
+    const LTR = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+    const COMMANDS = [
+      'menu',
+      'settings',
+      'players Town',
+      'group show Town',
+      'repair Town --dry-run',
+      'recycle Town',
+      'help',
+      'prune',
+      'reset',
+      'repair Nowhere',
+      'dance',
+    ];
+    // Every chat message those commands send in a language
+    const messages = (language) => {
+      const { api } = town();
+      api.command(`!syncpage set language ${language}`);
+      const html = COMMANDS.map((c) => {
+        api.command(`!syncpage ${c}`);
+        return api.lastChat();
+      });
+      assert.equal(new Set(html).size, COMMANDS.length, 'each command answers');
+      return { api, html };
+    };
+
+    it('every card, line and error runs right to left', () => {
+      for (const html of messages('he').html) {
+        const box = /<div style="([^"]*)"/.exec(html)[1];
+        assert.match(box, /direction:rtl;text-align:right;$/, html.slice(0, 200));
+      }
+    });
+
+    it('values sit on the left, opposite their labels', () => {
+      const { api } = town();
+      api.command('!syncpage set language he');
+      api.command('!syncpage repair Town --dry-run');
+      assert.match(api.lastChat(), /<td style="text-align:left;width:50%/);
+      assert.doesNotMatch(api.lastChat(), /<td style="text-align:right/);
+    });
+
+    it('commands in the text stay left to right, and links are left alone', () => {
+      const { api } = town();
+      api.command('!syncpage set language he');
+      replies(api, 'dance', new RegExp(`<span style="${LTR}">!syncpage help</span>`));
+      replies(api, 'reset', new RegExp(`-<span style="${LTR}">!syncpage settings reset</span>`));
+      replies(api, 'help', new RegExp(`<code style="${LTR}">!syncpage hide \\[here`));
+      assert.match(api.lastChat(), new RegExp(`<span style="${LTR}">--dry-run</span>`));
+      assert.doesNotMatch(api.lastChat(), /<code>/);
+      replies(api, 'menu', /href="!syncpage /);
+      assert.doesNotMatch(api.lastChat(), /="[^"]*<span/);
+    });
+
+    it('the Help handout keeps commands left to right too', () => {
+      const { api } = town();
+      api.command('!syncpage set language he');
+      const notes = api.sandbox
+        .findObjs({ _type: 'handout', name: 'SyncPage - Help' })[0]
+        .get('notes');
+      assert.ok(notes.includes(`<span style="${LTR}">!syncpage set</span>`));
+      assert.match(notes, /unicode-bidi:embed[^>]*>SyncPage\.getGroup\(pageId\)/);
+      assert.doesNotMatch(notes, /="[^"]*<span/);
+    });
+
+    it('other languages get no direction at all', () => {
+      for (const language of ['en-US', 'fr', 'ja']) {
+        const { api, html } = messages(language);
+        const notes = api.sandbox.findObjs({ _type: 'handout' }).map((h) => h.get('notes'));
+        for (const text of [...html, ...notes]) {
+          assert.doesNotMatch(text, /direction:|unicode-bidi/, language);
+        }
+      }
+    });
+  });
+
   it('the Help handout runs right to left in a right-to-left language', () => {
     const { api } = town();
     const help = () =>
