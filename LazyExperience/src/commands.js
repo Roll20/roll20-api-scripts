@@ -14,6 +14,7 @@ import {
   LONG_COMMAND,
   MAX_EXTRA_SHARES,
   MAX_TAGS_LENGTH,
+  MAX_XP,
   SETTING_TYPES,
   SHORT_ALIAS,
 } from './constants.js';
@@ -397,8 +398,28 @@ function reshowRoster(who, flags) {
  * @returns {number|null} XP, or null when invalid.
  */
 function takeXp(ctx) {
-  const xp = validXp(parseStrictInt(ctx.args.shift()), true);
-  if (xp === null) whisperError(ctx.who, t('errors.badXp', ctx.lang));
+  return checkXp(ctx.who, ctx.args.shift(), true);
+}
+
+/**
+ * Checks an XP amount typed by the GM, telling them when it cannot be used.
+ *
+ * @param {string|null} who GM.
+ * @param {*} raw What was typed.
+ * @param {boolean} [allowNegative=false] Accept amounts below 0.
+ * @returns {number|null} XP, or null when refused.
+ */
+function checkXp(who, raw, allowNegative = false) {
+  const lang = getConfig().language;
+  const typed = parseStrictInt(raw);
+  const xp = validXp(typed, allowNegative);
+  if (xp === null) {
+    const tooHigh = typed !== null && Math.abs(typed) > MAX_XP && (typed > 0 || allowNegative);
+    const text = tooHigh
+      ? t('errors.xpTooHigh', lang, { max: formatNumber(MAX_XP) })
+      : t('errors.badXp', lang);
+    whisperError(who, text);
+  }
   return xp;
 }
 
@@ -846,6 +867,28 @@ async function handleParty(msg, who, args, flags) {
 }
 
 /**
+ * Tells the GM what became of a defeat after a prompt's button.
+ *
+ * @param {string|null} who GM.
+ * @param {string} tokenId Token ID.
+ * @param {string|false} message Message key, or false when nothing could be done.
+ * @returns {void}
+ */
+function reportKill(who, tokenId, message) {
+  const lang = getConfig().language;
+  if (!message) {
+    whisperWarning(who, t('messages.killGone', lang));
+    return;
+  }
+  const { name, xp } = getSession().kills[toText(tokenId)];
+  whisper(
+    who,
+    t('titles.defeated', lang),
+    escapeForChat(t(`messages.${message}`, lang, { name, xp: formatNumber(xp) }))
+  );
+}
+
+/**
  * Handles `kill`, `kill confirm <token> [xp]` and `kill ignore <token>`.
  *
  * @param {object} msg Chat message.
@@ -859,30 +902,19 @@ async function handleKill(msg, who, args, flags) {
   const lang = config.language;
   const action = toText(args[0]).toLowerCase();
   if (action === 'confirm') {
-    const xp = args[2] === undefined ? undefined : parseStrictInt(args[2]);
-    if (args[2] !== undefined && (xp === null || xp <= 0))
-      return whisperError(who, t('errors.badXp', lang));
-    if (confirmKill(toText(args[1]), xp ?? undefined)) {
-      const kill = getSession().kills[toText(args[1])];
-      whisper(
-        who,
-        t('titles.defeated', lang),
-        escapeForChat(t('messages.killAdded', lang, { name: kill.name, xp: formatNumber(kill.xp) }))
-      );
-    } else {
-      whisperWarning(who, t('messages.killGone', lang));
-    }
+    const xp = args[2] === undefined ? undefined : checkXp(who, args[2]);
+    if (xp === null) return;
+    reportKill(who, args[1], confirmKill(toText(args[1]), xp) && 'killAdded');
     return;
   }
   if (action === 'ignore') {
-    ignoreKill(toText(args[1]));
+    reportKill(who, args[1], ignoreKill(toText(args[1])) && 'killIgnored');
     return;
   }
   const tokens = targetTokens(msg, flags);
   if (tokens.length === 0) return whisperError(who, t('errors.noTokens', lang));
-  const xp = flags.xp === undefined ? null : parseStrictInt(flags.xp);
-  if (flags.xp !== undefined && (xp === null || xp <= 0))
-    return whisperError(who, t('errors.badXp', lang));
+  const xp = flags.xp === undefined ? null : checkXp(who, flags.xp);
+  if (flags.xp !== undefined && xp === null) return;
   const outcomes = [];
   for (const token of tokens) {
     const result = await noticeDefeat(token, { xp, manual: true });

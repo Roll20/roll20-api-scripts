@@ -8,7 +8,7 @@ import { COMMAND, RECENT_ATTR_MS, SCRIPT_NAME } from './constants.js';
 import { t } from './i18n.js';
 import { averagePartyLevel, controllingPlayers, isOnRoster } from './roster.js';
 import { readCreatureXp } from './sheets.js';
-import { addToPool } from './session.js';
+import { addToPool, validXp } from './session.js';
 import { getConfig, getSession } from './state.js';
 import { escapeForChat, formatNumber, isRecord, toText } from './utils.js';
 
@@ -200,7 +200,8 @@ export async function noticeDefeat(token, { xp = null, manual = false } = {}) {
     tokenId: token.id,
     characterId: character.id,
     name,
-    xp: Number.isFinite(value) ? value : 0,
+    // An amount the session would refuse counts as no XP, so the GM is asked for one.
+    xp: validXp(value) ?? 0,
     status: 'pending',
     at: Date.now(),
   };
@@ -253,13 +254,13 @@ function promptGm(kill) {
  *
  * @param {string} tokenId Token ID.
  * @param {number} [xp] XP (defaults to the recorded amount).
- * @returns {boolean} True when added.
+ * @returns {boolean} True when added. A refused amount leaves the defeat as it was.
  */
 export function confirmKill(tokenId, xp) {
   const kill = getSession().kills[tokenId];
   if (!kill || kill.status === 'added') return false;
-  const amount = Number.isFinite(xp) ? xp : kill.xp;
-  if (!Number.isFinite(amount) || amount <= 0) return false;
+  const amount = validXp(Number.isFinite(xp) ? xp : kill.xp);
+  if (amount === null) return false;
   kill.xp = amount;
   kill.status = 'added';
   void addToPool(amount, t('kills.reason', getConfig().language, { name: kill.name }), {
@@ -270,14 +271,14 @@ export function confirmKill(tokenId, xp) {
 }
 
 /**
- * Ignores a recorded defeat.
+ * Ignores a recorded defeat. The GM can still add it later in the session.
  *
  * @param {string} tokenId Token ID.
- * @returns {boolean} True when there was a pending defeat.
+ * @returns {boolean} True when the defeat is now ignored, or already was.
  */
 export function ignoreKill(tokenId) {
   const kill = getSession().kills[tokenId];
-  if (kill?.status !== 'pending') return false;
+  if (kill?.status !== 'pending' && kill?.status !== 'ignored') return false;
   kill.status = 'ignored';
   return true;
 }
