@@ -206,7 +206,7 @@ Object.assign(SCENARIOS, {
     ['move', 'control', 595, 385],
     `!smarttrigger $control`,
     async (api) => {
-      const buttons = [...api.allChat().matchAll(/href="(!smartapply[^"]*)"/g)].map((m) => m[1]);
+      const buttons = [...api.allChat().matchAll(/href='(!smartapply[^']*)'/g)].map((m) => m[1]);
       for (const b of buttons) await api.command(b);
     },
   ]),
