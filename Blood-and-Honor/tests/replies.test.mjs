@@ -1,0 +1,158 @@
+// Tests of what the Mod says when a command cannot be followed, and of the
+// less usual ways a game is set up.
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { normalizeLocale } from '../src/i18n.js';
+import en from '../src/locales/locale/en-US.js';
+import { escapeHtml } from '../src/utils.js';
+import { addCharacter, addToken, start } from './helpers.mjs';
+
+const MINE = 'https://files.d20.io/images/123456/aBc-D_e9/';
+
+/**
+ * Fills the placeholders of an English text, escaped as chat shows it.
+ *
+ * @param {string} text English text.
+ * @param {object} [vars] Values by placeholder.
+ * @returns {string} What chat should hold.
+ */
+const shown = (text, vars = {}) =>
+  escapeHtml(text.replaceAll(/\{(\w+)\}/g, (_, name) => String(vars[name])));
+
+/**
+ * Runs a command that should be refused, and checks the reason given and
+ * that nothing the Mod remembers has changed.
+ *
+ * @param {object} api Sandbox.
+ * @param {string} command Command.
+ * @param {string} reason Expected text.
+ * @param {object[]} [selected] Selected tokens.
+ * @returns {void}
+ */
+function refused(api, command, reason, selected = []) {
+  const before = JSON.stringify(api.bhState());
+  api.chat.length = 0;
+  api.command(command, selected);
+  assert.ok(api.allChat().includes(reason), `${command}: expected "${reason}"`);
+  assert.equal(JSON.stringify(api.bhState()), before, `${command} changed something`);
+}
+
+test('a level that cannot be added or removed says why', () => {
+  const api = start();
+  refused(api, '!blood level add 50 heavy', shown(en.errors.levelExists, { percent: 50 }));
+  refused(api, '!blood level add 200 heavy', shown(en.errors.badLevel));
+  refused(api, '!blood level add 20 gory', shown(en.errors.badLevel));
+  refused(api, '!blood level remove 9', shown(en.errors.noSuchLevel, { n: 9 }));
+  refused(api, '!blood level remove x', shown(en.errors.noSuchLevel, { n: 'x' }));
+});
+
+test('an image command that makes no sense says why', () => {
+  const api = start();
+  refused(api, '!blood image paint', shown(en.errors.unknownCommand, { command: 'image paint' }));
+  refused(api, '!blood image add trail', shown(en.errors.badKind));
+  refused(api, '!blood image add spatter', shown(en.errors.selectImages));
+});
+
+test('switches and rules want words they know, and tokens when they need them', () => {
+  const api = start();
+  const token = addToken(api);
+  refused(api, '!blood page maybe', shown(en.errors.onOrOff));
+  refused(api, '!blood set bleed maybe', shown(en.errors.onOrOff), [token]);
+  refused(api, '!blood set shiny on', shown(en.errors.badSet), [token]);
+  refused(api, '!blood set bleed off', shown(en.errors.noTokens));
+});
+
+test('clear with a word it does not know, or none, leaves the blood alone', () => {
+  const api = start();
+  const token = addToken(api);
+  api.setHp(token, 5);
+  const count = api.blood().length;
+  assert.ok(count > 0);
+  refused(api, '!blood clear everything', shown(en.errors.badScope));
+  // The "Cancel" answer of the clear prompt.
+  api.chat.length = 0;
+  api.command('!blood clear none');
+  assert.equal(api.chat.length, 0);
+  api.advance(5000);
+  assert.equal(api.blood().length, count);
+});
+
+test('with no maximum in the bar, the linked attribute gives it, by ID or by name', () => {
+  for (const linkBy of ['id', 'name']) {
+    const api = start();
+    const hero = addCharacter(api);
+    const hp = api.add('attribute', {
+      name: 'hp',
+      _characterid: hero.id,
+      current: 20,
+      max: 20,
+    });
+    const token = addToken(api, {
+      represents: hero.id,
+      bar1_link: linkBy === 'id' ? hp.id : 'hp',
+      bar1_max: '',
+    });
+    api.setHp(token, 10);
+    assert.equal(api.blood().length, 1, `linked by ${linkBy}`);
+  }
+});
+
+test('a bar linked to nothing that exists has no maximum, so there is no blood', () => {
+  const api = start();
+  const hero = addCharacter(api);
+  const named = addToken(api, { represents: hero.id, bar1_link: 'hp', bar1_max: '' });
+  const loose = addToken(api, { bar1_link: 'hp', bar1_max: '' });
+  api.setHp(named, 1);
+  api.setHp(loose, 1);
+  assert.equal(api.blood().length, 0);
+});
+
+test("a Mod's change is found on the page a player was sent to alone, but not on an empty page", () => {
+  const changeOnPage2 = (playerspecificpages) => {
+    const api = start();
+    api.campaign.attrs.playerspecificpages = playerspecificpages;
+    const token = addToken(api, { _pageid: 'page2' });
+    api.command('!alter --target|x');
+    api.quietSet(token, { bar1_value: 5 });
+    api.advance(5000);
+    return api.blood('page2').length;
+  };
+  assert.ok(changeOnPage2({ p1: 'page2' }) > 0);
+  assert.equal(changeOnPage2(false), 0);
+});
+
+test('the images card shows what was replaced, and a Remove button for each extra image', () => {
+  const api = start();
+  api.command('!blood image list');
+  assert.ok(!api.lastChat().includes('!blood image set spatter1 default'));
+  assert.ok(!api.lastChat().includes('!blood image remove'));
+  api.command(`!blood image set spatter1 ${MINE}thumb.png`);
+  api.command(`!blood image add pool ${MINE}max.png`);
+  api.command('!blood image list');
+  const card = api.lastChat();
+  assert.ok(card.includes('!blood image set spatter1 default'));
+  assert.ok(!card.includes('!blood image set spatter2 default'));
+  assert.ok(card.includes('!blood image remove pool 1'));
+  assert.ok(!card.includes('!blood image remove spatter'));
+});
+
+test('the status card names the pages switched off', () => {
+  const api = start();
+  const line = shown(en.status.pagesOff, { pages: 'Town' });
+  api.command('!blood status');
+  assert.ok(!api.lastChat().includes(line));
+  api.command('!blood page off');
+  api.command('!blood status');
+  assert.ok(api.lastChat().includes(line));
+});
+
+test('a language is found by code, by alias and in any case, and nothing else is', () => {
+  assert.equal(normalizeLocale('fr'), 'fr');
+  assert.equal(normalizeLocale(' PT-br '), 'pt-BR');
+  assert.equal(normalizeLocale('en'), 'en-US');
+  assert.equal(normalizeLocale('ZH'), 'zh-TW');
+  assert.equal(normalizeLocale('klingon'), '');
+  assert.equal(normalizeLocale(undefined), '');
+});
