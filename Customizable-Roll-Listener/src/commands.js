@@ -244,9 +244,9 @@ export function parseArguments(text) {
     if (!word) {
       continue;
     }
-    const key = OPTION_KEYS[word.toLowerCase()];
-    if (key) {
-      options[key] = text.slice(word.length).trim();
+    const name = word.toLowerCase();
+    if (Object.hasOwn(OPTION_KEYS, name)) {
+      options[OPTION_KEYS[name]] = text.slice(word.length).trim();
     } else {
       unknown.push(word);
     }
@@ -1085,10 +1085,9 @@ function removeListener(id) {
  * @returns {void}
  */
 function changeConfig(playerId, key, value) {
-  const keys = Object.fromEntries(SETTING_KEYS.map((name) => [name.toLowerCase(), name]));
-  const setting = keys[key.toLowerCase()];
+  const setting = SETTING_KEYS.find((name) => name.toLowerCase() === key.toLowerCase());
   if (!setting) {
-    fail(playerId, 'badSetting', { key, keys: Object.values(keys).join(', ') });
+    fail(playerId, 'badSetting', { key, keys: SETTING_KEYS.join(', ') });
     return;
   }
   if (!value && setting === 'language') {

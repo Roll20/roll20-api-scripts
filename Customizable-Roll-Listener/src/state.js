@@ -46,7 +46,7 @@ export function initialiseState() {
   s.config = { ...DEFAULT_CONFIG, ...(isRecord(s.config) ? s.config : {}) };
   s.config.language = getLocale(s.config.language);
   s.listeners = isRecord(s.listeners) ? s.listeners : {};
-  s.order = Array.isArray(s.order) ? s.order.filter((id) => id in s.listeners) : [];
+  s.order = Array.isArray(s.order) ? s.order.filter((id) => Object.hasOwn(s.listeners, id)) : [];
   for (const id of Object.keys(s.listeners)) {
     s.listeners[id] = normaliseListener(s.listeners[id]);
     if (!s.order.includes(id)) {
@@ -319,7 +319,9 @@ export function serialiseRules(listener) {
  */
 export function getListeners() {
   const s = getState();
-  return s.order.filter((id) => id in s.listeners).map((id) => ({ id, listener: s.listeners[id] }));
+  return s.order
+    .filter((id) => Object.hasOwn(s.listeners, id))
+    .map((id) => ({ id, listener: s.listeners[id] }));
 }
 
 /**
@@ -329,7 +331,9 @@ export function getListeners() {
  * @returns {object|null} Listener rules.
  */
 export function getListener(id) {
-  return getState().listeners[id] || null;
+  const { listeners } = getState();
+  // A name typed in chat may be one every object has, such as "constructor".
+  return Object.hasOwn(listeners, id) ? listeners[id] : null;
 }
 
 /**

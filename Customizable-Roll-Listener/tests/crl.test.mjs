@@ -841,3 +841,78 @@ test('a saved bad roll result is dropped, and cannot make a listener fire on eve
   same(again.crlState().listeners[id].results, ['crit']);
   assert.equal(again.crlState().listeners[id].enabled, true);
 });
+
+test('a command naming a JavaScript built-in finds no listener', () => {
+  const game = start();
+  game.command('!crl new Good --text hi --commands /em hi');
+  const before = JSON.stringify(game.crlState().listeners);
+  const commands = ['show', 'view', 'edit', 'set', 'test', 'enable', 'disable', 'toggle'];
+  commands.push('up', 'down', 'delete', 'remove');
+  for (const name of BUILT_IN_NAMES) {
+    const lines = commands.map((c) => `!crl ${c} ${name}`);
+    lines.push(`!crl delete ${name} confirm`, `!crl edit ${name} --text x`);
+    lines.push(`!crl \\\\edit name:${name}, text:x`, `!crl \\\\delete name:${name}`);
+    for (const line of lines) {
+      game.clearChat();
+      game.command(line);
+      same(game.chat.length, 1);
+      assert.match(game.lastChat(), new RegExp(`no listener called .{0,8}${name}`, 'i'), line);
+      assert.equal(JSON.stringify(game.crlState().listeners), before, line);
+    }
+    game.clearChat();
+    game.command(`!crl ${name}`);
+    assert.match(game.lastChat(), /help/, name);
+  }
+});
+
+test('a listener that really has the name of a JavaScript built-in works', () => {
+  const game = start();
+  game.command('!crl new constructor --text hi --commands /em done');
+  const id = idOf(game, 'constructor');
+  assert.ok(id);
+  game.command('!crl show constructor');
+  assert.match(game.lastChat(), /constructor/);
+  game.command('!crl disable Constructor');
+  assert.equal(game.crlState().listeners[id].enabled, false);
+  game.command('!crl delete constructor confirm');
+  assert.equal(idOf(game, 'constructor'), undefined);
+});
+
+test('an option or setting named after a JavaScript built-in is refused', () => {
+  const game = start();
+  game.command('!crl new Good --text hi --commands /em hi');
+  const before = JSON.stringify(game.crlState());
+  for (const name of BUILT_IN_NAMES) {
+    for (const line of [
+      `!crl new Bad --${name} x`,
+      `!crl edit Good --${name} x`,
+      `!crl config ${name} x`,
+    ]) {
+      game.clearChat();
+      game.command(line);
+      assert.ok(game.lastChat().includes(name), line);
+      assert.doesNotMatch(game.lastChat(), /function|native code/, line);
+      assert.equal(JSON.stringify(game.crlState()), before, line);
+    }
+  }
+  game.clearChat();
+  game.command('!crl new Bad --constructor x');
+  assert.match(game.lastChat(), /--constructor/);
+});
+
+test('placeholders and template fields named after a JavaScript built-in', () => {
+  const game = start();
+  game.command(
+    '!crl new P --text hello --commands /em a${constructor} b${field:constructor} c${field:toString}!'
+  );
+  game.say({ content: 'hello' });
+  same(game.actions().length, 1);
+  assert.match(JSON.stringify(game.actions()), /a\$\{constructor\} b c!/);
+  // A template may have fields of those names.
+  for (const name of BUILT_IN_NAMES) {
+    const other = start();
+    other.command(`!crl new F --fields ${name}=yes --commands /em got \${field:${name}}`);
+    other.say({ rolltemplate: 'x', content: `{{a=b}} {{${name}=yes}}` });
+    assert.match(JSON.stringify(other.actions()), /got yes/, name);
+  }
+});

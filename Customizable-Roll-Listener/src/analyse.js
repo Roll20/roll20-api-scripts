@@ -211,7 +211,8 @@ export function describeRoll(index, expression, results) {
  * @returns {object} Fields keyed by lower-case name.
  */
 export function parseTemplateFields(content) {
-  const fields = {};
+  // No prototype, so a field may have any name, such as "constructor".
+  const fields = Object.create(null);
   const text = String(content);
   let from = 0;
   for (let open = text.indexOf('{{'); open >= 0; open = text.indexOf('{{', from)) {
@@ -233,7 +234,7 @@ export function parseTemplateFields(content) {
     }
     from = close + 2;
   }
-  return fields;
+  return { ...fields };
 }
 
 /**

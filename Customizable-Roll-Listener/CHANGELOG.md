@@ -28,6 +28,8 @@ Customizable Roll Listener gets the house look shared by MidNiteShadow7's Mods (
 - Rolls from the D&D 5E by Roll20 (2014) sheet check only the d20 the sheet keeps. The sheet always rolls two (`r1` and `r2`), so a hidden `r2` on a normal roll, the lower die with advantage or the higher die with disadvantage could set off a crit or fumble listener. With the sheet's "always roll advantage" setting both still count, because the player chooses. The inspector marks the roll that was not kept.
 - `--results` with a name built into JavaScript, such as `constructor`, was accepted, and the new listener then fired on every message. It is now refused like any other unknown roll result. A saved listener whose roll results are all unusable is switched off, so it cannot fire on everything; choose its roll results and turn it back on.
 - `!crl config language` and the One-Click option refuse those names too, instead of saving a language CRL does not have.
+- Listener names, options and settings typed in chat no longer match names built into JavaScript. `!crl show constructor` and `!crl test constructor` failed with an error, `!crl disable constructor` and `!crl delete constructor confirm` claimed to work, `--constructor` was accepted and `!crl config constructor x` answered with JavaScript code; all are now refused as unknown. A listener that really has such a name works.
+- A `${field:…}` placeholder with one of those names gives an empty value instead of JavaScript code, and a roll template field with one of those names can be matched and used.
 
 ## [2.1.0] - 2026-11-01
 

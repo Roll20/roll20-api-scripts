@@ -5,7 +5,7 @@
  * Name: Customizable Roll Listener
  * Script: CRL.js
  * Version: 2.2.0
- * Built: 2026-12-10T21:59:20.043Z
+ * Built: 2026-12-10T22:35:00.918Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -559,7 +559,8 @@ const CustomizableRollListenerMod = (() => {
    * @returns {object} Fields keyed by lower-case name.
    */
   function parseTemplateFields(content) {
-    const fields = {};
+    // No prototype, so a field may have any name, such as "constructor".
+    const fields = Object.create(null);
     const text = String(content);
     let from = 0;
     for (let open = text.indexOf('{{'); open >= 0; open = text.indexOf('{{', from)) {
@@ -581,7 +582,7 @@ const CustomizableRollListenerMod = (() => {
       }
       from = close + 2;
     }
-    return fields;
+    return { ...fields };
   }
 
   /**
@@ -833,7 +834,7 @@ const CustomizableRollListenerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
   const SCRIPT_VERSION = '2.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T21:59:20.043Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T22:35:00.918Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -1047,10 +1048,13 @@ const CustomizableRollListenerMod = (() => {
     return String(command).replaceAll(/\$\{(\w+)(?::([^}]*))?\}/g, (match, name, arg) => {
       const key = name.toLowerCase();
       if (key === 'field') {
-        const field = values.fields?.[toText(arg).toLowerCase()];
-        return field === undefined ? '' : clean(expandMarkers(field, values.rolls || []));
+        const fields = values.fields || {};
+        const wanted = toText(arg).toLowerCase();
+        return Object.hasOwn(fields, wanted)
+          ? clean(expandMarkers(fields[wanted], values.rolls || []))
+          : '';
       }
-      if (arg !== undefined || !(key in values) || key === 'fields' || key === 'rolls') {
+      if (arg !== undefined || !Object.hasOwn(values, key) || key === 'fields' || key === 'rolls') {
         return match;
       }
       return clean(values[key]);
@@ -14191,7 +14195,7 @@ const CustomizableRollListenerMod = (() => {
     s.config = { ...DEFAULT_CONFIG, ...(isRecord(s.config) ? s.config : {}) };
     s.config.language = getLocale(s.config.language);
     s.listeners = isRecord(s.listeners) ? s.listeners : {};
-    s.order = Array.isArray(s.order) ? s.order.filter((id) => id in s.listeners) : [];
+    s.order = Array.isArray(s.order) ? s.order.filter((id) => Object.hasOwn(s.listeners, id)) : [];
     for (const id of Object.keys(s.listeners)) {
       s.listeners[id] = normaliseListener(s.listeners[id]);
       if (!s.order.includes(id)) {
@@ -14468,7 +14472,7 @@ const CustomizableRollListenerMod = (() => {
   function getListeners() {
     const s = getState();
     return s.order
-      .filter((id) => id in s.listeners)
+      .filter((id) => Object.hasOwn(s.listeners, id))
       .map((id) => ({ id, listener: s.listeners[id] }));
   }
 
@@ -14479,7 +14483,9 @@ const CustomizableRollListenerMod = (() => {
    * @returns {object|null} Listener rules.
    */
   function getListener(id) {
-    return getState().listeners[id] || null;
+    const { listeners } = getState();
+    // A name typed in chat may be one every object has, such as "constructor".
+    return Object.hasOwn(listeners, id) ? listeners[id] : null;
   }
 
   /**
@@ -15825,9 +15831,9 @@ const CustomizableRollListenerMod = (() => {
       if (!word) {
         continue;
       }
-      const key = OPTION_KEYS[word.toLowerCase()];
-      if (key) {
-        options[key] = text.slice(word.length).trim();
+      const name = word.toLowerCase();
+      if (Object.hasOwn(OPTION_KEYS, name)) {
+        options[OPTION_KEYS[name]] = text.slice(word.length).trim();
       } else {
         unknown.push(word);
       }
@@ -16670,10 +16676,9 @@ const CustomizableRollListenerMod = (() => {
    * @returns {void}
    */
   function changeConfig(playerId, key, value) {
-    const keys = Object.fromEntries(SETTING_KEYS.map((name) => [name.toLowerCase(), name]));
-    const setting = keys[key.toLowerCase()];
+    const setting = SETTING_KEYS.find((name) => name.toLowerCase() === key.toLowerCase());
     if (!setting) {
-      fail(playerId, 'badSetting', { key, keys: Object.values(keys).join(', ') });
+      fail(playerId, 'badSetting', { key, keys: SETTING_KEYS.join(', ') });
       return;
     }
     if (!value && setting === 'language') {
