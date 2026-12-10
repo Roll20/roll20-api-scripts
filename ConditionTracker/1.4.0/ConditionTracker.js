@@ -5,7 +5,7 @@
  * Name: Condition Tracker
  * Script: ConditionTracker.js
  * Version: 1.4.0
- * Built: 2026-12-10T23:02:17.040Z
+ * Built: 2026-12-10T23:36:49.448Z
  */
 const ConditionTrackerMod = (() => {
   'use strict';
@@ -256,7 +256,7 @@ const ConditionTrackerMod = (() => {
 
   const SCRIPT_NAME = 'Condition Tracker';
   const SCRIPT_VERSION = '1.4.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T23:02:17.040Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T23:36:49.448Z';
 
   // House colours shared by MidNiteShadow7's Mods (see GMEyesOnly): the same
   // dark slate card, header, border and text everywhere; only the accent and
@@ -30362,6 +30362,33 @@ const ConditionTrackerMod = (() => {
   }
 
   /**
+   * Returns true when every player can see a character's name: it is in all
+   * players' journals, or they all control it. A character that only some
+   * players have does not count, because announcements go to all of them.
+   *
+   * @param {Character} character The Roll20 character.
+   * @returns {boolean} True when the name can be shown to players.
+   */
+  function isNameKnownToPlayers(character) {
+    return ['inplayerjournals', 'controlledby'].some((key) =>
+      toText(character.get(key)).split(',').includes('all')
+    );
+  }
+
+  /**
+   * Returns the name of a token for text that players see: its own name, or
+   * its character's when it has none and all players can see that one.
+   *
+   * @param {Graphic} token The Roll20 token object.
+   * @returns {string} The name or a fallback label.
+   */
+  function getPublicTokenName(token) {
+    const character = getObj('character', toText(token?.get('represents')));
+    const known = character && !toText(token.get('name')) && isNameKnownToPlayers(character);
+    return (known && toText(character.get('name'))) || getTokenName(token);
+  }
+
+  /**
    * Safely parses JSON and returns a fallback on failure.
    *
    * @param {string} text JSON text.
@@ -32988,32 +33015,55 @@ const ConditionTrackerMod = (() => {
   /**
    * Splits command text into shell-like tokens.
    *
+   * A quotation mark holds words together only when it starts a word and has a
+   * partner that ends one. Any other is part of the text, such as the
+   * apostrophe of "Bane's Hex" typed in answer to a wizard prompt.
+   *
    * @param {string} text Command text without namespace.
    * @returns {string[]} Token list.
    */
   function tokenize(text) {
     const tokens = [];
     let current = '';
-    let quote = '';
+    let quoteEnd = -1;
 
     for (let index = 0; index < text.length; index += 1) {
       const character = text.charAt(index);
-      if (isQuote(character)) {
-        quote = updateQuote(quote, character);
-        continue;
-      }
+      const quoted = quoteEnd >= 0;
+      const opens = !quoted && current === '' && isQuote(character);
+      const closingIndex = opens ? findClosingQuote(text, index) : -1;
 
-      if (!quote && /\s/.test(character)) {
+      if (closingIndex >= 0) {
+        quoteEnd = closingIndex;
+      } else if (index === quoteEnd) {
+        quoteEnd = -1;
+      } else if (!quoted && /\s/.test(character)) {
         pushToken(tokens, current);
         current = '';
-        continue;
+      } else {
+        current += character;
       }
-
-      current += character;
     }
 
     pushToken(tokens, current);
     return tokens;
+  }
+
+  /**
+   * Finds the partner of an opening quotation mark. A double one is closed by
+   * the next that ends a word. Single ones must go around the whole value of a
+   * flag, since they are otherwise apostrophes ("'Tis the devils' work").
+   *
+   * @param {string} text Command text.
+   * @param {number} start Index of the opening mark.
+   * @returns {number} Index of the closing mark, or -1 when there is none.
+   */
+  function findClosingQuote(text, start) {
+    const rest = text.slice(start + 1);
+    const closing = text.charAt(start) === '"' ? /"(?=\s|$)/ : /'(?=\s*$)/;
+    const value = text.charAt(start) === '"' ? rest : rest.split(/\s--/)[0];
+    const found = value.search(closing);
+    return found < 0 ? -1 : start + 1 + found;
   }
 
   /**
@@ -33056,25 +33106,6 @@ const ConditionTrackerMod = (() => {
    */
   function isQuote(character) {
     return character === '"' || character === "'";
-  }
-
-  /**
-   * Updates the active quote state.
-   *
-   * @param {string} activeQuote Current quote character.
-   * @param {string} character Current character.
-   * @returns {string} Next quote state.
-   */
-  function updateQuote(activeQuote, character) {
-    if (!activeQuote) {
-      return character;
-    }
-
-    if (activeQuote === character) {
-      return '';
-    }
-
-    return activeQuote;
   }
 
   /**
@@ -35229,20 +35260,21 @@ const ConditionTrackerMod = (() => {
       return;
     }
 
-    const conditionRaw = toText(args.condition);
+    const condition = getCanonicalCondition(args.condition);
+    if (toText(args.condition) && !condition) {
+      whisperWarning(playerId, t('ui.msg.invalidCondition', locale));
+      return;
+    }
 
     // All fields supplied — persist the effect
-    if (
-      conditionRaw &&
-      (toText(args.visibility) || toText(args.other) || toText(args['gm-label']))
-    ) {
-      executeSavedAdd(playerId, args, tokenId);
+    if (condition && (toText(args.visibility) || toText(args.other) || toText(args['gm-label']))) {
+      executeSavedAdd(playerId, { ...args, condition }, tokenId);
       return;
     }
 
     // Condition known but labels/visibility not yet collected
-    if (conditionRaw) {
-      showSavedAddDetailsStep(playerId, tokenId, conditionRaw, locale);
+    if (condition) {
+      showSavedAddDetailsStep(playerId, tokenId, condition, locale);
       return;
     }
 
@@ -35637,9 +35669,9 @@ const ConditionTrackerMod = (() => {
     if (!targetToken) return null;
 
     const config = getConfig();
-    const targetName = getTokenName(targetToken);
+    const targetName = getPublicTokenName(targetToken);
     const sourceToken = effect.sourceTokenId ? getGraphicToken(effect.sourceTokenId) : null;
-    const sourceName = sourceToken ? getTokenName(sourceToken) : targetName;
+    const sourceName = sourceToken ? getPublicTokenName(sourceToken) : targetName;
 
     const displayText =
       visibility === SAVED_VISIBILITY_MASKED && effect.publicLabel
@@ -37648,7 +37680,8 @@ const ConditionTrackerMod = (() => {
 
     const config = getConfig();
     const locale = config.language;
-    const extraLocale = getLocale(toText(args.lang));
+    // Empty unless --lang names a language the Mod has
+    const extraLocale = normalizeLocale(toText(args.lang));
     const durationResult = parseDuration(args.duration, {
       sourceTokenId: validation.sourceToken.id,
       targetTokenId: validation.targetToken.id,
@@ -37737,7 +37770,7 @@ const ConditionTrackerMod = (() => {
       const { condition, markerNotice, locale, extraLocale } = prepared[i];
       const { appended } = insertResults[i];
       announceHtml(buildApplyMessage(condition, locale));
-      if (extraLocale !== locale) {
+      if (extraLocale && extraLocale !== locale) {
         announceHtml(buildApplyMessage(condition, extraLocale));
       }
       whisperApplySummary(playerId, condition, appended, markerNotice, locale, null);
@@ -37774,7 +37807,7 @@ const ConditionTrackerMod = (() => {
     const macroMode = toText(args['macro-mode']).toLowerCase();
     const mode = macroMode === 'selected' || macroMode === 'all' ? macroMode : null;
     announceHtml(buildApplyMessage(condition, locale));
-    if (extraLocale !== locale) {
+    if (extraLocale && extraLocale !== locale) {
       announceHtml(buildApplyMessage(condition, extraLocale));
     }
     whisperApplySummary(playerId, condition, insertResult.appended, markerNotice, locale, mode);
@@ -37790,11 +37823,11 @@ const ConditionTrackerMod = (() => {
    * @returns {object} Active condition record.
    */
   function buildConditionRecord(validation, config, duration, locale) {
-    const sourceName = getTokenName(validation.sourceToken);
+    const sourceName = getPublicTokenName(validation.sourceToken);
     const subjectName = validation.subjectToken
-      ? getTokenName(validation.subjectToken)
+      ? getPublicTokenName(validation.subjectToken)
       : validation.subjectName || '';
-    const targetName = getTokenName(validation.targetToken);
+    const targetName = getPublicTokenName(validation.targetToken);
     const marker = toText(config.markers[validation.condition]) || '';
     const anyAttacker = Boolean(validation.anyAttacker);
     const once = Boolean(validation.once);
