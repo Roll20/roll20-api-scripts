@@ -16,15 +16,9 @@ const dir = path.join(
 const load = async (code) =>
   (await import(pathToFileURL(path.join(dir, `${code}.js`)).href)).default;
 const tokens = (s) =>
-  [...String(s).matchAll(/\{\w+\}|--[a-z-]+|!actiondeck|!dead|!dt\b|!aura/g)].map((m) => m[0]).sort();
-
-const en = await load('en-US');
-const codes = process.argv.slice(2).length
-  ? process.argv.slice(2)
-  : fs
-      .readdirSync(dir)
-      .map((f) => f.replace(/\.js$/, ''))
-      .filter((c) => c !== 'en-US');
+  [...String(s).matchAll(/\{\w+\}|--[a-z-]+|!actiondeck|!dead|!dt\b|!aura/g)]
+    .map((m) => m[0])
+    .sort();
 
 // Text that is shown inside a Roll20 prompt.
 const PROMPT_KEY = /^(prompts\.|macro\.(prompt|kind)|settings\.[^.]+\.(label$|auto$|options\.))/;
@@ -70,24 +64,50 @@ const walk = (a, b, where, problems) => {
   }
 };
 
-let failed = 0;
-for (const code of codes) {
+/**
+ * Lists what is wrong with a locale.
+ *
+ * @param {object} english English texts.
+ * @param {object} translated Translated texts.
+ * @returns {string[]} Problems, empty when the locale is complete.
+ */
+export function localeProblems(english, translated) {
   const problems = [];
-  let loc;
-  try {
-    loc = await load(code);
-  } catch (err) {
-    problems.push(`does not load: ${err.message}`);
-  }
-  if (loc) {
-    walk(en, loc, '', problems);
-  }
-  if (problems.length) {
-    failed++;
-    console.log(`${code}: ${problems.length} problems`);
-    problems.slice(0, 40).forEach((p) => console.log(`  ${p}`));
-  } else {
-    console.log(`${code}: ok`);
-  }
+  walk(english, translated, '', problems);
+  return problems;
 }
-process.exit(failed ? 1 : 0);
+
+/**
+ * Checks locales and prints the result of each.
+ *
+ * @param {string[]} codes Locale codes; every locale when empty.
+ * @returns {Promise<number>} How many have problems.
+ */
+async function checkLocales(codes) {
+  const en = await load('en-US');
+  const all = fs
+    .readdirSync(dir)
+    .map((f) => f.replace(/\.js$/, ''))
+    .filter((c) => c !== 'en-US');
+  let failed = 0;
+  for (const code of codes.length ? codes : all) {
+    let problems;
+    try {
+      problems = localeProblems(en, await load(code));
+    } catch (err) {
+      problems = [`does not load: ${err.message}`];
+    }
+    if (problems.length) {
+      failed++;
+      console.log(`${code}: ${problems.length} problems`);
+      problems.slice(0, 40).forEach((p) => console.log(`  ${p}`));
+    } else {
+      console.log(`${code}: ok`);
+    }
+  }
+  return failed;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  process.exit((await checkLocales(process.argv.slice(2))) ? 1 : 0);
+}
