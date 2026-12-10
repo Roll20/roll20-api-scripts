@@ -252,6 +252,11 @@ export function createSandbox({
       fire('chat:message', { type, content, playerid, who: 'Player' });
       api.flush();
     },
+    /** Raises any Roll20 event. */
+    emit(event, ...args) {
+      fire(event, ...args);
+      api.flush();
+    },
     /** A person changes an object in the Roll20 UI (raises the change event). */
     change(obj, updates) {
       const prev = { ...obj.attrs };
