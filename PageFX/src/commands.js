@@ -1030,7 +1030,8 @@ function routeCommand(msg, sub, words) {
     lang: getLang(),
     ...parseArgs(words),
   };
-  if (sub in switches) {
+  // Only PageFX's own words: every object also has "constructor" and others.
+  if (Object.hasOwn(switches, sub)) {
     const { field, value, done, globalPause } = switches[sub];
     switchEffects(ctx, {
       each: (e) => {
