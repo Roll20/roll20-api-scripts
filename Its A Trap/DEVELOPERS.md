@@ -20,6 +20,7 @@
 npm install
 npm run build -- --no-bump   # build without changing the version
 npm test
+npm run coverage             # test coverage of src/, written to coverage/lcov.info for SonarQube
 npm run format
 ```
 

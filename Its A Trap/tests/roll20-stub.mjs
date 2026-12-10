@@ -8,14 +8,17 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const MOD_DIR = path.join(__dirname, '..');
 const REPO = path.join(MOD_DIR, '..');
-const BUNDLE = fs.readFileSync(path.join(MOD_DIR, 'ItsATrap.js'), 'utf8');
+// npm run coverage tests a bundle with a source map instead; the file URL lets V8 report it.
+const BUNDLE_FILE = process.env.IAT_TEST_BUNDLE || path.join(MOD_DIR, 'ItsATrap.js');
+const BUNDLE = fs.readFileSync(BUNDLE_FILE, 'utf8');
+const BUNDLE_NAME = process.env.IAT_TEST_BUNDLE ? pathToFileURL(BUNDLE_FILE).href : 'ItsATrap.js';
 const UNDERSCORE = fs.readFileSync(require.resolve('underscore/underscore-umd.js'), 'utf8');
 // Character Sheet Utils, which the 3.x themes use, is loaded on request.
 const SHEET_UTILS = {
@@ -292,7 +295,7 @@ export function createSandbox({
       }
     );
   }
-  vm.runInContext(BUNDLE, sandbox, { filename: 'ItsATrap.js' });
+  vm.runInContext(BUNDLE, sandbox, { filename: BUNDLE_NAME });
   for (const script of scripts) {
     vm.runInContext(fs.readFileSync(path.join(REPO, script), 'utf8'), sandbox, {
       filename: script,
