@@ -3,11 +3,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BUNDLE = fs.readFileSync(path.join(__dirname, '..', 'ADAM.js'), 'utf8');
+// npm run coverage tests its own source-mapped bundle; the script's name lets
+// V8 report the coverage of it.
+const BUNDLE_FILE = process.env.ADAM_TEST_BUNDLE || path.join(__dirname, '..', 'ADAM.js');
+const BUNDLE = fs.readFileSync(BUNDLE_FILE, 'utf8');
 
 /**
  * Decodes the HTML entities the Mod's escaping produces.
@@ -186,6 +189,6 @@ export function createSandbox({ state = {}, globalconfig, random = 0.5 } = {}) {
   api.add('player', { _id: 'p2', displayname: 'Player Two' });
 
   vm.createContext(sandbox);
-  vm.runInContext(BUNDLE, sandbox);
+  vm.runInContext(BUNDLE, sandbox, { filename: pathToFileURL(BUNDLE_FILE).href });
   return api;
 }

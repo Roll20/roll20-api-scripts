@@ -50,6 +50,7 @@ npm run build -- 1.1.0    # set explicit version + build
 npm run build -- --no-bump # build without changing the version
 npm run watch              # rebuild on file save (no version bump)
 npm test                   # run the unit tests against the built ADAM.js
+npm run coverage           # run the tests and write line coverage to coverage/lcov.info for SonarQube
 npm run format             # format the sources with Prettier
 ```
 
