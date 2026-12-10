@@ -1,0 +1,191 @@
+{
+  "name": "Ettin",
+  "cr": "6",
+  "mr": null,
+  "xp": 2400,
+  "flavour": "This lumbering, filthy, two-headed giant wears tattered remnants of leather armor and clutches a large flail in each fist.",
+  "source": "Pathfinder RPG Bestiary pg. 130",
+  "classes": "",
+  "alignment": "CE",
+  "size": "Large",
+  "type": "humanoid (giant)",
+  "init": 3,
+  "senses": [
+    {
+      "name": "low-light vision",
+      "riders": ""
+    }
+  ],
+  "perception": 12,
+  "aura": [],
+  "ac": {
+    "ac": 18,
+    "touch": 8,
+    "flatFooted": 18,
+    "details": "+2 armor, -1 Dex, +8 natural, -1 size"
+  },
+  "hp": {
+    "hp": 65,
+    "dice": "10d8+20",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 9,
+      "riders": ""
+    },
+    "ref": {
+      "value": 2,
+      "riders": ""
+    },
+    "will": {
+      "value": 5,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [],
+    "dr": "",
+    "sr": "",
+    "immune": [],
+    "resist": [],
+    "weaknesses": [],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "40 ft.",
+      "riders": ""
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "flails",
+        "count": 2,
+        "bonuses": [12, 7],
+        "touch": false,
+        "damage": {
+          "dice": "2d6+6",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "2 flails +12/+7 (2d6+6)"
+      }
+    ]
+  ],
+  "ranged": [
+    [
+      {
+        "name": "javelins",
+        "count": 2,
+        "bonuses": [5],
+        "touch": false,
+        "damage": {
+          "dice": "1d8+6",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "2 javelins +5 (1d8+6)"
+      }
+    ]
+  ],
+  "space": "10 ft.",
+  "reach": "10 ft.",
+  "specialAttacks": [
+    {
+      "name": "superior two-weapon fighting",
+      "riders": ""
+    }
+  ],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 23,
+    "dex": 8,
+    "con": 15,
+    "int": 6,
+    "wis": 10,
+    "cha": 11
+  },
+  "bab": 7,
+  "cmb": {
+    "value": 14,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 23,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "Cleave",
+      "riders": ""
+    },
+    {
+      "name": "Improved Initiative",
+      "riders": ""
+    },
+    {
+      "name": "Improved Overrun",
+      "riders": ""
+    },
+    {
+      "name": "Iron Will",
+      "riders": ""
+    },
+    {
+      "name": "Power Attack",
+      "riders": ""
+    }
+  ],
+  "skills": [
+    {
+      "name": "Handle Animal",
+      "bonus": 8,
+      "riders": ""
+    },
+    {
+      "name": "Perception",
+      "bonus": 12,
+      "riders": ""
+    }
+  ],
+  "racialModifiers": "+4 on Perception",
+  "languages": "pidgin of Giant, Goblin, and Orc",
+  "sq": [],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [
+    {
+      "name": "Superior Two-Weapon Fighting",
+      "kind": "Ex",
+      "text": "An ettin fights with a flail or javelin in each hand. Because each of its two heads controls an arm, the ettin does not take a penalty on attack or damage rolls for attacking with two weapons."
+    }
+  ],
+  "ecology": {
+    "environment": "cold hills",
+    "organization": "solitary, pair, gang (3-6), troupe (1-2 plus 1-2 brown bears), band (3-6 plus 1-2 brown bears), or colony (3-6 plus 1-2 brown bears and 7-12 orcs or 9-16 goblins)",
+    "treasure": "standard (leather armor, 2 flails, 4 javelins, other treasure)"
+  },
+  "warnings": []
+}

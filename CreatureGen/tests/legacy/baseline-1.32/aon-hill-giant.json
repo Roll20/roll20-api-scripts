@@ -1,0 +1,142 @@
+{
+  "character": {
+    "name": "giant, hill giant"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" -1", " -1"],
+    "CGen_Str": [" 25", " 25"],
+    "CGen_Dex": [" 8", " 8"],
+    "CGen_Con": [" 19", " 19"],
+    "CGen_Int": [" 6", " 6"],
+    "CGen_Wis": [" 10", " 10"],
+    "CGen_Cha": [" 7", " 7"],
+    "CGen_Base Atk": [" +7", " +7"],
+    "CGen_CMB": [" +15", " +15"],
+    "CGen_CMD": [" 24", " 24"],
+    "CGen_AC": ["21", "21"],
+    "CGen_touch": ["8", "8"],
+    "CGen_flat-footed": ["21", "21"],
+    "CGen_hp": ["85", "85"],
+    "CGen_Fort": [" +11", " +11"],
+    "CGen_Ref": [" +2", " +2"],
+    "CGen_Will": [" +3", " +3"],
+    "CGen_Size": ["Large", "Large"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM giant, hill giant: Init: [[ 1d20-1 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM giant, hill giant: Fort: [[ 1d20+11]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM giant, hill giant: Ref: [[ 1d20+2]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM giant, hill giant: Will: [[ 1d20+3]]"
+    },
+    {
+      "name": "SP-rock-throwing",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=rock throwing\"><span>rock throwing</span></a> (120 ft.)</div>"
+    },
+    {
+      "name": "Specials",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >giant, hill giant</span></div><div><span >Special Attacks</span></div></div><div><span ><a href=\"!&#37;{giant, hill giant|SP-rock-throwing}\">rock throwing</a></span></div></div><div></div>"
+    },
+    {
+      "name": "ATK[A]_greatclub(1)",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with greatclub!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+14]]</td></tr><tr><td>Damage:</td><td>[[2d8+10]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK[A]_greatclub(2)",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with greatclub!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+9]]</td></tr><tr><td>Damage:</td><td>[[2d8+10]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK[B]_2 slams",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with 2 slams!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+13]]</td></tr><tr><td>Damage:</td><td>[[1d8+7]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >giant, hill giant</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{giant, hill giant|ATK[A]_greatclub(1)}\">ATK[A]_greatclub(1)</a></span></div><div><span ><a href=\"!&#37;{giant, hill giant|ATK[A]_greatclub(2)}\">ATK[A]_greatclub(2)</a></span></div><div><span ><a href=\"!&#37;{giant, hill giant|ATK[B]_2 slams}\">ATK[B]_2 slams</a></span></div></div><div></div>"
+    },
+    {
+      "name": "RNG_rock",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with rock!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+6]]</td></tr><tr><td>Damage:</td><td>[[1d8+10]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "RNG",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >giant, hill giant</span></div><div><span >Ranged</span></div></div><div><span ><a href=\"!&#37;{giant, hill giant|RNG_rock}\">RNG_rock</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM giant, hill giant: CMB: [[ 1d20+15]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >giant, hill giant</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{giant, hill giant|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{giant, hill giant|RNG}\">Ranged</a></span></div><div><span ><a href=\"!&#37;{giant, hill giant|Specials}\">Specials</a></span></div><div><span ><a href=\"!&#37;{giant, hill giant|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "SK-Climb",
+      "tokenAction": false,
+      "text": "!\n/w GM giant, hill giant SK-Climb [[1d20+10]]"
+    },
+    {
+      "name": "SK-Intimidate",
+      "tokenAction": false,
+      "text": "!\n/w GM giant, hill giant SK-Intimidate [[1d20+12]]"
+    },
+    {
+      "name": "SK-Perception",
+      "tokenAction": false,
+      "text": "!\n/w GM giant, hill giant SK-Perception [[1d20+6]]"
+    },
+    {
+      "name": "Skills",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >giant, hill giant</span></div><div><span >Skills</span></div></div><div><span ><a href=\"!&#37;{giant, hill giant|SK-Climb}\">Climb</a></span></div><div><span ><a href=\"!&#37;{giant, hill giant|SK-Intimidate}\">Intimidate</a></span></div><div><span ><a href=\"!&#37;{giant, hill giant|SK-Perception}\">Perception</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >giant, hill giant</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Cleave\"><span>Cleave</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Intimidating Prowess\"><span>Intimidating Prowess</span></a></span></div><div><span title=\"(greatclub)\"><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Martial Weapon Proficiency\"><span>Martial Weapon Proficiency</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Power Attack\"><span>Power Attack</span></a></span></div><div><span title=\"(greatclub)\"><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Weapon Focus\"><span>Weapon Focus</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >giant, hill giant</span></div><div><span >Defenses</span></div></div><div><span >CMD:</span> <span>24</span></div><div><span>Speed:</span></div><div><span title=\"(30 ft. in armor)\">40 ft.</span></div><div><span>Senses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=low-light vision\"><span>low-light vision</span></a></span></div><div><span>Defensive Abilities:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=rock catching\"><span>rock catching</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >giant, hill giant</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{giant, hill giant|Skills}\">Skills</a></span></div><div><span ><a href=\"!&#37;{giant, hill giant|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{giant, hill giant|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "giant, hill giant",
+    "bar1": ["85", "85"],
+    "bar3": "21",
+    "size": [140, 140]
+  },
+  "feedback": ["/w GM giant, hill giant has been generated successfully!"],
+  "errors": []
+}

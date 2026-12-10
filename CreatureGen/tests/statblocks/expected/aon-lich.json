@@ -1,0 +1,442 @@
+{
+  "name": "Lich",
+  "cr": "12",
+  "mr": null,
+  "xp": 19200,
+  "flavour": "Once fine robes hang in tatters from this withered corpse's frame. A pale blue light shines from where its eyes should be.",
+  "source": "Pathfinder RPG Bestiary pg. 188",
+  "classes": "Human lich necromancer 11",
+  "alignment": "NE",
+  "size": "Medium",
+  "type": "undead (augmented humanoid)",
+  "init": 2,
+  "senses": [
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    },
+    {
+      "name": "life sight",
+      "riders": ""
+    }
+  ],
+  "perception": 24,
+  "aura": [
+    {
+      "name": "fear",
+      "riders": "(60-ft. radius, DC 18)"
+    }
+  ],
+  "ac": {
+    "ac": 23,
+    "touch": 14,
+    "flatFooted": 21,
+    "details": "+4 armor, +2 deflection, +2 Dex, +5 natural"
+  },
+  "hp": {
+    "hp": 111,
+    "dice": "11d6+55",
+    "extra": "plus 15 false life"
+  },
+  "saves": {
+    "fort": {
+      "value": 6,
+      "riders": ""
+    },
+    "ref": {
+      "value": 7,
+      "riders": ""
+    },
+    "will": {
+      "value": 11,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [
+      {
+        "name": "channel resistance +4",
+        "riders": ""
+      }
+    ],
+    "dr": "15/bludgeoning and magic",
+    "sr": "",
+    "immune": [
+      {
+        "name": "cold",
+        "riders": ""
+      },
+      {
+        "name": "electricity",
+        "riders": ""
+      },
+      {
+        "name": "undead traits",
+        "riders": ""
+      }
+    ],
+    "resist": [],
+    "weaknesses": [],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "30 ft.",
+      "riders": ""
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "touch",
+        "count": 1,
+        "bonuses": [5],
+        "touch": false,
+        "damage": {
+          "dice": "1d8+5",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": ["paralyzing touch"]
+        },
+        "text": "touch +5 (1d8+5 plus paralyzing touch)"
+      }
+    ]
+  ],
+  "ranged": [],
+  "space": "",
+  "reach": "",
+  "specialAttacks": [
+    {
+      "name": "grave touch",
+      "riders": "(9/day)"
+    },
+    {
+      "name": "paralyzing touch",
+      "riders": "(DC 18)"
+    },
+    {
+      "name": "power over undead",
+      "riders": "(9/day, DC 18)"
+    }
+  ],
+  "spellBlocks": [
+    {
+      "kind": "spells",
+      "caster": "",
+      "label": "Spells Prepared",
+      "cl": 11,
+      "concentration": null,
+      "notes": "",
+      "levels": [
+        {
+          "level": "6th",
+          "spells": [
+            {
+              "name": "circle of death",
+              "riders": "(DC 22)",
+              "count": 1
+            },
+            {
+              "name": "globe of invulnerability",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "maximized fireball",
+              "riders": "(DC 19)",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "level": "5th",
+          "spells": [
+            {
+              "name": "cloudkill",
+              "riders": "(DC 21)",
+              "count": 1
+            },
+            {
+              "name": "cone of cold",
+              "riders": "(DC 21)",
+              "count": 1
+            },
+            {
+              "name": "quickened magic missile",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "waves of fatigue",
+              "riders": "",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "level": "4th",
+          "spells": [
+            {
+              "name": "dimension door",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "enervation",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "fire shield",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "wall of ice",
+              "riders": "(2)",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "level": "3rd",
+          "spells": [
+            {
+              "name": "dispel magic",
+              "riders": "(2)",
+              "count": 2
+            },
+            {
+              "name": "fireball",
+              "riders": "(DC 19)",
+              "count": 1
+            },
+            {
+              "name": "suggestion",
+              "riders": "(DC 19)",
+              "count": 1
+            },
+            {
+              "name": "vampiric touch",
+              "riders": "(2)",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "level": "2nd",
+          "spells": [
+            {
+              "name": "darkness",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "extended mage armor",
+              "riders": "(already cast)",
+              "count": 1
+            },
+            {
+              "name": "false life",
+              "riders": "(already cast)",
+              "count": 1
+            },
+            {
+              "name": "scorching ray",
+              "riders": "(2)",
+              "count": 2
+            },
+            {
+              "name": "see invisibility",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "spectral hand",
+              "riders": "",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "level": "1st",
+          "spells": [
+            {
+              "name": "magic missile",
+              "riders": "(3)",
+              "count": 3
+            },
+            {
+              "name": "ray of enfeeblement",
+              "riders": "(2)",
+              "count": 2
+            },
+            {
+              "name": "shield",
+              "riders": "(2)",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "level": "0",
+          "spells": [
+            {
+              "name": "bleed",
+              "riders": "(DC 16)",
+              "count": 1
+            },
+            {
+              "name": "detect magic",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "ray of frost",
+              "riders": "",
+              "count": 1
+            },
+            {
+              "name": "read magic",
+              "riders": "",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "extra": ["Opposition Schools illusion, transmutation"]
+    }
+  ],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 10,
+    "dex": 14,
+    "con": null,
+    "int": 22,
+    "wis": 14,
+    "cha": 16
+  },
+  "bab": 5,
+  "cmb": {
+    "value": 5,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 25,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "Craft Wondrous Item",
+      "riders": ""
+    },
+    {
+      "name": "Defensive Combat Training",
+      "riders": ""
+    },
+    {
+      "name": "Extend Spell",
+      "riders": ""
+    },
+    {
+      "name": "Improved Lightning Reflexes",
+      "riders": ""
+    },
+    {
+      "name": "Iron Will",
+      "riders": ""
+    },
+    {
+      "name": "Lightning Reflexes",
+      "riders": ""
+    },
+    {
+      "name": "Maximize Spell",
+      "riders": ""
+    },
+    {
+      "name": "Quicken Spell",
+      "riders": ""
+    },
+    {
+      "name": "Scribe Scroll",
+      "riders": ""
+    },
+    {
+      "name": "Toughness",
+      "riders": ""
+    }
+  ],
+  "skills": [
+    {
+      "name": "Craft (alchemy)",
+      "bonus": 20,
+      "riders": ""
+    },
+    {
+      "name": "Intimidate",
+      "bonus": 17,
+      "riders": ""
+    },
+    {
+      "name": "Knowledge (arcana)",
+      "bonus": 20,
+      "riders": ""
+    },
+    {
+      "name": "Knowledge (planes)",
+      "bonus": 20,
+      "riders": ""
+    },
+    {
+      "name": "Linguistics",
+      "bonus": 20,
+      "riders": ""
+    },
+    {
+      "name": "Perception",
+      "bonus": 24,
+      "riders": ""
+    },
+    {
+      "name": "Sense Motive",
+      "bonus": 24,
+      "riders": ""
+    },
+    {
+      "name": "Spellcraft",
+      "bonus": 20,
+      "riders": ""
+    },
+    {
+      "name": "Stealth",
+      "bonus": 24,
+      "riders": ""
+    }
+  ],
+  "racialModifiers": "+8 Perception, +8 Sense Motive, +8 Stealth",
+  "languages": "Abyssal, Aklo, Aquan, Celestial, Common, Draconic, Dwarven, Elven, Giant, Gnome, Goblin, Ignan, Infernal, Orc, Undercommon",
+  "sq": [],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [],
+  "ecology": {
+    "environment": "any",
+    "organization": "solitary",
+    "treasure": "NPC gear (boots of levitation, headband of vast intelligence +2 [Perception], ring of protection +2, potion of invisibility, scroll of dominate person, scroll of teleport)"
+  },
+  "warnings": []
+}

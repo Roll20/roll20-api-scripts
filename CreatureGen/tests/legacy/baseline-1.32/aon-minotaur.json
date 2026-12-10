@@ -1,0 +1,137 @@
+{
+  "character": {
+    "name": "minotaur"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" +0", " +0"],
+    "CGen_Str": [" 19", " 19"],
+    "CGen_Dex": [" 10", " 10"],
+    "CGen_Con": [" 15", " 15"],
+    "CGen_Int": [" 7", " 7"],
+    "CGen_Wis": [" 10", " 10"],
+    "CGen_Cha": [" 8", " 8"],
+    "CGen_Base Atk": [" +6", " +6"],
+    "CGen_CMB": [" +11", " +11"],
+    "CGen_CMD": [" 21", " 21"],
+    "CGen_AC": ["14", "14"],
+    "CGen_touch": ["9", "9"],
+    "CGen_flat-footed": ["14", "14"],
+    "CGen_hp": ["45", "45"],
+    "CGen_Fort": [" +6", " +6"],
+    "CGen_Ref": [" +5", " +5"],
+    "CGen_Will": [" +5", " +5"],
+    "CGen_Size": ["Large", "Large"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM minotaur: Init: [[ 1d20+0 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM minotaur: Fort: [[ 1d20+6]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM minotaur: Ref: [[ 1d20+5]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM minotaur: Will: [[ 1d20+5]]"
+    },
+    {
+      "name": "SP-powerful-charge",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=powerful charge\"><span>powerful charge</span></a> (gore +11, [[2d6+6]])</div>"
+    },
+    {
+      "name": "Specials",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >minotaur</span></div><div><span >Special Attacks</span></div></div><div><span ><a href=\"!&#37;{minotaur|SP-powerful-charge}\">powerful charge</a></span></div></div><div></div>"
+    },
+    {
+      "name": "ATK_greataxe(1)",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with greataxe!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+9]] (×3)</td></tr><tr><td>Damage:</td><td>[[3d6+6]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK_greataxe(2)",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with greataxe!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+4]] (×3)</td></tr><tr><td>Damage:</td><td>[[3d6+6]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK_gore",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with gore!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+4]]</td></tr><tr><td>Damage:</td><td>[[1d6+2]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >minotaur</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{minotaur|ATK_greataxe(1)}\">ATK_greataxe(1)</a></span></div><div><span ><a href=\"!&#37;{minotaur|ATK_greataxe(2)}\">ATK_greataxe(2)</a></span></div><div><span ><a href=\"!&#37;{minotaur|ATK_gore}\">ATK_gore</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM minotaur: CMB: [[ 1d20+11]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >minotaur</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{minotaur|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{minotaur|Specials}\">Specials</a></span></div><div><span ><a href=\"!&#37;{minotaur|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "SK-Intimidate",
+      "tokenAction": false,
+      "text": "!\n/w GM minotaur SK-Intimidate [[1d20+5]]"
+    },
+    {
+      "name": "SK-Perception",
+      "tokenAction": false,
+      "text": "!\n/w GM minotaur SK-Perception [[1d20+10]]"
+    },
+    {
+      "name": "SK-Stealth",
+      "tokenAction": false,
+      "text": "!\n/w GM minotaur SK-Stealth [[1d20+2]]"
+    },
+    {
+      "name": "SK-Survival",
+      "tokenAction": false,
+      "text": "!\n/w GM minotaur SK-Survival [[1d20+10]]"
+    },
+    {
+      "name": "Skills",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >minotaur</span></div><div><span >Skills</span></div></div><div><span ><a href=\"!&#37;{minotaur|SK-Intimidate}\">Intimidate</a></span></div><div><span ><a href=\"!&#37;{minotaur|SK-Perception}\">Perception</a></span></div><div><span ><a href=\"!&#37;{minotaur|SK-Stealth}\">Stealth</a></span></div><div><span ><a href=\"!&#37;{minotaur|SK-Survival}\">Survival</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >minotaur</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Great Fortitude\"><span>Great Fortitude</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Improved Bull Rush\"><span>Improved Bull Rush</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Power Attack\"><span>Power Attack</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >minotaur</span></div><div><span >Defenses</span></div></div><div><span >CMD:</span> <span>21</span></div><div><span>Speed:</span></div><div><span >30 ft.</span></div><div><span>Senses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=darkvision 60 ft.\"><span>darkvision 60 ft.</span></a></span></div><div><span>Defensive Abilities:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=natural cunning\"><span>natural cunning</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >minotaur</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{minotaur|Skills}\">Skills</a></span></div><div><span ><a href=\"!&#37;{minotaur|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{minotaur|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "minotaur",
+    "bar1": ["45", "45"],
+    "bar3": "14",
+    "size": [140, 140]
+  },
+  "feedback": ["/w GM minotaur has been generated successfully!"],
+  "errors": []
+}

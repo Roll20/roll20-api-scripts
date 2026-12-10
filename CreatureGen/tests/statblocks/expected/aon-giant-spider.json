@@ -1,0 +1,168 @@
+{
+  "name": "Giant Spider",
+  "cr": "1",
+  "mr": null,
+  "xp": 400,
+  "flavour": "A spider the size of a man crawls silently from the depths of its funnel-shaped web.",
+  "source": "Pathfinder RPG Bestiary pg. 258",
+  "classes": "",
+  "alignment": "N",
+  "size": "Medium",
+  "type": "vermin",
+  "init": 3,
+  "senses": [
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    },
+    {
+      "name": "tremorsense 60 ft.",
+      "riders": ""
+    }
+  ],
+  "perception": 4,
+  "aura": [],
+  "ac": {
+    "ac": 14,
+    "touch": 13,
+    "flatFooted": 11,
+    "details": "+3 Dex, +1 natural"
+  },
+  "hp": {
+    "hp": 16,
+    "dice": "3d8+3",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 4,
+      "riders": ""
+    },
+    "ref": {
+      "value": 4,
+      "riders": ""
+    },
+    "will": {
+      "value": 1,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [],
+    "dr": "",
+    "sr": "",
+    "immune": [
+      {
+        "name": "mind-affecting effects",
+        "riders": ""
+      }
+    ],
+    "resist": [],
+    "weaknesses": [],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "30 ft.",
+      "riders": ""
+    },
+    {
+      "name": "climb 30 ft.",
+      "riders": ""
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "bite",
+        "count": 1,
+        "bonuses": [2],
+        "touch": false,
+        "damage": {
+          "dice": "1d6",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": ["poison"]
+        },
+        "text": "bite +2 (1d6 plus poison)"
+      }
+    ]
+  ],
+  "ranged": [],
+  "space": "",
+  "reach": "",
+  "specialAttacks": [
+    {
+      "name": "web",
+      "riders": "(+5 ranged, DC 12, hp 2)"
+    }
+  ],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 11,
+    "dex": 17,
+    "con": 12,
+    "int": null,
+    "wis": 10,
+    "cha": 2
+  },
+  "bab": 2,
+  "cmb": {
+    "value": 2,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 15,
+    "riders": "(27 vs. trip)"
+  },
+  "feats": [],
+  "skills": [
+    {
+      "name": "Climb",
+      "bonus": 16,
+      "riders": ""
+    },
+    {
+      "name": "Perception",
+      "bonus": 4,
+      "riders": "(+8 in webs)"
+    },
+    {
+      "name": "Stealth",
+      "bonus": 7,
+      "riders": "(+11 in webs)"
+    }
+  ],
+  "racialModifiers": "+4 Perception, +4 Stealth (+8 in webs), +16 Climb",
+  "languages": "",
+  "sq": [],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [
+    {
+      "name": "Poison",
+      "kind": "Ex",
+      "text": "Bite—injury; save Fort DC 14; frequency 1/round for 4 rounds; effect 1d2 Strength damage; cure 1 save."
+    }
+  ],
+  "ecology": {
+    "environment": "any",
+    "organization": "solitary, pair, or colony (3-8)",
+    "treasure": "incidental"
+  },
+  "warnings": []
+}

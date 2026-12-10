@@ -1,0 +1,169 @@
+{
+  "name": "Goblin",
+  "cr": "1/3",
+  "mr": null,
+  "xp": 135,
+  "flavour": "This creature stands barely three feet tall, its scrawny, humanoid body dwarfed by its wide, ungainly head.",
+  "source": "Pathfinder RPG Bestiary pg. 156",
+  "classes": "Goblin warrior 1",
+  "alignment": "NE",
+  "size": "Small",
+  "type": "humanoid (goblinoid)",
+  "init": 6,
+  "senses": [
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    }
+  ],
+  "perception": -1,
+  "aura": [],
+  "ac": {
+    "ac": 16,
+    "touch": 13,
+    "flatFooted": 14,
+    "details": "+2 armor, +2 Dex, +1 shield, +1 size"
+  },
+  "hp": {
+    "hp": 6,
+    "dice": "1d10+1",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 3,
+      "riders": ""
+    },
+    "ref": {
+      "value": 2,
+      "riders": ""
+    },
+    "will": {
+      "value": -1,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [],
+    "dr": "",
+    "sr": "",
+    "immune": [],
+    "resist": [],
+    "weaknesses": [],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "30 ft.",
+      "riders": ""
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "short sword",
+        "count": 1,
+        "bonuses": [2],
+        "touch": false,
+        "damage": {
+          "dice": "1d4",
+          "type": "",
+          "crit": {
+            "range": 19,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "short sword +2 (1d4/19-20)"
+      }
+    ]
+  ],
+  "ranged": [
+    [
+      {
+        "name": "short bow",
+        "count": 1,
+        "bonuses": [4],
+        "touch": false,
+        "damage": {
+          "dice": "1d4",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 3
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "short bow +4 (1d4/×3)"
+      }
+    ]
+  ],
+  "space": "",
+  "reach": "",
+  "specialAttacks": [],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 11,
+    "dex": 15,
+    "con": 12,
+    "int": 10,
+    "wis": 9,
+    "cha": 6
+  },
+  "bab": 1,
+  "cmb": {
+    "value": 0,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 12,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "Improved Initiative",
+      "riders": ""
+    }
+  ],
+  "skills": [
+    {
+      "name": "Ride",
+      "bonus": 10,
+      "riders": ""
+    },
+    {
+      "name": "Stealth",
+      "bonus": 10,
+      "riders": ""
+    },
+    {
+      "name": "Swim",
+      "bonus": 4,
+      "riders": ""
+    }
+  ],
+  "racialModifiers": "+4 Ride, +4 Stealth",
+  "languages": "Goblin",
+  "sq": [],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [],
+  "ecology": {
+    "environment": "temperate forest and plains (usually coastal regions)",
+    "organization": "gang (4-9), warband (10-16 with goblin dog mounts), or tribe (17+ plus 100% noncombatants; 1 sergeant of 3rd level per 20 adults; 1 or 2 lieutenants of 4th or 5th level; 1 leader of 6th-8th level; and 10-40 goblin dogs, wolves, or worgs)",
+    "treasure": "NPC gear (leather armor, light wooden shield, short sword, short bow with 20 arrows, other treasure)"
+  },
+  "warnings": []
+}

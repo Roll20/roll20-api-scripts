@@ -1,0 +1,185 @@
+{
+  "name": "Kobold",
+  "cr": "1/4",
+  "mr": null,
+  "xp": 100,
+  "flavour": "This short, reptilian humanoid has scaled skin, a snout filled with tiny teeth, and a long tail.",
+  "source": "Pathfinder RPG Bestiary pg. 183",
+  "classes": "Kobold warrior 1",
+  "alignment": "LE",
+  "size": "Small",
+  "type": "humanoid (reptilian)",
+  "init": 1,
+  "senses": [
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    }
+  ],
+  "perception": 5,
+  "aura": [],
+  "ac": {
+    "ac": 15,
+    "touch": 12,
+    "flatFooted": 14,
+    "details": "+2 armor, +1 Dex, +1 natural, +1 size"
+  },
+  "hp": {
+    "hp": 5,
+    "dice": "1d10",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 2,
+      "riders": ""
+    },
+    "ref": {
+      "value": 1,
+      "riders": ""
+    },
+    "will": {
+      "value": -1,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [],
+    "dr": "",
+    "sr": "",
+    "immune": [],
+    "resist": [],
+    "weaknesses": [
+      {
+        "name": "light sensitivity",
+        "riders": ""
+      }
+    ],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "30 ft.",
+      "riders": ""
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "spear",
+        "count": 1,
+        "bonuses": [1],
+        "touch": false,
+        "damage": {
+          "dice": "1d6-1",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "spear +1 (1d6-1)"
+      }
+    ]
+  ],
+  "ranged": [
+    [
+      {
+        "name": "sling",
+        "count": 1,
+        "bonuses": [3],
+        "touch": false,
+        "damage": {
+          "dice": "1d3-1",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": []
+        },
+        "text": "sling +3 (1d3-1)"
+      }
+    ]
+  ],
+  "space": "",
+  "reach": "",
+  "specialAttacks": [],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 9,
+    "dex": 13,
+    "con": 10,
+    "int": 10,
+    "wis": 9,
+    "cha": 8
+  },
+  "bab": 1,
+  "cmb": {
+    "value": -1,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 10,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "Skill Focus",
+      "riders": "(Perception)"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Craft (trapmaking)",
+      "bonus": 6,
+      "riders": ""
+    },
+    {
+      "name": "Perception",
+      "bonus": 5,
+      "riders": ""
+    },
+    {
+      "name": "Stealth",
+      "bonus": 5,
+      "riders": ""
+    }
+  ],
+  "racialModifiers": "+2 Craft (trapmaking), +2 Perception, +2 Profession (miner)",
+  "languages": "Draconic",
+  "sq": [
+    {
+      "name": "crafty",
+      "riders": ""
+    }
+  ],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [
+    {
+      "name": "Crafty",
+      "kind": "Ex",
+      "text": "Craft (trapmaking) and Stealth are always class skills for a kobold."
+    }
+  ],
+  "ecology": {
+    "environment": "temperate underground or deep forest",
+    "organization": "solitary, gang (2-4), nest (5-30 plus equal number of noncombatants, 1 sergeant of 3rd level per 20 adults, and 1 leader of 4th-6th level), or tribe (31-300 plus 35% noncombatants, 1 sergeant of 3rd level per 20 adults, 2 lieutenants of 4th level, 1 leader of 6th-8th level, and 5-16 dire rats)",
+    "treasure": "NPC gear (leather armor, spear, sling, other treasure)"
+  },
+  "warnings": []
+}

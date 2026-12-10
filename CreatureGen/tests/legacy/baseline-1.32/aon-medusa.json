@@ -1,0 +1,157 @@
+{
+  "character": {
+    "name": "medusa"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" +6", " +6"],
+    "CGen_Str": [" 10", " 10"],
+    "CGen_Dex": [" 15", " 15"],
+    "CGen_Con": [" 18", " 18"],
+    "CGen_Int": [" 12", " 12"],
+    "CGen_Wis": [" 13", " 13"],
+    "CGen_Cha": [" 15", " 15"],
+    "CGen_Base Atk": [" +8", " +8"],
+    "CGen_CMB": [" +8", " +8"],
+    "CGen_CMD": [" 20", " 20"],
+    "CGen_AC": ["15", "15"],
+    "CGen_touch": ["12", "12"],
+    "CGen_flat-footed": ["13", "13"],
+    "CGen_hp": ["76", "76"],
+    "CGen_Fort": [" +6", " +6"],
+    "CGen_Ref": [" +8", " +8"],
+    "CGen_Will": [" +7", " +7"],
+    "CGen_Size": ["Fine", "Fine"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM medusa: Init: [[ 1d20+6 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM medusa: Fort: [[ 1d20+6]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM medusa: Ref: [[ 1d20+8]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM medusa: Will: [[ 1d20+7]]"
+    },
+    {
+      "name": "SP-petrifying-gaze",
+      "tokenAction": false,
+      "text": "!\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=petrifying gaze\"><span>petrifying gaze</span></a></div>"
+    },
+    {
+      "name": "Specials",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >medusa</span></div><div><span >Special Attacks</span></div></div><div><span ><a href=\"!&#37;{medusa|SP-petrifying-gaze}\">petrifying gaze</a></span></div></div><div></div>"
+    },
+    {
+      "name": "ATK_dagger(1)",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with dagger!</span></div><div><table><tr><td>Attack:</td><td>[[1d20cs>19+10]] (19-20)</td></tr><tr><td>Damage:</td><td>[[1d4]] </td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK_dagger(2)",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with dagger!</span></div><div><table><tr><td>Attack:</td><td>[[1d20cs>19+5]] (19-20)</td></tr><tr><td>Damage:</td><td>[[1d4]] </td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK_snake bite",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with snake bite!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+5]]</td></tr><tr><td>Damage:</td><td>[[1d4]] </td></tr></table> </div></div></div><div></div>\n/w GM <div><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=poison\"><span>poison</span></a> </div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >medusa</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{medusa|ATK_dagger(1)}\">ATK_dagger(1)</a></span></div><div><span ><a href=\"!&#37;{medusa|ATK_dagger(2)}\">ATK_dagger(2)</a></span></div><div><span ><a href=\"!&#37;{medusa|ATK_snake bite}\">ATK_snake bite</a></span></div></div><div></div>"
+    },
+    {
+      "name": "RNG_mwk longbow(1)",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with mwk longbow!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+11]] (×3)</td></tr><tr><td>Damage:</td><td>[[1d8]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "RNG_mwk longbow(2)",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with mwk longbow!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+6]] (×3)</td></tr><tr><td>Damage:</td><td>[[1d8]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "RNG",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >medusa</span></div><div><span >Ranged</span></div></div><div><span ><a href=\"!&#37;{medusa|RNG_mwk longbow(1)}\">RNG_mwk longbow(1)</a></span></div><div><span ><a href=\"!&#37;{medusa|RNG_mwk longbow(2)}\">RNG_mwk longbow(2)</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM medusa: CMB: [[ 1d20+8]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >medusa</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{medusa|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{medusa|RNG}\">Ranged</a></span></div><div><span ><a href=\"!&#37;{medusa|Specials}\">Specials</a></span></div><div><span ><a href=\"!&#37;{medusa|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "SK-Bluff",
+      "tokenAction": false,
+      "text": "!\n/w GM medusa SK-Bluff [[1d20+10]]"
+    },
+    {
+      "name": "SK-Disguise",
+      "tokenAction": false,
+      "text": "!\n/w GM medusa SK-Disguise [[1d20+10]]"
+    },
+    {
+      "name": "SK-Intimidate",
+      "tokenAction": false,
+      "text": "!\n/w GM medusa SK-Intimidate [[1d20+13]]"
+    },
+    {
+      "name": "SK-Perception",
+      "tokenAction": false,
+      "text": "!\n/w GM medusa SK-Perception [[1d20+16]]"
+    },
+    {
+      "name": "SK-Stealth",
+      "tokenAction": false,
+      "text": "!\n/w GM medusa SK-Stealth [[1d20+13]]"
+    },
+    {
+      "name": "Skills",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >medusa</span></div><div><span >Skills</span></div></div><div><span ><a href=\"!&#37;{medusa|SK-Bluff}\">Bluff</a></span></div><div><span ><a href=\"!&#37;{medusa|SK-Disguise}\">Disguise</a></span></div><div><span ><a href=\"!&#37;{medusa|SK-Intimidate}\">Intimidate</a></span></div><div><span ><a href=\"!&#37;{medusa|SK-Perception}\">Perception</a></span></div><div><span ><a href=\"!&#37;{medusa|SK-Stealth}\">Stealth</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >medusa</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Improved Initiative\"><span>Improved Initiative</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Point-Blank Shot\"><span>Point-Blank Shot</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Precise Shot\"><span>Precise Shot</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Weapon Finesse\"><span>Weapon Finesse</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >medusa</span></div><div><span >Defenses</span></div></div><div><span >CMD:</span> <span>20</span></div><div><span>Speed:</span></div><div><span >30 ft.</span></div><div><span>Senses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=all-around vision\"><span>all-around vision</span></a></span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=darkvision 60 ft.\"><span>darkvision 60 ft.</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >medusa</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{medusa|Skills}\">Skills</a></span></div><div><span ><a href=\"!&#37;{medusa|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{medusa|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "medusa",
+    "bar1": ["76", "76"],
+    "bar3": "15",
+    "size": [70, 70]
+  },
+  "feedback": ["/w GM medusa has been generated successfully!"],
+  "errors": []
+}

@@ -1,0 +1,21 @@
+{
+  "character": {
+    "name": "shadow"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" +2", " +2"],
+    "CGen_Str": ["ength damage)", "ength damage)"]
+  },
+  "abilities": [],
+  "token": {
+    "name": "",
+    "bar1": [null, null],
+    "size": [70, 70]
+  },
+  "feedback": [
+    "/w GM There was an error during token generation. Please see the log for details, and delete the erroneous journal entry."
+  ],
+  "errors": ["ERROR when parsing", "GENESIS ERROR: ERROR: could not find attribute Dex"]
+}

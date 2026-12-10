@@ -1,0 +1,182 @@
+{
+  "name": "Mummy",
+  "cr": "5",
+  "mr": null,
+  "xp": 1600,
+  "flavour": "Wrapped from head to toe in ancient strips of moldering linen, this humanoid moves with a shuffling gait.",
+  "source": "Pathfinder RPG Bestiary pg. 110",
+  "classes": "",
+  "alignment": "LE",
+  "size": "Medium",
+  "type": "undead",
+  "init": 0,
+  "senses": [
+    {
+      "name": "darkvision 60 ft.",
+      "riders": ""
+    }
+  ],
+  "perception": 16,
+  "aura": [
+    {
+      "name": "despair",
+      "riders": "(30 ft., paralyzed for 1d4 rounds, Will DC 16 negates)"
+    }
+  ],
+  "ac": {
+    "ac": 20,
+    "touch": 10,
+    "flatFooted": 20,
+    "details": "+10 natural"
+  },
+  "hp": {
+    "hp": 60,
+    "dice": "8d8+24",
+    "extra": ""
+  },
+  "saves": {
+    "fort": {
+      "value": 4,
+      "riders": ""
+    },
+    "ref": {
+      "value": 2,
+      "riders": ""
+    },
+    "will": {
+      "value": 8,
+      "riders": ""
+    },
+    "riders": ""
+  },
+  "defensive": {
+    "abilities": [],
+    "dr": "5/—",
+    "sr": "",
+    "immune": [
+      {
+        "name": "undead traits",
+        "riders": ""
+      }
+    ],
+    "resist": [],
+    "weaknesses": [
+      {
+        "name": "vulnerable to fire",
+        "riders": ""
+      }
+    ],
+    "regeneration": "",
+    "fastHealing": ""
+  },
+  "speed": [
+    {
+      "name": "20 ft.",
+      "riders": ""
+    }
+  ],
+  "melee": [
+    [
+      {
+        "name": "slam",
+        "count": 1,
+        "bonuses": [14],
+        "touch": false,
+        "damage": {
+          "dice": "1d8+10",
+          "type": "",
+          "crit": {
+            "range": 20,
+            "multi": 2
+          },
+          "extra": [],
+          "effects": ["mummy rot"]
+        },
+        "text": "slam +14 (1d8+10 plus mummy rot)"
+      }
+    ]
+  ],
+  "ranged": [],
+  "space": "",
+  "reach": "",
+  "specialAttacks": [],
+  "spellBlocks": [],
+  "tactics": {
+    "before": "",
+    "during": "",
+    "morale": ""
+  },
+  "abilities": {
+    "str": 24,
+    "dex": 10,
+    "con": null,
+    "int": 6,
+    "wis": 15,
+    "cha": 15
+  },
+  "bab": 6,
+  "cmb": {
+    "value": 13,
+    "riders": ""
+  },
+  "cmd": {
+    "value": 23,
+    "riders": ""
+  },
+  "feats": [
+    {
+      "name": "Power Attack",
+      "riders": ""
+    },
+    {
+      "name": "Toughness",
+      "riders": ""
+    },
+    {
+      "name": "Skill Focus",
+      "riders": "(Perception)"
+    },
+    {
+      "name": "Weapon Focus",
+      "riders": "(slam)"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Perception",
+      "bonus": 16,
+      "riders": ""
+    },
+    {
+      "name": "Stealth",
+      "bonus": 11,
+      "riders": ""
+    }
+  ],
+  "racialModifiers": "",
+  "languages": "Common",
+  "sq": [],
+  "gear": {
+    "combat": [],
+    "other": [],
+    "gear": []
+  },
+  "specialAbilities": [
+    {
+      "name": "Despair",
+      "kind": "Su",
+      "text": "All creatures within a 30-foot radius that see a mummy must make a DC 16 Will save or be paralyzed by fear for 1d4 rounds. Whether or not the save is successful, that creature cannot be affected again by the same mummy's despair ability for 24 hours. This is a paralysis and a mind-affecting fear affect. The save DC is Charisma-based."
+    },
+    {
+      "name": "Mummy Rot",
+      "kind": "Su",
+      "text": "Curse and disease—slam; save Fort DC 16; onset 1 minute; frequency 1/day; effect 1d6 Con and 1d6 Cha; cure —. Mummy rot is both a curse and disease and can only be cured if the curse is first removed, at which point the disease can be magically removed. Even after the curse element of mummy rot is lifted, a creature suffering from it cannot recover naturally over time. Anyone casting a conjuration (healing) spell on the afflicted creature must succeed on a DC 20 caster level check, or the spell is wasted and the healing has no effect. Anyone who dies from mummy rot turns to dust and cannot be raised without a resurrection or greater magic. The save DC is Charisma-based."
+    }
+  ],
+  "ecology": {
+    "environment": "any",
+    "organization": "solitary, warden squad (2-6), or guardian detail (7-12)",
+    "treasure": "standard"
+  },
+  "warnings": []
+}

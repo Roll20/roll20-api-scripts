@@ -1,0 +1,117 @@
+{
+  "character": {
+    "name": "hobgoblin"
+  },
+  "attributes": {
+    "CGen_CGEN": ["true", ""],
+    "CGen_name": ["Creature", ""],
+    "CGen_Init": [" +2", " +2"],
+    "CGen_Str": [" 15", " 15"],
+    "CGen_Dex": [" 15", " 15"],
+    "CGen_Con": [" 16", " 16"],
+    "CGen_Int": [" 10", " 10"],
+    "CGen_Wis": [" 12", " 12"],
+    "CGen_Cha": [" 8", " 8"],
+    "CGen_Base Atk": [" +1", " +1"],
+    "CGen_CMB": [" +3", " +3"],
+    "CGen_CMD": [" 15", " 15"],
+    "CGen_AC": ["16", "16"],
+    "CGen_touch": ["12", "12"],
+    "CGen_flat-footed": ["14", "14"],
+    "CGen_hp": ["17", "17"],
+    "CGen_Fort": [" +5", " +5"],
+    "CGen_Ref": [" +2", " +2"],
+    "CGen_Will": [" +1", " +1"],
+    "CGen_Size": ["Tiny", "Tiny"]
+  },
+  "abilities": [
+    {
+      "name": "INIT",
+      "tokenAction": true,
+      "text": "!\n/w GM hobgoblin: Init: [[ 1d20+2 &{tracker}]]"
+    },
+    {
+      "name": "F",
+      "tokenAction": true,
+      "text": "!\n/w GM hobgoblin: Fort: [[ 1d20+5]]"
+    },
+    {
+      "name": "R",
+      "tokenAction": true,
+      "text": "!\n/w GM hobgoblin: Ref: [[ 1d20+2]]"
+    },
+    {
+      "name": "W",
+      "tokenAction": true,
+      "text": "!\n/w GM hobgoblin: Will: [[ 1d20+1]]"
+    },
+    {
+      "name": "ATK_longsword",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with longsword!</span></div><div><table><tr><td>Attack:</td><td>[[1d20cs>19+4]] (19-20)</td></tr><tr><td>Damage:</td><td>[[1d8+2]] </td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "ATK",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >hobgoblin</span></div><div><span >Melee</span></div></div><div><span ><a href=\"!&#37;{hobgoblin|ATK_longsword}\">ATK_longsword</a></span></div></div><div></div>"
+    },
+    {
+      "name": "RNG_longbow",
+      "tokenAction": false,
+      "text": "!\n/desc <div></div><div><div><div><span>@{CGen_name} attacks with longbow!</span></div><div><table><tr><td>Attack:</td><td>[[1d20+3]] (×3)</td></tr><tr><td>Damage:</td><td>[[1d8]]</td></tr></table> </div></div></div><div></div>"
+    },
+    {
+      "name": "RNG",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >hobgoblin</span></div><div><span >Ranged</span></div></div><div><span ><a href=\"!&#37;{hobgoblin|RNG_longbow}\">RNG_longbow</a></span></div></div><div></div>"
+    },
+    {
+      "name": "CMB",
+      "tokenAction": false,
+      "text": "!\n/w GM hobgoblin: CMB: [[ 1d20+3]]"
+    },
+    {
+      "name": "Attacks",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >hobgoblin</span></div><div><span >Attacks</span></div></div><div><span ><a href=\"!&#37;{hobgoblin|ATK}\">Melee</a></span></div><div><span ><a href=\"!&#37;{hobgoblin|RNG}\">Ranged</a></span></div><div><span ><a href=\"!&#37;{hobgoblin|CMB}\">CMB</a></span></div></div><div></div>"
+    },
+    {
+      "name": "SK-Perception",
+      "tokenAction": false,
+      "text": "!\n/w GM hobgoblin SK-Perception [[1d20+2]]"
+    },
+    {
+      "name": "SK-Stealth",
+      "tokenAction": false,
+      "text": "!\n/w GM hobgoblin SK-Stealth [[1d20+5]]"
+    },
+    {
+      "name": "Skills",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >hobgoblin</span></div><div><span >Skills</span></div></div><div><span ><a href=\"!&#37;{hobgoblin|SK-Perception}\">Perception</a></span></div><div><span ><a href=\"!&#37;{hobgoblin|SK-Stealth}\">Stealth</a></span></div></div><div></div>"
+    },
+    {
+      "name": "Feats",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >hobgoblin</span></div><div><span >Feats</span></div></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Toughness\"><span>Toughness</span></a></span></div><div><span title=\"(longsword)\"><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=Weapon Focus\"><span>Weapon Focus</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Defenses",
+      "tokenAction": false,
+      "text": "!\n/w GM <div></div><div><div><div><span >hobgoblin</span></div><div><span >Defenses</span></div></div><div><span >CMD:</span> <span>15</span></div><div><span>Speed:</span></div><div><span >30 ft.</span></div><div><span>Senses:</span></div><div><span ><a href=\"http://www.google.com/cse?cx=006680642033474972217%3A6zo0hx_wle8&q=darkvision 60 ft.\"><span>darkvision 60 ft.</span></a></span></div></div><div></div>"
+    },
+    {
+      "name": "Abilities",
+      "tokenAction": true,
+      "text": "/w GM <div></div><div><div><div><span >hobgoblin</span></div><div><span >Abilities</span></div></div><div><span ><a href=\"!&#37;{hobgoblin|Skills}\">Skills</a></span></div><div><span ><a href=\"!&#37;{hobgoblin|Feats}\">Feats</a></span></div><div><span ><a href=\"!&#37;{hobgoblin|Defenses}\">Defenses</a></span></div></div><div></div>"
+    }
+  ],
+  "token": {
+    "name": "hobgoblin",
+    "bar1": ["17", "17"],
+    "bar3": "16",
+    "size": [70, 70]
+  },
+  "feedback": ["/w GM hobgoblin has been generated successfully!"],
+  "errors": []
+}
