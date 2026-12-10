@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { button, buttonLines } from '../src/chat.js';
 import { formatTrackPlan, parseTrackPlan } from '../src/systems.js';
 import { cloneData, formatNumber, parseChallenge, parseXpText } from '../src/utils.js';
 
@@ -44,4 +45,21 @@ test('cloneData copies nested state without sharing objects', () => {
   assert.deepEqual(copy, original);
   copy.a[1].b = 9;
   assert.equal(original.a[1].b, 2);
+});
+
+test('buttonLines allows for the longest label, as measured in Roll20', () => {
+  const lines = (text, options) => buttonLines([button(text, '!x', options)], 120);
+  assert.equal(buttonLines([], 120), 1);
+  assert.equal(lines('Medium'), 1);
+  // Both seen live on the settings card's 120 px buttons.
+  assert.equal(lines('Detect from the sheet'), 2);
+  assert.equal(lines('noxp, familiar, pet, steed, mount, follower'), 3);
+  // A word longer than a line breaks inside, starting on a line of its own.
+  assert.equal(lines('x'.repeat(40)), 3);
+  assert.equal(lines(`Go ${'x'.repeat(40)}`), 4);
+  // Chinese, Japanese and Korean characters are wide, and a flag takes room.
+  assert.equal(lines('經驗'.repeat(5)), 2);
+  assert.equal(lines('abcdefghijkmnop'), 1);
+  assert.equal(lines('abcdefghijkmnop', { prefixHtml: '<img>' }), 2);
+  assert.equal(buttonLines([button('Yes', '!x'), null, button('x'.repeat(40), '!x')], 120), 3);
 });
