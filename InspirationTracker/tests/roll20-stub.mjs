@@ -8,11 +8,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BUNDLE = fs.readFileSync(path.join(__dirname, '..', 'InspirationTracker.js'), 'utf8');
+// scripts/coverage.mjs sets IT_TEST_BUNDLE to a build with a source map
+const BUNDLE_FILE =
+  process.env.IT_TEST_BUNDLE || path.join(__dirname, '..', 'InspirationTracker.js');
+const BUNDLE = fs.readFileSync(BUNDLE_FILE, 'utf8');
 
 /**
  * Decodes the HTML entities the Mod's escaping produces.
@@ -331,6 +334,6 @@ export function createSandbox({ state = {}, globalconfig = {}, markers, setup } 
 
   setup?.(api);
   vm.createContext(sandbox);
-  vm.runInContext(BUNDLE, sandbox);
+  vm.runInContext(BUNDLE, sandbox, { filename: pathToFileURL(BUNDLE_FILE).href });
   return api;
 }
