@@ -20,7 +20,7 @@ import {
   V1_DISABLE_MARKER,
 } from './constants.js';
 import { describeFx, parseFxSpec } from './fx.js';
-import { getLocale } from './i18n.js';
+import { getLocale, normalizeLocale } from './i18n.js';
 import {
   clamp,
   decodeNotes,
@@ -372,7 +372,11 @@ export function getLang() {
 export function setSetting(key, value) {
   const s = getSettings();
   if (key === 'language') {
-    s.language = getLocale(value);
+    const locale = normalizeLocale(value);
+    if (!locale) {
+      return false;
+    }
+    s.language = locale;
     return true;
   }
   if (BOOLEAN_SETTINGS.includes(key)) {
