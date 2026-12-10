@@ -1,0 +1,363 @@
+// Tests of what the main test file does not reach: profile permissions and
+// drafts, wrong commands, easter eggs, and buttons of unusual shapes.
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { buildButtonGrid, button } from '../src/messages.js';
+import { parseBooleanFlag, parseFreeStringFlag, parseIntegerFlag } from '../src/parsers.js';
+import { createSandbox } from './roll20-stub.mjs';
+
+/** Starts a game with ADAM loaded and ready. */
+function game(options) {
+  const api = createSandbox(options);
+  api.ready();
+  return api;
+}
+
+/** Runs a command and returns what it put in chat. */
+function say(api, command, selected = [], playerid = 'gm1') {
+  const n = api.chat.length;
+  api.command(command, selected, playerid);
+  return api.chatSince(n);
+}
+
+/** Sets who may create profiles. */
+function setMode(api, mode) {
+  api.command(`!adam --config profile-creation-mode ${mode}`);
+}
+
+// Profiles
+
+test('profiles: the list shows none, then each with the personal ones marked', () => {
+  const api = game();
+  assert.match(say(api, '!adam --profile list'), /No animated token profiles/);
+  setMode(api, 'all-users');
+  api.command('!adam --profile create wolf Wolf');
+  api.command('!adam --profile create mine <b>Mine</b>', [], 'p1');
+  const n = api.chat.length;
+  api.command('!adam --profile list');
+  const html = api.chat[n].text;
+  assert.match(html, /wolf<\/strong> — Wolf/);
+  assert.match(html, /&lt;b&gt;Mine&lt;\/b&gt; <em>\(personal\)/, 'names are escaped');
+});
+
+test('profiles: show says when the token has no profile, and needs a token', () => {
+  const api = game();
+  assert.match(say(api, '!adam --profile show', [api.token('Hero')]), /no profile assigned/);
+  assert.match(say(api, '!adam --profile show'), /No token selected/);
+});
+
+test('profiles: an ID must be valid, new and known', () => {
+  const api = game();
+  const tok = api.token('Hero');
+  api.command('!adam --profile create wolf Wolf');
+  const cases = [
+    ['create w!lf', /Invalid profile ID/],
+    ['create wolf Again', /already exists/],
+    ['edit-side w!lf idle south 1', /Invalid profile ID/],
+    ['edit-side bear idle south 1', /not found/],
+    ['rename bear Bear', /not found/],
+    ['delete bear', /not found/],
+    ['assign bear', /does not exist/],
+  ];
+  for (const [command, message] of cases) {
+    assert.match(say(api, `!adam --profile ${command}`, [tok]), message, command);
+  }
+  assert.deepEqual(Object.keys(api.adam().profiles), ['wolf']);
+  assert.equal(api.adam().profiles.wolf.displayName, 'Wolf');
+});
+
+test('profiles: a side needs a known state, a facing and a number from 1', () => {
+  const api = game();
+  api.command('!adam --profile create wolf');
+  const cases = [
+    ['flying south 1', /Unknown state/],
+    ['idle east 1', /Usage:/],
+    ['idle south two', /Usage:/],
+    ['idle south 0', /positive integer/],
+  ];
+  for (const [side, message] of cases) {
+    assert.match(say(api, `!adam --profile edit-side wolf ${side}`), message, side);
+  }
+  assert.equal(Object.keys(api.adam().profiles.wolf.states).length, 0);
+});
+
+test('profiles: a player cannot change a global profile', () => {
+  const api = game();
+  api.command('!adam --profile create wolf Wolf');
+  for (const command of ['rename wolf Bear', 'delete wolf', 'edit-side wolf idle south 1']) {
+    const out = say(api, `!adam --profile ${command}`, [], 'p1');
+    assert.match(out, /global profile and can only be modified by the GM/, command);
+  }
+  assert.equal(api.adam().profiles.wolf.displayName, 'Wolf');
+});
+
+test('profiles: a player assigns their own profile to a token they control', () => {
+  const api = game();
+  setMode(api, 'all-users');
+  api.command('!adam --profile create mine', [], 'p1');
+  const own = api.token('Hero', { controlledby: 'p2, p1' });
+  const other = api.token('Ogre');
+  const assign = (id, tok, player) => say(api, `!adam --profile assign ${id}`, [tok], player);
+  assert.match(assign('mine', other, 'p1'), /tokens you control/);
+  assert.match(assign('mine', own, 'p2'), /belongs to another player/);
+  assert.match(assign('bear', own, 'p1'), /does not exist/);
+  assert.equal(api.adam().tokenProfiles[own.id], undefined);
+  assign('mine', own, 'p1');
+  assert.equal(api.adam().tokenProfiles[own.id], 'mine');
+});
+
+test('profiles: control can come from the sheet the token represents', () => {
+  const api = game();
+  setMode(api, 'all-users');
+  api.command('!adam --profile create mine', [], 'p1');
+  const sheet = api.add('character', { name: 'Hero', controlledby: 'all' });
+  const hero = api.token('Hero', { represents: sheet.id });
+  const lost = api.token('Lost', { represents: '-gone' });
+  api.command('!adam --profile assign mine', [hero], 'p1');
+  api.command('!adam --profile assign mine', [lost], 'p1');
+  assert.equal(api.adam().tokenProfiles[hero.id], 'mine');
+  assert.equal(api.adam().tokenProfiles[lost.id], undefined);
+});
+
+test('profiles: only all-users mode lets a player assign a global profile', () => {
+  const api = game();
+  api.command('!adam --profile create wolf');
+  const tok = api.token('Hero', { controlledby: 'p1' });
+  const out = say(api, '!adam --profile assign wolf', [tok], 'p1');
+  assert.match(out, /Profile assignment is restricted/);
+  setMode(api, 'all-users');
+  api.command('!adam --profile assign wolf', [tok], 'p1');
+  assert.equal(api.adam().tokenProfiles[tok.id], 'wolf');
+});
+
+test('profiles: remove takes the profile off a token the player controls', () => {
+  const api = game();
+  api.command('!adam --profile create wolf');
+  const tok = api.token('Hero', { controlledby: 'p1' });
+  api.command('!adam --profile assign wolf', [tok]);
+  assert.match(say(api, '!adam --profile remove', [tok], 'p2'), /removal is restricted/);
+  assert.match(say(api, '!adam --profile remove', [], 'p1'), /No token selected/);
+  assert.equal(api.adam().tokenProfiles[tok.id], 'wolf');
+  api.command('!adam --profile remove', [tok], 'p1');
+  assert.equal(api.adam().tokenProfiles[tok.id], undefined);
+});
+
+test('profiles: north falls back to south, and an unmapped state leaves the side alone', () => {
+  const api = game();
+  const tok = api.token('Hero', { currentSide: 5 });
+  api.command('!adam --profile create wolf');
+  api.command('!adam --profile edit-side wolf walk south 4');
+  api.command('!adam --profile assign wolf', [tok]);
+  api.command('!adam --state rage', [tok]);
+  assert.equal(tok.get('currentSide'), 5);
+  api.command('!adam --move n', [tok]);
+  api.command('!adam --state walk', [tok]);
+  assert.equal(tok.get('currentSide'), 3);
+});
+
+// Drafts
+
+test('drafts: each step is refused outside its mode, or to the wrong person', () => {
+  const api = game();
+  const as = (player, command) => say(api, `!adam --profile ${command}`, [], player);
+  assert.match(as('p1', 'draft wolf'), /only available when .*gm-approved/);
+  assert.match(as('p1', 'draft-side wolf idle south 1'), /only available when .*gm-approved/);
+  setMode(api, 'gm-approved');
+  assert.match(as('p1', 'create wolf'), /requires GM approval/);
+  assert.match(as('p1', 'draft w!lf'), /Invalid profile ID/);
+  assert.match(as('gm1', 'draft wolf'), /Profile creation is restricted to the GM/);
+  assert.match(as('p1', 'draft'), /Usage:/);
+  assert.match(as('p1', 'draft-side wolf idle'), /Usage:/);
+  assert.match(as('p1', 'draft-side wolf idle south 1'), /No pending draft/);
+  as('p1', 'draft wolf Wolf');
+  assert.match(as('p2', 'draft wolf Mine'), /belongs to another player/);
+  assert.match(as('p2', 'draft-side wolf idle south 1'), /do not own/);
+  assert.match(as('p1', 'draft-side wolf flying south 1'), /Unknown state/);
+  for (const command of ['review', 'approve wolf', 'reject wolf']) {
+    assert.match(as('p1', command), /Only the GM can/, command);
+  }
+  assert.equal(api.adam().profileDrafts.wolf.displayName, 'Wolf');
+  assert.equal(api.adam().profiles.wolf, undefined);
+});
+
+test('drafts: the GM reviews and rejects them', () => {
+  const api = game();
+  setMode(api, 'gm-approved');
+  const gm = (command) => say(api, `!adam --profile ${command}`);
+  assert.match(gm('review'), /No pending profile drafts/);
+  api.command('!adam --profile draft wolf Wolf', [], 'p1');
+  assert.match(gm('review'), /wolf<\/strong> — Wolf .*submitted by: Player One/);
+  assert.match(gm('reject'), /Usage:/);
+  assert.match(gm('reject bear'), /No pending draft/);
+  gm('reject wolf');
+  assert.equal(Object.keys(api.adam().profileDrafts).length, 0);
+  assert.equal(api.adam().profiles.wolf, undefined);
+});
+
+test('drafts: approval needs a draft whose ID is not taken', () => {
+  const api = game();
+  setMode(api, 'gm-approved');
+  const gm = (command) => say(api, `!adam --profile ${command}`);
+  assert.match(gm('approve'), /Usage:/);
+  assert.match(gm('approve bear'), /No pending draft/);
+  api.command('!adam --profile draft wolf Draft', [], 'p1');
+  gm('create wolf Ours');
+  gm('approve wolf');
+  assert.equal(api.adam().profiles.wolf.displayName, 'Ours', 'the profile is not replaced');
+  assert.match(say(api, '!adam --profile draft wolf', [], 'p1'), /already exists/);
+});
+
+// Commands
+
+test('a command without its value, or with a wrong one, says what is missing', () => {
+  const api = game();
+  const tok = api.token('Hero');
+  const cases = [
+    ['--move', /provide a direction/],
+    ['--face', /provide a direction/],
+    ['--face up', /Unknown direction/],
+    ['--state', /provide a state/],
+    ['--action', /provide an action/],
+    ['--action juggle', /Unknown action.*juggle/],
+    ['--dance', /Unknown command/],
+  ];
+  for (const [command, message] of cases) {
+    assert.match(say(api, `!adam ${command}`, [tok]), message, command);
+  }
+  assert.equal(tok.get('left'), 105);
+  assert.equal(tok.get('rotation'), 0);
+});
+
+test('every token command asks for a token, and copes with one that is gone', () => {
+  const api = game();
+  for (const command of ['--face n', '--state rage', '--action rage', '--menu']) {
+    assert.match(say(api, `!adam ${command}`), /No token selected/, command);
+    assert.match(say(api, `!adam ${command}`, [{ id: '-gone' }]), /could not be found/, command);
+  }
+});
+
+test('a player cannot reset the settings or install the macro', () => {
+  const api = game();
+  api.command('!adam --config grid-size 50');
+  assert.match(say(api, '!adam --reset-settings', [], 'p1'), /Settings reset is restricted/);
+  assert.equal(api.adam().settings.gridSize, 50);
+  assert.match(say(api, '!adam --install-macro', [], 'p1'), /Macro installation is restricted/);
+  assert.equal(api.sandbox.findObjs({ _type: 'macro' }).length, 0);
+  api.command('!adam --reset-settings');
+  assert.equal(api.adam().settings.gridSize, 70);
+});
+
+test("other Mods' commands and ordinary chat are left alone", () => {
+  const api = game();
+  for (const command of ['!adamant --menu', '!simonize says move n', 'hello']) {
+    assert.equal(say(api, command), '', command);
+  }
+});
+
+// Easter eggs
+
+/** Moves a token in some directions and returns what the last move said. */
+function walk(api, tok, directions) {
+  return directions.map((d) => say(api, `!adam --move ${d}`, [tok])).pop();
+}
+
+/** Runs a command several times and returns what the last one said. */
+function repeat(api, command, times, selected) {
+  return Array.from({ length: times }, () => say(api, command, selected)).pop();
+}
+
+test('easter eggs: moving in circles, zigzags and to the left', () => {
+  const api = game();
+  const token = () => api.token('Hero', { left: 315, top: 315 });
+  assert.match(walk(api, token(), ['w', 'w']), /To the left/);
+  assert.match(walk(api, token(), ['n', 'e', 's', 'w']), /not actually going anywhere/);
+  assert.match(walk(api, token(), ['e', 'w', 'e', 'w']), /Are we there yet/);
+  assert.match(walk(api, token(), ['w', 'e', 'w', 'e']), /Are we there yet/);
+  assert.equal(walk(api, token(), ['n', 'e', 'n', 'e']), '');
+});
+
+test('easter eggs: sneaking and helping too often, and raging twice', () => {
+  const api = game();
+  const tok = [api.token('Hero')];
+  assert.doesNotMatch(repeat(api, '!adam --state sneak', 9, tok), /Nobody has seen you/);
+  assert.match(repeat(api, '!adam --state sneak', 1, tok), /Nobody has seen you/);
+  assert.match(repeat(api, '!adam --state help', 3, tok), /good owl/);
+  assert.doesNotMatch(repeat(api, '!adam --state rage', 1, tok), /Dorn/);
+  assert.match(repeat(api, '!adam --state rage', 1, tok), /Dorn would approve/);
+});
+
+test('easter eggs: forgetting to select a token, unless humour is off', () => {
+  const api = game();
+  assert.match(repeat(api, '!adam --menu', 19), /Please select a token first/);
+  assert.match(repeat(api, '!adam --menu', 1), /Still no token selected/);
+  assert.match(repeat(api, '!adam --menu', 80), /admire your persistence/);
+  api.command('!adam --config humour off');
+  assert.match(repeat(api, '!adam --menu', 1), /Please select a token first/);
+});
+
+test('easter eggs: the version card is sometimes SIMON, unless humour is off', () => {
+  const api = game({ random: 0.01 });
+  assert.match(say(api, '!adam --version'), /Definitely not SIMON/);
+  api.command('!adam --config humour off');
+  assert.doesNotMatch(say(api, '!adam --version'), /SIMON/);
+});
+
+// Help handout
+
+test('the Help handout is put right, and copies of it removed', () => {
+  const api = game();
+  const [help] = api.sandbox.findObjs({ _type: 'handout' });
+  const name = help.get('name');
+  help.set({ inplayerjournals: 'all', controlledby: 'p1', avatar: '', notes: 'old' });
+  api.add('handout', { name });
+  api.command('!adam --config language fr');
+  assert.deepEqual(
+    api.sandbox.findObjs({ _type: 'handout' }).map((h) => h.id),
+    [help.id]
+  );
+  assert.equal(help.get('inplayerjournals'), '');
+  assert.equal(help.get('controlledby'), '');
+  assert.notEqual(help.get('avatar'), '');
+  assert.notEqual(help.get('notes'), 'old');
+});
+
+// Buttons
+
+test('buttons: an empty grid is nothing, and short rows keep the columns', () => {
+  const b = button('Go', '!adam --menu');
+  assert.equal(buildButtonGrid([]), '');
+  assert.equal(buildButtonGrid([null, undefined]), '');
+  assert.match(buildButtonGrid([b, b, b]), /colspan="?2/, 'one left over takes the row');
+  const html = buildButtonGrid([b, b, b, b, b], 3);
+  assert.equal((html.match(/<td style="width:33\.33%;border:none"><\/td>/g) || []).length, 1);
+});
+
+test('buttons: a grid is as tall as its longest label needs', () => {
+  const height = (label) => {
+    const html = buildButtonGrid([button(label, '!adam --menu'), button('Go', '!adam --menu')]);
+    return Number(/height:([\d.]+)em/.exec(html)[1]);
+  };
+  const one = height('Go');
+  assert.equal(height('Settings'), one);
+  assert.ok(height('A label of several words that has to wrap') > one);
+  assert.ok(height('Donaudampfschifffahrtsgesellschaft') > one, 'a word longer than a line');
+  assert.ok(height('Go Donaudampfschifffahrtsgesellschaft') > one, 'and after another word');
+  assert.equal(height('settingsettin'), one);
+  assert.ok(height('設定を表示する設定を表示す') > one, 'CJK characters are wider');
+});
+
+// Parsing
+
+test('flag values can be quoted, and a missing or wrong one is reported', () => {
+  assert.equal(parseFreeStringFlag('--move "north east"', /--move/).value, 'north east');
+  assert.equal(parseFreeStringFlag("--move 'n'", /--move/).value, 'n');
+  assert.equal(parseFreeStringFlag('--move', /--move/).found, false);
+  assert.deepEqual(parseBooleanFlag('--x YES', /--x/), { found: true, valid: true, value: true });
+  assert.deepEqual(parseBooleanFlag('--x 0', /--x/), { found: true, valid: true, value: false });
+  assert.equal(parseBooleanFlag('--x maybe', /--x/).valid, false);
+  assert.equal(parseBooleanFlag('', /--x/).found, false);
+  assert.deepEqual(parseIntegerFlag('--x 5', /--x/, 1, 5), { found: true, valid: true, value: 5 });
+  assert.equal(parseIntegerFlag('--x 6', /--x/, 1, 5).valid, false);
+  assert.equal(parseIntegerFlag('--x y', /--x/, 1, 5).found, false);
+});
