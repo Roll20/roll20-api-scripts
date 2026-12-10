@@ -22,6 +22,7 @@ npm run build              # bump the patch version, then build
 npm run build -- 1.2.0     # set a version, then build
 npm run build -- --no-bump # build without changing the version
 npm test
+npm run coverage           # line coverage: coverage/lcov.info, for SonarQube
 npm run format
 ```
 
