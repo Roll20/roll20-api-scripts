@@ -452,6 +452,36 @@ describe('settings and menus', () => {
     assert.equal(game.rState().settings.command, 'rz');
   });
 
+  test('a language Resizer does not have is refused', () => {
+    const { game } = setup();
+    game.command('!resizer set language fr');
+    for (const [typed, shown] of [
+      ['klingon', 'klingon'],
+      ['en-GB', 'en-GB'],
+      ['', ''],
+    ]) {
+      game.command(`!resizer set language ${typed}`);
+      const text = game.lastChat().replaceAll('&quot;', '"');
+      assert.match(text, /language/);
+      assert.ok(shown === '' || text.includes(shown), text);
+      assert.doesNotMatch(text, /en-US/);
+      assert.equal(game.rState().settings.language, 'fr', `"${typed}" changed the language`);
+    }
+    game.command('!resizer set language DE');
+    assert.equal(game.rState().settings.language, 'de', 'capitals do not matter');
+    game.command('!resizer set language en');
+    assert.equal(game.rState().settings.language, 'en-US', 'a short name works');
+  });
+
+  test('a useroption language Resizer does not have is ignored', () => {
+    const game = createSandbox({
+      state: { RESIZER: { schemaVersion: 2, settings: { language: 'fr' } } },
+      globalconfig: { resizer: { language: 'klingon' } },
+    });
+    game.ready();
+    assert.equal(game.rState().settings.language, 'fr');
+  });
+
   test('unknown commands point to help', () => {
     const { game } = setup();
     game.command('!resizer frobnicate');

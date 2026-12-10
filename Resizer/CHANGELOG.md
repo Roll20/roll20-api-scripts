@@ -22,6 +22,10 @@ Resizer gets the house look shared by MidNiteShadow7's Mods: an optional ready m
 - Every button in the chat cards and the Command Deck lines up with its neighbours: menu buttons sit in grids of equal columns, settings and page-picker buttons form one column of a fixed width, and every button in a card or handout is the same height, set by its longest label (guessed from Roll20's measured font widths, wrapping by word); long labels wrap inside the button and are never cut short, and a label beside a button can wrap without stretching it. The language buttons in the Help handout share one width.
 - The Help handout's Languages table lists Code (with its flag) first, then Language and Native name; handout titles lose their ✦ marks.
 
+### Fixed
+
+- `!resizer set language` with a language Resizer does not have is refused. It switched to English.
+
 ## [1.0.0] - 2026-11-04
 
 A full rewrite by MidNiteShadow7 of Robin Kuiper's Resizer 0.0.9, which had not been updated since 2018 and did not know about Jumpgate. Every 0.0.9 command still works, and a renamed command is kept.

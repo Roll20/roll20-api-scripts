@@ -10,7 +10,7 @@ import {
   STATE_KEY,
   USEROPTION_KEYS,
 } from './constants.js';
-import { getLocale } from './i18n.js';
+import { getLocale, normalizeLocale } from './i18n.js';
 import { isRecord, parseBoolean, toText } from './utils.js';
 
 // Settings that are on or off.
@@ -160,7 +160,11 @@ export function getCommand() {
 export function setSetting(key, value) {
   const s = getSettings();
   if (key === 'language') {
-    s.language = getLocale(value);
+    const code = normalizeLocale(value);
+    if (!code) {
+      return false;
+    }
+    s.language = code;
     return true;
   }
   if (key === 'command') {

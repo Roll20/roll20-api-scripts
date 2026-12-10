@@ -5,7 +5,7 @@
  * Name: Resizer
  * Script: Resizer.js
  * Version: 1.1.0
- * Built: 2026-12-09T18:49:02.362Z
+ * Built: 2026-12-10T21:59:06.335Z
  */
 const ResizerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ResizerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Resizer';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T18:49:02.362Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T21:59:06.335Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -10448,7 +10448,7 @@ const ResizerMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -10700,7 +10700,11 @@ const ResizerMod = (() => {
   function setSetting(key, value) {
     const s = getSettings();
     if (key === 'language') {
-      s.language = getLocale(value);
+      const code = normalizeLocale(value);
+      if (!code) {
+        return false;
+      }
+      s.language = code;
       return true;
     }
     if (key === 'command') {
