@@ -1146,6 +1146,15 @@ it('accepts language codes in any case, and refuses unknown ones', () => {
   assert.equal(game.hexState().config.language, 'en-US');
 });
 
+it('refuses the names of built-in JavaScript properties as languages', () => {
+  const game = readyGame();
+  game.command('!hexploration set language fr');
+  for (const name of ['constructor', 'toString', 'hasOwnProperty', '__proto__']) {
+    game.command(`!hexploration set language ${name}`);
+    assert.equal(game.hexState().config.language, 'fr', name);
+  }
+});
+
 describe('Legacy games and v1 upgrade', () => {
   it('draws Legacy paths in a Legacy game', () => {
     const game = readyGame({ jumpgate: false });
