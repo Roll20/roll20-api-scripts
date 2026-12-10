@@ -40,3 +40,172 @@ test('an unknown second language announces a condition once, in the first', asyn
     assert.equal(open.length, 1, lang);
   }
 });
+
+test('buttons with wide characters or one very long word get room to wrap', async () => {
+  const heights = (html) => [...html.matchAll(/[^-]height:([\d.]+)em/g)].map((m) => Number(m[1]));
+  const g = await game();
+  const short = Math.max(...heights(await say(g, '--prompt --condition Prone')));
+  g.gob.token.set('name', 'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch');
+  const long = Math.max(...heights(await say(g, '--prompt --condition Prone')));
+  assert.ok(long > short);
+  g.gob.token.set('name', '森の奥深くに住んでいる年老いたゴブリンの魔法使いとその仲間たち');
+  const wide = Math.max(...heights(await say(g, '--prompt --condition Prone')));
+  assert.ok(wide > short);
+});
+
+test('One-Click options can be nested, real true or false, and nonsense is ignored', async () => {
+  const oneClick = (branch) => game({ setup: (api) => (api.sandbox.globalconfig = branch) });
+  const nested = await oneClick({
+    conditiontracker: { useroptions: { useMarkers: false, useIcons: 'yes', healthBar: 'bar9' } },
+  });
+  const { useMarkers, useIcons, healthBar } = nested.ctState().config;
+  assert.deepEqual([useMarkers, useIcons, healthBar], [false, true, 'bar1_value']);
+
+  const odd = await oneClick({
+    conditiontracker: {
+      useMarkers: 'perhaps',
+      useIcons: null,
+      markerGrappled: 7,
+      markerProne: ' ',
+    },
+  });
+  const { config } = odd.ctState();
+  assert.deepEqual([config.useMarkers, config.useIcons], [true, false]);
+  assert.deepEqual([config.markers.Grappled, config.markers.Prone], ['grab', 'back-pain']);
+
+  const set = await oneClick({ conditiontracker: { markerProne: 'sleepy::123' } });
+  assert.equal(set.ctState().config.markers.Prone, 'sleepy::123');
+
+  for (const branch of [undefined, 'text', { conditiontracker: 'text' }]) {
+    const g = await oneClick(branch);
+    assert.equal(g.ctState().config.useMarkers, true);
+    assert.match(await say(g, '--menu'), /--prompt/);
+  }
+});
+
+test('damaged saved data is made good', async () => {
+  const g = await game();
+  const state = g.ctState();
+  state.savedEffects = 'damaged';
+  state.actorOverrides = 'damaged';
+  state.runtime.lastApplyPayloads = 'damaged';
+  await say(g, '--classify npc --scope token', [g.aria.token]);
+  assert.equal(state.actorOverrides.tokens[g.aria.token.id], 'npc');
+  state.actorOverrides.tokens = 'damaged';
+  await say(g, '--classify auto --scope token', [g.aria.token]);
+  await say(g, '--classify pc --scope token', [g.aria.token]);
+  assert.equal(state.actorOverrides.tokens[g.aria.token.id], 'pc');
+
+  await say(g, '--saved add --condition Spell --other Hex --visibility gm', [g.gob.token]);
+  assert.equal(state.savedEffects[g.gob.token.id][0].gmLabel, 'Hex');
+  assert.match(await say(g, '--create-macro-last all --macro-name Grab'), /Warning/);
+  await say(g, '--source Aria --target Goblin --condition Prone');
+  await say(g, '--create-macro-last all --macro-name Grab');
+  assert.deepEqual(macros(g, 'Grab'), ['Grab']);
+
+  state.runtime.lastApplyPayloads.gm1 = { authorId: 'gm1' };
+  assert.match(await say(g, '--create-macro-last all --macro-name Lost'), /Warning/);
+  assert.deepEqual(macros(g, 'Lost'), []);
+});
+
+test('a Turn Tracker that is not a list is treated as empty', async () => {
+  const g = await game();
+  g.campaign.attrs.turnorder = '{"id":"-1"}';
+  await say(g, '--source Aria --target Goblin --condition Prone');
+  assert.equal(g.turnorder().length, 1);
+  assert.equal(g.turnorder()[0]._ct, g.ctState().active[0].id);
+});
+
+test('a saved effect with a snooze of an unknown kind still reminds the GM', async () => {
+  const g = await game();
+  await say(g, '--saved add --condition Spell --other Hex --visibility masked', [g.gob.token]);
+  const [effect] = g.ctState().savedEffects[g.gob.token.id];
+  effect.snooze = { scope: 'damaged' };
+  effect.publicLabel = '';
+  const before = g.chat.length;
+  await nextTurn(g);
+  assert.match(g.chatSince(before), /Hex/);
+  await say(g, `--saved promote ${effect.id} --visibility masked`);
+  assert.ok(
+    g.turnorder().some((r) => r.custom === 'Hex'),
+    'with no public label, the GM’s is used'
+  );
+});
+
+test('a saved effect needs a condition', async () => {
+  const g = await game();
+  await say(g, '--saved add --visibility gm', [g.gob.token]);
+  assert.equal(g.ctState().savedEffects[g.gob.token.id], undefined);
+});
+
+test('a system with no conditions of its own says so in the Help handout', async () => {
+  const g = await game();
+  await say(g, '--config gameSystem generic');
+  const notes = decode(g.handout(HELP).attrs.notes);
+  assert.match(notes, /No standard conditions defined for this game system/);
+  assert.match(notes, /No default markers are defined for this game system/);
+});
+
+test('a Help handout that has lost its icon gets it back; one that has it is not touched', async () => {
+  const g = await game();
+  const help = g.handout(HELP);
+  const icon = help.attrs.avatar;
+  assert.match(icon, /^https:/);
+  help.attrs.avatar = '';
+  await say(g, '--config language fr');
+  assert.equal(help.attrs.avatar, icon);
+  help.attrs.avatar = `${icon}?123`;
+  await say(g, '--config language de');
+  assert.equal(help.attrs.avatar, `${icon}?123`);
+});
+
+test('a GM whose name is not known is whispered to as gm', async () => {
+  const g = await game();
+  g.objects.get('gm1').attrs._displayname = '';
+  const before = g.chat.length;
+  await say(g, '--menu');
+  assert.match(g.chat[before].text, /^\/w "?gm"? /);
+});
+
+test('a duration already given is the first choice in the wizard’s list', async () => {
+  const g = await game();
+  const card = (duration) =>
+    say(
+      g,
+      `--prompt --condition Spell --source Aria --subject __none__ --target Goblin ${duration}`
+    );
+  assert.match(await card('--duration "2 rounds"'), /\?\{Duration\|2 rounds\|/);
+  const own = await card('--duration "7 rounds"');
+  assert.match(own, /\?\{Duration\|7 rounds\|/);
+});
+
+test('a third macro of the same name gets its own number', async () => {
+  const g = await game();
+  await say(g, '--source Aria --target Goblin --condition Prone');
+  for (let i = 0; i < 3; i += 1) await say(g, '--create-macro-last all --macro-name Trip');
+  assert.deepEqual(macros(g, 'Trip'), ['Trip', 'Trip (2)', 'Trip (3)']);
+});
+
+test('--classify show with only deleted tokens asks for a new selection', async () => {
+  const g = await game();
+  assert.match(await say(g, '--classify show', [{ id: 'gone' }]), /Warning/);
+});
+
+test('a full marker tag is used as it is', async () => {
+  const g = await game();
+  await say(g, '--config marker Grappled=mine::42');
+  await say(g, '--source Aria --target Goblin --condition Grappled');
+  assert.equal(g.gob.token.attrs.statusmarkers, 'mine::42');
+});
+
+test('removing a creature from the Turn Tracker also offers to tidy the rows', async () => {
+  const g = await game();
+  await say(g, '--source Aria --target Goblin --condition Prone');
+  await g.turn(g.turnorder());
+  const rows = g.turnorder();
+  const row = rows.find((r) => r._ct);
+  const [aria, goblin, bram] = rows.filter((r) => !r._ct);
+  const before = g.chat.length;
+  await g.turn([goblin, aria, row, bram]);
+  assert.match(g.chatSince(before), /--reorder-conditions/);
+});

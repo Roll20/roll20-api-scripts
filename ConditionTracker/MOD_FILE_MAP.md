@@ -81,4 +81,5 @@ Scope notes:
 | `tests/roll20-stub.mjs`       | A stubbed Roll20 sandbox that loads the built `ConditionTracker.js` in a Node `vm` context.                                                     |
 | `scripts/coverage*.mjs`       | The line coverage report of `npm run coverage`.                                                                                                 |
 | `tests/game.mjs`              | The game most tests start from, and helpers to play it.                                                                                         |
+| `tests/fake-translate.mjs`    | Stands in for the translation service when `sync-locales.mjs` is tested.                                                                        |
 | `tests/*.test.mjs`            | Node tests run with `npm test`.                                                                                                                 |
