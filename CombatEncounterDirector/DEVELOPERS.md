@@ -134,6 +134,7 @@ npm run watch                    # Watch mode — rebuilds on change, no version
 npm run set-version -- 1.1.0     # Set version only, no build
 npm run format                   # Format source with Prettier
 npm test                         # Run the automated tests against the built bundle
+npm run coverage                 # Run the tests and write coverage/lcov.info for SonarQube
 ```
 
 The build (`scripts/build.mjs`):
