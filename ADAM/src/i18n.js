@@ -73,10 +73,11 @@ export function getDirectionStyle(locale) {
 // Keeps code left to right inside right-to-left text.
 const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
 
-// A chat command with the words, --flags and <values> after it; or the
-// Mod's name, whose last full stop would move to the other end.
-const CODE_IN_TEXT =
-  /![a-z][\w-]*(?: (?:--)?(?:[a-z][\w-]*|&lt;[\w|-]+&gt;))*|A\.D\.A\.M\.(?: v?\d[\d.]*)?/gi;
+// A chat command with the words, --flags and <values> after it.
+const COMMAND_IN_TEXT = /![a-z][\w-]*(?: [a-z&-][\w&;|-]*)*/gi;
+
+// The Mod's name (and version), whose last full stop would move to the other end.
+const NAME_IN_TEXT = /A\.D\.A\.M\.(?: v?\d[\d.]*)?/g;
 
 /**
  * Returns the CSS that keeps code left to right in a right-to-left locale.
@@ -122,7 +123,8 @@ export function keepBlockLtr(html, locale) {
 export function keepCodeLtr(html, locale) {
   if (!isRtlLocale(locale)) return html;
   // Only text is searched: a tag holds the commands of links
-  const spans = (text) => text.replaceAll(CODE_IN_TEXT, (code) => keepLtr(code, locale));
+  const ltr = (code) => keepLtr(code, locale);
+  const spans = (text) => text.replaceAll(COMMAND_IN_TEXT, ltr).replaceAll(NAME_IN_TEXT, ltr);
   const [start, ...rest] = html.split('<');
   let inCode = false;
   const parts = rest.map((part) => {
