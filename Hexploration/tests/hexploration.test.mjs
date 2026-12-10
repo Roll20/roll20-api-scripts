@@ -853,6 +853,299 @@ describe('maintenance', () => {
   });
 });
 
+describe('restarts', () => {
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+
+  it('keeps every kind of saved data', () => {
+    const game = readyGame();
+    game.command('!hexploration set maxDistance 2');
+    game.command('!hexploration set revealMode glimpse');
+    game.command('!hexploration set revealDistance 1');
+    game.command('!hexploration fill', [drawRect(game, 0, 0, 1000, 700)]);
+    const pathAt = (key) => game.objects.get(game.hexState().pages.page1.hexes[key].id);
+    // Found first, so it leaves a found place behind
+    const grove = pathAt('1,1');
+    game.command('!hexploration place Grove', [grove]);
+    game.command('!hexploration reveal', [grove]);
+    game.command('!hexploration place Camp', [pathAt('1,6')]);
+    game.command('!hexploration name Cave', [pathAt('1,8')]);
+    const village = addToken(game, JG_V, 5, 6, {
+      controlledby: '',
+      layer: 'map',
+      width: 210,
+      height: 210,
+    });
+    const pin = addPin(game, JG_V, 2, 10);
+    const waiting = addToken(game, JG_V, 13, 16, { controlledby: '' });
+    game.command('!hexploration mark', [village, pin, waiting]);
+    const ship = addToken(game, JG_V, 13, 14, { controlledby: '', layer: 'map' });
+    game.command('!hexploration explorer', [ship]);
+    addToken(game, JG_V, 8, 3, { controlledby: '', showplayers_name: true });
+    game.command('!hexploration rescan');
+    const hero = addToken(game, JG_V, 4, 1);
+    game.move(hero, ...hexToPixel(JG_V, 5, 1));
+    game.command('!hexploration page set revealDistance 3');
+    const [x, y] = hexToPixel(JG_V, 13, 18);
+    const snapped = addToken(game, JG_V, 13, 18, { left: x + 1, top: y + 1, controlledby: '' });
+    game.command('!hexploration calibrate', [snapped]);
+
+    // The game really holds one of each before the restart
+    const before = plain(game.hexState());
+    const page = before.pages.page1;
+    const hexes = Object.values(page.hexes);
+    assert.equal(page.foundPlaces['1,1'].name, 'Grove');
+    assert.equal(Object.keys(page.calibration).length, 4);
+    assert.ok(hexes.some((h) => h.reticleId) && hexes.some((h) => h.nameId));
+    assert.ok(hexes.some((h) => h.glimpsed) && hexes.every((h) => h.maxDistance === 2));
+    assert.ok(hexes.some((h) => h.area) && hexes.some((h) => h.areaKey));
+    assert.ok(hexes.some((h) => h.iconType === 'pin' && h.iconVisibleTo === 'all'));
+    assert.ok(hexes.some((h) => h.iconLayer === 'map'));
+    assert.equal(before.pendingLocations[waiting.id], 'page1');
+    assert.equal(before.explorers[ship.id], 'page1');
+    assert.equal(Object.keys(before.coveredTokens).length, 1);
+
+    game.ready();
+    assert.deepEqual(plain(game.hexState()), before);
+  });
+
+  it('drops damaged data and keeps the rest', () => {
+    const hex = (id, extra) => ({ id, type: 'pathv2', ...extra });
+    const game = createSandbox({
+      state: {
+        Hexploration: {
+          schemaVersion: 2,
+          config: { revealDistance: 'lots', strokeWidth: 3 },
+          pages: {
+            page1: {
+              hexes: {
+                '1,1': hex('-h1', { maxDistance: -4, area: ['x', 7], areaKey: 'nowhere' }),
+                '1,2': hex('-h2', { type: 'blob', iconId: '-tok', iconLayer: 'weather' }),
+                nonsense: hex('-h3'),
+                '1,4': { name: 'no path' },
+                '1,5': 'text',
+              },
+              settings: { revealDistance: 2, revealMode: 'sideways', fillColor: 'red' },
+              calibration: { colStep: 70, rowStep: 'wide' },
+              foundPlaces: { '2,2': { name: 'no reticle' }, bad: { reticleId: '-r' }, '3,3': null },
+            },
+            page2: 'broken',
+          },
+          pendingLocations: { '-a': 'page1', '-b': null },
+          coveredTokens: { '-c': { pageId: 'page1' }, '-d': null },
+          lastFill: 'yesterday',
+        },
+      },
+    });
+    games.push(game);
+    game.add('page', { _id: 'page2', grid_type: 'hex' });
+    for (const id of ['-h1', '-h2', '-h3']) {
+      game.add('pathv2', { _id: id, _pageid: 'page1' });
+    }
+    game.add('graphic', { _id: '-tok', _pageid: 'page1', layer: 'gmlayer', left: 0, top: 0 });
+    game.ready();
+
+    const s = plain(game.hexState());
+    assert.equal(s.config.revealDistance, 1, 'bad setting gets its default');
+    assert.equal(s.config.strokeWidth, 3);
+    assert.deepEqual(s.pages.page1, {
+      hexes: {
+        '1,1': { id: '-h1', type: 'pathv2', row: 1, col: 1 },
+        '1,2': { id: '-h2', type: null, row: 1, col: 2, iconId: '-tok' },
+      },
+      settings: { revealDistance: 2 },
+      calibration: null,
+      foundPlaces: {},
+    });
+    assert.deepEqual(s.pages.page2.hexes, {});
+    assert.deepEqual(s.pendingLocations, { '-a': 'page1' });
+    assert.deepEqual(s.coveredTokens, {});
+    assert.equal(s.lastFill, null);
+  });
+
+  it('forgets a page deleted while the game was closed', () => {
+    const game = readyGame();
+    game.command('!hexploration fill', [drawRect(game, 0, 0, 400, 400)]);
+    game.objects.delete('page1');
+    game.ready();
+    assert.equal(game.hexState().pages.page1, undefined);
+    assert.ok(game.chat.some((c) => /no longer exist/.test(c.text)));
+  });
+});
+
+describe('deleted objects', () => {
+  it('forgets the hexes of a deleted page', () => {
+    const game = readyGame();
+    game.command('!hexploration fill', [drawRect(game, 0, 0, 400, 400)]);
+    game.objects.get('page1').remove();
+    assert.equal(game.hexState().pages.page1, undefined);
+  });
+
+  it('forgets a pin deleted while it waits for a fill', () => {
+    const game = readyGame();
+    const pin = addPin(game, JG_V, 2, 2);
+    game.command('!hexploration mark', [pin]);
+    assert.equal(game.hexState().pendingLocations[pin.id], 'page1');
+    pin.remove();
+    assert.equal(pin.id in game.hexState().pendingLocations, false);
+  });
+
+  it('the public API ignores a token that is gone', () => {
+    const game = readyGame();
+    assert.equal(game.sandbox.Hexploration.revealAround('-gone'), 0);
+  });
+});
+
+describe('rescanning', () => {
+  function filledGame() {
+    const game = readyGame();
+    game.command('!hexploration set revealDistance 0');
+    game.command('!hexploration fill', [drawRect(game, 0, 0, 700, 500)]);
+    return game;
+  }
+  const hexAt = (game, key) => game.hexState().pages.page1.hexes[key];
+
+  it('drops hexes whose path vanished without an event, with their labels', () => {
+    const game = filledGame();
+    const hex = hexAt(game, '2,3');
+    game.command('!hexploration name Cave', [game.objects.get(hex.id)]);
+    const { nameId } = hexAt(game, '2,3');
+    game.objects.delete(hex.id);
+    game.command('!hexploration rescan');
+    assert.equal(hasHex(game, 2, 3), false);
+    assert.equal(game.objects.has(nameId), false);
+  });
+
+  it('forgets labels, icons, areas and reticles deleted by hand', () => {
+    const game = filledGame();
+    game.command('!hexploration place Camp', [game.objects.get(hexAt(game, '1,2').id)]);
+    const lake = addToken(game, JG_V, 4, 5, { controlledby: '', width: 210, height: 210 });
+    game.command('!hexploration mark', [lake]);
+    const { nameId, reticleId } = hexAt(game, '1,2');
+    const area = [...hexAt(game, '4,5').area];
+    assert.ok(area.length > 0);
+    for (const id of [nameId, reticleId, lake.id]) {
+      game.objects.delete(id);
+    }
+    game.command('!hexploration rescan');
+    assert.equal(hexAt(game, '1,2').nameId, undefined);
+    assert.equal(hexAt(game, '1,2').reticleId, undefined);
+    assert.equal(hexAt(game, '4,5').iconId, undefined);
+    assert.ok(area.every((key) => hexAt(game, key).areaKey === undefined));
+  });
+
+  it('unlinks the area of a place whose centre hex is gone', () => {
+    const game = filledGame();
+    const lake = addToken(game, JG_V, 4, 5, { controlledby: '', width: 210, height: 210 });
+    game.command('!hexploration mark', [lake]);
+    const centre = hexAt(game, '4,5');
+    const area = [...centre.area];
+    game.objects.delete(centre.id);
+    game.command('!hexploration rescan');
+    assert.ok(area.every((key) => hexAt(game, key).areaKey === undefined));
+  });
+
+  it('re-links labels and hidden white-tower tokens after the records are lost', () => {
+    const game = filledGame();
+    game.command('!hexploration name Cave', [game.objects.get(hexAt(game, '2,3').id)]);
+    const { nameId } = hexAt(game, '2,3');
+    const [x, y] = hexToPixel(JG_V, 3, 5);
+    game.add('text', {
+      _pageid: 'page1',
+      layer: 'gmlayer',
+      text: 'GM note',
+      left: x + 20,
+      top: y,
+    });
+    const tower = addToken(game, JG_V, 4, 4, {
+      controlledby: '',
+      layer: 'gmlayer',
+      statusmarkers: 'white-tower',
+    });
+    addToken(game, JG_V, 4, 2, { controlledby: '', layer: 'gmlayer' });
+    game.hexState().pages.page1.hexes = {};
+    game.command('!hexploration rescan');
+    assert.equal(hexAt(game, '2,3').nameId, nameId);
+    assert.equal(hexAt(game, '2,3').name, 'Cave');
+    assert.equal(hexAt(game, '4,4').iconId, tower.id);
+    assert.equal(hexAt(game, '4,2').iconId, undefined, 'an ordinary GM token is left alone');
+    assert.equal(hexAt(game, '3,5').nameId, undefined, 'a note off the centre is left alone');
+  });
+
+  it('removes a found place, and its label, when its reticle was deleted', () => {
+    const game = filledGame();
+    const path = game.objects.get(hexAt(game, '2,3').id);
+    game.command('!hexploration place Grove', [path]);
+    game.command('!hexploration reveal', [path]);
+    const { reticleId, labelId } = game.hexState().pages.page1.foundPlaces['2,3'];
+    game.command('!hexploration rescan');
+    assert.ok(game.hexState().pages.page1.foundPlaces['2,3'], 'kept while its reticle exists');
+    game.objects.delete(reticleId);
+    game.command('!hexploration rescan');
+    assert.equal(game.hexState().pages.page1.foundPlaces['2,3'], undefined);
+    assert.equal(game.objects.has(labelId), false);
+  });
+
+  it('does not adopt drawings that are not hexes', () => {
+    const game = filledGame();
+    const before = hexCount(game);
+    // Six corners, centred on a hex, but half the size
+    const [x, y] = hexToPixel(JG_V, 10, 15);
+    const small = [0, 60, 120, 180, 240, 300, 0].map((deg) => [
+      18 + 18 * Math.sin((deg * Math.PI) / 180),
+      18 - 18 * Math.cos((deg * Math.PI) / 180),
+    ]);
+    game.add('pathv2', {
+      _pageid: 'page1',
+      layer: 'objects',
+      shape: 'pol',
+      points: JSON.stringify(small),
+      x,
+      y,
+    });
+    drawRect(game, 900, 600, 1000, 700);
+    game.command('!hexploration rescan');
+    assert.equal(hexCount(game), before);
+  });
+});
+
+it('undo puts back the look and reveal distance of hexes a second fill restyled', () => {
+  const game = readyGame();
+  game.command('!hexploration set fillColor #112233');
+  game.command('!hexploration set maxDistance 2');
+  game.command('!hexploration fill', [drawRect(game, 0, 0, 700, 500)]);
+  const hexes = game.hexState().pages.page1.hexes;
+  const total = hexCount(game);
+  hexes['2,2'].glimpsed = true;
+  delete hexes['3,3'].maxDistance;
+  game.command('!hexploration set fillColor #445566');
+  game.command('!hexploration set maxDistance 1');
+  game.command('!hexploration fill', [drawRect(game, 0, 0, 700, 500)]);
+  const path = game.objects.get(hexes['2,2'].id);
+  assert.equal(path.attrs.fill, '#445566');
+  assert.equal(hexes['2,2'].maxDistance, 1);
+  assert.equal(hexes['2,2'].glimpsed, undefined);
+  game.command('!hexploration undo');
+  assert.equal(hexCount(game), total);
+  assert.equal(path.attrs.fill, '#112233');
+  assert.equal(hexes['2,2'].maxDistance, 2);
+  assert.equal(hexes['2,2'].glimpsed, true);
+  assert.equal(hexes['3,3'].maxDistance, undefined);
+});
+
+it('accepts language codes in any case, and refuses unknown ones', () => {
+  const game = readyGame();
+  for (const [typed, code] of [
+    ['FR', 'fr'],
+    ['pt-br', 'pt-BR'],
+    ['EN', 'en-US'],
+  ]) {
+    game.command(`!hexploration set language ${typed}`);
+    assert.equal(game.hexState().config.language, code, typed);
+  }
+  game.command('!hexploration set language klingon');
+  assert.equal(game.hexState().config.language, 'en-US');
+});
+
 describe('Legacy games and v1 upgrade', () => {
   it('draws Legacy paths in a Legacy game', () => {
     const game = readyGame({ jumpgate: false });
