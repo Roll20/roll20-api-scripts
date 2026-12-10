@@ -5,7 +5,7 @@
  * Name: TaskAutomation
  * Script: TaskAutomation.js
  * Version: 1.1.0
- * Built: 2026-12-09T19:06:35.540Z
+ * Built: 2026-12-10T20:18:13.638Z
  */
 const TaskAutomationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const TaskAutomationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'TaskAutomation';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T19:06:35.540Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T20:18:13.638Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -9571,7 +9571,8 @@ const TaskAutomationMod = (() => {
 
   /**
    * Converts a string parameter value to the declared number or boolean type.
-   * Strings other than "true" and "false" stay as they are for booleans.
+   * Strings other than "true" and "false" stay as they are for booleans, and
+   * blank strings for numbers (`Number('')` would be 0), so both are refused.
    *
    * @param {object} spec Parameter declaration.
    * @param {*} value Raw value.
@@ -9582,7 +9583,7 @@ const TaskAutomationMod = (() => {
       return value;
     }
     if (spec.type === 'number') {
-      return Number(value);
+      return value.trim() ? Number(value) : value;
     }
     if (spec.type === 'boolean' && value === 'true') {
       return true;
@@ -18332,16 +18333,30 @@ const TaskAutomationMod = (() => {
         ],
       };
     });
-    const next =
-      runs.length > page * 15
-        ? buildButtonGrid([
-            buildSecondaryButton(
-              t('dashboard.next', l),
-              cmd('instance', 'list', '--page', String(page + 1))
-            ),
-          ])
-        : '';
-    whisper(playerId, t('titles.runs', l), [buildButtonRows(rows, TWO_COLUMNS), next]);
+    const pager = runListPager(opts, page, runs.length > page * 15, l);
+    whisper(playerId, t('titles.runs', l), [buildButtonRows(rows, TWO_COLUMNS), pager]);
+  }
+
+  /**
+   * Builds the Previous and Next buttons of the runs list, which keep its filters.
+   *
+   * @param {object} opts Options of the list.
+   * @param {number} page Page shown.
+   * @param {boolean} more There is a page after this one.
+   * @param {string} l Language.
+   * @returns {string} HTML, or '' when there is only one page.
+   */
+  function runListPager(opts, page, more, l) {
+    const filters = ['status', 'definition']
+      .filter((name) => opts[name])
+      .flatMap((name) => [`--${name}`, opts[name]]);
+    const button = (label, target) =>
+      buildSecondaryButton(label, cmd('instance', 'list', ...filters, '--page', String(target)));
+    const buttons = [
+      ...(page > 1 ? [button(t('dashboard.prev', l), page - 1)] : []),
+      ...(more ? [button(t('dashboard.next', l), page + 1)] : []),
+    ];
+    return buttons.length ? buildButtonGrid(buttons) : '';
   }
 
   /**
