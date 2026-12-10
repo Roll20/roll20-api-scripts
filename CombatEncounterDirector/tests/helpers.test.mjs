@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { buildButtonGrid, button, buttonLines } from '../src/chat.js';
 import { stripEnumeration } from '../src/reinforcements.js';
 import { getCleanImgsrc, parenthesised } from '../src/utils.js';
 
@@ -86,4 +87,14 @@ test('parenthesised matches the old expression', () => {
   for (const text of texts) {
     assert.equal(parenthesised(text), oldParenthesised(text), text);
   }
+});
+
+test('button height counts the lines a label wraps to', () => {
+  const lines = (label, width) => buttonLines([button(label, '!ced'), null], width);
+  assert.equal(lines('Boss', 100), 1);
+  assert.equal(lines('Apply Scaling to Selected', 100), 2);
+  assert.equal(lines('x'.repeat(50), 100), 5, 'a long word breaks');
+  assert.equal(lines('\u4FDD'.repeat(12), 100), 2, 'Chinese and Japanese letters are wide');
+  assert.equal(buttonLines([], 100), 1);
+  assert.equal(buildButtonGrid([null]), '');
 });
