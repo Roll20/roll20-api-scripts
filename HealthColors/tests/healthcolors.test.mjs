@@ -255,7 +255,9 @@ test('!aura set language switches the menu and the Help handout', async () => {
 test('the Help handout language buttons sit in a fixed-width column, one line high', async () => {
   const g = await game();
   const notes = g.handouts()[0].get('notes');
-  const cells = [...notes.matchAll(/<td style="background:[^"]*height:([\d.]+em)[^"]*"[^>]*><a[^>]*href="!aura set language /g)];
+  const cells = [
+    ...notes.matchAll(/<td style="background:[^"]*height:([\d.]+em)[^"]*"[^>]*><a[^>]*href="!aura set language /g),
+  ];
   assert.equal(cells.length, 24);
   assert.deepEqual([...new Set(cells.map((m) => m[1]))], ['1.67em']);
   assert.match(notes, /width:104px/);
