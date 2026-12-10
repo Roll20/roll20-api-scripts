@@ -588,3 +588,57 @@ test('flag values can be quoted, and a missing or wrong one is reported', () => 
   assert.equal(parseIntegerFlag('--x 6', /--x/, 1, 5).valid, false);
   assert.equal(parseIntegerFlag('--x y', /--x/, 1, 5).found, false);
 });
+
+// Upkeep and damaged data
+
+test("upkeep: only a token's last six moves are kept, so saved data does not grow", () => {
+  const api = game();
+  const tok = api.token('Hero', { left: 315, top: 315 });
+  for (const direction of ['n', 'n', 'e', 'e', 's', 's', 'w', 'nw']) {
+    api.command(`!adam --move ${direction}`, [tok]);
+  }
+  assert.equal(
+    JSON.stringify(api.adam().tokenStates[tok.id].moveHistory),
+    JSON.stringify(['e', 'e', 's', 's', 'w', 'nw'])
+  );
+});
+
+test('upkeep: ADAM still works when Roll20 does not make the Help handout', () => {
+  const api = createSandbox();
+  const { createObj } = api.sandbox;
+  api.sandbox.createObj = (type, attrs) =>
+    type === 'handout' ? undefined : createObj(type, attrs);
+  api.ready();
+  const tok = api.token('Hero', { left: 315, top: 315 });
+  assert.doesNotMatch(say(api, '!adam --config'), /journal\.roll20\.net/, 'no dead Help button');
+  api.command('!adam --move e', [tok]);
+  assert.equal(tok.get('left'), 385);
+});
+
+test('upkeep: a token deleted while selected gets an error, not a crash', () => {
+  const api = game();
+  const tok = api.token('Hero');
+  tok.remove();
+  for (const command of ['--move n', '--face n', '--state dash', '--profile show']) {
+    assert.match(say(api, `!adam ${command}`, [tok]), /token/i, command);
+  }
+  assert.equal(JSON.stringify(api.adam().tokenStates), '{}');
+});
+
+test('upkeep: a token whose profile was deleted or is damaged still moves', () => {
+  const api = game({ state: { ADAM: { profiles: { odd: { name: 'Odd' } } } } });
+  const tok = api.token('Hero', { left: 315, top: 315, currentSide: 1 });
+  for (const id of ['gone', 'odd']) {
+    api.adam().tokenProfiles[tok.id] = id;
+    const left = tok.get('left');
+    api.command('!adam --move e', [tok]);
+    assert.equal(tok.get('left'), left + 70, id);
+    assert.equal(tok.get('currentSide'), 1, id);
+  }
+});
+
+test('upkeep: a saved language ADAM does not know falls back to English', () => {
+  const api = game({ state: { ADAM: { settings: { language: 'tlh' } } } });
+  assert.match(say(api, '!adam --config'), /Grid Size/);
+  assert.match(api.handout('ADAM - Help').get('notes'), /Languages/);
+});
