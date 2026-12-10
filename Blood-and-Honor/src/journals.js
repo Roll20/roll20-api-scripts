@@ -26,7 +26,16 @@ import {
   SCRIPT_NAME,
   SCRIPT_VERSION,
 } from './constants.js';
-import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
+import {
+  getCodeDirectionStyle,
+  getDirectionStyle,
+  getLocale,
+  isRtl,
+  keepCodeLtr,
+  LOCALE_DEFINITIONS,
+  t,
+  tRaw,
+} from './i18n.js';
 import { COMMAND_LIST } from './menu.js';
 import { getLang } from './state.js';
 import { escapeHtml } from './utils.js';
@@ -80,10 +89,13 @@ const API_ROWS = [
  *
  * @param {string[]} headings Column headings (escaped here).
  * @param {string[][]} rows Row cells (trusted HTML).
+ * @param {string} lang Locale.
  * @returns {string} HTML string.
  */
-function table(headings, rows) {
-  const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+function table(headings, rows, lang) {
+  // A heading starts the line, over its column
+  const th = isRtl(lang) ? `${STYLE.th}text-align:right;` : STYLE.th;
+  const head = headings.map((h) => `<th style="${th}">${escapeHtml(h)}</th>`).join('');
   const body = rows
     .map(
       (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
@@ -190,7 +202,8 @@ export function buildHelpHtml(locale) {
   const lang = getLocale(locale);
   const h = (key, vars) => escapeHtml(t('handout.' + key, lang, vars));
   const raw = (key) => tRaw('handout.' + key, lang);
-  const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
+  const code = (text) =>
+    `<span style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</span>`;
   const p = (key) => `<p style="${STYLE.p}">${h(key)}</p>`;
   const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
   const points = (key) => section(key, list(raw(key + '.points')));
@@ -216,7 +229,7 @@ export function buildHelpHtml(locale) {
     escapeHtml(def.nativeName || def.name),
   ]);
 
-  return [
+  const html = [
     `<div style="${STYLE.outer}${getDirectionStyle(lang)}">`,
     handoutHeader(
       SCRIPT_NAME,
@@ -232,24 +245,29 @@ export function buildHelpHtml(locale) {
     points('otherMods'),
     section(
       'commands',
-      p('commands.intro') + table(heads('commands.colCommand', 'commands.colDesc'), commands)
+      p('commands.intro') + table(heads('commands.colCommand', 'commands.colDesc'), commands, lang)
     ),
     section(
       'settings',
-      p('settings.intro') + table(heads('settings.colKey', 'settings.colDesc'), settings)
+      p('settings.intro') + table(heads('settings.colKey', 'settings.colDesc'), settings, lang)
     ),
-    section('api', p('api.intro') + table(heads('api.colFunction', 'api.colDesc'), api)),
+    section('api', p('api.intro') + table(heads('api.colFunction', 'api.colDesc'), api, lang)),
     points('upgrading'),
     points('troubleshooting'),
     section(
       'languages',
       `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>` +
-        table(heads('languages.colCode', 'languages.colLanguage', 'languages.colNative'), locales)
+        table(
+          heads('languages.colCode', 'languages.colLanguage', 'languages.colNative'),
+          locales,
+          lang
+        )
     ),
     section('credits', credits(h)),
     `<div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>`,
     '</div>',
   ].join('');
+  return keepCodeLtr(html, lang);
 }
 
 /**

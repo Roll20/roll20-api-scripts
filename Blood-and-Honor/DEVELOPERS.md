@@ -28,26 +28,26 @@ node scripts/check-locale.mjs
 
 ## Module Responsibilities
 
-| Module           | Responsibility                                                                                                  |
-| ---------------- | --------------------------------------------------------------------------------------------------------------- |
-| `index.js`       | Startup, event registration, guarded handlers, the global `BloodAndHonor` object.                               |
-| `ready.js`       | The welcome card (first install) and the ready card (each start, when `showReadyMessage` is on).                |
-| `triggers.js`    | The rules: `judgeHp` (spatter, pool), `judgeMove` (trail), levels, last-seen hit points, DeathTracker status.   |
-| `decals.js`      | Laying blood graphics and recording them; clearing, undo, page cap, lifetime, bringing blood to the front.      |
-| `watch.js`       | Finds hit point changes Roll20 never reports: re-checks after Mod commands, and linked attribute changes.       |
-| `hp.js`          | Which bar holds hit points, reading it, and the value before a change.                                          |
-| `rules.js`       | Who bleeds and in what colour: stored rules, GM-notes words, player or NPC.                                     |
-| `images.js`      | The nine default image slots, replacements, further images and picking one.                                     |
-| `integration.js` | Finding other Mods (DeathTracker, HealthColors, TokenMod, SmartAoE) and listening to them.                      |
-| `commands.js`    | `!blood` parsing and routing.                                                                                   |
-| `menu.js`        | Chat cards: menu, settings, levels, amounts, images, status, help; the command list.                            |
-| `journals.js`    | Help and Command Deck handouts.                                                                                 |
-| `state.js`       | Persistent state, setting validation, levels and amounts parsing, One-Click options, rules, pages switched off. |
-| `dice.js`        | `randomInteger` helpers: a roll, a chance, a value in a range.                                                  |
-| `chat.js`        | Chat cards, buttons, whispers and errors.                                                                       |
-| `i18n.js`        | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                                      |
-| `constants.js`   | Build placeholders, the command, defaults, choices, colours, image addresses and timings.                       |
-| `utils.js`       | Small helpers: escaping, number parsing, colours, GM notes, image addresses.                                    |
+| Module           | Responsibility                                                                                                                |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `index.js`       | Startup, event registration, guarded handlers, the global `BloodAndHonor` object.                                             |
+| `ready.js`       | The welcome card (first install) and the ready card (each start, when `showReadyMessage` is on).                              |
+| `triggers.js`    | The rules: `judgeHp` (spatter, pool), `judgeMove` (trail), levels, last-seen hit points, DeathTracker status.                 |
+| `decals.js`      | Laying blood graphics and recording them; clearing, undo, page cap, lifetime, bringing blood to the front.                    |
+| `watch.js`       | Finds hit point changes Roll20 never reports: re-checks after Mod commands, and linked attribute changes.                     |
+| `hp.js`          | Which bar holds hit points, reading it, and the value before a change.                                                        |
+| `rules.js`       | Who bleeds and in what colour: stored rules, GM-notes words, player or NPC.                                                   |
+| `images.js`      | The nine default image slots, replacements, further images and picking one.                                                   |
+| `integration.js` | Finding other Mods (DeathTracker, HealthColors, TokenMod, SmartAoE) and listening to them.                                    |
+| `commands.js`    | `!blood` parsing and routing.                                                                                                 |
+| `menu.js`        | Chat cards: menu, settings, levels, amounts, images, status, help; the command list.                                          |
+| `journals.js`    | Help and Command Deck handouts.                                                                                               |
+| `state.js`       | Persistent state, setting validation, levels and amounts parsing, One-Click options, rules, pages switched off.               |
+| `dice.js`        | `randomInteger` helpers: a roll, a chance, a value in a range.                                                                |
+| `chat.js`        | Chat cards, buttons, whispers and errors.                                                                                     |
+| `i18n.js`        | Translation lookup (`t`, `tRaw`), locale normalisation and text direction (right-to-left cards, commands kept left to right). |
+| `constants.js`   | Build placeholders, the command, defaults, choices, colours, image addresses and timings.                                     |
+| `utils.js`       | Small helpers: escaping, number parsing, colours, GM notes, image addresses.                                                  |
 
 ## State
 

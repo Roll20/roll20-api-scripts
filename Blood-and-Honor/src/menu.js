@@ -31,7 +31,7 @@ import {
 } from './constants.js';
 import { countAll, countBlood } from './decals.js';
 import { hpBarSource } from './hp.js';
-import { LOCALE_DEFINITIONS, t } from './i18n.js';
+import { getLtrMark, isRtl, LOCALE_DEFINITIONS, t } from './i18n.js';
 import { candidates, defaultAddress } from './images.js';
 import { deathTrackerBloodied, deathTrackerInstalled, modsFound } from './integration.js';
 import { getLang, getSettings, getState, isPageOff } from './state.js';
@@ -250,7 +250,10 @@ export function showMenu(playerId) {
         buttons: [b2(pageOn ? 'turnOff' : 'turnOn', pageCommand)],
       },
     ]),
-    buildRow(t('menu.count', lang), `<strong>${countBlood(pageId)}</strong> / ${settings.pageCap}`),
+    buildRow(
+      t('menu.count', lang),
+      `${getLtrMark(lang)}<strong>${countBlood(pageId)}</strong> / ${settings.pageCap}`
+    ),
     buildSectionLabel(t('sections.clear', lang)),
     buildButtonGrid([
       b('clearPage', 'clear page'),
@@ -489,7 +492,7 @@ export function showLevels(playerId) {
       label: t('levels.row', lang, { n }),
       buttons: [
         button(
-          `≤ ${level.percent}%`,
+          `${getLtrMark(lang)}≤ ${level.percent}%`,
           `${COMMAND} level ${n} ${askPercent(level.percent)} ${level.amount} --menu`
         ),
         button(
@@ -786,9 +789,10 @@ export function showStatus(playerId) {
  */
 export function showHelp(playerId) {
   const lang = getLang();
+  const indent = isRtl(lang) ? 'right' : 'left';
   const rows = COMMAND_LIST.map(
     ([cmd, key]) =>
-      `<div style="margin:2px 0"><code>${escapeForChat((COMMAND + ' ' + cmd).trim())}</code><div style="font-size:0.85em;margin-left:8px">${escapeHtml(t('help.' + key, lang))}</div></div>`
+      `<div style="margin:2px 0"><code>${escapeForChat((COMMAND + ' ' + cmd).trim())}</code><div style="font-size:0.85em;margin-${indent}:8px">${escapeHtml(t('help.' + key, lang))}</div></div>`
   );
   whisper(playerId, t('titles.help', lang), [
     ...rows,
