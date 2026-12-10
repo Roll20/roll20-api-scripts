@@ -25,4 +25,6 @@
 | `tests/calc.test.mjs`         | `%%calc:…%%`, `%%attr:…%%` and calculations kept in a master's options.                         |
 | `tests/units.test.mjs`        | The parsers, the hash and names such as `constructor`, without a sandbox.                       |
 | `tests/house.test.mjs`        | The house look: welcome and ready cards, the setting, One-Click option, light and dark themes.  |
-| `scripts/`                    | Build and version tools.                                                                        |
+| `tests/refusals.test.mjs`     | What it says when it cannot do something, the public object and deleting rows.                  |
+| `tests/tools.test.mjs`        | The working parts of the coverage report.                                                       |
+| `scripts/`                    | Build, version and test coverage tools.                                                         |
