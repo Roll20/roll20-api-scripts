@@ -14,7 +14,7 @@ import {
   SETTING_CHOICES,
   STATE_KEY,
 } from './constants.js';
-import { getLocale } from './i18n.js';
+import { getLocale, normalizeLocale } from './i18n.js';
 import { clamp, isRecord, toNumber, toText } from './utils.js';
 
 /**
@@ -155,7 +155,7 @@ export function normaliseSetting(key, raw) {
     return undefined;
   }
   if (key === 'language') {
-    return getLocale(raw);
+    return normalizeLocale(raw) || undefined;
   }
   if (key === 'showReadyMessage') {
     return onOff(raw);

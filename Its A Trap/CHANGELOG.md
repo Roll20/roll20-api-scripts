@@ -33,6 +33,8 @@ It's a Trap! gets the house look shared by MidNiteShadow7's Mods (an optional re
 - The Traps on this page, Trap check and Delayed traps cards showed the buttons in place of each trap's name. The name is back.
 - A fresh checkout failed to build: two source files had capitals in their names but were imported in lower case.
 - With the trap theme set to None, a theme button on an older TrapMaker card reported "modifyTrapProperty is not a function". It now leaves the trap unchanged and asks you to choose a theme in Settings.
+- A language It's a Trap! doesn't have, such as `!itsatrap lang klingon`, switched the game to English. It is now refused, and the language stays as it was. The same goes for the One-Click option.
+- Names built into JavaScript, such as `constructor`, were taken for languages. They are now refused too.
 
 ## [4.0.0] - 2026-12-07
 
