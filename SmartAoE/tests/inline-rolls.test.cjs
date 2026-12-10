@@ -5,7 +5,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const SCRIPT = fs.readFileSync(path.join(__dirname, '..', 'SmartAoE.js'), 'utf8');
+const { pathToFileURL } = require('node:url');
+// scripts/coverage.mjs points this at a bundle with a source map
+const SCRIPT_FILE = process.env.SMARTAOE_TEST_BUNDLE || path.join(__dirname, '..', 'SmartAoE.js');
+const SCRIPT = fs.readFileSync(SCRIPT_FILE, 'utf8');
 
 /** Loads SmartAoE with stubbed Roll20 globals, fires ready, and returns a function that sends a chat message */
 function sandbox() {
@@ -56,7 +59,7 @@ function sandbox() {
       getRollData: (msg) => (msg.inlinerolls || []).map((r) => ({ total: r.results.total, expression: r.expression })),
     },
   });
-  vm.runInContext(SCRIPT, context);
+  vm.runInContext(SCRIPT, context, { filename: pathToFileURL(SCRIPT_FILE).href });
   (events.ready || []).forEach((fn) => fn());
   const send = async (content, extra = {}) => {
     messages.length = 0;

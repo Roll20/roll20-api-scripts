@@ -10,13 +10,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
 const require = createRequire(import.meta.url);
 const underscore = require('underscore');
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BUNDLE = fs.readFileSync(path.join(__dirname, '..', 'SmartAoE.js'), 'utf8');
+// scripts/coverage.mjs points this at a bundle with a source map
+const BUNDLE_FILE = process.env.SMARTAOE_TEST_BUNDLE || path.join(__dirname, '..', 'SmartAoE.js');
+const BUNDLE = fs.readFileSync(BUNDLE_FILE, 'utf8');
 
 /**
  * Decodes the HTML entities the Mod's output uses.
@@ -385,6 +387,6 @@ export function createSandbox({ state = {}, seed = 1, setup } = {}) {
   vm.createContext(sandbox);
   sandbox.__random = random;
   vm.runInContext('Math.random = __random;', sandbox);
-  vm.runInContext(BUNDLE, sandbox);
+  vm.runInContext(BUNDLE, sandbox, { filename: pathToFileURL(BUNDLE_FILE).href });
   return api;
 }

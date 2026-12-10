@@ -20,6 +20,7 @@ Versions before 1.1.0 were one hand-edited file. In 1.1.0 it was split into modu
 npm install
 npm run build -- --no-bump   # bundle into SmartAoE.js and <version>/SmartAoE.js
 npm test                     # every test in tests/
+npm run coverage             # the tests with line coverage of src/, into coverage/lcov.info for SonarQube
 npm run format               # Prettier, using .prettierrc
 ```
 

@@ -9,6 +9,7 @@
     "set-version": "node scripts/bump-version.mjs",
     "watch": "node scripts/build.mjs --watch",
     "test": "node --test \"tests/*.test.mjs\" \"tests/*.test.cjs\"",
+    "coverage": "node scripts/coverage.mjs",
     "format": "prettier --write \"rollup.config.js\" \"src/**/*.js\" \"tests/**/*.{mjs,cjs}\" \"*.md\" \"scripts/**/*.mjs\"",
     "sync-locales": "node scripts/sync-locales.mjs",
     "regenerate-locales": "node scripts/sync-locales.mjs --regenerate",
