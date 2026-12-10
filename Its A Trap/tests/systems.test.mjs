@@ -231,6 +231,105 @@ test('World of Darkness: the sheet and attribute names are set in TrapMaker', as
   assert.match(api.allChat(), /Perception \+ Alertness 5 vs 1/);
 });
 
+// Changes theme properties as TrapMaker's buttons do, and returns the trap's settings.
+function changeProperties(api, trap, ...changes) {
+  for (const change of changes) {
+    api.command(`!itsatrap theme ${trap.id} ${change}`);
+  }
+  return JSON.parse(trap.get('gmnotes'));
+}
+
+test('Gamma World: TrapMaker sets and clears the attack, damage and spot DC', () => {
+  const { api } = startWith('gammaworld7');
+  const trap = addTrap(api, { config: { message: 'Click!' } });
+  const set = changeProperties(
+    api,
+    trap,
+    'attack&&6&&ref',
+    'damage&&2d6',
+    'missHalf&&yes',
+    'spotDC&&15'
+  );
+  assert.deepEqual([set.attack, set.defense], [6, 'ref']);
+  assert.deepEqual([set.damage, set.missHalf, set.spotDC], ['2d6', true, 15]);
+  assert.match(api.allChat(), /\+6 vs ref/);
+  const cleared = changeProperties(api, trap, 'attack&&&&ref', 'missHalf&&no');
+  assert.deepEqual(
+    [cleared.attack, cleared.defense, cleared.missHalf],
+    [undefined, undefined, false]
+  );
+  assert.equal(cleared.damage, '2d6');
+});
+
+test('Pathfinder: a save replaces the attack, and a blank attack clears it', () => {
+  const { api } = startWith('pathfinder', {
+    state: { itsatrapthemepathfinder: { sheet: 'Community', trapSpotterAttempts: {} } },
+  });
+  const trap = addTrap(api, { config: { message: 'Click!' } });
+  const attack = changeProperties(api, trap, 'attack&&5&&touch AC');
+  assert.deepEqual([attack.attack, attack.attackVs], [5, 'touch AC']);
+  const save = changeProperties(api, trap, 'save&&ref&&14&&yes');
+  assert.deepEqual([save.save, save.saveDC, save.hideSave], ['ref', 14, true]);
+  assert.equal(save.attack, undefined);
+  assert.match(api.allChat(), /ref save DC 14 \(hide results\)/);
+  const cleared = changeProperties(api, trap, 'attack&&&&AC', 'save&&none');
+  assert.deepEqual(
+    [cleared.attack, cleared.attackVs, cleared.save],
+    [undefined, undefined, undefined]
+  );
+});
+
+test('Pathfinder: passive Perception is off until the GM turns it on', async () => {
+  const { api, token } = startWith('pathfinder', {
+    state: { itsatrapthemepathfinder: { sheet: 'Community', trapSpotterAttempts: {} } },
+    attrs: { Perception: 5 },
+  });
+  const trap = addTrap(api, { config: { spotDC: 15 } });
+  const search = async () => {
+    api.sandbox.ItsATrap.getTheme().passiveSearch(trap, token);
+    await api.settle(30);
+  };
+  await search();
+  assert.doesNotMatch(api.allChat(), /Vex notices a trap/);
+  changeProperties(api, trap, 'enablePassivePerception&&yes');
+  await search();
+  assert.match(api.allChat(), /Vex notices a trap/);
+});
+
+test('Roleplaying is Magic: TrapMaker sets the skill check, damage and spot difficulty', () => {
+  const { api } = startWith('rim4', { globals: { RiM4Dice: RIM4_DICE } });
+  const trap = addTrap(api, { config: { message: 'Click!' } });
+  const set = changeProperties(
+    api,
+    trap,
+    'skill&&athletics&&body&&9',
+    'damage&&1d6',
+    'missHalf&&yes',
+    'spotDif&&8'
+  );
+  assert.deepEqual(set.skill, { name: 'athletics', attr: 'body', dif: '9' });
+  assert.deepEqual([set.damage, set.missHalf, set.spotDif], ['1d6', true, 8]);
+});
+
+test('Roleplaying is Magic: Perception training decides who spots a trap', async () => {
+  // Passive Perception is 4 + mind 2, and 3 + 2 + 1 for training, + misc 1.
+  const skill = { trained: true, improved: true, greater: true, misc: 1 };
+  for (const [trained, spotted] of [
+    [undefined, false],
+    [skill, true],
+  ]) {
+    const { api, token } = startWith('rim4', {
+      attrs: { mind: 2 },
+      globals: { RiM4Dice: { ...RIM4_DICE, getSkill: () => trained } },
+    });
+    const trap = addTrap(api, { config: { spotDif: 13 } });
+    api.sandbox.ItsATrap.getTheme().passiveSearch(trap, token);
+    await api.settle(30);
+    assert.equal(/Vex notices a trap/.test(api.allChat()), spotted);
+    assert.equal(!!api.iatState().noticedTraps[trap.id], spotted);
+  }
+});
+
 test('a fresh game under Auto is told to choose a theme', () => {
   const api = createSandbox();
   api.ready();
