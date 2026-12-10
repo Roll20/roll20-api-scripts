@@ -289,20 +289,6 @@ const SpawnDefaultToken = (() => {
   ];
   const UDL_REFRESH_DELAY = 100;
 
-  //With --force, extra shifts (in half squares) for an even- or odd-sized origin token, by the signs of the X and Y offset.
-  //  EE = even width and even height, EO = even width and odd height, OE = odd width and even height. Odd and odd needs none.
-  const FORCE_SHIFTS = {
-    '0,0': { EE: [1, 1], EO: [1, 0], OE: [0, 1] },
-    '0,1': { EE: [1, 0], EO: [1, -1], OE: [0, 1] },
-    '0,-1': { EE: [1, 0], EO: [1, 1], OE: [0, -1] },
-    '1,0': { EE: [0, 1], EO: [0, 0], OE: [0, 1] },
-    '-1,0': { EE: [0, 1], EO: [0, 0], OE: [0, 1] },
-    '1,1': { EE: [0, 0], EO: [0, -1], OE: [0, 1] },
-    '-1,1': { EE: [0, 0], EO: [0, -1], OE: [0, 1] },
-    '1,-1': { EE: [0, 0], EO: [0, 1], OE: [0, -1] },
-    '-1,-1': { EE: [0, 0], EO: [0, 1], OE: [0, -1] },
-  };
-
   const point = (x, y) => ({ x, y });
   const isTrue = (text) => TRUE_WORDS.has(String(text).trim().toLowerCase());
   const isFalse = (text) => FALSE_WORDS.has(String(text).trim().toLowerCase());
@@ -1113,18 +1099,13 @@ const SpawnDefaultToken = (() => {
     const signY = Math.sign(data.offsetY);
     const correction = { x: (signX * (w - grid)) / 2, y: (signY * (h - grid)) / 2 };
     if (data.forceToSquare) {
-      //an even-sized origin token would otherwise spawn halfway between squares
-      const wEven = (w / grid) % 2 === 0;
-      const hEven = (h / grid) % 2 === 0;
-      let parity = '';
-      if (wEven) {
-        parity = hEven ? 'EE' : 'EO';
-      } else if (hEven) {
-        parity = 'OE';
+      //in a direction with no offset, the middle of an even-sized origin token is halfway between squares
+      if (signX === 0 && (w / grid) % 2 === 0) {
+        correction.x += grid / 2;
       }
-      const shift = FORCE_SHIFTS[`${signX},${signY}`][parity] || [0, 0];
-      correction.x += (shift[0] * grid) / 2;
-      correction.y += (shift[1] * grid) / 2;
+      if (signY === 0 && (h / grid) % 2 === 0) {
+        correction.y += grid / 2;
+      }
     }
     return correction;
   };

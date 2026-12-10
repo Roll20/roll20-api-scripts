@@ -183,16 +183,65 @@ describe('origin tokens bigger than one square', () => {
     ]);
   });
 
-  it('puts a token in a whole square beside one that is even in only one direction', async () => {
-    const beside = async (width, height, left, top) =>
+  // Where --force|true puts a token one square away from an origin token whose left and top edges
+  // are 420 px from the corner of the page: just past the edge, or with no offset in that
+  // direction, the middle square (the one after the middle for an even size)
+  const expected = (squaresWide, sign, grid) => {
+    const size = squaresWide * grid;
+    if (sign > 0) {
+      return 420 + size + grid / 2;
+    }
+    return sign < 0 ? 420 - grid / 2 : 420 + Math.floor(squaresWide / 2) * grid + grid / 2;
+  };
+
+  for (const [grid, increment] of [
+    [70, 1],
+    [140, 2],
+    [35, 0.5],
+  ]) {
+    it(`spawns in a whole square with --force, whatever the size and direction (${grid} px squares)`, async () => {
+      for (const wide of [1, 2, 3, 4]) {
+        for (const high of [1, 2, 3, 4]) {
+          const [width, height] = [wide * grid, high * grid];
+          for (const x of [-1, 0, 1]) {
+            for (const y of [-1, 0, 1]) {
+              const s = createSandbox({ page: { snapping_increment: increment } });
+              const origin = s.token('Cart', 420 + width / 2, 420 + height / 2, { width, height });
+              s.command(
+                `!Spawn --name|Goblin --size|1 --force|true --offset|${x},${y}`,
+                'gm1',
+                s.select(origin)
+              );
+              await s.settle(0);
+              assert.deepEqual(
+                positions(s),
+                [[expected(wide, x, grid), expected(high, y, grid)]],
+                `${wide}x${high} token, offset ${x},${y}`
+              );
+            }
+          }
+        }
+      }
+    });
+  }
+
+  it('keeps a row, column or cross in whole squares with --force', async () => {
+    const cart = { select: (s) => s.token('Cart', 420, 385, { width: 140, height: 70 }) };
+    const from = async (placement) =>
       positions(
-        await run('!Spawn --name|Goblin --size|1 --force|true --offset|1,0', {
-          select: (s) => s.token('Cart', left, top, { width, height }),
-        })
+        await run(
+          `!Spawn --name|Goblin --size|1 --force|true --offset|0,1 --qty|4 --placement|${placement}`,
+          cart
+        )
       );
-    assert.deepEqual(await beside(140, 70, 420, 385), [[525, 385]]);
-    assert.deepEqual(await beside(70, 140, 385, 420), [[455, 455]]);
-    assert.deepEqual(await beside(210, 210, 385, 385), [[525, 385]], 'no correction needed');
+    for (const placement of ['row', 'column', 'grid 2', 'cross 1', 'random 2']) {
+      const spots = await from(placement);
+      assert.equal(spots.length, 4);
+      assert.ok(
+        spots.flat().every((n) => (n - 35) % 70 === 0),
+        `${placement}: ${JSON.stringify(spots)}`
+      );
+    }
   });
 });
 
