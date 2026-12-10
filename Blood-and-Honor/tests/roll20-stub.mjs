@@ -267,6 +267,10 @@ export function createSandbox({
         selected: selected.map((o) => ({ _id: o.id, _type: o.attrs._type })),
       });
     },
+    /** Says something in ordinary chat. */
+    say(content, playerid = 'gm1') {
+      fire('chat:message', { type: 'general', content, playerid });
+    },
     edit(obj, changes) {
       const prev = { ...obj.attrs };
       Object.assign(obj.attrs, changes);
