@@ -835,3 +835,119 @@ test('a bar edited by hand is not counted again after the next Mod command', asy
   assert.equal(api.messages().filter((m) => /Concentration Save/.test(m.text)).length, 1);
   assertNoErrors(api);
 });
+
+test('other Mods can start, list and end concentration', async () => {
+  const api = await game();
+  const { token } = caster(api);
+  const drawing = api.token({ _subtype: 'drawing' });
+  const { Concentration } = api.sandbox;
+  assert.equal(Concentration.start('-none', 'Web'), false);
+  assert.equal(Concentration.start(drawing.id, 'Web'), false);
+  assert.equal(Concentration.spellOf(token.id), null);
+  assert.equal(Concentration.start(token.id, 'Web'), true);
+  assert.equal(Concentration.isConcentrating(token.id), true);
+  assert.equal(token.get('statusmarkers'), 'stopwatch');
+  assert.deepEqual(
+    Array.from(Concentration.list(), ({ name, spell }) => ({ name, spell })),
+    [{ name: 'Atala Dumein', spell: 'Web' }]
+  );
+  assert.equal(Concentration.end(token.id), true);
+  assert.equal(Concentration.end(token.id), false, 'it had already ended');
+  assert.equal(Concentration.list().length, 0);
+  assert.equal(token.get('statusmarkers'), '');
+  assertNoErrors(api);
+});
+
+test('an error in a handler or at startup is logged and does not escape', async () => {
+  const api = await game();
+  const { token } = caster(api);
+  api.sandbox.findObjs = () => {
+    throw new Error('map broke');
+  };
+  await api.command('!concentration Web', [token]);
+  assert.ok(api.logs.some((l) => /ERROR in chat:message: map broke/.test(l)));
+
+  const broken = createSandbox({
+    setup: (a) => {
+      a.sandbox.findObjs = () => {
+        throw new Error('no map');
+      };
+    },
+  });
+  await broken.ready();
+  assert.ok(broken.logs.some((l) => /ERROR during startup: no map/.test(l)));
+  const before = broken.logs.length;
+  await broken.command('!concentration status');
+  assert.equal(broken.logs.length, before, 'a Mod that did not start ignores commands');
+});
+
+test('a restart keeps good records and cleans up broken ones', async () => {
+  const old = await game();
+  const { character, token } = caster(old);
+  await old.command('!concentration Web', [token]);
+  const saved = structuredClone(old.modState());
+  saved.concentrating.broken = 'not a record';
+  saved.pendingRolls.pr_1_old = { createdAt: 0 };
+  saved.pendingRolls.pr_2_bad = 'x';
+  const api = createSandbox({
+    state: { CONCENTRATION: saved },
+    setup: (a) => {
+      a.add('character', { ...character.attrs });
+      a.add('graphic', { ...token.attrs });
+    },
+  });
+  await api.ready();
+  assert.deepEqual(Object.keys(api.modState().concentrating), [character.id]);
+  assert.equal(api.sandbox.Concentration.spellOf(token.id), 'Web');
+  assert.deepEqual(Object.keys(api.modState().pendingRolls), []);
+  assertNoErrors(api);
+});
+
+test('advantage switched on from the menu can be switched off again', async () => {
+  const api = await game();
+  const { character } = caster(api);
+  const toggle = () => api.command(`!concentration toggle-advantage ${character.id}`);
+  await toggle();
+  assert.equal(api.modState().advantages[character.id], true);
+  await toggle();
+  assert.equal(character.id in api.modState().advantages, false);
+  assertNoErrors(api);
+});
+
+test('Send Reminder To GM whispers only to the GM', async () => {
+  const api = await game();
+  const { token } = caster(api);
+  await api.command('!concentration config send_reminder_to|gm');
+  api.clearChat();
+  await api.command('!concentration Hex', [token]);
+  assert.deepEqual(
+    api.messages().map((m) => m.to),
+    ['gm']
+  );
+});
+
+test('Debug Mode logs why a spell card was not followed', async () => {
+  const api = await game();
+  await api.command('!concentration config debug|true');
+  api.character({ name: 'Atala Dumein' });
+  const card = (name) =>
+    api.message({
+      type: 'general',
+      rolltemplate: 'spell',
+      content: `{{charname=${name}}} {{name=Web}} {{concentration=1}}`,
+    });
+  await card('Nobody');
+  assert.ok(api.logs.some((l) => /Spell cast aborted: Reason: unresolved character/.test(l)));
+  await card('Atala Dumein');
+  assert.ok(api.logs.some((l) => /No represented tokens found for spell cast/.test(l)));
+  assert.deepEqual(Object.keys(api.modState().concentrating), []);
+  assertNoErrors(api);
+});
+
+test('a setting that does not exist is refused', async () => {
+  const api = await game();
+  const before = structuredClone(api.modState().config);
+  await api.command('!concentration config no_such_key|1');
+  assert.deepEqual(structuredClone(api.modState().config), before);
+  assertNoErrors(api);
+});

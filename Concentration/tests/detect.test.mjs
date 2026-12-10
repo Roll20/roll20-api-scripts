@@ -116,3 +116,18 @@ test('Debug Mode formats spell detection and other notes', () => {
   assert.equal(formatDetails('Other', 'plain <b>text</b>', false), 'plain text');
   assert.equal(formatDetails('Other', undefined, false), '');
 });
+
+test('Debug Mode describes every kind of value', () => {
+  const details = (data) => formatDetails('Other', data, true);
+  assert.equal(details({ caster: '' }), 'Caster: n/a');
+  assert.equal(details({ source: 'legacy' }), 'Detection Path: Legacy sheet');
+  assert.equal(details({ source: 'x' }), 'Detection Path: No match');
+  assert.equal(details({ status: 'detected' }), 'Result: Concentration spell detected');
+  assert.equal(
+    details({ status: 'legacy-spell-detected; odd-one' }),
+    'Result: Skipped: Legacy spell card already matched; odd one'
+  );
+  assert.equal(details({ warning: 'missing-player' }), 'Warning: missing player');
+  assert.equal(details({ some_list: ['a', null, 2] }), 'some list: a, n/a, 2');
+  assert.equal(details({ value: { a: 1 } }), 'Value: [details]');
+});
