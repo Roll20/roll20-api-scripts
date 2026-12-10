@@ -1821,20 +1821,20 @@ const SpawnDefaultToken = (() => {
     if (!idList) {
       return;
     }
+    const data = newData(who, fromAPI);
+    let args = parseArgs(msg);
+    const marg = args.find((c) => 'memento' === c.cmd);
     //only a valid call if token(s) have been selected or passed with --ids, or if the api was called from the script-generated chat button
-    if (msg.selected === undefined && idList.length === 0 && !msg.content.includes('memento')) {
+    if (msg.selected === undefined && idList.length === 0 && !marg) {
       whisper(who, 'You must select a token to proceed');
       return;
     }
-    const data = newData(who, fromAPI);
-    let args = parseArgs(msg);
 
     const targ = args.find((c) => 'targets' === c.cmd);
     if (targ) {
       askForTargets(msg, targ, idList, who);
       return;
     }
-    const marg = args.find((c) => 'memento' === c.cmd);
     if (marg) {
       args = recallTargets(data, args, marg);
     } else if (idList.length > 0) {

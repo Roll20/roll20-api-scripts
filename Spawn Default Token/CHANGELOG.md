@@ -44,6 +44,7 @@ Spawning works on pages without a grid, Updated Dynamic Lighting tokens show the
 - `{{` and `}}` were left in commands whose lines were separated by plain line breaks.
 - Other commands starting with `!Spawn`, such as `!SpawnSomething`, were treated as Spawn commands.
 - `--offset` accepted up to 3,500 squares, although its error message gives 50 as the most. A larger offset is now refused.
+- A command with the word `memento` in it, such as `!Spawn --name|memento`, gave an unhandled exception when no token was selected. It now asks for a token.
 - The line offset recorded in `API_Meta` was wrong.
 
 ## [0.27] - 2026-12-07

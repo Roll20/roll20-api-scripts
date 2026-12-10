@@ -344,6 +344,29 @@ describe('abilities', () => {
 });
 
 describe('things that are gone, or fail', () => {
+  it('asks for a token whatever word the options hold', async () => {
+    for (const word of ['memento', 'Memento', 'the memento mori']) {
+      const s = createSandbox();
+      s.character(word);
+      s.command(`!Spawn --name|${word}`, 'pl1');
+      await s.settle();
+      assert.equal(s.lastText(), '/w "Alice" You must select a token to proceed');
+      assert.equal(s.spawned().length, 0);
+    }
+  });
+
+  it('still needs no selected token for the button from --targets', async () => {
+    const s = createSandbox();
+    s.command('!Spawn --name|Goblin --targets|1', 'gm1', s.select(s.hero));
+    const id = /!Spawn --memento\|(\d+)/.exec(s.lastText())[1];
+    s.command(`!Spawn --memento|${id} --targs|${s.trap.id}`, 'gm1');
+    await s.settle();
+    assert.deepEqual(positions(s), [[350, 350]]);
+    s.command(`!Spawn --memento|${id} --targs|${s.trap.id}`, 'gm1');
+    await s.settle();
+    assert.match(s.lastText(), /Cannot re-use the api chat button$/);
+  });
+
   it('says when the selected token no longer exists', async () => {
     await refuses('!Spawn --name|Goblin', /None of the tokens to spawn at could be found/, {
       selected: [{ _id: '-gone', _type: 'graphic' }],
