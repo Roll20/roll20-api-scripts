@@ -19,6 +19,7 @@
 npm install
 npm run build -- --no-bump   # build without changing the version
 npm test
+npm run coverage             # tests with line coverage of src/, writes coverage/lcov.info for SonarQube
 npm run format
 node scripts/check-locale.mjs
 ```
