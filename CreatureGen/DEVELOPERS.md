@@ -11,7 +11,7 @@
 | `tests/`                   | Node test runner suites (`*.test.mjs`), helpers, the Roll20 stub and the corpus.                                                                                 |
 | `tests/statblocks/`        | 29 statblocks from the Archives of Nethys (Open Game Content), and `expected/`.                                                                                  |
 | `tests/legacy/`            | 1.32 run in a stub over the corpus, for comparison (`npm run baseline`).                                                                                         |
-| `scripts/`                 | Build, version bump and locale check/sync scripts.                                                                                                               |
+| `scripts/`                 | Build, version bump, coverage and locale check/sync scripts.                                                                                                     |
 | `CreatureGen.js`           | Generated bundle for the One-Click library. Do not edit.                                                                                                         |
 | `<version>/CreatureGen.js` | Generated snapshot for each released version.                                                                                                                    |
 | `1.0/` … `1.32/`           | Ken L.'s releases (`cgen.js`, `cgen_confirm.js`), as published. Never edit them. Each also has a `CreatureGen.js`: the two files joined, for `previousversions`. |
@@ -29,6 +29,7 @@
 npm install
 npm run build -- --no-bump   # build without changing the version
 npm test
+npm run coverage             # tests with line coverage, writes coverage/lcov.info for SonarQube
 npm run format
 node scripts/check-locale.mjs
 ```
@@ -39,37 +40,37 @@ node scripts/check-locale.mjs
 
 ## Module Responsibilities
 
-| Module               | Responsibility                                                                                                   |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `index.js`           | Start-up, event registration, guarded handlers and the global `CreatureGen` object.                              |
-| `input.js`           | GM notes and handout text to clean lines: entities, escapes, `<p>`/`<br>`/`<pre>`, dashes and signs.             |
-| `parse/index.js`     | `parseStatblock`: lines to the creature model (name, CR, size, defence, offence, statistics, ecology, specials). |
-| `parse/sections.js`  | Finds the section headings in any case and splits the statblock; joins wrapped lines.                            |
-| `parse/attacks.js`   | Melee and ranged lines: options, "2 claws", iterative bonuses, damage, criticals and riders.                     |
-| `parse/spells.js`    | Spell and spell-like ability blocks: caster level, concentration, levels, DCs and uses.                          |
-| `parse/levels.js`    | Spell level lines ("3rd—", "0 (at will)—", "1/day—"), shared by the section splitter and the spell reader.       |
-| `parse/text.js`      | Shared parsing helpers: splitting at the top level, numbers, counts, names.                                      |
-| `build/character.js` | Making and rebuilding a journal: attributes, abilities, notes, and the sheet template's attributes.              |
-| `build/plan.js`      | Which `CGen_` attributes and abilities a creature gets; recognising 1.32's abilities.                            |
-| `build/fields.js`    | The creature fields that sheet templates can name (`FIELDS`, `fieldValue`).                                      |
-| `build/templates.js` | The built-in sheet templates, written in the template language, with each sheet's signature attributes.          |
-| `build/profiles.js`  | Reading a template (`readProfile`), finding its handout and making one from a built-in template.                 |
-| `build/token.js`     | The token: name, bars, size from space or size, vision and darkvision, default token.                            |
-| `importer.js`        | Import, `--from-handout` and `--update`, one token at a time; tokens dragged from the journal.                   |
-| `actions.js`         | What the abilities do: initiative, saves, attacks, skills, spells, specials, statblock and describe cards.       |
-| `roll.js`            | Rolling through `sendChat` and matching the results to the order they were written in.                           |
-| `cards.js`           | Card pieces: roll boxes, rows, notes and rule links.                                                             |
-| `check.js`           | `!creaturegen check`: the sheet survey, the dry run and the **CreatureGen - Check** handout.                     |
-| `commands.js`        | `!creaturegen` parsing (1.32's single-dash options included) and routing.                                        |
-| `menu.js`            | Chat cards: menu, settings, command list.                                                                        |
-| `ready.js`           | The welcome card (first start) and the ready card (`showReadyMessage`).                                          |
-| `journals.js`        | Help and Command Deck handouts, with the Help handout's language buttons.                                        |
-| `state.js`           | Persistent state, setting validation, One-Click options, removal of 1.32's state keys.                           |
-| `dice.js`            | Dice expressions and rolled hit points.                                                                          |
+| Module               | Responsibility                                                                                                                          |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.js`           | Start-up, event registration, guarded handlers and the global `CreatureGen` object.                                                     |
+| `input.js`           | GM notes and handout text to clean lines: entities, escapes, `<p>`/`<br>`/`<pre>`, dashes and signs.                                    |
+| `parse/index.js`     | `parseStatblock`: lines to the creature model (name, CR, size, defence, offence, statistics, ecology, specials).                        |
+| `parse/sections.js`  | Finds the section headings in any case and splits the statblock; joins wrapped lines.                                                   |
+| `parse/attacks.js`   | Melee and ranged lines: options, "2 claws", iterative bonuses, damage, criticals and riders.                                            |
+| `parse/spells.js`    | Spell and spell-like ability blocks: caster level, concentration, levels, DCs and uses.                                                 |
+| `parse/levels.js`    | Spell level lines ("3rd—", "0 (at will)—", "1/day—"), shared by the section splitter and the spell reader.                              |
+| `parse/text.js`      | Shared parsing helpers: splitting at the top level, numbers, counts, names.                                                             |
+| `build/character.js` | Making and rebuilding a journal: attributes, abilities, notes, and the sheet template's attributes.                                     |
+| `build/plan.js`      | Which `CGen_` attributes and abilities a creature gets; recognising 1.32's abilities.                                                   |
+| `build/fields.js`    | The creature fields that sheet templates can name (`FIELDS`, `fieldValue`).                                                             |
+| `build/templates.js` | The built-in sheet templates, written in the template language, with each sheet's signature attributes.                                 |
+| `build/profiles.js`  | Reading a template (`readProfile`), finding its handout and making one from a built-in template.                                        |
+| `build/token.js`     | The token: name, bars, size from space or size, vision and darkvision, default token.                                                   |
+| `importer.js`        | Import, `--from-handout` and `--update`, one token at a time; tokens dragged from the journal.                                          |
+| `actions.js`         | What the abilities do: initiative, saves, attacks, skills, spells, specials, statblock and describe cards.                              |
+| `roll.js`            | Rolling through `sendChat` and matching the results to the order they were written in.                                                  |
+| `cards.js`           | Card pieces: roll boxes, rows, notes and rule links.                                                                                    |
+| `check.js`           | `!creaturegen check`: the sheet survey, the dry run and the **CreatureGen - Check** handout.                                            |
+| `commands.js`        | `!creaturegen` parsing (1.32's single-dash options included) and routing.                                                               |
+| `menu.js`            | Chat cards: menu, settings, command list.                                                                                               |
+| `ready.js`           | The welcome card (first start) and the ready card (`showReadyMessage`).                                                                 |
+| `journals.js`        | Help and Command Deck handouts, with the Help handout's language buttons.                                                               |
+| `state.js`           | Persistent state, setting validation, One-Click options, removal of 1.32's state keys.                                                  |
+| `dice.js`            | Dice expressions and rolled hit points.                                                                                                 |
 | `chat.js`            | Chat cards with the Mod icon, one-line messages, aligned buttons (`button`, `buildButtonGrid`, `buildButtonRows`), whispers and errors. |
-| `i18n.js`            | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                                       |
-| `constants.js`       | Build placeholders, the command, defaults, choices, colours, link sites and timings.                             |
-| `utils.js`           | Small helpers: escaping, number parsing, players, GM checks.                                                     |
+| `i18n.js`            | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                                                              |
+| `constants.js`       | Build placeholders, the command, defaults, choices, colours, link sites and timings.                                                    |
+| `utils.js`           | Small helpers: escaping, number parsing, players, GM checks.                                                                            |
 
 ## State
 

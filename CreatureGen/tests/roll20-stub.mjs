@@ -6,11 +6,13 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BUNDLE = fs.readFileSync(path.join(__dirname, '..', 'CreatureGen.js'), 'utf8');
+// npm run coverage loads a source-mapped bundle instead of the built one
+const BUNDLE_FILE = process.env.CG_TEST_BUNDLE || path.join(__dirname, '..', 'CreatureGen.js');
+const BUNDLE = fs.readFileSync(BUNDLE_FILE, 'utf8');
 
 /**
  * Creates an isolated Roll20-like sandbox with the bundle loaded.
@@ -257,7 +259,8 @@ export function createSandbox({
   campaign.sandboxVersion = sandboxVersion;
 
   vm.createContext(sandbox);
-  vm.runInContext(BUNDLE, sandbox);
+  // The file name lets V8's coverage report say which script this is
+  vm.runInContext(BUNDLE, sandbox, { filename: pathToFileURL(BUNDLE_FILE).href });
 
   const api = {
     sandbox,
