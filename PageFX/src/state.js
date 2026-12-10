@@ -462,7 +462,9 @@ export function getEffects() {
  * @returns {Effect|undefined} Effect.
  */
 export function getEffect(id) {
-  return getState().effects[id];
+  const { effects } = getState();
+  // IDs can be typed, and every object also answers to "constructor" and others.
+  return Object.hasOwn(effects, id) ? effects[id] : undefined;
 }
 
 /**
