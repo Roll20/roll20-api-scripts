@@ -1939,16 +1939,30 @@ function listRuns(playerId, opts, gm) {
       ],
     };
   });
-  const next =
-    runs.length > page * 15
-      ? buildButtonGrid([
-          buildSecondaryButton(
-            t('dashboard.next', l),
-            cmd('instance', 'list', '--page', String(page + 1))
-          ),
-        ])
-      : '';
-  whisper(playerId, t('titles.runs', l), [buildButtonRows(rows, TWO_COLUMNS), next]);
+  const pager = runListPager(opts, page, runs.length > page * 15, l);
+  whisper(playerId, t('titles.runs', l), [buildButtonRows(rows, TWO_COLUMNS), pager]);
+}
+
+/**
+ * Builds the Previous and Next buttons of the runs list, which keep its filters.
+ *
+ * @param {object} opts Options of the list.
+ * @param {number} page Page shown.
+ * @param {boolean} more There is a page after this one.
+ * @param {string} l Language.
+ * @returns {string} HTML, or '' when there is only one page.
+ */
+function runListPager(opts, page, more, l) {
+  const filters = ['status', 'definition']
+    .filter((name) => opts[name])
+    .flatMap((name) => [`--${name}`, opts[name]]);
+  const button = (label, target) =>
+    buildSecondaryButton(label, cmd('instance', 'list', ...filters, '--page', String(target)));
+  const buttons = [
+    ...(page > 1 ? [button(t('dashboard.prev', l), page - 1)] : []),
+    ...(more ? [button(t('dashboard.next', l), page + 1)] : []),
+  ];
+  return buttons.length ? buildButtonGrid(buttons) : '';
 }
 
 /**

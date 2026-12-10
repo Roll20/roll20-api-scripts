@@ -25,6 +25,7 @@ TaskAutomation gets the house look shared by MidNiteShadow7's Mods: an optional 
 
 - The **Open Dashboard** links in the menu and `dashboard open` are now buttons, so they read well in Roll20's light and dark themes.
 - A number parameter left empty (`--param n=`) is refused. It was taken as 0.
+- The **Next** button of `instance list` keeps the `--status` and `--definition` filters, so the next page belongs to the same list. There is now a **Previous** button too.
 
 ## [1.0.0] - 2026-11-02
 

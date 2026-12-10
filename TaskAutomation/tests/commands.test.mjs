@@ -175,6 +175,35 @@ test('many runs are listed in pages', () => {
   const last = api.ta('instance list --page 2');
   assert.equal(last.match(/\brun-\d+/g).length, 1);
   assert.doesNotMatch(last, /Next/);
+  assert.match(last, /Previous/);
+});
+
+test('the page buttons of the runs list keep its filters', () => {
+  const api = game();
+  const policy = { concurrency: 'allow', maxConcurrent: 50 };
+  api.importDef(base('slow', [WAIT], { policy }));
+  api.importDef(base('other', [WAIT], { policy }));
+  for (let i = 0; i < 16; i += 1) {
+    api.ta('instance start --definition slow');
+    api.ta('instance start --definition other');
+  }
+  const pageCommands = (filters) => {
+    api.ta(`instance list ${filters}`);
+    return [...api.allChat().matchAll(/!taskautomation (instance list [^"<]*)"/g)].map((m) => m[1]);
+  };
+  const filters = '--status waiting --definition slow';
+  const [next] = pageCommands(filters);
+  assert.equal(next, `instance list ${filters} --page 2`);
+  const second = api.ta(next);
+  assert.match(second, /\bslow\b/);
+  assert.doesNotMatch(second, /\bother\b/);
+  assert.deepEqual(pageCommands(`${filters} --page 2`), [`instance list ${filters} --page 1`]);
+  assert.deepEqual(pageCommands('--status all --page 2'), [
+    'instance list --status all --page 1',
+    'instance list --status all --page 3',
+  ]);
+  assert.deepEqual(pageCommands('--definition slow'), ['instance list --definition slow --page 2']);
+  assert.deepEqual(pageCommands(''), ['instance list --page 2']);
 });
 
 test('a number parameter left empty is refused, not taken as 0', () => {
