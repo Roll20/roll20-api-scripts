@@ -988,6 +988,33 @@ describe('settings and menus', () => {
     await run(api, '!creaturegen config language klingon');
     assert.match(api.lastChat(), /That setting or value is not valid: language klingon/);
   });
+  it('refuses a sheet template named after something built into JavaScript', async () => {
+    const api = start();
+    await run(api, '!creaturegen config profile My sheet');
+    for (const name of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) {
+      await run(api, `!creaturegen config profile ${name}`);
+      assert.match(api.lastChat(), new RegExp(`not valid: profile ${name}`));
+      await run(api, `!creaturegen template pf1-roll20 ${name}`);
+      assert.match(api.lastChat(), new RegExp(`not valid: profile ${name}`));
+    }
+    assert.equal(api.cgState().settings.profile, 'My sheet');
+    assert.equal(api.ofType('handout').filter((h) => /Template/.test(h.attrs.name)).length, 0);
+    await run(api, '!creaturegen template constructor');
+    assert.match(api.lastChat(), /There is no built-in sheet template/);
+    // Only whole names are refused
+    await run(api, '!creaturegen config profile constructor sheet');
+    assert.equal(api.cgState().settings.profile, 'constructor sheet');
+  });
+  it('makes no template handout with a name too long to choose', async () => {
+    const api = start();
+    await run(api, `!creaturegen template pf1-roll20 ${'x'.repeat(81)}`);
+    assert.match(api.lastChat(), /not valid: profile x/);
+    assert.equal(api.ofType('handout').filter((h) => /Template/.test(h.attrs.name)).length, 0);
+  });
+  it('puts a saved sheet template named after something built in back to none', () => {
+    const state = { CreatureGen: { schemaVersion: 1, settings: { profile: 'constructor' } } };
+    assert.equal(boot({ state }).cgState().settings.profile, 'none');
+  });
   it('keeps the language when the One-Click option names one it does not have', () => {
     for (const language of ['klingon', 'constructor']) {
       const api = boot({

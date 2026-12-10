@@ -195,7 +195,7 @@ export function fieldValue(creature, field) {
   if (skill) {
     return skillBonus(creature, skill[1]);
   }
-  const fn = FIELDS[field];
+  const fn = Object.hasOwn(FIELDS, field) ? FIELDS[field] : null;
   if (!fn) {
     return undefined;
   }

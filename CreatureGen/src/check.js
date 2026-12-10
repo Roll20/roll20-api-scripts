@@ -12,7 +12,7 @@
 import { isCreatureGenCharacter } from './build/character.js';
 import { fieldValue } from './build/fields.js';
 import { loadProfile, readProfile } from './build/profiles.js';
-import { TEMPLATES } from './build/templates.js';
+import { builtInTemplate, TEMPLATES } from './build/templates.js';
 import { button, buildButtonGrid, buildDivider, buildSectionLabel, whisper } from './chat.js';
 import { noteLine } from './cards.js';
 import {
@@ -459,7 +459,7 @@ function checkSheets(report, { name, chosen, profile }, lang) {
   const found = Object.keys(TEMPLATES).filter((k) =>
     TEMPLATES[k].signature.some((a) => survey.attrs.has(a.toLowerCase()))
   );
-  const target = TEMPLATES[name] ? name : profile.extends;
+  const target = builtInTemplate(name) ? name : profile.extends;
   if (found.length) {
     lines.push(t('check.found', lang, { names: found.map((k) => TEMPLATES[k].name).join(', ') }));
   }
@@ -631,7 +631,7 @@ function checkCard(report, tokenLines, tokens, handout, lang) {
  */
 export async function runCheck(playerId, tokens, lang) {
   const name = getSettings().profile;
-  const chosen = name === 'none' ? null : TEMPLATES[name]?.name || name;
+  const chosen = name === 'none' ? null : builtInTemplate(name)?.name || name;
   const profile = await loadProfile(name);
   const survey = surveySheets();
   const report = { warn: [], templateLines: [], lines: [], survey };

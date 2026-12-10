@@ -47,7 +47,8 @@ export function headingKey(line) {
   while (end > 0 && /[:.\s]/.test(text[end - 1])) {
     end--;
   }
-  return HEADINGS[text.slice(0, end).trim()] || null;
+  const heading = text.slice(0, end).trim();
+  return Object.hasOwn(HEADINGS, heading) ? HEADINGS[heading] : null;
 }
 
 // Labels that start a line of their own in each section. A line starting with

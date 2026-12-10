@@ -12,7 +12,7 @@ import {
   storedCreature,
 } from './build/character.js';
 import { loadProfile } from './build/profiles.js';
-import { TEMPLATES } from './build/templates.js';
+import { builtInTemplate } from './build/templates.js';
 import { setUpToken } from './build/token.js';
 import { buildCard, buildDivider, whisperError, whisperTarget } from './chat.js';
 import { noteLine } from './cards.js';
@@ -374,7 +374,7 @@ async function profileFor(playerId, lang) {
       t('warnings.profileLines', lang, { name, lines: profile.unknown.slice(0, 5).join('; ') })
     );
   }
-  const sheet = TEMPLATES[name] || TEMPLATES[profile.extends];
+  const sheet = builtInTemplate(name) || builtInTemplate(profile.extends);
   if (sheet?.note) {
     notes.push(t(`warnings.${sheet.note}`, lang));
   }

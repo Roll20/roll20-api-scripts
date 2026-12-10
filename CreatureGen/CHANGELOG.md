@@ -31,6 +31,7 @@ Tokens for the same creature share one journal, and CreatureGen gets the house l
 - An unticked One-Click checkbox that Roll20 sends as an empty string left the setting on.
 - `!creaturegen config language` with a language CreatureGen does not have switched the game to English. It is now refused, and the language stays as it was; the One-Click option does the same. Names built into JavaScript, such as `constructor`, were taken as languages and left every card without its text.
 - `!creaturegen act` with a name built into JavaScript, such as `constructor`, did nothing or logged an error. It now gets the usual "unknown creature action" answer.
+- `!creaturegen config profile` and `!creaturegen template` took names built into JavaScript, such as `constructor`, as sheet template names. They are now refused, as is a template name too long to choose, which left a handout behind.
 
 ## [2.0.0] - 2026-12-07
 

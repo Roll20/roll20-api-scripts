@@ -16,7 +16,8 @@ import { readLevelLine, readLevelStart } from '../src/parse/levels.js';
 import { ruleLink } from '../src/cards.js';
 import { fieldValue } from '../src/build/fields.js';
 import { parseStatblock } from '../src/parse/index.js';
-import { toLines } from '../src/input.js';
+import { headingKey } from '../src/parse/sections.js';
+import { decodeEntities, toLines } from '../src/input.js';
 import { wrapIf } from '../src/utils.js';
 import { statblock } from './helpers.mjs';
 
@@ -256,6 +257,16 @@ describe('profiles', () => {
     assert.deepEqual(readProfile('<p>ac = ac</p><p>extends pf1-roll20</p>').unknown, [
       'extends pf1-roll20',
     ]);
+  });
+});
+
+describe('names built into JavaScript', () => {
+  it('are not template fields, headings or HTML entities', () => {
+    assert.deepEqual(readProfile('constructor = x').unknown, ['constructor = x']);
+    assert.equal(fieldValue({}, 'constructor'), undefined);
+    assert.equal(headingKey('Constructor'), null);
+    assert.equal(headingKey('Defence:'), 'defense');
+    assert.equal(decodeEntities('&constructor; &amp; &nope;'), '&constructor; & &nope;');
   });
 });
 

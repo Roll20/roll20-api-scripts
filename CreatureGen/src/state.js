@@ -10,7 +10,7 @@ import {
   STATE_KEY,
 } from './constants.js';
 import { getLocale, normalizeLocale } from './i18n.js';
-import { isRecord, parseBoolean, toText } from './utils.js';
+import { isBuiltInName, isRecord, parseBoolean, toText } from './utils.js';
 
 /**
  * Returns a fresh, empty state.
@@ -117,6 +117,21 @@ export function getLang() {
 }
 
 /**
+ * Checks a sheet template's name: "none", a built-in template's key, or the
+ * name of a template handout (without its prefix).
+ *
+ * @param {*} value Proposed name.
+ * @returns {{ok: boolean, value?: string}} The clean name when accepted.
+ */
+function checkProfile(value) {
+  const v = toText(value);
+  if (!v || v.toLowerCase() === 'none') {
+    return { ok: true, value: 'none' };
+  }
+  return v.length <= 80 && !isBuiltInName(v) ? { ok: true, value: v } : { ok: false };
+}
+
+/**
  * Checks and cleans a setting value.
  *
  * @param {string} key Setting name.
@@ -142,12 +157,7 @@ export function checkSetting(key, value) {
     return SETTING_CHOICES[key].includes(v) ? { ok: true, value: v } : { ok: false };
   }
   if (key === 'profile') {
-    // "none", or the name of a profile handout (without its prefix).
-    const v = toText(value);
-    if (!v || v.toLowerCase() === 'none') {
-      return { ok: true, value: 'none' };
-    }
-    return v.length <= 80 ? { ok: true, value: v } : { ok: false };
+    return checkProfile(value);
   }
   return { ok: false };
 }

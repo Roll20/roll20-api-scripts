@@ -97,6 +97,17 @@ export function toWholeInRange(raw, min, max) {
 }
 
 /**
+ * Says whether a name is one every JavaScript object has, such as
+ * "constructor", which is never a name of the Mod's own.
+ *
+ * @param {string} name Name.
+ * @returns {boolean} True when it is.
+ */
+export function isBuiltInName(name) {
+  return name in Object.prototype;
+}
+
+/**
  * Parses a yes/no style value.
  *
  * @param {*} raw Raw input.

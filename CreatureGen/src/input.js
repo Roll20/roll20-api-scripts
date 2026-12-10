@@ -70,8 +70,8 @@ export function decodeEntities(text) {
           : Number(code.slice(1));
       return Number.isFinite(n) && n > 0 ? String.fromCodePoint(n) : whole;
     }
-    const named = NAMED_ENTITIES[code.toLowerCase()];
-    return named === undefined ? whole : named;
+    const name = code.toLowerCase();
+    return Object.hasOwn(NAMED_ENTITIES, name) ? NAMED_ENTITIES[name] : whole;
   });
 }
 

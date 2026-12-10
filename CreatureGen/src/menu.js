@@ -19,7 +19,7 @@ import {
   SCRIPT_VERSION,
   SETTING_CHOICES,
 } from './constants.js';
-import { TEMPLATES } from './build/templates.js';
+import { builtInTemplate, TEMPLATES } from './build/templates.js';
 import { LOCALE_DEFINITIONS, t } from './i18n.js';
 import { helpHandoutLink, queryText, templateCommand } from './journals.js';
 import { getLang, getSettings } from './state.js';
@@ -83,9 +83,9 @@ export function describeValue(key, value, lang) {
     if (value === 'none') {
       return t('choices.profile.none', lang);
     }
-    return TEMPLATES[value]
-      ? TEMPLATES[value].name
-      : t('choices.profile.custom', lang, { name: toText(value) });
+    return (
+      builtInTemplate(value)?.name || t('choices.profile.custom', lang, { name: toText(value) })
+    );
   }
   if (key === 'language') {
     const def = LOCALE_DEFINITIONS.find((d) => d.code === value);

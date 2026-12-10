@@ -177,3 +177,14 @@ export const TEMPLATES = Object.freeze({
     signature: ['PFSheet_Version'],
   },
 });
+
+/**
+ * Finds a built-in template by its key. Names every object has, such as
+ * "constructor", are not templates.
+ *
+ * @param {string} key Template key.
+ * @returns {object|null} Template, or null when there is none.
+ */
+export function builtInTemplate(key) {
+  return Object.hasOwn(TEMPLATES, key) ? TEMPLATES[key] : null;
+}

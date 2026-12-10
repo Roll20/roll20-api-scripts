@@ -12,7 +12,7 @@ import { t, tRaw } from './i18n.js';
 import { importHandout, importTokens, updateTokens } from './importer.js';
 import { installHandouts } from './journals.js';
 import { showHelp, showMenu, showSettings } from './menu.js';
-import { getLang, setSetting } from './state.js';
+import { checkSetting, getLang, setSetting } from './state.js';
 import { findPlayer, isGm, isToken, toText } from './utils.js';
 
 // 1.32's options and what each means now.
@@ -42,6 +42,11 @@ function copyTemplate(playerId, args, lang) {
     return;
   }
   const name = args.slice(1).join(' ').trim() || TEMPLATES[key].name;
+  // A name the setting would refuse must not leave a handout behind
+  if (!checkSetting('profile', name).ok) {
+    whisperError(playerId, t('errors.badSetting', lang, { key: 'profile', value: name }));
+    return;
+  }
   if (findProfileHandout(name)) {
     whisperError(
       playerId,
@@ -93,7 +98,7 @@ export function parseCommand(content) {
       const end = i + 1 < found.length ? found[i + 1].index : body.length;
       let name = m[2].toLowerCase();
       if (m[1] === '-') {
-        name = LEGACY_OPTIONS[name] || name;
+        name = Object.hasOwn(LEGACY_OPTIONS, name) ? LEGACY_OPTIONS[name] : name;
       }
       options[name] = body.slice(start, end).trim();
     });

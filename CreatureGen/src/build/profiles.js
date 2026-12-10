@@ -19,7 +19,7 @@ import { PROFILE_HANDOUT_PREFIX } from '../constants.js';
 import { toLines } from '../input.js';
 import { readField, toText } from '../utils.js';
 import { FIELDS } from './fields.js';
-import { TEMPLATES } from './templates.js';
+import { builtInTemplate, TEMPLATES } from './templates.js';
 
 /**
  * @typedef {object} Mapping
@@ -51,7 +51,7 @@ export function templateKey(name) {
  * @returns {boolean} True when it is.
  */
 function isField(field) {
-  return field in FIELDS || /^skill:.+/i.test(field);
+  return Object.hasOwn(FIELDS, field) || /^skill:.+/i.test(field);
 }
 
 /**
@@ -253,8 +253,9 @@ export async function loadProfile(name) {
   if (!name || name === 'none') {
     return { map: [], unknown: [], missing: false };
   }
-  if (TEMPLATES[name]) {
-    return { ...readProfile(TEMPLATES[name].text), missing: false };
+  const builtIn = builtInTemplate(name);
+  if (builtIn) {
+    return { ...readProfile(builtIn.text), missing: false };
   }
   const handout = findProfileHandout(name);
   if (!handout) {
