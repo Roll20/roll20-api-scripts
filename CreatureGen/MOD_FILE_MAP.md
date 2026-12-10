@@ -74,16 +74,16 @@ A quick reference for where to find each feature in the source.
 
 ## Commands, Menus and Handouts
 
-| Task                              | File                  | Key function                                                             |
-| --------------------------------- | --------------------- | ------------------------------------------------------------------------ |
-| Parse and route commands          | `src/commands.js`     | `parseCommand`, `handleChat`                                             |
-| Menu and settings cards           | `src/menu.js`         | `showMenu`, `showSettings`, `showHelp`                                   |
-| Command list                      | `src/constants.js`    | `COMMAND_LIST`                                                           |
-| Settings and their limits         | `src/state.js`        | `checkSetting`, `setSetting`                                             |
-| Help and Command Deck             | `src/journals.js`     | `buildHelpHtml`, `buildDeckHtml`, `buildLocaleButton`, `installHandouts` |
+| Task                              | File                  | Key function                                                                        |
+| --------------------------------- | --------------------- | ----------------------------------------------------------------------------------- |
+| Parse and route commands          | `src/commands.js`     | `parseCommand`, `handleChat`                                                        |
+| Menu and settings cards           | `src/menu.js`         | `showMenu`, `showSettings`, `showHelp`                                              |
+| Command list                      | `src/constants.js`    | `COMMAND_LIST`                                                                      |
+| Settings and their limits         | `src/state.js`        | `checkSetting`, `setSetting`                                                        |
+| Help and Command Deck             | `src/journals.js`     | `buildHelpHtml`, `buildDeckHtml`, `buildLocaleButton`, `installHandouts`            |
 | Chat cards and buttons            | `src/chat.js`         | `whisper`, `buildCard`, `buildLine`, `button`, `buildButtonGrid`, `buildButtonRows` |
-| Shared handout and section styles | `src/styles.js`       | `HANDOUT_STYLE`, `SECTION_BAND`, `handoutHeader`, `handoutPage`          |
-| Text in each language             | `src/locales/locale/` | `en-US.js` is the source                                                 |
+| Shared handout and section styles | `src/styles.js`       | `HANDOUT_STYLE`, `SECTION_BAND`, `handoutHeader`, `handoutPage`                     |
+| Text in each language             | `src/locales/locale/` | `en-US.js` is the source                                                            |
 
 ## Tests
 
@@ -95,5 +95,7 @@ A quick reference for where to find each feature in the source.
 | Parser over the corpus                                 | `tests/parse.test.mjs`          |
 | The Mod in the sandbox stub                            | `tests/creaturegen.test.mjs`    |
 | Pure helpers                                           | `tests/units.test.mjs`          |
+| Coverage report and translation check                  | `tests/scripts.test.mjs`        |
+| Line coverage for SonarQube (`npm run coverage`)       | `scripts/coverage.mjs`          |
 | Rewriting the expected results                         | `tests/update-expected.mjs`     |
 | 1.32 over the corpus                                   | `tests/legacy/baseline-132.mjs` |

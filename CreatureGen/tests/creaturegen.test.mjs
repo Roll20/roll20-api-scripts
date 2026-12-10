@@ -297,6 +297,29 @@ describe('importing', () => {
     await run(api, '!creaturegen --from-handout ogre block');
     assert.equal(api.ofType('character')[0].attrs.name, 'Ogre');
   });
+  it('explains a handout or player it cannot find, and makes nothing', async () => {
+    const api = start();
+    const token = creatureToken(api, 'wolf');
+    api.add('handout', { name: 'Shopping', notes: 'Rope, 10 torches', gmnotes: '' });
+    const cases = [
+      ['--from-handout Nowhere', /No handout is called/],
+      ['--from-handout', /Give the handout’s name/],
+      ['--from-handout Shopping', /No statblock was found in its notes or GM notes/],
+      ['--player Nobody', /No player is called/],
+    ];
+    for (const [options, expected] of cases) {
+      api.chat.length = 0;
+      await run(api, `!creaturegen ${options}`, [token]);
+      assert.match(api.allChat(), expected, options);
+    }
+    assert.equal(api.ofType('character').length, 0);
+  });
+  it('finds a handout’s statblock in its GM notes when its notes have none', async () => {
+    const api = start();
+    api.add('handout', { name: 'Secret', notes: 'A beast', gmnotes: asGmNotes(statblock('ogre')) });
+    await run(api, '!creaturegen --from-handout Secret');
+    assert.equal(api.ofType('character')[0].attrs.name, 'Ogre');
+  });
   it('accepts commands from other Mods', async () => {
     const api = start();
     const token = creatureToken(api, 'wolf');
@@ -566,6 +589,85 @@ describe('abilities', () => {
     assert.doesNotMatch(api.allChat(), KEY_LEAK);
     assert.doesNotMatch(api.allChat(), /Unknown creature action/);
   });
+  it('explains a button that asks for something the creature does not have', async () => {
+    const { api, character } = await imported('wolf');
+    const cases = [
+      ['atk melee 99', /That attack is not on this creature/],
+      ['atk psychic 0', /That attack is not on this creature/],
+      ['save luck', /Unknown creature action: save luck/],
+      ['skill 99', /Unknown creature action: skill 99/],
+      ['check luck', /Unknown creature action: check luck/],
+      ['conc 0', /Unknown creature action: conc 0/],
+      ['cl 0', /Unknown creature action: cl 0/],
+      ['sa 99', /Unknown creature action: sa 99/],
+      ['dance', /Unknown creature action: dance/],
+    ];
+    for (const [what, expected] of cases) {
+      api.chat.length = 0;
+      await run(api, `!creaturegen act ${character.id} ${what}`);
+      assert.equal(api.chat.length, 1, what);
+      assert.match(api.lastChat(), expected);
+    }
+  });
+  it('explains a button whose journal is gone or was never CreatureGen’s', async () => {
+    const api = start();
+    await run(api, '!creaturegen act -gone save will');
+    assert.match(api.lastChat(), /That journal no longer exists/);
+    const own = api.add('character', { name: 'Hand made', controlledby: '' });
+    await run(api, `!creaturegen act ${own.id} save will`);
+    assert.match(api.lastChat(), /no CreatureGen 2 data/);
+  });
+  it('rolls a caster level check', async () => {
+    const { api, character } = await imported('lich');
+    const { cl } = api.sandbox.CreatureGen.creature(character.id).spellBlocks[0];
+    assert.equal(typeof cl, 'number');
+    api.fixRolls((max) => (max === 20 ? 10 : undefined));
+    api.chat.length = 0;
+    await run(api, `!creaturegen act ${character.id} cl 0`);
+    assert.match(api.lastChat(), new RegExp(String.raw`\b${10 + cl}\b`));
+  });
+  it('rolling initiative again replaces the token’s turn and keeps the others', async () => {
+    const { api, token, character } = await imported('wolf');
+    const other = { id: '-other', pr: 12, custom: '' };
+    api.campaign.attrs.turnorder = JSON.stringify([other]);
+    const { init } = api.sandbox.CreatureGen.creature(character.id);
+    for (const roll of [5, 17]) {
+      api.fixRolls((max) => (max === 20 ? roll : undefined));
+      await run(api, `!creaturegen act ${character.id} init`, [token]);
+    }
+    const order = JSON.parse(api.campaign.attrs.turnorder);
+    assert.deepEqual(order[0], other);
+    assert.equal(order.length, 2);
+    assert.equal(Number(order[1].pr), 17 + init);
+  });
+  it('starts a new turn order when the old one cannot be read', async () => {
+    const { api, token, character } = await imported('wolf');
+    for (const broken of ['{not json', '{"id":"x"}']) {
+      api.campaign.attrs.turnorder = broken;
+      await run(api, `!creaturegen act ${character.id} init`, [token]);
+      const order = JSON.parse(api.campaign.attrs.turnorder);
+      assert.deepEqual(
+        order.map((e) => e.id),
+        [token.id]
+      );
+    }
+  });
+});
+
+describe('the API for other Mods', () => {
+  it('reads a statblock without touching the game', () => {
+    const api = start();
+    const before = api.objects.size;
+    const creature = api.sandbox.CreatureGen.parse(statblock('orc'));
+    assert.equal(creature.name, 'Orc');
+    assert.ok(!api.sandbox.CreatureGen.parse('Not a statblock'));
+    assert.equal(api.objects.size, before);
+  });
+  it('returns a journal’s creature, or nothing for any other', async () => {
+    const { api, character } = await imported('ogre');
+    assert.equal(api.sandbox.CreatureGen.creature(character.id).name, 'Ogre');
+    assert.ok(!api.sandbox.CreatureGen.creature('-none'));
+  });
 });
 
 describe('--update', () => {
@@ -598,6 +700,27 @@ describe('--update', () => {
     const names = abilities(api, character).map((a) => a.name);
     assert.equal(names.filter((n) => n === 'Init').length, 1);
     assert.ok(names.includes('Mine'));
+  });
+  it('leaves a token alone when it has no CreatureGen journal', async () => {
+    const api = start();
+    const own = api.add('character', { name: 'Hand made' });
+    const loose = creatureToken(api, 'wolf', { name: 'Loose' });
+    const linked = creatureToken(api, 'wolf', { name: 'Linked', represents: own.id });
+    await run(api, '!creaturegen --update', [loose, linked]);
+    assert.match(api.allChat(), /does not represent a journal/);
+    assert.match(api.allChat(), /not made by CreatureGen/);
+    assert.equal(api.ofType('ability').length, 0);
+  });
+  it('rebuilds from the token when the journal has lost its statblock', async () => {
+    const { api, token, character } = await imported('wolf');
+    character.attrs.gmnotes = '';
+    await run(api, '!creaturegen --update', [token]);
+    assert.match(unescape(character.attrs.gmnotes), /Wolf/i);
+    character.attrs.gmnotes = '';
+    token.attrs.gmnotes = '';
+    api.chat.length = 0;
+    await run(api, '!creaturegen --update', [token]);
+    assert.match(api.allChat(), /No statblock was found in its GM notes/);
   });
   it('keeps a token at full health at full when the hit points change', async () => {
     const { api, token, character } = await imported('orc');

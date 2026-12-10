@@ -55,6 +55,12 @@ describe('abilities', () => {
       assert.ok(!isLegacyAbility(name), name);
     }
   });
+  it('reads a critical range written after the damage type', () => {
+    const [option] = readAttackLine('flaming whip +8 (1d6 fire/19-20)');
+    const text = JSON.stringify(option);
+    assert.match(text, /"type":"fire"/);
+    assert.match(text, /"range":19/);
+  });
   it('splits an attack option into swings', () => {
     const [option] = readAttackLine('+1 longsword +10/+5 (1d8+4/19-20), 2 claws +6 (1d4+1)');
     const swings = swingsOf(option);
@@ -250,6 +256,16 @@ describe('profiles', () => {
     assert.deepEqual(readProfile('<p>ac = ac</p><p>extends pf1-roll20</p>').unknown, [
       'extends pf1-roll20',
     ]);
+  });
+});
+
+describe('rule lookups', () => {
+  it('leave out a skill’s speciality and a spell’s metamagic', () => {
+    const skill = ruleLink('Knowledge (local)', 'skill', 'aon');
+    assert.match(skill, /href="[^"]*=Knowledge"/);
+    assert.match(skill, />Knowledge \(local\)</);
+    assert.match(ruleLink('maximized fireball', 'spell', 'aon'), /href="[^"]*=fireball"/);
+    assert.equal(ruleLink('Stealth', 'skill', 'off'), 'Stealth');
   });
 });
 
