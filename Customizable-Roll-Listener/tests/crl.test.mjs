@@ -749,3 +749,95 @@ test('the handouts get the Customizable-Roll-Listener journal icon, also handout
     assert.ok(!handout.attrs.notes.includes('506991606'), handout.get('name'));
   }
 });
+
+// Names every JavaScript object has, so a plain lookup in a table finds them.
+const BUILT_IN_NAMES = [
+  'constructor',
+  '__proto__',
+  'toString',
+  'valueOf',
+  'hasOwnProperty',
+  'isPrototypeOf',
+];
+
+test('a roll result or language named after a JavaScript built-in is refused', () => {
+  const game = start();
+  game.command('!crl new Good --results crit --commands hi');
+  const id = idOf(game, 'Good');
+  game.command('!crl config language fr');
+  for (const name of BUILT_IN_NAMES) {
+    game.clearChat();
+    game.command(`!crl new Bad --results ${name} --commands hi`);
+    assert.match(game.lastChat(), new RegExp(name, 'i'), name);
+    assert.equal(idOf(game, 'Bad'), undefined, name);
+    game.command(`!crl edit ${id} --results crit ${name}`);
+    same(game.crlState().listeners[id].results, ['crit']);
+    game.command(`!crl \\\\create name:Old, roll:${name} \\\\hi`);
+    assert.equal(idOf(game, 'Old'), undefined, name);
+    game.clearChat();
+    game.command(`!crl config language ${name}`);
+    assert.ok(game.lastChat().includes(name), name);
+    assert.equal(game.crlState().config.language, 'fr', name);
+  }
+});
+
+test('a saved or One-Click language named after a built-in falls back safely', () => {
+  for (const name of BUILT_IN_NAMES) {
+    const saved = start({ state: { CRL: { schemaVersion: 2, config: { language: name } } } });
+    assert.equal(saved.crlState().config.language, 'en-US', name);
+    const clicked = start({ globalconfig: { crl: { language: name } } });
+    assert.equal(clicked.crlState().config.language, 'en-US', name);
+  }
+});
+
+test('a saved bad roll result is dropped, and cannot make a listener fire on everything', () => {
+  for (const bad of [...BUILT_IN_NAMES, null]) {
+    const listener = (results) => ({ name: 'L', enabled: true, results });
+    const setup = (objects, add) => {
+      add('character', { _id: 'store', name: 'Customizable Roll Listener', archived: true });
+      for (const id of ['a', 'b']) {
+        const description = JSON.stringify({ crl: 2, enabled: true, results: [bad] });
+        add('ability', {
+          _id: id,
+          characterid: 'store',
+          name: id,
+          action: `${id} fired`,
+          description,
+        });
+      }
+    };
+    const game = start({
+      setup,
+      state: {
+        CRL: {
+          schemaVersion: 2,
+          characterId: 'store',
+          // b has no rules in state, so they come from its ability.
+          listeners: { a: { ...listener([bad]), name: 'a' } },
+          order: ['a'],
+        },
+      },
+    });
+    const { listeners } = game.crlState();
+    same(Object.keys(listeners).sort(), ['a', 'b']);
+    for (const id of ['a', 'b']) {
+      same([listeners[id].results.length, listeners[id].enabled], [0, false]);
+    }
+    game.say({ content: 'hello' });
+    same(game.actions(), []);
+    game.command('!crl show a');
+    assertNoRawKeys(game);
+  }
+  // A good result beside the bad one is kept, and the listener stays on.
+  const game = start();
+  game.command('!crl new Good --results crit --commands hi');
+  const id = idOf(game, 'Good');
+  const state = JSON.parse(JSON.stringify(game.sandbox.state));
+  state.CRL.listeners[id].results = ['constructor', 'crit'];
+  const again = start({
+    state,
+    setup: (objects) => game.objects.forEach((o, k) => objects.set(k, o)),
+  });
+  same(again.crlState().listeners[id].results, ['crit']);
+  assert.equal(again.crlState().listeners[id].enabled, true);
+});

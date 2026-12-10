@@ -530,7 +530,7 @@ function applyResults(next, options, problem) {
     return;
   }
   const words = isCleared(options.results) ? [] : splitList(options.results.toLowerCase());
-  const bad = words.filter((word) => !RESULT_ALIASES[word]);
+  const bad = words.filter((word) => !Object.hasOwn(RESULT_ALIASES, word));
   if (bad.length > 0) {
     problem('badResult', { value: bad.join(', ') });
   } else {

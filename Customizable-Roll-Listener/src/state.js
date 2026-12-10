@@ -197,6 +197,18 @@ function cleanList(value, limit = MAX_LIST_ITEMS) {
 }
 
 /**
+ * Returns the known roll results in a list, under their usual names.
+ *
+ * @param {*} value Raw list.
+ * @returns {string[]} Results.
+ */
+function knownResults(value) {
+  const names = cleanList(value).map((r) => r.toLowerCase());
+  const known = names.filter((r) => Object.hasOwn(RESULT_ALIASES, r));
+  return [...new Set(known.map((r) => RESULT_ALIASES[r]))];
+}
+
+/**
  * Returns a listener record with every field present and valid.
  *
  * @param {*} raw Stored or imported rules.
@@ -205,12 +217,13 @@ function cleanList(value, limit = MAX_LIST_ITEMS) {
 export function normaliseListener(raw) {
   const src = isRecord(raw) ? raw : {};
   const cooldown = Number(src.cooldown);
-  const results = cleanList(src.results)
-    .map((r) => RESULT_ALIASES[r.toLowerCase()])
-    .filter(Boolean);
+  const results = knownResults(src.results);
+  // Without its roll results a listener would fire on every message, so one
+  // saved with none that CRL knows is switched off.
+  const lostResults = results.length === 0 && (src.results?.length ?? 0) > 0;
   return {
     name: toText(src.name),
-    enabled: src.enabled !== false,
+    enabled: src.enabled !== false && !lostResults,
     templates: cleanList(src.templates),
     types: cleanList(src.types).map((t) => t.toLowerCase()),
     text: cleanList(src.text, MAX_TEXT_TERMS),
@@ -219,7 +232,7 @@ export function normaliseListener(raw) {
     who: cleanList(src.who),
     players: cleanList(src.players),
     fields: cleanList(src.fields, MAX_TEXT_TERMS),
-    results: [...new Set(results)],
+    results,
     total: toText(src.total),
     natural: toText(src.natural),
     dice: toText(src.dice) || DEFAULT_LISTENER.dice,
@@ -255,7 +268,8 @@ export function convertV1Rules(rules, name) {
     types: [...MESSAGE_TYPES],
     text,
     regex,
-    results: toList(rules.roll),
+    // Unknown names are left out first, so an upgrade never switches a listener off.
+    results: knownResults(toList(rules.roll)),
   });
 }
 

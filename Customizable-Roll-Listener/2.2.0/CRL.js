@@ -5,7 +5,7 @@
  * Name: Customizable Roll Listener
  * Script: CRL.js
  * Version: 2.2.0
- * Built: 2026-12-09T21:38:57.098Z
+ * Built: 2026-12-10T21:59:20.043Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -833,7 +833,7 @@ const CustomizableRollListenerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
   const SCRIPT_VERSION = '2.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T21:38:57.098Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-10T21:59:20.043Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -13630,7 +13630,7 @@ const CustomizableRollListenerMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -14343,6 +14343,18 @@ const CustomizableRollListenerMod = (() => {
   }
 
   /**
+   * Returns the known roll results in a list, under their usual names.
+   *
+   * @param {*} value Raw list.
+   * @returns {string[]} Results.
+   */
+  function knownResults(value) {
+    const names = cleanList(value).map((r) => r.toLowerCase());
+    const known = names.filter((r) => Object.hasOwn(RESULT_ALIASES, r));
+    return [...new Set(known.map((r) => RESULT_ALIASES[r]))];
+  }
+
+  /**
    * Returns a listener record with every field present and valid.
    *
    * @param {*} raw Stored or imported rules.
@@ -14351,12 +14363,13 @@ const CustomizableRollListenerMod = (() => {
   function normaliseListener(raw) {
     const src = isRecord(raw) ? raw : {};
     const cooldown = Number(src.cooldown);
-    const results = cleanList(src.results)
-      .map((r) => RESULT_ALIASES[r.toLowerCase()])
-      .filter(Boolean);
+    const results = knownResults(src.results);
+    // Without its roll results a listener would fire on every message, so one
+    // saved with none that CRL knows is switched off.
+    const lostResults = results.length === 0 && (src.results?.length ?? 0) > 0;
     return {
       name: toText(src.name),
-      enabled: src.enabled !== false,
+      enabled: src.enabled !== false && !lostResults,
       templates: cleanList(src.templates),
       types: cleanList(src.types).map((t) => t.toLowerCase()),
       text: cleanList(src.text, MAX_TEXT_TERMS),
@@ -14365,7 +14378,7 @@ const CustomizableRollListenerMod = (() => {
       who: cleanList(src.who),
       players: cleanList(src.players),
       fields: cleanList(src.fields, MAX_TEXT_TERMS),
-      results: [...new Set(results)],
+      results,
       total: toText(src.total),
       natural: toText(src.natural),
       dice: toText(src.dice) || DEFAULT_LISTENER.dice,
@@ -14403,7 +14416,8 @@ const CustomizableRollListenerMod = (() => {
       types: [...MESSAGE_TYPES],
       text,
       regex,
-      results: toList(rules.roll),
+      // Unknown names are left out first, so an upgrade never switches a listener off.
+      results: knownResults(toList(rules.roll)),
     });
   }
 
@@ -16097,7 +16111,7 @@ const CustomizableRollListenerMod = (() => {
       return;
     }
     const words = isCleared(options.results) ? [] : splitList(options.results.toLowerCase());
-    const bad = words.filter((word) => !RESULT_ALIASES[word]);
+    const bad = words.filter((word) => !Object.hasOwn(RESULT_ALIASES, word));
     if (bad.length > 0) {
       problem('badResult', { value: bad.join(', ') });
     } else {

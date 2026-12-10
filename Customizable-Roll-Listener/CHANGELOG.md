@@ -26,6 +26,8 @@ Customizable Roll Listener gets the house look shared by MidNiteShadow7's Mods (
 
 - Listeners upgraded from version 1 check API commands again. Version 1 checked every message, so a listener could react to a macro line such as `!splay fireballsound`; versions 2.0.0 to 2.1.0 converted listeners to skip API commands, and those listeners stopped firing without a warning. Listeners converted now, and those made with the version 1 `!crl \\create` command, check every message type. For games upgraded by 2.0.0 to 2.1.0, the first time a listener would have matched an API command, CRL whispers the GM a button that lets it check API commands. Reported on the Roll20 forum.
 - Rolls from the D&D 5E by Roll20 (2014) sheet check only the d20 the sheet keeps. The sheet always rolls two (`r1` and `r2`), so a hidden `r2` on a normal roll, the lower die with advantage or the higher die with disadvantage could set off a crit or fumble listener. With the sheet's "always roll advantage" setting both still count, because the player chooses. The inspector marks the roll that was not kept.
+- `--results` with a name built into JavaScript, such as `constructor`, was accepted, and the new listener then fired on every message. It is now refused like any other unknown roll result. A saved listener whose roll results are all unusable is switched off, so it cannot fire on everything; choose its roll results and turn it back on.
+- `!crl config language` and the One-Click option refuse those names too, instead of saving a language CRL does not have.
 
 ## [2.1.0] - 2026-11-01
 
