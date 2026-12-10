@@ -1,0 +1,68 @@
+{
+  "name": "ModPanel",
+  "script": "ModPanel.js",
+  "version": "1.0.0",
+  "previousversions": [],
+  "description": "# ModPanel\n\nThe companion Mod to the **Mod Panel for Roll20** browser extension, which moves Mod cards (menus, prompts, wizards and status cards) out of the chat into a side panel, so the chat is left for the players.\n\n* **Test cards** (`!modpanel test`): a wizard whose steps replace each other, a status card that refreshes in place, notes that stack, plain whispers for the extension's sender list, and a public message that always stays in chat. Players can send them to themselves too, when the GM allows it.\n* A **Help** handout: what the extension does, how to install and use it, and how Mod authors mark their cards.\n* **API for other Mods**: `ModPanel.tag(mod, key, title)` returns the hidden marker span that sends a card to the panel.\n* Cards and handout in 24 languages.\n\nThe extension changes only what each person's browser shows: without it, chat shows every card as before.\n\nType `!modpanel` for the menu. Full instructions are in the **ModPanel - Help** handout.",
+  "authors": "MidNiteShadow7",
+  "roll20userid": "16506286",
+  "useroptions": [
+    {
+      "name": "language",
+      "displayname": "Language",
+      "type": "select",
+      "options": [
+        "af",
+        "ca",
+        "zh-TW",
+        "cs",
+        "da",
+        "nl",
+        "en-US",
+        "fi",
+        "fr",
+        "de",
+        "el",
+        "he",
+        "hu",
+        "it",
+        "ja",
+        "ko",
+        "pl",
+        "pt-PT",
+        "pt-BR",
+        "ru",
+        "es",
+        "sv",
+        "tr",
+        "uk"
+      ],
+      "default": "en-US",
+      "description": "Language for the cards and the Help handout."
+    },
+    {
+      "name": "allowPlayerTest",
+      "displayname": "Players may send test cards",
+      "type": "checkbox",
+      "value": "true",
+      "checked": "checked",
+      "description": "Let players send the test cards to themselves. When off, only the GM can."
+    },
+    {
+      "name": "showReadyMessage",
+      "displayname": "Show the ready message at load",
+      "type": "checkbox",
+      "value": "true",
+      "checked": "",
+      "description": "Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts."
+    }
+  ],
+  "dependencies": [],
+  "modifies": {
+    "state.ModPanel": "read,write",
+    "handout.notes": "write",
+    "handout.avatar": "write",
+    "player.displayname": "read"
+  },
+  "conflicts": []
+}
