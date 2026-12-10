@@ -101,6 +101,7 @@ npm run build                  # bump patch version, then build
 npm run build -- 2.1.0         # set an explicit version, then build
 npm run build -- --no-bump     # rebuild without changing the version
 npm test                       # unit and end-to-end tests (build first)
+npm run coverage               # tests with line coverage of src/, writes coverage/lcov.info for SonarQube
 npm run format
 ```
 
