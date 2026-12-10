@@ -58,8 +58,10 @@ test('lang takes a code, an alias in any case, and refuses an unknown one', asyn
   assert.equal(g.lx().config.language, 'de');
   await g.command('!lazyxp lang PT-br');
   assert.equal(g.lx().config.language, 'pt-BR');
-  await g.command('!lazyxp lang klingon');
-  assert.equal(g.lx().config.language, 'pt-BR');
+  for (const typed of ['klingon', 'toString', 'constructor', '__proto__']) {
+    await g.command(`!lazyxp lang ${typed}`);
+    assert.equal(g.lx().config.language, 'pt-BR', typed);
+  }
   await g.command('!lazyxp lang EN');
   assert.equal(g.lx().config.language, 'en-US');
 });
@@ -149,8 +151,100 @@ test('kill needs tokens and a whole positive XP, and Ignore drops a defeat', asy
   await g.command(`!lazyxp kill ignore ${token.id}`);
   assert.equal(g.lx().session.kills[token.id].status, 'ignored');
   await g.command('!lazyxp kill confirm no-such-token');
-  assert.match(g.lastChat(), /no longer pending/);
+  assert.match(g.lastChat(), /already been added, or its session has ended/);
   assert.equal(g.lx().session.pool, 0);
+});
+
+test('Ignore confirms itself, and Add still works once afterwards', async () => {
+  const g = await game();
+  const { token } = g.npc2024('Ogre', { xp: 450 });
+  await g.edit(token, { bar1_value: '0' });
+  for (let i = 0; i < 2; i++) {
+    const messages = await replies(g, `!lazyxp kill ignore ${token.id}`);
+    assert.equal(messages.length, 1);
+    assert.match(messages[0], /^\/w "The GM"/);
+    assert.match(messages[0], /Ignored: Ogre.*Add and Other Amount still work/);
+  }
+  assert.equal(g.lx().session.pool, 0);
+
+  await g.command(`!lazyxp kill confirm ${token.id}`);
+  assert.equal(g.lx().session.pool, 450);
+  await g.command(`!lazyxp kill confirm ${token.id}`);
+  assert.match(g.lastChat(), /already been added/);
+  // A defeat that is already in the session cannot be ignored.
+  await g.command(`!lazyxp kill ignore ${token.id}`);
+  assert.match(g.lastChat(), /already been added/);
+  assert.equal(g.lx().session.kills[token.id].status, 'added');
+  assert.equal(g.lx().session.pool, 450);
+});
+
+test('Ignore escapes the name it shows', async () => {
+  const g = await game();
+  const { token } = g.npc2024('Ogre', { xp: 450 });
+  token.set('name', '<b>Ogre</b>');
+  await g.edit(token, { bar1_value: '0' });
+  await g.command(`!lazyxp kill ignore ${token.id}`);
+  assert.doesNotMatch(g.lastChat(), /<b>Ogre/);
+});
+
+test('an amount above the limit is refused and leaves the defeat pending', async () => {
+  const g = await game();
+  const { token } = g.npc2024('Ogre', { xp: 450 });
+  await g.edit(token, { bar1_value: '0' });
+  const messages = await replies(g, `!lazyxp kill confirm ${token.id} 10000001`);
+  assert.equal(messages.length, 1);
+  assert.match(messages[0], /too much XP.*10,000,000/);
+  assert.equal(g.lx().session.kills[token.id].status, 'pending');
+  assert.equal(g.sandbox.LazyExperience.confirmKill(token.id, 10000001), false);
+  assert.equal(g.lx().session.kills[token.id].status, 'pending');
+
+  // The limit itself, and the prompt's own amount, are fine.
+  await g.command(`!lazyxp kill confirm ${token.id} 10000000`);
+  assert.equal(g.lx().session.pool, 10000000);
+  const other = g.npc2024('Troll', { xp: 1800 }).token;
+  await g.command(`!lazyxp kill --ids ${other.id} --xp 20000000`);
+  assert.match(g.lastChat(), /too much XP/);
+  assert.equal(other.id in g.lx().session.kills, false);
+  for (const typed of ['add 10000001', 'add -10000001']) {
+    await g.command(`!lazyxp ${typed}`);
+    assert.match(g.lastChat(), /too much XP/, typed);
+  }
+  assert.equal(g.lx().session.pool, 10000000);
+});
+
+test('a sheet whose XP is above the limit asks for an amount', async () => {
+  const g = await game();
+  await g.command('!lazyxp set killMode auto');
+  const { token } = g.npc2024('Tarrasque', { xp: 20000000 });
+  await g.edit(token, { bar1_value: '0' });
+  assert.match(g.lastChat(), /Other Amount/);
+  assert.equal(g.lx().session.kills[token.id].status, 'pending');
+  await g.command(`!lazyxp kill confirm ${token.id} 155000`);
+  assert.equal(g.lx().session.pool, 155000);
+});
+
+test('undo does not go past a paid award to an older unpaid one', async () => {
+  const g = await game();
+  await g.command('!lazyxp set payout instant');
+  await g.command('!lazyxp undo');
+  assert.match(g.lastChat(), /nothing to undo/);
+  await g.command('!lazyxp set payout end');
+  await g.command('!lazyxp add 100');
+  await g.command('!lazyxp set payout instant');
+  await g.command('!lazyxp add 60');
+  await g.command('!lazyxp undo');
+  assert.match(g.lastChat(), /latest XP has already been paid/);
+  assert.equal(g.lx().session.pool, 100);
+  assert.equal(g.beacon.get(g.kildrak.id).experience, 30);
+
+  // Back at the end of the session: newer unpaid awards can be undone, down to the paid one.
+  await g.command('!lazyxp set payout end');
+  await g.command('!lazyxp add 40');
+  await g.command('!lazyxp undo');
+  assert.match(g.lastChat(), /Took back 40 XP/);
+  await g.command('!lazyxp undo');
+  assert.match(g.lastChat(), /latest XP has already been paid/);
+  assert.equal(g.lx().session.pool, 100);
 });
 
 test('an instant bonus is announced the way the announce setting says', async () => {
