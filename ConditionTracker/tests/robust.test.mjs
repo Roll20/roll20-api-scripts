@@ -41,6 +41,28 @@ test('an unknown second language announces a condition once, in the first', asyn
   }
 });
 
+test('in another language a condition is announced once, unless --lang asks for a second', async () => {
+  const g = await game();
+  await say(g, '--config language fr');
+  const announced = async (command) => {
+    const before = g.chat.length;
+    await say(g, command);
+    return g.chat.slice(before).filter((c) => !c.text.startsWith('/w '));
+  };
+  const apply = '--source Aria --target Goblin --condition Prone';
+  const ids = `${g.gob.token.id},${g.orc.token.id}`;
+  const once = await announced(apply);
+  assert.equal(once.length, 1);
+  assert.match(once[0].text, /met .*à terre/);
+  assert.equal((await announced(`${apply} --lang klingon`)).length, 1);
+  assert.equal((await announced(`${apply} --lang`)).length, 1);
+  assert.equal((await announced(`${apply} --lang fr`)).length, 1);
+  const both = await announced(`${apply} --lang en`);
+  assert.equal(both.length, 2);
+  assert.match(both[1].text, /knocks/);
+  assert.equal((await announced(`--source Aria --targets ${ids} --condition Stunned`)).length, 2);
+});
+
 test('buttons with wide characters or one very long word get room to wrap', async () => {
   const heights = (html) => [...html.matchAll(/[^-]height:([\d.]+)em/g)].map((m) => Number(m[1]));
   const g = await game();

@@ -75,7 +75,7 @@ import {
 
 import { runCleanup } from './cleanup.js';
 import { installHandout } from './handout.js';
-import { LOCALE_DEFINITIONS, getLocale, t, tRaw } from './i18n.js';
+import { LOCALE_DEFINITIONS, normalizeLocale, t, tRaw } from './i18n.js';
 import { getGmVisibleTo, installMacro } from './macros.js';
 import { getSavedEffectsForToken } from './savedEffects.js';
 import { handleSaved } from './savedEffectsCommands.js';
@@ -1385,7 +1385,8 @@ function prepareApply(playerId, args) {
 
   const config = getConfig();
   const locale = config.language;
-  const extraLocale = getLocale(toText(args.lang));
+  // Empty unless --lang names a language the Mod has
+  const extraLocale = normalizeLocale(toText(args.lang));
   const durationResult = parseDuration(args.duration, {
     sourceTokenId: validation.sourceToken.id,
     targetTokenId: validation.targetToken.id,
@@ -1471,7 +1472,7 @@ export function handleMultiApply(playerId, args) {
     const { condition, markerNotice, locale, extraLocale } = prepared[i];
     const { appended } = insertResults[i];
     announceHtml(buildApplyMessage(condition, locale));
-    if (extraLocale !== locale) {
+    if (extraLocale && extraLocale !== locale) {
       announceHtml(buildApplyMessage(condition, extraLocale));
     }
     whisperApplySummary(playerId, condition, appended, markerNotice, locale, null);
@@ -1508,7 +1509,7 @@ export function handleApply(playerId, args) {
   const macroMode = toText(args['macro-mode']).toLowerCase();
   const mode = macroMode === 'selected' || macroMode === 'all' ? macroMode : null;
   announceHtml(buildApplyMessage(condition, locale));
-  if (extraLocale !== locale) {
+  if (extraLocale && extraLocale !== locale) {
     announceHtml(buildApplyMessage(condition, extraLocale));
   }
   whisperApplySummary(playerId, condition, insertResult.appended, markerNotice, locale, mode);
