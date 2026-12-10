@@ -609,6 +609,28 @@ describe('abilities', () => {
       assert.match(api.lastChat(), expected);
     }
   });
+  it('refuses names built into JavaScript, from a player too', async () => {
+    const api = start();
+    const token = creatureToken(api, 'wolf');
+    await run(api, '!creaturegen --player Player One', [token]);
+    const character = api.ofType('character')[0];
+    const cases = [
+      ['constructor', /Unknown creature action: constructor/],
+      ['__proto__', /Unknown creature action: __proto__/],
+      ['atk constructor', /That attack is not on this creature/],
+      ['atk __proto__ 0', /That attack is not on this creature/],
+    ];
+    for (const playerid of ['gm1', 'p1']) {
+      for (const [what, expected] of cases) {
+        api.chat.length = 0;
+        api.logs.length = 0;
+        await run(api, `!creaturegen act ${character.id} ${what}`, [], playerid);
+        assert.equal(api.chat.length, 1, `${playerid}: ${what}`);
+        assert.match(api.lastChat(), expected);
+        assert.deepEqual(api.logs, [], 'no error in the API console');
+      }
+    }
+  });
   it('explains a button whose journal is gone or was never CreatureGen’s', async () => {
     const api = start();
     await run(api, '!creaturegen act -gone save will');

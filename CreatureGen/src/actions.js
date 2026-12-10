@@ -426,6 +426,14 @@ export function optionLabel(option) {
     .join(', ');
 }
 
+// The kinds of attack `act <id> atk <kind>` takes.
+const ATTACK_KINDS = new Map([
+  ['m', 'melee'],
+  ['melee', 'melee'],
+  ['r', 'ranged'],
+  ['ranged', 'ranged'],
+]);
+
 // The actions, by the word after the character ID.
 const ACTIONS = {
   async init(ctx) {
@@ -498,9 +506,7 @@ const ACTIONS = {
     send(ctx, t('cards.attacksTitle', lang, { name: creature.name }), body);
   },
   async atk(ctx, [kind, index]) {
-    const k = { m: 'melee', melee: 'melee', r: 'ranged', ranged: 'ranged' }[
-      toText(kind).toLowerCase()
-    ];
+    const k = ATTACK_KINDS.get(toText(kind).toLowerCase());
     if (!k) {
       whisperError(ctx.playerId, t('errors.noSuchAttack', ctx.lang));
       return;
@@ -810,7 +816,9 @@ export async function runAction(msg, words) {
     );
     return;
   }
-  const fn = ACTIONS[toText(what).toLowerCase()];
+  // Only the Mod's own actions: players can type names every object has, such as "constructor".
+  const action = toText(what).toLowerCase();
+  const fn = Object.hasOwn(ACTIONS, action) ? ACTIONS[action] : null;
   if (!fn) {
     whisperError(msg.playerid, t('errors.unknownAction', lang, { action: toText(what) }));
     return;
