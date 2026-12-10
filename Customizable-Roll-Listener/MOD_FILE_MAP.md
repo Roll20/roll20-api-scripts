@@ -93,8 +93,9 @@ A quick reference for where to find each feature in the source.
 
 ## Tests
 
-| Suite                  | Covers                                                                               |
-| ---------------------- | ------------------------------------------------------------------------------------ |
-| `tests/match.test.mjs` | Analysis and matching: crits, fumbles, dropped dice, targets, text, tables, filters. |
-| `tests/parse.test.mjs` | Command parsing, version 1 syntax and rules, placeholders, translation keys.         |
-| `tests/crl.test.mjs`   | The built bundle end to end in `tests/roll20-stub.mjs`.                              |
+| Suite                    | Covers                                                                                   |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `tests/match.test.mjs`   | Analysis and matching: crits, fumbles, dropped dice, targets, text, tables, filters.     |
+| `tests/parse.test.mjs`   | Command parsing, version 1 syntax and rules, placeholders, translation keys.             |
+| `tests/crl.test.mjs`     | The built bundle end to end in `tests/roll20-stub.mjs`.                                  |
+| `tests/scripts.test.mjs` | The locale sync script (on made-up locales, `fake-locales.mjs`) and the coverage report. |
