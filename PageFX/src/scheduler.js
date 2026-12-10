@@ -318,8 +318,8 @@ export function watchLivePages(ms, extra) {
     clearTimeout(watchTimer);
   }
   const check = () => {
-    const key = [...getLivePages(getSettings().gmPagePreview)].sort().join('|');
     try {
+      const key = [...getLivePages(getSettings().gmPagePreview)].sort().join('|');
       if (key !== lastLiveKey) {
         syncEffects();
       }
