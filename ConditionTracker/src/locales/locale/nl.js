@@ -1037,7 +1037,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          'Wis de ingestelde statusmarkering voor de opgegeven conditie; de systeemstandaard wordt hersteld of de markering blijft leeg.',
+          'Wis de statusmarkering van de opgegeven conditie, zodat die geen markering op de token zet. Stel haar opnieuw in met marker of marker-pick.',
         ],
       ],
     },

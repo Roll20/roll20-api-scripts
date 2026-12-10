@@ -1003,7 +1003,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          'Tyhjennä annetun tilan määritetty tilamerkki, palauta järjestelmän oletus tai jätä se määrittämättä.',
+          'Poista annetun tilan tilamerkki, jolloin se ei lisää merkkiä pelimerkkiin. Aseta se uudelleen komennolla marker tai marker-pick.',
         ],
       ],
     },

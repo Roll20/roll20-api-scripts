@@ -1013,7 +1013,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          'Usuń skonfigurowany znacznik statusu dla danego stanu, przywracając ustawienie domyślne systemu lub pozostawiając go nieustawionym.',
+          'Usuwa znacznik statusu danego stanu, dzięki czemu nie umieszcza on znacznika na żetonie. Aby ustawić go ponownie, użyj marker lub marker-pick.',
         ],
       ],
     },

@@ -1010,7 +1010,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          'Vee die gekonfigureerde statusmerker vir die gegewe toestand uit, herstel die stelselstandaard of laat dit ongesteld.',
+          'Vee die statusmerker vir die gegewe toestand uit, sodat dit geen merker op die teken plaas nie. Gebruik marker of marker-pick om dit weer te stel.',
         ],
       ],
     },

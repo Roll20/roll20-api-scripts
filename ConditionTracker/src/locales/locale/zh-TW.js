@@ -915,7 +915,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          '清除給定條件的已配置狀態標記，恢復系統預設值或保留其未設定狀態。',
+          '清除指定狀態的狀態標記，使其不會在標記物上顯示標記。若要重新設定，請使用 marker 或 marker-pick。',
         ],
       ],
     },

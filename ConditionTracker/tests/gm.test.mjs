@@ -102,6 +102,23 @@ test('suppressPublicChat keeps conditions out of public chat', async () => {
   assert.ok(said.every((c) => c.text.startsWith('/w ')));
 });
 
+test('--config marker-clear leaves a condition with no marker, after a restart too', async () => {
+  const g = await game();
+  await say(g, '--config marker-clear Grappled');
+  assert.doesNotMatch(await say(g, '--config'), /<code>grab</);
+  await say(g, '--config icons true'); // saving another setting keeps it cleared
+  await say(g, APPLY);
+  assert.equal(g.gob.token.attrs.statusmarkers, '');
+
+  const again = await game({ state: g.sandbox.state });
+  await say(again, '--source Bram --target Orc --condition Grappled');
+  assert.equal(again.orc.token.attrs.statusmarkers, '');
+
+  await say(again, '--config marker Grappled=grab');
+  await say(again, '--source Aria --target Orc --condition Grappled');
+  assert.equal(again.orc.token.attrs.statusmarkers, 'grab', 'it can be set again');
+});
+
 test('--cleanup drops conditions whose token or row has gone, and orphaned rows', async () => {
   const g = await game();
   await say(g, APPLY);

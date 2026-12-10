@@ -995,7 +995,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          'Ryd den konfigurerede statusmarkør for den givne tilstand, gendan systemets standard eller lad den være deaktiveret.',
+          'Fjern statusmarkøren for den givne tilstand, så den ikke sætter nogen markør på tokenet. Brug marker eller marker-pick for at angive den igen.',
         ],
       ],
     },

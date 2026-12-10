@@ -1017,7 +1017,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          'Verilen koşul için yapılandırılmış durum işaretleyicisini temizleyin, sistem varsayılanını geri yükleyin veya ayarlanmadan bırakın.',
+          'Verilen koşulun durum işaretleyicisini temizler; böylece jetona işaretleyici konmaz. Yeniden ayarlamak için marker veya marker-pick kullanın.',
         ],
       ],
     },

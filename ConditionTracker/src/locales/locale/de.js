@@ -1042,7 +1042,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          'Löschen Sie die konfigurierte Statusmarkierung für die gegebene Bedingung, stellen Sie den Systemstandard wieder her oder lassen Sie ihn nicht gesetzt.',
+          'Löscht die Statusmarkierung der angegebenen Bedingung, sodass sie keine Markierung auf den Token setzt. Mit marker oder marker-pick legen Sie sie wieder fest.',
         ],
       ],
     },

@@ -1033,7 +1033,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          'Borre el marcador de estado configurado para la condición dada, restaurando el sistema predeterminado o dejándolo sin configurar.',
+          'Borra el marcador de estado de la condición dada, de modo que no ponga ningún marcador en la ficha. Usa marker o marker-pick para volver a definirlo.',
         ],
       ],
     },

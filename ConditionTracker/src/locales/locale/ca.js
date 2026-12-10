@@ -1040,7 +1040,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          "Netegeu el marcador d'estat configurat per a la condició donada, restaurant el valor predeterminat del sistema o deixant-lo sense configurar.",
+          "Esborra el marcador d'estat de la condició donada, de manera que no posi cap marcador a la fitxa. Feu servir marker o marker-pick per tornar-lo a definir.",
         ],
       ],
     },

@@ -1039,7 +1039,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          "Effacez le marqueur d'état configuré pour la condition donnée, en restaurant les paramètres par défaut du système ou en le laissant non défini.",
+          "Efface le marqueur d'état de la condition donnée, qui ne place alors aucun marqueur sur le jeton. Utilisez marker ou marker-pick pour le définir à nouveau.",
         ],
       ],
     },

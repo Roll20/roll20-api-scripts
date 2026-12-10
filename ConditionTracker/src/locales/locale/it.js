@@ -1050,7 +1050,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          "Cancella l'indicatore di stato configurato per una determinata condizione, ripristinando le impostazioni predefinite del sistema o lasciandolo non impostato.",
+          "Cancella l'indicatore di stato della condizione indicata, che quindi non ne mette nessuno sulla pedina. Usa marker o marker-pick per impostarlo di nuovo.",
         ],
       ],
     },

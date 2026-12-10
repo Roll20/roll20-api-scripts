@@ -1012,7 +1012,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          'Clear the configured status marker for the given condition, restoring the system default or leaving it unset.',
+          'Clear the status marker for the given condition, so it puts no marker on the token. Use marker or marker-pick to set it again.',
         ],
       ],
     },

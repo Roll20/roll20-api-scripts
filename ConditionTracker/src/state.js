@@ -220,7 +220,7 @@ export function applyGlobalConfig() {
     if (key && changed(key)) {
       nextConfig.markers[condition] = parseMarkerOption(
         options[key],
-        nextConfig.markers[condition] || profile.DEFAULT_MARKERS[condition]
+        nextConfig.markers[condition]
       );
     }
   }

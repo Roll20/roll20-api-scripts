@@ -2144,7 +2144,7 @@ export function showMarkerPicker(playerId, condition) {
 }
 
 /**
- * Clears the marker mapping for a condition.
+ * Clears the marker mapping for a condition, so it puts no marker on a token.
  *
  * @param {string} playerId GM player id.
  * @param {string} condition Raw condition name from the command.
@@ -2161,7 +2161,8 @@ export function clearMarkerConfig(playerId, condition) {
   applyConfigUpdate(
     playerId,
     (config) => {
-      delete config.markers[canonical];
+      // Empty rather than deleted: a missing marker is filled with the default
+      config.markers[canonical] = '';
     },
     t('ui.msg.markerCleared', locale, { condition: canonical })
   );

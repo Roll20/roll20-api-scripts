@@ -1018,7 +1018,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          'Limpe o marcador de status configurado para a condição determinada, restaurando o padrão do sistema ou deixando-o indefinido.',
+          'Limpa o marcador de status da condição determinada, que deixa de colocar um marcador no token. Use marker ou marker-pick para defini-lo novamente.',
         ],
       ],
     },

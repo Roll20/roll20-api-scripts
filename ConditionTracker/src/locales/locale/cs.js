@@ -988,7 +988,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          'Vymažte nakonfigurovanou značku stavu pro danou podmínku, obnovte výchozí nastavení systému nebo ji nechte nenastavenou.',
+          'Vymaže značku stavu pro danou podmínku, takže na token neumístí žádnou značku. Znovu ji nastavíte pomocí marker nebo marker-pick.',
         ],
       ],
     },

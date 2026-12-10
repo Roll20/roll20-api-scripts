@@ -998,7 +998,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          'Rensa den konfigurerade statusmarkören för det givna tillståndet, återställ systemets standardvärde eller lämna det oinställt.',
+          'Rensa statusmarkören för det givna tillståndet, så att det inte sätter någon markör på pjäsen. Använd marker eller marker-pick för att ställa in den igen.',
         ],
       ],
     },

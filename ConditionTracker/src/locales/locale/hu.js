@@ -1027,7 +1027,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          'Törölje az adott állapothoz tartozó konfigurált állapotjelzőt, állítsa vissza a rendszer alapértelmezett értékét vagy hagyja beállítatlanul.',
+          'Törli az adott állapot állapotjelzőjét, így az nem tesz jelölőt a tokenre. A marker vagy a marker-pick paranccsal állítható be újra.',
         ],
       ],
     },
