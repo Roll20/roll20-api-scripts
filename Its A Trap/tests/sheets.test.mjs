@@ -442,3 +442,20 @@ test('a token with no character searches for nothing, without an error', async (
     assert.equal(api.iatState().noticedTraps[trap.id], undefined);
   }
 });
+
+test('Pathfinder: with no sheet found, Trap Spotter is skipped and passive Perception says why', async () => {
+  for (const enablePassivePerception of [false, true]) {
+    const { api, token } = startWith('pathfinder', {
+      state: { itsatrapthemepathfinder: { enablePassivePerception, trapSpotterAttempts: {} } },
+    });
+    addTrap(api, { left: 420, config: { spotDC: 15, triggerPaths: 'none' } });
+    api.move(token, 350, 280);
+    await api.settle(30);
+    if (enablePassivePerception) {
+      assert.equal(api.chat.length, 1);
+      assert.match(api.allChat(), /Could not auto-detect Pathfinder character sheet/);
+    } else {
+      assert.equal(api.allChat(), '');
+    }
+  }
+});

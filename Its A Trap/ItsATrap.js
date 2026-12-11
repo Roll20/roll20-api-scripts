@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-11T03:03:44.761Z
+ * Built: 2026-12-11T03:04:36.384Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T03:03:44.761Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T03:04:36.384Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -23292,6 +23292,10 @@ const ItsaTrapMod = (() => {
 
   /* global CharSheetUtils, HtmlBuilder */
 
+  const NO_SHEET =
+    'Could not auto-detect Pathfinder character sheet for your game. Please set it manually ' +
+    'from the trap properties menu under Theme-Specific Properties.';
+
   /**
    * Get the state for this script, creating it for the first time if
    * necessary.
@@ -23513,6 +23517,7 @@ const ItsaTrapMod = (() => {
         getPerceptionModifier(character) {
           let sheet = this.getSheet();
           sheet = SHEET_ATTRS[sheet];
+          if (!sheet) return Promise.reject(new Error(NO_SHEET));
 
           let attrName = sheet.perceptionModifier;
           return CharSheetUtils.getSheetAttr(character, attrName);
@@ -23615,11 +23620,7 @@ const ItsaTrapMod = (() => {
                 sheet = this.getSheet();
                 if (!sheet) {
                   setTimeout(() => {
-                    ItsATrap.Chat.whisperGM(
-                      'Could not auto-detect Pathfinder character sheet ' +
-                        'for your game. Please set it manually from the trap properties ' +
-                        'menu under Theme-Specific Properties.'
-                    );
+                    ItsATrap.Chat.whisperGM(NO_SHEET);
                   }, 100);
                   return 'auto-detect';
                 }
@@ -23847,7 +23848,7 @@ const ItsaTrapMod = (() => {
           if (sheet === 'custom') return;
 
           // Use an implementation appropriate for the current character sheet.
-          let hasTrapSpotter = SHEET_ATTRS[sheet].fnHasTrapSpotter;
+          let hasTrapSpotter = SHEET_ATTRS[sheet]?.fnHasTrapSpotter;
 
           // Check if the character has the Trap Spotter ability.
           if (hasTrapSpotter) {

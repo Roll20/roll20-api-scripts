@@ -40,6 +40,7 @@ It's a Trap! gets the house look shared by MidNiteShadow7's Mods (an optional re
 - `!itsatrap set-setting` with a name built into JavaScript, such as `constructor`, got no reply. It is now refused like any other unknown setting.
 - At start-up the GM was told that Token Collisions and Path Math were not installed when they were. TokenMod and ScriptCards were missed in the same way, so the menu left them out of Other Mods and TrapMaker could hide its TokenMod row.
 - World of Darkness (classic) and Burn Bryte: a token with no character moving near a trap whispered a "trap theme failed" error.
+- Pathfinder: when no character sheet could be detected, moving near a trap with a spot DC whispered a "trap theme failed" error. Trap Spotter is now skipped, and passive Perception, when turned on, asks you to set the sheet.
 
 ## [4.0.0] - 2026-12-07
 

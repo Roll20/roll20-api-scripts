@@ -14,6 +14,10 @@ import { TrapEffect } from '../trapEffect.js';
 
 /* global CharSheetUtils, HtmlBuilder */
 
+const NO_SHEET =
+  'Could not auto-detect Pathfinder character sheet for your game. Please set it manually ' +
+  'from the trap properties menu under Theme-Specific Properties.';
+
 /**
  * Get the state for this script, creating it for the first time if
  * necessary.
@@ -235,6 +239,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
       getPerceptionModifier(character) {
         let sheet = this.getSheet();
         sheet = SHEET_ATTRS[sheet];
+        if (!sheet) return Promise.reject(new Error(NO_SHEET));
 
         let attrName = sheet.perceptionModifier;
         return CharSheetUtils.getSheetAttr(character, attrName);
@@ -337,11 +342,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
               sheet = this.getSheet();
               if (!sheet) {
                 setTimeout(() => {
-                  ItsATrap.Chat.whisperGM(
-                    'Could not auto-detect Pathfinder character sheet ' +
-                      'for your game. Please set it manually from the trap properties ' +
-                      'menu under Theme-Specific Properties.'
-                  );
+                  ItsATrap.Chat.whisperGM(NO_SHEET);
                 }, 100);
                 return 'auto-detect';
               }
@@ -569,7 +570,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
         if (sheet === 'custom') return;
 
         // Use an implementation appropriate for the current character sheet.
-        let hasTrapSpotter = SHEET_ATTRS[sheet].fnHasTrapSpotter;
+        let hasTrapSpotter = SHEET_ATTRS[sheet]?.fnHasTrapSpotter;
 
         // Check if the character has the Trap Spotter ability.
         if (hasTrapSpotter) {
