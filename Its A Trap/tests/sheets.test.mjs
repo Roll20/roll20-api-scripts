@@ -430,3 +430,15 @@ test('Burn Bryte: passive Perception is tried once, and deleting tokens is safe'
     api.userDelete(token);
   }
 });
+
+test('a token with no character searches for nothing, without an error', async () => {
+  for (const theme of ['wodclassic', 'burnbryte']) {
+    const { api, token } = startWith(theme);
+    token.set('represents', '');
+    const trap = addTrap(api, { left: 420, config: { perception: 2, triggerPaths: 'none' } });
+    api.move(token, 350, 280);
+    await api.settle(30);
+    assert.equal(api.allChat(), '', theme);
+    assert.equal(api.iatState().noticedTraps[trap.id], undefined);
+  }
+});

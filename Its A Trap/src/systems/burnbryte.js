@@ -240,6 +240,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
       passiveSearch(trap, charToken) {
         let effect = new TrapEffect(trap, charToken).json;
         let character = getObj('character', charToken.get('represents'));
+        if (!character) return;
         let charId = character.get('_id');
         let trapId = trap.get('_id');
 
