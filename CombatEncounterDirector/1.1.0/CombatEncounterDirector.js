@@ -5,7 +5,7 @@
  * Name: Combat Encounter Director
  * Script: CombatEncounterDirector.js
  * Version: 1.1.0
- * Built: 2026-12-10T23:20:34.260Z
+ * Built: 2026-12-11T02:20:47.342Z
  */
 const CombatEncounterDirectorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const CombatEncounterDirectorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Combat Encounter Director';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T23:20:34.260Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T02:20:47.342Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -7424,7 +7424,7 @@ const CombatEncounterDirectorMod = (() => {
     // Resolve timezone abbreviation.
     // Prefer Intl.DateTimeFormat which returns named abbreviations (BST, EST…).
     // Fall back to parsing the parenthesised name in toTimeString().
-    let tz = 'UTC';
+    let tz = '';
     if (typeof Intl !== 'undefined' && typeof Intl.DateTimeFormat === 'function') {
       const parts = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(d);
       const tzPart = parts.find((p) => p.type === 'timeZoneName');
@@ -7433,16 +7433,18 @@ const CombatEncounterDirectorMod = (() => {
       }
     }
 
-    if (tz === 'UTC') {
+    if (!tz) {
       const name = parenthesised(d.toTimeString());
-      if (name) {
-        tz = name
-          .split(' ')
-          .filter(Boolean)
-          .map((w) => w[0])
-          .join('')
-          .toUpperCase();
-      }
+      // The one name whose first letters are not its abbreviation.
+      tz =
+        !name || name === 'Coordinated Universal Time'
+          ? 'UTC'
+          : name
+              .split(' ')
+              .filter(Boolean)
+              .map((w) => w[0])
+              .join('')
+              .toUpperCase();
     }
 
     return `${day} ${month} ${year}, ${hh}:${mm}:${ss} ${tz}`;
@@ -10805,6 +10807,18 @@ const CombatEncounterDirectorMod = (() => {
   ]);
 
   /**
+   * Tells whether a chat message is a command, as a whole word: `!cedhide` is
+   * not `!ced`, and may belong to another Mod.
+   *
+   * @param {string} content Chat message.
+   * @param {string} command Command word.
+   * @returns {boolean} True when the message is that command.
+   */
+  function isCommand(content, command) {
+    return content.split(/\s/, 1)[0] === command;
+  }
+
+  /**
    * Takes `--ids id1,id2` (or `--ids id1 id2`) out of the arguments.
    *
    * @param {string[]} args Command arguments.
@@ -10871,7 +10885,7 @@ const CombatEncounterDirectorMod = (() => {
     }
 
     const rawContent = msg.content || '';
-    if (!rawContent.startsWith(COMMAND)) {
+    if (!isCommand(rawContent, COMMAND)) {
       return;
     }
 
@@ -10912,12 +10926,7 @@ const CombatEncounterDirectorMod = (() => {
     }
 
     const rawContent = msg.content || '';
-    if (!rawContent.startsWith(LEGACY_COMMAND)) {
-      return;
-    }
-
-    // Ignore if the message is actually the new !ced command (prefix overlap guard).
-    if (rawContent.startsWith(COMMAND)) {
+    if (!isCommand(rawContent, LEGACY_COMMAND)) {
       return;
     }
 
