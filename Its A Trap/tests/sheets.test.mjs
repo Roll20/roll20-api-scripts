@@ -481,3 +481,22 @@ test('a trap with no attack or save says neither HIT nor MISS', async () => {
     assert.doesNotMatch(api.allChat(), /HIT!|MISS!|damage/i, theme);
   }
 });
+
+test('a 4E-style trap that rolls no attack says neither HIT nor MISS', async () => {
+  const { api, token } = startWith('gammaworld7', { attrs: { fortitude: 14 } });
+  for (const [config, outcome, shown] of [
+    [{ damage: '1d6', missHalf: true }, 'affected', null],
+    [{ attack: 5, damage: '1d6', missHalf: true }, 'affected', null],
+    [{ attack: 5, defense: 'fort' }, 'miss', /MISS!/],
+    [{ attack: 5, defense: 'fort' }, 'hit', /HIT!/],
+  ]) {
+    api.clearChat();
+    const events = await fire(api, token, config, { miss: [2], hit: [20] }[outcome]);
+    assert.equal(events.outcome[0].outcome, outcome);
+    if (shown) {
+      assert.match(api.allChat(), shown);
+    } else {
+      assert.doesNotMatch(api.allChat(), /HIT!|MISS!|damage/i);
+    }
+  }
+});

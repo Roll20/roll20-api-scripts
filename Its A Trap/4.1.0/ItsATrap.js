@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-11T03:06:18.784Z
+ * Built: 2026-12-11T07:18:53.290Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T03:06:18.784Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T07:18:53.290Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -21466,11 +21466,14 @@ const ItsaTrapMod = (() => {
           row.append('span.bold', 'Attack roll: ');
           row.append('span', `${rollHtml} vs ${r.defense} ${r.defenseValue}`);
         }
-        appendD20HitOrMiss(
-          content,
-          r,
-          `${r.character.get('name')} falls prey to the trap's effects!`
-        );
+        // A trap that made no attack neither hit nor missed.
+        if (r.trapHit !== undefined) {
+          appendD20HitOrMiss(
+            content,
+            r,
+            `${r.character.get('name')} falls prey to the trap's effects!`
+          );
+        }
       }
       return TrapTheme.htmlTable(content, '#a22', r);
     }

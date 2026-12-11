@@ -42,7 +42,7 @@ It's a Trap! gets the house look shared by MidNiteShadow7's Mods (an optional re
 - World of Darkness (classic) and Burn Bryte: a token with no character moving near a trap whispered a "trap theme failed" error.
 - Pathfinder: when no character sheet could be detected, moving near a trap with a spot DC whispered a "trap theme failed" error. Trap Spotter is now skipped, and passive Perception, when turned on, asks you to set the sheet.
 - Pathfinder: when Trap Spotter couldn't read a character's Perception, the GM was told "charToken is not defined". The message now names the character.
-- Pathfinder, Starfinder and D&D 3.5: a trap with no attack or saving throw showed "MISS!" against everyone it affected.
+- Pathfinder, Starfinder and D&D 3.5: a trap with no attack or saving throw showed "MISS!" against everyone it affected. So did Gamma World, and theme Mods built on the D&D 4E base theme, when a trap made no attack roll.
 
 ## [4.0.0] - 2026-12-07
 

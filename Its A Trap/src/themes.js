@@ -728,11 +728,14 @@ export class D20TrapTheme4E extends D20TrapTheme {
         row.append('span.bold', 'Attack roll: ');
         row.append('span', `${rollHtml} vs ${r.defense} ${r.defenseValue}`);
       }
-      appendD20HitOrMiss(
-        content,
-        r,
-        `${r.character.get('name')} falls prey to the trap's effects!`
-      );
+      // A trap that made no attack neither hit nor missed.
+      if (r.trapHit !== undefined) {
+        appendD20HitOrMiss(
+          content,
+          r,
+          `${r.character.get('name')} falls prey to the trap's effects!`
+        );
+      }
     }
     return TrapTheme.htmlTable(content, '#a22', r);
   }
