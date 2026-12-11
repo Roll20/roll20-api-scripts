@@ -10,6 +10,46 @@ const ROW_ATTR = /^repeating_([^_]+)_(-[A-Za-z0-9_-]{19})_(.+)$/;
 
 const cache = new Map();
 
+// What Roll20 gave for attributes a character does not have (the sheet's
+// defaults), by character and attribute. Roll20 takes several milliseconds to
+// look one up, and a deck asks for the same few again for every button.
+const sheetDefaults = new Map();
+
+/**
+ * Returns the sheet's default for an attribute a character does not have.
+ *
+ * @param {string} charId Character ID.
+ * @param {string} name Attribute name.
+ * @param {'current'|'max'} which Which value.
+ * @returns {string|undefined} Default, or undefined when there is none.
+ */
+function sheetDefault(charId, name, which) {
+  const key = `${charId}|${String(name).toLowerCase()}|${which}`;
+  if (!sheetDefaults.has(key)) {
+    let value;
+    try {
+      value = getAttrByName(charId, name, which);
+    } catch (e) {
+      // No sheet default.
+    }
+    const none = value === undefined || value === null || value === '';
+    sheetDefaults.set(key, none ? undefined : String(value));
+  }
+  return sheetDefaults.get(key);
+}
+
+/**
+ * Forgets the sheet's default for an attribute that has come or gone.
+ *
+ * @param {object} attr Roll20 attribute.
+ * @returns {void}
+ */
+function forgetDefault(attr) {
+  const key = `${attr.get('_characterid')}|${String(attr.get('name') || '').toLowerCase()}`;
+  sheetDefaults.delete(`${key}|current`);
+  sheetDefaults.delete(`${key}|max`);
+}
+
 /**
  * Reads every attribute of a character once and indexes it by lower-cased
  * name. Kept for a moment so one button press does one read.
@@ -80,6 +120,7 @@ function reindex(entry) {
  * @returns {void}
  */
 export function noteAttr(attr) {
+  forgetDefault(attr);
   const entry = cache.get(attr.get('_characterid'));
   if (!entry) {
     return;
@@ -108,6 +149,7 @@ export function noteAttr(attr) {
  * @returns {void}
  */
 export function dropAttr(attr) {
+  forgetDefault(attr);
   const entry = cache.get(attr.get('_characterid'));
   const at = entry ? entry.list.indexOf(attr) : -1;
   if (at >= 0) {
@@ -154,14 +196,7 @@ export function getAttr(charId, name, which = 'current') {
     return value === null || value === undefined ? '' : String(value);
   }
   if (!String(name).toLowerCase().startsWith('repeating_')) {
-    try {
-      const value = getAttrByName(charId, name, which);
-      if (value !== undefined && value !== null && value !== '') {
-        return String(value);
-      }
-    } catch (e) {
-      // No sheet default: fall through.
-    }
+    return sheetDefault(charId, name, which);
   }
   return undefined;
 }

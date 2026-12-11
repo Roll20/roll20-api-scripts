@@ -14,6 +14,7 @@ import {
   COLOR_MUTED,
   COLOR_TEXT,
   COMMAND,
+  DRAW_GAP_MS,
   ENTRY_KIND,
   HANDOUT_ICON,
   HANDOUT_ICON_PATH,
@@ -72,6 +73,10 @@ const STYLE = {
 
 const timers = new Map();
 
+// Decks waiting to be drawn, by name, and whether the next draw is arranged.
+const waiting = new Map();
+let drawing = false;
+
 /**
  * Returns the name of a character's deck handout.
  *
@@ -97,14 +102,15 @@ export function deckButtonHtml(button) {
  * macro dialog.
  *
  * @param {string} charId Character ID.
+ * @param {(entry: object) => object[]} [buttonsOf] Gives an entry's buttons, when they are known already.
  * @returns {{label: string, ref: string}[]} Options; ref is "<entry id>:<button id>".
  */
-export function macroOptions(charId) {
+export function macroOptions(charId, buttonsOf = (entry) => entryButtons(charId, entry)) {
   const options = [];
   for (const { group, entries } of groupedEntries(charId)) {
     for (const entry of entries) {
       const name = entryLabel(charId, entry);
-      for (const button of entryButtons(charId, entry)) {
+      for (const button of buttonsOf(entry)) {
         const suffix = button.id === 'main' ? '' : ` (${button.label})`;
         const prefix = group ? `${group} - ` : '';
         options.push({
@@ -123,10 +129,11 @@ export function macroOptions(charId) {
  *
  * @param {string} charId Character ID.
  * @param {string} lang Locale code.
+ * @param {(entry: object) => object[]} [buttonsOf] Gives an entry's buttons, when they are known already.
  * @returns {string} Chat command, or an empty string when the deck has no buttons.
  */
-export function macroCommand(charId, lang) {
-  const options = macroOptions(charId);
+export function macroCommand(charId, lang, buttonsOf) {
+  const options = macroOptions(charId, buttonsOf);
   if (options.length === 0) {
     return '';
   }
@@ -150,13 +157,21 @@ export function buildDeckHtml(charId, lang) {
   const name = character?.get('name') || '?';
   const detailStyle = sideStyle(STYLE.detail, lang);
   const buttonsStyle = sideStyle(STYLE.buttons, lang);
+  // Working out a button reads its whole roll, so each is done once.
+  const known = new Map();
+  const buttonsOf = (entry) => {
+    if (!known.has(entry.id)) {
+      known.set(entry.id, entryButtons(charId, entry));
+    }
+    return known.get(entry.id);
+  };
   const sections = groupedEntries(charId).map(({ group, entries }) => {
     const rows = entries.map((entry) => {
       const label = escapeHtml(entryLabel(charId, entry));
       if (isStale(charId, entry)) {
         return `<tr><td style="${STYLE.stale}">${label}</td><td style="${buttonsStyle}"><span style="${detailStyle}">${escapeHtml(t('deck.stale', lang))}</span></td></tr>`;
       }
-      const buttons = entryButtons(charId, entry);
+      const buttons = buttonsOf(entry);
       if (entry.kind === ENTRY_KIND.RESOURCE) {
         const { value, max } = resourceValue(charId, entry);
         const shown = max === null ? `${value}` : `${value} / ${max}`;
@@ -172,7 +187,7 @@ export function buildDeckHtml(charId, lang) {
     });
     return { title: group || t('deck.ungrouped', lang), rows };
   });
-  const macro = macroCommand(charId, lang);
+  const macro = macroCommand(charId, lang, buttonsOf);
   const footer = macro
     ? `<div><a href="${escapeHtml(macro)}" style="${STYLE.btnWide}">${escapeHtml(t('buttons.createMacro', lang))}</a></div>`
     : '';
@@ -324,6 +339,47 @@ export function scheduleDraw(charId) {
       }
     }, REDRAW_DELAY_MS)
   );
+}
+
+/**
+ * Draws the deck that has waited longest, then arranges the next.
+ *
+ * @returns {void}
+ */
+function drawNext() {
+  const [next] = waiting;
+  if (!next) {
+    drawing = false;
+    return;
+  }
+  const [name, draw] = next;
+  waiting.delete(name);
+  try {
+    draw();
+  } catch (e) {
+    log(`ActionDeck: could not draw the deck of ${name}: ${e?.stack || e}`);
+  }
+  setTimeout(drawNext, DRAW_GAP_MS);
+}
+
+/**
+ * Draws decks one after another with a pause between them. Roll20 stops a
+ * sandbox that does not answer for a while as a possible infinite loop, and
+ * drawing every deck of a game in one go can take that long. A deck already
+ * waiting is not drawn twice.
+ *
+ * @param {string[]} ids IDs to draw.
+ * @param {(id: string) => *} draw Draws one.
+ * @returns {void}
+ */
+export function queueDraws(ids, draw) {
+  for (const id of ids) {
+    waiting.set(id, () => draw(id));
+  }
+  if (!drawing && waiting.size > 0) {
+    drawing = true;
+    setTimeout(drawNext, DRAW_GAP_MS);
+  }
 }
 
 /**

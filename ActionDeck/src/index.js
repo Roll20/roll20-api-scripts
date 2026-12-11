@@ -15,7 +15,7 @@ import { installHandouts } from './journals.js';
 import { removeMacrosFor } from './macros.js';
 import { watchForOutcome } from './outcome.js';
 import { ensurePackIcons, packFor } from './packs.js';
-import { drawDeck, removeDeckHandout, scheduleDraw } from './render.js';
+import { drawDeck, queueDraws, removeDeckHandout, scheduleDraw } from './render.js';
 import { dropAttr, noteAttr, parseRowAttr } from './sheet.js';
 import { drawShared } from './shared.js';
 import { sendStartMessage } from './ready.js';
@@ -195,8 +195,8 @@ function start() {
   }
   installHandouts();
   ensurePackIcons();
-  Object.keys(getState().decks).forEach(guarded('draw', drawDeck));
-  Object.keys(getState().shared).forEach(guarded('draw', drawShared));
+  queueDraws(Object.keys(getState().decks), drawDeck);
+  queueDraws(Object.keys(getState().shared), drawShared);
 
   log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
   guarded('ready message', sendStartMessage)();

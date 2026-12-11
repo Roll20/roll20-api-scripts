@@ -5,7 +5,7 @@
  * Name: ActionDeck
  * Script: ActionDeck.js
  * Version: 1.0.0
- * Built: 2026-12-11T02:09:15.953Z
+ * Built: 2026-12-11T07:30:10.158Z
  */
 const ActionDeckMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ActionDeckMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'ActionDeck';
   const SCRIPT_VERSION = '1.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T02:09:15.953Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T07:30:10.158Z';
 
   const STATE_KEY = 'ActionDeck';
   const SCHEMA_VERSION = 1;
@@ -92,6 +92,9 @@ const ActionDeckMod = (() => {
   const ATTR_CACHE_MS = 1500;
   // How long sheet changes are gathered before a deck is redrawn.
   const REDRAW_DELAY_MS = 600;
+  // The pause between two decks when several are drawn, so Roll20 sees the
+  // sandbox is still answering.
+  const DRAW_GAP_MS = 50;
 
   const SETTING_CHOICES = Object.freeze({
     wizardAccess: ['gm', 'players'],
@@ -15024,6 +15027,46 @@ const ActionDeckMod = (() => {
 
   const cache = new Map();
 
+  // What Roll20 gave for attributes a character does not have (the sheet's
+  // defaults), by character and attribute. Roll20 takes several milliseconds to
+  // look one up, and a deck asks for the same few again for every button.
+  const sheetDefaults = new Map();
+
+  /**
+   * Returns the sheet's default for an attribute a character does not have.
+   *
+   * @param {string} charId Character ID.
+   * @param {string} name Attribute name.
+   * @param {'current'|'max'} which Which value.
+   * @returns {string|undefined} Default, or undefined when there is none.
+   */
+  function sheetDefault(charId, name, which) {
+    const key = `${charId}|${String(name).toLowerCase()}|${which}`;
+    if (!sheetDefaults.has(key)) {
+      let value;
+      try {
+        value = getAttrByName(charId, name, which);
+      } catch (e) {
+        // No sheet default.
+      }
+      const none = value === undefined || value === null || value === '';
+      sheetDefaults.set(key, none ? undefined : String(value));
+    }
+    return sheetDefaults.get(key);
+  }
+
+  /**
+   * Forgets the sheet's default for an attribute that has come or gone.
+   *
+   * @param {object} attr Roll20 attribute.
+   * @returns {void}
+   */
+  function forgetDefault(attr) {
+    const key = `${attr.get('_characterid')}|${String(attr.get('name') || '').toLowerCase()}`;
+    sheetDefaults.delete(`${key}|current`);
+    sheetDefaults.delete(`${key}|max`);
+  }
+
   /**
    * Reads every attribute of a character once and indexes it by lower-cased
    * name. Kept for a moment so one button press does one read.
@@ -15094,6 +15137,7 @@ const ActionDeckMod = (() => {
    * @returns {void}
    */
   function noteAttr(attr) {
+    forgetDefault(attr);
     const entry = cache.get(attr.get('_characterid'));
     if (!entry) {
       return;
@@ -15122,6 +15166,7 @@ const ActionDeckMod = (() => {
    * @returns {void}
    */
   function dropAttr(attr) {
+    forgetDefault(attr);
     const entry = cache.get(attr.get('_characterid'));
     const at = entry ? entry.list.indexOf(attr) : -1;
     if (at >= 0) {
@@ -15168,14 +15213,7 @@ const ActionDeckMod = (() => {
       return value === null || value === undefined ? '' : String(value);
     }
     if (!String(name).toLowerCase().startsWith('repeating_')) {
-      try {
-        const value = getAttrByName(charId, name, which);
-        if (value !== undefined && value !== null && value !== '') {
-          return String(value);
-        }
-      } catch (e) {
-        // No sheet default: fall through.
-      }
+      return sheetDefault(charId, name, which);
     }
     return undefined;
   }
@@ -18031,6 +18069,10 @@ const ActionDeckMod = (() => {
 
   const timers = new Map();
 
+  // Decks waiting to be drawn, by name, and whether the next draw is arranged.
+  const waiting = new Map();
+  let drawing = false;
+
   /**
    * Returns the name of a character's deck handout.
    *
@@ -18056,14 +18098,15 @@ const ActionDeckMod = (() => {
    * macro dialog.
    *
    * @param {string} charId Character ID.
+   * @param {(entry: object) => object[]} [buttonsOf] Gives an entry's buttons, when they are known already.
    * @returns {{label: string, ref: string}[]} Options; ref is "<entry id>:<button id>".
    */
-  function macroOptions(charId) {
+  function macroOptions(charId, buttonsOf = (entry) => entryButtons(charId, entry)) {
     const options = [];
     for (const { group, entries } of groupedEntries(charId)) {
       for (const entry of entries) {
         const name = entryLabel(charId, entry);
-        for (const button of entryButtons(charId, entry)) {
+        for (const button of buttonsOf(entry)) {
           const suffix = button.id === 'main' ? '' : ` (${button.label})`;
           const prefix = group ? `${group} - ` : '';
           options.push({
@@ -18082,10 +18125,11 @@ const ActionDeckMod = (() => {
    *
    * @param {string} charId Character ID.
    * @param {string} lang Locale code.
+   * @param {(entry: object) => object[]} [buttonsOf] Gives an entry's buttons, when they are known already.
    * @returns {string} Chat command, or an empty string when the deck has no buttons.
    */
-  function macroCommand(charId, lang) {
-    const options = macroOptions(charId);
+  function macroCommand(charId, lang, buttonsOf) {
+    const options = macroOptions(charId, buttonsOf);
     if (options.length === 0) {
       return '';
     }
@@ -18109,13 +18153,21 @@ const ActionDeckMod = (() => {
     const name = character?.get('name') || '?';
     const detailStyle = sideStyle(STYLE$1.detail, lang);
     const buttonsStyle = sideStyle(STYLE$1.buttons, lang);
+    // Working out a button reads its whole roll, so each is done once.
+    const known = new Map();
+    const buttonsOf = (entry) => {
+      if (!known.has(entry.id)) {
+        known.set(entry.id, entryButtons(charId, entry));
+      }
+      return known.get(entry.id);
+    };
     const sections = groupedEntries(charId).map(({ group, entries }) => {
       const rows = entries.map((entry) => {
         const label = escapeHtml(entryLabel(charId, entry));
         if (isStale(charId, entry)) {
           return `<tr><td style="${STYLE$1.stale}">${label}</td><td style="${buttonsStyle}"><span style="${detailStyle}">${escapeHtml(t('deck.stale', lang))}</span></td></tr>`;
         }
-        const buttons = entryButtons(charId, entry);
+        const buttons = buttonsOf(entry);
         if (entry.kind === ENTRY_KIND.RESOURCE) {
           const { value, max } = resourceValue(charId, entry);
           const shown = max === null ? `${value}` : `${value} / ${max}`;
@@ -18131,7 +18183,7 @@ const ActionDeckMod = (() => {
       });
       return { title: group || t('deck.ungrouped', lang), rows };
     });
-    const macro = macroCommand(charId, lang);
+    const macro = macroCommand(charId, lang, buttonsOf);
     const footer = macro
       ? `<div><a href="${escapeHtml(macro)}" style="${STYLE$1.btnWide}">${escapeHtml(t('buttons.createMacro', lang))}</a></div>`
       : '';
@@ -18283,6 +18335,47 @@ const ActionDeckMod = (() => {
         }
       }, REDRAW_DELAY_MS)
     );
+  }
+
+  /**
+   * Draws the deck that has waited longest, then arranges the next.
+   *
+   * @returns {void}
+   */
+  function drawNext() {
+    const [next] = waiting;
+    if (!next) {
+      drawing = false;
+      return;
+    }
+    const [name, draw] = next;
+    waiting.delete(name);
+    try {
+      draw();
+    } catch (e) {
+      log(`ActionDeck: could not draw the deck of ${name}: ${e?.stack || e}`);
+    }
+    setTimeout(drawNext, DRAW_GAP_MS);
+  }
+
+  /**
+   * Draws decks one after another with a pause between them. Roll20 stops a
+   * sandbox that does not answer for a while as a possible infinite loop, and
+   * drawing every deck of a game in one go can take that long. A deck already
+   * waiting is not drawn twice.
+   *
+   * @param {string[]} ids IDs to draw.
+   * @param {(id: string) => *} draw Draws one.
+   * @returns {void}
+   */
+  function queueDraws(ids, draw) {
+    for (const id of ids) {
+      waiting.set(id, () => draw(id));
+    }
+    if (!drawing && waiting.size > 0) {
+      drawing = true;
+      setTimeout(drawNext, DRAW_GAP_MS);
+    }
   }
 
   /**
@@ -22596,12 +22689,12 @@ const ActionDeckMod = (() => {
   }
 
   /**
-   * Redraws every deck.
+   * Redraws every deck, one at a time.
    *
    * @returns {void}
    */
   function redrawDecks() {
-    Object.keys(getState().decks).forEach(drawDeck);
+    queueDraws(Object.keys(getState().decks), drawDeck);
   }
 
   /**
@@ -22623,7 +22716,7 @@ const ActionDeckMod = (() => {
       installHandouts();
     }
     redrawDecks();
-    Object.keys(getState().shared).forEach(drawShared);
+    queueDraws(Object.keys(getState().shared), drawShared);
     showSettings(msg.playerid);
   }
 
@@ -22639,8 +22732,13 @@ const ActionDeckMod = (() => {
     const ids = all ? Object.keys(getState().decks) : [findCharacter(words.join(' '))?.id];
     const drawn = ids.filter((id) => {
       const character = id && getObj('character', id);
-      return character && controls(msg.playerid, character) && drawDeck(id);
+      return character && controls(msg.playerid, character) && getDeck(id);
     });
+    if (all) {
+      queueDraws(drawn, drawDeck);
+    } else {
+      drawn.forEach(drawDeck);
+    }
     whisper(msg.playerid, SCRIPT_NAME, t('messages.rebuilt', getLang(), { count: drawn.length }));
   }
 
@@ -23164,8 +23262,8 @@ const ActionDeckMod = (() => {
     }
     installHandouts();
     ensurePackIcons();
-    Object.keys(getState().decks).forEach(guarded('draw', drawDeck));
-    Object.keys(getState().shared).forEach(guarded('draw', drawShared));
+    queueDraws(Object.keys(getState().decks), drawDeck);
+    queueDraws(Object.keys(getState().shared), drawShared);
 
     log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
     guarded('ready message', sendStartMessage)();

@@ -84,6 +84,9 @@ export const RESOLVE_DEPTH = 12;
 export const ATTR_CACHE_MS = 1500;
 // How long sheet changes are gathered before a deck is redrawn.
 export const REDRAW_DELAY_MS = 600;
+// The pause between two decks when several are drawn, so Roll20 sees the
+// sandbox is still answering.
+export const DRAW_GAP_MS = 50;
 
 export const SETTING_CHOICES = Object.freeze({
   wizardAccess: ['gm', 'players'],

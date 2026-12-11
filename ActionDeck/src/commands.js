@@ -36,7 +36,7 @@ import {
   showSettings,
 } from './menu.js';
 import { allPacks, exportPack, importPack, packFor, removePack } from './packs.js';
-import { drawDeck, removeDeckHandout } from './render.js';
+import { drawDeck, queueDraws, removeDeckHandout } from './render.js';
 import { controls, findCharacter, selectedCharacters } from './sheet.js';
 import { dropDeck, getDeck, getEntry, getLang, getState, setSetting } from './state.js';
 import { drawShared, handleShared } from './shared.js';
@@ -430,12 +430,12 @@ function gmOnly(msg) {
 }
 
 /**
- * Redraws every deck.
+ * Redraws every deck, one at a time.
  *
  * @returns {void}
  */
 function redrawDecks() {
-  Object.keys(getState().decks).forEach(drawDeck);
+  queueDraws(Object.keys(getState().decks), drawDeck);
 }
 
 /**
@@ -457,7 +457,7 @@ function handleSet(msg, words) {
     installHandouts();
   }
   redrawDecks();
-  Object.keys(getState().shared).forEach(drawShared);
+  queueDraws(Object.keys(getState().shared), drawShared);
   showSettings(msg.playerid);
 }
 
@@ -473,8 +473,13 @@ function handleRebuild(msg, words) {
   const ids = all ? Object.keys(getState().decks) : [findCharacter(words.join(' '))?.id];
   const drawn = ids.filter((id) => {
     const character = id && getObj('character', id);
-    return character && controls(msg.playerid, character) && drawDeck(id);
+    return character && controls(msg.playerid, character) && getDeck(id);
   });
+  if (all) {
+    queueDraws(drawn, drawDeck);
+  } else {
+    drawn.forEach(drawDeck);
+  }
   whisper(msg.playerid, SCRIPT_NAME, t('messages.rebuilt', getLang(), { count: drawn.length }));
 }
 

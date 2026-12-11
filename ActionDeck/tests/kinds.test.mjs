@@ -179,6 +179,7 @@ test('a pack can be written to a handout, changed and loaded back', () => {
     '&quot;label&quot;: &quot;Attack!&quot;'
   );
   api.command('!actiondeck pack load pf2e-roll20');
+  api.advance(1000);
   assert.match(api.allChat(), /Pack loaded/);
   assert.match(deckHtml(api), />Attack!</);
   api.command('!actiondeck pack remove pf2e-roll20');
@@ -198,20 +199,24 @@ test('the GM can choose the pack for the whole game, or go back to detecting it'
   const strikes = deck.entries.length;
   assert.ok(strikes > 0);
   api.command('!actiondeck set pack generic');
+  api.advance(1000);
   assert.equal(api.deckState().settings.pack, 'generic');
   assert.doesNotMatch(api.allChat(), /not a valid setting/);
   // The generic pack knows no sections, so the sheet's rows have no buttons.
   assert.doesNotMatch(deckHtml(api), />Strike</);
   api.command('!actiondeck set pack pf2e-roll20');
+  api.advance(1000);
   assert.equal(api.deckState().settings.pack, 'pf2e-roll20');
   assert.match(deckHtml(api), />Strike</);
   api.command('!actiondeck set pack no-such-pack');
   assert.match(api.lastChat(), /not a valid setting/);
   assert.equal(api.deckState().settings.pack, 'pf2e-roll20');
   api.command('!actiondeck set pack auto');
+  api.advance(1000);
   assert.equal(api.deckState().settings.pack, 'auto');
   // A chosen pack is kept when the Mod starts again.
   api.command('!actiondeck set pack generic');
+  api.advance(1000);
   const again = start({ state: JSON.parse(JSON.stringify(api.sandbox.state)) });
   assert.equal(again.deckState().settings.pack, 'generic');
 });
@@ -254,12 +259,16 @@ test('the GM chooses who sees a deck and who can edit its handout', () => {
   assert.equal(handout.get('inplayerjournals'), 'p1');
   assert.equal(handout.get('controlledby'), '');
   api.command('!actiondeck set deckSharing journal');
+  api.advance(1000);
   assert.equal(handout.get('inplayerjournals'), 'p1,p2');
   api.command('!actiondeck set deckSharing all');
+  api.advance(1000);
   assert.equal(handout.get('inplayerjournals'), 'all');
   api.command('!actiondeck set handoutEdit controllers');
+  api.advance(1000);
   assert.equal(handout.get('controlledby'), 'p1');
   api.command('!actiondeck set handoutEdit none');
+  api.advance(1000);
   assert.equal(handout.get('controlledby'), '');
 });
 

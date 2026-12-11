@@ -166,6 +166,7 @@ test('a deck handout that was deleted is made again', () => {
     .remove();
   assert.equal(deckHtml(api), '');
   api.command('!actiondeck rebuild');
+  api.advance(1000);
   assert.match(deckHtml(api), /Stock Shortbow/);
 });
 
