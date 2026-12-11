@@ -293,7 +293,7 @@ const shapeInWords = (spell, rules, lang) =>
  */
 export const spellShapeText = (spell, rules, lang) =>
   isRtl(lang)
-    ? shapeInWords(spell, rules, lang).replaceAll(/\d+ ft/g, (size) => isolate(size, lang))
+    ? shapeInWords(spell, rules, lang).replaceAll(/\d{1,4} ft/g, (size) => isolate(size, lang))
     : shapeInWords(spell, rules, lang);
 
 /**

@@ -5,7 +5,7 @@
  * Name: SmartAoE
  * Script: SmartAoE.js
  * Version: 1.1.0
- * Built: 2026-12-11T01:46:52.995Z
+ * Built: 2026-12-11T02:00:13.136Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -15369,7 +15369,7 @@ const SmartAoEMod = (() => {
    */
   const spellShapeText = (spell, rules, lang) =>
     isRtl(lang)
-      ? shapeInWords(spell, rules, lang).replaceAll(/\d+ ft/g, (size) => isolate(size, lang))
+      ? shapeInWords(spell, rules, lang).replaceAll(/\d{1,4} ft/g, (size) => isolate(size, lang))
       : shapeInWords(spell, rules, lang);
 
   /**
