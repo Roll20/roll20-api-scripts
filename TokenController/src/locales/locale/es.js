@@ -172,11 +172,11 @@ const TRANSLATION = {
       segment: 'Paso completo a la vez',
     },
     facing: {
-      off: 'no te vuelvas',
-      up: 'El arte mira hacia arriba.',
-      down: 'Arte boca abajo',
-      left: 'Caras de arte a la izquierda',
-      right: 'El arte mira hacia la derecha',
+      off: 'No girar',
+      up: 'La imagen mira hacia arriba',
+      down: 'La imagen mira hacia abajo',
+      left: 'La imagen mira a la izquierda',
+      right: 'La imagen mira a la derecha',
     },
     combatDetection: {
       tracker: 'Rastreador de giros',

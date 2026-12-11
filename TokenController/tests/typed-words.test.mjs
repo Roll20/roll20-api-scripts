@@ -139,10 +139,20 @@ for (const [code, translation] of OTHERS) {
   });
 }
 
-test('Undo and Cancel have different labels in every language', () => {
+test('no two buttons have the same label in any language', () => {
   // Hebrew's vowel points do not make a label different
   const plain = (label) => label.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase();
   for (const [code, { buttons }] of Object.entries(TRANSLATIONS)) {
-    assert.notEqual(plain(buttons.undo), plain(buttons.cancel), code);
+    const seen = {};
+    for (const [key, label] of Object.entries(buttons)) {
+      assert.equal(seen[plain(label)], undefined, `${code}: ${seen[plain(label)]} and ${key}`);
+      seen[plain(label)] = key;
+    }
+  }
+});
+
+test('each way a token can face has its own name in every language', () => {
+  for (const [code, { values }] of Object.entries(TRANSLATIONS)) {
+    assert.equal(new Set(Object.values(values.facing)).size, 5, code);
   }
 });

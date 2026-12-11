@@ -5,7 +5,7 @@
  * Name: TokenController
  * Script: TokenController.js
  * Version: 5.1.0
- * Built: 2026-12-11T03:08:24.705Z
+ * Built: 2026-12-11T07:18:05.062Z
  */
 const TokenControllerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const TokenControllerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'TokenController';
   const SCRIPT_VERSION = '5.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T03:08:24.705Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T07:18:05.062Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -397,10 +397,10 @@ const TokenControllerMod = (() => {
       },
       facing: {
         off: 'Moenie draai nie',
-        up: 'Kuns gesigte na bo',
-        down: 'Kuns gesigte na onder',
-        left: 'Kunsgesigte links',
-        right: 'Kuns gesigte reg',
+        up: 'Prent kyk op',
+        down: 'Prent kyk af',
+        left: 'Prent kyk links',
+        right: 'Prent kyk regs',
       },
       combatDetection: {
         tracker: 'Draai spoorsnyer',
@@ -977,11 +977,11 @@ const TokenControllerMod = (() => {
         segment: 'Pas sencer a la vegada',
       },
       facing: {
-        off: 'No gireu',
-        up: "L'art cara amunt",
-        down: "L'art cara avall",
-        left: "L'art s'enfronta a l'esquerra",
-        right: "L'art mira a la dreta",
+        off: 'No girar',
+        up: 'La imatge mira amunt',
+        down: 'La imatge mira avall',
+        left: "La imatge mira a l'esquerra",
+        right: 'La imatge mira a la dreta',
       },
       combatDetection: {
         tracker: 'Seguidor de torns',
@@ -1547,11 +1547,11 @@ const TokenControllerMod = (() => {
         segment: '一次完成整個步驟',
       },
       facing: {
-        off: '請勿轉動',
-        up: '藝術面朝上',
-        down: '藝術面朝下',
-        left: '留下藝術面孔',
-        right: '藝術面朝右',
+        off: '不轉動',
+        up: '圖案朝上',
+        down: '圖案朝下',
+        left: '圖案朝左',
+        right: '圖案朝右',
       },
       combatDetection: {
         tracker: '轉彎追蹤器',
@@ -2118,11 +2118,11 @@ const TokenControllerMod = (() => {
         segment: 'Celý krok najednou',
       },
       facing: {
-        off: 'Neotáčet se',
-        up: 'Umění tváří vzhůru',
-        down: 'Umění tváří dolů',
-        left: 'Umělecké tváře vlevo',
-        right: 'Umění má pravdu',
+        off: 'Neotáčet',
+        up: 'Obrázek míří nahoru',
+        down: 'Obrázek míří dolů',
+        left: 'Obrázek míří doleva',
+        right: 'Obrázek míří doprava',
       },
       combatDetection: {
         tracker: 'Pořadí tahů',
@@ -2693,11 +2693,11 @@ const TokenControllerMod = (() => {
         segment: 'Hele skridt ad gangen',
       },
       facing: {
-        off: 'Vend ikke',
-        up: 'Kunsten vender opad',
-        down: 'Kunsten vender nedad',
-        left: 'Kunstansigter tilbage',
-        right: 'Kunst ansigter højre',
+        off: 'Drej ikke',
+        up: 'Billedet vender opad',
+        down: 'Billedet vender nedad',
+        left: 'Billedet vender mod venstre',
+        right: 'Billedet vender mod højre',
       },
       combatDetection: {
         tracker: 'Drej tracker',
@@ -3273,11 +3273,11 @@ const TokenControllerMod = (() => {
         segment: 'Hele stap tegelijk',
       },
       facing: {
-        off: 'Draai niet',
-        up: 'Kunst is naar boven gericht',
-        down: 'Kunst is naar beneden gericht',
-        left: 'Kunst gezichten naar links',
-        right: 'Kunst kijkt naar rechts',
+        off: 'Niet draaien',
+        up: 'Afbeelding wijst omhoog',
+        down: 'Afbeelding wijst omlaag',
+        left: 'Afbeelding wijst naar links',
+        right: 'Afbeelding wijst naar rechts',
       },
       combatDetection: {
         tracker: 'Turn-tracker',
@@ -4427,10 +4427,10 @@ const TokenControllerMod = (() => {
       },
       facing: {
         off: 'Älä käännä',
-        up: 'Taide kuvapuoli ylöspäin',
-        down: 'Taide kasvot alaspäin',
-        left: 'Taidekasvot vasemmalle',
-        right: 'Taide kasvot oikealle',
+        up: 'Kuva osoittaa ylös',
+        down: 'Kuva osoittaa alas',
+        left: 'Kuva osoittaa vasemmalle',
+        right: 'Kuva osoittaa oikealle',
       },
       combatDetection: {
         tracker: 'Käännösseuranta',
@@ -4499,11 +4499,11 @@ const TokenControllerMod = (() => {
       add: 'Vaihekoodi',
       draw: 'Piirtämisestä',
       bounce: 'Pomppualue',
-      record: 'Tallentaa',
+      record: 'Nauhoita',
       examples: 'Esimerkkejä',
       reset: 'Nollaa',
       lock: 'Lukko',
-      unlock: 'Avata',
+      unlock: 'Poista lukitus',
       leader: 'Johtaja',
       follow: 'Seuraa',
       unfollow: 'Lopeta seuraaminen',
@@ -4527,7 +4527,7 @@ const TokenControllerMod = (() => {
       wait: 'Odota',
       stealth: 'Hiiviskely',
       undo: 'Kumoa',
-      save: 'Tallentaa',
+      save: 'Tallenna',
       cancel: 'Peruuttaa',
       confirm: 'Kyllä, poista se',
       startRoute: 'Aloita reitti',
@@ -4704,7 +4704,7 @@ const TokenControllerMod = (() => {
         points: [
           'Vaihekoodi: kirjoita liikkeet, kuten U2R2D2L2. Koodit eivät ole sidottu paikkaan kartalla, joten sama reitti toimii missä tahansa.',
           'Piirrosta: piirrä viiva, monikulmio, vapaalla kädellä oleva muoto, suorakulmio tai ellipsi piirtotyökaluilla, valitse se ja napsauta Piirustuksesta. Rahakkeet kulkevat sitä pitkin, vain sillä sivulla. Voit poistaa piirroksen jälkeenpäin.',
-          'Tallenna: valitse tunnus ja napsauta Tallenna. Siirrä sitä nuolipainikkeilla tai vedä sitä kartalla (Roll20 reittipisteitä seurataan) ja napsauta sitten Tallenna. Neliöruudukoissa tallennuksesta tulee askelkoodi, jota voit muokata.',
+          'Nauhoita: valitse tunnus ja napsauta Nauhoita. Siirrä sitä nuolipainikkeilla tai vedä sitä kartalla (Roll20 reittipisteitä seurataan) ja napsauta sitten Tallenna. Neliöruudukoissa tallennuksesta tulee askelkoodi, jota voit muokata.',
           'Silmukkareitit alkavat uudelleen alusta; edestakaiset reitit kävelevät takaisin samaa tietä kuin tulivat; kun reitit pysähtyvät lopussa. Uudet reitit, jotka päättyvät silmukan alkuun; toiset menevät edestakaisin.',
           'Poistumisalue: piirrä suljettu muoto alueen ympärille, valitse se ja napsauta Poistumisalue. Sillä alkavat merkit kulkevat suoria linjoja ja pomppaavat sen reunoista (ja seiniltä, ellei reitti jätä niitä huomiotta), kääntyen joka kerta hieman satunnaisesti. Satunnaisaloitus asettaa jokaisen merkin alueen satunnaiseen soluun.',
         ],
@@ -5012,11 +5012,11 @@ const TokenControllerMod = (() => {
         segment: 'Une étape entière à la fois',
       },
       facing: {
-        off: 'Ne tournez pas',
-        up: 'L’art face à face',
-        down: 'L’art face contre terre',
-        left: "L'art fait face à gauche",
-        right: "L'art fait face à droite",
+        off: 'Ne pas tourner',
+        up: "L'image regarde vers le haut",
+        down: "L'image regarde vers le bas",
+        left: "L'image regarde à gauche",
+        right: "L'image regarde à droite",
       },
       combatDetection: {
         tracker: 'Traqueur de virage',
@@ -5090,7 +5090,7 @@ const TokenControllerMod = (() => {
       examples: 'Exemples',
       reset: 'Réinitialiser',
       lock: 'Verrouillage',
-      unlock: 'Ouvrir',
+      unlock: 'Déverrouiller',
       leader: 'Chef',
       follow: 'Suivre',
       unfollow: 'Ne plus suivre',
@@ -5611,11 +5611,11 @@ const TokenControllerMod = (() => {
         segment: 'Ganzer Schritt auf einmal',
       },
       facing: {
-        off: 'Nicht umdrehen',
-        up: 'Die Kunst zeigt nach oben',
-        down: 'Die Kunst ist mit der Vorderseite nach unten gerichtet',
-        left: 'Kunstgesichter übrig',
-        right: 'Die Kunst zeigt nach rechts',
+        off: 'Nicht drehen',
+        up: 'Bild zeigt nach oben',
+        down: 'Bild zeigt nach unten',
+        left: 'Bild zeigt nach links',
+        right: 'Bild zeigt nach rechts',
       },
       combatDetection: {
         tracker: 'Turn-Tracker',
@@ -6203,11 +6203,11 @@ const TokenControllerMod = (() => {
         segment: 'Ολόκληρο βήμα τη φορά',
       },
       facing: {
-        off: 'Μην στρίβετε',
-        up: 'Η τέχνη στραμμένη προς τα πάνω',
-        down: 'Η τέχνη στραμμένη προς τα κάτω',
-        left: 'Αριστερά πρόσωπα τέχνης',
-        right: 'Η τέχνη αντιμετωπίζει σωστά',
+        off: 'Χωρίς στροφή',
+        up: 'Η εικόνα κοιτάζει πάνω',
+        down: 'Η εικόνα κοιτάζει κάτω',
+        left: 'Η εικόνα κοιτάζει αριστερά',
+        right: 'Η εικόνα κοιτάζει δεξιά',
       },
       combatDetection: {
         tracker: 'Ανιχνευτής στροφών',
@@ -6777,11 +6777,11 @@ const TokenControllerMod = (() => {
         segment: 'שלב שלם בכל פעם',
       },
       facing: {
-        off: 'אל תסתובב',
-        up: 'האמנות פונה כלפי מעלה',
-        down: 'האמנות עם הפנים כלפי מטה',
-        left: 'פני אמנות נותרו',
-        right: 'אמנות פרצופים נכון',
+        off: 'ללא סיבוב',
+        up: 'התמונה פונה למעלה',
+        down: 'התמונה פונה למטה',
+        left: 'התמונה פונה שמאלה',
+        right: 'התמונה פונה ימינה',
       },
       combatDetection: {
         tracker: 'גשש סיבובים',
@@ -6854,7 +6854,7 @@ const TokenControllerMod = (() => {
       examples: 'דוגמאות',
       reset: 'אִתחוּל',
       lock: 'לִנְעוֹל',
-      unlock: 'לִפְתוֹחַ',
+      unlock: 'בטל נעילה',
       leader: 'מַנהִיג',
       follow: 'לַעֲקוֹב',
       unfollow: 'בטל את המעקב',
@@ -7362,11 +7362,11 @@ const TokenControllerMod = (() => {
         segment: 'Egyszerre egész lépés',
       },
       facing: {
-        off: 'Ne forduljon',
-        up: 'A művészet arccal felfelé',
-        down: 'A művészet arccal lefelé',
-        left: 'Művészi arcok maradtak',
-        right: 'A művészet jobbra néz',
+        off: 'Ne forgassa',
+        up: 'A kép felfelé néz',
+        down: 'A kép lefelé néz',
+        left: 'A kép balra néz',
+        right: 'A kép jobbra néz',
       },
       combatDetection: {
         tracker: 'Fordulatkövető',
@@ -7949,11 +7949,11 @@ const TokenControllerMod = (() => {
         segment: 'Un intero passo alla volta',
       },
       facing: {
-        off: 'Non voltarti',
-        up: "L'arte si affaccia",
-        down: "L'arte è a faccia in giù",
-        left: "L'arte si affaccia a sinistra",
-        right: "L'arte è rivolta verso destra",
+        off: 'Non girare',
+        up: "L'immagine è rivolta in alto",
+        down: "L'immagine è rivolta in basso",
+        left: "L'immagine è rivolta a sinistra",
+        right: "L'immagine è rivolta a destra",
       },
       combatDetection: {
         tracker: 'Indicatore di svolta',
@@ -8532,11 +8532,11 @@ const TokenControllerMod = (() => {
         segment: '一度に全ステップ',
       },
       facing: {
-        off: '回転しないでください',
-        up: 'アートは上を向く',
-        down: 'アートは下を向きます',
-        left: 'アートフェイス左',
-        right: 'アートは右向き',
+        off: '向きを変えない',
+        up: '画像は上向き',
+        down: '画像は下向き',
+        left: '画像は左向き',
+        right: '画像は右向き',
       },
       combatDetection: {
         tracker: 'ターントラッカー',
@@ -9109,11 +9109,11 @@ const TokenControllerMod = (() => {
         segment: '한 번에 전체 단계',
       },
       facing: {
-        off: '돌리지 마세요',
-        up: '예술이 위로 향한다',
-        down: '예술품이 아래로 향함',
-        left: '왼쪽 예술 얼굴',
-        right: '예술은 오른쪽을 향하고 있다',
+        off: '돌리지 않음',
+        up: '그림이 위를 향함',
+        down: '그림이 아래를 향함',
+        left: '그림이 왼쪽을 향함',
+        right: '그림이 오른쪽을 향함',
       },
       combatDetection: {
         tracker: '회전 추적기',
@@ -9690,11 +9690,11 @@ const TokenControllerMod = (() => {
         segment: 'Cały krok na raz',
       },
       facing: {
-        off: 'Nie skręcaj',
-        up: 'Sztuka stawia czoła',
-        down: 'Sztuka twarzą w dół',
-        left: 'Pozostały artystyczne twarze',
-        right: 'Sztuka skierowana jest w prawo',
+        off: 'Nie obracaj',
+        up: 'Obraz skierowany w górę',
+        down: 'Obraz skierowany w dół',
+        left: 'Obraz skierowany w lewo',
+        right: 'Obraz skierowany w prawo',
       },
       combatDetection: {
         tracker: 'Włącz tracker',
@@ -10268,11 +10268,11 @@ const TokenControllerMod = (() => {
         segment: 'Passo inteiro de cada vez',
       },
       facing: {
-        off: 'Não vire',
-        up: 'Arte virada para cima',
-        down: 'Arte virada para baixo',
-        left: 'Art enfrenta à esquerda',
-        right: 'A arte está virada para a direita',
+        off: 'Não virar',
+        up: 'Imagem virada para cima',
+        down: 'Imagem virada para baixo',
+        left: 'Imagem virada para a esquerda',
+        right: 'Imagem virada para a direita',
       },
       combatDetection: {
         tracker: 'Vire rastreador',
@@ -10845,11 +10845,11 @@ const TokenControllerMod = (() => {
         segment: 'Passo inteiro de cada vez',
       },
       facing: {
-        off: 'Não vire',
-        up: 'Arte voltada para cima',
-        down: 'Arte voltada para baixo',
-        left: 'Art enfrenta à esquerda',
-        right: 'A arte está voltada para a direita',
+        off: 'Não virar',
+        up: 'Imagem voltada para cima',
+        down: 'Imagem voltada para baixo',
+        left: 'Imagem voltada para a esquerda',
+        right: 'Imagem voltada para a direita',
       },
       combatDetection: {
         tracker: 'Vire rastreador',
@@ -11427,11 +11427,11 @@ const TokenControllerMod = (() => {
         segment: 'Целый шаг за раз',
       },
       facing: {
-        off: 'Не поворачивайся',
-        up: 'Искусство лицом вверх',
-        down: 'Искусство обращено вниз',
-        left: 'Художественные лица остались',
-        right: 'Искусство смотрит вправо',
+        off: 'Не поворачивать',
+        up: 'Изображение смотрит вверх',
+        down: 'Изображение смотрит вниз',
+        left: 'Изображение смотрит влево',
+        right: 'Изображение смотрит вправо',
       },
       combatDetection: {
         tracker: 'Трекер поворотов',
@@ -12011,11 +12011,11 @@ const TokenControllerMod = (() => {
         segment: 'Paso completo a la vez',
       },
       facing: {
-        off: 'no te vuelvas',
-        up: 'El arte mira hacia arriba.',
-        down: 'Arte boca abajo',
-        left: 'Caras de arte a la izquierda',
-        right: 'El arte mira hacia la derecha',
+        off: 'No girar',
+        up: 'La imagen mira hacia arriba',
+        down: 'La imagen mira hacia abajo',
+        left: 'La imagen mira a la izquierda',
+        right: 'La imagen mira a la derecha',
       },
       combatDetection: {
         tracker: 'Rastreador de giros',
@@ -12589,11 +12589,11 @@ const TokenControllerMod = (() => {
         segment: 'Hela steget i taget',
       },
       facing: {
-        off: 'Vänd dig inte',
-        up: 'Konsten är vänd uppåt',
-        down: 'Konsten är vänd nedåt',
-        left: 'Konst ansikten kvar',
-        right: 'Konst ansikten rätt',
+        off: 'Vrid inte',
+        up: 'Bilden är vänd uppåt',
+        down: 'Bilden är vänd nedåt',
+        left: 'Bilden är vänd åt vänster',
+        right: 'Bilden är vänd åt höger',
       },
       combatDetection: {
         tracker: 'Turordningslista',
@@ -13167,11 +13167,11 @@ const TokenControllerMod = (() => {
         segment: 'Bir seferde tüm adım',
       },
       facing: {
-        off: 'Dönme',
-        up: 'Sanat yüzleşiyor',
-        down: 'Sanat yüz üstü',
-        left: 'Sanat yüzleri sola',
-        right: 'Sanat sağa bakar',
+        off: 'Döndürme',
+        up: 'Resim yukarı bakıyor',
+        down: 'Resim aşağı bakıyor',
+        left: 'Resim sola bakıyor',
+        right: 'Resim sağa bakıyor',
       },
       combatDetection: {
         tracker: 'Dönüş izleyici',
@@ -13751,11 +13751,11 @@ const TokenControllerMod = (() => {
         segment: 'Весь крок за раз',
       },
       facing: {
-        off: 'Не обертайте',
-        up: 'Мистецтво обличчям догори',
-        down: 'Мистецтво обличчям вниз',
-        left: 'Мистецькі обличчя ліворуч',
-        right: 'Мистецтво обличчям праворуч',
+        off: 'Не повертати',
+        up: 'Зображення дивиться вгору',
+        down: 'Зображення дивиться вниз',
+        left: 'Зображення дивиться ліворуч',
+        right: 'Зображення дивиться праворуч',
       },
       combatDetection: {
         tracker: 'Трекер поворотів',

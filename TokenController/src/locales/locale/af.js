@@ -174,10 +174,10 @@ const TRANSLATION = {
     },
     facing: {
       off: 'Moenie draai nie',
-      up: 'Kuns gesigte na bo',
-      down: 'Kuns gesigte na onder',
-      left: 'Kunsgesigte links',
-      right: 'Kuns gesigte reg',
+      up: 'Prent kyk op',
+      down: 'Prent kyk af',
+      left: 'Prent kyk links',
+      right: 'Prent kyk regs',
     },
     combatDetection: {
       tracker: 'Draai spoorsnyer',

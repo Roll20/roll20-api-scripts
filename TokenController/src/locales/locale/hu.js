@@ -181,11 +181,11 @@ const TRANSLATION = {
       segment: 'Egyszerre egész lépés',
     },
     facing: {
-      off: 'Ne forduljon',
-      up: 'A művészet arccal felfelé',
-      down: 'A művészet arccal lefelé',
-      left: 'Művészi arcok maradtak',
-      right: 'A művészet jobbra néz',
+      off: 'Ne forgassa',
+      up: 'A kép felfelé néz',
+      down: 'A kép lefelé néz',
+      left: 'A kép balra néz',
+      right: 'A kép jobbra néz',
     },
     combatDetection: {
       tracker: 'Fordulatkövető',

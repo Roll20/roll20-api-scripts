@@ -162,11 +162,11 @@ const TRANSLATION = {
       segment: '一次完成整個步驟',
     },
     facing: {
-      off: '請勿轉動',
-      up: '藝術面朝上',
-      down: '藝術面朝下',
-      left: '留下藝術面孔',
-      right: '藝術面朝右',
+      off: '不轉動',
+      up: '圖案朝上',
+      down: '圖案朝下',
+      left: '圖案朝左',
+      right: '圖案朝右',
     },
     combatDetection: {
       tracker: '轉彎追蹤器',

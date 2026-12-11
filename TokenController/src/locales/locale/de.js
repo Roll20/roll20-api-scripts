@@ -188,11 +188,11 @@ const TRANSLATION = {
       segment: 'Ganzer Schritt auf einmal',
     },
     facing: {
-      off: 'Nicht umdrehen',
-      up: 'Die Kunst zeigt nach oben',
-      down: 'Die Kunst ist mit der Vorderseite nach unten gerichtet',
-      left: 'Kunstgesichter übrig',
-      right: 'Die Kunst zeigt nach rechts',
+      off: 'Nicht drehen',
+      up: 'Bild zeigt nach oben',
+      down: 'Bild zeigt nach unten',
+      left: 'Bild zeigt nach links',
+      right: 'Bild zeigt nach rechts',
     },
     combatDetection: {
       tracker: 'Turn-Tracker',

@@ -173,11 +173,11 @@ const TRANSLATION = {
       segment: 'Pas sencer a la vegada',
     },
     facing: {
-      off: 'No gireu',
-      up: "L'art cara amunt",
-      down: "L'art cara avall",
-      left: "L'art s'enfronta a l'esquerra",
-      right: "L'art mira a la dreta",
+      off: 'No girar',
+      up: 'La imatge mira amunt',
+      down: 'La imatge mira avall',
+      left: "La imatge mira a l'esquerra",
+      right: 'La imatge mira a la dreta',
     },
     combatDetection: {
       tracker: 'Seguidor de torns',

@@ -169,11 +169,11 @@ const TRANSLATION = {
       segment: 'Passo inteiro de cada vez',
     },
     facing: {
-      off: 'Não vire',
-      up: 'Arte voltada para cima',
-      down: 'Arte voltada para baixo',
-      left: 'Art enfrenta à esquerda',
-      right: 'A arte está voltada para a direita',
+      off: 'Não virar',
+      up: 'Imagem voltada para cima',
+      down: 'Imagem voltada para baixo',
+      left: 'Imagem voltada para a esquerda',
+      right: 'Imagem voltada para a direita',
     },
     combatDetection: {
       tracker: 'Vire rastreador',

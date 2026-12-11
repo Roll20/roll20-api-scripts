@@ -171,11 +171,11 @@ const TRANSLATION = {
       segment: 'Celý krok najednou',
     },
     facing: {
-      off: 'Neotáčet se',
-      up: 'Umění tváří vzhůru',
-      down: 'Umění tváří dolů',
-      left: 'Umělecké tváře vlevo',
-      right: 'Umění má pravdu',
+      off: 'Neotáčet',
+      up: 'Obrázek míří nahoru',
+      down: 'Obrázek míří dolů',
+      left: 'Obrázek míří doleva',
+      right: 'Obrázek míří doprava',
     },
     combatDetection: {
       tracker: 'Pořadí tahů',

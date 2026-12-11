@@ -173,11 +173,11 @@ const TRANSLATION = {
       segment: '一度に全ステップ',
     },
     facing: {
-      off: '回転しないでください',
-      up: 'アートは上を向く',
-      down: 'アートは下を向きます',
-      left: 'アートフェイス左',
-      right: 'アートは右向き',
+      off: '向きを変えない',
+      up: '画像は上向き',
+      down: '画像は下向き',
+      left: '画像は左向き',
+      right: '画像は右向き',
     },
     combatDetection: {
       tracker: 'ターントラッカー',

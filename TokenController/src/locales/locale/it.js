@@ -176,11 +176,11 @@ const TRANSLATION = {
       segment: 'Un intero passo alla volta',
     },
     facing: {
-      off: 'Non voltarti',
-      up: "L'arte si affaccia",
-      down: "L'arte è a faccia in giù",
-      left: "L'arte si affaccia a sinistra",
-      right: "L'arte è rivolta verso destra",
+      off: 'Non girare',
+      up: "L'immagine è rivolta in alto",
+      down: "L'immagine è rivolta in basso",
+      left: "L'immagine è rivolta a sinistra",
+      right: "L'immagine è rivolta a destra",
     },
     combatDetection: {
       tracker: 'Indicatore di svolta',

@@ -172,11 +172,11 @@ const TRANSLATION = {
       segment: 'Hela steget i taget',
     },
     facing: {
-      off: 'Vänd dig inte',
-      up: 'Konsten är vänd uppåt',
-      down: 'Konsten är vänd nedåt',
-      left: 'Konst ansikten kvar',
-      right: 'Konst ansikten rätt',
+      off: 'Vrid inte',
+      up: 'Bilden är vänd uppåt',
+      down: 'Bilden är vänd nedåt',
+      left: 'Bilden är vänd åt vänster',
+      right: 'Bilden är vänd åt höger',
     },
     combatDetection: {
       tracker: 'Turordningslista',

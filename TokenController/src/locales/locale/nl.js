@@ -175,11 +175,11 @@ const TRANSLATION = {
       segment: 'Hele stap tegelijk',
     },
     facing: {
-      off: 'Draai niet',
-      up: 'Kunst is naar boven gericht',
-      down: 'Kunst is naar beneden gericht',
-      left: 'Kunst gezichten naar links',
-      right: 'Kunst kijkt naar rechts',
+      off: 'Niet draaien',
+      up: 'Afbeelding wijst omhoog',
+      down: 'Afbeelding wijst omlaag',
+      left: 'Afbeelding wijst naar links',
+      right: 'Afbeelding wijst naar rechts',
     },
     combatDetection: {
       tracker: 'Turn-tracker',

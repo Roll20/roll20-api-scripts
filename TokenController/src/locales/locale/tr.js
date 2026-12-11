@@ -171,11 +171,11 @@ const TRANSLATION = {
       segment: 'Bir seferde tüm adım',
     },
     facing: {
-      off: 'Dönme',
-      up: 'Sanat yüzleşiyor',
-      down: 'Sanat yüz üstü',
-      left: 'Sanat yüzleri sola',
-      right: 'Sanat sağa bakar',
+      off: 'Döndürme',
+      up: 'Resim yukarı bakıyor',
+      down: 'Resim aşağı bakıyor',
+      left: 'Resim sola bakıyor',
+      right: 'Resim sağa bakıyor',
     },
     combatDetection: {
       tracker: 'Dönüş izleyici',

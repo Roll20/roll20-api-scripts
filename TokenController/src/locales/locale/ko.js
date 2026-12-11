@@ -170,11 +170,11 @@ const TRANSLATION = {
       segment: '한 번에 전체 단계',
     },
     facing: {
-      off: '돌리지 마세요',
-      up: '예술이 위로 향한다',
-      down: '예술품이 아래로 향함',
-      left: '왼쪽 예술 얼굴',
-      right: '예술은 오른쪽을 향하고 있다',
+      off: '돌리지 않음',
+      up: '그림이 위를 향함',
+      down: '그림이 아래를 향함',
+      left: '그림이 왼쪽을 향함',
+      right: '그림이 오른쪽을 향함',
     },
     combatDetection: {
       tracker: '회전 추적기',

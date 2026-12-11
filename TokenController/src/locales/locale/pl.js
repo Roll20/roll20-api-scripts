@@ -175,11 +175,11 @@ const TRANSLATION = {
       segment: 'Cały krok na raz',
     },
     facing: {
-      off: 'Nie skręcaj',
-      up: 'Sztuka stawia czoła',
-      down: 'Sztuka twarzą w dół',
-      left: 'Pozostały artystyczne twarze',
-      right: 'Sztuka skierowana jest w prawo',
+      off: 'Nie obracaj',
+      up: 'Obraz skierowany w górę',
+      down: 'Obraz skierowany w dół',
+      left: 'Obraz skierowany w lewo',
+      right: 'Obraz skierowany w prawo',
     },
     combatDetection: {
       tracker: 'Włącz tracker',

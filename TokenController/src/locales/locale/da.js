@@ -169,11 +169,11 @@ const TRANSLATION = {
       segment: 'Hele skridt ad gangen',
     },
     facing: {
-      off: 'Vend ikke',
-      up: 'Kunsten vender opad',
-      down: 'Kunsten vender nedad',
-      left: 'Kunstansigter tilbage',
-      right: 'Kunst ansigter højre',
+      off: 'Drej ikke',
+      up: 'Billedet vender opad',
+      down: 'Billedet vender nedad',
+      left: 'Billedet vender mod venstre',
+      right: 'Billedet vender mod højre',
     },
     combatDetection: {
       tracker: 'Drej tracker',

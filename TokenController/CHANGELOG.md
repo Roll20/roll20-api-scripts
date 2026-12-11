@@ -27,6 +27,8 @@ Followers in single file keep room for tokens bigger than a square, and TokenCon
 - In Hebrew, chat cards, warnings and errors now read from right to left, as the handouts did. Before, sentences mixing Hebrew with numbers or English came out in the wrong order, and labels, values and buttons sat on the wrong sides. Commands, options and step codes stay left to right, in chat and in the handouts, as do the recording card's arrows, so left is still on the left. The Help handout's table headings line up with their columns.
 - Translated text told you to type words that did not work: commands (German `!tokencontroller fügt` in place of `add`), route options, and the values of settings. Every language now gives the words TokenController reads, such as `pause`, `step` and `ignore`, with their meaning in brackets.
 - In Hebrew, Polish and Ukrainian, the Undo and Cancel buttons on the recording card had the same label.
+- Record and Save had the same label in Finnish, and Unlock and Open in Finnish, French and Hebrew.
+- The choices of the **Turn Tokens** setting were mistranslated: "Art faces left", for example, came out as "Art faces left over" in German, and "Art faces right" as "Art is right" in Czech.
 - `!tokencontroller set language` refuses names built into JavaScript, such as `constructor`, which set the language to something that is not one. Route options and `#id`s refuse them too.
 
 ## [5.0.1] - 2026-11-01
