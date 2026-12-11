@@ -106,7 +106,7 @@ export function getDirectionStyle(locale) {
 }
 
 // Keeps text left to right inside right-to-left text.
-const LTR_STYLE = 'direction:ltr;unicode-bidi:embed;';
+const LTR_STYLE = 'direction:ltr;unicode-bidi:embed;display:inline-block;';
 
 // Hebrew and Arabic letters.
 const RTL_LETTER = /[\u0590-\u08FF]/;

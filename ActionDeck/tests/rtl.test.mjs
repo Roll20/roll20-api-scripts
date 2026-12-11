@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import { keepCodeLtr, normalizeLocale } from '../src/i18n.js';
 import { attr, createDeck, deckHtml, ROWS, start } from './helpers.mjs';
 
-const ltr = (html) => `<span style="direction:ltr;unicode-bidi:embed;">${html}</span>`;
+const ltr = (html) =>
+  `<span style="direction:ltr;unicode-bidi:embed;display:inline-block;">${html}</span>`;
 
 // A spread of cards, lines, warnings and errors.
 const COMMANDS = [
@@ -107,7 +108,7 @@ test('in Hebrew, commands and sums stay left to right, and links are left alone'
   const counter = deck.byAttr('hero_points') || deck.entries.find((e) => e.kind === 'resource');
   attr(api, counter.attr).attrs.max = 3;
   say(`adjust kon ${counter.id} =1`);
-  assert.match(api.lastChat(), /unicode-bidi:embed;">Hero Points: 1 \/ 3<\/span>/);
+  assert.match(api.lastChat(), /display:inline-block;">Hero Points: 1 \/ 3<\/span>/);
   assert.ok(deckHtml(api).includes(ltr('1 / 3')));
   assert.ok(help(api).includes(ltr('%%pick:section|field%%')));
   // The flag of a language button stays before its code

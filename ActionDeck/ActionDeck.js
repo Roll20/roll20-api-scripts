@@ -5,7 +5,7 @@
  * Name: ActionDeck
  * Script: ActionDeck.js
  * Version: 1.0.0
- * Built: 2026-12-11T00:44:43.637Z
+ * Built: 2026-12-11T01:21:07.133Z
  */
 const ActionDeckMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ActionDeckMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'ActionDeck';
   const SCRIPT_VERSION = '1.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T00:44:43.637Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T01:21:07.133Z';
 
   const STATE_KEY = 'ActionDeck';
   const SCHEMA_VERSION = 1;
@@ -13550,7 +13550,7 @@ const ActionDeckMod = (() => {
   }
 
   // Keeps text left to right inside right-to-left text.
-  const LTR_STYLE = 'direction:ltr;unicode-bidi:embed;';
+  const LTR_STYLE = 'direction:ltr;unicode-bidi:embed;display:inline-block;';
 
   // Hebrew and Arabic letters.
   const RTL_LETTER = /[\u0590-\u08FF]/;
