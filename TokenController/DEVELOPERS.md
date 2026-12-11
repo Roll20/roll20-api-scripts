@@ -144,6 +144,7 @@ npm run format
 - `tests/grid.test.mjs`, `tests/routes.test.mjs` and `tests/state.test.mjs` import the pure modules directly.
 - `tests/tokencontroller.test.mjs` loads the built bundle into `tests/roll20-stub.mjs`, a minimal Roll20 sandbox with objects, events, chat, timers and a controllable clock (`advance(ms)` runs the scheduler). It fails if the Mod logs an error.
 - `tests/edges.test.mjs` covers mistyped commands, missing tokens and pages, and damaged saved data the same way; `tests/rtl.test.mjs` covers Hebrew, which reads from right to left.
+- `tests/typed-words.test.mjs` fails when a translation changes a word the GM types: a command, an option, a step code or a setting's value. Add a text that tells the GM to type a value to its `TYPED` list.
 - `tests/tools.test.mjs` runs the developer scripts for real, kept to a temporary folder and off the network by `tests/script-sandbox.mjs`. `tests/coverage-run.test.mjs` does the same for the coverage report. One test fails when the built files are not what `src/` builds.
 
 The stub does not reproduce Roll20 rendering, layers, the native position lock or permissions; use `TESTING.md` in real games for those.
