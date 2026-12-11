@@ -135,6 +135,10 @@ export const FACTORY_DEFAULTS = {
   showReadyMessage: false,
 };
 
+// Lowest and highest grid size (pixels) and move distance (squares) allowed.
+export const GRID_SIZE_RANGE = [10, 1000];
+export const MOVE_DISTANCE_RANGE = [1, 20];
+
 export const MOVE_HISTORY_LENGTH = 6;
 
 // Roll20 page width and height are in units of 70 px.

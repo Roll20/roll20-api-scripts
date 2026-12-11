@@ -1,6 +1,7 @@
 import { ALLOWED_STATES, PROFILE_ID_PATTERN } from './constants.js';
 import {
   getSettings,
+  isRecord,
   getProfile,
   getTokenProfile,
   getTokenProfileId,
@@ -110,7 +111,7 @@ function succeed(msg, confirmKey, titleKey, vars) {
  * @returns {string} Display name (not escaped).
  */
 function playerName(playerId, fallback) {
-  const player = playerId ? getObj('player', playerId) : null;
+  const player = playerId && typeof playerId === 'string' ? getObj('player', playerId) : null;
   return player ? player.get('_displayname') : fallback;
 }
 
@@ -176,8 +177,8 @@ function validSide(msg, { stateName, sideNumber }) {
  * @returns {void}
  */
 function setSide(record, { stateName, animSet, sideNumber }) {
-  record.states ??= {};
-  record.states[stateName] ??= {};
+  if (!isRecord(record.states)) record.states = {};
+  if (!isRecord(record.states[stateName])) record.states[stateName] = {};
   record.states[stateName][animSet] = sideNumber;
 }
 
@@ -241,7 +242,7 @@ function profileShow(msg) {
     return true;
   }
   const none = t('profiles.noneValue', language);
-  const stateList = Object.keys(profile.states || {})
+  const stateList = Object.keys(isRecord(profile.states) ? profile.states : {})
     .map(escapeHtml)
     .join(', ');
   const ownerLine = profile.ownerId

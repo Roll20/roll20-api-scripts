@@ -642,3 +642,186 @@ test('upkeep: a saved language ADAM does not know falls back to English', () => 
   assert.match(say(api, '!adam --config'), /Grid Size/);
   assert.match(api.handout('ADAM - Help').get('notes'), /Languages/);
 });
+
+/** Starts a game whose saved ADAM data is the given values. */
+const saved = (ADAM) => game({ state: { ADAM } });
+
+test('damaged data: a grid size or move distance that is no use becomes the default', () => {
+  for (const bad of ['abc', '70', null, -70, 0, 1e308, {}, [], true]) {
+    for (const key of ['gridSize', 'moveDistance']) {
+      const api = saved({ settings: { [key]: bad } });
+      const tok = api.token('Hero', { left: 315, top: 315 });
+      const why = `${key} ${JSON.stringify(bad)}`;
+      api.command('!adam --move e', [tok]);
+      assert.equal(tok.get('left'), 385, why);
+      assert.equal(tok.get('top'), 315, why);
+      assert.equal(api.adam().settings[key], key === 'gridSize' ? 70 : 1, why);
+      assert.match(say(api, '!adam --config'), /70px per square.*1 square\(s\) — 70px/, why);
+    }
+  }
+});
+
+test('damaged data: a grid size spoilt during the game is caught too, and logged once', () => {
+  const api = game();
+  const tok = api.token('Hero', { left: 315, top: 315 });
+  api.adam().settings.gridSize = 'abc';
+  api.command('!adam --move e', [tok]);
+  api.command('!adam --move e', [tok]);
+  assert.equal(tok.get('left'), 455);
+  assert.deepEqual(
+    api.logs.filter((l) => l.includes('gridSize')),
+    ['ADAM: the saved setting gridSize = "abc" is not usable; using 70']
+  );
+});
+
+test('damaged data: settings that are fine are kept beside one that is not', () => {
+  const settings = { gridSize: 'abc', moveDistance: 3, autoFace: false, language: 'fr' };
+  const now = saved({ settings }).adam().settings;
+  assert.equal(now.gridSize, 70);
+  assert.equal(now.moveDistance, 3);
+  assert.equal(now.autoFace, false);
+  assert.equal(now.language, 'fr');
+});
+
+test('damaged data: a profile creation mode that makes no sense never lets players in', () => {
+  const api = saved({ settings: { profileCreationMode: 'nonsense' } });
+  api.command('!adam --profile create wolf Wolf', [], 'p1');
+  assert.equal(JSON.stringify(api.adam().profiles), '{}');
+});
+
+test('damaged data: profiles and drafts that cannot be read are skipped and kept', () => {
+  const bad = { a: null, b: 'text', c: 5, d: [1], e: true };
+  const api = saved({
+    profiles: { ...bad, wolf: { displayName: 'Wolf', states: {} } },
+    profileDrafts: { ...bad, bear: { displayName: 'Bear', submittedBy: 'p1' } },
+  });
+  const tok = api.token('Hero');
+  assert.match(say(api, '!adam --profile list'), /wolf<\/strong> — Wolf/);
+  assert.match(say(api, '!adam --profile review'), /bear<\/strong> — Bear/);
+  for (const id of Object.keys(bad)) {
+    const lists = say(api, '!adam --profile list') + say(api, '!adam --profile review');
+    assert.ok(!lists.includes(`<strong>${id}<`), id);
+    for (const command of [
+      `rename ${id} New`,
+      `edit-side ${id} idle south 1`,
+      `assign ${id}`,
+      `delete ${id}`,
+      `approve ${id}`,
+      `reject ${id}`,
+    ]) {
+      const reply = say(api, `!adam --profile ${command}`, [tok]);
+      assert.match(reply, /does not exist|not found|no .*draft/i, command);
+    }
+  }
+  const kept = ({ a, b, c, d, e }) => JSON.stringify({ a, b, c, d, e });
+  assert.equal(kept(api.adam().profiles), JSON.stringify(bad));
+  assert.equal(kept(api.adam().profileDrafts), JSON.stringify(bad));
+});
+
+test('damaged data: a new profile or draft sets aside the unreadable one it replaces', () => {
+  const api = saved({
+    settings: { profileCreationMode: 'gm-approved' },
+    profiles: { wolf: 'old wolf', fox: null },
+    profileDrafts: { bear: ['old bear'] },
+  });
+  api.command('!adam --profile create wolf Wolf');
+  api.command('!adam --profile create fox Fox');
+  api.command('!adam --profile draft bear Bear', [], 'p1');
+  assert.equal(api.adam().profiles.wolf.displayName, 'Wolf');
+  assert.equal(api.adam().profiles.fox.displayName, 'Fox');
+  assert.equal(api.adam().profileDrafts.bear.displayName, 'Bear');
+  assert.equal(
+    JSON.stringify(api.adam().damaged),
+    JSON.stringify({ 'profiles.wolf': 'old wolf', 'profileDrafts.bear': ['old bear'] })
+  );
+});
+
+test('damaged data: a whole part that cannot be read is set aside, and ADAM starts', () => {
+  const parts = [
+    'settings',
+    'notices',
+    'tokenStates',
+    'profiles',
+    'tokenProfiles',
+    'profileDrafts',
+    'playerStats',
+  ];
+  for (const part of parts) {
+    for (const bad of ['text', 5, ['x'], true]) {
+      const api = saved({ [part]: bad });
+      const tok = api.token('Hero', { left: 315, top: 315 });
+      api.command('!adam --move e', [tok]);
+      api.command('!adam --move e');
+      api.command('!adam --profile create wolf Wolf');
+      assert.equal(tok.get('left'), 385, part);
+      assert.equal(api.adam().profiles.wolf.displayName, 'Wolf', part);
+      assert.equal(JSON.stringify(api.adam().damaged), JSON.stringify({ [part]: bad }));
+    }
+  }
+  const api = game({ state: { ADAM: 'text' } });
+  assert.match(say(api, '!adam --config'), /Grid Size/);
+  assert.equal(api.adam().damaged.ADAM, 'text');
+});
+
+test('damaged data: sides can be set again in a profile whose states are spoilt', () => {
+  for (const states of ['text', null, 5, { idle: 5 }, { idle: 'text' }, { idle: null }]) {
+    const api = saved({ profiles: { wolf: { displayName: 'Wolf', states } } });
+    const tok = api.token('Hero');
+    api.command('!adam --profile assign wolf', [tok]);
+    assert.match(say(api, '!adam --profile show', [tok]), /Wolf/);
+    api.command('!adam --state idle', [tok]);
+    assert.equal(tok.get('currentSide'), 0);
+    api.command('!adam --profile edit-side wolf idle south 3');
+    api.command('!adam --state idle', [tok]);
+    assert.equal(tok.get('currentSide'), 2, JSON.stringify(states));
+  }
+});
+
+test('damaged data: a token with a spoilt state, history or profile still works', () => {
+  const fields = { moveHistory: 5, currentDirection: 5, currentState: 'x', sneakCount: 'x' };
+  for (const bad of ['text', 5, ['x'], null, fields]) {
+    const api = game();
+    const tok = api.token('Hero', { left: 315, top: 315 });
+    api.adam().tokenStates[tok.id] = bad;
+    api.adam().tokenProfiles[tok.id] = typeof bad === 'string' ? '' : bad;
+    const why = JSON.stringify(bad);
+    assert.match(say(api, '!adam --menu', [tok]), /Idle.*No profile/, why);
+    api.command('!adam --move e', [tok]);
+    api.command('!adam --state sneak', [tok]);
+    assert.equal(tok.get('left'), 385, why);
+    const { currentState, currentDirection, moveHistory, sneakCount, helpCount } =
+      api.adam().tokenStates[tok.id];
+    assert.equal(
+      JSON.stringify([currentState, currentDirection, moveHistory, sneakCount, helpCount]),
+      JSON.stringify(['sneak', 'e', ['e'], 1, 0]),
+      why
+    );
+  }
+});
+
+test('damaged data: the count of commands with no token starts again', () => {
+  for (const bad of ['text', 5, [], null, {}, { noTokenCount: 'x' }]) {
+    const api = saved({ playerStats: { gm1: bad } });
+    assert.match(say(api, '!adam --move e'), /No token selected/);
+    assert.equal(api.adam().playerStats.gm1.noTokenCount, 1);
+  }
+});
+
+test('damaged data: odd owners and spoilt One-Click notes do no harm', () => {
+  const api = game({
+    state: {
+      ADAM: {
+        settings: {},
+        notices: { installed: true, useroptions: 'text' },
+        profiles: { wolf: { displayName: 5, ownerId: 5 } },
+        profileDrafts: { bear: { displayName: 5, submittedBy: {} } },
+      },
+    },
+    globalconfig: { adam: { 'grid-size': '50' } },
+  });
+  assert.equal(api.adam().settings.gridSize, 50);
+  const tok = api.token('Hero');
+  api.command('!adam --profile assign wolf', [tok]);
+  assert.match(say(api, '!adam --profile show', [tok]), /wolf/);
+  assert.match(say(api, '!adam --profile review'), /bear/);
+});

@@ -1,5 +1,10 @@
-import { ALLOWED_PROFILE_CREATION_MODES, COMMAND } from './constants.js';
-import { getSettings, resetSettings } from './state.js';
+import {
+  ALLOWED_PROFILE_CREATION_MODES,
+  COMMAND,
+  GRID_SIZE_RANGE,
+  MOVE_DISTANCE_RANGE,
+} from './constants.js';
+import { getSettings, isRecord, resetSettings } from './state.js';
 import {
   escapeHtml,
   whisperSender,
@@ -70,13 +75,13 @@ const CONFIG_OPTIONS = [
   {
     flag: /--config\s+grid-size\b/i,
     key: 'gridSize',
-    read: integerValue(/grid-size\b/i, 10, 1000),
+    read: integerValue(/grid-size\b/i, ...GRID_SIZE_RANGE),
     error: ['errors.gridSizeInvalid', 'titles.invalidValue'],
   },
   {
     flag: /--config\s+move-distance\b/i,
     key: 'moveDistance',
-    read: integerValue(/move-distance\b/i, 1, 20),
+    read: integerValue(/move-distance\b/i, ...MOVE_DISTANCE_RANGE),
     error: ['errors.moveDistanceInvalid', 'titles.invalidValue'],
   },
   {
@@ -159,7 +164,7 @@ export function applyGlobalConfig() {
   const options = readGlobalConfig();
   if (!options) return [];
   const notices = state.ADAM.notices;
-  const applied = notices.useroptions ?? {};
+  const applied = isRecord(notices.useroptions) ? notices.useroptions : {};
   const settings = getSettings();
   const changed = [];
   for (const [name, key] of Object.entries(USEROPTIONS)) {

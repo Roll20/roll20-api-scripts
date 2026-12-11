@@ -1,49 +1,160 @@
-import { FACTORY_DEFAULTS, MOVE_HISTORY_LENGTH } from './constants.js';
+import {
+  ALLOWED_PROFILE_CREATION_MODES,
+  ALLOWED_STATES,
+  DIRECTIONS,
+  FACTORY_DEFAULTS,
+  GRID_SIZE_RANGE,
+  MOVE_DISTANCE_RANGE,
+  MOVE_HISTORY_LENGTH,
+} from './constants.js';
+
+// ─── SAVED DATA CHECKS ───────────────────────────────────────────────────────
+
+// Roll20 keeps whatever was saved, and another Mod or a hand edit can damage
+// it, so saved data is checked when it is read.
+
+const isBoolean = (value) => typeof value === 'boolean';
+const isCount = (value) => Number.isInteger(value) && value >= 0;
+const isText = (value) => typeof value === 'string' && value !== '';
+const isWithin = (value, [min, max]) => Number.isFinite(value) && value >= min && value <= max;
+
+const SETTING_CHECKS = {
+  gridSize: (value) => isWithin(value, GRID_SIZE_RANGE),
+  moveDistance: (value) => isWithin(value, MOVE_DISTANCE_RANGE),
+  autoFace: isBoolean,
+  humour: isBoolean,
+  language: isText,
+  profileCreationMode: (value) => ALLOWED_PROFILE_CREATION_MODES.includes(value),
+  showReadyMessage: isBoolean,
+};
+
+const TOKEN_STATE_CHECKS = {
+  currentState: (value) => ALLOWED_STATES.includes(value),
+  currentDirection: (value) => DIRECTIONS.includes(value),
+  moveHistory: (value) => Array.isArray(value),
+  sneakCount: isCount,
+  helpCount: isCount,
+};
 
 /**
- * Ensures persisted ADAM state exists and backfills missing keys with defaults.
+ * Says whether a saved value is a set of named values (not a list or null).
  *
+ * @param {*} value Saved value.
+ * @returns {boolean} True for a plain object.
+ */
+export function isRecord(value) {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Gives the default to each field of a record that is missing or not usable.
+ *
+ * @param {object} record Record to repair in place.
+ * @param {object} defaults Default of each field.
+ * @param {Record<string, function(*): boolean>} checks Whether each field's value is usable.
+ * @param {string} [label] What to call a field in the log; left out, nothing is logged.
  * @returns {void}
  */
-export function initializeState() {
-  if (!state.ADAM) {
-    state.ADAM = {};
-  }
-  if (!state.ADAM.notices) {
-    // A game that already has ADAM settings is an upgrade, not a first install.
-    state.ADAM.notices = { installed: Boolean(state.ADAM.settings) };
-  }
-  if (!state.ADAM.settings) {
-    state.ADAM.settings = {};
-  }
-  for (const [key, value] of Object.entries(FACTORY_DEFAULTS)) {
-    if (state.ADAM.settings[key] === undefined) {
-      state.ADAM.settings[key] = value;
+function repairFields(record, defaults, checks, label) {
+  for (const [key, check] of Object.entries(checks)) {
+    const value = record[key];
+    if (check(value)) continue;
+    record[key] = defaults[key];
+    if (label && value !== undefined) {
+      log(`ADAM: ${label} ${key} = ${JSON.stringify(value)} is not usable; using ${defaults[key]}`);
     }
-  }
-  if (!state.ADAM.tokenStates) {
-    state.ADAM.tokenStates = {};
-  }
-  if (!state.ADAM.profiles) {
-    state.ADAM.profiles = {};
-  }
-  if (!state.ADAM.tokenProfiles) {
-    state.ADAM.tokenProfiles = {};
-  }
-  if (!state.ADAM.profileDrafts) {
-    state.ADAM.profileDrafts = {};
-  }
-  if (!state.ADAM.playerStats) {
-    state.ADAM.playerStats = {};
   }
 }
 
 /**
- * Returns the live settings object from Roll20 state.
+ * Keeps a damaged value under `state.ADAM.damaged` before it is replaced, so
+ * that anything in it can still be recovered by hand.
+ *
+ * @param {string} name Where the value was.
+ * @param {*} value Damaged value.
+ * @returns {void}
+ */
+function setAside(name, value) {
+  if (value === undefined || value === null) return;
+  if (!isRecord(state.ADAM.damaged)) {
+    state.ADAM.damaged = {};
+  }
+  state.ADAM.damaged[name] = value;
+  log(`ADAM: the saved ${name} could not be read; the old value is in state.ADAM.damaged`);
+}
+
+/**
+ * Makes sure a part of ADAM's saved data is a record, setting aside anything
+ * else that is there.
+ *
+ * @param {string} name Key in state.ADAM.
+ * @returns {void}
+ */
+function ensureRecord(name) {
+  const value = state.ADAM[name];
+  if (isRecord(value)) return;
+  setAside(name, value);
+  state.ADAM[name] = {};
+}
+
+/**
+ * Saves a profile or draft, setting aside a damaged one it replaces.
+ *
+ * @param {string} name Key in state.ADAM.
+ * @param {string} id Profile ID.
+ * @param {object} value Value to save.
+ * @returns {void}
+ */
+function saveRecord(name, id, value) {
+  const records = state.ADAM[name];
+  const old = Object.hasOwn(records, id) ? records[id] : null;
+  if (!isRecord(old)) {
+    setAside(`${name}.${id}`, old);
+  }
+  records[id] = value;
+}
+
+/**
+ * Lists the usable records, leaving damaged ones where they are.
+ *
+ * @param {string} name Key in state.ADAM.
+ * @returns {Array<[string, object]>} IDs and records.
+ */
+function listRecords(name) {
+  return Object.entries(state.ADAM[name]).filter(([, record]) => isRecord(record));
+}
+
+/**
+ * Ensures persisted ADAM state exists and backfills missing or damaged keys
+ * with defaults.
+ *
+ * @returns {void}
+ */
+export function initializeState() {
+  if (!isRecord(state.ADAM)) {
+    const old = state.ADAM;
+    state.ADAM = {};
+    setAside('ADAM', old);
+  }
+  // A game that already has ADAM settings is an upgrade, not a first install.
+  const installed = Boolean(state.ADAM.settings);
+  ensureRecord('notices');
+  state.ADAM.notices.installed ??= installed;
+  for (const name of ['tokenStates', 'profiles', 'tokenProfiles', 'profileDrafts', 'playerStats']) {
+    ensureRecord(name);
+  }
+  getSettings();
+}
+
+/**
+ * Returns the live settings object from Roll20 state. A setting that is
+ * missing or not usable gets its default.
  *
  * @returns {object} ADAM settings.
  */
 export function getSettings() {
+  ensureRecord('settings');
+  repairFields(state.ADAM.settings, FACTORY_DEFAULTS, SETTING_CHECKS, 'the saved setting');
   return state.ADAM.settings;
 }
 
@@ -60,22 +171,26 @@ export function resetSettings() {
 // ─── TOKEN STATE ─────────────────────────────────────────────────────────────
 
 /**
- * Returns persisted per-token state, creating a default entry when absent.
+ * Returns persisted per-token state, creating a default entry when absent and
+ * giving damaged fields their defaults.
  *
  * @param {string} tokenId Roll20 token ID.
  * @returns {object} Token state record.
  */
 export function getTokenState(tokenId) {
-  if (!state.ADAM.tokenStates[tokenId]) {
-    state.ADAM.tokenStates[tokenId] = {
-      currentState: 'idle',
-      currentDirection: 's',
-      moveHistory: [],
-      sneakCount: 0,
-      helpCount: 0,
-    };
+  const { tokenStates } = state.ADAM;
+  if (!isRecord(tokenStates[tokenId])) {
+    tokenStates[tokenId] = {};
   }
-  return state.ADAM.tokenStates[tokenId];
+  const defaults = {
+    currentState: 'idle',
+    currentDirection: 's',
+    moveHistory: [],
+    sneakCount: 0,
+    helpCount: 0,
+  };
+  repairFields(tokenStates[tokenId], defaults, TOKEN_STATE_CHECKS);
+  return tokenStates[tokenId];
 }
 
 /**
@@ -100,7 +215,7 @@ export function setTokenState(tokenId, updates) {
  */
 export function recordTokenMove(tokenId, direction) {
   const ts = getTokenState(tokenId);
-  const history = [...(ts.moveHistory || []), direction];
+  const history = [...ts.moveHistory, direction];
   if (history.length > MOVE_HISTORY_LENGTH) {
     history.shift();
   }
@@ -112,14 +227,14 @@ export function recordTokenMove(tokenId, direction) {
 
 /**
  * Looks a player's word up in a record, ignoring names such as "constructor"
- * and "__proto__" that every JavaScript object has.
+ * and "__proto__" that every JavaScript object has, and damaged entries.
  *
  * @param {object} record Record to look in.
  * @param {string} key Key to find.
- * @returns {*} The record's own value, or null when it has none.
+ * @returns {object|null} The record's own entry, or null when it has no usable one.
  */
 function ownValue(record, key) {
-  return Object.hasOwn(record, key) ? (record[key] ?? null) : null;
+  return Object.hasOwn(record, key) && isRecord(record[key]) ? record[key] : null;
 }
 
 /**
@@ -138,7 +253,7 @@ export function getProfile(profileId) {
  * @returns {Array<{id:string, displayName:string, ownerId:string|null}>} Profile summary list.
  */
 export function listProfiles() {
-  return Object.entries(state.ADAM.profiles).map(([id, p]) => ({
+  return listRecords('profiles').map(([id, p]) => ({
     id,
     displayName: p.displayName || id,
     ownerId: p.ownerId ?? null,
@@ -154,7 +269,7 @@ export function listProfiles() {
  * @returns {void}
  */
 export function saveProfile(profileId, profile) {
-  state.ADAM.profiles[profileId] = profile;
+  saveRecord('profiles', profileId, profile);
 }
 
 /**
@@ -211,9 +326,8 @@ export function isGlobalProfile(profileId) {
  * @returns {object|null} Profile object or null.
  */
 export function getTokenProfile(tokenId) {
-  const profileId = state.ADAM.tokenProfiles[tokenId];
-  if (!profileId) return null;
-  return getProfile(profileId);
+  const profileId = getTokenProfileId(tokenId);
+  return profileId ? getProfile(profileId) : null;
 }
 
 /**
@@ -223,7 +337,8 @@ export function getTokenProfile(tokenId) {
  * @returns {string|null} Profile ID or null.
  */
 export function getTokenProfileId(tokenId) {
-  return state.ADAM.tokenProfiles[tokenId] ?? null;
+  const profileId = state.ADAM.tokenProfiles[tokenId];
+  return isText(profileId) ? profileId : null;
 }
 
 /**
@@ -312,7 +427,7 @@ export function getDraft(profileId) {
  * @returns {void}
  */
 export function saveDraft(profileId, draft) {
-  state.ADAM.profileDrafts[profileId] = draft;
+  saveRecord('profileDrafts', profileId, draft);
 }
 
 /**
@@ -331,7 +446,7 @@ export function deleteDraft(profileId) {
  * @returns {Array<{profileId:string, displayName:string, submittedBy:string, submittedAt:string}>}
  */
 export function listDrafts() {
-  return Object.entries(state.ADAM.profileDrafts).map(([profileId, d]) => ({
+  return listRecords('profileDrafts').map(([profileId, d]) => ({
     profileId,
     displayName: d.displayName || profileId,
     submittedBy: d.submittedBy ?? '?',
@@ -361,16 +476,18 @@ export function approveDraft(profileId) {
 // ─── PLAYER STATS ─────────────────────────────────────────────────────────────
 
 /**
- * Returns persisted per-player stats, creating defaults when absent.
+ * Returns persisted per-player stats, creating defaults when absent or damaged.
  *
  * @param {string} playerId Roll20 player ID.
  * @returns {object} Player stats record.
  */
 export function getPlayerStats(playerId) {
-  if (!state.ADAM.playerStats[playerId]) {
-    state.ADAM.playerStats[playerId] = { noTokenCount: 0 };
+  const { playerStats } = state.ADAM;
+  if (!isRecord(playerStats[playerId])) {
+    playerStats[playerId] = {};
   }
-  return state.ADAM.playerStats[playerId];
+  repairFields(playerStats[playerId], { noTokenCount: 0 }, { noTokenCount: isCount });
+  return playerStats[playerId];
 }
 
 /**
