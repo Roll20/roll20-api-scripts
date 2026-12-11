@@ -131,3 +131,19 @@ test('Debug Mode describes every kind of value', () => {
   assert.equal(details({ some_list: ['a', null, 2] }), 'some list: a, n/a, 2');
   assert.equal(details({ value: { a: 1 } }), 'Value: [details]');
 });
+
+test('a concentration card with a part missing is left alone, with the reason', () => {
+  const legacy = (content) => detectLegacySpellCast({ rolltemplate: 'spell', content });
+  const beacon = (content) => detectBeaconSpellCast({ type: 'advancedroll', content });
+  for (const [result, reason] of [
+    [legacy('{{charname=Ada}} {{concentration=1}}'), 'legacy-spell-missing-character-or-spell'],
+    [legacy('{{name=Web}} {{concentration=1}}'), 'legacy-spell-missing-character-or-spell'],
+    [beacon('<b>Rolling 1d20</b>'), 'advancedroll-does-not-look-like-spell-card'],
+    [
+      beacon('<div class="header__title">Web</div><i data-chip="concentration">'),
+      'beacon-spell-missing-character',
+    ],
+  ]) {
+    assert.deepEqual(result, { spellCast: null, reason });
+  }
+});
