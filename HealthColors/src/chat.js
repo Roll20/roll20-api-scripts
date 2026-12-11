@@ -25,6 +25,8 @@ import {
   HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
+import { getDirectionStyle, isRtl, keepCodeLtr } from './i18n.js';
+import { currentLocale } from './text.js';
 import { escapeHtml } from './utils.js';
 
 const CHAT_CARD_STYLE = [
@@ -89,6 +91,30 @@ const WARNING_STYLE = `background:${COLOR_WARNING_BG};color:${COLOR_WARNING_TEXT
 const ERROR_STYLE = `background:${COLOR_ERROR_BG};color:${COLOR_ERROR_TEXT};border:1px solid ${COLOR_ERROR_BORDER};${BOX_STYLE}`;
 
 /**
+ * Adds the text direction of the language in use to a box's style. It goes last, because
+ * it has to win over a card's own text-align.
+ *
+ * @param {string} style CSS declarations.
+ * @returns {string} The same CSS, with the direction for a right-to-left language.
+ */
+function directed(style) {
+  const direction = getDirectionStyle(currentLocale());
+  return direction ? `${style};${direction}` : style;
+}
+
+/**
+ * Builds a box in the direction of the language in use, with the commands in it kept left
+ * to right.
+ *
+ * @param {string} style CSS declarations.
+ * @param {string} html Trusted HTML.
+ * @returns {string} HTML string.
+ */
+function box(style, html) {
+  return keepCodeLtr(`<div style="${directed(style)}">${html}</div>`, currentLocale());
+}
+
+/**
  * Sends HTML to every GM, without archiving it.
  *
  * @param {string} html Message HTML.
@@ -106,12 +132,8 @@ function toGm(html) {
  */
 export function buildCard(title, body) {
   const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
-  return [
-    `<div style="${CHAT_CARD_STYLE}">`,
-    `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
-    `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-    '</div>',
-  ].join('');
+  const header = `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`;
+  return box(CHAT_CARD_STYLE, `${header}<div style="${CHAT_CONTENT_STYLE}">${body}</div>`);
 }
 
 /**
@@ -134,7 +156,7 @@ export function gmWhisper(body, title = SCRIPT_NAME) {
  */
 export function buildLine(html, extraStyle = '') {
   const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-  return `<div style="${style}">${html}</div>`;
+  return box(style, html);
 }
 
 /**
@@ -152,7 +174,7 @@ export function gmLine(html) {
  * @param {string} html Trusted HTML.
  */
 export function gmWarning(html) {
-  toGm(`<div style="${WARNING_STYLE}">⚠ ${html}</div>`);
+  toGm(box(WARNING_STYLE, `⚠ ${html}`));
 }
 
 /**
@@ -163,7 +185,7 @@ export function gmWarning(html) {
  */
 export function gmError(html, hintHtml = '') {
   const hint = hintHtml ? `<div style="margin-top:3px;font-size:0.9em">${hintHtml}</div>` : '';
-  toGm(`<div style="${ERROR_STYLE}"><strong>${html}</strong>${hint}</div>`);
+  toGm(box(ERROR_STYLE, `<strong>${html}</strong>${hint}`));
 }
 
 /**
@@ -178,7 +200,7 @@ export function playerError(playerId, fallbackName, html) {
   const name = String(player?.get('displayname') || fallbackName || '')
     .replace(/ \(GM\)$/, '')
     .replaceAll('"', '');
-  sendChat(SCRIPT_NAME, `/w "${name}" <div style="${ERROR_STYLE}">${html}</div>`, null, { noarchive: true });
+  sendChat(SCRIPT_NAME, `/w "${name}" ${box(ERROR_STYLE, html)}`, null, { noarchive: true });
 }
 
 // Aligned buttons (house rule, 2026-12-09, Blood and Honor's method): every button in a
@@ -427,7 +449,7 @@ export function rowLines(rows) {
 }
 
 /**
- * Builds rows of a label with buttons at the right-hand edge, so the buttons of every row
+ * Builds rows of a label with buttons at the far edge, so the buttons of every row
  * form straight columns of one width and height. A row has one button in a column of
  * VALUE_BUTTON_PX, or two sharing it.
  *
@@ -438,11 +460,12 @@ export function rowLines(rows) {
  */
 export function buildButtonRows(rows, layout = {}) {
   const lines = layout.lines || rowLines(rows);
+  const side = isRtl(currentLocale()) ? 'left' : 'right';
   const body = rows.map((row) => {
     const label = row.labelHtml ?? escapeHtml(row.label);
     const widths = rowButtonWidths(row.buttons.length);
     const cells = [
-      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;overflow-wrap:anywhere;padding-right:4px;border:none">${label}</td>`,
+      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;overflow-wrap:anywhere;padding-${side}:4px;border:none">${label}</td>`,
       ...row.buttons.map((b, i) => buttonCell(b, { lines, width: `${widths[i]}px` })),
     ];
     return `<tr>${cells.join('')}</tr>`;
@@ -483,7 +506,7 @@ const TD_STYLE = `padding:2px 4px;vertical-align:middle;border-bottom:1px solid 
  */
 function tableHeading(text, width = '') {
   const size = width ? `;width:${width}` : '';
-  return `<th style="${TH_STYLE}${size}">${escapeHtml(text)}</th>`;
+  return `<th style="${directed(TH_STYLE + size)}">${escapeHtml(text)}</th>`;
 }
 
 /**

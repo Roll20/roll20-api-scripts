@@ -15,7 +15,7 @@ import {
 } from './chat.js';
 import { SCRIPT_NAME, VERSION } from './constants.js';
 import { handoutLink } from './handout.js';
-import { LOCALE_DEFINITIONS } from './i18n.js';
+import { isRtl, LOCALE_DEFINITIONS } from './i18n.js';
 import { deathTrackerInstalled, describeOwner, ownsArea } from './owners.js';
 import { sandboxDeathSaveIntegrationNote } from './sandbox.js';
 import { AURA1_SHAPE_CHOICES, AURA2_SHAPE_CHOICES } from './shapes.js';
@@ -179,12 +179,14 @@ function generalSection(s, ui) {
  * @returns {Array<string|object>} Panel items: HTML, rows and grids.
  */
 function trackingSections(s, ui) {
+  // The buttons run right to left in Hebrew, so their column names do too
+  const slash = isRtl(currentLocale()) ? ' \u200f/\u200f ' : ' / ';
   return [
     buildSectionLabel(tr('menu.sections.tracking')),
     row(tr('menu.rows.trackPcNpc'), ui.toggle(s.PCAura, '!aura pc'), ui.toggle(s.NPCAura, '!aura npc')),
     row(tr('menu.rows.deadPcNpc'), ui.toggle(s.auraDeadPC, '!aura deadPC'), ui.toggle(s.auraDead, '!aura dead')),
     buildSectionLabel(tr('menu.sections.names')),
-    buildNote(`${rich('menu.rows.pcs')} / ${rich('menu.rows.npcs')}`),
+    buildNote(rich('menu.rows.pcs') + slash + rich('menu.rows.npcs')),
     row(tr('menu.rows.gmSees'), ui.nameplate(s.GM_PCNames, '!aura gmpc'), ui.nameplate(s.GM_NPCNames, '!aura gmnpc')),
     row(tr('menu.rows.playersSee'), ui.nameplate(s.PCNames, '!aura pcpc'), ui.nameplate(s.NPCNames, '!aura pcnpc')),
   ];

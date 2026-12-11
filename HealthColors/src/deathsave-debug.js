@@ -12,7 +12,7 @@ import {
 } from './deathsave-probe.js';
 import { syncDeathSaveMarkersForCharacter } from './deathsaves.js';
 import { describeSandbox, getSandboxVersion, isBeaconCapableSandbox } from './sandbox.js';
-import { rich, tr } from './text.js';
+import { ltr, rich, tr } from './text.js';
 import { escapeForChat } from './utils.js';
 
 /**
@@ -219,7 +219,7 @@ export function whisperCharacterAttrs(msg, needle) {
     const rows = attrs.map((a) => {
       const max = a.get('max');
       const maxPart = max !== '' && max !== undefined ? ` / "${escapeForChat(max)}"` : '';
-      return `${escapeForChat(a.get('name'))} = "${escapeForChat(a.get('current'))}"${maxPart}`;
+      return ltr(`${escapeForChat(a.get('name'))} = "${escapeForChat(a.get('current'))}"${maxPart}`);
     });
     const CHUNK = 60;
     for (let i = 0; i < rows.length; i += CHUNK) {
@@ -248,7 +248,7 @@ export function whisperCharacterAttrs(msg, needle) {
 export function formatWatchEntry(name, snapshot, asHtml = true) {
   const entry = resolveDeathSaveSnapshotEntry(snapshot, name);
   const shown = entry.exists ? '"' + entry.value + '"' : tr('common.missing');
-  const text = `${name}=${shown}`;
+  const text = ltr(`${name}=${shown}`);
   return asHtml ? escapeForChat(text) : text;
 }
 /**

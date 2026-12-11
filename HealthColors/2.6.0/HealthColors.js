@@ -5,7 +5,7 @@
  * Name: HealthColors (One-Click: Aura/Tint HealthColors)
  * Script: HealthColors.js
  * Version: 2.6.0
- * Built: 2026-12-10T22:25:01.523Z
+ * Built: 2026-12-11T00:57:33.127Z
  */
 const HealthColorsMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HealthColorsMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'HealthColors';
   const VERSION = '2.6.0';
-  const UPDATED = '2026-12-10T22:25:01.523Z';
+  const UPDATED = '2026-12-11T00:57:33.127Z';
 
   /** State shape version: a different value wipes state.HealthColors on load. */
   const SCHEMA_VERSION = '1.1.0';
@@ -70,1196 +70,6 @@ const HealthColorsMod = (() => {
       profile: 'https://app.roll20.net/users/16506286/midniteshadow7',
     },
   };
-
-  /**
-   * Default values written into `state.HealthColors` on first install or after a reset.
-   * Every key maps directly to a property used at runtime — changing a value here changes
-   * the out-of-the-box behavior for new or reset campaigns.
-   *
-   * @property {boolean} auraColorOn  - Master on/off switch for the whole script.
-   * @property {string}  auraBar      - Which token bar to read HP from ('bar1'|'bar2'|'bar3'|'bar4').
-   * @property {boolean} auraTint     - When true, colors the token tint instead of the aura rings.
-   * @property {number}  auraPercPC   - HP % threshold below which the PC aura activates (0–100).
-   * @property {number}  auraPerc     - HP % threshold below which the NPC aura activates (0–100).
-   * @property {boolean} PCAura       - Whether to show a health aura on player-character tokens.
-   * @property {boolean} NPCAura      - Whether to show a health aura on monster/NPC tokens.
-   * @property {boolean} auraDeadPC   - Whether to mark a PC token with the dead status at 0 HP.
-   * @property {boolean} auraDead     - Whether to mark an NPC token with the dead status at 0 HP.
-   * @property {string}  GM_PCNames   - GM visibility of PC token names ('Yes'|'No'|'Off').
-   * @property {string}  PCNames      - Player visibility of PC token names ('Yes'|'No'|'Off').
-   * @property {string}  GM_NPCNames  - GM visibility of NPC token names ('Yes'|'No'|'Off').
-   * @property {string}  NPCNames     - Player visibility of NPC token names ('Yes'|'No'|'Off').
-   * @property {number}  AuraSize     - Page units (usually feet) the aura extends beyond the token edge.
-   * @property {string}  Aura1Shape   - Shape applied to the Aura 1 health ring in aura mode: a Roll20 shape
-   *                                      (Circle, Square, Hex, Circle Border, Square Border, Hex Border),
-   *                                      Auto / Auto Border (hex on hex-grid pages, circle otherwise), or
-   *                                      Keep (leave each token's own shape alone).
-   * @property {number}  auraOpacity  - Aura 1 health-ring opacity in percent (100 = solid, as before).
-   * @property {boolean} auraLockPlayers - When true (aura mode), controlling players cannot edit Aura 1.
-   * @property {string}  Aura1Color   - Reference value only (aura mode colours Aura 1 by health).
-   * @property {number}  Aura2Size    - Reference value only; Aura 2 is never changed by the script.
-   * @property {string}  Aura2Shape   - Reference value only; Aura 2 is never changed by the script.
-   * @property {string}  Aura2Color   - Reference value only; Aura 2 is never changed by the script.
-   * @property {boolean} OneOff       - When true, tokens without a linked character also get auras.
-   * @property {boolean} FX           - Whether to spawn particle FX on HP changes.
-   * @property {string}  HealFX       - Healing effect: a hex color (no '#') that recolours the default particle
-   *                                      burst, a Roll20 built-in effect name (`glow-holy`), or a custom FX name.
-   * @property {string}  HurtFX       - Hurt/damage effect; same formats as HealFX (default a red particle burst).
-   * @property {string}  auraDeadFX   - Jukebox track name to play on death, or 'None' to disable.
-   * @property {string}  colorPalette - Health aura colour palette ('default'|'colorblind').
-   * @property {boolean} deathSavesOn   - Master toggle for the optional Death Save Integration (off by default).
-   * @property {string}  dsSuccessAttr  - Death-save success attribute name(s); single name or comma-separated list
-   *                                      of boolean checkboxes (D&D sheets use three). Read via the `@{}` chat parser
-   *                                      through the generated Death-Saves macro, since the API can't read Beacon sheets.
-   * @property {string}  dsFailureAttr  - Death-save failure attribute name(s); same single-or-list format.
-   * @property {string}  dsDyingMarker  - Roll20 status marker for a dying PC at 0 HP (default 'skull'; for the D&D
-   *                                      "Unconscious" condition marker use its exact tag from `!aura deathsaves markers`).
-   * @property {string}  dsStableMarker - Roll20 status marker for a stable PC (3 successes) (default 'green').
-   * @property {string}  language       - Language for menus, messages and the Help handout (default 'en-US').
-   * @property {boolean} showReadyMessage - Whisper the GM a short ready card at each sandbox start (default false).
-   */
-  const DEFAULTS = {
-    auraColorOn: true,
-    auraBar: 'bar1',
-    auraTint: false,
-    auraPercPC: 100,
-    auraPerc: 100,
-    PCAura: true,
-    NPCAura: true,
-    auraDeadPC: true,
-    auraDead: true,
-    GM_PCNames: 'Yes',
-    PCNames: 'Yes',
-    GM_NPCNames: 'Yes',
-    NPCNames: 'Yes',
-    AuraSize: 0.35,
-    Aura1Shape: 'Auto',
-    auraOpacity: 100,
-    auraLockPlayers: true,
-    Aura1Color: '00FF00',
-    Aura2Size: 5,
-    Aura2Shape: 'Square',
-    Aura2Color: '806600',
-    OneOff: false,
-    FX: true,
-    HealFX: 'FDDC5C',
-    HurtFX: 'FF0000',
-    auraDeadFX: 'None',
-    colorPalette: 'default',
-    deathSavesOn: false,
-    dsSuccessAttr: 'deathsave_succ1,deathsave_succ2,deathsave_succ3',
-    dsFailureAttr: 'deathsave_fail1,deathsave_fail2,deathsave_fail3',
-    dsDyingMarker: 'skull',
-    dsStableMarker: 'green',
-    language: 'en-US',
-    showReadyMessage: false,
-  };
-  const COLOR_PALETTES = {
-    default: {
-      high: [0, 255, 0], // green
-      mid: [255, 255, 0], // yellow
-      low: [255, 0, 0], // red
-      dead: [0, 0, 0], // black
-    },
-    colorblind: {
-      high: [51, 187, 238], // cyan
-      mid: [238, 119, 51], // orange
-      low: [204, 51, 17], // magenta
-      dead: [0, 0, 0], // black
-    },
-  };
-  /**
-   * Roll20's built-in particle-effect vocabulary. A built-in effect name is `<type>-<colour>`
-   * (e.g. `glow-holy`, `explode-blood`), exactly as shown in the in-game Effects menu.
-   * Directional types (beam, breath, splatter) need a start and end point, so they are
-   * spawned with `spawnFxBetweenPoints` from the token's own position.
-   */
-  const BUILTIN_FX_TYPES = [
-    'beam',
-    'bomb',
-    'breath',
-    'bubbling',
-    'burn',
-    'burst',
-    'explode',
-    'glow',
-    'missile',
-    'nova',
-    'splatter',
-  ];
-  const BUILTIN_FX_COLORS = [
-    'acid',
-    'blood',
-    'charm',
-    'death',
-    'fire',
-    'frost',
-    'holy',
-    'magic',
-    'slime',
-    'smoke',
-    'water',
-  ];
-  const DIRECTIONAL_FX_TYPES = new Set(['beam', 'breath', 'splatter']);
-  const BUILTIN_FX_PATTERN = new RegExp(`^(${BUILTIN_FX_TYPES.join('|')})-(${BUILTIN_FX_COLORS.join('|')})$`);
-  /**
-   * Seed definition for the '-DefaultHurt' Roll20 custom FX object created at install.
-   * Models a downward-falling burst (blood/debris) triggered when a token loses HP.
-   * `startColour` and `endColour` are placeholder zeroes — they are overwritten at
-   * runtime with the value of `state.HealthColors.HurtFX` (or a per-character override)
-   * before the FX is spawned, so changing them here has no visible effect.
-   *
-   * @property {number}   maxParticles   - Maximum simultaneous particles in the burst.
-   * @property {number}   duration       - How long (in frames) the emitter runs.
-   * @property {number}   size           - Base particle diameter before scale is applied.
-   * @property {number}   sizeRandom     - Random variance added to each particle's size.
-   * @property {number}   lifeSpan       - Frames each particle lives before fading.
-   * @property {number}   lifeSpanRandom - Random variance added to each particle's lifespan.
-   * @property {number}   speed          - Base particle speed before scale is applied.
-   * @property {number}   speedRandom    - Random variance added to each particle's speed.
-   * @property {{x:number,y:number}} gravity - Per-frame acceleration applied to all particles.
-   * @property {number}   angle          - Emission direction in degrees (270 = straight down).
-   * @property {number}   angleRandom    - Cone spread around the emission angle.
-   * @property {number}   emissionRate   - Particles emitted per frame while the emitter is active.
-   * @property {number[]} startColour    - RGBA start colour placeholder; overwritten at runtime.
-   * @property {number[]} endColour      - RGBA end colour placeholder; overwritten at runtime.
-   */
-  const DEFAULT_HURT_FX = {
-    maxParticles: 150,
-    duration: 50,
-    size: 10,
-    sizeRandom: 3,
-    lifeSpan: 25,
-    lifeSpanRandom: 5,
-    speed: 8,
-    speedRandom: 3,
-    gravity: { x: 0.01, y: 0.65 },
-    angle: 270,
-    angleRandom: 25,
-    emissionRate: 100,
-    startColour: [0, 0, 0, 0],
-    endColour: [0, 0, 0, 0],
-  };
-  /**
-   * Seed definition for the '-DefaultHeal' Roll20 custom FX object created at install.
-   * Models a soft omnidirectional sparkle/glow triggered when a token regains HP.
-   * Like DEFAULT_HURT_FX, `startColour` and `endColour` are placeholders overwritten
-   * at runtime with `state.HealthColors.HealFX` before the FX is spawned.
-   *
-   * @property {number}   maxParticles   - Maximum simultaneous particles in the burst.
-   * @property {number}   duration       - How long (in frames) the emitter runs.
-   * @property {number}   size           - Base particle diameter before scale is applied.
-   * @property {number}   sizeRandom     - Random variance added to each particle's size (larger
-   *                                       than hurt to produce a softer, more diffuse bloom).
-   * @property {number}   lifeSpan       - Frames each particle lives before fading.
-   * @property {number}   lifeSpanRandom - Random variance added to each particle's lifespan.
-   * @property {number}   speed          - Base particle speed (slow drift upward).
-   * @property {number}   speedRandom    - Random variance added to each particle's speed.
-   * @property {number}   angle          - Emission direction in degrees (0 = straight up).
-   * @property {number}   angleRandom    - 180° spread produces full omnidirectional emission.
-   * @property {number}   emissionRate   - Very high rate creates a dense initial burst.
-   * @property {number[]} startColour    - RGBA start colour placeholder; overwritten at runtime.
-   * @property {number[]} endColour      - RGBA end colour placeholder; overwritten at runtime.
-   */
-  const DEFAULT_HEAL_FX = {
-    maxParticles: 150,
-    duration: 50,
-    size: 10,
-    sizeRandom: 15,
-    lifeSpan: 50,
-    lifeSpanRandom: 30,
-    speed: 0.5,
-    speedRandom: 2,
-    angle: 0,
-    angleRandom: 180,
-    emissionRate: 1000,
-    startColour: [0, 0, 0, 0],
-    endColour: [0, 0, 0, 0],
-  };
-  /**
-   * Fallback baseline merged into every FX definition by `spawnFX` before spawning.
-   * This is NOT a Roll20 custfx object — it is a local safety net that ensures
-   * `spawnFX` never passes `undefined` for a required Roll20 FX field when a custom
-   * or per-character definition omits optional properties.
-   * Merge order: `{ ...FX_PARAM_DEFAULTS, ...userDefinition }`, so any property
-   * present in the real definition takes precedence over these fallbacks.
-   *
-   * @property {number}   maxParticles   - Fallback particle count.
-   * @property {number}   duration       - Fallback emitter duration (frames).
-   * @property {number}   size           - Fallback particle size.
-   * @property {number}   sizeRandom     - Fallback size variance.
-   * @property {number}   lifeSpan       - Fallback particle lifespan (frames).
-   * @property {number}   lifeSpanRandom - Fallback lifespan variance.
-   * @property {number}   speed          - Fallback particle speed (0 = stationary).
-   * @property {number}   speedRandom    - Fallback speed variance.
-   * @property {number}   angle          - Fallback emission angle in degrees.
-   * @property {number}   angleRandom    - Fallback angular spread.
-   * @property {number}   emissionRate   - Fallback particles emitted per frame.
-   * @property {number[]} startColour        - Fallback RGBA start colour (British spelling; opaque grey).
-   * @property {number[]} startColor         - Fallback RGBA start color (American spelling; same value).
-   * @property {number[]} endColour          - Fallback RGBA end colour (British spelling; opaque black).
-   * @property {number[]} endColor           - Fallback RGBA end color (American spelling; same value).
-   * @property {number[]} startColourRandom  - Fallback start colour randomization (zeroed).
-   * @property {number[]} startColorRandom   - Fallback start color randomization (zeroed).
-   * @property {number[]} endColourRandom    - Fallback end colour randomization (zeroed).
-   * @property {number[]} endColorRandom     - Fallback end color randomization (zeroed).
-   * @property {{x:number,y:number}} gravity - Fallback gravity (none).
-   */
-  const FX_PARAM_DEFAULTS = {
-    maxParticles: 100,
-    duration: 100,
-    size: 15,
-    sizeRandom: 5,
-    lifeSpan: 50,
-    lifeSpanRandom: 20,
-    speed: 1,
-    speedRandom: 1,
-    angle: 0,
-    angleRandom: 0,
-    emissionRate: 10,
-    startColour: [128, 128, 128, 1],
-    startColor: [128, 128, 128, 1],
-    endColour: [0, 0, 0, 1],
-    endColor: [0, 0, 0, 1],
-    startColourRandom: [0, 0, 0, 0],
-    startColorRandom: [0, 0, 0, 0],
-    endColourRandom: [0, 0, 0, 0],
-    endColorRandom: [0, 0, 0, 0],
-    gravity: { x: 0, y: 0 },
-  };
-
-  /**
-   * Converts a health percentage (0–100+) to a hex color using the active palette.
-   * Values above 100% return blue; 0% uses dead; 1–100 interpolate low→mid→high.
-   *
-   * @param {number} pct - Health percentage.
-   * @returns {string} A 6-digit hex color string, e.g. '#FF0000'.
-   */
-  function percentToHex(pct) {
-    const normalizedPct = Math.max(0, Number(pct) || 0);
-    if (normalizedPct > 100) return '#0000ff';
-    const paletteName = state?.HealthColors?.colorPalette || 'default';
-    const { high, mid, low, dead } =
-      COLOR_PALETTES[Object.hasOwn(COLOR_PALETTES, paletteName) ? paletteName : 'default'];
-    const rgbToHex = (rgb) =>
-      // eslint-disable-next-line no-bitwise
-      `#${((1 << 24) + (rgb[0] << 16) + (rgb[1] << 8) + rgb[2]).toString(16).slice(1)}`;
-
-    if (normalizedPct === 0) {
-      return rgbToHex(dead);
-    }
-
-    const t = normalizedPct >= 50 ? (normalizedPct - 50) / 50 : normalizedPct / 50;
-    const from = normalizedPct >= 50 ? mid : low;
-    const to = normalizedPct >= 50 ? high : mid;
-    const r = Math.round(from[0] + (to[0] - from[0]) * t);
-    const g = Math.round(from[1] + (to[1] - from[1]) * t);
-    const b = Math.round(from[2] + (to[2] - from[2]) * t);
-    return rgbToHex([r, g, b]);
-  }
-  /**
-   * Parses a hex color string into an RGBA array suitable for Roll20 FX definitions.
-   * Returns [0,0,0,0] when the input is invalid.
-   *
-   * @param {string} hex - Hex color string with or without leading '#'.
-   * @returns {number[]} Array of [r, g, b, a] where a is always 1.0 on success.
-   */
-  function hexToRgb(hex) {
-    const cleanHex = (hex || '').replace('#', '').trim();
-    const parts = /^([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$/.exec(cleanHex);
-    if (parts) {
-      const rgb = parts.slice(1).map((d) => Number.parseInt(d, 16));
-      rgb.push(1);
-      return rgb;
-    }
-    // Log invalid hex attempts if they appear non-empty
-    if (cleanHex) log(`${SCRIPT_NAME}: hexToRgb received invalid hex: "${hex}"`);
-    return [0, 0, 0, 0];
-  }
-  /**
-   * Returns a random integer between min and max inclusive.
-   *
-   * @param {number} min - Lower bound (inclusive).
-   * @param {number} max - Upper bound (inclusive).
-   * @returns {number} Random integer in [min, max].
-   */
-  function randomInt(min, max) {
-    return Math.floor(Math.random() * (max - min + 1)) + min; // NOSONAR — cosmetic FX variance, not security-sensitive
-  }
-  /**
-   * Creates a plain-object snapshot of a Roll20 API object or any serialisable value.
-   * Uses JSON round-trip rather than structuredClone so that Roll20 proxy objects have
-   * their toJSON() method called, producing a plain object whose properties are
-   * accessible directly (e.g. prev.bar1_value) rather than through .get().
-   *
-   * @param {object} obj - Roll20 API object or plain object to snapshot.
-   * @returns {object} Plain object deep copy.
-   */
-  function deepClone(obj) {
-    return JSON.parse(JSON.stringify(obj)); // NOSONAR — intentional: triggers Roll20 proxy toJSON()
-  }
-  /**
-   * Returns true when the value is a 6-digit hex colour, with or without a leading '#'.
-   *
-   * @param {string} value - Candidate value.
-   * @returns {boolean} True for a 6-digit hex colour.
-   */
-  function isHex6(value) {
-    return /^#?[0-9A-Fa-f]{6}$/.test(
-      String(value ?? '')
-        .trim()
-        .replace('#', ''),
-    );
-  }
-  /**
-   * Escapes text for safe display in a chat whisper. Converts HTML-significant and
-   * Roll20-parser-significant characters to HTML entities so arbitrary sheet content
-   * (attribute names/values that contain `@{}`, `%{}`, `[[ ]]`, `?{}`, `#macro`, etc.)
-   * is shown literally instead of being executed — which would emit "Unable to find
-   * ability …" / roll SyntaxError noise. Use for any sheet/marker-derived debug output.
-   *
-   * @param {string|number|undefined} text - Raw text to display.
-   * @returns {string} Entity-escaped, display-safe text.
-   */
-  function escapeForChat(text) {
-    const entities = {
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '[': '&#91;',
-      ']': '&#93;',
-      '{': '&#123;',
-      '}': '&#125;',
-      '@': '&#64;',
-      '%': '&#37;',
-      '?': '&#63;',
-      '#': '&#35;',
-      '|': '&#124;',
-      '`': '&#96;',
-      '~': '&#126;',
-    };
-    // Single pass: each source char is replaced once, so the inserted entities (which
-    // themselves contain '&' and '#') are not re-escaped.
-    return String(text ?? '').replace(/[&<>[\]{}@%?#|`~]/g, (ch) => entities[ch]);
-  }
-
-  /**
-   * Escapes text for HTML (handouts, attribute values and button labels).
-   *
-   * @param {*} text - Value to escape.
-   * @returns {string} HTML-safe text.
-   */
-  function escapeHtml(text) {
-    return String(text ?? '').replaceAll(
-      /[&<>"']/g,
-      (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
-    );
-  }
-
-  /**
-   * Makes text safe inside a Roll20 query (?{…}): drops the characters that end or split it.
-   *
-   * @param {*} text - Text.
-   * @returns {string} Query-safe text.
-   */
-  function queryText(text) {
-    return String(text ?? '')
-      .replaceAll(/[|,{}]/g, ' ')
-      .replaceAll(/\s+/g, ' ')
-      .trim();
-  }
-
-  // Chat cards, one-line messages and buttons in the house style shared by
-  // MidNiteShadow7's Mods (see GMEyesOnly src/chat.js).
-
-  const CHAT_CARD_STYLE = [
-    'width:100%',
-    'border-radius:4px',
-    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
-    'text-align:left',
-    'margin:2px auto',
-    `border:1px solid ${COLOR_BORDER}`,
-    `color:${COLOR_TEXT}`,
-    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
-    `background-color:${COLOR_CARD_BG_BOTTOM}`,
-    'overflow:hidden',
-  ].join(';');
-
-  const CHAT_HEADER_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_HEADER_TEXT}`,
-    'padding:4px 8px',
-    `border-bottom:2px solid ${COLOR_ACCENT}`,
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'font-size:1.05em',
-    'text-align:center',
-    'letter-spacing:0.05em',
-  ].join(';');
-
-  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
-
-  // The Mod's icon at the left of every card header (house style).
-  const CHAT_ICON_STYLE =
-    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
-
-  // A one-line message: a small box with its own background and text colour, so it reads
-  // the same in Roll20's light and dark themes.
-  const LINE_STYLE = [
-    `border:1px solid ${COLOR_BORDER}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'border-radius:3px',
-    'padding:3px 6px',
-    'margin:2px 0',
-    `background:${COLOR_CARD_BG_BOTTOM}`,
-    `color:${COLOR_TEXT}`,
-    'font-size:0.92em',
-  ].join(';');
-
-  const SECTION_LABEL_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_ACCENT}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'padding:2px 8px',
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'letter-spacing:0.05em',
-    'margin:8px 0 3px 0',
-  ].join(';');
-
-  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
-
-  const BOX_STYLE = 'padding:4px 8px;border-radius:4px;font-size:0.95em';
-  const WARNING_STYLE = `background:${COLOR_WARNING_BG};color:${COLOR_WARNING_TEXT};border:1px solid ${COLOR_WARNING_BORDER};${BOX_STYLE}`;
-  const ERROR_STYLE = `background:${COLOR_ERROR_BG};color:${COLOR_ERROR_TEXT};border:1px solid ${COLOR_ERROR_BORDER};${BOX_STYLE}`;
-
-  /**
-   * Sends HTML to every GM, without archiving it.
-   *
-   * @param {string} html Message HTML.
-   */
-  function toGm(html) {
-    sendChat(SCRIPT_NAME, `/w gm ${html}`, null, { noarchive: true });
-  }
-
-  /**
-   * Builds a styled chat card: a header with the Mod's icon and a title, then the body.
-   *
-   * @param {string} title Header text (escaped here).
-   * @param {string} body Body HTML (trusted).
-   * @returns {string} HTML string.
-   */
-  function buildCard(title, body) {
-    const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
-    return [
-      `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
-      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-      '</div>',
-    ].join('');
-  }
-
-  /**
-   * Sends the GM a card. Part of the public API (HealthColors.gmWhisper / GMW).
-   *
-   * @param {string|string[]} body Body HTML (trusted).
-   * @param {string} [title] Header text; the Mod's name when omitted.
-   */
-  function gmWhisper(body, title = SCRIPT_NAME) {
-    toGm(buildCard(title, Array.isArray(body) ? body.join('') : body));
-  }
-
-  /**
-   * Builds a one-line message: a small box with its own colours, for a line that does not
-   * need a whole card.
-   *
-   * @param {string} html Trusted HTML.
-   * @param {string} [extraStyle=''] More CSS.
-   * @returns {string} HTML string.
-   */
-  function buildLine(html, extraStyle = '') {
-    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-    return `<div style="${style}">${html}</div>`;
-  }
-
-  /**
-   * Sends the GM a one-line message.
-   *
-   * @param {string} html Trusted HTML.
-   */
-  function gmLine(html) {
-    toGm(buildLine(html));
-  }
-
-  /**
-   * Sends the GM a warning: a light amber box with dark text.
-   *
-   * @param {string} html Trusted HTML.
-   */
-  function gmWarning(html) {
-    toGm(`<div style="${WARNING_STYLE}">⚠ ${html}</div>`);
-  }
-
-  /**
-   * Sends the GM an error: a light red box with dark text, and how to fix it.
-   *
-   * @param {string} html What went wrong (trusted HTML).
-   * @param {string} [hintHtml] How to fix it (trusted HTML).
-   */
-  function gmError(html, hintHtml = '') {
-    const hint = hintHtml ? `<div style="margin-top:3px;font-size:0.9em">${hintHtml}</div>` : '';
-    toGm(`<div style="${ERROR_STYLE}"><strong>${html}</strong>${hint}</div>`);
-  }
-
-  /**
-   * Sends a player an error whispered to their quoted display name.
-   *
-   * @param {string} playerId Roll20 player id.
-   * @param {string} fallbackName Name from the chat message, used when the player is not found.
-   * @param {string} html What went wrong (trusted HTML).
-   */
-  function playerError(playerId, fallbackName, html) {
-    const player = getObj('player', playerId);
-    const name = String(player?.get('displayname') || fallbackName || '')
-      .replace(/ \(GM\)$/, '')
-      .replaceAll('"', '');
-    sendChat(SCRIPT_NAME, `/w "${name}" <div style="${ERROR_STYLE}">${html}</div>`, null, { noarchive: true });
-  }
-
-  // Aligned buttons (house rule, 2026-12-09, Blood and Honor's method): every button in a
-  // grid or a column of rows has the same width and height and lines up with its
-  // neighbours. Each button is a one-cell table with a set height, inside a cell of a
-  // fixed width: a label wraps instead of widening its button (never cut short), the
-  // height is set from the longest label, once per card, so a wrapped label does not
-  // leave the other buttons shorter, and a row made taller by its label does not stretch
-  // the button. Every table and cell sets border:none, because Roll20's handout styles
-  // frame tables and cells. (Blood and Honor 0fb6754b, 48d4fe63 and 528f21ca.)
-
-  // Usable width of a chat card's body; the usual character width at the buttons' font
-  // size (lower-case letters and digits, measured in Roll20, rounded up); and the border
-  // and padding around a button's text. Used to guess how many lines a label needs.
-  const CHAT_BODY_PX = 250;
-  const CHAR_PX = 7.2;
-  const BUTTON_TEXT_INSET_PX = 12;
-  const BUTTON_LINE_EM = 1.35;
-  const BUTTON_CELL_PAD_EM = 0.45;
-
-  // The width of the button column in rows of a label and buttons; two buttons share it.
-  const VALUE_BUTTON_PX = 120;
-  const BUTTON_SPACING_PX = 3;
-
-  // Rows and grids use the same spacing, so their buttons share a right-hand edge.
-  const BUTTON_TABLE_STYLE = `width:100%;border-collapse:separate;border-spacing:${BUTTON_SPACING_PX}px;table-layout:fixed;margin:0;border:none`;
-  const INNER_TABLE_STYLE =
-    'width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0;border:none';
-
-  // Cell colours by tone: the Mod's colour, the dark secondary colour, off (red) and not in
-  // use (grey). A colour swatch uses the colour itself.
-  const TONES = {
-    primary: { bg: COLOR_BUTTON_BG, border: COLOR_BUTTON_BG, text: COLOR_BUTTON_TEXT },
-    secondary: { bg: COLOR_BUTTON_ALT_BG, border: COLOR_BUTTON_ALT_BORDER, text: COLOR_TEXT },
-    off: { bg: COLOR_OFF_BG, border: COLOR_OFF_BORDER, text: COLOR_BUTTON_TEXT },
-    neutral: { bg: '#4a5562', border: '#6b7682', text: COLOR_TEXT },
-  };
-
-  /**
-   * Describes a button for buildButtonGrid and buildButtonRows.
-   *
-   * @param {string} labelHtml Button label (trusted HTML, already escaped).
-   * @param {string} [command] Chat command or link; empty for a read-only value.
-   * @param {{tone?: string, swatch?: string, title?: string}} [options] Tone (primary, secondary,
-   *   off or neutral; primary by default), a 6-digit hex colour to fill the button with, and hover text.
-   * @returns {{labelHtml: string, command: string, tone: string, swatch: string, title: string}} Button.
-   */
-  function button(labelHtml, command = '', options = {}) {
-    return {
-      labelHtml: String(labelHtml),
-      command: command || '',
-      tone: TONES[options.tone] ? options.tone : 'primary',
-      swatch: options.swatch || '',
-      title: options.title || '',
-    };
-  }
-
-  /**
-   * The text a label shows: tags left out, an entity counted as one letter.
-   *
-   * @param {string} html Label HTML.
-   * @returns {string} Visible text.
-   */
-  function visibleText(html) {
-    let text = '';
-    let inTag = false;
-    let inEntity = false;
-    for (const ch of String(html)) {
-      if (inTag) {
-        inTag = ch !== '>';
-      } else if (inEntity) {
-        inEntity = ch !== ';' && /[#\w]/.test(ch);
-      } else if (ch === '<') {
-        inTag = true;
-      } else if (ch === '&') {
-        inEntity = true;
-        text += 'x';
-      } else {
-        text += ch;
-      }
-    }
-    return text;
-  }
-
-  /**
-   * Guesses a character's width in pixels in a chat button (Roll20's Proxima Nova at
-   * 12.3 px, measured in the browser; rounded up a little). CJK, Hangul and full-width forms are wide.
-   *
-   * @param {string} c One character.
-   * @returns {number} Width in pixels.
-   */
-  function charWidth(c) {
-    if (/[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/.test(c)) return 12.5;
-    if (/[ijlI.,:;'!|]/.test(c)) return 3;
-    if (/[\sftr()[\]\-1/]/.test(c)) return 4.2;
-    if (/[mwMWOQ%@]/.test(c)) return 10.5;
-    if (/[A-Z]/.test(c)) return 8.8;
-    return CHAR_PX;
-  }
-
-  /**
-   * Guesses how many lines a label takes in a button whose text area is `room` pixels wide,
-   * wrapping between words as the browser does (and inside a word longer than a line).
-   *
-   * @param {string} text Label.
-   * @param {number} room Text width in pixels.
-   * @returns {number} Lines, at least 1.
-   */
-  function textLines(text, room) {
-    const space = charWidth(' ');
-    let lines = 1;
-    let used = 0;
-    for (const word of text.split(/\s+/).filter(Boolean)) {
-      const width = Array.from(word).reduce((sum, c) => sum + charWidth(c), 0);
-      const needed = used ? used + space + width : width;
-      if (needed <= room) {
-        used = needed;
-      } else if (width <= room) {
-        lines += used ? 1 : 0;
-        used = width;
-      } else {
-        lines += (used ? 1 : 0) + Math.ceil(width / room) - 1;
-        used = width % room;
-      }
-    }
-    return lines;
-  }
-
-  /**
-   * Guesses how many lines the longest label needs in a button of a given width.
-   *
-   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
-   * @param {number} widthPx Button width in pixels.
-   * @returns {number} Lines, at least 1.
-   */
-  function buttonLines(buttons, widthPx) {
-    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
-    const lines = buttons.filter(Boolean).map((b) => textLines(visibleText(b.labelHtml), room));
-    return Math.max(1, ...lines);
-  }
-
-  /**
-   * The widths of the button columns of a row with a given number of buttons: one column
-   * of VALUE_BUTTON_PX, or that width shared out, so every row has the same right-hand part.
-   *
-   * @param {number} count Buttons in the row.
-   * @returns {number[]} Widths in pixels.
-   */
-  function rowButtonWidths(count) {
-    const n = Math.max(1, count);
-    const each = (VALUE_BUTTON_PX - BUTTON_SPACING_PX * (n - 1)) / n;
-    return new Array(n).fill(Number(each.toFixed(2)));
-  }
-
-  /**
-   * Draws one button as a table cell.
-   *
-   * @param {object} b Button from button().
-   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
-   * @returns {string} HTML table cell.
-   */
-  function buttonCell(b, { lines, width = '', colspan = 1 }) {
-    const tone = TONES[b.tone];
-    const colours = b.swatch ? { bg: `#${b.swatch}`, border: '#555', text: '#111' } : tone;
-    const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
-    const cell = [
-      `background:${colours.bg}`,
-      `border:1px solid ${colours.border}`,
-      'border-radius:3px',
-      'padding:0',
-      'text-align:center',
-      'vertical-align:middle',
-      `height:${height}em`,
-    ].join(';');
-    const inner = [
-      `color:${colours.text}`,
-      'background:transparent',
-      'border:none',
-      'display:block',
-      'padding:1px 4px',
-      'text-decoration:none',
-      'font-size:0.9em',
-      `line-height:${BUTTON_LINE_EM}`,
-      'white-space:normal',
-      'overflow-wrap:anywhere',
-    ].join(';');
-    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
-    const tip = b.title ? ` title="${escapeHtml(b.title)}"` : '';
-    const content = b.command
-      ? `<a href="${escapeHtml(b.command)}" style="${inner}"${tip}>${b.labelHtml}</a>`
-      : `<span style="${inner}"${tip}>${b.labelHtml}</span>`;
-    const outer = ['padding:0', 'border:none', 'vertical-align:middle', width ? `width:${width}` : '']
-      .filter(Boolean)
-      .join(';');
-    // The button is a one-cell table of its own, so a row made taller by a wrapped label
-    // does not stretch it.
-    return [
-      `<td${span} style="${outer}">`,
-      `<table style="${INNER_TABLE_STYLE}"><tr><td style="${cell}">${content}</td></tr></table>`,
-      '</td>',
-    ].join('');
-  }
-
-  /**
-   * Lays buttons out in equal columns, every button the same size. A single button left
-   * over on the last row takes the whole row; other short rows keep the column widths.
-   *
-   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
-   * @param {number} [columns=2] Buttons per row.
-   * @param {{widthPx?: number, lines?: number}} [layout] Width the grid has (to work out the
-   *   height), or a height in lines shared with the rest of the card.
-   * @returns {string} HTML table, or an empty string when there are no buttons.
-   */
-  function buildButtonGrid(buttons, columns = 2, layout = {}) {
-    const list = buttons.filter(Boolean);
-    if (list.length === 0) return '';
-    const lines = layout.lines || buttonLines(list, (layout.widthPx || CHAT_BODY_PX) / columns);
-    const width = `${(100 / columns).toFixed(2)}%`;
-    const rows = [];
-    for (let i = 0; i < list.length; i += columns) {
-      const row = list.slice(i, i + columns);
-      if (row.length === 1 && columns > 1) {
-        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
-        continue;
-      }
-      const cells = row.map((b) => buttonCell(b, { lines, width }));
-      while (cells.length < columns) cells.push(`<td style="width:${width};border:none"></td>`);
-      rows.push(`<tr>${cells.join('')}</tr>`);
-    }
-    return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
-  }
-
-  /**
-   * Works out one height for every row of a card: the lines the longest label needs in
-   * its column.
-   *
-   * @param {Array<{buttons: Array<object>}>} rows Rows for buildButtonRows.
-   * @returns {number} Lines, at least 1.
-   */
-  function rowLines(rows) {
-    const counts = rows.map((row) => {
-      const widths = rowButtonWidths(row.buttons.length);
-      return buttonLines(row.buttons, widths[0]);
-    });
-    return Math.max(1, ...counts);
-  }
-
-  /**
-   * Builds rows of a label with buttons at the right-hand edge, so the buttons of every row
-   * form straight columns of one width and height. A row has one button in a column of
-   * VALUE_BUTTON_PX, or two sharing it.
-   *
-   * @param {Array<{label?: string, labelHtml?: string, buttons: Array<object>}>} rows Rows: label
-   *   text (escaped), or trusted labelHtml, and buttons from button().
-   * @param {{lines?: number}} [layout] Height in lines (worked out from the labels when left out).
-   * @returns {string} HTML table.
-   */
-  function buildButtonRows(rows, layout = {}) {
-    const lines = layout.lines || rowLines(rows);
-    const body = rows.map((row) => {
-      const label = row.labelHtml ?? escapeHtml(row.label);
-      const widths = rowButtonWidths(row.buttons.length);
-      const cells = [
-        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;overflow-wrap:anywhere;padding-right:4px;border:none">${label}</td>`,
-        ...row.buttons.map((b, i) => buttonCell(b, { lines, width: `${widths[i]}px` })),
-      ];
-      return `<tr>${cells.join('')}</tr>`;
-    });
-    return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
-  }
-
-  /**
-   * Builds a line of small print.
-   *
-   * @param {string} html Text (trusted HTML).
-   * @returns {string} HTML string.
-   */
-  function buildNote(html) {
-    return `<div style="${NOTE_STYLE}">${html}</div>`;
-  }
-
-  /**
-   * Builds a section label.
-   *
-   * @param {string} text Label text (escaped here).
-   * @returns {string} HTML string.
-   */
-  function buildSectionLabel(text) {
-    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  const TABLE_STYLE = `width:100%;border-collapse:collapse;margin:3px 0;color:${COLOR_TEXT};background:${COLOR_CARD_BG_BOTTOM}`;
-  const TH_STYLE = `padding:2px 4px;text-align:left;background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER}`;
-  const TD_STYLE = `padding:2px 4px;vertical-align:middle;border-bottom:1px solid ${COLOR_BORDER}`;
-
-  /**
-   * Builds one table heading.
-   *
-   * @param {string} text Heading text (escaped here).
-   * @param {string} [width] CSS width ('' for none).
-   * @returns {string} HTML cell.
-   */
-  function tableHeading(text, width = '') {
-    const size = width ? `;width:${width}` : '';
-    return `<th style="${TH_STYLE}${size}">${escapeHtml(text)}</th>`;
-  }
-
-  /**
-   * Builds one table row.
-   *
-   * @param {string[]} cells Cell HTML (trusted).
-   * @returns {string} HTML row.
-   */
-  function tableRow(cells) {
-    const tds = cells.map((c) => '<td style="' + TD_STYLE + '">' + c + '</td>');
-    return `<tr>${tds.join('')}</tr>`;
-  }
-
-  /**
-   * Builds a small table for a chat card. Give a column of buttons a fixed width (and its
-   * cells from buildButtonGrid with one height for the table) so the buttons line up.
-   *
-   * @param {string[]} headers Column headings (escaped here).
-   * @param {string[][]} rows Cell HTML (trusted).
-   * @param {string[]} [widths] CSS width per column ('' or missing for automatic).
-   * @returns {string} HTML string.
-   */
-  function buildTable(headers, rows, widths = []) {
-    const head = headers.map((h, i) => tableHeading(h, widths[i])).join('');
-    const body = rows.map(tableRow).join('');
-    return `<table style="${TABLE_STYLE};table-layout:fixed"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
-  }
-
-  /**
-   * Builds likely alias field names for a watched death-save attribute.
-   * This helps bridge naming differences across sheet versions (e.g. succ/success).
-   *
-   * @param {string} attrName - Raw configured attribute name.
-   * @returns {string[]} Lowercase unique candidate names.
-   */
-  function getDeathSaveAttrAliases(attrName) {
-    const base = String(attrName || '')
-      .trim()
-      .toLowerCase();
-    if (!base) return [];
-
-    const variants = new Set([base]);
-    const swapPairs = [
-      ['succ', 'success'],
-      ['success', 'succ'],
-      ['fail', 'failure'],
-      ['failure', 'fail'],
-    ];
-
-    for (const [fromWord, toWord] of swapPairs) {
-      if (base.includes(fromWord)) variants.add(base.replace(fromWord, toWord));
-    }
-
-    return [...variants].filter(Boolean);
-  }
-  /**
-   * Returns the expanded unique probe field set for watched attributes.
-   *
-   * @param {string[]} watched - Configured watched attribute names.
-   * @returns {string[]} Watched names plus alias candidates.
-   */
-  function getDeathSaveProbeFieldSet(watched) {
-    return [
-      ...new Set(
-        watched
-          .flatMap((name) => getDeathSaveAttrAliases(name))
-          .map((name) =>
-            String(name || '')
-              .trim()
-              .toLowerCase(),
-          )
-          .filter(Boolean),
-      ),
-    ];
-  }
-  /**
-   * Returns the probe candidates for configured fields that did not resolve from
-   * legacy attribute objects. When any alias of a configured field already resolved,
-   * every alias of that field is skipped. The game-wide field-name status cache then
-   * narrows the rest: names known 'bad' are never asked for (both getSheetItem and
-   * chat probes make Roll20 log an uncatchable sandbox error per unknown name), and
-   * once any alias of a field is known 'ok', only the known-good aliases are used.
-   *
-   * @param {string[]} watched - Configured watched attribute names.
-   * @param {object} snapshot  - Snapshot map built from legacy attribute objects.
-   * @param {object} status    - Game-wide field-name status map ('ok'|'bad').
-   * @returns {string[]} Unique alias names still requiring fallback resolution.
-   */
-  function getDeathSaveMissingProbeFields(watched, snapshot, status) {
-    const missing = [];
-    for (const name of watched) {
-      const aliases = getDeathSaveAttrAliases(name);
-      if (aliases.some((alias) => snapshot?.[alias]?.exists)) continue;
-      const usable = aliases.filter((alias) => status?.[alias] !== 'bad');
-      const known = usable.filter((alias) => status?.[alias] === 'ok');
-      missing.push(...(known.length ? known : usable));
-    }
-    return [...new Set(missing)];
-  }
-  /**
-   * Resolves the best available snapshot entry for a configured watched field.
-   * Prefers checked/truthy values when multiple alias candidates exist.
-   *
-   * @param {object} snapshot  - Snapshot map keyed by watched/probed names.
-   * @param {string} attrName  - Configured watched field name.
-   * @returns {{exists:boolean, value:string, source:string}} Resolved entry.
-   */
-  function resolveDeathSaveSnapshotEntry(snapshot, attrName) {
-    const candidates = getDeathSaveAttrAliases(attrName);
-    let first = null;
-
-    for (const candidate of candidates) {
-      const entry = snapshot?.[candidate];
-      if (!entry?.exists) continue;
-      const value = String(entry.value ?? '');
-      if (!first) first = { exists: true, value, source: candidate };
-      if (isTruthyAttr(value)) return { exists: true, value, source: candidate };
-    }
-
-    return (
-      first || {
-        exists: false,
-        value: '',
-        source: String(attrName || '')
-          .trim()
-          .toLowerCase(),
-      }
-    );
-  }
-  /**
-   * Interprets a single resolved death-save value as a ticked checkbox. Strict on
-   * purpose: only the known "checked" values count (the 2024 sheet returns 0/1, the
-   * 2014 sheet returns 0/"on"), plus any positive number. Crucially, anything that
-   * looks like an UNRESOLVED `@{}` reference (or other junk) counts as NOT ticked, so a
-   * field that fails to resolve can't inflate the count and wrongly trigger "dead".
-   *
-   * @param {string|number|undefined} value - Resolved attribute value.
-   * @returns {boolean} True only when the box is genuinely ticked.
-   */
-  function isTruthyAttr(value) {
-    const v = String(value ?? '')
-      .trim()
-      .toLowerCase();
-    if (v === '' || v.includes('@{') || v.includes('}')) return false;
-    if (['1', 'on', 'true', 'yes', 'checked'].includes(v)) return true;
-    const n = Number.parseFloat(v);
-    return Number.isFinite(n) && n > 0;
-  }
-  /**
-   * Counts death saves from a comma-separated, already-resolved value list. A single
-   * numeric value is treated as a counter (e.g. "2" → 2); otherwise each entry is a
-   * checkbox and the number of genuinely-ticked entries is returned. Unresolved `@{}`
-   * references and junk never count.
-   *
-   * @param {string} csv - Comma-separated resolved values from the chat parser.
-   * @returns {number} The death-save count.
-   */
-  function countDeathSaves(csv) {
-    const values = String(csv || '')
-      .split(',')
-      .map((v) => v.trim());
-    if (values.length === 1) {
-      const n = Number.parseInt(values[0], 10);
-      if (Number.isFinite(n)) return Math.max(0, n);
-    }
-    return values.reduce((acc, v) => acc + (isTruthyAttr(v) ? 1 : 0), 0);
-  }
-
-  /**
-   * Normalizes a 6-digit hex color string (without '#').
-   * Returns fallback when input is invalid.
-   *
-   * @param {string} value    - Candidate hex string.
-   * @param {string} fallback - Fallback value when invalid.
-   * @returns {string} Uppercase 6-digit hex.
-   */
-  function normalizeHex6(value, fallback) {
-    const cleaned = (value || '').replace('#', '').trim().toUpperCase();
-    return /^[0-9A-F]{6}$/.test(cleaned) ? cleaned : fallback;
-  }
-  /**
-   * Normalizes a palette name to one of the supported keys.
-   *
-   * @param {string} value    - Candidate palette key.
-   * @param {string} fallback - Fallback palette key when invalid.
-   * @returns {string} A valid palette key from COLOR_PALETTES.
-   */
-  function normalizePalette(value, fallback) {
-    const p = (value || '').trim().toLowerCase();
-    return Object.hasOwn(COLOR_PALETTES, p) ? p : fallback;
-  }
-  /**
-   * Normalizes a percentage setting to an integer between 0 and 100.
-   *
-   * @param {string|number} value    - Candidate percentage.
-   * @param {number}        fallback - Fallback percentage when invalid.
-   * @returns {number} A valid percentage value.
-   */
-  function normalizePercent(value, fallback) {
-    const parsed = Number.parseInt(value, 10);
-    return Number.isInteger(parsed) && parsed >= 0 && parsed <= 100 ? parsed : fallback;
-  }
-  /**
-   * Normalizes a positive numeric setting.
-   *
-   * @param {string|number} value    - Candidate numeric value.
-   * @param {number}        fallback - Fallback value when invalid.
-   * @returns {number} A valid non-negative number.
-   */
-  function normalizePositiveNumber(value, fallback) {
-    const parsed = Number.parseFloat(value);
-    return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
-  }
-  /**
-   * Normalizes a Yes/No/Off style setting.
-   *
-   * @param {string} value    - Candidate setting value.
-   * @param {string} fallback - Fallback value when invalid.
-   * @returns {string} One of Yes, No, or Off.
-   */
-  function normalizeYesNoOff(value, fallback) {
-    const normalized = (value || '').trim().toUpperCase();
-    if (normalized === 'YES') return 'Yes';
-    if (normalized === 'NO') return 'No';
-    if (normalized === 'OFF') return 'Off';
-    return fallback;
-  }
-  /**
-   * Normalizes a death sound track name.
-   *
-   * @param {string} value    - Candidate track name.
-   * @param {string} fallback - Fallback track name when invalid.
-   * @returns {string} A trimmed track name or None.
-   */
-  function normalizeTrackName(value, fallback) {
-    const normalized = (value || '').trim();
-    if (!normalized) return fallback;
-    return normalized.toUpperCase() === 'NONE' ? 'None' : normalized;
-  }
-  /**
-   * Normalizes a Roll20 status-marker tag. Trims and strips a leading 'status_' prefix
-   * but PRESERVES case and any `::id` suffix — custom/library markers (e.g. the D&D
-   * "Unconscious" condition) carry exact tags like `Unconscious::1234567` that must not
-   * be lowercased, or the marker won't render. An empty value is allowed and means the
-   * marker channel is disabled.
-   *
-   * @param {string} value    - Candidate marker tag (e.g. 'skull', 'status_green', 'Unconscious::123').
-   * @param {string} fallback - Fallback marker tag when value is omitted.
-   * @returns {string} A bare marker tag suitable for `status_<tag>`, or empty when disabled.
-   */
-  function normalizeMarkerName(value, fallback) {
-    if (value === undefined || value === null) return fallback;
-    return String(value)
-      .trim()
-      .replace(/^status_/i, '');
-  }
-  /**
-   * Splits a comma-separated list into trimmed, non-empty names.
-   *
-   * @param {string} config - Single name or comma-separated list.
-   * @returns {string[]} Names.
-   */
-  function splitNames(config) {
-    return String(config || '')
-      .split(',')
-      .map((name) => name.trim())
-      .filter(Boolean);
-  }
-  /**
-   * Returns true for a name every JavaScript object has (such as constructor). Field names
-   * are looked up in plain objects, in lower case, so such a name would find the built-in.
-   *
-   * @param {string} name - Field name.
-   * @returns {boolean} Whether the name is a built-in one.
-   */
-  function isBuiltInName(name) {
-    return name.toLowerCase() in Object.prototype;
-  }
-  /**
-   * Splits a death-save attribute setting into individual attribute names, leaving out
-   * JavaScript's built-in names (an older version may have saved one).
-   *
-   * @param {string} config - Single name or comma-separated list.
-   * @returns {string[]} Trimmed, non-empty attribute names.
-   */
-  function parseAttrList(config) {
-    return splitNames(config).filter((name) => !isBuiltInName(name));
-  }
-  /**
-   * Normalizes a death-save attribute setting (single name or comma-separated list),
-   * trimming whitespace and dropping empty entries. Returns fallback when blank or when
-   * any name is one of JavaScript's built-in names.
-   *
-   * @param {string} value    - Candidate attribute name or list.
-   * @param {string} fallback - Fallback when invalid.
-   * @returns {string} Cleaned, comma-joined setting or the fallback.
-   */
-  function normalizeAttrName(value, fallback) {
-    const names = splitNames(value);
-    return names.some(isBuiltInName) ? fallback : names.join(',') || fallback;
-  }
-  /**
-   * Parses a One-Click checkbox/boolean option. Roll20 delivers a ticked checkbox as the
-   * option's `value` string ('true' here) and an unticked one as false/'false'.
-   *
-   * @param {*}       value    - Raw option value.
-   * @param {boolean} fallback - Current setting, kept when the value is unrecognised.
-   * @returns {boolean} Parsed boolean.
-   */
-  function parseBooleanOption(value, fallback) {
-    if (typeof value === 'boolean') return value;
-    if (value === undefined || value === null) return fallback;
-    const normalized = String(value).trim().toLowerCase();
-    if (['true', '1', 'checked', 'on', 'yes'].includes(normalized)) return true;
-    if (['false', '0', '', 'off', 'no'].includes(normalized)) return false;
-    return fallback;
-  }
-  /**
-   * Normalizes a One-Click health-bar option ('bar1' | 'bar2' | 'bar3' | 'bar4', any case).
-   * bar4 needs the game's "Maximum Token Bubbles/Bars" setting raised to 4.
-   *
-   * @param {string} value    - Raw option value.
-   * @param {string} fallback - Current setting.
-   * @returns {string} A valid bar key.
-   */
-  function normalizeBarKey(value, fallback) {
-    const bar = String(value ?? '')
-      .trim()
-      .toLowerCase();
-    return /^bar[1-4]$/.test(bar) ? bar : fallback;
-  }
 
   // HealthColors text in Afrikaans.
 
@@ -7091,8 +5901,8 @@ const HealthColorsMod = (() => {
         showAtOrBelow: 'הצגה ב-HP % זה ומטה',
         percValue: 'PC {pc} / NPC {npc}',
         oneOff: 'מעקב אחר אסימונים לא מקושרים',
-        trackPcNpc: 'מעקב PC / NPC',
-        deadPcNpc: 'סמן מוות PC / NPC',
+        trackPcNpc: 'מעקב PC \u200f/\u200f NPC',
+        deadPcNpc: 'סמן מוות PC \u200f/\u200f NPC',
         pcs: 'PC',
         npcs: 'NPC',
         gmSees: 'המנחה רואה',
@@ -13951,15 +12761,98 @@ const HealthColorsMod = (() => {
   }
 
   /**
+   * Says whether a locale is written from right to left.
+   *
+   * @param {string} locale Locale code.
+   * @returns {boolean} True for a right-to-left locale.
+   */
+  function isRtl(locale) {
+    const lang = getLocale(locale);
+    return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+  }
+
+  /**
    * Returns the text direction CSS for a locale.
    *
    * @param {string} locale Locale code.
    * @returns {string} CSS declarations, empty for left-to-right locales.
    */
   function getDirectionStyle(locale) {
-    const lang = getLocale(locale);
-    const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-    return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+    return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+  }
+
+  /**
+   * Keeps a range, a pair or a value ("0–100", "50 / 75", "#FF0000") in its own order in a
+   * right-to-left language, with an invisible left-to-right mark at each end. Other
+   * languages get the text back unchanged.
+   *
+   * @param {*} text Text or HTML.
+   * @param {string} locale Locale code.
+   * @returns {string} The same, marked for a right-to-left locale.
+   */
+  function markLtr(text, locale) {
+    const mark = isRtl(locale) ? String.fromCodePoint(0x200e) : '';
+    return `${mark}${text}${mark}`;
+  }
+
+  // Keeps code left to right inside right-to-left text.
+  const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+  // The same for an id, which may be too long for its table cell and so has to wrap.
+  const LTR_ID_STYLE = 'direction:ltr;unicode-bidi:embed;';
+
+  // A chat command with the words, numbers, <values> and [choices] after it (escaped). The
+  // group makes split() keep the commands.
+  const COMMAND_IN_TEXT = /(![a-z][\w-]*(?: (?:[\w-]+|&lt;[^&]*&gt;|\[[^\]]*\]))*)/i;
+
+  // A word with a hyphen before it, such as an effect's id (not a hyphen inside a word).
+  const HYPHENED_IN_TEXT = /(?<![\p{L}\p{N}])-[a-z][\w-]*/giu;
+
+  /**
+   * Returns the CSS that keeps code left to right in a right-to-left locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getCodeDirectionStyle(locale) {
+    return isRtl(locale) ? LTR_CODE_STYLE : '';
+  }
+
+  /**
+   * Marks the commands and ids in a piece of text as left to right.
+   *
+   * @param {string} text Text (no tags).
+   * @returns {string} HTML.
+   */
+  function codeSpans(text) {
+    const ltr = (style) => (code) => `<span style="${style}">${code}</span>`;
+    // Every second part is a command
+    return text
+      .split(COMMAND_IN_TEXT)
+      .map((part, i) => (i % 2 ? ltr(LTR_CODE_STYLE)(part) : part.replaceAll(HYPHENED_IN_TEXT, ltr(LTR_ID_STYLE))))
+      .join('');
+  }
+
+  /**
+   * Keeps the chat commands shown in a message or handout left to right, so a right-to-left
+   * language does not move a command's "!" to its far end. Other languages get the HTML back unchanged.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML.
+   */
+  function keepCodeLtr(html, locale) {
+    if (!isRtl(locale)) return html;
+    // Only text is searched: a tag holds the commands of links
+    const [start, ...rest] = html.split('<');
+    const parts = rest.map((part) => {
+      const end = part.indexOf('>');
+      const tag = part.slice(0, end + 1);
+      const text = part.slice(end + 1);
+      // Code that already runs left to right is left alone
+      return `<${tag}${tag.includes('direction:ltr;') ? text : codeSpans(text)}`;
+    });
+    return codeSpans(start) + parts.join('');
   }
 
   /**
@@ -13988,6 +12881,404 @@ const HealthColorsMod = (() => {
     return value.replaceAll(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
   }
 
+  /**
+   * Default values written into `state.HealthColors` on first install or after a reset.
+   * Every key maps directly to a property used at runtime — changing a value here changes
+   * the out-of-the-box behavior for new or reset campaigns.
+   *
+   * @property {boolean} auraColorOn  - Master on/off switch for the whole script.
+   * @property {string}  auraBar      - Which token bar to read HP from ('bar1'|'bar2'|'bar3'|'bar4').
+   * @property {boolean} auraTint     - When true, colors the token tint instead of the aura rings.
+   * @property {number}  auraPercPC   - HP % threshold below which the PC aura activates (0–100).
+   * @property {number}  auraPerc     - HP % threshold below which the NPC aura activates (0–100).
+   * @property {boolean} PCAura       - Whether to show a health aura on player-character tokens.
+   * @property {boolean} NPCAura      - Whether to show a health aura on monster/NPC tokens.
+   * @property {boolean} auraDeadPC   - Whether to mark a PC token with the dead status at 0 HP.
+   * @property {boolean} auraDead     - Whether to mark an NPC token with the dead status at 0 HP.
+   * @property {string}  GM_PCNames   - GM visibility of PC token names ('Yes'|'No'|'Off').
+   * @property {string}  PCNames      - Player visibility of PC token names ('Yes'|'No'|'Off').
+   * @property {string}  GM_NPCNames  - GM visibility of NPC token names ('Yes'|'No'|'Off').
+   * @property {string}  NPCNames     - Player visibility of NPC token names ('Yes'|'No'|'Off').
+   * @property {number}  AuraSize     - Page units (usually feet) the aura extends beyond the token edge.
+   * @property {string}  Aura1Shape   - Shape applied to the Aura 1 health ring in aura mode: a Roll20 shape
+   *                                      (Circle, Square, Hex, Circle Border, Square Border, Hex Border),
+   *                                      Auto / Auto Border (hex on hex-grid pages, circle otherwise), or
+   *                                      Keep (leave each token's own shape alone).
+   * @property {number}  auraOpacity  - Aura 1 health-ring opacity in percent (100 = solid, as before).
+   * @property {boolean} auraLockPlayers - When true (aura mode), controlling players cannot edit Aura 1.
+   * @property {string}  Aura1Color   - Reference value only (aura mode colours Aura 1 by health).
+   * @property {number}  Aura2Size    - Reference value only; Aura 2 is never changed by the script.
+   * @property {string}  Aura2Shape   - Reference value only; Aura 2 is never changed by the script.
+   * @property {string}  Aura2Color   - Reference value only; Aura 2 is never changed by the script.
+   * @property {boolean} OneOff       - When true, tokens without a linked character also get auras.
+   * @property {boolean} FX           - Whether to spawn particle FX on HP changes.
+   * @property {string}  HealFX       - Healing effect: a hex color (no '#') that recolours the default particle
+   *                                      burst, a Roll20 built-in effect name (`glow-holy`), or a custom FX name.
+   * @property {string}  HurtFX       - Hurt/damage effect; same formats as HealFX (default a red particle burst).
+   * @property {string}  auraDeadFX   - Jukebox track name to play on death, or 'None' to disable.
+   * @property {string}  colorPalette - Health aura colour palette ('default'|'colorblind').
+   * @property {boolean} deathSavesOn   - Master toggle for the optional Death Save Integration (off by default).
+   * @property {string}  dsSuccessAttr  - Death-save success attribute name(s); single name or comma-separated list
+   *                                      of boolean checkboxes (D&D sheets use three). Read via the `@{}` chat parser
+   *                                      through the generated Death-Saves macro, since the API can't read Beacon sheets.
+   * @property {string}  dsFailureAttr  - Death-save failure attribute name(s); same single-or-list format.
+   * @property {string}  dsDyingMarker  - Roll20 status marker for a dying PC at 0 HP (default 'skull'; for the D&D
+   *                                      "Unconscious" condition marker use its exact tag from `!aura deathsaves markers`).
+   * @property {string}  dsStableMarker - Roll20 status marker for a stable PC (3 successes) (default 'green').
+   * @property {string}  language       - Language for menus, messages and the Help handout (default 'en-US').
+   * @property {boolean} showReadyMessage - Whisper the GM a short ready card at each sandbox start (default false).
+   */
+  const DEFAULTS = {
+    auraColorOn: true,
+    auraBar: 'bar1',
+    auraTint: false,
+    auraPercPC: 100,
+    auraPerc: 100,
+    PCAura: true,
+    NPCAura: true,
+    auraDeadPC: true,
+    auraDead: true,
+    GM_PCNames: 'Yes',
+    PCNames: 'Yes',
+    GM_NPCNames: 'Yes',
+    NPCNames: 'Yes',
+    AuraSize: 0.35,
+    Aura1Shape: 'Auto',
+    auraOpacity: 100,
+    auraLockPlayers: true,
+    Aura1Color: '00FF00',
+    Aura2Size: 5,
+    Aura2Shape: 'Square',
+    Aura2Color: '806600',
+    OneOff: false,
+    FX: true,
+    HealFX: 'FDDC5C',
+    HurtFX: 'FF0000',
+    auraDeadFX: 'None',
+    colorPalette: 'default',
+    deathSavesOn: false,
+    dsSuccessAttr: 'deathsave_succ1,deathsave_succ2,deathsave_succ3',
+    dsFailureAttr: 'deathsave_fail1,deathsave_fail2,deathsave_fail3',
+    dsDyingMarker: 'skull',
+    dsStableMarker: 'green',
+    language: 'en-US',
+    showReadyMessage: false,
+  };
+  const COLOR_PALETTES = {
+    default: {
+      high: [0, 255, 0], // green
+      mid: [255, 255, 0], // yellow
+      low: [255, 0, 0], // red
+      dead: [0, 0, 0], // black
+    },
+    colorblind: {
+      high: [51, 187, 238], // cyan
+      mid: [238, 119, 51], // orange
+      low: [204, 51, 17], // magenta
+      dead: [0, 0, 0], // black
+    },
+  };
+  /**
+   * Roll20's built-in particle-effect vocabulary. A built-in effect name is `<type>-<colour>`
+   * (e.g. `glow-holy`, `explode-blood`), exactly as shown in the in-game Effects menu.
+   * Directional types (beam, breath, splatter) need a start and end point, so they are
+   * spawned with `spawnFxBetweenPoints` from the token's own position.
+   */
+  const BUILTIN_FX_TYPES = [
+    'beam',
+    'bomb',
+    'breath',
+    'bubbling',
+    'burn',
+    'burst',
+    'explode',
+    'glow',
+    'missile',
+    'nova',
+    'splatter',
+  ];
+  const BUILTIN_FX_COLORS = [
+    'acid',
+    'blood',
+    'charm',
+    'death',
+    'fire',
+    'frost',
+    'holy',
+    'magic',
+    'slime',
+    'smoke',
+    'water',
+  ];
+  const DIRECTIONAL_FX_TYPES = new Set(['beam', 'breath', 'splatter']);
+  const BUILTIN_FX_PATTERN = new RegExp(`^(${BUILTIN_FX_TYPES.join('|')})-(${BUILTIN_FX_COLORS.join('|')})$`);
+  /**
+   * Seed definition for the '-DefaultHurt' Roll20 custom FX object created at install.
+   * Models a downward-falling burst (blood/debris) triggered when a token loses HP.
+   * `startColour` and `endColour` are placeholder zeroes — they are overwritten at
+   * runtime with the value of `state.HealthColors.HurtFX` (or a per-character override)
+   * before the FX is spawned, so changing them here has no visible effect.
+   *
+   * @property {number}   maxParticles   - Maximum simultaneous particles in the burst.
+   * @property {number}   duration       - How long (in frames) the emitter runs.
+   * @property {number}   size           - Base particle diameter before scale is applied.
+   * @property {number}   sizeRandom     - Random variance added to each particle's size.
+   * @property {number}   lifeSpan       - Frames each particle lives before fading.
+   * @property {number}   lifeSpanRandom - Random variance added to each particle's lifespan.
+   * @property {number}   speed          - Base particle speed before scale is applied.
+   * @property {number}   speedRandom    - Random variance added to each particle's speed.
+   * @property {{x:number,y:number}} gravity - Per-frame acceleration applied to all particles.
+   * @property {number}   angle          - Emission direction in degrees (270 = straight down).
+   * @property {number}   angleRandom    - Cone spread around the emission angle.
+   * @property {number}   emissionRate   - Particles emitted per frame while the emitter is active.
+   * @property {number[]} startColour    - RGBA start colour placeholder; overwritten at runtime.
+   * @property {number[]} endColour      - RGBA end colour placeholder; overwritten at runtime.
+   */
+  const DEFAULT_HURT_FX = {
+    maxParticles: 150,
+    duration: 50,
+    size: 10,
+    sizeRandom: 3,
+    lifeSpan: 25,
+    lifeSpanRandom: 5,
+    speed: 8,
+    speedRandom: 3,
+    gravity: { x: 0.01, y: 0.65 },
+    angle: 270,
+    angleRandom: 25,
+    emissionRate: 100,
+    startColour: [0, 0, 0, 0],
+    endColour: [0, 0, 0, 0],
+  };
+  /**
+   * Seed definition for the '-DefaultHeal' Roll20 custom FX object created at install.
+   * Models a soft omnidirectional sparkle/glow triggered when a token regains HP.
+   * Like DEFAULT_HURT_FX, `startColour` and `endColour` are placeholders overwritten
+   * at runtime with `state.HealthColors.HealFX` before the FX is spawned.
+   *
+   * @property {number}   maxParticles   - Maximum simultaneous particles in the burst.
+   * @property {number}   duration       - How long (in frames) the emitter runs.
+   * @property {number}   size           - Base particle diameter before scale is applied.
+   * @property {number}   sizeRandom     - Random variance added to each particle's size (larger
+   *                                       than hurt to produce a softer, more diffuse bloom).
+   * @property {number}   lifeSpan       - Frames each particle lives before fading.
+   * @property {number}   lifeSpanRandom - Random variance added to each particle's lifespan.
+   * @property {number}   speed          - Base particle speed (slow drift upward).
+   * @property {number}   speedRandom    - Random variance added to each particle's speed.
+   * @property {number}   angle          - Emission direction in degrees (0 = straight up).
+   * @property {number}   angleRandom    - 180° spread produces full omnidirectional emission.
+   * @property {number}   emissionRate   - Very high rate creates a dense initial burst.
+   * @property {number[]} startColour    - RGBA start colour placeholder; overwritten at runtime.
+   * @property {number[]} endColour      - RGBA end colour placeholder; overwritten at runtime.
+   */
+  const DEFAULT_HEAL_FX = {
+    maxParticles: 150,
+    duration: 50,
+    size: 10,
+    sizeRandom: 15,
+    lifeSpan: 50,
+    lifeSpanRandom: 30,
+    speed: 0.5,
+    speedRandom: 2,
+    angle: 0,
+    angleRandom: 180,
+    emissionRate: 1000,
+    startColour: [0, 0, 0, 0],
+    endColour: [0, 0, 0, 0],
+  };
+  /**
+   * Fallback baseline merged into every FX definition by `spawnFX` before spawning.
+   * This is NOT a Roll20 custfx object — it is a local safety net that ensures
+   * `spawnFX` never passes `undefined` for a required Roll20 FX field when a custom
+   * or per-character definition omits optional properties.
+   * Merge order: `{ ...FX_PARAM_DEFAULTS, ...userDefinition }`, so any property
+   * present in the real definition takes precedence over these fallbacks.
+   *
+   * @property {number}   maxParticles   - Fallback particle count.
+   * @property {number}   duration       - Fallback emitter duration (frames).
+   * @property {number}   size           - Fallback particle size.
+   * @property {number}   sizeRandom     - Fallback size variance.
+   * @property {number}   lifeSpan       - Fallback particle lifespan (frames).
+   * @property {number}   lifeSpanRandom - Fallback lifespan variance.
+   * @property {number}   speed          - Fallback particle speed (0 = stationary).
+   * @property {number}   speedRandom    - Fallback speed variance.
+   * @property {number}   angle          - Fallback emission angle in degrees.
+   * @property {number}   angleRandom    - Fallback angular spread.
+   * @property {number}   emissionRate   - Fallback particles emitted per frame.
+   * @property {number[]} startColour        - Fallback RGBA start colour (British spelling; opaque grey).
+   * @property {number[]} startColor         - Fallback RGBA start color (American spelling; same value).
+   * @property {number[]} endColour          - Fallback RGBA end colour (British spelling; opaque black).
+   * @property {number[]} endColor           - Fallback RGBA end color (American spelling; same value).
+   * @property {number[]} startColourRandom  - Fallback start colour randomization (zeroed).
+   * @property {number[]} startColorRandom   - Fallback start color randomization (zeroed).
+   * @property {number[]} endColourRandom    - Fallback end colour randomization (zeroed).
+   * @property {number[]} endColorRandom     - Fallback end color randomization (zeroed).
+   * @property {{x:number,y:number}} gravity - Fallback gravity (none).
+   */
+  const FX_PARAM_DEFAULTS = {
+    maxParticles: 100,
+    duration: 100,
+    size: 15,
+    sizeRandom: 5,
+    lifeSpan: 50,
+    lifeSpanRandom: 20,
+    speed: 1,
+    speedRandom: 1,
+    angle: 0,
+    angleRandom: 0,
+    emissionRate: 10,
+    startColour: [128, 128, 128, 1],
+    startColor: [128, 128, 128, 1],
+    endColour: [0, 0, 0, 1],
+    endColor: [0, 0, 0, 1],
+    startColourRandom: [0, 0, 0, 0],
+    startColorRandom: [0, 0, 0, 0],
+    endColourRandom: [0, 0, 0, 0],
+    endColorRandom: [0, 0, 0, 0],
+    gravity: { x: 0, y: 0 },
+  };
+
+  /**
+   * Converts a health percentage (0–100+) to a hex color using the active palette.
+   * Values above 100% return blue; 0% uses dead; 1–100 interpolate low→mid→high.
+   *
+   * @param {number} pct - Health percentage.
+   * @returns {string} A 6-digit hex color string, e.g. '#FF0000'.
+   */
+  function percentToHex(pct) {
+    const normalizedPct = Math.max(0, Number(pct) || 0);
+    if (normalizedPct > 100) return '#0000ff';
+    const paletteName = state?.HealthColors?.colorPalette || 'default';
+    const { high, mid, low, dead } =
+      COLOR_PALETTES[Object.hasOwn(COLOR_PALETTES, paletteName) ? paletteName : 'default'];
+    const rgbToHex = (rgb) =>
+      // eslint-disable-next-line no-bitwise
+      `#${((1 << 24) + (rgb[0] << 16) + (rgb[1] << 8) + rgb[2]).toString(16).slice(1)}`;
+
+    if (normalizedPct === 0) {
+      return rgbToHex(dead);
+    }
+
+    const t = normalizedPct >= 50 ? (normalizedPct - 50) / 50 : normalizedPct / 50;
+    const from = normalizedPct >= 50 ? mid : low;
+    const to = normalizedPct >= 50 ? high : mid;
+    const r = Math.round(from[0] + (to[0] - from[0]) * t);
+    const g = Math.round(from[1] + (to[1] - from[1]) * t);
+    const b = Math.round(from[2] + (to[2] - from[2]) * t);
+    return rgbToHex([r, g, b]);
+  }
+  /**
+   * Parses a hex color string into an RGBA array suitable for Roll20 FX definitions.
+   * Returns [0,0,0,0] when the input is invalid.
+   *
+   * @param {string} hex - Hex color string with or without leading '#'.
+   * @returns {number[]} Array of [r, g, b, a] where a is always 1.0 on success.
+   */
+  function hexToRgb(hex) {
+    const cleanHex = (hex || '').replace('#', '').trim();
+    const parts = /^([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$/.exec(cleanHex);
+    if (parts) {
+      const rgb = parts.slice(1).map((d) => Number.parseInt(d, 16));
+      rgb.push(1);
+      return rgb;
+    }
+    // Log invalid hex attempts if they appear non-empty
+    if (cleanHex) log(`${SCRIPT_NAME}: hexToRgb received invalid hex: "${hex}"`);
+    return [0, 0, 0, 0];
+  }
+  /**
+   * Returns a random integer between min and max inclusive.
+   *
+   * @param {number} min - Lower bound (inclusive).
+   * @param {number} max - Upper bound (inclusive).
+   * @returns {number} Random integer in [min, max].
+   */
+  function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min; // NOSONAR — cosmetic FX variance, not security-sensitive
+  }
+  /**
+   * Creates a plain-object snapshot of a Roll20 API object or any serialisable value.
+   * Uses JSON round-trip rather than structuredClone so that Roll20 proxy objects have
+   * their toJSON() method called, producing a plain object whose properties are
+   * accessible directly (e.g. prev.bar1_value) rather than through .get().
+   *
+   * @param {object} obj - Roll20 API object or plain object to snapshot.
+   * @returns {object} Plain object deep copy.
+   */
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj)); // NOSONAR — intentional: triggers Roll20 proxy toJSON()
+  }
+  /**
+   * Returns true when the value is a 6-digit hex colour, with or without a leading '#'.
+   *
+   * @param {string} value - Candidate value.
+   * @returns {boolean} True for a 6-digit hex colour.
+   */
+  function isHex6(value) {
+    return /^#?[0-9A-Fa-f]{6}$/.test(
+      String(value ?? '')
+        .trim()
+        .replace('#', ''),
+    );
+  }
+  /**
+   * Escapes text for safe display in a chat whisper. Converts HTML-significant and
+   * Roll20-parser-significant characters to HTML entities so arbitrary sheet content
+   * (attribute names/values that contain `@{}`, `%{}`, `[[ ]]`, `?{}`, `#macro`, etc.)
+   * is shown literally instead of being executed — which would emit "Unable to find
+   * ability …" / roll SyntaxError noise. Use for any sheet/marker-derived debug output.
+   *
+   * @param {string|number|undefined} text - Raw text to display.
+   * @returns {string} Entity-escaped, display-safe text.
+   */
+  function escapeForChat(text) {
+    const entities = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '[': '&#91;',
+      ']': '&#93;',
+      '{': '&#123;',
+      '}': '&#125;',
+      '@': '&#64;',
+      '%': '&#37;',
+      '?': '&#63;',
+      '#': '&#35;',
+      '|': '&#124;',
+      '`': '&#96;',
+      '~': '&#126;',
+    };
+    // Single pass: each source char is replaced once, so the inserted entities (which
+    // themselves contain '&' and '#') are not re-escaped.
+    return String(text ?? '').replace(/[&<>[\]{}@%?#|`~]/g, (ch) => entities[ch]);
+  }
+
+  /**
+   * Escapes text for HTML (handouts, attribute values and button labels).
+   *
+   * @param {*} text - Value to escape.
+   * @returns {string} HTML-safe text.
+   */
+  function escapeHtml(text) {
+    return String(text ?? '').replaceAll(
+      /[&<>"']/g,
+      (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
+    );
+  }
+
+  /**
+   * Makes text safe inside a Roll20 query (?{…}): drops the characters that end or split it.
+   *
+   * @param {*} text - Text.
+   * @returns {string} Query-safe text.
+   */
+  function queryText(text) {
+    return String(text ?? '')
+      .replaceAll(/[|,{}]/g, ' ')
+      .replaceAll(/\s+/g, ' ')
+      .trim();
+  }
+
   // Translated text in the GM's chosen language.
 
   /**
@@ -14008,6 +13299,17 @@ const HealthColorsMod = (() => {
    */
   function tr(key, vars = {}) {
     return t(key, currentLocale(), vars);
+  }
+
+  /**
+   * Keeps a range, a pair or a value in its own order in a right-to-left language (see
+   * markLtr).
+   *
+   * @param {*} text Text or HTML.
+   * @returns {string} The same, marked when the Mod's language runs right to left.
+   */
+  function ltr(text) {
+    return markLtr(text, currentLocale());
   }
 
   /**
@@ -14056,6 +13358,819 @@ const HealthColorsMod = (() => {
    */
   function trRaw(key) {
     return tRaw(key, currentLocale());
+  }
+
+  // Chat cards, one-line messages and buttons in the house style shared by
+  // MidNiteShadow7's Mods (see GMEyesOnly src/chat.js).
+
+  const CHAT_CARD_STYLE = [
+    'width:100%',
+    'border-radius:4px',
+    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
+    'text-align:left',
+    'margin:2px auto',
+    `border:1px solid ${COLOR_BORDER}`,
+    `color:${COLOR_TEXT}`,
+    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
+    `background-color:${COLOR_CARD_BG_BOTTOM}`,
+    'overflow:hidden',
+  ].join(';');
+
+  const CHAT_HEADER_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_HEADER_TEXT}`,
+    'padding:4px 8px',
+    `border-bottom:2px solid ${COLOR_ACCENT}`,
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'font-size:1.05em',
+    'text-align:center',
+    'letter-spacing:0.05em',
+  ].join(';');
+
+  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
+
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message: a small box with its own background and text colour, so it reads
+  // the same in Roll20's light and dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
+  const SECTION_LABEL_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_ACCENT}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'padding:2px 8px',
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'letter-spacing:0.05em',
+    'margin:8px 0 3px 0',
+  ].join(';');
+
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  const BOX_STYLE = 'padding:4px 8px;border-radius:4px;font-size:0.95em';
+  const WARNING_STYLE = `background:${COLOR_WARNING_BG};color:${COLOR_WARNING_TEXT};border:1px solid ${COLOR_WARNING_BORDER};${BOX_STYLE}`;
+  const ERROR_STYLE = `background:${COLOR_ERROR_BG};color:${COLOR_ERROR_TEXT};border:1px solid ${COLOR_ERROR_BORDER};${BOX_STYLE}`;
+
+  /**
+   * Adds the text direction of the language in use to a box's style. It goes last, because
+   * it has to win over a card's own text-align.
+   *
+   * @param {string} style CSS declarations.
+   * @returns {string} The same CSS, with the direction for a right-to-left language.
+   */
+  function directed(style) {
+    const direction = getDirectionStyle(currentLocale());
+    return direction ? `${style};${direction}` : style;
+  }
+
+  /**
+   * Builds a box in the direction of the language in use, with the commands in it kept left
+   * to right.
+   *
+   * @param {string} style CSS declarations.
+   * @param {string} html Trusted HTML.
+   * @returns {string} HTML string.
+   */
+  function box(style, html) {
+    return keepCodeLtr(`<div style="${directed(style)}">${html}</div>`, currentLocale());
+  }
+
+  /**
+   * Sends HTML to every GM, without archiving it.
+   *
+   * @param {string} html Message HTML.
+   */
+  function toGm(html) {
+    sendChat(SCRIPT_NAME, `/w gm ${html}`, null, { noarchive: true });
+  }
+
+  /**
+   * Builds a styled chat card: a header with the Mod's icon and a title, then the body.
+   *
+   * @param {string} title Header text (escaped here).
+   * @param {string} body Body HTML (trusted).
+   * @returns {string} HTML string.
+   */
+  function buildCard(title, body) {
+    const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
+    const header = `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`;
+    return box(CHAT_CARD_STYLE, `${header}<div style="${CHAT_CONTENT_STYLE}">${body}</div>`);
+  }
+
+  /**
+   * Sends the GM a card. Part of the public API (HealthColors.gmWhisper / GMW).
+   *
+   * @param {string|string[]} body Body HTML (trusted).
+   * @param {string} [title] Header text; the Mod's name when omitted.
+   */
+  function gmWhisper(body, title = SCRIPT_NAME) {
+    toGm(buildCard(title, Array.isArray(body) ? body.join('') : body));
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours, for a line that does not
+   * need a whole card.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} [extraStyle=''] More CSS.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html, extraStyle = '') {
+    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+    return box(style, html);
+  }
+
+  /**
+   * Sends the GM a one-line message.
+   *
+   * @param {string} html Trusted HTML.
+   */
+  function gmLine(html) {
+    toGm(buildLine(html));
+  }
+
+  /**
+   * Sends the GM a warning: a light amber box with dark text.
+   *
+   * @param {string} html Trusted HTML.
+   */
+  function gmWarning(html) {
+    toGm(box(WARNING_STYLE, `⚠ ${html}`));
+  }
+
+  /**
+   * Sends the GM an error: a light red box with dark text, and how to fix it.
+   *
+   * @param {string} html What went wrong (trusted HTML).
+   * @param {string} [hintHtml] How to fix it (trusted HTML).
+   */
+  function gmError(html, hintHtml = '') {
+    const hint = hintHtml ? `<div style="margin-top:3px;font-size:0.9em">${hintHtml}</div>` : '';
+    toGm(box(ERROR_STYLE, `<strong>${html}</strong>${hint}`));
+  }
+
+  /**
+   * Sends a player an error whispered to their quoted display name.
+   *
+   * @param {string} playerId Roll20 player id.
+   * @param {string} fallbackName Name from the chat message, used when the player is not found.
+   * @param {string} html What went wrong (trusted HTML).
+   */
+  function playerError(playerId, fallbackName, html) {
+    const player = getObj('player', playerId);
+    const name = String(player?.get('displayname') || fallbackName || '')
+      .replace(/ \(GM\)$/, '')
+      .replaceAll('"', '');
+    sendChat(SCRIPT_NAME, `/w "${name}" ${box(ERROR_STYLE, html)}`, null, { noarchive: true });
+  }
+
+  // Aligned buttons (house rule, 2026-12-09, Blood and Honor's method): every button in a
+  // grid or a column of rows has the same width and height and lines up with its
+  // neighbours. Each button is a one-cell table with a set height, inside a cell of a
+  // fixed width: a label wraps instead of widening its button (never cut short), the
+  // height is set from the longest label, once per card, so a wrapped label does not
+  // leave the other buttons shorter, and a row made taller by its label does not stretch
+  // the button. Every table and cell sets border:none, because Roll20's handout styles
+  // frame tables and cells. (Blood and Honor 0fb6754b, 48d4fe63 and 528f21ca.)
+
+  // Usable width of a chat card's body; the usual character width at the buttons' font
+  // size (lower-case letters and digits, measured in Roll20, rounded up); and the border
+  // and padding around a button's text. Used to guess how many lines a label needs.
+  const CHAT_BODY_PX = 250;
+  const CHAR_PX = 7.2;
+  const BUTTON_TEXT_INSET_PX = 12;
+  const BUTTON_LINE_EM = 1.35;
+  const BUTTON_CELL_PAD_EM = 0.45;
+
+  // The width of the button column in rows of a label and buttons; two buttons share it.
+  const VALUE_BUTTON_PX = 120;
+  const BUTTON_SPACING_PX = 3;
+
+  // Rows and grids use the same spacing, so their buttons share a right-hand edge.
+  const BUTTON_TABLE_STYLE = `width:100%;border-collapse:separate;border-spacing:${BUTTON_SPACING_PX}px;table-layout:fixed;margin:0;border:none`;
+  const INNER_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0;border:none';
+
+  // Cell colours by tone: the Mod's colour, the dark secondary colour, off (red) and not in
+  // use (grey). A colour swatch uses the colour itself.
+  const TONES = {
+    primary: { bg: COLOR_BUTTON_BG, border: COLOR_BUTTON_BG, text: COLOR_BUTTON_TEXT },
+    secondary: { bg: COLOR_BUTTON_ALT_BG, border: COLOR_BUTTON_ALT_BORDER, text: COLOR_TEXT },
+    off: { bg: COLOR_OFF_BG, border: COLOR_OFF_BORDER, text: COLOR_BUTTON_TEXT },
+    neutral: { bg: '#4a5562', border: '#6b7682', text: COLOR_TEXT },
+  };
+
+  /**
+   * Describes a button for buildButtonGrid and buildButtonRows.
+   *
+   * @param {string} labelHtml Button label (trusted HTML, already escaped).
+   * @param {string} [command] Chat command or link; empty for a read-only value.
+   * @param {{tone?: string, swatch?: string, title?: string}} [options] Tone (primary, secondary,
+   *   off or neutral; primary by default), a 6-digit hex colour to fill the button with, and hover text.
+   * @returns {{labelHtml: string, command: string, tone: string, swatch: string, title: string}} Button.
+   */
+  function button(labelHtml, command = '', options = {}) {
+    return {
+      labelHtml: String(labelHtml),
+      command: command || '',
+      tone: TONES[options.tone] ? options.tone : 'primary',
+      swatch: options.swatch || '',
+      title: options.title || '',
+    };
+  }
+
+  /**
+   * The text a label shows: tags left out, an entity counted as one letter.
+   *
+   * @param {string} html Label HTML.
+   * @returns {string} Visible text.
+   */
+  function visibleText(html) {
+    let text = '';
+    let inTag = false;
+    let inEntity = false;
+    for (const ch of String(html)) {
+      if (inTag) {
+        inTag = ch !== '>';
+      } else if (inEntity) {
+        inEntity = ch !== ';' && /[#\w]/.test(ch);
+      } else if (ch === '<') {
+        inTag = true;
+      } else if (ch === '&') {
+        inEntity = true;
+        text += 'x';
+      } else {
+        text += ch;
+      }
+    }
+    return text;
+  }
+
+  /**
+   * Guesses a character's width in pixels in a chat button (Roll20's Proxima Nova at
+   * 12.3 px, measured in the browser; rounded up a little). CJK, Hangul and full-width forms are wide.
+   *
+   * @param {string} c One character.
+   * @returns {number} Width in pixels.
+   */
+  function charWidth(c) {
+    if (/[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/.test(c)) return 12.5;
+    if (/[ijlI.,:;'!|]/.test(c)) return 3;
+    if (/[\sftr()[\]\-1/]/.test(c)) return 4.2;
+    if (/[mwMWOQ%@]/.test(c)) return 10.5;
+    if (/[A-Z]/.test(c)) return 8.8;
+    return CHAR_PX;
+  }
+
+  /**
+   * Guesses how many lines a label takes in a button whose text area is `room` pixels wide,
+   * wrapping between words as the browser does (and inside a word longer than a line).
+   *
+   * @param {string} text Label.
+   * @param {number} room Text width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function textLines(text, room) {
+    const space = charWidth(' ');
+    let lines = 1;
+    let used = 0;
+    for (const word of text.split(/\s+/).filter(Boolean)) {
+      const width = Array.from(word).reduce((sum, c) => sum + charWidth(c), 0);
+      const needed = used ? used + space + width : width;
+      if (needed <= room) {
+        used = needed;
+      } else if (width <= room) {
+        lines += used ? 1 : 0;
+        used = width;
+      } else {
+        lines += (used ? 1 : 0) + Math.ceil(width / room) - 1;
+        used = width % room;
+      }
+    }
+    return lines;
+  }
+
+  /**
+   * Guesses how many lines the longest label needs in a button of a given width.
+   *
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} widthPx Button width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function buttonLines(buttons, widthPx) {
+    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
+    const lines = buttons.filter(Boolean).map((b) => textLines(visibleText(b.labelHtml), room));
+    return Math.max(1, ...lines);
+  }
+
+  /**
+   * The widths of the button columns of a row with a given number of buttons: one column
+   * of VALUE_BUTTON_PX, or that width shared out, so every row has the same right-hand part.
+   *
+   * @param {number} count Buttons in the row.
+   * @returns {number[]} Widths in pixels.
+   */
+  function rowButtonWidths(count) {
+    const n = Math.max(1, count);
+    const each = (VALUE_BUTTON_PX - BUTTON_SPACING_PX * (n - 1)) / n;
+    return new Array(n).fill(Number(each.toFixed(2)));
+  }
+
+  /**
+   * Draws one button as a table cell.
+   *
+   * @param {object} b Button from button().
+   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
+   * @returns {string} HTML table cell.
+   */
+  function buttonCell(b, { lines, width = '', colspan = 1 }) {
+    const tone = TONES[b.tone];
+    const colours = b.swatch ? { bg: `#${b.swatch}`, border: '#555', text: '#111' } : tone;
+    const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
+    const cell = [
+      `background:${colours.bg}`,
+      `border:1px solid ${colours.border}`,
+      'border-radius:3px',
+      'padding:0',
+      'text-align:center',
+      'vertical-align:middle',
+      `height:${height}em`,
+    ].join(';');
+    const inner = [
+      `color:${colours.text}`,
+      'background:transparent',
+      'border:none',
+      'display:block',
+      'padding:1px 4px',
+      'text-decoration:none',
+      'font-size:0.9em',
+      `line-height:${BUTTON_LINE_EM}`,
+      'white-space:normal',
+      'overflow-wrap:anywhere',
+    ].join(';');
+    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
+    const tip = b.title ? ` title="${escapeHtml(b.title)}"` : '';
+    const content = b.command
+      ? `<a href="${escapeHtml(b.command)}" style="${inner}"${tip}>${b.labelHtml}</a>`
+      : `<span style="${inner}"${tip}>${b.labelHtml}</span>`;
+    const outer = ['padding:0', 'border:none', 'vertical-align:middle', width ? `width:${width}` : '']
+      .filter(Boolean)
+      .join(';');
+    // The button is a one-cell table of its own, so a row made taller by a wrapped label
+    // does not stretch it.
+    return [
+      `<td${span} style="${outer}">`,
+      `<table style="${INNER_TABLE_STYLE}"><tr><td style="${cell}">${content}</td></tr></table>`,
+      '</td>',
+    ].join('');
+  }
+
+  /**
+   * Lays buttons out in equal columns, every button the same size. A single button left
+   * over on the last row takes the whole row; other short rows keep the column widths.
+   *
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @param {{widthPx?: number, lines?: number}} [layout] Width the grid has (to work out the
+   *   height), or a height in lines shared with the rest of the card.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2, layout = {}) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) return '';
+    const lines = layout.lines || buttonLines(list, (layout.widthPx || CHAT_BODY_PX) / columns);
+    const width = `${(100 / columns).toFixed(2)}%`;
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      if (row.length === 1 && columns > 1) {
+        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
+        continue;
+      }
+      const cells = row.map((b) => buttonCell(b, { lines, width }));
+      while (cells.length < columns) cells.push(`<td style="width:${width};border:none"></td>`);
+      rows.push(`<tr>${cells.join('')}</tr>`);
+    }
+    return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Works out one height for every row of a card: the lines the longest label needs in
+   * its column.
+   *
+   * @param {Array<{buttons: Array<object>}>} rows Rows for buildButtonRows.
+   * @returns {number} Lines, at least 1.
+   */
+  function rowLines(rows) {
+    const counts = rows.map((row) => {
+      const widths = rowButtonWidths(row.buttons.length);
+      return buttonLines(row.buttons, widths[0]);
+    });
+    return Math.max(1, ...counts);
+  }
+
+  /**
+   * Builds rows of a label with buttons at the far edge, so the buttons of every row
+   * form straight columns of one width and height. A row has one button in a column of
+   * VALUE_BUTTON_PX, or two sharing it.
+   *
+   * @param {Array<{label?: string, labelHtml?: string, buttons: Array<object>}>} rows Rows: label
+   *   text (escaped), or trusted labelHtml, and buttons from button().
+   * @param {{lines?: number}} [layout] Height in lines (worked out from the labels when left out).
+   * @returns {string} HTML table.
+   */
+  function buildButtonRows(rows, layout = {}) {
+    const lines = layout.lines || rowLines(rows);
+    const side = isRtl(currentLocale()) ? 'left' : 'right';
+    const body = rows.map((row) => {
+      const label = row.labelHtml ?? escapeHtml(row.label);
+      const widths = rowButtonWidths(row.buttons.length);
+      const cells = [
+        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;overflow-wrap:anywhere;padding-${side}:4px;border:none">${label}</td>`,
+        ...row.buttons.map((b, i) => buttonCell(b, { lines, width: `${widths[i]}px` })),
+      ];
+      return `<tr>${cells.join('')}</tr>`;
+    });
+    return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} html Text (trusted HTML).
+   * @returns {string} HTML string.
+   */
+  function buildNote(html) {
+    return `<div style="${NOTE_STYLE}">${html}</div>`;
+  }
+
+  /**
+   * Builds a section label.
+   *
+   * @param {string} text Label text (escaped here).
+   * @returns {string} HTML string.
+   */
+  function buildSectionLabel(text) {
+    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  const TABLE_STYLE = `width:100%;border-collapse:collapse;margin:3px 0;color:${COLOR_TEXT};background:${COLOR_CARD_BG_BOTTOM}`;
+  const TH_STYLE = `padding:2px 4px;text-align:left;background:${COLOR_HEADER_BG};color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER}`;
+  const TD_STYLE = `padding:2px 4px;vertical-align:middle;border-bottom:1px solid ${COLOR_BORDER}`;
+
+  /**
+   * Builds one table heading.
+   *
+   * @param {string} text Heading text (escaped here).
+   * @param {string} [width] CSS width ('' for none).
+   * @returns {string} HTML cell.
+   */
+  function tableHeading(text, width = '') {
+    const size = width ? `;width:${width}` : '';
+    return `<th style="${directed(TH_STYLE + size)}">${escapeHtml(text)}</th>`;
+  }
+
+  /**
+   * Builds one table row.
+   *
+   * @param {string[]} cells Cell HTML (trusted).
+   * @returns {string} HTML row.
+   */
+  function tableRow(cells) {
+    const tds = cells.map((c) => '<td style="' + TD_STYLE + '">' + c + '</td>');
+    return `<tr>${tds.join('')}</tr>`;
+  }
+
+  /**
+   * Builds a small table for a chat card. Give a column of buttons a fixed width (and its
+   * cells from buildButtonGrid with one height for the table) so the buttons line up.
+   *
+   * @param {string[]} headers Column headings (escaped here).
+   * @param {string[][]} rows Cell HTML (trusted).
+   * @param {string[]} [widths] CSS width per column ('' or missing for automatic).
+   * @returns {string} HTML string.
+   */
+  function buildTable(headers, rows, widths = []) {
+    const head = headers.map((h, i) => tableHeading(h, widths[i])).join('');
+    const body = rows.map(tableRow).join('');
+    return `<table style="${TABLE_STYLE};table-layout:fixed"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  /**
+   * Builds likely alias field names for a watched death-save attribute.
+   * This helps bridge naming differences across sheet versions (e.g. succ/success).
+   *
+   * @param {string} attrName - Raw configured attribute name.
+   * @returns {string[]} Lowercase unique candidate names.
+   */
+  function getDeathSaveAttrAliases(attrName) {
+    const base = String(attrName || '')
+      .trim()
+      .toLowerCase();
+    if (!base) return [];
+
+    const variants = new Set([base]);
+    const swapPairs = [
+      ['succ', 'success'],
+      ['success', 'succ'],
+      ['fail', 'failure'],
+      ['failure', 'fail'],
+    ];
+
+    for (const [fromWord, toWord] of swapPairs) {
+      if (base.includes(fromWord)) variants.add(base.replace(fromWord, toWord));
+    }
+
+    return [...variants].filter(Boolean);
+  }
+  /**
+   * Returns the expanded unique probe field set for watched attributes.
+   *
+   * @param {string[]} watched - Configured watched attribute names.
+   * @returns {string[]} Watched names plus alias candidates.
+   */
+  function getDeathSaveProbeFieldSet(watched) {
+    return [
+      ...new Set(
+        watched
+          .flatMap((name) => getDeathSaveAttrAliases(name))
+          .map((name) =>
+            String(name || '')
+              .trim()
+              .toLowerCase(),
+          )
+          .filter(Boolean),
+      ),
+    ];
+  }
+  /**
+   * Returns the probe candidates for configured fields that did not resolve from
+   * legacy attribute objects. When any alias of a configured field already resolved,
+   * every alias of that field is skipped. The game-wide field-name status cache then
+   * narrows the rest: names known 'bad' are never asked for (both getSheetItem and
+   * chat probes make Roll20 log an uncatchable sandbox error per unknown name), and
+   * once any alias of a field is known 'ok', only the known-good aliases are used.
+   *
+   * @param {string[]} watched - Configured watched attribute names.
+   * @param {object} snapshot  - Snapshot map built from legacy attribute objects.
+   * @param {object} status    - Game-wide field-name status map ('ok'|'bad').
+   * @returns {string[]} Unique alias names still requiring fallback resolution.
+   */
+  function getDeathSaveMissingProbeFields(watched, snapshot, status) {
+    const missing = [];
+    for (const name of watched) {
+      const aliases = getDeathSaveAttrAliases(name);
+      if (aliases.some((alias) => snapshot?.[alias]?.exists)) continue;
+      const usable = aliases.filter((alias) => status?.[alias] !== 'bad');
+      const known = usable.filter((alias) => status?.[alias] === 'ok');
+      missing.push(...(known.length ? known : usable));
+    }
+    return [...new Set(missing)];
+  }
+  /**
+   * Resolves the best available snapshot entry for a configured watched field.
+   * Prefers checked/truthy values when multiple alias candidates exist.
+   *
+   * @param {object} snapshot  - Snapshot map keyed by watched/probed names.
+   * @param {string} attrName  - Configured watched field name.
+   * @returns {{exists:boolean, value:string, source:string}} Resolved entry.
+   */
+  function resolveDeathSaveSnapshotEntry(snapshot, attrName) {
+    const candidates = getDeathSaveAttrAliases(attrName);
+    let first = null;
+
+    for (const candidate of candidates) {
+      const entry = snapshot?.[candidate];
+      if (!entry?.exists) continue;
+      const value = String(entry.value ?? '');
+      if (!first) first = { exists: true, value, source: candidate };
+      if (isTruthyAttr(value)) return { exists: true, value, source: candidate };
+    }
+
+    return (
+      first || {
+        exists: false,
+        value: '',
+        source: String(attrName || '')
+          .trim()
+          .toLowerCase(),
+      }
+    );
+  }
+  /**
+   * Interprets a single resolved death-save value as a ticked checkbox. Strict on
+   * purpose: only the known "checked" values count (the 2024 sheet returns 0/1, the
+   * 2014 sheet returns 0/"on"), plus any positive number. Crucially, anything that
+   * looks like an UNRESOLVED `@{}` reference (or other junk) counts as NOT ticked, so a
+   * field that fails to resolve can't inflate the count and wrongly trigger "dead".
+   *
+   * @param {string|number|undefined} value - Resolved attribute value.
+   * @returns {boolean} True only when the box is genuinely ticked.
+   */
+  function isTruthyAttr(value) {
+    const v = String(value ?? '')
+      .trim()
+      .toLowerCase();
+    if (v === '' || v.includes('@{') || v.includes('}')) return false;
+    if (['1', 'on', 'true', 'yes', 'checked'].includes(v)) return true;
+    const n = Number.parseFloat(v);
+    return Number.isFinite(n) && n > 0;
+  }
+  /**
+   * Counts death saves from a comma-separated, already-resolved value list. A single
+   * numeric value is treated as a counter (e.g. "2" → 2); otherwise each entry is a
+   * checkbox and the number of genuinely-ticked entries is returned. Unresolved `@{}`
+   * references and junk never count.
+   *
+   * @param {string} csv - Comma-separated resolved values from the chat parser.
+   * @returns {number} The death-save count.
+   */
+  function countDeathSaves(csv) {
+    const values = String(csv || '')
+      .split(',')
+      .map((v) => v.trim());
+    if (values.length === 1) {
+      const n = Number.parseInt(values[0], 10);
+      if (Number.isFinite(n)) return Math.max(0, n);
+    }
+    return values.reduce((acc, v) => acc + (isTruthyAttr(v) ? 1 : 0), 0);
+  }
+
+  /**
+   * Normalizes a 6-digit hex color string (without '#').
+   * Returns fallback when input is invalid.
+   *
+   * @param {string} value    - Candidate hex string.
+   * @param {string} fallback - Fallback value when invalid.
+   * @returns {string} Uppercase 6-digit hex.
+   */
+  function normalizeHex6(value, fallback) {
+    const cleaned = (value || '').replace('#', '').trim().toUpperCase();
+    return /^[0-9A-F]{6}$/.test(cleaned) ? cleaned : fallback;
+  }
+  /**
+   * Normalizes a palette name to one of the supported keys.
+   *
+   * @param {string} value    - Candidate palette key.
+   * @param {string} fallback - Fallback palette key when invalid.
+   * @returns {string} A valid palette key from COLOR_PALETTES.
+   */
+  function normalizePalette(value, fallback) {
+    const p = (value || '').trim().toLowerCase();
+    return Object.hasOwn(COLOR_PALETTES, p) ? p : fallback;
+  }
+  /**
+   * Normalizes a percentage setting to an integer between 0 and 100.
+   *
+   * @param {string|number} value    - Candidate percentage.
+   * @param {number}        fallback - Fallback percentage when invalid.
+   * @returns {number} A valid percentage value.
+   */
+  function normalizePercent(value, fallback) {
+    const parsed = Number.parseInt(value, 10);
+    return Number.isInteger(parsed) && parsed >= 0 && parsed <= 100 ? parsed : fallback;
+  }
+  /**
+   * Normalizes a positive numeric setting.
+   *
+   * @param {string|number} value    - Candidate numeric value.
+   * @param {number}        fallback - Fallback value when invalid.
+   * @returns {number} A valid non-negative number.
+   */
+  function normalizePositiveNumber(value, fallback) {
+    const parsed = Number.parseFloat(value);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+  }
+  /**
+   * Normalizes a Yes/No/Off style setting.
+   *
+   * @param {string} value    - Candidate setting value.
+   * @param {string} fallback - Fallback value when invalid.
+   * @returns {string} One of Yes, No, or Off.
+   */
+  function normalizeYesNoOff(value, fallback) {
+    const normalized = (value || '').trim().toUpperCase();
+    if (normalized === 'YES') return 'Yes';
+    if (normalized === 'NO') return 'No';
+    if (normalized === 'OFF') return 'Off';
+    return fallback;
+  }
+  /**
+   * Normalizes a death sound track name.
+   *
+   * @param {string} value    - Candidate track name.
+   * @param {string} fallback - Fallback track name when invalid.
+   * @returns {string} A trimmed track name or None.
+   */
+  function normalizeTrackName(value, fallback) {
+    const normalized = (value || '').trim();
+    if (!normalized) return fallback;
+    return normalized.toUpperCase() === 'NONE' ? 'None' : normalized;
+  }
+  /**
+   * Normalizes a Roll20 status-marker tag. Trims and strips a leading 'status_' prefix
+   * but PRESERVES case and any `::id` suffix — custom/library markers (e.g. the D&D
+   * "Unconscious" condition) carry exact tags like `Unconscious::1234567` that must not
+   * be lowercased, or the marker won't render. An empty value is allowed and means the
+   * marker channel is disabled.
+   *
+   * @param {string} value    - Candidate marker tag (e.g. 'skull', 'status_green', 'Unconscious::123').
+   * @param {string} fallback - Fallback marker tag when value is omitted.
+   * @returns {string} A bare marker tag suitable for `status_<tag>`, or empty when disabled.
+   */
+  function normalizeMarkerName(value, fallback) {
+    if (value === undefined || value === null) return fallback;
+    return String(value)
+      .trim()
+      .replace(/^status_/i, '');
+  }
+  /**
+   * Splits a comma-separated list into trimmed, non-empty names.
+   *
+   * @param {string} config - Single name or comma-separated list.
+   * @returns {string[]} Names.
+   */
+  function splitNames(config) {
+    return String(config || '')
+      .split(',')
+      .map((name) => name.trim())
+      .filter(Boolean);
+  }
+  /**
+   * Returns true for a name every JavaScript object has (such as constructor). Field names
+   * are looked up in plain objects, in lower case, so such a name would find the built-in.
+   *
+   * @param {string} name - Field name.
+   * @returns {boolean} Whether the name is a built-in one.
+   */
+  function isBuiltInName(name) {
+    return name.toLowerCase() in Object.prototype;
+  }
+  /**
+   * Splits a death-save attribute setting into individual attribute names, leaving out
+   * JavaScript's built-in names (an older version may have saved one).
+   *
+   * @param {string} config - Single name or comma-separated list.
+   * @returns {string[]} Trimmed, non-empty attribute names.
+   */
+  function parseAttrList(config) {
+    return splitNames(config).filter((name) => !isBuiltInName(name));
+  }
+  /**
+   * Normalizes a death-save attribute setting (single name or comma-separated list),
+   * trimming whitespace and dropping empty entries. Returns fallback when blank or when
+   * any name is one of JavaScript's built-in names.
+   *
+   * @param {string} value    - Candidate attribute name or list.
+   * @param {string} fallback - Fallback when invalid.
+   * @returns {string} Cleaned, comma-joined setting or the fallback.
+   */
+  function normalizeAttrName(value, fallback) {
+    const names = splitNames(value);
+    return names.some(isBuiltInName) ? fallback : names.join(',') || fallback;
+  }
+  /**
+   * Parses a One-Click checkbox/boolean option. Roll20 delivers a ticked checkbox as the
+   * option's `value` string ('true' here) and an unticked one as false/'false'.
+   *
+   * @param {*}       value    - Raw option value.
+   * @param {boolean} fallback - Current setting, kept when the value is unrecognised.
+   * @returns {boolean} Parsed boolean.
+   */
+  function parseBooleanOption(value, fallback) {
+    if (typeof value === 'boolean') return value;
+    if (value === undefined || value === null) return fallback;
+    const normalized = String(value).trim().toLowerCase();
+    if (['true', '1', 'checked', 'on', 'yes'].includes(normalized)) return true;
+    if (['false', '0', '', 'off', 'no'].includes(normalized)) return false;
+    return fallback;
+  }
+  /**
+   * Normalizes a One-Click health-bar option ('bar1' | 'bar2' | 'bar3' | 'bar4', any case).
+   * bar4 needs the game's "Maximum Token Bubbles/Bars" setting raised to 4.
+   *
+   * @param {string} value    - Raw option value.
+   * @param {string} fallback - Current setting.
+   * @returns {string} A valid bar key.
+   */
+  function normalizeBarKey(value, fallback) {
+    const bar = String(value ?? '')
+      .trim()
+      .toLowerCase();
+    return /^bar[1-4]$/.test(bar) ? bar : fallback;
   }
 
   const beaconReadRiskChecked = new Set();
@@ -14759,7 +14874,7 @@ const HealthColorsMod = (() => {
       const rows = attrs.map((a) => {
         const max = a.get('max');
         const maxPart = max !== '' && max !== undefined ? ` / "${escapeForChat(max)}"` : '';
-        return `${escapeForChat(a.get('name'))} = "${escapeForChat(a.get('current'))}"${maxPart}`;
+        return ltr(`${escapeForChat(a.get('name'))} = "${escapeForChat(a.get('current'))}"${maxPart}`);
       });
       const CHUNK = 60;
       for (let i = 0; i < rows.length; i += CHUNK) {
@@ -14788,7 +14903,7 @@ const HealthColorsMod = (() => {
   function formatWatchEntry(name, snapshot, asHtml = true) {
     const entry = resolveDeathSaveSnapshotEntry(snapshot, name);
     const shown = entry.exists ? '"' + entry.value + '"' : tr('common.missing');
-    const text = `${name}=${shown}`;
+    const text = ltr(`${name}=${shown}`);
     return asHtml ? escapeForChat(text) : text;
   }
   /**
@@ -15118,7 +15233,7 @@ const HealthColorsMod = (() => {
    */
   function handoutHeading(text, width = '') {
     const size = width ? `width:${width};` : '';
-    return `<th style="${STYLE.th}${size}">${escapeHtml(text)}</th>`;
+    return `<th style="${STYLE.th}${size}${getDirectionStyle(currentLocale())}">${escapeHtml(text)}</th>`;
   }
 
   /**
@@ -15143,7 +15258,7 @@ const HealthColorsMod = (() => {
    * @returns {string} HTML.
    */
   function handoutCode(text) {
-    return `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
+    return `<span style="${STYLE.code}${getCodeDirectionStyle(currentLocale())}">${escapeHtml(text)}</span>`;
   }
 
   /**
@@ -15178,7 +15293,9 @@ const HealthColorsMod = (() => {
       .join('-');
     if (!codepoints) return '';
     const label = escapeHtml(locale.flagLabel || locale.name);
-    return `<img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;">`;
+    // The gap is between the flag and the code after it
+    const side = isRtl(currentLocale()) ? 'left' : 'right';
+    return `<img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-${side}:4px;">`;
   }
 
   /** Width of the Languages table's Code column, which holds the language buttons. */
@@ -15234,7 +15351,7 @@ const HealthColorsMod = (() => {
       .map((v) => v.toString(16).padStart(2, '0'))
       .join('')
       .toUpperCase()}`;
-    return `<span style="display:inline-block;width:14px;height:14px;border:1px solid #888;vertical-align:middle;background-color:${hex};"></span> ${hex}`;
+    return `<span style="display:inline-block;width:14px;height:14px;border:1px solid #888;vertical-align:middle;background-color:${hex};"></span> ${ltr(hex)}`;
   }
 
   /** @returns {string} The Commands section. */
@@ -15379,7 +15496,7 @@ const HealthColorsMod = (() => {
       ['healthBar', s.auraBar],
       ['mode', tr(s.auraTint ? 'common.tint' : 'common.aura1')],
       ['palette', s.colorPalette],
-      ['perc', `${s.auraPercPC} / ${s.auraPerc}`],
+      ['perc', ltr(`${s.auraPercPC} / ${s.auraPerc}`)],
       ['track', `${yesNo(s.PCAura)} / ${yesNo(s.NPCAura)}`],
       ['dead', `${yesNo(s.auraDeadPC)} / ${yesNo(s.auraDead)}`],
       ['radius', s.AuraSize],
@@ -15387,7 +15504,7 @@ const HealthColorsMod = (() => {
       ['opacity', s.auraOpacity],
       ['lock', yesNo(s.auraLockPlayers)],
       ['oneOff', yesNo(s.OneOff)],
-      ['fx', `${yesNo(s.FX)} (${s.HealFX} / ${s.HurtFX})`],
+      ['fx', `${yesNo(s.FX)} (${ltr(`${s.HealFX} / ${s.HurtFX}`)})`],
       ['deathSound', s.auraDeadFX],
       ['deathSaves', yesNo(s.deathSavesOn)],
       ['language', locale ? `${locale.name} (${locale.code})` : currentLocale()],
@@ -15438,9 +15555,8 @@ const HealthColorsMod = (() => {
    */
   function buildHandoutHtml() {
     const s = state.HealthColors || DEFAULTS;
-    const direction = getDirectionStyle(currentLocale());
-    return [
-      `<div style="${STYLE.outer}${direction}">`,
+    const html = [
+      `<div style="${STYLE.outer}${getDirectionStyle(currentLocale())}">`,
       handoutHeader(SCRIPT_NAME, `${tr('handout.versionLabel')} ${VERSION} · ${tr('handout.subtitle')}`),
       heading('handout.overview.heading'),
       para(rich('handout.overview.body')),
@@ -15455,6 +15571,7 @@ const HealthColorsMod = (() => {
       creditsSection(),
       '</div>',
     ].join('');
+    return keepCodeLtr(html, currentLocale());
   }
 
   /**
@@ -16077,8 +16194,8 @@ const HealthColorsMod = (() => {
       gmLine(rich('oneClick.none'));
       return true;
     }
-    const lines = changed.map(
-      ({ key, from, to }) => `${key}: ${escapeForChat(String(from))} → <strong>${escapeForChat(String(to))}</strong>`,
+    const lines = changed.map(({ key, from, to }) =>
+      ltr(`${key}: ${escapeForChat(String(from))} → <strong>${escapeForChat(String(to))}</strong>`),
     );
     gmWhisper(`${buildLine(rich('oneClick.applied'))}${lines.join('<br>')}`, tr('oneClick.title'));
     if (changed.some(({ key, to }) => key === 'deathSavesOn' && to === false)) clearAllDeathSaveMarkers();
@@ -17107,7 +17224,9 @@ const HealthColorsMod = (() => {
    */
   function refuseSetting(setting, value, allowed) {
     const current = String(state.HealthColors[setting]);
-    gmWarning(rich('commands.setInvalid', { setting, value, allowed, current }));
+    gmWarning(
+      rich('commands.setInvalid', { setting, value: ltr(value), allowed: ltr(allowed), current: ltr(current) }),
+    );
   }
 
   /**
@@ -17649,12 +17768,14 @@ const HealthColorsMod = (() => {
    * @returns {Array<string|object>} Panel items: HTML, rows and grids.
    */
   function trackingSections(s, ui) {
+    // The buttons run right to left in Hebrew, so their column names do too
+    const slash = isRtl(currentLocale()) ? ' \u200f/\u200f ' : ' / ';
     return [
       buildSectionLabel(tr('menu.sections.tracking')),
       row(tr('menu.rows.trackPcNpc'), ui.toggle(s.PCAura, '!aura pc'), ui.toggle(s.NPCAura, '!aura npc')),
       row(tr('menu.rows.deadPcNpc'), ui.toggle(s.auraDeadPC, '!aura deadPC'), ui.toggle(s.auraDead, '!aura dead')),
       buildSectionLabel(tr('menu.sections.names')),
-      buildNote(`${rich('menu.rows.pcs')} / ${rich('menu.rows.npcs')}`),
+      buildNote(rich('menu.rows.pcs') + slash + rich('menu.rows.npcs')),
       row(tr('menu.rows.gmSees'), ui.nameplate(s.GM_PCNames, '!aura gmpc'), ui.nameplate(s.GM_NPCNames, '!aura gmnpc')),
       row(tr('menu.rows.playersSee'), ui.nameplate(s.PCNames, '!aura pcpc'), ui.nameplate(s.NPCNames, '!aura pcnpc')),
     ];

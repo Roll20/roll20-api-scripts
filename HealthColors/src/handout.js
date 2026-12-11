@@ -19,11 +19,11 @@ import {
 } from './constants.js';
 import { button, buildButtonGrid, buttonLines } from './chat.js';
 import { COLOR_PALETTES, DEFAULTS } from './defaults.js';
-import { getDirectionStyle, LOCALE_DEFINITIONS } from './i18n.js';
+import { getCodeDirectionStyle, getDirectionStyle, isRtl, keepCodeLtr, LOCALE_DEFINITIONS } from './i18n.js';
 import { getTokenObserverScripts, isObserverScriptAvailable } from './observers.js';
 import { deathTrackerInstalled } from './owners.js';
 import { describeSandbox, getSandboxVersion } from './sandbox.js';
-import { currentLocale, rich, richList, tr } from './text.js';
+import { currentLocale, ltr, rich, richList, tr } from './text.js';
 import { escapeHtml } from './utils.js';
 
 /**
@@ -143,7 +143,7 @@ export function handoutHeader(title, subtitle) {
  */
 function handoutHeading(text, width = '') {
   const size = width ? `width:${width};` : '';
-  return `<th style="${STYLE.th}${size}">${escapeHtml(text)}</th>`;
+  return `<th style="${STYLE.th}${size}${getDirectionStyle(currentLocale())}">${escapeHtml(text)}</th>`;
 }
 
 /**
@@ -168,7 +168,7 @@ export function handoutTable(headings, rows, widths = []) {
  * @returns {string} HTML.
  */
 export function handoutCode(text) {
-  return `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
+  return `<span style="${STYLE.code}${getCodeDirectionStyle(currentLocale())}">${escapeHtml(text)}</span>`;
 }
 
 /**
@@ -203,7 +203,9 @@ function localeFlag(locale) {
     .join('-');
   if (!codepoints) return '';
   const label = escapeHtml(locale.flagLabel || locale.name);
-  return `<img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;">`;
+  // The gap is between the flag and the code after it
+  const side = isRtl(currentLocale()) ? 'left' : 'right';
+  return `<img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-${side}:4px;">`;
 }
 
 /** Width of the Languages table's Code column, which holds the language buttons. */
@@ -259,7 +261,7 @@ function swatch(rgb) {
     .map((v) => v.toString(16).padStart(2, '0'))
     .join('')
     .toUpperCase()}`;
-  return `<span style="display:inline-block;width:14px;height:14px;border:1px solid #888;vertical-align:middle;background-color:${hex};"></span> ${hex}`;
+  return `<span style="display:inline-block;width:14px;height:14px;border:1px solid #888;vertical-align:middle;background-color:${hex};"></span> ${ltr(hex)}`;
 }
 
 /** @returns {string} The Commands section. */
@@ -400,7 +402,7 @@ function currentSection(s) {
     ['healthBar', s.auraBar],
     ['mode', tr(s.auraTint ? 'common.tint' : 'common.aura1')],
     ['palette', s.colorPalette],
-    ['perc', `${s.auraPercPC} / ${s.auraPerc}`],
+    ['perc', ltr(`${s.auraPercPC} / ${s.auraPerc}`)],
     ['track', `${yesNo(s.PCAura)} / ${yesNo(s.NPCAura)}`],
     ['dead', `${yesNo(s.auraDeadPC)} / ${yesNo(s.auraDead)}`],
     ['radius', s.AuraSize],
@@ -408,7 +410,7 @@ function currentSection(s) {
     ['opacity', s.auraOpacity],
     ['lock', yesNo(s.auraLockPlayers)],
     ['oneOff', yesNo(s.OneOff)],
-    ['fx', `${yesNo(s.FX)} (${s.HealFX} / ${s.HurtFX})`],
+    ['fx', `${yesNo(s.FX)} (${ltr(`${s.HealFX} / ${s.HurtFX}`)})`],
     ['deathSound', s.auraDeadFX],
     ['deathSaves', yesNo(s.deathSavesOn)],
     ['language', locale ? `${locale.name} (${locale.code})` : currentLocale()],
@@ -459,9 +461,8 @@ function creditsSection() {
  */
 export function buildHandoutHtml() {
   const s = state.HealthColors || DEFAULTS;
-  const direction = getDirectionStyle(currentLocale());
-  return [
-    `<div style="${STYLE.outer}${direction}">`,
+  const html = [
+    `<div style="${STYLE.outer}${getDirectionStyle(currentLocale())}">`,
     handoutHeader(SCRIPT_NAME, `${tr('handout.versionLabel')} ${VERSION} · ${tr('handout.subtitle')}`),
     heading('handout.overview.heading'),
     para(rich('handout.overview.body')),
@@ -476,6 +477,7 @@ export function buildHandoutHtml() {
     creditsSection(),
     '</div>',
   ].join('');
+  return keepCodeLtr(html, currentLocale());
 }
 
 /**

@@ -18,7 +18,7 @@ import {
 } from './normalize.js';
 import { menuForceUpdate, modeSwitch } from './refresh.js';
 import { normalizeShape } from './shapes.js';
-import { rich, tr } from './text.js';
+import { ltr, rich, tr } from './text.js';
 import { escapeForChat } from './utils.js';
 
 /**
@@ -120,8 +120,8 @@ export function applyOneClickOptions() {
     gmLine(rich('oneClick.none'));
     return true;
   }
-  const lines = changed.map(
-    ({ key, from, to }) => `${key}: ${escapeForChat(String(from))} → <strong>${escapeForChat(String(to))}</strong>`,
+  const lines = changed.map(({ key, from, to }) =>
+    ltr(`${key}: ${escapeForChat(String(from))} → <strong>${escapeForChat(String(to))}</strong>`),
   );
   gmWhisper(`${buildLine(rich('oneClick.applied'))}${lines.join('<br>')}`, tr('oneClick.title'));
   if (changed.some(({ key, to }) => key === 'deathSavesOn' && to === false)) clearAllDeathSaveMarkers();

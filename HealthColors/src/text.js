@@ -1,6 +1,6 @@
 // Translated text in the GM's chosen language.
 
-import { t, tRaw } from './i18n.js';
+import { markLtr, t, tRaw } from './i18n.js';
 import { escapeForChat, escapeHtml } from './utils.js';
 
 /**
@@ -21,6 +21,17 @@ export function currentLocale() {
  */
 export function tr(key, vars = {}) {
   return t(key, currentLocale(), vars);
+}
+
+/**
+ * Keeps a range, a pair or a value in its own order in a right-to-left language (see
+ * markLtr).
+ *
+ * @param {*} text Text or HTML.
+ * @returns {string} The same, marked when the Mod's language runs right to left.
+ */
+export function ltr(text) {
+  return markLtr(text, currentLocale());
 }
 
 /**

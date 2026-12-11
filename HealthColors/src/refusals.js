@@ -1,7 +1,7 @@
 // Telling the GM that a setting was not changed, and why.
 
 import { gmWarning } from './chat.js';
-import { rich } from './text.js';
+import { ltr, rich } from './text.js';
 
 /**
  * Whispers the GM that a value is no good for a setting, the values there are, and what
@@ -13,5 +13,5 @@ import { rich } from './text.js';
  */
 export function refuseSetting(setting, value, allowed) {
   const current = String(state.HealthColors[setting]);
-  gmWarning(rich('commands.setInvalid', { setting, value, allowed, current }));
+  gmWarning(rich('commands.setInvalid', { setting, value: ltr(value), allowed: ltr(allowed), current: ltr(current) }));
 }
