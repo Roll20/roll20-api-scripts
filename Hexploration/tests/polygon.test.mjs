@@ -88,6 +88,12 @@ describe('pathV2ToRings', () => {
     assert.ok(near(box.top, -50) && near(box.bottom, 50));
   });
 
+  it('returns nothing when no point can be read', () => {
+    for (const points of ['[]', '[["a","b"],[1],null]', '{}']) {
+      assert.deepEqual(pathV2ToRings({ shape: 'pol', points, x: 0, y: 0 }), []);
+    }
+  });
+
   it('returns nothing for bad JSON', () => {
     assert.deepEqual(pathV2ToRings({ shape: 'pol', points: 'nope' }), []);
   });
@@ -117,6 +123,40 @@ describe('legacyPathToRings', () => {
     });
     assert.ok(ring.length > 4);
     assert.ok(pointInRing([50, 50], ring));
+  });
+
+  it('follows the curves of an ellipse drawn with Bezier curves', () => {
+    // A quarter circle of radius 100 about 0,100, closed through that centre.
+    const [ring] = legacyPathToRings({
+      _path: '[["M",0,0],["C",55,0,100,45,100,100],["L",0,100],["L",0,0]]',
+      left: 50,
+      top: 50,
+      width: 100,
+      height: 100,
+    });
+    const curve = ring.slice(0, -2);
+    assert.ok(curve.length > 5);
+    for (const [x, y] of curve) {
+      const radius = Math.hypot(x, y - 100);
+      assert.ok(Math.abs(radius - 100) < 2, `${x},${y} is on the curve`);
+    }
+  });
+
+  it('keeps separate outlines apart, and skips what it cannot read', () => {
+    const square = (x) => `["M",${x},0],["L",${x + 10},0],["L",${x + 10},10],["L",${x},10]`;
+    const rings = legacyPathToRings({
+      _path: `[${square(0)},"nonsense",${square(50)}]`,
+      left: 30,
+      top: 5,
+      width: 60,
+      height: 10,
+    });
+    assert.deepEqual(rings.map(boundingBox), [
+      { left: 0, top: 0, right: 10, bottom: 10 },
+      { left: 50, top: 0, right: 60, bottom: 10 },
+    ]);
+    assert.deepEqual(legacyPathToRings({ _path: '{}' }), []);
+    assert.deepEqual(legacyPathToRings({}), []);
   });
 
   it('expands mapWidth and mapHeight', () => {

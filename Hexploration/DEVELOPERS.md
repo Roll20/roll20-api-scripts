@@ -117,7 +117,9 @@ npm run format
 
 - `tests/grid.test.mjs` and `tests/polygon.test.mjs` import the pure modules directly.
 - `tests/hexploration.test.mjs` loads the built bundle into `tests/roll20-stub.mjs`, a minimal Roll20 sandbox (objects, events, chat, timers), and drives real commands and token moves. It fails if the Mod logs an error.
+- `tests/trouble.test.mjs` covers what can go wrong: commands that cannot work, objects that have gone and Roll20 refusing to make things.
 - `tests/rtl.test.mjs` checks the cards and handouts in Hebrew, and that other languages get no text direction.
+- `tests/tools.test.mjs` and `tests/coverage-report.test.mjs` run the scripts in `scripts/`, kept to a temporary folder by `tests/script-sandbox.mjs` and `tests/coverage-sandbox.mjs`. One of them checks that both copies of the built Mod are what `src/` builds.
 
 The stub does not reproduce Roll20 rendering, layer behaviour or permissions; use `TESTING.md` in a real game for those.
 
