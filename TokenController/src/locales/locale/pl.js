@@ -275,7 +275,7 @@ const TRANSLATION = {
     menu: 'Menu',
     wait: 'Czekać',
     stealth: 'Podstęp',
-    undo: 'Anulować',
+    undo: 'Cofnij',
     save: 'Ratować',
     cancel: 'Anulować',
     confirm: 'Tak, usuń to',

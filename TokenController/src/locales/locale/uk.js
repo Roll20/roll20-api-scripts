@@ -274,7 +274,7 @@ const TRANSLATION = {
     menu: 'Меню',
     wait: 'Зачекайте',
     stealth: 'Стелс',
-    undo: 'Скасувати',
+    undo: 'Крок назад',
     save: 'зберегти',
     cancel: 'Скасувати',
     confirm: 'Так, видалити',

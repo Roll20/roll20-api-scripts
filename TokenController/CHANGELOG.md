@@ -26,6 +26,7 @@ Followers in single file keep room for tokens bigger than a square, and TokenCon
 - The Single file follow mode was translated as a computer file (for example "Fichier unique" or "Einzelne Datei") in most languages. It now uses each language's word for walking in a line, such as "File indienne" and "Gänsemarsch". Traditional Chinese also had Hex as "hexadecimal", and its Status and Export buttons as "social standing" and "exit".
 - In Hebrew, chat cards, warnings and errors now read from right to left, as the handouts did. Before, sentences mixing Hebrew with numbers or English came out in the wrong order, and labels, values and buttons sat on the wrong sides. Commands, options and step codes stay left to right, in chat and in the handouts, as do the recording card's arrows, so left is still on the left. The Help handout's table headings line up with their columns.
 - The Hebrew text told you to type three commands with a Hebrew word in place of `add`, `set` or `calibrate`, which did not work.
+- In Hebrew, Polish and Ukrainian, the Undo and Cancel buttons on the recording card had the same label.
 - `!tokencontroller set language` refuses names built into JavaScript, such as `constructor`, which set the language to something that is not one. Route options and `#id`s refuse them too.
 
 ## [5.0.1] - 2026-11-01

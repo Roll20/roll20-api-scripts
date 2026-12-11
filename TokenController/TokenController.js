@@ -5,7 +5,7 @@
  * Name: TokenController
  * Script: TokenController.js
  * Version: 5.1.0
- * Built: 2026-12-11T00:10:15.176Z
+ * Built: 2026-12-11T02:11:01.799Z
  */
 const TokenControllerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const TokenControllerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'TokenController';
   const SCRIPT_VERSION = '5.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T00:10:15.176Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T02:11:01.799Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -6879,7 +6879,7 @@ const TokenControllerMod = (() => {
       menu: 'תַפרִיט',
       wait: 'לַחֲכוֹת',
       stealth: 'הִתגַנְבוּת',
-      undo: 'לְבַטֵל',
+      undo: 'צעד אחורה',
       save: 'לְהַצִיל',
       cancel: 'לְבַטֵל',
       confirm: 'כן, הסר אותו',
@@ -9792,7 +9792,7 @@ const TokenControllerMod = (() => {
       menu: 'Menu',
       wait: 'Czekać',
       stealth: 'Podstęp',
-      undo: 'Anulować',
+      undo: 'Cofnij',
       save: 'Ratować',
       cancel: 'Anulować',
       confirm: 'Tak, usuń to',
@@ -13857,7 +13857,7 @@ const TokenControllerMod = (() => {
       menu: 'Меню',
       wait: 'Зачекайте',
       stealth: 'Стелс',
-      undo: 'Скасувати',
+      undo: 'Крок назад',
       save: 'зберегти',
       cancel: 'Скасувати',
       confirm: 'Так, видалити',

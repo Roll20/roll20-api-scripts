@@ -263,7 +263,7 @@ const TRANSLATION = {
     menu: 'תַפרִיט',
     wait: 'לַחֲכוֹת',
     stealth: 'הִתגַנְבוּת',
-    undo: 'לְבַטֵל',
+    undo: 'צעד אחורה',
     save: 'לְהַצִיל',
     cancel: 'לְבַטֵל',
     confirm: 'כן, הסר אותו',
