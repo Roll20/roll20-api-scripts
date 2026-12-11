@@ -306,13 +306,15 @@ export function getRecords() {
 }
 
 /**
- * Returns the record for a key.
+ * Returns the record for a key. Only the records' own keys count: a GM can
+ * type any ID, and names such as "constructor" are found on every object.
  *
  * @param {string} key Character or token ID.
  * @returns {{spell: string, name: string, since: number}|null} Record, or null.
  */
 export function getRecord(key) {
-  return getRecords()[key] || null;
+  const records = getRecords();
+  return Object.hasOwn(records, key) ? records[key] : null;
 }
 
 /**
@@ -338,9 +340,8 @@ export function setRecord(key, spell, name) {
  * @returns {object|null} The record that was removed, or null.
  */
 export function clearRecord(key) {
-  const records = getRecords();
-  const record = records[key] || null;
-  delete records[key];
+  const record = getRecord(key);
+  delete getRecords()[key];
   return record;
 }
 

@@ -46,6 +46,17 @@ test('ending concentration says why it cannot', async () => {
   assert.deepEqual(errors(api), []);
 });
 
+test('names built into JavaScript are not taken for somebody concentrating', async () => {
+  const { api, token, say } = await game();
+  await say('Web', [token]);
+  for (const name of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+    assert.match(await say(`end ${name}`), /not concentrating/, name);
+    assert.equal(api.messages().length, 1, `${name}: nothing else is announced`);
+  }
+  assert.equal(api.sandbox.Concentration.spellOf(token.id), 'Web', 'and the real one goes on');
+  assert.deepEqual(errors(api), []);
+});
+
 test('config on its own shows the settings', async () => {
   const { say } = await game();
   assert.match(await say('config'), /Concentration Settings.*Status Marker/);

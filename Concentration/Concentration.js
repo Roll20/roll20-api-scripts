@@ -5,7 +5,7 @@
  * Name: Concentration
  * Script: Concentration.js
  * Version: 1.2.0
- * Built: 2026-12-11T01:49:41.333Z
+ * Built: 2026-12-11T02:14:06.616Z
  */
 const ConcentrationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ConcentrationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Concentration';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T01:49:41.333Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T02:14:06.616Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -8781,13 +8781,15 @@ const ConcentrationMod = (() => {
   }
 
   /**
-   * Returns the record for a key.
+   * Returns the record for a key. Only the records' own keys count: a GM can
+   * type any ID, and names such as "constructor" are found on every object.
    *
    * @param {string} key Character or token ID.
    * @returns {{spell: string, name: string, since: number}|null} Record, or null.
    */
   function getRecord(key) {
-    return getRecords()[key] || null;
+    const records = getRecords();
+    return Object.hasOwn(records, key) ? records[key] : null;
   }
 
   /**
@@ -8813,9 +8815,8 @@ const ConcentrationMod = (() => {
    * @returns {object|null} The record that was removed, or null.
    */
   function clearRecord(key) {
-    const records = getRecords();
-    const record = records[key] || null;
-    delete records[key];
+    const record = getRecord(key);
+    delete getRecords()[key];
     return record;
   }
 
@@ -10337,11 +10338,10 @@ const ConcentrationMod = (() => {
     }
     const marker = getConfig().statusmarker;
     const key = keyOf(token);
-    const records = getRecords();
-    if (records[key]) {
+    if (getRecord(key)) {
       setMarker(token, marker, true);
       if (key !== token.id) {
-        delete records[token.id];
+        clearRecord(token.id);
       }
       return;
     }
@@ -10349,10 +10349,11 @@ const ConcentrationMod = (() => {
       return;
     }
     const characterId = toText(token.get('represents'));
-    const old = records[token.id] || (characterId ? records[characterId] : null);
+    const own = getRecord(token.id);
+    const old = own || getRecord(characterId);
     setRecord(key, old?.spell || '', nameFor(key, token));
-    if (old && records[token.id] && key !== token.id) {
-      delete records[token.id];
+    if (own && key !== token.id) {
+      clearRecord(token.id);
     }
   }
 
@@ -10432,12 +10433,11 @@ const ConcentrationMod = (() => {
    * @returns {string} Token ID, character ID, or '' when there is no record.
    */
   function storedKeyOf(token) {
-    const records = getRecords();
-    if (records[token.id]) {
+    if (getRecord(token.id)) {
       return token.id;
     }
     const characterId = toText(token.get('represents'));
-    return characterId && records[characterId] ? characterId : '';
+    return getRecord(characterId) ? characterId : '';
   }
 
   /**
@@ -10461,13 +10461,13 @@ const ConcentrationMod = (() => {
     for (const token of marked) {
       const key = keyOf(token);
       seen.add(key);
-      if (records[key]) {
+      if (getRecord(key)) {
         continue;
       }
       // A changed HP Bar can move a token between character and token keys;
       // keep the spell it was stored with.
       const oldKey = storedKeyOf(token);
-      setRecord(key, oldKey ? records[oldKey].spell : '', nameFor(key, token));
+      setRecord(key, getRecord(oldKey)?.spell || '', nameFor(key, token));
       if (oldKey) {
         moved.add(oldKey);
       } else {
