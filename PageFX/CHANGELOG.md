@@ -30,6 +30,7 @@ Beam-like effects can be aimed at tokens, areas and players, a reticle token mar
 - The in-game Help handout did not mention the recipes folder.
 - `!pagefx constructor`, or another word every JavaScript object knows, resumed every effect; it is now an unknown command.
 - Those words were also taken for token IDs, so `!pagefx off --ids __proto__` could change an object every Mod in the game shares. They are now refused, in commands and in the PageFX object other Mods use.
+- In Hebrew, chat cards, one-line messages, warnings and errors now read from right to left, as the handouts did, with values and buttons on the left. Before, sentences mixing Hebrew with numbers or English came out in the wrong order. Commands and English in the text, in chat and in the handouts, stay left to right.
 - `!pagefx set language` with a language PageFX does not have switched the game to English. It is now refused, and the language stays as it was.
 - An error from Roll20 while PageFX checked which pages players are on stopped its regular check for the rest of the session. It is now logged, and the check carries on.
 

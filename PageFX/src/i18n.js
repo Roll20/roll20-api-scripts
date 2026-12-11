@@ -85,15 +85,120 @@ export function tRaw(key, locale) {
 }
 
 /**
+ * Says whether a locale is written from right to left.
+ *
+ * @param {string} locale Locale code.
+ * @returns {boolean} True for a right-to-left locale.
+ */
+export function isRtl(locale) {
+  const lang = getLocale(locale);
+  return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+}
+
+/**
  * Returns the text direction CSS for a locale.
  *
  * @param {string} locale Locale code.
  * @returns {string} CSS declarations, empty for left-to-right locales.
  */
 export function getDirectionStyle(locale) {
-  const lang = getLocale(locale);
-  const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-  return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+  return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+}
+
+// Keeps left-to-right text in order inside right-to-left text.
+const LTR_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+// What ends a left-to-right run: Hebrew, or a quotation mark (as escapeHtml
+// writes it). The group makes split() keep them.
+const RTL_TEXT = /(\p{Script=Hebrew}+|&quot;)/u;
+const HEBREW = /\p{Script=Hebrew}/u;
+
+// Spaces and punctuation before and after a run, which belong to the sentence.
+const BEFORE_RUN = new Set(' \n\t.,:;•·✦)');
+const AFTER_RUN = new Set(' \n\t.,:;•·✦(');
+
+/**
+ * Says whether every bracket in a piece of text is both opened and closed.
+ *
+ * @param {string} text Text.
+ * @returns {boolean} True when they pair up.
+ */
+function isBalanced(text) {
+  return text.split('(').length === text.split(')').length;
+}
+
+/**
+ * Says whether a run comes out in the wrong order inside right-to-left text.
+ * Words and plain numbers do not; commands, ranges, "-1" and "15 ft" do.
+ *
+ * @param {string} run Text with no Hebrew in it.
+ * @returns {boolean} True when the run needs its own direction.
+ */
+function needsLtr(run) {
+  if (!/[\p{L}\p{N}]/u.test(run) || /^[\d.,]+$/.test(run) || !isBalanced(run)) {
+    return false;
+  }
+  return !/^\p{L}/u.test(run) || !/[\p{L}\p{N}]$/u.test(run);
+}
+
+/**
+ * Gives a run of text its own left-to-right direction if it needs one.
+ *
+ * @param {string} text Text between two pieces of Hebrew.
+ * @param {string} before The piece before it.
+ * @returns {string} HTML.
+ */
+function keepRunLtr(text, before) {
+  // A Hebrew prefix is joined to a command by a hyphen, which is not the command's
+  let start = text.startsWith('-') && HEBREW.test(before) ? 1 : 0;
+  let end = text.length;
+  const balanced = isBalanced(text);
+  const isEntity = () => /&#?\w+;$/.test(text.slice(0, end));
+  while (start < end && (BEFORE_RUN.has(text[start]) || (!balanced && text[start] === '('))) {
+    start++;
+  }
+  while (
+    end > start &&
+    (AFTER_RUN.has(text[end - 1]) || (!balanced && text[end - 1] === ')')) &&
+    !isEntity()
+  ) {
+    end--;
+  }
+  const run = text.slice(start, end);
+  return needsLtr(run)
+    ? `${text.slice(0, start)}<span style="${LTR_STYLE}">${run}</span>${text.slice(end)}`
+    : text;
+}
+
+/**
+ * Keeps the commands, numbers and English in a message or handout left to
+ * right, so a right-to-left language does not move a command's "!" to its far
+ * end. Other languages get the HTML back unchanged.
+ *
+ * @param {string} html Trusted HTML.
+ * @param {string} locale Locale code.
+ * @returns {string} HTML.
+ */
+export function keepCodeLtr(html, locale) {
+  if (!isRtl(locale)) {
+    return html;
+  }
+  // Only text is searched: a tag holds the commands of links
+  const [start, ...rest] = html.split('<');
+  const runs = (text) =>
+    text
+      .split(RTL_TEXT)
+      .map((run, i, all) => (i % 2 ? run : keepRunLtr(run, all[i - 1] || '')))
+      .join('');
+  const parts = rest.map((part) => {
+    const end = part.indexOf('>');
+    const tag = part.slice(0, end);
+    const opened = tag === 'code' ? `code style="${LTR_STYLE}"` : tag;
+    const text = part.slice(end + 1);
+    // Code already runs left to right
+    return `<${opened}>${opened.includes('direction:ltr') ? text : runs(text)}`;
+  });
+  return runs(start) + parts.join('');
 }
 
 /**

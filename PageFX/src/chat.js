@@ -20,6 +20,8 @@ import {
   HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
+import { getDirectionStyle, isRtl, keepCodeLtr } from './i18n.js';
+import { getLang } from './state.js';
 import { escapeHtml } from './utils.js';
 
 const CHAT_CARD_STYLE = [
@@ -86,6 +88,28 @@ const ITEM_TITLE_STYLE = 'font-weight:bold;margin:6px 0 1px 0';
 const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
 
 const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
+
+/**
+ * Adds the text direction of the language in use to a box's style. It goes
+ * last, because it has to win over a card's own text-align.
+ *
+ * @param {string} style CSS declarations.
+ * @returns {string} The same CSS, with the direction for a right-to-left language.
+ */
+function directed(style) {
+  const direction = getDirectionStyle(getLang());
+  return direction ? `${style};${direction}` : style;
+}
+
+/**
+ * Returns the side a row's value or button sits at: the far edge from its
+ * label, which starts the line.
+ *
+ * @returns {'left'|'right'} Side.
+ */
+function farSide() {
+  return isRtl(getLang()) ? 'left' : 'right';
+}
 
 /**
  * Returns the whisper target for a player, falling back to all GMs.
@@ -159,7 +183,10 @@ export function whisperWarning(playerId, message) {
     'border-radius:4px',
     'font-size:0.95em',
   ].join(';');
-  const html = `<div style="${style}">${escapeHtml(message)}</div>`;
+  const html = keepCodeLtr(
+    `<div style="${directed(style)}">${escapeHtml(message)}</div>`,
+    getLang()
+  );
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
 }
 
@@ -183,7 +210,10 @@ export function whisperError(playerId, message, hint) {
   const hintHtml = hint
     ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
     : '';
-  const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
+  const html = keepCodeLtr(
+    `<div style="${directed(style)}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`,
+    getLang()
+  );
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
 }
 
@@ -210,12 +240,12 @@ export function whisperLine(playerId, html) {
 export function buildCard(title, body) {
   const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
   const html = [
-    `<div style="${CHAT_CARD_STYLE}">`,
+    `<div style="${directed(CHAT_CARD_STYLE)}">`,
     `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
     `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
     '</div>',
   ].join('');
-  return finishButtons(html);
+  return keepCodeLtr(finishButtons(html), getLang());
 }
 
 /**
@@ -228,7 +258,7 @@ export function buildCard(title, body) {
  */
 export function buildLine(html, extraStyle = '') {
   const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-  return `<div style="${style}">${html}</div>`;
+  return keepCodeLtr(`<div style="${directed(style)}">${html}</div>`, getLang());
 }
 
 // Aligned buttons (house rule, 2026-12-09; Blood and Honor's method, with
@@ -460,7 +490,7 @@ export function buildButtonGrid(buttons, columns = 2, widthPx = CHAT_BODY_PX) {
 
 /**
  * Builds rows of a label (and an optional value) with a button in a
- * fixed-width column at the right-hand edge, so the buttons of every row form
+ * fixed-width column at the far edge, so the buttons of every row form
  * one straight column of one width and height.
  *
  * @param {Array<{label: string, labelHtml?: string, value?: string, button?: object}>} rows
@@ -480,7 +510,7 @@ export function buildButtonRows(rows) {
       ? ` <span style="color:${COLOR_TEXT};font-weight:bold">${row.value}</span>`
       : '';
     const cells = [
-      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;overflow-wrap:break-word;border:none">${label}${value}</td>`,
+      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-${farSide()}:4px;overflow-wrap:break-word;border:none">${label}${value}</td>`,
     ];
     cells.push(
       row.button
@@ -599,7 +629,7 @@ export function buildRow(label, valueHtml) {
   return [
     '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
     `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
-    `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
+    `<td style="text-align:${farSide()};width:50%;vertical-align:middle">${valueHtml}</td>`,
     '</tr></table>',
   ].join('');
 }

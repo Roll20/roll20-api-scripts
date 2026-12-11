@@ -47,7 +47,7 @@ Translations: edit `en-US.js`, then `npm run sync-locales -- --dry-run` to see w
 | `journals.js`  | Help and Command Deck handouts; the command list.                                                                            |
 | `state.js`     | Persistent state, cleaning on start, version 1 migration of GM Notes and bars, settings, One-Click options.                  |
 | `chat.js`      | Chat cards (house style shared with GMEyesOnly), one-line messages, buttons and grids, whispers, warnings and errors.        |
-| `i18n.js`      | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                                                   |
+| `i18n.js`      | Translation lookup (`t`, `tRaw`), locale normalisation, text direction in Hebrew.                                            |
 | `constants.js` | Build placeholders, commands, built-in FX types and colours, custom FX defaults, limits, timings and colours.                |
 | `utils.js`     | Small helpers: escaping, parsing, markers, GM Notes decoding.                                                                |
 

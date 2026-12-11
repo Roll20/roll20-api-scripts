@@ -5,7 +5,7 @@
  * Name: PageFX
  * Script: PageFX.js
  * Version: 2.1.0
- * Built: 2026-12-10T21:39:17.938Z
+ * Built: 2026-12-11T01:36:57.213Z
  */
 const PageFXMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const PageFXMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'PageFX';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T21:39:17.938Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T01:36:57.213Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -198,1324 +198,6 @@ const PageFXMod = (() => {
   const COLOR_ERROR_BG = '#fee2e2';
   const COLOR_ERROR_BORDER = '#991b1b';
   const COLOR_ERROR_TEXT = '#991b1b';
-
-  /**
-   * Returns true when a value is a plain non-null, non-array object.
-   *
-   * @param {*} value Value to test.
-   * @returns {boolean} True when the value is a record.
-   */
-  function isRecord(value) {
-    return value !== null && typeof value === 'object' && !Array.isArray(value);
-  }
-
-  /**
-   * Converts a value to trimmed text, treating null and undefined as empty.
-   *
-   * @param {*} value Value to convert.
-   * @returns {string} Trimmed string.
-   */
-  function toText(value) {
-    return value === null || value === undefined ? '' : String(value).trim();
-  }
-
-  /**
-   * Escapes HTML special characters.
-   *
-   * @param {*} text Text to escape.
-   * @returns {string} Escaped text.
-   */
-  function escapeHtml(text) {
-    return String(text)
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#039;');
-  }
-
-  /**
-   * Parses a number. Roll20 stores bar values, aura radii and some page sizes as
-   * text (hex pages report widths such as "27.93"), so everything goes through here.
-   *
-   * @param {*} raw Raw value.
-   * @returns {number|null} Finite number, or null when the value is empty or not a number.
-   */
-  function toNumber(raw) {
-    if (typeof raw === 'number') {
-      return Number.isFinite(raw) ? raw : null;
-    }
-    const text = toText(raw);
-    if (text === '' || !/^[\d.eE+-]+$/.test(text) || !Number.isFinite(Number(text))) {
-      return null;
-    }
-    return Number(text);
-  }
-
-  /**
-   * Parses a yes/no style value.
-   *
-   * @param {*} raw Raw input.
-   * @returns {boolean|null} Parsed boolean, or null when not recognised.
-   */
-  function parseBoolean(raw) {
-    if (typeof raw === 'boolean') {
-      return raw;
-    }
-    const text = toText(raw).toLowerCase();
-    if (['on', 'true', 'yes', '1'].includes(text)) {
-      return true;
-    }
-    if (['off', 'false', 'no', '0'].includes(text)) {
-      return false;
-    }
-    return null;
-  }
-
-  /**
-   * Clamps a number to a range.
-   *
-   * @param {number} value Value.
-   * @param {number} min Lower bound.
-   * @param {number} max Upper bound.
-   * @returns {number} Clamped value.
-   */
-  function clamp(value, min, max) {
-    return Math.min(max, Math.max(min, value));
-  }
-
-  /**
-   * Takes the HTML tags out of text, in one pass: a line break becomes a space,
-   * any other tag goes. An unclosed "<" is kept as text.
-   *
-   * @param {string} text Text with HTML tags.
-   * @returns {string} Text without them.
-   */
-  function stripTags(text) {
-    let out = '';
-    let from = 0;
-    for (;;) {
-      const open = text.indexOf('<', from);
-      const close = open === -1 ? -1 : text.indexOf('>', open + 1);
-      if (close === -1) {
-        return out + text.slice(from);
-      }
-      const inside = text.slice(open + 1, close);
-      out += text.slice(from, open);
-      if (inside === '') {
-        out += '<>';
-      } else if (/^br\s*\/?$/i.test(inside)) {
-        out += ' ';
-      }
-      from = close + 1;
-    }
-  }
-
-  /**
-   * Turns a token's GM Notes into plain text. Roll20 stores GM Notes URI-encoded
-   * and wrapped in HTML; v1 read effect names and JSON from there.
-   *
-   * @param {*} raw GM Notes value.
-   * @returns {string} Plain text.
-   */
-  function decodeNotes(raw) {
-    let text = toText(raw);
-    try {
-      text = decodeURIComponent(text);
-    } catch {
-      // Keep the text as it is when it is not URI-encoded.
-    }
-    return stripTags(text)
-      .replaceAll('&nbsp;', ' ')
-      .replaceAll('&quot;', '"')
-      .replaceAll('&#34;', '"')
-      .replaceAll('&#39;', "'")
-      .replaceAll('&lt;', '<')
-      .replaceAll('&gt;', '>')
-      .replaceAll('&amp;', '&')
-      .trim();
-  }
-
-  /**
-   * Returns a token's status markers as a list of names (without badges).
-   *
-   * @param {object} token Roll20 graphic.
-   * @returns {string[]} Marker names.
-   */
-  function getMarkers(token) {
-    return toText(token.get('statusmarkers'))
-      .split(',')
-      .map((m) => m.split('@')[0].trim())
-      .filter(Boolean);
-  }
-
-  /**
-   * Returns true when a token carries a status marker.
-   *
-   * @param {object} token Roll20 graphic.
-   * @param {string} marker Marker name.
-   * @returns {boolean} True when present.
-   */
-  function hasMarker(token, marker) {
-    return getMarkers(token).includes(marker) || token.get(`status_${marker}`) === true;
-  }
-
-  /**
-   * Shortens text to a maximum length.
-   *
-   * @param {*} text Text.
-   * @param {number} max Maximum length.
-   * @returns {string} Text, cut with an ellipsis when too long.
-   */
-  function truncate(text, max) {
-    const s = toText(text);
-    return s.length > max ? `${s.slice(0, max - 1)}…` : s;
-  }
-
-  /**
-   * Returns the current time in milliseconds.
-   *
-   * @returns {number} Milliseconds since the epoch.
-   */
-  function now() {
-    return Date.now();
-  }
-
-  const CHAT_CARD_STYLE = [
-    'width:100%',
-    'border-radius:4px',
-    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
-    'text-align:left',
-    'margin:2px auto',
-    `border:1px solid ${COLOR_BORDER}`,
-    `color:${COLOR_TEXT}`,
-    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
-    `background-color:${COLOR_CARD_BG_BOTTOM}`,
-    'overflow:hidden',
-  ].join(';');
-
-  const CHAT_HEADER_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_HEADER_TEXT}`,
-    'padding:4px 8px',
-    `border-bottom:2px solid ${COLOR_ACCENT}`,
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'font-size:1.05em',
-    'text-align:center',
-    'letter-spacing:0.05em',
-  ].join(';');
-
-  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
-
-  // The Mod's icon at the left of every card header (house style).
-  const CHAT_ICON_STYLE =
-    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
-
-  // A one-line message (a GM extras line, a player's confirmation, the ready
-  // line): a small card with its own background and text colour, so it reads
-  // the same in Roll20's light and dark themes.
-  const LINE_STYLE = [
-    `border:1px solid ${COLOR_BORDER}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'border-radius:3px',
-    'padding:3px 6px',
-    'margin:2px 0',
-    `background:${COLOR_CARD_BG_BOTTOM}`,
-    `color:${COLOR_TEXT}`,
-    'font-size:0.92em',
-  ].join(';');
-
-  // Matches the section headings of the Help and Command Deck handouts.
-  const SECTION_LABEL_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_ACCENT}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'padding:2px 8px',
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'letter-spacing:0.05em',
-    'margin:8px 0 3px 0',
-  ].join(';');
-
-  // Small print under an item or at the foot of a card.
-  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
-
-  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
-
-  /**
-   * Returns the whisper target for a player, falling back to all GMs.
-   *
-   * Double quotes are stripped so the name is safe inside /w "name".
-   *
-   * @param {string} [playerId] Roll20 player ID.
-   * @returns {string} Whisper target text.
-   */
-  function whisperTarget(playerId) {
-    const player = playerId ? getObj('player', playerId) : null;
-    if (!player) {
-      return 'gm';
-    }
-    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
-  }
-
-  /**
-   * Sends a styled card whispered to a player, or to every GM when no player is given.
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} title Card header text.
-   * @param {string|string[]} content HTML body content.
-   * @returns {void}
-   */
-  function whisper(playerId, title, content) {
-    const body = Array.isArray(content) ? content.join('') : content;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Sends a warning whispered to a player (or every GM).
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message Warning text.
-   * @returns {void}
-   */
-  function whisperWarning(playerId, message) {
-    const style = [
-      `background:${COLOR_WARNING_BG}`,
-      `color:${COLOR_WARNING_TEXT}`,
-      `border:1px solid ${COLOR_WARNING_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const html = `<div style="${style}">${escapeHtml(message)}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
-  }
-
-  /**
-   * Sends an error whispered to a player (or every GM).
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message What went wrong.
-   * @param {string} [hint] How to fix it.
-   * @returns {void}
-   */
-  function whisperError(playerId, message, hint) {
-    const style = [
-      `background:${COLOR_ERROR_BG}`,
-      `color:${COLOR_ERROR_TEXT}`,
-      `border:1px solid ${COLOR_ERROR_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const hintHtml = '';
-    const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
-  }
-
-  /**
-   * Whispers a one-line message: a confirmation or note that is not a whole card.
-   *
-   * @param {string|null} playerId Player to whisper (null: the GM).
-   * @param {string} html Trusted HTML.
-   * @returns {void}
-   */
-  function whisperLine(playerId, html) {
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildLine(html)}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Builds a styled chat card.
-   *
-   * @param {string} title Header text (escaped).
-   * @param {string} body Body HTML (trusted).
-   * @returns {string} HTML string.
-   */
-  function buildCard(title, body) {
-    const icon = HANDOUT_ICON
-      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
-      : '';
-    const html = [
-      `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
-      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-      '</div>',
-    ].join('');
-    return finishButtons(html);
-  }
-
-  /**
-   * Builds a one-line message: a small box with its own colours, for a line
-   * that does not need a whole card.
-   *
-   * @param {string} html Trusted HTML.
-   * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
-   * @returns {string} HTML string.
-   */
-  function buildLine(html, extraStyle = '') {
-    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-    return `<div style="${style}">${html}</div>`;
-  }
-
-  // Aligned buttons (house rule, 2026-12-09; Blood and Honor's method, with
-  // its live-check fixes): every button in a grid or a column of rows has the
-  // same width and height and lines up with its neighbours. Each button is a
-  // one-cell table with a set height, inside a cell of a fixed width: labels
-  // wrap instead of widening a button (never cut short), the height is set
-  // from the longest label in the whole card so a wrapped label does not leave
-  // the other buttons shorter, and a row made taller by its label does not
-  // stretch the button. Every table and cell sets border:none, because Roll20's
-  // handout styles frame them.
-
-  // Usable width of a chat card's body; the usual character width at the
-  // buttons' font size (lower-case letters and digits, measured in Roll20,
-  // rounded up); and the border and padding around a button's text. Used to
-  // guess how many lines a label needs.
-  const CHAT_BODY_PX = 250;
-  const CHAR_PX = 7.2;
-  const BUTTON_TEXT_INSET_PX = 12;
-  const BUTTON_LINE_EM = 1.35;
-  const BUTTON_CELL_PAD_EM = 0.45;
-
-  // The width of the button column in rows of a label and a button.
-  const VALUE_BUTTON_PX = 120;
-
-  // Rows and grids use the same spacing, so their buttons share a right-hand edge.
-  const BUTTON_TABLE_STYLE =
-    'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0;border:none';
-  const INNER_TABLE_STYLE =
-    'width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0;border:none';
-
-  // A button's height is written as this mark with its line count until the
-  // card is finished; finishButtons then gives every button the card's tallest.
-  const HEIGHT_MARK = /%%button-lines:(\d+)%%/g;
-
-  /**
-   * Describes a button for buildButtonGrid and buildButtonRows.
-   *
-   * @param {string} label Button label (escaped when drawn).
-   * @param {string} command Chat command or link the button runs.
-   * @param {{primary?: boolean, prefixHtml?: string}} [options] Main colour, and trusted HTML before the label (a flag).
-   * @returns {{label: string, command: string, primary: boolean, prefixHtml: string}} Button.
-   */
-  function button(label, command, options = {}) {
-    return {
-      label: String(label),
-      command,
-      primary: Boolean(options.primary),
-      prefixHtml: options.prefixHtml || '',
-    };
-  }
-
-  /**
-   * Guesses a character's width in pixels in a chat button (Roll20's Proxima
-   * Nova at 12.3 px, measured in the browser; rounded up a little).
-   *
-   * @param {string} c One character.
-   * @returns {number} Width in pixels.
-   */
-  function charWidth(c) {
-    if (/[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/.test(c)) {
-      return 12.5;
-    }
-    if (/[ijlI.,:;'!|]/.test(c)) {
-      return 3;
-    }
-    if (/[\sftr()[\]\-1]/.test(c)) {
-      return 4.2;
-    }
-    if (/[mwMWOQ%≤✕@]/.test(c)) {
-      return 10.5;
-    }
-    if (/[A-Z]/.test(c)) {
-      return 8.8;
-    }
-    return CHAR_PX;
-  }
-
-  /**
-   * Guesses how many lines a label takes in a button whose text area is
-   * `room` pixels wide, wrapping between words as the browser does (and inside
-   * a word that is longer than a line).
-   *
-   * @param {string} text Label.
-   * @param {number} room Text width in pixels.
-   * @returns {number} Lines, at least 1.
-   */
-  function textLines(text, room) {
-    const space = charWidth(' ');
-    let lines = 1;
-    let used = 0;
-    for (const word of text.split(/\s+/).filter(Boolean)) {
-      const width = Array.from(word).reduce((sum, c) => sum + charWidth(c), 0);
-      const needed = used ? used + space + width : width;
-      if (needed <= room) {
-        used = needed;
-      } else if (width <= room) {
-        lines += used ? 1 : 0;
-        used = width;
-      } else {
-        lines += (used ? 1 : 0) + Math.ceil(width / room) - 1;
-        used = width % room;
-      }
-    }
-    return lines;
-  }
-
-  /**
-   * Guesses how many lines the longest label needs in a button of a given width.
-   *
-   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
-   * @param {number} widthPx Button width in pixels.
-   * @returns {number} Lines, at least 1.
-   */
-  function buttonLines(buttons, widthPx) {
-    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
-    const lines = buttons
-      .filter(Boolean)
-      .map((b) => textLines(b.label, b.prefixHtml ? room - 14 : room));
-    return Math.max(1, ...lines);
-  }
-
-  /**
-   * Returns a button cell's height for a number of lines.
-   *
-   * @param {number} lines Lines of text.
-   * @returns {string} CSS height.
-   */
-  function cellHeight(lines) {
-    return `${(lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2)}em`;
-  }
-
-  /**
-   * Gives every button in a card or handout the height of the tallest, worked
-   * out once from the longest label. buildCard calls it; handouts call it on
-   * their whole HTML.
-   *
-   * @param {string} html HTML with button height marks.
-   * @returns {string} HTML.
-   */
-  function finishButtons(html) {
-    const lines = [...html.matchAll(HEIGHT_MARK)].map((m) => Number(m[1]));
-    if (lines.length === 0) {
-      return html;
-    }
-    const height = cellHeight(Math.max(...lines));
-    return html.replaceAll(HEIGHT_MARK, height);
-  }
-
-  /**
-   * Draws one button as a table cell.
-   *
-   * @param {object} b Button from button().
-   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
-   * @returns {string} HTML table cell.
-   */
-  function buttonCell(b, { lines, width = '', colspan = 1 }) {
-    const cell = [
-      `background:${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BG}`,
-      `border:1px solid ${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BORDER}`,
-      'border-radius:3px',
-      'padding:0',
-      'text-align:center',
-      'vertical-align:middle',
-      `height:%%button-lines:${lines}%%`,
-    ].join(';');
-    const anchor = [
-      `color:${b.primary ? COLOR_BUTTON_TEXT : COLOR_TEXT}`,
-      'background:transparent',
-      'border:none',
-      'display:block',
-      'padding:1px 4px',
-      'text-decoration:none',
-      'font-size:0.9em',
-      `line-height:${BUTTON_LINE_EM}`,
-      'white-space:normal',
-      'overflow-wrap:anywhere',
-    ].join(';');
-    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
-    const outer = [
-      'padding:0',
-      'border:none',
-      'vertical-align:middle',
-      width ? `width:${width}` : '',
-    ]
-      .filter(Boolean)
-      .join(';');
-    // Roll20 resolves @{...} in a message a Mod sends, and drops the whole
-    // message when it cannot (an @{target|...} pick, say). Written as &#64; it
-    // reaches the chat as text and turns back into @ when the button is pressed.
-    const href = escapeHtml(b.command).replaceAll('@', '&#64;');
-    // The button is a one-cell table of its own, so a row made taller by a
-    // wrapped label does not stretch it.
-    return [
-      `<td${span} style="${outer}">`,
-      `<table style="${INNER_TABLE_STYLE}"><tr>`,
-      `<td style="${cell}"><a href="${href}" style="${anchor}">${b.prefixHtml}${escapeHtml(b.label)}</a></td>`,
-      '</tr></table></td>',
-    ].join('');
-  }
-
-  /**
-   * Lays buttons out in equal columns, every button the same size. A single
-   * button left over on the last row takes the whole row; other short rows
-   * keep the column widths.
-   *
-   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
-   * @param {number} [columns=2] Buttons per row.
-   * @param {number} [widthPx=CHAT_BODY_PX] Width the grid has, to work out the height.
-   * @returns {string} HTML table, or an empty string when there are no buttons.
-   */
-  function buildButtonGrid(buttons, columns = 2, widthPx = CHAT_BODY_PX) {
-    const list = buttons.filter(Boolean);
-    if (list.length === 0) {
-      return '';
-    }
-    const lines = buttonLines(list, widthPx / columns);
-    const width = `${(100 / columns).toFixed(2)}%`;
-    const rows = [];
-    for (let i = 0; i < list.length; i += columns) {
-      const row = list.slice(i, i + columns);
-      if (row.length === 1 && columns > 1) {
-        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
-        continue;
-      }
-      const cells = row.map((b) => buttonCell(b, { lines, width }));
-      while (cells.length < columns) {
-        cells.push(`<td style="width:${width};border:none"></td>`);
-      }
-      rows.push(`<tr>${cells.join('')}</tr>`);
-    }
-    return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
-  }
-
-  /**
-   * Builds rows of a label (and an optional value) with a button in a
-   * fixed-width column at the right-hand edge, so the buttons of every row form
-   * one straight column of one width and height.
-   *
-   * @param {Array<{label: string, labelHtml?: string, value?: string, button?: object}>} rows
-   *   Rows: label text (escaped), or trusted labelHtml; trusted value HTML; a button from button().
-   * @returns {string} HTML table.
-   */
-  function buildButtonRows(rows) {
-    const lines = buttonLines(
-      rows.map((r) => r.button),
-      VALUE_BUTTON_PX
-    );
-    const body = rows.map((row) => {
-      const label = row.labelHtml ?? escapeHtml(row.label);
-      // The value follows the label in its cell, so the label keeps all the
-      // width the button leaves.
-      const value = row.value
-        ? ` <span style="color:${COLOR_TEXT};font-weight:bold">${row.value}</span>`
-        : '';
-      const cells = [
-        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;overflow-wrap:break-word;border:none">${label}${value}</td>`,
-      ];
-      cells.push(
-        row.button
-          ? buttonCell(row.button, { lines, width: `${VALUE_BUTTON_PX}px` })
-          : `<td style="width:${VALUE_BUTTON_PX}px;padding:0;border:none"></td>`
-      );
-      return `<tr>${cells.join('')}</tr>`;
-    });
-    return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
-  }
-
-  /**
-   * Builds a line of small print.
-   *
-   * @param {string} text Text (escaped).
-   * @returns {string} HTML string.
-   */
-  function buildNote(text) {
-    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds a Twemoji asset URL for a locale flag.
-   *
-   * @param {string} flag Unicode regional-indicator flag.
-   * @returns {string} SVG asset URL or an empty string.
-   */
-  function flagAssetUrl(flag) {
-    const codepoints = Array.from(String(flag || '').trim())
-      .map((character) => character.codePointAt(0).toString(16))
-      .join('-');
-    return codepoints
-      ? `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg`
-      : '';
-  }
-
-  /**
-   * Builds a locale's flag as a Twemoji image. Roll20 on Windows shows emoji
-   * flags as letter pairs, so the flag is drawn from an SVG instead.
-   *
-   * @param {object} locale Locale metadata.
-   * @returns {string} Trusted flag HTML, or an empty string when there is no flag.
-   */
-  function buildLocaleFlag(locale) {
-    const label = escapeHtml(locale?.flagLabel || locale?.name || '');
-    const url = flagAssetUrl(locale?.flag);
-    if (!url) {
-      return '';
-    }
-    return `<img src="${escapeHtml(url)}" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;" />`;
-  }
-
-  /**
-   * Builds a section label.
-   *
-   * @param {string} text Label text.
-   * @returns {string} HTML string.
-   */
-  function buildSectionLabel(text) {
-    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds a horizontal divider.
-   *
-   * @returns {string} HTML string.
-   */
-  function buildDivider() {
-    return `<hr style="${DIVIDER_STYLE}">`;
-  }
-
-  /**
-   * Builds a label/value row. Rows with a button use buildSettingRow instead.
-   *
-   * @param {string} label Label text (escaped).
-   * @param {string} valueHtml Value HTML (trusted).
-   * @returns {string} HTML string.
-   */
-  function buildRow(label, valueHtml) {
-    return [
-      '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
-      `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
-      '</tr></table>',
-    ].join('');
-  }
-
-  // Effect specs: parsing what the GM types (or what v1 kept in GM Notes), and
-  // turning a spec into something Roll20 can spawn.
-  //
-  // Jumpgate draws spawnFxWithDefinition() in white only, whatever colours the
-  // definition holds, but draws saved custom FX objects in their colours. So a
-  // custom definition is kept in a custom FX object PageFX owns, and spawned by
-  // its ID (checked in Jumpgate on 4 November 2026).
-
-  /**
-   * @typedef {{kind: 'builtin'|'saved'|'custom', value: *}} FxSpec
-   */
-
-  /**
-   * @typedef {{ok: true, fx: FxSpec} | {ok: false, error: string, vars?: object}} FxParse
-   */
-
-  /**
-   * Parses an effect: a built-in "type-colour", a saved custom FX name, or a
-   * custom FX definition in JSON.
-   *
-   * @param {*} raw Text typed by the GM or read from v1 GM Notes.
-   * @returns {FxParse} Parsed spec, or an error key for the messages.
-   */
-  function parseFxSpec(raw) {
-    const text = toText(raw);
-    if (text === '') {
-      return { ok: false, error: 'fx.empty' };
-    }
-    if (text.startsWith('{')) {
-      let value;
-      try {
-        value = JSON.parse(text);
-      } catch {
-        return { ok: false, error: 'fx.badJson' };
-      }
-      if (!isRecord(value)) {
-        return { ok: false, error: 'fx.badJson' };
-      }
-      return { ok: true, fx: { kind: 'custom', value: completeDefinition(value) } };
-    }
-    const builtin = parseBuiltin(text);
-    if (builtin) {
-      return builtin;
-    }
-    return { ok: true, fx: { kind: 'saved', value: text } };
-  }
-
-  /**
-   * Parses a built-in "type-colour" name, accepting v1's aliases and any case.
-   *
-   * @param {string} text Effect text.
-   * @returns {FxParse|null} Parsed built-in, an error for a known type with an
-   *   unknown colour, or null when the text is not a built-in name.
-   */
-  function parseBuiltin(text) {
-    const match = /^([a-z]+)-([a-z]+)$/i.exec(text);
-    if (!match) {
-      return null;
-    }
-    const lowered = match[1].toLowerCase();
-    const type = BUILTIN_TYPE_ALIASES[lowered] || lowered;
-    const colour = match[2].toLowerCase();
-    if (!BUILTIN_TYPES.includes(type)) {
-      return null;
-    }
-    if (!BUILTIN_COLOURS.includes(colour)) {
-      return {
-        ok: false,
-        error: 'fx.unknownColour',
-        vars: { colour, colours: BUILTIN_COLOURS.join(', ') },
-      };
-    }
-    return { ok: true, fx: { kind: 'builtin', value: `${type}-${colour}` } };
-  }
-
-  /**
-   * Copies colour keys between Roll20's two spellings, so a definition works
-   * whichever spelling the engine reads ("Colour" is documented, but the custom
-   * FX Roll20's own editor and other Mods save carry "Color" too).
-   *
-   * @param {object} def Custom FX definition.
-   * @returns {object} Definition with both spellings.
-   */
-  function normaliseDefinition(def) {
-    const out = { ...def };
-    // Legacy draws nothing for a negative angle other than -1 (beam); Jumpgate takes either.
-    // -90 (up) becomes 270, which both draw the same.
-    if (typeof out.angle === 'number' && out.angle < 0 && out.angle !== BEAM_ANGLE) {
-      out.angle = ((out.angle % 360) + 360) % 360;
-    }
-    for (const base of ['start', 'end']) {
-      for (const suffix of ['', 'Random']) {
-        const british = `${base}Colour${suffix}`;
-        const american = `${base}Color${suffix}`;
-        if (british in out && !(american in out)) {
-          out[american] = out[british];
-        } else if (american in out && !(british in out)) {
-          out[british] = out[american];
-        }
-      }
-    }
-    return out;
-  }
-
-  /**
-   * Fills in the values a custom FX definition leaves out, then gives its
-   * colours both spellings. A colour given in either spelling counts as given.
-   *
-   * @param {object} def Custom FX definition.
-   * @returns {object} Complete definition.
-   */
-  function completeDefinition(def) {
-    const out = { ...def };
-    for (const [key, value] of Object.entries(CUSTOM_FX_DEFAULTS)) {
-      const american = key.replace('Colour', 'Color');
-      if (!(key in out) && !(american in out)) {
-        out[key] = Array.isArray(value) ? [...value] : value;
-      }
-    }
-    return normaliseDefinition(out);
-  }
-
-  /**
-   * Returns true when a built-in effect is drawn between two points.
-   *
-   * @param {string} name Built-in "type-colour" name.
-   * @returns {boolean} True for beam-like effects.
-   */
-  function isBeamBuiltin(name) {
-    return BEAM_TYPES.includes(String(name).split('-')[0]);
-  }
-
-  /**
-   * Describes a spec in a few words for menus and status.
-   *
-   * @param {FxSpec} fx Spec.
-   * @returns {string} Short description.
-   */
-  function describeFx(fx) {
-    if (!fx) {
-      return '';
-    }
-    if (fx.kind === 'custom') {
-      return fx.shared ? truncate(fx.shared, 40) : 'JSON';
-    }
-    return truncate(fx.value, 40);
-  }
-
-  /**
-   * @typedef {object} ResolvedFx
-   * @property {string} id What to pass to spawnFx: a built-in name or a custom FX ID.
-   * @property {boolean} beam True when drawn between two points.
-   */
-
-  /**
-   * Finds a saved custom FX by name: exact first, then ignoring case.
-   *
-   * @param {string} name Custom FX name.
-   * @returns {object|undefined} Roll20 custfx.
-   */
-  function findSavedFx(name) {
-    const exact = findObjs({ _type: 'custfx', name });
-    if (exact.length > 0) {
-      return exact[0];
-    }
-    const lower = name.toLowerCase();
-    return findObjs({ _type: 'custfx' }).find((f) => toText(f.get('name')).toLowerCase() === lower);
-  }
-
-  /**
-   * Reads a custom FX object's definition, which the API returns as an object
-   * (or, in older games, as JSON text).
-   *
-   * @param {object} custfx Roll20 custfx.
-   * @returns {object} Definition, empty when unreadable.
-   */
-  function readDefinition(custfx) {
-    const def = custfx.get('definition');
-    if (isRecord(def)) {
-      return def;
-    }
-    try {
-      const parsed = JSON.parse(toText(def));
-      return isRecord(parsed) ? parsed : {};
-    } catch {
-      return {};
-    }
-  }
-
-  /**
-   * Makes or updates the custom FX object PageFX owns for a custom definition.
-   *
-   * @param {object} owned Map of owner key to custfx ID (kept in state).
-   * @param {string} key Owner key (effect ID and layer number).
-   * @param {string} label Name shown in Roll20's FX list, after the prefix.
-   * @param {object} definition Custom FX definition.
-   * @returns {object|null} Roll20 custfx, or null when it could not be made.
-   */
-  function ensureOwnedFx(owned, key, label, definition) {
-    const name = `${OWNED_FX_PREFIX}${truncate(label, 80)}`;
-    const json = JSON.stringify(definition);
-    let custfx = owned[key] ? getObj('custfx', owned[key]) : undefined;
-    if (custfx) {
-      if (JSON.stringify(readDefinition(custfx)) !== json) {
-        custfx.set('definition', definition);
-      }
-      if (custfx.get('name') !== name) {
-        custfx.set('name', name);
-      }
-      return custfx;
-    }
-    custfx = createObj('custfx', { name, definition });
-    if (!custfx) {
-      return null;
-    }
-    owned[key] = custfx.id;
-    return custfx;
-  }
-
-  /**
-   * Removes the custom FX objects PageFX owns for an effect.
-   *
-   * @param {object} owned Map of owner key to custfx ID (kept in state).
-   * @param {string} effectId Effect ID.
-   * @returns {void}
-   */
-  function removeOwnedFx(owned, effectId) {
-    for (const key of Object.keys(owned)) {
-      if (key.split('#')[0] === effectId) {
-        getObj('custfx', owned[key])?.remove();
-        delete owned[key];
-      }
-    }
-  }
-
-  /**
-   * Turns a spec into something to spawn.
-   *
-   * @param {FxSpec} fx Spec.
-   * @param {{owned: object, key: string, label: string}} owner Where a custom definition is kept.
-   * @returns {{ok: true, fx: ResolvedFx} | {ok: false, error: string, vars?: object}} Result.
-   */
-  function resolveFx(fx, owner) {
-    if (fx.kind === 'builtin') {
-      return { ok: true, fx: { id: fx.value, beam: isBeamBuiltin(fx.value) } };
-    }
-    if (fx.kind === 'saved') {
-      const saved = findSavedFx(fx.value);
-      if (!saved) {
-        return { ok: false, error: 'fx.savedMissing', vars: { name: fx.value } };
-      }
-      return { ok: true, fx: { id: saved.id, beam: readDefinition(saved).angle === BEAM_ANGLE } };
-    }
-    if (fx.kind === 'custom') {
-      // Completed again here so definitions saved before a default was added still draw.
-      const def = completeDefinition(fx.value);
-      // Preset layers share one custom FX per definition, however many effects use them.
-      const custfx = fx.shared
-        ? ensureOwnedFx(owner.owned, sharedKey(def), fx.shared, def)
-        : ensureOwnedFx(owner.owned, owner.key, owner.label, def);
-      if (!custfx) {
-        return { ok: false, error: 'fx.cannotCreate' };
-      }
-      return { ok: true, fx: { id: custfx.id, beam: fx.value.angle === BEAM_ANGLE } };
-    }
-    return { ok: false, error: 'fx.empty' };
-  }
-
-  /**
-   * Spawns one effect on a page. The page must always be given: without it
-   * Roll20 draws the effect on the player ribbon page, which is why v1 never
-   * showed anything to a split party.
-   *
-   * @param {ResolvedFx} fx Resolved effect.
-   * @param {{x: number, y: number}} start Where it appears (or starts).
-   * @param {{x: number, y: number}|null} end Where a beam-like effect ends.
-   * @param {string} pageId Page ID.
-   * @returns {void}
-   */
-  function spawn(fx, start, end, pageId) {
-    if (fx.beam && end) {
-      spawnFxBetweenPoints(start, end, fx.id, pageId);
-    } else {
-      spawnFx(start.x, start.y, fx.id, pageId);
-    }
-  }
-
-  /**
-   * Removes custom FX objects PageFX owns for an effect's layers that no longer
-   * need one: layers that were deleted, or that now use a built-in or saved FX.
-   *
-   * @param {object} owned Map of owner key to custfx ID (kept in state).
-   * @param {{id: string, layers: Array<{fx: FxSpec|null}>}} effect Effect.
-   * @returns {void}
-   */
-  function pruneOwnedFx(owned, effect) {
-    for (const key of Object.keys(owned)) {
-      const [effectId, index] = key.split('#');
-      if (effectId !== effect.id) {
-        continue;
-      }
-      if (effect.layers[Number(index)]?.fx?.kind !== 'custom') {
-        getObj('custfx', owned[key])?.remove();
-        delete owned[key];
-      }
-    }
-  }
-
-  /**
-   * Returns true when a spec is drawn between two points, so it has a direction.
-   *
-   * @param {FxSpec|null} fx Spec.
-   * @returns {boolean} True for beam-like effects.
-   */
-  function isBeamSpec(fx) {
-    if (!fx) {
-      return false;
-    }
-    if (fx.kind === 'builtin') {
-      return isBeamBuiltin(fx.value);
-    }
-    if (fx.kind === 'custom') {
-      return fx.value.angle === BEAM_ANGLE;
-    }
-    const saved = findSavedFx(fx.value);
-    return !!saved && readDefinition(saved).angle === BEAM_ANGLE;
-  }
-
-  /**
-   * Returns the names of the game's own saved custom FX, without the ones
-   * PageFX made for itself, sorted.
-   *
-   * @returns {string[]} Names.
-   */
-  function listSavedFxNames() {
-    return findObjs({ _type: 'custfx' })
-      .map((f) => toText(f.get('name')))
-      .filter((name) => name !== '' && !name.startsWith(OWNED_FX_PREFIX))
-      .sort((a, b) => a.localeCompare(b));
-  }
-
-  /**
-   * Hashes text into a short key (djb2, base 36).
-   *
-   * @param {string} text Text.
-   * @returns {string} Hash.
-   */
-  function hashText(text) {
-    let h = 5381;
-    for (let i = 0; i < text.length; i++) {
-      h = (Math.imul(h, 33) ^ text.codePointAt(i)) >>> 0;
-    }
-    return h.toString(36);
-  }
-
-  /**
-   * Returns the owner key of the custom FX shared by every layer with this
-   * definition.
-   *
-   * @param {object} def Complete custom FX definition.
-   * @returns {string} Owner key.
-   */
-  function sharedKey(def) {
-    return `shared:${hashText(JSON.stringify(def))}`;
-  }
-
-  /**
-   * Removes shared custom FX objects that no effect layer uses any more.
-   *
-   * @param {object} owned Map of owner key to custfx ID (kept in state).
-   * @param {object[]} effects Every effect.
-   * @returns {void}
-   */
-  function pruneSharedFx(owned, effects) {
-    const used = new Set();
-    for (const effect of effects) {
-      for (const layer of effect.layers) {
-        if (layer.fx?.kind === 'custom' && layer.fx.shared) {
-          used.add(sharedKey(completeDefinition(layer.fx.value)));
-        }
-      }
-    }
-    for (const key of Object.keys(owned)) {
-      if (key.startsWith('shared:') && !used.has(key)) {
-        getObj('custfx', owned[key])?.remove();
-        delete owned[key];
-      }
-    }
-  }
-
-  // Area maths. Everything here is pure: it takes plain numbers and records, so
-  // it can be tested in Node without the Roll20 sandbox.
-
-  /**
-   * @typedef {object} PageMetrics
-   * @property {number} cellPx Pixels in one grid cell.
-   * @property {number} pxPerUnit Pixels in one measurement unit (feet, metres...).
-   * @property {number} widthPx Page width in pixels.
-   * @property {number} heightPx Page height in pixels.
-   */
-
-  /**
-   * @typedef {object} Area
-   * @property {number} x Centre x in pixels.
-   * @property {number} y Centre y in pixels.
-   * @property {number} r Radius (circle) or half-side (square) in pixels.
-   * @property {boolean} square True for a square area.
-   */
-
-  /**
-   * Works out a page's sizes. A grid cell is 70 px times the snapping increment
-   * and measures `scale_number` units; page width and height are in 70 px units.
-   * Verified in Jumpgate on 4 November 2026.
-   *
-   * @param {{width:*, height:*, snapping_increment:*, scale_number:*}} page Page values.
-   * @returns {PageMetrics} Page metrics.
-   */
-  function pageMetrics(page) {
-    const snap = toNumber(page.snapping_increment);
-    const cellPx = PIXELS_PER_UNIT * (snap && snap > 0 ? snap : 1);
-    const scale = toNumber(page.scale_number);
-    return {
-      cellPx,
-      pxPerUnit: cellPx / (scale && scale > 0 ? scale : 1),
-      widthPx: (toNumber(page.width) || 0) * PIXELS_PER_UNIT,
-      heightPx: (toNumber(page.height) || 0) * PIXELS_PER_UNIT,
-    };
-  }
-
-  /**
-   * Works out a token's Aura 1 area. Roll20 measures auras from the token's edge,
-   * so half the token's larger side is added to the radius. A token with no aura
-   * covers just itself.
-   *
-   * @param {{left:*, top:*, width:*, height:*, aura1_radius:*, aura1_square:*}} token Token values.
-   * @param {PageMetrics} metrics Page metrics.
-   * @returns {Area} Area.
-   */
-  function tokenArea(token, metrics) {
-    const radius = Math.max(0, toNumber(token.aura1_radius) || 0);
-    const size = Math.max(toNumber(token.width) || 0, toNumber(token.height) || 0);
-    return {
-      x: toNumber(token.left) || 0,
-      y: toNumber(token.top) || 0,
-      r: radius * metrics.pxPerUnit + size / 2,
-      square: token.aura1_square === true || token.aura1_square === 'true',
-    };
-  }
-
-  /**
-   * Picks a uniformly distributed point in an area.
-   *
-   * v1 used `1 - u²` for the distance, which still bunched effects towards the
-   * centre; `√u` spreads them evenly over the circle.
-   *
-   * @param {Area} area Area.
-   * @param {() => number} [random=Math.random] Random source in [0, 1).
-   * @returns {{x: number, y: number}} Point.
-   */
-  function randomPointIn(area, random = Math.random) {
-    if (area.square) {
-      return {
-        x: area.x + (random() * 2 - 1) * area.r,
-        y: area.y + (random() * 2 - 1) * area.r,
-      };
-    }
-    const angle = random() * 2 * Math.PI;
-    const dist = Math.sqrt(random()) * area.r;
-    return { x: area.x + dist * Math.cos(angle), y: area.y + dist * Math.sin(angle) };
-  }
-
-  /**
-   * Returns true when a point lies in an area (edges included).
-   *
-   * @param {{x: number, y: number}} pt Point.
-   * @param {Area} area Area.
-   * @returns {boolean} True when inside.
-   */
-  function isInArea(pt, area) {
-    const dx = pt.x - area.x;
-    const dy = pt.y - area.y;
-    if (area.square) {
-      return Math.abs(dx) <= area.r && Math.abs(dy) <= area.r;
-    }
-    return dx * dx + dy * dy <= area.r * area.r;
-  }
-
-  /**
-   * Keeps a point on the page.
-   *
-   * @param {{x: number, y: number}} pt Point.
-   * @param {PageMetrics} metrics Page metrics.
-   * @returns {{x: number, y: number}} Point inside the page.
-   */
-  function clampToPage(pt, metrics) {
-    return {
-      x: Math.min(Math.max(pt.x, 0), metrics.widthPx),
-      y: Math.min(Math.max(pt.y, 0), metrics.heightPx),
-    };
-  }
-
-  /**
-   * Works out where a beam-like effect ends. A fixed direction is in grid cells
-   * (v1's Bar 2 value and max); "random" picks any direction up to one cell long.
-   *
-   * @param {{x: number, y: number}} start Start point.
-   * @param {null|'random'|{dx: number, dy: number}} direction Direction.
-   * @param {PageMetrics} metrics Page metrics.
-   * @param {() => number} [random=Math.random] Random source.
-   * @returns {{x: number, y: number}} End point.
-   */
-  function beamEnd(start, direction, metrics, random = Math.random) {
-    if (direction === 'random') {
-      const angle = random() * 2 * Math.PI;
-      const length = (0.25 + random() * 0.75) * metrics.cellPx;
-      return { x: start.x + length * Math.cos(angle), y: start.y + length * Math.sin(angle) };
-    }
-    const dx = direction?.dx || 0;
-    const dy = direction?.dy || 0;
-    return { x: start.x + dx * metrics.cellPx, y: start.y + dy * metrics.cellPx };
-  }
-
-  /**
-   * Picks a delay between two spawns.
-   *
-   * @param {[number, number]} interval Shortest and longest interval in ms.
-   * @param {number} intensity Rate multiplier (2 = twice as often).
-   * @param {number} minDelay Shortest delay allowed.
-   * @param {() => number} [random=Math.random] Random source.
-   * @returns {number} Delay in ms.
-   */
-  function nextDelay(interval, intensity, minDelay, random = Math.random) {
-    const [low, high] = interval;
-    const base = low + random() * (Math.max(low, high) - low);
-    return Math.max(minDelay, base / (intensity > 0 ? intensity : 1));
-  }
-
-  // Which pages are "live": the ones effects run on.
-
-  /**
-   * Works out the live pages from the campaign's page settings.
-   *
-   * Players see the ribbon page unless the GM has moved them to their own page
-   * (a split party), which Roll20 records in playerspecificpages. v1 only ever
-   * ran effects on the ribbon page.
-   *
-   * @param {object} input Page settings.
-   * @param {string} input.ribbon Campaign playerpageid.
-   * @param {*} input.split Campaign playerspecificpages: false or {playerId: pageId}.
-   * @param {string[]} [input.gmPages=[]] Pages GMs are viewing, when previews are on.
-   * @returns {Set<string>} Live page IDs.
-   */
-  function computeLivePages({ ribbon, split, gmPages = [] }) {
-    const live = new Set();
-    if (toText(ribbon)) {
-      live.add(toText(ribbon));
-    }
-    if (isRecord(split)) {
-      for (const pageId of Object.values(split)) {
-        if (toText(pageId)) {
-          live.add(toText(pageId));
-        }
-      }
-    }
-    for (const pageId of gmPages) {
-      if (toText(pageId)) {
-        live.add(toText(pageId));
-      }
-    }
-    return live;
-  }
-
-  /**
-   * Reads playerspecificpages, which Roll20 may hand back as an object or as JSON text.
-   *
-   * @param {*} raw Campaign value.
-   * @returns {object|false} Map of player ID to page ID, or false.
-   */
-  function readSplitPages(raw) {
-    if (isRecord(raw)) {
-      return raw;
-    }
-    if (typeof raw === 'string' && raw.trim().startsWith('{')) {
-      try {
-        const parsed = JSON.parse(raw);
-        return isRecord(parsed) ? parsed : false;
-      } catch {
-        return false;
-      }
-    }
-    return false;
-  }
-
-  /**
-   * Returns the live pages in the running game.
-   *
-   * @param {boolean} gmPagePreview Include pages that online GMs are viewing.
-   * @returns {Set<string>} Live page IDs.
-   */
-  function getLivePages(gmPagePreview) {
-    const campaign = Campaign();
-    const gmPages = gmPagePreview
-      ? findObjs({ _type: 'player' })
-          .filter((p) => p.get('_online') !== false && playerIsGM(p.id))
-          .map((p) => p.get('_lastpage'))
-      : [];
-    return computeLivePages({
-      ribbon: campaign.get('playerpageid'),
-      split: readSplitPages(campaign.get('playerspecificpages')),
-      gmPages,
-    });
-  }
 
   const TRANSLATION$m = {
     titles: {
@@ -14610,15 +13292,120 @@ const PageFXMod = (() => {
   }
 
   /**
+   * Says whether a locale is written from right to left.
+   *
+   * @param {string} locale Locale code.
+   * @returns {boolean} True for a right-to-left locale.
+   */
+  function isRtl(locale) {
+    const lang = getLocale(locale);
+    return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+  }
+
+  /**
    * Returns the text direction CSS for a locale.
    *
    * @param {string} locale Locale code.
    * @returns {string} CSS declarations, empty for left-to-right locales.
    */
   function getDirectionStyle(locale) {
-    const lang = getLocale(locale);
-    const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-    return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+    return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+  }
+
+  // Keeps left-to-right text in order inside right-to-left text.
+  const LTR_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+  // What ends a left-to-right run: Hebrew, or a quotation mark (as escapeHtml
+  // writes it). The group makes split() keep them.
+  const RTL_TEXT = /(\p{Script=Hebrew}+|&quot;)/u;
+  const HEBREW = /\p{Script=Hebrew}/u;
+
+  // Spaces and punctuation before and after a run, which belong to the sentence.
+  const BEFORE_RUN = new Set(' \n\t.,:;•·✦)');
+  const AFTER_RUN = new Set(' \n\t.,:;•·✦(');
+
+  /**
+   * Says whether every bracket in a piece of text is both opened and closed.
+   *
+   * @param {string} text Text.
+   * @returns {boolean} True when they pair up.
+   */
+  function isBalanced(text) {
+    return text.split('(').length === text.split(')').length;
+  }
+
+  /**
+   * Says whether a run comes out in the wrong order inside right-to-left text.
+   * Words and plain numbers do not; commands, ranges, "-1" and "15 ft" do.
+   *
+   * @param {string} run Text with no Hebrew in it.
+   * @returns {boolean} True when the run needs its own direction.
+   */
+  function needsLtr(run) {
+    if (!/[\p{L}\p{N}]/u.test(run) || /^[\d.,]+$/.test(run) || !isBalanced(run)) {
+      return false;
+    }
+    return !/^\p{L}/u.test(run) || !/[\p{L}\p{N}]$/u.test(run);
+  }
+
+  /**
+   * Gives a run of text its own left-to-right direction if it needs one.
+   *
+   * @param {string} text Text between two pieces of Hebrew.
+   * @param {string} before The piece before it.
+   * @returns {string} HTML.
+   */
+  function keepRunLtr(text, before) {
+    // A Hebrew prefix is joined to a command by a hyphen, which is not the command's
+    let start = text.startsWith('-') && HEBREW.test(before) ? 1 : 0;
+    let end = text.length;
+    const balanced = isBalanced(text);
+    const isEntity = () => /&#?\w+;$/.test(text.slice(0, end));
+    while (start < end && (BEFORE_RUN.has(text[start]) || (!balanced && text[start] === '('))) {
+      start++;
+    }
+    while (
+      end > start &&
+      (AFTER_RUN.has(text[end - 1]) || (!balanced && text[end - 1] === ')')) &&
+      !isEntity()
+    ) {
+      end--;
+    }
+    const run = text.slice(start, end);
+    return needsLtr(run)
+      ? `${text.slice(0, start)}<span style="${LTR_STYLE}">${run}</span>${text.slice(end)}`
+      : text;
+  }
+
+  /**
+   * Keeps the commands, numbers and English in a message or handout left to
+   * right, so a right-to-left language does not move a command's "!" to its far
+   * end. Other languages get the HTML back unchanged.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML.
+   */
+  function keepCodeLtr(html, locale) {
+    if (!isRtl(locale)) {
+      return html;
+    }
+    // Only text is searched: a tag holds the commands of links
+    const [start, ...rest] = html.split('<');
+    const runs = (text) =>
+      text
+        .split(RTL_TEXT)
+        .map((run, i, all) => (i % 2 ? run : keepRunLtr(run, all[i - 1] || '')))
+        .join('');
+    const parts = rest.map((part) => {
+      const end = part.indexOf('>');
+      const tag = part.slice(0, end);
+      const opened = tag === 'code' ? `code style="${LTR_STYLE}"` : tag;
+      const text = part.slice(end + 1);
+      // Code already runs left to right
+      return `<${opened}>${opened.includes('direction:ltr') ? text : runs(text)}`;
+    });
+    return runs(start) + parts.join('');
   }
 
   /**
@@ -14645,6 +13432,578 @@ const PageFXMod = (() => {
     }
 
     return value.replaceAll(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
+  }
+
+  /**
+   * Returns true when a value is a plain non-null, non-array object.
+   *
+   * @param {*} value Value to test.
+   * @returns {boolean} True when the value is a record.
+   */
+  function isRecord(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  /**
+   * Converts a value to trimmed text, treating null and undefined as empty.
+   *
+   * @param {*} value Value to convert.
+   * @returns {string} Trimmed string.
+   */
+  function toText(value) {
+    return value === null || value === undefined ? '' : String(value).trim();
+  }
+
+  /**
+   * Escapes HTML special characters.
+   *
+   * @param {*} text Text to escape.
+   * @returns {string} Escaped text.
+   */
+  function escapeHtml(text) {
+    return String(text)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
+  }
+
+  /**
+   * Parses a number. Roll20 stores bar values, aura radii and some page sizes as
+   * text (hex pages report widths such as "27.93"), so everything goes through here.
+   *
+   * @param {*} raw Raw value.
+   * @returns {number|null} Finite number, or null when the value is empty or not a number.
+   */
+  function toNumber(raw) {
+    if (typeof raw === 'number') {
+      return Number.isFinite(raw) ? raw : null;
+    }
+    const text = toText(raw);
+    if (text === '' || !/^[\d.eE+-]+$/.test(text) || !Number.isFinite(Number(text))) {
+      return null;
+    }
+    return Number(text);
+  }
+
+  /**
+   * Parses a yes/no style value.
+   *
+   * @param {*} raw Raw input.
+   * @returns {boolean|null} Parsed boolean, or null when not recognised.
+   */
+  function parseBoolean(raw) {
+    if (typeof raw === 'boolean') {
+      return raw;
+    }
+    const text = toText(raw).toLowerCase();
+    if (['on', 'true', 'yes', '1'].includes(text)) {
+      return true;
+    }
+    if (['off', 'false', 'no', '0'].includes(text)) {
+      return false;
+    }
+    return null;
+  }
+
+  /**
+   * Clamps a number to a range.
+   *
+   * @param {number} value Value.
+   * @param {number} min Lower bound.
+   * @param {number} max Upper bound.
+   * @returns {number} Clamped value.
+   */
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  /**
+   * Takes the HTML tags out of text, in one pass: a line break becomes a space,
+   * any other tag goes. An unclosed "<" is kept as text.
+   *
+   * @param {string} text Text with HTML tags.
+   * @returns {string} Text without them.
+   */
+  function stripTags(text) {
+    let out = '';
+    let from = 0;
+    for (;;) {
+      const open = text.indexOf('<', from);
+      const close = open === -1 ? -1 : text.indexOf('>', open + 1);
+      if (close === -1) {
+        return out + text.slice(from);
+      }
+      const inside = text.slice(open + 1, close);
+      out += text.slice(from, open);
+      if (inside === '') {
+        out += '<>';
+      } else if (/^br\s*\/?$/i.test(inside)) {
+        out += ' ';
+      }
+      from = close + 1;
+    }
+  }
+
+  /**
+   * Turns a token's GM Notes into plain text. Roll20 stores GM Notes URI-encoded
+   * and wrapped in HTML; v1 read effect names and JSON from there.
+   *
+   * @param {*} raw GM Notes value.
+   * @returns {string} Plain text.
+   */
+  function decodeNotes(raw) {
+    let text = toText(raw);
+    try {
+      text = decodeURIComponent(text);
+    } catch {
+      // Keep the text as it is when it is not URI-encoded.
+    }
+    return stripTags(text)
+      .replaceAll('&nbsp;', ' ')
+      .replaceAll('&quot;', '"')
+      .replaceAll('&#34;', '"')
+      .replaceAll('&#39;', "'")
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .replaceAll('&amp;', '&')
+      .trim();
+  }
+
+  /**
+   * Returns a token's status markers as a list of names (without badges).
+   *
+   * @param {object} token Roll20 graphic.
+   * @returns {string[]} Marker names.
+   */
+  function getMarkers(token) {
+    return toText(token.get('statusmarkers'))
+      .split(',')
+      .map((m) => m.split('@')[0].trim())
+      .filter(Boolean);
+  }
+
+  /**
+   * Returns true when a token carries a status marker.
+   *
+   * @param {object} token Roll20 graphic.
+   * @param {string} marker Marker name.
+   * @returns {boolean} True when present.
+   */
+  function hasMarker(token, marker) {
+    return getMarkers(token).includes(marker) || token.get(`status_${marker}`) === true;
+  }
+
+  /**
+   * Shortens text to a maximum length.
+   *
+   * @param {*} text Text.
+   * @param {number} max Maximum length.
+   * @returns {string} Text, cut with an ellipsis when too long.
+   */
+  function truncate(text, max) {
+    const s = toText(text);
+    return s.length > max ? `${s.slice(0, max - 1)}…` : s;
+  }
+
+  /**
+   * Returns the current time in milliseconds.
+   *
+   * @returns {number} Milliseconds since the epoch.
+   */
+  function now() {
+    return Date.now();
+  }
+
+  // Effect specs: parsing what the GM types (or what v1 kept in GM Notes), and
+  // turning a spec into something Roll20 can spawn.
+  //
+  // Jumpgate draws spawnFxWithDefinition() in white only, whatever colours the
+  // definition holds, but draws saved custom FX objects in their colours. So a
+  // custom definition is kept in a custom FX object PageFX owns, and spawned by
+  // its ID (checked in Jumpgate on 4 November 2026).
+
+  /**
+   * @typedef {{kind: 'builtin'|'saved'|'custom', value: *}} FxSpec
+   */
+
+  /**
+   * @typedef {{ok: true, fx: FxSpec} | {ok: false, error: string, vars?: object}} FxParse
+   */
+
+  /**
+   * Parses an effect: a built-in "type-colour", a saved custom FX name, or a
+   * custom FX definition in JSON.
+   *
+   * @param {*} raw Text typed by the GM or read from v1 GM Notes.
+   * @returns {FxParse} Parsed spec, or an error key for the messages.
+   */
+  function parseFxSpec(raw) {
+    const text = toText(raw);
+    if (text === '') {
+      return { ok: false, error: 'fx.empty' };
+    }
+    if (text.startsWith('{')) {
+      let value;
+      try {
+        value = JSON.parse(text);
+      } catch {
+        return { ok: false, error: 'fx.badJson' };
+      }
+      if (!isRecord(value)) {
+        return { ok: false, error: 'fx.badJson' };
+      }
+      return { ok: true, fx: { kind: 'custom', value: completeDefinition(value) } };
+    }
+    const builtin = parseBuiltin(text);
+    if (builtin) {
+      return builtin;
+    }
+    return { ok: true, fx: { kind: 'saved', value: text } };
+  }
+
+  /**
+   * Parses a built-in "type-colour" name, accepting v1's aliases and any case.
+   *
+   * @param {string} text Effect text.
+   * @returns {FxParse|null} Parsed built-in, an error for a known type with an
+   *   unknown colour, or null when the text is not a built-in name.
+   */
+  function parseBuiltin(text) {
+    const match = /^([a-z]+)-([a-z]+)$/i.exec(text);
+    if (!match) {
+      return null;
+    }
+    const lowered = match[1].toLowerCase();
+    const type = BUILTIN_TYPE_ALIASES[lowered] || lowered;
+    const colour = match[2].toLowerCase();
+    if (!BUILTIN_TYPES.includes(type)) {
+      return null;
+    }
+    if (!BUILTIN_COLOURS.includes(colour)) {
+      return {
+        ok: false,
+        error: 'fx.unknownColour',
+        vars: { colour, colours: BUILTIN_COLOURS.join(', ') },
+      };
+    }
+    return { ok: true, fx: { kind: 'builtin', value: `${type}-${colour}` } };
+  }
+
+  /**
+   * Copies colour keys between Roll20's two spellings, so a definition works
+   * whichever spelling the engine reads ("Colour" is documented, but the custom
+   * FX Roll20's own editor and other Mods save carry "Color" too).
+   *
+   * @param {object} def Custom FX definition.
+   * @returns {object} Definition with both spellings.
+   */
+  function normaliseDefinition(def) {
+    const out = { ...def };
+    // Legacy draws nothing for a negative angle other than -1 (beam); Jumpgate takes either.
+    // -90 (up) becomes 270, which both draw the same.
+    if (typeof out.angle === 'number' && out.angle < 0 && out.angle !== BEAM_ANGLE) {
+      out.angle = ((out.angle % 360) + 360) % 360;
+    }
+    for (const base of ['start', 'end']) {
+      for (const suffix of ['', 'Random']) {
+        const british = `${base}Colour${suffix}`;
+        const american = `${base}Color${suffix}`;
+        if (british in out && !(american in out)) {
+          out[american] = out[british];
+        } else if (american in out && !(british in out)) {
+          out[british] = out[american];
+        }
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Fills in the values a custom FX definition leaves out, then gives its
+   * colours both spellings. A colour given in either spelling counts as given.
+   *
+   * @param {object} def Custom FX definition.
+   * @returns {object} Complete definition.
+   */
+  function completeDefinition(def) {
+    const out = { ...def };
+    for (const [key, value] of Object.entries(CUSTOM_FX_DEFAULTS)) {
+      const american = key.replace('Colour', 'Color');
+      if (!(key in out) && !(american in out)) {
+        out[key] = Array.isArray(value) ? [...value] : value;
+      }
+    }
+    return normaliseDefinition(out);
+  }
+
+  /**
+   * Returns true when a built-in effect is drawn between two points.
+   *
+   * @param {string} name Built-in "type-colour" name.
+   * @returns {boolean} True for beam-like effects.
+   */
+  function isBeamBuiltin(name) {
+    return BEAM_TYPES.includes(String(name).split('-')[0]);
+  }
+
+  /**
+   * Describes a spec in a few words for menus and status.
+   *
+   * @param {FxSpec} fx Spec.
+   * @returns {string} Short description.
+   */
+  function describeFx(fx) {
+    if (!fx) {
+      return '';
+    }
+    if (fx.kind === 'custom') {
+      return fx.shared ? truncate(fx.shared, 40) : 'JSON';
+    }
+    return truncate(fx.value, 40);
+  }
+
+  /**
+   * @typedef {object} ResolvedFx
+   * @property {string} id What to pass to spawnFx: a built-in name or a custom FX ID.
+   * @property {boolean} beam True when drawn between two points.
+   */
+
+  /**
+   * Finds a saved custom FX by name: exact first, then ignoring case.
+   *
+   * @param {string} name Custom FX name.
+   * @returns {object|undefined} Roll20 custfx.
+   */
+  function findSavedFx(name) {
+    const exact = findObjs({ _type: 'custfx', name });
+    if (exact.length > 0) {
+      return exact[0];
+    }
+    const lower = name.toLowerCase();
+    return findObjs({ _type: 'custfx' }).find((f) => toText(f.get('name')).toLowerCase() === lower);
+  }
+
+  /**
+   * Reads a custom FX object's definition, which the API returns as an object
+   * (or, in older games, as JSON text).
+   *
+   * @param {object} custfx Roll20 custfx.
+   * @returns {object} Definition, empty when unreadable.
+   */
+  function readDefinition(custfx) {
+    const def = custfx.get('definition');
+    if (isRecord(def)) {
+      return def;
+    }
+    try {
+      const parsed = JSON.parse(toText(def));
+      return isRecord(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  /**
+   * Makes or updates the custom FX object PageFX owns for a custom definition.
+   *
+   * @param {object} owned Map of owner key to custfx ID (kept in state).
+   * @param {string} key Owner key (effect ID and layer number).
+   * @param {string} label Name shown in Roll20's FX list, after the prefix.
+   * @param {object} definition Custom FX definition.
+   * @returns {object|null} Roll20 custfx, or null when it could not be made.
+   */
+  function ensureOwnedFx(owned, key, label, definition) {
+    const name = `${OWNED_FX_PREFIX}${truncate(label, 80)}`;
+    const json = JSON.stringify(definition);
+    let custfx = owned[key] ? getObj('custfx', owned[key]) : undefined;
+    if (custfx) {
+      if (JSON.stringify(readDefinition(custfx)) !== json) {
+        custfx.set('definition', definition);
+      }
+      if (custfx.get('name') !== name) {
+        custfx.set('name', name);
+      }
+      return custfx;
+    }
+    custfx = createObj('custfx', { name, definition });
+    if (!custfx) {
+      return null;
+    }
+    owned[key] = custfx.id;
+    return custfx;
+  }
+
+  /**
+   * Removes the custom FX objects PageFX owns for an effect.
+   *
+   * @param {object} owned Map of owner key to custfx ID (kept in state).
+   * @param {string} effectId Effect ID.
+   * @returns {void}
+   */
+  function removeOwnedFx(owned, effectId) {
+    for (const key of Object.keys(owned)) {
+      if (key.split('#')[0] === effectId) {
+        getObj('custfx', owned[key])?.remove();
+        delete owned[key];
+      }
+    }
+  }
+
+  /**
+   * Turns a spec into something to spawn.
+   *
+   * @param {FxSpec} fx Spec.
+   * @param {{owned: object, key: string, label: string}} owner Where a custom definition is kept.
+   * @returns {{ok: true, fx: ResolvedFx} | {ok: false, error: string, vars?: object}} Result.
+   */
+  function resolveFx(fx, owner) {
+    if (fx.kind === 'builtin') {
+      return { ok: true, fx: { id: fx.value, beam: isBeamBuiltin(fx.value) } };
+    }
+    if (fx.kind === 'saved') {
+      const saved = findSavedFx(fx.value);
+      if (!saved) {
+        return { ok: false, error: 'fx.savedMissing', vars: { name: fx.value } };
+      }
+      return { ok: true, fx: { id: saved.id, beam: readDefinition(saved).angle === BEAM_ANGLE } };
+    }
+    if (fx.kind === 'custom') {
+      // Completed again here so definitions saved before a default was added still draw.
+      const def = completeDefinition(fx.value);
+      // Preset layers share one custom FX per definition, however many effects use them.
+      const custfx = fx.shared
+        ? ensureOwnedFx(owner.owned, sharedKey(def), fx.shared, def)
+        : ensureOwnedFx(owner.owned, owner.key, owner.label, def);
+      if (!custfx) {
+        return { ok: false, error: 'fx.cannotCreate' };
+      }
+      return { ok: true, fx: { id: custfx.id, beam: fx.value.angle === BEAM_ANGLE } };
+    }
+    return { ok: false, error: 'fx.empty' };
+  }
+
+  /**
+   * Spawns one effect on a page. The page must always be given: without it
+   * Roll20 draws the effect on the player ribbon page, which is why v1 never
+   * showed anything to a split party.
+   *
+   * @param {ResolvedFx} fx Resolved effect.
+   * @param {{x: number, y: number}} start Where it appears (or starts).
+   * @param {{x: number, y: number}|null} end Where a beam-like effect ends.
+   * @param {string} pageId Page ID.
+   * @returns {void}
+   */
+  function spawn(fx, start, end, pageId) {
+    if (fx.beam && end) {
+      spawnFxBetweenPoints(start, end, fx.id, pageId);
+    } else {
+      spawnFx(start.x, start.y, fx.id, pageId);
+    }
+  }
+
+  /**
+   * Removes custom FX objects PageFX owns for an effect's layers that no longer
+   * need one: layers that were deleted, or that now use a built-in or saved FX.
+   *
+   * @param {object} owned Map of owner key to custfx ID (kept in state).
+   * @param {{id: string, layers: Array<{fx: FxSpec|null}>}} effect Effect.
+   * @returns {void}
+   */
+  function pruneOwnedFx(owned, effect) {
+    for (const key of Object.keys(owned)) {
+      const [effectId, index] = key.split('#');
+      if (effectId !== effect.id) {
+        continue;
+      }
+      if (effect.layers[Number(index)]?.fx?.kind !== 'custom') {
+        getObj('custfx', owned[key])?.remove();
+        delete owned[key];
+      }
+    }
+  }
+
+  /**
+   * Returns true when a spec is drawn between two points, so it has a direction.
+   *
+   * @param {FxSpec|null} fx Spec.
+   * @returns {boolean} True for beam-like effects.
+   */
+  function isBeamSpec(fx) {
+    if (!fx) {
+      return false;
+    }
+    if (fx.kind === 'builtin') {
+      return isBeamBuiltin(fx.value);
+    }
+    if (fx.kind === 'custom') {
+      return fx.value.angle === BEAM_ANGLE;
+    }
+    const saved = findSavedFx(fx.value);
+    return !!saved && readDefinition(saved).angle === BEAM_ANGLE;
+  }
+
+  /**
+   * Returns the names of the game's own saved custom FX, without the ones
+   * PageFX made for itself, sorted.
+   *
+   * @returns {string[]} Names.
+   */
+  function listSavedFxNames() {
+    return findObjs({ _type: 'custfx' })
+      .map((f) => toText(f.get('name')))
+      .filter((name) => name !== '' && !name.startsWith(OWNED_FX_PREFIX))
+      .sort((a, b) => a.localeCompare(b));
+  }
+
+  /**
+   * Hashes text into a short key (djb2, base 36).
+   *
+   * @param {string} text Text.
+   * @returns {string} Hash.
+   */
+  function hashText(text) {
+    let h = 5381;
+    for (let i = 0; i < text.length; i++) {
+      h = (Math.imul(h, 33) ^ text.codePointAt(i)) >>> 0;
+    }
+    return h.toString(36);
+  }
+
+  /**
+   * Returns the owner key of the custom FX shared by every layer with this
+   * definition.
+   *
+   * @param {object} def Complete custom FX definition.
+   * @returns {string} Owner key.
+   */
+  function sharedKey(def) {
+    return `shared:${hashText(JSON.stringify(def))}`;
+  }
+
+  /**
+   * Removes shared custom FX objects that no effect layer uses any more.
+   *
+   * @param {object} owned Map of owner key to custfx ID (kept in state).
+   * @param {object[]} effects Every effect.
+   * @returns {void}
+   */
+  function pruneSharedFx(owned, effects) {
+    const used = new Set();
+    for (const effect of effects) {
+      for (const layer of effect.layers) {
+        if (layer.fx?.kind === 'custom' && layer.fx.shared) {
+          used.add(sharedKey(completeDefinition(layer.fx.value)));
+        }
+      }
+    }
+    for (const key of Object.keys(owned)) {
+      if (key.startsWith('shared:') && !used.has(key)) {
+        getObj('custfx', owned[key])?.remove();
+        delete owned[key];
+      }
+    }
   }
 
   // Persistent state: state.PageFX. v1 kept no state at all; everything lived on
@@ -15127,6 +14486,780 @@ const PageFXMod = (() => {
    */
   function getNullAreas() {
     return getState().nullAreas;
+  }
+
+  const CHAT_CARD_STYLE = [
+    'width:100%',
+    'border-radius:4px',
+    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
+    'text-align:left',
+    'margin:2px auto',
+    `border:1px solid ${COLOR_BORDER}`,
+    `color:${COLOR_TEXT}`,
+    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
+    `background-color:${COLOR_CARD_BG_BOTTOM}`,
+    'overflow:hidden',
+  ].join(';');
+
+  const CHAT_HEADER_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_HEADER_TEXT}`,
+    'padding:4px 8px',
+    `border-bottom:2px solid ${COLOR_ACCENT}`,
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'font-size:1.05em',
+    'text-align:center',
+    'letter-spacing:0.05em',
+  ].join(';');
+
+  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
+
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message (a GM extras line, a player's confirmation, the ready
+  // line): a small card with its own background and text colour, so it reads
+  // the same in Roll20's light and dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
+  // Matches the section headings of the Help and Command Deck handouts.
+  const SECTION_LABEL_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_ACCENT}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'padding:2px 8px',
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'letter-spacing:0.05em',
+    'margin:8px 0 3px 0',
+  ].join(';');
+
+  // Small print under an item or at the foot of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
+
+  /**
+   * Adds the text direction of the language in use to a box's style. It goes
+   * last, because it has to win over a card's own text-align.
+   *
+   * @param {string} style CSS declarations.
+   * @returns {string} The same CSS, with the direction for a right-to-left language.
+   */
+  function directed(style) {
+    const direction = getDirectionStyle(getLang());
+    return direction ? `${style};${direction}` : style;
+  }
+
+  /**
+   * Returns the side a row's value or button sits at: the far edge from its
+   * label, which starts the line.
+   *
+   * @returns {'left'|'right'} Side.
+   */
+  function farSide() {
+    return isRtl(getLang()) ? 'left' : 'right';
+  }
+
+  /**
+   * Returns the whisper target for a player, falling back to all GMs.
+   *
+   * Double quotes are stripped so the name is safe inside /w "name".
+   *
+   * @param {string} [playerId] Roll20 player ID.
+   * @returns {string} Whisper target text.
+   */
+  function whisperTarget(playerId) {
+    const player = playerId ? getObj('player', playerId) : null;
+    if (!player) {
+      return 'gm';
+    }
+    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
+  }
+
+  /**
+   * Sends a styled card whispered to a player, or to every GM when no player is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} title Card header text.
+   * @param {string|string[]} content HTML body content.
+   * @returns {void}
+   */
+  function whisper(playerId, title, content) {
+    const body = Array.isArray(content) ? content.join('') : content;
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends a warning whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message Warning text.
+   * @returns {void}
+   */
+  function whisperWarning(playerId, message) {
+    const style = [
+      `background:${COLOR_WARNING_BG}`,
+      `color:${COLOR_WARNING_TEXT}`,
+      `border:1px solid ${COLOR_WARNING_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const html = keepCodeLtr(
+      `<div style="${directed(style)}">${escapeHtml(message)}</div>`,
+      getLang()
+    );
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  }
+
+  /**
+   * Sends an error whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message What went wrong.
+   * @param {string} [hint] How to fix it.
+   * @returns {void}
+   */
+  function whisperError(playerId, message, hint) {
+    const style = [
+      `background:${COLOR_ERROR_BG}`,
+      `color:${COLOR_ERROR_TEXT}`,
+      `border:1px solid ${COLOR_ERROR_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const hintHtml = '';
+    const html = keepCodeLtr(
+      `<div style="${directed(style)}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`,
+      getLang()
+    );
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  }
+
+  /**
+   * Whispers a one-line message: a confirmation or note that is not a whole card.
+   *
+   * @param {string|null} playerId Player to whisper (null: the GM).
+   * @param {string} html Trusted HTML.
+   * @returns {void}
+   */
+  function whisperLine(playerId, html) {
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildLine(html)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Builds a styled chat card.
+   *
+   * @param {string} title Header text (escaped).
+   * @param {string} body Body HTML (trusted).
+   * @returns {string} HTML string.
+   */
+  function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
+    const html = [
+      `<div style="${directed(CHAT_CARD_STYLE)}">`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
+      '</div>',
+    ].join('');
+    return keepCodeLtr(finishButtons(html), getLang());
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours, for a line
+   * that does not need a whole card.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html, extraStyle = '') {
+    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+    return keepCodeLtr(`<div style="${directed(style)}">${html}</div>`, getLang());
+  }
+
+  // Aligned buttons (house rule, 2026-12-09; Blood and Honor's method, with
+  // its live-check fixes): every button in a grid or a column of rows has the
+  // same width and height and lines up with its neighbours. Each button is a
+  // one-cell table with a set height, inside a cell of a fixed width: labels
+  // wrap instead of widening a button (never cut short), the height is set
+  // from the longest label in the whole card so a wrapped label does not leave
+  // the other buttons shorter, and a row made taller by its label does not
+  // stretch the button. Every table and cell sets border:none, because Roll20's
+  // handout styles frame them.
+
+  // Usable width of a chat card's body; the usual character width at the
+  // buttons' font size (lower-case letters and digits, measured in Roll20,
+  // rounded up); and the border and padding around a button's text. Used to
+  // guess how many lines a label needs.
+  const CHAT_BODY_PX = 250;
+  const CHAR_PX = 7.2;
+  const BUTTON_TEXT_INSET_PX = 12;
+  const BUTTON_LINE_EM = 1.35;
+  const BUTTON_CELL_PAD_EM = 0.45;
+
+  // The width of the button column in rows of a label and a button.
+  const VALUE_BUTTON_PX = 120;
+
+  // Rows and grids use the same spacing, so their buttons share a right-hand edge.
+  const BUTTON_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0;border:none';
+  const INNER_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0;border:none';
+
+  // A button's height is written as this mark with its line count until the
+  // card is finished; finishButtons then gives every button the card's tallest.
+  const HEIGHT_MARK = /%%button-lines:(\d+)%%/g;
+
+  /**
+   * Describes a button for buildButtonGrid and buildButtonRows.
+   *
+   * @param {string} label Button label (escaped when drawn).
+   * @param {string} command Chat command or link the button runs.
+   * @param {{primary?: boolean, prefixHtml?: string}} [options] Main colour, and trusted HTML before the label (a flag).
+   * @returns {{label: string, command: string, primary: boolean, prefixHtml: string}} Button.
+   */
+  function button(label, command, options = {}) {
+    return {
+      label: String(label),
+      command,
+      primary: Boolean(options.primary),
+      prefixHtml: options.prefixHtml || '',
+    };
+  }
+
+  /**
+   * Guesses a character's width in pixels in a chat button (Roll20's Proxima
+   * Nova at 12.3 px, measured in the browser; rounded up a little).
+   *
+   * @param {string} c One character.
+   * @returns {number} Width in pixels.
+   */
+  function charWidth(c) {
+    if (/[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/.test(c)) {
+      return 12.5;
+    }
+    if (/[ijlI.,:;'!|]/.test(c)) {
+      return 3;
+    }
+    if (/[\sftr()[\]\-1]/.test(c)) {
+      return 4.2;
+    }
+    if (/[mwMWOQ%≤✕@]/.test(c)) {
+      return 10.5;
+    }
+    if (/[A-Z]/.test(c)) {
+      return 8.8;
+    }
+    return CHAR_PX;
+  }
+
+  /**
+   * Guesses how many lines a label takes in a button whose text area is
+   * `room` pixels wide, wrapping between words as the browser does (and inside
+   * a word that is longer than a line).
+   *
+   * @param {string} text Label.
+   * @param {number} room Text width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function textLines(text, room) {
+    const space = charWidth(' ');
+    let lines = 1;
+    let used = 0;
+    for (const word of text.split(/\s+/).filter(Boolean)) {
+      const width = Array.from(word).reduce((sum, c) => sum + charWidth(c), 0);
+      const needed = used ? used + space + width : width;
+      if (needed <= room) {
+        used = needed;
+      } else if (width <= room) {
+        lines += used ? 1 : 0;
+        used = width;
+      } else {
+        lines += (used ? 1 : 0) + Math.ceil(width / room) - 1;
+        used = width % room;
+      }
+    }
+    return lines;
+  }
+
+  /**
+   * Guesses how many lines the longest label needs in a button of a given width.
+   *
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} widthPx Button width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function buttonLines(buttons, widthPx) {
+    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
+    const lines = buttons
+      .filter(Boolean)
+      .map((b) => textLines(b.label, b.prefixHtml ? room - 14 : room));
+    return Math.max(1, ...lines);
+  }
+
+  /**
+   * Returns a button cell's height for a number of lines.
+   *
+   * @param {number} lines Lines of text.
+   * @returns {string} CSS height.
+   */
+  function cellHeight(lines) {
+    return `${(lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2)}em`;
+  }
+
+  /**
+   * Gives every button in a card or handout the height of the tallest, worked
+   * out once from the longest label. buildCard calls it; handouts call it on
+   * their whole HTML.
+   *
+   * @param {string} html HTML with button height marks.
+   * @returns {string} HTML.
+   */
+  function finishButtons(html) {
+    const lines = [...html.matchAll(HEIGHT_MARK)].map((m) => Number(m[1]));
+    if (lines.length === 0) {
+      return html;
+    }
+    const height = cellHeight(Math.max(...lines));
+    return html.replaceAll(HEIGHT_MARK, height);
+  }
+
+  /**
+   * Draws one button as a table cell.
+   *
+   * @param {object} b Button from button().
+   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
+   * @returns {string} HTML table cell.
+   */
+  function buttonCell(b, { lines, width = '', colspan = 1 }) {
+    const cell = [
+      `background:${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BG}`,
+      `border:1px solid ${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BORDER}`,
+      'border-radius:3px',
+      'padding:0',
+      'text-align:center',
+      'vertical-align:middle',
+      `height:%%button-lines:${lines}%%`,
+    ].join(';');
+    const anchor = [
+      `color:${b.primary ? COLOR_BUTTON_TEXT : COLOR_TEXT}`,
+      'background:transparent',
+      'border:none',
+      'display:block',
+      'padding:1px 4px',
+      'text-decoration:none',
+      'font-size:0.9em',
+      `line-height:${BUTTON_LINE_EM}`,
+      'white-space:normal',
+      'overflow-wrap:anywhere',
+    ].join(';');
+    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
+    const outer = [
+      'padding:0',
+      'border:none',
+      'vertical-align:middle',
+      width ? `width:${width}` : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    // Roll20 resolves @{...} in a message a Mod sends, and drops the whole
+    // message when it cannot (an @{target|...} pick, say). Written as &#64; it
+    // reaches the chat as text and turns back into @ when the button is pressed.
+    const href = escapeHtml(b.command).replaceAll('@', '&#64;');
+    // The button is a one-cell table of its own, so a row made taller by a
+    // wrapped label does not stretch it.
+    return [
+      `<td${span} style="${outer}">`,
+      `<table style="${INNER_TABLE_STYLE}"><tr>`,
+      `<td style="${cell}"><a href="${href}" style="${anchor}">${b.prefixHtml}${escapeHtml(b.label)}</a></td>`,
+      '</tr></table></td>',
+    ].join('');
+  }
+
+  /**
+   * Lays buttons out in equal columns, every button the same size. A single
+   * button left over on the last row takes the whole row; other short rows
+   * keep the column widths.
+   *
+   * @param {Array<object|null|undefined>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @param {number} [widthPx=CHAT_BODY_PX] Width the grid has, to work out the height.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2, widthPx = CHAT_BODY_PX) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const lines = buttonLines(list, widthPx / columns);
+    const width = `${(100 / columns).toFixed(2)}%`;
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      if (row.length === 1 && columns > 1) {
+        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
+        continue;
+      }
+      const cells = row.map((b) => buttonCell(b, { lines, width }));
+      while (cells.length < columns) {
+        cells.push(`<td style="width:${width};border:none"></td>`);
+      }
+      rows.push(`<tr>${cells.join('')}</tr>`);
+    }
+    return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds rows of a label (and an optional value) with a button in a
+   * fixed-width column at the far edge, so the buttons of every row form
+   * one straight column of one width and height.
+   *
+   * @param {Array<{label: string, labelHtml?: string, value?: string, button?: object}>} rows
+   *   Rows: label text (escaped), or trusted labelHtml; trusted value HTML; a button from button().
+   * @returns {string} HTML table.
+   */
+  function buildButtonRows(rows) {
+    const lines = buttonLines(
+      rows.map((r) => r.button),
+      VALUE_BUTTON_PX
+    );
+    const body = rows.map((row) => {
+      const label = row.labelHtml ?? escapeHtml(row.label);
+      // The value follows the label in its cell, so the label keeps all the
+      // width the button leaves.
+      const value = row.value
+        ? ` <span style="color:${COLOR_TEXT};font-weight:bold">${row.value}</span>`
+        : '';
+      const cells = [
+        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-${farSide()}:4px;overflow-wrap:break-word;border:none">${label}${value}</td>`,
+      ];
+      cells.push(
+        row.button
+          ? buttonCell(row.button, { lines, width: `${VALUE_BUTTON_PX}px` })
+          : `<td style="width:${VALUE_BUTTON_PX}px;padding:0;border:none"></td>`
+      );
+      return `<tr>${cells.join('')}</tr>`;
+    });
+    return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a Twemoji asset URL for a locale flag.
+   *
+   * @param {string} flag Unicode regional-indicator flag.
+   * @returns {string} SVG asset URL or an empty string.
+   */
+  function flagAssetUrl(flag) {
+    const codepoints = Array.from(String(flag || '').trim())
+      .map((character) => character.codePointAt(0).toString(16))
+      .join('-');
+    return codepoints
+      ? `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg`
+      : '';
+  }
+
+  /**
+   * Builds a locale's flag as a Twemoji image. Roll20 on Windows shows emoji
+   * flags as letter pairs, so the flag is drawn from an SVG instead.
+   *
+   * @param {object} locale Locale metadata.
+   * @returns {string} Trusted flag HTML, or an empty string when there is no flag.
+   */
+  function buildLocaleFlag(locale) {
+    const label = escapeHtml(locale?.flagLabel || locale?.name || '');
+    const url = flagAssetUrl(locale?.flag);
+    if (!url) {
+      return '';
+    }
+    return `<img src="${escapeHtml(url)}" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;" />`;
+  }
+
+  /**
+   * Builds a section label.
+   *
+   * @param {string} text Label text.
+   * @returns {string} HTML string.
+   */
+  function buildSectionLabel(text) {
+    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a horizontal divider.
+   *
+   * @returns {string} HTML string.
+   */
+  function buildDivider() {
+    return `<hr style="${DIVIDER_STYLE}">`;
+  }
+
+  /**
+   * Builds a label/value row. Rows with a button use buildSettingRow instead.
+   *
+   * @param {string} label Label text (escaped).
+   * @param {string} valueHtml Value HTML (trusted).
+   * @returns {string} HTML string.
+   */
+  function buildRow(label, valueHtml) {
+    return [
+      '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+      `<td style="text-align:${farSide()};width:50%;vertical-align:middle">${valueHtml}</td>`,
+      '</tr></table>',
+    ].join('');
+  }
+
+  // Area maths. Everything here is pure: it takes plain numbers and records, so
+  // it can be tested in Node without the Roll20 sandbox.
+
+  /**
+   * @typedef {object} PageMetrics
+   * @property {number} cellPx Pixels in one grid cell.
+   * @property {number} pxPerUnit Pixels in one measurement unit (feet, metres...).
+   * @property {number} widthPx Page width in pixels.
+   * @property {number} heightPx Page height in pixels.
+   */
+
+  /**
+   * @typedef {object} Area
+   * @property {number} x Centre x in pixels.
+   * @property {number} y Centre y in pixels.
+   * @property {number} r Radius (circle) or half-side (square) in pixels.
+   * @property {boolean} square True for a square area.
+   */
+
+  /**
+   * Works out a page's sizes. A grid cell is 70 px times the snapping increment
+   * and measures `scale_number` units; page width and height are in 70 px units.
+   * Verified in Jumpgate on 4 November 2026.
+   *
+   * @param {{width:*, height:*, snapping_increment:*, scale_number:*}} page Page values.
+   * @returns {PageMetrics} Page metrics.
+   */
+  function pageMetrics(page) {
+    const snap = toNumber(page.snapping_increment);
+    const cellPx = PIXELS_PER_UNIT * (snap && snap > 0 ? snap : 1);
+    const scale = toNumber(page.scale_number);
+    return {
+      cellPx,
+      pxPerUnit: cellPx / (scale && scale > 0 ? scale : 1),
+      widthPx: (toNumber(page.width) || 0) * PIXELS_PER_UNIT,
+      heightPx: (toNumber(page.height) || 0) * PIXELS_PER_UNIT,
+    };
+  }
+
+  /**
+   * Works out a token's Aura 1 area. Roll20 measures auras from the token's edge,
+   * so half the token's larger side is added to the radius. A token with no aura
+   * covers just itself.
+   *
+   * @param {{left:*, top:*, width:*, height:*, aura1_radius:*, aura1_square:*}} token Token values.
+   * @param {PageMetrics} metrics Page metrics.
+   * @returns {Area} Area.
+   */
+  function tokenArea(token, metrics) {
+    const radius = Math.max(0, toNumber(token.aura1_radius) || 0);
+    const size = Math.max(toNumber(token.width) || 0, toNumber(token.height) || 0);
+    return {
+      x: toNumber(token.left) || 0,
+      y: toNumber(token.top) || 0,
+      r: radius * metrics.pxPerUnit + size / 2,
+      square: token.aura1_square === true || token.aura1_square === 'true',
+    };
+  }
+
+  /**
+   * Picks a uniformly distributed point in an area.
+   *
+   * v1 used `1 - u²` for the distance, which still bunched effects towards the
+   * centre; `√u` spreads them evenly over the circle.
+   *
+   * @param {Area} area Area.
+   * @param {() => number} [random=Math.random] Random source in [0, 1).
+   * @returns {{x: number, y: number}} Point.
+   */
+  function randomPointIn(area, random = Math.random) {
+    if (area.square) {
+      return {
+        x: area.x + (random() * 2 - 1) * area.r,
+        y: area.y + (random() * 2 - 1) * area.r,
+      };
+    }
+    const angle = random() * 2 * Math.PI;
+    const dist = Math.sqrt(random()) * area.r;
+    return { x: area.x + dist * Math.cos(angle), y: area.y + dist * Math.sin(angle) };
+  }
+
+  /**
+   * Returns true when a point lies in an area (edges included).
+   *
+   * @param {{x: number, y: number}} pt Point.
+   * @param {Area} area Area.
+   * @returns {boolean} True when inside.
+   */
+  function isInArea(pt, area) {
+    const dx = pt.x - area.x;
+    const dy = pt.y - area.y;
+    if (area.square) {
+      return Math.abs(dx) <= area.r && Math.abs(dy) <= area.r;
+    }
+    return dx * dx + dy * dy <= area.r * area.r;
+  }
+
+  /**
+   * Keeps a point on the page.
+   *
+   * @param {{x: number, y: number}} pt Point.
+   * @param {PageMetrics} metrics Page metrics.
+   * @returns {{x: number, y: number}} Point inside the page.
+   */
+  function clampToPage(pt, metrics) {
+    return {
+      x: Math.min(Math.max(pt.x, 0), metrics.widthPx),
+      y: Math.min(Math.max(pt.y, 0), metrics.heightPx),
+    };
+  }
+
+  /**
+   * Works out where a beam-like effect ends. A fixed direction is in grid cells
+   * (v1's Bar 2 value and max); "random" picks any direction up to one cell long.
+   *
+   * @param {{x: number, y: number}} start Start point.
+   * @param {null|'random'|{dx: number, dy: number}} direction Direction.
+   * @param {PageMetrics} metrics Page metrics.
+   * @param {() => number} [random=Math.random] Random source.
+   * @returns {{x: number, y: number}} End point.
+   */
+  function beamEnd(start, direction, metrics, random = Math.random) {
+    if (direction === 'random') {
+      const angle = random() * 2 * Math.PI;
+      const length = (0.25 + random() * 0.75) * metrics.cellPx;
+      return { x: start.x + length * Math.cos(angle), y: start.y + length * Math.sin(angle) };
+    }
+    const dx = direction?.dx || 0;
+    const dy = direction?.dy || 0;
+    return { x: start.x + dx * metrics.cellPx, y: start.y + dy * metrics.cellPx };
+  }
+
+  /**
+   * Picks a delay between two spawns.
+   *
+   * @param {[number, number]} interval Shortest and longest interval in ms.
+   * @param {number} intensity Rate multiplier (2 = twice as often).
+   * @param {number} minDelay Shortest delay allowed.
+   * @param {() => number} [random=Math.random] Random source.
+   * @returns {number} Delay in ms.
+   */
+  function nextDelay(interval, intensity, minDelay, random = Math.random) {
+    const [low, high] = interval;
+    const base = low + random() * (Math.max(low, high) - low);
+    return Math.max(minDelay, base / (intensity > 0 ? intensity : 1));
+  }
+
+  // Which pages are "live": the ones effects run on.
+
+  /**
+   * Works out the live pages from the campaign's page settings.
+   *
+   * Players see the ribbon page unless the GM has moved them to their own page
+   * (a split party), which Roll20 records in playerspecificpages. v1 only ever
+   * ran effects on the ribbon page.
+   *
+   * @param {object} input Page settings.
+   * @param {string} input.ribbon Campaign playerpageid.
+   * @param {*} input.split Campaign playerspecificpages: false or {playerId: pageId}.
+   * @param {string[]} [input.gmPages=[]] Pages GMs are viewing, when previews are on.
+   * @returns {Set<string>} Live page IDs.
+   */
+  function computeLivePages({ ribbon, split, gmPages = [] }) {
+    const live = new Set();
+    if (toText(ribbon)) {
+      live.add(toText(ribbon));
+    }
+    if (isRecord(split)) {
+      for (const pageId of Object.values(split)) {
+        if (toText(pageId)) {
+          live.add(toText(pageId));
+        }
+      }
+    }
+    for (const pageId of gmPages) {
+      if (toText(pageId)) {
+        live.add(toText(pageId));
+      }
+    }
+    return live;
+  }
+
+  /**
+   * Reads playerspecificpages, which Roll20 may hand back as an object or as JSON text.
+   *
+   * @param {*} raw Campaign value.
+   * @returns {object|false} Map of player ID to page ID, or false.
+   */
+  function readSplitPages(raw) {
+    if (isRecord(raw)) {
+      return raw;
+    }
+    if (typeof raw === 'string' && raw.trim().startsWith('{')) {
+      try {
+        const parsed = JSON.parse(raw);
+        return isRecord(parsed) ? parsed : false;
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Returns the live pages in the running game.
+   *
+   * @param {boolean} gmPagePreview Include pages that online GMs are viewing.
+   * @returns {Set<string>} Live page IDs.
+   */
+  function getLivePages(gmPagePreview) {
+    const campaign = Campaign();
+    const gmPages = gmPagePreview
+      ? findObjs({ _type: 'player' })
+          .filter((p) => p.get('_online') !== false && playerIsGM(p.id))
+          .map((p) => p.get('_lastpage'))
+      : [];
+    return computeLivePages({
+      ribbon: campaign.get('playerpageid'),
+      split: readSplitPages(campaign.get('playerspecificpages')),
+      gmPages,
+    });
   }
 
   // Aiming: where a beam-like layer ends when it has a target instead of a
@@ -16818,10 +16951,13 @@ const PageFXMod = (() => {
    *
    * @param {string[]} headings Column headings (escaped here).
    * @param {string[][]} rows Row cells (trusted HTML).
+   * @param {string} lang Locale the table is written in.
    * @returns {string} HTML string.
    */
-  function table(headings, rows) {
-    const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+  function table(headings, rows, lang) {
+    // Roll20 may drop text-align:start
+    const thStyle = isRtl(lang) ? `${STYLE.th}text-align:right;` : STYLE.th;
+    const head = headings.map((h) => `<th style="${thStyle}">${escapeHtml(h)}</th>`).join('');
     const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
     const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
@@ -16878,7 +17014,9 @@ const PageFXMod = (() => {
     const base = locale.code === current ? STYLE.btn : STYLE.btnDark;
     const style = base.replace('display:inline-block;margin:2px 3px;', '');
     const command = `${COMMAND} set language ${locale.code}`;
-    return `<a href="${escapeHtml(command)}" style="${style}${STYLE.langBtn}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+    // Keeps the flag, and the gap after it, before the code
+    const direction = isRtl(current) ? 'direction:ltr;' : '';
+    return `<a href="${escapeHtml(command)}" style="${style}${STYLE.langBtn}${direction}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
   }
 
   /**
@@ -16944,22 +17082,22 @@ const PageFXMod = (() => {
     ];
     const { original, maintainer } = AUTHOR_LINKS;
 
-    return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(`✦ ${SCRIPT_NAME} ✦`, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `${p('overview.body')}<p style="${STYLE.p}">${link(HOWTO_VIDEO_URL, t('handout.overview.video', lang))} • ${link(DEMO_GIF_URL, t('handout.overview.demo', lang))}</p>`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
     ${section('effects', list(raw('effects.points')))}
     ${section('aiming', list(raw('aiming.points')))}
     ${section('pages', list(raw('pages.points')))}
-    ${section('presets', `${p('presets.intro')}${table([t('handout.presets.colPack', lang), t('handout.presets.colPresets', lang)], presets)}<p style="${STYLE.p}">${h('presets.recipes')} ${link(RECIPES_URL, t('handout.presets.recipesLink', lang))}</p>`)}
+    ${section('presets', `${p('presets.intro')}${table([t('handout.presets.colPack', lang), t('handout.presets.colPresets', lang)], presets, lang)}<p style="${STYLE.p}">${h('presets.recipes')} ${link(RECIPES_URL, t('handout.presets.recipesLink', lang))}</p>`)}
     ${section('triggers', `${p('triggers.intro')}${list(raw('triggers.points'))}`)}
     ${section('nullAreas', list(raw('nullAreas.points')))}
-    ${section('commands', `${p('commands.intro')}${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
-    ${section('settings', `${p('settings.intro')}${table([t('handout.settings.colKey', lang), t('handout.settings.colDesc', lang)], settings)}`)}
-    ${section('api', `${p('api.intro')}${table([t('handout.api.colFunction', lang), t('handout.api.colDesc', lang)], api)}`)}
-    ${section('upgrading', `${list(raw('upgrading.points'))}${table([t('handout.upgrading.colV1', lang), t('handout.upgrading.colV2', lang)], v1)}`)}
+    ${section('commands', `${p('commands.intro')}${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands, lang)}`)}
+    ${section('settings', `${p('settings.intro')}${table([t('handout.settings.colKey', lang), t('handout.settings.colDesc', lang)], settings, lang)}`)}
+    ${section('api', `${p('api.intro')}${table([t('handout.api.colFunction', lang), t('handout.api.colDesc', lang)], api, lang)}`)}
+    ${section('upgrading', `${list(raw('upgrading.points'))}${table([t('handout.upgrading.colV1', lang), t('handout.upgrading.colV2', lang)], v1, lang)}`)}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `${p('languages.body')}${p('languages.switch')}${table(languageHeadings, locales)}`)}
+    ${section('languages', `${p('languages.body')}${p('languages.switch')}${table(languageHeadings, locales, lang)}`)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.marketplace, t('handout.credits.marketplace', lang))}</p>
@@ -16968,6 +17106,7 @@ const PageFXMod = (() => {
     )}
     <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
   </div>`;
+    return keepCodeLtr(html, lang);
   }
 
   /**
@@ -16984,7 +17123,7 @@ const PageFXMod = (() => {
     const group = (titleKey, descKey, buttons) =>
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_BODY_PX)}`;
 
-    return finishButtons(`<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    const html = finishButtons(`<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(`✦ ${SCRIPT_NAME} ✦`, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
     ${group('deck.menuTitle', 'deck.menuDesc', [btn('menu', ''), btn('status', 'status', true), btn('settings', 'settings', true), btn('help', 'help', true)])}
     ${group('deck.newTitle', 'deck.newDesc', [btn('create', 'create --edit'), btn('presets', 'presets'), btn('createNull', 'null create'), btn('removeNull', 'null remove', true)])}
@@ -16993,6 +17132,7 @@ const PageFXMod = (() => {
     ${group('deck.toolsTitle', 'deck.toolsDesc', [btn('rescan', 'rescan', true), btn('rebuild', 'journal rebuild', true)])}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`);
+    return keepCodeLtr(html, lang);
   }
 
   /**
