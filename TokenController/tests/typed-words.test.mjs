@@ -162,3 +162,22 @@ test('the recording codes name the Turn Tokens setting as Settings does, in ever
     assert.ok(handout.codes.face.includes(settings.facing.label), code);
   }
 });
+
+test('the handout names the buttons as they are labelled, in every language', () => {
+  for (const [code, { buttons, handout }] of Object.entries(TRANSLATIONS)) {
+    const named = [
+      [handout.routes.points[1], ['draw']],
+      [handout.routes.points[2], ['record', 'save']],
+      [handout.tokens.points[1], ['stop', 'reset']],
+      [handout.tokens.points[2], ['lock']],
+      [handout.grids.points[3], ['calibrate']],
+      [handout.combat.points[2], ['pause', 'resume']],
+    ];
+    if (code !== 'en-US') named.push([handout.combat.points[0], ['combatOn']]);
+    for (const [text, keys] of named) {
+      for (const key of keys) {
+        assert.ok(text.toLowerCase().includes(buttons[key].toLowerCase()), `${code}: ${key}`);
+      }
+    }
+  }
+});

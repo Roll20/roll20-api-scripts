@@ -5,7 +5,7 @@ const TRANSLATION = {
     help: 'TokenController-kommandon',
     export: 'Ruttexport',
     routes: 'Rutter',
-    tokens: 'Kontrollerade tokens',
+    tokens: 'Styrda tokens',
     status: 'TokenController-status',
   },
   ready: {
@@ -142,7 +142,7 @@ const TRANSLATION = {
     idsNotFound: 'Inga tokens har dessa ID:n, så de hoppades över: {ids}.',
     offPage: 'En del av rutten går utanför sidan (steg: {count}). De stegen hoppas över.',
     combatTrackerOnly:
-      'Combat Detection är inställt på svängspåraren, så den här omkopplaren har ingen effekt förrän du ändrar den.',
+      'Stridsdetektering är inställd på turordningslistan, så den här omkopplaren har ingen effekt förrän du ändrar den.',
     unitPx:
       'Version 5 läser cellstorleken från varje sida, så den gamla inställningen Pixels Per Unit används inte längre. Om tokens inte står i linje, använd !tokencontroller calibrate.',
   },
@@ -156,11 +156,11 @@ const TRANSLATION = {
     andMore: 'och {count} till',
     following: 'följer {leader}',
     locked: 'låst',
-    gridless: 'ingen knäppning',
+    gridless: 'ingen fästning',
     grid: {
       square: 'Fyrkant',
       hex: 'Hexagon',
-      iso: 'Isometrisk / Dimetric',
+      iso: 'Isometrisk / dimetrisk',
     },
     mode: {
       loop: 'Slinga',
@@ -169,7 +169,7 @@ const TRANSLATION = {
     },
     movement: {
       cell: 'En cell i taget',
-      segment: 'Hela steget i taget',
+      segment: 'Ett helt steg i taget',
     },
     facing: {
       off: 'Vrid inte',
@@ -181,28 +181,28 @@ const TRANSLATION = {
     combatDetection: {
       tracker: 'Turordningslista',
       manual: 'GM-omkopplare',
-      both: 'Vrid tracker eller GM switch',
+      both: 'Turordningslista eller GM-omkopplare',
     },
     combatBehaviour: {
       pause: 'Paus',
-      step: 'Flytta varje varv',
-      ignore: 'Fortsätt röra på dig',
+      step: 'Flytta varje tur',
+      ignore: 'Fortsätt röra sig',
     },
     lockMode: {
       native: 'Roll20:s positionslås',
-      revert: 'Ångra drag',
-      freeze: 'Håll bara still',
+      revert: 'Ångra förflyttningar',
+      freeze: 'Håll bara stilla',
     },
     followMode: {
       trail: 'Gåsmarsch',
-      formation: 'Bildning',
+      formation: 'Formation',
     },
     manualMove: {
       continue: 'Fortsätt därifrån',
       stop: 'Stoppa patrullen',
     },
     markerAction: {
-      stop: 'Stanna där det är',
+      stop: 'Stanna på plats',
       reset: 'Gå tillbaka till början',
     },
     wallMode: {
@@ -212,15 +212,15 @@ const TRANSLATION = {
     },
     wallCheck: {
       centre: 'Mitten av token',
-      width: 'Hel token',
+      width: 'Hela token',
     },
     oneWayWalls: {
       block: 'Blockera',
-      pass: 'Släppa fram',
+      pass: 'Släpp igenom',
     },
     transparentWalls: {
       block: 'Blockera',
-      pass: 'Släppa fram',
+      pass: 'Släpp igenom',
     },
   },
   menu: {
@@ -228,7 +228,7 @@ const TRANSLATION = {
     statusPaused: 'Alla patruller är pausade.',
     statusCombat: {
       pause: 'I strid: patruller pausas.',
-      step: 'I strid: patruller flyttar varje tur.',
+      step: 'I strid: patruller flyttar sig varje tur.',
     },
     routes: 'Rutter',
     noRoutes: 'Inga rutter ännu. Lägg till en, rita en, spela in en eller lägg till exemplen.',
@@ -241,17 +241,17 @@ const TRANSLATION = {
   buttons: {
     hideReady: 'Dölj vid laddning',
     start: 'Starta',
-    stop: 'Stopp',
+    stop: 'Stoppa',
     add: 'Stegkod',
     draw: 'Från ritning',
     bounce: 'Studsområde',
     record: 'Spela in',
     examples: 'Exempel',
-    reset: 'Återställa',
-    lock: 'Låsa',
-    unlock: 'Låsa upp',
+    reset: 'Återställ',
+    lock: 'Lås',
+    unlock: 'Lås upp',
     leader: 'Ledare',
-    follow: 'Följa',
+    follow: 'Följ',
     unfollow: 'Sluta följa',
     resume: 'Återuppta',
     pause: 'Pausa alla',
@@ -263,9 +263,9 @@ const TRANSLATION = {
     help: 'Hjälp',
     open: 'Öppna',
     clearStart: 'Rensa',
-    setStart: 'Ställ in på Vald',
+    setStart: 'Ställ in på vald',
     edit: 'Redigera kod',
-    rename: 'Döpa om',
+    rename: 'Byt namn',
     copy: 'Kopiera',
     export: 'Exportera',
     remove: 'Ta bort',
@@ -274,7 +274,7 @@ const TRANSLATION = {
     stealth: 'Smyg',
     undo: 'Ångra',
     save: 'Spara',
-    cancel: 'Avboka',
+    cancel: 'Avbryt',
     confirm: 'Ja, ta bort den',
     startRoute: 'Starta rutt',
     list: 'Lista rutter',
@@ -284,22 +284,22 @@ const TRANSLATION = {
     name: 'Ruttnamn',
     code: 'Stegkod',
     interval: 'Millisekunder per steg (0 = standard)',
-    maxTokens: 'De flesta tokens på en gång (0 = ingen gräns)',
+    maxTokens: 'Högsta antal tokens samtidigt (0 = ingen gräns)',
     newName: 'Nytt namn',
     route: 'Ruttnamn',
   },
   route: {
-    drawn: 'Ritad rutt, {points} poäng',
-    recorded: 'Inspelad rutt, {points} poäng',
-    area: 'Avvisningsområde, {points} hörn',
+    drawn: 'Ritad rutt, {points} punkter',
+    recorded: 'Inspelad rutt, {points} punkter',
+    area: 'Studsområde, {points} hörn',
     path: 'Väg',
     mode: 'Läge',
     interval: 'Intervall',
-    maxTokens: 'De flesta tokens',
+    maxTokens: 'Högsta antal tokens',
     randomStart: 'Slumpmässig start',
     walls: 'Väggar',
     start: 'Fast start',
-    tokens: 'Polletter',
+    tokens: 'Tokens',
   },
   record: {
     title: 'Spelar in "{name}"',
@@ -325,7 +325,7 @@ const TRANSLATION = {
     },
     combatDetection: {
       label: 'Stridsdetektering',
-      desc: 'Hur strid uppmärksammas: tracker (svängspåraren är öppen med någon i den), manual (Combat On/Off-knapparna) eller both (båda).',
+      desc: 'Hur strid uppmärksammas: tracker (turordningslistan är öppen med någon i den), manual (knapparna Strid på och Strid av) eller both (båda).',
     },
     combatBehaviour: {
       label: 'Stridsbeteende',
@@ -340,7 +340,7 @@ const TRANSLATION = {
       desc: 'Statusmarkör visas på låsta tokens, eller none (ingen). Spelare kan se markörer.',
     },
     followMode: {
-      label: 'Följ läge',
+      label: 'Följeläge',
       desc: 'trail: anhängare går i gåsmarsch i ledarens fotspår. formation: följare behåller sin plats runt ledaren (dra en följare för att byta plats).',
     },
     manualMove: {
@@ -382,12 +382,12 @@ const TRANSLATION = {
   },
   status: {
     routes: 'Rutter',
-    patrols: 'Patrullerande polletter',
-    followers: 'Följande tokens',
-    locked: 'Låsta polletter',
+    patrols: 'Patrullerande tokens',
+    followers: 'Tokens som följer',
+    locked: 'Låsta tokens',
     recordings: 'Inspelningar',
     paused: 'Pausad',
-    combat: 'Bekämpa',
+    combat: 'Strid',
     page: 'Aktuell sida',
     grid: 'Rutnät',
     cell: 'Cellstorlek',
@@ -442,23 +442,23 @@ const TRANSLATION = {
       steps: [
         'Öppna Command Deck-handouten eller skriv !tokencontroller för menyn.',
         'Klicka på Exempel för att lägga till några färdiga rutter, eller Stegkod för att skriva din egen (till exempel U2R2D2L2).',
-        'Välj en eller flera tokens och klicka på Start bredvid en rutt.',
+        'Välj en eller flera tokens och klicka på Starta bredvid en rutt.',
         'Välj en token och klicka på Stopp för att stoppa den, eller Återställ för att skicka tillbaka den till där den började.',
       ],
     },
     routes: {
-      heading: 'Att göra rutter',
+      heading: 'Skapa rutter',
       points: [
         'Stegkod: skriv drag såsom U2R2D2L2. Koder är inte bundna till en plats på kartan, så samma rutt fungerar var som helst.',
         'Från ritning: rita en linje, polygon, frihandsform, rektangel eller ellips med ritverktygen, välj den och klicka på Från ritning. Tokens går längs den, bara på den sidan. Du kan radera ritningen i efterhand.',
         'Spela in: välj en token och klicka på Spela in. Flytta den med pilknapparna eller dra den på kartan (Roll20 waypoints följs), klicka sedan på Spara. På kvadratiska rutnät blir inspelningen en stegkod som du kan redigera.',
         'Slingrutter börjar om från början; rutter fram och tillbaka går tillbaka som de kom; när rutter stannar i slutet. Nya rutter som slutar där de börjar loopa; andra går fram och tillbaka.',
-        'Bounce Area: rita en stängd form runt området, markera den och klicka på Bounce Area. Tokens som startas på den färdas i raka linjer och studsar från dess kanter (och från väggar, om inte rutten ignorerar dem), och svänger lite slumpmässigt varje gång. Slumpmässig start placerar varje token i en slumpmässig cell i området.',
+        'Studsområde: rita en stängd form runt området, markera den och klicka på Studsområde. Tokens som startas på den färdas i raka linjer och studsar från dess kanter (och från väggar, om inte rutten ignorerar dem), och svänger lite slumpmässigt varje gång. Slumpmässig start placerar varje token i en slumpmässig cell i området.',
       ],
     },
     codes: {
-      colCode: 'Koda',
-      colMeaning: 'Menande',
+      colCode: 'Kod',
+      colMeaning: 'Betydelse',
       move: 'Flytta upp, ned, vänster eller höger, en cell.',
       diagonal: 'Flytta diagonalt.',
       distance: 'En siffra efter en riktning flyttar så många celler.',
@@ -470,7 +470,7 @@ const TRANSLATION = {
     routeOptions: {
       heading: 'Ruttalternativ',
       colOption: 'Alternativ',
-      colMeaning: 'Menande',
+      colMeaning: 'Betydelse',
       mode: 'loop (slinga), pingpong (fram och tillbaka) eller once (en gång).',
       interval: 'Millisekunder per steg för denna rutt, eller 0 för det globala intervallet.',
       max: 'De flesta tokens som kan finnas på rutten på en gång, eller 0 utan gräns.',
@@ -484,7 +484,7 @@ const TRANSLATION = {
       heading: 'Styra tokens',
       points: [
         'En token finns på en rutt i taget. Att starta den på en annan rutt ersätter den första.',
-        'Stop lämnar tokens där de är. Återställ placerar dem tillbaka där de var innan de började, på sitt ursprungliga lager.',
+        'Stoppa lämnar tokens där de är. Återställ placerar dem tillbaka där de var innan de började, på sitt ursprungliga lager.',
         'Låset håller en token på plats. Låsta polletter patrullerar eller följer inte med förrän de är upplåsta.',
         'Följ: välj ledaren och klicka på Ledare, välj sedan följare och klicka på Följ. Du kan också skriva in ledarens namn: !tokencontroller follow Goblin Boss. Följare följer tokens som patrullerar, tokens du drar och tokens som flyttas av TokenMod.',
         'Följare kan följa andra följare, skapa en kedja eller en kolumn.',
@@ -504,11 +504,11 @@ const TRANSLATION = {
       ],
     },
     combat: {
-      heading: 'Bekämpa',
+      heading: 'Strid',
       points: [
-        'Combat Detection väljer hur strid uppmärksammas: svängspåraren, Combat On/Off-knapparna eller någotdera.',
+        'Stridsdetektering väljer hur strid upptäcks: via turordningslistan, knapparna Strid på och Strid av, eller båda.',
         'Stridsbeteende väljer vad patruller gör: pausa, flytta ett steg varje gång svängen passerar, eller fortsätt att röra på sig.',
-        'Paus All stoppar varje patrull när som helst; Resume startar dem igen.',
+        'Pausa alla stoppar alla patruller när som helst; Återuppta startar dem igen.',
       ],
     },
     commands: {
@@ -524,11 +524,11 @@ const TRANSLATION = {
       intro:
         'Ändra inställningar från menyn, med !tokencontroller set <setting> <värde>, eller på sidan Mod-inställningar på skärmen API-skript.',
       colKey: 'Nyckel',
-      colName: 'Miljö',
+      colName: 'Inställning',
       colDesc: 'Beskrivning',
     },
     upgrading: {
-      heading: 'Uppgraderar från version 4',
+      heading: 'Uppgradering från version 4',
       points: [
         'Vägar, patrulleringspoletter, lås, följare och oavslutade utkast behålls. Utkast blir rutter som slutar på "(utkast)".',
         'Dina version 4-inställningar behålls: intervall, delsteg, rotation, stridspatrull och enheter per klick.',
@@ -553,13 +553,13 @@ const TRANSLATION = {
     languages: {
       heading: 'Språk',
       body: 'TokenController är översatt till språken nedan. Välj en med språkinställningen.',
-      colCode: 'Koda',
+      colCode: 'Kod',
       colName: 'Språk',
-      colNative: 'Inhemskt namn',
+      colNative: 'Eget namn',
       switch: 'Klicka på en kod för att byta till det språket.',
     },
     credits: {
-      heading: 'Krediter',
+      heading: 'Medverkande',
       original: 'Original Mod av',
       maintainer: 'Version 5 underhålls av',
       support: 'Rapportera buggar och idéer på Roll20 Mod-forumet eller på GitHub.',
@@ -567,7 +567,7 @@ const TRANSLATION = {
     footer: 'Knappar för varje åtgärd finns i "{deck}"-handouten.',
   },
   deck: {
-    subtitle: 'Kommandodäck',
+    subtitle: 'Kommandopanel',
     patrolsDesc: 'Starta, stoppa och pausa patruller. Välj tokens först.',
     createDesc: 'Gör rutter från en stegkod, en ritning eller genom att spela in en token.',
     selectedDesc: 'Lås tokens eller få dem att följa en ledare.',

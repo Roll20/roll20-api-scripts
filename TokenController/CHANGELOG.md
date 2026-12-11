@@ -30,6 +30,7 @@ Followers in single file keep room for tokens bigger than a square, and TokenCon
 - Record and Save had the same label in Finnish, and Unlock and Open in Finnish, French and Hebrew.
 - The choices of the **Turn Tokens** setting were mistranslated: "Art faces left", for example, came out as "Art faces left over" in German, and "Art faces right" as "Art is right" in Czech.
 - The name of the **Turn Tokens** setting was mistranslated in eleven languages: Portuguese and Russian, for example, read as tokens for a turn in a round. The handout now calls it by the same name as Settings in every language.
+- Many other buttons, settings and headings were mistranslated, such as a Save button that said "rescue" or "economise" in seven languages, a Hex grid that said "curse" in Polish and "witch" in Korean, and a German Menu button that said "food menu". Every short label has been read in context and corrected in all 23 translations, and the Help handout uses the same names.
 - `!tokencontroller set language` refuses names built into JavaScript, such as `constructor`, which set the language to something that is not one. Route options and `#id`s refuse them too.
 
 ## [5.0.1] - 2026-11-01
