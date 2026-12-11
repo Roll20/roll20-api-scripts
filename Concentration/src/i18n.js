@@ -108,11 +108,14 @@ export function getDirectionStyle(locale) {
 // Keeps code left to right inside right-to-left text.
 const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
 
-// A chat command with the plain words after it (!concentration Bless), words
-// with placeholders (config <key>|<value>, escaped), or a number with its sign
-// (+3, but not the hyphen of a word joined to a number).
-const CODE_IN_TEXT =
-  /(?<![\p{L}\p{N}])(?:![a-z\d][\w-]*(?: [a-z][\w-]*)*|[a-z]+ &lt;[a-z]+&gt;\|&lt;[a-z]+&gt;|[+-]\d+)/giu;
+// What is kept left to right: a number with its sign (+3, but not the hyphen
+// of a word joined to a number), words with placeholders (config <key>|<value>,
+// escaped), and a chat command with the plain words after it.
+const CODE_IN_TEXT = [
+  /(?<![\p{L}\p{N}])[+-]\d+/gu,
+  /[a-z]+ &lt;[a-z]+&gt;\|&lt;[a-z]+&gt;/g,
+  /(?<![\p{L}\p{N}])![a-z\d][\w-]*(?: [a-z][\w-]*)*/giu,
+];
 
 /**
  * Returns the CSS that keeps code left to right in a right-to-left locale.
@@ -139,7 +142,11 @@ export function keepCodeLtr(html, locale) {
     return html;
   }
   const ltr = (text) =>
-    text.replaceAll(CODE_IN_TEXT, (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`);
+    CODE_IN_TEXT.reduce(
+      (found, pattern) =>
+        found.replaceAll(pattern, (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`),
+      text
+    );
   // Only text is searched: a tag holds the commands of links.
   const [start, ...rest] = html.split('<');
   const parts = rest.map((part) => {
