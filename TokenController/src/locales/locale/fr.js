@@ -108,7 +108,7 @@ const TRANSLATION = {
   },
   hints: {
     noTokens: "Sélectionnez d'abord les jetons sur la carte.",
-    noRouteName: 'Par exemple : !tokencontroller ajoute Guard Walk U2R2D2L2',
+    noRouteName: 'Par exemple : !tokencontroller add Guard Walk U2R2D2L2',
     routeNotFound: 'Tapez !tokencontroller list pour voir toutes les routes.',
     code: {
       empty: 'Par exemple : U2R2D2L2',
@@ -119,7 +119,7 @@ const TRANSLATION = {
     },
     selectOneDrawing:
       "Dessinez l'itinéraire avec un outil de dessin, sélectionnez-le (faites glisser un cadre autour d'un contour fin si le clic le manque), puis réessayez.",
-    usageRoute: 'Options : mode, intervalle, max, aléatoire, murs, démarrage.',
+    usageRoute: 'Options : mode, interval, max, random, walls, start.',
     routeOnOtherPage:
       'Les itinéraires dessinés ne fonctionnent que sur la page sur laquelle ils ont été dessinés.',
     startOnOtherPage: "Effacez le début fixe ou déplacez d'abord le jeton vers cette page.",
@@ -149,7 +149,7 @@ const TRANSLATION = {
     combatTrackerOnly:
       "La détection de combat est définie sur le suivi des tours, donc ce commutateur n'a aucun effet jusqu'à ce que vous le changiez.",
     unitPx:
-      "La version 5 lit la taille des cellules de chaque page, de sorte que l'ancien paramètre Pixels par unité n'est plus utilisé. Si les jetons ne s’alignent pas, utilisez !tokencontroller calibrer.",
+      "La version 5 lit la taille des cellules de chaque page, de sorte que l'ancien paramètre Pixels par unité n'est plus utilisé. Si les jetons ne s’alignent pas, utilisez !tokencontroller calibrate.",
   },
   values: {
     on: 'Sur',
@@ -323,59 +323,59 @@ const TRANSLATION = {
     },
     movement: {
       label: 'Mouvement',
-      desc: "la cellule se déplace d'une cellule par pas ; Le segment déplace un pas entier (comme U3) à la fois, comme le faisait la version 4.",
+      desc: "cell se déplace d'une cellule par pas ; segment déplace un pas entier (comme U3) à la fois, comme le faisait la version 4.",
     },
     facing: {
       label: 'Tourner les jetons',
-      desc: "Tournez les jetons vers l'endroit où ils vont : vers l'extérieur, ou vers la façon dont l'illustration du jeton est orientée (haut, bas, gauche ou droite).",
+      desc: "Tournez les jetons vers l'endroit où ils vont : off (ne pas tourner), ou vers la façon dont l'illustration du jeton est orientée : up (haut), down (bas), left (gauche) ou right (droite).",
     },
     combatDetection: {
       label: 'Détection de combat',
-      desc: "Comment le combat est remarqué : tracker (le tracker de tour est ouvert avec quelqu'un à l'intérieur), manuel (les boutons Combat On/Off) ou les deux.",
+      desc: "Comment le combat est remarqué : tracker (le tracker de tour est ouvert avec quelqu'un à l'intérieur), manual (les boutons Combat On/Off) ou both (les deux).",
     },
     combatBehaviour: {
       label: 'Comportement de combat',
-      desc: 'Ce que font les patrouilles au combat : faire une pause, faire un pas (se déplacer une fois à chaque tour) ou ignorer (continuer à avancer).',
+      desc: 'Ce que font les patrouilles au combat : pause (faire une pause), step (se déplacer une fois à chaque tour) ou ignore (continuer à avancer).',
     },
     lockMode: {
       label: 'Mode de verrouillage',
-      desc: 'Comment Lock détient un jeton : natif (le propre verrouillage de position du Roll20, afin que personne ne puisse le faire glisser), revenir (les mouvements sont annulés) ou geler (il arrête de patrouiller et de suivre mais peut toujours être déplacé).',
+      desc: 'Comment Lock détient un jeton : native (le propre verrouillage de position du Roll20, afin que personne ne puisse le faire glisser), revert (les mouvements sont annulés) ou freeze (il arrête de patrouiller et de suivre mais peut toujours être déplacé).',
     },
     lockMarker: {
       label: 'Marqueur de verrouillage',
-      desc: 'Marqueur de statut affiché sur les jetons verrouillés, ou aucun. Les joueurs peuvent voir les marqueurs.',
+      desc: 'Marqueur de statut affiché sur les jetons verrouillés, ou none (aucun). Les joueurs peuvent voir les marqueurs.',
     },
     followMode: {
       label: 'Mode Suivre',
-      desc: 'sentier : les adeptes marchent en file indienne sur les traces du leader. formation : les suiveurs gardent leur place autour du leader (faites glisser un suiveur pour changer de place).',
+      desc: 'trail: les adeptes marchent en file indienne sur les traces du leader. formation: les suiveurs gardent leur place autour du leader (faites glisser un suiveur pour changer de place).',
     },
     manualMove: {
       label: 'Faire glisser une patrouille',
-      desc: "Lorsque vous faites glisser un jeton de patrouille : continuez (l'itinéraire continue là où vous l'avez déposé) ou arrêtez (la patrouille se termine).",
+      desc: "Lorsque vous faites glisser un jeton de patrouille : continue (l'itinéraire continue là où vous l'avez déposé) ou stop (la patrouille se termine).",
     },
     stopMarkers: {
       label: "Marqueurs d'arrêt",
-      desc: "Marqueurs d'état qui retirent un jeton de son itinéraire et l'empêchent de suivre, séparés par des points-virgules (par exemple mort ; rouge) ou aucun. Les partisans d'un leader avec l'un de ces marqueurs s'arrêtent également.",
+      desc: "Marqueurs d'état qui retirent un jeton de son itinéraire et l'empêchent de suivre, séparés par des points-virgules (par exemple dead;red) ou none (aucun). Les partisans d'un leader avec l'un de ces marqueurs s'arrêtent également.",
     },
     markerAction: {
       label: "Arrêter l'action du marqueur",
-      desc: "Ce que fait un jeton de patrouille lorsqu'il reçoit un marqueur d'arrêt : s'arrêter (il reste là où il se trouve) ou se réinitialiser (il revient à son point de départ).",
+      desc: "Ce que fait un jeton de patrouille lorsqu'il reçoit un marqueur d'arrêt : stop (il reste là où il se trouve) ou reset (il revient à son point de départ).",
     },
     wallMode: {
       label: 'Murs',
-      desc: "Ce que font les patrouilles et les suiveurs face à des murs à éclairage dynamique et à des portes et fenêtres fermées : ignorer (traverser), attendre (attendre que la voie soit libre, par exemple jusqu'à ce qu'une porte s'ouvre) ou tourner (les patrouilles font demi-tour). Chaque itinéraire peut choisir le sien, afin que les fantômes puissent toujours traverser les murs.",
+      desc: "Ce que font les patrouilles et les suiveurs face à des murs à éclairage dynamique et à des portes et fenêtres fermées : ignore (traverser), hold (attendre que la voie soit libre, par exemple jusqu'à ce qu'une porte s'ouvre) ou turn (les patrouilles font demi-tour). Chaque itinéraire peut choisir le sien, afin que les fantômes puissent toujours traverser les murs.",
     },
     wallCheck: {
       label: 'Vérification du mur',
-      desc: "centre : seul le milieu d'un jeton doit rester à l'écart des murs. width : le jeton entier le fait, donc un gros jeton ne peut pas se faufiler à travers un espace étroit.",
+      desc: "centre: seul le milieu d'un jeton doit rester à l'écart des murs. width: le jeton entier le fait, donc un gros jeton ne peut pas se faufiler à travers un espace étroit.",
     },
     oneWayWalls: {
       label: 'Murs à sens unique',
-      desc: 'Que les murs à sens unique arrêtent les jetons (bloquer) ou non (passer).',
+      desc: 'Que les murs à sens unique arrêtent les jetons (block) ou non (pass).',
     },
     transparentWalls: {
       label: 'Murs transparents',
-      desc: "Qu'il s'agisse de murs transparents, qui laissent passer la lumière, arrêtent les jetons (bloquer) ou non (passer).",
+      desc: "Qu'il s'agisse de murs transparents, qui laissent passer la lumière, arrêtent les jetons (block) ou non (pass).",
     },
     buttonStep: {
       label: 'Cellules par clic',
@@ -402,7 +402,7 @@ const TRANSLATION = {
   help: {
     menu: 'Afficher le menu.',
     start: 'Mettez les jetons sélectionnés sur un itinéraire.',
-    stop: 'Arrêtez les jetons sélectionnés (patrouilles et suivis), tous les jetons sur un itinéraire, ou tous.',
+    stop: 'Arrêtez les jetons sélectionnés (patrouilles et suivis), tous les jetons sur un itinéraire, ou all (tous).',
     reset: 'Remettez les jetons là où ils ont commencé et arrêtez-les.',
     pause: 'Mettez en pause ou reprenez chaque patrouille.',
     lock: 'Maintenez les jetons sélectionnés en place ou relâchez-les.',
@@ -417,13 +417,12 @@ const TRANSLATION = {
       "Créez un itinéraire sur lequel les jetons errent à l'intérieur du dessin fermé sélectionné, rebondissant sur ses bords.",
     record:
       'Enregistrez un itinéraire en déplaçant le jeton sélectionné avec les boutons ou en le faisant glisser.',
-    route:
-      "Modifiez une option d'itinéraire : mode, intervalle, maximum, aléatoire, murs ou début.",
+    route: "Modifiez une option d'itinéraire : mode, interval, max, random, walls, start.",
     show: "Afficher les détails et les boutons d'un itinéraire.",
     rename: 'Renommer un itinéraire.',
     copy: 'Copiez un itinéraire sous un nouveau nom.',
     remove: 'Supprimer un itinéraire (demande en premier).',
-    ids: "Agissez sur les jetons avec ces identifiants au lieu de ceux sélectionnés, afin que d'autres mods tels que les ScriptCards puissent contrôler les jetons. Remove --ids retire les jetons de leurs itinéraires ; il ne supprime jamais un itinéraire.",
+    ids: "Agissez sur les jetons avec ces identifiants au lieu de ceux sélectionnés, afin que d'autres mods tels que les ScriptCards puissent contrôler les jetons. remove --ids retire les jetons de leurs itinéraires ; il ne supprime jamais un itinéraire.",
     list: 'Répertoriez les itinéraires ou les jetons contrôlés.',
     examples: "Ajoutez les exemples d'itinéraires.",
     export: 'Afficher les itinéraires sous forme de texte à copier dans un autre jeu.',
@@ -479,14 +478,14 @@ const TRANSLATION = {
       heading: "Options d'itinéraire",
       colOption: 'Option',
       colMeaning: 'Signification',
-      mode: 'boucle, pingpong (aller et retour) ou une fois.',
+      mode: 'loop (boucle), pingpong (aller et retour) ou once (une fois).',
       interval: "Millisecondes par étape pour cet itinéraire, ou 0 pour l'intervalle global.",
       max: 'Le plus grand nombre de jetons pouvant être sur la route en même temps, ou 0 pour aucune limite.',
-      random: 'activé : chaque jeton commence à un point aléatoire le long du parcours.',
+      random: 'on: chaque jeton commence à un point aléatoire le long du parcours.',
       walls:
-        'ignorer (traverser les murs), maintenir (attendre devant les murs et les portes fermées), tourner (faire demi-tour) ou par défaut (utiliser le paramètre Murs).',
+        'ignore (traverser les murs), hold (attendre devant les murs et les portes fermées), turn (faire demi-tour) ou default (utiliser le paramètre Murs).',
       start:
-        "set : les jetons sautent à la position du jeton sélectionné lorsqu'ils démarrent. clair : ils commencent là où ils en sont.",
+        "set: les jetons sautent à la position du jeton sélectionné lorsqu'ils démarrent. clear: ils commencent là où ils en sont.",
     },
     tokens: {
       heading: 'Contrôler les jetons',
@@ -498,8 +497,8 @@ const TRANSLATION = {
         'Les abonnés peuvent suivre d’autres abonnés en créant une chaîne ou une colonne.',
         "En file indienne, chaque suiveur reste assez loin derrière pour ne pas toucher le jeton de devant, d'après le plus grand côté de chacun, si bien que les chariots et voitures plus grands qu'une case ne se chevauchent pas.",
         "Faire glisser un jeton de patrouille permet à la patrouille de continuer là où vous l'avez déposé, à moins que le déplacement d'une patrouille ne soit réglé pour s'arrêter.",
-        "Murs : lorsque l'option Murs est activée, les patrouilles et les suiveurs ne traversent pas les murs à éclairage dynamique ou les portes et fenêtres fermées ; portes et fenêtres ouvertes les laissent passer. Donnez à un itinéraire ses propres options de murs (par exemple ignorer un fantôme).",
-        "Marqueurs d'arrêt : un jeton qui obtient l'un de ces marqueurs de statut (par exemple mort) quitte son itinéraire et arrête de le suivre, ainsi que les partisans d'un leader qui obtiennent un arrêt également. Définissez-les avec !tokencontroller set stopMarkers dead;red. Cela fonctionne également lorsqu'un autre Mod ajoute le marqueur.",
+        "Murs : lorsque l'option Murs est activée, les patrouilles et les suiveurs ne traversent pas les murs à éclairage dynamique ou les portes et fenêtres fermées ; portes et fenêtres ouvertes les laissent passer. Donnez à un itinéraire sa propre option walls (par exemple ignore pour un fantôme).",
+        "Marqueurs d'arrêt : un jeton qui obtient l'un de ces marqueurs de statut (par exemple dead) quitte son itinéraire et arrête de le suivre, ainsi que les partisans d'un leader qui obtiennent un arrêt également. Définissez-les avec !tokencontroller set stopMarkers dead;red. Cela fonctionne également lorsqu'un autre Mod ajoute le marqueur.",
       ],
     },
     grids: {

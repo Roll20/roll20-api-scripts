@@ -116,7 +116,7 @@ const TRANSLATION = {
     },
     selectOneDrawing:
       'Desenhe a rota com uma ferramenta de desenho, selecione-a (arraste uma caixa ao redor de um contorno fino se clicar em errado) e tente novamente.',
-    usageRoute: 'Opções: modo, intervalo, máximo, aleatório, paredes, início.',
+    usageRoute: 'Opções: mode, interval, max, random, walls, start.',
     routeOnOtherPage: 'As rotas desenhadas funcionam apenas na página em que foram desenhadas.',
     startOnOtherPage: 'Limpe o início fixo ou mova o token para essa página primeiro.',
     noLeader: 'Selecione o líder e clique em Líder, ou dê seu nome: !tokencontroller follow Name',
@@ -314,59 +314,59 @@ const TRANSLATION = {
     },
     movement: {
       label: 'Movimento',
-      desc: 'a célula move uma célula por etapa; segmento move uma etapa inteira (como U3) de uma só vez, como fez a versão 4.',
+      desc: 'cell move uma célula por etapa; segment move uma etapa inteira (como U3) de uma só vez, como fez a versão 4.',
     },
     facing: {
       label: 'Fichas de Turno',
-      desc: 'Vire as fichas para onde elas estão indo: para fora, ou para a direção que a arte da ficha está voltada (para cima, para baixo, para a esquerda ou para a direita).',
+      desc: 'Vire as fichas para onde elas estão indo: off (não vire), ou para a direção que a arte da ficha está voltada: up (para cima), down (para baixo), left (para a esquerda) ou right (para a direita).',
     },
     combatDetection: {
       label: 'Detecção de Combate',
-      desc: 'Como o combate é percebido: rastreador (o rastreador de turno está aberto com alguém nele), manual (os botões Ligar/Desligar Combate) ou ambos.',
+      desc: 'Como o combate é percebido: tracker (o rastreador de turno está aberto com alguém nele), manual (os botões Ligar/Desligar Combate) ou both (ambos).',
     },
     combatBehaviour: {
       label: 'Comportamento de Combate',
-      desc: 'O que as patrulhas fazem em combate: pausar, pisar (mover-se uma vez cada vez que passa o turno) ou ignorar (continuar em movimento).',
+      desc: 'O que as patrulhas fazem em combate: pause (pausar), step (mover-se uma vez cada vez que passa o turno) ou ignore (continuar em movimento).',
     },
     lockMode: {
       label: 'Modo de bloqueio',
-      desc: 'Como Lock mantém um token: nativo (bloqueio de posição do próprio Roll20, para que ninguém possa arrastá-lo), reverter (os movimentos são desfeitos) ou congelar (ele para de patrulhar e seguir, mas ainda pode ser arrastado).',
+      desc: 'Como Lock mantém um token: native (bloqueio de posição do próprio Roll20, para que ninguém possa arrastá-lo), revert (os movimentos são desfeitos) ou freeze (ele para de patrulhar e seguir, mas ainda pode ser arrastado).',
     },
     lockMarker: {
       label: 'Marcador de bloqueio',
-      desc: 'Marcador de status mostrado em tokens bloqueados ou nenhum. Os jogadores podem ver os marcadores.',
+      desc: 'Marcador de status mostrado em tokens bloqueados ou none (nenhum). Os jogadores podem ver os marcadores.',
     },
     followMode: {
       label: 'Modo Seguir',
-      desc: 'trilha: os seguidores caminham em fila indiana seguindo os passos do líder. formação: os seguidores mantêm seu lugar ao redor do líder (arraste um seguidor para mudar seu lugar).',
+      desc: 'trail: os seguidores caminham em fila indiana seguindo os passos do líder. formation: os seguidores mantêm seu lugar ao redor do líder (arraste um seguidor para mudar seu lugar).',
     },
     manualMove: {
       label: 'Arrastando uma patrulha',
-      desc: 'Ao arrastar uma ficha de patrulha: continue (a rota continua de onde você a soltou) ou pare (a patrulha termina).',
+      desc: 'Ao arrastar uma ficha de patrulha: continue (a rota continua de onde você a soltou) ou stop (a patrulha termina).',
     },
     stopMarkers: {
       label: 'Marcadores de parada',
-      desc: 'Marcadores de status que desviam um token de sua rota e o impedem de segui-lo, separados por ponto e vírgula (por exemplo, morto; vermelho) ou nenhum. Seguidores de um líder com um desses marcadores também param.',
+      desc: 'Marcadores de status que desviam um token de sua rota e o impedem de segui-lo, separados por ponto e vírgula (por exemplo, dead;red) ou none (nenhum). Seguidores de um líder com um desses marcadores também param.',
     },
     markerAction: {
       label: 'Parar ação do marcador',
-      desc: 'O que uma ficha de patrulha faz quando recebe um Marcador de Parada: parar (permanece onde está) ou reiniciar (volta para onde começou).',
+      desc: 'O que uma ficha de patrulha faz quando recebe um Marcador de Parada: stop (permanece onde está) ou reset (volta para onde começou).',
     },
     wallMode: {
       label: 'Paredes',
-      desc: 'O que as patrulhas e os seguidores fazem em paredes de iluminação dinâmica e portas e janelas fechadas: ignorar (passar), segurar (esperar até que o caminho esteja livre, por exemplo, até que uma porta se abra) ou virar (as patrulhas voltam). Cada rota pode escolher a sua própria, então os fantasmas ainda podem atravessar paredes.',
+      desc: 'O que as patrulhas e os seguidores fazem em paredes de iluminação dinâmica e portas e janelas fechadas: ignore (passar), hold (esperar até que o caminho esteja livre, por exemplo, até que uma porta se abra) ou turn (as patrulhas voltam). Cada rota pode escolher a sua própria, então os fantasmas ainda podem atravessar paredes.',
     },
     wallCheck: {
       label: 'Verificação de parede',
-      desc: 'centro: apenas o meio de uma ficha deve ficar longe das paredes. largura: o token inteiro o faz, portanto, um token grande não pode passar por uma lacuna estreita.',
+      desc: 'centre: apenas o meio de uma ficha deve ficar longe das paredes. width: o token inteiro o faz, portanto, um token grande não pode passar por uma lacuna estreita.',
     },
     oneWayWalls: {
       label: 'Paredes Unidirecionais',
-      desc: 'Se as paredes unidirecionais param os tokens (bloquear) ou não (passar).',
+      desc: 'Se as paredes unidirecionais param os tokens (block) ou não (pass).',
     },
     transparentWalls: {
       label: 'Paredes transparentes',
-      desc: 'Sejam paredes transparentes, que deixam passar luz, fichas de parada (bloqueio) ou não (passagem).',
+      desc: 'Sejam paredes transparentes, que deixam passar luz, fichas de parada (block) ou não (pass).',
     },
     buttonStep: {
       label: 'Células por clique',
@@ -393,7 +393,7 @@ const TRANSLATION = {
   help: {
     menu: 'Mostre o cardápio.',
     start: 'Coloque os tokens selecionados em uma rota.',
-    stop: 'Pare os tokens selecionados (patrulhas e seguimento), todos os tokens em uma rota ou todos.',
+    stop: 'Pare os tokens selecionados (patrulhas e seguimento), todos os tokens em uma rota ou all (todos).',
     reset: 'Retorne os tokens para onde eles começaram e pare-os.',
     pause: 'Pause ou retome cada patrulha.',
     lock: 'Segure os tokens selecionados no lugar ou solte-os.',
@@ -406,7 +406,7 @@ const TRANSLATION = {
     bounce:
       'Crie uma rota na qual os tokens vagam dentro do desenho fechado selecionado, ricocheteando em suas bordas.',
     record: 'Grave uma rota movendo o token selecionado com botões ou arrastando-o.',
-    route: 'Altere uma opção de rota: modo, intervalo, máximo, aleatório, paredes ou início.',
+    route: 'Altere uma opção de rota: mode, interval, max, random, walls, start.',
     show: 'Mostrar detalhes e botões de uma rota.',
     rename: 'Renomeie uma rota.',
     copy: 'Copie uma rota com um novo nome.',
@@ -467,14 +467,14 @@ const TRANSLATION = {
       heading: 'Opções de rota',
       colOption: 'Opção',
       colMeaning: 'Significado',
-      mode: 'loop, pingue-pongue (para frente e para trás) ou uma vez.',
+      mode: 'loop (laço), pingpong (vai e volta) ou once (uma vez).',
       interval: 'Milissegundos por etapa para esta rota ou 0 para o intervalo global.',
       max: 'O maior número de tokens que podem estar na rota de uma só vez, ou 0 sem limite.',
       random: 'on: cada token começa em um ponto aleatório ao longo da rota.',
       walls:
-        'ignorar (atravessar paredes), segurar (esperar nas paredes e portas fechadas), virar (voltar) ou padrão (usar a configuração Paredes).',
+        'ignore (atravessar paredes), hold (esperar nas paredes e portas fechadas), turn (voltar) ou default (usar a configuração Paredes).',
       start:
-        'set: os tokens saltam para a posição do token selecionado quando são iniciados. claro: eles começam onde estão.',
+        'set: os tokens saltam para a posição do token selecionado quando são iniciados. clear: eles começam onde estão.',
     },
     tokens: {
       heading: 'Controle de tokens',
@@ -486,8 +486,8 @@ const TRANSLATION = {
         'Os seguidores podem seguir outros seguidores, formando uma corrente ou coluna.',
         'Em fila indiana, cada seguidor fica atrás o bastante para não encostar no token da frente, pelo lado maior de cada um, então carroças e carros maiores que um quadrado não se sobrepõem.',
         'Arrastar uma ficha de patrulha continua a patrulha de onde você a soltou, a menos que Arrastar uma Patrulha esteja definido para parar.',
-        'Paredes: com a configuração Paredes ativada, patrulhas e seguidores não transitam por paredes com iluminação dinâmica ou portas e janelas fechadas; portas e janelas abertas os deixam passar. Dê a uma rota sua própria opção de paredes (por exemplo, ignorar um fantasma).',
-        'Marcadores de parada: um token que recebe um desses marcadores de status (por exemplo, morto) sai de sua rota e para de seguir, e os seguidores de um líder que recebe uma parada também. Defina-os com !tokencontroller set stopMarkers dead;red. Isso também funciona quando outro Mod adiciona o marcador.',
+        'Paredes: com a configuração Paredes ativada, patrulhas e seguidores não transitam por paredes com iluminação dinâmica ou portas e janelas fechadas; portas e janelas abertas os deixam passar. Dê a uma rota sua própria opção walls (por exemplo, ignore para um fantasma).',
+        'Marcadores de parada: um token que recebe um desses marcadores de status (por exemplo, dead) sai de sua rota e para de seguir, e os seguidores de um líder que recebe uma parada também. Defina-os com !tokencontroller set stopMarkers dead;red. Isso também funciona quando outro Mod adiciona o marcador.',
       ],
     },
     grids: {

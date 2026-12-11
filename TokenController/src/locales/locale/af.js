@@ -108,7 +108,7 @@ const TRANSLATION = {
   },
   hints: {
     noTokens: 'Kies eers die tekens op die kaart.',
-    noRouteName: 'Byvoorbeeld: !tokenbeheerder voeg Guard Walk U2R2D2L2 by',
+    noRouteName: 'Byvoorbeeld: !tokencontroller add Guard Walk U2R2D2L2',
     routeNotFound: 'Tik !tokencontroller list om alle roetes te sien.',
     code: {
       empty: 'Byvoorbeeld: U2R2D2L2',
@@ -118,7 +118,7 @@ const TRANSLATION = {
     },
     selectOneDrawing:
       "Teken die roete met 'n tekengereedskap, kies dit (sleep 'n blokkie om 'n dun buitelyn as jy dit mis deur te klik), probeer dan weer.",
-    usageRoute: 'Opsies: modus, interval, maksimum, ewekansig, mure, begin.',
+    usageRoute: 'Opsies: mode, interval, max, random, walls, start.',
     routeOnOtherPage: 'Getekende roetes werk net op die bladsy waarop hulle geteken is.',
     startOnOtherPage: 'Maak die vaste begin skoon, of skuif eers die teken na daardie bladsy.',
     noLeader: 'Kies die leier en klik Leier, of gee sy naam: !tokencontroller follow Name',
@@ -129,7 +129,7 @@ const TRANSLATION = {
       "Een teken is in lyn met die rooster; twee tekens in naburige selle van 'n ry bepaal ook die selgrootte.",
     calibrateFailed:
       'Maak seker dat die tokens in naburige selle van dieselfde ry is (kolom op Hex (H) bladsye).',
-    unknownCommand: 'Tik !tokencontroller-hulp vir die lys opdragte.',
+    unknownCommand: 'Tik !tokencontroller help vir die lys opdragte.',
     tokenLocked: 'Ontsluit eers die teken.',
     tokenMarked: 'Verwyder die merker, of verander die Stop Merkers instelling.',
     outsideArea:
@@ -319,59 +319,59 @@ const TRANSLATION = {
     },
     movement: {
       label: 'Beweging',
-      desc: "sel beweeg een sel per stap; segment beweeg 'n hele stap (soos U3) op een slag, soos weergawe 4 gedoen het.",
+      desc: "cell beweeg een sel per stap; segment beweeg 'n hele stap (soos U3) op een slag, soos weergawe 4 gedoen het.",
     },
     facing: {
       label: 'Draai Tokens',
-      desc: 'Draai tekens om te wys waarheen hulle gaan: af, of die manier waarop die tekenkuns wys (op, af, links of regs).',
+      desc: 'Draai tekens om te wys waarheen hulle gaan: off (moenie draai nie), of die manier waarop die tekenkuns wys: up (op), down (af), left (links) of right (regs).',
     },
     combatDetection: {
       label: 'Gevegsopsporing',
-      desc: 'Hoe gevegte opgemerk word: spoorsnyer (die beurt spoorsnyer is oop met iemand daarin), handleiding (die Combat On/Off knoppies) of albei.',
+      desc: 'Hoe gevegte opgemerk word: tracker (die beurt spoorsnyer is oop met iemand daarin), manual (die Combat On/Off knoppies) of both (albei).',
     },
     combatBehaviour: {
       label: 'Gevegsgedrag',
-      desc: "Wat patrollies in 'n geveg doen: breek, trap (beweeg een keer elke keer as die beurt verbygaan) of ignoreer (hou aan beweeg).",
+      desc: "Wat patrollies in 'n geveg doen: pause (breek), step (beweeg een keer elke keer as die beurt verbygaan) of ignore (hou aan beweeg).",
     },
     lockMode: {
       label: 'Sluitmodus',
-      desc: "Hoe Lock 'n teken hou: inheems (Roll20 se eie posisieslot, sodat niemand dit kan sleep nie), keer terug (skuiwe word ongedaan gemaak) of vries (dit hou op patrolleer en volg, maar kan steeds gesleep word).",
+      desc: "Hoe Lock 'n teken hou: native (Roll20 se eie posisieslot, sodat niemand dit kan sleep nie), revert (skuiwe word ongedaan gemaak) of freeze (dit hou op patrolleer en volg, maar kan steeds gesleep word).",
     },
     lockMarker: {
       label: 'Slot Merker',
-      desc: 'Statusmerker wat op geslote tekens gewys word, of geen. Spelers kan merkers sien.',
+      desc: 'Statusmerker wat op geslote tekens gewys word, of none (geen). Spelers kan merkers sien.',
     },
     followMode: {
       label: 'Volgmodus',
-      desc: "roete: volgelinge loop in 'n enkele ry in die leier se voetspore. vorming: volgelinge hou hul plek rondom die leier (sleep 'n volger om sy plek te verander).",
+      desc: "trail: volgelinge loop in 'n enkele ry in die leier se voetspore. formation: volgelinge hou hul plek rondom die leier (sleep 'n volger om sy plek te verander).",
     },
     manualMove: {
       label: "Sleep 'n patrollie",
-      desc: "Wanneer jy 'n patrollieteken sleep: gaan voort (die roete gaan voort van waar jy dit laat val het) of stop (die patrollie eindig).",
+      desc: "Wanneer jy 'n patrollieteken sleep: continue (die roete gaan voort van waar jy dit laat val het) of stop (die patrollie eindig).",
     },
     stopMarkers: {
       label: 'Stop Merkers',
-      desc: "Statusmerkers wat 'n teken van sy roete afhaal en keer dat dit volg, geskei deur kommapunte (byvoorbeeld dood;rooi), of geen. Volgers van 'n leier met een van hierdie merkers stop ook.",
+      desc: "Statusmerkers wat 'n teken van sy roete afhaal en keer dat dit volg, geskei deur kommapunte (byvoorbeeld dead;red), of none (geen). Volgers van 'n leier met een van hierdie merkers stop ook.",
     },
     markerAction: {
       label: 'Stop Merker Aksie',
-      desc: "Wat 'n patrollieteken doen wanneer dit 'n stopmerker kry: stop (dit bly waar dit is) of herstel (dit gaan terug na waar dit begin het).",
+      desc: "Wat 'n patrollieteken doen wanneer dit 'n stopmerker kry: stop (dit bly waar dit is) of reset (dit gaan terug na waar dit begin het).",
     },
     wallMode: {
       label: 'Mure',
-      desc: "Wat patrollies en volgelinge doen by dinamiese beligtingsmure en toe deure en vensters: ignoreer (loop deur), hou vas (wag totdat die pad oop is, byvoorbeeld totdat 'n deur oopgaan) of draai (patrollies draai terug). Elke roete kan sy eie kies, so spoke kan steeds deur mure loop.",
+      desc: "Wat patrollies en volgelinge doen by dinamiese beligtingsmure en toe deure en vensters: ignore (loop deur), hold (wag totdat die pad oop is, byvoorbeeld totdat 'n deur oopgaan) of turn (patrollies draai terug). Elke roete kan sy eie kies, so spoke kan steeds deur mure loop.",
     },
     wallCheck: {
       label: 'Muurtjek',
-      desc: "middel: slegs die middel van 'n teken moet wegbly van mure. breedte: die hele teken doen dit, so 'n groot teken kan nie deur 'n nou gaping druk nie.",
+      desc: "centre: slegs die middel van 'n teken moet wegbly van mure. width: die hele teken doen dit, so 'n groot teken kan nie deur 'n nou gaping druk nie.",
     },
     oneWayWalls: {
       label: 'Eenrigtingmure',
-      desc: 'Of eenrigtingmure stoptekens (blok) of nie (slaag).',
+      desc: 'Of eenrigtingmure stoptekens (block) of nie (pass).',
     },
     transparentWalls: {
       label: 'Sien-Deur Mure',
-      desc: 'Of deursigtige mure, wat lig deurlaat, tekens stop (blok) of nie (slaag).',
+      desc: 'Of deursigtige mure, wat lig deurlaat, tekens stop (block) of nie (pass).',
     },
     buttonStep: {
       label: 'Selle per klik',
@@ -398,7 +398,7 @@ const TRANSLATION = {
   help: {
     menu: 'Wys die spyskaart.',
     start: "Plaas die geselekteerde tekens op 'n roete.",
-    stop: "Stop die geselekteerde tekens (patrollies en volg), elke teken op 'n roete, of almal.",
+    stop: "Stop die geselekteerde tekens (patrollies en volg), elke teken op 'n roete, of all (almal).",
     reset: 'Bring tekens terug na waar hulle begin het en stop hulle.',
     pause: 'Onderbreek of hervat elke patrollie.',
     lock: 'Hou die geselekteerde tekens in plek, of laat hulle los.',
@@ -412,12 +412,12 @@ const TRANSLATION = {
       "Skep 'n roete waarop tokens binne die geselekteerde geslote tekening dwaal en van sy rande af bons.",
     record:
       "Teken 'n roete op deur die geselekteerde teken met knoppies te skuif of deur dit te sleep.",
-    route: "Verander 'n roete-opsie: modus, interval, maksimum, ewekansig, mure of begin.",
+    route: "Verander 'n roete-opsie: mode, interval, max, random, walls, start.",
     show: "Wys 'n roete se besonderhede en knoppies.",
     rename: "Hernoem 'n roete.",
     copy: "Kopieer 'n roete onder 'n nuwe naam.",
     remove: "Verwyder 'n roete (vra eers).",
-    ids: "Reageer op die tokens met hierdie ID's in plaas van die geselekteerdes, sodat ander Mods soos ScriptCards tokens kan beheer. verwyder --ids neem die tekens van hul roetes af; dit verwyder nooit 'n roete nie.",
+    ids: "Reageer op die tokens met hierdie ID's in plaas van die geselekteerdes, sodat ander Mods soos ScriptCards tokens kan beheer. remove --ids neem die tekens van hul roetes af; dit verwyder nooit 'n roete nie.",
     list: 'Lys die roetes, of die tekens wat beheer word.',
     examples: 'Voeg die voorbeeldroetes by.',
     export: "Wys roetes as teks om na 'n ander speletjie te kopieer.",
@@ -473,14 +473,14 @@ const TRANSLATION = {
       heading: 'Roete-opsies',
       colOption: 'Opsie',
       colMeaning: 'Betekenis',
-      mode: 'lus, pingpong (heen en weer) of een keer.',
+      mode: 'loop (lus), pingpong (heen en weer) of once (een keer).',
       interval: 'Millisekondes per stap vir hierdie roete, of 0 vir die globale interval.',
       max: 'Die meeste tekens wat gelyktydig op die roete kan wees, of 0 vir geen limiet nie.',
-      random: "aan: elke teken begin by 'n ewekansige punt langs die roete.",
+      random: "on: elke teken begin by 'n ewekansige punt langs die roete.",
       walls:
-        'ignoreer (loop deur mure), hou (wag by mure en toe deure), draai (draai terug) of verstek (gebruik die Mure-instelling).',
+        'ignore (loop deur mure), hold (wag by mure en toe deure), turn (draai terug) of default (gebruik die Mure-instelling).',
       start:
-        'stel: tokens spring na die geselekteerde token se posisie wanneer hulle begin. duidelik: hulle begin waar hulle staan.',
+        'set: tokens spring na die geselekteerde token se posisie wanneer hulle begin. clear: hulle begin waar hulle staan.',
     },
     tokens: {
       heading: 'Beheer Tokens',
@@ -488,12 +488,12 @@ const TRANSLATION = {
         "'n Teken is op een roete op 'n slag. Deur dit op 'n ander roete te begin, vervang die eerste.",
         'Stop laat tekens waar hulle is. Herstel plaas hulle terug waar hulle was voordat hulle begin het, op hul oorspronklike laag.',
         "Slot hou 'n teken in plek. Geslote tekens patrolleer of volg nie totdat dit oopgesluit is nie.",
-        'Volg: kies die leier en klik Leier, kies dan die volgers en klik Volg. Jy kan ook die leier se naam tik: !tokencontroller volg Goblin Boss. Volgers volg tekens wat patrolleer, tekens wat jy sleep en tekens wat deur TokenMod geskuif word.',
+        'Volg: kies die leier en klik Leier, kies dan die volgers en klik Volg. Jy kan ook die leier se naam tik: !tokencontroller follow Goblin Boss. Volgers volg tekens wat patrolleer, tekens wat jy sleep en tekens wat deur TokenMod geskuif word.',
         "Volgers kan ander volgelinge volg, 'n ketting of 'n kolom maak.",
         "In 'n enkele ry bly elke volgeling ver genoeg agter om die token voor hom vry te laat, gemeet aan die langer kant van elkeen, sodat waens en karre groter as een blokkie nie oorvleuel nie.",
         "Deur 'n patrollieteken te sleep, dra die patrollie voort van waar jy dit laat val, tensy Sleep 'n patrollie gestel is om te stop.",
-        "Mure: met die Mure aan, loop patrollies en volgelinge nie deur dinamiese beligtingsmure of toe deure en vensters nie; oop deure en vensters laat hulle deur. Gee 'n roete sy eie mure opsie (byvoorbeeld ignoreer vir 'n spook).",
-        "Stopmerkers: 'n teken wat een van hierdie statusmerkers kry (byvoorbeeld dood) verlaat sy roete en hou op om te volg, en die volgelinge van 'n leier wat een stop kry ook. Stel hulle met !tokenbeheerder stel stopMerkers dood;rooi. Dit werk ook wanneer 'n ander Mod die merker byvoeg.",
+        "Mure: met die Mure aan, loop patrollies en volgelinge nie deur dinamiese beligtingsmure of toe deure en vensters nie; oop deure en vensters laat hulle deur. Gee 'n roete sy eie opsie walls (byvoorbeeld ignore vir 'n spook).",
+        "Stopmerkers: 'n teken wat een van hierdie statusmerkers kry (byvoorbeeld dead) verlaat sy roete en hou op om te volg, en die volgelinge van 'n leier wat een stop kry ook. Stel hulle met !tokencontroller set stopMarkers dead;red. Dit werk ook wanneer 'n ander Mod die merker byvoeg.",
       ],
     },
     grids: {
@@ -524,7 +524,7 @@ const TRANSLATION = {
     settings: {
       heading: 'Instellings',
       intro:
-        'Verander instellings vanaf die kieslys, met !tokencontroller stel <setting> <value>, of op die Mod instellings bladsy in die API Scripts skerm.',
+        'Verander instellings vanaf die kieslys, met !tokencontroller set <setting> <value>, of op die Mod instellings bladsy in die API Scripts skerm.',
       colKey: 'Sleutel',
       colName: 'Instelling',
       colDesc: 'Beskrywing',
@@ -534,7 +534,7 @@ const TRANSLATION = {
       points: [
         'Paadjies, patrollietekens, slotte, volgelinge en onvoltooide konsepte word gehou. Konsepte word roetes wat eindig op "(konsep)".',
         'Jou weergawe 4-instellings word behou: interval, substappe, rotasie, gevegspatrollie en eenhede per klik.',
-        "Die !tc- en !tokenbeheer-opdragte en die T-Cntrl_-makro's bly werk. Die tabel toon die nuwe opdragte.",
+        "Die !tc- en !token-control-opdragte en die T-Cntrl_-makro's bly werk. Die tabel toon die nuwe opdragte.",
         "Weergawe 4 het die hele spyskaart na elke aksie gestuur; weergawe 5 stuur eerder 'n kort antwoord.",
         'Die Pixels Per Unit-instelling is weg: die selgrootte kom van elke bladsy af. HTML Builder is nie meer nodig nie.',
         'Die ou Gebruiksgids-uitdeelstuk, wat elke speler kon sien, word vervang deur hierdie GM-alleen-uitdeelstuk.',

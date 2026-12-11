@@ -117,7 +117,7 @@ const TRANSLATION = {
   },
   hints: {
     noTokens: 'Wählen Sie zuerst die Token auf der Karte aus.',
-    noRouteName: 'Beispiel: !tokencontroller fügt Guard Walk U2R2D2L2 hinzu',
+    noRouteName: 'Beispiel: !tokencontroller add Guard Walk U2R2D2L2',
     routeNotFound: 'Geben Sie !tokencontroller list ein, um alle Routen anzuzeigen.',
     code: {
       empty: 'Zum Beispiel: U2R2D2L2',
@@ -128,7 +128,7 @@ const TRANSLATION = {
     },
     selectOneDrawing:
       'Zeichnen Sie die Route mit einem Zeichenwerkzeug, wählen Sie sie aus (ziehen Sie einen Rahmen um einen dünnen Umriss, wenn Sie darauf klicken, und versuchen Sie es erneut).',
-    usageRoute: 'Optionen: Modus, Intervall, Max, Zufall, Wände, Start.',
+    usageRoute: 'Optionen: mode, interval, max, random, walls, start.',
     routeOnOtherPage:
       'Gezeichnete Routen funktionieren nur auf der Seite, auf der sie gezeichnet wurden.',
     startOnOtherPage:
@@ -160,7 +160,7 @@ const TRANSLATION = {
     combatTrackerOnly:
       'Die Kampferkennung ist auf den Runden-Tracker eingestellt, sodass dieser Schalter keine Wirkung hat, bis Sie ihn ändern.',
     unitPx:
-      'Version 5 liest die Zellengröße von jeder Seite, sodass die alte Einstellung „Pixel pro Einheit“ nicht mehr verwendet wird. Wenn die Token nicht ausgerichtet sind, verwenden Sie !tokencontroller kalibrieren.',
+      'Version 5 liest die Zellengröße von jeder Seite, sodass die alte Einstellung „Pixel pro Einheit“ nicht mehr verwendet wird. Wenn die Token nicht ausgerichtet sind, verwenden Sie !tokencontroller calibrate.',
   },
   values: {
     on: 'An',
@@ -334,59 +334,59 @@ const TRANSLATION = {
     },
     movement: {
       label: 'Bewegung',
-      desc: 'Zelle bewegt sich eine Zelle pro Schritt; Das Segment bewegt einen ganzen Schritt (z. B. U3) auf einmal, wie es in Version 4 der Fall war.',
+      desc: 'cell bewegt sich eine Zelle pro Schritt; segment bewegt einen ganzen Schritt (z. B. U3) auf einmal, wie es in Version 4 der Fall war.',
     },
     facing: {
       label: 'Spielsteine umdrehen',
-      desc: 'Drehen Sie die Spielsteine so, dass sie dorthin zeigen, wo sie hingehören: weg, oder in die Richtung, in die das Spielsteinbild zeigt (nach oben, unten, links oder rechts).',
+      desc: 'Drehen Sie die Token in die Richtung, in die sie gehen: off (nicht drehen), oder in die Richtung, in die das Spielsteinbild zeigt: up (nach oben), down (unten), left (links) oder right (rechts).',
     },
     combatDetection: {
       label: 'Kampferkennung',
-      desc: 'Wie der Kampf wahrgenommen wird: Tracker (der Turn-Tracker ist geöffnet, wenn sich jemand darin befindet), manuell (die Schaltflächen „Kampf ein/aus“) oder beides.',
+      desc: 'Wie der Kampf wahrgenommen wird: tracker (der Turn-Tracker ist geöffnet, wenn sich jemand darin befindet), manual (die Schaltflächen „Kampf ein/aus“) oder both (beides).',
     },
     combatBehaviour: {
       label: 'Kampfverhalten',
-      desc: 'Was Patrouillen im Kampf tun: Pause, Schritt (sich einmal bewegen, wenn die Runde vorbei ist) oder ignorieren (sich weiterbewegen).',
+      desc: 'Was Patrouillen im Kampf tun: pause (Pause), step (sich einmal bewegen, wenn die Runde vorbei ist) oder ignore (sich weiterbewegen).',
     },
     lockMode: {
       label: 'Sperrmodus',
-      desc: 'Wie Lock ein Token hält: native (Roll20s eigene Positionssperre, sodass niemand es ziehen kann), Revert (Bewegungen werden rückgängig gemacht) oder Freeze (es hört auf zu patrouillieren und zu folgen, kann aber immer noch gezogen werden).',
+      desc: 'Wie Lock ein Token hält: native (Roll20s eigene Positionssperre, sodass niemand es ziehen kann), revert (Bewegungen werden rückgängig gemacht) oder freeze (es hört auf zu patrouillieren und zu folgen, kann aber immer noch gezogen werden).',
     },
     lockMarker: {
       label: 'Sperrmarkierung',
-      desc: 'Statusmarkierung wird auf gesperrten Token angezeigt oder keine. Spieler können Markierungen sehen.',
+      desc: 'Statusmarkierung wird auf gesperrten Token angezeigt oder none (keine). Spieler können Markierungen sehen.',
     },
     followMode: {
       label: 'Folgemodus',
-      desc: 'Spur: Anhänger gehen im Gänsemarsch in die Fußstapfen des Anführers. Formation: Anhänger behalten ihren Platz um den Anführer herum (ziehen Sie einen Anhänger, um seinen Platz zu ändern).',
+      desc: 'trail: Anhänger gehen im Gänsemarsch in die Fußstapfen des Anführers. formation: Anhänger behalten ihren Platz um den Anführer herum (ziehen Sie einen Anhänger, um seinen Platz zu ändern).',
     },
     manualMove: {
       label: 'Eine Patrouille ziehen',
-      desc: 'Wenn Sie einen Patrouillenmarker ziehen: Fahren Sie fort (die Route wird an der Stelle fortgesetzt, an der Sie sie abgelegt haben) oder stoppen Sie (die Patrouille endet).',
+      desc: 'Wenn Sie einen Patrouillenmarker ziehen: continue (die Route wird an der Stelle fortgesetzt, an der Sie sie abgelegt haben) oder stop (die Patrouille endet).',
     },
     stopMarkers: {
       label: 'Stoppmarkierungen',
-      desc: 'Statusmarkierungen, die einen Token von seiner Route abhalten und ihn daran hindern, ihm zu folgen, getrennt durch Semikolons (z. B. dead;red) oder keine. Anhänger eines Anführers mit einem dieser Marker bleiben ebenfalls stehen.',
+      desc: 'Statusmarkierungen, die einen Token von seiner Route abhalten und ihn daran hindern, ihm zu folgen, getrennt durch Semikolons (z. B. dead;red) oder none (keine). Anhänger eines Anführers mit einem dieser Marker bleiben ebenfalls stehen.',
     },
     markerAction: {
       label: 'Markierungsaktion stoppen',
-      desc: 'Was ein Patrouillenmarker tut, wenn er einen Stoppmarker erhält: anhalten (er bleibt dort, wo er ist) oder zurücksetzen (er geht dorthin zurück, wo er begonnen hat).',
+      desc: 'Was ein Patrouillenmarker tut, wenn er einen Stoppmarker erhält: stop (er bleibt dort, wo er ist) oder reset (er geht dorthin zurück, wo er begonnen hat).',
     },
     wallMode: {
       label: 'Wände',
-      desc: 'Was Patrouillen und Verfolger bei dynamischen Beleuchtungswänden und geschlossenen Türen und Fenstern tun: ignorieren (durchgehen), halten (warten, bis der Weg frei ist, zum Beispiel bis sich eine Tür öffnet) oder umdrehen (Streifen umdrehen). Jeder Weg kann seinen eigenen wählen, sodass Geister immer noch durch Wände gehen können.',
+      desc: 'Was Patrouillen und Verfolger bei dynamischen Beleuchtungswänden und geschlossenen Türen und Fenstern tun: ignore (durchgehen), hold (warten, bis der Weg frei ist, zum Beispiel bis sich eine Tür öffnet) oder turn (Streifen umdrehen). Jeder Weg kann seinen eigenen wählen, sodass Geister immer noch durch Wände gehen können.',
     },
     wallCheck: {
       label: 'Wandcheck',
-      desc: 'Mitte: Nur die Mitte eines Spielsteins darf von Wänden fern bleiben. Breite: Der gesamte Token reicht aus, daher kann sich ein großer Token nicht durch eine schmale Lücke quetschen.',
+      desc: 'centre: Nur die Mitte eines Spielsteins darf von Wänden fern bleiben. width: Der gesamte Token reicht aus, daher kann sich ein großer Token nicht durch eine schmale Lücke quetschen.',
     },
     oneWayWalls: {
       label: 'Einbahnstraßen',
-      desc: 'Ob Einwegwände Token stoppen (blockieren) oder nicht (passieren).',
+      desc: 'Ob Einwegwände Token stoppen (block) oder nicht (pass).',
     },
     transparentWalls: {
       label: 'Durchsichtige Wände',
-      desc: 'Ob transparente Wände, die Licht durchlassen, Spielsteine stoppen (blockieren) oder nicht (passieren).',
+      desc: 'Ob transparente Wände, die Licht durchlassen, Spielsteine stoppen (block) oder nicht (pass).',
     },
     buttonStep: {
       label: 'Zellen pro Klick',
@@ -413,7 +413,7 @@ const TRANSLATION = {
   help: {
     menu: 'Zeigen Sie das Menü an.',
     start: 'Platzieren Sie die ausgewählten Token auf einer Route.',
-    stop: 'Stoppen Sie die ausgewählten Token (Patrouillen und Verfolger), jeden Token auf einer Route oder alle.',
+    stop: 'Stoppen Sie die ausgewählten Token (Patrouillen und Verfolger), jeden Token auf einer Route oder all (alle).',
     reset: 'Bringen Sie die Token dorthin zurück, wo sie begonnen haben, und stoppen Sie sie.',
     pause: 'Unterbrechen Sie jede Patrouille oder setzen Sie sie fort.',
     lock: 'Halten Sie die ausgewählten Token fest oder lassen Sie sie los.',
@@ -428,12 +428,12 @@ const TRANSLATION = {
       'Erstellen Sie eine Route, auf der Spielsteine innerhalb der ausgewählten geschlossenen Zeichnung wandern und von deren Rändern abprallen.',
     record:
       'Zeichnen Sie eine Route auf, indem Sie das ausgewählte Token mit den Tasten verschieben oder ziehen.',
-    route: 'Ändern Sie eine Routenoption: Modus, Intervall, Maximum, Zufall, Wände oder Start.',
+    route: 'Ändern Sie eine Routenoption: mode, interval, max, random, walls, start.',
     show: 'Zeigt die Details und Schaltflächen einer Route an.',
     rename: 'Benennen Sie eine Route um.',
     copy: 'Kopieren Sie eine Route unter einem neuen Namen.',
     remove: 'Eine Route entfernen (fragt zuerst).',
-    ids: 'Handeln Sie auf die Token mit diesen IDs anstelle der ausgewählten, sodass andere Mods wie ScriptCards Token steuern können. Remove --ids entfernt die Token von ihren Routen; Es wird niemals eine Route entfernt.',
+    ids: 'Handeln Sie auf die Token mit diesen IDs anstelle der ausgewählten, sodass andere Mods wie ScriptCards Token steuern können. remove --ids entfernt die Token von ihren Routen; Es wird niemals eine Route entfernt.',
     list: 'Listen Sie die Routen oder die kontrollierten Token auf.',
     examples: 'Fügen Sie die Beispielrouten hinzu.',
     export: 'Routen als Text anzeigen, um sie in ein anderes Spiel zu kopieren.',
@@ -489,14 +489,14 @@ const TRANSLATION = {
       heading: 'Routenoptionen',
       colOption: 'Option',
       colMeaning: 'Bedeutung',
-      mode: 'Schleife, Pingpong (hin und her) oder einmal.',
+      mode: 'loop (Schleife), pingpong (Hin und her) oder once (Einmal).',
       interval: 'Millisekunden pro Schritt für diese Route oder 0 für das globale Intervall.',
       max: 'Die meisten Token, die gleichzeitig auf der Route sein können, oder 0 für keine Begrenzung.',
       random: 'on: Jeder Token beginnt an einem zufälligen Punkt entlang der Route.',
       walls:
-        'ignorieren (durch Wände gehen), halten (an Wänden und geschlossenen Türen warten), umdrehen (umdrehen) oder Standard (die Einstellung „Wände“ verwenden).',
+        'ignore (durch Wände gehen), hold (an Wänden und geschlossenen Türen warten), turn (umdrehen) oder default (die Einstellung „Wände“ verwenden).',
       start:
-        'Set: Token springen beim Start zur Position des ausgewählten Tokens. Klar: Sie fangen dort an, wo sie stehen.',
+        'set: Token springen beim Start zur Position des ausgewählten Tokens. clear: Sie fangen dort an, wo sie stehen.',
     },
     tokens: {
       heading: 'Kontrollierte Token',
@@ -508,8 +508,8 @@ const TRANSLATION = {
         'Follower können anderen Followern folgen und so eine Kette oder Spalte bilden.',
         'Im Gänsemarsch bleibt jeder Folgende so weit zurück, dass er den Token vor ihm nicht berührt, gemessen an der längeren Seite beider, sodass Wagen und Autos, die größer als ein Feld sind, sich nicht überlappen.',
         'Durch Ziehen eines Patrouillenmarkers wird die Patrouille an der Stelle fortgesetzt, an der Sie sie abgelegt haben, es sei denn, das Ziehen einer Patrouille ist auf Stopp eingestellt.',
-        'Wände: Wenn die Einstellung „Wände“ aktiviert ist, gehen Patrouillen und Begleiter nicht durch dynamische Beleuchtungswände oder geschlossene Türen und Fenster; Offene Türen und Fenster lassen sie durch. Geben Sie einer Route die Option „eigene Wände“ (z. B. „Ignorieren“ für einen Geist).',
-        'Stoppmarkierungen: Ein Spielstein, der eine dieser Statusmarkierungen erhält (z. B. tot), verlässt seine Route und hört auf, ihm zu folgen, und die Anhänger eines Anführers, der einen Stopp erhält, ebenfalls. Setzen Sie sie mit !tokencontroller set stopMarkers dead;red. Dies funktioniert auch, wenn ein anderer Mod die Markierung hinzufügt.',
+        'Wände: Wenn die Einstellung „Wände“ aktiviert ist, gehen Patrouillen und Begleiter nicht durch dynamische Beleuchtungswände oder geschlossene Türen und Fenster; Offene Türen und Fenster lassen sie durch. Geben Sie einer Route eine eigene Option walls (z. B. ignore für einen Geist).',
+        'Stoppmarkierungen: Ein Spielstein, der eine dieser Statusmarkierungen erhält (z. B. dead), verlässt seine Route und hört auf, ihm zu folgen, und die Anhänger eines Anführers, der einen Stopp erhält, ebenfalls. Setzen Sie sie mit !tokencontroller set stopMarkers dead;red. Dies funktioniert auch, wenn ein anderer Mod die Markierung hinzufügt.',
       ],
     },
     grids: {

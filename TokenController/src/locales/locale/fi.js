@@ -115,14 +115,14 @@ const TRANSLATION = {
     },
     selectOneDrawing:
       'Piirrä reitti piirtotyökalulla, valitse se (vetämällä laatikko ohuen ääriviivan ympärille, jos se ei napsauttakaan), yritä sitten uudelleen.',
-    usageRoute: 'Vaihtoehdot: tila, intervalli, maksimi, satunnainen, seinät, aloitus.',
+    usageRoute: 'Vaihtoehdot: mode, interval, max, random, walls, start.',
     routeOnOtherPage: 'Piirretyt reitit toimivat vain sillä sivulla, jolle ne on piirretty.',
     startOnOtherPage: 'Tyhjennä kiinteä aloitus tai siirrä merkki tälle sivulle ensin.',
     noLeader:
       'Valitse johtaja ja napsauta Leader tai anna sille nimi: !tokencontroller follow Name',
     leaderNotFound:
       'Käytä tunnuksen nimeä täsmälleen kuten kartalla näkyy, tai sen tunnuksen tunnusta.',
-    badJson: 'Liitä teksti !tokencontroller exportista (tai v4-vientipoluista) tarkasti.',
+    badJson: 'Liitä komennon !tokencontroller export (tai v4:n exportpaths) teksti tarkasti.',
     unknownSetting: 'Näet kaikki asetukset kirjoittamalla !tokencontroller set.',
     calibrateNeedsTokens:
       'Yksi merkki rivittää ruudukon; kaksi merkkiä rivin viereisissä soluissa korjaa myös solun koon.',
@@ -315,59 +315,59 @@ const TRANSLATION = {
     },
     movement: {
       label: 'Liike',
-      desc: 'solu siirtää yhden solun askelta kohti; segmentti siirtää koko askeleen (kuten U3) kerralla, kuten versio 4 teki.',
+      desc: 'cell siirtää yhden solun askelta kohti; segment siirtää koko askeleen (kuten U3) kerralla, kuten versio 4 teki.',
     },
     facing: {
       label: 'Käännä Tokeneita',
-      desc: 'Käännä rahakkeet kohtiin, minne ne ovat menossa: pois päältä tai merkkitaidetta kohti (ylös, alas, vasemmalle tai oikealle).',
+      desc: 'Käännä merkit menosuuntaan: off (ei käännetä), tai merkkitaidetta kohti: up (ylös), down (alas), left (vasemmalle) tai right (oikealle).',
     },
     combatDetection: {
       label: 'Taistelun tunnistus',
-      desc: 'Kuinka taistelu havaitaan: tracker (käännösseuranta on auki, kun joku on siinä), manuaalinen (Combat On/Off -painikkeet) tai molemmat.',
+      desc: 'Kuinka taistelu havaitaan: tracker (käännösseuranta on auki, kun joku on siinä), manual (Combat On/Off -painikkeet) tai both (molemmat).',
     },
     combatBehaviour: {
       label: 'Taistelukäyttäytyminen',
-      desc: 'Mitä partiot tekevät taistelussa: tauko, askel (liikkua kerran joka kerta, kun vuoro ohitetaan) tai huomiotta (jatka liikkumista).',
+      desc: 'Mitä partiot tekevät taistelussa: pause (tauko), step (liikkua kerran joka kerta, kun vuoro ohitetaan) tai ignore (jatka liikkumista).',
     },
     lockMode: {
       label: 'Lukitustila',
-      desc: 'Kuinka Lukko pitää merkin: natiivi (Roll20:n oma asentolukko, joten kukaan ei voi vetää sitä), peruuttaa (liikkeet peruutetaan) tai pysäyttää (se lopettaa partioinnin ja seuraamisen, mutta sitä voidaan silti vetää).',
+      desc: 'Kuinka Lukko pitää merkin: native (Roll20:n oma asentolukko, joten kukaan ei voi vetää sitä), revert (liikkeet peruutetaan) tai freeze (se lopettaa partioinnin ja seuraamisen, mutta sitä voidaan silti vetää).',
     },
     lockMarker: {
       label: 'Lukkomerkki',
-      desc: 'Tilamerkki näkyy lukituissa tunnuksissa tai ei mitään. Pelaajat näkevät merkit.',
+      desc: 'Tilamerkki näkyy lukituissa tunnuksissa tai none (ei mitään). Pelaajat näkevät merkit.',
     },
     followMode: {
       label: 'Seuraa tilaa',
-      desc: 'polku: seuraajat kävelevät yksitellen johtajan jalanjäljissä. muodostus: seuraajat säilyttävät paikkansa johtajan ympärillä (vetämällä seuraajaa vaihtaaksesi sen paikkaa).',
+      desc: 'trail: seuraajat kävelevät yksitellen johtajan jalanjäljissä. formation: seuraajat säilyttävät paikkansa johtajan ympärillä (vetämällä seuraajaa vaihtaaksesi sen paikkaa).',
     },
     manualMove: {
       label: 'Partion vetäminen',
-      desc: 'Kun vedät partiomerkkiä: jatka (reitti jatkuu kohdasta, josta pudotit sen) tai pysähdy (partio päättyy).',
+      desc: 'Kun vedät partiomerkkiä: continue (reitti jatkuu kohdasta, josta pudotit sen) tai stop (partio päättyy).',
     },
     stopMarkers: {
       label: 'Pysäytysmerkit',
-      desc: 'Tilamerkit, jotka vievät tunnuksen pois reitiltä ja pysäyttävät sen seuraamisen puolipisteillä erotettuina (esimerkiksi kuollut;punainen) tai ei mitään. Myös johtajan seuraajat, joilla on yksi näistä merkeistä, pysähtyvät.',
+      desc: 'Tilamerkit, jotka vievät tunnuksen pois reitiltä ja pysäyttävät sen seuraamisen puolipisteillä erotettuina (esimerkiksi dead;red) tai none (ei mitään). Myös johtajan seuraajat, joilla on yksi näistä merkeistä, pysähtyvät.',
     },
     markerAction: {
       label: 'Lopeta merkkitoiminto',
-      desc: 'Mitä partiomerkki tekee, kun se saa Stop Markerin: pysäyttää (se pysyy paikallaan) tai nollaa (se palaa alkuun).',
+      desc: 'Mitä partiomerkki tekee, kun se saa Stop Markerin: stop (se pysyy paikallaan) tai reset (se palaa alkuun).',
     },
     wallMode: {
       label: 'Seinät',
-      desc: 'Mitä partiot ja seuraajat tekevät dynaamisissa valaistusseinissä ja suljetuissa ovissa ja ikkunoissa: jätä huomiotta (kävele läpi), pidä kiinni (odota, kunnes tie on vapaa, esimerkiksi kunnes ovi avautuu) tai käänny (partiot kääntyvät takaisin). Jokainen reitti voi valita oman, joten haamut voivat silti kävellä seinien läpi.',
+      desc: 'Mitä partiot ja seuraajat tekevät dynaamisissa valaistusseinissä ja suljetuissa ovissa ja ikkunoissa: ignore (kävele läpi), hold (odota, kunnes tie on vapaa, esimerkiksi kunnes ovi avautuu) tai turn (partiot kääntyvät takaisin). Jokainen reitti voi valita oman, joten haamut voivat silti kävellä seinien läpi.',
     },
     wallCheck: {
       label: 'Seinätarkastus',
-      desc: 'keskus: vain merkin keskiosan on pysyttävä poissa seinistä. leveys: koko merkki riittää, joten suuri merkki ei voi puristaa kapeasta raosta.',
+      desc: 'centre: vain merkin keskiosan on pysyttävä poissa seinistä. width: koko merkki riittää, joten suuri merkki ei voi puristaa kapeasta raosta.',
     },
     oneWayWalls: {
       label: 'Yksisuuntaiset seinät',
-      desc: 'Pysäyttävätkö yksisuuntaiset seinät merkit (estää) vai eivät (läpäisevätkö).',
+      desc: 'Pysäyttävätkö yksisuuntaiset seinät merkit (block) vai eivät (pass).',
     },
     transparentWalls: {
       label: 'Läpinäkyvät seinät',
-      desc: 'Olipa sitten läpinäkyvät seinät, jotka päästävät valoa läpi, pysäyttävät tokeneita (lohko) tai eivät (läpäisevät).',
+      desc: 'Olipa sitten läpinäkyvät seinät, jotka päästävät valoa läpi, pysäyttävät tokeneita (block) tai eivät (pass).',
     },
     buttonStep: {
       label: 'Solut per napsautus',
@@ -394,7 +394,7 @@ const TRANSLATION = {
   help: {
     menu: 'Näytä valikko.',
     start: 'Aseta valitut merkit reitille.',
-    stop: 'Pysäytä valitut merkit (partiot ja seuraavat), jokainen reitin merkki tai kaikki.',
+    stop: 'Pysäytä valitut merkit (partiot ja seuraavat), jokainen reitin merkki tai all (kaikki).',
     reset: 'Palauta rahakkeet sinne, mistä ne alkoivat, ja pysäytä ne.',
     pause: 'Keskeytä tai jatka jokaista partiointia.',
     lock: 'Pidä valitut merkit paikoillaan tai vapauta ne.',
@@ -407,12 +407,12 @@ const TRANSLATION = {
     bounce:
       'Luo reitti, jolla merkit vaeltavat valitun suljetun piirustuksen sisällä pomppien sen reunoista.',
     record: 'Tallenna reitti siirtämällä valittua merkkiä painikkeilla tai vetämällä sitä.',
-    route: 'Muuta reittivaihtoehtoa: tila, väli, maksimi, satunnainen, seinät tai alku.',
+    route: 'Muuta reittivaihtoehtoa: mode, interval, max, random, walls, start.',
     show: 'Näytä reitin tiedot ja painikkeet.',
     rename: 'Nimeä reitti uudelleen.',
     copy: 'Kopioi reitti uudella nimellä.',
     remove: 'Poista reitti (kysyy ensin).',
-    ids: 'Käytä tunnuksia näillä tunnuksilla valittujen tunnuksien sijaan, jotta muut modit, kuten ScriptCards, voivat hallita tokeneita. poista --ids poistaa tunnukset niiden reiteiltä; se ei koskaan poista reittiä.',
+    ids: 'Käytä tunnuksia näillä tunnuksilla valittujen tunnuksien sijaan, jotta muut modit, kuten ScriptCards, voivat hallita tokeneita. remove --ids poistaa tunnukset niiden reiteiltä; se ei koskaan poista reittiä.',
     list: 'Listaa reitit tai ohjattavat merkit.',
     examples: 'Lisää esimerkkireitit.',
     export: 'Näytä reitit tekstinä kopioitavaksi toiseen peliin.',
@@ -468,14 +468,14 @@ const TRANSLATION = {
       heading: 'Reittivaihtoehdot',
       colOption: 'Vaihtoehto',
       colMeaning: 'Merkitys',
-      mode: 'silmukka, pingpong (edestakaisin) tai kerran.',
+      mode: 'loop (silmukka), pingpong (edestakaisin) tai once (kerran).',
       interval: 'Millisekuntia askelta kohden tälle reitille tai 0 globaalille aikavälille.',
       max: 'Eniten tokeneita, jotka voivat olla reitillä kerralla, tai 0 ilman rajoitusta.',
-      random: 'päällä: jokainen merkki alkaa satunnaisesta pisteestä reitin varrella.',
+      random: 'on: jokainen merkki alkaa satunnaisesta pisteestä reitin varrella.',
       walls:
-        'ohita (kävele seinien läpi), pidä kiinni (odota seinillä ja suljetuilla ovilla), käännä (käänny taaksepäin) tai oletus (käytä Seinät-asetusta).',
+        'ignore (kävele seinien läpi), hold (odota seinillä ja suljetuilla ovilla), turn (käänny taaksepäin) tai default (käytä Seinät-asetusta).',
       start:
-        'set: Tokenit hyppäävät valitun merkin paikkaan alkaessaan. selvä: ne alkavat siitä, missä ovat.',
+        'set: Tokenit hyppäävät valitun merkin paikkaan alkaessaan. clear: ne alkavat siitä, missä ovat.',
     },
     tokens: {
       heading: 'Tokenien hallinta',
@@ -487,8 +487,8 @@ const TRANSLATION = {
         'Seuraajat voivat seurata muita seuraajia muodostaen ketjun tai sarakkeen.',
         'Jonossa jokainen seuraaja pysyy niin kaukana takana, ettei se osu edellä olevaan merkkiin, kummankin pidemmän sivun mukaan, joten yhtä ruutua suuremmat vaunut ja autot eivät mene päällekkäin.',
         'Partiomerkin vetäminen kuljettaa partioa siitä kohdasta, josta sen pudotat, ellei Partion vetäminen ole asetettu pysähtymään.',
-        'Seinät: Seinät-asetuksen ollessa päällä partiot ja seuraajat eivät kulje dynaamisten valaistusseinien tai suljettujen ovien ja ikkunoiden läpi; avoimet ovet ja ikkunat päästävät ne läpi. Anna reitille omat seinänsä vaihtoehto (esimerkiksi ohita haamu).',
-        'Pysäytysmerkit: merkki, joka saa yhden näistä tilamerkeistä (esimerkiksi kuollut), poistuu reitiltä ja lakkaa seuraamasta, sekä johtajan seuraajat, joka saa yhden pysähdyksen. Aseta ne komennolla !tokencontroller set stopMarkers dead;red. Tämä toimii myös, kun toinen modi lisää merkin.',
+        'Seinät: Seinät-asetuksen ollessa päällä partiot ja seuraajat eivät kulje dynaamisten valaistusseinien tai suljettujen ovien ja ikkunoiden läpi; avoimet ovet ja ikkunat päästävät ne läpi. Anna reitille oma walls-valinta (esimerkiksi ignore haamulle).',
+        'Pysäytysmerkit: merkki, joka saa yhden näistä tilamerkeistä (esimerkiksi dead), poistuu reitiltä ja lakkaa seuraamasta, sekä johtajan seuraajat, joka saa yhden pysähdyksen. Aseta ne komennolla !tokencontroller set stopMarkers dead;red. Tämä toimii myös, kun toinen modi lisää merkin.',
       ],
     },
     grids: {
@@ -519,7 +519,7 @@ const TRANSLATION = {
     settings: {
       heading: 'Asetukset',
       intro:
-        'Muuta asetuksia valikosta asettamalla !tokencontroller <asetus> <arvo> tai API-skriptit -näytön Mod-asetukset-sivulla.',
+        'Muuta asetuksia valikosta komennolla !tokencontroller set <asetus> <arvo> tai API-skriptit -näytön Mod-asetukset-sivulla.',
       colKey: 'Avain',
       colName: 'Asetus',
       colDesc: 'Kuvaus',
@@ -543,7 +543,7 @@ const TRANSLATION = {
         'Tokenit eivät liiku: tarkista Tila. Partiot odottavat taukotilassa, lukittuna ja taistelussa taistelukäyttäytymisen ollessa tauolla.',
         'Tokenit liikkuvat väärälle etäisyydelle: sivun ruudukon koko tai katkaisu on saattanut muuttua; yritä kalibroida.',
         'Piirretty reitti ei käynnisty: piirretyt reitit toimivat vain sillä sivulla, jolle ne piirrettiin.',
-        'Seuraajat eivät liiku, kun toinen Mod siirtää johtajaa: vain TokenMod raportoi liikkeestään. Muut modit voivat kutsua TokenController.ObserveTokenChangea.',
+        'Seuraajat eivät liiku, kun toinen Mod siirtää johtajaa: vain TokenMod raportoi liikkeestään. Muut modit voivat kutsua funktiota TokenController.ObserveTokenChange.',
         'Ilmoita ongelmista Roll20-keskusteluryhmässä API-konsolin viesteissä.',
       ],
     },

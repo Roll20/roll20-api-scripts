@@ -121,7 +121,7 @@ const TRANSLATION = {
     },
     selectOneDrawing:
       'Rajzolja meg az útvonalat egy rajzeszközzel, jelölje ki (ha a kattintás elmulasztja, húzzon egy négyzetet egy vékony körvonal köré), majd próbálkozzon újra.',
-    usageRoute: 'Opciók: mód, intervallum, max, véletlenszerű, falak, indítás.',
+    usageRoute: 'Opciók: mode, interval, max, random, walls, start.',
     routeOnOtherPage:
       'A megrajzolt útvonalak csak azon az oldalon működnek, amelyre megrajzolták őket.',
     startOnOtherPage:
@@ -130,7 +130,7 @@ const TRANSLATION = {
       'Válassza ki a vezetőt, és kattintson a Vezér gombra, vagy adja meg a nevét: !tokencontroller follow Name',
     leaderNotFound:
       'A token nevét pontosan úgy használja, ahogyan a térképen látható, vagy annak azonosítóját.',
-    badJson: 'Illessze be pontosan a !tokencontroller export (vagy v4 exportútvonalak) szövegét.',
+    badJson: 'Illessze be pontosan a !tokencontroller export (vagy v4 exportpaths) szövegét.',
     unknownSetting: 'Az összes beállítás megtekintéséhez írja be a !tokencontroller set parancsot.',
     calibrateNeedsTokens:
       'Egy token sorakozik a rácson; egy sor szomszédos cellájában lévő két token is rögzíti a cella méretét.',
@@ -327,59 +327,59 @@ const TRANSLATION = {
     },
     movement: {
       label: 'Mozgás',
-      desc: 'cella lépésenként egy cellát mozgat; szegmens egy egész lépést (például az U3-at) egyszerre mozgat, ahogy a 4-es verzió tette.',
+      desc: 'cell lépésenként egy cellát mozgat; segment egy egész lépést (például az U3-at) egyszerre mozgat, ahogy a 4-es verzió tette.',
     },
     facing: {
       label: 'Tokenek forgatása',
-      desc: 'Fordítsd a tokeneket arrafelé, amerre mennek: kikapcsolva, vagy a token művészet irányába (fel, le, balra vagy jobbra).',
+      desc: 'Fordítsd a tokeneket arrafelé, amerre mennek: off (nem fordul), vagy a token művészet irányába: up (fel), down (le), left (balra) vagy right (jobbra).',
     },
     combatDetection: {
       label: 'Harci észlelés',
-      desc: 'Hogyan veszik észre a harcot: nyomkövető (a fordulókövető nyitva van, és valaki benne van), manuális (a Combat On/Off gombok) vagy mindkettő.',
+      desc: 'Hogyan veszik észre a harcot: tracker (a fordulókövető nyitva van, és valaki benne van), manual (a Combat On/Off gombok) vagy both (mindkettő).',
     },
     combatBehaviour: {
       label: 'Harci viselkedés',
-      desc: 'Mit csinálnak az őrjáratok a harcban: szünet, lépés (egyszer mozogni minden alkalommal, amikor a kör elhalad) vagy figyelmen kívül hagyás (mozgás tovább).',
+      desc: 'Mit csinálnak az őrjáratok a harcban: pause (szünet), step (egyszer mozogni minden alkalommal, amikor a kör elhalad) vagy ignore (mozgás tovább).',
     },
     lockMode: {
       label: 'Lezárási mód',
-      desc: 'Hogyan tart a zár egy tokent: natív (a Roll20 saját pozíciózára, így senki sem húzhatja), visszafordul (a mozdulatokat visszavonja) vagy lefagy (leállítja a járőrözést és a követést, de továbbra is húzható).',
+      desc: 'Hogyan tart a zár egy tokent: native (a Roll20 saját pozíciózára, így senki sem húzhatja), revert (a mozdulatokat visszavonja) vagy freeze (leállítja a járőrözést és a követést, de továbbra is húzható).',
     },
     lockMarker: {
       label: 'Zárjelző',
-      desc: 'Állapotjelző megjelenik a zárolt tokeneken, vagy nincs. A játékosok láthatják a jelzőket.',
+      desc: 'Állapotjelző megjelenik a zárolt tokeneken, vagy none (nincs). A játékosok láthatják a jelzőket.',
     },
     followMode: {
       label: 'Kövesse a módot',
-      desc: 'nyomvonal: a követők libasorban haladnak a vezető nyomában. formáció: a követők megtartják a helyüket a vezető körül (egy követő húzásával megváltoztathatja a helyét).',
+      desc: 'trail: a követők libasorban haladnak a vezető nyomában. formation: a követők megtartják a helyüket a vezető körül (egy követő húzásával megváltoztathatja a helyét).',
     },
     manualMove: {
       label: 'Járőr húzása',
-      desc: 'Amikor húz egy járőrjelzőt: folytassa (az útvonal onnan folytatódik, ahol elejtette) vagy álljon meg (az őrjárat véget ér).',
+      desc: 'Amikor húz egy járőrjelzőt: continue (az útvonal onnan folytatódik, ahol elejtette) vagy stop (az őrjárat véget ér).',
     },
     stopMarkers: {
       label: 'Stop jelzők',
-      desc: 'Állapotjelzők, amelyek leállítják a tokent az útvonaláról, és megállítják a követését, pontosvesszővel elválasztva (például halott;piros), vagy nincs. Egy ilyen jelzővel rendelkező vezető követői is megállnak.',
+      desc: 'Állapotjelzők, amelyek leállítják a tokent az útvonaláról, és megállítják a követését, pontosvesszővel elválasztva (például dead;red), vagy none (nincs). Egy ilyen jelzővel rendelkező vezető követői is megállnak.',
     },
     markerAction: {
       label: 'Marker akció leállítása',
-      desc: 'Mit csinál egy járőr token, ha Stop Markert kap: megáll (ahol van) vagy reset (visszamegy oda, ahonnan indult).',
+      desc: 'Mit csinál egy járőr token, ha Stop Markert kap: stop (ahol van) vagy reset (visszamegy oda, ahonnan indult).',
     },
     wallMode: {
       label: 'Falak',
-      desc: 'Mit tesznek a járőrök és a követők a dinamikus világítású falaknál és a zárt ajtóknál és ablakoknál: figyelmen kívül hagyni (átmenni), tartani (várni, amíg szabaddá válik az út, például, amíg kinyílik egy ajtó) vagy megfordulni (az járőrök visszafordulnak). Mindegyik útvonal kiválaszthatja a sajátját, így a szellemek továbbra is áthaladhatnak a falakon.',
+      desc: 'Mit tesznek a járőrök és a követők a dinamikus világítású falaknál és a zárt ajtóknál és ablakoknál: ignore (átmenni), hold (várni, amíg szabaddá válik az út, például, amíg kinyílik egy ajtó) vagy turn (az járőrök visszafordulnak). Mindegyik útvonal kiválaszthatja a sajátját, így a szellemek továbbra is áthaladhatnak a falakon.',
     },
     wallCheck: {
       label: 'Falellenőrzés',
-      desc: 'központ: csak a token közepének kell távol maradnia a falaktól. szélesség: az egész token igen, tehát egy nagy token nem tud átnyomni egy szűk résen.',
+      desc: 'centre: csak a token közepének kell távol maradnia a falaktól. width: az egész token igen, tehát egy nagy token nem tud átnyomni egy szűk résen.',
     },
     oneWayWalls: {
       label: 'Egyirányú falak',
-      desc: 'Függetlenül attól, hogy az egyirányú falak megállítják-e a jelzőket (blokk) vagy sem (áthalad).',
+      desc: 'Függetlenül attól, hogy az egyirányú falak megállítják-e a jelzőket (block) vagy sem (pass).',
     },
     transparentWalls: {
       label: 'Átlátszó falak',
-      desc: 'Akár átlátszó falak, amelyek átengedik a fényt, megállítják a jelzőket (blokk), vagy nem (áthaladnak).',
+      desc: 'Akár átlátszó falak, amelyek átengedik a fényt, megállítják a jelzőket (block), vagy nem (pass).',
     },
     buttonStep: {
       label: 'Cellák kattintásonként',
@@ -406,7 +406,7 @@ const TRANSLATION = {
   help: {
     menu: 'Mutasd a menüt.',
     start: 'Helyezze a kiválasztott tokeneket egy útvonalra.',
-    stop: 'Állítsa le a kiválasztott tokeneket (járőrök és követés), minden jelzőt az útvonalon, vagy az összeset.',
+    stop: 'Állítsa le a kiválasztott tokeneket (járőrök és követés), minden jelzőt az útvonalon, vagy all (az összeset).',
     reset: 'Tegye vissza a tokeneket oda, ahonnan indult, és állítsa le őket.',
     pause: 'Minden járőrözés szüneteltetése vagy folytatása.',
     lock: 'Tartsa a kiválasztott tokeneket a helyükön, vagy engedje el őket.',
@@ -420,12 +420,12 @@ const TRANSLATION = {
       'Hozzon létre egy útvonalat, amelyen a tokenek a kiválasztott zárt rajzon belül vándorolnak, annak széleiről visszapattanva.',
     record:
       'Rögzítsen egy útvonalat a kiválasztott token gombokkal történő mozgatásával vagy húzásával.',
-    route: 'Útvonalopció módosítása: mód, intervallum, max., véletlenszerű, falak vagy kezdet.',
+    route: 'Útvonalopció módosítása: mode, interval, max, random, walls, start.',
     show: 'Az útvonal részleteinek és gombjainak megjelenítése.',
     rename: 'Útvonal átnevezése.',
     copy: 'Útvonal másolása új néven.',
     remove: 'Útvonal eltávolítása (először kérdez).',
-    ids: 'A kiválasztott azonosítók helyett ezekkel az azonosítókkal járjon el a tokenekkel, így más modok, például a ScriptCards vezérelhetik a tokeneket. Remove --ids leveszi a tokeneket az útvonalukról; soha nem távolít el útvonalat.',
+    ids: 'A kiválasztott azonosítók helyett ezekkel az azonosítókkal járjon el a tokenekkel, így más modok, például a ScriptCards vezérelhetik a tokeneket. remove --ids leveszi a tokeneket az útvonalukról; soha nem távolít el útvonalat.',
     list: 'Sorolja fel az útvonalakat vagy a vezérelt tokeneket.',
     examples: 'Adja hozzá a példaútvonalakat.',
     export: 'Útvonalak megjelenítése szövegként egy másik játékba másoláshoz.',
@@ -481,14 +481,14 @@ const TRANSLATION = {
       heading: 'Útvonal opciók',
       colOption: 'Opció',
       colMeaning: 'Jelentése',
-      mode: 'hurok, pingpong (oda-vissza) vagy egyszer.',
+      mode: 'loop (hurok), pingpong (oda-vissza) vagy once (egyszer).',
       interval: 'Ezredmásodperc lépésenként ehhez az útvonalhoz, vagy 0 a globális intervallumhoz.',
       max: 'A legtöbb token, amely egyszerre lehet az útvonalon, vagy 0 korlát nélkül.',
-      random: 'be: minden token az útvonal egy véletlenszerű pontján kezdődik.',
+      random: 'on: minden token az útvonal egy véletlenszerű pontján kezdődik.',
       walls:
-        'figyelmen kívül hagyja (sétáljon át a falakon), tartsa (várjon a falaknál és zárt ajtóknál), forduljon (forduljon vissza) vagy alapértelmezett (használja a Falak beállítást).',
+        'ignore (sétáljon át a falakon), hold (várjon a falaknál és zárt ajtóknál), turn (forduljon vissza) vagy default (használja a Falak beállítást).',
       start:
-        'set: a tokenek induláskor a kiválasztott token pozíciójára ugranak. világos: ott kezdik, ahol állnak.',
+        'set: a tokenek induláskor a kiválasztott token pozíciójára ugranak. clear: ott kezdik, ahol állnak.',
     },
     tokens: {
       heading: 'Tokenek vezérlése',
@@ -500,8 +500,8 @@ const TRANSLATION = {
         'A követők követhetnek más követőket, láncot vagy oszlopot alkotva.',
         'Libasorban minden követő elég messze marad hátul ahhoz, hogy ne érjen hozzá az előtte lévő tokenhez, mindkettő hosszabbik oldala alapján, így az egy mezőnél nagyobb szekerek és autók nem fedik egymást.',
         'Az őrjárati token elhúzása onnan továbbítja az őrjáratot, ahol ledobta, kivéve, ha a Járőrhúzás leállításra van állítva.',
-        'Falak: bekapcsolt falak mellett a járőrök és a követők nem mennek át dinamikus világító falakon vagy zárt ajtókon és ablakokon; nyitott ajtók és ablakok engedik át őket. Adja meg az útvonalnak saját falait (például szellem esetén figyelmen kívül hagyja).',
-        'Stop Markers: egy jelző, amely megkapja az egyik ilyen állapotjelzőt (például halott), elhagyja az útvonalat és abbahagyja a követést, valamint a vezető követői, akik egy megállót kapnak. Állítsa be őket: !tokencontroller set stopMarkers dead;red. Ez akkor is működik, ha egy másik Mod hozzáadja a jelölőt.',
+        'Falak: bekapcsolt falak mellett a járőrök és a követők nem mennek át dinamikus világító falakon vagy zárt ajtókon és ablakokon; nyitott ajtók és ablakok engedik át őket. Adjon az útvonalnak saját walls beállítást (például szellemnek ignore).',
+        'Stop Markers: egy jelző, amely megkapja az egyik ilyen állapotjelzőt (például dead), elhagyja az útvonalat és abbahagyja a követést, valamint a vezető követői, akik egy megállót kapnak. Állítsa be őket: !tokencontroller set stopMarkers dead;red. Ez akkor is működik, ha egy másik Mod hozzáadja a jelölőt.',
       ],
     },
     grids: {
@@ -532,7 +532,7 @@ const TRANSLATION = {
     settings: {
       heading: 'Beállítások elemre',
       intro:
-        'Módosítsa a beállításokat a menüből a !tokencontroller <beállítás> <érték> beállításával, vagy a Mod settings oldalon az API Scripts képernyőn.',
+        'Módosítsa a beállításokat a menüből a !tokencontroller set <beállítás> <érték> paranccsal, vagy a Mod settings oldalon az API Scripts képernyőn.',
       colKey: 'Kulcsfontosságú',
       colName: 'Beállítás',
       colDesc: 'Leírás',

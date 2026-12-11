@@ -106,7 +106,7 @@ const TRANSLATION = {
   },
   hints: {
     noTokens: 'Önce haritadaki jetonları seçin.',
-    noRouteName: "Örneğin: !tokencontroller Guard Walk U2R2D2L2'yi ekleyin",
+    noRouteName: 'Örneğin: !tokencontroller add Guard Walk U2R2D2L2',
     routeNotFound: 'Tüm rotaları görmek için !tokencontroller list yazın.',
     code: {
       empty: 'Örneğin: U2R2D2L2',
@@ -116,14 +116,13 @@ const TRANSLATION = {
     },
     selectOneDrawing:
       'Rotayı bir çizim aracıyla çizin, seçin (tıklandığında gözden kaçırılırsa kutuyu ince bir anahat etrafında sürükleyin), sonra tekrar deneyin.',
-    usageRoute: 'Seçenekler: mod, aralık, maksimum, rastgele, duvarlar, başlangıç.',
+    usageRoute: 'Seçenekler: mode, interval, max, random, walls, start.',
     routeOnOtherPage: 'Çizilen rotalar yalnızca çizildikleri sayfada çalışır.',
     startOnOtherPage: 'Sabit başlangıcı temizleyin veya önce jetonu o sayfaya taşıyın.',
     noLeader: "Lideri seçin ve Lider'e tıklayın veya adını verin: !tokencontroller follow Name",
     leaderNotFound:
       'Jeton adını tam olarak haritada gösterildiği gibi veya jeton kimliğini kullanın.',
-    badJson:
-      '!tokencontroller dışa aktarımındaki (veya v4 dışa aktarım yollarındaki) metni tam olarak yapıştırın.',
+    badJson: '!tokencontroller export (veya v4 exportpaths) metnini tam olarak yapıştırın.',
     unknownSetting: 'Tüm ayarları görmek için !tokencontroller set yazın.',
     calibrateNeedsTokens:
       'Bir jeton ızgarayı sıralıyor; Bir sıradaki komşu hücrelerde bulunan iki jeton da hücre boyutunu sabitler.',
@@ -144,7 +143,7 @@ const TRANSLATION = {
     combatTrackerOnly:
       'Savaş Tespiti dönüş izleyiciye ayarlıdır, dolayısıyla bu anahtarın siz değiştirene kadar hiçbir etkisi yoktur.',
     unitPx:
-      "Sürüm 5, her sayfadaki hücre boyutunu okur, dolayısıyla eski Birim Başına Piksel ayarı artık kullanılmaz. Belirteçler sıralanmıyorsa !tokencontroller calibre'yi kullanın.",
+      'Sürüm 5, her sayfadaki hücre boyutunu okur, dolayısıyla eski Birim Başına Piksel ayarı artık kullanılmaz. Belirteçler sıralanmıyorsa !tokencontroller calibrate komutunu kullanın.',
   },
   values: {
     on: 'Açık',
@@ -318,59 +317,59 @@ const TRANSLATION = {
     },
     movement: {
       label: 'Hareket',
-      desc: "hücre her adımda bir hücreyi hareket ettirir; segment, sürüm 4'te olduğu gibi tüm adımı (U3 gibi) aynı anda hareket ettirir.",
+      desc: "cell her adımda bir hücreyi hareket ettirir; segment, sürüm 4'te olduğu gibi tüm adımı (U3 gibi) aynı anda hareket ettirir.",
     },
     facing: {
       label: 'Jetonları Dönüştür',
-      desc: 'Jetonları gittikleri yere doğru çevirin: kapalı veya jeton resminin baktığı yöne (yukarı, aşağı, sola veya sağa).',
+      desc: 'Jetonları gittikleri yere doğru çevirin: off (dönme), veya jeton resminin baktığı yöne: up (yukarı), down (aşağı), left (sola) veya right (sağa).',
     },
     combatDetection: {
       label: 'Savaş Tespiti',
-      desc: 'Dövüş nasıl fark edilir: izleyici (dönüş izleyici, içinde biri varken açık), manuel (Savaş Açma/Kapama düğmeleri) veya her ikisi.',
+      desc: 'Dövüş nasıl fark edilir: tracker (dönüş izleyici, içinde biri varken açık), manual (Savaş Açma/Kapama düğmeleri) veya both (her ikisi).',
     },
     combatBehaviour: {
       label: 'Savaş Davranışı',
-      desc: 'Devriyelerin savaşta yaptığı şey: duraklatmak, adım atmak (her dönüşte bir kez hareket etmek) veya görmezden gelmek (hareket etmeye devam etmek).',
+      desc: 'Devriyelerin savaşta yaptığı şey: pause (duraklatmak), step (her dönüşte bir kez hareket etmek) veya ignore (hareket etmeye devam etmek).',
     },
     lockMode: {
       label: 'Kilit Modu',
-      desc: "Lock bir jetonu nasıl tutar: yerel (Roll20'nin kendi konum kilidi, böylece kimse sürükleyemez), geri döndür (hareketler geri alınır) veya dondur (devriye gezmeyi ve takip etmeyi durdurur ancak yine de sürüklenebilir).",
+      desc: "Lock bir jetonu nasıl tutar: native (Roll20'nin kendi konum kilidi, böylece kimse sürükleyemez), revert (hareketler geri alınır) veya freeze (devriye gezmeyi ve takip etmeyi durdurur ancak yine de sürüklenebilir).",
     },
     lockMarker: {
       label: 'Kilit İşaretleyici',
-      desc: 'Kilitli belirteçlerde durum işaretçisi gösteriliyor veya yok. Oyuncular işaretçileri görebilir.',
+      desc: 'Kilitli jetonlarda gösterilen durum işaretçisi veya none (hiçbiri). Oyuncular işaretçileri görebilir.',
     },
     followMode: {
       label: 'Takip Modu',
-      desc: 'İz: Takipçiler liderin izinden tek sıra halinde yürürler. oluşumu: takipçiler liderin etrafındaki yerlerini korurlar (bir takipçiyi yerini değiştirmek için sürükleyin).',
+      desc: 'trail: Takipçiler liderin izinden tek sıra halinde yürürler. formation: takipçiler liderin etrafındaki yerlerini korurlar (bir takipçiyi yerini değiştirmek için sürükleyin).',
     },
     manualMove: {
       label: 'Bir Devriyeyi Sürüklemek',
-      desc: 'Bir devriye jetonunu sürüklediğinizde: devam edin (rota, bıraktığınız yerden devam eder) veya durun (devriye biter).',
+      desc: 'Bir devriye jetonunu sürüklediğinizde: continue (rota, bıraktığınız yerden devam eder) veya stop (devriye biter).',
     },
     stopMarkers: {
       label: 'İşaretçileri Durdur',
-      desc: 'Noktalı virgüllerle (örneğin ölü; kırmızı) ayrılmış veya hiçbiriyle ayrılmış olarak, bir jetonu rotasından çıkaran ve takip etmesini durduran durum işaretçileri. Bu işaretlerden birine sahip bir liderin takipçileri de durur.',
+      desc: 'Bir jetonu rotasından çıkaran ve takip etmesini durduran, noktalı virgülle ayrılmış durum işaretçileri (örneğin dead;red) veya none (hiçbiri). Bu işaretlerden birine sahip bir liderin takipçileri de durur.',
     },
     markerAction: {
       label: 'İşaretçi Eylemini Durdur',
-      desc: 'Devriye gezen bir token, Durdurma İşareti aldığında ne yapar: Durdurun (olduğu yerde kalır) veya sıfırlayın (başladığı yere geri döner).',
+      desc: 'Devriye gezen bir token, Durdurma İşareti aldığında ne yapar: stop (olduğu yerde kalır) veya reset (başladığı yere geri döner).',
     },
     wallMode: {
       label: 'Duvarlar',
-      desc: 'Dinamik aydınlatmalı duvarlarda ve kapalı kapı ve pencerelerde devriyelerin ve takipçilerin yaptığı şey: görmezden gelmek (içeriden geçmek), beklemek (yol boşalıncaya kadar beklemek, örneğin bir kapı açılıncaya kadar) veya dönmek (devriyeler geri dönmek). Her rota kendi rotasını seçebilir, böylece hayaletler hâlâ duvarların içinden geçebilir.',
+      desc: 'Dinamik aydınlatmalı duvarlarda ve kapalı kapı ve pencerelerde devriyelerin ve takipçilerin yaptığı şey: ignore (içeriden geçmek), hold (yol boşalıncaya kadar beklemek, örneğin bir kapı açılıncaya kadar) veya turn (devriyeler geri dönmek). Her rota kendi rotasını seçebilir, böylece hayaletler hâlâ duvarların içinden geçebilir.',
     },
     wallCheck: {
       label: 'Duvar Kontrolü',
-      desc: 'merkez: jetonun yalnızca ortasının duvarlardan uzak durması gerekir. genişlik: jetonun tamamı öyledir, bu nedenle büyük bir jeton dar bir aralıktan geçemez.',
+      desc: 'centre: jetonun yalnızca ortasının duvarlardan uzak durması gerekir. width: jetonun tamamı öyledir, bu nedenle büyük bir jeton dar bir aralıktan geçemez.',
     },
     oneWayWalls: {
       label: 'Tek Yönlü Duvarlar',
-      desc: 'Tek yönlü duvarların jetonları durdurup durdurmadığı (blok) veya durdurmadığı (geçme).',
+      desc: 'Tek yönlü duvarların jetonları durdurup durdurmadığı (block) veya durdurmadığı (pass).',
     },
     transparentWalls: {
       label: 'Şeffaf Duvarlar',
-      desc: 'Işığın geçmesine izin veren şeffaf duvarların jetonları durdurup durdurmadığı (bloke) veya etmemesi (geçmesi).',
+      desc: 'Işığın geçmesine izin veren şeffaf duvarların jetonları durdurup durdurmadığı (block) veya etmemesi (pass).',
     },
     buttonStep: {
       label: 'Tıklama Başına Hücre Sayısı',
@@ -397,7 +396,7 @@ const TRANSLATION = {
   help: {
     menu: 'Menüyü göster.',
     start: 'Seçilen jetonları bir rotaya yerleştirin.',
-    stop: 'Seçilen jetonları (devriyeler ve takip), rotadaki her jetonu veya tümünü durdurun.',
+    stop: 'Seçilen jetonları (devriyeler ve takip), rotadaki her jetonu veya all ile tümünü durdurun.',
     reset: 'Jetonları başladıkları yere döndürün ve durdurun.',
     pause: 'Her devriyeyi duraklatın veya devam ettirin.',
     lock: 'Seçilen jetonları yerinde tutun veya bırakın.',
@@ -410,13 +409,12 @@ const TRANSLATION = {
     bounce:
       'Belirteçlerin seçilen kapalı çizimin içinde dolaşıp kenarlarından sıçradığı bir rota oluşturun.',
     record: 'Seçilen jetonu düğmelerle hareket ettirerek veya sürükleyerek bir rota kaydedin.',
-    route:
-      'Bir rota seçeneğini değiştirin: mod, aralık, maksimum, rastgele, duvarlar veya başlangıç.',
+    route: 'Bir rota seçeneğini değiştirin: mode, interval, max, random, walls, start.',
     show: 'Bir rotanın ayrıntılarını ve düğmelerini gösterin.',
     rename: 'Bir rotayı yeniden adlandırın.',
     copy: 'Bir rotayı yeni bir adla kopyalayın.',
     remove: 'Bir rotayı kaldırın (önce sorar).',
-    ids: "Seçilenler yerine bu kimliklere sahip jetonlar üzerinde hareket edin, böylece ScriptCard'lar gibi diğer Modlar jetonları kontrol edebilir. kaldır --ids jetonları rotalarından çıkarır; asla bir rotayı kaldırmaz.",
+    ids: "Seçilenler yerine bu kimliklere sahip jetonlar üzerinde hareket edin, böylece ScriptCard'lar gibi diğer Modlar jetonları kontrol edebilir. remove --ids jetonları rotalarından çıkarır; asla bir rotayı kaldırmaz.",
     list: 'Rotaları veya kontrol edilen jetonları listeleyin.',
     examples: 'Örnek rotaları ekleyin.',
     export: 'Başka bir oyuna kopyalamak için rotaları metin olarak gösterin.',
@@ -472,14 +470,14 @@ const TRANSLATION = {
       heading: 'Rota Seçenekleri',
       colOption: 'Seçenek',
       colMeaning: 'Anlam',
-      mode: 'döngü, pingpong (ileri geri) veya bir kez.',
+      mode: 'loop (döngü), pingpong (i̇leri geri) veya once (bir kere).',
       interval: 'Bu rota için adım başına milisaniye veya genel aralık için 0.',
       max: 'Aynı anda rotada olabilecek en fazla jeton veya sınırsız olarak 0.',
-      random: 'açık: her jeton rota boyunca rastgele bir noktada başlar.',
+      random: 'on: her jeton rota boyunca rastgele bir noktada başlar.',
       walls:
-        'görmezden gelin (duvarlardan geçin), tutun (duvarlarda ve kapalı kapılarda bekleyin), dönün (geri dönün) veya varsayılanı kullanın (Duvarlar ayarını kullanın).',
+        'ignore (duvarlardan geçin), hold (duvarlarda ve kapalı kapılarda bekleyin), turn (geri dönün) veya default (Duvarlar ayarını kullanın).',
       start:
-        'set: jetonlar başladığında seçilen jetonun konumuna atlar. açık: durdukları yerden başlıyorlar.',
+        'set: jetonlar başladığında seçilen jetonun konumuna atlar. clear: durdukları yerden başlıyorlar.',
     },
     tokens: {
       heading: 'Tokenların Kontrolü',
@@ -487,12 +485,12 @@ const TRANSLATION = {
         'Bir jeton aynı anda tek bir rota üzerindedir. Başka bir rotadan başlamak ilkinin yerini alır.',
         'Stop, jetonları oldukları yerde bırakır. Sıfırlama, onları başlamadan önceki konumlarına, orijinal katmanlarına geri getirir.',
         'Kilit, jetonu yerinde tutar. Kilitli jetonlar, kilidi açılana kadar devriye gezmez veya takip etmez.',
-        "Takip et: lideri seçin ve Lider'e tıklayın, ardından takipçileri seçin ve Takip Et'e tıklayın. Ayrıca liderin adını da yazabilirsiniz: !tokencontroller Goblin Boss'u takip edin. Takipçiler devriye gezen jetonları, sürüklediğiniz jetonları ve TokenMod tarafından taşınan jetonları takip eder.",
+        "Takip et: lideri seçin ve Lider'e tıklayın, ardından takipçileri seçin ve Takip Et'e tıklayın. Ayrıca liderin adını da yazabilirsiniz: !tokencontroller follow Goblin Boss. Takipçiler devriye gezen jetonları, sürüklediğiniz jetonları ve TokenMod tarafından taşınan jetonları takip eder.",
         'Takipçiler diğer takipçileri takip ederek bir zincir veya sütun oluşturabilirler.',
         'Tek sırada her takipçi, öndeki jetona değmeyecek kadar geride kalır; mesafe her birinin uzun kenarına göre belirlenir, böylece bir kareden büyük arabalar ve otomobiller üst üste binmez.',
         'Bir Devriyeyi Sürüklemek durmaya ayarlı olmadığı sürece, bir devriye jetonunu sürüklemek, devriyeyi bıraktığınız yerden devam ettirir.',
-        'Duvarlar: Duvarlar ayarı açıkken devriyeler ve takipçiler dinamik aydınlatmalı duvarlardan veya kapalı kapı ve pencerelerden geçmez; açık kapılar ve pencereler onların geçmesine izin veriyor. Bir rotaya kendi duvarları seçeneğini verin (örneğin bir hayaleti görmezden gelin).',
-        'Durdurma İşaretçileri: Bu durum işaretleyicilerinden (örneğin ölü) birini alan bir token, rotasını terk eder ve takip etmeyi bırakır ve bir liderin takipçileri de bir durak alır. Bunları !tokencontroller set stopMarkers dead;red ile ayarlayın. Bu aynı zamanda başka bir Mod işaretçiyi eklediğinde de çalışır.',
+        'Duvarlar: Duvarlar ayarı açıkken devriyeler ve takipçiler dinamik aydınlatmalı duvarlardan veya kapalı kapı ve pencerelerden geçmez; açık kapılar ve pencereler onların geçmesine izin veriyor. Bir rotaya kendi walls seçeneğini verin (örneğin bir hayalet için ignore).',
+        'Durdurma İşaretçileri: Bu durum işaretleyicilerinden (örneğin dead) birini alan bir token, rotasını terk eder ve takip etmeyi bırakır ve bir liderin takipçileri de bir durak alır. Bunları !tokencontroller set stopMarkers dead;red ile ayarlayın. Bu aynı zamanda başka bir Mod işaretçiyi eklediğinde de çalışır.',
       ],
     },
     grids: {

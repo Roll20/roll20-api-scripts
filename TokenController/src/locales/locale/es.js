@@ -106,7 +106,7 @@ const TRANSLATION = {
   },
   hints: {
     noTokens: 'Primero selecciona las fichas en el mapa.',
-    noRouteName: 'Por ejemplo: !tokencontroller agrega Guard Walk U2R2D2L2',
+    noRouteName: 'Por ejemplo: !tokencontroller add Guard Walk U2R2D2L2',
     routeNotFound: 'Escriba !tokencontroller list para ver todas las rutas.',
     code: {
       empty: 'Por ejemplo: U2R2D2L2',
@@ -116,15 +116,14 @@ const TRANSLATION = {
     },
     selectOneDrawing:
       'Dibuje la ruta con una herramienta de dibujo, selecciónela (arrastre un cuadro alrededor de un contorno delgado si no logra hacer clic) y vuelva a intentarlo.',
-    usageRoute: 'Opciones: modo, intervalo, máximo, aleatorio, paredes, inicio.',
+    usageRoute: 'Opciones: mode, interval, max, random, walls, start.',
     routeOnOtherPage: 'Las rutas dibujadas sólo funcionan en la página en la que fueron dibujadas.',
     startOnOtherPage: 'Borre el inicio fijo o mueva el token a esa página primero.',
     noLeader:
       'Seleccione el líder y haga clic en Líder, o proporcione su nombre: !tokencontroller follow Name',
     leaderNotFound:
       'Utilice el nombre del token exactamente como se muestra en el mapa, o su ID del token.',
-    badJson:
-      'Pegue el texto de la exportación de !tokencontroller (o rutas de exportación v4) exactamente.',
+    badJson: 'Pegue el texto de !tokencontroller export (o exportpaths de v4) exactamente.',
     unknownSetting: 'Escriba !tokencontroller set para ver todas las configuraciones.',
     calibrateNeedsTokens:
       'Una ficha se alinea en la cuadrícula; dos fichas en celdas vecinas de una fila también fijan el tamaño de la celda.',
@@ -145,7 +144,7 @@ const TRANSLATION = {
     combatTrackerOnly:
       'La detección de combate está configurada en el rastreador de turnos, por lo que este interruptor no tiene efecto hasta que lo cambies.',
     unitPx:
-      'La versión 5 lee el tamaño de celda de cada página, por lo que ya no se utiliza la configuración anterior de píxeles por unidad. Si los tokens no se alinean, utilice !tokencontroller calibrar.',
+      'La versión 5 lee el tamaño de celda de cada página, por lo que ya no se utiliza la configuración anterior de píxeles por unidad. Si los tokens no se alinean, utilice !tokencontroller calibrate.',
   },
   values: {
     on: 'En',
@@ -318,59 +317,59 @@ const TRANSLATION = {
     },
     movement: {
       label: 'Movimiento',
-      desc: 'la celda mueve una celda por paso; El segmento mueve un paso completo (como U3) a la vez, como lo hacía la versión 4.',
+      desc: 'cell mueve una celda por paso; segment mueve un paso completo (como U3) a la vez, como lo hacía la versión 4.',
     },
     facing: {
       label: 'Girar fichas',
-      desc: 'Gire las fichas para que miren hacia donde se dirigen: hacia afuera o hacia la forma en que mira el arte de la ficha (arriba, abajo, izquierda o derecha).',
+      desc: 'Gire las fichas para que miren hacia donde se dirigen: off (no girar), o hacia la forma en que mira el arte de la ficha: up (arriba), down (abajo), left (izquierda) o right (derecha).',
     },
     combatDetection: {
       label: 'Detección de combate',
-      desc: 'Cómo se nota el combate: rastreador (el rastreador de turnos está abierto con alguien dentro), manual (los botones de combate activado/desactivado) o ambos.',
+      desc: 'Cómo se nota el combate: tracker (el rastreador de turnos está abierto con alguien dentro), manual (los botones de combate activado/desactivado) o both (ambos).',
     },
     combatBehaviour: {
       label: 'Comportamiento de combate',
-      desc: 'Qué hacen las patrullas en combate: pausar, dar un paso (moverse una vez cada vez que pasa el turno) o ignorar (seguir moviéndonos).',
+      desc: 'Qué hacen las patrullas en combate: pause (pausar), step (moverse una vez cada vez que pasa el turno) o ignore (seguir moviéndonos).',
     },
     lockMode: {
       label: 'Modo de bloqueo',
-      desc: 'Cómo Lock sostiene un token: nativo (la propia posición de Roll20 se bloquea, para que nadie pueda arrastrarlo), revertir (los movimientos se deshacen) o congelar (deja de patrullar y seguir, pero aún se puede arrastrar).',
+      desc: 'Cómo Lock sostiene un token: native (la propia posición de Roll20 se bloquea, para que nadie pueda arrastrarlo), revert (los movimientos se deshacen) o freeze (deja de patrullar y seguir, pero aún se puede arrastrar).',
     },
     lockMarker: {
       label: 'Marcador de bloqueo',
-      desc: 'Marcador de estado que se muestra en los tokens bloqueados o ninguno. Los jugadores pueden ver marcadores.',
+      desc: 'Marcador de estado que se muestra en los tokens bloqueados o none (ninguno). Los jugadores pueden ver marcadores.',
     },
     followMode: {
       label: 'Modo de seguimiento',
-      desc: 'Sendero: los seguidores caminan en fila india siguiendo los pasos del líder. Formación: los seguidores mantienen su lugar alrededor del líder (arrastre un seguidor para cambiar su lugar).',
+      desc: 'trail: los seguidores caminan en fila india siguiendo los pasos del líder. formation: los seguidores mantienen su lugar alrededor del líder (arrastre un seguidor para cambiar su lugar).',
     },
     manualMove: {
       label: 'Arrastrando una patrulla',
-      desc: 'Cuando arrastras una ficha de patrulla: continúa (la ruta continúa desde donde la dejaste) o detente (la patrulla termina).',
+      desc: 'Cuando arrastras una ficha de patrulla: continue (la ruta continúa desde donde la dejaste) o stop (la patrulla termina).',
     },
     stopMarkers: {
       label: 'Marcadores de parada',
-      desc: 'Marcadores de estado que sacan un token de su ruta y evitan que siga, separados por punto y coma (por ejemplo, muerto; rojo) o ninguno. Los seguidores de un líder con uno de estos marcadores también se detienen.',
+      desc: 'Marcadores de estado que sacan un token de su ruta y evitan que siga, separados por punto y coma (por ejemplo, dead;red) o none (ninguno). Los seguidores de un líder con uno de estos marcadores también se detienen.',
     },
     markerAction: {
       label: 'Detener acción del marcador',
-      desc: 'Qué hace una ficha de patrulla cuando recibe un Marcador de Parada: detenerse (permanece donde está) o reiniciarse (vuelve al punto de inicio).',
+      desc: 'Qué hace una ficha de patrulla cuando recibe un Marcador de Parada: stop (permanece donde está) o reset (vuelve al punto de inicio).',
     },
     wallMode: {
       label: 'Paredes',
-      desc: 'Lo que hacen las patrullas y los seguidores en paredes con iluminación dinámica y puertas y ventanas cerradas: ignorar (caminar), esperar hasta que el camino esté despejado, por ejemplo hasta que se abra una puerta) o girar (las patrullas retroceden). Cada ruta puede elegir la suya propia, por lo que los fantasmas aún pueden atravesar las paredes.',
+      desc: 'Lo que hacen las patrullas y los seguidores en paredes con iluminación dinámica y puertas y ventanas cerradas: ignore (atravesarlas), hold (esperar hasta que el camino esté despejado, por ejemplo hasta que se abra una puerta) o turn (las patrullas retroceden). Cada ruta puede elegir la suya propia, por lo que los fantasmas aún pueden atravesar las paredes.',
     },
     wallCheck: {
       label: 'Verificación de pared',
-      desc: 'Centro: sólo la mitad de una ficha debe quedar libre de las paredes. ancho: toda la ficha lo hace, por lo que una ficha grande no puede pasar por un espacio estrecho.',
+      desc: 'centre: sólo la mitad de una ficha debe quedar libre de las paredes. width: toda la ficha lo hace, por lo que una ficha grande no puede pasar por un espacio estrecho.',
     },
     oneWayWalls: {
       label: 'Muros unidireccionales',
-      desc: 'Si los muros unidireccionales detienen las fichas (bloquean) o no (pasan).',
+      desc: 'Si los muros unidireccionales detienen las fichas (block) o no (pass).',
     },
     transparentWalls: {
       label: 'Paredes transparentes',
-      desc: 'Ya sean paredes transparentes, que dejan pasar la luz, detienen las fichas (bloquean) o no (pasan).',
+      desc: 'Ya sean paredes transparentes, que dejan pasar la luz, detienen las fichas (block) o no (pass).',
     },
     buttonStep: {
       label: 'Celdas por clic',
@@ -397,7 +396,7 @@ const TRANSLATION = {
   help: {
     menu: 'Mostrar el menú.',
     start: 'Coloca las fichas seleccionadas en una ruta.',
-    stop: 'Detén las fichas seleccionadas (patrullas y seguidores), todas las fichas de una ruta o todas.',
+    stop: 'Detén las fichas seleccionadas (patrullas y seguidores), todas las fichas de una ruta o all (todas).',
     reset: 'Devuelve las fichas al lugar donde empezaron y detenlas.',
     pause: 'Pausa o reanuda cada patrulla.',
     lock: 'Mantenga las fichas seleccionadas en su lugar o suéltelas.',
@@ -410,12 +409,12 @@ const TRANSLATION = {
     bounce:
       'Cree una ruta en la que las fichas deambulen dentro del dibujo cerrado seleccionado, rebotando en sus bordes.',
     record: 'Graba una ruta moviendo el token seleccionado con botones o arrastrándolo.',
-    route: 'Cambie una opción de ruta: modo, intervalo, máximo, aleatorio, paredes o inicio.',
+    route: 'Cambie una opción de ruta: mode, interval, max, random, walls, start.',
     show: 'Muestra los detalles y botones de una ruta.',
     rename: 'Cambiar el nombre de una ruta.',
     copy: 'Copie una ruta con un nuevo nombre.',
     remove: 'Eliminar una ruta (pregunta primero).',
-    ids: 'Actúa sobre los tokens con estos ID en lugar de los seleccionados, para que otros Mods como ScriptCards puedan controlar los tokens. eliminar --ids elimina los tokens de sus rutas; nunca elimina una ruta.',
+    ids: 'Actúa sobre los tokens con estos ID en lugar de los seleccionados, para que otros Mods como ScriptCards puedan controlar los tokens. remove --ids elimina los tokens de sus rutas; nunca elimina una ruta.',
     list: 'Enumere las rutas o los tokens que se controlan.',
     examples: 'Agregue las rutas de ejemplo.',
     export: 'Muestra rutas como texto para copiar en otro juego.',
@@ -471,14 +470,14 @@ const TRANSLATION = {
       heading: 'Opciones de ruta',
       colOption: 'Opción',
       colMeaning: 'Significado',
-      mode: 'loop, pingpong (ida y vuelta) o una vez.',
+      mode: 'loop (bucle), pingpong (de aquí para allí) o once (una vez).',
       interval: 'Milisegundos por paso para esta ruta o 0 para el intervalo global.',
       max: 'La mayor cantidad de tokens que puede haber en la ruta a la vez, o 0 sin límite.',
-      random: 'activado: cada ficha comienza en un punto aleatorio a lo largo de la ruta.',
+      random: 'on: cada ficha comienza en un punto aleatorio a lo largo de la ruta.',
       walls:
-        'ignorar (caminar a través de paredes), mantener (esperar en paredes y puertas cerradas), girar (retroceder) o predeterminado (usar la configuración de Paredes).',
+        'ignore (caminar a través de paredes), hold (esperar en paredes y puertas cerradas), turn (retroceder) o default (usar la configuración de Paredes).',
       start:
-        'set: las fichas saltan a la posición de la ficha seleccionada cuando comienzan. claro: empiezan donde están.',
+        'set: las fichas saltan a la posición de la ficha seleccionada cuando comienzan. clear: empiezan donde están.',
     },
     tokens: {
       heading: 'Controlar fichas',
@@ -486,12 +485,12 @@ const TRANSLATION = {
         'Un token está en una ruta a la vez. Iniciarlo por otra ruta sustituye a la primera.',
         'Detener deja las fichas donde están. Restablecer los devuelve a donde estaban antes de comenzar, en su capa original.',
         'El candado mantiene una ficha en su lugar. Las fichas bloqueadas no patrullan ni siguen hasta que se desbloquean.',
-        'Seguir: seleccione el líder y haga clic en Líder, luego seleccione los seguidores y haga clic en Seguir. También puedes escribir el nombre del líder: !tokencontroller sigue a Goblin Boss. Los seguidores siguen los tokens que patrullan, los tokens que arrastras y los tokens movidos por TokenMod.',
+        'Seguir: seleccione el líder y haga clic en Líder, luego seleccione los seguidores y haga clic en Seguir. También puedes escribir el nombre del líder: !tokencontroller follow Goblin Boss. Los seguidores siguen los tokens que patrullan, los tokens que arrastras y los tokens movidos por TokenMod.',
         'Los seguidores pueden seguir a otros seguidores, formando una cadena o una columna.',
         'En fila india, cada seguidor se queda lo bastante atrás para no tocar la ficha de delante, según el lado más largo de cada una, de modo que los carros y coches de más de una casilla no se solapan.',
         'Al arrastrar una ficha de patrulla, la patrulla continúa desde donde la dejaste, a menos que Arrastrar una patrulla esté configurado para detenerse.',
-        'Muros: con los Muros activados, las patrullas y seguidores no caminan a través de muros con iluminación dinámica o puertas y ventanas cerradas; puertas abiertas y ventanas les dejan pasar. Dale a una ruta su propia opción de paredes (por ejemplo, ignorarla si aparece un fantasma).',
-        'Marcadores de parada: una ficha que obtiene uno de estos marcadores de estado (por ejemplo, muerto) abandona su ruta y deja de seguir, y los seguidores de un líder que obtiene uno también se detienen. Configúrelos con !tokencontroller set stopMarkers dead;red. Esto también funciona cuando otro Mod agrega el marcador.',
+        'Muros: con los Muros activados, las patrullas y seguidores no caminan a través de muros con iluminación dinámica o puertas y ventanas cerradas; puertas abiertas y ventanas les dejan pasar. Dale a una ruta su propia opción walls (por ejemplo, ignore para un fantasma).',
+        'Marcadores de parada: una ficha que obtiene uno de estos marcadores de estado (por ejemplo, dead) abandona su ruta y deja de seguir, y los seguidores de un líder que obtiene uno también se detienen. Configúrelos con !tokencontroller set stopMarkers dead;red. Esto también funciona cuando otro Mod agrega el marcador.',
       ],
     },
     grids: {
@@ -522,7 +521,7 @@ const TRANSLATION = {
     settings: {
       heading: 'Ajustes',
       intro:
-        'Cambie la configuración desde el menú, con !tokencontroller configurado <configuración> <valor>, o en la página de configuración Mod en la pantalla API Scripts.',
+        'Cambie la configuración desde el menú, con !tokencontroller set <configuración> <valor>, o en la página de configuración Mod en la pantalla API Scripts.',
       colKey: 'Llave',
       colName: 'Configuración',
       colDesc: 'Descripción',

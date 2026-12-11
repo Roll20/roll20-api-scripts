@@ -109,7 +109,7 @@ const TRANSLATION = {
   },
   hints: {
     noTokens: 'Selecteer eerst de tokens op de kaart.',
-    noRouteName: 'Bijvoorbeeld: !tokencontroller voeg Guard Walk U2R2D2L2 toe',
+    noRouteName: 'Bijvoorbeeld: !tokencontroller add Guard Walk U2R2D2L2',
     routeNotFound: 'Typ !tokencontroller list om alle routes te zien.',
     code: {
       empty: 'Bijvoorbeeld: U2R2D2L2',
@@ -119,7 +119,7 @@ const TRANSLATION = {
     },
     selectOneDrawing:
       'Teken de route met een tekengereedschap, selecteer deze (sleep een kader rond een dunne omtrek als u deze mist door te klikken) en probeer het opnieuw.',
-    usageRoute: 'Opties: modus, interval, max, willekeurig, muren, start.',
+    usageRoute: 'Opties: mode, interval, max, random, walls, start.',
     routeOnOtherPage: 'Getekende routes werken alleen op de pagina waarop ze getekend zijn.',
     startOnOtherPage: 'Wis de vaste start of verplaats het token eerst naar die pagina.',
     noLeader:
@@ -321,59 +321,59 @@ const TRANSLATION = {
     },
     movement: {
       label: 'Beweging',
-      desc: 'cel beweegt één cel per stap; segment verplaatst een hele stap (zoals U3) in één keer, zoals versie 4 deed.',
+      desc: 'cell beweegt één cel per stap; segment verplaatst een hele stap (zoals U3) in één keer, zoals versie 4 deed.',
     },
     facing: {
       label: 'Draaifiches',
-      desc: 'Draai de fiches naar de richting waar ze naartoe gaan: uit, of in de richting waarin de fichekunst wijst (omhoog, omlaag, links of rechts).',
+      desc: 'Draai de fiches naar de richting waar ze naartoe gaan: off (draai niet), of in de richting waarin de fichekunst wijst: up (omhoog), down (omlaag), left (links) of right (rechts).',
     },
     combatDetection: {
       label: 'Gevechtsdetectie',
-      desc: 'Hoe gevechten worden opgemerkt: tracker (de beurttracker is open met iemand erin), handmatig (de gevechtsaan/uit-knoppen) of beide.',
+      desc: 'Hoe gevechten worden opgemerkt: tracker (de beurttracker is open met iemand erin), manual (de gevechtsaan/uit-knoppen) of both (beide).',
     },
     combatBehaviour: {
       label: 'Gevechtsgedrag',
-      desc: 'Wat patrouilles doen in een gevecht: pauzeren, stappen (één keer bewegen elke keer dat de beurt voorbij is) of negeren (blijven bewegen).',
+      desc: 'Wat patrouilles doen in een gevecht: pause (pauzeren), step (één keer bewegen elke keer dat de beurt voorbij is) of ignore (blijven bewegen).',
     },
     lockMode: {
       label: 'Vergrendelmodus',
-      desc: "Hoe Lock een token vasthoudt: native (Roll20's eigen positievergrendeling, zodat niemand het kan slepen), terugdraaien (zetten worden ongedaan gemaakt) of bevriezen (het stopt met patrouilleren en volgen, maar kan nog steeds worden gesleept).",
+      desc: "Hoe Lock een token vasthoudt: native (Roll20's eigen positievergrendeling, zodat niemand het kan slepen), revert (zetten worden ongedaan gemaakt) of freeze (het stopt met patrouilleren en volgen, maar kan nog steeds worden gesleept).",
     },
     lockMarker: {
       label: 'Vergrendelmarkering',
-      desc: 'Statusmarkering weergegeven op vergrendelde tokens, of geen. Spelers kunnen markeringen zien.',
+      desc: 'Statusmarkering weergegeven op vergrendelde tokens, of none (geen). Spelers kunnen markeringen zien.',
     },
     followMode: {
       label: 'Volg modus',
-      desc: 'spoor: volgers lopen in één rij in de voetsporen van de leider. formatie: volgers behouden hun plaats rondom de leider (sleep een volger om van plaats te veranderen).',
+      desc: 'trail: volgers lopen in één rij in de voetsporen van de leider. formation: volgers behouden hun plaats rondom de leider (sleep een volger om van plaats te veranderen).',
     },
     manualMove: {
       label: 'Een patrouille slepen',
-      desc: 'Als je een patrouillefiche versleept: ga verder (de route gaat verder vanaf het punt waar je hem hebt laten vallen) of stop (de patrouille eindigt).',
+      desc: 'Als je een patrouillefiche versleept: continue (de route gaat verder vanaf het punt waar je hem hebt laten vallen) of stop (de patrouille eindigt).',
     },
     stopMarkers: {
       label: 'Stopmarkeringen',
-      desc: "Statusmarkeringen die een fiche van zijn route halen en hem ervan weerhouden deze te volgen, gescheiden door puntkomma's (bijvoorbeeld dood;rood), of geen. Volgers van een leider met een van deze markeringen stoppen ook.",
+      desc: "Statusmarkeringen die een fiche van zijn route halen en hem ervan weerhouden deze te volgen, gescheiden door puntkomma's (bijvoorbeeld dead;red), of none (geen). Volgers van een leider met een van deze markeringen stoppen ook.",
     },
     markerAction: {
       label: 'Markeractie stoppen',
-      desc: 'Wat een patrouillefiche doet als het een stopmarkering krijgt: stoppen (het blijft waar het is) of resetten (het gaat terug naar waar het begon).',
+      desc: 'Wat een patrouillefiche doet als het een stopmarkering krijgt: stop (het blijft waar het is) of reset (het gaat terug naar waar het begon).',
     },
     wallMode: {
       label: 'Muren',
-      desc: 'Wat patrouilles en volgers doen bij dynamische lichtmuren en gesloten deuren en ramen: negeren (doorlopen), vasthouden (wachten tot de weg vrij is, bijvoorbeeld tot een deur opengaat) of draaien (patrouilles keren terug). Elke route kan zijn eigen route kiezen, zodat geesten nog steeds door muren kunnen lopen.',
+      desc: 'Wat patrouilles en volgers doen bij dynamische lichtmuren en gesloten deuren en ramen: ignore (doorlopen), hold (wachten tot de weg vrij is, bijvoorbeeld tot een deur opengaat) of turn (patrouilles keren terug). Elke route kan zijn eigen route kiezen, zodat geesten nog steeds door muren kunnen lopen.',
     },
     wallCheck: {
       label: 'Muurcontrole',
-      desc: 'midden: alleen het midden van een fiche mag vrij blijven van muren. breedte: het hele token doet dat, dus een groot token kan niet door een nauwe opening wurmen.',
+      desc: 'centre: alleen het midden van een fiche mag vrij blijven van muren. width: het hele token doet dat, dus een groot token kan niet door een nauwe opening wurmen.',
     },
     oneWayWalls: {
       label: 'Eenrichtingsmuren',
-      desc: 'Of eenrichtingsmuren tokens tegenhouden (blokkeren) of niet (passeren).',
+      desc: 'Of eenrichtingsmuren tokens tegenhouden (block) of niet (pass).',
     },
     transparentWalls: {
       label: 'Doorzichtige muren',
-      desc: 'Of het nu gaat om transparante muren, die licht doorlaten, tokens tegenhouden (blokkeren) of niet (passeren).',
+      desc: 'Of het nu gaat om transparante muren, die licht doorlaten, tokens tegenhouden (block) of niet (pass).',
     },
     buttonStep: {
       label: 'Cellen per klik',
@@ -400,7 +400,7 @@ const TRANSLATION = {
   help: {
     menu: 'Laat de menukaart zien.',
     start: 'Plaats de geselecteerde tokens op een route.',
-    stop: 'Stop de geselecteerde tokens (patrouilles en volgelingen), elk token op een route, of allemaal.',
+    stop: 'Stop de geselecteerde tokens (patrouilles en volgelingen), elk token op een route, of all (allemaal).',
     reset: 'Leg de tokens terug op de plek waar ze begonnen zijn en stop ze.',
     pause: 'Pauzeer of hervat elke patrouille.',
     lock: 'Houd de geselecteerde tokens op hun plaats of laat ze los.',
@@ -414,12 +414,12 @@ const TRANSLATION = {
       'Creëer een route waarop tokens binnen de geselecteerde gesloten tekening dwalen en tegen de randen stuiteren.',
     record:
       'Leg een route vast door het geselecteerde token met knoppen te verplaatsen of door het te slepen.',
-    route: 'Wijzig een routeoptie: modus, interval, max, willekeurig, muren of start.',
+    route: 'Wijzig een routeoptie: mode, interval, max, random, walls, start.',
     show: 'Toon de details en knoppen van een route.',
     rename: 'De naam van een route wijzigen.',
     copy: 'Kopieer een route onder een nieuwe naam.',
     remove: 'Verwijder een route (vraag eerst).',
-    ids: "Handel op de tokens met deze ID's in plaats van op de geselecteerde, zodat andere Mods zoals ScriptCards tokens kunnen controleren. verwijder --ids haalt de tokens van hun routes; het verwijdert nooit een route.",
+    ids: "Handel op de tokens met deze ID's in plaats van op de geselecteerde, zodat andere Mods zoals ScriptCards tokens kunnen controleren. remove --ids haalt de tokens van hun routes; het verwijdert nooit een route.",
     list: 'Maak een lijst van de routes of de tokens die worden gecontroleerd.',
     examples: 'Voeg de voorbeeldroutes toe.',
     export: 'Toon routes als tekst om naar een ander spel te kopiëren.',
@@ -475,14 +475,14 @@ const TRANSLATION = {
       heading: 'Route-opties',
       colOption: 'Optie',
       colMeaning: 'Betekenis',
-      mode: 'lus, pingpong (heen en weer) of één keer.',
+      mode: 'loop (lus), pingpong (heen en weer) of once (eenmaal).',
       interval: 'Milliseconden per stap voor deze route, of 0 voor het globale interval.',
       max: 'De meeste tokens die tegelijk op de route kunnen liggen, of 0 voor geen limiet.',
-      random: 'op: elk token begint op een willekeurig punt langs de route.',
+      random: 'on: elk token begint op een willekeurig punt langs de route.',
       walls:
-        'negeren (door muren lopen), vasthouden (wachten bij muren en gesloten deuren), draaien (terugdraaien) of standaard (gebruik de instelling Muren).',
+        'ignore (door muren lopen), hold (wachten bij muren en gesloten deuren), turn (terugdraaien) of default (gebruik de instelling Muren).',
       start:
-        'set: tokens springen naar de positie van het geselecteerde token wanneer ze starten. duidelijk: ze beginnen waar ze staan.',
+        'set: tokens springen naar de positie van het geselecteerde token wanneer ze starten. clear: ze beginnen waar ze staan.',
     },
     tokens: {
       heading: 'Tokens beheren',
@@ -490,12 +490,12 @@ const TRANSLATION = {
         'Een token bevindt zich op één route tegelijk. Als u hem op een andere route start, vervangt u de eerste.',
         'Stop laat fiches achter waar ze zijn. Met Reset worden ze teruggezet waar ze waren voordat ze begonnen, op hun originele laag.',
         'Het slot houdt een token op zijn plaats. Vergrendelde tokens patrouilleren of volgen niet totdat ze ontgrendeld zijn.',
-        'Volgen: selecteer de leider en klik op Leider, selecteer vervolgens de volgers en klik op Volgen. Je kunt ook de naam van de leider typen: !tokencontroller volg Goblin Boss. Volgers volgen tokens die patrouilleren, tokens die je sleept en tokens die door TokenMod worden verplaatst.',
+        'Volgen: selecteer de leider en klik op Leider, selecteer vervolgens de volgers en klik op Volgen. Je kunt ook de naam van de leider typen: !tokencontroller follow Goblin Boss. Volgers volgen tokens die patrouilleren, tokens die je sleept en tokens die door TokenMod worden verplaatst.',
         'Volgers kunnen andere volgers volgen, waardoor een ketting of een kolom ontstaat.',
         "In ganzenpas blijft elke volger ver genoeg achter om vrij te blijven van het token ervoor, gemeten naar de langste zijde van elk, zodat wagens en auto's groter dan één vak elkaar niet overlappen.",
         'Door een patrouillefiche te slepen, gaat de patrouille verder vanaf het punt waar je hem neerzet, tenzij het slepen van een patrouille stopt.',
-        'Muren: als de Muren zijn ingeschakeld, lopen patrouilles en volgers niet door dynamische verlichtingsmuren of gesloten deuren en ramen; open deuren en ramen laten ze door. Geef een route een eigen muuroptie (bijvoorbeeld negeren vanwege een geest).',
-        'Stopmarkeringen: een fiche die één van deze statusmarkeringen krijgt (bijvoorbeeld dood), verlaat zijn route en stopt met volgen, en de volgers van een leider die één stop krijgen ook. Stel ze in met !tokencontroller set stopMarkers dead;red. Dit werkt ook als een andere Mod de markering toevoegt.',
+        'Muren: als de Muren zijn ingeschakeld, lopen patrouilles en volgers niet door dynamische verlichtingsmuren of gesloten deuren en ramen; open deuren en ramen laten ze door. Geef een route een eigen optie walls (bijvoorbeeld ignore voor een geest).',
+        'Stopmarkeringen: een fiche die één van deze statusmarkeringen krijgt (bijvoorbeeld dead), verlaat zijn route en stopt met volgen, en de volgers van een leider die één stop krijgen ook. Stel ze in met !tokencontroller set stopMarkers dead;red. Dit werkt ook als een andere Mod de markering toevoegt.',
       ],
     },
     grids: {

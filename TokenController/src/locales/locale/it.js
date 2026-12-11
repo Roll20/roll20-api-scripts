@@ -107,7 +107,7 @@ const TRANSLATION = {
   },
   hints: {
     noTokens: 'Seleziona prima i token sulla mappa.',
-    noRouteName: 'Ad esempio: !tokencontroller aggiungi Guard Walk U2R2D2L2',
+    noRouteName: 'Ad esempio: !tokencontroller add Guard Walk U2R2D2L2',
     routeNotFound: 'Digita !tokencontroller list per vedere tutti i percorsi.',
     code: {
       empty: 'Ad esempio: U2R2D2L2',
@@ -118,12 +118,12 @@ const TRANSLATION = {
     },
     selectOneDrawing:
       'Disegna il percorso con uno strumento di disegno, selezionalo (trascina una casella attorno a un contorno sottile se facendo clic non si riesce a raggiungerlo), quindi riprova.',
-    usageRoute: 'Opzioni: modalità, intervallo, max, casuale, muri, avvio.',
+    usageRoute: 'Opzioni: mode, interval, max, random, walls, start.',
     routeOnOtherPage:
       'I percorsi disegnati funzionano solo sulla pagina su cui sono stati disegnati.',
     startOnOtherPage: "Cancella l'inizio fisso o sposta prima il token su quella pagina.",
     noLeader:
-      'Seleziona il leader e fai clic su Leader, oppure inserisci il suo nome: !tokencontroller segui Nome',
+      'Seleziona il leader e fai clic su Leader, oppure inserisci il suo nome: !tokencontroller follow Nome',
     leaderNotFound:
       'Utilizza il nome del token esattamente come mostrato sulla mappa o il relativo ID token.',
     badJson: 'Incolla esattamente il testo da !tokencontroller export (o v4 exportpaths).',
@@ -322,59 +322,59 @@ const TRANSLATION = {
     },
     movement: {
       label: 'Movimento',
-      desc: 'la cella si sposta di una cella per passo; segment sposta un intero passo (come U3) contemporaneamente, come faceva la versione 4.',
+      desc: 'cell si sposta di una cella per passo; segment sposta un intero passo (come U3) contemporaneamente, come faceva la versione 4.',
     },
     facing: {
       label: 'Gira i gettoni',
-      desc: 'Gira i gettoni in modo che siano rivolti verso la direzione in cui stanno andando: spento o nel modo in cui è rivolta la grafica dei gettoni (su, giù, sinistra o destra).',
+      desc: 'Gira i gettoni in modo che siano rivolti verso la direzione in cui stanno andando: off (non girare), o nel modo in cui è rivolta la grafica dei gettoni: up (su), down (giù), left (sinistra) o right (destra).',
     },
     combatDetection: {
       label: 'Rilevamento del combattimento',
-      desc: 'Come viene notato il combattimento: tracker (il contaturni è aperto con qualcuno al suo interno), manuale (i pulsanti Combat On/Off) o entrambi.',
+      desc: 'Come viene notato il combattimento: tracker (il contaturni è aperto con qualcuno al suo interno), manual (i pulsanti Combat On/Off) o both (entrambi).',
     },
     combatBehaviour: {
       label: 'Comportamento di combattimento',
-      desc: 'Cosa fanno le pattuglie in combattimento: pausa, passo (muoviti una volta ogni volta che passa il turno) o ignora (continua a muoverti).',
+      desc: 'Cosa fanno le pattuglie in combattimento: pause (pausa), step (muoviti una volta ogni volta che passa il turno) o ignore (continua a muoverti).',
     },
     lockMode: {
       label: 'Modalità di blocco',
-      desc: 'Come Lock trattiene un token: nativo (il blocco della posizione di Roll20, quindi nessuno può trascinarlo), ripristina (le mosse vengono annullate) o blocca (smette di pattugliare e seguire ma può ancora essere trascinato).',
+      desc: 'Come Lock trattiene un token: native (il blocco della posizione di Roll20, quindi nessuno può trascinarlo), revert (le mosse vengono annullate) o freeze (smette di pattugliare e seguire ma può ancora essere trascinato).',
     },
     lockMarker: {
       label: 'Indicatore di blocco',
-      desc: 'Indicatore di stato mostrato sui token bloccati o nessuno. I giocatori possono vedere i marcatori.',
+      desc: 'Indicatore di stato mostrato sui token bloccati o none (nessuno). I giocatori possono vedere i marcatori.',
     },
     followMode: {
       label: 'Modalità Segui',
-      desc: 'sentiero: i seguaci camminano in fila indiana sulle orme del leader. formazione: i seguaci mantengono la loro posizione attorno al leader (trascina un seguace per cambiarne la posizione).',
+      desc: 'trail: i seguaci camminano in fila indiana sulle orme del leader. formation: i seguaci mantengono la loro posizione attorno al leader (trascina un seguace per cambiarne la posizione).',
     },
     manualMove: {
       label: 'Trascinare una pattuglia',
-      desc: 'Quando trascini un segnalino pattuglia: continua (il percorso prosegue da dove lo hai lasciato) oppure fermati (la pattuglia termina).',
+      desc: 'Quando trascini un segnalino pattuglia: continue (il percorso prosegue da dove lo hai lasciato) o stop (la pattuglia termina).',
     },
     stopMarkers: {
       label: 'Indicatori di arresto',
-      desc: 'Indicatori di stato che tolgono un gettone dal suo percorso e gli impediscono di seguirlo, separati da punto e virgola (ad esempio morto; rosso) o nessuno. Anche i seguaci di un leader con uno di questi segnalini si fermano.',
+      desc: 'Indicatori di stato che tolgono un gettone dal suo percorso e gli impediscono di seguirlo, separati da punto e virgola (ad esempio dead;red) o none (nessuno). Anche i seguaci di un leader con uno di questi segnalini si fermano.',
     },
     markerAction: {
       label: "Arresta l'azione del marcatore",
-      desc: "Cosa fa un segnalino di pattuglia quando riceve un Segnalino di Stop: si ferma (rimane dov'è) o si resetta (torna al punto di partenza).",
+      desc: "Cosa fa un segnalino di pattuglia quando riceve un Segnalino di Stop: stop (rimane dov'è) o reset (torna al punto di partenza).",
     },
     wallMode: {
       label: 'Muri',
-      desc: "Cosa fanno le pattuglie e i seguaci con l'illuminazione dinamica dei muri e delle porte e finestre chiuse: ignorare (attraversare), trattenere (aspettare finché la strada è libera, ad esempio finché non si apre una porta) o girare (le pattuglie tornano indietro). Ogni percorso può scegliere il proprio, quindi i fantasmi possono ancora camminare attraverso i muri.",
+      desc: "Cosa fanno le pattuglie e i seguaci con l'illuminazione dinamica dei muri e delle porte e finestre chiuse: ignore (attraversare), hold (aspettare finché la strada è libera, ad esempio finché non si apre una porta) o turn (le pattuglie tornano indietro). Ogni percorso può scegliere il proprio, quindi i fantasmi possono ancora camminare attraverso i muri.",
     },
     wallCheck: {
       label: 'Controllo del muro',
-      desc: "centro: solo la parte centrale del gettone deve restare lontana dai muri. larghezza: lo fa l'intero gettone, quindi un gettone grande non può passare attraverso uno spazio stretto.",
+      desc: "centre: solo la parte centrale del gettone deve restare lontana dai muri. width: lo fa l'intero gettone, quindi un gettone grande non può passare attraverso uno spazio stretto.",
     },
     oneWayWalls: {
       label: 'Muri a senso unico',
-      desc: 'Se i muri unidirezionali fermano i gettoni (blocco) o meno (passaggio).',
+      desc: 'Se i muri unidirezionali fermano i gettoni (block) o meno (pass).',
     },
     transparentWalls: {
       label: 'Pareti trasparenti',
-      desc: 'Sia che le pareti trasparenti, che lasciano passare la luce, fermino i gettoni (bloccano) oppure no (passino).',
+      desc: 'Sia che le pareti trasparenti, che lasciano passare la luce, fermino i gettoni (block) oppure no (pass).',
     },
     buttonStep: {
       label: 'Celle per clic',
@@ -401,7 +401,7 @@ const TRANSLATION = {
   help: {
     menu: 'Mostra il menù.',
     start: 'Metti i gettoni selezionati su un percorso.',
-    stop: 'Ferma i gettoni selezionati (pattuglie e seguiti), ogni gettone su un percorso o tutti.',
+    stop: 'Ferma i gettoni selezionati (pattuglie e seguiti), ogni gettone su un percorso o all (tutti).',
     reset: 'Riporta i gettoni al punto in cui hanno iniziato e fermali.',
     pause: 'Metti in pausa o riprendi ogni pattuglia.',
     lock: 'Mantieni i gettoni selezionati in posizione o rilasciali.',
@@ -415,12 +415,12 @@ const TRANSLATION = {
     bounce:
       "Crea un percorso sul quale i token vagano all'interno del disegno chiuso selezionato, rimbalzando sui suoi bordi.",
     record: 'Registra un percorso spostando il token selezionato con i pulsanti o trascinandolo.',
-    route: "Cambia un'opzione di percorso: modalità, intervallo, max, casuale, muri o inizio.",
+    route: "Cambia un'opzione di percorso: mode, interval, max, random, walls, start.",
     show: 'Mostra i dettagli e i pulsanti di un percorso.',
     rename: 'Rinominare un percorso.',
     copy: 'Copia un percorso con un nuovo nome.',
     remove: 'Rimuovere un percorso (chiede prima).',
-    ids: 'Agisci sui token con questi ID invece che su quelli selezionati, in modo che altri Mod come ScriptCard possano controllare i token. rimuovi --ids toglie i token dai loro percorsi; non rimuove mai un percorso.',
+    ids: 'Agisci sui token con questi ID invece che su quelli selezionati, in modo che altri Mod come ScriptCard possano controllare i token. remove --ids toglie i token dai loro percorsi; non rimuove mai un percorso.',
     list: 'Elenca i percorsi o i token controllati.',
     examples: 'Aggiungi i percorsi di esempio.',
     export: 'Mostra percorsi come testo da copiare in un altro gioco.',
@@ -476,14 +476,14 @@ const TRANSLATION = {
       heading: 'Opzioni del percorso',
       colOption: 'Opzione',
       colMeaning: 'Senso',
-      mode: 'loop, pingpong (avanti e indietro) o una volta.',
+      mode: 'loop (ciclo continuo), pingpong (avanti e indietro) o once (una volta).',
       interval: "Millisecondi per passo per questo percorso o 0 per l'intervallo globale.",
       max: 'Il numero massimo di token che possono trovarsi sul percorso contemporaneamente o 0 per nessun limite.',
       random: 'on: ogni token inizia in un punto casuale lungo il percorso.',
       walls:
-        "ignora (cammina attraverso i muri), tieni premuto (aspetta davanti ai muri e alle porte chiuse), gira (torna indietro) o imposta il valore predefinito (usa l'impostazione Muri).",
+        "ignore (cammina attraverso i muri), hold (aspetta davanti ai muri e alle porte chiuse), turn (torna indietro) o default (usa l'impostazione Muri).",
       start:
-        'set: i token saltano alla posizione del token selezionato quando iniziano. chiaro: iniziano da dove si trovano.',
+        'set: i token saltano alla posizione del token selezionato quando iniziano. clear: iniziano da dove si trovano.',
     },
     tokens: {
       heading: 'Token di controllo',
@@ -491,12 +491,12 @@ const TRANSLATION = {
         'Un token si trova su un percorso alla volta. Avviarlo su un altro percorso sostituisce il primo.',
         "Stop lascia i gettoni dove sono. Il ripristino li riporta al punto in cui si trovavano prima dell'inizio, nel livello originale.",
         'La serratura mantiene un gettone in posizione. I gettoni bloccati non pattugliano né seguono finché non vengono sbloccati.',
-        'Segui: seleziona il leader e fai clic su Leader, quindi seleziona i follower e fai clic su Segui. Puoi anche digitare il nome del leader: !tokencontroller segui Goblin Boss. I follower seguono i token che pattugliano, i token che trascini e i token spostati da TokenMod.',
+        'Segui: seleziona il leader e fai clic su Leader, quindi seleziona i follower e fai clic su Segui. Puoi anche digitare il nome del leader: !tokencontroller follow Goblin Boss. I follower seguono i token che pattugliano, i token che trascini e i token spostati da TokenMod.',
         'I follower possono seguire altri follower, creando una catena o una colonna.',
         'In fila indiana, ogni seguace resta abbastanza indietro da non toccare il segnalino davanti, in base al lato più lungo di ciascuno, così carri e auto più grandi di una casella non si sovrappongono.',
         "Trascinare un gettone di pattuglia riporta la pattuglia dal punto in cui l'hai rilasciata, a meno che il trascinamento di una pattuglia non sia impostato per interrompersi.",
-        "Muri: con l'impostazione Muri attiva, pattuglie e seguaci non attraversano muri con illuminazione dinamica o porte e finestre chiuse; porte e finestre aperte li lasciano passare. Assegna a un percorso l'opzione delle proprie mura (ad esempio ignora per un fantasma).",
-        'Segnalini di Stop: un gettone che ottiene uno di questi segnalini di stato (ad esempio morto) lascia il suo percorso e smette di seguirlo, e anche i seguaci di un leader che ottiene uno si fermano. Impostali con !tokencontroller set stopMarkers dead;red. Funziona anche quando un altro Mod aggiunge il marcatore.',
+        "Muri: con l'impostazione Muri attiva, pattuglie e seguaci non attraversano muri con illuminazione dinamica o porte e finestre chiuse; porte e finestre aperte li lasciano passare. Assegna a un percorso una propria opzione walls (ad esempio ignore per un fantasma).",
+        'Segnalini di Stop: un gettone che ottiene uno di questi segnalini di stato (ad esempio dead) lascia il suo percorso e smette di seguirlo, e anche i seguaci di un leader che ottiene uno si fermano. Impostali con !tokencontroller set stopMarkers dead;red. Funziona anche quando un altro Mod aggiunge il marcatore.',
       ],
     },
     grids: {

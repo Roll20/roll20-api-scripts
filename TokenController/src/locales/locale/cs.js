@@ -106,7 +106,7 @@ const TRANSLATION = {
   },
   hints: {
     noTokens: 'Nejprve vyberte žetony na mapě.',
-    noRouteName: 'Například: !tokencontroller přidejte Guard Walk U2R2D2L2',
+    noRouteName: 'Například: !tokencontroller add Guard Walk U2R2D2L2',
     routeNotFound: 'Chcete-li zobrazit všechny trasy, zadejte !tokencontroller list.',
     code: {
       empty: 'Například: U2R2D2L2',
@@ -116,14 +116,14 @@ const TRANSLATION = {
     },
     selectOneDrawing:
       'Nakreslete trasu pomocí kreslicího nástroje, vyberte ji (přetáhněte rámeček kolem tenkého obrysu, pokud jej kliknutím minete), a zkuste to znovu.',
-    usageRoute: 'Možnosti: režim, interval, max, náhodný, stěny, start.',
+    usageRoute: 'Možnosti: mode, interval, max, random, walls, start.',
     routeOnOtherPage: 'Nakreslené trasy fungují pouze na stránce, na které byly nakresleny.',
     startOnOtherPage: 'Vymažte pevný začátek nebo nejprve přesuňte token na tuto stránku.',
     noLeader:
       'Vyberte vůdce a klikněte na Vůdce nebo zadejte jeho název: !tokencontroller follow Name',
     leaderNotFound:
       'Použijte název tokenu přesně tak, jak je zobrazen na mapě, nebo jeho ID tokenu.',
-    badJson: 'Vložte text z exportu !tokencontroller (nebo v4 exportpaths) přesně.',
+    badJson: 'Vložte text z !tokencontroller export (nebo v4 exportpaths) přesně.',
     unknownSetting: 'Chcete-li zobrazit všechna nastavení, zadejte !tokencontroller set.',
     calibrateNeedsTokens:
       'Jeden žeton zarovná mřížku; dva tokeny v sousedních buňkách v řadě také fixují velikost buňky.',
@@ -143,7 +143,7 @@ const TRANSLATION = {
     combatTrackerOnly:
       'Detekce boje je nastavena na sledování zatáček, takže tento přepínač nemá žádný účinek, dokud jej nezměníte.',
     unitPx:
-      'Verze 5 čte velikost buňky z každé stránky, takže staré nastavení pixelů na jednotku se již nepoužívá. Pokud se tokeny neshodují, použijte kalibraci !tokencontroller.',
+      'Verze 5 čte velikost buňky z každé stránky, takže staré nastavení pixelů na jednotku se již nepoužívá. Pokud se tokeny neshodují, použijte !tokencontroller calibrate.',
   },
   values: {
     on: 'Na',
@@ -317,59 +317,59 @@ const TRANSLATION = {
     },
     movement: {
       label: 'Hnutí',
-      desc: 'buňka se posune o jednu buňku na krok; segment se přesune o celý krok (například U3) najednou, jako to udělala verze 4.',
+      desc: 'cell se posune o jednu buňku na krok; segment se přesune o celý krok (například U3) najednou, jako to udělala verze 4.',
     },
     facing: {
       label: 'Otočte žetony',
-      desc: 'Otočte žetony čelem tam, kam jdou: vypnuto nebo tak, jak je obrázek žetonu otočen (nahoru, dolů, doleva nebo doprava).',
+      desc: 'Otočte žetony čelem tam, kam jdou: off (neotáčet se), nebo tak, jak je obrázek žetonu otočen: up (nahoru), down (dolů), left (doleva) nebo right (doprava).',
     },
     combatDetection: {
       label: 'Bojová detekce',
-      desc: 'Jak si všimnete boje: sledovač (sledovač tahů je otevřený a někdo v něm), manuální (tlačítka Combat On/Off) nebo obojí.',
+      desc: 'Jak si všimnete boje: tracker (sledovač tahů je otevřený a někdo v něm), manual (tlačítka Combat On/Off) nebo both (obojí).',
     },
     combatBehaviour: {
       label: 'Bojové chování',
-      desc: 'Co dělají hlídky v boji: pauza, krok (pohyb jednou při každém průchodu tahu) nebo ignorování (pokračování v pohybu).',
+      desc: 'Co dělají hlídky v boji: pause (pauza), step (pohyb jednou při každém průchodu tahu) nebo ignore (pokračování v pohybu).',
     },
     lockMode: {
       label: 'Režim uzamčení',
-      desc: 'Jak Lock drží token: nativní (vlastní zámek polohy Roll20, takže jej nikdo nemůže přetáhnout), vrátit zpět (tahy jsou vráceny zpět) nebo zmrazit (přestane hlídkovat a následovat, ale stále lze přetáhnout).',
+      desc: 'Jak Lock drží token: native (vlastní zámek polohy Roll20, takže jej nikdo nemůže přetáhnout), revert (tahy jsou vráceny zpět) nebo freeze (přestane hlídkovat a následovat, ale stále lze přetáhnout).',
     },
     lockMarker: {
       label: 'Značka zámku',
-      desc: 'Stavová značka zobrazená na uzamčených tokenech nebo žádná. Hráči mohou vidět značky.',
+      desc: 'Stavová značka zobrazená na uzamčených tokenech nebo none (žádná). Hráči mohou vidět značky.',
     },
     followMode: {
       label: 'Režim sledování',
-      desc: 'stezka: následovníci jdou husím pochodem ve stopách vůdce. formace: následovníci si udržují své místo kolem vůdce (přetažením následovníka změníte jeho místo).',
+      desc: 'trail: následovníci jdou husím pochodem ve stopách vůdce. formation: následovníci si udržují své místo kolem vůdce (přetažením následovníka změníte jeho místo).',
     },
     manualMove: {
       label: 'Tažení hlídky',
-      desc: 'Když přetáhnete žeton hlídky: pokračujte (trasa pokračuje od místa, kde jste ji upustili) nebo zastavte (hlídka končí).',
+      desc: 'Když přetáhnete žeton hlídky: continue (trasa pokračuje od místa, kde jste ji upustili) nebo stop (hlídka končí).',
     },
     stopMarkers: {
       label: 'Značky zastavení',
-      desc: 'Značky stavu, které oddělují token z jeho trasy a zabraňují mu následovat, oddělené středníky (například mrtvý;červený) nebo žádné. Následovníci vůdce s jedním z těchto značek se také zastaví.',
+      desc: 'Značky stavu, které oddělují token z jeho trasy a zabraňují mu následovat, oddělené středníky (například dead;red) nebo none (žádné). Následovníci vůdce s jedním z těchto značek se také zastaví.',
     },
     markerAction: {
       label: 'Zastavit akci značky',
-      desc: 'Co udělá žeton hlídky, když dostane značku zastavení: zastavit (zůstane tam, kde je) nebo resetovat (vrátit se tam, kde začal).',
+      desc: 'Co udělá žeton hlídky, když dostane značku zastavení: stop (zůstane tam, kde je) nebo reset (vrátit se tam, kde začal).',
     },
     wallMode: {
       label: 'Stěny',
-      desc: 'Co dělají hlídky a následovníci u dynamických osvětlovacích stěn a zavřených dveří a oken: ignorovat (procházet), držet (čekat, dokud se cesta neuvolní, například dokud se neotevřou dveře) nebo se otočit (hlídky se otočí zpět). Každá trasa si může vybrat svou, takže duchové mohou stále procházet zdmi.',
+      desc: 'Co dělají hlídky a následovníci u dynamických osvětlovacích stěn a zavřených dveří a oken: ignore (procházet), hold (čekat, dokud se cesta neuvolní, například dokud se neotevřou dveře) nebo turn (hlídky se otočí zpět). Každá trasa si může vybrat svou, takže duchové mohou stále procházet zdmi.',
     },
     wallCheck: {
       label: 'Kontrola stěny',
-      desc: 'střed: pouze střed žetonu musí zůstat mimo zdi. šířka: celý žeton ano, takže velký žeton se nemůže protlačit úzkou mezerou.',
+      desc: 'centre: pouze střed žetonu musí zůstat mimo zdi. width: celý žeton ano, takže velký žeton se nemůže protlačit úzkou mezerou.',
     },
     oneWayWalls: {
       label: 'Jednosměrné stěny',
-      desc: 'Zda jednosměrné zdi zastaví žetony (blok) nebo ne (průchod).',
+      desc: 'Zda jednosměrné zdi zastaví žetony (block) nebo ne (pass).',
     },
     transparentWalls: {
       label: 'Průhledné stěny',
-      desc: 'Zda průhledné stěny, které propouštějí světlo, zastavují žetony (blok) nebo ne (průchod).',
+      desc: 'Zda průhledné stěny, které propouštějí světlo, zastavují žetony (block) nebo ne (pass).',
     },
     buttonStep: {
       label: 'Počet buněk na kliknutí',
@@ -396,7 +396,7 @@ const TRANSLATION = {
   help: {
     menu: 'Ukaž menu.',
     start: 'Umístěte vybrané žetony na trasu.',
-    stop: 'Zastavte vybrané žetony (hlídky a sledování), každý žeton na trase nebo všechny.',
+    stop: 'Zastavte vybrané žetony (hlídky a sledování), každý žeton na trase nebo all (všechny).',
     reset: 'Vraťte žetony tam, kde začaly, a zastavte je.',
     pause: 'Pozastavit nebo obnovit každou hlídku.',
     lock: 'Podržte vybrané žetony na místě nebo je uvolněte.',
@@ -409,12 +409,12 @@ const TRANSLATION = {
     bounce:
       'Vytvořte trasu, na které žetony putují uvnitř vybraného uzavřeného výkresu a odrážejí se od jeho okrajů.',
     record: 'Zaznamenejte trasu přesunutím vybraného tokenu pomocí tlačítek nebo přetažením.',
-    route: 'Změňte možnost trasy: režim, interval, maximální, náhodná, stěny nebo začátek.',
+    route: 'Změňte možnost trasy: mode, interval, max, random, walls, start.',
     show: 'Zobrazit podrobnosti o trase a tlačítka.',
     rename: 'Přejmenujte trasu.',
     copy: 'Zkopírujte trasu pod novým názvem.',
     remove: 'Odebrat trasu (nejprve se zeptá).',
-    ids: 'Jednejte s tokeny s těmito ID namísto s vybranými, takže jiné mody, jako jsou ScriptCards, mohou ovládat tokeny. odstranit --ids odebere tokeny z jejich tras; nikdy neodstraní trasu.',
+    ids: 'Jednejte s tokeny s těmito ID namísto s vybranými, takže jiné mody, jako jsou ScriptCards, mohou ovládat tokeny. remove --ids odebere tokeny z jejich tras; nikdy neodstraní trasu.',
     list: 'Seznam tras nebo žetonů, které jsou ovládány.',
     examples: 'Přidejte ukázkové trasy.',
     export: 'Zobrazit trasy jako text ke zkopírování do jiné hry.',
@@ -469,14 +469,14 @@ const TRANSLATION = {
       heading: 'Možnosti trasy',
       colOption: 'Volba',
       colMeaning: 'Význam',
-      mode: 'smyčka, pingpong (tam a zpět) nebo jednou.',
+      mode: 'loop (smyčka), pingpong (sem a tam) nebo once (jednou).',
       interval: 'Milisekundy na krok pro tuto trasu nebo 0 pro globální interval.',
       max: 'Nejvíce žetonů, které mohou být na trase najednou, nebo 0 bez omezení.',
-      random: 'zapnuto: každý žeton začíná v náhodném bodě na trase.',
+      random: 'on: každý žeton začíná v náhodném bodě na trase.',
       walls:
-        'ignorovat (procházet zdmi), držet (čekat u zdí a zavřených dveří), otáčet se (vrátit se zpět) nebo výchozí (použít nastavení Zdi).',
+        'ignore (procházet zdmi), hold (čekat u zdí a zavřených dveří), turn (vrátit se zpět) nebo default (použít nastavení Zdi).',
       start:
-        'sada: žetony na začátku přeskočí na pozici vybraného žetonu. jasné: začínají tam, kde stojí.',
+        'set: žetony na začátku přeskočí na pozici vybraného žetonu. clear: začínají tam, kde stojí.',
     },
     tokens: {
       heading: 'Ovládání tokenů',
@@ -488,8 +488,8 @@ const TRANSLATION = {
         'Následovníci mohou následovat ostatní příznivce a vytvořit tak řetěz nebo sloupec.',
         'V zástupu zůstává každý následovník dost daleko vzadu, aby se nedotýkal žetonu před sebou, podle delší strany každého z nich, takže se vozy a auta větší než jedno pole nepřekrývají.',
         'Přetažení žetonu hlídky přenese hlídku z místa, kde ji upustíte, pokud není přetažení hlídky nastaveno na zastavení.',
-        'Zdi: při zapnutém Zdi hlídky a následovníci neprocházejí dynamickými osvětlovacími stěnami nebo zavřenými dveřmi a okny; otevřené dveře a okna je propustí. Dejte trase možnost vlastní zdi (například ignorovat pro ducha).',
-        'Stop Markers: Token, který získá jeden z těchto ukazatelů stavu (například mrtvý), opustí svou trasu a přestane ho následovat a následovníci vůdce, který dostane jednu zastávku také. Nastavte je pomocí !tokencontroller set stopMarkers dead;red. To také funguje, když jiný Mod přidá značku.',
+        'Zdi: při zapnutém Zdi hlídky a následovníci neprocházejí dynamickými osvětlovacími stěnami nebo zavřenými dveřmi a okny; otevřené dveře a okna je propustí. Dejte trase vlastní volbu walls (například ignore pro ducha).',
+        'Stop Markers: Token, který získá jeden z těchto ukazatelů stavu (například dead), opustí svou trasu a přestane ho následovat a následovníci vůdce, který dostane jednu zastávku také. Nastavte je pomocí !tokencontroller set stopMarkers dead;red. To také funguje, když jiný Mod přidá značku.',
       ],
     },
     grids: {

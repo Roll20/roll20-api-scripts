@@ -106,8 +106,8 @@ const TRANSLATION = {
   },
   hints: {
     noTokens: 'Vælg først tokens på kortet.',
-    noRouteName: 'For eksempel: !tokencontroller tilføj Guard Walk U2R2D2L2',
-    routeNotFound: 'Skriv !tokencontroller liste for at se alle ruter.',
+    noRouteName: 'For eksempel: !tokencontroller add Guard Walk U2R2D2L2',
+    routeNotFound: 'Skriv !tokencontroller list for at se alle ruter.',
     code: {
       empty: 'For eksempel: U2R2D2L2',
       badToken:
@@ -116,12 +116,12 @@ const TRANSLATION = {
     },
     selectOneDrawing:
       'Tegn ruten med et tegneværktøj, vælg den (træk en boks rundt om en tynd kontur, hvis du klikker forbi den), prøv derefter igen.',
-    usageRoute: 'Indstillinger: tilstand, interval, max, tilfældig, vægge, start.',
+    usageRoute: 'Indstillinger: mode, interval, max, random, walls, start.',
     routeOnOtherPage: 'Tegnede ruter virker kun på den side, de er tegnet på.',
     startOnOtherPage: 'Ryd den faste start, eller flyt tokenet til den side først.',
-    noLeader: 'Vælg lederen og klik Leder, eller giv dens navn: !tokencontroller følg Navn',
+    noLeader: 'Vælg lederen og klik Leder, eller giv dens navn: !tokencontroller follow Navn',
     leaderNotFound: 'Brug tokennavnet nøjagtigt som vist på kortet, eller dets token-id.',
-    badJson: 'Indsæt teksten fra !tokencontroller-eksport (eller v4-eksportstier) nøjagtigt.',
+    badJson: 'Indsæt teksten fra !tokencontroller export (eller v4 exportpaths) nøjagtigt.',
     unknownSetting: 'Skriv !tokencontroller set for at se alle indstillinger.',
     calibrateNeedsTokens:
       'Et token står på linje med gitteret; to tokens i naboceller i en række fastsætter også cellestørrelsen.',
@@ -141,7 +141,7 @@ const TRANSLATION = {
     combatTrackerOnly:
       'Combat Detection er indstillet til turn tracker, så denne kontakt har ingen effekt, før du ændrer den.',
     unitPx:
-      'Version 5 læser cellestørrelsen fra hver side, så den gamle Pixels Per Unit-indstilling bruges ikke længere. Hvis tokens ikke er på linje, skal du bruge !tokencontroller-kalibrering.',
+      'Version 5 læser cellestørrelsen fra hver side, så den gamle Pixels Per Unit-indstilling bruges ikke længere. Hvis tokens ikke er på linje, skal du bruge !tokencontroller calibrate.',
   },
   values: {
     on: 'På',
@@ -314,59 +314,59 @@ const TRANSLATION = {
     },
     movement: {
       label: 'Bevægelse',
-      desc: 'celle flytter en celle pr. trin; segment flytter et helt trin (såsom U3) på én gang, som version 4 gjorde.',
+      desc: 'cell flytter en celle pr. trin; segment flytter et helt trin (såsom U3) på én gang, som version 4 gjorde.',
     },
     facing: {
       label: 'Drej tokens',
-      desc: 'Vend tokens til ansigt, hvor de skal hen: slukket, eller den måde, som tokenkunsten vender (op, ned, venstre eller højre).',
+      desc: 'Vend tokens i den retning, de bevæger sig: off (vend ikke), eller den måde, som tokenkunsten vender: up (op), down (ned), left (venstre) eller right (højre).',
     },
     combatDetection: {
       label: 'Kampdetektion',
-      desc: 'Sådan bemærkes kamp: tracker (tursporeren er åben med nogen i den), manuel (Combat On/Off-knapperne) eller begge dele.',
+      desc: 'Sådan bemærkes kamp: tracker (tursporeren er åben med nogen i den), manual (Combat On/Off-knapperne) eller both (begge dele).',
     },
     combatBehaviour: {
       label: 'Kampadfærd',
-      desc: 'Hvad patruljer gør i kamp: pause, trin (bevæg dig én gang hver gang turen går) eller ignorer (bliv ved med at bevæge dig).',
+      desc: 'Hvad patruljer gør i kamp: pause (pause), step (bevæg dig én gang hver gang turen går) eller ignore (bliv ved med at bevæge dig).',
     },
     lockMode: {
       label: 'Låsetilstand',
-      desc: "Sådan holder lås en token: indfødt (Roll20's egen positionslås, så ingen kan trække den), gå tilbage (bevægelser fortrydes) eller fryse (den stopper med at patruljere og følge, men kan stadig trækkes).",
+      desc: "Sådan holder lås en token: native (Roll20's egen positionslås, så ingen kan trække den), revert (bevægelser fortrydes) eller freeze (den stopper med at patruljere og følge, men kan stadig trækkes).",
     },
     lockMarker: {
       label: 'Låsemarkør',
-      desc: 'Statusmarkør vist på låste tokens, eller ingen. Spillere kan se markører.',
+      desc: 'Statusmarkør vist på låste tokens, eller none (ingen). Spillere kan se markører.',
     },
     followMode: {
       label: 'Følg tilstand',
-      desc: 'spor: følgere går i gåsegang i lederens fodspor. formation: følgere beholder deres plads omkring lederen (træk en følger for at ændre dens plads).',
+      desc: 'trail: følgere går i gåsegang i lederens fodspor. formation: følgere beholder deres plads omkring lederen (træk en følger for at ændre dens plads).',
     },
     manualMove: {
       label: 'Trækker en patrulje',
-      desc: 'Når du trækker et patruljerende token: fortsæt (ruten fortsætter fra det sted, hvor du tabte den) eller stop (patruljen slutter).',
+      desc: 'Når du trækker et patruljerende token: continue (ruten fortsætter fra det sted, hvor du tabte den) eller stop (patruljen slutter).',
     },
     stopMarkers: {
       label: 'Stopmarkører',
-      desc: 'Statusmarkører, der fjerner et token fra ruten og stopper det med at følge, adskilt af semikolon (f.eks. død;rød) eller ingen. Tilhængere af en leder med en af disse markører stopper også.',
+      desc: 'Statusmarkører, der fjerner et token fra ruten og stopper det med at følge, adskilt af semikolon (f.eks. dead;red) eller none (ingen). Tilhængere af en leder med en af disse markører stopper også.',
     },
     markerAction: {
       label: 'Stop markør handling',
-      desc: 'Hvad et patruljerende token gør, når det får en stopmarkør: stop (det bliver, hvor det er) eller nulstil (det går tilbage til, hvor det startede).',
+      desc: 'Hvad et patruljerende token gør, når det får en stopmarkør: stop (det bliver, hvor det er) eller reset (det går tilbage til, hvor det startede).',
     },
     wallMode: {
       label: 'Vægge',
-      desc: 'Hvad patruljer og følgere gør ved dynamiske belysningsvægge og lukkede døre og vinduer: ignorere (gå igennem), holde (vente indtil vejen er fri, for eksempel indtil en dør åbner) eller dreje (patruljer vender tilbage). Hver rute kan vælge sin egen, så spøgelser kan stadig gå gennem vægge.',
+      desc: 'Hvad patruljer og følgere gør ved dynamiske belysningsvægge og lukkede døre og vinduer: ignore (gå igennem), hold (vente indtil vejen er fri, for eksempel indtil en dør åbner) eller turn (patruljer vender tilbage). Hver rute kan vælge sin egen, så spøgelser kan stadig gå gennem vægge.',
     },
     wallCheck: {
       label: 'Vægtjek',
-      desc: 'i midten: kun midten af en token skal holde sig fri af vægge. bredde: hele token gør det, så en stor token kan ikke presse sig gennem et smalt mellemrum.',
+      desc: 'centre: kun midten af en token skal holde sig fri af vægge. width: hele token gør det, så en stor token kan ikke presse sig gennem et smalt mellemrum.',
     },
     oneWayWalls: {
       label: 'Envejsvægge',
-      desc: 'Hvorvidt envejsvægge stopper tokens (blok) eller ej (pas).',
+      desc: 'Hvorvidt envejsvægge stopper tokens (block) eller ej (pass).',
     },
     transparentWalls: {
       label: 'Gennemsigtige vægge',
-      desc: 'Om gennemsigtige vægge, som slipper lys igennem, stopper tokens (blokerer) eller ej (passerer).',
+      desc: 'Om gennemsigtige vægge, som slipper lys igennem, stopper tokens (block) eller ej (pass).',
     },
     buttonStep: {
       label: 'Celler pr. klik',
@@ -393,7 +393,7 @@ const TRANSLATION = {
   help: {
     menu: 'Vis menuen.',
     start: 'Sæt de valgte tokens på en rute.',
-    stop: 'Stop de valgte tokens (patruljer og følger), hvert token på en rute eller alle.',
+    stop: 'Stop de valgte tokens (patruljer og følger), hvert token på en rute eller all (alle).',
     reset: 'Returner tokens til hvor de startede, og stop dem.',
     pause: 'Sæt pause eller genoptag hver patrulje.',
     lock: 'Hold de valgte tokens på plads, eller slip dem.',
@@ -406,12 +406,12 @@ const TRANSLATION = {
     bounce:
       'Opret en rute, hvor tokens vandrer inde i den valgte lukkede tegning og hopper af dens kanter.',
     record: 'Optag en rute ved at flytte det valgte token med knapper eller ved at trække det.',
-    route: 'Skift en ruteindstilling: tilstand, interval, maks., tilfældig, vægge eller start.',
+    route: 'Skift en ruteindstilling: mode, interval, max, random, walls, start.',
     show: 'Vis en rutes detaljer og knapper.',
     rename: 'Omdøb en rute.',
     copy: 'Kopier en rute under et nyt navn.',
     remove: 'Fjern en rute (spørger først).',
-    ids: "Handl på tokens med disse ID'er i stedet for de valgte, så andre Mods såsom ScriptCards kan styre tokens. fjern --ids fjerner tokens fra deres ruter; det fjerner aldrig en rute.",
+    ids: "Handl på tokens med disse ID'er i stedet for de valgte, så andre Mods såsom ScriptCards kan styre tokens. remove --ids fjerner tokens fra deres ruter; det fjerner aldrig en rute.",
     list: 'Liste over ruterne eller de tokens, der kontrolleres.',
     examples: 'Tilføj eksempler på ruter.',
     export: 'Vis ruter som tekst, der skal kopieres til et andet spil.',
@@ -466,14 +466,14 @@ const TRANSLATION = {
       heading: 'Rutemuligheder',
       colOption: 'Valgmulighed',
       colMeaning: 'Mening',
-      mode: 'loop, pingpong (frem og tilbage) eller én gang.',
+      mode: 'loop (løkke), pingpong (frem og tilbage) eller once (engang).',
       interval: 'Millisekunder pr. trin for denne rute, eller 0 for det globale interval.',
       max: 'De fleste tokens, der kan være på ruten på én gang, eller 0 uden grænse.',
-      random: 'tændt: hvert token starter på et tilfældigt punkt langs ruten.',
+      random: 'on: hvert token starter på et tilfældigt punkt langs ruten.',
       walls:
-        'ignorere (gå gennem vægge), hold (vent ved vægge og lukkede døre), vend (vend tilbage) eller standard (brug indstillingen Vægge).',
+        'ignore (gå gennem vægge), hold (vent ved vægge og lukkede døre), turn (vend tilbage) eller default (brug indstillingen Vægge).',
       start:
-        'sæt: tokens hopper til det valgte tokens position, når de starter. klart: de starter, hvor de står.',
+        'set: tokens hopper til det valgte tokens position, når de starter. clear: de starter, hvor de står.',
     },
     tokens: {
       heading: 'Styring af tokens',
@@ -485,8 +485,8 @@ const TRANSLATION = {
         'Følgere kan følge andre følgere, lave en kæde eller en kolonne.',
         'I gåsegang holder hver følger sig langt nok tilbage til at gå fri af tokenet foran, målt efter den længste side på hver, så vogne og biler større end ét felt ikke overlapper hinanden.',
         'At trække et patruljerende token fører patruljen videre fra det sted, hvor du taber det, medmindre at trække en patrulje er indstillet til at stoppe.',
-        'Vægge: med vægge aktiveret, går patruljer og følgere ikke gennem dynamiske lysvægge eller lukkede døre og vinduer; åbne døre og vinduer slipper dem igennem. Giv en rute sin egen væg mulighed (for eksempel ignorer for et spøgelse).',
-        'Stopmarkører: et token, der får en af disse statusmarkører (for eksempel død) forlader sin rute og stopper med at følge, og følgerne af en leder, der får et stop også. Indstil dem med !tokencontroller sæt stopMarkers dead;red. Dette virker også, når en anden Mod tilføjer markøren.',
+        'Vægge: med vægge aktiveret, går patruljer og følgere ikke gennem dynamiske lysvægge eller lukkede døre og vinduer; åbne døre og vinduer slipper dem igennem. Giv en rute sin egen indstilling walls (for eksempel ignore for et spøgelse).',
+        'Stopmarkører: et token, der får en af disse statusmarkører (for eksempel dead) forlader sin rute og stopper med at følge, og følgerne af en leder, der får et stop også. Indstil dem med !tokencontroller set stopMarkers dead;red. Dette virker også, når en anden Mod tilføjer markøren.',
       ],
     },
     grids: {
@@ -517,7 +517,7 @@ const TRANSLATION = {
     settings: {
       heading: 'Indstillinger',
       intro:
-        'Skift indstillinger fra menuen, med !tokencontroller indstillet <indstilling> <værdi>, eller på Mod indstillingssiden i API Scripts skærmen.',
+        'Skift indstillinger fra menuen, med !tokencontroller set <indstilling> <værdi>, eller på Mod indstillingssiden i API Scripts skærmen.',
       colKey: 'Nøgle',
       colName: 'Indstilling',
       colDesc: 'Beskrivelse',
@@ -527,7 +527,7 @@ const TRANSLATION = {
       points: [
         'Stier, patruljeringstegn, låse, følgere og ufærdige udkast opbevares. Udkast bliver til ruter, der ender på "(udkast)".',
         'Dine version 4-indstillinger bevares: interval, undertrin, rotation, kamppatrulje og enheder pr. klik.',
-        'Kommandoerne !tc og !token-kontrol og T-Cntrl_-makroerne bliver ved med at fungere. Tabellen viser de nye kommandoer.',
+        'Kommandoerne !tc og !token-control og T-Cntrl_-makroerne bliver ved med at fungere. Tabellen viser de nye kommandoer.',
         'Version 4 sendte hele menuen efter hver handling; version 5 sender i stedet et kort svar.',
         'Indstillingen Pixels Per Unit er væk: cellestørrelsen kommer fra hver side. HTML Builder er ikke længere nødvendig.',
         'Den gamle brugsvejledning-uddeling, som alle spillere kunne se, er erstattet af denne uddeling, der kun er GM.',

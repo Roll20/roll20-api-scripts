@@ -108,7 +108,7 @@ const TRANSLATION = {
   },
   hints: {
     noTokens: 'Seleccioneu primer les fitxes al mapa.',
-    noRouteName: 'Per exemple: !tokencontroller afegeix Guard Walk U2R2D2L2',
+    noRouteName: 'Per exemple: !tokencontroller add Guard Walk U2R2D2L2',
     routeNotFound: 'Escriviu !tokencontroller list per veure totes les rutes.',
     code: {
       empty: 'Per exemple: U2R2D2L2',
@@ -118,7 +118,7 @@ const TRANSLATION = {
     },
     selectOneDrawing:
       "Dibuixa la ruta amb una eina de dibuix, selecciona-la (arrossegueu un quadre al voltant d'un contorn prim si no hi feu clic) i torneu-ho a provar.",
-    usageRoute: 'Opcions: mode, interval, màxim, aleatori, parets, inici.',
+    usageRoute: 'Opcions: mode, interval, max, random, walls, start.',
     routeOnOtherPage: "Les rutes dibuixades només funcionen a la pàgina on s'han dibuixat.",
     startOnOtherPage: "Esborra l'inici fix o mou primer el testimoni a aquesta pàgina.",
     noLeader:
@@ -319,59 +319,59 @@ const TRANSLATION = {
     },
     movement: {
       label: 'Moviment',
-      desc: 'la cèl·lula es mou una cel·la per pas; El segment mou un pas sencer (com ara U3) alhora, com va fer la versió 4.',
+      desc: 'cell es mou una cel·la per pas; segment mou un pas sencer (com ara U3) alhora, com va fer la versió 4.',
     },
     facing: {
       label: 'Torneu les fitxes',
-      desc: "Gireu les fitxes cap a on van: desactivades, o la manera en què s'enfronta l'art de fitxes (amunt, avall, esquerra o dreta).",
+      desc: "Gireu les fitxes cap a on van: off (no girar), o la manera en què s'enfronta l'art de fitxes: up (amunt), down (avall), left (esquerra) o right (dreta).",
     },
     combatDetection: {
       label: 'Detecció de combat',
-      desc: 'Com es nota el combat: rastrejador (el rastrejador de torns està obert amb algú dins), manual (els botons Combat On/Off) o tots dos.',
+      desc: 'Com es nota el combat: tracker (el rastrejador de torns està obert amb algú dins), manual (els botons Combat On/Off) o both (tots dos).',
     },
     combatBehaviour: {
       label: 'Comportament de combat',
-      desc: 'Què fan les patrulles en combat: fer una pausa, fer un pas (mou una vegada cada vegada que passa el torn) o ignorar (seguir movent-se).',
+      desc: 'Què fan les patrulles en combat: pause (fer una pausa), step (mou una vegada cada vegada que passa el torn) o ignore (seguir movent-se).',
     },
     lockMode: {
       label: 'Mode de bloqueig',
-      desc: 'Com Lock manté un testimoni: natiu (bloqueig de posició propi de Roll20, perquè ningú el pugui arrossegar), revertir (els moviments es desfereixen) o congelar (deixa de patrullar i seguir però encara es pot arrossegar).',
+      desc: 'Com Lock manté un testimoni: native (bloqueig de posició propi de Roll20, perquè ningú el pugui arrossegar), revert (els moviments es desfereixen) o freeze (deixa de patrullar i seguir però encara es pot arrossegar).',
     },
     lockMarker: {
       label: 'Marcador de bloqueig',
-      desc: "El marcador d'estat es mostra als fitxes bloquejats o cap. Els jugadors poden veure els marcadors.",
+      desc: "El marcador d'estat es mostra als fitxes bloquejats o none (cap). Els jugadors poden veure els marcadors.",
     },
     followMode: {
       label: 'Mode de seguiment',
-      desc: 'sender: els seguidors caminen en fila índia seguint els passos del líder. formació: els seguidors mantenen el seu lloc al voltant del líder (arrossegar un seguidor per canviar-ne de lloc).',
+      desc: 'trail: els seguidors caminen en fila índia seguint els passos del líder. formation: els seguidors mantenen el seu lloc al voltant del líder (arrossegar un seguidor per canviar-ne de lloc).',
     },
     manualMove: {
       label: 'Arrossegant una patrulla',
-      desc: "Quan arrossegueu una fitxa de patrulla: continueu (la ruta continua des d'on l'heu deixat) o atureu-vos (la patrulla acaba).",
+      desc: "Quan arrossegueu una fitxa de patrulla: continue (la ruta continua des d'on l'heu deixat) o stop (la patrulla acaba).",
     },
     stopMarkers: {
       label: "Marcadors d'aturada",
-      desc: "Marcadors d'estat que treuen un indicador de la seva ruta i deixen de seguir-lo, separats per punt i coma (per exemple, mort; vermell) o cap. Els seguidors d'un líder amb un d'aquests marcadors també s'aturen.",
+      desc: "Marcadors d'estat que treuen un indicador de la seva ruta i deixen de seguir-lo, separats per punt i coma (per exemple, dead;red) o none (cap). Els seguidors d'un líder amb un d'aquests marcadors també s'aturen.",
     },
     markerAction: {
       label: "Aturar l'acció del marcador",
-      desc: "Què fa un testimoni de patrulla quan rep un marcador d'aturada: aturar-se (es queda on està) o reiniciar (torna a on va començar).",
+      desc: "Què fa un testimoni de patrulla quan rep un marcador d'aturada: stop (es queda on està) o reset (torna a on va començar).",
     },
     wallMode: {
       label: 'Murs',
-      desc: "Què fan les patrulles i els seguidors a les parets d'il·luminació dinàmica i a portes i finestres tancades: ignorar (passar per), aguantar (esperar fins que el camí estigui lliure, per exemple fins que s'obri una porta) o girar (les patrulles tornen enrere). Cada ruta pot triar la seva, de manera que els fantasmes encara poden travessar les parets.",
+      desc: "Què fan les patrulles i els seguidors a les parets d'il·luminació dinàmica i a portes i finestres tancades: ignore (passar per), hold (esperar fins que el camí estigui lliure, per exemple fins que s'obri una porta) o turn (les patrulles tornen enrere). Cada ruta pot triar la seva, de manera que els fantasmes encara poden travessar les parets.",
     },
     wallCheck: {
       label: 'Revisió de paret',
-      desc: "centre: només la meitat d'una fitxa ha d'estar allunyada de les parets. amplada: tota la fitxa ho fa, de manera que una fitxa gran no pot passar per un buit estret.",
+      desc: "centre: només la meitat d'una fitxa ha d'estar allunyada de les parets. width: tota la fitxa ho fa, de manera que una fitxa gran no pot passar per un buit estret.",
     },
     oneWayWalls: {
       label: 'Murs unidireccionals',
-      desc: 'Si les parets unidireccionals detenen fitxes (bloquejar) o no (passar).',
+      desc: 'Si les parets unidireccionals detenen fitxes (block) o no (pass).',
     },
     transparentWalls: {
       label: 'Murs Transparents',
-      desc: 'Ja siguin parets transparents, que deixen passar la llum, aturar fitxes (bloquejar) o no (passar).',
+      desc: 'Ja siguin parets transparents, que deixen passar la llum, aturar fitxes (block) o no (pass).',
     },
     buttonStep: {
       label: 'Cel·les per clic',
@@ -398,7 +398,7 @@ const TRANSLATION = {
   help: {
     menu: 'Mostra el menú.',
     start: 'Col·loqueu les fitxes seleccionades en una ruta.',
-    stop: "Atura les fitxes seleccionades (patrulles i seguiment), totes les fitxes d'una ruta o totes.",
+    stop: "Atura les fitxes seleccionades (patrulles i seguiment), totes les fitxes d'una ruta o all (totes).",
     reset: 'Torneu les fitxes a on van començar i atureu-les.',
     pause: 'Posa en pausa o reprèn cada patrulla.',
     lock: 'Manteniu les fitxes seleccionades al seu lloc o allibereu-les.',
@@ -411,12 +411,12 @@ const TRANSLATION = {
     bounce:
       'Crea una ruta on les fitxes vagin dins del dibuix tancat seleccionat, rebotant a les vores.',
     record: 'Enregistreu una ruta movent el testimoni seleccionat amb botons o arrossegant-lo.',
-    route: "Canvia l'opció d'una ruta: mode, interval, màxim, aleatori, parets o inici.",
+    route: "Canvia l'opció d'una ruta: mode, interval, max, random, walls, start.",
     show: "Mostra els detalls i els botons d'una ruta.",
     rename: "Canvia el nom d'una ruta.",
     copy: 'Copia una ruta amb un nom nou.',
     remove: 'Eliminar una ruta (demana primer).',
-    ids: 'Actueu sobre les fitxes amb aquestes identificacions en comptes de les seleccionades, de manera que altres mods com ara ScriptCards poden controlar fitxes. eliminar --ids treu les fitxes de les seves rutes; mai elimina una ruta.',
+    ids: 'Actueu sobre les fitxes amb aquestes identificacions en comptes de les seleccionades, de manera que altres mods com ara ScriptCards poden controlar fitxes. remove --ids treu les fitxes de les seves rutes; mai elimina una ruta.',
     list: 'Enumereu les rutes o les fitxes que es controlen.',
     examples: 'Afegiu els exemples de rutes.',
     export: 'Mostra les rutes com a text per copiar-les a un altre joc.',
@@ -472,14 +472,14 @@ const TRANSLATION = {
       heading: 'Opcions de ruta',
       colOption: 'Opció',
       colMeaning: 'Significat',
-      mode: 'bucle, pingpong (anada i tornada) o una vegada.',
+      mode: 'loop (bucle), pingpong (anada i tornada) o once (una vegada).',
       interval: "Mil·lisegons per pas per a aquesta ruta, o 0 per a l'interval global.",
       max: 'La majoria de fitxes que es poden trobar a la ruta alhora, o 0 sense límit.',
       random: 'on: cada fitxa comença en un punt aleatori de la ruta.',
       walls:
-        'ignorar (caminar per les parets), mantenir premut (esperar a les parets i les portes tancades), girar (tornar enrere) o predeterminar (utilitzar la configuració Murs).',
+        'ignore (caminar per les parets), hold (esperar a les parets i les portes tancades), turn (tornar enrere) o default (utilitzar la configuració Murs).',
       start:
-        'set: les fitxes salten a la posició de la fitxa seleccionada quan comencen. clar: comencen on estan.',
+        'set: les fitxes salten a la posició de la fitxa seleccionada quan comencen. clear: comencen on estan.',
     },
     tokens: {
       heading: 'Control de fitxes',
@@ -487,12 +487,12 @@ const TRANSLATION = {
         'Un testimoni es troba en una ruta alhora. Començar-lo en una altra ruta substitueix la primera.',
         'Stop deixa fitxes on es troben. Restableix els torna a posar-los on estaven abans de començar, a la seva capa original.',
         'El pany manté un testimoni al seu lloc. Les fitxes bloquejades no patrullen ni segueixen fins que es desbloquegen.',
-        'Seguiu: seleccioneu el líder i feu clic a Líder, després seleccioneu els seguidors i feu clic a Segueix. També pots escriure el nom del líder: !tokencontroller segueix Goblin Boss. Els seguidors segueixen fitxes que patrullen, fitxes que arrossegueu i fitxes mogudes per TokenMod.',
+        'Seguiu: seleccioneu el líder i feu clic a Líder, després seleccioneu els seguidors i feu clic a Segueix. També pots escriure el nom del líder: !tokencontroller follow Goblin Boss. Els seguidors segueixen fitxes que patrullen, fitxes que arrossegueu i fitxes mogudes per TokenMod.',
         'Els seguidors poden seguir a altres seguidors, fent una cadena o una columna.',
         "En fila índia, cada seguidor es queda prou enrere per no tocar el testimoni del davant, segons el costat més llarg de cadascun, de manera que els carros i els cotxes més grans d'una casella no se superposen.",
         "Si arrossegueu una fitxa de patrulla, la patrulla continua des d'on la deixeu anar, tret que Arrossegar una patrulla estigui configurada per aturar-se.",
-        "Murs: amb la configuració de Murs activada, les patrulles i els seguidors no passen per parets d'il·luminació dinàmica o portes i finestres tancades; portes i finestres obertes els deixen passar. Doneu una opció de parets a una ruta (per exemple, ignorar per a un fantasma).",
-        "Marcadors d'aturada: una fitxa que obté un d'aquests marcadors d'estat (per exemple, mort) deixa la seva ruta i deixa de seguir, i els seguidors d'un líder que aconsegueixen també una parada. Estableix-los amb !tokencontroller set stopMarkers dead;red. Això també funciona quan un altre mod afegeix el marcador.",
+        "Murs: amb la configuració de Murs activada, les patrulles i els seguidors no passen per parets d'il·luminació dinàmica o portes i finestres tancades; portes i finestres obertes els deixen passar. Doneu a una ruta la seva pròpia opció walls (per exemple, ignore per a un fantasma).",
+        "Marcadors d'aturada: una fitxa que obté un d'aquests marcadors d'estat (per exemple, dead) deixa la seva ruta i deixa de seguir, i els seguidors d'un líder que aconsegueixen també una parada. Estableix-los amb !tokencontroller set stopMarkers dead;red. Això també funciona quan un altre mod afegeix el marcador.",
       ],
     },
     grids: {
@@ -523,7 +523,7 @@ const TRANSLATION = {
     settings: {
       heading: 'Configuració',
       intro:
-        "Canvieu la configuració des del menú, amb !tokencontroller configurat <setting> <value>, o a la pàgina de configuració del mod a la pantalla Scripts de l'API.",
+        "Canvieu la configuració des del menú, amb !tokencontroller set <setting> <value>, o a la pàgina de configuració del mod a la pantalla Scripts de l'API.",
       colKey: 'clau',
       colName: 'Configuració',
       colDesc: 'Descripció',

@@ -5,7 +5,7 @@
  * Name: TokenController
  * Script: TokenController.js
  * Version: 5.1.0
- * Built: 2026-12-11T02:11:01.799Z
+ * Built: 2026-12-11T03:08:24.705Z
  */
 const TokenControllerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const TokenControllerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'TokenController';
   const SCRIPT_VERSION = '5.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T02:11:01.799Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T03:08:24.705Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -331,7 +331,7 @@ const TokenControllerMod = (() => {
     },
     hints: {
       noTokens: 'Kies eers die tekens op die kaart.',
-      noRouteName: 'Byvoorbeeld: !tokenbeheerder voeg Guard Walk U2R2D2L2 by',
+      noRouteName: 'Byvoorbeeld: !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: 'Tik !tokencontroller list om alle roetes te sien.',
       code: {
         empty: 'Byvoorbeeld: U2R2D2L2',
@@ -341,7 +341,7 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         "Teken die roete met 'n tekengereedskap, kies dit (sleep 'n blokkie om 'n dun buitelyn as jy dit mis deur te klik), probeer dan weer.",
-      usageRoute: 'Opsies: modus, interval, maksimum, ewekansig, mure, begin.',
+      usageRoute: 'Opsies: mode, interval, max, random, walls, start.',
       routeOnOtherPage: 'Getekende roetes werk net op die bladsy waarop hulle geteken is.',
       startOnOtherPage: 'Maak die vaste begin skoon, of skuif eers die teken na daardie bladsy.',
       noLeader: 'Kies die leier en klik Leier, of gee sy naam: !tokencontroller follow Name',
@@ -352,7 +352,7 @@ const TokenControllerMod = (() => {
         "Een teken is in lyn met die rooster; twee tekens in naburige selle van 'n ry bepaal ook die selgrootte.",
       calibrateFailed:
         'Maak seker dat die tokens in naburige selle van dieselfde ry is (kolom op Hex (H) bladsye).',
-      unknownCommand: 'Tik !tokencontroller-hulp vir die lys opdragte.',
+      unknownCommand: 'Tik !tokencontroller help vir die lys opdragte.',
       tokenLocked: 'Ontsluit eers die teken.',
       tokenMarked: 'Verwyder die merker, of verander die Stop Merkers instelling.',
       outsideArea:
@@ -542,59 +542,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Beweging',
-        desc: "sel beweeg een sel per stap; segment beweeg 'n hele stap (soos U3) op een slag, soos weergawe 4 gedoen het.",
+        desc: "cell beweeg een sel per stap; segment beweeg 'n hele stap (soos U3) op een slag, soos weergawe 4 gedoen het.",
       },
       facing: {
         label: 'Draai Tokens',
-        desc: 'Draai tekens om te wys waarheen hulle gaan: af, of die manier waarop die tekenkuns wys (op, af, links of regs).',
+        desc: 'Draai tekens om te wys waarheen hulle gaan: off (moenie draai nie), of die manier waarop die tekenkuns wys: up (op), down (af), left (links) of right (regs).',
       },
       combatDetection: {
         label: 'Gevegsopsporing',
-        desc: 'Hoe gevegte opgemerk word: spoorsnyer (die beurt spoorsnyer is oop met iemand daarin), handleiding (die Combat On/Off knoppies) of albei.',
+        desc: 'Hoe gevegte opgemerk word: tracker (die beurt spoorsnyer is oop met iemand daarin), manual (die Combat On/Off knoppies) of both (albei).',
       },
       combatBehaviour: {
         label: 'Gevegsgedrag',
-        desc: "Wat patrollies in 'n geveg doen: breek, trap (beweeg een keer elke keer as die beurt verbygaan) of ignoreer (hou aan beweeg).",
+        desc: "Wat patrollies in 'n geveg doen: pause (breek), step (beweeg een keer elke keer as die beurt verbygaan) of ignore (hou aan beweeg).",
       },
       lockMode: {
         label: 'Sluitmodus',
-        desc: "Hoe Lock 'n teken hou: inheems (Roll20 se eie posisieslot, sodat niemand dit kan sleep nie), keer terug (skuiwe word ongedaan gemaak) of vries (dit hou op patrolleer en volg, maar kan steeds gesleep word).",
+        desc: "Hoe Lock 'n teken hou: native (Roll20 se eie posisieslot, sodat niemand dit kan sleep nie), revert (skuiwe word ongedaan gemaak) of freeze (dit hou op patrolleer en volg, maar kan steeds gesleep word).",
       },
       lockMarker: {
         label: 'Slot Merker',
-        desc: 'Statusmerker wat op geslote tekens gewys word, of geen. Spelers kan merkers sien.',
+        desc: 'Statusmerker wat op geslote tekens gewys word, of none (geen). Spelers kan merkers sien.',
       },
       followMode: {
         label: 'Volgmodus',
-        desc: "roete: volgelinge loop in 'n enkele ry in die leier se voetspore. vorming: volgelinge hou hul plek rondom die leier (sleep 'n volger om sy plek te verander).",
+        desc: "trail: volgelinge loop in 'n enkele ry in die leier se voetspore. formation: volgelinge hou hul plek rondom die leier (sleep 'n volger om sy plek te verander).",
       },
       manualMove: {
         label: "Sleep 'n patrollie",
-        desc: "Wanneer jy 'n patrollieteken sleep: gaan voort (die roete gaan voort van waar jy dit laat val het) of stop (die patrollie eindig).",
+        desc: "Wanneer jy 'n patrollieteken sleep: continue (die roete gaan voort van waar jy dit laat val het) of stop (die patrollie eindig).",
       },
       stopMarkers: {
         label: 'Stop Merkers',
-        desc: "Statusmerkers wat 'n teken van sy roete afhaal en keer dat dit volg, geskei deur kommapunte (byvoorbeeld dood;rooi), of geen. Volgers van 'n leier met een van hierdie merkers stop ook.",
+        desc: "Statusmerkers wat 'n teken van sy roete afhaal en keer dat dit volg, geskei deur kommapunte (byvoorbeeld dead;red), of none (geen). Volgers van 'n leier met een van hierdie merkers stop ook.",
       },
       markerAction: {
         label: 'Stop Merker Aksie',
-        desc: "Wat 'n patrollieteken doen wanneer dit 'n stopmerker kry: stop (dit bly waar dit is) of herstel (dit gaan terug na waar dit begin het).",
+        desc: "Wat 'n patrollieteken doen wanneer dit 'n stopmerker kry: stop (dit bly waar dit is) of reset (dit gaan terug na waar dit begin het).",
       },
       wallMode: {
         label: 'Mure',
-        desc: "Wat patrollies en volgelinge doen by dinamiese beligtingsmure en toe deure en vensters: ignoreer (loop deur), hou vas (wag totdat die pad oop is, byvoorbeeld totdat 'n deur oopgaan) of draai (patrollies draai terug). Elke roete kan sy eie kies, so spoke kan steeds deur mure loop.",
+        desc: "Wat patrollies en volgelinge doen by dinamiese beligtingsmure en toe deure en vensters: ignore (loop deur), hold (wag totdat die pad oop is, byvoorbeeld totdat 'n deur oopgaan) of turn (patrollies draai terug). Elke roete kan sy eie kies, so spoke kan steeds deur mure loop.",
       },
       wallCheck: {
         label: 'Muurtjek',
-        desc: "middel: slegs die middel van 'n teken moet wegbly van mure. breedte: die hele teken doen dit, so 'n groot teken kan nie deur 'n nou gaping druk nie.",
+        desc: "centre: slegs die middel van 'n teken moet wegbly van mure. width: die hele teken doen dit, so 'n groot teken kan nie deur 'n nou gaping druk nie.",
       },
       oneWayWalls: {
         label: 'Eenrigtingmure',
-        desc: 'Of eenrigtingmure stoptekens (blok) of nie (slaag).',
+        desc: 'Of eenrigtingmure stoptekens (block) of nie (pass).',
       },
       transparentWalls: {
         label: 'Sien-Deur Mure',
-        desc: 'Of deursigtige mure, wat lig deurlaat, tekens stop (blok) of nie (slaag).',
+        desc: 'Of deursigtige mure, wat lig deurlaat, tekens stop (block) of nie (pass).',
       },
       buttonStep: {
         label: 'Selle per klik',
@@ -621,7 +621,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Wys die spyskaart.',
       start: "Plaas die geselekteerde tekens op 'n roete.",
-      stop: "Stop die geselekteerde tekens (patrollies en volg), elke teken op 'n roete, of almal.",
+      stop: "Stop die geselekteerde tekens (patrollies en volg), elke teken op 'n roete, of all (almal).",
       reset: 'Bring tekens terug na waar hulle begin het en stop hulle.',
       pause: 'Onderbreek of hervat elke patrollie.',
       lock: 'Hou die geselekteerde tekens in plek, of laat hulle los.',
@@ -636,12 +636,12 @@ const TokenControllerMod = (() => {
         "Skep 'n roete waarop tokens binne die geselekteerde geslote tekening dwaal en van sy rande af bons.",
       record:
         "Teken 'n roete op deur die geselekteerde teken met knoppies te skuif of deur dit te sleep.",
-      route: "Verander 'n roete-opsie: modus, interval, maksimum, ewekansig, mure of begin.",
+      route: "Verander 'n roete-opsie: mode, interval, max, random, walls, start.",
       show: "Wys 'n roete se besonderhede en knoppies.",
       rename: "Hernoem 'n roete.",
       copy: "Kopieer 'n roete onder 'n nuwe naam.",
       remove: "Verwyder 'n roete (vra eers).",
-      ids: "Reageer op die tokens met hierdie ID's in plaas van die geselekteerdes, sodat ander Mods soos ScriptCards tokens kan beheer. verwyder --ids neem die tekens van hul roetes af; dit verwyder nooit 'n roete nie.",
+      ids: "Reageer op die tokens met hierdie ID's in plaas van die geselekteerdes, sodat ander Mods soos ScriptCards tokens kan beheer. remove --ids neem die tekens van hul roetes af; dit verwyder nooit 'n roete nie.",
       list: 'Lys die roetes, of die tekens wat beheer word.',
       examples: 'Voeg die voorbeeldroetes by.',
       export: "Wys roetes as teks om na 'n ander speletjie te kopieer.",
@@ -697,14 +697,14 @@ const TokenControllerMod = (() => {
         heading: 'Roete-opsies',
         colOption: 'Opsie',
         colMeaning: 'Betekenis',
-        mode: 'lus, pingpong (heen en weer) of een keer.',
+        mode: 'loop (lus), pingpong (heen en weer) of once (een keer).',
         interval: 'Millisekondes per stap vir hierdie roete, of 0 vir die globale interval.',
         max: 'Die meeste tekens wat gelyktydig op die roete kan wees, of 0 vir geen limiet nie.',
-        random: "aan: elke teken begin by 'n ewekansige punt langs die roete.",
+        random: "on: elke teken begin by 'n ewekansige punt langs die roete.",
         walls:
-          'ignoreer (loop deur mure), hou (wag by mure en toe deure), draai (draai terug) of verstek (gebruik die Mure-instelling).',
+          'ignore (loop deur mure), hold (wag by mure en toe deure), turn (draai terug) of default (gebruik die Mure-instelling).',
         start:
-          'stel: tokens spring na die geselekteerde token se posisie wanneer hulle begin. duidelik: hulle begin waar hulle staan.',
+          'set: tokens spring na die geselekteerde token se posisie wanneer hulle begin. clear: hulle begin waar hulle staan.',
       },
       tokens: {
         heading: 'Beheer Tokens',
@@ -712,12 +712,12 @@ const TokenControllerMod = (() => {
           "'n Teken is op een roete op 'n slag. Deur dit op 'n ander roete te begin, vervang die eerste.",
           'Stop laat tekens waar hulle is. Herstel plaas hulle terug waar hulle was voordat hulle begin het, op hul oorspronklike laag.',
           "Slot hou 'n teken in plek. Geslote tekens patrolleer of volg nie totdat dit oopgesluit is nie.",
-          'Volg: kies die leier en klik Leier, kies dan die volgers en klik Volg. Jy kan ook die leier se naam tik: !tokencontroller volg Goblin Boss. Volgers volg tekens wat patrolleer, tekens wat jy sleep en tekens wat deur TokenMod geskuif word.',
+          'Volg: kies die leier en klik Leier, kies dan die volgers en klik Volg. Jy kan ook die leier se naam tik: !tokencontroller follow Goblin Boss. Volgers volg tekens wat patrolleer, tekens wat jy sleep en tekens wat deur TokenMod geskuif word.',
           "Volgers kan ander volgelinge volg, 'n ketting of 'n kolom maak.",
           "In 'n enkele ry bly elke volgeling ver genoeg agter om die token voor hom vry te laat, gemeet aan die langer kant van elkeen, sodat waens en karre groter as een blokkie nie oorvleuel nie.",
           "Deur 'n patrollieteken te sleep, dra die patrollie voort van waar jy dit laat val, tensy Sleep 'n patrollie gestel is om te stop.",
-          "Mure: met die Mure aan, loop patrollies en volgelinge nie deur dinamiese beligtingsmure of toe deure en vensters nie; oop deure en vensters laat hulle deur. Gee 'n roete sy eie mure opsie (byvoorbeeld ignoreer vir 'n spook).",
-          "Stopmerkers: 'n teken wat een van hierdie statusmerkers kry (byvoorbeeld dood) verlaat sy roete en hou op om te volg, en die volgelinge van 'n leier wat een stop kry ook. Stel hulle met !tokenbeheerder stel stopMerkers dood;rooi. Dit werk ook wanneer 'n ander Mod die merker byvoeg.",
+          "Mure: met die Mure aan, loop patrollies en volgelinge nie deur dinamiese beligtingsmure of toe deure en vensters nie; oop deure en vensters laat hulle deur. Gee 'n roete sy eie opsie walls (byvoorbeeld ignore vir 'n spook).",
+          "Stopmerkers: 'n teken wat een van hierdie statusmerkers kry (byvoorbeeld dead) verlaat sy roete en hou op om te volg, en die volgelinge van 'n leier wat een stop kry ook. Stel hulle met !tokencontroller set stopMarkers dead;red. Dit werk ook wanneer 'n ander Mod die merker byvoeg.",
         ],
       },
       grids: {
@@ -748,7 +748,7 @@ const TokenControllerMod = (() => {
       settings: {
         heading: 'Instellings',
         intro:
-          'Verander instellings vanaf die kieslys, met !tokencontroller stel <setting> <value>, of op die Mod instellings bladsy in die API Scripts skerm.',
+          'Verander instellings vanaf die kieslys, met !tokencontroller set <setting> <value>, of op die Mod instellings bladsy in die API Scripts skerm.',
         colKey: 'Sleutel',
         colName: 'Instelling',
         colDesc: 'Beskrywing',
@@ -758,7 +758,7 @@ const TokenControllerMod = (() => {
         points: [
           'Paadjies, patrollietekens, slotte, volgelinge en onvoltooide konsepte word gehou. Konsepte word roetes wat eindig op "(konsep)".',
           'Jou weergawe 4-instellings word behou: interval, substappe, rotasie, gevegspatrollie en eenhede per klik.',
-          "Die !tc- en !tokenbeheer-opdragte en die T-Cntrl_-makro's bly werk. Die tabel toon die nuwe opdragte.",
+          "Die !tc- en !token-control-opdragte en die T-Cntrl_-makro's bly werk. Die tabel toon die nuwe opdragte.",
           "Weergawe 4 het die hele spyskaart na elke aksie gestuur; weergawe 5 stuur eerder 'n kort antwoord.",
           'Die Pixels Per Unit-instelling is weg: die selgrootte kom van elke bladsy af. HTML Builder is nie meer nodig nie.',
           'Die ou Gebruiksgids-uitdeelstuk, wat elke speler kon sien, word vervang deur hierdie GM-alleen-uitdeelstuk.',
@@ -912,7 +912,7 @@ const TokenControllerMod = (() => {
     },
     hints: {
       noTokens: 'Seleccioneu primer les fitxes al mapa.',
-      noRouteName: 'Per exemple: !tokencontroller afegeix Guard Walk U2R2D2L2',
+      noRouteName: 'Per exemple: !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: 'Escriviu !tokencontroller list per veure totes les rutes.',
       code: {
         empty: 'Per exemple: U2R2D2L2',
@@ -922,7 +922,7 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         "Dibuixa la ruta amb una eina de dibuix, selecciona-la (arrossegueu un quadre al voltant d'un contorn prim si no hi feu clic) i torneu-ho a provar.",
-      usageRoute: 'Opcions: mode, interval, màxim, aleatori, parets, inici.',
+      usageRoute: 'Opcions: mode, interval, max, random, walls, start.',
       routeOnOtherPage: "Les rutes dibuixades només funcionen a la pàgina on s'han dibuixat.",
       startOnOtherPage: "Esborra l'inici fix o mou primer el testimoni a aquesta pàgina.",
       noLeader:
@@ -1123,59 +1123,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Moviment',
-        desc: 'la cèl·lula es mou una cel·la per pas; El segment mou un pas sencer (com ara U3) alhora, com va fer la versió 4.',
+        desc: 'cell es mou una cel·la per pas; segment mou un pas sencer (com ara U3) alhora, com va fer la versió 4.',
       },
       facing: {
         label: 'Torneu les fitxes',
-        desc: "Gireu les fitxes cap a on van: desactivades, o la manera en què s'enfronta l'art de fitxes (amunt, avall, esquerra o dreta).",
+        desc: "Gireu les fitxes cap a on van: off (no girar), o la manera en què s'enfronta l'art de fitxes: up (amunt), down (avall), left (esquerra) o right (dreta).",
       },
       combatDetection: {
         label: 'Detecció de combat',
-        desc: 'Com es nota el combat: rastrejador (el rastrejador de torns està obert amb algú dins), manual (els botons Combat On/Off) o tots dos.',
+        desc: 'Com es nota el combat: tracker (el rastrejador de torns està obert amb algú dins), manual (els botons Combat On/Off) o both (tots dos).',
       },
       combatBehaviour: {
         label: 'Comportament de combat',
-        desc: 'Què fan les patrulles en combat: fer una pausa, fer un pas (mou una vegada cada vegada que passa el torn) o ignorar (seguir movent-se).',
+        desc: 'Què fan les patrulles en combat: pause (fer una pausa), step (mou una vegada cada vegada que passa el torn) o ignore (seguir movent-se).',
       },
       lockMode: {
         label: 'Mode de bloqueig',
-        desc: 'Com Lock manté un testimoni: natiu (bloqueig de posició propi de Roll20, perquè ningú el pugui arrossegar), revertir (els moviments es desfereixen) o congelar (deixa de patrullar i seguir però encara es pot arrossegar).',
+        desc: 'Com Lock manté un testimoni: native (bloqueig de posició propi de Roll20, perquè ningú el pugui arrossegar), revert (els moviments es desfereixen) o freeze (deixa de patrullar i seguir però encara es pot arrossegar).',
       },
       lockMarker: {
         label: 'Marcador de bloqueig',
-        desc: "El marcador d'estat es mostra als fitxes bloquejats o cap. Els jugadors poden veure els marcadors.",
+        desc: "El marcador d'estat es mostra als fitxes bloquejats o none (cap). Els jugadors poden veure els marcadors.",
       },
       followMode: {
         label: 'Mode de seguiment',
-        desc: 'sender: els seguidors caminen en fila índia seguint els passos del líder. formació: els seguidors mantenen el seu lloc al voltant del líder (arrossegar un seguidor per canviar-ne de lloc).',
+        desc: 'trail: els seguidors caminen en fila índia seguint els passos del líder. formation: els seguidors mantenen el seu lloc al voltant del líder (arrossegar un seguidor per canviar-ne de lloc).',
       },
       manualMove: {
         label: 'Arrossegant una patrulla',
-        desc: "Quan arrossegueu una fitxa de patrulla: continueu (la ruta continua des d'on l'heu deixat) o atureu-vos (la patrulla acaba).",
+        desc: "Quan arrossegueu una fitxa de patrulla: continue (la ruta continua des d'on l'heu deixat) o stop (la patrulla acaba).",
       },
       stopMarkers: {
         label: "Marcadors d'aturada",
-        desc: "Marcadors d'estat que treuen un indicador de la seva ruta i deixen de seguir-lo, separats per punt i coma (per exemple, mort; vermell) o cap. Els seguidors d'un líder amb un d'aquests marcadors també s'aturen.",
+        desc: "Marcadors d'estat que treuen un indicador de la seva ruta i deixen de seguir-lo, separats per punt i coma (per exemple, dead;red) o none (cap). Els seguidors d'un líder amb un d'aquests marcadors també s'aturen.",
       },
       markerAction: {
         label: "Aturar l'acció del marcador",
-        desc: "Què fa un testimoni de patrulla quan rep un marcador d'aturada: aturar-se (es queda on està) o reiniciar (torna a on va començar).",
+        desc: "Què fa un testimoni de patrulla quan rep un marcador d'aturada: stop (es queda on està) o reset (torna a on va començar).",
       },
       wallMode: {
         label: 'Murs',
-        desc: "Què fan les patrulles i els seguidors a les parets d'il·luminació dinàmica i a portes i finestres tancades: ignorar (passar per), aguantar (esperar fins que el camí estigui lliure, per exemple fins que s'obri una porta) o girar (les patrulles tornen enrere). Cada ruta pot triar la seva, de manera que els fantasmes encara poden travessar les parets.",
+        desc: "Què fan les patrulles i els seguidors a les parets d'il·luminació dinàmica i a portes i finestres tancades: ignore (passar per), hold (esperar fins que el camí estigui lliure, per exemple fins que s'obri una porta) o turn (les patrulles tornen enrere). Cada ruta pot triar la seva, de manera que els fantasmes encara poden travessar les parets.",
       },
       wallCheck: {
         label: 'Revisió de paret',
-        desc: "centre: només la meitat d'una fitxa ha d'estar allunyada de les parets. amplada: tota la fitxa ho fa, de manera que una fitxa gran no pot passar per un buit estret.",
+        desc: "centre: només la meitat d'una fitxa ha d'estar allunyada de les parets. width: tota la fitxa ho fa, de manera que una fitxa gran no pot passar per un buit estret.",
       },
       oneWayWalls: {
         label: 'Murs unidireccionals',
-        desc: 'Si les parets unidireccionals detenen fitxes (bloquejar) o no (passar).',
+        desc: 'Si les parets unidireccionals detenen fitxes (block) o no (pass).',
       },
       transparentWalls: {
         label: 'Murs Transparents',
-        desc: 'Ja siguin parets transparents, que deixen passar la llum, aturar fitxes (bloquejar) o no (passar).',
+        desc: 'Ja siguin parets transparents, que deixen passar la llum, aturar fitxes (block) o no (pass).',
       },
       buttonStep: {
         label: 'Cel·les per clic',
@@ -1202,7 +1202,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Mostra el menú.',
       start: 'Col·loqueu les fitxes seleccionades en una ruta.',
-      stop: "Atura les fitxes seleccionades (patrulles i seguiment), totes les fitxes d'una ruta o totes.",
+      stop: "Atura les fitxes seleccionades (patrulles i seguiment), totes les fitxes d'una ruta o all (totes).",
       reset: 'Torneu les fitxes a on van començar i atureu-les.',
       pause: 'Posa en pausa o reprèn cada patrulla.',
       lock: 'Manteniu les fitxes seleccionades al seu lloc o allibereu-les.',
@@ -1216,12 +1216,12 @@ const TokenControllerMod = (() => {
       bounce:
         'Crea una ruta on les fitxes vagin dins del dibuix tancat seleccionat, rebotant a les vores.',
       record: 'Enregistreu una ruta movent el testimoni seleccionat amb botons o arrossegant-lo.',
-      route: "Canvia l'opció d'una ruta: mode, interval, màxim, aleatori, parets o inici.",
+      route: "Canvia l'opció d'una ruta: mode, interval, max, random, walls, start.",
       show: "Mostra els detalls i els botons d'una ruta.",
       rename: "Canvia el nom d'una ruta.",
       copy: 'Copia una ruta amb un nom nou.',
       remove: 'Eliminar una ruta (demana primer).',
-      ids: 'Actueu sobre les fitxes amb aquestes identificacions en comptes de les seleccionades, de manera que altres mods com ara ScriptCards poden controlar fitxes. eliminar --ids treu les fitxes de les seves rutes; mai elimina una ruta.',
+      ids: 'Actueu sobre les fitxes amb aquestes identificacions en comptes de les seleccionades, de manera que altres mods com ara ScriptCards poden controlar fitxes. remove --ids treu les fitxes de les seves rutes; mai elimina una ruta.',
       list: 'Enumereu les rutes o les fitxes que es controlen.',
       examples: 'Afegiu els exemples de rutes.',
       export: 'Mostra les rutes com a text per copiar-les a un altre joc.',
@@ -1277,14 +1277,14 @@ const TokenControllerMod = (() => {
         heading: 'Opcions de ruta',
         colOption: 'Opció',
         colMeaning: 'Significat',
-        mode: 'bucle, pingpong (anada i tornada) o una vegada.',
+        mode: 'loop (bucle), pingpong (anada i tornada) o once (una vegada).',
         interval: "Mil·lisegons per pas per a aquesta ruta, o 0 per a l'interval global.",
         max: 'La majoria de fitxes que es poden trobar a la ruta alhora, o 0 sense límit.',
         random: 'on: cada fitxa comença en un punt aleatori de la ruta.',
         walls:
-          'ignorar (caminar per les parets), mantenir premut (esperar a les parets i les portes tancades), girar (tornar enrere) o predeterminar (utilitzar la configuració Murs).',
+          'ignore (caminar per les parets), hold (esperar a les parets i les portes tancades), turn (tornar enrere) o default (utilitzar la configuració Murs).',
         start:
-          'set: les fitxes salten a la posició de la fitxa seleccionada quan comencen. clar: comencen on estan.',
+          'set: les fitxes salten a la posició de la fitxa seleccionada quan comencen. clear: comencen on estan.',
       },
       tokens: {
         heading: 'Control de fitxes',
@@ -1292,12 +1292,12 @@ const TokenControllerMod = (() => {
           'Un testimoni es troba en una ruta alhora. Començar-lo en una altra ruta substitueix la primera.',
           'Stop deixa fitxes on es troben. Restableix els torna a posar-los on estaven abans de començar, a la seva capa original.',
           'El pany manté un testimoni al seu lloc. Les fitxes bloquejades no patrullen ni segueixen fins que es desbloquegen.',
-          'Seguiu: seleccioneu el líder i feu clic a Líder, després seleccioneu els seguidors i feu clic a Segueix. També pots escriure el nom del líder: !tokencontroller segueix Goblin Boss. Els seguidors segueixen fitxes que patrullen, fitxes que arrossegueu i fitxes mogudes per TokenMod.',
+          'Seguiu: seleccioneu el líder i feu clic a Líder, després seleccioneu els seguidors i feu clic a Segueix. També pots escriure el nom del líder: !tokencontroller follow Goblin Boss. Els seguidors segueixen fitxes que patrullen, fitxes que arrossegueu i fitxes mogudes per TokenMod.',
           'Els seguidors poden seguir a altres seguidors, fent una cadena o una columna.',
           "En fila índia, cada seguidor es queda prou enrere per no tocar el testimoni del davant, segons el costat més llarg de cadascun, de manera que els carros i els cotxes més grans d'una casella no se superposen.",
           "Si arrossegueu una fitxa de patrulla, la patrulla continua des d'on la deixeu anar, tret que Arrossegar una patrulla estigui configurada per aturar-se.",
-          "Murs: amb la configuració de Murs activada, les patrulles i els seguidors no passen per parets d'il·luminació dinàmica o portes i finestres tancades; portes i finestres obertes els deixen passar. Doneu una opció de parets a una ruta (per exemple, ignorar per a un fantasma).",
-          "Marcadors d'aturada: una fitxa que obté un d'aquests marcadors d'estat (per exemple, mort) deixa la seva ruta i deixa de seguir, i els seguidors d'un líder que aconsegueixen també una parada. Estableix-los amb !tokencontroller set stopMarkers dead;red. Això també funciona quan un altre mod afegeix el marcador.",
+          "Murs: amb la configuració de Murs activada, les patrulles i els seguidors no passen per parets d'il·luminació dinàmica o portes i finestres tancades; portes i finestres obertes els deixen passar. Doneu a una ruta la seva pròpia opció walls (per exemple, ignore per a un fantasma).",
+          "Marcadors d'aturada: una fitxa que obté un d'aquests marcadors d'estat (per exemple, dead) deixa la seva ruta i deixa de seguir, i els seguidors d'un líder que aconsegueixen també una parada. Estableix-los amb !tokencontroller set stopMarkers dead;red. Això també funciona quan un altre mod afegeix el marcador.",
         ],
       },
       grids: {
@@ -1328,7 +1328,7 @@ const TokenControllerMod = (() => {
       settings: {
         heading: 'Configuració',
         intro:
-          "Canvieu la configuració des del menú, amb !tokencontroller configurat <setting> <value>, o a la pàgina de configuració del mod a la pantalla Scripts de l'API.",
+          "Canvieu la configuració des del menú, amb !tokencontroller set <setting> <value>, o a la pàgina de configuració del mod a la pantalla Scripts de l'API.",
         colKey: 'clau',
         colName: 'Configuració',
         colDesc: 'Descripció',
@@ -1487,7 +1487,7 @@ const TokenControllerMod = (() => {
     },
     hints: {
       noTokens: '首先選擇地圖上的標記。',
-      noRouteName: '例如： !tokencontroller 新增 Guard Walk U2R2D2L2',
+      noRouteName: '例如： !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: '輸入 !tokencontroller list 以查看所有路由。',
       code: {
         empty: '例如：U2R2D2L2',
@@ -1496,12 +1496,12 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         '使用繪圖工具繪製路線，選擇它（如果單擊錯過了，則在細輪廓周圍拖曳一個框），然後重試。',
-      usageRoute: '選項：模式、間隔、最大、隨機、牆壁、開始。',
+      usageRoute: '選項：mode, interval, max, random, walls, start。',
       routeOnOtherPage: '繪製的路線僅在繪製它們的頁面上有效。',
       startOnOtherPage: '清除固定開始，或先將令牌移到該頁面。',
       noLeader: '選擇領導者並點擊領導者，或給出其名稱： !tokencontroller follow Name',
       leaderNotFound: '使用與地圖上所示完全相同的令牌名稱或其令牌 ID。',
-      badJson: '準確貼上 !tokencontroller 匯出（或 v4 匯出路徑）中的文字。',
+      badJson: '準確貼上 !tokencontroller export（或 v4 的 exportpaths）中的文字。',
       unknownSetting: '輸入 !tokencontroller set 以查看所有設定。',
       calibrateNeedsTokens:
         '一個令牌排列在網格上；一行相鄰單元格中的兩個標記也可以固定單元格大小。',
@@ -1519,7 +1519,7 @@ const TokenControllerMod = (() => {
       offPage: '部分路線超出頁面（步驟：{count}）。這些步驟將會被跳過。',
       combatTrackerOnly: '戰鬥偵測設定為回合追蹤器，因此在您更改它之前此開關無效。',
       unitPx:
-        '版本 5 從每個頁面讀取儲存格大小，因此不再使用舊的「每單位像素」設定。如果令牌未對齊，請使用 !tokencontroller 校準。',
+        '版本 5 從每個頁面讀取儲存格大小，因此不再使用舊的「每單位像素」設定。如果令牌未對齊，請使用 !tokencontroller calibrate。',
     },
     values: {
       on: '在',
@@ -1692,59 +1692,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: '移動',
-        desc: '細胞每步移動一個細胞；段一次移動一整步（例如 U3），就像版本 4 所做的那樣。',
+        desc: 'cell 每步移動一格；segment 一次移動一整步（例如 U3），就像版本 4 一樣。',
       },
       facing: {
         label: '回合令牌',
-        desc: '將令牌轉向其要去的方向：關閉，或令牌藝術面朝的方式（上、下、左或右）。',
+        desc: '將令牌轉向其要去的方向：off（不轉動），或令牌圖案面朝的方向：up（上）、down（下）、left（左）或 right（右）。',
       },
       combatDetection: {
         label: '戰鬥偵測',
-        desc: '如何注意到戰鬥：追蹤器（回合追蹤器打開時有人在其中）、手動（戰鬥開/關按鈕）或兩者兼而有之。',
+        desc: '如何注意到戰鬥：tracker（回合追蹤器打開時有人在其中）、manual（戰鬥開/關按鈕）或 both（兩者兼而有之）。',
       },
       combatBehaviour: {
         label: '戰鬥行為',
-        desc: '巡邏隊在戰鬥中做什麼：暫停、邁步（每次轉彎時移動一次）或忽略（繼續移動）。',
+        desc: '巡邏隊在戰鬥中做什麼：pause（暫停）、step（每次轉彎時移動一次）或 ignore（繼續移動）。',
       },
       lockMode: {
         label: '鎖定模式',
-        desc: 'Lock 如何持有令牌：原生（Roll20 自己的位置鎖定，因此沒人可以拖曳它）、恢復（移動被撤消）或凍結（它停止巡邏和跟隨，但仍然可以拖曳）。',
+        desc: 'Lock 如何持有令牌：native（Roll20 自己的位置鎖定，因此沒人可以拖曳它）、revert（移動被撤消）或 freeze（它停止巡邏和跟隨，但仍然可以拖曳）。',
       },
       lockMarker: {
         label: '鎖定標記',
-        desc: '狀態標記顯示在鎖定的令牌上，或不顯示。玩家可以看到標記。',
+        desc: '狀態標記顯示在鎖定的令牌上，或 none（不顯示）。玩家可以看到標記。',
       },
       followMode: {
         label: '跟隨模式',
-        desc: '蹤跡：追隨者沿著領導者的足跡排成一列。編隊：追隨者保持在領導者周圍的位置（拖曳追隨者以改變其位置）。',
+        desc: 'trail：追隨者沿著領導者的足跡排成一列。formation：追隨者保持在領導者周圍的位置（拖曳追隨者以改變其位置）。',
       },
       manualMove: {
         label: '拖曳巡邏隊',
-        desc: '當您拖曳巡邏標記時：繼續（路線從您放置它的位置繼續）或停止（巡邏結束）。',
+        desc: '當您拖曳巡邏標記時：continue（路線從您放置它的位置繼續）或 stop（巡邏結束）。',
       },
       stopMarkers: {
         label: '停止標記',
-        desc: '狀態標記，將令牌從其路線上取下並停止其跟隨，用分號分隔（例如死亡；紅色），或無。具有這些標記之一的領導者的追隨者也會停下來。',
+        desc: '狀態標記，將令牌從其路線上取下並停止其跟隨，用分號分隔（例如dead;red），或 none（無）。具有這些標記之一的領導者的追隨者也會停下來。',
       },
       markerAction: {
         label: '停止標記動作',
-        desc: '當巡邏令牌獲得停止標記時，它會做什麼：停止（它停留在原來的位置）或重置（它回到開始的位置）。',
+        desc: '當巡邏令牌獲得停止標記時，它會做什麼：stop（它停留在原來的位置）或 reset（它回到開始的位置）。',
       },
       wallMode: {
         label: '牆壁',
-        desc: '巡邏隊和追隨者在動態照明牆和關閉的門窗處做什麼：忽略（走過）、等待（等到道路暢通，例如直到門打開）或轉身（巡邏隊返回）。每條路線都可以選擇自己的路線，所以鬼魂仍然可以穿牆而過。',
+        desc: '巡邏隊和追隨者在動態照明牆和關閉的門窗處做什麼：ignore（走過）、hold（等到道路暢通，例如直到門打開）或 turn（巡邏隊返回）。每條路線都可以選擇自己的路線，所以鬼魂仍然可以穿牆而過。',
       },
       wallCheck: {
         label: '牆壁檢查',
-        desc: '中心：只有令牌的中間必須遠離牆壁。寬度：整個令牌都是如此，因此大令牌無法擠過狹窄的間隙。',
+        desc: 'centre：只有令牌的中間必須遠離牆壁。width：整個令牌都是如此，因此大令牌無法擠過狹窄的間隙。',
       },
       oneWayWalls: {
         label: '單向牆',
-        desc: '單向牆是否阻止代幣（阻止）或不阻止（通過）。',
+        desc: '單向牆是否阻止代幣（block）或不阻止（pass）。',
       },
       transparentWalls: {
         label: '透明牆',
-        desc: '讓光線通過的透明牆是否會阻止令牌（阻擋）或不阻止（通過）。',
+        desc: '讓光線通過的透明牆是否會阻止令牌（block）或不阻止（pass）。',
       },
       buttonStep: {
         label: '每次點擊的單元數',
@@ -1771,7 +1771,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: '顯示選單。',
       start: '將選定的標記放置在路線上。',
-      stop: '停止選定的標記（巡邏和跟隨）、路線上的每個標記或全部。',
+      stop: '停止選定的標記（巡邏和跟隨）、路線上的每個標記或 all（全部）。',
       reset: '將令牌返回到它們開始的地方並停止它們。',
       pause: '暫停或恢復每次巡邏。',
       lock: '將選取的代幣固定在原地，或解除固定。',
@@ -1783,7 +1783,7 @@ const TokenControllerMod = (() => {
       draw: '建立遵循此頁面上所選圖形的路線。',
       bounce: '建立一條路線，讓標記在選定的封閉圖形內徘徊，並從其邊緣反彈。',
       record: '透過使用按鈕移動選定的標記或拖曳它來記錄路線。',
-      route: '變更路線選項：模式、間隔、最大、隨機、牆壁或起點。',
+      route: '變更路線選項：mode, interval, max, random, walls, start。',
       show: '顯示路線的詳細資訊和按鈕。',
       rename: '重命名路線。',
       copy: '以新名稱複製路線。',
@@ -1841,13 +1841,13 @@ const TokenControllerMod = (() => {
         heading: '路線選項',
         colOption: '選項',
         colMeaning: '意義',
-        mode: '循環、乒乓球（來回）或一次。',
+        mode: 'loop（環形）、pingpong（來回）或 once（一次）。',
         interval: '此路線每步的毫秒數，或全域間隔的 0 毫秒。',
         max: '一次可以在路線上的代幣數量最多，或 0 表示沒有限制。',
         random: 'on：每個標記從沿路線的隨機點開始。',
         walls:
-          '忽略（穿過牆壁）、保持（在牆壁和關閉的門處等待）、轉身（返回）或預設（使用牆壁設定）。',
-        start: 'set：標記在開始時跳到所選標記的位置。明確：他們從他們所處的位置開始。',
+          'ignore（穿過牆壁）、hold（在牆壁和關閉的門處等待）、turn（返回）或 default（使用牆壁設定）。',
+        start: 'set：標記在開始時跳到所選標記的位置。clear：他們從他們所處的位置開始。',
       },
       tokens: {
         heading: '控制代幣',
@@ -1859,8 +1859,8 @@ const TokenControllerMod = (() => {
           '追隨者可以追隨其他追隨者，形成一條鍊或一列。',
           '排成一列時，每個跟隨者會退後到不碰到前方代幣的距離，依各自較長的一邊計算，因此大於一格的馬車和汽車不會重疊。',
           '拖曳巡邏標記會從放置它的位置開始巡邏，除非拖曳巡邏設定為停止。',
-          '牆壁：啟用牆壁後，巡邏人員和追隨者不會穿過動態照明牆或關閉的門窗；打開門窗讓他們通過。為路線提供自己的牆壁選項（例如忽略幽靈）。',
-          '停止標記：獲得這些狀態標記之一（例如死亡）的令牌離開其路線並停止跟隨，領導者的追隨者也獲得一站。使用 !tokencontroller set stopMarkers dead;red 設定它們。當另一個 Mod 添加標記時，這也適用。',
+          '牆壁：啟用牆壁後，巡邏人員和追隨者不會穿過動態照明牆或關閉的門窗；打開門窗讓他們通過。可為路線設定自己的 walls 選項（例如幽靈可用 ignore）。',
+          '停止標記：獲得這些狀態標記之一（例如 dead）的令牌離開其路線並停止跟隨，領導者的追隨者也獲得一站。使用 !tokencontroller set stopMarkers dead;red 設定它們。當另一個 Mod 添加標記時，這也適用。',
         ],
       },
       grids: {
@@ -2053,7 +2053,7 @@ const TokenControllerMod = (() => {
     },
     hints: {
       noTokens: 'Nejprve vyberte žetony na mapě.',
-      noRouteName: 'Například: !tokencontroller přidejte Guard Walk U2R2D2L2',
+      noRouteName: 'Například: !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: 'Chcete-li zobrazit všechny trasy, zadejte !tokencontroller list.',
       code: {
         empty: 'Například: U2R2D2L2',
@@ -2063,14 +2063,14 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         'Nakreslete trasu pomocí kreslicího nástroje, vyberte ji (přetáhněte rámeček kolem tenkého obrysu, pokud jej kliknutím minete), a zkuste to znovu.',
-      usageRoute: 'Možnosti: režim, interval, max, náhodný, stěny, start.',
+      usageRoute: 'Možnosti: mode, interval, max, random, walls, start.',
       routeOnOtherPage: 'Nakreslené trasy fungují pouze na stránce, na které byly nakresleny.',
       startOnOtherPage: 'Vymažte pevný začátek nebo nejprve přesuňte token na tuto stránku.',
       noLeader:
         'Vyberte vůdce a klikněte na Vůdce nebo zadejte jeho název: !tokencontroller follow Name',
       leaderNotFound:
         'Použijte název tokenu přesně tak, jak je zobrazen na mapě, nebo jeho ID tokenu.',
-      badJson: 'Vložte text z exportu !tokencontroller (nebo v4 exportpaths) přesně.',
+      badJson: 'Vložte text z !tokencontroller export (nebo v4 exportpaths) přesně.',
       unknownSetting: 'Chcete-li zobrazit všechna nastavení, zadejte !tokencontroller set.',
       calibrateNeedsTokens:
         'Jeden žeton zarovná mřížku; dva tokeny v sousedních buňkách v řadě také fixují velikost buňky.',
@@ -2090,7 +2090,7 @@ const TokenControllerMod = (() => {
       combatTrackerOnly:
         'Detekce boje je nastavena na sledování zatáček, takže tento přepínač nemá žádný účinek, dokud jej nezměníte.',
       unitPx:
-        'Verze 5 čte velikost buňky z každé stránky, takže staré nastavení pixelů na jednotku se již nepoužívá. Pokud se tokeny neshodují, použijte kalibraci !tokencontroller.',
+        'Verze 5 čte velikost buňky z každé stránky, takže staré nastavení pixelů na jednotku se již nepoužívá. Pokud se tokeny neshodují, použijte !tokencontroller calibrate.',
     },
     values: {
       on: 'Na',
@@ -2264,59 +2264,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Hnutí',
-        desc: 'buňka se posune o jednu buňku na krok; segment se přesune o celý krok (například U3) najednou, jako to udělala verze 4.',
+        desc: 'cell se posune o jednu buňku na krok; segment se přesune o celý krok (například U3) najednou, jako to udělala verze 4.',
       },
       facing: {
         label: 'Otočte žetony',
-        desc: 'Otočte žetony čelem tam, kam jdou: vypnuto nebo tak, jak je obrázek žetonu otočen (nahoru, dolů, doleva nebo doprava).',
+        desc: 'Otočte žetony čelem tam, kam jdou: off (neotáčet se), nebo tak, jak je obrázek žetonu otočen: up (nahoru), down (dolů), left (doleva) nebo right (doprava).',
       },
       combatDetection: {
         label: 'Bojová detekce',
-        desc: 'Jak si všimnete boje: sledovač (sledovač tahů je otevřený a někdo v něm), manuální (tlačítka Combat On/Off) nebo obojí.',
+        desc: 'Jak si všimnete boje: tracker (sledovač tahů je otevřený a někdo v něm), manual (tlačítka Combat On/Off) nebo both (obojí).',
       },
       combatBehaviour: {
         label: 'Bojové chování',
-        desc: 'Co dělají hlídky v boji: pauza, krok (pohyb jednou při každém průchodu tahu) nebo ignorování (pokračování v pohybu).',
+        desc: 'Co dělají hlídky v boji: pause (pauza), step (pohyb jednou při každém průchodu tahu) nebo ignore (pokračování v pohybu).',
       },
       lockMode: {
         label: 'Režim uzamčení',
-        desc: 'Jak Lock drží token: nativní (vlastní zámek polohy Roll20, takže jej nikdo nemůže přetáhnout), vrátit zpět (tahy jsou vráceny zpět) nebo zmrazit (přestane hlídkovat a následovat, ale stále lze přetáhnout).',
+        desc: 'Jak Lock drží token: native (vlastní zámek polohy Roll20, takže jej nikdo nemůže přetáhnout), revert (tahy jsou vráceny zpět) nebo freeze (přestane hlídkovat a následovat, ale stále lze přetáhnout).',
       },
       lockMarker: {
         label: 'Značka zámku',
-        desc: 'Stavová značka zobrazená na uzamčených tokenech nebo žádná. Hráči mohou vidět značky.',
+        desc: 'Stavová značka zobrazená na uzamčených tokenech nebo none (žádná). Hráči mohou vidět značky.',
       },
       followMode: {
         label: 'Režim sledování',
-        desc: 'stezka: následovníci jdou husím pochodem ve stopách vůdce. formace: následovníci si udržují své místo kolem vůdce (přetažením následovníka změníte jeho místo).',
+        desc: 'trail: následovníci jdou husím pochodem ve stopách vůdce. formation: následovníci si udržují své místo kolem vůdce (přetažením následovníka změníte jeho místo).',
       },
       manualMove: {
         label: 'Tažení hlídky',
-        desc: 'Když přetáhnete žeton hlídky: pokračujte (trasa pokračuje od místa, kde jste ji upustili) nebo zastavte (hlídka končí).',
+        desc: 'Když přetáhnete žeton hlídky: continue (trasa pokračuje od místa, kde jste ji upustili) nebo stop (hlídka končí).',
       },
       stopMarkers: {
         label: 'Značky zastavení',
-        desc: 'Značky stavu, které oddělují token z jeho trasy a zabraňují mu následovat, oddělené středníky (například mrtvý;červený) nebo žádné. Následovníci vůdce s jedním z těchto značek se také zastaví.',
+        desc: 'Značky stavu, které oddělují token z jeho trasy a zabraňují mu následovat, oddělené středníky (například dead;red) nebo none (žádné). Následovníci vůdce s jedním z těchto značek se také zastaví.',
       },
       markerAction: {
         label: 'Zastavit akci značky',
-        desc: 'Co udělá žeton hlídky, když dostane značku zastavení: zastavit (zůstane tam, kde je) nebo resetovat (vrátit se tam, kde začal).',
+        desc: 'Co udělá žeton hlídky, když dostane značku zastavení: stop (zůstane tam, kde je) nebo reset (vrátit se tam, kde začal).',
       },
       wallMode: {
         label: 'Stěny',
-        desc: 'Co dělají hlídky a následovníci u dynamických osvětlovacích stěn a zavřených dveří a oken: ignorovat (procházet), držet (čekat, dokud se cesta neuvolní, například dokud se neotevřou dveře) nebo se otočit (hlídky se otočí zpět). Každá trasa si může vybrat svou, takže duchové mohou stále procházet zdmi.',
+        desc: 'Co dělají hlídky a následovníci u dynamických osvětlovacích stěn a zavřených dveří a oken: ignore (procházet), hold (čekat, dokud se cesta neuvolní, například dokud se neotevřou dveře) nebo turn (hlídky se otočí zpět). Každá trasa si může vybrat svou, takže duchové mohou stále procházet zdmi.',
       },
       wallCheck: {
         label: 'Kontrola stěny',
-        desc: 'střed: pouze střed žetonu musí zůstat mimo zdi. šířka: celý žeton ano, takže velký žeton se nemůže protlačit úzkou mezerou.',
+        desc: 'centre: pouze střed žetonu musí zůstat mimo zdi. width: celý žeton ano, takže velký žeton se nemůže protlačit úzkou mezerou.',
       },
       oneWayWalls: {
         label: 'Jednosměrné stěny',
-        desc: 'Zda jednosměrné zdi zastaví žetony (blok) nebo ne (průchod).',
+        desc: 'Zda jednosměrné zdi zastaví žetony (block) nebo ne (pass).',
       },
       transparentWalls: {
         label: 'Průhledné stěny',
-        desc: 'Zda průhledné stěny, které propouštějí světlo, zastavují žetony (blok) nebo ne (průchod).',
+        desc: 'Zda průhledné stěny, které propouštějí světlo, zastavují žetony (block) nebo ne (pass).',
       },
       buttonStep: {
         label: 'Počet buněk na kliknutí',
@@ -2343,7 +2343,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Ukaž menu.',
       start: 'Umístěte vybrané žetony na trasu.',
-      stop: 'Zastavte vybrané žetony (hlídky a sledování), každý žeton na trase nebo všechny.',
+      stop: 'Zastavte vybrané žetony (hlídky a sledování), každý žeton na trase nebo all (všechny).',
       reset: 'Vraťte žetony tam, kde začaly, a zastavte je.',
       pause: 'Pozastavit nebo obnovit každou hlídku.',
       lock: 'Podržte vybrané žetony na místě nebo je uvolněte.',
@@ -2356,12 +2356,12 @@ const TokenControllerMod = (() => {
       bounce:
         'Vytvořte trasu, na které žetony putují uvnitř vybraného uzavřeného výkresu a odrážejí se od jeho okrajů.',
       record: 'Zaznamenejte trasu přesunutím vybraného tokenu pomocí tlačítek nebo přetažením.',
-      route: 'Změňte možnost trasy: režim, interval, maximální, náhodná, stěny nebo začátek.',
+      route: 'Změňte možnost trasy: mode, interval, max, random, walls, start.',
       show: 'Zobrazit podrobnosti o trase a tlačítka.',
       rename: 'Přejmenujte trasu.',
       copy: 'Zkopírujte trasu pod novým názvem.',
       remove: 'Odebrat trasu (nejprve se zeptá).',
-      ids: 'Jednejte s tokeny s těmito ID namísto s vybranými, takže jiné mody, jako jsou ScriptCards, mohou ovládat tokeny. odstranit --ids odebere tokeny z jejich tras; nikdy neodstraní trasu.',
+      ids: 'Jednejte s tokeny s těmito ID namísto s vybranými, takže jiné mody, jako jsou ScriptCards, mohou ovládat tokeny. remove --ids odebere tokeny z jejich tras; nikdy neodstraní trasu.',
       list: 'Seznam tras nebo žetonů, které jsou ovládány.',
       examples: 'Přidejte ukázkové trasy.',
       export: 'Zobrazit trasy jako text ke zkopírování do jiné hry.',
@@ -2416,14 +2416,14 @@ const TokenControllerMod = (() => {
         heading: 'Možnosti trasy',
         colOption: 'Volba',
         colMeaning: 'Význam',
-        mode: 'smyčka, pingpong (tam a zpět) nebo jednou.',
+        mode: 'loop (smyčka), pingpong (sem a tam) nebo once (jednou).',
         interval: 'Milisekundy na krok pro tuto trasu nebo 0 pro globální interval.',
         max: 'Nejvíce žetonů, které mohou být na trase najednou, nebo 0 bez omezení.',
-        random: 'zapnuto: každý žeton začíná v náhodném bodě na trase.',
+        random: 'on: každý žeton začíná v náhodném bodě na trase.',
         walls:
-          'ignorovat (procházet zdmi), držet (čekat u zdí a zavřených dveří), otáčet se (vrátit se zpět) nebo výchozí (použít nastavení Zdi).',
+          'ignore (procházet zdmi), hold (čekat u zdí a zavřených dveří), turn (vrátit se zpět) nebo default (použít nastavení Zdi).',
         start:
-          'sada: žetony na začátku přeskočí na pozici vybraného žetonu. jasné: začínají tam, kde stojí.',
+          'set: žetony na začátku přeskočí na pozici vybraného žetonu. clear: začínají tam, kde stojí.',
       },
       tokens: {
         heading: 'Ovládání tokenů',
@@ -2435,8 +2435,8 @@ const TokenControllerMod = (() => {
           'Následovníci mohou následovat ostatní příznivce a vytvořit tak řetěz nebo sloupec.',
           'V zástupu zůstává každý následovník dost daleko vzadu, aby se nedotýkal žetonu před sebou, podle delší strany každého z nich, takže se vozy a auta větší než jedno pole nepřekrývají.',
           'Přetažení žetonu hlídky přenese hlídku z místa, kde ji upustíte, pokud není přetažení hlídky nastaveno na zastavení.',
-          'Zdi: při zapnutém Zdi hlídky a následovníci neprocházejí dynamickými osvětlovacími stěnami nebo zavřenými dveřmi a okny; otevřené dveře a okna je propustí. Dejte trase možnost vlastní zdi (například ignorovat pro ducha).',
-          'Stop Markers: Token, který získá jeden z těchto ukazatelů stavu (například mrtvý), opustí svou trasu a přestane ho následovat a následovníci vůdce, který dostane jednu zastávku také. Nastavte je pomocí !tokencontroller set stopMarkers dead;red. To také funguje, když jiný Mod přidá značku.',
+          'Zdi: při zapnutém Zdi hlídky a následovníci neprocházejí dynamickými osvětlovacími stěnami nebo zavřenými dveřmi a okny; otevřené dveře a okna je propustí. Dejte trase vlastní volbu walls (například ignore pro ducha).',
+          'Stop Markers: Token, který získá jeden z těchto ukazatelů stavu (například dead), opustí svou trasu a přestane ho následovat a následovníci vůdce, který dostane jednu zastávku také. Nastavte je pomocí !tokencontroller set stopMarkers dead;red. To také funguje, když jiný Mod přidá značku.',
         ],
       },
       grids: {
@@ -2630,8 +2630,8 @@ const TokenControllerMod = (() => {
     },
     hints: {
       noTokens: 'Vælg først tokens på kortet.',
-      noRouteName: 'For eksempel: !tokencontroller tilføj Guard Walk U2R2D2L2',
-      routeNotFound: 'Skriv !tokencontroller liste for at se alle ruter.',
+      noRouteName: 'For eksempel: !tokencontroller add Guard Walk U2R2D2L2',
+      routeNotFound: 'Skriv !tokencontroller list for at se alle ruter.',
       code: {
         empty: 'For eksempel: U2R2D2L2',
         badToken:
@@ -2640,12 +2640,12 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         'Tegn ruten med et tegneværktøj, vælg den (træk en boks rundt om en tynd kontur, hvis du klikker forbi den), prøv derefter igen.',
-      usageRoute: 'Indstillinger: tilstand, interval, max, tilfældig, vægge, start.',
+      usageRoute: 'Indstillinger: mode, interval, max, random, walls, start.',
       routeOnOtherPage: 'Tegnede ruter virker kun på den side, de er tegnet på.',
       startOnOtherPage: 'Ryd den faste start, eller flyt tokenet til den side først.',
-      noLeader: 'Vælg lederen og klik Leder, eller giv dens navn: !tokencontroller følg Navn',
+      noLeader: 'Vælg lederen og klik Leder, eller giv dens navn: !tokencontroller follow Navn',
       leaderNotFound: 'Brug tokennavnet nøjagtigt som vist på kortet, eller dets token-id.',
-      badJson: 'Indsæt teksten fra !tokencontroller-eksport (eller v4-eksportstier) nøjagtigt.',
+      badJson: 'Indsæt teksten fra !tokencontroller export (eller v4 exportpaths) nøjagtigt.',
       unknownSetting: 'Skriv !tokencontroller set for at se alle indstillinger.',
       calibrateNeedsTokens:
         'Et token står på linje med gitteret; to tokens i naboceller i en række fastsætter også cellestørrelsen.',
@@ -2665,7 +2665,7 @@ const TokenControllerMod = (() => {
       combatTrackerOnly:
         'Combat Detection er indstillet til turn tracker, så denne kontakt har ingen effekt, før du ændrer den.',
       unitPx:
-        'Version 5 læser cellestørrelsen fra hver side, så den gamle Pixels Per Unit-indstilling bruges ikke længere. Hvis tokens ikke er på linje, skal du bruge !tokencontroller-kalibrering.',
+        'Version 5 læser cellestørrelsen fra hver side, så den gamle Pixels Per Unit-indstilling bruges ikke længere. Hvis tokens ikke er på linje, skal du bruge !tokencontroller calibrate.',
     },
     values: {
       on: 'På',
@@ -2838,59 +2838,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Bevægelse',
-        desc: 'celle flytter en celle pr. trin; segment flytter et helt trin (såsom U3) på én gang, som version 4 gjorde.',
+        desc: 'cell flytter en celle pr. trin; segment flytter et helt trin (såsom U3) på én gang, som version 4 gjorde.',
       },
       facing: {
         label: 'Drej tokens',
-        desc: 'Vend tokens til ansigt, hvor de skal hen: slukket, eller den måde, som tokenkunsten vender (op, ned, venstre eller højre).',
+        desc: 'Vend tokens i den retning, de bevæger sig: off (vend ikke), eller den måde, som tokenkunsten vender: up (op), down (ned), left (venstre) eller right (højre).',
       },
       combatDetection: {
         label: 'Kampdetektion',
-        desc: 'Sådan bemærkes kamp: tracker (tursporeren er åben med nogen i den), manuel (Combat On/Off-knapperne) eller begge dele.',
+        desc: 'Sådan bemærkes kamp: tracker (tursporeren er åben med nogen i den), manual (Combat On/Off-knapperne) eller both (begge dele).',
       },
       combatBehaviour: {
         label: 'Kampadfærd',
-        desc: 'Hvad patruljer gør i kamp: pause, trin (bevæg dig én gang hver gang turen går) eller ignorer (bliv ved med at bevæge dig).',
+        desc: 'Hvad patruljer gør i kamp: pause (pause), step (bevæg dig én gang hver gang turen går) eller ignore (bliv ved med at bevæge dig).',
       },
       lockMode: {
         label: 'Låsetilstand',
-        desc: "Sådan holder lås en token: indfødt (Roll20's egen positionslås, så ingen kan trække den), gå tilbage (bevægelser fortrydes) eller fryse (den stopper med at patruljere og følge, men kan stadig trækkes).",
+        desc: "Sådan holder lås en token: native (Roll20's egen positionslås, så ingen kan trække den), revert (bevægelser fortrydes) eller freeze (den stopper med at patruljere og følge, men kan stadig trækkes).",
       },
       lockMarker: {
         label: 'Låsemarkør',
-        desc: 'Statusmarkør vist på låste tokens, eller ingen. Spillere kan se markører.',
+        desc: 'Statusmarkør vist på låste tokens, eller none (ingen). Spillere kan se markører.',
       },
       followMode: {
         label: 'Følg tilstand',
-        desc: 'spor: følgere går i gåsegang i lederens fodspor. formation: følgere beholder deres plads omkring lederen (træk en følger for at ændre dens plads).',
+        desc: 'trail: følgere går i gåsegang i lederens fodspor. formation: følgere beholder deres plads omkring lederen (træk en følger for at ændre dens plads).',
       },
       manualMove: {
         label: 'Trækker en patrulje',
-        desc: 'Når du trækker et patruljerende token: fortsæt (ruten fortsætter fra det sted, hvor du tabte den) eller stop (patruljen slutter).',
+        desc: 'Når du trækker et patruljerende token: continue (ruten fortsætter fra det sted, hvor du tabte den) eller stop (patruljen slutter).',
       },
       stopMarkers: {
         label: 'Stopmarkører',
-        desc: 'Statusmarkører, der fjerner et token fra ruten og stopper det med at følge, adskilt af semikolon (f.eks. død;rød) eller ingen. Tilhængere af en leder med en af disse markører stopper også.',
+        desc: 'Statusmarkører, der fjerner et token fra ruten og stopper det med at følge, adskilt af semikolon (f.eks. dead;red) eller none (ingen). Tilhængere af en leder med en af disse markører stopper også.',
       },
       markerAction: {
         label: 'Stop markør handling',
-        desc: 'Hvad et patruljerende token gør, når det får en stopmarkør: stop (det bliver, hvor det er) eller nulstil (det går tilbage til, hvor det startede).',
+        desc: 'Hvad et patruljerende token gør, når det får en stopmarkør: stop (det bliver, hvor det er) eller reset (det går tilbage til, hvor det startede).',
       },
       wallMode: {
         label: 'Vægge',
-        desc: 'Hvad patruljer og følgere gør ved dynamiske belysningsvægge og lukkede døre og vinduer: ignorere (gå igennem), holde (vente indtil vejen er fri, for eksempel indtil en dør åbner) eller dreje (patruljer vender tilbage). Hver rute kan vælge sin egen, så spøgelser kan stadig gå gennem vægge.',
+        desc: 'Hvad patruljer og følgere gør ved dynamiske belysningsvægge og lukkede døre og vinduer: ignore (gå igennem), hold (vente indtil vejen er fri, for eksempel indtil en dør åbner) eller turn (patruljer vender tilbage). Hver rute kan vælge sin egen, så spøgelser kan stadig gå gennem vægge.',
       },
       wallCheck: {
         label: 'Vægtjek',
-        desc: 'i midten: kun midten af en token skal holde sig fri af vægge. bredde: hele token gør det, så en stor token kan ikke presse sig gennem et smalt mellemrum.',
+        desc: 'centre: kun midten af en token skal holde sig fri af vægge. width: hele token gør det, så en stor token kan ikke presse sig gennem et smalt mellemrum.',
       },
       oneWayWalls: {
         label: 'Envejsvægge',
-        desc: 'Hvorvidt envejsvægge stopper tokens (blok) eller ej (pas).',
+        desc: 'Hvorvidt envejsvægge stopper tokens (block) eller ej (pass).',
       },
       transparentWalls: {
         label: 'Gennemsigtige vægge',
-        desc: 'Om gennemsigtige vægge, som slipper lys igennem, stopper tokens (blokerer) eller ej (passerer).',
+        desc: 'Om gennemsigtige vægge, som slipper lys igennem, stopper tokens (block) eller ej (pass).',
       },
       buttonStep: {
         label: 'Celler pr. klik',
@@ -2917,7 +2917,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Vis menuen.',
       start: 'Sæt de valgte tokens på en rute.',
-      stop: 'Stop de valgte tokens (patruljer og følger), hvert token på en rute eller alle.',
+      stop: 'Stop de valgte tokens (patruljer og følger), hvert token på en rute eller all (alle).',
       reset: 'Returner tokens til hvor de startede, og stop dem.',
       pause: 'Sæt pause eller genoptag hver patrulje.',
       lock: 'Hold de valgte tokens på plads, eller slip dem.',
@@ -2930,12 +2930,12 @@ const TokenControllerMod = (() => {
       bounce:
         'Opret en rute, hvor tokens vandrer inde i den valgte lukkede tegning og hopper af dens kanter.',
       record: 'Optag en rute ved at flytte det valgte token med knapper eller ved at trække det.',
-      route: 'Skift en ruteindstilling: tilstand, interval, maks., tilfældig, vægge eller start.',
+      route: 'Skift en ruteindstilling: mode, interval, max, random, walls, start.',
       show: 'Vis en rutes detaljer og knapper.',
       rename: 'Omdøb en rute.',
       copy: 'Kopier en rute under et nyt navn.',
       remove: 'Fjern en rute (spørger først).',
-      ids: "Handl på tokens med disse ID'er i stedet for de valgte, så andre Mods såsom ScriptCards kan styre tokens. fjern --ids fjerner tokens fra deres ruter; det fjerner aldrig en rute.",
+      ids: "Handl på tokens med disse ID'er i stedet for de valgte, så andre Mods såsom ScriptCards kan styre tokens. remove --ids fjerner tokens fra deres ruter; det fjerner aldrig en rute.",
       list: 'Liste over ruterne eller de tokens, der kontrolleres.',
       examples: 'Tilføj eksempler på ruter.',
       export: 'Vis ruter som tekst, der skal kopieres til et andet spil.',
@@ -2991,14 +2991,14 @@ const TokenControllerMod = (() => {
         heading: 'Rutemuligheder',
         colOption: 'Valgmulighed',
         colMeaning: 'Mening',
-        mode: 'loop, pingpong (frem og tilbage) eller én gang.',
+        mode: 'loop (løkke), pingpong (frem og tilbage) eller once (engang).',
         interval: 'Millisekunder pr. trin for denne rute, eller 0 for det globale interval.',
         max: 'De fleste tokens, der kan være på ruten på én gang, eller 0 uden grænse.',
-        random: 'tændt: hvert token starter på et tilfældigt punkt langs ruten.',
+        random: 'on: hvert token starter på et tilfældigt punkt langs ruten.',
         walls:
-          'ignorere (gå gennem vægge), hold (vent ved vægge og lukkede døre), vend (vend tilbage) eller standard (brug indstillingen Vægge).',
+          'ignore (gå gennem vægge), hold (vent ved vægge og lukkede døre), turn (vend tilbage) eller default (brug indstillingen Vægge).',
         start:
-          'sæt: tokens hopper til det valgte tokens position, når de starter. klart: de starter, hvor de står.',
+          'set: tokens hopper til det valgte tokens position, når de starter. clear: de starter, hvor de står.',
       },
       tokens: {
         heading: 'Styring af tokens',
@@ -3010,8 +3010,8 @@ const TokenControllerMod = (() => {
           'Følgere kan følge andre følgere, lave en kæde eller en kolonne.',
           'I gåsegang holder hver følger sig langt nok tilbage til at gå fri af tokenet foran, målt efter den længste side på hver, så vogne og biler større end ét felt ikke overlapper hinanden.',
           'At trække et patruljerende token fører patruljen videre fra det sted, hvor du taber det, medmindre at trække en patrulje er indstillet til at stoppe.',
-          'Vægge: med vægge aktiveret, går patruljer og følgere ikke gennem dynamiske lysvægge eller lukkede døre og vinduer; åbne døre og vinduer slipper dem igennem. Giv en rute sin egen væg mulighed (for eksempel ignorer for et spøgelse).',
-          'Stopmarkører: et token, der får en af disse statusmarkører (for eksempel død) forlader sin rute og stopper med at følge, og følgerne af en leder, der får et stop også. Indstil dem med !tokencontroller sæt stopMarkers dead;red. Dette virker også, når en anden Mod tilføjer markøren.',
+          'Vægge: med vægge aktiveret, går patruljer og følgere ikke gennem dynamiske lysvægge eller lukkede døre og vinduer; åbne døre og vinduer slipper dem igennem. Giv en rute sin egen indstilling walls (for eksempel ignore for et spøgelse).',
+          'Stopmarkører: et token, der får en af disse statusmarkører (for eksempel dead) forlader sin rute og stopper med at følge, og følgerne af en leder, der får et stop også. Indstil dem med !tokencontroller set stopMarkers dead;red. Dette virker også, når en anden Mod tilføjer markøren.',
         ],
       },
       grids: {
@@ -3042,7 +3042,7 @@ const TokenControllerMod = (() => {
       settings: {
         heading: 'Indstillinger',
         intro:
-          'Skift indstillinger fra menuen, med !tokencontroller indstillet <indstilling> <værdi>, eller på Mod indstillingssiden i API Scripts skærmen.',
+          'Skift indstillinger fra menuen, med !tokencontroller set <indstilling> <værdi>, eller på Mod indstillingssiden i API Scripts skærmen.',
         colKey: 'Nøgle',
         colName: 'Indstilling',
         colDesc: 'Beskrivelse',
@@ -3052,7 +3052,7 @@ const TokenControllerMod = (() => {
         points: [
           'Stier, patruljeringstegn, låse, følgere og ufærdige udkast opbevares. Udkast bliver til ruter, der ender på "(udkast)".',
           'Dine version 4-indstillinger bevares: interval, undertrin, rotation, kamppatrulje og enheder pr. klik.',
-          'Kommandoerne !tc og !token-kontrol og T-Cntrl_-makroerne bliver ved med at fungere. Tabellen viser de nye kommandoer.',
+          'Kommandoerne !tc og !token-control og T-Cntrl_-makroerne bliver ved med at fungere. Tabellen viser de nye kommandoer.',
           'Version 4 sendte hele menuen efter hver handling; version 5 sender i stedet et kort svar.',
           'Indstillingen Pixels Per Unit er væk: cellestørrelsen kommer fra hver side. HTML Builder er ikke længere nødvendig.',
           'Den gamle brugsvejledning-uddeling, som alle spillere kunne se, er erstattet af denne uddeling, der kun er GM.',
@@ -3207,7 +3207,7 @@ const TokenControllerMod = (() => {
     },
     hints: {
       noTokens: 'Selecteer eerst de tokens op de kaart.',
-      noRouteName: 'Bijvoorbeeld: !tokencontroller voeg Guard Walk U2R2D2L2 toe',
+      noRouteName: 'Bijvoorbeeld: !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: 'Typ !tokencontroller list om alle routes te zien.',
       code: {
         empty: 'Bijvoorbeeld: U2R2D2L2',
@@ -3217,7 +3217,7 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         'Teken de route met een tekengereedschap, selecteer deze (sleep een kader rond een dunne omtrek als u deze mist door te klikken) en probeer het opnieuw.',
-      usageRoute: 'Opties: modus, interval, max, willekeurig, muren, start.',
+      usageRoute: 'Opties: mode, interval, max, random, walls, start.',
       routeOnOtherPage: 'Getekende routes werken alleen op de pagina waarop ze getekend zijn.',
       startOnOtherPage: 'Wis de vaste start of verplaats het token eerst naar die pagina.',
       noLeader:
@@ -3419,59 +3419,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Beweging',
-        desc: 'cel beweegt één cel per stap; segment verplaatst een hele stap (zoals U3) in één keer, zoals versie 4 deed.',
+        desc: 'cell beweegt één cel per stap; segment verplaatst een hele stap (zoals U3) in één keer, zoals versie 4 deed.',
       },
       facing: {
         label: 'Draaifiches',
-        desc: 'Draai de fiches naar de richting waar ze naartoe gaan: uit, of in de richting waarin de fichekunst wijst (omhoog, omlaag, links of rechts).',
+        desc: 'Draai de fiches naar de richting waar ze naartoe gaan: off (draai niet), of in de richting waarin de fichekunst wijst: up (omhoog), down (omlaag), left (links) of right (rechts).',
       },
       combatDetection: {
         label: 'Gevechtsdetectie',
-        desc: 'Hoe gevechten worden opgemerkt: tracker (de beurttracker is open met iemand erin), handmatig (de gevechtsaan/uit-knoppen) of beide.',
+        desc: 'Hoe gevechten worden opgemerkt: tracker (de beurttracker is open met iemand erin), manual (de gevechtsaan/uit-knoppen) of both (beide).',
       },
       combatBehaviour: {
         label: 'Gevechtsgedrag',
-        desc: 'Wat patrouilles doen in een gevecht: pauzeren, stappen (één keer bewegen elke keer dat de beurt voorbij is) of negeren (blijven bewegen).',
+        desc: 'Wat patrouilles doen in een gevecht: pause (pauzeren), step (één keer bewegen elke keer dat de beurt voorbij is) of ignore (blijven bewegen).',
       },
       lockMode: {
         label: 'Vergrendelmodus',
-        desc: "Hoe Lock een token vasthoudt: native (Roll20's eigen positievergrendeling, zodat niemand het kan slepen), terugdraaien (zetten worden ongedaan gemaakt) of bevriezen (het stopt met patrouilleren en volgen, maar kan nog steeds worden gesleept).",
+        desc: "Hoe Lock een token vasthoudt: native (Roll20's eigen positievergrendeling, zodat niemand het kan slepen), revert (zetten worden ongedaan gemaakt) of freeze (het stopt met patrouilleren en volgen, maar kan nog steeds worden gesleept).",
       },
       lockMarker: {
         label: 'Vergrendelmarkering',
-        desc: 'Statusmarkering weergegeven op vergrendelde tokens, of geen. Spelers kunnen markeringen zien.',
+        desc: 'Statusmarkering weergegeven op vergrendelde tokens, of none (geen). Spelers kunnen markeringen zien.',
       },
       followMode: {
         label: 'Volg modus',
-        desc: 'spoor: volgers lopen in één rij in de voetsporen van de leider. formatie: volgers behouden hun plaats rondom de leider (sleep een volger om van plaats te veranderen).',
+        desc: 'trail: volgers lopen in één rij in de voetsporen van de leider. formation: volgers behouden hun plaats rondom de leider (sleep een volger om van plaats te veranderen).',
       },
       manualMove: {
         label: 'Een patrouille slepen',
-        desc: 'Als je een patrouillefiche versleept: ga verder (de route gaat verder vanaf het punt waar je hem hebt laten vallen) of stop (de patrouille eindigt).',
+        desc: 'Als je een patrouillefiche versleept: continue (de route gaat verder vanaf het punt waar je hem hebt laten vallen) of stop (de patrouille eindigt).',
       },
       stopMarkers: {
         label: 'Stopmarkeringen',
-        desc: "Statusmarkeringen die een fiche van zijn route halen en hem ervan weerhouden deze te volgen, gescheiden door puntkomma's (bijvoorbeeld dood;rood), of geen. Volgers van een leider met een van deze markeringen stoppen ook.",
+        desc: "Statusmarkeringen die een fiche van zijn route halen en hem ervan weerhouden deze te volgen, gescheiden door puntkomma's (bijvoorbeeld dead;red), of none (geen). Volgers van een leider met een van deze markeringen stoppen ook.",
       },
       markerAction: {
         label: 'Markeractie stoppen',
-        desc: 'Wat een patrouillefiche doet als het een stopmarkering krijgt: stoppen (het blijft waar het is) of resetten (het gaat terug naar waar het begon).',
+        desc: 'Wat een patrouillefiche doet als het een stopmarkering krijgt: stop (het blijft waar het is) of reset (het gaat terug naar waar het begon).',
       },
       wallMode: {
         label: 'Muren',
-        desc: 'Wat patrouilles en volgers doen bij dynamische lichtmuren en gesloten deuren en ramen: negeren (doorlopen), vasthouden (wachten tot de weg vrij is, bijvoorbeeld tot een deur opengaat) of draaien (patrouilles keren terug). Elke route kan zijn eigen route kiezen, zodat geesten nog steeds door muren kunnen lopen.',
+        desc: 'Wat patrouilles en volgers doen bij dynamische lichtmuren en gesloten deuren en ramen: ignore (doorlopen), hold (wachten tot de weg vrij is, bijvoorbeeld tot een deur opengaat) of turn (patrouilles keren terug). Elke route kan zijn eigen route kiezen, zodat geesten nog steeds door muren kunnen lopen.',
       },
       wallCheck: {
         label: 'Muurcontrole',
-        desc: 'midden: alleen het midden van een fiche mag vrij blijven van muren. breedte: het hele token doet dat, dus een groot token kan niet door een nauwe opening wurmen.',
+        desc: 'centre: alleen het midden van een fiche mag vrij blijven van muren. width: het hele token doet dat, dus een groot token kan niet door een nauwe opening wurmen.',
       },
       oneWayWalls: {
         label: 'Eenrichtingsmuren',
-        desc: 'Of eenrichtingsmuren tokens tegenhouden (blokkeren) of niet (passeren).',
+        desc: 'Of eenrichtingsmuren tokens tegenhouden (block) of niet (pass).',
       },
       transparentWalls: {
         label: 'Doorzichtige muren',
-        desc: 'Of het nu gaat om transparante muren, die licht doorlaten, tokens tegenhouden (blokkeren) of niet (passeren).',
+        desc: 'Of het nu gaat om transparante muren, die licht doorlaten, tokens tegenhouden (block) of niet (pass).',
       },
       buttonStep: {
         label: 'Cellen per klik',
@@ -3498,7 +3498,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Laat de menukaart zien.',
       start: 'Plaats de geselecteerde tokens op een route.',
-      stop: 'Stop de geselecteerde tokens (patrouilles en volgelingen), elk token op een route, of allemaal.',
+      stop: 'Stop de geselecteerde tokens (patrouilles en volgelingen), elk token op een route, of all (allemaal).',
       reset: 'Leg de tokens terug op de plek waar ze begonnen zijn en stop ze.',
       pause: 'Pauzeer of hervat elke patrouille.',
       lock: 'Houd de geselecteerde tokens op hun plaats of laat ze los.',
@@ -3512,12 +3512,12 @@ const TokenControllerMod = (() => {
         'Creëer een route waarop tokens binnen de geselecteerde gesloten tekening dwalen en tegen de randen stuiteren.',
       record:
         'Leg een route vast door het geselecteerde token met knoppen te verplaatsen of door het te slepen.',
-      route: 'Wijzig een routeoptie: modus, interval, max, willekeurig, muren of start.',
+      route: 'Wijzig een routeoptie: mode, interval, max, random, walls, start.',
       show: 'Toon de details en knoppen van een route.',
       rename: 'De naam van een route wijzigen.',
       copy: 'Kopieer een route onder een nieuwe naam.',
       remove: 'Verwijder een route (vraag eerst).',
-      ids: "Handel op de tokens met deze ID's in plaats van op de geselecteerde, zodat andere Mods zoals ScriptCards tokens kunnen controleren. verwijder --ids haalt de tokens van hun routes; het verwijdert nooit een route.",
+      ids: "Handel op de tokens met deze ID's in plaats van op de geselecteerde, zodat andere Mods zoals ScriptCards tokens kunnen controleren. remove --ids haalt de tokens van hun routes; het verwijdert nooit een route.",
       list: 'Maak een lijst van de routes of de tokens die worden gecontroleerd.',
       examples: 'Voeg de voorbeeldroutes toe.',
       export: 'Toon routes als tekst om naar een ander spel te kopiëren.',
@@ -3573,14 +3573,14 @@ const TokenControllerMod = (() => {
         heading: 'Route-opties',
         colOption: 'Optie',
         colMeaning: 'Betekenis',
-        mode: 'lus, pingpong (heen en weer) of één keer.',
+        mode: 'loop (lus), pingpong (heen en weer) of once (eenmaal).',
         interval: 'Milliseconden per stap voor deze route, of 0 voor het globale interval.',
         max: 'De meeste tokens die tegelijk op de route kunnen liggen, of 0 voor geen limiet.',
-        random: 'op: elk token begint op een willekeurig punt langs de route.',
+        random: 'on: elk token begint op een willekeurig punt langs de route.',
         walls:
-          'negeren (door muren lopen), vasthouden (wachten bij muren en gesloten deuren), draaien (terugdraaien) of standaard (gebruik de instelling Muren).',
+          'ignore (door muren lopen), hold (wachten bij muren en gesloten deuren), turn (terugdraaien) of default (gebruik de instelling Muren).',
         start:
-          'set: tokens springen naar de positie van het geselecteerde token wanneer ze starten. duidelijk: ze beginnen waar ze staan.',
+          'set: tokens springen naar de positie van het geselecteerde token wanneer ze starten. clear: ze beginnen waar ze staan.',
       },
       tokens: {
         heading: 'Tokens beheren',
@@ -3588,12 +3588,12 @@ const TokenControllerMod = (() => {
           'Een token bevindt zich op één route tegelijk. Als u hem op een andere route start, vervangt u de eerste.',
           'Stop laat fiches achter waar ze zijn. Met Reset worden ze teruggezet waar ze waren voordat ze begonnen, op hun originele laag.',
           'Het slot houdt een token op zijn plaats. Vergrendelde tokens patrouilleren of volgen niet totdat ze ontgrendeld zijn.',
-          'Volgen: selecteer de leider en klik op Leider, selecteer vervolgens de volgers en klik op Volgen. Je kunt ook de naam van de leider typen: !tokencontroller volg Goblin Boss. Volgers volgen tokens die patrouilleren, tokens die je sleept en tokens die door TokenMod worden verplaatst.',
+          'Volgen: selecteer de leider en klik op Leider, selecteer vervolgens de volgers en klik op Volgen. Je kunt ook de naam van de leider typen: !tokencontroller follow Goblin Boss. Volgers volgen tokens die patrouilleren, tokens die je sleept en tokens die door TokenMod worden verplaatst.',
           'Volgers kunnen andere volgers volgen, waardoor een ketting of een kolom ontstaat.',
           "In ganzenpas blijft elke volger ver genoeg achter om vrij te blijven van het token ervoor, gemeten naar de langste zijde van elk, zodat wagens en auto's groter dan één vak elkaar niet overlappen.",
           'Door een patrouillefiche te slepen, gaat de patrouille verder vanaf het punt waar je hem neerzet, tenzij het slepen van een patrouille stopt.',
-          'Muren: als de Muren zijn ingeschakeld, lopen patrouilles en volgers niet door dynamische verlichtingsmuren of gesloten deuren en ramen; open deuren en ramen laten ze door. Geef een route een eigen muuroptie (bijvoorbeeld negeren vanwege een geest).',
-          'Stopmarkeringen: een fiche die één van deze statusmarkeringen krijgt (bijvoorbeeld dood), verlaat zijn route en stopt met volgen, en de volgers van een leider die één stop krijgen ook. Stel ze in met !tokencontroller set stopMarkers dead;red. Dit werkt ook als een andere Mod de markering toevoegt.',
+          'Muren: als de Muren zijn ingeschakeld, lopen patrouilles en volgers niet door dynamische verlichtingsmuren of gesloten deuren en ramen; open deuren en ramen laten ze door. Geef een route een eigen optie walls (bijvoorbeeld ignore voor een geest).',
+          'Stopmarkeringen: een fiche die één van deze statusmarkeringen krijgt (bijvoorbeeld dead), verlaat zijn route en stopt met volgen, en de volgers van een leider die één stop krijgen ook. Stel ze in met !tokencontroller set stopMarkers dead;red. Dit werkt ook als een andere Mod de markering toevoegt.',
         ],
       },
       grids: {
@@ -4370,14 +4370,14 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         'Piirrä reitti piirtotyökalulla, valitse se (vetämällä laatikko ohuen ääriviivan ympärille, jos se ei napsauttakaan), yritä sitten uudelleen.',
-      usageRoute: 'Vaihtoehdot: tila, intervalli, maksimi, satunnainen, seinät, aloitus.',
+      usageRoute: 'Vaihtoehdot: mode, interval, max, random, walls, start.',
       routeOnOtherPage: 'Piirretyt reitit toimivat vain sillä sivulla, jolle ne on piirretty.',
       startOnOtherPage: 'Tyhjennä kiinteä aloitus tai siirrä merkki tälle sivulle ensin.',
       noLeader:
         'Valitse johtaja ja napsauta Leader tai anna sille nimi: !tokencontroller follow Name',
       leaderNotFound:
         'Käytä tunnuksen nimeä täsmälleen kuten kartalla näkyy, tai sen tunnuksen tunnusta.',
-      badJson: 'Liitä teksti !tokencontroller exportista (tai v4-vientipoluista) tarkasti.',
+      badJson: 'Liitä komennon !tokencontroller export (tai v4:n exportpaths) teksti tarkasti.',
       unknownSetting: 'Näet kaikki asetukset kirjoittamalla !tokencontroller set.',
       calibrateNeedsTokens:
         'Yksi merkki rivittää ruudukon; kaksi merkkiä rivin viereisissä soluissa korjaa myös solun koon.',
@@ -4571,59 +4571,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Liike',
-        desc: 'solu siirtää yhden solun askelta kohti; segmentti siirtää koko askeleen (kuten U3) kerralla, kuten versio 4 teki.',
+        desc: 'cell siirtää yhden solun askelta kohti; segment siirtää koko askeleen (kuten U3) kerralla, kuten versio 4 teki.',
       },
       facing: {
         label: 'Käännä Tokeneita',
-        desc: 'Käännä rahakkeet kohtiin, minne ne ovat menossa: pois päältä tai merkkitaidetta kohti (ylös, alas, vasemmalle tai oikealle).',
+        desc: 'Käännä merkit menosuuntaan: off (ei käännetä), tai merkkitaidetta kohti: up (ylös), down (alas), left (vasemmalle) tai right (oikealle).',
       },
       combatDetection: {
         label: 'Taistelun tunnistus',
-        desc: 'Kuinka taistelu havaitaan: tracker (käännösseuranta on auki, kun joku on siinä), manuaalinen (Combat On/Off -painikkeet) tai molemmat.',
+        desc: 'Kuinka taistelu havaitaan: tracker (käännösseuranta on auki, kun joku on siinä), manual (Combat On/Off -painikkeet) tai both (molemmat).',
       },
       combatBehaviour: {
         label: 'Taistelukäyttäytyminen',
-        desc: 'Mitä partiot tekevät taistelussa: tauko, askel (liikkua kerran joka kerta, kun vuoro ohitetaan) tai huomiotta (jatka liikkumista).',
+        desc: 'Mitä partiot tekevät taistelussa: pause (tauko), step (liikkua kerran joka kerta, kun vuoro ohitetaan) tai ignore (jatka liikkumista).',
       },
       lockMode: {
         label: 'Lukitustila',
-        desc: 'Kuinka Lukko pitää merkin: natiivi (Roll20:n oma asentolukko, joten kukaan ei voi vetää sitä), peruuttaa (liikkeet peruutetaan) tai pysäyttää (se lopettaa partioinnin ja seuraamisen, mutta sitä voidaan silti vetää).',
+        desc: 'Kuinka Lukko pitää merkin: native (Roll20:n oma asentolukko, joten kukaan ei voi vetää sitä), revert (liikkeet peruutetaan) tai freeze (se lopettaa partioinnin ja seuraamisen, mutta sitä voidaan silti vetää).',
       },
       lockMarker: {
         label: 'Lukkomerkki',
-        desc: 'Tilamerkki näkyy lukituissa tunnuksissa tai ei mitään. Pelaajat näkevät merkit.',
+        desc: 'Tilamerkki näkyy lukituissa tunnuksissa tai none (ei mitään). Pelaajat näkevät merkit.',
       },
       followMode: {
         label: 'Seuraa tilaa',
-        desc: 'polku: seuraajat kävelevät yksitellen johtajan jalanjäljissä. muodostus: seuraajat säilyttävät paikkansa johtajan ympärillä (vetämällä seuraajaa vaihtaaksesi sen paikkaa).',
+        desc: 'trail: seuraajat kävelevät yksitellen johtajan jalanjäljissä. formation: seuraajat säilyttävät paikkansa johtajan ympärillä (vetämällä seuraajaa vaihtaaksesi sen paikkaa).',
       },
       manualMove: {
         label: 'Partion vetäminen',
-        desc: 'Kun vedät partiomerkkiä: jatka (reitti jatkuu kohdasta, josta pudotit sen) tai pysähdy (partio päättyy).',
+        desc: 'Kun vedät partiomerkkiä: continue (reitti jatkuu kohdasta, josta pudotit sen) tai stop (partio päättyy).',
       },
       stopMarkers: {
         label: 'Pysäytysmerkit',
-        desc: 'Tilamerkit, jotka vievät tunnuksen pois reitiltä ja pysäyttävät sen seuraamisen puolipisteillä erotettuina (esimerkiksi kuollut;punainen) tai ei mitään. Myös johtajan seuraajat, joilla on yksi näistä merkeistä, pysähtyvät.',
+        desc: 'Tilamerkit, jotka vievät tunnuksen pois reitiltä ja pysäyttävät sen seuraamisen puolipisteillä erotettuina (esimerkiksi dead;red) tai none (ei mitään). Myös johtajan seuraajat, joilla on yksi näistä merkeistä, pysähtyvät.',
       },
       markerAction: {
         label: 'Lopeta merkkitoiminto',
-        desc: 'Mitä partiomerkki tekee, kun se saa Stop Markerin: pysäyttää (se pysyy paikallaan) tai nollaa (se palaa alkuun).',
+        desc: 'Mitä partiomerkki tekee, kun se saa Stop Markerin: stop (se pysyy paikallaan) tai reset (se palaa alkuun).',
       },
       wallMode: {
         label: 'Seinät',
-        desc: 'Mitä partiot ja seuraajat tekevät dynaamisissa valaistusseinissä ja suljetuissa ovissa ja ikkunoissa: jätä huomiotta (kävele läpi), pidä kiinni (odota, kunnes tie on vapaa, esimerkiksi kunnes ovi avautuu) tai käänny (partiot kääntyvät takaisin). Jokainen reitti voi valita oman, joten haamut voivat silti kävellä seinien läpi.',
+        desc: 'Mitä partiot ja seuraajat tekevät dynaamisissa valaistusseinissä ja suljetuissa ovissa ja ikkunoissa: ignore (kävele läpi), hold (odota, kunnes tie on vapaa, esimerkiksi kunnes ovi avautuu) tai turn (partiot kääntyvät takaisin). Jokainen reitti voi valita oman, joten haamut voivat silti kävellä seinien läpi.',
       },
       wallCheck: {
         label: 'Seinätarkastus',
-        desc: 'keskus: vain merkin keskiosan on pysyttävä poissa seinistä. leveys: koko merkki riittää, joten suuri merkki ei voi puristaa kapeasta raosta.',
+        desc: 'centre: vain merkin keskiosan on pysyttävä poissa seinistä. width: koko merkki riittää, joten suuri merkki ei voi puristaa kapeasta raosta.',
       },
       oneWayWalls: {
         label: 'Yksisuuntaiset seinät',
-        desc: 'Pysäyttävätkö yksisuuntaiset seinät merkit (estää) vai eivät (läpäisevätkö).',
+        desc: 'Pysäyttävätkö yksisuuntaiset seinät merkit (block) vai eivät (pass).',
       },
       transparentWalls: {
         label: 'Läpinäkyvät seinät',
-        desc: 'Olipa sitten läpinäkyvät seinät, jotka päästävät valoa läpi, pysäyttävät tokeneita (lohko) tai eivät (läpäisevät).',
+        desc: 'Olipa sitten läpinäkyvät seinät, jotka päästävät valoa läpi, pysäyttävät tokeneita (block) tai eivät (pass).',
       },
       buttonStep: {
         label: 'Solut per napsautus',
@@ -4650,7 +4650,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Näytä valikko.',
       start: 'Aseta valitut merkit reitille.',
-      stop: 'Pysäytä valitut merkit (partiot ja seuraavat), jokainen reitin merkki tai kaikki.',
+      stop: 'Pysäytä valitut merkit (partiot ja seuraavat), jokainen reitin merkki tai all (kaikki).',
       reset: 'Palauta rahakkeet sinne, mistä ne alkoivat, ja pysäytä ne.',
       pause: 'Keskeytä tai jatka jokaista partiointia.',
       lock: 'Pidä valitut merkit paikoillaan tai vapauta ne.',
@@ -4663,12 +4663,12 @@ const TokenControllerMod = (() => {
       bounce:
         'Luo reitti, jolla merkit vaeltavat valitun suljetun piirustuksen sisällä pomppien sen reunoista.',
       record: 'Tallenna reitti siirtämällä valittua merkkiä painikkeilla tai vetämällä sitä.',
-      route: 'Muuta reittivaihtoehtoa: tila, väli, maksimi, satunnainen, seinät tai alku.',
+      route: 'Muuta reittivaihtoehtoa: mode, interval, max, random, walls, start.',
       show: 'Näytä reitin tiedot ja painikkeet.',
       rename: 'Nimeä reitti uudelleen.',
       copy: 'Kopioi reitti uudella nimellä.',
       remove: 'Poista reitti (kysyy ensin).',
-      ids: 'Käytä tunnuksia näillä tunnuksilla valittujen tunnuksien sijaan, jotta muut modit, kuten ScriptCards, voivat hallita tokeneita. poista --ids poistaa tunnukset niiden reiteiltä; se ei koskaan poista reittiä.',
+      ids: 'Käytä tunnuksia näillä tunnuksilla valittujen tunnuksien sijaan, jotta muut modit, kuten ScriptCards, voivat hallita tokeneita. remove --ids poistaa tunnukset niiden reiteiltä; se ei koskaan poista reittiä.',
       list: 'Listaa reitit tai ohjattavat merkit.',
       examples: 'Lisää esimerkkireitit.',
       export: 'Näytä reitit tekstinä kopioitavaksi toiseen peliin.',
@@ -4724,14 +4724,14 @@ const TokenControllerMod = (() => {
         heading: 'Reittivaihtoehdot',
         colOption: 'Vaihtoehto',
         colMeaning: 'Merkitys',
-        mode: 'silmukka, pingpong (edestakaisin) tai kerran.',
+        mode: 'loop (silmukka), pingpong (edestakaisin) tai once (kerran).',
         interval: 'Millisekuntia askelta kohden tälle reitille tai 0 globaalille aikavälille.',
         max: 'Eniten tokeneita, jotka voivat olla reitillä kerralla, tai 0 ilman rajoitusta.',
-        random: 'päällä: jokainen merkki alkaa satunnaisesta pisteestä reitin varrella.',
+        random: 'on: jokainen merkki alkaa satunnaisesta pisteestä reitin varrella.',
         walls:
-          'ohita (kävele seinien läpi), pidä kiinni (odota seinillä ja suljetuilla ovilla), käännä (käänny taaksepäin) tai oletus (käytä Seinät-asetusta).',
+          'ignore (kävele seinien läpi), hold (odota seinillä ja suljetuilla ovilla), turn (käänny taaksepäin) tai default (käytä Seinät-asetusta).',
         start:
-          'set: Tokenit hyppäävät valitun merkin paikkaan alkaessaan. selvä: ne alkavat siitä, missä ovat.',
+          'set: Tokenit hyppäävät valitun merkin paikkaan alkaessaan. clear: ne alkavat siitä, missä ovat.',
       },
       tokens: {
         heading: 'Tokenien hallinta',
@@ -4743,8 +4743,8 @@ const TokenControllerMod = (() => {
           'Seuraajat voivat seurata muita seuraajia muodostaen ketjun tai sarakkeen.',
           'Jonossa jokainen seuraaja pysyy niin kaukana takana, ettei se osu edellä olevaan merkkiin, kummankin pidemmän sivun mukaan, joten yhtä ruutua suuremmat vaunut ja autot eivät mene päällekkäin.',
           'Partiomerkin vetäminen kuljettaa partioa siitä kohdasta, josta sen pudotat, ellei Partion vetäminen ole asetettu pysähtymään.',
-          'Seinät: Seinät-asetuksen ollessa päällä partiot ja seuraajat eivät kulje dynaamisten valaistusseinien tai suljettujen ovien ja ikkunoiden läpi; avoimet ovet ja ikkunat päästävät ne läpi. Anna reitille omat seinänsä vaihtoehto (esimerkiksi ohita haamu).',
-          'Pysäytysmerkit: merkki, joka saa yhden näistä tilamerkeistä (esimerkiksi kuollut), poistuu reitiltä ja lakkaa seuraamasta, sekä johtajan seuraajat, joka saa yhden pysähdyksen. Aseta ne komennolla !tokencontroller set stopMarkers dead;red. Tämä toimii myös, kun toinen modi lisää merkin.',
+          'Seinät: Seinät-asetuksen ollessa päällä partiot ja seuraajat eivät kulje dynaamisten valaistusseinien tai suljettujen ovien ja ikkunoiden läpi; avoimet ovet ja ikkunat päästävät ne läpi. Anna reitille oma walls-valinta (esimerkiksi ignore haamulle).',
+          'Pysäytysmerkit: merkki, joka saa yhden näistä tilamerkeistä (esimerkiksi dead), poistuu reitiltä ja lakkaa seuraamasta, sekä johtajan seuraajat, joka saa yhden pysähdyksen. Aseta ne komennolla !tokencontroller set stopMarkers dead;red. Tämä toimii myös, kun toinen modi lisää merkin.',
         ],
       },
       grids: {
@@ -4775,7 +4775,7 @@ const TokenControllerMod = (() => {
       settings: {
         heading: 'Asetukset',
         intro:
-          'Muuta asetuksia valikosta asettamalla !tokencontroller <asetus> <arvo> tai API-skriptit -näytön Mod-asetukset-sivulla.',
+          'Muuta asetuksia valikosta komennolla !tokencontroller set <asetus> <arvo> tai API-skriptit -näytön Mod-asetukset-sivulla.',
         colKey: 'Avain',
         colName: 'Asetus',
         colDesc: 'Kuvaus',
@@ -4799,7 +4799,7 @@ const TokenControllerMod = (() => {
           'Tokenit eivät liiku: tarkista Tila. Partiot odottavat taukotilassa, lukittuna ja taistelussa taistelukäyttäytymisen ollessa tauolla.',
           'Tokenit liikkuvat väärälle etäisyydelle: sivun ruudukon koko tai katkaisu on saattanut muuttua; yritä kalibroida.',
           'Piirretty reitti ei käynnisty: piirretyt reitit toimivat vain sillä sivulla, jolle ne piirrettiin.',
-          'Seuraajat eivät liiku, kun toinen Mod siirtää johtajaa: vain TokenMod raportoi liikkeestään. Muut modit voivat kutsua TokenController.ObserveTokenChangea.',
+          'Seuraajat eivät liiku, kun toinen Mod siirtää johtajaa: vain TokenMod raportoi liikkeestään. Muut modit voivat kutsua funktiota TokenController.ObserveTokenChange.',
           'Ilmoita ongelmista Roll20-keskusteluryhmässä API-konsolin viesteissä.',
         ],
       },
@@ -4943,7 +4943,7 @@ const TokenControllerMod = (() => {
     },
     hints: {
       noTokens: "Sélectionnez d'abord les jetons sur la carte.",
-      noRouteName: 'Par exemple : !tokencontroller ajoute Guard Walk U2R2D2L2',
+      noRouteName: 'Par exemple : !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: 'Tapez !tokencontroller list pour voir toutes les routes.',
       code: {
         empty: 'Par exemple : U2R2D2L2',
@@ -4954,7 +4954,7 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         "Dessinez l'itinéraire avec un outil de dessin, sélectionnez-le (faites glisser un cadre autour d'un contour fin si le clic le manque), puis réessayez.",
-      usageRoute: 'Options : mode, intervalle, max, aléatoire, murs, démarrage.',
+      usageRoute: 'Options : mode, interval, max, random, walls, start.',
       routeOnOtherPage:
         'Les itinéraires dessinés ne fonctionnent que sur la page sur laquelle ils ont été dessinés.',
       startOnOtherPage: "Effacez le début fixe ou déplacez d'abord le jeton vers cette page.",
@@ -4984,7 +4984,7 @@ const TokenControllerMod = (() => {
       combatTrackerOnly:
         "La détection de combat est définie sur le suivi des tours, donc ce commutateur n'a aucun effet jusqu'à ce que vous le changiez.",
       unitPx:
-        "La version 5 lit la taille des cellules de chaque page, de sorte que l'ancien paramètre Pixels par unité n'est plus utilisé. Si les jetons ne s’alignent pas, utilisez !tokencontroller calibrer.",
+        "La version 5 lit la taille des cellules de chaque page, de sorte que l'ancien paramètre Pixels par unité n'est plus utilisé. Si les jetons ne s’alignent pas, utilisez !tokencontroller calibrate.",
     },
     values: {
       on: 'Sur',
@@ -5158,59 +5158,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Mouvement',
-        desc: "la cellule se déplace d'une cellule par pas ; Le segment déplace un pas entier (comme U3) à la fois, comme le faisait la version 4.",
+        desc: "cell se déplace d'une cellule par pas ; segment déplace un pas entier (comme U3) à la fois, comme le faisait la version 4.",
       },
       facing: {
         label: 'Tourner les jetons',
-        desc: "Tournez les jetons vers l'endroit où ils vont : vers l'extérieur, ou vers la façon dont l'illustration du jeton est orientée (haut, bas, gauche ou droite).",
+        desc: "Tournez les jetons vers l'endroit où ils vont : off (ne pas tourner), ou vers la façon dont l'illustration du jeton est orientée : up (haut), down (bas), left (gauche) ou right (droite).",
       },
       combatDetection: {
         label: 'Détection de combat',
-        desc: "Comment le combat est remarqué : tracker (le tracker de tour est ouvert avec quelqu'un à l'intérieur), manuel (les boutons Combat On/Off) ou les deux.",
+        desc: "Comment le combat est remarqué : tracker (le tracker de tour est ouvert avec quelqu'un à l'intérieur), manual (les boutons Combat On/Off) ou both (les deux).",
       },
       combatBehaviour: {
         label: 'Comportement de combat',
-        desc: 'Ce que font les patrouilles au combat : faire une pause, faire un pas (se déplacer une fois à chaque tour) ou ignorer (continuer à avancer).',
+        desc: 'Ce que font les patrouilles au combat : pause (faire une pause), step (se déplacer une fois à chaque tour) ou ignore (continuer à avancer).',
       },
       lockMode: {
         label: 'Mode de verrouillage',
-        desc: 'Comment Lock détient un jeton : natif (le propre verrouillage de position du Roll20, afin que personne ne puisse le faire glisser), revenir (les mouvements sont annulés) ou geler (il arrête de patrouiller et de suivre mais peut toujours être déplacé).',
+        desc: 'Comment Lock détient un jeton : native (le propre verrouillage de position du Roll20, afin que personne ne puisse le faire glisser), revert (les mouvements sont annulés) ou freeze (il arrête de patrouiller et de suivre mais peut toujours être déplacé).',
       },
       lockMarker: {
         label: 'Marqueur de verrouillage',
-        desc: 'Marqueur de statut affiché sur les jetons verrouillés, ou aucun. Les joueurs peuvent voir les marqueurs.',
+        desc: 'Marqueur de statut affiché sur les jetons verrouillés, ou none (aucun). Les joueurs peuvent voir les marqueurs.',
       },
       followMode: {
         label: 'Mode Suivre',
-        desc: 'sentier : les adeptes marchent en file indienne sur les traces du leader. formation : les suiveurs gardent leur place autour du leader (faites glisser un suiveur pour changer de place).',
+        desc: 'trail: les adeptes marchent en file indienne sur les traces du leader. formation: les suiveurs gardent leur place autour du leader (faites glisser un suiveur pour changer de place).',
       },
       manualMove: {
         label: 'Faire glisser une patrouille',
-        desc: "Lorsque vous faites glisser un jeton de patrouille : continuez (l'itinéraire continue là où vous l'avez déposé) ou arrêtez (la patrouille se termine).",
+        desc: "Lorsque vous faites glisser un jeton de patrouille : continue (l'itinéraire continue là où vous l'avez déposé) ou stop (la patrouille se termine).",
       },
       stopMarkers: {
         label: "Marqueurs d'arrêt",
-        desc: "Marqueurs d'état qui retirent un jeton de son itinéraire et l'empêchent de suivre, séparés par des points-virgules (par exemple mort ; rouge) ou aucun. Les partisans d'un leader avec l'un de ces marqueurs s'arrêtent également.",
+        desc: "Marqueurs d'état qui retirent un jeton de son itinéraire et l'empêchent de suivre, séparés par des points-virgules (par exemple dead;red) ou none (aucun). Les partisans d'un leader avec l'un de ces marqueurs s'arrêtent également.",
       },
       markerAction: {
         label: "Arrêter l'action du marqueur",
-        desc: "Ce que fait un jeton de patrouille lorsqu'il reçoit un marqueur d'arrêt : s'arrêter (il reste là où il se trouve) ou se réinitialiser (il revient à son point de départ).",
+        desc: "Ce que fait un jeton de patrouille lorsqu'il reçoit un marqueur d'arrêt : stop (il reste là où il se trouve) ou reset (il revient à son point de départ).",
       },
       wallMode: {
         label: 'Murs',
-        desc: "Ce que font les patrouilles et les suiveurs face à des murs à éclairage dynamique et à des portes et fenêtres fermées : ignorer (traverser), attendre (attendre que la voie soit libre, par exemple jusqu'à ce qu'une porte s'ouvre) ou tourner (les patrouilles font demi-tour). Chaque itinéraire peut choisir le sien, afin que les fantômes puissent toujours traverser les murs.",
+        desc: "Ce que font les patrouilles et les suiveurs face à des murs à éclairage dynamique et à des portes et fenêtres fermées : ignore (traverser), hold (attendre que la voie soit libre, par exemple jusqu'à ce qu'une porte s'ouvre) ou turn (les patrouilles font demi-tour). Chaque itinéraire peut choisir le sien, afin que les fantômes puissent toujours traverser les murs.",
       },
       wallCheck: {
         label: 'Vérification du mur',
-        desc: "centre : seul le milieu d'un jeton doit rester à l'écart des murs. width : le jeton entier le fait, donc un gros jeton ne peut pas se faufiler à travers un espace étroit.",
+        desc: "centre: seul le milieu d'un jeton doit rester à l'écart des murs. width: le jeton entier le fait, donc un gros jeton ne peut pas se faufiler à travers un espace étroit.",
       },
       oneWayWalls: {
         label: 'Murs à sens unique',
-        desc: 'Que les murs à sens unique arrêtent les jetons (bloquer) ou non (passer).',
+        desc: 'Que les murs à sens unique arrêtent les jetons (block) ou non (pass).',
       },
       transparentWalls: {
         label: 'Murs transparents',
-        desc: "Qu'il s'agisse de murs transparents, qui laissent passer la lumière, arrêtent les jetons (bloquer) ou non (passer).",
+        desc: "Qu'il s'agisse de murs transparents, qui laissent passer la lumière, arrêtent les jetons (block) ou non (pass).",
       },
       buttonStep: {
         label: 'Cellules par clic',
@@ -5237,7 +5237,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Afficher le menu.',
       start: 'Mettez les jetons sélectionnés sur un itinéraire.',
-      stop: 'Arrêtez les jetons sélectionnés (patrouilles et suivis), tous les jetons sur un itinéraire, ou tous.',
+      stop: 'Arrêtez les jetons sélectionnés (patrouilles et suivis), tous les jetons sur un itinéraire, ou all (tous).',
       reset: 'Remettez les jetons là où ils ont commencé et arrêtez-les.',
       pause: 'Mettez en pause ou reprenez chaque patrouille.',
       lock: 'Maintenez les jetons sélectionnés en place ou relâchez-les.',
@@ -5252,13 +5252,12 @@ const TokenControllerMod = (() => {
         "Créez un itinéraire sur lequel les jetons errent à l'intérieur du dessin fermé sélectionné, rebondissant sur ses bords.",
       record:
         'Enregistrez un itinéraire en déplaçant le jeton sélectionné avec les boutons ou en le faisant glisser.',
-      route:
-        "Modifiez une option d'itinéraire : mode, intervalle, maximum, aléatoire, murs ou début.",
+      route: "Modifiez une option d'itinéraire : mode, interval, max, random, walls, start.",
       show: "Afficher les détails et les boutons d'un itinéraire.",
       rename: 'Renommer un itinéraire.',
       copy: 'Copiez un itinéraire sous un nouveau nom.',
       remove: 'Supprimer un itinéraire (demande en premier).',
-      ids: "Agissez sur les jetons avec ces identifiants au lieu de ceux sélectionnés, afin que d'autres mods tels que les ScriptCards puissent contrôler les jetons. Remove --ids retire les jetons de leurs itinéraires ; il ne supprime jamais un itinéraire.",
+      ids: "Agissez sur les jetons avec ces identifiants au lieu de ceux sélectionnés, afin que d'autres mods tels que les ScriptCards puissent contrôler les jetons. remove --ids retire les jetons de leurs itinéraires ; il ne supprime jamais un itinéraire.",
       list: 'Répertoriez les itinéraires ou les jetons contrôlés.',
       examples: "Ajoutez les exemples d'itinéraires.",
       export: 'Afficher les itinéraires sous forme de texte à copier dans un autre jeu.',
@@ -5314,14 +5313,14 @@ const TokenControllerMod = (() => {
         heading: "Options d'itinéraire",
         colOption: 'Option',
         colMeaning: 'Signification',
-        mode: 'boucle, pingpong (aller et retour) ou une fois.',
+        mode: 'loop (boucle), pingpong (aller et retour) ou once (une fois).',
         interval: "Millisecondes par étape pour cet itinéraire, ou 0 pour l'intervalle global.",
         max: 'Le plus grand nombre de jetons pouvant être sur la route en même temps, ou 0 pour aucune limite.',
-        random: 'activé : chaque jeton commence à un point aléatoire le long du parcours.',
+        random: 'on: chaque jeton commence à un point aléatoire le long du parcours.',
         walls:
-          'ignorer (traverser les murs), maintenir (attendre devant les murs et les portes fermées), tourner (faire demi-tour) ou par défaut (utiliser le paramètre Murs).',
+          'ignore (traverser les murs), hold (attendre devant les murs et les portes fermées), turn (faire demi-tour) ou default (utiliser le paramètre Murs).',
         start:
-          "set : les jetons sautent à la position du jeton sélectionné lorsqu'ils démarrent. clair : ils commencent là où ils en sont.",
+          "set: les jetons sautent à la position du jeton sélectionné lorsqu'ils démarrent. clear: ils commencent là où ils en sont.",
       },
       tokens: {
         heading: 'Contrôler les jetons',
@@ -5333,8 +5332,8 @@ const TokenControllerMod = (() => {
           'Les abonnés peuvent suivre d’autres abonnés en créant une chaîne ou une colonne.',
           "En file indienne, chaque suiveur reste assez loin derrière pour ne pas toucher le jeton de devant, d'après le plus grand côté de chacun, si bien que les chariots et voitures plus grands qu'une case ne se chevauchent pas.",
           "Faire glisser un jeton de patrouille permet à la patrouille de continuer là où vous l'avez déposé, à moins que le déplacement d'une patrouille ne soit réglé pour s'arrêter.",
-          "Murs : lorsque l'option Murs est activée, les patrouilles et les suiveurs ne traversent pas les murs à éclairage dynamique ou les portes et fenêtres fermées ; portes et fenêtres ouvertes les laissent passer. Donnez à un itinéraire ses propres options de murs (par exemple ignorer un fantôme).",
-          "Marqueurs d'arrêt : un jeton qui obtient l'un de ces marqueurs de statut (par exemple mort) quitte son itinéraire et arrête de le suivre, ainsi que les partisans d'un leader qui obtiennent un arrêt également. Définissez-les avec !tokencontroller set stopMarkers dead;red. Cela fonctionne également lorsqu'un autre Mod ajoute le marqueur.",
+          "Murs : lorsque l'option Murs est activée, les patrouilles et les suiveurs ne traversent pas les murs à éclairage dynamique ou les portes et fenêtres fermées ; portes et fenêtres ouvertes les laissent passer. Donnez à un itinéraire sa propre option walls (par exemple ignore pour un fantôme).",
+          "Marqueurs d'arrêt : un jeton qui obtient l'un de ces marqueurs de statut (par exemple dead) quitte son itinéraire et arrête de le suivre, ainsi que les partisans d'un leader qui obtiennent un arrêt également. Définissez-les avec !tokencontroller set stopMarkers dead;red. Cela fonctionne également lorsqu'un autre Mod ajoute le marqueur.",
         ],
       },
       grids: {
@@ -5541,7 +5540,7 @@ const TokenControllerMod = (() => {
     },
     hints: {
       noTokens: 'Wählen Sie zuerst die Token auf der Karte aus.',
-      noRouteName: 'Beispiel: !tokencontroller fügt Guard Walk U2R2D2L2 hinzu',
+      noRouteName: 'Beispiel: !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: 'Geben Sie !tokencontroller list ein, um alle Routen anzuzeigen.',
       code: {
         empty: 'Zum Beispiel: U2R2D2L2',
@@ -5552,7 +5551,7 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         'Zeichnen Sie die Route mit einem Zeichenwerkzeug, wählen Sie sie aus (ziehen Sie einen Rahmen um einen dünnen Umriss, wenn Sie darauf klicken, und versuchen Sie es erneut).',
-      usageRoute: 'Optionen: Modus, Intervall, Max, Zufall, Wände, Start.',
+      usageRoute: 'Optionen: mode, interval, max, random, walls, start.',
       routeOnOtherPage:
         'Gezeichnete Routen funktionieren nur auf der Seite, auf der sie gezeichnet wurden.',
       startOnOtherPage:
@@ -5584,7 +5583,7 @@ const TokenControllerMod = (() => {
       combatTrackerOnly:
         'Die Kampferkennung ist auf den Runden-Tracker eingestellt, sodass dieser Schalter keine Wirkung hat, bis Sie ihn ändern.',
       unitPx:
-        'Version 5 liest die Zellengröße von jeder Seite, sodass die alte Einstellung „Pixel pro Einheit“ nicht mehr verwendet wird. Wenn die Token nicht ausgerichtet sind, verwenden Sie !tokencontroller kalibrieren.',
+        'Version 5 liest die Zellengröße von jeder Seite, sodass die alte Einstellung „Pixel pro Einheit“ nicht mehr verwendet wird. Wenn die Token nicht ausgerichtet sind, verwenden Sie !tokencontroller calibrate.',
     },
     values: {
       on: 'An',
@@ -5758,59 +5757,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Bewegung',
-        desc: 'Zelle bewegt sich eine Zelle pro Schritt; Das Segment bewegt einen ganzen Schritt (z. B. U3) auf einmal, wie es in Version 4 der Fall war.',
+        desc: 'cell bewegt sich eine Zelle pro Schritt; segment bewegt einen ganzen Schritt (z. B. U3) auf einmal, wie es in Version 4 der Fall war.',
       },
       facing: {
         label: 'Spielsteine umdrehen',
-        desc: 'Drehen Sie die Spielsteine so, dass sie dorthin zeigen, wo sie hingehören: weg, oder in die Richtung, in die das Spielsteinbild zeigt (nach oben, unten, links oder rechts).',
+        desc: 'Drehen Sie die Token in die Richtung, in die sie gehen: off (nicht drehen), oder in die Richtung, in die das Spielsteinbild zeigt: up (nach oben), down (unten), left (links) oder right (rechts).',
       },
       combatDetection: {
         label: 'Kampferkennung',
-        desc: 'Wie der Kampf wahrgenommen wird: Tracker (der Turn-Tracker ist geöffnet, wenn sich jemand darin befindet), manuell (die Schaltflächen „Kampf ein/aus“) oder beides.',
+        desc: 'Wie der Kampf wahrgenommen wird: tracker (der Turn-Tracker ist geöffnet, wenn sich jemand darin befindet), manual (die Schaltflächen „Kampf ein/aus“) oder both (beides).',
       },
       combatBehaviour: {
         label: 'Kampfverhalten',
-        desc: 'Was Patrouillen im Kampf tun: Pause, Schritt (sich einmal bewegen, wenn die Runde vorbei ist) oder ignorieren (sich weiterbewegen).',
+        desc: 'Was Patrouillen im Kampf tun: pause (Pause), step (sich einmal bewegen, wenn die Runde vorbei ist) oder ignore (sich weiterbewegen).',
       },
       lockMode: {
         label: 'Sperrmodus',
-        desc: 'Wie Lock ein Token hält: native (Roll20s eigene Positionssperre, sodass niemand es ziehen kann), Revert (Bewegungen werden rückgängig gemacht) oder Freeze (es hört auf zu patrouillieren und zu folgen, kann aber immer noch gezogen werden).',
+        desc: 'Wie Lock ein Token hält: native (Roll20s eigene Positionssperre, sodass niemand es ziehen kann), revert (Bewegungen werden rückgängig gemacht) oder freeze (es hört auf zu patrouillieren und zu folgen, kann aber immer noch gezogen werden).',
       },
       lockMarker: {
         label: 'Sperrmarkierung',
-        desc: 'Statusmarkierung wird auf gesperrten Token angezeigt oder keine. Spieler können Markierungen sehen.',
+        desc: 'Statusmarkierung wird auf gesperrten Token angezeigt oder none (keine). Spieler können Markierungen sehen.',
       },
       followMode: {
         label: 'Folgemodus',
-        desc: 'Spur: Anhänger gehen im Gänsemarsch in die Fußstapfen des Anführers. Formation: Anhänger behalten ihren Platz um den Anführer herum (ziehen Sie einen Anhänger, um seinen Platz zu ändern).',
+        desc: 'trail: Anhänger gehen im Gänsemarsch in die Fußstapfen des Anführers. formation: Anhänger behalten ihren Platz um den Anführer herum (ziehen Sie einen Anhänger, um seinen Platz zu ändern).',
       },
       manualMove: {
         label: 'Eine Patrouille ziehen',
-        desc: 'Wenn Sie einen Patrouillenmarker ziehen: Fahren Sie fort (die Route wird an der Stelle fortgesetzt, an der Sie sie abgelegt haben) oder stoppen Sie (die Patrouille endet).',
+        desc: 'Wenn Sie einen Patrouillenmarker ziehen: continue (die Route wird an der Stelle fortgesetzt, an der Sie sie abgelegt haben) oder stop (die Patrouille endet).',
       },
       stopMarkers: {
         label: 'Stoppmarkierungen',
-        desc: 'Statusmarkierungen, die einen Token von seiner Route abhalten und ihn daran hindern, ihm zu folgen, getrennt durch Semikolons (z. B. dead;red) oder keine. Anhänger eines Anführers mit einem dieser Marker bleiben ebenfalls stehen.',
+        desc: 'Statusmarkierungen, die einen Token von seiner Route abhalten und ihn daran hindern, ihm zu folgen, getrennt durch Semikolons (z. B. dead;red) oder none (keine). Anhänger eines Anführers mit einem dieser Marker bleiben ebenfalls stehen.',
       },
       markerAction: {
         label: 'Markierungsaktion stoppen',
-        desc: 'Was ein Patrouillenmarker tut, wenn er einen Stoppmarker erhält: anhalten (er bleibt dort, wo er ist) oder zurücksetzen (er geht dorthin zurück, wo er begonnen hat).',
+        desc: 'Was ein Patrouillenmarker tut, wenn er einen Stoppmarker erhält: stop (er bleibt dort, wo er ist) oder reset (er geht dorthin zurück, wo er begonnen hat).',
       },
       wallMode: {
         label: 'Wände',
-        desc: 'Was Patrouillen und Verfolger bei dynamischen Beleuchtungswänden und geschlossenen Türen und Fenstern tun: ignorieren (durchgehen), halten (warten, bis der Weg frei ist, zum Beispiel bis sich eine Tür öffnet) oder umdrehen (Streifen umdrehen). Jeder Weg kann seinen eigenen wählen, sodass Geister immer noch durch Wände gehen können.',
+        desc: 'Was Patrouillen und Verfolger bei dynamischen Beleuchtungswänden und geschlossenen Türen und Fenstern tun: ignore (durchgehen), hold (warten, bis der Weg frei ist, zum Beispiel bis sich eine Tür öffnet) oder turn (Streifen umdrehen). Jeder Weg kann seinen eigenen wählen, sodass Geister immer noch durch Wände gehen können.',
       },
       wallCheck: {
         label: 'Wandcheck',
-        desc: 'Mitte: Nur die Mitte eines Spielsteins darf von Wänden fern bleiben. Breite: Der gesamte Token reicht aus, daher kann sich ein großer Token nicht durch eine schmale Lücke quetschen.',
+        desc: 'centre: Nur die Mitte eines Spielsteins darf von Wänden fern bleiben. width: Der gesamte Token reicht aus, daher kann sich ein großer Token nicht durch eine schmale Lücke quetschen.',
       },
       oneWayWalls: {
         label: 'Einbahnstraßen',
-        desc: 'Ob Einwegwände Token stoppen (blockieren) oder nicht (passieren).',
+        desc: 'Ob Einwegwände Token stoppen (block) oder nicht (pass).',
       },
       transparentWalls: {
         label: 'Durchsichtige Wände',
-        desc: 'Ob transparente Wände, die Licht durchlassen, Spielsteine stoppen (blockieren) oder nicht (passieren).',
+        desc: 'Ob transparente Wände, die Licht durchlassen, Spielsteine stoppen (block) oder nicht (pass).',
       },
       buttonStep: {
         label: 'Zellen pro Klick',
@@ -5837,7 +5836,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Zeigen Sie das Menü an.',
       start: 'Platzieren Sie die ausgewählten Token auf einer Route.',
-      stop: 'Stoppen Sie die ausgewählten Token (Patrouillen und Verfolger), jeden Token auf einer Route oder alle.',
+      stop: 'Stoppen Sie die ausgewählten Token (Patrouillen und Verfolger), jeden Token auf einer Route oder all (alle).',
       reset: 'Bringen Sie die Token dorthin zurück, wo sie begonnen haben, und stoppen Sie sie.',
       pause: 'Unterbrechen Sie jede Patrouille oder setzen Sie sie fort.',
       lock: 'Halten Sie die ausgewählten Token fest oder lassen Sie sie los.',
@@ -5852,12 +5851,12 @@ const TokenControllerMod = (() => {
         'Erstellen Sie eine Route, auf der Spielsteine innerhalb der ausgewählten geschlossenen Zeichnung wandern und von deren Rändern abprallen.',
       record:
         'Zeichnen Sie eine Route auf, indem Sie das ausgewählte Token mit den Tasten verschieben oder ziehen.',
-      route: 'Ändern Sie eine Routenoption: Modus, Intervall, Maximum, Zufall, Wände oder Start.',
+      route: 'Ändern Sie eine Routenoption: mode, interval, max, random, walls, start.',
       show: 'Zeigt die Details und Schaltflächen einer Route an.',
       rename: 'Benennen Sie eine Route um.',
       copy: 'Kopieren Sie eine Route unter einem neuen Namen.',
       remove: 'Eine Route entfernen (fragt zuerst).',
-      ids: 'Handeln Sie auf die Token mit diesen IDs anstelle der ausgewählten, sodass andere Mods wie ScriptCards Token steuern können. Remove --ids entfernt die Token von ihren Routen; Es wird niemals eine Route entfernt.',
+      ids: 'Handeln Sie auf die Token mit diesen IDs anstelle der ausgewählten, sodass andere Mods wie ScriptCards Token steuern können. remove --ids entfernt die Token von ihren Routen; Es wird niemals eine Route entfernt.',
       list: 'Listen Sie die Routen oder die kontrollierten Token auf.',
       examples: 'Fügen Sie die Beispielrouten hinzu.',
       export: 'Routen als Text anzeigen, um sie in ein anderes Spiel zu kopieren.',
@@ -5913,14 +5912,14 @@ const TokenControllerMod = (() => {
         heading: 'Routenoptionen',
         colOption: 'Option',
         colMeaning: 'Bedeutung',
-        mode: 'Schleife, Pingpong (hin und her) oder einmal.',
+        mode: 'loop (Schleife), pingpong (Hin und her) oder once (Einmal).',
         interval: 'Millisekunden pro Schritt für diese Route oder 0 für das globale Intervall.',
         max: 'Die meisten Token, die gleichzeitig auf der Route sein können, oder 0 für keine Begrenzung.',
         random: 'on: Jeder Token beginnt an einem zufälligen Punkt entlang der Route.',
         walls:
-          'ignorieren (durch Wände gehen), halten (an Wänden und geschlossenen Türen warten), umdrehen (umdrehen) oder Standard (die Einstellung „Wände“ verwenden).',
+          'ignore (durch Wände gehen), hold (an Wänden und geschlossenen Türen warten), turn (umdrehen) oder default (die Einstellung „Wände“ verwenden).',
         start:
-          'Set: Token springen beim Start zur Position des ausgewählten Tokens. Klar: Sie fangen dort an, wo sie stehen.',
+          'set: Token springen beim Start zur Position des ausgewählten Tokens. clear: Sie fangen dort an, wo sie stehen.',
       },
       tokens: {
         heading: 'Kontrollierte Token',
@@ -5932,8 +5931,8 @@ const TokenControllerMod = (() => {
           'Follower können anderen Followern folgen und so eine Kette oder Spalte bilden.',
           'Im Gänsemarsch bleibt jeder Folgende so weit zurück, dass er den Token vor ihm nicht berührt, gemessen an der längeren Seite beider, sodass Wagen und Autos, die größer als ein Feld sind, sich nicht überlappen.',
           'Durch Ziehen eines Patrouillenmarkers wird die Patrouille an der Stelle fortgesetzt, an der Sie sie abgelegt haben, es sei denn, das Ziehen einer Patrouille ist auf Stopp eingestellt.',
-          'Wände: Wenn die Einstellung „Wände“ aktiviert ist, gehen Patrouillen und Begleiter nicht durch dynamische Beleuchtungswände oder geschlossene Türen und Fenster; Offene Türen und Fenster lassen sie durch. Geben Sie einer Route die Option „eigene Wände“ (z. B. „Ignorieren“ für einen Geist).',
-          'Stoppmarkierungen: Ein Spielstein, der eine dieser Statusmarkierungen erhält (z. B. tot), verlässt seine Route und hört auf, ihm zu folgen, und die Anhänger eines Anführers, der einen Stopp erhält, ebenfalls. Setzen Sie sie mit !tokencontroller set stopMarkers dead;red. Dies funktioniert auch, wenn ein anderer Mod die Markierung hinzufügt.',
+          'Wände: Wenn die Einstellung „Wände“ aktiviert ist, gehen Patrouillen und Begleiter nicht durch dynamische Beleuchtungswände oder geschlossene Türen und Fenster; Offene Türen und Fenster lassen sie durch. Geben Sie einer Route eine eigene Option walls (z. B. ignore für einen Geist).',
+          'Stoppmarkierungen: Ein Spielstein, der eine dieser Statusmarkierungen erhält (z. B. dead), verlässt seine Route und hört auf, ihm zu folgen, und die Anhänger eines Anführers, der einen Stopp erhält, ebenfalls. Setzen Sie sie mit !tokencontroller set stopMarkers dead;red. Dies funktioniert auch, wenn ein anderer Mod die Markierung hinzufügt.',
         ],
       },
       grids: {
@@ -6134,7 +6133,7 @@ const TokenControllerMod = (() => {
     },
     hints: {
       noTokens: 'Επιλέξτε πρώτα τα διακριτικά στον χάρτη.',
-      noRouteName: 'Για παράδειγμα: !tokencontroller προσθέστε το Guard Walk U2R2D2L2',
+      noRouteName: 'Για παράδειγμα: !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: 'Πληκτρολογήστε !tokencontroller list για να δείτε όλες τις διαδρομές.',
       code: {
         empty: 'Για παράδειγμα: U2R2D2L2',
@@ -6144,7 +6143,7 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         'Σχεδιάστε τη διαδρομή με ένα εργαλείο σχεδίασης, επιλέξτε την (σύρετε ένα πλαίσιο γύρω από ένα λεπτό περίγραμμα, εάν το χάσετε με κλικ) και δοκιμάστε ξανά.',
-      usageRoute: 'Επιλογές: λειτουργία, διάστημα, μέγιστο, τυχαίο, τοίχοι, έναρξη.',
+      usageRoute: 'Επιλογές: mode, interval, max, random, walls, start.',
       routeOnOtherPage:
         'Οι σχεδιασμένες διαδρομές λειτουργούν μόνο στη σελίδα στην οποία σχεδιάστηκαν.',
       startOnOtherPage:
@@ -6176,7 +6175,7 @@ const TokenControllerMod = (() => {
       combatTrackerOnly:
         'Το Combat Detection έχει ρυθμιστεί στο turn tracker, επομένως αυτός ο διακόπτης δεν έχει κανένα αποτέλεσμα μέχρι να τον αλλάξετε.',
       unitPx:
-        'Η έκδοση 5 διαβάζει το μέγεθος κελιού από κάθε σελίδα, επομένως η παλιά ρύθμιση Pixels Per Unit δεν χρησιμοποιείται πλέον. Εάν τα διακριτικά δεν ευθυγραμμίζονται, χρησιμοποιήστε τη βαθμονόμηση !tokencontroller.',
+        'Η έκδοση 5 διαβάζει το μέγεθος κελιού από κάθε σελίδα, επομένως η παλιά ρύθμιση Pixels Per Unit δεν χρησιμοποιείται πλέον. Εάν τα διακριτικά δεν ευθυγραμμίζονται, χρησιμοποιήστε !tokencontroller calibrate.',
     },
     values: {
       on: 'Επί',
@@ -6350,59 +6349,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Κίνηση',
-        desc: 'Το κελί μετακινεί ένα κελί ανά βήμα. Το τμήμα μετακινεί ένα ολόκληρο βήμα (όπως το U3) ταυτόχρονα, όπως έκανε η έκδοση 4.',
+        desc: 'cell μετακινεί ένα κελί ανά βήμα. segment μετακινεί ένα ολόκληρο βήμα (όπως το U3) ταυτόχρονα, όπως έκανε η έκδοση 4.',
       },
       facing: {
         label: 'Tokens Turn',
-        desc: 'Γυρίστε τα κουπόνια προς τα εκεί που πάνε: απενεργοποιημένα ή με τον τρόπο που βλέπει η τέχνη του κουπόνι (πάνω, κάτω, αριστερά ή δεξιά).',
+        desc: 'Γυρίστε τα κουπόνια προς τα εκεί που πάνε: off (χωρίς στροφή), ή με τον τρόπο που βλέπει η τέχνη του κουπόνι: up (πάνω), down (κάτω), left (αριστερά) ή right (δεξιά).',
       },
       combatDetection: {
         label: 'Ανίχνευση Μάχης',
-        desc: 'Πώς παρατηρείται η μάχη: ιχνηλάτης (το δρομολογητή στροφής είναι ανοιχτό με κάποιον μέσα), χειροκίνητο (τα κουμπιά On/Off Combat) ή και τα δύο.',
+        desc: 'Πώς παρατηρείται η μάχη: tracker (το δρομολογητή στροφής είναι ανοιχτό με κάποιον μέσα), manual (τα κουμπιά On/Off Combat) ή both (και τα δύο).',
       },
       combatBehaviour: {
         label: 'Συμπεριφορά μάχης',
-        desc: 'Τι κάνουν οι περίπολοι στη μάχη: παύση, βήμα (μετακίνηση μία φορά κάθε φορά που περνά η στροφή) ή αγνόηση (συνεχίστε να κινείστε).',
+        desc: 'Τι κάνουν οι περίπολοι στη μάχη: pause (παύση), step (μετακίνηση μία φορά κάθε φορά που περνά η στροφή) ή ignore (συνεχίστε να κινείστε).',
       },
       lockMode: {
         label: 'Λειτουργία κλειδώματος',
-        desc: 'Πώς το Lock κρατά ένα διακριτικό: εγγενές (το κλείδωμα θέσης του Roll20, ώστε κανείς να μην μπορεί να το σύρει), επαναφορά (οι κινήσεις αναιρέθηκαν) ή πάγωμα (σταματάει να περιπολεί και να ακολουθεί, αλλά μπορεί ακόμα να συρθεί).',
+        desc: 'Πώς το Lock κρατά ένα διακριτικό: native (το κλείδωμα θέσης του Roll20, ώστε κανείς να μην μπορεί να το σύρει), revert (οι κινήσεις αναιρέθηκαν) ή freeze (σταματάει να περιπολεί και να ακολουθεί, αλλά μπορεί ακόμα να συρθεί).',
       },
       lockMarker: {
         label: 'Μαρκαδόρος κλειδαριάς',
-        desc: 'Ο δείκτης κατάστασης εμφανίζεται σε κλειδωμένα διακριτικά ή κανένας. Οι παίκτες μπορούν να δουν δείκτες.',
+        desc: 'Ο δείκτης κατάστασης εμφανίζεται σε κλειδωμένα διακριτικά ή none (κανένας). Οι παίκτες μπορούν να δουν δείκτες.',
       },
       followMode: {
         label: 'Ακολουθήστε τη λειτουργία',
-        desc: 'μονοπάτι: οι οπαδοί περπατούν σε μονή σειρά στα βήματα του ηγέτη. σχηματισμός: οι ακόλουθοι διατηρούν τη θέση τους γύρω από τον ηγέτη (σύρετε έναν ακόλουθο για να αλλάξετε τη θέση του).',
+        desc: 'trail: οι οπαδοί περπατούν σε μονή σειρά στα βήματα του ηγέτη. formation: οι ακόλουθοι διατηρούν τη θέση τους γύρω από τον ηγέτη (σύρετε έναν ακόλουθο για να αλλάξετε τη θέση του).',
       },
       manualMove: {
         label: 'Σέρνοντας περιπολικό',
-        desc: 'Όταν σύρετε ένα διακριτικό περιπολίας: συνεχίστε (η διαδρομή συνεχίζεται από εκεί που την ρίξατε) ή σταματήστε (η περιπολία τελειώνει).',
+        desc: 'Όταν σύρετε ένα διακριτικό περιπολίας: continue (η διαδρομή συνεχίζεται από εκεί που την ρίξατε) ή stop (η περιπολία τελειώνει).',
       },
       stopMarkers: {
         label: 'Σημάδια στάσης',
-        desc: 'Δείκτες κατάστασης που απομακρύνουν ένα διακριτικό από τη διαδρομή του και το σταματούν να ακολουθεί, χωρίζονται με ερωτηματικά (για παράδειγμα νεκρό, κόκκινο) ή κανένα. Οι ακόλουθοι ενός ηγέτη με έναν από αυτούς τους δείκτες σταματούν επίσης.',
+        desc: 'Δείκτες κατάστασης που απομακρύνουν ένα διακριτικό από τη διαδρομή του και το σταματούν να ακολουθεί, χωρίζονται με ερωτηματικά (για παράδειγμα dead;red) ή none (κανένα). Οι ακόλουθοι ενός ηγέτη με έναν από αυτούς τους δείκτες σταματούν επίσης.',
       },
       markerAction: {
         label: 'Ενέργεια δείκτη διακοπής',
-        desc: 'Τι κάνει ένα διακριτικό περιπολίας όταν λαμβάνει δείκτη διακοπής: σταματήσει (μένει εκεί που είναι) ή επαναφέρει (επιστρέφει στο σημείο που ξεκίνησε).',
+        desc: 'Τι κάνει ένα διακριτικό περιπολίας όταν λαμβάνει δείκτη διακοπής: stop (μένει εκεί που είναι) ή reset (επιστρέφει στο σημείο που ξεκίνησε).',
       },
       wallMode: {
         label: 'Τοίχοι',
-        desc: 'Τι κάνουν οι περίπολοι και οι ακόλουθοι σε τοίχους δυναμικού φωτισμού και κλειστές πόρτες και παράθυρα: αγνοήστε (περπατήστε), κρατήστε (περιμένετε μέχρι να ανοίξει ο δρόμος, για παράδειγμα μέχρι να ανοίξει μια πόρτα) ή στρίψτε (οι περίπολοι γυρίζουν πίσω). Κάθε διαδρομή μπορεί να επιλέξει τη δική της, έτσι τα φαντάσματα μπορούν ακόμα να περπατήσουν μέσα από τοίχους.',
+        desc: 'Τι κάνουν οι περίπολοι και οι ακόλουθοι σε τοίχους δυναμικού φωτισμού και κλειστές πόρτες και παράθυρα: ignore (περπατήστε), hold (περιμένετε μέχρι να ανοίξει ο δρόμος, για παράδειγμα μέχρι να ανοίξει μια πόρτα) ή turn (οι περίπολοι γυρίζουν πίσω). Κάθε διαδρομή μπορεί να επιλέξει τη δική της, έτσι τα φαντάσματα μπορούν ακόμα να περπατήσουν μέσα από τοίχους.',
       },
       wallCheck: {
         label: 'Έλεγχος τοίχου',
-        desc: 'κέντρο: μόνο η μέση ενός κουπόνι πρέπει να μείνει μακριά από τοίχους. πλάτος: ολόκληρο το διακριτικό κάνει, επομένως ένα μεγάλο κουπόνι δεν μπορεί να πιέσει μέσα από ένα στενό κενό.',
+        desc: 'centre: μόνο η μέση ενός κουπόνι πρέπει να μείνει μακριά από τοίχους. width: ολόκληρο το διακριτικό κάνει, επομένως ένα μεγάλο κουπόνι δεν μπορεί να πιέσει μέσα από ένα στενό κενό.',
       },
       oneWayWalls: {
         label: 'Μονόδρομοι τοίχοι',
-        desc: 'Είτε οι τοίχοι μονής κατεύθυνσης σταματούν μάρκες (μπλοκ) είτε όχι (πάσο).',
+        desc: 'Είτε οι τοίχοι μονής κατεύθυνσης σταματούν μάρκες (block) είτε όχι (pass).',
       },
       transparentWalls: {
         label: 'Διαφανείς τοίχοι',
-        desc: 'Είτε οι διαφανείς τοίχοι, που αφήνουν το φως να περάσει, σταματούν τα κουπόνια (μπλοκ) είτε όχι (περνούν).',
+        desc: 'Είτε οι διαφανείς τοίχοι, που αφήνουν το φως να περάσει, σταματούν τα κουπόνια (block) είτε όχι (pass).',
       },
       buttonStep: {
         label: 'Κυψέλες ανά κλικ',
@@ -6429,7 +6428,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Εμφάνιση του μενού.',
       start: 'Τοποθετήστε τα επιλεγμένα διακριτικά σε μια διαδρομή.',
-      stop: 'Σταματήστε τα επιλεγμένα διακριτικά (περιπολίες και παρακολούθηση), κάθε διακριτικό σε μια διαδρομή ή όλα.',
+      stop: 'Σταματήστε τα επιλεγμένα διακριτικά (περιπολίες και παρακολούθηση), κάθε διακριτικό σε μια διαδρομή ή all (όλα).',
       reset: 'Επιστρέψτε τα διακριτικά από όπου ξεκίνησαν και σταματήστε τα.',
       pause: 'Παύση ή συνέχιση κάθε περιπολίας.',
       lock: 'Κρατήστε τα επιλεγμένα διακριτικά στη θέση τους ή αφήστε τα.',
@@ -6444,13 +6443,12 @@ const TokenControllerMod = (() => {
         'Δημιουργήστε μια διαδρομή στην οποία τα διακριτικά περιπλανώνται μέσα στο επιλεγμένο κλειστό σχέδιο, αναπηδώντας από τις άκρες του.',
       record:
         'Καταγράψτε μια διαδρομή μετακινώντας το επιλεγμένο διακριτικό με κουμπιά ή σύροντάς το.',
-      route:
-        'Αλλάξτε μια επιλογή διαδρομής: λειτουργία, διάστημα, μέγιστο, τυχαίο, τοίχοι ή εκκίνηση.',
+      route: 'Αλλάξτε μια επιλογή διαδρομής: mode, interval, max, random, walls, start.',
       show: 'Εμφάνιση των λεπτομερειών και των κουμπιών μιας διαδρομής.',
       rename: 'Μετονομάστε μια διαδρομή.',
       copy: 'Αντιγράψτε μια διαδρομή με νέο όνομα.',
       remove: 'Κατάργηση διαδρομής (ρωτά πρώτα).',
-      ids: 'Ενεργήστε στα διακριτικά με αυτά τα αναγνωριστικά αντί για τα επιλεγμένα, ώστε άλλα Mods όπως οι ScriptCards να μπορούν να ελέγχουν τα διακριτικά. αφαίρεση --ids αφαιρεί τα διακριτικά από τις διαδρομές τους. δεν αφαιρεί ποτέ μια διαδρομή.',
+      ids: 'Ενεργήστε στα διακριτικά με αυτά τα αναγνωριστικά αντί για τα επιλεγμένα, ώστε άλλα Mods όπως οι ScriptCards να μπορούν να ελέγχουν τα διακριτικά. remove --ids αφαιρεί τα διακριτικά από τις διαδρομές τους. δεν αφαιρεί ποτέ μια διαδρομή.',
       list: 'Καταγράψτε τις διαδρομές ή τα διακριτικά που ελέγχονται.',
       examples: 'Προσθέστε τα παραδείγματα διαδρομών.',
       export: 'Εμφάνιση διαδρομών ως κείμενο για αντιγραφή σε άλλο παιχνίδι.',
@@ -6506,15 +6504,15 @@ const TokenControllerMod = (() => {
         heading: 'Επιλογές διαδρομής',
         colOption: 'Επιλογή',
         colMeaning: 'Εννοια',
-        mode: 'βρόχο, πινγκ πονγκ (μπρος-πίσω) ή μία φορά.',
+        mode: 'loop (βρόχος), pingpong (πηγαινοέρχομαι) ή once (μια φορά).',
         interval:
           'Χιλιοστά του δευτερολέπτου ανά βήμα για αυτήν τη διαδρομή ή 0 για το παγκόσμιο διάστημα.',
         max: 'Τα περισσότερα διακριτικά που μπορούν να βρίσκονται στη διαδρομή ταυτόχρονα ή 0 χωρίς όριο.',
         random: 'on: κάθε διακριτικό ξεκινά από ένα τυχαίο σημείο κατά μήκος της διαδρομής.',
         walls:
-          'αγνοήστε (περπατήστε μέσα από τοίχους), κρατήστε πατημένο (περιμένετε σε τοίχους και κλειστές πόρτες), γυρίστε (γυρίστε πίσω) ή προεπιλογή (χρησιμοποιήστε τη ρύθμιση Τοίχοι).',
+          'ignore (περπατήστε μέσα από τοίχους), hold (περιμένετε σε τοίχους και κλειστές πόρτες), turn (γυρίστε πίσω) ή default (χρησιμοποιήστε τη ρύθμιση Τοίχοι).',
         start:
-          'set: τα διακριτικά μεταπηδούν στη θέση του επιλεγμένου διακριτικού όταν ξεκινούν. ξεκάθαρα: ξεκινούν από εκεί που στέκονται.',
+          'set: τα διακριτικά μεταπηδούν στη θέση του επιλεγμένου διακριτικού όταν ξεκινούν. clear: ξεκινούν από εκεί που στέκονται.',
       },
       tokens: {
         heading: 'Έλεγχος διακριτικών',
@@ -6526,8 +6524,8 @@ const TokenControllerMod = (() => {
           'Οι ακόλουθοι μπορούν να ακολουθήσουν άλλους ακόλουθους, φτιάχνοντας μια αλυσίδα ή μια στήλη.',
           'Σε μονή σειρά, κάθε ακόλουθος μένει αρκετά πίσω ώστε να μην αγγίζει το token μπροστά του, με βάση τη μεγαλύτερη πλευρά του καθενός, έτσι ώστε άμαξες και αυτοκίνητα μεγαλύτερα από ένα τετράγωνο να μην επικαλύπτονται.',
           'Σύροντας ένα διακριτικό περιπολίας μεταφέρεται η περίπολος από το σημείο που το ρίχνετε, εκτός εάν το Σύρετε ένα Patrol έχει ρυθμιστεί να σταματήσει.',
-          'Τείχη: με τα Τείχη αναμμένα, οι περίπολοι και οι ακόλουθοι δεν περνούν μέσα από τοίχους δυναμικού φωτισμού ή κλειστές πόρτες και παράθυρα. ανοιχτές πόρτες και παράθυρα αφήστε τους να περάσουν. Δώστε σε μια διαδρομή τη δική της επιλογή τοίχους (για παράδειγμα αγνοήστε για ένα φάντασμα).',
-          'Σημάδια διακοπής: ένα διακριτικό που λαμβάνει έναν από αυτούς τους δείκτες κατάστασης (για παράδειγμα νεκρός) φεύγει από τη διαδρομή του και σταματά να ακολουθεί, και οι ακόλουθοι ενός ηγέτη που λαμβάνει επίσης μία στάση. Ρυθμίστε τα με το !tokencontroller set stopMarkers dead;red. Αυτό λειτουργεί επίσης όταν ένα άλλο Mod προσθέτει τον δείκτη.',
+          'Τείχη: με τα Τείχη αναμμένα, οι περίπολοι και οι ακόλουθοι δεν περνούν μέσα από τοίχους δυναμικού φωτισμού ή κλειστές πόρτες και παράθυρα. ανοιχτές πόρτες και παράθυρα αφήστε τους να περάσουν. Δώστε σε μια διαδρομή τη δική της επιλογή walls (για παράδειγμα ignore για ένα φάντασμα).',
+          'Σημάδια διακοπής: ένα διακριτικό που λαμβάνει έναν από αυτούς τους δείκτες κατάστασης (για παράδειγμα dead) φεύγει από τη διαδρομή του και σταματά να ακολουθεί, και οι ακόλουθοι ενός ηγέτη που λαμβάνει επίσης μία στάση. Ρυθμίστε τα με το !tokencontroller set stopMarkers dead;red. Αυτό λειτουργεί επίσης όταν ένα άλλο Mod προσθέτει τον δείκτη.',
         ],
       },
       grids: {
@@ -6558,7 +6556,7 @@ const TokenControllerMod = (() => {
       settings: {
         heading: 'Ρυθμίσεις',
         intro:
-          'Αλλάξτε τις ρυθμίσεις από το μενού, με το !tokencontroller που έχει οριστεί <setting> <value> ή στη σελίδα ρυθμίσεων Mod στην οθόνη Scripts API.',
+          'Αλλάξτε τις ρυθμίσεις από το μενού, με !tokencontroller set <setting> <value> ή στη σελίδα ρυθμίσεων Mod στην οθόνη Scripts API.',
         colKey: 'Κλειδί',
         colName: 'Σύνθεση',
         colDesc: 'Περιγραφή',
@@ -6728,7 +6726,7 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         'צייר את המסלול עם כלי ציור, בחר אותו (גרור תיבה סביב קו מתאר דק אם לחיצה מחמיצה אותו), ואז נסה שוב.',
-      usageRoute: 'אפשרויות: מצב, מרווח, מקסימום, אקראי, קירות, התחלה.',
+      usageRoute: 'אפשרויות: mode, interval, max, random, walls, start.',
       routeOnOtherPage: 'מסלולים מצוירים פועלים רק בדף שבו הם צוירו.',
       startOnOtherPage: 'נקה את ההתחלה הקבועה, או העבר תחילה את האסימון לדף זה.',
       noLeader: 'בחר את המנהיג ולחץ על Leader, או תן את שמו: !tokencontroller follow Name',
@@ -6924,59 +6922,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'תְנוּעָה',
-        desc: 'תא מזיז תא אחד בכל צעד; קטע מזיז צעד שלם (כגון U3) בבת אחת, כפי שעשתה גרסה 4.',
+        desc: 'cell מזיז תא אחד בכל צעד; segment מזיז צעד שלם (כגון U3) בבת אחת, כפי שעשתה גרסה 4.',
       },
       facing: {
         label: 'סיבוב אסימונים',
-        desc: 'סובב אסימונים לפנים לאן שהם הולכים: כבוי, או איך שאומנות האסימון פונה (למעלה, למטה, שמאלה או ימינה).',
+        desc: 'סובב אסימונים לכיוון שאליו הם הולכים: off (ללא סיבוב), או איך שאומנות האסימון פונה: up (למעלה), down (למטה), left (שמאלה) או right (ימינה).',
       },
       combatDetection: {
         label: 'זיהוי קרב',
-        desc: 'איך מבחינים בלחימה: גשש (גשש הפניות פתוח עם מישהו בתוכו), ידני (כפתורי ההפעלה/כיבוי של Combat) או שניהם.',
+        desc: 'איך מבחינים בלחימה: tracker (גשש הפניות פתוח עם מישהו בתוכו), manual (כפתורי ההפעלה/כיבוי של Combat) או both (שניהם).',
       },
       combatBehaviour: {
         label: 'התנהגות לחימה',
-        desc: 'מה עושים סיורים בלחימה: עוצרים, צעדים (זוזים פעם אחת בכל פעם שהתור עובר) או התעלמות (המשיכו לנוע).',
+        desc: 'מה עושים סיורים בלחימה: pause (עוצרים), step (זוזים פעם אחת בכל פעם שהתור עובר) או ignore (המשיכו לנוע).',
       },
       lockMode: {
         label: 'מצב נעילה',
-        desc: 'איך נעילה מחזיקה אסימון: מקורי (נעילת המיקום של Roll20 משלו, כך שאף אחד לא יכול לגרור אותו), לחזור (המהלכים בוטלו) או להקפיא (הוא מפסיק לסייר ולעקוב אבל עדיין ניתן לגרור אותו).',
+        desc: 'איך נעילה מחזיקה אסימון: native (נעילת המיקום של Roll20 משלו, כך שאף אחד לא יכול לגרור אותו), revert (המהלכים בוטלו) או freeze (הוא מפסיק לסייר ולעקוב אבל עדיין ניתן לגרור אותו).',
       },
       lockMarker: {
         label: 'סמן מנעול',
-        desc: 'סמן סטטוס מוצג על אסימונים נעולים, או אף אחד. שחקנים יכולים לראות סמנים.',
+        desc: 'סמן סטטוס מוצג על אסימונים נעולים, או none (אף אחד). שחקנים יכולים לראות סמנים.',
       },
       followMode: {
         label: 'מצב מעקב',
-        desc: 'שביל: עוקבים צועדים בטור עורפי בעקבות המנהיג. היווצרות: עוקבים שומרים על מקומם סביב המנהיג (גררו עוקב כדי לשנות את מקומו).',
+        desc: 'trail: עוקבים צועדים בטור עורפי בעקבות המנהיג. formation: עוקבים שומרים על מקומם סביב המנהיג (גררו עוקב כדי לשנות את מקומו).',
       },
       manualMove: {
         label: 'גרירת סיירת',
-        desc: 'כאשר אתה גורר אסימון סיור: המשך (המסלול ממשיך מהמקום שבו הפלת אותו) או עצור (הסיור מסתיים).',
+        desc: 'כאשר אתה גורר אסימון סיור: continue (המסלול ממשיך מהמקום שבו הפלת אותו) או stop (הסיור מסתיים).',
       },
       stopMarkers: {
         label: 'סמני סטופ',
-        desc: 'סמני סטטוס שמוציאים אסימון מהמסלול שלו ומפסיקים לעקוב אחריו, מופרדים על ידי נקודות פסיק (למשל מת; אדום), או אף אחד. עוקבים של מנהיג עם אחד מהסמנים האלה נעצרים גם הם.',
+        desc: 'סמני סטטוס שמוציאים אסימון מהמסלול שלו ומפסיקים לעקוב אחריו, מופרדים על ידי נקודות פסיק (למשל dead;red), או none (אף אחד). עוקבים של מנהיג עם אחד מהסמנים האלה נעצרים גם הם.',
       },
       markerAction: {
         label: 'פעולת סמן עצירה',
-        desc: 'מה שעושה אסימון סיור כשהוא מקבל סמן סטופ: עצור (הוא נשאר איפה שהוא) או איפוס (הוא חוזר למקום שבו הוא התחיל).',
+        desc: 'מה שעושה אסימון סיור כשהוא מקבל סמן סטופ: stop (הוא נשאר איפה שהוא) או reset (הוא חוזר למקום שבו הוא התחיל).',
       },
       wallMode: {
         label: 'קירות',
-        desc: 'מה עושים סיורים וחסידים בקירות תאורה דינמיים ובדלתות וחלונות סגורים: מתעלמים (לעבור), מחזיקים (ממתינים עד שהדרך תהיה פנויה, למשל עד שדלת נפתחת) או פונים (הפטרולים מסתובבים לאחור). כל מסלול יכול לבחור משלו, כך שרוחות רפאים עדיין יכולות לעבור דרך קירות.',
+        desc: 'מה עושים סיורים וחסידים בקירות תאורה דינמיים ובדלתות וחלונות סגורים: ignore (לעבור), hold (ממתינים עד שהדרך תהיה פנויה, למשל עד שדלת נפתחת) או turn (הפטרולים מסתובבים לאחור). כל מסלול יכול לבחור משלו, כך שרוחות רפאים עדיין יכולות לעבור דרך קירות.',
       },
       wallCheck: {
         label: 'בדיקת קיר',
-        desc: 'מרכז: רק האמצע של האסימון צריך להישאר רחוק מקירות. רוחב: כל האסימון עושה זאת, אז אסימון גדול לא יכול להידחק דרך מרווח צר.',
+        desc: 'centre: רק האמצע של האסימון צריך להישאר רחוק מקירות. width: כל האסימון עושה זאת, אז אסימון גדול לא יכול להידחק דרך מרווח צר.',
       },
       oneWayWalls: {
         label: 'קירות חד כיוונים',
-        desc: 'בין אם קירות חד כיוונים עוצרים אסימונים (חסימה) או לא (עוברים).',
+        desc: 'בין אם קירות חד כיוונים עוצרים אסימונים (block) או לא (pass).',
       },
       transparentWalls: {
         label: 'קירות שקופים',
-        desc: 'בין אם קירות שקופים, שמכניסים אור, עוצרים אסימונים (חסימה) או לא (עוברים).',
+        desc: 'בין אם קירות שקופים, שמכניסים אור, עוצרים אסימונים (block) או לא (pass).',
       },
       buttonStep: {
         label: 'תאים לכל קליק',
@@ -7003,7 +7001,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'הצג את התפריט.',
       start: 'שים את האסימונים שנבחרו במסלול.',
-      stop: 'עצור את האסימונים שנבחרו (סיורים ומעקבים), כל אסימון במסלול, או כולם.',
+      stop: 'עצור את האסימונים שנבחרו (סיורים ומעקבים), כל אסימון במסלול, או all (כולם).',
       reset: 'החזר אסימונים למקום שבו הם התחילו ועצור אותם.',
       pause: 'השהה או המשך כל סיור.',
       lock: 'החזק את האסימונים שנבחרו במקומם, או שחרר אותם.',
@@ -7015,7 +7013,7 @@ const TokenControllerMod = (() => {
       draw: 'צור מסלול העוקב אחר הציור שנבחר בדף זה.',
       bounce: 'צור מסלול שבו אסימונים מסתובבים בתוך הציור הסגור שנבחר, ומקפצים מהקצוות שלו.',
       record: 'הקלט מסלול על ידי הזזת האסימון שנבחר באמצעות לחצנים או על ידי גרירתו.',
-      route: 'שנה אפשרות מסלול: מצב, מרווח, מקסימום, אקראי, קירות או התחלה.',
+      route: 'שנה אפשרות מסלול: mode, interval, max, random, walls, start.',
       show: 'הצג את הפרטים והלחצנים של מסלול.',
       rename: 'שנה שם מסלול.',
       copy: 'העתק מסלול תחת שם חדש.',
@@ -7074,14 +7072,14 @@ const TokenControllerMod = (() => {
         heading: 'אפשרויות מסלול',
         colOption: 'אוֹפְּצִיָה',
         colMeaning: 'מַשְׁמָעוּת',
-        mode: 'לולאה, פינג פונג (הלוך ושוב) או פעם אחת.',
+        mode: 'loop (לוּלָאָה), pingpong (הלוך ושוב) או once (פַּעַם).',
         interval: 'אלפיות שניות לכל שלב עבור מסלול זה, או 0 עבור המרווח הגלובלי.',
         max: 'הכי הרבה אסימונים שיכולים להיות במסלול בבת אחת, או 0 ללא הגבלה.',
-        random: 'מופעל: כל אסימון מתחיל בנקודה אקראית לאורך המסלול.',
+        random: 'on: כל אסימון מתחיל בנקודה אקראית לאורך המסלול.',
         walls:
-          'להתעלם (לעבור דרך קירות), להחזיק (להמתין ליד קירות ודלתות סגורות), להסתובב (להסתובב אחורה) או ברירת מחדל (השתמש בהגדרת הקירות).',
+          'ignore (לעבור דרך קירות), hold (להמתין ליד קירות ודלתות סגורות), turn (להסתובב אחורה) או default (השתמש בהגדרת הקירות).',
         start:
-          'קבע: אסימונים קופצים למיקום האסימון שנבחר כשהם מתחילים. ברור: הם מתחילים היכן שהם עומדים.',
+          'set: אסימונים קופצים למיקום האסימון שנבחר כשהם מתחילים. clear: הם מתחילים היכן שהם עומדים.',
       },
       tokens: {
         heading: 'שליטה באסימונים',
@@ -7093,8 +7091,8 @@ const TokenControllerMod = (() => {
           'עוקבים יכולים לעקוב אחר עוקבים אחרים, ליצור שרשרת או עמודה.',
           'בטור עורפי, כל עוקב נשאר רחוק מספיק מאחור כדי לא לגעת באסימון שלפניו, לפי הצלע הארוכה של כל אחד, כך שעגלות ומכוניות גדולות ממשבצת אחת אינן חופפות.',
           'גרירת אסימון סיור מובילה את הסיור מהמקום שבו אתה מפיל אותו, אלא אם כן גרירת סיור מוגדרת לעצור.',
-          'קירות: עם הגדרת חומות, סיורים וחסידים אינם עוברים דרך קירות תאורה דינמיים או דלתות וחלונות סגורים; דלתות וחלונות פתוחים מכניסים אותם. תן למסלול אפשרות קירות משלו (לדוגמה התעלם עבור רוח רפאים).',
-          'סמני עצור: אסימון שמקבל אחד מסמני הסטטוס הללו (לדוגמה מת) עוזב את המסלול שלו ומפסיק לעקוב, וגם העוקבים של מנהיג שמקבל עצירה אחת. הגדר אותם עם !tokencontroller set stopMarkers dead;red. זה עובד גם כאשר Mod אחר מוסיף את הסמן.',
+          'קירות: עם הגדרת חומות, סיורים וחסידים אינם עוברים דרך קירות תאורה דינמיים או דלתות וחלונות סגורים; דלתות וחלונות פתוחים מכניסים אותם. תן למסלול אפשרות walls משלו (לדוגמה ignore עבור רוח רפאים).',
+          'סמני עצור: אסימון שמקבל אחד מסמני הסטטוס הללו (לדוגמה dead) עוזב את המסלול שלו ומפסיק לעקוב, וגם העוקבים של מנהיג שמקבל עצירה אחת. הגדר אותם עם !tokencontroller set stopMarkers dead;red. זה עובד גם כאשר Mod אחר מוסיף את הסמן.',
         ],
       },
       grids: {
@@ -7303,7 +7301,7 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         'Rajzolja meg az útvonalat egy rajzeszközzel, jelölje ki (ha a kattintás elmulasztja, húzzon egy négyzetet egy vékony körvonal köré), majd próbálkozzon újra.',
-      usageRoute: 'Opciók: mód, intervallum, max, véletlenszerű, falak, indítás.',
+      usageRoute: 'Opciók: mode, interval, max, random, walls, start.',
       routeOnOtherPage:
         'A megrajzolt útvonalak csak azon az oldalon működnek, amelyre megrajzolták őket.',
       startOnOtherPage:
@@ -7312,7 +7310,7 @@ const TokenControllerMod = (() => {
         'Válassza ki a vezetőt, és kattintson a Vezér gombra, vagy adja meg a nevét: !tokencontroller follow Name',
       leaderNotFound:
         'A token nevét pontosan úgy használja, ahogyan a térképen látható, vagy annak azonosítóját.',
-      badJson: 'Illessze be pontosan a !tokencontroller export (vagy v4 exportútvonalak) szövegét.',
+      badJson: 'Illessze be pontosan a !tokencontroller export (vagy v4 exportpaths) szövegét.',
       unknownSetting:
         'Az összes beállítás megtekintéséhez írja be a !tokencontroller set parancsot.',
       calibrateNeedsTokens:
@@ -7510,59 +7508,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Mozgás',
-        desc: 'cella lépésenként egy cellát mozgat; szegmens egy egész lépést (például az U3-at) egyszerre mozgat, ahogy a 4-es verzió tette.',
+        desc: 'cell lépésenként egy cellát mozgat; segment egy egész lépést (például az U3-at) egyszerre mozgat, ahogy a 4-es verzió tette.',
       },
       facing: {
         label: 'Tokenek forgatása',
-        desc: 'Fordítsd a tokeneket arrafelé, amerre mennek: kikapcsolva, vagy a token művészet irányába (fel, le, balra vagy jobbra).',
+        desc: 'Fordítsd a tokeneket arrafelé, amerre mennek: off (nem fordul), vagy a token művészet irányába: up (fel), down (le), left (balra) vagy right (jobbra).',
       },
       combatDetection: {
         label: 'Harci észlelés',
-        desc: 'Hogyan veszik észre a harcot: nyomkövető (a fordulókövető nyitva van, és valaki benne van), manuális (a Combat On/Off gombok) vagy mindkettő.',
+        desc: 'Hogyan veszik észre a harcot: tracker (a fordulókövető nyitva van, és valaki benne van), manual (a Combat On/Off gombok) vagy both (mindkettő).',
       },
       combatBehaviour: {
         label: 'Harci viselkedés',
-        desc: 'Mit csinálnak az őrjáratok a harcban: szünet, lépés (egyszer mozogni minden alkalommal, amikor a kör elhalad) vagy figyelmen kívül hagyás (mozgás tovább).',
+        desc: 'Mit csinálnak az őrjáratok a harcban: pause (szünet), step (egyszer mozogni minden alkalommal, amikor a kör elhalad) vagy ignore (mozgás tovább).',
       },
       lockMode: {
         label: 'Lezárási mód',
-        desc: 'Hogyan tart a zár egy tokent: natív (a Roll20 saját pozíciózára, így senki sem húzhatja), visszafordul (a mozdulatokat visszavonja) vagy lefagy (leállítja a járőrözést és a követést, de továbbra is húzható).',
+        desc: 'Hogyan tart a zár egy tokent: native (a Roll20 saját pozíciózára, így senki sem húzhatja), revert (a mozdulatokat visszavonja) vagy freeze (leállítja a járőrözést és a követést, de továbbra is húzható).',
       },
       lockMarker: {
         label: 'Zárjelző',
-        desc: 'Állapotjelző megjelenik a zárolt tokeneken, vagy nincs. A játékosok láthatják a jelzőket.',
+        desc: 'Állapotjelző megjelenik a zárolt tokeneken, vagy none (nincs). A játékosok láthatják a jelzőket.',
       },
       followMode: {
         label: 'Kövesse a módot',
-        desc: 'nyomvonal: a követők libasorban haladnak a vezető nyomában. formáció: a követők megtartják a helyüket a vezető körül (egy követő húzásával megváltoztathatja a helyét).',
+        desc: 'trail: a követők libasorban haladnak a vezető nyomában. formation: a követők megtartják a helyüket a vezető körül (egy követő húzásával megváltoztathatja a helyét).',
       },
       manualMove: {
         label: 'Járőr húzása',
-        desc: 'Amikor húz egy járőrjelzőt: folytassa (az útvonal onnan folytatódik, ahol elejtette) vagy álljon meg (az őrjárat véget ér).',
+        desc: 'Amikor húz egy járőrjelzőt: continue (az útvonal onnan folytatódik, ahol elejtette) vagy stop (az őrjárat véget ér).',
       },
       stopMarkers: {
         label: 'Stop jelzők',
-        desc: 'Állapotjelzők, amelyek leállítják a tokent az útvonaláról, és megállítják a követését, pontosvesszővel elválasztva (például halott;piros), vagy nincs. Egy ilyen jelzővel rendelkező vezető követői is megállnak.',
+        desc: 'Állapotjelzők, amelyek leállítják a tokent az útvonaláról, és megállítják a követését, pontosvesszővel elválasztva (például dead;red), vagy none (nincs). Egy ilyen jelzővel rendelkező vezető követői is megállnak.',
       },
       markerAction: {
         label: 'Marker akció leállítása',
-        desc: 'Mit csinál egy járőr token, ha Stop Markert kap: megáll (ahol van) vagy reset (visszamegy oda, ahonnan indult).',
+        desc: 'Mit csinál egy járőr token, ha Stop Markert kap: stop (ahol van) vagy reset (visszamegy oda, ahonnan indult).',
       },
       wallMode: {
         label: 'Falak',
-        desc: 'Mit tesznek a járőrök és a követők a dinamikus világítású falaknál és a zárt ajtóknál és ablakoknál: figyelmen kívül hagyni (átmenni), tartani (várni, amíg szabaddá válik az út, például, amíg kinyílik egy ajtó) vagy megfordulni (az járőrök visszafordulnak). Mindegyik útvonal kiválaszthatja a sajátját, így a szellemek továbbra is áthaladhatnak a falakon.',
+        desc: 'Mit tesznek a járőrök és a követők a dinamikus világítású falaknál és a zárt ajtóknál és ablakoknál: ignore (átmenni), hold (várni, amíg szabaddá válik az út, például, amíg kinyílik egy ajtó) vagy turn (az járőrök visszafordulnak). Mindegyik útvonal kiválaszthatja a sajátját, így a szellemek továbbra is áthaladhatnak a falakon.',
       },
       wallCheck: {
         label: 'Falellenőrzés',
-        desc: 'központ: csak a token közepének kell távol maradnia a falaktól. szélesség: az egész token igen, tehát egy nagy token nem tud átnyomni egy szűk résen.',
+        desc: 'centre: csak a token közepének kell távol maradnia a falaktól. width: az egész token igen, tehát egy nagy token nem tud átnyomni egy szűk résen.',
       },
       oneWayWalls: {
         label: 'Egyirányú falak',
-        desc: 'Függetlenül attól, hogy az egyirányú falak megállítják-e a jelzőket (blokk) vagy sem (áthalad).',
+        desc: 'Függetlenül attól, hogy az egyirányú falak megállítják-e a jelzőket (block) vagy sem (pass).',
       },
       transparentWalls: {
         label: 'Átlátszó falak',
-        desc: 'Akár átlátszó falak, amelyek átengedik a fényt, megállítják a jelzőket (blokk), vagy nem (áthaladnak).',
+        desc: 'Akár átlátszó falak, amelyek átengedik a fényt, megállítják a jelzőket (block), vagy nem (pass).',
       },
       buttonStep: {
         label: 'Cellák kattintásonként',
@@ -7589,7 +7587,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Mutasd a menüt.',
       start: 'Helyezze a kiválasztott tokeneket egy útvonalra.',
-      stop: 'Állítsa le a kiválasztott tokeneket (járőrök és követés), minden jelzőt az útvonalon, vagy az összeset.',
+      stop: 'Állítsa le a kiválasztott tokeneket (járőrök és követés), minden jelzőt az útvonalon, vagy all (az összeset).',
       reset: 'Tegye vissza a tokeneket oda, ahonnan indult, és állítsa le őket.',
       pause: 'Minden járőrözés szüneteltetése vagy folytatása.',
       lock: 'Tartsa a kiválasztott tokeneket a helyükön, vagy engedje el őket.',
@@ -7603,12 +7601,12 @@ const TokenControllerMod = (() => {
         'Hozzon létre egy útvonalat, amelyen a tokenek a kiválasztott zárt rajzon belül vándorolnak, annak széleiről visszapattanva.',
       record:
         'Rögzítsen egy útvonalat a kiválasztott token gombokkal történő mozgatásával vagy húzásával.',
-      route: 'Útvonalopció módosítása: mód, intervallum, max., véletlenszerű, falak vagy kezdet.',
+      route: 'Útvonalopció módosítása: mode, interval, max, random, walls, start.',
       show: 'Az útvonal részleteinek és gombjainak megjelenítése.',
       rename: 'Útvonal átnevezése.',
       copy: 'Útvonal másolása új néven.',
       remove: 'Útvonal eltávolítása (először kérdez).',
-      ids: 'A kiválasztott azonosítók helyett ezekkel az azonosítókkal járjon el a tokenekkel, így más modok, például a ScriptCards vezérelhetik a tokeneket. Remove --ids leveszi a tokeneket az útvonalukról; soha nem távolít el útvonalat.',
+      ids: 'A kiválasztott azonosítók helyett ezekkel az azonosítókkal járjon el a tokenekkel, így más modok, például a ScriptCards vezérelhetik a tokeneket. remove --ids leveszi a tokeneket az útvonalukról; soha nem távolít el útvonalat.',
       list: 'Sorolja fel az útvonalakat vagy a vezérelt tokeneket.',
       examples: 'Adja hozzá a példaútvonalakat.',
       export: 'Útvonalak megjelenítése szövegként egy másik játékba másoláshoz.',
@@ -7664,15 +7662,15 @@ const TokenControllerMod = (() => {
         heading: 'Útvonal opciók',
         colOption: 'Opció',
         colMeaning: 'Jelentése',
-        mode: 'hurok, pingpong (oda-vissza) vagy egyszer.',
+        mode: 'loop (hurok), pingpong (oda-vissza) vagy once (egyszer).',
         interval:
           'Ezredmásodperc lépésenként ehhez az útvonalhoz, vagy 0 a globális intervallumhoz.',
         max: 'A legtöbb token, amely egyszerre lehet az útvonalon, vagy 0 korlát nélkül.',
-        random: 'be: minden token az útvonal egy véletlenszerű pontján kezdődik.',
+        random: 'on: minden token az útvonal egy véletlenszerű pontján kezdődik.',
         walls:
-          'figyelmen kívül hagyja (sétáljon át a falakon), tartsa (várjon a falaknál és zárt ajtóknál), forduljon (forduljon vissza) vagy alapértelmezett (használja a Falak beállítást).',
+          'ignore (sétáljon át a falakon), hold (várjon a falaknál és zárt ajtóknál), turn (forduljon vissza) vagy default (használja a Falak beállítást).',
         start:
-          'set: a tokenek induláskor a kiválasztott token pozíciójára ugranak. világos: ott kezdik, ahol állnak.',
+          'set: a tokenek induláskor a kiválasztott token pozíciójára ugranak. clear: ott kezdik, ahol állnak.',
       },
       tokens: {
         heading: 'Tokenek vezérlése',
@@ -7684,8 +7682,8 @@ const TokenControllerMod = (() => {
           'A követők követhetnek más követőket, láncot vagy oszlopot alkotva.',
           'Libasorban minden követő elég messze marad hátul ahhoz, hogy ne érjen hozzá az előtte lévő tokenhez, mindkettő hosszabbik oldala alapján, így az egy mezőnél nagyobb szekerek és autók nem fedik egymást.',
           'Az őrjárati token elhúzása onnan továbbítja az őrjáratot, ahol ledobta, kivéve, ha a Járőrhúzás leállításra van állítva.',
-          'Falak: bekapcsolt falak mellett a járőrök és a követők nem mennek át dinamikus világító falakon vagy zárt ajtókon és ablakokon; nyitott ajtók és ablakok engedik át őket. Adja meg az útvonalnak saját falait (például szellem esetén figyelmen kívül hagyja).',
-          'Stop Markers: egy jelző, amely megkapja az egyik ilyen állapotjelzőt (például halott), elhagyja az útvonalat és abbahagyja a követést, valamint a vezető követői, akik egy megállót kapnak. Állítsa be őket: !tokencontroller set stopMarkers dead;red. Ez akkor is működik, ha egy másik Mod hozzáadja a jelölőt.',
+          'Falak: bekapcsolt falak mellett a járőrök és a követők nem mennek át dinamikus világító falakon vagy zárt ajtókon és ablakokon; nyitott ajtók és ablakok engedik át őket. Adjon az útvonalnak saját walls beállítást (például szellemnek ignore).',
+          'Stop Markers: egy jelző, amely megkapja az egyik ilyen állapotjelzőt (például dead), elhagyja az útvonalat és abbahagyja a követést, valamint a vezető követői, akik egy megállót kapnak. Állítsa be őket: !tokencontroller set stopMarkers dead;red. Ez akkor is működik, ha egy másik Mod hozzáadja a jelölőt.',
         ],
       },
       grids: {
@@ -7716,7 +7714,7 @@ const TokenControllerMod = (() => {
       settings: {
         heading: 'Beállítások elemre',
         intro:
-          'Módosítsa a beállításokat a menüből a !tokencontroller <beállítás> <érték> beállításával, vagy a Mod settings oldalon az API Scripts képernyőn.',
+          'Módosítsa a beállításokat a menüből a !tokencontroller set <beállítás> <érték> paranccsal, vagy a Mod settings oldalon az API Scripts képernyőn.',
         colKey: 'Kulcsfontosságú',
         colName: 'Beállítás',
         colDesc: 'Leírás',
@@ -7882,7 +7880,7 @@ const TokenControllerMod = (() => {
     },
     hints: {
       noTokens: 'Seleziona prima i token sulla mappa.',
-      noRouteName: 'Ad esempio: !tokencontroller aggiungi Guard Walk U2R2D2L2',
+      noRouteName: 'Ad esempio: !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: 'Digita !tokencontroller list per vedere tutti i percorsi.',
       code: {
         empty: 'Ad esempio: U2R2D2L2',
@@ -7893,12 +7891,12 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         'Disegna il percorso con uno strumento di disegno, selezionalo (trascina una casella attorno a un contorno sottile se facendo clic non si riesce a raggiungerlo), quindi riprova.',
-      usageRoute: 'Opzioni: modalità, intervallo, max, casuale, muri, avvio.',
+      usageRoute: 'Opzioni: mode, interval, max, random, walls, start.',
       routeOnOtherPage:
         'I percorsi disegnati funzionano solo sulla pagina su cui sono stati disegnati.',
       startOnOtherPage: "Cancella l'inizio fisso o sposta prima il token su quella pagina.",
       noLeader:
-        'Seleziona il leader e fai clic su Leader, oppure inserisci il suo nome: !tokencontroller segui Nome',
+        'Seleziona il leader e fai clic su Leader, oppure inserisci il suo nome: !tokencontroller follow Nome',
       leaderNotFound:
         'Utilizza il nome del token esattamente come mostrato sulla mappa o il relativo ID token.',
       badJson: 'Incolla esattamente il testo da !tokencontroller export (o v4 exportpaths).',
@@ -8097,59 +8095,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Movimento',
-        desc: 'la cella si sposta di una cella per passo; segment sposta un intero passo (come U3) contemporaneamente, come faceva la versione 4.',
+        desc: 'cell si sposta di una cella per passo; segment sposta un intero passo (come U3) contemporaneamente, come faceva la versione 4.',
       },
       facing: {
         label: 'Gira i gettoni',
-        desc: 'Gira i gettoni in modo che siano rivolti verso la direzione in cui stanno andando: spento o nel modo in cui è rivolta la grafica dei gettoni (su, giù, sinistra o destra).',
+        desc: 'Gira i gettoni in modo che siano rivolti verso la direzione in cui stanno andando: off (non girare), o nel modo in cui è rivolta la grafica dei gettoni: up (su), down (giù), left (sinistra) o right (destra).',
       },
       combatDetection: {
         label: 'Rilevamento del combattimento',
-        desc: 'Come viene notato il combattimento: tracker (il contaturni è aperto con qualcuno al suo interno), manuale (i pulsanti Combat On/Off) o entrambi.',
+        desc: 'Come viene notato il combattimento: tracker (il contaturni è aperto con qualcuno al suo interno), manual (i pulsanti Combat On/Off) o both (entrambi).',
       },
       combatBehaviour: {
         label: 'Comportamento di combattimento',
-        desc: 'Cosa fanno le pattuglie in combattimento: pausa, passo (muoviti una volta ogni volta che passa il turno) o ignora (continua a muoverti).',
+        desc: 'Cosa fanno le pattuglie in combattimento: pause (pausa), step (muoviti una volta ogni volta che passa il turno) o ignore (continua a muoverti).',
       },
       lockMode: {
         label: 'Modalità di blocco',
-        desc: 'Come Lock trattiene un token: nativo (il blocco della posizione di Roll20, quindi nessuno può trascinarlo), ripristina (le mosse vengono annullate) o blocca (smette di pattugliare e seguire ma può ancora essere trascinato).',
+        desc: 'Come Lock trattiene un token: native (il blocco della posizione di Roll20, quindi nessuno può trascinarlo), revert (le mosse vengono annullate) o freeze (smette di pattugliare e seguire ma può ancora essere trascinato).',
       },
       lockMarker: {
         label: 'Indicatore di blocco',
-        desc: 'Indicatore di stato mostrato sui token bloccati o nessuno. I giocatori possono vedere i marcatori.',
+        desc: 'Indicatore di stato mostrato sui token bloccati o none (nessuno). I giocatori possono vedere i marcatori.',
       },
       followMode: {
         label: 'Modalità Segui',
-        desc: 'sentiero: i seguaci camminano in fila indiana sulle orme del leader. formazione: i seguaci mantengono la loro posizione attorno al leader (trascina un seguace per cambiarne la posizione).',
+        desc: 'trail: i seguaci camminano in fila indiana sulle orme del leader. formation: i seguaci mantengono la loro posizione attorno al leader (trascina un seguace per cambiarne la posizione).',
       },
       manualMove: {
         label: 'Trascinare una pattuglia',
-        desc: 'Quando trascini un segnalino pattuglia: continua (il percorso prosegue da dove lo hai lasciato) oppure fermati (la pattuglia termina).',
+        desc: 'Quando trascini un segnalino pattuglia: continue (il percorso prosegue da dove lo hai lasciato) o stop (la pattuglia termina).',
       },
       stopMarkers: {
         label: 'Indicatori di arresto',
-        desc: 'Indicatori di stato che tolgono un gettone dal suo percorso e gli impediscono di seguirlo, separati da punto e virgola (ad esempio morto; rosso) o nessuno. Anche i seguaci di un leader con uno di questi segnalini si fermano.',
+        desc: 'Indicatori di stato che tolgono un gettone dal suo percorso e gli impediscono di seguirlo, separati da punto e virgola (ad esempio dead;red) o none (nessuno). Anche i seguaci di un leader con uno di questi segnalini si fermano.',
       },
       markerAction: {
         label: "Arresta l'azione del marcatore",
-        desc: "Cosa fa un segnalino di pattuglia quando riceve un Segnalino di Stop: si ferma (rimane dov'è) o si resetta (torna al punto di partenza).",
+        desc: "Cosa fa un segnalino di pattuglia quando riceve un Segnalino di Stop: stop (rimane dov'è) o reset (torna al punto di partenza).",
       },
       wallMode: {
         label: 'Muri',
-        desc: "Cosa fanno le pattuglie e i seguaci con l'illuminazione dinamica dei muri e delle porte e finestre chiuse: ignorare (attraversare), trattenere (aspettare finché la strada è libera, ad esempio finché non si apre una porta) o girare (le pattuglie tornano indietro). Ogni percorso può scegliere il proprio, quindi i fantasmi possono ancora camminare attraverso i muri.",
+        desc: "Cosa fanno le pattuglie e i seguaci con l'illuminazione dinamica dei muri e delle porte e finestre chiuse: ignore (attraversare), hold (aspettare finché la strada è libera, ad esempio finché non si apre una porta) o turn (le pattuglie tornano indietro). Ogni percorso può scegliere il proprio, quindi i fantasmi possono ancora camminare attraverso i muri.",
       },
       wallCheck: {
         label: 'Controllo del muro',
-        desc: "centro: solo la parte centrale del gettone deve restare lontana dai muri. larghezza: lo fa l'intero gettone, quindi un gettone grande non può passare attraverso uno spazio stretto.",
+        desc: "centre: solo la parte centrale del gettone deve restare lontana dai muri. width: lo fa l'intero gettone, quindi un gettone grande non può passare attraverso uno spazio stretto.",
       },
       oneWayWalls: {
         label: 'Muri a senso unico',
-        desc: 'Se i muri unidirezionali fermano i gettoni (blocco) o meno (passaggio).',
+        desc: 'Se i muri unidirezionali fermano i gettoni (block) o meno (pass).',
       },
       transparentWalls: {
         label: 'Pareti trasparenti',
-        desc: 'Sia che le pareti trasparenti, che lasciano passare la luce, fermino i gettoni (bloccano) oppure no (passino).',
+        desc: 'Sia che le pareti trasparenti, che lasciano passare la luce, fermino i gettoni (block) oppure no (pass).',
       },
       buttonStep: {
         label: 'Celle per clic',
@@ -8176,7 +8174,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Mostra il menù.',
       start: 'Metti i gettoni selezionati su un percorso.',
-      stop: 'Ferma i gettoni selezionati (pattuglie e seguiti), ogni gettone su un percorso o tutti.',
+      stop: 'Ferma i gettoni selezionati (pattuglie e seguiti), ogni gettone su un percorso o all (tutti).',
       reset: 'Riporta i gettoni al punto in cui hanno iniziato e fermali.',
       pause: 'Metti in pausa o riprendi ogni pattuglia.',
       lock: 'Mantieni i gettoni selezionati in posizione o rilasciali.',
@@ -8190,12 +8188,12 @@ const TokenControllerMod = (() => {
       bounce:
         "Crea un percorso sul quale i token vagano all'interno del disegno chiuso selezionato, rimbalzando sui suoi bordi.",
       record: 'Registra un percorso spostando il token selezionato con i pulsanti o trascinandolo.',
-      route: "Cambia un'opzione di percorso: modalità, intervallo, max, casuale, muri o inizio.",
+      route: "Cambia un'opzione di percorso: mode, interval, max, random, walls, start.",
       show: 'Mostra i dettagli e i pulsanti di un percorso.',
       rename: 'Rinominare un percorso.',
       copy: 'Copia un percorso con un nuovo nome.',
       remove: 'Rimuovere un percorso (chiede prima).',
-      ids: 'Agisci sui token con questi ID invece che su quelli selezionati, in modo che altri Mod come ScriptCard possano controllare i token. rimuovi --ids toglie i token dai loro percorsi; non rimuove mai un percorso.',
+      ids: 'Agisci sui token con questi ID invece che su quelli selezionati, in modo che altri Mod come ScriptCard possano controllare i token. remove --ids toglie i token dai loro percorsi; non rimuove mai un percorso.',
       list: 'Elenca i percorsi o i token controllati.',
       examples: 'Aggiungi i percorsi di esempio.',
       export: 'Mostra percorsi come testo da copiare in un altro gioco.',
@@ -8251,14 +8249,14 @@ const TokenControllerMod = (() => {
         heading: 'Opzioni del percorso',
         colOption: 'Opzione',
         colMeaning: 'Senso',
-        mode: 'loop, pingpong (avanti e indietro) o una volta.',
+        mode: 'loop (ciclo continuo), pingpong (avanti e indietro) o once (una volta).',
         interval: "Millisecondi per passo per questo percorso o 0 per l'intervallo globale.",
         max: 'Il numero massimo di token che possono trovarsi sul percorso contemporaneamente o 0 per nessun limite.',
         random: 'on: ogni token inizia in un punto casuale lungo il percorso.',
         walls:
-          "ignora (cammina attraverso i muri), tieni premuto (aspetta davanti ai muri e alle porte chiuse), gira (torna indietro) o imposta il valore predefinito (usa l'impostazione Muri).",
+          "ignore (cammina attraverso i muri), hold (aspetta davanti ai muri e alle porte chiuse), turn (torna indietro) o default (usa l'impostazione Muri).",
         start:
-          'set: i token saltano alla posizione del token selezionato quando iniziano. chiaro: iniziano da dove si trovano.',
+          'set: i token saltano alla posizione del token selezionato quando iniziano. clear: iniziano da dove si trovano.',
       },
       tokens: {
         heading: 'Token di controllo',
@@ -8266,12 +8264,12 @@ const TokenControllerMod = (() => {
           'Un token si trova su un percorso alla volta. Avviarlo su un altro percorso sostituisce il primo.',
           "Stop lascia i gettoni dove sono. Il ripristino li riporta al punto in cui si trovavano prima dell'inizio, nel livello originale.",
           'La serratura mantiene un gettone in posizione. I gettoni bloccati non pattugliano né seguono finché non vengono sbloccati.',
-          'Segui: seleziona il leader e fai clic su Leader, quindi seleziona i follower e fai clic su Segui. Puoi anche digitare il nome del leader: !tokencontroller segui Goblin Boss. I follower seguono i token che pattugliano, i token che trascini e i token spostati da TokenMod.',
+          'Segui: seleziona il leader e fai clic su Leader, quindi seleziona i follower e fai clic su Segui. Puoi anche digitare il nome del leader: !tokencontroller follow Goblin Boss. I follower seguono i token che pattugliano, i token che trascini e i token spostati da TokenMod.',
           'I follower possono seguire altri follower, creando una catena o una colonna.',
           'In fila indiana, ogni seguace resta abbastanza indietro da non toccare il segnalino davanti, in base al lato più lungo di ciascuno, così carri e auto più grandi di una casella non si sovrappongono.',
           "Trascinare un gettone di pattuglia riporta la pattuglia dal punto in cui l'hai rilasciata, a meno che il trascinamento di una pattuglia non sia impostato per interrompersi.",
-          "Muri: con l'impostazione Muri attiva, pattuglie e seguaci non attraversano muri con illuminazione dinamica o porte e finestre chiuse; porte e finestre aperte li lasciano passare. Assegna a un percorso l'opzione delle proprie mura (ad esempio ignora per un fantasma).",
-          'Segnalini di Stop: un gettone che ottiene uno di questi segnalini di stato (ad esempio morto) lascia il suo percorso e smette di seguirlo, e anche i seguaci di un leader che ottiene uno si fermano. Impostali con !tokencontroller set stopMarkers dead;red. Funziona anche quando un altro Mod aggiunge il marcatore.',
+          "Muri: con l'impostazione Muri attiva, pattuglie e seguaci non attraversano muri con illuminazione dinamica o porte e finestre chiuse; porte e finestre aperte li lasciano passare. Assegna a un percorso una propria opzione walls (ad esempio ignore per un fantasma).",
+          'Segnalini di Stop: un gettone che ottiene uno di questi segnalini di stato (ad esempio dead) lascia il suo percorso e smette di seguirlo, e anche i seguaci di un leader che ottiene uno si fermano. Impostali con !tokencontroller set stopMarkers dead;red. Funziona anche quando un altro Mod aggiunge il marcatore.',
         ],
       },
       grids: {
@@ -8476,7 +8474,7 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         '描画ツールでルートを描画し、それを選択し (クリックし損ねた場合は、細い輪郭の周囲にボックスをドラッグします)、もう一度試してください。',
-      usageRoute: 'オプション: モード、間隔、最大、ランダム、壁、開始。',
+      usageRoute: 'オプション: mode, interval, max, random, walls, start。',
       routeOnOtherPage: '描画されたルートは、それが描画されたページ上でのみ機能します。',
       startOnOtherPage: '固定開始をクリアするか、最初にトークンをそのページに移動します。',
       noLeader:
@@ -8484,7 +8482,7 @@ const TokenControllerMod = (() => {
       leaderNotFound:
         'マップに表示されているとおり正確にトークン名を使用するか、そのトークン ID を使用します。',
       badJson:
-        '!tokencontroller エクスポート (または v4 エクスポートパス) からのテキストを正確に貼り付けます。',
+        '!tokencontroller export (または v4 の exportpaths) からのテキストを正確に貼り付けます。',
       unknownSetting: 'すべての設定を表示するには、「!tokencontroller set」と入力します。',
       calibrateNeedsTokens:
         '1 つのトークンがグリッドに並びます。行の隣接するセルにある 2 つのトークンもセル サイズを固定します。',
@@ -8506,7 +8504,7 @@ const TokenControllerMod = (() => {
       combatTrackerOnly:
         '戦闘検出はターン トラッカーに設定されているため、このスイッチは変更するまで効果がありません。',
       unitPx:
-        'バージョン 5 では各ページからセル サイズを読み取るため、古い単位あたりのピクセル数の設定は使用されなくなりました。トークンが一列に並んでいない場合は、!tokencontroller 調整を使用します。',
+        'バージョン 5 では各ページからセル サイズを読み取るため、古い単位あたりのピクセル数の設定は使用されなくなりました。トークンが一列に並んでいない場合は、!tokencontroller calibrate を使用します。',
     },
     values: {
       on: 'の上',
@@ -8680,59 +8678,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: '動き',
-        desc: 'セルはステップごとに 1 つのセルを移動します。セグメントは、バージョン 4 と同様に、ステップ全体 (U3 など) を一度に移動します。',
+        desc: 'cellはステップごとに 1 つのセルを移動します。segmentは、バージョン 4 と同様に、ステップ全体 (U3 など) を一度に移動します。',
       },
       facing: {
         label: 'ターントークン',
-        desc: 'トークンの向きを、オフ、またはトークン アートの向き (上、下、左、または右) に向けます。',
+        desc: 'トークンを進行方向に向けます: off (向きを変えない)、またはトークン アートの向き: up (上)、down (下)、left (左)、または right (右)。',
       },
       combatDetection: {
         label: '戦闘検知',
-        desc: '戦闘の通知方法: トラッカー (誰かがいる状態でターン トラッカーが開いている)、手動 (戦闘オン/オフ ボタン)、またはその両方。',
+        desc: '戦闘の通知方法: tracker (誰かがいる状態でターン トラッカーが開いている)、manual (戦闘オン/オフ ボタン)、または both (その両方)。',
       },
       combatBehaviour: {
         label: '戦闘行動',
-        desc: '戦闘中にパトロールが行うこと: 一時停止、ステップ (ターンが経過するたびに 1 回移動)、または無視 (移動を続ける)。',
+        desc: '戦闘中にパトロールが行うこと: pause (一時停止)、step (ターンが経過するたびに 1 回移動)、または ignore (移動を続ける)。',
       },
       lockMode: {
         label: 'ロックモード',
-        desc: 'Lock がトークンを保持する方法: ネイティブ (Roll20 独自の位置ロックのため、誰もドラッグできません)、元に戻す (移動は取り消されます)、またはフリーズ (パトロールと追跡を停止しますが、引き続きドラッグできます)。',
+        desc: 'Lock がトークンを保持する方法: native (Roll20 独自の位置ロックのため、誰もドラッグできません)、revert (移動は取り消されます)、または freeze (パトロールと追跡を停止しますが、引き続きドラッグできます)。',
       },
       lockMarker: {
         label: 'ロックマーカー',
-        desc: 'ロックされたトークンにステータス マーカーが表示されるか、何も表示されません。プレイヤーにはマーカーが表示されます。',
+        desc: 'ロックされたトークンに表示するステータス マーカー、または none (表示なし)。プレイヤーにはマーカーが見えます。',
       },
       followMode: {
         label: 'フォローモード',
-        desc: 'トレイル: フォロワーはリーダーの足跡を一列で歩きます。フォーメーション: フォロワーはリーダーの周囲に位置を保ちます (位置を変更するには、フォロワーをドラッグします)。',
+        desc: 'trail: フォロワーはリーダーの足跡を一列で歩きます。formation: フォロワーはリーダーの周囲に位置を保ちます (位置を変更するには、フォロワーをドラッグします)。',
       },
       manualMove: {
         label: 'パトロールのドラッグ',
-        desc: 'パトロール トークンをドラッグする場合: 続行 (ドロップした場所からルートが続行) または停止 (パトロールが終了)。',
+        desc: 'パトロール トークンをドラッグする場合: continue (ドロップした場所からルートが続行)、または stop (パトロールが終了)。',
       },
       stopMarkers: {
         label: 'ストップマーカー',
-        desc: 'トークンをルートから外し、その後のトークンを停止するステータス マーカー。セミコロンで区切られるか (例: Dead;red)、または何もありません。これらのマーカーのいずれかを持っているリーダーのフォロワーも停止します。',
+        desc: 'トークンをルートから外し、フォローをやめさせるステータス マーカー。セミコロンで区切ります (例: dead;red)。または none (なし)。これらのマーカーのいずれかを持つリーダーのフォロワーも停止します。',
       },
       markerAction: {
         label: 'マーカーアクションの停止',
-        desc: '停止マーカーを取得したときのパトロール トークンの動作: 停止 (その場所に留まる) またはリセット (開始位置に戻る)。',
+        desc: '停止マーカーを取得したときのパトロール トークンの動作: stop (その場所に留まる)、または reset (開始位置に戻る)。',
       },
       wallMode: {
         label: '壁',
-        desc: '動的照明の壁や閉ざされたドアや窓でパトロールや追随者が行うこと: 無視 (通り抜ける)、保留 (道が空くまで、たとえばドアが開くまで待つ)、または方向転換 (パトロールが引き返す)。それぞれのルートは独自に選択できるため、幽霊は壁を通り抜けることができます。',
+        desc: '動的照明の壁や閉ざされたドアや窓でパトロールや追随者が行うこと: ignore (通り抜ける)、hold (道が空くまで、たとえばドアが開くまで待つ)、または turn (パトロールが引き返す)。それぞれのルートは独自に選択できるため、幽霊は壁を通り抜けることができます。',
       },
       wallCheck: {
         label: '壁のチェック',
-        desc: '中心: トークンの中央だけが壁から離れていなければなりません。 width: トークン全体がそうなるので、大きなトークンは狭い隙間を通り抜けることができません。',
+        desc: 'centre: トークンの中央だけが壁から離れていなければなりません。 width: トークン全体がそうなるので、大きなトークンは狭い隙間を通り抜けることができません。',
       },
       oneWayWalls: {
         label: '一方通行の壁',
-        desc: '一方通行の壁がトークンを止めるか（ブロック）、止めないか（パス）。',
+        desc: '一方通行の壁がトークンを止めるか（block）、止めないか（pass）。',
       },
       transparentWalls: {
         label: 'シースルーウォール',
-        desc: '光を通す透明な壁がトークンを止めるか（ブロックするか）、しないか（通過するか）。',
+        desc: '光を通す透明な壁がトークンを止めるか（block）、しないか（pass）。',
       },
       buttonStep: {
         label: 'クリックごとのセル数',
@@ -8759,7 +8757,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'メニューを表示します。',
       start: '選択したトークンをルート上に配置します。',
-      stop: '選択したトークン (パトロールとフォロー)、ルート上のすべてのトークン、またはすべてを停止します。',
+      stop: '選択したトークン (パトロールとフォロー)、ルート上のすべてのトークン、または all (すべて) を停止します。',
       reset: 'トークンを開始位置に戻して停止します。',
       pause: 'パトロールごとに一時停止または再開します。',
       lock: '選択したトークンを所定の位置に保持するか、放します。',
@@ -8771,12 +8769,12 @@ const TokenControllerMod = (() => {
       draw: 'このページで選択した図面に従うルートを作成します。',
       bounce: '選択した閉じた図面内をトークンが歩き回り、その端で跳ね返るルートを作成します。',
       record: '選択したトークンをボタンで移動するか、ドラッグしてルートを記録します。',
-      route: 'ルート オプションを変更します: モード、間隔、最大、ランダム、壁、または開始。',
+      route: 'ルート オプションを変更します: mode, interval, max, random, walls, start。',
       show: 'ルートの詳細とボタンを表示します。',
       rename: 'ルートの名前を変更します。',
       copy: 'ルートを新しい名前でコピーします。',
       remove: 'ルートを削除します (最初に質問します)。',
-      ids: '選択した ID の代わりにこれらの ID を持つトークンに作用するため、ScriptCard などの他の Mod がトークンを制御できるようになります。 --ids を削除すると、トークンがルートから削除されます。ルートが削除されることはありません。',
+      ids: '選択した ID の代わりにこれらの ID を持つトークンに作用するため、ScriptCard などの他の Mod がトークンを制御できるようになります。 remove --ids を使うと、トークンがルートから削除されます。ルートが削除されることはありません。',
       list: 'ルート、または制御されているトークンをリストします。',
       examples: 'ルート例を追加します。',
       export: '別のゲームにコピーするテキストとしてルートを表示します。',
@@ -8832,14 +8830,14 @@ const TokenControllerMod = (() => {
         heading: 'ルートオプション',
         colOption: 'オプション',
         colMeaning: '意味',
-        mode: 'ループ、ピンポン（往復）、または 1 回。',
+        mode: 'loop (ループ)、pingpong (行ったり来たり)、または once (一度)。',
         interval: 'このルートのステップあたりのミリ秒、またはグローバル間隔の場合は 0。',
         max: 'ルート上に一度に存在できるトークンの最大数、または制限がない場合は 0。',
         random: 'on: 各トークンはルート上のランダムな点から始まります。',
         walls:
-          '無視 (壁を通り抜ける)、保留 (壁や閉まったドアで待つ)、方向転換 (引き返す)、またはデフォルト (壁設定を使用)。',
+          'ignore (壁を通り抜ける)、hold (壁や閉まったドアで待つ)、turn (引き返す)、または default (壁設定を使用)。',
         start:
-          'set: トークンは開始時に選択されたトークンの位置にジャンプします。明確です。彼らは自分が立っているところから始まります。',
+          'set: トークンは開始時に選択されたトークンの位置にジャンプします。clear: 立っている場所から始めます。',
       },
       tokens: {
         heading: 'トークンの制御',
@@ -8851,8 +8849,8 @@ const TokenControllerMod = (() => {
           'フォロワーは他のフォロワーをフォローしてチェーンや列を作ることができます。',
           '一列縦隊では、各フォロワーは前のトークンに重ならないだけ後ろに下がります。距離はそれぞれの長い辺で決まるので、1マスより大きい荷馬車や車も重なりません。',
           'パトロール トークンをドラッグすると、パトロールのドラッグが停止するように設定されていない限り、ドロップした場所からパトロールが続行されます。',
-          '壁: 壁をオンにすると、パトロールとフォロワーは動的照明の壁や閉じたドアや窓を通り抜けません。開いたドアや窓はそれらを通過させます。ルートに独自の壁オプションを与えます (たとえば、ゴーストを無視する)。',
-          '停止マーカー: これらのステータス マーカーの 1 つ (たとえば死亡) を取得したトークンはルートを離れてフォローを停止し、リーダーのフォロワーも 1 つの停止を取得します。 !tokencontroller set stopMarkers Dead;red で設定します。これは、別の Mod がマーカーを追加した場合にも機能します。',
+          '壁: 壁をオンにすると、パトロールとフォロワーは動的照明の壁や閉じたドアや窓を通り抜けません。開いたドアや窓はそれらを通過させます。ルートごとに walls オプションを設定できます (たとえば、幽霊には ignore)。',
+          '停止マーカー: これらのステータス マーカーの 1 つ (たとえば dead) を取得したトークンはルートを離れてフォローを停止し、リーダーのフォロワーも 1 つの停止を取得します。 !tokencontroller set stopMarkers dead;red で設定します。これは、別の Mod がマーカーを追加した場合にも機能します。',
         ],
       },
       grids: {
@@ -9058,13 +9056,13 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         '그리기 도구를 사용하여 경로를 그리고 선택한 다음(클릭하여 놓친 경우 얇은 윤곽선 주위에 상자를 드래그) 다시 시도하십시오.',
-      usageRoute: '옵션: 모드, 간격, 최대, 무작위, 벽, 시작.',
+      usageRoute: '옵션: mode, interval, max, random, walls, start.',
       routeOnOtherPage: '그려진 경로는 그려진 페이지에서만 작동합니다.',
       startOnOtherPage: '고정 시작을 지우거나 먼저 토큰을 해당 페이지로 이동하세요.',
       noLeader:
         '리더를 선택하고 리더를 클릭하거나 이름을 지정하십시오: !tokencontroller follow Name',
       leaderNotFound: '지도에 표시된 토큰 이름이나 해당 토큰 ID를 정확하게 사용하세요.',
-      badJson: '!tokencontroller 내보내기(또는 v4 내보내기 경로)의 텍스트를 정확하게 붙여넣습니다.',
+      badJson: '!tokencontroller export(또는 v4 exportpaths)의 텍스트를 정확하게 붙여넣습니다.',
       unknownSetting: '모든 설정을 보려면 !tokencontroller set를 입력하세요.',
       calibrateNeedsTokens:
         '하나의 토큰이 그리드를 정렬합니다. 행의 인접한 셀에 있는 두 개의 토큰도 셀 크기를 고정합니다.',
@@ -9257,59 +9255,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: '움직임',
-        desc: '셀은 한 단계에 한 셀씩 이동합니다. 세그먼트는 버전 4처럼 한 번에 전체 단계(예: U3)를 이동합니다.',
+        desc: 'cell은 한 단계에 한 셀씩 이동합니다. segment는 버전 4처럼 한 번에 전체 단계(예: U3)를 이동합니다.',
       },
       facing: {
         label: '토큰 돌리기',
-        desc: '토큰을 토큰이 향하는 방향(꺼짐 또는 토큰 아트가 향하는 방향(위, 아래, 왼쪽 또는 오른쪽))으로 돌립니다.',
+        desc: '토큰이 이동하는 방향을 바라보게 합니다: off (돌리지 않음), 또는 토큰 아트가 향하는 방향: up (위), down (아래), left (왼쪽) 또는 right (오른쪽).',
       },
       combatDetection: {
         label: '전투 감지',
-        desc: '전투를 인지하는 방법: 추적기(턴 추적기가 안에 누군가와 함께 열려 있음), 수동(전투 켜기/끄기 버튼) 또는 둘 다.',
+        desc: '전투를 인지하는 방법: tracker (턴 추적기가 안에 누군가와 함께 열려 있음), manual (전투 켜기/끄기 버튼) 또는 both (둘 다).',
       },
       combatBehaviour: {
         label: '전투 행동',
-        desc: '순찰대가 전투에서 하는 일: 일시 정지, 발걸음(턴이 지날 때마다 한 번씩 이동) 또는 무시(계속 이동).',
+        desc: '순찰대가 전투에서 하는 일: pause (일시 정지), step (턴이 지날 때마다 한 번씩 이동) 또는 ignore (계속 이동).',
       },
       lockMode: {
         label: '잠금 모드',
-        desc: 'Lock이 토큰을 보유하는 방법: 기본(Roll20의 자체 위치 잠금이므로 누구도 끌 수 없음), 되돌리기(이동이 취소됨) 또는 동결(순찰 및 추적을 중지하지만 여전히 끌 수 있음).',
+        desc: 'Lock이 토큰을 보유하는 방법: native (Roll20의 자체 위치 잠금이므로 누구도 끌 수 없음), revert (이동이 취소됨) 또는 freeze (순찰 및 추적을 중지하지만 여전히 끌 수 있음).',
       },
       lockMarker: {
         label: '잠금 마커',
-        desc: '잠긴 토큰에 상태 표시가 표시되거나 표시되지 않습니다. 플레이어는 마커를 볼 수 있습니다.',
+        desc: '잠긴 토큰에 표시할 상태 마커 또는 none(없음)입니다. 플레이어는 마커를 볼 수 있습니다.',
       },
       followMode: {
         label: '팔로우 모드',
-        desc: '트레일: 추종자들은 리더의 발자취를 따라 한 줄로 걷는다. 대형: 추종자들은 리더 주변에서 자신의 위치를 유지합니다(위치를 변경하려면 추종자를 드래그하세요).',
+        desc: 'trail: 추종자들은 리더의 발자취를 따라 한 줄로 걷는다. formation: 추종자들은 리더 주변에서 자신의 위치를 유지합니다(위치를 변경하려면 추종자를 드래그하세요).',
       },
       manualMove: {
         label: '순찰대 끌기',
-        desc: '순찰 토큰을 끌 때: 계속(경로가 토큰을 놓은 곳부터 계속됨) 또는 중지(순찰 종료)됩니다.',
+        desc: '순찰 토큰을 끌 때: continue (경로가 토큰을 놓은 곳부터 계속됨) 또는 stop (순찰 종료).',
       },
       stopMarkers: {
         label: '정지 마커',
-        desc: '토큰을 해당 경로에서 벗어나 추적을 중지하는 상태 표시는 세미콜론으로 구분되거나(예: dead;red) 또는 없음입니다. 이러한 마커 중 하나를 가진 리더의 추종자도 중지됩니다.',
+        desc: '토큰을 해당 경로에서 벗어나 추적을 중지하는 상태 표시는 세미콜론으로 구분되거나(예: dead;red) none(없음)입니다. 이러한 마커 중 하나를 가진 리더의 추종자도 중지됩니다.',
       },
       markerAction: {
         label: '정지 마커 동작',
-        desc: '순찰 토큰이 중지 마커를 받으면 수행하는 작업: 중지(현재 위치에 유지) 또는 재설정(시작한 위치로 돌아감).',
+        desc: '순찰 토큰이 중지 마커를 받으면 수행하는 작업: stop (현재 위치에 유지) 또는 reset (시작한 위치로 돌아감).',
       },
       wallMode: {
         label: '벽',
-        desc: '순찰대원과 추종자들이 역동적인 조명 벽과 닫힌 문과 창문에서 하는 일: 무시(통행), 보류(길이 깨끗해질 때까지 기다리기(예: 문이 열릴 때까지)) 또는 회전(순찰대가 돌아올 때까지). 각 경로는 자체적으로 선택할 수 있으므로 유령은 여전히 벽을 통과할 수 있습니다.',
+        desc: '순찰대원과 추종자들이 역동적인 조명 벽과 닫힌 문과 창문에서 하는 일: ignore (통과), hold (길이 빌 때까지 기다림, 예를 들어 문이 열릴 때까지) 또는 turn (순찰대가 되돌아감). 각 경로는 자체적으로 선택할 수 있으므로 유령은 여전히 벽을 통과할 수 있습니다.',
       },
       wallCheck: {
         label: '월 체크',
-        desc: '중앙: 토큰의 중앙만 벽에서 떨어져 있어야 합니다. 너비: 전체 토큰이 그러하므로 큰 토큰은 좁은 간격을 통과할 수 없습니다.',
+        desc: 'centre: 토큰의 중앙만 벽에서 떨어져 있어야 합니다. width: 전체 토큰이 그러하므로 큰 토큰은 좁은 간격을 통과할 수 없습니다.',
       },
       oneWayWalls: {
         label: '단방향 벽',
-        desc: '단방향 벽이 토큰을 중지하는지(차단) 또는 중지하지 않는지(통과) 여부입니다.',
+        desc: '단방향 벽이 토큰을 중지하는지(block) 또는 중지하지 않는지(pass) 여부입니다.',
       },
       transparentWalls: {
         label: '투명 벽',
-        desc: '빛을 통과시키는 투명한 벽이 토큰을 중지(차단)하는지 여부(통과).',
+        desc: '빛을 통과시키는 투명한 벽이 토큰을 중지(block)하는지 여부(pass).',
       },
       buttonStep: {
         label: '클릭당 셀 수',
@@ -9336,7 +9334,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: '메뉴를 보여주세요.',
       start: '선택한 토큰을 경로에 넣습니다.',
-      stop: '선택한 토큰(순찰 및 추적), 경로의 모든 토큰 또는 모두를 중지합니다.',
+      stop: '선택한 토큰(순찰 및 추적), 경로의 모든 토큰 또는 all(모두)을 중지합니다.',
       reset: '토큰을 시작한 곳으로 되돌리고 중지합니다.',
       pause: '모든 순찰을 일시 중지하거나 재개합니다.',
       lock: '선택한 토큰을 제자리에 고정하거나 놓습니다.',
@@ -9348,12 +9346,12 @@ const TokenControllerMod = (() => {
       draw: '이 페이지에서 선택한 그림을 따르는 경로를 만듭니다.',
       bounce: '선택한 닫힌 도면 내부에서 토큰이 가장자리에서 튕겨져 돌아다니는 경로를 만듭니다.',
       record: '선택한 토큰을 버튼으로 이동하거나 드래그하여 경로를 기록하세요.',
-      route: '경로 옵션 변경: 모드, 간격, 최대, 무작위, 벽 또는 시작.',
+      route: '경로 옵션 변경: mode, interval, max, random, walls, start.',
       show: '경로의 세부정보와 버튼을 표시합니다.',
       rename: '경로 이름을 바꿉니다.',
       copy: '새 이름으로 경로를 복사합니다.',
       remove: '경로를 제거합니다(먼저 묻습니다).',
-      ids: '선택한 ID 대신 이러한 ID를 사용하여 토큰을 작동하면 ScriptCard와 같은 다른 Mod가 토큰을 제어할 수 있습니다. --ids 제거는 경로에서 토큰을 제거합니다. 결코 경로를 제거하지 않습니다.',
+      ids: '선택한 ID 대신 이러한 ID를 사용하여 토큰을 작동하면 ScriptCard와 같은 다른 Mod가 토큰을 제어할 수 있습니다. remove --ids는 경로에서 토큰을 제거합니다. 결코 경로를 제거하지 않습니다.',
       list: '제어되는 경로 또는 토큰을 나열합니다.',
       examples: '예시 경로를 추가합니다.',
       export: '경로를 텍스트로 표시하여 다른 게임에 복사하세요.',
@@ -9407,14 +9405,14 @@ const TokenControllerMod = (() => {
         heading: '경로 옵션',
         colOption: '옵션',
         colMeaning: '의미',
-        mode: '루프, 탁구(앞뒤로) 또는 한 번.',
+        mode: 'loop (고리), pingpong (이리저리) 또는 once (한 번).',
         interval: '이 경로의 경우 단계당 밀리초, 전역 간격의 경우 0입니다.',
         max: '한 번에 경로에 있을 수 있는 최대 토큰 수 또는 제한이 없는 경우 0입니다.',
         random: 'on: 각 토큰은 경로를 따라 임의의 지점에서 시작됩니다.',
         walls:
-          '무시(벽을 통과하여 걷기), 보류(벽과 닫힌 문에서 대기), 회전(뒤로 돌아서) 또는 기본값(벽 설정 사용).',
+          'ignore (벽을 통과하여 걷기), hold (벽과 닫힌 문에서 대기), turn (뒤로 돌아서) 또는 default (벽 설정 사용).',
         start:
-          'set: 토큰은 시작 시 선택한 토큰의 위치로 점프합니다. 명확함: 그들은 자신이 서 있는 곳에서 시작합니다.',
+          'set: 토큰은 시작 시 선택한 토큰의 위치로 점프합니다. clear: 그들은 자신이 서 있는 곳에서 시작합니다.',
       },
       tokens: {
         heading: '토큰 관리',
@@ -9422,12 +9420,12 @@ const TokenControllerMod = (() => {
           '토큰은 한 번에 하나의 경로에 있습니다. 다른 경로에서 시작하면 첫 번째 경로가 대체됩니다.',
           '중지하면 토큰이 있는 곳에 그대로 둡니다. 재설정은 시작하기 전의 원래 레이어로 되돌립니다.',
           '잠금은 토큰을 제자리에 유지합니다. 잠긴 토큰은 잠금이 해제될 때까지 순찰하거나 따라가지 않습니다.',
-          '팔로우: 리더를 선택하고 리더를 클릭한 다음 팔로워를 선택하고 팔로우를 클릭합니다. 리더의 이름을 입력할 수도 있습니다: !tokencontroller Follow Goblin Boss. 팔로어는 순찰하는 토큰, 드래그한 토큰, TokenMod가 이동한 토큰을 따릅니다.',
+          '팔로우: 리더를 선택하고 리더를 클릭한 다음 팔로워를 선택하고 팔로우를 클릭합니다. 리더의 이름을 입력할 수도 있습니다: !tokencontroller follow Goblin Boss. 팔로어는 순찰하는 토큰, 드래그한 토큰, TokenMod가 이동한 토큰을 따릅니다.',
           '팔로워는 다른 팔로워를 따라가며 체인이나 기둥을 만들 수 있습니다.',
           '일렬 종대에서는 각 추종자가 앞의 토큰과 겹치지 않을 만큼 뒤에 머뭅니다. 거리는 각 토큰의 긴 변으로 정해지므로 한 칸보다 큰 마차나 자동차도 겹치지 않습니다.',
           '순찰 토큰 끌기가 중지로 설정되어 있지 않은 한 순찰 토큰을 드래그하면 놓은 위치부터 순찰이 계속됩니다.',
-          '벽: 벽 설정이 켜져 있으면 순찰대와 추종자는 역동적인 조명 벽이나 닫힌 문 및 창문을 통과하여 걷지 않습니다. 문과 창문을 열어서 통과시키세요. 경로에 자체 벽 옵션을 제공합니다(예: 유령 무시).',
-          '정지 마커: 이러한 상태 마커 중 하나(예: 사망)를 얻은 토큰은 경로를 떠나 팔로우를 중지하고 리더의 추종자도 한 정지를 얻습니다. !tokencontroller set stopMarkers dead;red로 설정하세요. 이는 다른 Mod가 마커를 추가할 때도 작동합니다.',
+          '벽: 벽 설정이 켜져 있으면 순찰대와 추종자는 역동적인 조명 벽이나 닫힌 문 및 창문을 통과하여 걷지 않습니다. 문과 창문을 열어서 통과시키세요. 경로에 자체 walls 옵션을 지정할 수 있습니다(예: 유령에는 ignore).',
+          '정지 마커: 이러한 상태 마커 중 하나(예: dead)를 얻은 토큰은 경로를 떠나 팔로우를 중지하고 리더의 추종자도 한 정지를 얻습니다. !tokencontroller set stopMarkers dead;red로 설정하세요. 이는 다른 Mod가 마커를 추가할 때도 작동합니다.',
         ],
       },
       grids: {
@@ -9626,7 +9624,7 @@ const TokenControllerMod = (() => {
     },
     hints: {
       noTokens: 'Najpierw wybierz żetony na mapie.',
-      noRouteName: 'Na przykład: !tokencontroller dodaj Guard Walk U2R2D2L2',
+      noRouteName: 'Na przykład: !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: 'Wpisz !tokencontroller list, aby wyświetlić wszystkie trasy.',
       code: {
         empty: 'Na przykład: U2R2D2L2',
@@ -9637,14 +9635,14 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         'Narysuj trasę za pomocą narzędzia do rysowania, zaznacz ją (przeciągnij ramkę wokół cienkiego konturu, jeśli kliknięcie go nie zauważy), a następnie spróbuj ponownie.',
-      usageRoute: 'Opcje: tryb, interwał, max, losowy, ściany, start.',
+      usageRoute: 'Opcje: mode, interval, max, random, walls, start.',
       routeOnOtherPage: 'Narysowane trasy działają tylko na stronie, na której zostały narysowane.',
       startOnOtherPage: 'Wyczyść stały początek lub najpierw przesuń token na tę stronę.',
       noLeader:
         'Wybierz lidera i kliknij Lidera lub podaj jego nazwę: !tokencontroller follow Name',
       leaderNotFound:
         'Użyj nazwy tokena dokładnie tak, jak pokazano na mapie lub jego identyfikatora tokena.',
-      badJson: 'Wklej dokładnie tekst z eksportu !tokencontroller (lub ścieżek eksportu v4).',
+      badJson: 'Wklej dokładnie tekst z !tokencontroller export (lub v4 exportpaths).',
       unknownSetting: 'Wpisz !tokencontroller set, aby zobaczyć wszystkie ustawienia.',
       calibrateNeedsTokens:
         'Jeden żeton ustawia się na planszy; dwa żetony w sąsiednich komórkach wiersza również ustalają rozmiar komórki.',
@@ -9664,7 +9662,7 @@ const TokenControllerMod = (() => {
       combatTrackerOnly:
         'Wykrywanie walki jest ustawione na śledzenie tur, więc ten przełącznik nie działa, dopóki go nie zmienisz.',
       unitPx:
-        'Wersja 5 odczytuje rozmiar komórki z każdej strony, więc stare ustawienie liczby pikseli na jednostkę nie jest już używane. Jeśli tokeny nie są zgodne, użyj kalibracji !tokencontroller.',
+        'Wersja 5 odczytuje rozmiar komórki z każdej strony, więc stare ustawienie liczby pikseli na jednostkę nie jest już używane. Jeśli tokeny nie są zgodne, użyj !tokencontroller calibrate.',
     },
     values: {
       on: 'NA',
@@ -9837,59 +9835,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Ruch',
-        desc: 'komórka przesuwa się o jedną komórkę na krok; segment przesuwa cały krok (np. U3) na raz, tak jak zrobiła to wersja 4.',
+        desc: 'cell przesuwa się o jedną komórkę na krok; segment przesuwa cały krok (np. U3) na raz, tak jak zrobiła to wersja 4.',
       },
       facing: {
         label: 'Obróć żetony',
-        desc: 'Obróć żetony w stronę kierunku, w którym zmierzają: wyłączonego lub w stronę grafiki żetonu (w górę, w dół, w lewo lub w prawo).',
+        desc: 'Obróć żetony w stronę kierunku, w którym zmierzają: off (nie obracać), lub w stronę grafiki żetonu: up (w górę), down (w dół), left (w lewo) lub right (w prawo).',
       },
       combatDetection: {
         label: 'Wykrywanie walki',
-        desc: 'Jak zauważana jest walka: moduł śledzący (wyświetlacz tur jest otwarty, gdy ktoś w nim jest), ręczny (przyciski włączania/wyłączania walki) lub oba.',
+        desc: 'Jak zauważana jest walka: tracker (wyświetlacz tur jest otwarty, gdy ktoś w nim jest), manual (przyciski włączania/wyłączania walki) lub both (oba).',
       },
       combatBehaviour: {
         label: 'Zachowanie bojowe',
-        desc: 'Co patrole robią podczas walki: pauza, krok (poruszaj się raz po każdej turze) lub ignorowanie (kontynuuj ruch).',
+        desc: 'Co patrole robią podczas walki: pause (pauza), step (poruszaj się raz po każdej turze) lub ignore (kontynuuj ruch).',
       },
       lockMode: {
         label: 'Tryb blokady',
-        desc: 'Jak Lock przechowuje token: natywny (blokada pozycji Roll20, więc nikt nie może go przeciągnąć), przywrócenie (ruchy są cofane) lub zamrożenie (przestaje patrolować i podążać, ale nadal można go przeciągać).',
+        desc: 'Jak Lock przechowuje token: native (blokada pozycji Roll20, więc nikt nie może go przeciągnąć), revert (ruchy są cofane) lub freeze (przestaje patrolować i podążać, ale nadal można go przeciągać).',
       },
       lockMarker: {
         label: 'Znacznik blokady',
-        desc: 'Znacznik stanu widoczny na zablokowanych żetonach lub brak. Gracze mogą widzieć znaczniki.',
+        desc: 'Znacznik stanu widoczny na zablokowanych żetonach lub none (brak). Gracze mogą widzieć znaczniki.',
       },
       followMode: {
         label: 'Tryb śledzenia',
-        desc: 'szlak: wyznawcy idą gęsiego śladami przywódcy. formacja: obserwujący utrzymują swoje miejsce wokół lidera (przeciągnij obserwującego, aby zmienić jego miejsce).',
+        desc: 'trail: wyznawcy idą gęsiego śladami przywódcy. formation: obserwujący utrzymują swoje miejsce wokół lidera (przeciągnij obserwującego, aby zmienić jego miejsce).',
       },
       manualMove: {
         label: 'Przeciąganie patrolu',
-        desc: 'Gdy przeciągniesz żeton patrolowania: kontynuuj (trasa będzie kontynuowana od miejsca, w którym go upuściłeś) lub zatrzymaj (patrol zakończy się).',
+        desc: 'Gdy przeciągniesz żeton patrolowania: continue (trasa będzie kontynuowana od miejsca, w którym go upuściłeś) lub stop (patrol zakończy się).',
       },
       stopMarkers: {
         label: 'Zatrzymaj znaczniki',
-        desc: 'Znaczniki stanu, które usuwają żeton z trasy i zatrzymują go, oddzielając je średnikami (na przykład martwy; czerwony) lub żadnym. Podążający za liderem posiadającym jeden z tych znaczników również się zatrzymują.',
+        desc: 'Znaczniki stanu, które usuwają żeton z trasy i zatrzymują go, oddzielając je średnikami (na przykład dead;red) lub none (żadnym). Podążający za liderem posiadającym jeden z tych znaczników również się zatrzymują.',
       },
       markerAction: {
         label: 'Zatrzymaj działanie znacznika',
-        desc: 'Co robi żeton patrolujący, gdy otrzyma znacznik zatrzymania: zatrzymuje się (pozostaje tam, gdzie był) lub resetuje (wraca do miejsca, w którym zaczął).',
+        desc: 'Co robi żeton patrolujący, gdy otrzyma znacznik zatrzymania: stop (pozostaje tam, gdzie był) lub reset (wraca do miejsca, w którym zaczął).',
       },
       wallMode: {
         label: 'Ściany',
-        desc: 'Co patrole i towarzysze robią przy dynamicznym oświetlaniu ścian oraz zamkniętych drzwi i okien: ignoruj (przejdź), przytrzymaj (poczekaj, aż droga będzie wolna, np. aż otworzą się drzwi) lub odwróć się (patrole zawracają). Każda trasa może wybrać własną, więc duchy nadal mogą przechodzić przez ściany.',
+        desc: 'Co patrole i towarzysze robią przy dynamicznym oświetlaniu ścian oraz zamkniętych drzwi i okien: ignore (przejdź), hold (poczekaj, aż droga będzie wolna, np. aż otworzą się drzwi) lub turn (patrole zawracają). Każda trasa może wybrać własną, więc duchy nadal mogą przechodzić przez ściany.',
       },
       wallCheck: {
         label: 'Kontrola ściany',
-        desc: 'środek: tylko środek żetonu musi znajdować się z dala od ścian. szerokość: robi to cały żeton, więc duży żeton nie może przecisnąć się przez wąską szczelinę.',
+        desc: 'centre: tylko środek żetonu musi znajdować się z dala od ścian. width: robi to cały żeton, więc duży żeton nie może przecisnąć się przez wąską szczelinę.',
       },
       oneWayWalls: {
         label: 'Ściany jednokierunkowe',
-        desc: 'Czy ściany jednokierunkowe zatrzymują żetony (blok), czy nie (pas).',
+        desc: 'Czy ściany jednokierunkowe zatrzymują żetony (block), czy nie (pass).',
       },
       transparentWalls: {
         label: 'Przezroczyste ściany',
-        desc: 'Niezależnie od tego, czy przezroczyste ściany, które przepuszczają światło, zatrzymują żetony (blok), czy nie (przechodzą).',
+        desc: 'Niezależnie od tego, czy przezroczyste ściany, które przepuszczają światło, zatrzymują żetony (block), czy nie (pass).',
       },
       buttonStep: {
         label: 'Komórki na kliknięcie',
@@ -9916,7 +9914,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Pokaż menu.',
       start: 'Umieść wybrane żetony na trasie.',
-      stop: 'Zatrzymaj wybrane żetony (patrole i podążające za nimi), wszystkie żetony na trasie lub wszystkie.',
+      stop: 'Zatrzymaj wybrane żetony (patrole i podążające za nimi), wszystkie żetony na trasie lub all (wszystkie).',
       reset: 'Wróć żetony do miejsca, w którym rozpoczęły się i zatrzymaj je.',
       pause: 'Wstrzymaj lub wznów każdy patrol.',
       lock: 'Przytrzymaj wybrane żetony w miejscu lub puść je.',
@@ -9929,12 +9927,12 @@ const TokenControllerMod = (() => {
       bounce:
         'Utwórz trasę, po której żetony wędrują wewnątrz wybranego zamkniętego rysunku, odbijając się od jego krawędzi.',
       record: 'Zapisz trasę przesuwając wybrany token przyciskami lub przeciągając go.',
-      route: 'Zmień opcję trasy: tryb, interwał, maks., losowo, ściany lub start.',
+      route: 'Zmień opcję trasy: mode, interval, max, random, walls, start.',
       show: 'Pokaż szczegóły trasy i przyciski.',
       rename: 'Zmień nazwę trasy.',
       copy: 'Skopiuj trasę pod nową nazwą.',
       remove: 'Usuń trasę (najpierw pyta).',
-      ids: 'Działaj na tokenach z tymi identyfikatorami, a nie na wybranych, aby inne Mody, takie jak Karty Skryptów, mogły kontrolować tokeny. usuń --ids usuwa tokeny ze swoich tras; nigdy nie usuwa trasy.',
+      ids: 'Działaj na tokenach z tymi identyfikatorami, a nie na wybranych, aby inne Mody, takie jak Karty Skryptów, mogły kontrolować tokeny. remove --ids usuwa tokeny ze swoich tras; nigdy nie usuwa trasy.',
       list: 'Wypisz trasy lub tokeny, które są kontrolowane.',
       examples: 'Dodaj przykładowe trasy.',
       export: 'Pokaż trasy jako tekst do skopiowania do innej gry.',
@@ -9990,14 +9988,14 @@ const TokenControllerMod = (() => {
         heading: 'Opcje trasy',
         colOption: 'Opcja',
         colMeaning: 'Oznaczający',
-        mode: 'pętla, ping-pong (w tę i z powrotem) lub raz.',
+        mode: 'loop (pętla), pingpong (tam i z powrotem) lub once (raz).',
         interval: 'Milisekundy na krok dla tej trasy lub 0 dla interwału globalnego.',
         max: 'Najwięcej żetonów, które mogą znajdować się na trasie jednocześnie, lub 0 w przypadku braku limitu.',
         random: 'on: każdy żeton zaczyna się w losowym punkcie na trasie.',
         walls:
-          'ignoruj (przejdź przez ściany), przytrzymaj (czekaj przy ścianach i zamkniętych drzwiach), odwróć się (odwróć) lub domyśl (użyj ustawienia Ściany).',
+          'ignore (przejdź przez ściany), hold (czekaj przy ścianach i zamkniętych drzwiach), turn (odwróć) lub default (użyj ustawienia Ściany).',
         start:
-          'set: żetony przeskakują na pozycję wybranego żetonu po uruchomieniu. jasne: zaczynają tam, gdzie stoją.',
+          'set: żetony przeskakują na pozycję wybranego żetonu po uruchomieniu. clear: zaczynają tam, gdzie stoją.',
       },
       tokens: {
         heading: 'Tokeny kontrolne',
@@ -10005,12 +10003,12 @@ const TokenControllerMod = (() => {
           'Token znajduje się na jednej trasie w danym momencie. Rozpoczęcie na innej trasie zastępuje pierwszą.',
           'Zatrzymaj pozostawia żetony tam, gdzie się znajdują. Reset przywraca je tam, gdzie były przed rozpoczęciem, na ich pierwotnej warstwie.',
           'Zamek utrzymuje żeton na miejscu. Zablokowane tokeny nie patrolują ani nie podążają, dopóki nie zostaną odblokowane.',
-          'Obserwuj: wybierz lidera i kliknij Lidera, następnie wybierz obserwujących i kliknij Obserwuj. Możesz także wpisać imię lidera: !tokencontroller podążaj za Goblinem Bossem. Obserwujący podążają za tokenami, które patrolują, tokenami, które przeciągasz i tokenami przenoszonymi przez TokenMod.',
+          'Obserwuj: wybierz lidera i kliknij Lidera, następnie wybierz obserwujących i kliknij Obserwuj. Możesz także wpisać imię lidera: !tokencontroller follow Goblin Boss. Obserwujący podążają za tokenami, które patrolują, tokenami, które przeciągasz i tokenami przenoszonymi przez TokenMod.',
           'Obserwujący mogą podążać za innymi obserwującymi, tworząc łańcuch lub kolumnę.',
           'W rzędzie każdy podążający zostaje na tyle daleko z tyłu, by nie nachodzić na żeton przed sobą, według dłuższego boku każdego z nich, więc wozy i samochody większe niż jedno pole nie nakładają się na siebie.',
           'Przeciągnięcie żetonu patrolowania powoduje kontynuację patrolu od miejsca, w którym go upuściłeś, chyba że przeciąganie patrolu zostanie zatrzymane.',
-          'Ściany: przy włączonej opcji Ściany patrole i towarzysze nie przechodzą przez dynamicznie oświetlane ściany lub zamknięte drzwi i okna; otwarte drzwi i okna ich przepuszczają. Nadaj trasie opcję własnych ścian (na przykład ignorowanie ducha).',
-          'Znaczniki zatrzymania: żeton, który otrzyma jeden z tych znaczników statusu (na przykład martwy), opuszcza swoją trasę i przestaje podążać, a także zwolennicy lidera, którzy również otrzymują jeden przystanek. Ustaw je za pomocą !tokencontroller set stopMarkers dead;red. Działa to również, gdy inny Mod dodaje znacznik.',
+          'Ściany: przy włączonej opcji Ściany patrole i towarzysze nie przechodzą przez dynamicznie oświetlane ściany lub zamknięte drzwi i okna; otwarte drzwi i okna ich przepuszczają. Nadaj trasie własną opcję walls (na przykład ignore dla ducha).',
+          'Znaczniki zatrzymania: żeton, który otrzyma jeden z tych znaczników statusu (na przykład dead), opuszcza swoją trasę i przestaje podążać, a także zwolennicy lidera, którzy również otrzymują jeden przystanek. Ustaw je za pomocą !tokencontroller set stopMarkers dead;red. Działa to również, gdy inny Mod dodaje znacznik.',
         ],
       },
       grids: {
@@ -10041,7 +10039,7 @@ const TokenControllerMod = (() => {
       settings: {
         heading: 'Ustawienia',
         intro:
-          'Zmień ustawienia z menu za pomocą !tokencontroller ustawionego na <ustawienie> <wartość> lub na stronie ustawień Mod na ekranie Skrypty API.',
+          'Zmień ustawienia z menu za pomocą !tokencontroller set <ustawienie> <wartość> lub na stronie ustawień Mod na ekranie Skrypty API.',
         colKey: 'Klawisz',
         colName: 'Ustawienie',
         colDesc: 'Opis',
@@ -10214,7 +10212,7 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         'Desenhe a rota com uma ferramenta de desenho, selecione-a (arraste uma caixa à volta de um contorno fino se clicar em errado) e tente novamente.',
-      usageRoute: 'Opções: modo, intervalo, máximo, aleatório, paredes, início.',
+      usageRoute: 'Opções: mode, interval, max, random, walls, start.',
       routeOnOtherPage: 'As rotas desenhadas funcionam apenas na página em que foram desenhadas.',
       startOnOtherPage: 'Limpe o início fixo ou mova primeiro o token para essa página.',
       noLeader:
@@ -10416,59 +10414,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Movimento',
-        desc: 'a célula move uma célula por etapa; segmento move um passo inteiro (como U3) de uma só vez, como fez a versão 4.',
+        desc: 'cell move uma célula por etapa; segment move um passo inteiro (como U3) de uma só vez, como fez a versão 4.',
       },
       facing: {
         label: 'Fichas de Turno',
-        desc: 'Vire as fichas para onde vão: para fora, ou para a direção para onde a arte da ficha está virada (para cima, para baixo, para a esquerda ou para a direita).',
+        desc: 'Vire as fichas para onde vão: off (não vire), ou para a direção para onde a arte da ficha está virada: up (para cima), down (para baixo), left (para a esquerda) ou right (para a direita).',
       },
       combatDetection: {
         label: 'Detecção de Combate',
-        desc: 'Como o combate é percebido: rastreador (o rastreador de turno está aberto com alguém nele), manual (os botões Ligar/Desligar Combate) ou ambos.',
+        desc: 'Como o combate é percebido: tracker (o rastreador de turno está aberto com alguém nele), manual (os botões Ligar/Desligar Combate) ou both (ambos).',
       },
       combatBehaviour: {
         label: 'Comportamento de Combate',
-        desc: 'O que as patrulhas fazem em combate: pausar, pisar (mover-se uma vez de cada vez que passa o turno) ou ignorar (continuar em movimento).',
+        desc: 'O que as patrulhas fazem em combate: pause (pausar), step (mover-se uma vez de cada vez que passa o turno) ou ignore (continuar em movimento).',
       },
       lockMode: {
         label: 'Modo de bloqueio',
-        desc: 'Como Lock mantém um token: nativo (bloqueio de posição do próprio Roll20, para que ninguém o possa arrastar), reverter (os movimentos são desfeitos) ou congelar (deixa de patrulhar e seguir, mas ainda pode ser arrastado).',
+        desc: 'Como Lock mantém um token: native (bloqueio de posição do próprio Roll20, para que ninguém o possa arrastar), revert (os movimentos são desfeitos) ou freeze (deixa de patrulhar e seguir, mas ainda pode ser arrastado).',
       },
       lockMarker: {
         label: 'Marcador de bloqueio',
-        desc: 'Marcador de estado mostrado em tokens bloqueados ou nenhum. Os jogadores podem ver os marcadores.',
+        desc: 'Marcador de estado mostrado em tokens bloqueados ou none (nenhum). Os jogadores podem ver os marcadores.',
       },
       followMode: {
         label: 'Modo Seguir',
-        desc: 'trilho: os seguidores caminham em fila indiana seguindo os passos do líder. formação: os seguidores mantêm o seu lugar à volta do líder (arraste um seguidor para mudar o seu lugar).',
+        desc: 'trail: os seguidores caminham em fila indiana seguindo os passos do líder. formation: os seguidores mantêm o seu lugar à volta do líder (arraste um seguidor para mudar o seu lugar).',
       },
       manualMove: {
         label: 'Arrastando uma patrulha',
-        desc: 'Ao arrastar uma ficha de patrulha: continue (a rota continua a partir do local onde a largou) ou pare (a patrulha termina).',
+        desc: 'Ao arrastar uma ficha de patrulha: continue (a rota continua a partir do local onde a largou) ou stop (a patrulha termina).',
       },
       stopMarkers: {
         label: 'Marcadores de paragem',
-        desc: 'Marcadores de estado que desviam um token da sua rota e o impedem de o seguir, separados por ponto e vírgula (por exemplo, morto; vermelho) ou nenhum. Os seguidores de um líder com um destes marcadores também param.',
+        desc: 'Marcadores de estado que desviam um token da sua rota e o impedem de o seguir, separados por ponto e vírgula (por exemplo, dead;red) ou none (nenhum). Os seguidores de um líder com um destes marcadores também param.',
       },
       markerAction: {
         label: 'Parar a ação do marcador',
-        desc: 'O que faz uma ficha de patrulha quando recebe um Marcador de Paragem: parar (permanece onde está) ou reiniciar (volta para onde começou).',
+        desc: 'O que faz uma ficha de patrulha quando recebe um Marcador de Paragem: stop (permanece onde está) ou reset (volta para onde começou).',
       },
       wallMode: {
         label: 'Paredes',
-        desc: 'O que as patrulhas e os seguidores fazem em paredes de iluminação dinâmica e portas e janelas fechadas: ignorar (passar), segurar (esperar até que o caminho esteja livre, por exemplo, até que uma porta se abra) ou virar (as patrulhas regressam). Cada rota pode escolher a sua própria, pelo que os fantasmas ainda podem atravessar paredes.',
+        desc: 'O que as patrulhas e os seguidores fazem em paredes de iluminação dinâmica e portas e janelas fechadas: ignore (passar), hold (esperar até que o caminho esteja livre, por exemplo, até que uma porta se abra) ou turn (as patrulhas regressam). Cada rota pode escolher a sua própria, pelo que os fantasmas ainda podem atravessar paredes.',
       },
       wallCheck: {
         label: 'Verificação de parede',
-        desc: 'centro: apenas o meio de uma ficha deve estar afastado das paredes. largura: todo o token o faz, pelo que um token grande não pode passar por uma lacuna estreita.',
+        desc: 'centre: apenas o meio de uma ficha deve estar afastado das paredes. width: todo o token o faz, pelo que um token grande não pode passar por uma lacuna estreita.',
       },
       oneWayWalls: {
         label: 'Paredes Unidirecionais',
-        desc: 'Se as paredes unidirecionais param os tokens (bloquear) ou não (passar).',
+        desc: 'Se as paredes unidirecionais param os tokens (block) ou não (pass).',
       },
       transparentWalls: {
         label: 'Paredes transparentes',
-        desc: 'Sejam paredes transparentes, que deixam passar a luz, fichas de paragem (bloqueio) ou não (passagem).',
+        desc: 'Sejam paredes transparentes, que deixam passar a luz, fichas de paragem (block) ou não (pass).',
       },
       buttonStep: {
         label: 'Células por clique',
@@ -10495,7 +10493,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Mostre o menu.',
       start: 'Coloque os tokens selecionados numa rota.',
-      stop: 'Pare os tokens selecionados (patrulhas e seguimento), todos os tokens de uma rota ou todos.',
+      stop: 'Pare os tokens selecionados (patrulhas e seguimento), todos os tokens de uma rota ou all (todos).',
       reset: 'Volte a colocar os tokens para onde começaram e pare-os.',
       pause: 'Faça uma pausa ou retome cada patrulha.',
       lock: 'Segure os tokens selecionados no lugar ou solte-os.',
@@ -10508,7 +10506,7 @@ const TokenControllerMod = (() => {
       bounce:
         'Crie uma rota na qual os tokens vagueiam dentro do desenho fechado selecionado, ricocheteando nas suas margens.',
       record: 'Grave uma rota movendo o token selecionado com botões ou arrastando-o.',
-      route: 'Altere uma opção de rota: modo, intervalo, máximo, aleatório, paredes ou início.',
+      route: 'Altere uma opção de rota: mode, interval, max, random, walls, start.',
       show: 'Mostrar detalhes e botões de uma rota.',
       rename: 'Renomeie uma rota.',
       copy: 'Copie uma rota com um novo nome.',
@@ -10569,14 +10567,14 @@ const TokenControllerMod = (() => {
         heading: 'Opções de rota',
         colOption: 'Opção',
         colMeaning: 'Significado',
-        mode: 'loop, pingue-pongue (para a frente e para trás) ou uma vez.',
+        mode: 'loop (laço), pingpong (vai e volta) ou once (uma vez).',
         interval: 'Milissegundos por passo para esta rota ou 0 para o intervalo global.',
         max: 'O maior número de tokens que podem estar na rota de uma só vez, ou 0 sem limite.',
         random: 'on: cada token começa num ponto aleatório ao longo da rota.',
         walls:
-          'ignorar (atravessar paredes), segurar (esperar nas paredes e portas fechadas), virar (voltar atrás) ou padrão (utilizar a definição Paredes).',
+          'ignore (atravessar paredes), hold (esperar nas paredes e portas fechadas), turn (voltar atrás) ou default (utilizar a definição Paredes).',
         start:
-          'set: os tokens saltam para a posição do token selecionado quando são iniciados. claro: começam onde estão.',
+          'set: os tokens saltam para a posição do token selecionado quando são iniciados. clear: começam onde estão.',
       },
       tokens: {
         heading: 'Controle de tokens',
@@ -10588,8 +10586,8 @@ const TokenControllerMod = (() => {
           'Os seguidores podem seguir outros seguidores, formando uma corrente ou coluna.',
           'Em fila indiana, cada seguidor fica suficientemente atrás para não tocar no token da frente, pelo lado maior de cada um, pelo que carroças e carros maiores do que um quadrado não se sobrepõem.',
           'Arrastar uma ficha de patrulha continua a patrulha a partir do local onde a libertou, a menos que Arrastar uma Patrulha esteja definido para parar.',
-          'Paredes: com a definição Paredes ativada, as patrulhas e os seguidores não transitam por paredes com iluminação dinâmica ou portas e janelas fechadas; portas e janelas abertas deixam-nos passar. Dê a uma rota a sua própria opção de paredes (por exemplo, ignorar um fantasma).',
-          'Marcadores de paragem: um token que recebe um destes marcadores de estado (por exemplo, morto) sai da sua rota e deixa de seguir, e os seguidores de um líder que recebe uma paragem também. Defina-os com !tokencontroller set stopMarkers dead;red. Isto também funciona quando outro Mod adiciona o marcador.',
+          'Paredes: com a definição Paredes ativada, as patrulhas e os seguidores não transitam por paredes com iluminação dinâmica ou portas e janelas fechadas; portas e janelas abertas deixam-nos passar. Dê a uma rota a sua própria opção walls (por exemplo, ignore para um fantasma).',
+          'Marcadores de paragem: um token que recebe um destes marcadores de estado (por exemplo, dead) sai da sua rota e deixa de seguir, e os seguidores de um líder que recebe uma paragem também. Defina-os com !tokencontroller set stopMarkers dead;red. Isto também funciona quando outro Mod adiciona o marcador.',
         ],
       },
       grids: {
@@ -10793,7 +10791,7 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         'Desenhe a rota com uma ferramenta de desenho, selecione-a (arraste uma caixa ao redor de um contorno fino se clicar em errado) e tente novamente.',
-      usageRoute: 'Opções: modo, intervalo, máximo, aleatório, paredes, início.',
+      usageRoute: 'Opções: mode, interval, max, random, walls, start.',
       routeOnOtherPage: 'As rotas desenhadas funcionam apenas na página em que foram desenhadas.',
       startOnOtherPage: 'Limpe o início fixo ou mova o token para essa página primeiro.',
       noLeader: 'Selecione o líder e clique em Líder, ou dê seu nome: !tokencontroller follow Name',
@@ -10992,59 +10990,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Movimento',
-        desc: 'a célula move uma célula por etapa; segmento move uma etapa inteira (como U3) de uma só vez, como fez a versão 4.',
+        desc: 'cell move uma célula por etapa; segment move uma etapa inteira (como U3) de uma só vez, como fez a versão 4.',
       },
       facing: {
         label: 'Fichas de Turno',
-        desc: 'Vire as fichas para onde elas estão indo: para fora, ou para a direção que a arte da ficha está voltada (para cima, para baixo, para a esquerda ou para a direita).',
+        desc: 'Vire as fichas para onde elas estão indo: off (não vire), ou para a direção que a arte da ficha está voltada: up (para cima), down (para baixo), left (para a esquerda) ou right (para a direita).',
       },
       combatDetection: {
         label: 'Detecção de Combate',
-        desc: 'Como o combate é percebido: rastreador (o rastreador de turno está aberto com alguém nele), manual (os botões Ligar/Desligar Combate) ou ambos.',
+        desc: 'Como o combate é percebido: tracker (o rastreador de turno está aberto com alguém nele), manual (os botões Ligar/Desligar Combate) ou both (ambos).',
       },
       combatBehaviour: {
         label: 'Comportamento de Combate',
-        desc: 'O que as patrulhas fazem em combate: pausar, pisar (mover-se uma vez cada vez que passa o turno) ou ignorar (continuar em movimento).',
+        desc: 'O que as patrulhas fazem em combate: pause (pausar), step (mover-se uma vez cada vez que passa o turno) ou ignore (continuar em movimento).',
       },
       lockMode: {
         label: 'Modo de bloqueio',
-        desc: 'Como Lock mantém um token: nativo (bloqueio de posição do próprio Roll20, para que ninguém possa arrastá-lo), reverter (os movimentos são desfeitos) ou congelar (ele para de patrulhar e seguir, mas ainda pode ser arrastado).',
+        desc: 'Como Lock mantém um token: native (bloqueio de posição do próprio Roll20, para que ninguém possa arrastá-lo), revert (os movimentos são desfeitos) ou freeze (ele para de patrulhar e seguir, mas ainda pode ser arrastado).',
       },
       lockMarker: {
         label: 'Marcador de bloqueio',
-        desc: 'Marcador de status mostrado em tokens bloqueados ou nenhum. Os jogadores podem ver os marcadores.',
+        desc: 'Marcador de status mostrado em tokens bloqueados ou none (nenhum). Os jogadores podem ver os marcadores.',
       },
       followMode: {
         label: 'Modo Seguir',
-        desc: 'trilha: os seguidores caminham em fila indiana seguindo os passos do líder. formação: os seguidores mantêm seu lugar ao redor do líder (arraste um seguidor para mudar seu lugar).',
+        desc: 'trail: os seguidores caminham em fila indiana seguindo os passos do líder. formation: os seguidores mantêm seu lugar ao redor do líder (arraste um seguidor para mudar seu lugar).',
       },
       manualMove: {
         label: 'Arrastando uma patrulha',
-        desc: 'Ao arrastar uma ficha de patrulha: continue (a rota continua de onde você a soltou) ou pare (a patrulha termina).',
+        desc: 'Ao arrastar uma ficha de patrulha: continue (a rota continua de onde você a soltou) ou stop (a patrulha termina).',
       },
       stopMarkers: {
         label: 'Marcadores de parada',
-        desc: 'Marcadores de status que desviam um token de sua rota e o impedem de segui-lo, separados por ponto e vírgula (por exemplo, morto; vermelho) ou nenhum. Seguidores de um líder com um desses marcadores também param.',
+        desc: 'Marcadores de status que desviam um token de sua rota e o impedem de segui-lo, separados por ponto e vírgula (por exemplo, dead;red) ou none (nenhum). Seguidores de um líder com um desses marcadores também param.',
       },
       markerAction: {
         label: 'Parar ação do marcador',
-        desc: 'O que uma ficha de patrulha faz quando recebe um Marcador de Parada: parar (permanece onde está) ou reiniciar (volta para onde começou).',
+        desc: 'O que uma ficha de patrulha faz quando recebe um Marcador de Parada: stop (permanece onde está) ou reset (volta para onde começou).',
       },
       wallMode: {
         label: 'Paredes',
-        desc: 'O que as patrulhas e os seguidores fazem em paredes de iluminação dinâmica e portas e janelas fechadas: ignorar (passar), segurar (esperar até que o caminho esteja livre, por exemplo, até que uma porta se abra) ou virar (as patrulhas voltam). Cada rota pode escolher a sua própria, então os fantasmas ainda podem atravessar paredes.',
+        desc: 'O que as patrulhas e os seguidores fazem em paredes de iluminação dinâmica e portas e janelas fechadas: ignore (passar), hold (esperar até que o caminho esteja livre, por exemplo, até que uma porta se abra) ou turn (as patrulhas voltam). Cada rota pode escolher a sua própria, então os fantasmas ainda podem atravessar paredes.',
       },
       wallCheck: {
         label: 'Verificação de parede',
-        desc: 'centro: apenas o meio de uma ficha deve ficar longe das paredes. largura: o token inteiro o faz, portanto, um token grande não pode passar por uma lacuna estreita.',
+        desc: 'centre: apenas o meio de uma ficha deve ficar longe das paredes. width: o token inteiro o faz, portanto, um token grande não pode passar por uma lacuna estreita.',
       },
       oneWayWalls: {
         label: 'Paredes Unidirecionais',
-        desc: 'Se as paredes unidirecionais param os tokens (bloquear) ou não (passar).',
+        desc: 'Se as paredes unidirecionais param os tokens (block) ou não (pass).',
       },
       transparentWalls: {
         label: 'Paredes transparentes',
-        desc: 'Sejam paredes transparentes, que deixam passar luz, fichas de parada (bloqueio) ou não (passagem).',
+        desc: 'Sejam paredes transparentes, que deixam passar luz, fichas de parada (block) ou não (pass).',
       },
       buttonStep: {
         label: 'Células por clique',
@@ -11071,7 +11069,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Mostre o cardápio.',
       start: 'Coloque os tokens selecionados em uma rota.',
-      stop: 'Pare os tokens selecionados (patrulhas e seguimento), todos os tokens em uma rota ou todos.',
+      stop: 'Pare os tokens selecionados (patrulhas e seguimento), todos os tokens em uma rota ou all (todos).',
       reset: 'Retorne os tokens para onde eles começaram e pare-os.',
       pause: 'Pause ou retome cada patrulha.',
       lock: 'Segure os tokens selecionados no lugar ou solte-os.',
@@ -11084,7 +11082,7 @@ const TokenControllerMod = (() => {
       bounce:
         'Crie uma rota na qual os tokens vagam dentro do desenho fechado selecionado, ricocheteando em suas bordas.',
       record: 'Grave uma rota movendo o token selecionado com botões ou arrastando-o.',
-      route: 'Altere uma opção de rota: modo, intervalo, máximo, aleatório, paredes ou início.',
+      route: 'Altere uma opção de rota: mode, interval, max, random, walls, start.',
       show: 'Mostrar detalhes e botões de uma rota.',
       rename: 'Renomeie uma rota.',
       copy: 'Copie uma rota com um novo nome.',
@@ -11145,14 +11143,14 @@ const TokenControllerMod = (() => {
         heading: 'Opções de rota',
         colOption: 'Opção',
         colMeaning: 'Significado',
-        mode: 'loop, pingue-pongue (para frente e para trás) ou uma vez.',
+        mode: 'loop (laço), pingpong (vai e volta) ou once (uma vez).',
         interval: 'Milissegundos por etapa para esta rota ou 0 para o intervalo global.',
         max: 'O maior número de tokens que podem estar na rota de uma só vez, ou 0 sem limite.',
         random: 'on: cada token começa em um ponto aleatório ao longo da rota.',
         walls:
-          'ignorar (atravessar paredes), segurar (esperar nas paredes e portas fechadas), virar (voltar) ou padrão (usar a configuração Paredes).',
+          'ignore (atravessar paredes), hold (esperar nas paredes e portas fechadas), turn (voltar) ou default (usar a configuração Paredes).',
         start:
-          'set: os tokens saltam para a posição do token selecionado quando são iniciados. claro: eles começam onde estão.',
+          'set: os tokens saltam para a posição do token selecionado quando são iniciados. clear: eles começam onde estão.',
       },
       tokens: {
         heading: 'Controle de tokens',
@@ -11164,8 +11162,8 @@ const TokenControllerMod = (() => {
           'Os seguidores podem seguir outros seguidores, formando uma corrente ou coluna.',
           'Em fila indiana, cada seguidor fica atrás o bastante para não encostar no token da frente, pelo lado maior de cada um, então carroças e carros maiores que um quadrado não se sobrepõem.',
           'Arrastar uma ficha de patrulha continua a patrulha de onde você a soltou, a menos que Arrastar uma Patrulha esteja definido para parar.',
-          'Paredes: com a configuração Paredes ativada, patrulhas e seguidores não transitam por paredes com iluminação dinâmica ou portas e janelas fechadas; portas e janelas abertas os deixam passar. Dê a uma rota sua própria opção de paredes (por exemplo, ignorar um fantasma).',
-          'Marcadores de parada: um token que recebe um desses marcadores de status (por exemplo, morto) sai de sua rota e para de seguir, e os seguidores de um líder que recebe uma parada também. Defina-os com !tokencontroller set stopMarkers dead;red. Isso também funciona quando outro Mod adiciona o marcador.',
+          'Paredes: com a configuração Paredes ativada, patrulhas e seguidores não transitam por paredes com iluminação dinâmica ou portas e janelas fechadas; portas e janelas abertas os deixam passar. Dê a uma rota sua própria opção walls (por exemplo, ignore para um fantasma).',
+          'Marcadores de parada: um token que recebe um desses marcadores de status (por exemplo, dead) sai de sua rota e para de seguir, e os seguidores de um líder que recebe uma parada também. Defina-os com !tokencontroller set stopMarkers dead;red. Isso também funciona quando outro Mod adiciona o marcador.',
         ],
       },
       grids: {
@@ -11360,7 +11358,7 @@ const TokenControllerMod = (() => {
     },
     hints: {
       noTokens: 'Сначала выберите жетоны на карте.',
-      noRouteName: 'Например: !tokencontroller добавить Guard Walk U2R2D2L2',
+      noRouteName: 'Например: !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: 'Введите !tokencontroller list, чтобы просмотреть все маршруты.',
       code: {
         empty: 'Например: U2R2D2L2',
@@ -11370,16 +11368,16 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         'Нарисуйте маршрут с помощью инструмента рисования, выберите его (перетащите рамку вокруг тонкого контура, если щелчок не промахнулся), затем повторите попытку.',
-      usageRoute: 'Опции: режим, интервал, максимум, случайный, стены, старт.',
+      usageRoute: 'Опции: mode, interval, max, random, walls, start.',
       routeOnOtherPage:
         'Нарисованные маршруты работают только на той странице, на которой они были нарисованы.',
       startOnOtherPage:
         'Очистите фиксированное начало или сначала переместите токен на эту страницу.',
       noLeader:
-        'Выберите лидера и нажмите «Лидер» или укажите его имя: !tokencontroller Follow Name',
+        'Выберите лидера и нажмите «Лидер» или укажите его имя: !tokencontroller follow Name',
       leaderNotFound:
         'Используйте имя токена точно так, как показано на карте, или его идентификатор токена.',
-      badJson: 'Вставьте текст из экспорта !tokencontroller (или пути экспорта v4).',
+      badJson: 'Вставьте текст из !tokencontroller export (или exportpaths в v4).',
       unknownSetting: 'Введите !tokencontroller set, чтобы увидеть все настройки.',
       calibrateNeedsTokens:
         'Один жетон выравнивает сетку; два токена в соседних ячейках строки также фиксируют размер ячейки.',
@@ -11401,7 +11399,7 @@ const TokenControllerMod = (() => {
       combatTrackerOnly:
         'Обнаружение боя настроено на отслеживание поворотов, поэтому этот переключатель не будет действовать, пока вы его не измените.',
       unitPx:
-        'Версия 5 считывает размер ячейки с каждой страницы, поэтому старая настройка «Пикселей на единицу» больше не используется. Если токены не совпадают, используйте !tokencontroller калибровать.',
+        'Версия 5 считывает размер ячейки с каждой страницы, поэтому старая настройка «Пикселей на единицу» больше не используется. Если токены не совпадают, используйте !tokencontroller calibrate.',
     },
     values: {
       on: 'На',
@@ -11575,59 +11573,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Движение',
-        desc: 'ячейка перемещается на одну ячейку за шаг; сегмент перемещается на целый шаг (например, U3), как это было в версии 4.',
+        desc: 'cell перемещается на одну ячейку за шаг; segment перемещается на целый шаг (например, U3), как это было в версии 4.',
       },
       facing: {
         label: 'Жетоны хода',
-        desc: 'Поверните жетоны лицом туда, куда они направляются: в сторону или в ту сторону, куда обращено изображение жетона (вверх, вниз, влево или вправо).',
+        desc: 'Поверните жетоны лицом туда, куда они направляются: off (не поворачивать), или в ту сторону, куда обращено изображение жетона: up (вверх), down (вниз), left (влево) или right (вправо).',
       },
       combatDetection: {
         label: 'Боевое обнаружение',
-        desc: 'Как замечен бой: трекерный (трекер хода открыт, в нем кто-то есть), ручной (кнопки включения/выключения боя) или и то, и другое.',
+        desc: 'Как замечен бой: tracker (трекер хода открыт, в нем кто-то есть), manual (кнопки включения/выключения боя) или both (и то, и другое).',
       },
       combatBehaviour: {
         label: 'Боевое поведение',
-        desc: 'Что патрули делают в бою: делают паузу, шагают (двигаются один раз при каждом прохождении хода) или игнорируют (продолжают двигаться).',
+        desc: 'Что патрули делают в бою: pause (делают паузу), step (двигаются один раз при каждом прохождении хода) или ignore (продолжают двигаться).',
       },
       lockMode: {
         label: 'Режим блокировки',
-        desc: 'Как Lock удерживает токен: собственный (собственная блокировка позиции Roll20, поэтому никто не может его перетаскивать), возврат (движения отменяются) или заморозка (он прекращает патрулирование и отслеживание, но его все равно можно перетаскивать).',
+        desc: 'Как Lock удерживает токен: native (собственная блокировка позиции Roll20, поэтому никто не может его перетаскивать), revert (движения отменяются) или freeze (он прекращает патрулирование и отслеживание, но его все равно можно перетаскивать).',
       },
       lockMarker: {
         label: 'Маркер блокировки',
-        desc: 'Маркер статуса отображается на заблокированных жетонах или отсутствует. Игроки могут видеть маркеры.',
+        desc: 'Маркер статуса отображается на заблокированных жетонах или none (отсутствует). Игроки могут видеть маркеры.',
       },
       followMode: {
         label: 'Режим следования',
-        desc: 'след: последователи идут гуськом по следам лидера. формирование: последователи сохраняют свое место вокруг лидера (перетащите последователя, чтобы изменить его место).',
+        desc: 'trail: последователи идут гуськом по следам лидера. formation: последователи сохраняют свое место вокруг лидера (перетащите последователя, чтобы изменить его место).',
       },
       manualMove: {
         label: 'Перетаскивание патруля',
-        desc: 'Когда вы перетаскиваете жетон патрулирования: продолжайте (маршрут продолжается с того места, где вы его бросили) или остановитесь (патрулирование заканчивается).',
+        desc: 'Когда вы перетаскиваете жетон патрулирования: continue (маршрут продолжается с того места, где вы его бросили) или stop (патрулирование заканчивается).',
       },
       stopMarkers: {
         label: 'Стоп-маркеры',
-        desc: 'Маркеры состояния, которые сбивают токен с его маршрута и останавливают его, разделяются точкой с запятой (например, мертвый;красный) или отсутствуют. Последователи лидера с одним из этих маркеров тоже останавливаются.',
+        desc: 'Маркеры состояния, которые сбивают токен с его маршрута и останавливают его, разделяются точкой с запятой (например, dead;red) или none (отсутствуют). Последователи лидера с одним из этих маркеров тоже останавливаются.',
       },
       markerAction: {
         label: 'Остановить действие маркера',
-        desc: 'Что делает жетон патрулирования, когда получает маркер остановки: останавливается (остается на месте) или сбрасывается (возвращается к тому месту, где начал).',
+        desc: 'Что делает жетон патрулирования, когда получает маркер остановки: stop (остается на месте) или reset (возвращается к тому месту, где начал).',
       },
       wallMode: {
         label: 'Стены',
-        desc: 'Что делают патрули и сопровождающие при динамическом освещении стен и закрытых дверях и окнах: игнорировать (проходить), удерживать (ждать, пока не освободится путь, например, пока не откроется дверь) или поворачивать (патрули поворачивают назад). Каждый маршрут может выбирать свой, поэтому призраки по-прежнему могут проходить сквозь стены.',
+        desc: 'Что делают патрули и сопровождающие при динамическом освещении стен и закрытых дверях и окнах: ignore (проходить), hold (ждать, пока не освободится путь, например, пока не откроется дверь) или turn (патрули поворачивают назад). Каждый маршрут может выбирать свой, поэтому призраки по-прежнему могут проходить сквозь стены.',
       },
       wallCheck: {
         label: 'Проверка стены',
-        desc: 'центр: только середина жетона должна оставаться подальше от стен. ширина: весь токен имеет такую ширину, поэтому большой токен не может протиснуться в узкий зазор.',
+        desc: 'centre: только середина жетона должна оставаться подальше от стен. width: весь токен имеет такую ширину, поэтому большой токен не может протиснуться в узкий зазор.',
       },
       oneWayWalls: {
         label: 'Односторонние стены',
-        desc: 'Останавливают ли односторонние стены жетоны (блокируют) или нет (проходят).',
+        desc: 'Останавливают ли односторонние стены жетоны (block) или нет (pass).',
       },
       transparentWalls: {
         label: 'Прозрачные стены',
-        desc: 'Независимо от того, пропускают ли свет прозрачные стены, останавливают жетоны (блокируют) или нет (проходят).',
+        desc: 'Независимо от того, пропускают ли свет прозрачные стены, останавливают жетоны (block) или нет (pass).',
       },
       buttonStep: {
         label: 'Ячейок на клик',
@@ -11654,7 +11652,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Покажите меню.',
       start: 'Поместите выбранные жетоны на маршрут.',
-      stop: 'Остановите выбранные маркеры (патрули и сопровождающие), каждый маркер на маршруте или все.',
+      stop: 'Остановите выбранные маркеры (патрули и сопровождающие), каждый маркер на маршруте или all (все).',
       reset: 'Верните жетоны туда, откуда они начали, и остановите их.',
       pause: 'Приостанавливайте или возобновляйте каждое патрулирование.',
       lock: 'Удерживайте выбранные жетоны на месте или отпустите их.',
@@ -11668,12 +11666,12 @@ const TokenControllerMod = (() => {
       bounce:
         'Создайте маршрут, по которому жетоны бродят внутри выбранного замкнутого рисунка, отскакивая от его краев.',
       record: 'Запишите маршрут, перемещая выбранный жетон кнопками или перетаскивая его.',
-      route: 'Измените вариант маршрута: режим, интервал, максимум, случайный, стены или начало.',
+      route: 'Измените вариант маршрута: mode, interval, max, random, walls, start.',
       show: 'Отображение сведений о маршруте и кнопок.',
       rename: 'Переименуйте маршрут.',
       copy: 'Скопируйте маршрут под новым именем.',
       remove: 'Удалить маршрут (сначала спрашивает).',
-      ids: 'Действуйте на токены с этими идентификаторами вместо выбранных, чтобы другие моды, такие как ScriptCards, могли управлять токенами. удаление --ids убирает токены с их маршрутов; он никогда не удаляет маршрут.',
+      ids: 'Действуйте на токены с этими идентификаторами вместо выбранных, чтобы другие моды, такие как ScriptCards, могли управлять токенами. remove --ids убирает токены с их маршрутов; он никогда не удаляет маршрут.',
       list: 'Перечислите маршруты или контролируемые токены.',
       examples: 'Добавьте примеры маршрутов.',
       export: 'Покажите маршруты в виде текста для копирования в другую игру.',
@@ -11729,14 +11727,14 @@ const TokenControllerMod = (() => {
         heading: 'Варианты маршрута',
         colOption: 'Вариант',
         colMeaning: 'Значение',
-        mode: 'цикл, пинг-понг (туда-сюда) или один раз.',
+        mode: 'loop (петля), pingpong (взад и вперед) или once (один раз).',
         interval: 'Миллисекунды на шаг для этого маршрута или 0 для глобального интервала.',
         max: 'Максимальное количество жетонов, которые могут находиться на маршруте одновременно, или 0 без ограничений.',
-        random: 'включено: каждый токен начинается в случайной точке маршрута.',
+        random: 'on: каждый токен начинается в случайной точке маршрута.',
         walls:
-          'игнорировать (пройти сквозь стены), удерживать (подождать у стен и закрытых дверей), повернуть (повернуть назад) или по умолчанию (использовать настройку «Стены»).',
+          'ignore (пройти сквозь стены), hold (подождать у стен и закрытых дверей), turn (повернуть назад) или default (использовать настройку «Стены»).',
         start:
-          'set: токены при запуске переходят на позицию выбранного токена. ясно: они начинаются там, где стоят.',
+          'set: токены при запуске переходят на позицию выбранного токена. clear: они начинаются там, где стоят.',
       },
       tokens: {
         heading: 'Управление токенами',
@@ -11744,12 +11742,12 @@ const TokenControllerMod = (() => {
           'Токен одновременно находится на одном маршруте. Запуск по другому маршруту заменяет первый.',
           'Стоп оставляет жетоны там, где они есть. Сброс возвращает их туда, где они были до начала, на исходный слой.',
           'Замок удерживает токен на месте. Заблокированные жетоны не патрулируют и не следуют, пока не разблокируются.',
-          'Следовать: выберите лидера и нажмите «Лидер», затем выберите последователей и нажмите «Следовать». Вы также можете ввести имя лидера: !tokencontroller Follow Goblin Boss. Последователи следуют за токенами, которые патрулируют, жетонами, которые вы перетаскиваете, и жетонами, перемещаемыми TokenMod.',
+          'Следовать: выберите лидера и нажмите «Лидер», затем выберите последователей и нажмите «Следовать». Вы также можете ввести имя лидера: !tokencontroller follow Goblin Boss. Последователи следуют за токенами, которые патрулируют, жетонами, которые вы перетаскиваете, и жетонами, перемещаемыми TokenMod.',
           'Подписчики могут подписываться на других подписчиков, образуя цепочку или столбец.',
           'В колонне по одному каждый следующий держится достаточно далеко позади, чтобы не задевать жетон впереди, по длинной стороне каждого, поэтому повозки и машины больше одной клетки не перекрываются.',
           'При перетаскивании жетона патрулирования патруль продолжается с того места, где вы его бросили, если только перетаскивание патруля не установлено на остановку.',
-          'Стены: при включенной настройке «Стены» патрули и сопровождающие не проходят через стены с динамическим освещением или закрытые двери и окна; открытые двери и окна пропускали их. Предоставьте маршруту возможность иметь собственные стены (например, игнорировать призрака).',
-          'Маркеры остановки: жетон, получивший один из этих маркеров статуса (например, мертвый), покидает свой маршрут и перестает следовать, а последователи лидера, получившего одну остановку, тоже останавливаются. Установите их с помощью !tokencontroller set stopMarkers Dead;red. Это также работает, когда другой мод добавляет маркер.',
+          'Стены: при включенной настройке «Стены» патрули и сопровождающие не проходят через стены с динамическим освещением или закрытые двери и окна; открытые двери и окна пропускали их. Задайте маршруту собственный параметр walls (например, ignore для призрака).',
+          'Маркеры остановки: жетон, получивший один из этих маркеров статуса (например, dead), покидает свой маршрут и перестает следовать, а последователи лидера, получившего одну остановку, тоже останавливаются. Установите их с помощью !tokencontroller set stopMarkers dead;red. Это также работает, когда другой мод добавляет маркер.',
         ],
       },
       grids: {
@@ -11780,7 +11778,7 @@ const TokenControllerMod = (() => {
       settings: {
         heading: 'Настройки',
         intro:
-          'Измените настройки из меню, установив !tokencontroller <настройка> <значение>, или на странице настроек мода на экране сценариев API.',
+          'Измените настройки из меню, командой !tokencontroller set <настройка> <значение>, или на странице настроек мода на экране сценариев API.',
         colKey: 'Ключ',
         colName: 'Параметр',
         colDesc: 'Описание',
@@ -11946,7 +11944,7 @@ const TokenControllerMod = (() => {
     },
     hints: {
       noTokens: 'Primero selecciona las fichas en el mapa.',
-      noRouteName: 'Por ejemplo: !tokencontroller agrega Guard Walk U2R2D2L2',
+      noRouteName: 'Por ejemplo: !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: 'Escriba !tokencontroller list para ver todas las rutas.',
       code: {
         empty: 'Por ejemplo: U2R2D2L2',
@@ -11956,7 +11954,7 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         'Dibuje la ruta con una herramienta de dibujo, selecciónela (arrastre un cuadro alrededor de un contorno delgado si no logra hacer clic) y vuelva a intentarlo.',
-      usageRoute: 'Opciones: modo, intervalo, máximo, aleatorio, paredes, inicio.',
+      usageRoute: 'Opciones: mode, interval, max, random, walls, start.',
       routeOnOtherPage:
         'Las rutas dibujadas sólo funcionan en la página en la que fueron dibujadas.',
       startOnOtherPage: 'Borre el inicio fijo o mueva el token a esa página primero.',
@@ -11964,8 +11962,7 @@ const TokenControllerMod = (() => {
         'Seleccione el líder y haga clic en Líder, o proporcione su nombre: !tokencontroller follow Name',
       leaderNotFound:
         'Utilice el nombre del token exactamente como se muestra en el mapa, o su ID del token.',
-      badJson:
-        'Pegue el texto de la exportación de !tokencontroller (o rutas de exportación v4) exactamente.',
+      badJson: 'Pegue el texto de !tokencontroller export (o exportpaths de v4) exactamente.',
       unknownSetting: 'Escriba !tokencontroller set para ver todas las configuraciones.',
       calibrateNeedsTokens:
         'Una ficha se alinea en la cuadrícula; dos fichas en celdas vecinas de una fila también fijan el tamaño de la celda.',
@@ -11986,7 +11983,7 @@ const TokenControllerMod = (() => {
       combatTrackerOnly:
         'La detección de combate está configurada en el rastreador de turnos, por lo que este interruptor no tiene efecto hasta que lo cambies.',
       unitPx:
-        'La versión 5 lee el tamaño de celda de cada página, por lo que ya no se utiliza la configuración anterior de píxeles por unidad. Si los tokens no se alinean, utilice !tokencontroller calibrar.',
+        'La versión 5 lee el tamaño de celda de cada página, por lo que ya no se utiliza la configuración anterior de píxeles por unidad. Si los tokens no se alinean, utilice !tokencontroller calibrate.',
     },
     values: {
       on: 'En',
@@ -12159,59 +12156,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Movimiento',
-        desc: 'la celda mueve una celda por paso; El segmento mueve un paso completo (como U3) a la vez, como lo hacía la versión 4.',
+        desc: 'cell mueve una celda por paso; segment mueve un paso completo (como U3) a la vez, como lo hacía la versión 4.',
       },
       facing: {
         label: 'Girar fichas',
-        desc: 'Gire las fichas para que miren hacia donde se dirigen: hacia afuera o hacia la forma en que mira el arte de la ficha (arriba, abajo, izquierda o derecha).',
+        desc: 'Gire las fichas para que miren hacia donde se dirigen: off (no girar), o hacia la forma en que mira el arte de la ficha: up (arriba), down (abajo), left (izquierda) o right (derecha).',
       },
       combatDetection: {
         label: 'Detección de combate',
-        desc: 'Cómo se nota el combate: rastreador (el rastreador de turnos está abierto con alguien dentro), manual (los botones de combate activado/desactivado) o ambos.',
+        desc: 'Cómo se nota el combate: tracker (el rastreador de turnos está abierto con alguien dentro), manual (los botones de combate activado/desactivado) o both (ambos).',
       },
       combatBehaviour: {
         label: 'Comportamiento de combate',
-        desc: 'Qué hacen las patrullas en combate: pausar, dar un paso (moverse una vez cada vez que pasa el turno) o ignorar (seguir moviéndonos).',
+        desc: 'Qué hacen las patrullas en combate: pause (pausar), step (moverse una vez cada vez que pasa el turno) o ignore (seguir moviéndonos).',
       },
       lockMode: {
         label: 'Modo de bloqueo',
-        desc: 'Cómo Lock sostiene un token: nativo (la propia posición de Roll20 se bloquea, para que nadie pueda arrastrarlo), revertir (los movimientos se deshacen) o congelar (deja de patrullar y seguir, pero aún se puede arrastrar).',
+        desc: 'Cómo Lock sostiene un token: native (la propia posición de Roll20 se bloquea, para que nadie pueda arrastrarlo), revert (los movimientos se deshacen) o freeze (deja de patrullar y seguir, pero aún se puede arrastrar).',
       },
       lockMarker: {
         label: 'Marcador de bloqueo',
-        desc: 'Marcador de estado que se muestra en los tokens bloqueados o ninguno. Los jugadores pueden ver marcadores.',
+        desc: 'Marcador de estado que se muestra en los tokens bloqueados o none (ninguno). Los jugadores pueden ver marcadores.',
       },
       followMode: {
         label: 'Modo de seguimiento',
-        desc: 'Sendero: los seguidores caminan en fila india siguiendo los pasos del líder. Formación: los seguidores mantienen su lugar alrededor del líder (arrastre un seguidor para cambiar su lugar).',
+        desc: 'trail: los seguidores caminan en fila india siguiendo los pasos del líder. formation: los seguidores mantienen su lugar alrededor del líder (arrastre un seguidor para cambiar su lugar).',
       },
       manualMove: {
         label: 'Arrastrando una patrulla',
-        desc: 'Cuando arrastras una ficha de patrulla: continúa (la ruta continúa desde donde la dejaste) o detente (la patrulla termina).',
+        desc: 'Cuando arrastras una ficha de patrulla: continue (la ruta continúa desde donde la dejaste) o stop (la patrulla termina).',
       },
       stopMarkers: {
         label: 'Marcadores de parada',
-        desc: 'Marcadores de estado que sacan un token de su ruta y evitan que siga, separados por punto y coma (por ejemplo, muerto; rojo) o ninguno. Los seguidores de un líder con uno de estos marcadores también se detienen.',
+        desc: 'Marcadores de estado que sacan un token de su ruta y evitan que siga, separados por punto y coma (por ejemplo, dead;red) o none (ninguno). Los seguidores de un líder con uno de estos marcadores también se detienen.',
       },
       markerAction: {
         label: 'Detener acción del marcador',
-        desc: 'Qué hace una ficha de patrulla cuando recibe un Marcador de Parada: detenerse (permanece donde está) o reiniciarse (vuelve al punto de inicio).',
+        desc: 'Qué hace una ficha de patrulla cuando recibe un Marcador de Parada: stop (permanece donde está) o reset (vuelve al punto de inicio).',
       },
       wallMode: {
         label: 'Paredes',
-        desc: 'Lo que hacen las patrullas y los seguidores en paredes con iluminación dinámica y puertas y ventanas cerradas: ignorar (caminar), esperar hasta que el camino esté despejado, por ejemplo hasta que se abra una puerta) o girar (las patrullas retroceden). Cada ruta puede elegir la suya propia, por lo que los fantasmas aún pueden atravesar las paredes.',
+        desc: 'Lo que hacen las patrullas y los seguidores en paredes con iluminación dinámica y puertas y ventanas cerradas: ignore (atravesarlas), hold (esperar hasta que el camino esté despejado, por ejemplo hasta que se abra una puerta) o turn (las patrullas retroceden). Cada ruta puede elegir la suya propia, por lo que los fantasmas aún pueden atravesar las paredes.',
       },
       wallCheck: {
         label: 'Verificación de pared',
-        desc: 'Centro: sólo la mitad de una ficha debe quedar libre de las paredes. ancho: toda la ficha lo hace, por lo que una ficha grande no puede pasar por un espacio estrecho.',
+        desc: 'centre: sólo la mitad de una ficha debe quedar libre de las paredes. width: toda la ficha lo hace, por lo que una ficha grande no puede pasar por un espacio estrecho.',
       },
       oneWayWalls: {
         label: 'Muros unidireccionales',
-        desc: 'Si los muros unidireccionales detienen las fichas (bloquean) o no (pasan).',
+        desc: 'Si los muros unidireccionales detienen las fichas (block) o no (pass).',
       },
       transparentWalls: {
         label: 'Paredes transparentes',
-        desc: 'Ya sean paredes transparentes, que dejan pasar la luz, detienen las fichas (bloquean) o no (pasan).',
+        desc: 'Ya sean paredes transparentes, que dejan pasar la luz, detienen las fichas (block) o no (pass).',
       },
       buttonStep: {
         label: 'Celdas por clic',
@@ -12238,7 +12235,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Mostrar el menú.',
       start: 'Coloca las fichas seleccionadas en una ruta.',
-      stop: 'Detén las fichas seleccionadas (patrullas y seguidores), todas las fichas de una ruta o todas.',
+      stop: 'Detén las fichas seleccionadas (patrullas y seguidores), todas las fichas de una ruta o all (todas).',
       reset: 'Devuelve las fichas al lugar donde empezaron y detenlas.',
       pause: 'Pausa o reanuda cada patrulla.',
       lock: 'Mantenga las fichas seleccionadas en su lugar o suéltelas.',
@@ -12251,12 +12248,12 @@ const TokenControllerMod = (() => {
       bounce:
         'Cree una ruta en la que las fichas deambulen dentro del dibujo cerrado seleccionado, rebotando en sus bordes.',
       record: 'Graba una ruta moviendo el token seleccionado con botones o arrastrándolo.',
-      route: 'Cambie una opción de ruta: modo, intervalo, máximo, aleatorio, paredes o inicio.',
+      route: 'Cambie una opción de ruta: mode, interval, max, random, walls, start.',
       show: 'Muestra los detalles y botones de una ruta.',
       rename: 'Cambiar el nombre de una ruta.',
       copy: 'Copie una ruta con un nuevo nombre.',
       remove: 'Eliminar una ruta (pregunta primero).',
-      ids: 'Actúa sobre los tokens con estos ID en lugar de los seleccionados, para que otros Mods como ScriptCards puedan controlar los tokens. eliminar --ids elimina los tokens de sus rutas; nunca elimina una ruta.',
+      ids: 'Actúa sobre los tokens con estos ID en lugar de los seleccionados, para que otros Mods como ScriptCards puedan controlar los tokens. remove --ids elimina los tokens de sus rutas; nunca elimina una ruta.',
       list: 'Enumere las rutas o los tokens que se controlan.',
       examples: 'Agregue las rutas de ejemplo.',
       export: 'Muestra rutas como texto para copiar en otro juego.',
@@ -12312,14 +12309,14 @@ const TokenControllerMod = (() => {
         heading: 'Opciones de ruta',
         colOption: 'Opción',
         colMeaning: 'Significado',
-        mode: 'loop, pingpong (ida y vuelta) o una vez.',
+        mode: 'loop (bucle), pingpong (de aquí para allí) o once (una vez).',
         interval: 'Milisegundos por paso para esta ruta o 0 para el intervalo global.',
         max: 'La mayor cantidad de tokens que puede haber en la ruta a la vez, o 0 sin límite.',
-        random: 'activado: cada ficha comienza en un punto aleatorio a lo largo de la ruta.',
+        random: 'on: cada ficha comienza en un punto aleatorio a lo largo de la ruta.',
         walls:
-          'ignorar (caminar a través de paredes), mantener (esperar en paredes y puertas cerradas), girar (retroceder) o predeterminado (usar la configuración de Paredes).',
+          'ignore (caminar a través de paredes), hold (esperar en paredes y puertas cerradas), turn (retroceder) o default (usar la configuración de Paredes).',
         start:
-          'set: las fichas saltan a la posición de la ficha seleccionada cuando comienzan. claro: empiezan donde están.',
+          'set: las fichas saltan a la posición de la ficha seleccionada cuando comienzan. clear: empiezan donde están.',
       },
       tokens: {
         heading: 'Controlar fichas',
@@ -12327,12 +12324,12 @@ const TokenControllerMod = (() => {
           'Un token está en una ruta a la vez. Iniciarlo por otra ruta sustituye a la primera.',
           'Detener deja las fichas donde están. Restablecer los devuelve a donde estaban antes de comenzar, en su capa original.',
           'El candado mantiene una ficha en su lugar. Las fichas bloqueadas no patrullan ni siguen hasta que se desbloquean.',
-          'Seguir: seleccione el líder y haga clic en Líder, luego seleccione los seguidores y haga clic en Seguir. También puedes escribir el nombre del líder: !tokencontroller sigue a Goblin Boss. Los seguidores siguen los tokens que patrullan, los tokens que arrastras y los tokens movidos por TokenMod.',
+          'Seguir: seleccione el líder y haga clic en Líder, luego seleccione los seguidores y haga clic en Seguir. También puedes escribir el nombre del líder: !tokencontroller follow Goblin Boss. Los seguidores siguen los tokens que patrullan, los tokens que arrastras y los tokens movidos por TokenMod.',
           'Los seguidores pueden seguir a otros seguidores, formando una cadena o una columna.',
           'En fila india, cada seguidor se queda lo bastante atrás para no tocar la ficha de delante, según el lado más largo de cada una, de modo que los carros y coches de más de una casilla no se solapan.',
           'Al arrastrar una ficha de patrulla, la patrulla continúa desde donde la dejaste, a menos que Arrastrar una patrulla esté configurado para detenerse.',
-          'Muros: con los Muros activados, las patrullas y seguidores no caminan a través de muros con iluminación dinámica o puertas y ventanas cerradas; puertas abiertas y ventanas les dejan pasar. Dale a una ruta su propia opción de paredes (por ejemplo, ignorarla si aparece un fantasma).',
-          'Marcadores de parada: una ficha que obtiene uno de estos marcadores de estado (por ejemplo, muerto) abandona su ruta y deja de seguir, y los seguidores de un líder que obtiene uno también se detienen. Configúrelos con !tokencontroller set stopMarkers dead;red. Esto también funciona cuando otro Mod agrega el marcador.',
+          'Muros: con los Muros activados, las patrullas y seguidores no caminan a través de muros con iluminación dinámica o puertas y ventanas cerradas; puertas abiertas y ventanas les dejan pasar. Dale a una ruta su propia opción walls (por ejemplo, ignore para un fantasma).',
+          'Marcadores de parada: una ficha que obtiene uno de estos marcadores de estado (por ejemplo, dead) abandona su ruta y deja de seguir, y los seguidores de un líder que obtiene uno también se detienen. Configúrelos con !tokencontroller set stopMarkers dead;red. Esto también funciona cuando otro Mod agrega el marcador.',
         ],
       },
       grids: {
@@ -12363,7 +12360,7 @@ const TokenControllerMod = (() => {
       settings: {
         heading: 'Ajustes',
         intro:
-          'Cambie la configuración desde el menú, con !tokencontroller configurado <configuración> <valor>, o en la página de configuración Mod en la pantalla API Scripts.',
+          'Cambie la configuración desde el menú, con !tokencontroller set <configuración> <valor>, o en la página de configuración Mod en la pantalla API Scripts.',
         colKey: 'Llave',
         colName: 'Configuración',
         colDesc: 'Descripción',
@@ -12527,7 +12524,7 @@ const TokenControllerMod = (() => {
     },
     hints: {
       noTokens: 'Välj tokens på kartan först.',
-      noRouteName: 'Till exempel: !tokencontroller lägg till Guard Walk U2R2D2L2',
+      noRouteName: 'Till exempel: !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: 'Skriv !tokencontroller list för att se alla rutter.',
       code: {
         empty: 'Till exempel: U2R2D2L2',
@@ -12537,7 +12534,7 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         'Rita rutten med ett ritverktyg, markera det (dra en ruta runt en tunn kontur om du missar den genom att klicka), försök sedan igen.',
-      usageRoute: 'Alternativ: läge, intervall, max, slumpmässigt, väggar, start.',
+      usageRoute: 'Alternativ: mode, interval, max, random, walls, start.',
       routeOnOtherPage: 'Ritade rutter fungerar bara på sidan de ritades på.',
       startOnOtherPage: 'Rensa den fasta starten eller flytta token till den sidan först.',
       noLeader:
@@ -12737,59 +12734,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Rörelse',
-        desc: 'cell flyttar en cell per steg; segmentet flyttar ett helt steg (som U3) på en gång, som version 4 gjorde.',
+        desc: 'cell flyttar en cell per steg; segment flyttar ett helt steg (som U3) på en gång, som version 4 gjorde.',
       },
       facing: {
         label: 'Vrid tokens',
-        desc: 'Vänd tokens till ansiktet vart de är på väg: av, eller hur tokenkonsten är (upp, ner, vänster eller höger).',
+        desc: 'Vänd tokens åt det håll de går: off (vänd inte), eller hur tokenkonsten är: up (upp), down (ner), left (vänster) eller right (höger).',
       },
       combatDetection: {
         label: 'Stridsdetektering',
-        desc: 'Hur strid uppmärksammas: tracker (svängspåraren är öppen med någon i den), manuell (Combat On/Off-knapparna) eller båda.',
+        desc: 'Hur strid uppmärksammas: tracker (svängspåraren är öppen med någon i den), manual (Combat On/Off-knapparna) eller both (båda).',
       },
       combatBehaviour: {
         label: 'Stridsbeteende',
-        desc: 'Vad patruller gör i strid: pausa, kliva (förflytta sig en gång varje gång turen går) eller ignorera (fortsätt röra på dig).',
+        desc: 'Vad patruller gör i strid: pause (pausa), step (förflytta sig en gång varje gång turen går) eller ignore (fortsätt röra på dig).',
       },
       lockMode: {
         label: 'Låsläge',
-        desc: 'Hur lås håller en token: inbyggt (Roll20:s eget positionslås, så att ingen kan dra det), återgå (drag ångras) eller frysa (den slutar patrullera och följa men kan fortfarande dras).',
+        desc: 'Hur lås håller en token: native (Roll20:s eget positionslås, så att ingen kan dra det), revert (drag ångras) eller freeze (den slutar patrullera och följa men kan fortfarande dras).',
       },
       lockMarker: {
         label: 'Låsmarkör',
-        desc: 'Statusmarkör visas på låsta tokens, eller ingen. Spelare kan se markörer.',
+        desc: 'Statusmarkör visas på låsta tokens, eller none (ingen). Spelare kan se markörer.',
       },
       followMode: {
         label: 'Följ läge',
-        desc: 'spår: anhängare går i gåsmarsch i ledarens fotspår. formation: följare behåller sin plats runt ledaren (dra en följare för att byta plats).',
+        desc: 'trail: anhängare går i gåsmarsch i ledarens fotspår. formation: följare behåller sin plats runt ledaren (dra en följare för att byta plats).',
       },
       manualMove: {
         label: 'Dra en patrull',
-        desc: 'När du drar en patrulleringstoken: fortsätt (rutten fortsätter där du tappade den) eller stanna (patrullen slutar).',
+        desc: 'När du drar en patrulleringstoken: continue (rutten fortsätter där du tappade den) eller stop (patrullen slutar).',
       },
       stopMarkers: {
         label: 'Stoppmarkörer',
-        desc: 'Statusmarkörer som tar bort en token från dess rutt och stoppar den efter, åtskilda av semikolon (till exempel död;röd), eller ingen. Följare av en ledare med en av dessa markörer slutar också.',
+        desc: 'Statusmarkörer som tar bort en token från dess rutt och stoppar den efter, åtskilda av semikolon (till exempel dead;red), eller none (ingen). Följare av en ledare med en av dessa markörer slutar också.',
       },
       markerAction: {
         label: 'Åtgärd vid stoppmarkör',
-        desc: 'Vad en patrullerande token gör när den får en stoppmarkering: stoppa (den stannar där den är) eller återställ (den går tillbaka till där den började).',
+        desc: 'Vad en patrullerande token gör när den får en stoppmarkering: stop (den stannar där den är) eller reset (den går tillbaka till där den började).',
       },
       wallMode: {
         label: 'Väggar',
-        desc: 'Vad patruller och följare gör vid dynamiska belysningsväggar och stängda dörrar och fönster: ignorera (gå igenom), hålla (vänta tills vägen är fri, till exempel tills en dörr öppnas) eller vända (patruller vänder tillbaka). Varje rutt kan välja sin egen, så spöken kan fortfarande gå genom väggar.',
+        desc: 'Vad patruller och följare gör vid dynamiska belysningsväggar och stängda dörrar och fönster: ignore (gå igenom), hold (vänta tills vägen är fri, till exempel tills en dörr öppnas) eller turn (patruller vänder tillbaka). Varje rutt kan välja sin egen, så spöken kan fortfarande gå genom väggar.',
       },
       wallCheck: {
         label: 'Väggkontroll',
-        desc: 'mitten: endast mitten av en token måste hålla sig borta från väggar. bredd: hela poletten gör det, så en stor pollett kan inte pressa sig genom ett smalt gap.',
+        desc: 'centre: endast mitten av en token måste hålla sig borta från väggar. width: hela poletten gör det, så en stor pollett kan inte pressa sig genom ett smalt gap.',
       },
       oneWayWalls: {
         label: 'Enkelriktade väggar',
-        desc: 'Om enkelriktade väggar stoppar polletter (blockera) eller inte (pass).',
+        desc: 'Om enkelriktade väggar stoppar polletter (block) eller inte (pass).',
       },
       transparentWalls: {
         label: 'Genomskinliga väggar',
-        desc: 'Oavsett om genomskinliga väggar, som släpper igenom ljus, stoppar tokens (blockerar) eller inte (passerar).',
+        desc: 'Oavsett om genomskinliga väggar, som släpper igenom ljus, stoppar tokens (block) eller inte (pass).',
       },
       buttonStep: {
         label: 'Celler per klick',
@@ -12816,7 +12813,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Visa menyn.',
       start: 'Placera de valda polletterna på en rutt.',
-      stop: 'Stoppa de valda polletterna (patrullerar och följer), varje token på en rutt, eller alla.',
+      stop: 'Stoppa de valda polletterna (patrullerar och följer), varje token på en rutt, eller all (alla).',
       reset: 'Returnera tokens till där de började och stoppa dem.',
       pause: 'Pausa eller återuppta varje patrull.',
       lock: 'Håll de valda polletterna på plats eller släpp dem.',
@@ -12830,12 +12827,12 @@ const TokenControllerMod = (() => {
         'Skapa en rutt där tokens vandrar in i den valda stängda ritningen och studsar mot dess kanter.',
       record:
         'Spela in en rutt genom att flytta den valda token med knappar eller genom att dra den.',
-      route: 'Ändra ett ruttalternativ: läge, intervall, max, slumpmässigt, väggar eller start.',
+      route: 'Ändra ett ruttalternativ: mode, interval, max, random, walls, start.',
       show: 'Visa en rutts detaljer och knappar.',
       rename: 'Byt namn på en rutt.',
       copy: 'Kopiera en rutt under ett nytt namn.',
       remove: 'Ta bort en rutt (frågar först).',
-      ids: 'Agera på tokens med dessa ID:n istället för de valda, så att andra Mods som ScriptCards kan styra tokens. ta bort --ids tar tokens från sina rutter; den tar aldrig bort en rutt.',
+      ids: 'Agera på tokens med dessa ID:n istället för de valda, så att andra Mods som ScriptCards kan styra tokens. remove --ids tar tokens från sina rutter; den tar aldrig bort en rutt.',
       list: 'Lista rutterna eller de tokens som kontrolleras.',
       examples: 'Lägg till exempel på rutter.',
       export: 'Visa rutter som text att kopiera till ett annat spel.',
@@ -12891,14 +12888,14 @@ const TokenControllerMod = (() => {
         heading: 'Ruttalternativ',
         colOption: 'Alternativ',
         colMeaning: 'Menande',
-        mode: 'slinga, pingis (fram och tillbaka) eller en gång.',
+        mode: 'loop (slinga), pingpong (fram och tillbaka) eller once (en gång).',
         interval: 'Millisekunder per steg för denna rutt, eller 0 för det globala intervallet.',
         max: 'De flesta tokens som kan finnas på rutten på en gång, eller 0 utan gräns.',
-        random: 'på: varje token börjar på en slumpmässig punkt längs rutten.',
+        random: 'on: varje token börjar på en slumpmässig punkt längs rutten.',
         walls:
-          'ignorera (gå genom väggar), håll (vänta vid väggar och stängda dörrar), vänd (vänd tillbaka) eller standard (använd inställningen Väggar).',
+          'ignore (gå genom väggar), hold (vänta vid väggar och stängda dörrar), turn (vänd tillbaka) eller default (använd inställningen Väggar).',
         start:
-          'set: tokens hoppar till den valda tokens position när de startar. klart: de börjar där de står.',
+          'set: tokens hoppar till den valda tokens position när de startar. clear: de börjar där de står.',
       },
       tokens: {
         heading: 'Styra tokens',
@@ -12910,8 +12907,8 @@ const TokenControllerMod = (() => {
           'Följare kan följa andra följare, skapa en kedja eller en kolumn.',
           'I gåsmarsch håller sig varje följare så långt bakom att den går fri från token framför, mätt efter den längre sidan på var och en, så att vagnar och bilar större än en ruta inte överlappar varandra.',
           'Att dra en patrulleringstoken för patrullen vidare där du tappar den, om inte Drag a Patrol är inställd på att stoppa.',
-          'Väggar: med inställningen Väggar på går patruller och följare inte genom dynamiska belysningsväggar eller stängda dörrar och fönster; öppna dörrar och fönster släpper igenom dem. Ge en rutt dess egna väggalternativ (till exempel ignorera för ett spöke).',
-          'Stoppmarkörer: en token som får en av dessa statusmarkörer (till exempel död) lämnar sin rutt och slutar följa, och anhängarna till en ledare som får ett stopp också. Ställ in dem med !tokencontroller set stopMarkers dead;red. Detta fungerar också när en annan mod lägger till markören.',
+          'Väggar: med inställningen Väggar på går patruller och följare inte genom dynamiska belysningsväggar eller stängda dörrar och fönster; öppna dörrar och fönster släpper igenom dem. Ge en rutt ett eget walls-alternativ (till exempel ignore för ett spöke).',
+          'Stoppmarkörer: en token som får en av dessa statusmarkörer (till exempel dead) lämnar sin rutt och slutar följa, och anhängarna till en ledare som får ett stopp också. Ställ in dem med !tokencontroller set stopMarkers dead;red. Detta fungerar också när en annan mod lägger till markören.',
         ],
       },
       grids: {
@@ -12942,7 +12939,7 @@ const TokenControllerMod = (() => {
       settings: {
         heading: 'Inställningar',
         intro:
-          'Ändra inställningar från menyn, med !tokencontroller-inställningen <setting> <värde>, eller på sidan Mod-inställningar på skärmen API-skript.',
+          'Ändra inställningar från menyn, med !tokencontroller set <setting> <värde>, eller på sidan Mod-inställningar på skärmen API-skript.',
         colKey: 'Nyckel',
         colName: 'Miljö',
         colDesc: 'Beskrivning',
@@ -12952,7 +12949,7 @@ const TokenControllerMod = (() => {
         points: [
           'Vägar, patrulleringspoletter, lås, följare och oavslutade utkast behålls. Utkast blir rutter som slutar på "(utkast)".',
           'Dina version 4-inställningar behålls: intervall, delsteg, rotation, stridspatrull och enheter per klick.',
-          'Kommandona !tc och !token-kontroll och T-Cntrl_-makron fortsätter att fungera. Tabellen visar de nya kommandona.',
+          'Kommandona !tc och !token-control och T-Cntrl_-makron fortsätter att fungera. Tabellen visar de nya kommandona.',
           'Version 4 skickade hela menyn efter varje åtgärd; version 5 skickar ett kort svar istället.',
           'Inställningen för pixlar per enhet är borta: cellstorleken kommer från varje sida. HTML Builder behövs inte längre.',
           'Den gamla bruksanvisningen, som alla spelare kunde se, ersätts av denna enbart GM-utdelning.',
@@ -13105,7 +13102,7 @@ const TokenControllerMod = (() => {
     },
     hints: {
       noTokens: 'Önce haritadaki jetonları seçin.',
-      noRouteName: "Örneğin: !tokencontroller Guard Walk U2R2D2L2'yi ekleyin",
+      noRouteName: 'Örneğin: !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: 'Tüm rotaları görmek için !tokencontroller list yazın.',
       code: {
         empty: 'Örneğin: U2R2D2L2',
@@ -13115,14 +13112,13 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         'Rotayı bir çizim aracıyla çizin, seçin (tıklandığında gözden kaçırılırsa kutuyu ince bir anahat etrafında sürükleyin), sonra tekrar deneyin.',
-      usageRoute: 'Seçenekler: mod, aralık, maksimum, rastgele, duvarlar, başlangıç.',
+      usageRoute: 'Seçenekler: mode, interval, max, random, walls, start.',
       routeOnOtherPage: 'Çizilen rotalar yalnızca çizildikleri sayfada çalışır.',
       startOnOtherPage: 'Sabit başlangıcı temizleyin veya önce jetonu o sayfaya taşıyın.',
       noLeader: "Lideri seçin ve Lider'e tıklayın veya adını verin: !tokencontroller follow Name",
       leaderNotFound:
         'Jeton adını tam olarak haritada gösterildiği gibi veya jeton kimliğini kullanın.',
-      badJson:
-        '!tokencontroller dışa aktarımındaki (veya v4 dışa aktarım yollarındaki) metni tam olarak yapıştırın.',
+      badJson: '!tokencontroller export (veya v4 exportpaths) metnini tam olarak yapıştırın.',
       unknownSetting: 'Tüm ayarları görmek için !tokencontroller set yazın.',
       calibrateNeedsTokens:
         'Bir jeton ızgarayı sıralıyor; Bir sıradaki komşu hücrelerde bulunan iki jeton da hücre boyutunu sabitler.',
@@ -13143,7 +13139,7 @@ const TokenControllerMod = (() => {
       combatTrackerOnly:
         'Savaş Tespiti dönüş izleyiciye ayarlıdır, dolayısıyla bu anahtarın siz değiştirene kadar hiçbir etkisi yoktur.',
       unitPx:
-        "Sürüm 5, her sayfadaki hücre boyutunu okur, dolayısıyla eski Birim Başına Piksel ayarı artık kullanılmaz. Belirteçler sıralanmıyorsa !tokencontroller calibre'yi kullanın.",
+        'Sürüm 5, her sayfadaki hücre boyutunu okur, dolayısıyla eski Birim Başına Piksel ayarı artık kullanılmaz. Belirteçler sıralanmıyorsa !tokencontroller calibrate komutunu kullanın.',
     },
     values: {
       on: 'Açık',
@@ -13317,59 +13313,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Hareket',
-        desc: "hücre her adımda bir hücreyi hareket ettirir; segment, sürüm 4'te olduğu gibi tüm adımı (U3 gibi) aynı anda hareket ettirir.",
+        desc: "cell her adımda bir hücreyi hareket ettirir; segment, sürüm 4'te olduğu gibi tüm adımı (U3 gibi) aynı anda hareket ettirir.",
       },
       facing: {
         label: 'Jetonları Dönüştür',
-        desc: 'Jetonları gittikleri yere doğru çevirin: kapalı veya jeton resminin baktığı yöne (yukarı, aşağı, sola veya sağa).',
+        desc: 'Jetonları gittikleri yere doğru çevirin: off (dönme), veya jeton resminin baktığı yöne: up (yukarı), down (aşağı), left (sola) veya right (sağa).',
       },
       combatDetection: {
         label: 'Savaş Tespiti',
-        desc: 'Dövüş nasıl fark edilir: izleyici (dönüş izleyici, içinde biri varken açık), manuel (Savaş Açma/Kapama düğmeleri) veya her ikisi.',
+        desc: 'Dövüş nasıl fark edilir: tracker (dönüş izleyici, içinde biri varken açık), manual (Savaş Açma/Kapama düğmeleri) veya both (her ikisi).',
       },
       combatBehaviour: {
         label: 'Savaş Davranışı',
-        desc: 'Devriyelerin savaşta yaptığı şey: duraklatmak, adım atmak (her dönüşte bir kez hareket etmek) veya görmezden gelmek (hareket etmeye devam etmek).',
+        desc: 'Devriyelerin savaşta yaptığı şey: pause (duraklatmak), step (her dönüşte bir kez hareket etmek) veya ignore (hareket etmeye devam etmek).',
       },
       lockMode: {
         label: 'Kilit Modu',
-        desc: "Lock bir jetonu nasıl tutar: yerel (Roll20'nin kendi konum kilidi, böylece kimse sürükleyemez), geri döndür (hareketler geri alınır) veya dondur (devriye gezmeyi ve takip etmeyi durdurur ancak yine de sürüklenebilir).",
+        desc: "Lock bir jetonu nasıl tutar: native (Roll20'nin kendi konum kilidi, böylece kimse sürükleyemez), revert (hareketler geri alınır) veya freeze (devriye gezmeyi ve takip etmeyi durdurur ancak yine de sürüklenebilir).",
       },
       lockMarker: {
         label: 'Kilit İşaretleyici',
-        desc: 'Kilitli belirteçlerde durum işaretçisi gösteriliyor veya yok. Oyuncular işaretçileri görebilir.',
+        desc: 'Kilitli jetonlarda gösterilen durum işaretçisi veya none (hiçbiri). Oyuncular işaretçileri görebilir.',
       },
       followMode: {
         label: 'Takip Modu',
-        desc: 'İz: Takipçiler liderin izinden tek sıra halinde yürürler. oluşumu: takipçiler liderin etrafındaki yerlerini korurlar (bir takipçiyi yerini değiştirmek için sürükleyin).',
+        desc: 'trail: Takipçiler liderin izinden tek sıra halinde yürürler. formation: takipçiler liderin etrafındaki yerlerini korurlar (bir takipçiyi yerini değiştirmek için sürükleyin).',
       },
       manualMove: {
         label: 'Bir Devriyeyi Sürüklemek',
-        desc: 'Bir devriye jetonunu sürüklediğinizde: devam edin (rota, bıraktığınız yerden devam eder) veya durun (devriye biter).',
+        desc: 'Bir devriye jetonunu sürüklediğinizde: continue (rota, bıraktığınız yerden devam eder) veya stop (devriye biter).',
       },
       stopMarkers: {
         label: 'İşaretçileri Durdur',
-        desc: 'Noktalı virgüllerle (örneğin ölü; kırmızı) ayrılmış veya hiçbiriyle ayrılmış olarak, bir jetonu rotasından çıkaran ve takip etmesini durduran durum işaretçileri. Bu işaretlerden birine sahip bir liderin takipçileri de durur.',
+        desc: 'Bir jetonu rotasından çıkaran ve takip etmesini durduran, noktalı virgülle ayrılmış durum işaretçileri (örneğin dead;red) veya none (hiçbiri). Bu işaretlerden birine sahip bir liderin takipçileri de durur.',
       },
       markerAction: {
         label: 'İşaretçi Eylemini Durdur',
-        desc: 'Devriye gezen bir token, Durdurma İşareti aldığında ne yapar: Durdurun (olduğu yerde kalır) veya sıfırlayın (başladığı yere geri döner).',
+        desc: 'Devriye gezen bir token, Durdurma İşareti aldığında ne yapar: stop (olduğu yerde kalır) veya reset (başladığı yere geri döner).',
       },
       wallMode: {
         label: 'Duvarlar',
-        desc: 'Dinamik aydınlatmalı duvarlarda ve kapalı kapı ve pencerelerde devriyelerin ve takipçilerin yaptığı şey: görmezden gelmek (içeriden geçmek), beklemek (yol boşalıncaya kadar beklemek, örneğin bir kapı açılıncaya kadar) veya dönmek (devriyeler geri dönmek). Her rota kendi rotasını seçebilir, böylece hayaletler hâlâ duvarların içinden geçebilir.',
+        desc: 'Dinamik aydınlatmalı duvarlarda ve kapalı kapı ve pencerelerde devriyelerin ve takipçilerin yaptığı şey: ignore (içeriden geçmek), hold (yol boşalıncaya kadar beklemek, örneğin bir kapı açılıncaya kadar) veya turn (devriyeler geri dönmek). Her rota kendi rotasını seçebilir, böylece hayaletler hâlâ duvarların içinden geçebilir.',
       },
       wallCheck: {
         label: 'Duvar Kontrolü',
-        desc: 'merkez: jetonun yalnızca ortasının duvarlardan uzak durması gerekir. genişlik: jetonun tamamı öyledir, bu nedenle büyük bir jeton dar bir aralıktan geçemez.',
+        desc: 'centre: jetonun yalnızca ortasının duvarlardan uzak durması gerekir. width: jetonun tamamı öyledir, bu nedenle büyük bir jeton dar bir aralıktan geçemez.',
       },
       oneWayWalls: {
         label: 'Tek Yönlü Duvarlar',
-        desc: 'Tek yönlü duvarların jetonları durdurup durdurmadığı (blok) veya durdurmadığı (geçme).',
+        desc: 'Tek yönlü duvarların jetonları durdurup durdurmadığı (block) veya durdurmadığı (pass).',
       },
       transparentWalls: {
         label: 'Şeffaf Duvarlar',
-        desc: 'Işığın geçmesine izin veren şeffaf duvarların jetonları durdurup durdurmadığı (bloke) veya etmemesi (geçmesi).',
+        desc: 'Işığın geçmesine izin veren şeffaf duvarların jetonları durdurup durdurmadığı (block) veya etmemesi (pass).',
       },
       buttonStep: {
         label: 'Tıklama Başına Hücre Sayısı',
@@ -13396,7 +13392,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Menüyü göster.',
       start: 'Seçilen jetonları bir rotaya yerleştirin.',
-      stop: 'Seçilen jetonları (devriyeler ve takip), rotadaki her jetonu veya tümünü durdurun.',
+      stop: 'Seçilen jetonları (devriyeler ve takip), rotadaki her jetonu veya all ile tümünü durdurun.',
       reset: 'Jetonları başladıkları yere döndürün ve durdurun.',
       pause: 'Her devriyeyi duraklatın veya devam ettirin.',
       lock: 'Seçilen jetonları yerinde tutun veya bırakın.',
@@ -13410,13 +13406,12 @@ const TokenControllerMod = (() => {
       bounce:
         'Belirteçlerin seçilen kapalı çizimin içinde dolaşıp kenarlarından sıçradığı bir rota oluşturun.',
       record: 'Seçilen jetonu düğmelerle hareket ettirerek veya sürükleyerek bir rota kaydedin.',
-      route:
-        'Bir rota seçeneğini değiştirin: mod, aralık, maksimum, rastgele, duvarlar veya başlangıç.',
+      route: 'Bir rota seçeneğini değiştirin: mode, interval, max, random, walls, start.',
       show: 'Bir rotanın ayrıntılarını ve düğmelerini gösterin.',
       rename: 'Bir rotayı yeniden adlandırın.',
       copy: 'Bir rotayı yeni bir adla kopyalayın.',
       remove: 'Bir rotayı kaldırın (önce sorar).',
-      ids: "Seçilenler yerine bu kimliklere sahip jetonlar üzerinde hareket edin, böylece ScriptCard'lar gibi diğer Modlar jetonları kontrol edebilir. kaldır --ids jetonları rotalarından çıkarır; asla bir rotayı kaldırmaz.",
+      ids: "Seçilenler yerine bu kimliklere sahip jetonlar üzerinde hareket edin, böylece ScriptCard'lar gibi diğer Modlar jetonları kontrol edebilir. remove --ids jetonları rotalarından çıkarır; asla bir rotayı kaldırmaz.",
       list: 'Rotaları veya kontrol edilen jetonları listeleyin.',
       examples: 'Örnek rotaları ekleyin.',
       export: 'Başka bir oyuna kopyalamak için rotaları metin olarak gösterin.',
@@ -13472,14 +13467,14 @@ const TokenControllerMod = (() => {
         heading: 'Rota Seçenekleri',
         colOption: 'Seçenek',
         colMeaning: 'Anlam',
-        mode: 'döngü, pingpong (ileri geri) veya bir kez.',
+        mode: 'loop (döngü), pingpong (i̇leri geri) veya once (bir kere).',
         interval: 'Bu rota için adım başına milisaniye veya genel aralık için 0.',
         max: 'Aynı anda rotada olabilecek en fazla jeton veya sınırsız olarak 0.',
-        random: 'açık: her jeton rota boyunca rastgele bir noktada başlar.',
+        random: 'on: her jeton rota boyunca rastgele bir noktada başlar.',
         walls:
-          'görmezden gelin (duvarlardan geçin), tutun (duvarlarda ve kapalı kapılarda bekleyin), dönün (geri dönün) veya varsayılanı kullanın (Duvarlar ayarını kullanın).',
+          'ignore (duvarlardan geçin), hold (duvarlarda ve kapalı kapılarda bekleyin), turn (geri dönün) veya default (Duvarlar ayarını kullanın).',
         start:
-          'set: jetonlar başladığında seçilen jetonun konumuna atlar. açık: durdukları yerden başlıyorlar.',
+          'set: jetonlar başladığında seçilen jetonun konumuna atlar. clear: durdukları yerden başlıyorlar.',
       },
       tokens: {
         heading: 'Tokenların Kontrolü',
@@ -13487,12 +13482,12 @@ const TokenControllerMod = (() => {
           'Bir jeton aynı anda tek bir rota üzerindedir. Başka bir rotadan başlamak ilkinin yerini alır.',
           'Stop, jetonları oldukları yerde bırakır. Sıfırlama, onları başlamadan önceki konumlarına, orijinal katmanlarına geri getirir.',
           'Kilit, jetonu yerinde tutar. Kilitli jetonlar, kilidi açılana kadar devriye gezmez veya takip etmez.',
-          "Takip et: lideri seçin ve Lider'e tıklayın, ardından takipçileri seçin ve Takip Et'e tıklayın. Ayrıca liderin adını da yazabilirsiniz: !tokencontroller Goblin Boss'u takip edin. Takipçiler devriye gezen jetonları, sürüklediğiniz jetonları ve TokenMod tarafından taşınan jetonları takip eder.",
+          "Takip et: lideri seçin ve Lider'e tıklayın, ardından takipçileri seçin ve Takip Et'e tıklayın. Ayrıca liderin adını da yazabilirsiniz: !tokencontroller follow Goblin Boss. Takipçiler devriye gezen jetonları, sürüklediğiniz jetonları ve TokenMod tarafından taşınan jetonları takip eder.",
           'Takipçiler diğer takipçileri takip ederek bir zincir veya sütun oluşturabilirler.',
           'Tek sırada her takipçi, öndeki jetona değmeyecek kadar geride kalır; mesafe her birinin uzun kenarına göre belirlenir, böylece bir kareden büyük arabalar ve otomobiller üst üste binmez.',
           'Bir Devriyeyi Sürüklemek durmaya ayarlı olmadığı sürece, bir devriye jetonunu sürüklemek, devriyeyi bıraktığınız yerden devam ettirir.',
-          'Duvarlar: Duvarlar ayarı açıkken devriyeler ve takipçiler dinamik aydınlatmalı duvarlardan veya kapalı kapı ve pencerelerden geçmez; açık kapılar ve pencereler onların geçmesine izin veriyor. Bir rotaya kendi duvarları seçeneğini verin (örneğin bir hayaleti görmezden gelin).',
-          'Durdurma İşaretçileri: Bu durum işaretleyicilerinden (örneğin ölü) birini alan bir token, rotasını terk eder ve takip etmeyi bırakır ve bir liderin takipçileri de bir durak alır. Bunları !tokencontroller set stopMarkers dead;red ile ayarlayın. Bu aynı zamanda başka bir Mod işaretçiyi eklediğinde de çalışır.',
+          'Duvarlar: Duvarlar ayarı açıkken devriyeler ve takipçiler dinamik aydınlatmalı duvarlardan veya kapalı kapı ve pencerelerden geçmez; açık kapılar ve pencereler onların geçmesine izin veriyor. Bir rotaya kendi walls seçeneğini verin (örneğin bir hayalet için ignore).',
+          'Durdurma İşaretçileri: Bu durum işaretleyicilerinden (örneğin dead) birini alan bir token, rotasını terk eder ve takip etmeyi bırakır ve bir liderin takipçileri de bir durak alır. Bunları !tokencontroller set stopMarkers dead;red ile ayarlayın. Bu aynı zamanda başka bir Mod işaretçiyi eklediğinde de çalışır.',
         ],
       },
       grids: {
@@ -13698,7 +13693,7 @@ const TokenControllerMod = (() => {
       },
       selectOneDrawing:
         'Намалюйте маршрут за допомогою інструмента для малювання, виділіть його (перетягніть рамку навколо тонкого контуру, якщо клацання пропустив його), а потім повторіть спробу.',
-      usageRoute: 'Опції: режим, інтервал, максимум, випадковий, стіни, старт.',
+      usageRoute: 'Опції: mode, interval, max, random, walls, start.',
       routeOnOtherPage: 'Намальовані маршрути працюють лише на сторінці, на якій вони намальовані.',
       startOnOtherPage:
         'Очистіть фіксований початок або спочатку перемістіть маркер на цю сторінку.',
@@ -13706,7 +13701,7 @@ const TokenControllerMod = (() => {
         'Виберіть лідера та натисніть «Лідер» або вкажіть його назву: !tokencontroller follow Name',
       leaderNotFound:
         'Використовуйте назву маркера, як показано на карті, або його ідентифікатор маркера.',
-      badJson: 'Точно вставте текст із експорту !tokencontroller (або шляхів експорту v4).',
+      badJson: 'Точно вставте текст із !tokencontroller export (або exportpaths у v4).',
       unknownSetting: 'Введіть !tokencontroller set, щоб переглянути всі налаштування.',
       calibrateNeedsTokens:
         'Один жетон вирівнює сітку; два маркери в сусідніх клітинках рядка також фіксують розмір клітинки.',
@@ -13902,59 +13897,59 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Рух',
-        desc: 'клітинка переміщується на одну клітинку за крок; segment переміщує весь крок (наприклад, U3) одночасно, як це робила версія 4.',
+        desc: 'cell переміщується на одну клітинку за крок; segment переміщує весь крок (наприклад, U3) одночасно, як це робила версія 4.',
       },
       facing: {
         label: 'Жетони повороту',
-        desc: 'Повертайте жетони так, куди вони йдуть: убік або так, як зображення жетонів дивиться (вгору, вниз, ліворуч або праворуч).',
+        desc: 'Повертайте жетони так, куди вони йдуть: off (не повертати), або так, як зображення жетонів дивиться: up (вгору), down (вниз), left (ліворуч) або right (праворуч).',
       },
       combatDetection: {
         label: 'Бойове виявлення',
-        desc: 'Як помічається бій: трекер (трекер поворотів відкритий і хтось у ньому), ручний (кнопки увімкнення/вимкнення бою) або обидва.',
+        desc: 'Як помічається бій: tracker (трекер поворотів відкритий і хтось у ньому), manual (кнопки увімкнення/вимкнення бою) або both (обидва).',
       },
       combatBehaviour: {
         label: 'Бойова поведінка',
-        desc: 'Що роблять патрулі під час бою: зупиняються, крокують (рухаються один раз, коли проходить хід) або ігнорують (продовжують рухатися).',
+        desc: 'Що роблять патрулі під час бою: pause (зупиняються), step (рухаються один раз, коли проходить хід) або ignore (продовжують рухатися).',
       },
       lockMode: {
         label: 'Режим блокування',
-        desc: 'Як Lock утримує маркер: нативний (власне блокування позиції Roll20, щоб ніхто не міг його перетягнути), повернення (рухи скасовуються) або заморожування (він припиняє патрулювання та слідування, але його все одно можна перетягувати).',
+        desc: 'Як Lock утримує маркер: native (власне блокування позиції Roll20, щоб ніхто не міг його перетягнути), revert (рухи скасовуються) або freeze (він припиняє патрулювання та слідування, але його все одно можна перетягувати).',
       },
       lockMarker: {
         label: 'Маркер замка',
-        desc: 'Маркер статусу відображається на заблокованих токенах або відсутній. Гравці бачать маркери.',
+        desc: 'Маркер статусу відображається на заблокованих токенах або none (відсутній). Гравці бачать маркери.',
       },
       followMode: {
         label: 'Слідкуйте за режимом',
-        desc: 'стежка: послідовники йдуть по одному слідом за лідером. формування: послідовники зберігають своє місце навколо лідера (перетягніть послідовника, щоб змінити його місце).',
+        desc: 'trail: послідовники йдуть по одному слідом за лідером. formation: послідовники зберігають своє місце навколо лідера (перетягніть послідовника, щоб змінити його місце).',
       },
       manualMove: {
         label: 'Перетягування патруля',
-        desc: 'Коли ви перетягуєте жетон патрулювання: продовжуйте (маршрут продовжується з того місця, де ви його кинули) або зупиняйтеся (патрулювання закінчується).',
+        desc: 'Коли ви перетягуєте жетон патрулювання: continue (маршрут продовжується з того місця, де ви його кинули) або stop (патрулювання закінчується).',
       },
       stopMarkers: {
         label: 'Маркери зупинки',
-        desc: 'Маркери статусу, які відхиляють маркер від його маршруту та зупиняють його слідування, розділені крапкою з комою (наприклад, мертвий; червоний) або жодного. Послідовники лідера з одним із цих маркерів також зупиняються.',
+        desc: 'Маркери статусу, які відхиляють маркер від його маршруту та зупиняють його слідування, розділені крапкою з комою (наприклад, dead;red) або none (жодного). Послідовники лідера з одним із цих маркерів також зупиняються.',
       },
       markerAction: {
         label: 'Зупинити дію маркера',
-        desc: 'Що робить жетон патрулювання, коли він отримує маркер зупинки: зупиняється (він залишається там, де є) або скидається (він повертається туди, звідки почав).',
+        desc: 'Що робить жетон патрулювання, коли він отримує маркер зупинки: stop (він залишається там, де є) або reset (він повертається туди, звідки почав).',
       },
       wallMode: {
         label: 'Стіни',
-        desc: 'Що роблять патрулі та супроводжувачі при динамічному освітленні стін і закритих дверях і вікнах: ігнорують (проходять), тримають (чекають, поки шлях звільниться, наприклад, поки двері відчиняться) або повертають (патрулі повертаються назад). Кожен маршрут може вибрати свій, тому привиди все одно можуть проходити крізь стіни.',
+        desc: 'Що роблять патрулі та супроводжувачі при динамічному освітленні стін і закритих дверях і вікнах: ignore (проходять), hold (чекають, поки шлях звільниться, наприклад, поки двері відчиняться) або turn (патрулі повертаються назад). Кожен маршрут може вибрати свій, тому привиди все одно можуть проходити крізь стіни.',
       },
       wallCheck: {
         label: 'Перевірка стіни',
-        desc: 'центр: тільки середина жетона має залишатися подалі від стін. ширина: весь жетон відповідає, тому великий жетон не може протиснутися через вузьку щілину.',
+        desc: 'centre: тільки середина жетона має залишатися подалі від стін. width: весь жетон відповідає, тому великий жетон не може протиснутися через вузьку щілину.',
       },
       oneWayWalls: {
         label: 'Односторонні стіни',
-        desc: 'Чи зупиняють односторонні стіни жетони (блокувати) чи ні (пропускати).',
+        desc: 'Чи зупиняють односторонні стіни жетони (block) чи ні (pass).',
       },
       transparentWalls: {
         label: 'Прозорі стіни',
-        desc: 'Чи прозорі стіни, які пропускають світло, зупиняють жетони (блокують) чи ні (пропускають).',
+        desc: 'Чи прозорі стіни, які пропускають світло, зупиняють жетони (block) чи ні (pass).',
       },
       buttonStep: {
         label: 'Клітинки за клік',
@@ -13981,7 +13976,7 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Показати меню.',
       start: 'Покладіть вибрані жетони на маршрут.',
-      stop: 'Зупиніть вибрані жетони (патрулювання та слідування), кожен жетон на маршруті або всі.',
+      stop: 'Зупиніть вибрані жетони (патрулювання та слідування), кожен жетон на маршруті або all (всі).',
       reset: 'Поверніть жетони туди, звідки вони почали, і зупиніть їх.',
       pause: 'Призупинити або відновити кожне патрулювання.',
       lock: 'Утримуйте вибрані жетони на місці або відпустіть їх.',
@@ -13994,12 +13989,12 @@ const TokenControllerMod = (() => {
       bounce:
         'Створіть маршрут, за яким жетони блукають усередині вибраного закритого малюнка, відскакуючи від його країв.',
       record: 'Записуйте маршрут, переміщуючи вибраний жетон кнопками або перетягуючи його.',
-      route: 'Змініть варіант маршруту: режим, інтервал, максимум, випадковий, стіни або початок.',
+      route: 'Змініть варіант маршруту: mode, interval, max, random, walls, start.',
       show: 'Показати деталі маршруту та кнопки.',
       rename: 'Перейменувати маршрут.',
       copy: 'Скопіюйте маршрут під новою назвою.',
       remove: 'Видалити маршрут (спочатку запитує).',
-      ids: 'Дійте на токени з цими ідентифікаторами замість вибраних, щоб інші моди, такі як ScriptCards, могли контролювати токени. видалити --ids знімає жетони зі своїх маршрутів; він ніколи не видаляє маршрут.',
+      ids: 'Дійте на токени з цими ідентифікаторами замість вибраних, щоб інші моди, такі як ScriptCards, могли контролювати токени. remove --ids знімає жетони зі своїх маршрутів; він ніколи не видаляє маршрут.',
       list: 'Перелічіть маршрути або маркери, які контролюються.',
       examples: 'Додайте приклади маршрутів.',
       export: 'Показувати маршрути як текст для копіювання в іншу гру.',
@@ -14055,14 +14050,14 @@ const TokenControllerMod = (() => {
         heading: 'Параметри маршруту',
         colOption: 'Варіант',
         colMeaning: 'Значення',
-        mode: 'петля, пінг-понг (вперед і назад) або один раз.',
+        mode: 'loop (петля), pingpong (вперед і назад) або once (один раз).',
         interval: 'Мілісекунди на крок для цього маршруту або 0 для глобального інтервалу.',
         max: 'Максимальна кількість жетонів, які можуть бути на маршруті одночасно, або 0 без обмежень.',
         random: 'on: кожен жетон починається з випадкової точки на маршруті.',
         walls:
-          'ігнорувати (проходити крізь стіни), утримувати (чекати біля стін і зачинених дверей), повертати (повертатись назад) або за замовчуванням (використовуйте налаштування «Стіни»).',
+          'ignore (проходити крізь стіни), hold (чекати біля стін і зачинених дверей), turn (повертатись назад) або default (використовуйте налаштування «Стіни»).',
         start:
-          'set: жетони переходять на позицію вибраного жетона, коли вони починаються. ясно: вони починають там, де стоять.',
+          'set: жетони переходять на позицію вибраного жетона, коли вони починаються. clear: вони починають там, де стоять.',
       },
       tokens: {
         heading: 'Контрольні токени',
@@ -14074,8 +14069,8 @@ const TokenControllerMod = (() => {
           'Підписники можуть слідувати за іншими підписниками, створюючи ланцюжок або колону.',
           'У колоні по одному кожен наступний тримається достатньо далеко позаду, щоб не зачіпати жетон попереду, за довшою стороною кожного, тож вози й машини, більші за одну клітинку, не перекриваються.',
           'Перетягування жетона патрулювання продовжує патрулювання з того місця, де ви його впустили, якщо перетягування патруля не зупинено.',
-          'Стіни: з увімкненим параметром «Стіни» патрулі та слідчі не проходять через стіни з динамічним освітленням або закриті двері та вікна; відкриті двері та вікна пропускають їх. Надайте маршруту власні стіни (наприклад, ігноруйте для привида).',
-          'Маркери зупинки: маркер, який отримує один із цих маркерів статусу (наприклад, мертвий), залишає свій маршрут і припиняє слідувати, а також послідовники лідера, який отримує одну зупинку. Встановіть їх за допомогою !tokencontroller set stopMarkers dead;red. Це також працює, коли інший мод додає маркер.',
+          'Стіни: з увімкненим параметром «Стіни» патрулі та слідчі не проходять через стіни з динамічним освітленням або закриті двері та вікна; відкриті двері та вікна пропускають їх. Задайте маршруту власний параметр walls (наприклад, ignore для привида).',
+          'Маркери зупинки: маркер, який отримує один із цих маркерів статусу (наприклад, dead), залишає свій маршрут і припиняє слідувати, а також послідовники лідера, який отримує одну зупинку. Встановіть їх за допомогою !tokencontroller set stopMarkers dead;red. Це також працює, коли інший мод додає маркер.',
         ],
       },
       grids: {

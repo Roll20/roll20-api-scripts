@@ -110,7 +110,7 @@ const TRANSLATION = {
   },
   hints: {
     noTokens: 'Najpierw wybierz żetony na mapie.',
-    noRouteName: 'Na przykład: !tokencontroller dodaj Guard Walk U2R2D2L2',
+    noRouteName: 'Na przykład: !tokencontroller add Guard Walk U2R2D2L2',
     routeNotFound: 'Wpisz !tokencontroller list, aby wyświetlić wszystkie trasy.',
     code: {
       empty: 'Na przykład: U2R2D2L2',
@@ -121,13 +121,13 @@ const TRANSLATION = {
     },
     selectOneDrawing:
       'Narysuj trasę za pomocą narzędzia do rysowania, zaznacz ją (przeciągnij ramkę wokół cienkiego konturu, jeśli kliknięcie go nie zauważy), a następnie spróbuj ponownie.',
-    usageRoute: 'Opcje: tryb, interwał, max, losowy, ściany, start.',
+    usageRoute: 'Opcje: mode, interval, max, random, walls, start.',
     routeOnOtherPage: 'Narysowane trasy działają tylko na stronie, na której zostały narysowane.',
     startOnOtherPage: 'Wyczyść stały początek lub najpierw przesuń token na tę stronę.',
     noLeader: 'Wybierz lidera i kliknij Lidera lub podaj jego nazwę: !tokencontroller follow Name',
     leaderNotFound:
       'Użyj nazwy tokena dokładnie tak, jak pokazano na mapie lub jego identyfikatora tokena.',
-    badJson: 'Wklej dokładnie tekst z eksportu !tokencontroller (lub ścieżek eksportu v4).',
+    badJson: 'Wklej dokładnie tekst z !tokencontroller export (lub v4 exportpaths).',
     unknownSetting: 'Wpisz !tokencontroller set, aby zobaczyć wszystkie ustawienia.',
     calibrateNeedsTokens:
       'Jeden żeton ustawia się na planszy; dwa żetony w sąsiednich komórkach wiersza również ustalają rozmiar komórki.',
@@ -147,7 +147,7 @@ const TRANSLATION = {
     combatTrackerOnly:
       'Wykrywanie walki jest ustawione na śledzenie tur, więc ten przełącznik nie działa, dopóki go nie zmienisz.',
     unitPx:
-      'Wersja 5 odczytuje rozmiar komórki z każdej strony, więc stare ustawienie liczby pikseli na jednostkę nie jest już używane. Jeśli tokeny nie są zgodne, użyj kalibracji !tokencontroller.',
+      'Wersja 5 odczytuje rozmiar komórki z każdej strony, więc stare ustawienie liczby pikseli na jednostkę nie jest już używane. Jeśli tokeny nie są zgodne, użyj !tokencontroller calibrate.',
   },
   values: {
     on: 'NA',
@@ -320,59 +320,59 @@ const TRANSLATION = {
     },
     movement: {
       label: 'Ruch',
-      desc: 'komórka przesuwa się o jedną komórkę na krok; segment przesuwa cały krok (np. U3) na raz, tak jak zrobiła to wersja 4.',
+      desc: 'cell przesuwa się o jedną komórkę na krok; segment przesuwa cały krok (np. U3) na raz, tak jak zrobiła to wersja 4.',
     },
     facing: {
       label: 'Obróć żetony',
-      desc: 'Obróć żetony w stronę kierunku, w którym zmierzają: wyłączonego lub w stronę grafiki żetonu (w górę, w dół, w lewo lub w prawo).',
+      desc: 'Obróć żetony w stronę kierunku, w którym zmierzają: off (nie obracać), lub w stronę grafiki żetonu: up (w górę), down (w dół), left (w lewo) lub right (w prawo).',
     },
     combatDetection: {
       label: 'Wykrywanie walki',
-      desc: 'Jak zauważana jest walka: moduł śledzący (wyświetlacz tur jest otwarty, gdy ktoś w nim jest), ręczny (przyciski włączania/wyłączania walki) lub oba.',
+      desc: 'Jak zauważana jest walka: tracker (wyświetlacz tur jest otwarty, gdy ktoś w nim jest), manual (przyciski włączania/wyłączania walki) lub both (oba).',
     },
     combatBehaviour: {
       label: 'Zachowanie bojowe',
-      desc: 'Co patrole robią podczas walki: pauza, krok (poruszaj się raz po każdej turze) lub ignorowanie (kontynuuj ruch).',
+      desc: 'Co patrole robią podczas walki: pause (pauza), step (poruszaj się raz po każdej turze) lub ignore (kontynuuj ruch).',
     },
     lockMode: {
       label: 'Tryb blokady',
-      desc: 'Jak Lock przechowuje token: natywny (blokada pozycji Roll20, więc nikt nie może go przeciągnąć), przywrócenie (ruchy są cofane) lub zamrożenie (przestaje patrolować i podążać, ale nadal można go przeciągać).',
+      desc: 'Jak Lock przechowuje token: native (blokada pozycji Roll20, więc nikt nie może go przeciągnąć), revert (ruchy są cofane) lub freeze (przestaje patrolować i podążać, ale nadal można go przeciągać).',
     },
     lockMarker: {
       label: 'Znacznik blokady',
-      desc: 'Znacznik stanu widoczny na zablokowanych żetonach lub brak. Gracze mogą widzieć znaczniki.',
+      desc: 'Znacznik stanu widoczny na zablokowanych żetonach lub none (brak). Gracze mogą widzieć znaczniki.',
     },
     followMode: {
       label: 'Tryb śledzenia',
-      desc: 'szlak: wyznawcy idą gęsiego śladami przywódcy. formacja: obserwujący utrzymują swoje miejsce wokół lidera (przeciągnij obserwującego, aby zmienić jego miejsce).',
+      desc: 'trail: wyznawcy idą gęsiego śladami przywódcy. formation: obserwujący utrzymują swoje miejsce wokół lidera (przeciągnij obserwującego, aby zmienić jego miejsce).',
     },
     manualMove: {
       label: 'Przeciąganie patrolu',
-      desc: 'Gdy przeciągniesz żeton patrolowania: kontynuuj (trasa będzie kontynuowana od miejsca, w którym go upuściłeś) lub zatrzymaj (patrol zakończy się).',
+      desc: 'Gdy przeciągniesz żeton patrolowania: continue (trasa będzie kontynuowana od miejsca, w którym go upuściłeś) lub stop (patrol zakończy się).',
     },
     stopMarkers: {
       label: 'Zatrzymaj znaczniki',
-      desc: 'Znaczniki stanu, które usuwają żeton z trasy i zatrzymują go, oddzielając je średnikami (na przykład martwy; czerwony) lub żadnym. Podążający za liderem posiadającym jeden z tych znaczników również się zatrzymują.',
+      desc: 'Znaczniki stanu, które usuwają żeton z trasy i zatrzymują go, oddzielając je średnikami (na przykład dead;red) lub none (żadnym). Podążający za liderem posiadającym jeden z tych znaczników również się zatrzymują.',
     },
     markerAction: {
       label: 'Zatrzymaj działanie znacznika',
-      desc: 'Co robi żeton patrolujący, gdy otrzyma znacznik zatrzymania: zatrzymuje się (pozostaje tam, gdzie był) lub resetuje (wraca do miejsca, w którym zaczął).',
+      desc: 'Co robi żeton patrolujący, gdy otrzyma znacznik zatrzymania: stop (pozostaje tam, gdzie był) lub reset (wraca do miejsca, w którym zaczął).',
     },
     wallMode: {
       label: 'Ściany',
-      desc: 'Co patrole i towarzysze robią przy dynamicznym oświetlaniu ścian oraz zamkniętych drzwi i okien: ignoruj (przejdź), przytrzymaj (poczekaj, aż droga będzie wolna, np. aż otworzą się drzwi) lub odwróć się (patrole zawracają). Każda trasa może wybrać własną, więc duchy nadal mogą przechodzić przez ściany.',
+      desc: 'Co patrole i towarzysze robią przy dynamicznym oświetlaniu ścian oraz zamkniętych drzwi i okien: ignore (przejdź), hold (poczekaj, aż droga będzie wolna, np. aż otworzą się drzwi) lub turn (patrole zawracają). Każda trasa może wybrać własną, więc duchy nadal mogą przechodzić przez ściany.',
     },
     wallCheck: {
       label: 'Kontrola ściany',
-      desc: 'środek: tylko środek żetonu musi znajdować się z dala od ścian. szerokość: robi to cały żeton, więc duży żeton nie może przecisnąć się przez wąską szczelinę.',
+      desc: 'centre: tylko środek żetonu musi znajdować się z dala od ścian. width: robi to cały żeton, więc duży żeton nie może przecisnąć się przez wąską szczelinę.',
     },
     oneWayWalls: {
       label: 'Ściany jednokierunkowe',
-      desc: 'Czy ściany jednokierunkowe zatrzymują żetony (blok), czy nie (pas).',
+      desc: 'Czy ściany jednokierunkowe zatrzymują żetony (block), czy nie (pass).',
     },
     transparentWalls: {
       label: 'Przezroczyste ściany',
-      desc: 'Niezależnie od tego, czy przezroczyste ściany, które przepuszczają światło, zatrzymują żetony (blok), czy nie (przechodzą).',
+      desc: 'Niezależnie od tego, czy przezroczyste ściany, które przepuszczają światło, zatrzymują żetony (block), czy nie (pass).',
     },
     buttonStep: {
       label: 'Komórki na kliknięcie',
@@ -399,7 +399,7 @@ const TRANSLATION = {
   help: {
     menu: 'Pokaż menu.',
     start: 'Umieść wybrane żetony na trasie.',
-    stop: 'Zatrzymaj wybrane żetony (patrole i podążające za nimi), wszystkie żetony na trasie lub wszystkie.',
+    stop: 'Zatrzymaj wybrane żetony (patrole i podążające za nimi), wszystkie żetony na trasie lub all (wszystkie).',
     reset: 'Wróć żetony do miejsca, w którym rozpoczęły się i zatrzymaj je.',
     pause: 'Wstrzymaj lub wznów każdy patrol.',
     lock: 'Przytrzymaj wybrane żetony w miejscu lub puść je.',
@@ -412,12 +412,12 @@ const TRANSLATION = {
     bounce:
       'Utwórz trasę, po której żetony wędrują wewnątrz wybranego zamkniętego rysunku, odbijając się od jego krawędzi.',
     record: 'Zapisz trasę przesuwając wybrany token przyciskami lub przeciągając go.',
-    route: 'Zmień opcję trasy: tryb, interwał, maks., losowo, ściany lub start.',
+    route: 'Zmień opcję trasy: mode, interval, max, random, walls, start.',
     show: 'Pokaż szczegóły trasy i przyciski.',
     rename: 'Zmień nazwę trasy.',
     copy: 'Skopiuj trasę pod nową nazwą.',
     remove: 'Usuń trasę (najpierw pyta).',
-    ids: 'Działaj na tokenach z tymi identyfikatorami, a nie na wybranych, aby inne Mody, takie jak Karty Skryptów, mogły kontrolować tokeny. usuń --ids usuwa tokeny ze swoich tras; nigdy nie usuwa trasy.',
+    ids: 'Działaj na tokenach z tymi identyfikatorami, a nie na wybranych, aby inne Mody, takie jak Karty Skryptów, mogły kontrolować tokeny. remove --ids usuwa tokeny ze swoich tras; nigdy nie usuwa trasy.',
     list: 'Wypisz trasy lub tokeny, które są kontrolowane.',
     examples: 'Dodaj przykładowe trasy.',
     export: 'Pokaż trasy jako tekst do skopiowania do innej gry.',
@@ -472,14 +472,14 @@ const TRANSLATION = {
       heading: 'Opcje trasy',
       colOption: 'Opcja',
       colMeaning: 'Oznaczający',
-      mode: 'pętla, ping-pong (w tę i z powrotem) lub raz.',
+      mode: 'loop (pętla), pingpong (tam i z powrotem) lub once (raz).',
       interval: 'Milisekundy na krok dla tej trasy lub 0 dla interwału globalnego.',
       max: 'Najwięcej żetonów, które mogą znajdować się na trasie jednocześnie, lub 0 w przypadku braku limitu.',
       random: 'on: każdy żeton zaczyna się w losowym punkcie na trasie.',
       walls:
-        'ignoruj (przejdź przez ściany), przytrzymaj (czekaj przy ścianach i zamkniętych drzwiach), odwróć się (odwróć) lub domyśl (użyj ustawienia Ściany).',
+        'ignore (przejdź przez ściany), hold (czekaj przy ścianach i zamkniętych drzwiach), turn (odwróć) lub default (użyj ustawienia Ściany).',
       start:
-        'set: żetony przeskakują na pozycję wybranego żetonu po uruchomieniu. jasne: zaczynają tam, gdzie stoją.',
+        'set: żetony przeskakują na pozycję wybranego żetonu po uruchomieniu. clear: zaczynają tam, gdzie stoją.',
     },
     tokens: {
       heading: 'Tokeny kontrolne',
@@ -487,12 +487,12 @@ const TRANSLATION = {
         'Token znajduje się na jednej trasie w danym momencie. Rozpoczęcie na innej trasie zastępuje pierwszą.',
         'Zatrzymaj pozostawia żetony tam, gdzie się znajdują. Reset przywraca je tam, gdzie były przed rozpoczęciem, na ich pierwotnej warstwie.',
         'Zamek utrzymuje żeton na miejscu. Zablokowane tokeny nie patrolują ani nie podążają, dopóki nie zostaną odblokowane.',
-        'Obserwuj: wybierz lidera i kliknij Lidera, następnie wybierz obserwujących i kliknij Obserwuj. Możesz także wpisać imię lidera: !tokencontroller podążaj za Goblinem Bossem. Obserwujący podążają za tokenami, które patrolują, tokenami, które przeciągasz i tokenami przenoszonymi przez TokenMod.',
+        'Obserwuj: wybierz lidera i kliknij Lidera, następnie wybierz obserwujących i kliknij Obserwuj. Możesz także wpisać imię lidera: !tokencontroller follow Goblin Boss. Obserwujący podążają za tokenami, które patrolują, tokenami, które przeciągasz i tokenami przenoszonymi przez TokenMod.',
         'Obserwujący mogą podążać za innymi obserwującymi, tworząc łańcuch lub kolumnę.',
         'W rzędzie każdy podążający zostaje na tyle daleko z tyłu, by nie nachodzić na żeton przed sobą, według dłuższego boku każdego z nich, więc wozy i samochody większe niż jedno pole nie nakładają się na siebie.',
         'Przeciągnięcie żetonu patrolowania powoduje kontynuację patrolu od miejsca, w którym go upuściłeś, chyba że przeciąganie patrolu zostanie zatrzymane.',
-        'Ściany: przy włączonej opcji Ściany patrole i towarzysze nie przechodzą przez dynamicznie oświetlane ściany lub zamknięte drzwi i okna; otwarte drzwi i okna ich przepuszczają. Nadaj trasie opcję własnych ścian (na przykład ignorowanie ducha).',
-        'Znaczniki zatrzymania: żeton, który otrzyma jeden z tych znaczników statusu (na przykład martwy), opuszcza swoją trasę i przestaje podążać, a także zwolennicy lidera, którzy również otrzymują jeden przystanek. Ustaw je za pomocą !tokencontroller set stopMarkers dead;red. Działa to również, gdy inny Mod dodaje znacznik.',
+        'Ściany: przy włączonej opcji Ściany patrole i towarzysze nie przechodzą przez dynamicznie oświetlane ściany lub zamknięte drzwi i okna; otwarte drzwi i okna ich przepuszczają. Nadaj trasie własną opcję walls (na przykład ignore dla ducha).',
+        'Znaczniki zatrzymania: żeton, który otrzyma jeden z tych znaczników statusu (na przykład dead), opuszcza swoją trasę i przestaje podążać, a także zwolennicy lidera, którzy również otrzymują jeden przystanek. Ustaw je za pomocą !tokencontroller set stopMarkers dead;red. Działa to również, gdy inny Mod dodaje znacznik.',
       ],
     },
     grids: {
@@ -523,7 +523,7 @@ const TRANSLATION = {
     settings: {
       heading: 'Ustawienia',
       intro:
-        'Zmień ustawienia z menu za pomocą !tokencontroller ustawionego na <ustawienie> <wartość> lub na stronie ustawień Mod na ekranie Skrypty API.',
+        'Zmień ustawienia z menu za pomocą !tokencontroller set <ustawienie> <wartość> lub na stronie ustawień Mod na ekranie Skrypty API.',
       colKey: 'Klawisz',
       colName: 'Ustawienie',
       colDesc: 'Opis',

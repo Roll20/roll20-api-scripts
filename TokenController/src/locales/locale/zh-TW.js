@@ -103,7 +103,7 @@ const TRANSLATION = {
   },
   hints: {
     noTokens: '首先選擇地圖上的標記。',
-    noRouteName: '例如： !tokencontroller 新增 Guard Walk U2R2D2L2',
+    noRouteName: '例如： !tokencontroller add Guard Walk U2R2D2L2',
     routeNotFound: '輸入 !tokencontroller list 以查看所有路由。',
     code: {
       empty: '例如：U2R2D2L2',
@@ -112,12 +112,12 @@ const TRANSLATION = {
     },
     selectOneDrawing:
       '使用繪圖工具繪製路線，選擇它（如果單擊錯過了，則在細輪廓周圍拖曳一個框），然後重試。',
-    usageRoute: '選項：模式、間隔、最大、隨機、牆壁、開始。',
+    usageRoute: '選項：mode, interval, max, random, walls, start。',
     routeOnOtherPage: '繪製的路線僅在繪製它們的頁面上有效。',
     startOnOtherPage: '清除固定開始，或先將令牌移到該頁面。',
     noLeader: '選擇領導者並點擊領導者，或給出其名稱： !tokencontroller follow Name',
     leaderNotFound: '使用與地圖上所示完全相同的令牌名稱或其令牌 ID。',
-    badJson: '準確貼上 !tokencontroller 匯出（或 v4 匯出路徑）中的文字。',
+    badJson: '準確貼上 !tokencontroller export（或 v4 的 exportpaths）中的文字。',
     unknownSetting: '輸入 !tokencontroller set 以查看所有設定。',
     calibrateNeedsTokens: '一個令牌排列在網格上；一行相鄰單元格中的兩個標記也可以固定單元格大小。',
     calibrateFailed: '確保標記位於同一行（十六進位 (H) 頁上的列）的相鄰儲存格中。',
@@ -134,7 +134,7 @@ const TRANSLATION = {
     offPage: '部分路線超出頁面（步驟：{count}）。這些步驟將會被跳過。',
     combatTrackerOnly: '戰鬥偵測設定為回合追蹤器，因此在您更改它之前此開關無效。',
     unitPx:
-      '版本 5 從每個頁面讀取儲存格大小，因此不再使用舊的「每單位像素」設定。如果令牌未對齊，請使用 !tokencontroller 校準。',
+      '版本 5 從每個頁面讀取儲存格大小，因此不再使用舊的「每單位像素」設定。如果令牌未對齊，請使用 !tokencontroller calibrate。',
   },
   values: {
     on: '在',
@@ -307,59 +307,59 @@ const TRANSLATION = {
     },
     movement: {
       label: '移動',
-      desc: '細胞每步移動一個細胞；段一次移動一整步（例如 U3），就像版本 4 所做的那樣。',
+      desc: 'cell 每步移動一格；segment 一次移動一整步（例如 U3），就像版本 4 一樣。',
     },
     facing: {
       label: '回合令牌',
-      desc: '將令牌轉向其要去的方向：關閉，或令牌藝術面朝的方式（上、下、左或右）。',
+      desc: '將令牌轉向其要去的方向：off（不轉動），或令牌圖案面朝的方向：up（上）、down（下）、left（左）或 right（右）。',
     },
     combatDetection: {
       label: '戰鬥偵測',
-      desc: '如何注意到戰鬥：追蹤器（回合追蹤器打開時有人在其中）、手動（戰鬥開/關按鈕）或兩者兼而有之。',
+      desc: '如何注意到戰鬥：tracker（回合追蹤器打開時有人在其中）、manual（戰鬥開/關按鈕）或 both（兩者兼而有之）。',
     },
     combatBehaviour: {
       label: '戰鬥行為',
-      desc: '巡邏隊在戰鬥中做什麼：暫停、邁步（每次轉彎時移動一次）或忽略（繼續移動）。',
+      desc: '巡邏隊在戰鬥中做什麼：pause（暫停）、step（每次轉彎時移動一次）或 ignore（繼續移動）。',
     },
     lockMode: {
       label: '鎖定模式',
-      desc: 'Lock 如何持有令牌：原生（Roll20 自己的位置鎖定，因此沒人可以拖曳它）、恢復（移動被撤消）或凍結（它停止巡邏和跟隨，但仍然可以拖曳）。',
+      desc: 'Lock 如何持有令牌：native（Roll20 自己的位置鎖定，因此沒人可以拖曳它）、revert（移動被撤消）或 freeze（它停止巡邏和跟隨，但仍然可以拖曳）。',
     },
     lockMarker: {
       label: '鎖定標記',
-      desc: '狀態標記顯示在鎖定的令牌上，或不顯示。玩家可以看到標記。',
+      desc: '狀態標記顯示在鎖定的令牌上，或 none（不顯示）。玩家可以看到標記。',
     },
     followMode: {
       label: '跟隨模式',
-      desc: '蹤跡：追隨者沿著領導者的足跡排成一列。編隊：追隨者保持在領導者周圍的位置（拖曳追隨者以改變其位置）。',
+      desc: 'trail：追隨者沿著領導者的足跡排成一列。formation：追隨者保持在領導者周圍的位置（拖曳追隨者以改變其位置）。',
     },
     manualMove: {
       label: '拖曳巡邏隊',
-      desc: '當您拖曳巡邏標記時：繼續（路線從您放置它的位置繼續）或停止（巡邏結束）。',
+      desc: '當您拖曳巡邏標記時：continue（路線從您放置它的位置繼續）或 stop（巡邏結束）。',
     },
     stopMarkers: {
       label: '停止標記',
-      desc: '狀態標記，將令牌從其路線上取下並停止其跟隨，用分號分隔（例如死亡；紅色），或無。具有這些標記之一的領導者的追隨者也會停下來。',
+      desc: '狀態標記，將令牌從其路線上取下並停止其跟隨，用分號分隔（例如dead;red），或 none（無）。具有這些標記之一的領導者的追隨者也會停下來。',
     },
     markerAction: {
       label: '停止標記動作',
-      desc: '當巡邏令牌獲得停止標記時，它會做什麼：停止（它停留在原來的位置）或重置（它回到開始的位置）。',
+      desc: '當巡邏令牌獲得停止標記時，它會做什麼：stop（它停留在原來的位置）或 reset（它回到開始的位置）。',
     },
     wallMode: {
       label: '牆壁',
-      desc: '巡邏隊和追隨者在動態照明牆和關閉的門窗處做什麼：忽略（走過）、等待（等到道路暢通，例如直到門打開）或轉身（巡邏隊返回）。每條路線都可以選擇自己的路線，所以鬼魂仍然可以穿牆而過。',
+      desc: '巡邏隊和追隨者在動態照明牆和關閉的門窗處做什麼：ignore（走過）、hold（等到道路暢通，例如直到門打開）或 turn（巡邏隊返回）。每條路線都可以選擇自己的路線，所以鬼魂仍然可以穿牆而過。',
     },
     wallCheck: {
       label: '牆壁檢查',
-      desc: '中心：只有令牌的中間必須遠離牆壁。寬度：整個令牌都是如此，因此大令牌無法擠過狹窄的間隙。',
+      desc: 'centre：只有令牌的中間必須遠離牆壁。width：整個令牌都是如此，因此大令牌無法擠過狹窄的間隙。',
     },
     oneWayWalls: {
       label: '單向牆',
-      desc: '單向牆是否阻止代幣（阻止）或不阻止（通過）。',
+      desc: '單向牆是否阻止代幣（block）或不阻止（pass）。',
     },
     transparentWalls: {
       label: '透明牆',
-      desc: '讓光線通過的透明牆是否會阻止令牌（阻擋）或不阻止（通過）。',
+      desc: '讓光線通過的透明牆是否會阻止令牌（block）或不阻止（pass）。',
     },
     buttonStep: {
       label: '每次點擊的單元數',
@@ -386,7 +386,7 @@ const TRANSLATION = {
   help: {
     menu: '顯示選單。',
     start: '將選定的標記放置在路線上。',
-    stop: '停止選定的標記（巡邏和跟隨）、路線上的每個標記或全部。',
+    stop: '停止選定的標記（巡邏和跟隨）、路線上的每個標記或 all（全部）。',
     reset: '將令牌返回到它們開始的地方並停止它們。',
     pause: '暫停或恢復每次巡邏。',
     lock: '將選取的代幣固定在原地，或解除固定。',
@@ -398,7 +398,7 @@ const TRANSLATION = {
     draw: '建立遵循此頁面上所選圖形的路線。',
     bounce: '建立一條路線，讓標記在選定的封閉圖形內徘徊，並從其邊緣反彈。',
     record: '透過使用按鈕移動選定的標記或拖曳它來記錄路線。',
-    route: '變更路線選項：模式、間隔、最大、隨機、牆壁或起點。',
+    route: '變更路線選項：mode, interval, max, random, walls, start。',
     show: '顯示路線的詳細資訊和按鈕。',
     rename: '重命名路線。',
     copy: '以新名稱複製路線。',
@@ -456,13 +456,13 @@ const TRANSLATION = {
       heading: '路線選項',
       colOption: '選項',
       colMeaning: '意義',
-      mode: '循環、乒乓球（來回）或一次。',
+      mode: 'loop（環形）、pingpong（來回）或 once（一次）。',
       interval: '此路線每步的毫秒數，或全域間隔的 0 毫秒。',
       max: '一次可以在路線上的代幣數量最多，或 0 表示沒有限制。',
       random: 'on：每個標記從沿路線的隨機點開始。',
       walls:
-        '忽略（穿過牆壁）、保持（在牆壁和關閉的門處等待）、轉身（返回）或預設（使用牆壁設定）。',
-      start: 'set：標記在開始時跳到所選標記的位置。明確：他們從他們所處的位置開始。',
+        'ignore（穿過牆壁）、hold（在牆壁和關閉的門處等待）、turn（返回）或 default（使用牆壁設定）。',
+      start: 'set：標記在開始時跳到所選標記的位置。clear：他們從他們所處的位置開始。',
     },
     tokens: {
       heading: '控制代幣',
@@ -474,8 +474,8 @@ const TRANSLATION = {
         '追隨者可以追隨其他追隨者，形成一條鍊或一列。',
         '排成一列時，每個跟隨者會退後到不碰到前方代幣的距離，依各自較長的一邊計算，因此大於一格的馬車和汽車不會重疊。',
         '拖曳巡邏標記會從放置它的位置開始巡邏，除非拖曳巡邏設定為停止。',
-        '牆壁：啟用牆壁後，巡邏人員和追隨者不會穿過動態照明牆或關閉的門窗；打開門窗讓他們通過。為路線提供自己的牆壁選項（例如忽略幽靈）。',
-        '停止標記：獲得這些狀態標記之一（例如死亡）的令牌離開其路線並停止跟隨，領導者的追隨者也獲得一站。使用 !tokencontroller set stopMarkers dead;red 設定它們。當另一個 Mod 添加標記時，這也適用。',
+        '牆壁：啟用牆壁後，巡邏人員和追隨者不會穿過動態照明牆或關閉的門窗；打開門窗讓他們通過。可為路線設定自己的 walls 選項（例如幽靈可用 ignore）。',
+        '停止標記：獲得這些狀態標記之一（例如 dead）的令牌離開其路線並停止跟隨，領導者的追隨者也獲得一站。使用 !tokencontroller set stopMarkers dead;red 設定它們。當另一個 Mod 添加標記時，這也適用。',
       ],
     },
     grids: {

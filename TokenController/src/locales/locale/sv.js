@@ -107,7 +107,7 @@ const TRANSLATION = {
   },
   hints: {
     noTokens: 'Välj tokens på kartan först.',
-    noRouteName: 'Till exempel: !tokencontroller lägg till Guard Walk U2R2D2L2',
+    noRouteName: 'Till exempel: !tokencontroller add Guard Walk U2R2D2L2',
     routeNotFound: 'Skriv !tokencontroller list för att se alla rutter.',
     code: {
       empty: 'Till exempel: U2R2D2L2',
@@ -117,7 +117,7 @@ const TRANSLATION = {
     },
     selectOneDrawing:
       'Rita rutten med ett ritverktyg, markera det (dra en ruta runt en tunn kontur om du missar den genom att klicka), försök sedan igen.',
-    usageRoute: 'Alternativ: läge, intervall, max, slumpmässigt, väggar, start.',
+    usageRoute: 'Alternativ: mode, interval, max, random, walls, start.',
     routeOnOtherPage: 'Ritade rutter fungerar bara på sidan de ritades på.',
     startOnOtherPage: 'Rensa den fasta starten eller flytta token till den sidan först.',
     noLeader:
@@ -317,59 +317,59 @@ const TRANSLATION = {
     },
     movement: {
       label: 'Rörelse',
-      desc: 'cell flyttar en cell per steg; segmentet flyttar ett helt steg (som U3) på en gång, som version 4 gjorde.',
+      desc: 'cell flyttar en cell per steg; segment flyttar ett helt steg (som U3) på en gång, som version 4 gjorde.',
     },
     facing: {
       label: 'Vrid tokens',
-      desc: 'Vänd tokens till ansiktet vart de är på väg: av, eller hur tokenkonsten är (upp, ner, vänster eller höger).',
+      desc: 'Vänd tokens åt det håll de går: off (vänd inte), eller hur tokenkonsten är: up (upp), down (ner), left (vänster) eller right (höger).',
     },
     combatDetection: {
       label: 'Stridsdetektering',
-      desc: 'Hur strid uppmärksammas: tracker (svängspåraren är öppen med någon i den), manuell (Combat On/Off-knapparna) eller båda.',
+      desc: 'Hur strid uppmärksammas: tracker (svängspåraren är öppen med någon i den), manual (Combat On/Off-knapparna) eller both (båda).',
     },
     combatBehaviour: {
       label: 'Stridsbeteende',
-      desc: 'Vad patruller gör i strid: pausa, kliva (förflytta sig en gång varje gång turen går) eller ignorera (fortsätt röra på dig).',
+      desc: 'Vad patruller gör i strid: pause (pausa), step (förflytta sig en gång varje gång turen går) eller ignore (fortsätt röra på dig).',
     },
     lockMode: {
       label: 'Låsläge',
-      desc: 'Hur lås håller en token: inbyggt (Roll20:s eget positionslås, så att ingen kan dra det), återgå (drag ångras) eller frysa (den slutar patrullera och följa men kan fortfarande dras).',
+      desc: 'Hur lås håller en token: native (Roll20:s eget positionslås, så att ingen kan dra det), revert (drag ångras) eller freeze (den slutar patrullera och följa men kan fortfarande dras).',
     },
     lockMarker: {
       label: 'Låsmarkör',
-      desc: 'Statusmarkör visas på låsta tokens, eller ingen. Spelare kan se markörer.',
+      desc: 'Statusmarkör visas på låsta tokens, eller none (ingen). Spelare kan se markörer.',
     },
     followMode: {
       label: 'Följ läge',
-      desc: 'spår: anhängare går i gåsmarsch i ledarens fotspår. formation: följare behåller sin plats runt ledaren (dra en följare för att byta plats).',
+      desc: 'trail: anhängare går i gåsmarsch i ledarens fotspår. formation: följare behåller sin plats runt ledaren (dra en följare för att byta plats).',
     },
     manualMove: {
       label: 'Dra en patrull',
-      desc: 'När du drar en patrulleringstoken: fortsätt (rutten fortsätter där du tappade den) eller stanna (patrullen slutar).',
+      desc: 'När du drar en patrulleringstoken: continue (rutten fortsätter där du tappade den) eller stop (patrullen slutar).',
     },
     stopMarkers: {
       label: 'Stoppmarkörer',
-      desc: 'Statusmarkörer som tar bort en token från dess rutt och stoppar den efter, åtskilda av semikolon (till exempel död;röd), eller ingen. Följare av en ledare med en av dessa markörer slutar också.',
+      desc: 'Statusmarkörer som tar bort en token från dess rutt och stoppar den efter, åtskilda av semikolon (till exempel dead;red), eller none (ingen). Följare av en ledare med en av dessa markörer slutar också.',
     },
     markerAction: {
       label: 'Åtgärd vid stoppmarkör',
-      desc: 'Vad en patrullerande token gör när den får en stoppmarkering: stoppa (den stannar där den är) eller återställ (den går tillbaka till där den började).',
+      desc: 'Vad en patrullerande token gör när den får en stoppmarkering: stop (den stannar där den är) eller reset (den går tillbaka till där den började).',
     },
     wallMode: {
       label: 'Väggar',
-      desc: 'Vad patruller och följare gör vid dynamiska belysningsväggar och stängda dörrar och fönster: ignorera (gå igenom), hålla (vänta tills vägen är fri, till exempel tills en dörr öppnas) eller vända (patruller vänder tillbaka). Varje rutt kan välja sin egen, så spöken kan fortfarande gå genom väggar.',
+      desc: 'Vad patruller och följare gör vid dynamiska belysningsväggar och stängda dörrar och fönster: ignore (gå igenom), hold (vänta tills vägen är fri, till exempel tills en dörr öppnas) eller turn (patruller vänder tillbaka). Varje rutt kan välja sin egen, så spöken kan fortfarande gå genom väggar.',
     },
     wallCheck: {
       label: 'Väggkontroll',
-      desc: 'mitten: endast mitten av en token måste hålla sig borta från väggar. bredd: hela poletten gör det, så en stor pollett kan inte pressa sig genom ett smalt gap.',
+      desc: 'centre: endast mitten av en token måste hålla sig borta från väggar. width: hela poletten gör det, så en stor pollett kan inte pressa sig genom ett smalt gap.',
     },
     oneWayWalls: {
       label: 'Enkelriktade väggar',
-      desc: 'Om enkelriktade väggar stoppar polletter (blockera) eller inte (pass).',
+      desc: 'Om enkelriktade väggar stoppar polletter (block) eller inte (pass).',
     },
     transparentWalls: {
       label: 'Genomskinliga väggar',
-      desc: 'Oavsett om genomskinliga väggar, som släpper igenom ljus, stoppar tokens (blockerar) eller inte (passerar).',
+      desc: 'Oavsett om genomskinliga väggar, som släpper igenom ljus, stoppar tokens (block) eller inte (pass).',
     },
     buttonStep: {
       label: 'Celler per klick',
@@ -396,7 +396,7 @@ const TRANSLATION = {
   help: {
     menu: 'Visa menyn.',
     start: 'Placera de valda polletterna på en rutt.',
-    stop: 'Stoppa de valda polletterna (patrullerar och följer), varje token på en rutt, eller alla.',
+    stop: 'Stoppa de valda polletterna (patrullerar och följer), varje token på en rutt, eller all (alla).',
     reset: 'Returnera tokens till där de började och stoppa dem.',
     pause: 'Pausa eller återuppta varje patrull.',
     lock: 'Håll de valda polletterna på plats eller släpp dem.',
@@ -410,12 +410,12 @@ const TRANSLATION = {
       'Skapa en rutt där tokens vandrar in i den valda stängda ritningen och studsar mot dess kanter.',
     record:
       'Spela in en rutt genom att flytta den valda token med knappar eller genom att dra den.',
-    route: 'Ändra ett ruttalternativ: läge, intervall, max, slumpmässigt, väggar eller start.',
+    route: 'Ändra ett ruttalternativ: mode, interval, max, random, walls, start.',
     show: 'Visa en rutts detaljer och knappar.',
     rename: 'Byt namn på en rutt.',
     copy: 'Kopiera en rutt under ett nytt namn.',
     remove: 'Ta bort en rutt (frågar först).',
-    ids: 'Agera på tokens med dessa ID:n istället för de valda, så att andra Mods som ScriptCards kan styra tokens. ta bort --ids tar tokens från sina rutter; den tar aldrig bort en rutt.',
+    ids: 'Agera på tokens med dessa ID:n istället för de valda, så att andra Mods som ScriptCards kan styra tokens. remove --ids tar tokens från sina rutter; den tar aldrig bort en rutt.',
     list: 'Lista rutterna eller de tokens som kontrolleras.',
     examples: 'Lägg till exempel på rutter.',
     export: 'Visa rutter som text att kopiera till ett annat spel.',
@@ -471,14 +471,14 @@ const TRANSLATION = {
       heading: 'Ruttalternativ',
       colOption: 'Alternativ',
       colMeaning: 'Menande',
-      mode: 'slinga, pingis (fram och tillbaka) eller en gång.',
+      mode: 'loop (slinga), pingpong (fram och tillbaka) eller once (en gång).',
       interval: 'Millisekunder per steg för denna rutt, eller 0 för det globala intervallet.',
       max: 'De flesta tokens som kan finnas på rutten på en gång, eller 0 utan gräns.',
-      random: 'på: varje token börjar på en slumpmässig punkt längs rutten.',
+      random: 'on: varje token börjar på en slumpmässig punkt längs rutten.',
       walls:
-        'ignorera (gå genom väggar), håll (vänta vid väggar och stängda dörrar), vänd (vänd tillbaka) eller standard (använd inställningen Väggar).',
+        'ignore (gå genom väggar), hold (vänta vid väggar och stängda dörrar), turn (vänd tillbaka) eller default (använd inställningen Väggar).',
       start:
-        'set: tokens hoppar till den valda tokens position när de startar. klart: de börjar där de står.',
+        'set: tokens hoppar till den valda tokens position när de startar. clear: de börjar där de står.',
     },
     tokens: {
       heading: 'Styra tokens',
@@ -490,8 +490,8 @@ const TRANSLATION = {
         'Följare kan följa andra följare, skapa en kedja eller en kolumn.',
         'I gåsmarsch håller sig varje följare så långt bakom att den går fri från token framför, mätt efter den längre sidan på var och en, så att vagnar och bilar större än en ruta inte överlappar varandra.',
         'Att dra en patrulleringstoken för patrullen vidare där du tappar den, om inte Drag a Patrol är inställd på att stoppa.',
-        'Väggar: med inställningen Väggar på går patruller och följare inte genom dynamiska belysningsväggar eller stängda dörrar och fönster; öppna dörrar och fönster släpper igenom dem. Ge en rutt dess egna väggalternativ (till exempel ignorera för ett spöke).',
-        'Stoppmarkörer: en token som får en av dessa statusmarkörer (till exempel död) lämnar sin rutt och slutar följa, och anhängarna till en ledare som får ett stopp också. Ställ in dem med !tokencontroller set stopMarkers dead;red. Detta fungerar också när en annan mod lägger till markören.',
+        'Väggar: med inställningen Väggar på går patruller och följare inte genom dynamiska belysningsväggar eller stängda dörrar och fönster; öppna dörrar och fönster släpper igenom dem. Ge en rutt ett eget walls-alternativ (till exempel ignore för ett spöke).',
+        'Stoppmarkörer: en token som får en av dessa statusmarkörer (till exempel dead) lämnar sin rutt och slutar följa, och anhängarna till en ledare som får ett stopp också. Ställ in dem med !tokencontroller set stopMarkers dead;red. Detta fungerar också när en annan mod lägger till markören.',
       ],
     },
     grids: {
@@ -522,7 +522,7 @@ const TRANSLATION = {
     settings: {
       heading: 'Inställningar',
       intro:
-        'Ändra inställningar från menyn, med !tokencontroller-inställningen <setting> <värde>, eller på sidan Mod-inställningar på skärmen API-skript.',
+        'Ändra inställningar från menyn, med !tokencontroller set <setting> <värde>, eller på sidan Mod-inställningar på skärmen API-skript.',
       colKey: 'Nyckel',
       colName: 'Miljö',
       colDesc: 'Beskrivning',
@@ -532,7 +532,7 @@ const TRANSLATION = {
       points: [
         'Vägar, patrulleringspoletter, lås, följare och oavslutade utkast behålls. Utkast blir rutter som slutar på "(utkast)".',
         'Dina version 4-inställningar behålls: intervall, delsteg, rotation, stridspatrull och enheter per klick.',
-        'Kommandona !tc och !token-kontroll och T-Cntrl_-makron fortsätter att fungera. Tabellen visar de nya kommandona.',
+        'Kommandona !tc och !token-control och T-Cntrl_-makron fortsätter att fungera. Tabellen visar de nya kommandona.',
         'Version 4 skickade hela menyn efter varje åtgärd; version 5 skickar ett kort svar istället.',
         'Inställningen för pixlar per enhet är borta: cellstorleken kommer från varje sida. HTML Builder behövs inte längre.',
         'Den gamla bruksanvisningen, som alla spelare kunde se, ersätts av denna enbart GM-utdelning.',
