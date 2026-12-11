@@ -117,7 +117,7 @@ const LATIN_WORDS =
 const CODE_MARK = /(?:^| )(?:[!/]|--)[a-z]/;
 
 // An API call such as GMEyesOnly.roll(), or dice such as "2d20 (4, ~17~)".
-const CALL_OR_DICE = /\w+\.\w+\(\)|\d+d\w+ \([^)]*\)/g;
+const CALL_OR_DICE = /GMEyesOnly\.\w+\(\)|\d{1,3}d\w{1,4} \([\d~, -]+\)/g;
 
 // A number with a sign, but not the hyphen that joins a word to a number.
 const SIGNED_NUMBER = /(?<![\p{L}\p{N}])[+-]\d/gu;
