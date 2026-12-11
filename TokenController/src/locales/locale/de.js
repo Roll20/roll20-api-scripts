@@ -337,7 +337,7 @@ const TRANSLATION = {
       desc: 'cell bewegt sich eine Zelle pro Schritt; segment bewegt einen ganzen Schritt (z. B. U3) auf einmal, wie es in Version 4 der Fall war.',
     },
     facing: {
-      label: 'Spielsteine umdrehen',
+      label: 'Spielsteine drehen',
       desc: 'Drehen Sie die Token in die Richtung, in die sie gehen: off (nicht drehen), oder in die Richtung, in die das Spielsteinbild zeigt: up (nach oben), down (unten), left (links) oder right (rechts).',
     },
     combatDetection: {
@@ -480,7 +480,7 @@ const TRANSLATION = {
       move: 'Eine Zelle nach oben, unten, links oder rechts bewegen.',
       diagonal: 'Bewegen Sie sich diagonal.',
       distance: 'Eine Zahl hinter einer Richtung verschiebt so viele Zellen.',
-      face: 'Drehen Sie sich, um in eine Richtung zu schauen, ohne sich zu bewegen (erfordert Turn-Token).',
+      face: 'In eine Richtung drehen, ohne sich zu bewegen (erfordert „Spielsteine drehen“).',
       wait: 'Warten Sie einen Schritt oder die angegebene Anzahl von Schritten.',
       stealth:
         'Bewegen Sie den Token zwischen der Token-Ebene und der GM-Ebene, sodass er verschwindet und wieder erscheint.',

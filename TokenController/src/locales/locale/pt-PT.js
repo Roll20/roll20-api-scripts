@@ -319,7 +319,7 @@ const TRANSLATION = {
       desc: 'cell move uma célula por etapa; segment move um passo inteiro (como U3) de uma só vez, como fez a versão 4.',
     },
     facing: {
-      label: 'Fichas de Turno',
+      label: 'Virar fichas',
       desc: 'Vire as fichas para onde vão: off (não vire), ou para a direção para onde a arte da ficha está virada: up (para cima), down (para baixo), left (para a esquerda) ou right (para a direita).',
     },
     combatDetection: {
@@ -460,7 +460,7 @@ const TRANSLATION = {
       move: 'Mover para cima, para baixo, para a esquerda ou para a direita, uma célula.',
       diagonal: 'Mova-se na diagonal.',
       distance: 'Um número após uma direção move esse número de células.',
-      face: 'Vire-se para uma direção sem se mover (necessita de fichas de turno).',
+      face: 'Vira-se para uma direção sem se mover (necessita de «Virar fichas»).',
       wait: 'Aguarde um passo ou o número determinado de passos.',
       stealth:
         'Mova a ficha entre a camada de fichas e a camada GM, para que desapareça e volte a aparecer.',

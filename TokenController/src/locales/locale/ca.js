@@ -322,7 +322,7 @@ const TRANSLATION = {
       desc: 'cell es mou una cel·la per pas; segment mou un pas sencer (com ara U3) alhora, com va fer la versió 4.',
     },
     facing: {
-      label: 'Torneu les fitxes',
+      label: 'Gireu les fitxes',
       desc: "Gireu les fitxes cap a on van: off (no girar), o la manera en què s'enfronta l'art de fitxes: up (amunt), down (avall), left (esquerra) o right (dreta).",
     },
     combatDetection: {
@@ -463,7 +463,7 @@ const TRANSLATION = {
       move: 'Mou cap amunt, avall, esquerra o dreta, una cel·la.',
       diagonal: 'Mou-te en diagonal.',
       distance: "Un nombre després d'una direcció mou tantes cel·les.",
-      face: "Gireu per mirar una direcció sense moure's (necessita fitxes de gir).",
+      face: "Gireu per mirar en una direcció sense moure's (necessita «Gireu les fitxes»).",
       wait: 'Espereu un pas o el nombre indicat de passos.',
       stealth:
         'Mou el testimoni entre la capa de fitxes i la capa de GM, de manera que desaparegui i torni a aparèixer.',

@@ -467,7 +467,7 @@ const TRANSLATION = {
       move: 'Spostati su, giù, a sinistra o a destra, di una cella.',
       diagonal: 'Muoviti in diagonale.',
       distance: 'Un numero dopo una direzione sposta altrettante celle.',
-      face: 'Girati per affrontare una direzione senza muoverti (sono necessari i gettoni di svolta).',
+      face: 'Si gira verso una direzione senza muoversi (richiede «Gira i gettoni»).',
       wait: 'Attendi un passaggio o il numero di passaggi specificato.',
       stealth:
         'Sposta il token tra il livello token e il livello GM, in modo che svanisca e riapparisca.',

@@ -469,7 +469,7 @@ const TRANSLATION = {
       move: "Déplacez-vous vers le haut, le bas, la gauche ou la droite, d'une cellule.",
       diagonal: 'Déplacez-vous en diagonale.',
       distance: 'Un nombre après une direction déplace autant de cellules.',
-      face: 'Tournez-vous pour faire face à une direction sans bouger (nécessite des jetons de virage).',
+      face: 'Se tourner vers une direction sans bouger (nécessite « Tourner les jetons »).',
       wait: "Attendez une étape ou le nombre d'étapes indiqué.",
       stealth:
         "Déplacez le jeton entre la couche de jetons et la couche GM pour qu'il disparaisse et réapparaisse.",

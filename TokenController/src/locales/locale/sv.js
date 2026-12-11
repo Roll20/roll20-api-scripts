@@ -462,7 +462,7 @@ const TRANSLATION = {
       move: 'Flytta upp, ned, vänster eller höger, en cell.',
       diagonal: 'Flytta diagonalt.',
       distance: 'En siffra efter en riktning flyttar så många celler.',
-      face: 'Vänd dig för att vända dig mot en riktning utan att röra dig (behöver Turn Tokens).',
+      face: 'Vänd dig åt ett håll utan att röra dig (kräver "Vrid tokens").',
       wait: 'Vänta ett steg, eller det givna antalet steg.',
       stealth:
         'Flytta token mellan tokenlagret och GM-lagret så att det försvinner och dyker upp igen.',

@@ -461,7 +461,7 @@ const TRANSLATION = {
       move: 'Pohyb nahoru, dolů, doleva nebo doprava o jednu buňku.',
       diagonal: 'Pohybujte se diagonálně.',
       distance: 'Číslo za směrem posune tolik buněk.',
-      face: 'Otočte se čelem ke směru bez pohybu (potřebuje žetony otočení).',
+      face: 'Otočte se daným směrem bez pohybu (vyžaduje „Otočte žetony“).',
       wait: 'Počkejte jeden krok nebo daný počet kroků.',
       stealth: 'Přesuňte token mezi vrstvu tokenu a vrstvu GM, aby zmizel a znovu se objevil.',
     },

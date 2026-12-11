@@ -156,3 +156,9 @@ test('each way a token can face has its own name in every language', () => {
     assert.equal(new Set(Object.values(values.facing)).size, 5, code);
   }
 });
+
+test('the recording codes name the Turn Tokens setting as Settings does, in every language', () => {
+  for (const [code, { settings, handout }] of Object.entries(TRANSLATIONS)) {
+    assert.ok(handout.codes.face.includes(settings.facing.label), code);
+  }
+});

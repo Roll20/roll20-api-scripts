@@ -472,7 +472,7 @@ const TRANSLATION = {
       move: 'Mozgassa fel, le, balra vagy jobbra egy cellát.',
       diagonal: 'Mozgás átlósan.',
       distance: 'Egy irány utáni szám annyi cellát mozgat meg.',
-      face: 'Fordulj, hogy egy irányba nézz, anélkül, hogy mozognál (fordulási jelzőkre van szükség).',
+      face: 'Fordulás egy irányba mozgás nélkül (a „Tokenek forgatása” beállítás szükséges hozzá).',
       wait: 'Várjon egy lépést, vagy a megadott számú lépést.',
       stealth:
         'Helyezze a tokent a token réteg és a GM réteg közé, így eltűnik és újra megjelenik.',

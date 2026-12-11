@@ -464,7 +464,7 @@ const TRANSLATION = {
       move: 'Beweeg op, af, links of regs, een sel.',
       diagonal: 'Beweeg diagonaal.',
       distance: "'n Getal na 'n rigting beweeg soveel selle.",
-      face: "Draai om na 'n rigting te kyk sonder om te beweeg (benodig Draaitekens).",
+      face: 'Draai om na \'n rigting te kyk sonder om te beweeg (benodig "Draai Tokens").',
       wait: 'Wag een stap, of die gegewe aantal stappe.',
       stealth:
         'Beweeg die teken tussen die tekenlaag en die GM-laag, sodat dit verdwyn en weer verskyn.',

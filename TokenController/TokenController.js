@@ -5,7 +5,7 @@
  * Name: TokenController
  * Script: TokenController.js
  * Version: 5.1.0
- * Built: 2026-12-11T07:18:05.062Z
+ * Built: 2026-12-11T08:33:57.537Z
  */
 const TokenControllerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const TokenControllerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'TokenController';
   const SCRIPT_VERSION = '5.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T07:18:05.062Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T08:33:57.537Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -688,7 +688,7 @@ const TokenControllerMod = (() => {
         move: 'Beweeg op, af, links of regs, een sel.',
         diagonal: 'Beweeg diagonaal.',
         distance: "'n Getal na 'n rigting beweeg soveel selle.",
-        face: "Draai om na 'n rigting te kyk sonder om te beweeg (benodig Draaitekens).",
+        face: 'Draai om na \'n rigting te kyk sonder om te beweeg (benodig "Draai Tokens").',
         wait: 'Wag een stap, of die gegewe aantal stappe.',
         stealth:
           'Beweeg die teken tussen die tekenlaag en die GM-laag, sodat dit verdwyn en weer verskyn.',
@@ -1126,7 +1126,7 @@ const TokenControllerMod = (() => {
         desc: 'cell es mou una cel·la per pas; segment mou un pas sencer (com ara U3) alhora, com va fer la versió 4.',
       },
       facing: {
-        label: 'Torneu les fitxes',
+        label: 'Gireu les fitxes',
         desc: "Gireu les fitxes cap a on van: off (no girar), o la manera en què s'enfronta l'art de fitxes: up (amunt), down (avall), left (esquerra) o right (dreta).",
       },
       combatDetection: {
@@ -1268,7 +1268,7 @@ const TokenControllerMod = (() => {
         move: 'Mou cap amunt, avall, esquerra o dreta, una cel·la.',
         diagonal: 'Mou-te en diagonal.',
         distance: "Un nombre després d'una direcció mou tantes cel·les.",
-        face: "Gireu per mirar una direcció sense moure's (necessita fitxes de gir).",
+        face: "Gireu per mirar en una direcció sense moure's (necessita «Gireu les fitxes»).",
         wait: 'Espereu un pas o el nombre indicat de passos.',
         stealth:
           'Mou el testimoni entre la capa de fitxes i la capa de GM, de manera que desaparegui i torni a aparèixer.',
@@ -1695,7 +1695,7 @@ const TokenControllerMod = (() => {
         desc: 'cell 每步移動一格；segment 一次移動一整步（例如 U3），就像版本 4 一樣。',
       },
       facing: {
-        label: '回合令牌',
+        label: '轉動令牌',
         desc: '將令牌轉向其要去的方向：off（不轉動），或令牌圖案面朝的方向：up（上）、down（下）、left（左）或 right（右）。',
       },
       combatDetection: {
@@ -1833,7 +1833,7 @@ const TokenControllerMod = (() => {
         move: '向上、向下、向左或向右移動一個儲存格。',
         diagonal: '沿對角線移動。',
         distance: '方向後面的數字會移動對應數量的儲存格。',
-        face: '轉身面向一個方向而不移動（需要轉彎令牌）。',
+        face: '轉身面向一個方向而不移動（需要開啟「轉動令牌」）。',
         wait: '等待一步，或指定的步數。',
         stealth: '在代幣層和GM層之間移動代幣，使其消失並重新出現。',
       },
@@ -2408,7 +2408,7 @@ const TokenControllerMod = (() => {
         move: 'Pohyb nahoru, dolů, doleva nebo doprava o jednu buňku.',
         diagonal: 'Pohybujte se diagonálně.',
         distance: 'Číslo za směrem posune tolik buněk.',
-        face: 'Otočte se čelem ke směru bez pohybu (potřebuje žetony otočení).',
+        face: 'Otočte se daným směrem bez pohybu (vyžaduje „Otočte žetony“).',
         wait: 'Počkejte jeden krok nebo daný počet kroků.',
         stealth: 'Přesuňte token mezi vrstvu tokenu a vrstvu GM, aby zmizel a znovu se objevil.',
       },
@@ -2982,7 +2982,7 @@ const TokenControllerMod = (() => {
         move: 'Flyt op, ned, til venstre eller højre, én celle.',
         diagonal: 'Bevæg dig diagonalt.',
         distance: 'Et tal efter en retning flytter så mange celler.',
-        face: 'Drej for at vende mod en retning uden at bevæge sig (kræver Turn Tokens).',
+        face: 'Drej for at vende mod en retning uden at bevæge sig (kræver "Drej tokens").',
         wait: 'Vent et trin eller det givne antal trin.',
         stealth:
           'Flyt tokenet mellem token-laget og GM-laget, så det forsvinder og dukker op igen.',
@@ -3422,7 +3422,7 @@ const TokenControllerMod = (() => {
         desc: 'cell beweegt één cel per stap; segment verplaatst een hele stap (zoals U3) in één keer, zoals versie 4 deed.',
       },
       facing: {
-        label: 'Draaifiches',
+        label: 'Fiches draaien',
         desc: 'Draai de fiches naar de richting waar ze naartoe gaan: off (draai niet), of in de richting waarin de fichekunst wijst: up (omhoog), down (omlaag), left (links) of right (rechts).',
       },
       combatDetection: {
@@ -3564,7 +3564,7 @@ const TokenControllerMod = (() => {
         move: 'Ga één cel omhoog, omlaag, naar links of naar rechts.',
         diagonal: 'Beweeg diagonaal.',
         distance: 'Een getal na een richting verplaatst zoveel cellen.',
-        face: 'Draai je om in een richting te kijken zonder te bewegen (je hebt beurtfiches nodig).',
+        face: 'Draai om in een richting te kijken zonder te bewegen (vereist "Fiches draaien").',
         wait: 'Wacht één stap of het opgegeven aantal stappen.',
         stealth:
           'Verplaats het token tussen de tokenlaag en de GM-laag, zodat het verdwijnt en weer verschijnt.',
@@ -4715,7 +4715,7 @@ const TokenControllerMod = (() => {
         move: 'Siirry ylös, alas, vasemmalle tai oikealle, yksi solu.',
         diagonal: 'Siirrä vinosti.',
         distance: 'Numero suunnan jälkeen siirtää niin monta solua.',
-        face: 'Käänny katsomaan suuntaan liikkumatta (vaatii käännöstokeneita).',
+        face: 'Käänny katsomaan suuntaan liikkumatta (vaatii asetuksen "Käännä Tokeneita").',
         wait: 'Odota yksi askel tai annettu määrä vaiheita.',
         stealth:
           'Siirrä merkkiä merkkikerroksen ja GM-kerroksen välillä, jotta se katoaa ja tulee uudelleen näkyviin.',
@@ -5304,7 +5304,7 @@ const TokenControllerMod = (() => {
         move: "Déplacez-vous vers le haut, le bas, la gauche ou la droite, d'une cellule.",
         diagonal: 'Déplacez-vous en diagonale.',
         distance: 'Un nombre après une direction déplace autant de cellules.',
-        face: 'Tournez-vous pour faire face à une direction sans bouger (nécessite des jetons de virage).',
+        face: 'Se tourner vers une direction sans bouger (nécessite « Tourner les jetons »).',
         wait: "Attendez une étape ou le nombre d'étapes indiqué.",
         stealth:
           "Déplacez le jeton entre la couche de jetons et la couche GM pour qu'il disparaisse et réapparaisse.",
@@ -5760,7 +5760,7 @@ const TokenControllerMod = (() => {
         desc: 'cell bewegt sich eine Zelle pro Schritt; segment bewegt einen ganzen Schritt (z. B. U3) auf einmal, wie es in Version 4 der Fall war.',
       },
       facing: {
-        label: 'Spielsteine umdrehen',
+        label: 'Spielsteine drehen',
         desc: 'Drehen Sie die Token in die Richtung, in die sie gehen: off (nicht drehen), oder in die Richtung, in die das Spielsteinbild zeigt: up (nach oben), down (unten), left (links) oder right (rechts).',
       },
       combatDetection: {
@@ -5903,7 +5903,7 @@ const TokenControllerMod = (() => {
         move: 'Eine Zelle nach oben, unten, links oder rechts bewegen.',
         diagonal: 'Bewegen Sie sich diagonal.',
         distance: 'Eine Zahl hinter einer Richtung verschiebt so viele Zellen.',
-        face: 'Drehen Sie sich, um in eine Richtung zu schauen, ohne sich zu bewegen (erfordert Turn-Token).',
+        face: 'In eine Richtung drehen, ohne sich zu bewegen (erfordert „Spielsteine drehen“).',
         wait: 'Warten Sie einen Schritt oder die angegebene Anzahl von Schritten.',
         stealth:
           'Bewegen Sie den Token zwischen der Token-Ebene und der GM-Ebene, sodass er verschwindet und wieder erscheint.',
@@ -6352,7 +6352,7 @@ const TokenControllerMod = (() => {
         desc: 'cell μετακινεί ένα κελί ανά βήμα. segment μετακινεί ένα ολόκληρο βήμα (όπως το U3) ταυτόχρονα, όπως έκανε η έκδοση 4.',
       },
       facing: {
-        label: 'Tokens Turn',
+        label: 'Στροφή κουπονιών',
         desc: 'Γυρίστε τα κουπόνια προς τα εκεί που πάνε: off (χωρίς στροφή), ή με τον τρόπο που βλέπει η τέχνη του κουπόνι: up (πάνω), down (κάτω), left (αριστερά) ή right (δεξιά).',
       },
       combatDetection: {
@@ -6495,7 +6495,7 @@ const TokenControllerMod = (() => {
         move: 'Μετακίνηση πάνω, κάτω, αριστερά ή δεξιά, ένα κελί.',
         diagonal: 'Μετακινηθείτε διαγώνια.',
         distance: 'Ένας αριθμός μετά από μια κατεύθυνση μετακινεί τόσα κελιά.',
-        face: 'Στρίψτε για να κοιτάξετε προς μια κατεύθυνση χωρίς να κινηθείτε (χρειάζονται κουπόνια στροφής).',
+        face: 'Στροφή προς μια κατεύθυνση χωρίς κίνηση (χρειάζεται τη ρύθμιση «Στροφή κουπονιών»).',
         wait: 'Περιμένετε ένα βήμα ή τον συγκεκριμένο αριθμό βημάτων.',
         stealth:
           'Μετακινήστε το διακριτικό μεταξύ του επιπέδου διακριτικού και του επιπέδου GM, έτσι ώστε να εξαφανιστεί και να εμφανιστεί ξανά.',
@@ -7064,7 +7064,7 @@ const TokenControllerMod = (() => {
         move: 'זז למעלה, למטה, שמאלה או ימינה, תא אחד.',
         diagonal: 'זז באלכסון.',
         distance: 'מספר אחרי כיוון מזיז תאים רבים כל כך.',
-        face: 'פנה כדי לפנות לכיוון מבלי לזוז (צריך אסימוני סיבוב).',
+        face: 'פנייה לכיוון מסוים מבלי לזוז (דורש את ההגדרה "סיבוב אסימונים").',
         wait: 'המתן צעד אחד, או מספר הצעדים הנתון.',
         stealth: 'העבר את האסימון בין שכבת האסימון לשכבת ה-GM, כך שהוא ייעלם ויופיע שוב.',
       },
@@ -7653,7 +7653,7 @@ const TokenControllerMod = (() => {
         move: 'Mozgassa fel, le, balra vagy jobbra egy cellát.',
         diagonal: 'Mozgás átlósan.',
         distance: 'Egy irány utáni szám annyi cellát mozgat meg.',
-        face: 'Fordulj, hogy egy irányba nézz, anélkül, hogy mozognál (fordulási jelzőkre van szükség).',
+        face: 'Fordulás egy irányba mozgás nélkül (a „Tokenek forgatása” beállítás szükséges hozzá).',
         wait: 'Várjon egy lépést, vagy a megadott számú lépést.',
         stealth:
           'Helyezze a tokent a token réteg és a GM réteg közé, így eltűnik és újra megjelenik.',
@@ -8240,7 +8240,7 @@ const TokenControllerMod = (() => {
         move: 'Spostati su, giù, a sinistra o a destra, di una cella.',
         diagonal: 'Muoviti in diagonale.',
         distance: 'Un numero dopo una direzione sposta altrettante celle.',
-        face: 'Girati per affrontare una direzione senza muoverti (sono necessari i gettoni di svolta).',
+        face: 'Si gira verso una direzione senza muoversi (richiede «Gira i gettoni»).',
         wait: 'Attendi un passaggio o il numero di passaggi specificato.',
         stealth:
           'Sposta il token tra il livello token e il livello GM, in modo che svanisca e riapparisca.',
@@ -8681,7 +8681,7 @@ const TokenControllerMod = (() => {
         desc: 'cellはステップごとに 1 つのセルを移動します。segmentは、バージョン 4 と同様に、ステップ全体 (U3 など) を一度に移動します。',
       },
       facing: {
-        label: 'ターントークン',
+        label: 'トークンの向きを変える',
         desc: 'トークンを進行方向に向けます: off (向きを変えない)、またはトークン アートの向き: up (上)、down (下)、left (左)、または right (右)。',
       },
       combatDetection: {
@@ -8821,7 +8821,7 @@ const TokenControllerMod = (() => {
         move: '上下左右に 1 セルずつ移動します。',
         diagonal: '斜めに移動します。',
         distance: '方向の後の数字は、その数のセルを移動します。',
-        face: '動かずに方向を向いて方向を向きます (ターン トークンが必要です)。',
+        face: '動かずに指定の方向を向きます (「トークンの向きを変える」の設定が必要です)。',
         wait: '1 ステップ、または指定されたステップ数だけ待ちます。',
         stealth:
           'トークンをトークン レイヤーと GM レイヤーの間で移動すると、トークンが消えてから再び現れます。',
@@ -9397,7 +9397,7 @@ const TokenControllerMod = (() => {
         move: '위, 아래, 왼쪽 또는 오른쪽으로 한 셀씩 이동합니다.',
         diagonal: '대각선으로 이동합니다.',
         distance: '방향 뒤의 숫자는 그만큼의 셀을 이동합니다.',
-        face: '움직이지 않고 방향을 향하도록 회전합니다(회전 토큰 필요).',
+        face: '움직이지 않고 지정한 방향을 바라봅니다("토큰 돌리기" 설정 필요).',
         wait: '한 단계 또는 지정된 단계 수만큼 기다리십시오.',
         stealth: '토큰 레이어와 GM 레이어 사이에서 토큰을 이동하면 사라졌다가 다시 나타납니다.',
       },
@@ -9979,7 +9979,7 @@ const TokenControllerMod = (() => {
         move: 'Przejdź w górę, w dół, w lewo lub w prawo o jedną komórkę.',
         diagonal: 'Poruszaj się po przekątnej.',
         distance: 'Liczba znajdująca się po kierunku powoduje przesunięcie o tyle komórek.',
-        face: 'Odwróć się w określonym kierunku, nie ruszając się (wymaga żetonów tury).',
+        face: 'Obrót w danym kierunku bez ruchu (wymaga ustawienia „Obróć żetony”).',
         wait: 'Poczekaj jeden krok lub podaną liczbę kroków.',
         stealth:
           'Przesuń token pomiędzy warstwą tokenów a warstwą GM, tak aby zniknął i pojawił się ponownie.',
@@ -10417,7 +10417,7 @@ const TokenControllerMod = (() => {
         desc: 'cell move uma célula por etapa; segment move um passo inteiro (como U3) de uma só vez, como fez a versão 4.',
       },
       facing: {
-        label: 'Fichas de Turno',
+        label: 'Virar fichas',
         desc: 'Vire as fichas para onde vão: off (não vire), ou para a direção para onde a arte da ficha está virada: up (para cima), down (para baixo), left (para a esquerda) ou right (para a direita).',
       },
       combatDetection: {
@@ -10558,7 +10558,7 @@ const TokenControllerMod = (() => {
         move: 'Mover para cima, para baixo, para a esquerda ou para a direita, uma célula.',
         diagonal: 'Mova-se na diagonal.',
         distance: 'Um número após uma direção move esse número de células.',
-        face: 'Vire-se para uma direção sem se mover (necessita de fichas de turno).',
+        face: 'Vira-se para uma direção sem se mover (necessita de «Virar fichas»).',
         wait: 'Aguarde um passo ou o número determinado de passos.',
         stealth:
           'Mova a ficha entre a camada de fichas e a camada GM, para que desapareça e volte a aparecer.',
@@ -10993,7 +10993,7 @@ const TokenControllerMod = (() => {
         desc: 'cell move uma célula por etapa; segment move uma etapa inteira (como U3) de uma só vez, como fez a versão 4.',
       },
       facing: {
-        label: 'Fichas de Turno',
+        label: 'Virar fichas',
         desc: 'Vire as fichas para onde elas estão indo: off (não vire), ou para a direção que a arte da ficha está voltada: up (para cima), down (para baixo), left (para a esquerda) ou right (para a direita).',
       },
       combatDetection: {
@@ -11134,7 +11134,7 @@ const TokenControllerMod = (() => {
         move: 'Mova para cima, para baixo, para a esquerda ou para a direita, uma célula.',
         diagonal: 'Mova-se na diagonal.',
         distance: 'Um número após uma direção move esse número de células.',
-        face: 'Vire-se para uma direção sem se mover (precisa de fichas de turno).',
+        face: 'Vira-se para uma direção sem se mover (precisa de "Virar fichas").',
         wait: 'Aguarde uma etapa ou o número determinado de etapas.',
         stealth:
           'Mova a ficha entre a camada de fichas e a camada GM, para que ela desapareça e reapareça.',
@@ -11576,7 +11576,7 @@ const TokenControllerMod = (() => {
         desc: 'cell перемещается на одну ячейку за шаг; segment перемещается на целый шаг (например, U3), как это было в версии 4.',
       },
       facing: {
-        label: 'Жетоны хода',
+        label: 'Поворот жетонов',
         desc: 'Поверните жетоны лицом туда, куда они направляются: off (не поворачивать), или в ту сторону, куда обращено изображение жетона: up (вверх), down (вниз), left (влево) или right (вправо).',
       },
       combatDetection: {
@@ -11718,7 +11718,7 @@ const TokenControllerMod = (() => {
         move: 'Перемещение вверх, вниз, влево или вправо на одну ячейку.',
         diagonal: 'Двигайтесь по диагонали.',
         distance: 'Число после направления перемещает такое количество ячеек.',
-        face: 'Повернитесь лицом в направлении, не двигаясь (нужны жетоны хода).',
+        face: 'Повернуться в нужную сторону, не двигаясь (нужна настройка «Поворот жетонов»).',
         wait: 'Подождите один шаг или заданное количество шагов.',
         stealth:
           'Переместите токен между слоем токена и слоем GM, чтобы он исчез и появился снова.',
@@ -12300,7 +12300,7 @@ const TokenControllerMod = (() => {
         move: 'Muévete hacia arriba, abajo, izquierda o derecha, una celda.',
         diagonal: 'Muévete en diagonal.',
         distance: 'Un número después de una dirección mueve esa misma cantidad de celdas.',
-        face: 'Gira para mirar en una dirección sin moverte (necesita fichas de giro).',
+        face: 'Gira para mirar en una dirección sin moverse (necesita «Girar fichas»).',
         wait: 'Espere un paso o el número de pasos indicado.',
         stealth:
           'Mueve la ficha entre la capa de fichas y la capa de GM, para que desaparezca y reaparezca.',
@@ -12879,7 +12879,7 @@ const TokenControllerMod = (() => {
         move: 'Flytta upp, ned, vänster eller höger, en cell.',
         diagonal: 'Flytta diagonalt.',
         distance: 'En siffra efter en riktning flyttar så många celler.',
-        face: 'Vänd dig för att vända dig mot en riktning utan att röra dig (behöver Turn Tokens).',
+        face: 'Vänd dig åt ett håll utan att röra dig (kräver "Vrid tokens").',
         wait: 'Vänta ett steg, eller det givna antalet steg.',
         stealth:
           'Flytta token mellan tokenlagret och GM-lagret så att det försvinner och dyker upp igen.',
@@ -13316,7 +13316,7 @@ const TokenControllerMod = (() => {
         desc: "cell her adımda bir hücreyi hareket ettirir; segment, sürüm 4'te olduğu gibi tüm adımı (U3 gibi) aynı anda hareket ettirir.",
       },
       facing: {
-        label: 'Jetonları Dönüştür',
+        label: 'Jetonları Döndür',
         desc: 'Jetonları gittikleri yere doğru çevirin: off (dönme), veya jeton resminin baktığı yöne: up (yukarı), down (aşağı), left (sola) veya right (sağa).',
       },
       combatDetection: {
@@ -13458,7 +13458,7 @@ const TokenControllerMod = (() => {
         move: 'Yukarı, aşağı, sola veya sağa bir hücre hareket ettirin.',
         diagonal: 'Çapraz olarak hareket edin.',
         distance: 'Bir yönden sonraki bir sayı o kadar hücreyi hareket ettirir.',
-        face: 'Hareket etmeden bir yöne dönün (Dönüş Jetonlarına ihtiyaç duyar).',
+        face: 'Hareket etmeden bir yöne dönün ("Jetonları Döndür" ayarını gerektirir).',
         wait: 'Bir adım veya belirtilen sayıda adım bekleyin.',
         stealth:
           'Belirteci, belirteç katmanı ile GM katmanı arasında hareket ettirin, böylece kaybolur ve yeniden görünür.',
@@ -13900,7 +13900,7 @@ const TokenControllerMod = (() => {
         desc: 'cell переміщується на одну клітинку за крок; segment переміщує весь крок (наприклад, U3) одночасно, як це робила версія 4.',
       },
       facing: {
-        label: 'Жетони повороту',
+        label: 'Поворот жетонів',
         desc: 'Повертайте жетони так, куди вони йдуть: off (не повертати), або так, як зображення жетонів дивиться: up (вгору), down (вниз), left (ліворуч) або right (праворуч).',
       },
       combatDetection: {
@@ -14041,7 +14041,7 @@ const TokenControllerMod = (() => {
         move: 'Переміщення вгору, вниз, вліво або вправо на одну клітинку.',
         diagonal: 'Рухайтеся по діагоналі.',
         distance: 'Число після напрямку переміщує стільки клітинок.',
-        face: 'Поверніться обличчям у певному напрямку, не рухаючись (потрібні жетони повороту).',
+        face: 'Повернутися в потрібний бік, не рухаючись (потрібне налаштування «Поворот жетонів»).',
         wait: 'Зачекайте один крок або вказану кількість кроків.',
         stealth:
           'Перемістіть маркер між шаром маркерів і шаром GM, щоб він зникав і знову з’являвся.',

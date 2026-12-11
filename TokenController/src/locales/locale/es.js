@@ -461,7 +461,7 @@ const TRANSLATION = {
       move: 'Muévete hacia arriba, abajo, izquierda o derecha, una celda.',
       diagonal: 'Muévete en diagonal.',
       distance: 'Un número después de una dirección mueve esa misma cantidad de celdas.',
-      face: 'Gira para mirar en una dirección sin moverte (necesita fichas de giro).',
+      face: 'Gira para mirar en una dirección sin moverse (necesita «Girar fichas»).',
       wait: 'Espere un paso o el número de pasos indicado.',
       stealth:
         'Mueve la ficha entre la capa de fichas y la capa de GM, para que desaparezca y reaparezca.',

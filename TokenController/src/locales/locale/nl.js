@@ -324,7 +324,7 @@ const TRANSLATION = {
       desc: 'cell beweegt één cel per stap; segment verplaatst een hele stap (zoals U3) in één keer, zoals versie 4 deed.',
     },
     facing: {
-      label: 'Draaifiches',
+      label: 'Fiches draaien',
       desc: 'Draai de fiches naar de richting waar ze naartoe gaan: off (draai niet), of in de richting waarin de fichekunst wijst: up (omhoog), down (omlaag), left (links) of right (rechts).',
     },
     combatDetection: {
@@ -466,7 +466,7 @@ const TRANSLATION = {
       move: 'Ga één cel omhoog, omlaag, naar links of naar rechts.',
       diagonal: 'Beweeg diagonaal.',
       distance: 'Een getal na een richting verplaatst zoveel cellen.',
-      face: 'Draai je om in een richting te kijken zonder te bewegen (je hebt beurtfiches nodig).',
+      face: 'Draai om in een richting te kijken zonder te bewegen (vereist "Fiches draaien").',
       wait: 'Wacht één stap of het opgegeven aantal stappen.',
       stealth:
         'Verplaats het token tussen de tokenlaag en de GM-laag, zodat het verdwijnt en weer verschijnt.',

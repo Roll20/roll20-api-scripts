@@ -459,7 +459,7 @@ const TRANSLATION = {
       move: 'Siirry ylös, alas, vasemmalle tai oikealle, yksi solu.',
       diagonal: 'Siirrä vinosti.',
       distance: 'Numero suunnan jälkeen siirtää niin monta solua.',
-      face: 'Käänny katsomaan suuntaan liikkumatta (vaatii käännöstokeneita).',
+      face: 'Käänny katsomaan suuntaan liikkumatta (vaatii asetuksen "Käännä Tokeneita").',
       wait: 'Odota yksi askel tai annettu määrä vaiheita.',
       stealth:
         'Siirrä merkkiä merkkikerroksen ja GM-kerroksen välillä, jotta se katoaa ja tulee uudelleen näkyviin.',

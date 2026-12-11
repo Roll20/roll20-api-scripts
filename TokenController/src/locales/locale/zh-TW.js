@@ -310,7 +310,7 @@ const TRANSLATION = {
       desc: 'cell 每步移動一格；segment 一次移動一整步（例如 U3），就像版本 4 一樣。',
     },
     facing: {
-      label: '回合令牌',
+      label: '轉動令牌',
       desc: '將令牌轉向其要去的方向：off（不轉動），或令牌圖案面朝的方向：up（上）、down（下）、left（左）或 right（右）。',
     },
     combatDetection: {
@@ -448,7 +448,7 @@ const TRANSLATION = {
       move: '向上、向下、向左或向右移動一個儲存格。',
       diagonal: '沿對角線移動。',
       distance: '方向後面的數字會移動對應數量的儲存格。',
-      face: '轉身面向一個方向而不移動（需要轉彎令牌）。',
+      face: '轉身面向一個方向而不移動（需要開啟「轉動令牌」）。',
       wait: '等待一步，或指定的步數。',
       stealth: '在代幣層和GM層之間移動代幣，使其消失並重新出現。',
     },

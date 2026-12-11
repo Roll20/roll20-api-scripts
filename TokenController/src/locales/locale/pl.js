@@ -463,7 +463,7 @@ const TRANSLATION = {
       move: 'Przejdź w górę, w dół, w lewo lub w prawo o jedną komórkę.',
       diagonal: 'Poruszaj się po przekątnej.',
       distance: 'Liczba znajdująca się po kierunku powoduje przesunięcie o tyle komórek.',
-      face: 'Odwróć się w określonym kierunku, nie ruszając się (wymaga żetonów tury).',
+      face: 'Obrót w danym kierunku bez ruchu (wymaga ustawienia „Obróć żetony”).',
       wait: 'Poczekaj jeden krok lub podaną liczbę kroków.',
       stealth:
         'Przesuń token pomiędzy warstwą tokenów a warstwą GM, tak aby zniknął i pojawił się ponownie.',

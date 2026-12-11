@@ -320,7 +320,7 @@ const TRANSLATION = {
       desc: "cell her adımda bir hücreyi hareket ettirir; segment, sürüm 4'te olduğu gibi tüm adımı (U3 gibi) aynı anda hareket ettirir.",
     },
     facing: {
-      label: 'Jetonları Dönüştür',
+      label: 'Jetonları Döndür',
       desc: 'Jetonları gittikleri yere doğru çevirin: off (dönme), veya jeton resminin baktığı yöne: up (yukarı), down (aşağı), left (sola) veya right (sağa).',
     },
     combatDetection: {
@@ -461,7 +461,7 @@ const TRANSLATION = {
       move: 'Yukarı, aşağı, sola veya sağa bir hücre hareket ettirin.',
       diagonal: 'Çapraz olarak hareket edin.',
       distance: 'Bir yönden sonraki bir sayı o kadar hücreyi hareket ettirir.',
-      face: 'Hareket etmeden bir yöne dönün (Dönüş Jetonlarına ihtiyaç duyar).',
+      face: 'Hareket etmeden bir yöne dönün ("Jetonları Döndür" ayarını gerektirir).',
       wait: 'Bir adım veya belirtilen sayıda adım bekleyin.',
       stealth:
         'Belirteci, belirteç katmanı ile GM katmanı arasında hareket ettirin, böylece kaybolur ve yeniden görünür.',
