@@ -24,7 +24,7 @@ import { checkEffectAuthority } from './permissions.js';
 import { call, diag, maybeCall, onJob, runtime, schedule } from './runtime.js';
 import { checkParamValue, durationValue } from './schema.js';
 import { getConfig, getLimits, getState, nextId, stateNearlyFull } from './state.js';
-import { clone, isRecord, parseIsoInstant, readPath, truncate } from './utils.js';
+import { clone, isRecord, own, parseIsoInstant, readPath, truncate } from './utils.js';
 
 const RETAIN_TERMINAL = 20;
 const JOURNAL_LIMIT = 60;
@@ -43,7 +43,7 @@ const STOP_OUTCOMES = new Set(['suspend', 'stop']);
  * @returns {object|null} Instance.
  */
 export function getInstance(id) {
-  return getState().instances[id] || null;
+  return own(getState().instances, id) || null;
 }
 
 /**
@@ -133,7 +133,7 @@ export function resolveParams(def, raw = {}) {
   const decls = def.parameters || {};
   const params = {};
   for (const key of Object.keys(raw)) {
-    if (!decls[key]) {
+    if (!own(decls, key)) {
       return { ok: false, error: 'unknownParam', vars: { name: key } };
     }
   }
@@ -1983,7 +1983,7 @@ function resolveRef(inst, branch, path) {
  * @returns {{found: boolean, value?: *}} Result.
  */
 function resolveBindingsRef(inst, parts) {
-  const ids = inst.bindings[parts[0]];
+  const ids = own(inst.bindings, parts[0]);
   if (!ids) {
     return { found: false };
   }
@@ -2014,7 +2014,7 @@ function resolveRunRef(inst, branch, parts) {
     missedCount: inst.occurrence?.missedCount ?? 0,
     branch: branch.label,
   };
-  return parts.length === 1 && parts[0] in values && values[parts[0]] !== null
+  return parts.length === 1 && (own(values, parts[0]) ?? null) !== null
     ? { found: true, value: values[parts[0]] }
     : { found: false };
 }
@@ -2028,7 +2028,7 @@ function resolveRunRef(inst, branch, parts) {
  */
 function resolveTargetRef(inst, parts) {
   const [name, prop] = parts;
-  const ids = inst.bindings[name] || [];
+  const ids = own(inst.bindings, name) || [];
   if (prop === 'count') {
     return { found: true, value: ids.length };
   }
@@ -2082,10 +2082,10 @@ function targetIdsOf(inst, branch, spec) {
     return [];
   }
   if ('binding' in spec) {
-    const decl = defOf(inst)?.bindings?.[spec.binding];
+    const decl = own(defOf(inst)?.bindings, spec.binding);
     return decl?.from === 'query' && decl.query.evaluate === 'step'
       ? runQuery(decl.query, decl.objectType)
-      : inst.bindings[spec.binding] || [];
+      : own(inst.bindings, spec.binding) || [];
   }
   if (Array.isArray(spec.ids)) {
     return spec.ids;
@@ -2529,7 +2529,7 @@ function reduceMerge(rule, results) {
   const source = rule.var || rule.name;
   const values = Object.entries(results)
     .filter(([id, r]) => r.status === 'completed' && (!rule.from || rule.from.includes(id)))
-    .map(([, r]) => r.vars?.[source])
+    .map(([, r]) => own(r.vars, source))
     .filter((v) => v !== undefined && v !== null);
   const numbers = values.filter((v) => typeof v === 'number');
   switch (rule.reducer) {

@@ -15,6 +15,19 @@ export function isRecord(value) {
 }
 
 /**
+ * Reads a record's own value for a key that came from chat or JSON. Names
+ * built into every JavaScript object (`constructor`, `toString`,
+ * `__proto__`) are never found unless the record really has them.
+ *
+ * @param {object|null|undefined} record Record.
+ * @param {string} key Key.
+ * @returns {*} Value, or undefined.
+ */
+export function own(record, key) {
+  return record && Object.hasOwn(record, key) ? record[key] : undefined;
+}
+
+/**
  * Converts a value to trimmed text, treating null and undefined as empty.
  *
  * @param {*} value Value to convert.

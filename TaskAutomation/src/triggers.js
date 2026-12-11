@@ -12,7 +12,7 @@ import { campaign, getObject, isGm, logLine, now, onEvent } from './host.js';
 import { resolveBindings, snapshot } from './objects.js';
 import { diag, onJob, runtime, schedule } from './runtime.js';
 import { getConfig, getLimits, getState } from './state.js';
-import { clone, isRecord, parseStrictNumber, readPath, toText, truncate } from './utils.js';
+import { clone, isRecord, own, parseStrictNumber, readPath, toText, truncate } from './utils.js';
 
 const SELF_SENSITIVE = new Set([
   'token',
@@ -825,7 +825,7 @@ function matchesBinding(filter, event, scope) {
   if (filter.binding === undefined) {
     return true;
   }
-  const ids = scope.inst?.bindings?.[filter.binding] || [];
+  const ids = own(scope.inst?.bindings, filter.binding) || [];
   return ids.includes(event.objectId) || ids.includes(event.characterId);
 }
 

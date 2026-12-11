@@ -19,9 +19,12 @@ import {
 } from './catalogue.js';
 import { templatePaths, validateExpression } from './expressions.js';
 import { parseClockTime, parseWeekdays } from './recurrence.js';
-import { isRecord, parseDuration, parseIsoInstant, parseUtcOffset } from './utils.js';
+import { isRecord, own, parseDuration, parseIsoInstant, parseUtcOffset } from './utils.js';
 
-export const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/;
+// IDs become object keys, so the names built into every JavaScript object are
+// refused. No ID can start with `_`, so `__proto__` needs no mention.
+export const ID_PATTERN =
+  /^(?!(?:constructor|hasOwnProperty|isPrototypeOf|propertyIsEnumerable|to(?:Locale)?String|valueOf)$)[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/;
 
 const TOP_FIELDS = [
   'schemaVersion',
@@ -319,7 +322,7 @@ function checkBindingSource(spec, at, params, out, limits) {
   ) {
     out.add(`${at}.ids`, 'notIdList');
   }
-  if (spec.from === 'param' && !(isRecord(params) && params[spec.param])) {
+  if (spec.from === 'param' && !(isRecord(params) && own(params, spec.param))) {
     out.add(`${at}.param`, 'unknownParam', { name: String(spec.param) });
   }
   if (spec.from === 'query') {
@@ -415,7 +418,10 @@ function validateCapabilities(capabilities, out) {
   }
   checkKeys(capabilities, ['actions', 'maxTargets', 'signals'], 'access.capabilities', out);
   const actions = capabilities.actions;
-  if (actions !== undefined && (!Array.isArray(actions) || actions.some((a) => !STEP_SPECS[a]))) {
+  if (
+    actions !== undefined &&
+    (!Array.isArray(actions) || actions.some((a) => !own(STEP_SPECS, a)))
+  ) {
     out.add('access.capabilities.actions', 'unknownAction');
   }
 }
@@ -1066,10 +1072,10 @@ function checkRecipientsField(spec, value, at, ctx) {
     return;
   }
   checkKeys(value, ['gm', 'players', 'binding', 'controllers', 'initiator'], at, out);
-  if (value.binding !== undefined && !ctx.bindings[value.binding]) {
+  if (value.binding !== undefined && !own(ctx.bindings, value.binding)) {
     out.add(at, 'unknownBinding', { name: String(value.binding) });
   }
-  if (value.controllers !== undefined && !ctx.bindings[value.controllers]) {
+  if (value.controllers !== undefined && !own(ctx.bindings, value.controllers)) {
     out.add(at, 'unknownBinding', { name: String(value.controllers) });
   }
 }
@@ -1166,7 +1172,7 @@ function validateTarget(target, at, ctx) {
     ctx.out.add(at, 'badTarget');
     return;
   }
-  if ('binding' in target && !ctx.bindings[target.binding]) {
+  if ('binding' in target && !own(ctx.bindings, target.binding)) {
     ctx.out.add(at, 'unknownBinding', { name: String(target.binding) });
   }
   if (
@@ -1257,7 +1263,7 @@ function validateStep(step, ctx) {
 function validateStepFields(step, fields, at, ctx) {
   const { out } = ctx;
   for (const [key, value] of Object.entries(step)) {
-    if (!fields[key]) {
+    if (!own(fields, key)) {
       out.add(`${at}.${key}`, 'unknownField', { field: key });
       continue;
     }
@@ -1323,7 +1329,7 @@ function checkAwaitEventStep(step, at, ctx) {
   if (step.timeoutMs > limits.awaitTimeoutMaxMs) {
     out.add(`${at}.timeoutMs`, 'outOfRange', { min: 100, max: limits.awaitTimeoutMaxMs });
   }
-  if (step.filter?.binding !== undefined && !ctx.bindings[step.filter.binding]) {
+  if (step.filter?.binding !== undefined && !own(ctx.bindings, step.filter.binding)) {
     out.add(`${at}.filter.binding`, 'unknownBinding', { name: String(step.filter.binding) });
   }
 }
@@ -1492,7 +1498,7 @@ function checkTokenSetStep(step, at, ctx) {
     return;
   }
   for (const key of Object.keys(step.set)) {
-    if (!(key in TOKEN_WRITE_PROPERTIES)) {
+    if (!Object.hasOwn(TOKEN_WRITE_PROPERTIES, key)) {
       ctx.out.add(`${at}.set.${key}`, 'badProperty', { property: key });
     }
   }

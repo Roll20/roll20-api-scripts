@@ -25,6 +25,7 @@ TaskAutomation gets the house look shared by MidNiteShadow7's Mods: an optional 
 
 - The **Open Dashboard** links in the menu and `dashboard open` are now buttons, so they read well in Roll20's light and dark themes.
 - `config set language` refuses names built into JavaScript, such as `constructor`. They were accepted as a language.
+- Names built into JavaScript, such as `constructor`, `toString` and `__proto__`, are treated like any other unknown name in every command and in imported tasks. They could start a run with a parameter the task does not have, publish a step of an unknown type, pause or remove a schedule that does not exist, or end in "Something went wrong". Tasks, steps and other things with an ID can no longer use them.
 - A number parameter left empty (`--param n=`) is refused. It was taken as 0.
 - The **Next** button of `instance list` keeps the `--status` and `--definition` filters, so the next page belongs to the same list. There is now a **Previous** button too.
 

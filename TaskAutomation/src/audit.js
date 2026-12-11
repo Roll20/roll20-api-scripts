@@ -5,7 +5,7 @@
 import { now } from './host.js';
 import { maybeCall } from './runtime.js';
 import { getLimits, getState, nextId } from './state.js';
-import { truncate } from './utils.js';
+import { own, truncate } from './utils.js';
 
 const MAX_RESOLVED_INCIDENTS = 200;
 
@@ -182,7 +182,7 @@ function mergeOverflow(spec, at) {
  * @returns {object|null} Incident.
  */
 export function acknowledgeIncident(id, by) {
-  const incident = getState().incidents[id];
+  const incident = own(getState().incidents, id);
   if (!incident || incident.status === 'resolved') {
     return null;
   }
@@ -202,7 +202,7 @@ export function acknowledgeIncident(id, by) {
  * @returns {object|null} Incident.
  */
 export function resolveIncident(id, decision, by) {
-  const incident = getState().incidents[id];
+  const incident = own(getState().incidents, id);
   if (!incident || incident.status === 'resolved') {
     return null;
   }

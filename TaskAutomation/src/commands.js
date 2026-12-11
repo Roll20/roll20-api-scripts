@@ -111,6 +111,7 @@ import {
   formatUtc,
   formatUtcOffset,
   isRecord,
+  own,
   parseIsoInstant,
   parseJsonSafe,
   parseStrictInt,
@@ -240,7 +241,7 @@ function isOptionWord(word) {
  */
 function applyOption(opts, spec, word, next) {
   const name = word.text.slice(2);
-  const kind = spec[name];
+  const kind = own(spec, name);
   if (!kind) {
     return { error: 'unknownOption', vars: { option: word.text } };
   }
@@ -281,7 +282,8 @@ function revOf(opts) {
  * @returns {object|null} Map, or null when malformed.
  */
 function pairs(list) {
-  const out = {};
+  // No prototype, so that a pair named `__proto__` is kept and refused.
+  const out = Object.create(null);
   for (const item of list || []) {
     const at = item.indexOf('=');
     if (at < 1) {
@@ -1384,7 +1386,7 @@ function stepNotFound(id) {
  * @returns {object} Result.
  */
 function stepAdd(draft, opts, value) {
-  if (!STEP_SPECS[value.type]) {
+  if (!own(STEP_SPECS, value.type)) {
     return { ok: false, error: 'unknownAction', vars: { type: String(value.type) } };
   }
   if (findStepLocation(draft.steps, value.id)) {
@@ -1729,7 +1731,7 @@ function rerunCommand(playerId, opts, gm) {
 function explicitBindings(playerId, def, rawBind) {
   const explicit = {};
   for (const [name, value] of Object.entries(rawBind)) {
-    if (!def.bindings?.[name]) {
+    if (!own(def.bindings, name)) {
       fail(playerId, 'unknownBinding', { name });
       return null;
     }
@@ -2342,7 +2344,7 @@ function resumeScheduleCommand(playerId, opts, rev, l) {
  * @returns {void}
  */
 function previewScheduleCommand(playerId, opts, l) {
-  const sched = getState().schedules[opts.id];
+  const sched = own(getState().schedules, opts.id);
   if (!sched) {
     fail(playerId, 'scheduleNotFound', { id: opts.id || '' });
     return;
@@ -2984,7 +2986,7 @@ function commandRecovery(playerId, words) {
       );
       return;
     case 'preview': {
-      const incident = s.incidents[opts.incident];
+      const incident = own(s.incidents, opts.incident);
       if (!incident || incident.status === 'resolved') {
         fail(playerId, 'incidentNotFound', { id: opts.incident || '' });
         return;

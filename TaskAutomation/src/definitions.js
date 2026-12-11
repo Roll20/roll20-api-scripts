@@ -8,7 +8,7 @@ import { now } from './host.js';
 import { call, maybeCall } from './runtime.js';
 import { ID_PATTERN, compileDefinition, findCallCycle, validateDefinition } from './schema.js';
 import { getLimits, getState } from './state.js';
-import { clone, isRecord, slugify } from './utils.js';
+import { clone, isRecord, own, slugify } from './utils.js';
 
 const compiledCache = new Map();
 
@@ -43,7 +43,7 @@ export function blankDefinition(id, name) {
  * @returns {object|null} Record.
  */
 export function getRecord(id) {
-  return getState().definitions[id] || null;
+  return own(getState().definitions, id) || null;
 }
 
 /**
@@ -442,7 +442,7 @@ export function referencedRevisions(id) {
       revs.add(inst.definitionRevision);
     }
   }
-  for (const entry of s.queues[id] || []) {
+  for (const entry of own(s.queues, id) || []) {
     revs.add(entry.revision);
   }
   return revs;
@@ -480,7 +480,7 @@ export function dependencies(id) {
   const runs = Object.values(s.instances).filter(
     (i) => i.definitionId === id && ACTIVE_STATUSES.has(i.status)
   ).length;
-  const queued = (s.queues[id] || []).length;
+  const queued = (own(s.queues, id) || []).length;
   const schedules = Object.values(s.schedules).filter(
     (sc) => sc.definitionId === id && !sc.ended
   ).length;

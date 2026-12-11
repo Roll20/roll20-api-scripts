@@ -21,7 +21,7 @@ import {
 import { maybeCall, onJob, runtime, schedule } from './runtime.js';
 import { durationValue } from './schema.js';
 import { getConfig, getLimits, getState, nextId } from './state.js';
-import { clone, parseIsoInstant, parseUtcOffset } from './utils.js';
+import { clone, own, parseIsoInstant, parseUtcOffset } from './utils.js';
 
 /**
  * Builds a normalised recurrence spec from a definition trigger.
@@ -296,7 +296,7 @@ function staticBindings(def, trigger) {
  */
 export function removeSchedule(id, by) {
   const s = getState();
-  if (!s.schedules[id]) {
+  if (!own(s.schedules, id)) {
     return false;
   }
   runtime.scheduler?.cancelKey(`sched:${id}`);
@@ -643,7 +643,7 @@ function finishOverdue(sched, latest, missed) {
  * @returns {{ok: boolean, error?: string, vars?: object}} Result.
  */
 export function pauseSchedule(id, by, expectedRev) {
-  const sched = getState().schedules[id];
+  const sched = own(getState().schedules, id);
   if (!sched) {
     return { ok: false, error: 'scheduleNotFound', vars: { id } };
   }
@@ -671,7 +671,7 @@ export function pauseSchedule(id, by, expectedRev) {
  */
 export function resumeSchedule(id, by, mode, expectedRev) {
   const resumeMode = mode === undefined ? 'skipPausedRange' : mode;
-  const sched = getState().schedules[id];
+  const sched = own(getState().schedules, id);
   if (!sched) {
     return { ok: false, error: 'scheduleNotFound', vars: { id } };
   }
@@ -726,7 +726,7 @@ export function resumeSchedule(id, by, mode, expectedRev) {
  * @returns {{ok: boolean, before?: number[], after?: number[], error?: string, vars?: object}} Preview.
  */
 export function previewOffset(id, offsetMinutes) {
-  const sched = getState().schedules[id];
+  const sched = own(getState().schedules, id);
   if (!sched) {
     return { ok: false, error: 'scheduleNotFound', vars: { id } };
   }

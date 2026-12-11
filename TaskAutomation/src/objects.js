@@ -9,7 +9,7 @@ import {
   TOKEN_READ_PROPERTIES,
 } from './constants.js';
 import { findObjects, getObject, isGm } from './host.js';
-import { isRecord, parseMarkers, toText } from './utils.js';
+import { isRecord, own, parseMarkers, toText } from './utils.js';
 
 const READABLE = {
   graphic: TOKEN_READ_PROPERTIES,
@@ -289,7 +289,7 @@ export function resolveBindings(def, sources) {
  *   or null when a selection is needed but unavailable.
  */
 function pickBindingSource(name, spec, sources) {
-  const explicit = sources.explicit?.[name];
+  const explicit = own(sources.explicit, name);
   if (explicit !== undefined && explicit !== 'selected') {
     return { from: 'explicit', ids: explicit };
   }
@@ -321,7 +321,7 @@ function bindingIds(from, ids, spec, sources) {
     case 'event':
       return sources.eventObjectId ? [sources.eventObjectId] : [];
     case 'param': {
-      const value = sources.params?.[spec.param];
+      const value = own(sources.params, spec.param);
       return typeof value === 'string' && value ? [value] : [];
     }
     case 'query':
@@ -497,7 +497,7 @@ export function resolveRecipients(to, inst) {
   }
   for (const key of ['binding', 'controllers']) {
     if (to[key]) {
-      for (const id of inst.bindings?.[to[key]] || []) {
+      for (const id of own(inst.bindings, to[key]) || []) {
         const found = findAnyTarget(id);
         if (found?.type === 'player') {
           result.players.push(id);

@@ -5,7 +5,7 @@
  * Name: TaskAutomation
  * Script: TaskAutomation.js
  * Version: 1.1.0
- * Built: 2026-12-10T23:00:48.962Z
+ * Built: 2026-12-11T01:14:37.104Z
  */
 const TaskAutomationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const TaskAutomationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'TaskAutomation';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T23:00:48.962Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T01:14:37.104Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -350,6 +350,19 @@ const TaskAutomationMod = (() => {
    */
   function isRecord(value) {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  /**
+   * Reads a record's own value for a key that came from chat or JSON. Names
+   * built into every JavaScript object (`constructor`, `toString`,
+   * `__proto__`) are never found unless the record really has them.
+   *
+   * @param {object|null|undefined} record Record.
+   * @param {string} key Key.
+   * @returns {*} Value, or undefined.
+   */
+  function own(record, key) {
+    return record && Object.hasOwn(record, key) ? record[key] : undefined;
   }
 
   /**
@@ -3362,7 +3375,7 @@ const TaskAutomationMod = (() => {
    * @returns {object|null} Incident.
    */
   function acknowledgeIncident(id, by) {
-    const incident = getState().incidents[id];
+    const incident = own(getState().incidents, id);
     if (!incident || incident.status === 'resolved') {
       return null;
     }
@@ -3382,7 +3395,7 @@ const TaskAutomationMod = (() => {
    * @returns {object|null} Incident.
    */
   function resolveIncident(id, decision, by) {
-    const incident = getState().incidents[id];
+    const incident = own(getState().incidents, id);
     if (!incident || incident.status === 'resolved') {
       return null;
     }
@@ -4152,7 +4165,7 @@ const TaskAutomationMod = (() => {
    * @returns {object|null} Field specs, or null for unknown types.
    */
   function stepFields(type) {
-    const spec = STEP_SPECS[type];
+    const spec = own(STEP_SPECS, type);
     return spec ? { ...COMMON, ...spec.fields } : null;
   }
 
@@ -5328,7 +5341,10 @@ const TaskAutomationMod = (() => {
   // checks JSON Schema cannot express: unique step IDs, reference roots, loop
   // safety, parallel limits and call cycles. Pure: no Roll20 globals.
 
-  const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/;
+  // IDs become object keys, so the names built into every JavaScript object are
+  // refused. No ID can start with `_`, so `__proto__` needs no mention.
+  const ID_PATTERN =
+    /^(?!(?:constructor|hasOwnProperty|isPrototypeOf|propertyIsEnumerable|to(?:Locale)?String|valueOf)$)[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/;
 
   const TOP_FIELDS = [
     'schemaVersion',
@@ -5628,7 +5644,7 @@ const TaskAutomationMod = (() => {
     ) {
       out.add(`${at}.ids`, 'notIdList');
     }
-    if (spec.from === 'param' && !(isRecord(params) && params[spec.param])) {
+    if (spec.from === 'param' && !(isRecord(params) && own(params, spec.param))) {
       out.add(`${at}.param`, 'unknownParam', { name: String(spec.param) });
     }
     if (spec.from === 'query') {
@@ -5729,7 +5745,10 @@ const TaskAutomationMod = (() => {
     }
     checkKeys(capabilities, ['actions', 'maxTargets', 'signals'], 'access.capabilities', out);
     const actions = capabilities.actions;
-    if (actions !== undefined && (!Array.isArray(actions) || actions.some((a) => !STEP_SPECS[a]))) {
+    if (
+      actions !== undefined &&
+      (!Array.isArray(actions) || actions.some((a) => !own(STEP_SPECS, a)))
+    ) {
       out.add('access.capabilities.actions', 'unknownAction');
     }
   }
@@ -6390,10 +6409,10 @@ const TaskAutomationMod = (() => {
       return;
     }
     checkKeys(value, ['gm', 'players', 'binding', 'controllers', 'initiator'], at, out);
-    if (value.binding !== undefined && !ctx.bindings[value.binding]) {
+    if (value.binding !== undefined && !own(ctx.bindings, value.binding)) {
       out.add(at, 'unknownBinding', { name: String(value.binding) });
     }
-    if (value.controllers !== undefined && !ctx.bindings[value.controllers]) {
+    if (value.controllers !== undefined && !own(ctx.bindings, value.controllers)) {
       out.add(at, 'unknownBinding', { name: String(value.controllers) });
     }
   }
@@ -6490,7 +6509,7 @@ const TaskAutomationMod = (() => {
       ctx.out.add(at, 'badTarget');
       return;
     }
-    if ('binding' in target && !ctx.bindings[target.binding]) {
+    if ('binding' in target && !own(ctx.bindings, target.binding)) {
       ctx.out.add(at, 'unknownBinding', { name: String(target.binding) });
     }
     if (
@@ -6581,7 +6600,7 @@ const TaskAutomationMod = (() => {
   function validateStepFields(step, fields, at, ctx) {
     const { out } = ctx;
     for (const [key, value] of Object.entries(step)) {
-      if (!fields[key]) {
+      if (!own(fields, key)) {
         out.add(`${at}.${key}`, 'unknownField', { field: key });
         continue;
       }
@@ -6647,7 +6666,7 @@ const TaskAutomationMod = (() => {
     if (step.timeoutMs > limits.awaitTimeoutMaxMs) {
       out.add(`${at}.timeoutMs`, 'outOfRange', { min: 100, max: limits.awaitTimeoutMaxMs });
     }
-    if (step.filter?.binding !== undefined && !ctx.bindings[step.filter.binding]) {
+    if (step.filter?.binding !== undefined && !own(ctx.bindings, step.filter.binding)) {
       out.add(`${at}.filter.binding`, 'unknownBinding', { name: String(step.filter.binding) });
     }
   }
@@ -6816,7 +6835,7 @@ const TaskAutomationMod = (() => {
       return;
     }
     for (const key of Object.keys(step.set)) {
-      if (!(key in TOKEN_WRITE_PROPERTIES)) {
+      if (!Object.hasOwn(TOKEN_WRITE_PROPERTIES, key)) {
         ctx.out.add(`${at}.set.${key}`, 'badProperty', { property: key });
       }
     }
@@ -7152,7 +7171,7 @@ const TaskAutomationMod = (() => {
    * @returns {object|null} Record.
    */
   function getRecord(id) {
-    return getState().definitions[id] || null;
+    return own(getState().definitions, id) || null;
   }
 
   /**
@@ -7551,7 +7570,7 @@ const TaskAutomationMod = (() => {
         revs.add(inst.definitionRevision);
       }
     }
-    for (const entry of s.queues[id] || []) {
+    for (const entry of own(s.queues, id) || []) {
       revs.add(entry.revision);
     }
     return revs;
@@ -7589,7 +7608,7 @@ const TaskAutomationMod = (() => {
     const runs = Object.values(s.instances).filter(
       (i) => i.definitionId === id && ACTIVE_STATUSES.has(i.status)
     ).length;
-    const queued = (s.queues[id] || []).length;
+    const queued = (own(s.queues, id) || []).length;
     const schedules = Object.values(s.schedules).filter(
       (sc) => sc.definitionId === id && !sc.ended
     ).length;
@@ -8281,7 +8300,7 @@ const TaskAutomationMod = (() => {
    *   or null when a selection is needed but unavailable.
    */
   function pickBindingSource(name, spec, sources) {
-    const explicit = sources.explicit?.[name];
+    const explicit = own(sources.explicit, name);
     if (explicit !== undefined && explicit !== 'selected') {
       return { from: 'explicit', ids: explicit };
     }
@@ -8313,7 +8332,7 @@ const TaskAutomationMod = (() => {
       case 'event':
         return sources.eventObjectId ? [sources.eventObjectId] : [];
       case 'param': {
-        const value = sources.params?.[spec.param];
+        const value = own(sources.params, spec.param);
         return typeof value === 'string' && value ? [value] : [];
       }
       case 'query':
@@ -8489,7 +8508,7 @@ const TaskAutomationMod = (() => {
     }
     for (const key of ['binding', 'controllers']) {
       if (to[key]) {
-        for (const id of inst.bindings?.[to[key]] || []) {
+        for (const id of own(inst.bindings, to[key]) || []) {
           const found = findAnyTarget(id);
           if (found?.type === 'player') {
             result.players.push(id);
@@ -9191,7 +9210,7 @@ const TaskAutomationMod = (() => {
           { transient: false }
         );
       }
-      const action = adapter.actions[step.action];
+      const action = own(adapter.actions, step.action);
       if (!action) {
         throw taskError(
           ERROR_CODES.UNAVAILABLE,
@@ -9382,7 +9401,7 @@ const TaskAutomationMod = (() => {
    */
   function consumeConfirmation(token, playerId) {
     const s = getState();
-    const entry = s.confirmations[token];
+    const entry = own(s.confirmations, token);
     if (!entry) {
       return { ok: false, reason: 'confirmationUnknown' };
     }
@@ -9434,7 +9453,7 @@ const TaskAutomationMod = (() => {
    * @returns {object|null} Instance.
    */
   function getInstance(id) {
-    return getState().instances[id] || null;
+    return own(getState().instances, id) || null;
   }
 
   /**
@@ -9524,7 +9543,7 @@ const TaskAutomationMod = (() => {
     const decls = def.parameters || {};
     const params = {};
     for (const key of Object.keys(raw)) {
-      if (!decls[key]) {
+      if (!own(decls, key)) {
         return { ok: false, error: 'unknownParam', vars: { name: key } };
       }
     }
@@ -11374,7 +11393,7 @@ const TaskAutomationMod = (() => {
    * @returns {{found: boolean, value?: *}} Result.
    */
   function resolveBindingsRef(inst, parts) {
-    const ids = inst.bindings[parts[0]];
+    const ids = own(inst.bindings, parts[0]);
     if (!ids) {
       return { found: false };
     }
@@ -11405,7 +11424,7 @@ const TaskAutomationMod = (() => {
       missedCount: inst.occurrence?.missedCount ?? 0,
       branch: branch.label,
     };
-    return parts.length === 1 && parts[0] in values && values[parts[0]] !== null
+    return parts.length === 1 && (own(values, parts[0]) ?? null) !== null
       ? { found: true, value: values[parts[0]] }
       : { found: false };
   }
@@ -11419,7 +11438,7 @@ const TaskAutomationMod = (() => {
    */
   function resolveTargetRef(inst, parts) {
     const [name, prop] = parts;
-    const ids = inst.bindings[name] || [];
+    const ids = own(inst.bindings, name) || [];
     if (prop === 'count') {
       return { found: true, value: ids.length };
     }
@@ -11473,10 +11492,10 @@ const TaskAutomationMod = (() => {
       return [];
     }
     if ('binding' in spec) {
-      const decl = defOf(inst)?.bindings?.[spec.binding];
+      const decl = own(defOf(inst)?.bindings, spec.binding);
       return decl?.from === 'query' && decl.query.evaluate === 'step'
         ? runQuery(decl.query, decl.objectType)
-        : inst.bindings[spec.binding] || [];
+        : own(inst.bindings, spec.binding) || [];
     }
     if (Array.isArray(spec.ids)) {
       return spec.ids;
@@ -11922,7 +11941,7 @@ const TaskAutomationMod = (() => {
     const source = rule.var || rule.name;
     const values = Object.entries(results)
       .filter(([id, r]) => r.status === 'completed' && (!rule.from || rule.from.includes(id)))
-      .map(([, r]) => r.vars?.[source])
+      .map(([, r]) => own(r.vars, source))
       .filter((v) => v !== undefined && v !== null);
     const numbers = values.filter((v) => typeof v === 'number');
     switch (rule.reducer) {
@@ -13133,7 +13152,7 @@ const TaskAutomationMod = (() => {
    */
   function removeSchedule(id, by) {
     const s = getState();
-    if (!s.schedules[id]) {
+    if (!own(s.schedules, id)) {
       return false;
     }
     runtime.scheduler?.cancelKey(`sched:${id}`);
@@ -13480,7 +13499,7 @@ const TaskAutomationMod = (() => {
    * @returns {{ok: boolean, error?: string, vars?: object}} Result.
    */
   function pauseSchedule(id, by, expectedRev) {
-    const sched = getState().schedules[id];
+    const sched = own(getState().schedules, id);
     if (!sched) {
       return { ok: false, error: 'scheduleNotFound', vars: { id } };
     }
@@ -13508,7 +13527,7 @@ const TaskAutomationMod = (() => {
    */
   function resumeSchedule(id, by, mode, expectedRev) {
     const resumeMode = mode === undefined ? 'skipPausedRange' : mode;
-    const sched = getState().schedules[id];
+    const sched = own(getState().schedules, id);
     if (!sched) {
       return { ok: false, error: 'scheduleNotFound', vars: { id } };
     }
@@ -13563,7 +13582,7 @@ const TaskAutomationMod = (() => {
    * @returns {{ok: boolean, before?: number[], after?: number[], error?: string, vars?: object}} Preview.
    */
   function previewOffset(id, offsetMinutes) {
-    const sched = getState().schedules[id];
+    const sched = own(getState().schedules, id);
     if (!sched) {
       return { ok: false, error: 'scheduleNotFound', vars: { id } };
     }
@@ -16039,7 +16058,7 @@ const TaskAutomationMod = (() => {
     if (filter.binding === undefined) {
       return true;
     }
-    const ids = scope.inst?.bindings?.[filter.binding] || [];
+    const ids = own(scope.inst?.bindings, filter.binding) || [];
     return ids.includes(event.objectId) || ids.includes(event.characterId);
   }
 
@@ -16628,7 +16647,7 @@ const TaskAutomationMod = (() => {
    */
   function applyOption(opts, spec, word, next) {
     const name = word.text.slice(2);
-    const kind = spec[name];
+    const kind = own(spec, name);
     if (!kind) {
       return { error: 'unknownOption', vars: { option: word.text } };
     }
@@ -16669,7 +16688,8 @@ const TaskAutomationMod = (() => {
    * @returns {object|null} Map, or null when malformed.
    */
   function pairs(list) {
-    const out = {};
+    // No prototype, so that a pair named `__proto__` is kept and refused.
+    const out = Object.create(null);
     for (const item of list || []) {
       const at = item.indexOf('=');
       if (at < 1) {
@@ -17775,7 +17795,7 @@ const TaskAutomationMod = (() => {
    * @returns {object} Result.
    */
   function stepAdd(draft, opts, value) {
-    if (!STEP_SPECS[value.type]) {
+    if (!own(STEP_SPECS, value.type)) {
       return { ok: false, error: 'unknownAction', vars: { type: String(value.type) } };
     }
     if (findStepLocation(draft.steps, value.id)) {
@@ -18123,7 +18143,7 @@ const TaskAutomationMod = (() => {
   function explicitBindings(playerId, def, rawBind) {
     const explicit = {};
     for (const [name, value] of Object.entries(rawBind)) {
-      if (!def.bindings?.[name]) {
+      if (!own(def.bindings, name)) {
         fail(playerId, 'unknownBinding', { name });
         return null;
       }
@@ -18739,7 +18759,7 @@ const TaskAutomationMod = (() => {
    * @returns {void}
    */
   function previewScheduleCommand(playerId, opts, l) {
-    const sched = getState().schedules[opts.id];
+    const sched = own(getState().schedules, opts.id);
     if (!sched) {
       fail(playerId, 'scheduleNotFound', { id: opts.id || '' });
       return;
@@ -19386,7 +19406,7 @@ const TaskAutomationMod = (() => {
         );
         return;
       case 'preview': {
-        const incident = s.incidents[opts.incident];
+        const incident = own(s.incidents, opts.incident);
         if (!incident || incident.status === 'resolved') {
           fail(playerId, 'incidentNotFound', { id: opts.incident || '' });
           return;
@@ -20046,7 +20066,7 @@ const TaskAutomationMod = (() => {
     provide('runTerminal', (inst) => onRunTerminal(inst));
     provide('adapterKnown', (name) => Boolean(getAdapter(name)));
     provide('adapterStatus', (name, action, key) => {
-      const fn = getAdapter(name)?.actions?.[action]?.status;
+      const fn = own(getAdapter(name)?.actions, action)?.status;
       return typeof fn === 'function' ? fn(key) : null;
     });
     provide('adapterRegistered', (name) => {

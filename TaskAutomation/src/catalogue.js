@@ -3,6 +3,7 @@
 // the validator (schema.js) uses these specs. Pure: no Roll20 globals.
 
 import { REPLAY } from './constants.js';
+import { own } from './utils.js';
 
 // Field kinds:
 //   expr      a safe expression (expressions.js)
@@ -266,7 +267,7 @@ export const SUSPENDING = new Set(['wait', 'awaitEvent']);
  * @returns {object|null} Field specs, or null for unknown types.
  */
 export function stepFields(type) {
-  const spec = STEP_SPECS[type];
+  const spec = own(STEP_SPECS, type);
   return spec ? { ...COMMON, ...spec.fields } : null;
 }
 

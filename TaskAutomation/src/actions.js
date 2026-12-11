@@ -42,6 +42,7 @@ import {
   escapeHtml,
   formatMarkers,
   neutraliseChatText,
+  own,
   parseMarkers,
   parseStrictNumber,
   toText,
@@ -723,7 +724,7 @@ export const ACTIONS = {
         { transient: false }
       );
     }
-    const action = adapter.actions[step.action];
+    const action = own(adapter.actions, step.action);
     if (!action) {
       throw taskError(
         ERROR_CODES.UNAVAILABLE,

@@ -45,7 +45,7 @@ import {
   registerNativeHandlers,
   registerTriggerJobs,
 } from './triggers.js';
-import { escapeHtml, formatDuration, isRecord, toText } from './utils.js';
+import { escapeHtml, formatDuration, isRecord, own, toText } from './utils.js';
 import { whisper } from './chat.js';
 
 /**
@@ -90,7 +90,7 @@ function wireHooks() {
   provide('runTerminal', (inst) => onRunTerminal(inst));
   provide('adapterKnown', (name) => Boolean(getAdapter(name)));
   provide('adapterStatus', (name, action, key) => {
-    const fn = getAdapter(name)?.actions?.[action]?.status;
+    const fn = own(getAdapter(name)?.actions, action)?.status;
     return typeof fn === 'function' ? fn(key) : null;
   });
   provide('adapterRegistered', (name) => {
