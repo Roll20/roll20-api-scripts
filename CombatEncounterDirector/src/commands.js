@@ -246,9 +246,9 @@ export function handleInput(msg) {
 }
 
 /**
- * Handles the legacy `!ced` command for backward compatibility with v1.0.0.
+ * Handles the legacy `!director` command for backward compatibility with v1.0.0.
  *
- * If the Director script (the community mod that also uses `!ced`) is
+ * If the Director script (the community mod that also uses `!director`) is
  * detected via its state key, only a deprecation whisper is sent and the
  * command is NOT processed — the other mod will handle it.
  *
@@ -280,10 +280,10 @@ export function handleLegacyInput(msg) {
   const directorConflict = globalThis.state?.[DIRECTOR_CONFLICT_STATE_KEY] !== undefined;
 
   if (directorConflict) {
-    // Another mod owns !ced — just notify the GM and bail out.
+    // Another mod owns !director — just notify the GM and bail out.
     whisperWarning(
       playerId,
-      `⚠️ Command Conflict Detected — Another script is using !ced. ` +
+      `⚠️ Command Conflict Detected — Another script is using !director. ` +
         `Please update your macros to use !ced to access Combat Encounter Director.`
     );
     return;
