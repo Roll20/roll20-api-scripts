@@ -119,5 +119,5 @@ For the Legacy game, install Hexploration **1.3** first (with PathMath, MatrixMa
 ## Languages
 
 - [ ] `!hexploration set language fr`: menus, messages and both handouts switch to French.
-- [ ] `!hexploration set language he`: handouts read right to left.
+- [ ] `!hexploration set language he`: cards and handouts read right to left, with values and buttons on the left and commands left to right.
 - [ ] Setting Language on the One-Click settings page applies on restart and is not re-applied over a later chat change.

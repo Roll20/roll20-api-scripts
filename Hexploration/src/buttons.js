@@ -16,6 +16,8 @@ import {
   COLOR_MUTED,
   COLOR_TEXT,
 } from './constants.js';
+import { isRtl, needsLtr } from './i18n.js';
+import { getConfig } from './state.js';
 import { escapeHtml } from './utils.js';
 
 // Usable width of a chat card's body; the usual character width at the
@@ -148,6 +150,9 @@ function buttonCell(b, { lines, width = '', colspan = 1 }) {
     'vertical-align:middle',
     `height:${height}em`,
   ].join(';');
+  // A flag or swatch stays at the left of its label, with its gap
+  const lang = getConfig().language;
+  const ltr = needsLtr(b.label, lang) || (b.prefixHtml && isRtl(lang));
   const anchor = [
     `color:${b.primary ? COLOR_BUTTON_TEXT : COLOR_TEXT}`,
     'background:transparent',
@@ -159,7 +164,10 @@ function buttonCell(b, { lines, width = '', colspan = 1 }) {
     `line-height:${BUTTON_LINE_EM}`,
     'white-space:normal',
     'overflow-wrap:anywhere',
-  ].join(';');
+    ltr ? 'direction:ltr' : '',
+  ]
+    .filter(Boolean)
+    .join(';');
   const span = colspan > 1 ? ` colspan="${colspan}"` : '';
   const outer = ['padding:0', 'border:none', 'vertical-align:middle', width ? `width:${width}` : '']
     .filter(Boolean)
@@ -208,8 +216,8 @@ export function buildButtonGrid(buttons, columns = 2, widthPx = CHAT_BODY_PX) {
 }
 
 /**
- * Builds rows of a label with buttons in fixed-width columns at the
- * right-hand edge, so the buttons of every row form straight columns of one
+ * Builds rows of a label with buttons in fixed-width columns at the far
+ * edge, so the buttons of every row form straight columns of one
  * width and height. A row may leave a column empty.
  *
  * @param {Array<{label: string, labelHtml?: string, buttons?: Array<object|null|undefined>}>} rows
@@ -231,10 +239,11 @@ export function buildButtonRows(rows, layout = {}) {
         )
       )
     );
+  const side = isRtl(getConfig().language) ? 'left' : 'right';
   const body = rows.map((row) => {
     const label = row.labelHtml ?? escapeHtml(row.label);
     const cells = [
-      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;border:none">${label}</td>`,
+      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-${side}:4px;border:none">${label}</td>`,
     ];
     widths.forEach((w, i) => {
       const b = (row.buttons || [])[i];

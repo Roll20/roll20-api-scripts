@@ -16,6 +16,8 @@ import {
   HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
+import { getDirectionStyle, isRtl, keepCodeLtr } from './i18n.js';
+import { getConfig } from './state.js';
 import { escapeHtml, toChatColor } from './utils.js';
 
 export { button, buildButtonGrid, buildButtonRows } from './buttons.js';
@@ -84,6 +86,22 @@ const ITEM_TITLE_STYLE = 'font-weight:bold;margin:6px 0 1px 0';
 const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
 
 const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
+
+/**
+ * Finishes a message: gives its box the text direction of the language in
+ * use, and keeps the commands in it left to right. The direction goes last in
+ * the style, because it has to win over a card's own text-align.
+ *
+ * @param {string} style The box's CSS declarations.
+ * @param {string} html What is in the box (trusted HTML).
+ * @returns {string} HTML string.
+ */
+function buildBox(style, html) {
+  const lang = getConfig().language;
+  const direction = getDirectionStyle(lang);
+  const boxStyle = direction ? `${style};${direction}` : style;
+  return keepCodeLtr(`<div style="${boxStyle}">${html}</div>`, lang);
+}
 
 /**
  * Returns the whisper target for a player, falling back to all GMs.
@@ -156,7 +174,7 @@ export function whisperWarning(playerId, message) {
     'border-radius:4px',
     'font-size:0.95em',
   ].join(';');
-  const html = `<div style="${style}">${escapeHtml(message)}</div>`;
+  const html = buildBox(style, escapeHtml(message));
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
 }
 
@@ -180,7 +198,7 @@ export function whisperError(playerId, message, hint) {
   const hintHtml = hint
     ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
     : '';
-  const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
+  const html = buildBox(style, `<strong>${escapeHtml(message)}</strong>${hintHtml}`);
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
 }
 
@@ -193,12 +211,13 @@ export function whisperError(playerId, message, hint) {
  */
 export function buildCard(title, body) {
   const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
-  return [
-    `<div style="${CHAT_CARD_STYLE}">`,
-    `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
-    `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-    '</div>',
-  ].join('');
+  return buildBox(
+    CHAT_CARD_STYLE,
+    [
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
+    ].join('')
+  );
 }
 
 /**
@@ -211,7 +230,7 @@ export function buildCard(title, body) {
  */
 export function buildLine(html, extraStyle = '') {
   const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-  return `<div style="${style}">${html}</div>`;
+  return buildBox(style, html);
 }
 
 /**
@@ -233,8 +252,10 @@ export function buildNote(text) {
  * @returns {string} HTML string.
  */
 export function buildCommandHelp(command, description) {
+  // The whole command reads left to right, with its <name>
+  const direction = isRtl(getConfig().language) ? ';direction:ltr;text-align:right' : '';
   return [
-    `<div style="margin:7px 0 1px 0;font-family:monospace;font-size:0.85em;color:${COLOR_ACCENT};word-break:break-word">${escapeHtml(command)}</div>`,
+    `<div style="margin:7px 0 1px 0;font-family:monospace;font-size:0.85em;color:${COLOR_ACCENT};word-break:break-word${direction}">${escapeHtml(command)}</div>`,
     `<div style="font-size:0.9em;line-height:1.35">${escapeHtml(description)}</div>`,
   ].join('');
 }
@@ -269,10 +290,12 @@ export function buildDivider() {
 export function buildRow(label, valueHtml, keepTogether = false) {
   const labelWidth = keepTogether ? '' : 'width:50%;';
   const valueWidth = keepTogether ? 'white-space:nowrap;' : 'width:50%;';
+  // The value sits at the far edge from its label
+  const valueAlign = isRtl(getConfig().language) ? 'left' : 'right';
   return [
     '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
     `<td style="color:${COLOR_MUTED};${labelWidth}font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
-    `<td style="text-align:right;${valueWidth}vertical-align:middle">${valueHtml}</td>`,
+    `<td style="text-align:${valueAlign};${valueWidth}vertical-align:middle">${valueHtml}</td>`,
     '</tr></table>',
   ].join('');
 }

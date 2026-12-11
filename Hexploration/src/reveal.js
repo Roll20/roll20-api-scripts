@@ -14,7 +14,7 @@ import {
   hexToPixel,
 } from './grid.js';
 import { removeHex } from './hexes.js';
-import { t } from './i18n.js';
+import { needsLtr, t } from './i18n.js';
 import {
   areaCentreKey,
   getDiscoveryName,
@@ -71,9 +71,10 @@ function announceDiscovery(ctx, hex, name, imgsrc, settings) {
     const img = imgsrc
       ? `<div style="text-align:center"><img src="${escapeHtml(imgsrc)}" style="max-height:48px;max-width:48px"></div>`
       : '';
+    const direction = needsLtr(name, lang) ? ';direction:ltr' : '';
     const html = buildCard(
       t('discovery.title', lang),
-      `${img}<div style="text-align:center;font-weight:bold;font-size:1.1em">${escapeHtml(name)}</div>`
+      `${img}<div style="text-align:center;font-weight:bold;font-size:1.1em${direction}">${escapeHtml(name)}</div>`
     );
     const prefix = settings.announce === 'gm' ? '/w gm ' : '';
     sendChat(SCRIPT_NAME, `${prefix}${html}`);

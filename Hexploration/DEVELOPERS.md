@@ -117,12 +117,14 @@ npm run format
 
 - `tests/grid.test.mjs` and `tests/polygon.test.mjs` import the pure modules directly.
 - `tests/hexploration.test.mjs` loads the built bundle into `tests/roll20-stub.mjs`, a minimal Roll20 sandbox (objects, events, chat, timers), and drives real commands and token moves. It fails if the Mod logs an error.
+- `tests/rtl.test.mjs` checks the cards and handouts in Hebrew, and that other languages get no text direction.
 
 The stub does not reproduce Roll20 rendering, layer behaviour or permissions; use `TESTING.md` in a real game for those.
 
 ## Internationalisation (i18n)
 
 - `t(key, locale, vars)` returns a string with `{placeholder}` interpolation; `tRaw` returns arrays and objects (used for handout lists). Both fall back to en-US.
+- Hebrew is written from right to left. `chat.js` sends every message through `buildBox`, which adds the direction and calls `keepCodeLtr` so commands and colours keep their order; `t` puts invisible left-to-right marks round English placeholder values. A cell with its own `text-align` needs `isRtl`. Other languages come out unchanged.
 - Add new keys to `src/locales/locale/en-US.js` only, then run:
 
 ```bash

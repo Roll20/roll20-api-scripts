@@ -33,6 +33,7 @@ Map pins and whole areas as hidden locations, GM reticles for hidden places, exp
 - Calibrate no longer gives every hex on the page a new row and column when the page's grid has been moved with Roll20's map alignment.
 - Undo Last Fill, area locations and found hidden places keep working after a rescan or calibration re-files their hexes.
 - The names of built-in JavaScript properties, such as `constructor`, are no longer accepted as languages.
+- In Hebrew, chat cards, warnings and errors read from right to left, with values and buttons on the left. Commands, colours and English names stay left to right, in chat and in the handouts.
 
 ## [2.0.3] - 2026-11-01
 
