@@ -507,6 +507,7 @@ test('commands and stale buttons that name nothing are refused with a reason', (
     ['recreate nothing', /./],
     ['set-setting indicatorColour red', /./],
     ['set-setting maxChainDepth lots', /./],
+    ['set-setting constructor x', /./],
   ];
   for (const [command, reason] of cases) {
     const api = start();

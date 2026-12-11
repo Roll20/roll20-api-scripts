@@ -151,7 +151,7 @@ function onOff(raw) {
  * @returns {*} Clean value, or undefined when it is not allowed.
  */
 export function normaliseSetting(key, raw) {
-  if (!(key in DEFAULT_SETTINGS)) {
+  if (!Object.hasOwn(DEFAULT_SETTINGS, key)) {
     return undefined;
   }
   if (key === 'language') {
