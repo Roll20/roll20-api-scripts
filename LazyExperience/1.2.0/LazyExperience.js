@@ -5,7 +5,7 @@
  * Name: LazyExperience
  * Script: LazyExperience.js
  * Version: 1.2.0
- * Built: 2026-12-11T00:29:23.965Z
+ * Built: 2026-12-11T01:28:40.328Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const LazyExperienceMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T00:29:23.965Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T01:28:40.328Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -12544,7 +12544,7 @@ const LazyExperienceMod = (() => {
   // A signed number (+50, but not the "-0" of a word joined to a number), and a
   // range of levels (1–3 or 14+).
   const SIGNED_IN_TEXT = /(?<![\p{L}\p{N}])[+-]\d/gu;
-  const RANGE_IN_TEXT = /\d+(?:–\d+|\+)/g;
+  const RANGE_IN_TEXT = /\d{1,3}(?:–\d{1,3}|\+)/g;
 
   /**
    * Returns the CSS that keeps code left to right in a right-to-left locale.

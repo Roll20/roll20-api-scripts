@@ -125,7 +125,7 @@ const CODE_IN_TEXT = new RegExp(
 // A signed number (+50, but not the "-0" of a word joined to a number), and a
 // range of levels (1–3 or 14+).
 const SIGNED_IN_TEXT = /(?<![\p{L}\p{N}])[+-]\d/gu;
-const RANGE_IN_TEXT = /\d+(?:–\d+|\+)/g;
+const RANGE_IN_TEXT = /\d{1,3}(?:–\d{1,3}|\+)/g;
 
 /**
  * Returns the CSS that keeps code left to right in a right-to-left locale.
