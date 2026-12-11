@@ -1,13 +1,205 @@
-// Tests of the developer scripts: the coverage report.
+// Tests of the developer scripts: the translator of missing strings and the
+// coverage report.
 
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
 import {
   charCounts,
   codeLines,
   createCollector,
   statementLines,
 } from '../scripts/coverage-lib.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const SYNC = path.join(HERE, '..', 'scripts', 'sync-locales.mjs');
+const FAKES = pathToFileURL(path.join(HERE, 'fake-locales.mjs')).href;
+
+/**
+ * Runs sync-locales on made-up locales, with a made-up translator.
+ *
+ * @param {Record<string, object>} locales Locales, by code.
+ * @param {...string} args Command-line arguments.
+ * @returns {Promise<{status: number, out: string, wrote: Record<string, object>, asked: string[], waited: number[]}>} What it did.
+ */
+async function sync(locales, ...args) {
+  return syncTyping(undefined, locales, ...args);
+}
+
+/**
+ * Runs sync-locales as sync() does, in a terminal where a person types.
+ *
+ * @param {string|undefined} typed What is typed; undefined for no terminal.
+ * @param {Record<string, object>} locales Locales, by code.
+ * @param {...string} args Command-line arguments.
+ * @returns {Promise<object>} What it did.
+ */
+async function syncTyping(typed, locales, ...args) {
+  const run = spawnSync(process.execPath, ['--import', FAKES, SYNC, ...args], {
+    encoding: 'utf8',
+    input: typed ?? '',
+    env: {
+      ...process.env,
+      FAKE_LOCALES: JSON.stringify(locales),
+      FAKE_TTY: typed === undefined ? '' : '1',
+    },
+  });
+  const lines = (word) =>
+    run.stdout
+      .split(/\r?\n/)
+      .filter((line) => line.startsWith(`${word} `))
+      .map((line) => line.slice(word.length + 1));
+  const wrote = {};
+  for (const line of lines('WROTE')) {
+    const space = line.indexOf(' ');
+    const code = path.basename(line.slice(0, space), '.js');
+    const url = `data:text/javascript,${encodeURIComponent(JSON.parse(line.slice(space)))}`;
+    wrote[code] = (await import(url)).default;
+  }
+  return {
+    status: run.status,
+    out: run.stdout + run.stderr,
+    wrote,
+    asked: lines('ASKED'),
+    waited: lines('WAITED').map(Number),
+  };
+}
+
+const ENGLISH = {
+  menu: { title: 'Menu', hello: 'Hello {name}, use --ids' },
+  tips: ['First tip', 'Second tip'],
+  symbols: '{a} / {b}',
+  blank: ' ',
+  size: 3,
+};
+
+test('sync-locales fills in what is missing, keeps what is there and prunes the rest', async () => {
+  const { status, wrote, asked, out } = await sync({
+    'en-US': ENGLISH,
+    fr: { menu: { title: 'Le menu', old: 'x' }, tips: ['Un'], old: 'x' },
+  });
+  assert.equal(status, 0, out);
+  assert.deepEqual(wrote, {
+    fr: {
+      menu: { title: 'Le menu', hello: 'fr hello {name}, use --ids' },
+      tips: ['Un', 'fr second tip'],
+      symbols: '{a} / {b}',
+      blank: ' ',
+      size: 3,
+    },
+  });
+  assert.deepEqual(asked, [
+    'Hello __L10N_PLACEHOLDER_0__, use __L10N_PLACEHOLDER_1__',
+    'Second tip',
+  ]);
+  assert.match(out, /fr: missing 5, translated 4, pruned 2/);
+});
+
+test('sync-locales leaves complete locales alone', async () => {
+  const { status, wrote, asked, out } = await sync({ 'en-US': ENGLISH, fr: ENGLISH, de: ENGLISH });
+  assert.equal(status, 0, out);
+  assert.match(out, /Nothing to translate/);
+  assert.deepEqual([wrote, asked], [{}, []]);
+});
+
+test('--keys translates a reworded string again, and everything under a key', async () => {
+  const fr = { ...ENGLISH, menu: { title: 'Vieux', hello: 'Vieux {name} --ids' } };
+  const locales = { 'en-US': ENGLISH, fr, de: fr };
+  const one = await sync(locales, '--keys', 'menu.title', '--locale=fr');
+  assert.deepEqual(Object.keys(one.wrote), ['fr'], one.out);
+  assert.deepEqual(one.wrote.fr.menu, { title: 'fr menu', hello: 'Vieux {name} --ids' });
+  const all = await sync(locales, '--keys=menu', '--concurrency', '1');
+  assert.deepEqual(Object.keys(all.wrote), ['fr', 'de'], all.out);
+  assert.equal(all.wrote.de.menu.hello, 'de hello {name}, use --ids');
+});
+
+test('--untranslated sends strings that are still English; --regenerate sends them all', async () => {
+  const locales = { 'en-US': { a: 'One', b: 'Two' }, fr: { a: 'One', b: 'Deux' } };
+  const some = await sync(locales, 'fr', '--untranslated');
+  assert.deepEqual(some.wrote.fr, { a: 'fr one', b: 'Deux' }, some.out);
+  const all = await sync(locales, '--regenerate', '--yes');
+  assert.deepEqual(all.wrote.fr, { a: 'fr one', b: 'fr two' }, all.out);
+  assert.deepEqual(all.waited, [3000, 3000], 'a full run goes more slowly');
+});
+
+test('--dry-run lists what it would do, worst locale first, and does none of it', async () => {
+  const { wrote, asked, out } = await sync(
+    { 'en-US': ENGLISH, fr: ENGLISH, de: { ...ENGLISH, menu: {} }, es: {} },
+    '--dry-run'
+  );
+  assert.deepEqual([wrote, asked], [{}, []], out);
+  assert.match(out, /es: would translate 6.*de: would translate 2 \(menu\.title, menu\.hello\)/s);
+  assert.match(out, /fr: up to date/);
+});
+
+test('sync-locales asks a person first, and stops unless told yes', async () => {
+  const locales = { 'en-US': { a: 'One' }, fr: {} };
+  const no = await syncTyping('\n', locales);
+  assert.match(no.out, /1 strings to translate in 1 locales.*Cancelled by user/s);
+  assert.deepEqual([no.asked, no.wrote], [[], {}]);
+  const yes = await syncTyping('Y\n', locales);
+  assert.deepEqual(yes.wrote, { fr: { a: 'fr one' } }, yes.out);
+  const skipped = await syncTyping('', locales, '-y');
+  assert.doesNotMatch(skipped.out, /Proceed\?/);
+  assert.deepEqual(skipped.wrote, { fr: { a: 'fr one' } });
+});
+
+test('a translation that loses a placeholder is refused', async () => {
+  const { wrote, out } = await sync({ 'en-US': { a: 'Drop {name}' }, fr: {} });
+  assert.deepEqual(wrote.fr, { a: 'Drop {name}' }, out);
+  assert.match(out, /placeholders were altered/);
+});
+
+test('when Google is busy the script waits and tries again', async () => {
+  const { wrote, asked, waited, out } = await sync({ 'en-US': { a: 'Busy' }, fr: {} });
+  assert.deepEqual(wrote.fr, { a: 'fr busy' }, out);
+  assert.equal(asked.length, 2);
+  assert.deepEqual(waited, [5000, 15000, 5000]);
+});
+
+test('a string Google will not translate stays English, and the rest go on', async () => {
+  const { status, wrote, asked, out } = await sync({
+    'en-US': { a: 'Forbidden', b: 'Slow', c: 'Garbage', d: 'Fine' },
+    fr: {},
+  });
+  assert.equal(status, 0, out);
+  assert.deepEqual(wrote.fr, { a: 'Forbidden', b: 'Slow', c: 'Garbage', d: 'fr fine' });
+  assert.deepEqual(
+    asked,
+    ['Forbidden', 'Slow', 'Slow', 'Slow', 'Garbage', 'Fine'],
+    'only the time-out is tried again'
+  );
+  assert.match(out, /failed for fr after 0 retries: HTTP 403/);
+  assert.match(out, /failed for fr after 2 retries: Request timed out/);
+});
+
+test('the same English in two places is sent once', async () => {
+  const { wrote, asked, out } = await sync({ 'en-US': { a: 'Load', b: 'Load' }, fr: {} });
+  assert.deepEqual(wrote.fr, { a: 'fr load', b: 'fr load' }, out);
+  assert.deepEqual(asked, ['Load']);
+});
+
+test('sync-locales refuses arguments that make no sense', async () => {
+  const locales = { 'en-US': ENGLISH, fr: {} };
+  const wrong = [
+    [['--locale=en-US'], /en-US is the source locale/],
+    [['--locale', 'xx'], /No locale found matching: xx/],
+    [['--locale'], /Missing locale value/],
+    [['fr', '--locale=de'], /Conflicting locale values/],
+    [['--keys', 'menu.nope'], /Not in en-US: menu\.nope/],
+    [['--keys'], /Missing key paths/],
+    [['--concurrency=0'], /whole number of 1 or more/],
+  ];
+  for (const [args, message] of wrong) {
+    const { status, out, wrote } = await sync(locales, ...args);
+    assert.equal(status, 1, args.join(' '));
+    assert.match(out, message);
+    assert.deepEqual(wrote, {});
+  }
+});
 
 test('coverage measures the lines that start a statement, not comments or text', () => {
   const code = [
