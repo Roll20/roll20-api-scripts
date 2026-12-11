@@ -19,6 +19,9 @@ function getState() {
       sheet: undefined,
       trapSpotterAttempts: {},
     };
+  // Games saved by earlier versions don't have this.
+  if (!state.itsatrapthemeburnbryte.passPercAttempts)
+    state.itsatrapthemeburnbryte.passPercAttempts = {};
   return state.itsatrapthemeburnbryte;
 }
 
@@ -243,7 +246,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
         if (!effect.perception || effect.perception < 2) return;
 
         // Check for a previous attempt.
-        let attempts = state.itsatrapthemeburnbryte.passPercAttempts;
+        let attempts = getState().passPercAttempts;
         if (!attempts[trapId]) attempts[trapId] = {};
         if (attempts[trapId][charId]) return;
         else attempts[trapId][charId] = true;
@@ -332,7 +335,6 @@ export default function install({ on, ItsATrap, globalconfig }) {
   // When a trap is deleted, remove it from the Trap Theme's persisted state.
   on('destroy:graphic', (token) => {
     let id = token.get('_id');
-    if (state.itsatrapthemeburnbryte.passPercAttempts[id])
-      delete state.itsatrapthemeburnbryte.passPercAttempts[id];
+    if (getState().passPercAttempts[id]) delete getState().passPercAttempts[id];
   });
 }

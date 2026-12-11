@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-11T02:14:34.976Z
+ * Built: 2026-12-11T02:16:31.602Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T02:14:34.976Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T02:16:31.602Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -21557,6 +21557,9 @@ const ItsaTrapMod = (() => {
         sheet: undefined,
         trapSpotterAttempts: {},
       };
+    // Games saved by earlier versions don't have this.
+    if (!state.itsatrapthemeburnbryte.passPercAttempts)
+      state.itsatrapthemeburnbryte.passPercAttempts = {};
     return state.itsatrapthemeburnbryte;
   }
 
@@ -21781,7 +21784,7 @@ const ItsaTrapMod = (() => {
           if (!effect.perception || effect.perception < 2) return;
 
           // Check for a previous attempt.
-          let attempts = state.itsatrapthemeburnbryte.passPercAttempts;
+          let attempts = getState$4().passPercAttempts;
           if (!attempts[trapId]) attempts[trapId] = {};
           if (attempts[trapId][charId]) return;
           else attempts[trapId][charId] = true;
@@ -21870,8 +21873,7 @@ const ItsaTrapMod = (() => {
     // When a trap is deleted, remove it from the Trap Theme's persisted state.
     on('destroy:graphic', (token) => {
       let id = token.get('_id');
-      if (state.itsatrapthemeburnbryte.passPercAttempts[id])
-        delete state.itsatrapthemeburnbryte.passPercAttempts[id];
+      if (getState$4().passPercAttempts[id]) delete getState$4().passPercAttempts[id];
     });
   }
 

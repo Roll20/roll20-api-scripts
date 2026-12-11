@@ -400,3 +400,33 @@ test('D&D 5E: a save or passive Perception the sheet does not have tells the GM'
   await api.settle(30);
   assert.match(api.allChat(), /Could not read the passive Perception of Vex/);
 });
+
+test('Burn Bryte: passive Perception is tried once, and deleting tokens is safe', async () => {
+  for (const [matches, noticed] of [
+    [[], true],
+    [[{}], false],
+  ]) {
+    const { api, token } = startWith('burnbryte', {
+      state: { itsatrapthemeburnbryte: { sheet: 'Roll20', trapSpotterAttempts: {} } },
+      attrs: { perception: 8 },
+    });
+    let rolls = 0;
+    api.sandbox.CharSheetUtils.rollAsync = async () => {
+      rolls++;
+      return { rolls: [{ results: [{ v: 3 }, { v: 5 }], mods: { match: { matches } } }] };
+    };
+    const trap = addTrap(api, { config: { perception: 2 } });
+    const theme = api.sandbox.ItsATrap.getTheme();
+    theme.passiveSearch(trap, token);
+    theme.passiveSearch(trap, token);
+    await api.settle(30);
+    assert.equal(rolls, 1);
+    assert.match(api.allChat(), /Perception 3,5 vs complexity 2/);
+    assert.equal(!!api.iatState().noticedTraps[trap.id], noticed);
+    const { passPercAttempts } = api.sandbox.state.itsatrapthemeburnbryte;
+    assert.ok(passPercAttempts[trap.id]);
+    api.userDelete(trap);
+    assert.equal(passPercAttempts[trap.id], undefined);
+    api.userDelete(token);
+  }
+});
