@@ -86,8 +86,8 @@ export default function install({ on, ItsATrap, globalconfig }) {
        * @return {Promise<number>}
        */
       getPerceptionDice(character) {
-        let sheet = this.getSheet();
-        sheet = SHEET_ATTRS[sheet];
+        // The sheet is only detected once a character's skills have been edited.
+        let sheet = SHEET_ATTRS[this.getSheet()] || SHEET_ATTRS.Roll20;
 
         let attrName = sheet.perception;
         return CharSheetUtils.getSheetAttr(character, attrName);
@@ -254,8 +254,10 @@ export default function install({ on, ItsATrap, globalconfig }) {
 
         // Make the secret Perception + Alertness check.
         return this.getPerceptionDice(character)
-          .then((perception) => {
-            if (!_.isNumber(perception))
+          .then((value) => {
+            // The sheet gives the die size as text.
+            let perception = Number(value);
+            if (!perception)
               throw new Error(
                 'Passive Perception: Could not get Perception for Character ' +
                   charToken.get('_id') +

@@ -401,10 +401,44 @@ test('D&D 5E: a save or passive Perception the sheet does not have tells the GM'
   assert.match(api.allChat(), /Could not read the passive Perception of Vex/);
 });
 
+test('Burn Bryte: Perception is read as the sheet gives it, set up or not', async () => {
+  // In a real game getSheetItem answers with text: "4", the default, until the player sets it.
+  for (const [attrs, perception, expr] of [
+    [{}, '4', '2d4mt'],
+    [{ sheet_type: 'sheet_type_pc' }, '8', '2d8mt'],
+  ]) {
+    const { api, token } = startWith('burnbryte', { attrs });
+    api.sandbox.getSheetItem = async () => perception;
+    const rolled = [];
+    api.sandbox.CharSheetUtils.rollAsync = async (dice) => {
+      rolled.push(dice);
+      return { rolls: [{ results: [{ v: 1 }, { v: 4 }], mods: { match: { matches: {} } } }] };
+    };
+    const trap = addTrap(api, { left: 420, config: { perception: 2, triggerPaths: 'none' } });
+    api.move(token, 350, 280);
+    await api.settle(30);
+    assert.deepEqual(rolled, [expr]);
+    assert.doesNotMatch(api.allChat(), /failed|Could not/);
+    assert.equal(api.iatState().noticedTraps[trap.id], true);
+  }
+});
+
+test('Burn Bryte: a character with no Perception is reported to the GM', async () => {
+  for (const perception of [undefined, '', 'none']) {
+    const { api, token } = startWith('burnbryte');
+    api.sandbox.getSheetItem = async () => perception;
+    addTrap(api, { left: 420, config: { perception: 2, triggerPaths: 'none' } });
+    api.move(token, 350, 280);
+    await api.settle(30);
+    assert.equal(api.chat.length, 1);
+    assert.match(api.allChat(), /^\/w gm Passive Perception: Could not get Perception/);
+  }
+});
+
 test('Burn Bryte: passive Perception is tried once, and deleting tokens is safe', async () => {
   for (const [matches, noticed] of [
-    [[], true],
-    [[{}], false],
+    [{}, true],
+    [{ 3: '#ee0086' }, false],
   ]) {
     const { api, token } = startWith('burnbryte', {
       state: { itsatrapthemeburnbryte: { sheet: 'Roll20', trapSpotterAttempts: {} } },

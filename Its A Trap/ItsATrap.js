@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-11T07:18:53.290Z
+ * Built: 2026-12-11T07:39:52.653Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T07:18:53.290Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T07:39:52.653Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -21629,8 +21629,8 @@ const ItsaTrapMod = (() => {
          * @return {Promise<number>}
          */
         getPerceptionDice(character) {
-          let sheet = this.getSheet();
-          sheet = SHEET_ATTRS[sheet];
+          // The sheet is only detected once a character's skills have been edited.
+          let sheet = SHEET_ATTRS[this.getSheet()] || SHEET_ATTRS.Roll20;
 
           let attrName = sheet.perception;
           return CharSheetUtils.getSheetAttr(character, attrName);
@@ -21797,8 +21797,10 @@ const ItsaTrapMod = (() => {
 
           // Make the secret Perception + Alertness check.
           return this.getPerceptionDice(character)
-            .then((perception) => {
-              if (!_.isNumber(perception))
+            .then((value) => {
+              // The sheet gives the die size as text.
+              let perception = Number(value);
+              if (!perception)
                 throw new Error(
                   'Passive Perception: Could not get Perception for Character ' +
                     charToken.get('_id') +
