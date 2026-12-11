@@ -28,6 +28,7 @@ TaskAutomation gets the house look shared by MidNiteShadow7's Mods: an optional 
 - Names built into JavaScript, such as `constructor`, `toString` and `__proto__`, are treated like any other unknown name in every command and in imported tasks. They could start a run with a parameter the task does not have, publish a step of an unknown type, pause or remove a schedule that does not exist, or end in "Something went wrong". Tasks, steps and other things with an ID can no longer use them.
 - Importing a task whose `triggers` is not a list names the problem. It said "Something went wrong". A target's alternate `ids`, and `from` in a parallel step's merge rules, are checked too; a wrong value there was accepted and failed later.
 - A draft holding a step with a wrong kind of `steps` or `branches` can still be shown and put right, and `definition trigger add` refuses anything that is not a JSON object. Both could end in "Something went wrong".
+- `schedule add` refuses a `--bind` name the task does not have, as `instance start` does. It was ignored, so a mistyped name made a schedule without those targets.
 - A number parameter left empty (`--param n=`) is refused. It was taken as 0.
 - The **Next** button of `instance list` keeps the `--status` and `--definition` filters, so the next page belongs to the same list. There is now a **Previous** button too.
 

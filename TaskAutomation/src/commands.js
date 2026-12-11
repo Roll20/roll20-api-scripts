@@ -1734,6 +1734,23 @@ function rerunCommand(playerId, opts, gm) {
 }
 
 /**
+ * Checks that every `--bind` name is one of the task's targets. Fails when
+ * one is not.
+ *
+ * @param {string} playerId Player.
+ * @param {object} def Definition snapshot.
+ * @param {object} rawBind Raw name=value map.
+ * @returns {boolean} True when all are known.
+ */
+function knowsBindings(playerId, def, rawBind) {
+  const name = Object.keys(rawBind).find((key) => !own(def.bindings, key));
+  if (name !== undefined) {
+    fail(playerId, 'unknownBinding', { name });
+  }
+  return name === undefined;
+}
+
+/**
  * Turns `--bind name=value` pairs into explicit bindings. Only a GM may aim
  * a task at objects by ID; players use their selection. Fails and returns
  * null on a bad binding.
@@ -1744,12 +1761,11 @@ function rerunCommand(playerId, opts, gm) {
  * @returns {object|null} Explicit bindings.
  */
 function explicitBindings(playerId, def, rawBind) {
+  if (!knowsBindings(playerId, def, rawBind)) {
+    return null;
+  }
   const explicit = {};
   for (const [name, value] of Object.entries(rawBind)) {
-    if (!own(def.bindings, name)) {
-      fail(playerId, 'unknownBinding', { name });
-      return null;
-    }
     if (value !== 'selected' && !isGm(playerId)) {
       fail(playerId, 'notController');
       return null;
@@ -2652,6 +2668,9 @@ function scheduleInputs(playerId, def, opts) {
   const params = resolveParams(def, paramPairs);
   if (!params.ok) {
     fail(playerId, params.error, params.vars);
+    return null;
+  }
+  if (!knowsBindings(playerId, def, bindPairs)) {
     return null;
   }
   const bindings = Object.fromEntries(

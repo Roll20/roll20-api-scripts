@@ -402,3 +402,30 @@ test('a language TaskAutomation does not have is refused', () => {
     assert.equal(language(), 'en-US', name);
   }
 });
+
+test('a schedule refuses targets the task does not have, as a start does', () => {
+  const api = game();
+  const token = api.token();
+  const bindings = { t: { from: 'ids', ids: [], objectType: 'graphic', min: 0 } };
+  api.importDef(base('a', [SAY], { bindings }));
+  const REFUSED = /nobody is not one of this task's targets/;
+  for (const command of [
+    'instance start --definition a',
+    'instance dry-run --definition a',
+    'schedule add --definition a --every 1h',
+    'schedule add --definition a --every 1h --yes',
+    'schedule add --definition a --at 2026-11-01T13:00:00Z --yes',
+  ]) {
+    assert.match(api.ta(`${command} --bind nobody=x`), REFUSED, command);
+    assert.match(api.ta(`${command} --bind t=${token.id} --bind nobody=x`), REFUSED, command);
+  }
+  const { instances, schedules } = api.taState();
+  assert.deepEqual([Object.keys(instances).length, Object.keys(schedules).length], [0, 0]);
+
+  // The targets it does have still work, from the preview to the schedule.
+  const add = `schedule add --definition a --every 1h --bind t=${token.id}`;
+  assert.doesNotMatch(api.ta(add), /not one of/);
+  api.ta(`${add} --yes`);
+  const [schedule] = Object.values(api.taState().schedules);
+  assert.equal(schedule.bindings.t.join(), token.id);
+});
