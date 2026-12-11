@@ -5,7 +5,7 @@
  * Name: GMEyesOnly
  * Script: GMEyesOnly.js
  * Version: 1.1.0
- * Built: 2026-12-11T01:33:34.416Z
+ * Built: 2026-12-11T07:21:03.756Z
  */
 const GMEyesOnlyMod = (() => {
   'use strict';
@@ -18675,7 +18675,9 @@ const GMEyesOnlyMod = (() => {
     whisper(playerIsGM(playerId) ? null : playerId, groupName(groupId), [
       `<div>${rich('menu.rollingFor', { who })}</div>`,
       buildButtonGrid(buttons),
-      buildSecondaryButton(tr('buttons.back'), `${COMMAND} kinds ${specFlags(spec)}`),
+      buildButtonGrid([
+        buildSecondaryButton(tr('buttons.back'), `${COMMAND} kinds ${specFlags(spec)}`),
+      ]),
     ]);
     return true;
   }
@@ -18713,7 +18715,9 @@ const GMEyesOnlyMod = (() => {
       lines.push(buildButtonGrid(buttons, Math.min(buttons.length, 2)));
     }
     lines.push(
-      buildSecondaryButton(tr('buttons.back'), `${COMMAND} pick ${groupId} ${specFlags(spec)}`)
+      buildButtonGrid([
+        buildSecondaryButton(tr('buttons.back'), `${COMMAND} pick ${groupId} ${specFlags(spec)}`),
+      ])
     );
     whisper(playerIsGM(playerId) ? null : playerId, rollName(groupId, roll), lines);
   }

@@ -258,7 +258,9 @@ export function sendPick(playerId, spec, groupId, who) {
   whisper(playerIsGM(playerId) ? null : playerId, groupName(groupId), [
     `<div>${rich('menu.rollingFor', { who })}</div>`,
     buildButtonGrid(buttons),
-    buildSecondaryButton(tr('buttons.back'), `${COMMAND} kinds ${specFlags(spec)}`),
+    buildButtonGrid([
+      buildSecondaryButton(tr('buttons.back'), `${COMMAND} kinds ${specFlags(spec)}`),
+    ]),
   ]);
   return true;
 }
@@ -296,7 +298,9 @@ export function sendOptions(playerId, spec, groupId, roll, who) {
     lines.push(buildButtonGrid(buttons, Math.min(buttons.length, 2)));
   }
   lines.push(
-    buildSecondaryButton(tr('buttons.back'), `${COMMAND} pick ${groupId} ${specFlags(spec)}`)
+    buildButtonGrid([
+      buildSecondaryButton(tr('buttons.back'), `${COMMAND} pick ${groupId} ${specFlags(spec)}`),
+    ])
   );
   whisper(playerIsGM(playerId) ? null : playerId, rollName(groupId, roll), lines);
 }
