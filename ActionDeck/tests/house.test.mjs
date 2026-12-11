@@ -5,6 +5,9 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { LOCALE_DEFINITIONS } from '../src/locales/metadata.js';
+import { t } from '../src/i18n.js';
+import EN_US from '../src/locales/locale/en-US.js';
 import { createDeck, start } from './helpers.mjs';
 import { createSandbox } from './roll20-stub.mjs';
 
@@ -195,5 +198,74 @@ test('every chat message and handout sets its own background and text colour (li
     assert.ok(first, `starts with a styled box: ${text.slice(0, 80)}`);
     assert.match(first[2], /background(-color)?:/, text.slice(0, 120));
     assert.match(first[2], /(^|;)color:/, text.slice(0, 120));
+  }
+});
+
+/**
+ * What a reader sees of some HTML: the text between its tags, with every entity turned back.
+ *
+ * @param {string} html HTML.
+ * @returns {string} Text.
+ */
+const shownText = (html) =>
+  html
+    .replaceAll(/<[^>]*>/g, '')
+    .replaceAll(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&amp;', '&');
+
+test('help in chat shows every description whole, in every language', () => {
+  const api = start();
+  const keys = Object.keys(EN_US.help);
+  assert.ok(keys.length > 20, 'there are descriptions to look for');
+  for (const { code } of LOCALE_DEFINITIONS) {
+    api.command(`!actiondeck set language ${code}`);
+    api.command('!actiondeck help');
+    const shown = shownText(api.lastChat());
+    for (const key of keys) {
+      const description = t(`help.${key}`, code);
+      assert.ok(shown.includes(description), `${code} ${key}: ${description}`);
+    }
+  }
+});
+
+const CARD_COMMANDS = [
+  '',
+  'help',
+  'settings',
+  'deck Kon',
+  'show Kon',
+  'add Kon',
+  'add Kon rows ranged-strikes',
+  'add Kon checks Skills',
+  'add Kon items',
+  'macros',
+  'shared',
+  'pack list',
+  'pack load nope',
+  'templates Kon',
+  'template rows',
+  'template reapply',
+  'template master --master nope',
+  'deck nobody',
+  'set speakAs nobody',
+];
+
+test('no card, warning or error holds a tag that is not HTML of its own', () => {
+  const api = start();
+  createDeck(api);
+  for (const { code } of LOCALE_DEFINITIONS) {
+    api.command(`!actiondeck set language ${code}`);
+    for (const command of CARD_COMMANDS) {
+      api.command(`!actiondeck ${command}`.trim());
+    }
+  }
+  const known = /^<\/?(?:a|b|br|div|hr|img|span|strong|table|td|tr)[\s>]/;
+  for (const { text } of api.chat) {
+    for (const [tag] of text.matchAll(/<[^>]*>?/g)) {
+      assert.match(tag, known, text.slice(0, 200));
+    }
   }
 });

@@ -5,7 +5,7 @@
  * Name: ActionDeck
  * Script: ActionDeck.js
  * Version: 1.0.0
- * Built: 2026-12-11T01:21:07.133Z
+ * Built: 2026-12-11T02:09:15.953Z
  */
 const ActionDeckMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ActionDeckMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'ActionDeck';
   const SCRIPT_VERSION = '1.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T01:21:07.133Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T02:09:15.953Z';
 
   const STATE_KEY = 'ActionDeck';
   const SCHEMA_VERSION = 1;
@@ -18923,7 +18923,7 @@ const ActionDeckMod = (() => {
     const lang = getLang();
     const handout = findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME })[0];
     const rows = COMMAND_LIST.map(([cmd, key]) =>
-      buildRow(`${COMMAND} ${cmd}`.trim(), t(`help.${key}`, lang))
+      buildRow(`${COMMAND} ${cmd}`.trim(), escapeForChat(t(`help.${key}`, lang)))
     );
     if (handout && playerIsGM(playerId)) {
       rows.unshift(`<div>${handoutLink(handout.id, HANDOUT_HELP_NAME)}</div>`, buildDivider());

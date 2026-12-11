@@ -662,7 +662,7 @@ export function showHelp(playerId) {
   const lang = getLang();
   const handout = findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME })[0];
   const rows = COMMAND_LIST.map(([cmd, key]) =>
-    buildRow(`${COMMAND} ${cmd}`.trim(), t(`help.${key}`, lang))
+    buildRow(`${COMMAND} ${cmd}`.trim(), escapeForChat(t(`help.${key}`, lang)))
   );
   if (handout && playerIsGM(playerId)) {
     rows.unshift(`<div>${handoutLink(handout.id, HANDOUT_HELP_NAME)}</div>`, buildDivider());
