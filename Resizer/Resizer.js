@@ -5,7 +5,7 @@
  * Name: Resizer
  * Script: Resizer.js
  * Version: 1.1.0
- * Built: 2026-12-10T22:00:11.228Z
+ * Built: 2026-12-11T03:08:52.792Z
  */
 const ResizerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ResizerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Resizer';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T22:00:11.228Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T03:08:52.792Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -568,799 +568,6 @@ const ResizerMod = (() => {
     return `<table style="${TABLE_STYLE};border-spacing:0 3px;margin:1px 0">${body}</table>`;
   }
 
-  const CHAT_CARD_STYLE = [
-    'width:100%',
-    'border-radius:4px',
-    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
-    'text-align:left',
-    'margin:2px auto',
-    `border:1px solid ${COLOR_BORDER}`,
-    `color:${COLOR_TEXT}`,
-    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
-    `background-color:${COLOR_CARD_BG_BOTTOM}`,
-    'overflow:hidden',
-  ].join(';');
-
-  const CHAT_HEADER_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_HEADER_TEXT}`,
-    'padding:4px 8px',
-    `border-bottom:2px solid ${COLOR_ACCENT}`,
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'font-size:1.05em',
-    'text-align:center',
-    'letter-spacing:0.05em',
-  ].join(';');
-
-  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
-
-  // The Mod's icon at the left of every card header (house style).
-  const CHAT_ICON_STYLE =
-    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
-
-  // A one-line message (a confirmation after a change): a small box with its
-  // own background and text colour, so it reads the same in Roll20's light and
-  // dark themes.
-  const LINE_STYLE = [
-    `border:1px solid ${COLOR_BORDER}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'border-radius:3px',
-    'padding:3px 6px',
-    'margin:2px 0',
-    `background:${COLOR_CARD_BG_BOTTOM}`,
-    `color:${COLOR_TEXT}`,
-    'font-size:0.92em',
-  ].join(';');
-
-  // How a button sits in a line of text (grids and rows re-lay it out; see buttons.js).
-  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
-
-  const BUTTON_STYLE = [
-    `background:${COLOR_BUTTON_BG}`,
-    `color:${COLOR_BUTTON_TEXT}`,
-    // Same width of border as the secondary button, so both are the same height.
-    `border:1px solid ${COLOR_BUTTON_BG}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    BUTTON_INLINE_LAYOUT,
-  ].join(';');
-
-  const BUTTON_SECONDARY_STYLE = [
-    `background:${COLOR_BUTTON_ALT_BG}`,
-    `color:${COLOR_TEXT}`,
-    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
-    'padding:2px 7px',
-    'border-radius:3px',
-    'text-decoration:none',
-    'font-size:0.9em',
-    BUTTON_INLINE_LAYOUT,
-  ].join(';');
-
-  // Matches the section headings of the Help and Command Deck handouts.
-  const SECTION_LABEL_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_ACCENT}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'padding:2px 8px',
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'letter-spacing:0.05em',
-    'margin:8px 0 3px 0',
-  ].join(';');
-
-  // Small print under an item or at the foot of a card.
-  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
-
-  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
-
-  /**
-   * Returns the whisper target for a player, falling back to all GMs.
-   *
-   * Double quotes are stripped so the name is safe inside /w "name".
-   *
-   * @param {string} [playerId] Roll20 player ID.
-   * @returns {string} Whisper target text.
-   */
-  function whisperTarget(playerId) {
-    const player = playerId ? getObj('player', playerId) : null;
-    if (!player) {
-      return 'gm';
-    }
-    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
-  }
-
-  /**
-   * Sends a styled card whispered to a player, or to every GM when no player is given.
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} title Card header text.
-   * @param {string|string[]} content HTML body content.
-   * @returns {void}
-   */
-  function whisper(playerId, title, content) {
-    const body = Array.isArray(content) ? content.join('') : content;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Whispers a one-line message (see buildLine) to a player, or to every GM.
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} html Trusted HTML.
-   * @returns {void}
-   */
-  function whisperLine(playerId, html) {
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildLine(html)}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Sends a warning whispered to a player (or every GM).
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message Warning text.
-   * @returns {void}
-   */
-  function whisperWarning(playerId, message) {
-    const style = [
-      `background:${COLOR_WARNING_BG}`,
-      `color:${COLOR_WARNING_TEXT}`,
-      `border:1px solid ${COLOR_WARNING_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const html = `<div style="${style}">${escapeHtml(message)}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
-  }
-
-  /**
-   * Sends an error whispered to a player (or every GM).
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message What went wrong.
-   * @param {string} [hint] How to fix it.
-   * @returns {void}
-   */
-  function whisperError(playerId, message, hint) {
-    const style = [
-      `background:${COLOR_ERROR_BG}`,
-      `color:${COLOR_ERROR_TEXT}`,
-      `border:1px solid ${COLOR_ERROR_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const hintHtml = '';
-    const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
-  }
-
-  /**
-   * Builds a styled chat card.
-   *
-   * @param {string} title Header text (escaped).
-   * @param {string} body Body HTML (trusted).
-   * @returns {string} HTML string.
-   */
-  function buildCard(title, body) {
-    const icon = HANDOUT_ICON
-      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
-      : '';
-    return [
-      `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
-      `<div style="${CHAT_CONTENT_STYLE}">${unifyButtonHeights(body)}</div>`,
-      '</div>',
-    ].join('');
-  }
-
-  /**
-   * Builds a one-line message: a small box with its own colours, for a line
-   * that does not need a whole card.
-   *
-   * @param {string} html Trusted HTML.
-   * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
-   * @returns {string} HTML string.
-   */
-  function buildLine(html, extraStyle = '') {
-    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-    return `<div style="${style}">${html}</div>`;
-  }
-
-  /**
-   * Builds a primary action button.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {string} HTML anchor.
-   */
-  function buildButton(label, command) {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
-  }
-
-  /**
-   * Builds a secondary action button.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @param {string} [prefixHtml=''] Trusted HTML shown before the label, such as a flag.
-   * @returns {string} HTML anchor.
-   */
-  function buildSecondaryButton(label, command, prefixHtml = '') {
-    return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
-  }
-
-  /**
-   * Lays buttons out in equal columns, all the same width and height; a button
-   * left over on the last row takes the whole row.
-   *
-   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
-   * @param {number} [columns=2] Buttons per row.
-   * @returns {string} HTML table, or an empty string when there are no buttons.
-   */
-  function buildButtonGrid(buttons, columns = 2) {
-    return alignedGrid(buttons, { columns });
-  }
-
-  /**
-   * Builds label/button rows (settings, page picker): every button has one
-   * width, one right edge and one height; long values wrap inside the button.
-   *
-   * @param {Array<[string, string]>} rows Label text (escaped here) and button HTML.
-   * @returns {string} HTML table.
-   */
-  function buildButtonRows(rows) {
-    return alignedRows(rows, {
-      buttonPx: 110,
-      labelStyle: `color:${COLOR_MUTED};font-size:0.9em`,
-    });
-  }
-
-  /**
-   * Builds a line of small print.
-   *
-   * @param {string} text Text (escaped).
-   * @returns {string} HTML string.
-   */
-  function buildNote(text) {
-    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds a section label.
-   *
-   * @param {string} text Label text.
-   * @returns {string} HTML string.
-   */
-  function buildSectionLabel(text) {
-    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds a horizontal divider.
-   *
-   * @returns {string} HTML string.
-   */
-  function buildDivider() {
-    return `<hr style="${DIVIDER_STYLE}">`;
-  }
-
-  /**
-   * Builds a Twemoji asset URL for a locale flag.
-   *
-   * @param {string} flag Unicode regional-indicator flag.
-   * @returns {string} SVG asset URL or an empty string.
-   */
-  function flagAssetUrl(flag) {
-    const codepoints = Array.from(String(flag || '').trim())
-      .map((character) => character.codePointAt(0).toString(16))
-      .join('-');
-    return codepoints
-      ? `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg`
-      : '';
-  }
-
-  /**
-   * Builds a locale's flag as a Twemoji image. Roll20 on Windows shows emoji
-   * flags as letter pairs, so the flag is drawn from an SVG instead.
-   *
-   * @param {object} locale Locale metadata.
-   * @returns {string} Trusted flag HTML, or an empty string when there is no flag.
-   */
-  function buildLocaleFlag(locale) {
-    const label = escapeHtml(locale?.flagLabel || locale?.name || '');
-    const url = flagAssetUrl(locale?.flag);
-    if (!url) {
-      return '';
-    }
-    return `<img src="${escapeHtml(url)}" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;margin-right:4px;" />`;
-  }
-
-  // Pure geometry: no Roll20 calls, so every rule here is unit-tested.
-  //
-  // Page coordinates are pixels from the page's top-left corner, y downwards,
-  // except Jumpgate doors and windows, whose y is measured upwards (negative on
-  // the page). Zooms scale about the page's top-left corner, so a point (x, y)
-  // moves to (x·f, y·f) whatever its kind.
-
-  /**
-   * Returns a page's grid cell size in pixels.
-   *
-   * @param {object} page Page attributes (snapping_increment).
-   * @returns {number} Cell size in pixels (70 when the page has no increment).
-   */
-  function cellPixels(page) {
-    const snap = toNumber(page?.snapping_increment);
-    return PIXELS_PER_UNIT * (snap && snap > 0 ? snap : 1);
-  }
-
-  /**
-   * Returns a page's size in pixels.
-   *
-   * @param {object} page Page attributes (width, height in page units).
-   * @returns {{width: number, height: number}} Size in pixels.
-   */
-  function pagePixels(page) {
-    return {
-      width: (toNumber(page?.width) ?? 0) * PIXELS_PER_UNIT,
-      height: (toNumber(page?.height) ?? 0) * PIXELS_PER_UNIT,
-    };
-  }
-
-  /**
-   * Page attributes after a zoom. The distance per cell (scale_number) is kept,
-   * so rulers, auras and lights still measure the same.
-   *
-   * @param {object} page Page attributes.
-   * @param {number} f Zoom factor.
-   * @returns {object} Changed attributes.
-   */
-  function zoomPage(page, f) {
-    const n = (v, fallback = 0) => toNumber(v) ?? fallback;
-    return {
-      width: roundCoord(n(page.width) * f),
-      height: roundCoord(n(page.height) * f),
-      snapping_increment: roundCoord(n(page.snapping_increment, 1) * f),
-      grid_offset_x: roundCoord(n(page.grid_offset_x) * f),
-      grid_offset_y: roundCoord(n(page.grid_offset_y) * f),
-    };
-  }
-
-  /**
-   * Graphic attributes after a zoom.
-   *
-   * @param {object} g Graphic attributes (left, top, width, height).
-   * @param {number} f Zoom factor.
-   * @param {boolean} [keepSize=false] Move only; keep the width and height.
-   * @returns {object} Changed attributes.
-   */
-  function zoomGraphic(g, f, keepSize = false) {
-    const out = {
-      left: roundCoord((toNumber(g.left) ?? 0) * f),
-      top: roundCoord((toNumber(g.top) ?? 0) * f),
-    };
-    if (!keepSize) {
-      out.width = roundCoord((toNumber(g.width) ?? 0) * f);
-      out.height = roundCoord((toNumber(g.height) ?? 0) * f);
-    }
-    return out;
-  }
-
-  /**
-   * Text attributes after a zoom. Jumpgate accepts any font size.
-   *
-   * @param {object} txt Text attributes.
-   * @param {number} f Zoom factor.
-   * @returns {object} Changed attributes.
-   */
-  function zoomText(txt, f) {
-    const out = {
-      left: roundCoord((toNumber(txt.left) ?? 0) * f),
-      top: roundCoord((toNumber(txt.top) ?? 0) * f),
-      font_size: roundCoord((toNumber(txt.font_size) ?? 16) * f),
-    };
-    for (const key of ['width', 'height']) {
-      const v = toNumber(txt[key]);
-      if (v) {
-        out[key] = roundCoord(v * f);
-      }
-    }
-    return out;
-  }
-
-  /**
-   * Parses a Jumpgate drawing's point list.
-   *
-   * @param {*} raw The points attribute (JSON text or an array).
-   * @returns {number[][]|null} Points, or null when unreadable.
-   */
-  function parsePoints(raw) {
-    let pts = raw;
-    if (typeof raw === 'string') {
-      try {
-        pts = JSON.parse(raw);
-      } catch {
-        return null;
-      }
-    }
-    if (!Array.isArray(pts)) {
-      return null;
-    }
-    return pts.every((p) => Array.isArray(p) && p.length >= 2 && p.every(Number.isFinite))
-      ? pts
-      : null;
-  }
-
-  /**
-   * Jumpgate drawing (pathv2) attributes after a zoom. x and y are the centre of
-   * the drawing's box and the points are in the drawing's own frame, so scaling
-   * all of them scales the drawing about the page corner.
-   *
-   * @param {object} p Drawing attributes (x, y, points, stroke_width).
-   * @param {number} f Zoom factor.
-   * @param {boolean} [scaleStroke=false] Scale the line width too.
-   * @returns {object|null} Changed attributes, or null when the points are unreadable.
-   */
-  function zoomPathV2(p, f, scaleStroke = false) {
-    const pts = parsePoints(p.points);
-    if (!pts) {
-      return null;
-    }
-    const out = {
-      x: roundCoord((toNumber(p.x) ?? 0) * f),
-      y: roundCoord((toNumber(p.y) ?? 0) * f),
-      points: JSON.stringify(pts.map((pt) => pt.map((v) => roundCoord(v * f)))),
-    };
-    if (scaleStroke) {
-      out.stroke_width = roundCoord((toNumber(p.stroke_width) ?? 0) * f);
-    }
-    return out;
-  }
-
-  /**
-   * Scales the numbers of a Legacy path (SVG-like commands such as ["M",x,y],
-   * ["L",x,y], ["Q",cx,cy,x,y], ["C",…]).
-   *
-   * @param {*} raw The _path attribute (JSON text or an array).
-   * @param {number} sx Horizontal factor.
-   * @param {number} sy Vertical factor.
-   * @returns {string|null} New path JSON, or null when unreadable.
-   */
-  function scaleLegacyPathData(raw, sx, sy) {
-    let cmds = raw;
-    if (typeof raw === 'string') {
-      try {
-        cmds = JSON.parse(raw);
-      } catch {
-        return null;
-      }
-    }
-    if (!Array.isArray(cmds)) {
-      return null;
-    }
-    const out = [];
-    for (const cmd of cmds) {
-      if (!Array.isArray(cmd) || typeof cmd[0] !== 'string') {
-        return null;
-      }
-      const [op, ...nums] = cmd;
-      if (!nums.every((v) => Number.isFinite(Number(v)))) {
-        return null;
-      }
-      // Numbers come in x, y pairs.
-      out.push([op, ...nums.map((v, i) => roundCoord(Number(v) * (i % 2 === 0 ? sx : sy)))]);
-    }
-    return JSON.stringify(out);
-  }
-
-  /**
-   * Properties for a Legacy path recreated at a new size. Jumpgate does not
-   * redraw a Legacy path whose position or scale an API changes, and resets its
-   * scale to 1 on the next load, so a zoomed Legacy path is drawn again with its
-   * old scale and the zoom baked into its points.
-   *
-   * @param {object} p Path attributes (_path, left, top, width, height, scaleX, scaleY).
-   * @param {number} f Zoom factor.
-   * @param {boolean} [scaleStroke=false] Scale the line width too.
-   * @returns {object|null} New attributes for createObj, or null when unreadable.
-   */
-  function zoomLegacyPath(p, f, scaleStroke = false) {
-    const sx = (toNumber(p.scaleX) ?? 1) * f;
-    const sy = (toNumber(p.scaleY) ?? 1) * f;
-    const data = scaleLegacyPathData(p._path ?? p.path, sx, sy);
-    if (data === null) {
-      return null;
-    }
-    const out = {
-      _path: data,
-      left: roundCoord((toNumber(p.left) ?? 0) * f),
-      top: roundCoord((toNumber(p.top) ?? 0) * f),
-      width: roundCoord((toNumber(p.width) ?? 0) * sx),
-      height: roundCoord((toNumber(p.height) ?? 0) * sy),
-      scaleX: 1,
-      scaleY: 1,
-    };
-    if (scaleStroke) {
-      out.stroke_width = roundCoord((toNumber(p.stroke_width) ?? 0) * f);
-    }
-    return out;
-  }
-
-  /**
-   * Door or window attributes after a zoom. Their y is measured upwards, which
-   * a scale about the corner leaves the right way round.
-   *
-   * @param {object} d Door or window attributes (x, y, path.handle0/handle1).
-   * @param {number} f Zoom factor.
-   * @returns {object} Changed attributes.
-   */
-  function zoomPortal(d, f) {
-    const handle = (h) => ({
-      x: roundCoord((toNumber(h?.x) ?? 0) * f),
-      y: roundCoord((toNumber(h?.y) ?? 0) * f),
-    });
-    const path = d.path && typeof d.path === 'object' ? d.path : {};
-    return {
-      x: roundCoord((toNumber(d.x) ?? 0) * f),
-      y: roundCoord((toNumber(d.y) ?? 0) * f),
-      path: { ...path, handle0: handle(path.handle0), handle1: handle(path.handle1) },
-    };
-  }
-
-  /**
-   * Size and place for a graphic fitted to the page, also when it is turned on
-   * its side.
-   *
-   * @param {object} g Graphic attributes (width, height, rotation).
-   * @param {object} page Page attributes.
-   * @param {boolean} keepRatio Keep the graphic's shape (fit inside, centred).
-   * @returns {object} New left, top, width, height.
-   */
-  function fitToPage(g, page, keepRatio) {
-    const { width: pw, height: ph } = pagePixels(page);
-    const w = toNumber(g.width) || 1;
-    const h = toNumber(g.height) || 1;
-    // Room for the graphic's own width and height: swapped when it is on its side.
-    const [roomW, roomH] = isOnItsSide(g) ? [ph, pw] : [pw, ph];
-    if (!keepRatio) {
-      return { left: pw / 2, top: ph / 2, width: roomW, height: roomH };
-    }
-    const k = Math.min(roomW / w, roomH / h);
-    return {
-      left: roundCoord(pw / 2),
-      top: roundCoord(ph / 2),
-      width: roundCoord(w * k),
-      height: roundCoord(h * k),
-    };
-  }
-
-  /**
-   * Position for a graphic centred on the page.
-   *
-   * @param {object} page Page attributes.
-   * @param {boolean} horizontal Centre across.
-   * @param {boolean} vertical Centre down.
-   * @returns {object} Changed attributes.
-   */
-  function centreOnPage(page, horizontal, vertical) {
-    const { width: pw, height: ph } = pagePixels(page);
-    const out = {};
-    if (horizontal) {
-      out.left = pw / 2;
-    }
-    if (vertical) {
-      out.top = ph / 2;
-    }
-    return out;
-  }
-
-  /**
-   * Bounding box of a drawing in page pixels.
-   *
-   * @param {string} type 'pathv2' or 'path'.
-   * @param {object} p Drawing attributes.
-   * @returns {{x0: number, y0: number, x1: number, y1: number}|null} Box, or null.
-   */
-  function drawingBox(type, p) {
-    if (type === 'pathv2') {
-      const pts = parsePoints(p.points);
-      if (!pts || pts.length === 0) {
-        return null;
-      }
-      const xs = pts.map((pt) => pt[0]);
-      const ys = pts.map((pt) => pt[1]);
-      const w = Math.max(...xs) - Math.min(...xs);
-      const h = Math.max(...ys) - Math.min(...ys);
-      const cx = toNumber(p.x) ?? 0;
-      const cy = toNumber(p.y) ?? 0;
-      return { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
-    }
-    const w = (toNumber(p.width) ?? 0) * (toNumber(p.scaleX) ?? 1);
-    const h = (toNumber(p.height) ?? 0) * (toNumber(p.scaleY) ?? 1);
-    const cx = toNumber(p.left) ?? 0;
-    const cy = toNumber(p.top) ?? 0;
-    return { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
-  }
-
-  /**
-   * Positions of the page's grid lines nearest to a point: lines sit at
-   * offset + k·cell across, and (cell·k − offset) down because Jumpgate
-   * measures the vertical offset upwards.
-   *
-   * @param {number} v Coordinate.
-   * @param {number} cell Cell size.
-   * @param {number} offset Grid offset along this axis, already signed for y-down.
-   * @returns {number} Nearest grid line.
-   */
-  function nearestLine(v, cell, offset) {
-    return Math.round((v - offset) / cell) * cell + offset;
-  }
-
-  /**
-   * Works out how to scale and move a map so the squares drawn on it match the
-   * page grid.
-   *
-   * @param {object} map Map graphic attributes (left, top, width, height, rotation).
-   * @param {{x0: number, y0: number, x1: number, y1: number}} box Box drawn over the map's squares.
-   * @param {number} across Squares across the box.
-   * @param {number} down Squares down the box.
-   * @param {object} page Page attributes.
-   * @param {object} [options] Options.
-   * @param {boolean} [options.fitPage=false] Move the map to the page corner and size the page to it.
-   * @returns {{ok: boolean, error?: string, map?: object, page?: object, squarePx?: number[], scale?: number[]}}
-   *   New map (and page) attributes, the map's square size before, and the scale used.
-   */
-  function calibrateFromBox(map, box, across, down, page, { fitPage = false } = {}) {
-    const bw = box.x1 - box.x0;
-    const bh = box.y1 - box.y0;
-    if (!isPositive(across) || !isPositive(down)) {
-      return { ok: false, error: 'errors.badCount' };
-    }
-    if (bw < 4 || bh < 4) {
-      return { ok: false, error: 'errors.boxTooSmall' };
-    }
-    const cell = cellPixels(page);
-    const sqx = bw / across;
-    const sqy = bh / down;
-    const kx = cell / sqx;
-    const ky = cell / sqy;
-    return placeScaledMap(
-      map,
-      page,
-      kx,
-      ky,
-      { x: box.x0, y: box.y0 },
-      { fitPage, squarePx: [sqx, sqy] }
-    );
-  }
-
-  /**
-   * Works out how to scale a map whose squares are a known number of pixels.
-   *
-   * @param {object} map Map graphic attributes.
-   * @param {number} squarePx Pixels per square in the map as it is drawn now.
-   * @param {object} page Page attributes.
-   * @param {object} [options] Options.
-   * @param {boolean} [options.fitPage=false] Move the map to the page corner and size the page to it.
-   * @returns {object} As calibrateFromBox.
-   */
-  function calibrateFromSquare(map, squarePx, page, { fitPage = false } = {}) {
-    if (!isAtLeast(squarePx, 2)) {
-      return { ok: false, error: 'errors.badSquarePx' };
-    }
-    const k = cellPixels(page) / squarePx;
-    return placeScaledMap(map, page, k, k, null, { fitPage, squarePx: [squarePx, squarePx] });
-  }
-
-  /**
-   * True when a graphic is turned on its side (90° or 270°). Roll20 keeps the
-   * width and height it had before it was turned, so its width then runs down
-   * the page.
-   *
-   * @param {object} g Graphic attributes (rotation).
-   * @returns {boolean} True when its width runs down the page.
-   */
-  function isOnItsSide(g) {
-    return Math.abs((toNumber(g.rotation) ?? 0) % 180) === 90;
-  }
-
-  /**
-   * Scales a map about its top-left corner on the page and, when an anchor is given, moves it
-   * so that anchor (a corner of a drawn square) lands on a grid line.
-   *
-   * @param {object} map Map attributes.
-   * @param {object} page Page attributes.
-   * @param {number} kx Horizontal scale.
-   * @param {number} ky Vertical scale.
-   * @param {{x: number, y: number}|null} anchor Point on the map that must sit on grid lines.
-   * @param {object} options Options.
-   * @returns {object} As calibrateFromBox.
-   */
-  function placeScaledMap(map, page, kx, ky, anchor, { fitPage, squarePx }) {
-    const onItsSide = isOnItsSide(map);
-    // Width across and height down the page, whichever way the map is turned.
-    const w = toNumber(onItsSide ? map.height : map.width) ?? 0;
-    const h = toNumber(onItsSide ? map.width : map.height) ?? 0;
-    const left0 = (toNumber(map.left) ?? 0) - w / 2;
-    const top0 = (toNumber(map.top) ?? 0) - h / 2;
-    const nw = w * kx;
-    const nh = h * ky;
-    const cell = cellPixels(page);
-    const offX = toNumber(page.grid_offset_x) ?? 0;
-    const offY = -(toNumber(page.grid_offset_y) ?? 0);
-    let nl = left0;
-    let nt = top0;
-    if (anchor) {
-      const ax = left0 + (anchor.x - left0) * kx;
-      const ay = top0 + (anchor.y - top0) * ky;
-      nl += nearestLine(ax, cell, offX) - ax;
-      nt += nearestLine(ay, cell, offY) - ay;
-    }
-    const out = { ok: true, squarePx, scale: [kx, ky] };
-    let pageOut = null;
-    if (fitPage) {
-      // Slide the map by whole cells (which keeps it on the grid) so its corner
-      // is within half a cell of the page corner, then make the page a whole
-      // number of cells just big enough for it.
-      nl -= Math.round(nl / cell) * cell;
-      nt -= Math.round(nt / cell) * cell;
-      const snap = cell / PIXELS_PER_UNIT;
-      pageOut = {
-        width: roundCoord(Math.max(1, Math.ceil((nl + nw) / cell - 1e-6)) * snap),
-        height: roundCoord(Math.max(1, Math.ceil((nt + nh) / cell - 1e-6)) * snap),
-      };
-    }
-    out.map = {
-      left: roundCoord(nl + nw / 2),
-      top: roundCoord(nt + nh / 2),
-      width: roundCoord(onItsSide ? nh : nw),
-      height: roundCoord(onItsSide ? nw : nh),
-    };
-    if (pageOut) {
-      out.page = pageOut;
-    }
-    return out;
-  }
-
-  /**
-   * Reads a zoom factor: 2, x2, ×2, 0.5, 50%, 1/2, or "to <px>" for a target
-   * cell size.
-   *
-   * @param {string[]} words Words after "zoom".
-   * @param {object} page Page attributes, for "to <px>".
-   * @returns {number|null} Factor, or null when unreadable.
-   */
-  function parseFactor(words, page) {
-    const text = words.join(' ').trim().toLowerCase();
-    const to = /^to\s+([\d.]+)\s*(px)?$/.exec(text);
-    if (to) {
-      const px = Number(to[1]);
-      return px > 0 ? px / cellPixels(page) : null;
-    }
-    const m = /^[x×*]?\s*([\d.]+)\s*(%)?$/.exec(text);
-    if (m) {
-      const n = Number(m[1]);
-      if (!Number.isFinite(n) || n <= 0) {
-        return null;
-      }
-      return m[2] ? n / 100 : n;
-    }
-    const frac = /^([\d.]+)\s*\/\s*([\d.]+)$/.exec(text);
-    if (frac) {
-      const a = Number(frac[1]);
-      const b = Number(frac[2]);
-      return a > 0 && b > 0 ? a / b : null;
-    }
-    return null;
-  }
-
   var localeAf = {
     titles: {
       history: 'Resizer-geskiedenis',
@@ -1454,6 +661,7 @@ const ResizerMod = (() => {
       no: 'Nee - rek tot die bladsy',
       centre: 'Sentreer',
       both: 'Albei rigtings',
+      acrossOnly: 'Net dwars',
       across: 'Blokke oor die breedte van die raam',
       down: 'Net op en af',
       downCount: 'Blokke oor die hoogte van die raam',
@@ -1821,6 +1029,7 @@ const ResizerMod = (() => {
       no: 'No - estira-ho fins a la pàgina',
       centre: 'Centra',
       both: 'En els dos sentits',
+      acrossOnly: 'Només en horitzontal',
       across: 'Quadrats d’amplada de la caixa',
       down: 'Només en vertical',
       downCount: 'Quadrats d’alçada de la caixa',
@@ -2191,6 +1400,7 @@ const ResizerMod = (() => {
       no: '否 - 拉伸至頁面大小',
       centre: '置中',
       both: '兩個方向',
+      acrossOnly: '僅橫向',
       across: '方框橫向的方格數',
       down: '僅縱向',
       downCount: '方框縱向的方格數',
@@ -2547,6 +1757,7 @@ const ResizerMod = (() => {
       no: 'Ne - roztáhnout na stránku',
       centre: 'Vycentrovat',
       both: 'Oběma směry',
+      acrossOnly: 'Jen vodorovně',
       across: 'Políček rámečku vodorovně',
       down: 'Jen svisle',
       downCount: 'Políček rámečku svisle',
@@ -2911,6 +2122,7 @@ const ResizerMod = (() => {
       no: 'Nej - stræk til siden',
       centre: 'Centrér',
       both: 'Begge veje',
+      acrossOnly: 'Kun vandret',
       across: 'Felter i rektanglets bredde',
       down: 'Kun lodret',
       downCount: 'Felter i rektanglets højde',
@@ -3276,6 +2488,7 @@ const ResizerMod = (() => {
       no: 'Nee - uitrekken tot de pagina',
       centre: 'Centreren',
       both: 'Beide richtingen',
+      acrossOnly: 'Alleen horizontaal',
       across: 'Vakjes in de breedte van het kader',
       down: 'Alleen verticaal',
       downCount: 'Vakjes in de hoogte van het kader',
@@ -3644,6 +2857,7 @@ const ResizerMod = (() => {
       no: 'No - stretch to the page',
       centre: 'Centre',
       both: 'Both ways',
+      acrossOnly: 'Across only',
       across: 'Squares across the box',
       down: 'Down only',
       downCount: 'Squares down the box',
@@ -4005,6 +3219,7 @@ const ResizerMod = (() => {
       no: 'Ei - venytä sivun kokoiseksi',
       centre: 'Keskitä',
       both: 'Molempiin suuntiin',
+      acrossOnly: 'Vain vaakasuunnassa',
       across: 'Ruutuja laatikon leveydellä',
       down: 'Vain pystysuunnassa',
       downCount: 'Ruutuja laatikon korkeudella',
@@ -4371,6 +3586,7 @@ const ResizerMod = (() => {
       no: 'Non - étirer à la page',
       centre: 'Centrer',
       both: 'Dans les deux sens',
+      acrossOnly: 'Horizontalement seulement',
       across: 'Cases en largeur dans le cadre',
       down: 'Verticalement seulement',
       downCount: 'Cases en hauteur dans le cadre',
@@ -4743,6 +3959,7 @@ const ResizerMod = (() => {
       no: 'Nein - auf die Seite strecken',
       centre: 'Zentrieren',
       both: 'In beide Richtungen',
+      acrossOnly: 'Nur waagerecht',
       across: 'Felder quer im Rahmen',
       down: 'Nur senkrecht',
       downCount: 'Felder senkrecht im Rahmen',
@@ -5116,6 +4333,7 @@ const ResizerMod = (() => {
       no: 'Όχι - τέντωμα στη σελίδα',
       centre: 'Κεντράρισμα',
       both: 'Και προς τις δύο κατευθύνσεις',
+      acrossOnly: 'Μόνο οριζόντια',
       across: 'Τετράγωνα κατά πλάτος του πλαισίου',
       down: 'Μόνο κατακόρυφα',
       downCount: 'Τετράγωνα καθ’ ύψος του πλαισίου',
@@ -5490,6 +4708,7 @@ const ResizerMod = (() => {
       no: 'לא - למתוח לגודל העמוד',
       centre: 'מרכוז',
       both: 'בשני הכיוונים',
+      acrossOnly: 'לרוחב בלבד',
       across: 'משבצות לרוחב המלבן',
       down: 'לגובה בלבד',
       downCount: 'משבצות לגובה המלבן',
@@ -5849,6 +5068,7 @@ const ResizerMod = (() => {
       no: 'Nem - nyújtás az oldalra',
       centre: 'Középre',
       both: 'Mindkét irányban',
+      acrossOnly: 'Csak vízszintesen',
       across: 'Négyzetek a keret szélességében',
       down: 'Csak függőlegesen',
       downCount: 'Négyzetek a keret magasságában',
@@ -6220,6 +5440,7 @@ const ResizerMod = (() => {
       no: 'No - stira sulla pagina',
       centre: 'Centra',
       both: 'In entrambe le direzioni',
+      acrossOnly: 'Solo in orizzontale',
       across: 'Caselle in larghezza nel riquadro',
       down: 'Solo in verticale',
       downCount: 'Caselle in altezza nel riquadro',
@@ -6594,6 +5815,7 @@ const ResizerMod = (() => {
       no: 'いいえ - ページに合わせて引き伸ばす',
       centre: '中央に配置',
       both: '両方向',
+      acrossOnly: '横のみ',
       across: 'ボックスの横のマス数',
       down: '縦のみ',
       downCount: 'ボックスの縦のマス数',
@@ -6964,6 +6186,7 @@ const ResizerMod = (() => {
       no: '아니요 - 페이지에 맞게 늘리기',
       centre: '가운데로',
       both: '양방향',
+      acrossOnly: '가로만',
       across: '상자의 가로 칸 수',
       down: '세로만',
       downCount: '상자의 세로 칸 수',
@@ -7328,6 +6551,7 @@ const ResizerMod = (() => {
       no: 'Nie - rozciągnij do strony',
       centre: 'Wyśrodkuj',
       both: 'W obu kierunkach',
+      acrossOnly: 'Tylko w poziomie',
       across: 'Pola w poziomie ramki',
       down: 'Tylko w pionie',
       downCount: 'Pola w pionie ramki',
@@ -7693,6 +6917,7 @@ const ResizerMod = (() => {
       no: 'Não - esticar até à página',
       centre: 'Centrar',
       both: 'Nos dois sentidos',
+      acrossOnly: 'Só na horizontal',
       across: 'Quadrados na largura da caixa',
       down: 'Só na vertical',
       downCount: 'Quadrados na altura da caixa',
@@ -8064,6 +7289,7 @@ const ResizerMod = (() => {
       no: 'Não - esticar até a página',
       centre: 'Centralizar',
       both: 'Nos dois sentidos',
+      acrossOnly: 'Só na horizontal',
       across: 'Quadrados na largura da caixa',
       down: 'Só na vertical',
       downCount: 'Quadrados na altura da caixa',
@@ -8434,6 +7660,7 @@ const ResizerMod = (() => {
       no: 'Нет - растянуть по странице',
       centre: 'Центрировать',
       both: 'По обеим осям',
+      acrossOnly: 'Только по горизонтали',
       across: 'Клеток по ширине рамки',
       down: 'Только по вертикали',
       downCount: 'Клеток по высоте рамки',
@@ -8802,6 +8029,7 @@ const ResizerMod = (() => {
       no: 'No - estirar a la página',
       centre: 'Centrar',
       both: 'En ambos sentidos',
+      acrossOnly: 'Solo en horizontal',
       across: 'Casillas a lo ancho del recuadro',
       down: 'Solo en vertical',
       downCount: 'Casillas a lo alto del recuadro',
@@ -9171,6 +8399,7 @@ const ResizerMod = (() => {
       no: 'Nej - sträck ut till sidan',
       centre: 'Centrera',
       both: 'Åt båda hållen',
+      acrossOnly: 'Bara på bredden',
       across: 'Rutor på bredden i rektangeln',
       down: 'Bara på höjden',
       downCount: 'Rutor på höjden i rektangeln',
@@ -9535,6 +8764,7 @@ const ResizerMod = (() => {
       no: 'Hayır - sayfaya göre uzat',
       centre: 'Ortala',
       both: 'İki yönde de',
+      acrossOnly: 'Yalnızca yatay',
       across: 'Kutunun genişliğindeki kareler',
       down: 'Yalnızca dikey',
       downCount: 'Kutunun yüksekliğindeki kareler',
@@ -9908,6 +9138,7 @@ const ResizerMod = (() => {
       no: 'Ні - розтягнути по сторінці',
       centre: 'Центрувати',
       both: 'За обома осями',
+      acrossOnly: 'Лише по горизонталі',
       across: 'Клітинок по ширині рамки',
       down: 'Лише по вертикалі',
       downCount: 'Клітинок по висоті рамки',
@@ -10523,15 +9754,172 @@ const ResizerMod = (() => {
   }
 
   /**
+   * Says whether a locale is written from right to left.
+   *
+   * @param {string} locale Locale code.
+   * @returns {boolean} True for a right-to-left locale.
+   */
+  function isRtl(locale) {
+    const lang = getLocale(locale);
+    return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+  }
+
+  /**
    * Returns the text direction CSS for a locale.
    *
    * @param {string} locale Locale code.
    * @returns {string} CSS declarations, empty for left-to-right locales.
    */
   function getDirectionStyle(locale) {
-    const lang = getLocale(locale);
-    const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-    return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+    return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+  }
+
+  // Keeps code left to right inside right-to-left text.
+  const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+  /**
+   * Returns the CSS that keeps code left to right in a right-to-left locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getCodeDirectionStyle(locale) {
+    return isRtl(locale) ? LTR_CODE_STYLE : '';
+  }
+
+  // What can come before a word and follows the sentence, not the code: an
+  // opening bracket or quote, or a Hebrew prefix and its hyphen.
+  const WORD_START = /^(?:&quot;|\(|\p{Script=Hebrew}+-)*/u;
+  // A bracketed word and the punctuation after it, as in "Hex (V):".
+  const BRACKETED = /^(\([\w-]+\))([.,:;]*)$/;
+
+  // What comes out in the wrong order in right-to-left text.
+  const NEEDS_LTR = [
+    /![a-z]/i, // a chat command
+    /(?:^| )[+-]{1,2}[a-z]/i, // an option
+    /&lt;|\[|\(/, // a placeholder or a name with brackets
+    /×/, // a size or a zoom factor
+    /\d [a-z\d]|\d\/[a-z]/i, // a number and its unit, or two numbers
+  ];
+
+  /**
+   * Returns the length of the punctuation mark that ends a word, if one does.
+   *
+   * @param {string} word Word (escaped HTML text).
+   * @returns {number} Characters, 0 when it ends in something else.
+   */
+  function endMark(word) {
+    if (word.endsWith('&quot;')) {
+      return '&quot;'.length;
+    }
+    const isEntity = /&#?\w{1,9};$/.test(word);
+    return !isEntity && /[).,:;]$/.test(word) ? 1 : 0;
+  }
+
+  /**
+   * Splits a word into its opening punctuation, its core and its closing
+   * punctuation. A bracketed word after another, as in "Hex (V)", stays whole.
+   *
+   * @param {string} word Word (escaped HTML text).
+   * @param {boolean} follows True when it comes straight after a left-to-right word.
+   * @returns {string[]} Start, core and end.
+   */
+  function wordParts(word, follows) {
+    const bracketed = follows && BRACKETED.exec(word);
+    if (bracketed) {
+      return ['', bracketed[1], bracketed[2]];
+    }
+    const start = WORD_START.exec(word)[0];
+    const rest = word.slice(start.length);
+    let length = rest.length;
+    let mark = endMark(rest);
+    while (mark > 0) {
+      length -= mark;
+      mark = endMark(rest.slice(0, length));
+    }
+    return [start, rest.slice(0, length), rest.slice(length)];
+  }
+
+  /**
+   * Wraps the commands, options, placeholders and sizes in a piece of text, each
+   * with the plain words next to it, so a command and its options stay together.
+   *
+   * @param {string} text Text between two tags (escaped HTML).
+   * @returns {string} HTML.
+   */
+  function wrapLtr(text) {
+    let out = '';
+    // Left-to-right words not written out yet, and the space after them
+    let run = '';
+    let space = '';
+    const flush = () => {
+      const wrap = NEEDS_LTR.some((pattern) => pattern.test(run));
+      out += (wrap ? `<span style="${LTR_CODE_STYLE}">${run}</span>` : run) + space;
+      run = '';
+      space = '';
+    };
+    const pieces = text.split(/(\s+)/);
+    for (const [i, piece] of pieces.entries()) {
+      if (piece.trim() === '') {
+        space += piece;
+        continue;
+      }
+      const [start, core, end] = wordParts(piece, run !== '');
+      if (/\p{Script=Hebrew}/u.test(core) || !/[\p{L}\p{N}×]/u.test(core)) {
+        flush();
+        out += piece;
+        continue;
+      }
+      if (start !== '') {
+        flush();
+        out += start;
+      }
+      if (run === '') {
+        out += space;
+        space = '';
+      }
+      run += space + core;
+      space = '';
+      // A list of names after an option, as in "--pages Town, Docks", stays whole
+      if (end === ',' && run.includes('--') && /^[a-z]/i.test(pieces[i + 2] ?? '')) {
+        run += end;
+      } else if (end !== '') {
+        flush();
+        out += end;
+      }
+    }
+    flush();
+    return out;
+  }
+
+  /**
+   * Keeps the commands and sizes shown in a message or handout left to right, so
+   * a right-to-left language does not turn them round. Other languages get the
+   * HTML back unchanged.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML.
+   */
+  function keepCodeLtr(html, locale) {
+    if (!isRtl(locale)) {
+      return html;
+    }
+    // Only text is searched: a tag holds the commands of links
+    const [first, ...rest] = html.split('<');
+    let inCode = false;
+    const parts = rest.map((part) => {
+      const end = part.indexOf('>');
+      const tag = part.slice(0, end);
+      const text = part.slice(end + 1);
+      if (tag === 'code' || tag === '/code') {
+        inCode = tag === 'code';
+      }
+      const opened = inCode && tag === 'code' ? `code style="${LTR_CODE_STYLE}"` : tag;
+      const isLtr = inCode || tag.includes(LTR_CODE_STYLE);
+      return `<${opened}>${isLtr ? text : wrapLtr(text)}`;
+    });
+    return wrapLtr(first) + parts.join('');
   }
 
   /**
@@ -10791,6 +10179,822 @@ const ResizerMod = (() => {
     s.notices.useroptions = applied;
   }
 
+  const CHAT_CARD_STYLE = [
+    'width:100%',
+    'border-radius:4px',
+    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
+    'text-align:left',
+    'margin:2px auto',
+    `border:1px solid ${COLOR_BORDER}`,
+    `color:${COLOR_TEXT}`,
+    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
+    `background-color:${COLOR_CARD_BG_BOTTOM}`,
+    'overflow:hidden',
+  ].join(';');
+
+  const CHAT_HEADER_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_HEADER_TEXT}`,
+    'padding:4px 8px',
+    `border-bottom:2px solid ${COLOR_ACCENT}`,
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'font-size:1.05em',
+    'text-align:center',
+    'letter-spacing:0.05em',
+  ].join(';');
+
+  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
+
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message (a confirmation after a change): a small box with its
+  // own background and text colour, so it reads the same in Roll20's light and
+  // dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
+  // How a button sits in a line of text (grids and rows re-lay it out; see buttons.js).
+  const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
+
+  const BUTTON_STYLE = [
+    `background:${COLOR_BUTTON_BG}`,
+    `color:${COLOR_BUTTON_TEXT}`,
+    // Same width of border as the secondary button, so both are the same height.
+    `border:1px solid ${COLOR_BUTTON_BG}`,
+    'padding:2px 7px',
+    'border-radius:3px',
+    'text-decoration:none',
+    'font-size:0.9em',
+    BUTTON_INLINE_LAYOUT,
+  ].join(';');
+
+  const BUTTON_SECONDARY_STYLE = [
+    `background:${COLOR_BUTTON_ALT_BG}`,
+    `color:${COLOR_TEXT}`,
+    `border:1px solid ${COLOR_BUTTON_ALT_BORDER}`,
+    'padding:2px 7px',
+    'border-radius:3px',
+    'text-decoration:none',
+    'font-size:0.9em',
+    BUTTON_INLINE_LAYOUT,
+  ].join(';');
+
+  // Matches the section headings of the Help and Command Deck handouts.
+  const SECTION_LABEL_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_ACCENT}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'padding:2px 8px',
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'letter-spacing:0.05em',
+    'margin:8px 0 3px 0',
+  ].join(';');
+
+  // Small print under an item or at the foot of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
+
+  /**
+   * Adds the text direction of the language in use to a box's style. It goes
+   * last, because it has to win over a card's own text-align.
+   *
+   * @param {string} style CSS declarations.
+   * @returns {string} The same CSS, with the direction for a right-to-left language.
+   */
+  function directed(style) {
+    const direction = getDirectionStyle(getLang());
+    return direction ? `${style};${direction}` : style;
+  }
+
+  /**
+   * Returns the whisper target for a player, falling back to all GMs.
+   *
+   * Double quotes are stripped so the name is safe inside /w "name".
+   *
+   * @param {string} [playerId] Roll20 player ID.
+   * @returns {string} Whisper target text.
+   */
+  function whisperTarget(playerId) {
+    const player = playerId ? getObj('player', playerId) : null;
+    if (!player) {
+      return 'gm';
+    }
+    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
+  }
+
+  /**
+   * Sends a styled card whispered to a player, or to every GM when no player is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} title Card header text.
+   * @param {string|string[]} content HTML body content.
+   * @returns {void}
+   */
+  function whisper(playerId, title, content) {
+    const body = Array.isArray(content) ? content.join('') : content;
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Whispers a one-line message (see buildLine) to a player, or to every GM.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} html Trusted HTML.
+   * @returns {void}
+   */
+  function whisperLine(playerId, html) {
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildLine(html)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends a warning whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message Warning text.
+   * @returns {void}
+   */
+  function whisperWarning(playerId, message) {
+    const style = [
+      `background:${COLOR_WARNING_BG}`,
+      `color:${COLOR_WARNING_TEXT}`,
+      `border:1px solid ${COLOR_WARNING_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const html = keepCodeLtr(
+      `<div style="${directed(style)}">${escapeHtml(message)}</div>`,
+      getLang()
+    );
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  }
+
+  /**
+   * Sends an error whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message What went wrong.
+   * @param {string} [hint] How to fix it.
+   * @returns {void}
+   */
+  function whisperError(playerId, message, hint) {
+    const style = [
+      `background:${COLOR_ERROR_BG}`,
+      `color:${COLOR_ERROR_TEXT}`,
+      `border:1px solid ${COLOR_ERROR_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const hintHtml = '';
+    const html = keepCodeLtr(
+      `<div style="${directed(style)}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`,
+      getLang()
+    );
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  }
+
+  /**
+   * Builds a styled chat card.
+   *
+   * @param {string} title Header text (escaped).
+   * @param {string} body Body HTML (trusted).
+   * @returns {string} HTML string.
+   */
+  function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
+    const html = [
+      `<div style="${directed(CHAT_CARD_STYLE)}">`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_CONTENT_STYLE}">${unifyButtonHeights(body)}</div>`,
+      '</div>',
+    ].join('');
+    return keepCodeLtr(html, getLang());
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours, for a line
+   * that does not need a whole card.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html, extraStyle = '') {
+    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+    return keepCodeLtr(`<div style="${directed(style)}">${html}</div>`, getLang());
+  }
+
+  /**
+   * Builds a primary action button.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @returns {string} HTML anchor.
+   */
+  function buildButton(label, command) {
+    return `<a href="${escapeHtml(command)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a>`;
+  }
+
+  /**
+   * Builds a secondary action button.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @param {string} [prefixHtml=''] Trusted HTML shown before the label, such as a flag.
+   * @returns {string} HTML anchor.
+   */
+  function buildSecondaryButton(label, command, prefixHtml = '') {
+    return `<a href="${escapeHtml(command)}" style="${BUTTON_SECONDARY_STYLE}">${prefixHtml}${escapeHtml(label)}</a>`;
+  }
+
+  /**
+   * Lays buttons out in equal columns, all the same width and height; a button
+   * left over on the last row takes the whole row.
+   *
+   * @param {string[]} buttons Button HTML from buildButton or buildSecondaryButton; empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2) {
+    return alignedGrid(buttons, { columns });
+  }
+
+  /**
+   * Builds label/button rows (settings, page picker): every button has one
+   * width, one right edge and one height; long values wrap inside the button.
+   *
+   * @param {Array<[string, string]>} rows Label text (escaped here) and button HTML.
+   * @returns {string} HTML table.
+   */
+  function buildButtonRows(rows) {
+    // The label's gap goes between it and the button
+    const gap = isRtl(getLang()) ? ';padding:0 0 0 6px' : '';
+    return alignedRows(rows, {
+      buttonPx: 110,
+      labelStyle: `color:${COLOR_MUTED};font-size:0.9em${gap}`,
+    });
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a section label.
+   *
+   * @param {string} text Label text.
+   * @returns {string} HTML string.
+   */
+  function buildSectionLabel(text) {
+    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a horizontal divider.
+   *
+   * @returns {string} HTML string.
+   */
+  function buildDivider() {
+    return `<hr style="${DIVIDER_STYLE}">`;
+  }
+
+  /**
+   * Builds a Twemoji asset URL for a locale flag.
+   *
+   * @param {string} flag Unicode regional-indicator flag.
+   * @returns {string} SVG asset URL or an empty string.
+   */
+  function flagAssetUrl(flag) {
+    const codepoints = Array.from(String(flag || '').trim())
+      .map((character) => character.codePointAt(0).toString(16))
+      .join('-');
+    return codepoints
+      ? `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codepoints}.svg`
+      : '';
+  }
+
+  /**
+   * Builds a locale's flag as a Twemoji image. Roll20 on Windows shows emoji
+   * flags as letter pairs, so the flag is drawn from an SVG instead.
+   *
+   * @param {object} locale Locale metadata.
+   * @returns {string} Trusted flag HTML, or an empty string when there is no flag.
+   */
+  function buildLocaleFlag(locale) {
+    const label = escapeHtml(locale?.flagLabel || locale?.name || '');
+    const url = flagAssetUrl(locale?.flag);
+    if (!url) {
+      return '';
+    }
+    // The gap goes between the flag and the words after it
+    const gap = isRtl(getLang()) ? 'margin-left' : 'margin-right';
+    return `<img src="${escapeHtml(url)}" alt="${label}" title="${label}" style="width:1.1em;height:1.1em;vertical-align:-0.15em;${gap}:4px;" />`;
+  }
+
+  // Pure geometry: no Roll20 calls, so every rule here is unit-tested.
+  //
+  // Page coordinates are pixels from the page's top-left corner, y downwards,
+  // except Jumpgate doors and windows, whose y is measured upwards (negative on
+  // the page). Zooms scale about the page's top-left corner, so a point (x, y)
+  // moves to (x·f, y·f) whatever its kind.
+
+  /**
+   * Returns a page's grid cell size in pixels.
+   *
+   * @param {object} page Page attributes (snapping_increment).
+   * @returns {number} Cell size in pixels (70 when the page has no increment).
+   */
+  function cellPixels(page) {
+    const snap = toNumber(page?.snapping_increment);
+    return PIXELS_PER_UNIT * (snap && snap > 0 ? snap : 1);
+  }
+
+  /**
+   * Returns a page's size in pixels.
+   *
+   * @param {object} page Page attributes (width, height in page units).
+   * @returns {{width: number, height: number}} Size in pixels.
+   */
+  function pagePixels(page) {
+    return {
+      width: (toNumber(page?.width) ?? 0) * PIXELS_PER_UNIT,
+      height: (toNumber(page?.height) ?? 0) * PIXELS_PER_UNIT,
+    };
+  }
+
+  /**
+   * Page attributes after a zoom. The distance per cell (scale_number) is kept,
+   * so rulers, auras and lights still measure the same.
+   *
+   * @param {object} page Page attributes.
+   * @param {number} f Zoom factor.
+   * @returns {object} Changed attributes.
+   */
+  function zoomPage(page, f) {
+    const n = (v, fallback = 0) => toNumber(v) ?? fallback;
+    return {
+      width: roundCoord(n(page.width) * f),
+      height: roundCoord(n(page.height) * f),
+      snapping_increment: roundCoord(n(page.snapping_increment, 1) * f),
+      grid_offset_x: roundCoord(n(page.grid_offset_x) * f),
+      grid_offset_y: roundCoord(n(page.grid_offset_y) * f),
+    };
+  }
+
+  /**
+   * Graphic attributes after a zoom.
+   *
+   * @param {object} g Graphic attributes (left, top, width, height).
+   * @param {number} f Zoom factor.
+   * @param {boolean} [keepSize=false] Move only; keep the width and height.
+   * @returns {object} Changed attributes.
+   */
+  function zoomGraphic(g, f, keepSize = false) {
+    const out = {
+      left: roundCoord((toNumber(g.left) ?? 0) * f),
+      top: roundCoord((toNumber(g.top) ?? 0) * f),
+    };
+    if (!keepSize) {
+      out.width = roundCoord((toNumber(g.width) ?? 0) * f);
+      out.height = roundCoord((toNumber(g.height) ?? 0) * f);
+    }
+    return out;
+  }
+
+  /**
+   * Text attributes after a zoom. Jumpgate accepts any font size.
+   *
+   * @param {object} txt Text attributes.
+   * @param {number} f Zoom factor.
+   * @returns {object} Changed attributes.
+   */
+  function zoomText(txt, f) {
+    const out = {
+      left: roundCoord((toNumber(txt.left) ?? 0) * f),
+      top: roundCoord((toNumber(txt.top) ?? 0) * f),
+      font_size: roundCoord((toNumber(txt.font_size) ?? 16) * f),
+    };
+    for (const key of ['width', 'height']) {
+      const v = toNumber(txt[key]);
+      if (v) {
+        out[key] = roundCoord(v * f);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Parses a Jumpgate drawing's point list.
+   *
+   * @param {*} raw The points attribute (JSON text or an array).
+   * @returns {number[][]|null} Points, or null when unreadable.
+   */
+  function parsePoints(raw) {
+    let pts = raw;
+    if (typeof raw === 'string') {
+      try {
+        pts = JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+    if (!Array.isArray(pts)) {
+      return null;
+    }
+    return pts.every((p) => Array.isArray(p) && p.length >= 2 && p.every(Number.isFinite))
+      ? pts
+      : null;
+  }
+
+  /**
+   * Jumpgate drawing (pathv2) attributes after a zoom. x and y are the centre of
+   * the drawing's box and the points are in the drawing's own frame, so scaling
+   * all of them scales the drawing about the page corner.
+   *
+   * @param {object} p Drawing attributes (x, y, points, stroke_width).
+   * @param {number} f Zoom factor.
+   * @param {boolean} [scaleStroke=false] Scale the line width too.
+   * @returns {object|null} Changed attributes, or null when the points are unreadable.
+   */
+  function zoomPathV2(p, f, scaleStroke = false) {
+    const pts = parsePoints(p.points);
+    if (!pts) {
+      return null;
+    }
+    const out = {
+      x: roundCoord((toNumber(p.x) ?? 0) * f),
+      y: roundCoord((toNumber(p.y) ?? 0) * f),
+      points: JSON.stringify(pts.map((pt) => pt.map((v) => roundCoord(v * f)))),
+    };
+    if (scaleStroke) {
+      out.stroke_width = roundCoord((toNumber(p.stroke_width) ?? 0) * f);
+    }
+    return out;
+  }
+
+  /**
+   * Scales the numbers of a Legacy path (SVG-like commands such as ["M",x,y],
+   * ["L",x,y], ["Q",cx,cy,x,y], ["C",…]).
+   *
+   * @param {*} raw The _path attribute (JSON text or an array).
+   * @param {number} sx Horizontal factor.
+   * @param {number} sy Vertical factor.
+   * @returns {string|null} New path JSON, or null when unreadable.
+   */
+  function scaleLegacyPathData(raw, sx, sy) {
+    let cmds = raw;
+    if (typeof raw === 'string') {
+      try {
+        cmds = JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+    if (!Array.isArray(cmds)) {
+      return null;
+    }
+    const out = [];
+    for (const cmd of cmds) {
+      if (!Array.isArray(cmd) || typeof cmd[0] !== 'string') {
+        return null;
+      }
+      const [op, ...nums] = cmd;
+      if (!nums.every((v) => Number.isFinite(Number(v)))) {
+        return null;
+      }
+      // Numbers come in x, y pairs.
+      out.push([op, ...nums.map((v, i) => roundCoord(Number(v) * (i % 2 === 0 ? sx : sy)))]);
+    }
+    return JSON.stringify(out);
+  }
+
+  /**
+   * Properties for a Legacy path recreated at a new size. Jumpgate does not
+   * redraw a Legacy path whose position or scale an API changes, and resets its
+   * scale to 1 on the next load, so a zoomed Legacy path is drawn again with its
+   * old scale and the zoom baked into its points.
+   *
+   * @param {object} p Path attributes (_path, left, top, width, height, scaleX, scaleY).
+   * @param {number} f Zoom factor.
+   * @param {boolean} [scaleStroke=false] Scale the line width too.
+   * @returns {object|null} New attributes for createObj, or null when unreadable.
+   */
+  function zoomLegacyPath(p, f, scaleStroke = false) {
+    const sx = (toNumber(p.scaleX) ?? 1) * f;
+    const sy = (toNumber(p.scaleY) ?? 1) * f;
+    const data = scaleLegacyPathData(p._path ?? p.path, sx, sy);
+    if (data === null) {
+      return null;
+    }
+    const out = {
+      _path: data,
+      left: roundCoord((toNumber(p.left) ?? 0) * f),
+      top: roundCoord((toNumber(p.top) ?? 0) * f),
+      width: roundCoord((toNumber(p.width) ?? 0) * sx),
+      height: roundCoord((toNumber(p.height) ?? 0) * sy),
+      scaleX: 1,
+      scaleY: 1,
+    };
+    if (scaleStroke) {
+      out.stroke_width = roundCoord((toNumber(p.stroke_width) ?? 0) * f);
+    }
+    return out;
+  }
+
+  /**
+   * Door or window attributes after a zoom. Their y is measured upwards, which
+   * a scale about the corner leaves the right way round.
+   *
+   * @param {object} d Door or window attributes (x, y, path.handle0/handle1).
+   * @param {number} f Zoom factor.
+   * @returns {object} Changed attributes.
+   */
+  function zoomPortal(d, f) {
+    const handle = (h) => ({
+      x: roundCoord((toNumber(h?.x) ?? 0) * f),
+      y: roundCoord((toNumber(h?.y) ?? 0) * f),
+    });
+    const path = d.path && typeof d.path === 'object' ? d.path : {};
+    return {
+      x: roundCoord((toNumber(d.x) ?? 0) * f),
+      y: roundCoord((toNumber(d.y) ?? 0) * f),
+      path: { ...path, handle0: handle(path.handle0), handle1: handle(path.handle1) },
+    };
+  }
+
+  /**
+   * Size and place for a graphic fitted to the page, also when it is turned on
+   * its side.
+   *
+   * @param {object} g Graphic attributes (width, height, rotation).
+   * @param {object} page Page attributes.
+   * @param {boolean} keepRatio Keep the graphic's shape (fit inside, centred).
+   * @returns {object} New left, top, width, height.
+   */
+  function fitToPage(g, page, keepRatio) {
+    const { width: pw, height: ph } = pagePixels(page);
+    const w = toNumber(g.width) || 1;
+    const h = toNumber(g.height) || 1;
+    // Room for the graphic's own width and height: swapped when it is on its side.
+    const [roomW, roomH] = isOnItsSide(g) ? [ph, pw] : [pw, ph];
+    if (!keepRatio) {
+      return { left: pw / 2, top: ph / 2, width: roomW, height: roomH };
+    }
+    const k = Math.min(roomW / w, roomH / h);
+    return {
+      left: roundCoord(pw / 2),
+      top: roundCoord(ph / 2),
+      width: roundCoord(w * k),
+      height: roundCoord(h * k),
+    };
+  }
+
+  /**
+   * Position for a graphic centred on the page.
+   *
+   * @param {object} page Page attributes.
+   * @param {boolean} horizontal Centre across.
+   * @param {boolean} vertical Centre down.
+   * @returns {object} Changed attributes.
+   */
+  function centreOnPage(page, horizontal, vertical) {
+    const { width: pw, height: ph } = pagePixels(page);
+    const out = {};
+    if (horizontal) {
+      out.left = pw / 2;
+    }
+    if (vertical) {
+      out.top = ph / 2;
+    }
+    return out;
+  }
+
+  /**
+   * Bounding box of a drawing in page pixels.
+   *
+   * @param {string} type 'pathv2' or 'path'.
+   * @param {object} p Drawing attributes.
+   * @returns {{x0: number, y0: number, x1: number, y1: number}|null} Box, or null.
+   */
+  function drawingBox(type, p) {
+    if (type === 'pathv2') {
+      const pts = parsePoints(p.points);
+      if (!pts || pts.length === 0) {
+        return null;
+      }
+      const xs = pts.map((pt) => pt[0]);
+      const ys = pts.map((pt) => pt[1]);
+      const w = Math.max(...xs) - Math.min(...xs);
+      const h = Math.max(...ys) - Math.min(...ys);
+      const cx = toNumber(p.x) ?? 0;
+      const cy = toNumber(p.y) ?? 0;
+      return { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
+    }
+    const w = (toNumber(p.width) ?? 0) * (toNumber(p.scaleX) ?? 1);
+    const h = (toNumber(p.height) ?? 0) * (toNumber(p.scaleY) ?? 1);
+    const cx = toNumber(p.left) ?? 0;
+    const cy = toNumber(p.top) ?? 0;
+    return { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
+  }
+
+  /**
+   * Positions of the page's grid lines nearest to a point: lines sit at
+   * offset + k·cell across, and (cell·k − offset) down because Jumpgate
+   * measures the vertical offset upwards.
+   *
+   * @param {number} v Coordinate.
+   * @param {number} cell Cell size.
+   * @param {number} offset Grid offset along this axis, already signed for y-down.
+   * @returns {number} Nearest grid line.
+   */
+  function nearestLine(v, cell, offset) {
+    return Math.round((v - offset) / cell) * cell + offset;
+  }
+
+  /**
+   * Works out how to scale and move a map so the squares drawn on it match the
+   * page grid.
+   *
+   * @param {object} map Map graphic attributes (left, top, width, height, rotation).
+   * @param {{x0: number, y0: number, x1: number, y1: number}} box Box drawn over the map's squares.
+   * @param {number} across Squares across the box.
+   * @param {number} down Squares down the box.
+   * @param {object} page Page attributes.
+   * @param {object} [options] Options.
+   * @param {boolean} [options.fitPage=false] Move the map to the page corner and size the page to it.
+   * @returns {{ok: boolean, error?: string, map?: object, page?: object, squarePx?: number[], scale?: number[]}}
+   *   New map (and page) attributes, the map's square size before, and the scale used.
+   */
+  function calibrateFromBox(map, box, across, down, page, { fitPage = false } = {}) {
+    const bw = box.x1 - box.x0;
+    const bh = box.y1 - box.y0;
+    if (!isPositive(across) || !isPositive(down)) {
+      return { ok: false, error: 'errors.badCount' };
+    }
+    if (bw < 4 || bh < 4) {
+      return { ok: false, error: 'errors.boxTooSmall' };
+    }
+    const cell = cellPixels(page);
+    const sqx = bw / across;
+    const sqy = bh / down;
+    const kx = cell / sqx;
+    const ky = cell / sqy;
+    return placeScaledMap(
+      map,
+      page,
+      kx,
+      ky,
+      { x: box.x0, y: box.y0 },
+      { fitPage, squarePx: [sqx, sqy] }
+    );
+  }
+
+  /**
+   * Works out how to scale a map whose squares are a known number of pixels.
+   *
+   * @param {object} map Map graphic attributes.
+   * @param {number} squarePx Pixels per square in the map as it is drawn now.
+   * @param {object} page Page attributes.
+   * @param {object} [options] Options.
+   * @param {boolean} [options.fitPage=false] Move the map to the page corner and size the page to it.
+   * @returns {object} As calibrateFromBox.
+   */
+  function calibrateFromSquare(map, squarePx, page, { fitPage = false } = {}) {
+    if (!isAtLeast(squarePx, 2)) {
+      return { ok: false, error: 'errors.badSquarePx' };
+    }
+    const k = cellPixels(page) / squarePx;
+    return placeScaledMap(map, page, k, k, null, { fitPage, squarePx: [squarePx, squarePx] });
+  }
+
+  /**
+   * True when a graphic is turned on its side (90° or 270°). Roll20 keeps the
+   * width and height it had before it was turned, so its width then runs down
+   * the page.
+   *
+   * @param {object} g Graphic attributes (rotation).
+   * @returns {boolean} True when its width runs down the page.
+   */
+  function isOnItsSide(g) {
+    return Math.abs((toNumber(g.rotation) ?? 0) % 180) === 90;
+  }
+
+  /**
+   * Scales a map about its top-left corner on the page and, when an anchor is given, moves it
+   * so that anchor (a corner of a drawn square) lands on a grid line.
+   *
+   * @param {object} map Map attributes.
+   * @param {object} page Page attributes.
+   * @param {number} kx Horizontal scale.
+   * @param {number} ky Vertical scale.
+   * @param {{x: number, y: number}|null} anchor Point on the map that must sit on grid lines.
+   * @param {object} options Options.
+   * @returns {object} As calibrateFromBox.
+   */
+  function placeScaledMap(map, page, kx, ky, anchor, { fitPage, squarePx }) {
+    const onItsSide = isOnItsSide(map);
+    // Width across and height down the page, whichever way the map is turned.
+    const w = toNumber(onItsSide ? map.height : map.width) ?? 0;
+    const h = toNumber(onItsSide ? map.width : map.height) ?? 0;
+    const left0 = (toNumber(map.left) ?? 0) - w / 2;
+    const top0 = (toNumber(map.top) ?? 0) - h / 2;
+    const nw = w * kx;
+    const nh = h * ky;
+    const cell = cellPixels(page);
+    const offX = toNumber(page.grid_offset_x) ?? 0;
+    const offY = -(toNumber(page.grid_offset_y) ?? 0);
+    let nl = left0;
+    let nt = top0;
+    if (anchor) {
+      const ax = left0 + (anchor.x - left0) * kx;
+      const ay = top0 + (anchor.y - top0) * ky;
+      nl += nearestLine(ax, cell, offX) - ax;
+      nt += nearestLine(ay, cell, offY) - ay;
+    }
+    const out = { ok: true, squarePx, scale: [kx, ky] };
+    let pageOut = null;
+    if (fitPage) {
+      // Slide the map by whole cells (which keeps it on the grid) so its corner
+      // is within half a cell of the page corner, then make the page a whole
+      // number of cells just big enough for it.
+      nl -= Math.round(nl / cell) * cell;
+      nt -= Math.round(nt / cell) * cell;
+      const snap = cell / PIXELS_PER_UNIT;
+      pageOut = {
+        width: roundCoord(Math.max(1, Math.ceil((nl + nw) / cell - 1e-6)) * snap),
+        height: roundCoord(Math.max(1, Math.ceil((nt + nh) / cell - 1e-6)) * snap),
+      };
+    }
+    out.map = {
+      left: roundCoord(nl + nw / 2),
+      top: roundCoord(nt + nh / 2),
+      width: roundCoord(onItsSide ? nh : nw),
+      height: roundCoord(onItsSide ? nw : nh),
+    };
+    if (pageOut) {
+      out.page = pageOut;
+    }
+    return out;
+  }
+
+  /**
+   * Reads a zoom factor: 2, x2, ×2, 0.5, 50%, 1/2, or "to <px>" for a target
+   * cell size.
+   *
+   * @param {string[]} words Words after "zoom".
+   * @param {object} page Page attributes, for "to <px>".
+   * @returns {number|null} Factor, or null when unreadable.
+   */
+  function parseFactor(words, page) {
+    const text = words.join(' ').trim().toLowerCase();
+    const to = /^to\s+([\d.]+)\s*(px)?$/.exec(text);
+    if (to) {
+      const px = Number(to[1]);
+      return px > 0 ? px / cellPixels(page) : null;
+    }
+    const m = /^[x×*]?\s*([\d.]+)\s*(%)?$/.exec(text);
+    if (m) {
+      const n = Number(m[1]);
+      if (!Number.isFinite(n) || n <= 0) {
+        return null;
+      }
+      return m[2] ? n / 100 : n;
+    }
+    const frac = /^([\d.]+)\s*\/\s*([\d.]+)$/.exec(text);
+    if (frac) {
+      const a = Number(frac[1]);
+      const b = Number(frac[2]);
+      return a > 0 && b > 0 ? a / b : null;
+    }
+    return null;
+  }
+
   // Journal handouts: the Help handout and the Command Deck. Both are rebuilt on
   // every start and when the language changes, so they always match the
   // installed version.
@@ -10850,10 +11054,13 @@ const ResizerMod = (() => {
    *
    * @param {string[]} headings Column headings (escaped here).
    * @param {string[][]} rows Row cells (trusted HTML).
+   * @param {string} direction Direction CSS of the language, empty for left to right.
    * @returns {string} HTML string.
    */
-  function table(headings, rows) {
-    const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+  function directedTable(headings, rows, direction) {
+    const head = headings
+      .map((h) => `<th style="${STYLE.th}${direction}">${escapeHtml(h)}</th>`)
+      .join('');
     const body = rows
       .map(
         (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
@@ -10899,7 +11106,10 @@ const ResizerMod = (() => {
     const command = getCommand();
     const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
     const raw = (key) => tRaw(`handout.${key}`, lang);
-    const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
+    const direction = getDirectionStyle(lang);
+    const table = (headings, rows) => directedTable(headings, rows, direction);
+    const code = (text) =>
+      `<span style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</span>`;
     const p = (key, vars) => `<p style="${STYLE.p}">${h(key, vars)}</p>`;
     const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
     const th = (key) => t(`handout.${key}`, lang);
@@ -10969,7 +11179,7 @@ const ResizerMod = (() => {
     ].join('');
     const subtitle = `${th('versionLabel')} ${SCRIPT_VERSION} • ${th('subtitle')}`;
 
-    return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    const html = `<div style="${STYLE.outer}${direction}">
     ${handoutHeader(SCRIPT_NAME, subtitle)}
     ${section('overview', p('overview.body'))}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
@@ -10987,6 +11197,7 @@ const ResizerMod = (() => {
     ${section('credits', creditsBody)}
     <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
   </div>`;
+    return keepCodeLtr(html, lang);
   }
 
   /**
@@ -11052,7 +11263,7 @@ const ResizerMod = (() => {
     ];
     const deckSubtitle = `${DECK_TITLE} • v${SCRIPT_VERSION}`;
 
-    return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, deckSubtitle)}
     ${group('deck.menuTitle', 'deck.menuDesc', menuButtons)}
     ${group('deck.selectedTitle', 'deck.selectedDesc', selectedButtons)}
@@ -11061,6 +11272,7 @@ const ResizerMod = (() => {
     ${group('deck.historyTitle', 'deck.historyDesc', historyButtons)}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
+    return keepCodeLtr(html, lang);
   }
 
   /**
@@ -11891,7 +12103,7 @@ const ResizerMod = (() => {
           tr('buttons.centre'),
           `${cmd} center ${choiceQuery(q('centre'), [
             [q('both'), 'both'],
-            [q('across'), 'h'],
+            [q('acrossOnly'), 'h'],
             [q('down'), 'v'],
           ])} --menu`
         ),
