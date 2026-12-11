@@ -523,3 +523,66 @@ test('a built-in name saved as a death-save field by an older version is skipped
   assert.equal(marker(g.pc.token), 'green');
   g.stop();
 });
+
+test('a sheet that cannot be read is left alone for 30 seconds, then tried again', async () => {
+  let now = 1_000_000;
+  class FakeDate extends Date {
+    static now() {
+      return now;
+    }
+  }
+  const g = createSandbox({ globals: { Date: FakeDate } });
+  const { token } = g.token({ name: 'Hero', controlledby: 'p1', hp: 0 });
+  await g.ready();
+  let asked = 0;
+  const { sendChat } = g.sandbox;
+  g.sandbox.sendChat = (who, text, ...rest) => {
+    if (text.startsWith('!hcprobe')) {
+      asked += 1;
+      throw new Error('busy');
+    }
+    sendChat(who, text, ...rest);
+  };
+  for (const [ms, total] of [
+    [0, 1],
+    [29_000, 1],
+    [2_000, 2],
+  ]) {
+    now += ms;
+    const before = g.chat.length;
+    await g.command('!aura deathsaves debug', [token]);
+    assert.equal(asked, total, `after ${ms} ms`);
+    assert.match(g.chatSince(before), /Hero/, 'the GM is answered all the same');
+  }
+  assert.ok(g.logs.some((l) => /probe failed for character .* suppressing retries for 30000ms/.test(l)));
+  g.stop();
+});
+
+test('a sheet that never answers is asked again after 15 seconds', async () => {
+  const later = [];
+  const globals = {
+    setTimeout: (fn, ms) => {
+      if (ms < 15_000) return setTimeout(fn, ms);
+      later.push({ fn, ms });
+      return undefined;
+    },
+  };
+  const g = createSandbox({ globals });
+  const { token } = g.token({ name: 'Hero', controlledby: 'p1', hp: 0 });
+  await g.ready();
+  let asked = 0;
+  const { sendChat } = g.sandbox;
+  g.sandbox.sendChat = (who, text, ...rest) => {
+    if (text.startsWith('!hcprobe')) asked += 1;
+    else sendChat(who, text, ...rest);
+  };
+  await g.command('!aura deathsaves debug', [token]);
+  await g.command('!aura deathsaves debug', [token]);
+  assert.equal(asked, 1, 'not while the first is waiting');
+  assert.equal(later.length, 1);
+  assert.equal(later[0].ms, 15_000);
+  later[0].fn();
+  await g.command('!aura deathsaves debug', [token]);
+  assert.equal(asked, 2);
+  g.stop();
+});

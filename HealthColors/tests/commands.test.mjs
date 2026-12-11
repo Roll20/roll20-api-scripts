@@ -495,3 +495,48 @@ test('settings saved by old versions are brought up to date', async () => {
   assert.equal(s.Aura1Shape, 'Keep');
   again.stop();
 });
+
+test('the menu says when DeathTracker handles the death saves', async () => {
+  const g = await game({ globals: { DeathTracker: { isManagingDeathSaves: () => true } } });
+  await g.command('!aura owner deathsaves DeathTracker');
+  const before = g.chat.length;
+  await g.command('!aura');
+  assert.match(g.chatSince(before), /handled by DeathTracker/);
+  g.stop();
+});
+
+test('a Help handout from an older version gets the journal icon at start-up, once', async () => {
+  const name = 'HealthColors — Help & Reference';
+  const g = createSandbox({
+    setup: (api) => {
+      api.add('handout', { name, avatar: '', notes: '' });
+      api.add('handout', { name, avatar: 'https://example.com/old.png', notes: 'a copy' });
+    },
+  });
+  await g.ready();
+  assert.equal(g.handouts().length, 2, 'no more handouts are made');
+  for (const handout of g.handouts()) assert.match(handout.get('avatar'), /0og22VUV242thmX/);
+  assert.equal(g.handouts()[1].get('notes'), 'a copy', 'only the first is rewritten');
+  g.stop();
+});
+
+test('moving a token that is already coloured changes nothing', async () => {
+  const g = await game();
+  await g.change(g.gob.token, { bar1_value: '5' });
+  const effects = g.fx.length;
+  const was = JSON.stringify({ ...g.gob.token.toJSON(), left: 140 });
+  await g.change(g.gob.token, { left: 140 });
+  assert.equal(JSON.stringify(g.gob.token.toJSON()), was);
+  assert.equal(g.fx.length, effects);
+  g.stop();
+});
+
+test('settings wiped by another script are restored at the next HP change', async () => {
+  const g = await game();
+  delete g.sandbox.state.HealthColors;
+  await g.change(g.gob.token, { bar1_value: '5' });
+  assert.equal(g.hcState().AuraSize, 0.35);
+  assert.equal(g.gob.token.get('aura1_color'), '#ffff00');
+  assert.ok(g.logs.some((l) => /state missing, reverting to defaults/.test(l)));
+  g.stop();
+});
