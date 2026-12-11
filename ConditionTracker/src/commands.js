@@ -57,7 +57,7 @@ import {
 import { parseDuration } from './durations.js';
 import { applyMarker, getCampaignTokenMarkers, resolveMarkerTag } from './markers.js';
 import { extractConditionTrackerCommand, parseCommand } from './parser.js';
-import { getPreset, getPresetsForProfile } from './presets.js';
+import { getPresentReason, getPreset, getPresetsForProfile } from './presets.js';
 import { removeConditionById } from './removal.js';
 import {
   addActiveCondition,
@@ -1655,7 +1655,7 @@ export function findDuplicate(candidate) {
         activeCondition.condition === candidate.condition &&
         activeCondition.customText === candidate.customText &&
         Boolean(activeCondition.anyAttacker) === Boolean(candidate.anyAttacker) &&
-        (activeCondition.reason || '') === (candidate.reason || '')
+        getPresentReason(activeCondition.reason) === getPresentReason(candidate.reason)
     ) || null
   );
 }

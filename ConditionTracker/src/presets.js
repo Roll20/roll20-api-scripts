@@ -1,4 +1,5 @@
 import { ATTACKER_ANY, CONDITION_ADVANTAGE } from './constants.js';
+import { t } from './i18n.js';
 
 /**
  * One-click effect presets. Each preset pre-fills wizard arguments so the GM
@@ -18,6 +19,29 @@ const PRESETS = Object.freeze({
     }),
   }),
 });
+
+// Reason labels of the Help preset that 1.4.0 retranslated. Conditions applied
+// by an earlier version still carry the old word.
+const RENAMED_REASONS = new Map([
+  ['Auttaa', 'fi'],
+  ['Довідка', 'uk'],
+  ['עֶזרָה', 'he'],
+  ['ヘルプ', 'ja'],
+  ['돕다', 'ko'],
+  ['幫助', 'zh-TW'],
+]);
+
+/**
+ * Returns the present wording of a reason label, so that a condition saved
+ * with an earlier translation still matches.
+ *
+ * @param {string} reason Reason label, may be empty.
+ * @returns {string} Present label; unchanged unless it was retranslated.
+ */
+export function getPresentReason(reason) {
+  const locale = RENAMED_REASONS.get(reason);
+  return locale ? t(PRESETS.help.reasonKey, locale) : reason || '';
+}
 
 /**
  * Returns a preset by id.
