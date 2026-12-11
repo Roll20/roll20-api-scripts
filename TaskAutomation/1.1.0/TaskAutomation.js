@@ -5,7 +5,7 @@
  * Name: TaskAutomation
  * Script: TaskAutomation.js
  * Version: 1.1.0
- * Built: 2026-12-11T01:14:37.104Z
+ * Built: 2026-12-11T00:52:09.974Z
  */
 const TaskAutomationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const TaskAutomationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'TaskAutomation';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T01:14:37.104Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T00:52:09.974Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -5625,6 +5625,9 @@ const TaskAutomationMod = (() => {
     ) {
       out.add(`${at}.alternate`, 'badEnum', { values: 'ids, event, none' });
     }
+    if (!isOptionalList(spec.alternate?.ids)) {
+      out.add(`${at}.alternate.ids`, 'notIdList');
+    }
   }
 
   /**
@@ -6784,6 +6787,18 @@ const TaskAutomationMod = (() => {
   }
 
   /**
+   * Tells whether an optional field is missing or a list of strings.
+   *
+   * @param {*} value Field value.
+   * @returns {boolean} True when it is missing or a list of strings.
+   */
+  function isOptionalList(value) {
+    return (
+      value === undefined || (Array.isArray(value) && value.every((x) => typeof x === 'string'))
+    );
+  }
+
+  /**
    * Validates the merge rules of a parallel step.
    *
    * @param {*} merge Merge rules.
@@ -6800,7 +6815,9 @@ const TaskAutomationMod = (() => {
       if (
         !isRecord(rule) ||
         !ID_PATTERN.test(String(rule.name ?? '')) ||
-        !MERGE_REDUCERS.has(rule.reducer)
+        !MERGE_REDUCERS.has(rule.reducer) ||
+        !isOptionalList(rule.from) ||
+        (rule.var !== undefined && typeof rule.var !== 'string')
       ) {
         out.add(`${at}.${i}`, 'badMerge');
       }
@@ -7037,16 +7054,16 @@ const TaskAutomationMod = (() => {
   function checkUnattendedStarts(def, bindings, out) {
     // Unattended starts act for the GM, never as a former initiator (plan §10).
     const unattendedTypes = new Set([...TIME_TRIGGER_TYPES, 'event', 'chat']);
+    // Anything that is not a list of objects is already reported by validateTriggers.
+    const triggers = Array.isArray(def.triggers) ? def.triggers.filter(isRecord) : [];
     if (
-      (def.triggers || []).some((tr) => isRecord(tr) && unattendedTypes.has(tr.type)) &&
+      triggers.some((tr) => unattendedTypes.has(tr.type)) &&
       def.access?.authority !== 'gmService'
     ) {
       out.add('access.authority', 'unattendedNeedsService');
     }
     // Selection is only available on a person's command: other starts need an alternate.
-    const unattended = (def.triggers || []).some(
-      (tr) => isRecord(tr) && tr.type !== 'manual' && tr.type !== 'signal'
-    );
+    const unattended = triggers.some((tr) => tr.type !== 'manual' && tr.type !== 'signal');
     for (const [name, spec] of Object.entries(bindings)) {
       if (isRecord(spec) && spec.from === 'selected' && unattended && !spec.alternate) {
         out.add(`bindings.${name}`, 'selectionUnattended');
@@ -7770,7 +7787,9 @@ const TaskAutomationMod = (() => {
         search(step.steps);
         search(step.then);
         search(step.else);
-        (step.branches || []).forEach((b) => search(b?.steps));
+        if (Array.isArray(step.branches)) {
+          step.branches.forEach((b) => search(b?.steps));
+        }
       });
     };
     search(steps);
@@ -7796,7 +7815,9 @@ const TaskAutomationMod = (() => {
     }
     const step = location.list[location.index];
     if (kind === 'branch') {
-      return (step.branches || []).find((b) => b.id === branchId)?.steps || null;
+      const branches = Array.isArray(step.branches) ? step.branches : [];
+      const steps = branches.find((b) => b?.id === branchId)?.steps;
+      return Array.isArray(steps) ? steps : null;
     }
     if (!['steps', 'then', 'else'].includes(kind)) {
       return null;
@@ -17239,6 +17260,16 @@ const TaskAutomationMod = (() => {
   }
 
   /**
+   * Returns the objects of a list in a draft, or none when it is not a list.
+   *
+   * @param {*} list List.
+   * @returns {object[]} Objects.
+   */
+  function records(list) {
+    return Array.isArray(list) ? list.filter(isRecord) : [];
+  }
+
+  /**
    * Outlines steps for a definition card.
    *
    * @param {object[]} steps Steps.
@@ -17247,7 +17278,8 @@ const TaskAutomationMod = (() => {
    * @returns {void}
    */
   function outline(steps, depth, out) {
-    for (const step of steps || []) {
+    // A draft may hold anything until it is validated.
+    for (const step of records(steps)) {
       if (out.length >= 40) {
         return;
       }
@@ -17267,7 +17299,7 @@ const TaskAutomationMod = (() => {
         );
         outline(step.else, depth + 2, out);
       }
-      for (const branch of step.branches || []) {
+      for (const branch of records(step.branches)) {
         out.push(
           `<div style="margin-left:${(depth + 1) * 12}px;font-size:0.8em;opacity:0.7">${escapeHtml(branch.id)}</div>`
         );
@@ -17337,7 +17369,7 @@ const TaskAutomationMod = (() => {
       buildRow(
         t('labels.triggers', l),
         escapeHtml(
-          (body.triggers || [])
+          records(body.triggers)
             .map((tr) => `${tr.id}:${tr.type === 'event' ? tr.event : tr.type}`)
             .join(', ') || '—'
         )
@@ -17704,12 +17736,16 @@ const TaskAutomationMod = (() => {
       if (value === undefined) {
         return;
       }
+      if (!isRecord(value)) {
+        fail(playerId, 'notObject');
+        return;
+      }
       result = updateDraft(
         opts.id,
         (draft) => {
           draft.triggers = Array.isArray(draft.triggers) ? draft.triggers : [];
-          if (draft.triggers.some((tr) => tr.id === value?.id)) {
-            return { ok: false, error: 'duplicateTrigger', vars: { id: String(value?.id) } };
+          if (draft.triggers.some((tr) => tr?.id === value.id)) {
+            return { ok: false, error: 'duplicateTrigger', vars: { id: String(value.id) } };
           }
           draft.triggers.push(value);
         },
@@ -17720,9 +17756,9 @@ const TaskAutomationMod = (() => {
       result = updateDraft(
         opts.id,
         (draft) => {
-          const before = (draft.triggers || []).length;
-          draft.triggers = (draft.triggers || []).filter((tr) => tr.id !== opts.trigger);
-          if (draft.triggers.length === before) {
+          const before = Array.isArray(draft.triggers) ? draft.triggers : [];
+          draft.triggers = before.filter((tr) => tr?.id !== opts.trigger);
+          if (draft.triggers.length === before.length) {
             return { ok: false, error: 'triggerNotFound', vars: { id: opts.trigger || '' } };
           }
         },

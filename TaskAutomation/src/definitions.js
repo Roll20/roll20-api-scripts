@@ -642,7 +642,9 @@ export function findStepLocation(steps, stepId) {
       search(step.steps);
       search(step.then);
       search(step.else);
-      (step.branches || []).forEach((b) => search(b?.steps));
+      if (Array.isArray(step.branches)) {
+        step.branches.forEach((b) => search(b?.steps));
+      }
     });
   };
   search(steps);
@@ -668,7 +670,9 @@ export function blockList(draft, block) {
   }
   const step = location.list[location.index];
   if (kind === 'branch') {
-    return (step.branches || []).find((b) => b.id === branchId)?.steps || null;
+    const branches = Array.isArray(step.branches) ? step.branches : [];
+    const steps = branches.find((b) => b?.id === branchId)?.steps;
+    return Array.isArray(steps) ? steps : null;
   }
   if (!['steps', 'then', 'else'].includes(kind)) {
     return null;

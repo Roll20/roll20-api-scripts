@@ -830,6 +830,16 @@ function listDefinitions(playerId, archived) {
 }
 
 /**
+ * Returns the objects of a list in a draft, or none when it is not a list.
+ *
+ * @param {*} list List.
+ * @returns {object[]} Objects.
+ */
+function records(list) {
+  return Array.isArray(list) ? list.filter(isRecord) : [];
+}
+
+/**
  * Outlines steps for a definition card.
  *
  * @param {object[]} steps Steps.
@@ -838,7 +848,8 @@ function listDefinitions(playerId, archived) {
  * @returns {void}
  */
 function outline(steps, depth, out) {
-  for (const step of steps || []) {
+  // A draft may hold anything until it is validated.
+  for (const step of records(steps)) {
     if (out.length >= 40) {
       return;
     }
@@ -858,7 +869,7 @@ function outline(steps, depth, out) {
       );
       outline(step.else, depth + 2, out);
     }
-    for (const branch of step.branches || []) {
+    for (const branch of records(step.branches)) {
       out.push(
         `<div style="margin-left:${(depth + 1) * 12}px;font-size:0.8em;opacity:0.7">${escapeHtml(branch.id)}</div>`
       );
@@ -928,7 +939,7 @@ function showDefinition(playerId, id) {
     buildRow(
       t('labels.triggers', l),
       escapeHtml(
-        (body.triggers || [])
+        records(body.triggers)
           .map((tr) => `${tr.id}:${tr.type === 'event' ? tr.event : tr.type}`)
           .join(', ') || '—'
       )
@@ -1295,12 +1306,16 @@ function editTrigger(playerId, sub, opts, json, rev) {
     if (value === undefined) {
       return;
     }
+    if (!isRecord(value)) {
+      fail(playerId, 'notObject');
+      return;
+    }
     result = updateDraft(
       opts.id,
       (draft) => {
         draft.triggers = Array.isArray(draft.triggers) ? draft.triggers : [];
-        if (draft.triggers.some((tr) => tr.id === value?.id)) {
-          return { ok: false, error: 'duplicateTrigger', vars: { id: String(value?.id) } };
+        if (draft.triggers.some((tr) => tr?.id === value.id)) {
+          return { ok: false, error: 'duplicateTrigger', vars: { id: String(value.id) } };
         }
         draft.triggers.push(value);
       },
@@ -1311,9 +1326,9 @@ function editTrigger(playerId, sub, opts, json, rev) {
     result = updateDraft(
       opts.id,
       (draft) => {
-        const before = (draft.triggers || []).length;
-        draft.triggers = (draft.triggers || []).filter((tr) => tr.id !== opts.trigger);
-        if (draft.triggers.length === before) {
+        const before = Array.isArray(draft.triggers) ? draft.triggers : [];
+        draft.triggers = before.filter((tr) => tr?.id !== opts.trigger);
+        if (draft.triggers.length === before.length) {
           return { ok: false, error: 'triggerNotFound', vars: { id: opts.trigger || '' } };
         }
       },

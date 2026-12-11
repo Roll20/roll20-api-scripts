@@ -303,6 +303,9 @@ function validateBinding(name, spec, params, out, limits) {
   ) {
     out.add(`${at}.alternate`, 'badEnum', { values: 'ids, event, none' });
   }
+  if (!isOptionalList(spec.alternate?.ids)) {
+    out.add(`${at}.alternate.ids`, 'notIdList');
+  }
 }
 
 /**
@@ -1447,6 +1450,16 @@ function validateBranch(branch, bat, ids, ctx) {
 }
 
 /**
+ * Tells whether an optional field is missing or a list of strings.
+ *
+ * @param {*} value Field value.
+ * @returns {boolean} True when it is missing or a list of strings.
+ */
+function isOptionalList(value) {
+  return value === undefined || (Array.isArray(value) && value.every((x) => typeof x === 'string'));
+}
+
+/**
  * Validates the merge rules of a parallel step.
  *
  * @param {*} merge Merge rules.
@@ -1463,7 +1476,9 @@ function validateMerge(merge, at, out) {
     if (
       !isRecord(rule) ||
       !ID_PATTERN.test(String(rule.name ?? '')) ||
-      !MERGE_REDUCERS.has(rule.reducer)
+      !MERGE_REDUCERS.has(rule.reducer) ||
+      !isOptionalList(rule.from) ||
+      (rule.var !== undefined && typeof rule.var !== 'string')
     ) {
       out.add(`${at}.${i}`, 'badMerge');
     }
@@ -1700,16 +1715,16 @@ function validateHeader(def, out, limits) {
 function checkUnattendedStarts(def, bindings, out) {
   // Unattended starts act for the GM, never as a former initiator (plan §10).
   const unattendedTypes = new Set([...TIME_TRIGGER_TYPES, 'event', 'chat']);
+  // Anything that is not a list of objects is already reported by validateTriggers.
+  const triggers = Array.isArray(def.triggers) ? def.triggers.filter(isRecord) : [];
   if (
-    (def.triggers || []).some((tr) => isRecord(tr) && unattendedTypes.has(tr.type)) &&
+    triggers.some((tr) => unattendedTypes.has(tr.type)) &&
     def.access?.authority !== 'gmService'
   ) {
     out.add('access.authority', 'unattendedNeedsService');
   }
   // Selection is only available on a person's command: other starts need an alternate.
-  const unattended = (def.triggers || []).some(
-    (tr) => isRecord(tr) && tr.type !== 'manual' && tr.type !== 'signal'
-  );
+  const unattended = triggers.some((tr) => tr.type !== 'manual' && tr.type !== 'signal');
   for (const [name, spec] of Object.entries(bindings)) {
     if (isRecord(spec) && spec.from === 'selected' && unattended && !spec.alternate) {
       out.add(`bindings.${name}`, 'selectionUnattended');
