@@ -109,6 +109,39 @@ test('One-Click: the checkbox turns the ready message on, and an unticked box ("
   assert.equal(unticked.cedState().config.showReadyMessage, false);
 });
 
+test('One-Click: the bars and a ticked box given as true or false are applied', () => {
+  const api = boot({
+    globalconfig: { combatencounterdirector: { acBar: 'none', showReadyMessage: true } },
+  });
+  assert.equal(api.cedState().config.acBar, 'none');
+  assert.equal(api.cedState().config.showReadyMessage, true);
+  const wrong = restart(api, {
+    globalconfig: { combatencounterdirector: { acBar: 'bar7', showReadyMessage: 'perhaps' } },
+  });
+  assert.equal(wrong.cedState().config.acBar, 'none', 'a wrong value changes nothing');
+  assert.equal(wrong.cedState().config.showReadyMessage, true);
+});
+
+test('without One-Click options the Mod starts on its saved settings', () => {
+  const first = boot();
+  first.command('!ced config language de');
+  for (const globalconfig of [null, {}, { combatencounterdirector: 'broken' }]) {
+    const again = restart(first, { globalconfig });
+    assert.equal(again.cedState().config.language, 'de');
+    again.command('!ced help');
+    assert.match(again.lastChat(), /Hilfe/);
+  }
+});
+
+test('a Status handout from an old version gets the icon and keeps its report', () => {
+  const api = createSandbox();
+  const old = api.add('handout', { name: STATUS, notes: 'Last report', avatar: '' });
+  api.ready();
+  assert.match(old.get('avatar'), /k1ynPiMicjKXHx2gBPq6Dg/);
+  assert.equal(old.get('notes'), 'Last report');
+  assert.equal(api.ofType('handout').filter((h) => h.get('name') === STATUS).length, 1);
+});
+
 test('One-Click options are applied when they change, not at every restart', () => {
   const globalconfig = { combatencounterdirector: { language: 'fr', hpBar: 'bar1' } };
   const first = boot({ globalconfig });

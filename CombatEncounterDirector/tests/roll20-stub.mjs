@@ -259,9 +259,9 @@ export function createSandbox({
     ready() {
       fire('ready');
     },
-    command(content, selected = [], playerid = 'gm1') {
+    command(content, selected = [], playerid = 'gm1', type = 'api') {
       fire('chat:message', {
-        type: 'api',
+        type,
         content,
         playerid,
         selected: selected.map((o) => ({ _id: o.id, _type: o.attrs._type })),

@@ -523,6 +523,8 @@ test('a language can be given in any case', () => {
   assert.equal(api.cedState().config.language, 'de');
   say(api, '!ced config language zh-tw');
   assert.equal(api.cedState().config.language, 'zh-TW');
+  say(api, '!ced config language en');
+  assert.equal(api.cedState().config.language, 'en-US', 'a short name');
 });
 
 test('unknown commands say so; other chat is ignored', () => {
@@ -531,6 +533,20 @@ test('unknown commands say so; other chat is ignored', () => {
   assert.match(say(api, '!director dance'), /Unknown command: "dance"/);
   assert.match(say(api, '!ced help'), /Scale by preset !ced scale preset standard/);
   assert.equal(say(api, '!other boss'), '');
+  const orc = token(api, 'Orc');
+  for (const command of ['!ced boss boss', '!director boss boss']) {
+    api.command(command, [orc], 'gm1', 'emote');
+    assert.equal(stats(orc), '40/40 15', 'a command inside another kind of message');
+  }
+  assert.deepEqual(api.chat.slice(3), []);
+});
+
+test('a player cannot use !director either', () => {
+  const api = start();
+  const orc = token(api, 'Orc');
+  api.command('!director boss boss', [orc], 'p1');
+  assert.equal(stats(orc), '40/40 15');
+  assert.equal(api.chat.length, 0);
 });
 
 test('!director is left to the Director Mod when that is installed', () => {
