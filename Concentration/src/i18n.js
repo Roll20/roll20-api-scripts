@@ -109,11 +109,11 @@ export function getDirectionStyle(locale) {
 const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
 
 // What is kept left to right: a number with its sign (+3, but not the hyphen
-// of a word joined to a number), words with placeholders (config <key>|<value>,
+// of a word joined to a number), a command with placeholders (config <key>|<value>,
 // escaped), and a chat command with the plain words after it.
 const CODE_IN_TEXT = [
   /(?<![\p{L}\p{N}])[+-]\d+/gu,
-  /[a-z]+ &lt;[a-z]+&gt;\|&lt;[a-z]+&gt;/g,
+  /config &lt;[a-z]+&gt;\|&lt;[a-z]+&gt;/g,
   /(?<![\p{L}\p{N}])![a-z\d][\w-]*(?: [a-z][\w-]*)*/giu,
 ];
 
