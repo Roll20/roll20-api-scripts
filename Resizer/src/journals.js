@@ -28,7 +28,15 @@ import {
   SCRIPT_NAME,
   SCRIPT_VERSION,
 } from './constants.js';
-import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
+import {
+  getCodeDirectionStyle,
+  getDirectionStyle,
+  getLocale,
+  keepCodeLtr,
+  LOCALE_DEFINITIONS,
+  t,
+  tRaw,
+} from './i18n.js';
 import { getCommand, getLang } from './state.js';
 import { escapeHtml } from './utils.js';
 
@@ -87,10 +95,13 @@ export function buildLocaleButton(locale, current) {
  *
  * @param {string[]} headings Column headings (escaped here).
  * @param {string[][]} rows Row cells (trusted HTML).
+ * @param {string} direction Direction CSS of the language, empty for left to right.
  * @returns {string} HTML string.
  */
-function table(headings, rows) {
-  const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+function directedTable(headings, rows, direction) {
+  const head = headings
+    .map((h) => `<th style="${STYLE.th}${direction}">${escapeHtml(h)}</th>`)
+    .join('');
   const body = rows
     .map(
       (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
@@ -136,7 +147,10 @@ export function buildHelpHtml(locale) {
   const command = getCommand();
   const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
   const raw = (key) => tRaw(`handout.${key}`, lang);
-  const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
+  const direction = getDirectionStyle(lang);
+  const table = (headings, rows) => directedTable(headings, rows, direction);
+  const code = (text) =>
+    `<span style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</span>`;
   const p = (key, vars) => `<p style="${STYLE.p}">${h(key, vars)}</p>`;
   const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
   const th = (key) => t(`handout.${key}`, lang);
@@ -205,7 +219,7 @@ export function buildHelpHtml(locale) {
   ].join('');
   const subtitle = `${th('versionLabel')} ${SCRIPT_VERSION} • ${th('subtitle')}`;
 
-  return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+  const html = `<div style="${STYLE.outer}${direction}">
     ${handoutHeader(SCRIPT_NAME, subtitle)}
     ${section('overview', p('overview.body'))}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
@@ -223,6 +237,7 @@ export function buildHelpHtml(locale) {
     ${section('credits', creditsBody)}
     <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
   </div>`;
+  return keepCodeLtr(html, lang);
 }
 
 /**
@@ -288,7 +303,7 @@ export function buildDeckHtml(locale) {
   ];
   const deckSubtitle = `${DECK_TITLE} • v${SCRIPT_VERSION}`;
 
-  return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+  const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, deckSubtitle)}
     ${group('deck.menuTitle', 'deck.menuDesc', menuButtons)}
     ${group('deck.selectedTitle', 'deck.selectedDesc', selectedButtons)}
@@ -297,6 +312,7 @@ export function buildDeckHtml(locale) {
     ${group('deck.historyTitle', 'deck.historyDesc', historyButtons)}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
+  return keepCodeLtr(html, lang);
 }
 
 /**

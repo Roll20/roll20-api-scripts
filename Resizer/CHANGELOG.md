@@ -26,6 +26,7 @@ Resizer gets the house look shared by MidNiteShadow7's Mods: an optional ready m
 
 - **Calibrate** works on maps turned 90° or 270°, as the Help handout says. It refused them, with a message that those angles were fine.
 - **Fit to page** works on graphics turned 90° or 270°. It fitted the shape they had before they were turned, so a map came out stretched, sticking out past two edges of the page and short of the other two; with `--keep-ratio` it came out too big or too small.
+- In Hebrew, chat cards, one-line messages, warnings and errors read from right to left, as the handouts did. Sentences mixing Hebrew with numbers or English came out in the wrong order. Commands and sizes in the text, in chat and in the handouts, stay left to right, and the Help handout's table headings sit over their columns.
 - The **Centre** button's question offers "Across only". That choice read "Squares across the box", which is Calibrate's question.
 - `!resizer set language` with a language Resizer does not have is refused. It switched to English.
 - `!resizer constructor`, and other words every JavaScript object knows, answer "Unknown command". They got no answer, or "Something went wrong".
