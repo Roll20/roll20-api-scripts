@@ -5,7 +5,7 @@
  * Name: SmartAoE
  * Script: SmartAoE.js
  * Version: 1.1.0
- * Built: 2026-12-11T07:23:59.702Z
+ * Built: 2026-12-11T08:40:24.413Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -17077,38 +17077,38 @@ const SmartAoEMod = (() => {
   };
 
   /**
-   * Checks and spends the caster's --resource (a spell slot, ki and so on), counting down to 0 or, with a limit, up
-   * to it. Whispers the result.
+   * Works out what the caster's --resource (a spell slot, ki and so on) costs, counting down to 0 or, with a limit,
+   * up to it. Spends nothing. Whispers the reason when there is not enough.
    *
    * @param {object} oTok - Caster token.
    * @param {object} o - AoE options.
-   * @param {string} whisperString - Whisper prefix for the caller.
-   * @returns {Promise<boolean>} False when the AoE must not be made (not enough, or the value cannot be changed).
+   * @param {Function} whisperResource - Whispers the caller.
+   * @returns {Promise<object|undefined>} charID, resource, newVal and the spent message; empty when there is nothing to
+   *   spend, undefined when the AoE must not be made.
    */
-  const spendResource = async function (oTok, o, whisperString) {
+  const priceResource = async function (oTok, o, whisperResource) {
     if (o.resourceName === '') {
-      return true;
+      return {};
     }
     const oChar = getObj('character', oTok.get('represents'));
     if (!oChar) {
-      return true;
+      return {};
     }
     const charID = oChar.get('_id');
-    const whisperResource = (msgText, isError = false) => (isError ? sayError : sayLine)(whisperString, msgText);
     //legacy attribute object, or a sheet item on Beacon sheets (e.g. D&D 2024)
     const resource = await readCharacterValue(charID, o.resourceName);
     if (!resource) {
       whisperResource(tr('errors.resourceMissing', { name: o.resourceName }), true);
-      return false;
+      return undefined;
     }
     const current = Number.parseFloat(resource.raw);
     if (!isNumber(current)) {
       whisperResource(tr('errors.resourceNotNumber', { name: o.resourceName, value: resource.raw }), true);
-      return false;
+      return undefined;
     }
     const { ok, limit } = await readResourceLimit(charID, resource, o, whisperResource);
     if (!ok) {
-      return false;
+      return undefined;
     }
 
     const alias = o.resourceAlias;
@@ -17116,21 +17116,44 @@ const SmartAoEMod = (() => {
     const newVal = countsUp ? current + o.resourceCost : current - o.resourceCost;
     if (countsUp && newVal > limit) {
       whisperResource(tr('errors.notEnoughUp', { alias, current, limit, cost: o.resourceCost }), true);
-      return false;
+      return undefined;
     }
     if (!countsUp && newVal < 0) {
       whisperResource(tr('errors.notEnoughDown', { alias, current, cost: o.resourceCost }), true);
-      return false;
+      return undefined;
     }
-    if (!(await writeResource(charID, resource, newVal, o, whisperResource))) {
-      return false;
-    }
-    whisperResource(
-      countsUp
-        ? tr('messages.resourceSpentUp', { alias, cost: o.resourceCost, value: newVal, limit })
-        : tr('messages.resourceSpentDown', { alias, cost: o.resourceCost, value: newVal }),
-    );
-    return true;
+    const spent = countsUp
+      ? tr('messages.resourceSpentUp', { alias, cost: o.resourceCost, value: newVal, limit })
+      : tr('messages.resourceSpentDown', { alias, cost: o.resourceCost, value: newVal });
+    return { charID, resource, newVal, spent };
+  };
+
+  /**
+   * Makes the resource functions for one AoE.
+   *
+   * @param {object} oTok - Caster token.
+   * @param {object} o - AoE options.
+   * @param {string} whisperString - Whisper prefix for the caller.
+   * @returns {{check: Function, spend: Function}} Both resolve to false when the AoE must not be made (the reason is
+   *   whispered). check spends nothing; spend looks at the value again, in case it has changed since.
+   */
+  const resourceFor = function (oTok, o, whisperString) {
+    const whisperResource = (msgText, isError = false) => (isError ? sayError : sayLine)(whisperString, msgText);
+    const price = () => priceResource(oTok, o, whisperResource);
+    return {
+      check: async () => (await price()) !== undefined,
+      spend: async () => {
+        const cost = await price();
+        if (cost?.resource === undefined) {
+          return cost !== undefined; //nothing to spend, or not enough
+        }
+        if (!(await writeResource(cost.charID, cost.resource, cost.newVal, o, whisperResource))) {
+          return false;
+        }
+        whisperResource(cost.spent);
+        return true;
+      },
+    };
   };
 
   /**
@@ -17228,14 +17251,19 @@ const SmartAoEMod = (() => {
    *
    * @param {object} oTok - Caster token.
    * @param {object} o - AoE options.
-   * @param {object} ctx - pageID, gridIncrement and whisperString.
+   * @param {object} ctx - pageID, gridIncrement, whisperString and spend (pays for the AoE).
+   * @returns {Promise<boolean>} False when the AoE was not made (the reason is whispered).
    */
-  const createSelfAoE = function (oTok, o, ctx) {
+  const createSelfAoE = async function (oTok, o, ctx) {
     const controlTok = getObj('graphic', oTok.get('_id'));
     const path = drawFirstSquare([controlTok], oTok, o, ctx.pageID, ctx.gridIncrement);
     if (!path) {
       sayError(ctx.whisperString, tr('errors.createFailed'));
-      return;
+      return false;
+    }
+    if (!(await ctx.spend())) {
+      path.remove();
+      return false;
     }
     //Possibly add a value to the turn tracker (only now that the AoE has been drawn)
     if (o.turnName !== '') {
@@ -17252,6 +17280,7 @@ const SmartAoEMod = (() => {
     });
     //Immediately trigger a "change:graphic" event on the origin/controlTok to generate the AoE
     smartAoE_handleTokenChange(controlTok, controlTok);
+    return true;
   };
 
   /**
@@ -17261,8 +17290,9 @@ const SmartAoEMod = (() => {
    * @param {object} defaultToken - The character's default token (JSON text).
    * @param {object} origin - The caster: oTok, who and controlledby.
    * @param {object} o - AoE options.
-   * @param {object} ctx - pageID, gridIncrement, whisperString and the spawn point (spawnX, spawnY).
-   * @returns {Promise<void>}
+   * @param {object} ctx - pageID, gridIncrement, whisperString, spend (pays for the AoE) and the spawn point (spawnX,
+   *   spawnY).
+   * @returns {Promise<boolean>} False when the AoE was not made (the reason is whispered).
    */
   const spawnControlAoE = async function (defaultToken, origin, o, ctx) {
     let { spawnX, spawnY } = ctx;
@@ -17290,14 +17320,20 @@ const SmartAoEMod = (() => {
       numSpawns,
     });
     if (!controlToks || controlToks.length === 0) {
-      return; //spawnTokenAtXY has already whispered the reason
+      return false; //spawnTokenAtXY has already whispered the reason
     }
 
+    const removeControlToks = () => controlToks.forEach((tok) => removeToken(tok.get('_id')));
     const path = drawFirstSquare(controlToks, origin.oTok, o, ctx.pageID, ctx.gridIncrement);
     if (!path) {
-      controlToks.forEach((tok) => removeToken(tok.get('_id')));
+      removeControlToks();
       sayError(ctx.whisperString, tr('errors.createFailed'));
-      return;
+      return false;
+    }
+    if (!(await ctx.spend())) {
+      path.remove();
+      removeControlToks();
+      return false;
     }
     //Possibly add a value to the turn tracker (only now that the AoE has been drawn)
     if (o.turnName !== '') {
@@ -17316,6 +17352,7 @@ const SmartAoEMod = (() => {
       pageID: controlToks[0].get('_pageid'),
       whisperString: ctx.whisperString,
     });
+    return true;
   };
 
   /**
@@ -17372,9 +17409,10 @@ const SmartAoEMod = (() => {
    * @param {object} origin - The caster: oTok, who and controlledby.
    * @param {object} o - AoE options (sizes are converted in place).
    * @param {string} whisperString - Whisper prefix for the caller.
-   * @returns {boolean} False when the AoE cannot be placed (the reason is whispered).
+   * @param {Function} spend - Pays for the AoE once it is drawn; resolves to false when that cannot be done.
+   * @returns {Promise<boolean>} False when the AoE was not made (the reason is whispered).
    */
-  const placeAoE = function (origin, o, whisperString) {
+  const placeAoE = async function (origin, o, whisperString, spend) {
     const { oTok } = origin;
     const pageID = oTok.get('pageid');
     const thePage = getObj('page', pageID);
@@ -17405,25 +17443,26 @@ const SmartAoEMod = (() => {
     }
     o.controlTokSize = o.controlTokSize * 70 * gridIncrement;
 
-    const ctx = { pageID, gridIncrement, whisperString, spawnX, spawnY };
+    const ctx = { pageID, gridIncrement, whisperString, spend, spawnX, spawnY };
     if (isSelf) {
-      createSelfAoE(oTok, o, ctx);
-    } else {
-      const spawnObj = getCharacterFromName(o.controlTokName);
-      if (spawnObj === undefined) {
-        sayError(whisperString, tr('errors.noControlCharacter', { name: o.controlTokName }));
-        return false;
-      }
-      spawnObj.get('_defaulttoken', (defaultToken) => spawnControlAoE(defaultToken, origin, o, ctx));
+      return createSelfAoE(oTok, o, ctx);
     }
-    return true;
+    const spawnObj = getCharacterFromName(o.controlTokName);
+    if (spawnObj === undefined) {
+      sayError(whisperString, tr('errors.noControlCharacter', { name: o.controlTokName }));
+      return false;
+    }
+    const defaultToken = await new Promise((resolve) => {
+      spawnObj.get('_defaulttoken', resolve);
+    });
+    return spawnControlAoE(defaultToken, origin, o, ctx);
   };
 
   /**
    * Handles `!smartaoe {{ --param|value ... }}`. Reads the AoE definition, finds the caster token (selected or via
-   * --selectedID/--playerID when called by another script), and checks and spends any resource. It then spawns the
-   * control token(s) from the controlTokName character's default token (or uses the caster for "self"), draws the
-   * first square, and stores the link in state. Also applies a caster condition and plays the spawn sound.
+   * --selectedID/--playerID when called by another script), and checks any resource. It then spawns the control token(s)
+   * from the controlTokName character's default token (or uses the caster for "self"), draws the first square, spends
+   * the resource and stores the link in state. Also applies a caster condition and plays the spawn sound.
    *
    * @param {object} msg - Roll20 chat message.
    * @returns {Promise<void>}
@@ -17445,11 +17484,9 @@ const SmartAoEMod = (() => {
       return;
     }
 
-    if (!(await spendResource(oTok, o, whisperString))) {
-      return;
-    }
-
-    if (!placeAoE(origin, o, whisperString)) {
+    //the resource is checked first but spent only once the AoE is drawn, so one that cannot be made costs nothing
+    const resource = resourceFor(oTok, o, whisperString);
+    if (!(await resource.check()) || !(await placeAoE(origin, o, whisperString, resource.spend))) {
       return;
     }
 

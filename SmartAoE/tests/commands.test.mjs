@@ -99,6 +99,89 @@ test('a 2024 sheet that will not take the new value stops the AoE', async () => 
   assert.equal(links(g).length, 0);
 });
 
+/** Makes Roll20 refuse to make drawings. */
+const refuseDrawings = ({ api }) => {
+  const { createObj } = api.sandbox;
+  api.sandbox.createObj = (type, attrs) => (/^path/.test(type) ? undefined : createObj(type, attrs));
+};
+
+for (const [shape, options] of [
+  ['with a control token', BURST],
+  ['around the caster', `${BURST} --controlTokName|self`],
+  ['of a wall', '--aoeType|wall --radius|30ft --width|5ft'],
+]) {
+  test(`an AoE ${shape} that cannot be drawn costs nothing`, async () => {
+    const g = await wizardWith({ ki: [2, 5] }, { slots: 1, slots_total: 4 });
+    const sound = g.api.add('jukeboxtrack', { title: 'Boom', playing: false });
+    refuseDrawings(g);
+    const extras = '--casterCondition|blue --spawnSound|Boom';
+    for (const resource of ['ki,1,Ki', 'slots,1,Slots,slots_total']) {
+      const chat = await aoe(g, `${options} ${extras} --resource|${resource}`);
+      assert.match(chat, /could not make the AoE drawing/);
+      assert.doesNotMatch(chat, /reduced by|used\. Now/, 'no word of a cost');
+    }
+    assert.equal(attribute(g, 'ki').get('current'), 2);
+    assert.equal(g.api.sheets.get(g.ch.id).slots, 1);
+    assert.equal(g.caster.get('statusmarkers'), '');
+    assert.equal(sound.get('playing'), false);
+    // being out of the resource is still what is said first
+    assert.match(await aoe(g, `${options} --resource|ki,9,Ki`), /Not enough Ki/);
+  });
+
+  test(`an AoE ${shape} that is drawn costs its resource, once`, async () => {
+    const g = await wizardWith({ ki: [2, 5] });
+    const sound = g.api.add('jukeboxtrack', { title: 'Boom', playing: false });
+    const chat = await aoe(g, `${options} --casterCondition|blue --spawnSound|Boom --resource|ki,1,Ki`);
+    assert.equal(chat.match(/Ki reduced by 1/g).length, 1);
+    assert.equal(attribute(g, 'ki').get('current'), 1);
+    assert.equal(g.caster.get('statusmarkers'), 'blue');
+    assert.equal(sound.get('playing'), true);
+    assert.equal(links(g).length, 1);
+  });
+
+  test(`an AoE ${shape} leaves nothing behind when the sheet refuses its cost`, async () => {
+    const g = await wizardWith({}, { slots: 3 });
+    const made = () => [...g.api.objects.values()].filter((o) => /^(graphic|path)/.test(o.get('type'))).length;
+    const before = made();
+    g.api.sandbox.setSheetItem = async () => {
+      throw new Error('read only');
+    };
+    const chat = await aoe(g, `${options} --turnorder|Cloud,1 --casterCondition|blue --resource|slots,1,Slots`);
+    assert.match(chat, /Could not update Slots/);
+    assert.equal(made(), before);
+    assert.equal(links(g).length, 0);
+    assert.equal(g.api.campaign.get('turnorder'), '[]');
+    assert.equal(g.caster.get('statusmarkers'), '');
+  });
+}
+
+test('an AoE that cannot be placed costs nothing', async () => {
+  const g = await wizardWith({ ki: [2, 5] });
+  reticle(g, { imgsrc: 'https://elsewhere.example/pic.png' });
+  for (const [option, complaint] of [
+    ['--offset|-40,0', /off the map/],
+    ['--controlTokName|Nobody', /Nobody/],
+    ['--controlTokName|Reticle', /image must be uploaded/],
+  ]) {
+    assert.match(await aoe(g, `${BURST} ${option} --casterCondition|blue --resource|ki`), complaint);
+  }
+  assert.equal(attribute(g, 'ki').get('current'), 2);
+  assert.equal(g.caster.get('statusmarkers'), '');
+});
+
+test('a resource that runs out while the AoE is being drawn is not overspent', async () => {
+  const g = await wizardWith({ ki: [1, 5] });
+  const { createObj } = g.api.sandbox;
+  g.api.sandbox.createObj = (type, attrs) => {
+    attribute(g, 'ki').set('current', 0);
+    return createObj(type, attrs);
+  };
+  assert.match(await aoe(g, `${BURST} --resource|ki,1,Ki`), /Not enough Ki/);
+  assert.equal(attribute(g, 'ki').get('current'), 0);
+  assert.equal(links(g).length, 0);
+  assert.equal(g.api.ofType('graphic').length, 1, 'only the wizard is left');
+});
+
 // ---- options ----
 
 for (const [option, complaint] of [

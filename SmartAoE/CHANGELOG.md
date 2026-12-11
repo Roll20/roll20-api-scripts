@@ -38,6 +38,7 @@ SmartAoE gets spell templates for common area spells, the house look shared by M
 - **`--controlTokName|self` with a cone, line or wall** is now refused with the "Config Error" message, as documented. The check never looked at the shape, so any floating AoE with a radius was let through and drawn around the caster.
 - **Triggering a caster with two or more AoEs** counts each AoE's cover on its own. The second AoE used to add its squares to the first one's total, so a token only partly in each could pass `--minTokArea` for the second AoE when it should not.
 - **Nothing is left behind when Roll20 will not make the AoE drawing.** The control token stayed on the map and the AoE's turn stayed in the turn tracker, although the message said the AoE was not made.
+- **An AoE that cannot be made costs nothing.** If Roll20 will not make the drawing, or the control token cannot be placed, the `--resource` (such as a spell slot) is no longer spent, the `--casterCondition` is not added and the `--spawnSound` does not play.
 - **`!smartaoe set language` refuses built-in JavaScript names.** A word such as `constructor` used to be saved as the language, and menus and messages could then fail.
 - **Hebrew reads from right to left** in every chat card, message and results card, as it already did in the Help handout. Commands, `--parameters`, names and damage such as `12 / 6` keep their own order inside it.
 
