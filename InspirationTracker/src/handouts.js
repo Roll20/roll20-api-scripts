@@ -29,7 +29,8 @@ export const STYLE = {
   table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
   th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
   td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
-  code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
+  // Long commands wrap, or they push a table's next column out of the box
+  code: 'font-family:monospace;color:#ffd58a;',
   link: `color:${COLOR_ACCENT};`,
   footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
   btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,

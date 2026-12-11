@@ -16,7 +16,6 @@ import {
   getCodeDirectionStyle,
   getDirectionStyle,
   getLocale,
-  isRtl,
   keepCodeLtr,
   keepLtr,
   LOCALE_DEFINITIONS,
@@ -90,11 +89,7 @@ export function buildHelpHtml(locale) {
   const lang = getLocale(locale);
   const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
   const raw = (key) => tRaw(`handout.${key}`, lang);
-  // Long commands wrap in a right-to-left language: the table would grow past
-  // the handout's left edge, which cannot be scrolled to
-  const codeStyle = isRtl(lang)
-    ? `${STYLE.code}${getCodeDirectionStyle(lang)}white-space:normal;`
-    : STYLE.code;
+  const codeStyle = `${STYLE.code}${getCodeDirectionStyle(lang)}`;
   const code = (text) => `<span style="${codeStyle}">${escapeHtml(text)}</span>`;
   const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
 

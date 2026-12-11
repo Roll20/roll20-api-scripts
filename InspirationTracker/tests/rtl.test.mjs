@@ -144,8 +144,6 @@ test('the Hebrew Help handout keeps code and sheet names left to right, and head
   const headings = help.match(/<th style="[^"]*"/g);
   assert.ok(headings.length >= 10);
   assert.ok(headings.every((th) => th.endsWith('text-align:right;"')));
-  // A long command wraps, so the next column is not pushed off the left edge
-  assert.match(help, /unicode-bidi:embed[^"]*white-space:normal;">.*?!inspiration pool add/);
   assert.ok(help.includes(ltr('InspirationTracker - Command Deck')));
   // A language button's flag stays in front of its code
   assert.match(help, /href="!inspiration set language fr" style="[^"]*direction:ltr/);
@@ -176,4 +174,14 @@ test('words that are not languages are refused, even the names every object has'
   // Other names for a language still work
   await g.say('set language EN');
   assert.equal(g.api.itState().config.language, 'en-US');
+});
+
+test('long commands in the Help handout wrap in every language, so descriptions stay in the box', async () => {
+  const g = await game('he');
+  for (const locale of ['he', 'en-US', 'de', 'ja']) {
+    await g.say(`set language ${locale}`);
+    const commands = g.notes('Help').match(/<span style="font-family:monospace[^"]*"/g);
+    assert.ok(commands.length >= 10, locale);
+    assert.ok(!commands.some((span) => span.includes('nowrap')), locale);
+  }
 });

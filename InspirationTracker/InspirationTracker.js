@@ -5,7 +5,7 @@
  * Name: InspirationTracker
  * Script: InspirationTracker.js
  * Version: 1.1.0
- * Built: 2026-12-11T01:43:50.420Z
+ * Built: 2026-12-11T02:11:01.624Z
  */
 const InspirationTrackerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const InspirationTrackerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'InspirationTracker';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T01:43:50.420Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T02:11:01.624Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -13224,7 +13224,8 @@ const InspirationTrackerMod = (() => {
     table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
     th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
     td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
-    code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
+    // Long commands wrap, or they push a table's next column out of the box
+    code: 'font-family:monospace;color:#ffd58a;',
     link: `color:${COLOR_ACCENT};`,
     footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
     btn: `background:${COLOR_BUTTON_BG};color:${COLOR_BUTTON_TEXT};padding:3px 9px;border-radius:3px;text-decoration:none;font-size:0.9em;display:inline-block;margin:2px 3px;font-weight:bold;`,
@@ -13380,11 +13381,7 @@ const InspirationTrackerMod = (() => {
     const lang = getLocale(locale);
     const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
     const raw = (key) => tRaw(`handout.${key}`, lang);
-    // Long commands wrap in a right-to-left language: the table would grow past
-    // the handout's left edge, which cannot be scrolled to
-    const codeStyle = isRtl(lang)
-      ? `${STYLE.code}${getCodeDirectionStyle(lang)}white-space:normal;`
-      : STYLE.code;
+    const codeStyle = `${STYLE.code}${getCodeDirectionStyle(lang)}`;
     const code = (text) => `<span style="${codeStyle}">${escapeHtml(text)}</span>`;
     const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
 
