@@ -23,7 +23,16 @@ import {
   SCRIPT_VERSION,
 } from './constants.js';
 import { buildLocaleFlag } from './chat.js';
-import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
+import {
+  getDirectionStyle,
+  getLocale,
+  isRtl,
+  keepCodeLtr,
+  LOCALE_DEFINITIONS,
+  sideStyle,
+  t,
+  tRaw,
+} from './i18n.js';
 import { COMMAND_LIST } from './menu.js';
 import { getLang } from './state.js';
 import { ensureIcon, escapeHtml } from './utils.js';
@@ -58,7 +67,9 @@ const STYLE = {
 export function buildLocaleButton(locale, current) {
   const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
   const command = `${COMMAND} set language ${locale.code}`;
-  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  // The flag goes before the code, with its margin between them
+  const direction = isRtl(current) ? 'direction:ltr;' : '';
+  return `<a href="${escapeHtml(command)}" style="${style}white-space:nowrap;${direction}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
 }
 
 /**
@@ -66,10 +77,12 @@ export function buildLocaleButton(locale, current) {
  *
  * @param {string[]} headings Column headings (escaped here).
  * @param {string[][]} rows Row cells (trusted HTML).
+ * @param {string} lang Locale code.
  * @returns {string} HTML string.
  */
-function table(headings, rows) {
-  const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+function table(headings, rows, lang) {
+  const th = sideStyle(STYLE.th, lang);
+  const head = headings.map((h) => `<th style="${th}">${escapeHtml(h)}</th>`).join('');
   const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
   const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
   return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
@@ -121,7 +134,7 @@ export function buildHelpHtml(locale) {
   ]);
   const { maintainer } = AUTHOR_LINKS;
 
-  return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+  const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     <div style="${STYLE.header}">
       <h1 style="${STYLE.h1}">✦ ${SCRIPT_NAME} ✦</h1>
       <p style="${STYLE.subtitle}">${h('versionLabel')} ${SCRIPT_VERSION} • ${h('subtitle')}</p>
@@ -137,18 +150,20 @@ export function buildHelpHtml(locale) {
       'templates',
       `${list(raw('templates.points'))}${table(
         [t('handout.templates.colPlaceholder', lang), t('handout.templates.colMeaning', lang)],
-        raw('templates.placeholders').map(([text, meaning]) => [code(text), escapeHtml(meaning)])
+        raw('templates.placeholders').map(([text, meaning]) => [code(text), escapeHtml(meaning)]),
+        lang
       )}`
     )}
-    ${section('commands', `${p('commands.intro')}${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
-    ${section('settings', `${p('settings.intro')}${table([t('handout.settings.colKey', lang), t('handout.settings.colDesc', lang)], settings)}`)}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colLanguage', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('commands', `${p('commands.intro')}${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands, lang)}`)}
+    ${section('settings', `${p('settings.intro')}${table([t('handout.settings.colKey', lang), t('handout.settings.colDesc', lang)], settings, lang)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colLanguage', lang), t('handout.languages.colNative', lang)], locales, lang)}`)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.maintainer')} <a href="${escapeHtml(maintainer.profile)}" style="${STYLE.link}">${escapeHtml(maintainer.name)}</a> • <a href="${escapeHtml(maintainer.github)}" style="${STYLE.link}">GitHub</a></p>`
     )}
     <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION}</div>
   </div>`;
+  return keepCodeLtr(html, lang);
 }
 
 /**

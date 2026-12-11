@@ -92,6 +92,8 @@ Found by testing in a live game:
 
 `src/locales/locale/en-US.js` is the source. Text used inside a prompt must not contain `,`, `|`, `{` or `}`. Pack labels (button names, group names, check names) are not translated yet: they come from the pack.
 
+Hebrew reads from right to left. `buildCard`, `buildLine`, `whisperWarning`, `whisperError` and the handouts set the direction, and pass their finished HTML through `keepCodeLtr` (`src/i18n.js`), which keeps commands, sums and English left to right. It relies on `<` and `>` being escaped in text and attributes. A style that names a side goes through `sideStyle`. Other languages get nothing added.
+
 ## Conventions
 
 - One command word, `!actiondeck`. No aliases.

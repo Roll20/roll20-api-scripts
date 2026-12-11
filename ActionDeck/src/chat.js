@@ -20,6 +20,8 @@ import {
   HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
+import { getDirectionStyle, keepCodeLtr, sideStyle } from './i18n.js';
+import { getLang } from './state.js';
 import { escapeForChat, escapeHtml } from './utils.js';
 
 const CHAT_CARD_STYLE = [
@@ -141,6 +143,18 @@ const SECTION_LABEL_STYLE = [
 const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
 
 /**
+ * Adds the text direction of the language in use to a box's style. It goes
+ * last, because it has to win over a card's own text-align.
+ *
+ * @param {string} style CSS declarations.
+ * @returns {string} The same CSS, with the direction for a right-to-left language.
+ */
+function directed(style) {
+  const direction = getDirectionStyle(getLang());
+  return direction ? `${style};${direction}` : style;
+}
+
+/**
  * Returns the whisper target for a player, falling back to all GMs.
  *
  * Double quotes are stripped so the name is safe inside /w "name".
@@ -198,7 +212,10 @@ export function whisperWarning(playerId, message) {
     'border-radius:4px',
     'font-size:0.95em',
   ].join(';');
-  const html = `<div style="${style}">${escapeHtml(message)}</div>`;
+  const html = keepCodeLtr(
+    `<div style="${directed(style)}">${escapeHtml(message)}</div>`,
+    getLang()
+  );
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
 }
 
@@ -222,7 +239,10 @@ export function whisperError(playerId, message, hint) {
   const hintHtml = hint
     ? `<div style="margin-top:3px;font-size:0.9em">${escapeForChat(hint)}</div>`
     : '';
-  const html = `<div style="${style}"><strong>${escapeForChat(message)}</strong>${hintHtml}</div>`;
+  const html = keepCodeLtr(
+    `<div style="${directed(style)}"><strong>${escapeForChat(message)}</strong>${hintHtml}</div>`,
+    getLang()
+  );
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
 }
 
@@ -235,12 +255,13 @@ export function whisperError(playerId, message, hint) {
  */
 export function buildCard(title, body) {
   const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
-  return [
-    `<div style="${CHAT_CARD_STYLE}">`,
+  const html = [
+    `<div style="${directed(CHAT_CARD_STYLE)}">`,
     `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
     `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
     '</div>',
   ].join('');
+  return keepCodeLtr(html, getLang());
 }
 
 /**
@@ -253,7 +274,7 @@ export function buildCard(title, body) {
  */
 export function buildLine(html, extraStyle = '') {
   const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-  return `<div style="${style}">${html}</div>`;
+  return keepCodeLtr(`<div style="${directed(style)}">${html}</div>`, getLang());
 }
 
 /**
@@ -559,9 +580,9 @@ function itemCell(item, { lines, width = '', colspan = 1 }) {
 
 /**
  * Draws the rows of a card that pair a label with a value: a button goes in a
- * fixed-width column at the right-hand edge, so the buttons of every row form
- * one straight column of one width and height; text goes in a right-hand
- * column of its own. The labels are shown as written, so sheet text in them
+ * fixed-width column at the far edge, so the buttons of every row form one
+ * straight column of one width and height; text goes in a column of its own
+ * there. The labels are shown as written, so sheet text in them
  * cannot run as chat commands.
  *
  * @param {Array<Array<string>>} rows Label (escaped) and value HTML of each row.
@@ -570,13 +591,18 @@ function itemCell(item, { lines, width = '', colspan = 1 }) {
  */
 function rowsTable(rows, lines) {
   const width = `${VALUE_BUTTON_PX}px`;
+  const sided = (style) => sideStyle(style, getLang());
+  const labelStyle = sided(
+    `color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;border:none`
+  );
+  const valueStyle = sided('text-align:right;vertical-align:middle;border:none');
   const body = rows.map(([label, value]) => {
-    const labelCell = `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;border:none">${escapeForChat(label)}</td>`;
+    const labelCell = `<td style="${labelStyle}">${escapeForChat(label)}</td>`;
     if (parseButton(value) || !value || visibleLength(value) <= 2) {
       // A button, or a mark such as ✓ in its place, in the button column.
       return `<tr>${labelCell}${itemCell(value || '', { lines, width })}</tr>`;
     }
-    return `<tr>${labelCell}<td style="text-align:right;vertical-align:middle;border:none">${value}</td></tr>`;
+    return `<tr>${labelCell}<td style="${valueStyle}">${value}</td></tr>`;
   });
   return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
 }

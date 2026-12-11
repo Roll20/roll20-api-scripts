@@ -22,7 +22,7 @@ import {
   SCRIPT_VERSION,
 } from './constants.js';
 import { entryButtons, entryLabel, groupedEntries, isStale, resourceValue } from './deck.js';
-import { getDirectionStyle, t } from './i18n.js';
+import { getDirectionStyle, keepCodeLtr, sideStyle, t } from './i18n.js';
 import { controllers, getAttr } from './sheet.js';
 import { getDeck, getLang, getSettings, getState } from './state.js';
 import { ensureIcon, escapeHtml, escapeQueryLabel, toText } from './utils.js';
@@ -148,25 +148,27 @@ export function macroCommand(charId, lang) {
 export function buildDeckHtml(charId, lang) {
   const character = getObj('character', charId);
   const name = character?.get('name') || '?';
+  const detailStyle = sideStyle(STYLE.detail, lang);
+  const buttonsStyle = sideStyle(STYLE.buttons, lang);
   const sections = groupedEntries(charId).map(({ group, entries }) => {
     const rows = entries.map((entry) => {
       const label = escapeHtml(entryLabel(charId, entry));
       if (isStale(charId, entry)) {
-        return `<tr><td style="${STYLE.stale}">${label}</td><td style="${STYLE.buttons}"><span style="${STYLE.detail}">${escapeHtml(t('deck.stale', lang))}</span></td></tr>`;
+        return `<tr><td style="${STYLE.stale}">${label}</td><td style="${buttonsStyle}"><span style="${detailStyle}">${escapeHtml(t('deck.stale', lang))}</span></td></tr>`;
       }
       const buttons = entryButtons(charId, entry);
       if (entry.kind === ENTRY_KIND.RESOURCE) {
         const { value, max } = resourceValue(charId, entry);
         const shown = max === null ? `${value}` : `${value} / ${max}`;
-        return `<tr><td style="${STYLE.name}">${label}</td><td style="${STYLE.buttons}">${deckButtonHtml(buttons[0])}<span style="${STYLE.value}">${shown}</span>${deckButtonHtml(buttons[1])}</td></tr>`;
+        return `<tr><td style="${STYLE.name}">${label}</td><td style="${buttonsStyle}">${deckButtonHtml(buttons[0])}<span style="${STYLE.value}">${shown}</span>${deckButtonHtml(buttons[1])}</td></tr>`;
       }
       if (entry.kind === ENTRY_KIND.COMMAND) {
         return `<tr><td style="${STYLE.name}" colspan="2">${buttons.map(deckButtonHtml).join('')}</td></tr>`;
       }
       const ammo = entry.ammoAttr
-        ? `<span style="${STYLE.detail}">${escapeHtml(entry.ammoLabel)} ${escapeHtml(toText(getAttr(charId, entry.ammoAttr)) || '0')}</span>`
+        ? `<span style="${detailStyle}">${escapeHtml(entry.ammoLabel)} ${escapeHtml(toText(getAttr(charId, entry.ammoAttr)) || '0')}</span>`
         : '';
-      return `<tr><td style="${STYLE.name}">${label}${ammo}</td><td style="${STYLE.buttons}">${buttons.map(deckButtonHtml).join('')}</td></tr>`;
+      return `<tr><td style="${STYLE.name}">${label}${ammo}</td><td style="${buttonsStyle}">${buttons.map(deckButtonHtml).join('')}</td></tr>`;
     });
     return { title: group || t('deck.ungrouped', lang), rows };
   });
@@ -203,7 +205,7 @@ export function deckFrame(name, sections, footerHtml, lang, emptyHtml) {
           )
           .join('')
       : `<p style="${STYLE.empty}">${emptyHtml}</p>`;
-  return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+  const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     <div style="${STYLE.header}">
       <h1 style="${STYLE.h1}">✦ ${escapeHtml(name)} ✦</h1>
       <p style="${STYLE.subtitle}">${SCRIPT_NAME} • v${SCRIPT_VERSION}</p>
@@ -214,6 +216,7 @@ export function deckFrame(name, sections, footerHtml, lang, emptyHtml) {
       <div>${escapeHtml(t('deck.footer', lang, { command: COMMAND }))}</div>
     </div>
   </div>`;
+  return keepCodeLtr(html, lang);
 }
 
 /**
