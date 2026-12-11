@@ -183,6 +183,24 @@ describe('things that go missing', () => {
     assert.equal(spawnsSoon(game), 0, 'another token does');
   });
 
+  test("area=selected for several effects is the selected token's area for all, in any order", () => {
+    for (const selectedFirst of [true, false]) {
+      const { game, token: zone } = withEffect();
+      const other = addToken(game, { name: 'Far', left: 1750 });
+      game.command('!pagefx create', [other]);
+      game.command(`!pagefx fx explode-fire --ids ${other.id}`);
+      const order = selectedFirst ? [zone, other] : [other, zone];
+      const ids = order.map((o) => o.id).join(',');
+      game.command(`!pagefx trigger add enter stop area=selected who=all --ids ${ids}`, [zone]);
+      const hero = addToken(game, { name: 'Hero', left: 70, top: 70 });
+      game.edit(hero, { left: 1750, top: 700 });
+      const enabled = () => [effectOf(game, zone).enabled, effectOf(game, other).enabled];
+      assert.deepEqual(enabled(), [true, true], `entering the other area does nothing: ${ids}`);
+      game.edit(hero, { left: 700, top: 700 });
+      assert.deepEqual(enabled(), [false, false], `entering the selected one stops both: ${ids}`);
+    }
+  });
+
   test("area=selected with the effect's own token selected means its own area", () => {
     const { game, token, ids } = withEffect();
     game.command(`!pagefx trigger add enter stop area=selected ${ids}`, [token]);

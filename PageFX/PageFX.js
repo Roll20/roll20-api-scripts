@@ -5,7 +5,7 @@
  * Name: PageFX
  * Script: PageFX.js
  * Version: 2.1.0
- * Built: 2026-12-11T01:57:37.863Z
+ * Built: 2026-12-11T02:11:52.692Z
  */
 const PageFXMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const PageFXMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'PageFX';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T01:57:37.863Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T02:11:52.692Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -19017,10 +19017,13 @@ const PageFXMod = (() => {
         if (effect.triggers.length >= MAX_TRIGGERS) {
           return { key: 'errors.tooManyTriggers', vars: { max: MAX_TRIGGERS } };
         }
-        if (trigger.token === effect.id && trigger.event !== 'turn') {
-          trigger.token = null;
-        }
-        effect.triggers.push({ ...trigger, names: [...trigger.names] });
+        // An effect's own token needs no naming: its own area is the default
+        const own = trigger.token === effect.id && trigger.event !== 'turn';
+        effect.triggers.push({
+          ...trigger,
+          token: own ? null : trigger.token,
+          names: [...trigger.names],
+        });
         primeInside(effect.id);
         return null;
       },

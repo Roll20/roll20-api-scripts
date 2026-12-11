@@ -715,10 +715,13 @@ function handleTriggerAdd(ctx, words) {
       if (effect.triggers.length >= MAX_TRIGGERS) {
         return { key: 'errors.tooManyTriggers', vars: { max: MAX_TRIGGERS } };
       }
-      if (trigger.token === effect.id && trigger.event !== 'turn') {
-        trigger.token = null;
-      }
-      effect.triggers.push({ ...trigger, names: [...trigger.names] });
+      // An effect's own token needs no naming: its own area is the default
+      const own = trigger.token === effect.id && trigger.event !== 'turn';
+      effect.triggers.push({
+        ...trigger,
+        token: own ? null : trigger.token,
+        names: [...trigger.names],
+      });
       primeInside(effect.id);
       return null;
     },
