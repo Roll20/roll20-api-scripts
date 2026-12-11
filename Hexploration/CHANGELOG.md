@@ -36,6 +36,8 @@ Map pins and whole areas as hidden locations, GM reticles for hidden places, exp
 - In Hebrew, chat cards, warnings and errors read from right to left, with values and buttons on the left. Commands, colours and English names stay left to right, in chat and in the handouts.
 - A Calibrate that fails no longer removes the calibration the page already had.
 - `!hexploration set constructor x` says the setting is unknown, rather than that its value is not valid.
+- A Fill, Inverse Fill or Conceal that cannot go ahead, because it would need too many hexes or its shapes cover none, no longer deletes the drawn shapes.
+- Deleting a hex by hand also brings its hidden location token or pin out of hiding and removes its hidden place's reticle. Locations you have already shown or moved, and anything another hex uses, are left alone.
 
 ## [2.0.3] - 2026-11-01
 

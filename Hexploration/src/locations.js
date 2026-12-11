@@ -101,6 +101,17 @@ export function getHexIcon(hex) {
 }
 
 /**
+ * Returns true when a location is hidden from the players: a token on the GM
+ * layer, or a pin only the GM sees.
+ *
+ * @param {object} icon Roll20 graphic or pin.
+ * @returns {boolean} True when hidden.
+ */
+export function isIconHidden(icon) {
+  return isPin(icon) ? !toText(icon.get('visibleTo')) : icon.get('layer') === LAYER_GM;
+}
+
+/**
  * Returns the name announced when a hex is discovered: the icon's name (a
  * pin's title), or the hex's own name.
  *

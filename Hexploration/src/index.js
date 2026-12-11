@@ -9,15 +9,14 @@ import {
   SCRIPT_VERSION,
 } from './constants.js';
 import { refreshPage, refreshToken } from './cover.js';
-import { pruneMissingHexes } from './hexes.js';
+import { forgetHex, pruneMissingHexes } from './hexes.js';
 import { t } from './i18n.js';
 import { installHandouts } from './journals.js';
 import { sendStartMessage } from './ready.js';
-import { removeLabel, repairLabelFonts } from './locations.js';
+import { checkAreaLinks, repairLabelFonts } from './locations.js';
 import { revealAroundToken, handleTokenChange } from './reveal.js';
 import {
   applyGlobalConfig,
-  deleteHexRecord,
   deletePageData,
   getConfig,
   getCoveredTokens,
@@ -55,7 +54,7 @@ function guarded(label, fn) {
 }
 
 /**
- * Forgets a hex whose path was deleted by hand.
+ * Forgets a hex whose path was deleted by hand, and clears up after it.
  *
  * @param {object} path Deleted Roll20 path.
  * @returns {void}
@@ -63,8 +62,8 @@ function guarded(label, fn) {
 function handlePathDestroyed(path) {
   const found = getHexByPathId(path.get('_id'));
   if (found) {
-    removeLabel(found.hex);
-    deleteHexRecord(found.pageId, found.key);
+    forgetHex(found.pageId, found.key);
+    checkAreaLinks(found.pageId);
     refreshPage(found.pageId);
   }
 }

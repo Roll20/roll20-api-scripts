@@ -277,11 +277,11 @@ function reportFill(playerId, summary) {
  * @param {object} msg Chat message.
  * @param {object} ctx Page context.
  * @param {number[][]} allCells Cells to cover (duplicates are ignored).
- * @param {object[]} sources Saved source polygons.
+ * @param {object[]} paths Drawn shapes the fill uses up.
  * @param {string} kind Fill kind.
  * @returns {void}
  */
-function startFill(msg, ctx, allCells, sources, kind) {
+function startFill(msg, ctx, allCells, paths, kind) {
   const seen = new Set();
   const cells = allCells.filter(([r, c]) => {
     const key = hexKey(r, c);
@@ -292,7 +292,7 @@ function startFill(msg, ctx, allCells, sources, kind) {
     return;
   }
   const result = fillCells(ctx, cells, {
-    sources,
+    paths,
     kind,
     onDone: (summary) => {
       refreshPage(ctx.pageId);
@@ -329,12 +329,7 @@ function commandFill(msg, inverse) {
   const cells = inverse
     ? cellsOutsidePaths(ctx, selection.paths)
     : cellsInPaths(ctx, selection.paths);
-  if (cells.length === 0) {
-    fail(msg.playerid, 'emptyArea');
-    return;
-  }
-  const sources = consumeSourcePaths(selection.paths);
-  startFill(msg, ctx, cells, sources, inverse ? 'fillInverse' : 'fill');
+  startFill(msg, ctx, cells, selection.paths, inverse ? 'fillInverse' : 'fill');
 }
 
 /**
@@ -354,8 +349,7 @@ function commandConceal(msg) {
     return;
   }
   const cells = [...cellsInPaths(ctx, selection.paths), ...cellsUnderTokens(ctx, selection.tokens)];
-  const sources = consumeSourcePaths(selection.paths);
-  startFill(msg, ctx, cells, sources, 'conceal');
+  startFill(msg, ctx, cells, selection.paths, 'conceal');
 }
 
 /**

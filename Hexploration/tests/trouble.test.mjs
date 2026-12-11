@@ -558,3 +558,193 @@ describe('the handouts', () => {
     assert.equal(game.ofType('handout').filter((h) => /Help/.test(h.attrs.name)).length, 1);
   });
 });
+
+describe('refused commands leave the drawn shapes alone', () => {
+  for (const command of ['fill', 'fill inverse', 'conceal']) {
+    it(`${command} over too many hexes`, () => {
+      const game = start();
+      const page = game.objects.get('page1');
+      page.set({ width: 220, height: 220 });
+      const shape =
+        command === 'fill inverse'
+          ? drawRect(game, 0, 0, 200, 200)
+          : drawRect(game, 0, 0, 15000, 15000);
+      assert.match(reply(game, command, [shape]), /too many|limit|20,?000/i);
+      assert.ok(game.objects.has(shape.id));
+      assert.equal(hexes(game).length, 0);
+      assert.equal(game.hexState().lastFill, null);
+    });
+  }
+
+  for (const command of ['fill', 'conceal']) {
+    it(`${command} with a shape that holds no hex centre`, () => {
+      const game = start();
+      const [x, y] = hexToPixel(GRID, 2, 2);
+      const shape = drawRect(game, x + 15, y + 15, x + 20, y + 20);
+      reply(game, command, [shape]);
+      assert.ok(game.objects.has(shape.id));
+      assert.equal(hexes(game).length, 0);
+    });
+  }
+
+  it('a conceal that works still uses the shapes up, and Undo draws them again', () => {
+    const game = start();
+    const shape = drawRect(game, 0, 0, 300, 300);
+    game.command('!hexploration conceal', [shape]);
+    assert.ok(!game.objects.has(shape.id));
+    assert.ok(hexes(game).length > 0);
+    game.command('!hexploration undo');
+    assert.equal(game.ofType('pathv2').length, 1);
+  });
+});
+
+describe('a hex deleted by hand', () => {
+  /** Deletes a hex's path as the GM would. */
+  function deleteHex(game, row, col) {
+    game.deleteObj(game.objects.get(hexAt(game, row, col).id));
+    assert.equal(hexAt(game, row, col), undefined);
+  }
+
+  function mark(game, obj) {
+    game.command('!hexploration mark', [obj]);
+  }
+
+  function addPin(game, row, col, attrs = {}) {
+    const [x, y] = hexToPixel(GRID, row, col);
+    return game.add('pin', { _pageid: 'page1', x, y, title: 'Mill', visibleTo: 'all', ...attrs });
+  }
+
+  it('gives back its hidden location token, on the layer it came from', () => {
+    const game = start();
+    fill(game);
+    const token = addToken(game, 2, 2);
+    const house = addToken(game, 4, 4, { layer: 'map' });
+    mark(game, token);
+    mark(game, house);
+    assert.equal(house.get('layer'), 'gmlayer');
+    deleteHex(game, 2, 2);
+    assert.equal(token.get('layer'), 'objects');
+    assert.equal(house.get('layer'), 'gmlayer');
+    deleteHex(game, 4, 4);
+    assert.equal(house.get('layer'), 'map');
+  });
+
+  it('gives back its hidden map pin', () => {
+    const game = start();
+    fill(game);
+    const pin = addPin(game, 2, 2, { visibleTo: 'p1' });
+    mark(game, pin);
+    assert.equal(pin.get('visibleTo'), '');
+    deleteHex(game, 2, 2);
+    assert.equal(pin.get('visibleTo'), 'p1');
+  });
+
+  it('leaves a location the GM has already moved or shown where it is', () => {
+    const game = start();
+    fill(game);
+    const token = addToken(game, 2, 2);
+    const pin = addPin(game, 3, 3);
+    mark(game, token);
+    mark(game, pin);
+    token.set('layer', 'map');
+    pin.set('visibleTo', 'p1');
+    deleteHex(game, 2, 2);
+    deleteHex(game, 3, 3);
+    assert.equal(token.get('layer'), 'map');
+    assert.equal(pin.get('visibleTo'), 'p1');
+  });
+
+  it('copes when its location token has gone too', () => {
+    const game = start();
+    fill(game);
+    const token = addToken(game, 2, 2);
+    mark(game, token);
+    vanish(game, token.id);
+    deleteHex(game, 2, 2);
+    assert.deepEqual(
+      game.logs.filter((l) => /ERROR/.test(l)),
+      []
+    );
+  });
+
+  it('takes its hidden place reticle and label with it, and no others', () => {
+    const game = start();
+    fill(game);
+    for (const [row, col, name] of [
+      [2, 2, 'Mill'],
+      [4, 4, 'Cave'],
+    ]) {
+      game.command(`!hexploration place ${name}`, [game.objects.get(hexAt(game, row, col).id)]);
+    }
+    const mine = game.add('text', { _pageid: 'page1', layer: 'gmlayer', text: 'My note' });
+    const mill = { ...hexAt(game, 2, 2) };
+    const cave = { ...hexAt(game, 4, 4) };
+    assert.ok(game.objects.has(mill.reticleId) && game.objects.has(mill.nameId));
+    deleteHex(game, 2, 2);
+    assert.ok(!game.objects.has(mill.reticleId));
+    assert.ok(!game.objects.has(mill.nameId));
+    assert.ok(game.objects.has(cave.reticleId));
+    assert.ok(game.objects.has(cave.nameId));
+    assert.ok(game.objects.has(mine.id));
+  });
+
+  it('leaves the greyed reticle of a place that was found before', () => {
+    const game = start({ revealDistance: 0 });
+    fill(game);
+    const at = game.objects.get(hexAt(game, 2, 2).id);
+    game.command('!hexploration place Mill', [at]);
+    const { reticleId } = hexAt(game, 2, 2);
+    game.command('!hexploration reveal', [at]);
+    fill(game);
+    deleteHex(game, 2, 2);
+    assert.ok(game.objects.has(reticleId));
+  });
+
+  it('leaves a location token and reticle that another hex still uses', () => {
+    const game = start();
+    fill(game);
+    const token = addToken(game, 2, 2);
+    mark(game, token);
+    game.command('!hexploration place Mill', [game.objects.get(hexAt(game, 2, 2).id)]);
+    const { iconId, reticleId } = hexAt(game, 2, 2);
+    Object.assign(hexAt(game, 4, 4), { iconId, reticleId });
+    deleteHex(game, 2, 2);
+    assert.equal(token.get('layer'), 'gmlayer');
+    assert.ok(game.objects.has(reticleId));
+  });
+
+  it('keeps the rest of an area location hidden when one of its outer hexes goes', () => {
+    const game = start();
+    fill(game);
+    const town = addToken(game, 3, 3, { width: 220, height: 220 });
+    mark(game, town);
+    const { area } = hexAt(game, 3, 3);
+    assert.ok(area.length > 1);
+    deleteHex(game, ...area[0].split(',').map(Number));
+    assert.equal(town.get('layer'), 'gmlayer');
+    assert.deepEqual([...hexAt(game, 3, 3).area], [...area].slice(1));
+    deleteHex(game, 3, 3);
+    assert.equal(town.get('layer'), 'objects');
+    assert.ok(Object.values(game.hexState().pages.page1.hexes).every((hex) => !hex.areaKey));
+  });
+
+  for (const [when, act] of [
+    ['a rescan', (game) => game.command('!hexploration rescan')],
+    ['a restart', (game) => game.ready()],
+  ]) {
+    it(`is tidied up by ${when} when it was deleted without the Mod noticing`, () => {
+      const game = start();
+      fill(game);
+      const token = addToken(game, 2, 2);
+      mark(game, token);
+      game.command('!hexploration place Mill', [game.objects.get(hexAt(game, 2, 2).id)]);
+      const hex = { ...hexAt(game, 2, 2) };
+      vanish(game, hex.id);
+      act(game);
+      assert.equal(hexAt(game, 2, 2), undefined);
+      assert.equal(token.get('layer'), 'objects');
+      assert.ok(!game.objects.has(hex.reticleId));
+      assert.ok(!game.objects.has(hex.nameId));
+    });
+  }
+});

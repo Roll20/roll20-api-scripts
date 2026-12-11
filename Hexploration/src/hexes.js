@@ -27,6 +27,7 @@ import {
   detachIcon,
   findLocationTokens,
   getHexIcon,
+  isIconHidden,
   isPin,
   linkArea,
   moveAreaLinks,
@@ -127,6 +128,31 @@ export function removeHex(pageId, key, show = false) {
 }
 
 /**
+ * Forgets a hex whose path is gone, and clears up after it: its name label
+ * and place reticle are removed, and its location comes out of hiding. A
+ * reticle or location another hex uses is left alone, and so is a location
+ * the GM has already shown or moved to another layer.
+ *
+ * @param {string} pageId Page ID.
+ * @param {string} key "row,col" key.
+ * @returns {void}
+ */
+export function forgetHex(pageId, key) {
+  const hex = deleteHexRecord(pageId, key);
+  if (!hex) {
+    return;
+  }
+  const others = getPageHexes(pageId);
+  removeLabel(hex);
+  if (!others.some((other) => other.reticleId === hex.reticleId)) {
+    removeReticle(hex);
+  }
+  const icon = getHexIcon(hex);
+  const inUse = others.some((other) => other.iconId === hex.iconId);
+  detachIcon(pageId, hex, !!icon && isIconHidden(icon) && !inUse);
+}
+
+/**
  * Returns the cells whose centres lie inside any of the given paths.
  *
  * @param {object} ctx Page context.
@@ -190,12 +216,12 @@ function iconUndoRecord(pageId, obj) {
  * @param {object} ctx Page context.
  * @param {number[][]} cells Cells to cover.
  * @param {object} options Fill options.
- * @param {object[]} [options.sources] Saved properties of the polygons used (for undo).
+ * @param {object[]} [options.paths] Drawn shapes to use up, once the fill can start.
  * @param {string} options.kind Fill kind for undo ('fill', 'fillInverse', 'conceal').
  * @param {(summary: object) => void} options.onDone Completion callback.
  * @returns {{started: boolean, reason?: string}} Whether the fill started.
  */
-export function fillCells(ctx, cells, { sources = [], kind, onDone }) {
+export function fillCells(ctx, cells, { paths = [], kind, onDone }) {
   if (cells.length > MAX_FILL_HEXES) {
     return { started: false, reason: 'tooMany' };
   }
@@ -209,7 +235,7 @@ export function fillCells(ctx, cells, { sources = [], kind, onDone }) {
     created: [],
     restyled: [],
     icons: [],
-    sources,
+    sources: consumeSourcePaths(paths),
   };
   const summary = { created: 0, restyled: 0, icons: 0, failed: 0, fellBack: false };
   // Area locations are linked once every hex of the fill exists.
@@ -557,8 +583,7 @@ function rescanRecords(ctx, counts) {
     const key = hexKey(hex.row, hex.col);
     const path = getPathObject(hex.id, hex.type);
     if (!path) {
-      removeLabel(hex);
-      deleteHexRecord(ctx.pageId, key);
+      forgetHex(ctx.pageId, key);
       counts.dropped++;
       continue;
     }
@@ -764,7 +789,7 @@ export function resetCalibration(ctx) {
 }
 
 /**
- * Removes stored hexes whose paths no longer exist, on every page. Run on
+ * Forgets stored hexes whose paths no longer exist, on every page. Run on
  * startup, since paths deleted while the API was off fire no events.
  *
  * @returns {{dropped: number, pages: number}} Counts.
@@ -781,10 +806,11 @@ export function pruneMissingHexes() {
     }
     for (const hex of getPageHexes(pageId)) {
       if (!getPathObject(hex.id, hex.type)) {
-        deleteHexRecord(pageId, hexKey(hex.row, hex.col));
+        forgetHex(pageId, hexKey(hex.row, hex.col));
         dropped++;
       }
     }
+    checkAreaLinks(pageId);
   }
   return { dropped, pages };
 }
