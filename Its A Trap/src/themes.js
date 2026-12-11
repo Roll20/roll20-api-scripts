@@ -298,7 +298,9 @@ export function htmlClassicD20Activation(r, versus) {
     if (r.save) {
       appendClassicSaveRow(content, r);
     }
-    appendClassicOutcomeRow(content, r);
+    if (r.attack || r.save) {
+      appendClassicOutcomeRow(content, r);
+    }
   }
   return TrapTheme.htmlTable(content, '#a22', r);
 }

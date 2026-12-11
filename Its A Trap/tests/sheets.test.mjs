@@ -470,3 +470,14 @@ test('Pathfinder: Trap Spotter names the character whose Perception it cannot re
   await api.settle(30);
   assert.match(api.allChat(), /Could not get Perception value for Character Vex\./);
 });
+
+test('a trap with no attack or save says neither HIT nor MISS', async () => {
+  for (const theme of ['pathfinder', 'starfinder', 'dnd35']) {
+    const { api, token } = startWith(theme);
+    const events = await fire(api, token, { damage: '1d6', missHalf: true });
+    assert.equal(events.outcome[0].outcome, 'affected', theme);
+    assert.match(api.allChat(), /Click!/);
+    assert.match(api.allChat(), /Vex/);
+    assert.doesNotMatch(api.allChat(), /HIT!|MISS!|damage/i, theme);
+  }
+});

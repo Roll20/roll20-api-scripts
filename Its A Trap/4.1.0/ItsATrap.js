@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-11T03:05:29.605Z
+ * Built: 2026-12-11T03:06:18.784Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T03:05:29.605Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T03:06:18.784Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -21036,7 +21036,9 @@ const ItsaTrapMod = (() => {
       if (r.save) {
         appendClassicSaveRow(content, r);
       }
-      appendClassicOutcomeRow(content, r);
+      if (r.attack || r.save) {
+        appendClassicOutcomeRow(content, r);
+      }
     }
     return TrapTheme.htmlTable(content, '#a22', r);
   }
