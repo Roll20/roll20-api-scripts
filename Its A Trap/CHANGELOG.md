@@ -36,8 +36,8 @@ It's a Trap! gets the house look shared by MidNiteShadow7's Mods (an optional re
 - A language It's a Trap! doesn't have, such as `!itsatrap lang klingon`, switched the game to English. It is now refused, and the language stays as it was. The same goes for the One-Click option.
 - Names built into JavaScript, such as `constructor`, were taken for languages. They are now refused too.
 - In Hebrew, chat cards, warnings and errors run from right to left, so sentences that mix Hebrew with numbers or English come out in the right order. Values sit on the left of their labels, and commands, names and distances keep their own order. The Help handout's table headings sit on the right, and flags no longer cover the language codes. Other languages are unchanged.
-- Burn Bryte: deleting any token caused an error that could stop the Mod sandbox, and passive Perception never worked.
-- `!itsatrap set-setting` with a name built into JavaScript, such as `constructor`, got no reply. It is now refused like any other unknown setting.
+- Burn Bryte: deleting any token crashed the Mod sandbox, and passive Perception never worked.
+- `!itsatrap set-setting` with a name built into JavaScript, such as `constructor`, was accepted as a setting. It is now refused like any other unknown setting.
 - At start-up the GM was told that Token Collisions and Path Math were not installed when they were. TokenMod and ScriptCards were missed in the same way, so the menu left them out of Other Mods and TrapMaker could hide its TokenMod row.
 - World of Darkness (classic) and Burn Bryte: a token with no character moving near a trap whispered a "trap theme failed" error.
 - Pathfinder: when no character sheet could be detected, moving near a trap with a spot DC whispered a "trap theme failed" error. Trap Spotter is now skipped, and passive Perception, when turned on, asks you to set the sheet.
