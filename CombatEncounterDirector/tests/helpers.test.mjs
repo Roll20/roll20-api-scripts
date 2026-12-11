@@ -6,7 +6,7 @@ import test from 'node:test';
 
 import { buildButtonGrid, button, buttonLines } from '../src/chat.js';
 import { stripEnumeration } from '../src/reinforcements.js';
-import { getCleanImgsrc, parenthesised } from '../src/utils.js';
+import { formatTimestamp, getCleanImgsrc, parenthesised } from '../src/utils.js';
 
 const oldStripEnumeration = (name) =>
   name
@@ -87,6 +87,26 @@ test('parenthesised matches the old expression', () => {
   for (const text of texts) {
     assert.equal(parenthesised(text), oldParenthesised(text), text);
   }
+});
+
+test('report times name their time zone, and UTC is UTC', (t) => {
+  const { TZ } = process.env;
+  const { DateTimeFormat } = Intl;
+  t.after(() => {
+    Intl.DateTimeFormat = DateTimeFormat;
+    if (TZ === undefined) {
+      delete process.env.TZ;
+    } else {
+      process.env.TZ = TZ;
+    }
+  });
+  const time = Date.UTC(2026, 0, 2, 3, 4, 5);
+  process.env.TZ = 'UTC';
+  assert.equal(formatTimestamp(time), '02 Jan 2026, 03:04:05 UTC');
+  Intl.DateTimeFormat = undefined;
+  assert.equal(formatTimestamp(time), '02 Jan 2026, 03:04:05 UTC', 'without Intl');
+  process.env.TZ = 'America/New_York';
+  assert.equal(formatTimestamp(time), '01 Jan 2026, 22:04:05 EST', 'without Intl');
 });
 
 test('button height counts the lines a label wraps to', () => {

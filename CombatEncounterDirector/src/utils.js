@@ -309,7 +309,7 @@ export function formatTimestamp(timestamp) {
   // Resolve timezone abbreviation.
   // Prefer Intl.DateTimeFormat which returns named abbreviations (BST, EST…).
   // Fall back to parsing the parenthesised name in toTimeString().
-  let tz = 'UTC';
+  let tz = '';
   if (typeof Intl !== 'undefined' && typeof Intl.DateTimeFormat === 'function') {
     const parts = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(d);
     const tzPart = parts.find((p) => p.type === 'timeZoneName');
@@ -318,16 +318,18 @@ export function formatTimestamp(timestamp) {
     }
   }
 
-  if (tz === 'UTC') {
+  if (!tz) {
     const name = parenthesised(d.toTimeString());
-    if (name) {
-      tz = name
-        .split(' ')
-        .filter(Boolean)
-        .map((w) => w[0])
-        .join('')
-        .toUpperCase();
-    }
+    // The one name whose first letters are not its abbreviation.
+    tz =
+      !name || name === 'Coordinated Universal Time'
+        ? 'UTC'
+        : name
+            .split(' ')
+            .filter(Boolean)
+            .map((w) => w[0])
+            .join('')
+            .toUpperCase();
   }
 
   return `${day} ${month} ${year}, ${hh}:${mm}:${ss} ${tz}`;
