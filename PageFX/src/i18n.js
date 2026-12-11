@@ -114,8 +114,8 @@ const RTL_TEXT = /(\p{Script=Hebrew}+|&quot;)/u;
 const HEBREW = /\p{Script=Hebrew}/u;
 
 // Spaces and punctuation before and after a run, which belong to the sentence.
-const BEFORE_RUN = new Set(' \n\t.,:;•·✦)');
-const AFTER_RUN = new Set(' \n\t.,:;•·✦(');
+const BEFORE_RUN = ' \n\t.,:;•·✦)';
+const AFTER_RUN = ' \n\t.,:;•·✦(';
 
 /**
  * Says whether every bracket in a piece of text is both opened and closed.
@@ -153,15 +153,13 @@ function keepRunLtr(text, before) {
   let start = text.startsWith('-') && HEBREW.test(before) ? 1 : 0;
   let end = text.length;
   const balanced = isBalanced(text);
+  const leading = balanced ? BEFORE_RUN : `${BEFORE_RUN}(`;
+  const trailing = balanced ? AFTER_RUN : `${AFTER_RUN})`;
   const isEntity = () => /&#?\w+;$/.test(text.slice(0, end));
-  while (start < end && (BEFORE_RUN.has(text[start]) || (!balanced && text[start] === '('))) {
+  while (start < end && leading.includes(text[start])) {
     start++;
   }
-  while (
-    end > start &&
-    (AFTER_RUN.has(text[end - 1]) || (!balanced && text[end - 1] === ')')) &&
-    !isEntity()
-  ) {
+  while (end > start && trailing.includes(text[end - 1]) && !isEntity()) {
     end--;
   }
   const run = text.slice(start, end);
