@@ -32,6 +32,7 @@ Combat Encounter Director gets the house look shared by MidNiteShadow7's Mods: t
 - Words that mean something to JavaScript, such as `constructor` and `__proto__`, are refused like any other wrong word. `!ced scale` and `!ced reinforce` did nothing or gave an error, `!ced layer` tried to move the tokens, and `!ced config language` took them as languages. A saved encounter can't be called `__proto__`.
 - Only `!ced` and `!director` as whole words are commands. Anything that began with them ran too: `!cedhide` hid the selected tokens, and another Mod's `!cedric` got an error card.
 - Hints in 23 languages told the GM to type translated commands and words that did not work, such as `!ced encuentro salvar`. They now give the real ones.
+- Labels and messages in 23 languages were translated out of context: AC was alternating current or air conditioning, HP horsepower, Custom a tradition, Party a festival or a political party, and Clear the adjective. They now use each language's own D&D terms, and the same word for the same thing in chat and handouts.
 - The warning that another Mod uses `!director` said `!ced`.
 - The Status report shows the time zone UTC as "UTC", not "CUT".
 - Hebrew reads from right to left in every chat card, warning, error and handout. Labels and values swap sides, and commands, names and numbers such as `+2` stay left to right. Two Hebrew hints showed a translated command, which didn't work; they now show the real one.
