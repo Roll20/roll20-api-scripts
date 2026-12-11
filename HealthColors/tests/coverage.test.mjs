@@ -12,6 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..');
+const CHECK_LOCALE = path.join(ROOT, 'scripts', 'check-locale.mjs');
 
 // Line 3 only runs for nobody.
 const MOD = {
@@ -50,6 +51,7 @@ function measure(t, greeted) {
     ...MOD,
     'tests/greet.test.mjs': `
       import assert from 'node:assert/strict';
+      import { spawnSync } from 'node:child_process';
       import fs from 'node:fs';
       import { test } from 'node:test';
       import { pathToFileURL } from 'node:url';
@@ -59,6 +61,11 @@ function measure(t, greeted) {
         const filename = pathToFileURL(bundle).href;
         vm.runInThisContext(fs.readFileSync(bundle, 'utf8'), { filename });
         assert.equal(globalThis.greet('Ada'), ${JSON.stringify(greeted)});
+      });
+      test('runs a script', () => {
+        const env = { ...process.env, NODE_OPTIONS: '' };
+        const run = spawnSync(process.execPath, [${JSON.stringify(CHECK_LOCALE)}, 'fr'], { encoding: 'utf8', env });
+        assert.equal(run.stdout.trim(), 'fr: ok');
       });`,
   };
   for (const [file, text] of Object.entries(files)) {
@@ -84,14 +91,18 @@ function measure(t, greeted) {
   };
 }
 
-test('coverage is measured in src/ lines, through the bundle the tests load', (t) => {
+test('coverage is measured in src/ lines, through the bundle the tests load, and in scripts/', (t) => {
   const { status, out, lcov, files } = measure(t, 'Ada');
   assert.equal(status, 0, out);
   const [, index] = /^SF:src\/index\.js\n([\s\S]*?)end_of_record/m.exec(lcov);
   assert.match(index, /^DA:2,1$/m, 'the test ran line 2');
   assert.match(index, /^DA:3,0$/m, 'no test ran line 3');
   assert.match(index, /^DA:5,1$/m, 'the test ran line 5');
-  assert.doesNotMatch(lcov, /SF:(?!src\/)/, 'the tests themselves are left out');
+  const [, ran] = /^SF:scripts\/check-locale\.mjs\n([\s\S]*?)end_of_record/m.exec(lcov);
+  assert.match(ran, /^DA:\d+,[1-9]/m, 'a script the tests run is counted');
+  const [, unused] = /^SF:scripts\/bump-version\.mjs\n([\s\S]*?)end_of_record/m.exec(lcov);
+  assert.match(unused, /^LH:0$/m, 'a script no test runs counts as not covered');
+  assert.doesNotMatch(lcov, /SF:(?!src\/|scripts\/)/, 'the tests themselves are left out');
   assert.match(out, /src.index\.js +\d+\.\d%/);
   assert.equal(files.includes('v8'), false, 'the raw data is tidied away');
 });

@@ -1,11 +1,13 @@
-// Measures test coverage of src/ and writes coverage/lcov.info for SonarQube.
+// Measures test coverage of src/ and scripts/, and writes coverage/lcov.info for
+// SonarQube.
 //
 // The main tests load a built bundle into a Roll20-like sandbox (a vm
 // context), and Node's own coverage report leaves vm scripts out. So this
 // builds a test bundle with a source map, runs the tests with raw V8
 // coverage on, and maps the bundle's coverage back to the src/ lines through
-// the source map. Unit tests that import src/ files directly are counted
-// too. Paths in the report are relative to the Mod folder, so a scanner that
+// the source map. Files in src/ and scripts/ that the tests import or run
+// directly are counted too, and a script no test runs counts as not covered.
+// Paths in the report are relative to the Mod folder, so a scanner that
 // mounts it elsewhere still finds them. No extra packages are needed.
 //
 // Usage: npm run coverage
@@ -16,6 +18,7 @@ import { SourceMap } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { rollup } from 'rollup';
+import { parseAst } from 'rollup/parseAst';
 import config from '../rollup.config.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,7 +26,6 @@ const OUT = path.join(ROOT, 'coverage');
 const RAW = path.join(OUT, 'v8');
 const BUNDLE = path.join(OUT, 'HealthColors.test.js');
 const BUNDLE_URL = pathToFileURL(BUNDLE).href;
-const SRC_URL = pathToFileURL(path.join(ROOT, 'src')).href + '/';
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(RAW, { recursive: true });
@@ -94,6 +96,38 @@ function codeLines(code) {
 }
 
 /**
+ * Lists the 1-based lines of a script on which a statement (or the body of a
+ * one-expression arrow function) starts.
+ *
+ * @param {string} code Script text.
+ * @returns {number[]} Lines.
+ */
+function statementLines(code) {
+  const lines = new Set();
+  const lineAt = (offset) => code.slice(0, offset).split('\n').length;
+  const visit = (node) => {
+    if (Array.isArray(node)) {
+      node.forEach(visit);
+      return;
+    }
+    if (typeof node?.type !== 'string') {
+      return;
+    }
+    const isStatement =
+      node.type === 'VariableDeclaration' || (node.type.endsWith('Statement') && !/^(Block|Empty)/.test(node.type));
+    if (isStatement) {
+      lines.add(lineAt(node.start));
+    }
+    if (node.type === 'ArrowFunctionExpression' && node.body.type !== 'BlockStatement') {
+      lines.add(lineAt(node.body.start));
+    }
+    Object.values(node).forEach(visit);
+  };
+  visit(parseAst(code).body);
+  return [...lines];
+}
+
+/**
  * Turns a source map's original source into a path relative to the Mod folder.
  *
  * @param {string} source Original source URL or path from the source map.
@@ -116,8 +150,17 @@ for (const { line, column } of codeLines(bundleCode)) {
   }
 }
 
+// A script has no source map: its lines are the ones a statement starts on
+for (const name of fs.readdirSync(path.join(ROOT, 'scripts'))) {
+  if (name.endsWith('.mjs')) {
+    const file = path.join('scripts', name);
+    const code = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    hits.set(file, new Map(statementLines(code).map((line) => [line, 0])));
+  }
+}
+
 /**
- * Adds a count to a src/ line that the source map knows.
+ * Adds a count to a line that is one to measure.
  *
  * @param {string} file Path relative to the Mod folder.
  * @param {number} line 1-based line.
@@ -141,9 +184,12 @@ for (const name of fs.readdirSync(RAW)) {
           addHit(sourceFile(entry.originalSource), entry.originalLine + 1, counts[offset]);
         }
       }
-    } else if (script.url.startsWith(SRC_URL)) {
-      // A src/ file a unit test imported directly
-      const file = path.relative(ROOT, fileURLToPath(script.url));
+    } else {
+      // A file of the Mod that a test imported or ran directly
+      const file = script.url.startsWith('file:') ? path.relative(ROOT, fileURLToPath(script.url)) : '';
+      if (!hits.has(file)) {
+        continue;
+      }
       const code = fs.readFileSync(path.join(ROOT, file), 'utf8');
       const counts = charCounts(code, script.functions);
       for (const { line, offset } of codeLines(code)) {
@@ -176,6 +222,6 @@ for (const [file, lines] of [...hits].sort(([a], [b]) => a.localeCompare(b))) {
 }
 fs.writeFileSync(path.join(OUT, 'lcov.info'), records.join('\n') + '\n');
 fs.rmSync(RAW, { recursive: true, force: true });
-console.log(`\nLine coverage of src/ (coverage/lcov.info)\n${rows.join('\n')}`);
+console.log(`\nLine coverage (coverage/lcov.info)\n${rows.join('\n')}`);
 console.log(`${'all files'.padEnd(28)} ${((100 * hit) / found).toFixed(1).padStart(6)}%`);
 process.exit(run.status ?? 1);
