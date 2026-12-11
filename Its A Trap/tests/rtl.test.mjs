@@ -11,8 +11,8 @@ const HELP = "It's a Trap! - Help";
 const DECK = "It's a Trap! - Command Deck";
 
 // Invisible marks round a value that keeps its own order.
-const FSI = '⁨';
-const PDI = '⁩';
+const FSI = '\u2068';
+const PDI = '\u2069';
 
 /** Starts a game in a language, with a trap that uses most settings. */
 function game(language) {
@@ -126,9 +126,9 @@ test('Hebrew: names, distances and commands a GM set keep their own order', () =
   assert.ok(card.includes(own('Pit (deep)')), 'the name');
   assert.ok(card.includes(`${own('Prone')} • `), 'the condition');
   // The command, then an arrow the way Hebrew reads, then who it runs on.
-  assert.match(card, /TARGET_ID<\/span>⁩ ← כל קורבן/);
+  assert.match(card, /TARGET_ID<\/span>\u2069 ← כל קורבן/);
   // A plain number needs no marks.
-  assert.doesNotMatch(card, /⁨\d+⁩/);
+  assert.doesNotMatch(card, /\u2068\d+\u2069/);
 });
 
 test('Hebrew: the handouts run right to left, with headings on the right and code left to right', () => {
@@ -173,7 +173,7 @@ for (const language of ['en-US', 'fr', 'ja']) {
   test(`${language}: no card or handout is given a direction or any invisible marks`, () => {
     const { api, html } = messages(language);
     for (const text of [...html, notes(api, HELP), notes(api, DECK)]) {
-      assert.doesNotMatch(text, /direction:|unicode-bidi|[⁦-⁩‎‏]/, language);
+      assert.doesNotMatch(text, /direction:|unicode-bidi|[\u2066-\u2069‎‏]/, language);
     }
   });
 }
