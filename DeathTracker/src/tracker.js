@@ -119,13 +119,16 @@ export function judge(token, { prevHp = null, event = false, force = null } = {}
     isPc: pc,
     previous,
     saves: record.saves ? capSaves(record.saves) : null,
+    stableFailures: record.stableFailures,
     deathSaves: ctx.deathSaves,
     bloodiedPercent: settings.bloodiedPercent,
     massive,
   });
   if (force === STATUS.STABLE && pc && hp <= 0 && status !== STATUS.DEAD) {
     status = STATUS.STABLE;
+    record.stableFailures = null;
   }
+  rememberStable(record, status);
 
   showStatusOnToken(ctx, status);
   if (event && prevHp !== null && hp !== prevHp && owns('effects')) {
@@ -139,6 +142,20 @@ export function judge(token, { prevHp = null, event = false, force = null } = {}
     statusChanged(ctx, status, previous, event);
   }
   return { status, previous, changed, isPc: pc, saves: record.saves };
+}
+
+/**
+ * Remembers how many failures a PC had when it became stable, so that only a
+ * later one makes it dying again. Clearing the sheet's boxes lowers it.
+ *
+ * @param {object} record Token record.
+ * @param {string} status New status.
+ * @returns {void}
+ */
+function rememberStable(record, status) {
+  const failures = record.saves?.f ?? 0;
+  record.stableFailures =
+    status === STATUS.STABLE ? Math.min(record.stableFailures ?? failures, failures) : null;
 }
 
 /**

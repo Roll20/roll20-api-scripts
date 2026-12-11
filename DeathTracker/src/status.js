@@ -11,6 +11,7 @@ import { DEATH_SAVES_NEEDED, STATUS } from './constants.js';
  * @property {string|null} previous Status before this change.
  * @property {{s: number, f: number}|null} saves Death saves counted since the drop to 0.
  * @property {boolean} deathSaves True when PCs at 0 make death saves.
+ * @property {number|null} [stableFailures] Failures the PC already had when it became stable.
  * @property {number} bloodiedPercent Bloodied at or below this share of maximum.
  * @property {boolean} massive True when the hit that dropped the PC to 0 was massive damage.
  */
@@ -38,8 +39,9 @@ export function decideStatus(j) {
   if (j.previous === STATUS.DEAD || j.massive) {
     return STATUS.DEAD;
   }
+  // A PC made stable stays so while DeathTracker is not counting saves.
   if (!j.deathSaves) {
-    return STATUS.DYING;
+    return j.previous === STATUS.STABLE ? STATUS.STABLE : STATUS.DYING;
   }
   const saves = j.saves || { s: 0, f: 0 };
   if (saves.f >= DEATH_SAVES_NEEDED) {
@@ -49,8 +51,8 @@ export function decideStatus(j) {
     return STATUS.STABLE;
   }
   // Stabilised by hand (the stable command, a Medicine check) stays stable
-  // until the PC fails a save again.
-  if (j.previous === STATUS.STABLE && saves.f === 0) {
+  // until the PC fails a save again: failures from before do not count.
+  if (j.previous === STATUS.STABLE && saves.f <= (j.stableFailures ?? 0)) {
     return STATUS.STABLE;
   }
   return STATUS.DYING;

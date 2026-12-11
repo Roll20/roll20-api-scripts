@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, test } from 'node:test';
 import { buildItemTitle, buildLine, buildLocaleFlag, buildRow, whisperEach } from '../src/chat.js';
 import { keepCodeLtr, t, tRaw } from '../src/i18n.js';
 import { decideStatus } from '../src/status.js';
-import { addCharacter, addNpc, addPc, addToken, start } from './helpers.mjs';
+import { addCharacter, addNpc, addPc, addToken, start, tickSaves } from './helpers.mjs';
 import { createSandbox } from './roll20-stub.mjs';
 
 const status = (api, token) => api.sandbox.DeathTracker.getStatus(token);
@@ -78,6 +78,147 @@ test('a PC made stable by hand stays stable, until a death save is failed', () =
   tickSilently(store, 0, 1);
   api.advance(3000);
   assert.equal(status(api, token), 'dying');
+});
+
+describe('a PC made stable after failing death saves', () => {
+  /**
+   * Drops a PC to 0, has it fail saves, and stabilises it.
+   *
+   * @param {number} failures Failed saves.
+   * @param {object} [options] start() options.
+   * @returns {object} Sandbox, token, store and the PC's status reader.
+   */
+  const stabilised = (failures, options) => {
+    const api = start(options);
+    const { token, store } = addPc(api);
+    api.setHp(token, 0);
+    tickSaves(api, store, 1, failures);
+    assert.equal(status(api, token), 'dying');
+    api.command('!deathtracker stable', [token]);
+    assert.equal(status(api, token), 'stable');
+    return { api, token, store, now: () => status(api, token) };
+  };
+
+  test('stays stable through polls, checks and sheet changes', () => {
+    for (const failures of [1, 2]) {
+      const { api, token, store, now } = stabilised(failures);
+      api.chat.length = 0;
+      api.advance(30_000);
+      assert.equal(now(), 'stable', `${failures} failures, polled`);
+      api.command('!deathtracker check', [token]);
+      tickSaves(api, store, 1, failures);
+      assert.equal(now(), 'stable');
+      assert.deepEqual(api.markers(token), ['green']);
+      assert.doesNotMatch(api.allChat(), /is down and dying/);
+    }
+  });
+
+  test('is dying again after a new failure, and can be stabilised again', () => {
+    const { api, token, store, now } = stabilised(1);
+    tickSaves(api, store, 1, 2);
+    assert.equal(now(), 'dying');
+    assert.deepEqual(api.markers(token), ['sleepy']);
+    api.command('!deathtracker stable', [token]);
+    api.advance(6000);
+    assert.equal(now(), 'stable');
+    tickSaves(api, store, 1, 3);
+    assert.equal(now(), 'dead');
+  });
+
+  test('can be stabilised again before the failure has been noticed', () => {
+    const { api, token, store, now } = stabilised(1);
+    tickSilently(store, 1, 2);
+    api.command('!deathtracker stable', [token]);
+    api.advance(6000);
+    assert.equal(now(), 'stable');
+  });
+
+  test('a failure counts after the boxes on the sheet are cleared', () => {
+    const { api, store, now } = stabilised(2);
+    tickSaves(api, store, 0, 0);
+    assert.equal(now(), 'stable');
+    tickSaves(api, store, 0, 1);
+    assert.equal(now(), 'dying');
+  });
+
+  test('damage at 0 is not a failed save', () => {
+    const { api, token, store, now } = stabilised(1);
+    api.setHp(token, -4);
+    api.advance(6000);
+    assert.equal(now(), 'stable');
+    tickSaves(api, store, 1, 2);
+    assert.equal(now(), 'dying');
+  });
+
+  test('healing ends it, and the next drop starts afresh', () => {
+    const { api, token, store, now } = stabilised(2);
+    api.setHp(token, 8);
+    assert.equal(now(), 'healthy');
+    assert.deepEqual(api.markers(token), []);
+    api.setHp(token, 0);
+    assert.equal(now(), 'dying');
+    tickSaves(api, store, 0, 1);
+    api.advance(6000);
+    assert.equal(now(), 'dying');
+  });
+
+  test('is still stable after the sandbox restarts', () => {
+    const { api, token, store } = stabilised(2);
+    const state = structuredClone(JSON.parse(JSON.stringify(api.sandbox.state)));
+    const again = start({ state });
+    for (const obj of api.objects.values()) {
+      again.objects.set(obj.id, obj);
+    }
+    again.advance(6000);
+    assert.equal(status(again, token), 'stable');
+    tickSaves(again, store, 1, 3);
+    assert.equal(status(again, token), 'dead');
+  });
+
+  test('with the death save macro, for a sheet that cannot be read', () => {
+    const api = start();
+    const token = addToken(api, { controlledby: 'p1' });
+    api.setHp(token, 0);
+    const sync = (s, f) =>
+      api.command(`!deathtracker dsync ${token.id} s=${s} f=${f}`, [token], 'p1');
+    sync('0,0,0', '1,0,0');
+    api.command('!deathtracker stable', [token]);
+    sync('1,0,0', '1,0,0');
+    assert.equal(status(api, token), 'stable');
+    sync('1,0,0', '1,1,0');
+    assert.equal(status(api, token), 'dying');
+  });
+
+  test('handing death saves to HealthColors and back leaves it stable', () => {
+    const HealthColors = { ownersChanged: () => {} };
+    const { api, token, store, now } = stabilised(1, { globals: { HealthColors } });
+    const heard = [];
+    api.sandbox.DeathTracker.onStatusChange((e) => heard.push(e.status));
+    api.command('!deathtracker set deathSavesBy HealthColors');
+    api.advance(6000);
+    assert.equal(now(), 'stable');
+    assert.deepEqual(api.markers(token), [], 'the marker is for HealthColors to set');
+    api.command('!deathtracker set deathSavesBy DeathTracker');
+    api.advance(6000);
+    assert.equal(now(), 'stable');
+    assert.deepEqual(api.markers(token), ['green']);
+    assert.deepEqual(heard, [], 'other Mods hear of no change');
+    // A failure made while HealthColors had them counts once they are back
+    api.command('!deathtracker set deathSavesBy HealthColors');
+    tickSaves(api, store, 1, 2);
+    api.command('!deathtracker set deathSavesBy DeathTracker');
+    assert.equal(now(), 'dying');
+  });
+
+  test('turning death saves off and on leaves it stable', () => {
+    const { api, now } = stabilised(1);
+    api.command('!deathtracker set deathSaves off');
+    api.command('!deathtracker check all');
+    assert.equal(now(), 'stable');
+    api.command('!deathtracker set deathSaves on');
+    api.advance(6000);
+    assert.equal(now(), 'stable');
+  });
 });
 
 test('a token that cannot be judged is logged, and other Mods still hear of the change', () => {

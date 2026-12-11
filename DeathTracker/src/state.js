@@ -12,6 +12,7 @@ import {
   SCRIPT_VERSION,
   SETTING_CHOICES,
   STATE_KEY,
+  STATUS,
   STATUS_LIST,
 } from './constants.js';
 import { getLocale, normalizeLocale } from './i18n.js';
@@ -24,6 +25,7 @@ import { clamp, isRecord, parseBoolean, splitList, toNumber, toText } from './ut
  * @property {number|null} hp Hit points when last judged.
  * @property {{s: number, f: number}|null} base Sheet death-save counts when the token dropped to 0.
  * @property {{s: number, f: number}|null} saves Death saves counted since then.
+ * @property {number|null} stableFailures Failures among them when it became stable (null when it is not).
  * @property {string[]} markers Marker tags DeathTracker added (only these are ever removed).
  * @property {string|null} tint The token's own tint, kept while DeathTracker tints it.
  * @property {object|null} actions What was done when it died, so `restore` can undo it.
@@ -66,6 +68,7 @@ export function cleanRecord(raw) {
     hp: toNumber(r.hp),
     base: counts(r.base),
     saves: counts(r.saves),
+    stableFailures: r.status === STATUS.STABLE ? toNumber(r.stableFailures) : null,
     markers: Array.isArray(r.markers) ? r.markers.map(toText).filter(Boolean) : [],
     tint: typeof r.tint === 'string' ? r.tint : null,
     actions: isRecord(r.actions) ? r.actions : null,
