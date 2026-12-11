@@ -5,7 +5,7 @@
  * Name: Hexploration
  * Script: Hexploration.js
  * Version: 2.1.0
- * Built: 2026-12-11T00:19:00.918Z
+ * Built: 2026-12-11T02:17:40.149Z
  */
 const HexplorationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HexplorationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Hexploration';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T00:19:00.918Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T02:17:40.149Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -11956,7 +11956,7 @@ const HexplorationMod = (() => {
    * @returns {{valid: boolean, value?: *}} Validation result.
    */
   function setConfigValue(key, raw) {
-    if (!(key in DEFAULT_CONFIG)) {
+    if (!Object.hasOwn(DEFAULT_CONFIG, key)) {
       return { valid: false };
     }
     const result = validateConfigValue(key, raw);
@@ -14970,10 +14970,12 @@ const HexplorationMod = (() => {
   function calibratePage(ctx, tokens) {
     const points = tokens.slice(0, 2).map((t) => [Number(t.get('left')), Number(t.get('top'))]);
     // Calibrate against the uncalibrated profile so repeated calibration does not drift.
+    const previous = getPageData(ctx.pageId)?.calibration;
     setCalibration(ctx.pageId, null);
     const base = buildPageGrid(ctx.page);
     const calibration = calibrateGrid(base, points);
     if (!calibration) {
+      setCalibration(ctx.pageId, previous);
       return { ok: false };
     }
     setCalibration(ctx.pageId, calibration);
@@ -16176,7 +16178,7 @@ const HexplorationMod = (() => {
       showSettings(msg.playerid);
       return;
     }
-    if (!(key in DEFAULT_CONFIG)) {
+    if (!Object.hasOwn(DEFAULT_CONFIG, key)) {
       fail(msg.playerid, 'unknownSetting', { key });
       return;
     }

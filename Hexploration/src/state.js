@@ -460,7 +460,7 @@ export function getConfig() {
  * @returns {{valid: boolean, value?: *}} Validation result.
  */
 export function setConfigValue(key, raw) {
-  if (!(key in DEFAULT_CONFIG)) {
+  if (!Object.hasOwn(DEFAULT_CONFIG, key)) {
     return { valid: false };
   }
   const result = validateConfigValue(key, raw);

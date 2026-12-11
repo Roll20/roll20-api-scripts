@@ -177,6 +177,22 @@ describe('commands that cannot work', () => {
     assert.deepEqual(hexes(game), []);
   });
 
+  it('a calibration that fails leaves the page calibrated as it was', () => {
+    const game = start();
+    const off = addToken(game, 1, 1);
+    off.set('left', off.get('left') + 5);
+    reply(game, 'calibrate', [off]);
+    const before = JSON.stringify(game.hexState().pages.page1.calibration);
+    assert.notEqual(before, 'null');
+    const says = reply(game, 'calibrate', [addToken(game, 1, 1), addToken(game, 4, 1)]);
+    assert.match(says, /Those tokens cannot be used to calibrate/);
+    assert.equal(JSON.stringify(game.hexState().pages.page1.calibration), before);
+  });
+
+  it("a setting named after one of JavaScript's own is unknown", () => {
+    assert.match(reply(start(), 'set constructor x'), /Unknown setting/);
+  });
+
   it('tokens on different rows cannot calibrate the grid', () => {
     const game = start();
     const says = reply(game, 'calibrate', [addToken(game, 1, 1), addToken(game, 4, 1)]);

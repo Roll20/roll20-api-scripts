@@ -739,10 +739,12 @@ export function rescanPage(ctx) {
 export function calibratePage(ctx, tokens) {
   const points = tokens.slice(0, 2).map((t) => [Number(t.get('left')), Number(t.get('top'))]);
   // Calibrate against the uncalibrated profile so repeated calibration does not drift.
+  const previous = getPageData(ctx.pageId)?.calibration;
   setCalibration(ctx.pageId, null);
   const base = buildPageGrid(ctx.page);
   const calibration = calibrateGrid(base, points);
   if (!calibration) {
+    setCalibration(ctx.pageId, previous);
     return { ok: false };
   }
   setCalibration(ctx.pageId, calibration);

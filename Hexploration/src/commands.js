@@ -619,7 +619,7 @@ function commandSet(msg, args) {
     showSettings(msg.playerid);
     return;
   }
-  if (!(key in DEFAULT_CONFIG)) {
+  if (!Object.hasOwn(DEFAULT_CONFIG, key)) {
     fail(msg.playerid, 'unknownSetting', { key });
     return;
   }
