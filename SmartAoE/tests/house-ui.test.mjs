@@ -366,3 +366,13 @@ test('every language builds its menus, messages and Help handout with no unfille
     assert.doesNotMatch(chat.join('\n') + notes, /undefined|\{[a-zA-Z]+\}/, `${code}: unfilled text`);
   }
 });
+
+test('a built-in JavaScript name is not a language', async () => {
+  const { api } = await game();
+  for (const name of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+    const n = api.chat.length;
+    await api.command(`!smartaoe set language ${name}`);
+    assert.match(since(api, n), /is not a value for the setting language/, name);
+    assert.equal(api.aoeState().config.language, 'en-US', name);
+  }
+});
