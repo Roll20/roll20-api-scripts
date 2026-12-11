@@ -414,7 +414,9 @@ test('in a right-to-left language every card and message runs from right to left
   assert.ok(messages.length > 14, `enough messages were checked (${messages.length})`);
   for (const html of messages) {
     const style = /^\s*<div style="([^"]*)"/.exec(html)?.[1] ?? '';
-    assert.match(style, /direction:rtl;text-align:right;$/, html.slice(0, 200));
+    // last, to win over the box's own text-align; first in a results card, whose settings may end in a semicolon
+    assert.match(style, /^direction:rtl;text-align:right;|direction:rtl;text-align:right;$/, html.slice(0, 200));
+    assert.doesNotMatch(style, /;;.*direction/, html.slice(0, 200));
   }
   const all = messages.join('\n');
   // options stay in one left-to-right piece, and nothing is put inside a tag

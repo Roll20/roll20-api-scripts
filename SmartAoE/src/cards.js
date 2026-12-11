@@ -1,9 +1,9 @@
 // ————— CHAT CARD OUTPUT —————
 
 import { cardCounters, HANDOUT_ICON } from './constants.js';
-import { getLtrBlockStyle, hasHebrew, isRtl } from './i18n.js';
+import { getDirectionStyle, getLtrBlockStyle, hasHebrew, isRtl } from './i18n.js';
 import { getConfig } from './state.js';
-import { directed, escapeHtml, setApart, tr } from './text.js';
+import { escapeHtml, setApart, tr } from './text.js';
 
 /**
  * The side a row of the card starts at: the right in a right-to-left language.
@@ -11,6 +11,14 @@ import { directed, escapeHtml, setApart, tr } from './text.js';
  * @returns {string} 'left' or 'right'.
  */
 const startSide = () => (isRtl(getConfig().language) ? 'right' : 'left');
+
+/**
+ * The direction of the card. It goes first in the card's style: the style settings may end in a semicolon, and
+ * Roll20's chat drops what follows two of them.
+ *
+ * @returns {string} CSS, empty in a left-to-right language.
+ */
+const cardDirection = () => getDirectionStyle(getConfig().language);
 
 /**
  * Builds the opening HTML of the chat card: the outer container and the title/subtitle header.
@@ -37,7 +45,7 @@ export const buildTitle = function (cardParameters) {
     ? `<img src="${HANDOUT_ICON}" alt="" style="width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px">`
     : '';
   let output =
-    `<div style="${directed('margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border-radius:!{tableborderradius}')}">` +
+    `<div style="${cardDirection()}margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border-radius:!{tableborderradius}">` +
     `<div style="display: table; border: !{tableborder}; background-color: !{tablebgcolor}; width: 270px; text-align: ${startSide()}; border-radius: !{tableborderradius}; border-collapse: separate; box-shadow: !{tableshadow}">` +
     `<div style="display: table-header-group; background-image: !{titlecardbackground}; border-bottom: !{titlecardbottomborder};">` +
     `<div style="display: table-row;">` +
@@ -169,7 +177,7 @@ export const buildSaveHeaderRow = function (cardParameters) {
  */
 export const buildGMOutput = function (saveRows, cardParameters) {
   let output =
-    `<div style="${directed('margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border:!{tableborder}border-radius:!{tableborderradius}')}">` +
+    `<div style="${cardDirection()}margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border:!{tableborder}border-radius:!{tableborderradius}">` +
     `<table style="width:270px; border-collapse:collapse; table-layout:fixed; font-size:!{bodyfontsize}; font-family: !{bodyfontface}">` +
     `<tr>` +
     `<td style="width:150px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;"></td>` +

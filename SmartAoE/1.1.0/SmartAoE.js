@@ -5,7 +5,7 @@
  * Name: SmartAoE
  * Script: SmartAoE.js
  * Version: 1.1.0
- * Built: 2026-12-11T01:17:04.781Z
+ * Built: 2026-12-11T01:46:52.995Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -18217,6 +18217,14 @@ const SmartAoEMod = (() => {
   const startSide = () => (isRtl(getConfig().language) ? 'right' : 'left');
 
   /**
+   * The direction of the card. It goes first in the card's style: the style settings may end in a semicolon, and
+   * Roll20's chat drops what follows two of them.
+   *
+   * @returns {string} CSS, empty in a left-to-right language.
+   */
+  const cardDirection = () => getDirectionStyle(getConfig().language);
+
+  /**
    * Builds the opening HTML of the chat card: the outer container and the title/subtitle header.
    * The subtitle is leftsub and rightsub joined by subtitleseperator, or whichever one is non-empty. Style
    * placeholders are filled from cardParameters.
@@ -18241,7 +18249,7 @@ const SmartAoEMod = (() => {
       ? `<img src="${HANDOUT_ICON}" alt="" style="width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px">`
       : '';
     let output =
-      `<div style="${directed('margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border-radius:!{tableborderradius}')}">` +
+      `<div style="${cardDirection()}margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border-radius:!{tableborderradius}">` +
       `<div style="display: table; border: !{tableborder}; background-color: !{tablebgcolor}; width: 270px; text-align: ${startSide()}; border-radius: !{tableborderradius}; border-collapse: separate; box-shadow: !{tableshadow}">` +
       `<div style="display: table-header-group; background-image: !{titlecardbackground}; border-bottom: !{titlecardbottomborder};">` +
       `<div style="display: table-row;">` +
@@ -18373,7 +18381,7 @@ const SmartAoEMod = (() => {
    */
   const buildGMOutput = function (saveRows, cardParameters) {
     let output =
-      `<div style="${directed('margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border:!{tableborder}border-radius:!{tableborderradius}')}">` +
+      `<div style="${cardDirection()}margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border:!{tableborder}border-radius:!{tableborderradius}">` +
       `<table style="width:270px; border-collapse:collapse; table-layout:fixed; font-size:!{bodyfontsize}; font-family: !{bodyfontface}">` +
       `<tr>` +
       `<td style="width:150px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;"></td>` +
