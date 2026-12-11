@@ -9,6 +9,7 @@
 // off again, and chains stop at the "maxChainDepth" setting.
 
 import { broadcastAsAnnouncer, whisperGM } from './announce.js';
+import { directedMessage } from './chat.js';
 import { applyCondition, startTask } from './companions.js';
 import { readConfig } from './config.js';
 import { MARKER, OUTCOME_LIST, OUTCOMES, SOURCES, WHEN } from './constants.js';
@@ -195,15 +196,14 @@ function delayActivation(trap, a) {
   };
   scheduleDelayed(a.id, a.delay * 1000);
   const lang = getLang();
-  whisperGM(
-    a.triggerToken
-      ? t('activation.delayedBy', lang, {
-          trap: trapName(trap),
-          who: a.triggerToken.get('name') || '?',
-          seconds: a.delay,
-        })
-      : t('activation.delayed', lang, { trap: trapName(trap), seconds: a.delay })
-  );
+  const message = a.triggerToken
+    ? t('activation.delayedBy', lang, {
+        trap: trapName(trap),
+        who: a.triggerToken.get('name') || '?',
+        seconds: a.delay,
+      })
+    : t('activation.delayed', lang, { trap: trapName(trap), seconds: a.delay });
+  whisperGM(directedMessage(message));
   return { ok: true, activationId: a.id, delayed: true };
 }
 

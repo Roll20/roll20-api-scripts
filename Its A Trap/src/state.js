@@ -217,12 +217,12 @@ export function resetSettings() {
 }
 
 /**
- * Returns the GM's language.
+ * Returns the GM's language (English until the settings are ready).
  *
  * @returns {string} Locale code.
  */
 export function getLang() {
-  return getLocale(getSettings().language);
+  return getLocale(getSettings()?.language);
 }
 
 /**

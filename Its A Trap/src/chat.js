@@ -20,6 +20,8 @@ import {
   HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
+import { getDirectionStyle, isolate, isRtl, keepCodeLtr } from './i18n.js';
+import { getLang } from './state.js';
 import { escapeHtml } from './utils.js';
 
 const CHAT_CARD_STYLE = [
@@ -101,6 +103,30 @@ const SECTION_LABEL_STYLE = [
 const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
 
 /**
+ * Adds the text direction of the language in use to a box's style. It goes
+ * last, because it has to win over a card's own text-align.
+ *
+ * @param {string} style CSS declarations.
+ * @returns {string} The same CSS, with the direction for a right-to-left language.
+ */
+function directed(style) {
+  const direction = getDirectionStyle(getLang());
+  return direction ? `${style};${direction}` : style;
+}
+
+/**
+ * Gives a plain message the direction of the language in use.
+ *
+ * @param {string} html Message (trusted HTML).
+ * @returns {string} The message, in a box for a right-to-left language.
+ */
+export function directedMessage(html) {
+  const lang = getLang();
+  const direction = getDirectionStyle(lang);
+  return direction ? `<div style="${direction}">${keepCodeLtr(html, lang)}</div>` : html;
+}
+
+/**
  * Returns the whisper target for a player, falling back to all GMs.
  *
  * Double quotes are stripped so the name is safe inside /w "name".
@@ -158,7 +184,10 @@ export function whisperWarning(playerId, message) {
     'border-radius:4px',
     'font-size:0.95em',
   ].join(';');
-  const html = `<div style="${style}">${escapeHtml(message)}</div>`;
+  const html = keepCodeLtr(
+    `<div style="${directed(style)}">${escapeHtml(message)}</div>`,
+    getLang()
+  );
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
 }
 
@@ -182,7 +211,10 @@ export function whisperError(playerId, message, hint) {
   const hintHtml = hint
     ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
     : '';
-  const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
+  const html = keepCodeLtr(
+    `<div style="${directed(style)}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`,
+    getLang()
+  );
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
 }
 
@@ -195,12 +227,13 @@ export function whisperError(playerId, message, hint) {
  */
 export function buildCard(title, body) {
   const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
-  return [
-    `<div style="${CHAT_CARD_STYLE}">`,
+  const html = [
+    `<div style="${directed(CHAT_CARD_STYLE)}">`,
     `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
     `<div style="${CHAT_CONTENT_STYLE}">${alignRowButtons(body)}</div>`,
     '</div>',
   ].join('');
+  return keepCodeLtr(html, getLang());
 }
 
 /**
@@ -330,6 +363,8 @@ function buttonCell(b, { height, width = '', colspan = 1 }) {
     `line-height:${BUTTON_LINE_EM}`,
     'white-space:normal',
     'overflow-wrap:anywhere',
+    // A flag stays before its language code, with the gap between them
+    ...(b.prefixHtml && isRtl(getLang()) ? ['direction:ltr'] : []),
   ].join(';');
   const span = colspan > 1 ? ` colspan="${colspan}"` : '';
   const outer = ['padding:0', 'border:none', 'vertical-align:middle', width ? `width:${width}` : '']
@@ -464,16 +499,19 @@ export function buildDivider() {
  * @returns {string} HTML string.
  */
 export function buildRow(label, valueHtml) {
+  const lang = getLang();
+  // The value sits at the far edge from its label
+  const valueAlign = isRtl(lang) ? 'left' : 'right';
   return [
     '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
     `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em">${escapeHtml(label)}</td>`,
-    `<td style="text-align:right;width:50%">${valueHtml}</td>`,
+    `<td style="text-align:${valueAlign};width:50%">${isolate(valueHtml, lang)}</td>`,
     '</tr></table>',
   ].join('');
 }
 
 /**
- * Builds a row with a button, or a label, in a fixed-width left column and its
+ * Builds a row with a button, or a label, in a fixed-width first column and its
  * value beside it. The cell draws the button, so in a card every row button
  * has the same width and right edge, and buildCard gives them all the height
  * of the longest label.
@@ -483,17 +521,20 @@ export function buildRow(label, valueHtml) {
  * @returns {string} HTML string.
  */
 export function buildPropertyRow(buttonOrLabel, valueHtml) {
-  const left =
+  const lang = getLang();
+  // The gap between the button and the value
+  const gap = isRtl(lang) ? '1px 6px 1px 0' : '1px 0 1px 6px';
+  const first =
     typeof buttonOrLabel === 'string'
-      ? `<td style="width:${ROW_BUTTON_PX}px;vertical-align:top;padding:1px 0;border:none">${buttonOrLabel}</td>`
+      ? `<td style="width:${ROW_BUTTON_PX}px;vertical-align:top;padding:1px 0;border:none">${isolate(buttonOrLabel, lang)}</td>`
       : buttonCell(buttonOrLabel, {
           height: `${ROW_LINES_MARK}${buttonLines([buttonOrLabel], ROW_BUTTON_PX)}%%`,
           width: `${ROW_BUTTON_PX}px`,
         });
   return [
     `<table style="width:100%;border-collapse:separate;border-spacing:0 2px;table-layout:fixed;margin:0;border-bottom:1px solid ${COLOR_BORDER}"><tr>`,
-    left,
-    `<td style="vertical-align:middle;font-size:0.85em;padding:1px 0 1px 6px;word-break:break-word;border:none">${valueHtml}</td>`,
+    first,
+    `<td style="vertical-align:middle;font-size:0.85em;padding:${gap};word-break:break-word;border:none">${isolate(valueHtml, lang)}</td>`,
     '</tr></table>',
   ].join('');
 }

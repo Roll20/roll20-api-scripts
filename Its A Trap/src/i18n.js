@@ -85,20 +85,102 @@ export function tRaw(key, locale) {
 }
 
 /**
+ * Says whether a locale is written from right to left.
+ *
+ * @param {string} locale Locale code.
+ * @returns {boolean} True for a right-to-left locale.
+ */
+export function isRtl(locale) {
+  const lang = getLocale(locale);
+  return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+}
+
+/**
  * Returns the text direction CSS for a locale.
  *
  * @param {string} locale Locale code.
  * @returns {string} CSS declarations, empty for left-to-right locales.
  */
 export function getDirectionStyle(locale) {
-  const lang = getLocale(locale);
-  const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-  return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+  return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+}
+
+/**
+ * Keeps a value's own order inside right-to-left text, with invisible isolate
+ * marks: English such as "10 ft" or "#ff0000" reads left to right and Hebrew
+ * reads right to left. Plain numbers need no marks. Other languages get the
+ * value back unchanged.
+ *
+ * @param {*} value Text or inline HTML.
+ * @param {string} locale Locale code.
+ * @returns {string} The same text, marked for a right-to-left locale.
+ */
+export function isolate(value, locale) {
+  const text = String(value);
+  return text && isRtl(locale) && !/^\d[\d.]*$/.test(text) ? `\u2068${text}\u2069` : text;
+}
+
+// Keeps code left to right inside right-to-left text.
+const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+// What stays left to right in escaped text: the Mod's name, whose "!" would
+// move to its far end, with a version after it; a chat command with the words,
+// options and placeholders after it; an option on its own (not a hyphen inside
+// a word); a list of fields in braces; and a colour.
+const LTR_IN_TEXT = new RegExp(
+  [
+    String.raw`It(?:'|&#039;)s a Trap!(?: \d[\d.]*)?`,
+    String.raw`![a-z][\w-]*(?: (?:(?:--)?[a-z][\w|-]*|&lt;\w+&gt;))*`,
+    String.raw`\{\w+(?:, \w+)*\}`,
+    String.raw`(?<![\p{L}\p{N}])--[a-z][\w-]*`,
+    String.raw`(?<!&)#(?:[\da-f]{6}|rrggbb)`,
+  ].join('|'),
+  'giu'
+);
+
+/**
+ * Returns the CSS that keeps code left to right in a right-to-left locale.
+ *
+ * @param {string} locale Locale code.
+ * @returns {string} CSS declarations, empty for left-to-right locales.
+ */
+export function getCodeDirectionStyle(locale) {
+  return isRtl(locale) ? LTR_CODE_STYLE : '';
+}
+
+/**
+ * Keeps the Mod's name and the chat commands shown in a message or handout
+ * left to right, so a right-to-left language does not move a "!" to the far
+ * end. Other languages get the HTML back unchanged.
+ *
+ * @param {string} html Trusted HTML.
+ * @param {string} locale Locale code.
+ * @returns {string} HTML.
+ */
+export function keepCodeLtr(html, locale) {
+  if (!isRtl(locale)) {
+    return html;
+  }
+  // A colour takes marks instead: a line can break after a box, which would
+  // leave the bracket after it on a line of its own
+  const ltr = (code) =>
+    code.startsWith('#') ? `\u2066${code}\u2069` : `<span style="${LTR_CODE_STYLE}">${code}</span>`;
+  const spans = (text) => text.replaceAll(LTR_IN_TEXT, ltr);
+  // Only text is searched: a tag holds the commands of links
+  const [start, ...rest] = html.split('<');
+  const parts = rest.map((part) => {
+    const end = part.indexOf('>') + 1;
+    const tag = part.slice(0, end);
+    const text = part.slice(end);
+    return `<${tag}${tag.includes(LTR_CODE_STYLE) ? text : spans(text)}`;
+  });
+  return spans(start) + parts.join('');
 }
 
 /**
  * Returns the translated string for a dot-separated key, interpolating {placeholder} vars.
  * Falls back to en-US when the key is missing in the requested locale.
+ * In a right-to-left locale the vars keep their own order (see isolate).
  * No HTML escaping is performed — callers must pre-escape HTML-unsafe values.
  *
  * @param {string} key Dot-separated translation key (e.g. 'errors.noTokensSelected').
@@ -119,5 +201,5 @@ export function t(key, locale, vars = {}) {
     return key;
   }
 
-  return value.replaceAll(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
+  return value.replaceAll(/\{(\w+)\}/g, (_, k) => (k in vars ? isolate(vars[k], lang) : `{${k}}`));
 }

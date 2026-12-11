@@ -32,7 +32,7 @@ import {
 import { checkDice } from './dice.js';
 import { isNoticed } from './detection.js';
 import { checkAreaSelection, checkTriggerSelection } from './geometry.js';
-import { t } from './i18n.js';
+import { isolate, isRtl, t } from './i18n.js';
 import { getTheme } from './registry.js';
 import { getLang, getState } from './state.js';
 import { isTrap } from './traps.js';
@@ -372,7 +372,9 @@ function actionText(ctx, text, target, tokens, when) {
   if (!text) {
     return '';
   }
-  return `${text} → ${targetText(target, tokens, ctx.lang)}${whenSuffix(ctx, when)}`;
+  // The arrow points the way the language reads
+  const arrow = isRtl(ctx.lang) ? '←' : '→';
+  return `${isolate(text, ctx.lang)} ${arrow} ${targetText(target, tokens, ctx.lang)}${whenSuffix(ctx, when)}`;
 }
 
 /**
@@ -459,7 +461,7 @@ function addConditionRow(ctx) {
   if (c) {
     const rounds = c.rounds ? tr('values.rounds', { n: c.rounds }) : tr('values.untilRemoved');
     const whenKey = `when.${c.when || 'affected'}`;
-    value = `${c.name} • ${rounds} • ${tr(whenKey)}`;
+    value = `${isolate(c.name, ctx.lang)} • ${rounds} • ${tr(whenKey)}`;
   }
   row('condition', 'props.condition', value, [
     query(tr('prompts.conditionName'), null, c?.name || ''),
