@@ -21,6 +21,10 @@ npm test
 
 `tests/units.test.mjs` imports the source modules directly for small helpers.
 
+`tests/rtl.test.mjs` covers Hebrew cards and handouts, and `tests/edges.test.mjs` damaged saved data, failing events, sheets that are not written and refused settings.
+
+`tests/tools.test.mjs` runs the developer scripts (build, version bump and locale sync) in a temporary folder, with a stand-in for the translator, and `tests/coverage.test.mjs` runs the coverage report on a tiny stand-in Mod.
+
 The stub keeps an `attr_<name>_max` sheet field as the max of `<name>`, as Roll20 does.
 
 The tests run against a stubbed Roll20 API. Beacon sheets are faked, so check the live list below in a real game before release.
