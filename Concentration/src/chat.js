@@ -355,11 +355,11 @@ export function buildDivider() {
  */
 export function buildRow(labelHtml, valueHtml) {
   // The value sits at the far edge from its label
-  const valueAlign = isRtl(lang()) ? 'left' : 'right';
+  const valueAlign = isRtl(lang()) ? 'padding-right:6px;text-align:left' : 'text-align:right';
   return [
     '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
     `<td style="color:${COLOR_MUTED};width:55%;font-size:0.9em;vertical-align:middle">${labelHtml}</td>`,
-    `<td style="text-align:${valueAlign};width:45%;vertical-align:middle">${valueHtml}</td>`,
+    `<td style="${valueAlign};width:45%;vertical-align:middle">${valueHtml}</td>`,
     '</tr></table>',
   ].join('');
 }

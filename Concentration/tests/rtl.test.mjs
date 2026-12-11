@@ -86,7 +86,7 @@ test('in Hebrew values and buttons sit on the left, opposite their labels', asyn
   await api.command('!concentration Web', [token]);
   await api.edit(token, { bar1_value: 15 });
   const save = api.messages().at(-1).raw;
-  assert.match(save, /<td style="text-align:left;width:45%/);
+  assert.match(save, /<td style="padding-right:6px;text-align:left;width:45%/);
   assert.doesNotMatch(save, /<td style="text-align:right/);
   assert.ok(save.includes(`<span style="${LTR}">+3</span>`), 'the sign stays left of the number');
   await api.command('!concentration menu');

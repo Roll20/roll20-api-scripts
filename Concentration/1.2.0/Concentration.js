@@ -5,7 +5,7 @@
  * Name: Concentration
  * Script: Concentration.js
  * Version: 1.2.0
- * Built: 2026-12-11T00:31:30.732Z
+ * Built: 2026-12-11T01:20:31.967Z
  */
 const ConcentrationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ConcentrationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Concentration';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T00:31:30.732Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T01:20:31.967Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -9311,11 +9311,11 @@ const ConcentrationMod = (() => {
    */
   function buildRow(labelHtml, valueHtml) {
     // The value sits at the far edge from its label
-    const valueAlign = isRtl(lang()) ? 'left' : 'right';
+    const valueAlign = isRtl(lang()) ? 'padding-right:6px;text-align:left' : 'text-align:right';
     return [
       '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
       `<td style="color:${COLOR_MUTED};width:55%;font-size:0.9em;vertical-align:middle">${labelHtml}</td>`,
-      `<td style="text-align:${valueAlign};width:45%;vertical-align:middle">${valueHtml}</td>`,
+      `<td style="${valueAlign};width:45%;vertical-align:middle">${valueHtml}</td>`,
       '</tr></table>',
     ].join('');
   }
