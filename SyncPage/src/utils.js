@@ -34,7 +34,7 @@ export function escapeHtml(text) {
 }
 
 // Characters Roll20's chat would act on: rolls, attribute and ability calls,
-// queries and macros. Page, token and group names are shown through this.
+// queries, macros, links and bold text. All text in chat is shown through this.
 const CHAT_ENTITIES = {
   '&': '&amp;',
   '<': '&lt;',
@@ -52,6 +52,7 @@ const CHAT_ENTITIES = {
   '|': '&#124;',
   '`': '&#96;',
   '~': '&#126;',
+  '*': '&#42;',
 };
 
 /**
@@ -61,7 +62,9 @@ const CHAT_ENTITIES = {
  * @returns {string} Escaped text.
  */
 export function escapeForChat(text) {
-  return String(text).replaceAll(/[&<>"'[\]{}@%?#|`~]/g, (c) => CHAT_ENTITIES[c]);
+  return String(text)
+    .replaceAll(/[&<>"'[\]{}@%?#|`~*]/g, (c) => CHAT_ENTITIES[c])
+    .replaceAll(/[\r\n]+/g, ' ');
 }
 
 /**
@@ -73,8 +76,37 @@ export function escapeForChat(text) {
  */
 export function queryText(text) {
   return toText(text)
-    .replaceAll(/[|,}{]/g, ' ')
+    .replaceAll(/[|,}{\r\n]/g, ' ')
     .replaceAll('"', "'");
+}
+
+// What Roll20 would act on in a command after a button is clicked, even inside
+// the answer to a question: rolls, braces, macros and HTML entities.
+const COMMAND_SYNTAX = /\[\[|[{}]|#\w|&[#\w]+;/;
+
+/**
+ * Says whether a name can be put in a button's command as it is.
+ *
+ * @param {*} name Name.
+ * @returns {boolean} False when Roll20 would act on part of it.
+ */
+export function isPlainName(name) {
+  return !COMMAND_SYNTAX.test(toText(name));
+}
+
+/**
+ * Makes a name safe to read in a roll query, as full-width look-alikes of the
+ * characters Roll20 would act on.
+ *
+ * @param {*} name Name.
+ * @returns {string} Name to show.
+ */
+export function queryName(name) {
+  return queryText(
+    toText(name)
+      .replaceAll(/[[\]{}|,#&@%]/g, (c) => String.fromCodePoint(c.codePointAt(0) + 0xfee0))
+      .replaceAll(/\s+/g, ' ')
+  );
 }
 
 /**

@@ -5,7 +5,7 @@
  * Name: SyncPage
  * Script: SyncPage.js
  * Version: 1.1.0
- * Built: 2026-12-10T23:01:03.851Z
+ * Built: 2026-12-11T00:29:35.333Z
  */
 const SyncPageMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const SyncPageMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'SyncPage';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T23:01:03.851Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T00:29:35.333Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -12054,6 +12054,40 @@ const SyncPageMod = (() => {
       .replaceAll("'", '&#039;');
   }
 
+  // Characters Roll20's chat would act on: rolls, attribute and ability calls,
+  // queries, macros, links and bold text. All text in chat is shown through this.
+  const CHAT_ENTITIES = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;',
+    '[': '&#91;',
+    ']': '&#93;',
+    '{': '&#123;',
+    '}': '&#125;',
+    '@': '&#64;',
+    '%': '&#37;',
+    '?': '&#63;',
+    '#': '&#35;',
+    '|': '&#124;',
+    '`': '&#96;',
+    '~': '&#126;',
+    '*': '&#42;',
+  };
+
+  /**
+   * Escapes text so Roll20's chat shows it as written instead of running it.
+   *
+   * @param {*} text Text to escape.
+   * @returns {string} Escaped text.
+   */
+  function escapeForChat(text) {
+    return String(text)
+      .replaceAll(/[&<>"'[\]{}@%?#|`~*]/g, (c) => CHAT_ENTITIES[c])
+      .replaceAll(/[\r\n]+/g, ' ');
+  }
+
   /**
    * Makes text safe as a roll-query option or default: Roll20 splits queries
    * on `|`, `,` and `}`.
@@ -12063,8 +12097,37 @@ const SyncPageMod = (() => {
    */
   function queryText(text) {
     return toText(text)
-      .replaceAll(/[|,}{]/g, ' ')
+      .replaceAll(/[|,}{\r\n]/g, ' ')
       .replaceAll('"', "'");
+  }
+
+  // What Roll20 would act on in a command after a button is clicked, even inside
+  // the answer to a question: rolls, braces, macros and HTML entities.
+  const COMMAND_SYNTAX = /\[\[|[{}]|#\w|&[#\w]+;/;
+
+  /**
+   * Says whether a name can be put in a button's command as it is.
+   *
+   * @param {*} name Name.
+   * @returns {boolean} False when Roll20 would act on part of it.
+   */
+  function isPlainName(name) {
+    return !COMMAND_SYNTAX.test(toText(name));
+  }
+
+  /**
+   * Makes a name safe to read in a roll query, as full-width look-alikes of the
+   * characters Roll20 would act on.
+   *
+   * @param {*} name Name.
+   * @returns {string} Name to show.
+   */
+  function queryName(name) {
+    return queryText(
+      toText(name)
+        .replaceAll(/[[\]{}|,#&@%]/g, (c) => String.fromCodePoint(c.codePointAt(0) + 0xfee0))
+        .replaceAll(/\s+/g, ' ')
+    );
   }
 
   /**
@@ -12915,10 +12978,10 @@ const SyncPageMod = (() => {
       'font-size:0.95em',
     ].join(';');
     const hintHtml = hint
-      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
+      ? `<div style="margin-top:3px;font-size:0.9em">${escapeForChat(hint)}</div>`
       : '';
     const html = keepCodeLtr(
-      `<div style="${directed(style)}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`,
+      `<div style="${directed(style)}"><strong>${escapeForChat(message)}</strong>${hintHtml}</div>`,
       getLang()
     );
     sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
@@ -12937,7 +13000,7 @@ const SyncPageMod = (() => {
       : '';
     const html = [
       `<div style="${directed(CHAT_CARD_STYLE)}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeForChat(title)}</div>`,
       `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
       '</div>',
     ].join('');
@@ -12964,7 +13027,7 @@ const SyncPageMod = (() => {
    * @returns {string} HTML string.
    */
   function buildNote(text) {
-    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+    return `<div style="${NOTE_STYLE}">${escapeForChat(text)}</div>`;
   }
 
   /**
@@ -13143,7 +13206,7 @@ const SyncPageMod = (() => {
       'white-space:normal',
       'overflow-wrap:anywhere',
     ].join(';');
-    const content = `${b.prefixHtml}${escapeHtml(b.label)}`;
+    const content = `${b.prefixHtml}${escapeForChat(b.label)}`;
     const body = b.command
       ? `<a href="${escapeHtml(b.command)}" style="${inner}">${content}</a>`
       : `<span style="${inner}">● ${content}</span>`;
@@ -13213,7 +13276,7 @@ const SyncPageMod = (() => {
     const padding = isRtl(getLang()) ? '0 0 0 4px' : '0 4px 0 0';
     const body = rows.map((row) => {
       const cells = [
-        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:${padding};border:none">${escapeHtml(row.label)}</td>`,
+        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:${padding};border:none">${escapeForChat(row.label)}</td>`,
       ];
       widths.forEach((w, i) => {
         const b = (row.buttons || [])[i];
@@ -13236,7 +13299,7 @@ const SyncPageMod = (() => {
    * @returns {string} HTML string.
    */
   function buildItemTitle(text, afterHtml = '') {
-    return `<div style="${ITEM_TITLE_STYLE}">${escapeHtml(text)}${afterHtml}</div>`;
+    return `<div style="${ITEM_TITLE_STYLE}">${escapeForChat(text)}${afterHtml}</div>`;
   }
 
   /**
@@ -13277,7 +13340,7 @@ const SyncPageMod = (() => {
    * @returns {string} HTML string.
    */
   function buildSectionLabel(text) {
-    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+    return `<div style="${SECTION_LABEL_STYLE}">${escapeForChat(text)}</div>`;
   }
 
   /**
@@ -13301,7 +13364,7 @@ const SyncPageMod = (() => {
     const valueAlign = isRtl(getLang()) ? 'left' : 'right';
     return [
       '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeForChat(label)}</td>`,
       `<td style="text-align:${valueAlign};width:50%;vertical-align:middle">${valueHtml}</td>`,
       '</tr></table>',
     ].join('');
@@ -14515,18 +14578,38 @@ const SyncPageMod = (() => {
    * @returns {string} HTML.
    */
   function pill(text, colour) {
-    return `<span style="color:${colour};font-weight:bold">${escapeHtml(text)}</span>`;
+    return `<span style="color:${colour};font-weight:bold">${escapeForChat(text)}</span>`;
   }
 
   /**
-   * Builds a roll query listing the groups.
+   * Builds a roll query for a group's name. A name Roll20 would act on is not
+   * suggested: no answer means the page's own name.
    *
+   * @param {string} name Name to suggest.
    * @param {string} lang Locale.
    * @returns {string} Query text.
    */
+  function nameQuery(name, lang) {
+    const question = queryText(t('queries.groupName', lang));
+    return isPlainName(name) ? `?{${question}|${queryText(name)}}` : `?{${question}}`;
+  }
+
+  /**
+   * Builds a roll query listing the groups. A group whose name cannot be in a
+   * query is shown by a look-alike and found by its ID.
+   *
+   * @param {string} lang Locale.
+   * @returns {string} Query text, or the ID of the only group.
+   */
   function groupQuery(lang) {
-    const names = listGroups().map((g) => queryText(g.name));
-    return `?{${queryText(t('queries.group', lang))}|${names.join('|')}}`;
+    const groups = listGroups();
+    const isSafe = (name) => isPlainName(name) && queryText(name) === name;
+    if (groups.length === 1 && !isSafe(groups[0].name)) {
+      // A query with one option is free text, which cannot stand for an ID
+      return groups[0].id;
+    }
+    const options = groups.map((g) => (isSafe(g.name) ? g.name : `${queryName(g.name)},${g.id}`));
+    return `?{${queryText(t('queries.group', lang))}|${options.join('|')}}`;
   }
 
   /**
@@ -14592,7 +14675,7 @@ const SyncPageMod = (() => {
     return [
       buildRow(
         t('menu.group', lang),
-        `${escapeHtml(truncate(group.name, 24))} (${escapeHtml(role)})`
+        `${escapeForChat(truncate(group.name, 24))} (${escapeForChat(role)})`
       ),
       group.paused ? pill(t('menu.paused', lang), COLOR_HIDDEN) : '',
       buildButtonGrid([
@@ -14622,8 +14705,8 @@ const SyncPageMod = (() => {
    * @returns {string[]} HTML parts.
    */
   function menuNoGroupParts(page, lang) {
-    const nameQuery = `?{${queryText(t('queries.groupName', lang))}|${queryText(pageName(page))}}`;
-    const buttons = [buildButton(t('buttons.createGroup', lang), cmd(`group create ${nameQuery}`))];
+    const create = cmd(`group create ${nameQuery(pageName(page), lang)}`);
+    const buttons = [buildButton(t('buttons.createGroup', lang), create)];
     if (listGroups().length) {
       buttons.push(
         buildButton(t('buttons.addToGroup', lang), cmd(`group add ${groupQuery(lang)}`))
@@ -14679,7 +14762,7 @@ const SyncPageMod = (() => {
       buildRow(t('group.links', lang), String(Object.keys(group.links).length)),
       buildRow(t('group.hidden', lang), String(hiddenCount)),
       buildRow(t('group.recycle', lang), String(group.recycle.length)),
-      buildRow(t('group.overrides', lang), escapeHtml(overrideText)),
+      buildRow(t('group.overrides', lang), escapeForChat(overrideText)),
       log
         ? buildNote(
             t('group.lastRepair', lang, {
@@ -14720,7 +14803,7 @@ const SyncPageMod = (() => {
     buttons.push(
       buildSecondaryButton(t('buttons.removePage', lang), cmd(`group remove --page ${p}`))
     );
-    const count = escapeHtml(t('group.playersCount', lang, { count: players }));
+    const count = escapeForChat(t('group.playersCount', lang, { count: players }));
     // The page's name on its own line, its buttons under it
     return [
       buildItemTitle(
@@ -14739,8 +14822,9 @@ const SyncPageMod = (() => {
    * @returns {string[]} Buttons.
    */
   function groupToolButtons(group, lang) {
-    const nameQuery = `?{${queryText(t('queries.groupName', lang))}|${queryText(group.name)}}`;
-    const deleteQuery = yesNoQuery(t('queries.deleteGroup', lang, { name: group.name }), lang);
+    const rename = cmd(`group rename ${group.id} ${nameQuery(group.name, lang)}`);
+    const question = t('queries.deleteGroup', lang, { name: queryName(group.name) });
+    const deleteQuery = yesNoQuery(question, lang);
     return [
       buildButton(t('buttons.players', lang), cmd(`players ${group.id}`)),
       buildButton(t('buttons.repair', lang), cmd(`repair ${group.id}`)),
@@ -14748,7 +14832,7 @@ const SyncPageMod = (() => {
       pauseButton(group, lang),
       buildSecondaryButton(t('buttons.groupSettings', lang), cmd(`settings group ${group.id}`)),
       buildSecondaryButton(t('buttons.recycle', lang), cmd(`recycle ${group.id}`)),
-      buildSecondaryButton(t('buttons.rename', lang), cmd(`group rename ${group.id} ${nameQuery}`)),
+      buildSecondaryButton(t('buttons.rename', lang), rename),
       buildSecondaryButton(
         t('buttons.deleteGroup', lang),
         cmd(`group delete ${group.id} ${deleteQuery}`)
@@ -14857,7 +14941,7 @@ const SyncPageMod = (() => {
     return [
       buildItemTitle(
         name,
-        ` <span style="color:${COLOR_MUTED};font-weight:normal">(${escapeHtml(where)})</span>`
+        ` <span style="color:${COLOR_MUTED};font-weight:normal">(${escapeForChat(where)})</span>`
       ),
       buildButtonGrid(buttons, columns, CHAT_BODY_PX, lines),
     ];
@@ -15046,7 +15130,7 @@ const SyncPageMod = (() => {
     let tag = '';
     if (group) {
       const where = overridden ? t('settings.override', lang) : t('settings.global', lang);
-      tag = ` <span style="color:${COLOR_MUTED};font-size:0.8em;font-weight:normal">${escapeHtml(where)}</span>`;
+      tag = ` <span style="color:${COLOR_MUTED};font-size:0.8em;font-weight:normal">${escapeForChat(where)}</span>`;
     }
     return {
       label,
@@ -15212,8 +15296,8 @@ const SyncPageMod = (() => {
   function showHelp(ctx) {
     const lang = getLang();
     const rows = COMMAND_LIST.map(([c, key]) => {
-      const what = escapeHtml(t(`help.${key}`, lang));
-      return `<div style="margin:4px 0"><code>${escapeHtml(cmd(c))}</code><br><span style="color:${COLOR_MUTED};font-size:0.85em">${what}</span></div>`;
+      const what = escapeForChat(t(`help.${key}`, lang));
+      return `<div style="margin:4px 0"><code>${escapeForChat(cmd(c))}</code><br><span style="color:${COLOR_MUTED};font-size:0.85em">${what}</span></div>`;
     });
     rows.push(
       buildNote(t('help.footer', lang, { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME }))
@@ -15230,7 +15314,7 @@ const SyncPageMod = (() => {
   function showWhere(ctx) {
     const lang = getLang();
     const here = pageOfPlayer(ctx.playerId);
-    whisperLine(ctx.playerId, escapeHtml(t('players.youAreOn', lang, { page: pageName(here) })));
+    whisperLine(ctx.playerId, escapeForChat(t('players.youAreOn', lang, { page: pageName(here) })));
   }
 
   // Journal handouts: the Help handout and the Command Deck. Both are rebuilt on
@@ -15712,7 +15796,7 @@ const SyncPageMod = (() => {
     whisper(
       null,
       t('titles.warning', lang),
-      `<div>${escapeHtml(t('messages.imageNotCopied', lang, { name: obj.get('name') || obj.id, page: pageName(obj.get('_pageid')) }))}</div>`
+      `<div>${escapeForChat(t('messages.imageNotCopied', lang, { name: obj.get('name') || obj.id, page: pageName(obj.get('_pageid')) }))}</div>`
     );
   }
 
@@ -16010,7 +16094,7 @@ const SyncPageMod = (() => {
     const undo = createRequest('restore', '', { groupId: group.id, entry });
     const name = obj.get('name') || obj.get('text') || t(`types.${obj.get('_type')}`, lang);
     whisper(null, t('titles.deleted', lang), [
-      `<div>${escapeHtml(t('messages.deletedAsk', lang, { name, page: pageName(obj.get('_pageid')) }))}</div>`,
+      `<div>${escapeForChat(t('messages.deletedAsk', lang, { name, page: pageName(obj.get('_pageid')) }))}</div>`,
       buildButtonGrid(
         [
           buildButton(t('buttons.deleteEverywhere', lang), `${COMMAND} request ${all}`),
@@ -16424,10 +16508,10 @@ const SyncPageMod = (() => {
     });
     const more =
       leftovers.length > 10
-        ? `<div>${escapeHtml(t('messages.andMore', lang, { count: leftovers.length - 10 }))}</div>`
+        ? `<div>${escapeForChat(t('messages.andMore', lang, { count: leftovers.length - 10 }))}</div>`
         : '';
     whisper(gm || null, t('titles.leftovers', lang), [
-      `<div>${escapeHtml(t('messages.leftovers', lang, { count: leftovers.length, page: pageName(pageId) }))}</div>`,
+      `<div>${escapeForChat(t('messages.leftovers', lang, { count: leftovers.length, page: pageName(pageId) }))}</div>`,
       // Two columns of buttons, Copy and Keep here, one width and height each
       buildButtonRows(rows, [LEFTOVER_BUTTON_PX, LEFTOVER_BUTTON_PX]),
       more,
@@ -16789,7 +16873,7 @@ const SyncPageMod = (() => {
    * @returns {void}
    */
   function say(ctx, key, vars) {
-    whisperLine(ctx.playerId, escapeHtml(t(key, ctx.lang, vars)));
+    whisperLine(ctx.playerId, escapeForChat(t(key, ctx.lang, vars)));
   }
 
   /**
@@ -17746,7 +17830,7 @@ const SyncPageMod = (() => {
     if (migrated.trueCopy) {
       lines.push(t('messages.trueCopyGone', lang));
     }
-    return lines.map((l) => `<div style="margin-top:4px">${escapeHtml(l)}</div>`);
+    return lines.map((l) => `<div style="margin-top:4px">${escapeForChat(l)}</div>`);
   }
 
   /**
@@ -17757,7 +17841,7 @@ const SyncPageMod = (() => {
    */
   function buildReadyBody(lang) {
     return [
-      `<div>${escapeHtml(t('ready.body', lang, { version: SCRIPT_VERSION }))}</div>`,
+      `<div>${escapeForChat(t('ready.body', lang, { version: SCRIPT_VERSION }))}</div>`,
       buildButtonGrid(
         [
           buildButton(t('buttons.menu', lang), COMMAND),
@@ -17779,7 +17863,7 @@ const SyncPageMod = (() => {
   function buildWelcomeBody(lang) {
     const nameQuery = `?{${queryText(t('queries.groupName', lang))}}`;
     return [
-      `<div>${escapeHtml(t('welcome.body', lang, { version: SCRIPT_VERSION }))}</div>`,
+      `<div>${escapeForChat(t('welcome.body', lang, { version: SCRIPT_VERSION }))}</div>`,
       buildButtonGrid(
         [
           buildButton(t('buttons.menu', lang), COMMAND),
@@ -17863,7 +17947,7 @@ const SyncPageMod = (() => {
       const counts = repairGroup(group);
       if (repairTotal(counts) > 0) {
         lines.push(
-          `<div>${escapeHtml(t('messages.startRepair', lang, { name: group.name, drifted: counts.drifted, recreated: counts.recreated, removed: counts.removed + counts.dropped, mirrored: counts.mirrored }))}</div>`
+          `<div>${escapeForChat(t('messages.startRepair', lang, { name: group.name, drifted: counts.drifted, recreated: counts.recreated, removed: counts.removed + counts.dropped, mirrored: counts.mirrored }))}</div>`
         );
       }
     }

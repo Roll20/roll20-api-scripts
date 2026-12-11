@@ -27,7 +27,7 @@ import {
   notify,
   onSync,
 } from './sync.js';
-import { escapeHtml } from './utils.js';
+import { escapeForChat } from './utils.js';
 import { hiddenOn } from './visibility.js';
 
 let started = false;
@@ -70,7 +70,7 @@ function repairOnStart() {
     const counts = repairGroup(group);
     if (repairTotal(counts) > 0) {
       lines.push(
-        `<div>${escapeHtml(t('messages.startRepair', lang, { name: group.name, drifted: counts.drifted, recreated: counts.recreated, removed: counts.removed + counts.dropped, mirrored: counts.mirrored }))}</div>`
+        `<div>${escapeForChat(t('messages.startRepair', lang, { name: group.name, drifted: counts.drifted, recreated: counts.recreated, removed: counts.removed + counts.dropped, mirrored: counts.mirrored }))}</div>`
       );
     }
   }

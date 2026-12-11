@@ -29,7 +29,7 @@ import { t } from './i18n.js';
 import { addToRecycle } from './recycle.js';
 import { createRequest } from './requests.js';
 import { getLang, getSetting } from './state.js';
-import { escapeHtml, keyInList, sameValue } from './utils.js';
+import { escapeForChat, keyInList, sameValue } from './utils.js';
 import { absorbIntoHidden, hiddenOn } from './visibility.js';
 
 /** @type {Map<string, {type: string, id: string}>} */
@@ -124,7 +124,7 @@ function reportImage(obj) {
   whisper(
     null,
     t('titles.warning', lang),
-    `<div>${escapeHtml(t('messages.imageNotCopied', lang, { name: obj.get('name') || obj.id, page: pageName(obj.get('_pageid')) }))}</div>`
+    `<div>${escapeForChat(t('messages.imageNotCopied', lang, { name: obj.get('name') || obj.id, page: pageName(obj.get('_pageid')) }))}</div>`
   );
 }
 
@@ -419,7 +419,7 @@ function askAboutDelete(group, linkId, obj, entry) {
   const undo = createRequest('restore', '', { groupId: group.id, entry });
   const name = obj.get('name') || obj.get('text') || t(`types.${obj.get('_type')}`, lang);
   whisper(null, t('titles.deleted', lang), [
-    `<div>${escapeHtml(t('messages.deletedAsk', lang, { name, page: pageName(obj.get('_pageid')) }))}</div>`,
+    `<div>${escapeForChat(t('messages.deletedAsk', lang, { name, page: pageName(obj.get('_pageid')) }))}</div>`,
     buildButtonGrid(
       [
         buildButton(t('buttons.deleteEverywhere', lang), `${COMMAND} request ${all}`),

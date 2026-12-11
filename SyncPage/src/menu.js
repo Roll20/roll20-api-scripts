@@ -33,7 +33,7 @@ import { groupOfPage, linkOf, listGroups, pageName } from './groups.js';
 import { LOCALE_DEFINITIONS, t } from './i18n.js';
 import { listPlayers, pageOfPlayer, playersByPage } from './players.js';
 import { getLang, getSetting } from './state.js';
-import { escapeHtml, queryText, truncate } from './utils.js';
+import { escapeForChat, isPlainName, queryName, queryText, truncate } from './utils.js';
 import { hiddenOn } from './visibility.js';
 
 // Commands for the Help handout and `help`, with their help-text keys.
@@ -76,18 +76,38 @@ const cmd = (text) => `${COMMAND} ${text}`.trim();
  * @returns {string} HTML.
  */
 function pill(text, colour) {
-  return `<span style="color:${colour};font-weight:bold">${escapeHtml(text)}</span>`;
+  return `<span style="color:${colour};font-weight:bold">${escapeForChat(text)}</span>`;
 }
 
 /**
- * Builds a roll query listing the groups.
+ * Builds a roll query for a group's name. A name Roll20 would act on is not
+ * suggested: no answer means the page's own name.
  *
+ * @param {string} name Name to suggest.
  * @param {string} lang Locale.
  * @returns {string} Query text.
  */
+function nameQuery(name, lang) {
+  const question = queryText(t('queries.groupName', lang));
+  return isPlainName(name) ? `?{${question}|${queryText(name)}}` : `?{${question}}`;
+}
+
+/**
+ * Builds a roll query listing the groups. A group whose name cannot be in a
+ * query is shown by a look-alike and found by its ID.
+ *
+ * @param {string} lang Locale.
+ * @returns {string} Query text, or the ID of the only group.
+ */
 function groupQuery(lang) {
-  const names = listGroups().map((g) => queryText(g.name));
-  return `?{${queryText(t('queries.group', lang))}|${names.join('|')}}`;
+  const groups = listGroups();
+  const isSafe = (name) => isPlainName(name) && queryText(name) === name;
+  if (groups.length === 1 && !isSafe(groups[0].name)) {
+    // A query with one option is free text, which cannot stand for an ID
+    return groups[0].id;
+  }
+  const options = groups.map((g) => (isSafe(g.name) ? g.name : `${queryName(g.name)},${g.id}`));
+  return `?{${queryText(t('queries.group', lang))}|${options.join('|')}}`;
 }
 
 /**
@@ -153,7 +173,7 @@ function menuGroupParts(group, page, lang) {
   return [
     buildRow(
       t('menu.group', lang),
-      `${escapeHtml(truncate(group.name, 24))} (${escapeHtml(role)})`
+      `${escapeForChat(truncate(group.name, 24))} (${escapeForChat(role)})`
     ),
     group.paused ? pill(t('menu.paused', lang), COLOR_HIDDEN) : '',
     buildButtonGrid([
@@ -183,8 +203,8 @@ function menuGroupParts(group, page, lang) {
  * @returns {string[]} HTML parts.
  */
 function menuNoGroupParts(page, lang) {
-  const nameQuery = `?{${queryText(t('queries.groupName', lang))}|${queryText(pageName(page))}}`;
-  const buttons = [buildButton(t('buttons.createGroup', lang), cmd(`group create ${nameQuery}`))];
+  const create = cmd(`group create ${nameQuery(pageName(page), lang)}`);
+  const buttons = [buildButton(t('buttons.createGroup', lang), create)];
   if (listGroups().length) {
     buttons.push(buildButton(t('buttons.addToGroup', lang), cmd(`group add ${groupQuery(lang)}`)));
   }
@@ -238,7 +258,7 @@ export function showGroup(ctx, group) {
     buildRow(t('group.links', lang), String(Object.keys(group.links).length)),
     buildRow(t('group.hidden', lang), String(hiddenCount)),
     buildRow(t('group.recycle', lang), String(group.recycle.length)),
-    buildRow(t('group.overrides', lang), escapeHtml(overrideText)),
+    buildRow(t('group.overrides', lang), escapeForChat(overrideText)),
     log
       ? buildNote(
           t('group.lastRepair', lang, {
@@ -279,7 +299,7 @@ function groupPageParts(group, p, players, lang) {
   buttons.push(
     buildSecondaryButton(t('buttons.removePage', lang), cmd(`group remove --page ${p}`))
   );
-  const count = escapeHtml(t('group.playersCount', lang, { count: players }));
+  const count = escapeForChat(t('group.playersCount', lang, { count: players }));
   // The page's name on its own line, its buttons under it
   return [
     buildItemTitle(
@@ -298,8 +318,9 @@ function groupPageParts(group, p, players, lang) {
  * @returns {string[]} Buttons.
  */
 function groupToolButtons(group, lang) {
-  const nameQuery = `?{${queryText(t('queries.groupName', lang))}|${queryText(group.name)}}`;
-  const deleteQuery = yesNoQuery(t('queries.deleteGroup', lang, { name: group.name }), lang);
+  const rename = cmd(`group rename ${group.id} ${nameQuery(group.name, lang)}`);
+  const question = t('queries.deleteGroup', lang, { name: queryName(group.name) });
+  const deleteQuery = yesNoQuery(question, lang);
   return [
     buildButton(t('buttons.players', lang), cmd(`players ${group.id}`)),
     buildButton(t('buttons.repair', lang), cmd(`repair ${group.id}`)),
@@ -307,7 +328,7 @@ function groupToolButtons(group, lang) {
     pauseButton(group, lang),
     buildSecondaryButton(t('buttons.groupSettings', lang), cmd(`settings group ${group.id}`)),
     buildSecondaryButton(t('buttons.recycle', lang), cmd(`recycle ${group.id}`)),
-    buildSecondaryButton(t('buttons.rename', lang), cmd(`group rename ${group.id} ${nameQuery}`)),
+    buildSecondaryButton(t('buttons.rename', lang), rename),
     buildSecondaryButton(
       t('buttons.deleteGroup', lang),
       cmd(`group delete ${group.id} ${deleteQuery}`)
@@ -416,7 +437,7 @@ function playerParts(group, player, columns, lines, lang) {
   return [
     buildItemTitle(
       name,
-      ` <span style="color:${COLOR_MUTED};font-weight:normal">(${escapeHtml(where)})</span>`
+      ` <span style="color:${COLOR_MUTED};font-weight:normal">(${escapeForChat(where)})</span>`
     ),
     buildButtonGrid(buttons, columns, CHAT_BODY_PX, lines),
   ];
@@ -598,7 +619,7 @@ function settingBlock(def, group, scope, lang) {
   let tag = '';
   if (group) {
     const where = overridden ? t('settings.override', lang) : t('settings.global', lang);
-    tag = ` <span style="color:${COLOR_MUTED};font-size:0.8em;font-weight:normal">${escapeHtml(where)}</span>`;
+    tag = ` <span style="color:${COLOR_MUTED};font-size:0.8em;font-weight:normal">${escapeForChat(where)}</span>`;
   }
   return {
     label,
@@ -761,8 +782,8 @@ export function showRepair(ctx, group, counts, dryRun) {
 export function showHelp(ctx) {
   const lang = getLang();
   const rows = COMMAND_LIST.map(([c, key]) => {
-    const what = escapeHtml(t(`help.${key}`, lang));
-    return `<div style="margin:4px 0"><code>${escapeHtml(cmd(c))}</code><br><span style="color:${COLOR_MUTED};font-size:0.85em">${what}</span></div>`;
+    const what = escapeForChat(t(`help.${key}`, lang));
+    return `<div style="margin:4px 0"><code>${escapeForChat(cmd(c))}</code><br><span style="color:${COLOR_MUTED};font-size:0.85em">${what}</span></div>`;
   });
   rows.push(
     buildNote(t('help.footer', lang, { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME }))
@@ -779,5 +800,5 @@ export function showHelp(ctx) {
 export function showWhere(ctx) {
   const lang = getLang();
   const here = pageOfPlayer(ctx.playerId);
-  whisperLine(ctx.playerId, escapeHtml(t('players.youAreOn', lang, { page: pageName(here) })));
+  whisperLine(ctx.playerId, escapeForChat(t('players.youAreOn', lang, { page: pageName(here) })));
 }

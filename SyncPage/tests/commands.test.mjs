@@ -526,7 +526,7 @@ describe('cards and the API', () => {
       api.command('!syncpage set language he');
       replies(api, 'dance', new RegExp(`<span style="${LTR}">!syncpage help</span>`));
       replies(api, 'reset', new RegExp(`-<span style="${LTR}">!syncpage settings reset</span>`));
-      replies(api, 'help', new RegExp(`<code style="${LTR}">!syncpage hide \\[here`));
+      replies(api, 'help', new RegExp(`<code style="${LTR}">!syncpage hide &#91;here`));
       assert.match(api.lastChat(), new RegExp(`<span style="${LTR}">--dry-run</span>`));
       assert.doesNotMatch(api.lastChat(), /<code>/);
       replies(api, 'menu', /href="!syncpage /);

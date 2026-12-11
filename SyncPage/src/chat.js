@@ -22,7 +22,7 @@ import {
 } from './constants.js';
 import { getDirectionStyle, isRtl, keepCodeLtr } from './i18n.js';
 import { getLang } from './state.js';
-import { escapeHtml } from './utils.js';
+import { escapeForChat, escapeHtml } from './utils.js';
 
 const CHAT_CARD_STYLE = [
   'width:100%',
@@ -203,7 +203,7 @@ export function whisperWarning(playerId, message) {
     'font-size:0.95em',
   ].join(';');
   const html = keepCodeLtr(
-    `<div style="${directed(style)}">${escapeHtml(message)}</div>`,
+    `<div style="${directed(style)}">${escapeForChat(message)}</div>`,
     getLang()
   );
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
@@ -227,10 +227,10 @@ export function whisperError(playerId, message, hint) {
     'font-size:0.95em',
   ].join(';');
   const hintHtml = hint
-    ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
+    ? `<div style="margin-top:3px;font-size:0.9em">${escapeForChat(hint)}</div>`
     : '';
   const html = keepCodeLtr(
-    `<div style="${directed(style)}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`,
+    `<div style="${directed(style)}"><strong>${escapeForChat(message)}</strong>${hintHtml}</div>`,
     getLang()
   );
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
@@ -247,7 +247,7 @@ export function buildCard(title, body) {
   const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
   const html = [
     `<div style="${directed(CHAT_CARD_STYLE)}">`,
-    `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
+    `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeForChat(title)}</div>`,
     `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
     '</div>',
   ].join('');
@@ -274,7 +274,7 @@ export function buildLine(html, extraStyle = '') {
  * @returns {string} HTML string.
  */
 export function buildNote(text) {
-  return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  return `<div style="${NOTE_STYLE}">${escapeForChat(text)}</div>`;
 }
 
 /**
@@ -448,7 +448,7 @@ function buttonCell(b, { lines, width = '', colspan = 1 }) {
     'white-space:normal',
     'overflow-wrap:anywhere',
   ].join(';');
-  const content = `${b.prefixHtml}${escapeHtml(b.label)}`;
+  const content = `${b.prefixHtml}${escapeForChat(b.label)}`;
   const body = b.command
     ? `<a href="${escapeHtml(b.command)}" style="${inner}">${content}</a>`
     : `<span style="${inner}">● ${content}</span>`;
@@ -518,7 +518,7 @@ export function buildButtonRows(rows, widths) {
   const padding = isRtl(getLang()) ? '0 0 0 4px' : '0 4px 0 0';
   const body = rows.map((row) => {
     const cells = [
-      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:${padding};border:none">${escapeHtml(row.label)}</td>`,
+      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:${padding};border:none">${escapeForChat(row.label)}</td>`,
     ];
     widths.forEach((w, i) => {
       const b = (row.buttons || [])[i];
@@ -541,7 +541,7 @@ export function buildButtonRows(rows, widths) {
  * @returns {string} HTML string.
  */
 export function buildItemTitle(text, afterHtml = '') {
-  return `<div style="${ITEM_TITLE_STYLE}">${escapeHtml(text)}${afterHtml}</div>`;
+  return `<div style="${ITEM_TITLE_STYLE}">${escapeForChat(text)}${afterHtml}</div>`;
 }
 
 /**
@@ -582,7 +582,7 @@ export function buildLocaleFlag(locale) {
  * @returns {string} HTML string.
  */
 export function buildSectionLabel(text) {
-  return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+  return `<div style="${SECTION_LABEL_STYLE}">${escapeForChat(text)}</div>`;
 }
 
 /**
@@ -606,7 +606,7 @@ export function buildRow(label, valueHtml) {
   const valueAlign = isRtl(getLang()) ? 'left' : 'right';
   return [
     '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-    `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+    `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeForChat(label)}</td>`,
     `<td style="text-align:${valueAlign};width:50%;vertical-align:middle">${valueHtml}</td>`,
     '</tr></table>',
   ].join('');

@@ -47,7 +47,7 @@ import {
   setSetting,
 } from './state.js';
 import { mirrorNew, removeCopies } from './sync.js';
-import { escapeHtml, splitList, splitWords, toText } from './utils.js';
+import { escapeForChat, splitList, splitWords, toText } from './utils.js';
 import { hideCopy, showCopy } from './visibility.js';
 
 let lastSweep = 0;
@@ -159,7 +159,7 @@ function resolveGroup(ctx, ref) {
  * @returns {void}
  */
 function say(ctx, key, vars) {
-  whisperLine(ctx.playerId, escapeHtml(t(key, ctx.lang, vars)));
+  whisperLine(ctx.playerId, escapeForChat(t(key, ctx.lang, vars)));
 }
 
 /**

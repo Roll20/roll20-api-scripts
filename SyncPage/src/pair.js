@@ -28,7 +28,7 @@ import { t } from './i18n.js';
 import { createRequest } from './requests.js';
 import { getLang, getSetting } from './state.js';
 import { copyPageSettings, layerExcluded, mirrorNew } from './sync.js';
-import { escapeHtml, toText, truncate } from './utils.js';
+import { escapeForChat, toText, truncate } from './utils.js';
 
 /**
  * Returns the objects on a page that belong to no link and should be.
@@ -257,10 +257,10 @@ export function handleLeftovers(group, pageId, leftovers, gm) {
   });
   const more =
     leftovers.length > 10
-      ? `<div>${escapeHtml(t('messages.andMore', lang, { count: leftovers.length - 10 }))}</div>`
+      ? `<div>${escapeForChat(t('messages.andMore', lang, { count: leftovers.length - 10 }))}</div>`
       : '';
   whisper(gm || null, t('titles.leftovers', lang), [
-    `<div>${escapeHtml(t('messages.leftovers', lang, { count: leftovers.length, page: pageName(pageId) }))}</div>`,
+    `<div>${escapeForChat(t('messages.leftovers', lang, { count: leftovers.length, page: pageName(pageId) }))}</div>`,
     // Two columns of buttons, Copy and Keep here, one width and height each
     buildButtonRows(rows, [LEFTOVER_BUTTON_PX, LEFTOVER_BUTTON_PX]),
     more,

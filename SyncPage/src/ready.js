@@ -6,7 +6,7 @@ import { buildButton, buildButtonGrid, buildNote, buildSecondaryButton, whisper 
 import { COMMAND, HANDOUT_HELP_NAME, SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
 import { t } from './i18n.js';
 import { getLang, getSetting, getState } from './state.js';
-import { escapeHtml, queryText } from './utils.js';
+import { escapeForChat, queryText } from './utils.js';
 
 /**
  * Returns a button that opens the Help handout, or runs `help` when the
@@ -42,7 +42,7 @@ function migratedLines(migrated, lang) {
   if (migrated.trueCopy) {
     lines.push(t('messages.trueCopyGone', lang));
   }
-  return lines.map((l) => `<div style="margin-top:4px">${escapeHtml(l)}</div>`);
+  return lines.map((l) => `<div style="margin-top:4px">${escapeForChat(l)}</div>`);
 }
 
 /**
@@ -53,7 +53,7 @@ function migratedLines(migrated, lang) {
  */
 export function buildReadyBody(lang) {
   return [
-    `<div>${escapeHtml(t('ready.body', lang, { version: SCRIPT_VERSION }))}</div>`,
+    `<div>${escapeForChat(t('ready.body', lang, { version: SCRIPT_VERSION }))}</div>`,
     buildButtonGrid(
       [
         buildButton(t('buttons.menu', lang), COMMAND),
@@ -75,7 +75,7 @@ export function buildReadyBody(lang) {
 export function buildWelcomeBody(lang) {
   const nameQuery = `?{${queryText(t('queries.groupName', lang))}}`;
   return [
-    `<div>${escapeHtml(t('welcome.body', lang, { version: SCRIPT_VERSION }))}</div>`,
+    `<div>${escapeForChat(t('welcome.body', lang, { version: SCRIPT_VERSION }))}</div>`,
     buildButtonGrid(
       [
         buildButton(t('buttons.menu', lang), COMMAND),
