@@ -40,7 +40,7 @@ import {
   setConfigValue,
   toggleAdvantage,
 } from './state.js';
-import { dirStyle, rich, tr } from './text.js';
+import { codeHtml, rich, tr } from './text.js';
 import {
   canControl,
   endConcentration,
@@ -237,7 +237,7 @@ export function showMenu(playerId, noteHtml = '') {
     buildButtonGrid(tools, 2, CHAT_BODY_PX, height),
     `<div style="font-size:0.8em;margin-top:4px">${escapeHtml(tr('menu.footer', { command: cmd(''), deck: HANDOUT_DECK_NAME }))}</div>`
   );
-  whisper(playerId, tr('titles.menu'), lines, dirStyle());
+  whisper(playerId, tr('titles.menu'), lines);
 }
 
 /**
@@ -249,12 +249,12 @@ export function showMenu(playerId, noteHtml = '') {
 function showHelp(playerId) {
   const gm = playerId === API_PLAYER_ID || playerIsGM(playerId);
   const rows = HELP_COMMANDS.filter(([text]) => gm || ['', '<spell>', 'end'].includes(text)).map(
-    ([text, key]) => buildRow(cmd(text), escapeHtml(tr(`help.${key}`)))
+    ([text, key]) => buildRow(codeHtml(cmd(text)), escapeHtml(tr(`help.${key}`)))
   );
   rows.push(
     `<div style="font-size:0.85em;margin-top:4px">${escapeHtml(tr(gm ? 'help.footer' : 'help.playerFooter', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME }))}</div>`
   );
-  whisper(playerId, tr('titles.help'), rows, dirStyle());
+  whisper(playerId, tr('titles.help'), rows);
 }
 
 /**
@@ -277,7 +277,7 @@ function showStatus(playerId) {
           ),
         ];
   lines.push(buildDivider(), buildButtonGrid([buildSecondaryButton(tr('buttons.menu'), cmd(''))]));
-  whisper(playerId, tr('titles.status'), lines, dirStyle());
+  whisper(playerId, tr('titles.status'), lines);
 }
 
 /**
@@ -308,7 +308,7 @@ function showAdvantageMenu(playerId) {
     buildDivider(),
     buildButtonGrid([buildSecondaryButton(tr('buttons.menu'), cmd(''))])
   );
-  whisper(playerId, tr('titles.advantage'), lines, dirStyle());
+  whisper(playerId, tr('titles.advantage'), lines);
 }
 
 /**
@@ -456,18 +456,13 @@ function commandConfig(msg, rest) {
  */
 function commandReset(msg, rest) {
   if (toText(rest).toLowerCase() !== 'confirm') {
-    whisper(
-      msg.playerid,
-      tr('titles.reset'),
-      [
-        `<div>${escapeHtml(tr('messages.confirmReset'))}</div>`,
-        buildButtonGrid([
-          buildButton(tr('buttons.confirmReset'), cmd('reset confirm')),
-          buildSecondaryButton(tr('buttons.menu'), cmd('')),
-        ]),
-      ],
-      dirStyle()
-    );
+    whisper(msg.playerid, tr('titles.reset'), [
+      `<div>${escapeHtml(tr('messages.confirmReset'))}</div>`,
+      buildButtonGrid([
+        buildButton(tr('buttons.confirmReset'), cmd('reset confirm')),
+        buildSecondaryButton(tr('buttons.menu'), cmd('')),
+      ]),
+    ]);
     return;
   }
   const marker = getConfig().statusmarker;
@@ -546,8 +541,7 @@ function routeCommand(msg, sub, rest, all) {
       whisper(
         msg.playerid,
         SCRIPT_NAME,
-        `<div>${escapeHtml(tr('messages.journal', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME }))}</div>`,
-        dirStyle()
+        `<div>${escapeHtml(tr('messages.journal', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME }))}</div>`
       );
       break;
     case 'advantage-menu':

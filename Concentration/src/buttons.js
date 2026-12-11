@@ -234,8 +234,9 @@ export function rowLines(rows, widths = [VALUE_BUTTON_PX]) {
  *
  * @param {Array<{label?: string, labelHtml?: string, buttons?: Array<object|null|undefined>}>} rows
  *   Rows: label text (escaped), or trusted labelHtml; buttons from button().
- * @param {{widths?: number[], lines?: number}} [layout] Button column widths in pixels, and a height
- *   in lines (worked out from the labels when left out).
+ * @param {{widths?: number[], lines?: number, rtl?: boolean}} [layout] Button column widths in pixels,
+ *   a height in lines (worked out from the labels when left out), and whether the text runs from right
+ *   to left, which puts the buttons at the left-hand edge.
  * @returns {string} HTML table, or an empty string when there are no rows.
  */
 export function buildButtonRows(rows, layout = {}) {
@@ -244,10 +245,11 @@ export function buildButtonRows(rows, layout = {}) {
   }
   const widths = layout.widths || [VALUE_BUTTON_PX];
   const lines = layout.lines || rowLines(rows, widths);
+  const labelPadding = layout.rtl ? '0 0 0 4px' : '0 4px 0 0';
   const body = rows.map((row) => {
     const label = row.labelHtml ?? escapeHtml(row.label);
     const cells = [
-      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:0 4px 0 0;border:none">${label}</td>`,
+      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:${labelPadding};border:none">${label}</td>`,
     ];
     widths.forEach((w, i) => {
       const b = (row.buttons || [])[i];

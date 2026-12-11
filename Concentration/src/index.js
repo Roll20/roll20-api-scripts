@@ -5,7 +5,7 @@ import { installHandouts } from './journals.js';
 import { sendStartMessage } from './ready.js';
 import { handleDamage } from './saves.js';
 import { applyGlobalConfig, getConfig, initialiseState, prunePendingRolls } from './state.js';
-import { dirStyle, tr } from './text.js';
+import { tr } from './text.js';
 import {
   endConcentration,
   getRecordFor,
@@ -163,10 +163,10 @@ function checkInstall() {
 
   // What happened at start-up is worth a line whether or not the ready card is on.
   if (migratedFrom === 1) {
-    whisperLine(null, escapeHtml(tr('messages.migrated')), dirStyle());
+    whisperLine(null, escapeHtml(tr('messages.migrated')));
   }
   if (added + dropped > 0) {
-    whisperLine(null, escapeHtml(tr('messages.reconciled', { added, dropped })), dirStyle());
+    whisperLine(null, escapeHtml(tr('messages.reconciled', { added, dropped })));
   }
   checkSetup();
   sendStartMessage();

@@ -5,7 +5,7 @@
 import { buildButton, buildButtonGrid, buildNote, buildSecondaryButton, whisper } from './chat.js';
 import { HANDOUT_DECK_NAME, HANDOUT_HELP_NAME, SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
 import { getConfig, getState } from './state.js';
-import { dirStyle, rich, tr } from './text.js';
+import { rich, tr } from './text.js';
 
 /**
  * Builds a command line from the configured command and arguments.
@@ -84,11 +84,11 @@ export function sendStartMessage() {
   const s = getState();
   if (!s.notices.installed) {
     s.notices.installed = true;
-    whisper(null, SCRIPT_NAME, buildWelcomeBody(), dirStyle());
+    whisper(null, SCRIPT_NAME, buildWelcomeBody());
     return 'welcome';
   }
   if (getConfig().showReadyMessage) {
-    whisper(null, SCRIPT_NAME, buildReadyBody(), dirStyle());
+    whisper(null, SCRIPT_NAME, buildReadyBody());
     return 'ready';
   }
   return '';

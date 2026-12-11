@@ -136,9 +136,9 @@ function buildSaveBody(save) {
   const outcome = success ? 'kept' : 'lost';
   const noticeKey = 'notices.' + (spell ? outcome : outcome + 'NoSpell');
   return [
-    buildRow(tr('save.dc'), `<strong>${dc}</strong>`),
-    buildRow(tr('save.modifier'), escapeHtml(signed(mod))),
-    buildRow(tr('save.roll'), escapeHtml(rollText)),
+    buildRow(escapeHtml(tr('save.dc')), `<strong>${dc}</strong>`),
+    buildRow(escapeHtml(tr('save.modifier')), escapeHtml(signed(mod))),
+    buildRow(escapeHtml(tr('save.roll')), escapeHtml(rollText)),
     `<div style="text-align:center;margin:6px 0 2px 0"><span style="display:inline-block;min-width:2.2em;padding:2px 8px;border:2px solid ${colour};border-radius:4px;font-size:1.6em;font-weight:bold">${total}</span></div>`,
     `<div style="text-align:center;font-weight:bold;color:${colour};font-size:1.1em">${escapeHtml(tr(success ? 'save.success' : 'save.failure'))}</div>`,
     `<div style="border-top:1px solid ${COLOR_BORDER};margin-top:4px;padding-top:3px">${rich(noticeKey, vars)}</div>`,

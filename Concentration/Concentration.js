@@ -5,7 +5,7 @@
  * Name: Concentration
  * Script: Concentration.js
  * Version: 1.2.0
- * Built: 2026-12-09T17:37:33.095Z
+ * Built: 2026-12-11T00:31:30.732Z
  */
 const ConcentrationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ConcentrationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Concentration';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T17:37:33.095Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T00:31:30.732Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -681,8 +681,9 @@ const ConcentrationMod = (() => {
    *
    * @param {Array<{label?: string, labelHtml?: string, buttons?: Array<object|null|undefined>}>} rows
    *   Rows: label text (escaped), or trusted labelHtml; buttons from button().
-   * @param {{widths?: number[], lines?: number}} [layout] Button column widths in pixels, and a height
-   *   in lines (worked out from the labels when left out).
+   * @param {{widths?: number[], lines?: number, rtl?: boolean}} [layout] Button column widths in pixels,
+   *   a height in lines (worked out from the labels when left out), and whether the text runs from right
+   *   to left, which puts the buttons at the left-hand edge.
    * @returns {string} HTML table, or an empty string when there are no rows.
    */
   function buildButtonRows(rows, layout = {}) {
@@ -691,10 +692,11 @@ const ConcentrationMod = (() => {
     }
     const widths = layout.widths || [VALUE_BUTTON_PX];
     const lines = layout.lines || rowLines(rows, widths);
+    const labelPadding = layout.rtl ? '0 0 0 4px' : '0 4px 0 0';
     const body = rows.map((row) => {
       const label = row.labelHtml ?? escapeHtml(row.label);
       const cells = [
-        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:0 4px 0 0;border:none">${label}</td>`,
+        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:${labelPadding};border:none">${label}</td>`,
       ];
       widths.forEach((w, i) => {
         const b = (row.buttons || [])[i];
@@ -707,338 +709,6 @@ const ConcentrationMod = (() => {
       return `<tr>${cells.join('')}</tr>`;
     });
     return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
-  }
-
-  const CHAT_CARD_STYLE = [
-    'width:100%',
-    'border-radius:4px',
-    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
-    'text-align:left',
-    'margin:2px auto',
-    `border:1px solid ${COLOR_BORDER}`,
-    `color:${COLOR_TEXT}`,
-    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
-    `background-color:${COLOR_CARD_BG_BOTTOM}`,
-    'overflow:hidden',
-  ].join(';');
-
-  const CHAT_HEADER_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_HEADER_TEXT}`,
-    'padding:4px 8px',
-    `border-bottom:2px solid ${COLOR_ACCENT}`,
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'font-size:1.05em',
-    'text-align:center',
-    'letter-spacing:0.05em',
-  ].join(';');
-
-  const CHAT_SUBTITLE_STYLE = `color:${COLOR_MUTED};font-size:0.8em;font-variant:normal;font-weight:normal;letter-spacing:0`;
-
-  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
-
-  // The Mod's icon at the left of every card header (house style).
-  const CHAT_ICON_STYLE =
-    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
-
-  // A one-line message: a small box with its own background and text colour,
-  // so it reads the same in Roll20's light and dark themes.
-  const LINE_STYLE = [
-    `border:1px solid ${COLOR_BORDER}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'border-radius:3px',
-    'padding:3px 6px',
-    'margin:2px 0',
-    `background:${COLOR_CARD_BG_BOTTOM}`,
-    `color:${COLOR_TEXT}`,
-    'font-size:0.92em',
-  ].join(';');
-
-  // A small hint under a row's label.
-  const ROW_HINT_STYLE = `font-size:0.8em;color:${COLOR_MUTED};line-height:1.2`;
-
-  // Matches the section headings of the Command Deck handout.
-  const SECTION_LABEL_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_ACCENT}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'padding:2px 8px',
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'letter-spacing:0.05em',
-    'margin:8px 0 3px 0',
-  ].join(';');
-
-  // Small print at the foot of a card.
-  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
-
-  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
-
-  /**
-   * Keeps chat HTML on one line. Roll20 only whispers the first line of a
-   * message and posts the rest publicly, so a stray line break would leak the
-   * end of a whispered card to everyone.
-   *
-   * @param {string} html Chat HTML.
-   * @returns {string} The same HTML without line breaks.
-   */
-  function oneLine(html) {
-    return String(html).replaceAll(/\r?\n/g, ' ');
-  }
-
-  /**
-   * Returns the whisper target for a player, falling back to all GMs.
-   * Double quotes are stripped so the name is safe inside /w "name".
-   *
-   * @param {string} [playerId] Roll20 player ID.
-   * @returns {string} Whisper target text.
-   */
-  function playerTarget(playerId) {
-    const player = playerId ? getObj('player', playerId) : null;
-    if (!player) {
-      return 'gm';
-    }
-    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
-  }
-
-  /**
-   * Returns the whisper target for a character's players: Roll20 whispers to
-   * a character by name reach everyone who controls it.
-   *
-   * @param {string} name Character name.
-   * @returns {string} Whisper target text.
-   */
-  function characterTarget(name) {
-    const clean = toText(name).replaceAll('"', '');
-    return clean ? `"${clean}"` : 'gm';
-  }
-
-  /**
-   * Sends HTML to a target: '' for everyone, otherwise a whisper.
-   *
-   * @param {string} target Whisper target, or '' for everyone.
-   * @param {string} html Chat HTML.
-   * @returns {void}
-   */
-  function sendTo(target, html) {
-    const text = oneLine(html);
-    if (target) {
-      sendChat(SCRIPT_NAME, `/w ${target} ${text}`, null, { noarchive: true });
-    } else {
-      sendChat(SCRIPT_NAME, text);
-    }
-  }
-
-  /**
-   * Builds a styled chat card.
-   *
-   * @param {string} title Header text (escaped).
-   * @param {string} body Body HTML (trusted).
-   * @param {string} [subtitle] Second header line (escaped).
-   * @param {string} [dirStyle] Text direction CSS for right-to-left languages.
-   * @returns {string} HTML string.
-   */
-  function buildCard(title, body, subtitle = '', dirStyle = '') {
-    const icon = HANDOUT_ICON
-      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
-      : '';
-    const sub = subtitle
-      ? `<br><span style="${CHAT_SUBTITLE_STYLE}">${escapeHtml(subtitle)}</span>`
-      : '';
-    const contentStyle = dirStyle ? CHAT_CONTENT_STYLE + ';' + dirStyle : CHAT_CONTENT_STYLE;
-    return [
-      `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}${sub}</div>`,
-      `<div style="${contentStyle}">${body}</div>`,
-      '</div>',
-    ].join('');
-  }
-
-  /**
-   * Builds a one-line message: a small box with its own colours, for a line
-   * that does not need a whole card.
-   *
-   * @param {string} html Trusted HTML.
-   * @param {string} [extraStyle=''] More CSS, such as a text direction.
-   * @returns {string} HTML string.
-   */
-  function buildLine(html, extraStyle = '') {
-    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-    return `<div style="${style}">${html}</div>`;
-  }
-
-  /**
-   * Whispers a one-line message to a player, or to every GM when no player is given.
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} html Trusted HTML.
-   * @param {string} [extraStyle=''] More CSS.
-   * @returns {void}
-   */
-  function whisperLine(playerId, html, extraStyle = '') {
-    sendTo(playerTarget(playerId), buildLine(html, extraStyle));
-  }
-
-  /**
-   * Lays out rows of a label and a button, such as settings: the buttons form
-   * one straight column of one width and height (see buildButtonRows).
-   *
-   * @param {Array<[string, object, string?]>} rows Label text (escaped here), a button from buildButton or buildSecondaryButton, and an optional hint under the label (escaped here).
-   * @param {number} [lines=0] Height in lines, to share one height with the rest of a card (worked out from the labels when 0).
-   * @returns {string} HTML table, or an empty string when there are no rows.
-   */
-  function buildButtonColumn(rows, lines = 0) {
-    return buildButtonRows(
-      rows.map(([label, b, hint]) => ({
-        labelHtml:
-          escapeHtml(label) +
-          (hint ? `<div style="${ROW_HINT_STYLE}">${escapeHtml(hint)}</div>` : ''),
-        buttons: [b],
-      })),
-      lines ? { lines } : {}
-    );
-  }
-
-  /**
-   * Works out the height in lines of a button column built by buildButtonColumn,
-   * so a card can give its grid the same height.
-   *
-   * @param {Array<[string, object, string?]>} rows Rows as for buildButtonColumn.
-   * @returns {number} Lines, at least 1.
-   */
-  function columnLines(rows) {
-    return rowLines(rows.map(([, b]) => ({ buttons: [b] })));
-  }
-
-  /**
-   * Builds a line of small print.
-   *
-   * @param {string} text Text (escaped).
-   * @returns {string} HTML string.
-   */
-  function buildNote(text) {
-    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Sends a styled card whispered to a player, or to every GM when no player is given.
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} title Card header text.
-   * @param {string|string[]} content HTML body content.
-   * @param {string} [dirStyle] Text direction CSS.
-   * @returns {void}
-   */
-  function whisper(playerId, title, content, dirStyle = '') {
-    const body = Array.isArray(content) ? content.join('') : content;
-    sendTo(playerTarget(playerId), buildCard(title, body, '', dirStyle));
-  }
-
-  /**
-   * Sends a warning whispered to a player (or every GM).
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message Warning text.
-   * @returns {void}
-   */
-  function whisperWarning(playerId, message) {
-    const style = [
-      `background:${COLOR_WARNING_BG}`,
-      `color:${COLOR_WARNING_TEXT}`,
-      `border:1px solid ${COLOR_WARNING_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    sendTo(playerTarget(playerId), `<div style="${style}">${escapeHtml(message)}</div>`);
-  }
-
-  /**
-   * Sends an error whispered to a player (or every GM).
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message What went wrong.
-   * @param {string} [hint] How to fix it.
-   * @returns {void}
-   */
-  function whisperError(playerId, message, hint) {
-    const style = [
-      `background:${COLOR_ERROR_BG}`,
-      `color:${COLOR_ERROR_TEXT}`,
-      `border:1px solid ${COLOR_ERROR_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const hintHtml = hint
-      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
-      : '';
-    sendTo(
-      playerTarget(playerId),
-      `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`
-    );
-  }
-
-  /**
-   * Describes a primary action button, for buildButtonGrid or buildButtonColumn.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {object} Button.
-   */
-  function buildButton(label, command) {
-    return button(label, command, { primary: true });
-  }
-
-  /**
-   * Describes a secondary action button, for buildButtonGrid or buildButtonColumn.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {object} Button.
-   */
-  function buildSecondaryButton(label, command) {
-    return button(label, command);
-  }
-
-  /**
-   * Builds a section label.
-   *
-   * @param {string} text Label text.
-   * @returns {string} HTML string.
-   */
-  function buildSectionLabel(text) {
-    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds a horizontal divider.
-   *
-   * @returns {string} HTML string.
-   */
-  function buildDivider() {
-    return `<hr style="${DIVIDER_STYLE}">`;
-  }
-
-  /**
-   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
-   *
-   * @param {string} label Label text (escaped).
-   * @param {string} valueHtml Value HTML.
-   * @param {string} [hint] Small text under the label (escaped).
-   * @returns {string} HTML string.
-   */
-  function buildRow(label, valueHtml, hint = '') {
-    const hintHtml = hint
-      ? `<div style="font-size:0.8em;color:${COLOR_MUTED};line-height:1.2">${escapeHtml(hint)}</div>`
-      : '';
-    return [
-      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:55%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}${hintHtml}</td>`,
-      `<td style="text-align:right;width:45%;vertical-align:middle">${valueHtml}</td>`,
-      '</tr></table>',
-    ].join('');
   }
 
   const TRANSLATION$n = {
@@ -8666,7 +8336,7 @@ const ConcentrationMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -8724,15 +8394,70 @@ const ConcentrationMod = (() => {
   }
 
   /**
+   * Says whether a locale is written from right to left.
+   *
+   * @param {string} locale Locale code.
+   * @returns {boolean} True for a right-to-left locale.
+   */
+  function isRtl(locale) {
+    const lang = getLocale(locale);
+    return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+  }
+
+  /**
    * Returns the text direction CSS for a locale.
    *
    * @param {string} locale Locale code.
    * @returns {string} CSS declarations, empty for left-to-right locales.
    */
   function getDirectionStyle(locale) {
-    const lang = getLocale(locale);
-    const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-    return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+    return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+  }
+
+  // Keeps code left to right inside right-to-left text.
+  const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+  // A chat command with the plain words after it (!concentration Bless), words
+  // with placeholders (config <key>|<value>, escaped), or a number with its sign
+  // (+3, but not the hyphen of a word joined to a number).
+  const CODE_IN_TEXT =
+    /(?<![\p{L}\p{N}])(?:![a-z\d][\w-]*(?: [a-z][\w-]*)*|[a-z]+ &lt;[a-z]+&gt;\|&lt;[a-z]+&gt;|[+-]\d+)/giu;
+
+  /**
+   * Returns the CSS that keeps code left to right in a right-to-left locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getCodeDirectionStyle(locale) {
+    return isRtl(locale) ? LTR_CODE_STYLE : '';
+  }
+
+  /**
+   * Keeps the commands and signed numbers shown in a message or handout left to
+   * right, so a right-to-left language does not move a command's "!" to its far
+   * end. Spans that are left to right already are left alone, and other
+   * languages get the HTML back unchanged.
+   *
+   * @param {string} html Trusted HTML, with "<" and ">" escaped in its text and attributes.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML.
+   */
+  function keepCodeLtr(html, locale) {
+    if (!isRtl(locale)) {
+      return html;
+    }
+    const ltr = (text) =>
+      text.replaceAll(CODE_IN_TEXT, (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`);
+    // Only text is searched: a tag holds the commands of links.
+    const [start, ...rest] = html.split('<');
+    const parts = rest.map((part) => {
+      const end = part.indexOf('>') + 1;
+      const tag = part.slice(0, end);
+      const text = part.slice(end);
+      return `<${tag}${tag.includes(LTR_CODE_STYLE) ? text : ltr(text)}`;
+    });
+    return ltr(start) + parts.join('');
   }
 
   /**
@@ -9186,6 +8911,415 @@ const ConcentrationMod = (() => {
     return roll;
   }
 
+  // Translation helpers bound to the language chosen in the settings.
+
+  /**
+   * Returns the active locale.
+   *
+   * @returns {string} Locale code.
+   */
+  function lang() {
+    return getConfig().language;
+  }
+
+  /**
+   * Translates a key in the active locale.
+   *
+   * @param {string} key Translation key.
+   * @param {object} [vars] Interpolation variables.
+   * @returns {string} Translated text.
+   */
+  function tr(key, vars) {
+    return t(key, lang(), vars);
+  }
+
+  /**
+   * Translates a key into HTML: the text is escaped and each {placeholder} is
+   * replaced by its value in bold (also escaped).
+   *
+   * @param {string} key Translation key.
+   * @param {object} [vars] Interpolation variables.
+   * @returns {string} HTML.
+   */
+  function rich(key, vars = {}) {
+    const template = t(key, lang());
+    return template
+      .split(/(\{\w+\})/)
+      .map((part) => {
+        const name = /^\{(\w+)\}$/.exec(part)?.[1];
+        if (name && name in vars) {
+          return `<strong>${escapeHtml(vars[name])}</strong>`;
+        }
+        return escapeHtml(part);
+      })
+      .join('');
+  }
+
+  /**
+   * Returns the text direction CSS for the active locale.
+   *
+   * @returns {string} CSS declarations, empty for left-to-right languages.
+   */
+  function dirStyle() {
+    return getDirectionStyle(lang());
+  }
+
+  /**
+   * Escapes a whole command line for a card, keeping it left to right in a
+   * right-to-left language.
+   *
+   * @param {string} text Command line.
+   * @returns {string} HTML.
+   */
+  function codeHtml(text) {
+    const style = getCodeDirectionStyle(lang());
+    const html = escapeHtml(text);
+    return style ? `<span style="${style}">${html}</span>` : html;
+  }
+
+  const CHAT_CARD_STYLE = [
+    'width:100%',
+    'border-radius:4px',
+    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
+    'text-align:left',
+    'margin:2px auto',
+    `border:1px solid ${COLOR_BORDER}`,
+    `color:${COLOR_TEXT}`,
+    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
+    `background-color:${COLOR_CARD_BG_BOTTOM}`,
+    'overflow:hidden',
+  ].join(';');
+
+  const CHAT_HEADER_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_HEADER_TEXT}`,
+    'padding:4px 8px',
+    `border-bottom:2px solid ${COLOR_ACCENT}`,
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'font-size:1.05em',
+    'text-align:center',
+    'letter-spacing:0.05em',
+  ].join(';');
+
+  const CHAT_SUBTITLE_STYLE = `color:${COLOR_MUTED};font-size:0.8em;font-variant:normal;font-weight:normal;letter-spacing:0`;
+
+  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
+
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message: a small box with its own background and text colour,
+  // so it reads the same in Roll20's light and dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
+  // A small hint under a row's label.
+  const ROW_HINT_STYLE = `font-size:0.8em;color:${COLOR_MUTED};line-height:1.2`;
+
+  // Matches the section headings of the Command Deck handout.
+  const SECTION_LABEL_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_ACCENT}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'padding:2px 8px',
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'letter-spacing:0.05em',
+    'margin:8px 0 3px 0',
+  ].join(';');
+
+  // Small print at the foot of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:4px 0`;
+
+  /**
+   * Adds the text direction of the language in use to a box's style. It goes
+   * last, because it has to win over a card's own text-align.
+   *
+   * @param {string} style CSS declarations.
+   * @returns {string} The same CSS, with the direction for a right-to-left language.
+   */
+  function directed(style) {
+    const direction = dirStyle();
+    return direction ? `${style};${direction}` : style;
+  }
+
+  /**
+   * Keeps chat HTML on one line. Roll20 only whispers the first line of a
+   * message and posts the rest publicly, so a stray line break would leak the
+   * end of a whispered card to everyone.
+   *
+   * @param {string} html Chat HTML.
+   * @returns {string} The same HTML without line breaks.
+   */
+  function oneLine(html) {
+    return String(html).replaceAll(/\r?\n/g, ' ');
+  }
+
+  /**
+   * Returns the whisper target for a player, falling back to all GMs.
+   * Double quotes are stripped so the name is safe inside /w "name".
+   *
+   * @param {string} [playerId] Roll20 player ID.
+   * @returns {string} Whisper target text.
+   */
+  function playerTarget(playerId) {
+    const player = playerId ? getObj('player', playerId) : null;
+    if (!player) {
+      return 'gm';
+    }
+    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
+  }
+
+  /**
+   * Returns the whisper target for a character's players: Roll20 whispers to
+   * a character by name reach everyone who controls it.
+   *
+   * @param {string} name Character name.
+   * @returns {string} Whisper target text.
+   */
+  function characterTarget(name) {
+    const clean = toText(name).replaceAll('"', '');
+    return clean ? `"${clean}"` : 'gm';
+  }
+
+  /**
+   * Sends HTML to a target: '' for everyone, otherwise a whisper.
+   *
+   * @param {string} target Whisper target, or '' for everyone.
+   * @param {string} html Chat HTML.
+   * @returns {void}
+   */
+  function sendTo(target, html) {
+    const text = oneLine(html);
+    if (target) {
+      sendChat(SCRIPT_NAME, `/w ${target} ${text}`, null, { noarchive: true });
+    } else {
+      sendChat(SCRIPT_NAME, text);
+    }
+  }
+
+  /**
+   * Builds a styled chat card.
+   *
+   * @param {string} title Header text (escaped).
+   * @param {string} body Body HTML (trusted).
+   * @param {string} [subtitle] Second header line (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildCard(title, body, subtitle = '') {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
+    const sub = subtitle
+      ? `<br><span style="${CHAT_SUBTITLE_STYLE}">${escapeHtml(subtitle)}</span>`
+      : '';
+    const html = [
+      `<div style="${directed(CHAT_CARD_STYLE)}">`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}${sub}</div>`,
+      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
+      '</div>',
+    ].join('');
+    return keepCodeLtr(html, lang());
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours, for a line
+   * that does not need a whole card.
+   *
+   * @param {string} html Trusted HTML.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html) {
+    return keepCodeLtr(`<div style="${directed(LINE_STYLE)}">${html}</div>`, lang());
+  }
+
+  /**
+   * Whispers a one-line message to a player, or to every GM when no player is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} html Trusted HTML.
+   * @returns {void}
+   */
+  function whisperLine(playerId, html) {
+    sendTo(playerTarget(playerId), buildLine(html));
+  }
+
+  /**
+   * Lays out rows of a label and a button, such as settings: the buttons form
+   * one straight column of one width and height (see buildButtonRows).
+   *
+   * @param {Array<[string, object, string?]>} rows Label text (escaped here), a button from buildButton or buildSecondaryButton, and an optional hint under the label (escaped here).
+   * @param {number} [lines=0] Height in lines, to share one height with the rest of a card (worked out from the labels when 0).
+   * @returns {string} HTML table, or an empty string when there are no rows.
+   */
+  function buildButtonColumn(rows, lines = 0) {
+    return buildButtonRows(
+      rows.map(([label, b, hint]) => ({
+        labelHtml:
+          escapeHtml(label) +
+          (hint ? `<div style="${ROW_HINT_STYLE}">${escapeHtml(hint)}</div>` : ''),
+        buttons: [b],
+      })),
+      { lines, rtl: isRtl(lang()) }
+    );
+  }
+
+  /**
+   * Works out the height in lines of a button column built by buildButtonColumn,
+   * so a card can give its grid the same height.
+   *
+   * @param {Array<[string, object, string?]>} rows Rows as for buildButtonColumn.
+   * @returns {number} Lines, at least 1.
+   */
+  function columnLines(rows) {
+    return rowLines(rows.map(([, b]) => ({ buttons: [b] })));
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Sends a styled card whispered to a player, or to every GM when no player is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} title Card header text.
+   * @param {string|string[]} content HTML body content.
+   * @returns {void}
+   */
+  function whisper(playerId, title, content) {
+    const body = Array.isArray(content) ? content.join('') : content;
+    sendTo(playerTarget(playerId), buildCard(title, body));
+  }
+
+  /**
+   * Sends a warning whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message Warning text.
+   * @returns {void}
+   */
+  function whisperWarning(playerId, message) {
+    const style = [
+      `background:${COLOR_WARNING_BG}`,
+      `color:${COLOR_WARNING_TEXT}`,
+      `border:1px solid ${COLOR_WARNING_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    sendTo(
+      playerTarget(playerId),
+      keepCodeLtr(`<div style="${directed(style)}">${escapeHtml(message)}</div>`, lang())
+    );
+  }
+
+  /**
+   * Sends an error whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message What went wrong.
+   * @param {string} [hint] How to fix it.
+   * @returns {void}
+   */
+  function whisperError(playerId, message, hint) {
+    const style = [
+      `background:${COLOR_ERROR_BG}`,
+      `color:${COLOR_ERROR_TEXT}`,
+      `border:1px solid ${COLOR_ERROR_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const hintHtml = hint
+      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
+      : '';
+    sendTo(
+      playerTarget(playerId),
+      keepCodeLtr(
+        `<div style="${directed(style)}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`,
+        lang()
+      )
+    );
+  }
+
+  /**
+   * Describes a primary action button, for buildButtonGrid or buildButtonColumn.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @returns {object} Button.
+   */
+  function buildButton(label, command) {
+    return button(label, command, { primary: true });
+  }
+
+  /**
+   * Describes a secondary action button, for buildButtonGrid or buildButtonColumn.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @returns {object} Button.
+   */
+  function buildSecondaryButton(label, command) {
+    return button(label, command);
+  }
+
+  /**
+   * Builds a section label.
+   *
+   * @param {string} text Label text.
+   * @returns {string} HTML string.
+   */
+  function buildSectionLabel(text) {
+    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a horizontal divider.
+   *
+   * @returns {string} HTML string.
+   */
+  function buildDivider() {
+    return `<hr style="${DIVIDER_STYLE}">`;
+  }
+
+  /**
+   * Builds a row of a label and a value at opposite edges of the card.
+   *
+   * @param {string} labelHtml Label HTML (trusted).
+   * @param {string} valueHtml Value HTML (trusted).
+   * @returns {string} HTML string.
+   */
+  function buildRow(labelHtml, valueHtml) {
+    // The value sits at the far edge from its label
+    const valueAlign = isRtl(lang()) ? 'left' : 'right';
+    return [
+      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};width:55%;font-size:0.9em;vertical-align:middle">${labelHtml}</td>`,
+      `<td style="text-align:${valueAlign};width:45%;vertical-align:middle">${valueHtml}</td>`,
+      '</tr></table>',
+    ].join('');
+  }
+
   // Debug Mode: notes in the API console for support requests. They stay in
   // English so they can be shared on the forums.
 
@@ -9620,12 +9754,16 @@ const ConcentrationMod = (() => {
   /**
    * Builds a table.
    *
+   * @param {string} lang Locale code, for the side the headings sit on.
    * @param {string[]} headings Column headings (escaped).
    * @param {string[][]} rows Row cells (trusted HTML).
    * @returns {string} HTML string.
    */
-  function table(headings, rows) {
-    const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+  function table(lang, headings, rows) {
+    const thStyle = isRtl(lang)
+      ? STYLE.th.replace('text-align:left', 'text-align:right')
+      : STYLE.th;
+    const head = headings.map((h) => `<th style="${thStyle}">${escapeHtml(h)}</th>`).join('');
     const body = rows
       .map(
         (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
@@ -9705,14 +9843,16 @@ const ConcentrationMod = (() => {
    * primary button; the others are secondary ones.
    *
    * @param {object} locale Locale metadata.
-   * @param {string} current Locale code in use.
+   * @param {string} current Locale code in use, which the handout is written in.
    * @param {string} command The command word, without "!".
    * @returns {string} HTML anchor.
    */
   function buildLocaleButton(locale, current, command) {
     const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
+    // The flag's gap is on its right, so it stays left of the code.
+    const direction = isRtl(current) ? 'direction:ltr;' : '';
     const href = `!${command} config language|${locale.code}`;
-    return `<a href="${escapeAttr(href)}" style="${style}${LOCALE_BUTTON_LAYOUT}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+    return `<a href="${escapeAttr(href)}" style="${style}${LOCALE_BUTTON_LAYOUT}${direction}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
   }
 
   /**
@@ -9741,7 +9881,8 @@ const ConcentrationMod = (() => {
     const prefix = `!${command}`;
     const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
     const raw = (key) => tRaw(`handout.${key}`, lang);
-    const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
+    const code = (text) =>
+      `<span style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</span>`;
     const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
 
     const commands = HELP_COMMANDS.map(([text, key]) => [
@@ -9760,7 +9901,7 @@ const ConcentrationMod = (() => {
     ]);
     const { original, maintainer } = AUTHOR_LINKS;
 
-    return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `<p style="${STYLE.p}">${h('overview.body')}</p>`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
@@ -9768,11 +9909,11 @@ const ConcentrationMod = (() => {
     ${section('saves', list(raw('saves.points')))}
     ${section('automatic', list(raw('automatic.points')))}
     ${section('players', list(raw('players.points')))}
-    ${section('commands', `<p style="${STYLE.p}">${h('commands.intro')}</p>${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
-    ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
+    ${section('commands', `<p style="${STYLE.p}">${h('commands.intro')}</p>${table(lang, [t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
+    ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table(lang, [t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
     ${section('upgrading', list(raw('upgrading.points')))}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table(lang, [t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.patreon, 'Patreon')}</p>
@@ -9781,6 +9922,7 @@ const ConcentrationMod = (() => {
     )}
     <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
   </div>`;
+    return keepCodeLtr(html, lang);
   }
 
   /**
@@ -9863,59 +10005,6 @@ const ConcentrationMod = (() => {
     const { language, command } = getConfig();
     upsertHandout(HANDOUT_HELP_NAME, buildHelpHtml(language, command));
     upsertHandout(HANDOUT_DECK_NAME, buildDeckHtml(language, command));
-  }
-
-  // Translation helpers bound to the language chosen in the settings.
-
-  /**
-   * Returns the active locale.
-   *
-   * @returns {string} Locale code.
-   */
-  function lang() {
-    return getConfig().language;
-  }
-
-  /**
-   * Translates a key in the active locale.
-   *
-   * @param {string} key Translation key.
-   * @param {object} [vars] Interpolation variables.
-   * @returns {string} Translated text.
-   */
-  function tr(key, vars) {
-    return t(key, lang(), vars);
-  }
-
-  /**
-   * Translates a key into HTML: the text is escaped and each {placeholder} is
-   * replaced by its value in bold (also escaped).
-   *
-   * @param {string} key Translation key.
-   * @param {object} [vars] Interpolation variables.
-   * @returns {string} HTML.
-   */
-  function rich(key, vars = {}) {
-    const template = t(key, lang());
-    return template
-      .split(/(\{\w+\})/)
-      .map((part) => {
-        const name = /^\{(\w+)\}$/.exec(part)?.[1];
-        if (name && name in vars) {
-          return `<strong>${escapeHtml(vars[name])}</strong>`;
-        }
-        return escapeHtml(part);
-      })
-      .join('');
-  }
-
-  /**
-   * Returns the text direction CSS for the active locale.
-   *
-   * @returns {string} CSS declarations, empty for left-to-right languages.
-   */
-  function dirStyle() {
-    return getDirectionStyle(lang());
   }
 
   // Who is concentrating on what: starting, switching and ending concentration,
@@ -10018,7 +10107,7 @@ const ConcentrationMod = (() => {
    * @returns {void}
    */
   function sendAbout(key, token, title, body, subtitle = '') {
-    const card = buildCard(title, body, subtitle, dirStyle());
+    const card = buildCard(title, body, subtitle);
     for (const target of audienceFor(key, token)) {
       sendTo(target, card);
     }
@@ -10507,9 +10596,9 @@ const ConcentrationMod = (() => {
     const outcome = success ? 'kept' : 'lost';
     const noticeKey = 'notices.' + (spell ? outcome : outcome + 'NoSpell');
     return [
-      buildRow(tr('save.dc'), `<strong>${dc}</strong>`),
-      buildRow(tr('save.modifier'), escapeHtml(signed(mod))),
-      buildRow(tr('save.roll'), escapeHtml(rollText)),
+      buildRow(escapeHtml(tr('save.dc')), `<strong>${dc}</strong>`),
+      buildRow(escapeHtml(tr('save.modifier')), escapeHtml(signed(mod))),
+      buildRow(escapeHtml(tr('save.roll')), escapeHtml(rollText)),
       `<div style="text-align:center;margin:6px 0 2px 0"><span style="display:inline-block;min-width:2.2em;padding:2px 8px;border:2px solid ${colour};border-radius:4px;font-size:1.6em;font-weight:bold">${total}</span></div>`,
       `<div style="text-align:center;font-weight:bold;color:${colour};font-size:1.1em">${escapeHtml(tr(success ? 'save.success' : 'save.failure'))}</div>`,
       `<div style="border-top:1px solid ${COLOR_BORDER};margin-top:4px;padding-top:3px">${rich(noticeKey, vars)}</div>`,
@@ -10834,7 +10923,7 @@ const ConcentrationMod = (() => {
       buildButtonGrid(tools, 2, CHAT_BODY_PX, height),
       `<div style="font-size:0.8em;margin-top:4px">${escapeHtml(tr('menu.footer', { command: cmd$1(''), deck: HANDOUT_DECK_NAME }))}</div>`
     );
-    whisper(playerId, tr('titles.menu'), lines, dirStyle());
+    whisper(playerId, tr('titles.menu'), lines);
   }
 
   /**
@@ -10846,12 +10935,12 @@ const ConcentrationMod = (() => {
   function showHelp(playerId) {
     const gm = playerId === API_PLAYER_ID || playerIsGM(playerId);
     const rows = HELP_COMMANDS.filter(([text]) => gm || ['', '<spell>', 'end'].includes(text)).map(
-      ([text, key]) => buildRow(cmd$1(text), escapeHtml(tr(`help.${key}`)))
+      ([text, key]) => buildRow(codeHtml(cmd$1(text)), escapeHtml(tr(`help.${key}`)))
     );
     rows.push(
       `<div style="font-size:0.85em;margin-top:4px">${escapeHtml(tr(gm ? 'help.footer' : 'help.playerFooter', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME }))}</div>`
     );
-    whisper(playerId, tr('titles.help'), rows, dirStyle());
+    whisper(playerId, tr('titles.help'), rows);
   }
 
   /**
@@ -10877,7 +10966,7 @@ const ConcentrationMod = (() => {
       buildDivider(),
       buildButtonGrid([buildSecondaryButton(tr('buttons.menu'), cmd$1(''))])
     );
-    whisper(playerId, tr('titles.status'), lines, dirStyle());
+    whisper(playerId, tr('titles.status'), lines);
   }
 
   /**
@@ -10908,7 +10997,7 @@ const ConcentrationMod = (() => {
       buildDivider(),
       buildButtonGrid([buildSecondaryButton(tr('buttons.menu'), cmd$1(''))])
     );
-    whisper(playerId, tr('titles.advantage'), lines, dirStyle());
+    whisper(playerId, tr('titles.advantage'), lines);
   }
 
   /**
@@ -11056,18 +11145,13 @@ const ConcentrationMod = (() => {
    */
   function commandReset(msg, rest) {
     if (toText(rest).toLowerCase() !== 'confirm') {
-      whisper(
-        msg.playerid,
-        tr('titles.reset'),
-        [
-          `<div>${escapeHtml(tr('messages.confirmReset'))}</div>`,
-          buildButtonGrid([
-            buildButton(tr('buttons.confirmReset'), cmd$1('reset confirm')),
-            buildSecondaryButton(tr('buttons.menu'), cmd$1('')),
-          ]),
-        ],
-        dirStyle()
-      );
+      whisper(msg.playerid, tr('titles.reset'), [
+        `<div>${escapeHtml(tr('messages.confirmReset'))}</div>`,
+        buildButtonGrid([
+          buildButton(tr('buttons.confirmReset'), cmd$1('reset confirm')),
+          buildSecondaryButton(tr('buttons.menu'), cmd$1('')),
+        ]),
+      ]);
       return;
     }
     const marker = getConfig().statusmarker;
@@ -11146,8 +11230,7 @@ const ConcentrationMod = (() => {
         whisper(
           msg.playerid,
           SCRIPT_NAME,
-          `<div>${escapeHtml(tr('messages.journal', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME }))}</div>`,
-          dirStyle()
+          `<div>${escapeHtml(tr('messages.journal', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME }))}</div>`
         );
         break;
       case 'advantage-menu':
@@ -11304,11 +11387,11 @@ const ConcentrationMod = (() => {
     const s = getState();
     if (!s.notices.installed) {
       s.notices.installed = true;
-      whisper(null, SCRIPT_NAME, buildWelcomeBody(), dirStyle());
+      whisper(null, SCRIPT_NAME, buildWelcomeBody());
       return 'welcome';
     }
     if (getConfig().showReadyMessage) {
-      whisper(null, SCRIPT_NAME, buildReadyBody(), dirStyle());
+      whisper(null, SCRIPT_NAME, buildReadyBody());
       return 'ready';
     }
     return '';
@@ -11589,10 +11672,10 @@ const ConcentrationMod = (() => {
 
     // What happened at start-up is worth a line whether or not the ready card is on.
     if (migratedFrom === 1) {
-      whisperLine(null, escapeHtml(tr('messages.migrated')), dirStyle());
+      whisperLine(null, escapeHtml(tr('messages.migrated')));
     }
     if (added + dropped > 0) {
-      whisperLine(null, escapeHtml(tr('messages.reconciled', { added, dropped })), dirStyle());
+      whisperLine(null, escapeHtml(tr('messages.reconciled', { added, dropped })));
     }
     checkSetup();
     sendStartMessage();

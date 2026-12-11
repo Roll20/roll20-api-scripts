@@ -5,7 +5,7 @@ import { buildCard, characterTarget, sendTo } from './chat.js';
 import { debugLog } from './debug.js';
 import { resolveCaster } from './detect.js';
 import { clearRecord, getConfig, getRecord, getRecords, setRecord } from './state.js';
-import { dirStyle, rich, tr } from './text.js';
+import { rich, tr } from './text.js';
 import { hasMarker, isToken, setMarker, splitControllers, toText, tokenName } from './utils.js';
 
 /**
@@ -105,7 +105,7 @@ export function audienceFor(key, token) {
  * @returns {void}
  */
 export function sendAbout(key, token, title, body, subtitle = '') {
-  const card = buildCard(title, body, subtitle, dirStyle());
+  const card = buildCard(title, body, subtitle);
   for (const target of audienceFor(key, token)) {
     sendTo(target, card);
   }

@@ -1,6 +1,6 @@
 // Translation helpers bound to the language chosen in the settings.
 
-import { getDirectionStyle, t } from './i18n.js';
+import { getCodeDirectionStyle, getDirectionStyle, t } from './i18n.js';
 import { getConfig } from './state.js';
 import { escapeHtml } from './utils.js';
 
@@ -53,4 +53,17 @@ export function rich(key, vars = {}) {
  */
 export function dirStyle() {
   return getDirectionStyle(lang());
+}
+
+/**
+ * Escapes a whole command line for a card, keeping it left to right in a
+ * right-to-left language.
+ *
+ * @param {string} text Command line.
+ * @returns {string} HTML.
+ */
+export function codeHtml(text) {
+  const style = getCodeDirectionStyle(lang());
+  const html = escapeHtml(text);
+  return style ? `<span style="${style}">${html}</span>` : html;
 }
