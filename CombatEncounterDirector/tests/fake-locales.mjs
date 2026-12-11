@@ -4,7 +4,7 @@
 //
 // FAKE_LOCALES holds the locales as JSON. Each file the script writes is
 // printed as "WROTE <name> <JSON text>", each request as "ASKED <text>" and
-// each wait as "WAITED <ms>".
+// each wait as "WAITED <ms>". With FAKE_TTY set, the script sees a terminal.
 
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
@@ -16,6 +16,11 @@ const LOCALES = JSON.parse(process.env.FAKE_LOCALES);
 const LOCALE_FILE = /[\\/]locales[\\/]locale[\\/]([^\\/?]+)\.js/;
 
 const print = (line) => fs.writeSync(1, `${line}\n`);
+
+if (process.env.FAKE_TTY) {
+  process.stdin.isTTY = true;
+  process.stdout.isTTY = true;
+}
 
 registerHooks({
   load(url, context, nextLoad) {

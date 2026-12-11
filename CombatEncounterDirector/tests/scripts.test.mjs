@@ -26,9 +26,26 @@ const FAKES = pathToFileURL(path.join(HERE, 'fake-locales.mjs')).href;
  * @returns {Promise<{status: number, out: string, wrote: Record<string, object>, asked: string[], waited: number[]}>} What it did.
  */
 async function sync(locales, ...args) {
+  return syncTyping(undefined, locales, ...args);
+}
+
+/**
+ * Runs sync-locales as sync() does, in a terminal where a person types.
+ *
+ * @param {string|undefined} typed What is typed; undefined for no terminal.
+ * @param {Record<string, object>} locales Locales, by code.
+ * @param {...string} args Command-line arguments.
+ * @returns {Promise<object>} What it did.
+ */
+async function syncTyping(typed, locales, ...args) {
   const run = spawnSync(process.execPath, ['--import', FAKES, SYNC, ...args], {
     encoding: 'utf8',
-    env: { ...process.env, FAKE_LOCALES: JSON.stringify(locales) },
+    input: typed ?? '',
+    env: {
+      ...process.env,
+      FAKE_LOCALES: JSON.stringify(locales),
+      FAKE_TTY: typed === undefined ? '' : '1',
+    },
   });
   const lines = (word) =>
     run.stdout
@@ -116,6 +133,18 @@ test('--dry-run lists what it would do, worst locale first, and does none of it'
   assert.deepEqual([wrote, asked], [{}, []], out);
   assert.match(out, /es: would translate 6.*de: would translate 2 \(menu\.title, menu\.hello\)/s);
   assert.match(out, /fr: up to date/);
+});
+
+test('sync-locales asks a person first, and stops unless told yes', async () => {
+  const locales = { 'en-US': { a: 'One' }, fr: {} };
+  const no = await syncTyping('\n', locales);
+  assert.match(no.out, /1 strings to translate in 1 locales.*Cancelled by user/s);
+  assert.deepEqual([no.asked, no.wrote], [[], {}]);
+  const yes = await syncTyping('Y\n', locales);
+  assert.deepEqual(yes.wrote, { fr: { a: 'fr one' } }, yes.out);
+  const skipped = await syncTyping('', locales, '-y');
+  assert.doesNotMatch(skipped.out, /Proceed\?/);
+  assert.deepEqual(skipped.wrote, { fr: { a: 'fr one' } });
 });
 
 test('a translation that loses a placeholder is refused', async () => {
