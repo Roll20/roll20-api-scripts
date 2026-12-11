@@ -459,3 +459,14 @@ test('Pathfinder: with no sheet found, Trap Spotter is skipped and passive Perce
     }
   }
 });
+
+test('Pathfinder: Trap Spotter names the character whose Perception it cannot read', async () => {
+  const { api, token } = startWith('pathfinder', {
+    state: pathfinder('Roll20'),
+    attrs: { 'repeating_abilities_-ab1_name': 'Trap Spotter' },
+  });
+  const trap = addTrap(api, { config: { spotDC: 15 } });
+  api.sandbox.ItsATrap.getTheme().passiveSearch(trap, token);
+  await api.settle(30);
+  assert.match(api.allChat(), /Could not get Perception value for Character Vex\./);
+});

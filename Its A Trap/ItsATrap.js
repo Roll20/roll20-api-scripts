@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-11T03:04:36.384Z
+ * Built: 2026-12-11T03:05:29.605Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T03:04:36.384Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T03:05:29.605Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -23875,7 +23875,7 @@ const ItsaTrapMod = (() => {
                       else
                         throw new Error(
                           'Trap Spotter: Could not get Perception value for Character ' +
-                            charToken.get('_id') +
+                            character.get('name') +
                             '.'
                         );
                     })

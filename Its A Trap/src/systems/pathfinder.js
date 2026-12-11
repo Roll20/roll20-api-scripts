@@ -597,7 +597,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
                     else
                       throw new Error(
                         'Trap Spotter: Could not get Perception value for Character ' +
-                          charToken.get('_id') +
+                          character.get('name') +
                           '.'
                       );
                   })
