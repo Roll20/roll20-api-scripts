@@ -5,7 +5,7 @@
  * Name: TokenController
  * Script: TokenController.js
  * Version: 5.1.0
- * Built: 2026-12-09T20:22:46.344Z
+ * Built: 2026-12-11T00:10:15.176Z
  */
 const TokenControllerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const TokenControllerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'TokenController';
   const SCRIPT_VERSION = '5.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-09T20:22:46.344Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T00:10:15.176Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -219,1230 +219,6 @@ const TokenControllerMod = (() => {
   const COLOR_ERROR_BG = '#fee2e2';
   const COLOR_ERROR_BORDER = '#991b1b';
   const COLOR_ERROR_TEXT = '#991b1b';
-
-  /**
-   * Returns true when a value is a plain non-null, non-array object.
-   *
-   * @param {*} value Value to test.
-   * @returns {boolean} True when the value is a record.
-   */
-  function isRecord(value) {
-    return value !== null && typeof value === 'object' && !Array.isArray(value);
-  }
-
-  /**
-   * Converts a value to trimmed text, treating null and undefined as empty.
-   *
-   * @param {*} value Value to convert.
-   * @returns {string} Trimmed string.
-   */
-  function toText(value) {
-    return value === null || value === undefined ? '' : String(value).trim();
-  }
-
-  /**
-   * Escapes HTML special characters.
-   *
-   * @param {*} text Text to escape.
-   * @returns {string} Escaped text.
-   */
-  function escapeHtml(text) {
-    return String(text)
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#039;');
-  }
-
-  /**
-   * Parses a whole number, rejecting anything that is not entirely digits
-   * (with an optional leading minus sign).
-   *
-   * @param {*} raw Raw input.
-   * @returns {number|null} Parsed integer, or null when invalid.
-   */
-  function parseStrictInt(raw) {
-    if (typeof raw === 'number') {
-      return Number.isInteger(raw) ? raw : null;
-    }
-    const text = toText(raw);
-    return /^-?\d+$/.test(text) ? Number(text) : null;
-  }
-
-  /**
-   * Parses a yes/no style value.
-   *
-   * @param {*} raw Raw input.
-   * @returns {boolean|null} Parsed boolean, or null when not recognised.
-   */
-  function parseBoolean(raw) {
-    if (typeof raw === 'boolean') {
-      return raw;
-    }
-    const text = toText(raw).toLowerCase();
-    if (['on', 'true', 'yes', '1'].includes(text)) {
-      return true;
-    }
-    if (['off', 'false', 'no', '0'].includes(text)) {
-      return false;
-    }
-    return null;
-  }
-
-  /**
-   * Clamps a number into a range.
-   *
-   * @param {number} value Value.
-   * @param {number} min Minimum.
-   * @param {number} max Maximum.
-   * @returns {number} Clamped value.
-   */
-  function clamp(value, min, max) {
-    return Math.min(max, Math.max(min, value));
-  }
-
-  /**
-   * Splits command text into words, keeping "double quoted" phrases together.
-   * Quotes are removed; an unterminated quote runs to the end of the text.
-   *
-   * @param {string} text Command text.
-   * @returns {{text: string, quoted: boolean}[]} Words in order.
-   */
-  function tokenize(text) {
-    const words = [];
-    const pattern = /"([^"]*)"?|(\S+)/g;
-    for (const match of toText(text).matchAll(pattern)) {
-      if (match[1] !== undefined) {
-        words.push({ text: match[1].trim(), quoted: true });
-      } else {
-        words.push({ text: match[2], quoted: false });
-      }
-    }
-    return words;
-  }
-
-  let jumpgateCache = null;
-
-  /**
-   * Returns true when the game runs on Jumpgate. Roll20 has exposed this as
-   * both `_release` and `release`, so both are checked.
-   *
-   * @returns {boolean} True for Jumpgate games.
-   */
-  function isJumpgate() {
-    if (jumpgateCache === null) {
-      const campaign = Campaign();
-      const release = toText(campaign.get('_release') || campaign.get('release')).toLowerCase();
-      jumpgateCache = release === 'jumpgate';
-    }
-    return jumpgateCache;
-  }
-
-  /**
-   * Returns the page a player is viewing: a GM's last page, their own page when
-   * split from the party, otherwise the player ribbon page.
-   *
-   * @param {string} playerId Roll20 player ID.
-   * @returns {string} Page ID.
-   */
-  function getPlayerPageId(playerId) {
-    const campaign = Campaign();
-    if (playerIsGM(playerId)) {
-      const lastPage = getObj('player', playerId)?.get('_lastpage');
-      if (lastPage) {
-        return lastPage;
-      }
-    }
-    const specific = campaign.get('playerspecificpages');
-    if (isRecord(specific) && specific[playerId]) {
-      return specific[playerId];
-    }
-    return campaign.get('playerpageid');
-  }
-
-  /**
-   * Returns true when a graphic is a token (not a card or map image).
-   *
-   * @param {object} obj Roll20 object.
-   * @returns {boolean} True for tokens.
-   */
-  function isToken(obj) {
-    return Boolean(obj) && obj.get('_type') === 'graphic' && obj.get('_subtype') === 'token';
-  }
-
-  /**
-   * Returns a token's display name, falling back to its ID.
-   *
-   * @param {object|null} token Roll20 graphic.
-   * @param {string} [fallbackId] ID to show when the token or its name is missing.
-   * @returns {string} Name.
-   */
-  function tokenLabel(token, fallbackId = '') {
-    return toText(token?.get('name')) || toText(token?.id) || fallbackId;
-  }
-
-  /**
-   * Adds or removes a status marker, preserving the token's other markers.
-   *
-   * @param {object} token Roll20 graphic.
-   * @param {string} marker Marker tag.
-   * @param {boolean} on Add when true, remove when false.
-   * @returns {void}
-   */
-  function setMarker(token, marker, on) {
-    const markers = toText(token.get('statusmarkers'))
-      .split(',')
-      .filter((tag) => tag && tag.split('@')[0] !== marker);
-    if (on) {
-      markers.push(marker);
-    }
-    token.set('statusmarkers', markers.join(','));
-  }
-
-  /**
-   * Reads the properties of a drawing (Legacy `path` or Jumpgate `pathv2`)
-   * that the drawing geometry needs.
-   *
-   * @param {object} drawing Roll20 path or pathv2.
-   * @returns {object} Plain properties.
-   */
-  function drawingProps(drawing) {
-    return {
-      type: drawing.get('_type'),
-      _path: drawing.get('_path') ?? drawing.get('path'),
-      points: drawing.get('points'),
-      shape: drawing.get('shape'),
-      x: drawing.get('x'),
-      y: drawing.get('y'),
-      left: drawing.get('left'),
-      top: drawing.get('top'),
-      width: drawing.get('width'),
-      height: drawing.get('height'),
-      scaleX: drawing.get('scaleX'),
-      scaleY: drawing.get('scaleY'),
-      rotation: drawing.get('rotation'),
-    };
-  }
-
-  /**
-   * Parses a list of status marker names separated by semicolons, commas or
-   * spaces ("dead;red"). `none`, `off` and `-` mean an empty list.
-   *
-   * @param {*} raw Raw input.
-   * @returns {string[]|null} Marker names, or null when one is not a valid name.
-   */
-  function parseMarkerList(raw) {
-    const text = toText(raw);
-    if (!text || ['none', 'off', '-'].includes(text.toLowerCase())) {
-      return [];
-    }
-    const names = text.split(/[;,\s]+/).filter(Boolean);
-    return names.every((name) => /^[\w:-]{1,60}$/.test(name)) ? [...new Set(names)] : null;
-  }
-
-  /**
-   * Returns the first of the given marker names that a token shows. Number
-   * badges (`red@2`) are ignored, and a custom marker (`Poisoned::1234`) matches
-   * by its whole tag or by its name. Names match whatever their case.
-   *
-   * @param {object} token Roll20 graphic.
-   * @param {string[]} names Marker names to look for.
-   * @returns {string|null} The matching name, or null.
-   */
-  function findMarker(token, names) {
-    const shown = new Set();
-    for (const tag of toText(token.get('statusmarkers')).split(',')) {
-      const base = tag.split('@')[0].trim().toLowerCase();
-      if (base) {
-        shown.add(base);
-        shown.add(base.split('::')[0]);
-      }
-    }
-    return names.find((name) => shown.has(name.toLowerCase())) || null;
-  }
-
-  /**
-   * Parses Roll20's `lastmove` ("x1,y1,x2,y2,…") into points.
-   *
-   * @param {*} raw lastmove value.
-   * @returns {number[][]} Array of [x, y].
-   */
-  function parseLastMove(raw) {
-    const numbers = toText(raw).split(',').map(Number);
-    const points = [];
-    for (let i = 0; i + 1 < numbers.length; i += 2) {
-      if (Number.isFinite(numbers[i]) && Number.isFinite(numbers[i + 1])) {
-        points.push([numbers[i], numbers[i + 1]]);
-      }
-    }
-    return points;
-  }
-
-  /**
-   * Returns the route mode for a version 4 path: run once, cycle (loop) or
-   * back and forth.
-   *
-   * @param {boolean} runOnce Version 4 runOnce flag.
-   * @param {boolean} cycles Version 4 isCycle flag.
-   * @returns {string} 'once', 'loop' or 'pingpong'.
-   */
-  function legacyRouteMode(runOnce, cycles) {
-    if (runOnce) {
-      return 'once';
-    }
-    return cycles ? 'loop' : 'pingpong';
-  }
-
-  const CHAT_CARD_STYLE = [
-    'width:100%',
-    'border-radius:4px',
-    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
-    'text-align:left',
-    'margin:2px auto',
-    `border:1px solid ${COLOR_BORDER}`,
-    `color:${COLOR_TEXT}`,
-    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
-    `background-color:${COLOR_CARD_BG_BOTTOM}`,
-    'overflow:hidden',
-  ].join(';');
-
-  const CHAT_HEADER_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_HEADER_TEXT}`,
-    'padding:4px 8px',
-    `border-bottom:2px solid ${COLOR_ACCENT}`,
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'font-size:1.05em',
-    'text-align:center',
-    'letter-spacing:0.05em',
-  ].join(';');
-
-  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
-
-  // The Mod's icon at the left of every card header (house style).
-  const CHAT_ICON_STYLE =
-    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
-
-  // A one-line message: a small box with its own background and text colour, so
-  // it reads the same in Roll20's light and dark themes.
-  const LINE_STYLE = [
-    `border:1px solid ${COLOR_BORDER}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'border-radius:3px',
-    'padding:3px 6px',
-    'margin:2px 0',
-    `background:${COLOR_CARD_BG_BOTTOM}`,
-    `color:${COLOR_TEXT}`,
-    'font-size:0.92em',
-  ].join(';');
-
-  // Aligned buttons (house rule, 2026-12-09; method and live-check fixes from
-  // Blood and Honor 1.1.0): every button in a grid or a column of rows has the
-  // same width and height and lines up with its neighbours. Each button is a
-  // one-cell table with a set height, inside a cell of a fixed width: labels
-  // wrap instead of widening a button (never cut short), the height is set
-  // from the longest label so a wrapped label does not leave the other buttons
-  // shorter, and a row made taller by its label does not stretch the button.
-
-  // Usable width of a chat card's body; the usual character width at the
-  // buttons' font size (lower-case letters and digits, measured in Roll20,
-  // rounded up); and the border and padding around a button's text. Used to
-  // guess how many lines a label needs.
-  const CHAT_BODY_PX = 250;
-  const CHAR_PX = 7.2;
-  const BUTTON_TEXT_INSET_PX = 12;
-  const BUTTON_LINE_EM = 1.35;
-  const BUTTON_CELL_PAD_EM = 0.45;
-
-  // The width of the button column in rows of a label and a button.
-  const VALUE_BUTTON_PX = 120;
-
-  // Rows and grids use the same spacing, so their buttons share a right-hand
-  // edge. Every table and cell sets border:none: Roll20's handout styles draw a
-  // white frame round tables and cells otherwise.
-  const BUTTON_TABLE_STYLE =
-    'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0;border:none';
-  const INNER_TABLE_STYLE =
-    'width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0;border:none';
-  // Matches the section headings of the Help and Command Deck handouts.
-  const SECTION_LABEL_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_ACCENT}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'padding:2px 8px',
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'letter-spacing:0.05em',
-    'margin:8px 0 3px 0',
-  ].join(';');
-
-  // Small print under an item or at the foot of a card.
-  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
-
-  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
-
-  /**
-   * Returns the whisper target for a player, falling back to all GMs.
-   *
-   * Double quotes are stripped so the name is safe inside /w "name".
-   *
-   * @param {string} [playerId] Roll20 player ID.
-   * @returns {string} Whisper target text.
-   */
-  function whisperTarget(playerId) {
-    const player = playerId ? getObj('player', playerId) : null;
-    if (!player) {
-      return 'gm';
-    }
-    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
-  }
-
-  /**
-   * Sends a styled card whispered to a player, or to every GM when no player is given.
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} title Card header text.
-   * @param {string|string[]} content HTML body content.
-   * @returns {void}
-   */
-  function whisper(playerId, title, content) {
-    const body = Array.isArray(content) ? content.join('') : content;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Sends a warning whispered to a player (or every GM).
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message Warning text.
-   * @returns {void}
-   */
-  function whisperWarning(playerId, message) {
-    const style = [
-      `background:${COLOR_WARNING_BG}`,
-      `color:${COLOR_WARNING_TEXT}`,
-      `border:1px solid ${COLOR_WARNING_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const html = `<div style="${style}">${escapeHtml(message)}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
-  }
-
-  /**
-   * Sends an error whispered to a player (or every GM).
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message What went wrong.
-   * @param {string} [hint] How to fix it.
-   * @returns {void}
-   */
-  function whisperError(playerId, message, hint) {
-    const style = [
-      `background:${COLOR_ERROR_BG}`,
-      `color:${COLOR_ERROR_TEXT}`,
-      `border:1px solid ${COLOR_ERROR_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const hintHtml = hint
-      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
-      : '';
-    const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
-  }
-
-  /**
-   * Builds a styled chat card.
-   *
-   * @param {string} title Header text (escaped).
-   * @param {string} body Body HTML (trusted).
-   * @returns {string} HTML string.
-   */
-  function buildCard(title, body) {
-    const icon = HANDOUT_ICON
-      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
-      : '';
-    return [
-      `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
-      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-      '</div>',
-    ].join('');
-  }
-
-  /**
-   * Builds a one-line message: a small box with its own colours, for a line
-   * that does not need a whole card.
-   *
-   * @param {string} html Trusted HTML.
-   * @param {string} [extraStyle=''] More CSS.
-   * @returns {string} HTML string.
-   */
-  function buildLine(html, extraStyle = '') {
-    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-    return `<div style="${style}">${html}</div>`;
-  }
-
-  /**
-   * Describes a button for buildButtonGrid and buildButtonRows.
-   *
-   * @param {string} label Button label (escaped when drawn).
-   * @param {string} command Chat command or link the button runs.
-   * @param {{primary?: boolean}} [options] Main colour (blue) rather than the plain one.
-   * @returns {{label: string, command: string, primary: boolean}} Button.
-   */
-  function button(label, command, options = {}) {
-    return { label: String(label), command, primary: Boolean(options.primary) };
-  }
-
-  /**
-   * Describes a button in the main colour (blue).
-   *
-   * @param {string} label Button label (escaped when drawn).
-   * @param {string} command Chat command or link the button runs.
-   * @returns {{label: string, command: string, primary: boolean}} Button.
-   */
-  function primaryButton(label, command) {
-    return button(label, command, { primary: true });
-  }
-
-  /**
-   * Guesses a character's width in pixels in a chat button (Roll20's Proxima
-   * Nova at 12.3 px, measured in the browser; rounded up a little).
-   *
-   * @param {string} c One character.
-   * @returns {number} Width in pixels.
-   */
-  function charWidth(c) {
-    if (/[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/.test(c)) {
-      return 12.5;
-    }
-    if (/[ijlI.,:;'!|]/.test(c)) {
-      return 3;
-    }
-    if (/[\sftr()[\]\-1]/.test(c)) {
-      return 4.2;
-    }
-    if (/[mwMWOQ%\u2264\u2715@\u22EF]/.test(c)) {
-      return 10.5;
-    }
-    if (/[A-Z]/.test(c)) {
-      return 8.8;
-    }
-    return CHAR_PX;
-  }
-
-  /**
-   * Guesses how many lines a label takes in a button whose text area is
-   * `room` pixels wide, wrapping between words as the browser does (and inside
-   * a word that is longer than a line).
-   *
-   * @param {string} text Label.
-   * @param {number} room Text width in pixels.
-   * @returns {number} Lines, at least 1.
-   */
-  function textLines(text, room) {
-    const space = charWidth(' ');
-    let lines = 1;
-    let used = 0;
-    for (const word of text.split(/\s+/).filter(Boolean)) {
-      const width = Array.from(word).reduce((sum, c) => sum + charWidth(c), 0);
-      const needed = used ? used + space + width : width;
-      if (needed <= room) {
-        used = needed;
-      } else if (width <= room) {
-        lines += used ? 1 : 0;
-        used = width;
-      } else {
-        lines += (used ? 1 : 0) + Math.ceil(width / room) - 1;
-        used = width % room;
-      }
-    }
-    return lines;
-  }
-
-  /**
-   * Guesses how many lines the longest label needs in a button of a given width.
-   *
-   * @param {Array<object|null|undefined|''>} buttons Buttons from button(); empty items are skipped.
-   * @param {number} widthPx Button width in pixels.
-   * @returns {number} Lines, at least 1.
-   */
-  function buttonLines(buttons, widthPx) {
-    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
-    const lines = buttons.filter(Boolean).map((b) => textLines(b.label, room));
-    return Math.max(1, ...lines);
-  }
-
-  /**
-   * Draws one button as a table cell. The button is a one-cell table of its
-   * own, so a row made taller by a wrapped label does not stretch it. Roll20
-   * gives chat links its own button look (pink, white border) unless the link
-   * sets its own, so the link is see-through over the cell's look.
-   *
-   * @param {object} b Button from button().
-   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
-   * @returns {string} HTML table cell.
-   */
-  function buttonCell(b, { lines, width = '', colspan = 1 }) {
-    const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
-    const cell = [
-      `background:${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BG}`,
-      `border:1px solid ${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BORDER}`,
-      'border-radius:3px',
-      'padding:0',
-      'text-align:center',
-      'vertical-align:middle',
-      `height:${height}em`,
-    ].join(';');
-    const anchor = [
-      `color:${b.primary ? COLOR_BUTTON_TEXT : COLOR_TEXT}`,
-      'background:transparent',
-      'border:none',
-      'border-radius:0',
-      'margin:0',
-      'display:block',
-      'padding:1px 4px',
-      'font-weight:normal',
-      'text-decoration:none',
-      'font-size:0.9em',
-      `line-height:${BUTTON_LINE_EM}`,
-      'white-space:normal',
-      'overflow-wrap:anywhere',
-    ].join(';');
-    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
-    const outer = [
-      'padding:0',
-      'border:none',
-      'vertical-align:middle',
-      width ? `width:${width}` : '',
-    ]
-      .filter(Boolean)
-      .join(';');
-    return [
-      `<td${span} style="${outer}">`,
-      `<table style="${INNER_TABLE_STYLE}"><tr>`,
-      `<td style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${escapeHtml(b.label)}</a></td>`,
-      '</tr></table></td>',
-    ].join('');
-  }
-
-  /**
-   * Lays buttons out in equal columns, every button the same size. A single
-   * button left over on the last row takes the whole row; other short rows
-   * keep the column widths.
-   *
-   * @param {Array<object|null|undefined|''>} buttons Buttons from button(); empty items are skipped.
-   * @param {number} [columns=2] Buttons per row.
-   * @param {{widthPx?: number, lines?: number}} [layout] Width the grid has, and a height in lines
-   *   (worked out from the labels when left out; pass one to share a height across a card).
-   * @returns {string} HTML table, or an empty string when there are no buttons.
-   */
-  function buildButtonGrid(buttons, columns = 2, layout = {}) {
-    const list = buttons.filter(Boolean);
-    if (list.length === 0) {
-      return '';
-    }
-    const lines = layout.lines || buttonLines(list, (layout.widthPx || CHAT_BODY_PX) / columns);
-    const width = `${(100 / columns).toFixed(2)}%`;
-    const rows = [];
-    for (let i = 0; i < list.length; i += columns) {
-      const row = list.slice(i, i + columns);
-      if (row.length === 1 && columns > 1) {
-        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
-        continue;
-      }
-      const cells = row.map((b) => buttonCell(b, { lines, width }));
-      while (cells.length < columns) {
-        cells.push(`<td style="width:${width};border:none"></td>`);
-      }
-      rows.push(`<tr>${cells.join('')}</tr>`);
-    }
-    return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
-  }
-
-  /**
-   * Builds rows of a label (and an optional value) with buttons in fixed-width
-   * columns at the right-hand edge, so the buttons of every row form straight
-   * columns of one width and height. A row may leave a column empty.
-   *
-   * @param {Array<{label: string, value?: string, buttons?: Array<object|null|undefined|''>}>} rows
-   *   Rows: label text (escaped), trusted value HTML, buttons from button().
-   * @param {{widths?: number[], valuePx?: number, lines?: number}} [layout] Button column widths in pixels,
-   *   the value column's width (0 for none) and a height in lines (worked out from the labels when left out).
-   * @returns {string} HTML table.
-   */
-  function buildButtonRows(rows, layout = {}) {
-    const widths = layout.widths || [VALUE_BUTTON_PX];
-    const valuePx = layout.valuePx || 0;
-    const lines =
-      layout.lines ||
-      Math.max(
-        1,
-        ...widths.map((w, i) =>
-          buttonLines(
-            rows.map((r) => (r.buttons || [])[i]),
-            w
-          )
-        )
-      );
-    const body = rows.map((row) => {
-      const cells = [
-        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:0 4px 0 0;border:none;overflow-wrap:anywhere">${escapeHtml(row.label)}</td>`,
-      ];
-      if (valuePx) {
-        cells.push(
-          `<td style="width:${valuePx}px;text-align:right;vertical-align:middle;padding:0 6px 0 0;border:none">${row.value || ''}</td>`
-        );
-      }
-      widths.forEach((w, i) => {
-        const b = (row.buttons || [])[i];
-        cells.push(
-          b
-            ? buttonCell(b, { lines, width: `${w}px` })
-            : `<td style="width:${w}px;padding:0;border:none"></td>`
-        );
-      });
-      return `<tr>${cells.join('')}</tr>`;
-    });
-    return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
-  }
-  /**
-   * Builds a line of small print.
-   *
-   * @param {string} text Text (escaped).
-   * @returns {string} HTML string.
-   */
-  function buildNote(text) {
-    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds a section label.
-   *
-   * @param {string} text Label text.
-   * @returns {string} HTML string.
-   */
-  function buildSectionLabel(text) {
-    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds a horizontal divider.
-   *
-   * @returns {string} HTML string.
-   */
-  function buildDivider() {
-    return `<hr style="${DIVIDER_STYLE}">`;
-  }
-
-  /**
-   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
-   *
-   * @param {string} label Label text (escaped).
-   * @param {string} valueHtml Value HTML.
-   * @returns {string} HTML string.
-   */
-  function buildRow(label, valueHtml) {
-    return [
-      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em">${escapeHtml(label)}</td>`,
-      `<td style="text-align:right;width:50%">${valueHtml}</td>`,
-      '</tr></table>',
-    ].join('');
-  }
-
-  // Grid geometry for every Roll20 grid type. Pure functions only: nothing here
-  // touches the Roll20 API, so the whole module can be unit tested in Node.
-  //
-  // A grid answers three questions for the movement engine: where is the
-  // centre of the cell under a point (snap), where is the next cell in a screen
-  // direction (step), and how far apart are cells (pitch). Directions are screen
-  // directions: "U" is always up the screen, whatever the grid.
-
-  const SQRT3 = Math.sqrt(3);
-
-  const GRID_SQUARE = 'square';
-  const GRID_HEX = 'hex';
-  const GRID_ISO = 'iso';
-
-  const HEX_VERTICAL = 'vertical';
-  const HEX_HORIZONTAL = 'horizontal';
-
-  // Roll20 pages measure everything in 70 px units.
-  const UNIT_PX$1 = 70;
-
-  // Hex spacing of a 1-unit grid. Legacy values were measured from the Legacy
-  // editor's (slightly stretched) hexes; Jumpgate draws regular hexes 70 px
-  // across the flats with the first hex's bounding box at the page's top-left.
-  // These are the same profiles Hexploration v2 verified in both engines.
-  const HEX_PROFILES = {
-    legacy: {
-      [HEX_VERTICAL]: {
-        colStep: 75.19856198446,
-        rowStep: 66.965827824268,
-        originX: 37.5,
-        originY: 44,
-      },
-      [HEX_HORIZONTAL]: {
-        colStep: 69.585127490377,
-        rowStep: 79.688789983504,
-        originX: 47,
-        originY: 40.5,
-      },
-    },
-    jumpgate: {
-      [HEX_VERTICAL]: {
-        colStep: UNIT_PX$1,
-        rowStep: (UNIT_PX$1 * SQRT3) / 2,
-        originX: UNIT_PX$1 / 2,
-        originY: UNIT_PX$1 / SQRT3,
-      },
-      [HEX_HORIZONTAL]: {
-        colStep: (UNIT_PX$1 * SQRT3) / 2,
-        rowStep: UNIT_PX$1,
-        originX: UNIT_PX$1 / SQRT3,
-        originY: UNIT_PX$1 / 2,
-      },
-    },
-  };
-
-  // Isometric and dimetric cells are diamonds one unit tall. Isometric ones are
-  // √3 units wide and dimetric ones 2 units wide. Measured in Jumpgate and
-  // Legacy: with no grid offset, a diamond centre sits at (0, ¾ of a diamond
-  // height).
-  const ISO_WIDTH_RATIO = { isometric: SQRT3, dimetric: 2 };
-
-  // Screen direction vectors (x right, y down), before scaling.
-  const DIRECTIONS = {
-    U: [0, -1],
-    D: [0, 1],
-    L: [-1, 0],
-    R: [1, 0],
-    UL: [-1, -1],
-    UR: [1, -1],
-    DL: [-1, 1],
-    DR: [1, 1],
-  };
-
-  const CUBE_DIRECTIONS = [
-    [1, 0, -1],
-    [1, -1, 0],
-    [0, -1, 1],
-    [-1, 0, 1],
-    [-1, 1, 0],
-    [0, 1, -1],
-  ];
-
-  // Hex neighbours whose bearings differ by less than this are treated as a tie
-  // (for example "U" on a Hex (V) grid), and the step alternates between them.
-  const TIE_DEGREES = 5;
-
-  /**
-   * Builds a grid description for a page.
-   *
-   * @param {object} options Grid options.
-   * @param {string} [options.gridType='square'] Page grid_type.
-   * @param {number} [options.snapping=1] Page snapping_increment (cell size in units, 0 = off).
-   * @param {boolean} [options.showGrid=true] Page showgrid.
-   * @param {boolean} [options.jumpgate=false] True for Jumpgate geometry.
-   * @param {number} [options.offsetX=0] Jumpgate page grid_offset_x, in pixels.
-   * @param {number} [options.offsetY=0] Jumpgate page grid_offset_y, in pixels, measured upwards.
-   * @param {object|null} [options.calibration] Per-page { dx, dy, scale } correction.
-   * @returns {object} Grid object.
-   */
-  function createGrid({
-    gridType = 'square',
-    snapping = 1,
-    showGrid = true,
-    jumpgate = false,
-    offsetX = 0,
-    offsetY = 0,
-    calibration = null,
-  } = {}) {
-    const snapValue = Number(snapping);
-    const snap = snapValue > 0 && showGrid !== false;
-    const scale =
-      (snapValue > 0 ? snapValue : 1) *
-      (calibration && Number(calibration.scale) > 0 ? Number(calibration.scale) : 1);
-    const shiftX = (jumpgate ? Number(offsetX) || 0 : 0) + (Number(calibration?.dx) || 0);
-    const shiftY = (jumpgate ? -(Number(offsetY) || 0) : 0) + (Number(calibration?.dy) || 0);
-
-    if (gridType === 'hex' || gridType === 'hexr') {
-      const orientation = gridType === 'hex' ? HEX_VERTICAL : HEX_HORIZONTAL;
-      const profile = HEX_PROFILES[jumpgate ? 'jumpgate' : 'legacy'][orientation];
-      return {
-        kind: GRID_HEX,
-        snap,
-        orientation,
-        colStep: profile.colStep * scale,
-        rowStep: profile.rowStep * scale,
-        originX: profile.originX * scale + shiftX,
-        originY: profile.originY * scale + shiftY,
-      };
-    }
-
-    if (gridType === 'isometric' || gridType === 'dimetric') {
-      const height = UNIT_PX$1 * scale;
-      const width = height * ISO_WIDTH_RATIO[gridType];
-      return {
-        kind: GRID_ISO,
-        snap,
-        width,
-        height,
-        originX: shiftX,
-        originY: (height * 3) / 4 + shiftY,
-      };
-    }
-
-    const unit = UNIT_PX$1 * scale;
-    return {
-      kind: GRID_SQUARE,
-      snap,
-      unit,
-      originX: shiftX,
-      originY: shiftY,
-    };
-  }
-
-  // ---------------------------------------------------------------------------
-  // Hex helpers
-  // ---------------------------------------------------------------------------
-
-  /**
-   * Converts offset coordinates to cube coordinates.
-   *
-   * @param {object} grid Hex grid.
-   * @param {number} row Row.
-   * @param {number} col Column.
-   * @returns {number[]} [q, r, s].
-   */
-  function offsetToCube(grid, row, col) {
-    if (grid.orientation === HEX_VERTICAL) {
-      const q = col - (row - (row & 1)) / 2;
-      return [q, row, -q - row];
-    }
-    const r = row - (col - (col & 1)) / 2;
-    return [col, r, -col - r];
-  }
-
-  /**
-   * Converts cube coordinates to offset coordinates.
-   *
-   * @param {object} grid Hex grid.
-   * @param {number[]} cube [q, r, s].
-   * @returns {number[]} [row, col].
-   */
-  function cubeToOffset(grid, [q, r]) {
-    if (grid.orientation === HEX_VERTICAL) {
-      return [r, q + (r - (r & 1)) / 2];
-    }
-    return [r + (q - (q & 1)) / 2, q];
-  }
-
-  /**
-   * Rounds fractional cube coordinates to the nearest hex.
-   *
-   * @param {number[]} cube Fractional [q, r, s].
-   * @returns {number[]} Integer [q, r, s].
-   */
-  function cubeRound(cube) {
-    let q = Math.round(cube[0]);
-    let r = Math.round(cube[1]);
-    let s = Math.round(cube[2]);
-    const dq = Math.abs(q - cube[0]);
-    const dr = Math.abs(r - cube[1]);
-    const ds = Math.abs(s - cube[2]);
-    if (dq > dr && dq > ds) {
-      q = -r - s;
-    } else if (dr > ds) {
-      r = -q - s;
-    } else {
-      s = -q - r;
-    }
-    return [q + 0, r + 0, s + 0];
-  }
-
-  /**
-   * Returns the pixel centre of a hex.
-   *
-   * @param {object} grid Hex grid.
-   * @param {number} row Row.
-   * @param {number} col Column.
-   * @returns {number[]} [x, y].
-   */
-  function hexToPixel(grid, row, col) {
-    if (grid.orientation === HEX_VERTICAL) {
-      return [
-        grid.originX + (col + ((row & 1) === 1 ? 0.5 : 0)) * grid.colStep,
-        grid.originY + row * grid.rowStep,
-      ];
-    }
-    return [
-      grid.originX + col * grid.colStep,
-      grid.originY + (row + ((col & 1) === 1 ? 0.5 : 0)) * grid.rowStep,
-    ];
-  }
-
-  /**
-   * Returns the hex containing a pixel position.
-   *
-   * @param {object} grid Hex grid.
-   * @param {number} x Pixel x.
-   * @param {number} y Pixel y.
-   * @returns {number[]} [row, col].
-   */
-  function pixelToHex(grid, x, y) {
-    const colF = (x - grid.originX) / grid.colStep;
-    const rowF = (y - grid.originY) / grid.rowStep;
-    const q = grid.orientation === HEX_VERTICAL ? colF - rowF / 2 : colF;
-    const r = grid.orientation === HEX_VERTICAL ? rowF : rowF - colF / 2;
-    return cubeToOffset(grid, cubeRound([q, r, -q - r]));
-  }
-
-  /**
-   * Returns a screen bearing in degrees (0 = up, 90 = right) for a vector.
-   *
-   * @param {number} dx X component.
-   * @param {number} dy Y component (down is positive).
-   * @returns {number} Bearing in [0, 360).
-   */
-  function bearing(dx, dy) {
-    const deg = (Math.atan2(dx, -dy) * 180) / Math.PI;
-    return (deg + 360) % 360;
-  }
-
-  /**
-   * Returns the smallest difference between two bearings.
-   *
-   * @param {number} a Bearing.
-   * @param {number} b Bearing.
-   * @returns {number} Difference in [0, 180].
-   */
-  function bearingDiff(a, b) {
-    const d = Math.abs(a - b) % 360;
-    return d > 180 ? 360 - d : d;
-  }
-
-  /**
-   * Steps one hex in a screen direction. When the direction falls between two
-   * neighbours (for example "U" on a Hex (V) grid) the step zigzags: it picks the
-   * neighbour closest to the reference line, so a run of steps stays on course
-   * and a step back returns to the same hex.
-   *
-   * @param {object} grid Hex grid.
-   * @param {number[]} from [x, y].
-   * @param {number[]} vector Direction vector.
-   * @param {number|null} ref Lateral coordinate to keep close to (x on Hex (V),
-   *        y on Hex (H)); on a tie the neighbour to the left (Hex (V)) or above
-   *        (Hex (H)) is picked.
-   * @returns {number[]} [x, y] of the neighbour's centre.
-   */
-  function hexStep(grid, from, vector, ref) {
-    const [row, col] = pixelToHex(grid, from[0], from[1]);
-    const [cx, cy] = hexToPixel(grid, row, col);
-    const [q, r, s] = offsetToCube(grid, row, col);
-    const want = bearing(vector[0], vector[1]);
-    const options = CUBE_DIRECTIONS.map(([dq, dr, ds]) => {
-      const [nr, nc] = cubeToOffset(grid, [q + dq, r + dr, s + ds]);
-      const [x, y] = hexToPixel(grid, nr, nc);
-      const b = bearing(x - cx, y - cy);
-      return { x, y, b, diff: bearingDiff(b, want) };
-    }).sort((a, b) => a.diff - b.diff);
-
-    const [best, second] = options;
-    if (second.diff - best.diff < TIE_DEGREES) {
-      const lateral = (p) => (grid.orientation === HEX_VERTICAL ? p.x : p.y);
-      if (ref !== null && ref !== undefined) {
-        const da = Math.abs(lateral(best) - ref);
-        const db = Math.abs(lateral(second) - ref);
-        if (Math.abs(da - db) > 0.5) {
-          const pick = da < db ? best : second;
-          return [pick.x, pick.y];
-        }
-      }
-      // Otherwise lean the same way (left on Hex (V), up on Hex (H)) whichever
-      // way the token travels, so stepping back retraces the same hexes.
-      const pick = lateral(best) < lateral(second) ? best : second;
-      return [pick.x, pick.y];
-    }
-    return [best.x, best.y];
-  }
-
-  // ---------------------------------------------------------------------------
-  // Public geometry
-  // ---------------------------------------------------------------------------
-
-  /**
-   * Returns the centre of the cell under a point. Gridless pages (no snapping)
-   * return the point unchanged.
-   *
-   * @param {object} grid Grid object.
-   * @param {number} x Pixel x.
-   * @param {number} y Pixel y.
-   * @returns {number[]} [x, y].
-   */
-  function snapToCell(grid, x, y) {
-    if (!grid.snap) {
-      return [x, y];
-    }
-    if (grid.kind === GRID_HEX) {
-      const [row, col] = pixelToHex(grid, x, y);
-      return hexToPixel(grid, row, col);
-    }
-    if (grid.kind === GRID_ISO) {
-      // Diamond lattice: centres at origin + ((a - b) * w/2, (a + b) * h/2).
-      const u = (x - grid.originX) / (grid.width / 2);
-      const v = (y - grid.originY) / (grid.height / 2);
-      const a = Math.round((u + v) / 2);
-      const b = Math.round((v - u) / 2);
-      return [
-        grid.originX + ((a - b) * grid.width) / 2,
-        grid.originY + ((a + b) * grid.height) / 2,
-      ];
-    }
-    const cx = grid.originX + (Math.floor((x - grid.originX) / grid.unit) + 0.5) * grid.unit;
-    const cy = grid.originY + (Math.floor((y - grid.originY) / grid.unit) + 0.5) * grid.unit;
-    return [cx, cy];
-  }
-
-  /**
-   * Steps one cell from a point in a screen direction.
-   *
-   * Square and gridless pages move one unit (diagonals one unit on each axis).
-   * Hex pages move to a neighbouring hex. Isometric and dimetric pages move
-   * along the screen: diagonals cross one diamond edge, straight moves cross a
-   * corner.
-   *
-   * @param {object} grid Grid object.
-   * @param {number[]} from [x, y].
-   * @param {string} dir Direction key from DIRECTIONS.
-   * @param {number|null} [ref=null] Lateral reference for hex zigzags (see lateralCoordinate).
-   * @returns {number[]} [x, y].
-   */
-  function stepFrom(grid, from, dir, ref = null) {
-    const vector = DIRECTIONS[dir];
-    if (!vector) {
-      return [from[0], from[1]];
-    }
-    if (grid.kind === GRID_HEX) {
-      return hexStep(grid, from, vector, ref);
-    }
-    if (grid.kind === GRID_ISO) {
-      const diagonal = vector[0] !== 0 && vector[1] !== 0;
-      const fx = diagonal ? grid.width / 2 : grid.width;
-      const fy = diagonal ? grid.height / 2 : grid.height;
-      return [from[0] + vector[0] * fx, from[1] + vector[1] * fy];
-    }
-    return [from[0] + vector[0] * grid.unit, from[1] + vector[1] * grid.unit];
-  }
-
-  /**
-   * Returns true when a direction falls between two hex neighbours, so steps in
-   * it zigzag around a reference line.
-   *
-   * @param {object} grid Grid object.
-   * @param {string} dir Direction key.
-   * @returns {boolean} True when the direction zigzags.
-   */
-  function directionZigzags(grid, dir) {
-    if (grid.kind !== GRID_HEX) {
-      return false;
-    }
-    return grid.orientation === HEX_VERTICAL
-      ? dir === 'U' || dir === 'D'
-      : dir === 'L' || dir === 'R';
-  }
-
-  /**
-   * Returns the coordinate a zigzag keeps close to: x on Hex (V), y on Hex (H).
-   *
-   * @param {object} grid Grid object.
-   * @param {number[]} point [x, y].
-   * @returns {number} Lateral coordinate.
-   */
-  function lateralCoordinate(grid, point) {
-    return grid.orientation === HEX_VERTICAL ? point[0] : point[1];
-  }
-
-  /**
-   * Returns the typical distance between neighbouring cell centres, used to
-   * split long waypoint legs into cell-sized steps.
-   *
-   * @param {object} grid Grid object.
-   * @returns {number} Pixels.
-   */
-  function cellPitch(grid) {
-    if (grid.kind === GRID_HEX) {
-      return Math.min(grid.colStep, grid.rowStep);
-    }
-    if (grid.kind === GRID_ISO) {
-      return Math.hypot(grid.width / 2, grid.height / 2);
-    }
-    return grid.unit;
-  }
-
-  /**
-   * Returns the axis and spacing used to measure the cell size from two tokens
-   * in neighbouring cells: a row for square, Hex (V) and iso grids, a column for
-   * Hex (H) grids.
-   *
-   * @param {object} grid Grid object.
-   * @returns {{axis: number, pitch: number}} Axis (0 = x, 1 = y) and pixels per cell.
-   */
-  function calibrationAxis(grid) {
-    if (grid.kind === GRID_HEX) {
-      return grid.orientation === HEX_VERTICAL
-        ? { axis: 0, pitch: grid.colStep }
-        : { axis: 1, pitch: grid.rowStep };
-    }
-    if (grid.kind === GRID_ISO) {
-      return { axis: 0, pitch: grid.width };
-    }
-    return { axis: 0, pitch: grid.unit };
-  }
-
-  /**
-   * Derives a page calibration from tokens the GM has snapped to cell centres.
-   *
-   * One token corrects the grid's position. Two tokens in neighbouring cells of
-   * the same row (same column on Hex (H) grids) also correct the cell size.
-   *
-   * @param {object} options Options used to build the uncalibrated grid (see createGrid).
-   * @param {number[][]} points Token centres [[x, y], ...].
-   * @returns {{dx: number, dy: number, scale: number}|null} Calibration, or null
-   *          when the points cannot be used.
-   */
-  function calibrateGrid(options, points) {
-    if (!Array.isArray(points) || points.length === 0) {
-      return null;
-    }
-    const base = createGrid({ ...options, calibration: null });
-    let scale = 1;
-    if (points.length >= 2) {
-      const { axis, pitch } = calibrationAxis(base);
-      const [a, b] = points;
-      const along = Math.abs(b[axis] - a[axis]);
-      const across = Math.abs(b[1 - axis] - a[1 - axis]);
-      const cells = Math.round(along / pitch);
-      if (cells < 1 || across > pitch / 4) {
-        return null;
-      }
-      scale = along / (cells * pitch);
-    }
-    const scaled = createGrid({ ...options, calibration: { scale, dx: 0, dy: 0 }, showGrid: true });
-    const forced = { ...scaled, snap: true };
-    const [px, py] = points[0];
-    const [cx, cy] = snapToCell(forced, px, py);
-    return { dx: px - cx, dy: py - cy, scale };
-  }
 
   const TRANSLATION$n = {
     titles: {
@@ -7943,8 +6719,8 @@ const TokenControllerMod = (() => {
     },
     hints: {
       noTokens: 'תחילה בחר את האסימונים במפה.',
-      noRouteName: 'לדוגמה: !tokencontroller הוסף Guard Walk U2R2D2L2',
-      routeNotFound: 'הקלד !Tokencontroller list כדי לראות את כל המסלולים.',
+      noRouteName: 'לדוגמה: !tokencontroller add Guard Walk U2R2D2L2',
+      routeNotFound: 'הקלד !tokencontroller list כדי לראות את כל המסלולים.',
       code: {
         empty: 'לדוגמה: U2R2D2L2',
         badToken: 'השתמש ב-U, D, L, R, UL, UR, DL או DR עם מספר תאים, W להמתנה ו-S להתגנבות.',
@@ -7961,7 +6737,7 @@ const TokenControllerMod = (() => {
       unknownSetting: 'הקלד !tokencontroller set כדי לראות את כל ההגדרות.',
       calibrateNeedsTokens:
         'אסימון אחד מסדר את הרשת; שני אסימונים בתאים שכנים בשורה גם קובעים את גודל התא.',
-      calibrateFailed: 'ודא שהאסימונים נמצאים בתאים שכנים של אותה שורה (עמודה בדפי Hex (H).',
+      calibrateFailed: 'ודא שהאסימונים נמצאים בתאים שכנים של אותה שורה (עמודה בדפי Hex (H)).',
       unknownCommand: 'הקלד !tokencontroller help עבור רשימת הפקודות.',
       tokenLocked: 'פתח תחילה את נעילת האסימון.',
       tokenMarked: 'הסר את הסמן, או שנה את ההגדרה Stop Markers.',
@@ -7975,7 +6751,7 @@ const TokenControllerMod = (() => {
       offPage: 'חלק מהמסלול עובר מחוץ לדף (שלבים: {count}). מדלגים על השלבים האלה.',
       combatTrackerOnly: 'זיהוי קרב מוגדר למעקב אחר פניות, כך למתג זה אין השפעה עד שתשנה אותו.',
       unitPx:
-        'גרסה 5 קוראת את גודל התא מכל עמוד, כך שההגדרה הישנה של פיקסלים ליחידה אינה בשימוש. אם אסימונים אינם עומדים בשורה, השתמש בכיול !tokencontroller.',
+        'גרסה 5 קוראת את גודל התא מכל עמוד, כך שההגדרה הישנה של פיקסלים ליחידה אינה בשימוש. אם אסימונים אינם עומדים בשורה, השתמש ב-!tokencontroller calibrate.',
     },
     values: {
       on: 'עַל',
@@ -8244,7 +7020,7 @@ const TokenControllerMod = (() => {
       rename: 'שנה שם מסלול.',
       copy: 'העתק מסלול תחת שם חדש.',
       remove: 'הסר מסלול (שואל קודם).',
-      ids: 'פעל על האסימונים עם המזהים האלה במקום עם אלה שנבחרו, כך שמודים אחרים כגון ScriptCards יכולים לשלוט באסימונים. הסר --ids מסיר את האסימונים מהמסלולים שלהם; זה אף פעם לא מסיר מסלול.',
+      ids: 'פעל על האסימונים עם המזהים האלה במקום עם אלה שנבחרו, כך שמודים אחרים כגון ScriptCards יכולים לשלוט באסימונים. !tokencontroller remove --ids מסיר את האסימונים מהמסלולים שלהם; זה אף פעם לא מסיר מסלול.',
       list: 'רשום את המסלולים, או את האסימונים הנשלטים.',
       examples: 'הוסף את המסלולים לדוגמה.',
       export: 'הצג מסלולים כטקסט להעתקה למשחק אחר.',
@@ -8349,7 +7125,7 @@ const TokenControllerMod = (() => {
       settings: {
         heading: 'הגדרות',
         intro:
-          'שנה הגדרות מהתפריט, עם !tokencontroller מוגדר <setting> <value>, או בדף הגדרות Mod במסך API Scripts.',
+          'שנה הגדרות מהתפריט, עם !tokencontroller set <setting> <value>, או בדף הגדרות Mod במסך API Scripts.',
         colKey: 'מַפְתֵחַ',
         colName: 'סְבִיבָה',
         colDesc: 'תֵאוּר',
@@ -15667,7 +14443,7 @@ const TokenControllerMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -15725,15 +14501,106 @@ const TokenControllerMod = (() => {
   }
 
   /**
+   * Says whether a locale is written from right to left.
+   *
+   * @param {string} locale Locale code.
+   * @returns {boolean} True for a right-to-left locale.
+   */
+  function isRtl(locale) {
+    const lang = getLocale(locale);
+    return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+  }
+
+  /**
    * Returns the text direction CSS for a locale.
    *
    * @param {string} locale Locale code.
    * @returns {string} CSS declarations, empty for left-to-right locales.
    */
   function getDirectionStyle(locale) {
-    const lang = getLocale(locale);
-    const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-    return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+    return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+  }
+
+  // Keeps code left to right inside right-to-left text.
+  const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+  // Letters of the right-to-left scripts (Hebrew, Arabic and their neighbours).
+  const RTL_LETTER = /[\u0590-\u08FF]/;
+
+  // A chat command with the words, options and <placeholders> after it. In one
+  // group, so that splitting text by it keeps the commands.
+  const COMMAND_IN_TEXT = /(![a-z](?:[\w#|/;\u2026[\]-]|&[lg]t;| (?=[\w#|/![-]|&lt;))*)/i;
+
+  // An option such as --ids, or #id (not a hyphen inside a word, nor &#039;).
+  const OPTION_IN_TEXT = /(?<![\p{L}\p{N}&])(?:--?|#)[a-z][\w-]*/giu;
+
+  /**
+   * Returns the CSS that keeps code left to right in a right-to-left locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getCodeDirectionStyle(locale) {
+    return isRtl(locale) ? LTR_CODE_STYLE : '';
+  }
+
+  /**
+   * Keeps a piece of text left to right in a right-to-left locale, when none
+   * of it is in a right-to-left script: "English (English)" would otherwise
+   * have its last bracket at the wrong end.
+   *
+   * @param {string} html Trusted HTML of one piece of text.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML, unchanged for left-to-right locales.
+   */
+  function keepLtr(html, locale) {
+    return isRtl(locale) && !RTL_LETTER.test(html)
+      ? `<span style="${LTR_CODE_STYLE}">${html}</span>`
+      : html;
+  }
+
+  /**
+   * Keeps the commands and options in some text left to right.
+   *
+   * @param {string} text Text between two HTML tags.
+   * @returns {string} HTML.
+   */
+  function commandsLtr(text) {
+    const ltr = (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`;
+    // Every second part is a command; its own options stay in its piece
+    return text
+      .split(COMMAND_IN_TEXT)
+      .map((part, i) => (i % 2 ? ltr(part) : part.replaceAll(OPTION_IN_TEXT, ltr)))
+      .join('');
+  }
+
+  /**
+   * Keeps the chat commands and step codes shown in a message or handout left
+   * to right, so a right-to-left language does not move a command's "!" to its
+   * far end. Other languages get the HTML back unchanged.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML.
+   */
+  function keepCodeLtr(html, locale) {
+    if (!isRtl(locale)) {
+      return html;
+    }
+    // Only text is searched: a tag holds the commands of links
+    const [start, ...rest] = html.split('<');
+    const parts = rest.map((part) => {
+      const end = part.indexOf('>');
+      const tag = part.slice(0, end);
+      const text = part.slice(end + 1);
+      if (tag === 'code') {
+        // A route's step code, or a description of it in words
+        return `<code>${keepLtr(text, locale)}`;
+      }
+      // Text already kept left to right is whole as it is
+      return `<${tag}>${tag.includes('unicode-bidi') ? text : commandsLtr(text)}`;
+    });
+    return commandsLtr(start) + parts.join('');
   }
 
   /**
@@ -15760,6 +14627,491 @@ const TokenControllerMod = (() => {
     }
 
     return value.replaceAll(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
+  }
+
+  // Grid geometry for every Roll20 grid type. Pure functions only: nothing here
+  // touches the Roll20 API, so the whole module can be unit tested in Node.
+  //
+  // A grid answers three questions for the movement engine: where is the
+  // centre of the cell under a point (snap), where is the next cell in a screen
+  // direction (step), and how far apart are cells (pitch). Directions are screen
+  // directions: "U" is always up the screen, whatever the grid.
+
+  const SQRT3 = Math.sqrt(3);
+
+  const GRID_SQUARE = 'square';
+  const GRID_HEX = 'hex';
+  const GRID_ISO = 'iso';
+
+  const HEX_VERTICAL = 'vertical';
+  const HEX_HORIZONTAL = 'horizontal';
+
+  // Roll20 pages measure everything in 70 px units.
+  const UNIT_PX$1 = 70;
+
+  // Hex spacing of a 1-unit grid. Legacy values were measured from the Legacy
+  // editor's (slightly stretched) hexes; Jumpgate draws regular hexes 70 px
+  // across the flats with the first hex's bounding box at the page's top-left.
+  // These are the same profiles Hexploration v2 verified in both engines.
+  const HEX_PROFILES = {
+    legacy: {
+      [HEX_VERTICAL]: {
+        colStep: 75.19856198446,
+        rowStep: 66.965827824268,
+        originX: 37.5,
+        originY: 44,
+      },
+      [HEX_HORIZONTAL]: {
+        colStep: 69.585127490377,
+        rowStep: 79.688789983504,
+        originX: 47,
+        originY: 40.5,
+      },
+    },
+    jumpgate: {
+      [HEX_VERTICAL]: {
+        colStep: UNIT_PX$1,
+        rowStep: (UNIT_PX$1 * SQRT3) / 2,
+        originX: UNIT_PX$1 / 2,
+        originY: UNIT_PX$1 / SQRT3,
+      },
+      [HEX_HORIZONTAL]: {
+        colStep: (UNIT_PX$1 * SQRT3) / 2,
+        rowStep: UNIT_PX$1,
+        originX: UNIT_PX$1 / SQRT3,
+        originY: UNIT_PX$1 / 2,
+      },
+    },
+  };
+
+  // Isometric and dimetric cells are diamonds one unit tall. Isometric ones are
+  // √3 units wide and dimetric ones 2 units wide. Measured in Jumpgate and
+  // Legacy: with no grid offset, a diamond centre sits at (0, ¾ of a diamond
+  // height).
+  const ISO_WIDTH_RATIO = { isometric: SQRT3, dimetric: 2 };
+
+  // Screen direction vectors (x right, y down), before scaling.
+  const DIRECTIONS = {
+    U: [0, -1],
+    D: [0, 1],
+    L: [-1, 0],
+    R: [1, 0],
+    UL: [-1, -1],
+    UR: [1, -1],
+    DL: [-1, 1],
+    DR: [1, 1],
+  };
+
+  const CUBE_DIRECTIONS = [
+    [1, 0, -1],
+    [1, -1, 0],
+    [0, -1, 1],
+    [-1, 0, 1],
+    [-1, 1, 0],
+    [0, 1, -1],
+  ];
+
+  // Hex neighbours whose bearings differ by less than this are treated as a tie
+  // (for example "U" on a Hex (V) grid), and the step alternates between them.
+  const TIE_DEGREES = 5;
+
+  /**
+   * Builds a grid description for a page.
+   *
+   * @param {object} options Grid options.
+   * @param {string} [options.gridType='square'] Page grid_type.
+   * @param {number} [options.snapping=1] Page snapping_increment (cell size in units, 0 = off).
+   * @param {boolean} [options.showGrid=true] Page showgrid.
+   * @param {boolean} [options.jumpgate=false] True for Jumpgate geometry.
+   * @param {number} [options.offsetX=0] Jumpgate page grid_offset_x, in pixels.
+   * @param {number} [options.offsetY=0] Jumpgate page grid_offset_y, in pixels, measured upwards.
+   * @param {object|null} [options.calibration] Per-page { dx, dy, scale } correction.
+   * @returns {object} Grid object.
+   */
+  function createGrid({
+    gridType = 'square',
+    snapping = 1,
+    showGrid = true,
+    jumpgate = false,
+    offsetX = 0,
+    offsetY = 0,
+    calibration = null,
+  } = {}) {
+    const snapValue = Number(snapping);
+    const snap = snapValue > 0 && showGrid !== false;
+    const scale =
+      (snapValue > 0 ? snapValue : 1) *
+      (calibration && Number(calibration.scale) > 0 ? Number(calibration.scale) : 1);
+    const shiftX = (jumpgate ? Number(offsetX) || 0 : 0) + (Number(calibration?.dx) || 0);
+    const shiftY = (jumpgate ? -(Number(offsetY) || 0) : 0) + (Number(calibration?.dy) || 0);
+
+    if (gridType === 'hex' || gridType === 'hexr') {
+      const orientation = gridType === 'hex' ? HEX_VERTICAL : HEX_HORIZONTAL;
+      const profile = HEX_PROFILES[jumpgate ? 'jumpgate' : 'legacy'][orientation];
+      return {
+        kind: GRID_HEX,
+        snap,
+        orientation,
+        colStep: profile.colStep * scale,
+        rowStep: profile.rowStep * scale,
+        originX: profile.originX * scale + shiftX,
+        originY: profile.originY * scale + shiftY,
+      };
+    }
+
+    if (gridType === 'isometric' || gridType === 'dimetric') {
+      const height = UNIT_PX$1 * scale;
+      const width = height * ISO_WIDTH_RATIO[gridType];
+      return {
+        kind: GRID_ISO,
+        snap,
+        width,
+        height,
+        originX: shiftX,
+        originY: (height * 3) / 4 + shiftY,
+      };
+    }
+
+    const unit = UNIT_PX$1 * scale;
+    return {
+      kind: GRID_SQUARE,
+      snap,
+      unit,
+      originX: shiftX,
+      originY: shiftY,
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Hex helpers
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Converts offset coordinates to cube coordinates.
+   *
+   * @param {object} grid Hex grid.
+   * @param {number} row Row.
+   * @param {number} col Column.
+   * @returns {number[]} [q, r, s].
+   */
+  function offsetToCube(grid, row, col) {
+    if (grid.orientation === HEX_VERTICAL) {
+      const q = col - (row - (row & 1)) / 2;
+      return [q, row, -q - row];
+    }
+    const r = row - (col - (col & 1)) / 2;
+    return [col, r, -col - r];
+  }
+
+  /**
+   * Converts cube coordinates to offset coordinates.
+   *
+   * @param {object} grid Hex grid.
+   * @param {number[]} cube [q, r, s].
+   * @returns {number[]} [row, col].
+   */
+  function cubeToOffset(grid, [q, r]) {
+    if (grid.orientation === HEX_VERTICAL) {
+      return [r, q + (r - (r & 1)) / 2];
+    }
+    return [r + (q - (q & 1)) / 2, q];
+  }
+
+  /**
+   * Rounds fractional cube coordinates to the nearest hex.
+   *
+   * @param {number[]} cube Fractional [q, r, s].
+   * @returns {number[]} Integer [q, r, s].
+   */
+  function cubeRound(cube) {
+    let q = Math.round(cube[0]);
+    let r = Math.round(cube[1]);
+    let s = Math.round(cube[2]);
+    const dq = Math.abs(q - cube[0]);
+    const dr = Math.abs(r - cube[1]);
+    const ds = Math.abs(s - cube[2]);
+    if (dq > dr && dq > ds) {
+      q = -r - s;
+    } else if (dr > ds) {
+      r = -q - s;
+    } else {
+      s = -q - r;
+    }
+    return [q + 0, r + 0, s + 0];
+  }
+
+  /**
+   * Returns the pixel centre of a hex.
+   *
+   * @param {object} grid Hex grid.
+   * @param {number} row Row.
+   * @param {number} col Column.
+   * @returns {number[]} [x, y].
+   */
+  function hexToPixel(grid, row, col) {
+    if (grid.orientation === HEX_VERTICAL) {
+      return [
+        grid.originX + (col + ((row & 1) === 1 ? 0.5 : 0)) * grid.colStep,
+        grid.originY + row * grid.rowStep,
+      ];
+    }
+    return [
+      grid.originX + col * grid.colStep,
+      grid.originY + (row + ((col & 1) === 1 ? 0.5 : 0)) * grid.rowStep,
+    ];
+  }
+
+  /**
+   * Returns the hex containing a pixel position.
+   *
+   * @param {object} grid Hex grid.
+   * @param {number} x Pixel x.
+   * @param {number} y Pixel y.
+   * @returns {number[]} [row, col].
+   */
+  function pixelToHex(grid, x, y) {
+    const colF = (x - grid.originX) / grid.colStep;
+    const rowF = (y - grid.originY) / grid.rowStep;
+    const q = grid.orientation === HEX_VERTICAL ? colF - rowF / 2 : colF;
+    const r = grid.orientation === HEX_VERTICAL ? rowF : rowF - colF / 2;
+    return cubeToOffset(grid, cubeRound([q, r, -q - r]));
+  }
+
+  /**
+   * Returns a screen bearing in degrees (0 = up, 90 = right) for a vector.
+   *
+   * @param {number} dx X component.
+   * @param {number} dy Y component (down is positive).
+   * @returns {number} Bearing in [0, 360).
+   */
+  function bearing(dx, dy) {
+    const deg = (Math.atan2(dx, -dy) * 180) / Math.PI;
+    return (deg + 360) % 360;
+  }
+
+  /**
+   * Returns the smallest difference between two bearings.
+   *
+   * @param {number} a Bearing.
+   * @param {number} b Bearing.
+   * @returns {number} Difference in [0, 180].
+   */
+  function bearingDiff(a, b) {
+    const d = Math.abs(a - b) % 360;
+    return d > 180 ? 360 - d : d;
+  }
+
+  /**
+   * Steps one hex in a screen direction. When the direction falls between two
+   * neighbours (for example "U" on a Hex (V) grid) the step zigzags: it picks the
+   * neighbour closest to the reference line, so a run of steps stays on course
+   * and a step back returns to the same hex.
+   *
+   * @param {object} grid Hex grid.
+   * @param {number[]} from [x, y].
+   * @param {number[]} vector Direction vector.
+   * @param {number|null} ref Lateral coordinate to keep close to (x on Hex (V),
+   *        y on Hex (H)); on a tie the neighbour to the left (Hex (V)) or above
+   *        (Hex (H)) is picked.
+   * @returns {number[]} [x, y] of the neighbour's centre.
+   */
+  function hexStep(grid, from, vector, ref) {
+    const [row, col] = pixelToHex(grid, from[0], from[1]);
+    const [cx, cy] = hexToPixel(grid, row, col);
+    const [q, r, s] = offsetToCube(grid, row, col);
+    const want = bearing(vector[0], vector[1]);
+    const options = CUBE_DIRECTIONS.map(([dq, dr, ds]) => {
+      const [nr, nc] = cubeToOffset(grid, [q + dq, r + dr, s + ds]);
+      const [x, y] = hexToPixel(grid, nr, nc);
+      const b = bearing(x - cx, y - cy);
+      return { x, y, b, diff: bearingDiff(b, want) };
+    }).sort((a, b) => a.diff - b.diff);
+
+    const [best, second] = options;
+    if (second.diff - best.diff < TIE_DEGREES) {
+      const lateral = (p) => (grid.orientation === HEX_VERTICAL ? p.x : p.y);
+      if (ref !== null && ref !== undefined) {
+        const da = Math.abs(lateral(best) - ref);
+        const db = Math.abs(lateral(second) - ref);
+        if (Math.abs(da - db) > 0.5) {
+          const pick = da < db ? best : second;
+          return [pick.x, pick.y];
+        }
+      }
+      // Otherwise lean the same way (left on Hex (V), up on Hex (H)) whichever
+      // way the token travels, so stepping back retraces the same hexes.
+      const pick = lateral(best) < lateral(second) ? best : second;
+      return [pick.x, pick.y];
+    }
+    return [best.x, best.y];
+  }
+
+  // ---------------------------------------------------------------------------
+  // Public geometry
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Returns the centre of the cell under a point. Gridless pages (no snapping)
+   * return the point unchanged.
+   *
+   * @param {object} grid Grid object.
+   * @param {number} x Pixel x.
+   * @param {number} y Pixel y.
+   * @returns {number[]} [x, y].
+   */
+  function snapToCell(grid, x, y) {
+    if (!grid.snap) {
+      return [x, y];
+    }
+    if (grid.kind === GRID_HEX) {
+      const [row, col] = pixelToHex(grid, x, y);
+      return hexToPixel(grid, row, col);
+    }
+    if (grid.kind === GRID_ISO) {
+      // Diamond lattice: centres at origin + ((a - b) * w/2, (a + b) * h/2).
+      const u = (x - grid.originX) / (grid.width / 2);
+      const v = (y - grid.originY) / (grid.height / 2);
+      const a = Math.round((u + v) / 2);
+      const b = Math.round((v - u) / 2);
+      return [
+        grid.originX + ((a - b) * grid.width) / 2,
+        grid.originY + ((a + b) * grid.height) / 2,
+      ];
+    }
+    const cx = grid.originX + (Math.floor((x - grid.originX) / grid.unit) + 0.5) * grid.unit;
+    const cy = grid.originY + (Math.floor((y - grid.originY) / grid.unit) + 0.5) * grid.unit;
+    return [cx, cy];
+  }
+
+  /**
+   * Steps one cell from a point in a screen direction.
+   *
+   * Square and gridless pages move one unit (diagonals one unit on each axis).
+   * Hex pages move to a neighbouring hex. Isometric and dimetric pages move
+   * along the screen: diagonals cross one diamond edge, straight moves cross a
+   * corner.
+   *
+   * @param {object} grid Grid object.
+   * @param {number[]} from [x, y].
+   * @param {string} dir Direction key from DIRECTIONS.
+   * @param {number|null} [ref=null] Lateral reference for hex zigzags (see lateralCoordinate).
+   * @returns {number[]} [x, y].
+   */
+  function stepFrom(grid, from, dir, ref = null) {
+    const vector = DIRECTIONS[dir];
+    if (!vector) {
+      return [from[0], from[1]];
+    }
+    if (grid.kind === GRID_HEX) {
+      return hexStep(grid, from, vector, ref);
+    }
+    if (grid.kind === GRID_ISO) {
+      const diagonal = vector[0] !== 0 && vector[1] !== 0;
+      const fx = diagonal ? grid.width / 2 : grid.width;
+      const fy = diagonal ? grid.height / 2 : grid.height;
+      return [from[0] + vector[0] * fx, from[1] + vector[1] * fy];
+    }
+    return [from[0] + vector[0] * grid.unit, from[1] + vector[1] * grid.unit];
+  }
+
+  /**
+   * Returns true when a direction falls between two hex neighbours, so steps in
+   * it zigzag around a reference line.
+   *
+   * @param {object} grid Grid object.
+   * @param {string} dir Direction key.
+   * @returns {boolean} True when the direction zigzags.
+   */
+  function directionZigzags(grid, dir) {
+    if (grid.kind !== GRID_HEX) {
+      return false;
+    }
+    return grid.orientation === HEX_VERTICAL
+      ? dir === 'U' || dir === 'D'
+      : dir === 'L' || dir === 'R';
+  }
+
+  /**
+   * Returns the coordinate a zigzag keeps close to: x on Hex (V), y on Hex (H).
+   *
+   * @param {object} grid Grid object.
+   * @param {number[]} point [x, y].
+   * @returns {number} Lateral coordinate.
+   */
+  function lateralCoordinate(grid, point) {
+    return grid.orientation === HEX_VERTICAL ? point[0] : point[1];
+  }
+
+  /**
+   * Returns the typical distance between neighbouring cell centres, used to
+   * split long waypoint legs into cell-sized steps.
+   *
+   * @param {object} grid Grid object.
+   * @returns {number} Pixels.
+   */
+  function cellPitch(grid) {
+    if (grid.kind === GRID_HEX) {
+      return Math.min(grid.colStep, grid.rowStep);
+    }
+    if (grid.kind === GRID_ISO) {
+      return Math.hypot(grid.width / 2, grid.height / 2);
+    }
+    return grid.unit;
+  }
+
+  /**
+   * Returns the axis and spacing used to measure the cell size from two tokens
+   * in neighbouring cells: a row for square, Hex (V) and iso grids, a column for
+   * Hex (H) grids.
+   *
+   * @param {object} grid Grid object.
+   * @returns {{axis: number, pitch: number}} Axis (0 = x, 1 = y) and pixels per cell.
+   */
+  function calibrationAxis(grid) {
+    if (grid.kind === GRID_HEX) {
+      return grid.orientation === HEX_VERTICAL
+        ? { axis: 0, pitch: grid.colStep }
+        : { axis: 1, pitch: grid.rowStep };
+    }
+    if (grid.kind === GRID_ISO) {
+      return { axis: 0, pitch: grid.width };
+    }
+    return { axis: 0, pitch: grid.unit };
+  }
+
+  /**
+   * Derives a page calibration from tokens the GM has snapped to cell centres.
+   *
+   * One token corrects the grid's position. Two tokens in neighbouring cells of
+   * the same row (same column on Hex (H) grids) also correct the cell size.
+   *
+   * @param {object} options Options used to build the uncalibrated grid (see createGrid).
+   * @param {number[][]} points Token centres [[x, y], ...].
+   * @returns {{dx: number, dy: number, scale: number}|null} Calibration, or null
+   *          when the points cannot be used.
+   */
+  function calibrateGrid(options, points) {
+    if (!Array.isArray(points) || points.length === 0) {
+      return null;
+    }
+    const base = createGrid({ ...options, calibration: null });
+    let scale = 1;
+    if (points.length >= 2) {
+      const { axis, pitch } = calibrationAxis(base);
+      const [a, b] = points;
+      const along = Math.abs(b[axis] - a[axis]);
+      const across = Math.abs(b[1 - axis] - a[1 - axis]);
+      const cells = Math.round(along / pitch);
+      if (cells < 1 || across > pitch / 4) {
+        return null;
+      }
+      scale = along / (cells * pitch);
+    }
+    const scaled = createGrid({ ...options, calibration: { scale, dx: 0, dy: 0 }, showGrid: true });
+    const forced = { ...scaled, snap: true };
+    const [px, py] = points[0];
+    const [cx, cy] = snapToCell(forced, px, py);
+    return { dx: px - cx, dy: py - cy, scale };
   }
 
   // Route parsing and compilation. Pure functions only: nothing here touches the
@@ -16284,6 +15636,280 @@ const TokenControllerMod = (() => {
     }
 
     return { kind: 'waypoints', points: relative };
+  }
+
+  /**
+   * Returns true when a value is a plain non-null, non-array object.
+   *
+   * @param {*} value Value to test.
+   * @returns {boolean} True when the value is a record.
+   */
+  function isRecord(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  /**
+   * Converts a value to trimmed text, treating null and undefined as empty.
+   *
+   * @param {*} value Value to convert.
+   * @returns {string} Trimmed string.
+   */
+  function toText(value) {
+    return value === null || value === undefined ? '' : String(value).trim();
+  }
+
+  /**
+   * Escapes HTML special characters.
+   *
+   * @param {*} text Text to escape.
+   * @returns {string} Escaped text.
+   */
+  function escapeHtml(text) {
+    return String(text)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
+  }
+
+  /**
+   * Parses a whole number, rejecting anything that is not entirely digits
+   * (with an optional leading minus sign).
+   *
+   * @param {*} raw Raw input.
+   * @returns {number|null} Parsed integer, or null when invalid.
+   */
+  function parseStrictInt(raw) {
+    if (typeof raw === 'number') {
+      return Number.isInteger(raw) ? raw : null;
+    }
+    const text = toText(raw);
+    return /^-?\d+$/.test(text) ? Number(text) : null;
+  }
+
+  /**
+   * Parses a yes/no style value.
+   *
+   * @param {*} raw Raw input.
+   * @returns {boolean|null} Parsed boolean, or null when not recognised.
+   */
+  function parseBoolean(raw) {
+    if (typeof raw === 'boolean') {
+      return raw;
+    }
+    const text = toText(raw).toLowerCase();
+    if (['on', 'true', 'yes', '1'].includes(text)) {
+      return true;
+    }
+    if (['off', 'false', 'no', '0'].includes(text)) {
+      return false;
+    }
+    return null;
+  }
+
+  /**
+   * Clamps a number into a range.
+   *
+   * @param {number} value Value.
+   * @param {number} min Minimum.
+   * @param {number} max Maximum.
+   * @returns {number} Clamped value.
+   */
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  /**
+   * Splits command text into words, keeping "double quoted" phrases together.
+   * Quotes are removed; an unterminated quote runs to the end of the text.
+   *
+   * @param {string} text Command text.
+   * @returns {{text: string, quoted: boolean}[]} Words in order.
+   */
+  function tokenize(text) {
+    const words = [];
+    const pattern = /"([^"]*)"?|(\S+)/g;
+    for (const match of toText(text).matchAll(pattern)) {
+      if (match[1] !== undefined) {
+        words.push({ text: match[1].trim(), quoted: true });
+      } else {
+        words.push({ text: match[2], quoted: false });
+      }
+    }
+    return words;
+  }
+
+  let jumpgateCache = null;
+
+  /**
+   * Returns true when the game runs on Jumpgate. Roll20 has exposed this as
+   * both `_release` and `release`, so both are checked.
+   *
+   * @returns {boolean} True for Jumpgate games.
+   */
+  function isJumpgate() {
+    if (jumpgateCache === null) {
+      const campaign = Campaign();
+      const release = toText(campaign.get('_release') || campaign.get('release')).toLowerCase();
+      jumpgateCache = release === 'jumpgate';
+    }
+    return jumpgateCache;
+  }
+
+  /**
+   * Returns the page a player is viewing: a GM's last page, their own page when
+   * split from the party, otherwise the player ribbon page.
+   *
+   * @param {string} playerId Roll20 player ID.
+   * @returns {string} Page ID.
+   */
+  function getPlayerPageId(playerId) {
+    const campaign = Campaign();
+    if (playerIsGM(playerId)) {
+      const lastPage = getObj('player', playerId)?.get('_lastpage');
+      if (lastPage) {
+        return lastPage;
+      }
+    }
+    const specific = campaign.get('playerspecificpages');
+    if (isRecord(specific) && specific[playerId]) {
+      return specific[playerId];
+    }
+    return campaign.get('playerpageid');
+  }
+
+  /**
+   * Returns true when a graphic is a token (not a card or map image).
+   *
+   * @param {object} obj Roll20 object.
+   * @returns {boolean} True for tokens.
+   */
+  function isToken(obj) {
+    return Boolean(obj) && obj.get('_type') === 'graphic' && obj.get('_subtype') === 'token';
+  }
+
+  /**
+   * Returns a token's display name, falling back to its ID.
+   *
+   * @param {object|null} token Roll20 graphic.
+   * @param {string} [fallbackId] ID to show when the token or its name is missing.
+   * @returns {string} Name.
+   */
+  function tokenLabel(token, fallbackId = '') {
+    return toText(token?.get('name')) || toText(token?.id) || fallbackId;
+  }
+
+  /**
+   * Adds or removes a status marker, preserving the token's other markers.
+   *
+   * @param {object} token Roll20 graphic.
+   * @param {string} marker Marker tag.
+   * @param {boolean} on Add when true, remove when false.
+   * @returns {void}
+   */
+  function setMarker(token, marker, on) {
+    const markers = toText(token.get('statusmarkers'))
+      .split(',')
+      .filter((tag) => tag && tag.split('@')[0] !== marker);
+    if (on) {
+      markers.push(marker);
+    }
+    token.set('statusmarkers', markers.join(','));
+  }
+
+  /**
+   * Reads the properties of a drawing (Legacy `path` or Jumpgate `pathv2`)
+   * that the drawing geometry needs.
+   *
+   * @param {object} drawing Roll20 path or pathv2.
+   * @returns {object} Plain properties.
+   */
+  function drawingProps(drawing) {
+    return {
+      type: drawing.get('_type'),
+      _path: drawing.get('_path') ?? drawing.get('path'),
+      points: drawing.get('points'),
+      shape: drawing.get('shape'),
+      x: drawing.get('x'),
+      y: drawing.get('y'),
+      left: drawing.get('left'),
+      top: drawing.get('top'),
+      width: drawing.get('width'),
+      height: drawing.get('height'),
+      scaleX: drawing.get('scaleX'),
+      scaleY: drawing.get('scaleY'),
+      rotation: drawing.get('rotation'),
+    };
+  }
+
+  /**
+   * Parses a list of status marker names separated by semicolons, commas or
+   * spaces ("dead;red"). `none`, `off` and `-` mean an empty list.
+   *
+   * @param {*} raw Raw input.
+   * @returns {string[]|null} Marker names, or null when one is not a valid name.
+   */
+  function parseMarkerList(raw) {
+    const text = toText(raw);
+    if (!text || ['none', 'off', '-'].includes(text.toLowerCase())) {
+      return [];
+    }
+    const names = text.split(/[;,\s]+/).filter(Boolean);
+    return names.every((name) => /^[\w:-]{1,60}$/.test(name)) ? [...new Set(names)] : null;
+  }
+
+  /**
+   * Returns the first of the given marker names that a token shows. Number
+   * badges (`red@2`) are ignored, and a custom marker (`Poisoned::1234`) matches
+   * by its whole tag or by its name. Names match whatever their case.
+   *
+   * @param {object} token Roll20 graphic.
+   * @param {string[]} names Marker names to look for.
+   * @returns {string|null} The matching name, or null.
+   */
+  function findMarker(token, names) {
+    const shown = new Set();
+    for (const tag of toText(token.get('statusmarkers')).split(',')) {
+      const base = tag.split('@')[0].trim().toLowerCase();
+      if (base) {
+        shown.add(base);
+        shown.add(base.split('::')[0]);
+      }
+    }
+    return names.find((name) => shown.has(name.toLowerCase())) || null;
+  }
+
+  /**
+   * Parses Roll20's `lastmove` ("x1,y1,x2,y2,…") into points.
+   *
+   * @param {*} raw lastmove value.
+   * @returns {number[][]} Array of [x, y].
+   */
+  function parseLastMove(raw) {
+    const numbers = toText(raw).split(',').map(Number);
+    const points = [];
+    for (let i = 0; i + 1 < numbers.length; i += 2) {
+      if (Number.isFinite(numbers[i]) && Number.isFinite(numbers[i + 1])) {
+        points.push([numbers[i], numbers[i + 1]]);
+      }
+    }
+    return points;
+  }
+
+  /**
+   * Returns the route mode for a version 4 path: run once, cycle (loop) or
+   * back and forth.
+   *
+   * @param {boolean} runOnce Version 4 runOnce flag.
+   * @param {boolean} cycles Version 4 isCycle flag.
+   * @returns {string} 'once', 'loop' or 'pingpong'.
+   */
+  function legacyRouteMode(runOnce, cycles) {
+    if (runOnce) {
+      return 'once';
+    }
+    return cycles ? 'loop' : 'pingpong';
   }
 
   // ---------------------------------------------------------------------------
@@ -17219,7 +16845,8 @@ const TokenControllerMod = (() => {
     }
     const routes = getState().routes;
     if (text.startsWith('#')) {
-      return routes[text.slice(1)] || null;
+      const id = text.slice(1);
+      return Object.hasOwn(routes, id) ? routes[id] : null;
     }
     const lower = cleanName(text).toLowerCase();
     return Object.values(routes).find((r) => r.name.toLowerCase() === lower) || null;
@@ -17353,7 +16980,8 @@ const TokenControllerMod = (() => {
     const text = toText(ref);
     const recordings = getState().recordings;
     if (text.startsWith('#')) {
-      return recordings[text.slice(1)] || null;
+      const id = text.slice(1);
+      return Object.hasOwn(recordings, id) ? recordings[id] : null;
     }
     const lower = cleanName(text).toLowerCase();
     return Object.values(recordings).find((r) => r.name.toLowerCase() === lower) || null;
@@ -17421,6 +17049,513 @@ const TokenControllerMod = (() => {
         delete s.recordings[id];
       }
     }
+  }
+
+  const CHAT_CARD_STYLE = [
+    'width:100%',
+    'border-radius:4px',
+    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
+    'text-align:left',
+    'margin:2px auto',
+    `border:1px solid ${COLOR_BORDER}`,
+    `color:${COLOR_TEXT}`,
+    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
+    `background-color:${COLOR_CARD_BG_BOTTOM}`,
+    'overflow:hidden',
+  ].join(';');
+
+  const CHAT_HEADER_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_HEADER_TEXT}`,
+    'padding:4px 8px',
+    `border-bottom:2px solid ${COLOR_ACCENT}`,
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'font-size:1.05em',
+    'text-align:center',
+    'letter-spacing:0.05em',
+  ].join(';');
+
+  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
+
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message: a small box with its own background and text colour, so
+  // it reads the same in Roll20's light and dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
+  // Aligned buttons (house rule, 2026-12-09; method and live-check fixes from
+  // Blood and Honor 1.1.0): every button in a grid or a column of rows has the
+  // same width and height and lines up with its neighbours. Each button is a
+  // one-cell table with a set height, inside a cell of a fixed width: labels
+  // wrap instead of widening a button (never cut short), the height is set
+  // from the longest label so a wrapped label does not leave the other buttons
+  // shorter, and a row made taller by its label does not stretch the button.
+
+  // Usable width of a chat card's body; the usual character width at the
+  // buttons' font size (lower-case letters and digits, measured in Roll20,
+  // rounded up); and the border and padding around a button's text. Used to
+  // guess how many lines a label needs.
+  const CHAT_BODY_PX = 250;
+  const CHAR_PX = 7.2;
+  const BUTTON_TEXT_INSET_PX = 12;
+  const BUTTON_LINE_EM = 1.35;
+  const BUTTON_CELL_PAD_EM = 0.45;
+
+  // The width of the button column in rows of a label and a button.
+  const VALUE_BUTTON_PX = 120;
+
+  // Rows and grids use the same spacing, so their buttons share a right-hand
+  // edge. Every table and cell sets border:none: Roll20's handout styles draw a
+  // white frame round tables and cells otherwise.
+  const BUTTON_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0;border:none';
+  const INNER_TABLE_STYLE =
+    'width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0;border:none';
+  // Matches the section headings of the Help and Command Deck handouts.
+  const SECTION_LABEL_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_ACCENT}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'padding:2px 8px',
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'letter-spacing:0.05em',
+    'margin:8px 0 3px 0',
+  ].join(';');
+
+  // Small print under an item or at the foot of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
+
+  /**
+   * Returns the language cards are drawn in.
+   *
+   * @returns {string} Locale code.
+   */
+  function lang$1() {
+    return getConfig().language;
+  }
+
+  /**
+   * Adds the text direction of the language in use to a box's style. It goes
+   * last, because it has to win over a card's own text-align.
+   *
+   * @param {string} style CSS declarations.
+   * @returns {string} The same CSS, with the direction for a right-to-left language.
+   */
+  function directed(style) {
+    const direction = getDirectionStyle(lang$1());
+    return direction ? `${style};${direction}` : style;
+  }
+
+  /**
+   * Returns the side a row's value or button sits at: the far edge from its
+   * label, which starts the line.
+   *
+   * @returns {'left'|'right'} Side.
+   */
+  function farSide() {
+    return isRtl(lang$1()) ? 'left' : 'right';
+  }
+
+  /**
+   * Returns the whisper target for a player, falling back to all GMs.
+   *
+   * Double quotes are stripped so the name is safe inside /w "name".
+   *
+   * @param {string} [playerId] Roll20 player ID.
+   * @returns {string} Whisper target text.
+   */
+  function whisperTarget(playerId) {
+    const player = playerId ? getObj('player', playerId) : null;
+    if (!player) {
+      return 'gm';
+    }
+    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
+  }
+
+  /**
+   * Sends a styled card whispered to a player, or to every GM when no player is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} title Card header text.
+   * @param {string|string[]} content HTML body content.
+   * @returns {void}
+   */
+  function whisper(playerId, title, content) {
+    const body = Array.isArray(content) ? content.join('') : content;
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends a warning whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message Warning text.
+   * @returns {void}
+   */
+  function whisperWarning(playerId, message) {
+    const style = [
+      `background:${COLOR_WARNING_BG}`,
+      `color:${COLOR_WARNING_TEXT}`,
+      `border:1px solid ${COLOR_WARNING_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const html = keepCodeLtr(
+      `<div style="${directed(style)}">${escapeHtml(message)}</div>`,
+      lang$1()
+    );
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  }
+
+  /**
+   * Sends an error whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message What went wrong.
+   * @param {string} [hint] How to fix it.
+   * @returns {void}
+   */
+  function whisperError(playerId, message, hint) {
+    const style = [
+      `background:${COLOR_ERROR_BG}`,
+      `color:${COLOR_ERROR_TEXT}`,
+      `border:1px solid ${COLOR_ERROR_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const hintHtml = hint
+      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
+      : '';
+    const html = keepCodeLtr(
+      `<div style="${directed(style)}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`,
+      lang$1()
+    );
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  }
+
+  /**
+   * Builds a styled chat card.
+   *
+   * @param {string} title Header text (escaped).
+   * @param {string} body Body HTML (trusted).
+   * @returns {string} HTML string.
+   */
+  function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
+    const html = [
+      `<div style="${directed(CHAT_CARD_STYLE)}">`,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
+      '</div>',
+    ].join('');
+    return keepCodeLtr(html, lang$1());
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours, shown inside a card.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} [extraStyle=''] More CSS.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html, extraStyle = '') {
+    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+    return `<div style="${directed(style)}">${html}</div>`;
+  }
+
+  /**
+   * Describes a button for buildButtonGrid and buildButtonRows.
+   *
+   * @param {string} label Button label (escaped when drawn).
+   * @param {string} command Chat command or link the button runs.
+   * @param {{primary?: boolean}} [options] Main colour (blue) rather than the plain one.
+   * @returns {{label: string, command: string, primary: boolean}} Button.
+   */
+  function button(label, command, options = {}) {
+    return { label: String(label), command, primary: Boolean(options.primary) };
+  }
+
+  /**
+   * Describes a button in the main colour (blue).
+   *
+   * @param {string} label Button label (escaped when drawn).
+   * @param {string} command Chat command or link the button runs.
+   * @returns {{label: string, command: string, primary: boolean}} Button.
+   */
+  function primaryButton(label, command) {
+    return button(label, command, { primary: true });
+  }
+
+  /**
+   * Guesses a character's width in pixels in a chat button (Roll20's Proxima
+   * Nova at 12.3 px, measured in the browser; rounded up a little).
+   *
+   * @param {string} c One character.
+   * @returns {number} Width in pixels.
+   */
+  function charWidth(c) {
+    if (/[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/.test(c)) {
+      return 12.5;
+    }
+    if (/[ijlI.,:;'!|]/.test(c)) {
+      return 3;
+    }
+    if (/[\sftr()[\]\-1]/.test(c)) {
+      return 4.2;
+    }
+    if (/[mwMWOQ%\u2264\u2715@\u22EF]/.test(c)) {
+      return 10.5;
+    }
+    if (/[A-Z]/.test(c)) {
+      return 8.8;
+    }
+    return CHAR_PX;
+  }
+
+  /**
+   * Guesses how many lines a label takes in a button whose text area is
+   * `room` pixels wide, wrapping between words as the browser does (and inside
+   * a word that is longer than a line).
+   *
+   * @param {string} text Label.
+   * @param {number} room Text width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function textLines(text, room) {
+    const space = charWidth(' ');
+    let lines = 1;
+    let used = 0;
+    for (const word of text.split(/\s+/).filter(Boolean)) {
+      const width = Array.from(word).reduce((sum, c) => sum + charWidth(c), 0);
+      const needed = used ? used + space + width : width;
+      if (needed <= room) {
+        used = needed;
+      } else if (width <= room) {
+        lines += used ? 1 : 0;
+        used = width;
+      } else {
+        lines += (used ? 1 : 0) + Math.ceil(width / room) - 1;
+        used = width % room;
+      }
+    }
+    return lines;
+  }
+
+  /**
+   * Guesses how many lines the longest label needs in a button of a given width.
+   *
+   * @param {Array<object|null|undefined|''>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} widthPx Button width in pixels.
+   * @returns {number} Lines, at least 1.
+   */
+  function buttonLines(buttons, widthPx) {
+    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
+    const lines = buttons.filter(Boolean).map((b) => textLines(b.label, room));
+    return Math.max(1, ...lines);
+  }
+
+  /**
+   * Draws one button as a table cell. The button is a one-cell table of its
+   * own, so a row made taller by a wrapped label does not stretch it. Roll20
+   * gives chat links its own button look (pink, white border) unless the link
+   * sets its own, so the link is see-through over the cell's look.
+   *
+   * @param {object} b Button from button().
+   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
+   * @returns {string} HTML table cell.
+   */
+  function buttonCell(b, { lines, width = '', colspan = 1 }) {
+    const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
+    const cell = [
+      `background:${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BG}`,
+      `border:1px solid ${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BORDER}`,
+      'border-radius:3px',
+      'padding:0',
+      'text-align:center',
+      'vertical-align:middle',
+      `height:${height}em`,
+    ].join(';');
+    const anchor = [
+      `color:${b.primary ? COLOR_BUTTON_TEXT : COLOR_TEXT}`,
+      'background:transparent',
+      'border:none',
+      'border-radius:0',
+      'margin:0',
+      'display:block',
+      'padding:1px 4px',
+      'font-weight:normal',
+      'text-decoration:none',
+      'font-size:0.9em',
+      `line-height:${BUTTON_LINE_EM}`,
+      'white-space:normal',
+      'overflow-wrap:anywhere',
+    ].join(';');
+    const span = colspan > 1 ? ` colspan="${colspan}"` : '';
+    const outer = [
+      'padding:0',
+      'border:none',
+      'vertical-align:middle',
+      width ? `width:${width}` : '',
+    ]
+      .filter(Boolean)
+      .join(';');
+    return [
+      `<td${span} style="${outer}">`,
+      `<table style="${INNER_TABLE_STYLE}"><tr>`,
+      `<td style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${keepLtr(escapeHtml(b.label), lang$1())}</a></td>`,
+      '</tr></table></td>',
+    ].join('');
+  }
+
+  /**
+   * Lays buttons out in equal columns, every button the same size. A single
+   * button left over on the last row takes the whole row; other short rows
+   * keep the column widths.
+   *
+   * @param {Array<object|null|undefined|''>} buttons Buttons from button(); empty items are skipped.
+   * @param {number} [columns=2] Buttons per row.
+   * @param {{widthPx?: number, lines?: number, compass?: boolean}} [layout] Width the grid has, a height
+   *   in lines (worked out from the labels when left out; pass one to share a height across a card), and
+   *   whether the buttons point the way they sit, so left stays on the left in every language.
+   * @returns {string} HTML table, or an empty string when there are no buttons.
+   */
+  function buildButtonGrid(buttons, columns = 2, layout = {}) {
+    const list = buttons.filter(Boolean);
+    if (list.length === 0) {
+      return '';
+    }
+    const lines = layout.lines || buttonLines(list, (layout.widthPx || CHAT_BODY_PX) / columns);
+    const width = `${(100 / columns).toFixed(2)}%`;
+    const rows = [];
+    for (let i = 0; i < list.length; i += columns) {
+      const row = list.slice(i, i + columns);
+      if (row.length === 1 && columns > 1) {
+        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
+        continue;
+      }
+      const cells = row.map((b) => buttonCell(b, { lines, width }));
+      while (cells.length < columns) {
+        cells.push(`<td style="width:${width};border:none"></td>`);
+      }
+      rows.push(`<tr>${cells.join('')}</tr>`);
+    }
+    const direction = layout.compass && isRtl(lang$1()) ? ';direction:ltr' : '';
+    return `<table style="${BUTTON_TABLE_STYLE}${direction}">${rows.join('')}</table>`;
+  }
+
+  /**
+   * Builds rows of a label (and an optional value) with buttons in fixed-width
+   * columns at the far edge, so the buttons of every row form straight
+   * columns of one width and height. A row may leave a column empty.
+   *
+   * @param {Array<{label: string, value?: string, buttons?: Array<object|null|undefined|''>}>} rows
+   *   Rows: label text (escaped), trusted value HTML, buttons from button().
+   * @param {{widths?: number[], valuePx?: number, lines?: number}} [layout] Button column widths in pixels,
+   *   the value column's width (0 for none) and a height in lines (worked out from the labels when left out).
+   * @returns {string} HTML table.
+   */
+  function buildButtonRows(rows, layout = {}) {
+    const widths = layout.widths || [VALUE_BUTTON_PX];
+    const valuePx = layout.valuePx || 0;
+    const side = farSide();
+    const gap = (px) => (side === 'left' ? `0 0 0 ${px}px` : `0 ${px}px 0 0`);
+    const lines =
+      layout.lines ||
+      Math.max(
+        1,
+        ...widths.map((w, i) =>
+          buttonLines(
+            rows.map((r) => (r.buttons || [])[i]),
+            w
+          )
+        )
+      );
+    const body = rows.map((row) => {
+      const cells = [
+        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:${gap(4)};border:none;overflow-wrap:anywhere">${escapeHtml(row.label)}</td>`,
+      ];
+      if (valuePx) {
+        cells.push(
+          `<td style="width:${valuePx}px;text-align:${side};vertical-align:middle;padding:${gap(6)};border:none">${row.value || ''}</td>`
+        );
+      }
+      widths.forEach((w, i) => {
+        const b = (row.buttons || [])[i];
+        cells.push(
+          b
+            ? buttonCell(b, { lines, width: `${w}px` })
+            : `<td style="width:${w}px;padding:0;border:none"></td>`
+        );
+      });
+      return `<tr>${cells.join('')}</tr>`;
+    });
+    return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a section label.
+   *
+   * @param {string} text Label text.
+   * @returns {string} HTML string.
+   */
+  function buildSectionLabel(text) {
+    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a horizontal divider.
+   *
+   * @returns {string} HTML string.
+   */
+  function buildDivider() {
+    return `<hr style="${DIVIDER_STYLE}">`;
+  }
+
+  /**
+   * Builds a label/value row. The value may be trusted HTML (e.g. a button).
+   *
+   * @param {string} label Label text (escaped).
+   * @param {string} valueHtml Value HTML.
+   * @returns {string} HTML string.
+   */
+  function buildRow(label, valueHtml) {
+    return [
+      '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em">${escapeHtml(label)}</td>`,
+      `<td style="text-align:${farSide()};width:50%">${valueHtml}</td>`,
+      '</tr></table>',
+    ].join('');
   }
 
   /**
@@ -19630,10 +19765,12 @@ const TokenControllerMod = (() => {
    *
    * @param {string[]} headings Column headings (escaped).
    * @param {string[][]} rows Row cells (trusted HTML).
+   * @param {string} lang Locale code of the table.
    * @returns {string} HTML string.
    */
-  function table(headings, rows) {
-    const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+  function table(headings, rows, lang) {
+    const th = isRtl(lang) ? STYLE.th.replace('text-align:left', 'text-align:right') : STYLE.th;
+    const head = headings.map((h) => `<th style="${th}">${escapeHtml(h)}</th>`).join('');
     const body = rows
       .map(
         (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
@@ -19724,7 +19861,9 @@ const TokenControllerMod = (() => {
   function buildLocaleButton(locale, current) {
     const style = locale.code === current ? STYLE.btnLook : STYLE.btnDarkLook;
     const command = `${COMMAND} set language ${locale.code}`;
-    return `<a href="${escapeHtml(command)}" style="${style}${STYLE.btnFill}white-space:nowrap;">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+    // The flag stays before its code, where its gap is
+    const direction = isRtl(current) ? 'direction:ltr;' : '';
+    return `<a href="${escapeHtml(command)}" style="${style}${STYLE.btnFill}white-space:nowrap;${direction}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
   }
 
   /**
@@ -19737,7 +19876,9 @@ const TokenControllerMod = (() => {
     const lang = getLocale(locale);
     const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
     const raw = (key) => tRaw(`handout.${key}`, lang);
-    const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
+    const code = (text) =>
+      `<span style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</span>`;
+    const tableOf = (headings, rows) => table(headings, rows, lang);
     const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
 
     const commands = HELP_COMMANDS.map(([text, key]) => [
@@ -19783,25 +19924,25 @@ const TokenControllerMod = (() => {
 
     const locales = LOCALE_DEFINITIONS.map((locale) => [
       buildLocaleButton(locale, lang),
-      escapeHtml(locale.name),
-      escapeHtml(locale.nativeName || locale.name),
+      keepLtr(escapeHtml(locale.name), lang),
+      keepLtr(escapeHtml(locale.nativeName || locale.name), lang),
     ]);
     const { original, maintainer } = AUTHOR_LINKS;
 
-    return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `<p style="${STYLE.p}">${h('overview.body')}</p>`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
-    ${section('routes', `${list(raw('routes.points'))}${table([t('handout.codes.colCode', lang), t('handout.codes.colMeaning', lang)], codes)}`)}
-    ${section('routeOptions', table([t('handout.routeOptions.colOption', lang), t('handout.routeOptions.colMeaning', lang)], routeOptions))}
+    ${section('routes', `${list(raw('routes.points'))}${tableOf([t('handout.codes.colCode', lang), t('handout.codes.colMeaning', lang)], codes)}`)}
+    ${section('routeOptions', tableOf([t('handout.routeOptions.colOption', lang), t('handout.routeOptions.colMeaning', lang)], routeOptions))}
     ${section('tokens', list(raw('tokens.points')))}
     ${section('grids', list(raw('grids.points')))}
     ${section('combat', list(raw('combat.points')))}
-    ${section('commands', `<p style="${STYLE.p}">${h('commands.intro')}</p><p style="${STYLE.p}">${h('commands.mods')}</p>${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
-    ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
-    ${section('upgrading', `${list(raw('upgrading.points'))}${table([t('handout.upgrading.colV4', lang), t('handout.upgrading.colV5', lang)], legacyCommands)}`)}
+    ${section('commands', `<p style="${STYLE.p}">${h('commands.intro')}</p><p style="${STYLE.p}">${h('commands.mods')}</p>${tableOf([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
+    ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${tableOf([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
+    ${section('upgrading', `${list(raw('upgrading.points'))}${tableOf([t('handout.upgrading.colV4', lang), t('handout.upgrading.colV5', lang)], legacyCommands)}`)}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${tableOf([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.patreon, 'Patreon')}</p>
@@ -19810,6 +19951,7 @@ const TokenControllerMod = (() => {
     )}
     <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
   </div>`;
+    return keepCodeLtr(html, lang);
   }
 
   /**
@@ -20862,7 +21004,7 @@ const TokenControllerMod = (() => {
     );
     whisper(playerId, tr$1('record.title', { name: recording.name }), [
       `<div style="font-size:0.9em">${escapeHtml(tr$1('record.intro', { token: tokenLabel(token, recording.tokenId), count: moves }))}</div>`,
-      buildButtonGrid(arrows, CARD_COLUMNS, { lines }),
+      buildButtonGrid(arrows, CARD_COLUMNS, { lines, compass: true }),
       buildButtonRows([stepRow], { lines }),
       buildDivider(),
       buildButtonGrid(actions, 2, { lines }),
@@ -21205,11 +21347,11 @@ const TokenControllerMod = (() => {
       walls: 'walls',
       start: 'start',
     };
-    const key = aliases[option];
-    if (!key) {
+    if (!Object.hasOwn(aliases, option)) {
       fail(msg.playerid, 'unknownRouteOption', { option });
       return;
     }
+    const key = aliases[option];
 
     const changed =
       key === 'start'
@@ -21345,7 +21487,7 @@ const TokenControllerMod = (() => {
     const json = JSON.stringify(routes.map(exportRecord));
     whisper(msg.playerid, tr$1('titles.export'), [
       `<div style="font-size:0.85em">${escapeHtml(tr$1('messages.exportHint', { command: COMMAND + ' import' }))}</div>`,
-      `<div style="font-family:monospace;word-break:break-all;font-size:0.8em">${escapeHtml(json)}</div>`,
+      `<div style="font-family:monospace;word-break:break-all;font-size:0.8em${isRtl(lang()) ? ';direction:ltr;text-align:left;unicode-bidi:embed' : ''}">${escapeHtml(json)}</div>`,
     ]);
   }
 
@@ -21980,7 +22122,7 @@ const TokenControllerMod = (() => {
             tr$1(`values.grid.${grid.kind}`) + (grid.snap ? '' : ` (${tr$1('values.gridless')})`)
           )
         ),
-        buildRow(tr$1('status.cell'), escapeHtml(`${cell} px`)),
+        buildRow(tr$1('status.cell'), keepLtr(escapeHtml(`${cell} px`), lang())),
         buildRow(
           tr$1('status.calibration'),
           escapeHtml(getCalibration(pageId) ? tr$1('values.on') : tr$1('values.off'))

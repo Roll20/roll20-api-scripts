@@ -61,7 +61,7 @@ import {
   unlockToken,
 } from './engine.js';
 import { calibrateGrid, DIRECTIONS } from './grid.js';
-import { LOCALE_LABELS, SUPPORTED_LOCALES, t } from './i18n.js';
+import { isRtl, keepLtr, LOCALE_LABELS, SUPPORTED_LOCALES, t } from './i18n.js';
 import { installHandouts } from './journals.js';
 import { translateLegacy } from './legacy.js';
 import { parseCode, recordingToRoute, stepsReturnToStart } from './routes.js';
@@ -822,7 +822,7 @@ function showRecording(playerId, recording) {
   );
   whisper(playerId, tr('record.title', { name: recording.name }), [
     `<div style="font-size:0.9em">${escapeHtml(tr('record.intro', { token: tokenLabel(token, recording.tokenId), count: moves }))}</div>`,
-    buildButtonGrid(arrows, CARD_COLUMNS, { lines }),
+    buildButtonGrid(arrows, CARD_COLUMNS, { lines, compass: true }),
     buildButtonRows([stepRow], { lines }),
     buildDivider(),
     buildButtonGrid(actions, 2, { lines }),
@@ -1165,11 +1165,11 @@ function commandRouteOption(msg, words) {
     walls: 'walls',
     start: 'start',
   };
-  const key = aliases[option];
-  if (!key) {
+  if (!Object.hasOwn(aliases, option)) {
     fail(msg.playerid, 'unknownRouteOption', { option });
     return;
   }
+  const key = aliases[option];
 
   const changed =
     key === 'start'
@@ -1303,7 +1303,7 @@ function commandExport(msg, words) {
   const json = JSON.stringify(routes.map(exportRecord));
   whisper(msg.playerid, tr('titles.export'), [
     `<div style="font-size:0.85em">${escapeHtml(tr('messages.exportHint', { command: COMMAND + ' import' }))}</div>`,
-    `<div style="font-family:monospace;word-break:break-all;font-size:0.8em">${escapeHtml(json)}</div>`,
+    `<div style="font-family:monospace;word-break:break-all;font-size:0.8em${isRtl(lang()) ? ';direction:ltr;text-align:left;unicode-bidi:embed' : ''}">${escapeHtml(json)}</div>`,
   ]);
 }
 
@@ -1923,7 +1923,7 @@ function commandStatus(msg) {
           tr(`values.grid.${grid.kind}`) + (grid.snap ? '' : ` (${tr('values.gridless')})`)
         )
       ),
-      buildRow(tr('status.cell'), escapeHtml(`${cell} px`)),
+      buildRow(tr('status.cell'), keepLtr(escapeHtml(`${cell} px`), lang())),
       buildRow(
         tr('status.calibration'),
         escapeHtml(getCalibration(pageId) ? tr('values.on') : tr('values.off'))

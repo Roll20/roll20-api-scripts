@@ -987,7 +987,8 @@ export function findRoute(ref) {
   }
   const routes = getState().routes;
   if (text.startsWith('#')) {
-    return routes[text.slice(1)] || null;
+    const id = text.slice(1);
+    return Object.hasOwn(routes, id) ? routes[id] : null;
   }
   const lower = cleanName(text).toLowerCase();
   return Object.values(routes).find((r) => r.name.toLowerCase() === lower) || null;
@@ -1121,7 +1122,8 @@ export function findRecording(ref) {
   const text = toText(ref);
   const recordings = getState().recordings;
   if (text.startsWith('#')) {
-    return recordings[text.slice(1)] || null;
+    const id = text.slice(1);
+    return Object.hasOwn(recordings, id) ? recordings[id] : null;
   }
   const lower = cleanName(text).toLowerCase();
   return Object.values(recordings).find((r) => r.name.toLowerCase() === lower) || null;

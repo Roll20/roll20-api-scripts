@@ -103,8 +103,8 @@ const TRANSLATION = {
   },
   hints: {
     noTokens: 'תחילה בחר את האסימונים במפה.',
-    noRouteName: 'לדוגמה: !tokencontroller הוסף Guard Walk U2R2D2L2',
-    routeNotFound: 'הקלד !Tokencontroller list כדי לראות את כל המסלולים.',
+    noRouteName: 'לדוגמה: !tokencontroller add Guard Walk U2R2D2L2',
+    routeNotFound: 'הקלד !tokencontroller list כדי לראות את כל המסלולים.',
     code: {
       empty: 'לדוגמה: U2R2D2L2',
       badToken: 'השתמש ב-U, D, L, R, UL, UR, DL או DR עם מספר תאים, W להמתנה ו-S להתגנבות.',
@@ -121,7 +121,7 @@ const TRANSLATION = {
     unknownSetting: 'הקלד !tokencontroller set כדי לראות את כל ההגדרות.',
     calibrateNeedsTokens:
       'אסימון אחד מסדר את הרשת; שני אסימונים בתאים שכנים בשורה גם קובעים את גודל התא.',
-    calibrateFailed: 'ודא שהאסימונים נמצאים בתאים שכנים של אותה שורה (עמודה בדפי Hex (H).',
+    calibrateFailed: 'ודא שהאסימונים נמצאים בתאים שכנים של אותה שורה (עמודה בדפי Hex (H)).',
     unknownCommand: 'הקלד !tokencontroller help עבור רשימת הפקודות.',
     tokenLocked: 'פתח תחילה את נעילת האסימון.',
     tokenMarked: 'הסר את הסמן, או שנה את ההגדרה Stop Markers.',
@@ -135,7 +135,7 @@ const TRANSLATION = {
     offPage: 'חלק מהמסלול עובר מחוץ לדף (שלבים: {count}). מדלגים על השלבים האלה.',
     combatTrackerOnly: 'זיהוי קרב מוגדר למעקב אחר פניות, כך למתג זה אין השפעה עד שתשנה אותו.',
     unitPx:
-      'גרסה 5 קוראת את גודל התא מכל עמוד, כך שההגדרה הישנה של פיקסלים ליחידה אינה בשימוש. אם אסימונים אינם עומדים בשורה, השתמש בכיול !tokencontroller.',
+      'גרסה 5 קוראת את גודל התא מכל עמוד, כך שההגדרה הישנה של פיקסלים ליחידה אינה בשימוש. אם אסימונים אינם עומדים בשורה, השתמש ב-!tokencontroller calibrate.',
   },
   values: {
     on: 'עַל',
@@ -404,7 +404,7 @@ const TRANSLATION = {
     rename: 'שנה שם מסלול.',
     copy: 'העתק מסלול תחת שם חדש.',
     remove: 'הסר מסלול (שואל קודם).',
-    ids: 'פעל על האסימונים עם המזהים האלה במקום עם אלה שנבחרו, כך שמודים אחרים כגון ScriptCards יכולים לשלוט באסימונים. הסר --ids מסיר את האסימונים מהמסלולים שלהם; זה אף פעם לא מסיר מסלול.',
+    ids: 'פעל על האסימונים עם המזהים האלה במקום עם אלה שנבחרו, כך שמודים אחרים כגון ScriptCards יכולים לשלוט באסימונים. !tokencontroller remove --ids מסיר את האסימונים מהמסלולים שלהם; זה אף פעם לא מסיר מסלול.',
     list: 'רשום את המסלולים, או את האסימונים הנשלטים.',
     examples: 'הוסף את המסלולים לדוגמה.',
     export: 'הצג מסלולים כטקסט להעתקה למשחק אחר.',
@@ -509,7 +509,7 @@ const TRANSLATION = {
     settings: {
       heading: 'הגדרות',
       intro:
-        'שנה הגדרות מהתפריט, עם !tokencontroller מוגדר <setting> <value>, או בדף הגדרות Mod במסך API Scripts.',
+        'שנה הגדרות מהתפריט, עם !tokencontroller set <setting> <value>, או בדף הגדרות Mod במסך API Scripts.',
       colKey: 'מַפְתֵחַ',
       colName: 'סְבִיבָה',
       colDesc: 'תֵאוּר',

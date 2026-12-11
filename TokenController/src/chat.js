@@ -20,6 +20,8 @@ import {
   HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
+import { getDirectionStyle, isRtl, keepCodeLtr, keepLtr } from './i18n.js';
+import { getConfig } from './state.js';
 import { escapeHtml } from './utils.js';
 
 const CHAT_CARD_STYLE = [
@@ -112,6 +114,37 @@ const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margi
 const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6px 0 4px 0`;
 
 /**
+ * Returns the language cards are drawn in.
+ *
+ * @returns {string} Locale code.
+ */
+function lang() {
+  return getConfig().language;
+}
+
+/**
+ * Adds the text direction of the language in use to a box's style. It goes
+ * last, because it has to win over a card's own text-align.
+ *
+ * @param {string} style CSS declarations.
+ * @returns {string} The same CSS, with the direction for a right-to-left language.
+ */
+function directed(style) {
+  const direction = getDirectionStyle(lang());
+  return direction ? `${style};${direction}` : style;
+}
+
+/**
+ * Returns the side a row's value or button sits at: the far edge from its
+ * label, which starts the line.
+ *
+ * @returns {'left'|'right'} Side.
+ */
+function farSide() {
+  return isRtl(lang()) ? 'left' : 'right';
+}
+
+/**
  * Returns the whisper target for a player, falling back to all GMs.
  *
  * Double quotes are stripped so the name is safe inside /w "name".
@@ -169,7 +202,7 @@ export function whisperWarning(playerId, message) {
     'border-radius:4px',
     'font-size:0.95em',
   ].join(';');
-  const html = `<div style="${style}">${escapeHtml(message)}</div>`;
+  const html = keepCodeLtr(`<div style="${directed(style)}">${escapeHtml(message)}</div>`, lang());
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
 }
 
@@ -193,7 +226,10 @@ export function whisperError(playerId, message, hint) {
   const hintHtml = hint
     ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
     : '';
-  const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
+  const html = keepCodeLtr(
+    `<div style="${directed(style)}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`,
+    lang()
+  );
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
 }
 
@@ -206,17 +242,17 @@ export function whisperError(playerId, message, hint) {
  */
 export function buildCard(title, body) {
   const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
-  return [
-    `<div style="${CHAT_CARD_STYLE}">`,
+  const html = [
+    `<div style="${directed(CHAT_CARD_STYLE)}">`,
     `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
     `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
     '</div>',
   ].join('');
+  return keepCodeLtr(html, lang());
 }
 
 /**
- * Builds a one-line message: a small box with its own colours, for a line
- * that does not need a whole card.
+ * Builds a one-line message: a small box with its own colours, shown inside a card.
  *
  * @param {string} html Trusted HTML.
  * @param {string} [extraStyle=''] More CSS.
@@ -224,7 +260,7 @@ export function buildCard(title, body) {
  */
 export function buildLine(html, extraStyle = '') {
   const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-  return `<div style="${style}">${html}</div>`;
+  return `<div style="${directed(style)}">${html}</div>`;
 }
 
 /**
@@ -361,7 +397,7 @@ function buttonCell(b, { lines, width = '', colspan = 1 }) {
   return [
     `<td${span} style="${outer}">`,
     `<table style="${INNER_TABLE_STYLE}"><tr>`,
-    `<td style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${escapeHtml(b.label)}</a></td>`,
+    `<td style="${cell}"><a href="${escapeHtml(b.command)}" style="${anchor}">${keepLtr(escapeHtml(b.label), lang())}</a></td>`,
     '</tr></table></td>',
   ].join('');
 }
@@ -373,8 +409,9 @@ function buttonCell(b, { lines, width = '', colspan = 1 }) {
  *
  * @param {Array<object|null|undefined|''>} buttons Buttons from button(); empty items are skipped.
  * @param {number} [columns=2] Buttons per row.
- * @param {{widthPx?: number, lines?: number}} [layout] Width the grid has, and a height in lines
- *   (worked out from the labels when left out; pass one to share a height across a card).
+ * @param {{widthPx?: number, lines?: number, compass?: boolean}} [layout] Width the grid has, a height
+ *   in lines (worked out from the labels when left out; pass one to share a height across a card), and
+ *   whether the buttons point the way they sit, so left stays on the left in every language.
  * @returns {string} HTML table, or an empty string when there are no buttons.
  */
 export function buildButtonGrid(buttons, columns = 2, layout = {}) {
@@ -397,12 +434,13 @@ export function buildButtonGrid(buttons, columns = 2, layout = {}) {
     }
     rows.push(`<tr>${cells.join('')}</tr>`);
   }
-  return `<table style="${BUTTON_TABLE_STYLE}">${rows.join('')}</table>`;
+  const direction = layout.compass && isRtl(lang()) ? ';direction:ltr' : '';
+  return `<table style="${BUTTON_TABLE_STYLE}${direction}">${rows.join('')}</table>`;
 }
 
 /**
  * Builds rows of a label (and an optional value) with buttons in fixed-width
- * columns at the right-hand edge, so the buttons of every row form straight
+ * columns at the far edge, so the buttons of every row form straight
  * columns of one width and height. A row may leave a column empty.
  *
  * @param {Array<{label: string, value?: string, buttons?: Array<object|null|undefined|''>}>} rows
@@ -414,6 +452,8 @@ export function buildButtonGrid(buttons, columns = 2, layout = {}) {
 export function buildButtonRows(rows, layout = {}) {
   const widths = layout.widths || [VALUE_BUTTON_PX];
   const valuePx = layout.valuePx || 0;
+  const side = farSide();
+  const gap = (px) => (side === 'left' ? `0 0 0 ${px}px` : `0 ${px}px 0 0`);
   const lines =
     layout.lines ||
     Math.max(
@@ -427,11 +467,11 @@ export function buildButtonRows(rows, layout = {}) {
     );
   const body = rows.map((row) => {
     const cells = [
-      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:0 4px 0 0;border:none;overflow-wrap:anywhere">${escapeHtml(row.label)}</td>`,
+      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding:${gap(4)};border:none;overflow-wrap:anywhere">${escapeHtml(row.label)}</td>`,
     ];
     if (valuePx) {
       cells.push(
-        `<td style="width:${valuePx}px;text-align:right;vertical-align:middle;padding:0 6px 0 0;border:none">${row.value || ''}</td>`
+        `<td style="width:${valuePx}px;text-align:${side};vertical-align:middle;padding:${gap(6)};border:none">${row.value || ''}</td>`
       );
     }
     widths.forEach((w, i) => {
@@ -446,6 +486,7 @@ export function buildButtonRows(rows, layout = {}) {
   });
   return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
 }
+
 /**
  * Builds a line of small print.
  *
@@ -486,7 +527,7 @@ export function buildRow(label, valueHtml) {
   return [
     '<table style="width:100%;border-collapse:collapse;margin:1px 0"><tr>',
     `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em">${escapeHtml(label)}</td>`,
-    `<td style="text-align:right;width:50%">${valueHtml}</td>`,
+    `<td style="text-align:${farSide()};width:50%">${valueHtml}</td>`,
     '</tr></table>',
   ].join('');
 }
