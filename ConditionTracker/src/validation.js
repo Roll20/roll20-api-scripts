@@ -1,5 +1,6 @@
 import {
   getCanonicalCondition,
+  getConditionLabel,
   isAdvantageType,
   isCustomEffectType,
   isCustomTextCondition,
@@ -290,7 +291,8 @@ export function validateApplyArgs(args) {
 
   const customText = toText(args.other);
   if (isCustomTextCondition(condition) && !customText) {
-    return invalid(t('ui.msg.customDetailsRequired', locale, { condition }));
+    const label = getConditionLabel(condition, locale);
+    return invalid(t('ui.msg.customDetailsRequired', locale, { condition: label }));
   }
 
   return {

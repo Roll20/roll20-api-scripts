@@ -8,7 +8,7 @@ import {
   whisperError,
   whisperWarning,
 } from './chat.js';
-import { getCanonicalCondition, isCustomTextCondition } from './conditions.js';
+import { getCanonicalCondition, getConditionLabel, isCustomTextCondition } from './conditions.js';
 import {
   COMMAND,
   DURATION_UNTIL_REMOVED,
@@ -109,7 +109,9 @@ function visibilityBadge(visibility, locale) {
  * @returns {string} Effect label for GM display.
  */
 function effectGmLabel(effect) {
-  return effect.gmLabel || effect.other || effect.condition;
+  return (
+    effect.gmLabel || effect.other || getConditionLabel(effect.condition, getConfig().language)
+  );
 }
 
 /**
@@ -465,11 +467,17 @@ function showSavedConditionStep(playerId, tokenId, locale) {
   const profile = getSystemProfile(config.gameSystem);
 
   const standardButtons = profile.STANDARD_CONDITIONS.map((c) =>
-    buildButton(c, buildCmd([`--saved add --token ${tokenId} --condition ${c}`]))
+    buildButton(
+      getConditionLabel(c, locale),
+      buildCmd([`--saved add --token ${tokenId} --condition ${c}`])
+    )
   );
 
   const customButtons = profile.CUSTOM_EFFECT_TYPES.map((c) =>
-    buildButton(c, buildCmd([`--saved add --token ${tokenId} --condition ${c}`]))
+    buildButton(
+      getConditionLabel(c, locale),
+      buildCmd([`--saved add --token ${tokenId} --condition ${c}`])
+    )
   );
 
   const tableRows = buildTwoColumnRows(standardButtons, customButtons);
@@ -562,7 +570,7 @@ function executeSavedAdd(playerId, args, tokenId) {
   }
 
   const other = toText(args.other);
-  const gmLabel = toText(args['gm-label']) || other || condition;
+  const gmLabel = toText(args['gm-label']) || other || getConditionLabel(condition, locale);
   const publicLabel = toText(args['public-label']) || gmLabel;
 
   const token = getGraphicToken(tokenId);

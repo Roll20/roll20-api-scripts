@@ -41,6 +41,9 @@ Condition Tracker gets the house look shared by MidNiteShadow7's Mods, an option
 - Text with an apostrophe or a lone quotation mark, such as `Bane's Hex`, can be typed in the wizard. Before, the mark was lost and swallowed what came after it, so the effect had no duration and never ended.
 - A token with no name is announced by its character's name, as the wizard shows it, when all players can see or control that character. Otherwise it is still "Unnamed Token".
 - `--saved add` refuses a condition that does not exist. Before, it saved it when a visibility or label was given too.
+- The translations have been corrected throughout, in all 23 languages. Many labels, above all condition names, had been translated out of context: Stable was a horse's stable in French, and Dying was "dyeing" in Greek. Conditions now use the game's published names where we know of one, and the same thing has the same name in the buttons, chat and the Help handout.
+- In languages other than English, conditions outside D&D 5e are announced with a whole sentence in that language. Before, an English verb was put in the middle of it.
+- Names of conditions in the saved effects wizard, marker picker and reports, and what a game system calls spells and abilities (such as Power in D&D 4e), are now translated.
 - The Duration label in the apply summary and the Remove button in the menus were always in English. They are now translated.
 
 ### Removed

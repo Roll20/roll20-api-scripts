@@ -27,6 +27,7 @@ import {
   buildDisplayText,
   getCanonicalCondition,
   getConditionDisplayName,
+  getConditionLabel,
   isAdvantageType,
   isCustomEffectType,
   isCustomTextCondition,
@@ -823,10 +824,11 @@ function showCustomTextStep(playerId, args, condition) {
   const targetsRaw = toText(args.targets);
   const langRaw = toText(args.lang);
   const durationQuery = buildDurationQuery(toText(args.duration));
+  const label = getConditionLabel(condition, locale);
   const prompt =
     condition === 'Other'
       ? t('ui.wizard.otherText', locale)
-      : t('ui.wizard.effectDetails', locale, { condition });
+      : t('ui.wizard.effectDetails', locale, { condition: label });
   const parts = [
     `--source ${sourceId}`,
     targetsRaw ? `--targets ${targetsRaw}` : `--target ${targetId}`,
@@ -837,7 +839,7 @@ function showCustomTextStep(playerId, args, condition) {
   ];
   if (langRaw) parts.push(`--lang ${langRaw}`);
   const cmd = buildCommand(parts);
-  whisper(playerId, t('ui.wizard.applyEffectTitle', locale, { condition }), [
+  whisper(playerId, t('ui.wizard.applyEffectTitle', locale, { condition: label }), [
     buildButton(t('ui.wizard.enterDetails', locale), cmd),
   ]);
 }
@@ -2076,7 +2078,7 @@ export function updateMarkerConfig(playerId, value) {
       config.markers[result.condition] = resolvedMarker;
     },
     t('ui.msg.markerSet', locale, {
-      condition: result.condition,
+      condition: getConditionLabel(result.condition, locale),
       marker: resolvedMarker,
     })
   );
@@ -2138,7 +2140,8 @@ export function showMarkerPicker(playerId, condition) {
 
   const clearCmd = `${COMMAND} --config marker-clear ${canonical}`;
 
-  whisper(playerId, t('ui.title.markerPicker', locale, { condition: canonical }), [
+  const label = getConditionLabel(canonical, locale);
+  whisper(playerId, t('ui.title.markerPicker', locale, { condition: label }), [
     currentLabel,
     buildButton(t('ui.btn.clearMarker', locale), clearCmd),
     rawHtml(`<div style="margin-top:4px;line-height:0;">${iconButtons.join('')}</div>`),
@@ -2166,7 +2169,7 @@ export function clearMarkerConfig(playerId, condition) {
       // Empty rather than deleted: a missing marker is filled with the default
       config.markers[canonical] = '';
     },
-    t('ui.msg.markerCleared', locale, { condition: canonical })
+    t('ui.msg.markerCleared', locale, { condition: getConditionLabel(canonical, locale) })
   );
 }
 
@@ -2773,7 +2776,7 @@ function savedEffectsReportTable(savedEffects, tokenName, locale) {
   return htmlTable(
     [t('ui.saved.field.gmLabel', locale), t('ui.saved.field.visibility', locale), ''],
     savedEffects.map((effect) => {
-      const label = effect.gmLabel || effect.condition || '';
+      const label = effect.gmLabel || getConditionLabel(effect.condition, locale);
       const snoozedLabel = effect.snooze ? `${label} (${t('ui.saved.snoozed', locale)})` : label;
       return [
         escapeHtml(snoozedLabel),
