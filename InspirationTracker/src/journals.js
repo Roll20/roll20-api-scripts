@@ -12,7 +12,17 @@ import {
 } from './constants.js';
 import { button, buildButtonGrid } from './chat.js';
 import { handoutHeader, link, list, STYLE, table, upsertHandout } from './handouts.js';
-import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
+import {
+  getCodeDirectionStyle,
+  getDirectionStyle,
+  getLocale,
+  isRtl,
+  keepCodeLtr,
+  keepLtr,
+  LOCALE_DEFINITIONS,
+  t,
+  tRaw,
+} from './i18n.js';
 import { getConfig } from './state.js';
 import { escapeHtml, queryText } from './utils.js';
 
@@ -67,7 +77,7 @@ export function buildLocaleButton(locale, current) {
   const style = locale.code === current ? STYLE.btn : STYLE.btnDark;
   const command = `${COMMAND} set language ${locale.code}`;
   // One width for every code, so the buttons form a straight column.
-  return `<a href="${escapeHtml(command)}" style="${style}${LOCALE_BUTTON_LAYOUT}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
+  return `<a href="${escapeHtml(command)}" style="${style}${getCodeDirectionStyle(current)}${LOCALE_BUTTON_LAYOUT}">${buildLocaleFlag(locale)}${escapeHtml(locale.code)}</a>`;
 }
 
 /**
@@ -80,7 +90,12 @@ export function buildHelpHtml(locale) {
   const lang = getLocale(locale);
   const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
   const raw = (key) => tRaw(`handout.${key}`, lang);
-  const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
+  // Long commands wrap in a right-to-left language: the table would grow past
+  // the handout's left edge, which cannot be scrolled to
+  const codeStyle = isRtl(lang)
+    ? `${STYLE.code}${getCodeDirectionStyle(lang)}white-space:normal;`
+    : STYLE.code;
+  const code = (text) => `<span style="${codeStyle}">${escapeHtml(text)}</span>`;
   const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
 
   const commands = HELP_COMMANDS.map(([text, key]) => [
@@ -95,8 +110,8 @@ export function buildHelpHtml(locale) {
   ]);
 
   const sheets = [
-    [h('sheets.colSheet2014'), h('sheets.where2014')],
-    [h('sheets.colSheet2024'), h('sheets.where2024')],
+    [keepLtr(h('sheets.colSheet2014'), lang), h('sheets.where2014')],
+    [keepLtr(h('sheets.colSheet2024'), lang), h('sheets.where2024')],
   ];
 
   const locales = LOCALE_DEFINITIONS.map((locale) => [
@@ -106,21 +121,21 @@ export function buildHelpHtml(locale) {
   ]);
   const { original, maintainer } = AUTHOR_LINKS;
 
-  return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+  const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `<p style="${STYLE.p}">${h('overview.body')}</p>`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
-    ${section('sheets', `${table([t('handout.sheets.colSheet', lang), t('handout.sheets.colWhere', lang)], sheets)}${list(raw('sheets.points'))}`)}
+    ${section('sheets', `${table([t('handout.sheets.colSheet', lang), t('handout.sheets.colWhere', lang)], sheets, lang)}${list(raw('sheets.points'))}`)}
     ${section('players', list(raw('players.points')))}
     ${section('passOn', list(raw('passOn.points')))}
     ${section('party', list(raw('party.points')))}
     ${section('pools', list(raw('pools.points')))}
     ${section('markers', list(raw('markers.points')))}
-    ${section('commands', `<p style="${STYLE.p}">${h('commands.intro')}</p><p style="${STYLE.p}">${h('commands.mods')}</p>${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
-    ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
+    ${section('commands', `<p style="${STYLE.p}">${h('commands.intro')}</p><p style="${STYLE.p}">${h('commands.mods')}</p>${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands, lang)}`)}
+    ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings, lang)}`)}
     ${section('upgrading', list(raw('upgrading.points')))}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales, lang)}`)}
     ${section(
       'credits',
       `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.patreon, 'Patreon')}</p>
@@ -129,6 +144,7 @@ export function buildHelpHtml(locale) {
     )}
     <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
   </div>`;
+  return keepCodeLtr(html, lang);
 }
 
 /**

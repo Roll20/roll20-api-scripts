@@ -15,6 +15,7 @@ import {
   HANDOUT_ICON,
   HANDOUT_ICON_PATH,
 } from './constants.js';
+import { isRtl } from './i18n.js';
 import { escapeHtml } from './utils.js';
 
 export const STYLE = {
@@ -56,10 +57,13 @@ export function handoutHeader(title, subtitle) {
  *
  * @param {string[]} headings Column headings (escaped).
  * @param {string[][]} rows Row cells (trusted HTML).
+ * @param {string} lang Locale code.
  * @returns {string} HTML string.
  */
-export function table(headings, rows) {
-  const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+export function table(headings, rows, lang) {
+  // A heading starts the line, over its column
+  const th = isRtl(lang) ? `${STYLE.th}text-align:right;` : STYLE.th;
+  const head = headings.map((h) => `<th style="${th}">${escapeHtml(h)}</th>`).join('');
   const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
   const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
   return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;

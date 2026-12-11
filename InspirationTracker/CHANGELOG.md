@@ -29,6 +29,8 @@ InspirationTracker gets the house look shared by MidNiteShadow7's Mods: an optio
 
 - Unticking **Players see the party overview** (or any checkbox) on the Mod's page in the API Scripts screen now turns that setting off. An unticked box came through empty and was ignored, so the setting stayed on.
 - When a character's sheet refuses a change, the choice to pass Heroic Inspiration on, and the GM's **Undo** button, can now be used again. They were used up by the failed try.
+- In Hebrew, chat messages read from right to left. Sentences mixing Hebrew with numbers or English came out in the wrong order. Values and buttons now sit on the left, opposite their labels, commands stay left to right, and the Help handout's table headings sit over their columns, with long commands wrapping to leave room for the next column.
+- `!inspiration set language` no longer accepts words such as `constructor`, which are not languages.
 
 ## [1.0.0] - 2026-11-19
 
