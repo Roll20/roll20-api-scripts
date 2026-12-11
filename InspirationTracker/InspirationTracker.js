@@ -5,7 +5,7 @@
  * Name: InspirationTracker
  * Script: InspirationTracker.js
  * Version: 1.1.0
- * Built: 2026-12-11T01:08:08.639Z
+ * Built: 2026-12-11T01:43:50.420Z
  */
 const InspirationTrackerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const InspirationTrackerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'InspirationTracker';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T01:08:08.639Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T01:43:50.420Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -10490,7 +10490,8 @@ const InspirationTrackerMod = (() => {
   const COMMAND_IN_TEXT = /(![a-z][\w-]*(?: (?:-{0,2}[a-z][\w-]*|&lt;[a-z]+&gt;))*)/i;
 
   // An option on its own (--pool), a change (3 → 5), a bonus (+2) or a handout's name.
-  const CODE_IN_TEXT = /--[a-z]+|\d+ → \d+|\+\d+|InspirationTracker - (?:Command Deck|Help)/gi;
+  const CODE_IN_TEXT =
+    /--[a-z]+|\d{1,9} → \d{1,9}|\+\d+|InspirationTracker - (?:Command Deck|Help)/gi;
 
   /**
    * Returns the CSS that keeps code left to right in a right-to-left locale.
