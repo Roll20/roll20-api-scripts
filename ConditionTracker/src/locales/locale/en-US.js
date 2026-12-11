@@ -215,6 +215,18 @@ const TRANSLATION = {
     Advantage: 'Advantage',
     Disadvantage: 'Disadvantage',
     Other: 'Other',
+    // What some systems call a Spell or an Ability
+    Art: 'Art',
+    Discipline: 'Discipline',
+    Edge: 'Edge',
+    Gift: 'Gift',
+    Miracle: 'Miracle',
+    Power: 'Power',
+    Psionic: 'Psionic',
+    'Psychic Power': 'Psychic Power',
+    Skill: 'Skill',
+    Sphere: 'Sphere',
+    Talent: 'Talent',
   },
   templates: {
     display: {
