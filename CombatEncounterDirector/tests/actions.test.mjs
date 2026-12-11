@@ -541,6 +541,22 @@ test('unknown commands say so; other chat is ignored', () => {
   assert.deepEqual(api.chat.slice(3), []);
 });
 
+test('only !ced and !director as whole words are commands', () => {
+  const api = start();
+  const orc = token(api, 'Orc');
+  for (const command of ['!cedhide', '!cedric', '!ced-hide', '!directorhide', '!directors hide']) {
+    for (const from of ['gm1', 'API']) {
+      api.command(command, [orc], from);
+      assert.equal(orc.get('layer'), 'objects', `${command} from ${from}`);
+      assert.equal(api.chat.length, 0, `${command} from ${from}`);
+    }
+  }
+  assert.match(say(api, '!ced'), /Quick Actions/i);
+  assert.match(say(api, '!director'), /Quick Actions/i);
+  api.command('!ced\thide', [orc]);
+  assert.equal(orc.get('layer'), 'gmlayer', 'any space will do');
+});
+
 test('a player cannot use !director either', () => {
   const api = start();
   const orc = token(api, 'Orc');

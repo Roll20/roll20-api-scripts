@@ -147,6 +147,18 @@ const MOD_COMMANDS = new Set([
 ]);
 
 /**
+ * Tells whether a chat message is a command, as a whole word: `!cedhide` is
+ * not `!ced`, and may belong to another Mod.
+ *
+ * @param {string} content Chat message.
+ * @param {string} command Command word.
+ * @returns {boolean} True when the message is that command.
+ */
+function isCommand(content, command) {
+  return content.split(/\s/, 1)[0] === command;
+}
+
+/**
  * Takes `--ids id1,id2` (or `--ids id1 id2`) out of the arguments.
  *
  * @param {string[]} args Command arguments.
@@ -211,7 +223,7 @@ export function handleInput(msg) {
   }
 
   const rawContent = msg.content || '';
-  if (!rawContent.startsWith(COMMAND)) {
+  if (!isCommand(rawContent, COMMAND)) {
     return;
   }
 
@@ -252,12 +264,7 @@ export function handleLegacyInput(msg) {
   }
 
   const rawContent = msg.content || '';
-  if (!rawContent.startsWith(LEGACY_COMMAND)) {
-    return;
-  }
-
-  // Ignore if the message is actually the new !ced command (prefix overlap guard).
-  if (rawContent.startsWith(COMMAND)) {
+  if (!isCommand(rawContent, LEGACY_COMMAND)) {
     return;
   }
 
