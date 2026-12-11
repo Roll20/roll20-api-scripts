@@ -91,6 +91,7 @@ export default {
     no: 'No - stretch to the page',
     centre: 'Centre',
     both: 'Both ways',
+    acrossOnly: 'Across only',
     across: 'Squares across the box',
     down: 'Down only',
     downCount: 'Squares down the box',

@@ -91,6 +91,7 @@ export default {
     no: 'Nie - rozciągnij do strony',
     centre: 'Wyśrodkuj',
     both: 'W obu kierunkach',
+    acrossOnly: 'Tylko w poziomie',
     across: 'Pola w poziomie ramki',
     down: 'Tylko w pionie',
     downCount: 'Pola w pionie ramki',

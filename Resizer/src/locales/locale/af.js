@@ -91,6 +91,7 @@ export default {
     no: 'Nee - rek tot die bladsy',
     centre: 'Sentreer',
     both: 'Albei rigtings',
+    acrossOnly: 'Net dwars',
     across: 'Blokke oor die breedte van die raam',
     down: 'Net op en af',
     downCount: 'Blokke oor die hoogte van die raam',

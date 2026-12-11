@@ -92,6 +92,7 @@ export default {
     no: 'Nee - uitrekken tot de pagina',
     centre: 'Centreren',
     both: 'Beide richtingen',
+    acrossOnly: 'Alleen horizontaal',
     across: 'Vakjes in de breedte van het kader',
     down: 'Alleen verticaal',
     downCount: 'Vakjes in de hoogte van het kader',

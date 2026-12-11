@@ -92,6 +92,7 @@ export default {
     no: 'Nem - nyújtás az oldalra',
     centre: 'Középre',
     both: 'Mindkét irányban',
+    acrossOnly: 'Csak vízszintesen',
     across: 'Négyzetek a keret szélességében',
     down: 'Csak függőlegesen',
     downCount: 'Négyzetek a keret magasságában',

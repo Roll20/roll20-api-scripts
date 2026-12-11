@@ -91,6 +91,7 @@ export default {
     no: 'No - estira-ho fins a la pàgina',
     centre: 'Centra',
     both: 'En els dos sentits',
+    acrossOnly: 'Només en horitzontal',
     across: 'Quadrats d’amplada de la caixa',
     down: 'Només en vertical',
     downCount: 'Quadrats d’alçada de la caixa',

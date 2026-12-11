@@ -91,6 +91,7 @@ export default {
     no: 'Ne - roztáhnout na stránku',
     centre: 'Vycentrovat',
     both: 'Oběma směry',
+    acrossOnly: 'Jen vodorovně',
     across: 'Políček rámečku vodorovně',
     down: 'Jen svisle',
     downCount: 'Políček rámečku svisle',

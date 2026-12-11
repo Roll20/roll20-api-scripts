@@ -91,6 +91,7 @@ export default {
     no: 'Nej - sträck ut till sidan',
     centre: 'Centrera',
     both: 'Åt båda hållen',
+    acrossOnly: 'Bara på bredden',
     across: 'Rutor på bredden i rektangeln',
     down: 'Bara på höjden',
     downCount: 'Rutor på höjden i rektangeln',

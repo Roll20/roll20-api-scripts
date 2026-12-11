@@ -91,6 +91,7 @@ export default {
     no: 'Nej - stræk til siden',
     centre: 'Centrér',
     both: 'Begge veje',
+    acrossOnly: 'Kun vandret',
     across: 'Felter i rektanglets bredde',
     down: 'Kun lodret',
     downCount: 'Felter i rektanglets højde',

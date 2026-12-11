@@ -91,6 +91,7 @@ export default {
     no: 'No - stira sulla pagina',
     centre: 'Centra',
     both: 'In entrambe le direzioni',
+    acrossOnly: 'Solo in orizzontale',
     across: 'Caselle in larghezza nel riquadro',
     down: 'Solo in verticale',
     downCount: 'Caselle in altezza nel riquadro',

@@ -92,6 +92,7 @@ export default {
     no: 'いいえ - ページに合わせて引き伸ばす',
     centre: '中央に配置',
     both: '両方向',
+    acrossOnly: '横のみ',
     across: 'ボックスの横のマス数',
     down: '縦のみ',
     downCount: 'ボックスの縦のマス数',

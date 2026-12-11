@@ -90,6 +90,7 @@ export default {
     no: '否 - 拉伸至頁面大小',
     centre: '置中',
     both: '兩個方向',
+    acrossOnly: '僅橫向',
     across: '方框橫向的方格數',
     down: '僅縱向',
     downCount: '方框縱向的方格數',

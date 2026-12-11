@@ -91,6 +91,7 @@ export default {
     no: 'Não - esticar até à página',
     centre: 'Centrar',
     both: 'Nos dois sentidos',
+    acrossOnly: 'Só na horizontal',
     across: 'Quadrados na largura da caixa',
     down: 'Só na vertical',
     downCount: 'Quadrados na altura da caixa',

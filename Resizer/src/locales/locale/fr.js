@@ -92,6 +92,7 @@ export default {
     no: 'Non - étirer à la page',
     centre: 'Centrer',
     both: 'Dans les deux sens',
+    acrossOnly: 'Horizontalement seulement',
     across: 'Cases en largeur dans le cadre',
     down: 'Verticalement seulement',
     downCount: 'Cases en hauteur dans le cadre',

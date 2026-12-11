@@ -171,7 +171,7 @@ export function showMainMenu(playerId, selected = []) {
         tr('buttons.centre'),
         `${cmd} center ${choiceQuery(q('centre'), [
           [q('both'), 'both'],
-          [q('across'), 'h'],
+          [q('acrossOnly'), 'h'],
           [q('down'), 'v'],
         ])} --menu`
       ),

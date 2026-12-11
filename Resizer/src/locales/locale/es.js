@@ -91,6 +91,7 @@ export default {
     no: 'No - estirar a la página',
     centre: 'Centrar',
     both: 'En ambos sentidos',
+    acrossOnly: 'Solo en horizontal',
     across: 'Casillas a lo ancho del recuadro',
     down: 'Solo en vertical',
     downCount: 'Casillas a lo alto del recuadro',

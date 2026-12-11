@@ -91,6 +91,7 @@ export default {
     no: 'Ei - venytä sivun kokoiseksi',
     centre: 'Keskitä',
     both: 'Molempiin suuntiin',
+    acrossOnly: 'Vain vaakasuunnassa',
     across: 'Ruutuja laatikon leveydellä',
     down: 'Vain pystysuunnassa',
     downCount: 'Ruutuja laatikon korkeudella',

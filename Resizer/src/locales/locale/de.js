@@ -92,6 +92,7 @@ export default {
     no: 'Nein - auf die Seite strecken',
     centre: 'Zentrieren',
     both: 'In beide Richtungen',
+    acrossOnly: 'Nur waagerecht',
     across: 'Felder quer im Rahmen',
     down: 'Nur senkrecht',
     downCount: 'Felder senkrecht im Rahmen',

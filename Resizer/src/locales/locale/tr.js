@@ -92,6 +92,7 @@ export default {
     no: 'Hayır - sayfaya göre uzat',
     centre: 'Ortala',
     both: 'İki yönde de',
+    acrossOnly: 'Yalnızca yatay',
     across: 'Kutunun genişliğindeki kareler',
     down: 'Yalnızca dikey',
     downCount: 'Kutunun yüksekliğindeki kareler',

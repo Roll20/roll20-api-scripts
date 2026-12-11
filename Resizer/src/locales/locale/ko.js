@@ -90,6 +90,7 @@ export default {
     no: '아니요 - 페이지에 맞게 늘리기',
     centre: '가운데로',
     both: '양방향',
+    acrossOnly: '가로만',
     across: '상자의 가로 칸 수',
     down: '세로만',
     downCount: '상자의 세로 칸 수',
