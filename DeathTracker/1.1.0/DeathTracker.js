@@ -5,7 +5,7 @@
  * Name: DeathTracker
  * Script: DeathTracker.js
  * Version: 1.1.0
- * Built: 2026-12-10T22:34:46.264Z
+ * Built: 2026-12-11T00:11:57.605Z
  */
 const DeathTrackerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const DeathTrackerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'DeathTracker';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T22:34:46.264Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T00:11:57.605Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -9551,6 +9551,7 @@ const DeathTrackerMod = (() => {
    * @property {number|null} hp Hit points when last judged.
    * @property {{s: number, f: number}|null} base Sheet death-save counts when the token dropped to 0.
    * @property {{s: number, f: number}|null} saves Death saves counted since then.
+   * @property {number|null} stableFailures Failures among them when it became stable (null when it is not).
    * @property {string[]} markers Marker tags DeathTracker added (only these are ever removed).
    * @property {string|null} tint The token's own tint, kept while DeathTracker tints it.
    * @property {object|null} actions What was done when it died, so `restore` can undo it.
@@ -9593,6 +9594,7 @@ const DeathTrackerMod = (() => {
       hp: toNumber(r.hp),
       base: counts(r.base),
       saves: counts(r.saves),
+      stableFailures: r.status === STATUS.STABLE ? toNumber(r.stableFailures) : null,
       markers: Array.isArray(r.markers) ? r.markers.map(toText).filter(Boolean) : [],
       tint: typeof r.tint === 'string' ? r.tint : null,
       actions: isRecord(r.actions) ? r.actions : null,
@@ -11021,6 +11023,7 @@ const DeathTrackerMod = (() => {
    * @property {string|null} previous Status before this change.
    * @property {{s: number, f: number}|null} saves Death saves counted since the drop to 0.
    * @property {boolean} deathSaves True when PCs at 0 make death saves.
+   * @property {number|null} [stableFailures] Failures the PC already had when it became stable.
    * @property {number} bloodiedPercent Bloodied at or below this share of maximum.
    * @property {boolean} massive True when the hit that dropped the PC to 0 was massive damage.
    */
@@ -11048,8 +11051,9 @@ const DeathTrackerMod = (() => {
     if (j.previous === STATUS.DEAD || j.massive) {
       return STATUS.DEAD;
     }
+    // A PC made stable stays so while DeathTracker is not counting saves.
     if (!j.deathSaves) {
-      return STATUS.DYING;
+      return j.previous === STATUS.STABLE ? STATUS.STABLE : STATUS.DYING;
     }
     const saves = j.saves || { s: 0, f: 0 };
     if (saves.f >= DEATH_SAVES_NEEDED) {
@@ -11059,8 +11063,8 @@ const DeathTrackerMod = (() => {
       return STATUS.STABLE;
     }
     // Stabilised by hand (the stable command, a Medicine check) stays stable
-    // until the PC fails a save again.
-    if (j.previous === STATUS.STABLE && saves.f === 0) {
+    // until the PC fails a save again: failures from before do not count.
+    if (j.previous === STATUS.STABLE && saves.f <= (j.stableFailures ?? 0)) {
       return STATUS.STABLE;
     }
     return STATUS.DYING;
@@ -11340,13 +11344,16 @@ const DeathTrackerMod = (() => {
       isPc: pc,
       previous,
       saves: record.saves ? capSaves(record.saves) : null,
+      stableFailures: record.stableFailures,
       deathSaves: ctx.deathSaves,
       bloodiedPercent: settings.bloodiedPercent,
       massive,
     });
     if (force === STATUS.STABLE && pc && hp <= 0 && status !== STATUS.DEAD) {
       status = STATUS.STABLE;
+      record.stableFailures = null;
     }
+    rememberStable(record, status);
 
     showStatusOnToken(ctx, status);
     if (event && prevHp !== null && hp !== prevHp && owns('effects')) {
@@ -11360,6 +11367,20 @@ const DeathTrackerMod = (() => {
       statusChanged(ctx, status, previous, event);
     }
     return { status, previous, changed, isPc: pc, saves: record.saves };
+  }
+
+  /**
+   * Remembers how many failures a PC had when it became stable, so that only a
+   * later one makes it dying again. Clearing the sheet's boxes lowers it.
+   *
+   * @param {object} record Token record.
+   * @param {string} status New status.
+   * @returns {void}
+   */
+  function rememberStable(record, status) {
+    const failures = record.saves?.f ?? 0;
+    record.stableFailures =
+      status === STATUS.STABLE ? Math.min(record.stableFailures ?? failures, failures) : null;
   }
 
   /**
