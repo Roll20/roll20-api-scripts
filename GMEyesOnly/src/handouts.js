@@ -20,6 +20,7 @@ import {
   HANDOUT_TRAY_NAME,
 } from './constants.js';
 import { button } from './buttons.js';
+import { isRtl } from './i18n.js';
 import { escapeHtml } from './utils.js';
 
 export const STYLE = {
@@ -69,14 +70,27 @@ export function handoutButton(label, command, dark = false) {
 }
 
 /**
+ * Returns the style of a table heading, which starts at the same side as the
+ * language.
+ *
+ * @param {string} locale Locale code.
+ * @returns {string} CSS declarations.
+ */
+export function headingStyle(locale) {
+  return isRtl(locale) ? `${STYLE.th}text-align:right;` : STYLE.th;
+}
+
+/**
  * Builds a table.
  *
  * @param {string[]} headings Column headings (escaped).
  * @param {string[][]} rows Row cells (trusted HTML).
+ * @param {string} locale Locale code.
  * @returns {string} HTML.
  */
-export function table(headings, rows) {
-  const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+export function table(headings, rows, locale) {
+  const th = headingStyle(locale);
+  const head = headings.map((h) => `<th style="${th}">${escapeHtml(h)}</th>`).join('');
   const body = rows
     .map(
       (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'

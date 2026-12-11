@@ -19,6 +19,7 @@ GMEyesOnly gets the house look shared by MidNiteShadow7's Mods: an optional read
 ### Fixed
 
 - Unticking a checkbox on the Mod's page in the API Scripts screen now turns that setting off (an unticked box came through empty and was ignored).
+- Chat cards, one-line messages and errors now read from right to left in Hebrew: values sit opposite their labels, handout headings start on the right, and commands, dice and signed numbers keep their order. Other languages are unchanged.
 - `!eyesonly set language` now refuses names built into JavaScript, such as `constructor`, as it does other unknown languages.
 
 ## [1.0.0] - 2026-12-07

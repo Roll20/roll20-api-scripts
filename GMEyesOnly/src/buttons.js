@@ -217,13 +217,14 @@ export function buildButtonGrid(buttons, columns = 2, widthPx = CHAT_BODY_PX) {
  *
  * @param {Array<{label: string, labelHtml?: string, value?: string, buttons?: Array<object|null|undefined>}>} rows
  *   Rows: label text (escaped), or trusted labelHtml; trusted value HTML; buttons from button().
- * @param {{widths?: number[], valuePx?: number, lines?: number}} [layout] Button column widths in pixels,
- *   the value column's width (0 for none) and a height in lines (worked out from the labels when left out).
+ * @param {{widths?: number[], valuePx?: number, valueSide?: 'left'|'right', lines?: number}} [layout] Button column widths in pixels,
+ *   the value column's width (0 for none), the side its values sit at ('left' in a right-to-left language) and a height in lines (worked out from the labels when left out).
  * @returns {string} HTML table.
  */
 export function buildButtonRows(rows, layout = {}) {
   const widths = layout.widths || [VALUE_BUTTON_PX];
   const valuePx = layout.valuePx || 0;
+  const valueSide = layout.valueSide || 'right';
   const lines =
     layout.lines ||
     Math.max(
@@ -242,7 +243,7 @@ export function buildButtonRows(rows, layout = {}) {
     ];
     if (valuePx) {
       cells.push(
-        `<td style="width:${valuePx}px;text-align:right;white-space:nowrap;vertical-align:middle;padding-right:6px;border:none">${row.value || ''}</td>`
+        `<td style="width:${valuePx}px;text-align:${valueSide};white-space:nowrap;vertical-align:middle;padding-right:6px;border:none">${row.value || ''}</td>`
       );
     }
     widths.forEach((w, i) => {

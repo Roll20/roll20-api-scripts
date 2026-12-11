@@ -5,7 +5,7 @@
  * Name: GMEyesOnly
  * Script: GMEyesOnly.js
  * Version: 1.1.0
- * Built: 2026-12-09T18:28:25.339Z
+ * Built: 2026-12-11T01:02:44.580Z
  */
 const GMEyesOnlyMod = (() => {
   'use strict';
@@ -593,13 +593,14 @@ const GMEyesOnlyMod = (() => {
    *
    * @param {Array<{label: string, labelHtml?: string, value?: string, buttons?: Array<object|null|undefined>}>} rows
    *   Rows: label text (escaped), or trusted labelHtml; trusted value HTML; buttons from button().
-   * @param {{widths?: number[], valuePx?: number, lines?: number}} [layout] Button column widths in pixels,
-   *   the value column's width (0 for none) and a height in lines (worked out from the labels when left out).
+   * @param {{widths?: number[], valuePx?: number, valueSide?: 'left'|'right', lines?: number}} [layout] Button column widths in pixels,
+   *   the value column's width (0 for none), the side its values sit at ('left' in a right-to-left language) and a height in lines (worked out from the labels when left out).
    * @returns {string} HTML table.
    */
   function buildButtonRows(rows, layout = {}) {
     const widths = layout.widths || [VALUE_BUTTON_PX];
     const valuePx = layout.valuePx || 0;
+    const valueSide = layout.valueSide || 'right';
     const lines =
       layout.lines ||
       Math.max(
@@ -618,7 +619,7 @@ const GMEyesOnlyMod = (() => {
       ];
       if (valuePx) {
         cells.push(
-          `<td style="width:${valuePx}px;text-align:right;white-space:nowrap;vertical-align:middle;padding-right:6px;border:none">${row.value || ''}</td>`
+          `<td style="width:${valuePx}px;text-align:${valueSide};white-space:nowrap;vertical-align:middle;padding-right:6px;border:none">${row.value || ''}</td>`
         );
       }
       widths.forEach((w, i) => {
@@ -632,669 +633,6 @@ const GMEyesOnlyMod = (() => {
       return `<tr>${cells.join('')}</tr>`;
     });
     return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
-  }
-
-  const CHAT_CARD_STYLE = [
-    'width:100%',
-    'border-radius:4px',
-    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
-    'text-align:left',
-    'margin:2px auto',
-    `border:1px solid ${COLOR_BORDER}`,
-    `color:${COLOR_TEXT}`,
-    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
-    `background-color:${COLOR_CARD_BG_BOTTOM}`,
-    'overflow:hidden',
-  ].join(';');
-
-  const CHAT_HEADER_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_HEADER_TEXT}`,
-    'padding:4px 8px',
-    `border-bottom:2px solid ${COLOR_ACCENT}`,
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'font-size:1.05em',
-    'text-align:center',
-    'letter-spacing:0.05em',
-  ].join(';');
-
-  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
-
-  // The Mod's icon at the left of every card header (house style).
-  const CHAT_ICON_STYLE =
-    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
-
-  // A one-line message (a GM extras line, a player's confirmation, the ready
-  // line): a small card with its own background and text colour, so it reads
-  // the same in Roll20's light and dark themes.
-  const LINE_STYLE = [
-    `border:1px solid ${COLOR_BORDER}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'border-radius:3px',
-    'padding:3px 6px',
-    'margin:2px 0',
-    `background:${COLOR_CARD_BG_BOTTOM}`,
-    `color:${COLOR_TEXT}`,
-    'font-size:0.92em',
-  ].join(';');
-
-  // Matches the section headings of the Help and Command Deck handouts.
-  const SECTION_LABEL_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_ACCENT}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'padding:2px 8px',
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'letter-spacing:0.05em',
-    'margin:8px 0 3px 0',
-  ].join(';');
-
-  // Small print under an item or at the foot of a card.
-  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
-
-  /**
-   * Returns the whisper target for a player, falling back to all GMs.
-   *
-   * Double quotes are stripped so the name is safe inside /w "name".
-   *
-   * @param {string} [playerId] Roll20 player ID.
-   * @returns {string} Whisper target text.
-   */
-  function whisperTarget(playerId) {
-    const player = playerId ? getObj('player', playerId) : null;
-    if (!player) {
-      return 'gm';
-    }
-    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
-  }
-
-  /**
-   * Sends a styled card whispered to a player, or to every GM when no player is given.
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} title Card header text.
-   * @param {string|string[]} content HTML body content.
-   * @returns {void}
-   */
-  function whisper(playerId, title, content) {
-    const body = Array.isArray(content) ? content.join('') : content;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Sends an error whispered to a player (or every GM).
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message What went wrong.
-   * @param {string} [hint] How to fix it.
-   * @returns {void}
-   */
-  function whisperError(playerId, message, hint) {
-    const style = [
-      `background:${COLOR_ERROR_BG}`,
-      `color:${COLOR_ERROR_TEXT}`,
-      `border:1px solid ${COLOR_ERROR_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const hintHtml = hint
-      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
-      : '';
-    const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
-  }
-
-  /**
-   * Builds a styled chat card.
-   *
-   * @param {string} title Header text (escaped).
-   * @param {string} body Body HTML (trusted).
-   * @returns {string} HTML string.
-   */
-  function buildCard(title, body) {
-    const icon = HANDOUT_ICON
-      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
-      : '';
-    return [
-      `<div style="${CHAT_CARD_STYLE}">`,
-      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
-      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-      '</div>',
-    ].join('');
-  }
-
-  /**
-   * Builds a one-line message: a small box with its own colours, for a line
-   * that does not need a whole card.
-   *
-   * @param {string} html Trusted HTML.
-   * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
-   * @returns {string} HTML string.
-   */
-  function buildLine(html, extraStyle = '') {
-    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-    return `<div style="${style}">${html}</div>`;
-  }
-
-  /**
-   * Describes a primary action button, for buildButtonGrid or buildButtonRows.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {object} Button from button().
-   */
-  function buildButton(label, command) {
-    return button(label, command, { primary: true });
-  }
-
-  /**
-   * Describes a secondary action button, for buildButtonGrid or buildButtonRows.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {object} Button from button().
-   */
-  function buildSecondaryButton(label, command) {
-    return button(label, command);
-  }
-
-  /**
-   * Builds a line of small print.
-   *
-   * @param {string} text Text (escaped).
-   * @returns {string} HTML string.
-   */
-  function buildNote(text) {
-    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds one entry of a command list: the command in the accent colour, with
-   * what it does underneath.
-   *
-   * @param {string} command Command text (escaped).
-   * @param {string} description What it does (escaped).
-   * @returns {string} HTML string.
-   */
-  function buildCommandHelp(command, description) {
-    return [
-      `<div style="margin:7px 0 1px 0;font-family:monospace;font-size:0.85em;color:${COLOR_ACCENT};word-break:break-word">${escapeHtml(command)}</div>`,
-      `<div style="font-size:0.9em;line-height:1.35">${escapeHtml(description)}</div>`,
-    ].join('');
-  }
-
-  /**
-   * Builds a section label.
-   *
-   * @param {string} text Label text.
-   * @returns {string} HTML string.
-   */
-  function buildSectionLabel(text) {
-    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds a label/value row. The value may be trusted HTML. For rows whose
-   * value is a button use buildButtonRows, which lines the buttons up.
-   *
-   * @param {string} label Label text (escaped).
-   * @param {string} valueHtml Value HTML.
-   * @returns {string} HTML string.
-   */
-  function buildRow(label, valueHtml) {
-    return [
-      '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
-      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
-      `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
-      '</tr></table>',
-    ].join('');
-  }
-
-  // Reading sheets: modifiers by name on any sheet, the D&D 2024 sheet's
-  // "store" attribute, and D&D 5e death saves.
-  //
-  // Mods cannot use @{...} inside /sr (Roll20 drops the roll silently), so every
-  // modifier is read here and sent as a plain number.
-
-  /**
-   * Finds a character's attribute by name, whatever its case.
-   *
-   * @param {string} charId Character ID.
-   * @param {string} name Attribute name.
-   * @returns {object|null} Roll20 attribute.
-   */
-  function findAttribute(charId, name) {
-    const exact = findObjs({ _type: 'attribute', _characterid: charId, name });
-    if (exact.length) {
-      return exact[0];
-    }
-    const wanted = name.toLowerCase();
-    return (
-      findObjs({ _type: 'attribute', _characterid: charId }).find(
-        (a) => toText(a.get('name')).toLowerCase() === wanted
-      ) || null
-    );
-  }
-
-  /**
-   * Returns the D&D 2024 sheet's store, or null for other sheets.
-   *
-   * @param {string} charId Character ID.
-   * @returns {object|null} Store contents.
-   */
-  function readStore(charId) {
-    const attr = findObjs({ _type: 'attribute', _characterid: charId, name: BEACON_STORE_ATTR })[0];
-    if (!attr) {
-      return null;
-    }
-    let value = attr.get('current');
-    if (typeof value === 'string') {
-      try {
-        value = JSON.parse(value);
-      } catch {
-        return null;
-      }
-    }
-    return isRecord(value) ? value : null;
-  }
-
-  /**
-   * Reads one value from a sheet: getSheetItem (D&D 2024 and other Beacon
-   * sheets, sandbox v1.5), then getAttrByName, then the attribute itself.
-   *
-   * @param {string} charId Character ID.
-   * @param {string} name Sheet name.
-   * @returns {Promise<*>} Value, or undefined.
-   */
-  async function readValue(charId, name) {
-    if (typeof getSheetItem === 'function') {
-      try {
-        const v = await getSheetItem(charId, name);
-        if (v !== undefined && v !== null && v !== '') {
-          return v;
-        }
-      } catch (err) {
-        log(`${SCRIPT_NAME}: getSheetItem(${name}) failed: ${err?.message || err}`);
-      }
-    }
-    if (typeof getAttrByName === 'function') {
-      try {
-        const v = getAttrByName(charId, name);
-        if (v !== undefined && v !== null && v !== '') {
-          return v;
-        }
-      } catch {
-        // A sheet without this name.
-      }
-    }
-    const attr = findAttribute(charId, name);
-    const v = attr ? attr.get('current') : undefined;
-    return v === '' ? undefined : v;
-  }
-
-  /**
-   * Reads the first of several names that holds a number.
-   *
-   * @param {string} charId Character ID.
-   * @param {string[]} names Sheet names in order.
-   * @returns {Promise<{value: number, name: string}|null>} Number and where it came from.
-   */
-  async function readFirstNumber(charId, names = []) {
-    for (const name of names) {
-      const n = toNumber(await readValue(charId, name));
-      if (n !== null) {
-        return { value: Math.trunc(n), name };
-      }
-    }
-    return null;
-  }
-
-  /**
-   * Says whether a character is an NPC on a D&D sheet.
-   *
-   * @param {string} charId Character ID.
-   * @returns {Promise<boolean>} True for NPCs.
-   */
-  async function isNpc(charId) {
-    const n = toNumber(await readValue(charId, 'npc'));
-    if (n !== null) {
-      return n > 0;
-    }
-    const store = readStore(charId);
-    return store?.settings?.layoutState === 'Stat Block';
-  }
-
-  /**
-   * Works out a roll's modifier for a character.
-   *
-   * @param {object} roll Pack roll.
-   * @param {string} [charId] Character ID.
-   * @returns {Promise<{mod: number, base: number, found: boolean, name: string}>} Modifier, the base added for passive values, whether the sheet had it, and its sheet name.
-   */
-  async function rollModifier(roll, charId) {
-    const base = roll.base ?? 0;
-    if (!charId || (!roll.mod && !roll.npc && !roll.fallback)) {
-      return { mod: 0, base, found: false, name: '' };
-    }
-    const npc = roll.npc ? await isNpc(charId) : false;
-    if (npc) {
-      const hit = await readFirstNumber(charId, roll.npc);
-      if (hit) {
-        return { mod: hit.value, base, found: true, name: hit.name };
-      }
-    }
-    const hit = await readFirstNumber(charId, roll.mod || []);
-    if (hit) {
-      return { mod: hit.value, base, found: true, name: hit.name };
-    }
-    const fb = await readFirstNumber(charId, roll.fallback || []);
-    if (fb) {
-      return { mod: fb.value, base: roll.fallbackBase ?? base, found: true, name: fb.name };
-    }
-    return { mod: 0, base, found: false, name: '' };
-  }
-
-  /**
-   * Returns true when a checkbox-style value is ticked.
-   *
-   * @param {*} raw Attribute value.
-   * @returns {boolean} True when ticked.
-   */
-  function isTicked$1(raw) {
-    if (raw === true) {
-      return true;
-    }
-    const text = toText(raw).toLowerCase();
-    if (['on', 'true', 'yes', 'checked'].includes(text)) {
-      return true;
-    }
-    const n = toNumber(text);
-    return n !== null && n > 0;
-  }
-
-  /**
-   * Reads a character's D&D 5e death saves from the sheet.
-   *
-   * @param {string} charId Character ID.
-   * @returns {{s: number, f: number, source: string}|null} Counts, or null when the sheet has none.
-   */
-  function readDeathSaves(charId) {
-    const store = readStore(charId);
-    if (store) {
-      const saves = isRecord(store.hitpoints?.deathSaves) ? store.hitpoints.deathSaves : {};
-      return {
-        s: Math.max(0, Math.round(toNumber(saves.successes) ?? 0)),
-        f: Math.max(0, Math.round(toNumber(saves.failures) ?? 0)),
-        source: 'store',
-      };
-    }
-    const count = (fields) => {
-      let found = false;
-      let n = 0;
-      for (const name of fields) {
-        const attr = findAttribute(charId, name);
-        if (attr) {
-          found = true;
-          n += isTicked$1(attr.get('current')) ? 1 : 0;
-        }
-      }
-      return found ? n : null;
-    };
-    const s = count(DND_SUCCESS_FIELDS);
-    const f = count(DND_FAILURE_FIELDS);
-    if (s === null && f === null && !findAttribute(charId, 'hit_dice')) {
-      return null;
-    }
-    return { s: s ?? 0, f: f ?? 0, source: 'attributes' };
-  }
-
-  /**
-   * Writes D&D 5e death saves to the sheet: the 2024 sheet's store (a changed
-   * copy, as the sheet itself does), or the 2014 sheet's six checkboxes
-   * (created when the sheet has not made them yet).
-   *
-   * @param {string} charId Character ID.
-   * @param {{s: number, f: number}} counts New counts.
-   * @returns {boolean} True when the sheet was written.
-   */
-  function writeDeathSaves(charId, counts) {
-    const s = Math.min(DEATH_SAVES_NEEDED, Math.max(0, counts.s));
-    const f = Math.min(DEATH_SAVES_NEEDED, Math.max(0, counts.f));
-    const attr = findObjs({ _type: 'attribute', _characterid: charId, name: BEACON_STORE_ATTR })[0];
-    const store = readStore(charId);
-    if (attr && store) {
-      // A new object along the changed path only; the rest is not changed.
-      const hitpoints = isRecord(store.hitpoints) ? store.hitpoints : {};
-      const old = isRecord(hitpoints.deathSaves) ? hitpoints.deathSaves : {};
-      const copy = {
-        ...store,
-        hitpoints: { ...hitpoints, deathSaves: { ...old, successes: s, failures: f, open: true } },
-      };
-      attr.set('current', copy);
-      return true;
-    }
-    const tick = (fields, n) => {
-      fields.forEach((name, i) => {
-        const value = i < n ? 'on' : '0';
-        const a = findAttribute(charId, name);
-        if (a) {
-          a.set('current', value);
-        } else if (i < n) {
-          createObj('attribute', { characterid: charId, name, current: value });
-        }
-      });
-    };
-    tick(DND_SUCCESS_FIELDS, s);
-    tick(DND_FAILURE_FIELDS, f);
-    return true;
-  }
-
-  /**
-   * Reads the PF2 sheet's Dying value.
-   *
-   * @param {string} charId Character ID.
-   * @returns {Promise<number|null>} Dying value, or null when the sheet has none.
-   */
-  async function readDying(charId) {
-    const hit = await readFirstNumber(charId, ['dying', 'condition_dying', 'dying_value']);
-    return hit ? hit.value : null;
-  }
-
-  // Characters and tokens: who controls them, who counts as a player
-  // character, and turning selected tokens or IDs into roll targets.
-
-  /**
-   * Returns the player IDs in a controlledby list ("all" stays as "all").
-   *
-   * @param {*} raw controlledby value.
-   * @returns {string[]} Player IDs.
-   */
-  function controllerList(raw) {
-    return splitList(raw);
-  }
-
-  /**
-   * Returns the players (not GMs) who control a character.
-   *
-   * @param {object} character Roll20 character.
-   * @returns {string[]} Player IDs; "all" when everyone does.
-   */
-  function characterPlayers(character) {
-    return controllerList(character?.get('controlledby')).filter(
-      (id) => id === 'all' || !playerIsGM(id)
-    );
-  }
-
-  /**
-   * Says whether a character's D&D sheet calls it a player character: the 2024
-   * sheet's layout is not a stat block, or the 2014 sheet's npc box is not
-   * ticked. Sheets that say nothing either way give false.
-   *
-   * @param {object} character Roll20 character.
-   * @returns {boolean} True when the sheet says PC.
-   */
-  function sheetSaysPc(character) {
-    if (!character) {
-      return false;
-    }
-    const store = readStore(character.id);
-    if (store) {
-      return store.settings?.layoutState !== 'Stat Block';
-    }
-    const npc = findAttribute(character.id, 'npc');
-    return Boolean(npc) && toText(npc.get('current')) !== '1';
-  }
-
-  /**
-   * Says whether a character is a player character: a player who is not a GM
-   * controls it, or its sheet says so (as DeathTracker's "players or sheet").
-   *
-   * @param {object} character Roll20 character.
-   * @returns {boolean} True for PCs.
-   */
-  function isPlayerCharacter(character) {
-    return characterPlayers(character).length > 0 || sheetSaysPc(character);
-  }
-
-  /**
-   * Says whether a player may roll for a character.
-   *
-   * @param {object} character Roll20 character.
-   * @param {string} playerId Player ID.
-   * @returns {boolean} True for the GM, Mods, and the character's players.
-   */
-  function canRollFor(character, playerId) {
-    if (playerId === API_PLAYER_ID || playerIsGM(playerId)) {
-      return true;
-    }
-    const list = controllerList(character?.get('controlledby'));
-    return list.includes('all') || list.includes(playerId);
-  }
-
-  /**
-   * Returns the characters a player controls, by name.
-   *
-   * @param {string} playerId Player ID.
-   * @returns {object[]} Roll20 characters.
-   */
-  function controlledCharacters(playerId) {
-    return findObjs({ _type: 'character' })
-      .filter((c) => !c.get('archived') && canRollFor(c, playerId) && !playerIsGM(playerId))
-      .sort((a, b) => toText(a.get('name')).localeCompare(toText(b.get('name'))));
-  }
-
-  /**
-   * Returns every player character, by name.
-   *
-   * @returns {object[]} Roll20 characters.
-   */
-  function playerCharacters() {
-    return findObjs({ _type: 'character' })
-      .filter((c) => !c.get('archived') && isPlayerCharacter(c))
-      .sort((a, b) => toText(a.get('name')).localeCompare(toText(b.get('name'))));
-  }
-
-  /**
-   * Returns the player ribbon's page ID.
-   *
-   * @returns {string} Page ID.
-   */
-  function playerPageId() {
-    return toText(Campaign().get('playerpageid'));
-  }
-
-  /**
-   * Finds a character's token on a page (or any page).
-   *
-   * @param {string} charId Character ID.
-   * @param {string} [pageId] Page to prefer.
-   * @returns {object|null} Roll20 graphic.
-   */
-  function tokenFor(charId, pageId) {
-    const tokens = findObjs({ _type: 'graphic', _subtype: 'token', represents: charId });
-    return tokens.find((t) => t.get('_pageid') === pageId) || tokens[0] || null;
-  }
-
-  /**
-   * A roll target: a token and its character, or a character alone.
-   *
-   * @typedef {{charId: string, tokenId: string, name: string, character: object|null, token: object|null}} Target
-   */
-
-  /**
-   * Makes a target from a token.
-   *
-   * @param {object} token Roll20 graphic.
-   * @returns {Target} Target.
-   */
-  function targetFromToken(token) {
-    const character = getObj('character', toText(token.get('represents')));
-    return {
-      charId: character ? character.id : '',
-      tokenId: token.id,
-      name: tokenName(token) || toText(character?.get('name')),
-      character: character || null,
-      token,
-    };
-  }
-
-  /**
-   * Makes a target from a character, with its token on the players' page.
-   *
-   * @param {object} character Roll20 character.
-   * @returns {Target} Target.
-   */
-  function targetFromCharacter(character) {
-    const token = tokenFor(character.id, playerPageId());
-    return {
-      charId: character.id,
-      tokenId: token ? token.id : '',
-      name: toText(character.get('name')),
-      character,
-      token,
-    };
-  }
-
-  /**
-   * Turns IDs (tokens or characters) into targets.
-   *
-   * @param {string[]} ids Token or character IDs.
-   * @returns {Target[]} Targets, in order, without repeats.
-   */
-  function targetsFromIds(ids) {
-    const out = [];
-    const seen = new Set();
-    for (const id of ids) {
-      const token = getObj('graphic', id);
-      let target = null;
-      if (isToken(token)) {
-        target = targetFromToken(token);
-      } else {
-        const character = getObj('character', id);
-        target = character ? targetFromCharacter(character) : null;
-      }
-      const key = target ? target.tokenId || target.charId : '';
-      if (target && !seen.has(key)) {
-        seen.add(key);
-        out.push(target);
-      }
-    }
-    return out;
-  }
-
-  /**
-   * Returns the targets of a chat message's selected tokens.
-   *
-   * @param {object} msg Roll20 chat message.
-   * @returns {Target[]} Targets.
-   */
-  function selectedTargets(msg) {
-    return targetsFromIds((msg.selected || []).map((s) => s._id));
   }
 
   const TRANSLATION$n = {
@@ -7778,8 +7116,8 @@ const GMEyesOnlyMod = (() => {
       written: 'נרשם בגיליון.',
       notWritten: 'לא נרשם בגיליון (ההגדרה "רישום הצלות ממוות").',
       nobody: 'אף אחד לא גוסס. בחרו אסימונים כדי להטיל עבורם הצלות ממוות.',
-      recovered: '**{name}** כבר לא גוסס (גוסס {from} → 0).',
-      dyingNow: '**{name}**: גוסס {from} → {to}.',
+      recovered: '**{name}** כבר לא גוסס (גוסס {from} ← 0).',
+      dyingNow: '**{name}**: גוסס {from} ← {to}.',
       recoveryManual: 'שנו את ערך הגסיסה בגיליון.',
     },
     check: {
@@ -15449,15 +14787,90 @@ const GMEyesOnlyMod = (() => {
   }
 
   /**
+   * Says whether a locale is written from right to left.
+   *
+   * @param {string} locale Locale code.
+   * @returns {boolean} True for a right-to-left locale.
+   */
+  function isRtl(locale) {
+    const lang = getLocale(locale);
+    return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+  }
+
+  /**
    * Returns the text direction CSS for a locale.
    *
    * @param {string} locale Locale code.
    * @returns {string} CSS declarations, empty for left-to-right locales.
    */
   function getDirectionStyle(locale) {
-    const lang = getLocale(locale);
-    const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-    return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+    return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+  }
+
+  // Keeps code left to right inside right-to-left text.
+  const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+  // Words of code or plain Latin text with single spaces between them, with any
+  // <placeholders> (escaped): the whole of "!eyesonly trigger set save dex --dc 13".
+  const LATIN_WORDS =
+    /(?:[!/\w+-][\w+,-]*|&lt;[\w,;]+&gt;)(?: (?:[!/\w+-][\w+,-]*|&lt;[\w,;]+&gt;))*/g;
+
+  // What makes such words code: a !command, a --option or a /sr.
+  const CODE_MARK = /(?:^| )(?:[!/]|--)[a-z]/;
+
+  // An API call such as GMEyesOnly.roll(), or dice such as "2d20 (4, ~17~)".
+  const CALL_OR_DICE = /\w+\.\w+\(\)|\d+d\w+ \([^)]*\)/g;
+
+  // A number with a sign, but not the hyphen that joins a word to a number.
+  const SIGNED_NUMBER = /(?<![\p{L}\p{N}])[+-]\d/gu;
+
+  const LTR_MARK = String.fromCodePoint(0x200e);
+
+  /**
+   * Returns the CSS that keeps code left to right in a right-to-left locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getCodeDirectionStyle(locale) {
+    return isRtl(locale) ? LTR_CODE_STYLE : '';
+  }
+
+  /**
+   * Marks the code and the signed numbers in a piece of text as left to right.
+   *
+   * @param {string} text Escaped text, no tags.
+   * @returns {string} HTML.
+   */
+  function markCode(text) {
+    const ltr = (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`;
+    return text
+      .replaceAll(LATIN_WORDS, (words) => (CODE_MARK.test(words) ? ltr(words) : words))
+      .replaceAll(CALL_OR_DICE, ltr)
+      .replaceAll(SIGNED_NUMBER, (number) => LTR_MARK + number);
+  }
+
+  /**
+   * Keeps the commands, dice and signed numbers shown in a message or handout
+   * left to right, so a right-to-left language does not move a command's "!"
+   * or a number's "+" to its far end. Other languages get the HTML back
+   * unchanged.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML.
+   */
+  function keepCodeLtr(html, locale) {
+    if (!isRtl(locale)) {
+      return html;
+    }
+    // Only text is searched: a tag holds the commands of links
+    const [start, ...rest] = html.split('<');
+    const parts = rest.map((part) => {
+      const end = part.indexOf('>') + 1;
+      return `<${part.slice(0, end)}${markCode(part.slice(end))}`;
+    });
+    return markCode(start) + parts.join('');
   }
 
   /**
@@ -15705,7 +15118,7 @@ const GMEyesOnlyMod = (() => {
    * @param {string} charId Character ID.
    * @returns {boolean} True when ticked.
    */
-  function isTicked(charId) {
+  function isTicked$1(charId) {
     return getState().party.ticked[charId] !== false;
   }
 
@@ -15810,6 +15223,705 @@ const GMEyesOnlyMod = (() => {
    */
   function getTriggers() {
     return getState().triggers;
+  }
+
+  const CHAT_CARD_STYLE = [
+    'width:100%',
+    'border-radius:4px',
+    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
+    'text-align:left',
+    'margin:2px auto',
+    `border:1px solid ${COLOR_BORDER}`,
+    `color:${COLOR_TEXT}`,
+    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
+    `background-color:${COLOR_CARD_BG_BOTTOM}`,
+    'overflow:hidden',
+  ].join(';');
+
+  const CHAT_HEADER_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_HEADER_TEXT}`,
+    'padding:4px 8px',
+    `border-bottom:2px solid ${COLOR_ACCENT}`,
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'font-size:1.05em',
+    'text-align:center',
+    'letter-spacing:0.05em',
+  ].join(';');
+
+  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
+
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message (a GM extras line, a player's confirmation, the ready
+  // line): a small card with its own background and text colour, so it reads
+  // the same in Roll20's light and dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
+  // Matches the section headings of the Help and Command Deck handouts.
+  const SECTION_LABEL_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_ACCENT}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'padding:2px 8px',
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'letter-spacing:0.05em',
+    'margin:8px 0 3px 0',
+  ].join(';');
+
+  // Small print under an item or at the foot of a card.
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  /**
+   * Adds the text direction of the language in use to a box's style. It goes
+   * last, because it has to win over a card's own text-align.
+   *
+   * @param {string} style CSS declarations.
+   * @returns {string} The same CSS, with the direction for a right-to-left language.
+   */
+  function directed(style) {
+    const direction = getDirectionStyle(getConfig().language);
+    return direction ? `${style};${direction}` : style;
+  }
+
+  /**
+   * Builds a box in the direction of the language in use, with the code inside
+   * it kept left to right.
+   *
+   * @param {string} style CSS declarations.
+   * @param {string} html Trusted HTML.
+   * @returns {string} HTML string.
+   */
+  function directedBox(style, html) {
+    return keepCodeLtr(`<div style="${directed(style)}">${html}</div>`, getConfig().language);
+  }
+
+  /**
+   * Returns the side a row's value sits at: the far edge from its label.
+   *
+   * @returns {'left'|'right'} Side.
+   */
+  function farSide() {
+    return isRtl(getConfig().language) ? 'left' : 'right';
+  }
+
+  /**
+   * Returns the whisper target for a player, falling back to all GMs.
+   *
+   * Double quotes are stripped so the name is safe inside /w "name".
+   *
+   * @param {string} [playerId] Roll20 player ID.
+   * @returns {string} Whisper target text.
+   */
+  function whisperTarget(playerId) {
+    const player = playerId ? getObj('player', playerId) : null;
+    if (!player) {
+      return 'gm';
+    }
+    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
+  }
+
+  /**
+   * Sends a styled card whispered to a player, or to every GM when no player is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} title Card header text.
+   * @param {string|string[]} content HTML body content.
+   * @returns {void}
+   */
+  function whisper(playerId, title, content) {
+    const body = Array.isArray(content) ? content.join('') : content;
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends an error whispered to a player (or every GM).
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message What went wrong.
+   * @param {string} [hint] How to fix it.
+   * @returns {void}
+   */
+  function whisperError(playerId, message, hint) {
+    const style = [
+      `background:${COLOR_ERROR_BG}`,
+      `color:${COLOR_ERROR_TEXT}`,
+      `border:1px solid ${COLOR_ERROR_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const hintHtml = hint
+      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
+      : '';
+    const html = directedBox(style, `<strong>${escapeHtml(message)}</strong>${hintHtml}`);
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  }
+
+  /**
+   * Builds a styled chat card.
+   *
+   * @param {string} title Header text (escaped).
+   * @param {string} body Body HTML (trusted).
+   * @returns {string} HTML string.
+   */
+  function buildCard(title, body) {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
+    return directedBox(
+      CHAT_CARD_STYLE,
+      [
+        `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
+        `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
+      ].join('')
+    );
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours, for a line
+   * that does not need a whole card.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} [extraStyle=''] More CSS, such as 'font-style:italic'.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html, extraStyle = '') {
+    const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
+    return directedBox(style, html);
+  }
+
+  /**
+   * Describes a primary action button, for buildButtonGrid or buildButtonRows.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @returns {object} Button from button().
+   */
+  function buildButton(label, command) {
+    return button(label, command, { primary: true });
+  }
+
+  /**
+   * Describes a secondary action button, for buildButtonGrid or buildButtonRows.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @returns {object} Button from button().
+   */
+  function buildSecondaryButton(label, command) {
+    return button(label, command);
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds one entry of a command list: the command in the accent colour, with
+   * what it does underneath.
+   *
+   * @param {string} command Command text (escaped).
+   * @param {string} description What it does (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildCommandHelp(command, description) {
+    // The whole command reads left to right, with its [options] and <values>
+    const direction = isRtl(getConfig().language) ? ';direction:ltr;text-align:right' : '';
+    return [
+      `<div style="margin:7px 0 1px 0;font-family:monospace;font-size:0.85em;color:${COLOR_ACCENT};word-break:break-word${direction}">${escapeHtml(command)}</div>`,
+      `<div style="font-size:0.9em;line-height:1.35">${escapeHtml(description)}</div>`,
+    ].join('');
+  }
+
+  /**
+   * Builds a section label.
+   *
+   * @param {string} text Label text.
+   * @returns {string} HTML string.
+   */
+  function buildSectionLabel(text) {
+    return `<div style="${SECTION_LABEL_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds a label/value row. The value may be trusted HTML. For rows whose
+   * value is a button use buildButtonRows, which lines the buttons up.
+   *
+   * @param {string} label Label text (escaped).
+   * @param {string} valueHtml Value HTML.
+   * @returns {string} HTML string.
+   */
+  function buildRow(label, valueHtml) {
+    return [
+      '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
+      `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeHtml(label)}</td>`,
+      `<td style="text-align:${farSide()};width:50%;vertical-align:middle">${valueHtml}</td>`,
+      '</tr></table>',
+    ].join('');
+  }
+
+  // Reading sheets: modifiers by name on any sheet, the D&D 2024 sheet's
+  // "store" attribute, and D&D 5e death saves.
+  //
+  // Mods cannot use @{...} inside /sr (Roll20 drops the roll silently), so every
+  // modifier is read here and sent as a plain number.
+
+  /**
+   * Finds a character's attribute by name, whatever its case.
+   *
+   * @param {string} charId Character ID.
+   * @param {string} name Attribute name.
+   * @returns {object|null} Roll20 attribute.
+   */
+  function findAttribute(charId, name) {
+    const exact = findObjs({ _type: 'attribute', _characterid: charId, name });
+    if (exact.length) {
+      return exact[0];
+    }
+    const wanted = name.toLowerCase();
+    return (
+      findObjs({ _type: 'attribute', _characterid: charId }).find(
+        (a) => toText(a.get('name')).toLowerCase() === wanted
+      ) || null
+    );
+  }
+
+  /**
+   * Returns the D&D 2024 sheet's store, or null for other sheets.
+   *
+   * @param {string} charId Character ID.
+   * @returns {object|null} Store contents.
+   */
+  function readStore(charId) {
+    const attr = findObjs({ _type: 'attribute', _characterid: charId, name: BEACON_STORE_ATTR })[0];
+    if (!attr) {
+      return null;
+    }
+    let value = attr.get('current');
+    if (typeof value === 'string') {
+      try {
+        value = JSON.parse(value);
+      } catch {
+        return null;
+      }
+    }
+    return isRecord(value) ? value : null;
+  }
+
+  /**
+   * Reads one value from a sheet: getSheetItem (D&D 2024 and other Beacon
+   * sheets, sandbox v1.5), then getAttrByName, then the attribute itself.
+   *
+   * @param {string} charId Character ID.
+   * @param {string} name Sheet name.
+   * @returns {Promise<*>} Value, or undefined.
+   */
+  async function readValue(charId, name) {
+    if (typeof getSheetItem === 'function') {
+      try {
+        const v = await getSheetItem(charId, name);
+        if (v !== undefined && v !== null && v !== '') {
+          return v;
+        }
+      } catch (err) {
+        log(`${SCRIPT_NAME}: getSheetItem(${name}) failed: ${err?.message || err}`);
+      }
+    }
+    if (typeof getAttrByName === 'function') {
+      try {
+        const v = getAttrByName(charId, name);
+        if (v !== undefined && v !== null && v !== '') {
+          return v;
+        }
+      } catch {
+        // A sheet without this name.
+      }
+    }
+    const attr = findAttribute(charId, name);
+    const v = attr ? attr.get('current') : undefined;
+    return v === '' ? undefined : v;
+  }
+
+  /**
+   * Reads the first of several names that holds a number.
+   *
+   * @param {string} charId Character ID.
+   * @param {string[]} names Sheet names in order.
+   * @returns {Promise<{value: number, name: string}|null>} Number and where it came from.
+   */
+  async function readFirstNumber(charId, names = []) {
+    for (const name of names) {
+      const n = toNumber(await readValue(charId, name));
+      if (n !== null) {
+        return { value: Math.trunc(n), name };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Says whether a character is an NPC on a D&D sheet.
+   *
+   * @param {string} charId Character ID.
+   * @returns {Promise<boolean>} True for NPCs.
+   */
+  async function isNpc(charId) {
+    const n = toNumber(await readValue(charId, 'npc'));
+    if (n !== null) {
+      return n > 0;
+    }
+    const store = readStore(charId);
+    return store?.settings?.layoutState === 'Stat Block';
+  }
+
+  /**
+   * Works out a roll's modifier for a character.
+   *
+   * @param {object} roll Pack roll.
+   * @param {string} [charId] Character ID.
+   * @returns {Promise<{mod: number, base: number, found: boolean, name: string}>} Modifier, the base added for passive values, whether the sheet had it, and its sheet name.
+   */
+  async function rollModifier(roll, charId) {
+    const base = roll.base ?? 0;
+    if (!charId || (!roll.mod && !roll.npc && !roll.fallback)) {
+      return { mod: 0, base, found: false, name: '' };
+    }
+    const npc = roll.npc ? await isNpc(charId) : false;
+    if (npc) {
+      const hit = await readFirstNumber(charId, roll.npc);
+      if (hit) {
+        return { mod: hit.value, base, found: true, name: hit.name };
+      }
+    }
+    const hit = await readFirstNumber(charId, roll.mod || []);
+    if (hit) {
+      return { mod: hit.value, base, found: true, name: hit.name };
+    }
+    const fb = await readFirstNumber(charId, roll.fallback || []);
+    if (fb) {
+      return { mod: fb.value, base: roll.fallbackBase ?? base, found: true, name: fb.name };
+    }
+    return { mod: 0, base, found: false, name: '' };
+  }
+
+  /**
+   * Returns true when a checkbox-style value is ticked.
+   *
+   * @param {*} raw Attribute value.
+   * @returns {boolean} True when ticked.
+   */
+  function isTicked(raw) {
+    if (raw === true) {
+      return true;
+    }
+    const text = toText(raw).toLowerCase();
+    if (['on', 'true', 'yes', 'checked'].includes(text)) {
+      return true;
+    }
+    const n = toNumber(text);
+    return n !== null && n > 0;
+  }
+
+  /**
+   * Reads a character's D&D 5e death saves from the sheet.
+   *
+   * @param {string} charId Character ID.
+   * @returns {{s: number, f: number, source: string}|null} Counts, or null when the sheet has none.
+   */
+  function readDeathSaves(charId) {
+    const store = readStore(charId);
+    if (store) {
+      const saves = isRecord(store.hitpoints?.deathSaves) ? store.hitpoints.deathSaves : {};
+      return {
+        s: Math.max(0, Math.round(toNumber(saves.successes) ?? 0)),
+        f: Math.max(0, Math.round(toNumber(saves.failures) ?? 0)),
+        source: 'store',
+      };
+    }
+    const count = (fields) => {
+      let found = false;
+      let n = 0;
+      for (const name of fields) {
+        const attr = findAttribute(charId, name);
+        if (attr) {
+          found = true;
+          n += isTicked(attr.get('current')) ? 1 : 0;
+        }
+      }
+      return found ? n : null;
+    };
+    const s = count(DND_SUCCESS_FIELDS);
+    const f = count(DND_FAILURE_FIELDS);
+    if (s === null && f === null && !findAttribute(charId, 'hit_dice')) {
+      return null;
+    }
+    return { s: s ?? 0, f: f ?? 0, source: 'attributes' };
+  }
+
+  /**
+   * Writes D&D 5e death saves to the sheet: the 2024 sheet's store (a changed
+   * copy, as the sheet itself does), or the 2014 sheet's six checkboxes
+   * (created when the sheet has not made them yet).
+   *
+   * @param {string} charId Character ID.
+   * @param {{s: number, f: number}} counts New counts.
+   * @returns {boolean} True when the sheet was written.
+   */
+  function writeDeathSaves(charId, counts) {
+    const s = Math.min(DEATH_SAVES_NEEDED, Math.max(0, counts.s));
+    const f = Math.min(DEATH_SAVES_NEEDED, Math.max(0, counts.f));
+    const attr = findObjs({ _type: 'attribute', _characterid: charId, name: BEACON_STORE_ATTR })[0];
+    const store = readStore(charId);
+    if (attr && store) {
+      // A new object along the changed path only; the rest is not changed.
+      const hitpoints = isRecord(store.hitpoints) ? store.hitpoints : {};
+      const old = isRecord(hitpoints.deathSaves) ? hitpoints.deathSaves : {};
+      const copy = {
+        ...store,
+        hitpoints: { ...hitpoints, deathSaves: { ...old, successes: s, failures: f, open: true } },
+      };
+      attr.set('current', copy);
+      return true;
+    }
+    const tick = (fields, n) => {
+      fields.forEach((name, i) => {
+        const value = i < n ? 'on' : '0';
+        const a = findAttribute(charId, name);
+        if (a) {
+          a.set('current', value);
+        } else if (i < n) {
+          createObj('attribute', { characterid: charId, name, current: value });
+        }
+      });
+    };
+    tick(DND_SUCCESS_FIELDS, s);
+    tick(DND_FAILURE_FIELDS, f);
+    return true;
+  }
+
+  /**
+   * Reads the PF2 sheet's Dying value.
+   *
+   * @param {string} charId Character ID.
+   * @returns {Promise<number|null>} Dying value, or null when the sheet has none.
+   */
+  async function readDying(charId) {
+    const hit = await readFirstNumber(charId, ['dying', 'condition_dying', 'dying_value']);
+    return hit ? hit.value : null;
+  }
+
+  // Characters and tokens: who controls them, who counts as a player
+  // character, and turning selected tokens or IDs into roll targets.
+
+  /**
+   * Returns the player IDs in a controlledby list ("all" stays as "all").
+   *
+   * @param {*} raw controlledby value.
+   * @returns {string[]} Player IDs.
+   */
+  function controllerList(raw) {
+    return splitList(raw);
+  }
+
+  /**
+   * Returns the players (not GMs) who control a character.
+   *
+   * @param {object} character Roll20 character.
+   * @returns {string[]} Player IDs; "all" when everyone does.
+   */
+  function characterPlayers(character) {
+    return controllerList(character?.get('controlledby')).filter(
+      (id) => id === 'all' || !playerIsGM(id)
+    );
+  }
+
+  /**
+   * Says whether a character's D&D sheet calls it a player character: the 2024
+   * sheet's layout is not a stat block, or the 2014 sheet's npc box is not
+   * ticked. Sheets that say nothing either way give false.
+   *
+   * @param {object} character Roll20 character.
+   * @returns {boolean} True when the sheet says PC.
+   */
+  function sheetSaysPc(character) {
+    if (!character) {
+      return false;
+    }
+    const store = readStore(character.id);
+    if (store) {
+      return store.settings?.layoutState !== 'Stat Block';
+    }
+    const npc = findAttribute(character.id, 'npc');
+    return Boolean(npc) && toText(npc.get('current')) !== '1';
+  }
+
+  /**
+   * Says whether a character is a player character: a player who is not a GM
+   * controls it, or its sheet says so (as DeathTracker's "players or sheet").
+   *
+   * @param {object} character Roll20 character.
+   * @returns {boolean} True for PCs.
+   */
+  function isPlayerCharacter(character) {
+    return characterPlayers(character).length > 0 || sheetSaysPc(character);
+  }
+
+  /**
+   * Says whether a player may roll for a character.
+   *
+   * @param {object} character Roll20 character.
+   * @param {string} playerId Player ID.
+   * @returns {boolean} True for the GM, Mods, and the character's players.
+   */
+  function canRollFor(character, playerId) {
+    if (playerId === API_PLAYER_ID || playerIsGM(playerId)) {
+      return true;
+    }
+    const list = controllerList(character?.get('controlledby'));
+    return list.includes('all') || list.includes(playerId);
+  }
+
+  /**
+   * Returns the characters a player controls, by name.
+   *
+   * @param {string} playerId Player ID.
+   * @returns {object[]} Roll20 characters.
+   */
+  function controlledCharacters(playerId) {
+    return findObjs({ _type: 'character' })
+      .filter((c) => !c.get('archived') && canRollFor(c, playerId) && !playerIsGM(playerId))
+      .sort((a, b) => toText(a.get('name')).localeCompare(toText(b.get('name'))));
+  }
+
+  /**
+   * Returns every player character, by name.
+   *
+   * @returns {object[]} Roll20 characters.
+   */
+  function playerCharacters() {
+    return findObjs({ _type: 'character' })
+      .filter((c) => !c.get('archived') && isPlayerCharacter(c))
+      .sort((a, b) => toText(a.get('name')).localeCompare(toText(b.get('name'))));
+  }
+
+  /**
+   * Returns the player ribbon's page ID.
+   *
+   * @returns {string} Page ID.
+   */
+  function playerPageId() {
+    return toText(Campaign().get('playerpageid'));
+  }
+
+  /**
+   * Finds a character's token on a page (or any page).
+   *
+   * @param {string} charId Character ID.
+   * @param {string} [pageId] Page to prefer.
+   * @returns {object|null} Roll20 graphic.
+   */
+  function tokenFor(charId, pageId) {
+    const tokens = findObjs({ _type: 'graphic', _subtype: 'token', represents: charId });
+    return tokens.find((t) => t.get('_pageid') === pageId) || tokens[0] || null;
+  }
+
+  /**
+   * A roll target: a token and its character, or a character alone.
+   *
+   * @typedef {{charId: string, tokenId: string, name: string, character: object|null, token: object|null}} Target
+   */
+
+  /**
+   * Makes a target from a token.
+   *
+   * @param {object} token Roll20 graphic.
+   * @returns {Target} Target.
+   */
+  function targetFromToken(token) {
+    const character = getObj('character', toText(token.get('represents')));
+    return {
+      charId: character ? character.id : '',
+      tokenId: token.id,
+      name: tokenName(token) || toText(character?.get('name')),
+      character: character || null,
+      token,
+    };
+  }
+
+  /**
+   * Makes a target from a character, with its token on the players' page.
+   *
+   * @param {object} character Roll20 character.
+   * @returns {Target} Target.
+   */
+  function targetFromCharacter(character) {
+    const token = tokenFor(character.id, playerPageId());
+    return {
+      charId: character.id,
+      tokenId: token ? token.id : '',
+      name: toText(character.get('name')),
+      character,
+      token,
+    };
+  }
+
+  /**
+   * Turns IDs (tokens or characters) into targets.
+   *
+   * @param {string[]} ids Token or character IDs.
+   * @returns {Target[]} Targets, in order, without repeats.
+   */
+  function targetsFromIds(ids) {
+    const out = [];
+    const seen = new Set();
+    for (const id of ids) {
+      const token = getObj('graphic', id);
+      let target = null;
+      if (isToken(token)) {
+        target = targetFromToken(token);
+      } else {
+        const character = getObj('character', id);
+        target = character ? targetFromCharacter(character) : null;
+      }
+      const key = target ? target.tokenId || target.charId : '';
+      if (target && !seen.has(key)) {
+        seen.add(key);
+        out.push(target);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Returns the targets of a chat message's selected tokens.
+   *
+   * @param {object} msg Roll20 chat message.
+   * @returns {Target[]} Targets.
+   */
+  function selectedTargets(msg) {
+    return targetsFromIds((msg.selected || []).map((s) => s._id));
   }
 
   // Translated text in the GM's chosen language.
@@ -16747,14 +16859,27 @@ const GMEyesOnlyMod = (() => {
   }
 
   /**
+   * Returns the style of a table heading, which starts at the same side as the
+   * language.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations.
+   */
+  function headingStyle(locale) {
+    return isRtl(locale) ? `${STYLE.th}text-align:right;` : STYLE.th;
+  }
+
+  /**
    * Builds a table.
    *
    * @param {string[]} headings Column headings (escaped).
    * @param {string[][]} rows Row cells (trusted HTML).
+   * @param {string} locale Locale code.
    * @returns {string} HTML.
    */
-  function table(headings, rows) {
-    const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+  function table(headings, rows, locale) {
+    const th = headingStyle(locale);
+    const head = headings.map((h) => `<th style="${th}">${escapeHtml(h)}</th>`).join('');
     const body = rows
       .map(
         (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
@@ -16904,7 +17029,8 @@ const GMEyesOnlyMod = (() => {
     const lang = getLocale(locale);
     const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
     const raw = (key) => tRaw(`handout.${key}`, lang);
-    const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
+    const code = (text) =>
+      `<span style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</span>`;
     const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
     const commands = HELP_COMMANDS.map(([text, key]) => [
       code(`${COMMAND} ${text}`.trim()),
@@ -16928,7 +17054,7 @@ const GMEyesOnlyMod = (() => {
       [HANDOUT_DECK_NAME, 'handouts.deck'],
     ].map(([name, key]) => [escapeHtml(name), h(key)]);
     const { maintainer } = AUTHOR_LINKS;
-    return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', `<p style="${STYLE.p}">${h('overview.body')}</p>`)}
     ${section('quickStart', list(raw('quickStart.steps'), true))}
@@ -16939,15 +17065,16 @@ const GMEyesOnlyMod = (() => {
     ${section('trays', list(raw('trays.points')))}
     ${section('triggers', list(raw('triggers.points')))}
     ${section('systems', list(raw('systems.points')))}
-    ${section('handouts', table([t('handout.handouts.colName', lang), t('handout.handouts.colDesc', lang)], handouts))}
+    ${section('handouts', table([t('handout.handouts.colName', lang), t('handout.handouts.colDesc', lang)], handouts, lang))}
     ${section('mods', list(raw('mods.points')))}
-    ${section('commands', `<p style="${STYLE.p}">${h('commands.intro')}</p>${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
-    ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
+    ${section('commands', `<p style="${STYLE.p}">${h('commands.intro')}</p>${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands, lang)}`)}
+    ${section('settings', `<p style="${STYLE.p}">${h('settings.intro')}</p>${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings, lang)}`)}
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales, lang)}`)}
     ${section('credits', `<p style="${STYLE.p}">${h('credits.maintainer')} <a href="${maintainer.profile}" style="${STYLE.link}">${maintainer.name}</a> • <a href="${maintainer.github}" style="${STYLE.link}">GitHub</a></p><p style="${STYLE.p}">${h('credits.thanks')}</p>`)}
     <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
   </div>`;
+    return keepCodeLtr(html, lang);
   }
 
   /**
@@ -17028,14 +17155,16 @@ const GMEyesOnlyMod = (() => {
             'log.outcome',
             'log.revealed',
           ].map((k) => tr(k)),
-          rows
+          rows,
+          config.language
         )
       : `<p style="${STYLE.p}">${escapeHtml(tr('log.empty'))}</p>`;
-    return `<div style="${STYLE.outer}${getDirectionStyle(config.language)}">
+    const html = `<div style="${STYLE.outer}${getDirectionStyle(config.language)}">
     ${handoutHeader(tr('log.title'), `${SCRIPT_NAME} ${SCRIPT_VERSION} • ${tr('log.subtitle', { count: config.logSize })}`)}
     ${body}
     <div style="margin-top:6px">${buildButtonGrid([handoutButton(tr('buttons.clearLog'), `${COMMAND} log clear`, true)], 3, HANDOUT_BODY_PX)}</div>
   </div>`;
+    return keepCodeLtr(html, config.language);
   }
 
   /**
@@ -17875,7 +18004,7 @@ const GMEyesOnlyMod = (() => {
    * @returns {object[]} Roll20 characters.
    */
   function tickedCharacters() {
-    return playerCharacters().filter((c) => isTicked(c.id));
+    return playerCharacters().filter((c) => isTicked$1(c.id));
   }
 
   /**
@@ -17888,7 +18017,7 @@ const GMEyesOnlyMod = (() => {
   function changeParty(how, charId) {
     const pcs = playerCharacters();
     if (how === 'toggle' && charId) {
-      setTicked(charId, !isTicked(charId));
+      setTicked(charId, !isTicked$1(charId));
     } else if (how === 'all' || how === 'none') {
       for (const c of pcs) {
         setTicked(c.id, how === 'all');
@@ -17924,7 +18053,7 @@ const GMEyesOnlyMod = (() => {
     const rows = pcs.length
       ? pcs
           .map((c) => {
-            const on = isTicked(c.id);
+            const on = isTicked$1(c.id);
             const box = on ? '☑' : '☐';
             const toggle = escapeHtml(`${COMMAND} party toggle ${c.id}`);
             return `<div style="margin:2px 0"><a href="${toggle}" style="text-decoration:none;color:${COLOR_TEXT};font-size:1.05em">${box} ${escapeHtml(c.get('name'))}</a></div>`;
@@ -18643,6 +18772,7 @@ const GMEyesOnlyMod = (() => {
   function buildTrayHtml(mode) {
     const lang = getConfig().language;
     const flag = `--${mode}`;
+    const th = headingStyle(lang);
     const cell = (label, expr) => {
       const command = escapeHtml(`${COMMAND} dice ${expr} ${flag}`);
       return `<td style="${STYLE.tdCenter}"><a href="${command}" style="${STYLE.cell}">${escapeHtml(label)}</a></td>`;
@@ -18653,11 +18783,11 @@ const GMEyesOnlyMod = (() => {
     const head = `<tr><th style="${STYLE.th}"></th>${countHeads}</tr>`;
     const rows = TRAY_DICE.map((sides) => {
       const cells = TRAY_COUNTS.map((n) => cell(n + 'd' + sides, n + 'd' + sides)).join('');
-      return `<tr><th style="${STYLE.th}">D${sides}</th>${cells}</tr>`;
+      return `<tr><th style="${th}">D${sides}</th>${cells}</tr>`;
     }).join('');
     const mod = queryText(tr('prompts.modifier'));
     const modifierCell = cell(tr('tray.modifier'), '1d20+?{' + mod + '|0}');
-    const extra = `<tr><th style="${STYLE.th}">D20</th>${cell(tr('tray.advantage'), '2d20kh1')}${cell(tr('tray.disadvantage'), '2d20kl1')}${modifierCell}<td style="${STYLE.tdCenter}" colspan="3"></td></tr>`;
+    const extra = `<tr><th style="${th}">D20</th>${cell(tr('tray.advantage'), '2d20kh1')}${cell(tr('tray.disadvantage'), '2d20kl1')}${modifierCell}<td style="${STYLE.tdCenter}" colspan="3"></td></tr>`;
     const custom = handoutButton(
       tr('tray.custom'),
       `${COMMAND} dice ?{${queryText(tr('prompts.dice'))}|1d20} ${flag}`,

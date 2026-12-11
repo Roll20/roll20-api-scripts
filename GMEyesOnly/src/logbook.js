@@ -10,7 +10,7 @@ import {
   SCRIPT_VERSION,
 } from './constants.js';
 import { outcomeText } from './cards.js';
-import { getDirectionStyle } from './i18n.js';
+import { getDirectionStyle, keepCodeLtr } from './i18n.js';
 import { HANDOUT_BODY_PX, buildButtonGrid } from './buttons.js';
 import { STYLE, handoutButton, handoutHeader, table, upsertHandout } from './handouts.js';
 import { getConfig, recentRolls } from './state.js';
@@ -56,14 +56,16 @@ export function buildLogHtml() {
           'log.outcome',
           'log.revealed',
         ].map((k) => tr(k)),
-        rows
+        rows,
+        config.language
       )
     : `<p style="${STYLE.p}">${escapeHtml(tr('log.empty'))}</p>`;
-  return `<div style="${STYLE.outer}${getDirectionStyle(config.language)}">
+  const html = `<div style="${STYLE.outer}${getDirectionStyle(config.language)}">
     ${handoutHeader(tr('log.title'), `${SCRIPT_NAME} ${SCRIPT_VERSION} • ${tr('log.subtitle', { count: config.logSize })}`)}
     ${body}
     <div style="margin-top:6px">${buildButtonGrid([handoutButton(tr('buttons.clearLog'), `${COMMAND} log clear`, true)], 3, HANDOUT_BODY_PX)}</div>
   </div>`;
+  return keepCodeLtr(html, config.language);
 }
 
 /**

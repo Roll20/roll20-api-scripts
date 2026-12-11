@@ -155,8 +155,8 @@ const TRANSLATION = {
     written: 'נרשם בגיליון.',
     notWritten: 'לא נרשם בגיליון (ההגדרה "רישום הצלות ממוות").',
     nobody: 'אף אחד לא גוסס. בחרו אסימונים כדי להטיל עבורם הצלות ממוות.',
-    recovered: '**{name}** כבר לא גוסס (גוסס {from} → 0).',
-    dyingNow: '**{name}**: גוסס {from} → {to}.',
+    recovered: '**{name}** כבר לא גוסס (גוסס {from} ← 0).',
+    dyingNow: '**{name}**: גוסס {from} ← {to}.',
     recoveryManual: 'שנו את ערך הגסיסה בגיליון.',
   },
   check: {
