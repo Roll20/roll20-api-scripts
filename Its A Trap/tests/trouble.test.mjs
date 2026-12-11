@@ -4,6 +4,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import vm from 'node:vm';
 
 import {
   addCreature,
@@ -626,4 +627,14 @@ test('an error in an event is logged and the next event still works', () => {
   assert.ok(api.logs.some((l) => /chat:message failed: .*odd message/.test(l)));
   api.command('!itsatrap');
   assert.match(api.allChat(), /It(&#039;|')s a Trap!/);
+});
+
+test('helper and companion Mods declared with const count as installed', () => {
+  const api = createSandbox();
+  vm.runInContext('const TokenMod = {}; const ScriptCards = {};', api.sandbox);
+  api.ready();
+  assert.doesNotMatch(api.allChat(), /needs these Mods/);
+  api.clearChat();
+  api.command('!itsatrap');
+  assert.match(api.allChat(), /TokenMod, ScriptCards/);
 });

@@ -89,13 +89,14 @@ function installMacro() {
  * @returns {string[]} Names.
  */
 function missingDependencies() {
+  // Several are declared with const, which never appears on globalThis.
   const needed = [
-    ['Token Collisions', 'TokenCollisions'],
-    ['Path Math', 'PathMath'],
-    ['Vector Math', 'VecMath'],
-    ['HTML Builder', 'HtmlBuilder'],
+    ['Token Collisions', typeof TokenCollisions],
+    ['Path Math', typeof PathMath],
+    ['Vector Math', typeof VecMath],
+    ['HTML Builder', typeof HtmlBuilder],
   ];
-  return needed.filter(([, name]) => globalThis[name] === undefined).map(([label]) => label);
+  return needed.filter(([, type]) => type === 'undefined').map(([label]) => label);
 }
 
 /**

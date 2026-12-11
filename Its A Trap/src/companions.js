@@ -32,8 +32,9 @@ export function companionStatus() {
     conditionTrackerNoApi:
       g.ConditionTracker !== undefined && typeof conditionApply() !== 'function',
     locksmith: g.Locksmith !== undefined,
-    tokenMod: g.TokenMod !== undefined,
-    scriptCards: g.ScriptCards !== undefined,
+    // Declared with const, so not on globalThis.
+    tokenMod: typeof TokenMod !== 'undefined',
+    scriptCards: typeof ScriptCards !== 'undefined',
   };
 }
 

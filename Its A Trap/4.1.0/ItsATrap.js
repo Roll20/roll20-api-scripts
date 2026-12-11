@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-11T00:39:24.126Z
+ * Built: 2026-12-11T02:12:53.733Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T00:39:24.126Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-11T02:12:53.733Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -17913,8 +17913,9 @@ const ItsaTrapMod = (() => {
       conditionTrackerNoApi:
         g.ConditionTracker !== undefined && typeof conditionApply() !== 'function',
       locksmith: g.Locksmith !== undefined,
-      tokenMod: g.TokenMod !== undefined,
-      scriptCards: g.ScriptCards !== undefined,
+      // Declared with const, so not on globalThis.
+      tokenMod: typeof TokenMod !== 'undefined',
+      scriptCards: typeof ScriptCards !== 'undefined',
     };
   }
 
@@ -28288,13 +28289,14 @@ const ItsaTrapMod = (() => {
    * @returns {string[]} Names.
    */
   function missingDependencies() {
+    // Several are declared with const, which never appears on globalThis.
     const needed = [
-      ['Token Collisions', 'TokenCollisions'],
-      ['Path Math', 'PathMath'],
-      ['Vector Math', 'VecMath'],
-      ['HTML Builder', 'HtmlBuilder'],
+      ['Token Collisions', typeof TokenCollisions],
+      ['Path Math', typeof PathMath],
+      ['Vector Math', typeof VecMath],
+      ['HTML Builder', typeof HtmlBuilder],
     ];
-    return needed.filter(([, name]) => globalThis[name] === undefined).map(([label]) => label);
+    return needed.filter(([, type]) => type === 'undefined').map(([label]) => label);
   }
 
   /**
