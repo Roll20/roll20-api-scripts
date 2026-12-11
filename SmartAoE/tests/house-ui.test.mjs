@@ -376,3 +376,79 @@ test('a built-in JavaScript name is not a language', async () => {
     assert.equal(api.aoeState().config.language, 'en-US', name);
   }
 });
+
+/** Sends every kind of card and message in a language: menus, errors, and results applied at once or by button. */
+async function everyMessage(language) {
+  const { api, caster, goblin } = await game();
+  await api.command(`!smartaoe set language ${language}`);
+  const n = api.chat.length;
+  for (const command of ['menu', 'spells', 'spells all', 'shapes', 'set', 'help', 'set spellRules 1999']) {
+    await api.command(`!smartaoe ${command}`);
+  }
+  await api.command('!smartaoe spell wish', [caster]);
+  await api.command('!smartaoe {{ --aoeType|circle, float --radius|20ft --offset|x,y }}', [caster]);
+  await api.command('!smartaoe {{ --aoeType|line --radius|20ft --controlTokName|self }}', [caster]);
+  for (const extra of [
+    '--leftSub|Level 3 (Evocation) --desc|Each creature makes a save.',
+    '--autoApply|true --desc|כל יצור מגלגל הצלה.',
+    '--whisperResults|true',
+  ]) {
+    await api.command(
+      `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire --damageFormula2|3 --instant|false ${extra}`,
+      [caster],
+    );
+    const control = api
+      .ofType('graphic')
+      .filter((g) => g.attrs.name === 'AoEControlToken')
+      .at(-1);
+    await api.move(control, goblin.attrs.left, goblin.attrs.top);
+    await api.command('!smarttrigger', [control]);
+    await api.command('!smartremove', [control]);
+  }
+  const messages = api.chat.slice(n).map(({ text }) => text.replace(/^\/w (?:"[^"]*"|\S+)\s*/, ''));
+  return { messages, notes: api.handout(HELP).attrs.notes };
+}
+
+test('in a right-to-left language every card and message runs from right to left', async () => {
+  const { messages, notes } = await everyMessage('he');
+  assert.ok(messages.length > 14, `enough messages were checked (${messages.length})`);
+  for (const html of messages) {
+    const style = /^\s*<div style="([^"]*)"/.exec(html)?.[1] ?? '';
+    assert.match(style, /direction:rtl;text-align:right;$/, html.slice(0, 200));
+  }
+  const all = messages.join('\n');
+  // options stay in one left-to-right piece, and nothing is put inside a tag
+  const ltr = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+  assert.ok(all.includes(`<span style="${ltr}">--offset|x,y</span>`));
+  assert.ok(all.includes(`<span style="${ltr}">--aoeType|circle, float</span>`));
+  assert.doesNotMatch(all, /(?:style|href)="[^"]*<span/);
+  // the results card: names, damage and subtitles keep their order; the target column starts at the right
+  assert.match(all, /text-align:right;font-weight:bolder;">מטרה</);
+  assert.match(all, /float:right;/);
+  assert.match(all, /\u2066Goblin\u2069/);
+  assert.match(all, /\u2066\d+ \/ \d+\u2069/);
+  assert.match(all, /\u2066Level 3 \(Evocation\)\u2069/);
+  // an English description keeps its own direction; a Hebrew one follows the card
+  assert.match(all, /#4f6276;direction:ltr;text-align:left;">Each creature/);
+  assert.match(all, /#4f6276;">כל יצור/);
+  // the button that applies the damage sends it without the invisible marks
+  assert.match(all, /href='!smartapply --args\|/);
+  assert.doesNotMatch(all, /href='[^']*[\u2066-\u2069\u200e]/);
+  // the Help handout
+  assert.match(notes, /^<div style="[^"]*direction:rtl;text-align:right;">/);
+  assert.match(notes, /<th style="[^"]*direction:rtl;text-align:right;">/);
+  assert.match(notes, /<pre style="[^"]*direction:ltr;text-align:left;">/);
+  assert.ok(notes.includes(`${ltr}">!smartaoe menu</span>`));
+  assert.doesNotMatch(notes, /(?:style|href)="[^"]*<span/);
+});
+
+test('other languages have no direction and no invisible marks', async () => {
+  for (const language of ['en-US', 'de', 'ja']) {
+    const { messages, notes } = await everyMessage(language);
+    assert.doesNotMatch(
+      messages.join('\n') + notes,
+      /direction:(?:rtl|ltr)|unicode-bidi|text-align:right|float:right|[\u2066-\u2069\u200e]/,
+      language,
+    );
+  }
+});

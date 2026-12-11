@@ -1,7 +1,16 @@
 // ————— CHAT CARD OUTPUT —————
 
 import { cardCounters, HANDOUT_ICON } from './constants.js';
-import { escapeHtml, tr } from './text.js';
+import { getLtrBlockStyle, hasHebrew, isRtl } from './i18n.js';
+import { getConfig } from './state.js';
+import { directed, escapeHtml, setApart, tr } from './text.js';
+
+/**
+ * The side a row of the card starts at: the right in a right-to-left language.
+ *
+ * @returns {string} 'left' or 'right'.
+ */
+const startSide = () => (isRtl(getConfig().language) ? 'right' : 'left');
 
 /**
  * Builds the opening HTML of the chat card: the outer container and the title/subtitle header.
@@ -28,13 +37,13 @@ export const buildTitle = function (cardParameters) {
     ? `<img src="${HANDOUT_ICON}" alt="" style="width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px">`
     : '';
   let output =
-    `<div style="margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border-radius:!{tableborderradius}">` +
-    `<div style="display: table; border: !{tableborder}; background-color: !{tablebgcolor}; width: 270px; text-align: left; border-radius: !{tableborderradius}; border-collapse: separate; box-shadow: !{tableshadow}">` +
+    `<div style="${directed('margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border-radius:!{tableborderradius}')}">` +
+    `<div style="display: table; border: !{tableborder}; background-color: !{tablebgcolor}; width: 270px; text-align: ${startSide()}; border-radius: !{tableborderradius}; border-collapse: separate; box-shadow: !{tableshadow}">` +
     `<div style="display: table-header-group; background-image: !{titlecardbackground}; border-bottom: !{titlecardbottomborder};">` +
     `<div style="display: table-row;">` +
     `<div style="display: table-cell; padding: 2px 2px; text-align: center; border-bottom: !{titlecardbottomborder}border-top-left-radius: !{tableborderradius};border-top-right-radius: !{tableborderradius};">` +
-    `<span style="font-family: !{titlefontface}; font-style:normal; font-size: !{titlefontsize}; line-height: !{titlefontlineheight}; font-weight: bold; color: !{titlefontcolor}; text-shadow: -1px 1px 0 #000, 1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;">${icon}${cardParameters.title}</span>` +
-    `<br><span style="font-family: !{subtitlefontface}; font-variant: normal; font-size: !{subtitlefontsize}; font-style:normal; font-weight: bold; color: !{subtitlefontcolor}; ">${subtitle}</span>` +
+    `<span style="font-family: !{titlefontface}; font-style:normal; font-size: !{titlefontsize}; line-height: !{titlefontlineheight}; font-weight: bold; color: !{titlefontcolor}; text-shadow: -1px 1px 0 #000, 1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;">${icon}${setApart(cardParameters.title)}</span>` +
+    `<br><span style="font-family: !{subtitlefontface}; font-variant: normal; font-size: !{subtitlefontsize}; font-style:normal; font-weight: bold; color: !{subtitlefontcolor}; ">${setApart(subtitle)}</span>` +
     `</div>` +
     `</div>` +
     `</div>`;
@@ -99,7 +108,7 @@ export const buildDamageRow = function (cardParameters, damRoll1, damType1, damR
     `<td style="width:270px;padding:3px;line-height: !{lineheight};width:100%;vertical-align:middle;text-align:center;font-weight:bold; font-size:!{bodyfontsize}; font-family: !{bodyfontface}">` +
     `<span>${escapeHtml(tr('card.dmg'))}</span>` +
     `${roll}` +
-    `<span>${type}</span>` +
+    `<span>${setApart(type)}</span>` +
     `</td>`;
 
   let rowData = damageCell(damRoll1, damType1);
@@ -141,7 +150,7 @@ export const buildSaveHeaderRow = function (cardParameters) {
 
   let output =
     `<tr style="background: ${rowBackground}; color:${fontColor}; text-align:center;border-bottom: 1px solid #4f6276;">` +
-    `<td style="width:150px;padding:3px;width:85%;vertical-align:middle;text-align:left;font-weight:bolder;">${escapeHtml(tr('card.target'))}</td>` +
+    `<td style="width:150px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;">${escapeHtml(tr('card.target'))}</td>` +
     `<td style="width:30px;text-align:center;font-weight:bold;padding: 2px 2px">${escapeHtml(tr('card.roll'))}</td>` +
     `<td style="width:40px;text-align:center; font-weight:bold; padding: 2px 2px">${escapeHtml(tr('card.passFail'))}</td>` +
     `<td style="width:50px;font-weight:bold; padding: 2px 2px">${escapeHtml(tr('card.damage'))}</td>` +
@@ -160,10 +169,10 @@ export const buildSaveHeaderRow = function (cardParameters) {
  */
 export const buildGMOutput = function (saveRows, cardParameters) {
   let output =
-    `<div style="margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border:!{tableborder}border-radius:!{tableborderradius}">` +
+    `<div style="${directed('margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border:!{tableborder}border-radius:!{tableborderradius}')}">` +
     `<table style="width:270px; border-collapse:collapse; table-layout:fixed; font-size:!{bodyfontsize}; font-family: !{bodyfontface}">` +
     `<tr>` +
-    `<td style="width:150px;padding:3px;width:85%;vertical-align:middle;text-align:left;font-weight:bolder;"></td>` +
+    `<td style="width:150px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;"></td>` +
     `<td style="width:30px;text-align:center;font-weight:bold;padding: 2px 2px"></td>` +
     `<td style="width:40px;text-align:center; font-weight:bold; padding: 2px 2px"></td>` +
     `<td style="width:50px;font-weight:bold; padding: 2px 2px"></td>` +
@@ -238,7 +247,7 @@ export const buildSaveRow = function (target, row, aoeLink, whisperString) {
   const applyDamLink = autoApply
     ? ''
     : ` href='!smartapply --args|${id}|"${tempName}"|${barString}|${damString}|${markerString}|${zeroHPmarker}|${removeAtZeroMsg}|${gmWhisperDamageMsg}|${whisperString}'`;
-  damString = damString.replaceAll('/', ' / ');
+  damString = setApart(damString.replaceAll('/', ' / '));
 
   let RVI_output = '';
   if (RVI.length > 0) {
@@ -258,12 +267,12 @@ export const buildSaveRow = function (target, row, aoeLink, whisperString) {
   let output =
     `<tr style="background: ${rowBackground}; color:${fontColor}">` +
     `<td style="padding:3px;height:25px">` +
-    `<div style ="float:left;">` +
+    `<div style ="float:${startSide()};">` +
     `<a style="display:inline-block;vertical-align:middle;margin-right:4px;border-style:none;margin:0px;padding:0px;background: ${rowBackground}; cursor:pointer;" href="${pingCmd} ${id}">` +
     `<img style ="height:25px;width:25px;" src ="${imageURL}"></img>` +
     `</a>` +
     `</div>` +
-    `<span style="vertical-align:middle;font-weight:bolder">${name}</span>` +
+    `<span style="vertical-align:middle;font-weight:bolder">${setApart(name)}</span>` +
     RVI_output +
     `</td>` +
     `<td style="text-align:center">` +
@@ -286,10 +295,12 @@ export const buildSaveRow = function (target, row, aoeLink, whisperString) {
  * @returns {string} HTML for the description row.
  */
 export const buildDescRow = function (descText, cardParameters) {
+  //a description with no Hebrew keeps its own direction in a right-to-left card
+  const direction = hasHebrew(descText) ? '' : getLtrBlockStyle(getConfig().language);
   let output =
     `<desc style="background: !{tablebgcolor}; border-bottom-left-radius: !{tableborderradius};border-bottom-right-radius: !{tableborderradius};">` +
     `<td colspan="4">` +
-    `<div style="text-align:justify;text-justify:inter-word; margin:2px 2px 2px 2px;border-top: 1px solid #4f6276;">${descText}</div>` +
+    `<div style="text-align:justify;text-justify:inter-word; margin:2px 2px 2px 2px;border-top: 1px solid #4f6276;${direction}">${descText}</div>` +
     `</td>` +
     `</desc>`;
 

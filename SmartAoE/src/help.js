@@ -23,7 +23,19 @@ import {
   SETTINGS,
   version,
 } from './constants.js';
-import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
+import {
+  getCodeDirectionStyle,
+  getDirectionStyle,
+  getLocale,
+  getLtrBlockStyle,
+  hasHebrew,
+  isolate,
+  isRtl,
+  keepCodeLtr,
+  LOCALE_DEFINITIONS,
+  t,
+  tRaw,
+} from './i18n.js';
 import { findSpellTemplate, SPELL_TEMPLATES, spellCommand, spellSize } from './spells.js';
 import { getConfig } from './state.js';
 
@@ -162,11 +174,14 @@ export const escapeHandoutHtml = function (text) {
  *
  * @param {string[]}   headings - Column headings (plain text).
  * @param {string[][]} rows     - Cell HTML per row.
+ * @param {string} [lang]       - Locale, for the headings' direction.
  * @returns {string} Table HTML.
  */
-export const handoutTable = function (headings, rows) {
+export const handoutTable = function (headings, rows, lang = getConfig().language) {
   const S = HANDOUT_STYLE;
-  const head = headings.map((h) => `<th style="${S.th}">${escapeHandoutHtml(h)}</th>`).join('');
+  const head = headings
+    .map((h) => `<th style="${S.th}${getDirectionStyle(lang)}">${escapeHandoutHtml(h)}</th>`)
+    .join('');
   const cell = (c) => `<td style="${S.td}">${c}</td>`;
   const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
   return `<table style="${S.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
@@ -176,10 +191,11 @@ export const handoutTable = function (headings, rows) {
  * Wraps text as inline code in the handout.
  *
  * @param {string} text - Plain text.
+ * @param {string} [lang] - Locale.
  * @returns {string} HTML.
  */
-export const handoutCode = function (text) {
-  return `<span style="${HANDOUT_STYLE.code}">${escapeHandoutHtml(text)}</span>`;
+export const handoutCode = function (text, lang = getConfig().language) {
+  return `<span style="${HANDOUT_STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHandoutHtml(text)}</span>`;
 };
 
 /**
@@ -187,17 +203,32 @@ export const handoutCode = function (text) {
  * and **bold** as bold.
  *
  * @param {string} text - Plain text with optional `code` spans.
+ * @param {string} [lang] - Locale.
  * @returns {string} HTML.
  */
-export const handoutText = function (text) {
+export const handoutText = function (text, lang = getConfig().language) {
   return String(text ?? '')
     .split('`')
     .map((part, i) =>
       i % 2 === 1
-        ? `<span style="${HANDOUT_STYLE.code}white-space:nowrap;">${escapeHandoutHtml(part)}</span>`
+        ? `<span style="${HANDOUT_STYLE.code}white-space:nowrap;${getCodeDirectionStyle(lang)}">${escapeHandoutHtml(part)}</span>`
         : escapeHandoutHtml(part).replaceAll(/\*\*([^*]+)\*\*/g, '<b>$1</b>'),
     )
     .join('');
+};
+
+/**
+ * Escapes the text of a handout table's cell. In a right-to-left language, text with no Hebrew (true, #RRGGBB) stays
+ * left to right.
+ *
+ * @param {string} text - Plain text.
+ * @param {string} lang - Locale.
+ * @returns {string} HTML.
+ */
+const cellText = (text, lang) => {
+  const html = escapeHandoutHtml(text);
+  if (hasHebrew(text) || !isRtl(lang)) return html;
+  return `<span style="${getCodeDirectionStyle(lang)}">${html}</span>`;
 };
 
 /**
@@ -243,9 +274,14 @@ const buildLocaleFlag = function (locale) {
  */
 export const buildLocaleButton = function (locale, current) {
   const style = locale.code === current ? HANDOUT_STYLE.btn : HANDOUT_STYLE.btnDark;
+  //the flag and code stay left to right, or the flag's margin ends up on its far side
+  const direction = isRtl(current) ? 'direction:ltr;' : '';
   const command = `${COMMAND} set language ${locale.code}`;
-  return `<a href="${escapeHandoutHtml(command)}" style="${style}${LOCALE_BUTTON_LAYOUT}">${buildLocaleFlag(locale)}${escapeHandoutHtml(locale.code)}</a>`;
+  return `<a href="${escapeHandoutHtml(command)}" style="${style}${LOCALE_BUTTON_LAYOUT}${direction}">${buildLocaleFlag(locale)}${escapeHandoutHtml(locale.code)}</a>`;
 };
+
+const shapeInWords = (spell, rules, lang) =>
+  t(`spells.shapes.${spell.shape}`, lang, { size: spellSize(spell, rules), width: spell.width ?? '' });
 
 /**
  * A spell template's shape in words, such as "20-ft radius".
@@ -256,7 +292,9 @@ export const buildLocaleButton = function (locale, current) {
  * @returns {string} Text.
  */
 export const spellShapeText = (spell, rules, lang) =>
-  t(`spells.shapes.${spell.shape}`, lang, { size: spellSize(spell, rules), width: spell.width ?? '' });
+  isRtl(lang)
+    ? shapeInWords(spell, rules, lang).replaceAll(/\d+ ft/g, (size) => isolate(size, lang))
+    : shapeInWords(spell, rules, lang);
 
 /**
  * Builds the spell templates section: how to use them, the command one template makes, and a table of every
@@ -268,20 +306,22 @@ export const spellShapeText = (spell, rules, lang) =>
  */
 const buildSpellsSection = function (lang, rules) {
   const S = HANDOUT_STYLE;
-  const usage = (tRaw('handout.spells.usage', lang) || []).map((x) => `<li style="${S.li}">${handoutText(x)}</li>`);
+  const usage = (tRaw('handout.spells.usage', lang) || []).map(
+    (x) => `<li style="${S.li}">${handoutText(x, lang)}</li>`,
+  );
   const rows = SPELL_TEMPLATES.map((spell) => {
     const sizes = typeof spell.size === 'number' ? '' : ` (2014: ${spell.size['2014']} ft)`;
     return [
-      `${escapeHandoutHtml(spell.name)}${spell.lasting ? ' ⟳' : ''}`,
+      cellText(`${spell.name}${spell.lasting ? ' ⟳' : ''}`, lang),
       escapeHandoutHtml(spellShapeText(spell, '2024', lang) + sizes),
       escapeHandoutHtml(spell.books.map((b) => t(`spells.books.${b}`, lang)).join(', ')),
-      handoutCode(`${COMMAND} spell ${spell.key}`),
+      handoutCode(`${COMMAND} spell ${spell.key}`, lang),
     ];
   });
   return (
-    `<p style="${S.p}">${handoutText(t('handout.spells.intro', lang))}</p>` +
+    `<p style="${S.p}">${handoutText(t('handout.spells.intro', lang), lang)}</p>` +
     `<ul>${usage.join('')}</ul>` +
-    `<pre style="${S.pre}">${escapeHandoutHtml(spellCommand(findSpellTemplate('fireball'), rules))}</pre>` +
+    `<pre style="${S.pre}${getLtrBlockStyle(lang)}">${escapeHandoutHtml(spellCommand(findSpellTemplate('fireball'), rules))}</pre>` +
     handoutTable(
       ['colSpell', 'colShape', 'colBooks', 'colCommand'].map((k) => t(`handout.spells.${k}`, lang)),
       rows,
@@ -299,8 +339,8 @@ export const buildHandoutHtml = function (locale = getConfig().language) {
   const lang = getLocale(locale);
   const S = HANDOUT_STYLE;
   const tx = (key, vars) => t(`handout.${key}`, lang, vars);
-  const p = (key) => `<p style="${S.p}">${handoutText(tx(key))}</p>`;
-  const li = (x) => `<li style="${S.li}">${handoutText(x)}</li>`;
+  const p = (key) => `<p style="${S.p}">${handoutText(tx(key), lang)}</p>`;
+  const li = (x) => `<li style="${S.li}">${handoutText(x, lang)}</li>`;
   const list = (key, tag = 'ul') => {
     const items = (tRaw('handout.' + key, lang) || []).map(li).join('');
     return `<${tag}>${items}</${tag}>`;
@@ -311,7 +351,7 @@ export const buildHandoutHtml = function (locale = getConfig().language) {
 
   const commands = handoutTable(
     [tx('commands.colCommand'), tx('commands.colDesc')],
-    HANDOUT_COMMANDS.map(([cmd, key]) => [handoutCode(cmd), handoutText(tx('commands.' + key))]),
+    HANDOUT_COMMANDS.map(([cmd, key]) => [handoutCode(cmd, lang), handoutText(tx('commands.' + key), lang)]),
   );
   const params =
     p('params.intro') +
@@ -322,40 +362,41 @@ export const buildHandoutHtml = function (locale = getConfig().language) {
           handoutTable(
             [tx('params.colParameter'), tx('params.colValues'), tx('params.colDefault')],
             Object.entries(rows).map(([key, name]) => [
-              handoutCode(name),
-              escapeHandoutHtml(tx('params.rows.' + key + '.values')),
-              escapeHandoutHtml(tx('params.rows.' + key + '.def')),
+              handoutCode(name, lang),
+              cellText(tx('params.rows.' + key + '.values'), lang),
+              cellText(tx('params.rows.' + key + '.def'), lang),
             ]),
           ),
       )
       .join('');
   const examples = HANDOUT_EXAMPLES.map(
-    ([key, macro]) => h3(tx('examples.' + key)) + `<pre style="${S.pre}">${escapeHandoutHtml(macro)}</pre>`,
+    ([key, macro]) =>
+      h3(tx('examples.' + key)) + `<pre style="${S.pre}${getLtrBlockStyle(lang)}">${escapeHandoutHtml(macro)}</pre>`,
   ).join('');
   const grid =
     p('grid.intro') +
     handoutTable(
       [tx('grid.colRules'), tx('grid.colSettings')],
-      pairs('grid.rows').map(([rules, settings]) => [handoutText(rules), handoutText(settings)]),
+      pairs('grid.rows').map(([rules, settings]) => [handoutText(rules, lang), handoutText(settings, lang)]),
     ) +
     p('grid.ruling') +
     p('grid.size') +
     p('grid.note');
   const tips = `<ul>${pairs('tips.rows')
-    .map(([title, text]) => `<li style="${S.li}"><b>${escapeHandoutHtml(title)}:</b> ${handoutText(text)}</li>`)
+    .map(([title, text]) => `<li style="${S.li}"><b>${escapeHandoutHtml(title)}:</b> ${handoutText(text, lang)}</li>`)
     .join('')}</ul>`;
   const settings =
     p('settings.intro') +
     handoutTable(
       [tx('settings.colKey'), tx('settings.colName'), tx('settings.colDesc')],
       SETTINGS.map(([key]) => [
-        handoutCode(key),
+        handoutCode(key, lang),
         escapeHandoutHtml(t(`settings.${key}.label`, lang)),
         escapeHandoutHtml(t(`settings.${key}.desc`, lang)),
       ]),
     );
   const languages =
-    `<p style="${S.p}">${handoutText(tx('languages.body'))} ${handoutText(tx('languages.switch'))}</p>` +
+    `<p style="${S.p}">${handoutText(tx('languages.body'), lang)} ${handoutText(tx('languages.switch'), lang)}</p>` +
     handoutTable(
       [tx('languages.colCode'), tx('languages.colName'), tx('languages.colNative')],
       LOCALE_DEFINITIONS.map((l) => [
@@ -369,7 +410,7 @@ export const buildHandoutHtml = function (locale = getConfig().language) {
     `<p style="${S.p}">${escapeHandoutHtml(tx('credits.original'))} <a href="${original.profile}" style="${S.link}">${escapeHandoutHtml(original.name)}</a></p>` +
     `<p style="${S.p}">${escapeHandoutHtml(tx('credits.maintainer'))} <a href="${maintainer.profile}" style="${S.link}">${maintainer.name}</a> • <a href="${maintainer.github}" style="${S.link}">GitHub</a></p>`;
 
-  return [
+  const html = [
     `<div style="${S.outer}${getDirectionStyle(lang)}">`,
     handoutHeader(scriptName, `${tx('versionLabel')} ${version} • ${tx('subtitle')}`),
     section('overview', p('overview.body')),
@@ -387,6 +428,7 @@ export const buildHandoutHtml = function (locale = getConfig().language) {
     `<div style="${S.footer}">${scriptName} ${version} • ${escapeHandoutHtml(tx('footer'))}</div>`,
     '</div>',
   ].join('');
+  return keepCodeLtr(html, lang);
 };
 
 /**

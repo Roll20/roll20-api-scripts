@@ -231,7 +231,7 @@ const TRANSLATION = {
       rows: {
         aoeType: {
           values:
-            'line, square, circle, PFcircle, wall, cone[, זווית], PFcone, 5econe; הוסיפו ", float" לריבועים ולעיגולים כדי לנתק אותם',
+            'line, square, circle, PFcircle, wall, cone[, angle], PFcone, 5econe; הוסיפו "\u2066, float\u2069" לריבועים ולעיגולים כדי לנתק אותם',
           def: 'line',
         },
         radius: { values: 'מספר עם יחידות (30ft, 6u), מספר בלבד = פיקסלים, או variable', def: 'variable' },
@@ -279,7 +279,7 @@ const TRANSLATION = {
             'attrName, cost, alias, limit: משאב (למשל משבצת לחש) שמטיל הלחש מוציא. הוא סופר למטה עד 0, או עם מגבלה (מספר, max או תכונה) סופר למעלה עד אליה. משבצות לחש בגיליון 2024 (lvlN_slots_expended) סופרות למעלה עד lvlN_slots_total בלי מגבלה',
           def: 'עלות 1',
         },
-        conditions: { values: 'סמן/ים בגלגול הצלה כושל / מוצלח (@# מוסיף מספר)', def: 'אין' },
+        conditions: { values: 'סמן/ים בגלגול הצלה כושל / מוצלח (\u2066@#\u2069 מוסיף מספר)', def: 'אין' },
         zeroHP: { values: 'סמן כשהפס האחרון מגיע ל-0 / הסרת האסימון ב-0', def: 'אין / false' },
         casterCondition: { values: 'סמן על מטיל הלחש, או "marker, onFail"', def: 'אין' },
         cardText: { values: 'כותרת הכרטיס, כותרות משנה ותיאור (%br% = שבירת שורה)', def: 'SmartAoE' },

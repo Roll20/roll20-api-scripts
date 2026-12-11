@@ -5,7 +5,7 @@
  * Name: SmartAoE
  * Script: SmartAoE.js
  * Version: 1.1.0
- * Built: 2026-12-11T01:11:52.546Z
+ * Built: 2026-12-11T01:17:04.781Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -5050,7 +5050,7 @@ const SmartAoEMod = (() => {
         rows: {
           aoeType: {
             values:
-              'line, square, circle, PFcircle, wall, cone[, זווית], PFcone, 5econe; הוסיפו ", float" לריבועים ולעיגולים כדי לנתק אותם',
+              'line, square, circle, PFcircle, wall, cone[, angle], PFcone, 5econe; הוסיפו "\u2066, float\u2069" לריבועים ולעיגולים כדי לנתק אותם',
             def: 'line',
           },
           radius: { values: 'מספר עם יחידות (30ft, 6u), מספר בלבד = פיקסלים, או variable', def: 'variable' },
@@ -5098,7 +5098,7 @@ const SmartAoEMod = (() => {
               'attrName, cost, alias, limit: משאב (למשל משבצת לחש) שמטיל הלחש מוציא. הוא סופר למטה עד 0, או עם מגבלה (מספר, max או תכונה) סופר למעלה עד אליה. משבצות לחש בגיליון 2024 (lvlN_slots_expended) סופרות למעלה עד lvlN_slots_total בלי מגבלה',
             def: 'עלות 1',
           },
-          conditions: { values: 'סמן/ים בגלגול הצלה כושל / מוצלח (@# מוסיף מספר)', def: 'אין' },
+          conditions: { values: 'סמן/ים בגלגול הצלה כושל / מוצלח (\u2066@#\u2069 מוסיף מספר)', def: 'אין' },
           zeroHP: { values: 'סמן כשהפס האחרון מגיע ל-0 / הסרת האסימון ב-0', def: 'אין / false' },
           casterCondition: { values: 'סמן על מטיל הלחש, או "marker, onFail"', def: 'אין' },
           cardText: { values: 'כותרת הכרטיס, כותרות משנה ותיאור (%br% = שבירת שורה)', def: 'SmartAoE' },
@@ -10451,21 +10451,149 @@ const SmartAoEMod = (() => {
   }
 
   /**
+   * Says whether a locale is written from right to left.
+   *
+   * @param {string} locale Locale code.
+   * @returns {boolean} True for a right-to-left locale.
+   */
+  function isRtl(locale) {
+    const lang = getLocale(locale);
+    return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+  }
+
+  /**
    * Returns the text direction CSS for a locale.
    *
    * @param {string} locale Locale code.
    * @returns {string} CSS declarations, empty for left-to-right locales.
    */
   function getDirectionStyle(locale) {
-    const lang = getLocale(locale);
-    const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-    return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+    return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+  }
+
+  // Keeps code left to right inside right-to-left text: a block of code, and code in a sentence.
+  const LTR_BLOCK_STYLE = 'direction:ltr;text-align:left;';
+  const LTR_CODE_STYLE = `${LTR_BLOCK_STYLE}unicode-bidi:embed;display:inline-block;`;
+
+  /**
+   * Returns the CSS that keeps code in a sentence left to right in a right-to-left locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getCodeDirectionStyle(locale) {
+    return isRtl(locale) ? LTR_CODE_STYLE : '';
+  }
+
+  /**
+   * Returns the CSS that keeps a block of code or English left to right in a right-to-left locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getLtrBlockStyle(locale) {
+    return isRtl(locale) ? LTR_BLOCK_STYLE : '';
+  }
+
+  // Invisible marks: "the text up to the end mark runs left to right" or "runs the way its first letter does".
+  const LTR_ISOLATE = '\u2066';
+  const AUTO_ISOLATE = '\u2068';
+  const END_ISOLATE = '\u2069';
+  const LTR_MARK = '\u200E';
+
+  /**
+   * Says whether text has any Hebrew in it.
+   *
+   * @param {*} text Text.
+   * @returns {boolean} True when it has.
+   */
+  const hasHebrew = (text) => /\p{Script=Hebrew}/u.test(String(text));
+
+  /**
+   * Sets a name, a number or other text apart from the sentence round it in a right-to-left locale, with invisible
+   * marks, so that its brackets, signs and spaces stay in order: left to right when it has no Hebrew, otherwise the
+   * way its first letter runs. Other languages get it back unchanged.
+   *
+   * @param {*} text Text or inline HTML.
+   * @param {string} locale Locale code.
+   * @returns {*} The same text, marked for a right-to-left locale.
+   */
+  function isolate(text, locale) {
+    if (text === '' || !isRtl(locale)) {
+      return text;
+    }
+    return `${hasHebrew(text) ? AUTO_ISOLATE : LTR_ISOLATE}${text}${END_ISOLATE}`;
+  }
+
+  /**
+   * Sets a value apart from the sentence it goes in when it has English letters.
+   *
+   * @param {string} text Value.
+   * @param {string} locale Locale code.
+   * @returns {string} The value, marked for a right-to-left locale.
+   */
+  const isolateWords = (text, locale) => (/[a-z]/i.test(text) ? isolate(text, locale) : text);
+
+  // Where code starts in escaped text: an option (--radius, also straight after a Hebrew letter), a command (!smartaoe),
+  // a colour (#ff0000, not an entity), a multiplication (*0.5), a roll (<<8d6>>, [[8d6]]) or a caster's attribute (a{…}).
+  const CODE_START = [
+    '--(?=[a-z])',
+    String.raw`(?<![\p{L}\p{N}])(?:!(?=[a-z])|a(?=&#123;))`,
+    String.raw`(?<![\p{L}\p{N}&])#(?=[\da-fr])`,
+    String.raw`[*](?=\d)`,
+    '&lt;&lt;',
+    '&#91;&#91;',
+  ].join('|');
+
+  // The rest of a word of code. A full stop or comma at its end, and quotes, belong to the sentence.
+  const CODE_WORD = String.raw`(?:[\w:=|~/*…-]|[.,](?=\w)|&(?:[gl]t|amp|#(?!0?39;)\d+);)+`;
+
+  // Code, with the English words and options after it (--aoeType|circle, float --radius|15ft).
+  const CODE_IN_TEXT = new RegExp(`(?:${CODE_START})${CODE_WORD}(?:,? (?=[a-z]|--)${CODE_WORD})*`, 'giu');
+
+  // A number before an English word (20 ft) or another number (0–1), which right to left would turn round.
+  const NUMBER_IN_TEXT = /(?<![\p{L}\p{N}.])\d+(?= [a-z]|–\d)/giu;
+
+  /**
+   * Keeps the commands, options and other code shown in a message or handout left to right, so a right-to-left
+   * language does not move a command's "!" to its far end. Code that is left to right already is left alone, and other
+   * languages get the HTML back unchanged.
+   *
+   * @param {string} html Trusted HTML, with "<" and ">" escaped in its text and attributes.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML.
+   */
+  function keepCodeLtr(html, locale) {
+    if (!isRtl(locale)) {
+      return html;
+    }
+    const marked = (text) =>
+      text
+        .replaceAll(NUMBER_IN_TEXT, `${LTR_MARK}$&`)
+        .replaceAll(CODE_IN_TEXT, (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`);
+    //only text is searched: a tag holds the commands of links
+    const [start, ...rest] = html.split('<');
+    let codeEnd = ''; //the closing tag of the code being passed over
+    const parts = rest.map((part) => {
+      const end = part.indexOf('>');
+      const tag = part.slice(0, end);
+      const text = part.slice(end + 1);
+      if (codeEnd) {
+        codeEnd = tag === codeEnd ? '' : codeEnd;
+      } else if (tag.includes(LTR_BLOCK_STYLE)) {
+        codeEnd = `/${tag.split(' ', 1)[0]}`;
+      }
+      return `<${tag}>${codeEnd ? text : marked(text)}`;
+    });
+    return marked(start) + parts.join('');
   }
 
   /**
    * Returns the translated string for a dot-separated key, interpolating {placeholder} vars.
    * Falls back to en-US when the key is missing in the requested locale.
    * No HTML escaping is performed — callers must pre-escape HTML-unsafe values.
+   * In a right-to-left locale, values with English letters are set apart from the sentence (not an option's name after
+   * "--", which keepCodeLtr keeps in one piece).
    *
    * @param {string} key Dot-separated translation key (e.g. 'errors.noTokensSelected').
    * @param {string} locale Locale code.
@@ -10485,7 +10613,13 @@ const SmartAoEMod = (() => {
       return key;
     }
 
-    return value.replaceAll(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
+    return value.replaceAll(/(--)?\{(\w+)\}/g, (whole, dashes, k) => {
+      if (!(k in vars)) {
+        return whole;
+      }
+      const text = String(vars[k]);
+      return dashes ? dashes + text : isolateWords(text, lang);
+    });
   }
 
   // ————— SETTINGS AND NOTICES IN STATE —————
@@ -10676,6 +10810,34 @@ const SmartAoEMod = (() => {
       .replaceAll('&amp;', '&')
       .replaceAll(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   };
+
+  /**
+   * Adds the text direction of the Mod's language to a box's style. It goes last, because it has to win over the box's
+   * own text-align.
+   *
+   * @param {string} style - CSS declarations.
+   * @returns {string} The same CSS, with the direction for a right-to-left language.
+   */
+  const directed = function (style) {
+    const direction = getDirectionStyle(getConfig().language);
+    return direction ? `${style};${direction}` : style;
+  };
+
+  /**
+   * Sets a name or other text apart from the text round it, in a right-to-left language (see isolate in i18n.js).
+   *
+   * @param {*} text - Text or inline HTML.
+   * @returns {*} The text, marked when needed.
+   */
+  const setApart = (text) => isolate(text, getConfig().language);
+
+  /**
+   * Keeps the commands and options in a message left to right, in a right-to-left language.
+   *
+   * @param {string} html - Trusted HTML.
+   * @returns {string} HTML.
+   */
+  const codeLtr = (html) => keepCodeLtr(html, getConfig().language);
 
   /**
    * Makes text safe inside a Roll20 query (?{Label|…}): drops the characters that end or split one.
@@ -10915,7 +11077,7 @@ const SmartAoEMod = (() => {
     return [
       `<td${span} style="${outer}">`,
       `<table style="${INNER_TABLE_STYLE}"><tr>`,
-      `<td style="${cell}"><a href="${href}"${title} style="${anchor}">${escapeHtml(b.label)}</a></td>`,
+      `<td style="${cell}"><a href="${href}"${title} style="${anchor}">${setApart(escapeHtml(b.label))}</a></td>`,
       '</tr></table></td>',
     ].join('');
   }
@@ -10944,12 +11106,13 @@ const SmartAoEMod = (() => {
    */
   function buildCard(title, body) {
     const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
-    return [
-      `<div style="${CHAT_CARD_STYLE}">`,
+    const html = [
+      `<div style="${directed(CHAT_CARD_STYLE)}">`,
       `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
       `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
       '</div>',
     ].join('');
+    return codeLtr(html);
   }
 
   /**
@@ -10962,7 +11125,7 @@ const SmartAoEMod = (() => {
    */
   function buildLine(html, extraStyle = '') {
     const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-    return `<div style="${style}">${html}</div>`;
+    return codeLtr(`<div style="${directed(style)}">${html}</div>`);
   }
 
   /**
@@ -11091,7 +11254,7 @@ const SmartAoEMod = (() => {
       'border-radius:4px',
       'font-size:0.95em',
     ].join(';');
-    return `<div style="${style}">${chatText(message)}</div>`;
+    return codeLtr(`<div style="${directed(style)}">${chatText(message)}</div>`);
   }
 
   /**
@@ -15087,11 +15250,14 @@ const SmartAoEMod = (() => {
    *
    * @param {string[]}   headings - Column headings (plain text).
    * @param {string[][]} rows     - Cell HTML per row.
+   * @param {string} [lang]       - Locale, for the headings' direction.
    * @returns {string} Table HTML.
    */
-  const handoutTable = function (headings, rows) {
+  const handoutTable = function (headings, rows, lang = getConfig().language) {
     const S = HANDOUT_STYLE;
-    const head = headings.map((h) => `<th style="${S.th}">${escapeHandoutHtml(h)}</th>`).join('');
+    const head = headings
+      .map((h) => `<th style="${S.th}${getDirectionStyle(lang)}">${escapeHandoutHtml(h)}</th>`)
+      .join('');
     const cell = (c) => `<td style="${S.td}">${c}</td>`;
     const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
     return `<table style="${S.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
@@ -15101,10 +15267,11 @@ const SmartAoEMod = (() => {
    * Wraps text as inline code in the handout.
    *
    * @param {string} text - Plain text.
+   * @param {string} [lang] - Locale.
    * @returns {string} HTML.
    */
-  const handoutCode = function (text) {
-    return `<span style="${HANDOUT_STYLE.code}">${escapeHandoutHtml(text)}</span>`;
+  const handoutCode = function (text, lang = getConfig().language) {
+    return `<span style="${HANDOUT_STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHandoutHtml(text)}</span>`;
   };
 
   /**
@@ -15112,17 +15279,32 @@ const SmartAoEMod = (() => {
    * and **bold** as bold.
    *
    * @param {string} text - Plain text with optional `code` spans.
+   * @param {string} [lang] - Locale.
    * @returns {string} HTML.
    */
-  const handoutText = function (text) {
+  const handoutText = function (text, lang = getConfig().language) {
     return String(text ?? '')
       .split('`')
       .map((part, i) =>
         i % 2 === 1
-          ? `<span style="${HANDOUT_STYLE.code}white-space:nowrap;">${escapeHandoutHtml(part)}</span>`
+          ? `<span style="${HANDOUT_STYLE.code}white-space:nowrap;${getCodeDirectionStyle(lang)}">${escapeHandoutHtml(part)}</span>`
           : escapeHandoutHtml(part).replaceAll(/\*\*([^*]+)\*\*/g, '<b>$1</b>'),
       )
       .join('');
+  };
+
+  /**
+   * Escapes the text of a handout table's cell. In a right-to-left language, text with no Hebrew (true, #RRGGBB) stays
+   * left to right.
+   *
+   * @param {string} text - Plain text.
+   * @param {string} lang - Locale.
+   * @returns {string} HTML.
+   */
+  const cellText = (text, lang) => {
+    const html = escapeHandoutHtml(text);
+    if (hasHebrew(text) || !isRtl(lang)) return html;
+    return `<span style="${getCodeDirectionStyle(lang)}">${html}</span>`;
   };
 
   /**
@@ -15168,9 +15350,14 @@ const SmartAoEMod = (() => {
    */
   const buildLocaleButton = function (locale, current) {
     const style = locale.code === current ? HANDOUT_STYLE.btn : HANDOUT_STYLE.btnDark;
+    //the flag and code stay left to right, or the flag's margin ends up on its far side
+    const direction = isRtl(current) ? 'direction:ltr;' : '';
     const command = `${COMMAND} set language ${locale.code}`;
-    return `<a href="${escapeHandoutHtml(command)}" style="${style}${LOCALE_BUTTON_LAYOUT}">${buildLocaleFlag(locale)}${escapeHandoutHtml(locale.code)}</a>`;
+    return `<a href="${escapeHandoutHtml(command)}" style="${style}${LOCALE_BUTTON_LAYOUT}${direction}">${buildLocaleFlag(locale)}${escapeHandoutHtml(locale.code)}</a>`;
   };
+
+  const shapeInWords = (spell, rules, lang) =>
+    t(`spells.shapes.${spell.shape}`, lang, { size: spellSize(spell, rules), width: spell.width ?? '' });
 
   /**
    * A spell template's shape in words, such as "20-ft radius".
@@ -15181,7 +15368,9 @@ const SmartAoEMod = (() => {
    * @returns {string} Text.
    */
   const spellShapeText = (spell, rules, lang) =>
-    t(`spells.shapes.${spell.shape}`, lang, { size: spellSize(spell, rules), width: spell.width ?? '' });
+    isRtl(lang)
+      ? shapeInWords(spell, rules, lang).replaceAll(/\d+ ft/g, (size) => isolate(size, lang))
+      : shapeInWords(spell, rules, lang);
 
   /**
    * Builds the spell templates section: how to use them, the command one template makes, and a table of every
@@ -15193,20 +15382,22 @@ const SmartAoEMod = (() => {
    */
   const buildSpellsSection = function (lang, rules) {
     const S = HANDOUT_STYLE;
-    const usage = (tRaw('handout.spells.usage', lang) || []).map((x) => `<li style="${S.li}">${handoutText(x)}</li>`);
+    const usage = (tRaw('handout.spells.usage', lang) || []).map(
+      (x) => `<li style="${S.li}">${handoutText(x, lang)}</li>`,
+    );
     const rows = SPELL_TEMPLATES.map((spell) => {
       const sizes = typeof spell.size === 'number' ? '' : ` (2014: ${spell.size['2014']} ft)`;
       return [
-        `${escapeHandoutHtml(spell.name)}${spell.lasting ? ' ⟳' : ''}`,
+        cellText(`${spell.name}${spell.lasting ? ' ⟳' : ''}`, lang),
         escapeHandoutHtml(spellShapeText(spell, '2024', lang) + sizes),
         escapeHandoutHtml(spell.books.map((b) => t(`spells.books.${b}`, lang)).join(', ')),
-        handoutCode(`${COMMAND} spell ${spell.key}`),
+        handoutCode(`${COMMAND} spell ${spell.key}`, lang),
       ];
     });
     return (
-      `<p style="${S.p}">${handoutText(t('handout.spells.intro', lang))}</p>` +
+      `<p style="${S.p}">${handoutText(t('handout.spells.intro', lang), lang)}</p>` +
       `<ul>${usage.join('')}</ul>` +
-      `<pre style="${S.pre}">${escapeHandoutHtml(spellCommand(findSpellTemplate('fireball'), rules))}</pre>` +
+      `<pre style="${S.pre}${getLtrBlockStyle(lang)}">${escapeHandoutHtml(spellCommand(findSpellTemplate('fireball'), rules))}</pre>` +
       handoutTable(
         ['colSpell', 'colShape', 'colBooks', 'colCommand'].map((k) => t(`handout.spells.${k}`, lang)),
         rows,
@@ -15224,8 +15415,8 @@ const SmartAoEMod = (() => {
     const lang = getLocale(locale);
     const S = HANDOUT_STYLE;
     const tx = (key, vars) => t(`handout.${key}`, lang, vars);
-    const p = (key) => `<p style="${S.p}">${handoutText(tx(key))}</p>`;
-    const li = (x) => `<li style="${S.li}">${handoutText(x)}</li>`;
+    const p = (key) => `<p style="${S.p}">${handoutText(tx(key), lang)}</p>`;
+    const li = (x) => `<li style="${S.li}">${handoutText(x, lang)}</li>`;
     const list = (key, tag = 'ul') => {
       const items = (tRaw('handout.' + key, lang) || []).map(li).join('');
       return `<${tag}>${items}</${tag}>`;
@@ -15236,7 +15427,7 @@ const SmartAoEMod = (() => {
 
     const commands = handoutTable(
       [tx('commands.colCommand'), tx('commands.colDesc')],
-      HANDOUT_COMMANDS.map(([cmd, key]) => [handoutCode(cmd), handoutText(tx('commands.' + key))]),
+      HANDOUT_COMMANDS.map(([cmd, key]) => [handoutCode(cmd, lang), handoutText(tx('commands.' + key), lang)]),
     );
     const params =
       p('params.intro') +
@@ -15247,40 +15438,41 @@ const SmartAoEMod = (() => {
             handoutTable(
               [tx('params.colParameter'), tx('params.colValues'), tx('params.colDefault')],
               Object.entries(rows).map(([key, name]) => [
-                handoutCode(name),
-                escapeHandoutHtml(tx('params.rows.' + key + '.values')),
-                escapeHandoutHtml(tx('params.rows.' + key + '.def')),
+                handoutCode(name, lang),
+                cellText(tx('params.rows.' + key + '.values'), lang),
+                cellText(tx('params.rows.' + key + '.def'), lang),
               ]),
             ),
         )
         .join('');
     const examples = HANDOUT_EXAMPLES.map(
-      ([key, macro]) => h3(tx('examples.' + key)) + `<pre style="${S.pre}">${escapeHandoutHtml(macro)}</pre>`,
+      ([key, macro]) =>
+        h3(tx('examples.' + key)) + `<pre style="${S.pre}${getLtrBlockStyle(lang)}">${escapeHandoutHtml(macro)}</pre>`,
     ).join('');
     const grid =
       p('grid.intro') +
       handoutTable(
         [tx('grid.colRules'), tx('grid.colSettings')],
-        pairs('grid.rows').map(([rules, settings]) => [handoutText(rules), handoutText(settings)]),
+        pairs('grid.rows').map(([rules, settings]) => [handoutText(rules, lang), handoutText(settings, lang)]),
       ) +
       p('grid.ruling') +
       p('grid.size') +
       p('grid.note');
     const tips = `<ul>${pairs('tips.rows')
-      .map(([title, text]) => `<li style="${S.li}"><b>${escapeHandoutHtml(title)}:</b> ${handoutText(text)}</li>`)
+      .map(([title, text]) => `<li style="${S.li}"><b>${escapeHandoutHtml(title)}:</b> ${handoutText(text, lang)}</li>`)
       .join('')}</ul>`;
     const settings =
       p('settings.intro') +
       handoutTable(
         [tx('settings.colKey'), tx('settings.colName'), tx('settings.colDesc')],
         SETTINGS.map(([key]) => [
-          handoutCode(key),
+          handoutCode(key, lang),
           escapeHandoutHtml(t(`settings.${key}.label`, lang)),
           escapeHandoutHtml(t(`settings.${key}.desc`, lang)),
         ]),
       );
     const languages =
-      `<p style="${S.p}">${handoutText(tx('languages.body'))} ${handoutText(tx('languages.switch'))}</p>` +
+      `<p style="${S.p}">${handoutText(tx('languages.body'), lang)} ${handoutText(tx('languages.switch'), lang)}</p>` +
       handoutTable(
         [tx('languages.colCode'), tx('languages.colName'), tx('languages.colNative')],
         LOCALE_DEFINITIONS.map((l) => [
@@ -15294,7 +15486,7 @@ const SmartAoEMod = (() => {
       `<p style="${S.p}">${escapeHandoutHtml(tx('credits.original'))} <a href="${original.profile}" style="${S.link}">${escapeHandoutHtml(original.name)}</a></p>` +
       `<p style="${S.p}">${escapeHandoutHtml(tx('credits.maintainer'))} <a href="${maintainer.profile}" style="${S.link}">${maintainer.name}</a> • <a href="${maintainer.github}" style="${S.link}">GitHub</a></p>`;
 
-    return [
+    const html = [
       `<div style="${S.outer}${getDirectionStyle(lang)}">`,
       handoutHeader(scriptName, `${tx('versionLabel')} ${version} • ${tx('subtitle')}`),
       section('overview', p('overview.body')),
@@ -15312,6 +15504,7 @@ const SmartAoEMod = (() => {
       `<div style="${S.footer}">${scriptName} ${version} • ${escapeHandoutHtml(tx('footer'))}</div>`,
       '</div>',
     ].join('');
+    return keepCodeLtr(html, lang);
   };
 
   /**
@@ -18017,6 +18210,13 @@ const SmartAoEMod = (() => {
   // ————— CHAT CARD OUTPUT —————
 
   /**
+   * The side a row of the card starts at: the right in a right-to-left language.
+   *
+   * @returns {string} 'left' or 'right'.
+   */
+  const startSide = () => (isRtl(getConfig().language) ? 'right' : 'left');
+
+  /**
    * Builds the opening HTML of the chat card: the outer container and the title/subtitle header.
    * The subtitle is leftsub and rightsub joined by subtitleseperator, or whichever one is non-empty. Style
    * placeholders are filled from cardParameters.
@@ -18041,13 +18241,13 @@ const SmartAoEMod = (() => {
       ? `<img src="${HANDOUT_ICON}" alt="" style="width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px">`
       : '';
     let output =
-      `<div style="margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border-radius:!{tableborderradius}">` +
-      `<div style="display: table; border: !{tableborder}; background-color: !{tablebgcolor}; width: 270px; text-align: left; border-radius: !{tableborderradius}; border-collapse: separate; box-shadow: !{tableshadow}">` +
+      `<div style="${directed('margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border-radius:!{tableborderradius}')}">` +
+      `<div style="display: table; border: !{tableborder}; background-color: !{tablebgcolor}; width: 270px; text-align: ${startSide()}; border-radius: !{tableborderradius}; border-collapse: separate; box-shadow: !{tableshadow}">` +
       `<div style="display: table-header-group; background-image: !{titlecardbackground}; border-bottom: !{titlecardbottomborder};">` +
       `<div style="display: table-row;">` +
       `<div style="display: table-cell; padding: 2px 2px; text-align: center; border-bottom: !{titlecardbottomborder}border-top-left-radius: !{tableborderradius};border-top-right-radius: !{tableborderradius};">` +
-      `<span style="font-family: !{titlefontface}; font-style:normal; font-size: !{titlefontsize}; line-height: !{titlefontlineheight}; font-weight: bold; color: !{titlefontcolor}; text-shadow: -1px 1px 0 #000, 1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;">${icon}${cardParameters.title}</span>` +
-      `<br><span style="font-family: !{subtitlefontface}; font-variant: normal; font-size: !{subtitlefontsize}; font-style:normal; font-weight: bold; color: !{subtitlefontcolor}; ">${subtitle}</span>` +
+      `<span style="font-family: !{titlefontface}; font-style:normal; font-size: !{titlefontsize}; line-height: !{titlefontlineheight}; font-weight: bold; color: !{titlefontcolor}; text-shadow: -1px 1px 0 #000, 1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;">${icon}${setApart(cardParameters.title)}</span>` +
+      `<br><span style="font-family: !{subtitlefontface}; font-variant: normal; font-size: !{subtitlefontsize}; font-style:normal; font-weight: bold; color: !{subtitlefontcolor}; ">${setApart(subtitle)}</span>` +
       `</div>` +
       `</div>` +
       `</div>`;
@@ -18112,7 +18312,7 @@ const SmartAoEMod = (() => {
       `<td style="width:270px;padding:3px;line-height: !{lineheight};width:100%;vertical-align:middle;text-align:center;font-weight:bold; font-size:!{bodyfontsize}; font-family: !{bodyfontface}">` +
       `<span>${escapeHtml(tr('card.dmg'))}</span>` +
       `${roll}` +
-      `<span>${type}</span>` +
+      `<span>${setApart(type)}</span>` +
       `</td>`;
 
     let rowData = damageCell(damRoll1, damType1);
@@ -18154,7 +18354,7 @@ const SmartAoEMod = (() => {
 
     let output =
       `<tr style="background: ${rowBackground}; color:${fontColor}; text-align:center;border-bottom: 1px solid #4f6276;">` +
-      `<td style="width:150px;padding:3px;width:85%;vertical-align:middle;text-align:left;font-weight:bolder;">${escapeHtml(tr('card.target'))}</td>` +
+      `<td style="width:150px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;">${escapeHtml(tr('card.target'))}</td>` +
       `<td style="width:30px;text-align:center;font-weight:bold;padding: 2px 2px">${escapeHtml(tr('card.roll'))}</td>` +
       `<td style="width:40px;text-align:center; font-weight:bold; padding: 2px 2px">${escapeHtml(tr('card.passFail'))}</td>` +
       `<td style="width:50px;font-weight:bold; padding: 2px 2px">${escapeHtml(tr('card.damage'))}</td>` +
@@ -18173,10 +18373,10 @@ const SmartAoEMod = (() => {
    */
   const buildGMOutput = function (saveRows, cardParameters) {
     let output =
-      `<div style="margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border:!{tableborder}border-radius:!{tableborderradius}">` +
+      `<div style="${directed('margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border:!{tableborder}border-radius:!{tableborderradius}')}">` +
       `<table style="width:270px; border-collapse:collapse; table-layout:fixed; font-size:!{bodyfontsize}; font-family: !{bodyfontface}">` +
       `<tr>` +
-      `<td style="width:150px;padding:3px;width:85%;vertical-align:middle;text-align:left;font-weight:bolder;"></td>` +
+      `<td style="width:150px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;"></td>` +
       `<td style="width:30px;text-align:center;font-weight:bold;padding: 2px 2px"></td>` +
       `<td style="width:40px;text-align:center; font-weight:bold; padding: 2px 2px"></td>` +
       `<td style="width:50px;font-weight:bold; padding: 2px 2px"></td>` +
@@ -18251,7 +18451,7 @@ const SmartAoEMod = (() => {
     const applyDamLink = autoApply
       ? ''
       : ` href='!smartapply --args|${id}|"${tempName}"|${barString}|${damString}|${markerString}|${zeroHPmarker}|${removeAtZeroMsg}|${gmWhisperDamageMsg}|${whisperString}'`;
-    damString = damString.replaceAll('/', ' / ');
+    damString = setApart(damString.replaceAll('/', ' / '));
 
     let RVI_output = '';
     if (RVI.length > 0) {
@@ -18271,12 +18471,12 @@ const SmartAoEMod = (() => {
     let output =
       `<tr style="background: ${rowBackground}; color:${fontColor}">` +
       `<td style="padding:3px;height:25px">` +
-      `<div style ="float:left;">` +
+      `<div style ="float:${startSide()};">` +
       `<a style="display:inline-block;vertical-align:middle;margin-right:4px;border-style:none;margin:0px;padding:0px;background: ${rowBackground}; cursor:pointer;" href="${pingCmd} ${id}">` +
       `<img style ="height:25px;width:25px;" src ="${imageURL}"></img>` +
       `</a>` +
       `</div>` +
-      `<span style="vertical-align:middle;font-weight:bolder">${name}</span>` +
+      `<span style="vertical-align:middle;font-weight:bolder">${setApart(name)}</span>` +
       RVI_output +
       `</td>` +
       `<td style="text-align:center">` +
@@ -18299,10 +18499,12 @@ const SmartAoEMod = (() => {
    * @returns {string} HTML for the description row.
    */
   const buildDescRow = function (descText, cardParameters) {
+    //a description with no Hebrew keeps its own direction in a right-to-left card
+    const direction = hasHebrew(descText) ? '' : getLtrBlockStyle(getConfig().language);
     let output =
       `<desc style="background: !{tablebgcolor}; border-bottom-left-radius: !{tableborderradius};border-bottom-right-radius: !{tableborderradius};">` +
       `<td colspan="4">` +
-      `<div style="text-align:justify;text-justify:inter-word; margin:2px 2px 2px 2px;border-top: 1px solid #4f6276;">${descText}</div>` +
+      `<div style="text-align:justify;text-justify:inter-word; margin:2px 2px 2px 2px;border-top: 1px solid #4f6276;${direction}">${descText}</div>` +
       `</td>` +
       `</desc>`;
 

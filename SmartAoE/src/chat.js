@@ -23,7 +23,7 @@ import {
   HANDOUT_ICON,
   scriptName,
 } from './constants.js';
-import { escapeHtml } from './text.js';
+import { codeLtr, directed, escapeHtml, setApart } from './text.js';
 
 const CHAT_CARD_STYLE = [
   'width:100%',
@@ -248,7 +248,7 @@ function buttonCell(b, { lines, width = '', colspan = 1 }) {
   return [
     `<td${span} style="${outer}">`,
     `<table style="${INNER_TABLE_STYLE}"><tr>`,
-    `<td style="${cell}"><a href="${href}"${title} style="${anchor}">${escapeHtml(b.label)}</a></td>`,
+    `<td style="${cell}"><a href="${href}"${title} style="${anchor}">${setApart(escapeHtml(b.label))}</a></td>`,
     '</tr></table></td>',
   ].join('');
 }
@@ -345,7 +345,7 @@ export function whisperWarning(playerId, message) {
     'border-radius:4px',
     'font-size:0.95em',
   ].join(';');
-  const html = `<div style="${style}">${escapeHtml(message)}</div>`;
+  const html = codeLtr(`<div style="${directed(style)}">${escapeHtml(message)}</div>`);
   sendChat(scriptName, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
 }
 
@@ -367,7 +367,7 @@ export function whisperError(playerId, message, hint) {
     'font-size:0.95em',
   ].join(';');
   const hintHtml = hint ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>` : '';
-  const html = `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
+  const html = codeLtr(`<div style="${directed(style)}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`);
   sendChat(scriptName, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
 }
 
@@ -380,12 +380,13 @@ export function whisperError(playerId, message, hint) {
  */
 export function buildCard(title, body) {
   const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
-  return [
-    `<div style="${CHAT_CARD_STYLE}">`,
+  const html = [
+    `<div style="${directed(CHAT_CARD_STYLE)}">`,
     `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
     `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
     '</div>',
   ].join('');
+  return codeLtr(html);
 }
 
 /**
@@ -398,7 +399,7 @@ export function buildCard(title, body) {
  */
 export function buildLine(html, extraStyle = '') {
   const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-  return `<div style="${style}">${html}</div>`;
+  return codeLtr(`<div style="${directed(style)}">${html}</div>`);
 }
 
 /**
@@ -572,7 +573,7 @@ export function buildErrorBox(message) {
     'border-radius:4px',
     'font-size:0.95em',
   ].join(';');
-  return `<div style="${style}">${chatText(message)}</div>`;
+  return codeLtr(`<div style="${directed(style)}">${chatText(message)}</div>`);
 }
 
 /**
