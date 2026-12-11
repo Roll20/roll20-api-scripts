@@ -5,7 +5,7 @@
  * Name: HealthColors (One-Click: Aura/Tint HealthColors)
  * Script: HealthColors.js
  * Version: 2.6.0
- * Built: 2026-12-11T00:57:33.127Z
+ * Built: 2026-12-11T01:28:56.249Z
  */
 const HealthColorsMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HealthColorsMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'HealthColors';
   const VERSION = '2.6.0';
-  const UPDATED = '2026-12-11T00:57:33.127Z';
+  const UPDATED = '2026-12-11T01:28:56.249Z';
 
   /** State shape version: a different value wipes state.HealthColors on load. */
   const SCHEMA_VERSION = '1.1.0';
@@ -15504,7 +15504,7 @@ const HealthColorsMod = (() => {
       ['opacity', s.auraOpacity],
       ['lock', yesNo(s.auraLockPlayers)],
       ['oneOff', yesNo(s.OneOff)],
-      ['fx', `${yesNo(s.FX)} (${ltr(`${s.HealFX} / ${s.HurtFX}`)})`],
+      ['fx', `${yesNo(s.FX)} (${ltr([s.HealFX, s.HurtFX].join(' / '))})`],
       ['deathSound', s.auraDeadFX],
       ['deathSaves', yesNo(s.deathSavesOn)],
       ['language', locale ? `${locale.name} (${locale.code})` : currentLocale()],

@@ -410,7 +410,7 @@ function currentSection(s) {
     ['opacity', s.auraOpacity],
     ['lock', yesNo(s.auraLockPlayers)],
     ['oneOff', yesNo(s.OneOff)],
-    ['fx', `${yesNo(s.FX)} (${ltr(`${s.HealFX} / ${s.HurtFX}`)})`],
+    ['fx', `${yesNo(s.FX)} (${ltr([s.HealFX, s.HurtFX].join(' / '))})`],
     ['deathSound', s.auraDeadFX],
     ['deathSaves', yesNo(s.deathSavesOn)],
     ['language', locale ? `${locale.name} (${locale.code})` : currentLocale()],
