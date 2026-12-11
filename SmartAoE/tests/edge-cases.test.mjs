@@ -89,6 +89,45 @@ test('when Roll20 will not draw the AoE, the caller is told and no link is kept'
   }
 });
 
+test('when Roll20 will not draw the AoE, its control tokens and turn go, and nothing else does', async () => {
+  const shapes = {
+    'a control token': BALL,
+    'a wall': '!smartaoe {{ --aoeType|wall --radius|30ft --width|5ft --noSave|true --damageFormula1|1',
+    'the caster itself': `${BALL} --controlTokName|self`,
+  };
+  for (const [name, command] of Object.entries(shapes)) {
+    for (const linked of ['true', 'false']) {
+      const { api, caster, run } = await game();
+      api.character('Goblin', { left: 595, top: 595 });
+      const turns = [
+        { id: caster.id, pr: 15 },
+        { id: '-1', custom: 'Next' },
+      ];
+      api.campaign.set('turnorder', JSON.stringify(turns));
+      // an earlier AoE, of the same caster, with a turn of its own
+      await run(`${BALL} --controlTokName|self --turnorder|Earlier, 5 }}`);
+      const snapshot = () => ({
+        tokens: api.ofType('graphic').map((g) => g.id),
+        turns: api.campaign.get('turnorder'),
+        links: JSON.stringify(api.aoeState().links),
+      });
+      const before = snapshot();
+      assert.match(before.turns, /Earlier/);
+      const { createObj } = api.sandbox;
+      let refused = 0;
+      api.sandbox.createObj = (type, attrs) => {
+        if (!/^path/.test(type)) return createObj(type, attrs);
+        refused += 1;
+        return undefined;
+      };
+      const reply = await run(`${command} --turnorder|Cloud, 10, -1, ${linked} }}`);
+      assert.match(reply, /could not make the AoE drawing/, name);
+      assert.ok(refused > 0, name);
+      assert.deepEqual(snapshot(), before, `${name}, linked turn: ${linked}`);
+    }
+  }
+});
+
 test('an --offset in pixels by mistake is refused', async () => {
   const { api, run } = await game();
   assert.match(await run(`${BALL} --offset|4000,0 }}`), /--offset is too far/);

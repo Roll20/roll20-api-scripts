@@ -5,7 +5,7 @@
  * Name: SmartAoE
  * Script: SmartAoE.js
  * Version: 1.1.0
- * Built: 2026-12-11T02:00:13.136Z
+ * Built: 2026-12-11T07:23:59.702Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -17232,14 +17232,14 @@ const SmartAoEMod = (() => {
    */
   const createSelfAoE = function (oTok, o, ctx) {
     const controlTok = getObj('graphic', oTok.get('_id'));
-    //Possibly add a value to the turn tracker
-    if (o.turnName !== '') {
-      modifyTurnTracker('add', o.turnName, o.turnValue, o.turnFormula, oTok.get('_id'), ctx.pageID, o.linkTurnToToken);
-    }
     const path = drawFirstSquare([controlTok], oTok, o, ctx.pageID, ctx.gridIncrement);
     if (!path) {
       sayError(ctx.whisperString, tr('errors.createFailed'));
       return;
+    }
+    //Possibly add a value to the turn tracker (only now that the AoE has been drawn)
+    if (o.turnName !== '') {
+      modifyTurnTracker('add', o.turnName, o.turnValue, o.turnFormula, oTok.get('_id'), ctx.pageID, o.linkTurnToToken);
     }
     makeAoELink({
       ...o,
@@ -17293,17 +17293,18 @@ const SmartAoEMod = (() => {
       return; //spawnTokenAtXY has already whispered the reason
     }
 
-    //Possibly add a value to the turn tracker
+    const path = drawFirstSquare(controlToks, origin.oTok, o, ctx.pageID, ctx.gridIncrement);
+    if (!path) {
+      controlToks.forEach((tok) => removeToken(tok.get('_id')));
+      sayError(ctx.whisperString, tr('errors.createFailed'));
+      return;
+    }
+    //Possibly add a value to the turn tracker (only now that the AoE has been drawn)
     if (o.turnName !== '') {
       const turnTokID = controlToks[0].get('_id');
       modifyTurnTracker('add', o.turnName, o.turnValue, o.turnFormula, turnTokID, ctx.pageID, o.linkTurnToToken);
     }
 
-    const path = drawFirstSquare(controlToks, origin.oTok, o, ctx.pageID, ctx.gridIncrement);
-    if (!path) {
-      sayError(ctx.whisperString, tr('errors.createFailed'));
-      return;
-    }
     //a wall's origin is the second control token spawned
     const originTok = controlToks.length > 1 ? controlToks[1] : origin.oTok;
     makeAoELink({
