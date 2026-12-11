@@ -188,3 +188,53 @@ export function listen(api) {
 export function sentCommands(api) {
   return api.chat.map((c) => c.text).filter((t) => t.startsWith('!'));
 }
+
+/**
+ * Starts a game with a built-in theme chosen and one character.
+ *
+ * @param {string} theme Trap theme setting.
+ * @param {object} [o] Options.
+ * @param {object} [o.attrs] Character attributes.
+ * @param {object} [o.state] Initial state.
+ * @param {object} [o.globals] Extra globals.
+ * @returns {object} Sandbox and token.
+ */
+export function startWith(theme, { attrs = {}, state = {}, globals = {} } = {}) {
+  const api = createSandbox({
+    sheetUtils: true,
+    globalconfig: { itsatrap: { theme } },
+    state,
+    globals,
+  });
+  const character = api.add('character', { name: 'Vex' });
+  for (const [name, current] of Object.entries(attrs)) {
+    api.add('attribute', { _characterid: character.id, name, current: String(current) });
+  }
+  api.ready();
+  api.clearChat();
+  const token = addCreature(api, {
+    name: 'Vex',
+    left: 350,
+    top: 350,
+    attrs: { represents: character.id },
+  });
+  return { api, character, token };
+}
+
+/**
+ * Sets a trap off on the token and waits for its result.
+ *
+ * @param {object} api Sandbox.
+ * @param {object} token Victim.
+ * @param {object} config Trap settings.
+ * @param {number[]} rolls Die results to use.
+ * @returns {Promise<object>} Events.
+ */
+export async function fire(api, token, config, rolls = []) {
+  const events = listen(api);
+  const trap = addTrap(api, { config: { message: 'Click!', ...config } });
+  api.queueRolls(...rolls);
+  api.sandbox.ItsATrap.activate(trap, { source: 'manual', triggerToken: token });
+  await api.settle(60);
+  return events;
+}
