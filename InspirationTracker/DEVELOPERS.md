@@ -93,6 +93,8 @@ npm run format
 
 `tests/roll20-stub.mjs` loads the built bundle into a `vm` context with fake `findObjs`, `createObj`, `sendChat`, `getSheetItem`, `setSheetItem` and `spawnFx`. `api.beacon()` and `api.legacy()` make characters on either sheet; `tickSheet` and `editMarkers` act like a person changing the sheet or a token. `settle()` lets the Mod's async handlers finish. Build before testing: the tests read `InspirationTracker.js`.
 
+`tests/rtl.test.mjs` checks the right-to-left Hebrew cards and handouts. `tests/tools.test.mjs` and `tests/coverage.test.mjs` run the developer scripts on small copies of a Mod (`script-sandbox.mjs`, `coverage-sandbox.mjs`), with no network: set `IT_TEST_BUNDLE` to test another bundle.
+
 ## Internationalisation (i18n)
 
 All text is in `src/locales/locale/en-US.js`. Other locales fall back to English for missing keys.
