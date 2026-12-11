@@ -85,15 +85,105 @@ export function tRaw(key, locale) {
 }
 
 /**
+ * Says whether a locale is written from right to left.
+ *
+ * @param {string} locale Locale code.
+ * @returns {boolean} True for a right-to-left locale.
+ */
+export function isRtl(locale) {
+  const lang = getLocale(locale);
+  return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+}
+
+/**
  * Returns the text direction CSS for a locale.
  *
  * @param {string} locale Locale code.
  * @returns {string} CSS declarations, empty for left-to-right locales.
  */
 export function getDirectionStyle(locale) {
-  const lang = getLocale(locale);
-  const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-  return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+  return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+}
+
+// Keeps code left to right inside right-to-left text.
+const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+// An invisible character that makes what is next to it run left to right.
+const LTR_MARK = String.fromCodePoint(0x200e);
+
+// One word of a command, in escaped text (so <xp> and [reason] are entities). A
+// full stop or comma at its end belongs to the sentence.
+const CODE_WORD = String.raw`(?:[\w-]|[,.](?=\w)|&lt;\w+&gt;|&#[1-9]\d*;)+`;
+
+// A command (!lazyxp) or an option (--ids), with the words in Latin letters after
+// it. The hyphen that joins a Hebrew "in" to an option is left out.
+const CODE_IN_TEXT = new RegExp(
+  String.raw`(?:--|(?<![\p{L}\p{N}])!)(?=[a-z])${CODE_WORD}(?: !?${CODE_WORD})*`,
+  'giu'
+);
+
+// A signed number (+50, but not the "-0" of a word joined to a number), and a
+// range of levels (1–3 or 14+).
+const SIGNED_IN_TEXT = /(?<![\p{L}\p{N}])[+-]\d/gu;
+const RANGE_IN_TEXT = /\d+(?:–\d+|\+)/g;
+
+/**
+ * Returns the CSS that keeps code left to right in a right-to-left locale.
+ *
+ * @param {string} locale Locale code.
+ * @returns {string} CSS declarations, empty for left-to-right locales.
+ */
+export function getCodeDirectionStyle(locale) {
+  return isRtl(locale) ? LTR_CODE_STYLE : '';
+}
+
+/**
+ * Returns what goes before a line that starts with an amount ("50 XP — Dragon") so
+ * a right-to-left language does not move the amount to the far end.
+ *
+ * @param {string} locale Locale code.
+ * @returns {string} An invisible mark, empty for left-to-right locales.
+ */
+export function getLtrMark(locale) {
+  return isRtl(locale) ? LTR_MARK : '';
+}
+
+/**
+ * Keeps the commands, signed numbers and ranges in a piece of text left to right.
+ *
+ * @param {string} text Escaped text (no tags).
+ * @returns {string} HTML.
+ */
+function ltrParts(text) {
+  return text
+    .replaceAll(CODE_IN_TEXT, (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`)
+    .replaceAll(SIGNED_IN_TEXT, (number) => LTR_MARK + number)
+    .replaceAll(RANGE_IN_TEXT, (range) => LTR_MARK + range + LTR_MARK);
+}
+
+/**
+ * Keeps the chat commands and numbers shown in a message or handout left to right,
+ * so a right-to-left language does not move a command's "!" or a number's sign to
+ * its far end. Other languages get the HTML back unchanged.
+ *
+ * @param {string} html Trusted HTML, with "<" and ">" escaped in its text and attributes.
+ * @param {string} locale Locale code.
+ * @returns {string} HTML.
+ */
+export function keepCodeLtr(html, locale) {
+  if (!isRtl(locale)) {
+    return html;
+  }
+  // Only text is searched: a tag holds the commands of links. Text that is code
+  // already (the handouts' tables) is left alone.
+  const [start, ...rest] = html.split('<');
+  const parts = rest.map((part) => {
+    const end = part.indexOf('>') + 1;
+    const tag = part.slice(0, end);
+    const text = part.slice(end);
+    return `<${tag}${tag.includes(LTR_CODE_STYLE) ? text : ltrParts(text)}`;
+  });
+  return ltrParts(start) + parts.join('');
 }
 
 /**

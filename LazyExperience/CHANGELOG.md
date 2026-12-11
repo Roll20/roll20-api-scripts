@@ -31,6 +31,7 @@ LazyExperience gets non-earners (familiars, pets, steeds and followers that gain
 - **Other Amount** with more than 10,000,000 XP said the XP was added, added nothing and closed the defeat. It is now refused with a message that gives the limit, and the defeat stays open. `add`, `bonus`, `give` and `kill --xp` give the same message.
 - **Undo** after switching to instant payout during a session could take back an older award that wasn't paid yet. It now only takes back the latest award, and says so when that one has been paid.
 - `!lazyxp lang` with a name built into JavaScript, such as `toString`, was accepted as a language. It is now refused.
+- **Hebrew**: cards, warnings and errors in chat now read from right to left, values sit at the left-hand edge, and the headings of the handouts' tables line up with their columns. Commands, signed amounts such as `+50` and level ranges such as `14+` are no longer turned round.
 
 ## [1.1.0] - 2026-11-19
 

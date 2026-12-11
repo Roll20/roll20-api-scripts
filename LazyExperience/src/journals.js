@@ -28,7 +28,16 @@ import {
   SHORT_ALIAS,
 } from './constants.js';
 import { button, buildButtonGrid, buildLocaleFlag } from './chat.js';
-import { getDirectionStyle, getLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
+import {
+  getCodeDirectionStyle,
+  getDirectionStyle,
+  getLocale,
+  getLtrMark,
+  keepCodeLtr,
+  LOCALE_DEFINITIONS,
+  t,
+  tRaw,
+} from './i18n.js';
 import { getConfig, getState } from './state.js';
 import { PROFILES } from './systems.js';
 import { escapeForChat, escapeHtml, formatNumber } from './utils.js';
@@ -63,10 +72,12 @@ const STYLE = {
  *
  * @param {string[]} headings Column headings (escaped).
  * @param {string[][]} rows Row cells (trusted HTML).
+ * @param {string} lang Locale code.
  * @returns {string} HTML string.
  */
-function table(headings, rows) {
-  const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+function table(headings, rows, lang) {
+  const style = STYLE.th + getDirectionStyle(lang);
+  const head = headings.map((h) => `<th style="${style}">${escapeHtml(h)}</th>`).join('');
   const cell = (c) => `<td style="${STYLE.td}">${c}</td>`;
   const body = rows.map((cells) => `<tr>${cells.map(cell).join('')}</tr>`).join('');
   return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
@@ -137,7 +148,9 @@ export function buildHelpHtml(locale) {
   const lang = getLocale(locale);
   const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
   const raw = (key) => tRaw(`handout.${key}`, lang);
-  const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
+  const codeStyle = STYLE.code + getCodeDirectionStyle(lang);
+  const code = (text) => `<span style="${codeStyle}">${escapeHtml(text)}</span>`;
+  const tableOf = (headings, rows) => table(headings, rows, lang);
   const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
   const para = (key, vars) => `<p style="${STYLE.p}">${h(key, vars)}</p>`;
 
@@ -200,7 +213,7 @@ export function buildHelpHtml(locale) {
   ].join('');
   const subtitle = `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`;
 
-  return [
+  const html = [
     `<div style="${STYLE.outer}${getDirectionStyle(lang)}">`,
     handoutHeader(SCRIPT_NAME, subtitle),
     section('overview', para('overview.body')),
@@ -209,7 +222,7 @@ export function buildHelpHtml(locale) {
       'commands',
       commandsIntro +
         para('commands.targets') +
-        table(heads('commands.colCommand', 'commands.colDesc'), commands)
+        tableOf(heads('commands.colCommand', 'commands.colDesc'), commands)
     ),
     section('party', list(raw('party.points'))),
     section('splitting', list(raw('splitting.points'))),
@@ -218,7 +231,7 @@ export function buildHelpHtml(locale) {
     section(
       'systems',
       para('systems.intro') +
-        table(
+        tableOf(
           heads('systems.colSystem', 'systems.colId', 'systems.colSheets', 'systems.colChecked'),
           systems
         ) +
@@ -227,23 +240,24 @@ export function buildHelpHtml(locale) {
     section(
       'settings',
       para('settings.intro') +
-        table(heads('settings.colKey', 'settings.colName', 'settings.colDesc'), settings)
+        tableOf(heads('settings.colKey', 'settings.colName', 'settings.colDesc'), settings)
     ),
     section(
       'upgrading',
       list(raw('upgrading.points')) +
-        table(heads('upgrading.colV1', 'upgrading.colV2'), legacyCommands)
+        tableOf(heads('upgrading.colV1', 'upgrading.colV2'), legacyCommands)
     ),
     section('troubleshooting', list(raw('troubleshooting.points'))),
     section(
       'languages',
       `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>` +
-        table(heads('languages.colCode', 'languages.colName', 'languages.colNative'), locales)
+        tableOf(heads('languages.colCode', 'languages.colName', 'languages.colNative'), locales)
     ),
     section('credits', credits),
     `<div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>`,
     '</div>',
   ].join('');
+  return keepCodeLtr(html, lang);
 }
 
 /**
@@ -255,7 +269,9 @@ export function buildHelpHtml(locale) {
  */
 function systemRow(profile, lang) {
   // Long sheet names must wrap, or the table is wider than the handout.
-  const wrapStyle = STYLE.code.replace('white-space:nowrap;', 'word-break:break-all;');
+  const wrapStyle =
+    STYLE.code.replace('white-space:nowrap;', 'word-break:break-all;') +
+    getCodeDirectionStyle(lang);
   const wrapCode = (text) => `<span style="${wrapStyle}">${escapeHtml(text)}</span>`;
   const sheets = profile.sheets.join(', ');
   // Roll20's name for the sheet (as in Game Settings), then the name Mods see.
@@ -301,7 +317,7 @@ export function buildDeckHtml(locale) {
   const reason = `?{${tr('prompts.reason')}| }`;
   const confirmEnd = `?{${tr('prompts.confirmEnd')}|${tr('options.yesNo.yes')},yes|${tr('options.yesNo.no')},no}`;
 
-  return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+  const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
     ${group('deck.session', 'deck.sessionDesc', [btn('menu', ''), btn('addXp', 'add ' + xp + ' ' + reason), btn('undo', 'undo', true), btn('show', 'show', true), btn('endSession', 'end ' + confirmEnd)])}
     ${group('deck.selected', 'deck.selectedDesc', [btn('killSelected', 'kill'), btn('bonusSelected', 'bonus ' + xp + ' ' + reason), btn('giveSelected', 'give ' + xp + ' ' + reason, true), btn('absent', 'absent', true), btn('present', 'present', true)])}
@@ -309,19 +325,20 @@ export function buildDeckHtml(locale) {
     ${group('deck.tools', 'deck.toolsDesc', [btn('settings', 'settings', true), btn('status', 'status', true), btn('log', 'log', true), btn('help', 'help', true)])}
     <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
   </div>`;
+  return keepCodeLtr(html, lang);
 }
 
 /**
  * Builds one award in a logged session's list.
  *
  * @param {object} award Logged award.
- * @param {Function} tr Translate shortcut.
+ * @param {string} lang Locale code.
  * @returns {string} HTML list item.
  */
-function awardItem(award, tr) {
-  const reason = escapeForChat(award.reason || tr('awardKinds.' + award.kind));
+function awardItem(award, lang) {
+  const reason = escapeForChat(award.reason || t('awardKinds.' + award.kind, lang));
   const names = award.names ? ' (' + escapeForChat(award.names) + ')' : '';
-  return `<li style="${STYLE.li}">${formatNumber(award.xp)} XP — ${reason}${names}</li>`;
+  return `<li style="${STYLE.li}">${getLtrMark(lang)}${formatNumber(award.xp)} XP — ${reason}${names}</li>`;
 }
 
 /**
@@ -341,14 +358,15 @@ function sessionHtml(entry, lang) {
     parts.push(
       table(
         [tr('log.colCharacter'), tr('log.colXp')],
-        entry.totals.map((r) => [escapeForChat(r.name), formatNumber(r.xp)])
+        entry.totals.map((r) => [escapeForChat(r.name), formatNumber(r.xp)]),
+        lang
       )
     );
   } else {
     parts.push(`<p style="${STYLE.p}">${escapeHtml(tr('end.nothing'))}</p>`);
   }
   if (entry.awards.length > 0) {
-    const items = entry.awards.map((a) => awardItem(a, tr)).join('');
+    const items = entry.awards.map((a) => awardItem(a, lang)).join('');
     parts.push(
       `<p style="${STYLE.p}"><strong>${escapeHtml(tr('log.awards'))}</strong></p>`,
       `<ul>${items}</ul>`
@@ -384,10 +402,11 @@ export function buildLogHtml(locale) {
           .map((entry) => sessionHtml(entry, lang))
           .join(`<hr style="border:none;border-top:1px solid ${COLOR_BORDER}">`)
       : `<p style="${STYLE.p}">${escapeHtml(t('log.empty', lang))}</p>`;
-  return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+  const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(t('log.title', lang), `${SCRIPT_NAME} v${SCRIPT_VERSION}`)}
     ${body}
   </div>`;
+  return keepCodeLtr(html, lang);
 }
 
 /**

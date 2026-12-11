@@ -24,6 +24,8 @@ import {
   HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
+import { getDirectionStyle, isRtl, keepCodeLtr } from './i18n.js';
+import { getConfig } from './state.js';
 import { escapeForChat, escapeHtml } from './utils.js';
 
 const CHAT_CARD_STYLE = [
@@ -121,6 +123,39 @@ const DIVIDER_STYLE = `border:none;border-top:1px solid ${COLOR_BORDER};margin:6
 const BOX_STYLE = 'padding:4px 8px;border-radius:4px;font-size:0.95em';
 
 /**
+ * Adds the text direction of the language in use to a box's style. It goes
+ * last, because it has to win over a card's own text-align.
+ *
+ * @param {string} style CSS declarations.
+ * @returns {string} The same CSS, with the direction for a right-to-left language.
+ */
+function directed(style) {
+  const direction = getDirectionStyle(getConfig().language);
+  return direction ? `${style};${direction}` : style;
+}
+
+/**
+ * Returns the side a line ends at in the language in use, where values go.
+ *
+ * @returns {string} 'right', or 'left' in a right-to-left language.
+ */
+function endSide() {
+  return isRtl(getConfig().language) ? 'left' : 'right';
+}
+
+/**
+ * Builds a box: the outermost element of a message, in the text direction of the
+ * language in use.
+ *
+ * @param {string} style CSS declarations.
+ * @param {string} html Trusted HTML.
+ * @returns {string} HTML string.
+ */
+function buildBox(style, html) {
+  return keepCodeLtr(`<div style="${directed(style)}">${html}</div>`, getConfig().language);
+}
+
+/**
  * Returns the whisper target for a player, falling back to all GMs.
  *
  * Double quotes are stripped so the name is safe inside /w "name".
@@ -200,7 +235,7 @@ export function whisperWarning(playerId, message) {
     `border:1px solid ${COLOR_WARNING_BORDER}`,
     BOX_STYLE,
   ].join(';');
-  sendWhisper(playerId, `<div style="${style}">${escapeHtml(message)}</div>`);
+  sendWhisper(playerId, buildBox(style, escapeHtml(message)));
 }
 
 /**
@@ -221,10 +256,7 @@ export function whisperError(playerId, message, hint) {
   const hintHtml = hint
     ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
     : '';
-  sendWhisper(
-    playerId,
-    `<div style="${style}"><strong>${escapeHtml(message)}</strong>${hintHtml}</div>`
-  );
+  sendWhisper(playerId, buildBox(style, `<strong>${escapeHtml(message)}</strong>${hintHtml}`));
 }
 
 /**
@@ -236,12 +268,13 @@ export function whisperError(playerId, message, hint) {
  */
 export function buildCard(title, body) {
   const icon = HANDOUT_ICON ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">` : '';
-  return [
-    `<div style="${CHAT_CARD_STYLE}">`,
-    `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
-    `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-    '</div>',
-  ].join('');
+  return buildBox(
+    CHAT_CARD_STYLE,
+    [
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
+      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
+    ].join('')
+  );
 }
 
 /**
@@ -254,7 +287,7 @@ export function buildCard(title, body) {
  */
 export function buildLine(html, extraStyle = '') {
   const style = extraStyle ? `${LINE_STYLE};${extraStyle}` : LINE_STYLE;
-  return `<div style="${style}">${html}</div>`;
+  return buildBox(style, html);
 }
 
 /**
@@ -453,7 +486,8 @@ export function rowLines(rows, widths = [VALUE_BUTTON_PX]) {
 
 /**
  * Builds rows of a label (and an optional value) with buttons in fixed-width
- * columns at the right-hand edge, so the buttons of every row form straight
+ * columns at the end of the line (the right-hand edge, or the left in a right-to-left
+ * language), so the buttons of every row form straight
  * columns of one width and height. A row may leave a column empty.
  *
  * @param {Array<{label: string, value?: string, buttons?: Array<object|null|undefined>}>} rows
@@ -466,13 +500,14 @@ export function buildButtonRows(rows, layout = {}) {
   const widths = layout.widths || [VALUE_BUTTON_PX];
   const valuePx = layout.valuePx || 0;
   const lines = layout.lines || rowLines(rows, widths);
+  const end = endSide();
   const body = rows.map((row) => {
     const cells = [
-      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;border:none">${escapeForChat(row.label)}</td>`,
+      `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-${end}:4px;border:none">${escapeForChat(row.label)}</td>`,
     ];
     if (valuePx) {
       cells.push(
-        `<td style="width:${valuePx}px;text-align:right;white-space:nowrap;vertical-align:middle;padding-right:6px;border:none;color:${COLOR_TEXT}">${row.value || ''}</td>`
+        `<td style="width:${valuePx}px;text-align:${end};white-space:nowrap;vertical-align:middle;padding-${end}:6px;border:none;color:${COLOR_TEXT}">${row.value || ''}</td>`
       );
     }
     widths.forEach((w, i) => {
@@ -564,7 +599,7 @@ export function buildRow(label, valueHtml) {
   return [
     '<table style="width:100%;border-collapse:collapse;margin:2px 0"><tr>',
     `<td style="color:${COLOR_MUTED};width:50%;font-size:0.9em;vertical-align:middle">${escapeForChat(label)}</td>`,
-    `<td style="text-align:right;width:50%;vertical-align:middle">${valueHtml}</td>`,
+    `<td style="text-align:${endSide()};width:50%;vertical-align:middle">${valueHtml}</td>`,
     '</tr></table>',
   ].join('');
 }
