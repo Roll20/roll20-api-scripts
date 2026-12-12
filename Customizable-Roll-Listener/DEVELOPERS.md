@@ -133,10 +133,12 @@ npm run regenerate-locales                             # re-translate everything
 - After rewording an English string, run `--keys` with its key path (array items by index, e.g. `handout.quickStart.steps.2`); otherwise the old translations stay.
 - Four locales are translated at once (`--concurrency=N`, `1` for one at a time). The script slows down and retries when Google asks it to, and asks before starting unless given `--yes`.
 - It uses Google Translate's free endpoint (no key needed), masks `{placeholders}`, `--options` and `&lt;…&gt;`, keeps English when a placeholder does not survive, and formats files with the Mod's Prettier settings.
-- Review the machine translations before a release.
+- Review the machine translations before a release. The 2.2.0 translations were all read and corrected by hand (Claude), not machine translated.
 - `scripts/sync-locales.mjs` is the same file in every Mod in this repository; copy changes to the others.
 
 `tests/parse.test.mjs` checks that every literal key used in `src/` exists in `en-US.js`, and `tests/crl.test.mjs` checks that no whisper shows an untranslated key.
+
+`npm run check-locales` (`scripts/check-locale.mjs`, optionally with locale codes) lists what is wrong with each locale: missing or extra keys, arrays of the wrong length, changed placeholders, `--options`, `!commands`, `##` or `&&`, and `| , { }` in `prompts.*`, which Roll20 queries turn into spaces. `tests/locales.test.mjs` runs it on every locale and also fails on text left in English, unless its key is on the test's list of texts rightly the same as English ("Version" in German).
 
 ## Releasing
 

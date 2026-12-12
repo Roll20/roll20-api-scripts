@@ -99,6 +99,7 @@ A quick reference for where to find each feature in the source.
 | `tests/parse.test.mjs`    | Command parsing, version 1 syntax and rules, placeholders, translation keys.                                    |
 | `tests/crl.test.mjs`      | The built bundle end to end in `tests/roll20-stub.mjs`.                                                         |
 | `tests/edge.test.mjs`     | The built bundle with odd input: refusals, stale buttons, damaged saved data, failures inside Roll20, odd dice. |
+| `tests/locales.test.mjs`  | Every locale: every text, the same placeholders and commands, nothing left in English by mistake.               |
 | `tests/scripts.test.mjs`  | The locale sync script (on made-up locales, `fake-locales.mjs`) and the coverage report.                        |
 | `tests/tools.test.mjs`    | The build and version scripts, kept to a temporary folder by `script-sandbox.mjs`.                              |
 | `tests/coverage.test.mjs` | The coverage report from end to end, on a stand-in Mod (`coverage-sandbox.mjs`).                                |
